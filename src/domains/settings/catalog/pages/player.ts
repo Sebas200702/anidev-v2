@@ -1,40 +1,33 @@
 /**
- * Pages of what every kind of media shares.
+ * Page of what plays next, whatever it is.
  *
  * @module domains/settings/catalog/pages/player
  */
+import { DEFAULT_PREFS } from '@player/constants'
 import {
-  DEFAULT_PREFS,
-  MINI_MAX_WIDTH_PX,
-  MINI_MIN_WIDTH_PX,
-} from '@player/constants'
-import {
-  IconApps,
-  IconArrowsVertical,
   IconBook,
   IconCloud,
+  IconCopy,
   IconDeviceTv,
-  IconDoorExit,
-  IconMagnet,
+  IconHourglass,
   IconMusic,
-  IconPictureInPicture,
-  IconPlayerStop,
+  IconPlayerPlay,
   IconPlayerTrackNext,
+  IconPlaylist,
   IconPlaylistAdd,
-  IconResize,
   IconStack2,
-  IconVolume,
+  IconZzz,
 } from '@tabler/icons-react'
-import { list, option, range, segments, toggle } from '../build'
+import { list, option, range, segments, select, toggle } from '../build'
 import type { SettingsPage } from '../types'
 
-const { mini, queue, video, floatOnScroll } = DEFAULT_PREFS
-const needsMini = { path: 'player.mini.isEnabled', off: false }
+const { queue } = DEFAULT_PREFS
 
 export const queuePage: SettingsPage = {
   slug: 'queue',
   title: 'Queue',
   description: 'What plays next, whatever it is.',
+  preview: 'queue',
   blocks: [
     {
       settings: [
@@ -47,6 +40,22 @@ export const queuePage: SettingsPage = {
           fallback: queue.isCombined,
         },
         {
+          path: 'player.queue.keep',
+          label: 'Keep it',
+          icon: IconCloud,
+          control: select(
+            option('session', 'Until I close AniDev'),
+            option('device', 'On this device'),
+            { ...option('account', 'On all my devices'), account: true }
+          ),
+          fallback: queue.keep,
+        },
+      ],
+    },
+    {
+      title: 'Adding',
+      settings: [
+        {
           path: 'player.queue.addAs',
           label: 'What I add goes',
           icon: IconPlaylistAdd,
@@ -54,94 +63,67 @@ export const queuePage: SettingsPage = {
           fallback: queue.addAs,
         },
         {
-          path: 'player.queue.isKept',
-          label: 'Keep it when I close AniDev',
-          hint: 'It comes back paused where you left it.',
-          icon: IconCloud,
-          control: toggle,
-          fallback: queue.isKept,
+          path: 'player.queue.onPlay',
+          label: 'Playing something else',
+          icon: IconPlayerPlay,
+          control: select(
+            option('keep', 'Keeps the queue'),
+            option('replace', 'Replaces the queue'),
+            option('ask', 'Asks me')
+          ),
+          fallback: queue.onPlay,
         },
         {
-          path: 'player.video.autoEnqueueNext',
-          label: 'Go on to the next episode',
-          hint: 'The ones that follow are added to the queue.',
-          icon: IconPlayerTrackNext,
+          path: 'player.queue.allowRepeats',
+          label: 'Allow repeats',
+          icon: IconCopy,
           control: toggle,
-          fallback: video.autoEnqueueNext,
+          fallback: queue.allowRepeats,
         },
       ],
     },
-  ],
-}
-
-export const miniPage: SettingsPage = {
-  slug: 'mini-player',
-  title: 'Mini player',
-  description: 'It follows you around AniDev.',
-  preview: 'mini',
-  blocks: [
     {
+      title: 'Continuing by itself',
       settings: [
         {
-          path: 'player.mini.isEnabled',
-          label: 'Use the mini player',
-          icon: IconPictureInPicture,
-          control: toggle,
-          fallback: mini.isEnabled,
-        },
-        {
-          path: 'player.mini.onLeave',
-          label: 'When I leave the player without it',
-          icon: IconDoorExit,
-          control: segments(
-            option('stop', 'Stop', IconPlayerStop),
-            option('sound', 'Only sound', IconVolume)
-          ),
-          fallback: mini.onLeave,
-        },
-        {
-          path: 'player.mini.kinds',
-          label: 'Use it for',
-          icon: IconApps,
+          path: 'player.queue.autoNext',
+          label: 'Go on to the next',
+          icon: IconPlayerTrackNext,
           control: list(
-            option('episode', 'Anime', IconDeviceTv),
-            option('music', 'Music', IconMusic),
-            option('manga', 'Manga', IconBook)
+            option('episode', 'Episode', IconDeviceTv),
+            option('manga', 'Chapter', IconBook),
+            option('music', 'Song', IconMusic)
           ),
-          fallback: mini.kinds,
-          needs: needsMini,
+          fallback: [...queue.autoNext],
         },
         {
-          path: 'player.floatOnScroll',
-          label: 'Also when I scroll past the video',
-          icon: IconArrowsVertical,
-          control: toggle,
-          fallback: floatOnScroll,
-          needs: needsMini,
+          path: 'player.queue.waitSeconds',
+          label: 'Wait before an episode',
+          icon: IconHourglass,
+          control: range({ min: 0, max: 15 }, 's', 1),
+          fallback: queue.waitSeconds,
         },
         {
-          path: 'player.mini.snap',
-          label: 'It sticks to',
-          icon: IconMagnet,
-          control: segments(
-            option('corners', 'Corners'),
-            option('edges', 'Edges'),
-            option('free', 'Nothing')
+          path: 'player.queue.stillThereAfter',
+          label: 'Ask if I am still there',
+          icon: IconZzz,
+          control: select(
+            option(0, 'Never'),
+            option(3, 'After 3 episodes'),
+            option(5, 'After 5 episodes')
           ),
-          fallback: mini.snap,
-          needs: needsMini,
+          fallback: queue.stillThereAfter,
         },
         {
-          path: 'player.mini.width',
-          label: 'Size',
-          icon: IconResize,
-          control: range(
-            { min: MINI_MIN_WIDTH_PX, max: MINI_MAX_WIDTH_PX },
-            'px',
-            20
+          path: 'player.queue.onEnd',
+          label: 'When nothing is left',
+          icon: IconPlaylist,
+          control: select(
+            option('stop', 'Stop'),
+            option('restart', 'Start again'),
+            option('similar', 'Play something similar')
           ),
-          fallback: mini.width,
-          needs: needsMini,
+          fallback: queue.onEnd,
         },
       ],
     },

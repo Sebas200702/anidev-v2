@@ -30,10 +30,10 @@ const registerHref = `/register?callbackURL=${encodeURIComponent(getSettingsHref
 ---
 
 <div
-  class="page-gutter mx-auto grid w-full gap-x-16 pt-8 pb-28 md:grid-cols-[14.5rem_minmax(0,56.25rem)] md:justify-center max-lg:gap-x-9"
+  class="grid w-full gap-x-16 page-gutter pt-8 pb-28 md:grid-cols-[19.5rem_minmax(0,1fr)] max-lg:gap-x-9"
   data-settings-page
 >
-  <aside class:list={['md:sticky md:top-24 md:max-h-[calc(100dvh-7rem)] md:self-start md:overflow-y-auto scrollbar-plain', !isIndex && 'max-md:hidden']}>
+  <aside class:list={['md:sticky md:top-24 md:max-h-[calc(100dvh-7rem)] md:self-start md:overflow-y-auto md:pr-3 md:[scrollbar-gutter:stable] scrollbar-plain', !isIndex && 'max-md:hidden']}>
     <p class="font-heading mb-5 text-[32px] leading-tight font-bold tracking-tight">Preferences</p>
     {
       !isSignedIn && (
@@ -72,17 +72,18 @@ const registerHref = `/register?callbackURL=${encodeURIComponent(getSettingsHref
       ) : (
         <>
           {page.preview && <SettingsPreview kind={page.preview} />}
+          {page.isPanelFirst && <slot name="panel" />}
           {page.blocks.map(({ title, settings }) => (
-            <section class="not-first:mt-9">
+            <section class:list={[!page.isPanelFirst && 'not-first:mt-9']}>
               {title && (
                 <h2 class="font-heading border-border-strong border-b-2 pb-2 text-lg font-bold">{title}</h2>
               )}
               {settings.map((setting) => (
-                <SettingRow setting={setting} />
+                <SettingRow setting={setting} isSignedIn={isSignedIn} />
               ))}
             </section>
           ))}
-          <slot name="panel" />
+          {!page.isPanelFirst && <slot name="panel" />}
         </>
       )
     }

@@ -19,6 +19,8 @@ export interface SettingOption {
   icon?: IconComponent
   /** Custom property with the colour of a swatch. */
   color?: string
+  /** Only an account can choose it: a visitor sees it locked. */
+  account?: true
 }
 
 export interface RangeControl {
@@ -62,6 +64,8 @@ export interface Setting {
   fallback: SettingValue
   /** Disabled while the setting at `path` has the value `off`. */
   needs?: { path: string; off: SettingValue }
+  /** Only an account can use it: a visitor sees it locked, the page stays open. */
+  account?: boolean
 }
 
 export type SettingsPreviewKind =
@@ -71,10 +75,13 @@ export type SettingsPreviewKind =
   | 'lyrics'
   | 'reader'
   | 'mini'
+  | 'queue'
   | 'cards'
   | 'home'
   | 'spoilers'
   | 'hidden'
+  | 'site'
+  | 'language'
 
 /** Part of a page that is not a list of preferences. */
 export type SettingsPanel =
@@ -96,7 +103,9 @@ export interface SettingsPage {
   description: string
   preview?: SettingsPreviewKind
   panel?: SettingsPanel
-  /** Only exists with an account. */
+  /** The panel comes before the rows, which then follow it directly. */
+  isPanelFirst?: boolean
+  /** The whole page only exists with an account; a row can need one alone. */
   needsAccount?: boolean
   blocks: readonly SettingsBlock[]
 }

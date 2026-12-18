@@ -1,0 +1,27 @@
+/* Choices of "Text and motion" and "Theme", put on <html> by `SettingsBoot`. */
+
+/* Space between things: the gap of the card grids and the rails. Normal is
+   what the utilities already do. The preview of the page follows too. */
+:root[data-spacing="compact"] .poster-grid {
+  gap: 0.75rem 0.5rem;
+}
+:root[data-spacing="roomy"] .poster-grid {
+  gap: 2.25rem 1.75rem;
+}
+:root[data-spacing="compact"] [data-rail-track] {
+  --rail-gap: 0.5rem;
+}
+:root[data-spacing="roomy"] [data-rail-track] {
+  --rail-gap: 1.75rem;
+}
+:root[data-spacing="compact"] [data-preview-dense] {
+  gap: 6px;
+}
+:root[data-spacing="roomy"] [data-preview-dense] {
+  gap: 26px;
+}
+
+/* Artwork behind pages: the banner of a page and its preview go (`data-art`). */
+:root[data-art-off] [data-art] {
+  opacity: 0 !important;
+}

@@ -25,7 +25,9 @@ import { languagePage } from './pages/language'
 import { listsPage } from './pages/lists'
 import { lyricsPage } from './pages/lyrics'
 import { lightPage, pagesPage } from './pages/manga'
-import { miniPage, queuePage } from './pages/player'
+import { miniPage } from './pages/mini'
+import { queuePage } from './pages/player'
+import { savingPage } from './pages/saving'
 import {
   dataPage,
   displayPage,
@@ -53,7 +55,7 @@ export const SETTINGS_CATEGORIES: readonly SettingsCategory[] = [
   {
     title: 'Player',
     icon: IconPlayerPlay,
-    pages: [queuePage, miniPage, controlsPage, shortcutsPage],
+    pages: [queuePage, miniPage, controlsPage, shortcutsPage, savingPage],
   },
   {
     title: 'Anime',

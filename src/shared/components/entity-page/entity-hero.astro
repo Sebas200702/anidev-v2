@@ -64,12 +64,13 @@ const bannerUrl = backdropUrl ?? (isBackdropArt ? imageUrl : undefined)
   )
 }
 <header class="relative">
-  <EntityHeroBanner bannerUrl={bannerUrl} isBackdropArt={isBackdropArt} />
+  <EntityHeroBanner bannerUrl={bannerUrl} isBackdropArt={isBackdropArt} isTintSource={!imageUrl} />
   <div
     class="page-gutter relative -mt-10 flex flex-col gap-6 md:-mt-40 md:flex-row md:items-end"
   >
     {
       imageUrl ? (
+        <div class="contents" data-tint-art>
         <Picture
           imageUrl={imageUrl}
           smallImageUrl={toLqipUrl(smallImageUrl ?? imageUrl)}
@@ -83,6 +84,7 @@ const bannerUrl = backdropUrl ?? (isBackdropArt ? imageUrl : undefined)
           fit={shape.fit}
           alt={imageAlt}
         />
+        </div>
       ) : (
         <div
           aria-hidden="true"

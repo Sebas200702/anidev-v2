@@ -21,6 +21,7 @@ import {
 } from '@settings/constants'
 import type { AccountSettings } from '@settings/schemas'
 import DiscoverMarks from './discover-marks.astro'
+import DisplayMarks from './display-marks.astro'
 
 interface Props {
   account?: { userId: string; hasLook: boolean; settings: AccountSettings | null } | null
@@ -42,6 +43,7 @@ const names = {
 ---
 
 <DiscoverMarks />
+<DisplayMarks />
 {!isVisitor && <script is:inline type="application/json" id={ACCOUNT_ELEMENT_ID} set:html={json} />}
 <script is:inline define:vars={{ names }}>
   (() => {
@@ -99,30 +101,19 @@ const names = {
       if (value) root.dataset[name] = value
       else delete root.dataset[name]
     }
-    // Cards, search and titles: the page is the same for everybody, these only
-    // mark <html> and the styles and the card and toolbar scripts do the rest.
-    const applyCards = ({ cards = {}, search = {}, language = {} }) => {
+    // Cards and search: the page is the same for everybody, these only mark
+    // <html> and the styles and the card and toolbar scripts do the rest.
+    const applyCards = ({ cards = {}, search = {} }) => {
       setData('cardSize', cards.size === 'small' || cards.size === 'large' ? cards.size : '')
       const shown = Array.isArray(cards.show) ? cards.show : CARD_PARTS
       setData('cardHide', CARD_PARTS.filter((part) => !shown.includes(part)).join(' '))
       setData('searchView', search.view === 'list' ? 'list' : '')
       setData('searchSort', SORTS.includes(search.sort) ? search.sort : '')
-      let titles = language.titles
-      if (titles === 'preferred') {
-        const { language: chosen = {} } = parse(localStorage.getItem(names.keys.player))
-        const tag = !chosen.preferred || chosen.preferred === 'auto' ? navigator.language : chosen.preferred
-        titles = String(tag).toLowerCase().startsWith('en') ? 'en' : 'romaji'
-      }
-      setData('titleLang', titles === 'en' || titles === 'ja' ? titles : '')
       document.dispatchEvent(new CustomEvent('settings:applied'))
     }
     const apply = () => {
       const site = parse(localStorage.getItem(names.keys.site))
-      const { display = {} } = site
-      const size = Number(display.textSize)
-      root.style.fontSize = size >= 85 && size <= 130 && size !== 100 ? `${size}%` : ''
-      root.toggleAttribute('data-high-contrast', display.highContrast === true)
-      root.toggleAttribute('data-reduced-motion', display.reducedMotion === true)
+      window.applyDisplayMarks?.(site, parse(localStorage.getItem(names.keys.player)))
       window.applyDiscoverMarks?.(site)
       applyCards(site)
       const hour = new Date().getHours()

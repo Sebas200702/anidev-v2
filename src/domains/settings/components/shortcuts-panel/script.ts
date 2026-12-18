@@ -3,23 +3,26 @@
  *
  * @module domains/settings/components/shortcuts-panel/script
  */
-import { DEFAULT_KEYS } from '@player/default-extras'
 import { readPrefs } from '@player/services/persistence'
-import type { KeyAction } from '@player/types'
 import { formatKey } from '@player/utils/prefs-sections'
 import { announce } from '@settings/components/settings-page/script'
 import { writeSetting } from '@settings/utils/settings-store'
+import { PANEL_DEFAULT_KEYS, type PanelAction } from './rows'
 
-type Keys = Partial<Record<KeyAction, string>>
+type Keys = Partial<Record<PanelAction, string>>
 
 /** Keys with a fixed meaning, or that only change the next one. */
 const RESERVED =
-  /^(?: |\d|Arrow\w+|Tab|Enter|Shift|Control|Alt|AltGraph|Meta|CapsLock|Dead|Process)$/
+  /^(?:\d|Arrow\w+|Tab|Enter|Shift|Control|Alt|AltGraph|Meta|CapsLock|Dead|Process)$/
 
 /** Gives a key to an action; whoever had it takes the old one. */
-export const assignKey = (keys: Keys, action: KeyAction, key: string): Keys => {
-  const current = { ...DEFAULT_KEYS, ...keys }
-  const owner = (Object.keys(current) as KeyAction[]).find(
+export const assignKey = (
+  keys: Keys,
+  action: PanelAction,
+  key: string
+): Keys => {
+  const current = { ...PANEL_DEFAULT_KEYS, ...keys }
+  const owner = (Object.keys(current) as PanelAction[]).find(
     (item) => current[item] === key
   )
   return {
@@ -43,10 +46,12 @@ export const initShortcutsPanel = (): (() => void) | undefined => {
   let listening: HTMLElement | undefined
 
   const draw = () => {
-    const keys = { ...DEFAULT_KEYS, ...readPrefs().controls.keys }
+    const keys = { ...PANEL_DEFAULT_KEYS, ...readPrefs().controls.keys }
     for (const button of buttons) {
       delete button.dataset.listening
-      button.textContent = formatKey(keys[button.dataset.shortcut as KeyAction])
+      button.textContent = formatKey(
+        keys[button.dataset.shortcut as PanelAction]
+      )
     }
     listening = undefined
   }
@@ -74,7 +79,7 @@ export const initShortcutsPanel = (): (() => void) | undefined => {
       'player.controls.keys',
       assignKey(
         readPrefs().controls.keys,
-        listening.dataset.shortcut as KeyAction,
+        listening.dataset.shortcut as PanelAction,
         key
       )
     )

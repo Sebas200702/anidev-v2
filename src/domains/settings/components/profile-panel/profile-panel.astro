@@ -1,34 +1,42 @@
 ---
 /**
- * ProfilePanel — picture, banner, name, birthday and gender.
+ * ProfilePanel — picture, banner, name and, with an account, birthday and gender.
  *
  * @module domains/settings/components/profile-panel
  * @remarks
- * The form and the pickers of the first onboarding step; its script finds
- * them by the same `data-*`.
+ * Everything is kept as it changes, so there is no save button. The pickers
+ * are the ones of the first onboarding step. Without an account only the
+ * name and the pictures of the gallery work, and they stay in the browser;
+ * the rest says it needs one.
  */
+import { IconCake, IconGenderBigender, IconGenderFemale, IconGenderMale, IconLock, IconPencil, IconUser } from '@tabler/icons-react'
+import { ChoiceOption } from '@components/choice-option'
+import { OLDEST_BIRTHDAY } from '@user/components/onboarding-profile/constants'
 import ImagePicker from '@user/components/onboarding-profile/image-picker.astro'
-import ProfileForm from '@user/components/onboarding-profile/profile-form.astro'
-import type { OnboardingProfileProps } from '@user/components/onboarding-profile/types'
-import { IconPencil } from '@tabler/icons-react'
+import type { ProfilePanelProps } from './types'
 
-type Props = Omit<OnboardingProfileProps, 'links' | 'joined'>
+type Props = ProfilePanelProps
 
 const { userId, hasProfile, identity, images, gallery, canUpload } = Astro.props
+const isSignedIn = Boolean(userId)
+const today = new Date().toISOString().slice(0, 10)
+const GENDERS = [
+  { value: 'female', label: 'Female', icon: IconGenderFemale },
+  { value: 'male', label: 'Male', icon: IconGenderMale },
+  { value: 'other', label: 'Other', icon: IconGenderBigender },
+] as const
+const FIELD =
+  'rounded-editorial bg-surface-raised border-border-strong focus-within:border-brand-700! focus-within:shadow-hard flex h-12 items-center border-2 transition-[border-color,box-shadow] hover:border-neutral-500'
+const INPUT = 'h-full w-full min-w-0 bg-transparent px-3.5 text-base outline-none'
+const ICON = 'text-on-surface-muted ml-3.5 size-5 shrink-0'
 ---
 
-<div
-  data-onboarding-profile
-  data-user-id={userId}
-  data-has-profile={String(hasProfile)}
-  data-next="/preferences/profile"
->
-  <div class="relative mb-16 h-56 max-md:-mx-4 md:h-64">
+<div data-profile-panel data-user-id={userId} data-has-profile={String(hasProfile)}>
+  <div class="relative mb-16 aspect-[7/2] min-h-44 max-md:-mx-4">
     <img
       src={images.banner.src}
       alt=""
       data-profile-image="banner"
-      data-key={images.banner.key}
       class="size-full object-cover object-[50%_35%] md:rounded-lg"
     />
     <button
@@ -49,7 +57,6 @@ const { userId, hasProfile, identity, images, gallery, canUpload } = Astro.props
         src={images.avatar.src}
         alt=""
         data-profile-image="avatar"
-        data-key={images.avatar.key}
         class="portrait-crop size-full rounded-full"
       />
       <span
@@ -59,14 +66,65 @@ const { userId, hasProfile, identity, images, gallery, canUpload } = Astro.props
       </span>
     </button>
   </div>
-  <div class="max-w-112"><ProfileForm identity={identity} submitLabel="Save profile" /></div>
+  <div class="grid gap-5 pb-2 md:grid-cols-2">
+    <div class:list={['flex flex-col gap-2', !isSignedIn && 'md:col-span-2']}>
+      <label class="font-semibold" for="profile-name">Name</label>
+      <div class={FIELD}>
+        <IconUser aria-hidden="true" className={ICON} />
+        <input
+          id="profile-name"
+          type="text"
+          name="name"
+          value={identity.name}
+          maxlength="80"
+          autocomplete="name"
+          class={INPUT}
+        />
+      </div>
+    </div>
+    {
+      isSignedIn ? (
+        <>
+          <div class="flex flex-col gap-2">
+            <label class="font-semibold" for="profile-birthday">Birthday</label>
+            <div class={FIELD}>
+              <IconCake aria-hidden="true" className={ICON} />
+              <input
+                id="profile-birthday"
+                type="date"
+                name="birthday"
+                value={identity.birthday}
+                min={OLDEST_BIRTHDAY}
+                max={today}
+                autocomplete="bday"
+                class={INPUT}
+              />
+            </div>
+          </div>
+          <fieldset class="min-w-0 md:col-span-2">
+            <legend class="mb-2 font-semibold">Gender</legend>
+            <div class="grid grid-cols-3 gap-2.5">
+              {GENDERS.map(({ value, label, icon }) => (
+                <ChoiceOption name="gender" value={value} label={label} icon={icon} isChecked={identity.gender === value} />
+              ))}
+            </div>
+          </fieldset>
+        </>
+      ) : (
+        <p class="text-on-surface-muted flex items-center gap-2 text-sm md:col-span-2">
+          <IconLock aria-hidden="true" className="size-4.5" />
+          Your own photos, birthday and gender need an account.
+        </p>
+      )
+    }
+  </div>
   <ImagePicker kind="avatar" groups={gallery} canUpload={canUpload} />
   <ImagePicker kind="banner" groups={gallery} canUpload={canUpload} />
 </div>
 
 <script>
   import { mountOnPage } from '@utils/mount-on-page'
-  import { initOnboardingProfile } from '@user/components/onboarding-profile/script'
+  import { initProfilePanel } from './script'
 
-  mountOnPage('[data-onboarding-profile]', initOnboardingProfile)
+  mountOnPage('[data-profile-panel]', initProfilePanel)
 </script>

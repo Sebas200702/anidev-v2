@@ -4,50 +4,63 @@
  * @module domains/settings/catalog/pages/lists
  */
 import {
-  IconBookmarkPlus,
-  IconPercentage,
-  IconPlayerTrackNext,
+  IconBookmark,
+  IconLink,
+  IconLock,
+  IconPlaylist,
+  IconProgressCheck,
+  IconRefresh,
+  IconWorld,
 } from '@tabler/icons-react'
-import { option, range, select, toggle } from '../build'
+import { option, range, segments, select, toggle } from '../build'
 import type { SettingsPage } from '../types'
 
 export const listsPage: SettingsPage = {
   slug: 'lists',
   title: 'Lists and progress',
-  description: 'Where new titles go and how your list follows what you watch.',
-  needsAccount: true,
+  description: 'How AniDev keeps count for you.',
   blocks: [
     {
       settings: [
         {
           path: 'site.lists.defaultStatus',
           label: 'New titles go to',
-          hint: 'The status the add to list menu starts on.',
-          icon: IconBookmarkPlus,
+          icon: IconBookmark,
           control: select(
             option('plan_to_watch', 'Plan to watch'),
             option('watching', 'Watching'),
-            option('on_hold', 'On hold'),
-            option('completed', 'Completed'),
-            option('dropped', 'Dropped')
+            option('ask', 'Ask me')
           ),
           fallback: 'plan_to_watch',
+          account: true,
         },
         {
           path: 'site.lists.moveAsIWatch',
-          label: 'Move them as I watch',
-          hint: 'Finishing an episode moves the title to Watching, and the last one to Completed. Completed and dropped titles stay.',
-          icon: IconPlayerTrackNext,
+          label: 'Move them as I watch or read',
+          hint: 'To Watching when you start, to Completed when you finish.',
+          icon: IconRefresh,
           control: toggle,
-          fallback: false,
+          fallback: true,
+          account: true,
         },
         {
           path: 'site.lists.completionThreshold',
           label: 'An episode counts from',
-          hint: 'How much of an episode you have to see for it to count as watched.',
-          icon: IconPercentage,
-          control: range({ min: 50, max: 100 }, '%', 5, 100),
+          icon: IconProgressCheck,
+          control: range({ min: 70, max: 100 }, '%', 5, 100),
           fallback: 0.9,
+        },
+        {
+          path: 'site.lists.playlistVisibility',
+          label: 'New playlists are',
+          icon: IconPlaylist,
+          control: segments(
+            option('private', 'Private', IconLock),
+            option('unlisted', 'With link', IconLink),
+            option('published', 'Public', IconWorld)
+          ),
+          fallback: 'private',
+          account: true,
         },
       ],
     },

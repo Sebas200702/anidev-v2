@@ -4,19 +4,22 @@
  * @module domains/settings/catalog/pages/site
  */
 import {
+  IconColorFilter,
   IconContrast,
-  IconPlayerPause,
+  IconPhoto,
+  IconSignature,
+  IconSparkles,
+  IconSpacingVertical,
   IconTextSize,
 } from '@tabler/icons-react'
-import { range, toggle } from '../build'
+import { option, range, segments, toggle } from '../build'
 import type { SettingsPage } from '../types'
 
 export const profilePage: SettingsPage = {
   slug: 'profile',
   title: 'Profile',
-  description: 'Your picture, your banner and who you are.',
+  description: 'Your picture, banner and who you are.',
   panel: 'profile',
-  needsAccount: true,
   blocks: [],
 }
 
@@ -24,14 +27,29 @@ export const themePage: SettingsPage = {
   slug: 'theme',
   title: 'Theme',
   description: 'The colors of the whole site.',
+  preview: 'site',
   panel: 'theme',
-  blocks: [],
+  isPanelFirst: true,
+  blocks: [
+    {
+      settings: [
+        {
+          path: 'site.display.tint',
+          label: 'Tint each page with its artwork',
+          icon: IconColorFilter,
+          control: toggle,
+          fallback: false,
+        },
+      ],
+    },
+  ],
 }
 
 export const displayPage: SettingsPage = {
   slug: 'text-and-motion',
   title: 'Text and motion',
   description: 'Easier to read, calmer to look at.',
+  preview: 'site',
   blocks: [
     {
       settings: [
@@ -43,20 +61,47 @@ export const displayPage: SettingsPage = {
           fallback: 100,
         },
         {
+          path: 'site.display.spacing',
+          label: 'Space between things',
+          icon: IconSpacingVertical,
+          control: segments(
+            option('compact', 'Compact'),
+            option('normal', 'Normal'),
+            option('roomy', 'Roomy')
+          ),
+          fallback: 'normal',
+        },
+        {
           path: 'site.display.highContrast',
           label: 'High contrast',
-          hint: 'Brighter text and borders.',
           icon: IconContrast,
           control: toggle,
           fallback: false,
         },
         {
-          path: 'site.display.reducedMotion',
-          label: 'Reduce motion',
-          hint: 'No animations, and the home banner stays still.',
-          icon: IconPlayerPause,
+          path: 'site.display.animations',
+          label: 'Animations',
+          icon: IconSparkles,
+          control: segments(
+            option('system', 'System'),
+            option('reduced', 'Reduced'),
+            option('all', 'All')
+          ),
+          fallback: 'system',
+        },
+        {
+          path: 'site.display.artwork',
+          label: 'Artwork behind pages',
+          icon: IconPhoto,
           control: toggle,
-          fallback: false,
+          fallback: true,
+        },
+        {
+          path: 'site.display.animeTitle',
+          label: 'Anime titles as',
+          icon: IconSignature,
+          control: segments(option('logo', 'Logo'), option('text', 'Text')),
+          fallback: 'logo',
         },
       ],
     },

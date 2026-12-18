@@ -44,8 +44,8 @@ export const initSettingsPage = (): (() => void) | undefined => {
     for (const row of root.querySelectorAll<HTMLElement>('[data-setting]')) {
       drawRow(row)
     }
-    drawPreview()
     window.applySettings?.()
+    drawPreview()
   }
 
   const onInput = (event: Event) => {

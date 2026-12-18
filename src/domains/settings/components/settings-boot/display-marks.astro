@@ -1,0 +1,71 @@
+---
+/**
+ * DisplayMarks — marks `<html>` with the look and language choices, before first paint.
+ *
+ * @module domains/settings/components/settings-boot/display-marks
+ * @remarks
+ * Defines `window.applyDisplayMarks(site, player)`, which the boot script calls
+ * with the `site` and `player` groups on every apply. The page is the same
+ * for everybody, so choices only become `data-*` on `<html>` (and the text
+ * size) and the style sheets do the rest. Titles exist in English and Japanese
+ * only: the preferred language decides when it is one of them, then the
+ * second language, and Romaji is what is left. A stored language the page
+ * does not offer any more (an old `auto`, Arabic) is forgotten.
+ */
+import { LANGUAGE_TAGS } from '@settings/utils/languages'
+import { SETTINGS_KEYS } from '@settings/constants'
+
+const names = {
+  languages: LANGUAGE_TAGS,
+  fallbacks: ['en', 'es', 'ja', 'ask'],
+  playerKey: SETTINGS_KEYS.player,
+}
+---
+
+<script is:inline define:vars={{ names }}>
+  (() => {
+    const root = document.documentElement
+    const setData = (name, value) => {
+      if (value) root.dataset[name] = value
+      else delete root.dataset[name]
+    }
+    const forgetStaleLanguage = (player) => {
+      const language = player.language
+      if (!language || typeof language !== 'object') return
+      const allowed = { preferred: names.languages, fallback: names.fallbacks }
+      let isChanged = false
+      for (const [key, tags] of Object.entries(allowed)) {
+        if (key in language && !tags.includes(language[key])) {
+          delete language[key]
+          isChanged = true
+        }
+      }
+      if (isChanged) localStorage.setItem(names.playerKey, JSON.stringify(player))
+    }
+    const titleLanguage = (titles, { preferred = 'es-419', fallback = 'en' }) => {
+      if (titles === 'en' || titles === 'ja') return titles
+      if (titles === 'romaji') return ''
+      for (const tag of [preferred, fallback]) {
+        const base = String(tag).toLowerCase().split('-')[0]
+        if (base === 'en' || base === 'ja') return base
+      }
+      return ''
+    }
+    window.applyDisplayMarks = (site, player) => {
+      const { display = {}, language = {} } = site
+      const size = Number(display.textSize)
+      root.style.fontSize = size >= 85 && size <= 130 && size !== 100 ? `${size}%` : ''
+      root.toggleAttribute('data-high-contrast', display.highContrast === true)
+      setData('spacing', display.spacing === 'compact' || display.spacing === 'roomy' ? display.spacing : '')
+      // The switch of the first version counts until the new choice is made.
+      const animations = display.animations ?? (display.reducedMotion === true ? 'reduced' : 'system')
+      root.toggleAttribute('data-reduced-motion', animations === 'reduced')
+      setData('motion', animations === 'all' ? 'all' : '')
+      root.toggleAttribute('data-art-off', display.artwork === false)
+      root.toggleAttribute('data-tint', display.tint === true)
+      setData('animeTitle', display.animeTitle === 'text' ? 'text' : '')
+      forgetStaleLanguage(player)
+      setData('titleLang', titleLanguage(language.titles, player.language ?? {}))
+    }
+  })()
+</script>

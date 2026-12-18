@@ -9,7 +9,7 @@
  * that applies when nothing is stored and the setting it depends on.
  */
 import type { Setting } from '@settings/catalog'
-import { IconRestore } from '@tabler/icons-react'
+import { IconLock, IconRestore } from '@tabler/icons-react'
 import ListControl from './list-control.astro'
 import OrderControl from './order-control.astro'
 import RangeControl from './range-control.astro'
@@ -20,9 +20,13 @@ import SwitchControl from './switch-control.astro'
 
 interface Props {
   setting: Setting
+  /** Without it, a row that needs an account shows locked. */
+  isSignedIn?: boolean
 }
 
-const { path, label, hint, icon: RowIcon, control, fallback, needs } = Astro.props.setting
+const { setting, isSignedIn = false } = Astro.props
+const { path, label, hint, icon: RowIcon, control, fallback, needs, account } = setting
+const isLocked = account === true && !isSignedIn
 const name = `${path}-${label}`.toLowerCase().replace(/[^a-z]+/g, '-')
 const isList = control.kind === 'list' || control.kind === 'order'
 ---
@@ -33,6 +37,7 @@ const isList = control.kind === 'list' || control.kind === 'order'
   data-fallback={JSON.stringify(fallback)}
   data-needs={needs && JSON.stringify(needs)}
   data-scale={control.kind === 'range' ? control.scale : undefined}
+  data-locked={isLocked ? '' : undefined}
   class:list={[
     'border-border group/setting flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-b py-4 transition-opacity last:border-b-0 data-off:opacity-45',
     isList && 'flex-col items-stretch!',
@@ -59,11 +64,19 @@ const isList = control.kind === 'list' || control.kind === 'order'
   </div>
   <div class:list={[isList ? 'sm:pl-9' : 'max-sm:has-[[role=radiogroup],select,[type=range]]:w-full']}>
     {control.kind === 'switch' && <SwitchControl name={name} />}
-    {control.kind === 'segments' && <SegmentsControl name={name} options={control.options} />}
+    {control.kind === 'segments' && <SegmentsControl name={name} options={control.options} isSignedIn={isSignedIn} />}
     {control.kind === 'list' && <ListControl name={name} options={control.options} />}
     {control.kind === 'order' && <OrderControl name={name} options={control.options} />}
     {control.kind === 'swatches' && <SwatchesControl name={name} options={control.options} />}
-    {control.kind === 'select' && <SelectControl name={name} options={control.options} icon={RowIcon} />}
+    {control.kind === 'select' && <SelectControl name={name} options={control.options} icon={RowIcon} isSignedIn={isSignedIn} />}
     {control.kind === 'range' && <RangeControl name={name} control={control} />}
   </div>
+  {
+    isLocked && (
+      <span class="text-on-surface-muted flex min-h-11 items-center gap-2 text-sm font-semibold">
+        <IconLock aria-hidden="true" className="size-4.5" />
+        Needs an account
+      </span>
+    )
+  }
 </div>

@@ -11,6 +11,7 @@ import Base from '@layouts/base-layout.astro'
 import { findSettingsPage, SETTINGS_CATEGORIES } from '@settings/catalog'
 import { DataPanel } from '@settings/components/data-panel'
 import { PrivacyPanel } from '@settings/components/privacy-panel'
+import { loadGuestProfile } from '@settings/components/profile-panel/guest'
 import { ProfilePanel } from '@settings/components/profile-panel'
 import { SecurityPanel } from '@settings/components/security-panel'
 import { SettingsPage } from '@settings/components/settings-page'
@@ -23,10 +24,11 @@ const { user } = Astro.locals
 const found = slug ? findSettingsPage(slug) : undefined
 if (slug && !found) return Astro.redirect('/preferences')
 
-// The index opens on something everyone can use.
-const first = SETTINGS_CATEGORIES[user ? 0 : 1]
+const first = SETTINGS_CATEGORIES[0]
 const { category, page } = found ?? { category: first, page: first.pages[0] }
 const panel = await loadPanel(page.panel, Astro.locals, Astro.request.headers)
+// A visitor has no profile to load, but the pictures of the gallery are theirs too.
+const guestProfile = page.panel === 'profile' && !user ? await loadGuestProfile() : undefined
 Astro.response.headers.set('Cache-Control', 'private, no-store')
 ---
 
@@ -41,6 +43,7 @@ Astro.response.headers.set('Cache-Control', 'private, no-store')
     <Fragment slot="panel">
       {panel?.kind === 'theme' && <ThemePanel {...panel.props} />}
       {panel?.kind === 'profile' && <ProfilePanel {...panel.props} />}
+      {guestProfile && <ProfilePanel {...guestProfile} />}
       {panel?.kind === 'security' && <SecurityPanel {...panel.props} />}
       {panel?.kind === 'privacy' && <PrivacyPanel {...panel.props} />}
       {panel?.kind === 'shortcuts' && <ShortcutsPanel />}

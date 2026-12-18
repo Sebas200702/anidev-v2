@@ -12,6 +12,10 @@ import { loadPrefs } from '@player/services/manga-session/prefs'
 import { readPrefs } from '@player/services/persistence'
 import { styleToCss } from '@player/utils/subtitle-style'
 import { buildVisualFilter } from '@player/utils/manga-visual'
+import { drawLanguage } from './draw-language'
+import { drawMini } from './draw-mini'
+import { drawQueue } from './draw-queue'
+import { type Find, setText } from './helpers'
 
 const RESUME = {
   auto: 'Continues at 12:40',
@@ -19,14 +23,6 @@ const RESUME = {
   ask: 'Asks where to start',
 }
 const BACKDROP = { off: '0', subtle: '0.25', vivid: '0.6' }
-/** Width of the screen the mini preview stands for. */
-const SCREEN_PX = 1300
-
-type Find = <T extends Element = HTMLElement>(name: string) => T | null
-
-const setText = (element: Element | null, text: string) => {
-  if (element) element.textContent = text
-}
 
 const drawEpisode = (find: Find) => {
   const { resume, quality, skipSegments } = readPrefs().video
@@ -114,23 +110,17 @@ const drawReader = (find: Find) => {
   )
 }
 
-const drawMini = (find: Find) => {
-  const mini = find('mini')
-  const { isEnabled, width } = readPrefs().mini
-  if (!mini) return
-  mini.hidden = !isEnabled
-  mini.style.width = `${(width / SCREEN_PX) * 100}%`
-}
-
 /** Redraws the preview on the page, if it has one. */
 export const drawPreview = () => {
   const root = document.querySelector('[data-settings-preview]')
   if (!root) return
   const find: Find = (name) => root.querySelector(`[data-preview-${name}]`)
   if (find('skip')) drawEpisode(find)
+  if (find('audio')) drawLanguage(find)
   if (find('subtitle')) drawSubtitle(find)
   if (find('fade-text')) drawCrossfade(find)
   if (find('lyrics')) drawLyrics(find)
   if (find('reader')) drawReader(find)
   if (find('mini')) drawMini(find)
+  if (find('queue-end')) drawQueue(find)
 }

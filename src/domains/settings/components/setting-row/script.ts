@@ -40,9 +40,12 @@ const drawInput = (
 ) => {
   if (input instanceof HTMLSelectElement) {
     const options = [...input.options]
-    input.selectedIndex = options.findIndex((option) =>
-      isSameSetting(parse(option.value), value)
-    )
+    const find = (wanted: unknown) =>
+      options.findIndex((option) => isSameSetting(parse(option.value), wanted))
+    // A value stored before the options changed shows the default instead.
+    const index = find(value)
+    input.selectedIndex =
+      index === -1 ? find(parse(row.dataset.fallback)) : index
   } else if (input.type === 'range') {
     input.value = String(
       Math.round(Number(value) * Number(row.dataset.scale ?? 1))
@@ -64,16 +67,18 @@ export const drawRow = (row: HTMLElement) => {
       needs.off,
       readSetting(String(needs.path)) ?? findFallback(String(needs.path))
     )
+  const isLocked = row.hasAttribute('data-locked')
   row.toggleAttribute('data-off', isOff)
   if (row.dataset.kind === 'order') drawOrder(row, value)
   for (const input of getInputs(row)) {
     if (row.dataset.kind !== 'order') drawInput(row, input, value)
-    input.disabled = isOff
+    input.disabled =
+      isOff || isLocked || input.hasAttribute('data-locked-option')
   }
   for (const button of row.querySelectorAll<HTMLButtonElement>(
     '[data-setting-step]'
   )) {
-    button.disabled = isOff
+    button.disabled = isOff || isLocked
   }
   row
     .querySelector('[data-setting-reset]')

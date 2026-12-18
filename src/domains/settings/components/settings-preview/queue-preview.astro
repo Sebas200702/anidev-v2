@@ -1,0 +1,45 @@
+---
+/**
+ * QueuePreview — a mixed queue of an episode, a song and a chapter.
+ *
+ * @module domains/settings/components/settings-preview/queue-preview
+ * @remarks
+ * `./script` hides what does not belong to a queue of one kind, and writes
+ * the note and what happens at the end.
+ */
+import { IconBook, IconDeviceTv, IconMusic } from '@tabler/icons-react'
+import { PREVIEW_ART } from './constants'
+
+const ITEMS = [
+  { kind: 'anime', art: PREVIEW_ART.landscape, title: 'Attack on Titan', meta: 'Episode 4', icon: IconDeviceTv },
+  { kind: 'music', art: PREVIEW_ART.song, title: 'Yuusha', meta: 'YOASOBI', icon: IconMusic },
+  { kind: 'anime', art: PREVIEW_ART.closeUp, title: 'Violet Evergarden', meta: 'Episode 1', icon: IconDeviceTv },
+  { kind: 'manga', art: PREVIEW_ART.page, title: 'Berserk', meta: 'Chapter 12', icon: IconBook },
+] as const
+---
+
+<div class="absolute inset-0 flex flex-col justify-center gap-3 p-[5%]" aria-hidden="true">
+  <p data-preview-queue-note class="font-label text-on-surface-muted text-xs tracking-[0.12em] uppercase">
+    Episodes, songs and chapters in one line
+  </p>
+  <ul class="mx-auto flex w-full max-w-180 flex-col gap-2">
+    {
+      ITEMS.map(({ kind, art, title, meta, icon: Icon }) => (
+        <li
+          data-preview-kind={kind}
+          class="bg-surface-overlay border-border flex items-center gap-3 border p-2 [[hidden]]:hidden"
+        >
+          <span class="relative block aspect-video h-10 shrink-0 overflow-hidden">
+            <img src={art} alt="" class="size-full object-cover" />
+            <span class="bg-surface/80 absolute right-0.5 bottom-0.5 p-0.5">
+              <Icon className="size-3.5" />
+            </span>
+          </span>
+          <b class="min-w-0 flex-1 truncate text-sm">{title}</b>
+          <span class="text-on-surface-muted shrink-0 text-xs">{meta}</span>
+        </li>
+      ))
+    }
+    <li data-preview-queue-end class="text-on-surface-muted px-2 text-xs italic">Then something similar</li>
+  </ul>
+</div>

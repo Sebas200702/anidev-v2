@@ -12,7 +12,7 @@ interface Props extends OptionsProps {
   icon: IconComponent
 }
 
-const { name, options, icon: LeadingIcon } = Astro.props
+const { name, options, icon: LeadingIcon, isSignedIn = false } = Astro.props
 const ICON = 'text-on-surface-muted pointer-events-none absolute top-1/2 -translate-y-1/2'
 ---
 
@@ -25,7 +25,13 @@ const ICON = 'text-on-surface-muted pointer-events-none absolute top-1/2 -transl
     aria-labelledby={`${name}-label`}
     class="text-on-surface [&>option]:bg-surface-raised h-11 w-full cursor-pointer appearance-none truncate bg-transparent pr-10 pl-11 text-[15px] outline-none disabled:cursor-not-allowed"
   >
-    {options.map(({ value, label }) => <option value={JSON.stringify(value)}>{label}</option>)}
+    {
+      options.map(({ value, label, account }) => (
+        <option value={JSON.stringify(value)} disabled={account === true && !isSignedIn}>
+          {label}
+        </option>
+      ))
+    }
   </select>
   <IconChevronDown aria-hidden="true" className={`${ICON} right-3 size-4.5`} />
 </div>

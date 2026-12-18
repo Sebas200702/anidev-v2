@@ -8,8 +8,9 @@ import {
   writeSetting,
 } from '@settings/utils/settings-store'
 import { beforeEach, expect, it, vi } from 'vitest'
+import { installMemoryStorage } from '../support/memory-storage'
 
-beforeEach(() => localStorage.clear())
+beforeEach(() => installMemoryStorage())
 
 it('stores a nested value without touching the rest', () => {
   localStorage.setItem('anidev:player:prefs', '{"volume":0.5}')

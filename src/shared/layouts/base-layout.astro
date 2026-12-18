@@ -159,10 +159,12 @@ const social = resolveSocialMeta({
     </div>
     <MediaShell client:load transition:persist="media-shell" />
     <script>
+      import { mountArtTint } from '@settings/components/art-tint/script'
       import { startAccountSync } from '@settings/utils/account-sync'
       import { openQueue } from '@player/components/QueueDrawer/open-queue'
 
       startAccountSync()
+      mountArtTint()
 
       // The phone queue peek (server card and live one) opens the drawer.
       document.addEventListener('click', (event) => {

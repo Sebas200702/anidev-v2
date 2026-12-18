@@ -13,7 +13,6 @@ import {
   IconPlayerSkipForward,
   IconPlayerTrackNext,
   IconRepeat,
-  IconAntennaBars3,
   IconWand,
 } from '@tabler/icons-react'
 import { option, segments, select, toggle } from '../build'
@@ -90,14 +89,6 @@ export const picturePage: SettingsPage = {
           icon: IconBadgeHd,
           control: select(...QUALITIES),
           fallback: { ...video.quality },
-        },
-        {
-          path: 'player.video.mobileQuality',
-          label: 'On mobile data',
-          hint: 'Only where the browser tells it, such as Chrome on Android.',
-          icon: IconAntennaBars3,
-          control: select(option('same', 'The same'), ...QUALITIES),
-          fallback: 'same',
         },
         {
           path: 'player.enhance',

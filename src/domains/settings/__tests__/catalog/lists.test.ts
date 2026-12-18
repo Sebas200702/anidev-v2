@@ -7,13 +7,13 @@ import { expect, it } from 'vitest'
 
 const settings = listsPage.blocks.flatMap(({ settings }) => settings)
 
-it("needs an account and keeps today's behavior by default", () => {
-  expect(listsPage.needsAccount).toBe(true)
+it('keeps the paths and moves titles by default', () => {
   const byPath = Object.fromEntries(settings.map((s) => [s.path, s.fallback]))
   expect(byPath).toEqual({
     'site.lists.defaultStatus': 'plan_to_watch',
-    'site.lists.moveAsIWatch': false,
+    'site.lists.moveAsIWatch': true,
     'site.lists.completionThreshold': 0.9,
+    'site.lists.playlistVisibility': 'private',
   })
 })
 

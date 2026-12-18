@@ -5,63 +5,55 @@
  * @module domains/settings/components/theme-panel
  * @remarks
  * The same parts as the last onboarding step, stored as soon as something
- * changes: in the account, or in the browser of a visitor.
+ * changes: in the account, or in the browser of a visitor. The preview is the
+ * one of the page; the row that tints pages follows the accent.
  */
 import AccentPicker from '@user/components/onboarding-theme/accent-picker.astro'
 import ModePicker from '@user/components/onboarding-theme/mode-picker.astro'
 import ThemeEditor from '@user/components/onboarding-theme/theme-editor.astro'
 import type { OnboardingThemeProps } from '@user/components/onboarding-theme'
-import { ThemeOption, ThemePreview } from '@user/components/onboarding-theme'
+import { ThemeOption } from '@user/components/onboarding-theme'
 import { MAX_CUSTOM_THEMES, resolveTheme, THEME_PRESETS } from '@utils/theme'
-import { IconPencil, IconPlus } from '@tabler/icons-react'
 
 interface Props extends OnboardingThemeProps {
   /** Signed-in user; a visitor has none. */
   userId?: string
 }
 
-const { userId, appearance, preview } = Astro.props
+const { userId, appearance } = Astro.props
 const { customThemes, mode } = appearance
 const theme = resolveTheme(appearance)
-const isOwnTheme = customThemes.some(({ id }) => id === theme.id)
 const scheme = mode === 'light' ? 'light' : 'dark'
+const HEADING = 'font-heading border-border-strong border-b-2 pb-2 text-lg font-bold'
 ---
 
 <form data-theme-panel data-user-id={userId} novalidate class="group/form">
-  <div class="relative mb-8 h-72 lg:h-130 lg:[&>div]:inset-0 max-md:-mx-4">
-    <ThemePreview {...preview} />
-  </div>
   <div data-appearance={JSON.stringify(appearance)} class="group-data-editing/form:hidden">
-    <ModePicker name="mode" label="Mode" mode={mode} hasHour />
-    <fieldset class="relative mt-8 min-w-0">
-      <legend class="font-label mb-2.5 text-[13px] font-semibold">Theme</legend>
-      <button
-        type="button"
-        data-theme-edit
-        hidden={!isOwnTheme}
-        class="font-label text-editorial-ink hover:text-on-surface focus-visible:outline-focus absolute -top-9.5 right-0 inline-flex min-h-11 cursor-pointer items-center gap-1.5 text-[13px] focus-visible:outline-2 [[hidden]]:hidden"
-      >
-        <IconPencil aria-hidden="true" className="size-4" />
-        Edit theme
-      </button>
-      <div class="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-4" data-theme-list>
+    <section>
+      <h3 class={HEADING}>Mode</h3>
+      <div class="pt-4 pb-5">
+        <ModePicker name="mode" label="Mode" mode={mode} hasHour class="[&>legend]:sr-only" />
+      </div>
+    </section>
+    <section class="mt-9">
+      <h3 class={HEADING}>Theme</h3>
+      <div class="grid grid-cols-2 gap-2.5 pt-4 pb-5 sm:grid-cols-4" data-theme-list>
         {
           [...THEME_PRESETS, ...customThemes].map((item) => (
             <ThemeOption theme={item} scheme={scheme} isChecked={item.id === theme.id} />
           ))
         }
+        <button
+          type="button"
+          data-theme-create
+          hidden={customThemes.length >= MAX_CUSTOM_THEMES}
+          class="font-label rounded-editorial border-border-strong hover:border-focus focus-visible:outline-focus min-h-12 cursor-pointer border-2 border-dashed text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 sm:col-span-2 [[hidden]]:hidden"
+        >
+          Create your own
+        </button>
       </div>
-      <button
-        type="button"
-        data-theme-create
-        hidden={customThemes.length >= MAX_CUSTOM_THEMES}
-        class="font-label rounded-editorial border-border-strong hover:border-focus focus-visible:outline-focus mt-2.5 flex min-h-12 w-full cursor-pointer items-center justify-center gap-2 border-2 border-dashed text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 [[hidden]]:hidden"
-      >
-        <IconPlus aria-hidden="true" className="size-4.5" />
-        Create your own
-      </button>
-    </fieldset>
-    <div class="max-w-112"><AccentPicker accent={theme.accent} /></div>
+      <AccentPicker accent={theme.accent} isRow />
+    </section>
     <template data-theme-template><ThemeOption /></template>
   </div>
   <div class="max-w-112"><ThemeEditor /></div>

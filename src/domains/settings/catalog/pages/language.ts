@@ -3,58 +3,63 @@
  *
  * @module domains/settings/catalog/pages/language
  */
-import { DEFAULT_PREFS } from '@player/constants'
 import {
   IconArrowsShuffle,
   IconBadgeCc,
+  IconBook,
   IconDeviceTv,
   IconLanguage,
+  IconLetterCase,
   IconMicrophone,
-  IconTypography,
+  IconMusic,
 } from '@tabler/icons-react'
+import {
+  DEFAULT_FALLBACK_LANGUAGE,
+  DEFAULT_PREFERRED_LANGUAGE,
+  LANGUAGES,
+} from '@settings/utils/languages'
 import { option, segments, select } from '../build'
-import type { SettingsPage } from '../types'
+import type { Setting, SettingsPage } from '../types'
 
-const { language } = DEFAULT_PREFS
+const languages = LANGUAGES.map(({ tag, label }) => option(tag, label))
+const samePreferred = option('preferred', 'Same as preferred')
 
-const LANGUAGES = [
-  option('es-419', 'Español (Latinoamérica)'),
-  option('es', 'Español (España)'),
-  option('en', 'English'),
-  option('pt-BR', 'Português (Brasil)'),
-  option('fr', 'Français'),
-  option('de', 'Deutsch'),
-  option('it', 'Italiano'),
-  option('ar', 'العربية'),
-]
+/** A language that only applies to one kind of thing. */
+const own = (path: string, label: string, icon: Setting['icon']): Setting => ({
+  path,
+  label,
+  icon,
+  control: select(samePreferred, ...languages),
+  fallback: 'preferred',
+})
 
 export const languagePage: SettingsPage = {
   slug: 'language',
   title: 'Language',
-  description:
-    'What an episode starts with. A language you choose in one anime wins there.',
+  description: 'Choose once for everything.',
+  preview: 'language',
   blocks: [
     {
       settings: [
         {
           path: 'player.language.preferred',
           label: 'Preferred language',
+          hint: 'Anime titles, episodes, manga and lyrics.',
           icon: IconLanguage,
-          control: select(
-            option('auto', 'The one of my browser'),
-            ...LANGUAGES
-          ),
-          fallback: language.preferred,
+          control: select(...languages),
+          fallback: DEFAULT_PREFERRED_LANGUAGE,
         },
         {
           path: 'player.language.fallback',
           label: 'If it is not available',
           icon: IconArrowsShuffle,
           control: select(
-            option('auto', 'The one of my browser'),
-            ...LANGUAGES
+            option('en', 'English'),
+            option('es', 'Español (España)'),
+            option('ja', '日本語'),
+            option('ask', 'Ask me')
           ),
-          fallback: language.fallback,
+          fallback: DEFAULT_FALLBACK_LANGUAGE,
         },
         {
           path: 'player.language.audio',
@@ -65,21 +70,28 @@ export const languagePage: SettingsPage = {
             option('sub', 'Subtitled', IconBadgeCc),
             option('dub', 'Dubbed', IconMicrophone)
           ),
-          fallback: language.audio,
+          fallback: 'sub',
         },
+      ],
+    },
+    {
+      title: 'Another language only for',
+      settings: [
         {
           path: 'site.language.titles',
           label: 'Titles',
-          hint: 'How anime titles read on cards. A title that has none in that language stays in Romaji.',
-          icon: IconTypography,
+          icon: IconLetterCase,
           control: select(
+            samePreferred,
             option('romaji', 'Romaji'),
             option('en', 'English'),
-            option('ja', 'Japanese'),
-            option('preferred', 'Follow my preferred language')
+            option('ja', '日本語')
           ),
-          fallback: 'romaji',
+          fallback: 'preferred',
         },
+        own('site.language.episodes', 'Episodes', IconDeviceTv),
+        own('site.language.manga', 'Manga', IconBook),
+        own('site.language.lyrics', 'Lyrics', IconMusic),
       ],
     },
   ],
