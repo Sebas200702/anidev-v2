@@ -189,7 +189,7 @@ describe('MangaEngine reading details', () => {
     await load({ ...item(), subtitle: 'Ch. 3' })
     engine.seek(2)
     const saved = JSON.parse(
-      storage.getItem('anidev:manga:progress-meta:fixture:1:en-1') ?? '{}'
+      storage.getItem('anidev:manga:progress-meta:guest:fixture:1:en-1') ?? '{}'
     )
     expect(saved).toMatchObject({ page: 2, pageCount: 8, chapterNumber: 3 })
   })
