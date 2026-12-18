@@ -104,7 +104,9 @@ describe('Queue', () => {
     expect(labels(setting)).toEqual([
       'Stop',
       'Start again',
+      'Next season',
       'Play something similar',
+      'Exit',
     ])
     expect(setting.fallback).toBe('similar')
   })

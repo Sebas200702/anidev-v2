@@ -53,6 +53,8 @@ export const CACHE_VERSIONS = {
   artistDetail: 4,
   profileGallery: 1,
   userAppearance: 3,
+  queueNext: 1,
+  queueSimilar: 1,
 } as const
 
 /** Name of a versioned cache payload. */

@@ -62,7 +62,11 @@ export const sanitizeQueuePrefs = (raw: Raw): QueuePrefs => {
       : defaults.autoNext,
     waitSeconds: Math.round(num(raw.waitSeconds, 0, 15, defaults.waitSeconds)),
     stillThereAfter: oneOf(raw.stillThereAfter, [0, 3, 5], 3),
-    onEnd: oneOf(raw.onEnd, ['stop', 'restart', 'similar'], defaults.onEnd),
+    onEnd: oneOf(
+      raw.onEnd,
+      ['stop', 'restart', 'next', 'similar', 'exit'],
+      defaults.onEnd
+    ),
   }
 }
 

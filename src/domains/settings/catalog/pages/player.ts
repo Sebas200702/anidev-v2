@@ -121,7 +121,9 @@ export const queuePage: SettingsPage = {
           control: select(
             option('stop', 'Stop'),
             option('restart', 'Start again'),
-            option('similar', 'Play something similar')
+            option('next', 'Next season'),
+            option('similar', 'Play something similar'),
+            option('exit', 'Exit')
           ),
           fallback: queue.onEnd,
         },

@@ -25,6 +25,7 @@ import { ProgressRail } from './ProgressRail'
 import { ReaderOverlays } from './ReaderOverlays'
 import { useImmersiveSync } from './immersive'
 import { useFirstZoneHelp } from './use-first-zone-help'
+import { useMangaQueueEnd } from './use-queue-end'
 import { useReadingWakeLock } from './use-reading-wake-lock'
 import { getMangaControls, useMangaSession } from './use-manga-session'
 
@@ -46,6 +47,7 @@ export function MangaReader() {
       ?.chapterId ?? itemChapterId
   useImmersiveSync()
   useReadingWakeLock()
+  useMangaQueueEnd(state.next !== null, status)
   const hasPages = state.pages.length > 0
   useFirstZoneHelp(hasPages)
   const isContinuous =

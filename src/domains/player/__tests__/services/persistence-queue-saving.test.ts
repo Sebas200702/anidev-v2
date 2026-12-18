@@ -60,6 +60,15 @@ describe('queue preferences', () => {
   })
 })
 
+describe('queue end choices', () => {
+  it.each(['stop', 'restart', 'next', 'similar', 'exit'])(
+    'keeps %s',
+    (onEnd) => {
+      expect(sanitizePrefs({ queue: { onEnd } }).queue.onEnd).toBe(onEnd)
+    }
+  )
+})
+
 describe('mini player place and size', () => {
   it('sits at the bottom right at 400 px by default', () => {
     expect(DEFAULT_PREFS.mini).toMatchObject({

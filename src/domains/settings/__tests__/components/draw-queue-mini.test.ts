@@ -48,7 +48,9 @@ describe('drawQueue', () => {
   it.each([
     ['stop', 'Then it stops'],
     ['restart', 'Then it starts again'],
+    ['next', 'Then the next season'],
     ['similar', 'Then something similar'],
+    ['exit', 'Then it closes the player'],
   ])('says what happens at the end: %s', (onEnd, text) => {
     writeSetting('player.queue.onEnd', onEnd)
     drawQueue(find)

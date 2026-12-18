@@ -24,7 +24,7 @@ export type QueueKeep = 'session' | 'device' | 'account'
 export type QueueOnPlay = 'keep' | 'replace' | 'ask'
 
 /** What happens when the last item of the queue ends. */
-export type QueueOnEnd = 'stop' | 'restart' | 'similar'
+export type QueueOnEnd = 'stop' | 'restart' | 'next' | 'similar' | 'exit'
 
 /** Kinds that go on to the next item by themselves. */
 export type AutoNextKind = 'episode' | 'manga' | 'music'

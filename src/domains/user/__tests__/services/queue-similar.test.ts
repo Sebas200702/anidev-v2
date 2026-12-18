@@ -37,9 +37,15 @@ const m = vi.hoisted(() => {
     limit: vi.fn(),
     db: { select: () => chain(), selectDistinct: () => chain() },
     tracks: vi.fn(),
+    cacheGet: vi.fn(),
+    cacheSet: vi.fn(),
   }
 })
 vi.mock('@db/client', () => ({ db: m.db }))
+vi.mock('@lib/cache', () => ({
+  cacheGet: m.cacheGet,
+  cacheSet: m.cacheSet,
+}))
 vi.mock('@music/repositories/for-you', () => ({
   findTracksBySimilarAnime: m.tracks,
 }))
@@ -49,6 +55,9 @@ import { queueSimilarService } from '@user/services/queue-similar'
 beforeEach(() => {
   m.queue.length = 0
   m.tracks.mockReset()
+  m.cacheGet.mockReset()
+  m.cacheGet.mockResolvedValue(null)
+  m.cacheSet.mockReset()
 })
 
 describe('queueSimilarService.forAnime', () => {
@@ -66,6 +75,40 @@ describe('queueSimilarService.forAnime', () => {
   it('wraps a database failure', async () => {
     m.queue.push(new Error('down'))
     await expect(queueSimilarService.forAnime(21)).rejects.toThrow()
+  })
+})
+
+describe('queueSimilarService.forManga', () => {
+  it('answers the id and title of each manga, nothing else', async () => {
+    m.queue.push([{ malId: 11, title: 'Vagabond', score: 9 }])
+    await expect(queueSimilarService.forManga(2)).resolves.toEqual([
+      { malId: 11, title: 'Vagabond' },
+    ])
+  })
+
+  it('wraps a database failure', async () => {
+    m.queue.push(new Error('down'))
+    await expect(queueSimilarService.forManga(2)).rejects.toThrow()
+  })
+})
+
+describe('queueSimilarService cache', () => {
+  it('stores each answer for a few minutes under a versioned key', async () => {
+    m.queue.push([{ malId: 11, title: 'Vagabond', score: 9 }])
+    await queueSimilarService.forManga(2)
+    expect(m.cacheSet).toHaveBeenCalledWith(
+      'queue:similar:v1:manga:2',
+      { value: [{ malId: 11, title: 'Vagabond' }] },
+      { ttlSeconds: 300 }
+    )
+  })
+
+  it('serves a hit without querying the database', async () => {
+    m.cacheGet.mockResolvedValue({ value: [{ malId: 9, title: 'Naruto' }] })
+    await expect(queueSimilarService.forAnime(21)).resolves.toEqual([
+      { malId: 9, title: 'Naruto' },
+    ])
+    expect(m.queue).toEqual([])
   })
 })
 

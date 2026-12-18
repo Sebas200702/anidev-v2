@@ -13,7 +13,9 @@ const NOTE = {
 const END = {
   stop: 'Then it stops',
   restart: 'Then it starts again',
+  next: 'Then the next season',
   similar: 'Then something similar',
+  exit: 'Then it closes the player',
 } as const
 
 export const drawQueue = (find: Find) => {

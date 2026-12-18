@@ -8,7 +8,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 vi.mock('@config/env', async () => ({
   env: (await import('@shared/__tests__/helpers/test-env')).TEST_ENV,
 }))
-const m = vi.hoisted(() => ({ forAnime: vi.fn(), forMusic: vi.fn() }))
+const m = vi.hoisted(() => ({
+  forAnime: vi.fn(),
+  forManga: vi.fn(),
+  forMusic: vi.fn(),
+}))
 vi.mock('@user/services/queue-similar', () => ({ queueSimilarService: m }))
 
 const { GET } = await import('../similar')
@@ -43,8 +47,18 @@ describe('GET /api/user/queue/similar', () => {
     expect(body.data.items).toEqual([{ malId: 9, title: 'Naruto' }])
   })
 
+  it('answers manga for a manga, chapter-ready', async () => {
+    m.forManga.mockResolvedValue([{ malId: 11, title: 'Vagabond' }])
+    const body = await (await call('?kind=manga&id=2')).json()
+    expect(m.forManga).toHaveBeenCalledWith(2)
+    expect(body.data).toEqual({
+      kind: 'manga',
+      items: [{ malId: 11, title: 'Vagabond' }],
+    })
+  })
+
   it('refuses a kind or an id it does not know', async () => {
-    expect((await call('?kind=manga&id=1')).status).toBe(400)
+    expect((await call('?kind=trailer&id=1')).status).toBe(400)
     expect((await call('?kind=music&id=abc')).status).toBe(400)
     expect(m.forMusic).not.toHaveBeenCalled()
   })
