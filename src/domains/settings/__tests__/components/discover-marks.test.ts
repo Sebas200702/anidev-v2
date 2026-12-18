@@ -64,7 +64,7 @@ it('numbers every section once the order is changed, hidden ones too', () => {
   apply({ home: { sections } })
   expect(css()).toContain('[data-home-section="search-cta"]{order:0;}')
   expect(css()).toContain('[data-home-section="dossier"]{order:5;display:none}')
-  expect(css()).toContain('[data-home-section="spotlight"]{order:7;}')
+  expect(css()).toContain('[data-home-section="spotlight"]{order:8;}')
 })
 
 it('drops the style again when the choices go back to the default', () => {

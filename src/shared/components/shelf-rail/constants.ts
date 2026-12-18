@@ -17,6 +17,7 @@ export const SHELF_RAIL_SCROLL_RATIO = 1
 export const SHELF_RAIL_COLUMNS = {
   poster:
     '[--rail-cols:2] sm:[--rail-cols:3] md:[--rail-cols:4] lg:[--rail-cols:5] xl:[--rail-cols:6] 2xl:[--rail-cols:7]',
+  wide: '[--rail-cols:2] md:[--rail-cols:3] xl:[--rail-cols:4] 2xl:[--rail-cols:5]',
   square:
     '[--rail-cols:2] md:[--rail-cols:3] lg:[--rail-cols:4] xl:[--rail-cols:5] 2xl:[--rail-cols:6]',
 } as const
@@ -35,6 +36,13 @@ export const SHELF_RAIL_SIZES = {
     '(min-width: 1024px) calc((100vw - 208px) / 5)',
     '(min-width: 768px) calc((100vw - 140px) / 4)',
     '(min-width: 640px) calc((100vw - 80px) / 3)',
+    'calc((100vw - 48px) / 2)',
+  ].join(', '),
+  wide: [
+    '(min-width: 1920px) calc((1600px - 80px) / 5)',
+    '(min-width: 1536px) calc((100vw - 296px) / 5)',
+    '(min-width: 1280px) calc((100vw - 200px) / 4)',
+    '(min-width: 768px) calc((100vw - 140px) / 3)',
     'calc((100vw - 48px) / 2)',
   ].join(', '),
   square: [

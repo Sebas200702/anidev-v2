@@ -14,16 +14,18 @@ import {
   IconFlame,
   IconMusic,
   IconPhoto,
+  IconPlayerPlay,
   IconSearch,
   IconSparkles,
 } from '@tabler/icons-react'
 import { HOME_SECTION_KEYS } from '@utils/home-sections'
-import { option, order } from '../build'
+import { option, order, select } from '../build'
 import type { SettingsPage } from '../types'
 
 /** The sections of the home, in the order they have by default. */
 export const HOME_SECTION_OPTIONS = [
   option('spotlight', 'Clear-art spotlight', IconSparkles),
+  option('continue', 'Continue where you left off', IconPlayerPlay),
   option('banner', 'Feature banner', IconPhoto),
   option('dossier', 'Trending now', IconFlame),
   option('shelf-anime-1', 'First anime shelf', IconDeviceTv),
@@ -48,6 +50,25 @@ export const homePage: SettingsPage = {
           icon: IconSparkles,
           control: order(...HOME_SECTION_OPTIONS),
           fallback: HOME_SECTION_KEYS.map((key) => ({ key, on: true })),
+        },
+      ],
+    },
+    {
+      title: 'Continue where you left off',
+      settings: [
+        {
+          path: 'site.home.continue',
+          label: 'Anime and manga you started',
+          hint: 'What the continue section lists. Off: the section is not drawn and nothing is read for it.',
+          icon: IconPlayerPlay,
+          control: select(
+            option('together', 'Together'),
+            option('separately', 'Separately'),
+            option('anime', 'Only anime'),
+            option('manga', 'Only manga'),
+            option('off', 'Off')
+          ),
+          fallback: 'together',
         },
       ],
     },

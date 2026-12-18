@@ -71,3 +71,42 @@ describe('episode progress auth-state', () => {
     expect(isSignedIn()).toBe(true)
   })
 })
+
+describe('canSyncProgress', () => {
+  beforeEach(() => {
+    resetAuthState()
+    const data = new Map<string, string>()
+    vi.stubGlobal('localStorage', {
+      getItem: (key: string) => data.get(key) ?? null,
+      setItem: (key: string, value: string) => void data.set(key, value),
+    })
+    readCachedShell.mockReset()
+    readCachedShell.mockReturnValue(null)
+  })
+  afterEach(() => vi.unstubAllGlobals())
+
+  it('is off for a signed-out viewer', async () => {
+    const { canSyncProgress } = await import(
+      '@player/engines/episode/progress/auth-state'
+    )
+    renderDock('false')
+    expect(canSyncProgress()).toBe(false)
+  })
+
+  it('is on when signed in and sync was never switched off', async () => {
+    const { canSyncProgress } = await import(
+      '@player/engines/episode/progress/auth-state'
+    )
+    renderDock('true')
+    expect(canSyncProgress()).toBe(true)
+  })
+
+  it('is off when signed in but the sync switch is off', async () => {
+    const { canSyncProgress } = await import(
+      '@player/engines/episode/progress/auth-state'
+    )
+    renderDock('true')
+    localStorage.setItem('anidev:settings-sync', 'off')
+    expect(canSyncProgress()).toBe(false)
+  })
+})

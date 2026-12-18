@@ -3,7 +3,7 @@
  *
  * @module domains/player/engines/episode/progress/saved
  */
-import { isSignedIn, markUnauthorized } from './auth-state'
+import { canSyncProgress, markUnauthorized } from './auth-state'
 import { readLocalProgress } from './local'
 import type { FetchLike } from './tracker'
 
@@ -32,7 +32,7 @@ const fetchServerProgress = async (
   fetchImpl: FetchLike,
   signal?: AbortSignal
 ): Promise<SavedProgress | undefined> => {
-  if (!isSignedIn()) return undefined
+  if (!canSyncProgress()) return undefined
   try {
     const response = await fetchImpl(
       `/api/user/watch-progress?animeId=${malId}`,

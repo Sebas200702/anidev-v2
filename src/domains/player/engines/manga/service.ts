@@ -17,6 +17,7 @@ import type {
   MediaEngine,
 } from '@player/types'
 import { MANGA_CAPABILITIES } from './constants'
+import { parseChapterNumber } from './progress/chapter-number'
 import { EngineEmitter } from './emitter'
 import { resolveLanguageSwitch } from './language'
 import { clampPage, stepPosition } from './navigation'
@@ -33,6 +34,7 @@ export class MangaEngine implements MediaEngine<MangaItem> {
   protected ref: ChapterRef | null = null
   protected pages: MangaPage[] = []
   private position = 0
+  private chapterNumber: number | null = null
   private status: EngineStatus = 'idle'
   readonly reading: ReadingSettings
 
@@ -51,6 +53,7 @@ export class MangaEngine implements MediaEngine<MangaItem> {
     const ref = this.deps.source.getStoredRef?.(opened) ?? opened
     this.ref = ref
     this.pages = pages
+    this.chapterNumber = parseChapterNumber(item.subtitle)
     const saved = this.deps.progress?.read(this.deps.source.id, ref)
     // The coordinator always passes a start (0 when the item has no stored
     // position), so only a real page beats the chapter's saved progress.
@@ -153,7 +156,12 @@ export class MangaEngine implements MediaEngine<MangaItem> {
   private moveTo(page: number): void {
     if (this.status === 'ended') this.status = 'paused'
     this.position = page
-    if (this.ref) this.deps.progress?.save(this.deps.source.id, this.ref, page)
+    if (this.ref) {
+      this.deps.progress?.save(this.deps.source.id, this.ref, page, {
+        pageCount: this.pages.length,
+        chapterNumber: this.chapterNumber,
+      })
+    }
     this.preloader.sync(this.pages, page)
     this.events.emit({ type: 'timeupdate' })
   }

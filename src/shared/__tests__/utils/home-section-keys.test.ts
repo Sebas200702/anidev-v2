@@ -14,6 +14,7 @@ describe('home section keys', () => {
   it('names every block of the home once', () => {
     expect(HOME_SECTION_KEYS).toEqual([
       'spotlight',
+      'continue',
       'banner',
       'dossier',
       'shelf-anime-1',
@@ -23,6 +24,10 @@ describe('home section keys', () => {
       'search-cta',
     ])
     expect(new Set(HOME_SECTION_KEYS).size).toBe(HOME_SECTION_KEYS.length)
+  })
+
+  it('puts the continue section second by default, below the first section', () => {
+    expect(HOME_SECTION_KEYS.indexOf('continue')).toBe(1)
   })
 
   it('numbers a shelf only when its catalog has several', () => {

@@ -12,6 +12,7 @@
  * session) latches the same state off until the next full page load, so a
  * rejected endpoint is never called again.
  */
+import { isAccountSyncOn } from '@settings/utils/sync-mode'
 import { readCachedShell } from '@utils/client-session'
 
 const DOCK_SELECTOR = '[data-player-dock][data-signed-in]'
@@ -41,3 +42,9 @@ export const isSignedIn = (): boolean => {
   if (dock.dataset.signedIn === 'true') return true
   return readCachedShell()?.user != null
 }
+
+/**
+ * `true` when progress may go to the account: {@link isSignedIn} and the
+ * "same on all my devices" switch is not off. Local progress never asks.
+ */
+export const canSyncProgress = (): boolean => isSignedIn() && isAccountSyncOn()

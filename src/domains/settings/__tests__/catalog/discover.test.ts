@@ -76,3 +76,15 @@ it('orders the home sections with the keys the home marks, all shown', () => {
     HOME_SECTION_KEYS.map((key) => ({ key, on: true }))
   )
 })
+
+it('lets the continue section be shown together, separately, by catalog or off', () => {
+  const row = find('home')?.blocks[1]?.settings[0]
+  expect(row?.path).toBe('site.home.continue')
+  expect(row?.control.kind).toBe('select')
+  const values =
+    row?.control.kind === 'select'
+      ? row.control.options.map(({ value }) => value)
+      : []
+  expect(values).toEqual(['together', 'separately', 'anime', 'manga', 'off'])
+  expect(row?.fallback).toBe('together')
+})
