@@ -7,6 +7,7 @@
  * (never `innerHTML`) so user-supplied strings (`name`, `email`, `avatar`)
  * cannot inject markup.
  */
+import { accountMenuEntries } from '@components/account-menu/entries'
 import type { ClientShellUser } from './types'
 
 const SVG_NS = 'http://www.w3.org/2000/svg'
@@ -20,6 +21,17 @@ const ICONS = {
     'M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0',
     'M6 21v-2a4 4 0 0 1 4 -4h3.5',
     'M18.42 15.61a2.1 2.1 0 0 1 2.97 2.97l-3.39 3.42h-3v-3l3.42 -3.39',
+  ],
+  adjustments: [
+    'M4 10a2 2 0 1 0 4 0a2 2 0 0 0 -4 0',
+    'M6 4v4',
+    'M6 12v8',
+    'M10 16a2 2 0 1 0 4 0a2 2 0 0 0 -4 0',
+    'M12 4v10',
+    'M12 18v2',
+    'M16 7a2 2 0 1 0 4 0a2 2 0 0 0 -4 0',
+    'M18 4v1',
+    'M18 9v11',
   ],
   palette: [
     'M12 21a9 9 0 0 1 0 -18c4.97 0 9 3.582 9 8c0 1.06 -.474 2.078 -1.318 2.828c-.844 .75 -1.989 1.172 -3.182 1.172h-2.5a2 2 0 0 0 -1 3.75a1.3 1.3 0 0 1 -1 2.25',
@@ -96,7 +108,6 @@ const buildAccountMenu = (
   returnTo: string,
   userKey: string
 ): HTMLDetailsElement => {
-  const query = `?callbackURL=${encodeURIComponent(returnTo)}`
   const details = doc.createElement('details')
   details.dataset.accountMenu = ''
   details.dataset.accountUserKey = userKey
@@ -148,35 +159,17 @@ const buildAccountMenu = (
 
   identity.append(nameEl, emailEl)
 
-  const links: Array<{
-    label: string
-    path: string
-    icon: readonly string[]
-  }> = [
-    {
-      label: 'Edit profile',
-      path: '/onboarding/profile',
-      icon: ICONS.userEdit,
-    },
-    { label: 'Change theme', path: '/onboarding/theme', icon: ICONS.palette },
-  ]
-  if (user.canVerifyEmail) {
-    links.push({
-      label: 'Verify email',
-      path: '/onboarding/verify-email',
-      icon: ICONS.mailCheck,
-    })
-  }
+  const links = accountMenuEntries(returnTo, user.canVerifyEmail)
 
   const list = doc.createElement('ul')
   list.className = 'py-1'
-  for (const { label, path, icon } of links) {
+  for (const { label, href, icon } of links) {
     const li = doc.createElement('li')
     const anchor = doc.createElement('a')
-    anchor.setAttribute('href', `${path}${query}`)
+    anchor.setAttribute('href', href)
     anchor.className = ITEM_CLASS
     anchor.append(
-      createIcon(doc, icon, 'text-on-surface-muted size-4.5'),
+      createIcon(doc, ICONS[icon], 'text-on-surface-muted size-4.5'),
       doc.createTextNode(label)
     )
     li.append(anchor)

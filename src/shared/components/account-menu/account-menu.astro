@@ -8,6 +8,7 @@
  * A native `<details>` disclosure that opens without JavaScript; `./script`
  * closes it and signs out.
  */
+import { accountMenuEntries } from './entries'
 import { IconAdjustments, IconChevronDown, IconLogout2, IconMailCheck, IconPalette, IconUserEdit } from '@tabler/icons-react'
 
 interface Props {
@@ -27,15 +28,16 @@ const initials = name
   .slice(0, 2)
   .map((part) => part.charAt(0).toUpperCase())
   .join('')
-const query = `?callbackURL=${encodeURIComponent(returnTo)}`
-const LINKS = [
-  { label: 'Edit profile', href: '/preferences/profile', icon: IconUserEdit },
-  { label: 'Change theme', href: '/preferences/theme', icon: IconPalette },
-  { label: 'Preferences', href: '/preferences', icon: IconAdjustments },
-  ...(canVerifyEmail
-    ? [{ label: 'Verify email', href: `/onboarding/verify-email${query}`, icon: IconMailCheck }]
-    : []),
-]
+const ICONS = {
+  userEdit: IconUserEdit,
+  palette: IconPalette,
+  adjustments: IconAdjustments,
+  mailCheck: IconMailCheck,
+}
+const LINKS = accountMenuEntries(returnTo, canVerifyEmail).map((entry) => ({
+  ...entry,
+  icon: ICONS[entry.icon],
+}))
 const ITEM =
   'font-label text-on-surface hover:bg-surface-raised focus-visible:outline-focus flex min-h-11 w-full cursor-pointer items-center gap-3 px-4 text-left text-sm transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 disabled:cursor-wait disabled:opacity-50'
 ---

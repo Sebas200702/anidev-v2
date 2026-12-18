@@ -371,8 +371,9 @@ describe('syncHeaderAuth and syncPlayerDock', () => {
       a.getAttribute('href')
     )
     expect(hrefs).toEqual([
-      '/onboarding/profile?callbackURL=%2Fanime%2Fcowboy-bebop%3Ftab%3Depisodes',
-      '/onboarding/theme?callbackURL=%2Fanime%2Fcowboy-bebop%3Ftab%3Depisodes',
+      '/preferences/profile',
+      '/preferences/theme',
+      '/preferences',
       '/onboarding/verify-email?callbackURL=%2Fanime%2Fcowboy-bebop%3Ftab%3Depisodes',
     ])
     expect(menu?.querySelector('[data-sign-out]')).not.toBeNull()
@@ -392,7 +393,7 @@ describe('syncHeaderAuth and syncPlayerDock', () => {
     const initialMenu = document.querySelector<HTMLDetailsElement>(
       'details[data-account-menu]'
     )
-    expect(initialMenu?.querySelectorAll('a')).toHaveLength(2)
+    expect(initialMenu?.querySelectorAll('a')).toHaveLength(3)
     expect(initialMenu?.querySelector('summary')?.textContent).toBe('HS')
 
     // Re-syncing identical user is a no-op (keeps exact node)
