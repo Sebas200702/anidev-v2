@@ -65,6 +65,8 @@ export default defineConfig({
     // React islands can additionally use wrapReactComponentWithSentry for boundaries.
     sentryAstro({
       enabled: { server: true, client: true },
+      // No sourcemap upload is configured; re-enable together with SENTRY_AUTH_TOKEN.
+      sourceMapsUploadOptions: { enabled: false },
     }),
   ],
   output: 'server',
