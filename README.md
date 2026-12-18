@@ -250,3 +250,14 @@ execution plan live in [`ARCHITECTURE.md`](./ARCHITECTURE.md).
 
 Each item is delivered through ODD: track it in `odd/tasks/<feature>.md` (specs +
 tasks) first, then implement, verify, and release per the gate above.
+
+## Authors
+
+AniDev v2 is created and maintained by:
+
+- Sebastian Torregroza
+- Santiago Torregroza
+
+## License
+
+MIT — see [LICENSE](./LICENSE).
