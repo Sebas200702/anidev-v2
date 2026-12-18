@@ -34,6 +34,28 @@ describe('buildImageCandidates', () => {
     ).toEqual([10, 11, 12, 99])
   })
 
+  it('puts the known image entry first, then the usual order', () => {
+    const franchise = {
+      name: 'F',
+      primary: card(10),
+      imageEntry: { malId: 12, confident: true },
+      watchOrder: [entry(10), entry(11), entry(12)],
+    }
+    expect(
+      buildImageCandidates(result({ franchise, results: [card(99)] }))
+    ).toEqual([12, 10, 11, 99])
+  })
+
+  it('keeps the franchise primary first when the entry is unknown', () => {
+    const franchise = {
+      name: 'F',
+      primary: card(10),
+      imageEntry: null,
+      watchOrder: [entry(11)],
+    }
+    expect(buildImageCandidates(result({ franchise }))).toEqual([10, 11])
+  })
+
   it('is empty for an answer without matches', () => {
     expect(buildImageCandidates(result({}))).toEqual([])
   })
