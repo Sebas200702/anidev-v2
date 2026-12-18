@@ -19,7 +19,7 @@ interface Props {
   bannerUrl?: string
   /** The banner is the entity's own image, not a backdrop. */
   isBackdropArt: boolean
-  /** The page has no image of its own: the preferences tint pages with this one. */
+  /** The page has no image of its own: the preferences tint pages with this one (else only when the image has no colour). */
   isTintSource?: boolean
 }
 
@@ -44,7 +44,7 @@ const bannerWidths = isBackdropArt ? ENTITY_BANNER_ART_WIDTHS : ENTITY_BANNER_WI
 }
 <div
   data-art
-  data-tint-art={isTintSource ? '' : undefined}
+  data-tint-art={isTintSource ? '' : 'fallback'}
   class:list={[
     'relative h-56 w-full overflow-hidden transition-opacity md:h-[340px]',
     bannerUrl
