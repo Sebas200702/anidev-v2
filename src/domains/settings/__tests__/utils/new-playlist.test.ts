@@ -7,7 +7,10 @@ import {
 } from '@settings/utils/new-playlist'
 import { describe, expect, it, vi } from 'vitest'
 
-vi.mock('@utils/ensure-session', () => ({ ensureSession: async () => true }))
+vi.mock('@utils/ensure-session', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@utils/ensure-session')>()),
+  ensureSession: async () => true,
+}))
 
 describe('readPlaylistVisibility', () => {
   it.each(['private', 'unlisted', 'published'])('keeps %s', (value) => {

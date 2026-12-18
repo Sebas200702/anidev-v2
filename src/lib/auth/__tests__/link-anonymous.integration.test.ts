@@ -229,6 +229,35 @@ describe.skipIf(!enabled)('linkAnonymousAccount (real database)', () => {
     await db.execute(sql`delete from music where id = ${musicId}`)
   })
 
+  it('moves nothing when the source user is not anonymous', async () => {
+    const ownedBy = async (user: string) =>
+      (
+        await rows<{ id: number }>(
+          sql`select id from playlist where user_id = ${user} order by id`
+        )
+      ).map((r) => r.id)
+    const roomsOf = async (user: string) =>
+      Number(
+        await scalar(
+          sql`select count(*)::int from party_room where owner_id = ${user}`
+        )
+      )
+    const otherPlaylists = await ownedBy(other)
+    const realPlaylists = await ownedBy(real)
+    const otherRooms = await roomsOf(other)
+    expect(otherPlaylists.length).toBeGreaterThan(0)
+    expect(otherRooms).toBeGreaterThan(0)
+
+    await link({
+      anonymousUser: { user: { id: other } },
+      newUser: { user: { id: real, isAnonymous: false } },
+    })
+
+    expect(await ownedBy(other)).toEqual(otherPlaylists)
+    expect(await ownedBy(real)).toEqual(realPlaylists)
+    expect(await roomsOf(other)).toBe(otherRooms)
+  })
+
   it('moves every row, resolves conflicts and leaves nothing behind', async () => {
     await link({
       anonymousUser: { user: { id: anon } },

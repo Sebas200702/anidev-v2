@@ -7,7 +7,7 @@
  * preferences page is the one place that decides who can see it.
  */
 import { readSetting } from '@settings/utils/settings-store'
-import { ensureSession } from '@utils/ensure-session'
+import { ensureSession, withSessionRecovery } from '@utils/ensure-session'
 
 export const PLAYLIST_VISIBILITY_SETTING = 'site.lists.playlistVisibility'
 const VISIBILITIES = ['private', 'unlisted', 'published'] as const
@@ -46,11 +46,17 @@ export const createPlaylist = async (
   try {
     // A visitor's first playlist creates their guest session.
     if (!(await ensure())) return { ok: false, message: FAILED }
-    const response = await fetcher('/api/user/playlists', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name, visibility: readPlaylistVisibility(read) }),
+    const payload = JSON.stringify({
+      name,
+      visibility: readPlaylistVisibility(read),
     })
+    const response = await withSessionRecovery(() =>
+      fetcher('/api/user/playlists', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: payload,
+      })
+    )
     const body = (await response.json().catch(() => undefined)) as
       | { data?: { id?: number }; error?: string }
       | undefined

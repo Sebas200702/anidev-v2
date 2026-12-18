@@ -7,7 +7,7 @@
  * disabled while the request is in flight, and a failure restores the
  * previous state and announces the API's message in the live region.
  */
-import { ensureSession } from '@utils/ensure-session'
+import { ensureSession, withSessionRecovery } from '@utils/ensure-session'
 import { LIST_MESSAGES } from './constants'
 import {
   getSubmitLabel,
@@ -19,7 +19,8 @@ import {
 import { hydrateAddToListRoots, invalidateUserListsCache } from './hydrate'
 import type { ListAction, ListFetcher } from './types'
 
-const browserFetch: ListFetcher = (url, init) => fetch(url, init)
+const browserFetch: ListFetcher = (url, init) =>
+  withSessionRecovery(() => fetch(url, init))
 
 const bindForm = (root: HTMLElement): (() => void) | undefined => {
   const form = root.querySelector<HTMLFormElement>('[data-list-form]')

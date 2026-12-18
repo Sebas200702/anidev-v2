@@ -12,6 +12,7 @@
  */
 import { readLocalProgressEntries } from '@player/engines/episode/progress/local'
 import { readLocalMangaRecords } from '@player/engines/manga/progress/local-records'
+import { withSessionRecovery } from '@utils/ensure-session'
 
 const ENDPOINT = '/api/user/import-local'
 const DONE_KEY_PREFIX = 'anidev:guest-upload:v1:'
@@ -73,12 +74,14 @@ export const uploadGuestProgress = async (userId: string): Promise<void> => {
       markDone(userId)
       return
     }
-    const response = await fetch(ENDPOINT, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      credentials: 'same-origin',
-      body: JSON.stringify(body),
-    })
+    const response = await withSessionRecovery(() =>
+      fetch(ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'same-origin',
+        body: JSON.stringify(body),
+      })
+    )
     if (response.ok) markDone(userId)
   } catch {
     // Offline: local data is untouched; a later page tries again.

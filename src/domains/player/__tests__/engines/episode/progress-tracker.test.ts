@@ -6,7 +6,10 @@
 import { describe, expect, it, vi } from 'vitest'
 
 const ensureSession = vi.hoisted(() => vi.fn(async () => true))
-vi.mock('@utils/ensure-session', () => ({ ensureSession }))
+vi.mock('@utils/ensure-session', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@utils/ensure-session')>()),
+  ensureSession,
+}))
 import {
   buildWatchProgressPayload,
   createProgressTracker,

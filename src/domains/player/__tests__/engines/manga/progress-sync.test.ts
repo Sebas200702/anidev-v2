@@ -3,7 +3,10 @@ import { describe, expect, it, vi } from 'vitest'
 vi.mock('@settings/utils/sync-mode', () => ({ isAccountSyncOn: () => true }))
 vi.mock('@utils/client-session', () => ({ readCachedShell: () => null }))
 const ensureSession = vi.hoisted(() => vi.fn(async () => true))
-vi.mock('@utils/ensure-session', () => ({ ensureSession }))
+vi.mock('@utils/ensure-session', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@utils/ensure-session')>()),
+  ensureSession,
+}))
 
 import { createMangaProgressSync } from '@player/engines/manga/progress'
 import { parseChapterNumber } from '@player/engines/manga/progress/chapter-number'

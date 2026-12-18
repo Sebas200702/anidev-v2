@@ -9,7 +9,7 @@
  * the sending off until the next page load.
  */
 import { currentUserId } from '@player/utils/storage-scope'
-import { ensureSession } from '@utils/ensure-session'
+import { ensureSession, withSessionRecovery } from '@utils/ensure-session'
 import {
   canSyncProgress,
   canUploadProgress,
@@ -57,14 +57,21 @@ export const createMangaProgressSync = (
   let unsent: { record: MangaProgressRecord; owner: string | null } | null =
     null
 
-  const request = (record: MangaProgressRecord, keepalive: boolean) =>
+  const sendRecord = (record: MangaProgressRecord, keepalive: boolean) =>
     send(MANGA_PROGRESS_ENDPOINT, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       credentials: 'same-origin',
       keepalive,
       body: toBody(record),
-    }).then((response) => {
+    })
+
+  const request = (record: MangaProgressRecord, keepalive: boolean) =>
+    // The exit beacon (keepalive) cannot wait for a recovery, so it is sent once.
+    (keepalive
+      ? sendRecord(record, true)
+      : withSessionRecovery(() => sendRecord(record, false))
+    ).then((response) => {
       if (response.status === 401) markUnauthorized()
     })
 
