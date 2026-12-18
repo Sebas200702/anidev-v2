@@ -16,10 +16,7 @@ import { animeListService } from '@anime/services/anime-list'
 import type { StaleResult } from '@lib/cache/cache-store-types'
 import { buildMediaUrl } from '@media/mappers/media-url'
 import { buildEntitySlug } from '@utils/entity-route'
-import {
-  producerCacheKeys,
-  withProducerCache,
-} from '@producer/cache/producer-cache'
+import { producerStudioPageCache } from '@producer/cache/producer-cache'
 import {
   PRODUCER_POPULAR_LIMIT,
   PRODUCER_TOP_GENRES_LIMIT,
@@ -94,9 +91,7 @@ export const producerStudioService = {
    * @throws {InfraError} On database failure with no cached copy
    */
   getStudioPage(malId: number): Promise<StaleResult<StudioPage>> {
-    return withProducerCache(producerCacheKeys.studioPage(malId), () =>
-      loadStudioPage(malId)
-    )
+    return producerStudioPageCache.wrapStale(malId, () => loadStudioPage(malId))
   },
 
   /**

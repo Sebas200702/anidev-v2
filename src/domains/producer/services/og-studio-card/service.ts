@@ -5,10 +5,9 @@
  */
 import { animeBackdropService } from '@anime/services/anime-backdrop'
 import { animeListService } from '@anime/services/anime-list'
-import { cacheGet } from '@lib/cache'
 import { buildMediaUrl } from '@media/mappers/media-url'
 import { buildEntitySlug } from '@utils/entity-route'
-import { producerCacheKeys } from '@producer/cache/producer-cache'
+import { producerStudioPageCache } from '@producer/cache/producer-cache'
 import { PRODUCER_POPULAR_LIMIT, STUDIO_PAGE_ROLE } from '@producer/constants'
 import { producerNotFound } from '@producer/errors'
 import {
@@ -38,9 +37,7 @@ export const ogStudioCardService = {
    * @throws {InfraError} When the database fails
    */
   async getCard(malId: number): Promise<StudioPage> {
-    const cached = await cacheGet<StudioPage>(
-      producerCacheKeys.studioPage(malId)
-    )
+    const cached = await producerStudioPageCache.get(malId)
     if (cached) return cached
     const [producer, names, summary] = await Promise.all([
       producerDetailsRepository.getProducer(malId),

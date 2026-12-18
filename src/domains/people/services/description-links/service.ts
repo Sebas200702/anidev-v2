@@ -10,7 +10,6 @@
  * Resolution is an enhancement, so a failure degrades to external links
  * instead of failing the page.
  */
-import { CacheKeyPrefix, CacheTtl } from '@lib/cache/config'
 import { stableStringify } from '@lib/cache/stable-stringify'
 import { buildCatalogHref } from '@utils/entity-route'
 import { logger } from '@utils/logger-util'
@@ -24,7 +23,7 @@ import { createHash } from 'node:crypto'
 import { MAX_DESCRIPTION_LINK_REFS } from '@people/constants'
 import { buildCharacterHref, buildPersonHref } from '@people/utils/people-href'
 import { descriptionLinksRepository } from '@people/repositories/description-links'
-import { withDescriptionLinksCache } from './cache'
+import { descriptionLinksCache } from '@people/cache/description-links'
 import type { LinkTargetRow } from '@people/repositories/description-links'
 
 const hrefOf = ({ kind, id, name }: LinkTargetRow): string => {
@@ -56,9 +55,9 @@ export const descriptionLinksService = {
       .digest('hex')
       .slice(0, 16)
     try {
-      const { value } = await withDescriptionLinksCache(
-        `${CacheKeyPrefix.RichTextLinks}:${scope}:${digest}`,
-        CacheTtl.Long,
+      const { value } = await descriptionLinksCache.wrapStale(
+        scope,
+        digest,
         async () => {
           const rows = await descriptionLinksRepository.resolveRefs(refs)
           const links: Record<string, string> = {}

@@ -6,13 +6,9 @@
 import { config } from '@/config'
 import type { StaleResult } from '@lib/cache/cache-store-types'
 import { SITEMAP_SEGMENTS } from '@seo/config'
-import { SITEMAP_CACHE_PREFIX } from '@seo/constants'
 import { sitemapNotFound } from '@seo/errors'
-import { cachedValue } from '@seo/services/sitemap-cache'
+import { sitemapXmlCache } from '@seo/cache/sitemap-cache'
 import { buildSitemapIndexXml, buildUrlSetXml } from '@seo/utils/sitemap-xml'
-
-/** Serves an XML document through the stale-while-error cache for a day. */
-const cachedXml = cachedValue<string>
 
 /** Sitemap use cases. */
 export const sitemapService = {
@@ -23,7 +19,7 @@ export const sitemapService = {
    * @throws {InfraError} On database failure with no cached copy
    */
   getIndex(): Promise<StaleResult<string>> {
-    return cachedXml(`${SITEMAP_CACHE_PREFIX}:index`, async () => {
+    return sitemapXmlCache.wrapStale('index', async () => {
       const pageCounts = await Promise.all(
         SITEMAP_SEGMENTS.map((segment) => segment.countPages())
       )
@@ -51,7 +47,7 @@ export const sitemapService = {
     const segment = SITEMAP_SEGMENTS.find(({ name }) => name === segmentName)
     if (!segment || page < 1) throw sitemapNotFound(file)
 
-    return cachedXml(`${SITEMAP_CACHE_PREFIX}:${file}`, async () => {
+    return sitemapXmlCache.wrapStale(file, async () => {
       if (page > (await segment.countPages())) throw sitemapNotFound(file)
       return buildUrlSetXml(config.baseUrl, await segment.getPage(page))
     })

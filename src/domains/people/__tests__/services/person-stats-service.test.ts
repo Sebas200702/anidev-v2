@@ -1,15 +1,22 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import * as cacheModule from '@lib/cache'
-import { asStaleCacheMock } from '@shared/__tests__/helpers/cache-mock'
 import { expectStaleCacheWiring } from '@shared/__tests__/helpers/stale-cache'
 import { CacheTtl } from '@lib/cache/config'
 
-vi.mock('@lib/cache', () =>
-  import('@shared/__tests__/helpers/cache-mock').then((m) =>
-    m.computeOnlyStaleCacheModule()
-  )
-)
-const cache = asStaleCacheMock(cacheModule)
+const cache = vi.hoisted(() => ({
+  cacheGet: vi.fn(),
+  cacheSet: vi.fn(),
+  withStaleCache: vi.fn(async (opts: { compute: () => Promise<unknown> }) => ({
+    value: await opts.compute(),
+    isStale: false,
+  })),
+}))
+vi.mock('@lib/cache/cache-primitives', () => ({
+  cacheGet: cache.cacheGet,
+  cacheSet: cache.cacheSet,
+}))
+vi.mock('@lib/cache/cache-store', () => ({
+  withStaleCache: cache.withStaleCache,
+}))
 
 const m = vi.hoisted(() => ({
   voiced: vi.fn(),
