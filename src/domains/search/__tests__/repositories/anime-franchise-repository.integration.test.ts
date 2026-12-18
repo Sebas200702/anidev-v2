@@ -41,7 +41,7 @@ describe.skipIf(!enabled)('animeFranchiseRepository (integration)', () => {
     await pool.query('delete from anime where mal_id = any($1)', [ALL])
     for (const id of ALL) {
       await pool.query(
-        `insert into anime (mal_id, title, is_adult) values ($1,'franchise-test',false)`,
+        `insert into anime (mal_id, title, type, is_adult) values ($1,'franchise-test','TV',false)`,
         [id]
       )
     }
@@ -139,5 +139,16 @@ describe.skipIf(!enabled)('animeFranchiseRepository (integration)', () => {
     ]) {
       expect(await repo.groupByFranchise(ids)).toEqual(await former(ids))
     }
+  })
+
+  it('keeps a non-watch type as a leaf and still expands a Special seed', async () => {
+    const { walkFranchise } = await import(
+      '@search/repositories/anime-franchise/walk'
+    )
+    const { nodes } = await walkFranchise([20]) // Naruto -> Special 761
+    expect(nodes).toContain(761)
+    expect(nodes).not.toContain(1710)
+    expect(nodes).not.toContain(501)
+    expect((await walkFranchise([761])).nodes).toContain(20)
   })
 })

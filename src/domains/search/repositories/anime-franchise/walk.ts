@@ -7,7 +7,11 @@
 import { db } from '@db/client'
 import { logger } from '@utils/logger-util'
 import { sql } from 'drizzle-orm'
-import { FRANCHISE_MAX_DEPTH, FRANCHISE_RELATION_TYPES } from './components'
+import {
+  FRANCHISE_EXPANDING_TYPES,
+  FRANCHISE_MAX_DEPTH,
+  FRANCHISE_RELATION_TYPES,
+} from './components'
 import type { FranchiseEdge } from './types'
 
 /**
@@ -27,13 +31,19 @@ export type FranchiseWalk = { nodes: number[]; edges: FranchiseEdge[] }
 
 /**
  * One query seeded with `malIds`; adult or unknown seeds are absent from the
- * result.
+ * result. Leaf rule: a reached anime whose type is not TV / Movie / OVA / ONA
+ * (see {@link FRANCHISE_EXPANDING_TYPES}) is kept but not expanded, so a
+ * crossover special does not bridge franchises; seeds always expand.
  *
  * @throws {Error} When the walk exceeds {@link FRANCHISE_MAX_ROWS} rows
  */
 export async function walkFranchise(malIds: number[]): Promise<FranchiseWalk> {
   const types = sql.join(
     FRANCHISE_RELATION_TYPES.map((t) => sql`${t}`),
+    sql`, `
+  )
+  const expanding = sql.join(
+    FRANCHISE_EXPANDING_TYPES.map((t) => sql`${t}`),
     sql`, `
   )
   const ids = sql.join(
@@ -48,6 +58,7 @@ export async function walkFranchise(malIds: number[]): Promise<FranchiseWalk> {
         UNION
         SELECT n.mal_id, w.depth + 1
         FROM walk w
+        JOIN anime wa ON wa.mal_id = w.node
         CROSS JOIN LATERAL (
           SELECT r.related_anime_id AS next_id FROM anime_relation r
             WHERE r.anime_id = w.node AND r.relation_type IN (${types})
@@ -58,6 +69,8 @@ export async function walkFranchise(malIds: number[]): Promise<FranchiseWalk> {
         ) e
         JOIN anime n ON n.mal_id = e.next_id AND NOT n.is_adult
         WHERE w.depth < ${FRANCHISE_MAX_DEPTH}
+          AND (w.depth = 0
+            OR lower(trim(coalesce(wa.type, ''))) IN (${expanding}))
       ), reach AS (SELECT DISTINCT node FROM walk)
       SELECT node AS a, NULL::int AS b FROM reach
       UNION ALL

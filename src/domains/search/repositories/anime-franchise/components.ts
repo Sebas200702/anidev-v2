@@ -22,6 +22,14 @@ export const FRANCHISE_RELATION_TYPES = [
   'Summary',
 ] as const
 
+/**
+ * `anime.type` values (lower case) the walk expands from. Any other type
+ * (Special, Music, PV, CM, TV Special, NULL) is a leaf: reached and kept, but
+ * never expanded, so a crossover special cannot bridge two franchises. Seeds
+ * expand whatever their type.
+ */
+export const FRANCHISE_EXPANDING_TYPES = ['tv', 'movie', 'ova', 'ona'] as const
+
 /** Relation hops walked from each seed. */
 export const FRANCHISE_MAX_DEPTH = 6
 
