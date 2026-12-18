@@ -23,6 +23,7 @@ import { ScrollView } from './ScrollView'
 import { ThumbnailTray } from './ThumbnailTray'
 import { ProgressRail } from './ProgressRail'
 import { ReaderOverlays } from './ReaderOverlays'
+import { QueueEndNotice } from '@player/components/QueueEndNotice'
 import { useImmersiveSync } from './immersive'
 import { useFirstZoneHelp } from './use-first-zone-help'
 import { useMangaQueueEnd } from './use-queue-end'
@@ -101,6 +102,9 @@ export function MangaReader() {
         hasPages={hasPages}
       />
       <DirectionToast direction={state.reading.direction} />
+      <div className="pointer-events-none absolute right-4 bottom-4 z-20 flex justify-end max-sm:right-2 max-sm:left-2">
+        <QueueEndNotice kind="manga" />
+      </div>
       {isChromeShown ? <ImmersiveBars /> : null}
     </div>
   )

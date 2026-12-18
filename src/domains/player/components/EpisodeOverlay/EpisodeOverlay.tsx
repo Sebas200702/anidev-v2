@@ -14,6 +14,7 @@ import { toggleFullscreen } from '@player/components/MediaShell/browser'
 import { useIsTouch } from '@player/components/TouchControls'
 import { playbackControls } from '@player/services/coordinator'
 import { usePlaybackStatus } from '@player/stores/use-player-store'
+import { QueueEndNotice } from '@player/components/QueueEndNotice'
 import { CenterPlay } from './CenterPlay'
 import { playerStore } from '@player/stores/use-player-store/store'
 import { type MouseEvent, useEffect, useMemo } from 'react'
@@ -94,6 +95,13 @@ export function EpisodeOverlay({
         />
       ) : null}
       <EpisodeOverlayView {...view} isFullscreen={isFullscreen} />
+      <div
+        className={`pointer-events-none absolute right-4 max-sm:right-2 max-sm:left-2 ${
+          isFullscreen ? 'bottom-[88px]' : 'bottom-4'
+        } flex justify-end`}
+      >
+        <QueueEndNotice kind="episode" />
+      </div>
     </div>,
     target
   )

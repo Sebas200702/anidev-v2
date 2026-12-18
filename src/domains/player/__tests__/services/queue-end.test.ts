@@ -11,7 +11,14 @@ const setup = (body: unknown = undefined) => {
   const send = vi.fn()
   const fetchJson = vi.fn(async () => body)
   const go = vi.fn()
-  return { send, fetchJson, go, deps: { send, fetchJson, go } as never }
+  const announce = vi.fn()
+  return {
+    send,
+    fetchJson,
+    go,
+    announce,
+    deps: { send, fetchJson, go, announce } as never,
+  }
 }
 
 const episode = createEpisodeQueueItem({
@@ -111,31 +118,35 @@ describe('when nothing is left', () => {
   })
 
   describe('next season', () => {
-    it('queues episode 1 of the sequel of an anime', async () => {
-      const { send, fetchJson, deps } = setup({
+    it('announces the sequel of an anime instead of queuing it', async () => {
+      const { send, fetchJson, announce, deps } = setup({
         data: { item: { malId: 9253, title: 'Season 2' } },
       })
       expect(await runQueueEnd('next', episode, deps)).toBe(true)
       expect(fetchJson).toHaveBeenCalledWith(
         '/api/user/queue/next?kind=anime&id=5'
       )
-      expect(send.mock.calls[0]?.[0].items[0]).toMatchObject({
+      expect(send).not.toHaveBeenCalled()
+      const notice = announce.mock.calls[0]?.[0]
+      expect(notice).toMatchObject({ kind: 'episode', title: 'Season 2' })
+      expect(notice.items[0]).toMatchObject({
         kind: 'episode',
-        origin: 'auto',
         payload: { malId: 9253, number: 1 },
       })
-      expect(send.mock.calls[1]?.[0]).toEqual({ type: 'next', reason: 'user' })
     })
 
-    it('queues chapter 1 of the sequel of a manga', async () => {
-      const { send, fetchJson, deps } = setup({
+    it('announces chapter 1 of the sequel of a manga', async () => {
+      const { send, fetchJson, announce, deps } = setup({
         data: { item: { malId: 12, title: 'Berserk 2' } },
       })
       expect(await runQueueEnd('next', chapter, deps)).toBe(true)
       expect(fetchJson).toHaveBeenCalledWith(
         '/api/user/queue/next?kind=manga&id=7'
       )
-      expect(send.mock.calls[0]?.[0].items[0]).toMatchObject({
+      expect(send).not.toHaveBeenCalled()
+      const notice = announce.mock.calls[0]?.[0]
+      expect(notice).toMatchObject({ kind: 'manga', title: 'Berserk 2' })
+      expect(notice.items[0]).toMatchObject({
         kind: 'manga',
         payload: { mangaId: '12', chapterId: 'n1', language: 'es' },
       })

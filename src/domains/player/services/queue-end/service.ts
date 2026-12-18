@@ -5,7 +5,8 @@
  * @remarks
  * One choice for episodes, chapters and songs. "Stop" does nothing. "Start
  * again" goes back to the first item of the queue. "Next season" queues
- * episode 1 of the direct sequel (chapter 1 for a manga) and falls back to
+ * the direct sequel's first episode (chapter for a manga) behind a notice the
+ * viewer can accept, wait out or cancel, and falls back to
  * "similar" when there is none, or for a song. "Play something similar" asks
  * the server for songs, anime or manga that share a genre with what just
  * played, queues them and goes on to the first; with nothing to offer it just
@@ -15,7 +16,8 @@ import { dispatch } from '@player/commands'
 import { markAuto } from '@player/services/queue'
 import type { MediaItem, QueueOnEnd } from '@player/types'
 import { buildCatalogHref } from '@shared/utils/entity-route'
-import { toNextItems, toSimilarItems } from './items'
+import { toNextNotice, toSimilarItems } from './items'
+import { type PendingNext, setPendingNext } from './pending'
 
 type Send = typeof dispatch
 
@@ -24,6 +26,8 @@ interface Deps {
   fetchJson?: (url: string) => Promise<unknown>
   /** Opens a page through the client router. */
   go?: (href: string) => void | Promise<void>
+  /** Shows the "Next season" notice; the sequel waits for the viewer. */
+  announce?: (notice: PendingNext) => void
 }
 
 const getJson = async (url: string): Promise<unknown> => {
@@ -74,7 +78,12 @@ const titleHref = (item: MediaItem): string | undefined => {
 export const runQueueEnd = async (
   onEnd: QueueOnEnd,
   item: MediaItem,
-  { send = dispatch, fetchJson = getJson, go = goTo }: Deps = {}
+  {
+    send = dispatch,
+    fetchJson = getJson,
+    go = goTo,
+    announce = setPendingNext,
+  }: Deps = {}
 ): Promise<boolean> => {
   if (onEnd === 'stop') return false
   if (onEnd === 'restart') {
@@ -87,24 +96,29 @@ export const runQueueEnd = async (
     if (href) await go(href)
     return true
   }
-  const ask = async (
+  const ask = async <T>(
     path: 'similar' | 'next',
-    toItems: typeof toSimilarItems
-  ): Promise<MediaItem[]> => {
+    read: (body: unknown) => T
+  ): Promise<T | undefined> => {
     const url = endpoint(path, item)
-    if (!url) return []
+    if (!url) return undefined
     try {
-      return toItems(item, await fetchJson(url))
+      return read(await fetchJson(url))
     } catch {
       // Nothing to offer is the same as stopping.
-      return []
+      return undefined
     }
   }
-  let items: MediaItem[] = []
-  // A song has no season.
-  if (onEnd === 'next' && item.kind !== 'music')
-    items = await ask('next', toNextItems)
-  if (items.length === 0) items = await ask('similar', toSimilarItems)
+  // A song has no season. The sequel waits for the viewer's go-ahead.
+  if (onEnd === 'next' && item.kind !== 'music') {
+    const notice = await ask('next', (body) => toNextNotice(item, body))
+    if (notice) {
+      announce({ ...notice, send })
+      return true
+    }
+  }
+  const items =
+    (await ask('similar', (body) => toSimilarItems(item, body))) ?? []
   if (items.length === 0) return false
   send({ type: 'enqueueMany', items: items.map(markAuto) })
   send({ type: 'next', reason: 'user' })

@@ -65,3 +65,22 @@ export const toNextItems = (item: MediaItem, body: unknown): MediaItem[] => {
     item.kind === 'manga' ? item.payload.language : FALLBACK_LANGUAGE
   return [firstOf(item.kind, row, language)]
 }
+
+/** The sequel a "next" answer names, ready to be announced. */
+export const toNextNotice = (
+  item: MediaItem,
+  body: unknown
+):
+  | { kind: 'episode' | 'manga'; title: string; items: MediaItem[] }
+  | undefined => {
+  const items = toNextItems(item, body)
+  const row = (body as { data?: { item?: Title | null } } | undefined)?.data
+    ?.item
+  if (
+    !row ||
+    items.length === 0 ||
+    (item.kind !== 'episode' && item.kind !== 'manga')
+  )
+    return undefined
+  return { kind: item.kind, title: String(row.title), items }
+}
