@@ -50,3 +50,74 @@
   background: var(--color-on-surface);
   box-shadow: 0 0 0 2px var(--color-on-surface);
 }
+
+/* Parts of a card the person hid (`data-card-hide` lists them). */
+:root[data-card-hide~="score"] [data-card-part="score"],
+:root[data-card-hide~="meta"] [data-card-part="meta"],
+:root[data-card-hide~="status"] [data-card-part="status"],
+:root[data-card-hide~="rank"] [data-card-part="rank"] {
+  display: none;
+}
+
+/* Size of the cards. Medium is what the utilities already do. The search grid
+   fills with as many columns as fit; the rails count whole cards per page. */
+:root[data-card-size="small"] .poster-grid {
+  grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr));
+}
+:root[data-card-size="large"] .poster-grid {
+  grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+}
+:root[data-card-size="small"] [data-rail-track] {
+  --rail-cols: 3;
+}
+:root[data-card-size="large"] [data-rail-track] {
+  --rail-cols: 2;
+}
+@media (min-width: 40rem) {
+  :root[data-card-size="small"] [data-rail-track] {
+    --rail-cols: 4;
+  }
+  :root[data-card-size="large"] [data-rail-track] {
+    --rail-cols: 2;
+  }
+}
+@media (min-width: 48rem) {
+  :root[data-card-size="small"] [data-rail-track] {
+    --rail-cols: 5;
+  }
+  :root[data-card-size="large"] [data-rail-track] {
+    --rail-cols: 3;
+  }
+}
+@media (min-width: 64rem) {
+  :root[data-card-size="small"] [data-rail-track] {
+    --rail-cols: 7;
+  }
+  :root[data-card-size="large"] [data-rail-track] {
+    --rail-cols: 4;
+  }
+}
+@media (min-width: 80rem) {
+  :root[data-card-size="small"] [data-rail-track] {
+    --rail-cols: 8;
+  }
+  :root[data-card-size="large"] [data-rail-track] {
+    --rail-cols: 5;
+  }
+}
+@media (min-width: 96rem) {
+  :root[data-card-size="small"] [data-rail-track] {
+    --rail-cols: 9;
+  }
+  :root[data-card-size="large"] [data-rail-track] {
+    --rail-cols: 6;
+  }
+}
+
+/* The cards of the preview on the preferences page follow the same choices. */
+:root[data-card-size="small"] [data-preview-cards] {
+  --preview-card: 5.5rem;
+}
+:root[data-card-size="large"] [data-preview-cards] {
+  --preview-card: 8rem;
+}

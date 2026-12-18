@@ -33,7 +33,11 @@ const views = [
 ]
 ---
 
-<div class="border-border flex flex-wrap items-center gap-3 border-b pb-3">
+<div
+  data-search-toolbar
+  data-has-query={state.q ? '' : undefined}
+  class="border-border flex flex-wrap items-center gap-3 border-b pb-3"
+>
   <p class="font-label text-on-surface flex-1 text-[11px] tracking-[0.14em] uppercase">
     {total.toLocaleString('en-US')} results
     <span class="text-on-surface-subtle">· {range}</span>
@@ -50,6 +54,7 @@ const views = [
           <li>
             <a
               href={sort.href}
+              data-sort-key={sort.key}
               aria-current={sort.isCurrent ? 'true' : undefined}
               class:list={[
                 'hover:bg-surface-raised focus-visible:outline-focus block px-3 py-2 text-sm focus-visible:outline-2 focus-visible:-outline-offset-2',
@@ -79,3 +84,9 @@ const views = [
     )
   }
 </div>
+
+<script>
+  import { initSearchPreferences } from './script'
+
+  initSearchPreferences()
+</script>

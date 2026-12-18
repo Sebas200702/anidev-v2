@@ -10,6 +10,7 @@ import {
   IconDeviceTv,
   IconLanguage,
   IconMicrophone,
+  IconTypography,
 } from '@tabler/icons-react'
 import { option, segments, select } from '../build'
 import type { SettingsPage } from '../types'
@@ -65,6 +66,19 @@ export const languagePage: SettingsPage = {
             option('dub', 'Dubbed', IconMicrophone)
           ),
           fallback: language.audio,
+        },
+        {
+          path: 'site.language.titles',
+          label: 'Titles',
+          hint: 'How anime titles read on cards. A title that has none in that language stays in Romaji.',
+          icon: IconTypography,
+          control: select(
+            option('romaji', 'Romaji'),
+            option('en', 'English'),
+            option('ja', 'Japanese'),
+            option('preferred', 'Follow my preferred language')
+          ),
+          fallback: 'romaji',
         },
       ],
     },

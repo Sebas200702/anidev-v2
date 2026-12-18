@@ -25,7 +25,7 @@ const page = { page: 1, limit: 10 }
 describe('relevance-ranked search cache keys', () => {
   it('versions the anime list', () => {
     expect(animeListCache.key({ ...page, query: 'naruto' })).toMatch(
-      /^anime:list:v4:/
+      /^anime:list:v5:/
     )
   })
 

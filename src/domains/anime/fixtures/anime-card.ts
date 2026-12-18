@@ -23,4 +23,6 @@ export const animeCardFixture: AnimeCard = {
   season: 'fall',
   episodes: 28,
   rank: 1,
+  titleEnglish: "Frieren: Beyond Journey's End",
+  titleJapanese: '葬送のフリーレン',
 }

@@ -8,6 +8,7 @@
  * while the settings scroll.
  */
 import type { SettingsPreviewKind } from '@settings/catalog'
+import CardsPreview from './cards-preview.astro'
 import CrossfadePreview from './crossfade-preview.astro'
 import EpisodePreview from './episode-preview.astro'
 import LyricsPreview from './lyrics-preview.astro'
@@ -20,6 +21,7 @@ interface Props {
 }
 
 const PREVIEWS = {
+  cards: CardsPreview,
   crossfade: CrossfadePreview,
   episode: EpisodePreview,
   lyrics: LyricsPreview,

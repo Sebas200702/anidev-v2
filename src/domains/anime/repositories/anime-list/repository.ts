@@ -25,6 +25,8 @@ import { and, count, inArray } from 'drizzle-orm'
 const ANIME_CARD_COLUMNS = {
   malId: anime.malId,
   title: anime.title,
+  titleEnglish: anime.titleEnglish,
+  titleJapanese: anime.titleJapanese,
   score: anime.score,
   type: anime.type,
   status: anime.status,

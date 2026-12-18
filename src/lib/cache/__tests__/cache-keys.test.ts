@@ -50,10 +50,10 @@ describe('versioned cache keys are byte-identical to the legacy literals', () =>
     expect(animeTimelineCache.key(1)).toBe('anime:timeline:v1:1')
     expect(animeSourceMangaCache.key(1)).toBe('anime:source-manga:v2:1')
     expect(animeListCache.key({ page: 1 } as never)).toMatch(
-      /^anime:list:v4:\{/
+      /^anime:list:v5:\{/
     )
     expect(animeListCache.totalKey({ page: 1 } as never)).toMatch(
-      /^anime:list:v4:total:\{/
+      /^anime:list:v5:total:\{/
     )
     expect(animeFeatureCache.key('banner', {})).toMatch(
       /^anime:carousel:feature:v3:banner:/
@@ -76,7 +76,7 @@ describe('versioned cache keys are byte-identical to the legacy literals', () =>
       /^manga:list:v4:\{/
     )
     expect(producerCacheKeys.studioPage(1)).toBe(
-      'producer:details:studio-page:v2:1'
+      'producer:details:studio-page:v3:1'
     )
     expect(producerCacheKeys.magazinePage(1)).toBe(
       'producer:details:magazine-page:v2:1'
@@ -84,14 +84,14 @@ describe('versioned cache keys are byte-identical to the legacy literals', () =>
   })
 
   it('versioned prefix values', () => {
-    expect(CacheKeyPrefix.AnimeList).toBe('anime:list:v4')
+    expect(CacheKeyPrefix.AnimeList).toBe('anime:list:v5')
     expect(CacheKeyPrefix.AnimeDetails).toBe('anime:details:v2')
     expect(CacheKeyPrefix.AnimeTimeline).toBe('anime:timeline:v1')
     expect(CacheKeyPrefix.MusicDetails).toBe('music:details:v2')
     expect(CacheKeyPrefix.MusicList).toBe('music:list:v6')
     expect(CacheKeyPrefix.MusicArtistSearch).toBe('music:artist-search:v3')
     expect(CacheKeyPrefix.RichTextLinks).toBe('rich-text:links:v1')
-    expect(CacheKeyPrefix.SearchAll).toBe('search:all:v3')
+    expect(CacheKeyPrefix.SearchAll).toBe('search:all:v4')
     expect(CacheKeyPrefix.SearchTrending).toBe('search:trending:v1')
     expect(CacheKeyPrefix.SearchPreview).toBe('search:preview:v3')
     expect(CacheKeyPrefix.HomeTrending).toBe('search:home-trending:v3')
@@ -113,7 +113,7 @@ describe('literal-suffix caches keep their legacy version', () => {
       personCredits: 2,
       personDecadeAnime: 2,
       personPositionCredits: 2,
-      artistDetail: 3,
+      artistDetail: 4,
     })
     const people = await import('@people/constants')
     expect(people.CHARACTER_SEARCH_CACHE_VIEW).toBe('search:v4')

@@ -60,6 +60,7 @@ export type SettingsPreviewKind =
   | 'lyrics'
   | 'reader'
   | 'mini'
+  | 'cards'
 
 /** Part of a page that is not a list of preferences. */
 export type SettingsPanel =

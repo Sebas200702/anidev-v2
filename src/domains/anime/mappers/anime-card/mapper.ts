@@ -51,6 +51,8 @@ export const mapAnimeCard = ({ anime }: MapAnimeCardInput): AnimeCard => {
     season: anime.season ?? null,
     episodes: anime.episodes ?? null,
     rank: anime.rank ?? null,
+    titleEnglish: anime.titleEnglish || null,
+    titleJapanese: anime.titleJapanese || null,
   }
 }
 

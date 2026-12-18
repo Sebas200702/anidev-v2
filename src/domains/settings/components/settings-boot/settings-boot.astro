@@ -91,12 +91,36 @@ const names = {
       restore(account.settings)
       localStorage.setItem(names.synced, snapshot())
     }
+    const CARD_PARTS = ['score', 'meta', 'status', 'rank']
+    const SORTS = ['score', 'popularity', 'year', 'title']
+    const setData = (name, value) => {
+      if (value) root.dataset[name] = value
+      else delete root.dataset[name]
+    }
+    // Cards, search and titles: the page is the same for everybody, these only
+    // mark <html> and the styles and the card and toolbar scripts do the rest.
+    const applyCards = ({ cards = {}, search = {}, language = {} }) => {
+      setData('cardSize', cards.size === 'small' || cards.size === 'large' ? cards.size : '')
+      const shown = Array.isArray(cards.show) ? cards.show : CARD_PARTS
+      setData('cardHide', CARD_PARTS.filter((part) => !shown.includes(part)).join(' '))
+      setData('searchView', search.view === 'list' ? 'list' : '')
+      setData('searchSort', SORTS.includes(search.sort) ? search.sort : '')
+      let titles = language.titles
+      if (titles === 'preferred') {
+        const { language: chosen = {} } = parse(localStorage.getItem(names.keys.player))
+        const tag = !chosen.preferred || chosen.preferred === 'auto' ? navigator.language : chosen.preferred
+        titles = String(tag).toLowerCase().startsWith('en') ? 'en' : 'romaji'
+      }
+      setData('titleLang', titles === 'en' || titles === 'ja' ? titles : '')
+      document.dispatchEvent(new CustomEvent('settings:applied'))
+    }
     const apply = () => {
       const { display = {} } = parse(localStorage.getItem(names.keys.site))
       const size = Number(display.textSize)
       root.style.fontSize = size >= 85 && size <= 130 && size !== 100 ? `${size}%` : ''
       root.toggleAttribute('data-high-contrast', display.highContrast === true)
       root.toggleAttribute('data-reduced-motion', display.reducedMotion === true)
+      applyCards(parse(localStorage.getItem(names.keys.site)))
       const hour = new Date().getHours()
       root.dataset.daytime = hour >= 7 && hour < 20 ? 'day' : 'night'
       const css = localStorage.getItem(names.css)

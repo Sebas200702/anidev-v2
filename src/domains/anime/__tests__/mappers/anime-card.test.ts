@@ -43,6 +43,15 @@ describe('mapAnimeCard', () => {
     })
   })
 
+  it('carries the English and Japanese titles, empty ones as null', () => {
+    const card = mapAnimeCard({
+      anime: anime({ titleEnglish: 'Frieren', titleJapanese: '' }),
+    })
+    expect(card.titleEnglish).toBe('Frieren')
+    expect(card.titleJapanese).toBeNull()
+    expect(mapAnimeCard({ anime: anime({}) }).titleEnglish).toBeNull()
+  })
+
   it('carries season, episode count and rank for the poster meta', () => {
     const card = mapAnimeCard({
       anime: anime({ season: 'fall', episodes: 28, rank: 1 }),
