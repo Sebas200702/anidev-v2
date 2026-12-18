@@ -3,4 +3,8 @@
  *
  * @module shared/utils/ensure-session
  */
-export { ensureSession, resetEnsureSession } from './util'
+export {
+  ensureSession,
+  onAnonymousSessionCreated,
+  resetEnsureSession,
+} from './util'

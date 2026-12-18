@@ -1,15 +1,14 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-const uploadGuestProgress = vi.fn(async () => undefined)
-vi.mock('@player/services/guest-upload', () => ({
-  uploadGuestProgress: (...args: unknown[]) =>
-    uploadGuestProgress(...(args as [])),
-}))
-
+const uploadGuestProgress = vi.fn(async (_userId: string) => undefined)
 import { installMemoryStorage } from '@utils/__tests__/memory-storage'
 import { clearCachedShell, readCachedShell } from '@utils/client-session'
-import { ensureSession, resetEnsureSession } from '@utils/ensure-session'
+import {
+  ensureSession,
+  onAnonymousSessionCreated,
+  resetEnsureSession,
+} from '@utils/ensure-session'
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), {
@@ -26,6 +25,7 @@ describe('ensureSession', () => {
     clearCachedShell()
     resetEnsureSession()
     uploadGuestProgress.mockClear()
+    onAnonymousSessionCreated(uploadGuestProgress)
   })
   afterEach(() => {
     vi.unstubAllGlobals()
@@ -148,5 +148,33 @@ describe('ensureSession', () => {
     expect(readCachedShell()?.user.id).toBe('real-1')
     expect(readCachedShell()?.user.isAnonymous).toBeUndefined()
     expect(uploadGuestProgress).not.toHaveBeenCalled()
+  })
+})
+
+describe('onAnonymousSessionCreated', () => {
+  beforeEach(() => {
+    installMemoryStorage()
+    clearCachedShell()
+    resetEnsureSession()
+  })
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  it('a throwing listener never breaks the session and the disposer unregisters', async () => {
+    const bad = vi.fn(() => {
+      throw new Error('boom')
+    })
+    const good = vi.fn()
+    onAnonymousSessionCreated(bad)
+    const dispose = onAnonymousSessionCreated(good)
+    dispose()
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => created())
+    )
+    expect(await ensureSession()).toBe(true)
+    expect(bad).toHaveBeenCalledWith('anon-1')
+    expect(good).not.toHaveBeenCalled()
   })
 })

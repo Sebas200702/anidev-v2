@@ -10,7 +10,6 @@
  * what is not a list of preferences.
  */
 import type { SettingsPage } from '@settings/catalog'
-import { AnonymousNotice } from '@components/anonymous-notice'
 import { isRealUser } from '@utils/client-session/real-user'
 import { getSettingsHref } from '@settings/catalog'
 import { SettingRow } from '@settings/components/setting-row'
@@ -50,7 +49,6 @@ const registerHref = `/register?callbackURL=${encodeURIComponent(getSettingsHref
         </div>
       )
     }
-    <AnonymousNotice class="mb-5" />
     <SettingsNav current={isIndex ? undefined : page.slug} isSignedIn={isSignedIn} />
   </aside>
   <div class:list={['min-w-0', isIndex && 'max-md:hidden']}>
