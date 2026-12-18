@@ -3,6 +3,12 @@
 Updated automatically on every release by `.github/workflows/deploy.yml`
 (`chore(release): vX.Y.Z` commit on `master`). Do not edit by hand.
 
+## [0.62.0](https://github.com/Sebas200702/anidev-v2/compare/v0.61.0...v0.62.0) (2026-12-18)
+
+### Features
+
+- **player:** switch to the preferred language when it arrives after playback starts ([f02ec6c](https://github.com/Sebas200702/anidev-v2/commit/f02ec6c5782705630a9767b61f6fffe2f13bd592))
+
 ## [0.61.0](https://github.com/Sebas200702/anidev-v2/compare/v0.60.0...v0.61.0) (2026-12-18)
 
 ### Features
