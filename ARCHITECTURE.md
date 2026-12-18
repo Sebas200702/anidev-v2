@@ -13,9 +13,9 @@
 ## 1. Visión arquitectónica y principios rectores
 
 `anidev-v2` es una plataforma full-stack de descubrimiento y streaming de anime y
-música construida sobre **Astro 6 SSR (`output: 'server'`, `@nurodev/astro-bun`)
+música construida sobre **Astro 7 SSR (`output: 'server'`, `@astrojs/node` standalone)
 
-- React 19 Islands + TypeScript 7 + Drizzle ORM (PostgreSQL 16) + Dragonfly
+- React 19 Islands + TypeScript 7 + Drizzle ORM (PostgreSQL 18) + Dragonfly
   (Redis-compatible) + Better Auth + Tailwind CSS v4 + Zod 4 + Rustrak (Sentry)**.
 
 Todo el sistema opera dentro del presupuesto físico de **1 VPS self-hosted (4
@@ -76,7 +76,7 @@ arquitectónicas:
                   | SSR HTML + Cache-Control         | JSON Envelope / Range / SSE   |
                   v                                  v                               v
 +---------------------------------------------------------------------------------------------------+
-|                        SERVIDOR ASTRO 6 SSR (Bun Runtime — @nurodev/astro-bun)                    |
+|                        SERVIDOR ASTRO 7 SSR (Bun Runtime — @astrojs/node standalone)              |
 |                                                                                                   |
 |  [ Middleware Pipeline (src/middleware/) ]                                                        |
 |   1. requestIdMiddleware (x-request-id) -> 2. securityHeadersMiddleware (CSP, nosniff, DENY)      |

@@ -3,10 +3,10 @@
 ## Stack
 
 - **Runtime**: Bun (primary), Node.js >=22.12.0
-- **Framework**: Astro 6 SSR with `@astrojs/vercel` adapter (`output: 'server'`)
-- **Database**: Supabase (PostgreSQL) via Drizzle ORM (`pg` dialect)
+- **Framework**: Astro 7 SSR with `@astrojs/node` adapter in standalone mode (`output: 'server'`)
+- **Database**: PostgreSQL via Drizzle ORM (`pg` dialect)
 - **Cache**: Dragonfly (Redis-compatible)
-- **Auth**: Better Auth 1.5.5 (email/password, Drizzle Postgres adapter)
+- **Auth**: Better Auth 1.7 (email/password, Drizzle Postgres adapter)
 - **Styling**: Tailwind CSS v4 (`@tailwindcss/vite` plugin)
 - **Monitoring**: Rustrak (self-hosted, Sentry-SDK compatible; no-ops when DSN unset)
 - **Validation/Logging**: Zod 4, Pino (`LOG_LEVEL`)
@@ -137,7 +137,7 @@ it writable by the non-root user. Set `MEDIA_CACHE_DIR` / `MEDIA_CACHE_BUDGET_MB
 | -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `bun install`              | Install dependencies (Bun only — never npm/yarn/npx)                                                                                                                                                            |
 | `bun run dev`              | Astro dev server                                                                                                                                                                                                |
-| `bun run build`            | Production build (Vercel output)                                                                                                                                                                                |
+| `bun run build`            | Production build (Node standalone server, `dist/server/entry.mjs`)                                                                                                                                              |
 | `bun run preview`          | Run the built output locally                                                                                                                                                                                    |
 | `bun run format`           | Biome formatter (`biome format --write .`; excludes `.astro`; LF line endings)                                                                                                                                  |
 | `bun run check`            | Biome lint + format check (exit non-zero on errors)                                                                                                                                                             |
@@ -260,9 +260,9 @@ Pick the lowest layer that proves the behavior: default to unit; reach for integ
 
 **Integration (Vitest + real Postgres):** repository specs named `*.integration.test.ts` live beside their unit siblings but are gated by `describe.skipIf(!process.env.RUN_DB_TESTS)`, so the unit `gate` (no DB) auto-skips them and they never need a mock. `bun run test:integration` sets `RUN_DB_TESTS=1` and runs only those files serially (`vitest run integration --no-file-parallelism`, since they share one database) against the live `DATABASE_URL` — so the docker stack must be up and `db:migrate` + `db:seed:e2e` applied first (the anime-search spec asserts against seeded rows like "Cowboy Bebop" / an `Rx - Hentai` row; the search-history spec manages its own throwaway user). Add one only when the value is genuinely in the SQL/index/persistence behavior; otherwise prefer a unit test.
 
-**E2E (Playwright):** a separate layer that proves the app _actually runs_, not just that the logic is correct. Playwright boots the real self-host artifact (Bun standalone, `ASTRO_ADAPTER=bun` → `dist/server/entry.mjs`) against a real Postgres + Dragonfly stack and asserts over HTTP (`api` project) and a browser (`ui` project) — the wiring Vitest skips: middleware, auth cookies, the response wrapper, Astro's CSRF `checkOrigin`, real DB/cache effects. Layout: `e2e/{api,ui,fixtures}`, config in `playwright.config.ts` (dedicated port `4331`; `webServer` builds+serves locally and readiness-gates on `/api/health/readiness`; `e2e/global-setup.ts` serially warms the server to avoid cold-start races). `REDIS_URL` is pinned to `localhost:6379` (the `.env` `dragonfly` hostname is Docker-network only). Run locally: `docker compose up -d` → `bun run db:migrate` → `bun run db:seed:e2e` → `bun run test:e2e:install` (once) → `bun run test:e2e`. **Scope guard:** E2E covers critical paths and cross-layer wiring, not exhaustive inputs — prefer a Vitest unit test unless the value is specifically the _integration of running parts_. Keep this layer lean. See `e2e/README.md`.
+**E2E (Playwright):** a separate layer that proves the app _actually runs_, not just that the logic is correct. Playwright boots the real self-host artifact (Node adapter standalone build, `dist/server/entry.mjs`, run with `bun run dist/server/entry.mjs` in CI and after `bun run build` locally) against a real Postgres + Dragonfly stack and asserts over HTTP (`api` project) and a browser (`ui` project) — the wiring Vitest skips: middleware, auth cookies, the response wrapper, Astro's CSRF `checkOrigin`, real DB/cache effects. Layout: `e2e/{api,ui,fixtures}`, config in `playwright.config.ts` (dedicated port `4331`; `webServer` builds+serves locally and readiness-gates on `/api/health/readiness`; `e2e/global-setup.ts` serially warms the server to avoid cold-start races). `REDIS_URL` is pinned to `localhost:6379` (the `.env` `dragonfly` hostname is Docker-network only). Run locally: `docker compose up -d` → `bun run db:migrate` → `bun run db:seed:e2e` → `bun run test:e2e:install` (once) → `bun run test:e2e`. **Scope guard:** E2E covers critical paths and cross-layer wiring, not exhaustive inputs — prefer a Vitest unit test unless the value is specifically the _integration of running parts_. Keep this layer lean. See `e2e/README.md`.
 
-**CI/CD:** Two workflows. `.github/workflows/ci.yml` runs two blocking jobs on PRs and pushes to `master`: `gate` (code quality — `check`, `check:types`, `test`, `test:coverage`, `build`; see Verification gate for the local sequence) and `e2e` (real-stack layers against Postgres + Dragonfly service containers — migrates, builds the Bun artifact, seeds, then runs `test:integration` followed by `test:e2e`, uploading the HTML report). Both must pass to merge. CI does not run `format` or `astro sync` directly, so `bun run format` must be run locally before pushing to keep CI green. `.github/workflows/deploy.yml` is CD-only — builds the Docker image and pushes it to GHCR (`ghcr.io/<owner>/anidev-v2`, `:latest` + `:<sha>`) on pushes to `master`, then pins the Dokploy app to that `:<sha>` (`application.update` + `application.deploy`, over Tailscale). Auth to GHCR uses the workflow `GITHUB_TOKEN` (`packages: write`); no registry secrets are needed. Base images (`oven/bun`, `golang`, `alpine`, `postgres`, BuildKit) are pulled from `mirror.gcr.io` so Docker Hub auth outages never block CI or deploys. Vercel adapter handles the serverless build.
+**CI/CD:** Two workflows. `.github/workflows/ci.yml` runs two blocking jobs on PRs and pushes to `master`: `gate` (code quality — `check`, `check:types`, `test`, `test:coverage`, `build`; see Verification gate for the local sequence) and `e2e` (real-stack layers against Postgres + Dragonfly service containers — migrates, builds the Bun artifact, seeds, then runs `test:integration` followed by `test:e2e`, uploading the HTML report). Both must pass to merge. CI does not run `format` or `astro sync` directly, so `bun run format` must be run locally before pushing to keep CI green. `.github/workflows/deploy.yml` is CD-only — builds the Docker image and pushes it to GHCR (`ghcr.io/<owner>/anidev-v2`, `:latest` + `:<sha>`) on pushes to `master`, then pins the Dokploy app to that `:<sha>` (`application.update` + `application.deploy`, over Tailscale). Auth to GHCR uses the workflow `GITHUB_TOKEN` (`packages: write`); no registry secrets are needed. Base images (`oven/bun`, `golang`, `alpine`, `postgres`, BuildKit) are pulled from `mirror.gcr.io` so Docker Hub auth outages never block CI or deploys.
 
 **Skills:** Prefer the installed skills for domain tasks — `development-lifecycle` (the universal workflow), `better-auth-best-practices` (auth), `context7`/`find-docs` (library docs), `code-review` (two-axis diff review), `astro` (Astro framework), `impeccable` (UI craft), `frontend` / `presentational-container` (UI architecture), `tailwind-css-patterns` (Tailwind styling), `web-quality-audit` / `webapp-testing` (UI verification), `jsdoc-typescript-docs` (code documentation), `test-driven-development`, `doubt-driven-development`, `anidev-performance` (measured performance budget for every feature). Load them via the `skill` tool.
 
@@ -273,7 +273,7 @@ Pick the lowest layer that proves the behavior: default to unit; reach for integ
 ```
 src/config/     → env validation (Zod, eager at import), site config, public routes
 src/lib/        → infrastructure: auth, db, cache, monitoring
-src/domains/    → business slices: anime/ auth/ manga/ media/ music/ party/ people/ producer/ search/ seo/ streaming/ user/
+src/domains/    → business slices: anime/ auth/ manga/ media/ music/ party/ people/ player/ producer/ search/ seo/ settings/ streaming/ user/
 src/pages/      → Astro pages + API routes (file-based routing)
 src/middleware/  → session middleware (auth-middleware.ts, registered in astro.config.mjs)
 src/shared/     → cross-cutting: http/ errors/ schemas/ layouts/ components/ utils/
@@ -289,6 +289,8 @@ Each domain has: `cache/ components/ errors/ mappers/ repositories/ schemas/ ser
 - `auth` — Better Auth plumbing, login/register/session
 - `user` — user resources, policies
 - `manga`, `people`, `producer`, `search`, `seo`, `streaming` — catalog, taxonomy, search, sitemaps and the stream/provider pipeline
+- `player` — playback: episode/audio/manga/YouTube engines, cast, commands, filters, manga sources
+- `settings` — user settings catalog, pages and schemas
 - `party` — AniParty synchronized rooms: room/member persistence, live playback + queue state in Dragonfly, command sequencer, SSE (spec in `docs/specs/party/`)
 
 Strict barrel exports at every level.

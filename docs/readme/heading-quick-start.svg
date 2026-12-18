@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 56" width="880" height="56" role="img" aria-label="Quick start">
+  <title>Quick start</title>
+  <rect x="0.5" y="0.5" width="879" height="55" rx="6" fill="#121212" stroke="#454545"/>
+  <text x="860" y="44" text-anchor="end" font-family="'Hiragino Sans','Noto Sans CJK JP','Yu Gothic',sans-serif" font-size="40" font-weight="900" fill="#1858cf" opacity="0.45">開始</text>
+  <rect x="20" y="20" width="4" height="16" fill="#4a89ff"/>
+  <text x="38" y="34" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="18" font-weight="700" letter-spacing="2.2" fill="#f6f6f6">QUICK START</text>
+  <rect x="20" y="52" width="840" height="1" fill="#454545"/>
+</svg>

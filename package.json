@@ -2,6 +2,11 @@
   "name": "anidev-v2",
   "type": "module",
   "version": "0.62.0",
+  "license": "MIT",
+  "contributors": [
+    "Sebastian Torregroza",
+    "Santiago Torregroza"
+  ],
   "engines": {
     "node": ">=22.12.0"
   },

@@ -20,50 +20,80 @@ meta es igualarla y superarla por _slices verticales_.
 el catálogo y la búsqueda, identidad/listas, música, IA, streaming y
 AniParty.
 
-## Estado actual (12 de diciembre de 2026)
+## Estado actual (18 de diciembre de 2026 · v0.61.0)
 
-Cimientos endurecidos (Fase 0 completa); catálogo, búsqueda, productoras, obra
-impresa, música (fuentes, letras, playlists) y streaming de episodios on-demand
-expuestos por API; listas y progreso con API de servidor. El backend de
-descubrimiento, música y reproducción está en gran parte entregado; lo que falta
-es sobre todo **AniParty, recomendaciones, schedule/colecciones/social y el
-Track D (pipeline de datos)**. La UI cubre home, búsqueda, ficha de anime y
-ficha/lector mínimo de manga.
+Los cimientos, el catálogo, la búsqueda, las fichas de entidad, el player
+unificado (video, música, karaoke, lector de manga) y el onboarding están
+entregados **con UI**. Lo que falta ya no es "poner interfaz a los backends" en
+general, sino cuatro frentes concretos: **la UI de AniParty, las
+recomendaciones de anime, la corrida de datos del Track D y la capa social**.
 
-| Dominio       | Estado                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
-| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **infra**     | Health, error-handling, monitoring (Rustrak), resilience/degradación, cache multicapa (Dragonfly), response-schema validation en el wrapper, request-id, rate-limiting, CSP y cabeceras de seguridad, `pg.Pool` acotado.                                                                                                                                                                                                                                       |
-| **anime**     | Read: lista/detalle/`full`/characters/staff/episodios (`/api/anime/:malId/episodes`)/media (`/api/anime/:malId/media`, `/:mediaId`)/music (`/api/anime/:malId/music`, `/:musicId`). **Búsqueda avanzada**: filtros (season/score), sort whitelist, free-text indexado (`pg_trgm`, también sinónimos), floor parental safe-only. Páginas `/anime/[malId]/[slug]` y `/search?genre=` (taxonomía por género). El reparto omite personajes con nombre provisional. |
-| **search**    | Historial por usuario (record best-effort + read/clear authed), búsqueda de catálogo pública `GET /api/search?q=&type=anime\|manga`, `/api/search/all` (incluye playlists publicadas), `/api/search/preview` y `/api/search/trending`.                                                                                                                                                                                                                         |
-| **manga**     | Obra impresa (manga, novela, one-shot): `/api/manga` (filtros, safe), `/api/manga/:malId` (reparto con voz) y `/full`. **Fuentes on-demand**: lista de capítulos silenciosa (`/chapters`), páginas por capítulo, proxy de imágenes firmado con caché en Dragonfly y rate-limit propio. Ficha `/manga/[malId]` y lector mínimo.                                                                                                                                 |
-| **music**     | Read: lista + detalle, nº de tema, rango de episodios y enlaces de tienda. **On-demand**: `sources`, `preview` (30 s), `lyrics` (alineación por corte), `play` (registro de reproducciones; popular rankeado por plays). **Playlists**: propias (`/api/user/playlists`, duplicar, pistas), públicas con likes, generadas por sistema (temporada/género/artista/popular) y mixes _for-you_ guardables. Sin player de cliente aún.                               |
-| **media**     | Optimización de imágenes (Sharp), proxy con guarda SSRF, streaming `Range` `206`, caché de imágenes en disco acotado.                                                                                                                                                                                                                                                                                                                                          |
-| **auth**      | Login/register/logout/session (Better Auth).                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| **user**      | Perfil (read con privacidad owner-only + writes de identidad, preferencias, avatar/banner), Google OAuth, listas relacionales (`/api/user/lists`), importación MAL/AniList (`/api/user/lists/import`), progreso de visionado con _Continue Watching_ (`/api/user/watch-progress`) y playlists. Sin UI de listas/perfil.                                                                                                                                        |
-| **streaming** | Episodios on-demand: `/api/anime/:malId/episodes/:n/playback` (selección por idioma sub/hardsub/dub), caché de fuentes de 24 h en Dragonfly con claves compuestas y renovación silenciosa (sin tablas `episode_source`/`episode_subtitle`), proxy `/api/stream/*` con cabeceras de upstream, memoria de fuentes fallidas entre usuarios (`/api/stream/failures`) y `skip-times` (AniSkip).                                                                     |
+| Dominio       | Entregado                                                                                                                                                                                                                                              | Pendiente                                                                                                            |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------- |
+| **infra**     | Health, error-handling, Rustrak, degradación, caché multicapa (Dragonfly), validación del esquema de respuesta en el wrapper, request-id, rate-limiting, CSP, `pg.Pool` acotado, `Server-Timing`, caché edge de HTML anónimo y de segmentos de stream. | Métrica de egress del proxy de stream, chequeo de uptime externo, pase DAST y prueba de carga.                       |
+| **anime**     | APIs de lista/detalle/`full`/reparto/staff/episodios/media/música; búsqueda avanzada (`pg_trgm`, sinónimos, floor parental); ficha con pestañas, galería, línea de tiempo y orden de franquicia; home con estantes, spotlight, banner y tendencias.    | Filtro por día de emisión y Schedule (esperan al Track D); recomendaciones.                                          |
+| **search**    | Historial por usuario, `/api/search`, `/api/search/all`, `/preview`, `/trending` y la página `/search`.                                                                                                                                                | Búsqueda por imagen (rama `feat/image-search-cascade`, sin fusionar).                                                |
+| **manga**     | 70.958 obras con API completa, fuentes on-demand, ficha con pestañas y lector (imágenes, CBZ, PDF, modos, zoom, idiomas).                                                                                                                              | Listado `/manga`.                                                                                                    |
+| **music**     | Fuentes, `preview`, letras sincronizadas por palabra, romaji (wanakana), `play`, playlists propias y públicas con likes, mixes _for-you_ en servidor, página de canción `/music/:id/:slug`.                                                            | Traductor de letras (solo existe el esquema `translations`), UI de mixes sin verificar, descargas.                   |
+| **player**    | `unified-media-player` F0–F7, F9, F10 y P1: shell persistente, mini player, cola con reordenado, shuffle/repeat, crossfade y gapless, motor de episodio con failover y reanudación, karaoke, YouTube, Cast/AirPlay, Document PiP, filtros de video.    | F11 (modo party).                                                                                                    |
+| **media**     | Optimización con Sharp, proxy con guarda SSRF, `Range` `206`, caché de imágenes en disco acotado.                                                                                                                                                      | —                                                                                                                    |
+| **auth**      | Email/password, Google OAuth, verificación de email en el onboarding.                                                                                                                                                                                  | —                                                                                                                    |
+| **user**      | Onboarding (`profile`, `taste`, `theme`, `habits`, `favorites`), `/preferences`, perfil local de invitado, avatar/banner, listas relacionales con _Add to list_, progreso en 3 capas (`localStorage` + `sendBeacon` + Postgres).                       | Página de perfil público, página de listas propias, UI de importación MAL/AniList, sync de vuelta hacia MAL/AniList. |
+| **streaming** | Playback on-demand por idioma, caché de fuentes de 24 h, proxy `/api/stream/*` con URLs firmadas por ventanas de 6 h, memoria de fuentes fallidas, AniSkip.                                                                                            | Servicio de proveedores aislado tras un contrato de adaptadores.                                                     |
+| **party**     | Backend completo: salas, miembros, SSE, comandos con revisión, cola compartida, barredor de inactividad.                                                                                                                                               | Toda la UI: sala, `PartyTransport`, corrección de deriva, chat.                                                      |
+| **settings**  | Catálogo de preferencias con sync a la cuenta: ecualizador, volumen por tipo de medio (general, música, anime, trailers).                                                                                                                              | —                                                                                                                    |
 
-**Entregados:** migración provider stack (Turso→Postgres, Upstash→
-Dragonfly, Sentry→Rustrak), `api-response-schema-in-wrapper`, unit folders,
-`standardize-frontend-flow`, user writes, `advanced-anime-search`,
-`e2e-testing-methodology` + `expand-test-coverage-and-fix-e2e-bugs`,
-`platform-audit-and-stabilization`, `component-showcase`,
-`home-shell-and-featured-carousel`, `catalog-coverage-fields`,
-`episode-catalog-api`, `taxonomy-and-discover`,
-`relational-lists-and-watch-progress`, `printed-media-domain`, `list-import`,
-`google-oauth-and-profile`, `profile-avatar-and-banner`, `characters-and-people-api`,
-`home-discovery`, `search-ui`, `music-sources` / `lyrics` / `plays` / `playlists`,
-`tatakai-source`, `miruro-playback`, `silent-playback`, `manga-sources` y
-`episode-source-cache`. Su comportamiento está documentado en `docs/specs/` y en
-`odd/tasks/`.
+Sin código todavía: recomendaciones de anime (no hay `pgvector`, Gemini ni
+`UserTasteProfile`), Schedule, colecciones, social, notificaciones, PWA/offline
+e i18n.
 
-**Features planificadas (ODD, `odd/tasks/<feature>.md`):**
+## Prioridades inmediatas
 
-- `resilient-playback-and-aniskip` _(backend entregado; cliente en curso)_ — AniSkip (`skip-times`), resolución de fuentes y failover ya viven en servidor (`streaming`). El esquema `episode_source` enriquecido quedó **reemplazado** por una caché de 24 h en Dragonfly. Pendiente: `PlaybackCoordinator` + `HlsController` en cliente y el player unificado (`unified-media-player`, `music-player`).
-- `primary-first-sources` / `kitsu-mapping-repair` / `data-reconciliation` _(en curso)_ — servir la página de episodio con la fuente primaria y reparar mapeos Kitsu/TVDB y consistencia del catálogo.
-- `party-rooms-backend` _(backend entregado en `feat/party-rooms`; UI en el player)_ — Salas sincronizadas **AniParty** para cualquier tipo de media (`public`, `invite`, `password` con `password_hash` server-only): `party_room`/`party_member`, estado de reproducción y Pub/Sub en Dragonfly + SSE, secuenciador de comandos con revisión, roles `host`/`dj`/`listener`, barredor de inactividad y `GET /api/party-rooms/time`. Deriva en cliente (player F11): seek $>0.5\text{ s}$, si no `playbackRate` $\pm 3\%$. Pendiente: cola en servidor (espera al reducer de F0), chat, reacciones y encuestas. Spec: `docs/specs/party/`.
-- `watch-progress-client-sync` — Seguimiento de las listas: sync de progreso en el cliente (`localStorage` + `sendBeacon` + merge al iniciar sesión) y e2e de listas/progreso. Depende del player de `resilient-playback-and-aniskip`.
-- `ingest-queue-postgres` / `isolated-provider-service` — Track D: cola de ingesta del scraper sobre Postgres y servicio de proveedores aislado del VPS.
-- `hybrid-taste-and-ai-recommendations` — Motor híbrido de recomendaciones en 2 niveles: Nivel 1 determinista + `pgvector` en PostgreSQL (`UserTasteProfile` con score de engagement de 5 factores + deduplicación de franquicias, <50 ms, coste $0) y Nivel 2 curador contextual con Gemini (`fetch_recommendations`) cacheado en Dragonfly con fallback automático al Nivel 1.
+Orden acordado el 18 de diciembre de 2026, tras contrastar el código con un
+análisis externo del ecosistema (Tatakai, Seanime, Hayase, Shiru, Miruro).
+
+1. **Higiene documental y licencia.** ✅ hecho el 18 de diciembre de 2026:
+   `README.md`, `AGENTS.md` y `ARCHITECTURE.md` quedaron alineados con el código
+   (Astro 7, `@astrojs/node` en modo `standalone`, Better Auth 1.7, PostgreSQL
+   18) y se añadió la licencia MIT (`LICENSE` y el campo `license` en
+   `package.json`).
+2. **Medir el egress del proxy de stream.** Hoy `/api/stream/*` pasa todos los
+   bytes HLS por el VPS y la única descarga es la caché edge de Cloudflare. No
+   hay métrica de bytes servidos ni de ratio HIT/MISS; `docs/alerts.md` no cubre
+   ancho de banda ni uptime externo. Sin ese número no se puede decidir si hace
+   falta sacar el proxy del VPS (ver D8).
+3. **UI de AniParty** (`unified-media-player` F11). El backend ya está pagado;
+   es la mayor palanca de producto. Incluye `PartyTransport`, reloj y deriva,
+   sala, cola compartida en el cliente y chat.
+4. **Corrida de datos del Track D** (fase 3 del scraper). Destraba el filtro por
+   día de emisión, el Schedule y los datos completos de estudios.
+5. **Recomendaciones — Nivel 1** (determinista + `pgvector`, sin Gemini). El
+   onboarding ya recoge gustos, hábitos y favoritos que hoy no consume nadie.
+6. **Servicio de proveedores aislado** (`isolated-provider-service`). No tiene
+   documento ODD; se abre con un contrato de adaptadores que permita alternar
+   proveedores.
+
+### Inspiración de otros proyectos
+
+- **Shiru** — sección _"Sequels You Missed"_ y alertas separadas para sub, dub
+  y retrasos. Dependen del dato de emisión (prioridad 4).
+- **Seanime** — modo sin conexión que resincroniza el progreso al volver la red.
+  La capa `localStorage` del progreso ya cubre la mitad.
+- **Tatakai** — emparejamiento por QR con tokens revocables para conectar un
+  servidor de fuentes propio. Encaja con el contrato de la prioridad 6.
+- **Miruro** — entrar a una sala sin cuenta. El perfil local de invitado ya
+  existe.
+- **Descartado** — temas ilimitados y perfiles con HTML/CSS libre: rompen las
+  reglas de contraste de `DESIGN.md`.
+
+## Features activas (ODD, `odd/tasks/<feature>.md`)
+
+- `unified-media-player` — F11 (modo party) es lo único abierto.
+- `party-rooms-backend` — entregado; su contrato alimenta F11.
+- `primary-first-sources` / `kitsu-mapping-repair` / `data-reconciliation` — consistencia del catálogo y mapeos Kitsu/TVDB.
+- `continue-watching` — sección _Continue Watching_ del home.
+- `hybrid-taste-and-ai-recommendations` — sin documento ODD ni código; ver Fase 4.
+- `ingest-queue-postgres` / `isolated-provider-service` — Track D; sin documento ODD.
 
 ## Cómo se entrega cada feature
 
@@ -118,7 +148,7 @@ El corazón del producto. Convierte la v2 en un catálogo explorable de verdad.
       _(Change archivado: `home-shell-and-featured-carousel`; elegibilidad set-based
   y fan-out por lotes en `platform-audit-and-stabilization`.)_
 - [x] **Ficha de anime completa** — sinopsis, géneros, personajes, staff, OP/ED, galería de media, relacionados, banners, aside sticky, Add to list y progreso. _(Feature `anime-detail-page`; spec en `docs/specs/anime/detail-page/`.)_
-- [ ] **Taxonomía** — por género ✅ (`/search?genre=`, change archivado `taxonomy-and-discover`); por estudio/productora: API ✅ (`/api/producers`, filtro `producer` en `/api/anime`); **faltan las páginas**.
+- [x] **Taxonomía** — por género ✅ (`/search?genre=`, change archivado `taxonomy-and-discover`); por estudio/productora: API ✅ (`/api/producers`, filtro `producer` en `/api/anime`); páginas ✅ (`/studio/:id/:slug`, feature `entity-pages`). El filtro por día de emisión sigue esperando al Track D.
 - [x] **Control parental** — exclusión de ratings adultos embebida en las queries del catálogo (default seguro, fail-closed; variante `full` requiere opt-in, change pendiente).
 - [x] **Historial de búsqueda** — persistido por usuario autenticado (read/clear en `/api/search-history`).
 
@@ -130,9 +160,9 @@ El corazón del producto. Convierte la v2 en un catálogo explorable de verdad.
 
 _(Change semilla: `relational-lists-and-watch-progress`.)_
 
-- [ ] **Perfil completo** — _avatar y banner ✅ en backend (change `profile-avatar-and-banner`: subida con recorte a storage S3-compatible —R2 o MinIO auto-hospedado—, picks de galería de personaje/anime y reset; falta la UI)._ — avatar (subida + recorte), preferencias (color de énfasis, control parental), campos extendidos para IA (géneros/estudios favoritos, nivel de fanatismo, frecuencia, formato preferido).
+- [ ] **Perfil completo** — _avatar y banner ✅ en backend (change `profile-avatar-and-banner`: subida con recorte a storage S3-compatible —R2 o MinIO auto-hospedado—, picks de galería de personaje/anime y reset); UI ✅ en el onboarding (`/onboarding/profile`) y en `/preferences`; **falta la página de perfil público**._ — avatar (subida + recorte), preferencias (color de énfasis, control parental), campos extendidos para IA (géneros/estudios favoritos, nivel de fanatismo, frecuencia, formato preferido).
 - [ ] **OAuth e importación externa** — _Google ✅ (change archivado `google-oauth-and-profile`: sign-in, callback, link explícito, `profileStatus`, `PATCH /api/user/:userId/preferences`); importación MAL/AniList ✅ en backend (change `list-import`: `POST /api/user/lists/import`, por username público, idempotente, gana el más reciente; falta la UI)._ — flujos de proveedores además de email/password + importación/sincronización idempotente de listas con **MyAnimeList** y **AniList** aprovechando `anime.mal_id` y `anime_external_ids`.
-- [ ] **Listas de anime relacionales (`user_anime_list`)** — _API lista (change archivado `relational-lists-and-watch-progress`); falta la UI y el sync de cliente (`watch-progress-client-sync`)._ — reemplaza el CSV `profile.favorite_animes` por una tabla relacional con estados (`watching`, `completed`, `plan_to_watch`, `on_hold`, `dropped`), `is_favorite`, `score` (1–10) y add/remove **optimista + deshacer**.
+- [ ] **Listas de anime relacionales (`user_anime_list`)** — _API lista (change archivado `relational-lists-and-watch-progress`); *Add to list* y sync de cliente ✅; **falta la página de listas propias**._ — reemplaza el CSV `profile.favorite_animes` por una tabla relacional con estados (`watching`, `completed`, `plan_to_watch`, `on_hold`, `dropped`), `is_favorite`, `score` (1–10) y add/remove **optimista + deshacer**.
 
 **Salida:** cuenta con estado propio e integridad referencial; datos estructurados que alimentan la IA.
 
@@ -150,10 +180,10 @@ _(Change semilla: `relational-lists-and-watch-progress`.)_
 
 _(Changes relacionados: `platform-audit-and-stabilization` para Range 206 y `resilient-playback-and-aniskip` para `PlaybackCoordinator`.)_
 
-- [ ] **Player persistente** — `transition:persist` + `client:idle`, conectado a Nano Stores / Zustand y al **`PlaybackCoordinator`** compartido (cancelación por generación `PlaybackLease` + conservación exacta del segundo actual al conmutar modo Audio ↔ Vídeo o resolución).
-- [ ] **Playlist** — add/remove con toast + undo, siguiente/anterior, shuffle, repeat, limpiar.
-- [ ] **Cola "Up Next"** reordenable por drag & drop.
-- [ ] **Versión/resolución**, modo audio/video, autoplay al terminar, player arrastrable minimizado.
+- [x] **Player persistente** — `transition:persist` + `client:idle`, conectado a Nano Stores / Zustand y al **`PlaybackCoordinator`** compartido (cancelación por generación `PlaybackLease` + conservación exacta del segundo actual al conmutar modo Audio ↔ Vídeo o resolución). _Entregado en `unified-media-player` F1 (`MediaShell`, `PlayerDock`, `MiniPlayer`) sobre Zustand; el motor vive en `src/domains/player/engines`._
+- [x] **Playlist** — add/remove con toast + undo, siguiente/anterior, shuffle, repeat, limpiar. _Entregado en `unified-media-player` F3._
+- [x] **Cola "Up Next"** reordenable por drag & drop. _Entregado en `unified-media-player` F3 (arrastre y teclado)._
+- [x] **Versión/resolución**, modo audio/video, autoplay al terminar, player arrastrable minimizado. _Entregado en `unified-media-player` F5._
 - [x] **Mejora sobre v1**: playlists **persistidas por usuario en BD** (no solo `sessionStorage`) — _backend ✅ (`/api/user/playlists`, públicas, likes, mixes for-you); falta el player/UI (`music-player`)._
 - [x] **Backend de música on-demand** — `sources`, `preview`, `lyrics`, `play` (ver estado actual).
 - [ ] **Descargas** — openings/endings en audio/video con versión/resolución vía `/api/download`.
@@ -186,9 +216,9 @@ _(Changes: `resilient-playback-and-aniskip`, `relational-lists-and-watch-progres
 - [x] **Fuente de video** — resuelta con fuentes on-demand vía scraper/proveedores, sin backfill de `video_url`. _La decisión de legalidad/hosting sigue siendo responsabilidad del mantenedor._
 - [x] **Fuentes de episodio** — _supersede el esquema `episode_source`/`episode_subtitle` enriquecido:_ las tablas se eliminaron y las fuentes (con `provider`, formato, calidad, idioma y cabeceras) viven en una caché de 24 h en Dragonfly con renovación silenciosa.
 - [x] **Video proxy de streaming** — _backend ✅ (`/api/stream/*`, cabeceras de upstream en servidor)._ Streaming por `ReadableStream` con soporte de `Range` (`206 Partial Content`), reescritura segura de manifiestos `.m3u8` e inyección en servidor de cabeceras `Referer`/`User-Agent` (nunca exponiendo secretos de proxy en variables `PUBLIC_*`).
-- [ ] **Motor de reproducción (`PlaybackCoordinator` + `HlsController`)** — sondeo rápido en paralelo de candidatos (`1500 ms` timeout vía `firstFulfilled`), reintentos acotados (`MAX_NETWORK_RETRIES = 2`, `MAX_MEDIA_RETRIES = 2`, `swapAudioCodec()`) y salto automático al siguiente servidor candidato.
+- [x] **Motor de reproducción (`PlaybackCoordinator` + `HlsController`)** — sondeo rápido en paralelo de candidatos (`1500 ms` timeout vía `firstFulfilled`), reintentos acotados (`MAX_NETWORK_RETRIES = 2`, `MAX_MEDIA_RETRIES = 2`, `swapAudioCodec()`) y salto automático al siguiente servidor candidato. _Entregado con otra forma en `unified-media-player` F2: `src/domains/player/engines/episode` (failover, reanudación, calidad); no existen clases con los nombres `PlaybackCoordinator`/`HlsController`._
 - [x] **Salto de Intro/Outro (AniSkip + Cruce con Música)** — _`/api/anime/:malId/episodes/:n/skip-times` ✅; el cruce con música y el cliente quedan en el player._ Resolución y caché en Dragonfly de segmentos `op`/`ed`/`recap` vía AniSkip (`malId` + `episodeNumber`) vinculados con los temas de `music` del anime.
-- [ ] **Continuar viendo (`watch_progress`)** — _API ✅ (`/api/user/watch-progress`); falta el sync de cliente._ Sincronización en 3 capas (`localStorage` síncrono + `navigator.sendBeacon` + PostgreSQL `watch_progress`) con resolución de conflictos `isNewerOrBetter` (ventana de tolerancia de `1000 ms` desempatando por mayor `progress_seconds`), completado automático al $\ge 90\%$ y colapso a 1 tarjeta por anime.
+- [x] **Continuar viendo (`watch_progress`)** — _API ✅ (`/api/user/watch-progress`); falta el sync de cliente._ Sincronización en 3 capas (`localStorage` síncrono + `navigator.sendBeacon` + PostgreSQL `watch_progress`) con resolución de conflictos `isNewerOrBetter` (ventana de tolerancia de `1000 ms` desempatando por mayor `progress_seconds`), completado automático al $\ge 90\%$ y colapso a 1 tarjeta por anime. _Sync de cliente ✅ (`player/engines/episode/progress`); la sección del home va en `continue-watching`._
 - [x] **AniParty / Salas Sincronizadas (`party-rooms`) — backend** — salas de visualización y escucha en grupo (`public`, `invite`, `password` con `password_hash` verificado en servidor) para cualquier tipo de media; la UI llega con el player unificado (F11):
   - Estado de reproducción y difusión de eventos en **Dragonfly (`party:room:{code}:playback` + Pub/Sub) vía SSE**, con `POST` para escribir (cero escrituras en PostgreSQL por tick de reproducción).
   - **Secuenciador de comandos**: revisión por compare-and-set en PostgreSQL, idempotencia por `id`, rechazo de base obsoleta (`409 PARTY_STALE_REVISION`), permisos por rol y reloj del servidor.
@@ -202,14 +232,14 @@ _(Changes: `resilient-playback-and-aniskip`, `relational-lists-and-watch-progres
 
 ### Fase 6 — Contenido enriquecido
 
-- [ ] **Personajes / artistas / seiyuu** — páginas dedicadas (`/character`, `/artist`, `/voice-actor`) + **backfill** de enlaces voice-actor (v1: ~4.2k de 217k).
-      _API ✅ (change archivado `characters-and-people-api`): `/api/characters` (búsqueda, perfil con voces, apariciones) y `/api/people` (búsqueda, perfil, voces, créditos, música); faltan las páginas._
+- [x] **Personajes / artistas / seiyuu** — páginas dedicadas (`/character`, `/artist`, `/voice-actor`) + **backfill** de enlaces voice-actor (v1: ~4.2k de 217k). _Páginas ✅ (`/character`, `/staff`, `/artist`, `/magazine`, feature `entity-pages`)._
+      _API ✅ (change archivado `characters-and-people-api`): `/api/characters` (búsqueda, perfil con voces, apariciones) y `/api/people` (búsqueda, perfil, voces, créditos, música)._
       _Datos listos (2026-10-19): el reparto completo por anime (la ficha HTML de
   MAL corta en 10; la API v2 da la lista entera), con rol fino de AniList,
   voz, biografía y retrato de cada personaje._
 - [ ] **Schedule** — calendario semanal de estrenos/emisiones con filtro personalizado _"Mis series en emisión"_ (cruzado con `user_anime_list.status = 'watching'`).
 - [ ] **Colecciones** — `/collection/[slug]` con gestión personal.
-- [ ] **Obra impresa: manga y novela** — _API completa (lista, detalle con voces, `/full`, búsqueda por tipo, capítulos y páginas on-demand); ficha `/manga/[malId]` y lector mínimo ✅; falta pulir la UI (listado `/manga`)._ — dominio nuevo (migración `0010`):
+- [ ] **Obra impresa: manga y novela** — _API completa (lista, detalle con voces, `/full`, búsqueda por tipo, capítulos y páginas on-demand); ficha `/manga/[malId]` y lector mínimo ✅; lector completo ✅ (imágenes, CBZ, PDF); falta el listado `/manga`._ — dominio nuevo (migración `0010`):
       70.958 obras (57.867 manga, 6.991 novelas, 6.000 one-shots) con sinopsis,
       capítulos, serialización, editorial, relaciones, enlaces y portada; reparto
       y staff propios; búsqueda con filtro por tipo.
@@ -298,7 +328,7 @@ diff-upsert con `role` en el conflict target).
 
 ## Frontend (islas · estado · caché)
 
-Base: Astro 6 SSR (`output: 'server'`), `<ClientRouter/>` activo. El change
+Base: Astro 7 SSR (`output: 'server'`), `<ClientRouter/>` activo. El change
 archivado `standardize-frontend-flow` fija zero-JS + islas on-demand, one-way y
 presentational/container.
 
@@ -338,9 +368,14 @@ una API por-usuario sin caché._
 Todo corre en **un VPS: 4 núcleos / 8 GB RAM / 100 GB SSD** (sin Vercel ni
 Supabase). Servicios desplegados: **Postgres** (`database`), **Dragonfly**
 (cache + Pub/Sub), **Rustrak** (monitoring), **app** (Astro vía
-`@nurodev/astro-bun`), `libredb-studio`.
+`@astrojs/node` en modo `standalone`), `libredb-studio`.
 
 ## Decisiones de arquitectura (log)
+
+> **D8 en revisión (2026-12-18):** la decisión dice "media de video fuera del
+> VPS", pero `/api/stream/*` pasa los bytes HLS por la app. La descarga real es
+> la caché edge de Cloudflare. Se revisa cuando exista la métrica de egress
+> (prioridad 2).
 
 | #   | Decisión                                                                                                                                                                                                                                                                                                                                                                                                                                           | Estado                |
 | --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------- |
