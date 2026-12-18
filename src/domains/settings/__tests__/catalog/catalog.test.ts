@@ -30,7 +30,12 @@ describe.each(settings.map((item) => [`${item.path} ${item.label}`, item]))(
         expect(shown).toBeGreaterThanOrEqual(control.min)
         expect(shown).toBeLessThanOrEqual(control.max)
       } else {
-        const chosen = control.kind === 'list' ? fallback : [fallback]
+        const chosen =
+          control.kind === 'list'
+            ? fallback
+            : control.kind === 'order'
+              ? (fallback as { key: unknown }[]).map(({ key }) => key)
+              : [fallback]
         for (const value of chosen as unknown[]) {
           const matches = control.options.filter((option) =>
             isSameSetting(option.value, value)

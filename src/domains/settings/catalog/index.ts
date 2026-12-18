@@ -19,6 +19,8 @@ import {
 import { episodesPage, picturePage } from './pages/anime'
 import { controlsPage, shortcutsPage } from './pages/controls'
 import { discoverPage } from './pages/discover'
+import { hiddenPage } from './pages/hidden'
+import { homePage } from './pages/home'
 import { languagePage } from './pages/language'
 import { listsPage } from './pages/lists'
 import { lyricsPage } from './pages/lyrics'
@@ -33,6 +35,7 @@ import {
   themePage,
 } from './pages/site'
 import { soundPage } from './pages/sound'
+import { spoilersPage } from './pages/spoilers'
 import { subtitlesPage } from './pages/subtitles'
 import type { SettingsCategory, SettingsPage } from './types'
 
@@ -42,7 +45,11 @@ export const SETTINGS_CATEGORIES: readonly SettingsCategory[] = [
   { title: 'You', icon: IconUserCircle, pages: [profilePage, listsPage] },
   { title: 'Appearance', icon: IconPalette, pages: [themePage, displayPage] },
   { title: 'Language', icon: IconLanguage, pages: [languagePage] },
-  { title: 'Discover', icon: IconCompass, pages: [discoverPage] },
+  {
+    title: 'Discover',
+    icon: IconCompass,
+    pages: [homePage, discoverPage, spoilersPage, hiddenPage],
+  },
   {
     title: 'Player',
     icon: IconPlayerPlay,

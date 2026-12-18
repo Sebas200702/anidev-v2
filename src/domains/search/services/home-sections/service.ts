@@ -13,7 +13,7 @@ import { animeFeatureService } from '@anime/services/anime-feature'
 import type { HomeFeatures } from '@anime/services/anime-feature'
 import { homeShelvesService } from '@search/services/home-shelves'
 import { homeTrendingService } from '@search/services/home-trending'
-import { arrangeHomeSections } from '@utils/home-sections'
+import { arrangeHomeSections, getHomeShelfSlotKey } from '@utils/home-sections'
 import type { RandomSource } from '@utils/random'
 import type { HomeSection } from './types'
 
@@ -26,15 +26,19 @@ const loadFeatures = async (
     .getFeatures(random, await excludeIds)
     .catch(() => ({}) as HomeFeatures)
   return [
-    ...(spotlight ? [{ group: 'spotlight' as const, feature: spotlight }] : []),
-    ...(banner ? [{ group: 'banner' as const, feature: banner }] : []),
+    ...(spotlight
+      ? [{ group: 'spotlight' as const, key: 'spotlight', feature: spotlight }]
+      : []),
+    ...(banner
+      ? [{ group: 'banner' as const, key: 'banner', feature: banner }]
+      : []),
   ]
 }
 
 /** The trending dossier, or nothing when it fails or comes back empty. */
 const loadDossier = async (): Promise<HomeSection[]> => {
   const entries = await homeTrendingService.getDossier().catch(() => [])
-  return entries.length ? [{ group: 'dossier', entries }] : []
+  return entries.length ? [{ group: 'dossier', key: 'dossier', entries }] : []
 }
 
 export const homeSectionsService = {
@@ -58,7 +62,11 @@ export const homeSectionsService = {
     ])
     return arrangeHomeSections<HomeSection>(
       [
-        ...shelves.map((shelf) => ({ group: 'shelf' as const, shelf })),
+        ...shelves.map((shelf) => ({
+          group: 'shelf' as const,
+          key: getHomeShelfSlotKey(shelf.slot),
+          shelf,
+        })),
         ...features,
         ...dossier,
       ],

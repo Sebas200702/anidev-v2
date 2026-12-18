@@ -15,6 +15,7 @@ import { homeShelvesService } from '@search/services/home-shelves'
 import { homeTrendingService } from '@search/services/home-trending'
 import { pickHomePosterWall } from '@search/utils/home-poster-wall'
 import type { ShowcaseEntry } from '@components/showcase'
+import { getHomeShelfSlotKey } from '@utils/home-sections'
 
 /** A live shelf (a new draw per load). */
 const loadShelf = async () => {
@@ -31,7 +32,11 @@ const loadDossier = async () => {
 /** The search CTA over a live shelf draw's posters. */
 const loadSearchCta = async () => {
   const shelves = await homeShelvesService.getShelves()
-  const sections = shelves.map((shelf) => ({ group: 'shelf' as const, shelf }))
+  const sections = shelves.map((shelf) => ({
+    group: 'shelf' as const,
+    key: getHomeShelfSlotKey(shelf.slot),
+    shelf,
+  }))
   return {
     headingId: 'showcase-search-cta',
     posters: pickHomePosterWall(sections, 8),

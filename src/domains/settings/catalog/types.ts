@@ -37,7 +37,18 @@ export type SettingControl =
       kind: 'segments' | 'select' | 'swatches' | 'list'
       options: readonly SettingOption[]
     }
+  | { kind: 'order'; options: readonly SettingOption[] }
   | RangeControl
+
+/**
+ * What an `order` control stores: every option once, in the order chosen, with
+ * whether it shows. The option value is the `key`.
+ */
+export interface OrderEntry {
+  key: string
+  on: boolean
+  [name: string]: SettingValue
+}
 
 /** One preference: a row of a page. */
 export interface Setting {
@@ -61,6 +72,9 @@ export type SettingsPreviewKind =
   | 'reader'
   | 'mini'
   | 'cards'
+  | 'home'
+  | 'spoilers'
+  | 'hidden'
 
 /** Part of a page that is not a list of preferences. */
 export type SettingsPanel =

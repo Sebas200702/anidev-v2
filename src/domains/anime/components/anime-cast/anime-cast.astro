@@ -22,6 +22,7 @@ import {
 } from '@anime/utils/anime-detail-tab'
 import { DetailSection } from '@anime/components/detail-section'
 import type { AnimeCharacter } from '@anime/types'
+import { SpoilerCover } from '@settings/components/spoiler-cover'
 import CastCard from './cast-card.astro'
 import { CAST_CHIP_CLASS, JAPANESE_LANGUAGE_ID } from './constants'
 import { getCastLanguages } from './helpers'
@@ -53,6 +54,8 @@ const active = languages[0]?.id ?? JAPANESE_LANGUAGE_ID
     dispose = initCastLanguages()
   })
 </script>
+
+<SpoilerCover />
 
 <DetailSection
   id="characters"

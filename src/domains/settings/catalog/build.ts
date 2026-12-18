@@ -52,3 +52,9 @@ export const range = (
   step: number,
   scale?: number
 ): RangeControl => ({ kind: 'range', min, max, step, unit, scale })
+
+/** Options the person can move up and down and switch off; stored as an array of `OrderEntry`. */
+export const order = (...options: SettingOption[]): SettingControl => ({
+  kind: 'order',
+  options,
+})

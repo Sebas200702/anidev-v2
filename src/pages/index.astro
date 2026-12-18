@@ -14,7 +14,9 @@
  * shelves and feature blocks draw their own content per request (skipping
  * the carousel's anime) and come in a shuffled order. Each section skips
  * style, layout and paint while off screen (`content-visibility: auto`,
- * sized by `contain-intrinsic-size` until it has rendered once).
+ * sized by `contain-intrinsic-size` until it has rendered once). Every block
+ * sits in a wrapper with a stable `data-home-section` key, so the preferences
+ * can hide or reorder it in the browser while the cached HTML stays the same.
  *
  * @see {@link animeCarouselService}
  * @see {@link homeSectionsService}
@@ -140,12 +142,18 @@ const posterWall = pickHomePosterWall(sections, HOME_SEARCH_CTA_POSTERS)
         <div class="relative z-10 flex flex-col gap-14 py-12 md:-mt-48 md:gap-16 md:pt-0 md:pb-16 page-gutter *:[contain-intrinsic-size:auto_520px] *:[content-visibility:auto]">
           {sections.map((section, index) => {
             const headingId = `home-section-${index}-heading`
-            if (section.group === 'shelf') return <HomeShelf shelf={section.shelf} index={index} />
-            if (section.group === 'dossier') return <HomeDossier entries={section.entries} headingId={headingId} />
-            if (section.group === 'spotlight') return <AnimeSpotlight feature={section.feature} headingId={headingId} />
-            return <AnimeFeatureBanner feature={section.feature} headingId={headingId} />
+            return (
+              <div data-home-section={section.key}>
+                {section.group === 'shelf' && <HomeShelf shelf={section.shelf} index={index} />}
+                {section.group === 'dossier' && <HomeDossier entries={section.entries} headingId={headingId} />}
+                {section.group === 'spotlight' && <AnimeSpotlight feature={section.feature} headingId={headingId} />}
+                {section.group === 'banner' && <AnimeFeatureBanner feature={section.feature} headingId={headingId} />}
+              </div>
+            )
           })}
-          <HomeSearchCta headingId="home-search-cta-heading" posters={posterWall} />
+          <div data-home-section="search-cta">
+            <HomeSearchCta headingId="home-search-cta-heading" posters={posterWall} />
+          </div>
         </div>
       </>
     )

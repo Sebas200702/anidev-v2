@@ -8,6 +8,7 @@ import {
   resetRow,
   storeRow,
 } from '@settings/components/setting-row/script'
+import { moveOrder } from '@settings/components/setting-row/order'
 import { drawPreview } from '@settings/components/settings-preview/script'
 
 const SAVED_MS = 1400
@@ -59,7 +60,30 @@ export const initSettingsPage = (): (() => void) | undefined => {
     const row = findRow(target)
     if (!row) return
     const step = target.closest<HTMLElement>('[data-setting-step]')
-    if (step) {
+    const move = target.closest<HTMLElement>('[data-setting-move]')
+    if (move) {
+      const key =
+        move.closest<HTMLElement>('[data-order-key]')?.dataset.orderKey
+      const delta = Number(move.dataset.settingMove)
+      if (!key) return
+      moveOrder(row, key, delta)
+      draw()
+      announce('Saved')
+      // The item changed places; keep the focus on its button, or the other
+      // one when it reached an end.
+      const item = row.querySelector<HTMLElement>(`[data-order-key="${key}"]`)
+      const buttons = [
+        ...(item?.querySelectorAll<HTMLButtonElement>('[data-setting-move]') ??
+          []),
+      ]
+      const same = buttons.find(
+        (button) => Number(button.dataset.settingMove) === delta
+      )
+      ;(same && !same.disabled
+        ? same
+        : buttons.find((button) => !button.disabled)
+      )?.focus()
+    } else if (step) {
       const input = row.querySelector<HTMLInputElement>('[type=range]')
       if (!input) return
       input.stepUp(Number(step.dataset.settingStep))

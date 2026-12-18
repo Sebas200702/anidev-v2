@@ -9,6 +9,7 @@ import {
   readSetting,
   writeSetting,
 } from '@settings/utils/settings-store'
+import { drawOrder, readOrder } from './order'
 
 const parse = (text: string | undefined): unknown => JSON.parse(text ?? 'null')
 
@@ -64,8 +65,9 @@ export const drawRow = (row: HTMLElement) => {
       readSetting(String(needs.path)) ?? findFallback(String(needs.path))
     )
   row.toggleAttribute('data-off', isOff)
+  if (row.dataset.kind === 'order') drawOrder(row, value)
   for (const input of getInputs(row)) {
-    drawInput(row, input, value)
+    if (row.dataset.kind !== 'order') drawInput(row, input, value)
     input.disabled = isOff
   }
   for (const button of row.querySelectorAll<HTMLButtonElement>(
@@ -93,6 +95,7 @@ const readInputs = (
   input: HTMLInputElement | HTMLSelectElement
 ) => {
   if (row.dataset.kind === 'switch') return (input as HTMLInputElement).checked
+  if (row.dataset.kind === 'order') return readOrder(row)
   if (row.dataset.kind === 'range') {
     return Number(input.value) / Number(row.dataset.scale ?? 1)
   }

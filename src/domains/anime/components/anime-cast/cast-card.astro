@@ -9,7 +9,8 @@
  * and their round portrait bridging the two at the right. One voice block per dub language in `languages`
  * (`data-cast-voice`); only `active` is visible and the language picker
  * (`script.ts`) flips the rest. A missing voice shows "Unknown" and a
- * silhouette placeholder.
+ * silhouette placeholder. The poster with the role and name is marked
+ * `data-spoiler="cast"` so the preferences can cover who is who.
  */
 import { formatPersonName } from '@utils/person-name'
 import { buildCharacterHref, buildPersonHref } from '@people/utils/people-href'
@@ -44,6 +45,7 @@ const voices = languages.map((language) => {
   class="group/cast border-border bg-surface-raised hover:border-border-strong flex min-w-0 flex-col rounded-lg border transition-colors duration-200"
 >
   <div
+    data-spoiler="cast"
     class="on-media relative aspect-3/4 overflow-hidden rounded-t-[calc(var(--radius-lg)-1px)]"
   >
     <CastPortrait imageUrl={imageUrl} width={240} height={320} />
