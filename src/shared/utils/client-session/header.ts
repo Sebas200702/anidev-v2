@@ -7,64 +7,19 @@
  * (never `innerHTML`) so user-supplied strings (`name`, `email`, `avatar`)
  * cannot inject markup.
  */
+import {
+  accountMenuEntries,
+  GUEST_NAME,
+  GUEST_NOTE,
+  guestAuthEntries,
+  guestMenuEntries,
+} from '@components/account-menu/entries'
+import { createIcon, ICONS } from './icons'
+import { readLocalProfile } from './local-profile'
 import type { ClientShellUser } from './types'
-
-const SVG_NS = 'http://www.w3.org/2000/svg'
 
 const ITEM_CLASS =
   'font-label text-on-surface hover:bg-surface-raised focus-visible:outline-focus flex min-h-11 w-full cursor-pointer items-center gap-3 px-4 text-left text-sm transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 disabled:cursor-wait disabled:opacity-50'
-
-const ICONS = {
-  chevronDown: ['M6 9l6 6l6 -6'],
-  userEdit: [
-    'M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0',
-    'M6 21v-2a4 4 0 0 1 4 -4h3.5',
-    'M18.42 15.61a2.1 2.1 0 0 1 2.97 2.97l-3.39 3.42h-3v-3l3.42 -3.39',
-  ],
-  palette: [
-    'M12 21a9 9 0 0 1 0 -18c4.97 0 9 3.582 9 8c0 1.06 -.474 2.078 -1.318 2.828c-.844 .75 -1.989 1.172 -3.182 1.172h-2.5a2 2 0 0 0 -1 3.75a1.3 1.3 0 0 1 -1 2.25',
-    'M7.5 10.5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0',
-    'M11.5 7.5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0',
-    'M15.5 10.5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0',
-  ],
-  mailCheck: [
-    'M11 19h-6a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v6',
-    'M3 7l9 6l9 -6',
-    'M15 19l2 2l4 -4',
-  ],
-  logout2: [
-    'M10 8v-2a2 2 0 0 1 2 -2h7a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-7a2 2 0 0 1 -2 -2v-2',
-    'M15 12h-12l3 -3',
-    'M6 15l-3 -3',
-  ],
-  login2: [
-    'M9 8v-2a2 2 0 0 1 2 -2h7a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-7a2 2 0 0 1 -2 -2v-2',
-    'M3 12h13l-3 -3',
-    'M13 15l3 -3',
-  ],
-} as const
-
-const createIcon = (
-  doc: Document,
-  paths: readonly string[],
-  className: string
-): SVGSVGElement => {
-  const svg = doc.createElementNS(SVG_NS, 'svg')
-  svg.setAttribute('viewBox', '0 0 24 24')
-  svg.setAttribute('fill', 'none')
-  svg.setAttribute('stroke', 'currentColor')
-  svg.setAttribute('stroke-width', '2')
-  svg.setAttribute('stroke-linecap', 'round')
-  svg.setAttribute('stroke-linejoin', 'round')
-  svg.setAttribute('aria-hidden', 'true')
-  svg.setAttribute('class', className)
-  for (const d of paths) {
-    const path = doc.createElementNS(SVG_NS, 'path')
-    path.setAttribute('d', d)
-    svg.append(path)
-  }
-  return svg
-}
 
 const isSafeAvatarUrl = (url: string | null): url is string => {
   if (!url) return false
@@ -90,20 +45,40 @@ const resolveReturnTo = (doc: Document, overridePath?: string): string => {
   return `${loc.pathname}${loc.search}`
 }
 
-const buildAccountMenu = (
+interface MenuView {
+  readonly name: string
+  readonly note: string
+  readonly avatar: string | null
+  readonly entries: ReturnType<typeof accountMenuEntries>
+  /** Anchors of the footer; the signed-in menu has the sign-out button instead. */
+  readonly footerLinks: ReturnType<typeof guestAuthEntries>
+  readonly key: string
+  readonly guest: boolean
+}
+
+const buildEntryAnchor = (
   doc: Document,
-  user: ClientShellUser,
-  returnTo: string,
-  userKey: string
-): HTMLDetailsElement => {
-  const query = `?callbackURL=${encodeURIComponent(returnTo)}`
+  { label, href, icon }: MenuView['entries'][number]
+): HTMLAnchorElement => {
+  const anchor = doc.createElement('a')
+  anchor.setAttribute('href', href)
+  anchor.className = ITEM_CLASS
+  anchor.append(
+    createIcon(doc, ICONS[icon], 'text-on-surface-muted size-4.5'),
+    doc.createTextNode(label)
+  )
+  return anchor
+}
+
+const buildMenu = (doc: Document, view: MenuView): HTMLDetailsElement => {
   const details = doc.createElement('details')
   details.dataset.accountMenu = ''
-  details.dataset.accountUserKey = userKey
+  details.dataset.accountUserKey = view.key
+  if (view.guest) details.dataset.accountGuest = ''
   details.className = 'group/account relative'
 
   const summary = doc.createElement('summary')
-  summary.setAttribute('aria-label', `Account — ${user.name}`)
+  summary.setAttribute('aria-label', `Account — ${view.name}`)
   summary.className =
     'border-border-strong text-on-surface-muted hover:border-on-surface hover:text-on-surface focus-visible:outline-focus rounded-editorial flex cursor-pointer list-none items-center gap-2 border-2 p-0.5 pr-2 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 [&::-webkit-details-marker]:hidden'
 
@@ -111,15 +86,15 @@ const buildAccountMenu = (
   avatarWrap.className =
     'bg-editorial-accent text-on-brand grid size-7.5 place-items-center overflow-hidden rounded-full text-xs font-bold transition-[width,height] duration-300 group-data-[state=condensed]/header:size-6'
 
-  if (isSafeAvatarUrl(user.avatar)) {
+  if (isSafeAvatarUrl(view.avatar)) {
     const img = doc.createElement('img')
-    img.setAttribute('src', user.avatar)
+    img.setAttribute('src', view.avatar)
     img.setAttribute('alt', '')
     img.className = 'size-full object-cover'
     img.setAttribute('referrerpolicy', 'no-referrer')
     avatarWrap.append(img)
   } else {
-    avatarWrap.textContent = computeInitials(user.name)
+    avatarWrap.textContent = computeInitials(view.name)
   }
 
   summary.append(
@@ -140,98 +115,90 @@ const buildAccountMenu = (
 
   const nameEl = doc.createElement('p')
   nameEl.className = 'truncate font-bold'
-  nameEl.textContent = user.name
+  nameEl.textContent = view.name
 
-  const emailEl = doc.createElement('p')
-  emailEl.className = 'text-on-surface-muted truncate font-sans text-sm'
-  emailEl.textContent = user.email
+  const noteEl = doc.createElement('p')
+  noteEl.className = 'text-on-surface-muted truncate font-sans text-sm'
+  noteEl.textContent = view.note
 
-  identity.append(nameEl, emailEl)
-
-  const links: Array<{
-    label: string
-    path: string
-    icon: readonly string[]
-  }> = [
-    {
-      label: 'Edit profile',
-      path: '/onboarding/profile',
-      icon: ICONS.userEdit,
-    },
-    { label: 'Change theme', path: '/onboarding/theme', icon: ICONS.palette },
-  ]
-  if (user.canVerifyEmail) {
-    links.push({
-      label: 'Verify email',
-      path: '/onboarding/verify-email',
-      icon: ICONS.mailCheck,
-    })
-  }
+  identity.append(nameEl, noteEl)
 
   const list = doc.createElement('ul')
   list.className = 'py-1'
-  for (const { label, path, icon } of links) {
+  for (const entry of view.entries) {
     const li = doc.createElement('li')
-    const anchor = doc.createElement('a')
-    anchor.setAttribute('href', `${path}${query}`)
-    anchor.className = ITEM_CLASS
-    anchor.append(
-      createIcon(doc, icon, 'text-on-surface-muted size-4.5'),
-      doc.createTextNode(label)
-    )
-    li.append(anchor)
+    li.append(buildEntryAnchor(doc, entry))
     list.append(li)
   }
 
   const footer = doc.createElement('div')
   footer.className = 'border-border border-t py-1'
 
-  const signOutBtn = doc.createElement('button')
-  signOutBtn.type = 'button'
-  signOutBtn.dataset.signOut = ''
-  signOutBtn.className = ITEM_CLASS
+  if (view.guest) {
+    for (const entry of view.footerLinks) {
+      const anchor = buildEntryAnchor(doc, entry)
+      anchor.dataset.astroReload = ''
+      footer.append(anchor)
+    }
+  } else {
+    const signOutBtn = doc.createElement('button')
+    signOutBtn.type = 'button'
+    signOutBtn.dataset.signOut = ''
+    signOutBtn.className = ITEM_CLASS
 
-  const signOutLabel = doc.createElement('span')
-  signOutLabel.dataset.signOutLabel = ''
-  signOutLabel.setAttribute('aria-live', 'polite')
-  signOutLabel.textContent = 'Sign out'
+    const signOutLabel = doc.createElement('span')
+    signOutLabel.dataset.signOutLabel = ''
+    signOutLabel.setAttribute('aria-live', 'polite')
+    signOutLabel.textContent = 'Sign out'
 
-  signOutBtn.append(
-    createIcon(doc, ICONS.logout2, 'text-on-surface-muted size-4.5'),
-    signOutLabel
-  )
-  footer.append(signOutBtn)
+    signOutBtn.append(
+      createIcon(doc, ICONS.logout2, 'text-on-surface-muted size-4.5'),
+      signOutLabel
+    )
+    footer.append(signOutBtn)
+  }
 
   panel.append(identity, list, footer)
   details.append(summary, panel)
   return details
 }
 
-const buildSignInLink = (
+const buildAccountMenu = (
   doc: Document,
-  returnTo: string
-): HTMLAnchorElement => {
-  const link = doc.createElement('a')
-  link.setAttribute(
-    'href',
-    `/login?callbackURL=${encodeURIComponent(returnTo)}`
-  )
-  link.dataset.astroReload = ''
-  link.setAttribute('aria-label', 'Sign in')
-  link.className =
-    'button-primary transition-[padding] max-lg:p-2! group-data-[state=condensed]/header:p-2!'
+  user: ClientShellUser,
+  returnTo: string,
+  userKey: string
+): HTMLDetailsElement =>
+  buildMenu(doc, {
+    name: user.name,
+    note: user.email,
+    avatar: user.avatar,
+    entries: accountMenuEntries(returnTo, user.canVerifyEmail),
+    footerLinks: [],
+    key: userKey,
+    guest: false,
+  })
 
-  const label = doc.createElement('span')
-  label.className = 'max-lg:hidden group-data-[state=condensed]/header:hidden'
-  label.textContent = 'Sign in'
-
-  link.append(createIcon(doc, ICONS.login2, 'size-4'), label)
-  return link
+const buildGuestMenu = (
+  doc: Document,
+  returnTo: string,
+  key: string
+): HTMLDetailsElement => {
+  const local = readLocalProfile()
+  return buildMenu(doc, {
+    name: local.name ?? GUEST_NAME,
+    note: GUEST_NOTE,
+    avatar: local.avatar,
+    entries: guestMenuEntries(),
+    footerLinks: guestAuthEntries(returnTo),
+    key,
+    guest: true,
+  })
 }
 
 /**
  * Replaces the header `[data-auth-slot]` with either the signed-in account
- * menu or the anonymous sign-in link.
+ * menu or the visitor's local profile menu.
  */
 export const syncHeaderAuth = (
   doc: Document,
@@ -262,9 +229,14 @@ export const syncHeaderAuth = (
     return
   }
 
-  if (existingMenu || slot.childElementCount === 0) {
-    slot.replaceChildren(buildSignInLink(doc, returnTo))
-  }
+  // Visitor: the local profile menu, with Sign in at its bottom.
+  const local = readLocalProfile()
+  const guestKey = JSON.stringify(['guest', local.name, local.avatar, returnTo])
+  if (existingMenu?.dataset.accountUserKey === guestKey) return
+  const wasOpen = Boolean(existingMenu?.open)
+  const menu = buildGuestMenu(doc, returnTo, guestKey)
+  menu.open = wasOpen
+  slot.replaceChildren(menu)
 }
 
 /** Syncs `[data-player-dock]`'s `data-signed-in` attribute with auth state. */
