@@ -149,5 +149,11 @@ export const PLAYBACK_POLL_DELAYS_MS = [
   1000, 2000, 3000, 4000, 5000, 5000,
 ] as const
 
+/**
+ * Seconds into the episode up to which a late-arriving preferred language
+ * replaces the playing one by itself; later it is only offered.
+ */
+export const LATE_LANGUAGE_AUTO_SECONDS = 15
+
 /** `localStorage` key prefix of the per-anime language preference (E4). */
 export const LANGUAGE_PREF_KEY_PREFIX = 'anidev:player:episode-language:'
