@@ -5,7 +5,7 @@
  */
 import { findSettingsPage } from '@settings/catalog'
 import { describe, expect, it } from 'vitest'
-import { labels, row, rowsOf } from './catalog-lookups'
+import { expectChoice, labels, row, rowLabels } from './catalog-lookups'
 
 const blocks = (slug: string) =>
   findSettingsPage(slug)?.page.blocks.map((block) => [
@@ -53,15 +53,13 @@ describe('Queue', () => {
     expect(setting.fallback).toBe('device')
     expect(setting.hint).toBeUndefined()
   })
-  it('keeps the queue when something else plays, by default', () => {
-    const setting = row('queue', 'Playing something else')
-    expect(labels(setting)).toEqual([
-      'Keeps the queue',
-      'Replaces the queue',
-      'Asks me',
-    ])
-    expect(setting.fallback).toBe('keep')
-  })
+  it('keeps the queue when something else plays, by default', () =>
+    expectChoice(
+      'queue',
+      'Playing something else',
+      ['Keeps the queue', 'Replaces the queue', 'Asks me'],
+      'keep'
+    ))
   it('allows no repeats by default', () =>
     expect(row('queue', 'Allow repeats').fallback).toBe(false))
   it('goes on to the next episode, chapter and song by default', () => {
@@ -79,26 +77,20 @@ describe('Queue', () => {
     })
     expect(setting.fallback).toBe(5)
   })
-  it('asks after 3 episodes by default', () => {
-    const setting = row('queue', 'Ask if I am still there')
-    expect(labels(setting)).toEqual([
-      'Never',
-      'After 3 episodes',
-      'After 5 episodes',
-    ])
-    expect(setting.fallback).toBe(3)
-  })
-  it('plays something similar when nothing is left, by default', () => {
-    const setting = row('queue', 'When nothing is left')
-    expect(labels(setting)).toEqual([
-      'Stop',
-      'Start again',
-      'Next season',
-      'Play something similar',
-      'Exit',
-    ])
-    expect(setting.fallback).toBe('similar')
-  })
+  it('asks after 3 episodes by default', () =>
+    expectChoice(
+      'queue',
+      'Ask if I am still there',
+      ['Never', 'After 3 episodes', 'After 5 episodes'],
+      3
+    ))
+  it('plays something similar when nothing is left, by default', () =>
+    expectChoice(
+      'queue',
+      'When nothing is left',
+      ['Stop', 'Start again', 'Next season', 'Play something similar', 'Exit'],
+      'similar'
+    ))
 })
 
 describe('Mini player', () => {
@@ -115,17 +107,19 @@ describe('Mini player', () => {
       path: 'player.mini.isEnabled',
       off: true,
     }))
-  it('places it at the bottom right by default', () => {
-    const setting = row('mini-player', 'Place')
-    expect(labels(setting)).toEqual([
-      'Bottom right',
-      'Bottom left',
-      'Top right',
-      'Top left',
-      'Where I drop it',
-    ])
-    expect(setting.fallback).toBe('bottom-right')
-  })
+  it('places it at the bottom right by default', () =>
+    expectChoice(
+      'mini-player',
+      'Place',
+      [
+        'Bottom right',
+        'Bottom left',
+        'Top right',
+        'Top left',
+        'Where I drop it',
+      ],
+      'bottom-right'
+    ))
   it('is 400 px wide by default, from 240 to 560 in steps of 20', () => {
     const setting = row('mini-player', 'Size')
     expect(setting.control).toMatchObject({ min: 240, max: 560, step: 20 })
@@ -135,7 +129,7 @@ describe('Mini player', () => {
 
 describe('Controls', () => {
   it('has the rows of the mockup in order', () =>
-    expect(rowsOf('controls').map(({ label }) => label)).toEqual([
+    expect(rowLabels('controls')).toEqual([
       'Volume when I arrive',
       'Speed',
       'Jump',
@@ -145,11 +139,13 @@ describe('Controls', () => {
       'When I change tabs',
       'Remember my changes in each title',
     ]))
-  it('keeps playing when the tab changes, and can pause or float', () => {
-    const setting = row('controls', 'When I change tabs')
-    expect(labels(setting)).toEqual(['Keep playing', 'Pause', 'Float'])
-    expect(setting.fallback).toBe('play')
-  })
+  it('keeps playing when the tab changes, and can pause or float', () =>
+    expectChoice(
+      'controls',
+      'When I change tabs',
+      ['Keep playing', 'Pause', 'Float'],
+      'play'
+    ))
   it('hides the controls after 2, 3 or 5 seconds, or never', () =>
     expect(labels(row('controls', 'Hide controls after'))).toEqual([
       '2 seconds',

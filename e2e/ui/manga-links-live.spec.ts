@@ -42,9 +42,7 @@ const expectLinksResolve = async (page: Page, hrefs: string[]) => {
 
 test.describe('manga links', () => {
   test.setTimeout(120_000)
-  test.beforeEach((_fixtures, testInfo) => {
-    testInfo.skip(!LIVE, 'needs E2E_LIVE_BASE_URL (real catalog)')
-  })
+  test.skip(!LIVE, 'needs E2E_LIVE_BASE_URL (real catalog)')
 
   for (const viewport of VIEWPORTS) {
     test.describe(viewport.name, () => {

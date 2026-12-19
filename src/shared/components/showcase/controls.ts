@@ -23,3 +23,10 @@ export const booleanControl = (
   name: string,
   label: string
 ): ShowcaseControl => ({ name, label, kind: 'boolean' })
+
+/** A JSON control for structured props. */
+export const jsonControl = (name: string, label: string): ShowcaseControl => ({
+  name,
+  label,
+  kind: 'json',
+})

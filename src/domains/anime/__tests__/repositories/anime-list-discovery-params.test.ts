@@ -6,8 +6,8 @@
  * @remarks
  * Validates generated SQL offline via Drizzle `.toSQL()` (no DB connection).
  */
-import { vi } from 'vitest'
-import { describeDiscoveryParams } from '@/test-utils/list-discovery-suite'
+import { describe, it, vi } from 'vitest'
+import { discoveryParamCases } from '@/test-utils/list-discovery-suite'
 
 vi.mock('@config/env', () => ({
   env: { DATABASE_URL: 'postgres://test:test@localhost:5432/test' },
@@ -44,13 +44,17 @@ const whereSql = (filters: Parameters<typeof buildAnimeListFilters>[0]) => {
   return { sql: sql.slice(sql.indexOf(' where ')), params }
 }
 
-describeDiscoveryParams({
-  label: 'anime',
-  orderSql,
-  whereSql,
-  mapFilters: mapAnimeFilters,
-  requestSchema: animeListRequestSchema,
-  popularityOrder: /"members" desc nulls last, "anime"\."mal_id" asc/,
-  sqlRange: [2013, 2019],
-  mapperRange: [2000, 2012],
+describe('anime list discovery params', () => {
+  it.each(
+    discoveryParamCases({
+      label: 'anime',
+      orderSql,
+      whereSql,
+      mapFilters: mapAnimeFilters,
+      requestSchema: animeListRequestSchema,
+      popularityOrder: /"members" desc nulls last, "anime"\."mal_id" asc/,
+      sqlRange: [2013, 2019],
+      mapperRange: [2000, 2012],
+    })
+  )('%s', (_title, run) => run())
 })

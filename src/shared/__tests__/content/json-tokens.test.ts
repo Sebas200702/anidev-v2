@@ -5,228 +5,128 @@
  * @module shared/__tests__/content/json-tokens
  */
 import { describe, expect, it } from 'vitest'
-import {
-  tokenizeJson,
-  type JsonToken,
-} from '@shared/content/api-docs/json-tokens'
+import { tokenizeJson } from '@shared/content/api-docs/json-tokens'
+import { zipTokens } from '@/test-utils/token-table'
 
-const CASES: Array<[string, JsonToken[]]> = [
-  ['', []],
+/** Input, space-separated expected kinds, expected token texts. */
+type Row = [input: string, kinds: string, texts: string[]]
+
+const CASES: Row[] = [
+  ['', '', []],
   [
     '{"a": 1, "b" : [true, false, null]}',
+    'punct key punct space number punct space key space punct space punct boolean punct space boolean punct space null punct punct',
     [
-      { kind: 'punct', text: '{' },
-      { kind: 'key', text: '"a"' },
-      { kind: 'punct', text: ':' },
-      { kind: 'space', text: ' ' },
-      { kind: 'number', text: '1' },
-      { kind: 'punct', text: ',' },
-      { kind: 'space', text: ' ' },
-      { kind: 'key', text: '"b"' },
-      { kind: 'space', text: ' ' },
-      { kind: 'punct', text: ':' },
-      { kind: 'space', text: ' ' },
-      { kind: 'punct', text: '[' },
-      { kind: 'boolean', text: 'true' },
-      { kind: 'punct', text: ',' },
-      { kind: 'space', text: ' ' },
-      { kind: 'boolean', text: 'false' },
-      { kind: 'punct', text: ',' },
-      { kind: 'space', text: ' ' },
-      { kind: 'null', text: 'null' },
-      { kind: 'punct', text: ']' },
-      { kind: 'punct', text: '}' },
+      '{',
+      '"a"',
+      ':',
+      ' ',
+      '1',
+      ',',
+      ' ',
+      '"b"',
+      ' ',
+      ':',
+      ' ',
+      '[',
+      'true',
+      ',',
+      ' ',
+      'false',
+      ',',
+      ' ',
+      'null',
+      ']',
+      '}',
     ],
   ],
-  [
-    '"unterminated',
-    [
-      { kind: 'other', text: '"' },
-      { kind: 'other', text: 'unterminated' },
-    ],
-  ],
+  ['"unterminated', 'other other', ['"', 'unterminated']],
   [
     '{"a"  :\n"b"}',
-    [
-      { kind: 'punct', text: '{' },
-      { kind: 'key', text: '"a"' },
-      { kind: 'space', text: '  ' },
-      { kind: 'punct', text: ':' },
-      { kind: 'space', text: '\n' },
-      { kind: 'string', text: '"b"' },
-      { kind: 'punct', text: '}' },
-    ],
+    'punct key space punct space string punct',
+    ['{', '"a"', '  ', ':', '\n', '"b"', '}'],
   ],
   [
     '-1.5e+10 -x 1.2.3 truex nullable null',
+    'number space other space number other space other space other space null',
     [
-      { kind: 'number', text: '-1.5e+10' },
-      { kind: 'space', text: ' ' },
-      { kind: 'other', text: '-x' },
-      { kind: 'space', text: ' ' },
-      { kind: 'number', text: '1.2' },
-      { kind: 'other', text: '.3' },
-      { kind: 'space', text: ' ' },
-      { kind: 'other', text: 'truex' },
-      { kind: 'space', text: ' ' },
-      { kind: 'other', text: 'nullable' },
-      { kind: 'space', text: ' ' },
-      { kind: 'null', text: 'null' },
+      '-1.5e+10',
+      ' ',
+      '-x',
+      ' ',
+      '1.2',
+      '.3',
+      ' ',
+      'truex',
+      ' ',
+      'nullable',
+      ' ',
+      'null',
     ],
   ],
   [
     'foo: "bar" \\ ~ {,}',
-    [
-      { kind: 'other', text: 'foo' },
-      { kind: 'punct', text: ':' },
-      { kind: 'space', text: ' ' },
-      { kind: 'string', text: '"bar"' },
-      { kind: 'space', text: ' ' },
-      { kind: 'other', text: '\\' },
-      { kind: 'space', text: ' ' },
-      { kind: 'other', text: '~' },
-      { kind: 'space', text: ' ' },
-      { kind: 'punct', text: '{' },
-      { kind: 'punct', text: ',' },
-      { kind: 'punct', text: '}' },
-    ],
+    'other punct space string space other space other space punct punct punct',
+    ['foo', ':', ' ', '"bar"', ' ', '\\', ' ', '~', ' ', '{', ',', '}'],
   ],
   [
     '"esc \\" q" : "x"',
-    [
-      { kind: 'key', text: '"esc \\" q"' },
-      { kind: 'space', text: ' ' },
-      { kind: 'punct', text: ':' },
-      { kind: 'space', text: ' ' },
-      { kind: 'string', text: '"x"' },
-    ],
+    'key space punct space string',
+    ['"esc \\" q"', ' ', ':', ' ', '"x"'],
   ],
-  [
-    '"a":',
-    [
-      { kind: 'key', text: '"a"' },
-      { kind: 'punct', text: ':' },
-    ],
-  ],
+  ['"a":', 'key punct', ['"a"', ':']],
   [
     '{"c": "x\\"y"}',
-    [
-      { kind: 'punct', text: '{' },
-      { kind: 'key', text: '"c"' },
-      { kind: 'punct', text: ':' },
-      { kind: 'space', text: ' ' },
-      { kind: 'string', text: '"x\\"y"' },
-      { kind: 'punct', text: '}' },
-    ],
+    'punct key punct space string punct',
+    ['{', '"c"', ':', ' ', '"x\\"y"', '}'],
   ],
   [
     '{"a" : 1}',
-    [
-      { kind: 'punct', text: '{' },
-      { kind: 'key', text: '"a"' },
-      { kind: 'space', text: ' ' },
-      { kind: 'punct', text: ':' },
-      { kind: 'space', text: ' ' },
-      { kind: 'number', text: '1' },
-      { kind: 'punct', text: '}' },
-    ],
+    'punct key space punct space number punct',
+    ['{', '"a"', ' ', ':', ' ', '1', '}'],
   ],
   [
     '{"a"\n\t: 1}',
-    [
-      { kind: 'punct', text: '{' },
-      { kind: 'key', text: '"a"' },
-      { kind: 'space', text: '\n\t' },
-      { kind: 'punct', text: ':' },
-      { kind: 'space', text: ' ' },
-      { kind: 'number', text: '1' },
-      { kind: 'punct', text: '}' },
-    ],
+    'punct key space punct space number punct',
+    ['{', '"a"', '\n\t', ':', ' ', '1', '}'],
   ],
-  [
-    '{"a":1}',
-    [
-      { kind: 'punct', text: '{' },
-      { kind: 'key', text: '"a"' },
-      { kind: 'punct', text: ':' },
-      { kind: 'number', text: '1' },
-      { kind: 'punct', text: '}' },
-    ],
-  ],
-  [
-    '"a\\',
-    [
-      { kind: 'other', text: '"' },
-      { kind: 'other', text: 'a\\' },
-    ],
-  ],
-  [
-    '"a" "b"',
-    [
-      { kind: 'string', text: '"a"' },
-      { kind: 'space', text: ' ' },
-      { kind: 'string', text: '"b"' },
-    ],
-  ],
-  [
-    '"a" :',
-    [
-      { kind: 'key', text: '"a"' },
-      { kind: 'space', text: ' ' },
-      { kind: 'punct', text: ':' },
-    ],
-  ],
-  ['-', [{ kind: 'other', text: '-' }]],
-  ['-1.5e+10', [{ kind: 'number', text: '-1.5e+10' }]],
-  [
-    '1.',
-    [
-      { kind: 'number', text: '1' },
-      { kind: 'other', text: '.' },
-    ],
-  ],
-  [
-    '1e',
-    [
-      { kind: 'number', text: '1' },
-      { kind: 'other', text: 'e' },
-    ],
-  ],
-  ['01', [{ kind: 'number', text: '01' }]],
-  ['truefalse', [{ kind: 'other', text: 'truefalse' }]],
-  ['nullx', [{ kind: 'other', text: 'nullx' }]],
-  ['xnull', [{ kind: 'other', text: 'xnull' }]],
-  ['true1', [{ kind: 'other', text: 'true1' }]],
-  ['_true_', [{ kind: 'other', text: '_true_' }]],
-  ['NaN', [{ kind: 'other', text: 'NaN' }]],
+  ['{"a":1}', 'punct key punct number punct', ['{', '"a"', ':', '1', '}']],
+  ['"a\\', 'other other', ['"', 'a\\']],
+  ['"a" "b"', 'string space string', ['"a"', ' ', '"b"']],
+  ['"a" :', 'key space punct', ['"a"', ' ', ':']],
+  ['-1.5e+10', 'number', ['-1.5e+10']],
+  ['1.', 'number other', ['1', '.']],
+  ['1e', 'number other', ['1', 'e']],
+  ['01', 'number', ['01']],
   [
     '{"k":undefined}',
-    [
-      { kind: 'punct', text: '{' },
-      { kind: 'key', text: '"k"' },
-      { kind: 'punct', text: ':' },
-      { kind: 'other', text: 'undefined' },
-      { kind: 'punct', text: '}' },
-    ],
+    'punct key punct other punct',
+    ['{', '"k"', ':', 'undefined', '}'],
   ],
-  [
-    '\u00e9"\u65e5"',
-    [
-      { kind: 'other', text: 'é' },
-      { kind: 'string', text: '"日"' },
-    ],
-  ],
-  ['"\\u00e9"', [{ kind: 'string', text: '"\\u00e9"' }]],
-  ['\u2028\u00a0', [{ kind: 'space', text: '  ' }]],
+  ['é"日"', 'other string', ['é', '"日"']],
+  ['"\\u00e9"', 'string', ['"\\u00e9"']],
+  ['\u2028\u00a0', 'space', ['\u2028\u00a0']],
+]
+
+/** Inputs that are one unrecognised run, so they come back as a single `other` token. */
+const SINGLE_OTHER = [
+  '-',
+  'truefalse',
+  'nullx',
+  'xnull',
+  'true1',
+  '_true_',
+  'NaN',
 ]
 
 describe('tokenizeJson', () => {
-  it.each(CASES.map(([text, tokens]) => [text.slice(0, 40), text, tokens]))(
-    'tokenizes %j',
-    (_label, text, tokens) => {
-      expect(tokenizeJson(text as string)).toEqual(tokens)
-    }
-  )
+  it.each(SINGLE_OTHER)('keeps %j as one plain token', (input) => {
+    expect(tokenizeJson(input)).toEqual([{ kind: 'other', text: input }])
+  })
+
+  it.each(CASES)('tokenizes %j', (input, kinds, texts) => {
+    expect(tokenizeJson(input)).toEqual(zipTokens(kinds, texts, 'text'))
+  })
 
   it('keeps an unterminated string as two plain tokens', () => {
     expect(tokenizeJson(`"${'a'.repeat(50_000)}`)).toEqual([

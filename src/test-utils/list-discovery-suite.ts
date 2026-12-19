@@ -1,10 +1,10 @@
 /**
- * Test helper: shared suite for the additive list-discovery params (`popularity` sort and the
+ * Test helper: shared cases for the additive list-discovery params (`popularity` sort and the
  * `yearFrom` / `yearTo` era range) that anime and manga lists both expose.
  *
  * @module test-utils/list-discovery-suite
  */
-import { describe, expect, it } from 'vitest'
+import { expect } from 'vitest'
 
 type DiscoveryParamsSuite = {
   /** Label used in the `describe` titles, e.g. `anime`. */
@@ -34,63 +34,78 @@ type DiscoveryParamsSuite = {
   mapperRange: [number, number]
 }
 
+/** A named assertion, ready to feed `it.each`. */
+export type DiscoveryCase = [title: string, run: () => void]
+
 /**
- * Registers the popularity-sort and year-range cases for one list domain.
+ * Builds the popularity-sort and year-range cases for one list domain.
  *
  * @param suite - Domain-specific SQL renderers, mapper, schema and expected values.
+ * @returns Cases to run with `it.each(cases)('%s', (_title, run) => run())`.
  */
-export const describeDiscoveryParams = (suite: DiscoveryParamsSuite): void => {
+export const discoveryParamCases = (
+  suite: DiscoveryParamsSuite
+): DiscoveryCase[] => {
   const { label, sqlRange, mapperRange } = suite
 
-  describe(`${label} list — popularity sort`, () => {
-    it('orders by members, most popular first, unknown last', () => {
-      expect(suite.orderSql({ sort: 'popularity' })).toMatch(
-        suite.popularityOrder
-      )
-    })
-  })
+  return [
+    [
+      `${label} orders by members, most popular first, unknown last`,
+      () => {
+        expect(suite.orderSql({ sort: 'popularity' })).toMatch(
+          suite.popularityOrder
+        )
+      },
+    ],
+    [
+      `${label} bounds the year on both ends`,
+      () => {
+        const { sql, params } = suite.whereSql({
+          yearFrom: sqlRange[0],
+          yearTo: sqlRange[1],
+          parentalVariant: 'full',
+        })
 
-  describe(`${label} list — year range`, () => {
-    it('bounds the year on both ends', () => {
-      const { sql, params } = suite.whereSql({
-        yearFrom: sqlRange[0],
-        yearTo: sqlRange[1],
-        parentalVariant: 'full',
-      })
+        expect(sql).toMatch(/"year" >= \$\d+/)
+        expect(sql).toMatch(/"year" <= \$\d+/)
+        expect(params).toEqual(expect.arrayContaining(sqlRange))
+      },
+    ],
+    [
+      `${label} passes the range through the filter mapper`,
+      () => {
+        const filters = suite.mapFilters({
+          page: 1,
+          limit: 10,
+          yearFrom: mapperRange[0],
+          yearTo: mapperRange[1],
+        })
 
-      expect(sql).toMatch(/"year" >= \$\d+/)
-      expect(sql).toMatch(/"year" <= \$\d+/)
-      expect(params).toEqual(expect.arrayContaining(sqlRange))
-    })
+        expect(filters).toMatchObject({
+          yearFrom: mapperRange[0],
+          yearTo: mapperRange[1],
+        })
+      },
+    ],
+    [
+      `${label} rejects a range whose start is after its end`,
+      () => {
+        const parsed = suite.requestSchema.safeParse({
+          query: { yearFrom: '2020', yearTo: '2010' },
+        })
 
-    it('passes the range through the filter mapper', () => {
-      const filters = suite.mapFilters({
-        page: 1,
-        limit: 10,
-        yearFrom: mapperRange[0],
-        yearTo: mapperRange[1],
-      })
+        expect(parsed.success).toBe(false)
+      },
+    ],
+    [
+      `${label} accepts popularity sort with a range at the request edge`,
+      () => {
+        const parsed = suite.requestSchema.safeParse({
+          query: { sort: 'popularity', yearFrom: '2013', yearTo: '2019' },
+        })
 
-      expect(filters).toMatchObject({
-        yearFrom: mapperRange[0],
-        yearTo: mapperRange[1],
-      })
-    })
-
-    it('rejects a range whose start is after its end', () => {
-      const parsed = suite.requestSchema.safeParse({
-        query: { yearFrom: '2020', yearTo: '2010' },
-      })
-
-      expect(parsed.success).toBe(false)
-    })
-
-    it('accepts popularity sort with a range at the request edge', () => {
-      const parsed = suite.requestSchema.safeParse({
-        query: { sort: 'popularity', yearFrom: '2013', yearTo: '2019' },
-      })
-
-      expect(parsed.success).toBe(true)
-    })
-  })
+        expect(parsed.success).toBe(true)
+      },
+    ],
+  ]
 }
