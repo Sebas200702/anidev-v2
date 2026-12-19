@@ -50,7 +50,7 @@ export const createGapless = (ctx: CoordinatorContext): Gapless => {
     const mine = ctx.abort
     const slot = prepared
     const outgoing = ctx.engine
-    if (!slot || slot.uid !== uid || !mine || !outgoing) return
+    if (slot?.uid !== uid || !mine || !outgoing) return
     const engine = await slot.engine
     if (!engine || prepared !== slot) return
     if (ctx.abort !== mine || ctx.activeUid !== item.uid) return

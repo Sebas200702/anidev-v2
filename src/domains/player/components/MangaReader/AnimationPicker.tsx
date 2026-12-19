@@ -48,7 +48,9 @@ const PAGE =
 const PANEL = 'border border-neutral-600'
 
 /** Looping preview of one animation. */
-function Preview(props: { animation: PageAnimation; isStill: boolean }) {
+function Preview(
+  props: Readonly<{ animation: PageAnimation; isStill: boolean }>
+) {
   const incoming = useRef<HTMLDivElement>(null)
   useEffect(() => {
     const element = incoming.current

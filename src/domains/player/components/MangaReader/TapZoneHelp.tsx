@@ -14,7 +14,8 @@ import {
   IconArrowUp,
   IconLayoutGrid,
 } from '@tabler/icons-react'
-import type { ReactNode } from 'react'
+import { useElementKeys } from '@player/components/QueueDrawer/use-element-keys'
+import { type ReactNode, useRef } from 'react'
 
 /** Props of {@link TapZoneHelp}. */
 export interface TapZoneHelpProps {
@@ -37,6 +38,10 @@ export function TapZoneHelp({
   direction,
   onClose,
 }: Readonly<TapZoneHelpProps>) {
+  const dialogRef = useRef<HTMLDialogElement>(null)
+  useElementKeys(dialogRef, (event) => {
+    if (event.key === 'Escape') onClose()
+  })
   const isVertical = direction === 'vertical'
   const zones: Array<[string, string, ReactNode]> = isVertical
     ? [
@@ -54,11 +59,11 @@ export function TapZoneHelp({
           : ['Next page', 'tap right', icon(<IconArrowRight />)],
       ]
   return (
-    <div
-      role="dialog"
+    <dialog
+      open
+      ref={dialogRef}
       aria-label="Tap zones"
-      onKeyDown={(event) => event.key === 'Escape' && onClose()}
-      className={`absolute inset-0 z-30 grid ${isVertical ? 'grid-rows-[30%_1fr_30%]' : 'grid-cols-[30%_1fr_30%]'}`}
+      className={`absolute inset-0 z-30 m-0 grid h-auto max-h-none w-auto max-w-none bg-transparent text-inherit ${isVertical ? 'grid-rows-[30%_1fr_30%]' : 'grid-cols-[30%_1fr_30%]'}`}
     >
       <button
         type="button"
@@ -78,6 +83,6 @@ export function TapZoneHelp({
           <span className="text-neutral-300">{hint}</span>
         </div>
       ))}
-    </div>
+    </dialog>
   )
 }

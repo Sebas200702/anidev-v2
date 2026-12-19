@@ -69,7 +69,10 @@ export const createMusicChanges = (deps: MusicChangesDeps): MusicChanges => {
       const item = deps.getItem()
       if (!item) return false
       const target = { ...selection, ...next }
-      if (isSameSelection(target, selection)) return pending.cancel()
+      if (isSameSelection(target, selection)) {
+        pending.cancel()
+        return true
+      }
       const from = deps.getActive()
       const to = deps.getElement(target.mode)
       const mine = pending.begin(to)

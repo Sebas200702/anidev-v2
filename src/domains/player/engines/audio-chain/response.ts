@@ -12,6 +12,48 @@ import { dbToGain } from './gain'
 
 const SAMPLE_RATE = 48000
 
+interface BiquadTerms {
+  a: number
+  alpha: number
+  beta: number
+  cos: number
+}
+
+/** `[b0, b1, b2, a0, a1, a2]` of the RBJ cookbook biquad of `type`. */
+const getCoefficients = (
+  type: FilterSpec['type'],
+  { a, alpha, beta, cos }: BiquadTerms
+): number[] => {
+  if (type === 'peaking') {
+    return [
+      1 + alpha * a,
+      -2 * cos,
+      1 - alpha * a,
+      1 + alpha / a,
+      -2 * cos,
+      1 - alpha / a,
+    ]
+  }
+  if (type === 'lowshelf') {
+    return [
+      a * (a + 1 - (a - 1) * cos + beta),
+      2 * a * (a - 1 - (a + 1) * cos),
+      a * (a + 1 - (a - 1) * cos - beta),
+      a + 1 + (a - 1) * cos + beta,
+      -2 * (a - 1 + (a + 1) * cos),
+      a + 1 + (a - 1) * cos - beta,
+    ]
+  }
+  return [
+    a * (a + 1 + (a - 1) * cos + beta),
+    -2 * a * (a - 1 + (a + 1) * cos),
+    a * (a + 1 + (a - 1) * cos - beta),
+    a + 1 - (a - 1) * cos + beta,
+    2 * (a - 1 - (a + 1) * cos),
+    a + 1 - (a - 1) * cos - beta,
+  ]
+}
+
 /** Magnitude (linear) of one biquad at `frequency`. */
 export const getFilterMagnitude = (
   { type, frequency, q, gain }: FilterSpec,
@@ -22,33 +64,7 @@ export const getFilterMagnitude = (
   const alpha = Math.sin(w0) / (2 * q)
   const cos = Math.cos(w0)
   const beta = 2 * Math.sqrt(a) * alpha
-  const coefficients =
-    type === 'peaking'
-      ? [
-          1 + alpha * a,
-          -2 * cos,
-          1 - alpha * a,
-          1 + alpha / a,
-          -2 * cos,
-          1 - alpha / a,
-        ]
-      : type === 'lowshelf'
-        ? [
-            a * (a + 1 - (a - 1) * cos + beta),
-            2 * a * (a - 1 - (a + 1) * cos),
-            a * (a + 1 - (a - 1) * cos - beta),
-            a + 1 + (a - 1) * cos + beta,
-            -2 * (a - 1 + (a + 1) * cos),
-            a + 1 + (a - 1) * cos - beta,
-          ]
-        : [
-            a * (a + 1 + (a - 1) * cos + beta),
-            -2 * a * (a - 1 + (a + 1) * cos),
-            a * (a + 1 + (a - 1) * cos - beta),
-            a + 1 - (a - 1) * cos + beta,
-            2 * (a - 1 - (a + 1) * cos),
-            a + 1 - (a - 1) * cos - beta,
-          ]
+  const coefficients = getCoefficients(type, { a, alpha, beta, cos })
   const [b0, b1, b2, a0, a1, a2] = coefficients as [
     number,
     number,

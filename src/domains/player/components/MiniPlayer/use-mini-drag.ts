@@ -18,13 +18,7 @@ import {
   toPercent,
   toPixels,
 } from '@player/utils/mini-position'
-import {
-  type KeyboardEvent,
-  type RefObject,
-  useCallback,
-  useLayoutEffect,
-  useState,
-} from 'react'
+import { type RefObject, useLayoutEffect, useState } from 'react'
 import { requestLayerSync } from '../MediaShell/layer-sync'
 import {
   readFrame,
@@ -38,7 +32,7 @@ const ARROWS = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'])
 /**
  * Wires dragging to `cardRef` while `isActive`.
  *
- * @returns `onKeyDown` for the card (Alt+arrows) and the text to announce
+ * @returns the text to announce after an Alt+arrow move of the card
  */
 export const useMiniDrag = (
   cardRef: RefObject<HTMLDivElement | null>,
@@ -92,29 +86,10 @@ export const useMiniDrag = (
       settleCard(card, position)
     }
     const onResize = () => place(toPixels(savedPosition(), readFrame(card)))
-
-    onResize()
-    card.addEventListener('pointerdown', onDown)
-    card.addEventListener('pointermove', onMove)
-    card.addEventListener('pointerup', onUp)
-    card.addEventListener('pointercancel', onUp)
-    window.addEventListener('resize', onResize)
-    return () => {
-      cancelAnimationFrame(frame)
-      card.removeEventListener('pointerdown', onDown)
-      card.removeEventListener('pointermove', onMove)
-      card.removeEventListener('pointerup', onUp)
-      card.removeEventListener('pointercancel', onUp)
-      window.removeEventListener('resize', onResize)
-    }
-  }, [cardRef, isActive])
-
-  const onKeyDown = useCallback(
-    (event: KeyboardEvent<HTMLDivElement>) => {
-      const card = cardRef.current
-      if (!card || !event.altKey || !ARROWS.has(event.key)) return
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (!event.altKey || !ARROWS.has(event.key)) return
       event.preventDefault()
-      const { place } = playerStore.getState().prefs.mini
+      const { place: preferred } = playerStore.getState().prefs.mini
       const position = placePosition(
         moveByKey(
           savedPosition(),
@@ -122,14 +97,30 @@ export const useMiniDrag = (
           event.shiftKey,
           readFrame(card)
         ),
-        place
+        preferred
       )
       savePosition(position)
       settleCard(card, position)
       setAnnouncement(`Mini player ${describePosition(position)}`)
-    },
-    [cardRef]
-  )
+    }
 
-  return { onKeyDown, announcement }
+    onResize()
+    card.addEventListener('pointerdown', onDown)
+    card.addEventListener('pointermove', onMove)
+    card.addEventListener('pointerup', onUp)
+    card.addEventListener('pointercancel', onUp)
+    card.addEventListener('keydown', onKeyDown)
+    window.addEventListener('resize', onResize)
+    return () => {
+      cancelAnimationFrame(frame)
+      card.removeEventListener('pointerdown', onDown)
+      card.removeEventListener('pointermove', onMove)
+      card.removeEventListener('pointerup', onUp)
+      card.removeEventListener('pointercancel', onUp)
+      card.removeEventListener('keydown', onKeyDown)
+      window.removeEventListener('resize', onResize)
+    }
+  }, [cardRef, isActive])
+
+  return { announcement }
 }

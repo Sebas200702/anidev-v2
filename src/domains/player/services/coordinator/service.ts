@@ -53,21 +53,23 @@ export const createCoordinator = (deps: CoordinatorDeps): Coordinator => {
     }
   }
 
+  const closeActive = () => {
+    // Closed: nothing may resume what is no longer on screen.
+    ctx.abort?.abort()
+    ctx.stopEngine()
+    ctx.stopEngine = () => {}
+    const { engine } = ctx
+    engine?.pause()
+    ctx.crossfader.dispose()
+    ctx.engine = undefined
+    ctx.activeUid = undefined
+    if (engine) void registry.release(engine.kind)
+  }
+
   const syncItem = (state: PlayerState) => {
     const uid = getCurrentUid(state.queue)
     if (uid === undefined) {
-      if (ctx.activeUid !== undefined) {
-        // Closed: nothing may resume what is no longer on screen.
-        ctx.abort?.abort()
-        ctx.stopEngine()
-        ctx.stopEngine = () => {}
-        const { engine } = ctx
-        engine?.pause()
-        ctx.crossfader.dispose()
-        ctx.engine = undefined
-        ctx.activeUid = undefined
-        if (engine) void registry.release(engine.kind)
-      }
+      if (ctx.activeUid !== undefined) closeActive()
     } else if (uid !== ctx.activeUid) {
       const taken = ctx.incoming?.uid === uid ? ctx.incoming : undefined
       // A prepared engine nobody took over must not keep playing on its own.

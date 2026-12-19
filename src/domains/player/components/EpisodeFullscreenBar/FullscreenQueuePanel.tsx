@@ -15,8 +15,9 @@ import {
   PANEL_BUTTON,
   PANEL_SURFACE,
 } from '@player/components/SettingsAside/aside-classes'
+import { useElementKeys } from '@player/components/QueueDrawer/use-element-keys'
 import { IconX } from '@tabler/icons-react'
-import { type KeyboardEvent, type ReactNode, useEffect, useRef } from 'react'
+import { type ReactNode, useEffect, useRef } from 'react'
 
 /** Props of {@link FullscreenQueuePanel}. */
 export interface FullscreenQueuePanelProps {
@@ -33,11 +34,11 @@ export function FullscreenQueuePanel({
   useEffect(() => {
     panelRef.current?.focus({ preventScroll: true })
   }, [])
-  const onKeyDown = (event: KeyboardEvent) => {
+  useElementKeys(panelRef, (event) => {
     if (event.key !== 'Escape') return
     event.stopPropagation()
     onClose()
-  }
+  })
   return (
     <>
       <button
@@ -54,7 +55,6 @@ export function FullscreenQueuePanel({
         aria-label="Queue"
         data-player-region
         data-fullscreen-queue
-        onKeyDown={onKeyDown}
         className={`${PANEL_SURFACE} ${FULLSCREEN_PANEL} animate-aside-in`}
       >
         <button
