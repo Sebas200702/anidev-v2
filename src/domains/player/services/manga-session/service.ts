@@ -56,7 +56,14 @@ export const createMangaSession = (deps: MangaSessionDeps): MangaSession => {
     const key = `${ref.language}:${ref.chapterId}`
     if (key === contextKey) return
     contextKey = key
-    void refreshChapterContext(deps, store, engine, ref.language, ref.chapterId)
+    void refreshChapterContext(
+      deps,
+      store,
+      engine,
+      ref.language,
+      ref.chapterId,
+      loadLanguage(ref.mangaId, deps.storage) ?? mangaLanguageSetting()
+    )
   }
 
   onPrefsChange(deps.storage, ({ reading, ...prefs }) => {
