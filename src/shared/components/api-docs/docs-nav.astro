@@ -19,6 +19,10 @@ interface Props {
 const { groups } = Astro.props as Props
 const link =
   'text-on-surface-muted hover:text-on-surface aria-[current=location]:text-on-surface aria-[current=location]:border-editorial-accent focus-visible:outline-focus font-label block truncate border-l-2 border-transparent py-1.5 pl-3 text-[13px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2'
+const related = [
+  { href: '/showcase', label: 'Component showcase' },
+  { href: '/design-system', label: 'Design system' },
+]
 const heading = 'plate-label mt-5 mb-1 flex items-center gap-2 first:mt-0'
 ---
 
@@ -34,6 +38,8 @@ const heading = 'plate-label mt-5 mb-1 flex items-center gap-2 first:mt-0'
           {group.endpoints.map((item) => <a href={`#${item.id}`} class={link}>{item.path}</a>)}
         </>
       ))}
+      <p class={heading}><Icon icon={IconBook} aria-hidden="true" class="size-3.5" />Related</p>
+      {related.map((item) => <a href={item.href} class={link}>{item.label}</a>)}
     </nav>
   </details>
   <nav aria-label="API reference" class="hidden lg:block">
@@ -45,6 +51,8 @@ const heading = 'plate-label mt-5 mb-1 flex items-center gap-2 first:mt-0'
         {group.endpoints.map((item) => <a href={`#${item.id}`} class={link}>{item.path}</a>)}
       </>
     ))}
+    <p class={heading}><Icon icon={IconBook} aria-hidden="true" class="size-3.5" />Related</p>
+    {related.map((item) => <a href={item.href} class={link}>{item.label}</a>)}
   </nav>
 </div>
 

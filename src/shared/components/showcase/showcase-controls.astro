@@ -6,14 +6,22 @@
  * @remarks
  * The fields **are** the query parameters: submitting produces exactly the URL
  * the route reads, so the playground works with JavaScript disabled. The client
- * script only removes the click.
- *
- * A boolean ships a hidden `false` ahead of its checkbox so an unchecked box is
- * an explicit value; the decoder takes the last one.
+ * script only removes the click. Controls are grouped by dot-path prefix
+ * (`anime.status` → "anime"); the stage width rides along as a hidden field.
  *
  * @see {@link parseControlValues}
+ * @see {@link groupControls}
  */
-import { SHOWCASE_FORM_ID, SHOWCASE_PATH } from './constants'
+import { Button } from '@components/button'
+import { TextField } from '@components/text-field'
+import { IconDatabase } from '@tabler/icons-react'
+import {
+  SHOWCASE_FORM_ID,
+  SHOWCASE_PATH,
+  SHOWCASE_WIDTH_PARAM,
+} from './constants'
+import { groupControls, showcaseHref } from './group-entries'
+import ShowcaseField from './showcase-field.astro'
 import type { ShowcaseControl } from './types'
 
 interface Props {
@@ -25,101 +33,52 @@ interface Props {
 const { slug, controls, params } = Astro.props as Props
 
 const valueOf = (name: string) => params.getAll(name).at(-1) ?? ''
-const recordId = valueOf('id')
+const width = valueOf(SHOWCASE_WIDTH_PARAM)
+const groups = groupControls(controls)
+const resetHref = showcaseHref(new URLSearchParams(), {
+  component: slug,
+  [SHOWCASE_WIDTH_PARAM]: width || null,
+})
 ---
 
 <form
   id={SHOWCASE_FORM_ID}
   method="get"
   action={SHOWCASE_PATH}
-  class="border-border bg-surface-raised flex flex-col gap-5 rounded-lg border p-5"
+  class="flex flex-col gap-6"
+  aria-label="Component props"
 >
   <input type="hidden" name="component" value={slug} />
+  {width && <input type="hidden" name={SHOWCASE_WIDTH_PARAM} value={width} />}
 
-  <div class="flex items-center gap-2">
-    <span aria-hidden="true" class="bg-editorial-accent block h-px w-4"></span>
-    <h2
-      class="font-heading text-focus text-xs font-bold tracking-[0.2em] uppercase"
-    >
-      Props
-    </h2>
-  </div>
-
-  <label class="flex flex-col gap-1.5">
-    <span class="font-heading text-on-surface-muted text-[11px] tracking-widest uppercase">
-      Record id
-    </span>
-    <input
-      type="text"
+  <fieldset class="border-border flex flex-col gap-4 border-t pt-4">
+    <legend class="plate-label pr-3">Record</legend>
+    <TextField
+      id="control-record-id"
       name="id"
-      value={recordId}
+      label="Record id"
+      icon={IconDatabase}
+      value={valueOf('id')}
+      placeholder="Default live record"
       inputmode="numeric"
-      placeholder="live record — leave empty for the default"
-      class="border-border bg-surface text-on-surface focus-visible:outline-focus rounded-md border px-3 py-2 text-sm focus-visible:outline-2"
+      autocomplete="off"
     />
-  </label>
+  </fieldset>
 
   {
-    controls.map((control) => (
-      <label class="flex flex-col gap-1.5">
-        <span class="font-heading text-on-surface-muted text-[11px] tracking-widest uppercase">
-          {control.label}
-        </span>
-
-        {control.kind === 'select' ? (
-          <select
-            name={control.name}
-            class="border-border bg-surface text-on-surface focus-visible:outline-focus rounded-md border px-3 py-2 text-sm focus-visible:outline-2"
-          >
-            <option value="">— unset —</option>
-            {control.options.map((option) => (
-              <option value={option} selected={valueOf(control.name) === option}>
-                {option}
-              </option>
-            ))}
-          </select>
-        ) : control.kind === 'boolean' ? (
-          <span class="flex items-center gap-2">
-            <input type="hidden" name={control.name} value="false" />
-            <input
-              type="checkbox"
-              name={control.name}
-              value="true"
-              checked={valueOf(control.name) === 'true'}
-              class="accent-editorial-accent focus-visible:outline-focus size-4 focus-visible:outline-2"
-            />
-            <span class="text-on-surface-subtle text-xs">enabled</span>
-          </span>
-        ) : control.kind === 'json' ? (
-          <textarea
-            name={control.name}
-            rows="3"
-            placeholder={control.placeholder}
-            class="border-border bg-surface text-on-surface focus-visible:outline-focus rounded-md border px-3 py-2 font-mono text-xs focus-visible:outline-2"
-            set:text={valueOf(control.name)}
-          />
-        ) : (
-          <input
-            type={control.kind === 'color' ? 'color' : 'text'}
-            name={control.name}
-            value={valueOf(control.name)}
-            inputmode={control.kind === 'number' ? 'decimal' : undefined}
-            placeholder={control.placeholder}
-            class="border-border bg-surface text-on-surface focus-visible:outline-focus rounded-md border px-3 py-2 text-sm focus-visible:outline-2"
-          />
-        )}
-      </label>
+    groups.map((group) => (
+      <fieldset class="border-border flex flex-col gap-4 border-t pt-4">
+        <legend class="plate-label pr-3">{group.label}</legend>
+        {group.controls.map((control) => (
+          <ShowcaseField control={control} value={valueOf(control.name)} />
+        ))}
+      </fieldset>
     ))
   }
 
-  <div class="flex items-center gap-3 pt-1">
-    <button type="submit" class="button-primary text-sm">Apply</button>
-    <a
-      href={`${SHOWCASE_PATH}?component=${slug}`}
-      class="text-on-surface-muted hover:text-focus font-heading text-[11px] tracking-widest uppercase transition-colors"
-    >
-      Reset
-    </a>
+  <div class="flex flex-wrap items-center gap-3">
+    <Button type="submit" title="Apply" variant="button-primary" />
+    <a href={resetHref} class="button-ghost">Reset</a>
   </div>
 </form>
 

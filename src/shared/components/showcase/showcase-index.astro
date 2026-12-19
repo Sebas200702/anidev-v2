@@ -5,65 +5,63 @@
  * @module shared/components/showcase/showcase-index
  * @remarks
  * Renders whatever the registry holds: adding a component is one entry, never an
- * edit here.
+ * edit here. Group headings reuse `SectionHeading`, as `/docs` does.
  *
- * @see {@link SHOWCASE_OWNERS}
+ * @see {@link groupEntries}
  */
-import { SHOWCASE_OWNERS, SHOWCASE_PATH } from './constants'
-import type { ShowcaseEntry } from './types'
+import { SectionHeading } from '@components/section-heading'
+import { SHOWCASE_PATH } from './constants'
+import type { ShowcaseGroup } from './group-entries'
 
 interface Props {
-  entries: readonly ShowcaseEntry[]
+  groups: readonly ShowcaseGroup[]
 }
 
-const { entries } = Astro.props as Props
-
-const groups = SHOWCASE_OWNERS.map((owner) => ({
-  ...owner,
-  items: entries.filter((entry) => entry.owner === owner.id),
-})).filter((group) => group.items.length > 0)
+const { groups } = Astro.props as Props
 ---
 
-<div class="flex flex-col gap-12">
+<div class="flex min-w-0 flex-col gap-14">
   {
     groups.map((group) => (
-      <section class="flex flex-col gap-5" aria-labelledby={`group-${group.id}`}>
-        <div class="border-border flex items-center gap-2 border-b pb-3">
-          <span aria-hidden="true" class="bg-editorial-accent block h-px w-6" />
-          <h2
-            id={`group-${group.id}`}
-            class="font-heading text-focus text-sm font-bold tracking-[0.2em] uppercase"
-          >
-            {group.label}
-          </h2>
-          <span class="text-on-surface-subtle ml-auto text-[11px] tracking-widest">
-            {group.items.length}
+      <section
+        id={`group-${group.id}`}
+        aria-labelledby={`group-${group.id}-heading`}
+        class="scroll-mt-28"
+        data-filter-group
+      >
+        <SectionHeading
+          headingId={`group-${group.id}-heading`}
+          title={group.label}
+        >
+          <span slot="meta" class="plate-label">
+            {group.items.length}{' '}
+            {group.items.length === 1 ? 'component' : 'components'}
           </span>
-        </div>
+        </SectionHeading>
 
-        <ul class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <ul class="grid grid-cols-1 gap-4 pt-6 md:grid-cols-2 2xl:grid-cols-3">
           {group.items.map((entry) => (
-            <li class="group relative">
+            <li
+              data-filter-text={`${entry.title} ${entry.owner} ${entry.summary}`}
+            >
               <a
                 href={`${SHOWCASE_PATH}?component=${entry.slug}`}
-                class="border-border bg-surface-raised hover:border-focus focus-visible:outline-focus flex h-full flex-col gap-2 rounded-lg border p-4 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
+                class="border-border bg-surface-raised rounded-editorial hover:border-border-strong hover:shadow-hard-sm focus-visible:outline-focus flex h-full flex-col gap-2 border p-5 transition-[border-color,box-shadow] focus-visible:outline-2 focus-visible:outline-offset-2 motion-reduce:transition-none"
               >
-                <span class="flex items-center gap-2">
-                  <h3 class="font-heading text-on-surface group-hover:text-focus text-base font-semibold transition-colors">
+                <span class="flex items-center justify-between gap-2">
+                  <span class="font-heading text-on-surface text-base font-semibold">
                     {entry.title}
-                  </h3>
+                  </span>
                   {entry.renderedByShell && (
-                    <span class="font-heading text-on-surface-subtle text-[10px] tracking-widest uppercase">
-                      in shell
-                    </span>
+                    <span class="plate-label">In shell</span>
                   )}
                 </span>
-                <span class="text-on-surface-muted text-sm font-light">
+                <span class="text-on-surface-muted text-sm">
                   {entry.summary}
                 </span>
-                <span class="font-heading text-on-surface-subtle mt-auto text-[10px] tracking-[0.18em] uppercase">
-                  {entry.controls.length} props ·{' '}
-                  {entry.presets?.length ?? 0} presets
+                <span class="plate-label mt-auto pt-2">
+                  {entry.controls.length} props · {entry.presets?.length ?? 0}{' '}
+                  presets
                 </span>
               </a>
             </li>

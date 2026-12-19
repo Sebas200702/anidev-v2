@@ -1,0 +1,72 @@
+---
+/**
+ * ShowcaseNav — the sidebar: filter box plus every component grouped by owner.
+ *
+ * @module shared/components/showcase/showcase-nav
+ * @remarks
+ * Sibling of `DocsNav`: from `lg` a sticky rail, below that a native
+ * `<details>` so a phone keeps the page, not the menu. The filter is revealed
+ * by {@link initShowcaseFilter}; without JavaScript the full list remains.
+ */
+import { Icon } from '@components/icon'
+import { TextField } from '@components/text-field'
+import { IconLayoutGrid, IconSearch } from '@tabler/icons-react'
+import { SHOWCASE_PATH } from './constants'
+import type { ShowcaseGroup } from './group-entries'
+import ShowcaseNavList from './showcase-nav-list.astro'
+
+interface Props {
+  groups: readonly ShowcaseGroup[]
+  activeSlug?: string
+}
+
+const { groups, activeSlug } = Astro.props as Props
+---
+
+<div class="showcase-nav flex flex-col gap-5">
+  <div data-showcase-filter hidden>
+    <TextField
+      id="showcase-filter"
+      name="filter"
+      label="Filter components"
+      type="search"
+      icon={IconSearch}
+      placeholder="Button, chip, player…"
+      autocomplete="off"
+    />
+    <p class="sr-only" role="status" data-filter-status></p>
+  </div>
+
+  <details class="border-border rounded-editorial border lg:hidden">
+    <summary
+      class="plate-label focus-visible:outline-focus min-h-11 cursor-pointer px-4 py-3 focus-visible:outline-2 focus-visible:-outline-offset-2"
+    >
+      Components
+    </summary>
+    <nav aria-label="Components (menu)" class="px-4 pb-4">
+      <ShowcaseNavList groups={groups} activeSlug={activeSlug} />
+    </nav>
+  </details>
+
+  <nav aria-label="Components" class="hidden lg:block" data-nav-primary>
+    <a
+      href={SHOWCASE_PATH}
+      aria-current={activeSlug ? undefined : 'page'}
+      class="text-on-surface-muted hover:text-on-surface aria-[current=page]:text-on-surface aria-[current=page]:border-editorial-accent focus-visible:outline-focus font-label mb-5 flex items-center gap-2 border-l-2 border-transparent py-1.5 pl-3 text-[13px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
+    >
+      <Icon icon={IconLayoutGrid} aria-hidden="true" class="size-3.5" />All
+      components
+    </a>
+    <ShowcaseNavList groups={groups} activeSlug={activeSlug} />
+  </nav>
+</div>
+
+<script>
+  import { initShowcaseFilter } from './filter'
+
+  let handle = initShowcaseFilter()
+  document.addEventListener('astro:page-load', () => {
+    handle?.destroy()
+    handle = initShowcaseFilter()
+  })
+</script>
