@@ -3,6 +3,19 @@
 Updated automatically on every release by `.github/workflows/deploy.yml`
 (`chore(release): vX.Y.Z` commit on `master`). Do not edit by hand.
 
+## [0.68.3](https://github.com/Sebas200702/anidev-v2/compare/v0.68.2...v0.68.3) (2026-12-19)
+
+### Bug Fixes
+
+- **manga-reader:** native pinch, swipe page turns and single page on phones ([dcf7c96](https://github.com/Sebas200702/anidev-v2/commit/dcf7c96120f9c6f4b54e80d438852be62b14321e))
+- **manga-reader:** show the loading state when a new chapter is bound ([dbf31fd](https://github.com/Sebas200702/anidev-v2/commit/dbf31fdc658885d5898ccdb3304baf432487695f))
+- **manga-reader:** skip the unavailable notice for the same base language ([7953f75](https://github.com/Sebas200702/anidev-v2/commit/7953f75cf0d50db5ef8a589146aacc8107d85e74))
+- **media-shell:** fall back to JS placement when the anchored layer drifts ([10e89fc](https://github.com/Sebas200702/anidev-v2/commit/10e89fce73f33714e486871169576bf6de8346fe))
+
+### Tests
+
+- **manga-reader:** share the double page reader rig between specs ([97941cb](https://github.com/Sebas200702/anidev-v2/commit/97941cb6fe51c15593c7b6e813ebba532e95ffea))
+
 ## [0.68.2](https://github.com/Sebas200702/anidev-v2/compare/v0.68.1...v0.68.2) (2026-12-19)
 
 ### Bug Fixes
