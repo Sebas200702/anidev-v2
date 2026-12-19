@@ -27,6 +27,7 @@ import { UpstreamThrottledError } from '@media/errors'
 import { mediaRequestSchema } from '@media/schemas/media-schema'
 import { mediaService } from '@media/services/media'
 import {
+  DEGRADED_CACHE_CONTROL,
   OPTIMIZED_IMAGE_CACHE_CONTROL,
   PLACEHOLDER_CACHE_CONTROL,
 } from '@media/constants'
@@ -147,8 +148,9 @@ export const GET: APIRoute = withMediaMissBudget(
       return new Response(body, {
         headers: {
           'Content-Type': optimizedImage.mimeType,
-          'Cache-Control':
-            optimizedImage.isPlaceholder || optimizedImage.isDegraded
+          'Cache-Control': optimizedImage.isDegraded
+            ? DEGRADED_CACHE_CONTROL
+            : optimizedImage.isPlaceholder
               ? PLACEHOLDER_CACHE_CONTROL
               : OPTIMIZED_IMAGE_CACHE_CONTROL,
           Vary: 'Accept',

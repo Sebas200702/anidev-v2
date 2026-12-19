@@ -61,7 +61,7 @@ export const optimizeMediaByUrl = async (
       compute: async () => {
         const buffer = await fetchImageBuffer(normalizedImageUrl)
         return (
-          degradeIfQueueFull(buffer) ??
+          degradeIfQueueFull(buffer, normalizedOptions.width) ??
           optimizeMediaImageBuffer(buffer, normalizedOptions)
         )
       },

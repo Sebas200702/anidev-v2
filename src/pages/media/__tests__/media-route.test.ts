@@ -208,7 +208,7 @@ describe('GET /media/[...path]', () => {
     expect(response.headers.get('Cache-Control')).not.toContain('immutable')
   })
 
-  it('serves degraded (unoptimized) images with a short, non-immutable Cache-Control', async () => {
+  it('serves degraded (unoptimized) images with no-store', async () => {
     mediaServiceMock.parsePath.mockReturnValue({
       entityType: 'anime',
       entityId: 1,
@@ -224,7 +224,7 @@ describe('GET /media/[...path]', () => {
     const response = await GET(createContext('anime/1/poster/large'))
 
     expect(response.headers.get('Content-Type')).toBe('image/jpeg')
-    expect(response.headers.get('Cache-Control')).toBe('public, max-age=300')
+    expect(response.headers.get('Cache-Control')).toBe('no-store')
   })
 
   it('serves episode thumbnails through the image pipeline, not the stream proxy', async () => {

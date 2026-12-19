@@ -11,8 +11,8 @@
  */
 
 import { mediaServiceConfig } from '@media/config'
-import { OPTIMIZE_WIDTH_BUCKETS } from '@media/constants'
-import { runOptimization } from './concurrency-limit'
+import { OPTIMIZE_WIDTH_BUCKETS, SMALL_IMAGE_MAX_WIDTH } from '@media/constants'
+import { runOptimization, runSmallOptimization } from './concurrency-limit'
 import { sharp } from '@media/utils/sharp'
 import type { OptimizeOptions } from './optimize-util-types'
 
@@ -136,7 +136,11 @@ export const optimizeImageBuffer = async (
     throw new ImageTooLargeError(MAX_SIZE_BYTES)
   }
 
-  const optimizedBuffer = await runOptimization(() => {
+  const lane =
+    width && width > 0 && width <= SMALL_IMAGE_MAX_WIDTH
+      ? runSmallOptimization
+      : runOptimization
+  const optimizedBuffer = await lane(() => {
     let sharpInstance = sharp(buffer, {
       limitInputPixels: MAX_PIXELS,
       sequentialRead: true,

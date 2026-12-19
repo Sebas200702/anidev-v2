@@ -177,10 +177,25 @@ export const MAX_CONCURRENT_OPTIMIZATIONS = 4
  * unoptimized.
  *
  * @remarks
- * Past this depth a miss waits longer than the original download would take,
- * so the original bytes are served (never cached) instead of queueing.
+ * Each job takes ~50-300 ms, so 48 waiting jobs bound the wait to a few
+ * seconds on 4 slots: shorter than re-downloading a 0.5-2 MB original on
+ * mobile. Past this depth (a cold burst) a miss for a non-tiny width is served
+ * the original bytes, `no-store` and never cached.
  */
-export const MAX_OPTIMIZATION_QUEUE = 12
+export const MAX_OPTIMIZATION_QUEUE = 48
+
+/**
+ * Widths (px) at or below this are blur-up/thumbnail placeholders: they never
+ * degrade to the original and run on their own small lane so a burst of big
+ * resizes cannot starve them.
+ */
+export const SMALL_IMAGE_MAX_WIDTH = 64
+
+/** Resizes to {@link SMALL_IMAGE_MAX_WIDTH} or less allowed at once (own lane). */
+export const MAX_CONCURRENT_SMALL_OPTIMIZATIONS = 2
+
+/** Cache-Control for degraded (unoptimized) fallbacks: never stored anywhere. */
+export const DEGRADED_CACHE_CONTROL = 'no-store'
 
 /** Largest original (bytes) that may be served unoptimized on queue overflow. */
 export const MAX_DEGRADED_ORIGINAL_BYTES = 2 * 1024 * 1024
