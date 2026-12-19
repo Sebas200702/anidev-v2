@@ -3,6 +3,16 @@
 Updated automatically on every release by `.github/workflows/deploy.yml`
 (`chore(release): vX.Y.Z` commit on `master`). Do not edit by hand.
 
+## [0.68.2](https://github.com/Sebas200702/anidev-v2/compare/v0.68.1...v0.68.2) (2026-12-19)
+
+### Bug Fixes
+
+- **cast:** stop treating an idle receiver as the end of the episode ([a868597](https://github.com/Sebas200702/anidev-v2/commit/a8685975e5a1e02149d8bed9f9657703d74484fb))
+
+### Tests
+
+- **cast:** share the starting-idle receiver setup between idle tests ([b89f2ad](https://github.com/Sebas200702/anidev-v2/commit/b89f2ad0f59683fc5e1e28bce7a06314866fe6cb))
+
 ## [0.68.1](https://github.com/Sebas200702/anidev-v2/compare/v0.68.0...v0.68.1) (2026-12-19)
 
 ### Bug Fixes
