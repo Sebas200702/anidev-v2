@@ -32,7 +32,8 @@ export interface PreferredLanguageResult {
 export const applyPreferredLanguage = async (
   source: MangaSource,
   item: MangaItem,
-  preferred: string | undefined
+  preferred: string | undefined,
+  signal?: AbortSignal
 ): Promise<PreferredLanguageResult> => {
   const { mangaId, chapterId, language } = item.payload
   const numbered = parseChapterId(chapterId)?.kind === 'numbered'
@@ -48,7 +49,8 @@ export const applyPreferredLanguage = async (
   const next = await resolveLanguageSwitch(
     source,
     { mangaId, chapterId, language },
-    preferred
+    preferred,
+    signal
   )
   if (!next) {
     // Reading `es` while `es-419` lacks the chapter is not worth a notice.

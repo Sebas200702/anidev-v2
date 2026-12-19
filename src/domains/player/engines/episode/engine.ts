@@ -108,11 +108,12 @@ export const createEpisodeEngine = (
     pause: () => video.pause(),
     seek(seconds) {
       video.currentTime = seconds
-      controls.noteSeek(seconds)
+      controls.switching.noteSeek(seconds)
     },
     setVolume: sound.setVolume,
     setRate: controls.public.setRate,
-    getSnapshot: () => readSnapshot(video, ctx.isLoading),
+    getSnapshot: () =>
+      controls.switching.hold(readSnapshot(video, ctx.isLoading)),
     castTarget: () => castTargetOf(ctx),
     subscribe(listener) {
       listeners.add(listener)

@@ -17,7 +17,8 @@ import { resolveLanguageSwitch, type LanguageSwitch } from './language'
 export const findReadableElsewhere = async (
   source: MangaSource,
   ref: ChapterRef,
-  preferred: string | undefined
+  preferred: string | undefined,
+  signal?: AbortSignal
 ): Promise<LanguageSwitch | null> => {
   const languages = await source.listLanguages(ref.mangaId).catch(() => [])
   const candidates = [preferred, ...languages].filter(
@@ -25,9 +26,13 @@ export const findReadableElsewhere = async (
       !!code && code !== ref.language && all.indexOf(code) === at
   )
   for (const language of candidates) {
-    const found = await resolveLanguageSwitch(source, ref, language).catch(
-      () => null
-    )
+    if (signal?.aborted) return null
+    const found = await resolveLanguageSwitch(
+      source,
+      ref,
+      language,
+      signal
+    ).catch(() => null)
     if (found) return found
   }
   return null

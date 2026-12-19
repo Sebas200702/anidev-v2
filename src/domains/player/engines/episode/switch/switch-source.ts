@@ -10,7 +10,7 @@
  * playing, and the cover leaves at the first painted frame. A failure
  * reopens the previous source and leaves a notice (never a black frame).
  */
-import type { EngineEvent } from '@player/types'
+import type { EngineEvent, EngineSnapshot } from '@player/types'
 import type { EpisodeContext } from '@player/engines/episode/context'
 import { finishOpen } from '@player/engines/episode/finish-open'
 import { patchSession } from '@player/engines/episode/session'
@@ -45,6 +45,8 @@ export const createSourceSwitch = (
    */
   let burst: { wasPlaying: boolean; position: number } | undefined
   let noticeTimer: ReturnType<typeof setTimeout> | undefined
+  /** Last duration the element reported (it reads 0 while released). */
+  let knownDuration = 0
   const { video } = ctx
   const setSwitching = (isSwitching: boolean) => {
     patchSession({ isSwitching })
@@ -85,6 +87,7 @@ export const createSourceSwitch = (
   const run = async (change: SourceSwitch): Promise<void> => {
     const mine = {}
     current = mine
+    if (!burst && video.duration > 0) knownDuration = video.duration
     burst ??= { wasPlaying: !video.paused, position: video.currentTime }
     const { wasPlaying } = burst
     const previousId = ctx.playing?.id
@@ -108,6 +111,25 @@ export const createSourceSwitch = (
   return Object.assign(run, {
     /** Whether a switch is still opening its source. */
     isPending: () => burst !== undefined,
+    /**
+     * What the player shows during a switch. The released element reads 0:00
+     * with no duration, which would make the timeline unseekable and drop a
+     * click on it: the viewer's position, duration and play state stand in.
+     */
+    hold(snapshot: EngineSnapshot): EngineSnapshot {
+      if (!burst) {
+        if (snapshot.duration > 0) knownDuration = snapshot.duration
+        return snapshot
+      }
+      const isActive =
+        snapshot.status === 'paused' || snapshot.status === 'idle'
+      return {
+        ...snapshot,
+        position: burst.position,
+        duration: snapshot.duration || knownDuration,
+        status: isActive && burst.wasPlaying ? 'playing' : snapshot.status,
+      }
+    },
     /** A viewer seek during a switch becomes the position it opens at. */
     noteSeek(seconds: number) {
       if (burst) burst.position = seconds

@@ -24,7 +24,8 @@ export class MangaReaderEngine extends MangaEngine {
     const { item: resolved, unavailable } = await applyPreferredLanguage(
       this.deps.source,
       item,
-      this.deps.preferredLanguage?.(item.payload.mangaId)
+      this.deps.preferredLanguage?.(item.payload.mangaId),
+      options.signal
     ).catch(() => ({ item, unavailable: null }))
     if (options.signal.aborted || id !== this.loadId) return
     this.unavailableLanguage = unavailable

@@ -46,7 +46,12 @@ export const openChapter = async (
   if (pages.length === 0 && parseChapterId(chapterId)?.kind !== 'numbered') {
     // Listed but empty: the same number elsewhere, as on any other path.
     const preferred = deps.preferredLanguage?.(mangaId)
-    const other = await findReadableElsewhere(deps.source, opened, preferred)
+    const other = await findReadableElsewhere(
+      deps.source,
+      opened,
+      preferred,
+      options.signal
+    )
     if (options.signal.aborted) return null
     if (other) {
       ;({ pages, ref } = other)
