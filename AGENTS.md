@@ -258,7 +258,7 @@ Pick the lowest layer that proves the behavior: default to unit; reach for integ
 
 **Unit (Vitest + TDD):** logic is test-first. `vitest.config.ts` maps the `@`-aliases and includes `src/**/__tests__/**/*.test.{ts,tsx}` (no `passWithNoTests`, so Vitest fails when no tests are discovered). Put new tests under `__tests__/` mirroring the layer under test (e.g. `src/domains/<domain>/__tests__/services/`, `src/shared/__tests__/http/`). Follow the `test-driven-development` skill; a failing test precedes the fix. Modules that import `src/config/env.ts` (eager Zod validation) must mock it in tests with `vi.mock('@config/env')` — the runner does not load `.env`.
 
-**Integration (Vitest + real Postgres):** repository specs named `*.integration.test.ts` live beside their unit siblings but are gated by `describe.skipIf(!process.env.RUN_DB_TESTS)`, so the unit `gate` (no DB) auto-skips them and they never need a mock. `bun run test:integration` sets `RUN_DB_TESTS=1` and runs only those files serially (`vitest run integration --no-file-parallelism`, since they share one database) against the live `DATABASE_URL` — so the docker stack must be up and `db:migrate` + `db:seed:e2e` applied first (the anime-search spec asserts against seeded rows like "Cowboy Bebop" / an `Rx - Hentai` row; the search-history spec manages its own throwaway user). Add one only when the value is genuinely in the SQL/index/persistence behavior; otherwise prefer a unit test.
+**Integration (Vitest + real Postgres):** repository specs named `*.integration.test.ts` live beside their unit siblings but are gated by `const enabled = !!process.env.RUN_DB_TESTS` + `describe.skipIf(!enabled)`, so the unit `gate` (no DB) auto-skips them and they never need a mock. `bun run test:integration` sets `RUN_DB_TESTS=1` and runs only those files serially (`vitest run integration --no-file-parallelism`, since they share one database) against the live `DATABASE_URL` — so the docker stack must be up and `db:migrate` + `db:seed:e2e` applied first (the anime-search spec asserts against seeded rows like "Cowboy Bebop" / an `Rx - Hentai` row; the search-history spec manages its own throwaway user). Add one only when the value is genuinely in the SQL/index/persistence behavior; otherwise prefer a unit test.
 
 **E2E (Playwright):** a separate layer that proves the app _actually runs_, not just that the logic is correct. Playwright boots the real self-host artifact (Node adapter standalone build, `dist/server/entry.mjs`, run with `bun run dist/server/entry.mjs` in CI and after `bun run build` locally) against a real Postgres + Dragonfly stack and asserts over HTTP (`api` project) and a browser (`ui` project) — the wiring Vitest skips: middleware, auth cookies, the response wrapper, Astro's CSRF `checkOrigin`, real DB/cache effects. Layout: `e2e/{api,ui,fixtures}`, config in `playwright.config.ts` (dedicated port `4331`; `webServer` builds+serves locally and readiness-gates on `/api/health/readiness`; `e2e/global-setup.ts` serially warms the server to avoid cold-start races). `REDIS_URL` is pinned to `localhost:6379` (the `.env` `dragonfly` hostname is Docker-network only). Run locally: `docker compose up -d` → `bun run db:migrate` → `bun run db:seed:e2e` → `bun run test:e2e:install` (once) → `bun run test:e2e`. **Scope guard:** E2E covers critical paths and cross-layer wiring, not exhaustive inputs — prefer a Vitest unit test unless the value is specifically the _integration of running parts_. Keep this layer lean. See `e2e/README.md`.
 
@@ -276,8 +276,11 @@ src/lib/        → infrastructure: auth, db, cache, monitoring
 src/domains/    → business slices: anime/ auth/ manga/ media/ music/ party/ people/ player/ producer/ search/ seo/ settings/ streaming/ user/
 src/pages/      → Astro pages + API routes (file-based routing)
 src/middleware/  → session middleware (auth-middleware.ts, registered in astro.config.mjs)
-src/shared/     → cross-cutting: http/ errors/ schemas/ layouts/ components/ utils/
+src/layouts/    → app shell: base-layout + shell components (header, anonymous-notice) that compose domains
+src/shared/     → cross-cutting: http/ errors/ schemas/ components/ utils/ — never imports src/domains or src/layouts
 ```
+
+Dependency direction: `pages → layouts → domains → shared → lib/config`. `src/shared/**` and `src/lib/**` must not import any domain alias, `@layouts` or `@middleware` (Biome `noRestrictedImports` enforces it).
 
 ### Domain vertical slice
 
@@ -293,7 +296,7 @@ Each domain has: `cache/ components/ errors/ mappers/ repositories/ schemas/ ser
 - `settings` — user settings catalog, pages and schemas
 - `party` — AniParty synchronized rooms: room/member persistence, live playback + queue state in Dragonfly, command sequencer, SSE (spec in `docs/specs/party/`)
 
-Strict barrel exports at every level.
+Strict barrel exports at every level. Production code imports a unit through its barrel; tests may import unit internals (white-box) and `vi.mock` targets the leaf module, not the barrel.
 
 ### Module unit folders (co-location)
 
@@ -323,8 +326,9 @@ mappers/anime-card/
 
 **UI layers (`components/ hooks/ stores/`)** follow the same rule, with two nuances:
 
-- A component is **already** a unit folder — `Name/Name.astro` + `index.ts` barrel.
-  UI keeps the **named** file (`AnimeDetails.astro`), not a generic `component.astro`.
+- A component is **already** a unit folder — `name/name.astro` + `index.ts` barrel.
+  UI keeps the **named** file (`anime-details/anime-details.astro`), not a generic `component.astro`.
+  Naming: kebab-case for folders and `.astro`/`.ts` files; PascalCase only for React components (`MiniPlayer/MiniPlayerView.tsx`).
   Its `Props`/`interface`, subcomponents, local fixture, and any component-only
   hook/store live **inside that folder**.
 - A hook / store / type used by **one** component belongs **inside that component's
@@ -346,7 +350,8 @@ DB schema (lib/db/schemas/) → Repository → Mapper → Service → Page/API r
 - **Containers** = Astro page routes (`src/pages/`): fetch data from services, handle errors/redirects, pass data down
 - **Presentational** = Astro SFCs in `src/domains/*/components/`: receive props only, render markup, zero data-fetching
 - **Rule**: _"Data is supplied by domain services in page routes, not fetched inside components"_
-- Each component lives in its own directory: `Name/Name.astro` + `index.ts` barrel
+- **Keep SSR streaming**: a page-level `await` blocks all HTML until data resolves. For slow or below-the-fold data the page calls the service without awaiting and passes the Promise as a prop (`results: Promise<SearchResults>`); the component does `const data = await Astro.props.results`. The component still imports no service and earlier HTML streams first (Astro recipe "Use streaming to improve page performance"). Showcase entries pass `Promise.resolve(fixture)`.
+- Each component lives in its own directory: `name/name.astro` + `index.ts` barrel
 
 ### Frontend & UI — estilos, render, composición
 
@@ -415,6 +420,7 @@ los props vive en la URL** — cada combinación es un link compartible y el bot
   (header/footer/toolbar) se declaran `renderedByShell` — una segunda instancia
   duplicaría un landmark del documento.
 - La ruta es pública (revisable desde un deploy preview) y `noindex`.
+- `/showcase` está enlazado desde `/docs` (nav Related) y `/design-system`. Tiene sidebar agrupado por dueño con filtro, presets de ancho (`?width=mobile|tablet|desktop`) y un panel de props con badge `live`/`fixture` y botón copy-link.
 - JSDoc: `@module` por archivo, `@remarks`/`@see`/`@example` en miembros
   públicos, e `interface Props` tipada que auto-documenta la API.
 
@@ -424,7 +430,7 @@ los props vive en la URL** — cada combinación es un link compartible y el bot
 
 ## Path Aliases (tsconfig + Vite)
 
-`@`, `@styles`, `@anime`, `@auth`, `@media`, `@music`, `@party`, `@search`, `@producer`, `@seo`, `@people`, `@user`, `@shared`, `@lib`, `@config`, `@middleware`, `@layouts`, `@http`, `@components`, `@hooks`, `@stores`, `@utils`, `@db` — all map to `src/` subdirectories (confirmed in `tsconfig.json`, `astro.config.mjs`, and `vitest.config.ts`). Use these instead of relative imports. Each domain has its own alias (`@anime`, `@auth`, `@manga`, `@media`, `@music`, `@party`, `@people`, `@producer`, `@search`, `@seo`, `@user` → `src/domains/*`); the old generic `@domains/*` is removed and blocked by Biome's `noRestrictedImports` (along with `@/shared/*`, `@/domains/*`, `@/lib/*`). `@hooks` (`src/shared/hooks/`) and `@stores` (`src/shared/stores/`) are reserved for client-side React hooks and Zustand stores — the directories do not exist yet; create them with the first feature that needs them.
+`@` (`src/`, only for paths no alias covers, e.g. `@/pages/...`), `@styles`, `@anime`, `@manga`, `@auth`, `@media`, `@music`, `@player`, `@streaming`, `@user`, `@settings`, `@party`, `@search`, `@producer`, `@seo`, `@people`, `@shared`, `@lib`, `@config`, `@middleware`, `@layouts` (→ `src/layouts`), `@http`, `@components`, `@hooks`, `@stores`, `@utils`, `@db` — all map to `src/` subdirectories (confirmed in `tsconfig.json`, `astro.config.mjs`, and `vitest.config.ts`). Tests-only: `@e2e` (`e2e/`) and `@scripts` (`scripts/`). Each domain has its own alias (`@anime`, `@auth`, `@manga`, `@media`, `@music`, `@party`, `@people`, `@player`, `@producer`, `@search`, `@seo`, `@settings`, `@streaming`, `@user` → `src/domains/*`); the old generic `@domains/*` is removed and blocked by Biome's `noRestrictedImports` (along with `@/shared/*`, `@/domains/*`, `@/lib/*`). **Never use `../` imports** — `./` only for files in the same folder; pick the most specific alias (`@config`, not `@/config`); `@/…` only for paths no alias covers (`@/pages/...`). The app version comes from `APP_VERSION` (`@config/version`, a Vite `define`), never from importing `package.json`. `@hooks` (`src/shared/hooks/`) and `@stores` (`src/shared/stores/`) are reserved for client-side React hooks and Zustand stores — the directories do not exist yet; create them with the first feature that needs them.
 
 ## API Route Patterns
 
