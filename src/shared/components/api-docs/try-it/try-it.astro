@@ -130,12 +130,11 @@ const missing = endpoint.params
 </form>
 
 <script>
-  // One delegated listener set drives every Try-it form on `/docs`.
+  // One delegated listener set drives every Try-it form on `/docs`. The
+  // listeners live on `document`, so they survive View Transitions swaps and
+  // must not be re-installed on `astro:page-load`: that event can fire again
+  // after the first paint and the disposer would abort a request in flight.
   import { initTryIt } from './script'
 
-  let dispose = initTryIt()
-  document.addEventListener('astro:page-load', () => {
-    dispose()
-    dispose = initTryIt()
-  })
+  initTryIt()
 </script>
