@@ -79,7 +79,13 @@ export const createGoogleCastBackend = (
           return undefined
         }
         const control = createGoogleControl(globals)
-        await control.load(media)
+        try {
+          await control.load(media)
+        } catch (error) {
+          // The TV would stay connected on an empty receiver.
+          control.end()
+          throw error
+        }
         hooks.onConnected(session.getCastDevice().friendlyName)
         return control
       } catch (error) {
