@@ -9,12 +9,13 @@ export {
   MIN_ZOOM,
   canPan,
   clampPan,
-  fitScale,
   getSpreadSize,
   getViewportRect,
   nextDoubleTapZoom,
   pinchDistance,
   zoomAround,
 } from './util'
+export { fitScale } from './fit'
+export type { EffectiveFit } from './fit'
 export type { FitMode, FractionRect, Point, Size, ZoomState } from './util'
 export { getWheelPan } from './wheel'
