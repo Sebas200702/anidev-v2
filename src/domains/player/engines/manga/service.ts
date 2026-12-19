@@ -32,6 +32,8 @@ export class MangaEngine
 {
   readonly kind = 'manga'
   readonly capabilities = MANGA_CAPABILITIES
+  private lastSwitch = 0
+  private pendingSwitches = 0
 
   async play(): Promise<void> {
     if (this.status !== 'idle' && this.status !== 'loading')
@@ -79,14 +81,35 @@ export class MangaEngine
     withPageSize(this.pages, index, width, height)
   }
 
-  /** Same chapter number in `language`, keeping the page; `null` if none. */
+  /** Whether a language pick is still waiting for its chapter. */
+  hasPendingSwitch(): boolean {
+    return this.pendingSwitches > 0
+  }
+
+  /**
+   * Same chapter number in `language`, keeping the page; `null` if none.
+   *
+   * @remarks
+   * Only the latest pick wins: an earlier one that resolves later is dropped
+   * before it shows anything or saves progress for a chapter never read.
+   */
   async switchLanguage(language: string): Promise<ChapterRef | null> {
     if (!this.ref) return null
     const { source } = this.deps
     const id = this.loadId
-    const next = await resolveLanguageSwitch(source, this.ref, language)
-    // Another chapter opened meanwhile: this answer belongs to the old one.
-    if (!next || id !== this.loadId) return null
+    this.lastSwitch += 1
+    const pick = this.lastSwitch
+    this.pendingSwitches += 1
+    const next = await resolveLanguageSwitch(
+      source,
+      this.ref,
+      language
+    ).finally(() => {
+      this.pendingSwitches -= 1
+    })
+    // Another chapter opened or another pick came meanwhile: stale answer.
+    if (!next || id !== this.loadId || pick !== this.lastSwitch) return null
+    this.fellBackFrom = null
     this.ref = next.ref
     this.pages = next.pages
     this.moveTo(clampPage(this.position, this.pages.length))

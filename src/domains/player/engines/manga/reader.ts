@@ -39,7 +39,7 @@ export class MangaReaderEngine extends MangaEngine {
 
   /** Preferred language the opened chapter lacks; `null` when honoured. */
   getUnavailableLanguage(): string | null {
-    return this.unavailableLanguage
+    return this.unavailableLanguage ?? this.fellBackFrom
   }
 
   /** Pages of the loaded chapter, in reading order. */

@@ -13,6 +13,7 @@ import { selectCurrentItem } from '@player/stores/use-player-store/selectors'
 import { playerStore } from '@player/stores/use-player-store/store'
 import { getChapterHref } from '@player/utils/manga-item'
 import { createMangaSession, type MangaSession } from './service'
+import { replaceChapterUrl } from './url'
 
 let session: MangaSession | undefined
 
@@ -55,6 +56,7 @@ export const getMangaSession = (): MangaSession => {
     source: mangaSource,
     storage: getStorage(),
     openChapter,
+    syncUrl: (ref) => replaceChapterUrl(ref),
   })
   return session
 }

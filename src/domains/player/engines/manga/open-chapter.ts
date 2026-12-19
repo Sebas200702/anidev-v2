@@ -11,6 +11,8 @@ import type {
   MangaItem,
 } from '@player/types'
 import { clampPage, stepPosition } from './navigation'
+import { findReadableElsewhere } from './pageless-fallback'
+import { parseChapterId } from '@manga/utils/manga-chapter-id'
 import { bufferedPages } from './preload'
 import { type ReadingSettings, buildSpreads } from './reading'
 import { parseChapterNumber } from './progress/chapter-number'
@@ -22,6 +24,8 @@ export interface OpenedChapter {
   pages: MangaPage[]
   chapterNumber: number | null
   position: number
+  /** Language the named chapter had no pages in; `null` when it opened as named. */
+  fellBackFrom: string | null
 }
 
 /**
@@ -35,10 +39,20 @@ export const openChapter = async (
 ): Promise<OpenedChapter | null> => {
   const { mangaId, chapterId, language } = item.payload
   const opened = { mangaId, chapterId, language }
-  const pages = await deps.source.getPages(opened)
+  let pages = await deps.source.getPages(opened, options.signal)
   if (options.signal.aborted) return null
-  // Progress, context and language switches follow the stored chapter.
-  const ref = deps.source.getStoredRef?.(opened) ?? opened
+  let ref = deps.source.getStoredRef?.(opened) ?? opened
+  let fellBackFrom: string | null = null
+  if (pages.length === 0 && parseChapterId(chapterId)?.kind !== 'numbered') {
+    // Listed but empty: the same number elsewhere, as on any other path.
+    const preferred = deps.preferredLanguage?.(mangaId)
+    const other = await findReadableElsewhere(deps.source, opened, preferred)
+    if (options.signal.aborted) return null
+    if (other) {
+      ;({ pages, ref } = other)
+      fellBackFrom = language
+    }
+  }
   const saved = deps.progress?.read(deps.source.id, ref)
   // The coordinator always passes a start (0 when the item has no stored
   // position), so only a real page beats the chapter's saved progress.
@@ -48,6 +62,7 @@ export const openChapter = async (
     pages,
     chapterNumber: parseChapterNumber(item.subtitle),
     position: clampPage(startAt, pages.length),
+    fellBackFrom,
   }
 }
 

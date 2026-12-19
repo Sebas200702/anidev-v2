@@ -79,11 +79,12 @@ export class ApiMangaSource implements MangaSource {
       .toSorted((a, b) => a.number - b.number)
   }
 
-  async getPages(ref: ChapterRef): Promise<MangaPage[]> {
+  async getPages(ref: ChapterRef, signal?: AbortSignal): Promise<MangaPage[]> {
     const isNumbered = parseChapterId(ref.chapterId)?.kind === 'numbered'
     const query = isNumbered ? toLanguageQuery(ref.language) : ''
     const json = await this.getJson(
-      `/api/manga/${ref.mangaId}/chapters/${ref.chapterId}/pages${query}`
+      `/api/manga/${ref.mangaId}/chapters/${ref.chapterId}/pages${query}`,
+      signal
     )
     const data = parseMangaPagesData(json)
     if (!data) return []
@@ -115,9 +116,11 @@ export class ApiMangaSource implements MangaSource {
     }
   }
 
-  private async getJson(url: string): Promise<unknown> {
+  private async getJson(url: string, signal?: AbortSignal): Promise<unknown> {
     try {
-      const response = await this.request(url)
+      const response = signal
+        ? await this.request(url, { signal })
+        : await this.request(url)
       return response.ok ? await response.json() : null
     } catch {
       return null

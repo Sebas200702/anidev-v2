@@ -57,6 +57,7 @@ export const createMangaSession = (deps: MangaSessionDeps): MangaSession => {
     const key = `${ref.language}:${ref.chapterId}`
     if (key === contextKey) return
     contextKey = key
+    deps.syncUrl?.(ref)
     void refreshChapterContext(
       deps,
       store,

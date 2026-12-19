@@ -24,6 +24,8 @@ export abstract class MangaChapterLoader {
   protected position = 0
   protected chapterNumber: number | null = null
   protected status: EngineStatus = 'idle'
+  /** Language whose pages were missing, so another one was opened. */
+  protected fellBackFrom: string | null = null
   /** Bumped by every load and by destroy, so stale async results are dropped. */
   protected loadId = 0
   readonly reading: ReadingSettings
@@ -47,6 +49,7 @@ export abstract class MangaChapterLoader {
     this.pages = []
     this.position = 0
     this.chapterNumber = null
+    this.fellBackFrom = null
     this.status = 'loading'
     this.loadId += 1
     this.events.emit({ type: 'statuschange' })
@@ -69,6 +72,7 @@ export abstract class MangaChapterLoader {
     this.pages = opened.pages
     this.chapterNumber = opened.chapterNumber
     this.position = opened.position
+    this.fellBackFrom = opened.fellBackFrom
     this.status = 'ready'
     this.preloader.sync(this.pages, this.position)
     this.events.emit({ type: 'ready' })
