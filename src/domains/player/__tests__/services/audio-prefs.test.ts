@@ -1,8 +1,8 @@
 import { DEFAULT_PREFS, PREFS_STORAGE_KEY } from '@player/constants'
 import { DEFAULT_AUDIO } from '@player/default-extras'
 import { PRESET_BANDS } from '@player/engines/audio-chain/bands'
-import { sanitizeAudio } from '@player/services/persistence'
 import {
+  sanitizeAudio,
   migrateLegacyNormalize,
   readPrefs,
   sanitizePrefs,

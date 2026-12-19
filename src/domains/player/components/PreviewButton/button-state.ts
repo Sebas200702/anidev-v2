@@ -3,8 +3,11 @@
  *
  * @module domains/player/components/PreviewButton/button-state
  */
-import { isPreviewUnavailable } from '@player/services/preview'
-import type { PreviewSource, PreviewState } from '@player/services/preview'
+import {
+  isPreviewUnavailable,
+  type PreviewSource,
+  type PreviewState,
+} from '@player/services/preview'
 
 export const BUTTON_SELECTOR = '[data-preview-btn]'
 export const CARD_SELECTOR = '[data-preview-card]'

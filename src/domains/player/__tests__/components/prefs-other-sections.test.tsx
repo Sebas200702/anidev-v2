@@ -6,8 +6,7 @@ import {
 import { DEFAULT_PREFS } from '@player/constants'
 import { playerStore } from '@player/stores/use-player-store/store'
 import { act } from 'react'
-import { createRoot } from 'react-dom/client'
-import type { Root } from 'react-dom/client'
+import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 vi.mock('@config/env')

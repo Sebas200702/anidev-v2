@@ -11,15 +11,19 @@ import {
   QUICK_SEARCH_HISTORY_LIMIT,
   QUICK_SEARCH_LABELS,
 } from '@search/components/quick-search/constants'
-import { make } from '@search/components/quick-search/dom'
+import {
+  make,
+  type QuickSearchParts,
+} from '@search/components/quick-search/dom'
 import { HISTORY_CLOCK_PATH } from '@search/components/quick-search/render'
-import type { QuickSearchParts } from '@search/components/quick-search/dom'
 import {
   hasSessionHintCookie,
   readCachedShell,
 } from '@utils/client-session/storage'
-import { buildFullSearchHref } from '@search/utils/search-rows'
-import type { QuickSearchType } from '@search/utils/search-rows'
+import {
+  buildFullSearchHref,
+  type QuickSearchType,
+} from '@search/utils/search-rows'
 
 interface HistoryEntry {
   label: string

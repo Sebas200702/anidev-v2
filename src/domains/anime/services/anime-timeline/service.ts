@@ -8,8 +8,10 @@ import {
   mapTimelineBranches,
 } from '@anime/mappers/anime-timeline'
 import { mapWatchOrderEntries } from '@anime/mappers/anime-watch-order'
-import { animeTimelineCache } from '@anime/cache/anime-timeline'
-import type { AnimeTimelineData } from '@anime/cache/anime-timeline'
+import {
+  animeTimelineCache,
+  type AnimeTimelineData,
+} from '@anime/cache/anime-timeline'
 import { animeTimelineRepository } from '@anime/repositories/anime-timeline'
 import { animeWatchOrderRepository } from '@anime/repositories/anime-watch-order'
 import type { AnimeTimeline, AnimeTimelineOrder } from '@anime/types'

@@ -8,14 +8,14 @@ import {
   clearUnavailablePreviews,
   createPreviewSlot,
   isPreviewUnavailable,
+  PREVIEW_ERROR_RESET_MS,
+  type PreviewState,
 } from '@player/services/preview'
-import { PREVIEW_ERROR_RESET_MS } from '@player/services/preview'
 import { createInitialState } from '@player/stores/use-player-store/initial'
 import { playerStore } from '@player/stores/use-player-store/store'
 import { createStore } from 'zustand/vanilla'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { FakeAudio } from '@player/__tests__/helpers/audio'
-import type { PreviewState } from '@player/services/preview'
 
 let elements: FakeAudio[]
 const flush = () => vi.advanceTimersByTimeAsync(0)

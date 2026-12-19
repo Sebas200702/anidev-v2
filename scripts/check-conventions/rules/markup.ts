@@ -24,7 +24,8 @@ export const noRawImg = regexRule({
 export const noArbitraryTextSize = regexRule({
   id: 'no-arbitrary-text-size',
   applies: (f) => !f.isTest && notStyles(f),
-  pattern: /(?<![\w-])(?:[\w-]+:)*text-\[\d*\.?\d+(?:px|rem|em)\]/g,
+  pattern:
+    /(?<![\w-])(?:[\w-]+:)*text-\[(?:\d+(?:\.\d+)?|\.\d+)(?:px|rem|em)\]/g,
   message: (m) => `arbitrary text size '${m[0]}': use a type token`,
 })
 
@@ -46,10 +47,10 @@ export const noRawColorLiteral = regexRule({
     !f.isTest &&
     notStyles(f) &&
     !COLOR_LITERAL_EXEMPT.some((e) => e.path === f.path),
-  pattern:
-    /#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})\b|\b(?:rgba?|hsla?|oklch|oklab)\(/g,
+  pattern: /#[\da-fA-F]{3,8}\b|\b(?:rgba?|hsla?|oklch|oklab)\(/g,
   accept: (m, text) => {
     if (!m[0].startsWith('#')) return true
+    if (![4, 5, 7, 9].includes(m[0].length)) return false
     const idx = m.index ?? 0
     if (text[idx - 1] === '&') return false
     return !NON_COLOR_ATTR.test(text.slice(Math.max(0, idx - 40), idx))

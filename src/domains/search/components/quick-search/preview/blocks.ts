@@ -9,7 +9,12 @@
  */
 import { make } from '@search/components/quick-search/dom'
 import { buildCatalogHref } from '@utils/entity-route'
-import { flipName } from '@search/utils/preview-facts'
+import {
+  flipName,
+  type PreviewOf,
+  type PreviewWork,
+  type QuickSearchPreview,
+} from '@search/utils/preview-facts'
 import {
   makeChevron,
   makeChips,
@@ -21,14 +26,11 @@ import {
   makeStrip,
 } from './parts'
 import { makeSongList, makeStoreGrid } from './songs'
-import type {
-  PreviewOf,
-  PreviewWork,
-  QuickSearchPreview,
-} from '@search/utils/preview-facts'
 import { makeStatusBar } from './status-bar'
-import { buildFullSearchHref } from '@search/utils/search-rows'
-import type { QuickSearchType } from '@search/utils/search-rows'
+import {
+  buildFullSearchHref,
+  type QuickSearchType,
+} from '@search/utils/search-rows'
 
 type Block<Type extends QuickSearchType> = (
   preview: PreviewOf<Type>

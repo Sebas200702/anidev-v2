@@ -7,8 +7,7 @@
  * The real stage lives inside the media layer (`group/layer`); the wrapper
  * recreates that context in flow with fixture data.
  */
-import { TrailerStageView } from './TrailerStageView'
-import type { TrailerStageViewProps } from './TrailerStageView'
+import { TrailerStageView, type TrailerStageViewProps } from './TrailerStageView'
 
 type Props = Omit<TrailerStageViewProps, 'onPlay' | 'onRestart' | 'onNext'>
 

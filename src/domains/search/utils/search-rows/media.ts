@@ -4,8 +4,7 @@
  * @module domains/search/utils/search-rows/media
  */
 import { buildCatalogHref } from '@utils/entity-route'
-import { isRaw, joinMeta, positive, text } from './guards'
-import type { Raw } from './guards'
+import { isRaw, joinMeta, positive, text, type Raw } from './guards'
 import type { QuickSearchRow, QuickSearchStream } from './types'
 
 const score = (value: unknown) =>

@@ -5,8 +5,10 @@
  *
  * @module domains/player/__tests__/components/touch-controls
  */
-import { TouchControls } from '@player/components/TouchControls'
-import type { TouchControlsProps } from '@player/components/TouchControls'
+import {
+  TouchControls,
+  type TouchControlsProps,
+} from '@player/components/TouchControls'
 import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'

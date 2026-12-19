@@ -3,8 +3,10 @@
  *
  * @module domains/producer/utils/magazine-page/util
  */
-import { producerMagazineService } from '@producer/services/producer-magazine'
-import type { MagazinePage } from '@producer/services/producer-magazine'
+import {
+  producerMagazineService,
+  type MagazinePage,
+} from '@producer/services/producer-magazine'
 import type { LoadedEntity } from '@utils/entity-route'
 
 /**

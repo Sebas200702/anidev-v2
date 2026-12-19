@@ -4,10 +4,11 @@
  * @module domains/search/__tests__/utils/search-ranking
  */
 import { describe, expect, it } from 'vitest'
-import { getMatchScore, rankGroups } from '@search/utils/search-rows'
-import type {
-  QuickSearchGroup,
-  QuickSearchRow,
+import {
+  getMatchScore,
+  rankGroups,
+  type QuickSearchGroup,
+  type QuickSearchRow,
 } from '@search/utils/search-rows'
 
 const row = (type: QuickSearchRow['type'], title: string, subtitle?: string) =>

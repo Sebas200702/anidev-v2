@@ -7,8 +7,8 @@ import {
   fetchLyrics,
   MAX_PENDING_RETRIES,
   PENDING_RETRY_MS,
+  type LyricsData,
 } from '@player/services/lyrics'
-import type { LyricsData } from '@player/services/lyrics'
 import { useEffect, useRef, useState } from 'react'
 
 /** What the stage shows about the lyrics. */

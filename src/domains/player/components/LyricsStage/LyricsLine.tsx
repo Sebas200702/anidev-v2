@@ -11,8 +11,12 @@
  * `useKaraokeFill`). The layers the viewer turned on stack under the main
  * text. Clicking a synced line seeks to it.
  */
-import { getLineLayers, stripWordTags } from '@player/utils/lyric-timing'
-import type { LineSyncPlan, LyricLine } from '@player/utils/lyric-timing'
+import {
+  getLineLayers,
+  stripWordTags,
+  type LineSyncPlan,
+  type LyricLine,
+} from '@player/utils/lyric-timing'
 import { Fragment } from 'react'
 import { LyricsWord } from './LyricsWord'
 

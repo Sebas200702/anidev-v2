@@ -7,10 +7,10 @@
  * an upload cannot change what the user curated. The original `updatedAt` is
  * kept, clamped to now, and a stored newer position always wins.
  */
-import { importLocalRepository } from '@user/repositories/import-local'
-import type {
-  EpisodeProgressRow,
-  MangaProgressRow,
+import {
+  importLocalRepository,
+  type EpisodeProgressRow,
+  type MangaProgressRow,
 } from '@user/repositories/import-local'
 import type {
   ImportedEpisode,

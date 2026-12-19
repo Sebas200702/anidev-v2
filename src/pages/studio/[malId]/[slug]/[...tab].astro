@@ -19,16 +19,9 @@ import {
   buildStudioPageMeta,
 } from '@producer/utils/page-meta'
 import { StudioPage } from '@producer/components/studio-page'
-import { producerStudioService } from '@producer/services/producer-studio'
-import type { StudioAnimePage } from '@producer/services/producer-studio'
+import { producerStudioService, type StudioAnimePage } from '@producer/services/producer-studio'
 import { buildPageHref, PAGE_QUERY_PARAM, parsePageParam } from '@producer/utils/producer-pagination'
-import {
-  getStudioTabs,
-  loadStudioPage,
-  STUDIO_PAGE_SECTION,
-  STUDIO_PAGE_TABS,
-} from '@producer/utils/studio-page'
-import type { StudioPageTab } from '@producer/utils/studio-page'
+import { getStudioTabs, loadStudioPage, STUDIO_PAGE_SECTION, STUDIO_PAGE_TABS, type StudioPageTab } from '@producer/utils/studio-page'
 import { InfraError } from '@shared/errors/app-error'
 import { ShareButton } from '@shared/components'
 import {

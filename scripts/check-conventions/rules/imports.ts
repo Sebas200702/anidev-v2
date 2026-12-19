@@ -2,7 +2,7 @@
  * @module check-conventions/rules/imports
  * Module-specifier rules: parent-relative, bare root alias, package.json.
  */
-import { findSpecifiers } from '../specifiers'
+import { findSpecifiers, lineOf } from '../specifiers'
 import type { Rule, Violation } from '../types'
 import { violation } from './util'
 
@@ -60,5 +60,31 @@ export const noPackageJsonImport: Rule = {
           `'${s.value}': inject the version at build time instead`
         )
       )
+  },
+}
+
+const IMPORT_DECL = /^import\s[^'"]*?\bfrom\s*(['"])([^'"\n]+)\1/gm
+
+export const noDuplicateImport: Rule = {
+  id: 'no-duplicate-import',
+  check(file) {
+    const seen = new Set<string>()
+    const out: Violation[] = []
+    for (const m of file.code.matchAll(IMPORT_DECL)) {
+      const spec = m[2]
+      if (seen.has(spec)) {
+        const line = lineOf(file.code, (m.index ?? 0) + m[0].indexOf(m[1]))
+        out.push(
+          violation(
+            file,
+            line,
+            this.id,
+            `'${spec}' is imported more than once: merge into one import`
+          )
+        )
+      }
+      seen.add(spec)
+    }
+    return out
   },
 }

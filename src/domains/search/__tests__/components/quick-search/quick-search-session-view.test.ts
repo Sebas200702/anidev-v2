@@ -5,8 +5,10 @@
  * @module domains/search/__tests__/components/quick-search/quick-search-session-view
  */
 import { beforeEach, describe, expect, it } from 'vitest'
-import { getParts } from '@search/components/quick-search/dom/elements'
-import type { QuickSearchParts } from '@search/components/quick-search/dom/elements'
+import {
+  getParts,
+  type QuickSearchParts,
+} from '@search/components/quick-search/dom/elements'
 import { readSearchSession } from '@search/components/quick-search/session/storage'
 import {
   rememberSearch,

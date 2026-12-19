@@ -9,8 +9,10 @@
  */
 import { isMangaPending } from '@manga/cache/manga-source-state'
 import { mangaCatalogRepository } from '@manga/repositories/manga-catalog'
-import { mangaChapterRepository } from '@manga/repositories/manga-chapter'
-import type { MangaChapterSources } from '@manga/repositories/manga-chapter'
+import {
+  mangaChapterRepository,
+  type MangaChapterSources,
+} from '@manga/repositories/manga-chapter'
 import { groupChapters } from './group'
 import { toCatalogItems, withCatalog } from './catalog'
 import { orderLanguages, pickLanguage } from './language'

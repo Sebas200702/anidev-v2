@@ -19,7 +19,7 @@ export function stripComments(content: string): string {
 
 /** Blank the `---` frontmatter of an `.astro` file, keeping line numbers. */
 export function toTemplate(code: string): string {
-  const m = code.match(/^(\s*---[ \t]*\n[\s\S]*?\n---[ \t]*)(\n|$)/)
+  const m = /^(\s*---[ \t]*\n[\s\S]*?\n---[ \t]*)(\n|$)/.exec(code)
   return m ? m[1].replace(/[^\n]/g, ' ') + code.slice(m[1].length) : code
 }
 
@@ -54,8 +54,8 @@ export function loadFiles(root: string, ignore: string[]): SourceFile[] {
   const abs: string[] = []
   walk(join(root, 'src'), abs)
   return abs
-    .map((a) => relative(root, a).split('\\').join('/'))
+    .map((a) => relative(root, a).replaceAll('\\', '/'))
     .filter((p) => !ignore.includes(p))
-    .sort()
+    .sort((a, b) => a.localeCompare(b))
     .map((p) => makeSourceFile(p, readFileSync(join(root, p), 'utf8')))
 }

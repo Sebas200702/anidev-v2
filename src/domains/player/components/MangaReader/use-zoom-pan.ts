@@ -10,12 +10,12 @@ import {
   nextDoubleTapZoom,
   pinchDistance,
   zoomAround,
+  getWheelPan,
 } from '@player/utils/manga-zoom'
 import { type PointerEvent, useEffect, useRef } from 'react'
 import { DOUBLE_TAP_MS, TAP_SLOP_PX, WHEEL_ZOOM_STEP } from './constants'
 import type { ZoomPanOptions } from './types'
 import { getTopPan, usePan } from './use-pan'
-import { getWheelPan } from '@player/utils/manga-zoom'
 import { useWheel } from './use-wheel'
 
 const centred = (point: Point, rect: DOMRect): Point => ({

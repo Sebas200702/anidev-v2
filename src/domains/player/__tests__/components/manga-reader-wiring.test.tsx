@@ -14,15 +14,15 @@ import {
   pushSettingsView,
 } from '@player/services/settings-aside'
 import { MangaReaderEngine } from '@player/engines/manga'
-import { FixtureMangaSource } from '@player/manga-sources'
-import type { MangaSource } from '@player/manga-sources'
-import { createMangaSession } from '@player/services/manga-session'
-import type { MangaSession } from '@player/services/manga-session'
+import { FixtureMangaSource, type MangaSource } from '@player/manga-sources'
+import {
+  createMangaSession,
+  type MangaSession,
+} from '@player/services/manga-session'
 import { ZONES_SEEN_KEY } from '@player/components/MangaReader/use-first-zone-help'
 import { MANGA_PREFS_KEY } from '@player/services/manga-session/prefs'
 import { act } from 'react'
-import { createRoot } from 'react-dom/client'
-import type { Root } from 'react-dom/client'
+import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   holder,

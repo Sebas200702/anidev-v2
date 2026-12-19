@@ -11,8 +11,7 @@ import {
   isSignedIn,
   markUnauthorized,
 } from '@player/engines/episode/progress/auth-state'
-import { parseSnapshot } from './snapshot'
-import type { QueueSnapshot } from './snapshot'
+import { parseSnapshot, type QueueSnapshot } from './snapshot'
 
 const ENDPOINT = '/api/user/queue'
 const SAVE_DELAY_MS = 2000

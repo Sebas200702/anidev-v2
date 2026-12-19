@@ -4,8 +4,7 @@
  *
  * @module domains/player/components/CastStage/cast-stage-showcase
  */
-import { CastStageView } from './CastStageView'
-import type { CastStageViewProps } from './CastStageView'
+import { CastStageView, type CastStageViewProps } from './CastStageView'
 import Picture from '@components/picture/picture.astro'
 
 type Props = Omit<CastStageViewProps, 'onStop'> & { artworkUrl: string }

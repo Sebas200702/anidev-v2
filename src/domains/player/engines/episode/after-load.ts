@@ -6,8 +6,11 @@
 import { isOnMobileData } from '@player/utils/connection'
 import type { EpisodeContext } from './context'
 import { buildChapterCues } from './chapters'
-import { mergeQualityOptions, resolveQuality } from './quality'
-import type { QualityChoice } from './quality'
+import {
+  mergeQualityOptions,
+  resolveQuality,
+  type QualityChoice,
+} from './quality'
 import { patchSession } from './session'
 import type { SkipSegment } from '@anime/services/skip-times'
 

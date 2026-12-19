@@ -19,7 +19,7 @@ export const kebabCaseFiles: Rule = {
   check(file, ctx) {
     const out: Violation[] = []
     const parts = file.path.split('/')
-    const name = parts[parts.length - 1]
+    const name = parts.at(-1) ?? ''
     // Report each bad folder once, on its first file.
     parts.slice(1, -1).forEach((dir, i) => {
       if (exemptSegment(dir) || KEBAB.test(dir)) return
@@ -83,7 +83,7 @@ export const barrelImport: Rule = {
     )
     const out: Violation[] = []
     for (const s of findSpecifiers(file.code)) {
-      const m = s.value.match(re)
+      const m = re.exec(s.value)
       if (!m) continue
       const unitDir = `${ctx.aliases[m[1]]}/${m[2]}/${m[3]}/`
       if (file.path.startsWith(unitDir)) continue

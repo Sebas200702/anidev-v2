@@ -12,11 +12,13 @@ import {
   QUICK_SEARCH_PREVIEW_HERO,
   QUICK_SEARCH_PREVIEW_HERO_IMAGES,
 } from './constants'
-import { getOwnPreview } from '@search/utils/preview-facts'
+import {
+  getOwnPreview,
+  type QuickSearchPreview,
+} from '@search/utils/preview-facts'
 import { getHeroNotes, makeMusicPlay, makeScore } from './hero-overlays'
 import { makePlateHero } from './hero-plate'
 import { makeImage } from './parts'
-import type { QuickSearchPreview } from '@search/utils/preview-facts'
 import {
   makeStatusChip,
   makeTag,

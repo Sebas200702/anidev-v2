@@ -17,8 +17,8 @@ import {
   LYRICS_SIZE_RANGE,
   LYRICS_TRANSLATION_RANGE,
   LYRICS_WEIGHTS,
+  type LyricsStyle,
 } from '@player/services/lyrics'
-import type { LyricsStyle } from '@player/services/lyrics'
 import { LyricsColorField } from './LyricsColorField'
 import { LyricsRange } from './LyricsRange'
 import { LyricsStyleActions } from './LyricsStyleActions'

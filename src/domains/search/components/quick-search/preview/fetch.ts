@@ -13,8 +13,7 @@ import {
   QUICK_SEARCH_PREVIEW_ENDPOINT,
 } from './constants'
 import type { QuickSearchPreview } from '@search/utils/preview-facts'
-import { isRaw } from '@search/utils/search-rows'
-import type { QuickSearchRow } from '@search/utils/search-rows'
+import { isRaw, type QuickSearchRow } from '@search/utils/search-rows'
 
 const cache = new Map<string, QuickSearchPreview>()
 let timer: ReturnType<typeof setTimeout> | undefined

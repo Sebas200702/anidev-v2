@@ -7,8 +7,7 @@
  * companion `:stale` key, while cache hits, successful computes, and domain
  * errors keep the pre-stale contract intact.
  */
-import { beforeEach, describe, expect, it, vi } from 'vitest'
-import type { Mock } from 'vitest'
+import { beforeEach, describe, expect, it, vi, type Mock } from 'vitest'
 import { DomainError, InfraError } from '@shared/errors/app-error'
 import { ErrorCodes } from '@shared/errors/codes'
 import { withStaleCache } from '@lib/cache/cache-store'

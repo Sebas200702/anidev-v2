@@ -21,8 +21,7 @@ import {
   normalizeAssetSize,
   normalizeMediaId,
 } from '@media/utils/image/normalize-media-util'
-import { MediaSize } from '@media/types/media-types'
-import type { MediaAsset } from '@media/types/media-types'
+import { MediaSize, type MediaAsset } from '@media/types/media-types'
 import { detectMediaSource } from './detect-source'
 import type { MapAssetsInput } from './types'
 

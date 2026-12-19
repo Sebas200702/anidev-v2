@@ -6,8 +6,12 @@
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { RateLimitedError } from '@shared/errors/app-error'
-import { MediaEntity, MediaSize, MediaType } from '@media/types'
-import type { SemanticMediaPath } from '@media/types'
+import {
+  MediaEntity,
+  MediaSize,
+  MediaType,
+  type SemanticMediaPath,
+} from '@media/types'
 
 vi.mock('@utils/logger-util', () => ({
   logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn(), debug: vi.fn() },

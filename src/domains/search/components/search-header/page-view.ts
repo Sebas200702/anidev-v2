@@ -3,7 +3,7 @@
  *
  * @module domains/search/components/search-header/page-view
  */
-import { SEARCH_PAGE_SIZE, SEARCH_TYPE_LABELS } from '@search/constants'
+import { SEARCH_PAGE_SIZE } from '@search/constants'
 import type { LandingView } from '@search/services/search-page'
 import { buildSearchChips } from '@search/utils/search-links'
 import { buildSearchMetadata } from '@search/utils/search-metadata'

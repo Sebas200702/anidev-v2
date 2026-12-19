@@ -4,8 +4,10 @@
  *
  * @module domains/player/__tests__/components/lyrics-line-layout
  */
-import { LyricsLine } from '@player/components/LyricsStage/LyricsLine'
-import type { LyricLineState } from '@player/components/LyricsStage/LyricsLine'
+import {
+  LyricsLine,
+  type LyricLineState,
+} from '@player/components/LyricsStage/LyricsLine'
 import { lyricLinesFixture } from '@player/fixtures'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'

@@ -5,8 +5,10 @@
  * @module domains/search/__tests__/mappers/catalog-request
  */
 import { describe, expect, it } from 'vitest'
-import { mapCatalogRequest } from '@search/mappers/catalog-request'
-import type { CatalogState } from '@search/mappers/catalog-request'
+import {
+  mapCatalogRequest,
+  type CatalogState,
+} from '@search/mappers/catalog-request'
 
 const state = (over: Partial<CatalogState>): CatalogState => ({
   type: 'anime',

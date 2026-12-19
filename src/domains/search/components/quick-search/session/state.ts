@@ -8,8 +8,10 @@ import {
   startLoadingBar,
 } from '@components/loading-bar/control'
 import type { QuickSearchParts } from '@search/components/quick-search/dom'
-import { buildFullSearchHref } from '@search/utils/search-rows'
-import type { QuickSearchScope } from '@search/utils/search-rows'
+import {
+  buildFullSearchHref,
+  type QuickSearchScope,
+} from '@search/utils/search-rows'
 
 export const state = {
   scope: 'all' as QuickSearchScope,

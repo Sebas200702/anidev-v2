@@ -4,8 +4,11 @@
  * @module domains/seo/utils/og-image/params
  */
 import { z } from 'zod'
-import { OG_SECTIONS, OG_TAB_LABELS } from '@seo/constants/og-image'
-import type { OgSection } from '@seo/constants/og-image'
+import {
+  OG_SECTIONS,
+  OG_TAB_LABELS,
+  type OgSection,
+} from '@seo/constants/og-image'
 
 const MAX_ID = 2_147_483_647
 const ID_PATTERN = /^[1-9]\d{0,9}$/

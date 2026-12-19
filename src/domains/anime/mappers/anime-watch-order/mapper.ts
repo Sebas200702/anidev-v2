@@ -3,8 +3,7 @@
  *
  * @module domains/anime/mappers/anime-watch-order/mapper
  */
-import type { WatchOrderRow } from '@anime/types'
-import type { AnimeWatchOrderEntry } from '@anime/types'
+import type { AnimeWatchOrderEntry, WatchOrderRow } from '@anime/types'
 import { buildMediaUrl } from '@media/mappers/media-url'
 import { buildCatalogHref } from '@utils/entity-route'
 

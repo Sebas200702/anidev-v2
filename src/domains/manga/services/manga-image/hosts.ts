@@ -16,8 +16,8 @@ import { MANGA_IMAGE_CACHE_TTL_SECONDS } from '@manga/cache/manga-image-cache/co
 import {
   MANGA_IMAGE_HOST_PROFILES,
   MANGA_IMAGE_VOLATILE_CACHE_TTL_SECONDS,
+  type MangaImageHostProfile,
 } from './host-profiles'
-import type { MangaImageHostProfile } from './host-profiles'
 
 export { MANGA_IMAGE_VOLATILE_CACHE_TTL_SECONDS }
 

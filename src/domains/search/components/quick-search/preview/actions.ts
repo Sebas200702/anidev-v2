@@ -11,14 +11,18 @@ import {
   QUICK_SEARCH_PREVIEW_PRIMARY_ACTION,
   QUICK_SEARCH_PREVIEW_SECONDARY_ACTION,
 } from './constants'
-import { getOwnPreview } from '@search/utils/preview-facts'
+import {
+  getOwnPreview,
+  type QuickSearchPreview,
+} from '@search/utils/preview-facts'
 import { makeLink, makePlayIcons } from './parts'
 import { asPlayButton } from './songs'
-import type { QuickSearchPreview } from '@search/utils/preview-facts'
-import { buildFullSearchHref } from '@search/utils/search-rows'
+import {
+  buildFullSearchHref,
+  type QuickSearchRow,
+} from '@search/utils/search-rows'
 import { buildCatalogHref } from '@utils/entity-route'
 import { slugify } from '@utils/string'
-import type { QuickSearchRow } from '@search/utils/search-rows'
 
 const action = (href: string, label: string, className: string) => {
   const link = makeLink(href, className)

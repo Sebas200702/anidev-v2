@@ -11,8 +11,10 @@ import {
   QUICK_SEARCH_LABELS,
   QUICK_SEARCH_TRENDING_LIMIT,
 } from '@search/components/quick-search/constants'
-import { make } from '@search/components/quick-search/dom'
-import type { QuickSearchParts } from '@search/components/quick-search/dom'
+import {
+  make,
+  type QuickSearchParts,
+} from '@search/components/quick-search/dom'
 import { search } from '@search/components/quick-search/request'
 import {
   rememberSearch,

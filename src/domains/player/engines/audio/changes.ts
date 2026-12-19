@@ -2,11 +2,9 @@
  * Mode, version and resolution changes of the music engine.
  *
  * @module domains/player/engines/audio/changes
- * @remarks
- * Keeps what the viewer chose for the playing track, loads its options from
- * `/sources`, mirrors both into the session and runs each change through
- * `transferPlayback`. A failed change leaves playback as it was and leaves a
- * notice for the surface to word.
+ * @remarks Keeps the viewer's choices for the playing track, loads its options
+ * from `/sources`, mirrors both into the session and runs each change through
+ * `transferPlayback`. A failed change keeps playback as it was.
  */
 import type { MusicItem } from '@player/types'
 import {
@@ -24,8 +22,11 @@ import {
   resetMusicSession,
   writeMusicPrefs,
 } from './session'
-import { applySourceOptions, fetchMusicSources } from './sources'
-import type { SourceRow } from './sources'
+import {
+  applySourceOptions,
+  fetchMusicSources,
+  type SourceRow,
+} from './sources'
 import { restoreSource, transferPlayback } from './transfer'
 import type { MusicSelection } from './types'
 

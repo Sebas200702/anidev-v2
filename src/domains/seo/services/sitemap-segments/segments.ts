@@ -17,11 +17,11 @@ import {
   buildArtistSlug,
   buildArtistTabHref,
 } from '@music/utils/artist-page-tab'
-import { sitemapEntitiesRepository as repo } from '@seo/repositories/sitemap-entities'
-import type {
-  SitemapEntityRow,
-  SitemapKeysetSource,
-  SitemapListSource,
+import {
+  sitemapEntitiesRepository as repo,
+  type SitemapEntityRow,
+  type SitemapKeysetSource,
+  type SitemapListSource,
 } from '@seo/repositories/sitemap-entities'
 import { sitemapLayoutCache, sitemapRowsCache } from '@seo/cache/sitemap-cache'
 import { SITEMAP_PAGE_SIZE } from '@seo/constants'

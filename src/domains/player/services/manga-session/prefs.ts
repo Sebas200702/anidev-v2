@@ -7,8 +7,10 @@
  * blocked, so failures only lose the preference.
  */
 import { isRememberingTitles } from '@player/services/persistence'
-import { PAGE_ANIMATIONS } from '@player/utils/manga-animation'
-import type { PageAnimation } from '@player/utils/manga-animation'
+import {
+  PAGE_ANIMATIONS,
+  type PageAnimation,
+} from '@player/utils/manga-animation'
 import { parseVisual } from '@player/utils/manga-visual'
 import type { ReadingState } from '@player/engines/manga'
 import type { MangaReaderPrefs } from './types'

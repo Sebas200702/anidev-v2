@@ -4,8 +4,7 @@
  * @module domains/search/mappers/magazine-card/mapper
  */
 import { toProducerLogoUrl } from '@search/mappers/studio-card'
-import type { MagazineSearchRow } from '@search/types'
-import type { MagazineSearchCard } from '@search/types'
+import type { MagazineSearchCard, MagazineSearchRow } from '@search/types'
 
 /**
  * Maps a {@link MagazineSearchRow} to a {@link MagazineSearchCard}.

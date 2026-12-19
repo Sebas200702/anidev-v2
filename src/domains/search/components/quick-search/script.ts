@@ -10,8 +10,7 @@
 import { openModal } from '@components/modal/script'
 import { toggleAudio } from './render'
 import { QUICK_SEARCH_DEBOUNCE_MS } from './constants'
-import { getParts } from './dom'
-import type { QuickSearchParts } from './dom'
+import { getParts, type QuickSearchParts } from './dom'
 import { loadHistory } from './idle/history'
 import { loadTrending, runTrend } from './idle/trending'
 import {

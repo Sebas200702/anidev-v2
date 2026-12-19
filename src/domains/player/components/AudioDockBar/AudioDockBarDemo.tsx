@@ -3,8 +3,10 @@
  *
  * @module domains/player/components/AudioDockBar/AudioDockBarDemo
  */
-import { AudioDockBarView } from './AudioDockBarView'
-import type { AudioDockBarViewProps } from './AudioDockBarView'
+import {
+  AudioDockBarView,
+  type AudioDockBarViewProps,
+} from './AudioDockBarView'
 
 export type AudioDockBarDemoProps = Omit<
   AudioDockBarViewProps,

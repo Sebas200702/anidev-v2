@@ -7,6 +7,7 @@ import { noLiteralCacheVersion, publicCacheForbiddenRoute } from './cache'
 import { barrelImport, kebabCaseFiles } from './files'
 import {
   noBareRootAlias,
+  noDuplicateImport,
   noPackageJsonImport,
   noRelativeParentImport,
 } from './imports'
@@ -26,6 +27,7 @@ export const RULES: Rule[] = [
   noRelativeParentImport,
   noBareRootAlias,
   noPackageJsonImport,
+  noDuplicateImport,
   maxLines,
   noLiteralCacheVersion,
   publicCacheForbiddenRoute,

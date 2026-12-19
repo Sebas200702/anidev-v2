@@ -64,3 +64,27 @@ describe('barrel-import', () => {
     ).toEqual([])
   })
 })
+
+describe('no-duplicate-import', () => {
+  const id = 'no-duplicate-import'
+  it('flags a module imported by several declarations, type-only included', () => {
+    const src = [
+      "import type { A } from '@anime/types'",
+      "import { b } from '@lib/b'",
+      "import type { C } from '@anime/types'",
+      'import {',
+      '  d,',
+      "} from '@lib/b'",
+    ].join('\n')
+    expect(run(id, 'src/x.ts', src)).toEqual([3, 6])
+  })
+  it('allows one import per module, side-effect imports and re-exports', () => {
+    const src = [
+      "import { a, type B } from '@anime/types'",
+      "import '@lib/b'",
+      "import '@lib/b'",
+      "export type { C } from '@anime/types'",
+    ].join('\n')
+    expect(run(id, 'src/x.ts', src)).toEqual([])
+  })
+})

@@ -8,8 +8,10 @@
  * nothing is stored the state carries `refreshing` so the page renders a
  * "searching" notice and the client polls until the chapters arrive.
  */
-import { mangaChaptersService } from '@manga/services/manga-chapters'
-import type { MangaChaptersState } from '@manga/services/manga-chapters'
+import {
+  mangaChaptersService,
+  type MangaChaptersState,
+} from '@manga/services/manga-chapters'
 import { mangaRefresher } from '@manga/services/manga-refresh'
 import type { MangaFullDetails } from '@manga/types'
 

@@ -3,8 +3,7 @@
  *
  * @module domains/manga/mappers/chapter-page-blocks/types
  */
-import type { MangaChapterItem } from '@manga/types'
-import type { MangaFullDetails } from '@manga/types'
+import type { MangaChapterItem, MangaFullDetails } from '@manga/types'
 import type { ItemNav } from '@player/components/item-context/types'
 import type { MetaItem } from '@player/components/meta-list/types'
 

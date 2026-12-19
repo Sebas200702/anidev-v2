@@ -8,8 +8,10 @@
  */
 import { LANGUAGE_PREF_KEY_PREFIX } from '@player/constants'
 import { isRememberingTitles } from '@player/services/persistence'
-import { languageKey } from '@player/engines/episode/languages'
-import type { PlaybackLanguageOption } from '@player/engines/episode/languages'
+import {
+  languageKey,
+  type PlaybackLanguageOption,
+} from '@player/engines/episode/languages'
 
 /** What the viewer last chose for one anime. */
 export interface LanguagePref {

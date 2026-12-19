@@ -17,8 +17,9 @@ import {
   MIN_MEASURED_SAMPLES,
   readStoredGain,
   writeStoredGain,
+  type GainStorage,
+  type RmsMeter,
 } from '@player/utils/loudness'
-import type { GainStorage, RmsMeter } from '@player/utils/loudness'
 
 /** What the tracker needs from the audio graph. */
 interface LoudnessGraph {

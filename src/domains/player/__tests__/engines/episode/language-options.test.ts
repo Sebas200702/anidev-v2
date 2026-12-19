@@ -11,8 +11,8 @@ import {
   optionLabel,
   preferredLanguages,
   resolveOptionSources,
+  type PlaybackLanguageOption,
 } from '@player/engines/episode/languages/options'
-import type { PlaybackLanguageOption } from '@player/engines/episode/languages/options'
 import {
   INITIAL_SOURCE_FALLBACK_STATE,
   sourceFallbackReducer,

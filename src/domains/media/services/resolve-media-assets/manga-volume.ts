@@ -4,8 +4,7 @@
  * @module domains/media/services/resolve-media-assets/manga-volume
  */
 import { mangaMediaRepository } from '@media/repositories/manga-media'
-import { MediaType } from '@media/types/media-types'
-import type { MediaAsset } from '@media/types/media-types'
+import { MediaType, type MediaAsset } from '@media/types/media-types'
 
 /**
  * The cover of volume `volume`, else the work's covers (a chapter not yet

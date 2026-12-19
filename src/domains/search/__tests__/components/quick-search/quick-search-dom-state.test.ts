@@ -10,8 +10,8 @@ import {
   getParts,
   make,
   setTabCounts,
+  type QuickSearchParts,
 } from '@search/components/quick-search/dom/elements'
-import type { QuickSearchParts } from '@search/components/quick-search/dom/elements'
 import {
   getFullSearchHref,
   startLoading,

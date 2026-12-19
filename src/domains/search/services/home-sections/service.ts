@@ -9,8 +9,10 @@
  * is left out instead of failing the page. Feature blocks skip the anime the
  * page already shows (the carousel slides, then the spotlight).
  */
-import { animeFeatureService } from '@anime/services/anime-feature'
-import type { HomeFeatures } from '@anime/services/anime-feature'
+import {
+  animeFeatureService,
+  type HomeFeatures,
+} from '@anime/services/anime-feature'
 import { homeShelvesService } from '@search/services/home-shelves'
 import { homeTrendingService } from '@search/services/home-trending'
 import { arrangeHomeSections, getHomeShelfSlotKey } from '@utils/home-sections'

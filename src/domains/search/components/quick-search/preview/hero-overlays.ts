@@ -9,10 +9,10 @@ import {
   formatCompact,
   getMetaParts,
   getOwnPreview,
+  type QuickSearchPreview,
 } from '@search/utils/preview-facts'
 import { makePlayIcons } from './parts'
 import { asPlayButton } from './songs'
-import type { QuickSearchPreview } from '@search/utils/preview-facts'
 import { ICON_PATHS } from '@search/components/quick-search/render/constants'
 import { makeIcon } from '@search/components/quick-search/render/parts'
 import type { QuickSearchRow } from '@search/utils/search-rows'

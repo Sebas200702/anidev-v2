@@ -16,8 +16,8 @@ import {
   IconMusic,
   IconNews,
   IconUser,
+  type TablerIcon,
 } from '@tabler/icons-react'
-import type { TablerIcon } from '@tabler/icons-react'
 import type { QuickSearchScope } from '@search/utils/search-rows'
 
 /** Tab glyph per scope. */

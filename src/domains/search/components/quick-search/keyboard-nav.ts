@@ -5,8 +5,7 @@
  */
 import { navigate } from 'astro:transitions/client'
 import { setActiveRow } from './render'
-import { getOptions } from './dom'
-import type { QuickSearchParts } from './dom'
+import { getOptions, type QuickSearchParts } from './dom'
 import { getFullSearchHref, state } from './session'
 
 export const onArrow = (parts: QuickSearchParts, event: KeyboardEvent) => {

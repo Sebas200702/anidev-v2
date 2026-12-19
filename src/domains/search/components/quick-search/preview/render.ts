@@ -9,8 +9,10 @@
  * the row-based panel stays, without the skeleton.
  */
 import { applyCardTitles } from '@anime/components/anime-card/titles'
-import { make } from '@search/components/quick-search/dom'
-import type { QuickSearchParts } from '@search/components/quick-search/dom'
+import {
+  make,
+  type QuickSearchParts,
+} from '@search/components/quick-search/dom'
 import { makeActions } from './actions'
 import { makeBlock } from './blocks'
 import { QUICK_SEARCH_PREVIEW_MEDIA } from './constants'

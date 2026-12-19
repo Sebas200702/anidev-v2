@@ -9,9 +9,8 @@
  * it is the index, which only phones show on its own. The `panel` slot takes
  * what is not a list of preferences.
  */
-import type { SettingsPage } from '@settings/catalog'
+import { type SettingsPage, getSettingsHref } from '@settings/catalog'
 import { isRealUser } from '@utils/client-session/real-user'
-import { getSettingsHref } from '@settings/catalog'
 import { SettingRow } from '@settings/components/setting-row'
 import { SettingsNav } from '@settings/components/settings-nav'
 import { SettingsPreview } from '@settings/components/settings-preview'

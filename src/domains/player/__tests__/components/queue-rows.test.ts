@@ -4,8 +4,7 @@
  * @module domains/player/__tests__/components/queue-rows
  */
 import { getQueueRows, toQueueIndex } from '@player/components/QueueColumn'
-import { run } from '@player/__tests__/helpers/queue'
-import { makeItem } from '@player/__tests__/helpers/queue'
+import { run, makeItem } from '@player/__tests__/helpers/queue'
 import { describe, expect, it } from 'vitest'
 
 const manga = { ...makeItem('m'), kind: 'manga' } as never

@@ -7,8 +7,10 @@
  * @see {@link parseMediaPath}
  */
 
-import type { MediaType } from '@media/types/media-types'
-import { MediaSize as MediaSizeEnum } from '@media/types/media-types'
+import {
+  type MediaType,
+  MediaSize as MediaSizeEnum,
+} from '@media/types/media-types'
 import {
   isSupportedMediaSize,
   isValidMediaType,

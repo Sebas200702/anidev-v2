@@ -1,11 +1,11 @@
-import { YouTubeEngine } from '@player/engines/youtube'
+import {
+  YouTubeEngine,
+  type FrameHandle,
+  type InboundMessage,
+  type YouTubeEnvironment,
+} from '@player/engines/youtube'
 import type { EngineEvent, TrailerItem } from '@player/types'
 import { vi } from 'vitest'
-import type {
-  FrameHandle,
-  InboundMessage,
-  YouTubeEnvironment,
-} from '@player/engines/youtube'
 
 /** Trailer item for `youtubeId`. */
 export const makeTrailer = (

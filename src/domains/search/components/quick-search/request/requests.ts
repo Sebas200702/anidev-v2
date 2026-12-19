@@ -12,13 +12,14 @@ import {
   QUICK_SEARCH_ALL_TYPES,
   QUICK_SEARCH_LABELS,
 } from '@search/components/quick-search/constants'
-import { rankGroups, toQuickRows } from '@search/utils/search-rows'
-import { QuickSearchRequestError } from './errors'
-import type {
-  QuickSearchGroup,
-  QuickSearchRow,
-  QuickSearchType,
+import {
+  rankGroups,
+  toQuickRows,
+  type QuickSearchGroup,
+  type QuickSearchRow,
+  type QuickSearchType,
 } from '@search/utils/search-rows'
+import { QuickSearchRequestError } from './errors'
 
 /** One catalog page: mapped rows plus the catalog-wide total. */
 export interface CatalogPage {

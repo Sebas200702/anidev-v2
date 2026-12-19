@@ -12,7 +12,7 @@
  * <ChoiceOption name="frequency" value="daily" label="Daily" icon={IconCalendar} />
  * ```
  */
-import type { IconComponent } from '@components/icon'
+import { type IconComponent, Icon } from '@components/icon'
 
 interface Props {
   name: string
@@ -31,7 +31,6 @@ const {
   type = 'radio',
   isChecked = false,
 } = Astro.props
-import { Icon } from '@components/icon'
 ---
 
 <label

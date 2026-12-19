@@ -12,16 +12,14 @@ import type { ArtistCard } from '@music/types'
 import type { CharacterCard, PersonCard } from '@people/types'
 import type {
   AnimeEnrichmentRow,
-  ArtistEnrichmentRow,
-  CharacterEnrichmentRow,
-  MangaEnrichmentRow,
-  StaffEnrichmentRow,
-} from '@search/types'
-import type {
   AnimeSearchCard,
+  ArtistEnrichmentRow,
   ArtistSearchCard,
+  CharacterEnrichmentRow,
   CharacterSearchCard,
+  MangaEnrichmentRow,
   MangaSearchCard,
+  StaffEnrichmentRow,
   StaffSearchCard,
 } from '@search/types'
 import {

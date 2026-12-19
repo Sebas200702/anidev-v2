@@ -10,8 +10,8 @@ import {
   getResolutionOptions,
   getVersionOptions,
   hasVideoSource,
+  type MusicSourceInfo,
 } from '@player/utils/music-source'
-import type { MusicSourceInfo } from '@player/utils/music-source'
 import { patchMusicSession } from './session'
 
 /** Row of `/sources` the engine keeps. */

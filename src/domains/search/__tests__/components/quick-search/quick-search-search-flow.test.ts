@@ -5,8 +5,10 @@
  * @module domains/search/__tests__/components/quick-search/quick-search-search-flow
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { getParts } from '@search/components/quick-search/dom/elements'
-import type { QuickSearchParts } from '@search/components/quick-search/dom/elements'
+import {
+  getParts,
+  type QuickSearchParts,
+} from '@search/components/quick-search/dom/elements'
 import { search } from '@search/components/quick-search/request/search-flow'
 import { state } from '@search/components/quick-search/session/state'
 

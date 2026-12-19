@@ -11,8 +11,7 @@
 import type { AnimeCard } from '@anime/types'
 import type { MangaCard } from '@manga/types'
 import type { CatalogSearchResult } from '@search/types'
-import { toQuickRows } from '@search/utils/search-rows'
-import type { QuickSearchRow } from '@search/utils/search-rows'
+import { toQuickRows, type QuickSearchRow } from '@search/utils/search-rows'
 import type { SearchResultRow } from './types'
 
 const getResultHref = (row: QuickSearchRow): string | undefined => {

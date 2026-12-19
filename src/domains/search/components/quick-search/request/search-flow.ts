@@ -10,12 +10,17 @@ import {
   QUICK_SEARCH_ALL_LIMIT,
   QUICK_SEARCH_LIMIT,
 } from '@search/components/quick-search/constants'
-import { setTabCounts } from '@search/components/quick-search/dom'
-import type { QuickSearchParts } from '@search/components/quick-search/dom'
+import {
+  setTabCounts,
+  type QuickSearchParts,
+} from '@search/components/quick-search/dom'
 import { renderPreview } from '@search/components/quick-search/preview'
 import { renderGroups } from '@search/components/quick-search/render'
 import { fetchAllGroups, fetchCatalog } from './requests'
-import { getMinQueryLength } from '@search/utils/search-rows'
+import {
+  getMinQueryLength,
+  type QuickSearchGroup,
+} from '@search/utils/search-rows'
 import {
   getFullSearchHref,
   startLoading,
@@ -25,7 +30,6 @@ import {
   state,
   updateFooter,
 } from '@search/components/quick-search/session'
-import type { QuickSearchGroup } from '@search/utils/search-rows'
 
 const loadGroups = async (q: string, signal: AbortSignal) => {
   if (state.scope === 'all')

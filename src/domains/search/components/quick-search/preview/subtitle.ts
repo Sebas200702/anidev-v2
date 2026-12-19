@@ -7,8 +7,8 @@ import {
   getOwnPreview,
   QUICK_SEARCH_PREVIEW_SONG_TYPES,
   toSentenceCase,
+  type QuickSearchPreview,
 } from '@search/utils/preview-facts'
-import type { QuickSearchPreview } from '@search/utils/preview-facts'
 import type { QuickSearchRow } from '@search/utils/search-rows'
 
 /** Second line under the title. */

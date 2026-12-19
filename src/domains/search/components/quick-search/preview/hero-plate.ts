@@ -9,9 +9,12 @@
  */
 import { make, makePicture } from '@search/components/quick-search/dom'
 import { QUICK_SEARCH_PREVIEW_WORDMARK_SIZES } from './constants'
-import { findMeta, getOwnPreview } from '@search/utils/preview-facts'
+import {
+  findMeta,
+  getOwnPreview,
+  type QuickSearchPreview,
+} from '@search/utils/preview-facts'
 import { makeHeroAccentNote, makeHeroNote } from './hero-overlays'
-import type { QuickSearchPreview } from '@search/utils/preview-facts'
 import { makeTag } from '@search/components/quick-search/render/parts'
 import type { QuickSearchRow } from '@search/utils/search-rows'
 

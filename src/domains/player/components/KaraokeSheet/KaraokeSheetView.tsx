@@ -14,8 +14,12 @@ import { Timeline } from '@player/components/Timeline'
 import { KaraokeTransport } from './KaraokeTransport'
 import { IconChevronDown } from '@tabler/icons-react'
 import type { PlaybackStatus } from '@player/types'
-import { useEffect, useRef } from 'react'
-import type { PointerEventHandler, ReactNode } from 'react'
+import {
+  useEffect,
+  useRef,
+  type PointerEventHandler,
+  type ReactNode,
+} from 'react'
 
 /** Props of {@link KaraokeSheetView}. */
 export interface KaraokeSheetViewProps {

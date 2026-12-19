@@ -13,8 +13,10 @@ import {
   isMangaPending,
 } from '@manga/cache/manga-source-state'
 import { mangaChapterRepository } from '@manga/repositories/manga-chapter'
-import { mangaRefresher } from '@manga/services/manga-refresh'
-import type { MangaRefreshTarget } from '@manga/services/manga-refresh'
+import {
+  mangaRefresher,
+  type MangaRefreshTarget,
+} from '@manga/services/manga-refresh'
 import {
   CHAPTER_RESOLVE_INTERVAL_MS,
   CHAPTER_RESOLVE_TIMEOUT_MS,

@@ -15,8 +15,10 @@ import {
   buildHeroMeta,
   formatScore,
 } from '@anime/components/anime-hero/helpers'
-import { ogAnimeCardService } from '@anime/services/og-anime-card'
-import type { OgAnimeCard } from '@anime/services/og-anime-card'
+import {
+  ogAnimeCardService,
+  type OgAnimeCard,
+} from '@anime/services/og-anime-card'
 import { ADULT_MANGA_GENRES } from '@manga/constants'
 import { ogMangaCardService } from '@manga/services/og-manga-card'
 import { buildMangaKicker, buildMangaStat } from '@manga/utils/manga-page'

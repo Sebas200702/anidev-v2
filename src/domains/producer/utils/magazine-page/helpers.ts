@@ -9,11 +9,12 @@ import type {
   EntityInfoRow,
   EntityStat,
 } from '@components/entity-page'
-import { buildHeroImage } from '@producer/mappers/producer-page'
-import type { StatusSegment } from '@producer/mappers/producer-page'
+import {
+  buildHeroImage,
+  type StatusSegment,
+} from '@producer/mappers/producer-page'
 import type { MagazinePage } from '@producer/services/producer-magazine'
-import { buildCatalogHref } from '@utils/entity-route'
-import type { EntityTabInput } from '@utils/entity-route'
+import { buildCatalogHref, type EntityTabInput } from '@utils/entity-route'
 
 /** Status rows of the panel: what is running first, then how it ended. */
 const INFO_STATUS_ORDER = [

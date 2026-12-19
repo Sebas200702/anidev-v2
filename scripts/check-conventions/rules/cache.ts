@@ -18,7 +18,7 @@ export const noLiteralCacheVersion = regexRule({
     !f.isTest &&
     !VERSION_HOMES.has(f.path) &&
     !CACHE_VERSION_LITERAL_EXEMPT.some((e) => e.path === f.path),
-  pattern: /[\w-]+:v\d+[:'"`$]/g,
+  pattern: /(?<![\w-])[\w-]+:v\d+[:'"`$]/g,
   message: (m) =>
     `literal cache version '${m[0]}': read it from CACHE_VERSIONS`,
 })
@@ -52,8 +52,8 @@ export const publicCacheForbiddenRoute: Rule = {
     )
     let offset = 0
     for (const part of parts) {
-      const name = part.match(
-        /^export\s+(?:const|async function|function)\s+(\w+)/
+      const name = /^export\s+(?:const|async function|function)\s+(\w+)/.exec(
+        part
       )?.[1]
       if (name && name !== 'GET' && part.includes('withPublicCache')) {
         const at = offset + part.indexOf('withPublicCache')

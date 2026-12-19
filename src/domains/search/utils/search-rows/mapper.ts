@@ -7,8 +7,7 @@
  * {@link module:domains/search/utils/search-rows/people}). Malformed
  * entries are skipped: the modal must never break on one odd hit.
  */
-import { isRaw } from './guards'
-import type { Raw } from './guards'
+import { isRaw, type Raw } from './guards'
 import { toMusicRow, toTitleRow } from './media'
 import { toArtistRow, toCharacterRow, toStaffRow } from './people'
 import { toMagazineRow, toStudioRow } from './companies'

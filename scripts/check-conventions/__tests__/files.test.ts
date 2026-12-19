@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { run } from './helpers'
-import { ctx } from './helpers'
+import { ctx, run } from './helpers'
 
 describe('max-lines', () => {
   const id = 'max-lines'

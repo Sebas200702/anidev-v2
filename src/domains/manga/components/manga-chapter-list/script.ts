@@ -22,8 +22,7 @@ import {
 } from '@manga/components/manga-read-button/controller'
 import { syncReading } from './reading'
 import { startPolling } from './polling'
-import { renderPage } from './rows'
-import type { ChapterRow } from './rows'
+import { renderPage, type ChapterRow } from './rows'
 
 const POLL_INTERVAL_MS = 3000
 const MAX_POLLS = 10

@@ -13,8 +13,7 @@
  * already carry a `Cache-Control` are returned untouched. Edge-cacheable HTML
  * also gets `Cache-Tag: html` so deploys can purge it by tag.
  */
-import { applyPublicCache } from '@http/public-cache'
-import type { PublicCacheProfile } from '@http/public-cache'
+import { applyPublicCache, type PublicCacheProfile } from '@http/public-cache'
 import { hasAuthCookie as hasAuthSessionCookie } from '@middleware/session-cookies'
 import {
   CATALOG_HTML_CACHE_PROFILE,

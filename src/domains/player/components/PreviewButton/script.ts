@@ -14,8 +14,8 @@ import {
   hasSaveData,
   previewSlot,
   previewStore,
+  type PreviewState,
 } from '@player/services/preview'
-import type { PreviewState } from '@player/services/preview'
 import { createCardIntent } from './card-intent'
 import {
   BUTTON_SELECTOR,

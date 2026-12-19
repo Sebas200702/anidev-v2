@@ -18,8 +18,11 @@ import {
   mapFilteredMediaAssets,
   mapIndexedMediaAsset,
 } from '@media/mappers/media-assets'
-import { MediaType } from '@media/types/media-types'
-import type { MediaAsset, SemanticMediaPath } from '@media/types/media-types'
+import {
+  MediaType,
+  type MediaAsset,
+  type SemanticMediaPath,
+} from '@media/types/media-types'
 import { isProviderPlaceholderUrl } from '@media/utils/provider-placeholder'
 import {
   getMediaPlaceholderKind,

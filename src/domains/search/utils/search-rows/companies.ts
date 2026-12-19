@@ -7,8 +7,7 @@
  * the API splits them into two catalogs; each row links to its own medium.
  */
 import { buildNamedEntityHref } from '@utils/entity-route'
-import { isRaw, joinMeta, positive, text } from './guards'
-import type { Raw } from './guards'
+import { isRaw, joinMeta, positive, text, type Raw } from './guards'
 import type { QuickSearchRow } from './types'
 
 /** `role` of a company credited mostly as an animation studio. */

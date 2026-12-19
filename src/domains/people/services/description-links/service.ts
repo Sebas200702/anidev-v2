@@ -22,9 +22,11 @@ import {
 import { createHash } from 'node:crypto'
 import { MAX_DESCRIPTION_LINK_REFS } from '@people/constants'
 import { buildCharacterHref, buildPersonHref } from '@people/utils/people-href'
-import { descriptionLinksRepository } from '@people/repositories/description-links'
+import {
+  descriptionLinksRepository,
+  type LinkTargetRow,
+} from '@people/repositories/description-links'
 import { descriptionLinksCache } from '@people/cache/description-links'
-import type { LinkTargetRow } from '@people/repositories/description-links'
 
 const hrefOf = ({ kind, id, name }: LinkTargetRow): string => {
   if (kind === 'character') return buildCharacterHref({ malId: id, name })

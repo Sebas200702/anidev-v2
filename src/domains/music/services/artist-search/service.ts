@@ -4,8 +4,10 @@
  * @module domains/music/services/artist-search/service
  */
 import type { StaleResult } from '@lib/cache/cache-store-types'
-import { artistSearchCache } from '@music/cache/artist-search'
-import type { ArtistSearchPage } from '@music/cache/artist-search'
+import {
+  artistSearchCache,
+  type ArtistSearchPage,
+} from '@music/cache/artist-search'
 import { mapArtistCard } from '@music/mappers/artist-card'
 import { normalizeProviders } from '@music/mappers/music-filters'
 import { artistSearchRepository } from '@music/repositories/artist-search'

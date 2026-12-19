@@ -5,9 +5,8 @@
  */
 import { buildCharacterHref, buildPersonHref } from '@people/utils/people-href'
 import { formatPersonName } from '@utils/person-name'
-import { isRaw, joinMeta, positive, text } from './guards'
+import { isRaw, joinMeta, positive, text, type Raw } from './guards'
 import { UNKNOWN_CHARACTER_ROLE } from './constants'
-import type { Raw } from './guards'
 import type { QuickSearchRow } from './types'
 import {
   buildArtistSlug,

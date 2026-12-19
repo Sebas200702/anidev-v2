@@ -17,8 +17,8 @@ import {
   IconSearch,
   IconUsers,
   IconWorld,
+  type TablerIcon,
 } from '@tabler/icons-react'
-import type { TablerIcon } from '@tabler/icons-react'
 
 export const FALLBACK_ICON: TablerIcon = IconCode
 

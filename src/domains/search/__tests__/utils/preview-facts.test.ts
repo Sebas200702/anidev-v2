@@ -11,9 +11,9 @@ import {
   getAge,
   getPreviewFacts,
   shortName,
+  type AnimePreview,
 } from '@search/utils/preview-facts'
 import { getPreviewSubtitle } from '@search/components/quick-search/preview/subtitle'
-import type { AnimePreview } from '@search/utils/preview-facts'
 import type { QuickSearchRow } from '@search/utils/search-rows'
 
 const base = { thumb: 'poster', href: '/' } as const
