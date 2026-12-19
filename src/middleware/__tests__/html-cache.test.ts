@@ -4,7 +4,11 @@
  * @module middleware/__tests__/html-cache
  */
 import { describe, expect, it } from 'vitest'
-import { applyHtmlCache, isCacheableHtmlRequest } from '@middleware/html-cache'
+import {
+  HTML_CACHE_TAG,
+  applyHtmlCache,
+  isCacheableHtmlRequest,
+} from '@middleware/html-cache'
 
 const html = (status = 200, headers: HeadersInit = {}) =>
   new Response('<html></html>', {
@@ -24,6 +28,41 @@ const anon = (
 })
 
 const cacheControl = (res: Response) => res.headers.get('Cache-Control')
+
+describe('applyHtmlCache Cache-Tag', () => {
+  const tag = (res: Response) => res.headers.get('Cache-Tag')
+
+  it('tags edge-cacheable HTML so a deploy can purge it by tag', () => {
+    expect(tag(applyHtmlCache(html(), anon('/')))).toBe(HTML_CACHE_TAG)
+    expect(HTML_CACHE_TAG).toBe('html')
+  })
+
+  it('appends to an existing Cache-Tag without duplicating', () => {
+    const res = applyHtmlCache(
+      html(200, { 'Cache-Tag': 'anime-1' }),
+      anon('/anime/1/x')
+    )
+    expect(tag(res)).toBe('anime-1,html')
+    expect(
+      tag(applyHtmlCache(html(200, { 'Cache-Tag': 'a, html' }), anon('/')))
+    ).toBe('a, html')
+  })
+
+  it('does not tag JSON responses', () => {
+    const json = new Response('{}', {
+      headers: { 'content-type': 'application/json' },
+    })
+    expect(tag(applyHtmlCache(json, anon('/anime')))).toBeNull()
+  })
+
+  it('does not tag private authenticated HTML', () => {
+    const res = applyHtmlCache(html(), {
+      ...anon('/onboarding/profile'),
+      hasAuthCookie: true,
+    })
+    expect(tag(res)).toBeNull()
+  })
+})
 
 describe('applyHtmlCache', () => {
   it('makes an anonymous catalog page edge- and browser-cacheable', () => {

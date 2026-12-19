@@ -10,7 +10,8 @@
  * signed-in requests so SSR can load personalized search landing/history.
  * Non-catalog authenticated HTML responses without an explicit `Cache-Control`
  * are stamped with `private, no-cache`. Non-HTML responses and responses that
- * already carry a `Cache-Control` are returned untouched.
+ * already carry a `Cache-Control` are returned untouched. Edge-cacheable HTML
+ * also gets `Cache-Tag: html` so deploys can purge it by tag.
  */
 import { applyPublicCache } from '@http/public-cache'
 import type { PublicCacheProfile } from '@http/public-cache'
@@ -18,6 +19,7 @@ import { hasAuthCookie as hasAuthSessionCookie } from '@middleware/session-cooki
 import {
   CATALOG_HTML_CACHE_PROFILE,
   CATALOG_HTML_ROOTS,
+  HTML_CACHE_TAG,
   HOME_HTML_CACHE_PROFILE,
   HOME_PATH,
   MANGA_DETAIL_PATH,
@@ -43,6 +45,22 @@ const hasCookie = (cookieHeader: string | null | undefined, name: string) =>
 const applyPrivateNoCache = (response: Response): Response => {
   const headers = new Headers(response.headers)
   headers.set('Cache-Control', PRIVATE_HTML_CACHE_CONTROL)
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
+  })
+}
+
+const withHtmlCacheTag = (response: Response): Response => {
+  const existing = response.headers.get('Cache-Tag')
+  const tags = existing?.split(',').map((tag) => tag.trim()) ?? []
+  if (tags.includes(HTML_CACHE_TAG)) return response
+  const headers = new Headers(response.headers)
+  headers.set(
+    'Cache-Tag',
+    existing ? `${existing},${HTML_CACHE_TAG}` : HTML_CACHE_TAG
+  )
   return new Response(response.body, {
     status: response.status,
     statusText: response.statusText,
@@ -122,7 +140,7 @@ export const applyHtmlCache = <T>(
       !(hasAuthCookie && isSearchPath(pathname)) &&
       isCacheableHtmlRequest(pathname, cookieHeader)
     ) {
-      return applyPublicCache(response, profile) as T
+      return withHtmlCacheTag(applyPublicCache(response, profile)) as T
     }
   }
   if (hasAuthCookie) {
