@@ -109,3 +109,26 @@ describe('snapWidth', () => {
     expect(snapWidth(4000)).toBe(4000)
   })
 })
+
+describe('AVIF quality scale', () => {
+  it('does not weigh more than the WebP at the same requested quality', async () => {
+    const width = 256
+    const height = 144
+    const raw = Buffer.alloc(width * height * 3)
+    for (let i = 0; i < raw.length; i += 1) {
+      raw[i] = (i * 37 + ((i / 3) % width) * 5 + Math.sin(i / 97) * 90) & 255
+    }
+    const photo = await sharp(raw, { raw: { width, height, channels: 3 } })
+      .png()
+      .toBuffer()
+
+    const webp = await optimizeImageBuffer(photo, { quality: 75 })
+    const avif = await optimizeImageBuffer(photo, {
+      quality: 75,
+      format: 'avif',
+    })
+
+    expect(avif.mimeType).toBe('image/avif')
+    expect(avif.buffer.length).toBeLessThanOrEqual(webp.buffer.length)
+  })
+})

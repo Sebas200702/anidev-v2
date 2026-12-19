@@ -66,3 +66,19 @@ describe('PageBreadcrumb title language hooks', () => {
     expect(source).toContain('data-title-ja={titleJapanese || undefined}')
   })
 })
+
+describe('PageBreadcrumb layout stability', () => {
+  it('stays on one line so the title-language swap cannot shift the page', () => {
+    const source = readFileSync(
+      resolve(
+        process.cwd(),
+        'src/domains/player/components/PlayerPageLayout/PageBreadcrumb.astro'
+      ),
+      'utf8'
+    )
+    const nav = source.match(/<nav[\s\S]*?>/)?.[0] ?? ''
+    expect(nav).not.toContain('flex-wrap')
+    expect(nav).toContain('flex-nowrap')
+    expect(source).toContain('min-w-0 truncate')
+  })
+})

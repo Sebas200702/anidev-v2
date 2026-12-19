@@ -19,3 +19,25 @@ describe('QueueThumb placeholder', () => {
     expect(icons('music')).toEqual(['tabler-icon-music', 'tabler-icon-music'])
   })
 })
+
+describe('QueueThumb artwork size', () => {
+  const src = (kind: 'episode' | 'music', artworkUrl: string) =>
+    renderToStaticMarkup(
+      <QueueThumb kind={kind} artworkUrl={artworkUrl} />
+    ).match(/src="([^"]+)"/)?.[1]
+
+  it('requests a width sized to the 64px episode box, not the original', () => {
+    expect(src('episode', '/media/episode/1/thumbnail')).toBe(
+      '/media/episode/1/thumbnail?w=160'
+    )
+  })
+
+  it('requests a small width for square songs and keeps other hosts intact', () => {
+    expect(src('music', '/media/music/1/cover')).toBe(
+      '/media/music/1/cover?w=96'
+    )
+    expect(src('music', 'https://cdn.example/a.jpg')).toBe(
+      'https://cdn.example/a.jpg'
+    )
+  })
+})

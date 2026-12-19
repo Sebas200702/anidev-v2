@@ -62,6 +62,13 @@ export class EmptyImageError extends Error {
 }
 
 /**
+ * AVIF reaches the same visual quality as WebP at a much lower encoder
+ * number (sharp defaults: AVIF 50, WebP 80). Without this offset a request
+ * for `q=75` weighs ~70% more as AVIF than as WebP.
+ */
+const AVIF_QUALITY_OFFSET = 25
+
+/**
  * Resizes and re-encodes an image buffer using Sharp.
  *
  * @param buffer - Raw image bytes from fetch or disk
@@ -112,7 +119,12 @@ export const optimizeImageBuffer = async (
       })
     }
 
-    return sharpInstance.toFormat(format, { quality, effort: 3 }).toBuffer()
+    const encoderQuality =
+      format === 'avif' ? Math.max(1, quality - AVIF_QUALITY_OFFSET) : quality
+
+    return sharpInstance
+      .toFormat(format, { quality: encoderQuality, effort: 3 })
+      .toBuffer()
   })
 
   const mimeType = format === 'avif' ? 'image/avif' : 'image/webp'

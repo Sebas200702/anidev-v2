@@ -14,20 +14,30 @@ interface Props {
 
 const trail = buildBreadcrumbTrail(Astro.props.crumbs)
 const link = 'hover:text-on-surface transition-colors'
+// Titles are swapped to the preferred language after first paint, so the trail
+// never wraps: the swapped text truncates instead of growing a second line.
+const fit = (hasTitles: boolean) => (hasTitles ? 'min-w-0 truncate' : 'shrink-0')
 ---
 
 <nav
   aria-label="Breadcrumb"
-  class="font-label text-on-surface-subtle flex flex-wrap items-center gap-2 text-[11px] tracking-[0.18em] uppercase"
+  class="font-label text-on-surface-subtle flex flex-nowrap items-center gap-2 overflow-hidden text-[11px] tracking-[0.18em] uppercase"
 >
   {
     trail.map(
       ({ label, href, isCurrent, titleEnglish, titleJapanese }, index) => (
         <>
-          {index > 0 && <span aria-hidden="true">›</span>}
+          {index > 0 && (
+            <span aria-hidden="true" class="shrink-0">
+              ›
+            </span>
+          )}
           {isCurrent ? (
             <b
-              class="text-on-surface font-normal"
+              class:list={[
+                'text-on-surface font-normal',
+                fit(Boolean(titleEnglish || titleJapanese)),
+              ]}
               aria-current="page"
               data-title-en={titleEnglish || undefined}
               data-title-ja={titleJapanese || undefined}
@@ -37,7 +47,7 @@ const link = 'hover:text-on-surface transition-colors'
           ) : href ? (
             <a
               href={href}
-              class={link}
+              class:list={[link, fit(Boolean(titleEnglish || titleJapanese))]}
               data-title-en={titleEnglish || undefined}
               data-title-ja={titleJapanese || undefined}
             >
@@ -45,6 +55,7 @@ const link = 'hover:text-on-surface transition-colors'
             </a>
           ) : (
             <span
+              class={fit(Boolean(titleEnglish || titleJapanese))}
               data-title-en={titleEnglish || undefined}
               data-title-ja={titleJapanese || undefined}
             >
