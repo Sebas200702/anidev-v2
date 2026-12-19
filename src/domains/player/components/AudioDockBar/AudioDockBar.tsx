@@ -26,7 +26,7 @@ import {
 import { playerStore } from '@player/stores/use-player-store/store'
 import { formatClock, formatDuration } from '@player/utils/format-time'
 import { getPositionAt } from '@player/utils/playback-position'
-import { openQueue } from '@player/components/QueueDrawer'
+import { openQueue } from '@player/components/QueueDrawer/open-queue'
 import { toggleFullscreen } from '@player/components/MediaShell/browser'
 import { AudioDockBarView } from './AudioDockBarView'
 import { useSettingsAside } from '@player/services/settings-aside'
