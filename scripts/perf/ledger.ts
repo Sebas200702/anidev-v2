@@ -40,11 +40,12 @@ export function pickMedianRun(runs: PageMetrics[]): PageMetrics {
   return sorted[Math.floor((sorted.length - 1) / 2)]
 }
 
-// biome-ignore lint/suspicious/noExplicitAny: Lighthouse JSON is untyped here
-type Lhr = any
-
 /** Maps a Lighthouse result (LHR) to the ledger row. */
-export function extractMetrics(name: string, lhr: Lhr): PageMetrics {
+export function extractMetrics(
+  name: string,
+  // biome-ignore lint/suspicious/noExplicitAny: Lighthouse JSON is untyped here
+  lhr: any
+): PageMetrics {
   const a = lhr.audits
   const items: Array<{ resourceType: string; transferSize: number }> =
     a['resource-summary']?.details?.items ?? []
@@ -105,8 +106,10 @@ export function formatLedger(
   rows: PageMetrics[],
   budgetKb = 1024
 ): string {
-  const verdict = (r: PageMetrics) =>
-    r.name === 'Average' ? '' : r.transferKb < budgetKb ? 'PASS' : 'FAIL'
+  const verdict = (r: PageMetrics) => {
+    if (r.name === 'Average') return ''
+    return r.transferKb < budgetKb ? 'PASS' : 'FAIL'
+  }
   const line = (r: PageMetrics) =>
     `| ${r.name} | ${r.perf} | ${s(r.fcp)} | ${s(r.lcp)} | ${Math.round(r.tbt)} | ${r.cls.toFixed(3)} | ${Math.round(r.transferKb)} | ${Math.round(r.imageKb)} | ${Math.round(r.scriptKb)} | ${Math.round(r.cssKb)} | ${Math.round(r.documentKb)} | ${r.requests} | ${r.dom} | ${Math.round(r.ttfb)} | ${verdict(r)} |`
   const mean: PageMetrics = {
@@ -168,8 +171,12 @@ export function formatCompare(
 function overBudget(rows: PageMetrics[], budgetKb: number): string[] {
   const out: string[] = []
   for (const r of rows.filter((x) => x.transferKb >= budgetKb)) {
-    out.push(`## ${r.name} over budget (${Math.round(r.transferKb)} KB)`, '')
-    out.push('| Request | Size | Type |', '|---|---|---|')
+    out.push(
+      `## ${r.name} over budget (${Math.round(r.transferKb)} KB)`,
+      '',
+      '| Request | Size | Type |',
+      '|---|---|---|'
+    )
     for (const h of r.heavy) out.push(`| ${h.path} | ${h.kb} KB | ${h.type} |`)
     out.push('')
   }

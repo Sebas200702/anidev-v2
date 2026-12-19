@@ -8,6 +8,7 @@ import {
   rewriteLocation,
   transformHeaders,
 } from './encoding'
+import { buildUpstreamUrl, parseProxyOrigin } from './validate'
 
 /** Writes a fetch `Headers` onto a node response (set-cookie kept as list). */
 function setHeaders(
@@ -21,7 +22,8 @@ function setHeaders(
   if (cookies.length) res.setHeader('set-cookie', cookies)
 }
 
-export function startProxy(origin: string, port: number) {
+export function startProxy(rawOrigin: string, port: number) {
+  const origin = parseProxyOrigin(rawOrigin)
   const proxyUrl = `http://127.0.0.1:${port}`
   const server = createServer(async (req, res) => {
     try {
@@ -31,7 +33,7 @@ export function startProxy(origin: string, port: number) {
         headers.set(k, Array.isArray(v) ? v.join(', ') : v)
       }
       const hasBody = req.method !== 'GET' && req.method !== 'HEAD'
-      const upstream = await fetch(origin + (req.url ?? '/'), {
+      const upstream = await fetch(buildUpstreamUrl(origin, req.url ?? '/'), {
         method: req.method,
         headers,
         body: hasBody ? (Readable.toWeb(req) as ReadableStream) : undefined,
@@ -72,8 +74,8 @@ export function startProxy(origin: string, port: number) {
       setHeaders(res, transformHeaders(out, encoding))
       res.end(body)
     } catch (error) {
-      res.statusCode = 502
-      res.end(String(error))
+      res.statusCode = error instanceof TypeError ? 502 : 400
+      res.end(res.statusCode === 400 ? 'Bad request' : 'Bad gateway')
     }
   })
   server.listen(port, '127.0.0.1')

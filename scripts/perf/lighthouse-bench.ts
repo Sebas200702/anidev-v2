@@ -12,7 +12,8 @@
  */
 import { spawn } from 'node:child_process'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { tmpdir } from 'node:os'
+import { join, relative } from 'node:path'
 import { parseArgs } from 'node:util'
 import {
   type PageMetrics,
@@ -23,6 +24,12 @@ import {
 } from './ledger'
 import { resolvePages } from './pages'
 import { startProxy } from './proxy'
+import {
+  parseBase,
+  parseProxyOrigin,
+  resolveInsideRoots,
+  sanitizeName,
+} from './validate'
 
 const { values: f } = parseArgs({
   options: {
@@ -38,16 +45,25 @@ const { values: f } = parseArgs({
   },
 })
 
-const remote = f.base?.startsWith('https://') ?? false
+const ROOTS = [process.cwd(), tmpdir()]
 const port = Number(f.port)
-const target = remote
-  ? (f.base as string).replace(/\/$/, '')
-  : (f.base ?? `http://127.0.0.1:${port}`).replace(/\/$/, '')
-const out = f.out as string
+if (!Number.isInteger(port) || port < 1 || port > 65535) {
+  throw new Error('--port must be an integer between 1 and 65535')
+}
+const base = parseBase(f.base ?? `http://127.0.0.1:${port}`)
+const remote = base.remote
+const target = base.url
+const out = resolveInsideRoots(f.out as string, ROOTS)
+const compareDir = f.compare ? resolveInsideRoots(f.compare, ROOTS) : null
 mkdirSync(out, { recursive: true })
 
 const budget = Number(f['budget-kb'])
-const proxy = remote ? null : startProxy(f.origin as string, port)
+const proxy = remote
+  ? null
+  : startProxy(parseProxyOrigin(f.origin as string), port)
+
+/** Path relative to the cwd, safe to print (no absolute host paths). */
+const show = (p: string) => relative(process.cwd(), p) || '.'
 
 async function warm(url: string) {
   for (let i = 0; i < 2; i++) {
@@ -55,11 +71,34 @@ async function warm(url: string) {
   }
 }
 
+const ENV_KEYS = [
+  'PATH',
+  'HOME',
+  'TMPDIR',
+  'USER',
+  'LANG',
+  'DISPLAY',
+  'XDG_RUNTIME_DIR',
+  'CHROME_PATH',
+]
+
+/** Environment for the child: only what lighthouse/Chrome need. */
+function minimalEnv(): Record<string, string> {
+  const env: Record<string, string> = {}
+  for (const key of ENV_KEYS) {
+    const value = process.env[key]
+    if (value !== undefined) env[key] = value
+  }
+  return env
+}
+
 function lighthouse(url: string, file: string): Promise<boolean> {
   return new Promise((resolve) => {
+    // Absolute runtime path (no PATH lookup for the command) + allowlisted env.
     const proc = spawn(
-      'bunx',
+      process.execPath,
       [
+        'x',
         'lighthouse@13',
         url,
         '--output=json',
@@ -67,7 +106,7 @@ function lighthouse(url: string, file: string): Promise<boolean> {
         '--chrome-flags=--headless=new --no-sandbox',
         '--quiet',
       ],
-      { stdio: 'ignore' }
+      { stdio: 'ignore', env: minimalEnv() }
     )
     proc.on('exit', (code) => resolve(code === 0))
     proc.on('error', () => resolve(false))
@@ -81,9 +120,10 @@ try {
     await warm(url)
     const runs: PageMetrics[] = []
     for (let i = 1; i <= Number(f.runs); i++) {
+      const safe = sanitizeName(name)
       const file = join(
         out,
-        Number(f.runs) > 1 ? `${name}.run${i}.json` : `${name}.json`
+        Number(f.runs) > 1 ? `${safe}.run${i}.json` : `${safe}.json`
       )
       if (!(await lighthouse(url, file))) {
         console.error(`${name} run ${i}: lighthouse failed`)
@@ -107,9 +147,11 @@ writeFileSync(
 writeFileSync(join(out, 'metrics.json'), JSON.stringify(rows, null, 2))
 console.log(formatLedger(f.label as string, rows, budget))
 
-if (f.compare) {
+if (compareDir) {
   const before: PageMetrics[] = JSON.parse(
-    readFileSync(join(f.compare, 'metrics.json'), 'utf8')
+    readFileSync(join(compareDir, 'metrics.json'), 'utf8')
   )
-  console.log(`\nCompare ${f.compare} > ${out}\n${formatCompare(before, rows)}`)
+  console.log(
+    `\nCompare ${show(compareDir)} > ${show(out)}\n${formatCompare(before, rows)}`
+  )
 }

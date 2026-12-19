@@ -67,6 +67,46 @@ export const computeProgressPercent = (
   )
 }
 
+type ProgressTarget = { bar: HTMLElement; episodeId: number }
+
+/** Rows for one anime: from the TTL cache, else fetched; `null` when unavailable or cancelled. */
+const loadRows = async (
+  malId: number,
+  fetcher: ProgressFetcher,
+  isCancelled: () => boolean
+): Promise<WatchProgressRow[] | null> => {
+  const cached = progressCache.get(malId)
+  if (cached && Date.now() < cached.expiresAt) return cached.rows
+  const response = await fetcher(
+    `${WATCH_PROGRESS_ENDPOINT}?animeId=${malId}`,
+    { credentials: 'same-origin' }
+  ).catch(() => null)
+  if (isCancelled() || !response?.ok) return null
+  const body: unknown = await response.json().catch(() => undefined)
+  if (isCancelled()) return null
+  const rows = readProgressRows(body)
+  progressCache.set(malId, {
+    rows,
+    expiresAt: Date.now() + PROGRESS_CACHE_TTL_MS,
+  })
+  return rows
+}
+
+/** Fills and reveals each connected bar that has a progress row. */
+const paintTargets = (targets: ProgressTarget[], rows: WatchProgressRow[]) => {
+  for (const { bar, episodeId } of targets) {
+    if (bar.isConnected === false) continue
+    const row = rows.find((item) => item.episodeId === episodeId)
+    const percent = row
+      ? computeProgressPercent(row.progressSeconds, row.durationSeconds)
+      : null
+    if (percent === null) continue
+    const fill = bar.querySelector<HTMLElement>('[data-episode-progress-fill]')
+    if (fill) fill.style.width = `${percent}%`
+    bar.hidden = false
+  }
+}
+
 /**
  * Hydrates `[data-episode-progress-bar]` elements for signed-in viewers.
  */
@@ -75,10 +115,7 @@ export const hydrateEpisodeProgress = async (
   isCancelled: () => boolean,
   fetcher: ProgressFetcher = browserFetch
 ): Promise<void> => {
-  const byAnime = new Map<
-    number,
-    Array<{ bar: HTMLElement; episodeId: number }>
-  >()
+  const byAnime = new Map<number, ProgressTarget[]>()
   for (const bar of bars) {
     const malId = Number(bar.dataset.malId)
     const episodeId = Number(bar.dataset.episodeId)
@@ -95,38 +132,8 @@ export const hydrateEpisodeProgress = async (
 
   await Promise.all(
     Array.from(byAnime.entries()).map(async ([malId, targets]) => {
-      const cached = progressCache.get(malId)
-      let rows: WatchProgressRow[]
-      if (cached && Date.now() < cached.expiresAt) {
-        rows = cached.rows
-      } else {
-        const response = await fetcher(
-          `${WATCH_PROGRESS_ENDPOINT}?animeId=${malId}`,
-          { credentials: 'same-origin' }
-        ).catch(() => null)
-        if (isCancelled() || !response?.ok) return
-        const body: unknown = await response.json().catch(() => undefined)
-        if (isCancelled()) return
-        rows = readProgressRows(body)
-        progressCache.set(malId, {
-          rows,
-          expiresAt: Date.now() + PROGRESS_CACHE_TTL_MS,
-        })
-      }
-
-      for (const { bar, episodeId } of targets) {
-        if (bar.isConnected === false) continue
-        const row = rows.find((item) => item.episodeId === episodeId)
-        const percent = row
-          ? computeProgressPercent(row.progressSeconds, row.durationSeconds)
-          : null
-        if (percent === null) continue
-        const fill = bar.querySelector<HTMLElement>(
-          '[data-episode-progress-fill]'
-        )
-        if (fill) fill.style.width = `${percent}%`
-        bar.hidden = false
-      }
+      const rows = await loadRows(malId, fetcher, isCancelled)
+      if (rows) paintTargets(targets, rows)
     })
   )
 }

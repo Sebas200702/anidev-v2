@@ -26,12 +26,13 @@ const RESULT_SELECTOR = '[data-try-result]'
 const COLOR_LIMIT = 100_000
 const COPY_RESET_MS = 1800
 
+const failureTone = (status: number): string =>
+  status >= 400 && status < 500
+    ? 'border-warning text-warning'
+    : 'border-danger text-danger'
+
 const statusTone = ({ status, ok }: TryResult): string =>
-  ok
-    ? 'border-success text-success'
-    : status >= 400 && status < 500
-      ? 'border-warning text-warning'
-      : 'border-danger text-danger'
+  ok ? 'border-success text-success' : failureTone(status)
 
 const kilobytes = (bytes: number): string =>
   bytes < 1024 ? `${bytes} B` : `${(bytes / 1024).toFixed(1)} kB`

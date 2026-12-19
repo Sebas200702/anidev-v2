@@ -207,6 +207,26 @@ export const initPreviewButtons = (): (() => void) => {
     }
   }
 
+  const endedTrackId = (
+    state: PreviewState,
+    prev: PreviewState
+  ): number | undefined => {
+    if (prev.musicId === undefined || !isSlotActive(prev.status)) return
+    const continues =
+      state.musicId === prev.musicId && isSlotActive(state.status)
+    return continues ? undefined : prev.musicId
+  }
+
+  const reprimeEndedTrack = (musicId: number): void => {
+    for (const button of buttonsForTrack(musicId)) {
+      const card = button.closest(CARD_SELECTOR)
+      if (card && (hoveredCards.has(card) || focusedCards.has(card))) {
+        primeButton(button)
+        return
+      }
+    }
+  }
+
   const onStoreChange = (state: PreviewState, prev: PreviewState): void => {
     const affected = new Set<number>()
     if (prev.musicId !== undefined) affected.add(prev.musicId)
@@ -219,21 +239,8 @@ export const initPreviewButtons = (): (() => void) => {
     }
 
     // Re-prime a track that just finished if pointer or focus is still on its card.
-    const endedId =
-      prev.musicId !== undefined &&
-      isSlotActive(prev.status) &&
-      !(state.musicId === prev.musicId && isSlotActive(state.status))
-        ? prev.musicId
-        : undefined
-    if (endedId !== undefined && !hasSaveData()) {
-      for (const button of buttonsForTrack(endedId)) {
-        const card = button.closest(CARD_SELECTOR)
-        if (card && (hoveredCards.has(card) || focusedCards.has(card))) {
-          primeButton(button)
-          break
-        }
-      }
-    }
+    const endedId = endedTrackId(state, prev)
+    if (endedId !== undefined && !hasSaveData()) reprimeEndedTrack(endedId)
   }
 
   document.addEventListener('click', onClick)

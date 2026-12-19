@@ -129,7 +129,7 @@ export const createPicker = ({
       list.setAttribute('aria-busy', 'true')
       try {
         list.append(renderGallery(lazyKind, await fetchGallery()))
-        list.removeAttribute('data-picker-lazy')
+        delete list.dataset.pickerLazy
       } catch {
         setText('error', GALLERY_FAILED)
       } finally {
@@ -146,9 +146,9 @@ export const createPicker = ({
       const option = select(current)
       find('title')?.focus({ preventScroll: true })
       option?.scrollIntoView({ block: 'center' })
-      if (!list?.hasAttribute('data-picker-lazy')) return
+      if (list?.dataset.pickerLazy === undefined) return
       void loadGallery()?.then(() => {
-        if (list.hasAttribute('data-picker-lazy')) return
+        if (list.dataset.pickerLazy !== undefined) return
         select(draft ?? current)?.scrollIntoView({ block: 'center' })
       })
     },

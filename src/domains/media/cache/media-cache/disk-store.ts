@@ -73,7 +73,7 @@ const scheduleTouch = (file: string): void => {
 
 /** Waits for any in-flight background LRU mtime refreshes (for tests). */
 export const waitForDiskTouch = async (): Promise<void> => {
-  await Promise.all([...pendingTouches])
+  await Promise.all(pendingTouches)
 }
 
 /** Writes via a unique temp name then `rename`, so readers see all or nothing. */

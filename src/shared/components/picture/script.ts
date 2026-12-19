@@ -31,7 +31,7 @@ export const FRESH_CLASS = 'is-fresh'
  */
 const blursIn = (image: HTMLImageElement) =>
   image.getAttribute('fetchpriority') !== 'high' &&
-  !image.hasAttribute('data-title-logo')
+  !('titleLogo' in image.dataset)
 
 const settle = (image: HTMLImageElement, failed: boolean, fresh = false) => {
   // A themed logo has a `<picture>` between the figure and the image.
