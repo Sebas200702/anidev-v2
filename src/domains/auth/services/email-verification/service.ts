@@ -19,7 +19,7 @@ const SECONDS_PER_MINUTE = 60
 type Account = Pick<User, 'id' | 'email' | 'emailVerified'>
 
 /** Better Auth codes after which the same code will never work. */
-const SPENT_CODES = ['OTP_EXPIRED', 'TOO_MANY_ATTEMPTS']
+const SPENT_CODES = new Set(['OTP_EXPIRED', 'TOO_MANY_ATTEMPTS'])
 
 const getBetterAuthCode = (error: unknown): string | undefined =>
   (error as { body?: { code?: string } }).body?.code
@@ -82,7 +82,7 @@ export const emailVerificationService = {
       await auth.api.verifyEmailOTP({ body: { email, otp: code } })
     } catch (error) {
       const reason = getBetterAuthCode(error)
-      if (reason && SPENT_CODES.includes(reason)) {
+      if (reason && SPENT_CODES.has(reason)) {
         await forgetSentCode(id)
         throw new ValidationError(
           ErrorCodes.VERIFICATION_CODE_EXPIRED,

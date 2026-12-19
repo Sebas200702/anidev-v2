@@ -43,17 +43,16 @@ export const initAuthArtwork = (): (() => void) | undefined => {
   )
   let isUserPaused = isMotionReduced()
 
+  const slideState = (position: number, next: number, previous: number) => {
+    if (position === next) return 'active'
+    return position === previous ? 'previous' : 'idle'
+  }
   const at = (index: number) => (index + slides.length) % slides.length
   const show = (index: number) => {
     const next = at(index)
     loadSlide(slides[next])
     for (const [position, slide] of slides.entries()) {
-      slide.dataset.state =
-        position === next
-          ? 'active'
-          : position === current
-            ? 'previous'
-            : 'idle'
+      slide.dataset.state = slideState(position, next, current)
       cards[position]?.toggleAttribute('hidden', position !== next)
       if (marks[position]) {
         marks[position].dataset.active = String(position === next)

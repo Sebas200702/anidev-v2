@@ -23,7 +23,20 @@ import type {
 /** Highest zxcvbn score. */
 const MAX_SCORE = 4
 
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+const EMAIL_PART = /^[^\s@]+$/
+
+/** One `@`, no whitespace, and a dot inside the domain (not at its ends). */
+const isEmail = (value: string): boolean => {
+  const [local, domain, ...rest] = value.split('@')
+  return (
+    rest.length === 0 &&
+    local !== undefined &&
+    domain !== undefined &&
+    EMAIL_PART.test(local) &&
+    EMAIL_PART.test(domain) &&
+    domain.slice(1, -1).includes('.')
+  )
+}
 
 /** Whether one field can be sent as it is. */
 export const isFieldValid = (
@@ -36,7 +49,7 @@ export const isFieldValid = (
     return value !== '' && value === values.password
   }
   if (name === 'name') return value.trim() !== ''
-  if (name === 'email') return EMAIL_PATTERN.test(value.trim())
+  if (name === 'email') return isEmail(value.trim())
   // Accounts older than the current rules sign in with what they have.
   return value.length >= (mode === 'register' ? PASSWORD_MIN_LENGTH : 1)
 }

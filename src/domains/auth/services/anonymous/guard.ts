@@ -12,8 +12,13 @@ import { env } from '@config/env'
 import { authForbidden } from '@shared/errors/auth-errors'
 
 /** User agents of crawlers, scrapers and scripted HTTP clients. */
-const NON_BROWSER_AGENT =
-  /bot|crawl|spider|slurp|scrapy|facebookexternalhit|embedly|headless|phantomjs|lighthouse|curl|wget|python-|httpclient|http-client|go-http|java\/|libwww|node-fetch|undici|axios|postman|insomnia/i
+const CRAWLER_AGENT =
+  /bot|crawl|spider|slurp|scrapy|facebookexternalhit|embedly|headless|phantomjs|lighthouse/i
+const SCRIPTED_CLIENT_AGENT =
+  /curl|wget|python-|httpclient|http-client|go-http|java\/|libwww|node-fetch|undici|axios|postman|insomnia/i
+
+const isNonBrowserAgent = (agent: string): boolean =>
+  CRAWLER_AGENT.test(agent) || SCRIPTED_CLIENT_AGENT.test(agent)
 
 const originOf = (value: string | null | undefined): string | null => {
   if (!value) return null
@@ -40,7 +45,7 @@ const isSameOrigin = (request: Request): boolean => {
  */
 export const assertBrowserRequest = (request: Request): void => {
   const agent = request.headers.get('user-agent')?.trim() ?? ''
-  if (!agent || NON_BROWSER_AGENT.test(agent) || !isSameOrigin(request)) {
+  if (!agent || isNonBrowserAgent(agent) || !isSameOrigin(request)) {
     throw authForbidden({ route: 'anonymous-sign-in' })
   }
 }

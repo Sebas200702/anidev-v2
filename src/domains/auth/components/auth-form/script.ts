@@ -19,7 +19,10 @@ import type { AuthFieldName, AuthMode, AuthValues } from './types'
 
 const readValues = (form: HTMLFormElement): AuthValues => {
   const data = new FormData(form)
-  const read = (name: AuthFieldName) => String(data.get(name) ?? '')
+  const read = (name: AuthFieldName) => {
+    const value = data.get(name)
+    return typeof value === 'string' ? value : ''
+  }
   return {
     name: read('name').trim(),
     email: read('email').trim(),
