@@ -33,7 +33,7 @@ interface Props {
   url: string
   /** Keep the page out of search results (documentation surfaces). */
   noIndex?: boolean
-  /** Full-screen pages (sign-in): no header, tab bar or footer. */
+  /** Full-screen pages (sign-in): no header, tab bar, footer or media shell. */
   isBare?: boolean
   /** With `noIndex`: still let crawlers follow links (`noindex, follow`). */
   shouldFollowLinks?: boolean
@@ -184,13 +184,12 @@ const social = resolveSocialMeta({
       </main>
       {!isBare && <Footer />}
     </div>
-    <MediaShell client:load transition:persist="media-shell" />
+    {!isBare && <MediaShell client:idle transition:persist="media-shell" />}
     <script>
       import { watchCardTitles } from '@anime/components/anime-card/titles'
       import { mountArtTint } from '@settings/components/art-tint/script'
       import { bindAccountHydration } from '@settings/utils/account-hydrate'
       import { startAccountSync } from '@settings/utils/account-sync'
-      import { openQueue } from '@player/components/QueueDrawer/open-queue'
       import '@player/services/guest-upload/register'
       import { initClientShell } from '@utils/client-session'
 
@@ -204,7 +203,11 @@ const social = resolveSocialMeta({
       // The phone queue peek (server card and live one) opens the drawer.
       document.addEventListener('click', (event) => {
         const target = event.target as Element | null
-        if (target?.closest('[data-queue-peek-open]')) openQueue()
+        if (target?.closest('[data-queue-peek-open]')) {
+          void import('@player/components/QueueDrawer/open-queue').then(
+            ({ openQueue }) => openQueue()
+          )
+        }
       })
     </script>
   </body>

@@ -4,9 +4,9 @@
  * @remarks
  * Auto-discovered by `@sentry/astro` (`sentryAstro` integration looks for
  * `sentry.client.config.ts` at the project root) and injected as a browser
- * script on every delivered page (`injectScript('page', …)`). Leaves
- * `tracesSampleRate` at `0` so the bundle only captures errors — no browser
- * tracing, replay, or profiling.
+ * script only when `PUBLIC_SENTRY_DSN` is set (gated in `astro.config.mjs`).
+ * Leaves `tracesSampleRate` at `0` so the bundle only captures errors — no
+ * browser tracing, replay, or profiling.
  *
  * Reads the DSN from `PUBLIC_SENTRY_DSN` (Vite only exposes `PUBLIC_`-prefixed
  * variables to the browser bundle) and no-ops entirely when it is unset, so the
@@ -25,7 +25,7 @@ const SENSITIVE_QUERY_PARAMS = /([?&])(token|code|state|key|email)=[^&#]*/gi
 const stripSensitiveQuery = (value: string) =>
   value.replace(SENSITIVE_QUERY_PARAMS, '$1$2=[redacted]')
 
-const dsn = import.meta.env.PUBLIC_SENTRY_DSN as string | undefined
+const dsn = (import.meta.env.PUBLIC_SENTRY_DSN as string | undefined)?.trim()
 
 if (dsn) {
   Sentry.init({

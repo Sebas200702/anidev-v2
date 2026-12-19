@@ -8,7 +8,6 @@
  * that is still loading never hides them.
  */
 import { AudioDockBar } from '@player/components/AudioDockBar'
-import { MusicVideoSurface } from '@player/components/MusicVideoSurface'
 import { useMusicSession } from '@player/engines/audio/session'
 import { TrailerDockBar } from '@player/components/TrailerDockBar'
 import { TrailerLinkPanel } from '@player/components/TrailerLinkPanel'
@@ -17,15 +16,16 @@ import type { DockLinks } from '@player/utils/dock-links'
 import type { RefObject } from 'react'
 import { createPortal } from 'react-dom'
 import {
+  ChapterArtwork,
   KaraokeSheet,
   LyricsStage,
   MangaDockBar,
   MangaMiniPage,
   MangaReader,
   MusicFullscreenBar,
+  MusicVideoSurface,
   TrailerFullscreenBar,
 } from './lazy-surfaces'
-import { ChapterArtwork } from '@player/components/MangaReader/ChapterArtwork'
 import type { DockRefs } from './use-dock'
 
 /** What every portal reads from the shell. */

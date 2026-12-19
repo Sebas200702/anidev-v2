@@ -82,15 +82,21 @@ describe('useNextChapterEnqueue', () => {
     })
   })
 
-  it('prefers the chapters of the reader session over the page seed', () => {
+  it('prefers the chapters of the reader session over the page seed', async () => {
     const session = [{ id: 9 }]
     m.sessionState = { chapters: session }
     renderHook(() => useNextChapterEnqueue('manga-7', [{ id: 1 }] as never))
+    await act(async () => {
+      await Promise.resolve()
+    })
     expect(m.pick.mock.calls.at(-1)?.[0].chapters).toBe(session)
   })
 
-  it('follows session chapter updates and unsubscribes on unmount', () => {
+  it('follows session chapter updates and unsubscribes on unmount', async () => {
     const { unmount } = renderHook(() => useNextChapterEnqueue('manga-7'))
+    await act(async () => {
+      await Promise.resolve()
+    })
     const updated = [{ id: 5 }]
     act(() => m.listener?.({ chapters: updated }))
     expect(m.pick.mock.calls.at(-1)?.[0].chapters).toBe(updated)
