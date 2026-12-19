@@ -57,6 +57,11 @@
     opacity 0.3s ease,
     color 0.3s ease;
 }
+/* Over a backdrop picture the lines get a soft dark halo for contrast. */
+[data-karaoke-stage][data-backdrop] .lyric-body {
+  text-shadow: 0 1px 10px
+    color-mix(in oklab, var(--color-surface) 70%, transparent);
+}
 .lyric-line[data-fullscreen] .lyric-body {
   transform-origin: center;
 }
@@ -131,12 +136,6 @@
   .karaoke-backdrop-img {
     animation: none;
   }
-}
-
-/* Over a backdrop picture the lines get a soft dark halo for contrast. */
-[data-karaoke-stage][data-backdrop] .lyric-body {
-  text-shadow: 0 1px 10px
-    color-mix(in oklab, var(--color-surface) 70%, transparent);
 }
 
 /* Dim lines are lifted toward white and fade less, so they stay legible

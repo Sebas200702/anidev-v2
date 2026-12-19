@@ -4,6 +4,7 @@
  * @module domains/manga/__tests__/services/manga-list-items-service
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import type { MangaDB, MangaFiltersParams } from '@manga/types'
 
 vi.mock('@config/env', () => ({
   env: { NODE_ENV: 'test', LOG_LEVEL: 'silent' },
@@ -14,7 +15,7 @@ vi.mock('@lib/cache/cache-primitives', () =>
   )
 )
 vi.mock('@manga/mappers/manga-mapper', () => ({
-  mapMangaCard: (work: any) => ({ malId: work.malId, card: true }),
+  mapMangaCard: (work: MangaDB) => ({ malId: work.malId, card: true }),
 }))
 
 const { getList, getCount } = vi.hoisted(() => ({
@@ -37,7 +38,7 @@ describe('mangaListService.getMangaListItems', () => {
   })
 
   it('never runs the count query', async () => {
-    await mangaListService.getMangaListItems({} as any)
+    await mangaListService.getMangaListItems({} as MangaFiltersParams)
 
     expect(getList).toHaveBeenCalledWith(
       expect.objectContaining({ parentalVariant: 'safe' })
@@ -46,14 +47,16 @@ describe('mangaListService.getMangaListItems', () => {
   })
 
   it('returns the same items as the full list path', async () => {
-    const full = await mangaListService.getMangaList({} as any)
-    const items = await mangaListService.getMangaListItems({} as any)
+    const full = await mangaListService.getMangaList({} as MangaFiltersParams)
+    const items = await mangaListService.getMangaListItems(
+      {} as MangaFiltersParams
+    )
 
     expect(items.value).toEqual(full.value.list)
   })
 
   it('uses its own cache key namespace', async () => {
-    await mangaListService.getMangaListItems({} as any)
+    await mangaListService.getMangaListItems({} as MangaFiltersParams)
 
     const keys = vi.mocked(cacheSet).mock.calls.map(([key]) => key)
     expect(keys).toEqual([
@@ -63,7 +66,7 @@ describe('mangaListService.getMangaListItems', () => {
   })
 
   it('keeps shelf pools for CacheTtl.Long (cold theme misses)', async () => {
-    await mangaListService.getMangaListItems({} as any)
+    await mangaListService.getMangaListItems({} as MangaFiltersParams)
 
     expect(cacheSet).toHaveBeenCalledWith(
       expect.stringMatching(/:items$/),

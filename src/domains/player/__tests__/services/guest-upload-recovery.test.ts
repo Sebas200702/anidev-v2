@@ -24,15 +24,6 @@ const realShell = () =>
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status })
 
-/** Stubs `POST /api/auth/anonymous` (the recovery's session creation). */
-const stubCreation = () => {
-  const creation = vi.fn(async () =>
-    json({ data: { user: { id: 'anon-2', isAnonymous: true } } })
-  )
-  vi.stubGlobal('fetch', creation)
-  return creation
-}
-
 beforeEach(() => {
   installMemoryStorage()
   clearCachedShell()

@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import type { MangaFilters } from '@manga/types'
 import { InfraError } from '@shared/errors/app-error'
 import {
   chainResolving,
@@ -37,7 +38,7 @@ describe('mangaListRepository', () => {
       page: 1,
       limit: 10,
       parentalVariant: 'full',
-    } as any)
+    } as MangaFilters)
     expect(Array.isArray(rows)).toBe(true)
   })
 
@@ -47,13 +48,16 @@ describe('mangaListRepository', () => {
       page: 1,
       limit: 10,
       parentalVariant: 'full',
-    } as any)
+    } as MangaFilters)
     expect(total).toBe(3)
   })
 
   it('counts with count(*), not count(distinct): no join duplicates rows', async () => {
     select.mockReturnValue(chainResolving([{ value: 3 }]))
-    await mangaListRepository.countMangaList({ page: 1, limit: 10 } as any)
+    await mangaListRepository.countMangaList({
+      page: 1,
+      limit: 10,
+    } as MangaFilters)
     const { PgDialect } = await import('drizzle-orm/pg-core')
     const rendered = new PgDialect().sqlToQuery(
       select.mock.calls[0]?.[0].value
@@ -64,11 +68,11 @@ describe('mangaListRepository', () => {
   it('wraps errors', async () => {
     select.mockImplementation(throwOnQuery)
     await expect(
-      mangaListRepository.getMangaList({ page: 1, limit: 10 } as any)
+      mangaListRepository.getMangaList({ page: 1, limit: 10 } as MangaFilters)
     ).rejects.toBeInstanceOf(InfraError)
     select.mockImplementation(throwOnQuery)
     await expect(
-      mangaListRepository.countMangaList({ page: 1, limit: 10 } as any)
+      mangaListRepository.countMangaList({ page: 1, limit: 10 } as MangaFilters)
     ).rejects.toBeInstanceOf(InfraError)
   })
 })

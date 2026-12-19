@@ -9,9 +9,13 @@
 :root[data-reduced-motion] *,
 :root[data-reduced-motion] *::before,
 :root[data-reduced-motion] *::after {
+  /* biome-ignore lint/complexity/noImportantStyles: reduced-motion must beat component and utility styles */
   scroll-behavior: auto !important;
+  /* biome-ignore lint/complexity/noImportantStyles: reduced-motion must beat component and utility styles */
   transition-duration: 0.01ms !important;
+  /* biome-ignore lint/complexity/noImportantStyles: reduced-motion must beat component and utility styles */
   animation-duration: 0.01ms !important;
+  /* biome-ignore lint/complexity/noImportantStyles: reduced-motion must beat component and utility styles */
   animation-iteration-count: 1 !important;
 }
 

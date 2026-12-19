@@ -83,8 +83,12 @@ const writeLocal = (userId: string | null = null) => {
     })
   )
 }
+const must = <T>(value: T | null | undefined): T => {
+  if (value == null) throw new Error('expected value to be present')
+  return value
+}
 const root = () =>
-  document.querySelector<HTMLElement>('[data-home-section="continue"]')!
+  must(document.querySelector<HTMLElement>('[data-home-section="continue"]'))
 const titles = (rail?: string) =>
   [
     ...root().querySelectorAll(
@@ -126,7 +130,7 @@ describe('hydrateContinue', () => {
       '/api/user/continue',
       expect.anything()
     )
-    const card = root().querySelector('[data-continue-rail="all"] a')!
+    const card = must(root().querySelector('[data-continue-rail="all"] a'))
     expect(card.getAttribute('href')).toBe('/anime/1/episode/3')
     expect(
       root()
@@ -198,7 +202,8 @@ describe('hydrateContinue', () => {
     expect(titles('manga')).toEqual(['manga 7'])
     expect(titles('all')).toEqual([])
     expect(
-      root().querySelector<HTMLElement>('[data-continue-rail="all"]')!.hidden
+      must(root().querySelector<HTMLElement>('[data-continue-rail="all"]'))
+        .hidden
     ).toBe(true)
   })
 
@@ -488,9 +493,9 @@ describe('episode thumbnail', () => {
       [anime(1, { thumbnailUrl: '/media/episode/101/thumbnail' })],
       [{ id: 'all', kinds: ['anime'] }]
     )
-    const image = root().querySelector<HTMLImageElement>(
-      '[data-continue-image]'
-    )!
+    const image = must(
+      root().querySelector<HTMLImageElement>('[data-continue-image]')
+    )
     expect(image.getAttribute('src')).toBe('/media/episode/101/thumbnail')
     image.dispatchEvent(new Event('error'))
     expect(image.getAttribute('src')).toBe('/poster/1')
@@ -502,9 +507,9 @@ describe('episode thumbnail', () => {
       [anime(1, { thumbnailUrl: '/poster/1' })],
       [{ id: 'all', kinds: ['anime'] }]
     )
-    const image = root().querySelector<HTMLImageElement>(
-      '[data-continue-image]'
-    )!
+    const image = must(
+      root().querySelector<HTMLImageElement>('[data-continue-image]')
+    )
     image.dispatchEvent(new Event('error'))
     expect(image.getAttribute('src')).toBe('/poster/1')
   })
@@ -551,9 +556,9 @@ describe('manga image', () => {
       [manga(2, { coverUrl: null })],
       [{ id: 'all', kinds: ['manga'] }]
     )
-    const image = root().querySelector<HTMLImageElement>(
-      '[data-continue-image]'
-    )!
+    const image = must(
+      root().querySelector<HTMLImageElement>('[data-continue-image]')
+    )
     expect(image.getAttribute('src')).toBe('/api/manga/2/page-thumb?page=6')
     image.dispatchEvent(new Event('error'))
     expect(image.getAttribute('src')).toBe('/media/manga/2/cover/large')

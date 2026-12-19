@@ -91,6 +91,7 @@ const init = (): void => {
       .querySelector<HTMLSelectElement>('[data-manga-language]')
       ?.addEventListener('change', (event) => {
         const lang = (event.target as HTMLSelectElement).value
+        // biome-ignore lint/suspicious/noDocumentCookie: Cookie Store API is not Baseline in every target browser
         document.cookie = `${MANGA_LANGUAGE_COOKIE}=${encodeURIComponent(lang)}; path=/; max-age=${MANGA_LANGUAGE_COOKIE_MAX_AGE}; samesite=lax`
         window.location.assign(`?lang=${encodeURIComponent(lang)}#chapters`)
       })

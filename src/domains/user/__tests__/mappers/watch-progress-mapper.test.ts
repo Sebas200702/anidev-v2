@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { mapWatchProgressEntry } from '@user/mappers/watch-progress'
+import type { WatchProgressRow } from '@user/repositories/watch-progress'
 
 describe('mapWatchProgressEntry', () => {
   it('maps row to api entry', () => {
@@ -12,7 +13,7 @@ describe('mapWatchProgressEntry', () => {
       completed: false,
       watchedAt: new Date('2020-01-02T00:00:00.000Z'),
       updatedAt: new Date('2020-01-02T00:00:00.000Z'),
-    } as any)
+    } as WatchProgressRow)
     expect(entry.animeId).toBe(2)
     expect(entry.episodeId).toBe(5)
     expect(entry.progressSeconds).toBe(100)

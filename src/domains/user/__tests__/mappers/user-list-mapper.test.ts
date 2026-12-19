@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { mapUserListEntry } from '@user/mappers/user-list'
+import type { UserListRow } from '@user/repositories/user-list'
 
 describe('mapUserListEntry', () => {
   it('maps row to api entry', () => {
@@ -12,7 +13,7 @@ describe('mapUserListEntry', () => {
       episodesWatched: 5,
       addedAt: new Date('2020-01-01T00:00:00.000Z'),
       updatedAt: new Date('2020-01-02T00:00:00.000Z'),
-    } as any)
+    } as UserListRow)
     expect(entry.animeId).toBe(1)
     expect(entry.status).toBe('watching')
     expect(entry.isFavorite).toBe(true)
