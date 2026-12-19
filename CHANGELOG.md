@@ -3,6 +3,18 @@
 Updated automatically on every release by `.github/workflows/deploy.yml`
 (`chore(release): vX.Y.Z` commit on `master`). Do not edit by hand.
 
+## [0.65.0](https://github.com/Sebas200702/anidev-v2/compare/v0.64.0...v0.65.0) (2026-12-19)
+
+### Features
+
+- **security:** add a hash-only report-only CSP and a CSP report endpoint ([7f78042](https://github.com/Sebas200702/anidev-v2/commit/7f780427d24711b8a59aa3c9321f07aa32cf4417))
+- **security:** externalize module scripts and hash Astro runtime scripts in the report-only CSP ([1d22319](https://github.com/Sebas200702/anidev-v2/commit/1d22319c4faec63e3fa52705272e5bbf621d5247))
+
+### Documentation
+
+- **odd:** record the CSP verification ([ec76b96](https://github.com/Sebas200702/anidev-v2/commit/ec76b96cad6757abdd7d1d3303344a48643610e8))
+- **odd:** track the CSP report-only feature ([ec81aca](https://github.com/Sebas200702/anidev-v2/commit/ec81aca7ba69f4ae191e4f9a1790cb22d9a2d896))
+
 ## [0.64.0](https://github.com/Sebas200702/anidev-v2/compare/v0.63.3...v0.64.0) (2026-12-18)
 
 ### Features
