@@ -1,13 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { MangaProgressStore } from '@player/engines/manga'
-
-const memoryStorage = (): Storage => {
-  const map = new Map<string, string>()
-  return {
-    getItem: (key) => map.get(key) ?? null,
-    setItem: (key, value) => void map.set(key, value),
-  } as Storage
-}
+import { memoryStorage } from '../../helpers/manga-fixtures'
 
 const ref = { mangaId: '13', chapterId: '42', language: 'en' }
 

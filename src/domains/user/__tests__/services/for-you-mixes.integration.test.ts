@@ -13,16 +13,16 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import type { Pool as PgPool, PoolClient } from 'pg'
 import {
   ADULT_TRACK,
-  FIXTURE_LOCK,
   UNPLAYABLE_TRACK,
   W_TRACKS,
   X_TRACKS,
   Z_TRACKS,
   addPlays,
-  cleanupFixture,
+  closeForYouFixture,
+  insertTestUser,
+  openForYouFixture,
   playHistory,
   range,
-  seedFixture,
   type FixtureArtists,
 } from './for-you-mixes-fixture'
 
@@ -38,10 +38,7 @@ describe.skipIf(!enabled)('for you mixes (integration)', () => {
 
   const newUser = async (label: string) => {
     const id = `t6e-${label}-${RUN}`
-    await pool.query(`INSERT INTO "user" (id, name, email) VALUES ($1,$1,$2)`, [
-      id,
-      `${id}@example.test`,
-    ])
+    await insertTestUser(pool, id)
     users.push(id)
     return id
   }
@@ -59,21 +56,12 @@ describe.skipIf(!enabled)('for you mixes (integration)', () => {
   }
 
   beforeAll(async () => {
-    await import('dotenv/config')
-    const { Pool } = await import('pg')
-    pool = new Pool({ connectionString: process.env.DATABASE_URL })
-    lock = await pool.connect()
-    await lock.query('SELECT pg_advisory_lock($1)', [FIXTURE_LOCK])
-    forYouService = (await import('@user/services/for-you')).forYouService
-    artists = await seedFixture(pool)
+    ;({ pool, lock, artists, forYouService } = await openForYouFixture())
   })
 
   afterAll(async () => {
     if (!pool) return
-    await cleanupFixture(pool, artists, users)
-    await lock?.query('SELECT pg_advisory_unlock($1)', [FIXTURE_LOCK])
-    lock?.release()
-    await pool.end()
+    await closeForYouFixture({ pool, lock, artists }, users)
   })
 
   it('builds every kind from one history, distinct, playable and non-adult', async () => {

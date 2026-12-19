@@ -3,32 +3,19 @@
  *
  * @module pages/api/user/__tests__/me-route
  */
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
+import { m } from './me-route-env'
+import { resetMeMocksEachTest } from './me-route-mocks'
 import { createUserRouteCaller } from './route-caller'
 
-vi.mock('@config/env', async () => ({
-  env: (await import('@shared/__tests__/helpers/test-env')).TEST_ENV,
-}))
-
-const { getLook, isEmailEnabled } = vi.hoisted(() => ({
-  getLook: vi.fn(),
-  isEmailEnabled: vi.fn(),
-}))
-
-vi.mock('@user/services/user-appearance', () => ({
-  userAppearanceService: { getLook },
-}))
-vi.mock('@lib/email', () => ({ isEmailEnabled }))
+await vi.hoisted(() => import('./me-route-env'))
+const { getLook, isEmailEnabled } = m
 
 const { GET } = await import('../me')
 
 const call = createUserRouteCaller('/api/user/me')
 
-beforeEach(() => {
-  vi.clearAllMocks()
-  getLook.mockResolvedValue({ themeCss: '', themeMode: undefined })
-  isEmailEnabled.mockReturnValue(false)
-})
+resetMeMocksEachTest(m, false)
 
 describe('GET /api/user/me', () => {
   it('returns data: null with 200 and private, no-store for anonymous callers', async () => {

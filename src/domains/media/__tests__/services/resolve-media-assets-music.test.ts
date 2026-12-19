@@ -8,43 +8,17 @@ import { DomainError } from '@shared/errors/app-error'
 import { MediaEntity, MediaSize, MediaType } from '@media/types/media-types'
 import { resolveMediaAssets } from '@media/services/resolve-media-assets'
 
-const animeGet = vi.fn()
-const characterGet = vi.fn()
-const staffGet = vi.fn()
-const episodeGet = vi.fn()
-const mangaGet = vi.fn()
-const resolveCoverUrl = vi.fn()
-const findFirstAnime = vi.fn()
-const getSources = vi.fn()
+const { h, factories } = await vi.hoisted(async () =>
+  (await import('@/test-utils/media-repo-mocks')).createMediaRepoKit()
+)
+const { animeGet, findFirstAnime, getSources, resolveCoverUrl } = h
 
-vi.mock('@media/repositories/anime-media', () => ({
-  animeMediaRepository: {
-    getMediaByEntityAndType: (args: unknown) => animeGet(args),
-  },
-}))
-vi.mock('@media/repositories/character-media', () => ({
-  characterMediaRepository: {
-    getMediaByEntityAndType: (args: unknown) => characterGet(args),
-  },
-}))
-vi.mock('@media/repositories/producer-media', () => ({
-  producerMediaRepository: { getMediaByEntityAndType: vi.fn() },
-}))
-vi.mock('@media/repositories/staff-media', () => ({
-  staffMediaRepository: {
-    getMediaByEntityAndType: (args: unknown) => staffGet(args),
-  },
-}))
-vi.mock('@media/repositories/episode-media', () => ({
-  episodeMediaRepository: {
-    getMediaByEntityAndType: (args: unknown) => episodeGet(args),
-  },
-}))
-vi.mock('@music/services/music-cover', () => ({
-  musicCoverService: {
-    resolveCoverUrl: (id: number) => resolveCoverUrl(id),
-  },
-}))
+vi.mock('@media/repositories/anime-media', () => factories.anime())
+vi.mock('@media/repositories/character-media', () => factories.character())
+vi.mock('@media/repositories/producer-media', () => factories.producer())
+vi.mock('@media/repositories/staff-media', () => factories.staff())
+vi.mock('@media/repositories/episode-media', () => factories.episode())
+vi.mock('@music/services/music-cover', () => factories.musicCover())
 vi.mock('@music/repositories/anime-music', () => ({
   animeMusicRepository: {
     findFirstAnimeByMusicIds: (ids: number[]) => findFirstAnime(ids),
@@ -53,11 +27,7 @@ vi.mock('@music/repositories/anime-music', () => ({
 vi.mock('@music/services/music-sources', () => ({
   musicSourceService: { getSources: (id: number) => getSources(id) },
 }))
-vi.mock('@media/repositories/manga-media', () => ({
-  mangaMediaRepository: {
-    getMediaByEntityAndType: (args: unknown) => mangaGet(args),
-  },
-}))
+vi.mock('@media/repositories/manga-media', () => factories.manga())
 
 describe('resolveMediaAssets', () => {
   beforeEach(() => {

@@ -4,23 +4,9 @@
  * @module pages/api/search/__tests__/search-route
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { search, searchCaller } from './helpers/search-route-env'
 
-vi.mock('@config/env', () => ({
-  env: {
-    NODE_ENV: 'test',
-    DATABASE_URL: 'postgres://test:test@localhost:5432/test',
-    REDIS_URL: 'redis://localhost:6379',
-    APP_BASE_URL: 'http://localhost:4321',
-    BETTER_AUTH_SECRET: 'test-secret-test-secret-test-secret-test-secret',
-    LOG_LEVEL: 'silent',
-  },
-}))
-
-const { search } = vi.hoisted(() => ({ search: vi.fn() }))
-vi.mock('@search/services/catalog-search', () => ({
-  catalogSearchService: { search },
-}))
-
+await vi.hoisted(() => import('./helpers/search-route-env'))
 const { GET } = await import('../index')
 
 const mangaCard = {
@@ -39,12 +25,7 @@ const mangaCard = {
   serialization: 'Young Animal',
 }
 
-const call = (qs: string) =>
-  GET({
-    request: new Request(`http://localhost/api/search${qs}`),
-    params: {},
-    locals: {},
-  } as never)
+const call = searchCaller(GET)
 
 describe('GET /api/search', () => {
   beforeEach(() => {

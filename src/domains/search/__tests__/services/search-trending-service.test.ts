@@ -7,15 +7,9 @@
  * mocked.
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { cacheGet, cacheSet } from '@/test-utils/cache-spies-env'
 
-vi.mock('@config/env', () => ({
-  env: { NODE_ENV: 'test', LOG_LEVEL: 'silent' },
-}))
-const { cacheGet, cacheSet } = vi.hoisted(() => ({
-  cacheGet: vi.fn(),
-  cacheSet: vi.fn(),
-}))
-vi.mock('@lib/cache/cache-primitives', () => ({ cacheGet, cacheSet }))
+await vi.hoisted(() => import('@/test-utils/cache-spies-env'))
 vi.mock('@utils/logger-util', () => ({
   logger: { warn: vi.fn(), error: vi.fn(), info: vi.fn() },
 }))

@@ -7,40 +7,21 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { MediaEntity, MediaSize, MediaType } from '@media/types/media-types'
 import { resolveMediaAssets } from '@media/services/resolve-media-assets'
 
-const animeGet = vi.fn()
-const characterGet = vi.fn()
-const staffGet = vi.fn()
-const episodeGet = vi.fn()
-const musicGet = vi.fn()
-const mangaGet = vi.fn()
-const volumeGet = vi.fn()
-const resolveCoverUrl = vi.fn()
+const { h, factories } = await vi.hoisted(async () =>
+  (await import('@/test-utils/media-repo-mocks')).createMediaRepoKit()
+)
+const {
+  animeGet,
+  characterGet,
+  staffGet,
+  episodeGet,
+  musicGet,
+  mangaGet,
+  volumeGet,
+} = h
 
 vi.mock('@music/services/music-sources', () => ({
   musicSourceService: { getSources: vi.fn(async () => []) },
-}))
-vi.mock('@media/repositories/anime-media', () => ({
-  animeMediaRepository: {
-    getMediaByEntityAndType: (args: unknown) => animeGet(args),
-  },
-}))
-vi.mock('@media/repositories/character-media', () => ({
-  characterMediaRepository: {
-    getMediaByEntityAndType: (args: unknown) => characterGet(args),
-  },
-}))
-vi.mock('@media/repositories/producer-media', () => ({
-  producerMediaRepository: { getMediaByEntityAndType: vi.fn() },
-}))
-vi.mock('@media/repositories/staff-media', () => ({
-  staffMediaRepository: {
-    getMediaByEntityAndType: (args: unknown) => staffGet(args),
-  },
-}))
-vi.mock('@media/repositories/episode-media', () => ({
-  episodeMediaRepository: {
-    getMediaByEntityAndType: (args: unknown) => episodeGet(args),
-  },
 }))
 vi.mock('@media/repositories/music-media', () => ({
   musicMediaRepository: {
@@ -50,17 +31,13 @@ vi.mock('@media/repositories/music-media', () => ({
 vi.mock('@music/repositories/anime-music', () => ({
   animeMusicRepository: { findFirstAnimeByMusicIds: vi.fn() },
 }))
-vi.mock('@music/services/music-cover', () => ({
-  musicCoverService: {
-    resolveCoverUrl: (id: number) => resolveCoverUrl(id),
-  },
-}))
-vi.mock('@media/repositories/manga-media', () => ({
-  mangaMediaRepository: {
-    getMediaByEntityAndType: (args: unknown) => mangaGet(args),
-    getVolumeCover: (id: number, volume: number) => volumeGet(id, volume),
-  },
-}))
+vi.mock('@media/repositories/manga-media', () => factories.manga())
+vi.mock('@music/services/music-cover', () => factories.musicCover())
+vi.mock('@media/repositories/episode-media', () => factories.episode())
+vi.mock('@media/repositories/staff-media', () => factories.staff())
+vi.mock('@media/repositories/producer-media', () => factories.producer())
+vi.mock('@media/repositories/character-media', () => factories.character())
+vi.mock('@media/repositories/anime-media', () => factories.anime())
 
 describe('resolveMediaAssets', () => {
   beforeEach(() => {

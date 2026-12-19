@@ -6,19 +6,7 @@
  */
 import { describe, expect, it } from 'vitest'
 import { makeBlock } from '@components/quick-search/preview/blocks'
-import type { PreviewSong } from '@utils/preview-facts'
-
-const work = { malId: 5, title: 'Bebop', imageUrl: '/media/anime/5' }
-const song: PreviewSong = {
-  id: 1,
-  title: 'Tank!',
-  typeCode: 'OP1',
-  animeTitle: null,
-  coverUrl: '/media/c',
-  audioUrl: '/a.mp3',
-}
-
-const text = (nodes: Node[]) => nodes.map((node) => node.textContent)
+import { song, text, work } from './quick-search-fixtures'
 
 describe('makeBlock (people and companies)', () => {
   it('renders character appearances and artist top songs', () => {

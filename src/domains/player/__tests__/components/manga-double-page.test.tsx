@@ -10,50 +10,21 @@ import { MangaReaderEngine } from '@player/engines/manga'
 import type { MangaSource } from '@player/manga-sources'
 import { createMangaSession } from '@player/services/manga-session'
 import type { MangaSession } from '@player/services/manga-session'
-import type { MangaItem } from '@player/types'
 import { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import type { Root } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import {
+  holder,
+  makeMangaItem,
+  stubReaderGlobals,
+} from '../helpers/manga-reader-env'
 
-const item: MangaItem = {
-  uid: 'u1',
-  resourceId: 'manga:en-1',
-  kind: 'manga',
-  title: 'Kaguya',
-  transition: { crossfadeSeconds: 0, autoAdvance: false },
-  payload: {
-    sourceId: 'fake',
-    mangaId: '1',
-    chapterId: 'en-1',
-    language: 'en',
-  },
-}
+const item = makeMangaItem('Kaguya', 'fake', 'en-1')
 
-const holder = vi.hoisted(() => ({ session: undefined as unknown }))
-
-vi.mock('@player/services/manga-session/singleton', () => ({
-  getMangaSession: () => holder.session,
-  mangaSource: {},
-}))
-vi.mock('@player/stores/use-player-store', () => ({
-  useCurrentItem: () => item,
-  usePlaybackStatus: () => 'playing',
-  usePlayerStore: (select: (s: unknown) => unknown) =>
-    select({
-      prefs: {
-        enhance: { enabled: false },
-        saving: { isSleepAllowed: true },
-      },
-    }),
-}))
-vi.mock(
-  '@player/components/MangaReader/use-element-size',
-  async (original) => ({
-    ...(await original<object>()),
-    useElementSize: () => ({ width: 600, height: 800 }),
-  })
-)
+await vi.hoisted(() => import('../helpers/manga-reader-env'))
+holder.item = item
+holder.size = { width: 600, height: 800 }
 
 /** Seven pages with no size known, like the live API source. */
 const source: MangaSource = {
@@ -106,28 +77,7 @@ const go = (step: 'next' | 'previous') =>
   act(async () => session.controls[step]())
 
 beforeEach(() => {
-  ;(
-    globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }
-  ).IS_REACT_ACT_ENVIRONMENT = true
-  vi.stubGlobal(
-    'IntersectionObserver',
-    class {
-      observe() {}
-      disconnect() {}
-      unobserve() {}
-    }
-  )
-  vi.stubGlobal(
-    'ResizeObserver',
-    class {
-      observe() {}
-      disconnect() {}
-      unobserve() {}
-    }
-  )
-  vi.spyOn(Element.prototype, 'animate').mockReturnValue({
-    cancel() {},
-  } as unknown as Animation)
+  stubReaderGlobals()
   host = document.createElement('div')
   document.body.append(host)
   root = createRoot(host)

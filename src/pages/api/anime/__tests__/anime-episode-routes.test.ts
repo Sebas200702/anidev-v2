@@ -8,6 +8,7 @@
  * and the 404 codes surfaced from domain errors.
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { buildSignedPlayback } from '@/test-utils/signed-playback-fixture'
 
 vi.mock('@config/env', () => ({
   env: {
@@ -152,41 +153,7 @@ describe('GET /api/anime/[malId]/episodes', () => {
 
 describe('GET /api/anime/[malId]/episodes/[number]', () => {
   it('returns the episode detail with signed playback sources and subtitles', async () => {
-    const hmac = 'a'.repeat(64)
-    const playback = {
-      sub: [
-        {
-          id: '42.sun.sub',
-          provider: 'sun',
-          serverName: 'VidSrc',
-          format: 'hls',
-          quality: '1080p',
-          priority: 10,
-          url: `/api/stream/42.sun.sub/1700086400/${hmac}`,
-          audioLanguage: 'ja',
-          subtitleType: 'softsub',
-          hardsubLanguage: null,
-          hasSubtitles: true,
-        },
-      ],
-      dub: [],
-      subtitles: [
-        {
-          id: 7,
-          language: 'en',
-          label: 'English',
-          url: `/api/stream/42.sun.sub/1700086400/${hmac}/vtt/zTlM7GtoUrCgk4IJEESVkQ`,
-        },
-      ],
-      languages: [
-        {
-          kind: 'sub',
-          language: 'en',
-          label: 'English',
-          sources: ['42.sun.sub'],
-        },
-      ],
-    }
+    const playback = buildSignedPlayback()
     getEpisode.mockResolvedValue({
       value: { ...item, synopsis: 'Tijuana.', playback },
       isStale: true,

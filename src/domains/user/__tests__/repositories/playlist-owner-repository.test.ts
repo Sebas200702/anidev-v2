@@ -3,42 +3,20 @@
  *
  * @module domains/user/__tests__/repositories/playlist-owner-repository
  */
-import {
-  chainResolving,
-  throwOnQuery,
-} from '@shared/__tests__/helpers/drizzle-mock'
+import { h } from '@/test-utils/db-queue-env'
+import { resetDbQueueEachTest } from '@/test-utils/db-queue-harness'
+import { describe, expect, it, vi } from 'vitest'
 import { InfraError } from '@shared/errors/app-error'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { throwOnQuery } from '@shared/__tests__/helpers/drizzle-mock'
 
-vi.mock('@config/env', () => ({
-  env: { NODE_ENV: 'test', LOG_LEVEL: 'silent' },
-}))
-
-const results: unknown[] = []
-const next = () => chainResolving(results.shift())
-const builders = vi.hoisted(() => ({
-  select: vi.fn(),
-  insert: vi.fn(),
-  update: vi.fn(),
-  delete: vi.fn(),
-}))
-const db = vi.hoisted(() => ({ ...builders, transaction: vi.fn() }))
-vi.mock('@db/client', () => ({ db }))
-vi.mock('@user/repositories/playlist/helpers', async (original) => ({
-  ...(await original<object>()),
-  lockUserPlaylists: vi.fn(),
-}))
+await vi.hoisted(() => import('../helpers/playlist-owner-env'))
+const { results, builders } = h
 
 const { playlistOwnerRepository: repo } = await import(
   '@user/repositories/playlist/owner'
 )
 
-beforeEach(() => {
-  results.length = 0
-  for (const fn of Object.values(builders))
-    fn.mockReset().mockImplementation(next)
-  db.transaction.mockReset().mockImplementation((cb) => cb(builders))
-})
+resetDbQueueEachTest(h)
 
 describe('reads', () => {
   it('lists the playlists of a user', async () => {

@@ -12,28 +12,9 @@
  * or on browser video codecs.
  */
 import { expect, type Page, type Route, test } from '@playwright/test'
+import { silentWav } from '../fixtures/episode-media'
 
 const DOCK = '/showcase?component=player-dock'
-
-/** One minute of 8-bit mono silence, enough for a stable media element. */
-const silentWav = () => {
-  const rate = 4000
-  const data = Buffer.alloc(rate * 60, 128)
-  const header = Buffer.alloc(44)
-  header.write('RIFF', 0)
-  header.writeUInt32LE(36 + data.length, 4)
-  header.write('WAVEfmt ', 8)
-  header.writeUInt32LE(16, 16)
-  header.writeUInt16LE(1, 20)
-  header.writeUInt16LE(1, 22)
-  header.writeUInt32LE(rate, 24)
-  header.writeUInt32LE(rate, 28)
-  header.writeUInt16LE(1, 32)
-  header.writeUInt16LE(8, 34)
-  header.write('data', 36)
-  header.writeUInt32LE(data.length, 40)
-  return Buffer.concat([header, data])
-}
 
 /** Answers like the media proxy: byte ranges, so the element can seek. */
 const serveWav = (wav: Buffer) => (route: Route) => {

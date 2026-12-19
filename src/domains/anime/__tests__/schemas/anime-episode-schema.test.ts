@@ -8,6 +8,10 @@
  */
 import { describe, expect, it } from 'vitest'
 import {
+  buildSignedPlayback,
+  VALID_HMAC,
+} from '@/test-utils/signed-playback-fixture'
+import {
   animeEpisodeDetailSchema,
   animeEpisodeItemSchema,
   getAnimeEpisodeSchema,
@@ -110,41 +114,8 @@ describe('episode payload schemas', () => {
   }
 
   const emptyPlayback = { sub: [], dub: [], subtitles: [], languages: [] }
-  const validHmac = 'a'.repeat(64)
-  const validPlayback = {
-    sub: [
-      {
-        id: '42.sun.sub',
-        provider: 'sun',
-        serverName: 'VidSrc',
-        format: 'hls',
-        quality: '1080p',
-        priority: 10,
-        url: `/api/stream/42.sun.sub/1700086400/${validHmac}`,
-        audioLanguage: 'ja',
-        subtitleType: 'softsub',
-        hardsubLanguage: null,
-        hasSubtitles: true,
-      },
-    ],
-    dub: [],
-    subtitles: [
-      {
-        id: 7,
-        language: 'en',
-        label: 'English',
-        url: `/api/stream/42.sun.sub/1700086400/${validHmac}/vtt/zTlM7GtoUrCgk4IJEESVkQ`,
-      },
-    ],
-    languages: [
-      {
-        kind: 'sub',
-        language: 'en',
-        label: 'English',
-        sources: ['42.sun.sub'],
-      },
-    ],
-  }
+  const validHmac = VALID_HMAC
+  const validPlayback = buildSignedPlayback()
 
   it('requires the image URL and its alt text', () => {
     const { imageUrl: _image, ...withoutImage } = base

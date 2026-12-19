@@ -14,13 +14,13 @@ import TrailerLinkPanelShowcase from '@player/components/TrailerLinkPanel/Traile
 import TrailerStageShowcase from '@player/components/TrailerStage/TrailerStageShowcase.astro'
 import type { ShowcaseEntry } from '@components/showcase'
 import { trailerItemFixture } from '../fixtures'
-
-const statusControl = {
-  name: 'status',
-  label: 'Status',
-  kind: 'select',
-  options: ['playing', 'paused', 'loading', 'error'],
-} as const
+import {
+  textControl,
+  numberControl,
+  booleanControl,
+  selectControl,
+  statusControl,
+} from './controls'
 
 /** Trailer dock, bar, stage and link field. */
 export const trailerShowcaseEntries: readonly ShowcaseEntry[] = [
@@ -33,11 +33,11 @@ export const trailerShowcaseEntries: readonly ShowcaseEntry[] = [
     component: PlayerDock,
     fixture: { item: trailerItemFixture },
     controls: [
-      { name: 'item.resourceId', label: 'Resource id', kind: 'text' },
-      { name: 'item.payload.youtubeId', label: 'YouTube id', kind: 'text' },
-      { name: 'item.title', label: 'Title', kind: 'text' },
-      { name: 'item.subtitle', label: 'Subtitle', kind: 'text' },
-      { name: 'item.artworkUrl', label: 'Artwork', kind: 'text' },
+      textControl('item.resourceId', 'Resource id'),
+      textControl('item.payload.youtubeId', 'YouTube id'),
+      textControl('item.title', 'Title'),
+      textControl('item.subtitle', 'Subtitle'),
+      textControl('item.artworkUrl', 'Artwork'),
     ],
     stageClass: 'max-w-5xl mt-0!',
   },
@@ -61,12 +61,12 @@ export const trailerShowcaseEntries: readonly ShowcaseEntry[] = [
       youtubeUrl: 'https://www.youtube.com/watch?v=tR8YH0G67Rk',
     },
     controls: [
-      { name: 'title', label: 'Title', kind: 'text' },
+      textControl('title', 'Title'),
       statusControl,
-      { name: 'position', label: 'Position (s)', kind: 'number' },
-      { name: 'summary', label: 'Summary', kind: 'text' },
-      { name: 'detail', label: 'Notice', kind: 'text' },
-      { name: 'isMuted', label: 'Muted', kind: 'boolean' },
+      numberControl('position', 'Position (s)'),
+      textControl('summary', 'Summary'),
+      textControl('detail', 'Notice'),
+      booleanControl('isMuted', 'Muted'),
     ],
     stageClass: 'max-w-3xl mt-0!',
   },
@@ -89,9 +89,9 @@ export const trailerShowcaseEntries: readonly ShowcaseEntry[] = [
     },
     controls: [
       statusControl,
-      { name: 'position', label: 'Position (s)', kind: 'number' },
-      { name: 'isMuted', label: 'Muted', kind: 'boolean' },
-      { name: 'isHidden', label: 'Faded out', kind: 'boolean' },
+      numberControl('position', 'Position (s)'),
+      booleanControl('isMuted', 'Muted'),
+      booleanControl('isHidden', 'Faded out'),
     ],
     stageClass: 'max-w-3xl',
   },
@@ -109,13 +109,8 @@ export const trailerShowcaseEntries: readonly ShowcaseEntry[] = [
       hasNext: true,
     },
     controls: [
-      {
-        name: 'state',
-        label: 'State',
-        kind: 'select',
-        options: ['play', 'loading', 'ended', 'error'],
-      },
-      { name: 'hasNext', label: 'Has next', kind: 'boolean' },
+      selectControl('state', 'State', ['play', 'loading', 'ended', 'error']),
+      booleanControl('hasNext', 'Has next'),
     ],
     stageClass: 'max-w-2xl',
   },
@@ -127,7 +122,7 @@ export const trailerShowcaseEntries: readonly ShowcaseEntry[] = [
       'Field that accepts any YouTube link (youtu.be, watch, Shorts, start time) with inline feedback and play or queue actions.',
     component: TrailerLinkPanelShowcase,
     fixture: { value: 'https://youtu.be/tR8YH0G67Rk?t=15' },
-    controls: [{ name: 'value', label: 'Pasted link', kind: 'text' }],
+    controls: [textControl('value', 'Pasted link')],
     stageClass: 'max-w-xl',
   },
 ]

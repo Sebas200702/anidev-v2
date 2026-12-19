@@ -4,26 +4,10 @@
  * @module domains/anime/__tests__/services/anime-list-items-service
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { listRepo } from '../helpers/anime-list-service-env'
 
-vi.mock('@config/env', () => ({
-  env: { NODE_ENV: 'test', LOG_LEVEL: 'silent' },
-}))
-vi.mock('@lib/cache/cache-primitives', () =>
-  import('@/test-utils/cache-store-mock').then((m) =>
-    m.missingCachePrimitives()
-  )
-)
-vi.mock('@anime/mappers/anime-filters', () => ({
-  mapAnimeFilters: (p: Record<string, unknown>) => ({ ...p, mapped: true }),
-}))
-
-const { getAnimeList, getAnimeListCount } = vi.hoisted(() => ({
-  getAnimeList: vi.fn(),
-  getAnimeListCount: vi.fn(),
-}))
-vi.mock('@anime/repositories/anime-list', () => ({
-  animeListRepository: { getAnimeList, getAnimeListCount },
-}))
+await vi.hoisted(() => import('../helpers/anime-list-service-env'))
+const { getAnimeList, getAnimeListCount } = listRepo
 vi.mock('@anime/mappers/anime-card', () => ({
   mapAnimeListToCards: ({ animeList }: { animeList: unknown[] }) =>
     animeList.map((a) => ({ card: a })),

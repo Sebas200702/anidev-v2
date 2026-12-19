@@ -8,54 +8,18 @@
  * artists, store links (Spotify first) and first anime grouped by music id. Follows the repo TDD/unit-test layout.
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { musicRepos } from '../helpers/music-list-service-env'
 
-vi.mock('@config/env', () => ({
-  env: {
-    NODE_ENV: 'test',
-    LOG_LEVEL: 'silent',
-    APP_BASE_URL: 'http://localhost',
-  },
-}))
-vi.mock('@lib/cache/cache-primitives', () =>
-  import('@/test-utils/cache-store-mock').then((m) =>
-    m.missingCachePrimitives()
-  )
-)
-vi.mock('@music/mappers/music-filters', () => ({
-  mapMusicListFilters: (p: unknown) => p,
-}))
-
+await vi.hoisted(() => import('../helpers/music-list-service-env'))
 const {
   getMusicList,
   getMusicListCount,
   findArtistsByMusicIds,
   findStreamsByMusicIds,
   findFirstAnimeByMusicIds,
-  mapCards,
-} = vi.hoisted(() => ({
-  getMusicList: vi.fn(),
-  getMusicListCount: vi.fn(),
-  findArtistsByMusicIds: vi.fn(),
-  findStreamsByMusicIds: vi.fn(),
-  findFirstAnimeByMusicIds: vi.fn(),
-  mapCards: vi.fn(),
-}))
+} = musicRepos
 
-vi.mock('@music/repositories/music-list', () => ({
-  musicListRepository: {
-    getMusicList: getMusicList,
-    getMusicListCount: getMusicListCount,
-  },
-}))
-vi.mock('@music/repositories/music-relation', () => ({
-  musicRelationRepository: { findArtistsByMusicIds },
-}))
-vi.mock('@music/repositories/music-stream', () => ({
-  musicStreamRepository: { findStreamsByMusicIds },
-}))
-vi.mock('@music/repositories/anime-music', () => ({
-  animeMusicRepository: { findFirstAnimeByMusicIds },
-}))
+const { mapCards } = vi.hoisted(() => ({ mapCards: vi.fn() }))
 vi.mock('@music/mappers/music-card', () => ({
   mapMusicListToCards: mapCards,
 }))

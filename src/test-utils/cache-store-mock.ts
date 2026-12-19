@@ -69,7 +69,7 @@ export const lifecycleCacheStore = () => buildCacheStore(lifecycle)
 
 /** Module fake for `@lib/cache/cache-primitives` where every read misses and every write succeeds. */
 export const missingCachePrimitives = () => ({
-  cacheGet: vi.fn(async () => null),
-  cacheSet: vi.fn(async () => undefined),
-  cacheDel: vi.fn(async () => undefined),
+  cacheGet: vi.fn(() => Promise.resolve(null)),
+  cacheSet: vi.fn(() => Promise.resolve(undefined)),
+  cacheDel: vi.fn(() => Promise.resolve(undefined)),
 })

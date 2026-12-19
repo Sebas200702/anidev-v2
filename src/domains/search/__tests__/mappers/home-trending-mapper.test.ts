@@ -15,13 +15,7 @@ import {
   mapStudioEntry,
 } from '@search/mappers/home-trending'
 import { describe, expect, it } from 'vitest'
-
-const works = [
-  { malId: 11, title: 'A' },
-  { malId: 12, title: 'B' },
-]
-const fieldOf = (entry: { fields: { key: string; value: string }[] }) =>
-  Object.fromEntries(entry.fields.map(({ key, value }) => [key, value]))
+import { fieldOf, works } from './home-trending-fixtures'
 
 describe('home trending mappers', () => {
   it('anime: season, score, banner and a synopsis without MAL credits', () => {

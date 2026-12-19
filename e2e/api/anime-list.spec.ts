@@ -4,17 +4,12 @@
  * @module e2e/api/anime-list
  */
 import { expect, test } from '@playwright/test'
+import { expectPaginatedEnvelope } from '../helpers/paginated-envelope'
 import { SEED_ANIME_MAL_ID, SEED_ANIME_QUERY } from '../fixtures/seed-data'
 
 test.describe('GET /api/anime', () => {
   test('returns a valid paginated envelope', async ({ request }) => {
-    const res = await request.get('/api/anime?page=1&limit=5')
-    expect(res.status()).toBe(200)
-
-    const body = await res.json()
-    expect(Array.isArray(body.data)).toBe(true)
-    expect(body.meta.page).toBe(1)
-    expect(typeof body.meta.total).toBe('number')
+    const body = await expectPaginatedEnvelope(request, '/api/anime')
     expect(typeof body.meta.hasNext).toBe('boolean')
   })
 

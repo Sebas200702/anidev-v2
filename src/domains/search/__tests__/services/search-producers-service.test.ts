@@ -3,18 +3,21 @@
  *
  * @module domains/search/__tests__/services/search-producers-service
  */
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
+import {
+  producersQuery,
+  resetProducersRepositoryEachTest,
+} from '../fixtures/search-producers-mocks'
 
 vi.mock('@config/env', () => ({
   env: { NODE_ENV: 'test', LOG_LEVEL: 'silent' },
 }))
 
-const repository = vi.hoisted(() => ({
-  getStudios: vi.fn(),
-  countStudios: vi.fn(),
-  getMagazines: vi.fn(),
-  countMagazines: vi.fn(),
-}))
+const repository = await vi.hoisted(async () =>
+  (
+    await import('../fixtures/search-producers-mocks')
+  ).createProducersRepositoryMock()
+)
 const cache = await vi.hoisted(() =>
   import('@/test-utils/cache-store-mock').then((m) => m.computeOnlyCacheStore())
 )
@@ -28,16 +31,10 @@ const { searchProducersService } = await import(
   '@search/services/search-producers'
 )
 
-const query = { query: 'pierrot', page: 1, limit: 10 }
+const query = producersQuery
 
 describe('searchProducersService', () => {
-  beforeEach(() => {
-    vi.clearAllMocks()
-    for (const list of [repository.getStudios, repository.getMagazines])
-      list.mockResolvedValue([])
-    for (const count of [repository.countStudios, repository.countMagazines])
-      count.mockResolvedValue(0)
-  })
+  resetProducersRepositoryEachTest(repository)
 
   it('returns a cached page of anime companies', async () => {
     const card = {

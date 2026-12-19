@@ -71,9 +71,9 @@ describe('animeFeatureService.getFeature', () => {
   it('keeps the single-block contract: undefined when the pool is empty', async () => {
     getPopularWithMedia.mockResolvedValue([])
 
-    expect(await animeFeatureService.getFeature('banner', () => 0)).toBe(
-      undefined
-    )
+    expect(
+      await animeFeatureService.getFeature('banner', () => 0)
+    ).toBeUndefined()
   })
 })
 
@@ -117,7 +117,7 @@ describe('animeFeatureService.getFeatures', () => {
 
     const { spotlight, banner } = await animeFeatureService.getFeatures(() => 0)
 
-    expect(spotlight).toBe(undefined)
+    expect(spotlight).toBeUndefined()
     expect(banner).toEqual({ malId: 1 })
   })
 })

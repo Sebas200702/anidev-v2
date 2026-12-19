@@ -4,17 +4,13 @@
  * @module domains/anime/__tests__/repositories/anime-parental-floor
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { select } from '@/test-utils/select-db-env'
 import {
   captureWhere,
   renderWhere,
 } from '@shared/__tests__/helpers/drizzle-capture'
 
-vi.mock('@config/env', () => ({
-  env: { NODE_ENV: 'test', LOG_LEVEL: 'silent' },
-}))
-
-const { select } = vi.hoisted(() => ({ select: vi.fn() }))
-vi.mock('@db/client', () => ({ db: { select } }))
+await vi.hoisted(() => import('@/test-utils/select-db-env'))
 
 const { animeRepository } = await import('@anime/repositories/anime')
 

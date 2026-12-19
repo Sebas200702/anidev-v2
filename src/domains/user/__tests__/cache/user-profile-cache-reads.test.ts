@@ -8,20 +8,8 @@
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-vi.mock('@config/env', () => ({
-  env: { NODE_ENV: 'test', REDIS_URL: 'redis://localhost:6379' },
-}))
-
-const { cacheGet, cacheSet, cacheDel } = vi.hoisted(() => ({
-  cacheGet: vi.fn(),
-  cacheSet: vi.fn(),
-  cacheDel: vi.fn(),
-}))
-vi.mock('@lib/cache/cache-primitives', () => ({
-  cacheGet,
-  cacheSet,
-  cacheDel,
-}))
+await vi.hoisted(() => import('@/test-utils/cache-spies-env'))
+import { cacheGet, cacheSet } from '@/test-utils/cache-spies-env'
 
 const { userProfileCache } = await import('@user/cache')
 

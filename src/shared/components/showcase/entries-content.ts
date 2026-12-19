@@ -33,7 +33,7 @@ import {
   IconShieldCheck,
   IconSparkles,
 } from '@tabler/icons-react'
-import type { ShowcaseEntry } from './types'
+import type { ShowcaseControl, ShowcaseEntry } from './types'
 
 const SECTIONS: readonly ContentSection[] = [
   {
@@ -63,6 +63,31 @@ const FAQ_ITEMS = [
 ]
 
 /** Content page layout, its block renderer, the FAQ accordion and the card. */
+/** Eyebrow, title, lede and kanji: the text props the hero-style components share. */
+const HERO_TEXT_CONTROLS: readonly ShowcaseControl[] = [
+  { name: 'eyebrow', label: 'Eyebrow', kind: 'text' },
+  { name: 'title', label: 'Title', kind: 'text' },
+  { name: 'lede', label: 'Lede', kind: 'text' },
+  { name: 'kanji', label: 'Japanese backdrop', kind: 'text' },
+]
+
+/** A decorative illustration entry: one `class` prop and a small preset. */
+const artEntry = (
+  slug: string,
+  title: string,
+  summary: string,
+  component: ShowcaseEntry['component']
+): ShowcaseEntry => ({
+  slug,
+  title,
+  owner: 'shared',
+  summary,
+  component,
+  fixture: { class: 'w-full max-w-md' },
+  controls: [{ name: 'class', label: 'Classes', kind: 'text' }],
+  presets: [{ label: 'small', values: { class: 'w-40' } }],
+})
+
 export const contentShowcaseEntries: readonly ShowcaseEntry[] = [
   {
     slug: 'content-page',
@@ -83,10 +108,7 @@ export const contentShowcaseEntries: readonly ShowcaseEntry[] = [
       numbered: true,
     },
     controls: [
-      { name: 'eyebrow', label: 'Eyebrow', kind: 'text' },
-      { name: 'title', label: 'Title', kind: 'text' },
-      { name: 'lede', label: 'Lede', kind: 'text' },
-      { name: 'kanji', label: 'Japanese backdrop', kind: 'text' },
+      ...HERO_TEXT_CONTROLS,
       { name: 'updated', label: 'Last updated', kind: 'text' },
       { name: 'footnote', label: 'Footnote', kind: 'text' },
       {
@@ -193,10 +215,7 @@ export const contentShowcaseEntries: readonly ShowcaseEntry[] = [
       meta: ['Last updated: December 16, 2026', '5 min read'],
     },
     controls: [
-      { name: 'eyebrow', label: 'Eyebrow', kind: 'text' },
-      { name: 'title', label: 'Title', kind: 'text' },
-      { name: 'lede', label: 'Lede', kind: 'text' },
-      { name: 'kanji', label: 'Japanese backdrop', kind: 'text' },
+      ...HERO_TEXT_CONTROLS,
       { name: 'meta', label: 'Meta chips', kind: 'json' },
     ],
     presets: [{ label: 'no meta', values: { meta: '[]' } }],
@@ -287,66 +306,42 @@ export const contentShowcaseEntries: readonly ShowcaseEntry[] = [
     controls: [{ name: 'items', label: 'Items', kind: 'json' }],
     presets: [],
   },
-  {
-    slug: 'faq-art',
-    title: 'FaqArt',
-    owner: 'shared',
-    summary: 'Hero illustration: question and answer bubbles with sparks.',
-    component: FaqArt,
-    fixture: { class: 'w-full max-w-md' },
-    controls: [{ name: 'class', label: 'Classes', kind: 'text' }],
-    presets: [{ label: 'small', values: { class: 'w-40' } }],
-  },
-  {
-    slug: 'contact-art',
-    title: 'ContactArt',
-    owner: 'shared',
-    summary: 'Hero illustration: envelope with signal arcs.',
-    component: ContactArt,
-    fixture: { class: 'w-full max-w-md' },
-    controls: [{ name: 'class', label: 'Classes', kind: 'text' }],
-    presets: [{ label: 'small', values: { class: 'w-40' } }],
-  },
-  {
-    slug: 'privacy-art',
-    title: 'PrivacyArt',
-    owner: 'shared',
-    summary: 'Hero illustration: shield and lock between two data cards.',
-    component: PrivacyArt,
-    fixture: { class: 'w-full max-w-md' },
-    controls: [{ name: 'class', label: 'Classes', kind: 'text' }],
-    presets: [{ label: 'small', values: { class: 'w-40' } }],
-  },
-  {
-    slug: 'terms-art',
-    title: 'TermsArt',
-    owner: 'shared',
-    summary: 'Hero illustration: document with checkmarks and a seal.',
-    component: TermsArt,
-    fixture: { class: 'w-full max-w-md' },
-    controls: [{ name: 'class', label: 'Classes', kind: 'text' }],
-    presets: [{ label: 'small', values: { class: 'w-40' } }],
-  },
-  {
-    slug: 'help-art',
-    title: 'HelpArt',
-    owner: 'shared',
-    summary: 'Small illustration: lifebuoy, for the help card.',
-    component: HelpArt,
-    fixture: { class: 'w-full max-w-md' },
-    controls: [{ name: 'class', label: 'Classes', kind: 'text' }],
-    presets: [{ label: 'small', values: { class: 'w-40' } }],
-  },
-  {
-    slug: 'expect-art',
-    title: 'ExpectArt',
-    owner: 'shared',
-    summary: 'Small illustration: clock and envelope.',
-    component: ExpectArt,
-    fixture: { class: 'w-full max-w-md' },
-    controls: [{ name: 'class', label: 'Classes', kind: 'text' }],
-    presets: [{ label: 'small', values: { class: 'w-40' } }],
-  },
+  artEntry(
+    'faq-art',
+    'FaqArt',
+    'Hero illustration: question and answer bubbles with sparks.',
+    FaqArt
+  ),
+  artEntry(
+    'contact-art',
+    'ContactArt',
+    'Hero illustration: envelope with signal arcs.',
+    ContactArt
+  ),
+  artEntry(
+    'privacy-art',
+    'PrivacyArt',
+    'Hero illustration: shield and lock between two data cards.',
+    PrivacyArt
+  ),
+  artEntry(
+    'terms-art',
+    'TermsArt',
+    'Hero illustration: document with checkmarks and a seal.',
+    TermsArt
+  ),
+  artEntry(
+    'help-art',
+    'HelpArt',
+    'Small illustration: lifebuoy, for the help card.',
+    HelpArt
+  ),
+  artEntry(
+    'expect-art',
+    'ExpectArt',
+    'Small illustration: clock and envelope.',
+    ExpectArt
+  ),
   {
     slug: 'section-title',
     title: 'SectionTitle',

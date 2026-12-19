@@ -4,20 +4,9 @@
  * @module domains/settings/__tests__/catalog/player-pages
  */
 import { findSettingsPage } from '@settings/catalog'
-import type { Setting } from '@settings/catalog'
 import { describe, expect, it } from 'vitest'
+import { labels, row, rowsOf } from './catalog-lookups'
 
-const rowsOf = (slug: string): Setting[] =>
-  findSettingsPage(slug)?.page.blocks.flatMap(({ settings }) => settings) ?? []
-const row = (slug: string, label: string) => {
-  const found = rowsOf(slug).find((item) => item.label === label)
-  if (!found) throw new Error(`${slug} has no row ${label}`)
-  return found
-}
-const labels = (setting: Setting) =>
-  'options' in setting.control
-    ? setting.control.options.map(({ label }) => label)
-    : []
 const blocks = (slug: string) =>
   findSettingsPage(slug)?.page.blocks.map((block) => [
     block.title,

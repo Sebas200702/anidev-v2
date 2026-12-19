@@ -1,47 +1,33 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
+import {
+  entry,
+  resetListImportMocks,
+} from '../../helpers/list-import-service-kit'
 
-const {
-  fetchAniListList,
-  fetchMalList,
-  findMissing,
-  importListEntries,
-  mockEnv,
-} = vi.hoisted(() => ({
-  fetchAniListList: vi.fn(),
-  fetchMalList: vi.fn(),
-  findMissing: vi.fn(),
-  importListEntries: vi.fn(),
-  mockEnv: { MAL_CLIENT_ID: 'client-id' as string | undefined },
-}))
+const m = await vi.hoisted(async () =>
+  (
+    await import('../../helpers/list-import-service-kit')
+  ).createListImportMocks()
+)
+const { fetchAniListList, fetchMalList, importListEntries } = m
 
-vi.mock('@config/env', () => ({ env: mockEnv }))
-vi.mock('@user/services/list-import/anilist-client', () => ({
-  fetchAniListList,
-}))
-vi.mock('@user/services/list-import/mal-client', () => ({ fetchMalList }))
-vi.mock('@user/repositories/catalog-ids', () => ({
-  catalogIdsRepository: { findMissing },
-}))
+vi.mock('@config/env', () => ({ env: m.mockEnv }))
 vi.mock('@user/repositories/list-import', () => ({
-  importListRepository: { importListEntries },
+  importListRepository: { importListEntries: m.importListEntries },
+}))
+vi.mock('@user/repositories/catalog-ids', () => ({
+  catalogIdsRepository: { findMissing: m.findMissing },
+}))
+vi.mock('@user/services/list-import/mal-client', () => ({
+  fetchMalList: m.fetchMalList,
+}))
+vi.mock('@user/services/list-import/anilist-client', () => ({
+  fetchAniListList: m.fetchAniListList,
 }))
 
 const { listImportService } = await import('@user/services/list-import')
 
-const entry = (malId: number | null, updatedAt = '2026-01-01T00:00:00Z') => ({
-  malId,
-  status: 'completed' as const,
-  score: 9,
-  episodesWatched: 12,
-  updatedAt: new Date(updatedAt),
-})
-
-beforeEach(() => {
-  vi.clearAllMocks()
-  mockEnv.MAL_CLIENT_ID = 'client-id'
-  findMissing.mockResolvedValue({ genres: [], studios: [], animes: [] })
-  importListEntries.mockResolvedValue({ created: 0, updated: 0 })
-})
+resetListImportMocks(m)
 
 describe('listImportService.importList summary and rows', () => {
   it('computes skipped as matched - created - updated and passes truncated through', async () => {

@@ -7,15 +7,13 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { InfraError } from '@shared/errors/app-error'
 import type { SQL } from 'drizzle-orm'
 
-vi.mock('@config/env', () => ({
-  env: {
-    NODE_ENV: 'test',
-    LOG_LEVEL: 'silent',
-    DATABASE_URL: 'postgres://test:test@localhost:5432/test',
-  },
-}))
+vi.mock('@config/env', async () =>
+  (await import('../fixtures/execute-db-mocks')).sqlTestEnvMock()
+)
 
-const { execute } = vi.hoisted(() => ({ execute: vi.fn() }))
+const { execute } = await vi.hoisted(async () =>
+  (await import('../fixtures/execute-db-mocks')).createExecuteHarness()
+)
 vi.mock('@db/client', () => ({ db: { execute } }))
 
 const {

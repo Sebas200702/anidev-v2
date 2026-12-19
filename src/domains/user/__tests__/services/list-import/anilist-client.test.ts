@@ -1,33 +1,11 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { fetchAniListList } from '@user/services/list-import/anilist-client'
 import { ImportUserNotFoundError } from '@user/errors'
 import { InfraError } from '@shared/errors/infra-error'
+import { entry, reply } from '../../helpers/anilist-fixtures'
+import { installFetchMock } from '../../helpers/fetch-mock'
 
-const fetchMock = vi.fn()
-
-const entry = (overrides: Record<string, unknown> = {}) => ({
-  status: 'CURRENT',
-  score: 8.5,
-  progress: 12,
-  updatedAt: 1_700_000_000,
-  media: { idMal: 1 },
-  ...overrides,
-})
-
-const reply = (lists: unknown[], status = 200) =>
-  new Response(JSON.stringify({ data: { MediaListCollection: { lists } } }), {
-    status,
-    headers: { 'content-type': 'application/json' },
-  })
-
-beforeEach(() => {
-  fetchMock.mockReset()
-  vi.stubGlobal('fetch', fetchMock)
-})
-
-afterEach(() => {
-  vi.unstubAllGlobals()
-})
+const fetchMock = installFetchMock()
 
 describe('fetchAniListList', () => {
   it('posts the MediaListCollection query for the username', async () => {

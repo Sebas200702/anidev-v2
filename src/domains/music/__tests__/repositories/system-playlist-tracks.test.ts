@@ -5,6 +5,7 @@
  * @module domains/music/__tests__/repositories/system-playlist-tracks
  */
 import { describe, expect, it, vi } from 'vitest'
+import { select } from '@/test-utils/select-db-env'
 import { InfraError } from '@shared/errors/app-error'
 import {
   chainRecording,
@@ -12,12 +13,7 @@ import {
   throwOnQuery,
 } from '@shared/__tests__/helpers/drizzle-mock'
 
-vi.mock('@config/env', () => ({
-  env: { NODE_ENV: 'test', LOG_LEVEL: 'silent' },
-}))
-
-const { select } = vi.hoisted(() => ({ select: vi.fn() }))
-vi.mock('@db/client', () => ({ db: { select } }))
+await vi.hoisted(() => import('@/test-utils/select-db-env'))
 
 const rowsOf = (count: number) =>
   Array.from({ length: count }, (_, index) => ({ id: index + 1 }))

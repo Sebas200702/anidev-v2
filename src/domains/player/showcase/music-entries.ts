@@ -9,6 +9,13 @@ import PreviewRingShowcase from '@player/components/PreviewButton/PreviewRingSho
 import type { ShowcaseEntry } from '@components/showcase'
 import { karaokeSheetFixture, musicFullscreenBarFixture } from '../fixtures'
 import { lyricsStageEntry } from './lyrics-stage-entry'
+import {
+  textControl,
+  numberControl,
+  jsonControl,
+  booleanControl,
+  selectControl,
+} from './controls'
 
 /** Lyric view and music tickets. */
 export const musicShowcaseEntries: readonly ShowcaseEntry[] = [
@@ -22,9 +29,9 @@ export const musicShowcaseEntries: readonly ShowcaseEntry[] = [
     component: KaraokeSheetShowcase,
     fixture: karaokeSheetFixture,
     controls: [
-      { name: 'title', label: 'Title', kind: 'text' },
-      { name: 'artist', label: 'Artist', kind: 'text' },
-      { name: 'lyrics', label: 'Lyric view', kind: 'json' },
+      textControl('title', 'Title'),
+      textControl('artist', 'Artist'),
+      jsonControl('lyrics', 'Lyric view'),
     ],
     stageClass: 'max-w-md',
   },
@@ -37,10 +44,10 @@ export const musicShowcaseEntries: readonly ShowcaseEntry[] = [
     component: MusicFullscreenBarShowcase,
     fixture: musicFullscreenBarFixture,
     controls: [
-      { name: 'isMuted', label: 'Muted', kind: 'boolean' },
-      { name: 'isHidden', label: 'Idle (hidden)', kind: 'boolean' },
-      { name: 'position', label: 'Position (s)', kind: 'number' },
-      { name: 'duration', label: 'Duration (s)', kind: 'number' },
+      booleanControl('isMuted', 'Muted'),
+      booleanControl('isHidden', 'Idle (hidden)'),
+      numberControl('position', 'Position (s)'),
+      numberControl('duration', 'Duration (s)'),
     ],
     stageClass: 'max-w-3xl',
   },
@@ -53,13 +60,14 @@ export const musicShowcaseEntries: readonly ShowcaseEntry[] = [
     component: PreviewRingShowcase,
     fixture: { status: 'playing', progress: 0.4 },
     controls: [
-      {
-        name: 'status',
-        label: 'Status',
-        kind: 'select',
-        options: ['idle', 'loading', 'playing', 'unavailable', 'error'],
-      },
-      { name: 'progress', label: 'Progress (0-1)', kind: 'number' },
+      selectControl('status', 'Status', [
+        'idle',
+        'loading',
+        'playing',
+        'unavailable',
+        'error',
+      ]),
+      numberControl('progress', 'Progress (0-1)'),
     ],
   },
 ]

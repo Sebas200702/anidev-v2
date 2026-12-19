@@ -22,13 +22,13 @@ import { surfaceShowcaseEntries } from './surface-entries'
 import { trailerShowcaseEntries } from './trailer-entries'
 import { pageShowcaseEntries } from './page-entries'
 import { volumeShowcaseEntries } from './volume-entries'
-
-const statusControl = {
-  name: 'status',
-  label: 'Status',
-  kind: 'select',
-  options: ['playing', 'paused', 'loading', 'error'],
-} as const
+import {
+  textControl,
+  numberControl,
+  booleanControl,
+  selectControl,
+  statusControl,
+} from './controls'
 
 /** Player dock, mini-player, docked audio bar, queue column and trailer surfaces. */
 export const playerShowcaseEntries: readonly ShowcaseEntry[] = [
@@ -41,11 +41,11 @@ export const playerShowcaseEntries: readonly ShowcaseEntry[] = [
     component: PlayerDock,
     fixture: { item: musicItemFixture },
     controls: [
-      { name: 'item.resourceId', label: 'Resource id', kind: 'text' },
-      { name: 'item.payload.musicId', label: 'Track id', kind: 'number' },
-      { name: 'item.title', label: 'Title', kind: 'text' },
-      { name: 'item.subtitle', label: 'Artist', kind: 'text' },
-      { name: 'item.artworkUrl', label: 'Artwork', kind: 'text' },
+      textControl('item.resourceId', 'Resource id'),
+      numberControl('item.payload.musicId', 'Track id'),
+      textControl('item.title', 'Title'),
+      textControl('item.subtitle', 'Artist'),
+      textControl('item.artworkUrl', 'Artwork'),
     ],
     stageClass: 'max-w-5xl mt-0!',
   },
@@ -68,12 +68,12 @@ export const playerShowcaseEntries: readonly ShowcaseEntry[] = [
       durationLabel: '03:42',
     },
     controls: [
-      { name: 'title', label: 'Title', kind: 'text' },
-      { name: 'subtitle', label: 'Artist', kind: 'text' },
-      { name: 'lyricLine', label: 'Lyric line', kind: 'text' },
+      textControl('title', 'Title'),
+      textControl('subtitle', 'Artist'),
+      textControl('lyricLine', 'Lyric line'),
       statusControl,
-      { name: 'progress', label: 'Progress (0-1)', kind: 'number' },
-      { name: 'width', label: 'Width (px, 240-560)', kind: 'number' },
+      numberControl('progress', 'Progress (0-1)'),
+      numberControl('width', 'Width (px, 240-560)'),
     ],
     stageClass: 'max-w-xl',
   },
@@ -98,14 +98,14 @@ export const playerShowcaseEntries: readonly ShowcaseEntry[] = [
       isMuted: false,
     },
     controls: [
-      { name: 'title', label: 'Title', kind: 'text' },
-      { name: 'summary', label: 'Summary', kind: 'text' },
-      { name: 'detail', label: 'Notice', kind: 'text' },
-      { name: 'isLyricsVisible', label: 'Lyrics on', kind: 'boolean' },
-      { name: 'artist', label: 'Artist', kind: 'text' },
+      textControl('title', 'Title'),
+      textControl('summary', 'Summary'),
+      textControl('detail', 'Notice'),
+      booleanControl('isLyricsVisible', 'Lyrics on'),
+      textControl('artist', 'Artist'),
       statusControl,
-      { name: 'position', label: 'Position (s)', kind: 'number' },
-      { name: 'isMuted', label: 'Muted', kind: 'boolean' },
+      numberControl('position', 'Position (s)'),
+      booleanControl('isMuted', 'Muted'),
     ],
     stageClass: 'max-w-3xl mt-0!',
   },
@@ -118,16 +118,11 @@ export const playerShowcaseEntries: readonly ShowcaseEntry[] = [
     component: QueueColumnShowcase,
     fixture: queueRowsFixture,
     controls: [
-      { name: 'summary', label: 'Summary', kind: 'text' },
-      { name: 'isShuffle', label: 'Shuffle', kind: 'boolean' },
-      {
-        name: 'repeat',
-        label: 'Repeat',
-        kind: 'select',
-        options: ['off', 'all', 'one'],
-      },
-      { name: 'crossfadeSeconds', label: 'Crossfade (s)', kind: 'number' },
-      { name: 'canCrossfade', label: 'Has music', kind: 'boolean' },
+      textControl('summary', 'Summary'),
+      booleanControl('isShuffle', 'Shuffle'),
+      selectControl('repeat', 'Repeat', ['off', 'all', 'one']),
+      numberControl('crossfadeSeconds', 'Crossfade (s)'),
+      booleanControl('canCrossfade', 'Has music'),
     ],
     stageClass: 'max-w-sm mt-0!',
   },
