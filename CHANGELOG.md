@@ -3,6 +3,16 @@
 Updated automatically on every release by `.github/workflows/deploy.yml`
 (`chore(release): vX.Y.Z` commit on `master`). Do not edit by hand.
 
+## [0.67.0](https://github.com/Sebas200702/anidev-v2/compare/v0.66.0...v0.67.0) (2026-12-19)
+
+### Features
+
+- **health:** expose the served release version ([80a26a6](https://github.com/Sebas200702/anidev-v2/commit/80a26a6e666cd5e0460852d6463d51f45f882571))
+
+### Bug Fixes
+
+- **cache:** purge cached HTML by tag after each deploy ([909ab02](https://github.com/Sebas200702/anidev-v2/commit/909ab024f7a1267a49eed476abf7a740892d5052))
+
 ## [0.66.0](https://github.com/Sebas200702/anidev-v2/compare/v0.65.0...v0.66.0) (2026-12-19)
 
 ### Features
