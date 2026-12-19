@@ -8,6 +8,7 @@ import type {
   ReceiverMedia,
   RemoteSnapshot,
 } from '@player/cast/types'
+import { CONTENT_TYPES } from '@player/cast/constants'
 import type { CastGlobals, RemotePlayerLike } from './sdk-types'
 
 type Change = 'time' | 'status' | 'ended'
@@ -28,6 +29,13 @@ const toLoadRequest = (globals: CastGlobals, media: ReceiverMedia) => {
   const { media: api, Image } = globals.chrome.cast
   const info = new api.MediaInfo(media.contentUrl, media.contentType)
   info.streamType = api.StreamType.BUFFERED
+  // Every HLS source muxes its segments (alternate audio renditions
+  // included) in MPEG-TS. Unset, the receiver reads the audio renditions as
+  // packed AAC, cannot demux them and goes idle before playing a segment.
+  if (media.contentType === CONTENT_TYPES.hls) {
+    info.hlsSegmentFormat = api.HlsSegmentFormat.TS
+    info.hlsVideoSegmentFormat = api.HlsVideoSegmentFormat.MPEG2_TS
+  }
   info.metadata = new api.GenericMediaMetadata()
   info.metadata.title = media.title
   info.metadata.subtitle = media.subtitle
