@@ -3,6 +3,46 @@
 Updated automatically on every release by `.github/workflows/deploy.yml`
 (`chore(release): vX.Y.Z` commit on `master`). Do not edit by hand.
 
+## [0.68.0](https://github.com/Sebas200702/anidev-v2/compare/v0.67.1...v0.68.0) (2026-12-19)
+
+### Features
+
+- **picture:** make Picture universal and drop raw img tags ([7d03d41](https://github.com/Sebas200702/anidev-v2/commit/7d03d4181aae38ac38ca757afc6704b306f42482))
+- **showcase:** redesign the playground on the docs layout and link it ([25e764f](https://github.com/Sebas200702/anidev-v2/commit/25e764f40bb12b1ee4254a81eeb03ba689837a5b))
+
+### Bug Fixes
+
+- **security:** harden CSP, client IP parsing and cache conventions ([79146dc](https://github.com/Sebas200702/anidev-v2/commit/79146dceb738c915d048c4a3a76c4f0ec66476c5))
+- resolve remaining SonarCloud issues and ban duplicate imports ([81239d5](https://github.com/Sebas200702/anidev-v2/commit/81239d559a511688bd62507ef92fea9c30829c7f))
+- resolve SonarCloud issues and enforce noNestedTernary ([21188b9](https://github.com/Sebas200702/anidev-v2/commit/21188b91295d0af9aaedc426510f2def0f26b2b0))
+- **api-docs:** stop aborting Try it requests on a late astro:page-load ([24e0eca](https://github.com/Sebas200702/anidev-v2/commit/24e0eca5d791cd48807dc7024fb6c25e3aa075d7))
+- **playback:** accept the edge-warm /full stream URL in the response schema ([dd5ccd0](https://github.com/Sebas200702/anidev-v2/commit/dd5ccd035f24136f56bbf64a6cbe5797ee240060))
+
+### Performance Improvements
+
+- **home:** load hidden dossier panels on demand and draw equalizers in CSS ([cc6e674](https://github.com/Sebas200702/anidev-v2/commit/cc6e674f6dcd99968dbd1c121fb36003a9f7b0ba))
+- **ui:** render repeated icons from the sprite and size responsive images ([278d6b5](https://github.com/Sebas200702/anidev-v2/commit/278d6b5f352da976c8d4ccbffd6c71c6cd75b68b))
+
+### Tests
+
+- **e2e:** restore the player specs after the showcase redesign ([78b8616](https://github.com/Sebas200702/anidev-v2/commit/78b86160928713aa8b9c25a046f3c1bad99e9b82))
+
+### Documentation
+
+- **agents:** document layers, naming, streaming props and aliases ([f707a00](https://github.com/Sebas200702/anidev-v2/commit/f707a00cfb74a97dc876c27a40025702ff4c85fe))
+- **showcase:** register missing components and guard coverage ([67558d2](https://github.com/Sebas200702/anidev-v2/commit/67558d260805486f4bac6349769a3336189be6a7))
+
+### Code Refactoring
+
+- **barrels:** import logic units through their barrels ([ce5f03b](https://github.com/Sebas200702/anidev-v2/commit/ce5f03b44891fcde93fe8678b3eab6ceb19d18aa))
+- **data-flow:** keep queries in repositories and mappers pure ([36d2800](https://github.com/Sebas200702/anidev-v2/commit/36d280005ebd4a45035a8711f5cd9e3ded83c9ca))
+- **imports:** replace relative imports with path aliases ([df9d04a](https://github.com/Sebas200702/anidev-v2/commit/df9d04a1e32acdd43bf4a13eb7d56cf741144ba0))
+- **layers:** move app shell out of shared ([89bf1ff](https://github.com/Sebas200702/anidev-v2/commit/89bf1ff308613d6a21c347ee74b980646ac32ddd))
+- **settings:** load the guest profile from a service, not a component ([4547707](https://github.com/Sebas200702/anidev-v2/commit/45477076d35b629abb2b042bef2bc833282e4014))
+- **ui:** name ad-hoc sizes and colors as design tokens ([e567400](https://github.com/Sebas200702/anidev-v2/commit/e56740015d70363fcb6bd125bae12e5b8c3fee4e))
+- split files over 150 lines by responsibility ([1997cab](https://github.com/Sebas200702/anidev-v2/commit/1997cab6c25d6026ef5e08b59d59174a4186633f))
+- use toSorted for chained sorts ([c56bdf1](https://github.com/Sebas200702/anidev-v2/commit/c56bdf15b0b2ec26374581827a9bb82e95da6c13))
+
 ## [0.67.1](https://github.com/Sebas200702/anidev-v2/compare/v0.67.0...v0.67.1) (2026-12-19)
 
 ### Bug Fixes
