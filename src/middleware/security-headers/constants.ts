@@ -8,4 +8,5 @@ export {
   CSP_DIRECTIVES,
   CSP_IMG_SOURCES,
   META_IGNORED_DIRECTIVE,
+  REPORTING_ENDPOINTS,
 } from '@config/security-headers'

@@ -10,16 +10,9 @@
  * out. `account` is `undefined` for a visitor and `null` when it could not be
  * read, which leaves the browser as it is.
  */
-import {
-  ACCOUNT_ELEMENT_ID,
-  OWNER_KEY,
-  SETTINGS_KEYS,
-  SYNC_MODE_KEY,
-  SYNCED_KEY,
-  THEME_CSS_KEY,
-  VISITOR_KEY,
-} from '@settings/constants'
+import { ACCOUNT_ELEMENT_ID } from '@settings/constants'
 import type { AccountSettings } from '@settings/schemas'
+import { SETTINGS_BOOT_NAMES as names } from './boot-names'
 import DiscoverMarks from './discover-marks.astro'
 import DisplayMarks from './display-marks.astro'
 
@@ -31,15 +24,6 @@ const { account } = Astro.props
 const isVisitor = account === undefined
 // `<` would let a value close the element.
 const json = JSON.stringify(account ?? null).replaceAll('<', '\\u003c')
-const names = {
-  keys: SETTINGS_KEYS,
-  owner: OWNER_KEY,
-  visitor: VISITOR_KEY,
-  synced: SYNCED_KEY,
-  mode: SYNC_MODE_KEY,
-  css: THEME_CSS_KEY,
-  element: ACCOUNT_ELEMENT_ID,
-}
 ---
 
 <DiscoverMarks />

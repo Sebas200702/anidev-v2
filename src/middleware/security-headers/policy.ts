@@ -8,7 +8,9 @@
  */
 export {
   buildContentSecurityPolicy,
+  buildReportOnlyContentSecurityPolicy,
   CONTENT_SECURITY_POLICY,
   getSentryOrigin,
   META_CONTENT_SECURITY_POLICY,
+  REPORT_ONLY_CONTENT_SECURITY_POLICY,
 } from '@config/security-headers'

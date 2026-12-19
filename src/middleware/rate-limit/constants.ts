@@ -64,3 +64,10 @@ export const VERIFY_EMAIL_PATH = '/api/auth/verify-email'
  */
 export const ANONYMOUS_SIGN_IN_RATE_LIMIT = 10
 export const ANONYMOUS_SIGN_IN_PATH = '/api/auth/anonymous'
+/**
+ * CSP violation reports (`rl:csp-report:<ip>`): one browser sends a burst per
+ * page view, apart from the general API budget.
+ */
+export const CSP_REPORT_RATE_LIMIT = 30
+/** Violation report: `POST /api/csp-report` (with or without trailing slash). */
+export const CSP_REPORT_ROUTE = /^\/api\/csp-report\/?$/
