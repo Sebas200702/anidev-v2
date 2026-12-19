@@ -16,6 +16,15 @@ interface CastSessionLike {
   getMediaSession(): { idleReason?: string | null } | null
   loadMedia(request: unknown): Promise<string | undefined>
   endSession(stopCasting: boolean): void
+  /** Raw receiver messages of a namespace (read by the debug log only). */
+  addMessageListener?(
+    namespace: string,
+    listener: (namespace: string, message: string) => void
+  ): void
+  removeMessageListener?(
+    namespace: string,
+    listener: (namespace: string, message: string) => void
+  ): void
 }
 
 /** `cast.framework.CastContext`. */

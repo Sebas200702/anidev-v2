@@ -10,6 +10,7 @@
 import { DEFAULT_RECEIVER_APP_ID } from '@player/cast/constants'
 import { buildReceiverMedia } from '@player/cast/receiver'
 import type { BackendHooks, CastBackend } from '@player/cast/types'
+import { castLog } from './debug-log'
 import { createGoogleControl } from './google-session'
 import { createSdkLoader } from './sdk-loader'
 import type { CastGlobals } from './sdk-types'
@@ -48,6 +49,7 @@ export const createGoogleCastBackend = (
     context.addEventListener(
       framework.CastContextEventType.CAST_STATE_CHANGED,
       ({ castState }) => {
+        castLog('cast state', castState)
         // Back to "not connected": the TV (or the user) ended the session.
         if (castState === framework.CastState.NOT_CONNECTED)
           hooks.onDisconnected()
@@ -74,6 +76,10 @@ export const createGoogleCastBackend = (
         const { globals, context } = await ready
         const failure = await context.requestSession()
         const session = context.getCurrentSession()
+        castLog('session', {
+          failure,
+          device: session?.getCastDevice().friendlyName,
+        })
         if (failure || !session) {
           hooks.onDisconnected()
           return undefined
@@ -89,6 +95,7 @@ export const createGoogleCastBackend = (
         hooks.onConnected(session.getCastDevice().friendlyName)
         return control
       } catch (error) {
+        castLog('start failed', String(error))
         hooks.onDisconnected()
         hooks.onAvailability('no')
         throw error
