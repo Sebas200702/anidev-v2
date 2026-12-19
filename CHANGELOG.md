@@ -3,6 +3,58 @@
 Updated automatically on every release by `.github/workflows/deploy.yml`
 (`chore(release): vX.Y.Z` commit on `master`). Do not edit by hand.
 
+## [0.66.0](https://github.com/Sebas200702/anidev-v2/compare/v0.65.0...v0.66.0) (2026-12-19)
+
+### Features
+
+- **ui:** blur-in freshly loaded images without an extra placeholder request ([ba62fc5](https://github.com/Sebas200702/anidev-v2/commit/ba62fc5bac41d0a41b0457148d3df8b05f2b8374))
+
+### Bug Fixes
+
+- **anime:** let hash links bypass the section nav click handler ([1c112d4](https://github.com/Sebas200702/anidev-v2/commit/1c112d4bdb7a02801da964dffe49eb70badf7d94))
+- **media:** keep full AVIF quality for small thumbnails to preserve color ([def9cf7](https://github.com/Sebas200702/anidev-v2/commit/def9cf768c572121705fe39b55c3c4a997b6589a))
+- **media:** never degrade small widths to originals, no-store degraded responses and deepen optimize queue ([b642bc2](https://github.com/Sebas200702/anidev-v2/commit/b642bc225649ca790052ee5d86dc13ce431fea4d))
+- **media:** retry handshake timeouts, honor Retry-After, and omit MAL Referer for animethemes ([cf94dec](https://github.com/Sebas200702/anidev-v2/commit/cf94dec13350d858f76b99c4333c0698a464f997))
+- **media,player:** lower AVIF quality, size queue/nav thumbnails and stop breadcrumb wrap CLS ([0a92ad8](https://github.com/Sebas200702/anidev-v2/commit/0a92ad8de26e1a950bdec7f96abf566cdd0f73ae))
+- **music:** deduplicate concurrent in-flight source resolves ([102e1aa](https://github.com/Sebas200702/anidev-v2/commit/102e1aa0f121d63c29327416b0477a2e4926f4e9))
+- **player:** auto-reload once on stale post-deploy chunk import errors ([36c8666](https://github.com/Sebas200702/anidev-v2/commit/36c8666491169a2c90abde9aef78095eba7b6efd))
+- **player:** hide docked queue button on desktop and open QueueDrawer on mobile ([df5d148](https://github.com/Sebas200702/anidev-v2/commit/df5d14853b55d6eab877ef3c254ea5337ae36991))
+- **security:** validate perf bench paths and origins, resolve Sonar code smells ([e200f1b](https://github.com/Sebas200702/anidev-v2/commit/e200f1b0e107f68f336f06b1be9ebad7b5628dab))
+
+### Performance Improvements
+
+- **cache,media:** add AVIF negotiation, parallel disk cache, memory media rate-limit, BFCache/edge HTML cache and client SWR ([5b5287d](https://github.com/Sebas200702/anidev-v2/commit/5b5287db20ad1aa4796cbe227a446776808a5e82))
+- **client:** defer MediaShell, fix lazy boundaries, strip client Zod, lazy quick-search and update perf skill ([2ee4bdc](https://github.com/Sebas200702/anidev-v2/commit/2ee4bdc3020195329cec898e5f2dd38cafcbc2c9))
+- **media:** serve WebP only and tune encoder effort and large-image quality ([961d9f4](https://github.com/Sebas200702/anidev-v2/commit/961d9f4432c544a548590b7a6204f636d14209a2))
+- **pages:** eager entity LCP, drop LQIP img, lazy carousel/profile gallery, cap dock SSR queue, SVG waveform and sprite icons ([78c9c78](https://github.com/Sebas200702/anidev-v2/commit/78c9c78c6f7a78452a9e00d38c8092207c22e80f))
+- **player:** import openQueue from leaf module to avoid pulling QueueDrawer barrel ([5a5afae](https://github.com/Sebas200702/anidev-v2/commit/5a5afae8bf3e77bda5b131390e6dd6f8ff614c05))
+- **ssr,css:** parallelize page loaders, cache popular genres, split route CSS and dedupe button styles ([a11eb48](https://github.com/Sebas200702/anidev-v2/commit/a11eb489282c5416b563bd129d1059e4c827b3a8))
+- **ui:** convert ScrollTop and 7 components to pure HTML/CSS and remove PreviewButton/TryIt React islands ([307513f](https://github.com/Sebas200702/anidev-v2/commit/307513fd8e693fb8f37f0edae95c6ea82a6b3c2f))
+
+### Tests
+
+- **cache:** share cache mocks and compact the frozen key table ([9c1e257](https://github.com/Sebas200702/anidev-v2/commit/9c1e257a3df5f638be6b05ede8207e09fe6b54ae))
+
+### Documentation
+
+- **odd:** close js-and-page-optimization log ([46a46ad](https://github.com/Sebas200702/anidev-v2/commit/46a46ad5233f2fcb945121789e1549a880ac8f63))
+- **odd:** record music-player-resilience tasks and commits ([1539746](https://github.com/Sebas200702/anidev-v2/commit/153974622e25e6d23f726252f823c20fe5f91856))
+- **odd:** track the cache and db wrappers feature ([754cd38](https://github.com/Sebas200702/anidev-v2/commit/754cd38619ba6ac1bb035db71fedf0b2798877f4))
+
+### Code Refactoring
+
+- **anime:** wrap anime repositories with wrapDb and freeze cache keys in a table test ([0cbc7d4](https://github.com/Sebas200702/anidev-v2/commit/0cbc7d4c04d9fc0268bf80958afaa7d00efb0dcf))
+- **cache:** add defineCache factory and migrate anime caches ([66672c4](https://github.com/Sebas200702/anidev-v2/commit/66672c40ec0c838e29e9534b31937c0d79566ffa))
+- **cache:** add schema and shouldCache options to defineCache and migrate search caches ([ed70c12](https://github.com/Sebas200702/anidev-v2/commit/ed70c12df6e923a4baa4077d19d2abc61d2ffd63))
+- **catalog:** move seo, producer and people caches to defineCache ([5e30a78](https://github.com/Sebas200702/anidev-v2/commit/5e30a78d91c4fc8a8a51a661b9bbe53db40bbb2c))
+- **db:** add wrapDb and use it in people repositories ([9ed1451](https://github.com/Sebas200702/anidev-v2/commit/9ed14513fa4c2f13aa68843859cbac9864e596fc))
+- **manga:** move manga caches to defineCache and repositories to wrapDb ([eb03f62](https://github.com/Sebas200702/anidev-v2/commit/eb03f62391b35663c10222728207c556365ed174))
+- **media:** wrap streaming and media repositories with wrapDb ([587fe4b](https://github.com/Sebas200702/anidev-v2/commit/587fe4b2e79a85ec97c28bf6695d8831d8c6149a))
+- **music:** move music caches to defineCache and repositories to wrapDb ([4cb8ea0](https://github.com/Sebas200702/anidev-v2/commit/4cb8ea0d51cca1e94c12c912803883b3a7df10c6))
+- **perf:** simplify bench proxy handler and dash trimming ([cbf7414](https://github.com/Sebas200702/anidev-v2/commit/cbf7414054161b2c167a0c02d046bfa41da7672b))
+- **user:** move user caches to defineCache and user and party repositories to wrapDb ([1d002a5](https://github.com/Sebas200702/anidev-v2/commit/1d002a58b58d16cdc138a41bb9c6e73098f04205))
+- **user:** wrap user list and watch progress reads with wrapDb ([350be69](https://github.com/Sebas200702/anidev-v2/commit/350be69943398ec7ab7749fce68f65d41336364c))
+
 ## [0.65.0](https://github.com/Sebas200702/anidev-v2/compare/v0.64.0...v0.65.0) (2026-12-19)
 
 ### Features
