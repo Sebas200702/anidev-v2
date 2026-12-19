@@ -23,12 +23,18 @@ export function resolveInsideRoots(
   )
 }
 
+/** Strips leading and trailing `-` in linear time. */
+function trimDashes(value: string): string {
+  let start = 0
+  let end = value.length
+  while (start < end && value[start] === '-') start++
+  while (end > start && value[end - 1] === '-') end--
+  return value.slice(start, end)
+}
+
 /** Lowercases and reduces a name to `[a-z0-9-]`; never returns empty. */
 export function sanitizeName(name: string): string {
-  const clean = name
-    .toLowerCase()
-    .replace(/[^a-z0-9-]+/g, '-')
-    .replace(/^-+|-+$/g, '')
+  const clean = trimDashes(name.toLowerCase().replace(/[^a-z0-9-]+/g, '-'))
   return clean || 'page'
 }
 

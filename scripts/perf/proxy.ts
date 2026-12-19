@@ -1,8 +1,9 @@
 /** Compressing reverse proxy: mimics Cloudflare's Brotli for local runs. */
-import { createServer } from 'node:http'
+import { createServer, type IncomingHttpHeaders } from 'node:http'
 import { Readable } from 'node:stream'
 import { brotliCompressSync, constants, gzipSync } from 'node:zlib'
 import {
+  type Encoding,
   isCompressible,
   pickEncoding,
   rewriteLocation,
@@ -22,16 +23,42 @@ function setHeaders(
   if (cookies.length) res.setHeader('set-cookie', cookies)
 }
 
+/** Copies request headers, dropping hop-specific ones (encoding, host). */
+function forwardHeaders(source: IncomingHttpHeaders): Headers {
+  const headers = new Headers()
+  for (const [k, v] of Object.entries(source)) {
+    if (k === 'accept-encoding' || k === 'host' || v === undefined) continue
+    headers.set(k, Array.isArray(v) ? v.join(', ') : v)
+  }
+  return headers
+}
+
+/** Whether the upstream response should be compressed by the proxy. */
+function shouldCompress(
+  method: string | undefined,
+  upstream: Response,
+  encoding: Encoding | null
+): encoding is Encoding {
+  if (!encoding || !upstream.body || method === 'HEAD') return false
+  if (upstream.headers.has('content-encoding')) return false
+  if (!isCompressible(upstream.headers.get('content-type'))) return false
+  return upstream.status !== 204 && upstream.status !== 304
+}
+
+function compressBody(raw: Buffer, encoding: Encoding): Buffer {
+  return encoding === 'br'
+    ? brotliCompressSync(raw, {
+        params: { [constants.BROTLI_PARAM_QUALITY]: 5 },
+      })
+    : gzipSync(raw, { level: 6 })
+}
+
 export function startProxy(rawOrigin: string, port: number) {
   const origin = parseProxyOrigin(rawOrigin)
   const proxyUrl = `http://127.0.0.1:${port}`
   const server = createServer(async (req, res) => {
     try {
-      const headers = new Headers()
-      for (const [k, v] of Object.entries(req.headers)) {
-        if (k === 'accept-encoding' || k === 'host' || v === undefined) continue
-        headers.set(k, Array.isArray(v) ? v.join(', ') : v)
-      }
+      const headers = forwardHeaders(req.headers)
       const hasBody = req.method !== 'GET' && req.method !== 'HEAD'
       const upstream = await fetch(buildUpstreamUrl(origin, req.url ?? '/'), {
         method: req.method,
@@ -48,14 +75,7 @@ export function startProxy(rawOrigin: string, port: number) {
       const encoding = pickEncoding(
         (req.headers['accept-encoding'] as string | undefined) ?? null
       )
-      const compress =
-        encoding &&
-        upstream.body &&
-        req.method !== 'HEAD' &&
-        !upstream.headers.has('content-encoding') &&
-        isCompressible(upstream.headers.get('content-type')) &&
-        upstream.status !== 204 &&
-        upstream.status !== 304
+      const compress = shouldCompress(req.method, upstream, encoding)
       if (!compress) {
         res.statusCode = upstream.status
         setHeaders(res, out)
@@ -64,12 +84,7 @@ export function startProxy(rawOrigin: string, port: number) {
         return
       }
       const raw = Buffer.from(await upstream.arrayBuffer())
-      const body =
-        encoding === 'br'
-          ? brotliCompressSync(raw, {
-              params: { [constants.BROTLI_PARAM_QUALITY]: 5 },
-            })
-          : gzipSync(raw, { level: 6 })
+      const body = compressBody(raw, encoding)
       res.statusCode = upstream.status
       setHeaders(res, transformHeaders(out, encoding))
       res.end(body)
