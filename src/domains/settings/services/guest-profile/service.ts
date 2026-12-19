@@ -1,7 +1,7 @@
 /**
  * Data of the profile page for somebody without an account.
  *
- * @module domains/settings/components/profile-panel/guest
+ * @module domains/settings/services/guest-profile/service
  * @remarks
  * The pictures of the gallery work without an account; the name and the
  * choice stay in this browser (`site.profile`).
@@ -10,7 +10,7 @@ import { pickDefaultImages } from '@user/mappers/profile-gallery'
 import { profileGalleryService } from '@user/services/profile-gallery'
 import { PLACEHOLDER_IMAGE } from '@user/services/onboarding/constants'
 import { logger } from '@utils/logger-util'
-import type { ProfilePanelProps } from './types'
+import type { ProfilePanelProps } from '@settings/components/profile-panel/types'
 
 /** The same suggestion for every visitor, so nothing here is personal. */
 const SEED = 'visitor'
