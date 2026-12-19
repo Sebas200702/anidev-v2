@@ -3,6 +3,15 @@
 Updated automatically on every release by `.github/workflows/deploy.yml`
 (`chore(release): vX.Y.Z` commit on `master`). Do not edit by hand.
 
+## [0.68.1](https://github.com/Sebas200702/anidev-v2/compare/v0.68.0...v0.68.1) (2026-12-19)
+
+### Bug Fixes
+
+- **api-docs:** handle Try it submits before the client router navigates ([7977db3](https://github.com/Sebas200702/anidev-v2/commit/7977db391d18abc2c227452f0b75b4dec6dd69bd)), closes [#302](https://github.com/Sebas200702/anidev-v2/issues/302) [#304](https://github.com/Sebas200702/anidev-v2/issues/304)
+- **cast:** declare MPEG-TS segments when casting HLS ([de5b4d2](https://github.com/Sebas200702/anidev-v2/commit/de5b4d2e696b8257ad68c2166bab2ef8b032279f))
+- **failover:** import the full-variant verifier through the streaming barrel ([bb264f8](https://github.com/Sebas200702/anidev-v2/commit/bb264f817adff03033fd2e4889969687b39fe697))
+- **failover:** report edge-warm mp4 failures with the full-variant signature ([8d85459](https://github.com/Sebas200702/anidev-v2/commit/8d85459d8830aeb1f077a34b6262a5ae032ddafe))
+
 ## [0.68.0](https://github.com/Sebas200702/anidev-v2/compare/v0.67.1...v0.68.0) (2026-12-19)
 
 ### Features
