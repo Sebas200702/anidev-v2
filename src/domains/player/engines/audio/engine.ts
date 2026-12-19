@@ -2,10 +2,10 @@
  * Music engine over an `<audio>` and a native `<video>` element.
  *
  * @module domains/player/engines/audio/engine
- * @remarks Plays `/media/music/{id}/audio` or `/video`. Elements attach once;
- * output goes through one `AudioContext` graph made on the first `play()`. The
- * coordinator crossfades two instances with `fadeTo` (sound and picture, see
- * `picture-fade.ts`); mode/version/resolution changes keep the position.
+ * @remarks Plays `/media/music/{id}/audio` or `/video` through one
+ * `AudioContext` graph made on the first `play()`. The coordinator crossfades
+ * two instances with `fadeTo`; a warm one is held (`warm-gate.ts`) until it
+ * plays. Mode/version/resolution changes keep the position.
  */
 import type { EngineLoadOptions, MusicItem } from '@player/types'
 import { musicCastTarget } from './cast-target'
@@ -22,6 +22,7 @@ import { createLoudnessTracker } from './loudness-tracker'
 import { createPictureFade } from './picture-fade'
 import { createPreloader } from './preloader'
 import { isActiveMusicControls, setMusicControls } from './session'
+import { createWarmGate } from './warm-gate'
 import type { AudioEngineDeps } from './engine-deps'
 import type { MusicEngine } from './types'
 
@@ -42,9 +43,7 @@ export const createAudioEngine = (deps: AudioEngineDeps = {}): MusicEngine => {
   })
   const picture = createPictureFade(elements)
   const preloader = createPreloader(deps.createAudio)
-  let volume = 1
-  let rate = 1
-  let isLoading = false
+  let [volume, rate, isLoading] = [1, 1, false]
   let item: MusicItem | undefined
 
   const changes = createEngineChanges({
@@ -55,7 +54,7 @@ export const createAudioEngine = (deps: AudioEngineDeps = {}): MusicEngine => {
     getItem: () => item,
     getRate: () => rate,
   })
-
+  const warm = createWarmGate(changes, () => setMusicControls(engine))
   const engine: MusicEngine = {
     kind: 'music',
     capabilities: MUSIC_CAPABILITIES,
@@ -78,9 +77,10 @@ export const createAudioEngine = (deps: AudioEngineDeps = {}): MusicEngine => {
         elements,
         changes,
         rate,
+        beforeRetry: hub.cancelRecovery,
       })
       element.load()
-      setMusicControls(engine)
+      if (!warm.isHeld) setMusicControls(engine)
       loudness.begin(target.payload.musicId, changes.getNormalize())
       try {
         await ready
@@ -91,6 +91,8 @@ export const createAudioEngine = (deps: AudioEngineDeps = {}): MusicEngine => {
       if (startAt) active.currentTime = startAt
       hub.emit({ type: 'ready' })
     },
+    hold: warm.hold,
+    publish: warm.publish,
     async play() {
       const active = elements.getActive()
       await graph.connect(active)

@@ -91,8 +91,11 @@ describe('music mode preference', () => {
     const loading = engine.load(musicItem, {
       signal: new AbortController().signal,
     })
-    video.emit('error')
-    await vi.advanceTimersByTimeAsync(0)
+    // The video is retried twice before the track gives up on it.
+    for (const wait of [700, 1900, 0]) {
+      video.emit('error')
+      await vi.advanceTimersByTimeAsync(wait)
+    }
     makeReady(audio)
     await loading
     expect(audio.src).toBe('/media/music/7/audio')

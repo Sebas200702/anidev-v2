@@ -29,6 +29,16 @@ export interface MusicChanges {
   begin(item: MusicItem): MusicSelection
   /** Settles the track in audio mode after its video could not load. */
   fallBackToAudio(): void
+  /** Keeps the session writes of a warm engine aside until `publish`. */
+  hold(): void
+  /** Applies the held session writes: the engine is now the audible one. */
+  publish(): void
+  /** Words a failed `mode` load into the session notice. */
+  reportFailure(
+    signal: AbortSignal,
+    mode: 'audio' | 'video',
+    url: string
+  ): Promise<void>
   /** Applies `next` over the current choice, keeping the position. */
   change(next: Partial<MusicSelection>): Promise<boolean>
   /** Switches version, keeping the resolution when that version has it. */

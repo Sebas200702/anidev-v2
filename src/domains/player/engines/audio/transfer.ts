@@ -23,13 +23,24 @@ export interface TransferOptions {
   signal: AbortSignal
   /** Called once `to` is ready, right before it takes over. */
   onSwap: () => void
+  /** Called when the hand-over fails after `onSwap`: `from` is active again. */
+  onRevert?: () => void
 }
 
 /** Drift between the two elements tolerated at the hand-over. */
 const CATCH_UP_SECONDS = 0.3
 
-const delay = (ms: number) =>
-  new Promise<void>((resolve) => setTimeout(resolve, ms))
+/** Resolves after `ms`, or at once when `signal` aborts. */
+const delay = (ms: number, signal: AbortSignal) =>
+  new Promise<void>((resolve) => {
+    const done = () => {
+      clearTimeout(timer)
+      signal.removeEventListener('abort', done)
+      resolve()
+    }
+    const timer = setTimeout(done, ms)
+    signal.addEventListener('abort', done)
+  })
 
 /** Loads `url` into `element` and waits until it can play. */
 export const loadSource = async (
@@ -41,17 +52,18 @@ export const loadSource = async (
   element.src = url
   // Seeking as soon as the metadata is known makes `canplay` fire at the
   // target, instead of at 0 followed by a second, slow seek.
-  if (position > 0)
-    element.addEventListener(
-      'loadedmetadata',
-      () => {
-        element.currentTime = position
-      },
-      { once: true }
-    )
+  const seek = () => {
+    element.currentTime = position
+  }
+  if (position > 0) element.addEventListener('loadedmetadata', seek)
   const ready = waitUntilReady(element, signal)
   element.load()
-  await ready
+  try {
+    await ready
+  } finally {
+    // A failed or aborted load must not seek the next track of this element.
+    element.removeEventListener('loadedmetadata', seek)
+  }
 }
 
 /**
@@ -68,6 +80,7 @@ export const transferPlayback = async ({
   rate,
   signal,
   onSwap,
+  onRevert,
 }: TransferOptions): Promise<void> => {
   const position = from.currentTime
   const wasPlaying = !from.paused
@@ -88,17 +101,26 @@ export const transferPlayback = async ({
     from.pause()
     return
   }
-  await graph.connect(to)
+  try {
+    await graph.connect(to)
+    graph.setChannel(to, 0)
+    await to.play()
+  } catch (error) {
+    // `from` never stopped: give it back its place instead of emptying the
+    // element that is now active.
+    to.pause()
+    graph.setChannel(from, 1)
+    onRevert?.()
+    throw error
+  }
   const seconds = MODE_CROSSFADE_MS / 1000
-  graph.setChannel(to, 0)
-  await to.play()
   // The video may have spent seconds buffering its first frames while the
   // audio kept playing: line up once more before the crossfade.
   if (Math.abs(to.currentTime - from.currentTime) > CATCH_UP_SECONDS)
     to.currentTime = from.currentTime
   graph.rampChannel(to, 1, seconds)
   graph.rampChannel(from, 0, seconds)
-  await delay(MODE_CROSSFADE_MS)
+  await delay(MODE_CROSSFADE_MS, signal)
   from.pause()
   graph.setChannel(from, 1)
 }

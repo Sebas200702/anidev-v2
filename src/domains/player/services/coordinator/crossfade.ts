@@ -15,6 +15,12 @@ import { fitFadeSeconds } from './preload'
 
 export type { CrossfaderDeps, Incoming } from './crossfade-types'
 
+/** Engines that load ahead without owning shared UI state (music). */
+interface Warmable {
+  hold?(): void
+  publish?(): void
+}
+
 /** Crossfade helper bound to one registry. */
 export interface Crossfader {
   /** `true` while an engine is still fading out. */
@@ -84,6 +90,7 @@ export const createCrossfader = ({
       const engine = await registry.spawn(upcoming.kind).catch(() => undefined)
       if (!engine) return undefined
       try {
+        ;(engine as Warmable).hold?.()
         const surface = getSurface()
         if (surface) engine.attach(surface)
         // Silent and hidden while it warms; the start fades both in.
@@ -104,6 +111,7 @@ export const createCrossfader = ({
         engine.destroy()
         return undefined
       }
+      ;(engine as Warmable).publish?.()
       const { position, duration } = outgoing.getSnapshot()
       const fade = shouldFadeOut
         ? fitFadeSeconds(seconds, position, duration)

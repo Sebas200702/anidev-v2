@@ -46,8 +46,9 @@ export const createLoadGuard = (parent: AbortSignal, ms: number) => {
 export const reportFailure = async (
   signal: AbortSignal,
   mode: 'audio' | 'video',
-  url: string
+  url: string,
+  patch: (change: { notice: MusicNotice }) => void = patchMusicSession
 ): Promise<void> => {
   const notice = await classifyFailure(mode, url)
-  if (!signal.aborted) patchMusicSession({ notice })
+  if (!signal.aborted) patch({ notice })
 }
