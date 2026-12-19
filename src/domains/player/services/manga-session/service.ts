@@ -20,7 +20,7 @@ import {
   savePrefs,
 } from './prefs'
 import { switchSessionLanguage } from './switch-language'
-import { createSessionStore } from './store'
+import { createSessionStore, EMPTY_CHAPTER } from './store'
 import type { MangaSessionControls, MangaSession } from './session-types'
 import type { MangaSessionDeps, MangaSessionState } from './types'
 
@@ -124,6 +124,8 @@ export const createMangaSession = (deps: MangaSessionDeps): MangaSession => {
     bind(target) {
       engine = target
       contextKey = ''
+      // A fresh engine has nothing loaded yet: never show the last chapter.
+      if (!target.getRef()) store.setState(EMPTY_CHAPTER)
       target.reading.setNarrow(store.getState().isNarrow)
       if (chosenReading) target.setReading(chosenReading)
       const stop = target.subscribe(sync)

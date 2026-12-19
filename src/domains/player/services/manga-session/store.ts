@@ -7,6 +7,22 @@ import { createStore } from 'zustand/vanilla'
 import { loadPrefs } from './prefs'
 import type { MangaSessionDeps, MangaSessionState } from './types'
 
+/** Chapter-bound state while the next chapter is still loading. */
+export const EMPTY_CHAPTER: Partial<MangaSessionState> = {
+  status: 'loading',
+  position: 0,
+  total: 0,
+  pages: [],
+  zoom: 1,
+  language: '',
+  languages: [],
+  languageNotice: null,
+  chapterNumber: null,
+  chapters: [],
+  previous: null,
+  next: null,
+}
+
 export const createSessionStore = (deps: MangaSessionDeps) =>
   createStore<MangaSessionState>()(() => ({
     status: 'idle',
