@@ -108,6 +108,10 @@ export const createMangaSession = (deps: MangaSessionDeps): MangaSession => {
       store.setState((s) => ({ isChromeVisible: !s.isChromeVisible })),
     setImmersive: (isImmersive) =>
       store.setState({ isImmersive, isChromeVisible: false, menu: null }),
+    setNarrow(isNarrow) {
+      engine?.reading.setNarrow(isNarrow)
+      store.setState({ isNarrow })
+    },
     toggleTray: () => store.setState((s) => ({ isTrayOpen: !s.isTrayOpen })),
   }
 
@@ -120,6 +124,7 @@ export const createMangaSession = (deps: MangaSessionDeps): MangaSession => {
     bind(target) {
       engine = target
       contextKey = ''
+      target.reading.setNarrow(store.getState().isNarrow)
       if (chosenReading) target.setReading(chosenReading)
       const stop = target.subscribe(sync)
       sync()

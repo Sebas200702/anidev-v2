@@ -63,6 +63,9 @@ export function ReadingView({ input }: Props) {
           <SettingsOption
             key={mode}
             label={MODE_LABELS[mode]}
+            hint={
+              mode === 'double' ? 'Single page on narrow screens' : undefined
+            }
             isChosen={mode === input.mode}
             onPick={() => input.onMode(mode)}
           />

@@ -14,6 +14,7 @@ import { defaultDirection, defaultMode } from './util'
 export class ReadingSettings {
   private current: ReadingState
   private isChosen = false
+  private isNarrow = false
 
   constructor(mangaType?: string) {
     const direction = defaultDirection(mangaType)
@@ -22,6 +23,18 @@ export class ReadingSettings {
 
   get state(): ReadingState {
     return { ...this.current }
+  }
+
+  /** Mode to lay out: double page collapses to single on a narrow screen. */
+  get effectiveMode(): ReadingMode {
+    return this.current.mode === 'double' && this.isNarrow
+      ? 'single'
+      : this.current.mode
+  }
+
+  /** Transient screen fact; never persisted with the chosen layout. */
+  setNarrow(isNarrow: boolean): void {
+    this.isNarrow = isNarrow
   }
 
   /** Re-seeds from the manga type unless the reader already chose a layout. */

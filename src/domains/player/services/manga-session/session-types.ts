@@ -32,6 +32,8 @@ export interface MangaSessionControls {
   toggleChrome(): void
   setImmersive(isImmersive: boolean): void
   toggleTray(): void
+  /** Reports a narrow portrait screen (collapses double page). */
+  setNarrow(isNarrow: boolean): void
 }
 
 /** A running session. */

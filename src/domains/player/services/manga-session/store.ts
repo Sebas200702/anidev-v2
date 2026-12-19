@@ -22,6 +22,7 @@ export const createSessionStore = (deps: MangaSessionDeps) =>
     previous: null,
     next: null,
     zoom: 1,
+    isNarrow: false,
     isChromeVisible: false,
     isImmersive: false,
     isTrayOpen: false,

@@ -44,6 +44,8 @@ export interface MangaSessionState {
   fit: FitMode
   /** Zoom multiplier over the fitted page (1 = fit). */
   zoom: number
+  /** Narrow portrait screen: double page renders as single (not persisted). */
+  isNarrow: boolean
   animation: PageAnimation
   visual: VisualSettings
   isChromeVisible: boolean
