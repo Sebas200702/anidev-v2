@@ -61,7 +61,6 @@ import { streamNotConfigured, streamSourceNotFound } from '../../errors'
 import type {
   EpisodePlayback,
   EpisodePlaybackSource,
-  EpisodePlaybackSubtitle,
   StreamPathParts,
   StreamProxyKind,
 } from '../../types/streaming-types'

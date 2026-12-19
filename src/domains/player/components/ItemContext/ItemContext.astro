@@ -18,7 +18,7 @@
 import { MediaPlaceholder } from '@components/media-placeholder'
 import Picture from '@components/picture/picture.astro'
 import { MetaList } from '@player/components/MetaList'
-import { toLqipUrl } from '@utils/media-variant'
+import { mediaWidthsUpTo, toLqipUrl } from '@utils/media-variant'
 import { getArtworkFrame, getItemDescription, getNavFallback } from './helpers'
 import NavCard from './NavCard.astro'
 import type { ItemContextProps as Props } from './types'
@@ -69,6 +69,8 @@ const canHydrateProgress = malId !== undefined && episodeId !== undefined
           imageStyles="size-full object-cover"
           width={frame.width}
           height={frame.height}
+          sizes={`${frame.width}px`}
+          widths={mediaWidthsUpTo(frame.width * 2)}
           alt=""
         />
       ) : (

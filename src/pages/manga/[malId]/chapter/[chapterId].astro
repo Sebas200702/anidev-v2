@@ -9,9 +9,11 @@
  * to the persistent shell (see `domains/player`), which resolves the pages
  * itself through `/api/manga`. Silent by design: a chapter nothing can serve
  * shows a quiet hint inside the reader, never an error page. Without JS the
- * dock keeps the cover and the plain navigation. The page is `noindex` and
- * `no-store` because the page URLs are signed. A numbered id (`n12`) is a
- * catalog chapter with no stored source yet: the page opens at once and the
+ * dock keeps the cover and the plain navigation. The page is `noindex`. Its
+ * HTML carries no signed URLs (only ids and `/media` artwork; the reader
+ * resolves signed page URLs client-side through `/api/manga`), so it sets no
+ * `Cache-Control` of its own and the normal middleware policy applies. A
+ * numbered id (`n12`) is a catalog chapter with no stored source yet: the page opens at once and the
  * reader finds the source, or says there is none.
  */
 import Base from '@layouts/base-layout.astro'
@@ -71,7 +73,6 @@ if (!isStored && !full) {
   return Astro.rewrite('/404')
 }
 const title = full?.value.title ?? 'Manga'
-Astro.response.headers.set('Cache-Control', 'private, no-store')
 
 const item = createMangaItem({
   malId,

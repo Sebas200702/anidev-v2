@@ -25,7 +25,9 @@ const shell = (isAnonymous?: boolean) =>
 const render = () => {
   document.body.innerHTML =
     '<aside data-anonymous-notice hidden><p>Create an account so you don\'t lose your data</p><a href="/register">Create account</a></aside>'
-  return document.querySelector<HTMLElement>('[data-anonymous-notice]')!
+  const notice = document.querySelector<HTMLElement>('[data-anonymous-notice]')
+  if (!notice) throw new Error('notice missing')
+  return notice
 }
 
 beforeEach(() => {

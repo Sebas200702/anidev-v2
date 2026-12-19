@@ -8,6 +8,12 @@ import type { OptimizeOptions } from '@media/utils/image/optimize-util'
 import type { SemanticMediaPath } from '@media/types/media-types'
 
 /**
+ * Format key segment. WebP carries a revision so bytes encoded with an older
+ * encoder tuning are recomputed instead of served from the disk cache.
+ */
+const formatTag = (format?: string): string => `${format ?? 'webp'}2`
+
+/**
  * Key tags of media types served through a variant pick, so images cached
  * before the pick (or a change to it) are recomputed.
  */
@@ -32,7 +38,7 @@ const PICK_TAGS: Readonly<Record<string, string>> = {
  *   { entityType: MediaEntity.ANIME, entityId: 5114, mediaType: MediaType.POSTER, mediaSize: MediaSize.LARGE },
  *   { width: 400, quality: 75, format: 'webp' }
  * )
- * // "optimized:anime:5114:poster:large:1:w400:q75:fwebp:s"
+ * // "optimized:anime:5114:poster:large:1:w400:q75:fwebp2:s"
  * ```
  */
 export const buildKey = (
@@ -40,7 +46,7 @@ export const buildKey = (
   options: OptimizeOptions
 ): string => {
   if (typeof params === 'string') {
-    return `optimized:url:${params}:w${options.width ?? 'auto'}:q${options.quality ?? 'auto'}:f${options.format ?? 'webp'}:s${options.source ?? ''}`
+    return `optimized:url:${params}:w${options.width ?? 'auto'}:q${options.quality ?? 'auto'}:f${formatTag(options.format)}:s${options.source ?? ''}`
   }
 
   const isPickedLogo =
@@ -48,7 +54,7 @@ export const buildKey = (
   const surface =
     isPickedLogo && options.surface ? `:on-${options.surface}` : ''
   const tag = `${PICK_TAGS[params.mediaType] ?? ''}${surface}`
-  return `optimized:${params.entityType}:${params.entityId}:${params.mediaType}:${params.mediaSize}:${params.mediaId ?? 1}:w${options.width ?? 'auto'}:q${options.quality ?? 'auto'}:f${options.format ?? 'webp'}:s${options.source ?? ''}${tag}`
+  return `optimized:${params.entityType}:${params.entityId}:${params.mediaType}:${params.mediaSize}:${params.mediaId ?? 1}:w${options.width ?? 'auto'}:q${options.quality ?? 'auto'}:f${formatTag(options.format)}:s${options.source ?? ''}${tag}`
 }
 
 /**

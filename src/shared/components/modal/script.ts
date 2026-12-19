@@ -2,27 +2,15 @@
  * Client behaviour of the shared {@link Modal}.
  *
  * @module shared/components/modal/script
+ * @remarks
+ * Page scroll-lock while a modal is open lives in CSS (`html:has(dialog[data-modal][open])`).
  */
 import { getModalAction, MODAL_SELECTOR } from './actions'
 
-const SCROLL_LOCK = 'overflow-hidden'
-
-/** Opens `dialog` as a modal and locks the page scroll behind it. */
+/** Opens `dialog` as a modal. */
 export const openModal = (dialog: HTMLDialogElement): void => {
   if (dialog.open) return
   dialog.showModal()
-  document.documentElement.classList.add(SCROLL_LOCK)
-}
-
-/** Unlocks the page once no modal is left open. */
-const onClose = (event: Event) => {
-  if (
-    !(event.target instanceof Element) ||
-    !event.target.matches(MODAL_SELECTOR)
-  )
-    return
-  if (!document.querySelector(`${MODAL_SELECTOR}[open]`))
-    document.documentElement.classList.remove(SCROLL_LOCK)
 }
 
 const onClick = (event: MouseEvent) => {
@@ -54,6 +42,4 @@ export const initModals = (): void => {
   isListening = true
   document.addEventListener('click', onClick)
   document.addEventListener('astro:before-swap', closeAll)
-  // `close` does not bubble: listen in the capture phase.
-  document.addEventListener('close', onClose, true)
 }

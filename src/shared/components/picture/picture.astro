@@ -1,24 +1,20 @@
 ---
 /**
- * Picture — LQIP blur-up image with explicit intrinsics.
+ * Picture — image with a hatch placeholder plate and explicit intrinsics.
  *
  * @module shared/components/picture
  * @remarks
- * Renders the small variant blurred underneath and hides it once the full
- * image loads (one delegated listener in `./script`, no island, no inline
- * handler per image). Under both sits the entity's hatch
- * placeholder plate (derived from `/media` URLs, small tier when `width` is
- * under 80px, or `placeholder`): it wipes
- * in while nothing has loaded, hides once the image loads (so transparent art
- * never shows it) and stays when the image fails. Settled layers leave the
- * render tree (`visibility: hidden`), so a loaded image paints once. Pass
- * `aspectRatio` or explicit `width`/`height` so the layout never shifts.
- * With `sizes`, a `/media` image also gets a `srcset` of resized copies so
- * the browser downloads only the pixels its slot draws. The blur layer shares
- * the main image's `loading` (lazy by default, eager for banners/LCP): an
- * eager blur on a long grid fires one `/media` request per card at once and
- * exhausts the per-IP media budget (429). The lazy blur still loads with the
- * lazy full copy, one viewport ahead of the scroll.
+ * Under the image sits the entity's hatch placeholder plate (`--plate`,
+ * derived from `/media` URLs, small tier when `width` is under 80px, or
+ * `placeholder`): it wipes in while nothing has loaded, hides once the image
+ * loads (one delegated listener in `./script`, no island, no inline handler
+ * per image; so transparent art never shows it) and stays when the image
+ * fails. There is no second blurred `<img>`: it cost an extra `/media`
+ * request and DOM node per image. `smallImageUrl` is still accepted so
+ * callers keep one signature, but it is not rendered. Pass `aspectRatio` or
+ * explicit `width`/`height` so the layout never shifts. With `sizes`, a
+ * `/media` image also gets a `srcset` of resized copies so the browser
+ * downloads only the pixels its slot draws.
  *
  * @example
  * ```astro
@@ -43,7 +39,6 @@ const {
   alt,
   isBanner,
   imageUrl: originalUrl,
-  smallImageUrl: originalSmallUrl,
   width,
   height,
   aspectRatio,
@@ -61,9 +56,7 @@ const {
 const themeMode = isTitleLogo ? Astro.locals.themeMode : undefined
 const toThemed = themeMode === 'light' ? toLightSurfaceUrl : (url: string) => url
 const imageUrl = toThemed(originalUrl)
-const smallImageUrl = toThemed(originalSmallUrl)
 
-const hasPlaceholder = smallImageUrl && smallImageUrl !== imageUrl
 const plateUrl =
   typeof placeholder === 'string'
     ? isMediaPlaceholderUrl(placeholder) ? placeholder : undefined
@@ -99,22 +92,6 @@ const imageHeight = height ?? (isBanner ? 1080 : undefined)
   style={styles.length > 0 ? styles.join('; ') : undefined}
   {...(hideOnError ? { [HIDE_ON_ERROR_ATTRIBUTE]: '' } : {})}
 >
-  {
-    hasPlaceholder && (
-      <img
-        class:list={[
-          'js-placeholder pointer-events-none absolute inset-0 h-full w-full blur-lg filter',
-          fit,
-        ]}
-        src={smallImageUrl}
-        alt=""
-        aria-hidden="true"
-        decoding="async"
-        fetchpriority="low"
-        loading={imageLoading}
-      />
-    )
-  }
   <Wrapper {...wrapperProps}>
     {lightSrcset && <source media="(prefers-color-scheme: light)" srcset={lightSrcset} sizes={sizes} />}
     <img

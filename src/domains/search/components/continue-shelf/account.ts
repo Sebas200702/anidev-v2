@@ -23,17 +23,32 @@ const isItem = (value: unknown): value is ContinueItem => {
   )
 }
 
+const ACCOUNT_CACHE_TTL_MS = 60_000
+
+let cachedAccount: { items: ContinueItem[]; expiresAt: number } | null = null
+
+/** Clears the in-memory account continue cache (tests / sign-out). */
+export const resetAccountCache = (): void => {
+  cachedAccount = null
+}
+
 /** `GET /api/user/continue`; any failure is an empty list. */
 export const fetchAccountItems = async (
   fetchImpl: ContinueFetch
 ): Promise<ContinueItem[]> => {
+  if (cachedAccount && Date.now() < cachedAccount.expiresAt) {
+    return cachedAccount.items
+  }
   try {
     const response = await fetchImpl(CONTINUE_ENDPOINT, {
       credentials: 'same-origin',
     })
     if (!response.ok) return []
     const body = (await response.json()) as { data?: unknown }
-    return Array.isArray(body.data) ? body.data.filter(isItem) : []
+    if (!Array.isArray(body.data)) return []
+    const items = body.data.filter(isItem)
+    cachedAccount = { items, expiresAt: Date.now() + ACCOUNT_CACHE_TTL_MS }
+    return items
   } catch {
     return []
   }

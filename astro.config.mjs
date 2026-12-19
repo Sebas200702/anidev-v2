@@ -60,11 +60,15 @@ export default defineConfig({
     react(),
     // Sentry/Rustrak: discovers sentry.server.config.ts and sentry.client.config.ts
     // at the project root. The server config is injected at SSR startup (init
-    // no-ops when SENTRY_DSN is unset); the client SDK is injected on every page
-    // and reports browser errors when PUBLIC_SENTRY_DSN is set (no-op otherwise).
+    // no-ops when SENTRY_DSN is unset); the client SDK is only enabled when
+    // PUBLIC_SENTRY_DSN is non-empty so builds without browser monitoring ship
+    // zero Sentry client bytes.
     // React islands can additionally use wrapReactComponentWithSentry for boundaries.
     sentryAstro({
-      enabled: { server: true, client: true },
+      enabled: {
+        server: true,
+        client: Boolean(process.env.PUBLIC_SENTRY_DSN?.trim()),
+      },
       // No sourcemap upload is configured; re-enable together with SENTRY_AUTH_TOKEN.
       sourceMapsUploadOptions: { enabled: false },
     }),

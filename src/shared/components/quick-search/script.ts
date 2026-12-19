@@ -31,7 +31,7 @@ const isTyping = (target: EventTarget | null) =>
   target instanceof HTMLElement &&
   (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))
 
-const open = (): void => {
+export const openQuickSearch = (): void => {
   const parts = getParts()
   if (!parts || parts.dialog.open) return
   restoreSearch(parts)
@@ -91,7 +91,7 @@ const onKeydown = (event: KeyboardEvent) => {
       !event.ctrlKey)
   if (isOpenShortcut && !parts.dialog.open) {
     event.preventDefault()
-    open()
+    openQuickSearch()
     return
   }
   if (!parts.dialog.open || event.target !== parts.input) return
@@ -109,7 +109,7 @@ const onKeydown = (event: KeyboardEvent) => {
 const onClick = (event: MouseEvent) => {
   const target = event.target as HTMLElement | null
   if (!target) return
-  if (target.closest('[data-quick-search-open]')) return open()
+  if (target.closest('[data-quick-search-open]')) return openQuickSearch()
   const parts = getParts()
   if (!parts?.dialog.open) return
   const play = target.closest<HTMLButtonElement>('[data-qs-play]')
@@ -141,8 +141,12 @@ const onInput = (event: Event) => {
   )
 }
 
+let isInitialized = false
+
 /** Wires the modal for the whole document lifetime. */
 export const initQuickSearch = (): void => {
+  if (isInitialized) return
+  isInitialized = true
   document.addEventListener('click', onClick)
   document.addEventListener('input', onInput)
   document.addEventListener('keydown', onKeydown)

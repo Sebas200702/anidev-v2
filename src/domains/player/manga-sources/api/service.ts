@@ -7,10 +7,6 @@
  * resolve to `[]`. While the server reports `pending` (it is still fetching
  * chapters), the list is asked again quietly a few times.
  */
-import {
-  mangaChaptersResponseSchema,
-  mangaPagesResponseSchema,
-} from '@manga/schemas/manga-chapters-schema'
 import { readPrefs } from '@player/services/persistence'
 import { isOnMobileData } from '@player/utils/connection'
 import { sizePageUrl } from '@player/utils/manga-page-size'
@@ -26,6 +22,7 @@ import {
   PENDING_MAX_RETRIES,
   PENDING_RETRY_DELAY_MS,
 } from './constants'
+import { parseMangaChaptersData, parseMangaPagesData } from './validators'
 
 /** Injectable collaborators, replaced in tests. */
 export interface ApiMangaSourceOptions {
@@ -88,9 +85,9 @@ export class ApiMangaSource implements MangaSource {
     const json = await this.getJson(
       `/api/manga/${ref.mangaId}/chapters/${ref.chapterId}/pages${query}`
     )
-    const parsed = mangaPagesResponseSchema.safeParse(json)
-    if (!parsed.success || !parsed.data.data) return []
-    const { chapter } = parsed.data.data
+    const data = parseMangaPagesData(json)
+    if (!data) return []
+    const { chapter } = data
     if (isNumbered && chapter) {
       this.storedRefs.set(`${ref.mangaId}:${ref.chapterId}`, {
         mangaId: ref.mangaId,
@@ -100,7 +97,7 @@ export class ApiMangaSource implements MangaSource {
     }
     const { manga: size } = readPrefs().saving
     const isMobile = isOnMobileData()
-    return [...parsed.data.data.pages]
+    return [...data.pages]
       .sort((a, b) => a.index - b.index)
       .map((page) => ({ ...page, url: sizePageUrl(page.url, size, isMobile) }))
   }
@@ -111,11 +108,8 @@ export class ApiMangaSource implements MangaSource {
 
   private async fetchChapters(url: string) {
     for (let attempt = 0; ; attempt += 1) {
-      const parsed = mangaChaptersResponseSchema.safeParse(
-        await this.getJson(url)
-      )
-      if (!parsed.success || !parsed.data.data) return null
-      const state = parsed.data.data
+      const state = parseMangaChaptersData(await this.getJson(url))
+      if (!state) return null
       if (!state.pending || attempt >= this.maxRetries) return state
       await this.sleep(this.retryDelayMs)
     }

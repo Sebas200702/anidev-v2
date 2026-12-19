@@ -204,14 +204,70 @@
   }
 }
 
+/* ── Scroll-top FAB — pure CSS scroll-driven reveal + reading progress
+   Driven by `#app`'s named scroll timeline (`--scrollApp`). Longhands are
+   kept separate with `animation-duration` left at its default (`auto`) so the
+   minifier does not merge them into a shorthand Chromium rejects. Browsers
+   without `scroll-timeline` keep `.scroll-top-fab` visible as a plain anchor. */
+.scroll-top-progress {
+  transform-origin: left;
+  transform: scaleX(0);
+}
+
+@keyframes scroll-top-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+    pointer-events: none;
+    visibility: hidden;
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+    visibility: visible;
+  }
+}
+
+@keyframes scroll-top-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@supports (animation-timeline: scroll()) {
+  .scroll-top-fab {
+    animation-name: scroll-top-reveal;
+    animation-timing-function: ease-out;
+    animation-fill-mode: both;
+    animation-timeline: --scrollApp;
+    animation-range: 400px 550px;
+  }
+
+  .scroll-top-progress {
+    animation-name: scroll-top-progress;
+    animation-timing-function: linear;
+    animation-fill-mode: both;
+    animation-timeline: --scrollApp;
+    animation-range: 0% 100%;
+  }
+}
+
 /* Respect users who prefer reduced motion (WCAG 2.3.3 / a11y) */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
+    /* biome-ignore lint/complexity/noImportantStyles: reduced-motion must beat component and utility styles */
     animation-duration: 0.01ms !important;
+    /* biome-ignore lint/complexity/noImportantStyles: reduced-motion must beat component and utility styles */
     animation-iteration-count: 1 !important;
+    /* biome-ignore lint/complexity/noImportantStyles: reduced-motion must beat component and utility styles */
     transition-duration: 0.01ms !important;
+    /* biome-ignore lint/complexity/noImportantStyles: reduced-motion must beat component and utility styles */
     scroll-behavior: auto !important;
   }
 }

@@ -45,6 +45,15 @@ if (resolution.kind === 'degraded') {
 
 const page = parsePage(Astro.url.searchParams.get('page'))
 const ok = resolution.kind === 'ok' ? resolution : undefined
+// Sections and the description links are independent: load them together.
+const descriptionLinksRequest =
+  ok && ok.tab === 'overview'
+    ? descriptionLinksService.resolve(
+        `character:${ok.profile.malId}`,
+        parseAbout(ok.profile.about).prose
+      )
+    : Promise.resolve({})
+descriptionLinksRequest.catch(() => undefined)
 const sections = ok
   ? await loadCharacterSections(ok.profile.malId, ok.tab, page)
   : undefined
@@ -55,13 +64,7 @@ if (ok && sections) {
     return Astro.redirect(buildCharacterHref(ok.profile, 'overview'), 302)
   }
 }
-const descriptionLinks =
-  ok && ok.tab === 'overview'
-    ? await descriptionLinksService.resolve(
-        `character:${ok.profile.malId}`,
-        parseAbout(ok.profile.about).prose
-      )
-    : {}
+const descriptionLinks = await descriptionLinksRequest
 const name = ok ? formatPersonName(ok.profile.name) : ''
 const url = ok ? new URL(buildCharacterHref(ok.profile, ok.tab), Astro.url).href : ''
 ---

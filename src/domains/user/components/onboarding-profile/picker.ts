@@ -3,11 +3,14 @@
  *
  * @module domains/user/components/onboarding-profile/picker
  */
+import type { ProfileImageKind } from '@user/utils/profile-image'
 import { isUploadable } from './helpers'
+import { fetchGallery, renderGallery } from './picker-gallery'
 import type { ImagePick } from './types'
 
 const UPLOAD_KEY = 'upload'
 const BAD_FILE = 'Use a JPG, PNG, WebP, AVIF or GIF under 5 MB.'
+const GALLERY_FAILED = 'We could not load the gallery. Close and try again.'
 
 interface PickerOptions {
   dialog: HTMLElement
@@ -35,10 +38,12 @@ export const createPicker = ({
 }: PickerOptions): Picker => {
   const find = <T extends HTMLElement>(name: string) =>
     dialog.querySelector<T>(`[data-picker-${name}]`)
-  const options = [
+  const getOptions = () => [
     ...dialog.querySelectorAll<HTMLElement>('[data-picker-option]'),
   ]
   const list = find('list')
+  const lazyKind = list?.dataset.pickerLazy as ProfileImageKind | undefined
+  let gallery: Promise<void> | undefined
   const preview = find<HTMLImageElement>('current')
   let draft: ImagePick | undefined
   let objectUrl: string | undefined
@@ -51,6 +56,7 @@ export const createPicker = ({
   const select = (pick: ImagePick) => {
     draft = pick
     // A saved image has no key, but it may come from the gallery.
+    const options = getOptions()
     const option = options.find(({ dataset }) =>
       pick.file ? dataset.pickerOption === UPLOAD_KEY : dataset.src === pick.src
     )
@@ -116,12 +122,35 @@ export const createPicker = ({
     { signal }
   )
 
+  /** Builds the options the first time the picker opens; retries after a failure. */
+  const loadGallery = () => {
+    if (!lazyKind || !list) return
+    gallery ??= (async () => {
+      list.setAttribute('aria-busy', 'true')
+      try {
+        list.append(renderGallery(lazyKind, await fetchGallery()))
+        delete list.dataset.pickerLazy
+      } catch {
+        setText('error', GALLERY_FAILED)
+      } finally {
+        gallery = undefined
+        list.removeAttribute('aria-busy')
+      }
+    })()
+    return gallery
+  }
+
   return {
     open: (current) => {
       dialog.hidden = false
       const option = select(current)
       find('title')?.focus({ preventScroll: true })
       option?.scrollIntoView({ block: 'center' })
+      if (list?.dataset.pickerLazy === undefined) return
+      void loadGallery()?.then(() => {
+        if (list.dataset.pickerLazy !== undefined) return
+        select(draft ?? current)?.scrollIntoView({ block: 'center' })
+      })
     },
   }
 }

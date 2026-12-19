@@ -22,7 +22,6 @@ const {
   identity,
   images,
   joined,
-  gallery,
   canUpload,
   links,
 } = Astro.props as Props
@@ -36,8 +35,8 @@ const {
   data-next={links.nextHref}
 >
   <ProfilePreview images={images} name={identity.name} joined={joined} />
-  <ImagePicker kind="avatar" groups={gallery} canUpload={canUpload} />
-  <ImagePicker kind="banner" groups={gallery} canUpload={canUpload} />
+  <ImagePicker kind="avatar" canUpload={canUpload} />
+  <ImagePicker kind="banner" canUpload={canUpload} />
   <div
     class="mx-auto w-full max-w-118 px-5 pt-6.5 pb-10 lg:mx-0 lg:flex lg:min-h-dvh lg:w-[max(40vw,440px)] lg:max-w-none lg:flex-col lg:justify-center lg:px-6 lg:py-10 lg:*:mx-auto lg:*:w-full lg:*:max-w-98"
   >

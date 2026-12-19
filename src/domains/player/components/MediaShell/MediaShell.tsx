@@ -13,15 +13,18 @@
 import { ChoiceDialog } from '@player/components/ChoiceDialog'
 import { MiniPlayer } from '@player/components/MiniPlayer'
 import { MobileBar } from '@player/components/MobileBar'
-import { QueueColumn, QueuePeek } from '@player/components/QueueColumn'
-import { QueueDrawer } from '@player/components/QueueDrawer'
 import { QueueAddHost } from '@player/components/QueueAddPicker/QueueAddHost'
-import { useIsKaraokeOpen } from '@player/components/KaraokeSheet'
+import { useIsKaraokeOpen } from '@player/components/KaraokeSheet/open-karaoke'
 import { useCurrentItem, usePlayerStore } from '@player/stores/use-player-store'
 import { readDockLinks } from '@player/utils/dock-links'
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { KindSettings } from './lazy-surfaces'
+import {
+  KindSettings,
+  QueueColumn,
+  QueueDrawer,
+  QueuePeek,
+} from './lazy-surfaces'
 import { MediaLayer } from './MediaLayer'
 import { EpisodeDockPortal, EpisodePortals } from './EpisodePortals'
 import {
@@ -49,6 +52,7 @@ export function MediaShell() {
   const surfaceRef = useRef<HTMLDivElement>(null)
   const overlayRef = useRef<HTMLDivElement>(null)
   const mode = usePlayerStore((state) => state.ui.layerMode)
+  const isQueueOpen = usePlayerStore((state) => state.ui.isQueueOpen)
   const hasMounted = useHasMounted()
   const currentItem = useCurrentItem()
   const currentKind = currentItem?.kind
@@ -105,7 +109,11 @@ export function MediaShell() {
       <MediaLayer surfaceRef={surfaceRef} overlayRef={overlayRef} />
       <MiniPlayer />
       <MobileBar />
-      <QueueDrawer />
+      {isQueueOpen ? (
+        <Suspense fallback={null}>
+          <QueueDrawer />
+        </Suspense>
+      ) : null}
       <QueueAddHost />
       <ChoiceDialog />
       <StaticDockBars dock={dock} isDocked={isDocked} />
@@ -124,10 +132,16 @@ export function MediaShell() {
       </Suspense>
       {/* `hasMounted`: React hydrates a portal against its container's
           markup, so the column mounts right after hydration, not during it. */}
-      {dock.queue && hasMounted
-        ? createPortal(<QueueColumn />, dock.queue)
-        : null}
-      {dock.peek && hasMounted ? createPortal(<QueuePeek />, dock.peek) : null}
+      {dock.queue && hasMounted ? (
+        <Suspense fallback={null}>
+          {createPortal(<QueueColumn />, dock.queue)}
+        </Suspense>
+      ) : null}
+      {dock.peek && hasMounted ? (
+        <Suspense fallback={null}>
+          {createPortal(<QueuePeek />, dock.peek)}
+        </Suspense>
+      ) : null}
     </>
   )
 }

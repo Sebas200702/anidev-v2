@@ -23,6 +23,19 @@ export const ROW_GRIDS: Record<SearchRowLayout, string> = {
   list: 'divide-border flex flex-col divide-y',
 }
 
+/**
+ * Rendered cover width (`<img sizes>`) per row layout, following the grid
+ * columns above (books cap at `max-w-60`, song tiles fill their cell).
+ */
+export const COVER_SIZES: Record<SearchRowLayout, string | undefined> = {
+  books:
+    '(min-width: 1280px) 16vw, (min-width: 1024px) 24vw, (min-width: 640px) 32vw, 48vw',
+  songs:
+    '(min-width: 1280px) 18vw, (min-width: 1024px) 24vw, (min-width: 768px) 32vw, 48vw',
+  people: undefined,
+  list: undefined,
+}
+
 /** The list view: song rows keep their own cards, the rest a divided list. */
 export const LIST_VIEW_CLASSES = {
   songs:

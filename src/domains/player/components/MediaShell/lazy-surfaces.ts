@@ -74,3 +74,28 @@ export const KindSettings = lazy(() =>
     default: m.KindSettings,
   }))
 )
+export const ChapterArtwork = lazy(() =>
+  import('@player/components/MangaReader/ChapterArtwork').then((m) => ({
+    default: m.ChapterArtwork,
+  }))
+)
+export const MusicVideoSurface = lazy(() =>
+  import('@player/components/MusicVideoSurface').then((m) => ({
+    default: m.MusicVideoSurface,
+  }))
+)
+export const QueueColumn = lazy(() =>
+  import('@player/components/QueueColumn/QueueColumn').then((m) => ({
+    default: m.QueueColumn,
+  }))
+)
+export const QueuePeek = lazy(() =>
+  import('@player/components/QueueColumn/QueuePeek').then((m) => ({
+    default: m.QueuePeek,
+  }))
+)
+export const QueueDrawer = lazy(() =>
+  import('@player/components/QueueDrawer/QueueDrawer').then((m) => ({
+    default: m.QueueDrawer,
+  }))
+)

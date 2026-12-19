@@ -123,6 +123,9 @@ const bindTabs = (nav: HTMLElement, panel: HTMLElement) => {
     if (url.origin !== window.location.origin) return
     // Links with a query (the timeline order toggle) navigate normally.
     if (url.search) return
+    // In-page anchors (the ScrollTop FAB's `#app-top`) resolve to the current
+    // tab's path; claiming them would only refocus the panel heading.
+    if (url.hash) return
     const tab = matchAnimeTabHref(url.pathname, target)
     if (!tab) return
     event.preventDefault()

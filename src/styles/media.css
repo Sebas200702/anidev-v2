@@ -16,8 +16,7 @@
    Wipes in diagonally while the image loads, fades once it has loaded, and
    stays when it fails. Its glyph pencils itself in (inside the SVG). After
    the fade it leaves the render tree, so its animated SVG and mask stop
-   costing paint under a loaded image. It also leaves once the blur layer
-   has loaded (is-blurred): it sits under that layer, unseen. */
+   costing paint under a loaded image. */
 .media-plate::before {
   content: "";
   position: absolute;
@@ -29,19 +28,31 @@
     opacity 0.3s,
     visibility 0s 0.3s;
 }
-.media-plate.is-loaded::before,
-.media-plate.is-blurred::before {
+.media-plate.is-loaded::before {
   opacity: 0;
   visibility: hidden;
   animation: none;
 }
-/* Under the blur layer the fade would only animate unseen. */
-.media-plate.is-blurred::before {
-  transition: none;
-}
 @keyframes plate-reveal {
   from {
     mask-position: 100% 100%;
+  }
+}
+
+/* blur-in: an image that just finished loading (`is-fresh`, set by the Picture
+   script on a `load` event) sharpens from a soft blur in half a second. It is
+   an animation, not a resting state, so without JS or for cached images
+   nothing is ever blurred; the slight scale hides the blurred edges under the
+   figure's overflow clip. filter/transform only: no layout, no CLS. */
+@media (prefers-reduced-motion: no-preference) {
+  figure.is-fresh img {
+    animation: picture-blur-in 0.6s cubic-bezier(0.3, 0.7, 0.2, 1) both;
+  }
+}
+@keyframes picture-blur-in {
+  from {
+    filter: blur(14px);
+    transform: scale(1.06);
   }
 }
 

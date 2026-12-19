@@ -20,6 +20,7 @@
  * <QueueAddButton request={{ kind: 'anime', malId: 1, title: 'Bebop' }} variant="overlay" />
  * ```
  */
+import { Icon } from '@components/icon'
 import { IconPlaylistAdd } from '@tabler/icons-react'
 import { toQueueAddAttributes, type QueueAddRequest } from './request'
 
@@ -58,9 +59,9 @@ const isLabelled = variant === 'hero' || variant === 'menu'
   title={isLabelled ? undefined : accessibleName}
   class:list={[looks[variant], className]}
 >
-  <IconPlaylistAdd
-    className={variant === 'hero' ? 'size-5' : 'size-[18px] shrink-0'}
-    strokeWidth={2}
+  <Icon
+    icon={IconPlaylistAdd}
+    class={variant === 'hero' ? 'size-5 stroke-2' : 'size-[18px] shrink-0 stroke-2'}
     aria-hidden="true"
   />
   {variant === 'hero' && 'Add to queue'}

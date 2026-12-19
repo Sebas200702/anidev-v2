@@ -11,7 +11,7 @@
 import { selectCanNext } from '@player/stores/use-player-store/selectors'
 import { dispatch } from '@player/commands'
 import { SEEK_SHORT_SECONDS } from '@player/constants'
-import { openQueue } from '@player/components/QueueDrawer'
+import { openQueue } from '@player/components/QueueDrawer/open-queue'
 import { playbackControls } from '@player/services/coordinator'
 import {
   useCurrentItem,

@@ -110,9 +110,9 @@ describe('parseControlValues — hardening', () => {
   })
 
   it('drops CSS injection in aspectRatio, colors and intervals', () => {
-    expect(run('aspectRatio=' + encodeURIComponent('1/1;x:y'))).toEqual({})
-    expect(run('fromColor=' + encodeURIComponent('red;x:y'))).toEqual({})
-    expect(run('viaInterval=' + encodeURIComponent('1%;x:y'))).toEqual({})
+    expect(run(`aspectRatio=${encodeURIComponent('1/1;x:y')}`)).toEqual({})
+    expect(run(`fromColor=${encodeURIComponent('red;x:y')}`)).toEqual({})
+    expect(run(`viaInterval=${encodeURIComponent('1%;x:y')}`)).toEqual({})
     expect(run('aspectRatio=16/9')).toEqual({ aspectRatio: '16/9' })
   })
 })

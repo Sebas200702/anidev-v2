@@ -14,8 +14,13 @@ const read = (path: string) =>
 const css = read('../song-wave.css')
 
 describe('song waveform animation', () => {
-  it('is imported by the global stylesheet', () => {
-    expect(read('../global.css')).toContain('./song-wave.css')
+  it('is imported by the waveform component, not the global stylesheet', () => {
+    expect(read('../global.css')).not.toContain('./song-wave.css')
+    expect(
+      read(
+        '../../domains/search/components/search-song-card/song-waveform.astro'
+      )
+    ).toContain('@styles/song-wave.css')
   })
 
   it('animates the bars only while a button of the card is pressed', () => {

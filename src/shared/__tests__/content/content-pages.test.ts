@@ -17,7 +17,10 @@ import {
   PRIVACY_SECTIONS,
   TERMS_SECTIONS,
 } from '@shared/content'
-import { resolveHtmlCacheProfile } from '@middleware/html-cache'
+import {
+  CATALOG_HTML_CACHE_PROFILE,
+  resolveHtmlCacheProfile,
+} from '@middleware/html-cache'
 
 const pages = {
   faq: FAQ_SECTIONS,
@@ -156,13 +159,9 @@ describe.each(Object.entries(pages))('%s content', (_name, sections) => {
 
 describe('static page edge cache', () => {
   it.each(['/about', '/faq', '/docs', '/contact', '/privacy', '/terms'])(
-    'caches %s at the edge without browser caching',
+    'caches %s at the edge with a short browser cache',
     (path) => {
-      expect(resolveHtmlCacheProfile(path)).toEqual({
-        browser: 0,
-        edge: 3600,
-        swr: 86400,
-      })
+      expect(resolveHtmlCacheProfile(path)).toEqual(CATALOG_HTML_CACHE_PROFILE)
     }
   )
 })

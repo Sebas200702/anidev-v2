@@ -1,6 +1,6 @@
 /* Card previews: the ring and progress bar drawn on a card while its 30 s
    preview plays (set by the preview button through `data-preview-state`
-   and `--preview-progress`). Imported by global.css. */
+   and `--preview-progress`). Imported by the component that owns it. */
 
 @layer components {
   [data-preview-card] {

@@ -16,7 +16,7 @@
 import { Icon } from '@components/icon'
 import { MediaPlaceholder } from '@components/media-placeholder'
 import Picture from '@components/picture/picture.astro'
-import { toLqipUrl, toSizedMediaUrl } from '@utils/media-variant'
+import { mediaWidthsUpTo, toLqipUrl, toSizedMediaUrl } from '@utils/media-variant'
 import { IconArrowRight } from '@tabler/icons-react'
 import {
   HOME_SEARCH_CTA_ACTIONS,
@@ -65,7 +65,7 @@ const { primary, secondary } = HOME_SEARCH_CTA_ACTIONS
     {slots.map((poster, index) => (
       <div class:list={['border-border relative aspect-2/3 overflow-hidden rounded-lg border', index % 2 === 1 && 'translate-y-6']}>
         {poster ? (
-          <Picture imageUrl={toSizedMediaUrl(poster.imageUrl, HOME_SEARCH_CTA_POSTER_WIDTH)} smallImageUrl={toLqipUrl(poster.imageUrl)} alt="" imageStyles="size-full" />
+          <Picture imageUrl={toSizedMediaUrl(poster.imageUrl, HOME_SEARCH_CTA_POSTER_WIDTH)} smallImageUrl={toLqipUrl(poster.imageUrl)} alt="" imageStyles="size-full" width={HOME_SEARCH_CTA_POSTER_WIDTH} height={360} sizes="12vw" widths={mediaWidthsUpTo(HOME_SEARCH_CTA_POSTER_WIDTH * 2)} />
         ) : (
           <MediaPlaceholder kind="anime-poster" />
         )}

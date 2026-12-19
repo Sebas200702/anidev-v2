@@ -1,14 +1,14 @@
 /**
- * Closing rules and sign-out of `AccountMenu`.
+ * Sign-out handler of `AccountMenu`.
  *
  * @module shared/components/account-menu/script
  * @remarks
  * Listens on the document, so it keeps working when a client navigation
- * replaces the header.
+ * replaces the header. Only emitted for signed-in users (or hydrated by
+ * `client-session/runtime.ts`); anonymous visitors load zero JS for this menu.
  */
 import { clearCachedShell } from '@utils/client-session'
 
-const OPEN_MENU = 'details[data-account-menu][open]'
 const FAILED = 'Could not sign out. Try again'
 const HTTP_UNAUTHORIZED = 401
 
@@ -34,28 +34,19 @@ const onClick = (event: MouseEvent) => {
   const target = event.target instanceof Element ? event.target : null
   const button = target?.closest<HTMLButtonElement>('[data-sign-out]')
   if (button) void signOut(button)
-  const menu = document.querySelector<HTMLDetailsElement>(OPEN_MENU)
-  if (menu && !menu.contains(target)) menu.open = false
 }
 
-const onKeyDown = (event: KeyboardEvent) => {
-  if (event.key !== 'Escape') return
-  const menu = document.querySelector<HTMLDetailsElement>(OPEN_MENU)
-  if (!menu) return
-  menu.open = false
-  menu.querySelector('summary')?.focus()
-}
+let disposeCurrent: (() => void) | undefined
 
 /**
- * Starts the menu.
+ * Installs the delegated sign-out click handler (idempotent).
  *
- * @returns A function that stops it
+ * @returns A function that removes the listener
  */
 export const initAccountMenu = (): (() => void) => {
+  disposeCurrent?.()
   document.addEventListener('click', onClick)
-  document.addEventListener('keydown', onKeyDown)
-  return () => {
-    document.removeEventListener('click', onClick)
-    document.removeEventListener('keydown', onKeyDown)
-  }
+  const dispose = () => document.removeEventListener('click', onClick)
+  disposeCurrent = dispose
+  return dispose
 }

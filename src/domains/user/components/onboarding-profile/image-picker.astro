@@ -6,21 +6,21 @@
  * @remarks
  * Takes the place of the preview (the whole screen on phones). It is not
  * modal: from `lg` the form beside it stays usable. The choice is a draft
- * until Save; Cancel and Escape drop it.
+ * until Save; Cancel and Escape drop it. The gallery options are not in the
+ * HTML: `picker.ts` fetches `/api/profile-gallery` on first open and renders
+ * them into `[data-picker-list]` (see `picker-gallery.ts`).
  */
 import { IconAlertTriangle, IconUpload } from '@tabler/icons-react'
-import type { GalleryGroup } from '@user/mappers/profile-gallery'
 import type { ProfileImageKind } from '@user/utils/profile-image'
 import { PANEL_LEFT, PICKER_COPY, UPLOAD_TYPES } from './constants'
 import PickerOption from './picker-option.astro'
 
 interface Props {
   kind: ProfileImageKind
-  groups: GalleryGroup[]
   canUpload: boolean
 }
 
-const { kind, groups, canUpload } = Astro.props
+const { kind, canUpload } = Astro.props
 const copy = PICKER_COPY[kind]
 const titleId = `picker-${kind}-title`
 const isAvatar = kind === 'avatar'
@@ -28,7 +28,6 @@ const GRID = isAvatar
   ? 'grid grid-cols-3 gap-x-2.5 gap-y-6 md:grid-cols-5 md:gap-x-4'
   : 'grid grid-cols-2 gap-3.5'
 const HEADING = 'font-heading mb-3.5 text-base leading-snug font-semibold'
-const offered = groups.filter((group) => isAvatar || group.banners.length > 0)
 ---
 
 <div
@@ -72,6 +71,7 @@ const offered = groups.filter((group) => isAvatar || group.banners.length > 0)
   <div
     class="scrollbar-plain flex flex-col gap-8 overflow-y-auto px-5 pt-2 pb-7 lg:px-10 lg:pb-10"
     data-picker-list
+    data-picker-lazy={kind}
   >
     <section hidden data-picker-upload>
       <h3 class={HEADING}>Your upload</h3>
@@ -79,35 +79,6 @@ const offered = groups.filter((group) => isAvatar || group.banners.length > 0)
         <PickerOption kind={kind} imageKey="upload" name="Your image" from="Uploaded by you" />
       </div>
     </section>
-    {
-      offered.map(({ title, characters, banners }) => (
-        <section>
-          <h3 class={HEADING}>{title}</h3>
-          <div class={GRID}>
-            {isAvatar
-              ? characters.map(({ id, name, role, imageUrl }) => (
-                  <PickerOption
-                    kind={kind}
-                    imageKey={`character:${id}`}
-                    src={imageUrl}
-                    name={name}
-                    from={title}
-                    role={role}
-                  />
-                ))
-              : banners.map(({ animeId, variant, imageUrl }) => (
-                  <PickerOption
-                    kind={kind}
-                    imageKey={`anime:${animeId}:${variant}`}
-                    src={imageUrl}
-                    name={title}
-                    from={`Banner ${variant}`}
-                  />
-                ))}
-          </div>
-        </section>
-      ))
-    }
   </div>
   <div class="border-border flex flex-wrap items-center gap-3.5 border-t px-5 pt-3 pb-4 lg:px-10 lg:py-4">
     <img

@@ -51,11 +51,12 @@ const metadata = {
 }
 
 const top = { page: 1, limit: 16, sort: 'popularity' } as const
+const topThree = { page: 1, limit: 3, sort: 'popularity' } as const
 const [counts, anime, manga, music] = await Promise.allSettled([
   catalogStatsService.getCounts(),
   animeListService.getAnimeListItems(top),
-  mangaListService.getMangaListItems(top),
-  musicListService.getMusicListItems(top),
+  mangaListService.getMangaListItems(topThree),
+  musicListService.getMusicListItems(topThree),
 ])
 const ok = <T,>(result: PromiseSettledResult<T>, name: string): T | undefined => {
   if (result.status === 'fulfilled') return result.value

@@ -22,11 +22,9 @@ import type { CastLanguage } from './types'
 interface Props {
   character: AnimeCharacter
   languages: CastLanguage[]
-  /** Language id visible on first render. */
-  active: string
 }
 
-const { character, languages, active } = Astro.props as Props
+const { character, languages } = Astro.props as Props
 const { malId, name, role, imageUrl, voiceActors } = character
 const characterName = name ? formatPersonName(name) : 'Unknown character'
 const characterHref = name ? buildCharacterHref({ malId, name }) : undefined
@@ -87,7 +85,6 @@ const voices = languages.map((language) => {
     voices.map(({ id, label, actor, actorName, actorHref }) => (
       <div
         data-cast-voice={id}
-        hidden={id !== active}
         class="relative flex items-start gap-3 px-3 pb-3"
       >
         <div class="flex min-w-0 flex-1 flex-col gap-0.5 pt-2.5">

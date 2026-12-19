@@ -10,7 +10,10 @@ vi.mock('@utils/client-session', () => ({
 }))
 
 import { SYNC_MODE_KEY } from '@settings/constants'
-import { fetchAccountItems } from '@search/components/continue-shelf/account'
+import {
+  fetchAccountItems,
+  resetAccountCache,
+} from '@search/components/continue-shelf/account'
 import {
   hydrateContinue,
   initContinueShelf,
@@ -80,8 +83,12 @@ const writeLocal = (userId: string | null = null) => {
     })
   )
 }
+const must = <T>(value: T | null | undefined): T => {
+  if (value == null) throw new Error('expected value to be present')
+  return value
+}
 const root = () =>
-  document.querySelector<HTMLElement>('[data-home-section="continue"]')!
+  must(document.querySelector<HTMLElement>('[data-home-section="continue"]'))
 const titles = (rail?: string) =>
   [
     ...root().querySelectorAll(
@@ -92,10 +99,14 @@ const titles = (rail?: string) =>
 beforeEach(() => {
   storage = installEnumerableStorage()
   shell.value = null
+  resetAccountCache()
   resetEpisodeStills()
   document.body.innerHTML = SECTION_HTML
 })
-afterEach(() => vi.unstubAllGlobals())
+afterEach(() => {
+  vi.useRealTimers()
+  vi.unstubAllGlobals()
+})
 
 describe('hydrateContinue', () => {
   it('stays hidden when there is nothing to continue', async () => {
@@ -119,7 +130,7 @@ describe('hydrateContinue', () => {
       '/api/user/continue',
       expect.anything()
     )
-    const card = root().querySelector('[data-continue-rail="all"] a')!
+    const card = must(root().querySelector('[data-continue-rail="all"] a'))
     expect(card.getAttribute('href')).toBe('/anime/1/episode/3')
     expect(
       root()
@@ -191,7 +202,8 @@ describe('hydrateContinue', () => {
     expect(titles('manga')).toEqual(['manga 7'])
     expect(titles('all')).toEqual([])
     expect(
-      root().querySelector<HTMLElement>('[data-continue-rail="all"]')!.hidden
+      must(root().querySelector<HTMLElement>('[data-continue-rail="all"]'))
+        .hidden
     ).toBe(true)
   })
 
@@ -262,9 +274,28 @@ describe('account and resolve', () => {
         json({ data: [1, null, { kind: 'x' }, anime(1)] })
       )
     ).toEqual([anime(1)])
+    resetAccountCache()
     expect(
       await fetchAccountItems(() => Promise.reject(new Error('offline')))
     ).toEqual([])
+  })
+
+  it('memoizes account items for 60s and refetches after TTL or reset', async () => {
+    vi.useFakeTimers()
+    vi.setSystemTime(NOW)
+    const fetchImpl = vi.fn(() => json({ data: [anime(1)] }))
+
+    expect(await fetchAccountItems(fetchImpl)).toEqual([anime(1)])
+    expect(await fetchAccountItems(fetchImpl)).toEqual([anime(1)])
+    expect(fetchImpl).toHaveBeenCalledTimes(1)
+
+    vi.advanceTimersByTime(60_001)
+    expect(await fetchAccountItems(fetchImpl)).toEqual([anime(1)])
+    expect(fetchImpl).toHaveBeenCalledTimes(2)
+
+    resetAccountCache()
+    expect(await fetchAccountItems(fetchImpl)).toEqual([anime(1)])
+    expect(fetchImpl).toHaveBeenCalledTimes(3)
   })
 
   it('leaves out titles that cannot be resolved', async () => {
@@ -462,9 +493,9 @@ describe('episode thumbnail', () => {
       [anime(1, { thumbnailUrl: '/media/episode/101/thumbnail' })],
       [{ id: 'all', kinds: ['anime'] }]
     )
-    const image = root().querySelector<HTMLImageElement>(
-      '[data-continue-image]'
-    )!
+    const image = must(
+      root().querySelector<HTMLImageElement>('[data-continue-image]')
+    )
     expect(image.getAttribute('src')).toBe('/media/episode/101/thumbnail')
     image.dispatchEvent(new Event('error'))
     expect(image.getAttribute('src')).toBe('/poster/1')
@@ -476,9 +507,9 @@ describe('episode thumbnail', () => {
       [anime(1, { thumbnailUrl: '/poster/1' })],
       [{ id: 'all', kinds: ['anime'] }]
     )
-    const image = root().querySelector<HTMLImageElement>(
-      '[data-continue-image]'
-    )!
+    const image = must(
+      root().querySelector<HTMLImageElement>('[data-continue-image]')
+    )
     image.dispatchEvent(new Event('error'))
     expect(image.getAttribute('src')).toBe('/poster/1')
   })
@@ -525,9 +556,9 @@ describe('manga image', () => {
       [manga(2, { coverUrl: null })],
       [{ id: 'all', kinds: ['manga'] }]
     )
-    const image = root().querySelector<HTMLImageElement>(
-      '[data-continue-image]'
-    )!
+    const image = must(
+      root().querySelector<HTMLImageElement>('[data-continue-image]')
+    )
     expect(image.getAttribute('src')).toBe('/api/manga/2/page-thumb?page=6')
     image.dispatchEvent(new Event('error'))
     expect(image.getAttribute('src')).toBe('/media/manga/2/cover/large')

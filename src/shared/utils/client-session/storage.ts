@@ -226,6 +226,7 @@ export const clearCachedShell = (): void => {
     document.getElementById(THEME_STYLE_ID)?.remove()
     delete document.documentElement.dataset.themeMode
     try {
+      // biome-ignore lint/suspicious/noDocumentCookie: Cookie Store API is not Baseline in every target browser
       document.cookie = `${SESSION_HINT_COOKIE}=; Path=/; Max-Age=0; SameSite=Lax`
     } catch {
       // Ignore cookie write errors in restricted contexts.

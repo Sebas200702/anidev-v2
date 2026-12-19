@@ -10,7 +10,6 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
 
 const noop = vi.fn()
-const languages = episodeBarFixture.tickets.language
 
 describe('EpisodeDockBarView', () => {
   const html = renderToStaticMarkup(

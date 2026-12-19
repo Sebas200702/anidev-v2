@@ -25,7 +25,7 @@ const call = (id: string) =>
 beforeEach(() => vi.clearAllMocks())
 
 describe('GET /api/music/[id]/sources', () => {
-  it('returns the sources envelope', async () => {
+  it('returns the sources envelope with LONG public cache headers', async () => {
     getSources.mockResolvedValue([
       { provider: 'stored', audioUrl: 'https://a.moe/1.ogg' },
     ])
@@ -34,18 +34,23 @@ describe('GET /api/music/[id]/sources', () => {
     expect(res.status).toBe(200)
     expect(getSources).toHaveBeenCalledWith(42)
     expect(body.data.sources).toHaveLength(1)
+    expect(res.headers.get('Cache-Control')).toBe(
+      'public, max-age=300, s-maxage=3600, stale-while-revalidate=86400'
+    )
   })
 
-  it('rejects a non-numeric id with 400', async () => {
+  it('rejects a non-numeric id with 400 and no-store', async () => {
     const res = await call('abc')
     expect(res.status).toBe(400)
+    expect(res.headers.get('Cache-Control')).toBe('no-store')
     expect(getSources).not.toHaveBeenCalled()
   })
 
-  it('maps a missing track to 404 MUSIC_NOT_FOUND', async () => {
+  it('maps a missing track to 404 MUSIC_NOT_FOUND with no-store', async () => {
     getSources.mockRejectedValue(musicNotFound(42))
     const res = await call('42')
     expect(res.status).toBe(404)
+    expect(res.headers.get('Cache-Control')).toBe('no-store')
     expect((await res.json()).code).toBe('MUSIC_NOT_FOUND')
   })
 })

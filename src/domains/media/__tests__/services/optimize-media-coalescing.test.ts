@@ -52,6 +52,7 @@ vi.mock('@media/utils/image/concurrency-limit', () => ({
   isOptimizationQueueFull: isQueueFull,
 }))
 
+const { logger } = await import('@utils/logger-util')
 const { optimizeMedia } = await import('@media/services/optimize-media')
 
 const path: SemanticMediaPath = {
@@ -195,6 +196,20 @@ describe('optimizeMedia queue overflow', () => {
     })
     expect(optimize).not.toHaveBeenCalled()
     expect(cacheSet).not.toHaveBeenCalled()
+  })
+
+  it('never degrades a tiny width: it stays on the queued path', async () => {
+    await expect(optimizeMedia(path, { width: 16 })).resolves.toEqual(optimized)
+    expect(optimize).toHaveBeenCalledTimes(1)
+  })
+
+  it('warns with the size when it degrades', async () => {
+    await optimizeMedia(path, { width: 320 })
+
+    expect(logger.warn).toHaveBeenCalledWith(
+      expect.objectContaining({ bytes: jpeg.length, width: 320 }),
+      expect.stringContaining('serving original')
+    )
   })
 
   it('keeps the queued path when the format is unknown', async () => {

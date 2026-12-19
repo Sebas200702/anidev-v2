@@ -28,6 +28,7 @@
     "format:astro": "prettier --write \"src/**/*.astro\"",
     "preview": "astro preview",
     "test": "vitest run",
+    "perf:bench": "bun scripts/perf/lighthouse-bench.ts",
     "test:coverage": "vitest run --coverage",
     "test:e2e": "playwright test",
     "test:e2e:install": "playwright install --with-deps chromium",

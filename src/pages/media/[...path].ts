@@ -27,6 +27,7 @@ import { UpstreamThrottledError } from '@media/errors'
 import { mediaRequestSchema } from '@media/schemas/media-schema'
 import { mediaService } from '@media/services/media'
 import {
+  DEGRADED_CACHE_CONTROL,
   OPTIMIZED_IMAGE_CACHE_CONTROL,
   PLACEHOLDER_CACHE_CONTROL,
 } from '@media/constants'
@@ -43,6 +44,44 @@ import {
   withMediaMissBudget,
 } from '@middleware/rate-limit'
 import type { APIRoute } from 'astro'
+
+/** Streams a raw (video/audio) asset; a ranged stream pays once, on its first chunk. */
+const serveStreamedMedia = async (
+  request: Request,
+  parsed: NonNullable<ReturnType<typeof mediaService.parsePath>>,
+  query: { version?: string; resolution?: string },
+  chargeMiss: () => Promise<unknown>
+): Promise<Response> => {
+  const isHead = request.method === 'HEAD'
+  const range = isHead
+    ? 'bytes=0-0'
+    : (request.headers.get('range') ?? undefined)
+  // The follow-up chunks of the same playback must not drain the strict budget.
+  if (isStreamStart(range)) await chargeMiss()
+  const rawMedia = await mediaService.fetchRawMedia(parsed, {
+    version: query.version,
+    resolution: query.resolution,
+    range,
+    signal: request.signal,
+  })
+
+  return isHead
+    ? toRawMediaHeadResponse(rawMedia)
+    : toRawMediaResponse(rawMedia)
+}
+
+/** Cache-Control of an optimized image: degraded beats placeholder beats normal. */
+const cacheControlFor = ({
+  isDegraded,
+  isPlaceholder,
+}: {
+  isDegraded?: boolean
+  isPlaceholder?: boolean
+}): string => {
+  if (isDegraded) return DEGRADED_CACHE_CONTROL
+  if (isPlaceholder) return PLACEHOLDER_CACHE_CONTROL
+  return OPTIMIZED_IMAGE_CACHE_CONTROL
+}
 
 /**
  * Proxies and optimizes an entity media image for the given semantic path.
@@ -108,23 +147,12 @@ export const GET: APIRoute = withMediaMissBudget(
       }
 
       if (isStreamedMedia(parsed.entityType, parsed.mediaType)) {
-        const isHead = request.method === 'HEAD'
-        const range = isHead
-          ? 'bytes=0-0'
-          : (request.headers.get('range') ?? undefined)
-        // A ranged stream pays once, on its first chunk: the follow-up
-        // chunks of the same playback must not drain the strict budget.
-        if (isStreamStart(range)) await chargeMiss()
-        const rawMedia = await mediaService.fetchRawMedia(parsed, {
-          version: validated.query.version,
-          resolution: validated.query.resolution,
-          range,
-          signal: request.signal,
-        })
-
-        return isHead
-          ? toRawMediaHeadResponse(rawMedia)
-          : toRawMediaResponse(rawMedia)
+        return await serveStreamedMedia(
+          request,
+          parsed,
+          validated.query,
+          chargeMiss
+        )
       }
 
       const { w: width, q: quality, source, on: surface } = validated.query
@@ -134,13 +162,16 @@ export const GET: APIRoute = withMediaMissBudget(
         { onCacheMiss: chargeMiss }
       )
 
-      return new Response(new Uint8Array(optimizedImage.buffer), {
+      const body = new Uint8Array(
+        optimizedImage.buffer.buffer as ArrayBuffer,
+        optimizedImage.buffer.byteOffset,
+        optimizedImage.buffer.byteLength
+      )
+
+      return new Response(body, {
         headers: {
           'Content-Type': optimizedImage.mimeType,
-          'Cache-Control':
-            optimizedImage.isPlaceholder || optimizedImage.isDegraded
-              ? PLACEHOLDER_CACHE_CONTROL
-              : OPTIMIZED_IMAGE_CACHE_CONTROL,
+          'Cache-Control': cacheControlFor(optimizedImage),
           'X-Content-Type-Options': 'nosniff',
         },
       })

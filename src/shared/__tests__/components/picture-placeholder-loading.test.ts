@@ -9,19 +9,15 @@ const source = readFileSync(
   'utf8'
 )
 
-const placeholderTag = () => {
-  const start = source.indexOf('js-placeholder')
-  const open = source.lastIndexOf('<img', start)
-  return source.slice(open, source.indexOf('/>', start))
-}
-
-describe('Picture blur placeholder loading', () => {
-  it('shares the main image loading value (lazy unless banner/eager)', () => {
-    expect(placeholderTag()).toContain('loading={imageLoading}')
+describe('Picture placeholder', () => {
+  it('renders no second LQIP <img> (the hatch plate is the placeholder)', () => {
+    expect(source).not.toContain('js-placeholder')
+    expect(source.match(/<img\s/g)).toHaveLength(1)
   })
 
-  it('never hard-codes an eager placeholder', () => {
-    expect(placeholderTag()).not.toContain('loading="eager"')
+  it('keeps the --plate background for the loading state', () => {
+    expect(source).toContain('--plate')
+    expect(source).toContain('media-plate')
   })
 
   it('derives imageLoading from the loading prop, eager only for banners', () => {

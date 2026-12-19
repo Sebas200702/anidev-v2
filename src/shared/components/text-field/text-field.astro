@@ -14,6 +14,7 @@
  * <TextField id="email" name="email" label="Email" type="email" icon={IconMail} />
  * ```
  */
+import { Icon } from '@components/icon'
 import {
   IconAlertCircle,
   IconAlertTriangle,
@@ -52,9 +53,10 @@ const errorId = `${id}-error`
   <div
     class="rounded-editorial bg-surface-raised border-border-strong focus-within:border-brand-700! focus-within:shadow-hard group-data-[state=error]/field:border-danger! group-data-[state=error]/field:focus-within:shadow-hard-danger flex h-12 items-center border-2 transition-[border-color,box-shadow] duration-200 hover:border-neutral-500 motion-reduce:transition-none"
   >
-    <LeadingIcon
+    <Icon
+      icon={LeadingIcon}
       aria-hidden="true"
-      className="text-on-surface-muted group-focus-within/field:text-editorial-ink group-data-[state=error]/field:text-danger ml-3.5 size-5 shrink-0 transition-colors"
+      class="text-on-surface-muted group-focus-within/field:text-editorial-ink group-data-[state=error]/field:text-danger ml-3.5 size-5 shrink-0 transition-colors"
     />
     <input
       id={id}

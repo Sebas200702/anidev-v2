@@ -53,6 +53,15 @@ const ok = resolution.kind === 'ok' ? resolution : undefined
 if (ok && !getPersonTabAvailability(ok.profile)[ok.tab]) {
   return Astro.redirect(buildPersonHref(ok.profile, 'overview'), 302)
 }
+// Sections and the description links are independent: load them together.
+const descriptionLinksRequest =
+  ok && ok.tab === 'overview'
+    ? descriptionLinksService.resolve(
+        `person:${ok.profile.malId}`,
+        parseAbout(ok.profile.about).prose
+      )
+    : Promise.resolve({})
+descriptionLinksRequest.catch(() => undefined)
 const sections = ok
   ? await loadPersonSections(
       ok.profile,
@@ -71,13 +80,7 @@ if (ok && sections && page > 1) {
     return Astro.redirect(back, 302)
   }
 }
-const descriptionLinks =
-  ok && ok.tab === 'overview'
-    ? await descriptionLinksService.resolve(
-        `person:${ok.profile.malId}`,
-        parseAbout(ok.profile.about).prose
-      )
-    : {}
+const descriptionLinks = await descriptionLinksRequest
 const name = ok ? formatPersonName(ok.profile.name) : ''
 const url = ok ? new URL(buildPersonHref(ok.profile, ok.tab), Astro.url).href : ''
 ---

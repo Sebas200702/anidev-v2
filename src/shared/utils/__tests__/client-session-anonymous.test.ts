@@ -85,6 +85,7 @@ describe('shell validation of isAnonymous', () => {
   })
 
   it('keeps isAnonymous from /api/user/me and never hands a guest account settings over', async () => {
+    // biome-ignore lint/suspicious/noDocumentCookie: Cookie Store API is not Baseline in every target browser
     document.cookie = 'anidev_signed_in=1; Path=/'
     const listener = vi.fn()
     document.addEventListener(ACCOUNT_LOADED_EVENT, listener)
@@ -103,6 +104,7 @@ describe('shell validation of isAnonymous', () => {
     expect(shell?.user.isAnonymous).toBe(true)
     expect(listener).not.toHaveBeenCalled()
     document.removeEventListener(ACCOUNT_LOADED_EVENT, listener)
+    // biome-ignore lint/suspicious/noDocumentCookie: Cookie Store API is not Baseline in every target browser
     document.cookie = 'anidev_signed_in=; Path=/; Max-Age=0'
   })
 })

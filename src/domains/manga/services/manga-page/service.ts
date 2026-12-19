@@ -56,19 +56,25 @@ export const mangaPageService = {
   async getMangaPage(mangaId: number): Promise<StaleResult<MangaPage>> {
     const { value: full, isStale } =
       await mangaFullService.getMangaFullByMalId(mangaId)
-    // Relations are secondary: a failure hides the section, not the page.
-    const { value: related } = await mangaRelatedCache
+    // Publication and media do not depend on the relations: all three start
+    // together, and only the backdrop waits for the related anime ids.
+    const relatedRequest = mangaRelatedCache
       .wrapStale(mangaId, () => loadRelated(full))
+      // Relations are secondary: a failure hides the section, not the page.
       .catch(() => ({ value: NO_RELATED }))
-    const [backdropUrl, publication, media] = await Promise.all([
-      mangaBackdropService.getWorkBackdropUrl(
-        mangaId,
-        related.relatedAnime.map(({ malId }) => malId)
-      ),
-      // Secondary as well: a failure only hides the publication rows.
-      mangaCatalogRepository.getPublication(mangaId).catch(() => undefined),
-      loadMedia(mangaId).catch(() => []),
-    ])
+    const [{ value: related }, backdropUrl, publication, media] =
+      await Promise.all([
+        relatedRequest,
+        relatedRequest.then(({ value }) =>
+          mangaBackdropService.getWorkBackdropUrl(
+            mangaId,
+            value.relatedAnime.map(({ malId }) => malId)
+          )
+        ),
+        // Secondary as well: a failure only hides the publication rows.
+        mangaCatalogRepository.getPublication(mangaId).catch(() => undefined),
+        loadMedia(mangaId).catch(() => []),
+      ])
     return {
       value: {
         full,

@@ -26,6 +26,7 @@ import {
 } from '@search/mappers/search-result-row'
 import type { CharacterSearchCard } from '@search/services/catalog-search'
 import {
+  COVER_SIZES,
   LIST_VIEW_CLASSES,
   PORTRAIT_GRID,
   POSTER_GRID,
@@ -80,6 +81,7 @@ const ROW_CARDS = {
   list: SearchListRow,
 }
 const RowCard = ROW_CARDS[layout]
+const coverSizes = COVER_SIZES[layout]
 const isSongs = layout === 'songs'
 const ListCard = isSongs ? SearchSongCard : SearchListRow
 ---
@@ -111,7 +113,7 @@ const ListCard = isSongs ? SearchSongCard : SearchListRow
     <ul aria-label={heading} class:list={[ROW_GRIDS[layout], listRows.length > 0 && gridToggle]}>
       {rows.map((row) => (
         <li class="flex min-w-0 flex-col">
-          <RowCard row={row} />
+          <RowCard row={row} sizes={coverSizes} />
         </li>
       ))}
     </ul>

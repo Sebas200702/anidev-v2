@@ -3,7 +3,7 @@
  *
  * @module domains/media/utils/image/optimize-util
  * @remarks
- * Used by the media proxy pipeline to serve WebP/AVIF derivatives. Enforces hard limits before Sharp
+ * Used by the media proxy pipeline to serve WebP derivatives. Enforces hard limits before Sharp
  * decodes untrusted upstream images.
  *
  * @see {@link optimizeImageBuffer}
@@ -11,8 +11,8 @@
  */
 
 import { mediaServiceConfig } from '@media/config'
-import { OPTIMIZE_WIDTH_BUCKETS } from '@media/constants'
-import { runOptimization } from './concurrency-limit'
+import { OPTIMIZE_WIDTH_BUCKETS, SMALL_IMAGE_MAX_WIDTH } from '@media/constants'
+import { runOptimization, runSmallOptimization } from './concurrency-limit'
 import { sharp } from '@media/utils/sharp'
 import type { OptimizeOptions } from './optimize-util-types'
 
@@ -62,11 +62,48 @@ export class EmptyImageError extends Error {
 }
 
 /**
+ * Widest output (px) that keeps the requested WebP quality.
+ *
+ * @remarks
+ * Thumbnails and character posters lose chroma and contrast first when the
+ * quality drops, while saving only a few KB, so they are never lowered.
+ */
+export const WEBP_FULL_QUALITY_MAX_WIDTH = 480
+
+/** Quality points shaved off large (or unresized) outputs. */
+const WEBP_LARGE_QUALITY_OFFSET = 4
+
+/**
+ * libwebp encoder effort. Measured on 23 real originals: effort 5 saves ~4%
+ * bytes at ~1.1x the CPU of effort 3 (effort 6 costs 2.3x for ~2% more).
+ */
+const WEBP_EFFORT = 5
+
+/**
+ * Builds the sharp WebP encoder options for a requested quality and width.
+ *
+ * @param quality - Requested quality (1-100)
+ * @param width - Requested output width, when resized
+ * @returns Encoder options, quality at least 1
+ */
+export const webpEncoderOptions = (
+  quality: number,
+  width?: number
+): { quality: number; effort: number } => {
+  const isSmall = !!width && width > 0 && width <= WEBP_FULL_QUALITY_MAX_WIDTH
+  return {
+    quality: isSmall
+      ? Math.max(1, quality)
+      : Math.max(1, quality - WEBP_LARGE_QUALITY_OFFSET),
+    effort: WEBP_EFFORT,
+  }
+}
+/**
  * Resizes and re-encodes an image buffer using Sharp.
  *
  * @param buffer - Raw image bytes from fetch or disk
  * @param options - Optional `width`, `quality` (default 50), and `format` (default `'webp'`)
- * @returns Optimized buffer and resulting MIME type (`image/webp` or `image/avif`)
+ * @returns Optimized buffer and resulting MIME type (always `image/webp`)
  * @throws {EmptyImageError} When `buffer` is empty or missing
  * @throws {ImageTooLargeError} When `buffer.length` exceeds 10 MiB
  * @throws Sharp decode errors for corrupt images (propagated from Sharp)
@@ -89,7 +126,7 @@ export class EmptyImageError extends Error {
  */
 export const optimizeImageBuffer = async (
   buffer: Buffer,
-  { width, quality = 50, format = 'webp' }: OptimizeOptions = {}
+  { width, quality = 50 }: OptimizeOptions = {}
 ): Promise<{ buffer: Buffer; mimeType: string }> => {
   if (!buffer || buffer.length === 0) {
     throw new EmptyImageError()
@@ -99,7 +136,11 @@ export const optimizeImageBuffer = async (
     throw new ImageTooLargeError(MAX_SIZE_BYTES)
   }
 
-  const optimizedBuffer = await runOptimization(() => {
+  const lane =
+    width && width > 0 && width <= SMALL_IMAGE_MAX_WIDTH
+      ? runSmallOptimization
+      : runOptimization
+  const optimizedBuffer = await lane(() => {
     let sharpInstance = sharp(buffer, {
       limitInputPixels: MAX_PIXELS,
       sequentialRead: true,
@@ -112,12 +153,10 @@ export const optimizeImageBuffer = async (
       })
     }
 
-    return sharpInstance.toFormat(format, { quality, effort: 3 }).toBuffer()
+    return sharpInstance.webp(webpEncoderOptions(quality, width)).toBuffer()
   })
 
-  const mimeType = format === 'avif' ? 'image/avif' : 'image/webp'
-
-  return { buffer: optimizedBuffer, mimeType }
+  return { buffer: optimizedBuffer, mimeType: 'image/webp' }
 }
 
 /**

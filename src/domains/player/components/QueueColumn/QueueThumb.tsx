@@ -13,7 +13,8 @@ import {
   IconMusic,
   IconPlayerPlay,
 } from '@tabler/icons-react'
-import { getQueueThumbWidthClass } from './thumb-size'
+import { toSizedMediaUrl } from '@shared/utils/media-variant'
+import { getQueueThumbWidthClass, getQueueThumbSrcWidth } from './thumb-size'
 
 const BADGE = {
   episode: IconMovie,
@@ -37,7 +38,7 @@ export function QueueThumb({ kind, artworkUrl }: Readonly<QueueThumbProps>) {
     >
       {artworkUrl ? (
         <img
-          src={artworkUrl}
+          src={toSizedMediaUrl(artworkUrl, getQueueThumbSrcWidth(kind))}
           alt=""
           decoding="async"
           className="size-full object-cover"

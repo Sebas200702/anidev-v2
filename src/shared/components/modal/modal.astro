@@ -42,6 +42,12 @@ const PLACEMENTS = {
   <slot />
 </dialog>
 
+<style is:global>
+  html:has(dialog[data-modal][open]) {
+    overflow: hidden;
+  }
+</style>
+
 <script>
   import { initModals } from './script'
 

@@ -119,7 +119,7 @@ export const optimizeMedia = async (
           fetched.asset.src === placeholderUrl ||
           isMediaPlaceholderUrl(fetched.asset.src)
         const media =
-          degradeIfQueueFull(buffer) ??
+          degradeIfQueueFull(buffer, normalizedOptions.width) ??
           (await optimizeMediaImageBuffer(buffer, normalizedOptions))
         return isPlaceholder ? { ...media, isPlaceholder } : media
       },

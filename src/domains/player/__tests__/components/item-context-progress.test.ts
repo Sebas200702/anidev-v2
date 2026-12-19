@@ -6,9 +6,8 @@ vi.mock('@utils/client-session', () => ({
   loadClientShell: () => loadClientShellMock(),
 }))
 
-const { computeProgressPercent, hydrateEpisodeProgress } = await import(
-  '@player/components/ItemContext/progress-script'
-)
+const { computeProgressPercent, hydrateEpisodeProgress, resetProgressCache } =
+  await import('@player/components/ItemContext/progress-script')
 
 const signedInShell = {
   user: {
@@ -42,6 +41,8 @@ const okJson = (body: unknown) =>
 
 afterEach(() => {
   loadClientShellMock.mockReset()
+  resetProgressCache()
+  vi.useRealTimers()
 })
 
 describe('computeProgressPercent', () => {
@@ -128,5 +129,38 @@ describe('hydrateEpisodeProgress', () => {
     await hydrateEpisodeProgress([bar], () => false, fetcher)
 
     expect(bar.hidden).toBe(true)
+  })
+
+  it('caches watch progress per animeId for 60s across episode navigations', async () => {
+    vi.useFakeTimers()
+    vi.setSystemTime(1_700_000_000_000)
+    loadClientShellMock.mockResolvedValue(signedInShell)
+    const fetcher = vi.fn().mockResolvedValue(
+      okJson({
+        data: [
+          { episodeId: 42, progressSeconds: 720, durationSeconds: 1440 },
+          { episodeId: 43, progressSeconds: 360, durationSeconds: 1440 },
+        ],
+        status: 200,
+      })
+    )
+
+    const first = createProgressBar('1', '42')
+    await hydrateEpisodeProgress([first.bar], () => false, fetcher)
+    expect(first.fill.style.width).toBe('50%')
+    expect(fetcher).toHaveBeenCalledTimes(1)
+
+    // Navigating to episode 43 of the same anime hits the in-memory Map cache.
+    const second = createProgressBar('1', '43')
+    await hydrateEpisodeProgress([second.bar], () => false, fetcher)
+    expect(second.fill.style.width).toBe('25%')
+    expect(second.bar.hidden).toBe(false)
+    expect(fetcher).toHaveBeenCalledTimes(1)
+
+    // After 60s TTL expires, it refetches.
+    vi.advanceTimersByTime(60_001)
+    const third = createProgressBar('1', '42')
+    await hydrateEpisodeProgress([third.bar], () => false, fetcher)
+    expect(fetcher).toHaveBeenCalledTimes(2)
   })
 })

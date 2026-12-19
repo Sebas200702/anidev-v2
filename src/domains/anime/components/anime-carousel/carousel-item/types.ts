@@ -18,8 +18,8 @@ export interface CarouselItemProps {
   theme?: CarouselTheme
   /**
    * Marks the slide painted first: its banner and logo load with high fetch
-   * priority. Other slides still load eagerly (so rotating never shows a
-   * blank), but at low priority. Defaults to `true` for a standalone slide.
+   * priority. Other slides load lazily at low priority; the carousel script
+   * flips the next slide's images to eager before it becomes visible. Defaults to `true` for a standalone slide.
    */
   priority?: boolean
 }

@@ -28,6 +28,7 @@ import {
 import {
   ANONYMOUS_SIGN_IN_PATH,
   createRateLimitedResponse,
+  enforceMemoryRateLimit,
   enforceRateLimit,
   getClientIp,
   resolveRateLimit,
@@ -166,7 +167,10 @@ const handleRequest: MiddlewareHandler = async (context, next) => {
     context.request.method
   )
   if (rateLimit) {
-    const result = await enforceRateLimit(rateLimit.keys, rateLimit.limit)
+    const result =
+      rateLimit.store === 'memory'
+        ? enforceMemoryRateLimit(rateLimit.keys, rateLimit.limit)
+        : await enforceRateLimit(rateLimit.keys, rateLimit.limit)
     if (!result.allowed) {
       return finish(createRateLimitedResponse(result.retryAfter))
     }

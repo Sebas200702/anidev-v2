@@ -23,6 +23,7 @@
 
 /* Artwork behind pages: the banner of a page and its preview go (`data-art`). */
 :root[data-art-off] [data-art] {
+  /* biome-ignore lint/complexity/noImportantStyles: preference attribute must override the artwork's own opacity */
   opacity: 0 !important;
 }
 
@@ -34,6 +35,7 @@
   display: none;
 }
 :root[data-anime-title="text"] [data-title-logo] {
+  /* biome-ignore lint/complexity/noImportantStyles: text mode must hide logos regardless of their display utilities */
   display: none !important;
 }
 :root[data-anime-title="text"] [data-title-fallback] {

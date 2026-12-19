@@ -10,6 +10,7 @@
 import { IconChevronLeft, IconChevronRight } from '@tabler/icons-react'
 import Icon from '@components/icon/icon.astro'
 import { MediaPlaceholder } from '@components/media-placeholder'
+import { toSizedMediaUrl } from '@shared/utils/media-variant'
 import { NAV_THUMB_CLASSES } from './constants'
 import { getArtworkFrame } from './helpers'
 import type { ArtworkAspect, ItemNavCard, NavSide } from './types'
@@ -50,7 +51,7 @@ const box =
       >
         {card.imageUrl ? (
           <img
-            src={card.imageUrl}
+            src={toSizedMediaUrl(card.imageUrl, 160)}
             alt=""
             loading="lazy"
             decoding="async"

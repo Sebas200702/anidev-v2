@@ -31,6 +31,7 @@ const { resolveAuthActor, isPublicRoute, getLook } = vi.hoisted(() => ({
 }))
 const { redis } = vi.hoisted(() => ({
   redis: {
+    eval: vi.fn().mockResolvedValue([1, 60]),
     incr: vi.fn().mockResolvedValue(1),
     expire: vi.fn().mockResolvedValue(1),
     ttl: vi.fn().mockResolvedValue(60),
@@ -51,6 +52,7 @@ vi.mock('@utils/logger-util', () => ({
   logger: { info: loggerInfo, warn: vi.fn(), error: vi.fn() },
 }))
 
+import { resetMemoryRateLimiter } from '@middleware/rate-limit'
 import { onRequest } from '../auth-middleware'
 
 type Middleware = (ctx: unknown, next: () => unknown) => Promise<unknown>
@@ -67,6 +69,8 @@ const ctx = (pathname: string, cookie: string | null) => ({
 
 beforeEach(() => {
   vi.clearAllMocks()
+  resetMemoryRateLimiter()
+  redis.eval.mockResolvedValue([1, 60])
   getLook.mockResolvedValue({ themeCss: '', themeMode: 'dark' })
 })
 
@@ -113,7 +117,7 @@ describe('onRequest', () => {
   })
 
   it.each(['/search/anime', '/onboarding/profile', '/manga/1/chapter/1'])(
-    'resolves session and stamps private, no-store for signed-in %s',
+    'resolves session and stamps private, no-cache for signed-in %s',
     async (pathname) => {
       const page = () =>
         new Response('<html></html>', {
@@ -138,7 +142,7 @@ describe('onRequest', () => {
       expect(resolveAuthActor).toHaveBeenCalled()
       expect(getLook).toHaveBeenCalledWith('u1')
       expect(context.locals.user).toEqual({ id: 'u1' })
-      expect(response.headers.get('Cache-Control')).toBe('private, no-store')
+      expect(response.headers.get('Cache-Control')).toBe('private, no-cache')
     }
   )
 
@@ -163,7 +167,7 @@ describe('onRequest', () => {
 
     expect(resolveAuthActor).toHaveBeenCalled()
     expect(context.locals.user).toEqual({ id: 'u1' })
-    expect(response.headers.get('Cache-Control')).toBe('private, no-store')
+    expect(response.headers.get('Cache-Control')).toBe('private, no-cache')
   })
 
   it('clears the session and skips resolution on login', async () => {
@@ -199,6 +203,14 @@ describe('onRequest', () => {
 
     expect(resolveAuthActor).not.toHaveBeenCalled()
     expect(context.locals.user).toBeNull()
+  })
+
+  it('rate-limits /media hits in-process without calling Redis eval', async () => {
+    const context = ctx('/media/anime/1/poster/large', null)
+
+    await (onRequest as Middleware)(context, () => new Response('ok'))
+
+    expect(redis.eval).not.toHaveBeenCalled()
   })
 
   it('does not treat lookalike cookies as a session', async () => {

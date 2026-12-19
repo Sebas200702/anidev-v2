@@ -21,6 +21,11 @@
  * @see {@link musicLyricsService.getLyrics}
  */
 import type { APIContext, APIRoute } from 'astro'
+import {
+  applyPublicCache,
+  NO_STORE_CACHE_CONTROL,
+  PUBLIC_CACHE_PROFILES,
+} from '@http/public-cache'
 import { withErrorHandling } from '@http/with-error-handling'
 import { withZodValidation } from '@http/with-validation'
 import {
@@ -29,7 +34,7 @@ import {
 } from '@music/schemas/music-lyrics-schema'
 import { musicLyricsService } from '@music/services/music-lyrics'
 
-export const GET: APIRoute = withZodValidation(getMusicLyricsSchema)(
+const lyricsRoute: APIRoute = withZodValidation(getMusicLyricsSchema)(
   withErrorHandling(
     async ({
       validated,
@@ -43,8 +48,18 @@ export const GET: APIRoute = withZodValidation(getMusicLyricsSchema)(
         Number(validated.params.id),
         validated.query.cut
       )
-      return { data: result, status: 200, meta: {} }
+      const headers =
+        result.cutStatus === 'pending'
+          ? new Headers({ 'Cache-Control': NO_STORE_CACHE_CONTROL })
+          : undefined
+      return { data: result, status: 200, meta: {}, headers }
     },
     { responseSchema: musicLyricsResponseSchema }
   )
 )
+
+export const GET: APIRoute = async (context) => {
+  const response = await lyricsRoute(context)
+  if (response.headers.has('Cache-Control')) return response
+  return applyPublicCache(response, PUBLIC_CACHE_PROFILES.LONG)
+}

@@ -65,9 +65,12 @@ const hasQueue = !isQueueHidden
 const isManga = item.kind === 'manga'
 // The same column and peek the shell renders live, built from the page's
 // item and the items it knows next; the shell replaces them on hydration.
+// Only the first rows are server-rendered (a long series would paint ~100
+// rows the shell discards on hydrate); the shell keeps the full queue.
+const SSR_QUEUE_ROWS = 10
 const column = getPageColumnProps(
   item,
-  getPageSeedItems(item, upcoming, upcomingItems)
+  getPageSeedItems(item, upcoming, upcomingItems).slice(0, SSR_QUEUE_ROWS)
 )
 ---
 

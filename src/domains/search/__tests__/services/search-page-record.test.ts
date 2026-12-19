@@ -8,6 +8,9 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 const recordStats = vi.fn()
 const getRuns = vi.fn()
 const recordHistory = vi.fn()
+const warn = vi.fn()
+
+vi.mock('@utils/logger-util', () => ({ logger: { warn } }))
 
 vi.mock('@search/services/search-query-stats', () => ({
   searchQueryStatsService: { record: recordStats, getRuns },
@@ -64,6 +67,28 @@ describe('recordSearchExecution', () => {
     expect(recordHistory).toHaveBeenCalledWith(
       expect.objectContaining({ userId: 'u1', scope: 'staff', query: null })
     )
+  })
+
+  it('does not wait for, nor fail on, the history write', async () => {
+    recordHistory.mockReturnValue(new Promise(() => undefined))
+    await expect(
+      recordSearchExecution({
+        state: state({ q: 'kana' }),
+        total: 4,
+        userId: 'u1',
+      })
+    ).resolves.toBe(3)
+
+    recordHistory.mockRejectedValue(new Error('db down'))
+    await expect(
+      recordSearchExecution({
+        state: state({ q: 'kana' }),
+        total: 4,
+        userId: 'u1',
+      })
+    ).resolves.toBe(3)
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    expect(warn).toHaveBeenCalled()
   })
 
   it('skips history for a plain browse or an anonymous user', async () => {

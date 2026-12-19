@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
+import type { MangaFilters } from '@manga/types'
 
 vi.mock('@config/env', () => ({
   env: { DATABASE_URL: 'postgres://test:test@localhost:5432/test' },
@@ -16,7 +17,7 @@ describe('buildMangaListConditions', () => {
     const conditions = buildMangaListConditions({
       type: ['manga'],
       parentalVariant: 'full',
-    } as any)
+    } as MangaFilters)
     const { sql, params } = db
       .select()
       .from(manga)
@@ -31,7 +32,7 @@ describe('buildMangaListConditions', () => {
       scoreMin: 7,
       scoreMax: 9,
       parentalVariant: 'full',
-    } as any)
+    } as MangaFilters)
     const { sql, params } = db
       .select()
       .from(manga)
@@ -46,7 +47,7 @@ describe('buildMangaListConditions', () => {
     const conditions = buildMangaListConditions({
       query: 'ZQXW',
       parentalVariant: 'full',
-    } as any)
+    } as MangaFilters)
     const { sql, params } = db
       .select()
       .from(manga)
@@ -64,7 +65,7 @@ describe('buildMangaListConditions', () => {
     const conditions = buildMangaListConditions({
       query: '100%_a\\b',
       parentalVariant: 'full',
-    } as any)
+    } as MangaFilters)
     const { params } = db
       .select()
       .from(manga)
@@ -85,7 +86,7 @@ describe('buildMangaListConditions', () => {
             ...buildMangaListConditions({
               query,
               parentalVariant: 'full',
-            } as any)
+            } as MangaFilters)
           )
         )
         .toSQL().params
@@ -96,7 +97,7 @@ describe('buildMangaListConditions', () => {
   it('safe parental variant excludes adult genres', () => {
     const conditions = buildMangaListConditions({
       parentalVariant: 'safe',
-    } as any)
+    } as MangaFilters)
     const { sql } = db
       .select()
       .from(manga)
@@ -115,7 +116,7 @@ describe('buildMangaListConditions', () => {
       status: ['Finished'],
       year: 2002,
       parentalVariant: 'full',
-    } as any)
+    } as MangaFilters)
     const { sql, params } = db
       .select()
       .from(manga)
@@ -129,14 +130,20 @@ describe('buildMangaListConditions', () => {
   })
 
   it('full variant does not add parental floor', () => {
-    const safe = buildMangaListConditions({ parentalVariant: 'safe' } as any)
-    const full = buildMangaListConditions({ parentalVariant: 'full' } as any)
+    const safe = buildMangaListConditions({
+      parentalVariant: 'safe',
+    } as MangaFilters)
+    const full = buildMangaListConditions({
+      parentalVariant: 'full',
+    } as MangaFilters)
     expect(full.length).toBeLessThan(safe.length)
   })
 
   it('unset variant is fail-closed (safe)', () => {
-    const unset = buildMangaListConditions({} as any)
-    const safe = buildMangaListConditions({ parentalVariant: 'safe' } as any)
+    const unset = buildMangaListConditions({} as MangaFilters)
+    const safe = buildMangaListConditions({
+      parentalVariant: 'safe',
+    } as MangaFilters)
     expect(unset).toHaveLength(safe.length)
   })
 })
@@ -146,7 +153,7 @@ describe('buildMangaListConditions — producer scope', () => {
     const conditions = buildMangaListConditions({
       producerId: 1234,
       parentalVariant: 'full',
-    } as any)
+    } as MangaFilters)
     const { sql, params } = db
       .select()
       .from(manga)

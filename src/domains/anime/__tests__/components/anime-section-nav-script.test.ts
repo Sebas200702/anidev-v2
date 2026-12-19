@@ -57,6 +57,7 @@ beforeEach(async () => {
     <a id="self" href="/anime/1/bebop/staff" target="_self">self</a>
     <a id="far" href="https://elsewhere.test/anime/1/bebop/staff">far</a>
     <a id="other" href="/anime/2/x/staff">other</a>
+    <a id="top" href="/anime/1/bebop#app-top">top</a>
   `
   const nav = document.querySelector('nav') as HTMLElement
   nav.getBoundingClientRect = () => ({ top: navTop }) as DOMRect
@@ -138,6 +139,7 @@ describe('initAnimeTabs', () => {
       click(document.getElementById('blank') as Element),
       click(document.getElementById('far') as Element),
       click(document.getElementById('other') as Element),
+      click(document.getElementById('top') as Element),
       click(document.body),
     ]
     for (const event of ignored) expect(event.defaultPrevented).toBe(false)

@@ -1,18 +1,20 @@
 /**
- * Edge caching of catalog HTML and private no-store for authenticated non-catalog HTML.
+ * Edge caching of catalog HTML and private no-cache for authenticated non-catalog HTML.
  *
  * @module middleware/html-cache/service
  * @remarks
  * Catalog HTML is 100% user-independent — shared across anonymous and signed-in
  * visitors while user UI hydrates on the client. Cloudflare defers to the origin
  * `Cache-Control`, so this header is the single switch. Manga detail pages are
- * skipped when the language cookie is sent. Non-catalog authenticated HTML
- * responses without an explicit `Cache-Control` are stamped with
- * `private, no-store`. Non-HTML responses and responses that already carry a
- * `Cache-Control` are returned untouched.
+ * skipped when the language cookie is sent, and `/search` pages are skipped for
+ * signed-in requests so SSR can load personalized search landing/history.
+ * Non-catalog authenticated HTML responses without an explicit `Cache-Control`
+ * are stamped with `private, no-cache`. Non-HTML responses and responses that
+ * already carry a `Cache-Control` are returned untouched.
  */
 import { applyPublicCache } from '@http/public-cache'
 import type { PublicCacheProfile } from '@http/public-cache'
+import { hasAuthCookie as hasAuthSessionCookie } from '@middleware/session-cookies'
 import {
   CATALOG_HTML_CACHE_PROFILE,
   CATALOG_HTML_ROOTS,
@@ -30,12 +32,15 @@ const isCatalogPath = (pathname: string) =>
     (root) => pathname === root || pathname.startsWith(`${root}/`)
   )
 
+const isSearchPath = (pathname: string) =>
+  pathname === '/search' || pathname.startsWith('/search/')
+
 const hasCookie = (cookieHeader: string | null | undefined, name: string) =>
   cookieHeader
     ?.split(';')
     .some((pair) => pair.split('=', 1)[0].trim() === name) ?? false
 
-const applyPrivateNoStore = (response: Response): Response => {
+const applyPrivateNoCache = (response: Response): Response => {
   const headers = new Headers(response.headers)
   headers.set('Cache-Control', PRIVATE_HTML_CACHE_CONTROL)
   return new Response(response.body, {
@@ -79,6 +84,9 @@ export const isCacheableHtmlRequest = (
   cookieHeader?: string | null
 ): boolean => {
   if (!resolveHtmlCacheProfile(pathname)) return false
+  if (isSearchPath(pathname) && hasAuthSessionCookie(cookieHeader ?? null)) {
+    return false
+  }
   if (
     MANGA_DETAIL_PATH.test(pathname) &&
     hasCookie(cookieHeader, MANGA_VARY_COOKIE)
@@ -90,7 +98,8 @@ export const isCacheableHtmlRequest = (
 
 /**
  * Stamps public cache headers on catalog HTML responses (shared across
- * anonymous and signed-in visitors), or `private, no-store` on authenticated
+ * anonymous and signed-in visitors, except `/search` which is public-cached
+ * only for anonymous visitors), or `private, no-cache` on authenticated
  * non-catalog HTML responses.
  *
  * @param response - Downstream response (any type is passed through)
@@ -108,12 +117,16 @@ export const applyHtmlCache = <T>(
   }
   if (method === 'GET' && response.status === 200) {
     const profile = resolveHtmlCacheProfile(pathname)
-    if (profile && isCacheableHtmlRequest(pathname, cookieHeader)) {
+    if (
+      profile &&
+      !(hasAuthCookie && isSearchPath(pathname)) &&
+      isCacheableHtmlRequest(pathname, cookieHeader)
+    ) {
       return applyPublicCache(response, profile) as T
     }
   }
   if (hasAuthCookie) {
-    return applyPrivateNoStore(response) as T
+    return applyPrivateNoCache(response) as T
   }
   return response
 }

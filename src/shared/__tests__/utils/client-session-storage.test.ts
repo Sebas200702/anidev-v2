@@ -17,6 +17,7 @@ const answer = (body: unknown, ok = true) =>
 
 const load = () => import('@shared/utils/client-session/storage')
 const setHint = (on: boolean) => {
+  // biome-ignore lint/suspicious/noDocumentCookie: Cookie Store API is not Baseline in every target browser
   document.cookie = on
     ? 'anidev_signed_in=1; Path=/'
     : 'anidev_signed_in=; Path=/; Max-Age=0'

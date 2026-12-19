@@ -17,7 +17,7 @@ import type { ProfilePanelProps } from './types'
 
 type Props = ProfilePanelProps
 
-const { userId, hasProfile, identity, images, gallery, canUpload } = Astro.props
+const { userId, hasProfile, identity, images, canUpload } = Astro.props
 const isSignedIn = Boolean(userId)
 const today = new Date().toISOString().slice(0, 10)
 const GENDERS = [
@@ -118,8 +118,8 @@ const ICON = 'text-on-surface-muted ml-3.5 size-5 shrink-0'
       )
     }
   </div>
-  <ImagePicker kind="avatar" groups={gallery} canUpload={canUpload} />
-  <ImagePicker kind="banner" groups={gallery} canUpload={canUpload} />
+  <ImagePicker kind="avatar" canUpload={canUpload} />
+  <ImagePicker kind="banner" canUpload={canUpload} />
 </div>
 
 <script>

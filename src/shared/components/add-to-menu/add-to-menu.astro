@@ -5,12 +5,10 @@
  * @module shared/components/add-to-menu
  * @remarks
  * A native `<details>` disclosure, like the song stores menu: the summary is
- * a secondary button, the panel drops under it. "Queue" is the
- * add-to-queue item (it asks which episodes); the default slot holds the
- * list control the page passes (`AddToList variant="menu"`, signed in or
- * not), which renders its own "List" row so both read as menu items. A press
- * outside, Escape or the queue pick closes it (`script.ts`); the list form
- * keeps it open while a status is chosen.
+ * a secondary button, the panel drops under it with zero JavaScript. "Queue"
+ * is the add-to-queue item (it asks which episodes); the default slot holds
+ * the list control the page passes (`AddToList variant="menu"`, signed in or
+ * not), which renders its own "List" row so both read as menu items.
  *
  * @example
  * ```astro
@@ -48,9 +46,3 @@ const { queue, class: className } = Astro.props as Props
     <slot />
   </div>
 </details>
-
-<script>
-  import { initAddToMenus } from './script'
-
-  initAddToMenus()
-</script>

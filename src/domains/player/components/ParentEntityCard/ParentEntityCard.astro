@@ -23,7 +23,7 @@ import { MediaPlaceholder } from '@components/media-placeholder'
 import Picture from '@components/picture/picture.astro'
 import { MetaList } from '@player/components/MetaList'
 import type { MetaItem } from '@player/components/MetaList'
-import { toLqipUrl } from '@utils/media-variant'
+import { mediaWidthsUpTo, toLqipUrl } from '@utils/media-variant'
 import { MAX_ENTITY_THUMBS } from './constants'
 import { getEntityCopy, getEntitySynopsis } from './helpers'
 import type { EntityThumb, ParentEntityKind } from './types'
@@ -78,6 +78,8 @@ const genreLine = genres.join(' · ')
             imageStyles="size-full object-cover"
             width={92}
             height={130}
+            sizes="92px"
+            widths={mediaWidthsUpTo(320)}
             alt=""
           />
         ) : (

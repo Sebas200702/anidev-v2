@@ -6,7 +6,14 @@
  */
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { QuickSearchParts } from '@components/quick-search/dom/elements'
-import { loadHistory } from '@components/quick-search/idle/history'
+import {
+  invalidateHistoryCache,
+  loadHistory,
+} from '@components/quick-search/idle/history'
+import {
+  clearCachedShell,
+  SESSION_HINT_COOKIE,
+} from '@utils/client-session/storage'
 
 const mount = () => {
   document.body.innerHTML =
@@ -16,6 +23,11 @@ const mount = () => {
   return { history, historyList } as unknown as QuickSearchParts
 }
 
+const signInHint = () => {
+  // biome-ignore lint/suspicious/noDocumentCookie: Cookie Store API is not Baseline in every target browser
+  document.cookie = `${SESSION_HINT_COOKIE}=1; Path=/`
+}
+
 const answer = (body: unknown, ok = true) =>
   vi.stubGlobal(
     'fetch',
@@ -23,17 +35,30 @@ const answer = (body: unknown, ok = true) =>
   )
 
 afterEach(() => {
+  invalidateHistoryCache()
+  clearCachedShell()
+  vi.useRealTimers()
   vi.unstubAllGlobals()
 })
 
 describe('loadHistory', () => {
   it('does nothing when the block is not rendered', async () => {
+    signInHint()
     answer({ data: [] })
     await loadHistory({ history: null, historyList: null } as never)
     expect(fetch).not.toHaveBeenCalled()
   })
 
+  it('skips fetching completely for anonymous visitors', async () => {
+    answer({ data: [{ scope: 'anime', query: 'x' }] })
+    const parts = mount()
+    await loadHistory(parts)
+    expect(fetch).not.toHaveBeenCalled()
+    expect(parts.history?.hidden).toBe(true)
+  })
+
   it('lists recent queries with their catalog label and link', async () => {
+    signInHint()
     answer({
       data: [
         { scope: 'manga', query: 'berserk' },
@@ -53,7 +78,31 @@ describe('loadHistory', () => {
     expect(parts.history?.hidden).toBe(false)
   })
 
+  it('memoizes fetched history for 60s and refetches after invalidation or TTL', async () => {
+    vi.useFakeTimers()
+    vi.setSystemTime(1_700_000_000_000)
+    signInHint()
+    answer({ data: [{ scope: 'anime', query: 'frieren' }] })
+
+    const parts = mount()
+    await loadHistory(parts)
+    expect(fetch).toHaveBeenCalledTimes(1)
+
+    await loadHistory(parts)
+    expect(fetch).toHaveBeenCalledTimes(1)
+    expect(parts.history?.hidden).toBe(false)
+
+    invalidateHistoryCache()
+    await loadHistory(parts)
+    expect(fetch).toHaveBeenCalledTimes(2)
+
+    vi.advanceTimersByTime(60_001)
+    await loadHistory(parts)
+    expect(fetch).toHaveBeenCalledTimes(3)
+  })
+
   it('stays hidden with no saved queries', async () => {
+    signInHint()
     answer({ data: [{ scope: 'anime', query: '' }] })
     const parts = mount()
     await loadHistory(parts)
@@ -61,7 +110,8 @@ describe('loadHistory', () => {
     expect(parts.historyList?.children).toHaveLength(0)
   })
 
-  it('stays hidden for anonymous visitors', async () => {
+  it('stays hidden when the API returns non-OK', async () => {
+    signInHint()
     answer({ data: [{ scope: 'anime', query: 'x' }] }, false)
     const parts = mount()
     await loadHistory(parts)
@@ -69,6 +119,7 @@ describe('loadHistory', () => {
   })
 
   it('swallows network failures', async () => {
+    signInHint()
     vi.stubGlobal(
       'fetch',
       vi.fn(async () => {
