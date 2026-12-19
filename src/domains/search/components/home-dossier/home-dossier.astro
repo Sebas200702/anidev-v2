@@ -5,11 +5,13 @@
  * @module domains/search/components/home-dossier
  * @remarks
  * Presentational; entries come from {@link homeTrendingService} (catalog
- * statistics, deterministic). Every entry's panel is server-rendered; native
+ * statistics, deterministic). Only the first entry's panel is server-rendered;
+ * the others are empty shells that `script.ts` fills from
+ * `/partials/home/dossier/:kind` the first time their tab is chosen. Native
  * radio inputs and CSS `:has()` switch the visible panel and active tab style
- * with zero JavaScript (click or arrow keys work natively). The switcher is a
- * side column on desktop and a grid of tiles below on smaller screens; studios
- * show their logo, people a round portrait.
+ * (click or arrow keys work natively). The switcher is a side column on
+ * desktop and a grid of tiles below on smaller screens; studios show their
+ * logo, people a round portrait.
  */
 import { Icon } from '@components/icon'
 import { SectionHeading } from '@components/section-heading'
@@ -42,8 +44,13 @@ const thumbShape = (kind: string) =>
     ))}
     <div>
       {entries.map((entry, index) => (
-        <div data-dossier-panel={index} id={`${headingId}-panel-${index}`} class="hidden h-full">
-          <DossierPanel entry={entry} />
+        <div
+          data-dossier-panel={index}
+          id={`${headingId}-panel-${index}`}
+          data-dossier-src={index === 0 ? undefined : `/partials/home/dossier/${entry.kind}`}
+          class="hidden h-full"
+        >
+          {index === 0 && <DossierPanel entry={entry} />}
         </div>
       ))}
     </div>
@@ -75,3 +82,13 @@ const thumbShape = (kind: string) =>
     </div>
   </article>
 </section>
+
+<script>
+  import { initHomeDossier } from './script'
+
+  let dispose = initHomeDossier()
+  document.addEventListener('astro:page-load', () => {
+    dispose()
+    dispose = initHomeDossier()
+  })
+</script>

@@ -1,0 +1,22 @@
+---
+/**
+ * Partial: one home dossier panel, for the lazy panel switcher.
+ *
+ * @module pages/partials/home/dossier/[kind]
+ * @remarks
+ * `export const partial = true`: only the panel markup `HomeDossier`'s script
+ * swaps in. The dossier is ranked by catalog statistics, so the panel is the
+ * same for every visitor and safe to cache (`/partials/home` is a catalog
+ * HTML root). An unknown catalog or an unavailable pick answers an empty 404
+ * and the client shows its retry state.
+ */
+import { DossierPanel } from '@search/components/home-dossier'
+import { getDossierEntry } from '@search/services/home-trending'
+
+export const partial = true
+
+const entry = await getDossierEntry(Astro.params.kind)
+if (!entry) return new Response(null, { status: 404 })
+---
+
+<DossierPanel entry={entry} />

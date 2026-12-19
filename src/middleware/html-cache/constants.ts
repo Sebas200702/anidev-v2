@@ -18,6 +18,7 @@ export const CATALOG_HTML_ROOTS = [
   '/artist',
   '/music',
   '/partials/anime',
+  '/partials/home',
   '/search',
 ] as const
 
