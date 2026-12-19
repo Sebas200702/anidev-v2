@@ -82,6 +82,7 @@ export const stepWithReading = (
   position: number,
   delta: 1 | -1
 ): number | null => {
-  const spreads = reading.state.mode === 'double' ? buildSpreads(pages) : null
+  const spreads =
+    reading.effectiveMode === 'double' ? buildSpreads(pages) : null
   return stepPosition(position, delta, pages.length, spreads)
 }

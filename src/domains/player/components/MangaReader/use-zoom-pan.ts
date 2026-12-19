@@ -8,7 +8,6 @@ import {
   canPan,
   type Size,
   nextDoubleTapZoom,
-  pinchDistance,
   zoomAround,
   getWheelPan,
 } from '@player/utils/manga-zoom'
@@ -16,6 +15,7 @@ import { type PointerEvent, useEffect, useRef } from 'react'
 import { DOUBLE_TAP_MS, TAP_SLOP_PX, WHEEL_ZOOM_STEP } from './constants'
 import type { ZoomPanOptions } from './types'
 import { getTopPan, usePan } from './use-pan'
+import { useTouchGesture } from './use-touch-gesture'
 import { useWheel } from './use-wheel'
 
 const centred = (point: Point, rect: DOMRect): Point => ({
@@ -27,12 +27,18 @@ const centred = (point: Point, rect: DOMRect): Point => ({
 export const useZoomPan = (options: ZoomPanOptions) => {
   const { viewport, content, zoom, anchorKey, onZoom, onTap, getZone } = options
   const pointers = useRef(new Map<number, Point>())
-  const gesture = useRef({ startDistance: 0, startZoom: 1, moved: 0 })
+  const moved = useRef(0)
   const lastTap = useRef({ at: 0, x: 0, y: 0 })
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
   const scaled = { width: content.width * zoom, height: content.height * zoom }
   const { pan, update: setPan } = usePan(viewport, content, zoom, anchorKey)
   const update = (next: Point, size: Size = scaled) => setPan(next, size)
+  const touchGesture = useTouchGesture({
+    isPannable: canPan(viewport, content, zoom),
+    onTap,
+    getZone,
+    onSwipe: options.onSwipe,
+  })
 
   useEffect(() => () => clearTimeout(timer.current), [])
 
@@ -55,15 +61,9 @@ export const useZoomPan = (options: ZoomPanOptions) => {
       x: event.clientX,
       y: event.clientY,
     })
-    gesture.current.moved = 0
-    if (pointers.current.size === 2) {
-      const [a, b] = [...pointers.current.values()] as [Point, Point]
-      gesture.current = {
-        startDistance: pinchDistance(a, b),
-        startZoom: zoom,
-        moved: 99,
-      }
-    }
+    moved.current = 0
+    if (event.pointerType !== 'mouse')
+      touchGesture.down(event, pointers.current.size)
   }
 
   const onPointerMove = (event: PointerEvent<HTMLElement>) => {
@@ -71,17 +71,9 @@ export const useZoomPan = (options: ZoomPanOptions) => {
     if (!previous) return
     const point = { x: event.clientX, y: event.clientY }
     pointers.current.set(event.pointerId, point)
-    const rect = event.currentTarget.getBoundingClientRect()
-    if (pointers.current.size === 2) {
-      const [a, b] = [...pointers.current.values()] as [Point, Point]
-      const mid = centred({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }, rect)
-      const ratio = pinchDistance(a, b) / (gesture.current.startDistance || 1)
-      applyZoom(gesture.current.startZoom * ratio, mid)
-      return
-    }
     const dx = point.x - previous.x
     const dy = point.y - previous.y
-    gesture.current.moved += Math.abs(dx) + Math.abs(dy)
+    moved.current += Math.abs(dx) + Math.abs(dy)
     if (canPan(viewport, content, zoom)) {
       update({ x: pan.x + dx, y: pan.y + dy })
     }
@@ -89,12 +81,16 @@ export const useZoomPan = (options: ZoomPanOptions) => {
 
   const onPointerCancel = (event: PointerEvent<HTMLElement>) => {
     pointers.current.delete(event.pointerId)
+    touchGesture.release(pointers.current.size)
   }
 
   const onPointerUp = (event: PointerEvent<HTMLElement>) => {
-    const wasPinch = pointers.current.size > 1
     pointers.current.delete(event.pointerId)
-    if (wasPinch || gesture.current.moved > TAP_SLOP_PX) return
+    if (event.pointerType !== 'mouse') {
+      touchGesture.up(event, pointers.current.size, moved.current)
+      return
+    }
+    if (moved.current > TAP_SLOP_PX) return
     const rect = event.currentTarget.getBoundingClientRect()
     const focus = centred({ x: event.clientX, y: event.clientY }, rect)
     const isDouble = event.timeStamp - lastTap.current.at < DOUBLE_TAP_MS

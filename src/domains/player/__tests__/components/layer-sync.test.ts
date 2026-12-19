@@ -11,6 +11,7 @@ import {
   stopLayer,
   unfreezeLayer,
 } from '@player/components/MediaShell/layer-sync'
+import { DRIFT_FRAMES } from '@player/components/MediaShell/layer-drift'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 describe('computeLayerBox', () => {
@@ -88,7 +89,8 @@ describe('anchored docked layer', () => {
   })
 
   const frames: FrameRequestCallback[] = []
-  const setup = (isDocked: boolean) => {
+  const setup = (isDocked: boolean, layerTop = 6) => {
+    frames.length = 0
     vi.stubGlobal('requestAnimationFrame', (cb: FrameRequestCallback) => {
       frames.push(cb)
       return frames.length
@@ -98,6 +100,9 @@ describe('anchored docked layer', () => {
     const layer = document.createElement('div')
     layer.style.transform = 'translate3d(1px, 2px, 0)'
     layer.style.width = '10px'
+    // Where the browser actually drew the layer (the dock sits at 5,6).
+    layer.getBoundingClientRect = () =>
+      ({ left: 5, top: layerTop, width: 700, height: 400 }) as DOMRect
     const target = document.createElement('div')
     target.getBoundingClientRect = () =>
       ({ left: 5, top: 6, width: 700, height: 400 }) as DOMRect
@@ -123,5 +128,34 @@ describe('anchored docked layer', () => {
     const layer = setup(false)
     expect(layer.dataset.anchored).toBeUndefined()
     expect(layer.style.transform).toBe('translate3d(5px, 6px, 0)')
+  })
+
+  const runFrames = (count: number) => {
+    for (let i = 0; i < count; i++) {
+      frames.splice(0).forEach((cb) => {
+        cb(0)
+      })
+    }
+  }
+
+  it('stays on the anchor while the layer is drawn over the dock', () => {
+    const layer = setup(true)
+    runFrames(DRIFT_FRAMES + 2)
+    expect(layer.dataset.anchored).toBe('')
+    expect(layer.style.transform).toBe('')
+  })
+
+  it('falls back to JS placement when the anchor keeps the layer offset', () => {
+    const layer = setup(true, 300)
+    runFrames(DRIFT_FRAMES + 1)
+    expect(layer.dataset.anchored).toBeUndefined()
+    expect(layer.style.transform).toBe('translate3d(5px, 6px, 0)')
+    expect(layer.style.width).toBe('700px')
+  })
+
+  it('does not latch on a drift shorter than the frame limit', () => {
+    const layer = setup(true, 300)
+    runFrames(DRIFT_FRAMES - 2)
+    expect(layer.dataset.anchored).toBe('')
   })
 })

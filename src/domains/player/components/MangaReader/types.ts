@@ -18,5 +18,7 @@ export interface ZoomPanOptions {
   anchorKey: string
   onZoom: (zoom: number) => void
   onTap: (zone: TapZone) => void
+  /** Finished touch swipe with its travel; unused by mouse input. */
+  onSwipe?: (deltaX: number, deltaY: number) => void
   getZone: (x: number, width: number) => TapZone
 }
