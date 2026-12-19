@@ -10,7 +10,7 @@
  */
 import { db } from '@db/client'
 import { episode } from '@db/schemas/episode'
-import { dbError } from '@shared/errors/db-errors'
+import { wrapDb } from '@shared/errors/db-errors'
 import { eq } from 'drizzle-orm'
 import type { SourceRefreshTarget } from '../../services/source-refresh'
 
@@ -23,23 +23,21 @@ export const episodeCoordinatesRepository = {
   async getByEpisodeId(
     episodeId: number
   ): Promise<SourceRefreshTarget | undefined> {
-    try {
-      const rows = await db
-        .select({
-          episodeId: episode.id,
-          malId: episode.animeId,
-          episodeNumber: episode.number,
-        })
-        .from(episode)
-        .where(eq(episode.id, episodeId))
-        .limit(1)
-      return rows[0]
-    } catch (error) {
-      throw dbError(
-        'getEpisodeCoordinates',
-        { table: 'episode', episodeId },
-        error
-      )
-    }
+    return wrapDb(
+      'getEpisodeCoordinates',
+      { table: 'episode', episodeId },
+      async () => {
+        const rows = await db
+          .select({
+            episodeId: episode.id,
+            malId: episode.animeId,
+            episodeNumber: episode.number,
+          })
+          .from(episode)
+          .where(eq(episode.id, episodeId))
+          .limit(1)
+        return rows[0]
+      }
+    )
   },
 }

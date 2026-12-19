@@ -3,17 +3,24 @@ import { describe, expect, it, vi } from 'vitest'
 const cacheGetMock = vi.fn()
 const cacheSetMock = vi.fn()
 
-vi.mock('@lib/cache', () => ({
+vi.mock('@lib/cache/cache-primitives', () => ({
   cacheGet: (...args: any[]) => cacheGetMock(...args),
   cacheSet: (...args: any[]) => cacheSetMock(...args),
+  cacheDel: vi.fn(),
 }))
 
-import { mangaListCache } from '@manga/cache/manga-list/cache'
+import {
+  mangaListCache,
+  mangaListItemsCache,
+} from '@manga/cache/manga-list/cache'
 
 describe('mangaListCache', () => {
   it('builds a stable key', () => {
     const key = mangaListCache.key({ page: 1, limit: 10 } as any)
-    expect(key).toContain('manga:list:')
+    expect(key).toBe('manga:list:v5:{"limit":10,"page":1}')
+    expect(mangaListItemsCache.key({ page: 1, limit: 10 } as any)).toBe(
+      'manga:list:v5:{"limit":10,"page":1}:items'
+    )
   })
 
   it('get delegates to cacheGet', async () => {

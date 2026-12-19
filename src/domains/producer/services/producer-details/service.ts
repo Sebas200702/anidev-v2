@@ -4,10 +4,7 @@
  * @module domains/producer/services/producer-details/service
  */
 import type { StaleResult } from '@lib/cache/cache-store-types'
-import {
-  producerCacheKeys,
-  withProducerCache,
-} from '@producer/cache/producer-cache'
+import { producerDetailsCache } from '@producer/cache/producer-cache'
 import { producerNotFound } from '@producer/errors'
 import { mapProducerDetails } from '@producer/mappers/producer'
 import { producerDetailsRepository } from '@producer/repositories/producer-details'
@@ -24,7 +21,7 @@ export const producerDetailsService = {
    * @throws {InfraError} On database failure with no cached copy
    */
   getProducerDetails(malId: number): Promise<StaleResult<ProducerDetails>> {
-    return withProducerCache(producerCacheKeys.details(malId), async () => {
+    return producerDetailsCache.wrapStale(malId, async () => {
       const producer = await producerDetailsRepository.getProducer(malId)
       if (!producer) throw producerNotFound(malId)
 

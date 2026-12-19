@@ -13,7 +13,7 @@ import { partyRoom } from '@db/schemas/party-room'
 import { and, desc, eq } from 'drizzle-orm'
 import { MAX_ROOM_CODE_ATTEMPTS } from '@party/constants'
 import { generateRoomCode } from '@party/utils/room-code'
-import { dbError } from '@shared/errors/db-errors'
+import { wrapDb } from '@shared/errors/db-errors'
 import { PUBLIC_PARTY_ROOM_COLUMNS } from './columns'
 import type {
   CreatePartyRoomInput,
@@ -31,7 +31,7 @@ export const roomRepository = {
    */
   async create(input: CreatePartyRoomInput): Promise<PublicPartyRoom> {
     const { ownerId, name, accessType, passwordHash } = input
-    try {
+    return wrapDb('[CREATE_PARTY_ROOM]', { ownerId }, async () => {
       return await db.transaction(async (tx) => {
         for (let attempt = 0; attempt < MAX_ROOM_CODE_ATTEMPTS; attempt++) {
           const [created] = await tx
@@ -55,30 +55,26 @@ export const roomRepository = {
         }
         throw new Error('No free room code')
       })
-    } catch (error) {
-      throw dbError('[CREATE_PARTY_ROOM]', { ownerId }, error)
-    }
+    })
   },
 
   /** Public view of a room by code, or `undefined`. */
   async findPublicByCode(code: string): Promise<PublicPartyRoom | undefined> {
-    try {
+    return wrapDb('[FIND_PARTY_ROOM]', { code }, async () => {
       const rows = await db
         .select(PUBLIC_PARTY_ROOM_COLUMNS)
         .from(partyRoom)
         .where(eq(partyRoom.code, code))
         .limit(1)
       return rows[0]
-    } catch (error) {
-      throw dbError('[FIND_PARTY_ROOM]', { code }, error)
-    }
+    })
   },
 
   /** Room plus its password hash, for server-side join authorization only. */
   async findWithSecretByCode(
     code: string
   ): Promise<PartyRoomWithSecret | undefined> {
-    try {
+    return wrapDb('[FIND_PARTY_ROOM_SECRET]', { code }, async () => {
       const rows = await db
         .select({
           id: partyRoom.id,
@@ -89,14 +85,12 @@ export const roomRepository = {
         .where(eq(partyRoom.code, code))
         .limit(1)
       return rows[0]
-    } catch (error) {
-      throw dbError('[FIND_PARTY_ROOM_SECRET]', { code }, error)
-    }
+    })
   },
 
   /** Active public rooms, newest first. */
   async listPublicActive(limit: number): Promise<PublicPartyRoom[]> {
-    try {
+    return wrapDb('[LIST_PARTY_ROOMS]', { limit }, async () => {
       return await db
         .select(PUBLIC_PARTY_ROOM_COLUMNS)
         .from(partyRoom)
@@ -105,8 +99,6 @@ export const roomRepository = {
         )
         .orderBy(desc(partyRoom.createdAt), desc(partyRoom.id))
         .limit(limit)
-    } catch (error) {
-      throw dbError('[LIST_PARTY_ROOMS]', { limit }, error)
-    }
+    })
   },
 }

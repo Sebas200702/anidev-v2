@@ -5,7 +5,7 @@
  */
 import { db } from '@db/client'
 import { sql } from 'drizzle-orm'
-import { dbError } from '@shared/errors/db-errors'
+import { wrapDb } from '@shared/errors/db-errors'
 import type { CatalogCounts, CatalogStatKind } from './types'
 
 /** Table behind each catalog (fixed literals, never user input). */
@@ -32,7 +32,7 @@ export const catalogStatsRepository = {
    * @throws {InfraError} On database failure (`[CATALOG_STATS]`)
    */
   async getCounts(): Promise<CatalogCounts> {
-    try {
+    return wrapDb('[CATALOG_STATS]', {}, async () => {
       const names = Object.values(CATALOG_STAT_TABLES)
       const { rows } = await db.execute<{ relname: string; estimate: string }>(
         sql`select relname, reltuples::bigint as estimate
@@ -60,8 +60,6 @@ export const catalogStatsRepository = {
         })
       )
       return Object.fromEntries(entries) as CatalogCounts
-    } catch (error) {
-      throw dbError('[CATALOG_STATS]', {}, error)
-    }
+    })
   },
 }

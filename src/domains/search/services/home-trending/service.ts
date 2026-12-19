@@ -3,7 +3,7 @@
  *
  * @module domains/search/services/home-trending/service
  */
-import { cacheGet, cacheSet, withCache } from '@lib/cache'
+import { homeTrendingCache } from '@search/cache/home-trending'
 import { getAnimeMediaByIds } from '@media/services/get-anime-media'
 import type { MediaAsset } from '@media/types'
 import {
@@ -20,11 +20,7 @@ import {
 } from '@search/mappers/home-trending'
 import { homeTrendingRepository } from '@search/repositories/home-trending'
 import { logger } from '@utils/logger-util'
-import {
-  HOME_TRENDING_CACHE_KEY,
-  HOME_TRENDING_CACHE_TTL,
-  HOME_TRENDING_KINDS,
-} from './constants'
+import { HOME_TRENDING_KINDS } from './constants'
 
 type Loader = () => Promise<TrendingEntry | undefined>
 
@@ -82,8 +78,7 @@ const mapOptional = <Row>(
  *
  * @remarks
  * Ranked by catalog statistics, not search logs (too sparse), so it is the
- * same for every visitor and cached for {@link HOME_TRENDING_CACHE_TTL}
- * under {@link HOME_TRENDING_CACHE_KEY}. Picks load in parallel; one that
+ * same for every visitor and cached for {@link homeTrendingCache}. Picks load in parallel; one that
  * fails or finds nothing is left out instead of failing the home, and a
  * dossier missing a failed pick is not cached.
  */
@@ -91,13 +86,9 @@ export const homeTrendingService = {
   /** @returns One entry per catalog, in {@link HOME_TRENDING_KINDS} order */
   async getDossier(): Promise<TrendingEntry[]> {
     let hasFailed = false
-    return withCache<TrendingEntry[]>({
-      key: HOME_TRENDING_CACHE_KEY,
-      getCache: (key) => cacheGet<TrendingEntry[]>(key),
-      setCache: (key, value) =>
-        cacheSet(key, value, { ttlSeconds: HOME_TRENDING_CACHE_TTL }),
-      shouldCache: () => !hasFailed,
-      compute: async () => {
+    return homeTrendingCache
+      .with({ shouldCache: () => !hasFailed })
+      .wrap(async () => {
         const loaders = buildLoaders()
         const results = await Promise.allSettled(
           HOME_TRENDING_KINDS.map((kind) => loaders[kind]())
@@ -111,7 +102,6 @@ export const homeTrendingService = {
           )
           return []
         })
-      },
-    })
+      })
   },
 }

@@ -25,7 +25,11 @@ export { animeCharacterCache } from './anime-character'
 export { animeEpisodesCache } from './anime-episodes'
 export { animeMediaCache } from './anime-media'
 export { animeFullCache } from './anime-full'
-export { animeListCache } from './anime-list'
+export {
+  animeListCache,
+  animeListItemsCache,
+  animeListTotalCache,
+} from './anime-list'
 export { animeSourceMangaCache } from './anime-source-manga'
 export { animeStaffCache } from './anime-staff'
 export { animeTimelineCache } from './anime-timeline'

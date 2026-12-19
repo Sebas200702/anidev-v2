@@ -4,19 +4,15 @@
  * @module domains/search/services/catalog-stats/service
  * @remarks
  * **Key:** `search:catalog-stats:v1` (no user input).
- * **Staleness:** {@link CacheTtl.Long} (24 h; the catalog grows on ingest) with
+ * **Staleness:** `CacheTtl.Long` (24 h; the catalog grows on ingest) with
  * a 30 d last-known-good copy served if the query fails. Counts are planner
  * estimates (see {@link catalogStatsRepository}) rounded down for display.
  */
-import { withStaleCache, cacheGet, cacheSet } from '@lib/cache'
-import { CacheTtl } from '@lib/cache/config'
-import { CACHE_VERSIONS } from '@lib/cache/versions'
+import { catalogStatsCache } from '@search/cache/catalog-stats'
 import {
   catalogStatsRepository,
   type CatalogCounts,
 } from '@search/repositories/catalog-stats'
-
-const KEY = `search:catalog-stats:v${CACHE_VERSIONS.catalogStats}`
 
 /** Round-number precision of each catalog (an estimate is never exact). */
 const ROUND_TO: Record<keyof CatalogCounts, number> = {
@@ -53,18 +49,9 @@ export const catalogStatsService = {
    * @throws {InfraError} When the database fails and no stale copy exists
    */
   async getCounts(): Promise<CatalogCounts> {
-    const { value } = await withStaleCache<CatalogCounts>({
-      key: KEY,
-      staleKey: `${KEY}:stale`,
-      getCache: () => cacheGet<CatalogCounts>(KEY),
-      getStaleCache: (staleKey) => cacheGet<CatalogCounts>(staleKey),
-      setCache: (_, counts) =>
-        cacheSet(KEY, counts, { ttlSeconds: CacheTtl.Long }),
-      setStaleCache: (staleKey, counts) =>
-        cacheSet(staleKey, counts, { ttlSeconds: CacheTtl.Stale }),
-      compute: async () =>
-        toDisplayCounts(await catalogStatsRepository.getCounts()),
-    })
+    const { value } = await catalogStatsCache.wrapStale(async () =>
+      toDisplayCounts(await catalogStatsRepository.getCounts())
+    )
     return value
   },
 }

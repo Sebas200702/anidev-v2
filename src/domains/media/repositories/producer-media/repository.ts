@@ -7,7 +7,7 @@
  */
 import { db } from '@db/client'
 import { producerMedia } from '@db/schemas/producer-media'
-import { dbError } from '@shared/errors/db-errors'
+import { wrapDb } from '@shared/errors/db-errors'
 import { and, asc, eq } from 'drizzle-orm'
 import type { MediaAsset } from '@media/types/media-types'
 import type { GetProducerMediaByTypeParams } from './types'
@@ -15,7 +15,7 @@ import type { GetProducerMediaByTypeParams } from './types'
 /**
  * Reads producer (studio / magazine) logos from `producer_media`.
  *
- * @remarks Every query wraps failures with {@link dbError}.
+ * @remarks Every query wraps failures with {@link wrapDb}.
  * @see {@link module:domains/media/mappers/media-url} for the public URLs
  */
 export const producerMediaRepository = {
@@ -28,29 +28,27 @@ export const producerMediaRepository = {
     mediaType,
     producerId,
   }: GetProducerMediaByTypeParams): Promise<MediaAsset[]> {
-    try {
-      const rows = await db
-        .select()
-        .from(producerMedia)
-        .orderBy(asc(producerMedia.priority), asc(producerMedia.id))
-        .where(
-          and(
-            eq(producerMedia.producerId, producerId),
-            eq(producerMedia.mediaType, mediaType)
+    return wrapDb(
+      '[GET_MEDIA_BY_PRODUCER_ID_AND_TYPE]',
+      { mediaType, producerId },
+      async () => {
+        const rows = await db
+          .select()
+          .from(producerMedia)
+          .orderBy(asc(producerMedia.priority), asc(producerMedia.id))
+          .where(
+            and(
+              eq(producerMedia.producerId, producerId),
+              eq(producerMedia.mediaType, mediaType)
+            )
           )
-        )
-      return rows.map((row) => ({
-        id: row.id,
-        mediaType: row.mediaType,
-        src: row.src,
-        size: row.size,
-      }))
-    } catch (error) {
-      throw dbError(
-        '[GET_MEDIA_BY_PRODUCER_ID_AND_TYPE]',
-        { mediaType, producerId },
-        error
-      )
-    }
+        return rows.map((row) => ({
+          id: row.id,
+          mediaType: row.mediaType,
+          src: row.src,
+          size: row.size,
+        }))
+      }
+    )
   },
 }

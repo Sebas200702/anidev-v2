@@ -9,7 +9,7 @@ import { genre } from '@db/schemas/anime-taxonomy'
 import { manga } from '@db/schemas/manga'
 import { music } from '@db/schemas/music'
 import { producer } from '@db/schemas/producer'
-import { dbError } from '@shared/errors/db-errors'
+import { wrapDb } from '@shared/errors/db-errors'
 import { inArray } from 'drizzle-orm'
 import type { CatalogIdLists } from './types'
 
@@ -43,7 +43,7 @@ export const catalogIdsRepository = {
    * @throws {InfraError} On database failure
    */
   async findMissing(lists: CatalogIdLists): Promise<Required<CatalogIdLists>> {
-    try {
+    return wrapDb('[FIND_MISSING_CATALOG_IDS]', {}, async () => {
       const [genres, studios, animes, mangas, songs] = await Promise.all([
         missingIn('genres', lists.genres),
         missingIn('studios', lists.studios),
@@ -52,8 +52,6 @@ export const catalogIdsRepository = {
         missingIn('music', lists.music),
       ])
       return { genres, studios, animes, mangas, music: songs }
-    } catch (error) {
-      throw dbError('[FIND_MISSING_CATALOG_IDS]', {}, error)
-    }
+    })
   },
 }

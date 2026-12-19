@@ -3,12 +3,10 @@
  *
  * @module domains/manga/services/og-manga-cast/service
  */
-import { cacheGet } from '@lib/cache'
-import { mangaDetailCacheKeys } from '@manga/cache/manga-detail'
+import { mangaFullCache } from '@manga/cache/manga-detail'
 import { mapMangaCharacters, mapMangaStaff } from '@manga/mappers/manga-page'
 import { ogMangaCastRepository } from '@manga/repositories/og-manga-cast'
 import { buildMediaUrl } from '@media/mappers/media-url'
-import type { MangaFullDetails } from '@manga/types'
 
 const avatarUrl = (entity: 'character' | 'staff', id: number): string =>
   buildMediaUrl({ entity, type: 'poster', size: 'small', entity_id: id })
@@ -25,9 +23,7 @@ export const ogMangaCastService = {
     mangaId: number,
     limit: number
   ): Promise<Array<string | null>> {
-    const full = await cacheGet<MangaFullDetails>(
-      mangaDetailCacheKeys.full(mangaId)
-    )
+    const full = await mangaFullCache.get(mangaId)
     if (full) {
       return mapMangaCharacters(full.characters)
         .slice(0, limit)
@@ -41,9 +37,7 @@ export const ogMangaCastService = {
     mangaId: number,
     limit: number
   ): Promise<Array<string | null>> {
-    const full = await cacheGet<MangaFullDetails>(
-      mangaDetailCacheKeys.full(mangaId)
-    )
+    const full = await mangaFullCache.get(mangaId)
     if (full) {
       return mapMangaStaff(full.staff)
         .slice(0, limit)

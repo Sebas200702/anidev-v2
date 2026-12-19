@@ -7,12 +7,11 @@ vi.mock('@config/env', () => ({
     APP_BASE_URL: 'https://anidev.example',
   },
 }))
-vi.mock('@lib/cache', () =>
-  import('@shared/__tests__/helpers/cache-mock').then((m) =>
-    m.computeOnlyStaleCacheModule()
-  )
+const cache = await vi.hoisted(() =>
+  import('@/test-utils/cache-store-mock').then((m) => m.computeOnlyCacheStore())
 )
-vi.mock('@lib/cache/config', () => ({ CacheTtl: { Long: 1, Stale: 2 } }))
+vi.mock('@lib/cache/cache-primitives', () => cache.primitives)
+vi.mock('@lib/cache/cache-store', () => cache.store)
 vi.mock('@seo/constants', async (orig) => ({
   ...(await orig<typeof import('@seo/constants')>()),
   SITEMAP_PAGE_SIZE: 2,

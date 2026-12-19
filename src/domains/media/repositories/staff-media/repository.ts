@@ -4,7 +4,7 @@
  */
 import { db } from '@db/client'
 import { staffMedia } from '@db/schemas/staff-media'
-import { dbError } from '@shared/errors/db-errors'
+import { wrapDb } from '@shared/errors/db-errors'
 import { and, asc, eq } from 'drizzle-orm'
 import type { MediaAsset } from '@media/types/media-types'
 import type { GetStaffMediaByTypeParams } from './types'
@@ -45,30 +45,28 @@ export const staffMediaRepository = {
     mediaType,
     staffId,
   }: GetStaffMediaByTypeParams): Promise<MediaAsset[]> {
-    try {
-      const rows = await db
-        .select()
-        .from(staffMedia)
-        .orderBy(asc(staffMedia.id))
-        .where(
-          and(
-            eq(staffMedia.staffId, staffId),
-            eq(staffMedia.mediaType, mediaType)
+    return wrapDb(
+      '[GET_MEDIA_BY_STAFF_ID_AND_TYPE]',
+      { mediaType, staffId },
+      async () => {
+        const rows = await db
+          .select()
+          .from(staffMedia)
+          .orderBy(asc(staffMedia.id))
+          .where(
+            and(
+              eq(staffMedia.staffId, staffId),
+              eq(staffMedia.mediaType, mediaType)
+            )
           )
-        )
 
-      return rows.map((row) => ({
-        id: row.id,
-        mediaType: row.mediaType,
-        src: row.src,
-        size: row.size,
-      }))
-    } catch (error) {
-      throw dbError(
-        '[GET_MEDIA_BY_STAFF_ID_AND_TYPE]',
-        { mediaType, staffId },
-        error
-      )
-    }
+        return rows.map((row) => ({
+          id: row.id,
+          mediaType: row.mediaType,
+          src: row.src,
+          size: row.size,
+        }))
+      }
+    )
   },
 }

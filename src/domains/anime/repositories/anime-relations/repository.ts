@@ -6,7 +6,7 @@
 import { animeProducer, animeRelatedAnime } from '@db/schemas/anime-relations'
 import { producer, producerTitle } from '@db/schemas/producer'
 import { anime } from '@db/schemas/anime'
-import { dbError } from '@shared/errors/db-errors'
+import { wrapDb } from '@shared/errors/db-errors'
 import type { AnimeDB, AnimeRelationsDB } from '@anime/types'
 import { and, eq, not } from 'drizzle-orm'
 import { db } from '@db/client'
@@ -35,7 +35,7 @@ export const animeRelationsRepository = {
   async getProducersByAnimeId(
     animeId: number
   ): Promise<{ name: string; role: string; malId: number }[]> {
-    try {
+    return wrapDb('[GET_PRODUCERS_BY_ANIME_ID]', { animeId }, async () => {
       const rows = await db
         .select({
           name: producerTitle.title,
@@ -48,9 +48,7 @@ export const animeRelationsRepository = {
         .where(eq(animeProducer.animeId, animeId))
 
       return rows
-    } catch (error) {
-      throw dbError('[GET_PRODUCERS_BY_ANIME_ID]', { animeId }, error)
-    }
+    })
   },
 
   /**
@@ -65,7 +63,7 @@ export const animeRelationsRepository = {
    * Returns `[]` when no relations; does not hydrate related anime titles.
    */
   async getRelatedAnimeByAnimeId(animeId: number): Promise<AnimeRelationsDB[]> {
-    try {
+    return wrapDb('[GET_RELATED_ANIME_BY_ANIME_ID]', { animeId }, async () => {
       return await db
         .select({
           relatedAnimeId: animeRelatedAnime.relatedAnimeId,
@@ -74,9 +72,7 @@ export const animeRelationsRepository = {
         })
         .from(animeRelatedAnime)
         .where(eq(animeRelatedAnime.animeId, animeId))
-    } catch (error) {
-      throw dbError('[GET_RELATED_ANIME_BY_ANIME_ID]', { animeId }, error)
-    }
+    })
   },
 
   /**
@@ -96,49 +92,49 @@ export const animeRelationsRepository = {
    * titles never reach the payload.
    */
   async getAnimeRelatedAnimeDataByAnimeId(animeId: number): Promise<AnimeDB[]> {
-    try {
-      return await db
-        .select({
-          malId: anime.malId,
-          title: anime.title,
-          titleEnglish: anime.titleEnglish,
-          titleJapanese: anime.titleJapanese,
-          type: anime.type,
-          episodes: anime.episodes,
-          status: anime.status,
-          score: anime.score,
-          scoredBy: anime.scoredBy,
-          synopsis: anime.synopsis,
-          year: anime.year,
-          popularityRank: anime.popularityRank,
-          rating: anime.rating,
-          background: anime.background,
-          season: anime.season,
-          broadcastDay: anime.broadcastDay,
-          broadcastTime: anime.broadcastTime,
-          broadcastTimezone: anime.broadcastTimezone,
-          airedFrom: anime.airedFrom,
-          airedTo: anime.airedTo,
-          trailerYoutubeId: anime.trailerYoutubeId,
-          trailerEmbedUrl: anime.trailerEmbedUrl,
-          duration: anime.duration,
-          source: anime.source,
-          rank: anime.rank,
-          members: anime.members,
-          favorites: anime.favorites,
-        })
-        .from(anime)
-        .innerJoin(
-          animeRelatedAnime,
-          eq(animeRelatedAnime.relatedAnimeId, anime.malId)
-        )
-        .where(and(eq(animeRelatedAnime.animeId, animeId), not(anime.isAdult)))
-    } catch (error) {
-      throw dbError(
-        '[GET_ANIME_RELATED_ANIME_DATA_BY_ANIME_ID]',
-        { animeId },
-        error
-      )
-    }
+    return wrapDb(
+      '[GET_ANIME_RELATED_ANIME_DATA_BY_ANIME_ID]',
+      { animeId },
+      async () => {
+        return await db
+          .select({
+            malId: anime.malId,
+            title: anime.title,
+            titleEnglish: anime.titleEnglish,
+            titleJapanese: anime.titleJapanese,
+            type: anime.type,
+            episodes: anime.episodes,
+            status: anime.status,
+            score: anime.score,
+            scoredBy: anime.scoredBy,
+            synopsis: anime.synopsis,
+            year: anime.year,
+            popularityRank: anime.popularityRank,
+            rating: anime.rating,
+            background: anime.background,
+            season: anime.season,
+            broadcastDay: anime.broadcastDay,
+            broadcastTime: anime.broadcastTime,
+            broadcastTimezone: anime.broadcastTimezone,
+            airedFrom: anime.airedFrom,
+            airedTo: anime.airedTo,
+            trailerYoutubeId: anime.trailerYoutubeId,
+            trailerEmbedUrl: anime.trailerEmbedUrl,
+            duration: anime.duration,
+            source: anime.source,
+            rank: anime.rank,
+            members: anime.members,
+            favorites: anime.favorites,
+          })
+          .from(anime)
+          .innerJoin(
+            animeRelatedAnime,
+            eq(animeRelatedAnime.relatedAnimeId, anime.malId)
+          )
+          .where(
+            and(eq(animeRelatedAnime.animeId, animeId), not(anime.isAdult))
+          )
+      }
+    )
   },
 }

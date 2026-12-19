@@ -13,8 +13,6 @@ import type { AnimeTimelineData } from '@anime/cache/anime-timeline'
 import { animeTimelineRepository } from '@anime/repositories/anime-timeline'
 import { animeWatchOrderRepository } from '@anime/repositories/anime-watch-order'
 import type { AnimeTimeline, AnimeTimelineOrder } from '@anime/types'
-import { cacheGet, cacheSet, withStaleCache } from '@lib/cache'
-import { CacheTtl } from '@lib/cache/config'
 
 const EMPTY: AnimeTimeline = {
   main: [],
@@ -80,16 +78,9 @@ export const animeTimelineService = {
     malId: number,
     order: AnimeTimelineOrder = 'release'
   ): Promise<AnimeTimeline> {
-    const { value } = await withStaleCache<AnimeTimelineData>({
-      key: animeTimelineCache.key(malId),
-      staleKey: `${animeTimelineCache.key(malId)}:stale`,
-      getCache: () => animeTimelineCache.get(malId),
-      getStaleCache: (key) => cacheGet<AnimeTimelineData>(key),
-      setCache: (_, data) => animeTimelineCache.set(malId, data),
-      setStaleCache: (key, data) =>
-        cacheSet(key, data, { ttlSeconds: CacheTtl.Stale }),
-      compute: () => loadTimelineData(malId),
-    })
+    const { value } = await animeTimelineCache.wrapStale(malId, () =>
+      loadTimelineData(malId)
+    )
     const { chain: rows, branchRows, edges } = value
     if (rows.length === 0) return EMPTY
 

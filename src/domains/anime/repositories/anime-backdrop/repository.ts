@@ -8,7 +8,7 @@ import { safeAnimeFloor } from '@anime/repositories/parental-floor'
 import { db } from '@db/client'
 import { anime } from '@db/schemas/anime'
 import { animeMedia } from '@db/schemas/anime-media'
-import { dbError } from '@shared/errors/db-errors'
+import { wrapDb } from '@shared/errors/db-errors'
 import { and, eq, inArray, sql } from 'drizzle-orm'
 import type { AnimeBackdropRow } from './types'
 
@@ -29,7 +29,7 @@ export const animeBackdropRepository = {
    */
   async findBest(animeIds: number[]): Promise<AnimeBackdropRow | undefined> {
     if (animeIds.length === 0) return undefined
-    try {
+    return wrapDb('[FIND_BEST_ANIME_BACKDROP]', { animeIds }, async () => {
       const [row] = await db
         .select({ animeId: anime.malId, mediaType: animeMedia.mediaType })
         .from(anime)
@@ -47,8 +47,6 @@ export const animeBackdropRepository = {
         )
         .limit(1)
       return row as AnimeBackdropRow | undefined
-    } catch (error) {
-      throw dbError('[FIND_BEST_ANIME_BACKDROP]', { animeIds }, error)
-    }
+    })
   },
 }

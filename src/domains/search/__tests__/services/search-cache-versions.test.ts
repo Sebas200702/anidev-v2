@@ -11,7 +11,10 @@ import { describe, expect, it, vi } from 'vitest'
 vi.mock('@config/env', () => ({
   env: { NODE_ENV: 'test', REDIS_URL: 'redis://localhost:6379' },
 }))
-vi.mock('@lib/cache', () => ({ cacheGet: vi.fn(), cacheSet: vi.fn() }))
+vi.mock('@lib/cache/cache-primitives', () => ({
+  cacheGet: vi.fn(),
+  cacheSet: vi.fn(),
+}))
 
 const { CacheKeyPrefix } = await import('@lib/cache/config')
 const { animeListCache } = await import('@anime/cache/anime-list')

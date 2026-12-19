@@ -1,16 +1,13 @@
 /**
- * Cache helpers for paginated printed-media (manga) list responses.
+ * Caches of paginated printed-media (manga) list responses.
  *
  * @module domains/manga/cache/manga-list/cache
  * @remarks
- * Read-through cache for filtered list results. The key includes the full
- * normalized filter object (pagination + facets) via `stableStringify`.
- *
- * **Key format:** `manga:list:v3:{stableStringify(filters)}`
+ * Keys: `manga:list:v<mangaList>:{stableStringify(filters)}` and the same plus `:items`.
  */
-import { cacheGet, cacheSet } from '@lib/cache'
 import { stableStringify } from '@lib/cache/stable-stringify'
 import { CacheTtl } from '@lib/cache/config'
+import { defineCache } from '@lib/cache/define-cache'
 import { CACHE_VERSIONS } from '@lib/cache/versions'
 import type { MangaCard, MangaFilters } from '@manga/types'
 
@@ -22,39 +19,17 @@ export interface MangaListCacheValue {
   total: number
 }
 
-/**
- * Read-through cache for paginated printed-media list results.
- */
-export const mangaListCache = {
-  /**
-   * Builds the cache key for a printed-media list query.
-   *
-   * @param filters - Normalized {@link MangaFilters}
-   * @returns `manga:list:v3:` + stable JSON of filters
-   */
-  key(filters: MangaFilters) {
-    return `manga:list:v${CACHE_VERSIONS.mangaList}:${stableStringify(filters)}`
-  },
+const listKey = (filters: MangaFilters) =>
+  `manga:list:v${CACHE_VERSIONS.mangaList}:${stableStringify(filters)}`
 
-  /**
-   * Retrieves a cached list result.
-   *
-   * @param filters - Same normalized filters used for `key`
-   * @returns `{ list, total }` on hit, `null` on miss
-   */
-  async get(filters: MangaFilters): Promise<MangaListCacheValue | null> {
-    return cacheGet<MangaListCacheValue>(this.key(filters))
-  },
+/** Cache of `{ list, total }` pages, keyed by the full normalized filters. */
+export const mangaListCache = defineCache<MangaListCacheValue, [MangaFilters]>({
+  key: listKey,
+  ttl: CacheTtl.Medium,
+})
 
-  /**
-   * Stores a paginated list result.
-   *
-   * @param filters - Normalized filters
-   * @param value - Cards for the current page and the total count
-   */
-  async set(filters: MangaFilters, value: MangaListCacheValue): Promise<void> {
-    return cacheSet<MangaListCacheValue>(this.key(filters), value, {
-      ttlSeconds: CacheTtl.Medium,
-    })
-  },
-}
+/** Cache of the `MangaCard[]` pool without total (shelves), kept {@link CacheTtl.Long}. */
+export const mangaListItemsCache = defineCache<MangaCard[], [MangaFilters]>({
+  key: (filters) => `${listKey(filters)}:items`,
+  ttl: CacheTtl.Long,
+})

@@ -10,7 +10,7 @@ import type {
   MusicVersionDB,
 } from '@music/types/music-db-types'
 import { eq, inArray } from 'drizzle-orm'
-import { dbError } from '@shared/errors/db-errors'
+import { wrapDb } from '@shared/errors/db-errors'
 
 /**
  * Reads music version and resolution rows.
@@ -38,15 +38,13 @@ export const musicVersionRepository = {
    * ```
    */
   async findVersionsByMusicId(musicId: number): Promise<MusicVersionDB[]> {
-    try {
+    return wrapDb('[FIND_VERSIONS_BY_MUSIC_ID]', { musicId }, async () => {
       const rows = await db
         .select()
         .from(musicVersion)
         .where(eq(musicVersion.musicId, musicId))
       return rows
-    } catch (error) {
-      throw dbError('[FIND_VERSIONS_BY_MUSIC_ID]', { musicId }, error)
-    }
+    })
   },
 
   /**
@@ -64,15 +62,17 @@ export const musicVersionRepository = {
   async findResolutionsByVersionId(
     versionId: number
   ): Promise<MusicResolutionDB[]> {
-    try {
-      const rows = await db
-        .select()
-        .from(musicResolution)
-        .where(eq(musicResolution.musicVersionId, versionId))
-      return rows
-    } catch (error) {
-      throw dbError('[FIND_RESOLUTIONS_BY_VERSION_ID]', { versionId }, error)
-    }
+    return wrapDb(
+      '[FIND_RESOLUTIONS_BY_VERSION_ID]',
+      { versionId },
+      async () => {
+        const rows = await db
+          .select()
+          .from(musicResolution)
+          .where(eq(musicResolution.musicVersionId, versionId))
+        return rows
+      }
+    )
   },
 
   /**
@@ -93,18 +93,16 @@ export const musicVersionRepository = {
   ): Promise<MusicResolutionDB[]> {
     if (versionIds.length === 0) return []
 
-    try {
-      const rows = await db
-        .select()
-        .from(musicResolution)
-        .where(inArray(musicResolution.musicVersionId, versionIds))
-      return rows
-    } catch (error) {
-      throw dbError(
-        '[FIND_RESOLUTIONS_BY_VERSION_IDS]',
-        { count: versionIds.length },
-        error
-      )
-    }
+    return wrapDb(
+      '[FIND_RESOLUTIONS_BY_VERSION_IDS]',
+      { count: versionIds.length },
+      async () => {
+        const rows = await db
+          .select()
+          .from(musicResolution)
+          .where(inArray(musicResolution.musicVersionId, versionIds))
+        return rows
+      }
+    )
   },
 }

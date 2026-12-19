@@ -8,7 +8,7 @@ import { db } from '@db/client'
 import { anime } from '@db/schemas/anime'
 import { manga } from '@db/schemas/manga'
 import { mangaMedia } from '@db/schemas/manga-media'
-import { dbError } from '@shared/errors/db-errors'
+import { wrapDb } from '@shared/errors/db-errors'
 import { and, desc, eq, inArray, not, sql } from 'drizzle-orm'
 
 /** Repository of manga banners and of the anime that share a manga title. */
@@ -24,7 +24,7 @@ export const mangaBackdropRepository = {
    */
   async findBannerMangaId(mangaIds: number[]): Promise<number | undefined> {
     if (mangaIds.length === 0) return undefined
-    try {
+    return wrapDb('[FIND_MANGA_BANNER]', { mangaIds }, async () => {
       const [row] = await db
         .select({ mangaId: manga.malId })
         .from(manga)
@@ -38,9 +38,7 @@ export const mangaBackdropRepository = {
         .orderBy(sql`${manga.members} desc nulls last`)
         .limit(1)
       return row?.mangaId
-    } catch (error) {
-      throw dbError('[FIND_MANGA_BANNER]', { mangaIds }, error)
-    }
+    })
   },
 
   /**
@@ -56,7 +54,7 @@ export const mangaBackdropRepository = {
    */
   async findAnimeIdsByTitle(mangaIds: number[]): Promise<number[]> {
     if (mangaIds.length === 0) return []
-    try {
+    return wrapDb('[FIND_MANGA_ANIME_BY_TITLE]', { mangaIds }, async () => {
       const rows = await db
         .selectDistinct({ malId: anime.malId, members: anime.members })
         .from(manga)
@@ -65,8 +63,6 @@ export const mangaBackdropRepository = {
         .orderBy(sql`${anime.members} desc nulls last`, desc(anime.malId))
         .limit(ANIME_BACKDROP_CANDIDATE_LIMIT)
       return rows.map(({ malId }) => malId)
-    } catch (error) {
-      throw dbError('[FIND_MANGA_ANIME_BY_TITLE]', { mangaIds }, error)
-    }
+    })
   },
 }

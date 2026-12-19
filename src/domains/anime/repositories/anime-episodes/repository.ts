@@ -7,7 +7,7 @@ import { and, asc, count, eq } from 'drizzle-orm'
 import { db } from '@db/client'
 import { episode } from '@db/schemas/episode'
 import type { EpisodeDB } from '@anime/types'
-import { dbError } from '@shared/errors/db-errors'
+import { wrapDb } from '@shared/errors/db-errors'
 import type { EpisodesPageInput } from './types'
 
 /**
@@ -34,7 +34,7 @@ export const animeEpisodesRepository = {
     page,
     limit,
   }: EpisodesPageInput): Promise<EpisodeDB[]> {
-    try {
+    return wrapDb('[GET_EPISODES_PAGE]', { malId, page, limit }, async () => {
       return await db
         .select()
         .from(episode)
@@ -42,9 +42,7 @@ export const animeEpisodesRepository = {
         .orderBy(asc(episode.number))
         .limit(limit)
         .offset((page - 1) * limit)
-    } catch (error) {
-      throw dbError('[GET_EPISODES_PAGE]', { malId, page, limit }, error)
-    }
+    })
   },
 
   /**
@@ -56,15 +54,13 @@ export const animeEpisodesRepository = {
    * @throws {InfraError} On database failure (`[COUNT_EPISODES]`)
    */
   async countEpisodes(malId: number): Promise<number> {
-    try {
+    return wrapDb('[COUNT_EPISODES]', { malId }, async () => {
       const result = await db
         .select({ count: count() })
         .from(episode)
         .where(eq(episode.animeId, malId))
       return result[0]?.count ?? 0
-    } catch (error) {
-      throw dbError('[COUNT_EPISODES]', { malId }, error)
-    }
+    })
   },
 
   /**
@@ -80,15 +76,13 @@ export const animeEpisodesRepository = {
     malId: number,
     number: number
   ): Promise<EpisodeDB | undefined> {
-    try {
+    return wrapDb('[GET_EPISODE_BY_NUMBER]', { malId, number }, async () => {
       const [row] = await db
         .select()
         .from(episode)
         .where(and(eq(episode.animeId, malId), eq(episode.number, number)))
         .limit(1)
       return row
-    } catch (error) {
-      throw dbError('[GET_EPISODE_BY_NUMBER]', { malId, number }, error)
-    }
+    })
   },
 }

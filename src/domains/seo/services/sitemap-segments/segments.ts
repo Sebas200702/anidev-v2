@@ -23,8 +23,8 @@ import type {
   SitemapKeysetSource,
   SitemapListSource,
 } from '@seo/repositories/sitemap-entities'
-import { SITEMAP_CACHE_PREFIX, SITEMAP_PAGE_SIZE } from '@seo/constants'
-import { cachedValue } from '@seo/services/sitemap-cache'
+import { sitemapLayoutCache, sitemapRowsCache } from '@seo/cache/sitemap-cache'
+import { SITEMAP_PAGE_SIZE } from '@seo/constants'
 import type { SitemapSegment } from '@seo/types'
 import { buildCatalogHref, buildNamedEntityHref } from '@utils/entity-route'
 import { afterIdOf, pageCountOf, sliceRows, untilIdOf } from './paging'
@@ -48,7 +48,7 @@ const keysetSegment = (
 ): SitemapSegment => {
   const layout = async () =>
     (
-      await cachedValue(`${SITEMAP_CACHE_PREFIX}:layout:${name}`, () =>
+      await sitemapLayoutCache.wrapStale(name, () =>
         source.layout(SITEMAP_PAGE_SIZE)
       )
     ).value
@@ -71,11 +71,7 @@ const listSegment = (
   toPath: ToPath
 ): SitemapSegment => {
   const rows = async () =>
-    (
-      await cachedValue(`${SITEMAP_CACHE_PREFIX}:rows:${name}`, () =>
-        source.all()
-      )
-    ).value
+    (await sitemapRowsCache.wrapStale(name, () => source.all())).value
   return {
     name,
     countPages: async () =>

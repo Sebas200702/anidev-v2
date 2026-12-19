@@ -23,7 +23,7 @@ import {
   toMangaQueueTitle,
 } from '@user/services/queue-next/artwork'
 import { cachedQueueAnswer } from '@user/services/queue-next/cache'
-import { dbError } from '@shared/errors/db-errors'
+import { wrapDb } from '@shared/errors/db-errors'
 import { and, desc, eq, inArray, ne, sql } from 'drizzle-orm'
 
 /** An anime with the genres of another one. */
@@ -41,7 +41,7 @@ export interface SimilarTrack {
 const MAX = 10
 
 const loadAnime = async (malId: number): Promise<SimilarAnime[]> => {
-  try {
+  return wrapDb('[QUEUE_SIMILAR_ANIME]', { malId }, async () => {
     const shared = db
       .select({ id: animeGenre.genreId })
       .from(animeGenre)
@@ -70,13 +70,11 @@ const loadAnime = async (malId: number): Promise<SimilarAnime[]> => {
       .orderBy(sql`${anime.score} desc nulls last`, desc(anime.malId))
       .limit(MAX)
       .then((rows) => rows.map(toAnimeQueueTitle))
-  } catch (error) {
-    throw dbError('[QUEUE_SIMILAR_ANIME]', { malId }, error)
-  }
+  })
 }
 
 const loadManga = async (malId: number): Promise<SimilarManga[]> => {
-  try {
+  return wrapDb('[QUEUE_SIMILAR_MANGA]', { malId }, async () => {
     const shared = db
       .select({ id: mangaGenre.genreId })
       .from(mangaGenre)
@@ -99,13 +97,11 @@ const loadManga = async (malId: number): Promise<SimilarManga[]> => {
       .orderBy(sql`${manga.score} desc nulls last`, desc(manga.malId))
       .limit(MAX)
       .then((rows) => rows.map(toMangaQueueTitle))
-  } catch (error) {
-    throw dbError('[QUEUE_SIMILAR_MANGA]', { malId }, error)
-  }
+  })
 }
 
 const loadMusic = async (musicId: number): Promise<SimilarTrack[]> => {
-  try {
+  return wrapDb('[QUEUE_SIMILAR_MUSIC]', { musicId }, async () => {
     const [link] = await db
       .select({ animeId: animeMusic.animeId })
       .from(animeMusic)
@@ -125,9 +121,7 @@ const loadMusic = async (musicId: number): Promise<SimilarTrack[]> => {
       const title = byId.get(id)
       return title ? [{ musicId: id, title }] : []
     })
-  } catch (error) {
-    throw dbError('[QUEUE_SIMILAR_MUSIC]', { musicId }, error)
-  }
+  })
 }
 
 export const queueSimilarService = {

@@ -4,7 +4,7 @@
  * @module domains/seo/repositories/sitemap-entities/source
  */
 import { db } from '@db/client'
-import { dbError } from '@shared/errors/db-errors'
+import { wrapDb } from '@shared/errors/db-errors'
 import { sql, type SQL } from 'drizzle-orm'
 import type {
   SitemapEntityRow,
@@ -40,7 +40,7 @@ export const createKeysetSource = (
 ): SitemapKeysetSource => ({
   async layout(pageSize): Promise<SitemapPageLayout> {
     const skip = pageSize - 1
-    try {
+    return wrapDb(`[LAYOUT_SITEMAP_${label}]`, { pageSize }, async () => {
       const result = await db.execute<LayoutRow>(sql`
         WITH RECURSIVE b(id) AS (
           SELECT (SELECT ${id} FROM ${table} WHERE ${where}
@@ -58,28 +58,24 @@ export const createKeysetSource = (
         FROM b`)
       const row = result.rows[0]
       return { boundaries: row?.boundaries ?? [], hasTail: !!row?.has_tail }
-    } catch (error) {
-      throw dbError(`[LAYOUT_SITEMAP_${label}]`, { pageSize }, error)
-    }
+    })
   },
 
   async after(afterId, limit, untilId = null) {
     const lower = afterId === null ? sql`` : sql` AND ${id} > ${afterId}`
     const upper = untilId === null ? sql`` : sql` AND ${id} <= ${untilId}`
     const bound = sql`${lower}${upper}`
-    try {
-      const result = await db.execute<SitemapEntityRow>(
-        sql`SELECT ${id} AS id, ${name} AS name FROM ${table}
+    return wrapDb(
+      `[GET_SITEMAP_${label}]`,
+      { afterId, untilId, limit },
+      async () => {
+        const result = await db.execute<SitemapEntityRow>(
+          sql`SELECT ${id} AS id, ${name} AS name FROM ${table}
           WHERE ${where}${bound} ORDER BY ${id} LIMIT ${limit}`
-      )
-      return result.rows
-    } catch (error) {
-      throw dbError(
-        `[GET_SITEMAP_${label}]`,
-        { afterId, untilId, limit },
-        error
-      )
-    }
+        )
+        return result.rows
+      }
+    )
   },
 })
 
@@ -93,13 +89,11 @@ export const createListSource = (
   from: SQL
 ): SitemapListSource => ({
   async all() {
-    try {
+    return wrapDb(`[LIST_SITEMAP_${label}]`, {}, async () => {
       const result = await db.execute<SitemapEntityRow>(
         sql`SELECT e.id, e.name ${from} ORDER BY e.id LIMIT ${LIST_LIMIT}`
       )
       return result.rows
-    } catch (error) {
-      throw dbError(`[LIST_SITEMAP_${label}]`, {}, error)
-    }
+    })
   },
 })

@@ -8,7 +8,7 @@ import { anime } from '@db/schemas/anime'
 import { animeMusic } from '@db/schemas/anime-entity-relations'
 import { music } from '@db/schemas/music'
 import { and, countDistinct, desc, eq, sql } from 'drizzle-orm'
-import { dbError } from '@shared/errors/db-errors'
+import { wrapDb } from '@shared/errors/db-errors'
 import { byAnimeScore, seasonRank, trackIds } from './order'
 import { publicTrackFilter } from './playable'
 import type { SeasonTrackGroup } from './types'
@@ -17,7 +17,7 @@ import type { SeasonTrackGroup } from './types'
 export const findRecentSeasons = async (
   limit: number
 ): Promise<SeasonTrackGroup[]> => {
-  try {
+  return wrapDb('[FIND_RECENT_SEASONS]', { limit }, async () => {
     const rows = await db
       .select({
         year: anime.year,
@@ -37,9 +37,7 @@ export const findRecentSeasons = async (
       .orderBy(desc(anime.year), desc(seasonRank))
       .limit(limit)
     return rows as SeasonTrackGroup[]
-  } catch (error) {
-    throw dbError('[FIND_RECENT_SEASONS]', { limit }, error)
-  }
+  })
 }
 
 /** Season tracks, best-scored anime first. */
@@ -48,7 +46,7 @@ export const findTracksBySeason = async (
   season: string,
   limit: number
 ): Promise<number[]> => {
-  try {
+  return wrapDb('[FIND_TRACKS_BY_SEASON]', { year, season }, async () => {
     const rows = await db
       .select({ id: music.id })
       .from(animeMusic)
@@ -61,7 +59,5 @@ export const findTracksBySeason = async (
       .orderBy(...byAnimeScore())
       .limit(limit)
     return trackIds(rows)
-  } catch (error) {
-    throw dbError('[FIND_TRACKS_BY_SEASON]', { year, season }, error)
-  }
+  })
 }

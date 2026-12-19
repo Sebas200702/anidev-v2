@@ -1,7 +1,8 @@
 /**
- * Public exports for the printed-media detail cache keys.
+ * Public exports for the printed-media detail caches.
  *
  * @module domains/manga/cache/manga-detail
  */
 
-export * from './keys'
+export * from './cache'
+export type * from './cache-types'

@@ -21,14 +21,10 @@ const m = vi.hoisted(() => ({
   mapArtistDetail: vi.fn(),
 }))
 
-vi.mock('@music/cache/artist-detail', () => ({
-  artistDetailCacheKey: (view: string, args: unknown) =>
-    `${view}:${JSON.stringify(args)}`,
-  withArtistDetailCache: async (
-    _key: string,
-    _ttl: number,
-    compute: () => Promise<unknown>
-  ) => ({ value: await compute(), isStale: false }),
+vi.mock('@lib/cache/cache-primitives', () => ({
+  cacheGet: vi.fn(async () => null),
+  cacheSet: vi.fn(async () => undefined),
+  cacheDel: vi.fn(async () => undefined),
 }))
 vi.mock('@music/repositories/artist-detail', () => ({
   artistDetailRepository: {

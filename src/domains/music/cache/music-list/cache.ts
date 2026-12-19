@@ -1,71 +1,28 @@
 /**
- * Cache helpers for paginated music list responses.
+ * Paginated music list caches.
  *
  * @module domains/music/cache/music-list/cache
  * @remarks
- * Read-through cache for filtered list results from
- * {@link musicListService.getMusicList}. Key includes the full normalized filter
- * object (pagination + facets) via `JSON.stringify`.
- *
- * **Key format:** `music:list:v4:{stableStringify(filters)}`
- *
- * **TTL:** `CacheTtl.Medium` (3600 s) — list pages are filter-sensitive; one hour
- * limits stale pagination totals while avoiding repeated list queries.
- *
- * **Null vs miss:** `null` triggers list + count queries; cached value holds
- * `{ list, total }` even when `list` is empty.
- *
- * @see {@link musicListService}
- * @see {@link mapMusicListFilters}
+ * Key `music:list:v<N>:{stableStringify(filters)}`; the items-only variant appends `:items`.
+ * Property order of the filters matters. A cached `{ list, total }` may hold an empty list.
  */
-import { cacheGet, cacheSet } from '@lib/cache'
-import { stableStringify } from '@lib/cache/stable-stringify'
 import { CacheKeyPrefix, CacheTtl } from '@lib/cache/config'
-import type { MusicListFilters } from '@music/types'
+import { defineCache } from '@lib/cache/define-cache'
+import { stableStringify } from '@lib/cache/stable-stringify'
+import type { MusicCard, MusicListFilters } from '@music/types'
 import type { MusicListCacheValue } from './types'
 
-/**
- * Read-through cache for paginated music list results keyed by filter set.
- */
-export const musicListCache = {
-  /**
-   * Builds the Redis cache key for a music list query.
-   *
-   * @param filters - Normalized {@link MusicListFilters}
-   * @returns `music:list:v4:` + stable JSON of filters (property order matters)
-   *
-   * @example
-   * ```typescript
-   * musicListCache.key({ page: 1, limit: 10, type: 'OP' })
-   * // 'music:list:v4:{"page":1,"limit":10,"type":"OP"}'
-   * ```
-   */
-  key(filters: MusicListFilters) {
-    return `${CacheKeyPrefix.MusicList}:${stableStringify(filters)}`
-  },
+const listKey = (filters: MusicListFilters) =>
+  `${CacheKeyPrefix.MusicList}:${stableStringify(filters)}`
 
-  /**
-   * Retrieves a cached music list result.
-   *
-   * @param filters - Same normalized filters used for `key`
-   * @returns `{ list, total }` on hit, `null` on miss
-   */
-  async get(filters: MusicListFilters): Promise<MusicListCacheValue | null> {
-    return cacheGet<MusicListCacheValue>(this.key(filters))
-  },
+/** Cache of `{ list, total }` per normalized filter set, fresh for {@link CacheTtl.Medium}. */
+export const musicListCache = defineCache<
+  MusicListCacheValue,
+  [filters: MusicListFilters]
+>({ key: listKey, ttl: CacheTtl.Medium })
 
-  /**
-   * Stores a paginated music list result in Redis.
-   *
-   * @param filters - Normalized filters
-   * @param value - Cards for current page and total count
-   */
-  async set(
-    filters: MusicListFilters,
-    value: MusicListCacheValue
-  ): Promise<void> {
-    return cacheSet<MusicListCacheValue>(this.key(filters), value, {
-      ttlSeconds: CacheTtl.Medium,
-    })
-  },
-}
+/** Cache of the count-free `MusicCard[]` page, fresh for {@link CacheTtl.Long}. */
+export const musicListItemsCache = defineCache<
+  MusicCard[],
+  [filters: MusicListFilters]
+>({ key: (filters) => `${listKey(filters)}:items`, ttl: CacheTtl.Long })

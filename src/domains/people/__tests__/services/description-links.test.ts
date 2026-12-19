@@ -9,30 +9,11 @@ vi.mock('@utils/logger-util', () => ({
 vi.mock('@people/repositories/description-links', () => ({
   descriptionLinksRepository: { resolveRefs },
 }))
-vi.mock('@lib/cache', () => ({
-  cacheGet: vi.fn(async (key: string) => store.get(key)),
+vi.mock('@lib/cache/cache-primitives', () => ({
+  cacheGet: vi.fn(async (key: string) => store.get(key) ?? null),
   cacheSet: vi.fn(async (key: string, value: unknown) => {
     store.set(key, value)
   }),
-  withStaleCache: vi.fn(
-    async ({
-      key,
-      getCache,
-      setCache,
-      compute,
-    }: {
-      key: string
-      getCache: () => Promise<unknown>
-      setCache: (key: string, value: unknown) => Promise<void>
-      compute: () => Promise<unknown>
-    }) => {
-      const hit = await getCache()
-      if (hit !== undefined) return { value: hit, isStale: false }
-      const value = await compute()
-      await setCache(key, value)
-      return { value, isStale: false }
-    }
-  ),
 }))
 
 import { MAX_DESCRIPTION_LINK_REFS } from '@people/constants'

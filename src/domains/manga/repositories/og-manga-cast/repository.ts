@@ -5,7 +5,7 @@
  */
 import { db } from '@db/client'
 import { PROVISIONAL_CHARACTER_NAME_PREFIX } from '@anime/constants'
-import { dbError } from '@shared/errors/db-errors'
+import { wrapDb } from '@shared/errors/db-errors'
 import { sql } from 'drizzle-orm'
 
 type IdRow = {
@@ -23,7 +23,7 @@ export const ogMangaCastRepository = {
    * @throws {InfraError} (`[GET_OG_MANGA_CHARACTER_IDS]`)
    */
   async getCharacterIds(mangaId: number, limit: number): Promise<number[]> {
-    try {
+    return wrapDb('[GET_OG_MANGA_CHARACTER_IDS]', { mangaId }, async () => {
       const result = await db.execute<IdRow>(sql`
         SELECT mc.character_id AS id
         FROM manga_character mc
@@ -35,9 +35,7 @@ export const ogMangaCastRepository = {
           WHEN 'Background' THEN 2 ELSE 3 END), c.name
         LIMIT ${limit}`)
       return result.rows.map(({ id }) => id)
-    } catch (error) {
-      throw dbError('[GET_OG_MANGA_CHARACTER_IDS]', { mangaId }, error)
-    }
+    })
   },
 
   /**
@@ -48,7 +46,7 @@ export const ogMangaCastRepository = {
    * @throws {InfraError} (`[GET_OG_MANGA_STAFF_IDS]`)
    */
   async getStaffIds(mangaId: number, limit: number): Promise<number[]> {
-    try {
+    return wrapDb('[GET_OG_MANGA_STAFF_IDS]', { mangaId }, async () => {
       const result = await db.execute<IdRow>(sql`
         SELECT ms.staff_id AS id
         FROM manga_staff ms
@@ -58,8 +56,6 @@ export const ogMangaCastRepository = {
         ORDER BY min(ms.role), s.name
         LIMIT ${limit}`)
       return result.rows.map(({ id }) => id)
-    } catch (error) {
-      throw dbError('[GET_OG_MANGA_STAFF_IDS]', { mangaId }, error)
-    }
+    })
   },
 }

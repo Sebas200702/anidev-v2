@@ -6,7 +6,7 @@
 import { db } from '@db/client'
 import { dbConfig } from '@db/config'
 import { characterVoiceActor } from '@db/schemas/character-relations'
-import { dbError } from '@shared/errors/db-errors'
+import { wrapDb } from '@shared/errors/db-errors'
 import { inArray } from 'drizzle-orm'
 import type { CharacterVoiceActorDB } from '@anime/types'
 
@@ -40,27 +40,29 @@ export const characterStaffRepository = {
   async getVoicesByCharacterIds(
     characterIds: number[]
   ): Promise<CharacterVoiceActorDB[]> {
-    try {
-      if (!characterIds.length) return []
+    return wrapDb(
+      '[GET_VOICES_BY_CHARACTER_IDS]',
+      { characterIds },
+      async () => {
+        if (!characterIds.length) return []
 
-      const chunks: number[][] = []
-      for (let i = 0; i < characterIds.length; i += dbConfig.chunkSize) {
-        chunks.push(characterIds.slice(i, i + dbConfig.chunkSize))
-      }
+        const chunks: number[][] = []
+        for (let i = 0; i < characterIds.length; i += dbConfig.chunkSize) {
+          chunks.push(characterIds.slice(i, i + dbConfig.chunkSize))
+        }
 
-      // Chunking only bounds the `IN (…)` size; the chunks are independent.
-      const rowsPerChunk = await Promise.all(
-        chunks.map((chunk) =>
-          db
-            .select()
-            .from(characterVoiceActor)
-            .where(inArray(characterVoiceActor.characterId, chunk))
+        // Chunking only bounds the `IN (…)` size; the chunks are independent.
+        const rowsPerChunk = await Promise.all(
+          chunks.map((chunk) =>
+            db
+              .select()
+              .from(characterVoiceActor)
+              .where(inArray(characterVoiceActor.characterId, chunk))
+          )
         )
-      )
 
-      return rowsPerChunk.flat()
-    } catch (error) {
-      throw dbError('[GET_VOICES_BY_CHARACTER_IDS]', { characterIds }, error)
-    }
+        return rowsPerChunk.flat()
+      }
+    )
   },
 }

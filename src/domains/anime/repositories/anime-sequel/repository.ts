@@ -4,7 +4,7 @@
  * @module domains/anime/repositories/anime-sequel/repository
  */
 import { db } from '@db/client'
-import { dbError } from '@shared/errors/db-errors'
+import { wrapDb } from '@shared/errors/db-errors'
 import { sql } from 'drizzle-orm'
 
 /** The title a sequel link points at. */
@@ -36,7 +36,7 @@ export const animeSequelRepository = {
    * at `malId` counts too. Adult titles never come back.
    */
   async getDirectSequel(malId: number): Promise<SequelRow | null> {
-    try {
+    return wrapDb('[GET_ANIME_SEQUEL]', { malId }, async () => {
       const { rows } = await db.execute<SequelRow>(sql`
         WITH links(sequel_id) AS (
           SELECT r.related_anime_id FROM anime_relation r
@@ -55,8 +55,6 @@ export const animeSequelRepository = {
         LIMIT 1
       `)
       return rows[0] ?? null
-    } catch (error) {
-      throw dbError('[GET_ANIME_SEQUEL]', { malId }, error)
-    }
+    })
   },
 }

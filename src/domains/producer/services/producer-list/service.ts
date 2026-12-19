@@ -4,10 +4,7 @@
  * @module domains/producer/services/producer-list/service
  */
 import type { StaleResult } from '@lib/cache/cache-store-types'
-import {
-  producerCacheKeys,
-  withProducerCache,
-} from '@producer/cache/producer-cache'
+import { producerListCache } from '@producer/cache/producer-cache'
 import { mapProducerCard } from '@producer/mappers/producer'
 import { producerListRepository } from '@producer/repositories/producer-list'
 import type { ProducerCard, ProducerListQuery } from '@producer/types'
@@ -24,7 +21,7 @@ export const producerListService = {
   getProducers(
     query: ProducerListQuery
   ): Promise<StaleResult<{ list: ProducerCard[]; total: number }>> {
-    return withProducerCache(producerCacheKeys.list(query), async () => {
+    return producerListCache.wrapStale(query, async () => {
       const [rows, total] = await Promise.all([
         producerListRepository.getProducers(query),
         producerListRepository.countProducers(query),

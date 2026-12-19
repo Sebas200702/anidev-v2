@@ -4,7 +4,7 @@
  * @module domains/people/repositories/person-search/repository
  */
 import { db } from '@db/client'
-import { dbError } from '@shared/errors/db-errors'
+import { wrapDb } from '@shared/errors/db-errors'
 import type {
   PersonCardRow,
   PersonSearchFilters,
@@ -25,12 +25,10 @@ export const personSearchRepository = {
    */
   async search(query: PersonSearchQuery): Promise<PersonCardRow[]> {
     const { page, limit } = query
-    try {
+    return wrapDb('[SEARCH_PEOPLE]', { page, limit }, async () => {
       const result = await db.execute<PersonCardRow>(personPageSql(query))
       return result.rows
-    } catch (error) {
-      throw dbError('[SEARCH_PEOPLE]', { page, limit }, error)
-    }
+    })
   },
 
   /**
@@ -43,13 +41,11 @@ export const personSearchRepository = {
   async count(filters: PersonSearchFilters | string): Promise<number> {
     const { query, kind, language, decade }: PersonSearchFilters =
       typeof filters === 'string' ? { query: filters } : filters
-    try {
+    return wrapDb('[COUNT_PEOPLE]', {}, async () => {
       const result = await db.execute<{ total: number }>(
         personCountSql({ query, kind, language, decade })
       )
       return result.rows[0]?.total ?? 0
-    } catch (error) {
-      throw dbError('[COUNT_PEOPLE]', {}, error)
-    }
+    })
   },
 }

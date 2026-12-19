@@ -3,10 +3,11 @@
  *
  * @module domains/manga/services
  */
-import { cacheGet, cacheSet, withStaleCache } from '@lib/cache'
-import { CacheTtl } from '@lib/cache/config'
 import type { StaleResult } from '@lib/cache/cache-store-types'
-import { mangaListCache } from '@manga/cache/manga-list/cache'
+import {
+  mangaListCache,
+  mangaListItemsCache,
+} from '@manga/cache/manga-list/cache'
 import { mapMangaCard } from '@manga/mappers/manga-mapper'
 import { mangaListRepository } from '@manga/repositories/manga-list'
 import type { MangaCard, MangaFilters, MangaFiltersParams } from '@manga/types'
@@ -70,22 +71,12 @@ export const mangaListService = {
     scope: Pick<MangaFilters, 'producerId'> = {}
   ): Promise<StaleResult<{ list: MangaCard[]; total: number }>> {
     const filters = withScope(filtersParams, scope)
-    return withStaleCache({
-      key: mangaListCache.key(filters),
-      staleKey: `${mangaListCache.key(filters)}:stale`,
-      getCache: () => mangaListCache.get(filters),
-      getStaleCache: (key) =>
-        cacheGet<{ list: MangaCard[]; total: number }>(key),
-      setCache: (_, value) => mangaListCache.set(filters, value),
-      setStaleCache: (key, value) =>
-        cacheSet(key, value, { ttlSeconds: CacheTtl.Stale }),
-      compute: async () => {
-        const [rows, total] = await Promise.all([
-          mangaListRepository.getMangaList(filters),
-          mangaListRepository.countMangaList(filters),
-        ])
-        return { list: rows.map(mapMangaCard), total }
-      },
+    return mangaListCache.wrapStale(filters, async () => {
+      const [rows, total] = await Promise.all([
+        mangaListRepository.getMangaList(filters),
+        mangaListRepository.countMangaList(filters),
+      ])
+      return { list: rows.map(mapMangaCard), total }
     })
   },
   /**
@@ -95,7 +86,7 @@ export const mangaListService = {
    * For callers that discard `total` (home shelf): skips the
    * `count(distinct ...)` query. Cached under `{listKey}:items` (and
    * `:items:stale`), never under the full `{ list, total }` key. Staleness:
-   * {@link CacheTtl.Long} (24 h) — the pool is a popularity ranking of a theme
+   * `CacheTtl.Long` (24 h) — the pool is a popularity ranking of a theme
    * and shelf sampling happens outside the cache; stale copy kept 30 d.
    *
    * @param filtersParams - Raw query parameters
@@ -108,18 +99,8 @@ export const mangaListService = {
     scope: Pick<MangaFilters, 'producerId'> = {}
   ): Promise<StaleResult<MangaCard[]>> {
     const filters = withScope(filtersParams, scope)
-    const key = `${mangaListCache.key(filters)}:items`
-    return withStaleCache({
-      key,
-      staleKey: `${key}:stale`,
-      getCache: () => cacheGet<MangaCard[]>(key),
-      getStaleCache: (staleKey) => cacheGet<MangaCard[]>(staleKey),
-      setCache: (_, value) =>
-        cacheSet(key, value, { ttlSeconds: CacheTtl.Long }),
-      setStaleCache: (staleKey, value) =>
-        cacheSet(staleKey, value, { ttlSeconds: CacheTtl.Stale }),
-      compute: async () =>
-        (await mangaListRepository.getMangaList(filters)).map(mapMangaCard),
-    })
+    return mangaListItemsCache.wrapStale(filters, async () =>
+      (await mangaListRepository.getMangaList(filters)).map(mapMangaCard)
+    )
   },
 }

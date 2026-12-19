@@ -3,10 +3,8 @@
  *
  * @module domains/search/services/catalog-search-all/service
  */
-import { cacheGet, cacheSet, withStaleCache } from '@lib/cache'
 import type { StaleResult } from '@lib/cache/cache-store-types'
-import { CacheKeyPrefix, CacheTtl } from '@lib/cache/config'
-import { stableStringify } from '@lib/cache/stable-stringify'
+import { catalogSearchAllCache } from '@search/cache/search-all'
 import { PEOPLE_SEARCH_MIN_LENGTH } from '@people/constants'
 import {
   CATALOG_SEARCH_API_TYPES,
@@ -26,9 +24,6 @@ import { searchPlaylistsGroup } from './playlists'
 
 type CatalogType = (typeof CATALOG_SEARCH_API_TYPES)[number]
 type Searched = { group: CatalogSearchAllGroup; isStale: boolean }
-
-const cacheKey = (query: CatalogSearchAllQuery) =>
-  `${CacheKeyPrefix.SearchAll}:${stableStringify(query)}`
 
 /** Any section flagged `error` (a partial answer). */
 const hasFailedGroup = (groups: { error: boolean }[]) =>
@@ -110,26 +105,18 @@ export const catalogSearchAllService = {
   async search(
     query: CatalogSearchAllQuery
   ): Promise<StaleResult<CatalogSearchAllGroup[]>> {
-    const key = cacheKey(query)
     let isAnyStale = false
-    const { value, isStale } = await withStaleCache<CatalogSearchAllGroup[]>({
-      key,
-      staleKey: `${key}:stale`,
-      getCache: () => cacheGet<CatalogSearchAllGroup[]>(key),
-      getStaleCache: (staleKey) => cacheGet<CatalogSearchAllGroup[]>(staleKey),
-      setCache: (_, groups) =>
-        cacheSet(key, groups, { ttlSeconds: CacheTtl.Medium }),
-      setStaleCache: (staleKey, groups) =>
-        cacheSet(staleKey, groups, { ttlSeconds: CacheTtl.Stale }),
-      shouldCache: (groups) =>
-        !isAnyStale && groups.every(({ error }) => !error),
-      schema: catalogSearchAllResultSchema,
-      compute: async () => {
+    const { value, isStale } = await catalogSearchAllCache
+      .with({
+        shouldCache: (groups) =>
+          !isAnyStale && groups.every(({ error }) => !error),
+        schema: catalogSearchAllResultSchema,
+      })
+      .wrapStale(query, async () => {
         const searched = await searchEveryCatalog(query)
         isAnyStale = searched.some((entry) => entry.isStale)
         return searched.map(({ group }) => group)
-      },
-    })
+      })
     return {
       value,
       isStale: isStale || isAnyStale || hasFailedGroup(value),

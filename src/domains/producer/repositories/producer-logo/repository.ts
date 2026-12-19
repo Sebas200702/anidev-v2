@@ -6,7 +6,7 @@
 import { db } from '@db/client'
 import { producerMedia } from '@db/schemas/producer-media'
 import { PRODUCER_LOGO_MEDIA_TYPE } from '@producer/constants'
-import { dbError } from '@shared/errors/db-errors'
+import { wrapDb } from '@shared/errors/db-errors'
 import { and, eq } from 'drizzle-orm'
 
 /** Repository for `producer_media` logos. */
@@ -18,7 +18,7 @@ export const producerLogoRepository = {
    * @throws {InfraError} On database failure
    */
   async hasLogo(malId: number): Promise<boolean> {
-    try {
+    return wrapDb('[GET_PRODUCER_LOGO]', { malId }, async () => {
       const rows = await db
         .select({ id: producerMedia.id })
         .from(producerMedia)
@@ -30,8 +30,6 @@ export const producerLogoRepository = {
         )
         .limit(1)
       return rows.length > 0
-    } catch (error) {
-      throw dbError('[GET_PRODUCER_LOGO]', { malId }, error)
-    }
+    })
   },
 }

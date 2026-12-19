@@ -3,7 +3,7 @@
  *
  * @module domains/user/__tests__/services/user-reads
  * @remarks
- * `withCache` is mocked to run `getCache` then `compute` then `setCache`. Covers the public-view
+ * `userProfileCache.with(...).wrap` is faked to run `compute`. Covers the public-view
  * happy path, the not-found error, and the mapping call. Follows the repo TDD/unit-test layout.
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -12,11 +12,12 @@ import { UserNotFoundError } from '@user/errors'
 vi.mock('@config/env', () => ({
   env: { NODE_ENV: 'test', LOG_LEVEL: 'silent' },
 }))
-vi.mock('@lib/cache', () =>
-  import('@shared/__tests__/helpers/cache-mock').then((m) => m.cacheModule())
-)
 vi.mock('@user/cache', () => ({
-  userProfileCache: { key: () => 'k', get: vi.fn(), set: vi.fn() },
+  userProfileCache: {
+    with: () => ({
+      wrap: (_id: string, compute: () => Promise<unknown>) => compute(),
+    }),
+  },
 }))
 
 const { getUserProfileById, mapUserProfile } = vi.hoisted(() => ({

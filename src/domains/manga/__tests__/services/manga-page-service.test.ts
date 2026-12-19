@@ -14,7 +14,7 @@ const m = vi.hoisted(() => ({
   getRelationRows: vi.fn(),
   getWorkBackdropUrl: vi.fn(),
   getMangaFullByMalId: vi.fn(),
-  withMangaDetailCache: vi.fn(),
+  wrapStale: vi.fn(),
   classify: vi.fn(),
   getVolumeCovers: vi.fn(),
   getPublication: vi.fn(),
@@ -43,11 +43,8 @@ vi.mock('@manga/services/manga-backdrop', () => ({
 vi.mock('@manga/services/manga-full', () => ({
   mangaFullService: { getMangaFullByMalId: m.getMangaFullByMalId },
 }))
-vi.mock('@manga/services/manga-detail-rows', () => ({
-  withMangaDetailCache: m.withMangaDetailCache,
-}))
 vi.mock('@manga/cache/manga-detail', () => ({
-  mangaDetailCacheKeys: { related: (id: number) => `related:${id}` },
+  mangaRelatedCache: { wrapStale: m.wrapStale },
 }))
 vi.mock('@manga/mappers/manga-related', () => ({
   classifyMangaRelations: m.classify,
@@ -81,7 +78,7 @@ describe('mangaPageService.getMangaPage', () => {
       relatedAnime: [{ malId: 33 }],
       relatedWorks: [{ title: 'Spin-off' }],
     }
-    m.withMangaDetailCache.mockResolvedValue({ value: related })
+    m.wrapStale.mockResolvedValue({ value: related })
 
     const page = await mangaPageService.getMangaPage(9)
 
@@ -93,13 +90,13 @@ describe('mangaPageService.getMangaPage', () => {
       staff: { staff: ['s'] },
       ...related,
     })
-    expect(m.withMangaDetailCache.mock.calls[0][0]).toBe('related:9')
+    expect(m.wrapStale.mock.calls[0][0]).toBe(9)
     expect(m.getWorkBackdropUrl).toHaveBeenCalledWith(9, [33])
   })
 
   it('classifies relations by title and resolves anime cards', async () => {
-    m.withMangaDetailCache.mockImplementation(
-      async (_key: string, compute: () => Promise<unknown>) => ({
+    m.wrapStale.mockImplementation(
+      async (_id: number, compute: () => Promise<unknown>) => ({
         value: await compute(),
       })
     )
@@ -117,7 +114,7 @@ describe('mangaPageService.getMangaPage', () => {
   })
 
   it('hides the relations, not the page, when they fail', async () => {
-    m.withMangaDetailCache.mockRejectedValue(new Error('db down'))
+    m.wrapStale.mockRejectedValue(new Error('db down'))
 
     const { value } = await mangaPageService.getMangaPage(9)
 

@@ -4,12 +4,9 @@
  * @module domains/manga/services/manga-full/service
  */
 import type { StaleResult } from '@lib/cache/cache-store-types'
-import { mangaDetailCacheKeys } from '@manga/cache/manga-detail'
+import { mangaFullCache } from '@manga/cache/manga-detail'
 import { mapMangaToFullDetails } from '@manga/mappers/manga-full'
-import {
-  loadMangaDetailRows,
-  withMangaDetailCache,
-} from '@manga/services/manga-detail-rows'
+import { loadMangaDetailRows } from '@manga/services/manga-detail-rows'
 import type { MangaFullDetails } from '@manga/types'
 
 /** Coordinates loading, mapping and caching of `/api/manga/:malId/full`. */
@@ -24,7 +21,7 @@ export const mangaFullService = {
    * @throws {InfraError} On repository or cache failures
    */
   getMangaFullByMalId(mangaId: number): Promise<StaleResult<MangaFullDetails>> {
-    return withMangaDetailCache(mangaDetailCacheKeys.full(mangaId), async () =>
+    return mangaFullCache.wrapStale(mangaId, async () =>
       mapMangaToFullDetails(await loadMangaDetailRows(mangaId))
     )
   },

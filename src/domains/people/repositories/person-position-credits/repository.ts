@@ -4,7 +4,7 @@
  * @module domains/people/repositories/person-position-credits/repository
  */
 import { db } from '@db/client'
-import { dbError } from '@shared/errors/db-errors'
+import { wrapDb } from '@shared/errors/db-errors'
 import {
   alias,
   safeAnimeSql,
@@ -37,8 +37,11 @@ export const personPositionCreditsRepository = {
     limit: number,
     offset = 0
   ): Promise<PersonCreditRow[]> {
-    try {
-      const result = await db.execute<PersonCreditRow>(sql`
+    return wrapDb(
+      '[GET_PERSON_POSITION_CREDITS]',
+      { malId, position },
+      async () => {
+        const result = await db.execute<PersonCreditRow>(sql`
         WITH credits AS (
           SELECT 'anime' AS medium, w.mal_id AS "malId", w.title,
             w.title_english AS "titleEnglish", w.title_japanese AS "titleJapanese",
@@ -56,9 +59,8 @@ export const personPositionCreditsRepository = {
         GROUP BY medium, "malId", title, "titleEnglish", "titleJapanese", year, score
         ORDER BY year DESC NULLS LAST, title, "malId"
         LIMIT ${limit} OFFSET ${offset}`)
-      return result.rows
-    } catch (error) {
-      throw dbError('[GET_PERSON_POSITION_CREDITS]', { malId, position }, error)
-    }
+        return result.rows
+      }
+    )
   },
 }

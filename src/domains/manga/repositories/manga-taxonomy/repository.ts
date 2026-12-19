@@ -14,7 +14,7 @@ import {
   genre as genreTable,
   theme as themeTable,
 } from '@db/schemas/anime-taxonomy'
-import { dbError } from '@shared/errors/db-errors'
+import { wrapDb } from '@shared/errors/db-errors'
 import { eq } from 'drizzle-orm'
 import type {
   MangaDemographicDB,
@@ -31,7 +31,7 @@ export const mangaTaxonomyRepository = {
   async getGenres(
     mangaId: number
   ): Promise<(MangaGenreDB & { name: string })[]> {
-    try {
+    return wrapDb('[GET_MANGA_GENRES]', { mangaId }, async () => {
       return await db
         .select({
           mangaId: mangaGenre.mangaId,
@@ -41,16 +41,14 @@ export const mangaTaxonomyRepository = {
         .from(mangaGenre)
         .innerJoin(genreTable, eq(genreTable.malId, mangaGenre.genreId))
         .where(eq(mangaGenre.mangaId, mangaId))
-    } catch (error) {
-      throw dbError('[GET_MANGA_GENRES]', { mangaId }, error)
-    }
+    })
   },
 
   /** Loads the themes of a work with their names. */
   async getThemes(
     mangaId: number
   ): Promise<(MangaThemeDB & { name: string })[]> {
-    try {
+    return wrapDb('[GET_MANGA_THEMES]', { mangaId }, async () => {
       return await db
         .select({
           mangaId: mangaTheme.mangaId,
@@ -60,16 +58,14 @@ export const mangaTaxonomyRepository = {
         .from(mangaTheme)
         .innerJoin(themeTable, eq(themeTable.malId, mangaTheme.themeId))
         .where(eq(mangaTheme.mangaId, mangaId))
-    } catch (error) {
-      throw dbError('[GET_MANGA_THEMES]', { mangaId }, error)
-    }
+    })
   },
 
   /** Loads the demographics of a work with their names. */
   async getDemographics(
     mangaId: number
   ): Promise<(MangaDemographicDB & { name: string })[]> {
-    try {
+    return wrapDb('[GET_MANGA_DEMOGRAPHICS]', { mangaId }, async () => {
       return await db
         .select({
           mangaId: mangaDemographic.mangaId,
@@ -82,8 +78,6 @@ export const mangaTaxonomyRepository = {
           eq(demographicTable.malId, mangaDemographic.demographicId)
         )
         .where(eq(mangaDemographic.mangaId, mangaId))
-    } catch (error) {
-      throw dbError('[GET_MANGA_DEMOGRAPHICS]', { mangaId }, error)
-    }
+    })
   },
 }

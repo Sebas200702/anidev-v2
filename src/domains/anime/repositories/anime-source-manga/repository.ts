@@ -5,7 +5,7 @@
  */
 import { db } from '@db/client'
 import { alias, safeMangaSql } from '@people/repositories/shared/sql'
-import { dbError } from '@shared/errors/db-errors'
+import { wrapDb } from '@shared/errors/db-errors'
 import { sql } from 'drizzle-orm'
 
 const m = alias('m')
@@ -32,7 +32,7 @@ export const animeSourceMangaRepository = {
    * @throws {InfraError} (`[GET_ANIME_SOURCE_MANGA]`)
    */
   async findSourceManga(animeId: number): Promise<SourceManga | null> {
-    try {
+    return wrapDb('[GET_ANIME_SOURCE_MANGA]', { animeId }, async () => {
       const result = await db.execute<SourceManga>(sql`
         WITH a AS (
           SELECT title, title_english FROM anime
@@ -55,8 +55,6 @@ export const animeSourceMangaRepository = {
         ORDER BY members DESC NULLS LAST, mal_id
         LIMIT 1`)
       return result.rows[0] ?? null
-    } catch (error) {
-      throw dbError('[GET_ANIME_SOURCE_MANGA]', { animeId }, error)
-    }
+    })
   },
 }

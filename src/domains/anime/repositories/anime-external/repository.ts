@@ -4,7 +4,7 @@
  * @module domains/anime/repositories/anime-external/repository
  */
 import type { AnimeExternalDB } from '@anime/types'
-import { dbError } from '@shared/errors/db-errors'
+import { wrapDb } from '@shared/errors/db-errors'
 import { db } from '@db/client'
 import { animeExternalIds } from '@db/schemas/anime-external'
 import { eq } from 'drizzle-orm'
@@ -33,14 +33,12 @@ export const animeExternalRepository = {
    * @throws {InfraError} On database failure (`[GET_EXTERNAL_LINKS_BY_ANIME_ID]`)
    */
   async getExternalLinksByAnimeId(malId: number): Promise<AnimeExternalDB> {
-    try {
+    return wrapDb('[GET_EXTERNAL_LINKS_BY_ANIME_ID]', { malId }, async () => {
       const [result] = await db
         .select()
         .from(animeExternalIds)
         .where(eq(animeExternalIds.animeId, malId))
       return result
-    } catch (error) {
-      throw dbError('[GET_EXTERNAL_LINKS_BY_ANIME_ID]', { malId }, error)
-    }
+    })
   },
 }

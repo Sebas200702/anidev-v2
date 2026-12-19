@@ -10,7 +10,7 @@
 import { db } from '@db/client'
 import { searchHistory } from '@db/schemas/search-history'
 import { SEARCH_HISTORY_PER_USER_CAP } from '@search/constants'
-import { dbError } from '@shared/errors/db-errors'
+import { wrapDb } from '@shared/errors/db-errors'
 import { and, desc, eq, notInArray, sql } from 'drizzle-orm'
 import type { RecordSearchInput, SearchHistoryRow } from './types'
 
@@ -26,7 +26,7 @@ export const searchHistoryRepository = {
     query,
     filters,
   }: RecordSearchInput): Promise<void> {
-    try {
+    return wrapDb('[RECORD_SEARCH_HISTORY]', { userId }, async () => {
       await db.transaction(async (tx) => {
         // Serialize concurrent writes for the same user so the cap holds:
         // without the lock, two overlapping insert+prune pairs can each keep
@@ -55,9 +55,7 @@ export const searchHistoryRepository = {
             )
           )
       })
-    } catch (error) {
-      throw dbError('[RECORD_SEARCH_HISTORY]', { userId }, error)
-    }
+    })
   },
 
   /**
@@ -66,16 +64,14 @@ export const searchHistoryRepository = {
    * @throws {InfraError} On database failure (`[LIST_SEARCH_HISTORY]`)
    */
   async listByUser(userId: string, limit: number): Promise<SearchHistoryRow[]> {
-    try {
+    return wrapDb('[LIST_SEARCH_HISTORY]', { userId }, async () => {
       return await db
         .select()
         .from(searchHistory)
         .where(eq(searchHistory.userId, userId))
         .orderBy(desc(searchHistory.createdAt), desc(searchHistory.id))
         .limit(limit)
-    } catch (error) {
-      throw dbError('[LIST_SEARCH_HISTORY]', { userId }, error)
-    }
+    })
   },
 
   /**
@@ -85,14 +81,12 @@ export const searchHistoryRepository = {
    * @throws {InfraError} On database failure (`[CLEAR_SEARCH_HISTORY]`)
    */
   async clearByUser(userId: string): Promise<number> {
-    try {
+    return wrapDb('[CLEAR_SEARCH_HISTORY]', { userId }, async () => {
       const deleted = await db
         .delete(searchHistory)
         .where(eq(searchHistory.userId, userId))
         .returning({ id: searchHistory.id })
       return deleted.length
-    } catch (error) {
-      throw dbError('[CLEAR_SEARCH_HISTORY]', { userId }, error)
-    }
+    })
   },
 }

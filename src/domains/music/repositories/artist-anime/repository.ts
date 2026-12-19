@@ -8,7 +8,7 @@ import { anime } from '@db/schemas/anime'
 import { animeMusic } from '@db/schemas/anime-entity-relations'
 import { musicArtist } from '@db/schemas/music-relations'
 import { safeAnimeFloor } from '@anime/repositories/parental-floor'
-import { dbError } from '@shared/errors/db-errors'
+import { wrapDb } from '@shared/errors/db-errors'
 import { and, asc, countDistinct, desc, eq, sql } from 'drizzle-orm'
 
 /** Anime linked to a theme of the artist, under the parental floor. */
@@ -38,20 +38,22 @@ export const artistAnimeRepository = {
     artistId: number,
     { page, limit }: { page: number; limit: number }
   ): Promise<number[]> {
-    try {
-      const rows = await db
-        .selectDistinct({ malId: anime.malId, members: anime.members })
-        .from(musicArtist)
-        .innerJoin(animeMusic, eq(animeMusic.musicId, musicArtist.musicId))
-        .innerJoin(anime, eq(anime.malId, animeMusic.animeId))
-        .where(artistAnime(artistId))
-        .orderBy(sql`${desc(anime.members)} nulls last`, asc(anime.malId))
-        .limit(limit)
-        .offset((page - 1) * limit)
-      return rows.map(({ malId }) => malId)
-    } catch (error) {
-      throw dbError('[FIND_ARTIST_ANIME_IDS]', { artistId, page, limit }, error)
-    }
+    return wrapDb(
+      '[FIND_ARTIST_ANIME_IDS]',
+      { artistId, page, limit },
+      async () => {
+        const rows = await db
+          .selectDistinct({ malId: anime.malId, members: anime.members })
+          .from(musicArtist)
+          .innerJoin(animeMusic, eq(animeMusic.musicId, musicArtist.musicId))
+          .innerJoin(anime, eq(anime.malId, animeMusic.animeId))
+          .where(artistAnime(artistId))
+          .orderBy(sql`${desc(anime.members)} nulls last`, asc(anime.malId))
+          .limit(limit)
+          .offset((page - 1) * limit)
+        return rows.map(({ malId }) => malId)
+      }
+    )
   },
 
   /**
@@ -62,7 +64,7 @@ export const artistAnimeRepository = {
    * @throws {InfraError} On database failure
    */
   async count(artistId: number): Promise<number> {
-    try {
+    return wrapDb('[COUNT_ARTIST_ANIME]', { artistId }, async () => {
       const [row] = await db
         .select({ value: countDistinct(anime.malId) })
         .from(musicArtist)
@@ -70,8 +72,6 @@ export const artistAnimeRepository = {
         .innerJoin(anime, eq(anime.malId, animeMusic.animeId))
         .where(artistAnime(artistId))
       return row?.value ?? 0
-    } catch (error) {
-      throw dbError('[COUNT_ARTIST_ANIME]', { artistId }, error)
-    }
+    })
   },
 }

@@ -5,7 +5,7 @@
 import { db } from '@db/client'
 import { musicPlay } from '@db/schemas/music-play'
 import { and, desc, eq, gte, sql } from 'drizzle-orm'
-import { dbError } from '@shared/errors/db-errors'
+import { wrapDb } from '@shared/errors/db-errors'
 import { findPlayStatsByUser } from './stats'
 import type { NewMusicPlay } from './types'
 
@@ -14,11 +14,13 @@ export const musicPlayRepository = {
 
   /** Appends one play. @throws {InfraError} On database failure. */
   async recordPlay(play: NewMusicPlay): Promise<void> {
-    try {
-      await db.insert(musicPlay).values(play)
-    } catch (error) {
-      throw dbError('[RECORD_MUSIC_PLAY]', { musicId: play.musicId }, error)
-    }
+    return wrapDb(
+      '[RECORD_MUSIC_PLAY]',
+      { musicId: play.musicId },
+      async () => {
+        await db.insert(musicPlay).values(play)
+      }
+    )
   },
 
   /**
@@ -31,7 +33,7 @@ export const musicPlayRepository = {
     since: Date,
     limit: number
   ): Promise<number[]> {
-    try {
+    return wrapDb('[FIND_PLAYED_BY_USER]', { userId }, async () => {
       const rows = await db
         .select({ id: musicPlay.musicId })
         .from(musicPlay)
@@ -42,8 +44,6 @@ export const musicPlayRepository = {
         .orderBy(desc(sql`max(${musicPlay.playedAt})`), musicPlay.musicId)
         .limit(limit)
       return rows.map((row) => row.id)
-    } catch (error) {
-      throw dbError('[FIND_PLAYED_BY_USER]', { userId }, error)
-    }
+    })
   },
 }

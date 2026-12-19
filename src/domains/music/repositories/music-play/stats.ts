@@ -6,7 +6,7 @@
 import { db } from '@db/client'
 import { musicPlay } from '@db/schemas/music-play'
 import { desc, eq, sql } from 'drizzle-orm'
-import { dbError } from '@shared/errors/db-errors'
+import { wrapDb } from '@shared/errors/db-errors'
 import type { PlayStat } from './types'
 
 /**
@@ -20,7 +20,7 @@ export const findPlayStatsByUser = async (
   recentSince: Date,
   limit: number
 ): Promise<PlayStat[]> => {
-  try {
+  return wrapDb('[FIND_PLAY_STATS_BY_USER]', { userId }, async () => {
     const rows = await db
       .select({
         id: musicPlay.musicId,
@@ -37,7 +37,5 @@ export const findPlayStatsByUser = async (
       ...row,
       lastPlayedAt: new Date(row.lastPlayedAt),
     }))
-  } catch (error) {
-    throw dbError('[FIND_PLAY_STATS_BY_USER]', { userId }, error)
-  }
+  })
 }

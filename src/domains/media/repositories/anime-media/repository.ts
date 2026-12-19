@@ -4,7 +4,7 @@
  */
 import { db } from '@db/client'
 import { animeMedia } from '@db/schemas/anime-media'
-import { dbError } from '@shared/errors/db-errors'
+import { wrapDb } from '@shared/errors/db-errors'
 import type { MediaAsset } from '@media/types/media-types'
 import { and, eq, inArray } from 'drizzle-orm'
 import { animeMediaOrder } from './language-rank'
@@ -14,7 +14,7 @@ import type { GetAnimeMediaByTypeParams } from './types'
  * Reads media assets linked to anime records.
  *
  * @remarks All queries return {@link MediaAsset} rows consumed by {@link resolveMediaAssets}
- * during semantic path resolution. Failures are wrapped in {@link dbError}.
+ * during semantic path resolution. Failures are wrapped in {@link wrapDb}.
  * @see {@link animeService} for anime detail pages that load all media for an anime
  * @example
  * ```typescript
@@ -38,16 +38,14 @@ export const animeMediaRepository = {
    * ```
    */
   async getMediaByAnimeId(animeId: number): Promise<MediaAsset[]> {
-    try {
+    return wrapDb('[GET_MEDIA_BY_ANIME_ID]', { animeId }, async () => {
       return await db
         .select()
         .from(animeMedia)
         .where(eq(animeMedia.animeId, animeId))
         // `priority` manda (AniList 10 antes que TVDB 30); luego inglés > japonés.
         .orderBy(...animeMediaOrder())
-    } catch (error) {
-      throw dbError('[GET_MEDIA_BY_ANIME_ID]', { animeId }, error)
-    }
+    })
   },
 
   /**
@@ -69,24 +67,26 @@ export const animeMediaRepository = {
     animeIds: number[],
     mediaTypes?: readonly string[]
   ): Promise<(MediaAsset & { animeId: number })[]> {
-    try {
-      return (await db
-        .select()
-        .from(animeMedia)
-        .where(
-          and(
-            inArray(animeMedia.animeId, animeIds),
-            mediaTypes?.length
-              ? inArray(animeMedia.mediaType, [...mediaTypes])
-              : undefined
+    return wrapDb(
+      '[GET_MEDIA_BY_ANIME_IDS]',
+      { animeIds, mediaTypes },
+      async () => {
+        return (await db
+          .select()
+          .from(animeMedia)
+          .where(
+            and(
+              inArray(animeMedia.animeId, animeIds),
+              mediaTypes?.length
+                ? inArray(animeMedia.mediaType, [...mediaTypes])
+                : undefined
+            )
           )
-        )
-        .orderBy(...animeMediaOrder())) as (MediaAsset & {
-        animeId: number
-      })[]
-    } catch (error) {
-      throw dbError('[GET_MEDIA_BY_ANIME_IDS]', { animeIds, mediaTypes }, error)
-    }
+          .orderBy(...animeMediaOrder())) as (MediaAsset & {
+          animeId: number
+        })[]
+      }
+    )
   },
 
   /**
@@ -111,23 +111,21 @@ export const animeMediaRepository = {
     mediaType,
     animeId,
   }: GetAnimeMediaByTypeParams): Promise<MediaAsset[]> {
-    try {
-      return await db
-        .select()
-        .from(animeMedia)
-        .orderBy(...animeMediaOrder())
-        .where(
-          and(
-            eq(animeMedia.animeId, animeId),
-            eq(animeMedia.mediaType, mediaType)
+    return wrapDb(
+      '[GET_MEDIA_BY_ANIME_ID_AND_TYPE]',
+      { mediaType, animeId },
+      async () => {
+        return await db
+          .select()
+          .from(animeMedia)
+          .orderBy(...animeMediaOrder())
+          .where(
+            and(
+              eq(animeMedia.animeId, animeId),
+              eq(animeMedia.mediaType, mediaType)
+            )
           )
-        )
-    } catch (error) {
-      throw dbError(
-        '[GET_MEDIA_BY_ANIME_ID_AND_TYPE]',
-        { mediaType, animeId },
-        error
-      )
-    }
+      }
+    )
   },
 }

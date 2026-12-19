@@ -3,8 +3,8 @@
  *
  * @module domains/people/cache/people-cache/cache
  */
-import { cacheGet, cacheSet, withStaleCache } from '@lib/cache'
 import { CacheKeyPrefix, CacheTtl } from '@lib/cache/config'
+import { defineCache } from '@lib/cache/define-cache'
 import { stableStringify } from '@lib/cache/stable-stringify'
 import type { StaleResult } from '@lib/cache/cache-store-types'
 
@@ -15,38 +15,31 @@ const PREFIX: Record<Entity, CacheKeyPrefix> = {
   person: CacheKeyPrefix.PeoplePerson,
 }
 
-/**
- * Builds a people cache key: `<prefix>:<view>:<stable args>`.
- *
- * @example
- * ```ts
- * peopleCacheKey('character', 'profile', 417) // 'people:character:profile:417'
- * ```
- */
+/** Builds a people cache key: `<prefix>:<view>:<stable args>`. */
 export const peopleCacheKey = (entity: Entity, view: string, args: unknown) =>
   `${PREFIX[entity]}:${view}:${stableStringify(args)}`
 
+type PeopleTtl = CacheTtl.Long | CacheTtl.Medium
+
+const peopleCaches = {
+  [CacheTtl.Long]: defineCache<unknown, [key: string]>({
+    key: (key) => key,
+    ttl: CacheTtl.Long,
+  }),
+  [CacheTtl.Medium]: defineCache<unknown, [key: string]>({
+    key: (key) => key,
+    ttl: CacheTtl.Medium,
+  }),
+}
+
 /**
- * Serves a payload from cache with a stale fallback.
+ * Serves a payload from cache with a stale fallback (`${key}:stale`).
  *
- * @param key - Fresh key (stale copy under `${key}:stale`)
- * @param ttlSeconds - Fresh TTL (`CacheTtl.Long` for profiles,
- *   `CacheTtl.Medium` for searches and lists)
- * @param compute - Builds the payload on a miss
- * @returns `{ value, isStale }`
+ * @param ttlSeconds - `CacheTtl.Long` for profiles, `CacheTtl.Medium` for searches and lists
  */
 export const withPeopleCache = <T>(
   key: string,
-  ttlSeconds: number,
+  ttlSeconds: PeopleTtl,
   compute: () => Promise<T>
 ): Promise<StaleResult<T>> =>
-  withStaleCache({
-    key,
-    staleKey: `${key}:stale`,
-    getCache: () => cacheGet<T>(key),
-    getStaleCache: (staleKey) => cacheGet<T>(staleKey),
-    setCache: (_, value) => cacheSet(key, value, { ttlSeconds }),
-    setStaleCache: (staleKey, value) =>
-      cacheSet(staleKey, value, { ttlSeconds: CacheTtl.Stale }),
-    compute,
-  })
+  peopleCaches[ttlSeconds].wrapStale(key, compute) as Promise<StaleResult<T>>

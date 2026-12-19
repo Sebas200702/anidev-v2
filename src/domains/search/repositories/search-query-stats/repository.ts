@@ -5,13 +5,13 @@
  */
 import { db } from '@db/client'
 import { searchQueryStats } from '@db/schemas/search-query-stats'
-import { dbError } from '@shared/errors/db-errors'
+import { wrapDb } from '@shared/errors/db-errors'
 import { and, desc, eq, gte, like, sql } from 'drizzle-orm'
 
 /**
  * Upserts and reads the anonymous per-path search execution counter.
  *
- * @remarks Every query wraps failures with {@link dbError}.
+ * @remarks Every query wraps failures with {@link wrapDb}.
  */
 export const searchQueryStatsRepository = {
   /**
@@ -21,7 +21,7 @@ export const searchQueryStatsRepository = {
    * @throws {InfraError} On database failure (`[INCREMENT_SEARCH_QUERY_STATS]`)
    */
   async increment(path: string): Promise<number> {
-    try {
+    return wrapDb('[INCREMENT_SEARCH_QUERY_STATS]', { path }, async () => {
       const [row] = await db
         .insert(searchQueryStats)
         .values({ path })
@@ -34,9 +34,7 @@ export const searchQueryStatsRepository = {
         })
         .returning({ runs: searchQueryStats.runs })
       return row?.runs ?? 0
-    } catch (error) {
-      throw dbError('[INCREMENT_SEARCH_QUERY_STATS]', { path }, error)
-    }
+    })
   },
 
   /**
@@ -46,16 +44,14 @@ export const searchQueryStatsRepository = {
    * @throws {InfraError} On database failure (`[GET_SEARCH_QUERY_RUNS]`)
    */
   async getRuns(path: string): Promise<number> {
-    try {
+    return wrapDb('[GET_SEARCH_QUERY_RUNS]', { path }, async () => {
       const [row] = await db
         .select({ runs: searchQueryStats.runs })
         .from(searchQueryStats)
         .where(eq(searchQueryStats.path, path))
         .limit(1)
       return row?.runs ?? 0
-    } catch (error) {
-      throw dbError('[GET_SEARCH_QUERY_RUNS]', { path }, error)
-    }
+    })
   },
 
   /**
@@ -73,7 +69,7 @@ export const searchQueryStatsRepository = {
     minRuns: number
     limit: number
   }): Promise<{ path: string; runs: number }[]> {
-    try {
+    return wrapDb('[LIST_TRENDING_SEARCHES]', { since, minRuns }, async () => {
       return await db
         .select({ path: searchQueryStats.path, runs: searchQueryStats.runs })
         .from(searchQueryStats)
@@ -86,8 +82,6 @@ export const searchQueryStatsRepository = {
         )
         .orderBy(desc(searchQueryStats.runs), desc(searchQueryStats.lastSeenAt))
         .limit(limit)
-    } catch (error) {
-      throw dbError('[LIST_TRENDING_SEARCHES]', { since, minRuns }, error)
-    }
+    })
   },
 }

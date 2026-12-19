@@ -3,12 +3,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 vi.mock('@config/env', () => ({
   env: { NODE_ENV: 'test', LOG_LEVEL: 'silent' },
 }))
-vi.mock('@lib/cache', () =>
-  import('@shared/__tests__/helpers/cache-mock').then((m) =>
-    m.computeOnlyStaleCacheModule()
-  )
+const cache = await vi.hoisted(() =>
+  import('@/test-utils/cache-store-mock').then((m) => m.computeOnlyCacheStore())
 )
-vi.mock('@lib/cache/config', () => ({ CacheTtl: { Long: 1, Stale: 2 } }))
+vi.mock('@lib/cache/cache-primitives', () => cache.primitives)
+vi.mock('@lib/cache/cache-store', () => cache.store)
 vi.mock('@seo/repositories/sitemap-entities', () => ({
   sitemapEntitiesRepository: {},
 }))

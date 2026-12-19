@@ -7,7 +7,7 @@ import { db } from '@db/client'
 import { anime } from '@db/schemas/anime'
 import { and, eq, inArray } from 'drizzle-orm'
 import { safeRating } from '@anime/repositories/anime-title-match'
-import { dbError } from '@shared/errors/db-errors'
+import { wrapDb } from '@shared/errors/db-errors'
 import type { AnimeDB } from '@anime/types'
 
 /**
@@ -47,15 +47,13 @@ export const animeRepository = {
    * @see {@link animeRepository.getManyAnimeByMalIds}
    */
   async getAnimeByMalId(malId: number): Promise<AnimeDB | undefined> {
-    try {
+    return wrapDb('[GET_ANIME_BY_MAL_ID]', { malId }, async () => {
       const [result] = await db
         .select()
         .from(anime)
         .where(and(eq(anime.malId, malId), safeRating()))
       return result
-    } catch (error) {
-      throw dbError('[GET_ANIME_BY_MAL_ID]', { malId }, error)
-    }
+    })
   },
 
   /**
@@ -71,13 +69,11 @@ export const animeRepository = {
    * Applies the `safe` parental floor (adult rating or genre rows are omitted).
    */
   async getManyAnimeByMalIds(malIds: number[]): Promise<AnimeDB[]> {
-    try {
+    return wrapDb('[GET_MANY_ANIME_BY_MAL_IDS]', { malIds }, async () => {
       return await db
         .select()
         .from(anime)
         .where(and(inArray(anime.malId, malIds), safeRating()))
-    } catch (error) {
-      throw dbError('[GET_MANY_ANIME_BY_MAL_IDS]', { malIds }, error)
-    }
+    })
   },
 }

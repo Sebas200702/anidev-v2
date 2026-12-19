@@ -3,9 +3,8 @@
  *
  * @module domains/search/services/search-trending/service
  */
-import { cacheGet, cacheSet, withStaleCache } from '@lib/cache'
 import type { StaleResult } from '@lib/cache/cache-store-types'
-import { CacheKeyPrefix, CacheTtl } from '@lib/cache/config'
+import { searchTrendingCache } from '@search/cache/search-trending'
 import {
   SEARCH_DAY_MS,
   SEARCH_QUERY_MIN_RUNS,
@@ -39,7 +38,7 @@ const readTrending = async (limit: number): Promise<TrendingSearch[]> => {
  * searches (one `q-` segment, no facets) run at least
  * {@link SEARCH_QUERY_MIN_RUNS} times, so a one-off query never shows. The
  * list is a nicety: a counter failure answers empty and is not cached.
- * Cached for {@link CacheTtl.Medium} under {@link CacheKeyPrefix.SearchTrending}.
+ * Cached through {@link searchTrendingCache}.
  */
 export const searchTrendingService = {
   /**
@@ -47,20 +46,13 @@ export const searchTrendingService = {
    * @returns `{ value, isStale }` — most run first
    */
   async list(limit: number): Promise<StaleResult<TrendingSearch[]>> {
-    const key = `${CacheKeyPrefix.SearchTrending}:${limit}`
     let hasFailed = false
-    return withStaleCache<TrendingSearch[]>({
-      key,
-      staleKey: `${key}:stale`,
-      getCache: () => cacheGet<TrendingSearch[]>(key),
-      getStaleCache: (staleKey) => cacheGet<TrendingSearch[]>(staleKey),
-      setCache: (_, value) =>
-        cacheSet(key, value, { ttlSeconds: CacheTtl.Medium }),
-      setStaleCache: (staleKey, value) =>
-        cacheSet(staleKey, value, { ttlSeconds: CacheTtl.Stale }),
-      shouldCache: () => !hasFailed,
-      schema: searchTrendingResultSchema,
-      compute: async () => {
+    return searchTrendingCache
+      .with({
+        shouldCache: () => !hasFailed,
+        schema: searchTrendingResultSchema,
+      })
+      .wrapStale(limit, async () => {
         try {
           return await readTrending(limit)
         } catch (error) {
@@ -68,7 +60,6 @@ export const searchTrendingService = {
           logger.warn({ err: error }, 'trending searches unavailable')
           return []
         }
-      },
-    })
+      })
   },
 }

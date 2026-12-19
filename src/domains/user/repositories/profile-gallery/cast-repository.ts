@@ -10,7 +10,7 @@ import { animeCharacter } from '@db/schemas/anime-entity-relations'
 import { character } from '@db/schemas/character'
 import { characterMedia } from '@db/schemas/character-media'
 import { PROVISIONAL_NAME_PATTERN } from '@people/repositories/shared/sql'
-import { dbError } from '@shared/errors/db-errors'
+import { wrapDb } from '@shared/errors/db-errors'
 import {
   and,
   asc,
@@ -32,7 +32,7 @@ export const profileGalleryCastRepository = {
    * @throws {InfraError} On database failures
    */
   async getPopularAnime(limit: number) {
-    try {
+    return wrapDb('[GALLERY_POPULAR_ANIME]', { limit }, async () => {
       return await db
         .select({
           malId: anime.malId,
@@ -48,9 +48,7 @@ export const profileGalleryCastRepository = {
         )
         .orderBy(sql`${anime.members} DESC NULLS LAST`, asc(anime.malId))
         .limit(limit)
-    } catch (error) {
-      throw dbError('[GALLERY_POPULAR_ANIME]', { limit }, error)
-    }
+    })
   },
 
   /**
@@ -62,7 +60,7 @@ export const profileGalleryCastRepository = {
    */
   async getCast(animeIds: number[]) {
     if (animeIds.length === 0) return []
-    try {
+    return wrapDb('[GALLERY_CAST]', { animeIds }, async () => {
       return await db
         .select({
           animeId: animeCharacter.animeId,
@@ -92,8 +90,6 @@ export const profileGalleryCastRepository = {
           asc(character.malId),
           desc(sql`${animeCharacter.role} = 'Main'`)
         )
-    } catch (error) {
-      throw dbError('[GALLERY_CAST]', { animeIds }, error)
-    }
+    })
   },
 }

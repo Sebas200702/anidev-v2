@@ -4,7 +4,7 @@
  */
 import { db } from '@db/client'
 import { characterMedia } from '@db/schemas/character-media'
-import { dbError } from '@shared/errors/db-errors'
+import { wrapDb } from '@shared/errors/db-errors'
 import { and, asc, eq, inArray } from 'drizzle-orm'
 import type { MediaAsset } from '@media/types/media-types'
 import type { GetCharacterMediaByTypeParams } from './types'
@@ -40,14 +40,16 @@ export const characterMediaRepository = {
   async getMediaByCharacterIds(characterIds: number[]): Promise<MediaAsset[]> {
     if (!characterIds.length) return []
 
-    try {
-      return await db
-        .select()
-        .from(characterMedia)
-        .where(inArray(characterMedia.characterId, characterIds))
-    } catch (error) {
-      throw dbError('[GET_MEDIA_BY_CHARACTER_IDS]', { characterIds }, error)
-    }
+    return wrapDb(
+      '[GET_MEDIA_BY_CHARACTER_IDS]',
+      { characterIds },
+      async () => {
+        return await db
+          .select()
+          .from(characterMedia)
+          .where(inArray(characterMedia.characterId, characterIds))
+      }
+    )
   },
 
   /**
@@ -70,23 +72,21 @@ export const characterMediaRepository = {
     mediaType,
     characterId,
   }: GetCharacterMediaByTypeParams): Promise<MediaAsset[]> {
-    try {
-      return await db
-        .select()
-        .from(characterMedia)
-        .orderBy(asc(characterMedia.id))
-        .where(
-          and(
-            eq(characterMedia.characterId, characterId),
-            eq(characterMedia.mediaType, mediaType)
+    return wrapDb(
+      '[GET_MEDIA_BY_CHARACTER_ID_AND_TYPE]',
+      { mediaType, characterId },
+      async () => {
+        return await db
+          .select()
+          .from(characterMedia)
+          .orderBy(asc(characterMedia.id))
+          .where(
+            and(
+              eq(characterMedia.characterId, characterId),
+              eq(characterMedia.mediaType, mediaType)
+            )
           )
-        )
-    } catch (error) {
-      throw dbError(
-        '[GET_MEDIA_BY_CHARACTER_ID_AND_TYPE]',
-        { mediaType, characterId },
-        error
-      )
-    }
+      }
+    )
   },
 }

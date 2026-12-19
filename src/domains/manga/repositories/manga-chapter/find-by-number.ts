@@ -5,7 +5,7 @@
  */
 import { db } from '@db/client'
 import { mangaChapter, mangaChapterSource } from '@db/schemas/manga-chapter'
-import { dbError } from '@shared/errors/db-errors'
+import { wrapDb } from '@shared/errors/db-errors'
 import { and, asc, desc, eq, exists } from 'drizzle-orm'
 
 /**
@@ -20,8 +20,8 @@ export const findByNumber = async (
   mangaId: number,
   number: number
 ): Promise<{ id: number; language: string }[]> => {
-  try {
-    return await db
+  return wrapDb('[FIND_MANGA_CHAPTER_NUMBER]', { mangaId, number }, () =>
+    db
       .select({ id: mangaChapter.id, language: mangaChapter.language })
       .from(mangaChapter)
       .where(
@@ -40,7 +40,5 @@ export const findByNumber = async (
         desc(eq(mangaChapter.language, 'en')),
         asc(mangaChapter.language)
       )
-  } catch (error) {
-    throw dbError('[FIND_MANGA_CHAPTER_NUMBER]', { mangaId, number }, error)
-  }
+  )
 }

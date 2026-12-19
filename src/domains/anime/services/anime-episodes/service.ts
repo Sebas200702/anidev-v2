@@ -16,9 +16,7 @@ import {
 } from '@anime/repositories/anime-episodes'
 import type { AnimeEpisodeDetail } from '@anime/types'
 import type { AnimeEpisodePlaybackState } from '@anime/types/anime-episode.d-types'
-import { cacheGet, cacheSet, withStaleCache } from '@lib/cache'
 import type { StaleResult } from '@lib/cache/cache-store-types'
-import { CacheTtl } from '@lib/cache/config'
 import {
   isPlaybackPending,
   sourceRefresher,
@@ -32,9 +30,6 @@ import {
 import { loadEpisodeMeta } from './episode-meta'
 import { buildPlaybackLanguages } from './playback-languages'
 import { startResolveIfEmpty } from './playback-resolve'
-
-const setStale = <T>(key: string, value: T) =>
-  cacheSet(key, value, { ttlSeconds: CacheTtl.Stale })
 
 /**
  * Coordinates repository access, mapping and caching for episode reads.
@@ -66,23 +61,13 @@ export const animeEpisodesService = {
     input: EpisodesPageInput & AnimeKnownOptions
   ): Promise<StaleResult<AnimeEpisodesPage>> {
     const { malId, page, limit, animeKnown } = input
-    const key = animeEpisodesCache.pageKey(malId, page, limit)
-    return withStaleCache({
-      key,
-      staleKey: `${key}:stale`,
-      getCache: () => animeEpisodesCache.getPage(malId, page, limit),
-      getStaleCache: (staleKey) => cacheGet<AnimeEpisodesPage>(staleKey),
-      setCache: (_, value) =>
-        animeEpisodesCache.setPage(malId, page, limit, value),
-      setStaleCache: setStale,
-      compute: async () => {
-        if (!animeKnown) await assertAnimeExists(malId)
-        const [rows, total] = await Promise.all([
-          animeEpisodesRepository.getEpisodesPage({ malId, page, limit }),
-          animeEpisodesRepository.countEpisodes(malId),
-        ])
-        return { list: mapAnimeEpisodeItems(rows), total }
-      },
+    return animeEpisodesCache.page.wrapStale(malId, page, limit, async () => {
+      if (!animeKnown) await assertAnimeExists(malId)
+      const [rows, total] = await Promise.all([
+        animeEpisodesRepository.getEpisodesPage({ malId, page, limit }),
+        animeEpisodesRepository.countEpisodes(malId),
+      ])
+      return { list: mapAnimeEpisodeItems(rows), total }
     })
   },
 

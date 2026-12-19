@@ -8,7 +8,7 @@ import { playlist } from '@db/schemas/playlist'
 import { playlistLike } from '@db/schemas/playlist-like'
 import { playlistTrack } from '@db/schemas/playlist-track'
 import { and, desc, eq, ne } from 'drizzle-orm'
-import { dbError } from '@shared/errors/db-errors'
+import { wrapDb } from '@shared/errors/db-errors'
 
 export const playlistTasteRepository = {
   /**
@@ -19,7 +19,7 @@ export const playlistTasteRepository = {
    * @returns Distinct ids, owned playlists first
    */
   async findTasteTrackIds(userId: string, limit: number): Promise<number[]> {
-    try {
+    return wrapDb('[FIND_TASTE_TRACK_IDS]', { userId }, async () => {
       const [owned, liked] = await Promise.all([
         db
           .select({ id: playlistTrack.musicId })
@@ -43,8 +43,6 @@ export const playlistTasteRepository = {
           .limit(limit),
       ])
       return [...new Set([...owned, ...liked].map((row) => row.id))]
-    } catch (error) {
-      throw dbError('[FIND_TASTE_TRACK_IDS]', { userId }, error)
-    }
+    })
   },
 }

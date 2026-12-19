@@ -5,7 +5,7 @@
  */
 import { db } from '@db/client'
 import { VOICE_ROLE_ANIME_LIMIT } from '@people/constants'
-import { dbError } from '@shared/errors/db-errors'
+import { wrapDb } from '@shared/errors/db-errors'
 import {
   alias,
   castRoleRankSql,
@@ -69,7 +69,7 @@ export const personVoicesRepository = {
     malId: number,
     { language, ...page }: PeoplePage & { language?: string }
   ): Promise<PersonVoiceRow[]> {
-    try {
+    return wrapDb('[GET_PERSON_VOICES]', { malId }, async () => {
       const result = await db.execute<PersonVoiceRow>(sql`
         SELECT v.character_id AS "characterId", v.name AS "characterName",
           v.language, ${characterAnimeSql} AS anime
@@ -77,9 +77,7 @@ export const personVoicesRepository = {
         ORDER BY v.favorites DESC NULLS LAST, v.character_id, v.language
         ${pageSql(page)}`)
       return result.rows
-    } catch (error) {
-      throw dbError('[GET_PERSON_VOICES]', { malId }, error)
-    }
+    })
   },
 
   /**
@@ -91,13 +89,11 @@ export const personVoicesRepository = {
    * @throws {InfraError} On database failure
    */
   async count(malId: number, language?: string): Promise<number> {
-    try {
+    return wrapDb('[COUNT_PERSON_VOICES]', { malId }, async () => {
       const result = await db.execute<{ total: number }>(
         sql`SELECT count(*)::int AS total FROM (${voicedCharactersSql(malId, language)}) v`
       )
       return result.rows[0]?.total ?? 0
-    } catch (error) {
-      throw dbError('[COUNT_PERSON_VOICES]', { malId }, error)
-    }
+    })
   },
 }

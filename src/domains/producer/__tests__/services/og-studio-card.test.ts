@@ -19,7 +19,7 @@ const mocks = vi.hoisted(() => ({
   perYear: vi.fn(),
   topGenres: vi.fn(),
 }))
-vi.mock('@lib/cache', () => ({ cacheGet: mocks.cacheGet }))
+vi.mock('@lib/cache/cache-primitives', () => ({ cacheGet: mocks.cacheGet }))
 vi.mock('@producer/repositories/producer-details', () => ({
   producerDetailsRepository: { getProducer: mocks.getProducer },
 }))

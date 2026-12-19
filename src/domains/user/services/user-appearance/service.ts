@@ -3,7 +3,6 @@
  *
  * @module domains/user/services/user-appearance/service
  */
-import { withCache } from '@lib/cache'
 import { userAppearanceCache } from '@user/cache'
 import type { StoredAppearance } from '@user/cache/user-appearance/cache'
 import { userRepository } from '@user/repositories/user'
@@ -11,18 +10,13 @@ import { logger } from '@utils/logger-util'
 import { buildAppearanceCss, type ThemeMode } from '@utils/theme'
 
 const load = (userId: string): Promise<StoredAppearance> =>
-  withCache({
-    key: userAppearanceCache.key(userId),
-    getCache: () => userAppearanceCache.get(userId),
-    setCache: (_, value) => userAppearanceCache.set(userId, value),
-    compute: async () => {
-      const profile = await userRepository.getUserProfileById(userId)
-      return {
-        appearance: profile?.appearance ?? null,
-        avatar: profile?.avatar ?? null,
-        settings: profile?.settings ?? null,
-      }
-    },
+  userAppearanceCache.wrap(userId, async () => {
+    const profile = await userRepository.getUserProfileById(userId)
+    return {
+      appearance: profile?.appearance ?? null,
+      avatar: profile?.avatar ?? null,
+      settings: profile?.settings ?? null,
+    }
   })
 
 export const userAppearanceService = {

@@ -8,18 +8,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 vi.mock('@config/env', () => ({
   env: { NODE_ENV: 'test', LOG_LEVEL: 'silent' },
 }))
-vi.mock('@lib/cache', () =>
-  import('@shared/__tests__/helpers/cache-mock').then((m) =>
-    m.staleCacheModule()
-  )
-)
-vi.mock('@lib/cache/config', () => ({ CacheTtl: { Stale: 1, Long: 3 } }))
-vi.mock('@anime/cache/anime-timeline', () => ({
-  animeTimelineCache: {
-    key: (id: number) => `k:${id}`,
-    get: vi.fn(),
-    set: vi.fn(),
-  },
+vi.mock('@lib/cache/cache-primitives', () => ({
+  cacheGet: vi.fn(async () => null),
+  cacheSet: vi.fn(async () => undefined),
+  cacheDel: vi.fn(async () => undefined),
 }))
 vi.mock('@media/mappers/media-url', () => ({
   buildMediaUrl: ({ entity_id }: { entity_id: number }) =>
@@ -39,7 +31,7 @@ vi.mock('@anime/repositories/anime-timeline', () => ({
 }))
 
 const { animeTimelineService } = await import('@anime/services/anime-timeline')
-const cacheModule = await import('@lib/cache')
+const { cacheGet, cacheSet } = await import('@lib/cache/cache-primitives')
 
 const row = (malId: number, year: number) => ({
   malId,
@@ -61,6 +53,8 @@ const branchRow = (malId: number, anchorMalId: number) => ({
 
 beforeEach(() => {
   vi.clearAllMocks()
+  vi.mocked(cacheGet).mockImplementation(async () => null)
+  vi.mocked(cacheSet).mockImplementation(async () => undefined)
   getBranches.mockResolvedValue([])
   getStoryEdges.mockResolvedValue([])
 })
@@ -177,15 +171,13 @@ describe('animeTimelineService.getTimeline', () => {
   it('serves both orders from one cached load', async () => {
     getSequelChain.mockResolvedValue([row(10, 2020), row(11, 2021)])
     getStoryEdges.mockResolvedValue([{ fromMalId: 11, toMalId: 10 }])
-    const withStaleCache = vi.mocked(cacheModule.withStaleCache)
-    const cached = new Map<string, unknown>()
-    withStaleCache.mockImplementation((async (opts: {
-      key: string
-      compute: () => Promise<unknown>
-    }) => {
-      if (!cached.has(opts.key)) cached.set(opts.key, await opts.compute())
-      return { value: cached.get(opts.key), isStale: false }
-    }) as never)
+    const stored = new Map<string, unknown>()
+    vi.mocked(cacheGet).mockImplementation(
+      async (key) => (stored.get(key) as never) ?? null
+    )
+    vi.mocked(cacheSet).mockImplementation(async (key, value) => {
+      stored.set(key, value)
+    })
 
     const release = await animeTimelineService.getTimeline(10)
     const story = await animeTimelineService.getTimeline(10, 'story')
@@ -195,7 +187,7 @@ describe('animeTimelineService.getTimeline', () => {
     expect(getSequelChain).toHaveBeenCalledTimes(1)
     expect(getBranches).toHaveBeenCalledTimes(1)
     expect(getStoryEdges).toHaveBeenCalledTimes(1)
-    expect(withStaleCache.mock.calls[0][0].key).toBe('k:10')
+    expect(cacheGet).toHaveBeenCalledWith('anime:timeline:v1:10')
   })
 
   it('loads branches and story edges in parallel', async () => {

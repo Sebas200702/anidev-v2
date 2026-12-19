@@ -9,7 +9,7 @@
  * plus owner-only create/update on the write path.
  *
  * **Read flow** (see {@link userService.getUserProfile})
- * 1. Cache lookup via {@link withCache} for `targetId`.
+ * 1. Cache lookup via {@link userProfileCache} for `targetId`.
  * 2. On miss: authorize (`canViewUserProfile`), load, map, store.
  *
  * **Write flow** (create/update)
@@ -34,7 +34,6 @@ import {
   mapProfileIdentityToDb,
 } from '@user/mappers/user-identity'
 import { userRepository } from '@user/repositories/user'
-import { withCache } from '@lib/cache'
 import { userProfileCache } from '@user/cache'
 import { deleteQuietly } from '@user/services/profile-image/helpers'
 import {
@@ -81,12 +80,9 @@ export const userService = {
     // cached entry can serve every caller; private sections are projected
     // out at read time based on the caller (see below). Never store a
     // variant per actor blindly — that would multiply cache keys and leak.
-    const cachedProfile = await withCache({
-      key: userProfileCache.key(targetId),
-      getCache: () => userProfileCache.get(targetId),
-      setCache: (_, userProfile) => userProfileCache.set(targetId, userProfile),
-      schema: userProfileSchema,
-      compute: async () => {
+    const cachedProfile = await userProfileCache
+      .with({ schema: userProfileSchema })
+      .wrap(targetId, async () => {
         if (!userPolicies.canViewUserProfile({ userId, targetId })) {
           throw userUnauthorized(targetId)
         }
@@ -100,8 +96,7 @@ export const userService = {
         return mapUserProfile({
           userProfile: userProfileDB,
         })
-      },
-    })
+      })
 
     // Owner-only projection applied *after* the cache read so anonymous and
     // non-owner callers never see another user's private sections even on a

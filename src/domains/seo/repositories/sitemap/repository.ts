@@ -12,7 +12,7 @@ import { animeGenre } from '@db/schemas/anime-taxonomy-relations'
 import { genre } from '@db/schemas/anime-taxonomy'
 import { safeAnimeFloor } from '@anime/repositories/parental-floor'
 import { ADULT_MANGA_GENRES } from '@manga/constants'
-import { dbError } from '@shared/errors/db-errors'
+import { wrapDb } from '@shared/errors/db-errors'
 import { and, asc, count, eq, notInArray } from 'drizzle-orm'
 import type { SitemapAnimeRow } from './types'
 
@@ -27,15 +27,13 @@ export const sitemapRepository = {
    * @throws {InfraError} On database failure
    */
   async countAnime(): Promise<number> {
-    try {
+    return wrapDb('[COUNT_SITEMAP_ANIME]', {}, async () => {
       const rows = await db
         .select({ value: count() })
         .from(anime)
         .where(safeAnime)
       return rows[0]?.value ?? 0
-    } catch (error) {
-      throw dbError('[COUNT_SITEMAP_ANIME]', {}, error)
-    }
+    })
   },
 
   /**
@@ -50,7 +48,7 @@ export const sitemapRepository = {
     offset: number,
     limit: number
   ): Promise<SitemapAnimeRow[]> {
-    try {
+    return wrapDb('[GET_SITEMAP_ANIME]', { offset, limit }, async () => {
       return await db
         .select({ malId: anime.malId, title: anime.title })
         .from(anime)
@@ -58,9 +56,7 @@ export const sitemapRepository = {
         .orderBy(asc(anime.malId))
         .limit(limit)
         .offset(offset)
-    } catch (error) {
-      throw dbError('[GET_SITEMAP_ANIME]', { offset, limit }, error)
-    }
+    })
   },
 
   /**
@@ -70,7 +66,7 @@ export const sitemapRepository = {
    * @throws {InfraError} On database failure
    */
   async getGenreNames(): Promise<string[]> {
-    try {
+    return wrapDb('[GET_SITEMAP_GENRES]', {}, async () => {
       // DISTINCT: the same genre name can be stored under several ids.
       // Inner joins: a genre page with no (safe) anime would be an empty,
       // unindexable URL, so only genres with at least one result are listed.
@@ -82,8 +78,6 @@ export const sitemapRepository = {
         .where(and(notInArray(genre.name, [...ADULT_MANGA_GENRES]), safeAnime))
         .orderBy(asc(genre.name))
       return rows.map(({ name }) => name)
-    } catch (error) {
-      throw dbError('[GET_SITEMAP_GENRES]', {}, error)
-    }
+    })
   },
 }

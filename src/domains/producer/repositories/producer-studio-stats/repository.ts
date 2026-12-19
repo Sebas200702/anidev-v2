@@ -4,7 +4,7 @@
  * @module domains/producer/repositories/producer-studio-stats/repository
  */
 import { db } from '@db/client'
-import { dbError } from '@shared/errors/db-errors'
+import { wrapDb } from '@shared/errors/db-errors'
 import { sql } from 'drizzle-orm'
 import type { YearCount } from '@producer/mappers/producer-page'
 import { studioAnimeFromSql } from './sql'
@@ -23,7 +23,7 @@ export const producerStudioStatsRepository = {
    * @throws {InfraError} On database failure
    */
   async getSummary(malId: number): Promise<StudioSummaryRow> {
-    try {
+    return wrapDb('[GET_STUDIO_SUMMARY]', { malId }, async () => {
       const result = await db.execute<StudioSummaryRow>(sql`
         SELECT count(*)::int AS anime,
           round((avg(a.score) FILTER (WHERE a.score > 0))::numeric, 2)::float
@@ -39,9 +39,7 @@ export const producerStudioStatsRepository = {
           lastYear: null,
         }
       )
-    } catch (error) {
-      throw dbError('[GET_STUDIO_SUMMARY]', { malId }, error)
-    }
+    })
   },
 
   /**
@@ -52,15 +50,13 @@ export const producerStudioStatsRepository = {
    * @throws {InfraError} On database failure
    */
   async getAnimePerYear(malId: number): Promise<YearCount[]> {
-    try {
+    return wrapDb('[GET_STUDIO_PER_YEAR]', { malId }, async () => {
       const result = await db.execute<YearCount>(sql`
         SELECT a.year::int AS year, count(*)::int AS count
         ${studioAnimeFromSql(malId)} AND a.year > 0
         GROUP BY a.year ORDER BY a.year`)
       return result.rows
-    } catch (error) {
-      throw dbError('[GET_STUDIO_PER_YEAR]', { malId }, error)
-    }
+    })
   },
 
   /**
@@ -72,14 +68,12 @@ export const producerStudioStatsRepository = {
    * @throws {InfraError} On database failure
    */
   async getTopGenres(malId: number, limit: number): Promise<GenreCountRow[]> {
-    try {
+    return wrapDb('[GET_STUDIO_GENRES]', { malId }, async () => {
       const result = await db.execute<GenreCountRow>(sql`
         SELECT g.name, count(*)::int AS count
         ${studioAnimeFromSql(malId, GENRE_JOINS)}
         GROUP BY g.name ORDER BY count DESC, g.name LIMIT ${limit}`)
       return result.rows
-    } catch (error) {
-      throw dbError('[GET_STUDIO_GENRES]', { malId }, error)
-    }
+    })
   },
 }

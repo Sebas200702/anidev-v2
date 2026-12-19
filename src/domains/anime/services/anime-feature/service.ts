@@ -31,7 +31,6 @@ import type {
   CarouselCriteria,
 } from '@anime/types'
 import { rotateFeature } from '@anime/utils/rotate-artwork'
-import { withCache } from '@lib/cache'
 import { pickOne, type RandomSource } from '@utils/random'
 
 /** Both home feature blocks, each `undefined` when it failed or found nothing. */
@@ -81,12 +80,7 @@ const buildPool = async (
 /** Draws a theme and loads (or reads from cache) the block's candidate pool. */
 const loadPool = (kind: AnimeFeatureKind, random: RandomSource) => {
   const criteria = pickCarouselCriteria(random)
-  return withCache({
-    key: animeFeatureCache.key(kind, criteria),
-    getCache: () => animeFeatureCache.get(kind, criteria),
-    setCache: (_, value) => animeFeatureCache.set(kind, criteria, value),
-    compute: () => buildPool(kind, criteria),
-  })
+  return animeFeatureCache.wrap(kind, criteria, () => buildPool(kind, criteria))
 }
 
 /** Picks one anime of a pool, preferring those not already on the page. */

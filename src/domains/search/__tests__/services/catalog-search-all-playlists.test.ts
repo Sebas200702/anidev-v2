@@ -4,17 +4,15 @@
  * @module domains/search/__tests__/services/catalog-search-all-playlists
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import * as cacheModule from '@lib/cache'
-import { asStaleCacheMock } from '@shared/__tests__/helpers/cache-mock'
 
 vi.mock('@config/env', () => ({
   env: { NODE_ENV: 'test', LOG_LEVEL: 'silent' },
 }))
-vi.mock('@lib/cache', () =>
-  import('@shared/__tests__/helpers/cache-mock').then((m) =>
-    m.staleCacheModule()
-  )
-)
+const { cacheGet, cacheSet } = vi.hoisted(() => ({
+  cacheGet: vi.fn(),
+  cacheSet: vi.fn(),
+}))
+vi.mock('@lib/cache/cache-primitives', () => ({ cacheGet, cacheSet }))
 
 const { search, findPublished } = vi.hoisted(() => ({
   search: vi.fn(),
@@ -34,7 +32,6 @@ const {
   catalogSearchAllResultSchema,
   catalogSearchAllWithPlaylistsResultSchema,
 } = await import('@search/schemas/catalog-search-all-schema')
-const cache = asStaleCacheMock(cacheModule)
 
 const row = (id: number, name: string, likeCount = 0) => ({
   id,
@@ -57,6 +54,7 @@ const query = { q: 'rock', limit: 2 }
 describe('catalogSearchAllService.searchWithPlaylists', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    cacheGet.mockResolvedValue(null)
     search.mockImplementation(async ({ type }: { type: string }) => ({
       value: { type, list: [], total: 0 },
       isStale: false,
@@ -119,7 +117,7 @@ describe('catalogSearchAllService.searchWithPlaylists', () => {
     expect(
       plain.value.some(({ type }) => (type as string) === 'playlists')
     ).toBe(false)
-    expect(cache.withStaleCache).toHaveBeenCalled()
+    expect(cacheGet).toHaveBeenCalled()
   })
 
   it('validates against the extended result schema', async () => {

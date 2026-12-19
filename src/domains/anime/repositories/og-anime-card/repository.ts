@@ -4,7 +4,7 @@
  * @module domains/anime/repositories/og-anime-card/repository
  */
 import { db } from '@db/client'
-import { dbError } from '@shared/errors/db-errors'
+import { wrapDb } from '@shared/errors/db-errors'
 import { sql } from 'drizzle-orm'
 import type { OgAnimeCardRow } from './types'
 
@@ -21,7 +21,7 @@ export const ogAnimeCardRepository = {
    * over the link-table indexes, so the card costs 1 query, not 3.
    */
   async getCard(malId: number): Promise<OgAnimeCardRow | null> {
-    try {
+    return wrapDb('[GET_OG_ANIME_CARD]', { malId }, async () => {
       const result = await db.execute<OgAnimeCardRow>(sql`
         SELECT a.title, a.type, a.status, a.season, a.year, a.episodes,
           a.score, a.rank, a.rating, a.source,
@@ -36,8 +36,6 @@ export const ogAnimeCardRepository = {
         FROM anime a
         WHERE a.mal_id = ${malId} AND NOT a.is_adult`)
       return result.rows[0] ?? null
-    } catch (error) {
-      throw dbError('[GET_OG_ANIME_CARD]', { malId }, error)
-    }
+    })
   },
 }
