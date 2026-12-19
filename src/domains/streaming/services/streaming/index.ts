@@ -4,3 +4,4 @@
  * @module domains/streaming/services/streaming
  */
 export * from './service'
+export { verifyFullStreamSignature } from './full-variant'
