@@ -20,6 +20,7 @@ import {
 } from '@search/components/continue-shelf/script'
 import { renderContinue } from '@search/components/continue-shelf/render'
 import { resetEpisodeStills } from '@search/components/continue-shelf/episode-still'
+import { resetNextChapters } from '@search/components/continue-shelf/next-chapter'
 import { resolveLocalItems } from '@search/components/continue-shelf/resolve'
 import {
   getContinueRails,
@@ -101,6 +102,7 @@ beforeEach(() => {
   shell.value = null
   resetAccountCache()
   resetEpisodeStills()
+  resetNextChapters()
   document.body.innerHTML = SECTION_HTML
 })
 afterEach(() => {

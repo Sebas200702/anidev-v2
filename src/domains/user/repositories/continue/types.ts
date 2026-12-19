@@ -4,7 +4,7 @@
  * @module domains/user/repositories/continue/types
  */
 
-/** Latest unfinished episode of one anime. */
+/** Latest episode of one anime: unfinished, or finished with a next one. */
 export interface ContinueAnimeRow {
   animeId: number
   title: string
@@ -15,10 +15,15 @@ export interface ContinueAnimeRow {
   episodeTitle: string | null
   progressSeconds: number
   durationSeconds: number | null
+  /** The episode is done; the next one is offered in its place. */
+  finished: boolean
+  nextEpisodeId: number | null
+  nextEpisodeNumber: number | null
+  nextEpisodeTitle: string | null
   updatedAt: Date
 }
 
-/** Reading position of one manga that still has pages to read. */
+/** Reading position of one manga: unfinished, or finished with a next chapter. */
 export interface ContinueMangaRow {
   mangaId: number
   title: string
@@ -29,5 +34,9 @@ export interface ContinueMangaRow {
   chapterNumber: number | null
   page: number
   pageCount: number
+  /** The chapter is done; the next one is offered in its place. */
+  finished: boolean
+  nextChapterId: number | null
+  nextChapterNumber: number | null
   updatedAt: Date
 }
