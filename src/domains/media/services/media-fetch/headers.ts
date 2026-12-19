@@ -28,6 +28,9 @@ const BOT_ONLY_DOMAINS = [
   'mangadex.org',
 ]
 
+/** Domains (and their subdomains) that should not receive a spoofed MAL Referer. */
+const NO_REFERER_DOMAINS = ['animethemes.moe']
+
 const hostOf = (url: string): string => {
   try {
     return new URL(url).hostname.toLowerCase()
@@ -36,13 +39,9 @@ const hostOf = (url: string): string => {
   }
 }
 
-/** Whether `url` belongs to a host that rejects browser User-Agents. */
-const requiresBotUserAgent = (url: string): boolean => {
-  const host = hostOf(url)
-  return BOT_ONLY_DOMAINS.some(
-    (domain) => host === domain || host.endsWith(`.${domain}`)
-  )
-}
+/** Whether `host` matches any domain (or subdomain) in `domains`. */
+const matchesDomain = (host: string, domains: readonly string[]): boolean =>
+  domains.some((domain) => host === domain || host.endsWith(`.${domain}`))
 
 /**
  * Headers for an upstream media request.
@@ -57,8 +56,12 @@ export const upstreamHeaders = (
   accept: string
 ): Record<string, string> => {
   const base = { Accept: accept, 'Accept-Encoding': 'gzip, deflate, br' }
-  if (requiresBotUserAgent(url)) {
+  const host = hostOf(url)
+  if (matchesDomain(host, BOT_ONLY_DOMAINS)) {
     return { ...base, 'User-Agent': MEDIA_BOT_USER_AGENT }
+  }
+  if (matchesDomain(host, NO_REFERER_DOMAINS)) {
+    return { ...base, 'User-Agent': BROWSER_USER_AGENT }
   }
   return {
     ...base,

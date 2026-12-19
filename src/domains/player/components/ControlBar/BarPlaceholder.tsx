@@ -32,9 +32,12 @@ const noop = () => undefined
 function Glyph({
   icon: GlyphIcon,
   phone = true,
-}: Readonly<{ icon: Icon; phone?: boolean }>) {
+  desktop = true,
+}: Readonly<{ icon: Icon; phone?: boolean; desktop?: boolean }>) {
   return (
-    <span className={`${QUIET_CLASS} ${phone ? '' : 'max-sm:hidden'}`}>
+    <span
+      className={`${QUIET_CLASS} ${phone ? '' : 'max-sm:hidden'} ${desktop ? '' : 'lg:hidden'}`}
+    >
       <GlyphIcon aria-hidden="true" className="size-5" strokeWidth={1.75} />
     </span>
   )
@@ -89,7 +92,7 @@ export function BarPlaceholder({ item }: Readonly<{ item: MediaItem }>) {
           item.kind === 'music' ? (
             <>
               <Glyph icon={IconMicrophone2} />
-              <Glyph icon={IconListDetails} />
+              <Glyph icon={IconListDetails} desktop={false} />
             </>
           ) : undefined
         }

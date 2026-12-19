@@ -12,6 +12,8 @@ import { DomainError, InfraError } from '@shared/errors/app-error'
 import { ErrorCodes } from '@shared/errors/codes'
 import { UpstreamThrottledError } from '@media/errors'
 import { fetchMediaAsset, fetchMediaStream } from '@media/services/media-fetch'
+import { upstreamHeaders } from '@media/services/media-fetch/headers'
+import { MAX_RETRY_AFTER_MS } from '@media/services/media-fetch/limits'
 
 const fetchMock = vi.fn()
 const lookupMock = vi.hoisted(() => vi.fn())
@@ -322,12 +324,12 @@ describe('fetchMediaStream', () => {
 
   describe('transient upstream failures', () => {
     const url = 'https://cdn.example/clip.mp4'
-    const upstream = (status: number) => ({
+    const upstream = (status: number, headers?: Record<string, string>) => ({
       ok: false,
       status,
       statusText: 'Upstream',
       url,
-      headers: new Headers(),
+      headers: new Headers(headers),
       body: null,
     })
     const ok = () => ({
@@ -435,6 +437,96 @@ describe('fetchMediaStream', () => {
       ).rejects.toMatchObject({ code: ErrorCodes.EXTERNAL_API_ERROR })
       expect(fetchMock).toHaveBeenCalledTimes(1)
     })
+
+    it('retries a transient handshake timeout and succeeds on a subsequent attempt', async () => {
+      const abortError = Object.assign(new Error('The operation was aborted'), {
+        name: 'AbortError',
+      })
+      fetchMock.mockRejectedValueOnce(abortError).mockResolvedValueOnce(ok())
+      const pending = fetchMediaStream(url, { range: 'bytes=0-99' })
+      await vi.advanceTimersByTimeAsync(299)
+      expect(fetchMock).toHaveBeenCalledTimes(1)
+      await vi.advanceTimersByTimeAsync(1)
+      expect(fetchMock).toHaveBeenCalledTimes(2)
+      const result = await pending
+      expect(result.status).toBe(206)
+    })
+
+    it('does not retry when the client signal is aborted during handshake', async () => {
+      const controller = new AbortController()
+      fetchMock.mockImplementationOnce(
+        () =>
+          new Promise((_resolve, reject) => {
+            controller.signal.addEventListener('abort', () =>
+              reject(controller.signal.reason)
+            )
+          })
+      )
+      const pending = fetchMediaStream(url, {
+        range: 'bytes=0-99',
+        signal: controller.signal,
+      })
+      const assertion = expect(pending).rejects.toBeInstanceOf(Error)
+      await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1))
+      controller.abort(new Error('client cancelled'))
+      await assertion
+      await vi.advanceTimersByTimeAsync(10_000)
+      expect(fetchMock).toHaveBeenCalledTimes(1)
+    })
+
+    it('does not retry a DomainError thrown during handshake', async () => {
+      fetchMock.mockResolvedValue({
+        ok: false,
+        status: 302,
+        headers: new Headers({ location: 'http://169.254.169.254/x' }),
+        body: null,
+      })
+      await expect(
+        fetchMediaStream(url, { range: 'bytes=0-99' })
+      ).rejects.toBeInstanceOf(DomainError)
+      await vi.advanceTimersByTimeAsync(10_000)
+      expect(fetchMock).toHaveBeenCalledTimes(1)
+    })
+
+    it('does not retry an InfraError thrown during handshake', async () => {
+      fetchMock.mockResolvedValue({
+        ok: false,
+        status: 302,
+        headers: new Headers(),
+        body: null,
+      })
+      await expect(
+        fetchMediaStream(url, { range: 'bytes=0-99' })
+      ).rejects.toBeInstanceOf(InfraError)
+      await vi.advanceTimersByTimeAsync(10_000)
+      expect(fetchMock).toHaveBeenCalledTimes(1)
+    })
+
+    it('honors a numeric Retry-After header on retryable responses', async () => {
+      fetchMock
+        .mockResolvedValueOnce(upstream(503, { 'retry-after': '3' }))
+        .mockResolvedValueOnce(ok())
+      const pending = fetchMediaStream(url, { range: 'bytes=0-99' })
+      await vi.advanceTimersByTimeAsync(2_999)
+      expect(fetchMock).toHaveBeenCalledTimes(1)
+      await vi.advanceTimersByTimeAsync(1)
+      expect(fetchMock).toHaveBeenCalledTimes(2)
+      const result = await pending
+      expect(result.status).toBe(206)
+    })
+
+    it('caps numeric Retry-After at MAX_RETRY_AFTER_MS', async () => {
+      fetchMock
+        .mockResolvedValueOnce(upstream(429, { 'retry-after': '60' }))
+        .mockResolvedValueOnce(ok())
+      const pending = fetchMediaStream(url, { range: 'bytes=0-99' })
+      await vi.advanceTimersByTimeAsync(MAX_RETRY_AFTER_MS - 1)
+      expect(fetchMock).toHaveBeenCalledTimes(1)
+      await vi.advanceTimersByTimeAsync(1)
+      expect(fetchMock).toHaveBeenCalledTimes(2)
+      const result = await pending
+      expect(result.status).toBe(206)
+    })
   })
 
   it('never runs more than 2 handshakes at once per host', async () => {
@@ -530,8 +622,9 @@ describe('fetchMediaStream', () => {
       const assertion = expect(pending).rejects.toMatchObject({
         code: ErrorCodes.EXTERNAL_API_ERROR,
       })
-      await vi.advanceTimersByTimeAsync(8_001)
+      await vi.advanceTimersByTimeAsync(40_000)
       await assertion
+      expect(fetchMock).toHaveBeenCalledTimes(4)
     } finally {
       vi.useRealTimers()
     }
@@ -614,5 +707,27 @@ describe('fetchMediaStream', () => {
         }
       })()
     ).rejects.toBeInstanceOf(InfraError)
+  })
+})
+
+describe('upstreamHeaders (animethemes)', () => {
+  it.each([
+    'https://v.animethemes.moe/Konosuba-OP1.webm',
+    'https://a.animethemes.moe/Konosuba-OP1.ogg',
+    'https://animethemes.moe/Konosuba-OP1.webm',
+  ])('omits Referer for %s while keeping browser User-Agent', (mediaUrl) => {
+    const headers = upstreamHeaders(mediaUrl, '*/*')
+    expect(headers.Referer).toBeUndefined()
+    expect(headers['User-Agent']).toMatch(/^Mozilla\//)
+    expect(headers.Accept).toBe('*/*')
+  })
+
+  it('keeps MyAnimeList Referer for MAL URLs', () => {
+    const headers = upstreamHeaders(
+      'https://cdn.myanimelist.net/images/anime/1/1.jpg',
+      '*/*'
+    )
+    expect(headers.Referer).toBe('https://myanimelist.net/')
+    expect(headers['User-Agent']).toMatch(/^Mozilla\//)
   })
 })

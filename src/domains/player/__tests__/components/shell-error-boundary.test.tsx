@@ -15,9 +15,10 @@ let root: Root
 let host: HTMLElement
 let mounts = 0
 let shouldCrash = true
+let crashError: Error = new Error('Minified React error #185')
 
 function Crashy() {
-  if (shouldCrash) throw new Error('Minified React error #185')
+  if (shouldCrash) throw crashError
   mounts += 1
   return <p data-testid="player">player alive</p>
 }
@@ -38,6 +39,8 @@ beforeEach(() => {
   vi.spyOn(console, 'error').mockImplementation(() => undefined)
   mounts = 0
   shouldCrash = true
+  crashError = new Error('Minified React error #185')
+  window.sessionStorage.clear()
   host = document.createElement('div')
   document.body.append(host)
   root = createRoot(host)
@@ -89,5 +92,42 @@ describe('ShellErrorBoundary', () => {
     await render()
     expect(host.querySelector('[role="alert"]')).toBeNull()
     expect(host.textContent).toContain('player alive')
+  })
+
+  it('reloads once without calling onError on a stale-chunk load failure', async () => {
+    const reload = vi.fn()
+    const onError = vi.fn()
+    vi.stubGlobal('location', { ...window.location, reload })
+    crashError = new TypeError(
+      'Failed to fetch dynamically imported module: https://anidev.app/_astro/player.js'
+    )
+
+    await render({ onError })
+
+    expect(reload).toHaveBeenCalledTimes(1)
+    expect(onError).not.toHaveBeenCalled()
+    vi.unstubAllGlobals()
+  })
+
+  it('falls back to crash notice and calls onError when chunk reload is in cooldown', async () => {
+    const reload = vi.fn()
+    const onError = vi.fn()
+    vi.stubGlobal('location', { ...window.location, reload })
+    crashError = new TypeError(
+      'Failed to fetch dynamically imported module: https://anidev.app/_astro/player.js'
+    )
+
+    // First crash consumes the reload cooldown.
+    await render({ onError })
+    expect(reload).toHaveBeenCalledTimes(1)
+    expect(onError).not.toHaveBeenCalled()
+
+    // Second crash within cooldown falls back to showing the notice and reporting.
+    await act(async () => button('Retry')?.click())
+
+    expect(reload).toHaveBeenCalledTimes(1)
+    expect(onError).toHaveBeenCalledTimes(1)
+    expect(host.querySelector('[role="alert"]')).not.toBeNull()
+    vi.unstubAllGlobals()
   })
 })
