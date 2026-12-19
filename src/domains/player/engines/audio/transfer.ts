@@ -11,7 +11,8 @@
  */
 import { MODE_CROSSFADE_MS } from './constants'
 import type { AudioGraph } from './graph'
-import { waitUntilReady } from './ready'
+import { loadSource } from './load-source'
+import { pause } from './ready'
 
 /** Inputs of {@link transferPlayback}. */
 export interface TransferOptions {
@@ -21,50 +22,18 @@ export interface TransferOptions {
   graph: AudioGraph
   rate: number
   signal: AbortSignal
+  /** Reloads after a transient element error (a video behind a flaky proxy). */
+  retry?: boolean
   /** Called once `to` is ready, right before it takes over. */
   onSwap: () => void
   /** Called when the hand-over fails after `onSwap`: `from` is active again. */
   onRevert?: () => void
 }
 
+export { loadSource }
+
 /** Drift between the two elements tolerated at the hand-over. */
 const CATCH_UP_SECONDS = 0.3
-
-/** Resolves after `ms`, or at once when `signal` aborts. */
-const delay = (ms: number, signal: AbortSignal) =>
-  new Promise<void>((resolve) => {
-    const done = () => {
-      clearTimeout(timer)
-      signal.removeEventListener('abort', done)
-      resolve()
-    }
-    const timer = setTimeout(done, ms)
-    signal.addEventListener('abort', done)
-  })
-
-/** Loads `url` into `element` and waits until it can play. */
-export const loadSource = async (
-  element: HTMLMediaElement,
-  url: string,
-  signal: AbortSignal,
-  position = 0
-) => {
-  element.src = url
-  // Seeking as soon as the metadata is known makes `canplay` fire at the
-  // target, instead of at 0 followed by a second, slow seek.
-  const seek = () => {
-    element.currentTime = position
-  }
-  if (position > 0) element.addEventListener('loadedmetadata', seek)
-  const ready = waitUntilReady(element, signal)
-  element.load()
-  try {
-    await ready
-  } finally {
-    // A failed or aborted load must not seek the next track of this element.
-    element.removeEventListener('loadedmetadata', seek)
-  }
-}
 
 /**
  * Loads `url` into `to` at the position of `from` and hands playback over.
@@ -79,13 +48,14 @@ export const transferPlayback = async ({
   graph,
   rate,
   signal,
+  retry,
   onSwap,
   onRevert,
 }: TransferOptions): Promise<void> => {
   const position = from.currentTime
   const wasPlaying = !from.paused
   if (from === to) {
-    await loadSource(to, url, signal, position)
+    await loadSource(to, url, signal, position, retry)
     to.currentTime = position
     onSwap()
     if (!wasPlaying) return
@@ -98,7 +68,7 @@ export const transferPlayback = async ({
     return
   }
   to.playbackRate = rate
-  await loadSource(to, url, signal, position)
+  await loadSource(to, url, signal, position, retry)
   // `from` kept playing while `to` loaded: catch up without a needless seek.
   if (Math.abs(to.currentTime - from.currentTime) > CATCH_UP_SECONDS)
     to.currentTime = from.currentTime
@@ -126,7 +96,7 @@ export const transferPlayback = async ({
     to.currentTime = from.currentTime
   graph.rampChannel(to, 1, seconds)
   graph.rampChannel(from, 0, seconds)
-  await delay(MODE_CROSSFADE_MS, signal)
+  await pause(MODE_CROSSFADE_MS, signal)
   from.pause()
   graph.setChannel(from, 1)
 }

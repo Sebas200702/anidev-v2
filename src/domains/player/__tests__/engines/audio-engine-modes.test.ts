@@ -11,6 +11,7 @@ import {
   makeReady,
   videoItem,
 } from '@player/__tests__/helpers/music-engine'
+import { failEveryAttempt } from '@player/__tests__/engines/audio/fail-video'
 
 beforeEach(() => vi.useFakeTimers())
 afterEach(() => vi.useRealTimers())
@@ -89,7 +90,7 @@ describe('music engine modes', () => {
     await loadItem()
     await engine.play()
     const switching = engine.setMode('video')
-    video.emit('error')
+    await failEveryAttempt(video)
     expect(await switching).toBe(false)
     expect(audio.pause).not.toHaveBeenCalled()
     expect(engine.getSnapshot().status).toBe('playing')
@@ -124,7 +125,7 @@ describe('music engine loading state of a mode switch', () => {
     await loadItem()
     await engine.play()
     const switching = engine.setMode('video')
-    video.emit('error')
+    await failEveryAttempt(video)
     await switching
     expect(musicSessionStore.getState()).toMatchObject({
       mode: 'audio',

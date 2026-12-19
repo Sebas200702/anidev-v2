@@ -11,6 +11,7 @@ import {
   createMusicRig,
   makeReady,
 } from '@player/__tests__/helpers/music-engine'
+import { failEveryAttempt } from '@player/__tests__/engines/audio/fail-video'
 
 const stubProbe = (status: number | Error) =>
   vi.stubGlobal(
@@ -57,7 +58,7 @@ describe('music engine switch feedback', () => {
     await engine.play()
     const events = collect(engine)
     const switching = engine.setMode('video')
-    video.emit('error')
+    await failEveryAttempt(video)
     await switching
     expect(events.at(-1)).toEqual({ type: 'switching', isSwitching: false })
   })
@@ -70,7 +71,7 @@ describe('music engine switch feedback', () => {
       await loadItem()
       await engine.play()
       const switching = engine.setMode('video')
-      video.emit('error')
+      await failEveryAttempt(video)
       await switching
       expect(musicSessionStore.getState().notice).toBe('no-video')
     }
@@ -84,7 +85,7 @@ describe('music engine switch feedback', () => {
       await loadItem()
       await engine.play()
       const switching = engine.setMode('video')
-      video.emit('error')
+      await failEveryAttempt(video)
       await switching
       expect(musicSessionStore.getState()).toMatchObject({
         notice: 'video-failed',

@@ -91,6 +91,7 @@ export const createMusicChanges = (deps: MusicChangesDeps): MusicChanges => {
           graph: deps.graph,
           rate: deps.getRate(),
           signal: guard.signal,
+          retry: target.mode === 'video',
           onSwap: () => {
             selection = target
             deps.swap(to)

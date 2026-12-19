@@ -9,7 +9,7 @@ import type { MusicElements } from './elements'
 import { VIDEO_LOAD_RETRY_DELAYS_MS, VIDEO_LOAD_TIMEOUT_MS } from './constants'
 import { createLoadGuard } from './failure'
 import { getItemUrl } from './helpers'
-import { waitUntilReady } from './ready'
+import { isElementError, pause, waitUntilReady } from './ready'
 
 /** Inputs of {@link waitForLoad}. */
 export interface LoadWait {
@@ -49,18 +49,6 @@ const playAudioInstead = async ({
   void changes.reportFailure(signal, 'video', getItemUrl(target, 'video'))
 }
 
-/** Resolves after `ms`, or at once when `signal` aborts. */
-const pause = (ms: number, signal: AbortSignal) =>
-  new Promise<void>((resolve) => {
-    const done = () => {
-      clearTimeout(timer)
-      signal.removeEventListener('abort', done)
-      resolve()
-    }
-    const timer = setTimeout(done, ms)
-    signal.addEventListener('abort', done)
-  })
-
 /** Waits for the video, reloading it after a transient `error` event. */
 const waitForVideo = async (wait: LoadWait, signal: AbortSignal) => {
   for (let attempt = 0; ; attempt += 1) {
@@ -68,9 +56,8 @@ const waitForVideo = async (wait: LoadWait, signal: AbortSignal) => {
       return await waitUntilReady(wait.element, signal)
     } catch (error) {
       const delay = VIDEO_LOAD_RETRY_DELAYS_MS[attempt]
-      const isElementError =
-        error instanceof Error && error.message === 'audio-error'
-      if (!isElementError || delay === undefined || signal.aborted) throw error
+      if (!isElementError(error) || delay === undefined || signal.aborted)
+        throw error
       await pause(delay, signal)
       if (signal.aborted) throw error
       wait.beforeRetry?.()
