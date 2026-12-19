@@ -20,8 +20,14 @@ export const INITIAL_CAST_STATE: CastState = {
   availability: { remote: 'no', airplay: 'no', google: 'no' },
 }
 
-/** Order the button tries backends in. */
-const PRIORITY: readonly CastBackendId[] = ['remote', 'airplay', 'google']
+/**
+ * Order the button tries backends in. Google Cast comes first: the page
+ * sends the receiver the stream URL itself. Remote Playback is last because
+ * Chrome (Android included) can only hand the TV the element's `src`, a
+ * `blob:` MediaSource URL whenever hls.js plays: the TV connects and shows
+ * the Cast logo with nothing to play.
+ */
+const PRIORITY: readonly CastBackendId[] = ['google', 'airplay', 'remote']
 
 const canUse = (state: CastState, backend: CastBackendId): boolean => {
   const value = state.availability[backend]
