@@ -6,6 +6,7 @@
 import { parseChapterId } from '@manga/utils/manga-chapter-id'
 import type { MangaSource } from '@player/manga-sources'
 import type { MangaItem } from '@player/types'
+import { sameBaseLanguage } from '@player/utils/manga-language'
 import { resolveLanguageSwitch } from './language'
 
 /** The item to load and the preferred language it could not honour. */
@@ -20,7 +21,9 @@ export interface PreferredLanguageResult {
  *
  * @remarks
  * Falls back to the item as is when there is no preference, it already
- * matches, or the chapter has no readable pages in that language.
+ * matches, or the chapter has no readable pages in that language. The
+ * missing language is only reported when the item is in another base
+ * language (`es-419` missing while reading `es` stays silent).
  */
 export const applyPreferredLanguage = async (
   source: MangaSource,
@@ -41,7 +44,11 @@ export const applyPreferredLanguage = async (
     { mangaId, chapterId, language },
     preferred
   )
-  if (!next) return { item, unavailable: preferred }
+  if (!next) {
+    // Reading `es` while `es-419` lacks the chapter is not worth a notice.
+    const sameLanguage = sameBaseLanguage(preferred, language)
+    return { item, unavailable: sameLanguage ? null : preferred }
+  }
   return {
     item: {
       ...item,

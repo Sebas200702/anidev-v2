@@ -54,4 +54,16 @@ describe('preferred language on load', () => {
     expect(engine.getRef()?.chapterId).toBe('en-2')
     expect(engine.getUnavailableLanguage()).toBeNull()
   })
+
+  it('does not report a regional variant of the language being read', async () => {
+    const engine = await open('es-419', 'es-2', 'es')
+    expect(engine.getRef()?.chapterId).toBe('es-2')
+    expect(engine.getUnavailableLanguage()).toBeNull()
+  })
+
+  it('still reports a regional variant when reading another language', async () => {
+    const engine = await open('es-419')
+    expect(engine.getRef()?.chapterId).toBe('en-2')
+    expect(engine.getUnavailableLanguage()).toBe('es-419')
+  })
 })
