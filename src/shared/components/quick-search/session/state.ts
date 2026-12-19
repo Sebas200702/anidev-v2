@@ -7,7 +7,7 @@ import {
   finishLoadingBar,
   startLoadingBar,
 } from '@components/loading-bar/control'
-import type { QuickSearchParts } from '../dom'
+import type { QuickSearchParts } from '@components/quick-search/dom'
 import { buildFullSearchHref } from '@utils/search-rows'
 import type { QuickSearchScope } from '@utils/search-rows'
 

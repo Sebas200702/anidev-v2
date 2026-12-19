@@ -1,5 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { setupYouTubeEngine as setup, startPlaying } from '../helpers/youtube'
+import {
+  setupYouTubeEngine as setup,
+  startPlaying,
+} from '@player/__tests__/helpers/youtube'
 
 afterEach(() => vi.useRealTimers())
 

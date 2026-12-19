@@ -12,8 +12,8 @@ import { filterPublicTracks } from '@music/repositories/for-you'
 import { cacheGet, cacheSet } from '@lib/cache'
 import { DomainError } from '@shared/errors/app-error'
 import { ErrorCodes } from '@shared/errors/codes'
-import { playlistService } from '../playlist'
-import { loadTrackCards } from '../playlist/helpers'
+import { playlistService } from '@user/services/playlist'
+import { loadTrackCards } from '@user/services/playlist/helpers'
 import { computeMixes } from './compute'
 import {
   FOR_YOU_CACHE_PREFIX,

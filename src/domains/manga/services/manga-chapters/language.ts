@@ -3,7 +3,7 @@
  *
  * @module domains/manga/services/manga-chapters/language
  */
-import type { MangaLanguageCount } from '../../repositories/manga-chapter'
+import type { MangaLanguageCount } from '@manga/repositories/manga-chapter'
 
 /** Result of {@linkcode pickLanguage}. */
 export interface LanguagePick {

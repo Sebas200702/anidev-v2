@@ -5,16 +5,20 @@
  * @remarks The canvas keeps `preserveDrawingBuffer` off; read it (for
  * example `createImageBitmap(canvas)`) in the same task as `render`.
  */
-import { type HookPass, isAnime4kPass, loadHooks } from '../anime4k'
-import { planRender, type RenderPlan } from '../pipeline'
-import { sourceSize } from '../source'
+import {
+  type HookPass,
+  isAnime4kPass,
+  loadHooks,
+} from '@player/filters/anime4k'
+import { planRender, type RenderPlan } from '@player/filters/pipeline'
+import { sourceSize } from '@player/filters/source'
 import type {
   FilterBackend,
   FilterSource,
   OutputSize,
   Pass,
   PassId,
-} from '../types'
+} from '@player/filters/types'
 import {
   createGraphRunner,
   freeGraph,

@@ -9,7 +9,7 @@
  * the next episode (number, title, artwork) and hands it to the dock; the
  * rule is pure so it runs without the DOM.
  */
-import type { DockLinks } from '../dock-links'
+import type { DockLinks } from '@player/utils/dock-links'
 import type { EpisodeItem, MediaItem } from '@player/types'
 
 /** Builds the queue item of the next episode of `current`'s anime. */

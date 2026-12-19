@@ -3,7 +3,7 @@
  *
  * @module domains/player/engines/manga/preload/util
  */
-import { PRELOAD_AHEAD, PRELOAD_BEHIND } from '../constants'
+import { PRELOAD_AHEAD, PRELOAD_BEHIND } from '@player/engines/manga/constants'
 
 /** Page indices to keep loaded: `behind` before, `ahead` after `position`. */
 export const preloadWindow = (

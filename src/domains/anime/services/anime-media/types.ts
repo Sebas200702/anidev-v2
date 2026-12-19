@@ -4,7 +4,7 @@
  * @module domains/anime/services/anime-media/types
  */
 import type { AnimeMediaItem } from '@anime/types'
-import type { AnimeKnownOptions } from '../anime-episodes/helpers'
+import type { AnimeKnownOptions } from '@anime/services/anime-episodes/helpers'
 
 /**
  * Filter and page coordinates for {@link animeMediaService.getMediaPage}.

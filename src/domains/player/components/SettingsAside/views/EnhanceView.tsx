@@ -16,8 +16,8 @@ import {
   IconFilters,
   IconSparkles,
 } from '@tabler/icons-react'
-import { SettingsOption } from '../pieces'
-import { OptionGroup } from '../trees/OptionGroup'
+import { SettingsOption } from '@player/components/SettingsAside/pieces'
+import { OptionGroup } from '@player/components/SettingsAside/trees/OptionGroup'
 
 export interface EnhanceViewProps {
   menu: EnhanceMenuModel

@@ -10,7 +10,7 @@ import { createInitialState } from '@player/stores/use-player-store/initial'
 import { playerStore } from '@player/stores/use-player-store/store'
 import { serializeDockItem } from '@player/utils/dock-item'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { episode, trailerItem } from '../helpers/follow-items'
+import { episode, trailerItem } from '@player/__tests__/helpers/follow-items'
 
 const navigate = vi.fn()
 let stop = () => {}

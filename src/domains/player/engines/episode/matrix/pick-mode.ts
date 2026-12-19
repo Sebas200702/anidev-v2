@@ -3,8 +3,8 @@
  *
  * @module domains/player/engines/episode/matrix/pick-mode
  */
-import { languageKey } from '../languages'
-import type { PlaybackLanguageOption } from '../languages'
+import { languageKey } from '@player/engines/episode/languages'
+import type { PlaybackLanguageOption } from '@player/engines/episode/languages'
 import { ofKind } from './of-kind'
 import type { EpisodeMode } from './types'
 

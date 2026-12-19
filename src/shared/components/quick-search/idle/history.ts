@@ -7,10 +7,13 @@
  * so anonymous visitors never fire a guaranteed-401 request on `Ctrl+K`, and
  * memoized in memory for 60 s between opens.
  */
-import { QUICK_SEARCH_HISTORY_LIMIT, QUICK_SEARCH_LABELS } from '../constants'
-import { make } from '../dom'
-import { HISTORY_CLOCK_PATH } from '../render'
-import type { QuickSearchParts } from '../dom'
+import {
+  QUICK_SEARCH_HISTORY_LIMIT,
+  QUICK_SEARCH_LABELS,
+} from '@components/quick-search/constants'
+import { make } from '@components/quick-search/dom'
+import { HISTORY_CLOCK_PATH } from '@components/quick-search/render'
+import type { QuickSearchParts } from '@components/quick-search/dom'
 import {
   hasSessionHintCookie,
   readCachedShell,

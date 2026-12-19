@@ -11,12 +11,14 @@ const { pinnedFetch, assertSafeExternalUrlResolved } = vi.hoisted(() => ({
   pinnedFetch: vi.fn(),
   assertSafeExternalUrlResolved: vi.fn(),
 }))
-vi.mock('../../services/upstream-fetch/pinned-fetch', () => ({ pinnedFetch }))
+vi.mock('@streaming/services/upstream-fetch/pinned-fetch', () => ({
+  pinnedFetch,
+}))
 vi.mock('@shared/utils/safe-external-url', () => ({
   assertSafeExternalUrlResolved,
 }))
 
-const { createHeadFetch } = await import('../../services/variant-probe')
+const { createHeadFetch } = await import('@streaming/services/variant-probe')
 
 const URL_A = 'https://cdn.example/hls/1080/index.m3u8'
 const ok = () =>

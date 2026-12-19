@@ -16,7 +16,7 @@ import {
   claimEdgeWarmLock,
   isEdgeWarm,
   markEdgeWarm,
-} from '../../cache/edge-warm'
+} from '@streaming/cache/edge-warm'
 import { EDGE_WARM_MAX_CONCURRENT, EDGE_WARM_TIMEOUT_MS } from './constants'
 import type { EdgeWarmRequest } from './types'
 

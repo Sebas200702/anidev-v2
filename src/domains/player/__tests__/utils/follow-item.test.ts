@@ -7,8 +7,8 @@ import type { MusicItem } from '@player/types'
 import { getFollowHref } from '@player/utils/follow-item'
 import { createMangaItem } from '@player/utils/manga-item'
 import { describe, expect, it } from 'vitest'
-import { episode, trailerItem } from '../helpers/follow-items'
-import { makeItem } from '../helpers/queue'
+import { episode, trailerItem } from '@player/__tests__/helpers/follow-items'
+import { makeItem } from '@player/__tests__/helpers/queue'
 
 const chapter = createMangaItem({
   malId: 2,

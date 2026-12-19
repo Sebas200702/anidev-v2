@@ -18,7 +18,7 @@ import { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import type { Root } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { makeItem, queueOf } from '../helpers/queue'
+import { makeItem, queueOf } from '@player/__tests__/helpers/queue'
 
 const spies = vi.hoisted(() => ({
   dispatch: vi.fn(),

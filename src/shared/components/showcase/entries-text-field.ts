@@ -4,9 +4,9 @@
  * @module shared/components/showcase/entries-text-field
  */
 import { IconArrowRight, IconMail } from '@tabler/icons-react'
-import FormAlert from '../form-alert/form-alert.astro'
-import SubmitButton from '../submit-button/submit-button.astro'
-import TextField from '../text-field/text-field.astro'
+import FormAlert from '@components/form-alert/form-alert.astro'
+import SubmitButton from '@components/submit-button/submit-button.astro'
+import TextField from '@components/text-field/text-field.astro'
 import ChoiceOption from '@components/choice-option/choice-option.astro'
 import type { ShowcaseEntry } from './types'
 import { booleanControl, textControl } from './controls'

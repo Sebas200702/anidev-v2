@@ -10,8 +10,8 @@
  */
 import { IconDeviceTv, IconEyeOff } from '@tabler/icons-react'
 import { SEARCH_ANIME_FORMATS } from '@search/constants'
-import { list, option } from '../build'
-import type { SettingsPage } from '../types'
+import { list, option } from '@settings/catalog/build'
+import type { SettingsPage } from '@settings/catalog/types'
 
 export const hiddenPage: SettingsPage = {
   slug: 'hidden-titles',

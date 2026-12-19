@@ -5,7 +5,7 @@
  * @remarks Logo-led: the frame holds the AniDev lockup where entity art would
  * be, the catalogs are the chips.
  */
-import type { OgCard } from '../types'
+import type { OgCard } from '@seo/services/og-image/types'
 
 export const DEFAULT_OG_CARD: OgCard = {
   section: 'default',

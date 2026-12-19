@@ -7,7 +7,7 @@ import {
   STREAM_MEDIA_CACHE_CONTROL,
   STREAM_NO_STORE_CACHE_CONTROL,
   STREAM_PLAYLIST_CACHE_CONTROL,
-} from '../../constants'
+} from '@streaming/constants'
 
 /** What a proxied body is, as far as the edge cache is concerned. */
 export type StreamCacheClass = 'media' | 'playlist'

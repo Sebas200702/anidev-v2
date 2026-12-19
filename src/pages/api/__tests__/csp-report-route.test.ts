@@ -14,7 +14,7 @@ vi.mock('@utils/logger-util', () => ({
   logger: { info, warn: vi.fn(), error: vi.fn(), debug: vi.fn() },
 }))
 
-const { POST } = await import('../csp-report')
+const { POST } = await import('@/pages/api/csp-report')
 const { isPublicRoute } = await import('@config/public-routes')
 
 type RouteFn = (ctx: unknown) => Promise<Response>

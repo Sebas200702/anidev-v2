@@ -6,7 +6,7 @@
  * Wraps Better Auth's social endpoints so routes stay thin: provider check,
  * open-redirect guard on `callbackURL`, and JSON-to-redirect conversion.
  */
-import { config } from '@/config'
+import { config } from '@config'
 import { isProviderEnabled } from '@auth/config'
 import { sanitizeCallbackURL } from '@auth/utils/callback-url'
 import {

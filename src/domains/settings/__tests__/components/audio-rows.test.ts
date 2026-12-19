@@ -5,7 +5,7 @@ import { writeAudioRow } from '@settings/components/setting-row/audio-rows'
 import { resetRow, storeRow } from '@settings/components/setting-row/script'
 import { readSetting, writeSetting } from '@settings/utils/settings-store'
 import { beforeEach, describe, expect, it } from 'vitest'
-import { installMemoryStorage } from '../support/memory-storage'
+import { installMemoryStorage } from '@settings/__tests__/support/memory-storage'
 
 beforeEach(() => installMemoryStorage())
 

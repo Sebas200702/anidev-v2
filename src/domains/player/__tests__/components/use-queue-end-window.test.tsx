@@ -16,8 +16,8 @@ import type { PlaybackStatus } from '@player/types'
 import { createEpisodeQueueItem } from '@player/utils/queue-add'
 import { act, useState } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { run } from '../helpers/queue'
-import { renderHook, unmountAll } from '../helpers/render-hook'
+import { run } from '@player/__tests__/helpers/queue'
+import { renderHook, unmountAll } from '@player/__tests__/helpers/render-hook'
 
 const m = vi.hoisted(() => ({
   send: vi.fn(),

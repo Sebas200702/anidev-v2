@@ -17,14 +17,14 @@
 import {
   getCachedEpisodePlayback,
   setEpisodePlayback,
-} from '../../cache/episode-playback'
+} from '@streaming/cache/episode-playback'
 import {
   claimRefreshCooldown,
   clearPlaybackPending,
   markPlaybackPending,
-} from '../../cache/source-refresh-state'
-import { buildEpisodePlayback } from '../episode-playback'
-import { providerClient } from '../provider-client'
+} from '@streaming/cache/source-refresh-state'
+import { buildEpisodePlayback } from '@streaming/services/episode-playback'
+import { providerClient } from '@streaming/services/provider-client'
 import {
   SOURCE_FOLLOW_INTERVAL_MS,
   SOURCE_FOLLOW_MAX_ATTEMPTS,
@@ -76,7 +76,7 @@ const follow = async (target: SourceRefreshTarget): Promise<void> => {
   }
 }
 
-export { isPlaybackPending } from '../../cache/source-refresh-state'
+export { isPlaybackPending } from '@streaming/cache/source-refresh-state'
 
 /** Caches what the scraper resolved; a cache failure never fails the refresh. */
 const storePlayback = async (

@@ -17,7 +17,10 @@ import {
   IconVersions,
   IconVolume,
 } from '@tabler/icons-react'
-import type { SettingsRowSpec, SettingsTree } from '../types'
+import type {
+  SettingsRowSpec,
+  SettingsTree,
+} from '@player/components/SettingsAside/types'
 import { row } from './labels'
 import { LyricsStylePanel } from '@player/components/LyricsStage/LyricsStylePanel'
 import { popSettingsView } from '@player/services/settings-aside'

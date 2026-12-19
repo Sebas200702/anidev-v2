@@ -8,7 +8,7 @@
  * device, so the label falls back to a generic one.
  */
 import type { CastTarget } from '@player/types'
-import type { BackendHooks, CastBackend } from '../types'
+import type { BackendHooks, CastBackend } from '@player/cast/types'
 
 /** Subset of the Remote Playback API this backend uses. */
 interface RemotePlaybackLike extends EventTarget {

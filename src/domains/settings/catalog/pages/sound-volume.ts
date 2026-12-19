@@ -12,8 +12,8 @@ import {
   IconMusic,
   IconVolume,
 } from '@tabler/icons-react'
-import { range, toggle } from '../build'
-import type { SettingsBlock } from '../types'
+import { range, toggle } from '@settings/catalog/build'
+import type { SettingsBlock } from '@settings/catalog/types'
 
 const { volume } = DEFAULT_AUDIO
 const level = range({ min: 0, max: MAX_VOLUME_PERCENT }, '%', 5)

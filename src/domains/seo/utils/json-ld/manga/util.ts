@@ -6,7 +6,7 @@
  * Google's `Book` markup targets purchasable editions (ISBN, offers); a manga
  * series is a `CreativeWorkSeries`, whose comic subtype is `ComicSeries`.
  */
-import { buildAggregateRating } from '../anime'
+import { buildAggregateRating } from '@seo/utils/json-ld/anime'
 import {
   absoluteUrl,
   type JsonLdLink,
@@ -14,7 +14,7 @@ import {
   pruneJsonLd,
   toIsoDate,
   uniqueNames,
-} from '../shared'
+} from '@seo/utils/json-ld/shared'
 
 /** Input of {@link buildMangaJsonLd}. */
 export interface MangaJsonLdInput {

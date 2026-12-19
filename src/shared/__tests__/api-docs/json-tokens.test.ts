@@ -3,7 +3,7 @@ import {
   prettyJson,
   tokenizeJson,
   truncateJson,
-} from '../../content/api-docs/json-tokens'
+} from '@shared/content/api-docs/json-tokens'
 
 const joined = (text: string) =>
   tokenizeJson(text)

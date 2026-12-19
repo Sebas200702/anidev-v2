@@ -15,7 +15,7 @@ vi.mock('@config/env', () => ({
 const { get, set } = vi.hoisted(() => ({ get: vi.fn(), set: vi.fn() }))
 vi.mock('@lib/cache/client', () => ({ redis: { get, set } }))
 
-const { edgeWarmService } = await import('../../services/edge-warm')
+const { edgeWarmService } = await import('@streaming/services/edge-warm')
 
 const expiry = () => String(Math.floor(Date.now() / 1000) + 3 * 86_400)
 const request = (sourceId = '9.sun.sub') => ({

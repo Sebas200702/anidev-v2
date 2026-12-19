@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { initHeader } from '@components/header/script'
-import { FakeEventTarget } from '../helpers/fake-event-target'
+import { FakeEventTarget } from '@shared/__tests__/components/helpers/fake-event-target'
 
 class FakeElement extends FakeEventTarget {
   dataset: Record<string, string> = {}

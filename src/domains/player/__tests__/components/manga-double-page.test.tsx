@@ -18,11 +18,11 @@ import {
   holder,
   makeMangaItem,
   stubReaderGlobals,
-} from '../helpers/manga-reader-env'
+} from '@player/__tests__/helpers/manga-reader-env'
 
 const item = makeMangaItem('Kaguya', 'fake', 'en-1')
 
-await vi.hoisted(() => import('../helpers/manga-reader-env'))
+await vi.hoisted(() => import('@player/__tests__/helpers/manga-reader-env'))
 holder.item = item
 holder.size = { width: 600, height: 800 }
 

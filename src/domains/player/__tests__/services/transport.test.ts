@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { LocalTransport } from '@player/services/transport'
-import { command } from '../helpers/queue'
+import { command } from '@player/__tests__/helpers/queue'
 
 describe('LocalTransport', () => {
   it('applies a sent command immediately', () => {

@@ -5,7 +5,7 @@
  */
 import { transferPlayback } from '@player/engines/audio/transfer'
 import { describe, expect, it, vi } from 'vitest'
-import { FakeAudio } from '../../helpers/audio'
+import { FakeAudio } from '@player/__tests__/helpers/audio'
 
 const graph = {
   connect: vi.fn(async () => {}),

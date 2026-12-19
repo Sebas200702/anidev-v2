@@ -12,7 +12,7 @@ import {
 import { bindVideoEvents } from '@player/engines/episode/video-events'
 import { createPlayerStore } from '@player/stores/use-player-store/store'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { FakeVideo } from '../../helpers/video'
+import { FakeVideo } from '@player/__tests__/helpers/video'
 
 const setup = () => {
   const video = new FakeVideo()

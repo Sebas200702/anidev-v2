@@ -66,3 +66,6 @@ interface Window {
   /** Takes the settings of an account the page did not carry; set by `SettingsBoot`. */
   adoptAccountSettings?: (account: unknown) => void
 }
+
+/** Root `package.json` version, injected by Vite `define` at build/test time. */
+declare const __APP_VERSION__: string

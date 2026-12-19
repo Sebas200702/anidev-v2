@@ -6,10 +6,10 @@
  * Song rows are `data-qs-play` buttons: the modal's delegated click handler
  * plays them through `audio.ts`, one preview at a time.
  */
-import { make } from '../dom'
+import { make } from '@components/quick-search/dom'
 import { makeImage, makeLink, makePlayIcons } from './parts'
 import type { PreviewSong } from '@utils/preview-facts'
-import { makeIcon, STORE_ICONS } from '../render'
+import { makeIcon, STORE_ICONS } from '@components/quick-search/render'
 import type { QuickSearchStream } from '@utils/search-rows'
 
 /** Makes `button` a play toggle of `audioUrl`; the labels reach the player. */

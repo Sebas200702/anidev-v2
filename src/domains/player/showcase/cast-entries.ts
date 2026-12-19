@@ -6,7 +6,7 @@
 import CastButtonShowcase from '@player/components/CastButton/CastButtonShowcase.astro'
 import CastStageShowcase from '@player/components/CastStage/CastStageShowcase.astro'
 import type { ShowcaseEntry } from '@components/showcase'
-import { episodeItemFixture } from '../fixtures'
+import { episodeItemFixture } from '@player/fixtures'
 import { textControl, selectControl } from './controls'
 
 /** Cast button states and the destination scrim. */

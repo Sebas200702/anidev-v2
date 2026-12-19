@@ -9,7 +9,7 @@ import type { OgSection } from '@seo/constants/og-image'
 import { ogAnimeCastService } from '@anime/services/og-anime-cast'
 import { ogMangaCastService } from '@manga/services/og-manga-cast'
 import { logger } from '@utils/logger-util'
-import type { OgSong } from '../types'
+import type { OgSong } from '@seo/services/og-image/types'
 import type { OgSource } from './types'
 
 /** Raw detail: image URLs are still `/media/...` paths. */

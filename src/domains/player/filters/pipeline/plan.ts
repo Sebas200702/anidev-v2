@@ -3,9 +3,9 @@
  *
  * @module domains/player/filters/pipeline/plan
  */
-import { UPSCALE_MIN_RATIO } from '../anime4k/constants'
-import { SD_MAX_HEIGHT } from '../constants'
-import type { OutputSize, Pass } from '../types'
+import { UPSCALE_MIN_RATIO } from '@player/filters/anime4k/constants'
+import { SD_MAX_HEIGHT } from '@player/filters/constants'
+import type { OutputSize, Pass } from '@player/filters/types'
 
 /** One draw: a pass (or a plain copy when `null`) into a target. */
 export interface PassStep {

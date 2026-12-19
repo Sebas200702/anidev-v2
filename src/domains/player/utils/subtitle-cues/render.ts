@@ -10,7 +10,7 @@
  */
 import type { SubtitleStyle } from '@player/types'
 import type { CueLayout, LaidOutCues } from './types'
-import { type SubtitleCss, styleToCss } from '../subtitle-style/util'
+import { type SubtitleCss, styleToCss } from '@player/utils/subtitle-style/util'
 
 const BOX_PADDING = '0.15em 0.5em'
 const STACK_GAP = '0.2em'

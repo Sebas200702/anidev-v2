@@ -13,7 +13,7 @@ import {
   QUICK_SEARCH_EMPTY_SESSION,
   QUICK_SEARCH_SESSION_KEY,
   QUICK_SEARCH_TABS,
-} from '../constants'
+} from '@components/quick-search/constants'
 import type { QuickSearchScope } from '@utils/search-rows'
 
 export interface SearchSession {

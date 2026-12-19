@@ -13,8 +13,14 @@ import {
   IconTextSize,
   IconTypography,
 } from '@tabler/icons-react'
-import { option, range, segments, swatch, swatches } from '../build'
-import type { Setting, SettingsPage } from '../types'
+import {
+  option,
+  range,
+  segments,
+  swatch,
+  swatches,
+} from '@settings/catalog/build'
+import type { Setting, SettingsPage } from '@settings/catalog/types'
 
 const PERCENT = { min: 0, max: 100 }
 const needsEdge = { path: 'player.subtitles.outline', off: 'none' }

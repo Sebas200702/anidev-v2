@@ -7,7 +7,7 @@
  * and counts are overlaid in the corners. Studios and magazines have no
  * usable image, so they get a typographic plate ({@link makePlateHero}).
  */
-import { make } from '../dom'
+import { make } from '@components/quick-search/dom'
 import {
   QUICK_SEARCH_PREVIEW_HERO,
   QUICK_SEARCH_PREVIEW_HERO_IMAGES,
@@ -17,7 +17,7 @@ import { getHeroNotes, makeMusicPlay, makeScore } from './hero-overlays'
 import { makePlateHero } from './hero-plate'
 import { makeImage } from './parts'
 import type { QuickSearchPreview } from '@utils/preview-facts'
-import { makeStatusChip, makeTag } from '../render'
+import { makeStatusChip, makeTag } from '@components/quick-search/render'
 import type { QuickSearchRow } from '@utils/search-rows'
 
 const corner = (position: 'tl' | 'tr' | 'br', ...children: Node[]) => {

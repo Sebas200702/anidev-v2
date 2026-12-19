@@ -7,8 +7,8 @@
  * progress, or a click on a button whose list was still unknown), so both
  * land on the same chapter.
  */
-import { buildChapterHref } from '../manga-chapter-href'
-import { pickStartChapter } from '../manga-reading-plan'
+import { buildChapterHref } from '@manga/utils/manga-chapter-href'
+import { pickStartChapter } from '@manga/utils/manga-reading-plan'
 import { READ_POLL_INTERVAL_MS, READ_TIMEOUT_MS } from './constants'
 import type {
   AwaitChaptersOptions,

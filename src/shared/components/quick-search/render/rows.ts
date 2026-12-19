@@ -8,7 +8,11 @@
  * navigation. Section labels are `role=presentation`.
  */
 import { applyCardTitles } from '@anime/components/anime-card/titles'
-import { getOptions, make, type QuickSearchParts } from '../dom'
+import {
+  getOptions,
+  make,
+  type QuickSearchParts,
+} from '@components/quick-search/dom'
 import {
   makeIcon,
   makeMusicTrail,
@@ -16,7 +20,7 @@ import {
   makeTag,
   makeThumb,
 } from './parts'
-import { renderPreview } from '../preview'
+import { renderPreview } from '@components/quick-search/preview'
 import { ICON_PATHS } from './constants'
 import { withStoreMenu } from './store-menu'
 import type { QuickSearchGroup, QuickSearchRow } from '@utils/search-rows'

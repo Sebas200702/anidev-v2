@@ -5,7 +5,7 @@
  */
 import type { CastTarget, MediaKind } from '@player/types'
 import type { StoreApi } from 'zustand/vanilla'
-import type { CastBackend, CastControl, CastState } from '../types'
+import type { CastBackend, CastControl, CastState } from '@player/cast/types'
 
 /** What the controller tells the engine decorator. */
 export type CastControllerEvent =

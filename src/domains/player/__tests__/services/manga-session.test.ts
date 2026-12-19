@@ -7,7 +7,10 @@ import { MangaReaderEngine } from '@player/engines/manga'
 import { FixtureMangaSource } from '@player/manga-sources'
 import { createMangaSession } from '@player/services/manga-session'
 import { describe, expect, it, vi } from 'vitest'
-import { fixtureMangaItem, memoryStorage } from '../helpers/manga-fixtures'
+import {
+  fixtureMangaItem,
+  memoryStorage,
+} from '@player/__tests__/helpers/manga-fixtures'
 
 const item = (chapterId = 'en-2', language = 'en') =>
   fixtureMangaItem('Frieren', chapterId, language)

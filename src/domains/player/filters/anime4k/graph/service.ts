@@ -3,14 +3,14 @@
  *
  * @module domains/player/filters/anime4k/graph/service
  */
-import { evalExpression } from '../parse'
+import { evalExpression } from '@player/filters/anime4k/parse'
 import type {
   Anime4kGraph,
   GraphStep,
   GraphTexture,
   HookPass,
   TextureSize,
-} from '../types'
+} from '@player/filters/anime4k/types'
 
 /**
  * Resolves the hooks of one shader file for a concrete input and output.

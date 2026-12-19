@@ -7,7 +7,7 @@ import type { ReactNode } from 'react'
 import {
   SegmentedGroup,
   type ChoiceFieldProps,
-} from '../shared/segmented-group'
+} from '@player/components/shared/segmented-group'
 
 /** Labelled row of the panel. */
 export function Field({

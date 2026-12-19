@@ -3,7 +3,7 @@
  *
  * @module shared/components/quick-search/preview/status-bar
  */
-import { make } from '../dom'
+import { make } from '@components/quick-search/dom'
 import { QUICK_SEARCH_PREVIEW_STATUS_SEGMENTS } from './constants'
 import type { PreviewOf } from '@utils/preview-facts'
 

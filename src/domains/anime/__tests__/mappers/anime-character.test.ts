@@ -9,7 +9,7 @@
  */
 import { describe, expect, it, vi } from 'vitest'
 
-vi.mock('@/config', () => ({
+vi.mock('@config', () => ({
   config: { baseUrl: 'https://anidev.test' },
 }))
 vi.mock('@utils/logger-util', () => ({

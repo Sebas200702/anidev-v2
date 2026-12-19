@@ -8,7 +8,10 @@
  * flags a failed one instead of failing — one catalog being down never
  * empties the tab.
  */
-import { QUICK_SEARCH_ALL_TYPES, QUICK_SEARCH_LABELS } from '../constants'
+import {
+  QUICK_SEARCH_ALL_TYPES,
+  QUICK_SEARCH_LABELS,
+} from '@components/quick-search/constants'
 import { rankGroups, toQuickRows } from '@utils/search-rows'
 import { QuickSearchRequestError } from './errors'
 import type {

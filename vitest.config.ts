@@ -1,9 +1,17 @@
 import { fileURLToPath, URL } from 'node:url'
+import { readFileSync } from 'node:fs'
 import { defineConfig } from 'vitest/config'
+
+const { version: appVersion } = JSON.parse(
+  readFileSync(new URL('./package.json', import.meta.url), 'utf8')
+)
 
 const alias = (path: string) => fileURLToPath(new URL(path, import.meta.url))
 
 export default defineConfig({
+  define: {
+    __APP_VERSION__: JSON.stringify(appVersion),
+  },
   resolve: {
     alias: {
       '@': alias('./src'),
@@ -14,6 +22,7 @@ export default defineConfig({
       '@media': alias('./src/domains/media'),
       '@music': alias('./src/domains/music'),
       '@player': alias('./src/domains/player'),
+      '@streaming': alias('./src/domains/streaming'),
       '@user': alias('./src/domains/user'),
       '@settings': alias('./src/domains/settings'),
       '@party': alias('./src/domains/party'),
@@ -32,6 +41,8 @@ export default defineConfig({
       '@stores': alias('./src/shared/stores'),
       '@utils': alias('./src/shared/utils'),
       '@db': alias('./src/lib/db'),
+      '@e2e': alias('./e2e'),
+      '@scripts': alias('./scripts'),
     },
   },
   test: {

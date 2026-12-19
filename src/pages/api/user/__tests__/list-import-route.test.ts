@@ -20,7 +20,7 @@ vi.mock('@middleware/rate-limit', async (importOriginal) => ({
   enforceRateLimit,
 }))
 
-const { POST } = await import('../lists/import')
+const { POST } = await import('@/pages/api/user/lists/import')
 const call = createUserRouteCaller('/api/user/lists/import')
 
 const summary = {

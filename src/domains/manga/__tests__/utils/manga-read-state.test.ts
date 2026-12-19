@@ -4,7 +4,7 @@
  * @module domains/manga/__tests__/utils/manga-read-state
  */
 import { describe, expect, it, vi } from 'vitest'
-import { awaitChapters, resolveReadState } from '../../utils/manga-read-state'
+import { awaitChapters, resolveReadState } from '@manga/utils/manga-read-state'
 
 const chapters = [
   { id: 30, number: 3, pageCount: 9 },

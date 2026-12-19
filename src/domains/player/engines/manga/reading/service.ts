@@ -3,7 +3,11 @@
  *
  * @module domains/player/engines/manga/reading/service
  */
-import type { ReadingDirection, ReadingMode, ReadingState } from '../types'
+import type {
+  ReadingDirection,
+  ReadingMode,
+  ReadingState,
+} from '@player/engines/manga/types'
 import { defaultDirection, defaultMode } from './util'
 
 /** Holds the layout the reader renders, seeded from the manga type. */

@@ -45,7 +45,7 @@ export const catalogEndpoints = [
     },
     example: { path: {}, query: { limit: '2' } },
     cache: 'SHORT',
-    route: () => import('../api/manga/index'),
+    route: () => import('@/pages/api/manga/index'),
     fixture: envelope([{ malId: 2, title: 'Berserk' }], { page: 1 }),
   }),
   defineEndpoint({
@@ -56,7 +56,7 @@ export const catalogEndpoints = [
     descriptions: malId('manga'),
     example: { path: { malId: '2' }, query: {} },
     cache: 'LONG',
-    route: () => import('../api/manga/[malId]/index'),
+    route: () => import('@/pages/api/manga/[malId]/index'),
     fixture: envelope({ malId: 2, title: 'Berserk' }),
   }),
   defineEndpoint({
@@ -74,7 +74,7 @@ export const catalogEndpoints = [
     },
     example: { path: {}, query: { limit: '2' } },
     cache: 'SHORT',
-    route: () => import('../api/music/index'),
+    route: () => import('@/pages/api/music/index'),
     fixture: envelope([{ id: 1, title: 'Tank!' }], { page: 1 }),
   }),
   defineEndpoint({
@@ -85,7 +85,7 @@ export const catalogEndpoints = [
     descriptions: { id: 'Internal id of the theme.' },
     example: { path: { id: '1' }, query: {} },
     cache: 'LONG',
-    route: () => import('../api/music/[id]'),
+    route: () => import('@/pages/api/music/[id]'),
     fixture: envelope({ id: 1, title: 'Tank!' }),
   }),
 ]

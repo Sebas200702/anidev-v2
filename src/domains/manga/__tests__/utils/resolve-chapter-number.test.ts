@@ -11,19 +11,19 @@ const mocks = vi.hoisted(() => ({
   isMangaPending: vi.fn(),
   claimMangaOpenCooldown: vi.fn(),
 }))
-vi.mock('../../repositories/manga-chapter', () => ({
+vi.mock('@manga/repositories/manga-chapter', () => ({
   mangaChapterRepository: { findByNumber: mocks.findByNumber },
 }))
-vi.mock('../../services/manga-refresh', () => ({
+vi.mock('@manga/services/manga-refresh', () => ({
   mangaRefresher: { refresh: mocks.refresh },
 }))
-vi.mock('../../cache/manga-source-state', () => ({
+vi.mock('@manga/cache/manga-source-state', () => ({
   isMangaPending: mocks.isMangaPending,
   claimMangaOpenCooldown: mocks.claimMangaOpenCooldown,
 }))
 
 const { resolveChapterNumber } = await import(
-  '../../utils/resolve-chapter-number'
+  '@manga/utils/resolve-chapter-number'
 )
 
 const open = (language?: string) =>

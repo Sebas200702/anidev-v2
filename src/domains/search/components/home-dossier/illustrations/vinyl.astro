@@ -10,7 +10,7 @@
 import Picture from '@components/picture/picture.astro'
 import { toLqipUrl } from '@utils/media-variant'
 import { MediaPlaceholder } from '@components/media-placeholder'
-import type { DossierEntryProps as Props } from '../types'
+import type { DossierEntryProps as Props } from '@search/components/home-dossier/types'
 
 const { entry } = Astro.props as Props
 const bars = ['h-2/5', 'h-[90%] [animation-delay:200ms]', 'h-3/5 [animation-delay:400ms]', 'h-3/4 [animation-delay:100ms]']

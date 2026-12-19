@@ -8,7 +8,7 @@
  * trip the failure watcher. Items whose `id` is already held keep their
  * previous object; the server order is preserved and ids that vanished drop.
  */
-import type { PlaybackData } from '../types'
+import type { PlaybackData } from '@player/engines/episode/types'
 
 const mergeById = <T extends { id: string | number }>(
   held: T[],

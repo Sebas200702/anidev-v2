@@ -17,7 +17,7 @@ const { set, get, del, pttl } = vi.hoisted(() => ({
 }))
 vi.mock('@lib/cache/client', () => ({ redis: { set, get, del, pttl } }))
 
-const store = await import('../../cache/episode-playback')
+const store = await import('@streaming/cache/episode-playback')
 
 const playback = (complete: boolean) => ({
   episodeId: 9,

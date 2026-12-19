@@ -8,7 +8,7 @@ import { initProfilePanel } from '@settings/components/profile-panel/script'
 import { readSetting } from '@settings/utils/settings-store'
 import { saveProfile } from '@user/components/onboarding-profile/requests'
 import { beforeEach, expect, it, vi } from 'vitest'
-import { installMemoryStorage } from '../support/memory-storage'
+import { installMemoryStorage } from '@settings/__tests__/support/memory-storage'
 
 vi.mock('@user/components/onboarding-profile/requests', () => ({
   saveProfile: vi.fn().mockResolvedValue(undefined),

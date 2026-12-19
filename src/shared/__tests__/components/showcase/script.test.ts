@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { initShowcaseControls } from '@components/showcase/script'
-import { FakeEventTarget } from '../helpers/fake-event-target'
+import { FakeEventTarget } from '@shared/__tests__/components/helpers/fake-event-target'
 import {
   SHOWCASE_DEBOUNCE_MS,
   SHOWCASE_FORM_ID,

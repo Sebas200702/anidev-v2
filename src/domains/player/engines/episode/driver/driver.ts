@@ -8,7 +8,7 @@
  * server) is reported so the engine can fail over. Before the first frame
  * that is a rejection of `attach`, after it a call to `onFatal`.
  */
-import type { PageLifecycleEnv } from '../failover'
+import type { PageLifecycleEnv } from '@player/engines/episode/failover'
 import { waitUntilPlayable } from './ready'
 import type {
   AttachOptions,

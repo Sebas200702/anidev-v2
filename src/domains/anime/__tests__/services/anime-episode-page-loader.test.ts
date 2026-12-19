@@ -16,19 +16,19 @@ const { getEpisodeForPage, getEpisodes, getAnimeDetails, getAnimeFullByMalId } =
     getAnimeDetails: vi.fn(),
     getAnimeFullByMalId: vi.fn(),
   }))
-vi.mock('../../services/anime-episodes/service', () => ({
+vi.mock('@anime/services/anime-episodes/service', () => ({
   animeEpisodesService: { getEpisodeForPage, getEpisodes },
 }))
-vi.mock('../../services/anime', () => ({
+vi.mock('@anime/services/anime', () => ({
   animeService: { getAnimeDetails },
 }))
-vi.mock('../../services/anime-full', () => ({
+vi.mock('@anime/services/anime-full', () => ({
   animeFullService: { getAnimeFullByMalId },
 }))
 
-const { animeNotFound } = await import('../../errors')
+const { animeNotFound } = await import('@anime/errors')
 const { loadEpisodePage } = await import(
-  '../../services/anime-episodes/page-loader'
+  '@anime/services/anime-episodes/page-loader'
 )
 
 const input = { malId: 1, episodeNumber: 2 }

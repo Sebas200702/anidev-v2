@@ -4,7 +4,7 @@
  *
  * @module shared/components/quick-search/preview/hero-overlays
  */
-import { make } from '../dom'
+import { make } from '@components/quick-search/dom'
 import {
   formatCompact,
   getMetaParts,
@@ -13,7 +13,7 @@ import {
 import { makePlayIcons } from './parts'
 import { asPlayButton } from './songs'
 import type { QuickSearchPreview } from '@utils/preview-facts'
-import { ICON_PATHS, makeIcon } from '../render'
+import { ICON_PATHS, makeIcon } from '@components/quick-search/render'
 import type { QuickSearchRow } from '@utils/search-rows'
 
 /** Small caption of a hero corner. */

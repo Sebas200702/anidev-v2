@@ -6,11 +6,14 @@
  * The previous request is aborted first, so a slow answer can never
  * overwrite a newer one. What is on screen stays until the answer lands.
  */
-import { QUICK_SEARCH_ALL_LIMIT, QUICK_SEARCH_LIMIT } from '../constants'
-import { setTabCounts } from '../dom'
-import type { QuickSearchParts } from '../dom'
-import { renderPreview } from '../preview'
-import { renderGroups } from '../render'
+import {
+  QUICK_SEARCH_ALL_LIMIT,
+  QUICK_SEARCH_LIMIT,
+} from '@components/quick-search/constants'
+import { setTabCounts } from '@components/quick-search/dom'
+import type { QuickSearchParts } from '@components/quick-search/dom'
+import { renderPreview } from '@components/quick-search/preview'
+import { renderGroups } from '@components/quick-search/render'
 import { fetchAllGroups, fetchCatalog } from './requests'
 import { getMinQueryLength } from '@utils/search-rows'
 import {
@@ -21,7 +24,7 @@ import {
   showView,
   state,
   updateFooter,
-} from '../session'
+} from '@components/quick-search/session'
 import type { QuickSearchGroup } from '@utils/search-rows'
 
 const loadGroups = async (q: string, signal: AbortSignal) => {

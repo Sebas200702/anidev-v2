@@ -18,7 +18,7 @@ const m = vi.hoisted(() => ({
   patchSession: vi.fn(),
   getLanguageLabel: vi.fn((tag: string) => `label:${tag}`),
 }))
-vi.mock('@/domains/streaming/languages', () => ({
+vi.mock('@streaming/languages', () => ({
   getLanguageLabel: m.getLanguageLabel,
 }))
 vi.mock('@player/services/persistence', () => ({ readPrefs: m.readPrefs }))

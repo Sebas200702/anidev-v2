@@ -20,8 +20,8 @@ import type { StaleResult } from '@lib/cache/cache-store-types'
 import {
   isPlaybackPending,
   sourceRefresher,
-} from '../../../streaming/services/source-refresh'
-import { streamingService } from '../../../streaming/services/streaming'
+} from '@streaming/services/source-refresh'
+import { streamingService } from '@streaming/services/streaming'
 import {
   assertAnimeExists,
   type AnimeKnownOptions,

@@ -46,7 +46,7 @@ vi.mock('@lib/cache/cache-primitives', () => ({
   cacheDel: delMock,
 }))
 
-import { GET, probeCache, probeDatabase } from '../readiness'
+import { GET, probeCache, probeDatabase } from '@/pages/api/health/readiness'
 import { isPublicRoute } from '@config/public-routes'
 
 const createContext = () =>

@@ -14,7 +14,7 @@ vi.mock('@manga/services/manga-page-thumb', () => ({
   mangaPageThumbService: { resolve },
 }))
 
-const { GET } = await import('../[malId]/page-thumb')
+const { GET } = await import('@/pages/api/manga/[malId]/page-thumb')
 
 const call = (malId: string, query: string) =>
   (GET as unknown as (ctx: unknown) => Promise<Response>)({

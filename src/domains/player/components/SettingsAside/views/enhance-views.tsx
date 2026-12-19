@@ -6,7 +6,7 @@
  */
 import type { EnhanceTicketProps } from '@player/components/EnhanceTicket'
 import { pushSettingsView } from '@player/services/settings-aside'
-import type { SettingsViewSpec } from '../types'
+import type { SettingsViewSpec } from '@player/components/SettingsAside/types'
 import { EnhanceTune } from './EnhanceTune'
 import { EnhanceView } from './EnhanceView'
 

@@ -12,7 +12,7 @@
 import { playerStore } from '@player/stores/use-player-store/store'
 import { layoutCues, renderCues } from '@player/utils/subtitle-cues'
 import { PIP_SKIP_SECONDS } from './constants'
-import { episodeSessionStore } from '../session'
+import { episodeSessionStore } from '@player/engines/episode/session'
 import { pipButton } from './button'
 import type { PipWindowLike } from './types'
 

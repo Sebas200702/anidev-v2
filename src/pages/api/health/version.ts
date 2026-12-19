@@ -19,11 +19,11 @@
  */
 import { NO_STORE_CACHE_CONTROL } from '@http/public-cache'
 import { withErrorHandling } from '@http/with-error-handling'
-import { version } from '../../../../package.json'
+import { APP_VERSION } from '@config/version'
 
 /** Returns the running release version with `Cache-Control: no-store`. */
 export const GET = withErrorHandling(() => ({
-  data: { version },
+  data: { version: APP_VERSION },
   status: 200,
   headers: new Headers({ 'Cache-Control': NO_STORE_CACHE_CONTROL }),
 }))

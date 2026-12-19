@@ -7,12 +7,12 @@ vi.mock('@config/env', () => ({
 }))
 
 import { DomainError } from '@shared/errors/app-error'
-import { seal } from '../../crypto'
+import { seal } from '@streaming/crypto'
 import {
   resolveDirectUrl,
   resolveProviderStrategy,
   resolveSealedUrl,
-} from '../../providers'
+} from '@streaming/providers'
 
 describe('streaming provider strategy map', () => {
   it('routes miruro providers (sun, bee, hop, knob, miruro-*) to miruro-sealed', () => {

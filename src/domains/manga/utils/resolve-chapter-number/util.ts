@@ -11,10 +11,10 @@
 import {
   claimMangaOpenCooldown,
   isMangaPending,
-} from '../../cache/manga-source-state'
-import { mangaChapterRepository } from '../../repositories/manga-chapter'
-import { mangaRefresher } from '../../services/manga-refresh'
-import type { MangaRefreshTarget } from '../../services/manga-refresh'
+} from '@manga/cache/manga-source-state'
+import { mangaChapterRepository } from '@manga/repositories/manga-chapter'
+import { mangaRefresher } from '@manga/services/manga-refresh'
+import type { MangaRefreshTarget } from '@manga/services/manga-refresh'
 import {
   CHAPTER_RESOLVE_INTERVAL_MS,
   CHAPTER_RESOLVE_TIMEOUT_MS,

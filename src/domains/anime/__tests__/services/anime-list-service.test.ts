@@ -8,9 +8,11 @@
  * Follows the repo TDD/unit-test layout.
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { listRepo } from '../helpers/anime-list-service-env'
+import { listRepo } from '@anime/__tests__/helpers/anime-list-service-env'
 
-await vi.hoisted(() => import('../helpers/anime-list-service-env'))
+await vi.hoisted(
+  () => import('@anime/__tests__/helpers/anime-list-service-env')
+)
 const { getAnimeList, getAnimeListCount } = listRepo
 
 const { mapCards } = vi.hoisted(() => ({ mapCards: vi.fn() }))

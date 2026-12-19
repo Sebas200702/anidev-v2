@@ -6,7 +6,7 @@
  * The primary action always goes where Enter goes (the row link); a second
  * one appears only when the extras name a better next step.
  */
-import { make } from '../dom'
+import { make } from '@components/quick-search/dom'
 import {
   QUICK_SEARCH_PREVIEW_PRIMARY_ACTION,
   QUICK_SEARCH_PREVIEW_SECONDARY_ACTION,

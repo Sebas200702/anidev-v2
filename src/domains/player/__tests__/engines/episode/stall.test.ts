@@ -8,7 +8,7 @@ import {
   createStartupStallWatch,
   STARTUP_STALL_TIMEOUT_MS,
 } from '@player/engines/episode/failover/stall'
-import { createFakePage } from '../../helpers/page-lifecycle'
+import { createFakePage } from '@player/__tests__/helpers/page-lifecycle'
 
 describe('createStartupStallWatch', () => {
   beforeEach(() => vi.useFakeTimers())

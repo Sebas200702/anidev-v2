@@ -16,7 +16,7 @@ vi.mock('@user/services/manga-progress', () => ({
   mangaProgressService: { save },
 }))
 
-const { PUT, POST } = await import('../manga-progress')
+const { PUT, POST } = await import('@/pages/api/user/manga-progress')
 const call = createUserRouteCaller('/api/user/manga-progress')
 
 const body = (extra: Record<string, unknown> = {}) => ({

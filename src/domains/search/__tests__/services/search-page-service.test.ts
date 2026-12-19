@@ -4,10 +4,12 @@
  * @module domains/search/__tests__/services/search-page-service
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { searchPageFactories } from '../fixtures/search-page-mocks'
+import { searchPageFactories } from '@search/__tests__/fixtures/search-page-mocks'
 
 const mocks = await vi.hoisted(async () =>
-  (await import('../fixtures/search-page-mocks')).createSearchPageMocks()
+  (
+    await import('@search/__tests__/fixtures/search-page-mocks')
+  ).createSearchPageMocks()
 )
 const {
   resolve,

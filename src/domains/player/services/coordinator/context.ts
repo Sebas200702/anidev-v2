@@ -15,7 +15,7 @@ import type {
   PlaybackState,
   PlaybackStatus,
 } from '@player/types'
-import type { EngineRegistry } from '../engine-registry'
+import type { EngineRegistry } from '@player/services/engine-registry'
 import { createCrossfader, type Crossfader, type Incoming } from './crossfade'
 import { createExtras, type Extras } from './extras'
 import { createGapless, type Gapless } from './gapless'

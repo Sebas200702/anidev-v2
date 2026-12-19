@@ -5,7 +5,7 @@
  * @remarks Chosen with `scripts/bench-player-filters.mjs`; the numbers are in
  * `docs/research/player-upscalers.md`.
  */
-import type { FilterTuning, PresetId, UpscalerId } from '../types'
+import type { FilterTuning, PresetId, UpscalerId } from '@player/filters/types'
 
 const LIGHT: FilterTuning = {
   upscaler: 'fsr1',

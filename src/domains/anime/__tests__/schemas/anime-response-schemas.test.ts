@@ -17,7 +17,7 @@ import {
   animeDetailsFixture,
   animeFullFixture,
   animeStaffFixture,
-} from '../fixtures/anime-response-fixtures'
+} from '@anime/__tests__/fixtures/anime-response-fixtures'
 
 const envelope = (data: unknown) => ({ data, status: 200 })
 

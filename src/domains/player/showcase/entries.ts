@@ -12,7 +12,7 @@ import MiniPlayerShowcase from '@player/components/MiniPlayer/MiniPlayerShowcase
 import PlayerDock from '@player/components/PlayerDock/PlayerDock.astro'
 import QueueColumnShowcase from '@player/components/QueueColumn/QueueColumnShowcase.astro'
 import type { ShowcaseEntry } from '@components/showcase'
-import { musicItemFixture, queueRowsFixture } from '../fixtures'
+import { musicItemFixture, queueRowsFixture } from '@player/fixtures'
 import { castShowcaseEntries } from './cast-entries'
 import { episodeShowcaseEntries } from './episode-entries'
 import { episodeExtraShowcaseEntries } from './episode-extra-entries'

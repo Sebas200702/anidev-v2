@@ -13,8 +13,8 @@ import {
   IconPhoto,
   IconUsers,
 } from '@tabler/icons-react'
-import { list, option, toggle } from '../build'
-import type { SettingsPage } from '../types'
+import { list, option, toggle } from '@settings/catalog/build'
+import type { SettingsPage } from '@settings/catalog/types'
 
 export const spoilersPage: SettingsPage = {
   slug: 'spoilers',

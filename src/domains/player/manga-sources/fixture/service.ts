@@ -8,7 +8,7 @@ import type {
   MangaChapterInfo,
   MangaPage,
   MangaSource,
-} from '../types'
+} from '@player/manga-sources/types'
 import {
   FIXTURE_CHAPTER_COUNT,
   FIXTURE_MANGA_SOURCE_ID,

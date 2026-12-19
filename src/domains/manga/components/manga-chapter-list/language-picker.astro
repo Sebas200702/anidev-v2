@@ -7,7 +7,7 @@
  * Renders nothing when only one language exists. Works without JS through a
  * `<noscript>` submit button; `script.ts` auto-submits on change.
  */
-import { getLanguageLabel } from '../../../streaming/languages'
+import { getLanguageLabel } from '@streaming/languages'
 
 interface Props {
   languages: { language: string; count: number }[]

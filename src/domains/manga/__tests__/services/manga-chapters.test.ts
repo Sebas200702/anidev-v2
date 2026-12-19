@@ -9,14 +9,14 @@ const repo = vi.hoisted(() => ({
   getLanguageSummary: vi.fn(),
   getChapters: vi.fn(),
 }))
-vi.mock('../../repositories/manga-chapter', () => ({
+vi.mock('@manga/repositories/manga-chapter', () => ({
   mangaChapterRepository: repo,
 }))
 
 const catalog = vi.hoisted(() => ({
   getChapters: vi.fn(async (): Promise<unknown[]> => []),
 }))
-vi.mock('../../repositories/manga-catalog', () => ({
+vi.mock('@manga/repositories/manga-catalog', () => ({
   mangaCatalogRepository: catalog,
 }))
 vi.mock('@media/mappers/media-url', () => ({
@@ -27,9 +27,9 @@ vi.mock('@media/mappers/media-url', () => ({
 const state = vi.hoisted(() => ({
   isMangaPending: vi.fn(async () => false),
 }))
-vi.mock('../../cache/manga-source-state', () => state)
+vi.mock('@manga/cache/manga-source-state', () => state)
 
-const { mangaChaptersService } = await import('../../services/manga-chapters')
+const { mangaChaptersService } = await import('@manga/services/manga-chapters')
 
 const row = (
   id: number,

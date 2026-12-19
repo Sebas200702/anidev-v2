@@ -5,7 +5,7 @@
  */
 import { IconServer } from '@tabler/icons-react'
 import type { LanguageMenuProps } from '@player/components/EpisodeDockBar/settings-models'
-import { SettingsOption } from '../pieces'
+import { SettingsOption } from '@player/components/SettingsAside/pieces'
 import { OptionGroup } from './OptionGroup'
 
 /** The video servers; automatic unless the video does not load. */

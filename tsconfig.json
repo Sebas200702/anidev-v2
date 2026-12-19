@@ -20,6 +20,7 @@
       "@media/*": ["./src/domains/media/*"],
       "@music/*": ["./src/domains/music/*"],
       "@player/*": ["./src/domains/player/*"],
+      "@streaming/*": ["./src/domains/streaming/*"],
       "@user/*": ["./src/domains/user/*"],
       "@settings/*": ["./src/domains/settings/*"],
       "@party/*": ["./src/domains/party/*"],
@@ -29,6 +30,7 @@
       "@people/*": ["./src/domains/people/*"],
       "@shared/*": ["./src/shared/*"],
       "@lib/*": ["./src/lib/*"],
+      "@config": ["./src/config/index.ts"],
       "@config/*": ["./src/config/*"],
       "@middleware/*": ["./src/middleware/*"],
       "@layouts/*": ["./src/shared/layouts/*"],
@@ -37,7 +39,9 @@
       "@hooks/*": ["./src/shared/hooks/*"],
       "@stores/*": ["./src/shared/stores/*"],
       "@utils/*": ["./src/shared/utils/*"],
-      "@db/*": ["./src/lib/db/*"]
+      "@db/*": ["./src/lib/db/*"],
+      "@e2e/*": ["./e2e/*"],
+      "@scripts/*": ["./scripts/*"]
     }
   }
 }

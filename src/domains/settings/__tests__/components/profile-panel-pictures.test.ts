@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { installMemoryStorage } from '../support/memory-storage'
+import { installMemoryStorage } from '@settings/__tests__/support/memory-storage'
 
 vi.mock('@config/env')
 const m = vi.hoisted(() => ({

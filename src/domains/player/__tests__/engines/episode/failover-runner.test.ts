@@ -1,6 +1,6 @@
 import { createFailover } from '@player/engines/episode/failover'
 import { describe, expect, it, vi } from 'vitest'
-import { hlsSource } from '../../helpers/episode'
+import { hlsSource } from '@player/__tests__/helpers/episode'
 
 const sources = ['10', '40', '50'].map((id) => ({
   ...hlsSource,

@@ -3,7 +3,7 @@
  *
  * @module domains/player/filters/webgpu/anime4k
  */
-import type { Anime4kGraph } from '../anime4k'
+import type { Anime4kGraph } from '@player/filters/anime4k'
 import type { GpuResources } from './resources'
 import {
   type GpuHandle,

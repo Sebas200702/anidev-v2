@@ -8,8 +8,8 @@
  * so a chip or a name never dead-ends. When one of them gets a page, switch
  * the builder here and every surface follows.
  */
-import { buildSearchPath } from '../search-url'
-import type { SearchUrlState } from '../search-url'
+import { buildSearchPath } from '@search/utils/search-url'
+import type { SearchUrlState } from '@search/utils/search-url'
 
 const open = (
   state: Pick<SearchUrlState, 'type'> & Partial<SearchUrlState>

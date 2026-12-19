@@ -9,7 +9,7 @@ vi.mock('@config/env', async () => ({
 }))
 
 const { userProfileResponseSchema } = await import('@user/schemas')
-import { userProfileFixture } from '../fixtures/user-profile-response-fixtures'
+import { userProfileFixture } from '@user/__tests__/fixtures/user-profile-response-fixtures'
 
 const envelope = (data: unknown) => ({ data, status: 200 })
 const parse = (data: unknown) =>

@@ -7,7 +7,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { search, searchCaller } from './helpers/search-route-env'
 
 await vi.hoisted(() => import('./helpers/search-route-env'))
-const { GET } = await import('../index')
+const { GET } = await import('@/pages/api/search/index')
 
 const mangaCard = {
   malId: 2,

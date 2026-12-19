@@ -2,11 +2,11 @@ import { describe, expect, it, vi } from 'vitest'
 import {
   entry,
   resetListImportMocks,
-} from '../../helpers/list-import-service-kit'
+} from '@user/__tests__/helpers/list-import-service-kit'
 
 const m = await vi.hoisted(async () =>
   (
-    await import('../../helpers/list-import-service-kit')
+    await import('@user/__tests__/helpers/list-import-service-kit')
   ).createListImportMocks()
 )
 const {

@@ -5,7 +5,7 @@ import { prepareToPlay } from '@player/commands/prepare-to-play'
 import { DEFAULT_PREFS } from '@player/constants'
 import { playerStore } from '@player/stores/use-player-store/store'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { makeItem, queueOf } from '../helpers/queue'
+import { makeItem, queueOf } from '@player/__tests__/helpers/queue'
 
 const setup = (onPlay: 'keep' | 'replace' | 'ask', queue = queueOf('a', 'b')) =>
   playerStore.setState({

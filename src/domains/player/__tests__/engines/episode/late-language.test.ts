@@ -18,8 +18,8 @@ import type {
 import { askChoice } from '@player/services/ask-choice'
 import { createPlayerStore } from '@player/stores/use-player-store'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { episodeItem, hlsSource } from '../../helpers/episode'
-import { createFakeHls, FakeVideo } from '../../helpers/video'
+import { episodeItem, hlsSource } from '@player/__tests__/helpers/episode'
+import { createFakeHls, FakeVideo } from '@player/__tests__/helpers/video'
 
 vi.mock('@player/services/ask-choice', () => ({
   askChoice: vi.fn(async () => null),

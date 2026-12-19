@@ -16,7 +16,7 @@ import {
   episodeBarFixture,
   episodeItemFixture,
   nextEpisodeFixture,
-} from '../fixtures'
+} from '@player/fixtures'
 import {
   textControl,
   numberControl,

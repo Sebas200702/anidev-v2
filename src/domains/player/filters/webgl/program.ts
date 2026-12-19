@@ -4,7 +4,7 @@
  * @module domains/player/filters/webgl/program
  */
 import { fragmentSource, VERTEX_SOURCE } from './shaders'
-import type { PassId } from '../types'
+import type { PassId } from '@player/filters/types'
 
 /** A linked program with its uniform locations. */
 export interface GlProgram {

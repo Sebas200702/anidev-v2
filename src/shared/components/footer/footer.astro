@@ -14,7 +14,7 @@
  * @see {@link Isotipo}
  */
 import { Isotipo } from '@components/logos'
-import { version } from '../../../../package.json'
+import { APP_VERSION } from '@config/version'
 import {
   FOOTER_COLUMNS,
   FOOTER_DATA_SOURCES,
@@ -63,7 +63,7 @@ const year = new Date().getFullYear()
   <div class="page-gutter">
   <div class="border-border font-label text-on-surface-subtle flex flex-col gap-2 border-t py-4 text-[11px] tracking-[0.14em] uppercase lg:flex-row lg:items-start lg:justify-between lg:gap-6">
     <p>© {year} AniDev · Data from {FOOTER_DATA_SOURCES}</p>
-    <p class="lg:text-right">Made by Santy and Sebas · v{version}</p>
+    <p class="lg:text-right">Made by Santy and Sebas · v{APP_VERSION}</p>
   </div>
   </div>
   <p class="text-on-surface-subtle page-gutter pb-5 text-[11px] leading-relaxed">

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { MangaProgressStore } from '@player/engines/manga'
-import { memoryStorage } from '../../helpers/manga-fixtures'
+import { memoryStorage } from '@player/__tests__/helpers/manga-fixtures'
 
 const ref = { mangaId: '13', chapterId: '42', language: 'en' }
 

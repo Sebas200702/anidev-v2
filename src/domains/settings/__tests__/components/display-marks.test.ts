@@ -6,7 +6,7 @@
  */
 import { readFileSync } from 'node:fs'
 import { beforeEach, expect, it } from 'vitest'
-import { installMemoryStorage } from '../support/memory-storage'
+import { installMemoryStorage } from '@settings/__tests__/support/memory-storage'
 
 const OPEN = '<script is:inline define:vars={{ names }}>'
 const source = readFileSync(

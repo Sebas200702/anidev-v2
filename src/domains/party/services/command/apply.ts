@@ -21,7 +21,7 @@ import {
 } from '@party/repositories/room'
 import type { PartyCommand, PartyEvent } from '@party/schemas'
 import { planCommand } from '@party/utils/plan-command'
-import { broadcast } from '../room/broadcast'
+import { broadcast } from '@party/services/room/broadcast'
 
 /** Why a command cannot be applied: the room closed, or the base is stale. */
 const rejectionFor = async (code: string) => {

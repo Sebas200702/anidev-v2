@@ -7,14 +7,14 @@
  * panel is `aria-hidden` (the row carries the same facts), so its links and
  * buttons stay out of the tab order (`tabindex=-1`).
  */
-import { make, makePicture } from '../dom'
+import { make, makePicture } from '@components/quick-search/dom'
 import {
   QUICK_SEARCH_PREVIEW_CHIP,
   QUICK_SEARCH_PREVIEW_GENRE_LIMIT,
   QUICK_SEARCH_PREVIEW_STRIP_IMAGES,
 } from './constants'
 import type { StripShape } from './types'
-import { ICON_PATHS, makeIcon } from '../render'
+import { ICON_PATHS, makeIcon } from '@components/quick-search/render'
 
 /** Link kept out of the tab order. */
 export const makeLink = (href: string, className: string) => {

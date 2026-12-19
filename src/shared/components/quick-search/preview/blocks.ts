@@ -7,7 +7,7 @@
  * adaptation, songs, appearances, roles or notable works. Each empty part is
  * skipped, so whatever is left moves up.
  */
-import { make } from '../dom'
+import { make } from '@components/quick-search/dom'
 import { buildCatalogHref } from '@utils/entity-route'
 import { flipName } from '@utils/preview-facts'
 import {

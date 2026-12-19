@@ -13,7 +13,7 @@ import TrailerFullscreenBarShowcase from '@player/components/TrailerFullscreenBa
 import TrailerLinkPanelShowcase from '@player/components/TrailerLinkPanel/TrailerLinkPanelShowcase.astro'
 import TrailerStageShowcase from '@player/components/TrailerStage/TrailerStageShowcase.astro'
 import type { ShowcaseEntry } from '@components/showcase'
-import { trailerItemFixture } from '../fixtures'
+import { trailerItemFixture } from '@player/fixtures'
 import {
   textControl,
   numberControl,

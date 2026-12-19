@@ -23,7 +23,7 @@ import {
   resolveRoom,
   toPublicRoom,
 } from './access'
-import { ensurePartySweeper } from '../sweeper'
+import { ensurePartySweeper } from '@party/services/sweeper'
 import { broadcast } from './broadcast'
 import { clearLiveState, touchLiveState } from './live-state'
 import type { CreateRoomInput } from './types'

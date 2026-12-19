@@ -10,9 +10,9 @@
 import satori from 'satori'
 import { OG_SIZE } from '@seo/constants/og-image'
 import { sharp } from '@media/utils/sharp'
-import { loadOgFonts } from '../fonts'
-import { buildOgCard } from '../template'
-import type { OgCard } from '../types'
+import { loadOgFonts } from '@seo/services/og-image/fonts'
+import { buildOgCard } from '@seo/services/og-image/template'
+import type { OgCard } from '@seo/services/og-image/types'
 
 type SatoriNode = Parameters<typeof satori>[0]
 

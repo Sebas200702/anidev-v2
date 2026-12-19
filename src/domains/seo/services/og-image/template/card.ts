@@ -9,7 +9,7 @@
  * branded default carries the lockup in the frame, so it drops the badge.
  */
 import { OG_COLORS, OG_SIZE } from '@seo/constants/og-image'
-import type { OgCard } from '../types'
+import type { OgCard } from '@seo/services/og-image/types'
 import { backdrop } from './backdrop'
 import { badge } from './badge'
 import { column } from './column'

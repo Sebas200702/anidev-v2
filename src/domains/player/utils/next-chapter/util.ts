@@ -9,7 +9,7 @@
  */
 import type { MangaChapterInfo } from '@player/manga-sources'
 import type { MangaItem, MediaItem } from '@player/types'
-import { createMangaItem } from '../manga-item'
+import { createMangaItem } from '@player/utils/manga-item'
 import { NEXT_CHAPTERS_LIMIT } from './constants'
 
 /** Inputs of {@link pickNextChaptersToEnqueue}. */

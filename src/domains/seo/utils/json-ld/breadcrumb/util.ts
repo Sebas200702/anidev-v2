@@ -9,7 +9,7 @@ import {
   type JsonLdLink,
   type JsonLdNode,
   pruneJsonLd,
-} from '../shared'
+} from '@seo/utils/json-ld/shared'
 
 /** Entity sections that have a breadcrumb listing level. */
 export type BreadcrumbSection =

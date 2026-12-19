@@ -3,7 +3,10 @@
  *
  * @module domains/player/engines/episode/driver/ready
  */
-import { createStartupStallWatch, type PageLifecycleEnv } from '../failover'
+import {
+  createStartupStallWatch,
+  type PageLifecycleEnv,
+} from '@player/engines/episode/failover'
 
 /**
  * Resolves on `canplay`; rejects on a media error, a startup stall or when

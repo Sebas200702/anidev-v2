@@ -17,9 +17,9 @@
  */
 import { createHmac, timingSafeEqual } from 'node:crypto'
 import { env } from '@config/env'
-import { STREAM_URL_TTL_SECONDS } from '../constants'
-import { parseProxyPath, seal } from '../crypto'
-import { streamNotConfigured, streamSignatureInvalid } from '../errors'
+import { STREAM_URL_TTL_SECONDS } from '@streaming/constants'
+import { parseProxyPath, seal } from '@streaming/crypto'
+import { streamNotConfigured, streamSignatureInvalid } from '@streaming/errors'
 import { quantizedExpiry } from './expiry'
 
 /** Computes the hex HMAC over `sourceId|expiry` with the configured secret. */

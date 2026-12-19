@@ -7,7 +7,7 @@
  * the tab's count in the stat box. A tab without detail draws nothing.
  */
 import { OG_COLORS } from '@seo/constants/og-image'
-import type { OgCard } from '../types'
+import type { OgCard } from '@seo/services/og-image/types'
 import { OG_AVATAR_SIZE } from './frame-size'
 import { box, img, type OgElement } from './h'
 import { songRows } from './songs'

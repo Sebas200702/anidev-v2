@@ -7,7 +7,7 @@
  * (mockup FIG. 09). A `role="slider"` with direction-aware arrow keys.
  */
 import type { ReadingDirection } from '@player/engines/manga'
-import { pageSliderProps } from '../shared/page-slider'
+import { pageSliderProps } from '@player/components/shared/page-slider'
 
 /** Props of {@link ImmersiveSlider}. */
 export interface ImmersiveSliderProps {

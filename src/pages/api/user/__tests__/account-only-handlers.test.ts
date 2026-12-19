@@ -31,20 +31,20 @@ vi.mock('@middleware/rate-limit', () => ({
 
 type RouteFn = (ctx: unknown) => Promise<Response>
 
-const password = await import('../../auth/password')
-const sessions = await import('../../auth/sessions/index')
-const session = await import('../../auth/sessions/[sessionId]')
-const verify = await import('../../auth/verify-email/index')
-const verifySend = await import('../../auth/verify-email/send')
-const link = await import('../../auth/link/[provider]')
-const users = await import('../index')
-const listImport = await import('../lists/import')
-const profile = await import('../[userId]')
-const preferences = await import('../[userId]/preferences')
-const avatar = await import('../[userId]/avatar')
-const character = await import('../[userId]/avatar/character')
-const banner = await import('../[userId]/banner')
-const anime = await import('../[userId]/banner/anime')
+const password = await import('@/pages/api/auth/password')
+const sessions = await import('@/pages/api/auth/sessions/index')
+const session = await import('@/pages/api/auth/sessions/[sessionId]')
+const verify = await import('@/pages/api/auth/verify-email/index')
+const verifySend = await import('@/pages/api/auth/verify-email/send')
+const link = await import('@/pages/api/auth/link/[provider]')
+const users = await import('@/pages/api/user/index')
+const listImport = await import('@/pages/api/user/lists/import')
+const profile = await import('@/pages/api/user/[userId]')
+const preferences = await import('@/pages/api/user/[userId]/preferences')
+const avatar = await import('@/pages/api/user/[userId]/avatar')
+const character = await import('@/pages/api/user/[userId]/avatar/character')
+const banner = await import('@/pages/api/user/[userId]/banner')
+const anime = await import('@/pages/api/user/[userId]/banner/anime')
 
 const anonymous = {
   user: { id: 'a1', isAnonymous: true },

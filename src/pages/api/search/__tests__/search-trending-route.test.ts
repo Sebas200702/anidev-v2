@@ -21,7 +21,7 @@ vi.mock('@search/services/search-trending', () => ({
   searchTrendingService: { list },
 }))
 
-const { GET } = await import('../trending')
+const { GET } = await import('@/pages/api/search/trending')
 
 const frieren = {
   type: 'anime',

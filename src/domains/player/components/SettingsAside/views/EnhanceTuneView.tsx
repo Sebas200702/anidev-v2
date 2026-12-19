@@ -24,8 +24,11 @@ import {
   IconSparkles,
 } from '@tabler/icons-react'
 import { BANNER_COPY } from '@player/components/EnhanceSettings/constants'
-import { SettingsOption, SettingsSwitch } from '../pieces'
-import { OptionGroup } from '../trees/OptionGroup'
+import {
+  SettingsOption,
+  SettingsSwitch,
+} from '@player/components/SettingsAside/pieces'
+import { OptionGroup } from '@player/components/SettingsAside/trees/OptionGroup'
 import { LineGroup } from './EnhanceLineGroup'
 import { OutputGroup, StrengthGroup, UpscalerGroup } from './EnhanceTuneGroups'
 

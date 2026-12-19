@@ -8,9 +8,11 @@
  * artists, store links (Spotify first) and first anime grouped by music id. Follows the repo TDD/unit-test layout.
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { musicRepos } from '../helpers/music-list-service-env'
+import { musicRepos } from '@music/__tests__/helpers/music-list-service-env'
 
-await vi.hoisted(() => import('../helpers/music-list-service-env'))
+await vi.hoisted(
+  () => import('@music/__tests__/helpers/music-list-service-env')
+)
 const {
   getMusicList,
   getMusicListCount,

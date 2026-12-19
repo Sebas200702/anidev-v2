@@ -16,7 +16,7 @@ const {
   getCachedMangaImage,
   MANGA_IMAGE_CACHE_MAX_BYTES,
   MANGA_IMAGE_CACHE_TTL_SECONDS,
-} = await import('../../cache/manga-image-cache')
+} = await import('@manga/cache/manga-image-cache')
 
 const URL_A = 'https://img.example.com/a/1.webp'
 const bytes = Buffer.from([1, 2, 3, 4])

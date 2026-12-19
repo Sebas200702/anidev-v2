@@ -7,7 +7,10 @@ import KaraokeSheetShowcase from '@player/components/KaraokeSheet/KaraokeSheetSh
 import MusicFullscreenBarShowcase from '@player/components/MusicFullscreenBar/MusicFullscreenBarShowcase.astro'
 import PreviewRingShowcase from '@player/components/PreviewButton/PreviewRingShowcase.astro'
 import type { ShowcaseEntry } from '@components/showcase'
-import { karaokeSheetFixture, musicFullscreenBarFixture } from '../fixtures'
+import {
+  karaokeSheetFixture,
+  musicFullscreenBarFixture,
+} from '@player/fixtures'
 import { lyricsStageEntry } from './lyrics-stage-entry'
 import {
   textControl,

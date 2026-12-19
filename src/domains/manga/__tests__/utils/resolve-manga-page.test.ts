@@ -12,10 +12,10 @@ const mocks = vi.hoisted(() => ({
   listCatalog: vi.fn(),
   refreshInBackground: vi.fn(async () => false),
 }))
-vi.mock('../../services/manga-chapters', () => ({
+vi.mock('@manga/services/manga-chapters', () => ({
   mangaChaptersService: { list: mocks.list, listCatalog: mocks.listCatalog },
 }))
-vi.mock('../../services/manga-refresh', () => ({
+vi.mock('@manga/services/manga-refresh', () => ({
   MANGA_REFRESH_WAIT_MS: 6_000,
   mangaRefresher: {
     refreshInBackground: mocks.refreshInBackground,
@@ -23,7 +23,7 @@ vi.mock('../../services/manga-refresh', () => ({
 }))
 
 const { loadMangaChapters, chaptersCacheControl } = await import(
-  '../../utils/resolve-manga-page'
+  '@manga/utils/resolve-manga-page'
 )
 
 const full = {

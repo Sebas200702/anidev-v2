@@ -5,7 +5,10 @@
  * @module shared/components/quick-search/__tests__/boot
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { bootQuickSearch, type QuickSearchController } from '../boot'
+import {
+  bootQuickSearch,
+  type QuickSearchController,
+} from '@components/quick-search/boot'
 
 const mount = (isOpen = false) => {
   document.body.innerHTML = `<button data-quick-search-open><span>Open</span></button>

@@ -6,7 +6,7 @@
 import { getItemRoute } from '@player/utils/item-route'
 import { getSwipeAction } from '@player/utils/swipe'
 import { describe, expect, it } from 'vitest'
-import { makeItem } from '../helpers/queue'
+import { makeItem } from '@player/__tests__/helpers/queue'
 
 describe('getItemRoute', () => {
   it('points an episode to its watch page', () => {

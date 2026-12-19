@@ -7,7 +7,7 @@ import {
   createVideoEnhance,
   enhanceStore,
 } from '@player/services/enhance'
-import { FakeVideoClock } from '../helpers/frame-clock'
+import { FakeVideoClock } from '@player/__tests__/helpers/frame-clock'
 
 const on = (patch: Partial<FilterSettings> = {}): FilterSettings => ({
   ...DEFAULT_FILTER_SETTINGS,

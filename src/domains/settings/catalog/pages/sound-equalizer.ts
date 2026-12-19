@@ -18,8 +18,8 @@ import {
   IconMoon,
   IconWaveSine,
 } from '@tabler/icons-react'
-import { option, range, select, toggle } from '../build'
-import type { Setting, SettingsBlock } from '../types'
+import { option, range, select, toggle } from '@settings/catalog/build'
+import type { Setting, SettingsBlock } from '@settings/catalog/types'
 
 const decibels = range({ min: -EQ_RANGE_DB, max: EQ_RANGE_DB }, 'dB', 1)
 

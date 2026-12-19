@@ -9,9 +9,9 @@ import {
   m,
   mount,
   resetChapterScriptEachTest,
-} from '../helpers/manga-chapter-script'
+} from '@player/__tests__/helpers/manga-chapter-script'
 
-await vi.hoisted(() => import('../helpers/manga-chapter-script'))
+await vi.hoisted(() => import('@player/__tests__/helpers/manga-chapter-script'))
 
 await import('@manga/components/manga-chapter-list/script')
 

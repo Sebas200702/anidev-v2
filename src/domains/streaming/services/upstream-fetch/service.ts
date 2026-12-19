@@ -28,7 +28,7 @@ import { ErrorCodes } from '@shared/errors/codes'
 import { assertValidRangeHeader } from '@media/services/media-fetch'
 import { fetchFollowingSafeRedirects } from '@media/services/media-fetch/redirects'
 import { pinnedFetch } from './pinned-fetch'
-import { buildProxyUrl } from '../../crypto'
+import { buildProxyUrl } from '@streaming/crypto'
 import {
   PROXY_A_URL,
   PROXY_B_URL,
@@ -38,13 +38,16 @@ import {
   UPSTREAM_LEARNED_PROFILE_MAX,
   UPSTREAM_LEARNED_PROFILE_TTL_MS,
   UPSTREAM_REFERER_CANDIDATES,
-} from '../../constants'
-import { assertUpstreamHostAllowed, getUpstreamHeaders } from '../../hosts'
-import { streamSubtitleUnavailable, streamUpstreamError } from '../../errors'
+} from '@streaming/constants'
+import { assertUpstreamHostAllowed, getUpstreamHeaders } from '@streaming/hosts'
+import {
+  streamSubtitleUnavailable,
+  streamUpstreamError,
+} from '@streaming/errors'
 import type {
   UpstreamHeaders,
   UpstreamTarget,
-} from '../../types/streaming-types'
+} from '@streaming/types/streaming-types'
 
 const PROXY_HOSTS = new Set(['s1.keeply.top', 's2.keeply.top'])
 

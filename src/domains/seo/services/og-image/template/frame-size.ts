@@ -6,7 +6,7 @@
  * people photos 3:4, songs, logos and the brand lockup square. Sizes are
  * outer (border included); the text column takes the rest of the width.
  */
-import type { OgShape } from '../types'
+import type { OgShape } from '@seo/services/og-image/types'
 
 /** Border of the art frame (`border-2` at the card's scale). */
 export const OG_FRAME_BORDER = 3

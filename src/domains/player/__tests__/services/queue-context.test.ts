@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { MediaItem } from '@player/types'
-import { run, currentOf, makeItem } from '../helpers/queue'
+import { run, currentOf, makeItem } from '@player/__tests__/helpers/queue'
 
 const transition = { crossfadeSeconds: 0, autoAdvance: true }
 const episode = (

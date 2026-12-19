@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import type { EnhanceStats } from '@player/services/enhance'
-import { EnhanceOverlays } from '../../components/EnhanceHost/EnhanceOverlays'
+import { EnhanceOverlays } from '@player/components/EnhanceHost/EnhanceOverlays'
 
 const stats: EnhanceStats = {
   fps: 23.6,

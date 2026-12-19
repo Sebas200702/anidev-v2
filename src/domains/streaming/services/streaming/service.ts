@@ -38,34 +38,34 @@
 import { env } from '@config/env'
 import { DomainError, ValidationError } from '@shared/errors/app-error'
 import { ErrorCodes } from '@shared/errors/codes'
-import { STREAM_KINDS, STREAM_MAX_MANIFEST_BYTES } from '../../constants'
-import { SOURCE_REF_PATTERN } from '../../source-ref'
+import { STREAM_KINDS, STREAM_MAX_MANIFEST_BYTES } from '@streaming/constants'
+import { SOURCE_REF_PATTERN } from '@streaming/source-ref'
 import {
   assertUpstreamHostAllowed,
   isUpstreamHostAllowed,
   mergeRowHeaders,
-} from '../../hosts'
-import { resolveSourceLanguageMetadata } from '../../languages'
+} from '@streaming/hosts'
+import { resolveSourceLanguageMetadata } from '@streaming/languages'
 import {
   classifyStreamKind,
   normalizeToWebVtt,
   rewritePlaylist,
-} from '../../playlist'
-import { resolveProviderStrategy, resolveSealedUrl } from '../../providers'
+} from '@streaming/playlist'
+import { resolveProviderStrategy, resolveSealedUrl } from '@streaming/providers'
 import {
   type EpisodeSourceRow,
   episodeSourceRepository,
-} from '../../repositories/episode-source'
-import { mintStoryboardUrl, verifyStreamSignature } from '../../signing'
-import { streamNotConfigured, streamSourceNotFound } from '../../errors'
+} from '@streaming/repositories/episode-source'
+import { mintStoryboardUrl, verifyStreamSignature } from '@streaming/signing'
+import { streamNotConfigured, streamSourceNotFound } from '@streaming/errors'
 import type {
   EpisodePlayback,
   EpisodePlaybackSource,
   StreamPathParts,
   StreamProxyKind,
-} from '../../types/streaming-types'
-import { getFailureCounts } from '../../cache/source-health'
-import { fetchUpstreamStream } from '../upstream-fetch'
+} from '@streaming/types/streaming-types'
+import { getFailureCounts } from '@streaming/cache/source-health'
+import { fetchUpstreamStream } from '@streaming/services/upstream-fetch'
 import { cacheControlFor } from './cache-control'
 import { FULL_VARIANT_SEGMENT } from './constants'
 import { verifyFullStreamSignature } from './full-variant'

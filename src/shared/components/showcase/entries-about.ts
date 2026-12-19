@@ -14,7 +14,7 @@ import {
   ABOUT_SOURCES,
   buildAboutStats,
 } from '@components/about'
-import AboutFeatureDemo from '../about/showcase-demo.astro'
+import AboutFeatureDemo from '@components/about/showcase-demo.astro'
 import { SHOWCASE_SAMPLE_IMAGE } from './constants'
 import { aboutMockShowcaseEntries } from './entries-about-mocks'
 import type { ShowcaseEntry } from './types'

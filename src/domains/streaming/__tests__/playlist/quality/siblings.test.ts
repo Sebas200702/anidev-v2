@@ -4,7 +4,7 @@
  * @module domains/streaming/__tests__/playlist/quality/siblings
  */
 import { describe, expect, it } from 'vitest'
-import { planSiblings } from '../../../playlist/quality'
+import { planSiblings } from '@streaming/playlist/quality'
 
 const urls = (url: string, provider = 'direct') =>
   planSiblings(url, provider)?.candidates.map((candidate) => candidate.url)

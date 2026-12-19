@@ -17,7 +17,10 @@ import {
   migrateLegacyProgress,
   scopedKeyPrefix,
 } from '@player/utils/storage-scope'
-import { PROGRESS_META_PREFIX, PROGRESS_STORAGE_PREFIX } from '../constants'
+import {
+  PROGRESS_META_PREFIX,
+  PROGRESS_STORAGE_PREFIX,
+} from '@player/engines/manga/constants'
 import type { MangaProgressSync } from './sync'
 import type { MangaProgressMeta, MangaProgressRecord } from './types'
 

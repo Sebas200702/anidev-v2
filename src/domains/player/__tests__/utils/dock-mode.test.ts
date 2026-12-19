@@ -6,7 +6,7 @@
 import { formatClock, formatDuration } from '@player/utils/format-time'
 import { resolveDockMode } from '@player/utils/dock-mode'
 import { describe, expect, it } from 'vitest'
-import { makeItem } from '../helpers/queue'
+import { makeItem } from '@player/__tests__/helpers/queue'
 
 const playing = makeItem('a')
 const other = makeItem('b')

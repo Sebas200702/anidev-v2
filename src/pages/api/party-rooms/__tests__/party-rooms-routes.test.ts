@@ -33,17 +33,17 @@ vi.mock('@party/services/command', () => ({
 vi.mock('@party/events', () => ({ createPartyEventStream: m.stream }))
 
 const routes = {
-  index: await import('../index'),
-  time: await import('../time'),
-  room: await import('../[code]/index'),
-  join: await import('../[code]/join'),
-  leave: await import('../[code]/leave'),
-  heartbeat: await import('../[code]/heartbeat'),
-  close: await import('../[code]/close'),
-  members: await import('../[code]/members/index'),
-  member: await import('../[code]/members/[userId]'),
-  events: await import('../[code]/events'),
-  commands: await import('../[code]/commands'),
+  index: await import('@/pages/api/party-rooms/index'),
+  time: await import('@/pages/api/party-rooms/time'),
+  room: await import('@/pages/api/party-rooms/[code]/index'),
+  join: await import('@/pages/api/party-rooms/[code]/join'),
+  leave: await import('@/pages/api/party-rooms/[code]/leave'),
+  heartbeat: await import('@/pages/api/party-rooms/[code]/heartbeat'),
+  close: await import('@/pages/api/party-rooms/[code]/close'),
+  members: await import('@/pages/api/party-rooms/[code]/members/index'),
+  member: await import('@/pages/api/party-rooms/[code]/members/[userId]'),
+  events: await import('@/pages/api/party-rooms/[code]/events'),
+  commands: await import('@/pages/api/party-rooms/[code]/commands'),
 }
 
 type RouteFn = (ctx: unknown) => Promise<Response>

@@ -15,9 +15,9 @@ import {
   IconRepeat,
   IconWand,
 } from '@tabler/icons-react'
-import { option, segments, select, toggle } from '../build'
+import { option, segments, select, toggle } from '@settings/catalog/build'
 import type { IconComponent } from '@components/icon'
-import type { Setting, SettingsPage } from '../types'
+import type { Setting, SettingsPage } from '@settings/catalog/types'
 
 const { video, enhance } = DEFAULT_PREFS
 

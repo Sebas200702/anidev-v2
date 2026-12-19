@@ -8,7 +8,7 @@
  */
 import { IconAlertTriangle, type Icon } from '@tabler/icons-react'
 import type { ReactNode } from 'react'
-import { GroupKicker } from '../GroupKicker'
+import { GroupKicker } from '@player/components/SettingsAside/GroupKicker'
 
 export function OptionGroup({
   title,

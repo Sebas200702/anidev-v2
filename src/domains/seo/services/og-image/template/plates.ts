@@ -13,7 +13,7 @@ import mangaCover from '@/assets/og/placeholders/manga-cover.svg?raw'
 import musicCover from '@/assets/og/placeholders/music-cover.svg?raw'
 import staffPhoto from '@/assets/og/placeholders/staff-photo.svg?raw'
 import studioLogo from '@/assets/og/placeholders/studio-logo.svg?raw'
-import type { OgCard } from '../types'
+import type { OgCard } from '@seo/services/og-image/types'
 
 const toDataUri = (svg: string): string =>
   `data:image/svg+xml;base64,${Buffer.from(svg).toString('base64')}`

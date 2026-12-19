@@ -3,7 +3,7 @@
  *
  * @module domains/manga/services/manga-chapters/types
  */
-import type { MangaLanguageCount } from '../../repositories/manga-chapter'
+import type { MangaLanguageCount } from '@manga/repositories/manga-chapter'
 
 /** One readable chapter; provider refs and ids stay server-side. */
 export interface MangaChapterItem {

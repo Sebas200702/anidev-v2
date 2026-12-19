@@ -20,7 +20,10 @@ import {
   IconTextCaption,
   IconVolume,
 } from '@tabler/icons-react'
-import { SettingsOption, SettingsRow } from '../pieces'
+import {
+  SettingsOption,
+  SettingsRow,
+} from '@player/components/SettingsAside/pieces'
 import { heightLabel } from './labels'
 import { OptionGroup } from './OptionGroup'
 

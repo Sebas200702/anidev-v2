@@ -3,7 +3,7 @@
  *
  * @module domains/streaming/cache/episode-playback/types
  */
-import type { UpstreamHeaders } from '../../types/streaming-types'
+import type { UpstreamHeaders } from '@streaming/types/streaming-types'
 
 /** One resolved source as the scraper returned it, keyed by its ref. */
 interface CachedSource {

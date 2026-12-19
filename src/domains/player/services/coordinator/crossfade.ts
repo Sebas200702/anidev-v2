@@ -10,7 +10,7 @@
  * {@link Crossfader.retire} for the engine that faded out.
  */
 import type { MediaEngine, MediaItem } from '@player/types'
-import type { EngineRegistry } from '../engine-registry'
+import type { EngineRegistry } from '@player/services/engine-registry'
 import { fitFadeSeconds } from './preload'
 
 /** Collaborators of {@link createCrossfader}. */

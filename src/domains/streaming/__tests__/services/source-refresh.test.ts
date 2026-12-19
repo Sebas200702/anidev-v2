@@ -20,14 +20,14 @@ const {
   setEpisodePlayback: vi.fn(),
   getCachedEpisodePlayback: vi.fn(),
 }))
-vi.mock('../../cache/episode-playback', () => ({
+vi.mock('@streaming/cache/episode-playback', () => ({
   setEpisodePlayback,
   getCachedEpisodePlayback,
 }))
-vi.mock('../../services/provider-client', () => ({
+vi.mock('@streaming/services/provider-client', () => ({
   providerClient: { requestEpisodeResolve },
 }))
-vi.mock('../../cache/source-refresh-state', () => ({
+vi.mock('@streaming/cache/source-refresh-state', () => ({
   markPlaybackPending,
   clearPlaybackPending,
   claimRefreshCooldown,
@@ -35,7 +35,7 @@ vi.mock('../../cache/source-refresh-state', () => ({
 }))
 
 const { sourceRefresher, resetSourceRefresher, isPlaybackPending } =
-  await import('../../services/source-refresh')
+  await import('@streaming/services/source-refresh')
 
 const target = { malId: 5114, episodeNumber: 7, episodeId: 42 }
 

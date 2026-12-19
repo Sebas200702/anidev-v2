@@ -3,7 +3,7 @@
  *
  * @module domains/player/filters/webgpu/hook-pipelines
  */
-import { type HookPass, hookToWgsl } from '../anime4k'
+import { type HookPass, hookToWgsl } from '@player/filters/anime4k'
 import {
   type GpuDevice,
   type GpuHandle,

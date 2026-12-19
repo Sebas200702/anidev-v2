@@ -2,8 +2,8 @@ import { describe, expect, it, vi } from 'vitest'
 import { fetchMalList } from '@user/services/list-import/mal-client'
 import { ImportUserNotFoundError } from '@user/errors'
 import { InfraError } from '@shared/errors/infra-error'
-import { BASE, item, page } from '../../helpers/mal-fixtures'
-import { installFetchMock } from '../../helpers/fetch-mock'
+import { BASE, item, page } from '@user/__tests__/helpers/mal-fixtures'
+import { installFetchMock } from '@user/__tests__/helpers/fetch-mock'
 
 const fetchMock = installFetchMock()
 

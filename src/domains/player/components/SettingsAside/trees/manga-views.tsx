@@ -17,7 +17,7 @@ import {
 } from '@player/components/MangaDockBar/constants'
 import { ReaderSection } from '@player/components/PrefsPanel/ReaderSection'
 import type { ReadingDirection, ReadingMode } from '@player/engines/manga'
-import { SettingsOption } from '../pieces'
+import { SettingsOption } from '@player/components/SettingsAside/pieces'
 import type { MangaSettingsInput } from './manga-types'
 import { OptionGroup } from './OptionGroup'
 

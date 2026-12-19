@@ -4,8 +4,8 @@
  * @module shared/components/faq-list/json-ld
  * @see https://developers.google.com/search/docs/appearance/structured-data/faqpage
  */
-import { parseInline } from '../prose/inline'
-import type { ContentSection } from '../prose/types'
+import { parseInline } from '@components/prose/inline'
+import type { ContentSection } from '@components/prose/types'
 
 /** Plain text of a string with inline markup (links keep their label). */
 const plain = (text: string): string =>

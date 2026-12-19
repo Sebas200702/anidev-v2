@@ -32,10 +32,10 @@ vi.mock('@producer/services/producer-works', () => ({
   producerWorksService: { getAnime: m.getAnime, getManga: m.getManga },
 }))
 
-const { GET: listRoute } = await import('../index')
-const { GET: detailRoute } = await import('../[malId]/index')
-const { GET: animeRoute } = await import('../[malId]/anime')
-const { GET: mangaRoute } = await import('../[malId]/manga')
+const { GET: listRoute } = await import('@/pages/api/producers/index')
+const { GET: detailRoute } = await import('@/pages/api/producers/[malId]/index')
+const { GET: animeRoute } = await import('@/pages/api/producers/[malId]/anime')
+const { GET: mangaRoute } = await import('@/pages/api/producers/[malId]/manga')
 const { DomainError } = await import('@shared/errors/app-error')
 
 const call = (

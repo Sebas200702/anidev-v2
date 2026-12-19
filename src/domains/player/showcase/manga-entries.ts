@@ -12,7 +12,7 @@ import MangaReaderPartsShowcase from '@player/components/MangaReader/MangaReader
 import MiniMangaShowcase from '@player/components/MiniPlayer/MiniMangaShowcase.astro'
 import PlayerDock from '@player/components/PlayerDock/PlayerDock.astro'
 import type { ShowcaseEntry } from '@components/showcase'
-import { mangaBarFixture, mangaItemFixture } from '../fixtures'
+import { mangaBarFixture, mangaItemFixture } from '@player/fixtures'
 import {
   textControl,
   numberControl,

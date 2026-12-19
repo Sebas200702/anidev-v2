@@ -5,7 +5,7 @@
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createVideoPreview } from '@player/engines/episode/previews'
-import { createFakeHls, FakeVideo } from '../../helpers/video'
+import { createFakeHls, FakeVideo } from '@player/__tests__/helpers/video'
 
 const flush = () => vi.advanceTimersByTimeAsync(0)
 

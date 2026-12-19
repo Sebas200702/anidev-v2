@@ -27,8 +27,14 @@ import {
   IconPageBreak,
   IconSun,
 } from '@tabler/icons-react'
-import { option, range, segments, select, toggle } from '../build'
-import type { Setting, SettingsPage } from '../types'
+import {
+  option,
+  range,
+  segments,
+  select,
+  toggle,
+} from '@settings/catalog/build'
+import type { Setting, SettingsPage } from '@settings/catalog/types'
 
 /** The layout is stored whole, so each half brings the other. */
 const READING = { mode: 'single', direction: 'rtl' }

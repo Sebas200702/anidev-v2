@@ -16,7 +16,7 @@ const envMock = vi.hoisted(() => ({
 vi.mock('@config/env', () => ({ env: envMock.env }))
 
 const { mangaProviderClient } = await import(
-  '../../services/manga-provider-client'
+  '@manga/services/manga-provider-client'
 )
 
 const fetchMock = vi.fn()

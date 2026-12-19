@@ -8,7 +8,7 @@
  * text column always sits on near-solid dark.
  */
 import { OG_COLORS, OG_HATCH_DATA_URI, OG_SIZE } from '@seo/constants/og-image'
-import type { OgCard } from '../types'
+import type { OgCard } from '@seo/services/og-image/types'
 import { abs, img, type OgElement } from './h'
 
 const { width: W, height: H } = OG_SIZE

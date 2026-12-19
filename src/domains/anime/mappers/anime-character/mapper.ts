@@ -4,7 +4,7 @@
  * @module domains/anime/mappers/anime-character/mapper
  */
 import type { AnimeCharacter, CharacterVoiceActorDB } from '@anime/types'
-import { config } from '@/config'
+import { config } from '@config'
 import { buildMediaUrl } from '@media/mappers/media-url'
 import { buildCharacterHref, buildPersonHref } from '@people/utils/people-href'
 import { logger } from '@utils/logger-util'

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { fetchAniListList } from '@user/services/list-import/anilist-client'
-import { entry, reply } from '../../helpers/anilist-fixtures'
-import { installFetchMock } from '../../helpers/fetch-mock'
+import { entry, reply } from '@user/__tests__/helpers/anilist-fixtures'
+import { installFetchMock } from '@user/__tests__/helpers/fetch-mock'
 
 const fetchMock = installFetchMock()
 

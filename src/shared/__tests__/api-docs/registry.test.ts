@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { API_REGISTRY } from '../../../pages/_docs-registry'
+import { API_REGISTRY } from '@/pages/_docs-registry'
 
 const apiDir = join(process.cwd(), 'src/pages/api')
 

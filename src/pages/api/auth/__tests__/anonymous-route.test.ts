@@ -15,7 +15,7 @@ vi.mock('@lib/auth/server', () => ({
   auth: { api: { signInAnonymous } },
 }))
 
-const { POST } = await import('../anonymous')
+const { POST } = await import('@/pages/api/auth/anonymous')
 
 type RouteFn = (ctx: unknown) => Promise<Response>
 

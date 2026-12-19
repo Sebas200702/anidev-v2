@@ -7,7 +7,7 @@
  * re-encoded the original is served, so a page never fails because of it.
  */
 import { optimizeImageBuffer } from '@media/utils/image/optimize-util'
-import type { CachedMangaImage } from '../../cache/manga-image-cache'
+import type { CachedMangaImage } from '@manga/cache/manga-image-cache'
 
 /** Wide enough for a phone screen at 2x of a page. */
 export const LIGHT_WIDTH = 960

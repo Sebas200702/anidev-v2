@@ -7,7 +7,7 @@
  */
 import { TrailerDockBar } from '@player/components/TrailerDockBar/TrailerDockBar'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { mount } from '../helpers/mount'
+import { mount } from '@player/__tests__/helpers/mount'
 
 const m = vi.hoisted(() => ({
   item: undefined as unknown,

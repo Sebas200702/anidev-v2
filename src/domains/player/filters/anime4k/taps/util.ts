@@ -7,7 +7,7 @@
  * of a texel and `go_1` the negative one. Reading each texel once into a
  * local gives the same result with half the fetches.
  */
-import type { HookPass } from '../types'
+import type { HookPass } from '@player/filters/anime4k/types'
 
 /** `#define go_0(x, y) (max((T_texOff(vec2(x, y))), 0.0))` and its variants. */
 const ACCESSOR =

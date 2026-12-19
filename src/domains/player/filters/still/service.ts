@@ -3,11 +3,11 @@
  *
  * @module domains/player/filters/still/service
  */
-import { planStillOutput } from '../output-size'
-import { buildPasses, passesKey } from '../pipeline'
-import { sourceSize } from '../source'
-import type { StillCache } from '../still-cache'
-import type { FilterBackend, FilterSettings } from '../types'
+import { planStillOutput } from '@player/filters/output-size'
+import { buildPasses, passesKey } from '@player/filters/pipeline'
+import { sourceSize } from '@player/filters/source'
+import type { StillCache } from '@player/filters/still-cache'
+import type { FilterBackend, FilterSettings } from '@player/filters/types'
 
 /** Inputs of `enhanceStill`. */
 export interface StillInput<T> {

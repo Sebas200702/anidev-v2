@@ -4,13 +4,16 @@
  *
  * @module domains/player/engines/episode/switch/pick-language
  */
-import type { EpisodeContext } from '../context'
-import { activeSubtitleLabel } from '../finish-open'
-import { languageKey } from '../languages'
-import { writeLanguagePref } from '../language-pref'
-import { publishSelection, subtitlesOf } from '../selection'
-import { patchSession } from '../session'
-import { syncSubtitleTracks } from '../video'
+import type { EpisodeContext } from '@player/engines/episode/context'
+import { activeSubtitleLabel } from '@player/engines/episode/finish-open'
+import { languageKey } from '@player/engines/episode/languages'
+import { writeLanguagePref } from '@player/engines/episode/language-pref'
+import {
+  publishSelection,
+  subtitlesOf,
+} from '@player/engines/episode/selection'
+import { patchSession } from '@player/engines/episode/session'
+import { syncSubtitleTracks } from '@player/engines/episode/video'
 import type { SourceSwitcher } from './switch-source'
 
 /** Remembers the chosen language (and subtitle state) for this anime. */

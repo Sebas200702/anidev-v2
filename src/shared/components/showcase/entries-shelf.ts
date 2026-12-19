@@ -3,8 +3,8 @@
  *
  * @module shared/components/showcase/entries-shelf
  */
-import ShelfRailDemo from '../shelf-rail/showcase-demo.astro'
-import { SHELF_RAIL_COLUMNS } from '../shelf-rail/constants'
+import ShelfRailDemo from '@components/shelf-rail/showcase-demo.astro'
+import { SHELF_RAIL_COLUMNS } from '@components/shelf-rail/constants'
 import type { ShowcaseEntry } from './types'
 
 /** The titled horizontal rail of cards behind every home shelf. */

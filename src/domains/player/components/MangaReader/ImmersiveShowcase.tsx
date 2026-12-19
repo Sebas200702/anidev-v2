@@ -5,7 +5,7 @@
  * @module domains/player/components/MangaReader/ImmersiveShowcase
  */
 import type { ReadingDirection } from '@player/engines/manga'
-import { mangaPagesFixture } from '../../fixtures'
+import { mangaPagesFixture } from '@player/fixtures'
 import { ImmersiveBottomBar } from './ImmersiveBottomBar'
 import { ImmersiveTopBar } from './ImmersiveTopBar'
 import { ThumbnailTray } from './ThumbnailTray'

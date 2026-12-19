@@ -3,7 +3,7 @@
  *
  * @module domains/seo/services/og-image/loaders/types
  */
-import type { OgShape, OgSong, OgStat } from '../types'
+import type { OgShape, OgSong, OgStat } from '@seo/services/og-image/types'
 
 export interface OgSource {
   title: string

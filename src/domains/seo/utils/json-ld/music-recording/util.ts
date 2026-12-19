@@ -8,7 +8,7 @@ import {
   type JsonLdLink,
   type JsonLdNode,
   pruneJsonLd,
-} from '../shared'
+} from '@seo/utils/json-ld/shared'
 
 /** Input of {@link buildMusicRecordingJsonLd}. */
 export interface MusicRecordingJsonLdInput {

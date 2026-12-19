@@ -10,7 +10,7 @@
  * the scrolling results list). It is placed under its button, or above it
  * near the bottom of the screen, just before it opens.
  */
-import { make } from '../dom'
+import { make } from '@components/quick-search/dom'
 import {
   STORE_ICONS,
   STORE_MENU_DOTS_PATH,

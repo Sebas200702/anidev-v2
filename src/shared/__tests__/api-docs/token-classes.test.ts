@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { tokenizeJson } from '../../content/api-docs/json-tokens'
-import { coalesceTokens } from '../../components/api-docs/token-classes'
+import { tokenizeJson } from '@shared/content/api-docs/json-tokens'
+import { coalesceTokens } from '@components/api-docs/token-classes'
 
 describe('coalesceTokens', () => {
   it('merges classless neighbours and keeps the text lossless', () => {

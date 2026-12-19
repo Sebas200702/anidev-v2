@@ -7,7 +7,7 @@
 import { useQueueActions } from '@player/components/QueueColumn/use-queue-actions'
 import { act } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { renderHook } from '../helpers/render-hook'
+import { renderHook } from '@player/__tests__/helpers/render-hook'
 
 const m = vi.hoisted(() => ({
   dispatch: vi.fn(),

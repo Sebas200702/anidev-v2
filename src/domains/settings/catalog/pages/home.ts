@@ -19,8 +19,8 @@ import {
   IconSparkles,
 } from '@tabler/icons-react'
 import { HOME_SECTION_KEYS } from '@utils/home-sections'
-import { option, order, select } from '../build'
-import type { SettingsPage } from '../types'
+import { option, order, select } from '@settings/catalog/build'
+import type { SettingsPage } from '@settings/catalog/types'
 
 /** The sections of the home, in the order they have by default. */
 export const HOME_SECTION_OPTIONS = [

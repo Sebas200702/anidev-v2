@@ -3,8 +3,8 @@
  *
  * @module shared/components/showcase/entries-media
  */
-import ImageViewerDemo from '../image-viewer/showcase-demo.astro'
-import Overlay from '../overlay/overlay.astro'
+import ImageViewerDemo from '@components/image-viewer/showcase-demo.astro'
+import Overlay from '@components/overlay/overlay.astro'
 import { pictureShowcaseEntries } from './entries-picture'
 import { SHOWCASE_SAMPLE_IMAGE } from './constants'
 import type { ShowcaseEntry } from './types'

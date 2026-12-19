@@ -18,12 +18,12 @@ import {
   getCachedMangaPageList,
   setCachedMangaPageList,
   type MangaPageList,
-} from '../../cache/manga-page-list'
+} from '@manga/cache/manga-page-list'
 import {
   MANGA_IMAGE_PROXY_PATH,
   mintMangaImageToken,
-} from '../manga-image-token'
-import { mangaPagesService } from '../manga-pages'
+} from '@manga/services/manga-image-token'
+import { mangaPagesService } from '@manga/services/manga-pages'
 
 const coverUrl = (malId: number): string =>
   buildMediaUrl({

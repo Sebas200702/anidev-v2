@@ -6,7 +6,7 @@
  */
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import type { Pool as PoolType } from 'pg'
-import { SEED_ANIME_MAL_ID } from '../../../../../e2e/fixtures/seed-data'
+import { SEED_ANIME_MAL_ID } from '@e2e/fixtures/seed-data'
 
 const enabled = !!process.env.RUN_DB_TESTS
 const TEST_USER = 'test-list-import-user'

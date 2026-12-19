@@ -3,9 +3,9 @@
  *
  * @module domains/player/filters/enhancer/types
  */
-import type { FrameClock } from '../frame-loop'
-import type { FrameMonitorOptions } from '../frame-monitor'
-import type { FilterBackend, FilterSettings } from '../types'
+import type { FrameClock } from '@player/filters/frame-loop'
+import type { FrameMonitorOptions } from '@player/filters/frame-monitor'
+import type { FilterBackend, FilterSettings } from '@player/filters/types'
 
 /** Options of `createVideoEnhancer`. */
 export interface VideoEnhancerOptions {

@@ -4,7 +4,7 @@ import {
   MENU_CLASS,
   QUIET_CLASS,
   TICKET_CLASS,
-} from '../../components/TicketMenu/styles'
+} from '@player/components/TicketMenu/styles'
 
 const read = (path: string) =>
   readFileSync(new URL(`../../components/${path}`, import.meta.url), 'utf8')

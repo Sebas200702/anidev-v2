@@ -38,10 +38,10 @@ describe.skipIf(!enabled)('public playlist API (real database)', () => {
   const stamp = Date.now()
   const owner = `pl-auth-owner-${stamp}`
   const viewer = `pl-auth-viewer-${stamp}`
-  let collection: typeof import('../playlists/index')
-  let item: typeof import('../playlists/[playlistId]/index')
-  let like: typeof import('../playlists/[playlistId]/like')
-  let ownerList: typeof import('../user/playlists/index')
+  let collection: typeof import('@/pages/api/playlists/index')
+  let item: typeof import('@/pages/api/playlists/[playlistId]/index')
+  let like: typeof import('@/pages/api/playlists/[playlistId]/like')
+  let ownerList: typeof import('@/pages/api/user/playlists/index')
   let db: typeof import('@db/client')['db']
   let ids: { private: number; unlisted: number; published: number }
   const tag = `zq${stamp}`
@@ -53,10 +53,10 @@ describe.skipIf(!enabled)('public playlist API (real database)', () => {
     const { user } = await import('@db/schemas/auth-schema')
     const repo = (await import('@user/repositories/playlist'))
       .playlistRepository
-    collection = await import('../playlists/index')
-    item = await import('../playlists/[playlistId]/index')
-    like = await import('../playlists/[playlistId]/like')
-    ownerList = await import('../user/playlists/index')
+    collection = await import('@/pages/api/playlists/index')
+    item = await import('@/pages/api/playlists/[playlistId]/index')
+    like = await import('@/pages/api/playlists/[playlistId]/like')
+    ownerList = await import('@/pages/api/user/playlists/index')
     for (const id of [owner, viewer])
       await db.insert(user).values({
         id,

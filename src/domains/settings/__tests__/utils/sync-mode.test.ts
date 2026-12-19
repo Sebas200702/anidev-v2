@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { installEnumerableStorage } from '../support/enumerable-storage'
+import { installEnumerableStorage } from '@settings/__tests__/support/enumerable-storage'
 import { SYNC_MODE_KEY } from '@settings/constants'
 import { isAccountSyncOn } from '@settings/utils/sync-mode'
 

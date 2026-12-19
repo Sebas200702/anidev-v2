@@ -8,7 +8,7 @@
  * Presentational; it reports the requested page through `onSeek`.
  */
 import type { ReadingDirection } from '@player/engines/manga'
-import { clamp01, pageSliderProps } from '../shared/page-slider'
+import { clamp01, pageSliderProps } from '@player/components/shared/page-slider'
 import { useRef } from 'react'
 
 /** Props of {@link PageTrack}. */

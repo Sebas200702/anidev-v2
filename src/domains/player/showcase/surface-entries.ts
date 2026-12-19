@@ -7,7 +7,7 @@ import MobileBarShowcase from '@player/components/MobileBar/MobileBarShowcase.as
 import QueueDrawerShowcase from '@player/components/QueueDrawer/QueueDrawerShowcase.astro'
 import QueueAddPickerShowcase from '@player/components/QueueAddPicker/QueueAddPickerShowcase.astro'
 import type { ShowcaseEntry } from '@components/showcase'
-import { musicItemFixture, queueRowsFixture } from '../fixtures'
+import { musicItemFixture, queueRowsFixture } from '@player/fixtures'
 import {
   textControl,
   numberControl,

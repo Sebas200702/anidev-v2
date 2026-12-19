@@ -12,8 +12,11 @@
  */
 import { sharp } from '@media/utils/sharp'
 import { logger } from '@utils/logger-util'
-import type { OgShape } from '../types'
-import { OG_FRAME_BORDER, OG_FRAME_SIZE } from '../template/frame-size'
+import type { OgShape } from '@seo/services/og-image/types'
+import {
+  OG_FRAME_BORDER,
+  OG_FRAME_SIZE,
+} from '@seo/services/og-image/template/frame-size'
 import { optimizeSemantic, toSemanticPath } from './source'
 
 export { loadOgAvatars } from './avatars'

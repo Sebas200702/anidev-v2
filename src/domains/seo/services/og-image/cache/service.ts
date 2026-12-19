@@ -17,10 +17,18 @@ import { OG_SECTION_LABELS, OG_TEMPLATE_VERSION } from '@seo/constants/og-image'
 import type { OgImageTarget } from '@seo/utils/og-image/params'
 import { getOgTabLabel } from '@seo/utils/og-image/tab-label'
 import { logger } from '@utils/logger-util'
-import { loadOgExtraSource, loadOgSource } from '../loaders'
-import { loadOgArt, loadOgAvatars, loadOgBanner } from '../poster'
-import { renderOgImage } from '../render'
-import type { OgCard, OgExtra, OgImageHooks } from '../types'
+import { loadOgExtraSource, loadOgSource } from '@seo/services/og-image/loaders'
+import {
+  loadOgArt,
+  loadOgAvatars,
+  loadOgBanner,
+} from '@seo/services/og-image/poster'
+import { renderOgImage } from '@seo/services/og-image/render'
+import type {
+  OgCard,
+  OgExtra,
+  OgImageHooks,
+} from '@seo/services/og-image/types'
 import { DEFAULT_OG_CARD } from './default-card'
 
 const CACHE_OPTIONS = { width: 1200, quality: 100 } as const

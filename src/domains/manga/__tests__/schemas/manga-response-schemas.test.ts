@@ -9,7 +9,7 @@ import { mangaListResponseSchema } from '@manga/schemas/manga-schema'
 import {
   mangaCardFixture,
   mangaDetailsFixture,
-} from '../fixtures/manga-response-fixtures'
+} from '@manga/__tests__/fixtures/manga-response-fixtures'
 
 const envelope = (data: unknown) => ({ data, status: 200 })
 

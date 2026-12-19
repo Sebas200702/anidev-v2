@@ -27,8 +27,8 @@ const {
   verifyStreamSignature,
   mintStreamUrl,
   mintSubtitleUrl,
-} = await import('../../signing')
-const { unseal } = await import('../../crypto')
+} = await import('@streaming/signing')
+const { unseal } = await import('@streaming/crypto')
 
 /** Catches a sync throw and returns its stable error code ('DID_NOT_THROW' when none). */
 const thrownCode = (fn: () => void): string => {

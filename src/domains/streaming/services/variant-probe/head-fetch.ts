@@ -4,9 +4,9 @@
  * @module domains/streaming/services/variant-probe/head-fetch
  */
 import { fetchFollowingSafeRedirects } from '@media/services/media-fetch/redirects'
-import { STREAM_USER_AGENT } from '../../constants'
-import type { UpstreamHeaders } from '../../types/streaming-types'
-import { pinnedFetch } from '../upstream-fetch/pinned-fetch'
+import { STREAM_USER_AGENT } from '@streaming/constants'
+import type { UpstreamHeaders } from '@streaming/types/streaming-types'
+import { pinnedFetch } from '@streaming/services/upstream-fetch/pinned-fetch'
 import { VARIANT_PROBE_TIMEOUT_MS } from './constants'
 import type { HeadFetch } from './types'
 

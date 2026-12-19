@@ -30,7 +30,7 @@ vi.mock('@utils/logger-util', () => ({
   logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn(), debug: vi.fn() },
 }))
 
-import { onRequest } from '../auth-middleware'
+import { onRequest } from '@middleware/auth-middleware'
 
 type Middleware = (ctx: unknown, next: () => unknown) => Promise<unknown>
 

@@ -3,7 +3,7 @@ import {
   buildRequestPath,
   buildRequestUrl,
   buildSamples,
-} from '../../content/api-docs/samples'
+} from '@shared/content/api-docs/samples'
 
 describe('buildRequestPath', () => {
   it('fills path params and encodes them', () => {

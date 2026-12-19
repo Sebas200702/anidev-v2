@@ -8,7 +8,7 @@ import { createSnapshot } from '@player/services/persistence/snapshot'
 import { startPlayerPersistence } from '@player/stores/use-player-store/persist'
 import { createPlayerStore } from '@player/stores/use-player-store/store'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { queueOf } from '../helpers/queue'
+import { queueOf } from '@player/__tests__/helpers/queue'
 
 const account = vi.hoisted(() => ({
   fetchAccountQueue: vi.fn(),

@@ -14,8 +14,8 @@
  * and therefore always unseal via {@linkcode resolveSealedUrl}, regardless of
  * the source provider.
  */
-import { unseal } from '../crypto'
-import { streamSourceInvalid } from '../errors'
+import { unseal } from '@streaming/crypto'
+import { streamSourceInvalid } from '@streaming/errors'
 
 export interface StreamProviderStrategy {
   /** Strategy identifier for diagnostics and testing. */

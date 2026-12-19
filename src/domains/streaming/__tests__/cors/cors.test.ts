@@ -4,7 +4,7 @@
  * @module domains/streaming/__tests__/cors/cors
  */
 import { describe, expect, it } from 'vitest'
-import { createStreamPreflightResponse, withStreamCors } from '../../cors'
+import { createStreamPreflightResponse, withStreamCors } from '@streaming/cors'
 
 describe('withStreamCors', () => {
   it('opens reads to any origin without credentials', () => {

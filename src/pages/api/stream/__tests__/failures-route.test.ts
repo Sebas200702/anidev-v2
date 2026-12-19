@@ -22,20 +22,18 @@ const { recordSourceFailure, recordReportedFailure, handleStreamRequest } =
     recordReportedFailure: vi.fn(),
     handleStreamRequest: vi.fn(),
   }))
-vi.mock('../../../../domains/streaming/services/source-health', () => ({
+vi.mock('@streaming/services/source-health', () => ({
   recordSourceFailure,
   recordReportedFailure,
 }))
-vi.mock('../../../../domains/streaming/services/streaming', () => ({
+vi.mock('@streaming/services/streaming', () => ({
   streamingService: { handleStreamRequest },
 }))
 
-const { POST } = await import('../failures')
-const { GET } = await import('../[...path]')
-const { signStreamSource } = await import(
-  '../../../../domains/streaming/signing'
-)
-const { resolveRateLimit } = await import('../../../../middleware/rate-limit')
+const { POST } = await import('@/pages/api/stream/failures')
+const { GET } = await import('@/pages/api/stream/[...path]')
+const { signStreamSource } = await import('@streaming/signing')
+const { resolveRateLimit } = await import('@middleware/rate-limit')
 
 type RouteFn = (ctx: unknown) => Promise<Response>
 

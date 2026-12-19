@@ -3,8 +3,8 @@
  *
  * @module shared/components/showcase/entries-continue
  */
-import ContinueCard from '../continue-card/continue-card.astro'
-import ProgressBar from '../progress-bar/progress-bar.astro'
+import ContinueCard from '@components/continue-card/continue-card.astro'
+import ProgressBar from '@components/progress-bar/progress-bar.astro'
 import type { ShowcaseEntry } from './types'
 
 /** The thin progress bar and the "pick up where you stopped" card. */

@@ -10,8 +10,8 @@ import { createInitialState } from '@player/stores/use-player-store/initial'
 import { playerStore } from '@player/stores/use-player-store/store'
 import type { MediaEngine, MediaItem } from '@player/types'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { FakeEngine } from '../helpers/engine'
-import { makeItem } from '../helpers/queue'
+import { FakeEngine } from '@player/__tests__/helpers/engine'
+import { makeItem } from '@player/__tests__/helpers/queue'
 
 class FakeEpisode extends FakeEngine {
   kind = 'episode' as unknown as 'music'

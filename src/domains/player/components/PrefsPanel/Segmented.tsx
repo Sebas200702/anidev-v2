@@ -9,7 +9,7 @@
 import {
   SegmentedGroup,
   type ChoiceFieldProps,
-} from '../shared/segmented-group'
+} from '@player/components/shared/segmented-group'
 
 /** Props of {@link Segmented}. */
 export type SegmentedProps<T extends string> = ChoiceFieldProps<T>

@@ -5,7 +5,7 @@
  */
 import LyricsStageShowcase from '@player/components/LyricsStage/LyricsStageShowcase.astro'
 import type { ShowcaseEntry } from '@components/showcase'
-import { lyricsStageFixture } from '../fixtures'
+import { lyricsStageFixture } from '@player/fixtures'
 import {
   numberControl,
   jsonControl,

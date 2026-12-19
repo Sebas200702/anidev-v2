@@ -28,8 +28,8 @@ import {
   swatch,
   swatches,
   toggle,
-} from '../build'
-import type { Setting, SettingsPage } from '../types'
+} from '@settings/catalog/build'
+import type { Setting, SettingsPage } from '@settings/catalog/types'
 
 const COLORS = swatches(
   swatch('white', 'White', '--color-neutral-50'),

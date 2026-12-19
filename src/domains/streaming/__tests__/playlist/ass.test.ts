@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { assToWebVtt } from '../../playlist/ass'
+import { assToWebVtt } from '@streaming/playlist/ass'
 
 const script = (text: string) =>
   `[Script Info]\n[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\nDialogue: 0,0:00:01.00,0:00:02.50,Default,,0,0,0,,${text}`

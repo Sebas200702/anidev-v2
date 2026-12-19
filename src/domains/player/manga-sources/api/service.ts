@@ -16,7 +16,7 @@ import type {
   MangaChapterInfo,
   MangaPage,
   MangaSource,
-} from '../types'
+} from '@player/manga-sources/types'
 import {
   API_MANGA_SOURCE_ID,
   PENDING_MAX_RETRIES,

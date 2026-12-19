@@ -24,7 +24,7 @@ import { stepMangaPage } from '@player/utils/manga-item'
 import { formatPageCounter, getMiniVariant } from '@player/utils/mini-variant'
 import { getSwipeAction } from '@player/utils/swipe'
 import { type PointerEvent, useRef } from 'react'
-import { useLyricLine } from '../MiniPlayer/use-lyric-line'
+import { useLyricLine } from '@player/components/MiniPlayer/use-lyric-line'
 import { goToRoute } from './go-to-route'
 import { type BarThumb, MobileBarView } from './MobileBarView'
 

@@ -10,7 +10,7 @@ import type {
   OutputSize,
   Pass,
 } from '@player/filters/types'
-import { FakeVideoClock } from '../helpers/frame-clock'
+import { FakeVideoClock } from '@player/__tests__/helpers/frame-clock'
 
 /** Settings as the UI builds them: an upscaler brings its stages. */
 const on = (patch: Partial<FilterSettings>): FilterSettings => ({

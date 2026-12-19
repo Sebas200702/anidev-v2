@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest'
 import {
   parseChapterId,
   toNumberedChapterId,
-} from '../../utils/manga-chapter-id'
+} from '@manga/utils/manga-chapter-id'
 
 describe('parseChapterId', () => {
   it('reads stored and numbered ids', () => {

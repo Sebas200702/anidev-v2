@@ -14,7 +14,7 @@ vi.mock('@music/services/music-sources', () => ({
   musicSourceService: { getSources },
 }))
 
-const { GET } = await import('../[id]/sources')
+const { GET } = await import('@/pages/api/music/[id]/sources')
 type RouteFn = (ctx: unknown) => Promise<Response>
 const call = (id: string) =>
   (GET as RouteFn)({

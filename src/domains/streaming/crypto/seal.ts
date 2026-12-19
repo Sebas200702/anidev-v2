@@ -19,7 +19,7 @@
  * anyway. The set of accepted inputs is identical.
  */
 import { env } from '@config/env'
-import { streamSealKeyInvalid } from '../errors'
+import { streamSealKeyInvalid } from '@streaming/errors'
 
 const B64URL_ALPHABET = /^[A-Za-z0-9_-]*$/
 

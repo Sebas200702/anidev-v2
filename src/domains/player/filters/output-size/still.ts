@@ -14,8 +14,8 @@ import {
   MAX_STILL_SIDE,
   OUTPUT_HEIGHTS,
   STRIP_ASPECT,
-} from '../constants'
-import type { OutputResolution, OutputSize } from '../types'
+} from '@player/filters/constants'
+import type { OutputResolution, OutputSize } from '@player/filters/types'
 
 /** Inputs of {@link planStillOutput}; container in CSS px, source in px. */
 export interface StillOutputInput {

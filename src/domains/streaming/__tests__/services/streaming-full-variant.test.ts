@@ -14,36 +14,36 @@ vi.mock('@config/env', () => ({
 }))
 
 const getEpisodeSourceById = vi.fn()
-vi.mock('../../repositories/episode-source', () => ({
+vi.mock('@streaming/repositories/episode-source', () => ({
   episodeSourceRepository: { getEpisodeSourceById },
 }))
-vi.mock('../../repositories/episode-coordinates', () => ({
+vi.mock('@streaming/repositories/episode-coordinates', () => ({
   episodeCoordinatesRepository: { getByEpisodeId: vi.fn() },
 }))
-vi.mock('../../cache/source-health', () => ({
+vi.mock('@streaming/cache/source-health', () => ({
   getFailureCounts: vi.fn(),
   markSourceFailed: vi.fn(),
 }))
-vi.mock('../../services/edge-warm', () => ({
+vi.mock('@streaming/services/edge-warm', () => ({
   edgeWarmService: { isWarm: vi.fn(), startWarm: vi.fn() },
 }))
 const fetchUpstreamStream = vi.fn()
-vi.mock('../../services/upstream-fetch', () => ({ fetchUpstreamStream }))
-vi.mock('../../services/variant-probe', () => ({
+vi.mock('@streaming/services/upstream-fetch', () => ({ fetchUpstreamStream }))
+vi.mock('@streaming/services/variant-probe', () => ({
   normalizePlaylistQuality: vi.fn(),
   createHeadFetch: vi.fn(() => vi.fn()),
 }))
 
 const { streamingService, parseStreamPath } = await import(
-  '../../services/streaming'
+  '@streaming/services/streaming'
 )
 const { mintFullStreamUrl } = await import(
-  '../../services/streaming/full-variant'
+  '@streaming/services/streaming/full-variant'
 )
-const { signStreamSource } = await import('../../signing')
-const { seal } = await import('../../crypto')
+const { signStreamSource } = await import('@streaming/signing')
+const { seal } = await import('@streaming/crypto')
 const { STREAM_MEDIA_CACHE_CONTROL, STREAM_NO_STORE_CACHE_CONTROL } =
-  await import('../../constants')
+  await import('@streaming/constants')
 
 const SOURCE_ID = '9.sun.sub'
 const fullPath = () =>

@@ -11,7 +11,7 @@ import {
   placePosition,
   toPixels,
 } from '@player/utils/mini-position'
-import { requestLayerSync } from '../MediaShell/layer-sync'
+import { requestLayerSync } from '@player/components/MediaShell/layer-sync'
 
 const SETTLE_MS = 240
 

@@ -3,9 +3,12 @@
  *
  * @module domains/streaming/services/source-health/service
  */
-import { claimFailureReport, markSourceFailed } from '../../cache/source-health'
-import { streamSourceNotFound } from '../../errors'
-import { episodeSourceRepository } from '../../repositories/episode-source'
+import {
+  claimFailureReport,
+  markSourceFailed,
+} from '@streaming/cache/source-health'
+import { streamSourceNotFound } from '@streaming/errors'
+import { episodeSourceRepository } from '@streaming/repositories/episode-source'
 
 /**
  * Marks a source as failed for every user.

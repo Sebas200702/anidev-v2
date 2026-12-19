@@ -9,7 +9,7 @@
 import ItemContext from '@player/components/ItemContext/ItemContext.astro'
 import ParentEntityCard from '@player/components/ParentEntityCard/ParentEntityCard.astro'
 import type { ShowcaseEntry } from '@components/showcase'
-import { itemContextFixture, parentEntityFixture } from '../fixtures'
+import { itemContextFixture, parentEntityFixture } from '@player/fixtures'
 import {
   textControl,
   numberControl,

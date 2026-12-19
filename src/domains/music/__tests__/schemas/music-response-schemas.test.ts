@@ -9,7 +9,7 @@ import { musicListResponseSchema } from '@music/schemas/music-list-schema'
 import {
   musicCardFixture,
   musicDetailsFixture,
-} from '../fixtures/music-response-fixtures'
+} from '@music/__tests__/fixtures/music-response-fixtures'
 
 const envelope = (data: unknown) => ({ data, status: 200 })
 

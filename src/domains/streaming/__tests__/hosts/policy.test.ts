@@ -16,7 +16,7 @@ const {
   assertUpstreamHostAllowed,
   isUpstreamHostAllowed,
   mergeRowHeaders,
-} = await import('../../hosts')
+} = await import('@streaming/hosts')
 
 describe('getUpstreamHeaders (tuned defaults)', () => {
   it('maps the measured provider stream host to strm.cx referer and origin', () => {

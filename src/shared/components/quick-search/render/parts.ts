@@ -12,7 +12,7 @@ import {
   STATUS_CHIP_CLASSES,
   STATUS_CROSS_GLYPH,
 } from '@utils/status'
-import { make, makePicture } from '../dom'
+import { make, makePicture } from '@components/quick-search/dom'
 import type { QuickSearchStream, QuickSearchThumb } from '@utils/search-rows'
 import { ICON_PATHS, ROW_THUMB_CLASSES, STORE_ICONS } from './constants'
 

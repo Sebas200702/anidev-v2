@@ -3,8 +3,8 @@
  *
  * @module shared/components/content-page/reading-time
  */
-import { parseInline } from '../prose/inline'
-import type { ContentBlock, ContentSection } from '../prose/types'
+import { parseInline } from '@components/prose/inline'
+import type { ContentBlock, ContentSection } from '@components/prose/types'
 
 /** Average adult reading speed used for the estimate. */
 export const WORDS_PER_MINUTE = 220

@@ -3,13 +3,13 @@
  *
  * @module domains/player/filters/capabilities/service
  */
-import { IMPLEMENTED_UPSCALERS } from '../constants'
+import { IMPLEMENTED_UPSCALERS } from '@player/filters/constants'
 import type {
   FilterCapabilities,
   OptionAvailability,
   UnavailableReason,
   UpscalerId,
-} from '../types'
+} from '@player/filters/types'
 
 /** What the environment exposes; probed once, injected in tests. */
 export interface CapabilityEnv {

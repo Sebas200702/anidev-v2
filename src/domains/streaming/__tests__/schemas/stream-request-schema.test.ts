@@ -9,7 +9,9 @@
  */
 import { describe, expect, it } from 'vitest'
 
-const { streamRequestSchema } = await import('../../schemas/stream-request')
+const { streamRequestSchema } = await import(
+  '@streaming/schemas/stream-request'
+)
 
 const HMAC = 'a'.repeat(64)
 

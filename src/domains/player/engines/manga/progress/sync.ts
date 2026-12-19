@@ -14,8 +14,11 @@ import {
   canSyncProgress,
   canUploadProgress,
   markUnauthorized,
-} from '../../episode/progress/auth-state'
-import { MANGA_PROGRESS_ENDPOINT, MANGA_SYNC_INTERVAL_MS } from '../constants'
+} from '@player/engines/episode/progress/auth-state'
+import {
+  MANGA_PROGRESS_ENDPOINT,
+  MANGA_SYNC_INTERVAL_MS,
+} from '@player/engines/manga/constants'
 import type { MangaProgressRecord } from './types'
 
 /** Collaborators, replaced in tests. */

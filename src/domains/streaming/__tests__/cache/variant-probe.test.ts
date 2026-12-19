@@ -18,7 +18,7 @@ vi.mock('@lib/cache/client', () => ({ redis: { get, set } }))
 vi.mock('@utils/logger-util', () => ({ logger: { warn } }))
 
 const { getProbeResult, setProbeResult } = await import(
-  '../../cache/variant-probe'
+  '@streaming/cache/variant-probe'
 )
 
 const URL_A = 'https://cdn.example/hls/720/index.m3u8?token=a'

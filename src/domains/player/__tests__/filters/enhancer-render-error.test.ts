@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { DEFAULT_FILTER_SETTINGS } from '@player/filters/constants'
 import { createVideoEnhancer } from '@player/filters/enhancer'
 import type { FilterBackend } from '@player/filters/types'
-import { FakeVideoClock } from '../helpers/frame-clock'
+import { FakeVideoClock } from '@player/__tests__/helpers/frame-clock'
 
 function setup(failOn: number) {
   let renders = 0

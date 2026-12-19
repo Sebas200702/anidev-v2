@@ -8,8 +8,8 @@ import {
   LTR_MANGA_TYPES,
   VERTICAL_MANGA_TYPES,
   WIDE_PAGE_RATIO,
-} from '../constants'
-import type { ReadingDirection, ReadingMode } from '../types'
+} from '@player/engines/manga/constants'
+import type { ReadingDirection, ReadingMode } from '@player/engines/manga/types'
 
 /** Default direction for a manga type (manhwa vertical, comic LTR, else RTL). */
 export const defaultDirection = (type?: string): ReadingDirection => {

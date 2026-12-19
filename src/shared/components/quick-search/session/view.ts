@@ -4,7 +4,7 @@
  * @module shared/components/quick-search/session/view
  * @see {@link readSearchSession}
  */
-import type { QuickSearchParts } from '../dom'
+import type { QuickSearchParts } from '@components/quick-search/dom'
 import { readSearchSession, saveSearchSession } from './storage'
 import { state } from './state'
 import type { QuickSearchScope } from '@utils/search-rows'

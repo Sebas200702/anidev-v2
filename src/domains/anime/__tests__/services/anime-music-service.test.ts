@@ -10,7 +10,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { ErrorCodes } from '@shared/errors/codes'
 
-vi.mock('@/config', () => ({
+vi.mock('@config', () => ({
   config: { baseUrl: 'https://anidev.test' },
 }))
 

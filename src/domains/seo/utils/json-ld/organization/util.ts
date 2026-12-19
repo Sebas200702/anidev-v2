@@ -9,7 +9,7 @@ import {
   pruneJsonLd,
   toIsoDate,
   uniqueNames,
-} from '../shared'
+} from '@seo/utils/json-ld/shared'
 
 /** Input of {@link buildOrganizationJsonLd}. */
 export interface OrganizationJsonLdInput {

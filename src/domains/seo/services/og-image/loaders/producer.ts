@@ -19,7 +19,7 @@ import {
   buildStudioStat,
   buildStudioSubtitle,
 } from '@producer/utils/studio-page/helpers'
-import type { OgShape } from '../types'
+import type { OgShape } from '@seo/services/og-image/types'
 import { cleanFacts, countFact, establishedFact, orNotFound } from './helpers'
 import type { OgSource } from './types'
 

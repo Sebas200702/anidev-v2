@@ -18,8 +18,8 @@ import {
   SettingsSegmented,
   SettingsSlider,
   SettingsSwitch,
-} from '../pieces'
-import { OptionGroup } from '../trees/OptionGroup'
+} from '@player/components/SettingsAside/pieces'
+import { OptionGroup } from '@player/components/SettingsAside/trees/OptionGroup'
 
 /** Props shared by the tuning groups. */
 export interface TuneGroupProps {

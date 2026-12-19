@@ -7,10 +7,10 @@
  * Read-only: it never triggers a scraper refresh (the page loader does), so
  * it is safe for the hydration polling endpoint. The pending flag fails open.
  */
-import { isMangaPending } from '../../cache/manga-source-state'
-import { mangaCatalogRepository } from '../../repositories/manga-catalog'
-import { mangaChapterRepository } from '../../repositories/manga-chapter'
-import type { MangaChapterSourceRow } from '../../repositories/manga-chapter'
+import { isMangaPending } from '@manga/cache/manga-source-state'
+import { mangaCatalogRepository } from '@manga/repositories/manga-catalog'
+import { mangaChapterRepository } from '@manga/repositories/manga-chapter'
+import type { MangaChapterSourceRow } from '@manga/repositories/manga-chapter'
 import { toCatalogItems, withCatalog } from './catalog'
 import { orderLanguages, pickLanguage } from './language'
 import type {

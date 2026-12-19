@@ -8,8 +8,8 @@
  * `/seg.jpg`, `/sub.vtt`) via {@link module:domains/streaming/constants}.
  */
 
-import type { SubtitleType } from '../languages'
-import type { AlternativeQuality } from '../schemas'
+import type { SubtitleType } from '@streaming/languages'
+import type { AlternativeQuality } from '@streaming/schemas'
 
 /**
  * Proxy URL kind carried in rewritten `/api/stream` paths.

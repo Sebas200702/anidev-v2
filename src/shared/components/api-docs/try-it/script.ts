@@ -10,7 +10,7 @@
  */
 import { tokenizeJson } from '@shared/content/api-docs/json-tokens'
 import { buildRequestPath } from '@shared/content/api-docs/samples'
-import { coalesceTokens } from '../token-classes'
+import { coalesceTokens } from '@components/api-docs/token-classes'
 import { sendRequest } from './send-request'
 import type { TryResult } from './types'
 

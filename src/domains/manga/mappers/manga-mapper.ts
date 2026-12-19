@@ -3,7 +3,7 @@
  *
  * @module domains/manga/mappers
  */
-import { config } from '@/config'
+import { config } from '@config'
 import { buildCatalogHref, buildCatalogSlug } from '@utils/entity-route'
 import { buildMediaUrl } from '@media/mappers/media-url'
 import { MANGA_NO_SYNOPSIS } from '@manga/constants'

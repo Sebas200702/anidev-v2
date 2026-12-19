@@ -22,9 +22,9 @@ import {
   SAFE_ROW_HEADER_NAMES,
   UPSTREAM_HOST_HEADERS,
   UPSTREAM_HOST_SUFFIX_HEADERS,
-} from '../constants'
-import { streamHostNotAllowed } from '../errors'
-import type { UpstreamHeaders } from '../types/streaming-types'
+} from '@streaming/constants'
+import { streamHostNotAllowed } from '@streaming/errors'
+import type { UpstreamHeaders } from '@streaming/types/streaming-types'
 
 /**
  * Lowercases and strips the port and one trailing root dot, so

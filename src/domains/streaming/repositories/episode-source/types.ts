@@ -3,7 +3,7 @@
  *
  * @module domains/streaming/repositories/episode-source/types
  */
-import type { UpstreamHeaders } from '../../types/streaming-types'
+import type { UpstreamHeaders } from '@streaming/types/streaming-types'
 
 /**
  * Narrow projection of a cached source for the playback proxy.

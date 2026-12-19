@@ -9,7 +9,10 @@ import {
   readMusicPrefs,
   writeMusicPrefs,
 } from '@player/engines/audio/session'
-import { createMusicRig, makeReady } from '../helpers/music-engine'
+import {
+  createMusicRig,
+  makeReady,
+} from '@player/__tests__/helpers/music-engine'
 
 const stubStorage = () => {
   const data = new Map<string, string>()
@@ -70,7 +73,7 @@ describe('music mode preference', () => {
   it('loads the next audio-mode track as video when Video is preferred', async () => {
     writeMusicPrefs({ mode: 'video' })
     const { engine, audio, video } = createMusicRig()
-    const { musicItem } = await import('../helpers/music-engine')
+    const { musicItem } = await import('@player/__tests__/helpers/music-engine')
     const loading = engine.load(musicItem, {
       signal: new AbortController().signal,
     })
@@ -84,7 +87,7 @@ describe('music mode preference', () => {
   it('falls back to the audio with a notice when that track has no video', async () => {
     writeMusicPrefs({ mode: 'video' })
     const { engine, audio, video } = createMusicRig()
-    const { musicItem } = await import('../helpers/music-engine')
+    const { musicItem } = await import('@player/__tests__/helpers/music-engine')
     const loading = engine.load(musicItem, {
       signal: new AbortController().signal,
     })

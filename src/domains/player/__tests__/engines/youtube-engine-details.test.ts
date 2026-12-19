@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import { YouTubeEngine } from '@player/engines/youtube'
 import type { EngineEvent } from '@player/types'
-import { createFakeYouTube, makeTrailer } from '../helpers/youtube'
+import {
+  createFakeYouTube,
+  makeTrailer,
+} from '@player/__tests__/helpers/youtube'
 
 const surface = {} as HTMLElement
 const signal = new AbortController().signal

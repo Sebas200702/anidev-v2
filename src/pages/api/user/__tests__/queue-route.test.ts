@@ -17,7 +17,7 @@ vi.mock('@user/services/user-queue', () => ({
   userQueueService: { get, put },
 }))
 
-const { GET, PUT } = await import('../queue/index')
+const { GET, PUT } = await import('@/pages/api/user/queue/index')
 const call = createUserRouteCaller('/api/user/queue')
 
 const snapshot = (extra: Record<string, unknown> = {}) => ({

@@ -7,7 +7,7 @@
  */
 import { act } from 'react'
 import { describe, expect, it, vi } from 'vitest'
-import { mount } from '../helpers/mount'
+import { mount } from '@player/__tests__/helpers/mount'
 
 const toggle = vi.hoisted(() => vi.fn())
 vi.mock('@player/services/coordinator', () => ({

@@ -7,6 +7,11 @@ import node from '@astrojs/node'
 import tailwindcss from '@tailwindcss/vite'
 
 import sentryAstro from '@sentry/astro'
+import { readFileSync } from 'node:fs'
+
+const { version: appVersion } = JSON.parse(
+  readFileSync(new URL('./package.json', import.meta.url), 'utf8')
+)
 
 /**
  * Absolute path of a folder under `src/` (Vite alias target).
@@ -132,6 +137,9 @@ export default defineConfig({
         },
       },
     },
+    define: {
+      __APP_VERSION__: JSON.stringify(appVersion),
+    },
     resolve: {
       alias: {
         '@': src,
@@ -142,6 +150,7 @@ export default defineConfig({
         '@media': srcPath('domains/media'),
         '@music': srcPath('domains/music'),
         '@player': srcPath('domains/player'),
+        '@streaming': srcPath('domains/streaming'),
         '@user': srcPath('domains/user'),
         '@settings': srcPath('domains/settings'),
         '@party': srcPath('domains/party'),

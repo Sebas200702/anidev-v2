@@ -11,11 +11,8 @@
  * look-alikes (`movietop.cc.evil.com`, `evilmovietop.cc`) never inherit a
  * profile. Headers from the scraper (`MangaPages.headers`) win over defaults.
  */
-import {
-  assertUpstreamHostAllowed,
-  mergeRowHeaders,
-} from '../../../streaming/hosts'
-import { MANGA_IMAGE_CACHE_TTL_SECONDS } from '../../cache/manga-image-cache/constants'
+import { assertUpstreamHostAllowed, mergeRowHeaders } from '@streaming/hosts'
+import { MANGA_IMAGE_CACHE_TTL_SECONDS } from '@manga/cache/manga-image-cache/constants'
 import {
   MANGA_IMAGE_HOST_PROFILES,
   MANGA_IMAGE_VOLATILE_CACHE_TTL_SECONDS,

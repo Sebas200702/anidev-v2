@@ -15,7 +15,7 @@ import { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import type { Root } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { run } from '../helpers/queue'
+import { run } from '@player/__tests__/helpers/queue'
 
 vi.mock('@player/components/MediaShell/browser', () => ({
   toggleFullscreen: vi.fn(),

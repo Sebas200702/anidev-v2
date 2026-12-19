@@ -3,7 +3,7 @@
  *
  * @module domains/player/components/SettingsAside/trees/labels
  */
-import type { SettingsRowSpec } from '../types'
+import type { SettingsRowSpec } from '@player/components/SettingsAside/types'
 
 /** `1080` → `1080p`. */
 export const heightLabel = (height: number): string => `${height}p`

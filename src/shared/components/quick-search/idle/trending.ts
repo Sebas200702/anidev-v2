@@ -7,11 +7,18 @@
  * cached). A chip runs its search inside the modal instead of leaving the
  * page; with nothing trending the block stays hidden.
  */
-import { QUICK_SEARCH_LABELS, QUICK_SEARCH_TRENDING_LIMIT } from '../constants'
-import { make } from '../dom'
-import type { QuickSearchParts } from '../dom'
-import { search } from '../request'
-import { rememberSearch, selectScope, state } from '../session'
+import {
+  QUICK_SEARCH_LABELS,
+  QUICK_SEARCH_TRENDING_LIMIT,
+} from '@components/quick-search/constants'
+import { make } from '@components/quick-search/dom'
+import type { QuickSearchParts } from '@components/quick-search/dom'
+import { search } from '@components/quick-search/request'
+import {
+  rememberSearch,
+  selectScope,
+  state,
+} from '@components/quick-search/session'
 import type { QuickSearchType } from '@utils/search-rows'
 
 /** One chip: the query to run and the tab to run it in. */
