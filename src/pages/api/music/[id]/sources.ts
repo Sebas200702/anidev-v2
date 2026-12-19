@@ -7,6 +7,9 @@
  *
  * **Authentication:** Public (`/api/music` is allowlisted).
  *
+ * Never wrapped in `withPublicCache`: sources can be resolved lazily on demand
+ * and carry signed URLs, so a shared cache must not hold them.
+ *
  * Returns the stored playable sources of a track or, when none are stored,
  * resolves them on demand through the scraper. YouTube/Spotify are never
  * returned.
@@ -19,14 +22,28 @@
  * @see {@link musicSourceService.getSources}
  */
 import type { APIContext, APIRoute } from 'astro'
-import { withPublicCache } from '@http/public-cache'
+import { NO_STORE_CACHE_CONTROL } from '@http/public-cache'
 import { withErrorHandling } from '@http/with-error-handling'
 import { withZodValidation } from '@http/with-validation'
 import { getMusicSchema } from '@music/schemas/api-schema'
 import { musicSourcesResponseSchema } from '@music/schemas/music-sources-schema'
 import { musicSourceService } from '@music/services/music-sources'
 
-export const GET: APIRoute = withPublicCache('LONG')(
+/** Stamps `no-store` on every response (success and errors). */
+const withNoStore =
+  (route: APIRoute): APIRoute =>
+  async (context) => {
+    const response = await route(context)
+    const headers = new Headers(response.headers)
+    headers.set('Cache-Control', NO_STORE_CACHE_CONTROL)
+    return new Response(response.body, {
+      status: response.status,
+      statusText: response.statusText,
+      headers,
+    })
+  }
+
+export const GET: APIRoute = withNoStore(
   withZodValidation(getMusicSchema)(
     withErrorHandling(
       async ({

@@ -3,6 +3,7 @@
  *
  * @module middleware/security-headers/service
  */
+import { env } from '@config/env'
 import { API_CONTENT_SECURITY_POLICY, REPORTING_ENDPOINTS } from './constants'
 import {
   CONTENT_SECURITY_POLICY,
@@ -28,7 +29,7 @@ export const applySecurityHeaders = <T>(response: T, requestId: string): T => {
     )
     response.headers.set('reporting-endpoints', REPORTING_ENDPOINTS)
   }
-  if (process.env.NODE_ENV === 'production') {
+  if (env.NODE_ENV === 'production') {
     response.headers.set(
       'strict-transport-security',
       'max-age=63072000; includeSubDomains; preload'

@@ -10,6 +10,14 @@
 import { CSP_SCRIPT_HASHES } from '@config/csp-script-hashes'
 import { env } from '@config/env'
 
+/** Authorization origins the account-linking form is redirected to. */
+const CSP_OAUTH_FORM_ORIGINS = [
+  'https://accounts.google.com',
+  'https://discord.com',
+  'https://id.twitch.tv',
+  'https://github.com',
+] as const
+
 /** Every directive except `img-src`, which is built with the storage origin. */
 export const CSP_DIRECTIVES = [
   "default-src 'self'",
@@ -22,6 +30,9 @@ export const CSP_DIRECTIVES = [
   "font-src 'self'",
   "worker-src 'self' blob:",
   "frame-ancestors 'none'",
+  // Same-origin forms only, plus the OAuth providers `POST /api/auth/link/:id`
+  // answers with a 302 to: Chrome applies `form-action` to the redirect chain.
+  `form-action 'self' ${CSP_OAUTH_FORM_ORIGINS.join(' ')}`,
 ] as const
 
 /** Static `img-src` sources. */
@@ -135,14 +146,14 @@ export const buildReportOnlyContentSecurityPolicy = (
 /** Header policy for HTML responses. */
 export const CONTENT_SECURITY_POLICY = buildContentSecurityPolicy(
   env.S3_PUBLIC_URL,
-  [env.SENTRY_DSN, import.meta.env?.PUBLIC_SENTRY_DSN as string | undefined]
+  [env.SENTRY_DSN, env.PUBLIC_SENTRY_DSN]
 )
 
 /** `Content-Security-Policy-Report-Only` for HTML responses. */
 export const REPORT_ONLY_CONTENT_SECURITY_POLICY =
   buildReportOnlyContentSecurityPolicy(env.S3_PUBLIC_URL, [
     env.SENTRY_DSN,
-    import.meta.env?.PUBLIC_SENTRY_DSN as string | undefined,
+    env.PUBLIC_SENTRY_DSN,
   ])
 
 /** Same policy for `<meta http-equiv>`, which ignores `frame-ancestors`. */

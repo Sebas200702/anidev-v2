@@ -26,6 +26,7 @@ const ENFORCED = [
   "font-src 'self'",
   "worker-src 'self' blob:",
   "frame-ancestors 'none'",
+  "form-action 'self' https://accounts.google.com https://discord.com https://id.twitch.tv https://github.com",
   "img-src 'self' data: blob: https://i.ytimg.com https://coffee-advanced-tern-335.mypinata.cloud https://pub-92474f7785774e91a790e086dfa6b2ef.r2.dev https://lh3.googleusercontent.com/ https://cdn.discordapp.com/ https://static-cdn.jtvnw.net/ https://avatars.githubusercontent.com/ https://anidev.app https://www.anidev.app https://www.youtube.com/",
 ].join('; ')
 

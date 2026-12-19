@@ -42,6 +42,7 @@ import {
  * @property DATABASE_URL - PostgreSQL connection URL (must be valid URL).
  * @property REDIS_URL - Redis/Dragonfly connection URL (must be valid URL).
  * @property SENTRY_DSN - Optional Sentry/Rustrak DSN; monitoring no-ops when absent.
+ * @property PUBLIC_SENTRY_DSN - Optional browser DSN baked at build time (`import.meta.env`); only its origin reaches the CSP.
  * @property APP_BASE_URL - Public origin used as Better Auth base URL and SEO canonical.
  * @property BETTER_AUTH_SECRET - Session signing secret; minimum 32 characters.
  * @property LOG_LEVEL - Optional Pino/log level; one of trace through fatal.
@@ -92,6 +93,7 @@ const envSchema = z
     REDIS_URL: z.url({ protocol: /^(redis|rediss)$/ }),
 
     SENTRY_DSN: optionalUrl,
+    PUBLIC_SENTRY_DSN: optionalUrl,
 
     APP_BASE_URL: z.url(),
     BETTER_AUTH_SECRET: z.string().min(32),
@@ -193,6 +195,9 @@ export const env = envSchema.parse({
   DATABASE_URL: process.env.DATABASE_URL,
   REDIS_URL: process.env.REDIS_URL,
   SENTRY_DSN: process.env.SENTRY_DSN,
+  // Baked at build time by Vite (not present in the runtime container env);
+  // `import.meta.env` is undefined when run outside Vite (scripts).
+  PUBLIC_SENTRY_DSN: import.meta.env?.PUBLIC_SENTRY_DSN,
   APP_BASE_URL: process.env.APP_BASE_URL,
   BETTER_AUTH_SECRET: process.env.BETTER_AUTH_SECRET,
   LOG_LEVEL: process.env.LOG_LEVEL,

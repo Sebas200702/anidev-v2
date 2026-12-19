@@ -32,4 +32,39 @@ describe('getClientIpFromHeaders', () => {
   it('falls back to loopback', () => {
     expect(getClientIpFromHeaders(headers({}))).toBe('127.0.0.1')
   })
+
+  it('accepts IPv6 addresses', () => {
+    expect(
+      getClientIpFromHeaders(headers({ 'cf-connecting-ip': '2001:db8::1' }))
+    ).toBe('2001:db8::1')
+  })
+
+  it('skips a header that is not an IP and uses the next valid one', () => {
+    expect(
+      getClientIpFromHeaders(
+        headers({
+          'cf-connecting-ip': 'not-an-ip',
+          'x-forwarded-for': '198.51.100.1',
+        })
+      )
+    ).toBe('198.51.100.1')
+    expect(
+      getClientIpFromHeaders(
+        headers({
+          'x-forwarded-for': 'garbage, 198.51.100.1',
+          'x-real-ip': '198.51.100.2',
+        })
+      )
+    ).toBe('198.51.100.2')
+  })
+
+  it('never returns an attacker-sized value as a rate-limit key', () => {
+    const long = 'a'.repeat(5000)
+    expect(getClientIpFromHeaders(headers({ 'cf-connecting-ip': long }))).toBe(
+      '127.0.0.1'
+    )
+    expect(
+      getClientIpFromHeaders(headers({ 'x-forwarded-for': `${long}, 1.2.3.4` }))
+    ).toBe('127.0.0.1')
+  })
 })

@@ -73,4 +73,6 @@ export const UNGUARDED: readonly CacheVersionName[] = [
   'personDecadeAnime',
   'personPositionCredits',
   'artistDetail',
+  'episodePlayback',
+  'guestUpload',
 ]

@@ -100,6 +100,7 @@ describe('uploadGuestProgress', () => {
     expect(fetcher).toHaveBeenCalledTimes(2)
     await uploadGuestProgress('anon-1')
     expect(fetcher).toHaveBeenCalledTimes(2)
+    expect(localStorage.getItem('anidev:guest-upload:v1:anon-1')).toBe('1')
   })
 
   it('marks done without a request when there is nothing local', async () => {
