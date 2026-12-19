@@ -24,3 +24,6 @@ export const THROTTLED_STATUSES: ReadonlySet<number> = new Set([429, 503])
 
 /** Base delay per retry (ms); the array length is the retry count. */
 export const RETRY_BASE_DELAYS_MS: readonly number[] = [300, 900, 2000]
+
+/** Upper bound (ms) for honoring an upstream `Retry-After` header. */
+export const MAX_RETRY_AFTER_MS = 5_000
