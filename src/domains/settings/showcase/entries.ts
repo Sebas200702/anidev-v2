@@ -7,6 +7,7 @@
  */
 import type { ShowcaseEntry } from '@components/showcase'
 import { SETTINGS_CATEGORIES } from '@settings/catalog'
+import { settingsPanelShowcaseEntries } from './entries-panels'
 import { PanelRow } from '@settings/components/panel-row'
 import { SettingRow } from '@settings/components/setting-row'
 import { SettingsNav } from '@settings/components/settings-nav'
@@ -83,4 +84,5 @@ export const settingsShowcaseEntries: readonly ShowcaseEntry[] = [
       },
     ],
   },
+  ...settingsPanelShowcaseEntries,
 ]

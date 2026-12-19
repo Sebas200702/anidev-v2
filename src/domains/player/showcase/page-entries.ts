@@ -6,6 +6,7 @@
  * the item context and the parent entity card. Fixture data only;
  * the pages feed them from their domain services.
  */
+import MetaList from '@player/components/MetaList/MetaList.astro'
 import ItemContext from '@player/components/ItemContext/ItemContext.astro'
 import ParentEntityCard from '@player/components/ParentEntityCard/ParentEntityCard.astro'
 import type { ShowcaseEntry } from '@components/showcase'
@@ -97,5 +98,34 @@ export const pageShowcaseEntries: readonly ShowcaseEntry[] = [
       { label: 'no synopsis', values: { synopsis: '' } },
     ],
     stageClass: 'max-w-4xl mt-0!',
+  },
+  {
+    slug: 'meta-list',
+    title: 'MetaList',
+    owner: 'player',
+    summary:
+      'Icon and label pairs of the player page blocks, in a row or a stack.',
+    component: MetaList,
+    fixture: {
+      items: [
+        { icon: 'star', label: '8.75', tone: 'accent' },
+        { icon: 'calendar', label: '1998' },
+        { icon: 'clock', label: '24 min' },
+      ],
+    },
+    controls: [
+      selectControl('layout', 'Layout', ['row', 'stack']),
+      jsonControl('items', 'Items (JSON)'),
+    ],
+    presets: [
+      { label: 'stack', values: { layout: 'stack' } },
+      {
+        label: 'paused',
+        values: {
+          items: '[{"icon":"paused","label":"On hiatus","tone":"warning"}]',
+        },
+      },
+    ],
+    stageClass: 'max-w-xl',
   },
 ]

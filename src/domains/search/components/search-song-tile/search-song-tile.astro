@@ -45,7 +45,6 @@ const stores = getSongStores(row.streams)
 const musicId = row.audioUrl ? parseMusicId(row.audioUrl) : undefined
 const Title = row.href ? 'a' : 'span'
 const queueRequest = getRowQueueRequest(row)
-const bars = ['h-2/5', 'h-[90%] [animation-delay:150ms]', 'h-3/5 [animation-delay:300ms]', 'h-3/4 [animation-delay:450ms]']
 ---
 
 <article
@@ -82,9 +81,7 @@ const bars = ['h-2/5', 'h-[90%] [animation-delay:150ms]', 'h-3/5 [animation-dela
   <div class="border-border grid grid-cols-[auto_minmax(0,1fr)_auto_auto_auto] items-center gap-2.5 border-t px-3 py-2.5">
     {row.audioUrl && musicId !== undefined ? <PreviewButton musicId={musicId} audioUrl={row.audioUrl} class="relative z-1 size-8" /> : <span class="size-8" />}
     <p class="font-label text-on-surface-subtle truncate text-11 tracking-[0.08em] uppercase">{row.meta}</p>
-    <span aria-hidden="true" class="flex h-4 items-end gap-0.5">
-      {bars.map((height) => <i class:list={['bg-border-strong group-hover/song:bg-brand-400 block w-0.75 origin-bottom group-hover/song:motion-safe:animate-equalizer', height]} />)}
-    </span>
+    <span aria-hidden="true" class="eq-bars eq-bars--song"></span>
     {queueRequest ? <QueueAddButton request={queueRequest} class="relative z-1" /> : <span />}
     <SongStoresMenu stores={stores} title={row.title} class="relative z-1" />
   </div>

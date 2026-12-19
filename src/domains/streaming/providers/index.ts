@@ -1,3 +1,8 @@
+/**
+ * Public exports for the `providers` unit.
+ *
+ * @module domains/streaming/providers
+ */
 export {
   resolveDirectUrl,
   resolveProviderStrategy,

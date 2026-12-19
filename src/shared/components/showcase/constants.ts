@@ -10,6 +10,7 @@ export const SHOWCASE_OWNERS = [
   { id: 'anime', label: 'Anime' },
   { id: 'manga', label: 'Manga' },
   { id: 'people', label: 'People' },
+  { id: 'producer', label: 'Producer' },
   { id: 'player', label: 'Player' },
   { id: 'search', label: 'Search' },
   { id: 'user', label: 'User' },

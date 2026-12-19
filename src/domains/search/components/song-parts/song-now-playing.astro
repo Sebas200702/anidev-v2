@@ -11,14 +11,9 @@ interface Props {
 }
 
 const { class: className } = Astro.props as Props
-const bar = 'bg-brand-400 w-0.75 origin-bottom rounded-[1px] motion-safe:animate-pulse'
 ---
 
 <span class:list={['font-label text-editorial-ink hidden items-center gap-2 text-10 tracking-[0.2em] whitespace-nowrap uppercase group-has-[[data-theme-play][aria-pressed=true]]/song:inline-flex', className]}>
-  <span aria-hidden="true" class="flex h-3 items-end gap-0.5">
-    <i class:list={[bar, 'h-1.5 [animation-delay:-0.2s]']}></i>
-    <i class:list={[bar, 'h-3 [animation-delay:-0.6s]']}></i>
-    <i class:list={[bar, 'h-2 [animation-delay:-0.4s]']}></i>
-  </span>
+  <span aria-hidden="true" class="eq-pulse"></span>
   <slot>Now playing</slot>
 </span>

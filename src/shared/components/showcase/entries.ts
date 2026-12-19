@@ -10,6 +10,7 @@ import { continueShowcaseEntries } from './entries-continue'
 import { designSystemShowcaseEntries } from './entries-design-system'
 import { genreShowcaseEntries } from './entries-genre'
 import { headingShowcaseEntries } from './entries-heading'
+import { iconShowcaseEntries } from './entries-icons'
 import { illustrationShowcaseEntries } from './entries-illustration'
 import { mediaShowcaseEntries } from './entries-media'
 import { placeholderShowcaseEntries } from './entries-placeholder'
@@ -48,6 +49,7 @@ export const sharedShowcaseEntries: readonly ShowcaseEntry[] = [
   ...genreShowcaseEntries,
   ...headingShowcaseEntries,
   ...illustrationShowcaseEntries,
+  ...iconShowcaseEntries,
   ...shelfShowcaseEntries,
   ...continueShowcaseEntries,
   ...shellShowcaseEntries,
