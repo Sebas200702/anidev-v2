@@ -4,7 +4,7 @@
  * @module domains/user/repositories/continue/types
  */
 
-/** Latest unfinished episode of one anime. */
+/** Latest episode of one anime: unfinished, or finished with a next one. */
 export interface ContinueAnimeRow {
   animeId: number
   title: string
@@ -15,6 +15,11 @@ export interface ContinueAnimeRow {
   episodeTitle: string | null
   progressSeconds: number
   durationSeconds: number | null
+  /** The episode is done; the next one is offered in its place. */
+  finished: boolean
+  nextEpisodeId: number | null
+  nextEpisodeNumber: number | null
+  nextEpisodeTitle: string | null
   updatedAt: Date
 }
 

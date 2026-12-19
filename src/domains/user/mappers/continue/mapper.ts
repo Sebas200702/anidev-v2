@@ -18,10 +18,26 @@ type AnimeItem = Extract<ContinueItem, { kind: 'anime' }>
 type MangaItem = Extract<ContinueItem, { kind: 'manga' }>
 
 /**
- * Card of the episode the user stopped at. `href` is the plain episode page:
- * the player resumes at the saved second by itself.
+ * Card of the episode the user stopped at, or of the next one (from its
+ * start) once that episode is finished. `href` is the plain episode page: the
+ * player resumes at the saved second by itself.
  */
-export const mapContinueAnime = (row: ContinueAnimeRow): AnimeItem => ({
+export const mapContinueAnime = (row: ContinueAnimeRow): AnimeItem => {
+  const next =
+    row.finished && row.nextEpisodeId !== null && row.nextEpisodeNumber !== null
+      ? {
+          id: row.nextEpisodeId,
+          number: row.nextEpisodeNumber,
+          title: row.nextEpisodeTitle,
+        }
+      : null
+  return buildAnimeItem(row, next)
+}
+
+const buildAnimeItem = (
+  row: ContinueAnimeRow,
+  next: { id: number; number: number; title: string | null } | null
+): AnimeItem => ({
   kind: 'anime',
   animeId: row.animeId,
   title: row.title,
@@ -34,13 +50,13 @@ export const mapContinueAnime = (row: ContinueAnimeRow): AnimeItem => ({
     size: 'large',
     source: 'myanimelist',
   }),
-  episodeId: row.episodeId,
-  episodeNumber: row.episodeNumber,
-  episodeTitle: row.episodeTitle,
-  thumbnailUrl: `/media/episode/${row.episodeId}/thumbnail`,
-  progressSeconds: row.progressSeconds,
-  durationSeconds: row.durationSeconds,
-  href: `/anime/${row.animeId}/episode/${row.episodeNumber}`,
+  episodeId: next?.id ?? row.episodeId,
+  episodeNumber: next?.number ?? row.episodeNumber,
+  episodeTitle: next ? next.title : row.episodeTitle,
+  thumbnailUrl: `/media/episode/${next?.id ?? row.episodeId}/thumbnail`,
+  progressSeconds: next ? 0 : row.progressSeconds,
+  durationSeconds: next ? null : row.durationSeconds,
+  href: `/anime/${row.animeId}/episode/${next?.number ?? row.episodeNumber}`,
   updatedAt: row.updatedAt.toISOString(),
 })
 

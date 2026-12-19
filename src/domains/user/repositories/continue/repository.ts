@@ -3,9 +3,10 @@
  *
  * @module domains/user/repositories/continue/repository
  * @remarks
- * Anime: the latest row per anime (`DISTINCT ON`), dropped when that latest
- * episode is finished (completed, or at {@link FINISHED_PERCENT} % of its
- * duration), so an anime whose newest episode is done leaves the list.
+ * Anime: the latest row per anime (`DISTINCT ON`). When that latest episode
+ * is finished (completed, or at {@link FINISHED_PERCENT} % of its duration,
+ * 100 % included) the next episode is offered in its place; an anime whose
+ * finished episode has no next one leaves the list.
  * Manga: one row per manga, dropped once the last page was reached.
  * Both apply the parental `safe` floor unless `includeAdult` is set (the same
  * predicates the catalog lists use). The floor only hides: progress rows are
@@ -18,7 +19,8 @@ import { episode } from '@db/schemas/episode'
 import { manga } from '@db/schemas/manga'
 import { mangaProgress } from '@db/schemas/manga-progress'
 import { watchProgress } from '@db/schemas/user-media'
-import { and, desc, eq, isNull, lt, lte, or, sql } from 'drizzle-orm'
+import { and, desc, eq, isNotNull, lt, lte, or, sql } from 'drizzle-orm'
+import { alias } from 'drizzle-orm/pg-core'
 import { wrapDb } from '@shared/errors/db-errors'
 import type { ContinueAnimeRow, ContinueMangaRow } from './types'
 
@@ -38,6 +40,8 @@ export const continueRepository = {
         .where(eq(watchProgress.userId, userId))
         .orderBy(watchProgress.animeId, desc(watchProgress.updatedAt))
         .as('latest')
+      const next = alias(episode, 'next_episode')
+      const finished = sql<boolean>`(${latest.completed} OR (coalesce(${latest.durationSeconds}, 0) > 0 AND ${latest.progressSeconds} * 100 >= ${latest.durationSeconds} * ${sql.raw(String(FINISHED_PERCENT))}))`
       return await db
         .select({
           animeId: latest.animeId,
@@ -49,22 +53,28 @@ export const continueRepository = {
           episodeTitle: episode.title,
           progressSeconds: latest.progressSeconds,
           durationSeconds: latest.durationSeconds,
+          finished,
+          nextEpisodeId: next.id,
+          nextEpisodeNumber: next.number,
+          nextEpisodeTitle: next.title,
           updatedAt: latest.updatedAt,
         })
         .from(latest)
         .innerJoin(anime, eq(anime.malId, latest.animeId))
         .leftJoin(episode, eq(episode.id, latest.episodeId))
+        .leftJoin(
+          next,
+          and(
+            eq(next.animeId, latest.animeId),
+            eq(next.number, sql`${latest.episodeNumber} + 1`)
+          )
+        )
         .where(
           and(
             includeAdult
               ? undefined
               : safeAnimeFloor(anime.malId, anime.rating),
-            eq(latest.completed, false),
-            or(
-              isNull(latest.durationSeconds),
-              lte(latest.durationSeconds, 0),
-              sql`${latest.progressSeconds} * 100 < ${latest.durationSeconds} * ${sql.raw(String(FINISHED_PERCENT))}`
-            )
+            or(sql`NOT ${finished}`, isNotNull(next.id))
           )
         )
         .orderBy(desc(latest.updatedAt))

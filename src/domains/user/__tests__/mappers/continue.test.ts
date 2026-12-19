@@ -21,6 +21,10 @@ const animeRow = (over = {}) => ({
   episodeTitle: 'Sasuke and Sakura' as string | null,
   progressSeconds: 600,
   durationSeconds: 1440 as number | null,
+  finished: false,
+  nextEpisodeId: null as number | null,
+  nextEpisodeNumber: null as number | null,
+  nextEpisodeTitle: null as string | null,
   updatedAt: new Date('2026-12-01T10:00:00Z'),
   ...over,
 })
@@ -126,5 +130,35 @@ describe('mergeContinue', () => {
     )
     expect(mergeContinue(many, more)).toHaveLength(CONTINUE_LIMIT)
     expect(CONTINUE_LIMIT).toBe(20)
+  })
+})
+
+describe('mapContinueAnime after a finished episode', () => {
+  it('offers the next episode from the start', () => {
+    const item = mapContinueAnime(
+      animeRow({
+        progressSeconds: 1440,
+        finished: true,
+        nextEpisodeId: 901,
+        nextEpisodeNumber: 5,
+        nextEpisodeTitle: 'Next one',
+      })
+    )
+    expect(item).toMatchObject({
+      episodeId: 901,
+      episodeNumber: 5,
+      episodeTitle: 'Next one',
+      thumbnailUrl: '/media/episode/901/thumbnail',
+      progressSeconds: 0,
+      durationSeconds: null,
+      href: '/anime/20/episode/5',
+      updatedAt: '2026-12-01T10:00:00.000Z',
+    })
+  })
+
+  it('keeps the stopped episode while it is unfinished', () => {
+    expect(
+      mapContinueAnime(animeRow({ finished: false, nextEpisodeId: 901 }))
+    ).toMatchObject({ episodeNumber: 4, progressSeconds: 600 })
   })
 })

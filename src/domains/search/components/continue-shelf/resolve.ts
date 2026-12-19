@@ -1,15 +1,15 @@
 /**
  * Gives device-only entries a title and art, and applies the parental floor.
+ * A finished episode resolves to the next one, from its start.
  *
  * @module domains/search/components/continue-shelf/resolve
  * @remarks
- * The local stores keep ids, not titles. The cheapest public route is the
- * detail endpoint of each title (edge-cached for an hour), so only the
- * entries the account does not already cover are asked for; a title that
- * cannot be resolved is left out.
+ * Local stores keep ids, not titles: only entries the account does not cover
+ * are asked for; a title that cannot be resolved is left out.
  */
 import type { ContinueFetch } from './account'
 import { fetchEpisodeStill } from './episode-still'
+import { isFinishedPosition } from './finished'
 import { hasAdultGenre } from './parental'
 import { getMangaCoverUrl } from './view-model'
 import type { ContinueItem, LocalAnimeEntry, LocalMangaEntry } from './types'
@@ -68,13 +68,20 @@ const resolveAnime = async (
   fetchImpl: ContinueFetch,
   { hideAdult }: ResolveOptions
 ): Promise<ContinueItem | null> => {
-  const [basics, still] = await Promise.all([
+  const finished = isFinishedPosition(entry.seconds, entry.duration)
+  const [basics, still, next] = await Promise.all([
     fetchBasics(fetchImpl, `/api/anime/${entry.malId}`),
     fetchEpisodeStill(fetchImpl, entry.malId, entry.number),
+    finished
+      ? fetchEpisodeStill(fetchImpl, entry.malId, entry.number + 1)
+      : Promise.resolve(null),
   ])
   if (!basics || (hideAdult && hasAdultGenre('anime', basics.genres))) {
     return null
   }
+  // A finished episode hands the title over to the next one, from its start.
+  const number = next ? entry.number + 1 : entry.number
+  const shown = next ?? still
   return {
     kind: 'anime',
     animeId: entry.malId,
@@ -82,13 +89,13 @@ const resolveAnime = async (
     titleEnglish: basics.titleEnglish,
     titleJapanese: basics.titleJapanese,
     posterUrl: basics.imageUrl,
-    episodeId: still?.id ?? 0,
-    episodeNumber: entry.number,
-    episodeTitle: still?.title || null,
-    thumbnailUrl: still?.imageUrl ?? basics.imageUrl,
-    progressSeconds: entry.seconds,
-    durationSeconds: entry.duration > 0 ? entry.duration : null,
-    href: `/anime/${entry.malId}/episode/${entry.number}`,
+    episodeId: shown?.id ?? 0,
+    episodeNumber: number,
+    episodeTitle: shown?.title || null,
+    thumbnailUrl: shown?.imageUrl ?? basics.imageUrl,
+    progressSeconds: next ? 0 : entry.seconds,
+    durationSeconds: next || entry.duration <= 0 ? null : entry.duration,
+    href: `/anime/${entry.malId}/episode/${number}`,
     updatedAt: iso(entry.updatedAt),
   }
 }
@@ -102,8 +109,6 @@ const resolveManga = async (
   if (!basics || (hideAdult && hasAdultGenre('manga', basics.genres))) {
     return null
   }
-  // The page image needs all three params (the route answers 400 without);
-  // an entry that lacks one shows the cover.
   const hasPage = Boolean(entry.source && entry.chapterId) && entry.page >= 0
   const query = new URLSearchParams({
     source: entry.source,
@@ -130,13 +135,11 @@ const resolveManga = async (
   }
 }
 
-const DEFAULT_RESOLVE_OPTIONS: ResolveOptions = { hideAdult: false }
-
 /** Items of the entries that could be resolved. */
 export const resolveLocalItems = async (
   entries: { anime: LocalAnimeEntry[]; manga: LocalMangaEntry[] },
   fetchImpl: ContinueFetch,
-  options: ResolveOptions = DEFAULT_RESOLVE_OPTIONS
+  options: ResolveOptions = { hideAdult: false }
 ): Promise<ContinueItem[]> => {
   const resolved = await Promise.all([
     ...entries.anime.map((entry) => resolveAnime(entry, fetchImpl, options)),

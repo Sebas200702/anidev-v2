@@ -266,3 +266,91 @@ describe.skipIf(!enabled)('continue repositories', () => {
     ).toEqual([])
   })
 })
+
+describe.skipIf(!enabled)('continue list after a finished episode', () => {
+  const stamp = (Date.now() + 7) % 1_000_000
+  const userId = `continue-next-${stamp}`
+  const base = 8_100_000 + stamp
+  const [FULL, NINETY_FIVE, LAST, OPEN] = [base, base + 1, base + 2, base + 3]
+  const ids = [FULL, NINETY_FIVE, LAST, OPEN]
+  let db: typeof import('@db/client')['db']
+  let continueRepository: typeof import('@user/repositories/continue')['continueRepository']
+  let ep: Record<string, number> = {}
+
+  beforeAll(async () => {
+    await import('dotenv/config')
+    db = (await import('@db/client')).db
+    continueRepository = (await import('@user/repositories/continue'))
+      .continueRepository
+    const { user } = await import('@db/schemas/auth-schema')
+    const { anime } = await import('@db/schemas/anime')
+    const { episode } = await import('@db/schemas/episode')
+    const { watchProgress } = await import('@db/schemas/user-media')
+    await db.insert(user).values({
+      id: userId,
+      name: 'Continue next',
+      email: `${userId}@example.test`,
+    })
+    await db
+      .insert(anime)
+      .values(ids.map((malId) => ({ malId, title: `A${malId}` })))
+    const eps = await db
+      .insert(episode)
+      .values([
+        ...[FULL, NINETY_FIVE, OPEN].flatMap((animeId) =>
+          [1, 2].map((number) => ({
+            animeId,
+            number,
+            title: `${animeId}E${number}`,
+          }))
+        ),
+        { animeId: LAST, number: 1, title: `${LAST}E1` },
+      ])
+      .returning({ id: episode.id, title: episode.title })
+    ep = Object.fromEntries(eps.map((row) => [row.title, row.id]))
+    const row = (animeId: number, progress: number, minutesAgo: number) => ({
+      userId,
+      animeId,
+      episodeId: ep[`${animeId}E1`] as number,
+      episodeNumber: 1,
+      progressSeconds: progress,
+      durationSeconds: 1440,
+      watchedAt: new Date(Date.now() - minutesAgo * 60_000),
+      updatedAt: new Date(Date.now() - minutesAgo * 60_000),
+    })
+    await db
+      .insert(watchProgress)
+      .values([
+        row(FULL, 1440, 1),
+        row(NINETY_FIVE, 1368, 2),
+        row(LAST, 1440, 3),
+        row(OPEN, 300, 4),
+      ])
+  })
+
+  afterAll(async () => {
+    if (!enabled) return
+    const { inArray, eq } = await import('drizzle-orm')
+    const { user } = await import('@db/schemas/auth-schema')
+    const { anime } = await import('@db/schemas/anime')
+    await db.delete(user).where(eq(user.id, userId))
+    await db.delete(anime).where(inArray(anime.malId, ids))
+  })
+
+  it('returns the next episode of a finished one (100 % and 95 %), drops the last episode, keeps an unfinished one', async () => {
+    const rows = await continueRepository.findAnime(userId, 20)
+    expect(
+      rows.map((r) => [r.animeId, r.finished, r.nextEpisodeNumber])
+    ).toEqual([
+      [FULL, true, 2],
+      [NINETY_FIVE, true, 2],
+      [OPEN, false, 2], // joined but ignored by the mapper
+    ])
+    expect(rows[0]).toMatchObject({ nextEpisodeId: ep[`${FULL}E2`] })
+    expect(rows[2]).toMatchObject({
+      episodeNumber: 1,
+      progressSeconds: 300,
+    })
+    expect(rows.map((r) => r.animeId)).not.toContain(LAST)
+  })
+})
