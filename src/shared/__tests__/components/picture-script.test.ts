@@ -39,6 +39,44 @@ describe('Picture script', () => {
     expect(image.style.visibility).toBe('')
   })
 
+  it('marks a freshly loaded image for the blur-in', () => {
+    const { figure, image } = render()
+
+    fire(image, 'load')
+
+    expect(figure.classList.contains('is-fresh')).toBe(true)
+  })
+
+  it('skips the blur-in for high priority images', () => {
+    const { figure, image } = render()
+    image.setAttribute('fetchpriority', 'high')
+
+    fire(image, 'load')
+
+    expect(figure.classList.contains('is-loaded')).toBe(true)
+    expect(figure.classList.contains('is-fresh')).toBe(false)
+  })
+
+  it('skips the blur-in for title logos', () => {
+    const { figure, image } = render()
+    image.setAttribute('data-title-logo', '')
+
+    fire(image, 'load')
+
+    expect(figure.classList.contains('is-fresh')).toBe(false)
+  })
+
+  it('does not blur images already complete when the script runs', () => {
+    const { figure, image } = render()
+    Object.defineProperty(image, 'complete', { value: true })
+    Object.defineProperty(image, 'naturalWidth', { value: 10 })
+
+    settlePictures()
+
+    expect(figure.classList.contains('is-loaded')).toBe(true)
+    expect(figure.classList.contains('is-fresh')).toBe(false)
+  })
+
   it('hides a broken image and keeps the plate', () => {
     const { figure, image } = render()
 

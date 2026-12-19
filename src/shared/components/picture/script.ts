@@ -9,7 +9,10 @@
  * finished before the script ran are settled by {@link settlePictures}.
  * Settling takes the hatch plate out of the render tree once the image has
  * loaded (`is-loaded`), so loaded images cost no extra paint. The plate stays
- * when the image fails.
+ * when the image fails. An image that finishes through a `load` event also
+ * gets `is-fresh`, which plays the CSS blur-in (the image itself starts
+ * blurred and sharpens; no extra request). Without JS the class never lands,
+ * so nothing is ever left blurred.
  */
 
 /** Marks the full image of a Picture (the one this script settles). */
@@ -18,7 +21,19 @@ export const PICTURE_ATTRIBUTE = 'data-picture'
 /** Figure attribute: collapse the whole figure when its image fails. */
 export const HIDE_ON_ERROR_ATTRIBUTE = 'data-hide-on-error'
 
-const settle = (image: HTMLImageElement, failed: boolean) => {
+/** Figure class: the image finished loading just now, so it sharpens in. */
+export const FRESH_CLASS = 'is-fresh'
+
+/**
+ * The blur-in is only for images that arrive visibly: cached or already
+ * complete ones (settled by {@link settlePictures}) never blur, and neither do
+ * high-priority (LCP) images or title logos.
+ */
+const blursIn = (image: HTMLImageElement) =>
+  image.getAttribute('fetchpriority') !== 'high' &&
+  !image.hasAttribute('data-title-logo')
+
+const settle = (image: HTMLImageElement, failed: boolean, fresh = false) => {
   // A themed logo has a `<picture>` between the figure and the image.
   const figure = image.closest('figure')
   if (failed) {
@@ -29,6 +44,7 @@ const settle = (image: HTMLImageElement, failed: boolean) => {
     return
   }
   figure?.classList.add('is-loaded')
+  if (fresh && blursIn(image)) figure?.classList.add(FRESH_CLASS)
 }
 
 const isPicture = (target: EventTarget | null): target is HTMLImageElement =>
@@ -36,7 +52,8 @@ const isPicture = (target: EventTarget | null): target is HTMLImageElement =>
 
 const onSettled = (event: Event) => {
   const { target } = event
-  if (isPicture(target)) settle(target, event.type === 'error')
+  if (isPicture(target))
+    settle(target, event.type === 'error', event.type === 'load')
 }
 
 /** Settles the Pictures already complete. */
