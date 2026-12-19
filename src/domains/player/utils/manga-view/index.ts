@@ -18,5 +18,6 @@ export {
   NARROW_WIDTH_PX,
   collapseDouble,
   isNarrowPortrait,
+  resolveEffectiveFit,
   resolveEffectiveMode,
 } from './effective-mode'

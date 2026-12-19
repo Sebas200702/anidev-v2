@@ -10,7 +10,7 @@
  */
 import type { TapZone } from '@player/utils/manga-view'
 import { type PointerEvent, useRef } from 'react'
-import { TAP_SLOP_PX } from './constants'
+import { TOUCH_TAP_SLOP_PX } from './constants'
 import { isNativeZoomed } from './use-native-zoom'
 
 interface TouchGestureOptions {
@@ -46,7 +46,7 @@ export const useTouchGesture = (options: TouchGestureOptions) => {
     const { x, y, isMulti } = state.current
     release(remaining)
     if (remaining > 0 || isMulti || isNativeZoomed()) return
-    if (moved > TAP_SLOP_PX) {
+    if (moved > TOUCH_TAP_SLOP_PX) {
       if (!options.isPannable)
         options.onSwipe?.(event.clientX - x, event.clientY - y)
       return
