@@ -62,6 +62,22 @@ Load before planning or reviewing ANY feature that adds or changes a DB query, r
 | `private, no-store` on non-sensitive authenticated route           | Switch to `private, no-cache` to preserve browser BFCache                                               |
 | Repeat per-user client fetches or anonymous 401s                   | Dedupe/SWR hydrations; guard auth-only fetches (`search-history`) with session hint                     |
 
+## Benchmarking (Lighthouse behind Brotli)
+
+`@astrojs/node` serves no compression, so raw-local Lighthouse numbers overstate
+HTML/CSS/JS download time on simulated slow 4G: **raw-local FCP/LCP are
+invalid**. Production (Cloudflare) serves Brotli. Measure through the proxy:
+
+```bash
+PORT=4332 HOST=127.0.0.1 bun run dist/server/entry.mjs &   # built server
+bun run perf:bench --origin http://127.0.0.1:4332 --out /tmp/bench/after --label after
+bun run perf:bench --base https://anidev.app --out /tmp/bench/prod        # no proxy
+bun run perf:bench --out /tmp/bench/after --compare /tmp/bench/before     # before > after
+```
+
+Flags: `--budget-kb` (default 1024: per-page PASS/FAIL on compressed transfer, over-budget pages list their top 5 requests), `--runs N` (median by Perf), `--pages /a,/b`, `--port` (proxy, 4340).
+Output: per-page JSON, `ledger.md`, `metrics.json`. Code: `scripts/perf/`.
+
 ## Execution Steps
 
 1. Read `references/checklist.md`.
