@@ -296,6 +296,13 @@ const ROWS: Row[] = (
       86400,
     ],
     [
+      'popularGenresCache',
+      '@search/cache/search-facets/popular-genres',
+      [8],
+      'search:popular-genres:v1:8',
+      86400,
+    ],
+    [
       'searchPreviewCache',
       '@search/cache/search-preview/cache',
       [{ type: 'anime', id: 5 }],
@@ -404,7 +411,7 @@ beforeEach(() => {
 
 describe('defineCache definitions', () => {
   it('covers every definition', () => {
-    expect(ROWS).toHaveLength(48)
+    expect(ROWS).toHaveLength(49)
   })
 
   it.each(ROWS)('$name keeps key, stale key and TTLs', async (row) => {

@@ -23,6 +23,7 @@ interface Props {
 const { seed, bars } = Astro.props as Props
 const { path, width, height } = getWaveformPath(seed, bars)
 const lane = 'song-wave-bar block h-5 max-w-none shrink-0 origin-center'
+import '@styles/song-wave.css'
 ---
 
 <span aria-hidden="true" class="relative min-w-0 flex-1 overflow-hidden">

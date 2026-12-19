@@ -13,7 +13,8 @@ import { AnimeNotFoundError } from '@anime/errors/anime-not-found-error'
 vi.mock('@config/env', () => ({
   env: { NODE_ENV: 'test', LOG_LEVEL: 'silent' },
 }))
-const { runCompute, cachedValue, isDegraded } = vi.hoisted(() => ({
+const { runCompute, cachedValue, isDegraded, seenAtWrap } = vi.hoisted(() => ({
+  seenAtWrap: { degradedCalls: -1 },
   runCompute: vi.fn(() => true),
   cachedValue: vi.fn(() => ({ malId: 5114 })),
   isDegraded: vi.fn(async () => false),
@@ -24,10 +25,12 @@ const { markDegraded, clearDegraded } = vi.hoisted(() => ({
 }))
 vi.mock('@anime/cache/anime-full', () => ({
   animeFullCache: {
-    wrapStale: async (_malId: number, compute: () => Promise<unknown>) =>
-      runCompute()
+    wrapStale: async (_malId: number, compute: () => Promise<unknown>) => {
+      seenAtWrap.degradedCalls = isDegraded.mock.calls.length
+      return runCompute()
         ? { value: await compute(), isStale: false }
-        : { value: cachedValue(), isStale: false },
+        : { value: cachedValue(), isStale: false }
+    },
     markDegraded,
     clearDegraded,
     isDegraded: isDegraded,
@@ -151,6 +154,26 @@ describe('animeFullService.getAnimeFullByMalId', () => {
 
     expect(getAnimeByMalId).not.toHaveBeenCalled()
     expect(result).toEqual({ value: { malId: 5114 }, isStale: true })
+  })
+
+  it('reads the degraded marker concurrently with the cache lookup', async () => {
+    runCompute.mockReturnValue(false)
+
+    await animeFullService.getAnimeFullByMalId(5114)
+
+    expect(seenAtWrap.degradedCalls).toBe(1)
+  })
+
+  it('ignores a stale marker read when it recomputed fresh', async () => {
+    getAnimeByMalId.mockResolvedValue({ malId: 5114 })
+    primeRepos()
+    getMusicByAnimeId.mockResolvedValue({ value: [], isStale: false })
+    mapFull.mockReturnValue({ malId: 5114 })
+    isDegraded.mockResolvedValue(true)
+
+    const result = await animeFullService.getAnimeFullByMalId(5114)
+
+    expect(result.isStale).toBe(false)
   })
 
   it('reports fresh on cache hits once recomputed fresh', async () => {

@@ -14,11 +14,24 @@
 @import "./base.css";
 @import "./utilities.css";
 @import "./media.css";
-@import "./theme-range.css";
-@import "./preview.css";
-@import "./song-wave.css";
 @import "./lyrics.css";
 @import "./skeleton.css";
 @import "./settings.css";
 @import "./settings-discover.css";
 @import "./settings-display.css";
+
+/* Tailwind scans the whole project by default; keep strings that are never
+   rendered (tests, docs, planning notes, e2e, scripts, reports) out of the
+   utility set. */
+@source not "../**/__tests__";
+@source not "../../odd";
+@source not "../../docs";
+@source not "../../references";
+@source not "../../e2e";
+@source not "../../scripts";
+@source not "../../infra";
+@source not "../../docker";
+@source not "../../drizzle";
+@source not "../../playwright-report";
+@source not "../../test-results";
+@source not "../../public";

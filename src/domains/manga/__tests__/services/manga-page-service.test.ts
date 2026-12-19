@@ -124,6 +124,24 @@ describe('mangaPageService.getMangaPage', () => {
     expect(m.getWorkBackdropUrl).toHaveBeenCalledWith(9, [])
   })
 
+  it('loads publication and media while the relations are pending', async () => {
+    let release: (value: unknown) => void = () => undefined
+    m.wrapStale.mockReturnValue(
+      new Promise((resolve) => {
+        release = resolve
+      })
+    )
+
+    const pending = mangaPageService.getMangaPage(9)
+    await vi.waitFor(() => expect(m.getPublication).toHaveBeenCalledWith(9))
+    expect(m.getVolumeCovers).toHaveBeenCalledWith(9)
+    expect(m.getWorkBackdropUrl).not.toHaveBeenCalled()
+
+    release({ value: { relatedAnime: [{ malId: 33 }], relatedWorks: [] } })
+    await pending
+    expect(m.getWorkBackdropUrl).toHaveBeenCalledWith(9, [33])
+  })
+
   it('propagates a failure of the main payload', async () => {
     m.getMangaFullByMalId.mockRejectedValue(new Error('not found'))
     await expect(mangaPageService.getMangaPage(9)).rejects.toThrow('not found')

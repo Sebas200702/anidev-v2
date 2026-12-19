@@ -76,6 +76,22 @@ describe('loadCharacterSections', () => {
     expect(result.page).toBe(3)
   })
 
+  it('the first appearances page is one fetch, not a head plus a list', async () => {
+    m.getAppearances.mockReset()
+    m.getAppearances.mockResolvedValue(full)
+
+    const result = await loadCharacterSections(5, 'appearances', 1)
+
+    expect(m.getAppearances).toHaveBeenCalledTimes(1)
+    expect(m.getAppearances).toHaveBeenCalledWith(5, {
+      page: 1,
+      limit: PEOPLE_PAGE_SIZE,
+    })
+    expect(result.appearances).toBe(full.value.list)
+    expect(result.total).toBe(7)
+    expect(result.role).toBe('Main')
+  })
+
   it('degrades to an empty list when every section fails', async () => {
     m.getAppearances.mockRejectedValue(new Error('db'))
     m.getAppearanceCounts.mockRejectedValue(new Error('db'))

@@ -79,10 +79,16 @@ try {
   if (!state) landing = await searchPageService.loadLanding(userId)
   else if (state.type === 'all') all = await searchPageService.loadAll(state.q ?? '')
   else {
+    // Vocabularies do not depend on the results: load them alongside.
+    const vocabularyRequest =
+      state.type === 'anime' || state.type === 'manga'
+        ? Promise.all([searchFacetsService.listGenres(), searchFacetsService.listDemographics(), countFilterOptions(state.type)])
+        : undefined
+    vocabularyRequest?.catch(() => undefined)
     catalog = await searchPageService.loadCatalog({ ...state, type: state.type })
     if (!catalog.ok) return Astro.rewrite('/404')
-    if (state.type === 'anime' || state.type === 'manga') {
-      const [genres, demographics, counts] = await Promise.all([searchFacetsService.listGenres(), searchFacetsService.listDemographics(), countFilterOptions(state.type)])
+    if (vocabularyRequest) {
+      const [genres, demographics, counts] = await vocabularyRequest
       vocabulary = { genres, demographics, counts }
     }
   }

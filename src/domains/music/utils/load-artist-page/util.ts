@@ -70,7 +70,13 @@ export const loadArtistPage = async (
       : skip,
     artist.malId === null
       ? skip
-      : personService.getVoices(artist.malId, getRequest(tab, 'voices', page)),
+      : personService.getVoices(
+          artist.malId,
+          // Songs/anime tabs only show the voice-role count in the nav.
+          isOverview || tab === 'voices'
+            ? getRequest(tab, 'voices', page)
+            : { page: 1, limit: 1 }
+        ),
   ])
   const loadedSongs = settle(songs, 'songs')
   const loadedAnime = settle(anime, 'anime')

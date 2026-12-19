@@ -3,6 +3,7 @@
  *
  * @module domains/search/services/search-page/record
  */
+import { logger } from '@utils/logger-util'
 import { searchHistoryService } from '@search/services/search-history'
 import { searchQueryStatsService } from '@search/services/search-query-stats'
 import { buildSearchPath, type SearchUrlState } from '@search/utils/search-url'
@@ -22,7 +23,9 @@ const hasFilters = ({ type, q, sort, page, ...facets }: SearchUrlState) =>
 
 /**
  * Counts a free-text execution (all its pages share one counter) and keeps
- * the signed-in user's history. Best effort: both never fail the page.
+ * the signed-in user's history. Best effort: both never fail the page. The
+ * history write is fire-and-forget (nothing on the page reads it), so only
+ * the counter is awaited.
  *
  * @remarks
  * Only searches with results are counted — a no-result query can never be
@@ -45,12 +48,18 @@ export const recordSearchExecution = async ({
   }
   if (userId && state.page === 1 && (state.q || hasFilters(state))) {
     const { type, q, page: _page, ...filters } = state
-    await searchHistoryService.record({
-      userId,
-      scope: type,
-      query: q ?? null,
-      filters,
-    })
+    void Promise.resolve()
+      .then(() =>
+        searchHistoryService.record({
+          userId,
+          scope: type,
+          query: q ?? null,
+          filters,
+        })
+      )
+      .catch((err: unknown) =>
+        logger.warn({ err }, 'search history write failed')
+      )
   }
   return runs
 }

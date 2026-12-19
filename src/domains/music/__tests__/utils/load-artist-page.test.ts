@@ -75,10 +75,8 @@ describe('loadArtistPage', () => {
     })
     expect(m.getAnime).not.toHaveBeenCalled()
     expect(sections.anime).toBeNull()
-    expect(m.getVoices).toHaveBeenCalledWith(99, {
-      page: 1,
-      limit: ARTIST_OVERVIEW_LIMITS.voices,
-    })
+    // Only the nav count is rendered: one row is enough for the total.
+    expect(m.getVoices).toHaveBeenCalledWith(99, { page: 1, limit: 1 })
   })
 
   it('the anime tab pages anime and skips songs', async () => {

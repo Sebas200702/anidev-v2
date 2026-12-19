@@ -60,6 +60,7 @@ export const UNGUARDED: readonly CacheVersionName[] = [
   'searchPreview',
   'homeTrending',
   'searchFacetCounts',
+  'searchPopularGenres',
   'catalogStats',
   'searchProducers',
   'characterSearch',

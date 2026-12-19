@@ -63,32 +63,70 @@
    A/C/D below stay as situational extras. Contrast: primary 5.83
    (hover brand-800 9.47), secondary 17.33, tertiary 15.77, ghost 8.64,
    destructive 4.65 via --color-on-danger. */
+/* Shared by every button: layout, label type, motion, focus, disabled. */
+:is(
+  .button-primary,
+  .button-secondary,
+  .button-tertiary,
+  .button-ghost,
+  .button-destructive,
+  .button-terminal,
+  .button-rule,
+  .button-manifesto
+) {
+  @apply font-label flex items-center justify-center gap-2 text-xs tracking-[0.18em] uppercase transition-all duration-200 ease-in-out hover:cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:opacity-50;
+}
+/* Shared by the five roles and terminal/manifesto: the box. */
+:is(
+  .button-primary,
+  .button-secondary,
+  .button-tertiary,
+  .button-ghost,
+  .button-destructive,
+  .button-terminal,
+  .button-manifesto
+) {
+  @apply rounded-editorial px-5 py-2.5;
+}
+/* The five roles: 2px border; all but ghost carry the hard shadow. */
+:is(
+  .button-primary,
+  .button-secondary,
+  .button-tertiary,
+  .button-ghost,
+  .button-destructive
+) {
+  @apply border-2;
+}
+:is(.button-primary, .button-secondary, .button-tertiary, .button-destructive) {
+  @apply disabled:shadow-none;
+}
 .button-primary {
-  @apply font-label bg-editorial-accent border-border-strong text-on-brand shadow-hard-sm hover:shadow-hard md:hover:bg-brand-800 flex gap-2 hover:cursor-pointer items-center justify-center rounded-editorial border-2 px-5 py-2.5 text-xs tracking-[0.18em] uppercase transition-all duration-200 ease-in-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none;
+  @apply bg-editorial-accent border-border-strong text-on-brand shadow-hard-sm hover:shadow-hard md:hover:bg-brand-800;
 }
 .button-secondary {
-  @apply font-label bg-transparent border-on-surface-muted text-on-surface hover:border-on-surface hover:bg-neutral-300/10 hover:shadow-hard-sm flex gap-2 hover:cursor-pointer items-center justify-center rounded-editorial border-2 px-5 py-2.5 text-xs tracking-[0.18em] uppercase transition-all duration-200 ease-in-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none;
+  @apply border-on-surface-muted text-on-surface hover:border-on-surface hover:shadow-hard-sm bg-transparent hover:bg-neutral-300/10;
 }
 .button-tertiary {
-  @apply font-label bg-on-surface border-border-strong text-surface hover:bg-neutral-100 hover:shadow-hard shadow-hard-sm flex gap-2 hover:cursor-pointer items-center justify-center rounded-editorial border-2 px-5 py-2.5 text-xs tracking-[0.18em] uppercase transition-all duration-200 ease-in-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none;
+  @apply bg-on-surface border-border-strong text-surface shadow-hard-sm hover:shadow-hard hover:bg-neutral-100;
 }
 .button-ghost {
-  @apply font-label bg-transparent border-border-strong text-on-surface-muted hover:text-on-surface hover:border-on-surface hover:border-solid hover:bg-neutral-300/10 flex gap-2 hover:cursor-pointer items-center justify-center rounded-editorial border-2 border-dashed px-5 py-2.5 text-xs tracking-[0.18em] uppercase transition-all duration-200 ease-in-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:opacity-50;
+  @apply border-border-strong text-on-surface-muted hover:text-on-surface hover:border-on-surface bg-transparent border-dashed hover:border-solid hover:bg-neutral-300/10;
 }
 .button-destructive {
-  @apply font-label bg-danger border-border-strong text-on-danger shadow-hard-danger-sm hover:shadow-hard-danger md:hover:bg-danger/90 flex gap-2 hover:cursor-pointer items-center justify-center rounded-editorial border-2 px-5 py-2.5 text-xs tracking-[0.18em] uppercase transition-all duration-200 ease-in-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none;
+  @apply bg-danger border-border-strong text-on-danger shadow-hard-danger-sm hover:shadow-hard-danger md:hover:bg-danger/90;
 }
 
 /* ── Situational extras (mono voice, outside the five roles) ────────────────
    terminal 17.33, rule 10.42, manifesto 17.33 (hover 5.83). */
 .button-terminal {
-  @apply font-label bg-transparent border-border-strong text-on-surface hover:bg-on-surface hover:text-surface hover:border-on-surface flex gap-2 hover:cursor-pointer items-center justify-center rounded-editorial border px-5 py-2.5 text-xs tracking-[0.18em] uppercase transition-all duration-200 ease-in-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:opacity-50;
+  @apply border-border-strong text-on-surface hover:bg-on-surface hover:text-surface hover:border-on-surface border bg-transparent;
 }
 .button-rule {
-  @apply font-label bg-transparent border-brand-600 text-brand-300 hover:text-on-surface hover:border-on-surface hover:bg-neutral-300/10 flex gap-2 hover:cursor-pointer items-center justify-center border-b-2 px-2 py-2 text-xs tracking-[0.18em] uppercase transition-all duration-200 ease-in-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:opacity-50;
+  @apply border-brand-600 text-brand-300 hover:text-on-surface hover:border-on-surface border-b-2 bg-transparent px-2 py-2 hover:bg-neutral-300/10;
 }
 .button-manifesto {
-  @apply font-label bg-on-surface text-surface hover:bg-editorial-accent hover:text-on-brand flex gap-2 hover:cursor-pointer items-center justify-center rounded-editorial px-5 py-2.5 text-xs tracking-[0.18em] uppercase transition-all duration-200 ease-in-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:scale-95 disabled:cursor-not-allowed disabled:opacity-50;
+  @apply bg-on-surface text-surface hover:bg-editorial-accent hover:text-on-brand active:scale-95;
 }
 
 /* ── Type scale ─────────────────────────────────────────────────────────── */

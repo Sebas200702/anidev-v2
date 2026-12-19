@@ -19,42 +19,6 @@
   animation-iteration-count: 1 !important;
 }
 
-/* Slider of a preference; the script sets how much of the track is filled. */
-.setting-range::-webkit-slider-runnable-track {
-  height: 6px;
-  background: linear-gradient(
-    90deg,
-    var(--color-brand-500) var(--filled, 0%),
-    var(--color-border-strong) var(--filled, 0%)
-  );
-}
-.setting-range::-moz-range-track {
-  height: 6px;
-  background: var(--color-border-strong);
-}
-.setting-range::-moz-range-progress {
-  height: 6px;
-  background: var(--color-brand-500);
-}
-.setting-range::-webkit-slider-thumb {
-  width: 22px;
-  height: 22px;
-  margin-top: -8px;
-  border: 3px solid var(--color-surface);
-  border-radius: 50%;
-  background: var(--color-on-surface);
-  box-shadow: 0 0 0 2px var(--color-on-surface);
-  appearance: none;
-}
-.setting-range::-moz-range-thumb {
-  width: 16px;
-  height: 16px;
-  border: 3px solid var(--color-surface);
-  border-radius: 50%;
-  background: var(--color-on-surface);
-  box-shadow: 0 0 0 2px var(--color-on-surface);
-}
-
 /* Parts of a card the person hid (`data-card-hide` lists them). */
 :root[data-card-hide~="score"] [data-card-part="score"],
 :root[data-card-hide~="meta"] [data-card-part="meta"],

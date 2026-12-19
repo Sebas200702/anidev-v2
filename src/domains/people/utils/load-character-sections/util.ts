@@ -9,10 +9,10 @@ import { logger } from '@utils/logger-util'
 import type { CharacterSections } from './types'
 
 const settle = <T>(
-  result: PromiseSettledResult<{ value: T }>,
+  result: PromiseSettledResult<{ value: T } | undefined>,
   section: string
 ) => {
-  if (result.status === 'fulfilled') return result.value.value
+  if (result.status === 'fulfilled') return result.value?.value ?? null
   logger.warn({ err: result.reason, section }, 'character section unavailable')
   return null
 }
@@ -34,11 +34,16 @@ export const loadCharacterSections = async (
   page: number
 ): Promise<CharacterSections> => {
   const isTab = tab === 'appearances'
+  // The first page of the appearances tab already carries the total and the
+  // leading role, so the overview head is only a second fetch past page 1.
+  const needsHead = !isTab || page > 1
   const [head, list, counts, backdrop] = await Promise.allSettled([
-    characterService.getAppearances(malId, {
-      page: 1,
-      limit: PEOPLE_OVERVIEW_LIMITS.appearances,
-    }),
+    needsHead
+      ? characterService.getAppearances(malId, {
+          page: 1,
+          limit: PEOPLE_OVERVIEW_LIMITS.appearances,
+        })
+      : Promise.resolve(undefined),
     isTab
       ? characterService.getAppearances(malId, {
           page,
@@ -48,9 +53,15 @@ export const loadCharacterSections = async (
     characterService.getAppearanceCounts(malId),
     peopleBackdropService.getCharacterBackdropUrl(malId),
   ])
-  const summary = settle(head, 'appearances')
   const full =
     list.status === 'fulfilled' && list.value ? list.value.value : null
+  if (list.status === 'rejected' && !needsHead) {
+    logger.warn(
+      { err: list.reason, section: 'appearances' },
+      'character section unavailable'
+    )
+  }
+  const summary = needsHead ? settle(head, 'appearances') : full
   const shown = isTab ? full : summary
   return {
     appearances: shown?.list ?? [],

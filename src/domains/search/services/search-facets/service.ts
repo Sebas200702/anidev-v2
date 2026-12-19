@@ -8,6 +8,7 @@
  * catalog's vocabulary makes the whole state unresolvable, and the route
  * answers 404, so crawlers cannot mint junk facet pages.
  */
+import { popularGenresCache } from '@search/cache/search-facets'
 import { SEARCH_HIDDEN_GENRES } from '@search/constants'
 import type { SearchUrlState } from '@search/utils/search-url'
 import { searchFacetsRepository } from '@search/repositories/search-facets'
@@ -111,12 +112,17 @@ export const searchFacetsService = {
 
   /**
    * The `limit` anime genres with most titles, with their counts, adult
-   * genres left out (landing tiles).
+   * genres left out (landing tiles); cached for a day.
    *
    * @throws {InfraError} When the counts cannot be read
    */
-  listPopularGenres(limit: number): Promise<{ name: string; count: number }[]> {
-    return searchFacetsRepository.listPopularGenres(limit, SEARCH_HIDDEN_GENRES)
+  async listPopularGenres(
+    limit: number
+  ): Promise<{ name: string; count: number }[]> {
+    const { value } = await popularGenresCache.wrapStale(limit, () =>
+      searchFacetsRepository.listPopularGenres(limit, SEARCH_HIDDEN_GENRES)
+    )
+    return value
   },
 
   /**

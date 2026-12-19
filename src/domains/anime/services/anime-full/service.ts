@@ -50,11 +50,17 @@ export const animeFullService = {
     malId: number
   ): Promise<StaleResult<AnimeFullDetails>> {
     let musicIsStale = false
+    let computed = false
+    // Starts with the cache lookup: it is only used on a hit, where a fresh
+    // compute (which rewrites the marker) never races it.
+    const degradedRead = animeFullCache.isDegraded(malId)
+    degradedRead.catch(() => undefined)
     // Provenance note: `musicIsStale` is only known when `compute` runs.
     // Degraded assembly is additionally persisted via the degraded marker
     // so cache hits keep reporting `isStale: true` until a fresh recompute
     // clears it (see below).
     const result = await animeFullCache.wrapStale(malId, async () => {
+      computed = true
       const anime = await animeRepository.getAnimeByMalId(malId)
       if (!anime) {
         throw animeNotFound(malId)
@@ -106,7 +112,7 @@ export const animeFullService = {
       })
     })
 
-    const degraded = await animeFullCache.isDegraded(malId)
+    const degraded = computed ? false : await degradedRead
     return {
       value: result.value,
       isStale: result.isStale || musicIsStale || degraded,
