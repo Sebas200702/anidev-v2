@@ -9,12 +9,13 @@ import {
   IconGiftOff,
   IconUserOff,
 } from '@tabler/icons-react'
-import { ISSUES_URL, REPO_URL } from '@shared/content/constants'
 import type { AboutCreator, AboutPrinciple, AboutSource } from './types'
 
 /** Public repository and its issue tracker. */
-export const ABOUT_REPO_URL = REPO_URL
-export const ABOUT_ISSUES_URL = ISSUES_URL
+export {
+  ISSUES_URL as ABOUT_ISSUES_URL,
+  REPO_URL as ABOUT_REPO_URL,
+} from '@shared/content/constants'
 
 /** Posters on the hero wall (two rows of four). */
 export const ABOUT_POSTER_COUNT = 8

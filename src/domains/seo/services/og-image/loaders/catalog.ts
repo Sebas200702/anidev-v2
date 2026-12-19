@@ -63,7 +63,8 @@ export const loadAnimeSource = async (
   )
   const genres = anime.genres
   const unsafe =
-    (anime.rating !== null && ADULT_RATINGS.some((r) => r === anime.rating)) ||
+    (anime.rating !== null &&
+      (ADULT_RATINGS as readonly string[]).includes(anime.rating)) ||
     hasAny(genres, ADULT_GENRES) ||
     (anime.rating === null && hasAny(genres, ADULT_GENRES_WHEN_UNRATED))
   const studios = anime.studios

@@ -46,8 +46,9 @@ const describeType = (
 ): Pick<ParamDoc, 'type' | 'constraints' | 'options'> => {
   switch (node.def.type) {
     case 'number': {
-      const integer = checksOf(node).some((check) =>
-        String(check.format ?? '').includes('int')
+      const integer = checksOf(node).some(
+        (check) =>
+          typeof check.format === 'string' && check.format.includes('int')
       )
       return {
         type: integer ? 'integer' : 'number',

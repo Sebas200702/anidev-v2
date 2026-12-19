@@ -8,15 +8,8 @@
  * `manga-read-button` and works on every tab; "Add to queue" goes through
  * the player's picker (`QueueAddButton`).
  */
-import {
-  migrateLegacyProgress,
-  scopedKeyPrefix,
-} from '@player/utils/storage-scope'
-import { PROGRESS_STORAGE_PREFIX } from '@player/engines/manga/constants'
-import {
-  collectProgress,
-  pickStartChapter,
-} from '@manga/utils/manga-reading-plan'
+import { pickStartChapter } from '@manga/utils/manga-reading-plan'
+import { readSavedProgress } from '@manga/utils/saved-progress'
 
 /** `[id, number, pageCount]`, newest first, as the server embeds it. */
 export type ChapterIndex = [number, number, number][]
@@ -30,24 +23,6 @@ const readIndex = (root: HTMLElement): ChapterIndex => {
   }
 }
 
-const readProgress = (malId: number): Map<number, number> => {
-  try {
-    migrateLegacyProgress()
-    const entries: [string, string | null][] = []
-    for (let i = 0; i < localStorage.length; i += 1) {
-      const key = localStorage.key(i)
-      if (key) entries.push([key, localStorage.getItem(key)])
-    }
-    return collectProgress(
-      entries,
-      malId,
-      scopedKeyPrefix(PROGRESS_STORAGE_PREFIX)
-    )
-  } catch {
-    return new Map()
-  }
-}
-
 const toChapters = (index: ChapterIndex) =>
   index.map(([id, number, pageCount]) => ({ id, number, pageCount }))
 
@@ -58,7 +33,7 @@ export const syncReading = (
 ): void => {
   const malId = Number(root.dataset.malId)
   const chapters = toChapters(index)
-  const choice = pickStartChapter(chapters, readProgress(malId))
+  const choice = pickStartChapter(chapters, readSavedProgress(malId))
   const { chapter } = choice
   if (!chapter) return
   const href = `/manga/${malId}/chapter/${chapter.id}`

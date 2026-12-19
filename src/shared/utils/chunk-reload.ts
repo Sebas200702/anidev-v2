@@ -51,6 +51,48 @@ export interface TryChunkReloadDeps {
   now?: () => number
 }
 
+type ReloadStorage = Pick<Storage, 'getItem' | 'setItem'>
+
+/** The injected or session storage; `undefined` when blocked or absent. */
+const resolveStorage = (
+  deps?: TryChunkReloadDeps
+): ReloadStorage | undefined => {
+  try {
+    if (deps?.storage) return deps.storage
+    return typeof window === 'undefined' ? undefined : window.sessionStorage
+  } catch {
+    return undefined
+  }
+}
+
+/** A chunk-error reload already happened within the cooldown. */
+const isCoolingDown = (
+  storage: ReloadStorage,
+  currentTime: number
+): boolean => {
+  try {
+    const last = storage.getItem(CHUNK_RELOAD_STORAGE_KEY)
+    if (last === null || last === '') return false
+    const lastTime = Number(last)
+    return (
+      Number.isFinite(lastTime) &&
+      currentTime >= lastTime &&
+      currentTime - lastTime < CHUNK_RELOAD_COOLDOWN_MS
+    )
+  } catch {
+    // Blocked storage (e.g. private browsing / sandboxed iframe): proceed.
+    return false
+  }
+}
+
+const recordReload = (storage: ReloadStorage, currentTime: number): void => {
+  try {
+    storage.setItem(CHUNK_RELOAD_STORAGE_KEY, String(currentTime))
+  } catch {
+    // Ignore write failures; still attempt the reload.
+  }
+}
+
 /**
  * Triggers a page reload unless another chunk-error reload happened within
  * {@link CHUNK_RELOAD_COOLDOWN_MS}. Returns `true` if a reload was initiated.
@@ -61,38 +103,11 @@ export function tryChunkReload(deps?: TryChunkReloadDeps): boolean {
   const now = deps?.now ?? Date.now
   const reload = deps?.reload ?? (() => window.location.reload())
   const currentTime = now()
-
-  let storage: Pick<Storage, 'getItem' | 'setItem'> | undefined
-  try {
-    storage =
-      deps?.storage ??
-      (typeof window !== 'undefined' ? window.sessionStorage : undefined)
-  } catch {
-    storage = undefined
-  }
+  const storage = resolveStorage(deps)
 
   if (storage) {
-    try {
-      const last = storage.getItem(CHUNK_RELOAD_STORAGE_KEY)
-      if (last !== null && last !== '') {
-        const lastTime = Number(last)
-        if (
-          Number.isFinite(lastTime) &&
-          currentTime >= lastTime &&
-          currentTime - lastTime < CHUNK_RELOAD_COOLDOWN_MS
-        ) {
-          return false
-        }
-      }
-    } catch {
-      // Blocked storage (e.g. private browsing / sandboxed iframe): proceed.
-    }
-
-    try {
-      storage.setItem(CHUNK_RELOAD_STORAGE_KEY, String(currentTime))
-    } catch {
-      // Ignore write failures; still attempt the reload.
-    }
+    if (isCoolingDown(storage, currentTime)) return false
+    recordReload(storage, currentTime)
   }
 
   reload()

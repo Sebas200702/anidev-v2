@@ -58,12 +58,12 @@ export const createImageLoader = ({
     setState('loading')
     image.onload = () => {
       if (own !== token) return
-      if (!image.hasAttribute('data-preview')) loaded.add(src)
+      if (image.dataset.preview === undefined) loaded.add(src)
       setState('ready')
     }
     image.onerror = () => {
       if (own !== token) return
-      if (image.hasAttribute('data-preview')) return paint(src, false)
+      if (image.dataset.preview !== undefined) return paint(src, false)
       setState('error')
       onError()
     }
@@ -74,7 +74,7 @@ export const createImageLoader = ({
 
   const stop = () => {
     token += 1
-    image.removeAttribute('data-preview')
+    delete image.dataset.preview
     image.removeAttribute('src')
   }
 

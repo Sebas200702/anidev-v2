@@ -20,7 +20,7 @@ export const numberBounds = (node: Node, integer: boolean) => {
   for (const check of checksOf(node)) {
     const value = check.value as number
     if (check.check === 'greater_than') {
-      min = check.inclusive ? value : integer ? value + 1 : value
+      min = check.inclusive || !integer ? value : value + 1
     }
     if (check.check === 'less_than') max = value
   }

@@ -4,6 +4,8 @@
  * @module domains/seo/utils/meta-description/util
  */
 
+import { stripTags, trimTrailingSeparators, unwrapMarkdownLinks } from './strip'
+
 /** Longest description we emit, ellipsis included. */
 export const META_DESCRIPTION_MAX = 155
 
@@ -21,17 +23,17 @@ const ENTITIES: Record<string, string> = {
   '&nbsp;': ' ',
 }
 
-const cleanText = (raw: string): string =>
-  raw
-    .replace(/<[^>]*>/g, ' ')
+const cleanText = (raw: string): string => {
+  const plain = stripTags(raw, ' ')
     .replace(/&(?:amp|lt|gt|quot|apos|nbsp|#0?39);/g, (e) => ENTITIES[e] ?? e)
     .replace(/~!.*?!~/gs, ' ')
     .replace(/\[Written by [^\]]*\]/gi, ' ')
     .replace(/\((?:Source|Sources): [^)]*\)/gi, ' ')
-    .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+  return unwrapMarkdownLinks(plain)
     .replace(/(\*\*|__)(.+?)\1/g, '$2')
     .replace(/\s+/g, ' ')
     .trim()
+}
 
 const truncate = (text: string): string => {
   if (text.length <= META_DESCRIPTION_MAX) return text
@@ -39,7 +41,7 @@ const truncate = (text: string): string => {
   const head = text.slice(0, room + 1)
   const space = head.lastIndexOf(' ')
   const cut = space > 0 ? head.slice(0, space) : text.slice(0, room)
-  return `${cut.replace(/[\s,;:.\-–—]+$/u, '')}…`
+  return `${trimTrailingSeparators(cut)}…`
 }
 
 const isUsable = (text: string): boolean =>

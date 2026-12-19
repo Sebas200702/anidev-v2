@@ -18,11 +18,14 @@ export const buildArtistDescription = (name: string) =>
   )
 
 /** Meta description of a song page. */
-export const buildSongDescription = (song: SongTitleInput) =>
-  buildMetaDescription(
+export const buildSongDescription = (song: SongTitleInput) => {
+  const byArtist = song.artist ? ` by ${song.artist}` : ''
+  const fromAnime = song.animeTitle ? ` from ${song.animeTitle}` : ''
+  return buildMetaDescription(
     '',
-    `Listen to ${song.title}${song.artist ? ` by ${song.artist}` : ''}${song.animeTitle ? ` from ${song.animeTitle}` : ''} on AniDev.`
+    `Listen to ${song.title}${byArtist}${fromAnime} on AniDev.`
   )
+}
 
 /** Title, description, card, canonical and `og:type` of an artist page. */
 export const buildArtistPageMeta = (

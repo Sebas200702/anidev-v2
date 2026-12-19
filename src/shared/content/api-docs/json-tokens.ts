@@ -24,8 +24,51 @@ export interface JsonToken {
   text: string
 }
 
-const TOKEN =
-  /("(?:\\.|[^"\\])*")(\s*:)?|(-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)|\b(true|false)\b|\b(null)\b|([{}[\],:])|(\s+)|([^\s{}[\],:"]+|")/y
+const STRING = /("(?:\\.|[^"\\])*")(\s*:)?/y
+
+/** Single-kind rules, tried in order after a string. */
+const RULES: readonly (readonly [JsonTokenKind, RegExp])[] = [
+  ['number', /-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?/y],
+  ['boolean', /\b(?:true|false)\b/y],
+  ['null', /\bnull\b/y],
+  ['punct', /[{}[\],:]/y],
+  ['space', /\s+/y],
+  ['other', /[^\s{}[\],:"]+|"/y],
+]
+
+interface TokenRead {
+  tokens: JsonToken[]
+  length: number
+}
+
+/** A string, or a key when a colon follows (its gap becomes `space`). */
+const readString = (text: string, pos: number): TokenRead | null => {
+  STRING.lastIndex = pos
+  const match = STRING.exec(text)
+  if (!match) return null
+  const [whole, str, colon] = match
+  if (!colon)
+    return { tokens: [{ kind: 'string', text: str }], length: whole.length }
+  const gap = colon.slice(0, -1)
+  const tokens: JsonToken[] = [{ kind: 'key', text: str }]
+  if (gap) tokens.push({ kind: 'space', text: gap })
+  tokens.push({ kind: 'punct', text: ':' })
+  return { tokens, length: whole.length }
+}
+
+/** The token(s) starting at `pos`, or `null` when nothing matches. */
+const readToken = (text: string, pos: number): TokenRead | null => {
+  const str = readString(text, pos)
+  if (str) return str
+  for (const [kind, rule] of RULES) {
+    rule.lastIndex = pos
+    const match = rule.exec(text)
+    if (match) {
+      return { tokens: [{ kind, text: match[0] }], length: match[0].length }
+    }
+  }
+  return null
+}
 
 /**
  * Splits JSON text into classified tokens. Lossless and total: text that is
@@ -33,25 +76,12 @@ const TOKEN =
  */
 export const tokenizeJson = (text: string): JsonToken[] => {
   const tokens: JsonToken[] = []
-  TOKEN.lastIndex = 0
-  let match = TOKEN.exec(text)
-  while (match) {
-    const [, str, colon, num, bool, nul, punct, space, other] = match
-    if (str !== undefined) {
-      tokens.push({ kind: colon ? 'key' : 'string', text: str })
-      if (colon) {
-        tokens.push({ kind: 'punct', text: ':' })
-        const gap = colon.slice(0, -1)
-        if (gap)
-          tokens.splice(tokens.length - 1, 0, { kind: 'space', text: gap })
-      }
-    } else if (num !== undefined) tokens.push({ kind: 'number', text: num })
-    else if (bool !== undefined) tokens.push({ kind: 'boolean', text: bool })
-    else if (nul !== undefined) tokens.push({ kind: 'null', text: nul })
-    else if (punct !== undefined) tokens.push({ kind: 'punct', text: punct })
-    else if (space !== undefined) tokens.push({ kind: 'space', text: space })
-    else tokens.push({ kind: 'other', text: other ?? match[0] })
-    match = TOKEN.exec(text)
+  let pos = 0
+  let read = readToken(text, pos)
+  while (read) {
+    tokens.push(...read.tokens)
+    pos += read.length
+    read = readToken(text, pos)
   }
   return tokens
 }

@@ -92,7 +92,11 @@ export const trackDiskWrite = (
 
 /** Resolves once every in-flight background eviction has finished (tests). */
 export const waitForDiskEviction = async (): Promise<void> => {
-  await Promise.all([...states.values()].map((state) => state.eviction))
+  await Promise.all(
+    [...states.values()].flatMap((state) =>
+      state.eviction ? [state.eviction] : []
+    )
+  )
 }
 
 /** Forgets all tracked totals (tests). */

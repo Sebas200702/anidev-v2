@@ -25,7 +25,9 @@ export const codeBlock = (code: string): string => `
 
 /** Facts in a row; they wrap on phones. */
 export const chips = (items: EmailChip[]): string => {
-  const chip = ({ icon, text }: EmailChip) =>
-    `<span style="display:inline-block;margin:0 18px 6px 0;font-family:${FONT_HEADING};font-size:13px;line-height:18px;color:${COLORS.muted};white-space:nowrap;"><img src="${getAssetUrl(`icon-${icon}.png`)}" width="16" height="16" alt="" style="display:inline-block;vertical-align:-3px;margin-right:7px;border:0;">${escapeHtml(text)}</span>`
+  const chip = ({ icon, text }: EmailChip) => {
+    const iconUrl = getAssetUrl(`icon-${icon}.png`)
+    return `<span style="display:inline-block;margin:0 18px 6px 0;font-family:${FONT_HEADING};font-size:13px;line-height:18px;color:${COLORS.muted};white-space:nowrap;"><img src="${iconUrl}" width="16" height="16" alt="" style="display:inline-block;vertical-align:-3px;margin-right:7px;border:0;">${escapeHtml(text)}</span>`
+  }
   return `<div>${items.map(chip).join('')}</div>`
 }

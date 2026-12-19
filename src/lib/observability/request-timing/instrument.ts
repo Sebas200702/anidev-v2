@@ -30,7 +30,7 @@ const trackSettlement = (
 }
 
 const hasNoCallback = (args: unknown[]): boolean =>
-  typeof args[args.length - 1] !== 'function'
+  typeof args.at(-1) !== 'function'
 
 const wrapMethod = (
   target: object,

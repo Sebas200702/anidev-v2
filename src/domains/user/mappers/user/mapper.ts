@@ -52,8 +52,8 @@ export const parseIdList = (value: string | null): number[] =>
 
 /** Reads the stored interests, dropping unknown values. */
 export const parseInterests = (value: string | null) => {
-  const stored = (value ?? '').split(',')
-  return USER_INTERESTS.filter((interest) => stored.includes(interest))
+  const stored = new Set((value ?? '').split(','))
+  return USER_INTERESTS.filter((interest) => stored.has(interest))
 }
 
 const normalizeGender = (

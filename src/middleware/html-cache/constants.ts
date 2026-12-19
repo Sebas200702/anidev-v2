@@ -4,7 +4,6 @@
  * @module middleware/html-cache/constants
  */
 import type { PublicCacheProfile } from '@http/public-cache'
-import { MANGA_LANGUAGE_COOKIE } from '@manga/utils/manga-language-preference'
 
 /**
  * Page route roots whose HTML is user-independent for anonymous visitors.
@@ -76,4 +75,4 @@ export const MANGA_DETAIL_PATH = /^\/manga\/\d+(?:\/(?!chapter(?:\/|$)).*)?$/
  * Cookie that makes a manga page vary per reader (chapter language), so
  * requests carrying it are never cached. `?lang=` is part of the cache key.
  */
-export const MANGA_VARY_COOKIE = MANGA_LANGUAGE_COOKIE
+export { MANGA_LANGUAGE_COOKIE as MANGA_VARY_COOKIE } from '@manga/utils/manga-language-preference'
