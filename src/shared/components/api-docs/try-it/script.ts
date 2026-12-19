@@ -113,7 +113,10 @@ export const initTryIt = (): (() => void) => {
 
   document.addEventListener('input', onFieldChange)
   document.addEventListener('change', onFieldChange)
-  document.addEventListener('submit', onSubmit)
+  // Capture phase: Astro's ClientRouter also listens for `submit` on
+  // `document` and was registered first, so in the bubble phase it would
+  // navigate (swapping the form out) before this handler could prevent it.
+  document.addEventListener('submit', onSubmit, { capture: true })
   document.addEventListener('click', onClick)
 
   const dispose = () => {
@@ -123,7 +126,7 @@ export const initTryIt = (): (() => void) => {
     copyTimers.clear()
     document.removeEventListener('input', onFieldChange)
     document.removeEventListener('change', onFieldChange)
-    document.removeEventListener('submit', onSubmit)
+    document.removeEventListener('submit', onSubmit, { capture: true })
     document.removeEventListener('click', onClick)
   }
   disposeCurrent = dispose

@@ -71,6 +71,23 @@ describe('initTryIt', () => {
     expect(preview().textContent).toBe('/anime/5114?q=bebop&sort=score')
   })
 
+  it('prevents the submit before a router listener registered earlier sees it', () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockReturnValue(new Promise<Response>(() => undefined))
+    )
+    const seen: boolean[] = []
+    const router = (event: Event) => seen.push(event.defaultPrevented)
+    document.addEventListener('submit', router)
+    try {
+      mountForm()
+      submitBtn().click()
+      expect(seen).toEqual([true])
+    } finally {
+      document.removeEventListener('submit', router)
+    }
+  })
+
   it('disables submit and shows missing notice when a path param is empty', () => {
     mountForm()
     field('malId').value = '   '
