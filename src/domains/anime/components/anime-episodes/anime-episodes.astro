@@ -60,18 +60,18 @@ const hasMore = episodes.length < total
                 imageStyles="size-full transition-opacity group-hover:opacity-80"
               />
               {episode.duration && (
-                <span class="font-label absolute bottom-2 left-2 bg-black/75 px-1.5 py-0.5 text-[11px] text-neutral-50">
+                <span class="font-label absolute bottom-2 left-2 bg-shade/75 px-1.5 py-0.5 text-11 text-neutral-50">
                   {episode.duration}
                 </span>
               )}
             </div>
-            <span class="font-label text-brand-300 text-[11px] tracking-[0.18em]">
+            <span class="font-label text-brand-300 text-11 tracking-[0.18em]">
               EP {episode.number}
               {episode.aired && (
                 <span class="text-on-surface-muted"> · {episode.aired}</span>
               )}
             </span>
-            <span data-spoiler="title" class="group-hover:text-brand-300 line-clamp-2 text-[15px] leading-snug font-semibold text-neutral-50">
+            <span data-spoiler="title" class="group-hover:text-brand-300 line-clamp-2 text-15 leading-snug font-semibold text-neutral-50">
               {episode.title || `Episode ${episode.number}`}
             </span>
           </a>

@@ -80,11 +80,11 @@ export function SettingsAsideView(props: Readonly<SettingsAsideViewProps>) {
             </button>
           ) : null}
           <div className="flex min-w-0 flex-1 items-baseline gap-2.5">
-            <h2 className="font-heading truncate text-[13px] font-bold tracking-[0.08em] text-neutral-50 uppercase">
+            <h2 className="font-heading truncate text-13 font-bold tracking-[0.08em] text-neutral-50 uppercase">
               {detail?.title ?? 'Settings'}
             </h2>
             {detail ? null : (
-              <span className="font-label shrink-0 text-[10px] tracking-[0.12em] text-neutral-400 uppercase">
+              <span className="font-label shrink-0 text-10 tracking-[0.12em] text-neutral-400 uppercase">
                 {tree.crumb}
               </span>
             )}

@@ -49,7 +49,7 @@ const voices = languages.map((language) => {
     <CastPortrait imageUrl={imageUrl} width={240} height={320} />
     <div
       aria-hidden="true"
-      class="absolute inset-x-0 bottom-0 h-3/4 bg-linear-to-t from-black via-black/75 via-35% to-transparent"
+      class="absolute inset-x-0 bottom-0 h-3/4 bg-linear-to-t from-shade via-shade/75 via-35% to-transparent"
     >
     </div>
     {
@@ -60,12 +60,12 @@ const voices = languages.map((language) => {
     <div class="absolute right-16 bottom-3 left-3 flex flex-col gap-1.5">
       {
         role && (
-          <p class="font-label bg-editorial-accent self-start rounded-sm px-1.5 py-0.5 text-[10px] font-bold tracking-[0.2em] text-on-brand uppercase">
+          <p class="font-label bg-editorial-accent self-start rounded-sm px-1.5 py-0.5 text-10 font-bold tracking-[0.2em] text-on-brand uppercase">
             {role}
           </p>
         )
       }
-      <p class="font-heading line-clamp-2 text-sm font-bold text-white md:text-base">
+      <p class="font-heading line-clamp-2 text-sm font-bold text-veil md:text-base">
         {
           characterHref ? (
             <a

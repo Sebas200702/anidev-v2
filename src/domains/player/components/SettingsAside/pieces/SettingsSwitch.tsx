@@ -26,14 +26,12 @@ export function SettingsSwitch({
       aria-checked={isOn}
       disabled={isDisabled}
       onClick={onToggle}
-      className="focus-visible:outline-focus flex w-full cursor-pointer items-start gap-3 rounded-editorial px-2 py-2 text-left transition-colors hover:bg-white/5 focus-visible:outline-2 disabled:cursor-not-allowed disabled:opacity-50"
+      className="focus-visible:outline-focus flex w-full cursor-pointer items-start gap-3 rounded-editorial px-2 py-2 text-left transition-colors hover:bg-veil/5 focus-visible:outline-2 disabled:cursor-not-allowed disabled:opacity-50"
     >
       <span className="flex min-w-0 flex-1 flex-col">
-        <span className="text-[13px] text-neutral-50">{label}</span>
+        <span className="text-13 text-neutral-50">{label}</span>
         {hint ? (
-          <span className="text-[11px] leading-snug text-neutral-400">
-            {hint}
-          </span>
+          <span className="text-11 leading-snug text-neutral-400">{hint}</span>
         ) : null}
       </span>
       <span

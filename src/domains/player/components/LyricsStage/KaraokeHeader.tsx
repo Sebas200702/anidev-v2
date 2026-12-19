@@ -68,11 +68,11 @@ export function KaraokeHeader(props: Readonly<KaraokeHeaderProps>) {
       </span>
       <div className="min-w-0 flex-1 basis-40">
         <p className="flex items-center gap-2">
-          <span className="font-heading truncate text-[15px] leading-tight font-bold text-neutral-50">
+          <span className="font-heading truncate text-15 leading-tight font-bold text-neutral-50">
             {props.title}
           </span>
           {props.themeLabel ? (
-            <span className="font-label rounded-editorial border-brand-300 text-brand-300 shrink-0 border px-1.5 text-[9px] font-bold tracking-[0.2em] uppercase">
+            <span className="font-label rounded-editorial border-brand-300 text-brand-300 shrink-0 border px-1.5 text-9 font-bold tracking-[0.2em] uppercase">
               {props.themeLabel}
             </span>
           ) : null}

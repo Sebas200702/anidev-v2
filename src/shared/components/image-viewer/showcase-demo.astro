@@ -9,6 +9,7 @@
  * appends an anchor whose URL 404s, to show the error state.
  */
 import ImageViewer from './image-viewer.astro'
+import Picture from '@components/picture/picture.astro'
 
 interface Props {
   group: string
@@ -47,13 +48,12 @@ if (hasBrokenImage) {
           aria-label={`Open ${sample.title}`}
           class="border-border hover:border-border-strong focus-visible:outline-focus rounded-editorial block aspect-[427/600] overflow-hidden border focus-visible:outline-2 focus-visible:outline-offset-2"
         >
-          <img
-            src={sample.thumbnail}
+          <Picture
+            imageUrl={sample.thumbnail}
             alt=""
-            width="427"
-            height="600"
-            loading="lazy"
-            class="size-full object-cover"
+            width={427}
+            height={600}
+            imageStyles="size-full"
           />
         </a>
       </li>

@@ -65,11 +65,11 @@ const bars = ['h-2/5', 'h-[90%] [animation-delay:150ms]', 'h-3/5 [animation-dela
     {row.isPlayable === false && <SongNoAudio class="absolute top-2 right-2" />}
     {rank && <span aria-hidden="true" class="font-label absolute top-1.5 right-2.5 text-3xl leading-none font-bold text-transparent [-webkit-text-stroke:1px_color-mix(in_oklab,var(--color-neutral-50)_70%,transparent)]">{String(rank).padStart(2, '0')}</span>}
     <div class="absolute inset-x-3 bottom-2.5 grid gap-0.5">
-      <Title href={row.href} class="relative z-1 font-heading text-on-surface group-hover/song:text-brand-400 focus-visible:outline-focus line-clamp-2 text-[15px] leading-snug font-bold transition-colors focus-visible:outline-2">
+      <Title href={row.href} class="relative z-1 font-heading text-on-surface group-hover/song:text-brand-400 focus-visible:outline-focus line-clamp-2 text-15 leading-snug font-bold transition-colors focus-visible:outline-2">
         {row.title}
       </Title>
       {row.subtitle && (
-        <span class="text-on-surface-muted flex items-center gap-1.5 truncate text-[13px] font-semibold">
+        <span class="text-on-surface-muted flex items-center gap-1.5 truncate text-13 font-semibold">
           <Icon icon={IconMicrophone} aria-hidden="true" class="text-on-surface-subtle size-3.5 shrink-0" />
           <span class="truncate">{row.subtitle}</span>
         </span>
@@ -81,7 +81,7 @@ const bars = ['h-2/5', 'h-[90%] [animation-delay:150ms]', 'h-3/5 [animation-dela
   </div>
   <div class="border-border grid grid-cols-[auto_minmax(0,1fr)_auto_auto_auto] items-center gap-2.5 border-t px-3 py-2.5">
     {row.audioUrl && musicId !== undefined ? <PreviewButton musicId={musicId} audioUrl={row.audioUrl} class="relative z-1 size-8" /> : <span class="size-8" />}
-    <p class="font-label text-on-surface-subtle truncate text-[11px] tracking-[0.08em] uppercase">{row.meta}</p>
+    <p class="font-label text-on-surface-subtle truncate text-11 tracking-[0.08em] uppercase">{row.meta}</p>
     <span aria-hidden="true" class="flex h-4 items-end gap-0.5">
       {bars.map((height) => <i class:list={['bg-border-strong group-hover/song:bg-brand-400 block w-0.75 origin-bottom group-hover/song:motion-safe:animate-equalizer', height]} />)}
     </span>

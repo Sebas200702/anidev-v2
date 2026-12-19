@@ -59,7 +59,7 @@ export function SettingsDisplayGroups(
               <IconSun aria-hidden="true" className="size-4" />
               Brightness
             </span>
-            <span className="font-label text-[11px] font-normal">
+            <span className="font-label text-11 font-normal">
               {visual.brightness}%
             </span>
           </span>

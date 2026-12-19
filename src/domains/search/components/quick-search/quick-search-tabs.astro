@@ -15,7 +15,7 @@ import { QUICK_SEARCH_TAB_ICONS } from '@search/utils/search-tab-icons'
 <div
   role="tablist"
   aria-label="Catalog"
-  class="border-border font-label flex gap-1 overflow-x-auto sm:gap-0 overflow-y-hidden border-b px-3 text-[13px] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+  class="border-border font-label flex gap-1 overflow-x-auto sm:gap-0 overflow-y-hidden border-b px-3 text-13 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
 >
   {
     QUICK_SEARCH_TABS.map(({ type, label }, index) => {
@@ -32,7 +32,7 @@ import { QUICK_SEARCH_TAB_ICONS } from '@search/utils/search-tab-icons'
           {label}
           <span
             data-qs-count
-            class="bg-surface-overlay text-on-surface-muted group-aria-selected/tab:bg-brand-900 group-aria-selected/tab:text-editorial-ink rounded-editorial px-1.5 text-[10px] empty:hidden"
+            class="bg-surface-overlay text-on-surface-muted group-aria-selected/tab:bg-brand-900 group-aria-selected/tab:text-editorial-ink rounded-editorial px-1.5 text-10 empty:hidden"
           ></span>
         </button>
       )

@@ -32,7 +32,7 @@ const { id, title, artist, stores } = Astro.props as Props
         <span aria-hidden="true" class="bg-border-strong mx-auto mb-1 h-1 w-10 rounded-full" />
         <p class="font-heading truncate text-sm font-bold">{title}</p>
         {artist && <p class="text-on-surface-muted -mt-1 truncate text-xs">{artist}</p>}
-        <p class="font-label text-on-surface-subtle mt-1 text-[11px] tracking-[0.2em] uppercase">Listen on</p>
+        <p class="font-label text-on-surface-subtle mt-1 text-11 tracking-[0.2em] uppercase">Listen on</p>
         {stores.map(({ icon: StoreIcon, name, url }, index) => (
           <a
             href={url}

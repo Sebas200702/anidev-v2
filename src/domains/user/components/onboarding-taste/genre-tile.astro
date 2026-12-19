@@ -6,6 +6,7 @@
  */
 import { IconCheck } from '@tabler/icons-react'
 import type { GenreOption } from './types'
+import Picture from '@components/picture/picture.astro'
 
 interface Props {
   genre: GenreOption
@@ -26,7 +27,7 @@ const { genre, isChecked = false } = Astro.props
     data-name={genre.name}
     class="sr-only"
   />
-  {genre.imageUrl && <img src={genre.imageUrl} alt="" class="size-full object-cover" />}
+  {genre.imageUrl && <Picture imageUrl={genre.imageUrl} alt="" imageStyles="size-full" />}
   <span class="on-media contents">
   <span
     aria-hidden="true"

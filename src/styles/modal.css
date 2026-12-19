@@ -1,0 +1,5 @@
+/* Modal: lock page scroll while a modal dialog is open. Imported by
+   global.css. */
+html:has(dialog[data-modal][open]) {
+  overflow: hidden;
+}

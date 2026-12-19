@@ -46,7 +46,7 @@ export interface TrailerFullscreenBarViewProps {
 }
 
 const BUTTON =
-  'focus-visible:outline-focus grid size-11 cursor-pointer place-items-center rounded-editorial text-neutral-50 transition-colors hover:bg-white/10 focus-visible:-outline-offset-2 focus-visible:outline-2 aria-pressed:text-editorial-ink'
+  'focus-visible:outline-focus grid size-11 cursor-pointer place-items-center rounded-editorial text-neutral-50 transition-colors hover:bg-veil/10 focus-visible:-outline-offset-2 focus-visible:outline-2 aria-pressed:text-editorial-ink'
 
 const ICON = { className: 'size-5', strokeWidth: 2, 'aria-hidden': true }
 
@@ -60,7 +60,7 @@ export function TrailerFullscreenBarView(
       <div
         data-player-region
         data-hidden={props.isHidden}
-        className="pointer-events-auto from-black/85 from-40% absolute inset-x-0 bottom-0 flex flex-col gap-1 bg-linear-to-t to-transparent px-4 pt-10 pb-2 transition-opacity duration-150 data-[hidden=true]:pointer-events-none data-[hidden=true]:opacity-0 max-sm:px-3 motion-reduce:transition-none"
+        className="pointer-events-auto from-shade/85 from-40% absolute inset-x-0 bottom-0 flex flex-col gap-1 bg-linear-to-t to-transparent px-4 pt-10 pb-2 transition-opacity duration-150 data-[hidden=true]:pointer-events-none data-[hidden=true]:opacity-0 max-sm:px-3 motion-reduce:transition-none"
       >
         <Timeline
           position={props.position}
@@ -100,7 +100,7 @@ export function TrailerFullscreenBarView(
           <span
             aria-hidden="true"
             data-bar-divider
-            className="mx-1 ml-auto h-6 w-px bg-white/25"
+            className="mx-1 ml-auto h-6 w-px bg-veil/25"
           />
           <SettingsGear className="size-11!" />
           {props.onQueue ? (

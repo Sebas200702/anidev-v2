@@ -42,7 +42,7 @@ export function SettingsImageGroup(props: Readonly<SettingsImageGroupProps>) {
       <button
         type="button"
         onClick={props.onOpenPrefs}
-        className="font-label text-brand-300 border-brand-600 focus-visible:outline-focus inline-flex cursor-pointer items-center gap-1.5 self-start border-b-2 pb-0.5 text-[11px] tracking-[0.14em] uppercase focus-visible:outline-2"
+        className="font-label text-brand-300 border-brand-600 focus-visible:outline-focus inline-flex cursor-pointer items-center gap-1.5 self-start border-b-2 pb-0.5 text-11 tracking-[0.14em] uppercase focus-visible:outline-2"
       >
         Choose a preset in Preferences
         <IconExternalLink aria-hidden="true" className="size-3.5" />

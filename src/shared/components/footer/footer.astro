@@ -31,7 +31,7 @@ const year = new Date().getFullYear()
         <Isotipo className="h-8 w-auto" />
         <span class="flex flex-col">
           <span class="font-heading text-xl font-bold tracking-tight">AniDev</span>
-          <span class="text-on-surface-muted text-[11px] font-light tracking-[0.18em]">Animanga Web Streaming</span>
+          <span class="text-on-surface-muted text-11 font-light tracking-[0.18em]">Animanga Web Streaming</span>
         </span>
       </a>
       <p class="text-on-surface-muted max-w-75 text-sm leading-relaxed">
@@ -49,8 +49,8 @@ const year = new Date().getFullYear()
     </div>
     {FOOTER_COLUMNS.map(({ title, links }) => (
       <nav aria-label={title} class="flex flex-col gap-3.5">
-        <h2 class="plate-label text-[10px]!">{title}</h2>
-        <ul class="flex flex-col gap-2.5 text-[15px]">
+        <h2 class="plate-label text-10!">{title}</h2>
+        <ul class="flex flex-col gap-2.5 text-15">
           {links.map(({ label, href }) => (
             <li>
               <a href={href} class="text-on-surface hover:text-editorial-ink focus-visible:outline-focus transition-colors focus-visible:outline-2 focus-visible:outline-offset-2">{label}</a>
@@ -61,12 +61,12 @@ const year = new Date().getFullYear()
     ))}
   </div>
   <div class="page-gutter">
-  <div class="border-border font-label text-on-surface-subtle flex flex-col gap-2 border-t py-4 text-[11px] tracking-[0.14em] uppercase lg:flex-row lg:items-start lg:justify-between lg:gap-6">
+  <div class="border-border font-label text-on-surface-subtle flex flex-col gap-2 border-t py-4 text-11 tracking-[0.14em] uppercase lg:flex-row lg:items-start lg:justify-between lg:gap-6">
     <p>© {year} AniDev · Data from {FOOTER_DATA_SOURCES}</p>
     <p class="lg:text-right">Made by Santy and Sebas · v{APP_VERSION}</p>
   </div>
   </div>
-  <p class="text-on-surface-subtle page-gutter pb-5 text-[11px] leading-relaxed">
+  <p class="text-on-surface-subtle page-gutter pb-5 text-11 leading-relaxed">
     This website does not retain any files on its server. Rather, it solely
     provides links to media content hosted by third-party services.
   </p>

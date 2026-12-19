@@ -6,12 +6,13 @@
  */
 import { CastStageView } from './CastStageView'
 import type { CastStageViewProps } from './CastStageView'
+import Picture from '@components/picture/picture.astro'
 
 type Props = Omit<CastStageViewProps, 'onStop'> & { artworkUrl: string }
 const { artworkUrl, ...props } = Astro.props as Props
 ---
 
 <div class="group/layer relative aspect-video w-full overflow-hidden rounded-lg">
-  <img src={artworkUrl} alt="" class="size-full object-cover" />
+  <Picture imageUrl={artworkUrl} alt="" imageStyles="size-full" />
   <CastStageView {...props} onStop={() => undefined} />
 </div>

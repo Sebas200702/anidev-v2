@@ -52,7 +52,7 @@ export interface QueueRowProps extends QueueRowData {
 const REVEAL =
   'opacity-0 transition-opacity group-hover/row:opacity-100 group-focus-within/row:opacity-100 pointer-coarse:opacity-100'
 const ICON_BUTTON =
-  'focus-visible:outline-focus grid size-9 shrink-0 cursor-pointer place-items-center rounded-editorial text-neutral-300 hover:bg-white/10 hover:text-neutral-50 focus-visible:outline-2 focus-visible:-outline-offset-2'
+  'focus-visible:outline-focus grid size-9 shrink-0 cursor-pointer place-items-center rounded-editorial text-neutral-300 hover:bg-veil/10 hover:text-neutral-50 focus-visible:outline-2 focus-visible:-outline-offset-2'
 
 /** One queue entry. */
 export function QueueRow({
@@ -81,7 +81,7 @@ export function QueueRow({
       className="group/row relative data-dragging:fixed data-dragging:top-(--y) data-dragging:left-(--x) data-dragging:z-40 data-dragging:w-(--w) data-dragging:translate-y-(--dy) data-dragging:shadow-lift"
     >
       <div
-        className={`flex items-center gap-0.5 rounded-editorial border border-transparent py-1 pr-0.5 pl-1.5 transition-colors hover:bg-white/5 group-data-dragging/row:border-brand-400 group-data-dragging/row:bg-surface-overlay ${
+        className={`flex items-center gap-0.5 rounded-editorial border border-transparent py-1 pr-0.5 pl-1.5 transition-colors hover:bg-veil/5 group-data-dragging/row:border-brand-400 group-data-dragging/row:bg-surface-overlay ${
           isCurrent ? 'border-l-brand-300 bg-brand-300/10' : ''
         } ${isHistory ? 'opacity-70' : ''}`}
       >
@@ -108,13 +108,13 @@ export function QueueRow({
           <QueueThumb kind={kind} artworkUrl={artworkUrl} />
           <span className="flex min-w-0 flex-col gap-0.5">
             <span
-              className={`font-label truncate text-[10px] tracking-[0.06em] ${
+              className={`font-label truncate text-10 tracking-[0.06em] ${
                 isCurrent ? 'text-brand-300' : 'text-neutral-400'
               }`}
             >
               {label}
             </span>
-            <span className="truncate text-[13px] leading-tight text-neutral-50">
+            <span className="truncate text-13 leading-tight text-neutral-50">
               {title}
             </span>
           </span>

@@ -5,10 +5,11 @@
  * @module domains/settings/components/settings-preview/subtitles-preview
  */
 import { PREVIEW_ART, SUBTITLE_SAMPLE } from './constants'
+import Picture from '@components/picture/picture.astro'
 ---
 
 <div class="@container on-media absolute inset-0">
-  <img src={PREVIEW_ART.landscape} alt="" class="size-full object-cover" />
+  <Picture imageUrl={PREVIEW_ART.landscape} alt="" imageStyles="size-full" />
   <p data-preview-subtitle class="absolute inset-x-6 text-center leading-snug font-semibold">
     {SUBTITLE_SAMPLE.map((line) => <><span class="inline-block px-2 py-0.5">{line}</span><br /></>)}
   </p>

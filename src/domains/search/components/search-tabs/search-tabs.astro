@@ -36,7 +36,7 @@ const buildTabHref = (type: SearchType) =>
 ---
 
 <nav aria-label="Catalog" class="border-b border-neutral-800">
-  <ul class="font-label no-scrollbar flex overflow-x-auto overflow-y-hidden text-[13px] tracking-[0.04em] [scrollbar-width:none]">
+  <ul class="font-label no-scrollbar flex overflow-x-auto overflow-y-hidden text-13 tracking-[0.04em] [scrollbar-width:none]">
     {
       SEARCH_PAGE_TYPES.map((type) => {
         const Icon = QUICK_SEARCH_TAB_ICONS[type]
@@ -60,7 +60,7 @@ const buildTabHref = (type: SearchType) =>
               {count !== undefined && (
                 <span
                   class:list={[
-                    'rounded-editorial px-1.5 py-px text-[10px] tabular-nums',
+                    'rounded-editorial px-1.5 py-px text-10 tabular-nums',
                     isActive ? 'bg-brand-900 text-editorial-ink' : 'bg-surface-overlay text-neutral-300',
                   ]}
                 >

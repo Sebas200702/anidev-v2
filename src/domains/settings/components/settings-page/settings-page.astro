@@ -37,11 +37,11 @@ const registerHref = `/register?callbackURL=${encodeURIComponent(getSettingsHref
   data-settings-page
 >
   <aside class:list={['md:sticky md:top-24 md:max-h-[calc(100dvh-7rem)] md:self-start md:overflow-y-auto md:pr-3 md:[scrollbar-gutter:stable] scrollbar-plain', !isIndex && 'max-md:hidden']}>
-    <p class="font-heading mb-5 text-[32px] leading-tight font-bold tracking-tight">Preferences</p>
+    <p class="font-heading mb-5 text-32 leading-tight font-bold tracking-tight">Preferences</p>
     {
       !isSignedIn && (
         <div data-hide-for-guest class="bg-surface-raised border-border-strong rounded-editorial mb-5 border-2 p-4">
-          <p class="text-[15px]">Saved only in this browser. If you clear its data, they go too.</p>
+          <p class="text-15">Saved only in this browser. If you clear its data, they go too.</p>
           <a href={registerHref} class="button-primary mt-3 min-h-11">
             <IconUserPlus aria-hidden="true" className="size-4.5" />
             Create account
@@ -59,8 +59,8 @@ const registerHref = `/register?callbackURL=${encodeURIComponent(getSettingsHref
       <IconArrowLeft aria-hidden="true" className="size-5" />
       Preferences
     </a>
-    <p class="text-on-surface-muted text-[15px] font-semibold">{category}</p>
-    <h1 class="font-heading mt-1 text-[32px] leading-tight font-bold tracking-tight">{page.title}</h1>
+    <p class="text-on-surface-muted text-15 font-semibold">{category}</p>
+    <h1 class="font-heading mt-1 text-32 leading-tight font-bold tracking-tight">{page.title}</h1>
     <p class="text-on-surface-muted mt-1.5 mb-6">{page.description}</p>
     {
       isLocked ? (

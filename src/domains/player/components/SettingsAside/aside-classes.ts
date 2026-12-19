@@ -9,7 +9,7 @@
 
 /** Icon button of a panel header (back, close): 40px, 44px under a finger. */
 export const PANEL_BUTTON =
-  'focus-visible:outline-focus grid size-10 shrink-0 cursor-pointer place-items-center rounded-editorial text-neutral-300 transition-colors hover:bg-white/10 hover:text-neutral-50 focus-visible:outline-2 focus-visible:-outline-offset-2 pointer-coarse:size-11'
+  'focus-visible:outline-focus grid size-10 shrink-0 cursor-pointer place-items-center rounded-editorial text-neutral-300 transition-colors hover:bg-veil/10 hover:text-neutral-50 focus-visible:outline-2 focus-visible:-outline-offset-2 pointer-coarse:size-11'
 
 /** Surface of every panel. */
 export const PANEL_SURFACE =
@@ -26,7 +26,7 @@ export const FULLSCREEN_PANEL = `${COLUMN} z-40 max-md:portrait:top-auto max-md:
 
 /** Dims the picture behind a fullscreen panel; a press on it closes it. */
 export const FULLSCREEN_SCRIM =
-  'pointer-events-auto absolute inset-0 z-40 bg-black/30'
+  'pointer-events-auto absolute inset-0 z-40 bg-shade/30'
 
 /** Enter or leave animation of the panel. */
 export const motionClass = (isSheet?: boolean, isClosing?: boolean): string => {
@@ -54,5 +54,5 @@ export const scrimClass = (
     : 'animate-scrim-in'
   if (isFullscreen && !isSheet) return `${FULLSCREEN_SCRIM} ${motion}`
   const layer = isSheet ? 'fixed inset-0 z-40' : 'absolute inset-0 z-20'
-  return `pointer-events-auto bg-black/30 ${layer} ${motion}`
+  return `pointer-events-auto bg-shade/30 ${layer} ${motion}`
 }

@@ -52,9 +52,8 @@ describe('CSS-only cast and gallery templates', () => {
       'src/domains/anime/components/anime-media-gallery/anime-media-gallery.astro'
     )
     expect(gallery).toContain('type="radio"')
-    expect(gallery).toContain(
-      "[data-media-gallery]:has([data-media-filter='videos']:checked)"
-    )
-    expect(gallery).toContain('display: none;')
+    const css = read('src/styles/media-gallery.css')
+    expect(css).toContain('[data-media-filter="videos"]:checked')
+    expect(css).toContain('display: none;')
   })
 })

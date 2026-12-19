@@ -28,7 +28,7 @@ const NOTICE_COPY: Record<Exclude<EnhanceNotice, null>, string> = {
 }
 
 const BUTTON =
-  'font-label focus-visible:outline-focus rounded-editorial pointer-events-auto h-8 cursor-pointer border-2 border-neutral-50 px-3 text-[11px] tracking-[0.16em] text-neutral-50 uppercase hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2'
+  'font-label focus-visible:outline-focus rounded-editorial pointer-events-auto h-8 cursor-pointer border-2 border-neutral-50 px-3 text-11 tracking-[0.16em] text-neutral-50 uppercase hover:bg-veil/10 focus-visible:outline-2 focus-visible:outline-offset-2'
 
 /** Readout and notice, stacked at the top left of the media. */
 export function EnhanceOverlays(props: Readonly<EnhanceOverlaysProps>) {

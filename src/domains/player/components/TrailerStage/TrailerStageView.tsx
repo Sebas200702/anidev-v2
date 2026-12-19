@@ -101,7 +101,7 @@ export function TrailerStageView(props: Readonly<TrailerStageViewProps>) {
       {props.hint ? (
         <p
           data-trailer-hint
-          className="font-label from-surface/90 absolute inset-x-0 bottom-0 bg-linear-to-t to-transparent px-4 pt-8 pb-3 text-[11px] tracking-[0.2em] text-neutral-300 uppercase group-data-[mode=mini]/layer:hidden"
+          className="font-label from-surface/90 absolute inset-x-0 bottom-0 bg-linear-to-t to-transparent px-4 pt-8 pb-3 text-11 tracking-[0.2em] text-neutral-300 uppercase group-data-[mode=mini]/layer:hidden"
         >
           {props.hint}
         </p>

@@ -36,7 +36,7 @@
  */
 export interface PictureProps {
   imageStyles?: string
-  smallImageUrl: string
+  smallImageUrl?: string
   imageUrl: string
   alt: string
   isBanner?: boolean

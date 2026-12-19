@@ -83,7 +83,7 @@ export function createVideoEnhance(deps: VideoEnhanceDeps): VideoEnhance {
     if (!backend) return runtime.setState({ notice: 'failed' })
     canvas = backend.canvas
     // Opaque like the video: letterbox bars must not show the poster behind.
-    canvas.className = 'absolute inset-0 size-full bg-black object-contain'
+    canvas.className = 'absolute inset-0 size-full bg-shade object-contain'
     canvas.hidden = true
     deps.host.append(canvas)
     enhancer = makeEnhancer({

@@ -96,7 +96,7 @@ export function MiniPlayerView(props: Readonly<MiniPlayerViewProps>) {
           <IconGripVertical className="size-4" strokeWidth={2} />
         </span>
         <div className="min-w-0 flex-1">
-          <p className="font-heading text-on-surface truncate text-[13px] font-bold">
+          <p className="font-heading text-on-surface truncate text-13 font-bold">
             {props.title}
           </p>
           {props.lyricLine || props.subtitle ? (

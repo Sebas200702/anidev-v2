@@ -34,11 +34,15 @@ describe('HomeDossier zero-JS switcher', () => {
     ),
     'utf8'
   )
+  const css = readFileSync(
+    resolve(process.cwd(), 'src/styles/home-dossier.css'),
+    'utf8'
+  )
 
   it('switches panels with radio inputs and CSS :has() without client scripts', () => {
     expect(source).not.toContain('<script')
     expect(source).toContain('type="radio"')
-    expect(source).toContain(':has([data-dossier-radio=')
+    expect(css).toContain(':has([data-dossier-radio=')
     expect(source).toContain('<label')
   })
 })

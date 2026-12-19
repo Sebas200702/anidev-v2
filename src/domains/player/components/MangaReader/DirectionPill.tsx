@@ -24,7 +24,7 @@ export function DirectionPill(
   return (
     <span
       data-manga-direction
-      className="font-label bg-surface/60 rounded-editorial ml-1 inline-flex h-7 items-center gap-1.5 border border-neutral-500 px-2.5 text-[10px] tracking-[0.16em] text-neutral-50 uppercase"
+      className="font-label bg-surface/60 rounded-editorial ml-1 inline-flex h-7 items-center gap-1.5 border border-neutral-500 px-2.5 text-10 tracking-[0.16em] text-neutral-50 uppercase"
     >
       {direction === 'rtl' ? (
         <IconArrowLeft aria-hidden="true" className={ICON} />

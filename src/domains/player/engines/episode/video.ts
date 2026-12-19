@@ -16,7 +16,7 @@ export const createVideoElement = (): HTMLVideoElement => {
   video.playsInline = true
   video.crossOrigin = 'anonymous'
   video.preload = 'auto'
-  video.className = 'size-full bg-black object-contain'
+  video.className = 'size-full bg-shade object-contain'
   return video
 }
 

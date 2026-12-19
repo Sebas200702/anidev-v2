@@ -51,7 +51,7 @@ const status = anime.status ?? ''
 const meta = getAnimeCardMeta(anime)
 const rankLabel = getAnimeCardRankLabel(anime.rank)
 const overlayClass =
-  'font-label absolute inline-flex items-center gap-1 rounded-editorial px-1.5 py-1 text-[11px] leading-none font-semibold tracking-wider'
+  'font-label absolute inline-flex items-center gap-1 rounded-editorial px-1.5 py-1 text-11 leading-none font-semibold tracking-wider'
 ---
 
 <article data-format={anime.type || undefined} class="anime-card group/queue relative flex w-full max-w-60 min-w-0">
@@ -110,7 +110,7 @@ const overlayClass =
       </h3>
       {
         meta && (
-          <p data-card-part="meta" class="font-label text-on-surface-muted truncate text-[11px] tracking-wider uppercase">
+          <p data-card-part="meta" class="font-label text-on-surface-muted truncate text-11 tracking-wider uppercase">
             {meta}
           </p>
         )

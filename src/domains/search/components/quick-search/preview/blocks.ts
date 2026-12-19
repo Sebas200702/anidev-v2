@@ -51,7 +51,7 @@ const makeAdaptation = (work: PreviewWork) => {
     make('span', 'truncate text-sm font-bold', work.title),
     make(
       'span',
-      'font-label text-on-surface-muted text-[11px] tracking-[0.08em] uppercase',
+      'font-label text-on-surface-muted text-11 tracking-[0.08em] uppercase',
       'Anime adaptation'
     )
   )

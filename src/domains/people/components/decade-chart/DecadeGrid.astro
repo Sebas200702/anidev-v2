@@ -18,7 +18,7 @@ const format = (value: number) => value.toLocaleString('en-US')
   {
     ticks.map(({ value, percent }) => (
       <div class="absolute inset-x-0" style={`bottom: ${percent}%`}>
-        <span class="font-label text-on-surface-subtle absolute top-0 left-0 w-7 -translate-y-1/2 text-right text-[10px] leading-none tabular-nums">
+        <span class="font-label text-on-surface-subtle absolute top-0 left-0 w-7 -translate-y-1/2 text-right text-10 leading-none tabular-nums">
           {format(value)}
         </span>
         <span

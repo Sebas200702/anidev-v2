@@ -39,7 +39,7 @@ export const makeImage = (
 export const makeSection = (label: string) => {
   const section = make('div', 'flex shrink-0 items-center gap-2.5')
   section.append(
-    make('span', 'plate-label text-[10px]', label),
+    make('span', 'plate-label text-10', label),
     make('span', 'bg-border h-px flex-1')
   )
   return section
@@ -49,7 +49,7 @@ export const makeSection = (label: string) => {
 export const makeClamp = (text: string) =>
   make(
     'p',
-    'text-on-surface-muted m-0 line-clamp-3 shrink-0 text-[13px] leading-[1.45]',
+    'text-on-surface-muted m-0 line-clamp-3 shrink-0 text-13 leading-[1.45]',
     text
   )
 
@@ -84,13 +84,13 @@ export const makeStrip = (items: StripItem[], shape: StripShape) => {
     )
     link.append(
       makeImage(imageUrl, QUICK_SEARCH_PREVIEW_STRIP_IMAGES[shape], 112),
-      make('span', 'max-w-full truncate text-[11px] leading-[1.3]', label)
+      make('span', 'max-w-full truncate text-11 leading-[1.3]', label)
     )
     if (caption)
       link.append(
         make(
           'span',
-          'plate-label max-w-full truncate text-[10px] tracking-[0.1em]',
+          'plate-label max-w-full truncate text-10 tracking-[0.1em]',
           caption
         )
       )

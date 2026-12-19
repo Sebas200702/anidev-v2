@@ -77,7 +77,7 @@ export function PageImage({
               setStatus('loading')
               setAttempt((count) => count + 1)
             }}
-            className="font-label focus-visible:outline-focus rounded-editorial bg-surface/80 inline-flex h-9 cursor-pointer items-center gap-2 border-2 border-neutral-50 px-4 text-[11px] tracking-[0.18em] text-neutral-50 uppercase backdrop-blur-sm focus-visible:outline-2 focus-visible:outline-offset-2"
+            className="font-label focus-visible:outline-focus rounded-editorial bg-surface/80 inline-flex h-9 cursor-pointer items-center gap-2 border-2 border-neutral-50 px-4 text-11 tracking-[0.18em] text-neutral-50 uppercase backdrop-blur-sm focus-visible:outline-2 focus-visible:outline-offset-2"
           >
             <IconRefresh aria-hidden="true" className="size-4" />
             Retry

@@ -31,7 +31,7 @@ const openAction = (row: QuickSearchRow, label = 'Open') => {
   link.append(
     make(
       'kbd',
-      'font-label rounded-editorial border border-b-2 border-neutral-50/60 px-1.5 py-0.5 text-[11px] leading-none',
+      'font-label rounded-editorial border border-b-2 border-neutral-50/60 px-1.5 py-0.5 text-11 leading-none',
       '↵'
     )
   )

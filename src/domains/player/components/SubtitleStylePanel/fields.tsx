@@ -19,7 +19,7 @@ export function Field({
 }>) {
   return (
     <div className="flex flex-col gap-1.5">
-      <span className="font-label text-[10px] tracking-[0.2em] text-neutral-400 uppercase">
+      <span className="font-label text-10 tracking-[0.2em] text-neutral-400 uppercase">
         {label}
       </span>
       {children}
@@ -35,7 +35,7 @@ export function Segmented<T extends string>(
     <SegmentedGroup
       {...props}
       groupClassName="m-0 flex min-w-0 divide-x divide-neutral-600 border border-neutral-600 p-0"
-      buttonClassName="font-label focus-visible:outline-focus aria-pressed:border-brand-300 h-8 flex-1 cursor-pointer border-b-2 border-transparent text-[11px] tracking-[0.14em] text-neutral-400 uppercase focus-visible:outline-2 aria-pressed:text-neutral-50"
+      buttonClassName="font-label focus-visible:outline-focus aria-pressed:border-brand-300 h-8 flex-1 cursor-pointer border-b-2 border-transparent text-11 tracking-[0.14em] text-neutral-400 uppercase focus-visible:outline-2 aria-pressed:text-neutral-50"
     />
   )
 }
@@ -56,7 +56,7 @@ export function SelectBox<T extends string>({
       aria-label={label}
       value={value}
       onChange={(event) => onSelect(event.target.value as T)}
-      className="focus-visible:outline-focus h-9 w-full cursor-pointer rounded-editorial border-2 border-neutral-500 bg-transparent px-3 text-[13px] text-neutral-50 focus-visible:outline-2"
+      className="focus-visible:outline-focus h-9 w-full cursor-pointer rounded-editorial border-2 border-neutral-500 bg-transparent px-3 text-13 text-neutral-50 focus-visible:outline-2"
     >
       {options.map((option) => (
         <option key={option} value={option} className="bg-surface-raised">

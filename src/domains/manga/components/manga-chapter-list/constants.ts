@@ -20,13 +20,13 @@ export const CHAPTER_ITEM_CLASS = 'relative'
 export const CHAPTER_QUEUE_CLASS = 'absolute top-1/2 right-1.5 -translate-y-1/2'
 
 export const CHAPTER_PAGES_CLASS =
-  'font-label text-[11px] font-normal tracking-[0.14em] text-neutral-400 uppercase'
+  'font-label text-11 font-normal tracking-[0.14em] text-neutral-400 uppercase'
 
 /** Right-hand group of the row: release date and page count. */
 export const CHAPTER_META_CLASS = 'ml-auto flex shrink-0 items-center gap-3'
 
 export const CHAPTER_DATE_CLASS =
-  'font-label hidden text-[11px] font-normal tracking-[0.14em] text-neutral-400 uppercase sm:inline'
+  'font-label hidden text-11 font-normal tracking-[0.14em] text-neutral-400 uppercase sm:inline'
 
 /** Volume cover thumbnail (2:3-ish, decorative: the row text names it). */
 export const CHAPTER_THUMB_CLASS =

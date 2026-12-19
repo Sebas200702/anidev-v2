@@ -20,7 +20,7 @@ interface NoteProps {
 function Note({ title, body, isWarning }: Readonly<NoteProps>) {
   const Icon = isWarning ? IconAlertTriangle : IconInfoCircle
   return (
-    <li className="bg-surface/90 flex items-center gap-3 rounded-editorial border border-neutral-700 px-3.5 py-2.5 text-[13px] text-neutral-50">
+    <li className="bg-surface/90 flex items-center gap-3 rounded-editorial border border-neutral-700 px-3.5 py-2.5 text-13 text-neutral-50">
       <Icon
         aria-hidden="true"
         className={`size-4 shrink-0 ${isWarning ? 'text-warning' : 'text-editorial-ink'}`}
@@ -54,7 +54,7 @@ export function TrailerLinkFeedback({
       ) : null}
       {feedback.status === 'invalid' ? (
         <>
-          <p className="text-danger flex items-center gap-1.5 text-[13px]">
+          <p className="text-danger flex items-center gap-1.5 text-13">
             <IconAlertTriangle aria-hidden="true" className="size-4" />
             That doesn't look like a YouTube link.
           </p>

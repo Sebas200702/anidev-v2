@@ -10,6 +10,7 @@
  */
 import { TouchControlsDemo } from './TouchControlsDemo'
 import type { TouchControlsDemoProps } from './TouchControlsDemo'
+import Picture from '@components/picture/picture.astro'
 
 interface Props extends TouchControlsDemoProps {
   artworkUrl?: string
@@ -31,6 +32,6 @@ const {
       : 'aspect-[19.5/9] max-w-[844px]',
   ]}
 >
-  {artworkUrl && <img src={artworkUrl} alt="" class="size-full object-cover" />}
+  {artworkUrl && <Picture imageUrl={artworkUrl} alt="" imageStyles="size-full" />}
   <TouchControlsDemo {...props} client:load />
 </div>

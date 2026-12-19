@@ -12,10 +12,11 @@ import {
   IconVolume,
 } from '@tabler/icons-react'
 import { PREVIEW_ART } from './constants'
+import Picture from '@components/picture/picture.astro'
 ---
 
 <div class="on-media absolute inset-0">
-  <img src={PREVIEW_ART.closeUp} alt="" class="size-full object-cover" />
+  <Picture imageUrl={PREVIEW_ART.closeUp} alt="" imageStyles="size-full" />
   <div class="from-scrim/80 to-scrim/85 absolute inset-0 bg-linear-to-b via-transparent via-40%"></div>
   <div class="absolute inset-x-5 top-5 flex items-start justify-between gap-5 md:inset-x-7">
     <div>
@@ -29,7 +30,7 @@ import { PREVIEW_ART } from './constants'
   </div>
   <p
     data-preview-sub
-    class="absolute inset-x-5 bottom-16 text-center text-xl font-semibold [text-shadow:0_0_.3em_#000] md:inset-x-7 [[hidden]]:hidden"
+    class="absolute inset-x-5 bottom-16 text-center text-xl font-semibold [text-shadow:0_0_.3em_var(--color-shade)] md:inset-x-7 [[hidden]]:hidden"
   >
     <span class="bg-scrim/80 box-decoration-clone px-2 py-0.5" data-preview-sub-text></span>
   </p>

@@ -6,6 +6,7 @@
  */
 import { IconCheck, IconColorPicker, IconPlus } from '@tabler/icons-react'
 import { THEME_ACCENTS } from '@utils/theme'
+import '@styles/theme-range.css'
 
 interface Props {
   accent: string
@@ -16,7 +17,7 @@ interface Props {
 const { accent, isRow = false } = Astro.props
 const isOther = !THEME_ACCENTS.some(({ color }) => color === accent)
 const CHOICE = `has-focus-visible:outline-focus group/accent relative grid ${isRow ? 'size-11' : 'h-11'} cursor-pointer place-items-center rounded-full has-focus-visible:outline-2`
-const DISC = `ring-offset-surface grid ${isRow ? 'size-9' : 'size-8.5'} place-items-center rounded-full text-[#121212] ring-offset-3 transition-shadow group-hover/accent:ring-2 group-hover/accent:ring-border-strong`
+const DISC = `ring-offset-surface grid ${isRow ? 'size-9' : 'size-8.5'} place-items-center rounded-full text-neutral-950 ring-offset-3 transition-shadow group-hover/accent:ring-2 group-hover/accent:ring-border-strong`
 const CHOSEN = 'group-has-checked/accent:ring-2 group-has-checked/accent:ring-on-surface'
 ---
 
@@ -36,7 +37,7 @@ const CHOSEN = 'group-has-checked/accent:ring-2 group-has-checked/accent:ring-on
         Accent color
       </p>
     ) : (
-      <legend class="font-label mb-2.5 text-[13px] font-semibold">Accent color</legend>
+      <legend class="font-label mb-2.5 text-13 font-semibold">Accent color</legend>
     )
   }
   <div class:list={isRow ? 'flex flex-wrap gap-3.5' : '-mx-1 grid grid-cols-8 gap-1'}>
@@ -70,7 +71,7 @@ const CHOSEN = 'group-has-checked/accent:ring-2 group-has-checked/accent:ring-on
       />
       <span
         aria-hidden="true"
-        class={`${DISC} group-data-chosen/accent:ring-2 group-data-chosen/accent:ring-on-surface bg-[conic-gradient(#ff5c5c,#f4c430,#5fbf6b,#38bdf8,#8f7bff,#ff7eb6,#ff5c5c)]`}
+        class={`${DISC} group-data-chosen/accent:ring-2 group-data-chosen/accent:ring-on-surface accent-spectrum`}
       >
         <IconPlus className="size-4.5" strokeWidth={2.5} />
       </span>

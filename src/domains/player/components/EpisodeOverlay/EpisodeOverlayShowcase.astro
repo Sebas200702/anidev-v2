@@ -10,6 +10,7 @@
  */
 import { EpisodeOverlayView } from './EpisodeOverlayView'
 import type { EpisodeOverlayViewProps } from './EpisodeOverlayView'
+import Picture from '@components/picture/picture.astro'
 
 interface Props {
   variant: 'skip' | 'restart' | 'ask' | 'next'
@@ -46,6 +47,6 @@ const views: Record<Props['variant'], EpisodeOverlayViewProps> = {
 ---
 
 <div class="bg-surface-raised relative aspect-video w-full overflow-hidden rounded-lg">
-  {artworkUrl && <img src={artworkUrl} alt="" class="size-full object-cover" />}
+  {artworkUrl && <Picture imageUrl={artworkUrl} alt="" imageStyles="size-full" />}
   <EpisodeOverlayView {...views[variant]} isFullscreen={isFullscreen} />
 </div>

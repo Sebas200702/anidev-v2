@@ -80,6 +80,11 @@
   --color-warning: #f4d35e;
   --color-danger: #cd4631;
   --color-on-danger: #ffffff;
+
+  /* Light veil and dark shade drawn over imagery (hover washes, scrims,
+     progress tracks); the opacity modifier picks the strength. */
+  --color-veil: #fff;
+  --color-shade: #000;
   --color-danger-deep: #7f1d1d;
 
   /* Editorial roles — intent aliases (NOT new colors). They map to brand/neutral

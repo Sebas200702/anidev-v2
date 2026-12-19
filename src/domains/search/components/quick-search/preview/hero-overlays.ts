@@ -18,17 +18,17 @@ import type { QuickSearchRow } from '@search/utils/search-rows'
 
 /** Small caption of a hero corner. */
 export const makeHeroNote = (text: string) =>
-  make('span', 'plate-label text-[10px] text-neutral-200', text)
+  make('span', 'plate-label text-10 text-neutral-200', text)
 
 /** Accent caption of a hero corner (rank, age of a studio). */
 export const makeHeroAccentNote = (text: string) =>
-  make('span', 'plate-label text-editorial-ink text-[10px]', text)
+  make('span', 'plate-label text-editorial-ink text-10', text)
 
 /** Big score with its star. */
 export const makeScore = (score: string) => {
   const big = make(
     'span',
-    'font-label text-on-surface flex items-center gap-1.5 text-[30px] leading-none [@media(max-height:820px)]:text-[24px]'
+    'font-label text-on-surface flex items-center gap-1.5 text-30 leading-none [@media(max-height:820px)]:text-24'
   )
   big.append(
     makeIcon(

@@ -97,7 +97,7 @@ const genreLine = genres.join(' · ')
         >
           {title}
         </span>
-        {altTitle && <span class="truncate text-xs font-normal text-neutral-400 sm:text-[13px]">{altTitle}</span>}
+        {altTitle && <span class="truncate text-xs font-normal text-neutral-400 sm:text-13">{altTitle}</span>}
       </h2>
       <MetaList items={meta} layout="stack" />
       {genreLine && (
@@ -105,21 +105,21 @@ const genreLine = genres.join(' · ')
           <MetaList items={[{ icon: 'genres', label: genreLine }]} />
         </div>
       )}
-      {text && <p class="line-clamp-2 text-[13px] leading-relaxed text-neutral-300 max-sm:hidden">{text}</p>}
+      {text && <p class="line-clamp-2 text-13 leading-relaxed text-neutral-300 max-sm:hidden">{text}</p>}
     </div>
   </div>
   {
     genres.length > 0 && (
       <ul class="flex flex-wrap gap-1.5 sm:hidden">
         {genres.map((genre) => (
-          <li class="font-label border-on-surface-subtle inline-flex h-6 items-center rounded-editorial border px-2 text-[9px] tracking-[0.14em] text-neutral-200 uppercase">
+          <li class="font-label border-on-surface-subtle inline-flex h-6 items-center rounded-editorial border px-2 text-9 tracking-[0.14em] text-neutral-200 uppercase">
             {genre}
           </li>
         ))}
       </ul>
     )
   }
-  {text && <p class="line-clamp-3 text-[13px] leading-relaxed text-neutral-300 sm:hidden">{text}</p>}
+  {text && <p class="line-clamp-3 text-13 leading-relaxed text-neutral-300 sm:hidden">{text}</p>}
   {
     shownThumbs.length > 0 && (
       <ul class="flex flex-none gap-1.5 max-sm:hidden lg:grid lg:grid-cols-2">
@@ -127,7 +127,7 @@ const genreLine = genres.join(' · ')
           <li>
             <a href={thumb.href} title={thumb.title} class="bg-surface block size-13 overflow-hidden rounded-editorial">
               {thumb.imageUrl ? (
-                <img src={thumb.imageUrl} alt={thumb.title} width="52" height="52" loading="lazy" class="size-full object-cover" />
+                <Picture imageUrl={thumb.imageUrl} alt={thumb.title} width={52} height={52} imageStyles="size-full" />
               ) : (
                 <MediaPlaceholder kind="music-cover" tier="small" />
               )}

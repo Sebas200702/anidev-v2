@@ -46,7 +46,7 @@ const { item, class: className } = Astro.props as Props
       <button
         type="button"
         disabled
-        class="font-label rounded-editorial inline-flex h-9 cursor-not-allowed items-center gap-2 border-2 border-neutral-50/60 bg-neutral-50/60 px-4 text-[11px] tracking-[0.16em] text-surface uppercase"
+        class="font-label rounded-editorial inline-flex h-9 cursor-not-allowed items-center gap-2 border-2 border-neutral-50/60 bg-neutral-50/60 px-4 text-11 tracking-[0.16em] text-surface uppercase"
       >
         <IconVolumeOff aria-hidden="true" className="size-4" />
         Audio not available
@@ -56,7 +56,7 @@ const { item, class: className } = Astro.props as Props
   <div class="border-border rounded-editorial flex min-h-[5.25rem] flex-col justify-center gap-1 border px-4 py-3">
     <p class="font-heading text-on-surface truncate text-base font-bold">{item.title}</p>
     {item.subtitle && <p class="text-on-surface-muted truncate text-sm">{item.subtitle}</p>}
-    <p class="font-label text-on-surface-subtle text-[11px] tracking-[0.14em] uppercase">
+    <p class="font-label text-on-surface-subtle text-11 tracking-[0.14em] uppercase">
       This song has no audio in the catalog yet
     </p>
   </div>

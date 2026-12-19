@@ -29,7 +29,7 @@ export function ZoomMinimap({
       <button
         type="button"
         onClick={onReset}
-        className="font-label bg-surface/80 rounded-editorial focus-visible:outline-focus absolute bottom-5 left-1/2 z-20 inline-flex h-9 -translate-x-1/2 cursor-pointer items-center gap-2 border-2 border-neutral-50 px-4 text-[11px] tracking-[0.18em] whitespace-nowrap text-neutral-50 uppercase backdrop-blur-sm focus-visible:outline-2 focus-visible:outline-offset-2"
+        className="font-label bg-surface/80 rounded-editorial focus-visible:outline-focus absolute bottom-5 left-1/2 z-20 inline-flex h-9 -translate-x-1/2 cursor-pointer items-center gap-2 border-2 border-neutral-50 px-4 text-11 tracking-[0.18em] whitespace-nowrap text-neutral-50 uppercase backdrop-blur-sm focus-visible:outline-2 focus-visible:outline-offset-2"
       >
         <IconRefresh aria-hidden="true" className="size-4" />
         Reset zoom

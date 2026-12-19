@@ -34,7 +34,7 @@ const BADGE =
 const NAME =
   'font-heading group-hover/opt:text-focus group-aria-pressed/opt:text-focus line-clamp-2 max-w-full text-sm leading-tight font-bold transition-colors'
 const ROLE =
-  'border-border-strong text-on-surface-muted font-label rounded-editorial border px-1.5 py-0.5 text-[10px] leading-none tracking-[0.14em] uppercase'
+  'border-border-strong text-on-surface-muted font-label rounded-editorial border px-1.5 py-0.5 text-10 leading-none tracking-[0.14em] uppercase'
 
 const el = <K extends keyof HTMLElementTagNameMap>(
   tag: K,

@@ -16,7 +16,7 @@ export const makeStatusBar = (preview: PreviewOf<'magazines'>) => {
   )
   const legend = make(
     'div',
-    'font-label text-on-surface-muted flex justify-between gap-2 text-[10px] tracking-[0.1em] uppercase'
+    'font-label text-on-surface-muted flex justify-between gap-2 text-10 tracking-[0.1em] uppercase'
   )
   for (const [key, color, label] of QUICK_SEARCH_PREVIEW_STATUS_SEGMENTS) {
     const count = preview[key]

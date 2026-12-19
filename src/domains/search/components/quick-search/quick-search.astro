@@ -36,7 +36,7 @@ import QuickSearchTabs from './quick-search-tabs.astro'
   <div
     class="bg-surface-raised border-border-strong shadow-hard flex h-full flex-col sm:rounded-editorial sm:border-2"
   >
-    <div class="border-border relative flex items-center gap-3.5 border-b px-5 py-4">
+    <div class="border-border has-focus-visible:outline-focus relative flex items-center gap-3.5 border-b px-5 py-4 has-focus-visible:outline-2 has-focus-visible:-outline-offset-2">
       <IconSearch className="text-focus size-5.5 shrink-0" aria-hidden="true" strokeWidth={1.5} />
       <label for="quick-search-input" class="sr-only">Search</label>
       <input
@@ -53,7 +53,7 @@ import QuickSearchTabs from './quick-search-tabs.astro'
         class="font-label text-on-surface placeholder:text-on-surface-subtle min-w-0 flex-1 bg-transparent text-lg outline-none [&::-webkit-search-cancel-button]:hidden sm:text-xl"
       />
       <kbd
-        class="font-label text-on-surface-muted border-border-strong bg-surface-overlay rounded-editorial hidden border border-b-2 px-1.5 py-0.5 text-[11px] sm:block"
+        class="font-label text-on-surface-muted border-border-strong bg-surface-overlay rounded-editorial hidden border border-b-2 px-1.5 py-0.5 text-11 sm:block"
       >ESC</kbd>
       <button
         type="button"

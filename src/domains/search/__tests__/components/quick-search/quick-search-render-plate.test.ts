@@ -51,10 +51,10 @@ describe('makeHero (plate)', () => {
   it('draws magazine wordmarks sized by length, with first year', () => {
     const preview = { type: 'magazines', firstYear: 1968 } as MagazinePreview
     const short = makeHero(row({ type: 'magazines', title: 'Jump' }), preview)
-    expect(short.innerHTML).toContain('text-[64px]')
+    expect(short.innerHTML).toContain('text-64')
     expect(short.textContent).toBe('JumpSince 1968MAGAZINE')
     const long = makeHero(row({ type: 'magazines', title: 'x'.repeat(20) }))
-    expect(long.innerHTML).toContain('text-[22px]')
+    expect(long.innerHTML).toContain('text-22')
   })
 
   it('shows a magazine logo with its tag', () => {

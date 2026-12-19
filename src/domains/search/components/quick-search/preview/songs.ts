@@ -45,7 +45,7 @@ const makeSongRow = (song: PreviewSong) => {
     make('span', 'truncate text-sm font-bold', song.title),
     make(
       'span',
-      'font-label text-on-surface-muted truncate text-[11px] tracking-[0.08em] uppercase',
+      'font-label text-on-surface-muted truncate text-11 tracking-[0.08em] uppercase',
       [song.typeCode, song.animeTitle].filter(Boolean).join(' · ')
     )
   )
@@ -78,7 +78,7 @@ export const makeStoreGrid = (streams: QuickSearchStream[]) => {
     if (!store) continue
     const link = makeLink(
       url,
-      'font-label border-border-strong rounded-editorial hover:border-on-surface hover:text-on-surface flex h-9 min-w-0 items-center justify-center gap-1.5 border text-[10px] tracking-[0.1em] text-neutral-200 uppercase transition-colors'
+      'font-label border-border-strong rounded-editorial hover:border-on-surface hover:text-on-surface flex h-9 min-w-0 items-center justify-center gap-1.5 border text-10 tracking-[0.1em] text-neutral-200 uppercase transition-colors'
     )
     link.setAttribute('target', '_blank')
     link.setAttribute('rel', 'noopener noreferrer')

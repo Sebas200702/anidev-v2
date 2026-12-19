@@ -28,7 +28,7 @@ const makeTitle = (row: QuickSearchRow, extra: PreviewExtra) => {
   const block = make('div', 'flex shrink-0 flex-col gap-0.75')
   const titleEl = make(
     'p',
-    'font-heading text-on-surface m-0 line-clamp-2 text-[17px] leading-[1.2] tracking-[0.02em] uppercase',
+    'font-heading text-on-surface m-0 line-clamp-2 text-17 leading-[1.2] tracking-[0.02em] uppercase',
     row.title
   )
   const titleJa =
@@ -40,7 +40,7 @@ const makeTitle = (row: QuickSearchRow, extra: PreviewExtra) => {
   const subtitle = getPreviewSubtitle(row, preview)
   if (subtitle)
     block.append(
-      make('span', 'text-on-surface-muted truncate text-[13px]', subtitle)
+      make('span', 'text-on-surface-muted truncate text-13', subtitle)
     )
   return block
 }
@@ -57,10 +57,10 @@ const makeFacts = (row: QuickSearchRow, extra: PreviewExtra) => {
     cell.append(
       make(
         'dt',
-        'font-label text-on-surface-subtle text-[10px] tracking-[0.2em] uppercase',
+        'font-label text-on-surface-subtle text-10 tracking-[0.2em] uppercase',
         label
       ),
-      make('dd', 'text-on-surface m-0 truncate text-[13px] font-bold', value)
+      make('dd', 'text-on-surface m-0 truncate text-13 font-bold', value)
     )
     list.append(cell)
   }

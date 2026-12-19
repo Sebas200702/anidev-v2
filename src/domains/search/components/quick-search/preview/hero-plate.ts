@@ -44,7 +44,7 @@ const makeStudioHero = (row: QuickSearchRow, preview?: QuickSearchPreview) => {
       ? makeLogo(row.imageUrl, 'size-26 shrink-0')
       : make(
           'span',
-          'font-heading text-editorial-ink border-border-strong bg-surface-overlay rounded-editorial grid size-26 shrink-0 place-items-center border text-[44px] leading-none',
+          'font-heading text-editorial-ink border-border-strong bg-surface-overlay rounded-editorial grid size-26 shrink-0 place-items-center border text-44 leading-none',
           row.title.charAt(0)
         )
   )
@@ -54,7 +54,7 @@ const makeStudioHero = (row: QuickSearchRow, preview?: QuickSearchPreview) => {
       makeHeroNote('Est.'),
       make(
         'span',
-        'font-label text-on-surface text-[34px] leading-none',
+        'font-label text-on-surface text-34 leading-none',
         String(year)
       ),
       makeHeroAccentNote(`${new Date().getFullYear() - year} years`)
@@ -71,7 +71,7 @@ const makeMagazineHero = (
   const size =
     QUICK_SEARCH_PREVIEW_WORDMARK_SIZES.find(
       ([max]) => row.title.length <= max
-    )?.[1] ?? 'text-[22px]'
+    )?.[1] ?? 'text-22'
   const hero = make(
     'div',
     'border-border rounded-editorial relative grid h-35 shrink-0 place-items-center overflow-hidden border bg-[repeating-linear-gradient(135deg,var(--color-brand-900)_0_1px,var(--color-brand-950)_1px_9px)] px-6'

@@ -61,10 +61,10 @@ const thumbShape = (kind: string) =>
               {thumb && <Picture imageUrl={thumb} smallImageUrl={toLqipUrl(thumb)} alt="" imageStyles="size-full" fit={entry.kind === 'studio' ? 'object-contain object-center' : (['character', 'artist', 'staff'].includes(entry.kind) ? 'portrait-crop' : 'object-cover object-top')} sizes="40px" widths={[96]} />}
             </span>
             <span class="min-w-0">
-              <small class="font-label text-on-surface-subtle flex items-center gap-1.5 text-[10px] tracking-[0.18em] uppercase">
+              <small class="font-label text-on-surface-subtle flex items-center gap-1.5 text-10 tracking-[0.18em] uppercase">
                 <Icon icon={KindIcon} aria-hidden="true" class="size-3.5" />{label}
               </small>
-              <span class="font-label block truncate text-[13px] leading-tight">{entry.title}</span>
+              <span class="font-label block truncate text-13 leading-tight">{entry.title}</span>
             </span>
             <span data-dossier-chevron aria-hidden="true" class="text-on-surface-subtle hidden lg:block">
               <Icon icon={IconChevronRight} aria-hidden="true" class="size-4.5" />
@@ -75,66 +75,3 @@ const thumbShape = (kind: string) =>
     </div>
   </article>
 </section>
-
-<style>
-  [data-dossier]:has([data-dossier-radio='0']:checked) [data-dossier-panel='0'],
-  [data-dossier]:has([data-dossier-radio='1']:checked) [data-dossier-panel='1'],
-  [data-dossier]:has([data-dossier-radio='2']:checked) [data-dossier-panel='2'],
-  [data-dossier]:has([data-dossier-radio='3']:checked) [data-dossier-panel='3'],
-  [data-dossier]:has([data-dossier-radio='4']:checked) [data-dossier-panel='4'],
-  [data-dossier]:has([data-dossier-radio='5']:checked) [data-dossier-panel='5'],
-  [data-dossier]:has([data-dossier-radio='6']:checked) [data-dossier-panel='6'],
-  [data-dossier]:has([data-dossier-radio='7']:checked) [data-dossier-panel='7'] {
-    display: block;
-  }
-
-  [data-dossier]:has([data-dossier-radio='0']:checked) [data-dossier-tab='0'],
-  [data-dossier]:has([data-dossier-radio='1']:checked) [data-dossier-tab='1'],
-  [data-dossier]:has([data-dossier-radio='2']:checked) [data-dossier-tab='2'],
-  [data-dossier]:has([data-dossier-radio='3']:checked) [data-dossier-tab='3'],
-  [data-dossier]:has([data-dossier-radio='4']:checked) [data-dossier-tab='4'],
-  [data-dossier]:has([data-dossier-radio='5']:checked) [data-dossier-tab='5'],
-  [data-dossier]:has([data-dossier-radio='6']:checked) [data-dossier-tab='6'],
-  [data-dossier]:has([data-dossier-radio='7']:checked) [data-dossier-tab='7'] {
-    color: var(--color-on-surface);
-    background-color: color-mix(in oklab, var(--color-neutral-800) 75%, transparent);
-    border-top-color: var(--color-brand-500);
-  }
-
-  @media (min-width: 64rem) {
-    [data-dossier]:has([data-dossier-radio='0']:checked) [data-dossier-tab='0'],
-    [data-dossier]:has([data-dossier-radio='1']:checked) [data-dossier-tab='1'],
-    [data-dossier]:has([data-dossier-radio='2']:checked) [data-dossier-tab='2'],
-    [data-dossier]:has([data-dossier-radio='3']:checked) [data-dossier-tab='3'],
-    [data-dossier]:has([data-dossier-radio='4']:checked) [data-dossier-tab='4'],
-    [data-dossier]:has([data-dossier-radio='5']:checked) [data-dossier-tab='5'],
-    [data-dossier]:has([data-dossier-radio='6']:checked) [data-dossier-tab='6'],
-    [data-dossier]:has([data-dossier-radio='7']:checked) [data-dossier-tab='7'] {
-      border-top-color: transparent;
-      border-left-color: var(--color-brand-500);
-    }
-  }
-
-  [data-dossier]:has([data-dossier-radio='0']:checked) [data-dossier-tab='0'] [data-dossier-chevron],
-  [data-dossier]:has([data-dossier-radio='1']:checked) [data-dossier-tab='1'] [data-dossier-chevron],
-  [data-dossier]:has([data-dossier-radio='2']:checked) [data-dossier-tab='2'] [data-dossier-chevron],
-  [data-dossier]:has([data-dossier-radio='3']:checked) [data-dossier-tab='3'] [data-dossier-chevron],
-  [data-dossier]:has([data-dossier-radio='4']:checked) [data-dossier-tab='4'] [data-dossier-chevron],
-  [data-dossier]:has([data-dossier-radio='5']:checked) [data-dossier-tab='5'] [data-dossier-chevron],
-  [data-dossier]:has([data-dossier-radio='6']:checked) [data-dossier-tab='6'] [data-dossier-chevron],
-  [data-dossier]:has([data-dossier-radio='7']:checked) [data-dossier-tab='7'] [data-dossier-chevron] {
-    color: var(--color-brand-300);
-  }
-
-  [data-dossier]:has([data-dossier-radio='0']:focus-visible) [data-dossier-tab='0'],
-  [data-dossier]:has([data-dossier-radio='1']:focus-visible) [data-dossier-tab='1'],
-  [data-dossier]:has([data-dossier-radio='2']:focus-visible) [data-dossier-tab='2'],
-  [data-dossier]:has([data-dossier-radio='3']:focus-visible) [data-dossier-tab='3'],
-  [data-dossier]:has([data-dossier-radio='4']:focus-visible) [data-dossier-tab='4'],
-  [data-dossier]:has([data-dossier-radio='5']:focus-visible) [data-dossier-tab='5'],
-  [data-dossier]:has([data-dossier-radio='6']:focus-visible) [data-dossier-tab='6'],
-  [data-dossier]:has([data-dossier-radio='7']:focus-visible) [data-dossier-tab='7'] {
-    outline: 2px solid var(--color-focus);
-    outline-offset: -2px;
-  }
-</style>

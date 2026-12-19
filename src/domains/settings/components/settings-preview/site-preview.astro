@@ -11,6 +11,7 @@
  */
 import { IconPlayerPlay } from '@tabler/icons-react'
 import { PREVIEW_ART } from './constants'
+import Picture from '@components/picture/picture.astro'
 
 const EPISODES = [
   { number: 2, art: PREVIEW_ART.landscape },
@@ -49,7 +50,7 @@ const EPISODES = [
     {
       EPISODES.map(({ number, art }, index) => (
         <div class:list={[index > 2 && 'max-sm:hidden']}>
-          <img src={art} alt="" class="aspect-video w-full rounded-md object-cover" />
+          <Picture imageUrl={art} alt="" imageStyles="aspect-video w-full rounded-md" />
           <p class="text-on-surface-muted mt-1.5 text-[.9em]">Episode {number}</p>
         </div>
       ))

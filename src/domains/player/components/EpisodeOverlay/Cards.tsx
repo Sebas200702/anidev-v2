@@ -60,10 +60,10 @@ export function NextEpisodeCard({
           ) : null}
         </div>
         <div className="flex min-w-0 flex-1 flex-col">
-          <span className="font-label text-editorial-ink text-[10px] tracking-[0.16em] whitespace-nowrap uppercase">
+          <span className="font-label text-editorial-ink text-10 tracking-[0.16em] whitespace-nowrap uppercase">
             {isAsking ? 'Still there?' : 'Next'} · Ep. {number}
           </span>
-          <span className="truncate text-[13px] font-bold text-neutral-50">
+          <span className="truncate text-13 font-bold text-neutral-50">
             {title}
           </span>
         </div>

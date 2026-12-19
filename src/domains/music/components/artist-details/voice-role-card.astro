@@ -43,12 +43,12 @@ const isDub = language !== 'Japanese'
     />
     <span
       aria-hidden="true"
-      class="absolute inset-x-0 bottom-0 h-3/4 bg-linear-to-t from-black via-black/75 via-35% to-transparent"
+      class="absolute inset-x-0 bottom-0 h-3/4 bg-linear-to-t from-shade via-shade/75 via-35% to-transparent"
     >
     </span>
     {
       isDub && (
-        <span class="font-label bg-editorial-accent absolute top-2 left-2 rounded-sm px-1.5 py-0.5 text-[10px] font-bold tracking-[0.2em] text-on-brand uppercase">
+        <span class="font-label bg-editorial-accent absolute top-2 left-2 rounded-sm px-1.5 py-0.5 text-10 font-bold tracking-[0.2em] text-on-brand uppercase">
           {language}
         </span>
       )
@@ -59,13 +59,13 @@ const isDub = language !== 'Japanese'
           <span
             data-title-en={firstAnime.titleEnglish || undefined}
             data-title-ja={firstAnime.titleJapanese || undefined}
-            class="font-label line-clamp-1 text-[10px] tracking-[0.16em] text-neutral-300 uppercase"
+            class="font-label line-clamp-1 text-10 tracking-[0.16em] text-neutral-300 uppercase"
           >
             {firstAnime.title}
           </span>
         )
       }
-      <span class="font-heading line-clamp-2 text-sm font-bold text-white md:text-base">{name}</span>
+      <span class="font-heading line-clamp-2 text-sm font-bold text-veil md:text-base">{name}</span>
     </span>
   </a>
 </li>

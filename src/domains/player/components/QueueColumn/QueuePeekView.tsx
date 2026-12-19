@@ -30,7 +30,7 @@ export function QueuePeekView({ next, count }: Readonly<QueuePeekData>) {
         </span>
       ) : null}
       <span className="flex min-w-0 flex-col">
-        <span className="font-label text-[10px] tracking-[0.18em] text-neutral-400 uppercase">
+        <span className="font-label text-10 tracking-[0.18em] text-neutral-400 uppercase">
           {getPeekKicker(count)}
         </span>
         <span className="truncate text-sm font-semibold text-neutral-100">
@@ -39,7 +39,7 @@ export function QueuePeekView({ next, count }: Readonly<QueuePeekData>) {
       </span>
       <span
         aria-hidden="true"
-        className="font-label ml-auto grid h-6 min-w-6 shrink-0 place-items-center rounded-editorial bg-neutral-50 px-1.5 text-[11px] text-surface"
+        className="font-label ml-auto grid h-6 min-w-6 shrink-0 place-items-center rounded-editorial bg-neutral-50 px-1.5 text-11 text-surface"
       >
         {count}
       </span>

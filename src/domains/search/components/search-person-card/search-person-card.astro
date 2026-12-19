@@ -42,10 +42,10 @@ const line = row.type === 'staff' ? row.meta : (row.subtitle ?? row.meta)
     <h3 class="font-heading text-on-surface group-hover:text-focus line-clamp-2 max-w-full text-sm leading-tight font-bold transition-colors duration-200">
       {row.title}
     </h3>
-    {line && <p class="text-on-surface-muted max-w-full truncate text-[11px]">{line}</p>}
+    {line && <p class="text-on-surface-muted max-w-full truncate text-11">{line}</p>}
     {
       row.tag && (
-        <span class="border-border-strong text-on-surface-muted font-label rounded-editorial border px-1.5 py-0.5 text-[10px] leading-none tracking-[0.14em] uppercase">
+        <span class="border-border-strong text-on-surface-muted font-label rounded-editorial border px-1.5 py-0.5 text-10 leading-none tracking-[0.14em] uppercase">
           {row.tag}
         </span>
       )

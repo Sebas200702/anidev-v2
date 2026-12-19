@@ -47,7 +47,7 @@ export interface KaraokeSheetViewProps {
 }
 
 const BIG =
-  'focus-visible:outline-focus grid size-14 cursor-pointer place-items-center rounded-editorial text-neutral-50 hover:bg-white/10 focus-visible:outline-2 focus-visible:-outline-offset-2 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent'
+  'focus-visible:outline-focus grid size-14 cursor-pointer place-items-center rounded-editorial text-neutral-50 hover:bg-veil/10 focus-visible:outline-2 focus-visible:-outline-offset-2 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent'
 
 /** Sheet over the page: lyrics first, controls at the bottom. */
 export function KaraokeSheetView(props: Readonly<KaraokeSheetViewProps>) {

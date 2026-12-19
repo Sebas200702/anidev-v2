@@ -26,7 +26,7 @@ const { eyebrow, heading, summary, isCentered = false } = Astro.props as Props
     {eyebrow}
     {isCentered && <span aria-hidden="true" class="h-px w-6 bg-current"></span>}
   </p>
-  <h1 class="font-label text-3xl leading-[1.1] tracking-[-0.01em] text-neutral-50 uppercase md:text-[34px]">
+  <h1 class="font-label text-3xl leading-[1.1] tracking-[-0.01em] text-neutral-50 uppercase md:text-34">
     {heading}
   </h1>
   {summary && <p class="font-label text-xs tracking-[0.1em] text-neutral-300 uppercase">{summary}</p>}

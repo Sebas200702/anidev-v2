@@ -33,7 +33,7 @@ export function ImmersiveTopBar(props: Readonly<ImmersiveTopBarProps>) {
         <b className="font-label truncate text-sm font-bold text-neutral-50">
           {props.title}
         </b>
-        <span className="font-label text-brand-300 truncate text-[10px] tracking-[0.2em] uppercase">
+        <span className="font-label text-brand-300 truncate text-10 tracking-[0.2em] uppercase">
           {props.chapterLabel}
         </span>
       </div>

@@ -25,7 +25,7 @@ export interface QueueControlsProps {
 }
 
 const BUTTON =
-  'focus-visible:outline-focus grid size-9 shrink-0 cursor-pointer place-items-center rounded-editorial text-neutral-300 transition-colors hover:bg-white/10 hover:text-neutral-50 focus-visible:outline-2 focus-visible:-outline-offset-2 aria-pressed:text-brand-300'
+  'focus-visible:outline-focus grid size-9 shrink-0 cursor-pointer place-items-center rounded-editorial text-neutral-300 transition-colors hover:bg-veil/10 hover:text-neutral-50 focus-visible:outline-2 focus-visible:-outline-offset-2 aria-pressed:text-brand-300'
 
 const RANGE =
   'focus-visible:outline-focus h-1 min-w-0 flex-1 cursor-pointer appearance-none rounded-none bg-[linear-gradient(to_right,var(--color-brand-700)_var(--fill),var(--color-neutral-700)_var(--fill))] focus-visible:outline-2 focus-visible:outline-offset-4 [&::-moz-range-thumb]:size-3.5 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-0 [&::-moz-range-thumb]:bg-neutral-50 [&::-webkit-slider-thumb]:size-3.5 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-neutral-50'
@@ -80,7 +80,7 @@ export function QueueCrossfade({
 }: Readonly<Pick<QueueControlsProps, 'crossfadeSeconds' | 'onCrossfade'>>) {
   return (
     <label className="flex shrink-0 items-center gap-2.5">
-      <span className="font-label text-[10px] tracking-[0.12em] text-neutral-400 uppercase">
+      <span className="font-label text-10 tracking-[0.12em] text-neutral-400 uppercase">
         Crossfade
       </span>
       <input
@@ -100,7 +100,7 @@ export function QueueCrossfade({
         }
         className={RANGE}
       />
-      <span className="font-label w-9 text-right text-[11px] text-neutral-400 tabular-nums">
+      <span className="font-label w-9 text-right text-11 text-neutral-400 tabular-nums">
         {crossfadeSeconds === 0 ? 'Off' : `${crossfadeSeconds} s`}
       </span>
     </label>

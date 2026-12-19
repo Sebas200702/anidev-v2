@@ -39,7 +39,7 @@ const { name, option, formId, isRadio } = Astro.props as Props
     {option.label}
     {
       option.count !== undefined && (
-        <small class="font-label text-on-surface-subtle text-[10px]">
+        <small class="font-label text-on-surface-subtle text-10">
           {formatTabCount(option.count)}
         </small>
       )

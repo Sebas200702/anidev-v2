@@ -5,6 +5,7 @@
  * @module domains/settings/components/settings-preview/crossfade-preview
  */
 import { PREVIEW_ART } from './constants'
+import Picture from '@components/picture/picture.astro'
 
 const SONGS = [
   { title: 'Yuusha', artist: 'YOASOBI', art: PREVIEW_ART.song },
@@ -16,7 +17,7 @@ const SONGS = [
   {
     SONGS.map(({ title, artist, art }, index) => (
       <div class:list={['w-20 shrink-0 text-center md:w-40', index === 1 && 'order-last']}>
-        <img src={art} alt="" class="aspect-square w-full rounded-md object-cover" />
+        <Picture imageUrl={art} alt="" imageStyles="aspect-square w-full rounded-md" />
         <b class="mt-2 block truncate">{title}</b>
         <span class="text-on-surface-muted block truncate text-sm">{artist}</span>
       </div>

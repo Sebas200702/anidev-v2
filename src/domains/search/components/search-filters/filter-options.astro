@@ -33,7 +33,7 @@ const folded = group.isLong ? options.slice(SHOWN_OPTIONS) : []
 {
   folded.length > 0 && (
     <details open={folded.some(({ isChecked }) => isChecked)} class="group/more">
-      <summary class="font-label text-editorial-ink hover:text-on-surface focus-visible:outline-focus focus-visible:outline-2 focus-visible:outline-offset-2 w-fit cursor-pointer list-none text-[11px] tracking-[0.16em] uppercase [&::-webkit-details-marker]:hidden">
+      <summary class="font-label text-editorial-ink hover:text-on-surface focus-visible:outline-focus focus-visible:outline-2 focus-visible:outline-offset-2 w-fit cursor-pointer list-none text-11 tracking-[0.16em] uppercase [&::-webkit-details-marker]:hidden">
         <span class="group-open/more:hidden">+ {folded.length} more</span>
         <span class="hidden group-open/more:inline">− Show less</span>
       </summary>

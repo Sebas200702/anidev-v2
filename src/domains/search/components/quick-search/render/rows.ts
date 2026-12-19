@@ -53,7 +53,7 @@ const makeTrail = (row: QuickSearchRow) => {
   trail.append(score)
   if (row.note)
     trail.append(
-      make('span', 'plate-label text-editorial-ink text-[10px]', row.note)
+      make('span', 'plate-label text-editorial-ink text-10', row.note)
     )
   return trail
 }
@@ -65,7 +65,7 @@ const makeText = (row: QuickSearchRow) => {
     head.append(
       make(
         'span',
-        'font-label bg-editorial-accent rounded-editorial shrink-0 px-1.5 py-0.5 text-[10px] font-bold tracking-[0.2em] text-on-brand',
+        'font-label bg-editorial-accent rounded-editorial shrink-0 px-1.5 py-0.5 text-10 font-bold tracking-[0.2em] text-on-brand',
         row.badge
       )
     )
@@ -81,13 +81,13 @@ const makeText = (row: QuickSearchRow) => {
   text.append(head)
   if (row.subtitle)
     text.append(
-      make('span', 'text-on-surface-muted truncate text-[13px]', row.subtitle)
+      make('span', 'text-on-surface-muted truncate text-13', row.subtitle)
     )
   const chip = makeStatusChip(row.status)
   if (row.meta || chip || row.tag) {
     const meta = make(
       'span',
-      'font-label text-on-surface-muted flex min-w-0 items-center gap-2 text-[11px] tracking-[0.08em] uppercase'
+      'font-label text-on-surface-muted flex min-w-0 items-center gap-2 text-11 tracking-[0.08em] uppercase'
     )
     if (chip) meta.append(chip)
     if (row.tag) meta.append(makeTag(row.tag))
@@ -122,7 +122,7 @@ const makeLabel = ({ label, total }: QuickSearchGroup) => {
     make('span', 'bg-border h-px flex-1'),
     make(
       'span',
-      'plate-label text-[10px]',
+      'plate-label text-10',
       total ? String(total).padStart(2, '0') : ''
     )
   )

@@ -29,9 +29,9 @@ export const QUICK_SEARCH_PREVIEW_SECONDARY_ACTION =
 
 /** Magazine wordmark size by the most characters it fits. */
 export const QUICK_SEARCH_PREVIEW_WORDMARK_SIZES = [
-  [6, 'text-[64px]'],
-  [10, 'text-[44px]'],
-  [16, 'text-[30px]'],
+  [6, 'text-64'],
+  [10, 'text-44'],
+  [16, 'text-30'],
 ] as const
 
 /** Frame of the preview hero. */
@@ -51,7 +51,7 @@ export const QUICK_SEARCH_PREVIEW_HERO_IMAGES: Record<
 
 /** Genre chip classes. */
 export const QUICK_SEARCH_PREVIEW_CHIP =
-  'font-label border-border-strong bg-surface rounded-editorial inline-flex items-center border px-1.75 py-0.5 text-[10px] tracking-[0.14em] whitespace-nowrap text-neutral-200 uppercase'
+  'font-label border-border-strong bg-surface rounded-editorial inline-flex items-center border px-1.75 py-0.5 text-10 tracking-[0.14em] whitespace-nowrap text-neutral-200 uppercase'
 
 /** Strip image classes per thumbnail shape. */
 export const QUICK_SEARCH_PREVIEW_STRIP_IMAGES: Record<StripShape, string> = {

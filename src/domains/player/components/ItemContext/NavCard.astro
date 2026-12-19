@@ -14,6 +14,7 @@ import { toSizedMediaUrl } from '@shared/utils/media-variant'
 import { NAV_THUMB_CLASSES } from './constants'
 import { getArtworkFrame } from './helpers'
 import type { ArtworkAspect, ItemNavCard, NavSide } from './types'
+import Picture from '@components/picture/picture.astro'
 
 interface Props {
   side: NavSide
@@ -50,32 +51,30 @@ const box =
         ]}
       >
         {card.imageUrl ? (
-          <img
-            src={toSizedMediaUrl(card.imageUrl, 160)}
+          <Picture
+            imageUrl={toSizedMediaUrl(card.imageUrl, 160)}
             alt=""
-            loading="lazy"
-            decoding="async"
-            class="size-full object-cover"
+            imageStyles="size-full"
           />
         ) : (
           <MediaPlaceholder kind={getArtworkFrame(aspect).placeholder} tier="small" />
         )}
       </span>
       <span class="flex min-w-0 flex-col">
-        <span class="font-label text-[10px] tracking-[0.18em] text-neutral-400 uppercase">
+        <span class="font-label text-10 tracking-[0.18em] text-neutral-400 uppercase">
           {card.label}
         </span>
-        <span data-spoiler={spoilers ? 'title' : undefined} class="truncate text-[13px] font-semibold">{card.title}</span>
+        <span data-spoiler={spoilers ? 'title' : undefined} class="truncate text-13 font-semibold">{card.title}</span>
       </span>
     </a>
   ) : (
     <span class:list={[box, 'text-on-surface opacity-45']} aria-disabled="true">
       <Icon icon={Chevron} class="size-4 flex-none" aria-hidden="true" />
       <span class="flex min-w-0 flex-col">
-        <span class="font-label text-[10px] tracking-[0.18em] text-neutral-400 uppercase">
+        <span class="font-label text-10 tracking-[0.18em] text-neutral-400 uppercase">
           {sideLabel}
         </span>
-        <span class="text-[13px] font-semibold">{fallback}</span>
+        <span class="text-13 font-semibold">{fallback}</span>
       </span>
     </span>
   )

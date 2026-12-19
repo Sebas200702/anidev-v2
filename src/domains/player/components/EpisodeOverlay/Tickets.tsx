@@ -20,7 +20,7 @@ export const GHOST_TICKET = `${BASE} border-dashed border-neutral-50 bg-surface/
 export const LIGHT_TICKET = `${BASE} border-neutral-50 bg-neutral-50 text-surface shadow-hard-sm`
 
 /** Compact sizing for tickets inside the cards: 30px, 11px type. */
-export const COMPACT_TICKET = 'h-[30px] px-3 text-[11px]'
+export const COMPACT_TICKET = 'h-[30px] px-3 text-11'
 
 /** Props of {@link SkipTicket}. */
 export interface SkipTicketProps {
@@ -40,7 +40,7 @@ export function SkipTicket({ segment, onSkip }: Readonly<SkipTicketProps>) {
 }
 
 /** Quiet ghost (`tkv gh`): dashed `neutral-300`, the "Start over" ticket. */
-export const QUIET_GHOST_TICKET = `${BASE} border-dashed border-neutral-300 bg-surface/60 text-neutral-50 h-[30px] px-3 text-[11px]`
+export const QUIET_GHOST_TICKET = `${BASE} border-dashed border-neutral-300 bg-surface/60 text-neutral-50 h-[30px] px-3 text-11`
 
 /** Props of {@link RestartTicket}. */
 export interface RestartTicketProps {

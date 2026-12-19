@@ -49,12 +49,12 @@ const scheme = mode === 'light' ? 'light' : 'dark'
   <div data-appearance={JSON.stringify(appearance)} class="group-data-editing/form:hidden">
     <ModePicker name="mode" label="Mode" mode={mode} class="mt-5.5" />
     <fieldset class="relative mt-5.5 min-w-0">
-      <legend class="font-label mb-2.5 text-[13px] font-semibold">Theme</legend>
+      <legend class="font-label mb-2.5 text-13 font-semibold">Theme</legend>
       <button
         type="button"
         data-theme-edit
         hidden={!isOwnTheme}
-        class="font-label text-editorial-ink hover:text-on-surface focus-visible:outline-focus absolute -top-9.5 right-0 inline-flex min-h-11 cursor-pointer items-center gap-1.5 text-[13px] focus-visible:outline-2 [[hidden]]:hidden"
+        class="font-label text-editorial-ink hover:text-on-surface focus-visible:outline-focus absolute -top-9.5 right-0 inline-flex min-h-11 cursor-pointer items-center gap-1.5 text-13 focus-visible:outline-2 [[hidden]]:hidden"
       >
         <IconPencil aria-hidden="true" className="size-4" />
         Edit theme

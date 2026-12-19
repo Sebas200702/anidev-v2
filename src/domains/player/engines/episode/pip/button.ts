@@ -17,7 +17,7 @@ const PATHS: Record<PipIcon, string[]> = {
 }
 
 const BUTTON_CLASS =
-  'grid size-9 cursor-pointer place-items-center rounded-editorial text-neutral-50 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2'
+  'grid size-9 cursor-pointer place-items-center rounded-editorial text-neutral-50 hover:bg-veil/10 focus-visible:outline-2 focus-visible:outline-offset-2'
 
 /**
  * @param doc - The pop-up document (not the page's)

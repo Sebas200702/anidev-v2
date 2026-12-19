@@ -50,7 +50,7 @@ const renderChip = ({ query, scope, label }: TrendChip) => {
   chip.dataset.qsTrendScope = scope
   chip.append(
     make('span', 'text-on-surface text-sm', query),
-    make('span', 'plate-label text-[9px]', label)
+    make('span', 'plate-label text-9', label)
   )
   item.append(chip)
   return item

@@ -36,7 +36,7 @@ export function Thumbnail({
           ? node?.scrollIntoView({ inline: 'center', block: 'nearest' })
           : undefined
       }
-      className="group font-label focus-visible:outline-focus flex w-[46px] shrink-0 cursor-pointer flex-col items-center gap-1 text-[10px] text-neutral-400 focus-visible:outline-2 aria-[current=true]:text-brand-300 max-sm:w-auto"
+      className="group font-label focus-visible:outline-focus flex w-[46px] shrink-0 cursor-pointer flex-col items-center gap-1 text-10 text-neutral-400 focus-visible:outline-2 aria-[current=true]:text-brand-300 max-sm:w-auto"
     >
       <span className="outline-neutral-600 group-aria-[current=true]:outline-brand-700 group-aria-[current=true]:ring-brand-300 relative block aspect-[2/3] w-full overflow-hidden bg-neutral-800 outline-1 group-aria-[current=true]:outline-2 group-aria-[current=true]:ring-2">
         {status === 'error' ? (
