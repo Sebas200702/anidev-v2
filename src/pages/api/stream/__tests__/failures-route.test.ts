@@ -26,13 +26,17 @@ vi.mock('@streaming/services/source-health', () => ({
   recordSourceFailure,
   recordReportedFailure,
 }))
-vi.mock('@streaming/services/streaming', () => ({
+vi.mock('@streaming/services/streaming', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@streaming/services/streaming')>()),
   streamingService: { handleStreamRequest },
 }))
 
 const { POST } = await import('@/pages/api/stream/failures')
 const { GET } = await import('@/pages/api/stream/[...path]')
 const { signStreamSource } = await import('@streaming/signing')
+const { mintFullStreamUrl } = await import(
+  '@streaming/services/streaming/full-variant'
+)
 const { resolveRateLimit } = await import('@middleware/rate-limit')
 
 type RouteFn = (ctx: unknown) => Promise<Response>
@@ -69,6 +73,27 @@ describe('POST /api/stream/failures', () => {
       '9.sun.sub',
       '1.2.3.4'
     )
+  })
+
+  it('accepts the edge-warm mp4 signature when the variant is full', async () => {
+    const { path, expiry } = mintFullStreamUrl('9.sun.sub')
+    const hmac = path.split('/')[5] ?? ''
+    const res = await report({
+      sourceId: '9.sun.sub',
+      expiry,
+      hmac,
+      variant: 'full',
+    })
+    expect(res.status).toBe(204)
+    expect(recordReportedFailure).toHaveBeenCalledOnce()
+  })
+
+  it('answers 403 for a full-variant hmac reported without the variant', async () => {
+    const { path, expiry } = mintFullStreamUrl('9.sun.sub')
+    const hmac = path.split('/')[5] ?? ''
+    const res = await report({ sourceId: '9.sun.sub', expiry, hmac })
+    expect(res.status).toBe(403)
+    expect(recordReportedFailure).not.toHaveBeenCalled()
   })
 
   it('answers 403 for a tampered hmac, body status included', async () => {

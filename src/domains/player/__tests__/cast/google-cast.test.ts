@@ -86,6 +86,8 @@ const fakeSdk = (requestResult: string | undefined = undefined) => {
         },
         media: {
           StreamType: { BUFFERED: 'BUFFERED' },
+          HlsSegmentFormat: { TS: 'ts' },
+          HlsVideoSegmentFormat: { MPEG2_TS: 'mpeg2_ts' },
           GenericMediaMetadata: Plain,
           MediaInfo: class {
             constructor(
@@ -150,6 +152,8 @@ describe('Google Cast backend', () => {
       media: {
         contentId: string
         contentType: string
+        hlsSegmentFormat?: string
+        hlsVideoSegmentFormat?: string
         metadata: { title: string }
       }
     }
@@ -157,11 +161,24 @@ describe('Google Cast backend', () => {
       'https://anidev.app/api/stream/42/1700/abc'
     )
     expect(request.media.contentType).toBe('application/x-mpegURL')
+    // TS audio renditions would be read as packed AAC otherwise.
+    expect(request.media.hlsSegmentFormat).toBe('ts')
+    expect(request.media.hlsVideoSegmentFormat).toBe('mpeg2_ts')
     expect(request.media.metadata.title).toBe('Episode 2')
     expect(request.currentTime).toBe(30)
     expect(h.onConnecting).toHaveBeenCalled()
     expect(h.onConnected).toHaveBeenCalledWith('Living room')
     expect(control).toBeDefined()
+  })
+
+  it('leaves the HLS segment formats unset for progressive mp4', async () => {
+    const sdk = fakeSdk()
+    await backendOf(sdk).start({ ...target, format: 'mp4' }, hooks())
+    const request = sdk.loadMedia.mock.calls[0]?.[0] as {
+      media: { contentType: string; hlsSegmentFormat?: string }
+    }
+    expect(request.media.contentType).toBe('video/mp4')
+    expect(request.media.hlsSegmentFormat).toBeUndefined()
   })
 
   it('does not connect when the user dismisses the picker', async () => {

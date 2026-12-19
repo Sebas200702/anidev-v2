@@ -58,6 +58,10 @@ interface Metadata {
 interface MediaInfoLike {
   streamType?: string
   metadata?: Metadata
+  /** Container of HLS audio segments; the receiver assumes packed AAC. */
+  hlsSegmentFormat?: string
+  /** Container of HLS video segments. */
+  hlsVideoSegmentFormat?: string
 }
 
 interface LoadRequestLike {
@@ -85,6 +89,8 @@ export interface CastGlobals {
       Image: new (url: string) => unknown
       media: {
         StreamType: { BUFFERED: string }
+        HlsSegmentFormat: { TS: string }
+        HlsVideoSegmentFormat: { MPEG2_TS: string }
         GenericMediaMetadata: new () => Metadata
         MediaInfo: new (url: string, contentType: string) => MediaInfoLike
         LoadRequest: new (info: MediaInfoLike) => LoadRequestLike
