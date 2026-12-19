@@ -20,6 +20,7 @@ import { resolveSwipe } from '@player/utils/manga-swipe'
 import {
   collapseDouble,
   getVisibleIndices,
+  resolveEffectiveFit,
   resolveTapZone,
 } from '@player/utils/manga-view'
 import {
@@ -50,7 +51,8 @@ export function PagedView() {
   const visible = getVisibleIndices(state.position, mode, pages)
   const shown = visible.flatMap((index) => pages[index] ?? [])
   const natural = getSpreadSize(shown)
-  const scale = fitScale(state.fit, viewport, natural)
+  const fit = resolveEffectiveFit(state.fit, state.isNarrow)
+  const scale = fitScale(fit, viewport, natural)
   const content = {
     width: natural.width * scale,
     height: natural.height * scale,

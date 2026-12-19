@@ -38,14 +38,6 @@ export const MAX_ZOOM = 5
 /** Zoom reached by a double tap from the fitted page. */
 export const DOUBLE_TAP_ZOOM = 2.5
 
-/** Scale that fits `page` in `viewport` per `mode`; 1 for unmeasured pages. */
-export const fitScale = (mode: FitMode, viewport: Size, page: Size): number => {
-  if (mode === 'original' || page.width <= 0 || page.height <= 0) return 1
-  return mode === 'width'
-    ? viewport.width / page.width
-    : viewport.height / page.height
-}
-
 /** Footprint reserved per page before any page of a spread has loaded. */
 const DEFAULT_PAGE: Size = { width: 700, height: 1000 }
 

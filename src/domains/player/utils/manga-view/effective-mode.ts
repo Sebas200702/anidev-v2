@@ -4,7 +4,7 @@
  * @module domains/player/utils/manga-view/effective-mode
  */
 import type { ReadingMode } from '@player/engines/manga/types'
-import type { Size } from '@player/utils/manga-zoom'
+import type { EffectiveFit, FitMode, Size } from '@player/utils/manga-zoom'
 
 /** Viewport width under which a portrait screen counts as a phone, px. */
 export const NARROW_WIDTH_PX = 640
@@ -27,3 +27,13 @@ export const resolveEffectiveMode = (
   mode: ReadingMode,
   viewport: Size
 ): ReadingMode => collapseDouble(mode, isNarrowPortrait(viewport))
+
+/**
+ * Fit to render: on a narrow portrait screen fit height contains the page
+ * (fits the viewport width too) so a wide spread is not cropped; the stored
+ * preference and the other fits are untouched.
+ */
+export const resolveEffectiveFit = (
+  fit: FitMode,
+  isNarrow: boolean
+): EffectiveFit => (fit === 'height' && isNarrow ? 'contain' : fit)
