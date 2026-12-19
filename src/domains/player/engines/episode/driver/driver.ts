@@ -9,6 +9,7 @@
  * that is a rejection of `attach`, after it a call to `onFatal`.
  */
 import type { PageLifecycleEnv } from '@player/engines/episode/failover'
+import { attachHls } from './hls-attach'
 import { waitUntilPlayable } from './ready'
 import type {
   AttachOptions,
@@ -17,8 +18,6 @@ import type {
   HlsInstanceLike,
   SourceDriver,
 } from './types'
-
-const MAX_MEDIA_RECOVERIES = 1
 
 /** Injection points, replaced by fakes in tests. */
 export interface DriverDeps {
@@ -72,7 +71,6 @@ export const createSourceDriver = (
       const { signal } = mine
       const isCurrent = () => inFlight === mine
       let isReady = false
-      let recoveries = 0
       const heights: number[] = []
       const Hls = isHls(source.format) ? await loadHls() : undefined
       if (signal.aborted) throw new DOMException('Load aborted', 'AbortError')
@@ -91,39 +89,18 @@ export const createSourceDriver = (
         deps.lifecycle
       )
       if (Hls?.isSupported()) {
-        const instance = new Hls({ startPosition: startAt || -1 })
-        hls = instance
-        instance.on(Hls.Events.MANIFEST_PARSED, () => {
-          for (const level of instance.levels) heights.push(level.height ?? 0)
+        const attached = attachHls({
+          Hls,
+          video,
+          source,
+          startAt,
+          onFatal,
+          onLevel,
+          isReady: () => isReady,
+          heights,
         })
-        instance.on(Hls.Events.LEVEL_SWITCHED, ((
-          _: unknown,
-          data: { level: number }
-        ) => onLevel(instance.levels[data.level]?.height ?? 0)) as never)
-        instance.on(Hls.Events.ERROR, ((
-          _: unknown,
-          data: { fatal: boolean; type: string }
-        ) => {
-          if (!data.fatal) return
-          if (
-            data.type === Hls.ErrorTypes.MEDIA_ERROR &&
-            recoveries < MAX_MEDIA_RECOVERIES
-          ) {
-            recoveries += 1
-            instance.recoverMediaError()
-            return
-          }
-          if (isReady) onFatal()
-          else video.dispatchEvent(new Event('error'))
-        }) as never)
-        reload = () => {
-          // A manifest parsed again lists its levels again.
-          heights.length = 0
-          instance.loadSource(source.url)
-          instance.startLoad(startAt || -1)
-        }
-        instance.loadSource(source.url)
-        instance.attachMedia(video)
+        hls = attached.instance
+        reload = attached.reload
       } else {
         video.src = source.url
         const seekWhenKnown = () => {

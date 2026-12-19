@@ -17,29 +17,20 @@ import {
   listBackends,
   reduceCast,
 } from '@player/cast/availability'
-import { createAirPlayBackend } from '@player/cast/backends/airplay'
-import { createGoogleCastBackend } from '@player/cast/backends/google-cast'
-import { createRemotePlaybackBackend } from '@player/cast/backends/remote-playback'
 import type {
   BackendHooks,
-  CastBackend,
   CastBackendId,
   CastControl,
   CastEvent,
   CastState,
 } from '@player/cast/types'
+import { defaultBackends } from './default-backends'
 import type {
   CastController,
   CastControllerEvent,
   CastControllerOptions,
   CastSource,
 } from './types'
-
-const defaultBackends = (): CastBackend[] => [
-  createRemotePlaybackBackend(),
-  createAirPlayBackend(),
-  createGoogleCastBackend(),
-]
 
 /** Creates a cast controller. */
 export const createCastController = (

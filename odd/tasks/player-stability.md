@@ -1,0 +1,40 @@
+# Player stability: refactor regressions, cast recovery, music/anime/manga bugs
+
+Objective: fix the regressions found in the #301/#299 audit, recover the never-merged cast work, and hunt and fix bugs in the music, anime and manga players.
+Branch: `fix/player-stability` · Delivery: ask-on-risk · Runner: Vitest (`bunx vitest run <files>`), whole `src/domains/player` suite at the end; browser checks with Playwright on a local dev server (one browser at a time).
+
+## Specs
+
+- S1 (audit finding, user: "soluciona eso"): `cd320946` switched the episode driver to `hls.js/light` (`src/domains/player/engines/episode/driver/driver.ts:31-35`), which has no alternate audio renditions. Masters with `#EXT-X-MEDIA:TYPE=AUDIO,...,URI=` (e.g. `sun`, Frieren 52991 ep 1) must play with sound in the browser and expose their audio languages. Verify the loss first; if confirmed, go back to the full `hls.js` build.
+- S2 (user: "soluciona eso"): recover the cast work of the never-pushed branch `feat/cast-all-players` (26 commits, base far behind master) that master lacks, starting with subtitles: "y los subtitulos no se envian como antes". Port behavior, adapted to master's re-implemented cast code; skip what master already has (#304, #306, #309).
+- S3 (user, music player): "en el player de musica se renderiza el video y el audio a la vez".
+- S4 (user, music player): "que el video se corta y vueve a el audio".
+- S5 (user, music player): "al pasar de audio a video el video no carga".
+- S6 (user): "detectas posible errores que no se idetificaron ... prioriza e reproductor de musica y anime ademas del de manga estan re bug". Hunt bugs in the music, anime (episode) and manga players; each confirmed bug gets its own `S#` (appended below as found) with reproduction evidence before a fix.
+- S7 (audit, lower priority): `b654d45b` image-viewer sprite icons receive `className` instead of `class` (`src/shared/components/image-viewer/image-viewer.astro:40`), so they render 24px instead of 20px.
+
+## Tasks
+
+| ID  | Specs | Route                                                              | Status                                     | Commit   |
+| --- | ----- | ------------------------------------------------------------------ | ------------------------------------------ | -------- |
+| T1  | S1    | delegated writer (parallel with T3/T4 investigation)               | done                                       | 3e8d0ffc |
+| T2  | S2    | delegated writer, after T1 (inventory first)                       | subtitles done; rest pending user decision | 36dbdcc4 |
+| T3  | S3-S5 | explorer (root cause) → writer; independent verifier (risk item 4) | done (verifier: S3/S5 pass, S4 corrected)  | bec90e3c + fd510f6e |
+| T4  | S6    | explorers (anime + manga) → writers per confirmed bug              | done (E1-E5, M1-M7 partial); browser check pending | 41623d15 + d5a31808 |
+| T6  | —     | cleanup: driver.ts split, cast controller split, chunk warning limit, full gate | done | (this commit) |
+| T5  | S7    | batched with T1's writer                                           | done                                       | 3e8d0ffc |
+
+Route evidence: T1 and T3/T4 have disjoint edit surfaces (episode driver vs music/manga engines); investigation runs read-only in parallel. RAM limit: at most 2 writers and one browser at a time.
+
+## Log
+
+- L1 (2026-12-19, user): "soluciona eso a la par que detectas posible errores que no se idetificaron com en el player de musica se renderiza el video y el audio a la vez o que el video se corta y vueve a el audio o que al pasar de audio a video el video no carga y de mas prioriza e reproductor de musica y anime ademas del de manga estan re bug"
+- L2 (2026-12-19): Audit of #301/#299 (see engram "Refactor regression audit"): none of today's fixed bugs came from the refactor; real leftovers are S1, S7 and minor risks (client-ip bare-IP rule, CSP form-action, native key listeners/`<dialog>`, client `toSorted`, Picture lazy defaults). Cast subtitles WIP stashed as "wip: cast subtitles port".
+- L3 (2026-12-19): T1/T5 3e8d0ffc. hls.js README: the light build lacks "alternate-audio, subtitles, CMCD, EME (DRM)…"; `capabilities.ts:14` sets `audioTracks: true`. Loader test RED→GREEN; episode tests 312 pass; check:types clean; build ok, client budget 652106/702000 gzip; hls chunk 578 kB raw / 178 kB gzip (budget 180 kB). Pending: Vite's 500 kB chunk warning is back (`chunkSizeWarningLimit` in astro.config.mjs).
+- L4 (2026-12-19): T2 subtitles 36dbdcc4 (from stash WIP; player suite 2295 pass, check:types clean; RED not observed, tests came with the code). Inventory of feat/cast-all-players: in master 0ab4dfc7/15fa0405; partial 58903f79 (errors), ce8d8147 (google-idle), df4e3d97 (music cast-format), c908f3ef (manga images); missing 90e32f83 (keep episode player alive), 381a03a3/0d233ba1 (manga cast), e7d69a29 (rangeless music video), 7986ca91 (rank failing sources last), 525158e0 (session survives player switch), 92ceac5c (source switch on session), metadata (62fd34f7, 2454ffaa…), 780c92ba (speed/style), virtual TV, LAN origin, dev CSP.
+- L6 (2026-12-19): T4 bug hunt (read-only). Episode: E1 failover leaves video paused (engine.ts:62-65, verified), E2 old recorder gets new episode events (load-episode.ts, verified), E3 superseded load clears isLoading, E4 PiP not closed on destroy, E5 overlapping attach leaks error listener, E6 top-up never retries. Manga: M1 stale previous chapter while next loads (engine reused per kind; bind runs once), M2 chapter-list keys turn pages, M3 progress throttle loses last page of previous chapter, M4 preloader `held` not cleared on chapter change, M5 reading layout leaks between titles, M6 webtoon resume lands on wrong page and overwrites progress, M7 switchLanguage race / right-click turns page / preferred-language failure errors chapter. Episode writer launched (E1-E6); manga writer after the music writer finishes (RAM: max 2 writers).
+- L7 (2026-12-19): Episode fixes E1-E5 41623d15 (engine-stability + overlap tests: 5/7 RED before fix; episode+utils 800 pass; check:types clean). E6 not a bug (fetchEpisodesAfter never throws; runner deletes key on undefined). Pending: driver/driver.ts is 166 lines (>150).
+- L8 (2026-12-19): T3 music fixes bec90e3c (warm engine holds session/controls until publish after play; video load retries 600/1800 ms before audio fallback; loadedmetadata listener removed in finally; transfer revert after swap + abort-aware tail; superseded change does not persist prefs). Player suite 2317 pass, check:types clean. RED not observed by the writer → independent verifier (risk item 4, async ordering) runs RED in a temp worktree. Manga writer (M1-M7) launched.
+- L9 (2026-12-19): Verifier on bec90e3c: S3 pass, S4 partial, S5 pass, no blocker. RED at 41623d15: 9/21 new tests fail (behavior tests); passing-on-old: controls/no-hook tests, abort-tail timing, no-retry-after-abort, fallback-after-retries. Correction batch launched: P1 destroy must abort retries/fallback, P3 publish only if still current, P2 same-element revert, stale mode on publish.
+- L10 (2026-12-19): Music correction fd510f6e (P1 destroy aborts via AbortSignal.any — already used client-side in auth-form; P3 publish moved into handOver after stale check; P2; mode on publish), each RED→GREEN; player 2338 pass. Manga d5a31808: M1-M6 + M7 (switchLanguage stale, preferred-language fallback) RED→GREEN; skipped right-click tap (no cheap test). reader.test.ts rewritten for per-kind layout rule (M5). Cleanup writer: split driver.ts, vite chunkSizeWarningLimit 600, format, full gate.
+- L5 (2026-12-19): T3 root cause verified in code: gapless/crossfade `prepare` loads the next track's engine, whose `load()` calls `setMusicControls` (engine.ts:83) and `begin()` resets the shared session (changes.ts:52-63). Other causes: single video `error` → immediate audio fallback without retry (fallback.ts), stale `loadedmetadata` seek listener (transfer.ts:42-51), failed transfer after `onSwap` empties the active element, non-abortable 150 ms tail.

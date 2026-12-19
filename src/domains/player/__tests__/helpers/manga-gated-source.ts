@@ -1,8 +1,8 @@
-import { FixtureMangaSource } from '@player/manga-sources'
-import type {
-  ChapterRef,
-  MangaChapterInfo,
-  MangaPage,
+import {
+  type ChapterRef,
+  FixtureMangaSource,
+  type MangaChapterInfo,
+  type MangaPage,
 } from '@player/manga-sources'
 
 /** Fixture source whose next `getPages` call can be held until released. */
