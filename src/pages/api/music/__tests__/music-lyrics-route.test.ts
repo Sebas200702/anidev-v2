@@ -27,7 +27,7 @@ const call = (id: string, query = '') =>
 beforeEach(() => vi.clearAllMocks())
 
 describe('GET /api/music/[id]/lyrics', () => {
-  it('returns the lyrics envelope and forwards the cut', async () => {
+  it('returns the lyrics envelope with no-store when cutStatus is pending', async () => {
     getLyrics.mockResolvedValue({
       lyrics: {
         source: 'lrclib',
@@ -43,25 +43,48 @@ describe('GET /api/music/[id]/lyrics', () => {
     expect(getLyrics).toHaveBeenCalledWith(42, 'version:7')
     expect(body.data.lyrics.lines).toHaveLength(1)
     expect(body.data.cutStatus).toBe('pending')
+    expect(res.headers.get('Cache-Control')).toBe('no-store')
   })
 
-  it('answers null lyrics when none exist', async () => {
+  it('answers null lyrics with LONG public cache headers when final', async () => {
     getLyrics.mockResolvedValue({ lyrics: null })
     const res = await call('42')
     expect(res.status).toBe(200)
+    expect(res.headers.get('Cache-Control')).toBe(
+      'public, max-age=300, s-maxage=3600, stale-while-revalidate=86400'
+    )
     expect((await res.json()).data.lyrics).toBeNull()
   })
 
-  it('rejects a malformed cut with 400', async () => {
+  it('caches ready aligned lyrics with LONG public cache headers', async () => {
+    getLyrics.mockResolvedValue({
+      lyrics: {
+        source: 'lrclib',
+        synced: true,
+        aligned: true,
+        lines: [{ timeMs: 1000, text: 'a' }],
+      },
+      cutStatus: 'ready',
+    })
+    const res = await call('42', '?cut=version:7')
+    expect(res.status).toBe(200)
+    expect(res.headers.get('Cache-Control')).toBe(
+      'public, max-age=300, s-maxage=3600, stale-while-revalidate=86400'
+    )
+  })
+
+  it('rejects a malformed cut with 400 and no-store', async () => {
     const res = await call('42', '?cut=bogus')
     expect(res.status).toBe(400)
+    expect(res.headers.get('Cache-Control')).toBe('no-store')
     expect(getLyrics).not.toHaveBeenCalled()
   })
 
-  it('maps a missing track to 404 MUSIC_NOT_FOUND', async () => {
+  it('maps a missing track to 404 MUSIC_NOT_FOUND with no-store', async () => {
     getLyrics.mockRejectedValue(musicNotFound(42))
     const res = await call('42')
     expect(res.status).toBe(404)
+    expect(res.headers.get('Cache-Control')).toBe('no-store')
     expect((await res.json()).code).toBe('MUSIC_NOT_FOUND')
   })
 })

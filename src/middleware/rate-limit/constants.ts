@@ -13,10 +13,13 @@ export const AUTH_RATE_LIMIT = 10
  */
 export const MEDIA_RATE_LIMIT = 300
 /**
- * Loose `/media` ceiling (`rl:media-hit:<ip>`) enforced by the middleware on
- * every media request, so a flood of cheap cache hits stays bounded.
+ * Loose `/media` ceiling (`rl:media-hit:<ip>`) enforced in-process by the
+ * middleware on every media request, so a flood of cheap cache hits stays
+ * bounded without per-image Redis round-trips.
  */
 export const MEDIA_CACHE_HIT_RATE_LIMIT = 3000
+/** Maximum distinct keys tracked by the in-process rate limiter before eviction. */
+export const MEMORY_RATE_LIMIT_MAX_ENTRIES = 10_000
 export const UPLOAD_RATE_LIMIT = 10
 /**
  * List imports (`rl:import:<ip>` in the middleware, `rl:import:user:<id>` in

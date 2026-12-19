@@ -128,19 +128,30 @@ export const GET: APIRoute = withMediaMissBudget(
       }
 
       const { w: width, q: quality, source, on: surface } = validated.query
+      const accept = request.headers.get('accept') ?? ''
+      const format = accept.toLowerCase().includes('image/avif')
+        ? 'avif'
+        : 'webp'
       const optimizedImage = await mediaService.optimizeMedia(
         parsed,
-        { width, quality, source, surface },
+        { width, quality, format, source, surface },
         { onCacheMiss: chargeMiss }
       )
 
-      return new Response(new Uint8Array(optimizedImage.buffer), {
+      const body = new Uint8Array(
+        optimizedImage.buffer.buffer as ArrayBuffer,
+        optimizedImage.buffer.byteOffset,
+        optimizedImage.buffer.byteLength
+      )
+
+      return new Response(body, {
         headers: {
           'Content-Type': optimizedImage.mimeType,
           'Cache-Control':
             optimizedImage.isPlaceholder || optimizedImage.isDegraded
               ? PLACEHOLDER_CACHE_CONTROL
               : OPTIMIZED_IMAGE_CACHE_CONTROL,
+          Vary: 'Accept',
           'X-Content-Type-Options': 'nosniff',
         },
       })

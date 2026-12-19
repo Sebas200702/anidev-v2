@@ -170,7 +170,7 @@ export const IS_SHARP_CACHE_ENABLED = false
  * so a gallery of hundreds of images cannot starve the app. Each one still
  * uses {@link SHARP_CONCURRENCY} libvips thread.
  */
-export const MAX_CONCURRENT_OPTIMIZATIONS = 2
+export const MAX_CONCURRENT_OPTIMIZATIONS = 4
 
 /**
  * Optimizations allowed to wait for a slot before new cache misses are served
@@ -180,7 +180,7 @@ export const MAX_CONCURRENT_OPTIMIZATIONS = 2
  * Past this depth a miss waits longer than the original download would take,
  * so the original bytes are served (never cached) instead of queueing.
  */
-export const MAX_OPTIMIZATION_QUEUE = 6
+export const MAX_OPTIMIZATION_QUEUE = 12
 
 /** Largest original (bytes) that may be served unoptimized on queue overflow. */
 export const MAX_DEGRADED_ORIGINAL_BYTES = 2 * 1024 * 1024

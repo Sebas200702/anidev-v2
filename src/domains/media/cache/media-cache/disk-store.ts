@@ -59,6 +59,23 @@ const touch = async (file: string): Promise<void> => {
   ])
 }
 
+const pendingTouches = new Set<Promise<void>>()
+
+/** Schedules an LRU mtime refresh without blocking the HTTP response. */
+const scheduleTouch = (file: string): void => {
+  const promise = touch(file)
+    .catch(() => {})
+    .finally(() => {
+      pendingTouches.delete(promise)
+    })
+  pendingTouches.add(promise)
+}
+
+/** Waits for any in-flight background LRU mtime refreshes (for tests). */
+export const waitForDiskTouch = async (): Promise<void> => {
+  await Promise.all([...pendingTouches])
+}
+
 /** Writes via a unique temp name then `rename`, so readers see all or nothing. */
 const writeAtomic = async (
   target: string,
@@ -86,23 +103,28 @@ export const readOptimizedDisk = async (
   dir: string = optimizedDiskDir()
 ): Promise<OptimizedMedia | null> => {
   const file = fileFor(dir, cacheKey)
-  let buffer: Buffer
-  try {
-    buffer = await readFile(file)
-  } catch {
+  const [fileResult, metaResult] = await Promise.allSettled([
+    readFile(file),
+    readFile(`${file}${META_SUFFIX}`, 'utf-8'),
+  ])
+  if (fileResult.status === 'rejected') {
     return null
   }
   try {
-    const metaRaw = await readFile(`${file}${META_SUFFIX}`, 'utf-8')
-    const meta = JSON.parse(metaRaw) as { mimeType?: unknown }
+    if (metaResult.status === 'rejected') {
+      throw metaResult.reason
+    }
+    const meta = JSON.parse(metaResult.value) as { mimeType?: unknown }
     if (typeof meta.mimeType !== 'string' || meta.mimeType === '') {
       throw new Error('invalid metadata')
     }
-    await touch(file)
-    return { buffer, mimeType: meta.mimeType }
+    scheduleTouch(file)
+    return { buffer: fileResult.value, mimeType: meta.mimeType }
   } catch {
-    await unlink(file).catch(() => {})
-    await unlink(`${file}${META_SUFFIX}`).catch(() => {})
+    await Promise.all([
+      unlink(file).catch(() => {}),
+      unlink(`${file}${META_SUFFIX}`).catch(() => {}),
+    ])
     return null
   }
 }

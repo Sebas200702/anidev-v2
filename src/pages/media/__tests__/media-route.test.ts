@@ -150,9 +150,41 @@ describe('GET /media/[...path]', () => {
     expect(response.headers.get('Cache-Control')).toBe(
       'public, max-age=31536000, immutable'
     )
+    expect(response.headers.get('Vary')).toBe('Accept')
     expect(mediaServiceMock.optimizeMedia).toHaveBeenCalledWith(
       expect.objectContaining({ entityId: 5114 }),
-      expect.any(Object),
+      expect.objectContaining({ format: 'webp' }),
+      expect.objectContaining({ onCacheMiss: expect.any(Function) })
+    )
+  })
+
+  it('negotiates AVIF when Accept includes image/avif and emits Vary: Accept', async () => {
+    mediaServiceMock.parsePath.mockReturnValue({
+      entityType: 'anime',
+      entityId: 5114,
+      mediaType: 'poster',
+      mediaSize: 'large',
+    })
+    const slab = Buffer.from('xxAVIFDATAyy')
+    const slice = slab.subarray(2, 10)
+    mediaServiceMock.optimizeMedia.mockResolvedValue({
+      buffer: slice,
+      mimeType: 'image/avif',
+    })
+
+    const response = await GET(
+      createContext('anime/5114/poster/large', {
+        accept: 'image/avif,image/webp,image/apng,*/*;q=0.8',
+      })
+    )
+
+    expect(response.status).toBe(200)
+    expect(response.headers.get('Content-Type')).toBe('image/avif')
+    expect(response.headers.get('Vary')).toBe('Accept')
+    expect(await response.text()).toBe('AVIFDATA')
+    expect(mediaServiceMock.optimizeMedia).toHaveBeenCalledWith(
+      expect.objectContaining({ entityId: 5114 }),
+      expect.objectContaining({ format: 'avif' }),
       expect.objectContaining({ onCacheMiss: expect.any(Function) })
     )
   })

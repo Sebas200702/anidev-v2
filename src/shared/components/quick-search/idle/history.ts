@@ -3,13 +3,18 @@
  *
  * @module shared/components/quick-search/idle/history
  * @remarks
- * Signed-in visitors only: an anonymous `GET /api/search-history` answers
- * non-OK and only the illustration shows.
+ * Signed-in visitors only: guarded by the client shell / session hint cookie
+ * so anonymous visitors never fire a guaranteed-401 request on `Ctrl+K`, and
+ * memoized in memory for 60 s between opens.
  */
 import { QUICK_SEARCH_HISTORY_LIMIT, QUICK_SEARCH_LABELS } from '../constants'
 import { make } from '../dom'
 import { HISTORY_CLOCK_PATH } from '../render'
 import type { QuickSearchParts } from '../dom'
+import {
+  hasSessionHintCookie,
+  readCachedShell,
+} from '@utils/client-session/storage'
 import { buildFullSearchHref } from '@utils/search-rows'
 import type { QuickSearchType } from '@utils/search-rows'
 
@@ -17,6 +22,15 @@ interface HistoryEntry {
   label: string
   scope: string
   href: string
+}
+
+const HISTORY_CACHE_TTL_MS = 60_000
+
+let cachedHistory: { entries: HistoryEntry[]; expiresAt: number } | null = null
+
+/** Clears the in-memory search history cache so the next open refetches. */
+export const invalidateHistoryCache = (): void => {
+  cachedHistory = null
 }
 
 const renderEntry = ({ label, scope, href }: HistoryEntry) => {
@@ -35,9 +49,34 @@ const renderEntry = ({ label, scope, href }: HistoryEntry) => {
   return item
 }
 
-export const loadHistory = async (parts: QuickSearchParts) => {
+const renderHistory = (
+  history: HTMLElement,
+  historyList: HTMLUListElement,
+  entries: HistoryEntry[]
+) => {
+  historyList.replaceChildren(...entries.map(renderEntry))
+  history.hidden = entries.length === 0
+}
+
+export const loadHistory = async (
+  parts: QuickSearchParts,
+  options?: { force?: boolean }
+) => {
   const { history, historyList } = parts
   if (!history || !historyList) return
+  if (!readCachedShell()?.user && !hasSessionHintCookie()) {
+    historyList.replaceChildren()
+    history.hidden = true
+    return
+  }
+  if (
+    !options?.force &&
+    cachedHistory &&
+    Date.now() < cachedHistory.expiresAt
+  ) {
+    renderHistory(history, historyList, cachedHistory.entries)
+    return
+  }
   try {
     const response = await fetch(
       `/api/search-history?limit=${QUICK_SEARCH_HISTORY_LIMIT}`
@@ -57,8 +96,8 @@ export const loadHistory = async (parts: QuickSearchParts) => {
           ]
         : []
     )
-    historyList.replaceChildren(...entries.map(renderEntry))
-    history.hidden = entries.length === 0
+    cachedHistory = { entries, expiresAt: Date.now() + HISTORY_CACHE_TTL_MS }
+    renderHistory(history, historyList, entries)
   } catch {
     // history is a nicety; the empty state still works without it
   }

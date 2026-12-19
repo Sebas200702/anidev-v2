@@ -11,11 +11,22 @@
 import { loadClientShell } from '@utils/client-session'
 
 const WATCH_PROGRESS_ENDPOINT = '/api/user/watch-progress'
+const PROGRESS_CACHE_TTL_MS = 60_000
 
 interface WatchProgressRow {
   episodeId: number
   progressSeconds: number
   durationSeconds: number | null
+}
+
+const progressCache = new Map<
+  number,
+  { rows: WatchProgressRow[]; expiresAt: number }
+>()
+
+/** Clears the in-memory watch-progress cache (tests / sign-out). */
+export const resetProgressCache = (): void => {
+  progressCache.clear()
 }
 
 type ProgressFetcher = (url: string, init?: RequestInit) => Promise<Response>
@@ -84,14 +95,24 @@ export const hydrateEpisodeProgress = async (
 
   await Promise.all(
     Array.from(byAnime.entries()).map(async ([malId, targets]) => {
-      const response = await fetcher(
-        `${WATCH_PROGRESS_ENDPOINT}?animeId=${malId}`,
-        { credentials: 'same-origin' }
-      ).catch(() => null)
-      if (isCancelled() || !response?.ok) return
-      const body: unknown = await response.json().catch(() => undefined)
-      if (isCancelled()) return
-      const rows = readProgressRows(body)
+      const cached = progressCache.get(malId)
+      let rows: WatchProgressRow[]
+      if (cached && Date.now() < cached.expiresAt) {
+        rows = cached.rows
+      } else {
+        const response = await fetcher(
+          `${WATCH_PROGRESS_ENDPOINT}?animeId=${malId}`,
+          { credentials: 'same-origin' }
+        ).catch(() => null)
+        if (isCancelled() || !response?.ok) return
+        const body: unknown = await response.json().catch(() => undefined)
+        if (isCancelled()) return
+        rows = readProgressRows(body)
+        progressCache.set(malId, {
+          rows,
+          expiresAt: Date.now() + PROGRESS_CACHE_TTL_MS,
+        })
+      }
 
       for (const { bar, episodeId } of targets) {
         if (bar.isConnected === false) continue

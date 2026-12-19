@@ -10,7 +10,10 @@ vi.mock('@utils/client-session', () => ({
 }))
 
 import { SYNC_MODE_KEY } from '@settings/constants'
-import { fetchAccountItems } from '@search/components/continue-shelf/account'
+import {
+  fetchAccountItems,
+  resetAccountCache,
+} from '@search/components/continue-shelf/account'
 import {
   hydrateContinue,
   initContinueShelf,
@@ -92,10 +95,14 @@ const titles = (rail?: string) =>
 beforeEach(() => {
   storage = installEnumerableStorage()
   shell.value = null
+  resetAccountCache()
   resetEpisodeStills()
   document.body.innerHTML = SECTION_HTML
 })
-afterEach(() => vi.unstubAllGlobals())
+afterEach(() => {
+  vi.useRealTimers()
+  vi.unstubAllGlobals()
+})
 
 describe('hydrateContinue', () => {
   it('stays hidden when there is nothing to continue', async () => {
@@ -262,9 +269,28 @@ describe('account and resolve', () => {
         json({ data: [1, null, { kind: 'x' }, anime(1)] })
       )
     ).toEqual([anime(1)])
+    resetAccountCache()
     expect(
       await fetchAccountItems(() => Promise.reject(new Error('offline')))
     ).toEqual([])
+  })
+
+  it('memoizes account items for 60s and refetches after TTL or reset', async () => {
+    vi.useFakeTimers()
+    vi.setSystemTime(NOW)
+    const fetchImpl = vi.fn(() => json({ data: [anime(1)] }))
+
+    expect(await fetchAccountItems(fetchImpl)).toEqual([anime(1)])
+    expect(await fetchAccountItems(fetchImpl)).toEqual([anime(1)])
+    expect(fetchImpl).toHaveBeenCalledTimes(1)
+
+    vi.advanceTimersByTime(60_001)
+    expect(await fetchAccountItems(fetchImpl)).toEqual([anime(1)])
+    expect(fetchImpl).toHaveBeenCalledTimes(2)
+
+    resetAccountCache()
+    expect(await fetchAccountItems(fetchImpl)).toEqual([anime(1)])
+    expect(fetchImpl).toHaveBeenCalledTimes(3)
   })
 
   it('leaves out titles that cannot be resolved', async () => {

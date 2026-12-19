@@ -85,22 +85,29 @@ export const enforceRateLimit = async (
   return { allowed: !isBlocked, retryAfter: maxRetryAfter }
 }
 
+export interface ResolvedRateLimit {
+  keys: string[]
+  limit: number
+  store?: 'memory'
+}
+
 /**
  * Picks the rate-limit bucket for a request.
  *
  * @param pathname - Request path
  * @param ip - Client IP
  * @param method - HTTP method; only `PUT` uploads and `POST` imports get their own bucket
- * @remarks `/media` and `/og` (rendered cards) only get the loose request ceiling here; the strict miss
- * budget is charged by the route ({@link chargeMediaMiss}), where a cache hit
- * can be told apart from origin work.
- * @returns Keys and limit, or `null` for paths that are not limited
+ * @remarks `/media` and `/og` (rendered cards) only get the loose in-process
+ * request ceiling here (`store: 'memory'`); the strict miss budget is charged
+ * in Redis by the route ({@link chargeMediaMiss}), where a cache hit can be
+ * told apart from origin work.
+ * @returns Keys, limit, and optional store override, or `null` for paths that are not limited
  */
 export const resolveRateLimit = (
   pathname: string,
   ip: string,
   method = 'GET'
-): { keys: string[]; limit: number } | null => {
+): ResolvedRateLimit | null => {
   if (pathname.startsWith('/api/health')) return null
   const isMediaLike =
     pathname.startsWith('/media/') || pathname.startsWith('/og/')
@@ -111,6 +118,7 @@ export const resolveRateLimit = (
     return {
       keys: [`rl:media-hit:${ip}`],
       limit: MEDIA_CACHE_HIT_RATE_LIMIT,
+      store: 'memory',
     }
   }
   if (

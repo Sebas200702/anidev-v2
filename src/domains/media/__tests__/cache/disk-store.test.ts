@@ -45,6 +45,7 @@ import {
   enforceDiskBudget,
   readOptimizedDisk,
   waitForDiskEviction,
+  waitForDiskTouch,
   writeOptimizedDisk,
 } from '@media/cache/media-cache/disk-store'
 
@@ -126,7 +127,8 @@ describe('disk-store', () => {
     await utimes(hashed('first'), older, older)
     await utimes(hashed('second'), past, past)
 
-    await readOptimizedDisk('first', dir) // refreshes first's mtime
+    await readOptimizedDisk('first', dir) // refreshes first's mtime in background
+    await waitForDiskTouch()
 
     await enforceDiskBudget(dir, 100)
 
