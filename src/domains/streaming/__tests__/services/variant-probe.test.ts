@@ -7,6 +7,9 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 vi.mock('@config/env', () => ({ env: { NODE_ENV: 'test' } }))
 
+const { loggerWarn } = vi.hoisted(() => ({ loggerWarn: vi.fn() }))
+vi.mock('@utils/logger-util', () => ({ logger: { warn: loggerWarn } }))
+
 const { getProbeResult, setProbeResult } = vi.hoisted(() => ({
   getProbeResult: vi.fn(),
   setProbeResult: vi.fn(),
@@ -234,6 +237,10 @@ describe('normalizePlaylistQuality, case C', () => {
   it('fails open when the cache read throws', async () => {
     getProbeResult.mockRejectedValue(new Error('boom'))
     expect(await normalizePlaylistQuality(input())).toBe(MEDIA)
+    expect(loggerWarn).toHaveBeenCalledWith(
+      expect.objectContaining({ err: expect.any(Error) }),
+      'Quality normalization degraded (fail-open)'
+    )
   })
 })
 
