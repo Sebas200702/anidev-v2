@@ -5,8 +5,9 @@
  * @module domains/settings/components/setting-row/select-control
  */
 import type { IconComponent } from '@components/icon'
-import { IconChevronDown } from '@tabler/icons-react'
+import { IconChevronDown } from '@components/icon/icons'
 import type { OptionsProps } from './types'
+import { Icon } from '@components/icon'
 
 interface Props extends OptionsProps {
   icon: IconComponent
@@ -14,7 +15,6 @@ interface Props extends OptionsProps {
 
 const { name, options, icon: LeadingIcon, isSignedIn = false } = Astro.props
 const ICON = 'text-on-surface-muted pointer-events-none absolute top-1/2 -translate-y-1/2'
-import { Icon } from '@components/icon'
 ---
 
 <div
@@ -24,7 +24,7 @@ import { Icon } from '@components/icon'
   <select
     name={name}
     aria-labelledby={`${name}-label`}
-    class="text-on-surface [&>option]:bg-surface-raised h-11 w-full cursor-pointer appearance-none truncate bg-transparent pr-10 pl-11 text-15 outline-none disabled:cursor-not-allowed"
+    class="text-on-surface [&>option]:bg-surface-raised h-11 w-full cursor-pointer appearance-none truncate bg-transparent pr-10 pl-11 text-15 focus-visible:outline-none disabled:cursor-not-allowed"
   >
     {
       options.map(({ value, label, account }) => (

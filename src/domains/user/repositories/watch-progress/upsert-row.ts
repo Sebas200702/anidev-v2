@@ -8,18 +8,7 @@ import { watchProgress } from '@db/schemas/user-media'
 import { and, gte, lt, lte, or, sql } from 'drizzle-orm'
 import { NEWEST_WINS_TOLERANCE_MS } from '@user/utils/is-newer-or-better'
 import type { WatchProgressEntry } from '@user/schemas/watch-progress-schema'
-
-export interface WatchProgressRow {
-  userId: string
-  animeId: number
-  episodeId: number
-  episodeNumber: number
-  progressSeconds: number
-  durationSeconds: number | null
-  completed: boolean
-  watchedAt: Date
-  updatedAt: Date
-}
+import type { WatchProgressRow } from '@user/types/watch-progress-repository-types'
 
 /** Writes `entry`; `undefined` when the newest-wins rule rejected it. */
 export const upsertRow = async (

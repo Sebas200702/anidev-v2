@@ -3,10 +3,10 @@
  *
  * @module domains/manga/mappers/chapter-page-blocks/types
  */
-import type { MangaChapterItem } from '@manga/services/manga-chapters'
+import type { MangaChapterItem } from '@manga/types'
 import type { MangaFullDetails } from '@manga/types'
-import type { ItemNav } from '@player/components/ItemContext/types'
-import type { MetaItem } from '@player/components/MetaList/types'
+import type { ItemNav } from '@player/components/item-context/types'
+import type { MetaItem } from '@player/components/meta-list/types'
 
 /** A chapter of the list, stored or known only from the catalog. */
 export type PageChapter = Pick<

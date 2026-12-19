@@ -9,7 +9,7 @@
  * vocabulary arrive already resolved ({@link ResolvedFacets}); closed ones
  * (`op`, `main`, `publishing`) are converted here.
  */
-import type { ResolvedFacets } from '@search/services/search-facets'
+import type { ResolvedFacets } from '@search/types'
 import {
   capitalize,
   compactRecord,

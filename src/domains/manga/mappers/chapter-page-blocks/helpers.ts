@@ -4,8 +4,11 @@
  * @module domains/manga/mappers/chapter-page-blocks/helpers
  */
 import type { MangaFullDetails } from '@manga/types'
-import type { ItemNav, ItemNavCard } from '@player/components/ItemContext/types'
-import type { MetaItem } from '@player/components/MetaList/types'
+import type {
+  ItemNav,
+  ItemNavCard,
+} from '@player/components/item-context/types'
+import type { MetaItem } from '@player/components/meta-list/types'
 import type { PageChapter } from './types'
 
 /** `Chapter 118`, or the stored title. */

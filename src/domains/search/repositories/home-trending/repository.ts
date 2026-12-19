@@ -18,7 +18,7 @@ import type {
   TrendingMusicRow,
   TrendingStaffRow,
   TrendingStudioRow,
-} from './types'
+} from '@search/types/home-trending-repository-types'
 
 /** First row of `query`, or `undefined` when it finds nothing. */
 const firstRow = async <Row extends Record<string, unknown>>(

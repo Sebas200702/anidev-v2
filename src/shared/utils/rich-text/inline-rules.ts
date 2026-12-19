@@ -3,9 +3,8 @@
  * next cursor position, or `undefined` when the construct does not start here.
  *
  * @module shared/utils/rich-text/inline-rules
- * @remarks `parseInline` is imported lazily by call (circular with `./inline`).
+ * @remarks The recursive parser comes from `ctx.parse` (no import cycle).
  */
-import { parseInline } from './inline'
 import {
   type ParseCtx,
   findTargetEnd,
@@ -22,7 +21,7 @@ export const tryParseBold = (ctx: ParseCtx, i: number): number | undefined => {
   if (end > 0) {
     flushText(ctx)
     ctx.out.push(
-      ...parseInline(
+      ...ctx.parse(
         ctx.src.slice(i + 2, end),
         { ...ctx.marks, bold: true },
         ctx.depth + 1,
@@ -49,7 +48,7 @@ export const tryParseItalic = (
   if (end <= 0) return undefined
   flushText(ctx)
   ctx.out.push(
-    ...parseInline(
+    ...ctx.parse(
       ctx.src.slice(i + 1, end),
       { ...ctx.marks, italic: true },
       ctx.depth + 1,
@@ -79,7 +78,7 @@ export const tryParseLink = (ctx: ParseCtx, i: number): number | undefined => {
   const targetEnd = findTargetEnd(ctx.src, close + 1)
   if (targetEnd <= 0) return undefined
   const link = toLink(
-    parseInline(
+    ctx.parse(
       ctx.src.slice(i + 1, close),
       { ...ctx.marks },
       ctx.depth + 1,

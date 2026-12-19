@@ -4,7 +4,7 @@
  * @module domains/anime/mappers/anime-timeline/mapper
  */
 import { mapWatchOrderEntries } from '@anime/mappers/anime-watch-order'
-import type { TimelineBranchRow } from '@anime/repositories/anime-timeline'
+import type { TimelineBranchRow } from '@anime/types'
 import type { AnimeTimelineBranch, AnimeTimelineBranchKind } from '@anime/types'
 
 /** Most branches a timeline shows. */

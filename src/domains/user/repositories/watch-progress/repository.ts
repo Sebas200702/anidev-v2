@@ -13,11 +13,10 @@ import {
   referencedAnimeNotFound,
   referencedEpisodeNotFound,
 } from '@user/errors'
-import { type WatchProgressRow, upsertRow } from './upsert-row'
+import { upsertRow } from './upsert-row'
+import type { WatchProgressRow } from '@user/types/watch-progress-repository-types'
 import { getForeignKeyTarget } from '@user/utils/foreign-key-violation'
 import type { WatchProgressEntry } from '@user/schemas/watch-progress-schema'
-
-export type { WatchProgressRow } from './upsert-row'
 
 export const watchProgressRepository = {
   async getWatchProgress(userId: string): Promise<WatchProgressRow[]> {

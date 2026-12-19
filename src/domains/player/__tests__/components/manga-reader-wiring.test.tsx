@@ -36,7 +36,7 @@ await vi.hoisted(() => import('@player/__tests__/helpers/manga-reader-env'))
 holder.item = item
 holder.size = { width: 600, height: 655 }
 
-vi.mock('@player/components/EnhanceTicket', () => ({
+vi.mock('@player/components/enhance-ticket', () => ({
   useEnhanceTicket: () => ({}),
   EnhanceTicket: () => null,
   EnhanceMenuContent: () => null,

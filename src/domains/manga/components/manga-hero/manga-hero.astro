@@ -21,8 +21,10 @@
 import Picture from '@components/picture/picture.astro'
 import { QueueAddButton } from '@components/queue-add-button'
 import { mediaWidthsUpTo } from '@utils/media-variant'
-import { IconBook2, IconStarFilled } from '@tabler/icons-react'
+import { IconBook2 } from '@components/icon/icons'
+import MangaScoreBox from './manga-score-box.astro'
 import type { MangaFullDetails } from '@manga/types'
+import { Icon } from '@components/icon'
 
 interface Props {
   details: MangaFullDetails
@@ -40,7 +42,6 @@ const meta = [
 ].filter((item): item is string => Boolean(item))
 const score = details.score ? details.score.toFixed(2) : null
 const volumes = details.volumes ? `${details.volumes} volumes` : null
-import { Icon } from '@components/icon'
 ---
 
 <header class="relative">
@@ -130,24 +131,6 @@ import { Icon } from '@components/icon'
         <slot name="actions" />
       </div>
     </div>
-    {
-      score && (
-        <div class="border-border-strong bg-surface-raised shadow-hard-sm rounded-editorial flex shrink-0 flex-row items-center gap-3 border-2 px-3.5 py-2 md:flex-col md:items-end md:gap-1 md:self-end md:px-5 md:py-3">
-          <p class="plate-label">Score</p>
-          <p class="font-heading text-on-surface flex items-center gap-2 text-22 leading-none font-bold md:text-4xl">
-            <Icon icon={IconStarFilled}
-              aria-hidden="true"
-              class="text-warning size-6 shrink-0 md:size-7"
-            />
-            {score}
-          </p>
-          {volumes && (
-            <p class="font-label text-brand-300 text-xs font-bold tracking-[0.2em] uppercase">
-              {volumes}
-            </p>
-          )}
-        </div>
-      )
-    }
+    {score && <MangaScoreBox score={score} volumes={volumes} />}
   </div>
 </header>

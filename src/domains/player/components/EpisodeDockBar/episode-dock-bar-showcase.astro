@@ -1,0 +1,17 @@
+---
+/**
+ * EpisodeDockBarShowcase — static render of the docked episode bar for
+ * `/showcase`.
+ *
+ * @module domains/player/components/EpisodeDockBar/episode-dock-bar-showcase
+ * @remarks
+ * Presentational view in flow with no handlers. Menus open from the live bar
+ * on an episode page; here they stay closed.
+ */
+import { EpisodeDockBarView } from './EpisodeDockBarView'
+import type { EpisodeDockBarViewProps } from './EpisodeDockBarView'
+
+const props = Astro.props as EpisodeDockBarViewProps
+---
+
+<EpisodeDockBarView {...props} />

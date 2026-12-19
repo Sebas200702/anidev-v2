@@ -2,7 +2,7 @@
  * BarPlaceholder — the docked bar painted on the server, before hydration.
  *
  * @module domains/player/components/ControlBar/BarPlaceholder
- * @remarks Rendered by `PlayerDock.astro` without a client directive, so
+ * @remarks Rendered by `player-dock.astro` without a client directive, so
  * the bar's row and meta line show with the first paint instead of after the
  * shell hydrates. It is the same `ControlBar` with the item's title and
  * length and the kind's icons, inert. The live bar portals into the same

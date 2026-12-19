@@ -9,7 +9,8 @@
 import { make } from '@search/components/quick-search/dom'
 import { makeImage, makeLink, makePlayIcons } from './parts'
 import type { PreviewSong } from '@search/utils/preview-facts'
-import { makeIcon, STORE_ICONS } from '@search/components/quick-search/render'
+import { STORE_ICONS } from '@search/components/quick-search/render/constants'
+import { makeIcon } from '@search/components/quick-search/render/parts'
 import type { QuickSearchStream } from '@search/utils/search-rows'
 
 /** Makes `button` a play toggle of `audioUrl`; the labels reach the player. */

@@ -6,11 +6,11 @@
  * The episode dock is the real `PlayerDock`; the bar and the overlays render
  * their presentational views with fixture data.
  */
-import EpisodeDockBarShowcase from '@player/components/EpisodeDockBar/EpisodeDockBarShowcase.astro'
-import EpisodeFullscreenBarShowcase from '@player/components/EpisodeFullscreenBar/EpisodeFullscreenBarShowcase.astro'
-import EpisodeOverlayShowcase from '@player/components/EpisodeOverlay/EpisodeOverlayShowcase.astro'
-import TouchControlsShowcase from '@player/components/TouchControls/TouchControlsShowcase.astro'
-import PlayerDock from '@player/components/PlayerDock/PlayerDock.astro'
+import EpisodeDockBarShowcase from '@player/components/EpisodeDockBar/episode-dock-bar-showcase.astro'
+import EpisodeFullscreenBarShowcase from '@player/components/EpisodeFullscreenBar/episode-fullscreen-bar-showcase.astro'
+import EpisodeOverlayShowcase from '@player/components/EpisodeOverlay/episode-overlay-showcase.astro'
+import TouchControlsShowcase from '@player/components/TouchControls/touch-controls-showcase.astro'
+import PlayerDock from '@player/components/player-dock/player-dock.astro'
 import type { ShowcaseEntry } from '@components/showcase'
 import {
   episodeBarFixture,

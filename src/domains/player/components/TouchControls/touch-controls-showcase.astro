@@ -1,0 +1,37 @@
+---
+/**
+ * TouchControlsShowcase — the fullscreen touch controls over the artwork, for
+ * `/showcase`.
+ *
+ * @module domains/player/components/TouchControls/touch-controls-showcase
+ * @remarks
+ * Hydrated, so tapping the frame shows and hides them. `orientation` picks a
+ * phone-sized frame; playback itself is inert.
+ */
+import { TouchControlsDemo } from './TouchControlsDemo'
+import type { TouchControlsDemoProps } from './TouchControlsDemo'
+import Picture from '@components/picture/picture.astro'
+
+interface Props extends TouchControlsDemoProps {
+  artworkUrl?: string
+  orientation?: 'landscape' | 'portrait'
+}
+
+const {
+  artworkUrl,
+  orientation = 'landscape',
+  ...props
+} = Astro.props as Props
+---
+
+<div
+  class:list={[
+    'bg-surface-raised relative mx-auto w-full overflow-hidden',
+    orientation === 'portrait'
+      ? 'aspect-[9/19.5] max-w-[390px]'
+      : 'aspect-[19.5/9] max-w-[844px]',
+  ]}
+>
+  {artworkUrl && <Picture imageUrl={artworkUrl} alt="" imageStyles="size-full" />}
+  <TouchControlsDemo {...props} client:load />
+</div>

@@ -12,7 +12,7 @@ import type {
   TrendingAnimeRow,
   TrendingMangaRow,
   TrendingMusicRow,
-} from '@search/repositories/home-trending'
+} from '@search/types'
 import {
   buildAnimePosterUrl,
   buildMangaCoverUrl,

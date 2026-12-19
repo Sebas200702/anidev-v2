@@ -3,7 +3,7 @@
  *
  * @module domains/player/components/SettingsAside/trees/manga-types
  */
-import type { EnhanceTicketProps } from '@player/components/EnhanceTicket'
+import type { EnhanceTicketProps } from '@player/components/enhance-ticket'
 import type { ReaderSectionProps } from '@player/components/PrefsPanel/ReaderSection'
 import type { ReadingDirection, ReadingMode } from '@player/engines/manga'
 import type { FitMode } from '@player/utils/manga-zoom'

@@ -14,9 +14,10 @@
  * <SearchBar formId="search-form" type="anime" q="samurai" />
  * ```
  */
-import { IconArrowRight, IconSearch } from '@tabler/icons-react'
+import { IconArrowRight, IconSearch } from '@components/icon/icons'
 import { SEARCH_TYPE_LABELS } from '@search/constants'
 import type { SearchType } from '@search/utils/search-url'
+import { Icon } from '@components/icon'
 
 interface Props {
   /** `id` other controls reference with `form="…"`. */
@@ -32,7 +33,6 @@ const placeholder =
   type === 'all'
     ? 'Try “frieren”, “madhouse” or “yoasobi”…'
     : `Search ${SEARCH_TYPE_LABELS[type].toLowerCase()}…`
-import { Icon } from '@components/icon'
 ---
 
 <form id={formId} action="/search" method="get" role="search">
@@ -48,7 +48,7 @@ import { Icon } from '@components/icon'
       maxlength="100"
       autocomplete="off"
       placeholder={placeholder}
-      class="font-label min-w-0 flex-1 bg-transparent text-base text-neutral-50 outline-none placeholder:text-on-surface-subtle md:text-22"
+      class="font-label min-w-0 flex-1 bg-transparent text-base text-neutral-50 focus-visible:outline-none placeholder:text-on-surface-subtle md:text-22"
     />
     <kbd class="font-label rounded-editorial hidden border border-b-2 border-neutral-700 bg-neutral-950 px-1.5 py-0.5 text-11 text-neutral-300 md:inline">/</kbd>
     <button type="submit" class="button-primary h-11 py-0! px-4! md:px-5!">

@@ -8,13 +8,8 @@
  * Moves to the top corner while the mini-player is open: both live in the
  * bottom-right corner.
  */
-import {
-  IconChevronLeft,
-  IconChevronRight,
-  IconPlayerPause,
-  IconPlayerPlay,
-  IconStarFilled,
-} from '@tabler/icons-react'
+import { Icon } from '@components/icon'
+import { IconChevronLeft, IconChevronRight, IconPlayerPause, IconPlayerPlay, IconStarFilled } from '@components/icon/icons'
 import type { AuthArtworkSlide } from '@auth/mappers/auth-artwork'
 
 interface Props {
@@ -61,7 +56,7 @@ import Picture from '@components/picture/picture.astro'
           <span class="font-label text-on-surface-muted mt-1 flex items-center gap-2.5 text-xs whitespace-nowrap">
             {score && (
               <b class="text-warning flex items-center gap-1">
-                <IconStarFilled aria-hidden="true" className="size-3.25" />
+                <Icon icon={IconStarFilled} aria-hidden="true" class="size-3.25" />
                 {score}
               </b>
             )}
@@ -84,14 +79,14 @@ import Picture from '@components/picture/picture.astro'
           ))}
         </span>
         <button type="button" data-artwork-prev aria-label="Previous artwork" class={`${CONTROL} max-lg:hidden`}>
-          <IconChevronLeft aria-hidden="true" className="size-4.5" />
+          <Icon icon={IconChevronLeft} aria-hidden="true" class="size-4.5" />
         </button>
         <button type="button" data-artwork-pause aria-label="Pause artwork rotation" class={CONTROL}>
-          <IconPlayerPause aria-hidden="true" className="size-4.5 group-data-[paused=true]/art:hidden" />
-          <IconPlayerPlay aria-hidden="true" className="hidden size-4.5 group-data-[paused=true]/art:block" />
+          <Icon icon={IconPlayerPause} aria-hidden="true" class="size-4.5 group-data-[paused=true]/art:hidden" />
+          <Icon icon={IconPlayerPlay} aria-hidden="true" class="hidden size-4.5 group-data-[paused=true]/art:block" />
         </button>
         <button type="button" data-artwork-next aria-label="Next artwork" class={`${CONTROL} max-lg:hidden`}>
-          <IconChevronRight aria-hidden="true" className="size-4.5" />
+          <Icon icon={IconChevronRight} aria-hidden="true" class="size-4.5" />
         </button>
       </div>
     )

@@ -3,8 +3,8 @@
  *
  * @module domains/player/showcase/cast-entries
  */
-import CastButtonShowcase from '@player/components/CastButton/CastButtonShowcase.astro'
-import CastStageShowcase from '@player/components/CastStage/CastStageShowcase.astro'
+import CastButtonShowcase from '@player/components/CastButton/cast-button-showcase.astro'
+import CastStageShowcase from '@player/components/CastStage/cast-stage-showcase.astro'
 import type { ShowcaseEntry } from '@components/showcase'
 import { episodeItemFixture } from '@player/fixtures'
 import { textControl, selectControl } from './controls'

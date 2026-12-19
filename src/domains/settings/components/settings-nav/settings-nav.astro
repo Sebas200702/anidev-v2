@@ -9,8 +9,8 @@
  * phones it is the first screen and everything is open.
  */
 import { getSettingsHref, SETTINGS_CATEGORIES } from '@settings/catalog'
-import { IconChevronDown, IconChevronRight, IconLock, IconSearch } from '@tabler/icons-react'
-
+import { IconChevronDown, IconChevronRight, IconLock, IconSearch } from '@components/icon/icons'
+import { Icon } from '@components/icon'
 interface Props {
   /** Slug of the page on screen. */
   current?: string
@@ -20,7 +20,6 @@ interface Props {
 const { current, isSignedIn } = Astro.props
 const LINK =
   'rounded-editorial aria-[current=page]:bg-brand-700 aria-[current=page]:text-on-brand hover:bg-surface-raised focus-visible:outline-focus flex min-h-11 cursor-pointer items-center gap-3 px-3 font-semibold transition-colors focus-visible:outline-2'
-import { Icon } from '@components/icon'
 ---
 
 <nav aria-label="Preferences" data-settings-nav>
@@ -34,7 +33,7 @@ import { Icon } from '@components/icon'
       aria-label="Find a preference"
       placeholder="Find a preference"
       autocomplete="off"
-      class="h-full w-full min-w-0 bg-transparent px-3 text-base outline-none"
+      class="h-full w-full min-w-0 bg-transparent px-3 text-base focus-visible:outline-none"
     />
   </div>
   <ul class="flex flex-col gap-0.5">

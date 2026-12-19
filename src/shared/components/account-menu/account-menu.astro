@@ -8,6 +8,7 @@
  * A native `<details>` disclosure that opens without JavaScript; `./script`
  * handles sign-out and is only emitted when a user is signed in.
  */
+import { Icon } from '@components/icon'
 import Picture from '@components/picture/picture.astro'
 import AccountSignOutScript from './account-sign-out-script.astro'
 import {
@@ -17,17 +18,7 @@ import {
   guestAuthEntries,
   guestMenuEntries,
 } from './entries'
-import {
-  IconAdjustments,
-  IconChevronDown,
-  IconLogin2,
-  IconLogout2,
-  IconMailCheck,
-  IconPalette,
-  IconUserEdit,
-  IconUserPlus,
-} from '@tabler/icons-react'
-
+import { IconAdjustments, IconChevronDown, IconLogin2, IconLogout2, IconMailCheck, IconPalette, IconUserEdit, IconUserPlus } from '@components/icon/icons'
 interface Props {
   /** Local profile of a visitor: no account, nothing to sign out of. */
   guest?: boolean
@@ -78,9 +69,9 @@ const ITEM =
     >
       {avatar ? <Picture imageUrl={avatar} alt="" loading="eager" fetchPriority="auto" optimize={false} imageStyles="size-full" referrerPolicy="no-referrer" /> : initials}
     </span>
-    <IconChevronDown
+    <Icon icon={IconChevronDown}
       aria-hidden="true"
-      className="size-3.5 transition-transform group-open/account:rotate-180 motion-reduce:transition-none"
+      class="size-3.5 transition-transform group-open/account:rotate-180 motion-reduce:transition-none"
     />
   </summary>
   <div
@@ -113,7 +104,7 @@ const ITEM =
           ))
         ) : (
           <button type="button" data-sign-out class={ITEM}>
-            <IconLogout2 aria-hidden="true" className="text-on-surface-muted size-4.5" />
+            <Icon icon={IconLogout2} aria-hidden="true" class="text-on-surface-muted size-4.5" />
             <span data-sign-out-label aria-live="polite">Sign out</span>
           </button>
         )

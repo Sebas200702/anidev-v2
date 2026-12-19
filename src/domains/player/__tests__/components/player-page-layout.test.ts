@@ -5,7 +5,7 @@
  */
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { buildBreadcrumbTrail } from '@player/components/PlayerPageLayout/helpers'
+import { buildBreadcrumbTrail } from '@player/components/player-page-layout/helpers'
 import { describe, expect, it } from 'vitest'
 
 describe('buildBreadcrumbTrail', () => {
@@ -58,7 +58,7 @@ describe('PageBreadcrumb title language hooks', () => {
     const source = readFileSync(
       resolve(
         process.cwd(),
-        'src/domains/player/components/PlayerPageLayout/PageBreadcrumb.astro'
+        'src/domains/player/components/player-page-layout/page-breadcrumb.astro'
       ),
       'utf8'
     )
@@ -72,7 +72,7 @@ describe('PageBreadcrumb layout stability', () => {
     const source = readFileSync(
       resolve(
         process.cwd(),
-        'src/domains/player/components/PlayerPageLayout/PageBreadcrumb.astro'
+        'src/domains/player/components/player-page-layout/page-breadcrumb.astro'
       ),
       'utf8'
     )

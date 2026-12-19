@@ -6,15 +6,14 @@
  * @remarks
  * Scripts show and clear it with `setFormAlert` from `./script`.
  */
-import { IconAlertTriangle } from '@tabler/icons-react'
-
+import { IconAlertTriangle } from '@components/icon/icons'
+import { Icon } from '@components/icon'
 interface Props {
   /** Error shown on first paint. */
   message?: string
 }
 
 const { message } = Astro.props
-import { Icon } from '@components/icon'
 ---
 
 <div role="alert" class="contents">

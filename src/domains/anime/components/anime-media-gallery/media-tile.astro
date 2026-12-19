@@ -16,7 +16,7 @@
  */
 import Picture from '@components/picture/picture.astro'
 import { toLqipUrl } from '@utils/media-variant'
-import { IconExternalLink, IconPlayerPlay } from '@tabler/icons-react'
+import { IconExternalLink, IconPlayerPlay } from '@components/icon/icons'
 import { getDownloadName } from './bento'
 import { MEDIA_TYPE_LABELS, TILE_SIZES, TILE_SPAN_CLASSES, VIEWER_GROUP } from './constants'
 import {
@@ -26,6 +26,7 @@ import {
   isVideoMedia,
 } from './helpers'
 import type { GalleryItem, TileShape } from './types'
+import { Icon } from '@components/icon'
 
 interface Props {
   item: GalleryItem
@@ -72,7 +73,6 @@ const linkProps = trailerRef
       'data-viewer-title': `${kindLabel} — ${title}`,
       'data-viewer-download-name': getDownloadName(item, title),
     }
-import { Icon } from '@components/icon'
 ---
 
 <li

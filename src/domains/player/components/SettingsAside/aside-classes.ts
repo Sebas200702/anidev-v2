@@ -13,7 +13,7 @@ export const PANEL_BUTTON =
 
 /** Surface of every panel. */
 export const PANEL_SURFACE =
-  'bg-surface pointer-events-auto m-0 flex flex-col overflow-hidden border-border-strong p-0 text-inherit shadow-2xl outline-none'
+  'bg-surface pointer-events-auto m-0 flex flex-col overflow-hidden border-border-strong p-0 text-inherit shadow-2xl focus-visible:outline-none'
 
 const COLUMN =
   'absolute inset-y-0 right-0 left-auto h-auto max-h-none w-85 max-w-[88%] border-0 border-l'

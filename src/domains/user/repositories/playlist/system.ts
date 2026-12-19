@@ -9,7 +9,7 @@ import { playlistTrack } from '@db/schemas/playlist-track'
 import { eq } from 'drizzle-orm'
 import { MAX_TRACKS_PER_PLAYLIST } from '@user/constants'
 import { wrapDb } from '@shared/errors/db-errors'
-import type { SystemPlaylistInput } from './types'
+import type { SystemPlaylistInput } from '@user/types/playlist-repository-types'
 
 export const playlistSystemRepository = {
   /**

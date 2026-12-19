@@ -4,4 +4,4 @@
  * @module domains/user/services/user
  */
 export * from './service'
-export * from './types'
+export * from '@user/types/user-service-types'

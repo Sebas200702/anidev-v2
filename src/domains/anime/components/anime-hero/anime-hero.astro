@@ -22,7 +22,7 @@
  */
 import Picture from '@components/picture/picture.astro'
 import { mediaWidthsUpTo, toLqipUrl, toMediaSrcSet } from '@utils/media-variant'
-import { IconPlayerPlay, IconStarFilled } from '@tabler/icons-react'
+import { IconPlayerPlay, IconStarFilled } from '@components/icon/icons'
 import type { AnimeDetails, AnimeFullDetails } from '@anime/types'
 import {
   buildHeroMeta,
@@ -31,6 +31,7 @@ import {
   pickEnglishTitle,
   pickJapaneseTitle,
 } from './helpers'
+import { Icon } from '@components/icon'
 
 interface Props {
   details: AnimeDetails
@@ -42,7 +43,6 @@ const meta = buildHeroMeta(full)
 const englishTitle = pickEnglishTitle(full.titles)
 const japaneseTitle = pickJapaneseTitle(full.titles)
 const score = formatScore(full.score)
-import { Icon } from '@components/icon'
 ---
 
 <link

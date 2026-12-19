@@ -5,9 +5,9 @@
  */
 import type { ArtistDetail } from '@music/types'
 import type { AnimeThemeWithCredits } from '@music/types/music-db-types'
-import type { ItemNav } from '@player/components/ItemContext/types'
-import type { MetaItem } from '@player/components/MetaList/types'
-import type { EntityThumb } from '@player/components/ParentEntityCard/types'
+import type { ItemNav } from '@player/components/item-context/types'
+import type { MetaItem } from '@player/components/meta-list/types'
+import type { EntityThumb } from '@player/components/parent-entity-card/types'
 
 /** Another song of the artist, as the songs list returns it. */
 export interface ArtistSong {

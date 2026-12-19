@@ -105,7 +105,16 @@ export const toLink = (
 
 export type Delimiter = '**' | '*' | '_'
 
+/** Recursive inline parser, injected so the rules do not import it back. */
+export type ParseInline = (
+  src: string,
+  marks?: Marks,
+  depth?: number,
+  inLink?: boolean
+) => RichInline[]
+
 export interface ParseCtx {
+  parse: ParseInline
   src: string
   marks: Marks
   depth: number

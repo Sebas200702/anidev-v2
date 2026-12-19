@@ -16,14 +16,14 @@ import type {
   CharacterEnrichmentRow,
   MangaEnrichmentRow,
   StaffEnrichmentRow,
-} from '@search/repositories/search-enrichment'
+} from '@search/types'
 import type {
   AnimeSearchCard,
   ArtistSearchCard,
   CharacterSearchCard,
   MangaSearchCard,
   StaffSearchCard,
-} from '@search/services/catalog-search'
+} from '@search/types'
 import {
   pickVoiceActors,
   toCastRoleLabel,

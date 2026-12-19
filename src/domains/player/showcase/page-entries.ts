@@ -6,9 +6,9 @@
  * the item context and the parent entity card. Fixture data only;
  * the pages feed them from their domain services.
  */
-import MetaList from '@player/components/MetaList/MetaList.astro'
-import ItemContext from '@player/components/ItemContext/ItemContext.astro'
-import ParentEntityCard from '@player/components/ParentEntityCard/ParentEntityCard.astro'
+import MetaList from '@player/components/meta-list/meta-list.astro'
+import ItemContext from '@player/components/item-context/item-context.astro'
+import ParentEntityCard from '@player/components/parent-entity-card/parent-entity-card.astro'
 import type { ShowcaseEntry } from '@components/showcase'
 import { itemContextFixture, parentEntityFixture } from '@player/fixtures'
 import {

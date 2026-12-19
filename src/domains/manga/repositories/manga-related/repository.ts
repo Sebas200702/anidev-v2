@@ -11,7 +11,7 @@ import { mangaRelation } from '@db/schemas/manga-relations'
 import { isAdultMangaCondition } from '@manga/repositories/manga-details'
 import { wrapDb } from '@shared/errors/db-errors'
 import { eq, sql } from 'drizzle-orm'
-import type { MangaRelationRow } from './types'
+import type { MangaRelationRow } from '@manga/types/manga-related-repository-types'
 
 /**
  * Repository of `manga_relation` rows for the detail page.

@@ -63,7 +63,7 @@ export function TrailerLinkPanelView(
           aria-invalid={feedback.status === 'invalid'}
           placeholder="Paste a YouTube link…"
           onChange={(event) => props.onChange(event.target.value)}
-          className="min-w-0 flex-1 bg-transparent text-sm text-neutral-50 outline-none placeholder:text-neutral-400"
+          className="min-w-0 flex-1 bg-transparent text-sm text-neutral-50 focus-visible:outline-none placeholder:text-neutral-400"
         />
       </label>
       <TrailerLinkFeedback id={hintId} feedback={feedback} />

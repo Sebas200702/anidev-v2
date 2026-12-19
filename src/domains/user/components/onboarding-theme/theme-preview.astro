@@ -6,7 +6,8 @@
  * @remarks
  * Only a picture: nothing in it can be used, so it is announced as one image.
  */
-import { IconPlayerPlay, IconPlayerPlayFilled, IconSearch } from '@tabler/icons-react'
+import { Icon } from '@components/icon'
+import { IconPlayerPlay, IconPlayerPlayFilled, IconSearch } from '@components/icon/icons'
 import { Isotipo } from '@components/logos'
 import type { ThemePreviewProps as Props } from './types'
 import Picture from '@components/picture/picture.astro'
@@ -31,7 +32,7 @@ const BUTTON = 'pointer-events-none min-h-11 px-4!'
     <span class="text-on-surface border-brand-500 border-b-3">Anime</span>
     <span>Manga</span>
     <span>Music</span>
-    <IconSearch aria-hidden="true" className="text-on-surface ml-auto size-5" />
+    <Icon icon={IconSearch} aria-hidden="true" class="text-on-surface ml-auto size-5" />
     <Picture imageUrl={avatar} alt="" loading="eager" fetchPriority="auto" imageStyles="size-9 rounded-full" fit="portrait-crop" />
   </div>
   <div class="relative h-58 lg:h-72">
@@ -48,7 +49,7 @@ const BUTTON = 'pointer-events-none min-h-11 px-4!'
       <p class="text-on-surface-muted mt-2.5 text-15 max-lg:hidden">{hero.meta}</p>
       <div class="mt-4 flex gap-2.5">
         <span class:list={['button-primary', BUTTON]}>
-          <IconPlayerPlay aria-hidden="true" className="size-4.5" />
+          <Icon icon={IconPlayerPlay} aria-hidden="true" class="size-4.5" />
           Watch
         </span>
         <span class:list={['button-secondary whitespace-nowrap max-sm:hidden', BUTTON]}>My list</span>
@@ -100,7 +101,7 @@ const BUTTON = 'pointer-events-none min-h-11 px-4!'
           <i class="bg-brand-500 block h-full w-[38%] rounded-full" />
         </span>
         <span class="bg-brand-700 text-on-brand grid size-11 place-items-center rounded-full">
-          <IconPlayerPlayFilled aria-hidden="true" className="size-5" />
+          <Icon icon={IconPlayerPlayFilled} aria-hidden="true" class="size-5" />
         </span>
       </div>
     )

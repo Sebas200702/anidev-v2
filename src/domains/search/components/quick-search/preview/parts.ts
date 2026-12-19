@@ -14,7 +14,8 @@ import {
   QUICK_SEARCH_PREVIEW_STRIP_IMAGES,
 } from './constants'
 import type { StripShape } from './types'
-import { ICON_PATHS, makeIcon } from '@search/components/quick-search/render'
+import { ICON_PATHS } from '@search/components/quick-search/render/constants'
+import { makeIcon } from '@search/components/quick-search/render/parts'
 
 /** Link kept out of the tab order. */
 export const makeLink = (href: string, className: string) => {

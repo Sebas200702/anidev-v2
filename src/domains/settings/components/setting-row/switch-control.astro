@@ -4,15 +4,14 @@
  *
  * @module domains/settings/components/setting-row/switch-control
  */
-import { IconCheck, IconX } from '@tabler/icons-react'
-
+import { IconCheck, IconX } from '@components/icon/icons'
+import { Icon } from '@components/icon'
 interface Props {
   name: string
 }
 
 const { name } = Astro.props
 const MARK = 'absolute top-1.5 size-4 transition-opacity'
-import { Icon } from '@components/icon'
 ---
 
 <label class="grid min-h-11 cursor-pointer place-items-center has-disabled:cursor-not-allowed">

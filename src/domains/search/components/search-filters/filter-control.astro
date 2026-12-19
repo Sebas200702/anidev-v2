@@ -9,9 +9,10 @@
  * switch), so it submits with the GET form without JavaScript. The slider
  * label and fill update live through `range.ts` when scripts run.
  */
-import { IconChevronDown } from '@tabler/icons-react'
+import { IconChevronDown } from '@components/icon/icons'
 import FilterRange from './filter-range.astro'
 import type { FilterGroup } from './types'
+import { Icon } from '@components/icon'
 
 interface Props {
   group: FilterGroup
@@ -24,7 +25,6 @@ const fieldClass =
   'border-border-strong bg-surface text-neutral-200 focus-visible:outline-focus h-8.5 w-full rounded-editorial border px-2.5 text-13 focus-visible:outline-2'
 const hasRelevance = options.some(({ value }) => value === 'relevance')
 const [toggle] = options
-import { Icon } from '@components/icon'
 ---
 
 {

@@ -7,7 +7,7 @@
  * replaces the header. Only emitted for signed-in users (or hydrated by
  * `client-session/runtime.ts`); anonymous visitors load zero JS for this menu.
  */
-import { clearCachedShell } from '@utils/client-session'
+import { clearCachedShell } from '@utils/client-session/storage'
 
 const FAILED = 'Could not sign out. Try again'
 const HTTP_UNAUTHORIZED = 401

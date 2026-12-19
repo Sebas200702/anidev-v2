@@ -8,9 +8,10 @@
  * The `menu` variant renders the link as a menu row, like the "Queue" item of
  * `AddToMenu`.
  */
-import { IconPlaylistAdd, IconPlus } from '@tabler/icons-react'
+import { IconPlaylistAdd, IconPlus } from '@components/icon/icons'
 import { buildAuthHref } from '@auth/utils/auth-href'
 import { SUBMIT_LABELS } from './constants'
+import { Icon } from '@components/icon'
 
 interface Props {
   variant?: 'default' | 'menu'
@@ -22,7 +23,6 @@ const signInHref = buildAuthHref(
   '/login',
   `${Astro.url.pathname}${Astro.url.search}`
 )
-import { Icon } from '@components/icon'
 ---
 
 {

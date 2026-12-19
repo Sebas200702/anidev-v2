@@ -14,13 +14,9 @@
  */
 import { Button } from '@components/button'
 import type { CarouselItem as CarouselItemData } from '@anime/types'
-import {
-  IconChevronLeft,
-  IconChevronRight,
-  IconPlayerPauseFilled,
-  IconPlayerPlayFilled,
-} from '@tabler/icons-react'
+import { IconChevronLeft, IconChevronRight, IconPlayerPauseFilled, IconPlayerPlayFilled } from '@components/icon/icons'
 import { NEXT_ID, PAUSE_ID, PREV_ID } from './consts'
+import { Icon } from '@components/icon'
 
 interface Props {
   items: CarouselItemData[]
@@ -28,7 +24,6 @@ interface Props {
 
 const { items } = Astro.props as Props
 const pad = (value: number) => String(value).padStart(2, '0')
-import { Icon } from '@components/icon'
 ---
 
 <div

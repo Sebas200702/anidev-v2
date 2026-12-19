@@ -3,7 +3,7 @@
  *
  * @module domains/media/mappers/raw-media-response/mapper
  */
-import type { RawMediaStream } from '@media/services/fetch-raw-media'
+import type { RawMediaStream } from '@media/types'
 
 /**
  * Builds the streamed response for raw media (audio/video), forwarding the

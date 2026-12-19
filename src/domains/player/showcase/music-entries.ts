@@ -3,9 +3,9 @@
  *
  * @module domains/player/showcase/music-entries
  */
-import KaraokeSheetShowcase from '@player/components/KaraokeSheet/KaraokeSheetShowcase.astro'
-import MusicFullscreenBarShowcase from '@player/components/MusicFullscreenBar/MusicFullscreenBarShowcase.astro'
-import PreviewRingShowcase from '@player/components/PreviewButton/PreviewRingShowcase.astro'
+import KaraokeSheetShowcase from '@player/components/KaraokeSheet/karaoke-sheet-showcase.astro'
+import MusicFullscreenBarShowcase from '@player/components/MusicFullscreenBar/music-fullscreen-bar-showcase.astro'
+import PreviewRingShowcase from '@player/components/PreviewButton/preview-ring-showcase.astro'
 import type { ShowcaseEntry } from '@components/showcase'
 import {
   karaokeSheetFixture,

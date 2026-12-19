@@ -7,13 +7,9 @@
  * Plain links: the route answers with a redirect to the provider. Prefetch is
  * off because requesting the route already starts a sign-in attempt.
  */
-import {
-  IconBrandDiscordFilled,
-  IconBrandGithubFilled,
-  IconBrandGoogleFilled,
-  IconBrandTwitch,
-} from '@tabler/icons-react'
+import { IconBrandDiscordFilled, IconBrandGithubFilled, IconBrandGoogleFilled, IconBrandTwitch } from '@components/icon/icons'
 import type { AuthProviderLink } from './types'
+import { Icon } from '@components/icon'
 
 interface Props {
   providers: AuthProviderLink[]
@@ -31,7 +27,6 @@ const ICONS = {
 /** One row up to three; four make two rows of two. */
 const COLUMNS = ['grid-cols-1', 'grid-cols-2', 'grid-cols-3', 'grid-cols-2']
 const columns = isCompact ? 'grid-flow-col auto-cols-fr' : COLUMNS[providers.length - 1]
-import { Icon } from '@components/icon'
 ---
 
 {

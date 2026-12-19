@@ -5,4 +5,4 @@
  */
 
 export * from './repository'
-export * from './types'
+export * from '@manga/types/manga-related-repository-types'

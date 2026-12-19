@@ -35,7 +35,7 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile --ignore-scripts
 
-      - name: Lint (Biome)
+      - name: Lint (Biome + Astro format + conventions)
         run: bun run check
 
       - name: Typecheck (Astro)

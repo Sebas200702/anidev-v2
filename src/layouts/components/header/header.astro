@@ -22,15 +22,15 @@ import { Isotipo } from '@components/logos'
 import { NavIcon } from '@components/nav-icon'
 import { QuickSearch } from '@search/components/quick-search'
 import { isEmailEnabled } from '@lib/email'
-import { IconSearch } from '@tabler/icons-react'
+import { IconSearch } from '@components/icon/icons'
 import { HEADER_FOCUS_RING, HEADER_NAV } from './constants'
 import HeaderUtilityStrip from './header-utility-strip.astro'
+import { Icon } from '@components/icon'
 
 const { pathname } = Astro.url
 // A guest (anonymous) session gets the visitor menu.
 const user = isRealUser(Astro.locals.user) ? Astro.locals.user : null
 const currentPath = pathname + Astro.url.search
-import { Icon } from '@components/icon'
 ---
 
 <script>

@@ -1,0 +1,37 @@
+---
+/**
+ * ShellScript — the bundled client script every page runs: chunk-reload
+ * guard, account hydration/sync, client shell, art tint, card titles, guest
+ * upload registration and the phone queue peek.
+ *
+ * @module layouts/components/shell-script
+ */
+---
+
+<script>
+  import { watchCardTitles } from '@anime/components/anime-card/titles'
+  import { mountArtTint } from '@settings/components/art-tint/script'
+  import { bindAccountHydration } from '@settings/utils/account-hydrate'
+  import { startAccountSync } from '@settings/utils/account-sync'
+  import '@player/services/guest-upload/register'
+  import { installChunkReloadGuard } from '@utils/chunk-reload'
+  import { initClientShell } from '@utils/client-session'
+
+  installChunkReloadGuard()
+  bindAccountHydration()
+  initClientShell()
+
+  startAccountSync()
+  mountArtTint()
+  watchCardTitles()
+
+  // The phone queue peek (server card and live one) opens the drawer.
+  document.addEventListener('click', (event) => {
+    const target = event.target as Element | null
+    if (target?.closest('[data-queue-peek-open]')) {
+      void import('@player/components/QueueDrawer/open-queue').then(
+        ({ openQueue }) => openQueue()
+      )
+    }
+  })
+</script>

@@ -3,7 +3,7 @@
  *
  * @module domains/user/mappers/playlist/mapper
  */
-import type { PlaylistSummaryRow } from '@user/repositories/playlist'
+import type { PlaylistSummaryRow } from '@user/types'
 import type { PlaylistApi } from '@user/schemas/playlist-schema'
 
 /** Serializes a playlist summary (dates as ISO strings, no owner id). */

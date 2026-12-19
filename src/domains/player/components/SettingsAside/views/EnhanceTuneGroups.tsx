@@ -12,7 +12,7 @@ import { IconBrush, IconMaximize } from '@tabler/icons-react'
 import {
   OUTPUT_OPTIONS,
   UPSCALER_CARDS,
-} from '@player/components/EnhanceSettings/constants'
+} from '@player/components/enhance-settings/constants'
 import {
   SettingsOption,
   SettingsSegmented,

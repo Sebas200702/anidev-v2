@@ -22,3 +22,6 @@ export type ProducerCard = z.infer<typeof producerCardSchema>
 
 /** Producer detail payload. */
 export type ProducerDetails = z.infer<typeof producerDetailsSchema>
+export type * from './producer-list-repository-types'
+export type * from './producer-names-repository-types'
+export type * from './producer-details-repository-types'

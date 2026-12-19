@@ -3,4 +3,4 @@
  *
  * @module domains/people/components/credit-filter-bar
  */
-export { default as CreditFilterBar } from './CreditFilterBar.astro'
+export { default as CreditFilterBar } from './credit-filter-bar.astro'

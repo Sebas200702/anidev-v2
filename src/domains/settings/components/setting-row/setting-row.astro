@@ -9,7 +9,7 @@
  * that applies when nothing is stored and the setting it depends on.
  */
 import type { Setting } from '@settings/catalog'
-import { IconLock, IconRestore } from '@tabler/icons-react'
+import { IconLock, IconRestore } from '@components/icon/icons'
 import ListControl from './list-control.astro'
 import OrderControl from './order-control.astro'
 import RangeControl from './range-control.astro'
@@ -17,6 +17,7 @@ import SegmentsControl from './segments-control.astro'
 import SelectControl from './select-control.astro'
 import SwatchesControl from './swatches-control.astro'
 import SwitchControl from './switch-control.astro'
+import { Icon } from '@components/icon'
 
 interface Props {
   setting: Setting
@@ -29,7 +30,6 @@ const { path, label, hint, icon: RowIcon, control, fallback, needs, account } = 
 const isLocked = account === true && !isSignedIn
 const name = `${path}-${label}`.toLowerCase().replace(/[^a-z]+/g, '-')
 const isList = control.kind === 'list' || control.kind === 'order'
-import { Icon } from '@components/icon'
 ---
 
 <div
@@ -57,7 +57,7 @@ import { Icon } from '@components/icon'
           title="Back to default"
           class="text-editorial-ink hover:text-on-surface focus-visible:outline-focus -my-2 grid size-9 cursor-pointer place-items-center focus-visible:outline-2 [[hidden]]:hidden"
         >
-          <IconRestore aria-hidden="true" className="size-4.5" />
+          <Icon icon={IconRestore} aria-hidden="true" class="size-4.5" />
         </button>
       </p>
       {hint && <p class="text-on-surface-muted mt-0.5 text-sm">{hint}</p>}

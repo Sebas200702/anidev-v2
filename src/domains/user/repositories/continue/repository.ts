@@ -20,7 +20,10 @@ import { mangaProgress } from '@db/schemas/manga-progress'
 import { watchProgress } from '@db/schemas/user-media'
 import { and, desc, eq, isNull, lt, lte, or, sql } from 'drizzle-orm'
 import { wrapDb } from '@shared/errors/db-errors'
-import type { ContinueAnimeRow, ContinueMangaRow } from './types'
+import type {
+  ContinueAnimeRow,
+  ContinueMangaRow,
+} from '@user/types/continue-repository-types'
 
 /** Percent of an episode that counts it as finished (integer math in SQL). */
 const FINISHED_PERCENT = 95

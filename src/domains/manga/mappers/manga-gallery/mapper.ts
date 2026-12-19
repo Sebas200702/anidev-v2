@@ -12,7 +12,7 @@ import { buildMediaUrl } from '@media/mappers/media-url'
 import type { MediaAsset } from '@media/types/media-types'
 import { MediaSize, MediaType } from '@media/types/media-types'
 import { isProviderPlaceholderUrl } from '@media/utils/provider-placeholder'
-import type { MangaVolumeCoverRow } from '@manga/repositories/manga-catalog'
+import type { MangaVolumeCoverRow } from '@manga/types'
 import type { MangaGalleryItem } from './types'
 
 /** `…/manga/3/249658l.webp` and `…/manga/3/249658.jpg` are one picture. */

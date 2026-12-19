@@ -4,8 +4,8 @@
  * @module domains/search/mappers/studio-card
  */
 import { buildMediaUrl } from '@media/mappers/media-url'
-import type { StudioSearchRow } from '@search/repositories/search-producers'
-import type { StudioSearchCard } from '@search/services/catalog-search'
+import type { StudioSearchRow } from '@search/types'
+import type { StudioSearchCard } from '@search/types'
 
 /**
  * `/media/studio/:id/logo` when the producer has a logo, else `null`.

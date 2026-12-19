@@ -45,7 +45,7 @@ import type {
   CreateUserProfileParams,
   GetUserProfileParams,
   UpdateUserProfileParams,
-} from './types'
+} from '@user/types/user-service-types'
 
 /**
  * Coordinates authorization, persistence, mapping, and caching for profiles.

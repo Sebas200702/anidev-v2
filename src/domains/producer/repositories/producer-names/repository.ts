@@ -8,7 +8,7 @@ import { DEFAULT_PRODUCER_TITLE_TYPE } from '@producer/constants'
 import { wrapDb } from '@shared/errors/db-errors'
 import { isMagazineTitleSql } from '@search/repositories/search-producers'
 import { sql } from 'drizzle-orm'
-import type { ProducerNameRow } from './types'
+import type { ProducerNameRow } from '@producer/types/producer-names-repository-types'
 
 /** Repository for `producer_title` rows classified as magazine or company. */
 export const producerNamesRepository = {

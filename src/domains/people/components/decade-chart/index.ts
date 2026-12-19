@@ -3,6 +3,6 @@
  *
  * @module domains/people/components/decade-chart
  */
-export { default as DecadeChart } from './DecadeChart.astro'
+export { default as DecadeChart } from './decade-chart.astro'
 export type { ChartTick, DecadeBar } from './types'
-export { default as DecadeLabel } from './DecadeLabel.astro'
+export { default as DecadeLabel } from './decade-label.astro'

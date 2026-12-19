@@ -54,6 +54,7 @@ export default defineConfig({
     include: [
       'src/**/__tests__/**/*.test.{ts,tsx}',
       'scripts/perf/__tests__/**/*.test.ts',
+      'scripts/check-conventions/__tests__/**/*.test.ts',
     ],
     coverage: {
       provider: 'v8',

@@ -3,7 +3,7 @@
  *
  * @module domains/search/mappers/search-enrichment/helpers
  */
-import type { VoiceActorRow } from '@search/repositories/search-enrichment'
+import type { VoiceActorRow } from '@search/types'
 import {
   SEARCH_CARD_CAST_ROLES,
   SEARCH_CARD_ISO_DATE_PATTERN,

@@ -12,6 +12,7 @@ import { popularGenresCache } from '@search/cache/search-facets'
 import { SEARCH_HIDDEN_GENRES } from '@search/constants'
 import type { SearchUrlState } from '@search/utils/search-url'
 import { searchFacetsRepository } from '@search/repositories/search-facets'
+import type { ResolvedFacets } from '@search/types/search-facets-service-types'
 import { resolveCompanyNames } from './company-names'
 import {
   ANIME_VOCABULARIES,
@@ -24,18 +25,7 @@ import {
   type VocabularySource,
 } from './vocabularies'
 
-/** Catalog values for the facets of a state; absent keys are unfiltered. */
-export interface ResolvedFacets {
-  genre?: string[]
-  status?: string[]
-  type?: string[]
-  demographic?: string[]
-  language?: string[]
-  /** Studio names, in the order of `state.producer` (`Studio #id` when unknown). */
-  producer?: string[]
-  /** Magazine names, in the order of `state.magazine`. */
-  magazine?: string[]
-}
+export type { ResolvedFacets }
 
 export type ResolveFacetsResult =
   | { ok: true; filters: ResolvedFacets }

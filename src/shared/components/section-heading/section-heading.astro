@@ -15,12 +15,12 @@
  *   kanji="恋愛" viewAllHref="/search?type=anime&genre=Romance" />
  * ```
  */
-import { IconArrowRight } from '@tabler/icons-react'
+import { IconArrowRight } from '@components/icon/icons'
 import type { SectionHeadingProps as Props } from './types'
+import { Icon } from '@components/icon'
 
 const { headingId, title, kanji, viewAllHref, viewAllLabel = 'View all' } =
   Astro.props as Props
-import { Icon } from '@components/icon'
 ---
 
 <div

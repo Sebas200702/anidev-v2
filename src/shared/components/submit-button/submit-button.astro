@@ -12,7 +12,7 @@
  * the page and lose the answers. The script must call
  * `setFormPending(form, false)` once wired; until then it looks enabled.
  */
-import { IconLoader2 } from '@tabler/icons-react'
+import { IconLoader2 } from '@components/icon/icons'
 import { Icon, type IconComponent } from '@components/icon'
 
 interface Props {
@@ -35,9 +35,9 @@ const { label, busyLabel, icon: SubmitIcon, isIconLast = false } = Astro.props
   ]}
 >
   <Icon icon={SubmitIcon} aria-hidden="true" class="size-4.5 group-aria-busy/form:hidden" />
-  <IconLoader2
+  <Icon icon={IconLoader2}
     aria-hidden="true"
-    className="hidden size-4.5 animate-spin group-aria-busy/form:block motion-reduce:animate-none"
+    class="hidden size-4.5 animate-spin group-aria-busy/form:block motion-reduce:animate-none"
   />
   <span class="group-aria-busy/form:hidden">{label}</span>
   <span class="hidden group-aria-busy/form:block">{busyLabel}</span>

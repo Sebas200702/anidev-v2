@@ -8,7 +8,7 @@
  * trending searches (`data-qs-trending-list`, everyone) and, for signed-in
  * visitors, their recent searches (`data-qs-history-list`).
  */
-import { IconClockHour4, IconTrendingUp } from '@tabler/icons-react'
+import { IconClockHour4, IconTrendingUp } from '@components/icon/icons'
 import QuickSearchIllustration from './quick-search-illustration.astro'
 import { Icon } from '@components/icon'
 ---
@@ -40,9 +40,9 @@ import { Icon } from '@components/icon'
   <div data-qs-history hidden class="flex w-full max-w-md flex-col gap-1.5">
     <div class="flex items-center justify-between">
       <h2 class="plate-label flex items-center gap-2">
-        <IconClockHour4
+        <Icon icon={IconClockHour4}
           aria-hidden="true"
-          className="size-3.5"
+          class="size-3.5"
           strokeWidth={1.5}
         />
         Recent

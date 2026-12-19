@@ -7,10 +7,10 @@
  * from its page demonstrates the dock, the bar and the queue). The other
  * entries render the presentational views in flow with fixture data.
  */
-import AudioDockBarShowcase from '@player/components/AudioDockBar/AudioDockBarShowcase.astro'
-import MiniPlayerShowcase from '@player/components/MiniPlayer/MiniPlayerShowcase.astro'
-import PlayerDock from '@player/components/PlayerDock/PlayerDock.astro'
-import QueueColumnShowcase from '@player/components/QueueColumn/QueueColumnShowcase.astro'
+import AudioDockBarShowcase from '@player/components/AudioDockBar/audio-dock-bar-showcase.astro'
+import MiniPlayerShowcase from '@player/components/MiniPlayer/mini-player-showcase.astro'
+import PlayerDock from '@player/components/player-dock/player-dock.astro'
+import QueueColumnShowcase from '@player/components/QueueColumn/queue-column-showcase.astro'
 import type { ShowcaseEntry } from '@components/showcase'
 import { musicItemFixture, queueRowsFixture } from '@player/fixtures'
 import { castShowcaseEntries } from './cast-entries'

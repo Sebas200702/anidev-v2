@@ -3,7 +3,7 @@
  *
  * @module domains/player/showcase/episode-extra-entries
  */
-import PreviewBubbleShowcase from '@player/components/EpisodeDockBar/PreviewBubbleShowcase.astro'
+import PreviewBubbleShowcase from '@player/components/EpisodeDockBar/preview-bubble-showcase.astro'
 import type { ShowcaseEntry } from '@components/showcase'
 import { episodeItemFixture } from '@player/fixtures'
 import { textControl, numberControl } from './controls'

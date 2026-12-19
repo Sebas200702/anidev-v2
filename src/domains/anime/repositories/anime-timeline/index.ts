@@ -4,4 +4,4 @@
  * @module domains/anime/repositories/anime-timeline
  */
 export * from './repository'
-export type * from './types'
+export type * from '@anime/types/anime-timeline-repository-types'

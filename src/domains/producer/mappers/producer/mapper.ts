@@ -5,7 +5,7 @@
  */
 import { PRODUCER_ROLES } from '@producer/constants'
 import type { ProducerCard, ProducerDetails } from '@producer/types'
-import type { ProducerListRow } from '@producer/repositories/producer-list'
+import type { ProducerListRow } from '@producer/types'
 import type { MapProducerDetailsInput } from './types'
 
 /** Display name when a producer has no title row at all. */

@@ -3,7 +3,7 @@
  *
  * @module domains/player/components/SettingsAside/use-manga-settings
  */
-import { useEnhanceTicket } from '@player/components/EnhanceTicket'
+import { useEnhanceTicket } from '@player/components/enhance-ticket'
 import {
   getMangaControls,
   useMangaSession,

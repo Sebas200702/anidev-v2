@@ -34,7 +34,7 @@ export const SHOWCASE_EXCLUDED: readonly ShowcaseExclusion[] = [
   { folder: 'producer/magazine-page', reason: PAGE },
   { folder: 'producer/studio-page', reason: PAGE },
   {
-    folder: 'player/PlayerPageLayout',
+    folder: 'player/player-page-layout',
     reason: `${PAGE}; the layout wraps a whole player page`,
   },
   { folder: 'settings/settings-page', reason: PAGE },

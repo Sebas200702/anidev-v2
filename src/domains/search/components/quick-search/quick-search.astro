@@ -17,7 +17,7 @@
  *
  * @see {@link module:domains/search/components/quick-search/script}
  */
-import { IconSearch, IconX } from '@tabler/icons-react'
+import { IconSearch, IconX } from '@components/icon/icons'
 import { LoadingBar } from '@components/loading-bar'
 import { Modal } from '@components/modal'
 import QuickSearchFooter from './quick-search-footer.astro'
@@ -51,7 +51,7 @@ import { Icon } from '@components/icon'
         autocomplete="off"
         maxlength="100"
         placeholder="Search anime, manga, music, people, studios…"
-        class="font-label text-on-surface placeholder:text-on-surface-subtle min-w-0 flex-1 bg-transparent text-lg outline-none [&::-webkit-search-cancel-button]:hidden sm:text-xl"
+        class="font-label text-on-surface placeholder:text-on-surface-subtle min-w-0 flex-1 bg-transparent text-lg focus-visible:outline-none [&::-webkit-search-cancel-button]:hidden sm:text-xl"
       />
       <kbd
         class="font-label text-on-surface-muted border-border-strong bg-surface-overlay rounded-editorial hidden border border-b-2 px-1.5 py-0.5 text-11 sm:block"

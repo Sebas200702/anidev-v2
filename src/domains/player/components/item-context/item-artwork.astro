@@ -1,0 +1,88 @@
+---
+/**
+ * ItemArtwork — the artwork frame of {@link ItemContext}: image or
+ * placeholder, borrowed-image badge and the watched-progress bar.
+ *
+ * @module domains/player/components/item-context/item-artwork
+ */
+import { MediaPlaceholder } from '@components/media-placeholder'
+import Picture from '@components/picture/picture.astro'
+import { mediaWidthsUpTo, toLqipUrl } from '@utils/media-variant'
+import type { getArtworkFrame } from './helpers'
+import type { ContextItemKind } from './types'
+
+interface Props {
+  kind: ContextItemKind
+  frame: ReturnType<typeof getArtworkFrame>
+  imageUrl?: string
+  artworkBadge?: string
+  watched?: number
+  malId?: number
+  episodeId?: number
+  spoilers?: boolean
+  canHydrateProgress: boolean
+}
+
+const {
+  kind,
+  frame,
+  imageUrl,
+  artworkBadge,
+  watched,
+  malId,
+  episodeId,
+  spoilers = false,
+  canHydrateProgress,
+} = Astro.props as Props
+---
+
+  <div
+    data-item-artwork={kind === 'chapter' ? '' : undefined}
+    data-spoiler={spoilers ? 'thumb' : undefined}
+    class:list={[
+      'bg-surface-raised relative flex-none overflow-hidden rounded-editorial',
+      frame.sizeClass,
+    ]}
+  >
+    {
+      imageUrl ? (
+        <Picture
+          imageUrl={imageUrl}
+          smallImageUrl={toLqipUrl(imageUrl)}
+          imageStyles="size-full object-cover"
+          width={frame.width}
+          height={frame.height}
+          sizes={`${frame.width}px`}
+          widths={mediaWidthsUpTo(frame.width * 2)}
+          alt=""
+        />
+      ) : (
+        <MediaPlaceholder kind={frame.placeholder} tier="small" />
+      )
+    }
+    {
+      artworkBadge && (
+        <span class="font-label bg-surface/85 absolute bottom-1 left-1 px-1 text-8 tracking-[0.14em] text-neutral-200 uppercase">
+          {artworkBadge}
+        </span>
+      )
+    }
+    {
+      (watched !== undefined || canHydrateProgress) && (
+        <span
+          aria-hidden="true"
+          class="bg-surface/70 absolute inset-x-0 bottom-0 h-[3px]"
+          hidden={watched === undefined}
+          data-episode-progress-bar={canHydrateProgress ? '' : undefined}
+          data-mal-id={malId}
+          data-episode-id={episodeId}
+        >
+          <span
+            class="bg-editorial-ink block h-full"
+            data-episode-progress-fill
+            style={`width: ${watched !== undefined ? watched * 100 : 0}%`}
+          />
+        </span>
+      )
+    }
+  </div>

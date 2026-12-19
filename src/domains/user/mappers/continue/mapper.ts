@@ -5,10 +5,7 @@
  */
 import { buildMediaUrl } from '@media/mappers/media-url'
 import { buildChapterHref } from '@manga/utils/manga-chapter-href'
-import type {
-  ContinueAnimeRow,
-  ContinueMangaRow,
-} from '@user/repositories/continue'
+import type { ContinueAnimeRow, ContinueMangaRow } from '@user/types'
 import type { ContinueItem } from '@user/schemas/continue-schema'
 
 /** Cards the list shows at most. */

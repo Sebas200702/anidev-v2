@@ -12,11 +12,12 @@
  *
  * @see {@link getAnimeSeason}
  */
-import { IconCalendar, IconLanguage, IconTag } from '@tabler/icons-react'
+import { IconCalendar, IconLanguage, IconTag } from '@components/icon/icons'
 import { APP_VERSION } from '@config/version'
 import { HEADER_LANGUAGES } from './constants'
 import { SEASON_ICONS } from './season-icons'
 import { getAnimeSeason } from './season'
+import { Icon } from '@components/icon'
 
 const now = new Date()
 const issueDate = new Intl.DateTimeFormat('en', {
@@ -27,7 +28,6 @@ const season = getAnimeSeason(now)
 const SeasonIcon = SEASON_ICONS[season.name]
 const weeks = Array.from({ length: season.totalWeeks }, (_, index) => index + 1)
 const ICON = 'text-on-surface-subtle size-3.5'
-import { Icon } from '@components/icon'
 ---
 
 <div

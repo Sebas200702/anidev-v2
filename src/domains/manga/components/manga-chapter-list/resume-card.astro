@@ -7,8 +7,9 @@
  * Hidden on the server; the script fills the title and the continue link from
  * the saved progress. The "Start at" link points at the oldest chapter.
  */
-import { IconBook2 } from '@tabler/icons-react'
+import { IconBook2 } from '@components/icon/icons'
 import { buildChapterHref } from '@manga/utils/manga-chapter-href'
+import { Icon } from '@components/icon'
 
 interface Props {
   malId: number
@@ -17,7 +18,6 @@ interface Props {
 }
 
 const { malId, oldest } = Astro.props as Props
-import { Icon } from '@components/icon'
 ---
 
 <div

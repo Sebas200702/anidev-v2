@@ -17,15 +17,12 @@
 import type { ResolvedFacets } from '@search/services/search-facets'
 import { buildSearchPath, type SearchUrlState } from '@search/utils/search-url'
 import { SEARCH_TYPE_LABELS } from '@search/constants'
-import {
-  IconAdjustmentsHorizontal,
-  IconChevronUp,
-  IconX,
-} from '@tabler/icons-react'
+import { IconAdjustmentsHorizontal, IconChevronUp, IconX } from '@components/icon/icons'
 import { Modal } from '@components/modal'
 import FilterGroup from './filter-group.astro'
 import { buildFilterGroups } from './groups'
 import type { FilterVocabulary } from './types'
+import { Icon } from '@components/icon'
 
 interface Props {
   state: SearchUrlState
@@ -60,7 +57,6 @@ const hidden = [
   ['producer', state.producer?.join(',')],
   ['magazine', state.magazine?.join(',')],
 ] as const
-import { Icon } from '@components/icon'
 ---
 
 {

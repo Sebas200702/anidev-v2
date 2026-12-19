@@ -16,3 +16,8 @@
 export * from './user-db-types'
 export * from './user-policies-types'
 export * from './user-types'
+export type * from './continue-repository-types'
+export type * from './playlist-repository-types'
+export type * from './user-service-types'
+export type * from './user-list-repository-types'
+export type * from './watch-progress-repository-types'

@@ -17,9 +17,10 @@
  * <AnimeSynopsis synopsis={full.synopsis} />
  * ```
  */
+import { Icon } from '@components/icon'
 import { DetailSection } from '@anime/components/detail-section'
 import { RichText } from '@components/rich-text'
-import { IconQuote } from '@tabler/icons-react'
+import { IconQuote } from '@components/icon/icons'
 import type { ResolvedLinks } from '@utils/rich-text'
 import { splitSynopsis } from './helpers'
 
@@ -37,9 +38,9 @@ const { body, credit, isLong } = splitSynopsis(synopsis)
   <div
     class="group relative isolate flex max-w-[72ch] flex-col items-start gap-3"
   >
-    <IconQuote
+    <Icon icon={IconQuote}
       aria-hidden="true"
-      className="text-editorial-accent pointer-events-none absolute -top-4 -left-3 -z-10 size-20 opacity-10"
+      class="text-editorial-accent pointer-events-none absolute -top-4 -left-3 -z-10 size-20 opacity-10"
       strokeWidth={1}
     />
     {

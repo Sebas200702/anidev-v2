@@ -8,10 +8,11 @@
  * `menu` variant adds a "List" row header (same look as the "Queue" item of
  * `AddToMenu`) and compacts the form under it with menu padding.
  */
-import { IconPencil, IconPlaylistAdd, IconPlus } from '@tabler/icons-react'
+import { IconPencil, IconPlaylistAdd, IconPlus } from '@components/icon/icons'
 import { DEFAULT_LIST_STATUS, LIST_STATUS_OPTIONS } from './constants'
 import { getSubmitLabel } from './helpers'
 import type { AddToListEntry } from './types'
+import { Icon } from '@components/icon'
 
 interface Props {
   malId: number
@@ -24,7 +25,6 @@ const isMenu = variant === 'menu'
 const hasEntry = entry != null
 const selected = entry?.status ?? DEFAULT_LIST_STATUS
 const selectId = `list-status-${malId}`
-import { Icon } from '@components/icon'
 ---
 
 {

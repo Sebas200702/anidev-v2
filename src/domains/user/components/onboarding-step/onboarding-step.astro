@@ -11,8 +11,8 @@
  * `bindOnboardingForm` from `./script`. While the form has `data-editing`
  * only the default slot shows in the column.
  */
-import { IconArrowLeft, IconArrowRight } from '@tabler/icons-react'
-import type { IconComponent } from '@components/icon'
+import { IconArrowLeft, IconArrowRight } from '@components/icon/icons'
+import { Icon, type IconComponent } from '@components/icon'
 import { FormAlert } from '@components/form-alert'
 import { Isotipo } from '@components/logos'
 import { SubmitButton } from '@components/submit-button'
@@ -93,7 +93,7 @@ const LINK =
         {
           links.backHref && (
             <a href={links.backHref} class={LINK}>
-              <IconArrowLeft aria-hidden="true" className="size-4.5" />
+              <Icon icon={IconArrowLeft} aria-hidden="true" class="size-4.5" />
               Back
             </a>
           )

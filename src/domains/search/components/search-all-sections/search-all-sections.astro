@@ -12,9 +12,10 @@
 import { SEARCH_TYPE_LABELS } from '@search/constants'
 import type { CatalogSearchAllGroup } from '@search/schemas'
 import { buildSearchPath } from '@search/utils/search-url'
-import { IconArrowRight, IconSearch } from '@tabler/icons-react'
+import { IconArrowRight, IconSearch } from '@components/icon/icons'
 import { SearchEmpty } from '@search/components/search-empty'
 import { SearchResults, splitResults } from '@search/components/search-results'
+import { Icon } from '@components/icon'
 
 interface Props {
   q: string
@@ -26,7 +27,6 @@ const filled = groups.filter(({ list }) => list.length > 0)
 const empty = groups.filter(({ list }) => list.length === 0)
 const buildCatalogPath = (type: CatalogSearchAllGroup['type']) =>
   buildSearchPath({ type, q, genre: [], status: [], format: [], page: 1 })
-import { Icon } from '@components/icon'
 ---
 
 <div class="flex flex-col gap-9">

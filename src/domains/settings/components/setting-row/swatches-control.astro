@@ -4,12 +4,12 @@
  *
  * @module domains/settings/components/setting-row/swatches-control
  */
-import { IconCheck } from '@tabler/icons-react'
+import { IconCheck } from '@components/icon/icons'
 import { FOCUS } from './constants'
 import type { OptionsProps as Props } from './types'
+import { Icon } from '@components/icon'
 
 const { name, options } = Astro.props
-import { Icon } from '@components/icon'
 ---
 
 <div role="radiogroup" aria-labelledby={`${name}-label`} class="flex gap-3">

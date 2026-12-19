@@ -10,7 +10,7 @@ import { userRepository } from '@user/repositories/user'
 import { userProfileCache } from '@user/cache'
 import { deleteQuietly } from '@user/services/profile-image/helpers'
 import { userNotFound, userUnauthorized } from '@user/errors'
-import type { UpdateUserProfileParams } from './types'
+import type { UpdateUserProfileParams } from '@user/types/user-service-types'
 
 export const patchUserProfile = async ({
   userId,

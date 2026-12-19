@@ -59,6 +59,7 @@ export const parseInline = (
   inLink = false
 ): RichInline[] => {
   const ctx: ParseCtx = {
+    parse: parseInline,
     src,
     marks,
     depth,

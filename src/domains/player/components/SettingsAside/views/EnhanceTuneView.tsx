@@ -23,7 +23,7 @@ import {
   IconGauge,
   IconSparkles,
 } from '@tabler/icons-react'
-import { BANNER_COPY } from '@player/components/EnhanceSettings/constants'
+import { BANNER_COPY } from '@player/components/enhance-settings/constants'
 import {
   SettingsOption,
   SettingsSwitch,

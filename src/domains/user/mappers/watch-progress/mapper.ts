@@ -3,7 +3,7 @@
  *
  * @module domains/user/mappers/watch-progress/mapper
  */
-import type { WatchProgressRow } from '@user/repositories/watch-progress'
+import type { WatchProgressRow } from '@user/types'
 
 export interface WatchProgressApiEntry {
   animeId: number

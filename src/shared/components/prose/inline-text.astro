@@ -27,7 +27,7 @@ const link =
         <a href={token.href} class={link}>{token.value}</a>
       )
     ) : token.kind === 'code' ? (
-      <code class="font-label bg-surface-raised border-border rounded-editorial border px-1.5 py-0.5 text-[0.85em] break-words">{token.value}</code>
+      <code class="font-label bg-surface-raised border-border rounded-editorial border px-1.5 py-0.5 text-em-85 break-words">{token.value}</code>
     ) : token.kind === 'strong' ? (
       <strong class="text-on-surface font-bold">{token.value}</strong>
     ) : (

@@ -17,7 +17,10 @@ import { getHeroNotes, makeMusicPlay, makeScore } from './hero-overlays'
 import { makePlateHero } from './hero-plate'
 import { makeImage } from './parts'
 import type { QuickSearchPreview } from '@search/utils/preview-facts'
-import { makeStatusChip, makeTag } from '@search/components/quick-search/render'
+import {
+  makeStatusChip,
+  makeTag,
+} from '@search/components/quick-search/render/parts'
 import type { QuickSearchRow } from '@search/utils/search-rows'
 
 const corner = (position: 'tl' | 'tr' | 'br', ...children: Node[]) => {

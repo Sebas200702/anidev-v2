@@ -4,7 +4,7 @@
  * @module domains/manga/mappers/manga-related/mapper
  */
 import { mapMangaCard } from '@manga/mappers/manga'
-import type { MangaRelationRow } from '@manga/repositories/manga-related'
+import type { MangaRelationRow } from '@manga/types'
 import { ANIME_PRONE_RELATIONS, MANGA_RELATION_ORDER } from './constants'
 import { sharesTitleWord } from './helpers'
 import type { ClassifiedRelations } from './types'

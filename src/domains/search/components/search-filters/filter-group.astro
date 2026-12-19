@@ -13,11 +13,12 @@
  * "Clear" sits outside the summary
  * so it stays a plain link.
  */
-import { IconChevronDown, IconX } from '@tabler/icons-react'
+import { IconChevronDown, IconX } from '@components/icon/icons'
 import FilterControl from './filter-control.astro'
 import FilterOptions from './filter-options.astro'
 import { FILTER_GROUP_ICONS } from './group-icons'
 import type { FilterGroup } from './types'
+import { Icon } from '@components/icon'
 
 interface Props {
   group: FilterGroup
@@ -29,7 +30,6 @@ const { kind, label, clearHref } = group
 const isList = kind === 'checks' || kind === 'radio'
 const headingId = `filter-${group.name}`
 const GroupIcon = FILTER_GROUP_ICONS[group.name]
-import { Icon } from '@components/icon'
 ---
 
 <div role="group" aria-labelledby={headingId} class="relative border-b border-neutral-900/70 last:border-b-0">

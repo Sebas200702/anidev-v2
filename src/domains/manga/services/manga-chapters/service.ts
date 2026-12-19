@@ -20,7 +20,7 @@ import type {
   MangaCatalogItem,
   MangaChapterItem,
   MangaChaptersState,
-} from './types'
+} from '@manga/types/manga-chapters-service-types'
 
 /** Folds provider rows into one item per chapter, providers by priority. */
 const groupChapters = (rows: MangaChapterSourceRow[]): MangaChapterItem[] => {

@@ -5,7 +5,8 @@
  *
  * @module domains/user/components/onboarding-favorites/favorites-tray
  */
-import { IconX } from '@tabler/icons-react'
+import { Icon } from '@components/icon'
+import { IconX } from '@components/icon/icons'
 import { TRAY_SLOTS } from './constants'
 import { describeCount } from './helpers'
 import type { PickedItem } from './types'
@@ -21,7 +22,7 @@ import Picture from '@components/picture/picture.astro'
 ---
 
 <div class="mt-6.5">
-  <p role="status" class="font-label flex justify-between gap-4 text-[13px]">
+  <p role="status" class="font-label flex justify-between gap-4 text-13">
     <b class="font-semibold">Your favorites</b>
     <span class="text-on-surface-muted" data-tray-count>{describeCount(picked.length)}</span>
   </p>
@@ -44,7 +45,7 @@ import Picture from '@components/picture/picture.astro'
           >
             <Picture imageUrl={item?.imageUrl ?? ''} alt="" loading="eager" fetchPriority="auto" imageStyles="size-full" fit="object-contain" />
             <span class="bg-surface/90 group-hover/remove:bg-danger absolute top-1 right-1 grid size-6 place-items-center rounded-full transition-colors">
-              <IconX aria-hidden="true" className="size-3.5" strokeWidth={2.5} />
+              <Icon icon={IconX} aria-hidden="true" class="size-3.5" strokeWidth={2.5} />
             </span>
           </button>
         </li>

@@ -1,0 +1,30 @@
+---
+/**
+ * MangaDockBarShowcase — static render of the docked manga bar for
+ * `/showcase`.
+ *
+ * @module domains/player/components/MangaDockBar/manga-dock-bar-showcase
+ */
+import { MangaDockBarView } from './MangaDockBarView'
+import type { MangaDockBarViewProps } from './MangaDockBarView'
+
+type Props = Omit<
+  MangaDockBarViewProps,
+  'onNextPage' | 'onPreviousPage' | 'onSeek' | 'onTray' | 'onFullscreen' | 'onSettings'
+>
+
+const props = Astro.props as Props
+const noop = () => {}
+---
+
+<div class="pt-52">
+  <MangaDockBarView
+    {...props}
+    onNextPage={noop}
+    onPreviousPage={noop}
+    onSeek={noop}
+    onTray={noop}
+    onFullscreen={noop}
+    onSettings={noop}
+  />
+</div>

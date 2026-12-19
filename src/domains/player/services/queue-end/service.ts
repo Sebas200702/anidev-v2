@@ -12,7 +12,7 @@
  * played, queues them and goes on to the first; with nothing to offer it just
  * stops. "Exit" closes the player and opens the page of the title.
  */
-import { dispatch } from '@player/commands'
+import { dispatch } from '@player/commands/dispatch'
 import { markAuto } from '@player/services/queue'
 import type { MediaItem, QueueOnEnd } from '@player/types'
 import { buildCatalogHref } from '@shared/utils/entity-route'

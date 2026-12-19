@@ -6,7 +6,10 @@
 import { db } from '@db/client'
 import { wrapDb } from '@shared/errors/db-errors'
 import { sql } from 'drizzle-orm'
-import type { TimelineBranchRow, TimelineStoryEdge } from './types'
+import type {
+  TimelineBranchRow,
+  TimelineStoryEdge,
+} from '@anime/types/anime-timeline-repository-types'
 
 const BRANCH_ROW_LIMIT = 200
 

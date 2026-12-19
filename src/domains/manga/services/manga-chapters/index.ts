@@ -4,4 +4,4 @@
  * @module domains/manga/services/manga-chapters
  */
 export * from './service'
-export * from './types'
+export * from '@manga/types/manga-chapters-service-types'

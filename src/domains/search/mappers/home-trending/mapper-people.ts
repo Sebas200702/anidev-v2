@@ -13,7 +13,7 @@ import type {
   TrendingArtistRow,
   TrendingCharacterRow,
   TrendingStaffRow,
-} from '@search/repositories/home-trending'
+} from '@search/types'
 import {
   buildAnimePosterUrl,
   buildPortraitUrl,

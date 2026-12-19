@@ -10,7 +10,7 @@ import { sql, type SQL } from 'drizzle-orm'
 import { searchTermOf, studioRolesSql, studioWhereSql } from './filters'
 import { rankedTitlesSql, titleHitsSql } from './rank'
 import { animeCompanyTitlesSql } from './titles'
-import type { StudioSearchQuery } from './types'
+import type { StudioSearchQuery } from '@search/types/search-producers-repository-types'
 
 const worksScope = sql`(SELECT producer_id FROM works)`
 

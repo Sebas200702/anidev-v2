@@ -12,7 +12,7 @@ import {
 import { userRepository } from '@user/repositories/user'
 import { userProfileCache } from '@user/cache'
 import { userNotFound, userUnauthorized } from '@user/errors'
-import type { GetUserProfileParams } from './types'
+import type { GetUserProfileParams } from '@user/types/user-service-types'
 
 export const readUserProfile = async ({
   userId,

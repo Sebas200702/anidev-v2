@@ -4,7 +4,7 @@
  *
  * @module domains/player/components/SettingsAside/views/enhance-views
  */
-import type { EnhanceTicketProps } from '@player/components/EnhanceTicket'
+import type { EnhanceTicketProps } from '@player/components/enhance-ticket'
 import { pushSettingsView } from '@player/services/settings-aside'
 import type { SettingsViewSpec } from '@player/components/SettingsAside/types'
 import { EnhanceTune } from './EnhanceTune'

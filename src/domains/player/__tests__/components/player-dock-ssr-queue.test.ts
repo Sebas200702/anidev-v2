@@ -10,7 +10,7 @@ import { expect, it } from 'vitest'
 const source = readFileSync(
   join(
     process.cwd(),
-    'src/domains/player/components/PlayerDock/PlayerDock.astro'
+    'src/domains/player/components/player-dock/player-dock.astro'
   ),
   'utf8'
 )

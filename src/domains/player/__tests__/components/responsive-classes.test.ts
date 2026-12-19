@@ -21,7 +21,7 @@ describe('responsive class contracts', () => {
   })
 
   it('never uses the static vh unit in manga dock or thumbnail tray', () => {
-    expect(read('PlayerDock/PlayerDock.astro')).not.toMatch(/\d+vh\]/)
+    expect(read('player-dock/player-dock.astro')).not.toMatch(/\d+vh\]/)
     expect(read('MangaReader/ThumbnailTray.tsx')).not.toMatch(/\d+vh\]/)
   })
 

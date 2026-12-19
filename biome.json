@@ -77,7 +77,139 @@
                       "@settings",
                       "@streaming",
                       "@layouts",
-                      "@user"
+                      "@user",
+                      "../*",
+                      "..",
+                      "../**"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/domains/*/components/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "@/shared/*",
+                      "@/domains/*",
+                      "@/lib/*",
+                      "@domains/*",
+                      "../*",
+                      "..",
+                      "../**"
+                    ]
+                  },
+                  {
+                    "group": [
+                      "@db",
+                      "@db/*",
+                      "@lib/cache",
+                      "@lib/cache/*",
+                      "**/repositories",
+                      "**/repositories/**"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/pages/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "@/shared/*",
+                      "@/domains/*",
+                      "@/lib/*",
+                      "@domains/*",
+                      "../*",
+                      "..",
+                      "../**"
+                    ]
+                  },
+                  {
+                    "group": ["**/repositories", "**/repositories/**"]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/pages/api/health/readiness.ts"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "@/shared/*",
+                      "@/domains/*",
+                      "@/lib/*",
+                      "@domains/*",
+                      "../*",
+                      "..",
+                      "../**"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["**/mappers/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "@/shared/*",
+                      "@/domains/*",
+                      "@/lib/*",
+                      "@domains/*",
+                      "../*",
+                      "..",
+                      "../**"
+                    ]
+                  },
+                  {
+                    "group": [
+                      "**/repositories",
+                      "**/repositories/**",
+                      "**/services",
+                      "**/services/**"
                     ]
                   }
                 ]
@@ -96,6 +228,38 @@
           }
         }
       }
+    },
+    {
+      "includes": [
+        "**/__tests__/**",
+        "**/*.test.ts",
+        "**/*.test.tsx",
+        "src/config/env.ts",
+        "src/config/env-schema.ts",
+        "scripts/**",
+        "**/*.config.*",
+        "e2e/**"
+      ],
+      "linter": {
+        "rules": {
+          "suspicious": {
+            "noConsole": "off"
+          },
+          "style": {
+            "noProcessEnv": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": ["scripts/**", "e2e/**", "**/*.config.*", "*.config.*"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": "off"
+          }
+        }
+      }
     }
   ],
   "linter": {
@@ -106,7 +270,9 @@
         "noSvgWithoutTitle": "off"
       },
       "suspicious": {
-        "noImplicitAnyLet": "warn"
+        "noImplicitAnyLet": "warn",
+        "noConsole": "error",
+        "noImportCycles": "error"
       },
       "style": {
         "noRestrictedImports": {
@@ -114,11 +280,20 @@
           "options": {
             "patterns": [
               {
-                "group": ["@/shared/*", "@/domains/*", "@/lib/*", "@domains/*"]
+                "group": [
+                  "@/shared/*",
+                  "@/domains/*",
+                  "@/lib/*",
+                  "@domains/*",
+                  "../*",
+                  "..",
+                  "../**"
+                ]
               }
             ]
           }
-        }
+        },
+        "noProcessEnv": "error"
       }
     }
   }

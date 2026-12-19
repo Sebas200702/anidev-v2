@@ -4,9 +4,9 @@
  *
  * @module domains/settings/components/privacy-panel
  */
+import { Icon } from '@components/icon'
 import { PanelRow } from '@settings/components/panel-row'
-import { IconBook, IconDeviceTv, IconSearch, IconTrash } from '@tabler/icons-react'
-
+import { IconBook, IconDeviceTv, IconSearch, IconTrash } from '@components/icon/icons'
 interface Props {
   /** Stored searches; a visitor has none. */
   searches?: number
@@ -50,7 +50,7 @@ const ROWS = [
           disabled={id === 'searches' && searches === 0}
           class="button-secondary min-h-11"
         >
-          <IconTrash aria-hidden="true" className="size-4.5" />
+          <Icon icon={IconTrash} aria-hidden="true" class="size-4.5" />
           <span data-label>Clear</span>
         </button>
       </PanelRow>

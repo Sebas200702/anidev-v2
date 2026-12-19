@@ -8,8 +8,9 @@
  * Native Popover API: no script, light dismiss, Escape closes it, and it
  * sits in the top layer above the results.
  */
-import { IconArrowUpRight, IconDotsVertical } from '@tabler/icons-react'
+import { IconArrowUpRight, IconDotsVertical } from '@components/icon/icons'
 import type { SongStore } from '@search/components/song-parts'
+import { Icon } from '@components/icon'
 
 interface Props {
   /** Unique per card: the popover id. */
@@ -20,7 +21,6 @@ interface Props {
 }
 
 const { id, title, artist, stores } = Astro.props as Props
-import { Icon } from '@components/icon'
 ---
 
 {

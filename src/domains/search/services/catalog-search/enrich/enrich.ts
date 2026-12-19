@@ -8,7 +8,7 @@ import { logger } from '@utils/logger-util'
 import type {
   CatalogSearchCardsPage,
   CatalogSearchResult,
-} from '@search/services/catalog-search/types'
+} from '@search/types/catalog-search-service-types'
 import {
   mergeAnimeCard,
   mergeArtistCard,

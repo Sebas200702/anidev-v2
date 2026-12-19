@@ -16,7 +16,8 @@
  * <AnimeWatchOrderLink entries={watchOrder} />
  * ```
  */
-import { IconListNumbers } from '@tabler/icons-react'
+import { Icon } from '@components/icon'
+import { IconListNumbers } from '@components/icon/icons'
 import type { AnimeWatchOrderEntry } from '@anime/types'
 import { getWatchOrderShortLabel } from './helpers'
 
@@ -36,7 +37,7 @@ const short = getWatchOrderShortLabel(entries)
       class="button-secondary"
       aria-label={short ? `Watch order, ${short.replace('/', ' of ')}` : 'Watch order'}
     >
-      <IconListNumbers aria-hidden="true" className="size-4" strokeWidth={2} />
+      <Icon icon={IconListNumbers} aria-hidden="true" class="size-4" strokeWidth={2} />
       <span>Watch order</span>
       {short && <span class="text-editorial-ink tabular-nums">{short}</span>}
     </a>

@@ -1,0 +1,113 @@
+---
+/**
+ * DecadeColumn — one decade of the chart: bar, count, label and tooltip.
+ *
+ * @module domains/people/components/decade-chart/decade-column
+ * @remarks
+ * A link when `href` is set (it opens the list behind the bar), a focusable
+ * block otherwise. The visual layer is `aria-hidden`; a sentence for screen
+ * readers carries the same information.
+ */
+import { getBarHeight, getColumnText, getShare, getShortLabel } from './scale'
+import DecadeLabel from './decade-label.astro'
+import type { DecadeBar } from './types'
+
+interface Props extends DecadeBar {
+  index: number
+  isLast: boolean
+  niceMax: number
+  peak: number
+  total: number
+  unit: string
+}
+
+const {
+  label,
+  value,
+  href,
+  index,
+  isLast,
+  niceMax,
+  peak,
+  total,
+  unit,
+} = Astro.props as Props
+const isPeak = value === peak && value > 0
+const isAccent = isPeak
+const Column = href ? 'a' : 'div'
+const format = (count: number) => count.toLocaleString('en-US')
+const alignOf =
+  index === 0 ? 'left-0' : isLast ? 'right-0' : 'left-1/2 -translate-x-1/2'
+const readOut = getColumnText(
+  { label, value },
+  { unit, total, isPeak, hasLink: Boolean(href) }
+)
+---
+
+<li class="relative min-w-0">
+  <Column
+    href={href}
+    tabindex={href ? undefined : 0}
+    class="group focus-visible:outline-focus flex h-full flex-col pt-6 outline-none focus-visible:outline-2 focus-visible:-outline-offset-2"
+  >
+    <span class="sr-only">
+      {readOut}
+    </span>
+    <div
+      aria-hidden="true"
+      class="relative flex flex-1 items-end justify-center"
+    >
+      {
+        value === 0 ? (
+          <span
+            class="h-px w-3/5 max-w-12 bg-neutral-700"
+          />
+        ) : (
+          <div
+            class="relative w-3/5 max-w-12"
+            style={`height: ${getBarHeight(value, niceMax)}%`}
+          >
+            <span
+              class:list={[
+                'motion-safe:animate-bar-grow-y absolute inset-0 origin-bottom transition-colors duration-150',
+                isAccent ? 'bg-brand-400' : 'bg-brand-700',
+                'group-hover:bg-brand-300 group-focus-visible:bg-brand-300',
+              ]}
+              style={`animation-delay: ${index * 70}ms`}
+            />
+            <span
+              class:list={[
+                'font-label motion-safe:animate-bar-fade absolute bottom-full left-1/2 mb-1 -translate-x-1/2 text-11 leading-none tabular-nums',
+                isAccent ? 'text-brand-300' : 'text-on-surface-muted',
+                'group-hover:text-on-surface group-focus-visible:text-on-surface',
+              ]}
+              style={`animation-delay: ${index * 70 + 350}ms`}
+            >
+              {format(value)}
+            </span>
+            <span
+              class:list={[
+                'font-label border-border-strong text-on-surface pointer-events-none absolute bottom-full z-10 mb-6 border border-dashed bg-neutral-950 px-2 py-1 text-11 leading-none whitespace-nowrap opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100',
+                alignOf,
+              ]}
+            >
+              {`${format(value)} ${unit} · ${getShare(value, total)}%`}
+            </span>
+          </div>
+        )
+      }
+    </div>
+    <span
+      aria-hidden="true"
+      class:list={[
+        'font-label flex h-6 items-center justify-center text-10 tracking-[0.12em] uppercase @sm:text-11',
+        isAccent ? 'text-brand-300' : 'text-on-surface-muted',
+      ]}
+    >
+      <span class="@sm:hidden"
+        ><DecadeLabel label={getShortLabel(label)} /></span
+      >
+      <span class="hidden @sm:inline"><DecadeLabel label={label} /></span>
+    </span>
+  </Column>
+</li>

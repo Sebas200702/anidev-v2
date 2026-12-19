@@ -3,7 +3,7 @@
  *
  * @module domains/player/showcase/volume-entries
  */
-import VolumeControlShowcase from '@player/components/VolumeControl/VolumeControlShowcase.astro'
+import VolumeControlShowcase from '@player/components/VolumeControl/volume-control-showcase.astro'
 import type { ShowcaseEntry } from '@components/showcase'
 import { numberControl, booleanControl } from './controls'
 

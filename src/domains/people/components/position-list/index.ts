@@ -3,5 +3,5 @@
  *
  * @module domains/people/components/position-list
  */
-export { default as PositionList } from './PositionList.astro'
+export { default as PositionList } from './position-list.astro'
 export type { PositionItem } from './types'

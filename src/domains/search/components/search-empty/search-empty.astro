@@ -10,8 +10,9 @@
  */
 import { NoResultsIllustration } from '@components/no-results-illustration'
 import type { SearchUrlState } from '@search/utils/search-url'
-import { IconArrowRight } from '@tabler/icons-react'
+import { IconArrowRight } from '@components/icon/icons'
 import { buildEmptyView } from './view'
+import { Icon } from '@components/icon'
 
 interface Props {
   state: SearchUrlState
@@ -21,7 +22,6 @@ interface Props {
 
 const { state, filterCount } = Astro.props as Props
 const { title, text, actions } = buildEmptyView(state, filterCount)
-import { Icon } from '@components/icon'
 ---
 
 <div

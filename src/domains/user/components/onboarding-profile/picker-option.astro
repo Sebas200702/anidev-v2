@@ -7,7 +7,8 @@
  * Pictures follow the round character tile of the search grid
  * (`SearchCharacterCard`): 96 px portrait, name and role.
  */
-import { IconCheck } from '@tabler/icons-react'
+import { Icon } from '@components/icon'
+import { IconCheck } from '@components/icon/icons'
 import { toSizedMediaUrl } from '@utils/media-variant'
 import type { ProfileImageKind } from '@user/utils/profile-image'
 
@@ -61,7 +62,7 @@ import Picture from '@components/picture/picture.astro'
         isAvatar ? 'right-0.5 bottom-0.5' : 'right-2 bottom-2',
       ]}
     >
-      <IconCheck aria-hidden="true" className="size-4.5" strokeWidth={3} />
+      <Icon icon={IconCheck} aria-hidden="true" class="size-4.5" strokeWidth={3} />
     </span>
   </span>
   {

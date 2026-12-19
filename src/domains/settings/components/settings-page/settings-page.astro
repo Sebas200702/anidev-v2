@@ -15,8 +15,8 @@ import { getSettingsHref } from '@settings/catalog'
 import { SettingRow } from '@settings/components/setting-row'
 import { SettingsNav } from '@settings/components/settings-nav'
 import { SettingsPreview } from '@settings/components/settings-preview'
-import { IconArrowLeft, IconCheck, IconLock, IconUserPlus } from '@tabler/icons-react'
-
+import { IconArrowLeft, IconCheck, IconLock, IconUserPlus } from '@components/icon/icons'
+import { Icon } from '@components/icon'
 interface Props {
   page: SettingsPage
   category: string
@@ -30,7 +30,6 @@ const { page, category, isIndex = false } = Astro.props
 const isSignedIn = Astro.props.isSignedIn && isRealUser(Astro.locals.user)
 const isLocked = page.needsAccount === true && !isSignedIn
 const registerHref = `/register?callbackURL=${encodeURIComponent(getSettingsHref(page.slug))}`
-import { Icon } from '@components/icon'
 ---
 
 <div
@@ -57,7 +56,7 @@ import { Icon } from '@components/icon'
       href="/preferences"
       class="text-on-surface-muted hover:text-on-surface focus-visible:outline-focus mb-3 inline-flex min-h-11 items-center gap-2 focus-visible:outline-2 md:hidden"
     >
-      <IconArrowLeft aria-hidden="true" className="size-5" />
+      <Icon icon={IconArrowLeft} aria-hidden="true" class="size-5" />
       Preferences
     </a>
     <p class="text-on-surface-muted text-15 font-semibold">{category}</p>

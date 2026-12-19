@@ -4,4 +4,4 @@
  * @module domains/anime/repositories/anime-watch-order
  */
 export * from './repository'
-export type * from './types'
+export type * from '@anime/types/anime-watch-order-repository-types'

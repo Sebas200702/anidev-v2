@@ -7,7 +7,7 @@ import type {
   ProducerCreditCountRow,
   ProducerRow,
   ProducerTitleRow,
-} from '@producer/repositories/producer-details'
+} from '@producer/types'
 
 /** Rows behind a producer detail. */
 export interface MapProducerDetailsInput {

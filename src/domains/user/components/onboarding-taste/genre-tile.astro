@@ -4,7 +4,8 @@
  *
  * @module domains/user/components/onboarding-taste/genre-tile
  */
-import { IconCheck } from '@tabler/icons-react'
+import { Icon } from '@components/icon'
+import { IconCheck } from '@components/icon/icons'
 import type { GenreOption } from './types'
 import Picture from '@components/picture/picture.astro'
 
@@ -42,7 +43,7 @@ const { genre, isChecked = false } = Astro.props
     aria-hidden="true"
     class="bg-brand-500 absolute top-2.5 right-2.5 hidden size-8 place-items-center rounded-full text-neutral-950 group-has-checked/tile:grid"
   >
-    <IconCheck className="size-5" strokeWidth={2.5} />
+    <Icon icon={IconCheck} class="size-5" strokeWidth={2.5} />
   </span>
   </span>
 </label>

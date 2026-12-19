@@ -17,112 +17,31 @@ import { AnonymousNotice } from '@layouts/components/anonymous-notice'
 import { IconSprite } from '@components/icon'
 import { BottomNav } from '@components/bottom-nav'
 import { Footer } from '@components/index'
+import { DocumentHead, type DocumentHeadProps } from '@layouts/components/document-head'
 import { Header } from '@layouts/components/header'
+import { ShellScript } from '@layouts/components/shell-script'
 import { NavigationProgress } from '@components/navigation-progress'
 import { ScrollTop } from '@components/scroll-top'
-import { config } from '@config/index'
 import { MediaShell } from '@player/components/MediaShell'
-import { META_CONTENT_SECURITY_POLICY } from '@config/security-headers'
 import { SettingsBoot } from '@settings/components/settings-boot'
 import { type JsonLdGraph, serializeJsonLd } from '@seo/utils/json-ld'
-import { type OgType, resolveSocialMeta } from '@utils/social-meta'
 
-interface Props {
-  title: string
-  imageUrl: string
-  description: string
-  url: string
-  /** Keep the page out of search results (documentation surfaces). */
-  noIndex?: boolean
+interface Props extends DocumentHeadProps {
   /** Full-screen pages (sign-in): no header, tab bar, footer or media shell. */
   isBare?: boolean
-  /** With `noIndex`: still let crawlers follow links (`noindex, follow`). */
-  shouldFollowLinks?: boolean
-  /** Previous / next page of a paginated listing (`rel=prev` / `rel=next`). */
-  prevUrl?: string
-  nextUrl?: string
-  /** Open Graph object type (`og:type`); defaults to `website`. */
-  ogType?: OgType
-  /** Alt text of the social image; defaults to the title. */
-  imageAlt?: string
   /** schema.org graph, emitted as one `application/ld+json` script. */
   jsonLd?: JsonLdGraph
 }
-const {
-  title,
-  imageUrl,
-  description,
-  url,
-  noIndex = false,
-  isBare = false,
-  shouldFollowLinks = false,
-  prevUrl,
-  nextUrl,
-  ogType,
-  imageAlt,
-  jsonLd,
-} = Astro.props
-
-// Canonical/og:url must be absolute even when a page passes a pathname.
-const canonicalUrl = new URL(url, `${config.baseUrl}/`).toString()
-const social = resolveSocialMeta({
-  baseUrl: config.baseUrl,
-  defaultImage: config.baseImage,
-  title,
-  imageUrl,
-  imageAlt,
-  ogType,
-})
+const { isBare = false, jsonLd, ...head } = Astro.props
 ---
 
 <html lang="en">
   <head>
-    <meta charset="utf-8" />
-    <link rel="icon" href="/favicon.ico" sizes="any" />
-    <link rel="icon" type="image/png" href="/favicon.png" sizes="32x32" />
-    <link rel="icon" type="image/png" href="/favicon.png" sizes="16x16" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta
-      name="google-site-verification"
-      content="MMmywKMxZRfBscGxXQPHrZB_8q2Gre3c8Lb4VglQ3Lw"
-    />
-
-    {
-      noIndex && (
-        <meta
-          name="robots"
-          content={shouldFollowLinks ? 'noindex, follow' : 'noindex, nofollow'}
-        />
-      )
-    }
-    {prevUrl && <link rel="prev" href={new URL(prevUrl, `${config.baseUrl}/`).toString()} />}
-    {nextUrl && <link rel="next" href={new URL(nextUrl, `${config.baseUrl}/`).toString()} />}
-    <meta name="description" content={description} />
-    <meta property="og:site_name" content={social.siteName} />
-    <meta property="og:image" content={social.image} />
-    <meta property="og:image:alt" content={social.imageAlt} />
-    {social.imageWidth && <meta property="og:image:width" content={String(social.imageWidth)} />}
-    {social.imageHeight && <meta property="og:image:height" content={String(social.imageHeight)} />}
-    <meta property="og:url" content={canonicalUrl} />
-    <meta property="og:title" content={title} />
-    <meta property="og:description" content={description} />
-    <meta property="og:type" content={social.ogType} />
-    <meta name="twitter:card" content={social.twitterCard} />
-    <meta name="twitter:description" content={description} />
-    <meta name="twitter:title" content={title} />
-    <meta name="twitter:image" content={social.image} />
-    <meta name="twitter:image:alt" content={social.imageAlt} />
-    <meta
-      http-equiv="Content-Security-Policy"
-      content={META_CONTENT_SECURITY_POLICY}
-    />
+    <DocumentHead {...head} />
 
     <Font cssVariable="--font-nunito-sans" preload />
     <Font cssVariable="--font-kode-mono" preload />
-    {!noIndex && <link rel="canonical" href={canonicalUrl} />}
-    <title>{title}</title>
+    <title>{head.title}</title>
     {jsonLd && <script is:inline type="application/ld+json" set:html={serializeJsonLd(jsonLd)} />}
     {Astro.locals.themeCss && <style is:inline id="user-theme" set:html={Astro.locals.themeCss} />}
     <SettingsBoot account={Astro.locals.accountSettings} />
@@ -191,32 +110,6 @@ const social = resolveSocialMeta({
       {!isBare && <Footer />}
     </div>
     {!isBare && <MediaShell client:idle transition:persist="media-shell" />}
-    <script>
-      import { watchCardTitles } from '@anime/components/anime-card/titles'
-      import { mountArtTint } from '@settings/components/art-tint/script'
-      import { bindAccountHydration } from '@settings/utils/account-hydrate'
-      import { startAccountSync } from '@settings/utils/account-sync'
-      import '@player/services/guest-upload/register'
-      import { installChunkReloadGuard } from '@utils/chunk-reload'
-      import { initClientShell } from '@utils/client-session'
-
-      installChunkReloadGuard()
-      bindAccountHydration()
-      initClientShell()
-
-      startAccountSync()
-      mountArtTint()
-      watchCardTitles()
-
-      // The phone queue peek (server card and live one) opens the drawer.
-      document.addEventListener('click', (event) => {
-        const target = event.target as Element | null
-        if (target?.closest('[data-queue-peek-open]')) {
-          void import('@player/components/QueueDrawer/open-queue').then(
-            ({ openQueue }) => openQueue()
-          )
-        }
-      })
-    </script>
+    <ShellScript />
   </body>
 </html>

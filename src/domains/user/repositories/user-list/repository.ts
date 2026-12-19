@@ -11,18 +11,9 @@ import { referencedAnimeNotFound } from '@user/errors'
 import { getForeignKeyTarget } from '@user/utils/foreign-key-violation'
 import type { UserListEntry } from '@user/schemas/user-list-schema'
 
-const DEFAULT_LIST_STATUS = 'plan_to_watch'
+import type { UserListRow } from '@user/types/user-list-repository-types'
 
-export interface UserListRow {
-  userId: string
-  animeId: number
-  status: string
-  isFavorite: boolean
-  score: number | null
-  episodesWatched: number | null
-  addedAt: Date
-  updatedAt: Date
-}
+const DEFAULT_LIST_STATUS = 'plan_to_watch'
 
 export const userListRepository = {
   async getUserList(

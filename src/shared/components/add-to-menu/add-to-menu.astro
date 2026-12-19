@@ -18,15 +18,14 @@
  * ```
  */
 import { QueueAddButton, type QueueAddRequest } from '@components/queue-add-button'
-import { IconChevronDown, IconPlus } from '@tabler/icons-react'
-
+import { IconChevronDown, IconPlus } from '@components/icon/icons'
+import { Icon } from '@components/icon'
 interface Props {
   queue: QueueAddRequest
   class?: string
 }
 
 const { queue, class: className } = Astro.props as Props
-import { Icon } from '@components/icon'
 ---
 
 <details data-add-to-menu class:list={['group/addto relative', className]}>

@@ -13,13 +13,13 @@
  * <GenreTag name="Action" />
  * ```
  */
-import { IconArrowUpRight } from '@tabler/icons-react'
+import { IconArrowUpRight } from '@components/icon/icons'
 import { getGenreHref, getGenreIcon } from './helpers'
 import type { GenreTagProps } from './types'
+import { Icon } from '@components/icon'
 
 const { name, href } = Astro.props as GenreTagProps
 const Glyph = getGenreIcon(name)
-import { Icon } from '@components/icon'
 ---
 
 <a

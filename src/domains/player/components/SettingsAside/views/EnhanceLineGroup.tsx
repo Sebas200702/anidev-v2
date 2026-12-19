@@ -3,7 +3,7 @@
  *
  * @module domains/player/components/SettingsAside/views/EnhanceLineGroup
  */
-import { NET_OPTIONS } from '@player/components/EnhanceSettings/constants'
+import { NET_OPTIONS } from '@player/components/enhance-settings/constants'
 import { IconPencil } from '@tabler/icons-react'
 import {
   SettingsSegmented,

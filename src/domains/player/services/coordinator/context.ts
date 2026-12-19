@@ -7,7 +7,7 @@
  * `activation`, `service`); they all read and write this one context object
  * instead of closing over each other's variables.
  */
-import { dispatch } from '@player/commands'
+import { dispatch } from '@player/commands/dispatch'
 import { playerStore } from '@player/stores/use-player-store/store'
 import type {
   MediaEngine,

@@ -6,7 +6,7 @@
  * One model feeds both the docked bar and the fullscreen bar, so they never
  * disagree. Previous and next are page links the dock provides.
  */
-import { useEnhanceTicket } from '@player/components/EnhanceTicket'
+import { useEnhanceTicket } from '@player/components/enhance-ticket'
 import {
   navigateTo,
   toggleFullscreen,

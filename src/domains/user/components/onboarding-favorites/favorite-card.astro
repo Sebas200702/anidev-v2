@@ -7,7 +7,8 @@
  * @remarks
  * Without an `item` it is the blank copy the script fills with search results.
  */
-import { IconCheck, IconStarFilled } from '@tabler/icons-react'
+import { Icon } from '@components/icon'
+import { IconCheck, IconStarFilled } from '@components/icon/icons'
 import type { FavoriteItem } from '@user/mappers/favorite-item'
 
 interface Props {
@@ -38,14 +39,14 @@ import Picture from '@components/picture/picture.astro'
       aria-hidden="true"
       class="bg-brand-500 absolute top-2 right-2 hidden size-8 place-items-center rounded-full text-neutral-950 group-aria-pressed/card:grid"
     >
-      <IconCheck className="size-5" strokeWidth={2.5} />
+      <Icon icon={IconCheck} class="size-5" strokeWidth={2.5} />
     </span>
     <span
-      class="font-label rounded-editorial border-border-strong bg-surface/90 absolute right-2 bottom-2 hidden items-center gap-1 border px-1.5 py-1 text-[11px] leading-none font-semibold md:flex [[hidden]]:hidden"
+      class="font-label rounded-editorial border-border-strong bg-surface/90 absolute right-2 bottom-2 hidden items-center gap-1 border px-1.5 py-1 text-11 leading-none font-semibold md:flex [[hidden]]:hidden"
       hidden={!item?.score}
       data-card-score-box
     >
-      <IconStarFilled aria-hidden="true" className="text-editorial-ink size-3" />
+      <Icon icon={IconStarFilled} aria-hidden="true" class="text-editorial-ink size-3" />
       <span data-card-score>{item?.score}</span>
     </span>
   </span>
@@ -53,17 +54,17 @@ import Picture from '@components/picture/picture.astro'
     data-card-title
     data-title-en={item?.titleEnglish || undefined}
     data-title-ja={item?.titleJapanese || undefined}
-    class="font-heading group-hover/card:text-focus group-aria-pressed/card:text-focus mt-2.5 line-clamp-2 text-[13px] leading-tight font-bold transition-colors md:text-sm"
+    class="font-heading group-hover/card:text-focus group-aria-pressed/card:text-focus mt-2.5 line-clamp-2 text-13 leading-tight font-bold transition-colors md:text-sm"
     set:text={item?.title ?? ''}
   />
   <span
     data-card-artist
-    class="text-on-surface-muted mt-1 block truncate text-[13px] empty:hidden md:text-sm"
+    class="text-on-surface-muted mt-1 block truncate text-13 empty:hidden md:text-sm"
     set:text={item?.artist ?? ''}
   />
   <span
     data-card-meta
-    class="font-label text-on-surface-muted mt-1 hidden truncate text-[11px] tracking-wider uppercase md:block"
+    class="font-label text-on-surface-muted mt-1 hidden truncate text-11 tracking-wider uppercase md:block"
     set:text={item?.meta ?? ''}
   />
 </button>

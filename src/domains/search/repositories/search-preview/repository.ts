@@ -13,7 +13,10 @@ import {
   characterPreviewSql,
   staffPreviewSql,
 } from './sql-people'
-import type { PreviewRowByType, SearchPreviewType } from './types'
+import type {
+  PreviewRowByType,
+  SearchPreviewType,
+} from '@search/types/search-preview-repository-types'
 
 const QUERIES: Record<SearchPreviewType, (id: number) => SQL> = {
   anime: animePreviewSql,
