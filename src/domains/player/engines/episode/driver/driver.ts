@@ -28,11 +28,14 @@ export interface DriverDeps {
   lifecycle?: PageLifecycleEnv
 }
 
-// Light build (no alt-audio/EME/CMCD/in-manifest subtitles) to keep the player
-// chunk under 500 kB; switch back to 'hls.js' if a provider needs alternate
-// audio renditions.
-const defaultLoadHls = async (): Promise<HlsConstructorLike> =>
-  (await import('hls.js/light')).default as unknown as HlsConstructorLike
+/**
+ * Default hls.js loader. Must be the full build: `hls.js/light` drops the
+ * alternate-audio controllers, so masters that declare audio as a separate
+ * `#EXT-X-MEDIA:TYPE=AUDIO,URI=` rendition (video segments carry no audio)
+ * would play silent and expose no audio-language list.
+ */
+export const defaultLoadHls = async (): Promise<HlsConstructorLike> =>
+  (await import('hls.js')).default as unknown as HlsConstructorLike
 
 const isHls = (format: string) => format.toLowerCase() === 'hls'
 
