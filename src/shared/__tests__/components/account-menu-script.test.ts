@@ -1,4 +1,6 @@
 // @vitest-environment happy-dom
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { initAccountMenu } from '@components/account-menu/script'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
@@ -20,14 +22,6 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-it('closes with a press outside or Escape', () => {
-  document.querySelector('main')?.click()
-  expect(getMenu().open).toBe(false)
-  getMenu().open = true
-  document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
-  expect(getMenu().open).toBe(false)
-})
-
 it.each([200, 401])('reloads once signed out (%i)', async (status) => {
   vi.stubGlobal(
     'fetch',
@@ -44,4 +38,16 @@ it('says when signing out fails, and lets the user retry', async () => {
   getButton().click()
   await vi.waitFor(() => expect(getButton().textContent).toMatch(/Try again/))
   expect(getButton().disabled).toBe(false)
+})
+
+it('only emits the sign-out script when a user is signed in', () => {
+  const source = readFileSync(
+    resolve(
+      process.cwd(),
+      'src/shared/components/account-menu/account-menu.astro'
+    ),
+    'utf8'
+  )
+  expect(source).not.toContain('<script')
+  expect(source).toContain('{!guest && <AccountSignOutScript />}')
 })

@@ -9,7 +9,7 @@
  */
 import { playerStore } from '@player/stores/use-player-store/store'
 import { dispatch } from '@player/commands'
-import { openQueue } from '@player/components/QueueDrawer'
+import { openQueue } from '@player/components/QueueDrawer/open-queue'
 import { playbackControls } from '@player/services/coordinator'
 import {
   useCurrentItem,

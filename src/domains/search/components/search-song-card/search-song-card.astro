@@ -52,7 +52,7 @@ const queueRequest = getRowQueueRequest(row)
     <span class="border-border-strong rounded-editorial block size-full overflow-hidden border">
       <SongArt imageUrl={row.imageUrl} size={76} />
     </span>
-    {row.audioUrl && musicId !== undefined && <PreviewButton client:visible musicId={musicId} audioUrl={row.audioUrl} className="absolute -right-1.5 -bottom-1.5 z-1 size-8 sm:-right-2 sm:-bottom-2 sm:size-9" />}
+    {row.audioUrl && musicId !== undefined && <PreviewButton musicId={musicId} audioUrl={row.audioUrl} class="absolute -right-1.5 -bottom-1.5 z-1 size-8 sm:-right-2 sm:-bottom-2 sm:size-9" />}
   </span>
   <div class="flex min-w-0 flex-col gap-1">
     <p class="flex min-w-0 items-center gap-2">

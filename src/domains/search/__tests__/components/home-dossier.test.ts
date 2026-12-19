@@ -1,13 +1,14 @@
 /**
- * Tests for the trending dossier helpers and its tab script.
+ * Tests for the trending dossier helpers and zero-JS radio switcher markup.
  *
  * @module domains/search/__tests__/components/home-dossier
  */
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import {
   getDossierFieldIcon,
   getDossierTopHref,
 } from '@search/components/home-dossier/helpers'
-import { initDossierTabs } from '@search/components/home-dossier/script'
 import { IconHash, IconStarFilled } from '@tabler/icons-react'
 import { describe, expect, it } from 'vitest'
 
@@ -25,63 +26,19 @@ describe('home dossier helpers', () => {
   })
 })
 
-type Listener = (event: {
-  target: unknown
-  key?: string
-  preventDefault?: () => void
-}) => void
+describe('HomeDossier zero-JS switcher', () => {
+  const source = readFileSync(
+    resolve(
+      process.cwd(),
+      'src/domains/search/components/home-dossier/home-dossier.astro'
+    ),
+    'utf8'
+  )
 
-const fakeNode = (index: number) => {
-  const attrs = new Map<string, string>()
-  return {
-    dataset: { index: String(index) },
-    hidden: index !== 0,
-    attrs,
-    setAttribute: (name: string, value: string) => attrs.set(name, value),
-    focus: () => attrs.set('focused', 'true'),
-  }
-}
-
-const setup = () => {
-  const tabs = [0, 1, 2].map(fakeNode)
-  const panels = [0, 1, 2].map(fakeNode)
-  const listeners = new Map<string, Listener>()
-  const dossier = {
-    querySelectorAll: (selector: string) =>
-      selector.includes('tab') ? tabs : panels,
-  }
-  const tabWith = (tab: (typeof tabs)[number]) => ({
-    closest: () => ({ ...tab, closest: () => dossier }),
-  })
-  const root = {
-    addEventListener: (type: string, fn: Listener) => listeners.set(type, fn),
-    removeEventListener: (type: string) => listeners.delete(type),
-  }
-  initDossierTabs(root as never)
-  return { tabs, panels, listeners, tabWith }
-}
-
-describe('initDossierTabs', () => {
-  it('shows the clicked entry and marks its tab', () => {
-    const { tabs, panels, listeners, tabWith } = setup()
-
-    listeners.get('click')?.({ target: tabWith(tabs[2]) })
-
-    expect(panels.map(({ hidden }) => hidden)).toEqual([true, true, false])
-    expect(tabs[2].attrs.get('aria-selected')).toBe('true')
-    expect(tabs[0].attrs.get('aria-selected')).toBe('false')
-  })
-
-  it('moves with the arrow keys, wrapping around', () => {
-    const { tabs, panels, listeners, tabWith } = setup()
-
-    listeners.get('keydown')?.({
-      target: tabWith(tabs[0]),
-      key: 'ArrowUp',
-      preventDefault: () => undefined,
-    })
-
-    expect(panels[2].hidden).toBe(false)
-    expect(tabs[2].attrs.get('focused')).toBe('true')
+  it('switches panels with radio inputs and CSS :has() without client scripts', () => {
+    expect(source).not.toContain('<script')
+    expect(source).toContain('type="radio"')
+    expect(source).toContain(':has([data-dossier-radio=')
+    expect(source).toContain('<label')
   })
 })

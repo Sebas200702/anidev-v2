@@ -80,7 +80,7 @@ const bars = ['h-2/5', 'h-[90%] [animation-delay:150ms]', 'h-3/5 [animation-dela
     </span>
   </div>
   <div class="border-border grid grid-cols-[auto_minmax(0,1fr)_auto_auto_auto] items-center gap-2.5 border-t px-3 py-2.5">
-    {row.audioUrl && musicId !== undefined ? <PreviewButton client:visible musicId={musicId} audioUrl={row.audioUrl} className="relative z-1 size-8" /> : <span class="size-8" />}
+    {row.audioUrl && musicId !== undefined ? <PreviewButton musicId={musicId} audioUrl={row.audioUrl} class="relative z-1 size-8" /> : <span class="size-8" />}
     <p class="font-label text-on-surface-subtle truncate text-[11px] tracking-[0.08em] uppercase">{row.meta}</p>
     <span aria-hidden="true" class="flex h-4 items-end gap-0.5">
       {bars.map((height) => <i class:list={['bg-border-strong group-hover/song:bg-brand-400 block w-0.75 origin-bottom group-hover/song:motion-safe:animate-equalizer', height]} />)}

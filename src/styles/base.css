@@ -71,4 +71,11 @@
   max-width: 100dvw;
   font-family: var(--font-body);
   scroll-timeline: --scrollApp;
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #app {
+    scroll-behavior: auto;
+  }
 }

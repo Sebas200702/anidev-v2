@@ -25,4 +25,8 @@ describe('AddToMenu panel', () => {
     expect(panel).toContain('variant="menu"')
     expect(panel).toContain('<slot />')
   })
+
+  it('ships with zero client JavaScript', () => {
+    expect(source).not.toContain('<script')
+  })
 })

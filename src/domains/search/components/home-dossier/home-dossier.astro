@@ -5,11 +5,11 @@
  * @module domains/search/components/home-dossier
  * @remarks
  * Presentational; entries come from {@link homeTrendingService} (catalog
- * statistics, deterministic). Every entry's panel is server-rendered; the
- * first shows, the rest are `hidden` until picked in the switcher (a
- * `tablist`: click or arrow keys, see {@link initDossierTabs}). The switcher
- * is a side column on desktop and a grid of tiles below on smaller screens;
- * studios show their logo, people a round portrait.
+ * statistics, deterministic). Every entry's panel is server-rendered; native
+ * radio inputs and CSS `:has()` switch the visible panel and active tab style
+ * with zero JavaScript (click or arrow keys work natively). The switcher is a
+ * side column on desktop and a grid of tiles below on smaller screens; studios
+ * show their logo, people a round portrait.
  */
 import { Icon } from '@components/icon'
 import { SectionHeading } from '@components/section-heading'
@@ -30,28 +30,32 @@ const thumbShape = (kind: string) =>
 <section aria-labelledby={headingId} class="flex flex-col gap-5">
   <SectionHeading headingId={headingId} {...DOSSIER_HEADING} />
   <article data-dossier class="border-border rounded-editorial relative grid overflow-hidden border lg:min-h-140 lg:grid-cols-[minmax(0,1fr)_270px]">
+    {entries.map((_, index) => (
+      <input
+        type="radio"
+        name={`${headingId}-tab`}
+        id={`${headingId}-tab-${index}`}
+        data-dossier-radio={index}
+        class="peer sr-only"
+        checked={index === 0}
+      />
+    ))}
     <div>
       {entries.map((entry, index) => (
-        <div data-dossier-panel id={`${headingId}-panel-${index}`} role="tabpanel" aria-labelledby={`${headingId}-tab-${index}`} hidden={index !== 0} class="h-full">
+        <div data-dossier-panel={index} id={`${headingId}-panel-${index}`} class="hidden h-full">
           <DossierPanel entry={entry} />
         </div>
       ))}
     </div>
-    <div role="tablist" aria-label="Catalog" aria-orientation="vertical" class="border-border grid grid-cols-2 border-t bg-neutral-950/60 sm:grid-cols-4 lg:grid-cols-1 lg:border-t-0 lg:border-l">
+    <div role="radiogroup" aria-label="Catalog" class="border-border grid grid-cols-2 border-t bg-neutral-950/60 sm:grid-cols-4 lg:grid-cols-1 lg:border-t-0 lg:border-l">
       {entries.map((entry, index) => {
         const { label, icon: KindIcon } = DOSSIER_KINDS[entry.kind]
         const thumb = thumbOf(entry)
         return (
-          <button
-            type="button"
-            role="tab"
-            id={`${headingId}-tab-${index}`}
-            aria-controls={`${headingId}-panel-${index}`}
-            aria-selected={index === 0 ? 'true' : 'false'}
-            tabindex={index === 0 ? 0 : -1}
-            data-dossier-tab
-            data-index={index}
-            class="group border-border text-on-surface-muted hover:text-on-surface aria-selected:text-on-surface aria-selected:border-t-brand-500 lg:aria-selected:border-l-brand-500 focus-visible:outline-focus grid cursor-pointer grid-cols-[40px_minmax(0,1fr)] items-center gap-3 border-t-3 border-b border-t-transparent px-3.5 py-2.5 text-left focus-visible:outline-2 focus-visible:-outline-offset-2 aria-selected:bg-neutral-800/75 lg:grid-cols-[40px_minmax(0,1fr)_auto] lg:border-t-0 lg:border-l-3 lg:border-l-transparent lg:last:border-b-0"
+          <label
+            for={`${headingId}-tab-${index}`}
+            data-dossier-tab={index}
+            class="border-border text-on-surface-muted hover:text-on-surface grid cursor-pointer grid-cols-[40px_minmax(0,1fr)] items-center gap-3 border-t-3 border-b border-t-transparent px-3.5 py-2.5 text-left lg:grid-cols-[40px_minmax(0,1fr)_auto] lg:border-t-0 lg:border-l-3 lg:border-l-transparent lg:last:border-b-0"
           >
             <span class:list={['border-border size-10 overflow-hidden rounded-[3px] border', thumbShape(entry.kind)]}>
               {thumb && <Picture imageUrl={thumb} smallImageUrl={toLqipUrl(thumb)} alt="" imageStyles="size-full" fit={entry.kind === 'studio' ? 'object-contain object-center' : (['character', 'artist', 'staff'].includes(entry.kind) ? 'portrait-crop' : 'object-cover object-top')} sizes="40px" widths={[96]} />}
@@ -62,20 +66,75 @@ const thumbShape = (kind: string) =>
               </small>
               <span class="font-label block truncate text-[13px] leading-tight">{entry.title}</span>
             </span>
-            <Icon icon={IconChevronRight} aria-hidden="true" class="text-on-surface-subtle group-aria-selected:text-brand-300 hidden size-4.5 lg:block" />
-          </button>
+            <span data-dossier-chevron aria-hidden="true" class="text-on-surface-subtle hidden lg:block">
+              <Icon icon={IconChevronRight} aria-hidden="true" class="size-4.5" />
+            </span>
+          </label>
         )
       })}
     </div>
   </article>
 </section>
 
-<script>
-  import { initDossierTabs } from './script'
+<style>
+  [data-dossier]:has([data-dossier-radio='0']:checked) [data-dossier-panel='0'],
+  [data-dossier]:has([data-dossier-radio='1']:checked) [data-dossier-panel='1'],
+  [data-dossier]:has([data-dossier-radio='2']:checked) [data-dossier-panel='2'],
+  [data-dossier]:has([data-dossier-radio='3']:checked) [data-dossier-panel='3'],
+  [data-dossier]:has([data-dossier-radio='4']:checked) [data-dossier-panel='4'],
+  [data-dossier]:has([data-dossier-radio='5']:checked) [data-dossier-panel='5'],
+  [data-dossier]:has([data-dossier-radio='6']:checked) [data-dossier-panel='6'],
+  [data-dossier]:has([data-dossier-radio='7']:checked) [data-dossier-panel='7'] {
+    display: block;
+  }
 
-  let dispose = initDossierTabs()
-  document.addEventListener('astro:page-load', () => {
-    dispose()
-    dispose = initDossierTabs()
-  })
-</script>
+  [data-dossier]:has([data-dossier-radio='0']:checked) [data-dossier-tab='0'],
+  [data-dossier]:has([data-dossier-radio='1']:checked) [data-dossier-tab='1'],
+  [data-dossier]:has([data-dossier-radio='2']:checked) [data-dossier-tab='2'],
+  [data-dossier]:has([data-dossier-radio='3']:checked) [data-dossier-tab='3'],
+  [data-dossier]:has([data-dossier-radio='4']:checked) [data-dossier-tab='4'],
+  [data-dossier]:has([data-dossier-radio='5']:checked) [data-dossier-tab='5'],
+  [data-dossier]:has([data-dossier-radio='6']:checked) [data-dossier-tab='6'],
+  [data-dossier]:has([data-dossier-radio='7']:checked) [data-dossier-tab='7'] {
+    color: var(--color-on-surface);
+    background-color: color-mix(in oklab, var(--color-neutral-800) 75%, transparent);
+    border-top-color: var(--color-brand-500);
+  }
+
+  @media (min-width: 64rem) {
+    [data-dossier]:has([data-dossier-radio='0']:checked) [data-dossier-tab='0'],
+    [data-dossier]:has([data-dossier-radio='1']:checked) [data-dossier-tab='1'],
+    [data-dossier]:has([data-dossier-radio='2']:checked) [data-dossier-tab='2'],
+    [data-dossier]:has([data-dossier-radio='3']:checked) [data-dossier-tab='3'],
+    [data-dossier]:has([data-dossier-radio='4']:checked) [data-dossier-tab='4'],
+    [data-dossier]:has([data-dossier-radio='5']:checked) [data-dossier-tab='5'],
+    [data-dossier]:has([data-dossier-radio='6']:checked) [data-dossier-tab='6'],
+    [data-dossier]:has([data-dossier-radio='7']:checked) [data-dossier-tab='7'] {
+      border-top-color: transparent;
+      border-left-color: var(--color-brand-500);
+    }
+  }
+
+  [data-dossier]:has([data-dossier-radio='0']:checked) [data-dossier-tab='0'] [data-dossier-chevron],
+  [data-dossier]:has([data-dossier-radio='1']:checked) [data-dossier-tab='1'] [data-dossier-chevron],
+  [data-dossier]:has([data-dossier-radio='2']:checked) [data-dossier-tab='2'] [data-dossier-chevron],
+  [data-dossier]:has([data-dossier-radio='3']:checked) [data-dossier-tab='3'] [data-dossier-chevron],
+  [data-dossier]:has([data-dossier-radio='4']:checked) [data-dossier-tab='4'] [data-dossier-chevron],
+  [data-dossier]:has([data-dossier-radio='5']:checked) [data-dossier-tab='5'] [data-dossier-chevron],
+  [data-dossier]:has([data-dossier-radio='6']:checked) [data-dossier-tab='6'] [data-dossier-chevron],
+  [data-dossier]:has([data-dossier-radio='7']:checked) [data-dossier-tab='7'] [data-dossier-chevron] {
+    color: var(--color-brand-300);
+  }
+
+  [data-dossier]:has([data-dossier-radio='0']:focus-visible) [data-dossier-tab='0'],
+  [data-dossier]:has([data-dossier-radio='1']:focus-visible) [data-dossier-tab='1'],
+  [data-dossier]:has([data-dossier-radio='2']:focus-visible) [data-dossier-tab='2'],
+  [data-dossier]:has([data-dossier-radio='3']:focus-visible) [data-dossier-tab='3'],
+  [data-dossier]:has([data-dossier-radio='4']:focus-visible) [data-dossier-tab='4'],
+  [data-dossier]:has([data-dossier-radio='5']:focus-visible) [data-dossier-tab='5'],
+  [data-dossier]:has([data-dossier-radio='6']:focus-visible) [data-dossier-tab='6'],
+  [data-dossier]:has([data-dossier-radio='7']:focus-visible) [data-dossier-tab='7'] {
+    outline: 2px solid var(--color-focus);
+    outline-offset: -2px;
+  }
+</style>

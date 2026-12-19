@@ -6,7 +6,7 @@
  * @module shared/components/api-docs/endpoint-card
  * @remarks
  * Presentational: the page route supplies the derived endpoint and the loaded
- * example. Zero JS except the Try-it island, hydrated on `client:visible`.
+ * example. Zero React islands: Try-it uses one delegated script per page.
  * Samples are generated from the example values so they cannot go stale.
  */
 import {
@@ -60,7 +60,7 @@ const sub = 'plate-label mb-3'
     </section>
     <section aria-label="Try it">
       <h4 class={sub}>Try it</h4>
-      <TryIt client:visible endpoint={{ id: endpoint.id, path: endpoint.path, params: endpoint.params, example: endpoint.example }} baseUrl={baseUrl} />
+      <TryIt endpoint={{ id: endpoint.id, path: endpoint.path, params: endpoint.params, example: endpoint.example }} baseUrl={baseUrl} />
     </section>
   </div>
 </article>

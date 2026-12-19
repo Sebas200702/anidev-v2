@@ -6,8 +6,9 @@
  * @module shared/components/account-menu
  * @remarks
  * A native `<details>` disclosure that opens without JavaScript; `./script`
- * closes it and signs out.
+ * handles sign-out and is only emitted when a user is signed in.
  */
+import AccountSignOutScript from './account-sign-out-script.astro'
 import {
   accountMenuEntries,
   GUEST_NAME,
@@ -120,8 +121,4 @@ const ITEM =
   </div>
 </details>
 
-<script>
-  import { initAccountMenu } from './script'
-
-  initAccountMenu()
-</script>
+{!guest && <AccountSignOutScript />}
