@@ -6,7 +6,7 @@
 import { buildSearchPath } from '@search/utils/search-url'
 import { buildCatalogHref } from '@utils/entity-route'
 import type { CatalogSection } from '@utils/entity-route'
-import type { QuickSearchRow } from '@utils/search-rows'
+import type { QuickSearchRow } from '@search/utils/search-rows'
 import type { TopResultItem, TopResultWork } from './types'
 
 /**

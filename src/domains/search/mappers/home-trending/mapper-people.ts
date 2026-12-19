@@ -18,7 +18,7 @@ import {
   buildAnimePosterUrl,
   buildPortraitUrl,
 } from '@search/mappers/search-preview'
-import { flipName, formatCompact } from '@utils/preview-facts'
+import { flipName, formatCompact } from '@search/utils/preview-facts'
 import {
   HOME_TRENDING_STAFF_METRIC_LABEL,
   HOME_TRENDING_TITLES_SEPARATOR,

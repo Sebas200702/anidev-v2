@@ -34,7 +34,7 @@ export default defineConfig({
       '@lib': alias('./src/lib'),
       '@config': alias('./src/config'),
       '@middleware': alias('./src/middleware'),
-      '@layouts': alias('./src/shared/layouts'),
+      '@layouts': alias('./src/layouts'),
       '@http': alias('./src/shared/http'),
       '@components': alias('./src/shared/components'),
       '@hooks': alias('./src/shared/hooks'),

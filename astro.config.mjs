@@ -162,7 +162,7 @@ export default defineConfig({
         '@lib': srcPath('lib'),
         '@config': srcPath('config'),
         '@middleware': srcPath('middleware'),
-        '@layouts': srcPath('shared/layouts'),
+        '@layouts': srcPath('layouts'),
         '@http': srcPath('shared/http'),
         '@components': srcPath('shared/components'),
         '@hooks': srcPath('shared/hooks'),

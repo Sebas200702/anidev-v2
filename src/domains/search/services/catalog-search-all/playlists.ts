@@ -7,7 +7,7 @@ import { SEARCH_ALL_PLAYLISTS_WINDOW } from '@search/constants'
 import type { PlaylistsSearchGroup } from '@search/schemas/catalog-search-all-schema'
 import { mapPlaylist } from '@user/mappers/playlist'
 import { playlistRepository } from '@user/repositories/playlist'
-import { getMatchScore } from '@utils/search-rows'
+import { getMatchScore } from '@search/utils/search-rows'
 import { logger } from '@utils/logger-util'
 
 /** A failed playlists search (the other sections still render). */

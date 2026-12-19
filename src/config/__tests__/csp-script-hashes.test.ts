@@ -45,7 +45,7 @@ const VARS_OPEN = '<script is:inline define:vars={{ names }}>'
 
 const rendered = {
   'theme boot (base-layout.astro)': bodyOf(
-    'src/shared/layouts/base-layout.astro',
+    'src/layouts/base-layout.astro',
     '<script is:inline>'
   ),
   'settings-boot.astro': withVars(

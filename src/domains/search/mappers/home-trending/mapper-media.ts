@@ -19,7 +19,7 @@ import {
   buildSongCoverUrl,
 } from '@search/mappers/search-preview'
 import { buildCatalogHref } from '@utils/entity-route'
-import { flipName, formatCompact } from '@utils/preview-facts'
+import { flipName, formatCompact } from '@search/utils/preview-facts'
 import {
   HOME_TRENDING_EPISODES_PREFIX,
   HOME_TRENDING_NAMES_SEPARATOR,

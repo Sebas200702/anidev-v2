@@ -1,0 +1,222 @@
+---
+/**
+ * BaseLayout — the document shell of every page: head metadata (SEO, Open
+ * Graph, canonical, robots), fonts, header, footer, the mobile tab bar, the
+ * scroll-top button and the navigation progress bar, and the persistent media
+ * shell (outside `<main>`).
+ *
+ * @module layouts/base-layout
+ * @remarks
+ * Page routes pass the metadata; `noIndex` + `shouldFollowLinks` emit
+ * `noindex, follow` for listing pages that should not rank but link deeper.
+ */
+import '@styles/global.css'
+import { Font } from 'astro:assets'
+import { ClientRouter } from 'astro:transitions'
+import { AnonymousNotice } from '@layouts/components/anonymous-notice'
+import { IconSprite } from '@components/icon'
+import { BottomNav } from '@components/bottom-nav'
+import { Footer } from '@components/index'
+import { Header } from '@layouts/components/header'
+import { NavigationProgress } from '@components/navigation-progress'
+import { ScrollTop } from '@components/scroll-top'
+import { config } from '@config/index'
+import { MediaShell } from '@player/components/MediaShell'
+import { META_CONTENT_SECURITY_POLICY } from '@config/security-headers'
+import { SettingsBoot } from '@settings/components/settings-boot'
+import { type JsonLdGraph, serializeJsonLd } from '@seo/utils/json-ld'
+import { type OgType, resolveSocialMeta } from '@utils/social-meta'
+
+interface Props {
+  title: string
+  imageUrl: string
+  description: string
+  url: string
+  /** Keep the page out of search results (documentation surfaces). */
+  noIndex?: boolean
+  /** Full-screen pages (sign-in): no header, tab bar, footer or media shell. */
+  isBare?: boolean
+  /** With `noIndex`: still let crawlers follow links (`noindex, follow`). */
+  shouldFollowLinks?: boolean
+  /** Previous / next page of a paginated listing (`rel=prev` / `rel=next`). */
+  prevUrl?: string
+  nextUrl?: string
+  /** Open Graph object type (`og:type`); defaults to `website`. */
+  ogType?: OgType
+  /** Alt text of the social image; defaults to the title. */
+  imageAlt?: string
+  /** schema.org graph, emitted as one `application/ld+json` script. */
+  jsonLd?: JsonLdGraph
+}
+const {
+  title,
+  imageUrl,
+  description,
+  url,
+  noIndex = false,
+  isBare = false,
+  shouldFollowLinks = false,
+  prevUrl,
+  nextUrl,
+  ogType,
+  imageAlt,
+  jsonLd,
+} = Astro.props
+
+// Canonical/og:url must be absolute even when a page passes a pathname.
+const canonicalUrl = new URL(url, `${config.baseUrl}/`).toString()
+const social = resolveSocialMeta({
+  baseUrl: config.baseUrl,
+  defaultImage: config.baseImage,
+  title,
+  imageUrl,
+  imageAlt,
+  ogType,
+})
+---
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" href="/favicon.png" sizes="32x32" />
+    <link rel="icon" type="image/png" href="/favicon.png" sizes="16x16" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="google-site-verification"
+      content="MMmywKMxZRfBscGxXQPHrZB_8q2Gre3c8Lb4VglQ3Lw"
+    />
+
+    {
+      noIndex && (
+        <meta
+          name="robots"
+          content={shouldFollowLinks ? 'noindex, follow' : 'noindex, nofollow'}
+        />
+      )
+    }
+    {prevUrl && <link rel="prev" href={new URL(prevUrl, `${config.baseUrl}/`).toString()} />}
+    {nextUrl && <link rel="next" href={new URL(nextUrl, `${config.baseUrl}/`).toString()} />}
+    <meta name="description" content={description} />
+    <meta property="og:site_name" content={social.siteName} />
+    <meta property="og:image" content={social.image} />
+    <meta property="og:image:alt" content={social.imageAlt} />
+    {social.imageWidth && <meta property="og:image:width" content={String(social.imageWidth)} />}
+    {social.imageHeight && <meta property="og:image:height" content={String(social.imageHeight)} />}
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content={social.ogType} />
+    <meta name="twitter:card" content={social.twitterCard} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:image" content={social.image} />
+    <meta name="twitter:image:alt" content={social.imageAlt} />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content={META_CONTENT_SECURITY_POLICY}
+    />
+
+    <Font cssVariable="--font-nunito-sans" preload />
+    <Font cssVariable="--font-kode-mono" preload />
+    {!noIndex && <link rel="canonical" href={canonicalUrl} />}
+    <title>{title}</title>
+    {jsonLd && <script is:inline type="application/ld+json" set:html={serializeJsonLd(jsonLd)} />}
+    {Astro.locals.themeCss && <style is:inline id="user-theme" set:html={Astro.locals.themeCss} />}
+    <SettingsBoot account={Astro.locals.accountSettings} />
+    <slot name="head" />
+    {
+      !Astro.locals.themeCss && (
+        <script is:inline>
+          try {
+            var s = localStorage.getItem('anidev:shell:v1')
+            if (s) {
+              var d = JSON.parse(s)
+              var a = d && d.appearance
+              if (a && typeof a.themeMode === 'string') {
+                document.documentElement.dataset.themeMode = a.themeMode
+              }
+              if (a && typeof a.themeCss === 'string' && a.themeCss) {
+                var el = document.getElementById('user-theme')
+                if (!el) {
+                  el = document.createElement('style')
+                  el.id = 'user-theme'
+                  document.head.appendChild(el)
+                }
+                el.textContent = a.themeCss
+              }
+            }
+          } catch (e) {}
+        </script>
+      )
+    }
+    <ClientRouter />
+  </head>
+  <body>
+    <IconSprite />
+    <div id="modal-root"></div>
+    <NavigationProgress />
+    <!--
+      No scroll anchoring: the header condensing shrinks the flow above the
+      content, and anchoring would pull scrollTop back by that height, under
+      the expand threshold, so the header bounced between its two states.
+    -->
+    <div
+      id="app"
+      class="bg-surface text-on-surface no-scrollbar max-w-dvw overflow-x-hidden overflow-y-scroll [overflow-anchor:none]"
+    >
+      <span
+        id="app-top"
+        class="block h-0 w-0 [grid-area:header]"
+        aria-hidden="true"
+      ></span>
+      {
+        !isBare && (
+          <>
+            <Header />
+            <ScrollTop />
+            <BottomNav />
+          </>
+        )
+      }
+      <main
+        id="layout-player-container"
+        class="relative flex max-w-dvw flex-col transition-opacity duration-200 [grid-area:main] in-data-navigating:opacity-50 in-data-navigating:delay-100 motion-reduce:transition-none"
+      >
+        {!isBare && <AnonymousNotice class="mx-4 mt-4 sm:mx-6 md:mx-10 lg:mx-16" />}
+        <slot />
+      </main>
+      {!isBare && <Footer />}
+    </div>
+    {!isBare && <MediaShell client:idle transition:persist="media-shell" />}
+    <script>
+      import { watchCardTitles } from '@anime/components/anime-card/titles'
+      import { mountArtTint } from '@settings/components/art-tint/script'
+      import { bindAccountHydration } from '@settings/utils/account-hydrate'
+      import { startAccountSync } from '@settings/utils/account-sync'
+      import '@player/services/guest-upload/register'
+      import { installChunkReloadGuard } from '@utils/chunk-reload'
+      import { initClientShell } from '@utils/client-session'
+
+      installChunkReloadGuard()
+      bindAccountHydration()
+      initClientShell()
+
+      startAccountSync()
+      mountArtTint()
+      watchCardTitles()
+
+      // The phone queue peek (server card and live one) opens the drawer.
+      document.addEventListener('click', (event) => {
+        const target = event.target as Element | null
+        if (target?.closest('[data-queue-peek-open]')) {
+          void import('@player/components/QueueDrawer/open-queue').then(
+            ({ openQueue }) => openQueue()
+          )
+        }
+      })
+    </script>
+  </body>
+</html>
