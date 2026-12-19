@@ -77,3 +77,11 @@ export const MANGA_DETAIL_PATH = /^\/manga\/\d+(?:\/(?!chapter(?:\/|$)).*)?$/
  * requests carrying it are never cached. `?lang=` is part of the cache key.
  */
 export const MANGA_VARY_COOKIE = MANGA_LANGUAGE_COOKIE
+
+/**
+ * `Cache-Tag` value stamped on every edge-cacheable HTML response. The deploy
+ * workflow purges this tag after a release so Cloudflare never serves cached
+ * HTML that references deleted hashed assets, while immutable `/_astro/*`
+ * assets stay cached.
+ */
+export const HTML_CACHE_TAG = 'html'

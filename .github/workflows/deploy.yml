@@ -57,6 +57,9 @@ jobs:
       github.event.workflow_run.event == 'push' &&
       github.event.workflow_run.head_repository.full_name == github.repository
     runs-on: ubuntu-latest
+    outputs:
+      # Version baked into the image; the deploy job waits for it to serve.
+      version: ${{ steps.bake-version.outputs.version }}
     concurrency:
       group: build-master
       cancel-in-progress: false
@@ -112,6 +115,7 @@ jobs:
           dry_run: true
 
       - name: Bake the release version into the image
+        id: bake-version
         # The header/footer read `version` from package.json at build time, but
         # the release job only commits the bump after the image is built. Write
         # the same version the release job will compute into this checkout
@@ -127,6 +131,7 @@ jobs:
           fi
           if [ -z "$tag" ]; then
             echo "No release for this commit — keeping the package.json version"
+            echo "version=$(node -p 'require("./package.json").version')" >> "$GITHUB_OUTPUT"
             exit 0
           fi
           VERSION="${tag#v}" node -e '
@@ -139,6 +144,7 @@ jobs:
               source.replace(pattern, (_, open, close) => open + process.env.VERSION + close)
             )
           '
+          echo "version=${tag#v}" >> "$GITHUB_OUTPUT"
           echo "Image will report version ${tag#v}"
 
       - name: Set up Docker Buildx
@@ -218,6 +224,58 @@ jobs:
           echo "Deploying ${image}"
           api application.update "{\"applicationId\": \"${DOKPLOY_APPLICATION_ID}\", \"dockerImage\": \"${image}\"}"
           api application.deploy "{\"applicationId\": \"${DOKPLOY_APPLICATION_ID}\", \"title\": \"Deploy ${BUILD_SHA:0:9}\"}"
+
+      - name: Wait for production to serve the new release
+        # Purging before the new container serves would re-cache the old HTML.
+        # Failure is visible but never blocks anything else.
+        continue-on-error: true
+        env:
+          EXPECTED_VERSION: ${{ needs.build-and-push.outputs.version }}
+        run: |
+          if [ -z "${EXPECTED_VERSION}" ]; then
+            echo "::error::build job exposed no version to wait for"
+            exit 1
+          fi
+          echo "Waiting for https://anidev.app to report version ${EXPECTED_VERSION}"
+          for attempt in $(seq 1 60); do
+            served="$(curl --silent --max-time 10 \
+              "https://anidev.app/api/health/version?cb=${RANDOM}${attempt}" \
+              | jq -r '.data.version // empty' 2>/dev/null || true)"
+            if [ "${served}" = "${EXPECTED_VERSION}" ]; then
+              echo "Production serves ${served}"
+              exit 0
+            fi
+            echo "Attempt ${attempt}/60: serving '${served}'"
+            sleep 10
+          done
+          echo "::error::Timed out after 10 minutes waiting for version ${EXPECTED_VERSION}"
+          exit 1
+
+      - name: Purge Cloudflare cached HTML
+        # A purge failure is visible but must not fail the deploy.
+        continue-on-error: true
+        # The origin tags every cacheable HTML response `Cache-Tag: html`, so
+        # purging that tag drops stale HTML (which may reference deleted hashed
+        # assets) while immutable /_astro/* assets stay cached.
+        env:
+          CF_ZONE_ID: ${{ secrets.CF_ZONE_ID }}
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+        run: |
+          if [ -z "${CF_ZONE_ID}" ] || [ -z "${CF_API_TOKEN}" ]; then
+            echo "::warning::Cloudflare cache purge skipped: CF_ZONE_ID/CF_API_TOKEN not set"
+            exit 0
+          fi
+          response="$(curl --fail-with-body --silent --show-error \
+            --max-time 60 --retry 2 --retry-delay 5 \
+            --request POST "https://api.cloudflare.com/client/v4/zones/${CF_ZONE_ID}/purge_cache" \
+            --header "Authorization: Bearer ${CF_API_TOKEN}" \
+            --header "Content-Type: application/json" \
+            --data '{"tags":["html"]}')"
+          echo "${response}"
+          if ! echo "${response}" | grep -Eq '"success"[[:space:]]*:[[:space:]]*true'; then
+            echo "::error::Cloudflare purge did not report success"
+            exit 1
+          fi
 
   release:
     needs: build-and-push
