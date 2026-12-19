@@ -33,7 +33,7 @@ export interface ReactPictureProps extends PictureProps {
 }
 
 /** Image with the AniDev hatch plate; same props as the Astro `Picture`. */
-export function Picture(props: ReactPictureProps) {
+export function Picture(props: Readonly<ReactPictureProps>) {
   const view = resolvePicture(props)
   const imageRef = useRef<HTMLImageElement>(null)
   const [loaded, setLoaded] = useState(false)
@@ -97,18 +97,35 @@ const imgProps = (
 })
 
 /** `a: b; c: d` → React style object (the view emits plain CSS text). */
+const splitDeclarations = (css: string): string[] => {
+  const rules: string[] = []
+  let depth = 0
+  let start = 0
+  for (let i = 0; i < css.length; i += 1) {
+    const char = css[i]
+    if (char === '(') depth += 1
+    else if (char === ')') depth = Math.max(0, depth - 1)
+    else if (char === ';' && depth === 0) {
+      rules.push(css.slice(start, i))
+      start = i + 1
+    }
+  }
+  rules.push(css.slice(start))
+  return rules
+}
+
+const toStyleKey = (name: string) =>
+  name.startsWith('--')
+    ? name
+    : name.replace(/-([a-z])/g, (_, c: string) => c.toUpperCase())
+
 const parseStyle = (css?: string) => {
   if (!css) return undefined
   const style: Record<string, string> = {}
-  for (const rule of css.split(/;\s*(?![^(]*\))/)) {
+  for (const rule of splitDeclarations(css)) {
     const at = rule.indexOf(':')
     if (at < 0) continue
-    const name = rule.slice(0, at).trim()
-    style[
-      name.startsWith('--')
-        ? name
-        : name.replace(/-([a-z])/g, (_, c: string) => c.toUpperCase())
-    ] = rule.slice(at + 1).trim()
+    style[toStyleKey(rule.slice(0, at).trim())] = rule.slice(at + 1).trim()
   }
   return style
 }

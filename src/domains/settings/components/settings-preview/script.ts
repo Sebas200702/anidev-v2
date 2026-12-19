@@ -6,8 +6,10 @@
  * It reads with the functions of the player and the reader, so it shows the
  * same values and defaults they will use.
  */
-import { readPrefs as readLyrics } from '@player/services/lyrics'
-import { getLyricsStyleVars } from '@player/services/lyrics'
+import {
+  getLyricsStyleVars,
+  readPrefs as readLyrics,
+} from '@player/services/lyrics'
 import { loadPrefs } from '@player/services/manga-session/prefs'
 import { readPrefs } from '@player/services/persistence'
 import { styleToCss } from '@player/utils/subtitle-style'

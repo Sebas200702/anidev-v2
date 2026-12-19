@@ -45,10 +45,10 @@ const capitalize = (value: string) =>
 export const groupEntries = (
   entries: readonly ShowcaseEntry[]
 ): ShowcaseGroup[] => {
-  const known: string[] = SHOWCASE_OWNERS.map((owner) => owner.id)
+  const known = new Set<string>(SHOWCASE_OWNERS.map((owner) => owner.id))
   const unknown = [
     ...new Set(
-      entries.map((entry) => entry.owner).filter((id) => !known.includes(id))
+      entries.map((entry) => entry.owner).filter((id) => !known.has(id))
     ),
   ]
   const owners = [

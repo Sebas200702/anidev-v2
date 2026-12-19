@@ -16,9 +16,9 @@ import { BaseError } from '@shared/errors/base-error'
 import { ErrorCodes } from '@shared/errors/codes'
 import type { HttpErrorResponse } from '@shared/errors/http-error-types'
 import { logger } from '@utils/logger-util'
-import { buildAppErrorBody, toLoggableError } from './error-http-shared'
+import { toLoggableError } from './error-http-shared'
 
-export { buildAppErrorBody, toLoggableError }
+export { buildAppErrorBody, toLoggableError } from './error-http-shared'
 export { mapAuthErrorToHttp } from './auth-error-http-map'
 
 /** Seconds a client/load balancer should wait before retrying a 503 response. */

@@ -48,9 +48,8 @@ export const initShowcaseFilter = (): ShowcaseFilterHandle | undefined => {
       group.hidden = !group.querySelector('[data-filter-text]:not([hidden])')
     }
     if (status) {
-      status.textContent = input.value
-        ? `${shown} ${shown === 1 ? 'component' : 'components'} found`
-        : ''
+      const noun = shown === 1 ? 'component' : 'components'
+      status.textContent = input.value ? `${shown} ${noun} found` : ''
     }
   }
 

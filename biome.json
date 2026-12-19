@@ -269,6 +269,12 @@
       "a11y": {
         "noSvgWithoutTitle": "off"
       },
+      "complexity": {
+        "noExcessiveCognitiveComplexity": {
+          "level": "warn",
+          "options": { "maxAllowedComplexity": 15 }
+        }
+      },
       "suspicious": {
         "noImplicitAnyLet": "warn",
         "noConsole": "error",
@@ -293,7 +299,8 @@
             ]
           }
         },
-        "noProcessEnv": "error"
+        "noProcessEnv": "error",
+        "noNestedTernary": "error"
       }
     }
   }

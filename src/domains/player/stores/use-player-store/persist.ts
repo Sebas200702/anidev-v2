@@ -4,6 +4,7 @@
  * @module domains/player/stores/use-player-store/persist
  */
 import {
+  createSnapshot,
   fetchAccountQueue,
   flushAccountQueue,
   migrateLegacyNormalize,
@@ -12,7 +13,6 @@ import {
   writePrefs,
   writeQueueSnapshot,
 } from '@player/services/persistence'
-import { createSnapshot } from '@player/services/persistence'
 import { getCurrentUid } from '@player/services/queue'
 import { PREFS_STORAGE_KEY } from '@player/constants'
 import { getPositionAt } from '@player/utils/playback-position'

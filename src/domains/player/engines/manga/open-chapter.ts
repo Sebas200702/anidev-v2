@@ -4,8 +4,12 @@
  * @module domains/player/engines/manga/open-chapter
  */
 import type { ChapterRef, MangaPage } from '@player/manga-sources'
-import type { EngineLoadOptions, MangaItem } from '@player/types'
-import type { EngineSnapshot, EngineStatus } from '@player/types'
+import type {
+  EngineLoadOptions,
+  EngineSnapshot,
+  EngineStatus,
+  MangaItem,
+} from '@player/types'
 import { clampPage, stepPosition } from './navigation'
 import { bufferedPages } from './preload'
 import { type ReadingSettings, buildSpreads } from './reading'

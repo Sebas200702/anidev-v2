@@ -6,11 +6,9 @@
 import { SEARCH_PAGE_SIZE, SEARCH_TYPE_LABELS } from '@search/constants'
 import type { LandingView } from '@search/services/search-page'
 import { buildSearchChips } from '@search/utils/search-links'
-import {
-  buildSearchMetadata,
-  buildSearchSummary,
-} from '@search/utils/search-metadata'
+import { buildSearchMetadata } from '@search/utils/search-metadata'
 import { buildSearchPath, type SearchUrlState } from '@search/utils/search-url'
+import { buildEyebrow, buildSummary } from './header-text'
 
 const LANDING_META = {
   heading: 'Search everything',
@@ -46,25 +44,19 @@ const buildSearchPageHeader = ({
         total
       )
     : LANDING_META
-  const eyebrow = !state
-    ? 'Search'
-    : state.type === 'all'
-      ? 'Search / All catalogs'
-      : `Search / ${SEARCH_TYPE_LABELS[state.type]}`
+  const eyebrow = buildEyebrow(state)
   const records =
     landing?.counts.reduce((sum, { total: count }) => sum + (count ?? 0), 0) ??
     0
-  const summary = landing
-    ? `${records.toLocaleString('en-US')} records · ${landing.counts.length} catalogs · type 3 letters to start`
-    : state
-      ? buildSearchSummary({
-          total,
-          page: state.page,
-          pageCount,
-          chips,
-          catalogs: catalogCount,
-        })
-      : undefined
+  const summary = buildSummary({
+    landing,
+    records,
+    state,
+    total,
+    pageCount,
+    chips,
+    catalogCount,
+  })
   return { meta, eyebrow, summary }
 }
 
@@ -87,15 +79,15 @@ const buildSearchTabCounts = (
   total: number,
   groups?: { type: string; total: number }[],
   resultTotal?: number
-): Record<string, number> =>
-  groups
-    ? {
-        all: total,
-        ...Object.fromEntries(groups.map((group) => [group.type, group.total])),
-      }
-    : state && resultTotal !== undefined
-      ? { [state.type]: resultTotal }
-      : {}
+): Record<string, number> => {
+  if (groups) {
+    return {
+      all: total,
+      ...Object.fromEntries(groups.map((group) => [group.type, group.total])),
+    }
+  }
+  return state && resultTotal !== undefined ? { [state.type]: resultTotal } : {}
+}
 
 /**
  * Phones list anime, manga and music as rows, without the top card

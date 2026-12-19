@@ -14,9 +14,9 @@ import { and, eq, inArray, ne } from 'drizzle-orm'
 import { wrapDb } from '@shared/errors/db-errors'
 import {
   byAnimeScore,
+  publicTrackFilter,
   trackIds,
 } from '@music/repositories/system-playlist-tracks'
-import { publicTrackFilter } from '@music/repositories/system-playlist-tracks'
 import type { SeedIds, SeedNames } from './types'
 
 /**

@@ -14,17 +14,14 @@ const dirs = (path: string) =>
       )
     : []
 
-const files = (path: string): string[] =>
-  existsSync(path)
-    ? readdirSync(path).flatMap((name) => {
-        const full = join(path, name)
-        return statSync(full).isDirectory()
-          ? files(full)
-          : full.endsWith('.ts')
-            ? [full]
-            : []
-      })
-    : []
+const files = (path: string): string[] => {
+  if (!existsSync(path)) return []
+  return readdirSync(path).flatMap((name) => {
+    const full = join(path, name)
+    if (statSync(full).isDirectory()) return files(full)
+    return full.endsWith('.ts') ? [full] : []
+  })
+}
 
 const kebab = (name: string) =>
   name.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase()

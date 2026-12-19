@@ -13,9 +13,9 @@ import { and, asc, count, desc, eq, inArray } from 'drizzle-orm'
 import { wrapDb } from '@shared/errors/db-errors'
 import {
   byAnimeScore,
+  publicTrackFilter,
   trackIds,
 } from '@music/repositories/system-playlist-tracks'
-import { publicTrackFilter } from '@music/repositories/system-playlist-tracks'
 import type { TasteProfile } from './types'
 
 /** Top artists, anime and genres across `seedIds`; ties break by lower id. */

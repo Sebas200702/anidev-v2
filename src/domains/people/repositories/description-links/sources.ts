@@ -12,8 +12,10 @@ import { characterExternal } from '@db/schemas/character-external'
 import { manga } from '@db/schemas/manga'
 import { mangaExternalIds } from '@db/schemas/manga-external'
 import { staff } from '@db/schemas/staff'
-import { PROVISIONAL_NAME_PATTERN } from '@people/repositories/shared'
-import { safeCharacterSql } from '@people/repositories/shared'
+import {
+  PROVISIONAL_NAME_PATTERN,
+  safeCharacterSql,
+} from '@people/repositories/shared'
 import type { LinkKind, LinkProvider } from '@utils/rich-text'
 import { sql } from 'drizzle-orm'
 import { ANIME_SOURCES } from './sources-anime'

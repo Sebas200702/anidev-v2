@@ -5,11 +5,11 @@
  * @remarks Every value is a bound parameter; nothing is interpolated.
  */
 import { safeMusicFilter } from '@music/repositories/safe-music'
-import { safeCharacterSql } from '@people/repositories/shared'
 import {
   alias,
   castRoleRankSql,
   safeAnimeSql,
+  safeCharacterSql,
 } from '@people/repositories/shared'
 import {
   SEARCH_PREVIEW_FIRST_LANGUAGES,

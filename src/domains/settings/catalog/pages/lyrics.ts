@@ -3,8 +3,8 @@
  *
  * @module domains/settings/catalog/pages/lyrics
  */
-import { DEFAULT_LAYERS } from '@player/services/lyrics'
 import {
+  DEFAULT_LAYERS,
   DEFAULT_LYRICS_STYLE as STYLE,
   LYRICS_SIZE_RANGE as SIZE,
 } from '@player/services/lyrics'
