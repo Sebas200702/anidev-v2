@@ -38,6 +38,12 @@ export const createSourceSwitch = (
   emit: (event: EngineEvent) => void
 ) => {
   let current: object | undefined
+  /**
+   * Intent of the first switch of a burst. Replacing a source releases the
+   * element (it pauses and rewinds), so a later switch reads that wreckage:
+   * it reuses what the viewer had before the first click instead.
+   */
+  let burst: { wasPlaying: boolean; position: number } | undefined
   let noticeTimer: ReturnType<typeof setTimeout> | undefined
   const { video } = ctx
   const setSwitching = (isSwitching: boolean) => {
@@ -76,8 +82,8 @@ export const createSourceSwitch = (
   return async (change: SourceSwitch): Promise<void> => {
     const mine = {}
     current = mine
-    const wasPlaying = !video.paused
-    const position = video.currentTime
+    burst ??= { wasPlaying: !video.paused, position: video.currentTime }
+    const { wasPlaying, position } = burst
     const previousId = ctx.playing?.id
     clearTimeout(noticeTimer)
     patchSession({ notice: undefined })
@@ -89,7 +95,10 @@ export const createSourceSwitch = (
       if (isAbort(error) || current !== mine) return
       await revert(change, previousId, position, wasPlaying)
     } finally {
-      if (current === mine) setSwitching(false)
+      if (current === mine) {
+        burst = undefined
+        setSwitching(false)
+      }
     }
   }
 }
