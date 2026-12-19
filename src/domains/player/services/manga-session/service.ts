@@ -21,6 +21,7 @@ import {
 } from './prefs'
 import { switchSessionLanguage } from './switch-language'
 import { createSessionStore, EMPTY_CHAPTER } from './store'
+import { createViewControls } from './view-controls'
 import type { MangaSessionControls, MangaSession } from './session-types'
 import type { MangaSessionDeps, MangaSessionState } from './types'
 
@@ -111,21 +112,11 @@ export const createMangaSession = (deps: MangaSessionDeps): MangaSession => {
       store.setState({ menu: null })
       open(chapter)
     },
-    setFit: (fit) => savePreference({ fit, zoom: 1 }),
-    setZoom: (zoom) => store.setState({ zoom }),
-    setAnimation: (animation) => savePreference({ animation }),
-    setVisual: (change) =>
-      savePreference({ visual: { ...store.getState().visual, ...change } }),
-    setMenu: (menu) => store.setState({ menu, languageNotice: null }),
-    toggleChrome: () =>
-      store.setState((s) => ({ isChromeVisible: !s.isChromeVisible })),
-    setImmersive: (isImmersive) =>
-      store.setState({ isImmersive, isChromeVisible: false, menu: null }),
+    ...createViewControls(store, savePreference),
     setNarrow(isNarrow) {
       engine?.reading.setNarrow(isNarrow)
       store.setState({ isNarrow })
     },
-    toggleTray: () => store.setState((s) => ({ isTrayOpen: !s.isTrayOpen })),
   }
 
   return {

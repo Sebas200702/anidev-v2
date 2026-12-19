@@ -4,8 +4,10 @@
  * @module domains/player/__tests__/services/manga-session/neighbours
  */
 import { MangaReaderEngine } from '@player/engines/manga'
-import { FixtureMangaSource } from '@player/manga-sources'
-import type { MangaChapterInfo } from '@player/manga-sources'
+import {
+  FixtureMangaSource,
+  type MangaChapterInfo,
+} from '@player/manga-sources'
 import { createMangaSession } from '@player/services/manga-session'
 import { pickNextChaptersToEnqueue } from '@player/utils/next-chapter'
 import { describe, expect, it, vi } from 'vitest'

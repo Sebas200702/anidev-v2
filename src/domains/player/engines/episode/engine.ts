@@ -25,6 +25,7 @@ import { createPreviewRefresh, watchDataSaver } from './previews'
 import { CAPABILITIES } from './capabilities'
 import type { EpisodeContext } from './context'
 import { createSourceDriver } from './driver'
+import { createRecovery } from './recover'
 import { createFailover, createFailureReporter } from './failover'
 import { askLanguage } from './language-choice'
 import { createEpisodeControls } from './episode-controls'
@@ -59,24 +60,14 @@ export const createEpisodeEngine = (
     isLoading: false,
     createTrack: deps.createTrack,
   }
-  const recover = async () => {
-    try {
-      // Reopening releases the element (`paused` turns true): read it first.
-      const wasPlaying = !video.paused
-      await ctx.failover.recover(video.currentTime)
-      await controls.afterReopen(wasPlaying)
-    } catch {
-      if (!ctx.controller.signal.aborted)
-        emit({ type: 'error', message: 'sources-exhausted', fatal: true })
-    }
-  }
+  let recover: (() => Promise<void>) | undefined
   ctx.failover = createFailover({
     getCandidates: () => candidatesOf(ctx),
     attach: async (source, startAt) => {
       const result = await ctx.driver.attach(source, {
         startAt,
         signal: ctx.controller.signal,
-        onFatal: () => void recover(),
+        onFatal: () => void recover?.(),
         onLevel: (height) => patchSession({ activeHeight: height || null }),
       })
       ctx.heights = result.heights
@@ -91,6 +82,7 @@ export const createEpisodeEngine = (
   const stopDataSaverWatch = watchDataSaver(() => ctx.refreshPreview?.())
   ctx.pip = (deps.createPip ?? createEpisodePip)(video, () => ctx.surface)
   const controls = createEpisodeControls(ctx, store, emit)
+  recover = createRecovery(ctx, emit, controls.afterReopen)
   const unbind = bindVideoEvents(ctx, emit, store)
   setEpisodeControls(controls.public)
   ctx.selectLanguage = controls.public.selectLanguage

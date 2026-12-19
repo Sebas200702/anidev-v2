@@ -124,3 +124,32 @@ describe('rapid server switch', () => {
     expect(video.paused).toBe(true)
   })
 })
+
+describe('overlapping failovers', () => {
+  const overlap = async (isPlaying: boolean) => {
+    const { engine, video, hls, instrument } = setup()
+    await engine.load(episodeItem(), { signal: new AbortController().signal })
+    if (isPlaying) await engine.play()
+    video.currentTime = 42
+    instrument()
+    const [dying] = hls.instances
+    dying?.emit('error', { fatal: true, type: 'network' })
+    // The first reopen already released the element when the second error hits.
+    await vi.waitFor(() => expect(video.currentTime).toBe(0))
+    dying?.emit('error', { fatal: true, type: 'network' })
+    await vi.waitFor(() => expect(hls.instances.length).toBeGreaterThan(1))
+    await new Promise((resolve) => setTimeout(resolve, 20))
+    return video
+  }
+
+  it('keeps playing at the original position after two quick fatal errors', async () => {
+    const video = await overlap(true)
+    expect(video.paused).toBe(false)
+    expect(video.currentTime).toBe(42)
+  })
+
+  it('stays paused after two quick fatal errors that began paused', async () => {
+    const video = await overlap(false)
+    expect(video.paused).toBe(true)
+  })
+})
