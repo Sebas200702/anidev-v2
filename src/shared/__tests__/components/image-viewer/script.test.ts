@@ -135,18 +135,17 @@ describe('delegated click', () => {
     expect(options?.items[0]?.title).toBe('T https://x.test/a.jpg')
   })
 
-  it('hands over the loaded thumbnail, not its blurred placeholder', async () => {
-    const image = (currentSrc: string, isBlur: boolean, complete = true) => ({
+  it('hands over the first loaded thumbnail', async () => {
+    const image = (currentSrc: string, complete = true) => ({
       currentSrc,
       complete,
       naturalWidth: complete ? 10 : 0,
-      matches: () => isBlur,
     })
     const ready = anchor('g', 'https://x.test/a.jpg', {
-      querySelectorAll: () => [image('blur', true), image('a-320', false)],
+      querySelectorAll: () => [image('a-pending', false), image('a-320')],
     })
     const waiting = anchor('g', 'https://x.test/b.jpg', {
-      querySelectorAll: () => [image('b-320', false, false)],
+      querySelectorAll: () => [image('b-320', false)],
     })
     anchors = [ready, waiting]
     await clickOn(target(ready))

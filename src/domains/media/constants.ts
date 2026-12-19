@@ -195,7 +195,7 @@ export const MAX_DEGRADED_ORIGINAL_BYTES = 2 * 1024 * 1024
  * number of variants per image. Widths above the last bucket are kept.
  */
 export const OPTIMIZE_WIDTH_BUCKETS = [
-  16, 32, 64, 96, 160, 240, 320, 480, 640, 960, 1280, 1920, 2048,
+  16, 32, 64, 96, 160, 240, 320, 480, 640, 960, 1280, 1440, 1920, 2048,
 ] as const
 
 /**

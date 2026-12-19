@@ -14,6 +14,9 @@
  * exists) the entity's own `imageUrl` is enlarged, cropped to the top and
  * softened as the banner; with neither, the banner is a brand-tinted gradient
  * with a faint diagonal hatch. Logos stay on their plate (no banner art).
+ * The hero image is the LCP: eager with `fetchpriority="high"`. A component
+ * cannot fill the layout's `head` slot, so there is no `<link rel="preload">`;
+ * the eager high-priority `<img>` is discovered by the HTML preload scanner.
  *
  * @example
  * ```astro
@@ -24,7 +27,7 @@
  * ```
  */
 import Picture from '@components/picture/picture.astro'
-import { toLqipUrl, toMediaSrcSet } from '@utils/media-variant'
+import { toLqipUrl } from '@utils/media-variant'
 import {
   ENTITY_IMAGE_SHAPES,
   ENTITY_IMAGE_SIZES,
@@ -54,18 +57,6 @@ const bannerUrl = backdropUrl ?? (isBackdropArt ? imageUrl : undefined)
 const isJapaneseSubtitle = subtitleLang === 'ja' && Boolean(titleJapanese)
 ---
 
-{
-  imageUrl && (
-    <link
-      rel="preload"
-      as="image"
-      href={imageUrl}
-      imagesrcset={toMediaSrcSet(imageUrl, ENTITY_IMAGE_WIDTHS)}
-      imagesizes={ENTITY_IMAGE_SIZES}
-      fetchpriority="high"
-    />
-  )
-}
 <header class="relative">
   <EntityHeroBanner bannerUrl={bannerUrl} isBackdropArt={isBackdropArt} isTintSource={!imageUrl} />
   <div
@@ -79,6 +70,7 @@ const isJapaneseSubtitle = subtitleLang === 'ja' && Boolean(titleJapanese)
           smallImageUrl={toLqipUrl(smallImageUrl ?? imageUrl)}
           sizes={ENTITY_IMAGE_SIZES}
           widths={ENTITY_IMAGE_WIDTHS}
+          loading="eager"
           fetchPriority="high"
           imageStyles={shape.styles}
           aspectRatio={shape.ratio}

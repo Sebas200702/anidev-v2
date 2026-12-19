@@ -67,7 +67,8 @@ export const PRIVATE_HTML_CACHE_CONTROL = 'private, no-cache'
 
 /**
  * Manga detail and tab pages (`/manga/:malId[/:slug[/:tab]]`). The chapter
- * reader (`/manga/:malId/chapter/**`) is excluded: it embeds signed URLs.
+ * reader (`/manga/:malId/chapter/**`) is excluded: its HTML varies by the
+ * `manga-language` cookie and numbered chapter ids.
  */
 export const MANGA_DETAIL_PATH = /^\/manga\/\d+(?:\/(?!chapter(?:\/|$)).*)?$/
 

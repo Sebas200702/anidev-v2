@@ -63,7 +63,21 @@ export const initCarousel = (): CarouselControls | undefined => {
     }
   )
 
+  /** Starts loading the images of the slide that will show next. */
+  const warmSlide = (index: number) => {
+    const slide = slides[((index % total) + total) % total]
+    const lazy = slide?.querySelectorAll?.<HTMLImageElement>(
+      'img[loading="lazy"]'
+    )
+    for (const img of lazy ?? []) {
+      img.loading = 'eager'
+      img.fetchPriority = 'auto'
+    }
+  }
+
   const render = () => {
+    warmSlide(current)
+    warmSlide(current + 1)
     slides.forEach((slide, index) => {
       const isActive = index === current
       slide.style.opacity = isActive ? '1' : '0'

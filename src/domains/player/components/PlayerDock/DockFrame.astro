@@ -13,7 +13,7 @@ import Picture from '@components/picture/picture.astro'
 import type { MediaItem } from '@player/types'
 import { serializeDockItem } from '@player/utils/dock-item'
 import { isRealUser } from '@utils/client-session/real-user'
-import { toLqipUrl } from '@utils/media-variant'
+import { mediaWidthsUpTo, toLqipUrl } from '@utils/media-variant'
 
 /** Episode pages: the next episode, for its link and card. */
 export interface NextEpisode {
@@ -61,6 +61,9 @@ const isManga = item.kind === 'manga'
         imageStyles="size-full group-data-[state=active]/dock:invisible"
         width={640}
         height={360}
+        aspectRatio="16 / 9"
+        sizes="(min-width: 1024px) 640px, 100vw"
+        widths={mediaWidthsUpTo(640)}
         alt=""
       />
     ) : (

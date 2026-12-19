@@ -7,6 +7,7 @@
  * The list row's bar: 44px cells, offset shadow, store name as a tooltip.
  * The grid tile uses `SongStoresMenu` instead.
  */
+import { Icon } from '@components/icon'
 import type { SongStore } from './types'
 
 interface Props {
@@ -38,7 +39,7 @@ const { stores, title, class: className } = Astro.props as Props
           aria-label={`${title} on ${name} (opens in a new tab)`}
           class="text-on-surface-muted hover:bg-brand-950 hover:text-editorial-ink focus-visible:outline-focus active:bg-brand-900 border-border flex size-11 items-center justify-center border-r transition-colors last:border-r-0 focus-visible:outline-2 focus-visible:-outline-offset-2"
         >
-          <StoreIcon aria-hidden="true" className="size-5" strokeWidth={1.75} />
+          <Icon icon={StoreIcon} aria-hidden="true" class="size-5 stroke-[1.75]" />
         </a>
       ))}
     </span>

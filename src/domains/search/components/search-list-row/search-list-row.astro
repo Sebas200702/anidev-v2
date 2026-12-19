@@ -11,11 +11,12 @@
  * add-to-queue icon beside the link (it asks which episodes or chapters).
  */
 import Picture from '@components/picture/picture.astro'
-import { toLqipUrl } from '@utils/media-variant'
+import { mediaWidthsUpTo, toLqipUrl } from '@utils/media-variant'
 import { StatusChip } from '@components/status-chip'
 import { QueueAddButton } from '@components/queue-add-button'
 import { getRowQueueRequest } from '@search/utils/row-queue-request'
 import type { SearchResultRow } from '@search/mappers/search-result-row'
+import { Icon } from '@components/icon'
 import { IconArrowRight, IconStarFilled } from '@tabler/icons-react'
 
 interface Props {
@@ -23,6 +24,8 @@ interface Props {
 }
 
 const { row } = Astro.props as Props
+/** A 48px thumb: the smallest candidate covers up to 3x. */
+const THUMB_WIDTHS = mediaWidthsUpTo(160)
 const Tag = row.href ? 'a' : 'div'
 const queueRequest = getRowQueueRequest(row)
 const monogram = row.title.replace(/[^\p{L}\p{N}]/gu, '').slice(0, 2)
@@ -55,6 +58,8 @@ const thumbSize = row.isRound
             smallImageUrl={toLqipUrl(row.imageUrl)}
             alt=""
             imageStyles={row.thumb === 'logo' ? 'size-full bg-logo-plate [&_img]:object-contain' : 'size-full'}
+            sizes="48px"
+            widths={THUMB_WIDTHS}
           />
         </span>
       )
@@ -84,12 +89,12 @@ const thumbSize = row.isRound
   {
     row.score && (
       <span class="font-label text-on-surface inline-flex shrink-0 items-center gap-1 text-xs">
-        <IconStarFilled aria-hidden="true" className="text-editorial-ink size-3" />
+        <Icon icon={IconStarFilled} aria-hidden="true" class="text-editorial-ink size-3" />
         {row.score}
       </span>
     )
   }
-  {row.href && <IconArrowRight aria-hidden="true" className="text-on-surface-subtle group-hover:text-focus size-4 shrink-0" />}
+  {row.href && <Icon icon={IconArrowRight} aria-hidden="true" class="text-on-surface-subtle group-hover:text-focus size-4 shrink-0" />}
 </Tag>
   {queueRequest && <QueueAddButton request={queueRequest} />}
 </div>

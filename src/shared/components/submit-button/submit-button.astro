@@ -13,7 +13,7 @@
  * `setFormPending(form, false)` once wired; until then it looks enabled.
  */
 import { IconLoader2 } from '@tabler/icons-react'
-import type { IconComponent } from '@components/icon'
+import { Icon, type IconComponent } from '@components/icon'
 
 interface Props {
   label: string
@@ -34,7 +34,7 @@ const { label, busyLabel, icon: SubmitIcon, isIconLast = false } = Astro.props
     isIconLast && 'flex-row-reverse',
   ]}
 >
-  <SubmitIcon aria-hidden="true" className="size-4.5 group-aria-busy/form:hidden" />
+  <Icon icon={SubmitIcon} aria-hidden="true" class="size-4.5 group-aria-busy/form:hidden" />
   <IconLoader2
     aria-hidden="true"
     className="hidden size-4.5 animate-spin group-aria-busy/form:block motion-reduce:animate-none"

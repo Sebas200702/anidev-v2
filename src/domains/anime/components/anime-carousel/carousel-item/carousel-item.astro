@@ -46,6 +46,7 @@ const fade = 'pointer-events-none absolute inset-0 z-10'
         isBanner
         sizes={CAROUSEL_BANNER_SIZES}
         fetchPriority={priority ? 'high' : 'low'}
+        loading={priority ? 'eager' : 'lazy'}
       />
     </div>
   </div>

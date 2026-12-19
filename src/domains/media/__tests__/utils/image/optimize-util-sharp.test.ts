@@ -100,6 +100,7 @@ describe('snapWidth', () => {
     expect(snapWidth(200)).toBe(240)
     expect(snapWidth(16)).toBe(16)
     expect(snapWidth(641)).toBe(960)
+    expect(snapWidth(1281)).toBe(1440)
   })
 
   it('passes through missing, non-positive and oversized widths', () => {

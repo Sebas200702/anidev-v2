@@ -21,13 +21,10 @@ const findDialog = (group: string): HTMLDialogElement | undefined =>
 const isRendered = (anchor: HTMLElement): boolean =>
   !anchor.closest('[hidden]') && anchor.getClientRects().length > 0
 
-/** The link's own image, once loaded (its blurred placeholder never counts). */
+/** The link's own image, once loaded. */
 const getPreviewSrc = (anchor: HTMLElement): string | undefined => {
   const image = [...anchor.querySelectorAll('img')].find(
-    (candidate) =>
-      !candidate.matches('.js-placeholder') &&
-      candidate.complete &&
-      candidate.naturalWidth > 0
+    (candidate) => candidate.complete && candidate.naturalWidth > 0
   )
   return image ? image.currentSrc || image.src : undefined
 }

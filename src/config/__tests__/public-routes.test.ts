@@ -74,4 +74,8 @@ describe('isPublicRoute', () => {
     expect(isPublicRoute('/api/user/playlists')).toBe(false)
     expect(isPublicRoute('/api/user/playlists/7/tracks')).toBe(false)
   })
+
+  it('exposes the profile gallery catalog endpoint to guests', () => {
+    expect(isPublicRoute('/api/profile-gallery')).toBe(true)
+  })
 })

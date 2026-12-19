@@ -91,6 +91,8 @@ describe('mediaWidthsUpTo', () => {
   })
 
   it('offers seven candidate widths', () => {
-    expect(MEDIA_SRCSET_WIDTHS).toEqual([160, 320, 480, 640, 960, 1280, 1920])
+    expect(MEDIA_SRCSET_WIDTHS).toEqual([
+      160, 320, 480, 640, 960, 1280, 1440, 1920,
+    ])
   })
 })

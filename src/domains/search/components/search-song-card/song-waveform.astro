@@ -5,13 +5,14 @@
  *
  * @module domains/search/components/search-song-card/song-waveform
  * @remarks
- * Two copies of the same bars: the grey base, and a brand copy clipped to
- * `--theme-progress`, which the theme player sets on the `data-theme-card`
- * ancestor while the song plays. The bars bounce (`song-wave.css`) only
- * while a button of the card is pressed, full playback or preview.
+ * One inline `<svg>` per copy, each a single `<path>` of all the bars (a
+ * song used to emit ~112 `<i>` nodes). Two copies of the same shape: the
+ * grey base, and a brand copy clipped to `--theme-progress`, which the theme
+ * player sets on the `data-theme-card` ancestor while the song plays. The
+ * shape pulses (`song-wave.css`) only while a button of the card is
+ * pressed, full playback or preview.
  */
-import { WAVEFORM_HEIGHT_CLASSES } from './constants'
-import { getWaveformLevels } from './helpers'
+import { getWaveformPath } from './helpers'
 
 interface Props {
   /** Stable per song, so its shape never changes. */
@@ -20,18 +21,15 @@ interface Props {
 }
 
 const { seed, bars } = Astro.props as Props
-const heights = getWaveformLevels(seed, bars).map(
-  (level) => WAVEFORM_HEIGHT_CLASSES[level]
-)
-const lane = 'flex h-5 items-center gap-0.5'
-const bar = 'song-wave-bar w-0.5 shrink-0 rounded-[1px]'
+const { path, width, height } = getWaveformPath(seed, bars)
+const lane = 'song-wave-bar block h-5 max-w-none shrink-0 origin-center'
 ---
 
 <span aria-hidden="true" class="relative min-w-0 flex-1 overflow-hidden">
-  <span class={lane}>
-    {heights.map((height, index) => <i class:list={[bar, height, 'bg-border-strong']} style={`--wave-index:${index}`} />)}
-  </span>
-  <span class:list={[lane, 'absolute inset-0 [clip-path:inset(0_calc(100%-var(--theme-progress,0%))_0_0)]']}>
-    {heights.map((height, index) => <i class:list={[bar, height, 'bg-brand-400']} style={`--wave-index:${index}`} />)}
-  </span>
+  <svg class:list={[lane, 'fill-border-strong']} width={width} height={height} viewBox={`0 0 ${width} ${height}`} style="--wave-index:0">
+    <path d={path}></path>
+  </svg>
+  <svg class:list={[lane, 'fill-brand-400 absolute inset-0 [clip-path:inset(0_calc(100%-var(--theme-progress,0%))_0_0)]']} width={width} height={height} viewBox={`0 0 ${width} ${height}`} style="--wave-index:0">
+    <path d={path}></path>
+  </svg>
 </span>
