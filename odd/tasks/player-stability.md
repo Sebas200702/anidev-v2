@@ -15,14 +15,14 @@ Branch: `fix/player-stability` · Delivery: ask-on-risk · Runner: Vitest (`bunx
 
 ## Tasks
 
-| ID  | Specs | Route                                                              | Status                                     | Commit   |
-| --- | ----- | ------------------------------------------------------------------ | ------------------------------------------ | -------- |
-| T1  | S1    | delegated writer (parallel with T3/T4 investigation)               | done                                       | 3e8d0ffc |
-| T2  | S2    | delegated writer, after T1 (inventory first)                       | subtitles done; rest pending user decision | 36dbdcc4 |
-| T3  | S3-S5 | explorer (root cause) → writer; independent verifier (risk item 4) | done (verifier: S3/S5 pass, S4 corrected)  | bec90e3c + fd510f6e |
-| T4  | S6    | explorers (anime + manga) → writers per confirmed bug              | done (E1-E5, M1-M7 partial); browser check pending | 41623d15 + d5a31808 |
-| T6  | —     | cleanup: driver.ts split, cast controller split, chunk warning limit, full gate | done | (this commit) |
-| T5  | S7    | batched with T1's writer                                           | done                                       | 3e8d0ffc |
+| ID  | Specs | Route                                                                           | Status                                             | Commit              |
+| --- | ----- | ------------------------------------------------------------------------------- | -------------------------------------------------- | ------------------- |
+| T1  | S1    | delegated writer (parallel with T3/T4 investigation)                            | done                                               | 3e8d0ffc            |
+| T2  | S2    | delegated writer, after T1 (inventory first)                                    | subtitles done; rest pending user decision         | 36dbdcc4            |
+| T3  | S3-S5 | explorer (root cause) → writer; independent verifier (risk item 4)              | done (verifier: S3/S5 pass, S4 corrected)          | bec90e3c + fd510f6e |
+| T4  | S6    | explorers (anime + manga) → writers per confirmed bug                           | done (E1-E5, M1-M7 partial); browser check pending | 41623d15 + d5a31808 |
+| T6  | —     | cleanup: driver.ts split, cast controller split, chunk warning limit, full gate | done                                               | (this commit)       |
+| T5  | S7    | batched with T1's writer                                                        | done                                               | 3e8d0ffc            |
 
 Route evidence: T1 and T3/T4 have disjoint edit surfaces (episode driver vs music/manga engines); investigation runs read-only in parallel. RAM limit: at most 2 writers and one browser at a time.
 
