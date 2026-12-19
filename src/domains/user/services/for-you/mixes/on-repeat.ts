@@ -16,7 +16,7 @@ export const buildOnRepeat = async ({
 }: MixContext): Promise<RawMix[]> => {
   const ranked = stats
     .filter((stat) => stat.recent >= ON_REPEAT_MIN_PLAYS)
-    .sort(
+    .toSorted(
       (left, right) =>
         right.recent - left.recent ||
         right.lastPlayedAt.getTime() - left.lastPlayedAt.getTime() ||

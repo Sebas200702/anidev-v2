@@ -30,7 +30,7 @@ export function findSpecifiers(code: string): Specifier[] {
     }
   }
   return found
-    .sort((a, b) => a.index - b.index)
+    .toSorted((a, b) => a.index - b.index)
     .map((f) => ({ value: f.value, line: lineOf(code, f.index) }))
 }
 

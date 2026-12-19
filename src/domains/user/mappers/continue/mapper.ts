@@ -102,5 +102,5 @@ export const mergeContinue = (
   manga: MangaItem[]
 ): ContinueItem[] =>
   [...anime, ...manga]
-    .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
+    .toSorted((a, b) => b.updatedAt.localeCompare(a.updatedAt))
     .slice(0, CONTINUE_LIMIT)

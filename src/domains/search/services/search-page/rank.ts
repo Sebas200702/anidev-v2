@@ -24,5 +24,5 @@ export const rankAllGroups = (
 ): CatalogSearchAllGroup[] =>
   groups
     .map((group) => ({ group, score: topScore(q, group) }))
-    .sort((a, b) => b.score - a.score)
+    .toSorted((a, b) => b.score - a.score)
     .map(({ group }) => group)

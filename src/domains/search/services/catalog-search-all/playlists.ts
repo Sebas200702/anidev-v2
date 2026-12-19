@@ -51,7 +51,7 @@ export const searchPlaylistsGroup = async (
           href: '',
         }),
       }))
-      .sort((a, b) => b.score - a.score)
+      .toSorted((a, b) => b.score - a.score)
       .slice(0, limit)
       .map(({ card }) => card)
     return { type: 'playlists', list, total: rows.length, error: false }

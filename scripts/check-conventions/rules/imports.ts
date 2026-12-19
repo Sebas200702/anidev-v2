@@ -31,7 +31,7 @@ export const noBareRootAlias: Rule = {
       const target = `src/${s.value.slice(2)}`
       const hit = Object.entries(ctx.aliases)
         .filter(([, dir]) => target === dir || target.startsWith(`${dir}/`))
-        .sort((a, b) => b[1].length - a[1].length)[0]
+        .toSorted((a, b) => b[1].length - a[1].length)[0]
       if (!hit) continue
       const rest = target.slice(hit[1].length)
       out.push(

@@ -41,7 +41,7 @@ export const getMatchScore = (query: string, row: QuickSearchRow) => {
 const byScore = <T>(items: T[], score: (item: T) => number) =>
   items
     .map((item) => ({ item, value: score(item) }))
-    .sort((a, b) => b.value - a.value)
+    .toSorted((a, b) => b.value - a.value)
     .map(({ item }) => item)
 
 /** Best-matching section first, best-matching row first inside each. */

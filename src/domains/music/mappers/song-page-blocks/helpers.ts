@@ -22,7 +22,9 @@ export const orderThemes = (
 ): AnimeThemeWithCredits[] =>
   themes
     .map((theme, index) => ({ theme, index }))
-    .sort((a, b) => typeRank(a.theme) - typeRank(b.theme) || a.index - b.index)
+    .toSorted(
+      (a, b) => typeRank(a.theme) - typeRank(b.theme) || a.index - b.index
+    )
     .map(({ theme }) => theme)
 
 const toCard = (

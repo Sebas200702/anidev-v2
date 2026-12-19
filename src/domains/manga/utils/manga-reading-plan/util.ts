@@ -45,7 +45,7 @@ export const pickStartChapter = <T extends ChapterRef>(
     .filter(
       ({ id, number }) => Number.isFinite(number) && (progress.get(id) ?? 0) > 0
     )
-    .sort((a, b) => byReadingOrder(b, a))[0]
+    .toSorted((a, b) => byReadingOrder(b, a))[0]
   if (read) {
     return { kind: 'continue', chapter: read, page: progress.get(read.id) ?? 0 }
   }
@@ -60,7 +60,7 @@ export const getFollowingChapters = <T extends ChapterRef>(
 ): T[] => {
   const ordered = chapters
     .filter(({ number }) => Number.isFinite(number))
-    .sort(byReadingOrder)
+    .toSorted(byReadingOrder)
   const index = ordered.findIndex(({ id }) => id === fromId)
   if (index < 0) return []
   return ordered.slice(index + 1, index + 1 + limit)

@@ -25,7 +25,7 @@ export const buildRediscover = async ({
         stat.total >= REDISCOVER_MIN_PLAYS &&
         stat.lastPlayedAt.getTime() < cutoff
     )
-    .sort(
+    .toSorted(
       (left, right) =>
         right.total - left.total ||
         right.lastPlayedAt.getTime() - left.lastPlayedAt.getTime() ||

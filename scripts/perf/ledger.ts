@@ -62,7 +62,7 @@ export function extractMetrics(
     resourceType?: string
   }> = a['network-requests']?.details?.items ?? []
   const heavy = [...net]
-    .sort((x, y) => (y.transferSize ?? 0) - (x.transferSize ?? 0))
+    .toSorted((x, y) => (y.transferSize ?? 0) - (x.transferSize ?? 0))
     .slice(0, 5)
     .map((r) => {
       const u = new URL(r.url)

@@ -52,6 +52,6 @@ export const rankByTaste = async (
     }
   }
   return [...scores.entries()]
-    .sort((left, right) => right[1] - left[1])
+    .toSorted((left, right) => right[1] - left[1])
     .map(([id]) => id)
 }

@@ -49,7 +49,7 @@ export const buildChapterCues = (
     .filter(
       (s) => s.endSeconds > s.startSeconds && s.startSeconds < durationSeconds
     )
-    .sort((a, b) => a.startSeconds - b.startSeconds)
+    .toSorted((a, b) => a.startSeconds - b.startSeconds)
   if (
     ordered.length === 0 ||
     !Number.isFinite(durationSeconds) ||

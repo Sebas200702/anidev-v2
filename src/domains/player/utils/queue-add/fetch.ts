@@ -119,7 +119,7 @@ export const fetchMangaChapters = async (
   const chapters = body?.data?.chapters
   if (!chapters) return undefined
   return [...chapters]
-    .sort((a, b) => a.number - b.number)
+    .toSorted((a, b) => a.number - b.number)
     .map((chapter) => ({
       id: String(chapter.id),
       number: chapter.number,

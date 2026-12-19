@@ -66,7 +66,7 @@ export const writeLocalProgress = (
       updatedAt: now,
     }
     const newest = Object.entries(map)
-      .sort(([, a], [, b]) => b.updatedAt - a.updatedAt)
+      .toSorted(([, a], [, b]) => b.updatedAt - a.updatedAt)
       .slice(0, LOCAL_PROGRESS_CAP)
     localStorage.setItem(
       currentScopedKey(LOCAL_PROGRESS_KEY),

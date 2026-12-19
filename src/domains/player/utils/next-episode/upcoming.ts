@@ -68,7 +68,7 @@ export const pickUpcomingEpisodesToEnqueue = ({
   if (pageMalId !== undefined && current.payload.malId !== pageMalId) return []
   const queued = new Set(order)
   return [...upcoming]
-    .sort((a, b) => a.number - b.number)
+    .toSorted((a, b) => a.number - b.number)
     .filter((entry) => entry.number > current.payload.number)
     .map((entry) =>
       createNextEpisodeItem(current, entry.number, entry.title, entry.imageUrl)

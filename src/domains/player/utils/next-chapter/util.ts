@@ -45,7 +45,7 @@ export const pickNextChaptersToEnqueue = ({
       (chapter, at, all) =>
         all.findIndex((other) => other.chapterId === chapter.chapterId) === at
     )
-    .sort((a, b) => a.number - b.number)
+    .toSorted((a, b) => a.number - b.number)
   const position = readable.findIndex((entry) => entry.chapterId === chapterId)
   if (position === -1) return []
   const queued = new Set(queuedResourceIds)

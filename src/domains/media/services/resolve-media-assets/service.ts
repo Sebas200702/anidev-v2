@@ -52,7 +52,7 @@ const resolveAnimePosterCover = async (
     })
     const rank = ({ size }: MediaAsset) => POSTER_SIZE_RANK[size ?? ''] ?? 2
     return [...posters]
-      .sort((a, b) => rank(a) - rank(b))
+      .toSorted((a, b) => rank(a) - rank(b))
       .map((poster) => ({
         ...poster,
         mediaType: MUSIC_COVER_MEDIA_TYPE,

@@ -97,7 +97,7 @@ export const searchFacetsService = {
   async listGenres(): Promise<string[]> {
     return [...(await genreVocabulary()).values()]
       .filter((name) => !SEARCH_HIDDEN_GENRES.includes(name))
-      .sort((a, b) => a.localeCompare(b))
+      .toSorted((a, b) => a.localeCompare(b))
   },
 
   /**

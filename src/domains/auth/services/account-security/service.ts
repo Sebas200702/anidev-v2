@@ -47,7 +47,7 @@ export const accountSecurityService = {
           isCurrent: id === currentSessionId,
           usedAt: new Date(updatedAt).toISOString(),
         }))
-        .sort(
+        .toSorted(
           (a, b) =>
             Number(b.isCurrent) - Number(a.isCurrent) ||
             b.usedAt.localeCompare(a.usedAt)

@@ -65,7 +65,7 @@ export class FixtureMangaSource implements MangaSource {
   ): Promise<MangaChapterInfo[]> {
     return this.chapters
       .filter((chapter) => chapter.language === language)
-      .sort((a, b) => a.number - b.number)
+      .toSorted((a, b) => a.number - b.number)
   }
 
   async getPages(ref: ChapterRef): Promise<MangaPage[]> {

@@ -43,6 +43,6 @@ export const mergeContinueItems = (
   }
   return [...newest.values()]
     .filter((item) => !isFinished(item))
-    .sort((a, b) => timeOf(b) - timeOf(a))
+    .toSorted((a, b) => timeOf(b) - timeOf(a))
     .slice(0, limit)
 }

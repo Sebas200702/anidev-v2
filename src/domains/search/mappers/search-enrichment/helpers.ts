@@ -33,7 +33,7 @@ export const pickVoiceActors = (rows: VoiceActorRow[]): VoiceActorRow[] => {
   const seen = new Set<string>()
   return rows
     .filter(({ language }) => languages.includes(language))
-    .sort(
+    .toSorted(
       (a, b) => languages.indexOf(a.language) - languages.indexOf(b.language)
     )
     .filter(({ name }) => !seen.has(name) && seen.add(name))

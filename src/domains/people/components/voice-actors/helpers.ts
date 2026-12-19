@@ -24,7 +24,7 @@ export const getVoiceLanguages = (groups: Group[]): CastLanguage[] =>
       label: language,
       count: actors.length,
     }))
-    .sort(
+    .toSorted(
       (a, b) =>
         Number(b.id === JAPANESE_LANGUAGE_ID) -
           Number(a.id === JAPANESE_LANGUAGE_ID) || b.count - a.count

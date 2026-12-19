@@ -56,6 +56,6 @@ export function loadFiles(root: string, ignore: string[]): SourceFile[] {
   return abs
     .map((a) => relative(root, a).replaceAll('\\', '/'))
     .filter((p) => !ignore.includes(p))
-    .sort((a, b) => a.localeCompare(b))
+    .toSorted((a, b) => a.localeCompare(b))
     .map((p) => makeSourceFile(p, readFileSync(join(root, p), 'utf8')))
 }

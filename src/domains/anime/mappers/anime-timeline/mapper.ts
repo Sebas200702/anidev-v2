@@ -57,7 +57,9 @@ export const mapTimelineBranches = (
   }
 
   return [...picked.values()]
-    .sort((a, b) => timeOf(a.row) - timeOf(b.row) || a.row.malId - b.row.malId)
+    .toSorted(
+      (a, b) => timeOf(a.row) - timeOf(b.row) || a.row.malId - b.row.malId
+    )
     .slice(0, TIMELINE_MAX_BRANCHES)
     .map(({ row, kind }) => {
       const {

@@ -98,7 +98,7 @@ export function QualityView({
         onPick={() => onSelect('auto')}
       />
       {[...heights]
-        .sort((a, b) => b - a)
+        .toSorted((a, b) => b - a)
         .map((height) => (
           <SettingsOption
             key={height}

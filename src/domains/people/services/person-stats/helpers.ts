@@ -30,7 +30,7 @@ export const normalizeDecades = (rows: PersonDecadeRow[]) => {
     totals.set(decade, (totals.get(decade) ?? 0) + count)
   }
   return [...totals]
-    .sort(([a], [b]) => a - b)
+    .toSorted(([a], [b]) => a - b)
     .map(([decade, count]) => ({ decade, count }))
 }
 

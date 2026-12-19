@@ -29,7 +29,7 @@ export const mapMangaCharacters = (
 ): AnimeCharacter[] =>
   characters
     .map((character, index) => ({ character, index }))
-    .sort(
+    .toSorted(
       (a, b) =>
         roleRank(a.character.role) - roleRank(b.character.role) ||
         a.index - b.index
