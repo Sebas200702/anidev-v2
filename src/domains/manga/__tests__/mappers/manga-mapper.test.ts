@@ -38,6 +38,8 @@ describe('mapMangaCard', () => {
     const card = mapMangaCard(work())
     expect(card.malId).toBe(1)
     expect(card.title).toBe('Naruto')
+    expect(card.titleEnglish).toBe('Naruto')
+    expect(card.titleJapanese).toBe('ナルト')
     expect(card.type).toBe('manga')
     expect(card.status).toBe('Finished')
     expect(card.year).toBe(2002)
@@ -48,12 +50,21 @@ describe('mapMangaCard', () => {
 
   it('defaults missing status and year', () => {
     const card = mapMangaCard(
-      work({ status: null, year: null, score: null, chapters: null })
+      work({
+        status: null,
+        year: null,
+        score: null,
+        chapters: null,
+        titleEnglish: null,
+        titleJapanese: '',
+      })
     )
     expect(card.status).toBe('Unknown')
     expect(card.year).toBe(0)
     expect(card.score).toBeNull()
     expect(card.chapters).toBeNull()
+    expect(card.titleEnglish).toBeNull()
+    expect(card.titleJapanese).toBeNull()
   })
 })
 

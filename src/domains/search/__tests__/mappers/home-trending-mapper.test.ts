@@ -30,6 +30,7 @@ describe('home trending mappers', () => {
         malId: 21,
         title: 'Shingeki no Kyojin',
         titleEnglish: 'Attack on Titan',
+        titleJapanese: '進撃の巨人',
         season: 'fall',
         year: 2025,
         score: 8.5,
@@ -47,6 +48,8 @@ describe('home trending mappers', () => {
     )
 
     expect(entry).toMatchObject({
+      titleEnglish: 'Attack on Titan',
+      titleJapanese: '進撃の巨人',
       altTitle: 'Attack on Titan',
       href: '/anime/21/shingeki-no-kyojin',
       synopsis: 'Walls.',
@@ -66,10 +69,14 @@ describe('home trending mappers', () => {
     const entry = mapMangaEntry({
       malId: 2,
       title: 'Berserk',
+      titleEnglish: 'Berserk',
+      titleJapanese: 'ベルセルク',
       authors: ['Miura, Kentarou', 'Mori, Kouji'],
       chapters: 0,
     } as Rows.TrendingMangaRow)
 
+    expect(entry.titleEnglish).toBe('Berserk')
+    expect(entry.titleJapanese).toBe('ベルセルク')
     expect(fieldOf(entry).Author).toBe('Kentarou Miura & Kouji Mori')
     expect(fieldOf(entry).Chapters).toBeUndefined()
     expect(entry.href).toBe('/manga/2/berserk')

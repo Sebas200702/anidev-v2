@@ -17,9 +17,9 @@ import {
 describe('mangaListCache', () => {
   it('builds a stable key', () => {
     const key = mangaListCache.key({ page: 1, limit: 10 } as any)
-    expect(key).toBe('manga:list:v4:{"limit":10,"page":1}')
+    expect(key).toBe('manga:list:v5:{"limit":10,"page":1}')
     expect(mangaListItemsCache.key({ page: 1, limit: 10 } as any)).toBe(
-      'manga:list:v4:{"limit":10,"page":1}:items'
+      'manga:list:v5:{"limit":10,"page":1}:items'
     )
   })
 

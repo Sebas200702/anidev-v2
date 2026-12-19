@@ -15,11 +15,13 @@
  * @see {@link module:lib/db/schemas/auth-schema} for Drizzle table definitions
  */
 import { betterAuth } from 'better-auth'
+import { anonymous } from 'better-auth/plugins/anonymous'
 import { emailOTP } from 'better-auth/plugins/email-otp'
 import { env } from '@config/env'
 import { drizzleAdapter } from 'better-auth/adapters/drizzle'
 import { db } from '@db/client'
 import { account, session, user, verification } from '@db/schemas/auth-schema'
+import { linkAnonymousAccount } from '@lib/auth/link-anonymous'
 import { bootstrapSocialProfile } from '@lib/auth/social-profile'
 import { getSocialCredentials } from '@lib/auth/social-providers'
 
@@ -63,6 +65,10 @@ export const auth = betterAuth({
     },
   },
   plugins: [
+    // Visitors get a session on their first server-bound write; signing up or
+    // in moves their rows into the account. The plugin deletes the emptied
+    // anonymous user after the link (default kept: no expiry job exists).
+    anonymous({ onLinkAccount: (data) => linkAnonymousAccount(data) }),
     emailOTP({
       // Codes come from `createVerificationOTP`; `emailVerificationService`
       // sends them, so a failed delivery reaches the user.

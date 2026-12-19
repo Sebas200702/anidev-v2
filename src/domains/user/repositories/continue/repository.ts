@@ -42,6 +42,8 @@ export const continueRepository = {
         .select({
           animeId: latest.animeId,
           title: anime.title,
+          titleEnglish: anime.titleEnglish,
+          titleJapanese: anime.titleJapanese,
           episodeId: latest.episodeId,
           episodeNumber: latest.episodeNumber,
           episodeTitle: episode.title,
@@ -80,6 +82,8 @@ export const continueRepository = {
         .select({
           mangaId: mangaProgress.mangaId,
           title: manga.title,
+          titleEnglish: manga.titleEnglish,
+          titleJapanese: manga.titleJapanese,
           source: mangaProgress.source,
           chapterId: mangaProgress.chapterId,
           chapterNumber: mangaProgress.chapterNumber,

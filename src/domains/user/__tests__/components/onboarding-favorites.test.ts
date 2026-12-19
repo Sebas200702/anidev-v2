@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { groupKeys } from '@user/components/onboarding-favorites/helpers'
 import { searchFavorites } from '@user/components/onboarding-favorites/search'
@@ -38,5 +40,24 @@ describe('searchFavorites', () => {
   it('throws when the search fails', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false }))
     await expect(searchFavorites('anime', 'x', signal)).rejects.toThrow()
+  })
+})
+
+describe('FavoriteCard title language attributes', () => {
+  const favoriteCard = readFileSync(
+    resolve(
+      process.cwd(),
+      'src/domains/user/components/onboarding-favorites/favorite-card.astro'
+    ),
+    'utf8'
+  )
+
+  it('emits data-title-en and data-title-ja on the card title element', () => {
+    expect(favoriteCard).toMatch(
+      /data-card-title[\s\S]*?data-title-en=\{item\?\.titleEnglish \|\| undefined\}/
+    )
+    expect(favoriteCard).toMatch(
+      /data-card-title[\s\S]*?data-title-ja=\{item\?\.titleJapanese \|\| undefined\}/
+    )
   })
 })

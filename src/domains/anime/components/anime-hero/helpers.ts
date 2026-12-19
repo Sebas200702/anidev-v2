@@ -9,6 +9,22 @@ import {
 } from '@anime/components/anime-details/format'
 import type { AnimeDetails, AnimeFullDetails, AnimeTitle } from '@anime/types'
 
+const pickTitleVariant = (
+  titles: AnimeTitle[],
+  type: AnimeTitle['type']
+): string | undefined =>
+  titles.find((variant) => variant.type === type && variant.title.trim() !== '')
+    ?.title
+
+/**
+ * Picks the English title variant.
+ *
+ * @param titles - Title variants from the full DTO
+ * @returns The non-blank `english` title, or `undefined`
+ */
+export const pickEnglishTitle = (titles: AnimeTitle[]): string | undefined =>
+  pickTitleVariant(titles, 'english')
+
 /**
  * Picks the Japanese title variant.
  *
@@ -16,8 +32,7 @@ import type { AnimeDetails, AnimeFullDetails, AnimeTitle } from '@anime/types'
  * @returns The non-blank `japanese` title, or `undefined`
  */
 export const pickJapaneseTitle = (titles: AnimeTitle[]): string | undefined =>
-  titles.find(({ type, title }) => type === 'japanese' && title.trim() !== '')
-    ?.title
+  pickTitleVariant(titles, 'japanese')
 
 /**
  * Builds the hero kicker parts: type, season + year, status.

@@ -42,6 +42,7 @@ const studioTitleSql = sql`(SELECT string_agg(pt.title, ', ' ORDER BY pt.id)
  */
 export const animePickSql = (): SQL => sql`
   SELECT a.mal_id AS "malId", a.title, a.title_english AS "titleEnglish",
+    a.title_japanese AS "titleJapanese",
     a.type, a.episodes, a.season, a.year, ${studioTitleSql} AS studio,
     a.source, a.score, a.status, a.members, a.synopsis
   FROM anime a
@@ -58,6 +59,7 @@ export const animePickSql = (): SQL => sql`
  */
 export const mangaPickSql = (): SQL => sql`
   SELECT m.mal_id AS "malId", m.title, m.title_english AS "titleEnglish",
+    m.title_japanese AS "titleJapanese",
     m.type, m.serialization, m.year, m.chapters, m.volumes, m.score,
     m.status, m.members, m.synopsis,
     COALESCE((SELECT json_agg(au.name ORDER BY au.mal_id) FROM (

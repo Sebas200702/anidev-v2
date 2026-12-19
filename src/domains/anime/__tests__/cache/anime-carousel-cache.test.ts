@@ -23,10 +23,10 @@ const theme = { genreId: 22, years: { from: 2013, to: 2019 } }
 describe('animeCarouselCache', () => {
   it('keys a pool with the version and theme segment under the carousel prefix', () => {
     expect(animeCarouselCache.key(theme)).toBe(
-      'anime:carousel:pool:v2:g22:y2013-2019'
+      'anime:carousel:pool:v3:g22:y2013-2019'
     )
     expect(animeCarouselCache.key({})).toBe(
-      'anime:carousel:pool:v2:gany:yany-now'
+      'anime:carousel:pool:v3:gany:yany-now'
     )
   })
 

@@ -1,0 +1,1 @@
+export { importLocalService } from './service'

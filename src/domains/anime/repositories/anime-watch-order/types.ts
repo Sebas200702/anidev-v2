@@ -9,6 +9,7 @@ export type WatchOrderRow = {
   malId: number
   title: string
   titleEnglish: string | null
+  titleJapanese?: string | null
   type: string | null
   episodes: number | null
   status: string | null

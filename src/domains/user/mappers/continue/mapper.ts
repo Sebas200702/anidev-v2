@@ -25,6 +25,8 @@ export const mapContinueAnime = (row: ContinueAnimeRow): AnimeItem => ({
   kind: 'anime',
   animeId: row.animeId,
   title: row.title,
+  titleEnglish: row.titleEnglish ?? null,
+  titleJapanese: row.titleJapanese ?? null,
   posterUrl: buildMediaUrl({
     entity: 'anime',
     entity_id: row.animeId,
@@ -50,6 +52,8 @@ export const mapContinueManga = (row: ContinueMangaRow): MangaItem => ({
   kind: 'manga',
   mangaId: row.mangaId,
   title: row.title,
+  titleEnglish: row.titleEnglish ?? null,
+  titleJapanese: row.titleJapanese ?? null,
   coverUrl: buildMediaUrl({
     entity: 'manga',
     entity_id: row.mangaId,

@@ -15,6 +15,7 @@ const header = read(
 const banner = read(
   'src/domains/anime/components/anime-feature-banner/anime-feature-banner.astro'
 )
+const hero = read('src/domains/anime/components/anime-hero/anime-hero.astro')
 
 it('hides the logos and shows the text title only in text mode', () => {
   expect(css).toMatch(
@@ -34,4 +35,13 @@ it('marks the carousel logo and its text title', () => {
 it('marks the feature banner logo and gives it a text fallback', () => {
   expect(banner).toContain('data-title-logo')
   expect(banner).toContain('data-title-fallback')
+})
+
+it('marks the anime hero title variants and hides the Japanese subtitle in ja mode', () => {
+  expect(hero).toContain('data-title-en')
+  expect(hero).toContain('data-title-ja')
+  expect(hero).toContain('data-title-ja-subtitle')
+  expect(css).toMatch(
+    /:root\[data-title-lang="ja"\]\s+\[data-title-ja-subtitle\]\s*\{[^}]*display:\s*none/
+  )
 })

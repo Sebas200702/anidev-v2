@@ -7,12 +7,13 @@ import { describe, expect, it } from 'vitest'
 import { toQuickRows } from '@utils/search-rows'
 
 describe('toQuickRows — enriched titles', () => {
-  it('leads with the English title and the full broadcast facts', () => {
+  it('keeps Romaji as main title and carries English/Japanese titles with broadcast facts', () => {
     const [row] = toQuickRows('anime', [
       {
         malId: 52991,
         title: 'Sousou no Frieren',
         titleEnglish: "Frieren: Beyond Journey's End",
+        titleJapanese: '葬送のフリーレン',
         type: 'TV',
         year: 2023,
         season: 'fall',
@@ -24,7 +25,9 @@ describe('toQuickRows — enriched titles', () => {
       },
     ])
     expect(row).toMatchObject({
-      title: "Frieren: Beyond Journey's End",
+      title: 'Sousou no Frieren',
+      titleEnglish: "Frieren: Beyond Journey's End",
+      titleJapanese: '葬送のフリーレン',
       subtitle: 'Sousou no Frieren',
       meta: 'TV · FALL 2023 · 28 EP · MADHOUSE',
       score: '9.24',
@@ -32,12 +35,13 @@ describe('toQuickRows — enriched titles', () => {
     })
   })
 
-  it('adds volumes and serialization to manga', () => {
+  it('adds volumes, serialization and alternate titles to manga', () => {
     const [row] = toQuickRows('manga', [
       {
         malId: 126287,
         title: 'Sousou no Frieren',
         titleEnglish: "Frieren: Beyond Journey's End",
+        titleJapanese: '葬送のフリーレン',
         type: 'manga',
         year: 2020,
         chapters: 147,
@@ -46,6 +50,9 @@ describe('toQuickRows — enriched titles', () => {
       },
     ])
     expect(row).toMatchObject({
+      title: 'Sousou no Frieren',
+      titleEnglish: "Frieren: Beyond Journey's End",
+      titleJapanese: '葬送のフリーレン',
       subtitle: 'Sousou no Frieren · Shounen Sunday',
       meta: 'MANGA · 2020 · 147 CH · 15 VOL',
     })

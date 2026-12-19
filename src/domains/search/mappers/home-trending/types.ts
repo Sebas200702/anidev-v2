@@ -39,6 +39,8 @@ export interface TrendingField {
 export interface TrendingEntry {
   kind: TrendingKind
   title: string
+  titleEnglish?: string | null
+  titleJapanese?: string | null
   /** Second line: English title, native name or best-known works. */
   altTitle?: string
   /** Japanese name drawn in the character illustration. */

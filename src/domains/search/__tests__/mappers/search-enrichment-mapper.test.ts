@@ -18,6 +18,7 @@ describe('merge*Card', () => {
     const row = {
       malId: 1,
       titleEnglish: 'Frieren',
+      titleJapanese: '葬送のフリーレン',
       season: 'fall',
       episodes: 28,
       rank: 1,
@@ -28,6 +29,7 @@ describe('merge*Card', () => {
       malId: 1,
       title: 'X',
       titleEnglish: null,
+      titleJapanese: null,
       season: null,
       episodes: null,
       rank: null,
@@ -37,9 +39,25 @@ describe('merge*Card', () => {
 
   it('adds manga fields', () => {
     const card = { malId: 2 } as never
+    expect(
+      mergeMangaCard(card, {
+        malId: 2,
+        titleEnglish: 'Berserk',
+        titleJapanese: 'ベルセルク',
+        volumes: 42,
+        serialization: 'Young Animal',
+      })
+    ).toEqual({
+      malId: 2,
+      titleEnglish: 'Berserk',
+      titleJapanese: 'ベルセルク',
+      volumes: 42,
+      serialization: 'Young Animal',
+    })
     expect(mergeMangaCard(card, undefined)).toEqual({
       malId: 2,
       titleEnglish: null,
+      titleJapanese: null,
       volumes: null,
       serialization: null,
     })

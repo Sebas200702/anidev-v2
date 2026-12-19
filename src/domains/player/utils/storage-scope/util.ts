@@ -16,6 +16,7 @@ import {
   PROGRESS_STORAGE_PREFIX,
 } from '@player/engines/manga/constants'
 import { readCachedShell } from '@utils/client-session'
+import { isRealUser } from '@utils/client-session/real-user'
 
 const USER_SCOPE = 'user'
 const GUEST_SCOPE = 'guest'
@@ -27,10 +28,16 @@ export const scopedStorageKey = (
 ): string =>
   userId ? `${base}:${USER_SCOPE}:${userId}` : `${base}:${GUEST_SCOPE}`
 
-/** Id of the account on this device right now, or `null` for a guest. */
+/**
+ * Id of the account on this device right now, or `null` for a guest. An
+ * anonymous session is still a guest here: its device-local data stays under
+ * `:guest` (the server copy is a separate upload), so nothing is orphaned
+ * when the person later signs up.
+ */
 export const currentUserId = (): string | null => {
   try {
-    return readCachedShell()?.user.id ?? null
+    const user = readCachedShell()?.user
+    return user && isRealUser(user) ? user.id : null
   } catch {
     return null
   }

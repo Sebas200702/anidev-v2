@@ -60,12 +60,16 @@ export const mapPersonVoice = ({
     imageUrl: characterImageUrl(characterId),
   },
   language,
-  anime: (anime ?? []).map(({ malId, title, role }) => ({
-    malId,
-    title,
-    role: normalizeCastRole(role),
-    imageUrl: workImageUrl('anime', malId),
-  })),
+  anime: (anime ?? []).map(
+    ({ malId, title, titleEnglish, titleJapanese, role }) => ({
+      malId,
+      title,
+      titleEnglish: titleEnglish ?? null,
+      titleJapanese: titleJapanese ?? null,
+      role: normalizeCastRole(role),
+      imageUrl: workImageUrl('anime', malId),
+    })
+  ),
 })
 
 /** Maps a staff credit (one work, every position). */
@@ -73,6 +77,8 @@ export const mapPersonCredit = ({
   medium,
   malId,
   title,
+  titleEnglish,
+  titleJapanese,
   year,
   score,
   positions,
@@ -80,6 +86,8 @@ export const mapPersonCredit = ({
   medium,
   malId,
   title,
+  titleEnglish: titleEnglish ?? null,
+  titleJapanese: titleJapanese ?? null,
   year,
   score,
   positions,

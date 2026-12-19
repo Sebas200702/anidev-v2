@@ -46,7 +46,7 @@ const ROWS: Row[] = (
       'animeCarouselCache',
       '@anime/cache/anime-carousel/cache',
       [{ genreId: 7, years: { from: 2000, to: 2010 } }],
-      'anime:carousel:pool:v2:g7:y2000-2010',
+      'anime:carousel:pool:v3:g7:y2000-2010',
       86400,
     ],
     [
@@ -74,7 +74,7 @@ const ROWS: Row[] = (
       'animeFeatureCache',
       '@anime/cache/anime-feature/cache',
       ['trending', { genreId: 7 }],
-      'anime:carousel:feature:v3:trending:g7:yany-now',
+      'anime:carousel:feature:v4:trending:g7:yany-now',
       86400,
     ],
     [
@@ -165,21 +165,21 @@ const ROWS: Row[] = (
       'mangaRelatedCache',
       '@manga/cache/manga-detail/cache',
       [5],
-      'manga:related:v2:5',
+      'manga:related:v3:5',
       3600,
     ],
     [
       'mangaListCache',
       '@manga/cache/manga-list/cache',
       [{ page: 2 }],
-      'manga:list:v4:{"page":2}',
+      'manga:list:v5:{"page":2}',
       3600,
     ],
     [
       'mangaListItemsCache',
       '@manga/cache/manga-list/cache',
       [{ page: 2 }],
-      'manga:list:v4:{"page":2}:items',
+      'manga:list:v5:{"page":2}:items',
       86400,
     ],
     [
@@ -278,7 +278,7 @@ const ROWS: Row[] = (
       'homeTrendingCache',
       '@search/cache/home-trending/cache',
       [],
-      'search:home-trending:v3',
+      'search:home-trending:v4',
       86400,
     ],
     [

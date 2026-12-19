@@ -30,12 +30,13 @@ const roleRank = castRoleRankSql(alias('role'))
  * work keeps its most important role.
  */
 const appearancesSql = (malId: number) => sql`
-  SELECT DISTINCT ON (medium, "malId") medium, "malId", title, role FROM (
-    SELECT 'anime' AS medium, a.mal_id AS "malId", a.title, ac.role
+  SELECT DISTINCT ON (medium, "malId") medium, "malId", title, "titleEnglish", "titleJapanese", role FROM (
+    SELECT 'anime' AS medium, a.mal_id AS "malId", a.title,
+      a.title_english AS "titleEnglish", a.title_japanese AS "titleJapanese", ac.role
     FROM anime_character ac JOIN anime a ON a.mal_id = ac.anime_id
     WHERE ac.character_id = ${malId} AND ${safeAnime}
     UNION ALL
-    SELECT 'manga', m.mal_id, m.title, mc.role
+    SELECT 'manga', m.mal_id, m.title, m.title_english, m.title_japanese, mc.role
     FROM manga_character mc JOIN manga m ON m.mal_id = mc.manga_id
     WHERE mc.character_id = ${malId} AND ${safeManga}
   ) credits

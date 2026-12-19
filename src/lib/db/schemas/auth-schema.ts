@@ -22,6 +22,7 @@ import { pgTable, text, boolean, timestamp, index } from 'drizzle-orm/pg-core'
  * - `id` — Text primary key (Better Auth generated).
  * - `email` — Unique login identifier; required.
  * - `emailVerified` — Boolean gate for verified-only flows.
+ * - `isAnonymous` — Visitor session created by the `anonymous` plugin; not an account.
  * - `createdAt` / `updatedAt` — Millisecond timestamps, auto-maintained.
  *
  * @see {@link session} for active login sessions
@@ -33,6 +34,9 @@ export const user = pgTable('user', {
   email: text('email').notNull().unique(),
   emailVerified: boolean('email_verified').default(false).notNull(),
   image: text('image'),
+  // Better Auth `anonymous` plugin: `true` for visitor sessions, which move
+  // into a real account on sign-up or sign-in. Nullable, as the plugin expects.
+  isAnonymous: boolean('is_anonymous').default(false),
   createdAt: timestamp('created_at', { withTimezone: true })
     .default(sql`now()`)
     .notNull(),

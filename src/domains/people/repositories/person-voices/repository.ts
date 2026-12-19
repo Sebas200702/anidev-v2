@@ -41,12 +41,18 @@ export const voicedCharactersSql = (malId: number, language?: string): SQL => {
  * Up to {@link VOICE_ROLE_ANIME_LIMIT} `safe` anime of a character, most
  * members first, each with the character's most important role in it.
  */
-const characterAnimeSql = sql`(SELECT json_agg(json_build_object('malId', t.mal_id, 'title', t.title, 'role', t.role))
-  FROM (SELECT a.mal_id, a.title, a.members,
+const characterAnimeSql = sql`(SELECT json_agg(json_build_object(
+    'malId', t.mal_id,
+    'title', t.title,
+    'titleEnglish', t.title_english,
+    'titleJapanese', t.title_japanese,
+    'role', t.role
+  ))
+  FROM (SELECT a.mal_id, a.title, a.title_english, a.title_japanese, a.members,
       (array_agg(ac.role ORDER BY ${castRoleRankSql(alias('ac.role'))}))[1] AS role
     FROM anime_character ac JOIN anime a ON a.mal_id = ac.anime_id
     WHERE ac.character_id = v.character_id AND ${safeAnime}
-    GROUP BY a.mal_id, a.title, a.members
+    GROUP BY a.mal_id, a.title, a.title_english, a.title_japanese, a.members
     ORDER BY a.members DESC NULLS LAST, a.mal_id LIMIT ${VOICE_ROLE_ANIME_LIMIT}) t)`
 
 /** Repository of a person's voice roles. */

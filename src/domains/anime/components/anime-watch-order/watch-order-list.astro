@@ -59,6 +59,8 @@ const { entries } = Astro.props as Props
           </span>
           <span class="flex min-w-0 flex-col gap-1">
             <span
+              data-title-en={entry.titleEnglish || undefined}
+              data-title-ja={entry.titleJapanese || undefined}
               class:list={[
                 'text-sm leading-snug',
                 entry.isCurrent

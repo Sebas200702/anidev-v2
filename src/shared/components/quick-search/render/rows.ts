@@ -7,6 +7,7 @@
  * their store links and play button beside the link so they never trigger
  * navigation. Section labels are `role=presentation`.
  */
+import { applyCardTitles } from '@anime/components/anime-card/titles'
 import { getOptions, make, type QuickSearchParts } from '../dom'
 import {
   makeIcon,
@@ -62,13 +63,14 @@ const makeText = (row: QuickSearchRow) => {
       )
     )
   }
-  head.append(
-    make(
-      'span',
-      'font-heading text-on-surface truncate text-base font-bold',
-      row.title
-    )
+  const titleEl = make(
+    'span',
+    'font-heading text-on-surface truncate text-base font-bold',
+    row.title
   )
+  if (row.titleEnglish) titleEl.dataset.titleEn = row.titleEnglish
+  if (row.titleJapanese) titleEl.dataset.titleJa = row.titleJapanese
+  head.append(titleEl)
   text.append(head)
   if (row.subtitle)
     text.append(
@@ -132,6 +134,7 @@ export const renderGroups = (
       ...group.rows.map(makeOption),
     ])
   )
+  applyCardTitles(parts.results)
   if (!groups.length) renderPreview(parts, undefined)
 }
 

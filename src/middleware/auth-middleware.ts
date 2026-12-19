@@ -18,7 +18,15 @@ import { defineMiddleware } from 'astro:middleware'
 import type { MiddlewareHandler } from 'astro'
 import { isPublicRoute } from '@config/public-routes'
 import { resolveAuthActor } from '@auth/middleware'
+import { isRealUser } from '@auth/utils/is-real-user'
 import {
+  createAccountOnlyResponse,
+  createMalformedPathResponse,
+  isAccountOnlyRoute,
+  normalizeRoutePath,
+} from '@middleware/anonymous-gate'
+import {
+  ANONYMOUS_SIGN_IN_PATH,
   createRateLimitedResponse,
   enforceRateLimit,
   getClientIp,
@@ -104,16 +112,26 @@ const handleRequest: MiddlewareHandler = async (context, next) => {
     if (!(response instanceof Response) || isCacheableHtml) return response
     const secure = context.url.protocol === 'https:'
     const setsNewSession = setsSessionCookie(response.headers)
+    // The hint means "has an account": the anonymous endpoint's session is a
+    // visitor, so it gets none (a later sign-in sets it).
+    if (setsNewSession && pathname.startsWith(ANONYMOUS_SIGN_IN_PATH)) {
+      return response
+    }
     if (setsNewSession) {
       return appendSetCookie(response, buildSessionHintCookie(true, secure))
     }
     if (clearsSessionCookie(response.headers)) {
       return appendSetCookie(response, buildSessionHintCookie(false, secure))
     }
-    if (context.locals.user && !hasHint) {
+    if (isRealUser(context.locals.user) && !hasHint) {
       return appendSetCookie(response, buildSessionHintCookie(true, secure))
     }
-    if (hasHint && authChecked && !isSessionFree && !context.locals.user) {
+    if (
+      hasHint &&
+      authChecked &&
+      !isSessionFree &&
+      !isRealUser(context.locals.user)
+    ) {
       return appendSetCookie(response, buildSessionHintCookie(false, secure))
     }
     return response
@@ -180,7 +198,16 @@ const handleRequest: MiddlewareHandler = async (context, next) => {
   if (!actor.user && !isPublicRoute(pathname)) {
     clearSession(context.locals)
   }
-  if (actor.user && !pathname.startsWith('/api/')) {
+  if (actor.user && !isRealUser(actor.user)) {
+    if (normalizeRoutePath(pathname) === null) {
+      return finish(createMalformedPathResponse())
+    }
+    if (isAccountOnlyRoute(pathname, context.request.method)) {
+      return finish(createAccountOnlyResponse())
+    }
+  }
+  // Anonymous sessions keep their preferences on the device: no look lookup.
+  if (actor.user && isRealUser(actor.user) && !pathname.startsWith('/api/')) {
     const look = await userAppearanceService.getLook(actor.user.id)
     context.locals.themeCss = look.themeCss
     context.locals.themeMode = look.themeMode

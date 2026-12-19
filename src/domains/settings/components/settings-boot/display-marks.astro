@@ -12,14 +12,7 @@
  * second language, and Romaji is what is left. A stored language the page
  * does not offer any more (an old `auto`, Arabic) is forgotten.
  */
-import { LANGUAGE_TAGS } from '@settings/utils/languages'
-import { SETTINGS_KEYS } from '@settings/constants'
-
-const names = {
-  languages: LANGUAGE_TAGS,
-  fallbacks: ['en', 'es', 'ja', 'ask'],
-  playerKey: SETTINGS_KEYS.player,
-}
+import { DISPLAY_MARKS_NAMES as names } from './boot-names'
 ---
 
 <script is:inline define:vars={{ names }}>

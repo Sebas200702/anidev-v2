@@ -108,7 +108,12 @@ const { context, entity } = mapChapterPageBlocks({
 })
 const crumbs = [
   { label: 'Manga', href: '/search/manga' },
-  { label: title, href: entity?.href },
+  {
+    label: title,
+    href: entity?.href,
+    titleEnglish: entity?.titleEnglish,
+    titleJapanese: entity?.titleJapanese,
+  },
   { label: `Chapter ${chapter.number}` },
 ]
 ---

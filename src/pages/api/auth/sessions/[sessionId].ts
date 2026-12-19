@@ -8,7 +8,7 @@
  */
 import { sessionIdSchema } from '@auth/schemas'
 import { accountSecurityService } from '@auth/services/account-security'
-import { requireAuthSession } from '@auth/utils'
+import { requireRealUser } from '@auth/utils'
 import { withErrorHandling } from '@http/with-error-handling'
 import { withZodValidation } from '@http/with-validation'
 import type { APIContext, APIRoute } from 'astro'
@@ -20,7 +20,7 @@ export const DELETE: APIRoute = withZodValidation(sessionIdSchema)(
       request,
       validated,
     }: APIContext & { validated: { params: { sessionId: string } } }) => {
-      requireAuthSession(locals)
+      requireRealUser(locals)
       await accountSecurityService.closeSession(
         request.headers,
         validated.params.sessionId

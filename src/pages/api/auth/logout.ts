@@ -19,6 +19,7 @@
 import type { APIRoute } from 'astro'
 import { withErrorHandling } from '@http/with-error-handling'
 import { sessionService } from '@auth/services'
+import { isRealUser } from '@auth/utils/is-real-user'
 import { AuthError } from '@shared/errors/app-error'
 import { ErrorCodes } from '@shared/errors/codes'
 
@@ -46,7 +47,7 @@ import { ErrorCodes } from '@shared/errors/codes'
  *
  * | Status | Code | When |
  * |--------|------|------|
- * | 401 | `AUTH_REQUIRED` | No valid session to sign out, or Better Auth auth failure |
+ * | 401 | `AUTH_REQUIRED` | No valid session to sign out, an anonymous (guest) session, or Better Auth auth failure |
  * | 401 | `AUTH_INVALID_TOKEN` | Session token is invalid |
  * | 401 | `AUTH_SESSION_EXPIRED` | Session has already expired |
  * | 403 | `AUTH_FORBIDDEN` | Better Auth rejects the sign-out request |
@@ -71,7 +72,8 @@ import { ErrorCodes } from '@shared/errors/codes'
  */
 export const POST: APIRoute = withErrorHandling(async ({ request }) => {
   const { data: session } = await sessionService.getSession(request.headers)
-  if (!session) {
+  // Guests link to an account instead of logging out; the UI never offers it.
+  if (!session || !isRealUser(session.user)) {
     throw new AuthError(ErrorCodes.AUTH_REQUIRED, 'Authentication required')
   }
 

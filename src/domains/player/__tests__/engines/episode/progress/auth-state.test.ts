@@ -110,3 +110,36 @@ describe('canSyncProgress', () => {
     expect(canSyncProgress()).toBe(false)
   })
 })
+
+describe('canUploadProgress', () => {
+  beforeEach(() => {
+    resetAuthState()
+    const data = new Map<string, string>()
+    vi.stubGlobal('localStorage', {
+      getItem: (key: string) => data.get(key) ?? null,
+      setItem: (key: string, value: string) => void data.set(key, value),
+    })
+    readCachedShell.mockReset()
+    readCachedShell.mockReturnValue(null)
+  })
+  afterEach(() => vi.unstubAllGlobals())
+
+  it('is on for a visitor: the first write creates the guest session', async () => {
+    const { canUploadProgress } = await import(
+      '@player/engines/episode/progress/auth-state'
+    )
+    renderDock('false')
+    expect(canUploadProgress()).toBe(true)
+  })
+
+  it('is off after a 401 latch or when the sync switch is off', async () => {
+    const { canUploadProgress } = await import(
+      '@player/engines/episode/progress/auth-state'
+    )
+    localStorage.setItem('anidev:settings-sync', 'off')
+    expect(canUploadProgress()).toBe(false)
+    localStorage.setItem('anidev:settings-sync', 'on')
+    markUnauthorized()
+    expect(canUploadProgress()).toBe(false)
+  })
+})

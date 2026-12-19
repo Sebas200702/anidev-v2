@@ -57,10 +57,12 @@ export const mapAnimeEntry = (
   row: TrendingAnimeRow,
   media: MediaAsset[]
 ): TrendingEntry => {
-  const { malId, title, titleEnglish } = row
+  const { malId, title, titleEnglish, titleJapanese } = row
   return {
     kind: 'anime',
     title,
+    titleEnglish: titleEnglish || null,
+    titleJapanese: titleJapanese || null,
     altTitle: getEnglishAltTitle(title, titleEnglish),
     href: buildCatalogHref('anime', malId, title),
     imageUrl: buildAnimePosterUrl(malId, 'large'),
@@ -86,10 +88,12 @@ export const mapAnimeEntry = (
 
 /** The manga pick; links its detail page. */
 export const mapMangaEntry = (row: TrendingMangaRow): TrendingEntry => {
-  const { malId, title, titleEnglish } = row
+  const { malId, title, titleEnglish, titleJapanese } = row
   return {
     kind: 'manga',
     title,
+    titleEnglish: titleEnglish || null,
+    titleJapanese: titleJapanese || null,
     altTitle: getEnglishAltTitle(title, titleEnglish),
     href: buildCatalogHref('manga', malId, title),
     imageUrl: buildMangaCoverUrl(malId, 'large'),

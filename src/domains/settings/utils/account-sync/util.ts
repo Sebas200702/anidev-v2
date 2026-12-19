@@ -16,6 +16,8 @@ import {
 } from '@settings/constants'
 import type { AccountSettings } from '@settings/schemas'
 import { readGroup } from '@settings/utils/settings-store'
+import { readCachedShell } from '@utils/client-session'
+import { isRealUser } from '@utils/client-session/real-user'
 import { isAccountSyncOn } from '@settings/utils/sync-mode'
 
 const DEBOUNCE_MS = 1500
@@ -27,6 +29,9 @@ interface Account {
 }
 
 const getAccount = (): Account | undefined => {
+  // Preferences of a guest session stay on the device and never sync.
+  const shellUser = readCachedShell()?.user
+  if (shellUser && !isRealUser(shellUser)) return undefined
   const element = document.getElementById(ACCOUNT_ELEMENT_ID)
   return element
     ? (JSON.parse(element.textContent ?? 'null') ?? undefined)

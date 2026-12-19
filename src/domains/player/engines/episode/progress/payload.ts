@@ -6,6 +6,8 @@
  *
  * @module domains/player/engines/episode/progress/payload
  */
+import { withSessionRecovery } from '@utils/ensure-session'
+
 export const WATCH_PROGRESS_ENDPOINT = '/api/user/watch-progress'
 export const WATCH_PROGRESS_INTERVAL_MS = 15_000
 
@@ -76,12 +78,14 @@ export async function saveWatchProgress(
   fetchImpl: FetchLike = fetch
 ): Promise<WatchProgressSaveResult> {
   try {
-    const response = await fetchImpl(WATCH_PROGRESS_ENDPOINT, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      credentials: 'same-origin',
-      body: JSON.stringify(payload),
-    })
+    const response = await withSessionRecovery(() =>
+      fetchImpl(WATCH_PROGRESS_ENDPOINT, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'same-origin',
+        body: JSON.stringify(payload),
+      })
+    )
 
     if (response.status === 401 || response.status === 403) {
       return { ok: false, status: response.status, ignored: true }

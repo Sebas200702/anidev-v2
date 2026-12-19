@@ -75,6 +75,8 @@ const genres = Array.isArray(item.genres) ? item.genres : []
   </div>
   <h4
     data-title-text
+    data-title-en={item.titleEnglish || undefined}
+    data-title-ja={item.titleJapanese || undefined}
     class="font-heading text-base font-bold md:text-lg"
   >
     {item.title}

@@ -9,6 +9,8 @@
  * the text in the browser.
  */
 
+import { ANIME_TAB_SWAPPED_EVENT } from '@anime/utils/anime-detail-tab'
+
 export type TitleLang = 'romaji' | 'en' | 'ja'
 
 interface Titles {
@@ -53,4 +55,5 @@ export const watchCardTitles = () => {
   isWatching = true
   document.addEventListener('astro:page-load', () => applyCardTitles())
   document.addEventListener('settings:applied', () => applyCardTitles())
+  document.addEventListener(ANIME_TAB_SWAPPED_EVENT, () => applyCardTitles())
 }

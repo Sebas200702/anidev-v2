@@ -56,7 +56,10 @@ const isSide = branch.kind === 'side-story'
     >
       {getBranchKindLabel(branch.kind)} · {getWatchOrderMeta(branch)}
     </span>
-    <span class="text-on-surface-muted text-sm leading-snug">
+    <span
+      data-title-en={branch.titleEnglish || undefined}
+      class="text-on-surface-muted text-sm leading-snug"
+    >
       {branch.title}
     </span>
   </span>

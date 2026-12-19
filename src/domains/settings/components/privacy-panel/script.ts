@@ -17,6 +17,7 @@ import { announce } from '@settings/components/settings-page/script'
 import { ACCOUNT_ELEMENT_ID } from '@settings/constants'
 import { confirmPress } from '@settings/utils/confirm-button'
 import { removeStored } from '@settings/utils/stored-keys'
+import { readCachedShell } from '@utils/client-session'
 
 const clearStored = async (url: string) => {
   const response = await fetch(url, { method: 'DELETE' })
@@ -24,8 +25,11 @@ const clearStored = async (url: string) => {
 }
 
 const clearEpisodes = async () => {
-  const isSignedIn = document.getElementById(ACCOUNT_ELEMENT_ID) !== null
-  if (isSignedIn) await clearStored('/api/user/watch-progress')
+  // A guest session keeps its progress on the server too.
+  const hasServerSession =
+    document.getElementById(ACCOUNT_ELEMENT_ID) !== null ||
+    readCachedShell()?.user != null
+  if (hasServerSession) await clearStored('/api/user/watch-progress')
   // Only this account's history (and the unowned legacy copy), never another's.
   localStorage.removeItem(currentScopedKey(LOCAL_PROGRESS_KEY))
   localStorage.removeItem(LOCAL_PROGRESS_KEY)

@@ -53,6 +53,7 @@ export const animeWatchOrderRepository = {
           a.mal_id AS "malId",
           a.title AS "title",
           a.title_english AS "titleEnglish",
+          a.title_japanese AS "titleJapanese",
           a.type AS "type",
           a.episodes AS "episodes",
           a.status AS "status",

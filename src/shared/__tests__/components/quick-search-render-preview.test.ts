@@ -51,6 +51,7 @@ const matches = vi.fn(() => true)
 
 beforeEach(() => {
   vi.clearAllMocks()
+  delete document.documentElement.dataset.titleLang
   matches.mockReturnValue(true)
   vi.mocked(getCachedPreview).mockReturnValue(undefined)
   vi.stubGlobal('matchMedia', () => ({ matches: matches() }))
@@ -125,5 +126,23 @@ describe('renderPreview', () => {
     panel.replaceChildren()
     renderPreview(parts, row)
     expect(panel.dataset.type).toBe('anime')
+  })
+
+  it('sets title language attributes and swaps preview title to active preference', () => {
+    const localized: QuickSearchRow = {
+      ...row,
+      title: 'Sousou no Frieren',
+      titleEnglish: "Frieren: Beyond Journey's End",
+    }
+    document.documentElement.dataset.titleLang = 'ja'
+    vi.mocked(getCachedPreview).mockReturnValue({
+      ...preview,
+      titleJapanese: '葬送のフリーレン',
+    })
+    renderPreview(parts, localized)
+    const titleEl = body().querySelector<HTMLElement>('[data-title-en]')
+    expect(titleEl?.dataset.titleEn).toBe("Frieren: Beyond Journey's End")
+    expect(titleEl?.dataset.titleJa).toBe('葬送のフリーレン')
+    expect(titleEl?.textContent).toBe('葬送のフリーレン')
   })
 })

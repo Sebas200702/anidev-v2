@@ -136,7 +136,7 @@ describe('personService cache wiring', () => {
       cache.withStaleCache,
       cache,
       {
-        key: 'people:person:voices:v2:{"language":"English","limit":20,"malId":5,"page":1}',
+        key: 'people:person:voices:v3:{"language":"English","limit":20,"malId":5,"page":1}',
         ttlSeconds: CacheTtl.Medium,
         staleTtlSeconds: CacheTtl.Stale,
       },

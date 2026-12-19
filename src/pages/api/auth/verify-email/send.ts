@@ -9,9 +9,11 @@
 import type { APIRoute } from 'astro'
 import { emailVerificationService } from '@auth/services/email-verification'
 import { withErrorHandling } from '@http/with-error-handling'
+import { requireRealUser } from '@auth/utils'
 import { authRequired } from '@shared/errors/auth-errors'
 
 export const POST: APIRoute = withErrorHandling(async ({ locals }) => {
+  requireRealUser(locals)
   if (!locals.user) throw authRequired({ route: 'verify-email' })
   const retryAfter = await emailVerificationService.send(locals.user)
   return { data: { retryAfter }, status: 200, meta: {} }

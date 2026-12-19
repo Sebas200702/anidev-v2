@@ -53,6 +53,8 @@ export const characterAppearanceSchema = z.object({
   medium: z.enum(PEOPLE_MEDIA),
   malId: z.number(),
   title: z.string(),
+  titleEnglish: z.string().nullable().optional(),
+  titleJapanese: z.string().nullable().optional(),
   role: z.enum(CAST_ROLES),
   imageUrl: mediaUrlSchema,
 })

@@ -57,6 +57,7 @@ let parts: QuickSearchParts
 
 beforeEach(() => {
   vi.mocked(renderPreview).mockClear()
+  delete document.documentElement.dataset.titleLang
   document.body.innerHTML = '<input /><ul></ul>'
   parts = {
     input: document.querySelector('input'),
@@ -121,6 +122,27 @@ describe('renderGroups', () => {
     renderGroups(parts, [])
     expect(parts.results.children).toHaveLength(0)
     expect(renderPreview).toHaveBeenCalledWith(parts, undefined)
+  })
+
+  it('sets title language attributes and swaps row titles to the active preference', () => {
+    const localized: QuickSearchRow = {
+      ...anime,
+      title: 'Sousou no Frieren',
+      titleEnglish: "Frieren: Beyond Journey's End",
+      titleJapanese: '葬送のフリーレン',
+    }
+    document.documentElement.dataset.titleLang = 'en'
+    renderGroups(parts, [{ type: 'anime', label: '', rows: [localized] }])
+    const titleEl = parts.results.querySelector<HTMLElement>('[data-title-en]')
+    expect(titleEl?.dataset.titleEn).toBe("Frieren: Beyond Journey's End")
+    expect(titleEl?.dataset.titleJa).toBe('葬送のフリーレン')
+    expect(titleEl?.textContent).toBe("Frieren: Beyond Journey's End")
+
+    document.documentElement.dataset.titleLang = 'ja'
+    renderGroups(parts, [{ type: 'anime', label: '', rows: [localized] }])
+    expect(
+      parts.results.querySelector<HTMLElement>('[data-title-ja]')?.textContent
+    ).toBe('葬送のフリーレン')
   })
 })
 

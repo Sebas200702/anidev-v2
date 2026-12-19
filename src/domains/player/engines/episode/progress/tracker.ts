@@ -3,6 +3,7 @@
  *
  * @module domains/player/engines/episode/progress/tracker
  */
+import { ensureSession } from '@utils/ensure-session'
 import { markUnauthorized } from './auth-state'
 import {
   buildWatchProgressPayload,
@@ -67,6 +68,10 @@ export function createProgressTracker(
       if (timestamp - lastSavedAt < intervalMs) return
       if (payload.progressSeconds === lastSavedSeconds) return
     }
+
+    // A visitor's first write creates their guest session; a refusal keeps
+    // the progress local-only and is not retried in a loop (ensureSession).
+    if (!(await ensureSession())) return
 
     lastSavedAt = timestamp
     lastSavedSeconds = payload.progressSeconds

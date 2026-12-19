@@ -13,6 +13,7 @@ export type TrendingAnimeRow = {
   malId: number
   title: string
   titleEnglish: string | null
+  titleJapanese: string | null
   type: string | null
   episodes: number | null
   season: string | null
@@ -29,6 +30,7 @@ export type TrendingMangaRow = {
   malId: number
   title: string
   titleEnglish: string | null
+  titleJapanese: string | null
   type: string | null
   authors: string[]
   serialization: string | null

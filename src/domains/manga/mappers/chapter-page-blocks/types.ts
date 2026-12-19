@@ -44,6 +44,8 @@ export interface ChapterContextBlock {
 export interface MangaEntityBlock {
   kind: 'manga'
   title: string
+  titleEnglish?: string | null
+  titleJapanese?: string | null
   href: string
   altTitle?: string
   imageUrl?: string

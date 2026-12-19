@@ -7,6 +7,11 @@ import {
 } from '@settings/utils/new-playlist'
 import { describe, expect, it, vi } from 'vitest'
 
+vi.mock('@utils/ensure-session', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@utils/ensure-session')>()),
+  ensureSession: async () => true,
+}))
+
 describe('readPlaylistVisibility', () => {
   it.each(['private', 'unlisted', 'published'])('keeps %s', (value) => {
     expect(readPlaylistVisibility(() => value)).toBe(value)
@@ -35,6 +40,34 @@ describe('createPlaylist', () => {
       visibility: 'unlisted',
     })
     expect(result).toEqual({ ok: true, id: 7 })
+  })
+
+  it('ensures a session first and does not call the API without one', async () => {
+    const order: string[] = []
+    const fetcher = vi.fn(async () => {
+      order.push('post')
+      return {
+        status: 201,
+        json: async () => ({ data: { id: 1 } }),
+      } as unknown as Response
+    })
+    const ensure = vi.fn(async () => {
+      order.push('ensure')
+      return true
+    })
+    await createPlaylist('A', { fetcher, ensure, read: () => 'private' })
+    expect(order).toEqual(['ensure', 'post'])
+
+    const refused = await createPlaylist('A', {
+      fetcher,
+      ensure: async () => false,
+      read: () => 'private',
+    })
+    expect(fetcher).toHaveBeenCalledTimes(1)
+    expect(refused).toEqual({
+      ok: false,
+      message: 'Could not create the playlist. Try again.',
+    })
   })
 
   it('says why it failed', async () => {

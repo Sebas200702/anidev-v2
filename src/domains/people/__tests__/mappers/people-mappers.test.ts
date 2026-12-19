@@ -65,12 +65,16 @@ describe('character mappers', () => {
         medium: 'manga',
         malId: 9,
         title: 'X',
+        titleEnglish: 'X English',
+        titleJapanese: 'エックス',
         role: 'MAIN',
       })
     ).toEqual({
       medium: 'manga',
       malId: 9,
       title: 'X',
+      titleEnglish: 'X English',
+      titleJapanese: 'エックス',
       role: 'Main',
       imageUrl: 'https://cdn.test/manga/9',
     })
@@ -108,16 +112,55 @@ describe('person mappers', () => {
     expect(voice.character.imageUrl).toBe('https://cdn.test/character/7')
   })
 
-  it('maps a credit with every position', () => {
+  it('forwards anime title variants on voice roles', () => {
+    const voice = mapPersonVoice({
+      characterId: 7,
+      characterName: 'Guts',
+      language: 'Japanese',
+      anime: [
+        {
+          malId: 33,
+          title: 'Kenpuu Denki Berserk',
+          titleEnglish: 'Berserk',
+          titleJapanese: '剣風伝奇ベルセルク',
+          role: 'MAIN',
+        },
+      ],
+    })
+    expect(voice.anime).toEqual([
+      {
+        malId: 33,
+        title: 'Kenpuu Denki Berserk',
+        titleEnglish: 'Berserk',
+        titleJapanese: '剣風伝奇ベルセルク',
+        role: 'Main',
+        imageUrl: 'https://cdn.test/anime/33',
+      },
+    ])
+  })
+
+  it('maps a credit with every position and title variants', () => {
     expect(
       mapPersonCredit({
         medium: 'anime',
         malId: 1,
-        title: 'Bebop',
+        title: 'Cowboy Bebop',
+        titleEnglish: 'Cowboy Bebop',
+        titleJapanese: 'カウボーイビバップ',
         year: 1998,
         score: 8.75,
         positions: ['Director', 'Storyboard'],
-      }).positions
-    ).toEqual(['Director', 'Storyboard'])
+      })
+    ).toEqual({
+      medium: 'anime',
+      malId: 1,
+      title: 'Cowboy Bebop',
+      titleEnglish: 'Cowboy Bebop',
+      titleJapanese: 'カウボーイビバップ',
+      year: 1998,
+      score: 8.75,
+      positions: ['Director', 'Storyboard'],
+      imageUrl: 'https://cdn.test/anime/1',
+    })
   })
 })

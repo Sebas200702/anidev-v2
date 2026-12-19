@@ -3,6 +3,54 @@
 Updated automatically on every release by `.github/workflows/deploy.yml`
 (`chore(release): vX.Y.Z` commit on `master`). Do not edit by hand.
 
+## [0.64.0](https://github.com/Sebas200702/anidev-v2/compare/v0.63.3...v0.64.0) (2026-12-18)
+
+### Features
+
+- **auth:** anonymous users with lazy sign-in, guest import and account linking ([2ef747d](https://github.com/Sebas200702/anidev-v2/commit/2ef747daec1de2a473f7a52f489df429c9745c99))
+- **auth:** route guests to sign-in, mount the account notice site-wide and verify linking on Postgres ([c93af96](https://github.com/Sebas200702/anidev-v2/commit/c93af96eacabb2b6599e2048d2be9a2a0b86b968))
+- **client:** lazy anonymous session, guest progress upload and visitor UI for anonymous users ([786b1a1](https://github.com/Sebas200702/anidev-v2/commit/786b1a12004d6b069878b38b7bf91949cb1a5fc8))
+
+### Bug Fixes
+
+- **auth:** normalize gated paths, require a real user in account handlers and guard the link source ([d3329b3](https://github.com/Sebas200702/anidev-v2/commit/d3329b392e64157b635091784098fd6a882859f1))
+- **client:** recover a stale guest session once before retrying a write ([3c55aed](https://github.com/Sebas200702/anidev-v2/commit/3c55aed15fae59d0ce10f5ee83cf67bb2ae88234))
+
+### Performance Improvements
+
+- **client:** trim the guest session code and expect the add-to-list form for visitors ([4038597](https://github.com/Sebas200702/anidev-v2/commit/4038597aa02f10d94b4c4af41e97d7fcbe2c7f4c))
+
+### Documentation
+
+- **odd:** record the anonymous users verification ([df0e697](https://github.com/Sebas200702/anidev-v2/commit/df0e6973e94de480d8e76e4f12dd8bf92e4be163))
+- **odd:** track the anonymous users feature ([0f25ebd](https://github.com/Sebas200702/anidev-v2/commit/0f25ebde15282da3404ff4575e7bde0fe9ff3550))
+
+## [0.63.3](https://github.com/Sebas200702/anidev-v2/compare/v0.63.2...v0.63.3) (2026-12-18)
+
+### Bug Fixes
+
+- **anime:** apply title language on anime detail and mount watcher globally ([4b59c86](https://github.com/Sebas200702/anidev-v2/commit/4b59c869906042343be7d052d15d743a44458730))
+- **home:** apply title language on carousel, features, dossier and auth artwork ([fc2c7e4](https://github.com/Sebas200702/anidev-v2/commit/fc2c7e48e72f4b5ad8563832741669e6a05f8077))
+- **player:** apply title language on continue shelf, watch chrome, people and favorites ([a9f1748](https://github.com/Sebas200702/anidev-v2/commit/a9f1748476639bcfce031bf27238856a5183e1ad))
+- **search:** apply title language on manga detail, search cards and quick search ([695ed17](https://github.com/Sebas200702/anidev-v2/commit/695ed17aa495f4713a43598348a5fd4271121522))
+
+### Tests
+
+- **people:** include titleEnglish and titleJapanese in person integration expectations ([1dd2bba](https://github.com/Sebas200702/anidev-v2/commit/1dd2bba49e65121d35bc1b45c3c83b03e2c75b6e))
+
+### Documentation
+
+- **odd:** track the quick-wins simplification feature ([3ac71fb](https://github.com/Sebas200702/anidev-v2/commit/3ac71fbeb2e0320272bb9ee2494b0e983bd69dc8))
+
+### Code Refactoring
+
+- **auth:** detect session cookie with better-auth getSessionCookie and pin the auth CLI to 1.7.14 ([d8412a6](https://github.com/Sebas200702/anidev-v2/commit/d8412a6d14bba9c43e47cd31e73f373c17a8c7ed))
+- **db:** drop unused drizzle relations and stamp updatedAt with $onUpdate ([060f1ed](https://github.com/Sebas200702/anidev-v2/commit/060f1ed2bf835417e12a6bc4abab8141c406710f))
+- **middleware:** use Astro trailingSlash instead of a custom redirect middleware ([709f68a](https://github.com/Sebas200702/anidev-v2/commit/709f68a1c6da232ad37eda90c6a1d737055a95dd))
+- **player:** share media query and idle timer hooks ([1321d19](https://github.com/Sebas200702/anidev-v2/commit/1321d199edbdbd8dfc7d21906ff03f8c7738bad5))
+- **providers:** share one provider POST helper across manga, music and streaming ([4d85eee](https://github.com/Sebas200702/anidev-v2/commit/4d85eee66837b2b721cfb48e0308ca22e0fdea8b))
+- remove exports that only tests or nobody used ([ea1a119](https://github.com/Sebas200702/anidev-v2/commit/ea1a1190d6719853afcda49ad5f12b5d6dbe7274))
+
 ## [0.63.2](https://github.com/Sebas200702/anidev-v2/compare/v0.63.1...v0.63.2) (2026-12-18)
 
 ### Bug Fixes

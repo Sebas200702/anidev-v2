@@ -107,7 +107,13 @@ describe('enrichCatalogPage', () => {
     })
 
     expect(list).toEqual([
-      { malId: 2, titleEnglish: null, volumes: null, serialization: null },
+      {
+        malId: 2,
+        titleEnglish: null,
+        titleJapanese: null,
+        volumes: null,
+        serialization: null,
+      },
     ])
   })
 })

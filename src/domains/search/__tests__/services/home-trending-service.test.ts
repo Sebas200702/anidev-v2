@@ -113,7 +113,7 @@ describe('homeTrendingService.getDossier', () => {
   it('caches the dossier for a day under its versioned key', async () => {
     await homeTrendingService.getDossier()
 
-    const key = 'search:home-trending:v3'
+    const key = 'search:home-trending:v4'
     expect(cache.cacheGet).toHaveBeenCalledWith(key)
     expect(cache.cacheSet).toHaveBeenCalledWith(key, expect.any(Array), {
       ttlSeconds: 86_400,

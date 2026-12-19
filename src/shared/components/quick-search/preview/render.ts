@@ -8,6 +8,7 @@
  * per-catalog extras and the panel repaints with them. If the request fails
  * the row-based panel stays, without the skeleton.
  */
+import { applyCardTitles } from '@anime/components/anime-card/titles'
 import { make } from '../dom'
 import type { QuickSearchParts } from '../dom'
 import { makeActions } from './actions'
@@ -25,13 +26,17 @@ let activeId: string | undefined
 const makeTitle = (row: QuickSearchRow, extra: PreviewExtra) => {
   const preview = extra === 'loading' ? undefined : extra
   const block = make('div', 'flex shrink-0 flex-col gap-0.75')
-  block.append(
-    make(
-      'p',
-      'font-heading text-on-surface m-0 line-clamp-2 text-[17px] leading-[1.2] tracking-[0.02em] uppercase',
-      row.title
-    )
+  const titleEl = make(
+    'p',
+    'font-heading text-on-surface m-0 line-clamp-2 text-[17px] leading-[1.2] tracking-[0.02em] uppercase',
+    row.title
   )
+  const titleJa =
+    row.titleJapanese ??
+    (preview && 'titleJapanese' in preview ? preview.titleJapanese : null)
+  if (row.titleEnglish) titleEl.dataset.titleEn = row.titleEnglish
+  if (titleJa) titleEl.dataset.titleJa = titleJa
+  block.append(titleEl)
   const subtitle = getPreviewSubtitle(row, preview)
   if (subtitle)
     block.append(
@@ -80,6 +85,7 @@ const paint = (
     .querySelector('[data-qsp-actions]')
     ?.replaceChildren(...makeActions(row, preview))
   panel.dataset.type = row.type
+  applyCardTitles(panel)
 }
 
 /** Shows `row` in the panel (or hides the panel when there is none). */

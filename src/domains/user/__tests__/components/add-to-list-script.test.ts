@@ -1,6 +1,15 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
+
+const ensureSession = vi.hoisted(() => vi.fn(async () => true))
+vi.mock('@utils/ensure-session', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@utils/ensure-session')>()),
+  ensureSession,
+}))
 import { SUBMIT_LABELS } from '@user/components/add-to-list/constants'
 import { initAddToList } from '@user/components/add-to-list/script'
+import { clearCachedShell } from '@utils/client-session'
+import { storeAnonymousShell } from '@utils/client-session/storage'
+import { resetEnsureSession } from '@utils/ensure-session'
 
 type Listener = (event?: unknown) => unknown
 
@@ -58,6 +67,10 @@ const createFormRoot = (dataset: Record<string, string>, omit?: string) => {
 const stubDocument = (roots: unknown[], activeElement: unknown = null) =>
   vi.stubGlobal('document', {
     activeElement,
+    // What the shell cache touches when a session is recovered.
+    getElementById: () => null,
+    dispatchEvent: vi.fn(),
+    documentElement: { dataset: {} },
     querySelectorAll: (selector: string) =>
       selector === '[data-add-to-list]' ? roots : [],
   })
@@ -282,5 +295,123 @@ describe('initAddToList (authenticated form)', () => {
 
     expect(ui.form.listeners.size).toBe(0)
     expect(ui.remove.listeners.size).toBe(0)
+  })
+})
+
+describe('initAddToList lazy session', () => {
+  it('creates the guest session before the first PUT', async () => {
+    const order: string[] = []
+    ensureSession.mockImplementationOnce(async () => {
+      order.push('ensure')
+      return true
+    })
+    const fetchMock = vi.fn(async () => {
+      order.push('put')
+      return jsonResponse(200, {})
+    })
+    vi.stubGlobal('fetch', fetchMock)
+    const ui = createFormRoot(authDataset('false'))
+    ui.select.value = 'watching'
+    stubDocument([ui.root])
+    initAddToList()
+    ui.form.listeners.get('submit')?.({ preventDefault: vi.fn() })
+    await flush()
+    expect(order).toEqual(['ensure', 'put'])
+  })
+
+  it('restores the form and says it failed when no session could be created', async () => {
+    ensureSession.mockResolvedValueOnce(false)
+    const fetchMock = vi.fn()
+    vi.stubGlobal('fetch', fetchMock)
+    const ui = createFormRoot(authDataset('false'))
+    ui.select.value = 'watching'
+    stubDocument([ui.root])
+    initAddToList()
+    ui.form.listeners.get('submit')?.({ preventDefault: vi.fn() })
+    await flush()
+    expect(fetchMock).not.toHaveBeenCalled()
+    expect(ui.status.textContent).toBe('Could not update your list. Try again.')
+    expect(ui.root.dataset.hasEntry).toBe('false')
+    expect(ui.submit.disabled).toBe(false)
+  })
+})
+
+describe('initAddToList (session recovery on a 401)', () => {
+  const stubStorage = () => {
+    const store = new Map<string, string>()
+    vi.stubGlobal('localStorage', {
+      getItem: (key: string) => store.get(key) ?? null,
+      setItem: (key: string, value: string) => void store.set(key, value),
+      removeItem: (key: string) => void store.delete(key),
+    })
+    return store
+  }
+  const stubRoutes = (writeStatuses: number[]) => {
+    const writes = vi.fn(async () =>
+      jsonResponse(writeStatuses.shift() ?? 200, {})
+    )
+    const creation = vi.fn(
+      async () =>
+        new Response(
+          JSON.stringify({
+            data: { user: { id: 'anon-2', isAnonymous: true } },
+          }),
+          { status: 200 }
+        )
+    )
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string) =>
+        url === '/api/auth/anonymous' ? creation() : writes()
+      )
+    )
+    return { writes, creation }
+  }
+  const submit = async (action: 'submit' | 'remove') => {
+    const ui = createFormRoot(authDataset('true'))
+    stubDocument([ui.root])
+    initAddToList()
+    if (action === 'submit')
+      ui.form.listeners.get('submit')?.({ preventDefault: vi.fn() })
+    else ui.remove.listeners.get('click')?.()
+    await flush()
+    await flush()
+  }
+
+  it.each(['submit', 'remove'] as const)(
+    'recovers the session once and retries the %s write on a stale guest shell',
+    async (action) => {
+      stubStorage()
+      clearCachedShell()
+      resetEnsureSession()
+      storeAnonymousShell('anon-stale')
+      const { writes, creation } = stubRoutes([401, 200])
+      await submit(action)
+      expect(creation).toHaveBeenCalledTimes(1)
+      expect(writes).toHaveBeenCalledTimes(2)
+    }
+  )
+
+  it('does not retry a real user 401', async () => {
+    const store = stubStorage()
+    clearCachedShell()
+    resetEnsureSession()
+    store.set(
+      'anidev:shell:v1',
+      JSON.stringify({
+        user: {
+          id: 'real-1',
+          name: 'A',
+          email: 'a@b.c',
+          avatar: null,
+          canVerifyEmail: false,
+        },
+        appearance: { themeCss: '', themeMode: 'dark' },
+      })
+    )
+    const { writes, creation } = stubRoutes([401])
+    await submit('submit')
+    expect(creation).not.toHaveBeenCalled()
+    expect(writes).toHaveBeenCalledTimes(1)
   })
 })

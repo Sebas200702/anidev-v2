@@ -16,6 +16,7 @@ import {
 } from '@components/account-menu/entries'
 import { createIcon, ICONS } from './icons'
 import { readLocalProfile } from './local-profile'
+import { isRealUser } from './real-user'
 import type { ClientShellUser } from './types'
 
 const ITEM_CLASS =
@@ -198,13 +199,15 @@ const buildGuestMenu = (
 
 /**
  * Replaces the header `[data-auth-slot]` with either the signed-in account
- * menu or the visitor's local profile menu.
+ * menu or the visitor's local profile menu. An anonymous (guest) session is a
+ * visitor here: no avatar, no profile menu, no sign out.
  */
 export const syncHeaderAuth = (
   doc: Document,
-  user: ClientShellUser | null,
+  shellUser: ClientShellUser | null,
   returnToOverride?: string
 ): void => {
+  const user = isRealUser(shellUser) ? shellUser : null
   const slot = doc.querySelector<HTMLElement>('[data-auth-slot]')
   if (!slot) return
   const returnTo = resolveReturnTo(doc, returnToOverride)

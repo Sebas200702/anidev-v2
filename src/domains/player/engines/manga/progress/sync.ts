@@ -8,18 +8,24 @@
  * `pagehide` flush sends the latest position with `keepalive`. A 401 latches
  * the sending off until the next page load.
  */
+import { currentUserId } from '@player/utils/storage-scope'
+import { ensureSession, withSessionRecovery } from '@utils/ensure-session'
 import {
   canSyncProgress,
+  canUploadProgress,
   markUnauthorized,
 } from '../../episode/progress/auth-state'
-import { currentUserId } from '@player/utils/storage-scope'
 import { MANGA_PROGRESS_ENDPOINT, MANGA_SYNC_INTERVAL_MS } from '../constants'
 import type { MangaProgressRecord } from './types'
 
 /** Collaborators, replaced in tests. */
 export interface MangaSyncDeps {
   fetchImpl?: (input: string, init?: RequestInit) => Promise<Response>
+  /** May a write start? A visitor passes: the first write creates their guest session. */
   canSync?: () => boolean
+  /** May the exit flush send? Needs a session that already exists. */
+  canFlush?: () => boolean
+  ensureSession?: () => Promise<boolean>
   /** Account on this device right now; a held position only goes to its owner. */
   userId?: () => string | null
   intervalMs?: number
@@ -42,7 +48,9 @@ export const createMangaProgressSync = (
   deps: MangaSyncDeps = {}
 ): MangaProgressSync => {
   const send = deps.fetchImpl ?? ((url, init) => fetch(url, init))
-  const canSync = deps.canSync ?? canSyncProgress
+  const canSync = deps.canSync ?? canUploadProgress
+  const canFlush = deps.canFlush ?? deps.canSync ?? canSyncProgress
+  const ensure = deps.ensureSession ?? ensureSession
   const interval = deps.intervalMs ?? MANGA_SYNC_INTERVAL_MS
   const userId = deps.userId ?? currentUserId
   let lastSentAt = Number.NEGATIVE_INFINITY
@@ -52,15 +60,23 @@ export const createMangaProgressSync = (
   const put = (record: MangaProgressRecord, keepalive: boolean): void => {
     lastSentAt = record.updatedAt
     unsent = null
-    void send(MANGA_PROGRESS_ENDPOINT, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      credentials: 'same-origin',
-      keepalive,
-      body: toBody(record),
-    })
+    const sendRecord = () =>
+      send(MANGA_PROGRESS_ENDPOINT, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'same-origin',
+        keepalive,
+        body: toBody(record),
+      })
+    // The page is closing on a keepalive flush: no time to create a session
+    // or recover one, so it is sent once as is.
+    void (
+      keepalive
+        ? sendRecord()
+        : ensure().then((ok) => (ok ? withSessionRecovery(sendRecord) : null))
+    )
       .then((response) => {
-        if (response.status === 401) markUnauthorized()
+        if (response?.status === 401) markUnauthorized()
       })
       .catch(() => {})
   }
@@ -81,7 +97,7 @@ export const createMangaProgressSync = (
         unsent = null
         return
       }
-      if (canSync()) put(unsent.record, true)
+      if (canFlush()) put(unsent.record, true)
     },
   }
 }

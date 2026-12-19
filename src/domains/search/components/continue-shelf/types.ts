@@ -12,6 +12,8 @@ export interface ContinueAnimeItem {
   kind: 'anime'
   animeId: number
   title: string
+  titleEnglish?: string | null
+  titleJapanese?: string | null
   posterUrl: string | null
   /** `0` for an entry that only exists on this device. */
   episodeId: number
@@ -30,6 +32,8 @@ export interface ContinueMangaItem {
   kind: 'manga'
   mangaId: number
   title: string
+  titleEnglish?: string | null
+  titleJapanese?: string | null
   coverUrl: string | null
   source: string
   chapterId: string
@@ -50,6 +54,8 @@ export interface ContinueCardView {
   kind: 'anime' | 'manga'
   href: string
   title: string
+  titleEnglish?: string | null
+  titleJapanese?: string | null
   imageUrl: string
   /** Shown when `imageUrl` fails to load: the poster or the cover. */
   fallbackUrl: string

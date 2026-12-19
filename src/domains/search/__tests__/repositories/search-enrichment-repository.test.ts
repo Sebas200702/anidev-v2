@@ -53,6 +53,9 @@ describe('searchEnrichmentRepository', () => {
       expect(execute).toHaveBeenCalledTimes(1)
       const { sql, params } = lastQuery()
       expect(sql).toContain(from)
+      if (method === 'getAnime' || method === 'getManga') {
+        expect(sql).toContain('title_japanese AS "titleJapanese"')
+      }
       expect(params).toEqual(expect.arrayContaining([1, 2]))
     }
   )

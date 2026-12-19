@@ -58,3 +58,16 @@ export const PASSWORD_STRENGTH_PATH = '/api/auth/password-strength'
 /** Email verification codes, sent or checked (`rl:verify-email:<ip>`). */
 export const VERIFY_EMAIL_RATE_LIMIT = 10
 export const VERIFY_EMAIL_PATH = '/api/auth/verify-email'
+/**
+ * Anonymous sign-in (`rl:anon:<ip>`): each call can create a user row, so it
+ * has its own strict bucket apart from the credential one.
+ */
+export const ANONYMOUS_SIGN_IN_RATE_LIMIT = 10
+export const ANONYMOUS_SIGN_IN_PATH = '/api/auth/anonymous'
+/**
+ * CSP violation reports (`rl:csp-report:<ip>`): one browser sends a burst per
+ * page view, apart from the general API budget.
+ */
+export const CSP_REPORT_RATE_LIMIT = 30
+/** Violation report: `POST /api/csp-report` (with or without trailing slash). */
+export const CSP_REPORT_ROUTE = /^\/api\/csp-report\/?$/

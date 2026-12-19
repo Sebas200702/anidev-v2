@@ -57,8 +57,8 @@ describe('mangaListService.getMangaListItems', () => {
 
     const keys = vi.mocked(cacheSet).mock.calls.map(([key]) => key)
     expect(keys).toEqual([
-      expect.stringMatching(/^manga:list:v4:.*:items$/),
-      expect.stringMatching(/^manga:list:v4:.*:items:stale$/),
+      expect.stringMatching(/^manga:list:v5:.*:items$/),
+      expect.stringMatching(/^manga:list:v5:.*:items:stale$/),
     ])
   })
 

@@ -6,6 +6,7 @@
  * @remarks
  * Public: a visitor keeps the settings in the browser.
  */
+import { isRealUser } from '@auth/utils/is-real-user'
 import { config } from '@config/index'
 import Base from '@layouts/base-layout.astro'
 import { findSettingsPage, SETTINGS_CATEGORIES } from '@settings/catalog'
@@ -21,6 +22,7 @@ import { loadPanel } from '@settings/services/settings-panel'
 
 const { page: slug } = Astro.params
 const { user } = Astro.locals
+const isSignedIn = isRealUser(user)
 const found = slug ? findSettingsPage(slug) : undefined
 if (slug && !found) return Astro.redirect('/preferences')
 
@@ -28,7 +30,7 @@ const first = SETTINGS_CATEGORIES[0]
 const { category, page } = found ?? { category: first, page: first.pages[0] }
 const panel = await loadPanel(page.panel, Astro.locals, Astro.request.headers)
 // A visitor has no profile to load, but the pictures of the gallery are theirs too.
-const guestProfile = page.panel === 'profile' && !user ? await loadGuestProfile() : undefined
+const guestProfile = page.panel === 'profile' && !isSignedIn ? await loadGuestProfile() : undefined
 Astro.response.headers.set('Cache-Control', 'private, no-store')
 ---
 
@@ -39,7 +41,7 @@ Astro.response.headers.set('Cache-Control', 'private, no-store')
   url={Astro.url.pathname}
   noIndex
 >
-  <SettingsPage page={page} category={category.title} isSignedIn={Boolean(user)} isIndex={!slug}>
+  <SettingsPage page={page} category={category.title} isSignedIn={isSignedIn} isIndex={!slug}>
     <Fragment slot="panel">
       {panel?.kind === 'theme' && <ThemePanel {...panel.props} />}
       {panel?.kind === 'profile' && <ProfilePanel {...panel.props} />}

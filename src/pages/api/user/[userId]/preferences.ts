@@ -11,7 +11,7 @@
  * @see {@link userPreferencesService.updatePreferences} — write service
  */
 import type { APIContext } from 'astro'
-import { requireAuthSession } from '@auth/utils'
+import { requireRealUser } from '@auth/utils'
 import { withErrorHandling } from '@http/with-error-handling'
 import { withZodValidation } from '@http/with-validation'
 import type { User } from '@lib/auth/server'
@@ -53,7 +53,7 @@ export const PATCH: (context: APIContext) => Promise<Response> =
   withZodValidation(updateUserPreferencesSchema)(
     withErrorHandling(
       async ({ locals, validated }: APIContext & { validated: Validated }) => {
-        const sessionId = requireAuthSession({
+        const sessionId = requireRealUser({
           user: locals.user as User | null,
         })
         const { userId: targetId } = validated.params

@@ -19,6 +19,7 @@ import { SEARCH_CARD_CAST_ROLES, SEARCH_STAFF_KINDS } from '@search/constants'
 /** Anime card plus English title, season, episodes, rank and main studio. */
 export const animeSearchCardSchema = animeCardSchema.extend({
   titleEnglish: z.string().nullable(),
+  titleJapanese: z.string().nullable().optional(),
   season: z.string().nullable(),
   episodes: z.number().nullable(),
   rank: z.number().nullable(),
@@ -28,6 +29,7 @@ export const animeSearchCardSchema = animeCardSchema.extend({
 /** Printed-media card plus English title, volumes and magazine. */
 export const mangaSearchCardSchema = mangaCardSchema.extend({
   titleEnglish: z.string().nullable(),
+  titleJapanese: z.string().nullable().optional(),
   volumes: z.number().nullable(),
   serialization: z.string().nullable(),
 })

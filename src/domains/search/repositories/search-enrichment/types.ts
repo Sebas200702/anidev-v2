@@ -8,6 +8,7 @@
 export type AnimeEnrichmentRow = {
   malId: number
   titleEnglish: string | null
+  titleJapanese: string | null
   season: string | null
   episodes: number | null
   rank: number | null
@@ -18,6 +19,7 @@ export type AnimeEnrichmentRow = {
 export type MangaEnrichmentRow = {
   malId: number
   titleEnglish: string | null
+  titleJapanese: string | null
   volumes: number | null
   serialization: string | null
 }

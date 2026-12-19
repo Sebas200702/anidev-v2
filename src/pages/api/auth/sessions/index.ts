@@ -7,13 +7,13 @@
  * but the one asking.
  */
 import { accountSecurityService } from '@auth/services/account-security'
-import { requireAuthSession } from '@auth/utils'
+import { requireRealUser } from '@auth/utils'
 import { withErrorHandling } from '@http/with-error-handling'
 import type { APIContext, APIRoute } from 'astro'
 
 export const DELETE: APIRoute = withErrorHandling(
   async ({ locals, request }: APIContext) => {
-    requireAuthSession(locals)
+    requireRealUser(locals)
     await accountSecurityService.closeOtherSessions(request.headers)
     return { data: { isClosed: true }, status: 200, meta: {} }
   }

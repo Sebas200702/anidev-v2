@@ -12,6 +12,7 @@ import { MediaPlaceholder } from '@components/media-placeholder'
 import Picture from '@components/picture/picture.astro'
 import type { MediaItem } from '@player/types'
 import { serializeDockItem } from '@player/utils/dock-item'
+import { isRealUser } from '@utils/client-session/real-user'
 import { toLqipUrl } from '@utils/media-variant'
 
 /** Episode pages: the next episode, for its link and card. */
@@ -40,7 +41,7 @@ const isManga = item.kind === 'manga'
   data-player-dock
   data-item={serializeDockItem(item)}
   data-state="none"
-  data-signed-in={Astro.locals.user ? 'true' : 'false'}
+  data-signed-in={isRealUser(Astro.locals.user) ? 'true' : 'false'}
   data-previous-href={previousHref}
   data-next-href={next?.href}
   data-next-number={next?.number}

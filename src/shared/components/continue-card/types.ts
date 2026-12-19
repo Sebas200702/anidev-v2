@@ -11,6 +11,10 @@ export interface ContinueCardProps {
   /** Where the card resumes (episode or chapter). */
   href: string
   title: string
+  /** English title variant for the user's title language preference. */
+  titleEnglish?: string | null
+  /** Japanese title variant for the user's title language preference. */
+  titleJapanese?: string | null
   /** Episode thumbnail, page image or cover; empty until a script fills it. */
   imageUrl?: string
   /** `Ep 4` or `Ch 12`. */

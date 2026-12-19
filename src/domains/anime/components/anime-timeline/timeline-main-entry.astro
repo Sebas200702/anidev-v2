@@ -44,7 +44,10 @@ const { entry, total } = Astro.props as Props
     />
   </span>
   <span class="flex min-w-0 flex-1 flex-col gap-1.5">
-    <span class="text-on-surface text-[15px] leading-snug font-bold">
+    <span
+      data-title-en={entry.titleEnglish || undefined}
+      class="text-on-surface text-[15px] leading-snug font-bold"
+    >
       {entry.title}
     </span>
     <span class="font-label text-on-surface-subtle text-[11px] tracking-[0.1em] uppercase">

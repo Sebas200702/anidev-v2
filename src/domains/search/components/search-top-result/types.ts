@@ -34,6 +34,8 @@ export interface TopResultView {
   label: string
   why: string
   title: string
+  titleEnglish?: string | null
+  titleJapanese?: string | null
   subtitle?: string
   href: string
   imageUrl?: string

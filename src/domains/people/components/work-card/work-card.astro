@@ -55,6 +55,8 @@ const { work } = Astro.props as Props
     </div>
     <div class="flex min-w-0 flex-col gap-1">
       <p
+        data-title-en={work.titleEnglish || undefined}
+        data-title-ja={work.titleJapanese || undefined}
         class="font-heading text-on-surface group-hover:text-editorial-ink line-clamp-2 text-sm font-bold transition-colors duration-200"
       >
         {work.title}

@@ -10,7 +10,9 @@ describe('favorite items', () => {
   it('describes an anime, a manga and a song the same way', () => {
     const anime = toAnimeFavorite({
       malId: 1,
-      title: 'Cowboy Bebop',
+      title: 'Sousou no Frieren',
+      titleEnglish: "Frieren: Beyond Journey's End",
+      titleJapanese: '葬送のフリーレン',
       imageUrl: '/media/anime/1/poster/large',
       score: 8.75,
       type: 'TV',
@@ -19,7 +21,9 @@ describe('favorite items', () => {
     })
     expect(anime).toEqual({
       key: 'anime:1',
-      title: 'Cowboy Bebop',
+      title: 'Sousou no Frieren',
+      titleEnglish: "Frieren: Beyond Journey's End",
+      titleJapanese: '葬送のフリーレン',
       artist: '',
       meta: 'TV · 1998 · 26 EP',
       imageUrl: '/media/anime/1/poster/large?w=320',
@@ -28,13 +32,21 @@ describe('favorite items', () => {
     const manga = toMangaFavorite({
       malId: 2,
       title: 'Berserk',
+      titleEnglish: 'Berserk',
+      titleJapanese: 'ベルセルク',
       imageUrl: '/media/manga/2/cover/large',
       score: null,
       type: 'manga',
       year: 0,
       chapters: null,
     })
-    expect(manga).toMatchObject({ key: 'manga:2', meta: 'manga', score: '' })
+    expect(manga).toMatchObject({
+      key: 'manga:2',
+      titleEnglish: 'Berserk',
+      titleJapanese: 'ベルセルク',
+      meta: 'manga',
+      score: '',
+    })
     const song = toMusicFavorite({
       id: 7,
       title: 'Tank!',

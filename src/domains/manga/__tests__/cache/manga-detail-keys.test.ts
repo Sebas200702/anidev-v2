@@ -24,6 +24,6 @@ describe('manga detail caches', () => {
 
   it('pins the full and related keys', () => {
     expect(mangaFullCache.key(2)).toBe('manga:full:v2:2')
-    expect(mangaRelatedCache.key(2)).toBe('manga:related:v2:2')
+    expect(mangaRelatedCache.key(2)).toBe('manga:related:v3:2')
   })
 })
