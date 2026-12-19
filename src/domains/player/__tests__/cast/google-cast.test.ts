@@ -267,38 +267,31 @@ describe('Google Cast control', () => {
     expect(control.getSnapshot().isPlaying).toBe(false)
   })
 
-  it('does not report the end when the receiver idles before knowing the duration', async () => {
+  /** Buffers with no known duration, then idles for `reason`. */
+  const idleWhileStarting = async (reason: string) => {
     const { sdk, control } = await connect()
     const seen: string[] = []
     control.subscribe((change) => seen.push(change))
+    const emit = () => {
+      for (const listener of sdk.changeListeners) listener()
+    }
     sdk.player.duration = 0
     sdk.player.playerState = 'BUFFERING'
-    sdk.changeListeners.forEach((l) => {
-      l()
-    })
+    emit()
     sdk.player.playerState = 'IDLE'
-    sdk.mediaSession.idleReason = 'INTERRUPTED'
-    sdk.changeListeners.forEach((l) => {
-      l()
-    })
+    sdk.mediaSession.idleReason = reason
+    emit()
+    return { sdk, control, seen }
+  }
+
+  it('does not report the end when the receiver idles before knowing the duration', async () => {
+    const { sdk, seen } = await idleWhileStarting('INTERRUPTED')
     expect(seen).not.toContain('ended')
     expect(sdk.endSession).not.toHaveBeenCalled()
   })
 
   it('hands playback back at the start position when the receiver fails', async () => {
-    const { sdk, control } = await connect()
-    const seen: string[] = []
-    control.subscribe((change) => seen.push(change))
-    sdk.player.duration = 0
-    sdk.player.playerState = 'BUFFERING'
-    sdk.changeListeners.forEach((l) => {
-      l()
-    })
-    sdk.player.playerState = 'IDLE'
-    sdk.mediaSession.idleReason = 'ERROR'
-    sdk.changeListeners.forEach((l) => {
-      l()
-    })
+    const { sdk, control, seen } = await idleWhileStarting('ERROR')
     expect(seen).not.toContain('ended')
     expect(sdk.endSession).toHaveBeenCalledWith(true)
     // The target started at 30 s; the failed receiver reports 0.
