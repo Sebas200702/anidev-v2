@@ -10,3 +10,7 @@ export const isFinishedPosition = (
   seconds: number,
   duration: number
 ): boolean => duration > 0 && seconds / duration >= FINISHED_SHARE
+
+/** `true` from {@link FINISHED_SHARE} of the pages (the last page included). */
+export const isFinishedPage = (page: number, pageCount: number): boolean =>
+  pageCount > 0 && (page + 1) / pageCount >= FINISHED_SHARE

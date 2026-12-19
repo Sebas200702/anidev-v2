@@ -101,4 +101,20 @@ export const mangaChaptersService = {
       ...(pick.missing ? { requestedLanguage: pick.missing } : {}),
     }
   },
+
+  /**
+   * Finds the chapter after a stored one, in the same language.
+   *
+   * @param malId - MyAnimeList id of the work
+   * @param chapterId - `manga_chapter.id` of the chapter just read
+   * @returns `null` when it was the last chapter or is unknown
+   * @throws {InfraError} On database failure
+   */
+  async next(
+    malId: number,
+    chapterId: number
+  ): Promise<{ id: number; number: number } | null> {
+    const found = await mangaChapterRepository.findNext(malId, chapterId)
+    return found ? { id: found.id, number: Number(found.number) } : null
+  },
 }

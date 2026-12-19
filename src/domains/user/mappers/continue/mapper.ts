@@ -61,34 +61,43 @@ const buildAnimeItem = (
 })
 
 /**
- * Card of the page the user stopped at. `pageImageUrl` is resolved fresh on
- * every load by the page-thumb route (page URLs are signed and expire).
+ * Card of the page the user stopped at, or of the next chapter (page 0) once
+ * that chapter is finished. `pageImageUrl` is resolved fresh on every load by
+ * the page-thumb route (page URLs are signed and expire).
  */
-export const mapContinueManga = (row: ContinueMangaRow): MangaItem => ({
-  kind: 'manga',
-  mangaId: row.mangaId,
-  title: row.title,
-  titleEnglish: row.titleEnglish ?? null,
-  titleJapanese: row.titleJapanese ?? null,
-  coverUrl: buildMediaUrl({
-    entity: 'manga',
-    entity_id: row.mangaId,
-    type: 'cover',
-    size: 'large',
-  }),
-  source: row.source,
-  chapterId: row.chapterId,
-  chapterNumber: row.chapterNumber,
-  page: row.page,
-  pageCount: row.pageCount,
-  pageImageUrl: `/api/manga/${row.mangaId}/page-thumb?${new URLSearchParams({
+export const mapContinueManga = (row: ContinueMangaRow): MangaItem => {
+  const next =
+    row.finished && row.nextChapterId !== null
+      ? { id: String(row.nextChapterId), number: row.nextChapterNumber }
+      : null
+  const chapterId = next?.id ?? row.chapterId
+  const page = next ? 0 : row.page
+  return {
+    kind: 'manga',
+    mangaId: row.mangaId,
+    title: row.title,
+    titleEnglish: row.titleEnglish ?? null,
+    titleJapanese: row.titleJapanese ?? null,
+    coverUrl: buildMediaUrl({
+      entity: 'manga',
+      entity_id: row.mangaId,
+      type: 'cover',
+      size: 'large',
+    }),
     source: row.source,
-    chapter: row.chapterId,
-    page: String(row.page),
-  })}`,
-  href: buildChapterHref(row.mangaId, row.chapterId),
-  updatedAt: row.updatedAt.toISOString(),
-})
+    chapterId,
+    chapterNumber: next ? next.number : row.chapterNumber,
+    page,
+    pageCount: next ? 0 : row.pageCount,
+    pageImageUrl: `/api/manga/${row.mangaId}/page-thumb?${new URLSearchParams({
+      source: row.source,
+      chapter: chapterId,
+      page: String(page),
+    })}`,
+    href: buildChapterHref(row.mangaId, chapterId),
+    updatedAt: row.updatedAt.toISOString(),
+  }
+}
 
 /** Anime and manga cards together, newest first, capped. */
 export const mergeContinue = (

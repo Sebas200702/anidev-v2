@@ -1,6 +1,7 @@
 /**
  * Gives device-only entries a title and art, and applies the parental floor.
- * A finished episode resolves to the next one, from its start.
+ * A finished episode or chapter resolves to the next
+ * one, from its start.
  *
  * @module domains/search/components/continue-shelf/resolve
  * @remarks
@@ -9,56 +10,17 @@
  */
 import type { ContinueFetch } from './account'
 import { fetchEpisodeStill } from './episode-still'
-import { isFinishedPosition } from './finished'
+import { isFinishedPage, isFinishedPosition } from './finished'
+import { fetchNextChapter } from './next-chapter'
+import { fetchBasics } from './basics'
 import { hasAdultGenre } from './parental'
 import { getMangaCoverUrl } from './view-model'
 import type { ContinueItem, LocalAnimeEntry, LocalMangaEntry } from './types'
-
-interface Basics {
-  title: string
-  titleEnglish: string | null
-  titleJapanese: string | null
-  imageUrl: string | null
-  genres: string[]
-}
 
 /** Options of {@link resolveLocalItems}. */
 export interface ResolveOptions {
   /** Leave out adult titles (they stay in storage). */
   hideAdult: boolean
-}
-
-const fetchBasics = async (
-  fetchImpl: ContinueFetch,
-  url: string
-): Promise<Basics | null> => {
-  try {
-    const response = await fetchImpl(url)
-    if (!response.ok) return null
-    const { data } = (await response.json()) as {
-      data?: {
-        title?: unknown
-        titleEnglish?: unknown
-        titleJapanese?: unknown
-        imageUrl?: unknown
-        genres?: unknown
-      }
-    }
-    if (typeof data?.title !== 'string') return null
-    return {
-      title: data.title,
-      titleEnglish:
-        typeof data.titleEnglish === 'string' ? data.titleEnglish : null,
-      titleJapanese:
-        typeof data.titleJapanese === 'string' ? data.titleJapanese : null,
-      imageUrl: typeof data.imageUrl === 'string' ? data.imageUrl : null,
-      genres: Array.isArray(data.genres)
-        ? data.genres.filter((genre) => typeof genre === 'string')
-        : [],
-    }
-  } catch {
-    return null
-  }
 }
 
 const iso = (time: number): string => new Date(time).toISOString()
@@ -105,15 +67,21 @@ const resolveManga = async (
   fetchImpl: ContinueFetch,
   { hideAdult }: ResolveOptions
 ): Promise<ContinueItem | null> => {
-  const basics = await fetchBasics(fetchImpl, `/api/manga/${entry.mangaId}`)
+  const [basics, next] = await Promise.all([
+    fetchBasics(fetchImpl, `/api/manga/${entry.mangaId}`),
+    isFinishedPage(entry.page, entry.pageCount)
+      ? fetchNextChapter(fetchImpl, entry.mangaId, entry.chapterId)
+      : Promise.resolve(null),
+  ])
   if (!basics || (hideAdult && hasAdultGenre('manga', basics.genres))) {
     return null
   }
-  const hasPage = Boolean(entry.source && entry.chapterId) && entry.page >= 0
+  const chapterId = next ? String(next.id) : entry.chapterId
+  const page = next ? 0 : entry.page
   const query = new URLSearchParams({
     source: entry.source,
-    chapter: entry.chapterId,
-    page: String(entry.page),
+    chapter: chapterId,
+    page: String(page),
   })
   return {
     kind: 'manga',
@@ -123,14 +91,15 @@ const resolveManga = async (
     titleJapanese: basics.titleJapanese,
     coverUrl: getMangaCoverUrl(entry.mangaId),
     source: entry.source,
-    chapterId: entry.chapterId,
-    chapterNumber: entry.chapterNumber,
-    page: entry.page,
-    pageCount: entry.pageCount,
-    pageImageUrl: hasPage
-      ? `/api/manga/${entry.mangaId}/page-thumb?${query}`
-      : null,
-    href: `/manga/${entry.mangaId}/chapter/${entry.chapterId}`,
+    chapterId,
+    chapterNumber: next ? next.number : entry.chapterNumber,
+    page,
+    pageCount: next ? 0 : entry.pageCount,
+    pageImageUrl:
+      entry.source && chapterId
+        ? `/api/manga/${entry.mangaId}/page-thumb?${query}`
+        : null,
+    href: `/manga/${entry.mangaId}/chapter/${chapterId}`,
     updatedAt: iso(entry.updatedAt),
   }
 }

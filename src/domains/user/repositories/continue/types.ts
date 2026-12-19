@@ -23,7 +23,7 @@ export interface ContinueAnimeRow {
   updatedAt: Date
 }
 
-/** Reading position of one manga that still has pages to read. */
+/** Reading position of one manga: unfinished, or finished with a next chapter. */
 export interface ContinueMangaRow {
   mangaId: number
   title: string
@@ -34,5 +34,9 @@ export interface ContinueMangaRow {
   chapterNumber: number | null
   page: number
   pageCount: number
+  /** The chapter is done; the next one is offered in its place. */
+  finished: boolean
+  nextChapterId: number | null
+  nextChapterNumber: number | null
   updatedAt: Date
 }

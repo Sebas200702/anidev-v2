@@ -354,3 +354,168 @@ describe.skipIf(!enabled)('continue list after a finished episode', () => {
     expect(rows.map((r) => r.animeId)).not.toContain(LAST)
   })
 })
+
+describe.skipIf(!enabled)('continue list after a finished chapter', () => {
+  const stamp = (Date.now() + 13) % 1_000_000
+  const userId = `continue-chapter-${stamp}`
+  const base = 8_200_000 + stamp
+  const [FULL, NINETY_FIVE, BELOW, LAST, NUMBERED] = [0, 1, 2, 3, 4].map(
+    (n) => base + n
+  )
+  const ids = [FULL, NINETY_FIVE, BELOW, LAST, NUMBERED]
+  let db: typeof import('@db/client')['db']
+  let continueRepository: typeof import('@user/repositories/continue')['continueRepository']
+  let chapter: Record<string, number> = {}
+
+  beforeAll(async () => {
+    await import('dotenv/config')
+    db = (await import('@db/client')).db
+    continueRepository = (await import('@user/repositories/continue'))
+      .continueRepository
+    const { user } = await import('@db/schemas/auth-schema')
+    const { manga } = await import('@db/schemas/manga')
+    const { mangaChapter, mangaChapterSource } = await import(
+      '@db/schemas/manga-chapter'
+    )
+    const { mangaProgress } = await import('@db/schemas/manga-progress')
+    await db.insert(user).values({
+      id: userId,
+      name: 'Continue chapter',
+      email: `${userId}@example.test`,
+    })
+    await db
+      .insert(manga)
+      .values(ids.map((malId) => ({ malId, title: `M${malId}` })))
+    const key = (mangaId: number, language: string, number: string) =>
+      `${mangaId}:${language}:${number}`
+    const defs: [number, string, string, boolean][] = [
+      // FULL: ch 2 has no source (skipped); the es ch 2 must not be picked.
+      [FULL, 'en', '1', true],
+      [FULL, 'en', '2', false],
+      [FULL, 'en', '3', true],
+      [FULL, 'es', '2', true],
+      [NINETY_FIVE, 'en', '1', true],
+      [NINETY_FIVE, 'en', '2', true],
+      [BELOW, 'en', '1', true],
+      [BELOW, 'en', '2', true],
+      [LAST, 'en', '1', true],
+      [NUMBERED, 'en', '5', true],
+      [NUMBERED, 'en', '6', true],
+    ]
+    const rows = await db
+      .insert(mangaChapter)
+      .values(
+        defs.map(([mangaId, language, number]) => ({
+          mangaId,
+          language,
+          number,
+        }))
+      )
+      .returning({
+        id: mangaChapter.id,
+        mangaId: mangaChapter.mangaId,
+        language: mangaChapter.language,
+        number: mangaChapter.number,
+      })
+    chapter = Object.fromEntries(
+      rows.map((r) => [
+        key(r.mangaId, r.language, String(Number(r.number))),
+        r.id,
+      ])
+    )
+    await db.insert(mangaChapterSource).values(
+      defs.flatMap(([mangaId, language, number, sourced]) =>
+        sourced
+          ? [
+              {
+                chapterId: chapter[key(mangaId, language, number)] as number,
+                provider: 'test',
+                ref: `r${mangaId}${language}${number}`,
+              },
+            ]
+          : []
+      )
+    )
+    const progress = (
+      mangaId: number,
+      chapterId: string,
+      page: number,
+      pageCount: number,
+      minutesAgo: number
+    ) => ({
+      userId,
+      mangaId,
+      source: 'api',
+      chapterId,
+      chapterNumber: 1,
+      page,
+      pageCount,
+      updatedAt: new Date(Date.now() - minutesAgo * 60_000),
+    })
+    await db
+      .insert(mangaProgress)
+      .values([
+        progress(FULL, String(chapter[key(FULL, 'en', '1')]), 19, 20, 1),
+        progress(
+          NINETY_FIVE,
+          String(chapter[key(NINETY_FIVE, 'en', '1')]),
+          18,
+          20,
+          2
+        ),
+        progress(BELOW, String(chapter[key(BELOW, 'en', '1')]), 93, 100, 3),
+        progress(LAST, String(chapter[key(LAST, 'en', '1')]), 19, 20, 4),
+        progress(NUMBERED, 'n5', 19, 20, 5),
+      ])
+  })
+
+  afterAll(async () => {
+    if (!enabled) return
+    const { inArray, eq } = await import('drizzle-orm')
+    const { user } = await import('@db/schemas/auth-schema')
+    const { manga } = await import('@db/schemas/manga')
+    await db.delete(user).where(eq(user.id, userId))
+    await db.delete(manga).where(inArray(manga.malId, ids))
+  })
+
+  it('offers the next sourced chapter of the same language (100 % and 95 %), keeps an unfinished one, drops the last and numbered ones', async () => {
+    const rows = await continueRepository.findManga(userId, 20)
+    expect(
+      rows.map((r) => [
+        r.mangaId,
+        r.finished,
+        r.nextChapterId,
+        r.nextChapterNumber,
+      ])
+    ).toEqual([
+      [FULL, true, chapter[`${FULL}:en:3`], 3],
+      [NINETY_FIVE, true, chapter[`${NINETY_FIVE}:en:2`], 2],
+      [BELOW, false, chapter[`${BELOW}:en:2`], 2], // joined, ignored by the mapper
+    ])
+    expect(rows[2]).toMatchObject({ page: 93, pageCount: 100 })
+  })
+
+  it('answers the same next chapter through the manga chapter repository', async () => {
+    const { mangaChapterRepository } = await import(
+      '@manga/repositories/manga-chapter'
+    )
+    const next = await mangaChapterRepository.findNext(
+      FULL,
+      chapter[`${FULL}:en:1`] as number
+    )
+    expect(next?.id).toBe(chapter[`${FULL}:en:3`])
+    expect(
+      await mangaChapterRepository.findNext(
+        LAST,
+        chapter[`${LAST}:en:1`] as number
+      )
+    ).toBeUndefined()
+    // A chapter id of another manga never matches.
+    expect(
+      await mangaChapterRepository.findNext(
+        LAST,
+        chapter[`${FULL}:en:1`] as number
+      )
+    ).toBeUndefined()
+  })
+})
