@@ -61,8 +61,10 @@ export const createEpisodeEngine = (
   }
   const recover = async () => {
     try {
+      // Reopening releases the element (`paused` turns true): read it first.
+      const wasPlaying = !video.paused
       await ctx.failover.recover(video.currentTime)
-      await controls.afterReopen(!video.paused)
+      await controls.afterReopen(wasPlaying)
     } catch {
       if (!ctx.controller.signal.aborted)
         emit({ type: 'error', message: 'sources-exhausted', fatal: true })
@@ -87,7 +89,7 @@ export const createEpisodeEngine = (
   ctx.watchCues = cueWatcher.watch
   ctx.refreshPreview = createPreviewRefresh(ctx, deps.fetchImpl)
   const stopDataSaverWatch = watchDataSaver(() => ctx.refreshPreview?.())
-  ctx.pip = createEpisodePip(video, () => ctx.surface)
+  ctx.pip = (deps.createPip ?? createEpisodePip)(video, () => ctx.surface)
   const controls = createEpisodeControls(ctx, store, emit)
   const unbind = bindVideoEvents(ctx, emit, store)
   setEpisodeControls(controls.public)
@@ -131,6 +133,10 @@ export const createEpisodeEngine = (
     destroy() {
       ctx.recorder?.flush(video.currentTime, video.duration)
       ctx.controller.abort()
+      // Close the pop-up and forget the home so its `pagehide` cannot bring
+      // the dead element back into the page.
+      ctx.pip?.close()
+      ctx.surface = undefined
       unbind()
       cueWatcher.dispose()
       stopDataSaverWatch()

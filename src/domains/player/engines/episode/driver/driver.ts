@@ -47,6 +47,8 @@ export const createSourceDriver = (
   const loadHls = deps.loadHls ?? defaultLoadHls
   let hls: HlsInstanceLike | undefined
   let fatalHandler: (() => void) | undefined
+  /** Cancels the wait of the attach in flight (a newer attach replaces it). */
+  let inFlight: AbortController | undefined
 
   const release = () => {
     hls?.destroy()
@@ -57,8 +59,18 @@ export const createSourceDriver = (
 
   return {
     async attach(source, options: AttachOptions): Promise<AttachResult> {
+      const { startAt, onFatal, onLevel } = options
+      const mine = new AbortController()
+      const previous = inFlight
+      inFlight = mine
+      previous?.abort()
       release()
-      const { startAt, signal, onFatal, onLevel } = options
+      // Aborts with the caller's signal or when a newer attach supersedes it.
+      const abortMine = () => mine.abort()
+      options.signal.addEventListener('abort', abortMine, { once: true })
+      if (options.signal.aborted) mine.abort()
+      const { signal } = mine
+      const isCurrent = () => inFlight === mine
       let isReady = false
       let recoveries = 0
       const heights: number[] = []
@@ -70,7 +82,10 @@ export const createSourceDriver = (
       const ready = waitUntilPlayable(
         video,
         signal,
-        release,
+        // A superseded attach must not release the source of the newer one.
+        () => {
+          if (isCurrent()) release()
+        },
         deps.stallMs,
         () => reload(),
         deps.lifecycle
@@ -118,7 +133,12 @@ export const createSourceDriver = (
         video.load()
         reload = () => video.load()
       }
-      await ready
+      try {
+        await ready
+      } finally {
+        options.signal.removeEventListener('abort', abortMine)
+      }
+      if (!isCurrent()) throw new DOMException('Load aborted', 'AbortError')
       // A server without range support may ignore the early seek: retry it now
       // that the element can play.
       if (startAt > 0 && Math.abs(video.currentTime - startAt) > 1)

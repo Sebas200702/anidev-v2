@@ -75,6 +75,7 @@ export const createDocumentPip = (deps: DocumentPipDeps): DocumentPip => {
   return {
     open,
     isOpen: () => current !== undefined,
+    close: () => current?.close(),
     async toggle() {
       if (!current) return open()
       current.close()
