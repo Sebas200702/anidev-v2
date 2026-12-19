@@ -4,6 +4,7 @@
  *
  * @module domains/player/components/MediaShell/layer-geometry
  */
+import { type DriftRect, hasDrifted } from './layer-drift'
 import { clearScrollLink } from './scroll-link'
 
 /** Geometry the layer should take. */
@@ -40,6 +41,23 @@ export const applyAnchor = (element: HTMLElement) => {
   element.dataset.anchored ??= ''
 }
 
+/** Places `element` by inline transform and size over `rect`, dropping any glue. */
+export const applyBox = (element: HTMLElement, rect: DriftRect): void => {
+  clearScrollLink(element)
+  delete element.dataset.anchored
+  const box = computeLayerBox(rect)
+  element.style.transform = box.transform
+  element.style.width = box.width
+  element.style.height = box.height
+}
+
+/** Fullscreen: the browser sizes the element itself, so our offset is dropped. */
+export const applyFullscreenBox = (element: HTMLElement): void => {
+  element.style.transform = 'none'
+  clearScrollLink(element)
+  delete element.dataset.anchored
+}
+
 /**
  * Pins `layer` at the rect it has now, detached from any glue.
  *
@@ -50,11 +68,12 @@ export const applyAnchor = (element: HTMLElement) => {
  */
 export const pinLayerAt = (layer: HTMLElement): void => {
   if (document.fullscreenElement === layer) return
-  const { left, top, width, height } = layer.getBoundingClientRect()
-  clearScrollLink(layer)
-  delete layer.dataset.anchored
-  const box = computeLayerBox({ left, top, width, height })
-  layer.style.transform = box.transform
-  layer.style.width = box.width
-  layer.style.height = box.height
+  applyBox(layer, layer.getBoundingClientRect())
 }
+
+/** Whether `layer` is drawn away from `target`'s box. */
+export const isLayerDrifted = (
+  layer: HTMLElement,
+  target: HTMLElement
+): boolean =>
+  hasDrifted(layer.getBoundingClientRect(), target.getBoundingClientRect())

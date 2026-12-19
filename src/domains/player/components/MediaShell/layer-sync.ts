@@ -12,16 +12,14 @@
  * route swap so the layer does not jump while the old dock disappears.
  */
 
-import {
-  applyScrollLink,
-  clearScrollLink,
-  computeScrollLink,
-  isScrollLinkSupported,
-} from './scroll-link'
+import { INITIAL_DRIFT, stepDrift, type DriftState } from './layer-drift'
+import { isScrollLinkSupported, linkToTarget } from './scroll-link'
 import {
   applyAnchor,
-  computeLayerBox,
+  applyBox,
+  applyFullscreenBox,
   isAnchorSupported,
+  isLayerDrifted,
   pinLayerAt,
 } from './layer-geometry'
 
@@ -36,41 +34,39 @@ let isHeld = false
 let frame = 0
 let followUntil = 0
 let watchFrame = 0
+/** Anchor drift counter; once latched, JS placement holds until `stopLayer`. */
+let drift: DriftState = INITIAL_DRIFT
 
 const apply = () => {
   if (layer && document.fullscreenElement !== layer && canLink()) {
     // Without its dock the anchor would collapse the layer to 0x0: keep the pinned rect.
-    if (isAnchorSupported() && resolveTarget()) return applyAnchor(layer)
+    if (!drift.latched && isAnchorSupported() && resolveTarget())
+      return applyAnchor(layer)
   }
   const target = resolveTarget()
   if (!layer || !target) return
   if (document.fullscreenElement === layer) {
-    // The browser sizes the fullscreen element itself; drop our offset.
-    layer.style.transform = 'none'
-    clearScrollLink(layer)
-    delete layer.dataset.anchored
-    return
+    return applyFullscreenBox(layer)
   }
   const scroller = document.getElementById('app')
-  if (scroller && canLink() && isScrollLinkSupported()) {
-    applyScrollLink(
-      layer,
-      computeScrollLink(target.getBoundingClientRect(), scroller)
-    )
-    return
+  if (scroller && canLink() && !drift.latched && isScrollLinkSupported()) {
+    return linkToTarget(layer, target, scroller)
   }
-  clearScrollLink(layer)
-  delete layer.dataset.anchored
-  const box = computeLayerBox(target.getBoundingClientRect())
-  layer.style.transform = box.transform
-  layer.style.width = box.width
-  layer.style.height = box.height
+  applyBox(layer, target.getBoundingClientRect())
 }
 
 const tick = () => {
   frame = 0
   if (!isFrozen && !isHeld) apply()
   if (performance.now() < followUntil) frame = requestAnimationFrame(tick)
+}
+
+/** Latches JS placement when the anchored layer misses its dock (watch only). */
+const checkDrift = () => {
+  const target = resolveTarget()
+  if (!layer || !target || layer.dataset.anchored === undefined) return
+  drift = stepDrift(drift, isLayerDrifted(layer, target))
+  if (drift.latched) apply()
 }
 
 /**
@@ -82,7 +78,10 @@ const tick = () => {
 const watch = () => {
   watchFrame = 0
   if (!layer) return
-  if (!isFrozen && !isHeld && !document.hidden) apply()
+  if (!isFrozen && !isHeld && !document.hidden) {
+    apply()
+    checkDrift()
+  }
   watchFrame = requestAnimationFrame(watch)
 }
 
@@ -113,6 +112,7 @@ export const configureLayer = (
 export const stopLayer = (): void => {
   if (watchFrame) cancelAnimationFrame(watchFrame)
   watchFrame = 0
+  drift = INITIAL_DRIFT
   layer = null
 }
 

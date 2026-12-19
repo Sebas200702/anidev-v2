@@ -78,3 +78,14 @@ export const applyScrollLink = (layer: HTMLElement, link: ScrollLink): void => {
 export const clearScrollLink = (layer: HTMLElement): void => {
   delete layer.dataset.scrollLinked
 }
+
+/** Links `layer` to `target`'s box inside `scroller`. */
+export const linkToTarget = (
+  layer: HTMLElement,
+  target: HTMLElement,
+  scroller: HTMLElement
+): void =>
+  applyScrollLink(
+    layer,
+    computeScrollLink(target.getBoundingClientRect(), scroller)
+  )
