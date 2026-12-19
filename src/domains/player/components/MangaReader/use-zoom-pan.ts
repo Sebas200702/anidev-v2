@@ -1,3 +1,8 @@
+/**
+ * Zoom and pan gestures (wheel, pinch, double tap) of the manga reader.
+ *
+ * @module domains/player/components/MangaReader/use-zoom-pan
+ */
 import {
   type Point,
   canPan,

@@ -68,3 +68,11 @@ export const PAIRED_KEYS = [
   ['GITHUB_CLIENT_ID', 'GITHUB_CLIENT_SECRET'],
   ['SMTP_URL', 'EMAIL_FROM'],
 ] as const
+
+/**
+ * Miruro `PUBLIC_PROXY_OBF_KEY` verbatim from the watch SSR bootstrap env,
+ * captured 2026-12-08 (`sidecar/app/unseal.py` in the scraper repo). Public
+ * obfuscation material, not a secret — overridable through `MIRURO_SEAL_KEY`
+ * when the scraper canary reports an upstream rotation.
+ */
+export const DEFAULT_MIRURO_SEAL_KEY = 'a54d389c18527d9fd3e7f0643e27edbe'

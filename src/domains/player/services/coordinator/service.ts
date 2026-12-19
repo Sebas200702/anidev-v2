@@ -17,23 +17,15 @@
  */
 import { getCurrentUid } from '@player/services/queue'
 import type { PlayerState } from '@player/stores/use-player-store/types'
-import type { ExtrasControls } from '@player/services/music-extras'
 import type { PlaybackStatus } from '@player/types'
 import { activate, adopt } from './activation'
 import { type CoordinatorDeps, createContext } from './context'
 import type { PlaybackControls } from './controls'
+import type { Coordinator } from './coordinator-types'
 import { discardWarmed } from './lookahead'
 
 export type { CoordinatorDeps } from './context'
-
-/** Running coordinator. */
-export interface Coordinator {
-  controls: PlaybackControls
-  /** Sleep timer commands. */
-  extras: ExtrasControls
-  /** Begins reacting to the store; returns the stop function. */
-  start(): () => void
-}
+export type { Coordinator } from './coordinator-types'
 
 /** Creates a coordinator; nothing runs until `start()`. */
 export const createCoordinator = (deps: CoordinatorDeps): Coordinator => {

@@ -21,10 +21,9 @@ import {
   getTabs,
   SWIPE_THRESHOLD_PX,
 } from './consts'
+import { paintSlides } from './paint-slides'
 import type { CarouselControls } from './types'
 import { isMotionReduced } from '@utils/reduced-motion'
-
-const pad = (value: number) => String(value).padStart(2, '0')
 
 /**
  * Wires the carousel currently in the DOM.
@@ -63,35 +62,7 @@ export const initCarousel = (): CarouselControls | undefined => {
     }
   )
 
-  /** Starts loading the images of the slide that will show next. */
-  const warmSlide = (index: number) => {
-    const slide = slides[((index % total) + total) % total]
-    const lazy = slide?.querySelectorAll?.<HTMLImageElement>(
-      'img[loading="lazy"]'
-    )
-    for (const img of lazy ?? []) {
-      img.loading = 'eager'
-      img.fetchPriority = 'auto'
-    }
-  }
-
-  const render = () => {
-    warmSlide(current)
-    warmSlide(current + 1)
-    slides.forEach((slide, index) => {
-      const isActive = index === current
-      slide.style.opacity = isActive ? '1' : '0'
-      slide.style.zIndex = isActive ? '10' : '0'
-      slide.style.pointerEvents = isActive ? 'auto' : 'none'
-      slide.setAttribute('aria-hidden', String(!isActive))
-      slide.toggleAttribute('inert', !isActive)
-    })
-    tabs.forEach((tab, index) => {
-      tab.setAttribute('aria-selected', String(index === current))
-      tab.toggleAttribute('data-done', index < current)
-    })
-    if (counter) counter.textContent = `${pad(current + 1)} / ${pad(total)}`
-  }
+  const render = () => paintSlides({ slides, tabs, counter, current, total })
 
   function goToSlide(index: number) {
     current = ((index % total) + total) % total

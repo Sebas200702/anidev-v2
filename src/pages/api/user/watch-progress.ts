@@ -1,3 +1,8 @@
+/**
+ * Watch-progress API route: read, save and clear episode progress.
+ *
+ * @module pages/api/user/watch-progress
+ */
 import type { APIContext, APIRoute } from 'astro'
 import { withErrorHandling } from '@http/with-error-handling'
 import { withZodValidation } from '@http/with-validation'

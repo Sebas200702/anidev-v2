@@ -6,14 +6,13 @@
 import { PEOPLE_OVERVIEW_LIMITS, PEOPLE_PAGE_SIZE } from '@people/constants'
 import {
   peopleBackdropService,
-  personDecadeService,
-  personPositionService,
   personService,
   personStatsService,
 } from '@people/services'
 import type { PersonProfile } from '@people/types'
 import type { PersonFilter } from '@people/utils/person-filter'
 import { logger } from '@utils/logger-util'
+import { getFilteredTotal, loadFiltered, planLoads } from './load-plan'
 import type { PersonListPage, PersonSections } from './types'
 
 const EMPTY = { list: [], total: 0 }
@@ -30,55 +29,8 @@ const settle = <T>(
   return null
 }
 
-const loadFiltered = (malId: number, filter: PersonFilter, page: number) => {
-  const offset = (page - 1) * PEOPLE_PAGE_SIZE
-  return filter.kind === 'decade'
-    ? personDecadeService.getAnime(
-        malId,
-        filter.decade,
-        PEOPLE_PAGE_SIZE,
-        offset
-      )
-    : personPositionService.getCredits(
-        malId,
-        filter.position,
-        PEOPLE_PAGE_SIZE,
-        offset
-      )
-}
-
-/** Size of the whole filtered list, from the aggregates the chart counted. */
-const getFilteredTotal = (
-  stats: PersonSections['stats'],
-  filter: PersonFilter
-): number =>
-  filter.kind === 'decade'
-    ? (stats?.animeByDecade.find(({ decade }) => decade === filter.decade)
-        ?.count ?? 0)
-    : (stats?.positions.find(({ name }) => name === filter.position)?.count ??
-      0)
-
 const orEmpty = <T>(value: PersonListPage<T> | null): PersonListPage<T> =>
   value ?? EMPTY
-
-/** Which paged sources the active tab needs. */
-const planLoads = (
-  counts: PersonProfile['counts'],
-  tab: string,
-  isFiltered: boolean
-) => {
-  const isOverview = tab === 'overview'
-  const hasAnime = counts.animeCredits > 0
-  const wantsCredits = !isFiltered && (isOverview || tab === 'credits')
-  return {
-    voices: !isFiltered && counts.voices > 0 && (isOverview || tab === 'roles'),
-    anime: wantsCredits && hasAnime,
-    manga:
-      wantsCredits &&
-      counts.mangaCredits > 0 &&
-      (tab === 'credits' || !hasAnime),
-  }
-}
 
 /**
  * Loads what the person page shows besides the profile, only what the active

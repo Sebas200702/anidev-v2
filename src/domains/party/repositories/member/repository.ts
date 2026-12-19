@@ -13,6 +13,7 @@ import { partyRoom } from '@db/schemas/party-room'
 import { and, asc, eq, ne, sql } from 'drizzle-orm'
 import type { PartyMemberRole } from '@party/types'
 import { wrapDb } from '@shared/errors/db-errors'
+import { leaveRoom } from './leave'
 import type { JoinResult, LeaveResult, PartyMemberView } from './types'
 
 export const memberRepository = {
@@ -124,53 +125,7 @@ export const memberRepository = {
    */
   async leave(roomId: number, userId: string): Promise<LeaveResult> {
     return wrapDb('[LEAVE_PARTY_ROOM]', { roomId, userId }, async () => {
-      return await db.transaction(async (tx) => {
-        await tx
-          .select({ id: partyRoom.id })
-          .from(partyRoom)
-          .where(eq(partyRoom.id, roomId))
-          .for('update')
-
-        const removed = await tx
-          .delete(partyMember)
-          .where(
-            and(eq(partyMember.roomId, roomId), eq(partyMember.userId, userId))
-          )
-          .returning({ role: partyMember.role })
-        const [gone] = removed
-        if (!gone) {
-          return { wasMember: false, newHostId: undefined, isClosed: false }
-        }
-
-        const [next] = await tx
-          .select({ userId: partyMember.userId })
-          .from(partyMember)
-          .where(eq(partyMember.roomId, roomId))
-          .orderBy(asc(partyMember.joinedAt), asc(partyMember.userId))
-          .limit(1)
-
-        if (!next) {
-          await tx
-            .update(partyRoom)
-            .set({ isActive: false })
-            .where(eq(partyRoom.id, roomId))
-          return { wasMember: true, newHostId: undefined, isClosed: true }
-        }
-        if (gone.role !== 'host') {
-          return { wasMember: true, newHostId: undefined, isClosed: false }
-        }
-
-        await tx
-          .update(partyMember)
-          .set({ role: 'host' })
-          .where(
-            and(
-              eq(partyMember.roomId, roomId),
-              eq(partyMember.userId, next.userId)
-            )
-          )
-        return { wasMember: true, newHostId: next.userId, isClosed: false }
-      })
+      return await leaveRoom(roomId, userId)
     })
   },
 

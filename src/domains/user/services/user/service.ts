@@ -26,28 +26,21 @@
 import { mapUserProfile } from '@user/mappers/user'
 import { userPolicies } from '@user/policies/user'
 import {
-  publicUserProfileSchema,
-  userProfileSchema,
-} from '@user/schemas/user-schema'
-import {
   mapProfileIdentityPatchToDb,
   mapProfileIdentityToDb,
 } from '@user/mappers/user-identity'
 import { userRepository } from '@user/repositories/user'
 import { userProfileCache } from '@user/cache'
-import { deleteQuietly } from '@user/services/profile-image/helpers'
 import {
   type ProfileStatus,
   resolveProfileStatus,
 } from '@user/utils/profile-status'
 import { DomainError } from '@shared/errors/app-error'
 import { ErrorCodes } from '@shared/errors/codes'
-import {
-  userNotFound,
-  userProfileConflict,
-  userUnauthorized,
-} from '@user/errors'
+import { userProfileConflict, userUnauthorized } from '@user/errors'
 import type { UserProfile } from '@user/types'
+import { readUserProfile } from './profile-read'
+import { patchUserProfile } from './profile-update'
 import type {
   CreateUserProfileParams,
   GetUserProfileParams,
@@ -76,43 +69,7 @@ export const userService = {
    * ```
    */
   async getUserProfile({ userId, targetId }: GetUserProfileParams) {
-    // The cache stores the *full* (owner-level) mapped payload so a single
-    // cached entry can serve every caller; private sections are projected
-    // out at read time based on the caller (see below). Never store a
-    // variant per actor blindly — that would multiply cache keys and leak.
-    const cachedProfile = await userProfileCache
-      .with({ schema: userProfileSchema })
-      .wrap(targetId, async () => {
-        if (!userPolicies.canViewUserProfile({ userId, targetId })) {
-          throw userUnauthorized(targetId)
-        }
-
-        const userProfileDB = await userRepository.getUserProfileById(targetId)
-
-        if (!userProfileDB) {
-          throw userNotFound(targetId)
-        }
-
-        return mapUserProfile({
-          userProfile: userProfileDB,
-        })
-      })
-
-    // Owner-only projection applied *after* the cache read so anonymous and
-    // non-owner callers never see another user's private sections even on a
-    // cache-warm request (owner read first).
-    const projection = { ...cachedProfile }
-    if (!userPolicies.canViewUserPreferences({ userId, targetId })) {
-      delete projection.preferences
-    }
-    if (!userPolicies.canViewUserHistory({ userId, targetId })) {
-      delete projection.history
-    }
-    // Everyone but the owner gets the public fields only.
-    if (!userPolicies.canViewUserIdentity({ userId, targetId })) {
-      return publicUserProfileSchema.parse(projection)
-    }
-    return projection
+    return readUserProfile({ userId, targetId })
   },
 
   /**
@@ -158,31 +115,7 @@ export const userService = {
     targetId,
     input,
   }: UpdateUserProfileParams) {
-    if (!userPolicies.canEditUserProfile({ userId, targetId })) {
-      throw userUnauthorized(targetId)
-    }
-
-    const patch = mapProfileIdentityPatchToDb(input)
-    // An avatar URL from the body replaces any uploaded object: drop its key
-    // so the stored object is not orphaned.
-    const replacesAvatar = patch.avatar !== undefined
-    const replaced = replacesAvatar
-      ? await userRepository.replaceProfileImage(
-          targetId,
-          { ...patch, avatarKey: null },
-          'avatarKey'
-        )
-      : undefined
-    const updated = replacesAvatar
-      ? replaced?.profile
-      : await userRepository.updateProfile(targetId, patch)
-    if (!updated) {
-      throw userNotFound(targetId)
-    }
-
-    await userProfileCache.invalidate(targetId)
-    await deleteQuietly(replaced?.previousKey ?? null)
-    return mapUserProfile({ userProfile: updated })
+    return patchUserProfile({ userId, targetId, input })
   },
 
   /**

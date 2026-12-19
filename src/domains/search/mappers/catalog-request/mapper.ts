@@ -17,11 +17,9 @@ import {
   joinList,
   listOrUndefined,
   getSingleValue,
+  themeType,
 } from './helpers'
 import type { CatalogPageRequest, CatalogState } from './types'
-
-const themeType = (format: readonly string[]) =>
-  getSingleValue(format)?.toUpperCase() as 'OP' | 'ED' | undefined
 
 /**
  * Builds the service request for one page of a catalog.

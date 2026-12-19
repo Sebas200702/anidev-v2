@@ -10,24 +10,12 @@ import type {
   ControlsPrefs,
   LanguagePrefs,
   MiniUsePrefs,
-  PlayerPrefs,
-  QualityPref,
   QueuePrefs,
   SavingPrefs,
-  SkipSegmentsPref,
 } from '@player/types'
-
-type Raw = Record<string, unknown>
+import { type Raw, bool, num, oneOf, tag } from './pref-fields'
 
 const MINI_KINDS = ['episode', 'music', 'manga'] as const
-const TAG = /^[a-z]{2,3}(-[A-Za-z0-9]{2,4})?$|^auto$|^ask$/
-
-const num = (value: unknown, min: number, max: number, fallback: number) =>
-  typeof value === 'number' && value >= min && value <= max ? value : fallback
-const bool = (value: unknown, fallback: boolean) =>
-  typeof value === 'boolean' ? value : fallback
-const tag = (value: unknown, fallback: string) =>
-  typeof value === 'string' && TAG.test(value) ? value : fallback
 
 export const sanitizeMiniUse = (raw: Raw): MiniUsePrefs => {
   const { isEnabled, kinds } = DEFAULT_PREFS.mini
@@ -40,12 +28,6 @@ export const sanitizeMiniUse = (raw: Raw): MiniUsePrefs => {
     onLeave: raw.onLeave === 'sound' ? 'sound' : 'stop',
   }
 }
-
-const oneOf = <T extends string | number>(
-  value: unknown,
-  options: readonly T[],
-  fallback: T
-): T => options.find((option) => option === value) ?? fallback
 
 const AUTO_NEXT = ['episode', 'manga', 'music'] as const
 
@@ -116,37 +98,4 @@ export const sanitizeControls = (raw: Raw): ControlsPrefs => {
   }
 }
 
-const SKIPS = ['never', 'button', 'auto'] as const
-const QUALITY_MODES = ['auto', 'max', 'fixed'] as const
-
-const skip = (value: unknown, fallback: SkipSegmentsPref) =>
-  SKIPS.find((item) => item === value) ?? fallback
-
-/** Endings and recaps had no choice of their own: they follow the openings. */
-export const sanitizeSkips = (
-  raw: Raw
-): Pick<
-  PlayerPrefs['video'],
-  'skipSegments' | 'skipEndings' | 'skipRecaps'
-> => {
-  const skipSegments = skip(raw.skipSegments, DEFAULT_PREFS.video.skipSegments)
-  return {
-    skipSegments,
-    skipEndings: skip(raw.skipEndings, skipSegments),
-    skipRecaps: skip(raw.skipRecaps, skipSegments),
-  }
-}
-
-export const sanitizeQuality = (raw: Raw): QualityPref => {
-  const { quality } = DEFAULT_PREFS.video
-  return {
-    mode: QUALITY_MODES.find((mode) => mode === raw.mode) ?? quality.mode,
-    height: num(raw.height, 1, 8640, quality.height),
-  }
-}
-
-/** Before the choice of the mobile quality had its own page, `same` meant none. */
-export const sanitizeMobileQuality = (value: unknown): QualityPref =>
-  typeof value === 'object' && value !== null
-    ? sanitizeQuality(value as Raw)
-    : DEFAULT_PREFS.video.mobileQuality
+export * from './video-prefs'

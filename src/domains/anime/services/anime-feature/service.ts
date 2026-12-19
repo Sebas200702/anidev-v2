@@ -11,70 +11,18 @@
  * page already shows (the carousel slides).
  */
 import { animeFeatureCache } from '@anime/cache/anime-feature'
-import {
-  ANIME_FEATURE_MIN_POOL,
-  ANIME_FEATURE_POOL_SIZE,
-  ANIME_FEATURE_REQUIRED_MEDIA,
-  type AnimeFeatureKind,
-} from '@anime/constants'
-import { mapAnimeFeature } from '@anime/mappers/anime-feature'
-import { animeCarouselRepository } from '@anime/repositories/anime-carousel'
-import {
-  loadAnimeArtwork,
-  pickCarouselCriteria,
-  relaxCarouselCriteria,
-} from '@anime/services/anime-carousel'
-import type {
-  AnimeDB,
-  AnimeFeature,
-  AnimeFeaturePool,
-  CarouselCriteria,
-} from '@anime/types'
+import type { AnimeFeatureKind } from '@anime/constants'
+import { pickCarouselCriteria } from '@anime/services/anime-carousel'
+import type { AnimeFeature, AnimeFeaturePool } from '@anime/types'
 import { rotateFeature } from '@anime/utils/rotate-artwork'
 import { pickOne, type RandomSource } from '@utils/random'
+
+import { buildPool } from './build-pool'
 
 /** Both home feature blocks, each `undefined` when it failed or found nothing. */
 export interface HomeFeatures {
   spotlight?: AnimeFeature
   banner?: AnimeFeature
-}
-
-/** Eligible anime for a block, relaxing the theme until enough remain. */
-const loadEligible = async (
-  kind: AnimeFeatureKind,
-  criteria: CarouselCriteria
-): Promise<AnimeDB[]> => {
-  let rows: AnimeDB[] = []
-  for (const step of relaxCarouselCriteria(criteria)) {
-    rows = await animeCarouselRepository.getPopularWithMedia(
-      ANIME_FEATURE_POOL_SIZE,
-      step,
-      ANIME_FEATURE_REQUIRED_MEDIA[kind]
-    )
-    if (rows.length >= ANIME_FEATURE_MIN_POOL) break
-  }
-  return rows
-}
-
-const buildPool = async (
-  kind: AnimeFeatureKind,
-  criteria: CarouselCriteria
-): Promise<AnimeFeaturePool> => {
-  const animeList = await loadEligible(kind, criteria)
-  if (animeList.length === 0) return { items: [] }
-
-  const { mediaByAnime, genresByAnime } = await loadAnimeArtwork(
-    animeList.map(({ malId }) => malId)
-  )
-  return {
-    items: animeList.map((anime) =>
-      mapAnimeFeature({
-        anime,
-        media: mediaByAnime[anime.malId] ?? [],
-        genres: genresByAnime.get(anime.malId) ?? [],
-      })
-    ),
-  }
 }
 
 /** Draws a theme and loads (or reads from cache) the block's candidate pool. */

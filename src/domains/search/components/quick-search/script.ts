@@ -8,10 +8,9 @@
  * debounced; {@link search} aborts the previous one.
  */
 import { openModal } from '@components/modal/script'
-import { navigate } from 'astro:transitions/client'
-import { setActiveRow, toggleAudio } from './render'
+import { toggleAudio } from './render'
 import { QUICK_SEARCH_DEBOUNCE_MS } from './constants'
-import { getOptions, getParts } from './dom'
+import { getParts } from './dom'
 import type { QuickSearchParts } from './dom'
 import { loadHistory } from './idle/history'
 import { loadTrending, runTrend } from './idle/trending'
@@ -19,10 +18,10 @@ import {
   getMinQueryLength,
   type QuickSearchScope,
 } from '@search/utils/search-rows'
+import { onArrow, onEnter } from './keyboard-nav'
 import { search } from './request'
 import { getSearchKey } from './search-key'
 import {
-  getFullSearchHref,
   rememberSearch,
   restoreSearch,
   selectScope,
@@ -61,26 +60,6 @@ const selectTab = (parts: QuickSearchParts, tab: HTMLElement) => {
   rememberSearch(parts)
   void search(parts)
   parts.input.focus()
-}
-
-const onArrow = (parts: QuickSearchParts, event: KeyboardEvent) => {
-  const count = getOptions(parts).length
-  if (!count || parts.results.inert) return
-  event.preventDefault()
-  const step = event.key === 'ArrowDown' ? 1 : -1
-  state.active = (state.active + step + count) % count
-  setActiveRow(parts, state.active)
-}
-
-const onEnter = (parts: QuickSearchParts, event: KeyboardEvent) => {
-  event.preventDefault()
-  const q = parts.input.value.trim()
-  const row = parts.results.inert
-    ? null
-    : getOptions(parts)[state.active]?.querySelector('a')
-  const href =
-    !event.shiftKey && row ? row.getAttribute('href') : getFullSearchHref(q)
-  if (href) void navigate(href)
 }
 
 const onKeydown = (event: KeyboardEvent) => {

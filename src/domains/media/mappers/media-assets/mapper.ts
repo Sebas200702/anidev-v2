@@ -23,54 +23,10 @@ import {
 } from '@media/utils/image/normalize-media-util'
 import { MediaSize } from '@media/types/media-types'
 import type { MediaAsset } from '@media/types/media-types'
-import type { MapAssetsInput, MediaSource } from './types'
+import { detectMediaSource } from './detect-source'
+import type { MapAssetsInput } from './types'
 
-/**
- * Infers the upstream source host for a media asset URL.
- *
- * @param src - Absolute media URL
- * @returns Detected media source identifier, or `custom` when unknown or invalid
- * @throws Does not throw; returns `custom` on URL parse failures
- * @see {@link mapFilteredMediaAssets} for source-based filtering
- * @example
- * ```typescript
- * detectMediaSource('https://cdn.myanimelist.net/images/anime/1.jpg')
- * // "myanimelist"
- * ```
- */
-export const detectMediaSource = (src: string): MediaSource => {
-  try {
-    const host = new URL(src).hostname.toLowerCase()
-
-    if (host.includes('myanimelist')) {
-      return 'myanimelist'
-    }
-
-    if (host.includes('anilist')) {
-      return 'anilist'
-    }
-
-    if (host.includes('kitsu')) {
-      return 'kitsu'
-    }
-
-    if (host.includes('thetvdb')) {
-      return 'thetvdb'
-    }
-
-    if (host.includes('tmdb') || host.includes('themoviedb')) {
-      return 'tmdb'
-    }
-
-    if (host.includes('youtube')) {
-      return 'youtube'
-    }
-  } catch {
-    return 'custom'
-  }
-
-  return 'custom'
-}
+export { detectMediaSource }
 
 /**
  * Filters assets by size and optional upstream source, with size fallback.

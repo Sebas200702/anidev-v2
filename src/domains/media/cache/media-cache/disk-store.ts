@@ -12,14 +12,7 @@
  * disk failures degrade to cache misses (logged) and never break responses.
  */
 import { createHash, randomUUID } from 'node:crypto'
-import {
-  mkdir,
-  readFile,
-  rename,
-  unlink,
-  utimes,
-  writeFile,
-} from 'node:fs/promises'
+import { mkdir, readFile, rename, unlink, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { env } from '@config/env'
@@ -30,12 +23,14 @@ import {
   isDiskWriteBackedOff,
   noteDiskWriteFailure,
 } from './disk-write-backoff'
+import { scheduleTouch } from './disk-touch'
 import type { OptimizedMedia } from '@media/types/media-types'
 
 /** Maximum optimized-image disk usage in bytes (512 MiB). */
 export const OPTIMIZED_DISK_BUDGET_BYTES = 512 * 1024 * 1024
 
 export { enforceDiskBudget, waitForDiskEviction } from './disk-budget'
+export { waitForDiskTouch } from './disk-touch'
 
 /** Directory holding cached optimized images. */
 const optimizedDiskDir = (): string =>
@@ -49,32 +44,6 @@ const diskBudgetBytes = (): number =>
 
 const fileFor = (dir: string, cacheKey: string): string =>
   join(dir, createHash('sha256').update(cacheKey).digest('hex'))
-
-/** Marks an entry as recently used so eviction is LRU, not FIFO. */
-const touch = async (file: string): Promise<void> => {
-  const now = new Date()
-  await Promise.all([
-    utimes(file, now, now).catch(() => {}),
-    utimes(`${file}${META_SUFFIX}`, now, now).catch(() => {}),
-  ])
-}
-
-const pendingTouches = new Set<Promise<void>>()
-
-/** Schedules an LRU mtime refresh without blocking the HTTP response. */
-const scheduleTouch = (file: string): void => {
-  const promise = touch(file)
-    .catch(() => {})
-    .finally(() => {
-      pendingTouches.delete(promise)
-    })
-  pendingTouches.add(promise)
-}
-
-/** Waits for any in-flight background LRU mtime refreshes (for tests). */
-export const waitForDiskTouch = async (): Promise<void> => {
-  await Promise.all(pendingTouches)
-}
 
 /** Writes via a unique temp name then `rename`, so readers see all or nothing. */
 const writeAtomic = async (

@@ -1,3 +1,8 @@
+/**
+ * Zod schemas of the watch-progress API contract.
+ *
+ * @module domains/user/schemas/watch-progress-schema
+ */
 import { z } from 'zod'
 import { createApiResponseSchema } from '@shared/schemas/api-schema'
 

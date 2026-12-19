@@ -14,7 +14,12 @@ import { mediaServiceConfig } from '@media/config'
 import { OPTIMIZE_WIDTH_BUCKETS, SMALL_IMAGE_MAX_WIDTH } from '@media/constants'
 import { runOptimization, runSmallOptimization } from './concurrency-limit'
 import { sharp } from '@media/utils/sharp'
+import { EmptyImageError, ImageTooLargeError } from './image-errors'
 import type { OptimizeOptions } from './optimize-util-types'
+import { webpEncoderOptions } from './webp-encoder'
+
+export { EmptyImageError, ImageTooLargeError, webpEncoderOptions }
+export { WEBP_FULL_QUALITY_MAX_WIDTH } from './webp-encoder'
 
 export type {
   ImageFormat,
@@ -27,77 +32,6 @@ const MAX_SIZE_BYTES = 10 * 1024 * 1024
 /** Maximum input pixel count passed to Sharp `limitInputPixels`. */
 const MAX_PIXELS = 40_000_000
 
-/**
- * Thrown when an input image exceeds the configured byte-size limit.
- *
- * @remarks
- * Not a {@link BaseError} subclass — callers should catch and map to HTTP 413/400 as appropriate.
- */
-export class ImageTooLargeError extends Error {
-  /** Maximum allowed input size in bytes (same value passed to the constructor). */
-  maxBytes: number
-
-  /**
-   * @param maxBytes - Maximum allowed input size in bytes
-   */
-  constructor(maxBytes: number) {
-    super('Image too large')
-    this.name = 'ImageTooLargeError'
-    this.maxBytes = maxBytes
-  }
-}
-
-/**
- * Thrown when an empty image buffer reaches the optimizer.
- *
- * @remarks
- * Signals invalid upstream input before Sharp decodes. Callers should map to a
- * 400/404 response as appropriate.
- */
-export class EmptyImageError extends Error {
-  constructor() {
-    super('Empty buffer')
-    this.name = 'EmptyImageError'
-  }
-}
-
-/**
- * Widest output (px) that keeps the requested WebP quality.
- *
- * @remarks
- * Thumbnails and character posters lose chroma and contrast first when the
- * quality drops, while saving only a few KB, so they are never lowered.
- */
-export const WEBP_FULL_QUALITY_MAX_WIDTH = 480
-
-/** Quality points shaved off large (or unresized) outputs. */
-const WEBP_LARGE_QUALITY_OFFSET = 4
-
-/**
- * libwebp encoder effort. Measured on 23 real originals: effort 5 saves ~4%
- * bytes at ~1.1x the CPU of effort 3 (effort 6 costs 2.3x for ~2% more).
- */
-const WEBP_EFFORT = 5
-
-/**
- * Builds the sharp WebP encoder options for a requested quality and width.
- *
- * @param quality - Requested quality (1-100)
- * @param width - Requested output width, when resized
- * @returns Encoder options, quality at least 1
- */
-export const webpEncoderOptions = (
-  quality: number,
-  width?: number
-): { quality: number; effort: number } => {
-  const isSmall = !!width && width > 0 && width <= WEBP_FULL_QUALITY_MAX_WIDTH
-  return {
-    quality: isSmall
-      ? Math.max(1, quality)
-      : Math.max(1, quality - WEBP_LARGE_QUALITY_OFFSET),
-    effort: WEBP_EFFORT,
-  }
-}
 /**
  * Resizes and re-encodes an image buffer using Sharp.
  *

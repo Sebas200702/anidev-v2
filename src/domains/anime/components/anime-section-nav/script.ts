@@ -19,19 +19,14 @@ import {
   type AnimeTabTarget,
   buildAnimeTabHref,
   buildAnimeTabPartialHref,
-  matchAnimeTabHref,
 } from '@anime/utils/anime-detail-tab'
+import { tabOfClick } from './click-target'
 import { bindTabIndicator } from './indicator'
 import { slidePanel } from './slide'
 import { bindTabTraversal } from './traversal'
 import { isMotionReduced } from '@utils/reduced-motion'
 
 const panelCache = new Map<string, string>()
-
-const isPlainClick = (event: MouseEvent) =>
-  !event.defaultPrevented &&
-  event.button === 0 &&
-  !(event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
 
 /** Cached or fetched panel HTML; `undefined` when the partial failed. */
 const fetchPanel = async (href: string): Promise<string | undefined> => {
@@ -115,18 +110,7 @@ const bindTabs = (nav: HTMLElement, panel: HTMLElement) => {
   }
 
   const onClick = (event: MouseEvent) => {
-    if (!isPlainClick(event) || !(event.target instanceof Element)) return
-    const link = event.target.closest<HTMLAnchorElement>('a[href]')
-    if (!link || link.hasAttribute('download')) return
-    if (link.target && link.target !== '_self') return
-    const url = new URL(link.href)
-    if (url.origin !== window.location.origin) return
-    // Links with a query (the timeline order toggle) navigate normally.
-    if (url.search) return
-    // In-page anchors (the ScrollTop FAB's `#app-top`) resolve to the current
-    // tab's path; claiming them would only refocus the panel heading.
-    if (url.hash) return
-    const tab = matchAnimeTabHref(url.pathname, target)
+    const tab = tabOfClick(event, target)
     if (!tab) return
     event.preventDefault()
     if (tab === current) {

@@ -1,3 +1,8 @@
+/**
+ * User list API route: read, upsert and delete list entries.
+ *
+ * @module pages/api/user/lists
+ */
 import type { APIContext, APIRoute } from 'astro'
 import { withErrorHandling } from '@http/with-error-handling'
 import { withZodValidation } from '@http/with-validation'

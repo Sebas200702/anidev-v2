@@ -11,13 +11,8 @@
 import { useElementKeys } from '@player/components/QueueDrawer/use-element-keys'
 import { QUIET_CLASS } from '@player/components/TicketMenu'
 import { Timeline } from '@player/components/Timeline'
-import {
-  IconChevronDown,
-  IconPlayerPauseFilled,
-  IconPlayerPlayFilled,
-  IconPlayerSkipBackFilled,
-  IconPlayerSkipForwardFilled,
-} from '@tabler/icons-react'
+import { KaraokeTransport } from './KaraokeTransport'
+import { IconChevronDown } from '@tabler/icons-react'
 import type { PlaybackStatus } from '@player/types'
 import { useEffect, useRef } from 'react'
 import type { PointerEventHandler, ReactNode } from 'react'
@@ -46,12 +41,8 @@ export interface KaraokeSheetViewProps {
   onPointerUp?: PointerEventHandler<HTMLElement>
 }
 
-const BIG =
-  'focus-visible:outline-focus grid size-14 cursor-pointer place-items-center rounded-editorial text-neutral-50 hover:bg-veil/10 focus-visible:outline-2 focus-visible:-outline-offset-2 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent'
-
 /** Sheet over the page: lyrics first, controls at the bottom. */
 export function KaraokeSheetView(props: Readonly<KaraokeSheetViewProps>) {
-  const isPlaying = props.status === 'playing'
   const sheetRef = useRef<HTMLDialogElement>(null)
   // Escape is handled on the dialog, so focus has to start inside it.
   useEffect(() => {
@@ -113,40 +104,13 @@ export function KaraokeSheetView(props: Readonly<KaraokeSheetViewProps>) {
           <span>{props.positionLabel}</span>
           <span>{props.durationLabel}</span>
         </div>
-        <div className="flex items-center justify-between">
-          <button
-            type="button"
-            aria-label="Previous"
-            className={BIG}
-            onClick={props.onPrevious}
-          >
-            <IconPlayerSkipBackFilled aria-hidden="true" className="size-7" />
-          </button>
-          <button
-            type="button"
-            aria-label={isPlaying ? 'Pause' : 'Play'}
-            className={BIG}
-            onClick={props.onToggle}
-          >
-            {isPlaying ? (
-              <IconPlayerPauseFilled aria-hidden="true" className="size-8" />
-            ) : (
-              <IconPlayerPlayFilled aria-hidden="true" className="size-8" />
-            )}
-          </button>
-          <button
-            type="button"
-            aria-label="Next"
-            disabled={props.canNext === false}
-            className={BIG}
-            onClick={props.onNext}
-          >
-            <IconPlayerSkipForwardFilled
-              aria-hidden="true"
-              className="size-7"
-            />
-          </button>
-        </div>
+        <KaraokeTransport
+          status={props.status}
+          canNext={props.canNext}
+          onPrevious={props.onPrevious}
+          onToggle={props.onToggle}
+          onNext={props.onNext}
+        />
       </div>
     </dialog>
   )

@@ -33,3 +33,7 @@ export const getExplicitSort = <T extends string>(
 /** `main` → `Main`, `voice-actor` stays as is. */
 export const capitalize = (value: string): string =>
   value.charAt(0).toUpperCase() + value.slice(1)
+
+/** `OP` / `ED` from the single `format` value of a music search. */
+export const themeType = (format: readonly string[]) =>
+  getSingleValue(format)?.toUpperCase() as 'OP' | 'ED' | undefined
