@@ -196,8 +196,10 @@ const social = resolveSocialMeta({
       import { bindAccountHydration } from '@settings/utils/account-hydrate'
       import { startAccountSync } from '@settings/utils/account-sync'
       import '@player/services/guest-upload/register'
+      import { installChunkReloadGuard } from '@utils/chunk-reload'
       import { initClientShell } from '@utils/client-session'
 
+      installChunkReloadGuard()
       bindAccountHydration()
       initClientShell()
 

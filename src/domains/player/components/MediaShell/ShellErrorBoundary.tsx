@@ -7,6 +7,7 @@
  * depth) unmounts the whole shell and the page shows nothing. Retry bumps a
  * key so the children mount from scratch; the caller reports the error.
  */
+import { isChunkLoadError, tryChunkReload } from '@utils/chunk-reload'
 import { Component, Fragment, type ErrorInfo, type ReactNode } from 'react'
 import { ShellCrashNotice } from './ShellCrashNotice'
 
@@ -35,6 +36,7 @@ export class ShellErrorBoundary extends Component<
   }
 
   componentDidCatch(error: Error, info: ErrorInfo) {
+    if (isChunkLoadError(error) && tryChunkReload()) return
     this.props.onError?.(error, info.componentStack)
   }
 
