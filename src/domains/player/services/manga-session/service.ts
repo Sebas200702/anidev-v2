@@ -34,8 +34,14 @@ export const createMangaSession = (deps: MangaSessionDeps): MangaSession => {
   let chosenReading: ReadingState | undefined = loadPrefs(deps.storage).reading
 
   const sync = () => {
-    const ref = engine?.getRef()
-    if (!engine || !ref) return
+    if (!engine) return
+    const ref = engine.getRef()
+    if (!ref) {
+      // The engine is opening a chapter: show none of the previous one.
+      contextKey = ''
+      store.setState(EMPTY_CHAPTER)
+      return
+    }
     const snapshot = engine.getSnapshot()
     const { position } = store.getState()
     store.setState({

@@ -124,7 +124,7 @@ export function PagedView() {
         >
           {shown.map((page) => (
             <PageImage
-              key={page.index}
+              key={`${page.index}:${page.url}`}
               page={page}
               filter={filter}
               cropScale={buildCropScale(state.visual)}

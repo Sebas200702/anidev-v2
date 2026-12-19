@@ -4,6 +4,7 @@
  * @module domains/player/services/manga-session/context
  */
 import type { MangaReaderEngine } from '@player/engines/manga'
+import type { MangaChapterInfo } from '@player/manga-sources'
 import { findChapterContext } from './chapters'
 import type { SessionStore } from './store'
 import type { MangaSessionDeps } from './types'
@@ -25,10 +26,17 @@ export const refreshChapterContext = async (
 ): Promise<void> => {
   const ref = engine?.getRef()
   if (!ref) return
-  const [languages, chapters] = await Promise.all([
-    deps.source.listLanguages(ref.mangaId),
-    deps.source.listChapters(ref.mangaId, language),
-  ])
+  let languages: string[]
+  let chapters: MangaChapterInfo[]
+  try {
+    ;[languages, chapters] = await Promise.all([
+      deps.source.listLanguages(ref.mangaId),
+      deps.source.listChapters(ref.mangaId, language),
+    ])
+  } catch {
+    // No list: the reader keeps reading, without neighbours.
+    return
+  }
   if (engine?.getRef()?.chapterId !== chapterId) return
   const context = findChapterContext(chapters, chapterId)
   store.setState({
