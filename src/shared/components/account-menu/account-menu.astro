@@ -8,6 +8,7 @@
  * A native `<details>` disclosure that opens without JavaScript; `./script`
  * handles sign-out and is only emitted when a user is signed in.
  */
+import Picture from '@components/picture/picture.astro'
 import AccountSignOutScript from './account-sign-out-script.astro'
 import {
   accountMenuEntries,
@@ -75,7 +76,7 @@ const ITEM =
     <span
       class="bg-editorial-accent text-on-brand grid size-7.5 place-items-center overflow-hidden rounded-full text-xs font-bold transition-[width,height] duration-300 group-data-[state=condensed]/header:size-6"
     >
-      {avatar ? <img src={avatar} alt="" class="size-full object-cover" referrerpolicy="no-referrer" /> : initials}
+      {avatar ? <Picture imageUrl={avatar} alt="" loading="eager" fetchPriority="auto" optimize={false} imageStyles="size-full" referrerPolicy="no-referrer" /> : initials}
     </span>
     <IconChevronDown
       aria-hidden="true"

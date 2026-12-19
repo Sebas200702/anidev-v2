@@ -1,3 +1,4 @@
+import { resolvePicture } from '@components/picture/model'
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
@@ -16,13 +17,19 @@ describe('Picture placeholder', () => {
   })
 
   it('keeps the --plate background for the loading state', () => {
-    expect(source).toContain('--plate')
-    expect(source).toContain('media-plate')
+    const view = resolvePicture({ imageUrl: '/media/anime/1/poster', alt: '' })
+
+    expect(view.figureStyle).toContain('--plate')
+    expect(view.figureClass).toContain('media-plate')
   })
 
-  it('derives imageLoading from the loading prop, eager only for banners', () => {
-    expect(source).toContain(
-      "const imageLoading = loading ?? (isBanner ? 'eager' : 'lazy')"
-    )
+  it('loads lazily unless it is a banner or the caller says otherwise', () => {
+    const props = { imageUrl: '/media/a', alt: '' }
+
+    expect(resolvePicture(props).loading).toBe('lazy')
+    expect(resolvePicture({ ...props, isBanner: true }).loading).toBe('eager')
+    expect(
+      resolvePicture({ ...props, isBanner: true, loading: 'lazy' }).loading
+    ).toBe('lazy')
   })
 })

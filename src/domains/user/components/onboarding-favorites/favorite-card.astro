@@ -18,6 +18,7 @@ interface Props {
 }
 
 const { item, isPicked = false, isSquare = false } = Astro.props
+import Picture from '@components/picture/picture.astro'
 ---
 
 <button
@@ -32,7 +33,7 @@ const { item, isPicked = false, isSquare = false } = Astro.props
       isSquare ? 'aspect-square' : 'aspect-2/3',
     ]}
   >
-    <img src={item?.imageUrl} alt="" loading="lazy" decoding="async" class="size-full object-cover" />
+    <Picture imageUrl={item?.imageUrl ?? ''} alt="" imageStyles="size-full" />
     <span
       aria-hidden="true"
       class="bg-brand-500 absolute top-2 right-2 hidden size-8 place-items-center rounded-full text-neutral-950 group-aria-pressed/card:grid"

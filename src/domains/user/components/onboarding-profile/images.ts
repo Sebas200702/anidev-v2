@@ -3,6 +3,7 @@
  *
  * @module domains/user/components/onboarding-profile/images
  */
+import { setPictureSource } from '@components/picture/client'
 import type { ProfileImageKind } from '@user/utils/profile-image'
 import type { Draft } from '@utils/form-draft'
 import { createPicker } from './picker'
@@ -18,7 +19,7 @@ const withoutUploads = (picks: ImagePicks): ImagePicks =>
 
 /** Shows the small copy at once and the full image when it is ready. */
 const showImage = (image: HTMLImageElement, { src, thumb }: ImagePick) => {
-  image.src = thumb ?? src
+  setPictureSource(image, thumb ?? src)
   if (!thumb) return
   const full = new Image()
   full.onload = () => {

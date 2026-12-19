@@ -9,6 +9,7 @@
  * failed page keeps its place with a retry (FIG. 27). With ENHANCE on, the page swaps to its enhanced copy once ready. The engine's
  * image retry listens on the surface, so a failed page is asked again.
  */
+import { Picture } from '@components/picture/Picture'
 import type { MangaPage } from '@player/manga-sources'
 import { IconAlertTriangle, IconRefresh } from '@tabler/icons-react'
 import { useEffect, useRef, useState } from 'react'
@@ -84,14 +85,22 @@ export function PageImage({
           </button>
         </span>
       ) : null}
-      <img
+      <Picture
         key={attempt}
-        src={src}
+        imageUrl={src}
         alt={`Page ${page.index + 1}`}
         loading={isEager ? 'eager' : 'lazy'}
-        decoding="async"
+        fetchPriority="auto"
         draggable={false}
-        data-page-index={page.index}
+        optimize={false}
+        placeholder={false}
+        sizing="none"
+        imageStyles="contents"
+        imgStyles={`block size-full select-none object-contain ${status === 'ready' ? '' : 'invisible'}`}
+        imgAttrs={{
+          'data-page-index': String(page.index),
+          'data-no-blur': true,
+        }}
         onError={() => setStatus('failed')}
         onLoad={(event) => {
           setStatus('ready')
@@ -99,10 +108,9 @@ export function PageImage({
           const { naturalWidth, naturalHeight } = event.currentTarget
           onSize(page.index, naturalWidth, naturalHeight)
         }}
-        style={
+        imgStyle={
           cropScale === 1 ? undefined : { transform: `scale(${cropScale})` }
         }
-        className={`block size-full select-none object-contain ${status === 'ready' ? '' : 'invisible'}`}
       />
     </span>
   )

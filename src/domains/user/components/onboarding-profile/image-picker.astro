@@ -28,6 +28,7 @@ const GRID = isAvatar
   ? 'grid grid-cols-3 gap-x-2.5 gap-y-6 md:grid-cols-5 md:gap-x-4'
   : 'grid grid-cols-2 gap-3.5'
 const HEADING = 'font-heading mb-3.5 text-base leading-snug font-semibold'
+import Picture from '@components/picture/picture.astro'
 ---
 
 <div
@@ -81,13 +82,14 @@ const HEADING = 'font-heading mb-3.5 text-base leading-snug font-semibold'
     </section>
   </div>
   <div class="border-border flex flex-wrap items-center gap-3.5 border-t px-5 pt-3 pb-4 lg:px-10 lg:py-4">
-    <img
+    <Picture
+      imageUrl=""
       alt=""
-      data-picker-current
-      class:list={[
-        'h-13 shrink-0',
-        isAvatar ? 'portrait-crop w-13 rounded-full' : 'rounded-editorial w-23 object-cover',
-      ]}
+      loading="eager"
+      fetchPriority="auto"
+      imageStyles={`h-13 shrink-0 ${isAvatar ? 'w-13 rounded-full' : 'rounded-editorial w-23'}`}
+      fit={isAvatar ? 'portrait-crop' : 'object-cover'}
+      imgAttrs={{ 'data-picker-current': true }}
     />
     <p class="text-on-surface-muted min-w-0 flex-1 text-15 leading-snug">
       <b class="text-on-surface block truncate font-semibold" data-picker-name></b>

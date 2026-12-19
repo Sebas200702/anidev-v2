@@ -8,16 +8,13 @@
  * marked `data-mini-drag` start a drag; `data-mini-media` is the rect the
  * shell's media layer fills. No state lives here.
  */
-import {
-  IconArrowsDiagonal,
-  IconGripVertical,
-  IconX,
-} from '@tabler/icons-react'
+import { Picture } from '@components/picture/Picture'
 import type { PlaybackStatus } from '@player/types'
 import type { KeyboardEventHandler, PointerEventHandler, Ref } from 'react'
 import { MiniProgress } from './MiniProgress'
+import { MiniTitleRow } from './MiniTitleRow'
 import { MiniResizeHandle } from './MiniResizeHandle'
-import { MINI_BUTTON, MiniTransport, NO_PAGE_HINT } from './MiniTransport'
+import { MiniTransport } from './MiniTransport'
 
 /** Props of {@link MiniPlayerView}. */
 export interface MiniPlayerViewProps {
@@ -75,10 +72,12 @@ export function MiniPlayerView(props: Readonly<MiniPlayerViewProps>) {
         className="bg-surface relative aspect-video cursor-grab overflow-hidden active:cursor-grabbing"
       >
         {props.artworkUrl ? (
-          <img
-            src={props.artworkUrl}
+          <Picture
+            imageUrl={props.artworkUrl}
             alt=""
-            className="size-full object-cover"
+            loading="eager"
+            fetchPriority="auto"
+            imageStyles="size-full"
           />
         ) : null}
       </div>
@@ -87,50 +86,13 @@ export function MiniPlayerView(props: Readonly<MiniPlayerViewProps>) {
         onSeek={props.onSeek}
         onSeekBy={props.onSeekBy}
       />
-      <div className="flex items-center gap-0.5 pt-1 pr-0.5">
-        <span
-          data-mini-drag
-          aria-hidden="true"
-          className="grid h-9 w-6 shrink-0 cursor-grab place-items-center text-neutral-500 hover:text-neutral-200"
-        >
-          <IconGripVertical className="size-4" strokeWidth={2} />
-        </span>
-        <div className="min-w-0 flex-1">
-          <p className="font-heading text-on-surface truncate text-13 font-bold">
-            {props.title}
-          </p>
-          {props.lyricLine || props.subtitle ? (
-            <p
-              data-lyric-line={props.lyricLine ? '' : undefined}
-              className="text-on-surface-muted data-lyric-line:text-brand-300 truncate text-xs"
-            >
-              {props.lyricLine ?? props.subtitle}
-            </p>
-          ) : null}
-        </div>
-        <button
-          type="button"
-          aria-label="Expand player"
-          title={props.onExpand ? 'Expand player' : NO_PAGE_HINT}
-          disabled={!props.onExpand}
-          className={MINI_BUTTON}
-          onClick={props.onExpand}
-        >
-          <IconArrowsDiagonal
-            aria-hidden="true"
-            className="size-5"
-            strokeWidth={2}
-          />
-        </button>
-        <button
-          type="button"
-          aria-label="Close player"
-          className={MINI_BUTTON}
-          onClick={props.onClose}
-        >
-          <IconX aria-hidden="true" className="size-5" strokeWidth={2} />
-        </button>
-      </div>
+      <MiniTitleRow
+        title={props.title}
+        subtitle={props.subtitle}
+        lyricLine={props.lyricLine}
+        onExpand={props.onExpand}
+        onClose={props.onClose}
+      />
       <MiniTransport
         status={status}
         positionLabel={props.positionLabel}

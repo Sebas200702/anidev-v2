@@ -7,6 +7,7 @@
  * thin accent line (top of the resume card, bottom of the next thumbnail). Copy is plain product language.
  * With auto-play next off the next card only suggests: no countdown.
  */
+import { Picture } from '@components/picture/Picture'
 import {
   CardShell,
   COMPACT_TICKET,
@@ -49,7 +50,7 @@ export function NextEpisodeCard({
       <div className="flex items-center gap-2.5">
         <div className="bg-surface-raised relative aspect-video w-24 shrink-0 overflow-hidden rounded-editorial">
           {imageUrl ? (
-            <img src={imageUrl} alt="" className="size-full object-cover" />
+            <Picture imageUrl={imageUrl} alt="" imageStyles="size-full" />
           ) : null}
           {isAuto ? (
             <i

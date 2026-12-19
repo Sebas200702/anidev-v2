@@ -26,6 +26,7 @@ const { kind, imageKey, src, name, from, role } = Astro.props
 const isAvatar = kind === 'avatar'
 /** Twice the drawn width, for dense screens. */
 const THUMB_WIDTH = isAvatar ? 192 : 640
+import Picture from '@components/picture/picture.astro'
 ---
 
 <button
@@ -44,17 +45,15 @@ const THUMB_WIDTH = isAvatar ? 192 : 640
       isAvatar ? 'mb-1 size-24 rounded-full' : 'rounded-editorial aspect-video w-full',
     ]}
   >
-    <img
-      src={src && toSizedMediaUrl(src, THUMB_WIDTH)}
+    <Picture
+      imageUrl={src ? toSizedMediaUrl(src, THUMB_WIDTH) : ''}
       alt=""
-      loading="lazy"
-      decoding="async"
-      class:list={[
-        'bg-surface-raised size-full',
+      imageStyles={`bg-surface-raised size-full ${
         isAvatar
-          ? 'portrait-crop border-border-strong group-hover/opt:border-focus rounded-full border-2'
-          : 'rounded-editorial object-cover',
-      ]}
+          ? 'border-border-strong group-hover/opt:border-focus rounded-full border-2'
+          : 'rounded-editorial'
+      }`}
+      fit={isAvatar ? 'portrait-crop' : 'object-cover'}
     />
     <span
       class:list={[

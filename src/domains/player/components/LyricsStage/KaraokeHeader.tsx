@@ -9,6 +9,7 @@
  * lyrics style panel anchors to the stage, never to this 56 px row. Always visible. Under 900 px the
  * controls wrap to their own row and the title truncates.
  */
+import { Picture } from '@components/picture/Picture'
 import { QUIET_CLASS } from '@player/components/TicketMenu'
 import { IconChevronDown, IconMusic } from '@tabler/icons-react'
 import type { ReactNode } from 'react'
@@ -53,10 +54,12 @@ export function KaraokeHeader(props: Readonly<KaraokeHeaderProps>) {
       </button>
       <span className="rounded-editorial bg-surface-raised grid size-8 shrink-0 place-items-center overflow-hidden">
         {props.artworkUrl ? (
-          <img
-            src={props.artworkUrl}
+          <Picture
+            imageUrl={props.artworkUrl}
             alt=""
-            className="aspect-square size-full object-cover"
+            loading="eager"
+            fetchPriority="auto"
+            imageStyles="aspect-square size-full"
           />
         ) : (
           <IconMusic

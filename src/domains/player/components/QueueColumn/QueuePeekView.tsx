@@ -6,6 +6,7 @@
  * carries `data-queue-peek-open`: one delegated listener in the base layout
  * opens the drawer, so the server card works before hydration too.
  */
+import { Picture } from '@components/picture/Picture'
 import { getPeekKicker, getPeekThumbClass, type QueuePeekData } from './peek'
 
 export function QueuePeekView({ next, count }: Readonly<QueuePeekData>) {
@@ -21,10 +22,12 @@ export function QueuePeekView({ next, count }: Readonly<QueuePeekData>) {
           className={`relative shrink-0 overflow-hidden rounded-editorial bg-neutral-900 ${getPeekThumbClass(next.kind)}`}
         >
           {next.artworkUrl ? (
-            <img
-              src={next.artworkUrl}
+            <Picture
+              imageUrl={next.artworkUrl}
               alt=""
-              className="size-full object-cover"
+              loading="eager"
+              fetchPriority="auto"
+              imageStyles="size-full"
             />
           ) : null}
         </span>

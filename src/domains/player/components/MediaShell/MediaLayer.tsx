@@ -9,6 +9,7 @@
  * failing it shows the item's artwork behind a dark scrim, never an empty
  * frame.
  */
+import { Picture } from '@components/picture/Picture'
 import {
   useCurrentItem,
   useLoadedDuration,
@@ -71,11 +72,13 @@ export function MediaLayer({
       }`}
     >
       {item?.artworkUrl ? (
-        <img
-          src={item.artworkUrl}
+        <Picture
+          imageUrl={item.artworkUrl}
           alt=""
-          aria-hidden="true"
-          className="size-full object-cover"
+          loading="eager"
+          fetchPriority="auto"
+          imageStyles="size-full"
+          imgAttrs={{ 'aria-hidden': 'true' }}
         />
       ) : (
         <div aria-hidden="true" className="bg-surface-raised size-full" />

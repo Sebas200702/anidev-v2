@@ -27,11 +27,13 @@ export const FRESH_CLASS = 'is-fresh'
 /**
  * The blur-in is only for images that arrive visibly: cached or already
  * complete ones (settled by {@link settlePictures}) never blur, and neither do
- * high-priority (LCP) images or title logos.
+ * high-priority (LCP) images, title logos or images marked `data-no-blur`
+ * (their own transform or animation would clash with it).
  */
 const blursIn = (image: HTMLImageElement) =>
   image.getAttribute('fetchpriority') !== 'high' &&
-  !('titleLogo' in image.dataset)
+  !('titleLogo' in image.dataset) &&
+  !('noBlur' in image.dataset)
 
 const settle = (image: HTMLImageElement, failed: boolean, fresh = false) => {
   // A themed logo has a `<picture>` between the figure and the image.
@@ -43,6 +45,8 @@ const settle = (image: HTMLImageElement, failed: boolean, fresh = false) => {
     }
     return
   }
+  // A retry (or a swapped source) that works after a failure shows again.
+  image.style.visibility = ''
   figure?.classList.add('is-loaded')
   if (fresh && blursIn(image)) figure?.classList.add(FRESH_CLASS)
 }

@@ -3,6 +3,7 @@
  *
  * @module domains/user/components/onboarding-favorites/cards
  */
+import { setPictureSource } from '@components/picture/client'
 import type { FavoriteItem } from '@user/mappers/favorite-item'
 
 const CARD_TEXTS = ['title', 'artist', 'meta', 'score'] as const
@@ -12,7 +13,8 @@ const createCard = (template: HTMLTemplateElement, item: FavoriteItem) => {
   fragment
     .querySelector('[data-favorite]')
     ?.setAttribute('data-favorite', item.key)
-  fragment.querySelector('img')?.setAttribute('src', item.imageUrl)
+  const image = fragment.querySelector('img')
+  if (image) setPictureSource(image, item.imageUrl)
   fragment
     .querySelector('[data-card-score-box]')
     ?.toggleAttribute('hidden', !item.score)

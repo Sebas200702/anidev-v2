@@ -6,6 +6,7 @@
  * Mockup FIG. 19: a 64px thumbnail of the page with the visible part
  * outlined, bottom right, and the pill that returns to the fit mode.
  */
+import { Picture } from '@components/picture/Picture'
 import type { FractionRect } from '@player/utils/manga-zoom'
 import { IconRefresh } from '@tabler/icons-react'
 
@@ -39,11 +40,16 @@ export function ZoomMinimap({
         aria-hidden="true"
         className="bg-surface/85 rounded-editorial pointer-events-none absolute right-3 bottom-5 z-20 aspect-[2/3] w-16 border border-neutral-400"
       >
-        <img
-          src={url}
+        <Picture
+          imageUrl={url}
           alt=""
-          className="size-full object-cover opacity-50"
+          loading="eager"
+          fetchPriority="auto"
+          optimize={false}
+          placeholder={false}
           draggable={false}
+          imageStyles="size-full"
+          imgStyles="opacity-50"
         />
         <i
           className="border-brand-300 bg-brand-300/15 absolute border-2"

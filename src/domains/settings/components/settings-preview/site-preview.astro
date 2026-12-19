@@ -25,11 +25,15 @@ const EPISODES = [
 
 <div class="absolute inset-0 flex flex-col" data-preview-site>
   <div class="relative min-h-0 flex-1">
-    <img
-      src={PREVIEW_ART.closeUp}
+    <Picture
+      imageUrl={PREVIEW_ART.closeUp}
       alt=""
-      data-art
-      class="absolute inset-0 size-full object-cover transition-opacity"
+      loading="eager"
+      fetchPriority="auto"
+      placeholder={false}
+      imageStyles="absolute inset-0 size-full"
+      imgStyles="transition-opacity"
+      imgAttrs={{ 'data-art': true }}
     />
     <span class="from-surface via-surface/50 absolute inset-0 bg-linear-to-t via-35% to-transparent"></span>
     <div class="absolute bottom-4 left-7 max-sm:left-5">

@@ -6,6 +6,7 @@
  * A quiet placeholder shows until the image loads; a failed image keeps its
  * slot with a warning mark and stays pressable (the page itself may load).
  */
+import { Picture } from '@components/picture/Picture'
 import type { MangaPage } from '@player/manga-sources'
 import { IconAlertTriangle } from '@tabler/icons-react'
 import { useState } from 'react'
@@ -47,14 +48,16 @@ export function Thumbnail({
             <IconAlertTriangle aria-hidden="true" className="size-4" />
           </span>
         ) : (
-          <img
-            src={page.url}
+          <Picture
+            imageUrl={page.url}
             alt=""
-            loading="lazy"
-            decoding="async"
+            optimize={false}
+            placeholder={false}
+            imageStyles="size-full"
+            imgStyles={status === 'ready' ? '' : 'opacity-0'}
+            imgAttrs={{ 'data-no-blur': true }}
             onLoad={() => setStatus('ready')}
             onError={() => setStatus('error')}
-            className={`size-full object-cover ${status === 'ready' ? '' : 'opacity-0'}`}
           />
         )}
         {status === 'loading' ? (

@@ -5,14 +5,19 @@
  * @module domains/settings/components/settings-preview/lyrics-preview
  */
 import { LYRICS_SAMPLE as SAMPLE, PREVIEW_ART } from './constants'
+import Picture from '@components/picture/picture.astro'
 ---
 
 <div data-preview-lyrics class="on-media bg-surface absolute inset-0 overflow-hidden">
-  <img
-    src={PREVIEW_ART.song}
+  <Picture
+    imageUrl={PREVIEW_ART.song}
     alt=""
-    data-preview-backdrop
-    class="absolute inset-0 size-full scale-125 object-cover blur-3xl transition-opacity"
+    loading="eager"
+    fetchPriority="auto"
+    placeholder={false}
+    imageStyles="absolute inset-0 size-full"
+    imgStyles="scale-125 blur-3xl transition-opacity"
+    imgAttrs={{ 'data-preview-backdrop': true }}
   />
   <div
     data-preview-lines

@@ -25,6 +25,7 @@ const { slides } = Astro.props
 const isRotating = slides.length > 1
 const CONTROL =
   'text-on-surface hover:bg-neutral-300/15 focus-visible:outline-focus rounded-editorial grid size-11 cursor-pointer place-items-center focus-visible:outline-2 lg:size-8'
+import Picture from '@components/picture/picture.astro'
 ---
 
 <section
@@ -40,13 +41,14 @@ const CONTROL =
         aria-label={`Artwork from ${title}. Open its page`}
         class="group/card focus-visible:outline-focus flex min-w-0 items-center gap-3 focus-visible:outline-2 focus-visible:-outline-offset-2 lg:h-full lg:flex-1 lg:items-start lg:gap-3.5 [[hidden]]:hidden"
       >
-        <img
-          src={posterUrl}
+        <Picture
+          imageUrl={posterUrl}
           alt=""
-          width="76"
-          height="108"
+          width={76}
+          height={108}
           loading={index === 0 ? 'eager' : 'lazy'}
-          class="h-14.25 w-10 shrink-0 object-cover lg:h-full lg:w-19"
+          fetchPriority="auto"
+          imageStyles="h-14.25 w-10 shrink-0 lg:h-full lg:w-19"
         />
         <span class="min-w-0 pr-3 lg:pt-2.5">
           <span

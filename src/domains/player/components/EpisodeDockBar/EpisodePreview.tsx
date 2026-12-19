@@ -8,6 +8,7 @@
  * otherwise a hidden low-quality video seeked lazily; with neither, only the
  * time and chapter show.
  */
+import { Picture } from '@components/picture/Picture'
 import {
   PREVIEW_WIDTH_PX,
   pickPreview,
@@ -38,11 +39,16 @@ function StoryboardFrame({ cue }: Readonly<{ cue: StoryboardCue }>) {
           transformOrigin: '0 0',
         }}
       >
-        <img
-          src={cue.url}
+        <Picture
+          imageUrl={cue.url}
           alt=""
           draggable={false}
-          style={{
+          optimize={false}
+          placeholder={false}
+          sizing="none"
+          imageStyles="contents"
+          imgAttrs={{ 'data-no-blur': true }}
+          imgStyle={{
             maxWidth: 'none',
             transform: `translate(${-cue.x}px, ${-cue.y}px)`,
           }}

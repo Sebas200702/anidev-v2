@@ -29,15 +29,19 @@ const FIELD =
   'rounded-editorial bg-surface-raised border-border-strong focus-within:border-brand-700! focus-within:shadow-hard flex h-12 items-center border-2 transition-[border-color,box-shadow] hover:border-neutral-500'
 const INPUT = 'h-full w-full min-w-0 bg-transparent px-3.5 text-base outline-none'
 const ICON = 'text-on-surface-muted ml-3.5 size-5 shrink-0'
+import Picture from '@components/picture/picture.astro'
 ---
 
 <div data-profile-panel data-user-id={userId} data-has-profile={String(hasProfile)}>
   <div class="relative mb-16 aspect-[7/2] min-h-44 max-md:-mx-4">
-    <img
-      src={images.banner.src}
+    <Picture
+      imageUrl={images.banner.src}
       alt=""
-      data-profile-image="banner"
-      class="size-full object-cover object-[50%_35%] md:rounded-lg"
+      loading="eager"
+      fetchPriority="auto"
+      imageStyles="size-full md:rounded-lg"
+      fit="object-cover object-[50%_35%]"
+      imgAttrs={{ 'data-profile-image': 'banner' }}
     />
     <button
       type="button"
@@ -53,11 +57,14 @@ const ICON = 'text-on-surface-muted ml-3.5 size-5 shrink-0'
       aria-label="Edit picture"
       class="group/edit bg-surface border-surface focus-visible:outline-focus absolute -bottom-12 left-5 size-32 cursor-pointer rounded-full border-5 focus-visible:outline-2 focus-visible:outline-offset-2"
     >
-      <img
-        src={images.avatar.src}
+      <Picture
+        imageUrl={images.avatar.src}
         alt=""
-        data-profile-image="avatar"
-        class="portrait-crop size-full rounded-full"
+        loading="eager"
+        fetchPriority="auto"
+        imageStyles="size-full rounded-full"
+        fit="portrait-crop"
+        imgAttrs={{ 'data-profile-image': 'avatar' }}
       />
       <span
         class="bg-surface group-hover/edit:border-on-surface group-hover/edit:bg-surface-raised absolute -right-1 bottom-0 grid size-11 place-items-center rounded-full border-2 border-neutral-400 transition-colors"

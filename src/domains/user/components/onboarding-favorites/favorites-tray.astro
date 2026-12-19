@@ -17,6 +17,7 @@ interface Props {
 const { picked } = Astro.props
 const extra = picked.length - TRAY_SLOTS
 const slots = Array.from({ length: TRAY_SLOTS }, (_, index) => picked[index])
+import Picture from '@components/picture/picture.astro'
 ---
 
 <div class="mt-6.5">
@@ -41,7 +42,7 @@ const slots = Array.from({ length: TRAY_SLOTS }, (_, index) => picked[index])
             aria-label={item && `Remove ${item.title}`}
             class="bg-surface-raised focus-visible:outline-focus group/remove rounded-editorial block size-full cursor-pointer overflow-hidden group-data-empty/slot:hidden focus-visible:outline-2 focus-visible:outline-offset-2"
           >
-            <img src={item?.imageUrl} alt="" class="size-full object-contain" />
+            <Picture imageUrl={item?.imageUrl ?? ''} alt="" loading="eager" fetchPriority="auto" imageStyles="size-full" fit="object-contain" />
             <span class="bg-surface/90 group-hover/remove:bg-danger absolute top-1 right-1 grid size-6 place-items-center rounded-full transition-colors">
               <IconX aria-hidden="true" className="size-3.5" strokeWidth={2.5} />
             </span>

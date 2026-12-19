@@ -32,11 +32,11 @@ const BUTTON = 'pointer-events-none min-h-11 px-4!'
     <span>Manga</span>
     <span>Music</span>
     <IconSearch aria-hidden="true" className="text-on-surface ml-auto size-5" />
-    <img src={avatar} alt="" class="portrait-crop size-9 rounded-full" />
+    <Picture imageUrl={avatar} alt="" loading="eager" fetchPriority="auto" imageStyles="size-9 rounded-full" fit="portrait-crop" />
   </div>
   <div class="relative h-58 lg:h-72">
     <div class="fade-out-bottom absolute inset-y-0 right-0 left-[18%]">
-      <img src={hero.imageUrl} alt="" class="fade-in-right size-full object-cover object-[70%_40%]" />
+      <Picture imageUrl={hero.imageUrl} alt="" loading="eager" fetchPriority="auto" imageStyles="fade-in-right size-full" fit="object-cover object-[70%_40%]" />
     </div>
     <div class="absolute bottom-5 left-4.5 max-w-50 lg:left-6 lg:max-w-75">
       <p class="font-label text-editorial-ink text-xs font-semibold tracking-widest uppercase">

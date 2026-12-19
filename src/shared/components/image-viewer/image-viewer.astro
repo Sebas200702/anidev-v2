@@ -38,6 +38,7 @@ import {
   IconZoomOut,
   IconZoomReset,
 } from '@tabler/icons-react'
+import Picture from '@components/picture/picture.astro'
 import { DEFAULT_VIEWER_LABEL } from './constants'
 import type { ImageViewerProps as Props } from './types'
 import ViewerButton from './viewer-button.astro'
@@ -90,12 +91,16 @@ const sideButton = 'bg-surface/80 border-solid backdrop-blur-sm'
       data-viewer-stage
       class="absolute inset-0 flex touch-none items-center justify-center overflow-hidden p-4 select-none sm:p-12"
     >
-      <img
-        data-viewer-image
+      <Picture
+        imageUrl=""
         alt=""
-        decoding="async"
-        draggable="false"
-        class="max-h-full max-w-full object-contain transition-[transform,opacity] duration-200 ease-out group-data-[state=error]:hidden group-data-[state=loading]:opacity-0 data-preview:h-full data-preview:w-full motion-reduce:transition-none data-dragging:cursor-grabbing data-dragging:transition-none data-zoomed:cursor-grab"
+        loading="eager"
+        fetchPriority="auto"
+        optimize={false}
+        sizing="none"
+        imageStyles="contents"
+        imgAttrs={{ 'data-viewer-image': true, draggable: 'false' }}
+        imgStyles="max-h-full max-w-full object-contain transition-[transform,opacity] duration-200 ease-out group-data-[state=error]:hidden group-data-[state=loading]:opacity-0 data-preview:h-full data-preview:w-full motion-reduce:transition-none data-dragging:cursor-grabbing data-dragging:transition-none data-zoomed:cursor-grab"
       />
     </div>
     <ViewerStates />

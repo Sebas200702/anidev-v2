@@ -6,6 +6,7 @@
  * The cover stays behind (the layer's artwork) and the current page sits
  * over it, contained. Previous and next page live in the mini transport.
  */
+import { Picture } from '@components/picture/Picture'
 import { useMangaSession } from './use-manga-session'
 
 /** Current page over the cover, for the mini-player. */
@@ -14,12 +15,18 @@ export function MangaMiniPage() {
   if (!page) return null
   return (
     <div className="bg-surface/60 absolute inset-0 grid place-items-center backdrop-blur-[2px]">
-      <img
-        src={page.url}
+      <Picture
+        imageUrl={page.url}
         alt={`Page ${page.index + 1}`}
-        decoding="async"
+        loading="eager"
+        fetchPriority="auto"
         draggable={false}
-        className="h-full max-w-full object-contain"
+        optimize={false}
+        placeholder={false}
+        sizing="none"
+        imageStyles="contents"
+        imgStyles="h-full max-w-full object-contain"
+        imgAttrs={{ 'data-no-blur': true }}
       />
     </div>
   )

@@ -10,6 +10,7 @@
  * `data-mini-drag` starts a drag; `data-mini-media` is the rect the shell's
  * media layer fills.
  */
+import { Picture } from '@components/picture/Picture'
 import {
   IconArrowsDiagonal,
   IconGripVertical,
@@ -66,10 +67,12 @@ export function MiniMangaView(props: Readonly<MiniMangaViewProps>) {
         className="bg-surface relative h-[74px] w-[52px] shrink-0 cursor-grab overflow-hidden active:cursor-grabbing"
       >
         {props.artworkUrl ? (
-          <img
-            src={props.artworkUrl}
+          <Picture
+            imageUrl={props.artworkUrl}
             alt=""
-            className="size-full object-cover"
+            loading="eager"
+            fetchPriority="auto"
+            imageStyles="size-full"
           />
         ) : null}
       </div>

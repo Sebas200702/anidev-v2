@@ -4,4 +4,4 @@
  * @module shared/components/picture
  */
 export { default as Picture } from './picture.astro'
-export type { PictureProps } from './types'
+export type { PictureImgAttrs, PictureProps } from './types'

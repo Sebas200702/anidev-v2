@@ -7,6 +7,7 @@
  * reader, so the page reuses that load instead of asking the scraper again;
  * until it lands the frame keeps its server placeholder.
  */
+import { Picture } from '@components/picture/Picture'
 import { useMangaSession } from './use-manga-session'
 
 export function ChapterArtwork() {
@@ -14,11 +15,15 @@ export function ChapterArtwork() {
   const page = useMangaSession((state) => state.pages[1] ?? state.pages[0])
   if (!page) return null
   return (
-    <img
-      src={page.url}
+    <Picture
+      imageUrl={page.url}
       alt=""
-      decoding="async"
-      className="absolute inset-0 size-full object-cover object-top"
+      loading="eager"
+      fetchPriority="auto"
+      optimize={false}
+      placeholder={false}
+      imageStyles="absolute inset-0 size-full"
+      fit="object-cover object-top"
     />
   )
 }
