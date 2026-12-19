@@ -10,12 +10,9 @@
  * The switch is local to the page and never reaches the URL.
  */
 import type { SearchUrlState } from '@search/utils/search-url'
-import {
-  IconChevronDown,
-  IconLayoutGrid,
-  IconLayoutList,
-} from '@tabler/icons-react'
+import { IconChevronDown, IconLayoutGrid, IconLayoutList } from '@components/icon/icons'
 import { buildToolbarView } from './view'
+import { Icon } from '@components/icon'
 
 interface Props {
   state: SearchUrlState
@@ -38,15 +35,15 @@ const views = [
   data-has-query={state.q ? '' : undefined}
   class="border-border flex flex-wrap items-center gap-3 border-b pb-3"
 >
-  <p class="font-label text-on-surface flex-1 text-[11px] tracking-[0.14em] uppercase">
+  <p class="font-label text-on-surface flex-1 text-11 tracking-[0.14em] uppercase">
     {total.toLocaleString('en-US')} results
     <span class="text-on-surface-subtle">· {range}</span>
   </p>
   <details class="group/sort relative">
     <summary class="border-border-strong hover:border-focus focus-visible:outline-focus rounded-editorial font-heading flex cursor-pointer list-none items-center gap-2 border px-3 py-2 text-xs focus-visible:outline-2 [&::-webkit-details-marker]:hidden">
-      <span class="font-label text-on-surface-subtle text-[10px] tracking-[0.14em] uppercase">Sort</span>
+      <span class="font-label text-on-surface-subtle text-10 tracking-[0.14em] uppercase">Sort</span>
       <span class="text-on-surface font-semibold">{current}</span>
-      <IconChevronDown aria-hidden="true" className="size-4 transition-transform group-open/sort:rotate-180 motion-reduce:transition-none" />
+      <Icon icon={IconChevronDown} aria-hidden="true" class="size-4 transition-transform group-open/sort:rotate-180 motion-reduce:transition-none" />
     </summary>
     <ul class="border-border-strong bg-surface rounded-editorial shadow-hard absolute right-0 z-30 mt-1.5 flex min-w-48 flex-col border py-1">
       {

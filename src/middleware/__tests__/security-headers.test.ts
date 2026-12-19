@@ -6,8 +6,10 @@
 import { describe, expect, it, vi } from 'vitest'
 vi.mock('@config/env', () => ({ env: {} }))
 
-import { applySecurityHeaders } from '@middleware/security-headers'
-import { CONTENT_SECURITY_POLICY } from '@middleware/security-headers'
+import {
+  applySecurityHeaders,
+  CONTENT_SECURITY_POLICY,
+} from '@middleware/security-headers'
 
 const htmlResponse = () =>
   new Response('<html></html>', {

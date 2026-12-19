@@ -6,7 +6,7 @@
 import { MangaReaderEngine } from '@player/engines/manga'
 import { FixtureMangaSource } from '@player/manga-sources'
 import { describe, expect, it } from 'vitest'
-import { fixtureMangaItem } from '../../helpers/manga-fixtures'
+import { fixtureMangaItem } from '@player/__tests__/helpers/manga-fixtures'
 
 const item = (chapterId: string, language: string) =>
   fixtureMangaItem('Chapter', chapterId, language)

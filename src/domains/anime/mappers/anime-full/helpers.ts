@@ -12,7 +12,7 @@ import type {
   AnimeTitle,
   AnimeTitleSynonymDB,
 } from '@anime/types'
-import { config } from '@/config'
+import { config } from '@config'
 import { buildCatalogHref } from '@utils/entity-route'
 import type { RelationGroup } from './helpers.types'
 

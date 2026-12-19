@@ -7,9 +7,9 @@
  * the backend reports `unknown`, which keeps the button visible on browsers
  * that can cast; once the SDK answers, availability follows the device scan.
  */
-import { DEFAULT_RECEIVER_APP_ID } from '../constants'
-import { buildReceiverMedia } from '../receiver'
-import type { BackendHooks, CastBackend } from '../types'
+import { DEFAULT_RECEIVER_APP_ID } from '@player/cast/constants'
+import { buildReceiverMedia } from '@player/cast/receiver'
+import type { BackendHooks, CastBackend } from '@player/cast/types'
 import { createGoogleControl } from './google-session'
 import { createSdkLoader } from './sdk-loader'
 import type { CastGlobals } from './sdk-types'

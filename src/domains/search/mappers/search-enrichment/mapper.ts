@@ -12,18 +12,16 @@ import type { ArtistCard } from '@music/types'
 import type { CharacterCard, PersonCard } from '@people/types'
 import type {
   AnimeEnrichmentRow,
-  ArtistEnrichmentRow,
-  CharacterEnrichmentRow,
-  MangaEnrichmentRow,
-  StaffEnrichmentRow,
-} from '@search/repositories/search-enrichment'
-import type {
   AnimeSearchCard,
+  ArtistEnrichmentRow,
   ArtistSearchCard,
+  CharacterEnrichmentRow,
   CharacterSearchCard,
+  MangaEnrichmentRow,
   MangaSearchCard,
+  StaffEnrichmentRow,
   StaffSearchCard,
-} from '@search/services/catalog-search/types'
+} from '@search/types'
 import {
   pickVoiceActors,
   toCastRoleLabel,

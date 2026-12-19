@@ -6,10 +6,11 @@
  * the item context and the parent entity card. Fixture data only;
  * the pages feed them from their domain services.
  */
-import ItemContext from '@player/components/ItemContext/ItemContext.astro'
-import ParentEntityCard from '@player/components/ParentEntityCard/ParentEntityCard.astro'
+import MetaList from '@player/components/meta-list/meta-list.astro'
+import ItemContext from '@player/components/item-context/item-context.astro'
+import ParentEntityCard from '@player/components/parent-entity-card/parent-entity-card.astro'
 import type { ShowcaseEntry } from '@components/showcase'
-import { itemContextFixture, parentEntityFixture } from '../fixtures'
+import { itemContextFixture, parentEntityFixture } from '@player/fixtures'
 import {
   textControl,
   numberControl,
@@ -97,5 +98,34 @@ export const pageShowcaseEntries: readonly ShowcaseEntry[] = [
       { label: 'no synopsis', values: { synopsis: '' } },
     ],
     stageClass: 'max-w-4xl mt-0!',
+  },
+  {
+    slug: 'meta-list',
+    title: 'MetaList',
+    owner: 'player',
+    summary:
+      'Icon and label pairs of the player page blocks, in a row or a stack.',
+    component: MetaList,
+    fixture: {
+      items: [
+        { icon: 'star', label: '8.75', tone: 'accent' },
+        { icon: 'calendar', label: '1998' },
+        { icon: 'clock', label: '24 min' },
+      ],
+    },
+    controls: [
+      selectControl('layout', 'Layout', ['row', 'stack']),
+      jsonControl('items', 'Items (JSON)'),
+    ],
+    presets: [
+      { label: 'stack', values: { layout: 'stack' } },
+      {
+        label: 'paused',
+        values: {
+          items: '[{"icon":"paused","label":"On hiatus","tone":"warning"}]',
+        },
+      },
+    ],
+    stageClass: 'max-w-xl',
   },
 ]

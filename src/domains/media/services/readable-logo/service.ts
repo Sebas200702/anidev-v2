@@ -9,7 +9,7 @@ import {
   fetchCandidateHead,
   fetchFirstAvailable,
   type FetchedMedia,
-} from '@media/services/optimize-media/helpers'
+} from '@media/utils/media-candidates'
 import { measureLogoLightness } from '@media/utils/logo-lightness'
 import type { MediaAsset } from '@media/types/media-types'
 

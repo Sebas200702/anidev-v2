@@ -8,7 +8,7 @@ import { useLayerTransition } from '@player/components/MediaShell/use-layer-tran
 import type { LayerMode } from '@player/types'
 import { act } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { renderHook, unmountAll } from '../helpers/render-hook'
+import { renderHook, unmountAll } from '@player/__tests__/helpers/render-hook'
 
 const m = vi.hoisted(() => ({
   request: vi.fn(),

@@ -13,12 +13,12 @@ vi.mock('@config/env', () => ({
 }))
 const isWarm = vi.fn()
 const startWarm = vi.fn()
-vi.mock('../../services/edge-warm', () => ({
+vi.mock('@streaming/services/edge-warm', () => ({
   edgeWarmService: { isWarm, startWarm },
 }))
 
 const { mintPlaybackUrl } = await import(
-  '../../services/streaming/playback-url'
+  '@streaming/services/streaming/playback-url'
 )
 
 beforeEach(() => {

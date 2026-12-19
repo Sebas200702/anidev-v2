@@ -5,7 +5,7 @@
  */
 import type { StaleResult } from '@lib/cache/cache-store-types'
 import { mangaDetailCache } from '@manga/cache/manga-detail'
-import { mapMangaDetails } from '@manga/mappers/manga-mapper'
+import { mapMangaDetails } from '@manga/mappers/manga'
 import { loadMangaDetailRows } from '@manga/services/manga-detail-rows'
 import type { MangaDetails } from '@manga/types'
 

@@ -10,7 +10,7 @@ import {
   pageSql,
   safeAnimeSql,
   safeMangaSql,
-} from '@people/repositories/shared/sql'
+} from '@people/repositories/shared'
 import type { PeopleMedium, PeoplePage, PersonCreditRow } from '@people/types'
 import { sql, type SQL } from 'drizzle-orm'
 

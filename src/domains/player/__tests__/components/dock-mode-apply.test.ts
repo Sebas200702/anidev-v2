@@ -9,13 +9,13 @@ import { applyDockMode } from '@player/components/MediaShell/use-dock'
 import {
   playbackControls,
   setActiveControls,
-} from '@player/services/coordinator/controls'
+} from '@player/services/coordinator'
 import { createInitialState } from '@player/stores/use-player-store/initial'
 import { selectCurrentItem } from '@player/stores/use-player-store/selectors'
 import { playerStore } from '@player/stores/use-player-store/store'
 import { serializeDockItem } from '@player/utils/dock-item'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { makeItem } from '../helpers/queue'
+import { makeItem } from '@player/__tests__/helpers/queue'
 
 const dockFor = (uid: string) => {
   const item = { ...makeItem(uid), resourceId: `music:${uid}` }

@@ -13,16 +13,16 @@ const { markSourceFailed, claimFailureReport, getEpisodeSourceById } =
     claimFailureReport: vi.fn(),
     getEpisodeSourceById: vi.fn(),
   }))
-vi.mock('../../cache/source-health', () => ({
+vi.mock('@streaming/cache/source-health', () => ({
   markSourceFailed,
   claimFailureReport,
 }))
-vi.mock('../../repositories/episode-source', () => ({
+vi.mock('@streaming/repositories/episode-source', () => ({
   episodeSourceRepository: { getEpisodeSourceById },
 }))
 
 const { rankSourcesByHealth, recordSourceFailure, recordReportedFailure } =
-  await import('../../services/source-health')
+  await import('@streaming/services/source-health')
 
 const src = (id: string, priority: number) => ({ id, priority })
 

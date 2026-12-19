@@ -8,7 +8,7 @@ import {
   writeSetting,
 } from '@settings/utils/settings-store'
 import { beforeEach, expect, it, vi } from 'vitest'
-import { installMemoryStorage } from '../support/memory-storage'
+import { installMemoryStorage } from '@settings/__tests__/support/memory-storage'
 
 beforeEach(() => installMemoryStorage())
 

@@ -13,8 +13,7 @@
 import Picture from '@components/picture/picture.astro'
 import { MEDIA_CARD_SIZES, MEDIA_CARD_WIDTHS, toLqipUrl } from '@utils/media-variant'
 import { MediaPlaceholder } from '@components/media-placeholder'
-import { getMediaPlaceholderSlotTier } from '@utils/media-placeholder'
-import type { MediaPlaceholderKind } from '@utils/media-placeholder'
+import { getMediaPlaceholderSlotTier, type MediaPlaceholderKind } from '@utils/media-placeholder'
 
 interface Props {
   imageUrl: string | null | undefined

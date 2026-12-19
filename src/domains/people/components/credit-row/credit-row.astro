@@ -16,10 +16,11 @@
  */
 import Picture from '@components/picture/picture.astro'
 import { MEDIA_THUMB_WIDTHS, toLqipUrl } from '@utils/media-variant'
-import { IconStarFilled } from '@tabler/icons-react'
+import { IconStarFilled } from '@components/icon/icons'
 import type { PersonCredit } from '@people/types'
 import { getWorkHref } from '@people/components/work-card'
 import { splitPositions } from './helpers'
+import { Icon } from '@components/icon'
 
 interface Props {
   credit: PersonCredit
@@ -60,7 +61,7 @@ const positions = splitPositions(credit.positions)
       {credit.year ? <span>{credit.year}</span> : null}
       {credit.score ? (
         <span class="flex items-center gap-1">
-          <IconStarFilled aria-hidden="true" className="text-warning size-3" />
+          <Icon icon={IconStarFilled} aria-hidden="true" class="text-warning size-3" />
           {credit.score.toFixed(2)}
         </span>
       ) : null}

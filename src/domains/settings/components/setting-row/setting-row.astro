@@ -9,7 +9,7 @@
  * that applies when nothing is stored and the setting it depends on.
  */
 import type { Setting } from '@settings/catalog'
-import { IconLock, IconRestore } from '@tabler/icons-react'
+import { IconLock, IconRestore } from '@components/icon/icons'
 import ListControl from './list-control.astro'
 import OrderControl from './order-control.astro'
 import RangeControl from './range-control.astro'
@@ -17,6 +17,7 @@ import SegmentsControl from './segments-control.astro'
 import SelectControl from './select-control.astro'
 import SwatchesControl from './swatches-control.astro'
 import SwitchControl from './switch-control.astro'
+import { Icon } from '@components/icon'
 
 interface Props {
   setting: Setting
@@ -44,7 +45,7 @@ const isList = control.kind === 'list' || control.kind === 'order'
   ]}
 >
   <div class:list={['flex min-w-0 items-start gap-3.5', !isList && 'flex-1 basis-64']}>
-    <RowIcon aria-hidden="true" className="text-on-surface-muted mt-0.5 size-5.5 shrink-0" />
+    <Icon icon={RowIcon} aria-hidden="true" class="text-on-surface-muted mt-0.5 size-5.5 shrink-0" />
     <div class="min-w-0">
       <p class="flex items-center gap-2 font-semibold">
         <span id={`${name}-label`}>{label}</span>
@@ -56,7 +57,7 @@ const isList = control.kind === 'list' || control.kind === 'order'
           title="Back to default"
           class="text-editorial-ink hover:text-on-surface focus-visible:outline-focus -my-2 grid size-9 cursor-pointer place-items-center focus-visible:outline-2 [[hidden]]:hidden"
         >
-          <IconRestore aria-hidden="true" className="size-4.5" />
+          <Icon icon={IconRestore} aria-hidden="true" class="size-4.5" />
         </button>
       </p>
       {hint && <p class="text-on-surface-muted mt-0.5 text-sm">{hint}</p>}
@@ -74,7 +75,7 @@ const isList = control.kind === 'list' || control.kind === 'order'
   {
     isLocked && (
       <span class="text-on-surface-muted flex min-h-11 items-center gap-2 text-sm font-semibold">
-        <IconLock aria-hidden="true" className="size-4.5" />
+        <Icon icon={IconLock} aria-hidden="true" class="size-4.5" />
         Needs an account
       </span>
     )

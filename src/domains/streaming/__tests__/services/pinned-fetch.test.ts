@@ -11,7 +11,7 @@
 import { createServer, type Server } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
-import { createPinnedFetch } from '../../services/upstream-fetch/pinned-fetch'
+import { createPinnedFetch } from '@streaming/services/upstream-fetch/pinned-fetch'
 
 let server: Server
 let port: number

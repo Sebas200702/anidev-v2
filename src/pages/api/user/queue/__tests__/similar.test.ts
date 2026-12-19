@@ -15,7 +15,7 @@ const m = vi.hoisted(() => ({
 }))
 vi.mock('@user/services/queue-similar', () => ({ queueSimilarService: m }))
 
-const { GET } = await import('../similar')
+const { GET } = await import('@/pages/api/user/queue/similar')
 const call = (query: string, locals: unknown = {}) =>
   (GET as unknown as (ctx: unknown) => Promise<Response>)({
     request: new Request(

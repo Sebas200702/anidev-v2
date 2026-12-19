@@ -5,13 +5,13 @@
  * @remarks Every value is a bound parameter; nothing is interpolated.
  */
 import { DEFAULT_PRODUCER_TITLE_TYPE } from '@producer/constants'
-import { alias, safeMangaSql } from '@people/repositories/shared/sql'
+import { alias, safeMangaSql } from '@people/repositories/shared'
 import { searchContainsSql } from '@lib/db/text-rank'
 import { sql, type SQL } from 'drizzle-orm'
 import { magazineActiveSql, magazineWhereSql, searchTermOf } from './filters'
 import { rankedTitlesSql, titleHitsSql } from './rank'
 import { magazineTitlesSql } from './titles'
-import type { MagazineSearchQuery } from './types'
+import type { MagazineSearchQuery } from '@search/types/search-producers-repository-types'
 
 const worksScope = sql`(SELECT producer_id FROM works)`
 

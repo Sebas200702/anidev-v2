@@ -2,7 +2,10 @@ import { describe, expect, it, vi } from 'vitest'
 import { MangaEngine, MangaProgressStore } from '@player/engines/manga'
 import { FixtureMangaSource } from '@player/manga-sources'
 import type { EngineEvent } from '@player/types'
-import { fixtureMangaItem, memoryStorage } from '../../helpers/manga-fixtures'
+import {
+  fixtureMangaItem,
+  memoryStorage,
+} from '@player/__tests__/helpers/manga-fixtures'
 
 const item = (chapterId = 'en-1', language = 'en') =>
   fixtureMangaItem('Chapter', chapterId, language)

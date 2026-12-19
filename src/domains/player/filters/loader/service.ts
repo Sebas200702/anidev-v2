@@ -3,7 +3,7 @@
  *
  * @module domains/player/filters/loader/service
  */
-import type { BackendKind, FilterBackend } from '../types'
+import type { BackendKind, FilterBackend } from '@player/filters/types'
 
 /** One lazy loader per backend; injectable for tests. */
 export type BackendLoaders = Record<
@@ -12,8 +12,10 @@ export type BackendLoaders = Record<
 >
 
 const DEFAULT_LOADERS: BackendLoaders = {
-  webgpu: async () => (await import('../webgpu')).createWebGpuBackend(),
-  webgl2: async () => (await import('../webgl')).createWebGl2Backend(),
+  webgpu: async () =>
+    (await import('@player/filters/webgpu')).createWebGpuBackend(),
+  webgl2: async () =>
+    (await import('@player/filters/webgl')).createWebGl2Backend(),
 }
 
 /**

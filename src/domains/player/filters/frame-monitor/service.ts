@@ -8,7 +8,7 @@ import {
   FRAME_WINDOW,
   SLOW_FRAME_SHARE,
   SLOW_WINDOWS_TO_DISABLE,
-} from '../constants'
+} from '@player/filters/constants'
 
 /** Options of `createFrameMonitor`. */
 export interface FrameMonitorOptions {

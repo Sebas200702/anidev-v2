@@ -14,7 +14,7 @@ export const systemEndpoints = [
     descriptions: {},
     example: { path: {}, query: {} },
     cache: 'none',
-    route: () => import('../api/health'),
+    route: () => import('@/pages/api/health'),
     fixture: { data: { status: 'ok' }, status: 200, meta: {} },
   }),
 ]

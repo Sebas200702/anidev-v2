@@ -1,5 +1,7 @@
-import { runShortcut } from '@player/engines/episode/shortcuts/run'
-import type { ShortcutContext } from '@player/engines/episode/shortcuts/run'
+import {
+  runShortcut,
+  type ShortcutContext,
+} from '@player/engines/episode/shortcuts/run'
 import { describe, expect, it, vi } from 'vitest'
 
 const context = (override: Partial<ShortcutContext> = {}) => ({

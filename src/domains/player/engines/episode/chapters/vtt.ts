@@ -8,7 +8,7 @@
  * {@link EDGE_GAP_SECONDS} at the very start or end are absorbed into the
  * adjacent segment instead of producing a sliver-sized chapter.
  */
-import type { SkipSegment } from '@anime/services/skip-times/skip-times-types'
+import type { SkipSegment } from '@anime/services/skip-times'
 
 /** Leading/trailing gaps shorter than this merge into the adjacent segment. */
 const EDGE_GAP_SECONDS = 5
@@ -49,7 +49,7 @@ export const buildChapterCues = (
     .filter(
       (s) => s.endSeconds > s.startSeconds && s.startSeconds < durationSeconds
     )
-    .sort((a, b) => a.startSeconds - b.startSeconds)
+    .toSorted((a, b) => a.startSeconds - b.startSeconds)
   if (
     ordered.length === 0 ||
     !Number.isFinite(durationSeconds) ||

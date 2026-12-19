@@ -23,10 +23,10 @@ const m = vi.hoisted(() => ({
 vi.mock('@user/services/profile-image', () => ({ profileImageService: m }))
 vi.mock('@lib/storage', () => ({ isStorageEnabled: m.isStorageEnabled }))
 
-const avatar = await import('../[userId]/avatar')
-const banner = await import('../[userId]/banner')
-const character = await import('../[userId]/avatar/character')
-const anime = await import('../[userId]/banner/anime')
+const avatar = await import('@/pages/api/user/[userId]/avatar')
+const banner = await import('@/pages/api/user/[userId]/banner')
+const character = await import('@/pages/api/user/[userId]/avatar/character')
+const anime = await import('@/pages/api/user/[userId]/banner/anime')
 const { unsupportedMediaType } = await import('@user/errors')
 
 const profile = {

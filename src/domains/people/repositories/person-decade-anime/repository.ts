@@ -9,7 +9,7 @@ import {
   alias,
   PROVISIONAL_NAME_PATTERN,
   safeAnimeSql,
-} from '@people/repositories/shared/sql'
+} from '@people/repositories/shared'
 import type { PersonCreditRow } from '@people/types'
 import { sql } from 'drizzle-orm'
 

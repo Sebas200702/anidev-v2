@@ -1,7 +1,7 @@
 import { createSourceDriver } from '@player/engines/episode/driver'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { createFakePage } from '../../helpers/page-lifecycle'
-import { createFakeHls, FakeVideo } from '../../helpers/video'
+import { createFakePage } from '@player/__tests__/helpers/page-lifecycle'
+import { createFakeHls, FakeVideo } from '@player/__tests__/helpers/video'
 
 const setup = (levels?: number[]) => {
   const video = new FakeVideo()

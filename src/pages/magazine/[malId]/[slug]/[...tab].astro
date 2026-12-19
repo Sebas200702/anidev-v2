@@ -19,15 +19,8 @@ import {
   buildMagazinePageMeta,
 } from '@producer/utils/page-meta'
 import { MagazinePage } from '@producer/components/magazine-page'
-import { producerMagazineService } from '@producer/services/producer-magazine'
-import type { MagazineSeriesPage } from '@producer/services/producer-magazine'
-import {
-  getMagazineTabs,
-  loadMagazinePage,
-  MAGAZINE_PAGE_SECTION,
-  MAGAZINE_PAGE_TABS,
-} from '@producer/utils/magazine-page'
-import type { MagazinePageTab } from '@producer/utils/magazine-page'
+import { producerMagazineService, type MagazineSeriesPage } from '@producer/services/producer-magazine'
+import { getMagazineTabs, loadMagazinePage, MAGAZINE_PAGE_SECTION, MAGAZINE_PAGE_TABS, type MagazinePageTab } from '@producer/utils/magazine-page'
 import { buildPageHref, PAGE_QUERY_PARAM, parsePageParam } from '@producer/utils/producer-pagination'
 import { InfraError } from '@shared/errors/app-error'
 import { ShareButton } from '@shared/components'

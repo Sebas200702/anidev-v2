@@ -13,7 +13,7 @@ import { musicSourcesCache } from '@music/cache/music-sources'
 import { MUSIC_RESOLVE_PATH } from '@music/constants'
 import { musicNotFound } from '@music/errors'
 import { musicRepository } from '@music/repositories/music'
-import { musicProviderClient } from '../music-provider-client'
+import { musicProviderClient } from '@music/services/music-provider-client'
 import { keepPlayableSources } from './helpers'
 import type { MusicSource, ScraperMusicSource } from './types'
 

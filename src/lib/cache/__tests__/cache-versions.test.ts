@@ -14,7 +14,7 @@
  * still needs a manual bump. Caches listed in `UNGUARDED` have no fixture yet.
  */
 import { describe, expect, it } from 'vitest'
-import { CACHE_VERSIONS, type CacheVersionName } from '../versions'
+import { CACHE_VERSIONS, type CacheVersionName } from '@lib/cache/versions'
 import { CACHE_FINGERPRINTS } from './support/cache-fingerprints'
 import { GUARDED_PAYLOADS, UNGUARDED } from './support/cache-payloads'
 import { checkCacheEntry, shapeFingerprint } from './support/shape-fingerprint'

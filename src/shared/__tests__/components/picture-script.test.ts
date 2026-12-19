@@ -113,4 +113,24 @@ describe('Picture script', () => {
 
     expect(figure.classList.contains('is-loaded')).toBe(true)
   })
+
+  it('shows an image again when a retry loads after a failure', () => {
+    const { figure, image } = render()
+
+    fire(image, 'error')
+    expect(image.style.visibility).toBe('hidden')
+    fire(image, 'load')
+
+    expect(image.style.visibility).toBe('')
+    expect(figure.classList.contains('is-loaded')).toBe(true)
+  })
+
+  it('skips the blur-in for images marked data-no-blur', () => {
+    const { figure, image } = render()
+    image.setAttribute('data-no-blur', '')
+
+    fire(image, 'load')
+
+    expect(figure.classList.contains('is-fresh')).toBe(false)
+  })
 })

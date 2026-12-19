@@ -13,11 +13,9 @@ import { fetchMediaStream } from '@media/services/media-fetch'
 import { resolveMedia } from '@media/services/resolve-media'
 import { mediaCache } from '@media/cache/media-cache'
 import type { MediaAsset, SemanticMediaPath } from '@media/types/media-types'
-import type { FetchedMediaStream } from '@media/services/media-fetch'
+import type { RawMediaStream } from '@media/types/fetch-raw-media-service-types'
 
-export interface RawMediaStream extends FetchedMediaStream {
-  src: string
-}
+export type { RawMediaStream }
 
 /** Any placeholder (default or `/placeholders/{kind}.svg`) means no raw media. */
 const isPlaceholderSrc = (src: string): boolean =>

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { z } from 'zod'
-import { deriveParams } from '../../content/api-docs/derive-params'
-import { queryNumber } from '../../schemas/query-schema'
+import { deriveParams } from '@shared/content/api-docs/derive-params'
+import { queryNumber } from '@shared/schemas/query-schema'
 
 const request = (params: z.ZodType, query: z.ZodType) =>
   z.object({ params, query, body: z.unknown().optional() })

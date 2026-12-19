@@ -12,8 +12,11 @@ import { artist } from '@db/schemas/artist'
 import { music } from '@db/schemas/music'
 import { and, eq, inArray, ne } from 'drizzle-orm'
 import { wrapDb } from '@shared/errors/db-errors'
-import { byAnimeScore, trackIds } from '../system-playlist-tracks/order'
-import { publicTrackFilter } from '../system-playlist-tracks/playable'
+import {
+  byAnimeScore,
+  publicTrackFilter,
+  trackIds,
+} from '@music/repositories/system-playlist-tracks'
 import type { SeedIds, SeedNames } from './types'
 
 /**

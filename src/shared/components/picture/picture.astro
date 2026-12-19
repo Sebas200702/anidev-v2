@@ -15,6 +15,9 @@
  * explicit `width`/`height` so the layout never shifts. With `sizes`, a
  * `/media` image also gets a `srcset` of resized copies so the browser
  * downloads only the pixels its slot draws.
+ * `optimize={false}` renders `imageUrl` as is (external or static art), and
+ * scripts that swap the image use `setPictureSource` from `./client`. The
+ * React counterpart is `./Picture`; both follow {@link resolvePicture}.
  *
  * @example
  * ```astro
@@ -24,103 +27,37 @@
  *
  * @see {@link PictureProps}
  */
-import { isSafeAspectRatio } from '@utils/css-safe'
-import {
-  getMediaPlaceholderSlotTier,
-  getMediaPlaceholderUrl,
-  isMediaPlaceholderUrl,
-} from '@utils/media-placeholder'
-import { toLightSurfaceUrl, toMediaSrcSet } from '@utils/media-variant'
 import { HIDE_ON_ERROR_ATTRIBUTE, PICTURE_ATTRIBUTE } from './script'
+import { resolvePicture } from './model'
 import type { PictureProps as Props } from './types'
 
-const {
-  imageStyles,
-  alt,
-  isBanner,
-  imageUrl: originalUrl,
-  width,
-  height,
-  aspectRatio,
-  sizing = 'fill',
-  fit = 'object-cover object-center',
-  loading,
-  fetchPriority,
-  placeholder,
-  sizes,
-  widths,
-  hideOnError = false,
-  isTitleLogo = false,
-} = Astro.props as Props
-
-const themeMode = isTitleLogo ? Astro.locals.themeMode : undefined
-const toThemed = themeMode === 'light' ? toLightSurfaceUrl : (url: string) => url
-const imageUrl = toThemed(originalUrl)
-
-const plateUrl =
-  typeof placeholder === 'string'
-    ? isMediaPlaceholderUrl(placeholder) ? placeholder : undefined
-    : placeholder === false
-      ? undefined
-      : getMediaPlaceholderUrl(imageUrl, getMediaPlaceholderSlotTier(width))
-const styles = [
-  aspectRatio && isSafeAspectRatio(aspectRatio) && `aspect-ratio: ${aspectRatio}`,
-  plateUrl && `--plate: url('${plateUrl}')`,
-].filter(Boolean)
-
-const imageWidth = width ?? (isBanner ? 1920 : undefined)
-const imageLoading = loading ?? (isBanner ? 'eager' : 'lazy')
-const srcset = sizes ? toMediaSrcSet(imageUrl, widths) : undefined
-// The system scheme is only known by the browser, so it picks the logo.
-const lightUrl = themeMode === 'system' ? toLightSurfaceUrl(imageUrl) : undefined
-const lightSrcset = lightUrl && (sizes ? toMediaSrcSet(lightUrl, widths) : lightUrl)
-const darkLogoSrc = isTitleLogo ? originalUrl : undefined
-const lightLogoSrc = isTitleLogo ? toLightSurfaceUrl(originalUrl) : undefined
-const darkLogoSrcset =
-  isTitleLogo && sizes ? toMediaSrcSet(originalUrl, widths) : undefined
-const lightLogoSrcset =
-  lightLogoSrc && darkLogoSrcset
-    ? toMediaSrcSet(lightLogoSrc, widths)
-    : undefined
-const Wrapper = lightSrcset ? 'picture' : Fragment
-const wrapperProps = lightSrcset ? { class: 'contents' } : {}
-const imageHeight = height ?? (isBanner ? 1080 : undefined)
+const props = Astro.props as Props
+const view = resolvePicture(props, Astro.locals.themeMode)
+const Wrapper = view.lightSrcset ? 'picture' : Fragment
+const wrapperProps = view.lightSrcset ? { class: 'contents' } : {}
 ---
 
 <figure
-  class:list={[imageStyles, 'relative overflow-hidden', plateUrl && 'media-plate']}
-  style={styles.length > 0 ? styles.join('; ') : undefined}
-  {...(hideOnError ? { [HIDE_ON_ERROR_ATTRIBUTE]: '' } : {})}
+  class={view.figureClass}
+  style={view.figureStyle}
+  {...(view.hideOnError ? { [HIDE_ON_ERROR_ATTRIBUTE]: '' } : {})}
 >
   <Wrapper {...wrapperProps}>
-    {lightSrcset && <source media="(prefers-color-scheme: light)" srcset={lightSrcset} sizes={sizes} />}
+    {view.lightSrcset && <source media="(prefers-color-scheme: light)" srcset={view.lightSrcset} sizes={view.sizes} />}
     <img
-      class:list={[
-        sizing === 'fill' ? ['relative h-full w-full', fit] : 'block h-auto w-full',
-      ]}
-      src={imageUrl}
-      srcset={srcset}
-      sizes={srcset ? sizes : undefined}
-      alt={alt}
-      width={imageWidth}
-      height={imageHeight}
-      loading={imageLoading}
-      fetchpriority={fetchPriority ?? (isBanner ? 'high' : 'low')}
+      class={view.imgClass}
+      src={view.src}
+      srcset={view.srcset}
+      sizes={view.sizes}
+      alt={props.alt}
+      width={view.width}
+      height={view.height}
+      loading={view.loading}
+      fetchpriority={view.fetchPriority}
+      referrerpolicy={view.referrerPolicy}
       decoding="async"
       {...{ [PICTURE_ATTRIBUTE]: '' }}
-      {...(isTitleLogo
-        ? {
-            'data-title-logo': '',
-            'data-dark-src': darkLogoSrc,
-            'data-light-src': lightLogoSrc,
-            ...(darkLogoSrcset
-              ? {
-                  'data-dark-srcset': darkLogoSrcset,
-                  'data-light-srcset': lightLogoSrcset,
-                }
-              : {}),
-          }
-        : {})}
+      {...view.attrs}
     />
   </Wrapper>
 </figure>

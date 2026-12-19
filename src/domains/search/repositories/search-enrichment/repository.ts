@@ -18,7 +18,7 @@ import type {
   CharacterEnrichmentRow,
   MangaEnrichmentRow,
   StaffEnrichmentRow,
-} from './types'
+} from '@search/types/search-enrichment-repository-types'
 
 /** Runs one page query, wrapping failures in a tagged `InfraError`. */
 const runPage = async <Row extends Record<string, unknown>>(

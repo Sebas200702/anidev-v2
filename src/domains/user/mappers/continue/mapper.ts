@@ -5,10 +5,7 @@
  */
 import { buildMediaUrl } from '@media/mappers/media-url'
 import { buildChapterHref } from '@manga/utils/manga-chapter-href'
-import type {
-  ContinueAnimeRow,
-  ContinueMangaRow,
-} from '@user/repositories/continue'
+import type { ContinueAnimeRow, ContinueMangaRow } from '@user/types'
 import type { ContinueItem } from '@user/schemas/continue-schema'
 
 /** Cards the list shows at most. */
@@ -105,5 +102,5 @@ export const mergeContinue = (
   manga: MangaItem[]
 ): ContinueItem[] =>
   [...anime, ...manga]
-    .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
+    .toSorted((a, b) => b.updatedAt.localeCompare(a.updatedAt))
     .slice(0, CONTINUE_LIMIT)

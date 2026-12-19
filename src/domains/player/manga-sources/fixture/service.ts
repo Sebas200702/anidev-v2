@@ -8,7 +8,7 @@ import type {
   MangaChapterInfo,
   MangaPage,
   MangaSource,
-} from '../types'
+} from '@player/manga-sources/types'
 import {
   FIXTURE_CHAPTER_COUNT,
   FIXTURE_MANGA_SOURCE_ID,
@@ -65,7 +65,7 @@ export class FixtureMangaSource implements MangaSource {
   ): Promise<MangaChapterInfo[]> {
     return this.chapters
       .filter((chapter) => chapter.language === language)
-      .sort((a, b) => a.number - b.number)
+      .toSorted((a, b) => a.number - b.number)
   }
 
   async getPages(ref: ChapterRef): Promise<MangaPage[]> {

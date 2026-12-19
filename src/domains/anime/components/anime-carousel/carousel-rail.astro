@@ -14,13 +14,9 @@
  */
 import { Button } from '@components/button'
 import type { CarouselItem as CarouselItemData } from '@anime/types'
-import {
-  IconChevronLeft,
-  IconChevronRight,
-  IconPlayerPauseFilled,
-  IconPlayerPlayFilled,
-} from '@tabler/icons-react'
+import { IconChevronLeft, IconChevronRight, IconPlayerPauseFilled, IconPlayerPlayFilled } from '@components/icon/icons'
 import { NEXT_ID, PAUSE_ID, PREV_ID } from './consts'
+import { Icon } from '@components/icon'
 
 interface Props {
   items: CarouselItemData[]
@@ -61,7 +57,7 @@ const pad = (value: number) => String(value).padStart(2, '0')
   <div class="flex items-center gap-2">
     <span
       data-carousel-count
-      class="font-heading text-on-surface text-[11px] tracking-[0.2em] md:mr-2"
+      class="font-heading text-on-surface text-11 tracking-[0.2em] md:mr-2"
       aria-hidden="true">01 / {pad(items.length)}</span
     >
     <button
@@ -72,12 +68,12 @@ const pad = (value: number) => String(value).padStart(2, '0')
       title="Pause autoplay"
       class="group/pause button-secondary bg-surface/60! in-data-[autoplay=off]:hidden! p-2! backdrop-blur-sm md:mr-2"
     >
-      <IconPlayerPauseFilled
-        className="size-4 group-aria-pressed/pause:hidden"
+      <Icon icon={IconPlayerPauseFilled}
+        class="size-4 group-aria-pressed/pause:hidden"
         aria-hidden="true"
       />
-      <IconPlayerPlayFilled
-        className="hidden size-4 group-aria-pressed/pause:block"
+      <Icon icon={IconPlayerPlayFilled}
+        class="hidden size-4 group-aria-pressed/pause:block"
         aria-hidden="true"
       />
     </button>

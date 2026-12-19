@@ -3,7 +3,7 @@
  *
  * @module domains/manga/mappers/manga-full/types
  */
-import type { MapMangaDetailsInput } from '@manga/mappers/manga-mapper'
+import type { MapMangaDetailsInput } from '@manga/mappers/manga'
 
 /**
  * Rows behind `/api/manga/:malId/full`: the detail rows plus the taxonomy ids

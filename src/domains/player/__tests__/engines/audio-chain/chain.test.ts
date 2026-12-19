@@ -1,7 +1,7 @@
 import { DEFAULT_AUDIO } from '@player/default-extras'
 import { createAudioChain } from '@player/engines/audio-chain/chain'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { FakeAudio, FakeContext } from '../../helpers/audio'
+import { FakeAudio, FakeContext } from '@player/__tests__/helpers/audio'
 
 type Node = { connect: ReturnType<typeof vi.fn> }
 

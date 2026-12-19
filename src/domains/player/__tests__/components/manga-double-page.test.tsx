@@ -8,21 +8,22 @@
 import { MangaReader } from '@player/components/MangaReader'
 import { MangaReaderEngine } from '@player/engines/manga'
 import type { MangaSource } from '@player/manga-sources'
-import { createMangaSession } from '@player/services/manga-session'
-import type { MangaSession } from '@player/services/manga-session'
+import {
+  createMangaSession,
+  type MangaSession,
+} from '@player/services/manga-session'
 import { act } from 'react'
-import { createRoot } from 'react-dom/client'
-import type { Root } from 'react-dom/client'
+import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   holder,
   makeMangaItem,
   stubReaderGlobals,
-} from '../helpers/manga-reader-env'
+} from '@player/__tests__/helpers/manga-reader-env'
 
 const item = makeMangaItem('Kaguya', 'fake', 'en-1')
 
-await vi.hoisted(() => import('../helpers/manga-reader-env'))
+await vi.hoisted(() => import('@player/__tests__/helpers/manga-reader-env'))
 holder.item = item
 holder.size = { width: 600, height: 800 }
 

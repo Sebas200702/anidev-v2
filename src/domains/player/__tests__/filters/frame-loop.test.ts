@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { createFrameLoop } from '@player/filters/frame-loop'
-import { FakeVideoClock } from '../helpers/frame-clock'
+import { FakeVideoClock } from '@player/__tests__/helpers/frame-clock'
 
 describe('createFrameLoop', () => {
   it('renders once per presented frame', () => {

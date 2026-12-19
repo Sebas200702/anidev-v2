@@ -11,7 +11,7 @@ import {
   fetchCandidateHead,
   fetchFirstAvailable,
   type FetchedMedia,
-} from '@media/services/optimize-media/helpers'
+} from '@media/utils/media-candidates'
 import type { MediaAsset } from '@media/types/media-types'
 
 type FetchBuffer = (src: string) => Promise<Buffer>

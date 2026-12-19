@@ -8,7 +8,7 @@
  * next one opens at the same position. Only when every candidate failed does
  * `open` reject; the shell then shows one generic error with "Reintentar".
  */
-import type { EpisodePlaybackSource } from '../types'
+import type { EpisodePlaybackSource } from '@player/engines/episode/types'
 import {
   INITIAL_SOURCE_FALLBACK_STATE,
   resolveActiveSourceId,

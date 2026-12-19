@@ -31,11 +31,7 @@ import {
 } from '@seo/utils/json-ld'
 import { HOME_TITLE } from '@seo/utils/page-title'
 import { AnimeCarousel } from '@anime/components'
-import {
-  CAROUSEL_BANNER_SIZES,
-  CAROUSEL_LOGO_SIZES,
-  CAROUSEL_LOGO_WIDTHS,
-} from '@anime/components/anime-carousel'
+import { HeroPreload } from '@anime/components/anime-carousel'
 import { animeCarouselService } from '@anime/services/anime-carousel'
 import { AnimeFeatureBanner } from '@anime/components/anime-feature-banner'
 import { AnimeSpotlight } from '@anime/components/anime-spotlight'
@@ -53,7 +49,6 @@ import {
 } from '@search/services/home-sections'
 import { ServiceUnavailable } from '@shared/components/service-unavailable'
 import { InfraError } from '@shared/errors/app-error'
-import { toMediaSrcSet } from '@utils/media-variant'
 import Base from '@layouts/base-layout.astro'
 
 const metadata = {
@@ -106,26 +101,7 @@ const posterWall = pickHomePosterWall(sections, HOME_SEARCH_CTA_POSTERS)
 >
   {
     heroSlide && (
-      <Fragment slot="head">
-        <link
-          rel="preload"
-          as="image"
-          href={heroSlide.bannerImage}
-          imagesrcset={toMediaSrcSet(heroSlide.bannerImage)}
-          imagesizes={CAROUSEL_BANNER_SIZES}
-          fetchpriority="high"
-        />
-        {heroLogo && (
-          <link
-            rel="preload"
-            as="image"
-            href={heroLogo}
-            imagesrcset={toMediaSrcSet(heroLogo, CAROUSEL_LOGO_WIDTHS)}
-            imagesizes={CAROUSEL_LOGO_SIZES}
-            fetchpriority="high"
-          />
-        )}
-      </Fragment>
+      <HeroPreload slot="head" bannerImage={heroSlide.bannerImage} logo={heroLogo} />
     )
   }
   {

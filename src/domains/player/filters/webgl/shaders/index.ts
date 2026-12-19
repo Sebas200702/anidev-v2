@@ -3,7 +3,7 @@
  *
  * @module domains/player/filters/webgl/shaders
  */
-import type { PassId } from '../../types'
+import type { PassId } from '@player/filters/types'
 import { DEBLOCK_BODY, DENOISE_BODY } from './cleanup'
 import { COPY_BODY, FRAGMENT_HEADER } from './common'
 import { DEBAND_BODY } from './deband'

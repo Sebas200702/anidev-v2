@@ -6,7 +6,7 @@
 import type { MediaItem } from '@player/types'
 import { logMusicPlay } from '@player/services/play-log'
 import { describe, expect, it, vi } from 'vitest'
-import { makeItem } from '../helpers/queue'
+import { makeItem } from '@player/__tests__/helpers/queue'
 
 describe('logMusicPlay', () => {
   it('beacons a full play for a music item', () => {

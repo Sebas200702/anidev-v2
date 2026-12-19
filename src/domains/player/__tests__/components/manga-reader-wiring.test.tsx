@@ -14,29 +14,29 @@ import {
   pushSettingsView,
 } from '@player/services/settings-aside'
 import { MangaReaderEngine } from '@player/engines/manga'
-import { FixtureMangaSource } from '@player/manga-sources'
-import type { MangaSource } from '@player/manga-sources'
-import { createMangaSession } from '@player/services/manga-session'
-import type { MangaSession } from '@player/services/manga-session'
+import { FixtureMangaSource, type MangaSource } from '@player/manga-sources'
+import {
+  createMangaSession,
+  type MangaSession,
+} from '@player/services/manga-session'
 import { ZONES_SEEN_KEY } from '@player/components/MangaReader/use-first-zone-help'
 import { MANGA_PREFS_KEY } from '@player/services/manga-session/prefs'
 import { act } from 'react'
-import { createRoot } from 'react-dom/client'
-import type { Root } from 'react-dom/client'
+import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   holder,
   makeMangaItem,
   stubReaderGlobals,
-} from '../helpers/manga-reader-env'
+} from '@player/__tests__/helpers/manga-reader-env'
 
 const item = makeMangaItem('Frieren', 'fixture', 'en-2')
 
-await vi.hoisted(() => import('../helpers/manga-reader-env'))
+await vi.hoisted(() => import('@player/__tests__/helpers/manga-reader-env'))
 holder.item = item
 holder.size = { width: 600, height: 655 }
 
-vi.mock('@player/components/EnhanceTicket', () => ({
+vi.mock('@player/components/enhance-ticket', () => ({
   useEnhanceTicket: () => ({}),
   EnhanceTicket: () => null,
   EnhanceMenuContent: () => null,

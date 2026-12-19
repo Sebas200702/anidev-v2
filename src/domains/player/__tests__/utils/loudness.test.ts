@@ -10,7 +10,7 @@ import {
   writeStoredGain,
 } from '@player/utils/loudness'
 import { describe, expect, it } from 'vitest'
-import { createStorage } from '../helpers/storage'
+import { createStorage } from '@player/__tests__/helpers/storage'
 
 describe('createRmsMeter', () => {
   it('measures the RMS of the blocks it receives', () => {

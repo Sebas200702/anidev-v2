@@ -3,7 +3,7 @@
  *
  * @module domains/player/engines/episode/matrix/types
  */
-import type { PlaybackLanguageOption } from '../languages'
+import type { PlaybackLanguageOption } from '@player/engines/episode/languages'
 
 /** Playback mode: original audio with soft or burned-in subtitles, or a dub. */
 export type EpisodeMode = PlaybackLanguageOption['kind']

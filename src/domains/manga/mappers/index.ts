@@ -4,8 +4,8 @@
  * @module domains/manga/mappers
  */
 
-export { mapMangaCard, mapMangaDetails } from './manga-mapper'
-export type { MapMangaDetailsInput } from './manga-mapper'
+export { mapMangaCard, mapMangaDetails } from './manga'
+export type { MapMangaDetailsInput } from './manga'
 export { mapMangaCast } from './manga-cast'
 export type { MangaCastRow, MangaVoiceActorInput } from './manga-cast'
 export { mapMangaToFullDetails } from './manga-full'

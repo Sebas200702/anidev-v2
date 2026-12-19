@@ -68,21 +68,21 @@ export function QueueGroup({
   return (
     <section className={`flex min-h-0 flex-col gap-1 ${className ?? ''}`}>
       <div className="flex items-center justify-between gap-2">
-        <h3 className="font-label text-[10px] tracking-[0.12em] text-neutral-400 uppercase">
+        <h3 className="font-label text-10 tracking-[0.12em] text-neutral-400 uppercase">
           {title}
         </h3>
         {action && !isEmpty ? (
           <button
             type="button"
             onClick={action.onClick}
-            className="focus-visible:outline-focus font-label tap-target cursor-pointer rounded-editorial px-1.5 py-1 text-[10px] tracking-[0.06em] text-neutral-300 underline-offset-4 hover:text-neutral-50 hover:underline focus-visible:outline-2"
+            className="focus-visible:outline-focus font-label tap-target cursor-pointer rounded-editorial px-1.5 py-1 text-10 tracking-[0.06em] text-neutral-300 underline-offset-4 hover:text-neutral-50 hover:underline focus-visible:outline-2"
           >
             {action.label}
           </button>
         ) : null}
       </div>
       {isEmpty ? (
-        <p className="rounded-editorial border border-dashed border-neutral-800 px-3 py-3 text-[11px] text-neutral-400">
+        <p className="rounded-editorial border border-dashed border-neutral-800 px-3 py-3 text-11 text-neutral-400">
           {emptyText}
         </p>
       ) : null}

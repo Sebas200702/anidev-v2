@@ -3,7 +3,11 @@
  *
  * @module domains/player/cast/backends/google-session
  */
-import type { CastControl, ReceiverMedia, RemoteSnapshot } from '../types'
+import type {
+  CastControl,
+  ReceiverMedia,
+  RemoteSnapshot,
+} from '@player/cast/types'
 import type { CastGlobals, RemotePlayerLike } from './sdk-types'
 
 type Change = 'time' | 'status' | 'ended'

@@ -9,7 +9,11 @@ import { playlistTrack } from '@db/schemas/playlist-track'
 import { and, asc, eq, max, sql } from 'drizzle-orm'
 import { wrapDb } from '@shared/errors/db-errors'
 import { isPermutation } from './helpers'
-import type { AddTrackResult, PlaylistTrackRow, ReorderResult } from './types'
+import type {
+  AddTrackResult,
+  PlaylistTrackRow,
+  ReorderResult,
+} from '@user/types/playlist-repository-types'
 
 export const playlistTracksRepository = {
   /** Tracks in playback order. */

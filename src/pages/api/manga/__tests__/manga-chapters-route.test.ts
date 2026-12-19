@@ -45,14 +45,14 @@ vi.mock('@manga/services/manga-image', () => ({
   mangaImageService: { fetchImage: mocks.fetchImage },
 }))
 
-const { GET: chaptersRoute } = await import('../[malId]/chapters')
+const { GET: chaptersRoute } = await import(
+  '@/pages/api/manga/[malId]/chapters'
+)
 const { GET: pagesRoute } = await import(
-  '../[malId]/chapters/[chapterId]/pages'
+  '@/pages/api/manga/[malId]/chapters/[chapterId]/pages'
 )
-const { GET: imageRoute } = await import('../image/[token]')
-const { streamSignatureInvalid } = await import(
-  '../../../../domains/streaming/errors'
-)
+const { GET: imageRoute } = await import('@/pages/api/manga/image/[token]')
+const { streamSignatureInvalid } = await import('@streaming/errors')
 
 const call = (route: unknown, params: Record<string, string>, query = '') =>
   (route as (ctx: unknown) => Promise<Response>)({

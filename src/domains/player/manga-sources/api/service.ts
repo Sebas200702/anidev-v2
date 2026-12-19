@@ -16,7 +16,7 @@ import type {
   MangaChapterInfo,
   MangaPage,
   MangaSource,
-} from '../types'
+} from '@player/manga-sources/types'
 import {
   API_MANGA_SOURCE_ID,
   PENDING_MAX_RETRIES,
@@ -76,7 +76,7 @@ export class ApiMangaSource implements MangaSource {
         title: chapter.title,
         pageCount: chapter.pageCount,
       }))
-      .sort((a, b) => a.number - b.number)
+      .toSorted((a, b) => a.number - b.number)
   }
 
   async getPages(ref: ChapterRef): Promise<MangaPage[]> {
@@ -98,7 +98,7 @@ export class ApiMangaSource implements MangaSource {
     const { manga: size } = readPrefs().saving
     const isMobile = isOnMobileData()
     return [...data.pages]
-      .sort((a, b) => a.index - b.index)
+      .toSorted((a, b) => a.index - b.index)
       .map((page) => ({ ...page, url: sizePageUrl(page.url, size, isMobile) }))
   }
 

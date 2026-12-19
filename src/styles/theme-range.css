@@ -30,3 +30,35 @@
   background: var(--color-on-surface);
   box-shadow: 0 0 0 2px var(--color-on-surface);
 }
+
+/* Tracks of the two theme sliders and the swatch for "any other colour". */
+.theme-range-hue {
+  --track: linear-gradient(
+    90deg,
+    oklch(0.68 0.13 0),
+    oklch(0.68 0.13 60),
+    oklch(0.68 0.13 120),
+    oklch(0.68 0.13 180),
+    oklch(0.68 0.13 240),
+    oklch(0.68 0.13 300),
+    oklch(0.68 0.13 360)
+  );
+}
+.theme-range-intensity {
+  --track: linear-gradient(
+    90deg,
+    var(--color-border),
+    oklch(0.6 0.13 var(--draft-hue, 0))
+  );
+}
+.accent-spectrum {
+  background: conic-gradient(
+    #ff5c5c,
+    #f4c430,
+    #5fbf6b,
+    #38bdf8,
+    #8f7bff,
+    #ff7eb6,
+    #ff5c5c
+  );
+}

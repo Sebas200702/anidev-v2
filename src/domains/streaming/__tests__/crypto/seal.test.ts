@@ -20,7 +20,7 @@ const envMock = vi.hoisted(() => ({
 }))
 vi.mock('@config/env', () => ({ env: envMock.env }))
 
-const { seal, unseal, UnsealError } = await import('../../crypto')
+const { seal, unseal, UnsealError } = await import('@streaming/crypto')
 
 beforeEach(() => {
   envMock.env.MIRURO_SEAL_KEY = 'a54d389c18527d9fd3e7f0643e27edbe'

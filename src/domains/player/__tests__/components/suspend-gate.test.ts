@@ -11,7 +11,7 @@ import {
   fakeControl,
   makeController,
   targetOf,
-} from '../cast/helpers'
+} from '@player/__tests__/cast/helpers'
 
 describe('createSuspendGate', () => {
   it('stays suspended while either reason is active', () => {

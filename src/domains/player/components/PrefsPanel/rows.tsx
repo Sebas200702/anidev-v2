@@ -29,7 +29,7 @@ export function Row({
 /** Small uppercase heading that groups rows. */
 export function Group({ title }: Readonly<{ title: string }>) {
   return (
-    <h3 className="font-label text-editorial-ink pt-4 text-[11px] tracking-[0.2em] uppercase">
+    <h3 className="font-label text-editorial-ink pt-4 text-11 tracking-[0.2em] uppercase">
       {title}
     </h3>
   )
@@ -91,7 +91,7 @@ export function Slider(props: Readonly<SliderProps>) {
         }
         className="focus-visible:outline-focus h-1 w-36 cursor-pointer appearance-none rounded-none bg-[linear-gradient(to_right,var(--color-brand-700)_var(--fill),var(--color-neutral-700)_var(--fill))] focus-visible:outline-2 focus-visible:outline-offset-4 max-sm:flex-1 [&::-moz-range-thumb]:size-3.5 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-0 [&::-moz-range-thumb]:bg-neutral-50 [&::-webkit-slider-thumb]:size-3.5 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-neutral-50"
       />
-      <span className="font-label w-14 text-right text-[11px] text-neutral-400 tabular-nums">
+      <span className="font-label w-14 text-right text-11 text-neutral-400 tabular-nums">
         {props.value} {props.unit}
       </span>
     </div>

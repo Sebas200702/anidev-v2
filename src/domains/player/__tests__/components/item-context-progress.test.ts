@@ -7,7 +7,7 @@ vi.mock('@utils/client-session', () => ({
 }))
 
 const { computeProgressPercent, hydrateEpisodeProgress, resetProgressCache } =
-  await import('@player/components/ItemContext/progress-script')
+  await import('@player/components/item-context/progress-script')
 
 const signedInShell = {
   user: {

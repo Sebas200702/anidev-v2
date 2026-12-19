@@ -3,13 +3,13 @@
  *
  * @module domains/streaming/services/streaming/subtitles
  */
-import { normalizeSubtitleLanguage } from '../../languages'
-import type { EpisodeSubtitleRow } from '../../repositories/episode-source'
-import { mintSubtitleUrl } from '../../signing'
+import { normalizeSubtitleLanguage } from '@streaming/languages'
+import type { EpisodeSubtitleRow } from '@streaming/repositories/episode-source'
+import { mintSubtitleUrl } from '@streaming/signing'
 import type {
   EpisodePlaybackSource,
   EpisodePlaybackSubtitle,
-} from '../../types/streaming-types'
+} from '@streaming/types/streaming-types'
 
 /**
  * One track per source and language, in the scraper's order.

@@ -8,7 +8,7 @@ import { createMediaSession } from '@player/services/media-session'
 import { createInitialState } from '@player/stores/use-player-store/initial'
 import { playerStore } from '@player/stores/use-player-store/store'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { makeItem } from '../helpers/queue'
+import { makeItem } from '@player/__tests__/helpers/queue'
 
 type Handler = (details: { seekTime?: number; seekOffset?: number }) => void
 

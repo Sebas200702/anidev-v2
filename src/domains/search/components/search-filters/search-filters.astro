@@ -17,15 +17,12 @@
 import type { ResolvedFacets } from '@search/services/search-facets'
 import { buildSearchPath, type SearchUrlState } from '@search/utils/search-url'
 import { SEARCH_TYPE_LABELS } from '@search/constants'
-import {
-  IconAdjustmentsHorizontal,
-  IconChevronUp,
-  IconX,
-} from '@tabler/icons-react'
+import { IconAdjustmentsHorizontal, IconChevronUp, IconX } from '@components/icon/icons'
 import { Modal } from '@components/modal'
 import FilterGroup from './filter-group.astro'
 import { buildFilterGroups } from './groups'
 import type { FilterVocabulary } from './types'
+import { Icon } from '@components/icon'
 
 interface Props {
   state: SearchUrlState
@@ -71,10 +68,10 @@ const hidden = [
         aria-haspopup="dialog"
         class="border-border-strong font-heading focus-visible:outline-focus rounded-editorial flex w-full cursor-pointer items-center gap-2.5 border px-4 py-3 text-sm font-semibold focus-visible:outline-2 md:hidden"
       >
-        <IconAdjustmentsHorizontal aria-hidden="true" className="text-editorial-ink size-4" />
+        <Icon icon={IconAdjustmentsHorizontal} aria-hidden="true" class="text-editorial-ink size-4" />
         <span class="flex-1 text-left">Filters</span>
-        {activeCount > 0 && <span class="font-label bg-brand-900 text-editorial-ink rounded-editorial px-1.5 py-0.5 text-[10px]">{activeCount}</span>}
-        <IconChevronUp aria-hidden="true" className="size-4" />
+        {activeCount > 0 && <span class="font-label bg-brand-900 text-editorial-ink rounded-editorial px-1.5 py-0.5 text-10">{activeCount}</span>}
+        <Icon icon={IconChevronUp} aria-hidden="true" class="size-4" />
       </button>
       <Modal
         id="search-filters"
@@ -88,15 +85,15 @@ const hidden = [
       >
         <span aria-hidden="true" class="mx-auto mt-2 h-1 w-10 shrink-0 rounded-full bg-neutral-700 md:hidden" />
         <div class="border-border flex items-center gap-2.5 border-b px-4 py-3.5">
-          <IconAdjustmentsHorizontal aria-hidden="true" className="text-editorial-ink size-5.5" />
+          <Icon icon={IconAdjustmentsHorizontal} aria-hidden="true" class="text-editorial-ink size-5.5" />
           <h2 class="font-display flex-1 text-base tracking-[0.12em] text-neutral-50 uppercase">Filters<span class="md:hidden"> · {SEARCH_TYPE_LABELS[state.type]}</span></h2>
           {activeCount > 0 && (
             <>
-              <span class="font-label bg-brand-900 text-editorial-ink rounded-editorial px-1.5 py-px text-[10px]">{activeCount}</span>
-              <a href={clearHref} class="font-label hover:text-on-surface focus-visible:outline-focus focus-visible:outline-2 focus-visible:outline-offset-2 text-[11px] tracking-[0.16em] text-neutral-300 uppercase">Reset</a>
+              <span class="font-label bg-brand-900 text-editorial-ink rounded-editorial px-1.5 py-px text-10">{activeCount}</span>
+              <a href={clearHref} class="font-label hover:text-on-surface focus-visible:outline-focus focus-visible:outline-2 focus-visible:outline-offset-2 text-11 tracking-[0.16em] text-neutral-300 uppercase">Reset</a>
             </>
           )}
-          <button type="button" data-modal-close aria-label="Close filters" class="cursor-pointer text-neutral-300 hover:text-neutral-50 focus-visible:outline-focus focus-visible:outline-2 focus-visible:outline-offset-2 md:hidden"><IconX aria-hidden="true" className="size-4.5" /></button>
+          <button type="button" data-modal-close aria-label="Close filters" class="cursor-pointer text-neutral-300 hover:text-neutral-50 focus-visible:outline-focus focus-visible:outline-2 focus-visible:outline-offset-2 md:hidden"><Icon icon={IconX} aria-hidden="true" class="size-4.5" /></button>
         </div>
         {hidden.map(([name, ids]) =>
           ids ? <input type="hidden" name={name} value={ids} form={formId} /> : null

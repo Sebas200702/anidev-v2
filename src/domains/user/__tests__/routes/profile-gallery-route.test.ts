@@ -21,7 +21,7 @@ vi.mock('@user/services/profile-gallery', () => ({
   profileGalleryService: { getGallery },
 }))
 
-const { GET } = await import('../../../../pages/api/profile-gallery')
+const { GET } = await import('@/pages/api/profile-gallery')
 
 const call = () =>
   (GET as unknown as (ctx: unknown) => Promise<Response>)({

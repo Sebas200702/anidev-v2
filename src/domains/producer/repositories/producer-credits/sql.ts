@@ -6,11 +6,7 @@
  * Counts must match the works the `/anime` and `/manga` sub-routes list, so an
  * adult work is never counted. Every value is a bound parameter.
  */
-import {
-  alias,
-  safeAnimeSql,
-  safeMangaSql,
-} from '@people/repositories/shared/sql'
+import { alias, safeAnimeSql, safeMangaSql } from '@people/repositories/shared'
 import type { ProducerRole } from '@producer/types'
 import { sql, type SQL } from 'drizzle-orm'
 

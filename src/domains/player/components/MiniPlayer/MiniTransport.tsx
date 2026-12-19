@@ -14,7 +14,7 @@ import type { PlaybackStatus } from '@player/types'
 
 /** Classes of the 36px icon buttons of the card. */
 export const MINI_BUTTON =
-  'focus-visible:outline-focus grid size-9 shrink-0 cursor-pointer place-items-center rounded-editorial text-neutral-50 transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:-outline-offset-2 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent'
+  'focus-visible:outline-focus grid size-9 shrink-0 cursor-pointer place-items-center rounded-editorial text-neutral-50 transition-colors hover:bg-veil/10 focus-visible:outline-2 focus-visible:-outline-offset-2 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent'
 
 /** Tooltip of the expand button of an item that has no page of its own. */
 export const NO_PAGE_HINT = 'This item has no page to expand to yet'
@@ -75,7 +75,7 @@ export function MiniTransport(props: Readonly<MiniTransportProps>) {
           strokeWidth={2}
         />
       </button>
-      <span className="font-label ml-2 text-[11px] text-neutral-300 tabular-nums">
+      <span className="font-label ml-2 text-11 text-neutral-300 tabular-nums">
         {props.positionLabel} / {props.durationLabel}
       </span>
       <span className="flex-1" />

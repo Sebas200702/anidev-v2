@@ -5,7 +5,8 @@
  *
  * @module domains/user/components/onboarding-favorites/favorites-tray
  */
-import { IconX } from '@tabler/icons-react'
+import { Icon } from '@components/icon'
+import { IconX } from '@components/icon/icons'
 import { TRAY_SLOTS } from './constants'
 import { describeCount } from './helpers'
 import type { PickedItem } from './types'
@@ -17,10 +18,11 @@ interface Props {
 const { picked } = Astro.props
 const extra = picked.length - TRAY_SLOTS
 const slots = Array.from({ length: TRAY_SLOTS }, (_, index) => picked[index])
+import Picture from '@components/picture/picture.astro'
 ---
 
 <div class="mt-6.5">
-  <p role="status" class="font-label flex justify-between gap-4 text-[13px]">
+  <p role="status" class="font-label flex justify-between gap-4 text-13">
     <b class="font-semibold">Your favorites</b>
     <span class="text-on-surface-muted" data-tray-count>{describeCount(picked.length)}</span>
   </p>
@@ -41,9 +43,9 @@ const slots = Array.from({ length: TRAY_SLOTS }, (_, index) => picked[index])
             aria-label={item && `Remove ${item.title}`}
             class="bg-surface-raised focus-visible:outline-focus group/remove rounded-editorial block size-full cursor-pointer overflow-hidden group-data-empty/slot:hidden focus-visible:outline-2 focus-visible:outline-offset-2"
           >
-            <img src={item?.imageUrl} alt="" class="size-full object-contain" />
+            <Picture imageUrl={item?.imageUrl ?? ''} alt="" loading="eager" fetchPriority="auto" imageStyles="size-full" fit="object-contain" />
             <span class="bg-surface/90 group-hover/remove:bg-danger absolute top-1 right-1 grid size-6 place-items-center rounded-full transition-colors">
-              <IconX aria-hidden="true" className="size-3.5" strokeWidth={2.5} />
+              <Icon icon={IconX} aria-hidden="true" class="size-3.5" strokeWidth={2.5} />
             </span>
           </button>
         </li>

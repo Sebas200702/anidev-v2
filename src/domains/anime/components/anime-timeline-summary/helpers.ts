@@ -91,7 +91,7 @@ export const pickSummaryBranches = (
 ): AnimeTimelineBranch[] =>
   branches
     .map((branch, index) => ({ branch, index }))
-    .sort(
+    .toSorted(
       (a, b) =>
         (b.branch.members ?? -1) - (a.branch.members ?? -1) || a.index - b.index
     )

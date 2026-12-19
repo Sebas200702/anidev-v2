@@ -6,13 +6,13 @@
  * The manga dock is the real `PlayerDock`; the rest render the presentational
  * bar and overlays with fixture data.
  */
-import MangaChapterListShowcase from '@player/components/MangaChapterList/MangaChapterListShowcase.astro'
-import MangaDockBarShowcase from '@player/components/MangaDockBar/MangaDockBarShowcase.astro'
-import MangaReaderPartsShowcase from '@player/components/MangaReader/MangaReaderPartsShowcase.astro'
-import MiniMangaShowcase from '@player/components/MiniPlayer/MiniMangaShowcase.astro'
-import PlayerDock from '@player/components/PlayerDock/PlayerDock.astro'
+import MangaChapterListShowcase from '@player/components/MangaChapterList/manga-chapter-list-showcase.astro'
+import MangaDockBarShowcase from '@player/components/MangaDockBar/manga-dock-bar-showcase.astro'
+import MangaReaderPartsShowcase from '@player/components/MangaReader/manga-reader-parts-showcase.astro'
+import MiniMangaShowcase from '@player/components/MiniPlayer/mini-manga-showcase.astro'
+import PlayerDock from '@player/components/player-dock/player-dock.astro'
 import type { ShowcaseEntry } from '@components/showcase'
-import { mangaBarFixture, mangaItemFixture } from '../fixtures'
+import { mangaBarFixture, mangaItemFixture } from '@player/fixtures'
 import {
   textControl,
   numberControl,

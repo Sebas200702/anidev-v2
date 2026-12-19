@@ -3,7 +3,7 @@
  *
  * @module domains/seo/services/sitemap/service
  */
-import { config } from '@/config'
+import { config } from '@config'
 import type { StaleResult } from '@lib/cache/cache-store-types'
 import { SITEMAP_SEGMENTS } from '@seo/config'
 import { sitemapNotFound } from '@seo/errors'

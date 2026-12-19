@@ -1,0 +1,114 @@
+/**
+ * Pure grouping and URL helpers for the showcase navigation and index.
+ *
+ * @module shared/components/showcase/group-entries
+ * @remarks
+ * No DOM and no Astro: the sidebar, the index and the controls panel all derive
+ * their structure here, so it is unit-tested once.
+ */
+import {
+  SHOWCASE_OWNERS,
+  SHOWCASE_PATH,
+  SHOWCASE_WIDTHS,
+  SHOWCASE_WIDTH_PARAM,
+} from './constants'
+import type { ShowcaseControl, ShowcaseEntry } from './types'
+
+/** One owner and the entries it registered. */
+export interface ShowcaseGroup {
+  id: string
+  label: string
+  items: readonly ShowcaseEntry[]
+}
+
+/** Controls sharing a dot-path prefix (`anime.status` → `anime`). */
+export interface ShowcaseControlGroup {
+  label: string
+  controls: readonly ShowcaseControl[]
+}
+
+const capitalize = (value: string) =>
+  value.charAt(0).toUpperCase() + value.slice(1)
+
+/**
+ * Groups entries by owner in {@link SHOWCASE_OWNERS} order.
+ *
+ * @remarks
+ * An owner missing from the constant is appended after the known ones instead
+ * of vanishing from the catalog, and empty owners are dropped.
+ *
+ * @example
+ * ```typescript
+ * groupEntries(entries).map((group) => group.label)
+ * ```
+ */
+export const groupEntries = (
+  entries: readonly ShowcaseEntry[]
+): ShowcaseGroup[] => {
+  const known = new Set<string>(SHOWCASE_OWNERS.map((owner) => owner.id))
+  const unknown = [
+    ...new Set(
+      entries.map((entry) => entry.owner).filter((id) => !known.has(id))
+    ),
+  ]
+  const owners = [
+    ...SHOWCASE_OWNERS.map(({ id, label }) => ({ id: id as string, label })),
+    ...unknown.map((id) => ({ id, label: capitalize(id) })),
+  ]
+  return owners
+    .map((owner) => ({
+      ...owner,
+      items: entries.filter((entry) => entry.owner === owner.id),
+    }))
+    .filter((group) => group.items.length > 0)
+}
+
+/**
+ * Splits controls into the plain props and one group per dot-path prefix.
+ *
+ * @remarks
+ * Plain props come first under "Props"; groups keep first-seen order.
+ */
+export const groupControls = (
+  controls: readonly ShowcaseControl[]
+): ShowcaseControlGroup[] => {
+  const groups = new Map<string, ShowcaseControl[]>()
+  for (const control of controls) {
+    const dot = control.name.indexOf('.')
+    const label = dot === -1 ? 'Props' : control.name.slice(0, dot)
+    groups.set(label, [...(groups.get(label) ?? []), control])
+  }
+  const result = [...groups].map(([label, items]) => ({
+    label,
+    controls: items,
+  }))
+  return result.sort(
+    (a, b) => Number(b.label === 'Props') - Number(a.label === 'Props')
+  )
+}
+
+/** The stage width preset in the URL, `desktop` when absent or unknown. */
+export const parseWidth = (params: URLSearchParams) => {
+  const value = params.getAll(SHOWCASE_WIDTH_PARAM).at(-1)
+  return (
+    SHOWCASE_WIDTHS.find((width) => width.id === value) ?? SHOWCASE_WIDTHS[2]
+  )
+}
+
+/**
+ * Showcase URL of the current state with some parameters replaced.
+ *
+ * @param overrides - A `null` value removes the parameter
+ */
+export const showcaseHref = (
+  params: URLSearchParams,
+  overrides: Record<string, string | null>
+) => {
+  const next = new URLSearchParams(params)
+  for (const [name, value] of Object.entries(overrides)) {
+    if (value === null) next.delete(name)
+    else next.set(name, value)
+  }
+  const query = next.toString()
+  return query ? `${SHOWCASE_PATH}?${query}` : SHOWCASE_PATH
+}

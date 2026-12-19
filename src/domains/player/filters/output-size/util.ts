@@ -3,8 +3,8 @@
  *
  * @module domains/player/filters/output-size/util
  */
-import { MAX_OUTPUT_WIDTH, OUTPUT_HEIGHTS } from '../constants'
-import type { OutputResolution, OutputSize } from '../types'
+import { MAX_OUTPUT_WIDTH, OUTPUT_HEIGHTS } from '@player/filters/constants'
+import type { OutputResolution, OutputSize } from '@player/filters/types'
 
 /** Inputs of `computeOutputSize`; container in CSS pixels, source in pixels. */
 export interface OutputSizeInput {

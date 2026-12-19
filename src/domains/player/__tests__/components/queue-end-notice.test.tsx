@@ -10,7 +10,7 @@ import {
   cancelPendingNext,
   getPendingNext,
   setPendingNext,
-} from '@player/services/queue-end/pending'
+} from '@player/services/queue-end'
 import { playerStore } from '@player/stores/use-player-store/store'
 import { createEpisodeQueueItem } from '@player/utils/queue-add'
 import { act } from 'react'

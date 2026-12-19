@@ -12,8 +12,8 @@ import {
   LYRICS_WORD_SYNC_MODE,
   WORD_SYNC_MIN_LINE_SCORE,
   WORD_SYNC_MIN_SONG_SCORE,
+  type LyricsSyncMode,
 } from './constants'
-import type { LyricsSyncMode } from './constants'
 import { scoreLineTiming } from './line-quality'
 import type { LyricLine, LyricWord } from './types'
 import { getLineWindow } from './util'

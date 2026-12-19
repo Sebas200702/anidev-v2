@@ -82,7 +82,7 @@ const colsFor = (count: number) =>
                 />
               ))}
             </ol>
-            <p class="font-label text-on-surface-subtle flex flex-wrap justify-between gap-x-4 text-[10px] tracking-[0.16em] uppercase">
+            <p class="font-label text-on-surface-subtle flex flex-wrap justify-between gap-x-4 text-10 tracking-[0.16em] uppercase">
               <span>
                 {current
                   ? `Main story · ${current.position} of ${main.length}`
@@ -98,7 +98,7 @@ const colsFor = (count: number) =>
               <li class="flex min-w-0 flex-col gap-1">
                 <span
                   class:list={[
-                    'font-label text-[10px] tracking-[0.16em] uppercase',
+                    'font-label text-10 tracking-[0.16em] uppercase',
                     role === 'current'
                       ? 'text-brand-400'
                       : 'text-on-surface-subtle',
@@ -117,7 +117,7 @@ const colsFor = (count: number) =>
         )}
         {shownBranches.length > 0 && (
           <div class="flex flex-col gap-2">
-            <h3 class="font-label text-on-surface-subtle text-[10px] tracking-[0.16em] uppercase">
+            <h3 class="font-label text-on-surface-subtle text-10 tracking-[0.16em] uppercase">
               Also in this universe · {branches.length}
             </h3>
             <ul

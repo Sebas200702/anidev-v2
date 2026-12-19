@@ -7,8 +7,9 @@ import {
   planLyricSync,
   rebuildWords,
   scoreLineTiming,
+  type LyricLine,
+  type LyricWord,
 } from '@player/utils/lyric-timing'
-import type { LyricLine, LyricWord } from '@player/utils/lyric-timing'
 import { describe, expect, it } from 'vitest'
 
 const word = (text: string, startMs: number, endMs: number): LyricWord => ({

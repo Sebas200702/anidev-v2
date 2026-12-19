@@ -7,27 +7,16 @@ import { db } from '@db/client'
 import { anime } from '@db/schemas/anime'
 import { episode } from '@db/schemas/episode'
 import { watchProgress } from '@db/schemas/user-media'
-import { and, eq, gte, lt, lte, or, sql } from 'drizzle-orm'
+import { and, eq } from 'drizzle-orm'
 import { dbError, wrapDb } from '@shared/errors/db-errors'
 import {
   referencedAnimeNotFound,
   referencedEpisodeNotFound,
 } from '@user/errors'
+import { upsertRow } from './upsert-row'
+import type { WatchProgressRow } from '@user/types/watch-progress-repository-types'
 import { getForeignKeyTarget } from '@user/utils/foreign-key-violation'
-import { NEWEST_WINS_TOLERANCE_MS } from '@user/utils/is-newer-or-better'
 import type { WatchProgressEntry } from '@user/schemas/watch-progress-schema'
-
-export interface WatchProgressRow {
-  userId: string
-  animeId: number
-  episodeId: number
-  episodeNumber: number
-  progressSeconds: number
-  durationSeconds: number | null
-  completed: boolean
-  watchedAt: Date
-  updatedAt: Date
-}
 
 export const watchProgressRepository = {
   async getWatchProgress(userId: string): Promise<WatchProgressRow[]> {
@@ -103,46 +92,8 @@ export const watchProgressRepository = {
     completed: boolean
   ): Promise<WatchProgressRow> {
     try {
-      const now = new Date()
-      const windowStart = new Date(now.getTime() - NEWEST_WINS_TOLERANCE_MS)
-      const windowEnd = new Date(now.getTime() + NEWEST_WINS_TOLERANCE_MS)
-      const rows = await db
-        .insert(watchProgress)
-        .values({
-          userId,
-          animeId: entry.animeId,
-          episodeId: entry.episodeId,
-          episodeNumber: entry.episodeNumber ?? 1,
-          progressSeconds: entry.progressSeconds,
-          durationSeconds: entry.durationSeconds ?? null,
-          completed,
-          watchedAt: now,
-        })
-        .onConflictDoUpdate({
-          target: [watchProgress.userId, watchProgress.episodeId],
-          set: {
-            ...(entry.episodeNumber !== undefined && {
-              episodeNumber: entry.episodeNumber,
-            }),
-            progressSeconds: entry.progressSeconds,
-            ...(entry.durationSeconds !== undefined && {
-              durationSeconds: entry.durationSeconds,
-            }),
-            // Sticky: a completed episode stays completed.
-            completed: sql`${watchProgress.completed} OR ${completed}`,
-            watchedAt: now,
-          },
-          setWhere: or(
-            lt(watchProgress.updatedAt, windowStart),
-            and(
-              gte(watchProgress.updatedAt, windowStart),
-              lte(watchProgress.updatedAt, windowEnd),
-              lt(watchProgress.progressSeconds, entry.progressSeconds)
-            )
-          ),
-        })
-        .returning()
-      if (rows[0]) return rows[0] as WatchProgressRow
+      const row = await upsertRow(userId, entry, completed)
+      if (row) return row
       const stored = await this.getWatchProgressByEpisode(
         userId,
         entry.episodeId

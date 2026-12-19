@@ -15,13 +15,7 @@
  * ```
  */
 import { Icon } from '@components/icon'
-import {
-  IconAlertCircle,
-  IconAlertTriangle,
-  IconCircleCheck,
-  IconEye,
-  IconEyeOff,
-} from '@tabler/icons-react'
+import { IconAlertCircle, IconAlertTriangle, IconCircleCheck, IconEye, IconEyeOff } from '@components/icon/icons'
 import type { TextFieldProps as Props } from './types'
 
 const {
@@ -46,7 +40,7 @@ const errorId = `${id}-error`
 >
   <label
     for={id}
-    class="font-label text-on-surface-muted text-[11px] leading-tight tracking-[0.18em] uppercase"
+    class="font-label text-on-surface-muted text-11 leading-tight tracking-[0.18em] uppercase"
   >
     {label}
   </label>
@@ -67,16 +61,16 @@ const errorId = `${id}-error`
       aria-invalid={error ? 'true' : undefined}
       aria-describedby={errorId}
       data-no-draft={type === 'password' ? '' : undefined}
-      class="font-label text-on-surface placeholder:text-on-surface-subtle h-full min-w-0 flex-1 bg-transparent px-3 text-base outline-none disabled:cursor-not-allowed"
+      class="font-label text-on-surface placeholder:text-on-surface-subtle h-full min-w-0 flex-1 bg-transparent px-3 text-base focus-visible:outline-none disabled:cursor-not-allowed"
       {...rest}
     />
-    <IconCircleCheck
+    <Icon icon={IconCircleCheck}
       aria-hidden="true"
-      className="text-success mr-3.5 hidden size-5 shrink-0 group-data-[state=valid]/field:block"
+      class="text-success mr-3.5 hidden size-5 shrink-0 group-data-[state=valid]/field:block"
     />
-    <IconAlertCircle
+    <Icon icon={IconAlertCircle}
       aria-hidden="true"
-      className="text-danger mr-3.5 hidden size-5 shrink-0 group-data-[state=error]/field:block"
+      class="text-danger mr-3.5 hidden size-5 shrink-0 group-data-[state=error]/field:block"
     />
     {
       isRevealable && (
@@ -88,15 +82,15 @@ const errorId = `${id}-error`
           aria-controls={id}
           class="group/eye text-on-surface-muted hover:text-on-surface focus-visible:outline-focus rounded-editorial grid size-11 shrink-0 cursor-pointer place-items-center focus-visible:outline-2"
         >
-          <IconEye aria-hidden="true" className="size-5 group-aria-pressed/eye:hidden" />
-          <IconEyeOff aria-hidden="true" className="hidden size-5 group-aria-pressed/eye:block" />
+          <Icon icon={IconEye} aria-hidden="true" class="size-5 group-aria-pressed/eye:hidden" />
+          <Icon icon={IconEyeOff} aria-hidden="true" class="hidden size-5 group-aria-pressed/eye:block" />
         </button>
       )
     }
   </div>
   <slot />
   <p class="text-on-surface hidden items-center gap-2 text-sm group-data-[state=error]/field:flex">
-    <IconAlertTriangle aria-hidden="true" className="text-danger size-4 shrink-0" />
+    <Icon icon={IconAlertTriangle} aria-hidden="true" class="text-danger size-4 shrink-0" />
     <span id={errorId} data-field-error>{error}</span>
   </p>
 </div>

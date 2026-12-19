@@ -46,7 +46,7 @@
    accent-ink label above a title. corner-ticks: bottom corner registration
    marks on a positioned box. rail-vertical: vertical mono text on page rails. */
 .plate-label {
-  @apply font-label text-on-surface-subtle text-[11px] tracking-[0.2em] uppercase;
+  @apply font-label text-on-surface-subtle text-11 tracking-[0.2em] uppercase;
 }
 .kicker {
   @apply font-label text-editorial-ink flex items-center gap-2 text-xs font-bold tracking-[0.2em] uppercase before:h-px before:w-6 before:bg-current;
@@ -55,7 +55,7 @@
   @apply before:border-border after:border-border relative before:absolute before:bottom-0 before:left-0 before:size-3 before:border-b before:border-l after:absolute after:right-0 after:bottom-0 after:size-3 after:border-r after:border-b;
 }
 .rail-vertical {
-  @apply font-label text-on-surface-subtle text-[11px] tracking-[0.3em] uppercase [writing-mode:vertical-rl];
+  @apply font-label text-on-surface-subtle text-11 tracking-[0.3em] uppercase [writing-mode:vertical-rl];
 }
 
 /* ── Buttons — hard language in the five semantic roles ──────────────────────
@@ -131,10 +131,10 @@
 
 /* ── Type scale ─────────────────────────────────────────────────────────── */
 .title {
-  @apply font-display text-[32px] font-bold tracking-tight uppercase md:text-start xl:text-[50px];
+  @apply font-display text-32 font-bold tracking-tight uppercase md:text-start xl:text-[50px];
 }
 .subtitle {
-  @apply font-display text-[24px] font-bold tracking-tight uppercase md:text-[32px];
+  @apply font-display text-24 font-bold tracking-tight uppercase md:text-32;
 }
 .text-l {
   @apply text-[16px] font-medium xl:text-[20px];
@@ -146,7 +146,7 @@
   @apply text-[12px] font-normal xl:text-[14px];
 }
 .text-sx {
-  @apply text-[10px] font-normal xl:text-[12px];
+  @apply text-10 font-normal xl:text-[12px];
 }
 
 /*

@@ -4,7 +4,7 @@
  * @module domains/seo/utils/json-ld/web-site/util
  */
 import { buildSearchPath } from '@search/utils/search-url'
-import { absoluteUrl, type JsonLdNode } from '../shared'
+import { absoluteUrl, type JsonLdNode } from '@seo/utils/json-ld/shared'
 
 /** Input of {@link buildWebSiteJsonLd}. */
 export interface WebSiteJsonLdInput {

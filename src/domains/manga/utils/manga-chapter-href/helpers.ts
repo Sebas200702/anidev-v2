@@ -1,3 +1,8 @@
+/**
+ * URL builders for manga detail and chapter pages.
+ *
+ * @module domains/manga/utils/manga-chapter-href/helpers
+ */
 /** Canonical detail URL of a manga. */
 export const buildMangaHref = (malId: number, slug: string): string =>
   `/manga/${malId}/${slug}`

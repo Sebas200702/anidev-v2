@@ -12,8 +12,8 @@ import {
   IconSpacingVertical,
   IconTextSize,
 } from '@tabler/icons-react'
-import { option, range, segments, toggle } from '../build'
-import type { SettingsPage } from '../types'
+import { option, range, segments, toggle } from '@settings/catalog/build'
+import type { SettingsPage } from '@settings/catalog/types'
 
 export const profilePage: SettingsPage = {
   slug: 'profile',

@@ -14,7 +14,7 @@ import {
   MUSIC_TYPE_CODE_BY_LABEL,
   MUSIC_TYPE_CODES,
 } from '@music/constants'
-import { splitProviderParam } from '@music/mappers/music-filters/helpers'
+import { splitProviderParam } from '@music/mappers/music-filters'
 import { queryNumber } from '@shared/schemas/query-schema'
 import { refineRange } from '@shared/schemas/range-refinement'
 import { z } from 'zod'

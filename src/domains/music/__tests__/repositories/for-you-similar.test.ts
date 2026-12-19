@@ -18,7 +18,7 @@ const select = vi.hoisted(() => vi.fn())
 vi.mock('@db/client', () => ({ db: { select } }))
 
 const { filterPublicTracks, findSeedNames, findTracksBySimilarAnime } =
-  await import('@music/repositories/for-you/similar')
+  await import('@music/repositories/for-you')
 
 beforeEach(() => {
   results.length = 0

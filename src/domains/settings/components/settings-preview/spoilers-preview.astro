@@ -9,6 +9,7 @@
  */
 import { SpoilerCover } from '@settings/components/spoiler-cover'
 import { PREVIEW_ART } from './constants'
+import Picture from '@components/picture/picture.astro'
 
 const EPISODES = [
   { number: 11, art: PREVIEW_ART.closeUp, title: 'Where the Road Ends', synopsis: 'A long-kept promise is answered at the worst moment.' },
@@ -22,18 +23,18 @@ const EPISODES = [
     EPISODES.map(({ number, art, title, synopsis }) => (
       <div class="min-w-0 flex-1 max-w-64">
         <div data-spoiler="thumb" class="aspect-video w-full overflow-hidden rounded-[2px] bg-neutral-900">
-          <img src={art} alt="" class="size-full object-cover" />
+          <Picture imageUrl={art} alt="" imageStyles="size-full" />
         </div>
-        <p class="font-label text-brand-300 mt-2 text-[11px] tracking-[0.18em]">EP {number}</p>
-        <p data-spoiler="title" class="line-clamp-1 text-[15px] leading-snug font-semibold">{title}</p>
+        <p class="font-label text-brand-300 mt-2 text-11 tracking-[0.18em]">EP {number}</p>
+        <p data-spoiler="title" class="line-clamp-1 text-15 leading-snug font-semibold">{title}</p>
         <p data-spoiler="synopsis" class="text-on-surface-muted mt-1 line-clamp-2 text-sm">{synopsis}</p>
       </div>
     ))
   }
   <div class="hidden w-32 shrink-0 sm:block">
     <div data-spoiler="cast" class="on-media relative aspect-3/4 overflow-hidden rounded-lg">
-      <img src={PREVIEW_ART.nextSong} alt="" class="size-full object-cover" />
-      <p class="font-heading absolute inset-x-3 bottom-3 text-sm font-bold text-white">Violet Evergarden</p>
+      <Picture imageUrl={PREVIEW_ART.nextSong} alt="" imageStyles="size-full" />
+      <p class="font-heading absolute inset-x-3 bottom-3 text-sm font-bold text-veil">Violet Evergarden</p>
     </div>
   </div>
 </div>

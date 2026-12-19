@@ -9,7 +9,7 @@ import { IconMicrophone2 } from '@tabler/icons-react'
 const MESSAGE =
   'block font-label text-xs tracking-[0.16em] text-neutral-300 uppercase'
 const RETRY =
-  'font-label focus-visible:outline-focus rounded-editorial h-9 cursor-pointer border-2 border-dashed border-neutral-300 px-3 text-[11px] tracking-[0.16em] text-neutral-50 uppercase hover:border-neutral-50 focus-visible:outline-2'
+  'font-label focus-visible:outline-focus rounded-editorial h-9 cursor-pointer border-2 border-dashed border-neutral-300 px-3 text-11 tracking-[0.16em] text-neutral-50 uppercase hover:border-neutral-50 focus-visible:outline-2'
 
 /** Props of {@link Notice}. */
 export interface NoticeProps {
@@ -38,7 +38,7 @@ export function NoLyrics(
   const song = props.title ? `“${props.title}”` : 'this song'
   return (
     <div className="flex flex-1 flex-col items-start justify-center gap-3.5 px-8 py-6 max-sm:gap-2 max-sm:px-4 max-sm:py-3">
-      <span className="font-label text-[10px] tracking-[0.2em] text-neutral-400 uppercase">
+      <span className="font-label text-10 tracking-[0.2em] text-neutral-400 uppercase">
         Lyrics
       </span>
       <IconMicrophone2

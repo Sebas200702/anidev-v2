@@ -4,8 +4,9 @@
  *
  * @module shared/components/entity-page/entity-hero-stat
  */
-import { IconStarFilled } from '@tabler/icons-react'
+import { IconStarFilled } from '@components/icon/icons'
 import type { EntityStat } from './types'
+import { Icon } from '@components/icon'
 
 interface Props {
   stat: EntityStat
@@ -18,9 +19,9 @@ const { stat } = Astro.props as Props
   <p class="plate-label">{stat.label}</p>
   <p class="font-heading text-on-surface flex items-center gap-2 text-3xl leading-none font-bold md:text-4xl">
     {stat.isScore && (
-      <IconStarFilled
+      <Icon icon={IconStarFilled}
         aria-hidden="true"
-        className="text-warning size-7 shrink-0"
+        class="text-warning size-7 shrink-0"
       />
     )}
     {stat.value}

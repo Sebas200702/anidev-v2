@@ -7,7 +7,7 @@ import { db } from '@db/client'
 import { WATCH_ORDER_MAX_ENTRIES } from '@anime/constants'
 import { wrapDb } from '@shared/errors/db-errors'
 import { sql } from 'drizzle-orm'
-import type { WatchOrderRow } from './types'
+import type { WatchOrderRow } from '@anime/types/anime-watch-order-repository-types'
 
 /**
  * Repository for the sequel/prequel chain an anime belongs to.

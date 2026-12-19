@@ -15,8 +15,7 @@ import {
   QUANTISE_STEP_MS,
   QUANTISE_TOLERANCE_MS,
 } from './constants'
-import { rebuildWords } from './rebuild-words'
-import type { RebuiltWords } from './rebuild-words'
+import { rebuildWords, type RebuiltWords } from './rebuild-words'
 import type { LyricLine, LyricWord } from './types'
 
 /** Factors and result of {@link scoreLineTiming}. */

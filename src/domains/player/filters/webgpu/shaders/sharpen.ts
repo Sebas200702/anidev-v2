@@ -15,7 +15,7 @@
  *
  * @module domains/player/filters/webgpu/shaders/sharpen
  */
-import { RCAS_LIMIT, RCAS_STOPS_RANGE } from '../../constants'
+import { RCAS_LIMIT, RCAS_STOPS_RANGE } from '@player/filters/constants'
 
 /** Contrast adaptive sharpening; linear input doubles as a light upscaler. */
 export const WGSL_CAS = `

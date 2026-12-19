@@ -11,7 +11,7 @@ import {
   TOP_FAVORITES,
   connectPool,
   malIdsOf,
-} from '../helpers/search-integration-kit'
+} from '@people/__tests__/helpers/search-integration-kit'
 
 const VOICE = 999_012_001
 const STAFF = 999_012_002

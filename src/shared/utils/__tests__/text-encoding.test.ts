@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { decodeText, repairMojibake } from '../text-encoding'
+import { decodeText, repairMojibake } from '@utils/text-encoding'
 
 const encoder = new TextEncoder()
 /** Simulates the upstream bug: UTF-8 bytes read as windows-1252, re-encoded. */

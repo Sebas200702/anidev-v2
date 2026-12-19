@@ -12,8 +12,8 @@ vi.mock('@config/env', () => ({
   },
 }))
 
-const { rewriteStoryboardVtt } = await import('../../playlist')
-const { unseal } = await import('../../crypto')
+const { rewriteStoryboardVtt } = await import('@streaming/playlist')
+const { unseal } = await import('@streaming/crypto')
 
 const ctx = {
   sourceId: '9.sun.sub',

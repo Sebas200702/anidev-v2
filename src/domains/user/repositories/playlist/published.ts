@@ -10,7 +10,10 @@ import { and, desc, eq, inArray } from 'drizzle-orm'
 import { MAX_PUBLISHED_PAGE_SIZE } from '@user/constants'
 import { wrapDb } from '@shared/errors/db-errors'
 import { SHARED_VISIBILITIES, summaryColumns } from './helpers'
-import type { FindPublishedParams, PlaylistSummaryRow } from './types'
+import type {
+  FindPublishedParams,
+  PlaylistSummaryRow,
+} from '@user/types/playlist-repository-types'
 
 export const playlistPublishedRepository = {
   /** Published or unlisted playlist by id (any viewer), or `undefined`. */

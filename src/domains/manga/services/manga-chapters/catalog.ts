@@ -9,8 +9,11 @@
  */
 import { buildMediaUrl } from '@media/mappers/media-url'
 import { toNumberedChapterId } from '@manga/utils/manga-chapter-id'
-import type { MangaCatalogChapterRow } from '../../repositories/manga-catalog'
-import type { MangaCatalogItem, MangaChapterItem } from './types'
+import type { MangaCatalogChapterRow } from '@manga/repositories/manga-catalog'
+import type {
+  MangaCatalogItem,
+  MangaChapterItem,
+} from '@manga/types/manga-chapters-service-types'
 
 /** Thumbnail width requested from `/media` (2× a 48 px slot). */
 export const CHAPTER_THUMB_WIDTH = 96

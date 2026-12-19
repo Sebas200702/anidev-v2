@@ -5,7 +5,6 @@
  */
 import { AccountMenu } from '@components/account-menu'
 import { Footer } from '@components/footer'
-import { Header } from '@components/header'
 import type { ShowcaseEntry } from './types'
 
 /** An entry the shell already renders: listed in the index, never mounted a second time. */
@@ -36,8 +35,7 @@ export const shellShowcaseEntries: readonly ShowcaseEntry[] = [
   shellEntry(
     'header',
     'Header',
-    'Editorial masthead — the live instance is this page’s own.',
-    Header
+    'Editorial masthead — the live instance is this page’s own.'
   ),
   {
     slug: 'account-menu',

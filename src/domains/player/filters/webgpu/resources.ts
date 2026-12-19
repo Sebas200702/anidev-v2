@@ -3,7 +3,7 @@
  *
  * @module domains/player/filters/webgpu/resources
  */
-import type { Pass } from '../types'
+import type { Pass } from '@player/filters/types'
 import { createHookPipelines, type HookPipelines } from './hook-pipelines'
 import { wgslSource } from './shaders'
 import type { GpuDevice, GpuHandle, GpuPipeline } from './types'

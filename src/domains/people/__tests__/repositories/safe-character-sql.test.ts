@@ -12,7 +12,7 @@ vi.mock('@config/env', () => ({
 }))
 
 const { safeCharacterSql, safeCharacterIdSql } = await import(
-  '@people/repositories/shared/safe-character'
+  '@people/repositories/shared'
 )
 
 describe('safeCharacterSql', () => {

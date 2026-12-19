@@ -18,7 +18,7 @@ vi.mock('@user/services', () => ({
   watchProgressService: { list, upsert },
 }))
 
-const { GET, PUT } = await import('../watch-progress')
+const { GET, PUT } = await import('@/pages/api/user/watch-progress')
 const call = createUserRouteCaller('/api/user/watch-progress')
 
 const entry = {

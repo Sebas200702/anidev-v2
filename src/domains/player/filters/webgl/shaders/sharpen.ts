@@ -15,7 +15,7 @@
  *
  * @module domains/player/filters/webgl/shaders/sharpen
  */
-import { RCAS_LIMIT, RCAS_STOPS_RANGE } from '../../constants'
+import { RCAS_LIMIT, RCAS_STOPS_RANGE } from '@player/filters/constants'
 
 /**
  * Contrast adaptive sharpening on the cross neighbourhood. The input is

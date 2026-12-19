@@ -12,8 +12,8 @@ import { createInitialState } from '@player/stores/use-player-store/initial'
 import { playerStore } from '@player/stores/use-player-store/store'
 import { serializeDockItem } from '@player/utils/dock-item'
 import { beforeEach, expect, it } from 'vitest'
-import { installMemoryStorage } from '../../../settings/__tests__/support/memory-storage'
-import { makeItem } from '../helpers/queue'
+import { installMemoryStorage } from '@settings/__tests__/support/memory-storage'
+import { makeItem } from '@player/__tests__/helpers/queue'
 
 beforeEach(() => {
   installMemoryStorage()

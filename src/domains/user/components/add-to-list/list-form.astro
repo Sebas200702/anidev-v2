@@ -8,10 +8,11 @@
  * `menu` variant adds a "List" row header (same look as the "Queue" item of
  * `AddToMenu`) and compacts the form under it with menu padding.
  */
-import { IconPencil, IconPlaylistAdd, IconPlus } from '@tabler/icons-react'
+import { IconPencil, IconPlaylistAdd, IconPlus } from '@components/icon/icons'
 import { DEFAULT_LIST_STATUS, LIST_STATUS_OPTIONS } from './constants'
 import { getSubmitLabel } from './helpers'
 import type { AddToListEntry } from './types'
+import { Icon } from '@components/icon'
 
 interface Props {
   malId: number
@@ -29,7 +30,7 @@ const selectId = `list-status-${malId}`
 {
   isMenu && (
     <div class="text-on-surface-muted flex min-h-11 items-center gap-2.5 px-3 text-sm font-semibold">
-      <IconPlaylistAdd aria-hidden="true" className="size-[18px] shrink-0" />
+      <Icon icon={IconPlaylistAdd} aria-hidden="true" class="size-[18px] shrink-0" />
       List
     </div>
   )
@@ -71,14 +72,14 @@ const selectId = `list-status-${malId}`
       data-list-submit
       data-in-list={hasEntry ? '' : undefined}
     >
-      <IconPlus
+      <Icon icon={IconPlus}
         aria-hidden="true"
-        className="size-4 shrink-0 group-data-in-list/submit:hidden"
+        class="size-4 shrink-0 group-data-in-list/submit:hidden"
         strokeWidth={2.5}
       />
-      <IconPencil
+      <Icon icon={IconPencil}
         aria-hidden="true"
-        className="hidden size-4 shrink-0 group-data-in-list/submit:block"
+        class="hidden size-4 shrink-0 group-data-in-list/submit:block"
         strokeWidth={2}
       />
       <span data-list-submit-label>{getSubmitLabel(hasEntry)}</span>

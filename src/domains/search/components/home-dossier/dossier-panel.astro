@@ -12,7 +12,7 @@
 import { Icon } from '@components/icon'
 import Picture from '@components/picture/picture.astro'
 import { toLqipUrl } from '@utils/media-variant'
-import { IconLanguage, IconListDetails, IconTrophy } from '@tabler/icons-react'
+import { IconLanguage, IconListDetails, IconTrophy } from '@components/icon/icons'
 import { DOSSIER_KINDS, DOSSIER_MAX_FIELDS } from './constants'
 import DossierIllustration from './dossier-illustration.astro'
 import { getDossierFieldIcon, getDossierTopHref } from './helpers'
@@ -34,7 +34,7 @@ const backdrop = entry.backdropUrl ?? entry.imageUrl ?? entry.workUrls[0]
   <div class="grid items-center gap-3 p-5 md:grid-cols-[300px_minmax(0,1fr)] md:gap-9 md:p-9">
     <DossierIllustration entry={entry} />
     <div class="grid min-w-0 gap-3.5">
-      <span class="font-label bg-brand-700 rounded-editorial shadow-hard-sm inline-flex items-center gap-2 justify-self-start px-2.5 py-1 text-[11px] tracking-[0.2em] text-on-brand uppercase">
+      <span class="font-label bg-brand-700 rounded-editorial shadow-hard-sm inline-flex items-center gap-2 justify-self-start px-2.5 py-1 text-11 tracking-[0.2em] text-on-brand uppercase">
         <Icon icon={KindIcon} aria-hidden="true" class="size-4" />#1 {label}
       </span>
       <h3 class="font-heading text-on-surface text-[clamp(26px,3.2vw,40px)] leading-[1.05] font-bold">
@@ -51,7 +51,7 @@ const backdrop = entry.backdropUrl ?? entry.imageUrl ?? entry.workUrls[0]
         </span>
         <span>
           <b class="font-label text-on-surface block text-4xl leading-none tabular-nums">{entry.metric.value}</b>
-          <span class="font-label text-on-surface-subtle text-[11px] tracking-[0.2em] uppercase">{entry.metric.label}</span>
+          <span class="font-label text-on-surface-subtle text-11 tracking-[0.2em] uppercase">{entry.metric.label}</span>
         </span>
       </div>
       {entry.synopsis && <p class="text-on-surface-muted font-body line-clamp-3 max-w-[62ch] text-sm leading-relaxed">{entry.synopsis}</p>}
@@ -60,7 +60,7 @@ const backdrop = entry.backdropUrl ?? entry.imageUrl ?? entry.workUrls[0]
           const FieldIcon = getDossierFieldIcon(key)
           return (
             <>
-              <dt class="font-label text-on-surface-subtle inline-flex items-center gap-2 text-[11px] tracking-[0.16em] uppercase">
+              <dt class="font-label text-on-surface-subtle inline-flex items-center gap-2 text-11 tracking-[0.16em] uppercase">
                 <Icon icon={FieldIcon} aria-hidden="true" class="text-brand-300 size-4" />{key}
               </dt>
               <dd class:list={['truncate', isScore ? 'text-warning font-bold' : 'text-on-surface']}>{value}</dd>

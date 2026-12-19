@@ -9,6 +9,7 @@
  * lyrics style panel anchors to the stage, never to this 56 px row. Always visible. Under 900 px the
  * controls wrap to their own row and the title truncates.
  */
+import { Picture } from '@components/picture/Picture'
 import { QUIET_CLASS } from '@player/components/TicketMenu'
 import { IconChevronDown, IconMusic } from '@tabler/icons-react'
 import type { ReactNode } from 'react'
@@ -53,10 +54,12 @@ export function KaraokeHeader(props: Readonly<KaraokeHeaderProps>) {
       </button>
       <span className="rounded-editorial bg-surface-raised grid size-8 shrink-0 place-items-center overflow-hidden">
         {props.artworkUrl ? (
-          <img
-            src={props.artworkUrl}
+          <Picture
+            imageUrl={props.artworkUrl}
             alt=""
-            className="aspect-square size-full object-cover"
+            loading="eager"
+            fetchPriority="auto"
+            imageStyles="aspect-square size-full"
           />
         ) : (
           <IconMusic
@@ -68,11 +71,11 @@ export function KaraokeHeader(props: Readonly<KaraokeHeaderProps>) {
       </span>
       <div className="min-w-0 flex-1 basis-40">
         <p className="flex items-center gap-2">
-          <span className="font-heading truncate text-[15px] leading-tight font-bold text-neutral-50">
+          <span className="font-heading truncate text-15 leading-tight font-bold text-neutral-50">
             {props.title}
           </span>
           {props.themeLabel ? (
-            <span className="font-label rounded-editorial border-brand-300 text-brand-300 shrink-0 border px-1.5 text-[9px] font-bold tracking-[0.2em] uppercase">
+            <span className="font-label rounded-editorial border-brand-300 text-brand-300 shrink-0 border px-1.5 text-9 font-bold tracking-[0.2em] uppercase">
               {props.themeLabel}
             </span>
           ) : null}

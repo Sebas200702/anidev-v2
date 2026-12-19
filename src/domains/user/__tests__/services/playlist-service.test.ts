@@ -28,8 +28,8 @@ const music = vi.hoisted(() => ({ findManyByIds: vi.fn() }))
 const cards = vi.hoisted(() => ({ loadTrackCards: vi.fn() }))
 vi.mock('@user/repositories/playlist', () => ({ playlistRepository: repo }))
 vi.mock('@music/repositories/music', () => ({ musicRepository: music }))
-vi.mock('../../services/playlist/helpers', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('../../services/playlist/helpers')>()),
+vi.mock('@user/services/playlist/helpers', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@user/services/playlist')>()),
   loadTrackCards: cards.loadTrackCards,
 }))
 

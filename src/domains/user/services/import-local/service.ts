@@ -7,17 +7,17 @@
  * an upload cannot change what the user curated. The original `updatedAt` is
  * kept, clamped to now, and a stored newer position always wins.
  */
-import { importLocalRepository } from '@user/repositories/import-local'
-import type {
-  EpisodeProgressRow,
-  MangaProgressRow,
+import {
+  importLocalRepository,
+  type EpisodeProgressRow,
+  type MangaProgressRow,
 } from '@user/repositories/import-local'
 import type {
   ImportedEpisode,
   ImportedManga,
   ImportLocalBody,
 } from '@user/schemas/import-local-schema'
-import { computeCompleted } from '@user/services/watch-progress/completion'
+import { computeCompleted } from '@user/services/watch-progress'
 
 /** Keeps the newest entry per key. */
 const newestPerKey = <T extends { updatedAt: Date }>(

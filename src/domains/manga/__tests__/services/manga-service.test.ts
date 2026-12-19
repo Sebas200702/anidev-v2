@@ -10,19 +10,23 @@ vi.mock('@lib/cache/cache-primitives', () =>
   )
 )
 const { getList, getCount } = await vi.hoisted(async () =>
-  (await import('../helpers/manga-list-mocks')).createMangaListHandles()
+  (
+    await import('@manga/__tests__/helpers/manga-list-mocks')
+  ).createMangaListHandles()
 )
 
 vi.mock('@manga/repositories/manga-list', async () =>
-  (await import('../helpers/manga-list-mocks')).mangaListRepoMock({
-    getList,
-    getCount,
-  })
+  (await import('@manga/__tests__/helpers/manga-list-mocks')).mangaListRepoMock(
+    {
+      getList,
+      getCount,
+    }
+  )
 )
-vi.mock('@manga/mappers/manga-mapper', async () =>
-  (await import('../helpers/manga-list-mocks')).mangaMapperMock()
+vi.mock('@manga/mappers/manga/mapper', async () =>
+  (await import('@manga/__tests__/helpers/manga-list-mocks')).mangaMapperMock()
 )
-import { mangaListService } from '@manga/services/manga-service'
+import { mangaListService } from '@manga/services/manga-list'
 
 describe('mangaListService', () => {
   beforeEach(() => {

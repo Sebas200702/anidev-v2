@@ -9,7 +9,7 @@ import { anime } from '@db/schemas/anime'
 import { animeCharacter } from '@db/schemas/anime-entity-relations'
 import { character } from '@db/schemas/character'
 import { characterMedia } from '@db/schemas/character-media'
-import { PROVISIONAL_NAME_PATTERN } from '@people/repositories/shared/sql'
+import { PROVISIONAL_NAME_PATTERN } from '@people/repositories/shared'
 import { wrapDb } from '@shared/errors/db-errors'
 import {
   and,

@@ -15,7 +15,7 @@ import {
   playlistListResponseSchema,
   playlistResponseSchema,
 } from '@user/schemas'
-import type { PlaylistVisibility } from '@user/repositories/playlist'
+import type { PlaylistVisibility } from '@user/types'
 import { playlistService } from '@user/services'
 
 interface CreatePlaylistBody {

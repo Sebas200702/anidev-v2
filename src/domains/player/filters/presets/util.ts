@@ -3,8 +3,12 @@
  *
  * @module domains/player/filters/presets/util
  */
-import { PRESET_SETTINGS, UPSCALER_FALLBACK } from '../constants'
-import type { FilterCapabilities, FilterSettings, UpscalerId } from '../types'
+import { PRESET_SETTINGS, UPSCALER_FALLBACK } from '@player/filters/constants'
+import type {
+  FilterCapabilities,
+  FilterSettings,
+  UpscalerId,
+} from '@player/filters/types'
 
 function pickUpscaler(
   wanted: UpscalerId,

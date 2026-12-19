@@ -3,7 +3,7 @@
  *
  * @module shared/components/showcase/entries-design-system
  */
-import DesignSystem from '../design-system/design-system.astro'
+import DesignSystem from '@components/design-system/design-system.astro'
 import type { ShowcaseEntry } from './types'
 
 /** Static token docs: no props, no controls — the page is the specimen. */

@@ -12,14 +12,14 @@ import { IconBrush, IconMaximize } from '@tabler/icons-react'
 import {
   OUTPUT_OPTIONS,
   UPSCALER_CARDS,
-} from '@player/components/EnhanceSettings/constants'
+} from '@player/components/enhance-settings/constants'
 import {
   SettingsOption,
   SettingsSegmented,
   SettingsSlider,
   SettingsSwitch,
-} from '../pieces'
-import { OptionGroup } from '../trees/OptionGroup'
+} from '@player/components/SettingsAside/pieces'
+import { OptionGroup } from '@player/components/SettingsAside/trees/OptionGroup'
 
 /** Props shared by the tuning groups. */
 export interface TuneGroupProps {

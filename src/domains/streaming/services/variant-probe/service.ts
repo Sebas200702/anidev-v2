@@ -10,7 +10,7 @@
  * cached result is used from the next request on.
  */
 import { logger } from '@utils/logger-util'
-import { getProbeResult } from '../../cache/variant-probe'
+import { getProbeResult } from '@streaming/cache/variant-probe'
 import {
   annotateResolutions,
   classifyPlaylist,
@@ -21,7 +21,7 @@ import {
   scaleBandwidth,
   stripAttributes,
   synthesizeMaster,
-} from '../../playlist/quality'
+} from '@streaming/playlist/quality'
 import type { NormalizeQualityInput } from './types'
 import { warmProbeCache } from './warm'
 

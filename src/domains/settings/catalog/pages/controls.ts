@@ -18,8 +18,8 @@ import {
   IconRewindForward10,
   IconVolume,
 } from '@tabler/icons-react'
-import { option, segments, select, toggle } from '../build'
-import type { SettingsPage } from '../types'
+import { option, segments, select, toggle } from '@settings/catalog/build'
+import type { SettingsPage } from '@settings/catalog/types'
 
 const percent = (value: number) => option(value, `${value * 100}%`)
 const speed = (value: number) => option(value, `${value}×`)

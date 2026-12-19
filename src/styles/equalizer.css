@@ -1,0 +1,179 @@
+/* Equalizer bars drawn by one element: each bar is a background layer whose
+   height follows a registered number (`--eq-a`..`--eq-d`), so a tile needs
+   one node instead of one per bar. Imported by global.css.
+   - `.eq-bars--song` (song tile foot): grey bars, brand-coloured and bouncing
+     while the card is hovered; `.eq-bars--vinyl` (dossier sleeve): always
+     bouncing.
+   - `.eq-pulse` ("Now playing" label): three bars fading in and out.
+   Bars bounce only when motion is allowed. */
+
+@property --eq-a {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 1;
+}
+@property --eq-b {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 1;
+}
+@property --eq-c {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 1;
+}
+@property --eq-d {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 1;
+}
+
+.eq-bars {
+  --eq-step: calc(var(--eq-w) + var(--eq-gap));
+  --eq-bar: linear-gradient(currentColor, currentColor);
+  display: block;
+  flex: none;
+  width: calc(4 * var(--eq-w) + 3 * var(--eq-gap));
+  background:
+    var(--eq-bar) 0 100% / var(--eq-w) calc(var(--eq-h1) * var(--eq-a))
+    no-repeat,
+    var(--eq-bar) var(--eq-step) 100% / var(--eq-w)
+    calc(var(--eq-h2) * var(--eq-b)) no-repeat,
+    var(--eq-bar) calc(2 * var(--eq-step)) 100% / var(--eq-w)
+    calc(var(--eq-h3) * var(--eq-c)) no-repeat,
+    var(--eq-bar) calc(3 * var(--eq-step)) 100% / var(--eq-w)
+    calc(var(--eq-h4) * var(--eq-d)) no-repeat;
+}
+
+.eq-bars--song {
+  --eq-w: 0.1875rem;
+  --eq-gap: 0.125rem;
+  --eq-h1: 40%;
+  --eq-h2: 90%;
+  --eq-h3: 60%;
+  --eq-h4: 75%;
+  --eq-delay-a: 0ms;
+  --eq-delay-b: 150ms;
+  --eq-delay-c: 300ms;
+  --eq-delay-d: 450ms;
+  height: 1rem;
+  color: var(--color-border-strong);
+}
+.group\/song:hover .eq-bars--song {
+  color: var(--color-brand-400);
+}
+
+.eq-bars--vinyl {
+  --eq-w: 0.375rem;
+  --eq-gap: 0.25rem;
+  --eq-h1: 40%;
+  --eq-h2: 90%;
+  --eq-h3: 60%;
+  --eq-h4: 75%;
+  --eq-delay-a: 0ms;
+  --eq-delay-b: 200ms;
+  --eq-delay-c: 400ms;
+  --eq-delay-d: 100ms;
+  height: 2.5rem;
+  color: var(--color-brand-400);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .group\/song:hover .eq-bars--song,
+  .eq-bars--vinyl {
+    animation:
+      eq-a 0.9s ease-in-out var(--eq-delay-a) infinite alternate,
+      eq-b 0.9s ease-in-out var(--eq-delay-b) infinite alternate,
+      eq-c 0.9s ease-in-out var(--eq-delay-c) infinite alternate,
+      eq-d 0.9s ease-in-out var(--eq-delay-d) infinite alternate;
+  }
+}
+
+@keyframes eq-a {
+  from {
+    --eq-a: 0.2;
+  }
+}
+@keyframes eq-b {
+  from {
+    --eq-b: 0.2;
+  }
+}
+@keyframes eq-c {
+  from {
+    --eq-c: 0.2;
+  }
+}
+@keyframes eq-d {
+  from {
+    --eq-d: 0.2;
+  }
+}
+
+/* "Now playing" label: three fixed-height bars pulsing out of phase. */
+@property --eq-pa {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 1;
+}
+@property --eq-pb {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 1;
+}
+@property --eq-pc {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 1;
+}
+
+.eq-pulse {
+  --eq-w: 0.1875rem;
+  --eq-step: 0.3125rem;
+  display: block;
+  flex: none;
+  width: 0.8125rem;
+  height: 0.75rem;
+  color: var(--color-brand-400);
+  background:
+    linear-gradient(
+      color-mix(in oklab, currentColor calc(var(--eq-pa) * 100%), transparent),
+      color-mix(in oklab, currentColor calc(var(--eq-pa) * 100%), transparent)
+    )
+    0 100% / var(--eq-w) 50% no-repeat,
+    linear-gradient(
+      color-mix(in oklab, currentColor calc(var(--eq-pb) * 100%), transparent),
+      color-mix(in oklab, currentColor calc(var(--eq-pb) * 100%), transparent)
+    )
+    var(--eq-step) 100% / var(--eq-w) 100% no-repeat,
+    linear-gradient(
+      color-mix(in oklab, currentColor calc(var(--eq-pc) * 100%), transparent),
+      color-mix(in oklab, currentColor calc(var(--eq-pc) * 100%), transparent)
+    )
+    calc(2 * var(--eq-step)) 100% / var(--eq-w) 67% no-repeat;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .eq-pulse {
+    animation:
+      eq-pa 2s cubic-bezier(0.4, 0, 0.6, 1) -0.2s infinite,
+      eq-pb 2s cubic-bezier(0.4, 0, 0.6, 1) -0.6s infinite,
+      eq-pc 2s cubic-bezier(0.4, 0, 0.6, 1) -0.4s infinite;
+  }
+}
+
+@keyframes eq-pa {
+  50% {
+    --eq-pa: 0.5;
+  }
+}
+@keyframes eq-pb {
+  50% {
+    --eq-pb: 0.5;
+  }
+}
+@keyframes eq-pc {
+  50% {
+    --eq-pc: 0.5;
+  }
+}

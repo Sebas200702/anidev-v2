@@ -9,7 +9,7 @@
  * source instead of the level.
  */
 import type { QualityPref } from '@player/types'
-import type { AlternativeQuality } from '../types'
+import type { AlternativeQuality } from '@player/engines/episode/types'
 
 /** One selectable quality. */
 export interface QualityOption {

@@ -10,6 +10,7 @@
  * upload; failures (403/429/offline) leave the flag unset and are not retried
  * within the same page, so nothing loops.
  */
+import { CACHE_VERSIONS } from '@lib/cache/versions'
 import { LOCAL_PROGRESS_KEY } from '@player/constants'
 import { PROGRESS_META_PREFIX } from '@player/engines/manga/constants'
 import {
@@ -20,7 +21,7 @@ import {
 import { withSessionRecovery } from '@utils/ensure-session'
 
 const ENDPOINT = '/api/user/import-local'
-const DONE_KEY_PREFIX = 'anidev:guest-upload:v1:'
+const DONE_KEY_PREFIX = `anidev:guest-upload:v${CACHE_VERSIONS.guestUpload}:`
 /** Server bound per list (contract of `import-local`). */
 const MAX_ITEMS = 200
 

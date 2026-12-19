@@ -3,7 +3,7 @@
  *
  * @module domains/user/mappers/user-list/mapper
  */
-import type { UserListRow } from '@user/repositories/user-list'
+import type { UserListRow } from '@user/types'
 
 export interface UserListApiEntry {
   animeId: number

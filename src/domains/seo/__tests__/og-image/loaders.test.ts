@@ -19,7 +19,7 @@ vi.mock('@producer/services/producer-magazine', () => ({
 const { loadStudioSource } = await import(
   '@seo/services/og-image/loaders/producer'
 )
-const { OgNotFoundError } = await import('@seo/services/og-image/loaders')
+const { OgNotFoundError } = await import('@seo/services/og-image')
 const { InfraError } = await import('@shared/errors/app-error')
 const { ErrorCodes } = await import('@shared/errors/codes')
 

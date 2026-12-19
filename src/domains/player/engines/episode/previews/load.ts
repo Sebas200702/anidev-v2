@@ -9,7 +9,7 @@
  * sprite nor the video is requested. Nothing is fetched until the source is
  * open, and never more than the small `.vtt` file.
  */
-import type { EpisodePlaybackSource } from '../types'
+import type { EpisodePlaybackSource } from '@player/engines/episode/types'
 import type { PreviewSource } from './types'
 import { choosePreviewSource, parseStoryboardVtt } from './util'
 

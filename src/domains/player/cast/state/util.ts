@@ -5,9 +5,9 @@
  */
 import { useStore } from 'zustand'
 import type { StoreApi } from 'zustand/vanilla'
-import { castLabel, getCastPhase, isCasting } from '../availability'
-import { castController } from '../controller'
-import type { CastPhase, CastState } from '../types'
+import { castLabel, getCastPhase, isCasting } from '@player/cast/availability'
+import { castController } from '@player/cast/controller'
+import type { CastPhase, CastState } from '@player/cast/types'
 
 /** What the enhancer needs from the pipeline. */
 export interface SuspendableEnhancer {

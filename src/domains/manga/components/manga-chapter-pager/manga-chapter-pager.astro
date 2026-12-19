@@ -13,8 +13,8 @@
  * <MangaChapterPager page={2} pageCount={5} hrefs={hrefs} />
  * ```
  */
-import { IconChevronLeft, IconChevronRight } from '@tabler/icons-react'
-
+import { IconChevronLeft, IconChevronRight } from '@components/icon/icons'
+import { Icon } from '@components/icon'
 interface Props {
   page: number
   pageCount: number
@@ -38,7 +38,7 @@ const idleClass =
     >
       {previous ? (
         <a href={previous} rel="prev" class={linkClass}>
-          <IconChevronLeft className="size-4" aria-hidden="true" />
+          <Icon icon={IconChevronLeft} class="size-4" aria-hidden="true" />
           Newer
         </a>
       ) : (
@@ -50,7 +50,7 @@ const idleClass =
       {next ? (
         <a href={next} rel="next" class={linkClass}>
           Older
-          <IconChevronRight className="size-4" aria-hidden="true" />
+          <Icon icon={IconChevronRight} class="size-4" aria-hidden="true" />
         </a>
       ) : (
         <span class={idleClass} />

@@ -12,7 +12,7 @@ import { db } from '@db/client'
 import { episode } from '@db/schemas/episode'
 import { wrapDb } from '@shared/errors/db-errors'
 import { eq } from 'drizzle-orm'
-import type { SourceRefreshTarget } from '../../services/source-refresh'
+import type { SourceRefreshTarget } from '@streaming/services/source-refresh'
 
 export const episodeCoordinatesRepository = {
   /**

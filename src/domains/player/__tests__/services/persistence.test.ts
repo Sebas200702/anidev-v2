@@ -6,8 +6,11 @@ import {
   writePrefs,
   writeQueueSnapshot,
 } from '@player/services/persistence'
-import { queueOf } from '../helpers/queue'
-import { createStorage, stubWebStorageEachTest } from '../helpers/storage'
+import { queueOf } from '@player/__tests__/helpers/queue'
+import {
+  createStorage,
+  stubWebStorageEachTest,
+} from '@player/__tests__/helpers/storage'
 
 describe('persistence', () => {
   stubWebStorageEachTest()

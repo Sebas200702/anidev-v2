@@ -3,7 +3,7 @@ import { dispatch, resetTransport, setTransport } from '@player/commands'
 import { createInitialState } from '@player/stores/use-player-store/initial'
 import { playerStore } from '@player/stores/use-player-store/store'
 import type { PlayerCommand } from '@player/types'
-import { makeItem } from '../helpers/queue'
+import { makeItem } from '@player/__tests__/helpers/queue'
 
 const send = vi.fn()
 const sent = () =>

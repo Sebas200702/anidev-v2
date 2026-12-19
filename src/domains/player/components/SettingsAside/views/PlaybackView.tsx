@@ -30,8 +30,8 @@ import {
   SettingsSegmented,
   SettingsSlider,
   SettingsSwitch,
-} from '../pieces'
-import { OptionGroup } from '../trees/OptionGroup'
+} from '@player/components/SettingsAside/pieces'
+import { OptionGroup } from '@player/components/SettingsAside/trees/OptionGroup'
 
 /** Props shared by the views that edit {@link PlayerPrefs}. */
 export interface PrefsViewProps {

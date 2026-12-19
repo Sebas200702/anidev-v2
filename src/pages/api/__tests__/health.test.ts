@@ -25,7 +25,7 @@ vi.mock('@config/env', () => ({
 }))
 
 import { logger } from '@utils/logger-util'
-import { GET } from '../health'
+import { GET } from '@/pages/api/health'
 
 const createContext = () =>
   ({

@@ -14,7 +14,7 @@ import type {
   PlaylistRow,
   PlaylistSummaryRow,
   PlaylistVisibility,
-} from './types'
+} from '@user/types/playlist-repository-types'
 
 export const playlistOwnerRepository = {
   /** Playlists of one user, most recently updated first. */

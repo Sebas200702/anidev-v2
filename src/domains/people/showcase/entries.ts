@@ -10,6 +10,8 @@ import { DecadeChart } from '@people/components/decade-chart'
 import { CreditFilterBar } from '@people/components/credit-filter-bar'
 import { PositionList } from '@people/components/position-list'
 import type { ShowcaseEntry } from '@components/showcase'
+import { peopleCastShowcaseEntries } from './entries-cast'
+import { peopleCreditShowcaseEntries } from './entries-credits'
 import {
   EMPTY_DECADES,
   json,
@@ -108,4 +110,6 @@ export const peopleShowcaseEntries: readonly ShowcaseEntry[] = [
     ],
     stageClass: 'max-w-3xl',
   },
+  ...peopleCreditShowcaseEntries,
+  ...peopleCastShowcaseEntries,
 ]

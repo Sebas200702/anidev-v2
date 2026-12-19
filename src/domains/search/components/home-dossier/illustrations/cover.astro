@@ -11,9 +11,9 @@
 import { Icon } from '@components/icon'
 import Picture from '@components/picture/picture.astro'
 import { toLqipUrl } from '@utils/media-variant'
-import { IconBooks, IconMovie, IconPencil, IconPlayerPlayFilled } from '@tabler/icons-react'
-import { getDossierField } from '../helpers'
-import type { DossierEntryProps as Props } from '../types'
+import { IconBooks, IconMovie, IconPencil, IconPlayerPlayFilled } from '@components/icon/icons'
+import { getDossierField } from '@search/components/home-dossier/helpers'
+import type { DossierEntryProps as Props } from '@search/components/home-dossier/types'
 import DossierOrbits from './orbits.astro'
 
 const { entry } = Astro.props as Props

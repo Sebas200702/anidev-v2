@@ -4,12 +4,13 @@
  *
  * @module domains/user/components/onboarding-theme/theme-editor
  */
-import { IconPalette, IconTrash } from '@tabler/icons-react'
+import { Icon } from '@components/icon'
+import { IconPalette, IconTrash } from '@components/icon/icons'
 import { TextField } from '@components/text-field'
 import { MAX_THEME_NAME } from '@utils/theme'
 import ModePicker from './mode-picker.astro'
 
-const LABEL = 'font-label mb-2.5 block text-[13px] font-semibold'
+const LABEL = 'font-label mb-2.5 block text-13 font-semibold'
 const RANGE =
   'theme-range focus-visible:outline-focus block h-11 w-full cursor-pointer appearance-none bg-transparent focus-visible:outline-2'
 import '@styles/theme-range.css'
@@ -60,7 +61,7 @@ import '@styles/theme-range.css'
         min="0"
         max="360"
         data-draft="hue"
-        class={`${RANGE} [--track:linear-gradient(90deg,oklch(.68_.13_0),oklch(.68_.13_60),oklch(.68_.13_120),oklch(.68_.13_180),oklch(.68_.13_240),oklch(.68_.13_300),oklch(.68_.13_360))]`}
+        class={`${RANGE} theme-range-hue`}
       />
     </div>
     <div>
@@ -71,7 +72,7 @@ import '@styles/theme-range.css'
         min="0"
         max="100"
         data-draft="intensity"
-        class={`${RANGE} [--track:linear-gradient(90deg,var(--color-border),oklch(.6_.13_var(--draft-hue,0)))]`}
+        class={`${RANGE} theme-range-intensity`}
       />
     </div>
     <ModePicker name="preview-mode" label="See it in" />
@@ -85,7 +86,7 @@ import '@styles/theme-range.css'
     data-editor-delete
     class="font-label text-on-surface-muted hover:text-danger focus-visible:outline-focus mt-2.5 inline-flex min-h-11 cursor-pointer items-center gap-2 text-sm transition-colors focus-visible:outline-2 [[hidden]]:hidden"
   >
-    <IconTrash aria-hidden="true" className="size-4.5" />
+    <Icon icon={IconTrash} aria-hidden="true" class="size-4.5" />
     Delete theme
   </button>
 </div>

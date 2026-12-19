@@ -3,7 +3,12 @@
  *
  * @module domains/player/filters/pipeline/service
  */
-import type { FilterSettings, NetSize, OutputSize, Pass } from '../types'
+import type {
+  FilterSettings,
+  NetSize,
+  OutputSize,
+  Pass,
+} from '@player/filters/types'
 
 const restoreId = (
   size: Exclude<NetSize, 'off'>,

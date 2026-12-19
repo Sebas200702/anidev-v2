@@ -16,15 +16,8 @@
  * seeking.
  */
 import { formatClock, formatDuration } from '@player/utils/format-time'
-import {
-  type KeyboardEvent,
-  type PointerEvent,
-  type ReactNode,
-  useRef,
-  useState,
-} from 'react'
-
-const KEY_STEP_SECONDS = 5
+import type { ReactNode } from 'react'
+import { getFill, useTimelineSeek } from './useTimelineSeek'
 
 /** Props of {@link Timeline}. */
 export interface TimelineProps {
@@ -44,12 +37,6 @@ export interface TimelineProps {
   onSeek: (seconds: number) => void
 }
 
-const clamp = (value: number) => Math.min(Math.max(value, 0), 1)
-
-/** Share (0-1) of a section filled when the playhead is at `ratio`. */
-const getFill = (ratio: number, start: number, size: number) =>
-  size <= 0 ? 0 : clamp((ratio - start) / size)
-
 /** Seek slider with sectioned track. */
 export function Timeline({
   position,
@@ -62,50 +49,18 @@ export function Timeline({
   overlay,
   onSeek,
 }: Readonly<TimelineProps>) {
-  const trackRef = useRef<HTMLDivElement>(null)
-  const [hover, setHover] = useState<number | null>(null)
-  /** Ratio under an ongoing drag; `null` when not dragging. */
-  const [drag, setDrag] = useState<number | null>(null)
-  const dragRef = useRef<number | null>(null)
-  const isSeekable = duration > 0
-  const ratio = drag ?? (duration > 0 ? clamp(position / duration) : 0)
-
-  const ratioAt = (clientX: number) => {
-    const rect = trackRef.current?.getBoundingClientRect()
-    if (!rect || rect.width === 0 || !isSeekable) return null
-    return clamp((clientX - rect.left) / rect.width)
-  }
-  const setDragRatio = (value: number | null) => {
-    dragRef.current = value
-    setDrag(value)
-  }
-  const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
-    event.currentTarget.setPointerCapture(event.pointerId)
-    setDragRatio(ratioAt(event.clientX))
-  }
-  const onPointerMove = (event: PointerEvent<HTMLDivElement>) => {
-    const next = ratioAt(event.clientX)
-    if (renderPreview && next !== null) setHover(next)
-    if (event.buttons === 1 && dragRef.current !== null && next !== null)
-      setDragRatio(next)
-  }
-  const onPointerUp = (event: PointerEvent<HTMLDivElement>) => {
-    if (dragRef.current === null) return
-    const final = ratioAt(event.clientX) ?? dragRef.current
-    setDragRatio(null)
-    onSeek(final * duration)
-  }
-  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    const target = {
-      ArrowLeft: position - KEY_STEP_SECONDS,
-      ArrowRight: position + KEY_STEP_SECONDS,
-      Home: 0,
-      End: duration,
-    }[event.key]
-    if (target === undefined || !isSeekable) return
-    event.preventDefault()
-    onSeek(Math.min(Math.max(target, 0), duration))
-  }
+  const {
+    trackRef,
+    hover,
+    ratio,
+    isSeekable,
+    onPointerDown,
+    onPointerMove,
+    onPointerUp,
+    onKeyDown,
+    cancelDrag,
+    leaveHover,
+  } = useTimelineSeek({ position, duration, renderPreview, onSeek })
 
   let offset = 0
   return (
@@ -121,9 +76,9 @@ export function Timeline({
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
-      onPointerCancel={() => setDragRatio(null)}
-      onLostPointerCapture={() => setDragRatio(null)}
-      onPointerLeave={() => setHover(null)}
+      onPointerCancel={cancelDrag}
+      onLostPointerCapture={cancelDrag}
+      onPointerLeave={leaveHover}
       onKeyDown={onKeyDown}
       className="group/timeline focus-visible:outline-focus relative flex h-8 min-w-0 flex-1 cursor-pointer touch-none items-center focus-visible:outline-2 focus-visible:outline-offset-2"
     >

@@ -21,7 +21,7 @@ vi.mock('@search/services/catalog-search-all', () => ({
   catalogSearchAllService: { searchWithPlaylists: search },
 }))
 
-const { GET } = await import('../all')
+const { GET } = await import('@/pages/api/search/all')
 
 const studio = {
   malId: 11,

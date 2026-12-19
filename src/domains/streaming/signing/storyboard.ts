@@ -3,8 +3,8 @@
  *
  * @module domains/streaming/signing/storyboard
  */
-import { STREAM_URL_TTL_SECONDS } from '../constants'
-import { seal } from '../crypto'
+import { STREAM_URL_TTL_SECONDS } from '@streaming/constants'
+import { seal } from '@streaming/crypto'
 import { quantizedExpiry } from './expiry'
 import { signStreamSource } from './signer'
 

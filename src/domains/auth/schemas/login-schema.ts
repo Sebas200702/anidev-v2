@@ -121,34 +121,4 @@ export type LoginInput = z.infer<typeof loginSchema>['body']
  */
 export type RegisterInput = z.infer<typeof registerSchema>['body']
 
-/** Code sent to the email of the account. */
-export const verifyEmailSchema = z.object({
-  body: z.object({ code: z.string().regex(/^\d{6}$/) }),
-})
-
-/** Password being typed, with what is known of the account so far. */
-export const passwordStrengthSchema = z.object({
-  body: z.object({
-    password: z.string().min(1).max(PASSWORD_MAX_LENGTH),
-    name: z.string().max(200).default(''),
-    email: z.string().max(320).default(''),
-  }),
-})
-
-/** Validated body of the password strength route. */
-export type PasswordStrengthInput = z.infer<
-  typeof passwordStrengthSchema
->['body']
-
-/** A new password; the current one is only missing when there is none. */
-export const changePasswordSchema = z.object({
-  body: z.strictObject({
-    currentPassword: z.string().min(1).max(PASSWORD_MAX_LENGTH).optional(),
-    newPassword: z.string().min(1).max(PASSWORD_MAX_LENGTH),
-  }),
-})
-
-/** One session of the account. */
-export const sessionIdSchema = z.object({
-  params: z.object({ sessionId: z.string().min(1).max(100) }),
-})
+export * from './account-schema'

@@ -1,0 +1,116 @@
+---
+/**
+ * ItemContext — the "this episode / song / chapter" block under the player.
+ *
+ * @module domains/player/components/item-context/item-context
+ * @remarks
+ * Presentational: artwork (16:9 thumbnail, square cover or portrait first
+ * page), kicker, the item title (the page `h1`), an icon meta row and a
+ * two-line description. A missing description reads "This … has no
+ * description yet." instead of leaving a gap; `progress` (0–1) draws the
+ * watched bar on the artwork; `artworkBadge` labels a borrowed image (a song
+ * shown with its anime poster). `nav` adds the previous / next cards: a
+ * column on the right from `lg`, a two-card row under the text below it; a
+ * missing neighbour shows a disabled card. With `spoilers` the artwork, title and
+ * description carry `data-spoiler` (`thumb`, `title`, `synopsis`). A chapter's frame is the
+ * `[data-item-artwork]` slot the shell fills with the reader's second page (the first is usually credits).
+ */
+import { MetaList } from '@player/components/meta-list'
+import { getArtworkFrame, getItemDescription, getNavFallback } from './helpers'
+import ItemArtwork from './item-artwork.astro'
+import NavCard from './nav-card.astro'
+import type { ItemContextProps as Props } from './types'
+
+const {
+  kind,
+  aspect,
+  kicker,
+  title,
+  imageUrl,
+  artworkBadge,
+  meta = [],
+  description,
+  progress,
+  malId,
+  episodeId,
+  nav,
+  headingId = 'item-context-title',
+  spoilers = false,
+} = Astro.props as Props
+const frame = getArtworkFrame(aspect)
+const body = getItemDescription(description, kind)
+const watched =
+  typeof progress === 'number' && Number.isFinite(progress)
+    ? Math.min(Math.max(progress, 0), 1)
+    : undefined
+const canHydrateProgress = malId !== undefined && episodeId !== undefined
+---
+
+<section
+  aria-labelledby={headingId}
+  class="flex flex-col gap-4 lg:flex-row lg:items-start lg:gap-5"
+>
+  <div class="flex min-w-0 flex-1 items-start gap-4 sm:gap-5">
+    <ItemArtwork
+      kind={kind}
+      frame={frame}
+      imageUrl={imageUrl}
+      artworkBadge={artworkBadge}
+      watched={watched}
+      malId={malId}
+      episodeId={episodeId}
+      spoilers={spoilers}
+      canHydrateProgress={canHydrateProgress}
+    />
+  <div class="flex min-w-0 flex-1 flex-col gap-2">
+    <p class="kicker">{kicker}</p>
+    <h1
+      id={headingId}
+      data-spoiler={spoilers ? 'title' : undefined}
+      class="font-label text-on-surface text-lg leading-tight font-bold uppercase sm:text-22"
+    >
+      {title}
+    </h1>
+    <MetaList items={meta} />
+    <p
+      data-spoiler={spoilers ? 'synopsis' : undefined}
+      class:list={[
+        'line-clamp-3 max-w-2xl text-sm leading-relaxed sm:line-clamp-2',
+        body.isEmpty ? 'text-neutral-400' : 'text-neutral-300',
+      ]}
+    >
+      {body.text}
+    </p>
+  </div>
+  </div>
+  {
+    nav && (
+      <nav
+        aria-label="Neighbour items"
+        class="grid grid-cols-2 gap-2 lg:w-64 lg:flex-none lg:grid-cols-1"
+      >
+        <NavCard
+          side="previous"
+          aspect={aspect}
+          card={nav.previous}
+          fallback={getNavFallback(kind, 'previous')}
+          spoilers={spoilers}
+        />
+        <NavCard
+          side="next"
+          aspect={aspect}
+          card={nav.next}
+          fallback={getNavFallback(kind, 'next')}
+          spoilers={spoilers}
+        />
+      </nav>
+    )
+  }
+</section>
+
+<script>
+  import { mountOnPage } from '@utils/mount-on-page'
+  import { initEpisodeProgress } from './progress-script'
+
+  mountOnPage('[data-episode-progress-bar]', initEpisodeProgress)
+</script>

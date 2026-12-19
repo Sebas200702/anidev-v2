@@ -39,10 +39,10 @@ vi.mock('@auth/services', () => ({
   sessionService: { getSession, logout },
 }))
 
-const { POST: loginRoute } = await import('../login')
-const { POST: registerRoute } = await import('../register')
-const { GET: sessionRoute } = await import('../session')
-const { POST: logoutRoute } = await import('../logout')
+const { POST: loginRoute } = await import('@/pages/api/auth/login')
+const { POST: registerRoute } = await import('@/pages/api/auth/register')
+const { GET: sessionRoute } = await import('@/pages/api/auth/session')
+const { POST: logoutRoute } = await import('@/pages/api/auth/logout')
 const { sessionResponseSchema } = await import('@auth/schemas/session-schema')
 
 type RouteFn = (ctx: unknown) => Promise<Response>

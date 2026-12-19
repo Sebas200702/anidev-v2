@@ -29,7 +29,7 @@ export const peopleEndpoints = [
     descriptions: { ...page, query: 'Name to look for.' },
     example: { path: {}, query: { query: 'lelouch', limit: '2' } },
     cache: 'SHORT',
-    route: () => import('../api/characters/index'),
+    route: () => import('@/pages/api/characters/index'),
     fixture: envelope([{ malId: 417, name: 'Lelouch Lamperouge' }]),
   }),
   defineEndpoint({
@@ -40,7 +40,7 @@ export const peopleEndpoints = [
     descriptions: malId('character'),
     example: { path: { malId: '1' }, query: {} },
     cache: 'LONG',
-    route: () => import('../api/characters/[malId]/index'),
+    route: () => import('@/pages/api/characters/[malId]/index'),
     fixture: envelope({ malId: 1, name: 'Spiegel, Spike' }),
   }),
   defineEndpoint({
@@ -51,7 +51,7 @@ export const peopleEndpoints = [
     descriptions: malId('person'),
     example: { path: { malId: '1' }, query: {} },
     cache: 'LONG',
-    route: () => import('../api/people/[malId]/index'),
+    route: () => import('@/pages/api/people/[malId]/index'),
     fixture: envelope({ malId: 1, name: 'Seki, Toshihiko' }),
   }),
   defineEndpoint({
@@ -62,7 +62,7 @@ export const peopleEndpoints = [
     descriptions: malId('producer'),
     example: { path: { malId: '1' }, query: {} },
     cache: 'LONG',
-    route: () => import('../api/producers/[malId]/index'),
+    route: () => import('@/pages/api/producers/[malId]/index'),
     fixture: envelope({ malId: 1, name: 'Studio Pierrot' }),
   }),
   defineEndpoint({
@@ -73,7 +73,7 @@ export const peopleEndpoints = [
     descriptions: { q: 'Filter by playlist name.', page: 'Page number.' },
     example: { path: {}, query: {} },
     cache: 'none',
-    route: () => import('../api/playlists/index'),
+    route: () => import('@/pages/api/playlists/index'),
     fixture: envelope([], { count: 0, page: 1, pageSize: 20 }),
   }),
 ]

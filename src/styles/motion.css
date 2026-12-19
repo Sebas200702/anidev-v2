@@ -7,8 +7,6 @@
   --animate-prompt-slide: prompt-slide 900ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
   --animate-prompt-nudge: prompt-nudge 600ms cubic-bezier(0.2, 0.7, 0.2, 1);
   --animate-cursor-blink: cursor-blink 1.06s steps(1) infinite;
-  /* Song card equalizer: bars bounce while the card is hovered. */
-  --animate-equalizer: equalizer 0.9s ease-in-out infinite alternate;
   /* Trending dossier illustrations: slow orbits and a spinning vinyl. */
   --animate-orbit: orbit 40s linear infinite;
   --animate-orbit-reverse: orbit 70s linear infinite reverse;
@@ -136,14 +134,6 @@
   @keyframes orbit {
     to {
       rotate: 360deg;
-    }
-  }
-  @keyframes equalizer {
-    from {
-      transform: scaleY(0.2);
-    }
-    to {
-      transform: scaleY(1);
     }
   }
   @keyframes cursor-blink {

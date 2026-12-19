@@ -1,0 +1,45 @@
+---
+/**
+ * LyricsStageShowcase — static render of the lyric view for `/showcase`.
+ *
+ * @module domains/player/components/LyricsStage/lyrics-stage-showcase
+ */
+import { LyricsStageView, type LyricsStageViewProps } from './LyricsStageView'
+
+type Props = Omit<
+  LyricsStageViewProps,
+  | 'onSeekLine'
+  | 'onToggleLayer'
+  | 'onNudge'
+  | 'onResetOffset'
+  | 'onRetry'
+  | 'onStyleChange'
+  | 'onStyleReset'
+>
+
+const props = Astro.props as Props & {
+  karaoke?: {
+    title: string
+    artist?: string
+    series?: string
+    themeLabel?: string
+    animeId?: number
+    artworkUrl?: string
+  }
+}
+const noop = () => {}
+---
+
+<div class="bg-surface-raised relative aspect-video w-full overflow-hidden rounded-lg">
+  <LyricsStageView
+    {...props}
+    karaoke={props.karaoke ? { ...props.karaoke, onClose: noop } : undefined}
+    onSeekLine={noop}
+    onToggleLayer={noop}
+    onNudge={noop}
+    onResetOffset={noop}
+    onRetry={noop}
+    onStyleChange={noop}
+    onStyleReset={noop}
+  />
+</div>

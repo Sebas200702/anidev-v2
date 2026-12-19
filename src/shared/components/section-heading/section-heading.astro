@@ -15,8 +15,9 @@
  *   kanji="恋愛" viewAllHref="/search?type=anime&genre=Romance" />
  * ```
  */
-import { IconArrowRight } from '@tabler/icons-react'
+import { IconArrowRight } from '@components/icon/icons'
 import type { SectionHeadingProps as Props } from './types'
+import { Icon } from '@components/icon'
 
 const { headingId, title, kanji, viewAllHref, viewAllLabel = 'View all' } =
   Astro.props as Props
@@ -53,9 +54,9 @@ const { headingId, title, kanji, viewAllHref, viewAllLabel = 'View all' } =
           class="group/view-all font-label text-editorial-ink hover:text-on-surface focus-visible:outline-focus inline-flex min-h-11 items-center gap-2 text-xs font-bold tracking-[0.18em] uppercase transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2"
         >
           {viewAllLabel}
-          <IconArrowRight
+          <Icon icon={IconArrowRight}
             aria-hidden="true"
-            className="size-4 transition-transform duration-200 group-hover/view-all:translate-x-0.5 motion-reduce:transition-none"
+            class="size-4 transition-transform duration-200 group-hover/view-all:translate-x-0.5 motion-reduce:transition-none"
             strokeWidth={2}
           />
         </a>

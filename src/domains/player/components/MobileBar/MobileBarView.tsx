@@ -7,6 +7,7 @@
  * Thumbnail by kind (video 64×36, audio 40×40, manga 32×44), 44 px buttons;
  * the title opens the item's page. Manga shows page controls instead of play/pause (FIG. 29). Swipes arrive as pointer handlers.
  */
+import { Picture } from '@components/picture/Picture'
 import type { PlaybackStatus } from '@player/types'
 import type { MiniVariant } from '@player/utils/mini-variant'
 import type { PointerEventHandler } from 'react'
@@ -53,7 +54,7 @@ const TITLE =
 export function MobileBarView(props: Readonly<MobileBarViewProps>) {
   const text = (
     <>
-      <span className="font-heading text-on-surface block truncate text-[13px] font-bold">
+      <span className="font-heading text-on-surface block truncate text-13 font-bold">
         {props.title}
       </span>
       {props.lyricLine || props.subtitle ? (
@@ -86,10 +87,12 @@ export function MobileBarView(props: Readonly<MobileBarViewProps>) {
           className={`bg-surface relative shrink-0 overflow-hidden ${THUMB_CLASS[props.thumb]}`}
         >
           {props.artworkUrl ? (
-            <img
-              src={props.artworkUrl}
+            <Picture
+              imageUrl={props.artworkUrl}
               alt=""
-              className="size-full object-cover"
+              loading="eager"
+              fetchPriority="auto"
+              imageStyles="size-full"
             />
           ) : null}
         </span>

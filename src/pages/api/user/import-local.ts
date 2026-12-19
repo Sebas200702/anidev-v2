@@ -24,8 +24,7 @@ import type { APIContext, APIRoute } from 'astro'
 import { withErrorHandling } from '@http/with-error-handling'
 import { withZodValidation } from '@http/with-validation'
 import { requireAuthSession } from '@auth/utils'
-import { importLocalRequestSchema } from '@user/schemas'
-import type { ImportLocalBody } from '@user/schemas'
+import { importLocalRequestSchema, type ImportLocalBody } from '@user/schemas'
 import { importLocalService } from '@user/services/import-local'
 
 export const POST: APIRoute = withZodValidation(importLocalRequestSchema)(

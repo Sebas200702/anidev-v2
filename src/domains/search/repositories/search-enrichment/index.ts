@@ -4,4 +4,4 @@
  * @module domains/search/repositories/search-enrichment
  */
 export * from './repository'
-export * from './types'
+export * from '@search/types/search-enrichment-repository-types'

@@ -1,0 +1,16 @@
+/* Anime media gallery: the checked filter hides every other kind, no
+   JavaScript. Imported by global.css. */
+[data-media-gallery]:has([data-media-filter="posters"]:checked)
+  [data-media-kind]:not([data-media-kind="posters"]),
+[data-media-gallery]:has([data-media-filter="covers"]:checked)
+  [data-media-kind]:not([data-media-kind="covers"]),
+[data-media-gallery]:has([data-media-filter="backgrounds"]:checked)
+  [data-media-kind]:not([data-media-kind="backgrounds"]),
+[data-media-gallery]:has([data-media-filter="banners"]:checked)
+  [data-media-kind]:not([data-media-kind="banners"]),
+[data-media-gallery]:has([data-media-filter="art"]:checked)
+  [data-media-kind]:not([data-media-kind="art"]),
+[data-media-gallery]:has([data-media-filter="videos"]:checked)
+  [data-media-kind]:not([data-media-kind="videos"]) {
+  display: none;
+}

@@ -10,8 +10,8 @@
  * is aligned to 7-day windows so the cache key stays stable.
  */
 import { timingSafeEqual } from 'node:crypto'
-import { streamSignatureInvalid } from '../../errors'
-import { signStreamSource } from '../../signing'
+import { streamSignatureInvalid } from '@streaming/errors'
+import { signStreamSource } from '@streaming/signing'
 import {
   FULL_VARIANT_MIN_TTL_SECONDS,
   FULL_VARIANT_SEGMENT,

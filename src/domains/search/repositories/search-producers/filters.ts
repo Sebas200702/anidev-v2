@@ -16,7 +16,7 @@ import type {
   MagazineSearchQuery,
   ProducerSearchQuery,
   StudioSearchQuery,
-} from './types'
+} from '@search/types/search-producers-repository-types'
 
 /** Bound `IN (…)` list. */
 const boundList = (values: readonly string[]): SQL =>

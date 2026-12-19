@@ -49,7 +49,7 @@ export const animeEndpoints = [
     },
     example: { path: {}, query: { genre: 'Action', year: '2024', limit: '2' } },
     cache: 'SHORT',
-    route: () => import('../api/anime/index'),
+    route: () => import('@/pages/api/anime/index'),
     fixture: envelope(
       [
         {
@@ -71,7 +71,7 @@ export const animeEndpoints = [
     descriptions: { malId },
     example,
     cache: 'LONG',
-    route: () => import('../api/anime/[malId]/index'),
+    route: () => import('@/pages/api/anime/[malId]/index'),
     fixture: envelope({
       malId: 1,
       title: 'Cowboy Bebop',
@@ -88,7 +88,7 @@ export const animeEndpoints = [
     descriptions: { malId },
     example,
     cache: 'LONG',
-    route: () => import('../api/anime/[malId]/full'),
+    route: () => import('@/pages/api/anime/[malId]/full'),
     fixture: envelope({ malId: 1, title: 'Cowboy Bebop', relations: [] }),
   }),
   defineEndpoint({
@@ -99,7 +99,7 @@ export const animeEndpoints = [
     descriptions: { malId },
     example,
     cache: 'LONG',
-    route: () => import('../api/anime/[malId]/characters'),
+    route: () => import('@/pages/api/anime/[malId]/characters'),
     fixture: envelope([{ malId: 1, name: 'Spiegel, Spike', role: 'Main' }], {
       count: 1,
     }),
@@ -112,7 +112,7 @@ export const animeEndpoints = [
     descriptions: { malId },
     example,
     cache: 'LONG',
-    route: () => import('../api/anime/[malId]/staff'),
+    route: () => import('@/pages/api/anime/[malId]/staff'),
     fixture: envelope([{ malId: 1, name: 'Watanabe, Shinichiro' }]),
   }),
   defineEndpoint({
@@ -123,7 +123,7 @@ export const animeEndpoints = [
     descriptions: { malId, page: 'Page number.', limit: 'Page size.' },
     example: { path: { malId: '1' }, query: { limit: '2' } },
     cache: 'LONG',
-    route: () => import('../api/anime/[malId]/episodes/index'),
+    route: () => import('@/pages/api/anime/[malId]/episodes/index'),
     fixture: envelope([{ number: 1, title: 'Asteroid Blues' }]),
   }),
   defineEndpoint({
@@ -134,7 +134,7 @@ export const animeEndpoints = [
     descriptions: {},
     example: { path: {}, query: {} },
     cache: 'SHORT',
-    route: () => import('../api/anime/carousel'),
+    route: () => import('@/pages/api/anime/carousel'),
     fixture: envelope([{ malId: 1, title: 'Cowboy Bebop' }], { theme: {} }),
   }),
 ]

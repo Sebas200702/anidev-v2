@@ -7,7 +7,7 @@
  * the artists in Nunito under it.
  */
 import { OG_COLORS, OG_FONT_FAMILY, OG_RADIUS } from '@seo/constants/og-image'
-import type { OgSong } from '../types'
+import type { OgSong } from '@seo/services/og-image/types'
 import { box, img, type OgElement } from './h'
 import { SONG_PLATE_URI } from './plates'
 import { ONE_LINE, mono } from './text'

@@ -15,8 +15,10 @@
 import type { APIContext, APIRoute } from 'astro'
 import { withZodValidation } from '@http/with-validation'
 import { requireAuthSession } from '@auth/utils'
-import { putMangaProgressRequestSchema } from '@user/schemas'
-import type { MangaProgressEntry } from '@user/schemas'
+import {
+  putMangaProgressRequestSchema,
+  type MangaProgressEntry,
+} from '@user/schemas'
 import { mangaProgressService } from '@user/services/manga-progress'
 import { jsonResponse } from '@shared/http/api-response-serialize-util'
 import { createErrorResponse } from '@shared/http/create-api-response-util'

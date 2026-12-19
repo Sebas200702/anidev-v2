@@ -4,7 +4,8 @@
  *
  * @module domains/user/components/onboarding-favorites/favorites-search
  */
-import { IconSearch, IconX } from '@tabler/icons-react'
+import { Icon } from '@components/icon'
+import { IconSearch, IconX } from '@components/icon/icons'
 import type { FavoriteType } from '@user/mappers/favorite-item'
 import { FAVORITE_TABS } from './constants'
 
@@ -46,7 +47,7 @@ const searchLabel = FAVORITE_TABS.find(({ type }) => type === initialType)?.sear
   <div
     class="rounded-editorial bg-surface-raised border-border-strong focus-within:border-brand-700! focus-within:shadow-hard flex h-12 items-center border-2 transition-[border-color,box-shadow] hover:border-neutral-500"
   >
-    <IconSearch aria-hidden="true" className="text-on-surface-muted ml-3.5 size-5 shrink-0" />
+    <Icon icon={IconSearch} aria-hidden="true" class="text-on-surface-muted ml-3.5 size-5 shrink-0" />
     <input
       type="search"
       data-favorite-search
@@ -54,7 +55,7 @@ const searchLabel = FAVORITE_TABS.find(({ type }) => type === initialType)?.sear
       placeholder={searchLabel}
       autocomplete="off"
       maxlength="100"
-      class="font-label placeholder:text-on-surface-subtle h-full min-w-0 flex-1 bg-transparent px-3 text-base outline-none [&::-webkit-search-cancel-button]:hidden"
+      class="font-label placeholder:text-on-surface-subtle h-full min-w-0 flex-1 bg-transparent px-3 text-base focus-visible:outline-none [&::-webkit-search-cancel-button]:hidden"
     />
     <button
       type="button"
@@ -63,7 +64,7 @@ const searchLabel = FAVORITE_TABS.find(({ type }) => type === initialType)?.sear
       aria-label="Clear search"
       class="text-on-surface-muted hover:text-on-surface focus-visible:outline-focus grid size-11 shrink-0 cursor-pointer place-items-center focus-visible:outline-2 [[hidden]]:hidden"
     >
-      <IconX aria-hidden="true" className="size-5" />
+      <Icon icon={IconX} aria-hidden="true" class="size-5" />
     </button>
   </div>
 </div>

@@ -4,7 +4,7 @@
  * @module domains/search/components/song-parts/helpers
  */
 import { THEME_STORES } from '@anime/components/theme-player/constants'
-import type { QuickSearchStream } from '@utils/search-rows'
+import type { QuickSearchStream } from '@search/utils/search-rows'
 import type { SongStore } from './types'
 
 /**

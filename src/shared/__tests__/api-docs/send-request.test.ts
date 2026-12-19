@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { sendRequest } from '../../components/api-docs/try-it/send-request'
+import { sendRequest } from '@components/api-docs/try-it/send-request'
 
 const stubFetch = (response: Response | Error) =>
   vi.stubGlobal(

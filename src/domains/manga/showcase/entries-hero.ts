@@ -4,8 +4,8 @@
  * @module domains/manga/showcase/entries-hero
  */
 import type { ShowcaseEntry } from '@components/showcase'
-import MangaHero from '../components/manga-hero/manga-hero.astro'
-import MangaReadButton from '../components/manga-read-button/manga-read-button.astro'
+import MangaHero from '@manga/components/manga-hero/manga-hero.astro'
+import MangaReadButton from '@manga/components/manga-read-button/manga-read-button.astro'
 import { mangaHeroFixture, mangaReadButtonFixture } from './fixtures'
 import { loadMangaHero } from './loaders'
 

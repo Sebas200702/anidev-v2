@@ -3,13 +3,13 @@
  *
  * @module domains/streaming/services/episode-playback/build
  */
-import type { CachedEpisodePlayback } from '../../cache/episode-playback'
+import type { CachedEpisodePlayback } from '@streaming/cache/episode-playback'
 import type {
   ScrapedSource,
   ScrapedSubtitle,
-} from '../../schemas/provider-resolve'
-import { buildSourceRef } from '../../source-ref'
-import type { SourceRefreshTarget } from '../source-refresh'
+} from '@streaming/schemas/provider-resolve'
+import { buildSourceRef } from '@streaming/source-ref'
+import type { SourceRefreshTarget } from '@streaming/services/source-refresh'
 
 /** What one resolve answer carries. */
 export interface ResolvedPlayback {

@@ -14,7 +14,7 @@ vi.mock('@config/env', async () => ({
 const { list } = vi.hoisted(() => ({ list: vi.fn() }))
 vi.mock('@user/services/continue', () => ({ continueService: { list } }))
 
-const { GET } = await import('../continue')
+const { GET } = await import('@/pages/api/user/continue')
 const call = createUserRouteCaller('/api/user/continue')
 
 const anime = {

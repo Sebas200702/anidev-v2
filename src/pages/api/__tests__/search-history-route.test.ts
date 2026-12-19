@@ -28,7 +28,7 @@ vi.mock('@search/services/search-history', () => ({
   searchHistoryService: { list: listMock, clear: clearMock },
 }))
 
-const { GET, DELETE } = await import('../search-history')
+const { GET, DELETE } = await import('@/pages/api/search-history')
 
 const authed = { user: { id: 'user-1' } }
 

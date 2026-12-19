@@ -32,7 +32,7 @@ vi.mock('@player/components/MangaReader', () => ({
 vi.mock('@player/components/EnhanceHost', () => ({
   EnhanceHost: stub('EnhanceHost'),
 }))
-vi.mock('@player/components/EnhanceSettings', () => ({
+vi.mock('@player/components/enhance-settings', () => ({
   EnhanceSettingsPanel: stub('EnhanceSettingsPanel'),
 }))
 vi.mock('@player/components/PrefsPanel', () => ({

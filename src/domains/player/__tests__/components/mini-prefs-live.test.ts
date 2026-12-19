@@ -13,8 +13,8 @@ import { startPlayerPersistence } from '@player/stores/use-player-store/persist'
 import { playerStore } from '@player/stores/use-player-store/store'
 import { writeSetting } from '@settings/utils/settings-store'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { installMemoryStorage } from '../../../settings/__tests__/support/memory-storage'
-import { makeItem } from '../helpers/queue'
+import { installMemoryStorage } from '@settings/__tests__/support/memory-storage'
+import { makeItem } from '@player/__tests__/helpers/queue'
 
 const state = () => playerStore.getState()
 let stops: Array<() => void> = []

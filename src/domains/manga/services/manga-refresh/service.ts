@@ -14,8 +14,8 @@ import {
   claimMangaRefreshCooldown,
   clearMangaPending,
   markMangaPending,
-} from '../../cache/manga-source-state'
-import { mangaProviderClient } from '../manga-provider-client'
+} from '@manga/cache/manga-source-state'
+import { mangaProviderClient } from '@manga/services/manga-provider-client'
 import { MANGA_REFRESH_WAIT_MS } from './constants'
 import type { MangaRefreshTarget } from './types'
 

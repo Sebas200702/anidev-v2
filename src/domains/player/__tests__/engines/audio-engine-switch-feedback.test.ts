@@ -7,7 +7,10 @@ import type { EngineEvent } from '@player/types'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { VIDEO_LOAD_TIMEOUT_MS } from '@player/engines/audio/constants'
 import { musicSessionStore } from '@player/engines/audio/session'
-import { createMusicRig, makeReady } from '../helpers/music-engine'
+import {
+  createMusicRig,
+  makeReady,
+} from '@player/__tests__/helpers/music-engine'
 
 const stubProbe = (status: number | Error) =>
   vi.stubGlobal(

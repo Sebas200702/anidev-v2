@@ -5,8 +5,7 @@
  */
 import type { LineSyncPlan, LyricLine } from '@player/utils/lyric-timing'
 import type { RefObject } from 'react'
-import { LyricsLine } from './LyricsLine'
-import type { LyricLineState } from './LyricsLine'
+import { LyricsLine, type LyricLineState } from './LyricsLine'
 
 /** Props of {@link LyricsList}. */
 export interface LyricsListProps {

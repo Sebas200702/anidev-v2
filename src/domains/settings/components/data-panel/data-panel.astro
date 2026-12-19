@@ -4,18 +4,10 @@
  *
  * @module domains/settings/components/data-panel
  */
+import { Icon } from '@components/icon'
 import { PanelRow } from '@settings/components/panel-row'
 import SwitchControl from '@settings/components/setting-row/switch-control.astro'
-import {
-  IconAdjustments,
-  IconDevices,
-  IconDownload,
-  IconFile,
-  IconHistory,
-  IconRestore,
-  IconUpload,
-} from '@tabler/icons-react'
-
+import { IconAdjustments, IconDevices, IconDownload, IconFile, IconHistory, IconRestore, IconUpload } from '@components/icon/icons'
 interface Props {
   isSignedIn: boolean
 }
@@ -37,25 +29,25 @@ const ICON = 'size-4.5'
   <PanelRow icon={IconFile} title="Copy" text="A file to keep or to use in another browser.">
     <div class="flex flex-wrap gap-2.5">
       <label class={`${BUTTON} has-focus-visible:outline-focus has-focus-visible:outline-2 has-focus-visible:outline-offset-2`}>
-        <IconUpload aria-hidden="true" className={ICON} />
+        <Icon icon={IconUpload} aria-hidden="true" class={ICON} />
         Import
         <input type="file" accept="application/json,.json" data-data-import class="sr-only" />
       </label>
       <button type="button" data-data-export class={BUTTON}>
-        <IconDownload aria-hidden="true" className={ICON} />
+        <Icon icon={IconDownload} aria-hidden="true" class={ICON} />
         Export
       </button>
     </div>
   </PanelRow>
   <PanelRow icon={IconHistory} title="Choices in each title" text="The language you chose in one anime or manga.">
     <button type="button" data-data-reset="titles" class={BUTTON}>
-      <IconRestore aria-hidden="true" className={ICON} />
+      <Icon icon={IconRestore} aria-hidden="true" class={ICON} />
       <span data-label>Reset</span>
     </button>
   </PanelRow>
   <PanelRow icon={IconAdjustments} title="All preferences" text="They go back to how they came. Your profile and your theme stay.">
     <button type="button" data-data-reset="all" class="button-destructive min-h-11">
-      <IconRestore aria-hidden="true" className={ICON} />
+      <Icon icon={IconRestore} aria-hidden="true" class={ICON} />
       <span data-label>Reset all</span>
     </button>
   </PanelRow>

@@ -6,10 +6,7 @@
  */
 import { buildMediaUrl } from '@media/mappers/media-url'
 import { MUSIC_COVER_WIDTH } from '@music/constants'
-import type {
-  PreviewSongRow,
-  PreviewWorkRow,
-} from '@search/repositories/search-preview'
+import type { PreviewSongRow, PreviewWorkRow } from '@search/types'
 import type {
   SearchPreviewSong,
   SearchPreviewWork,

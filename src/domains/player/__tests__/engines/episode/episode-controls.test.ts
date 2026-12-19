@@ -8,9 +8,11 @@ import {
   m,
   setup,
   resetEpisodeControlsEachTest,
-} from '../../helpers/episode-controls'
+} from '@player/__tests__/helpers/episode-controls'
 
-await vi.hoisted(() => import('../../helpers/episode-controls-mocks'))
+await vi.hoisted(
+  () => import('@player/__tests__/helpers/episode-controls-mocks')
+)
 
 resetEpisodeControlsEachTest()
 

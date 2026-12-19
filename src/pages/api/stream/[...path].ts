@@ -34,14 +34,11 @@ import { jsonResponse } from '@shared/http/api-response-serialize-util'
 import { InfraError } from '@shared/errors/app-error'
 import { ErrorCodes } from '@shared/errors/codes'
 import { logger } from '@utils/logger-util'
-import { STREAM_NO_STORE_CACHE_CONTROL } from '../../../domains/streaming/constants'
-import {
-  createStreamPreflightResponse,
-  withStreamCors,
-} from '../../../domains/streaming/cors'
-import { recordSourceFailure } from '../../../domains/streaming/services/source-health'
-import { streamRequestSchema } from '../../../domains/streaming/schemas/stream-request'
-import { streamingService } from '../../../domains/streaming/services/streaming'
+import { STREAM_NO_STORE_CACHE_CONTROL } from '@streaming/constants'
+import { createStreamPreflightResponse, withStreamCors } from '@streaming/cors'
+import { recordSourceFailure } from '@streaming/services/source-health'
+import { streamRequestSchema } from '@streaming/schemas/stream-request'
+import { streamingService } from '@streaming/services/streaming'
 import type { APIRoute } from 'astro'
 
 const MANIFEST_SEGMENTS = 3

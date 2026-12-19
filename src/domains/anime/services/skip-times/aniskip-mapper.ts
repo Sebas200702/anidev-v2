@@ -57,5 +57,5 @@ export const mapAniSkipSegments = (
 
   return [...best.values()]
     .map(({ segment }) => segment)
-    .sort((a, b) => a.startSeconds - b.startSeconds)
+    .toSorted((a, b) => a.startSeconds - b.startSeconds)
 }

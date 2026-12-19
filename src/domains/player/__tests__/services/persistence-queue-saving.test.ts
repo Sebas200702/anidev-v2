@@ -2,7 +2,7 @@
  * @module domains/player/__tests__/services/persistence-queue-saving
  */
 import { DEFAULT_PREFS } from '@player/constants'
-import { sanitizePrefs } from '@player/services/persistence/prefs'
+import { sanitizePrefs } from '@player/services/persistence'
 import { describe, expect, it } from 'vitest'
 
 describe('queue preferences', () => {

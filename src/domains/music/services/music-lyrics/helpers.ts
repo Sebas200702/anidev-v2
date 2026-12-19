@@ -2,7 +2,10 @@
  * @module domains/music/services/music-lyrics/helpers
  * @remarks Maps stored rows to the lyrics served by the API.
  */
-import type { MusicLyricCutRow, MusicLyricsRow } from '@db/schemas/music-lyrics'
+import type {
+  MusicLyricCutRow,
+  MusicLyricsRow,
+} from '@music/repositories/music-lyrics'
 import { mergeTranslation, parseLrc } from './lrc-parser'
 import type { MusicLyrics, MusicLyricLine } from './types'
 import { cleanAlignedLines } from './word-timing'

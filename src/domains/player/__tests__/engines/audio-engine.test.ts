@@ -6,7 +6,7 @@
 import { createAudioEngine } from '@player/engines/audio'
 import type { EngineEvent, MusicItem } from '@player/types'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { FakeAudio, FakeContext } from '../helpers/audio'
+import { FakeAudio, FakeContext } from '@player/__tests__/helpers/audio'
 
 const item: MusicItem = {
   uid: 'u1',

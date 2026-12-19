@@ -14,12 +14,12 @@ import type {
   MediaEngine,
   TrailerItem,
 } from '@player/types'
-import { TRAILER_ERROR_EVENT, YOUTUBE_CAPABILITIES } from './constants'
+import { YOUTUBE_CAPABILITIES } from './constants'
 import { applyCaptions } from './captions'
 import { EngineEmitter } from './emitter'
 import { FrameChannel } from './channel'
 import { buildEmbedUrl } from './embed'
-import { applyInfo, createLoadedSnapshot, EMPTY_SNAPSHOT } from './snapshot'
+import { applyMessage, createLoadedSnapshot, EMPTY_SNAPSHOT } from './snapshot'
 import { VolumeControl } from './volume'
 import type { YouTubeEnvironment, YouTubeMessage } from './types'
 
@@ -42,11 +42,7 @@ export class YouTubeEngine implements MediaEngine<TrailerItem> {
   private snapshot: EngineSnapshot = EMPTY_SNAPSHOT
   private readonly events = new EngineEmitter()
 
-  /**
-   * @param environment - Browser bindings; injected by tests.
-   * @param getScale - Trailer volume of the preferences, 0-1 (see
-   * {@link VolumeControl}).
-   */
+  /** `environment`: browser bindings (injected by tests); `getScale`: trailer volume, 0-1. */
   constructor(
     private readonly environment: YouTubeEnvironment,
     private readonly getScale: () => number = () => 1
@@ -126,26 +122,17 @@ export class YouTubeEngine implements MediaEngine<TrailerItem> {
     this.channel = new FrameChannel(this.environment, src, this.surface, (m) =>
       this.receive(m)
     )
-    if (this.volume.isCustom) this.volume.set(this.volume.current)
+    this.refreshVolume()
     if (this.rate !== 1) this.setRate(this.rate)
     this.update({ status: 'loading' })
     return this.channel
   }
 
   private receive(message: YouTubeMessage): void {
-    if (message.type === 'ready') {
-      this.channel?.markReady()
-      this.events.emit({ type: 'ready' })
-      return
-    }
-    if (message.type === 'info') {
-      const { snapshot, events } = applyInfo(this.snapshot, message.info)
-      this.snapshot = snapshot
-      for (const event of events) this.events.emit(event)
-      return
-    }
-    this.update({ status: 'error', error: TRAILER_ERROR_EVENT.message })
-    this.events.emit(TRAILER_ERROR_EVENT)
+    if (message.type === 'ready') this.channel?.markReady()
+    const { snapshot, events } = applyMessage(this.snapshot, message)
+    this.snapshot = snapshot
+    for (const event of events) this.events.emit(event)
   }
 
   private update(patch: Partial<EngineSnapshot>): void {

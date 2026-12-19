@@ -64,12 +64,12 @@ export const STATUS_CROSS_GLYPH = '✕'
  * `halo` is a static ring around the airing dot (no motion).
  */
 export const STATUS_CHIP_CLASSES = {
-  root: 'border-border-strong bg-surface rounded-editorial text-on-surface-muted font-label inline-flex items-center gap-1.5 border px-1.5 py-1 text-[10px] leading-none tracking-[0.14em] whitespace-nowrap uppercase',
+  root: 'border-border-strong bg-surface rounded-editorial text-on-surface-muted font-label inline-flex items-center gap-1.5 border px-1.5 py-1 text-10 leading-none tracking-[0.14em] whitespace-nowrap uppercase',
   label: 'leading-none',
   mark: {
     dot: 'size-1.5 shrink-0 rounded-full',
     ring: 'size-1.5 shrink-0 rounded-full border',
-    cross: 'shrink-0 text-[9px] leading-none font-bold',
+    cross: 'shrink-0 text-9 leading-none font-bold',
   },
   tone: {
     success: {

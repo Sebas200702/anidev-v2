@@ -22,7 +22,7 @@ vi.mock('@lib/cache/client', () => {
   return { redis: { pipeline: () => pipeline, mget, set } }
 })
 
-const store = await import('../../cache/source-health')
+const store = await import('@streaming/cache/source-health')
 
 beforeEach(() => {
   vi.clearAllMocks()

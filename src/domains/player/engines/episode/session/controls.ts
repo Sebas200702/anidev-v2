@@ -6,7 +6,7 @@
  * Same pattern as the shell's `playbackControls`: a stable facade over
  * whichever engine instance is alive, a no-op before it exists.
  */
-import type { QualityChoice } from '../quality'
+import type { QualityChoice } from '@player/engines/episode/quality'
 
 /** Imperative actions only an episode engine has. */
 export interface EpisodeControls {

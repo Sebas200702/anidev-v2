@@ -24,7 +24,7 @@ const toNameKey = (name: string) =>
     .replaceAll('ou', 'o')
     .split(/[^\p{L}\p{N}]+/u)
     .filter(Boolean)
-    .sort((a, b) => a.localeCompare(b))
+    .toSorted((a, b) => a.localeCompare(b))
     .join(' ')
 
 /** Unlinked credits that only repeat a linked artist under another spelling. */
@@ -103,7 +103,7 @@ export const groupStreamsByMusicId = (
   for (const [musicId, links] of byMusic) {
     grouped[musicId] = [...links]
       .map(([provider, url]) => ({ provider, url }))
-      .sort((a, b) => storeRank(a.provider) - storeRank(b.provider))
+      .toSorted((a, b) => storeRank(a.provider) - storeRank(b.provider))
   }
   return grouped
 }

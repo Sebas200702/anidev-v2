@@ -5,10 +5,12 @@
  * @module domains/search/__tests__/services/search-page-landing
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { searchPageFactories } from '../fixtures/search-page-mocks'
+import { searchPageFactories } from '@search/__tests__/fixtures/search-page-mocks'
 
 const mocks = await vi.hoisted(async () =>
-  (await import('../fixtures/search-page-mocks')).createSearchPageMocks()
+  (
+    await import('@search/__tests__/fixtures/search-page-mocks')
+  ).createSearchPageMocks()
 )
 const {
   listPopularGenres,
@@ -30,9 +32,7 @@ vi.mock('@search/services/search-query-stats', () => factories.queryStats())
 vi.mock('@utils/logger-util', () => factories.logger())
 
 const { searchPageService } = await import('@search/services/search-page')
-const { getFeaturedResult } = await import(
-  '@search/services/search-page/featured'
-)
+const { getFeaturedResult } = await import('@search/services/search-page')
 
 describe('searchPageService.loadLanding', () => {
   beforeEach(() => vi.clearAllMocks())

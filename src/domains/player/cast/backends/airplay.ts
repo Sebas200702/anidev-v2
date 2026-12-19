@@ -7,7 +7,7 @@
  * the `<video>` and Safari mirrors it to the Apple TV or AirPlay speaker.
  */
 import type { CastTarget } from '@player/types'
-import type { CastBackend } from '../types'
+import type { CastBackend } from '@player/cast/types'
 
 /** Safari's AirPlay members of a media element. */
 interface AirPlayVideoLike extends EventTarget {

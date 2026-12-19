@@ -8,7 +8,7 @@
  * hairlines, grids and plate marks encode the editorial system, they never
  * decorate the catalog content itself.
  */
-import SectionShell from '../section-shell.astro'
+import SectionShell from '@components/design-system/section-shell.astro'
 ---
 
 <SectionShell
@@ -22,7 +22,7 @@ import SectionShell from '../section-shell.astro'
     {
       ['Agenda', 'Speakers', 'Installations', 'Tickets'].map((cell) => (
         <div class="bg-surface flex items-center justify-between p-4">
-          <span class="font-label text-on-surface-muted text-[11px] tracking-[0.2em] uppercase">
+          <span class="font-label text-on-surface-muted text-11 tracking-[0.2em] uppercase">
             {cell}
           </span>
           <span class="bg-focus size-1.5 rounded-full" />

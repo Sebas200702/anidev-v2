@@ -15,7 +15,7 @@ import {
   OG_RADIUS,
   OG_SIZE,
 } from '@seo/constants/og-image'
-import type { OgCard } from '../types'
+import type { OgCard } from '@seo/services/og-image/types'
 import { OG_FRAME_BORDER, OG_FRAME_SIZE } from './frame-size'
 import { abs, box, img, type OgElement } from './h'
 import { plateUri } from './plates'

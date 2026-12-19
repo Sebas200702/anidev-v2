@@ -4,7 +4,7 @@
  * @module domains/anime/repositories/anime-source-manga/repository
  */
 import { db } from '@db/client'
-import { alias, safeMangaSql } from '@people/repositories/shared/sql'
+import { alias, safeMangaSql } from '@people/repositories/shared'
 import { wrapDb } from '@shared/errors/db-errors'
 import { sql } from 'drizzle-orm'
 

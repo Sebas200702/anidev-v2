@@ -9,7 +9,7 @@ import { withZodValidation } from '@http/with-validation'
 import { requireAuthSession } from '@auth/utils'
 import { removePlaylistTrackRequestSchema } from '@user/schemas'
 import { playlistService } from '@user/services'
-import { withNoContent } from '../../_no-content'
+import { withNoContent } from '@/pages/api/user/playlists/_no-content'
 
 export const DELETE: APIRoute = withZodValidation(
   removePlaylistTrackRequestSchema

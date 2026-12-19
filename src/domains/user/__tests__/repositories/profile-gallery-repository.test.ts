@@ -33,9 +33,7 @@ const { profileGalleryCastRepository, profileGalleryRepository } = await import(
   '@user/repositories/profile-gallery'
 )
 const { PROFILE_BANNER_MEDIA_TYPE } = await import('@user/constants')
-const { PROVISIONAL_NAME_PATTERN } = await import(
-  '@people/repositories/shared/sql'
-)
+const { PROVISIONAL_NAME_PATTERN } = await import('@people/repositories/shared')
 
 beforeEach(() => {
   vi.clearAllMocks()

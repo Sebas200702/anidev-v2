@@ -4,7 +4,7 @@
  * @module domains/anime/utils/anime-feature-view/util
  */
 import type { AnimeFeature } from '@anime/types'
-import { formatCompact } from '@utils/preview-facts'
+import { formatCompact } from '@search/utils/preview-facts'
 import { SYNOPSIS_CREDIT_PATTERN } from './constants'
 import type { AnimeFeatureView } from './types'
 

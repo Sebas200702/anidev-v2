@@ -44,7 +44,7 @@ vi.mock('@anime/mappers/anime-character', () => ({
 }))
 
 const { assertExists } = vi.hoisted(() => ({ assertExists: vi.fn() }))
-vi.mock('../../services/anime-episodes/helpers', () => ({
+vi.mock('@anime/utils/anime-known/util', () => ({
   assertAnimeExists: assertExists,
 }))
 

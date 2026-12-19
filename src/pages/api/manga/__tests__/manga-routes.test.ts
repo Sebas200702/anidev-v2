@@ -23,7 +23,7 @@ const { getList, getDetails } = vi.hoisted(() => ({
   getDetails: vi.fn(),
 }))
 
-vi.mock('@manga/services/manga-service', () => ({
+vi.mock('@manga/services/manga-list/service', () => ({
   mangaListService: { getMangaList: getList },
   mapMangaFilters: (params: unknown) => params,
 }))
@@ -31,8 +31,8 @@ vi.mock('@manga/services/manga-detail', () => ({
   mangaDetailsService: { getMangaDetails: getDetails },
 }))
 
-const { GET: listRoute } = await import('../index')
-const { GET: detailRoute } = await import('../[malId]/index')
+const { GET: listRoute } = await import('@/pages/api/manga/index')
+const { GET: detailRoute } = await import('@/pages/api/manga/[malId]/index')
 
 describe('GET /api/manga', () => {
   beforeEach(() => {

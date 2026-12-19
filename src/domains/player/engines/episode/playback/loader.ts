@@ -16,7 +16,7 @@ import type {
   EpisodeSubtitleTrack,
   PlaybackData,
   PlaybackLanguageOption,
-} from '../types'
+} from '@player/engines/episode/types'
 import { mergePlayback } from './merge'
 
 /** Endpoint of an episode's playback. */

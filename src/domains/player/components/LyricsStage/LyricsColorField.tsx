@@ -4,8 +4,7 @@
  * @module domains/player/components/LyricsStage/LyricsColorField
  */
 import { Field } from '@player/components/SubtitleStylePanel'
-import { LYRICS_COLORS } from '@player/services/lyrics'
-import type { LyricsColor } from '@player/services/lyrics'
+import { LYRICS_COLORS, type LyricsColor } from '@player/services/lyrics'
 import { LYRICS_COLOR_SWATCH } from './lyrics-style-constants'
 
 /** Props of {@link LyricsColorField}. */

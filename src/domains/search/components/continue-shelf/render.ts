@@ -9,6 +9,7 @@
  * design system.
  */
 import { applyCardTitles } from '@anime/components/anime-card/titles'
+import { setPictureSource } from '@components/picture/client'
 import { clampPercent } from '@components/progress-bar/percent'
 import { CONTINUE_LIMIT } from './constants'
 import { toCardView } from './view-model'
@@ -31,14 +32,14 @@ const fill = (card: HTMLElement, view: ContinueCardView): void => {
     meta.textContent = [view.label, view.detail].filter(Boolean).join(' · ')
   const image = card.querySelector<HTMLImageElement>('[data-continue-image]')
   if (image && view.imageUrl) {
-    image.src = view.imageUrl
+    setPictureSource(image, view.imageUrl)
     image.hidden = false
     // An episode still or page that fails to load gives way to the art of the title.
     if (view.fallbackUrl && view.fallbackUrl !== view.imageUrl) {
       image.addEventListener(
         'error',
         () => {
-          image.src = view.fallbackUrl
+          setPictureSource(image, view.fallbackUrl)
         },
         { once: true }
       )

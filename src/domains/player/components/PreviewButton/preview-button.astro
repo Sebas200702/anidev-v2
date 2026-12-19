@@ -10,11 +10,7 @@
  * without `audioUrl` renders nothing.
  */
 import { Icon } from '@components/icon'
-import {
-  IconPlayerPauseFilled,
-  IconPlayerPlayFilled,
-} from '@tabler/icons-react'
-
+import { IconPlayerPauseFilled, IconPlayerPlayFilled } from '@components/icon/icons'
 export interface Props {
   musicId: number
   /** The card's `audioUrl` (the track's own audio); no audio, no control. */
@@ -40,9 +36,8 @@ import '@styles/preview.css'
       aria-label="Play 30-second preview"
       aria-pressed="false"
       aria-busy="false"
-      style="--p: 0%"
       class:list={[
-        'group/preview focus-visible:outline-focus grid shrink-0 cursor-pointer place-items-center rounded-full border-2 border-neutral-500 bg-[conic-gradient(var(--color-brand-300)_var(--p),transparent_0)] text-neutral-50 transition-colors hover:border-neutral-50 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-40 aria-busy:animate-pulse aria-pressed:border-brand-300 data-preview-error:border-danger data-preview-error:opacity-60',
+        'group/preview [--p:0%] focus-visible:outline-focus grid shrink-0 cursor-pointer place-items-center rounded-full border-2 border-neutral-500 bg-[conic-gradient(var(--color-brand-300)_var(--p),transparent_0)] text-neutral-50 transition-colors hover:border-neutral-50 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-40 aria-busy:animate-pulse aria-pressed:border-brand-300 data-preview-error:border-danger data-preview-error:opacity-60',
         className,
       ]}
     >

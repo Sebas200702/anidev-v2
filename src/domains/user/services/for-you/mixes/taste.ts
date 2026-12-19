@@ -11,8 +11,8 @@ import {
   TASTE_MAX_OVERLAP,
   TASTE_MIX_LIMIT,
   TASTE_SEED_CANDIDATES,
-} from '../constants'
-import type { MixContext, RawMix } from '../types'
+} from '@user/services/for-you/constants'
+import type { MixContext, RawMix } from '@user/services/for-you/types'
 
 type Candidate = { type: 'artist' | 'genre'; id: number }
 

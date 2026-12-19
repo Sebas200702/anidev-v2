@@ -4,7 +4,7 @@
  * @module domains/manga/utils/resolve-manga-page/cache-control
  */
 
-import type { MangaChaptersState } from '../../services/manga-chapters'
+import type { MangaChaptersState } from '@manga/services/manga-chapters'
 
 /**
  * A page rendered in the "searching for chapters" state must not be edge

@@ -9,7 +9,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import type { SQL } from 'drizzle-orm'
 import type { Pool as PgPool } from 'pg'
-import { legacySafeAnime } from '../fixtures/legacy-adult-sql'
+import { legacySafeAnime } from '@anime/__tests__/fixtures/legacy-adult-sql'
 
 const enabled = !!process.env.RUN_DB_TESTS
 

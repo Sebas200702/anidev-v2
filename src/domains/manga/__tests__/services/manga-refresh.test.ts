@@ -11,17 +11,17 @@ const state = vi.hoisted(() => ({
   isMangaPending: vi.fn(async () => false),
   claimMangaRefreshCooldown: vi.fn(async () => true),
 }))
-vi.mock('../../cache/manga-source-state', () => state)
+vi.mock('@manga/cache/manga-source-state', () => state)
 
 const client = vi.hoisted(() => ({
   requestChaptersResolve: vi.fn(),
 }))
-vi.mock('../../services/manga-provider-client', () => ({
+vi.mock('@manga/services/manga-provider-client', () => ({
   mangaProviderClient: client,
 }))
 
 const { mangaRefresher, resetMangaRefresher } = await import(
-  '../../services/manga-refresh'
+  '@manga/services/manga-refresh'
 )
 
 const target = { malId: 13, title: 'One Piece', synonyms: [] as string[] }

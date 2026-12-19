@@ -28,7 +28,7 @@ const FORMATS = [
 >
   {
     FORMATS.map(({ type, art, title }, index) => (
-      <li class="min-w-0" style="width: var(--preview-card)">
+      <li class="min-w-0 w-(--preview-card)">
         <AnimeCard
           anime={{ ...animeCardFixture, malId: 1000 + index, type, title, titleEnglish: title, imageUrl: art, smallImageUrl: art, rank: null, score: null }}
           sizes="120px"

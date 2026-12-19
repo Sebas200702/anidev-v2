@@ -18,7 +18,7 @@ import type { MobileBarViewProps } from './MobileBarView'
 
 /** Classes of the 44 px icon buttons of the bar. */
 const BUTTON =
-  'focus-visible:outline-focus grid size-11 shrink-0 cursor-pointer place-items-center rounded-editorial text-neutral-50 hover:bg-white/10 focus-visible:outline-2 focus-visible:-outline-offset-2'
+  'focus-visible:outline-focus grid size-11 shrink-0 cursor-pointer place-items-center rounded-editorial text-neutral-50 hover:bg-veil/10 focus-visible:outline-2 focus-visible:-outline-offset-2'
 
 type Props = Pick<
   MobileBarViewProps,

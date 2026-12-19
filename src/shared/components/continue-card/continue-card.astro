@@ -9,8 +9,8 @@
  * as the catalog cards: hover and focus share the brand border and offset
  * shadow. The home renders it once per catalog inside a `<template>` and a
  * script clones it per item, which is why every moving part has a
- * `data-continue-*` hook. The image is a plain lazy `<img>` over the entity's
- * hatch plate, so a clone never depends on the `Picture` script.
+ * `data-continue-*` hook. The image is a `Picture` over the entity's hatch
+ * plate (`MediaPlaceholder`), re-pointed by `setPictureSource` on a clone.
  *
  * @example
  * ```astro
@@ -19,6 +19,7 @@
  * ```
  */
 import { MediaPlaceholder } from '@components/media-placeholder'
+import Picture from '@components/picture/picture.astro'
 import { ProgressBar } from '@components/progress-bar'
 import type { ContinueCardProps as Props } from './types'
 
@@ -47,15 +48,14 @@ const meta = [label, detail].filter(Boolean).join(' · ')
       class="border-border group-hover:border-focus group-hover:shadow-hard group-focus-visible:border-focus group-focus-visible:shadow-hard relative aspect-video overflow-hidden rounded-lg border transition-[border-color,box-shadow] duration-300 motion-reduce:transition-none"
     >
       <MediaPlaceholder kind={kind === 'manga' ? 'manga-cover' : 'anime-poster'} />
-      <img
-        data-continue-image
-        src={imageUrl || undefined}
-        sizes={sizes}
+      <Picture
+        imageUrl={imageUrl || ''}
         alt=""
-        loading="lazy"
-        decoding="async"
-        class:list={['absolute inset-0 size-full', kind === 'manga' ? 'bg-surface object-contain' : 'object-cover object-top']}
-        hidden={!imageUrl}
+        placeholder={false}
+        imageStyles="absolute inset-0 size-full"
+        imgStyles={kind === 'manga' ? 'bg-surface' : ''}
+        fit={kind === 'manga' ? 'object-contain' : 'object-cover object-top'}
+        imgAttrs={{ 'data-continue-image': true, sizes, hidden: !imageUrl }}
       />
       <ProgressBar
         percent={percent}
@@ -72,7 +72,7 @@ const meta = [label, detail].filter(Boolean).join(' · ')
       >
         {title}
       </h3>
-      <p data-continue-meta class="font-label text-on-surface-muted truncate text-[11px] tracking-wider uppercase">
+      <p data-continue-meta class="font-label text-on-surface-muted truncate text-11 tracking-wider uppercase">
         {meta}
       </p>
     </div>

@@ -14,7 +14,7 @@ vi.mock('@music/services/music-sources', () => ({
   musicSourceService: { getSources },
 }))
 
-const { GET } = await import('../[id]/sources')
+const { GET } = await import('@/pages/api/music/[id]/sources')
 type RouteFn = (ctx: unknown) => Promise<Response>
 const call = (id: string) =>
   (GET as RouteFn)({
@@ -25,7 +25,7 @@ const call = (id: string) =>
 beforeEach(() => vi.clearAllMocks())
 
 describe('GET /api/music/[id]/sources', () => {
-  it('returns the sources envelope with LONG public cache headers', async () => {
+  it('returns the sources envelope without any public cache header', async () => {
     getSources.mockResolvedValue([
       { provider: 'stored', audioUrl: 'https://a.moe/1.ogg' },
     ])
@@ -34,9 +34,7 @@ describe('GET /api/music/[id]/sources', () => {
     expect(res.status).toBe(200)
     expect(getSources).toHaveBeenCalledWith(42)
     expect(body.data.sources).toHaveLength(1)
-    expect(res.headers.get('Cache-Control')).toBe(
-      'public, max-age=300, s-maxage=3600, stale-while-revalidate=86400'
-    )
+    expect(res.headers.get('Cache-Control')).toBe('no-store')
   })
 
   it('rejects a non-numeric id with 400 and no-store', async () => {

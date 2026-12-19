@@ -1,0 +1,34 @@
+/* Type scale: font sizes the default Tailwind steps do not cover. Named by
+   their pixel size so the class reads exactly like the value it replaces
+   (`text-11` is 11px). Only the size is set, like an arbitrary `text-11`
+   did: the line height is inherited. Steps Tailwind ships (`text-xs`,
+   `text-sm`, ...) also set a line height, which is why 12/14/16/18/20 stay
+   with them. `text-em-N` sizes are relative (N% of the parent) for text
+   that scales with its container, such as previews and inline code.
+   Imported by global.css. */
+@theme static {
+  --text-8: 8px;
+  --text-9: 9px;
+  --text-10: 10px;
+  --text-11: 11px;
+  --text-13: 13px;
+  --text-15: 15px;
+  --text-17: 17px;
+  --text-22: 22px;
+  --text-24: 24px;
+  --text-26: 26px;
+  --text-28: 28px;
+  --text-30: 30px;
+  --text-32: 32px;
+  --text-34: 34px;
+  --text-44: 44px;
+  --text-52: 52px;
+  --text-56: 56px;
+  --text-64: 64px;
+  --text-180: 180px;
+  --text-em-75: 0.75em;
+  --text-em-85: 0.85em;
+  --text-em-90: 0.9em;
+  --text-em-135: 1.35em;
+  --text-em-190: 1.9em;
+}

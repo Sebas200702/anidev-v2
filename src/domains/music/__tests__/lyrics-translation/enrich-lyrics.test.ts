@@ -5,7 +5,7 @@
  */
 import { describe, expect, it } from 'vitest'
 import { enrichLyrics } from '@music/services/music-lyrics/enrich'
-import type { MusicLyrics } from '@music/services/music-lyrics/types'
+import type { MusicLyrics } from '@music/services/music-lyrics'
 
 const base = (lines: MusicLyrics['lines']): MusicLyrics => ({
   source: 'netease',

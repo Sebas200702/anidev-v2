@@ -3,7 +3,7 @@
  */
 import { DEFAULT_PREFS } from '@player/constants'
 import { canAdvanceByItself } from '@player/services/coordinator/auto-advance'
-import { makeItem } from '../helpers/queue'
+import { makeItem } from '@player/__tests__/helpers/queue'
 import { describe, expect, it } from 'vitest'
 
 const without = (kind: 'music') => ({

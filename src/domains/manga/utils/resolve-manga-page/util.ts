@@ -8,10 +8,12 @@
  * nothing is stored the state carries `refreshing` so the page renders a
  * "searching" notice and the client polls until the chapters arrive.
  */
-import { mangaChaptersService } from '../../services/manga-chapters'
-import type { MangaChaptersState } from '../../services/manga-chapters'
-import { mangaRefresher } from '../../services/manga-refresh'
-import type { MangaFullDetails } from '../../types'
+import {
+  mangaChaptersService,
+  type MangaChaptersState,
+} from '@manga/services/manga-chapters'
+import { mangaRefresher } from '@manga/services/manga-refresh'
+import type { MangaFullDetails } from '@manga/types'
 
 /** What the scraper needs to look for the chapters of `manga`. */
 export const toRefreshTarget = ({

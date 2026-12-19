@@ -3,7 +3,7 @@
  *
  * @module domains/player/engines/episode/selection
  */
-import { getLanguageLabel } from '@/domains/streaming/languages'
+import { getLanguageLabel } from '@streaming/languages'
 import { readPrefs } from '@player/services/persistence'
 import { preferServer, readTitlePref } from './title-pref'
 import { type EpisodeContext, allSources } from './context'

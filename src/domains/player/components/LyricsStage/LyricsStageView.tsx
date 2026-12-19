@@ -14,8 +14,8 @@
 import {
   DEFAULT_LYRICS_STYLE,
   getLyricsStyleVars,
+  type LyricsStyle,
 } from '@player/services/lyrics'
-import type { LyricsStyle } from '@player/services/lyrics'
 import type {
   LayerLanguage,
   LyricLine,
@@ -25,12 +25,10 @@ import type {
 import { type CSSProperties, useRef } from 'react'
 import { KaraokeBackdrop } from './KaraokeBackdrop'
 import { getBackdropLook } from './karaoke-backdrop'
-import { KaraokeHeader } from './KaraokeHeader'
-import type { KaraokeHeaderProps } from './KaraokeHeader'
+import { KaraokeHeader, type KaraokeHeaderProps } from './KaraokeHeader'
 import { LyricsList } from './LyricsList'
 import { NoLyrics, Notice } from './Notice'
-import { DockedCover } from './DockedCover'
-import type { DockedCoverProps } from './DockedCover'
+import { DockedCover, type DockedCoverProps } from './DockedCover'
 import { useAutoscroll } from './use-autoscroll'
 
 /** Props of {@link LyricsStageView}. */

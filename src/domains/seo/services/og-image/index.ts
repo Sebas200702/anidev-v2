@@ -6,4 +6,5 @@
 export { getOgImage } from './cache'
 export { renderOgImage } from './render'
 export { OgNotFoundError } from './loaders'
+export type { OgSource } from './loaders'
 export type { OgCard, OgExtra, OgImageHooks, OgShape } from './types'

@@ -7,7 +7,7 @@
  * Renders nothing when only one language exists. Works without JS through a
  * `<noscript>` submit button; `script.ts` auto-submits on change.
  */
-import { getLanguageLabel } from '../../../streaming/languages'
+import { getLanguageLabel } from '@streaming/languages'
 
 interface Props {
   languages: { language: string; count: number }[]
@@ -28,7 +28,7 @@ const { languages, active } = Astro.props as Props
         id="manga-language"
         name="lang"
         data-manga-language
-        class="font-label text-on-surface-muted border-border-strong rounded-editorial min-h-9 border-2 border-dashed bg-transparent px-3 text-[11px] tracking-[0.18em] uppercase"
+        class="font-label text-on-surface-muted border-border-strong rounded-editorial min-h-9 border-2 border-dashed bg-transparent px-3 text-11 tracking-[0.18em] uppercase"
       >
         {languages.map(({ language: code, count: total }) => (
           <option value={code} selected={code === active}>

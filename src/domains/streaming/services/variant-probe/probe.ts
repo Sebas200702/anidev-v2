@@ -3,8 +3,8 @@
  *
  * @module domains/streaming/services/variant-probe/probe
  */
-import { isSafePublicHostname } from '../../hosts'
-import type { SiblingCandidate } from '../../playlist/quality'
+import { isSafePublicHostname } from '@streaming/hosts'
+import type { SiblingCandidate } from '@streaming/playlist/quality'
 import { PLAYLIST_CONTENT_TYPE, TRANSIENT_STATUS_FLOOR } from './constants'
 import type { HeadFetch, ProbeOutcome } from './types'
 

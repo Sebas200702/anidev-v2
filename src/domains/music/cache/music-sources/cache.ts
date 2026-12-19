@@ -8,7 +8,7 @@
 import { CacheTtl } from '@lib/cache/config'
 import { defineCache } from '@lib/cache/define-cache'
 import { MUSIC_SOURCES_KEY_PREFIX } from '@music/constants'
-import type { MusicSource } from '@music/services/music-sources/types'
+import type { MusicSource } from '@music/services/music-sources'
 
 /** Cache of the non-empty source list of a track. */
 export const musicSourcesCache = defineCache<MusicSource[]>({

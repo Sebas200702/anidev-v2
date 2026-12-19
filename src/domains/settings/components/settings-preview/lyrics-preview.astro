@@ -5,14 +5,19 @@
  * @module domains/settings/components/settings-preview/lyrics-preview
  */
 import { LYRICS_SAMPLE as SAMPLE, PREVIEW_ART } from './constants'
+import Picture from '@components/picture/picture.astro'
 ---
 
 <div data-preview-lyrics class="on-media bg-surface absolute inset-0 overflow-hidden">
-  <img
-    src={PREVIEW_ART.song}
+  <Picture
+    imageUrl={PREVIEW_ART.song}
     alt=""
-    data-preview-backdrop
-    class="absolute inset-0 size-full scale-125 object-cover blur-3xl transition-opacity"
+    loading="eager"
+    fetchPriority="auto"
+    placeholder={false}
+    imageStyles="absolute inset-0 size-full"
+    imgStyles="scale-125 blur-3xl transition-opacity"
+    imgAttrs={{ 'data-preview-backdrop': true }}
   />
   <div
     data-preview-lines
@@ -20,10 +25,10 @@ import { LYRICS_SAMPLE as SAMPLE, PREVIEW_ART } from './constants'
   >
     <p class="text-(--lyrics-inactive-color)" data-preview-layer="original">{SAMPLE.before}</p>
     <div class="text-(--lyrics-active-color)">
-      <p class="text-[1.35em]" data-preview-layer="original">{SAMPLE.original}</p>
-      <p class="mt-1.5 text-[0.75em]" data-preview-layer="romaji">{SAMPLE.romaji}</p>
-      <p class="mt-1.5 text-[0.75em]" data-preview-layer="es">{SAMPLE.es}</p>
-      <p class="mt-1.5 text-[0.75em]" data-preview-layer="en">{SAMPLE.en}</p>
+      <p class="text-em-135" data-preview-layer="original">{SAMPLE.original}</p>
+      <p class="mt-1.5 text-em-75" data-preview-layer="romaji">{SAMPLE.romaji}</p>
+      <p class="mt-1.5 text-em-75" data-preview-layer="es">{SAMPLE.es}</p>
+      <p class="mt-1.5 text-em-75" data-preview-layer="en">{SAMPLE.en}</p>
     </div>
     <p class="text-(--lyrics-inactive-color)" data-preview-layer="original">{SAMPLE.after}</p>
   </div>

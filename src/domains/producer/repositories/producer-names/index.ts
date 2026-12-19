@@ -6,4 +6,4 @@
 
 export * from './repository'
 export * from './sql'
-export * from './types'
+export * from '@producer/types/producer-names-repository-types'

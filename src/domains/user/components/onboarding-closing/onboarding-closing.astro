@@ -6,8 +6,7 @@
  * @module domains/user/components/onboarding-closing
  */
 import { Isotipo } from '@components/logos'
-import { ProfileCard } from '@user/components/onboarding-habits'
-import type { OnboardingHabitsProps } from '@user/components/onboarding-habits'
+import { ProfileCard, type OnboardingHabitsProps } from '@user/components/onboarding-habits'
 
 type Props = OnboardingHabitsProps
 
@@ -22,7 +21,7 @@ const { habits, profile } = Astro.props
     class="animate-view-forward mx-auto w-full max-w-190 px-5 py-7 motion-reduce:animate-none lg:mx-0 lg:flex lg:min-h-dvh lg:w-[max(40vw,440px)] lg:max-w-none lg:flex-col lg:justify-center lg:px-6 lg:py-5 lg:*:mx-auto lg:*:w-full lg:*:max-w-98"
   >
     <div class="mb-8 max-lg:hidden">
-      <span class="font-heading flex items-center gap-2.5 text-[22px] leading-none font-bold tracking-tight">
+      <span class="font-heading flex items-center gap-2.5 text-22 leading-none font-bold tracking-tight">
         <Isotipo className="h-8 w-auto" />
         AniDev
       </span>

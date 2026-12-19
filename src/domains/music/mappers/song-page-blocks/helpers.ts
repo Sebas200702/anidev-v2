@@ -5,8 +5,11 @@
  */
 import { buildCatalogHref } from '@utils/entity-route'
 import type { AnimeThemeWithCredits } from '@music/types/music-db-types'
-import type { ItemNav, ItemNavCard } from '@player/components/ItemContext/types'
-import type { MetaItem } from '@player/components/MetaList/types'
+import type {
+  ItemNav,
+  ItemNavCard,
+} from '@player/components/item-context/types'
+import type { MetaItem } from '@player/components/meta-list/types'
 import type { ArtistDetail } from '@music/types'
 import { THEME_TYPE_LABELS, THEME_TYPE_ORDER } from './constants'
 
@@ -19,7 +22,9 @@ export const orderThemes = (
 ): AnimeThemeWithCredits[] =>
   themes
     .map((theme, index) => ({ theme, index }))
-    .sort((a, b) => typeRank(a.theme) - typeRank(b.theme) || a.index - b.index)
+    .toSorted(
+      (a, b) => typeRank(a.theme) - typeRank(b.theme) || a.index - b.index
+    )
     .map(({ theme }) => theme)
 
 const toCard = (

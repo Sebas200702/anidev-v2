@@ -11,7 +11,7 @@ import {
   pageSql,
   safeAnimeSql,
   safeMangaSql,
-} from '@people/repositories/shared/sql'
+} from '@people/repositories/shared'
 import type {
   AppearanceCounts,
   AppearanceRow,

@@ -4,7 +4,7 @@
  * @module lib/cache/__tests__/purge-args
  */
 import { describe, expect, it } from 'vitest'
-import { parsePurgeArgs } from '../../../../scripts/cache/purge-args'
+import { parsePurgeArgs } from '@scripts/cache/purge-args'
 
 describe('parsePurgeArgs', () => {
   it('is a dry run unless --yes is passed', () => {

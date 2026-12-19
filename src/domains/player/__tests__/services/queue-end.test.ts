@@ -5,7 +5,7 @@ import { runQueueEnd } from '@player/services/queue-end'
 import { createMangaItem } from '@player/utils/manga-item'
 import { createEpisodeQueueItem } from '@player/utils/queue-add'
 import { describe, expect, it, vi } from 'vitest'
-import { makeItem } from '../helpers/queue'
+import { makeItem } from '@player/__tests__/helpers/queue'
 
 const setup = (body: unknown = undefined) => {
   const send = vi.fn()

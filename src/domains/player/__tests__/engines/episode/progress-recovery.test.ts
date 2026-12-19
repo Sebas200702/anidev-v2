@@ -6,7 +6,7 @@ import {
   realShell,
   resetRecoveryEachTest,
   stubCreation,
-} from '../../helpers/progress-recovery'
+} from '@player/__tests__/helpers/progress-recovery'
 import { createProgressTracker } from '@player/engines/episode/progress'
 
 resetRecoveryEachTest()

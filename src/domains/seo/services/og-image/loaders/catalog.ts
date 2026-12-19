@@ -15,13 +15,15 @@ import {
   buildHeroMeta,
   formatScore,
 } from '@anime/components/anime-hero/helpers'
-import { ogAnimeCardService } from '@anime/services/og-anime-card'
-import type { OgAnimeCard } from '@anime/services/og-anime-card'
+import {
+  ogAnimeCardService,
+  type OgAnimeCard,
+} from '@anime/services/og-anime-card'
 import { ADULT_MANGA_GENRES } from '@manga/constants'
 import { ogMangaCardService } from '@manga/services/og-manga-card'
 import { buildMangaKicker, buildMangaStat } from '@manga/utils/manga-page'
 import { buildMediaUrl } from '@media/mappers/media-url'
-import type { OgSong, OgStat } from '../types'
+import type { OgSong, OgStat } from '@seo/services/og-image/types'
 import { cleanFacts, countFact, orNotFound } from './helpers'
 import type { OgSource } from './types'
 

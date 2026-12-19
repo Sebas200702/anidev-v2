@@ -9,41 +9,15 @@
  * asset never causes an infinite reload loop).
  */
 
+import { isChunkLoadError } from './chunk-load-error'
+
+export { isChunkLoadError }
+
 /** Session storage key storing the timestamp of the last automatic reload. */
 export const CHUNK_RELOAD_STORAGE_KEY = 'anidev:chunk-reload'
 
 /** Minimum time between automatic chunk-error reloads (15 seconds). */
 export const CHUNK_RELOAD_COOLDOWN_MS = 15_000
-
-const CHUNK_LOAD_ERROR_PATTERNS = [
-  /Failed to fetch dynamically imported module/i,
-  /Importing a module script failed/i,
-  /error loading dynamically imported module/i,
-  /Unable to preload CSS/i,
-] as const
-
-function extractErrorMessage(error: unknown): string {
-  if (typeof error === 'string') return error
-  if (
-    error !== null &&
-    typeof error === 'object' &&
-    'message' in error &&
-    typeof (error as { message?: unknown }).message === 'string'
-  ) {
-    return (error as { message: string }).message
-  }
-  return ''
-}
-
-/**
- * Returns `true` when `error` matches a known browser or Vite stale-chunk
- * dynamic import / CSS preload failure.
- */
-export function isChunkLoadError(error: unknown): boolean {
-  const message = extractErrorMessage(error)
-  if (!message) return false
-  return CHUNK_LOAD_ERROR_PATTERNS.some((pattern) => pattern.test(message))
-}
 
 export interface TryChunkReloadDeps {
   storage?: Pick<Storage, 'getItem' | 'setItem'>

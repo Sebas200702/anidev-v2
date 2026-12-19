@@ -4,7 +4,7 @@
  * @module domains/streaming/__tests__/services/episode-playback-build
  */
 import { describe, expect, it } from 'vitest'
-import { buildEpisodePlayback } from '../../services/episode-playback'
+import { buildEpisodePlayback } from '@streaming/services/episode-playback'
 
 const target = { malId: 100, episodeNumber: 3, episodeId: 9 }
 

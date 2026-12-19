@@ -10,7 +10,7 @@ import { createInitialState } from '@player/stores/use-player-store/initial'
 import { playerStore } from '@player/stores/use-player-store/store'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import type { makeItem } from '../helpers/queue'
+import type { makeItem } from '@player/__tests__/helpers/queue'
 
 /** A trailer: the one kind with no page of its own. */
 const trailerItem = (uid: string) =>

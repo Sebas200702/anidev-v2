@@ -4,9 +4,9 @@
  * @module shared/components/showcase/entries-primitives
  */
 import { IconPlayerPlay } from '@tabler/icons-react'
-import Button from '../button/button.astro'
-import Isotipo from '../logos/isotipo.astro'
-import ServiceUnavailable from '../service-unavailable/service-unavailable.astro'
+import Button from '@components/button/button.astro'
+import Isotipo from '@components/logos/isotipo.astro'
+import ServiceUnavailable from '@components/service-unavailable/service-unavailable.astro'
 import { BUTTON_VARIANTS } from './constants'
 import type { ShowcaseEntry } from './types'
 

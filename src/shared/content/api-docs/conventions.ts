@@ -8,7 +8,7 @@
  * sync when those change.
  */
 /** Public base URL every path in the docs is relative to. */
-export { API_BASE_URL as DOCS_BASE_URL } from '../constants'
+export { API_BASE_URL as DOCS_BASE_URL } from '@shared/content/constants'
 
 /** Shape of every response, with a worked example. */
 export const ENVELOPE_EXAMPLE = {

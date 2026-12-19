@@ -18,7 +18,7 @@ vi.mock('@user/services/queue-next', () => ({
   queueNextService: { forAnime: m.nextAnime, forManga: m.nextManga },
 }))
 
-const { GET: next } = await import('../queue/next')
+const { GET: next } = await import('@/pages/api/user/queue/next')
 const callNext = createUserRouteCaller('/api/user/queue/next')
 const signedOut = { locals: {} }
 

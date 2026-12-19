@@ -10,8 +10,11 @@
 import { isLayerId, sortLayers } from '@player/utils/lyric-timing'
 import { lyricsLayerTags } from '@player/services/language-setting'
 import { LYRICS_PREFS_KEY } from './constants'
-import { DEFAULT_LYRICS_STYLE, normalizeLyricsStyle } from './style'
-import type { LyricsStyle } from './style'
+import {
+  DEFAULT_LYRICS_STYLE,
+  normalizeLyricsStyle,
+  type LyricsStyle,
+} from './style'
 
 /** Storage the preferences are kept in. */
 export type PrefsStorage = Pick<Storage, 'getItem' | 'setItem'> &

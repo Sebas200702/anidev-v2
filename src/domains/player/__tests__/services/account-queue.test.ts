@@ -9,8 +9,8 @@ import {
   fetchAccountQueue,
   flushAccountQueue,
   scheduleAccountQueueSave,
-} from '@player/services/persistence/account-queue'
-import { createSnapshot } from '@player/services/persistence/snapshot'
+  createSnapshot,
+} from '@player/services/persistence'
 import { createQueueState } from '@player/services/queue'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 

@@ -10,9 +10,9 @@ import {
   hookToGlsl,
   isAnime4kPass,
   samplerName,
-} from '../anime4k'
-import type { RenderPlan } from '../pipeline'
-import type { OutputSize, PassId } from '../types'
+} from '@player/filters/anime4k'
+import type { RenderPlan } from '@player/filters/pipeline'
+import type { OutputSize, PassId } from '@player/filters/types'
 import { linkProgram } from './program'
 import { freeTarget, makeTarget, type Target } from './texture'
 

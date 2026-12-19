@@ -7,7 +7,7 @@
  * user presses the cast button. The script comes from `gstatic.com`, already
  * allowed by the CSP `script-src`.
  */
-import { CAST_SDK_TIMEOUT_MS, CAST_SDK_URL } from '../constants'
+import { CAST_SDK_TIMEOUT_MS, CAST_SDK_URL } from '@player/cast/constants'
 import type { CastGlobals } from './sdk-types'
 
 /** Browser pieces the loader needs, replaced in tests. */

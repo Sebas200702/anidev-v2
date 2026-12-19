@@ -184,7 +184,7 @@ const ROWS: Row[] = (
     ],
     [
       'animeMusicCache',
-      '@music/cache/anime-music-cache',
+      '@music/cache/anime-music',
       [5],
       'music:anime:v3:5',
       3600,
@@ -436,9 +436,7 @@ describe('withPeopleCache', () => {
   it.each([{ ttl: 86400 as const }, { ttl: 3600 as const }])(
     'writes the caller key with ttl $ttl and the 30d stale snapshot',
     async ({ ttl }) => {
-      const { withPeopleCache } = await import(
-        '@people/cache/people-cache/cache'
-      )
+      const { withPeopleCache } = await import('@people/cache/people-cache')
       const key = 'people:person:detail:{"id":5}'
 
       await withPeopleCache(key, ttl, async () => 'v')

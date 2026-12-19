@@ -3,12 +3,12 @@
  *
  * @module domains/player/filters/enhancer/service
  */
-import { createFrameLoop } from '../frame-loop'
-import { createFrameMonitor } from '../frame-monitor'
-import { computeOutputSize } from '../output-size'
-import { buildPasses } from '../pipeline'
-import { hasPicture, sourceSize } from '../source'
-import type { FilterSettings } from '../types'
+import { createFrameLoop } from '@player/filters/frame-loop'
+import { createFrameMonitor } from '@player/filters/frame-monitor'
+import { computeOutputSize } from '@player/filters/output-size'
+import { buildPasses } from '@player/filters/pipeline'
+import { hasPicture, sourceSize } from '@player/filters/source'
+import type { FilterSettings } from '@player/filters/types'
 import type { VideoEnhancer, VideoEnhancerOptions } from './types'
 
 export type { VideoEnhancer, VideoEnhancerOptions } from './types'

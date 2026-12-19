@@ -12,7 +12,7 @@ import {
   FIT_LABELS,
   MODE_LABELS,
 } from '@player/components/MangaDockBar/constants'
-import { buildEnhanceViews } from '../views/enhance-views'
+import { buildEnhanceViews } from '@player/components/SettingsAside/views/enhance-views'
 import { ShortcutsSection } from '@player/components/PrefsPanel/OtherSections'
 import {
   IconBook,
@@ -20,7 +20,7 @@ import {
   IconLayoutColumns,
   IconSparkles,
 } from '@tabler/icons-react'
-import type { SettingsTree } from '../types'
+import type { SettingsTree } from '@player/components/SettingsAside/types'
 import { row } from './labels'
 import type { MangaSettingsInput } from './manga-types'
 import {

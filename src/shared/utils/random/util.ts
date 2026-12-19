@@ -60,6 +60,6 @@ export const sampleInOrder = <T>(
   }
   return indexes
     .slice(0, count)
-    .sort((a, b) => a - b)
+    .toSorted((a, b) => a - b)
     .map((index) => pool[index])
 }

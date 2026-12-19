@@ -31,7 +31,7 @@ export function ScrollView() {
       (entries) => {
         const best = entries
           .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0]
+          .toSorted((a, b) => b.intersectionRatio - a.intersectionRatio)[0]
         const index = Number(
           (best?.target as HTMLElement | undefined)?.dataset.index
         )

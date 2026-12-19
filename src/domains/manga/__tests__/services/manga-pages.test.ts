@@ -11,12 +11,12 @@ const envMock = vi.hoisted(() => ({
 vi.mock('@config/env', () => ({ env: envMock.env }))
 
 const repo = vi.hoisted(() => ({ getChapterSources: vi.fn() }))
-vi.mock('../../repositories/manga-chapter', () => ({
+vi.mock('@manga/repositories/manga-chapter', () => ({
   mangaChapterRepository: repo,
 }))
 
 const client = vi.hoisted(() => ({ requestPages: vi.fn() }))
-vi.mock('../../services/manga-provider-client', () => ({
+vi.mock('@manga/services/manga-provider-client', () => ({
   mangaProviderClient: client,
 }))
 
@@ -24,9 +24,9 @@ const health = vi.hoisted(() => ({
   recordMangaSourceFailure: vi.fn(async () => undefined),
   getFailedMangaProviders: vi.fn(async () => new Set<string>()),
 }))
-vi.mock('../../cache/manga-source-health', () => health)
+vi.mock('@manga/cache/manga-source-health', () => health)
 
-const { mangaPagesService } = await import('../../services/manga-pages')
+const { mangaPagesService } = await import('@manga/services/manga-pages')
 
 const chapter = {
   id: 7,

@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest'
 import {
   normalizeSubtitleLanguage,
   resolveSourceLanguageMetadata,
-} from '../languages'
+} from '@streaming/languages'
 
 const expectCode = (raw: string, code: string, label?: string) =>
   expect(normalizeSubtitleLanguage(raw, label)?.code).toBe(code)

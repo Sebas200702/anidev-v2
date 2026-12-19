@@ -5,11 +5,7 @@
  */
 import { db } from '@db/client'
 import { wrapDb } from '@shared/errors/db-errors'
-import {
-  alias,
-  safeAnimeSql,
-  safeMangaSql,
-} from '@people/repositories/shared/sql'
+import { alias, safeAnimeSql, safeMangaSql } from '@people/repositories/shared'
 import type { PersonCreditRow } from '@people/types'
 import { sql } from 'drizzle-orm'
 

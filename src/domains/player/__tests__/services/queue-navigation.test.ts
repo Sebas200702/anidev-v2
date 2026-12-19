@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { currentOf, queueOf, run } from '../helpers/queue'
+import { currentOf, queueOf, run } from '@player/__tests__/helpers/queue'
 
 describe('queue navigation', () => {
   it('next archives the current item and advances', () => {

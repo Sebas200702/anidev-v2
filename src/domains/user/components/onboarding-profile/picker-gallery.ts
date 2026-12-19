@@ -11,11 +11,11 @@
 import type { GalleryGroup } from '@user/mappers/profile-gallery'
 import type { ProfileImageKind } from '@user/utils/profile-image'
 import { toSizedMediaUrl } from '@utils/media-variant'
+import { BADGE, FRAME, NAME, OPTION, ROLE, checkIcon, el } from './picker-dom'
 
 export const GALLERY_ENDPOINT = '/api/profile-gallery'
 
 const HEADING = 'font-heading mb-3.5 text-base leading-snug font-semibold'
-const SVG_NS = 'http://www.w3.org/2000/svg'
 
 const GRID = {
   avatar: 'grid grid-cols-3 gap-x-2.5 gap-y-6 md:grid-cols-5 md:gap-x-4',
@@ -24,44 +24,6 @@ const GRID = {
 
 /** Twice the drawn width, for dense screens. */
 const THUMB_WIDTH = { avatar: 192, banner: 640 } as const
-
-const OPTION =
-  'group/opt focus-visible:outline-focus flex min-w-0 cursor-pointer flex-col items-center gap-1.5 self-start rounded-md text-center focus-visible:outline-2 focus-visible:outline-offset-4'
-const FRAME =
-  'group-hover/opt:shadow-hard group-aria-pressed/opt:ring-brand-500 group-aria-pressed/opt:ring-offset-surface relative block transition-shadow group-aria-pressed/opt:shadow-none! group-aria-pressed/opt:ring-3 group-aria-pressed/opt:ring-offset-3'
-const BADGE =
-  'bg-brand-500 absolute hidden size-7 place-items-center rounded-full text-neutral-950 group-aria-pressed/opt:grid'
-const NAME =
-  'font-heading group-hover/opt:text-focus group-aria-pressed/opt:text-focus line-clamp-2 max-w-full text-sm leading-tight font-bold transition-colors'
-const ROLE =
-  'border-border-strong text-on-surface-muted font-label rounded-editorial border px-1.5 py-0.5 text-[10px] leading-none tracking-[0.14em] uppercase'
-
-const el = <K extends keyof HTMLElementTagNameMap>(
-  tag: K,
-  className: string,
-  text?: string
-) => {
-  const node = document.createElement(tag)
-  node.className = className
-  if (text !== undefined) node.textContent = text
-  return node
-}
-
-const checkIcon = () => {
-  const svg = document.createElementNS(SVG_NS, 'svg')
-  svg.setAttribute('viewBox', '0 0 24 24')
-  svg.setAttribute('fill', 'none')
-  svg.setAttribute('stroke', 'currentColor')
-  svg.setAttribute('stroke-width', '3')
-  svg.setAttribute('stroke-linecap', 'round')
-  svg.setAttribute('stroke-linejoin', 'round')
-  svg.setAttribute('aria-hidden', 'true')
-  svg.setAttribute('class', 'size-4.5')
-  const path = document.createElementNS(SVG_NS, 'path')
-  path.setAttribute('d', 'M5 12l5 5l10 -10')
-  svg.append(path)
-  return svg
-}
 
 interface OptionInput {
   kind: ProfileImageKind

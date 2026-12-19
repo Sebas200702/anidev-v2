@@ -21,8 +21,15 @@ import {
   IconResize,
   IconVolume,
 } from '@tabler/icons-react'
-import { list, option, range, segments, select, toggle } from '../build'
-import type { SettingsPage } from '../types'
+import {
+  list,
+  option,
+  range,
+  segments,
+  select,
+  toggle,
+} from '@settings/catalog/build'
+import type { SettingsPage } from '@settings/catalog/types'
 
 const { mini, floatOnScroll } = DEFAULT_PREFS
 const needsMini = { path: 'player.mini.isEnabled', off: false }

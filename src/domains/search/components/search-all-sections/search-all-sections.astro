@@ -12,9 +12,10 @@
 import { SEARCH_TYPE_LABELS } from '@search/constants'
 import type { CatalogSearchAllGroup } from '@search/schemas'
 import { buildSearchPath } from '@search/utils/search-url'
-import { IconArrowRight, IconSearch } from '@tabler/icons-react'
+import { IconArrowRight, IconSearch } from '@components/icon/icons'
 import { SearchEmpty } from '@search/components/search-empty'
 import { SearchResults, splitResults } from '@search/components/search-results'
+import { Icon } from '@components/icon'
 
 interface Props {
   q: string
@@ -43,19 +44,19 @@ const buildCatalogPath = (type: CatalogSearchAllGroup['type']) =>
       return (
         <section aria-labelledby={`all-${group.type}`} class="flex flex-col gap-3.5">
           <header class="flex items-center gap-3">
-            <h2 id={`all-${group.type}`} class="font-label text-[11px] tracking-[0.2em] text-neutral-400 uppercase">
+            <h2 id={`all-${group.type}`} class="font-label text-11 tracking-[0.2em] text-neutral-400 uppercase">
               {label}
             </h2>
-            <span class="font-label text-[11px] tracking-[0.2em] text-neutral-300">
+            <span class="font-label text-11 tracking-[0.2em] text-neutral-300">
               {String(group.total).padStart(2, '0')}
             </span>
             <span aria-hidden="true" class="h-px flex-1 bg-neutral-800" />
             <a
               href={buildCatalogPath(group.type)}
-              class="font-label text-editorial-ink hover:text-on-surface focus-visible:outline-focus inline-flex items-center gap-1.5 text-[11px] tracking-[0.16em] whitespace-nowrap uppercase focus-visible:outline-2"
+              class="font-label text-editorial-ink hover:text-on-surface focus-visible:outline-focus inline-flex items-center gap-1.5 text-11 tracking-[0.16em] whitespace-nowrap uppercase focus-visible:outline-2"
             >
               All {group.total.toLocaleString('en-US')} {label.toLowerCase()}
-              <IconArrowRight aria-hidden="true" className="size-3.5" />
+              <Icon icon={IconArrowRight} aria-hidden="true" class="size-3.5" />
             </a>
           </header>
           <SearchResults heading={`${label} results for “${q}”`} {...splitResults(group)} canList />
@@ -65,8 +66,8 @@ const buildCatalogPath = (type: CatalogSearchAllGroup['type']) =>
   }
   {
     empty.length > 0 && filled.length > 0 && (
-      <p class="flex items-center gap-3 rounded-editorial border border-dashed border-neutral-800 px-4 py-3.5 text-[13px] text-neutral-300">
-        <IconSearch aria-hidden="true" className="size-4 shrink-0 text-neutral-500" />
+      <p class="flex items-center gap-3 rounded-editorial border border-dashed border-neutral-800 px-4 py-3.5 text-13 text-neutral-300">
+        <Icon icon={IconSearch} aria-hidden="true" class="size-4 shrink-0 text-neutral-500" />
         <span>
           No matches in{' '}
           {empty.map(({ type }, index) => (

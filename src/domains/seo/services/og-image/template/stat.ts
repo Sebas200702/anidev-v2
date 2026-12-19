@@ -7,7 +7,7 @@
  * star before scores) and the note in editorial ink.
  */
 import { OG_COLORS, OG_RADIUS, OG_SHADOW } from '@seo/constants/og-image'
-import type { OgCard, OgStat } from '../types'
+import type { OgCard, OgStat } from '@seo/services/og-image/types'
 import { box, img, type OgElement } from './h'
 import { IconStarFilled, iconUri } from './icons'
 import { mono, monoWidth, plateLabel } from './text'

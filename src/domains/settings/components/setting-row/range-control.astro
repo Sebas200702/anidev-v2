@@ -5,7 +5,7 @@
  * @module domains/settings/components/setting-row/range-control
  */
 import type { RangeControl as Control } from '@settings/catalog'
-import { IconMinus, IconPlus } from '@tabler/icons-react'
+import { IconMinus, IconPlus } from '@components/icon/icons'
 import { STEP_BUTTON } from './constants'
 
 interface Props {
@@ -16,11 +16,12 @@ interface Props {
 const { name, control } = Astro.props
 const { min, max, step, unit } = control
 import '@styles/setting-range.css'
+import { Icon } from '@components/icon'
 ---
 
 <div class="flex w-84 items-center gap-3.5 max-sm:w-full">
   <button type="button" data-setting-step="-1" aria-label="Less" class={STEP_BUTTON}>
-    <IconMinus aria-hidden="true" className="size-4.5" />
+    <Icon icon={IconMinus} aria-hidden="true" class="size-4.5" />
   </button>
   <input
     type="range"
@@ -32,9 +33,9 @@ import '@styles/setting-range.css'
     class="setting-range focus-visible:outline-focus h-11 min-w-0 flex-1 cursor-pointer appearance-none bg-transparent focus-visible:outline-2 disabled:cursor-not-allowed"
   />
   <button type="button" data-setting-step="1" aria-label="More" class={STEP_BUTTON}>
-    <IconPlus aria-hidden="true" className="size-4.5" />
+    <Icon icon={IconPlus} aria-hidden="true" class="size-4.5" />
   </button>
   <output
     data-unit={unit}
-    class="font-label w-15 shrink-0 text-right text-[15px] whitespace-nowrap tabular-nums"></output>
+    class="font-label w-15 shrink-0 text-right text-15 whitespace-nowrap tabular-nums"></output>
 </div>

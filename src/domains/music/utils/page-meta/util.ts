@@ -3,8 +3,10 @@
  *
  * @module domains/music/utils/page-meta/util
  */
-import { buildArtistTabHref } from '@music/utils/artist-page-tab'
-import type { ArtistTab } from '@music/utils/artist-page-tab'
+import {
+  buildArtistTabHref,
+  type ArtistTab,
+} from '@music/utils/artist-page-tab'
 import { buildMetaDescription } from '@seo/utils/meta-description'
 import { buildOgImageUrl } from '@seo/utils/og-image/build-url'
 import { buildSongTitle, type SongTitleInput } from '@seo/utils/page-title'

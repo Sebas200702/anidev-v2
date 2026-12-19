@@ -46,7 +46,7 @@ export const cleanAlignedLines = (
 ): MusicLyricLine[] => {
   const sorted = lines
     .map((line, index) => ({ line, index }))
-    .sort(
+    .toSorted(
       (a, b) => (a.line.timeMs ?? 0) - (b.line.timeMs ?? 0) || a.index - b.index
     )
     .map(({ line }) => line)

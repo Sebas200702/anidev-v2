@@ -8,6 +8,7 @@
  */
 export * from './cards'
 export * from './catalog'
+export * from './home-trending'
 export * from './indexing'
 export * from './producers'
 export * from './url-facets'

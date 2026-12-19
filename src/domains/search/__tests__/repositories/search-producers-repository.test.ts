@@ -8,11 +8,13 @@ import { InfraError } from '@shared/errors/app-error'
 import type { SQL } from 'drizzle-orm'
 
 vi.mock('@config/env', async () =>
-  (await import('../fixtures/execute-db-mocks')).sqlTestEnvMock()
+  (await import('@search/__tests__/fixtures/execute-db-mocks')).sqlTestEnvMock()
 )
 
 const { execute } = await vi.hoisted(async () =>
-  (await import('../fixtures/execute-db-mocks')).createExecuteHarness()
+  (
+    await import('@search/__tests__/fixtures/execute-db-mocks')
+  ).createExecuteHarness()
 )
 vi.mock('@db/client', () => ({ db: { execute } }))
 

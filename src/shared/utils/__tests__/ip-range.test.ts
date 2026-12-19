@@ -4,7 +4,7 @@
  * @module shared/utils/__tests__/ip-range
  */
 import { describe, expect, it } from 'vitest'
-import { isPrivateAddress } from '../ip-range'
+import { isPrivateAddress } from '@utils/ip-range'
 
 const PRIVATE_IPV4 = [
   '0.0.0.0',

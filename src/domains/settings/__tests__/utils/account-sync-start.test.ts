@@ -11,7 +11,7 @@ import {
   SYNC_MODE_KEY,
   SYNCED_KEY,
 } from '@settings/constants'
-import { installMemoryStorage } from '../support/memory-storage'
+import { installMemoryStorage } from '@settings/__tests__/support/memory-storage'
 
 let storage: Storage
 const fetchMock = vi.fn()

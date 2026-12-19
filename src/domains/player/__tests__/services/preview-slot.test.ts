@@ -7,13 +7,13 @@ import {
   createPreviewSlot,
   clearUnavailablePreviews,
   isPreviewUnavailable,
+  type PreviewState,
 } from '@player/services/preview'
 import { createInitialState } from '@player/stores/use-player-store/initial'
 import { playerStore } from '@player/stores/use-player-store/store'
 import { createStore } from 'zustand/vanilla'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { FakeAudio } from '../helpers/audio'
-import type { PreviewState } from '@player/services/preview'
+import { FakeAudio } from '@player/__tests__/helpers/audio'
 
 let audio: FakeAudio
 let controls: {

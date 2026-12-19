@@ -92,6 +92,12 @@ bun run dev              # http://127.0.0.1:4321
 Env vars are validated eagerly at import (`src/config/env.ts`); a missing/invalid
 required value fails fast.
 
+Developer surfaces on the same server (public, `noindex`):
+[`/docs`](http://127.0.0.1:4321/docs) API reference ·
+[`/design-system`](http://127.0.0.1:4321/design-system) tokens ·
+[`/showcase`](http://127.0.0.1:4321/showcase) component playground (every
+presentational component, driven prop by prop; the URL is the state).
+
 <details>
 <summary><b>Environment variables</b></summary>
 

@@ -9,7 +9,7 @@ import { requireAuthSession } from '@auth/utils'
 import { withZodValidation } from '@http/with-validation'
 import { setPartyRoleRequestSchema } from '@party/schemas'
 import { partyRoomService } from '@party/services/room'
-import { withNoContent } from '../../_no-content'
+import { withNoContent } from '@/pages/api/party-rooms/_no-content'
 
 export const PATCH: APIRoute = withZodValidation(setPartyRoleRequestSchema)(
   withNoContent(

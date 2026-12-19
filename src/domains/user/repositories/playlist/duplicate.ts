@@ -9,7 +9,10 @@ import { and, eq, inArray, or, sql } from 'drizzle-orm'
 import { PLAYLIST_NAME_MAX_LENGTH } from '@user/constants'
 import { wrapDb } from '@shared/errors/db-errors'
 import { lockUserPlaylists, SHARED_VISIBILITIES } from './helpers'
-import type { DuplicateParams, DuplicateResult } from './types'
+import type {
+  DuplicateParams,
+  DuplicateResult,
+} from '@user/types/playlist-repository-types'
 
 export const playlistDuplicateRepository = {
   /**

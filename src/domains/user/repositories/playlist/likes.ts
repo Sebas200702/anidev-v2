@@ -8,7 +8,7 @@ import { playlist } from '@db/schemas/playlist'
 import { playlistLike } from '@db/schemas/playlist-like'
 import { and, eq, sql } from 'drizzle-orm'
 import { wrapDb } from '@shared/errors/db-errors'
-import type { LikeResult } from './types'
+import type { LikeResult } from '@user/types/playlist-repository-types'
 
 export const playlistLikesRepository = {
   /**

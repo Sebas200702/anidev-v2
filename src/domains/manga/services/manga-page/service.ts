@@ -5,10 +5,14 @@
  */
 import { animeRelatedService } from '@anime/services/anime-related'
 import type { StaleResult } from '@lib/cache/cache-store-types'
-import { mangaRelatedCache } from '@manga/cache/manga-detail'
-import type { MangaRelatedSection } from '@manga/cache/manga-detail'
-import { mapMangaGallery } from '@manga/mappers/manga-gallery'
-import type { MangaGalleryItem } from '@manga/mappers/manga-gallery'
+import {
+  mangaRelatedCache,
+  type MangaRelatedSection,
+} from '@manga/cache/manga-detail'
+import {
+  mapMangaGallery,
+  type MangaGalleryItem,
+} from '@manga/mappers/manga-gallery'
 import { classifyMangaRelations } from '@manga/mappers/manga-related'
 import { mapMangaCharacters, mapMangaStaff } from '@manga/mappers/manga-page'
 import { mangaCatalogRepository } from '@manga/repositories/manga-catalog'

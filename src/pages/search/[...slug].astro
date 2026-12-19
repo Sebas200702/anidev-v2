@@ -29,6 +29,7 @@ import {
   SearchToolbar,
   SearchTopResult,
 } from '@search/components'
+import { buildSearchPageView } from '@search/components/search-header'
 import { splitResults } from '@search/components/search-results'
 import { buildTopResultView } from '@search/components/search-top-result'
 import { SEARCH_PAGE_SIZE, SEARCH_TYPE_LABELS } from '@search/constants'
@@ -39,8 +40,6 @@ import {
   searchPageService,
 } from '@search/services/search-page'
 import { getSearchIndexing } from '@search/policies/search-indexing'
-import { buildSearchChips } from '@search/utils/search-links'
-import { buildSearchMetadata, buildSearchSummary } from '@search/utils/search-metadata'
 import {
   buildSearchPath,
   legacyQueryToSearchState,
@@ -104,23 +103,8 @@ const runs = state && !hasInfraError ? await recordSearchExecution({ state, tota
 const indexing = !state ? { shouldIndex: true } : hasInfraError ? { shouldIndex: false } : getSearchIndexing({ state, total, runs })
 if (hasInfraError) Astro.response.status = 503
 
-// Phones list anime, manga and music as rows, without the top card
-// (mockup); the toolbar switches them between grid and list.
-const canList = state?.type === 'anime' || state?.type === 'manga' || state?.type === 'music'
-const tabCounts = all
-  ? { all: total, ...Object.fromEntries(all.groups.map(({ type, total }) => [type, total])) }
-  : state && result ? { [state.type]: result.total } : {}
-const chips = state ? buildSearchChips(state, labels) : []
-const meta = state
-  ? buildSearchMetadata(state, { all: chips.map(({ label }) => label) }, total)
-  : { heading: 'Search everything', title: 'Search anime, manga, music and people - AniDev', description: 'Search and filter every AniDev catalog: anime, manga, music, characters, artists, staff, studios and magazines.' }
-const pageCount = Math.max(1, Math.ceil((result?.total ?? 0) / SEARCH_PAGE_SIZE))
-const eyebrow = state && state.type !== 'all' ? `Search / ${SEARCH_TYPE_LABELS[state.type]}` : state ? 'Search / All catalogs' : 'Search'
-const records = landing?.counts.reduce((sum, { total }) => sum + (total ?? 0), 0) ?? 0
-const summary = landing ? `${records.toLocaleString('en-US')} records · ${landing.counts.length} catalogs · type 3 letters to start` : state ? buildSearchSummary({ total, page: state.page, pageCount, chips, catalogs: all ? all.groups.length : undefined }) : undefined
-const buildPagePath = (target: number): string | undefined => (state ? buildSearchPath({ ...state, page: target }) : undefined)
-const prevUrl = state && state.page > 1 ? buildPagePath(state.page - 1) : undefined
-const nextUrl = state && result && state.page < pageCount ? buildPagePath(state.page + 1) : undefined
+const { canList, tabCounts, chips, pageCount, meta, eyebrow, summary, prevUrl, nextUrl } =
+  buildSearchPageView({ state, landing, all, result, labels, total })
 const featured = catalog?.ok ? catalog.featured : all?.featured
 const topView = featured && buildTopResultView(featured, state?.type === 'all' ? 'Top match' : state?.q ? '#1 result' : 'Top of this list', `${SEARCH_TYPE_LABELS[featured.type]} · ${state?.q ? 'best match' : 'leads these filters'}`)
 ---

@@ -10,7 +10,7 @@ import {
   observePreviewTarget,
 } from '@player/services/preview'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { FakeAudio } from '../helpers/audio'
+import { FakeAudio } from '@player/__tests__/helpers/audio'
 
 const discard = vi.fn()
 let created: FakeAudio[]

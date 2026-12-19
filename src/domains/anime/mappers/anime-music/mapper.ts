@@ -10,7 +10,7 @@ import type {
 } from '@music/types/music-db-types'
 import type { AnimeMusic } from '@anime/types'
 import { buildMediaUrl } from '@media/mappers/media-url'
-import { config } from '@/config'
+import { config } from '@config'
 import { buildCatalogHref } from '@utils/entity-route/catalog-href'
 import { MUSIC_COVER_WIDTH } from '@music/constants'
 

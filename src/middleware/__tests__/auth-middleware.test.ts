@@ -53,7 +53,7 @@ vi.mock('@utils/logger-util', () => ({
 }))
 
 import { resetMemoryRateLimiter } from '@middleware/rate-limit'
-import { onRequest } from '../auth-middleware'
+import { onRequest } from '@middleware/auth-middleware'
 
 type Middleware = (ctx: unknown, next: () => unknown) => Promise<unknown>
 

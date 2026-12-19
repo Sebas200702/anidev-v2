@@ -30,7 +30,7 @@ export function EnhanceReadout({ stats }: Readonly<EnhanceReadoutProps>) {
       aria-hidden="true"
       className="bg-surface/90 rounded-editorial pointer-events-none px-2.5 py-2"
     >
-      <dl className="font-label grid grid-cols-[auto_auto] gap-x-3 gap-y-0.5 text-[11px] tracking-[0.08em] tabular-nums">
+      <dl className="font-label grid grid-cols-[auto_auto] gap-x-3 gap-y-0.5 text-11 tracking-[0.08em] tabular-nums">
         {rows.map(([label, value]) => (
           <div key={label} className="contents">
             <dt className="text-neutral-400 uppercase">{label}</dt>

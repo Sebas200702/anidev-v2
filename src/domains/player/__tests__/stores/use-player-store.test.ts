@@ -7,8 +7,8 @@ import {
 import { writePrefs, writeQueueSnapshot } from '@player/services/persistence'
 import { createPlayerStore } from '@player/stores/use-player-store/store'
 import { startPlayerPersistence } from '@player/stores/use-player-store/persist'
-import { queueOf } from '../helpers/queue'
-import { stubWebStorageEachTest } from '../helpers/storage'
+import { queueOf } from '@player/__tests__/helpers/queue'
+import { stubWebStorageEachTest } from '@player/__tests__/helpers/storage'
 
 describe('player store', () => {
   stubWebStorageEachTest()

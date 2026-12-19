@@ -11,7 +11,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { h } from '@/test-utils/db-queue-env'
 import { resetDbQueueEachTest } from '@/test-utils/db-queue-harness'
 
-await vi.hoisted(() => import('../helpers/playlist-owner-env'))
+await vi.hoisted(() => import('@user/__tests__/helpers/playlist-owner-env'))
 const { results, builders, db } = h
 
 const { playlistOwnerRepository: repo } = await import(

@@ -19,7 +19,7 @@ import { buildAnimeFeatureView } from '@anime/utils/anime-feature-view'
 import { SectionHeading } from '@components/section-heading'
 import Picture from '@components/picture/picture.astro'
 import { mediaWidthsUpTo, toLqipUrl } from '@utils/media-variant'
-import { IconBookmark, IconCalendar, IconDeviceTv, IconStarFilled, IconUsers } from '@tabler/icons-react'
+import { IconBookmark, IconCalendar, IconDeviceTv, IconStarFilled, IconUsers } from '@components/icon/icons'
 import { FEATURE_BANNER_HEADING } from './constants'
 import type { AnimeFeatureBannerProps as Props } from './types'
 
@@ -48,7 +48,7 @@ const facts = [
     </div>
     <div class="relative grid content-center gap-3 p-5 md:py-7 md:pr-8 md:pl-3">
       <span aria-hidden="true" class="absolute inset-y-0 -left-2.25 hidden w-4.5 bg-[radial-gradient(circle_at_9px_9px,var(--color-surface)_5px,transparent_5.5px)] bg-size-[18px_18px] bg-repeat-y md:block"></span>
-      <span class="font-label border-border text-on-surface-muted rounded-editorial inline-flex w-fit items-center gap-2 border px-2.5 py-1 text-[11px] tracking-[0.14em] uppercase">
+      <span class="font-label border-border text-on-surface-muted rounded-editorial inline-flex w-fit items-center gap-2 border px-2.5 py-1 text-11 tracking-[0.14em] uppercase">
         <Icon icon={IconBookmark} aria-hidden="true" class="text-brand-300 size-4" />
         <span>Recommended{view.genreLabel && ` · ${view.genreLabel}`}</span>
       </span>

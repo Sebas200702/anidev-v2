@@ -46,7 +46,7 @@ export interface ControlBarProps {
 
 const ICON = { className: 'size-5', strokeWidth: 1.75, 'aria-hidden': true }
 const TIME =
-  'font-label min-w-11 text-[13px] tracking-[0.06em] tabular-nums max-sm:min-w-0 max-sm:text-[11px]'
+  'font-label min-w-11 text-13 tracking-[0.06em] tabular-nums max-sm:min-w-0 max-sm:text-11'
 
 export function ControlBar(props: Readonly<ControlBarProps>) {
   return (

@@ -3,9 +3,10 @@
  *
  * @module domains/user/components/onboarding-profile/picker
  */
+import { setPictureSource } from '@components/picture/client'
 import type { ProfileImageKind } from '@user/utils/profile-image'
 import { isUploadable } from './helpers'
-import { fetchGallery, renderGallery } from './picker-gallery'
+import { createGalleryLoader } from './gallery-loader'
 import type { ImagePick } from './types'
 
 const UPLOAD_KEY = 'upload'
@@ -43,7 +44,6 @@ export const createPicker = ({
   ]
   const list = find('list')
   const lazyKind = list?.dataset.pickerLazy as ProfileImageKind | undefined
-  let gallery: Promise<void> | undefined
   const preview = find<HTMLImageElement>('current')
   let draft: ImagePick | undefined
   let objectUrl: string | undefined
@@ -63,7 +63,7 @@ export const createPicker = ({
     for (const item of options) {
       item.setAttribute('aria-pressed', String(item === option))
     }
-    if (preview) preview.src = pick.thumb ?? pick.src
+    if (preview) setPictureSource(preview, pick.thumb ?? pick.src)
     setText('name', option?.dataset.name ?? 'Your current image')
     setText('from', option?.dataset.from)
     setText('error')
@@ -99,7 +99,7 @@ export const createPicker = ({
     const option = select({ file, src: objectUrl })
     option?.setAttribute('data-src', objectUrl)
     const image = option?.querySelector('img')
-    if (image) image.src = objectUrl
+    if (image) setPictureSource(image, objectUrl)
     list?.scrollTo({ top: 0 })
   }
 
@@ -122,23 +122,9 @@ export const createPicker = ({
     { signal }
   )
 
-  /** Builds the options the first time the picker opens; retries after a failure. */
-  const loadGallery = () => {
-    if (!lazyKind || !list) return
-    gallery ??= (async () => {
-      list.setAttribute('aria-busy', 'true')
-      try {
-        list.append(renderGallery(lazyKind, await fetchGallery()))
-        delete list.dataset.pickerLazy
-      } catch {
-        setText('error', GALLERY_FAILED)
-      } finally {
-        gallery = undefined
-        list.removeAttribute('aria-busy')
-      }
-    })()
-    return gallery
-  }
+  const loadGallery = createGalleryLoader(list, lazyKind, () =>
+    setText('error', GALLERY_FAILED)
+  )
 
   return {
     open: (current) => {

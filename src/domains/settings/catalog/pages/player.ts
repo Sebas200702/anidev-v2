@@ -18,8 +18,15 @@ import {
   IconStack2,
   IconZzz,
 } from '@tabler/icons-react'
-import { list, option, range, segments, select, toggle } from '../build'
-import type { SettingsPage } from '../types'
+import {
+  list,
+  option,
+  range,
+  segments,
+  select,
+  toggle,
+} from '@settings/catalog/build'
+import type { SettingsPage } from '@settings/catalog/types'
 
 const { queue } = DEFAULT_PREFS
 

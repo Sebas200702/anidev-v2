@@ -127,6 +127,7 @@ describe('applyHtmlCache', () => {
     '/music/1/gurenge',
     '/artist/1/nana-mizuki',
     '/partials/anime/1/naruto/characters',
+    '/partials/home/dossier/manga',
     '/search',
     '/search/anime',
   ])('caches the catalog path %s', (pathname) => {

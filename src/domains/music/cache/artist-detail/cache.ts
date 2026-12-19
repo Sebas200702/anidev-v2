@@ -8,7 +8,7 @@ import { CacheKeyPrefix, CacheTtl } from '@lib/cache/config'
 import { defineCache } from '@lib/cache/define-cache'
 import { stableStringify } from '@lib/cache/stable-stringify'
 import { CACHE_VERSIONS } from '@lib/cache/versions'
-import type { ArtistAnimePage } from '@music/services/artist-detail/types'
+import type { ArtistAnimePage } from '@music/services/artist-detail'
 import type { ArtistDetail } from '@music/types'
 
 /** Builds an artist cache key, e.g. `music:artist-detail:detail:4214`. */

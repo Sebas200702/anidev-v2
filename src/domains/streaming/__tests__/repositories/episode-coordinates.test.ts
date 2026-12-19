@@ -14,7 +14,7 @@ import {
 await vi.hoisted(() => import('@/test-utils/select-db-env'))
 
 const { episodeCoordinatesRepository } = await import(
-  '../../repositories/episode-coordinates'
+  '@streaming/repositories/episode-coordinates'
 )
 
 beforeEach(() => {

@@ -7,8 +7,8 @@
  * body makes the translation throw. Texture reads are shared first, see
  * `hoistTaps`.
  */
-import { hoistTaps } from '../taps'
-import type { HookPass } from '../types'
+import { hoistTaps } from '@player/filters/anime4k/taps'
+import type { HookPass } from '@player/filters/anime4k/types'
 
 const HEADER = `
 struct VOut {

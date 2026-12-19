@@ -12,14 +12,14 @@
  * its container is at least `3xl` wide (art · facts · number and actions),
  * stacked below — a container query, so a filter sidebar narrows it too.
  */
-import Picture from '@components/picture/picture.astro'
 import { getFactIcon } from './fact-icons'
 import { StatusChip } from '@components/status-chip'
-import { toLargeMediaUrl, toLqipUrl } from '@utils/media-variant'
-import { IconArrowRight, IconStarFilled } from '@tabler/icons-react'
+import { IconArrowRight, IconStarFilled } from '@components/icon/icons'
+import TopResultBackdrop from './top-result-backdrop.astro'
 import TopResultContext from './top-result-context.astro'
 import TopResultMedia from './top-result-media.astro'
 import type { TopResultView } from './types'
+import { Icon } from '@components/icon'
 
 interface Props {
   view: TopResultView
@@ -27,7 +27,7 @@ interface Props {
 
 const { view } = Astro.props as Props
 const [primary, ...secondary] = view.actions
-const eyebrow = 'font-label text-[10px] tracking-[0.16em] uppercase'
+const eyebrow = 'font-label text-10 tracking-[0.16em] uppercase'
 ---
 
 <div class="@container">
@@ -35,30 +35,7 @@ const eyebrow = 'font-label text-[10px] tracking-[0.16em] uppercase'
   aria-label={`${view.label}: ${view.title}`}
   class="border-border-strong relative isolate grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 overflow-hidden rounded-editorial border @3xl:grid-cols-[200px_minmax(0,1fr)_220px] @3xl:gap-x-0"
 >
-  <div aria-hidden="true" class="absolute inset-0 -z-30 isolate opacity-(--art-wash)">
-  {
-    view.backdropUrl && (
-      <div aria-hidden="true" class="absolute inset-0 scale-125 blur-md brightness-70 contrast-135 grayscale">
-        <Picture
-          imageUrl={toLargeMediaUrl(view.backdropUrl)}
-          smallImageUrl={toLqipUrl(view.backdropUrl)}
-          alt=""
-          imageStyles="size-full [&_img]:object-[center_25%]"
-        />
-      </div>
-    )
-  }
-  <span aria-hidden="true" class="bg-brand-600 absolute inset-0 mix-blend-multiply"></span>
-  <span aria-hidden="true" class="bg-brand-700/45 absolute inset-0 mix-blend-color"></span>
-  </div>
-  <span
-    aria-hidden="true"
-    class="absolute inset-0 -z-20 bg-[radial-gradient(var(--color-brand-950)_1px,transparent_1.6px)] bg-size-[5px_5px] opacity-55"
-  ></span>
-  <span
-    aria-hidden="true"
-    class="from-brand-950/40 via-brand-950/85 to-brand-950/95 absolute inset-0 -z-10 bg-linear-to-r via-40%"
-  ></span>
+  <TopResultBackdrop backdropUrl={view.backdropUrl} />
 
   <div class="flex items-start justify-center p-4 @3xl:items-center @3xl:p-6">
     <TopResultMedia view={view} />
@@ -70,9 +47,9 @@ const eyebrow = 'font-label text-[10px] tracking-[0.16em] uppercase'
       <span class:list={[eyebrow, 'text-on-surface-subtle']}>· {view.why}</span>
     </p>
     <div class="flex min-w-0 flex-col gap-1">
-      <h2 class="font-label text-on-surface flex flex-wrap items-center gap-2 text-lg leading-tight uppercase @3xl:text-[22px]">
-        {view.badge && <span class="bg-editorial-accent font-label rounded-editorial text-on-brand px-1.5 py-0.5 text-[11px]">{view.badge}</span>}
-        {view.tag && <span class="border-border-strong text-on-surface-muted font-label rounded-editorial border px-1.5 py-0.5 text-[10px] tracking-[0.14em] uppercase">{view.tag}</span>}
+      <h2 class="font-label text-on-surface flex flex-wrap items-center gap-2 text-lg leading-tight uppercase @3xl:text-22">
+        {view.badge && <span class="bg-editorial-accent font-label rounded-editorial text-on-brand px-1.5 py-0.5 text-11">{view.badge}</span>}
+        {view.tag && <span class="border-border-strong text-on-surface-muted font-label rounded-editorial border px-1.5 py-0.5 text-10 tracking-[0.14em] uppercase">{view.tag}</span>}
         <a
           href={view.href}
           data-title-en={view.titleEnglish || undefined}
@@ -92,7 +69,7 @@ const eyebrow = 'font-label text-[10px] tracking-[0.16em] uppercase'
             return (
             <div class="min-w-0">
               <dt class:list={[eyebrow, 'text-on-surface-subtle flex items-center gap-1.5']}>
-                {FactIcon && <FactIcon aria-hidden="true" className="text-editorial-ink size-3.5 shrink-0" strokeWidth={1.75} />}
+                {FactIcon && <Icon icon={FactIcon} aria-hidden="true" class="text-editorial-ink size-3.5 shrink-0" strokeWidth={1.75} />}
                 {label}
               </dt>
               <dd class="font-heading text-on-surface truncate text-sm font-semibold">{value}</dd>
@@ -108,7 +85,7 @@ const eyebrow = 'font-label text-[10px] tracking-[0.16em] uppercase'
       view.tags.length > 0 && (
         <ul class="hidden flex-wrap gap-1.5 @3xl:flex">
           {view.tags.slice(0, 5).map((tag) => (
-            <li class="border-border-strong text-on-surface-muted font-label rounded-editorial border px-1.5 py-0.5 text-[10px] tracking-[0.14em] uppercase">{tag}</li>
+            <li class="border-border-strong text-on-surface-muted font-label rounded-editorial border px-1.5 py-0.5 text-10 tracking-[0.14em] uppercase">{tag}</li>
           ))}
         </ul>
       )
@@ -122,7 +99,7 @@ const eyebrow = 'font-label text-[10px] tracking-[0.16em] uppercase'
         view.metric && (
           <>
             <span class="font-heading text-on-surface flex items-center gap-1.5 text-3xl leading-none font-bold drop-shadow-md @3xl:text-4xl">
-              {view.metric.isScore && <IconStarFilled className="text-editorial-ink size-6" aria-hidden="true" />}
+              {view.metric.isScore && <Icon icon={IconStarFilled} class="text-editorial-ink size-6" aria-hidden="true" />}
               {view.metric.value}
             </span>
             {view.metric.label && <span class:list={[eyebrow, 'text-editorial-ink']}>{view.metric.label}</span>}
@@ -133,15 +110,15 @@ const eyebrow = 'font-label text-[10px] tracking-[0.16em] uppercase'
     </div>
     <div class="flex flex-col gap-2">
       {primary && (
-        <a href={primary.href} class="button-primary h-11 justify-between! py-0! pr-2! pl-4! text-[11px]! font-bold tracking-[0.16em]!">
+        <a href={primary.href} class="button-primary h-11 justify-between! py-0! pr-2! pl-4! text-11! font-bold tracking-[0.16em]!">
           {primary.label}
           <span aria-hidden="true" class="rounded-editorial grid size-7 place-items-center bg-neutral-50/18 text-sm">↵</span>
         </a>
       )}
       {secondary.map(({ label, href }) => (
-        <a href={href} class="button-secondary h-10 justify-between! py-0! pr-3.5! pl-4! text-[11px]! font-bold tracking-[0.16em]!">
+        <a href={href} class="button-secondary h-10 justify-between! py-0! pr-3.5! pl-4! text-11! font-bold tracking-[0.16em]!">
           {label}
-          <IconArrowRight aria-hidden="true" className="text-editorial-ink size-3.5" />
+          <Icon icon={IconArrowRight} aria-hidden="true" class="text-editorial-ink size-3.5" />
         </a>
       ))}
     </div>

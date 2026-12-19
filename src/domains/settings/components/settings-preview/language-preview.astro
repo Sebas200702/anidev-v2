@@ -5,17 +5,14 @@
  *
  * @module domains/settings/components/settings-preview/language-preview
  */
-import {
-  IconBadgeHd,
-  IconMaximize,
-  IconPlayerPauseFilled,
-  IconVolume,
-} from '@tabler/icons-react'
+import { Icon } from '@components/icon'
+import { IconBadgeHd, IconMaximize, IconPlayerPauseFilled, IconVolume } from '@components/icon/icons'
 import { PREVIEW_ART } from './constants'
+import Picture from '@components/picture/picture.astro'
 ---
 
 <div class="on-media absolute inset-0">
-  <img src={PREVIEW_ART.closeUp} alt="" class="size-full object-cover" />
+  <Picture imageUrl={PREVIEW_ART.closeUp} alt="" imageStyles="size-full" />
   <div class="from-scrim/80 to-scrim/85 absolute inset-0 bg-linear-to-b via-transparent via-40%"></div>
   <div class="absolute inset-x-5 top-5 flex items-start justify-between gap-5 md:inset-x-7">
     <div>
@@ -23,20 +20,20 @@ import { PREVIEW_ART } from './constants'
       <p class="text-on-surface-muted mt-1" data-preview-audio></p>
     </div>
     <p class="font-label flex items-center gap-2 text-sm">
-      <IconBadgeHd aria-hidden="true" className="size-5" />
+      <Icon icon={IconBadgeHd} aria-hidden="true" class="size-5" />
       <span data-preview-quality></span>
     </p>
   </div>
   <p
     data-preview-sub
-    class="absolute inset-x-5 bottom-16 text-center text-xl font-semibold [text-shadow:0_0_.3em_#000] md:inset-x-7 [[hidden]]:hidden"
+    class="absolute inset-x-5 bottom-16 text-center text-xl font-semibold [text-shadow:0_0_.3em_var(--color-shade)] md:inset-x-7 [[hidden]]:hidden"
   >
     <span class="bg-scrim/80 box-decoration-clone px-2 py-0.5" data-preview-sub-text></span>
   </p>
   <div class="absolute inset-x-5 bottom-5 flex items-center gap-4 md:inset-x-7">
-    <IconPlayerPauseFilled aria-hidden="true" className="size-6" />
+    <Icon icon={IconPlayerPauseFilled} aria-hidden="true" class="size-6" />
     <span class="bg-on-surface/30 h-1.5 flex-1"><i class="bg-brand-500 block h-full w-1/4"></i></span>
-    <IconVolume aria-hidden="true" className="size-6" />
-    <IconMaximize aria-hidden="true" className="size-6" />
+    <Icon icon={IconVolume} aria-hidden="true" class="size-6" />
+    <Icon icon={IconMaximize} aria-hidden="true" class="size-6" />
   </div>
 </div>

@@ -12,14 +12,8 @@
  * <NavIcon name="anime" class="size-4" />
  * ```
  */
-import {
-  IconBook,
-  IconDeviceTv,
-  IconHome,
-  IconMusic,
-  IconSearch,
-  IconUsers,
-} from '@tabler/icons-react'
+import { IconBook, IconDeviceTv, IconHome, IconMusic, IconSearch, IconUsers } from '@components/icon/icons'
+import { Icon } from '@components/icon'
 import type { NavIconName } from './constants'
 
 interface Props {
@@ -39,7 +33,7 @@ const ICONS = {
 } satisfies Record<NavIconName, unknown>
 
 const { name, class: className } = Astro.props
-const Icon = ICONS[name]
+const Glyph = ICONS[name]
 ---
 
-<Icon className={className} strokeWidth={2} aria-hidden="true" />
+<Icon icon={Glyph} class={className} strokeWidth={2} aria-hidden="true" />

@@ -24,7 +24,7 @@ export function FrameNotice({ text, isAccent }: Readonly<FrameNoticeProps>) {
   const chip = (
     <output
       data-frame-notice
-      className={`font-label bg-surface/60 pointer-events-none absolute top-5 left-5 z-30 inline-flex h-8 items-center rounded-editorial border-2 border-dashed px-3 text-[11px] tracking-[0.16em] uppercase max-sm:top-3 max-sm:left-3 ${isAccent ? 'border-brand-300 text-editorial-ink' : 'border-neutral-400 text-neutral-50'}`}
+      className={`font-label bg-surface/60 pointer-events-none absolute top-5 left-5 z-30 inline-flex h-8 items-center rounded-editorial border-2 border-dashed px-3 text-11 tracking-[0.16em] uppercase max-sm:top-3 max-sm:left-3 ${isAccent ? 'border-brand-300 text-editorial-ink' : 'border-neutral-400 text-neutral-50'}`}
     >
       {text}
     </output>

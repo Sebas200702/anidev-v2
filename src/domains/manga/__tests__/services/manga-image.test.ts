@@ -12,7 +12,7 @@ const envMock = vi.hoisted(() => ({
   } as Record<string, string>,
 }))
 vi.mock('@config/env', () => ({ env: envMock.env }))
-vi.mock('../../services/manga-image/constants', async (original) => ({
+vi.mock('@manga/services/manga-image/constants', async (original) => ({
   ...(await original<object>()),
   MANGA_IMAGE_RETRY_DELAY_MS: 0,
 }))
@@ -21,16 +21,18 @@ const cache = vi.hoisted(() => ({
   getCachedMangaImage: vi.fn(),
   cacheMangaImage: vi.fn(async () => undefined),
 }))
-vi.mock('../../cache/manga-image-cache', () => cache)
+vi.mock('@manga/cache/manga-image-cache', () => cache)
 
 const optimizer = vi.hoisted(() => ({ optimizeImageBuffer: vi.fn() }))
 vi.mock('@media/utils/image/optimize-util', () => optimizer)
 
 const upstream = vi.hoisted(() => ({ fetchUpstreamStream: vi.fn() }))
-vi.mock('../../../streaming/services/upstream-fetch', () => upstream)
+vi.mock('@streaming/services/upstream-fetch', () => upstream)
 
-const { mintMangaImageToken } = await import('../../services/manga-image-token')
-const { mangaImageService } = await import('../../services/manga-image')
+const { mintMangaImageToken } = await import(
+  '@manga/services/manga-image-token'
+)
+const { mangaImageService } = await import('@manga/services/manga-image')
 
 const imageResponse = (type: string | null = 'image/webp') =>
   new Response(
@@ -170,7 +172,7 @@ describe('mangaImageService.fetchImage', () => {
   })
 
   it('does not retry a verdict that will not change, such as a 403', async () => {
-    const { streamUpstreamError } = await import('../../../streaming/errors')
+    const { streamUpstreamError } = await import('@streaming/errors')
     upstream.fetchUpstreamStream.mockRejectedValue(
       streamUpstreamError({ status: 403 })
     )
@@ -184,7 +186,7 @@ describe('mangaImageService.fetchImage', () => {
   })
 
   it('retries a throttled 429 and serves the image once it clears', async () => {
-    const { streamUpstreamError } = await import('../../../streaming/errors')
+    const { streamUpstreamError } = await import('@streaming/errors')
     upstream.fetchUpstreamStream
       .mockRejectedValueOnce(streamUpstreamError({ status: 429 }))
       .mockRejectedValueOnce(streamUpstreamError({ status: 404 }))
@@ -198,7 +200,7 @@ describe('mangaImageService.fetchImage', () => {
   })
 
   it('keeps retrying direct and never leaves through a proxy', async () => {
-    const { streamUpstreamError } = await import('../../../streaming/errors')
+    const { streamUpstreamError } = await import('@streaming/errors')
     upstream.fetchUpstreamStream.mockRejectedValue(
       streamUpstreamError({ status: 404 })
     )

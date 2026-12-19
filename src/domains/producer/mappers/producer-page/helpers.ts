@@ -5,7 +5,7 @@
  */
 import type { EntityBar } from '@components/entity-page'
 import { normalizeStatus } from '@utils/status'
-import type { ProducerNameRow } from '@producer/repositories/producer-names'
+import type { ProducerNameRow } from '@producer/types'
 import { MAGAZINE_STATUS_ORDER } from '@producer/constants'
 import type {
   ProducerNames,

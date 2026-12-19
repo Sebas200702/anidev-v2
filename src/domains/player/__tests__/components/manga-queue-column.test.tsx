@@ -7,7 +7,7 @@ import { getQueueRows, QueueColumnView } from '@player/components/QueueColumn'
 import { createMangaItem } from '@player/utils/manga-item'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
-import { makeItem, run } from '../helpers/queue'
+import { makeItem, run } from '@player/__tests__/helpers/queue'
 
 const chapter = (number: number) =>
   createMangaItem({

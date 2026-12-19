@@ -3,11 +3,11 @@
  *
  * @module domains/settings/catalog/pages/lyrics
  */
-import { DEFAULT_LAYERS } from '@player/services/lyrics/constants'
 import {
+  DEFAULT_LAYERS,
   DEFAULT_LYRICS_STYLE as STYLE,
   LYRICS_SIZE_RANGE as SIZE,
-} from '@player/services/lyrics/style'
+} from '@player/services/lyrics'
 import {
   IconBackground,
   IconBold,
@@ -28,8 +28,8 @@ import {
   swatch,
   swatches,
   toggle,
-} from '../build'
-import type { Setting, SettingsPage } from '../types'
+} from '@settings/catalog/build'
+import type { Setting, SettingsPage } from '@settings/catalog/types'
 
 const COLORS = swatches(
   swatch('white', 'White', '--color-neutral-50'),

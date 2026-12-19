@@ -10,8 +10,7 @@ import { TapZoneHelp } from '@player/components/MangaReader/TapZoneHelp'
 import { ZoomMinimap } from '@player/components/MangaReader/ZoomMinimap'
 import { usePan } from '@player/components/MangaReader/use-pan'
 import { act, useEffect } from 'react'
-import { createRoot } from 'react-dom/client'
-import type { Root } from 'react-dom/client'
+import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 let root: Root

@@ -3,6 +3,7 @@
  *
  * @module domains/user/components/onboarding-favorites/tray
  */
+import { setPictureSource } from '@components/picture/client'
 import { TRAY_SLOTS } from './constants'
 import { describeCount, groupKeys } from './helpers'
 import type { PickedItem } from './types'
@@ -15,8 +16,8 @@ const drawSlot = (slot: HTMLElement, item: PickedItem | undefined) => {
     .querySelector('[data-tray-remove]')
     ?.setAttribute('aria-label', `Remove ${item.title}`)
   const image = slot.querySelector('img')
-  if (image?.getAttribute('src') !== item.imageUrl) {
-    image?.setAttribute('src', item.imageUrl)
+  if (image && image.getAttribute('src') !== item.imageUrl) {
+    setPictureSource(image, item.imageUrl)
   }
 }
 

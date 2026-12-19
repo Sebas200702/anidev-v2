@@ -22,7 +22,7 @@ import {
   loadClientShell,
   readCachedShell,
   storeAnonymousShell,
-} from '../client-session/storage'
+} from '@utils/client-session/storage'
 
 const ENDPOINT = '/api/auth/anonymous'
 /** Quiet period after a refused or failed creation. */

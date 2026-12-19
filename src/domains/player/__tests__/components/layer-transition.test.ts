@@ -4,7 +4,7 @@ import {
   FADE_OUT_MS,
   LEAVE_TIMEOUT_MS,
   type LayerTransitionState,
-} from '../../components/MediaShell/layer-transition'
+} from '@player/components/MediaShell/layer-transition'
 
 describe('layer transition', () => {
   let seen: LayerTransitionState[]

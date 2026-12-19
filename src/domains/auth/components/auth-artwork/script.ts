@@ -10,13 +10,15 @@
 import { createAutoplay } from '@anime/components/anime-carousel/autoplay'
 import { bindPauseSources } from '@anime/components/anime-carousel/pause-sources'
 import { ROTATION_MS } from './constants'
+import { setPictureSource } from '@components/picture/client'
 import { isMotionReduced } from '@utils/reduced-motion'
 
 /** Starts the download of an image that did not load with the page. */
 const loadSlide = (image: HTMLImageElement | undefined) => {
   if (!image?.dataset.src) return
-  if (image.dataset.srcset) image.srcset = image.dataset.srcset
-  image.src = image.dataset.src
+  setPictureSource(image, image.dataset.src, {
+    srcset: image.dataset.srcset,
+  })
   delete image.dataset.src
 }
 

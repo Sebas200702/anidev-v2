@@ -11,7 +11,7 @@ import {
   normalizeLyricsStyle,
 } from '@player/services/lyrics'
 import { describe, expect, it } from 'vitest'
-import { createStorage } from '../helpers/storage'
+import { createStorage } from '@player/__tests__/helpers/storage'
 
 describe('normalizeLyricsStyle', () => {
   it('returns the defaults for junk', () => {

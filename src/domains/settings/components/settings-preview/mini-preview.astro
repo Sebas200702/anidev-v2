@@ -4,8 +4,10 @@
  *
  * @module domains/settings/components/settings-preview/mini-preview
  */
-import { IconPlayerPauseFilled, IconX } from '@tabler/icons-react'
+import { Icon } from '@components/icon'
+import { IconPlayerPauseFilled, IconX } from '@components/icon/icons'
 import { PREVIEW_ART } from './constants'
+import Picture from '@components/picture/picture.astro'
 ---
 
 <div data-preview-screen class="absolute inset-0 p-[5%]" aria-hidden="true">
@@ -20,11 +22,11 @@ import { PREVIEW_ART } from './constants'
     data-preview-mini
     class="bg-surface-overlay border-border-strong shadow-lift absolute right-4 bottom-4 overflow-hidden border-2 transition-[width] [[hidden]]:hidden"
   >
-    <img src={PREVIEW_ART.closeUp} alt="" class="aspect-video w-full object-cover" />
+    <Picture imageUrl={PREVIEW_ART.closeUp} alt="" imageStyles="aspect-video w-full" />
     <div class="flex items-center gap-3 p-2.5">
-      <IconPlayerPauseFilled className="size-5" />
+      <Icon icon={IconPlayerPauseFilled} class="size-5" />
       <span class="bg-border-strong h-1 flex-1"><i class="bg-brand-500 block h-full w-1/3"></i></span>
-      <IconX className="size-5" />
+      <Icon icon={IconX} class="size-5" />
     </div>
   </div>
   <p

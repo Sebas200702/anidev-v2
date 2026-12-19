@@ -3,8 +3,7 @@
  *
  * @module domains/settings/__tests__/catalog/catalog-lookups
  */
-import { findSettingsPage } from '@settings/catalog'
-import type { Setting } from '@settings/catalog'
+import { findSettingsPage, type Setting } from '@settings/catalog'
 import { expect } from 'vitest'
 
 export const rowsOf = (slug: string): Setting[] =>

@@ -8,7 +8,7 @@ import {
   detectLanguage,
   detectScript,
   getLanguageLabel,
-} from '@music/services/lyrics-translation/script'
+} from '@music/services/lyrics-translation'
 
 describe('detectScript', () => {
   it.each([

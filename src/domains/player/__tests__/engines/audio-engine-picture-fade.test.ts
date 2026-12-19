@@ -5,7 +5,10 @@
  * @module domains/player/__tests__/engines/audio-engine-picture-fade
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { createMusicRig, videoItem } from '../helpers/music-engine'
+import {
+  createMusicRig,
+  videoItem,
+} from '@player/__tests__/helpers/music-engine'
 
 beforeEach(() => vi.useFakeTimers())
 afterEach(() => vi.useRealTimers())

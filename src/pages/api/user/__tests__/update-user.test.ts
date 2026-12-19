@@ -35,7 +35,7 @@ vi.mock('@user/cache', () => ({
   userProfileCache: { invalidate: invalidateMock },
 }))
 
-import { PATCH } from '../[userId]'
+import { PATCH } from '@/pages/api/user/[userId]'
 
 const sessionUser = { id: 'session-1' }
 

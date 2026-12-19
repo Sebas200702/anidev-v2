@@ -6,7 +6,7 @@
  * Raw values go through {@link normalizeStatus} first, so MAL (`Currently
  * Airing`) and AniList (`RELEASING`) spellings share one mapping.
  */
-import { type CatalogStatus, normalizeStatus } from '../status'
+import { type CatalogStatus, normalizeStatus } from '@utils/status'
 
 const STATUS_TOKENS: Record<CatalogStatus, string> = {
   airing: 'success',

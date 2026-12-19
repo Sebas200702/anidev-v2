@@ -3,7 +3,7 @@ import {
   buildSourceRef,
   parseSourceRef,
   SOURCE_REF_PATTERN,
-} from '../../source-ref'
+} from '@streaming/source-ref'
 
 describe('source ref', () => {
   it('builds episodeId.provider.audio', () => {

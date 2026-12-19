@@ -6,7 +6,7 @@
  * **Route:** `GET /robots.txt` — public, static per deployment.
  */
 import type { APIRoute } from 'astro'
-import { config } from '@/config'
+import { config } from '@config'
 import { buildRobotsTxt } from '@seo/utils/robots-txt'
 import { seoResponse } from '@seo/utils/seo-response'
 

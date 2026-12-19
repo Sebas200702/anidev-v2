@@ -19,7 +19,7 @@
  */
 import { authRequired } from '@shared/errors/auth-errors'
 import type { User } from '@lib/auth/server'
-import { isRealUser } from '../is-real-user'
+import { isRealUser } from '@auth/utils/is-real-user'
 
 /**
  * Narrows the `App.Locals` shape for auth gates.

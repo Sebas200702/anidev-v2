@@ -4,22 +4,10 @@
  *
  * @module domains/settings/components/security-panel
  */
+import { Icon } from '@components/icon'
 import type { AccountSecurity } from '@auth/services/account-security'
 import { PanelRow } from '@settings/components/panel-row'
-import {
-  IconBrandDiscordFilled,
-  IconBrandGithubFilled,
-  IconBrandGoogleFilled,
-  IconBrandTwitch,
-  IconCircleCheck,
-  IconDeviceDesktop,
-  IconDeviceMobile,
-  IconLink,
-  IconLogout,
-  IconMail,
-  IconMailCheck,
-  IconUnlink,
-} from '@tabler/icons-react'
+import { IconBrandDiscordFilled, IconBrandGithubFilled, IconBrandGoogleFilled, IconBrandTwitch, IconCircleCheck, IconDeviceDesktop, IconDeviceMobile, IconLink, IconLogout, IconMail, IconMailCheck, IconUnlink } from '@components/icon/icons'
 import PasswordForm from './password-form.astro'
 
 interface Props {
@@ -50,13 +38,13 @@ const usedAt = new Intl.DateTimeFormat('en-US', { dateStyle: 'long' })
     {
       isVerified ? (
         <span class={GOOD}>
-          <IconCircleCheck aria-hidden="true" className="size-4.5" />
+          <Icon icon={IconCircleCheck} aria-hidden="true" class="size-4.5" />
           Verified
         </span>
       ) : (
         canVerify && (
           <a href={`/onboarding/verify-email?callbackURL=${RETURN}`} class="button-secondary min-h-11">
-            <IconMailCheck aria-hidden="true" className="size-4.5" />
+            <Icon icon={IconMailCheck} aria-hidden="true" class="size-4.5" />
             Verify
           </a>
         )
@@ -79,13 +67,13 @@ const usedAt = new Intl.DateTimeFormat('en-US', { dateStyle: 'long' })
                 title={canUnlink ? undefined : 'It is your only way to sign in'}
                 class="button-secondary min-h-11"
               >
-                <IconUnlink aria-hidden="true" className="size-4.5" />
+                <Icon icon={IconUnlink} aria-hidden="true" class="size-4.5" />
                 Unlink
               </button>
             ) : (
               <form method="post" action={`/api/auth/link/${id}?callbackURL=${RETURN}`} data-astro-reload>
                 <button type="submit" class="button-secondary min-h-11">
-                  <IconLink aria-hidden="true" className="size-4.5" />
+                  <Icon icon={IconLink} aria-hidden="true" class="size-4.5" />
                   Link
                 </button>
               </form>
@@ -106,12 +94,12 @@ const usedAt = new Intl.DateTimeFormat('en-US', { dateStyle: 'long' })
       >
         {isCurrent ? (
           <span class={GOOD}>
-            <IconCircleCheck aria-hidden="true" className="size-4.5" />
+            <Icon icon={IconCircleCheck} aria-hidden="true" class="size-4.5" />
             Active now
           </span>
         ) : (
           <button type="button" data-security-action={`/api/auth/sessions/${id}`} class="button-secondary min-h-11">
-            <IconLogout aria-hidden="true" className="size-4.5" />
+            <Icon icon={IconLogout} aria-hidden="true" class="size-4.5" />
             Sign out
           </button>
         )}
@@ -121,7 +109,7 @@ const usedAt = new Intl.DateTimeFormat('en-US', { dateStyle: 'long' })
   {
     sessions.length > 2 && (
       <button type="button" data-security-action="/api/auth/sessions" class="button-secondary mt-4 min-h-11">
-        <IconLogout aria-hidden="true" className="size-4.5" />
+        <Icon icon={IconLogout} aria-hidden="true" class="size-4.5" />
         Sign out everywhere else
       </button>
     )

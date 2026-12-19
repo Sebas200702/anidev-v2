@@ -4,8 +4,8 @@
  * @module domains/streaming/__tests__/languages/fallback-labels
  */
 import { describe, expect, it } from 'vitest'
-import { FALLBACK_LABELS } from '../../languages/constants'
-import { getLanguageLabel } from '../../languages'
+import { FALLBACK_LABELS } from '@streaming/languages/constants'
+import { getLanguageLabel } from '@streaming/languages'
 
 const EXPECTED: Record<string, string> = {
   uk: 'Українська',

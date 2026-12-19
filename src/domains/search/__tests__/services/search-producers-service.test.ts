@@ -7,7 +7,7 @@ import { describe, expect, it, vi } from 'vitest'
 import {
   producersQuery,
   resetProducersRepositoryEachTest,
-} from '../fixtures/search-producers-mocks'
+} from '@search/__tests__/fixtures/search-producers-mocks'
 
 vi.mock('@config/env', () => ({
   env: { NODE_ENV: 'test', LOG_LEVEL: 'silent' },
@@ -15,7 +15,7 @@ vi.mock('@config/env', () => ({
 
 const repository = await vi.hoisted(async () =>
   (
-    await import('../fixtures/search-producers-mocks')
+    await import('@search/__tests__/fixtures/search-producers-mocks')
   ).createProducersRepositoryMock()
 )
 const cache = await vi.hoisted(() =>

@@ -6,7 +6,11 @@
 import type { EngineEvent } from '@player/types'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { musicSessionStore } from '@player/engines/audio/session'
-import { createMusicRig, makeReady, videoItem } from '../helpers/music-engine'
+import {
+  createMusicRig,
+  makeReady,
+  videoItem,
+} from '@player/__tests__/helpers/music-engine'
 
 beforeEach(() => vi.useFakeTimers())
 afterEach(() => vi.useRealTimers())

@@ -5,7 +5,8 @@
  *
  * @module domains/user/components/onboarding-profile/profile-preview
  */
-import { IconPencil } from '@tabler/icons-react'
+import { Icon } from '@components/icon'
+import { IconPencil } from '@components/icon/icons'
 import type { ProfileImageKind } from '@user/utils/profile-image'
 import { PANEL_LEFT } from './constants'
 import type { InitialImage } from './types'
@@ -17,6 +18,7 @@ interface Props {
 }
 
 const { images, name, joined } = Astro.props
+import Picture from '@components/picture/picture.astro'
 ---
 
 <div
@@ -27,12 +29,14 @@ const { images, name, joined } = Astro.props
 >
   <div class="fade-out-bottom absolute inset-x-0 top-0 h-59 md:h-64 lg:h-[68%]">
     <div class="lg:fade-in-right absolute inset-0">
-      <img
-        src={images.banner.src}
+      <Picture
+        imageUrl={images.banner.src}
         alt=""
-        data-profile-image="banner"
-        data-key={images.banner.key}
-        class="size-full object-cover object-[50%_35%]"
+        loading="eager"
+        fetchPriority="auto"
+        imageStyles="size-full"
+        fit="object-cover object-[50%_35%]"
+        imgAttrs={{ 'data-profile-image': 'banner', 'data-key': images.banner.key }}
       />
     </div>
   </div>
@@ -41,7 +45,7 @@ const { images, name, joined } = Astro.props
     data-edit-image="banner"
     class="font-label bg-surface/90 rounded-editorial hover:border-on-surface hover:bg-surface-raised focus-visible:outline-focus absolute top-3 right-3 z-1 flex min-h-11 cursor-pointer items-center gap-2 border-2 border-neutral-400 px-4 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 lg:top-8 lg:right-8"
   >
-    <IconPencil aria-hidden="true" className="size-4.5" />
+    <Icon icon={IconPencil} aria-hidden="true" class="size-4.5" />
     Edit banner
   </button>
   <div
@@ -53,15 +57,17 @@ const { images, name, joined } = Astro.props
       aria-label="Edit picture"
       class="group/edit bg-surface border-surface focus-visible:outline-focus relative size-30 shrink-0 cursor-pointer rounded-full border-5 focus-visible:outline-2 focus-visible:outline-offset-2 lg:size-52 lg:border-6"
     >
-      <img
-        src={images.avatar.src}
+      <Picture
+        imageUrl={images.avatar.src}
         alt=""
-        data-profile-image="avatar"
-        data-key={images.avatar.key}
-        class="portrait-crop size-full rounded-full"
+        loading="eager"
+        fetchPriority="auto"
+        imageStyles="size-full rounded-full"
+        fit="portrait-crop"
+        imgAttrs={{ 'data-profile-image': 'avatar', 'data-key': images.avatar.key }}
       />
       <span class="bg-surface group-hover/edit:border-on-surface group-hover/edit:bg-surface-raised absolute -right-1.5 -bottom-1 grid size-11 place-items-center rounded-full border-2 border-neutral-400 transition-colors lg:right-[4%] lg:bottom-[4%] lg:size-12">
-        <IconPencil aria-hidden="true" className="size-5" />
+        <Icon icon={IconPencil} aria-hidden="true" class="size-5" />
       </span>
     </button>
     <div class="min-w-0 pb-5.5 lg:pb-0">

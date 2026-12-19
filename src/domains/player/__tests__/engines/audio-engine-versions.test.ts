@@ -4,7 +4,11 @@
  * @module domains/player/__tests__/engines/audio-engine-versions
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { createMusicRig, makeReady, videoItem } from '../helpers/music-engine'
+import {
+  createMusicRig,
+  makeReady,
+  videoItem,
+} from '@player/__tests__/helpers/music-engine'
 
 beforeEach(() => vi.useFakeTimers())
 afterEach(() => {

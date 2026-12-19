@@ -13,5 +13,6 @@ export {
   CAROUSEL_LOGO_SIZES,
   CAROUSEL_LOGO_WIDTHS,
 } from './consts'
+export { default as HeroPreload } from './hero-preload.astro'
 export { initCarousel } from './script'
 export type { CarouselControls } from './types'

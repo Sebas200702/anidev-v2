@@ -6,7 +6,7 @@ import { createMediaSession } from '@player/services/media-session'
 import { createInitialState } from '@player/stores/use-player-store/initial'
 import { playerStore } from '@player/stores/use-player-store/store'
 import { applyCommand } from '@player/services/queue'
-import { command, makeItem } from '../helpers/queue'
+import { command, makeItem } from '@player/__tests__/helpers/queue'
 import { dispatch } from '@player/commands'
 
 vi.mock('@player/commands', () => ({ dispatch: vi.fn() }))

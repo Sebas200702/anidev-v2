@@ -4,7 +4,7 @@
  * @module domains/streaming/services/streaming/read-text
  */
 import { decodeText } from '@utils/text-encoding'
-import { streamUpstreamError } from '../../errors'
+import { streamUpstreamError } from '@streaming/errors'
 
 /**
  * Buffers an upstream text body under a byte budget.

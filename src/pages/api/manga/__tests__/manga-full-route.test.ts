@@ -24,7 +24,7 @@ vi.mock('@manga/services/manga-full', () => ({
   mangaFullService: { getMangaFullByMalId: getFull },
 }))
 
-const { GET: fullRoute } = await import('../[malId]/full')
+const { GET: fullRoute } = await import('@/pages/api/manga/[malId]/full')
 const { DomainError } = await import('@shared/errors/app-error')
 
 const media = 'http://localhost:4321/media/manga/2/cover/large'

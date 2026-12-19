@@ -4,7 +4,6 @@
  * @module domains/manga/utils/manga-page/helpers
  * @remarks Unknown values (`0`, blanks, `Unknown`) are left out, never printed.
  */
-import { formatAiredRange } from '@anime/components/anime-info-aside/helpers'
 import type {
   EntityInfoRow,
   EntityStat,
@@ -12,48 +11,16 @@ import type {
 } from '@components/entity-page'
 import type { MangaFullDetails } from '@manga/types'
 import { buildNamedEntityHref } from '@utils/entity-route'
-import { getStatusLabel, normalizeStatus } from '@utils/status'
 import { slugify } from '@utils/string'
 import { SERIALIZATION_ROLE } from './constants'
+import {
+  formatCount,
+  formatMangaStatus,
+  formatMangaType,
+  formatPublished,
+} from './format'
 
-const formatCount = (value: number | null | undefined): string =>
-  value && value > 0 ? value.toLocaleString('en-US') : ''
-
-/**
- * Sentence-case label of a work type (`light_novel` becomes `Light novel`).
- *
- * @param type - `manga.type`
- */
-export const formatMangaType = (type: string): string => {
-  const text = type.replaceAll('_', ' ').trim()
-  return text ? text.charAt(0).toUpperCase() + text.slice(1) : ''
-}
-
-/** Sentence-case label of the publication status; empty when unknown. */
-const formatMangaStatus = (status: string): string => {
-  const known = normalizeStatus(status)
-  return known ? getStatusLabel(known) : ''
-}
-
-/**
- * Publication window as `Aug 1989 – present`.
- *
- * @param full - Work with its dates and status
- * @returns The range; `Aug 1989` for a finished work with no known end
- */
-export const formatPublished = ({
-  publishedFrom,
-  publishedTo,
-  status,
-}: Pick<
-  MangaFullDetails,
-  'publishedFrom' | 'publishedTo' | 'status'
->): string => {
-  const range = formatAiredRange(publishedFrom, publishedTo)
-  if (!range?.endsWith(' – ?')) return range ?? ''
-  const isOngoing = normalizeStatus(status) === 'publishing'
-  return isOngoing ? range.replace('?', 'present') : range.slice(0, -4)
-}
+export { formatMangaType, formatPublished } from './format'
 
 /** Kicker of the hero: `Manga · 1989 · Publishing`. */
 export const buildMangaKicker = ({

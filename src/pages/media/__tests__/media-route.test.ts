@@ -50,7 +50,7 @@ vi.mock('@config/env', () => ({
 import { InfraError } from '@shared/errors/app-error'
 import { ErrorCodes } from '@shared/errors/codes'
 import { UpstreamThrottledError } from '@media/errors'
-import { GET } from '../[...path]'
+import { GET } from '@/pages/media/[...path]'
 
 const createContext = (path: string, headers?: Record<string, string>) =>
   ({

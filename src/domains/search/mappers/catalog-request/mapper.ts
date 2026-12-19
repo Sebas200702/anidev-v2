@@ -9,7 +9,7 @@
  * vocabulary arrive already resolved ({@link ResolvedFacets}); closed ones
  * (`op`, `main`, `publishing`) are converted here.
  */
-import type { ResolvedFacets } from '@search/services/search-facets'
+import type { ResolvedFacets } from '@search/types'
 import {
   capitalize,
   compactRecord,
@@ -17,11 +17,9 @@ import {
   joinList,
   listOrUndefined,
   getSingleValue,
+  themeType,
 } from './helpers'
 import type { CatalogPageRequest, CatalogState } from './types'
-
-const themeType = (format: readonly string[]) =>
-  getSingleValue(format)?.toUpperCase() as 'OP' | 'ED' | undefined
 
 /**
  * Builds the service request for one page of a catalog.

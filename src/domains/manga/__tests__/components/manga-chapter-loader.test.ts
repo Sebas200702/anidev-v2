@@ -5,8 +5,8 @@
  * @module domains/manga/__tests__/components/manga-chapter-loader
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { applyPhase } from '../../components/manga-chapter-list/loader'
-import { startPolling } from '../../components/manga-chapter-list/polling'
+import { applyPhase } from '@manga/components/manga-chapter-list/loader'
+import { startPolling } from '@manga/components/manga-chapter-list/polling'
 
 const build = (): HTMLElement => {
   const root = document.createElement('section')

@@ -23,7 +23,7 @@ export interface TrailerLinkPanelViewProps {
 }
 
 const ACTION =
-  'font-label focus-visible:outline-focus inline-flex cursor-pointer items-center justify-center gap-2 rounded-editorial border-2 px-3 py-1.5 text-[11px] tracking-[0.18em] uppercase focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none'
+  'font-label focus-visible:outline-focus inline-flex cursor-pointer items-center justify-center gap-2 rounded-editorial border-2 px-3 py-1.5 text-11 tracking-[0.18em] uppercase focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none'
 
 const getBorder = (status: Feedback['status']) => {
   if (status === 'valid') return 'border-brand-400'
@@ -46,7 +46,7 @@ export function TrailerLinkPanelView(
       }}
     >
       <label
-        className={`bg-surface flex h-11 items-center gap-2 rounded-editorial border-2 px-3 ${getBorder(feedback.status)}`}
+        className={`bg-surface flex h-11 items-center gap-2 rounded-editorial border-2 px-3 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus ${getBorder(feedback.status)}`}
       >
         <IconLink
           aria-hidden="true"
@@ -63,7 +63,7 @@ export function TrailerLinkPanelView(
           aria-invalid={feedback.status === 'invalid'}
           placeholder="Paste a YouTube link…"
           onChange={(event) => props.onChange(event.target.value)}
-          className="min-w-0 flex-1 bg-transparent text-sm text-neutral-50 outline-none placeholder:text-neutral-400"
+          className="min-w-0 flex-1 bg-transparent text-sm text-neutral-50 focus-visible:outline-none placeholder:text-neutral-400"
         />
       </label>
       <TrailerLinkFeedback id={hintId} feedback={feedback} />

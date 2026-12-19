@@ -13,7 +13,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
 
 vi.mock('astro:transitions/client', () => ({ navigate: vi.fn() }))
-import { queueOf } from '../helpers/queue'
+import { queueOf } from '@player/__tests__/helpers/queue'
 
 const noop = vi.fn()
 

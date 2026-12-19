@@ -9,6 +9,7 @@
  * changes (a plain swap under `prefers-reduced-motion`). Without a cover the
  * token gradient of the stage shows instead.
  */
+import { Picture } from '@components/picture/Picture'
 import { useEffect, useState } from 'react'
 import {
   type BackdropLook,
@@ -55,17 +56,19 @@ export function KaraokeBackdrop({
     >
       {[previous, current].map((src) =>
         src ? (
-          <img
+          <Picture
             key={src}
-            src={src}
+            imageUrl={src}
             alt=""
             loading="eager"
-            decoding="async"
+            fetchPriority="auto"
+            optimize={false}
+            placeholder={false}
+            imageStyles="absolute inset-0 size-full"
+            imgStyles={src === current ? 'karaoke-backdrop-img' : ''}
+            imgAttrs={{ 'data-no-blur': true }}
+            imgStyle={styles.image}
             onError={() => setFailed({ key, count: skipped + 1 })}
-            style={styles.image}
-            className={`absolute inset-0 size-full object-cover ${
-              src === current ? 'karaoke-backdrop-img' : ''
-            }`}
           />
         ) : null
       )}

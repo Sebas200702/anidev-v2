@@ -9,15 +9,16 @@
  * panel sits outside the gesture stage so its link stays clickable; it is
  * refreshed with the current image URL by the controller.
  */
-import { IconLoader2, IconPhotoOff } from '@tabler/icons-react'
+import { Icon } from '@components/icon'
+import { IconLoader2, IconPhotoOff } from '@components/icon/icons'
 import { VIEWER_MESSAGES } from './constants'
 ---
 
 <p
   class="font-label text-on-surface-muted pointer-events-none absolute inset-0 hidden items-center justify-center gap-2 text-xs tracking-[0.18em] uppercase group-data-[state=loading]:flex"
 >
-  <IconLoader2
-    className="size-5 animate-spin motion-reduce:animate-none"
+  <Icon icon={IconLoader2}
+    class="size-5 animate-spin motion-reduce:animate-none"
     aria-hidden="true"
   />
   {VIEWER_MESSAGES.loading}
@@ -25,8 +26,8 @@ import { VIEWER_MESSAGES } from './constants'
 <div
   class="border-border-strong bg-surface-raised rounded-editorial shadow-hard-sm absolute top-1/2 left-1/2 hidden w-[min(22rem,calc(100%-2rem))] -translate-1/2 flex-col items-center gap-4 border-2 p-6 text-center group-data-[state=error]:flex"
 >
-  <IconPhotoOff
-    className="text-on-surface-muted size-8"
+  <Icon icon={IconPhotoOff}
+    class="text-on-surface-muted size-8"
     aria-hidden="true"
   />
   <p class="text-sm">{VIEWER_MESSAGES.error}</p>

@@ -4,7 +4,7 @@
  *
  * @module domains/anime/mappers/anime-timeline/story-order
  */
-import type { TimelineStoryEdge } from '@anime/repositories/anime-timeline'
+import type { TimelineStoryEdge } from '@anime/types'
 
 /**
  * Sorts a chain so every prequel comes before its sequels.

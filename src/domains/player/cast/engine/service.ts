@@ -18,8 +18,8 @@ import type {
   MediaEngine,
   MediaItem,
 } from '@player/types'
-import { castController, type CastController } from '../controller'
-import { buildReceiverMedia } from '../receiver'
+import { castController, type CastController } from '@player/cast/controller'
+import { buildReceiverMedia } from '@player/cast/receiver'
 
 const CHANGE_EVENTS: Record<'time' | 'status' | 'ended', EngineEvent> = {
   time: { type: 'timeupdate' },

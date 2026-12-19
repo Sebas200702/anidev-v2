@@ -8,7 +8,7 @@ import { IconKeyboard } from '@tabler/icons-react'
 
 function Key({ children }: Readonly<{ children: string }>) {
   return (
-    <kbd className="font-label grid h-5 min-w-5 place-items-center rounded-editorial border border-neutral-600 bg-surface px-1 text-[10px] text-neutral-200 not-italic">
+    <kbd className="font-label grid h-5 min-w-5 place-items-center rounded-editorial border border-neutral-600 bg-surface px-1 text-10 text-neutral-200 not-italic">
       {children}
     </kbd>
   )
@@ -26,7 +26,7 @@ export interface AsideFooterProps {
 /** Footer of the settings aside. */
 export function AsideFooter(props: Readonly<AsideFooterProps>) {
   return (
-    <footer className="font-label flex items-center gap-4 border-t border-border px-3 py-2 text-[10px] tracking-[0.14em] text-neutral-400 uppercase max-md:hidden pointer-coarse:hidden">
+    <footer className="font-label flex items-center gap-4 border-t border-border px-3 py-2 text-10 tracking-[0.14em] text-neutral-400 uppercase max-md:hidden pointer-coarse:hidden">
       <span className="flex items-center gap-1.5">
         <Key>Esc</Key> close
       </span>

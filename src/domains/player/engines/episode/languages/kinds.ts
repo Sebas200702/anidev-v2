@@ -55,7 +55,7 @@ export const nextKindOptions = (
   }
   return others
     .map((option, index) => ({ option, index }))
-    .sort(
+    .toSorted(
       (a, b) =>
         rank(a.option) - rank(b.option) ||
         Number(b.option.language === exhausted.language) -

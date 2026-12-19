@@ -5,8 +5,10 @@
  */
 import type { AnimeCard } from '@anime/types'
 import type { MangaRelatedWork } from '@manga/mappers/manga-related'
-import { mapMangaListRows } from '@search/mappers/search-result-row'
-import type { SearchResultRow } from '@search/mappers/search-result-row'
+import {
+  mapMangaListRows,
+  type SearchResultRow,
+} from '@search/mappers/search-result-row'
 
 /** Label of an anime card: the work it adapts is the viewed one. */
 const ANIME_RELATION_LABEL = 'Anime'

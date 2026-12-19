@@ -10,7 +10,7 @@ import {
   pruneJsonLd,
   toIsoDate,
   uniqueNames,
-} from '../shared'
+} from '@seo/utils/json-ld/shared'
 
 /** Input of {@link buildAnimeJsonLd}. */
 export interface AnimeJsonLdInput {

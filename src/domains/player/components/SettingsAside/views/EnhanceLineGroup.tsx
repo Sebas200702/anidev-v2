@@ -3,10 +3,13 @@
  *
  * @module domains/player/components/SettingsAside/views/EnhanceLineGroup
  */
-import { NET_OPTIONS } from '@player/components/EnhanceSettings/constants'
+import { NET_OPTIONS } from '@player/components/enhance-settings/constants'
 import { IconPencil } from '@tabler/icons-react'
-import { SettingsSegmented, SettingsSwitch } from '../pieces'
-import { OptionGroup } from '../trees/OptionGroup'
+import {
+  SettingsSegmented,
+  SettingsSwitch,
+} from '@player/components/SettingsAside/pieces'
+import { OptionGroup } from '@player/components/SettingsAside/trees/OptionGroup'
 import type { TuneGroupProps } from './EnhanceTuneGroups'
 
 /** Networks that redraw the lines, the costly part of the pipeline. */

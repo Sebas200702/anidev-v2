@@ -97,7 +97,7 @@ describe('initModals', () => {
 describe('Modal CSS scroll-lock', () => {
   it('locks root scroll via html:has(dialog[data-modal][open])', () => {
     const source = readFileSync(
-      resolve(process.cwd(), 'src/shared/components/modal/modal.astro'),
+      resolve(process.cwd(), 'src/styles/modal.css'),
       'utf8'
     )
     expect(source).toContain('html:has(dialog[data-modal][open])')

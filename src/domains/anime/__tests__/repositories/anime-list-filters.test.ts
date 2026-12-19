@@ -16,9 +16,7 @@ vi.mock('@config/env', () => ({
 const { and } = await import('drizzle-orm')
 const { db } = await import('@db/client')
 const { anime } = await import('@db/schemas/anime')
-const { buildAnimeListFilters } = await import(
-  '@anime/repositories/anime-list/filters'
-)
+const { buildAnimeListFilters } = await import('@anime/repositories/anime-list')
 
 describe('buildAnimeListFilters — season and score range', () => {
   it('emits equality on season and range bounds on score', () => {

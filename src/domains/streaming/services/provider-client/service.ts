@@ -22,7 +22,7 @@ import {
   parseScrapedSubtitles,
   type ScrapedSource,
   type ScrapedSubtitle,
-} from '../../schemas/provider-resolve'
+} from '@streaming/schemas/provider-resolve'
 
 export interface ResolveEpisodeRequest {
   malId: number

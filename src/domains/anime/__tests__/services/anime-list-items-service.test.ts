@@ -4,9 +4,11 @@
  * @module domains/anime/__tests__/services/anime-list-items-service
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { listRepo } from '../helpers/anime-list-service-env'
+import { listRepo } from '@anime/__tests__/helpers/anime-list-service-env'
 
-await vi.hoisted(() => import('../helpers/anime-list-service-env'))
+await vi.hoisted(
+  () => import('@anime/__tests__/helpers/anime-list-service-env')
+)
 const { getAnimeList, getAnimeListCount } = listRepo
 vi.mock('@anime/mappers/anime-card', () => ({
   mapAnimeListToCards: ({ animeList }: { animeList: unknown[] }) =>

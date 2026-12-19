@@ -11,8 +11,7 @@
  * tab with no data 302s to Overview, and a failing main source is a 503.
  */
 import ServiceUnavailable from '@components/service-unavailable/service-unavailable.astro'
-import { CharacterDetails } from '@people/components/character-details'
-import { getCharacterTabAvailability } from '@people/components/character-details'
+import { CharacterDetails, getCharacterTabAvailability } from '@people/components/character-details'
 import { parsePage } from '@people/components/page-nav/helpers'
 import { loadCharacterSections } from '@people/utils/load-character-sections'
 import { buildCharacterHref } from '@people/utils/people-href'

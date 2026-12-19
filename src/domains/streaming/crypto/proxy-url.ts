@@ -17,10 +17,10 @@
  * a keeply URL — `https://s1.keeply.top/…` with `https://s2.keeply.top/…`
  * fallback decided at serve time by the upstream-fetch service.
  */
-import { PROXY_A_URL, PROXY_B_URL, PROXY_SUFFIXES } from '../constants'
+import { PROXY_A_URL, PROXY_B_URL, PROXY_SUFFIXES } from '@streaming/constants'
 import { DomainError } from '@shared/errors/app-error'
 import { ErrorCodes } from '@shared/errors/codes'
-import type { StreamProxyKind } from '../types/streaming-types'
+import type { StreamProxyKind } from '@streaming/types/streaming-types'
 import { seal, unseal } from './seal'
 import type { BuildProxyUrlOptions } from './types'
 

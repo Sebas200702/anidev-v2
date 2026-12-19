@@ -26,62 +26,15 @@ import { jsonResponse } from '@shared/http/api-response-serialize-util'
 import { UpstreamThrottledError } from '@media/errors'
 import { mediaRequestSchema } from '@media/schemas/media-schema'
 import { mediaService } from '@media/services/media'
-import {
-  DEGRADED_CACHE_CONTROL,
-  OPTIMIZED_IMAGE_CACHE_CONTROL,
-  PLACEHOLDER_CACHE_CONTROL,
-} from '@media/constants'
 import { isStreamedMedia } from '@media/utils/image/media-path-guards'
-import { isStreamStart } from '@media/services/media-fetch/range'
-import {
-  toRawMediaHeadResponse,
-  toRawMediaResponse,
-} from '@media/mappers/raw-media-response'
 import {
   chargeMediaMiss,
   createRateLimitedResponse,
   getClientIp,
   withMediaMissBudget,
 } from '@middleware/rate-limit'
+import { cacheControlFor, serveStreamedMedia } from '@media/utils/media-route'
 import type { APIRoute } from 'astro'
-
-/** Streams a raw (video/audio) asset; a ranged stream pays once, on its first chunk. */
-const serveStreamedMedia = async (
-  request: Request,
-  parsed: NonNullable<ReturnType<typeof mediaService.parsePath>>,
-  query: { version?: string; resolution?: string },
-  chargeMiss: () => Promise<unknown>
-): Promise<Response> => {
-  const isHead = request.method === 'HEAD'
-  const range = isHead
-    ? 'bytes=0-0'
-    : (request.headers.get('range') ?? undefined)
-  // The follow-up chunks of the same playback must not drain the strict budget.
-  if (isStreamStart(range)) await chargeMiss()
-  const rawMedia = await mediaService.fetchRawMedia(parsed, {
-    version: query.version,
-    resolution: query.resolution,
-    range,
-    signal: request.signal,
-  })
-
-  return isHead
-    ? toRawMediaHeadResponse(rawMedia)
-    : toRawMediaResponse(rawMedia)
-}
-
-/** Cache-Control of an optimized image: degraded beats placeholder beats normal. */
-const cacheControlFor = ({
-  isDegraded,
-  isPlaceholder,
-}: {
-  isDegraded?: boolean
-  isPlaceholder?: boolean
-}): string => {
-  if (isDegraded) return DEGRADED_CACHE_CONTROL
-  if (isPlaceholder) return PLACEHOLDER_CACHE_CONTROL
-  return OPTIMIZED_IMAGE_CACHE_CONTROL
-}
 
 /**
  * Proxies and optimizes an entity media image for the given semantic path.

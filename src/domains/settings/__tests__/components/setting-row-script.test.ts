@@ -5,7 +5,7 @@
 import { drawRow, storeRow } from '@settings/components/setting-row/script'
 import { readSetting, writeSetting } from '@settings/utils/settings-store'
 import { beforeEach, expect, it } from 'vitest'
-import { installMemoryStorage } from '../support/memory-storage'
+import { installMemoryStorage } from '@settings/__tests__/support/memory-storage'
 
 const render = (attributes: string, inputs: string) => {
   document.body.innerHTML = `<div data-setting="x" ${attributes}>${inputs}<button data-setting-reset hidden></button></div>`

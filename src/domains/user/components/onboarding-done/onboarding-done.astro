@@ -5,7 +5,8 @@
  *
  * @module domains/user/components/onboarding-done
  */
-import { IconArrowRight, IconBook, IconDeviceTv, IconMusic } from '@tabler/icons-react'
+import { Icon } from '@components/icon'
+import { IconArrowRight, IconBook, IconDeviceTv, IconMusic } from '@components/icon/icons'
 import { OnboardingClosing } from '@user/components/onboarding-closing'
 import type { OnboardingHabitsProps } from '@user/components/onboarding-habits'
 
@@ -31,20 +32,21 @@ const PLACES = [
   </p>
   <ul class="border-border mt-6 border-t">
     {
-      PLACES.map(({ href, label, Icon }) => (
+      PLACES.map(({ href, label, Icon: PlaceIcon }) => (
         <li>
           <a
             href={href}
             class="group/place border-border font-label hover:text-focus focus-visible:outline-focus flex min-h-15 items-center gap-3.5 border-b text-base font-semibold transition-colors focus-visible:outline-2"
           >
             <Icon
+              icon={PlaceIcon}
               aria-hidden="true"
-              className="text-on-surface-muted group-hover/place:text-focus size-5.5 transition-colors"
+              class="text-on-surface-muted group-hover/place:text-focus size-5.5 transition-colors"
             />
             {label}
-            <IconArrowRight
+            <Icon icon={IconArrowRight}
               aria-hidden="true"
-              className="text-on-surface-muted group-hover/place:text-focus ml-auto size-5 transition group-hover/place:translate-x-1 motion-reduce:transform-none"
+              class="text-on-surface-muted group-hover/place:text-focus ml-auto size-5 transition group-hover/place:translate-x-1 motion-reduce:transform-none"
             />
           </a>
         </li>
@@ -54,7 +56,7 @@ const PLACES = [
   <div class="mt-6">
     <a href={returnHref} class="button-primary min-h-12 w-full">
       {returnHref === '/' ? 'Go to home' : 'Back to where you were'}
-      <IconArrowRight aria-hidden="true" className="size-4.5" />
+      <Icon icon={IconArrowRight} aria-hidden="true" class="size-4.5" />
     </a>
   </div>
 </OnboardingClosing>

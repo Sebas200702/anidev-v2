@@ -17,17 +17,17 @@ import {
   LYRICS_SIZE_RANGE,
   LYRICS_TRANSLATION_RANGE,
   LYRICS_WEIGHTS,
+  type LyricsStyle,
 } from '@player/services/lyrics'
-import type { LyricsStyle } from '@player/services/lyrics'
 import { LyricsColorField } from './LyricsColorField'
+import { LyricsRange } from './LyricsRange'
+import { LyricsStyleActions } from './LyricsStyleActions'
+import { LyricsStylePreview } from './LyricsStylePreview'
 import {
   LYRICS_BACKGROUND_LABEL,
   LYRICS_FONT_LABEL,
   LYRICS_WEIGHT_LABEL,
 } from './lyrics-style-constants'
-
-const RANGE_CLASS =
-  'accent-brand-300 focus-visible:outline-focus h-4 w-full cursor-pointer focus-visible:outline-2'
 
 const WEIGHT_KEYS = LYRICS_WEIGHTS.map(
   String
@@ -63,17 +63,7 @@ export function LyricsStylePanel({
       <h4 className="font-label text-sm font-bold tracking-[0.14em] text-neutral-50 uppercase">
         Lyrics style
       </h4>
-      <div
-        aria-hidden="true"
-        data-lyrics-style-preview
-        className="lyric-line shrink-0 overflow-hidden"
-        data-state="plain"
-      >
-        <span className="lyric-body">
-          <span className="lyric-main">{previewText}</span>
-          <em className="lyric-tr">Translation sample</em>
-        </span>
-      </div>
+      <LyricsStylePreview text={previewText} />
       <Field label="Font">
         <SelectBox
           label="Font"
@@ -84,13 +74,11 @@ export function LyricsStylePanel({
         />
       </Field>
       <Field label={`Size · ${Math.round(style.size * 100)} %`}>
-        <input
-          type="range"
-          aria-label="Size"
-          {...LYRICS_SIZE_RANGE}
+        <LyricsRange
+          label="Size"
+          range={LYRICS_SIZE_RANGE}
           value={style.size}
-          onChange={(event) => onChange({ size: Number(event.target.value) })}
-          className={RANGE_CLASS}
+          onSelect={(size) => onChange({ size })}
         />
       </Field>
       <Field label="Weight">
@@ -117,15 +105,11 @@ export function LyricsStylePanel({
       <Field
         label={`Translation size · ${Math.round(style.translationSize * 100)} %`}
       >
-        <input
-          type="range"
-          aria-label="Translation size"
-          {...LYRICS_TRANSLATION_RANGE}
+        <LyricsRange
+          label="Translation size"
+          range={LYRICS_TRANSLATION_RANGE}
           value={style.translationSize}
-          onChange={(event) =>
-            onChange({ translationSize: Number(event.target.value) })
-          }
-          className={RANGE_CLASS}
+          onSelect={(translationSize) => onChange({ translationSize })}
         />
       </Field>
       <LyricsColorField
@@ -144,22 +128,7 @@ export function LyricsStylePanel({
           />
         </Field>
       ) : null}
-      <div className="mt-auto flex gap-2">
-        <button
-          type="button"
-          onClick={onReset}
-          className="button-ghost focus-visible:outline-focus h-9 cursor-pointer px-3 text-xs focus-visible:outline-2"
-        >
-          Reset
-        </button>
-        <button
-          type="button"
-          onClick={onClose}
-          className="button-primary focus-visible:outline-focus h-9 flex-1 cursor-pointer text-xs focus-visible:outline-2"
-        >
-          Done
-        </button>
-      </div>
+      <LyricsStyleActions onReset={onReset} onClose={onClose} />
     </section>
   )
 }

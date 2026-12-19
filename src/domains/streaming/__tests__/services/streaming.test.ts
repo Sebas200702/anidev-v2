@@ -24,7 +24,7 @@ vi.mock('@config/env', () => ({ env: envMock.env }))
 const getEpisodeSourceById = vi.fn()
 const getEpisodeSourcesByEpisodeId = vi.fn()
 const getEpisodeSubtitlesByEpisodeId = vi.fn()
-vi.mock('../../repositories/episode-source', () => ({
+vi.mock('@streaming/repositories/episode-source', () => ({
   episodeSourceRepository: {
     getEpisodeSourceById,
     getEpisodeSourcesByEpisodeId,
@@ -33,30 +33,30 @@ vi.mock('../../repositories/episode-source', () => ({
 }))
 
 const getFailureCounts = vi.fn()
-vi.mock('../../repositories/episode-coordinates', () => ({
+vi.mock('@streaming/repositories/episode-coordinates', () => ({
   episodeCoordinatesRepository: {
     getByEpisodeId: vi.fn().mockResolvedValue(undefined),
   },
 }))
-vi.mock('../../cache/source-health', () => ({
+vi.mock('@streaming/cache/source-health', () => ({
   getFailureCounts,
   markSourceFailed: vi.fn(),
 }))
 
 const fetchUpstreamStream = vi.fn()
-vi.mock('../../services/upstream-fetch', () => ({ fetchUpstreamStream }))
+vi.mock('@streaming/services/upstream-fetch', () => ({ fetchUpstreamStream }))
 
 const normalizePlaylistQuality = vi.fn()
-vi.mock('../../services/variant-probe', () => ({
+vi.mock('@streaming/services/variant-probe', () => ({
   normalizePlaylistQuality,
   createHeadFetch: vi.fn(() => vi.fn()),
 }))
 
 const { streamingService, parseStreamPath } = await import(
-  '../../services/streaming'
+  '@streaming/services/streaming'
 )
-const { signStreamSource } = await import('../../signing')
-const { seal } = await import('../../crypto')
+const { signStreamSource } = await import('@streaming/signing')
+const { seal } = await import('@streaming/crypto')
 
 const MASTER_URL =
   'https://echomeadow.glowmoon.top/m/AdxaUegfVML_8Bn6O2mz15-ueT-J2_lL50obYGnQccG1YAiLHBX_cdgLk4rNIm.m3u8'

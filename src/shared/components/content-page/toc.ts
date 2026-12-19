@@ -3,7 +3,7 @@
  *
  * @module shared/components/content-page/toc
  */
-import type { ContentSection } from '../prose/types'
+import type { ContentSection } from '@components/prose/types'
 import type { TocEntry } from './types'
 
 /** Sections needed before a table of contents is worth showing. */

@@ -24,6 +24,7 @@ import { animeScoreControl, animeStatusControl } from './controls'
 import { ANIME_DETAIL_TABS } from '@anime/utils/anime-detail-tab'
 import type { ShowcaseEntry } from '@components/showcase'
 import { detailMediaEntries } from './entries-detail-media'
+import { detailPartEntries } from './entries-detail-parts'
 import { detailSectionEntries } from './entries-detail-sections'
 import { loadDetailPage, loadFromDetailPage } from './loaders-details'
 import { charactersSchema, mediaSchema, staffSchema } from './schemas'
@@ -116,4 +117,5 @@ export const animeDetailEntries: readonly ShowcaseEntry[] = [
   },
   ...detailMediaEntries,
   ...detailSectionEntries,
+  ...detailPartEntries,
 ]

@@ -7,8 +7,8 @@ import type { PlaybackData } from '@player/engines/episode/types'
 import { createPlayerStore } from '@player/stores/use-player-store'
 import type { EngineEvent } from '@player/types'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { episodeItem, hlsSource } from '../../helpers/episode'
-import { createFakeHls, FakeVideo } from '../../helpers/video'
+import { episodeItem, hlsSource } from '@player/__tests__/helpers/episode'
+import { createFakeHls, FakeVideo } from '@player/__tests__/helpers/video'
 
 const sub = { ...hlsSource, id: '1.sub', priority: 1, url: '/s/sub' }
 const dub = { ...hlsSource, id: '1.dub', priority: 1, url: '/s/dub' }

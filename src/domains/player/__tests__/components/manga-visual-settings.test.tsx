@@ -6,11 +6,10 @@
  */
 import { PageImage } from '@player/components/MangaReader/PageImage'
 import { SettingsDisplayGroups } from '@player/components/MangaReader/SettingsDisplayGroups'
-import { DEFAULT_VISUAL } from '@player/utils/manga-visual'
-import type { VisualSettings } from '@player/utils/manga-visual'
+import { DEFAULT_VISUAL, type VisualSettings } from '@player/utils/manga-visual'
 import { act } from 'react'
 import { describe, expect, it, vi } from 'vitest'
-import { createReactRoot } from '../helpers/react-root'
+import { createReactRoot } from '@player/__tests__/helpers/react-root'
 
 const ui = createReactRoot()
 

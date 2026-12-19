@@ -10,9 +10,12 @@ import {
 } from '@player/components/PrefsPanel/OtherSections'
 import { PLAYBACK_RATES } from '@player/constants'
 import type { LanguageChoices } from '@player/engines/episode/matrix'
-import type { SettingsViewSpec } from '../types'
-import { buildEnhanceViews } from '../views/enhance-views'
-import { PlaybackView, type PrefsViewProps } from '../views/PlaybackView'
+import type { SettingsViewSpec } from '@player/components/SettingsAside/types'
+import { buildEnhanceViews } from '@player/components/SettingsAside/views/enhance-views'
+import {
+  PlaybackView,
+  type PrefsViewProps,
+} from '@player/components/SettingsAside/views/PlaybackView'
 import { LanguageView, QualityView, RateView } from './episode-views'
 import { ServerView } from './ServerView'
 

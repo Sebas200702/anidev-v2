@@ -4,7 +4,7 @@
  * @module middleware/__tests__/session-cookies
  */
 import { describe, expect, it } from 'vitest'
-import { hasAuthCookie } from '../session-cookies'
+import { hasAuthCookie } from '@middleware/session-cookies'
 
 describe('hasAuthCookie', () => {
   it.each([

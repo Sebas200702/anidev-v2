@@ -11,11 +11,10 @@ import type { EngineLoadOptions, MusicItem } from '@player/types'
 import { musicCastTarget } from './cast-target'
 import { MUSIC_CAPABILITIES } from './constants'
 import { createEngineChanges } from './engine-changes'
-import { createMusicElements, type ElementFactories } from './elements'
+import { createMusicElements } from './elements'
 import { createEventHub } from './events'
 import { createAudioChain } from '@player/engines/audio-chain/chain'
 import { sharedAudioChain } from '@player/engines/audio-chain/shared-chain'
-import type { ContextFactory } from '@player/engines/audio-chain/types'
 import { createAudioGraph } from './graph'
 import { getItemUrl, getStorage, readSnapshot } from './helpers'
 import { waitForLoad } from './fallback'
@@ -23,13 +22,10 @@ import { createLoudnessTracker } from './loudness-tracker'
 import { createPictureFade } from './picture-fade'
 import { createPreloader } from './preloader'
 import { isActiveMusicControls, setMusicControls } from './session'
+import type { AudioEngineDeps } from './engine-deps'
 import type { MusicEngine } from './types'
 
-/** Injection points, replaced by fakes in tests. */
-export interface AudioEngineDeps extends ElementFactories {
-  createContext?: ContextFactory
-  storage?: Pick<Storage, 'getItem' | 'setItem'>
-}
+export type { AudioEngineDeps } from './engine-deps'
 
 /** Creates a music engine; nothing is allocated until `load`/`play`. */
 export const createAudioEngine = (deps: AudioEngineDeps = {}): MusicEngine => {

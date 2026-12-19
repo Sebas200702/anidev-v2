@@ -5,7 +5,7 @@
  */
 import { createLyricsPrefsStore } from '@player/services/lyrics'
 import { describe, expect, it } from 'vitest'
-import { createStorage } from '../helpers/storage'
+import { createStorage } from '@player/__tests__/helpers/storage'
 
 describe('lyrics sync preference', () => {
   it('defaults to line and remembers the word-sync opt-in', () => {

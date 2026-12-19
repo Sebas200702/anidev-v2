@@ -11,8 +11,11 @@ import { music } from '@db/schemas/music'
 import { musicArtist } from '@db/schemas/music-relations'
 import { and, asc, count, desc, eq, inArray } from 'drizzle-orm'
 import { wrapDb } from '@shared/errors/db-errors'
-import { byAnimeScore, trackIds } from '../system-playlist-tracks/order'
-import { publicTrackFilter } from '../system-playlist-tracks/playable'
+import {
+  byAnimeScore,
+  publicTrackFilter,
+  trackIds,
+} from '@music/repositories/system-playlist-tracks'
 import type { TasteProfile } from './types'
 
 /** Top artists, anime and genres across `seedIds`; ties break by lower id. */

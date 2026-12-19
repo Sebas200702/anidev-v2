@@ -9,8 +9,8 @@
  * phones it is the first screen and everything is open.
  */
 import { getSettingsHref, SETTINGS_CATEGORIES } from '@settings/catalog'
-import { IconChevronDown, IconChevronRight, IconLock, IconSearch } from '@tabler/icons-react'
-
+import { IconChevronDown, IconChevronRight, IconLock, IconSearch } from '@components/icon/icons'
+import { Icon } from '@components/icon'
 interface Props {
   /** Slug of the page on screen. */
   current?: string
@@ -26,14 +26,14 @@ const LINK =
   <div
     class="rounded-editorial bg-surface-raised border-border-strong focus-within:border-brand-700! focus-within:shadow-hard mb-5 flex h-12 items-center border-2 transition-[border-color,box-shadow] hover:border-neutral-400"
   >
-    <IconSearch aria-hidden="true" className="text-on-surface-muted ml-3.5 size-5 shrink-0" />
+    <Icon icon={IconSearch} aria-hidden="true" class="text-on-surface-muted ml-3.5 size-5 shrink-0" />
     <input
       type="search"
       data-settings-search
       aria-label="Find a preference"
       placeholder="Find a preference"
       autocomplete="off"
-      class="h-full w-full min-w-0 bg-transparent px-3 text-base outline-none"
+      class="h-full w-full min-w-0 bg-transparent px-3 text-base focus-visible:outline-none"
     />
   </div>
   <ul class="flex flex-col gap-0.5">
@@ -44,11 +44,11 @@ const LINK =
           <li data-settings-category={isOpen ? 'open' : ''} class="[[hidden]]:hidden">
             <details open={isOpen} class="group/category">
               <summary class={`${LINK} list-none [&::-webkit-details-marker]:hidden`}>
-                <CategoryIcon aria-hidden="true" className="size-5 shrink-0" />
+                <Icon icon={CategoryIcon} aria-hidden="true" class="size-5 shrink-0" />
                 <span class="flex-1">{title}</span>
-                <IconChevronDown
+                <Icon icon={IconChevronDown}
                   aria-hidden="true"
-                  className="text-on-surface-muted size-4.5 transition-transform group-open/category:rotate-180"
+                  class="text-on-surface-muted size-4.5 transition-transform group-open/category:rotate-180"
                 />
               </summary>
               <ul class="border-border-strong mt-0.5 mb-2 ml-5.5 border-l-2 pl-2">
@@ -71,11 +71,11 @@ const LINK =
                     >
                       <span class="flex-1">{name}</span>
                       {needsAccount && !isSignedIn && (
-                        <IconLock aria-label="Needs an account" className="text-on-surface-muted size-4" />
+                        <Icon icon={IconLock} aria-label="Needs an account" class="text-on-surface-muted size-4" />
                       )}
-                      <IconChevronRight
+                      <Icon icon={IconChevronRight}
                         aria-hidden="true"
-                        className="text-on-surface-muted size-5 md:hidden"
+                        class="text-on-surface-muted size-5 md:hidden"
                       />
                     </a>
                   </li>

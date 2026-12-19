@@ -14,7 +14,7 @@ import { serializeDockItem } from '@player/utils/dock-item'
 import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { makeItem } from '../helpers/queue'
+import { makeItem } from '@player/__tests__/helpers/queue'
 
 // Vite cannot resolve the virtual `astro:transitions/client` that
 // `navigateTo` imports lazily, and importing the real module (even through

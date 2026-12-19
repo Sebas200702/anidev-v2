@@ -1,0 +1,115 @@
+---
+/**
+ * BaseLayout — the document shell of every page: head metadata (SEO, Open
+ * Graph, canonical, robots), fonts, header, footer, the mobile tab bar, the
+ * scroll-top button and the navigation progress bar, and the persistent media
+ * shell (outside `<main>`).
+ *
+ * @module layouts/base-layout
+ * @remarks
+ * Page routes pass the metadata; `noIndex` + `shouldFollowLinks` emit
+ * `noindex, follow` for listing pages that should not rank but link deeper.
+ */
+import '@styles/global.css'
+import { Font } from 'astro:assets'
+import { ClientRouter } from 'astro:transitions'
+import { AnonymousNotice } from '@layouts/components/anonymous-notice'
+import { IconSprite } from '@components/icon'
+import { BottomNav } from '@components/bottom-nav'
+import { Footer } from '@components/index'
+import { DocumentHead, type DocumentHeadProps } from '@layouts/components/document-head'
+import { Header } from '@layouts/components/header'
+import { ShellScript } from '@layouts/components/shell-script'
+import { NavigationProgress } from '@components/navigation-progress'
+import { ScrollTop } from '@components/scroll-top'
+import { MediaShell } from '@player/components/MediaShell'
+import { SettingsBoot } from '@settings/components/settings-boot'
+import { type JsonLdGraph, serializeJsonLd } from '@seo/utils/json-ld'
+
+interface Props extends DocumentHeadProps {
+  /** Full-screen pages (sign-in): no header, tab bar, footer or media shell. */
+  isBare?: boolean
+  /** schema.org graph, emitted as one `application/ld+json` script. */
+  jsonLd?: JsonLdGraph
+}
+const { isBare = false, jsonLd, ...head } = Astro.props
+---
+
+<html lang="en">
+  <head>
+    <DocumentHead {...head} />
+
+    <Font cssVariable="--font-nunito-sans" preload />
+    <Font cssVariable="--font-kode-mono" preload />
+    <title>{head.title}</title>
+    {jsonLd && <script is:inline type="application/ld+json" set:html={serializeJsonLd(jsonLd)} />}
+    {Astro.locals.themeCss && <style is:inline id="user-theme" set:html={Astro.locals.themeCss} />}
+    <SettingsBoot account={Astro.locals.accountSettings} />
+    <slot name="head" />
+    {
+      !Astro.locals.themeCss && (
+        <script is:inline>
+          try {
+            var s = localStorage.getItem('anidev:shell:v1')
+            if (s) {
+              var d = JSON.parse(s)
+              var a = d && d.appearance
+              if (a && typeof a.themeMode === 'string') {
+                document.documentElement.dataset.themeMode = a.themeMode
+              }
+              if (a && typeof a.themeCss === 'string' && a.themeCss) {
+                var el = document.getElementById('user-theme')
+                if (!el) {
+                  el = document.createElement('style')
+                  el.id = 'user-theme'
+                  document.head.appendChild(el)
+                }
+                el.textContent = a.themeCss
+              }
+            }
+          } catch (e) {}
+        </script>
+      )
+    }
+    <ClientRouter />
+  </head>
+  <body>
+    <IconSprite />
+    <div id="modal-root"></div>
+    <NavigationProgress />
+    <!--
+      No scroll anchoring: the header condensing shrinks the flow above the
+      content, and anchoring would pull scrollTop back by that height, under
+      the expand threshold, so the header bounced between its two states.
+    -->
+    <div
+      id="app"
+      class="bg-surface text-on-surface no-scrollbar max-w-dvw overflow-x-hidden overflow-y-scroll [overflow-anchor:none]"
+    >
+      <span
+        id="app-top"
+        class="block h-0 w-0 [grid-area:header]"
+        aria-hidden="true"
+      ></span>
+      {
+        !isBare && (
+          <>
+            <Header />
+            <ScrollTop />
+            <BottomNav />
+          </>
+        )
+      }
+      <main
+        id="layout-player-container"
+        class="relative flex max-w-dvw flex-col transition-opacity duration-200 [grid-area:main] in-data-navigating:opacity-50 in-data-navigating:delay-100 motion-reduce:transition-none"
+      >
+        {!isBare && <AnonymousNotice class="mx-4 mt-4 sm:mx-6 md:mx-10 lg:mx-16" />}
+        <slot />
+      </main>
+      {!isBare && <Footer />}
+    </div>
+    {!isBare && <MediaShell client:idle transition:persist="media-shell" />}
+    <ShellScript />
+  </body>
+</html>

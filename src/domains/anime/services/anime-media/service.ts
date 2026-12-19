@@ -12,7 +12,7 @@ import { getAnimeMedia } from '@media/services/get-anime-media'
 import {
   assertAnimeExists,
   type AnimeKnownOptions,
-} from '../anime-episodes/helpers'
+} from '@anime/utils/anime-known'
 import type { AnimeMediaPage, AnimeMediaPageInput } from './types'
 
 /**

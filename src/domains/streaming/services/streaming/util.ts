@@ -8,9 +8,9 @@
  * instead lists the others as alternative qualities; the client switches
  * source keeping `currentTime`. Only heights are exposed, never server names.
  */
-import type { SourceFailureCounts } from '../../cache/source-health'
-import type { AlternativeQuality } from '../../schemas'
-import { rankSourcesByHealth } from '../source-health'
+import type { SourceFailureCounts } from '@streaming/cache/source-health'
+import type { AlternativeQuality } from '@streaming/schemas'
+import { rankSourcesByHealth } from '@streaming/services/source-health'
 import {
   ALTERNATIVE_MAX_FAILURES,
   HEIGHT_LABEL_BARE,

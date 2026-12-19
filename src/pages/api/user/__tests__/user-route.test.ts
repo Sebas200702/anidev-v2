@@ -26,7 +26,7 @@ vi.mock('@user/services/user', () => ({
 }))
 vi.mock('@auth/utils', () => ({ requireRealUser }))
 
-const { GET, PATCH } = await import('../[userId]')
+const { GET, PATCH } = await import('@/pages/api/user/[userId]')
 
 type RouteFn = (ctx: unknown) => Promise<Response>
 

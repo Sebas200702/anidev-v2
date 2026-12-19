@@ -5,5 +5,5 @@
  */
 
 export * from './service'
-export * from './types'
+export * from '@search/types/catalog-search-service-types'
 export * from './fetch-request'

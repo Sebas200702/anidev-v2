@@ -5,4 +5,4 @@
  */
 export * from './repository'
 export * from './titles'
-export * from './types'
+export * from '@search/types/search-producers-repository-types'

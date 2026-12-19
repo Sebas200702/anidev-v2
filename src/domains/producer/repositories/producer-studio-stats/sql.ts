@@ -4,7 +4,7 @@
  * @module domains/producer/repositories/producer-studio-stats/sql
  * @remarks Every value is a bound parameter; nothing is interpolated.
  */
-import { alias, safeAnimeSql } from '@people/repositories/shared/sql'
+import { alias, safeAnimeSql } from '@people/repositories/shared'
 import { STUDIO_PAGE_ROLE } from '@producer/constants'
 import { sql, type SQL } from 'drizzle-orm'
 

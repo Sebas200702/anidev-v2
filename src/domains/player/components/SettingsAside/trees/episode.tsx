@@ -9,7 +9,7 @@
  * subtitles are bound to the source, a dub disables them and says why.
  */
 import type { EpisodeTicketsProps } from '@player/components/EpisodeDockBar/settings-models'
-import type { PrefsViewProps } from '../views/PlaybackView'
+import type { PrefsViewProps } from '@player/components/SettingsAside/views/PlaybackView'
 import { buildLanguageChoices } from '@player/engines/episode/matrix'
 import {
   IconAdjustments,
@@ -19,7 +19,7 @@ import {
   IconServer,
   IconSparkles,
 } from '@tabler/icons-react'
-import type { SettingsTree } from '../types'
+import type { SettingsTree } from '@player/components/SettingsAside/types'
 import { buildEpisodeViews } from './episode-view-map'
 import { qualityValue, rateValue, row } from './labels'
 

@@ -2,7 +2,7 @@
 import { drawPreview } from '@settings/components/settings-preview/script'
 import { buildCurvePath } from '@settings/components/settings-preview/draw-sound'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { installEnumerableStorage } from '../support/enumerable-storage'
+import { installEnumerableStorage } from '@settings/__tests__/support/enumerable-storage'
 
 vi.mock('@config/env')
 

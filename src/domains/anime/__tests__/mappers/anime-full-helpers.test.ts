@@ -9,14 +9,14 @@
  */
 import { describe, expect, it, vi } from 'vitest'
 
-vi.mock('@/config', () => ({
+vi.mock('@config', () => ({
   config: { baseUrl: 'https://anidev.test' },
 }))
 
 import {
   buildAnimeTitles,
   groupAnimeRelations,
-} from '@anime/mappers/anime-full/helpers'
+} from '@anime/mappers/anime-full'
 import type {
   AnimeDB,
   AnimeRelationsDB,

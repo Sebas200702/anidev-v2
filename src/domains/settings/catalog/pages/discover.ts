@@ -16,8 +16,8 @@ import {
   IconTrophy,
   IconZoomScan,
 } from '@tabler/icons-react'
-import { list, option, segments, select } from '../build'
-import type { SettingsPage } from '../types'
+import { list, option, segments, select } from '@settings/catalog/build'
+import type { SettingsPage } from '@settings/catalog/types'
 
 export const discoverPage: SettingsPage = {
   slug: 'cards-and-search',

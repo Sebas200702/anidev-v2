@@ -3,7 +3,7 @@
  *
  * @module domains/player/engines/episode/chapters/client
  */
-import type { SkipSegment } from '@anime/services/skip-times/skip-times-types'
+import type { SkipSegment } from '@anime/services/skip-times'
 
 interface SkipTimesEnvelope {
   readonly data?: { readonly segments?: readonly SkipSegment[] }

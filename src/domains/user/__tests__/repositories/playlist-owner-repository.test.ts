@@ -9,7 +9,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { InfraError } from '@shared/errors/app-error'
 import { throwOnQuery } from '@shared/__tests__/helpers/drizzle-mock'
 
-await vi.hoisted(() => import('../helpers/playlist-owner-env'))
+await vi.hoisted(() => import('@user/__tests__/helpers/playlist-owner-env'))
 const { results, builders } = h
 
 const { playlistOwnerRepository: repo } = await import(

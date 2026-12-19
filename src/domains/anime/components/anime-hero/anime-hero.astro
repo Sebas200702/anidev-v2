@@ -21,8 +21,8 @@
  * ```
  */
 import Picture from '@components/picture/picture.astro'
-import { toLqipUrl, toMediaSrcSet } from '@utils/media-variant'
-import { IconPlayerPlay, IconStarFilled } from '@tabler/icons-react'
+import { mediaWidthsUpTo, toLqipUrl, toMediaSrcSet } from '@utils/media-variant'
+import { IconPlayerPlay, IconStarFilled } from '@components/icon/icons'
 import type { AnimeDetails, AnimeFullDetails } from '@anime/types'
 import {
   buildHeroMeta,
@@ -31,6 +31,7 @@ import {
   pickEnglishTitle,
   pickJapaneseTitle,
 } from './helpers'
+import { Icon } from '@components/icon'
 
 interface Props {
   details: AnimeDetails
@@ -77,6 +78,8 @@ const score = formatScore(full.score)
       smallImageUrl={details.smallImageUrl}
       imageStyles="w-36 shrink-0 rounded-lg border-2 border-border-strong bg-surface-raised shadow-hard md:w-[210px]"
       aspectRatio="2 / 3"
+      sizes="(min-width: 768px) 210px, 144px"
+      widths={mediaWidthsUpTo(480)}
       width={210}
       height={315}
       alt={details.altImageText}
@@ -87,7 +90,7 @@ const score = formatScore(full.score)
       <h1
         data-title-en={englishTitle}
         data-title-ja={japaneseTitle}
-        class="font-heading text-on-surface text-3xl leading-[1.05] font-bold text-balance uppercase md:text-5xl xl:text-[56px]"
+        class="font-heading text-on-surface text-3xl leading-[1.05] font-bold text-balance uppercase md:text-5xl xl:text-56"
       >
         {details.title}
       </h1>
@@ -109,7 +112,7 @@ const score = formatScore(full.score)
           href={buildWatchHref(details)}
           class="button-primary col-span-full justify-center"
         >
-          <IconPlayerPlay className="size-5" strokeWidth={2} aria-hidden="true" />
+          <Icon icon={IconPlayerPlay} class="size-5" strokeWidth={2} aria-hidden="true" />
           <span class="text-sm font-medium">Watch Now</span>
         </a>
         <slot name="shortcut" />
@@ -121,9 +124,9 @@ const score = formatScore(full.score)
         <div class="border-border-strong bg-surface-raised shadow-hard-sm rounded-editorial flex shrink-0 flex-col items-end gap-1 border-2 px-4 py-2.5 max-md:absolute max-md:top-54 max-md:right-4 max-md:-translate-y-full md:self-end md:px-5 md:py-3">
           <p class="plate-label">Score</p>
           <p class="font-heading text-on-surface flex items-center gap-2 text-3xl leading-none md:text-4xl font-bold">
-            <IconStarFilled
+            <Icon icon={IconStarFilled}
               aria-hidden="true"
-              className="text-warning size-7 shrink-0"
+              class="text-warning size-7 shrink-0"
             />
             {score}
           </p>

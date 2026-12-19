@@ -6,6 +6,7 @@
  */
 import { describeHabits } from './helpers'
 import type { OnboardingHabitsProps as Props } from './types'
+import Picture from '@components/picture/picture.astro'
 
 const { habits, profile } = Astro.props as Props
 /** More never fit in one row. */
@@ -16,15 +17,18 @@ const HEADING = 'font-heading mb-3 text-base leading-tight font-semibold'
 <section aria-label="Your profile" class="relative overflow-hidden lg:h-full lg:min-h-160">
   <div class="fade-out-bottom h-52 lg:absolute lg:inset-x-0 lg:top-0 lg:h-[62%]">
     <div class="lg:fade-in-right size-full">
-      <img src={profile.banner} alt="" class="size-full object-cover object-[50%_35%]" />
+      <Picture imageUrl={profile.banner} alt="" imageStyles="size-full" fit="object-cover object-[50%_35%]" />
     </div>
   </div>
   <div class="relative -mt-21 px-5 lg:absolute lg:right-12 lg:bottom-[max(32px,calc(50%-368px))] lg:left-18 lg:mt-0 lg:px-0">
     <div class="flex items-end gap-3.5 lg:gap-6">
-      <img
-        src={profile.avatar}
+      <Picture
+        imageUrl={profile.avatar}
         alt=""
-        class="portrait-crop border-surface bg-surface -ml-1.5 size-29 shrink-0 lg:size-42 rounded-full border-6"
+        loading="eager"
+        fetchPriority="auto"
+        imageStyles="border-surface bg-surface -ml-1.5 size-29 shrink-0 lg:size-42 rounded-full border-6"
+        fit="portrait-crop"
       />
       <div class="min-w-0 pb-2 lg:pb-3.5">
         <p
@@ -33,7 +37,7 @@ const HEADING = 'font-heading mb-3 text-base leading-tight font-semibold'
           {profile.name}
         </p>
         <p
-          class="font-label text-on-surface-muted mt-1 min-h-5 text-[13px] lg:mt-2 lg:text-sm"
+          class="font-label text-on-surface-muted mt-1 min-h-5 text-13 lg:mt-2 lg:text-sm"
           data-habits-summary
           set:text={describeHabits(habits)}
         />
@@ -46,13 +50,12 @@ const HEADING = 'font-heading mb-3 text-base leading-tight font-semibold'
           <ul class="flex h-28 flex-wrap gap-3 overflow-hidden">
             {profile.favorites.slice(0, SHOWN).map(({ key, title, imageUrl }) => (
               <li>
-                <img
-                  src={imageUrl}
+                <Picture
+                  imageUrl={imageUrl}
                   alt={title}
-                  class:list={[
-                    'rounded-editorial bg-surface-raised h-28 object-cover',
-                    key.startsWith('music:') ? 'aspect-square' : 'aspect-2/3',
-                  ]}
+                  loading="eager"
+                  fetchPriority="auto"
+                  imageStyles={`rounded-editorial bg-surface-raised h-28 ${key.startsWith('music:') ? 'aspect-square' : 'aspect-2/3'}`}
                 />
               </li>
             ))}

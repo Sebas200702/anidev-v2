@@ -14,7 +14,7 @@ import type {
   MangaCatalogChapterRow,
   MangaPublicationRow,
   MangaVolumeCoverRow,
-} from './types'
+} from '@manga/types/manga-catalog-repository-types'
 
 /** Repository for the chapter, volume and publication catalog tables. */
 export const mangaCatalogRepository = {

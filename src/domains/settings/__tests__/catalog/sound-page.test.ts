@@ -4,8 +4,11 @@
  * @module domains/settings/__tests__/catalog/sound-page
  */
 import { DEFAULT_AUDIO } from '@player/default-extras'
-import { findSettingsPage, SETTINGS_CATEGORIES } from '@settings/catalog'
-import type { Setting } from '@settings/catalog'
+import {
+  findSettingsPage,
+  SETTINGS_CATEGORIES,
+  type Setting,
+} from '@settings/catalog'
 import { describe, expect, it } from 'vitest'
 
 const found = findSettingsPage('sound')

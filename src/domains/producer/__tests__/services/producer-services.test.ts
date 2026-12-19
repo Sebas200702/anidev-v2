@@ -36,7 +36,7 @@ vi.mock('@producer/repositories/producer-details', () => ({
 vi.mock('@anime/services/anime-list', () => ({
   animeListService: { getAnimeList: m.getAnimeList },
 }))
-vi.mock('@manga/services/manga-service', () => ({
+vi.mock('@manga/services/manga-list/service', () => ({
   mangaListService: { getMangaList: m.getMangaList },
 }))
 

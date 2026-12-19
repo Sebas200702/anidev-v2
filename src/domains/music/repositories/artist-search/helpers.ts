@@ -11,7 +11,7 @@ import {
   textMatchTierSql,
   textSimilaritySql,
 } from '@lib/db/text-rank'
-import { musicIdsOnProvidersSql } from '@music/repositories/music-list/filters'
+import { musicIdsOnProvidersSql } from '@music/repositories/music-list'
 import type { ArtistSearchFilters } from '@music/types'
 import { and, asc, inArray, sql, type SQL } from 'drizzle-orm'
 

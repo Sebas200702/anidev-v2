@@ -5,9 +5,11 @@
  *
  * @module domains/player/components/EpisodeDockBar/build-tickets
  */
-import type { EnhanceTicketProps } from '@player/components/EnhanceTicket'
-import { episodeControls } from '@player/engines/episode/session'
-import type { EpisodeSession } from '@player/engines/episode/session'
+import type { EnhanceTicketProps } from '@player/components/enhance-ticket'
+import {
+  episodeControls,
+  type EpisodeSession,
+} from '@player/engines/episode/session'
 import type { QualityPref } from '@player/types'
 import { languageTicket, qualityTicket } from '@player/utils/episode-bar'
 import type { EpisodeTicketsProps } from './settings-models'

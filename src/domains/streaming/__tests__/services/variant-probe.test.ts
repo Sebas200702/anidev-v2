@@ -14,12 +14,15 @@ const { getProbeResult, setProbeResult } = vi.hoisted(() => ({
   getProbeResult: vi.fn(),
   setProbeResult: vi.fn(),
 }))
-vi.mock('../../cache/variant-probe', () => ({ getProbeResult, setProbeResult }))
+vi.mock('@streaming/cache/variant-probe', () => ({
+  getProbeResult,
+  setProbeResult,
+}))
 
 const { probeSiblings, normalizePlaylistQuality } = await import(
-  '../../services/variant-probe'
+  '@streaming/services/variant-probe'
 )
-const { buildSiblingCandidates } = await import('../../playlist/quality')
+const { buildSiblingCandidates } = await import('@streaming/playlist/quality')
 
 const MEDIA_URL = 'https://cdn.example/hls/720/index.m3u8'
 const MEDIA = '#EXTM3U\n#EXTINF:6.0,\nseg-1.ts\n#EXT-X-ENDLIST'

@@ -3,9 +3,9 @@
  *
  * @module domains/player/showcase/lyrics-stage-entry
  */
-import LyricsStageShowcase from '@player/components/LyricsStage/LyricsStageShowcase.astro'
+import LyricsStageShowcase from '@player/components/LyricsStage/lyrics-stage-showcase.astro'
 import type { ShowcaseEntry } from '@components/showcase'
-import { lyricsStageFixture } from '../fixtures'
+import { lyricsStageFixture } from '@player/fixtures'
 import {
   numberControl,
   jsonControl,

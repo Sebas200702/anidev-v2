@@ -59,10 +59,10 @@ vi.mock('@media/mappers/media-url', () => ({
 vi.mock('@anime/repositories/anime', () => ({
   animeRepository: { getAnimeByMalId: getAnime },
 }))
-vi.mock('../../../streaming/services/streaming', () => ({
+vi.mock('@streaming/services/streaming', () => ({
   streamingService: { getEpisodePlayback, hasEpisodeSources },
 }))
-vi.mock('../../../streaming/services/source-refresh', () => ({
+vi.mock('@streaming/services/source-refresh', () => ({
   sourceRefresher: {
     refresh: refreshSources,
     refreshInBackground,

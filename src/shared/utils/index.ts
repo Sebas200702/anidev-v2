@@ -15,7 +15,7 @@ export { logger } from './logger-util'
 // String utilities are available via their sub-path barrel:
 //   import { normalizeString } from '@shared/utils/string'
 // Media image helpers live in the media domain:
-//   import { parseMediaPath } from '@media/utils/image'
+//   (see the media domain's utils/image unit)
 
 export { getStatusColor, getStatusDotClass } from './get-status-color'
 export {

@@ -1,0 +1,51 @@
+---
+/**
+ * EpisodeOverlayShowcase — the over-video tickets and cards on a frame, for
+ * `/showcase`.
+ *
+ * @module domains/player/components/EpisodeOverlay/episode-overlay-showcase
+ * @remarks
+ * `variant` picks which overlay state to show over the item's artwork:
+ * `skip`, `restart` (automatic resume), `ask` (resume card) or `next`.
+ */
+import { EpisodeOverlayView, type EpisodeOverlayViewProps } from './EpisodeOverlayView'
+import Picture from '@components/picture/picture.astro'
+
+interface Props {
+  variant: 'skip' | 'restart' | 'ask' | 'next'
+  artworkUrl?: string
+  isFullscreen?: boolean
+}
+
+const { variant, artworkUrl, isFullscreen } = Astro.props as Props
+const noop = () => {}
+const views: Record<Props['variant'], EpisodeOverlayViewProps> = {
+  skip: { skip: { segment: 'apertura', onSkip: noop } },
+  restart: { restart: { onRestart: noop } },
+  ask: {
+    resumeCard: {
+      savedLabel: '04:02',
+      seconds: 4,
+      remaining: 0.66,
+      onContinue: noop,
+      onRestart: noop,
+    },
+  },
+  next: {
+    nextCard: {
+      number: 4,
+      title: 'La magia de matar',
+      imageUrl: artworkUrl,
+      seconds: 6,
+      remaining: 0.75,
+      onPlay: noop,
+      onCancel: noop,
+    },
+  },
+}
+---
+
+<div class="bg-surface-raised relative aspect-video w-full overflow-hidden rounded-lg">
+  {artworkUrl && <Picture imageUrl={artworkUrl} alt="" imageStyles="size-full" />}
+  <EpisodeOverlayView {...views[variant]} isFullscreen={isFullscreen} />
+</div>

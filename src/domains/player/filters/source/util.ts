@@ -3,7 +3,7 @@
  *
  * @module domains/player/filters/source/util
  */
-import type { FilterSource, OutputSize } from '../types'
+import type { FilterSource, OutputSize } from '@player/filters/types'
 
 const HAVE_CURRENT_DATA = 2
 

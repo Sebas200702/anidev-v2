@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest'
 import {
   parseLanguagePreference,
   pickRequestedLanguage,
-} from '../../utils/manga-language-preference'
+} from '@manga/utils/manga-language-preference'
 
 describe('parseLanguagePreference', () => {
   it.each(['en', 'es-419', 'pt-BR', 'zh-Hans', 'fil'])('accepts %s', (code) => {

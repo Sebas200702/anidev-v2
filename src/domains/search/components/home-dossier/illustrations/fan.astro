@@ -13,9 +13,9 @@
 import { Icon } from '@components/icon'
 import Picture from '@components/picture/picture.astro'
 import { toLqipUrl } from '@utils/media-variant'
-import { IconBooks, IconBrush, IconBuilding, IconCalendarEvent, IconMicrophone2, IconMusic, IconTrophy } from '@tabler/icons-react'
-import { getDossierField } from '../helpers'
-import type { DossierEntryProps as Props } from '../types'
+import { IconBooks, IconBrush, IconBuilding, IconCalendarEvent, IconMicrophone2, IconMusic, IconTrophy } from '@components/icon/icons'
+import { getDossierField } from '@search/components/home-dossier/helpers'
+import type { DossierEntryProps as Props } from '@search/components/home-dossier/types'
 import DossierOrbits from './orbits.astro'
 
 const { entry } = Astro.props as Props
@@ -65,7 +65,7 @@ const BadgeIcon = kind === 'studio' ? IconBuilding : kind === 'staff' ? IconBrus
     )}
   </div>
   {tags.slice(0, 2).map(({ icon: ItemIcon, text }, index) => (
-    <span class:list={['font-label border-border-strong bg-surface rounded-editorial shadow-hard-sm absolute z-5 inline-flex max-w-[70%] items-center gap-1.5 border px-2.5 py-1.5 text-[11px] tracking-[0.14em] uppercase', tagPlace[index]]}>
+    <span class:list={['font-label border-border-strong bg-surface rounded-editorial shadow-hard-sm absolute z-5 inline-flex max-w-[70%] items-center gap-1.5 border px-2.5 py-1.5 text-11 tracking-[0.14em] uppercase', tagPlace[index]]}>
       <Icon icon={ItemIcon} aria-hidden="true" class="text-brand-300 size-4 shrink-0" />
       <span class="truncate">{text}</span>
     </span>

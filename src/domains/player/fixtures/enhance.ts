@@ -3,7 +3,7 @@
  *
  * @module domains/player/fixtures/enhance
  */
-import type { EnhanceTicketProps } from '@player/components/EnhanceTicket'
+import type { EnhanceTicketProps } from '@player/components/enhance-ticket'
 import { detectCapabilities } from '@player/filters/capabilities'
 import { DEFAULT_FILTER_SETTINGS } from '@player/filters/constants'
 import { buildEnhanceMenu } from '@player/utils/enhance-menu'

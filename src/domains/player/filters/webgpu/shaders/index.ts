@@ -3,7 +3,7 @@
  *
  * @module domains/player/filters/webgpu/shaders
  */
-import type { PassId } from '../../types'
+import type { PassId } from '@player/filters/types'
 import { WGSL_DEBLOCK, WGSL_DENOISE } from './cleanup'
 import { WGSL_COPY, WGSL_HEADER } from './common'
 import { WGSL_DEBAND } from './deband'

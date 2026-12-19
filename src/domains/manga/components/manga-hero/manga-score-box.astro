@@ -1,0 +1,32 @@
+---
+/**
+ * MangaScoreBox — the score plate (and volume count) at the end of the manga
+ * hero.
+ *
+ * @module domains/manga/components/manga-hero/manga-score-box
+ */
+import { Icon } from '@components/icon'
+import { IconStarFilled } from '@components/icon/icons'
+
+interface Props {
+  /** Score already formatted for display (`8.75`). */
+  score: string
+  /** Volume count label (`12 volumes`), when known. */
+  volumes?: string | null
+}
+
+const { score, volumes } = Astro.props as Props
+---
+
+<div class="border-border-strong bg-surface-raised shadow-hard-sm rounded-editorial flex shrink-0 flex-row items-center gap-3 border-2 px-3.5 py-2 md:flex-col md:items-end md:gap-1 md:self-end md:px-5 md:py-3">
+  <p class="plate-label">Score</p>
+  <p class="font-heading text-on-surface flex items-center gap-2 text-22 leading-none font-bold md:text-4xl">
+    <Icon icon={IconStarFilled} aria-hidden="true" class="text-warning size-6 shrink-0 md:size-7" />
+    {score}
+  </p>
+  {volumes && (
+    <p class="font-label text-brand-300 text-xs font-bold tracking-[0.2em] uppercase">
+      {volumes}
+    </p>
+  )}
+</div>

@@ -13,7 +13,7 @@ import type {
   ProducerCreditCountRow,
   ProducerRow,
   ProducerTitleRow,
-} from './types'
+} from '@producer/types/producer-details-repository-types'
 
 /** Repository for the producer row, its titles and its credit counts. */
 export const producerDetailsRepository = {

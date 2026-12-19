@@ -3,7 +3,7 @@
  *
  * @module domains/player/filters/still-cache/service
  */
-import { STILL_CACHE_SIZE } from '../constants'
+import { STILL_CACHE_SIZE } from '@player/filters/constants'
 
 /** Controls returned by `createStillCache`. */
 export interface StillCache<T> {

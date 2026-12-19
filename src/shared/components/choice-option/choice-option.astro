@@ -12,7 +12,7 @@
  * <ChoiceOption name="frequency" value="daily" label="Daily" icon={IconCalendar} />
  * ```
  */
-import type { IconComponent } from '@components/icon'
+import { type IconComponent, Icon } from '@components/icon'
 
 interface Props {
   name: string
@@ -37,6 +37,6 @@ const {
   class="font-label rounded-editorial border-border-strong bg-surface-raised has-checked:border-brand-300 has-checked:bg-brand-700 has-checked:text-on-brand has-focus-visible:outline-focus group-data-[state=error]/field:border-danger relative flex min-h-12 min-w-0 cursor-pointer items-center justify-center gap-2 border-2 px-1 text-sm transition-colors not-has-checked:hover:border-neutral-400 has-focus-visible:outline-2 has-focus-visible:outline-offset-2"
 >
   <input type={type} name={name} value={value} checked={isChecked} class="sr-only" />
-  <ChoiceIcon aria-hidden="true" className="size-4.5 shrink-0" />
+  <Icon icon={ChoiceIcon} aria-hidden="true" class="size-4.5 shrink-0" />
   {label}
 </label>

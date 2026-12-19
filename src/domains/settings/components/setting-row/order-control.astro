@@ -7,9 +7,10 @@
  * The order and what is on arrive from `./order`; here the options are in
  * the order the catalog lists them.
  */
-import { IconArrowDown, IconArrowUp, IconEye, IconEyeOff } from '@tabler/icons-react'
+import { IconArrowDown, IconArrowUp, IconEye, IconEyeOff } from '@components/icon/icons'
 import { FOCUS, STEP_BUTTON } from './constants'
 import type { OptionsProps as Props } from './types'
+import { Icon } from '@components/icon'
 
 const { name, options } = Astro.props
 ---
@@ -21,8 +22,8 @@ const { name, options } = Astro.props
         data-order-key={String(value)}
         class="border-border-strong bg-surface-raised rounded-editorial flex items-center gap-3 border-2 py-1 pr-1 pl-3.5"
       >
-        {OptionIcon && <OptionIcon aria-hidden="true" className="text-on-surface-muted size-4.5 shrink-0" />}
-        <span class="min-w-0 flex-1 text-[15px]">{label}</span>
+        {OptionIcon && <Icon icon={OptionIcon} aria-hidden="true" class="text-on-surface-muted size-4.5 shrink-0" />}
+        <span class="min-w-0 flex-1 text-15">{label}</span>
         <label
           class:list={[
             'group/eye rounded-editorial border-border-strong has-checked:border-brand-300 has-checked:bg-brand-700 has-checked:text-on-brand grid size-11 shrink-0 cursor-pointer place-items-center border-2',
@@ -31,14 +32,14 @@ const { name, options } = Astro.props
           title={`Show ${label}`}
         >
           <input type="checkbox" name={name} aria-label={`Show ${label}`} class="peer sr-only" />
-          <IconEye aria-hidden="true" className="hidden size-4.5 group-has-checked/eye:block" />
-          <IconEyeOff aria-hidden="true" className="size-4.5 group-has-checked/eye:hidden" />
+          <Icon icon={IconEye} aria-hidden="true" class="hidden size-4.5 group-has-checked/eye:block" />
+          <Icon icon={IconEyeOff} aria-hidden="true" class="size-4.5 group-has-checked/eye:hidden" />
         </label>
         <button type="button" data-setting-move="-1" aria-label={`Move ${label} up`} class={STEP_BUTTON}>
-          <IconArrowUp aria-hidden="true" className="size-4.5" />
+          <Icon icon={IconArrowUp} aria-hidden="true" class="size-4.5" />
         </button>
         <button type="button" data-setting-move="1" aria-label={`Move ${label} down`} class={STEP_BUTTON}>
-          <IconArrowDown aria-hidden="true" className="size-4.5" />
+          <Icon icon={IconArrowDown} aria-hidden="true" class="size-4.5" />
         </button>
       </li>
     ))

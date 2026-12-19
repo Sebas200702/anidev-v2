@@ -3,8 +3,10 @@
  *
  * @module domains/producer/utils/studio-page/util
  */
-import { producerStudioService } from '@producer/services/producer-studio'
-import type { StudioPage } from '@producer/services/producer-studio'
+import {
+  producerStudioService,
+  type StudioPage,
+} from '@producer/services/producer-studio'
 import type { LoadedEntity } from '@utils/entity-route'
 
 /**

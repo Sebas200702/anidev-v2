@@ -3,7 +3,7 @@
  *
  * @module domains/player/engines/episode/matrix/of-kind
  */
-import type { PlaybackLanguageOption } from '../languages'
+import type { PlaybackLanguageOption } from '@player/engines/episode/languages'
 import type { EpisodeMode } from './types'
 
 /** The server options that belong to `kind`. */

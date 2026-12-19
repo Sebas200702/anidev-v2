@@ -9,7 +9,7 @@ vi.mock('@config', () => ({
   config: { baseUrl: 'http://localhost' },
 }))
 
-import { mapMangaCard, mapMangaDetails } from '@manga/mappers/manga-mapper'
+import { mapMangaCard, mapMangaDetails } from '@manga/mappers/manga'
 import type { MangaDB } from '@manga/types'
 
 const work = (over: Partial<MangaDB> = {}): MangaDB =>

@@ -8,7 +8,7 @@ const getMusic = vi.hoisted(() => vi.fn())
 vi.mock('@anime/services/anime-list', () => ({
   animeListService: { getAnimeListItems },
 }))
-vi.mock('@manga/services/manga-service', () => ({
+vi.mock('@manga/services/manga-list/service', () => ({
   mangaListService: { getMangaListItems },
 }))
 vi.mock('@music/services/music-list', () => ({
@@ -27,7 +27,7 @@ vi.mock('@music/repositories/music-relation', () => ({
 vi.mock('@anime/mappers/anime-card', () => ({
   mapAnimeListToCards: ({ animeList }: { animeList: unknown[] }) => animeList,
 }))
-vi.mock('@manga/mappers/manga-mapper', () => ({
+vi.mock('@manga/mappers/manga/mapper', () => ({
   mapMangaCard: (card: unknown) => card,
 }))
 vi.mock('@music/mappers/music-card', () => ({

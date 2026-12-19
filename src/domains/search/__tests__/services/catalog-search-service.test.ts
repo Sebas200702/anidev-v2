@@ -31,7 +31,7 @@ const {
 vi.mock('@anime/services/anime-list', () => ({
   animeListService: { getAnimeList },
 }))
-vi.mock('@manga/services/manga-service', () => ({
+vi.mock('@manga/services/manga-list/service', () => ({
   mangaListService: { getMangaList },
 }))
 vi.mock('@music/services/music-list', () => ({

@@ -7,8 +7,8 @@
  * original playlist and starts one probe here; the next request finds the
  * result cached and gets the synthesized master.
  */
-import { setProbeResult } from '../../cache/variant-probe'
-import type { SiblingCandidate } from '../../playlist/quality'
+import { setProbeResult } from '@streaming/cache/variant-probe'
+import type { SiblingCandidate } from '@streaming/playlist/quality'
 import { VARIANT_PROBE_RETRY_COOLDOWN_MS } from './constants'
 import { probeSiblings } from './probe'
 import type { HeadFetch } from './types'

@@ -23,9 +23,12 @@ import {
   IconGauge,
   IconSparkles,
 } from '@tabler/icons-react'
-import { BANNER_COPY } from '@player/components/EnhanceSettings/constants'
-import { SettingsOption, SettingsSwitch } from '../pieces'
-import { OptionGroup } from '../trees/OptionGroup'
+import { BANNER_COPY } from '@player/components/enhance-settings/constants'
+import {
+  SettingsOption,
+  SettingsSwitch,
+} from '@player/components/SettingsAside/pieces'
+import { OptionGroup } from '@player/components/SettingsAside/trees/OptionGroup'
 import { LineGroup } from './EnhanceLineGroup'
 import { OutputGroup, StrengthGroup, UpscalerGroup } from './EnhanceTuneGroups'
 
@@ -54,10 +57,10 @@ export function EnhanceTuneView(props: Readonly<EnhanceTuneViewProps>) {
       <OptionGroup title="Device" icon={IconCpu} isRadioGroup={false}>
         <div
           data-banner={banner}
-          className="flex flex-col gap-1 px-2 py-2 text-[13px]"
+          className="flex flex-col gap-1 px-2 py-2 text-13"
         >
           <p className="font-semibold text-neutral-50">{copy.title}</p>
-          <p className="text-[11px] text-neutral-400">{copy.body}</p>
+          <p className="text-11 text-neutral-400">{copy.body}</p>
         </div>
         {banner === 'unsupported' ? (
           <SettingsOption label="Check again" onPick={props.onRecheck} />

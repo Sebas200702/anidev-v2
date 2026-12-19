@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { loadExample } from '../../../pages/_docs-registry/load-example'
-import type { RegistryEntry } from '../../../pages/_docs-registry'
+import { loadExample } from '@/pages/_docs-registry/load-example'
+import type { RegistryEntry } from '@/pages/_docs-registry'
 
 const entry = (
   GET: (context: { request: Request; params: object }) => Promise<Response>,

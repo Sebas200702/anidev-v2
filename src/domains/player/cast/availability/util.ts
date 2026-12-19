@@ -8,7 +8,12 @@
  * folds them into one phase the button renders: hidden when no target is
  * reachable, available, connecting or connected.
  */
-import type { CastBackendId, CastEvent, CastPhase, CastState } from '../types'
+import type {
+  CastBackendId,
+  CastEvent,
+  CastPhase,
+  CastState,
+} from '@player/cast/types'
 
 /** Nothing known yet: the button is hidden. */
 export const INITIAL_CAST_STATE: CastState = {

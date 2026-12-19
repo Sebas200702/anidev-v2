@@ -7,7 +7,7 @@
 import { useTouchVisibility } from '@player/components/TouchControls/use-touch-visibility'
 import { act, useState } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { renderHook, unmountAll } from '../helpers/render-hook'
+import { renderHook, unmountAll } from '@player/__tests__/helpers/render-hook'
 
 beforeEach(() => vi.useFakeTimers())
 afterEach(() => {

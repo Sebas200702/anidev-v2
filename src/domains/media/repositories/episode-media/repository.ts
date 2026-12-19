@@ -1,3 +1,8 @@
+/**
+ * Episode media repository: stored media assets per episode.
+ *
+ * @module domains/media/repositories/episode-media/repository
+ */
 import { db } from '@db/client'
 import { episodeMedia } from '@db/schemas/episode-media'
 import { wrapDb } from '@shared/errors/db-errors'

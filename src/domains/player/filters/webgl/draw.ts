@@ -3,8 +3,8 @@
  *
  * @module domains/player/filters/webgl/draw
  */
-import type { PassStep } from '../pipeline'
-import type { OutputSize, Pass } from '../types'
+import type { PassStep } from '@player/filters/pipeline'
+import type { OutputSize, Pass } from '@player/filters/types'
 import { createProgram, type GlProgram } from './program'
 
 /** Program cache plus the draw of one plan step. */

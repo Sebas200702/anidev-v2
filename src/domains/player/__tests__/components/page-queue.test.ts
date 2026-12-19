@@ -11,7 +11,7 @@ import {
 import type { EpisodeItem } from '@player/types'
 import { createMangaItem } from '@player/utils/manga-item'
 import { describe, expect, it } from 'vitest'
-import { makeItem } from '../helpers/queue'
+import { makeItem } from '@player/__tests__/helpers/queue'
 
 const episode = {
   uid: 'episode:52991:7',

@@ -31,7 +31,7 @@ export function MenuItem({
       aria-checked={isChecked}
       disabled={isDisabled}
       onClick={onSelect}
-      className="font-body focus-visible:outline-focus flex w-full cursor-pointer flex-col items-start px-4 py-2 text-left text-sm text-neutral-300 hover:bg-white/10 focus-visible:outline-2 focus-visible:-outline-offset-2 disabled:cursor-not-allowed disabled:opacity-40 aria-checked:text-neutral-50"
+      className="font-body focus-visible:outline-focus flex w-full cursor-pointer flex-col items-start px-4 py-2 text-left text-sm text-neutral-300 hover:bg-veil/10 focus-visible:outline-2 focus-visible:-outline-offset-2 disabled:cursor-not-allowed disabled:opacity-40 aria-checked:text-neutral-50"
     >
       <span className="flex w-full items-center gap-2">
         {children}

@@ -11,7 +11,7 @@ import { createUserRouteCaller } from './route-caller'
 await vi.hoisted(() => import('./me-route-env'))
 const { getLook } = m
 
-const { GET } = await import('../me')
+const { GET } = await import('@/pages/api/user/me')
 const call = createUserRouteCaller('/api/user/me')
 
 resetMeMocksEachTest(m, true)

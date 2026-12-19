@@ -70,7 +70,7 @@ export function ChoiceDialog() {
         <button
           type="button"
           onClick={() => answerChoice(null)}
-          className={`${button} border-border text-neutral-300 hover:bg-white/10`}
+          className={`${button} border-border text-neutral-300 hover:bg-veil/10`}
         >
           Cancel
         </button>
@@ -80,7 +80,7 @@ export function ChoiceDialog() {
             type="button"
             data-primary={choice.isPrimary || undefined}
             onClick={() => answerChoice(choice.id)}
-            className={`${button} ${choice.isPrimary ? 'border-brand-500 bg-brand-600 text-neutral-50 hover:bg-brand-500' : 'border-border-strong text-neutral-50 hover:bg-white/10'}`}
+            className={`${button} ${choice.isPrimary ? 'border-brand-500 bg-brand-600 text-neutral-50 hover:bg-brand-500' : 'border-border-strong text-neutral-50 hover:bg-veil/10'}`}
           >
             {choice.label}
           </button>

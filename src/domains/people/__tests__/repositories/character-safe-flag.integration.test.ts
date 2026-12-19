@@ -176,9 +176,7 @@ describe.skipIf(!enabled)(
       await linkManga(MANGA_ADULT, CH_B)
       const { db } = await import('@db/client')
       const { sql } = await import('drizzle-orm')
-      const { safeCharacterIdSql } = await import(
-        '@people/repositories/shared/safe-character'
-      )
+      const { safeCharacterIdSql } = await import('@people/repositories/shared')
       const { rows } = await db.execute(
         sql`SELECT count(*)::int AS n FROM character c
           WHERE c.is_safe IS DISTINCT FROM (${safeCharacterIdSql(sql`c.mal_id`)})`

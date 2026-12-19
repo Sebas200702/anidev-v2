@@ -7,8 +7,9 @@
  * Hidden on the server; the script fills the title and the continue link from
  * the saved progress. The "Start at" link points at the oldest chapter.
  */
-import { IconBook2 } from '@tabler/icons-react'
+import { IconBook2 } from '@components/icon/icons'
 import { buildChapterHref } from '@manga/utils/manga-chapter-href'
+import { Icon } from '@components/icon'
 
 interface Props {
   malId: number
@@ -31,14 +32,14 @@ const { malId, oldest } = Astro.props as Props
       class="font-heading text-on-surface mt-0.5 text-base font-bold"
     >
     </p>
-    <p class="text-on-surface-muted text-[13px]">Saved progress</p>
+    <p class="text-on-surface-muted text-13">Saved progress</p>
   </div>
   <a
     href="#chapters"
     data-manga-resume-continue
-    class="button-primary px-3 py-1.5 text-[11px]"
+    class="button-primary px-3 py-1.5 text-11"
   >
-    <IconBook2 className="size-4" strokeWidth={2} aria-hidden="true" />
+    <Icon icon={IconBook2} class="size-4" strokeWidth={2} aria-hidden="true" />
     Continue
   </a>
   {
@@ -47,7 +48,7 @@ const { malId, oldest } = Astro.props as Props
         href={buildChapterHref(malId, oldest.id)}
         data-chapter-id={oldest.id}
         data-chapter-number={oldest.number}
-        class="button-secondary px-3 py-1.5 text-[11px]"
+        class="button-secondary px-3 py-1.5 text-11"
       >
         Start at chapter {oldest.number}
       </a>

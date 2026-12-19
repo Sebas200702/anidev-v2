@@ -1,0 +1,36 @@
+---
+/**
+ * QueueDrawerShowcase — static render of the queue drawer frame for
+ * `/showcase`.
+ *
+ * @module domains/player/components/QueueDrawer/queue-drawer-showcase
+ * @remarks
+ * The live drawer is `fixed`; the playground shows it in flow around the
+ * queue list.
+ */
+import { QueueColumnView, type QueueActions, type QueueColumnViewProps } from '@player/components/QueueColumn'
+import { QueueDrawerView } from './QueueDrawerView'
+
+type Props = Omit<QueueColumnViewProps, 'actions'>
+
+const props = Astro.props as Props
+const noop = () => {}
+const actions: QueueActions = {
+  onSelect: noop,
+  onRemove: noop,
+  onPlayNext: noop,
+  onMove: noop,
+  onKeyMove: noop,
+  onClear: noop,
+  onClearHistory: noop,
+  onShuffle: noop,
+  onRepeat: noop,
+  onCrossfade: noop,
+}
+---
+
+<div class="[&_[data-queue-drawer]]:static [&_[data-queue-drawer]]:h-auto [&_[data-queue-drawer]]:w-full">
+  <QueueDrawerView onClose={noop}>
+    <QueueColumnView {...props} actions={actions} />
+  </QueueDrawerView>
+</div>

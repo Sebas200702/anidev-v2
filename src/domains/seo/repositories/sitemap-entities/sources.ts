@@ -13,12 +13,12 @@ import {
   alias,
   safeAnimeSql,
   safeMangaSql,
-} from '@people/repositories/shared/sql'
+} from '@people/repositories/shared'
 import { MAGAZINE_PAGE_ROLE, STUDIO_PAGE_ROLE } from '@producer/constants'
 import {
   animeCompanyTitlesSql,
   magazineTitlesSql,
-} from '@search/repositories/search-producers/titles'
+} from '@search/repositories/search-producers'
 import { sql, type SQL } from 'drizzle-orm'
 import type { KeysetDefinition } from './source'
 

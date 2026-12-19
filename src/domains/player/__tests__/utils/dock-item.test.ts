@@ -5,7 +5,7 @@
  */
 import { parseDockItem, serializeDockItem } from '@player/utils/dock-item'
 import { describe, expect, it } from 'vitest'
-import { makeItem } from '../helpers/queue'
+import { makeItem } from '@player/__tests__/helpers/queue'
 
 describe('dock item codec', () => {
   it('round-trips an item', () => {

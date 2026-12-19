@@ -5,9 +5,9 @@ import {
 } from '@player/services/persistence'
 import { QUEUE_STORAGE_KEY } from '@player/constants'
 import { migrateLegacyOrigins } from '@player/services/persistence/origins'
-import { queueOf, run } from '../helpers/queue'
+import { queueOf, run } from '@player/__tests__/helpers/queue'
 import type { MediaItem } from '@player/types'
-import { createStorage } from '../helpers/storage'
+import { createStorage } from '@player/__tests__/helpers/storage'
 
 const transition = { crossfadeSeconds: 0, autoAdvance: true }
 const legacy = (uid: string, kind: 'episode' | 'manga', malId = 1) =>

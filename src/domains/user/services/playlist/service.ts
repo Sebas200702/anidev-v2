@@ -26,13 +26,8 @@ import {
   type PlaylistVisibility,
 } from '@user/repositories/playlist'
 import { withTracks } from './detail'
+import { requireOwned } from './require-owned'
 import { playlistSharedService } from './shared'
-
-const requireOwned = async (userId: string, playlistId: number) => {
-  const found = await playlistRepository.findOwned(userId, playlistId)
-  if (!found) throw playlistNotFound(playlistId)
-  return found
-}
 
 export const playlistService = {
   ...playlistSharedService,

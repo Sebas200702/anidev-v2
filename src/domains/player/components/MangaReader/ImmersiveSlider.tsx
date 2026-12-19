@@ -7,7 +7,7 @@
  * (mockup FIG. 09). A `role="slider"` with direction-aware arrow keys.
  */
 import type { ReadingDirection } from '@player/engines/manga'
-import { pageSliderProps } from '../shared/page-slider'
+import { pageSliderProps } from '@player/components/shared/page-slider'
 
 /** Props of {@link ImmersiveSlider}. */
 export interface ImmersiveSliderProps {
@@ -34,7 +34,7 @@ export function ImmersiveSlider(props: Readonly<ImmersiveSliderProps>) {
       })}
       className="focus-visible:outline-focus relative flex h-4 cursor-pointer touch-none items-center focus-visible:-outline-offset-2 focus-visible:outline-2"
     >
-      <i className="absolute inset-x-0 h-1 bg-white/30" />
+      <i className="absolute inset-x-0 h-1 bg-veil/30" />
       <i
         style={{ width: `${percent}%` }}
         className="bg-brand-700 absolute inset-y-1.5 start-0"
@@ -42,7 +42,7 @@ export function ImmersiveSlider(props: Readonly<ImmersiveSliderProps>) {
       <i
         aria-hidden="true"
         style={{ insetInlineStart: `${percent}%` }}
-        className="pointer-events-none absolute size-3.5 -translate-x-1/2 rounded-full bg-neutral-50 shadow-[0_0_0_1px_rgb(0_0_0/0.4)] rtl:translate-x-1/2"
+        className="pointer-events-none absolute size-3.5 -translate-x-1/2 rounded-full bg-neutral-50 shadow-[0_0_0_1px_color-mix(in_oklab,var(--color-shade)_40%,transparent)] rtl:translate-x-1/2"
       />
     </div>
   )

@@ -21,7 +21,7 @@ vi.mock('@middleware/rate-limit', () => ({
   getClientIp: () => '1.2.3.4',
 }))
 
-const { POST } = await import('../[id]/play')
+const { POST } = await import('@/pages/api/music/[id]/play')
 type RouteFn = (ctx: unknown) => Promise<Response>
 const call = (id: string, locals: unknown = {}, body?: unknown) =>
   (POST as RouteFn)({

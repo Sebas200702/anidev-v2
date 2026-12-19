@@ -8,6 +8,7 @@ import { FOCUS } from './constants'
 import type { OptionsProps as Props } from './types'
 
 const { name, options, isSignedIn = false } = Astro.props
+import { Icon } from '@components/icon'
 ---
 
 <div
@@ -19,7 +20,7 @@ const { name, options, isSignedIn = false } = Astro.props
     options.map(({ value, label, icon: OptionIcon, account }) => (
       <label
         class:list={[
-          'has-checked:bg-brand-700 has-checked:text-on-brand text-on-surface-muted border-border-strong not-has-checked:hover:text-on-surface relative flex min-h-11 flex-auto cursor-pointer items-center justify-center gap-2 border-r-2 px-4 text-center text-[15px] leading-tight transition-colors last:border-r-0 has-disabled:cursor-not-allowed max-sm:px-2 max-sm:text-sm sm:whitespace-nowrap',
+          'has-checked:bg-brand-700 has-checked:text-on-brand text-on-surface-muted border-border-strong not-has-checked:hover:text-on-surface relative flex min-h-11 flex-auto cursor-pointer items-center justify-center gap-2 border-r-2 px-4 text-center text-15 leading-tight transition-colors last:border-r-0 has-disabled:cursor-not-allowed max-sm:px-2 max-sm:text-sm sm:whitespace-nowrap',
           FOCUS,
         ]}
       >
@@ -31,7 +32,7 @@ const { name, options, isSignedIn = false } = Astro.props
           data-locked-option={account === true && !isSignedIn ? '' : undefined}
           class="sr-only"
         />
-        {OptionIcon && <OptionIcon aria-hidden="true" className="size-4.5 shrink-0 max-sm:hidden" />}
+        {OptionIcon && <Icon icon={OptionIcon} aria-hidden="true" class="size-4.5 shrink-0 max-sm:hidden" />}
         {label}
       </label>
     ))

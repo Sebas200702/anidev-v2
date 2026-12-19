@@ -18,22 +18,15 @@ import {
   computeScrollLink,
   isScrollLinkSupported,
 } from './scroll-link'
+import {
+  applyAnchor,
+  computeLayerBox,
+  isAnchorSupported,
+  pinLayerAt,
+} from './layer-geometry'
 
-/** Geometry the layer should take. */
-export interface LayerBox {
-  transform: string
-  width: string
-  height: string
-}
-
-/** Pure mapping from a target rect to the layer's inline geometry. */
-export const computeLayerBox = (
-  rect: Pick<DOMRect, 'left' | 'top' | 'width' | 'height'>
-): LayerBox => ({
-  transform: `translate3d(${rect.left}px, ${rect.top}px, 0)`,
-  width: `${rect.width}px`,
-  height: `${rect.height}px`,
-})
+export { computeLayerBox } from './layer-geometry'
+export type { LayerBox } from './layer-geometry'
 
 let layer: HTMLElement | null = null
 let canLink: () => boolean = () => false
@@ -43,24 +36,6 @@ let isHeld = false
 let frame = 0
 let followUntil = 0
 let watchFrame = 0
-
-/**
- * Whether the browser can glue a fixed element to another element's box
- * (CSS anchor positioning), compositor-side and with no JS in the scroll path.
- */
-const isAnchorSupported = (): boolean =>
-  typeof CSS !== 'undefined' &&
-  CSS.supports('anchor-name: --a') &&
-  CSS.supports('top: anchor(top)')
-
-/** Hands the geometry to CSS (`[data-anchored]` in `utilities.css`). */
-const applyAnchor = (element: HTMLElement) => {
-  clearScrollLink(element)
-  element.style.removeProperty('transform')
-  element.style.removeProperty('width')
-  element.style.removeProperty('height')
-  element.dataset.anchored ??= ''
-}
 
 const apply = () => {
   if (layer && document.fullscreenElement !== layer && canLink()) {
@@ -141,19 +116,8 @@ export const stopLayer = (): void => {
   layer = null
 }
 
-/** Pins the layer at the rect it has now, detached from any glue. */
 const pinLayer = (): void => {
-  if (!layer || document.fullscreenElement === layer) return
-  // A scroll-linked layer is moved by the old `#app`'s timeline; once that
-  // element is replaced the animation drops and the layer would sit at 0,0
-  // (over the header) until the new page settles. Pin the rect it has now.
-  const { left, top, width, height } = layer.getBoundingClientRect()
-  clearScrollLink(layer)
-  delete layer.dataset.anchored
-  const box = computeLayerBox({ left, top, width, height })
-  layer.style.transform = box.transform
-  layer.style.width = box.width
-  layer.style.height = box.height
+  if (layer) pinLayerAt(layer)
 }
 
 /** Stops following the target (route swap in progress). */

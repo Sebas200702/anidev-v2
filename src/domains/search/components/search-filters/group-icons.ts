@@ -18,11 +18,11 @@ import {
   IconStar,
   IconTags,
   IconUsers,
-  type Icon,
+  type TablerIcon,
 } from '@tabler/icons-react'
 
 /** Group name → icon; every group `buildFilterGroups` can return. */
-export const FILTER_GROUP_ICONS: Readonly<Record<string, Icon>> = {
+export const FILTER_GROUP_ICONS: Readonly<Record<string, TablerIcon>> = {
   producer: IconBuilding,
   magazine: IconNews,
   format: IconCategory,

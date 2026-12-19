@@ -9,7 +9,7 @@
  * button renders disabled-looking and does not open.
  */
 import { Icon } from '@components/icon'
-import { IconArrowUpRight, IconDotsVertical } from '@tabler/icons-react'
+import { IconArrowUpRight, IconDotsVertical } from '@components/icon/icons'
 import type { SongStore } from './types'
 
 interface Props {
@@ -38,7 +38,7 @@ const button =
         <Icon icon={IconDotsVertical} aria-hidden="true" class="size-4.5" />
       </summary>
       <div class="border-border-strong bg-surface rounded-editorial shadow-hard absolute right-0 bottom-full z-20 mb-2 flex w-48 flex-col border py-1">
-        <span class="font-label text-on-surface-subtle px-3 py-1.5 text-[10px] tracking-[0.18em] uppercase">
+        <span class="font-label text-on-surface-subtle px-3 py-1.5 text-10 tracking-[0.18em] uppercase">
           Listen on
         </span>
         {stores.map(({ icon: StoreIcon, name, url }) => (

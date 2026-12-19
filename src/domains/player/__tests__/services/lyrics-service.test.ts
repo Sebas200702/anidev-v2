@@ -9,7 +9,7 @@ import {
   parseLyricsResponse,
 } from '@player/services/lyrics'
 import { describe, expect, it, vi } from 'vitest'
-import { createStorage } from '../helpers/storage'
+import { createStorage } from '@player/__tests__/helpers/storage'
 
 const body = (lyrics: unknown, cutStatus?: string) => ({
   data: { lyrics, cutStatus },

@@ -46,16 +46,16 @@ const { entry, total } = Astro.props as Props
   <span class="flex min-w-0 flex-1 flex-col gap-1.5">
     <span
       data-title-en={entry.titleEnglish || undefined}
-      class="text-on-surface text-[15px] leading-snug font-bold"
+      class="text-on-surface text-15 leading-snug font-bold"
     >
       {entry.title}
     </span>
-    <span class="font-label text-on-surface-subtle text-[11px] tracking-[0.1em] uppercase">
+    <span class="font-label text-on-surface-subtle text-11 tracking-[0.1em] uppercase">
       {formatWatchOrderPosition(entry.position, total)} · {getWatchOrderMeta(entry)}
     </span>
   </span>
   {entry.isCurrent && (
-    <span class="bg-editorial-ink text-surface font-label shrink-0 px-2 py-0.5 text-[10px] tracking-[0.16em] uppercase">
+    <span class="bg-editorial-ink text-surface font-label shrink-0 px-2 py-0.5 text-10 tracking-[0.16em] uppercase">
       Now viewing
     </span>
   )}

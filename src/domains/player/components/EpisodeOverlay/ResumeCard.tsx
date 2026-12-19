@@ -35,7 +35,7 @@ export function ResumeDim({
       <div
         data-resume-dim
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-black/45"
+        className="pointer-events-none absolute inset-0 bg-shade/45"
       />
       <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
         <button
@@ -84,14 +84,14 @@ export function ResumeCard({
         <div className="flex gap-2">
           <button
             type="button"
-            className={`${LIGHT_TICKET} ${COMPACT_TICKET} flex-none justify-center px-2.5 text-[10px] tracking-[0.08em]`}
+            className={`${LIGHT_TICKET} ${COMPACT_TICKET} flex-none justify-center px-2.5 text-10 tracking-[0.08em]`}
             onClick={onContinue}
           >
             Continue · {seconds} s
           </button>
           <button
             type="button"
-            className={`${QUIET_GHOST_TICKET} px-2.5 text-[10px] tracking-[0.08em]`}
+            className={`${QUIET_GHOST_TICKET} px-2.5 text-10 tracking-[0.08em]`}
             onClick={onRestart}
           >
             Start over

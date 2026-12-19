@@ -16,7 +16,7 @@ const { set, get, del } = vi.hoisted(() => ({
 }))
 vi.mock('@lib/cache/client', () => ({ redis: { set, get, del } }))
 
-const store = await import('../../cache/source-refresh-state')
+const store = await import('@streaming/cache/source-refresh-state')
 
 beforeEach(() => {
   vi.clearAllMocks()

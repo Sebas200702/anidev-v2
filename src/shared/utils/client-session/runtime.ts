@@ -5,7 +5,7 @@
  * @module shared/utils/client-session/runtime
  */
 import { initAccountMenu } from '@components/account-menu/script'
-import { syncGuestNotice } from '@components/anonymous-notice/script'
+import { syncGuestNotice } from './guest-notice'
 import { syncHeaderAuth, syncPlayerDock } from './header'
 import { isRealUser } from './real-user'
 import {

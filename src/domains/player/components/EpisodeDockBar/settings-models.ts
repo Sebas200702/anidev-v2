@@ -4,7 +4,7 @@
  *
  * @module domains/player/components/EpisodeDockBar/settings-models
  */
-import type { EnhanceTicketProps } from '@player/components/EnhanceTicket'
+import type { EnhanceTicketProps } from '@player/components/enhance-ticket'
 import type { PlaybackLanguageOption } from '@player/engines/episode/languages'
 import type { ServerEntry } from '@player/engines/episode/session'
 import type { QualityPref } from '@player/types'

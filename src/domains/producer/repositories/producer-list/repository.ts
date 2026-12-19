@@ -8,7 +8,7 @@ import { wrapDb } from '@shared/errors/db-errors'
 import type { ProducerListQuery } from '@producer/types'
 import { sql } from 'drizzle-orm'
 import { producerListFromSql, producerListOrderSql } from './helpers'
-import type { ProducerListRow } from './types'
+import type { ProducerListRow } from '@producer/types/producer-list-repository-types'
 
 /**
  * Repository for listing producers with their credited-work counts.

@@ -4,9 +4,11 @@
  * @module domains/music/__tests__/services/music-list-items-service
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { musicRepos } from '../helpers/music-list-service-env'
+import { musicRepos } from '@music/__tests__/helpers/music-list-service-env'
 
-await vi.hoisted(() => import('../helpers/music-list-service-env'))
+await vi.hoisted(
+  () => import('@music/__tests__/helpers/music-list-service-env')
+)
 const {
   getMusicList,
   getMusicListCount,

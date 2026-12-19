@@ -11,7 +11,7 @@
  */
 import { Icon } from '@components/icon'
 import Picture from '@components/picture/picture.astro'
-import { IconLanguage, IconPlayerPlayFilled, IconSettings, IconVolume } from '@tabler/icons-react'
+import { IconLanguage, IconPlayerPlayFilled, IconSettings, IconVolume } from '@components/icon/icons'
 import type { AboutMockProps as Props } from './types'
 
 const { anime } = Astro.props as Props
@@ -21,9 +21,9 @@ const { anime } = Astro.props as Props
   <Picture imageUrl={anime.imageUrl} smallImageUrl={anime.smallImageUrl} alt="" imageStyles="size-full scale-110 blur-[2px]" />
   <span class="absolute inset-0 bg-linear-to-t from-neutral-950/95 via-neutral-950/30 to-neutral-950/50"></span>
   <div class="absolute top-3 left-3 flex gap-2 md:top-4 md:left-4">
-    <span class="font-label bg-brand-700 rounded-editorial inline-flex items-center gap-1.5 px-2 py-1 text-[10px] tracking-[0.18em] text-on-brand uppercase"><Icon icon={IconLanguage} class="size-3.5" />Sub</span>
-    <span class="font-label border-border-strong text-on-surface rounded-editorial border bg-neutral-950/70 px-2 py-1 text-[10px] tracking-[0.18em] uppercase">Dub</span>
-    <span class="font-label border-border-strong text-on-surface rounded-editorial border bg-neutral-950/70 px-2 py-1 text-[10px] tracking-[0.18em] uppercase">1080p</span>
+    <span class="font-label bg-brand-700 rounded-editorial inline-flex items-center gap-1.5 px-2 py-1 text-10 tracking-[0.18em] text-on-brand uppercase"><Icon icon={IconLanguage} class="size-3.5" />Sub</span>
+    <span class="font-label border-border-strong text-on-surface rounded-editorial border bg-neutral-950/70 px-2 py-1 text-10 tracking-[0.18em] uppercase">Dub</span>
+    <span class="font-label border-border-strong text-on-surface rounded-editorial border bg-neutral-950/70 px-2 py-1 text-10 tracking-[0.18em] uppercase">1080p</span>
   </div>
   <span class="bg-brand-700 shadow-hard-sm absolute top-1/2 left-1/2 grid size-16 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full text-on-brand md:size-20">
     <Icon icon={IconPlayerPlayFilled} class="size-7 md:size-9" />

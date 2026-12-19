@@ -4,13 +4,17 @@
  * @module pages/api/health/__tests__/version
  */
 import { describe, expect, it, vi } from 'vitest'
-import { version } from '../../../../../package.json'
+import { readFileSync } from 'node:fs'
+
+const { version } = JSON.parse(
+  readFileSync(new URL('../../../../../package.json', import.meta.url), 'utf8')
+)
 
 vi.mock('@config/env', () => ({
   env: { NODE_ENV: 'production', LOG_LEVEL: 'info' },
 }))
 
-import { GET } from '../version'
+import { GET } from '@/pages/api/health/version'
 
 describe('GET /api/health/version', () => {
   it('reports the package.json version uncached', async () => {

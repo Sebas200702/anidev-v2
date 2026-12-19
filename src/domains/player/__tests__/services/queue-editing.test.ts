@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import { createQueueState } from '@player/services/queue'
-import { currentOf, makeItem, queueOf, run } from '../helpers/queue'
+import {
+  currentOf,
+  makeItem,
+  queueOf,
+  run,
+} from '@player/__tests__/helpers/queue'
 
 describe('queue editing', () => {
   it('enqueue appends and makes the first item current', () => {

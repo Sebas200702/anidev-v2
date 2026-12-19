@@ -3,7 +3,7 @@
  *
  * @module domains/search/mappers/search-result-row/types
  */
-import type { QuickSearchRow } from '@utils/search-rows'
+import type { QuickSearchRow } from '@search/utils/search-rows'
 
 /**
  * One non-anime search hit: the quick-search row (same facts as the modal)

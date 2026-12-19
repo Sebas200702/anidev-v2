@@ -3,10 +3,7 @@
  *
  * @module domains/search/mappers/home-trending/mapper-companies
  */
-import type {
-  TrendingMagazineRow,
-  TrendingStudioRow,
-} from '@search/repositories/home-trending'
+import type { TrendingMagazineRow, TrendingStudioRow } from '@search/types'
 import {
   buildAnimePosterUrl,
   buildMangaCoverUrl,

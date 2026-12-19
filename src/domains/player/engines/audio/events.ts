@@ -7,8 +7,7 @@
  * the element that is fading out never pauses or ends the track.
  */
 import type { EngineEvent } from '@player/types'
-import { createRecovery } from './recovery'
-import type { MediaRecovery } from './recovery'
+import { createRecovery, type MediaRecovery } from './recovery'
 
 /** Subscribers plus the element listeners that feed them. */
 export interface EventHub {

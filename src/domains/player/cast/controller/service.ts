@@ -12,10 +12,14 @@ import { playerStore } from '@player/stores/use-player-store/store'
 import { selectCurrentItem } from '@player/stores/use-player-store/selectors'
 import type { MediaKind } from '@player/types'
 import { createStore } from 'zustand/vanilla'
-import { INITIAL_CAST_STATE, listBackends, reduceCast } from '../availability'
-import { createAirPlayBackend } from '../backends/airplay'
-import { createGoogleCastBackend } from '../backends/google-cast'
-import { createRemotePlaybackBackend } from '../backends/remote-playback'
+import {
+  INITIAL_CAST_STATE,
+  listBackends,
+  reduceCast,
+} from '@player/cast/availability'
+import { createAirPlayBackend } from '@player/cast/backends/airplay'
+import { createGoogleCastBackend } from '@player/cast/backends/google-cast'
+import { createRemotePlaybackBackend } from '@player/cast/backends/remote-playback'
 import type {
   BackendHooks,
   CastBackend,
@@ -23,7 +27,7 @@ import type {
   CastControl,
   CastEvent,
   CastState,
-} from '../types'
+} from '@player/cast/types'
 import type {
   CastController,
   CastControllerEvent,

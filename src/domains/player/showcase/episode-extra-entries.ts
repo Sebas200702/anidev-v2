@@ -3,9 +3,9 @@
  *
  * @module domains/player/showcase/episode-extra-entries
  */
-import PreviewBubbleShowcase from '@player/components/EpisodeDockBar/PreviewBubbleShowcase.astro'
+import PreviewBubbleShowcase from '@player/components/EpisodeDockBar/preview-bubble-showcase.astro'
 import type { ShowcaseEntry } from '@components/showcase'
-import { episodeItemFixture } from '../fixtures'
+import { episodeItemFixture } from '@player/fixtures'
 import { textControl, numberControl } from './controls'
 
 /** Subtitle style drawer and the timeline hover bubble. */

@@ -22,7 +22,7 @@ vi.mock('@search/services/search-preview', () => ({
   searchPreviewService: { getPreview },
 }))
 
-const { GET } = await import('../preview')
+const { GET } = await import('@/pages/api/search/preview')
 
 const call = (qs: string) =>
   GET({

@@ -7,13 +7,13 @@
  * moment anything is requested from YouTube. The rest render the
  * presentational views with fixture data.
  */
-import PlayerDock from '@player/components/PlayerDock/PlayerDock.astro'
-import TrailerDockBarShowcase from '@player/components/TrailerDockBar/TrailerDockBarShowcase.astro'
-import TrailerFullscreenBarShowcase from '@player/components/TrailerFullscreenBar/TrailerFullscreenBarShowcase.astro'
-import TrailerLinkPanelShowcase from '@player/components/TrailerLinkPanel/TrailerLinkPanelShowcase.astro'
-import TrailerStageShowcase from '@player/components/TrailerStage/TrailerStageShowcase.astro'
+import PlayerDock from '@player/components/player-dock/player-dock.astro'
+import TrailerDockBarShowcase from '@player/components/TrailerDockBar/trailer-dock-bar-showcase.astro'
+import TrailerFullscreenBarShowcase from '@player/components/TrailerFullscreenBar/trailer-fullscreen-bar-showcase.astro'
+import TrailerLinkPanelShowcase from '@player/components/TrailerLinkPanel/trailer-link-panel-showcase.astro'
+import TrailerStageShowcase from '@player/components/TrailerStage/trailer-stage-showcase.astro'
 import type { ShowcaseEntry } from '@components/showcase'
-import { trailerItemFixture } from '../fixtures'
+import { trailerItemFixture } from '@player/fixtures'
 import {
   textControl,
   numberControl,

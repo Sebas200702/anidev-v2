@@ -12,7 +12,7 @@ import type {
   AnimeEpisodePlayback,
   PlaybackLanguageOption,
 } from '@anime/types/anime-episode.d-types'
-import { getLanguageLabel } from '../../../streaming/languages'
+import { getLanguageLabel } from '@streaming/languages'
 
 type PlaybackSources = Pick<AnimeEpisodePlayback, 'sub' | 'dub' | 'subtitles'>
 

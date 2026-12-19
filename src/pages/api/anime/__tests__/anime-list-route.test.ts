@@ -31,7 +31,7 @@ vi.mock('@search/services/search-history', () => ({
   searchHistoryService: { record: recordMock },
 }))
 
-const { GET } = await import('../index')
+const { GET } = await import('@/pages/api/anime/index')
 
 const validCard = {
   malId: 1,

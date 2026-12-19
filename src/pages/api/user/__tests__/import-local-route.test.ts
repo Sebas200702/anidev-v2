@@ -16,7 +16,7 @@ vi.mock('@user/services/import-local', () => ({
   importLocalService: { importLocal },
 }))
 
-const { POST } = await import('../import-local')
+const { POST } = await import('@/pages/api/user/import-local')
 const call = createUserRouteCaller('/api/user/import-local')
 
 const episode = (extra: Record<string, unknown> = {}) => ({

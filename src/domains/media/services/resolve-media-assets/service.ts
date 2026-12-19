@@ -14,10 +14,13 @@ import { episodeMediaRepository } from '@media/repositories/episode-media'
 import { MUSIC_COVER_MEDIA_TYPE } from '@media/constants'
 import { animeMusicRepository } from '@music/repositories/anime-music'
 import { musicCoverService } from '@music/services/music-cover'
-import { MediaType } from '@media/types/media-types'
+import {
+  MediaType,
+  type MediaAsset,
+  type SemanticMediaPath,
+} from '@media/types/media-types'
 import { resolveMusicFiles } from './music-sources'
 import { resolveMangaVolumeCover } from './manga-volume'
-import type { MediaAsset, SemanticMediaPath } from '@media/types/media-types'
 
 /**
  * Loads all media assets for the entity described by a semantic media path.
@@ -49,7 +52,7 @@ const resolveAnimePosterCover = async (
     })
     const rank = ({ size }: MediaAsset) => POSTER_SIZE_RANK[size ?? ''] ?? 2
     return [...posters]
-      .sort((a, b) => rank(a) - rank(b))
+      .toSorted((a, b) => rank(a) - rank(b))
       .map((poster) => ({
         ...poster,
         mediaType: MUSIC_COVER_MEDIA_TYPE,

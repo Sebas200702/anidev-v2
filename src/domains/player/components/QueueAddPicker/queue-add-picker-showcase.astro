@@ -1,0 +1,75 @@
+---
+/**
+ * QueueAddPickerShowcase — static render of the add-to-queue picker for
+ * `/showcase`.
+ *
+ * @module domains/player/components/QueueAddPicker/queue-add-picker-showcase
+ * @remarks
+ * The live picker is a modal `<dialog>`; the playground shows it in flow, on
+ * its root view or its checklist, with the toast under it.
+ */
+import { toEpisodeEntries } from '@player/utils/queue-add'
+import { PickerChecklist } from './PickerChecklist'
+import { PickerFrame } from './PickerFrame'
+import { PickerRoot } from './PickerRoot'
+import { QueueAddToast } from './QueueAddToast'
+import type { PickerStatus } from './types'
+
+interface Props {
+  title: string
+  view: 'root' | 'choose'
+  status: PickerStatus
+  /** Episodes listed. */
+  count: number
+  /** Episodes the series has. */
+  total: number
+  /** How many of the first rows are chosen. */
+  chosen: number
+  toast: string
+}
+
+const { title, view, status, count, total, chosen, toast } = Astro.props as Props
+const entries = toEpisodeEntries(
+  { kind: 'anime', malId: 52991, title },
+  Array.from({ length: Math.max(0, count) }, (_, index) => ({
+    number: index + 1,
+    title: index % 3 === 0 ? undefined : `Episode title ${index + 1}`,
+  }))
+)
+const selected = new Set(entries.slice(0, chosen).map(({ key }) => key))
+const noop = () => {}
+---
+
+<div class="flex flex-col gap-6 [&_dialog]:static [&_dialog]:mx-auto [&_dialog]:max-h-[32rem]">
+  <PickerFrame
+    kicker={view === 'choose' ? 'Choose episodes' : 'Add to queue'}
+    title={title}
+    onClose={noop}
+    onBack={view === 'choose' ? noop : undefined}
+    isStatic
+  >
+    {
+      view === 'choose' ? (
+        <PickerChecklist
+          noun="episode"
+          entries={entries}
+          selected={selected}
+          onToggle={noop}
+          onSelectAll={noop}
+          onClear={noop}
+          onAdd={noop}
+        />
+      ) : (
+        <PickerRoot
+          noun="episode"
+          status={status}
+          count={count}
+          total={total}
+          onAll={noop}
+          onChoose={noop}
+        />
+      )
+    }
+  </PickerFrame>
+  <QueueAddToast message={toast} isStatic />
+</div>

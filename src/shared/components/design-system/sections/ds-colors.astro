@@ -7,7 +7,7 @@
  * Private section of {@link DesignSystem}. Captions name the token, never a
  * hex value — components reference tokens, not raw color.
  */
-import SectionShell from '../section-shell.astro'
+import SectionShell from '@components/design-system/section-shell.astro'
 
 const groups: ReadonlyArray<{
   name: string
@@ -94,7 +94,7 @@ const groups: ReadonlyArray<{
           {group.swatches.map((swatch) => (
             <li class="flex flex-col gap-2">
               <span class={`border-border-strong h-16 w-full rounded-editorial border ${swatch.fill}`} aria-hidden="true" />
-              <span class="font-label text-on-surface-muted text-[10px] break-all">
+              <span class="font-label text-on-surface-muted text-10 break-all">
                 {swatch.token}
               </span>
             </li>

@@ -11,8 +11,8 @@ import {
   IconRipple,
   IconTransitionRight,
 } from '@tabler/icons-react'
-import { option, range, segments } from '../build'
-import type { SettingsPage } from '../types'
+import { option, range, segments } from '@settings/catalog/build'
+import type { SettingsPage } from '@settings/catalog/types'
 import { equalizerBlock, extrasBlock } from './sound-equalizer'
 import { volumeBlock } from './sound-volume'
 

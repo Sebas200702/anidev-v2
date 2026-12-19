@@ -8,16 +8,12 @@ import {
 const inlines = (source: string): RichInline[] =>
   parseRichText(source).flatMap((block) => block.children)
 
-const textOf = (nodes: RichInline[]): string =>
-  nodes
-    .map((node) =>
-      node.type === 'text'
-        ? node.value
-        : node.type === 'link'
-          ? textOf(node.children)
-          : '\n'
-    )
-    .join('')
+const nodeText = (node: RichInline): string => {
+  if (node.type === 'text') return node.value
+  return node.type === 'link' ? textOf(node.children) : '\n'
+}
+
+const textOf = (nodes: RichInline[]): string => nodes.map(nodeText).join('')
 
 /** Every `<`, `>` and `&` must survive as literal text, never as markup. */
 const allText = (blocks: RichBlock[]): string =>

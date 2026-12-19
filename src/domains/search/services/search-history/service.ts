@@ -8,11 +8,11 @@
  * history failure cannot break the search request.
  */
 import { logger } from '@utils/logger-util'
-import { searchHistoryRepository } from '@search/repositories/search-history'
-import type {
-  RecordSearchInput,
-  SearchHistoryRow,
-} from '@search/repositories/search-history/types'
+import {
+  searchHistoryRepository,
+  type RecordSearchInput,
+  type SearchHistoryRow,
+} from '@search/repositories/search-history'
 
 export const searchHistoryService = {
   /**

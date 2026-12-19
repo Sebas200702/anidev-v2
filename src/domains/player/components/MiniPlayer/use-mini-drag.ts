@@ -19,7 +19,7 @@ import {
   toPixels,
 } from '@player/utils/mini-position'
 import { type RefObject, useLayoutEffect, useState } from 'react'
-import { requestLayerSync } from '../MediaShell/layer-sync'
+import { requestLayerSync } from '@player/components/MediaShell/layer-sync'
 import {
   readFrame,
   savedPosition,

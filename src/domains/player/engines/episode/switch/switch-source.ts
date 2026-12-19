@@ -11,9 +11,9 @@
  * reopens the previous source and leaves a notice (never a black frame).
  */
 import type { EngineEvent } from '@player/types'
-import type { EpisodeContext } from '../context'
-import { finishOpen } from '../finish-open'
-import { patchSession } from '../session'
+import type { EpisodeContext } from '@player/engines/episode/context'
+import { finishOpen } from '@player/engines/episode/finish-open'
+import { patchSession } from '@player/engines/episode/session'
 import { waitForPaintedFrame } from './paint'
 
 /** How long the "Could not switch" notice stays in the session. */

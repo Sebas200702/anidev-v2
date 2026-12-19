@@ -6,8 +6,7 @@
  * The layers are remembered. The offset and the "fit to this version" choice
  * belong to one song: they are stored per song id and restored by `setSong`.
  */
-import { sortLayers } from '@player/utils/lyric-timing'
-import type { LyricsSyncMode } from '@player/utils/lyric-timing'
+import { sortLayers, type LyricsSyncMode } from '@player/utils/lyric-timing'
 import { useStore } from 'zustand'
 import { createStore } from 'zustand/vanilla'
 import {
@@ -16,10 +15,17 @@ import {
   LYRICS_PREFS_KEY,
   MAX_OFFSET_MS,
 } from './constants'
-import { readPrefs, writePrefs } from './prefs-storage'
-import type { PrefsStorage, StoredPrefs } from './prefs-storage'
-import { DEFAULT_LYRICS_STYLE, normalizeLyricsStyle } from './style'
-import type { LyricsStyle } from './style'
+import {
+  readPrefs,
+  writePrefs,
+  type PrefsStorage,
+  type StoredPrefs,
+} from './prefs-storage'
+import {
+  DEFAULT_LYRICS_STYLE,
+  normalizeLyricsStyle,
+  type LyricsStyle,
+} from './style'
 
 /** State and actions of the lyric preferences. */
 export interface LyricsPrefs {

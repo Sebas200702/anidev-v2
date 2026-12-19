@@ -39,10 +39,12 @@ vi.mock('@anime/services/anime-staff', () => ({
   animeStaffService: { getAnimeStaff: getStaff },
 }))
 
-const { GET: getFullRoute } = await import('../[malId]/full')
-const { GET: getIndexRoute } = await import('../[malId]/index')
-const { GET: getCharsRoute } = await import('../[malId]/characters')
-const { GET: getStaffRoute } = await import('../[malId]/staff')
+const { GET: getFullRoute } = await import('@/pages/api/anime/[malId]/full')
+const { GET: getIndexRoute } = await import('@/pages/api/anime/[malId]/index')
+const { GET: getCharsRoute } = await import(
+  '@/pages/api/anime/[malId]/characters'
+)
+const { GET: getStaffRoute } = await import('@/pages/api/anime/[malId]/staff')
 
 type RouteFn = (ctx: unknown) => Promise<Response>
 

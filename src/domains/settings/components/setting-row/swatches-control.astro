@@ -4,9 +4,10 @@
  *
  * @module domains/settings/components/setting-row/swatches-control
  */
-import { IconCheck } from '@tabler/icons-react'
+import { IconCheck } from '@components/icon/icons'
 import { FOCUS } from './constants'
 import type { OptionsProps as Props } from './types'
+import { Icon } from '@components/icon'
 
 const { name, options } = Astro.props
 ---
@@ -29,9 +30,9 @@ const { name, options } = Astro.props
           aria-label={label}
           class="sr-only"
         />
-        <IconCheck
+        <Icon icon={IconCheck}
           aria-hidden="true"
-          className="bg-surface text-on-surface hidden size-5 rounded-full p-0.5 group-has-checked/swatch:block"
+          class="bg-surface text-on-surface hidden size-5 rounded-full p-0.5 group-has-checked/swatch:block"
           strokeWidth={3}
         />
       </label>

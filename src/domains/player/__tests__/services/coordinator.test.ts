@@ -11,8 +11,8 @@ import { selectDisplayStatus } from '@player/stores/use-player-store/selectors'
 import { playerStore } from '@player/stores/use-player-store/store'
 import type { MediaEngine } from '@player/types'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { FakeEngine } from '../helpers/engine'
-import { makeItem } from '../helpers/queue'
+import { FakeEngine } from '@player/__tests__/helpers/engine'
+import { makeItem } from '@player/__tests__/helpers/queue'
 
 let engine: FakeEngine
 let stop: () => void

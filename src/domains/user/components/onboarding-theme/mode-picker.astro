@@ -4,7 +4,7 @@
  *
  * @module domains/user/components/onboarding-theme/mode-picker
  */
-import { IconClock, IconDeviceDesktop, IconMoon, IconSun } from '@tabler/icons-react'
+import { IconClock, IconDeviceDesktop, IconMoon, IconSun } from '@components/icon/icons'
 import { ChoiceOption } from '@components/choice-option'
 import type { ThemeMode } from '@utils/theme'
 
@@ -27,7 +27,7 @@ const MODES = [
 ---
 
 <fieldset class:list={['min-w-0', className]}>
-  <legend class="font-label mb-2.5 text-[13px] font-semibold">{label}</legend>
+  <legend class="font-label mb-2.5 text-13 font-semibold">{label}</legend>
   <div class:list={['grid gap-2.5', hasHour ? 'grid-cols-2 sm:grid-cols-4' : 'grid-cols-3']}>
     {
       MODES.map((option) => (

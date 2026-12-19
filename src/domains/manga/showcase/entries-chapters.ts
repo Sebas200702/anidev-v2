@@ -4,8 +4,8 @@
  * @module domains/manga/showcase/entries-chapters
  */
 import type { ShowcaseEntry } from '@components/showcase'
-import MangaChapterList from '../components/manga-chapter-list/manga-chapter-list.astro'
-import MangaChapterPager from '../components/manga-chapter-pager/manga-chapter-pager.astro'
+import MangaChapterList from '@manga/components/manga-chapter-list/manga-chapter-list.astro'
+import MangaChapterPager from '@manga/components/manga-chapter-pager/manga-chapter-pager.astro'
 import { mangaChapterListFixture } from './fixtures'
 import { loadMangaChapterList } from './loaders'
 

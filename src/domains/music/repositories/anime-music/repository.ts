@@ -11,7 +11,7 @@ import { ADULT_RATINGS } from '@anime/constants'
 import type { AnimeThemeDB } from '@music/types/music-db-types'
 import { asc, eq, inArray, sql } from 'drizzle-orm'
 import { wrapDb } from '@shared/errors/db-errors'
-import { playableTrackFilter } from '../system-playlist-tracks/playable'
+import { playableTrackFilter } from '@music/repositories/system-playlist-tracks'
 import type { MusicFirstAnimeDB } from './types'
 
 /**

@@ -9,7 +9,7 @@ import { drawQueue } from '@settings/components/settings-preview/draw-queue'
 import type { Find } from '@settings/components/settings-preview/helpers'
 import { writeSetting } from '@settings/utils/settings-store'
 import { beforeEach, describe, expect, it } from 'vitest'
-import { installMemoryStorage } from '../support/memory-storage'
+import { installMemoryStorage } from '@settings/__tests__/support/memory-storage'
 
 const find: Find = <T extends Element = HTMLElement>(name: string) =>
   document.querySelector<T>(`[data-preview-${name}]`)

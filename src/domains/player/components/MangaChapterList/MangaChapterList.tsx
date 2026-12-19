@@ -62,7 +62,7 @@ export function MangaChapterList(props: Readonly<MangaChapterListProps>) {
       <div className="border-border flex items-center justify-between border-b px-4 py-3.5">
         <h3 className="font-label text-sm font-bold tracking-[0.14em] text-neutral-50 uppercase">
           Chapters{' '}
-          <span className="ml-2 text-[11px] font-normal text-neutral-400">
+          <span className="ml-2 text-11 font-normal text-neutral-400">
             {rows.length}
           </span>
         </h3>
@@ -70,7 +70,7 @@ export function MangaChapterList(props: Readonly<MangaChapterListProps>) {
           type="button"
           aria-label="Close chapters"
           onClick={props.onClose}
-          className="focus-visible:outline-focus rounded-editorial grid size-8 cursor-pointer place-items-center text-neutral-300 hover:bg-white/10 hover:text-neutral-50 focus-visible:outline-2"
+          className="focus-visible:outline-focus rounded-editorial grid size-8 cursor-pointer place-items-center text-neutral-300 hover:bg-veil/10 hover:text-neutral-50 focus-visible:outline-2"
         >
           <IconX aria-hidden="true" className="size-4" />
         </button>
@@ -102,7 +102,7 @@ export function MangaChapterList(props: Readonly<MangaChapterListProps>) {
               <span className="flex-1 truncate font-sans">
                 {row.title ?? ''}
               </span>
-              <em className="text-[11px] tracking-[0.14em] text-neutral-400 uppercase not-italic">
+              <em className="text-11 tracking-[0.14em] text-neutral-400 uppercase not-italic">
                 {STATE_LABELS[row.state]}
               </em>
             </button>

@@ -8,7 +8,7 @@
  * twice. They are user items: a change of context never drops them.
  */
 import type { EpisodeItem, MangaItem } from '@player/types'
-import { createMangaItem } from '../manga-item'
+import { createMangaItem } from '@player/utils/manga-item'
 
 /** What a button or the picker knows about one episode. */
 export interface EpisodeQueueInput {

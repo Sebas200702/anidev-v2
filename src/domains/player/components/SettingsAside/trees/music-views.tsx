@@ -13,7 +13,10 @@ import {
 } from '@tabler/icons-react'
 import { CROSSFADE_CHOICES } from '@player/constants'
 import { SLEEP_MINUTE_CHOICES } from '@player/utils/sleep-timer'
-import { SettingsOption, SettingsSwitch } from '../pieces'
+import {
+  SettingsOption,
+  SettingsSwitch,
+} from '@player/components/SettingsAside/pieces'
 import type { MusicSettingsInput } from './music-types'
 import { OptionGroup } from './OptionGroup'
 

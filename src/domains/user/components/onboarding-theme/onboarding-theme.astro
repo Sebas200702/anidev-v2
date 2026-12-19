@@ -8,11 +8,8 @@
  * The whole page takes the colours as they are chosen. They are saved on
  * Finish; leaving before keeps the ones stored.
  */
-import {
-  IconCheck,
-  IconPencil,
-  IconPlus,
-} from '@tabler/icons-react'
+import { Icon } from '@components/icon'
+import { IconCheck, IconPencil, IconPlus } from '@components/icon/icons'
 import { OnboardingStep } from '@user/components/onboarding-step'
 import type { OnboardingStepLinks } from '@user/utils/onboarding-steps'
 import { MAX_CUSTOM_THEMES, resolveTheme, THEME_PRESETS } from '@utils/theme'
@@ -49,14 +46,14 @@ const scheme = mode === 'light' ? 'light' : 'dark'
   <div data-appearance={JSON.stringify(appearance)} class="group-data-editing/form:hidden">
     <ModePicker name="mode" label="Mode" mode={mode} class="mt-5.5" />
     <fieldset class="relative mt-5.5 min-w-0">
-      <legend class="font-label mb-2.5 text-[13px] font-semibold">Theme</legend>
+      <legend class="font-label mb-2.5 text-13 font-semibold">Theme</legend>
       <button
         type="button"
         data-theme-edit
         hidden={!isOwnTheme}
-        class="font-label text-editorial-ink hover:text-on-surface focus-visible:outline-focus absolute -top-9.5 right-0 inline-flex min-h-11 cursor-pointer items-center gap-1.5 text-[13px] focus-visible:outline-2 [[hidden]]:hidden"
+        class="font-label text-editorial-ink hover:text-on-surface focus-visible:outline-focus absolute -top-9.5 right-0 inline-flex min-h-11 cursor-pointer items-center gap-1.5 text-13 focus-visible:outline-2 [[hidden]]:hidden"
       >
-        <IconPencil aria-hidden="true" className="size-4" />
+        <Icon icon={IconPencil} aria-hidden="true" class="size-4" />
         Edit theme
       </button>
       <div class="grid grid-cols-3 gap-2.5" data-theme-list>
@@ -72,7 +69,7 @@ const scheme = mode === 'light' ? 'light' : 'dark'
         hidden={customThemes.length >= MAX_CUSTOM_THEMES}
         class="font-label rounded-editorial border-border-strong hover:border-focus focus-visible:outline-focus mt-2.5 flex min-h-12 w-full cursor-pointer items-center justify-center gap-2 border-2 border-dashed text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 [[hidden]]:hidden"
       >
-        <IconPlus aria-hidden="true" className="size-4.5" />
+        <Icon icon={IconPlus} aria-hidden="true" class="size-4.5" />
         Create your own
       </button>
     </fieldset>

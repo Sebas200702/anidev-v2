@@ -12,8 +12,14 @@ import {
   IconRefresh,
   IconWorld,
 } from '@tabler/icons-react'
-import { option, range, segments, select, toggle } from '../build'
-import type { SettingsPage } from '../types'
+import {
+  option,
+  range,
+  segments,
+  select,
+  toggle,
+} from '@settings/catalog/build'
+import type { SettingsPage } from '@settings/catalog/types'
 
 export const listsPage: SettingsPage = {
   slug: 'lists',

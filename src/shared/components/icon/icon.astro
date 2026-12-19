@@ -23,7 +23,7 @@ const id = getSpriteIconId(Component)
 
 {
   id ? (
-    <svg class:list={['tabler-icon', className]} width="24" height="24" viewBox="0 0 24 24" {...rest}>
+    <svg class:list={['tabler-icon', className]} width="24" height="24" viewBox="0 0 24 24" stroke-width={strokeWidth} {...rest}>
       <use href={`#${id}`} />
     </svg>
   ) : (

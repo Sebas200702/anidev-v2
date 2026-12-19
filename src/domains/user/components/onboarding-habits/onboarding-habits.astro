@@ -32,7 +32,7 @@ const { userId, links, habits, profile } = Astro.props
     {
       HABIT_QUESTIONS.map(({ name, label, options }) => (
         <fieldset class="mt-5.5 min-w-0">
-          <legend class="font-label mb-2.5 text-[13px] font-semibold">{label}</legend>
+          <legend class="font-label mb-2.5 text-13 font-semibold">{label}</legend>
           <div class="grid grid-cols-3 gap-2.5">
             {options.map((option) => (
               <ChoiceOption name={name} {...option} isChecked={habits[name] === option.value} />

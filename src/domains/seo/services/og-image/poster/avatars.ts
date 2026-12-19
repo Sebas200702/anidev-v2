@@ -6,7 +6,7 @@
  * timeout so a slow upstream cannot stretch a render past ~1.5 s.
  */
 import { sharp } from '@media/utils/sharp'
-import { OG_AVATAR_SIZE } from '../template/frame-size'
+import { OG_AVATAR_SIZE } from '@seo/services/og-image/template/frame-size'
 import { optimizeSemantic, toSemanticPath } from './source'
 
 const TIMEOUT_MS = 1200

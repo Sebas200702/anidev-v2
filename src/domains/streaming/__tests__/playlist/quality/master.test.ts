@@ -8,7 +8,7 @@ import {
   annotateResolutions,
   scaleBandwidth,
   synthesizeMaster,
-} from '../../../playlist/quality'
+} from '@streaming/playlist/quality'
 
 describe('synthesizeMaster', () => {
   it('lists variants highest first with estimated attributes', () => {

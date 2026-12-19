@@ -12,8 +12,8 @@ import {
   CONTENT_TYPES,
   FALLBACK_CONTENT_TYPE,
   UNREACHABLE_HOSTS,
-} from '../constants'
-import type { ReceiverMedia } from '../types'
+} from '@player/cast/constants'
+import type { ReceiverMedia } from '@player/cast/types'
 
 /** Receiver content type for a source format. */
 export const toContentType = (format: string): string =>

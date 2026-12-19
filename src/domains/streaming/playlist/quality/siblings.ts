@@ -3,7 +3,7 @@
  *
  * @module domains/streaming/playlist/quality/siblings
  */
-import { getSiblingPatterns } from '../../providers/variant-patterns'
+import { getSiblingPatterns } from '@streaming/providers/variant-patterns'
 import { SIBLING_LADDER } from './constants'
 import type { SiblingCandidate, SiblingPlan } from './types'
 

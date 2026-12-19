@@ -1,0 +1,38 @@
+---
+/**
+ * MusicFullscreenBarShowcase — static render of the fullscreen music bar for
+ * `/showcase`, over a placeholder picture.
+ *
+ * @module domains/player/components/MusicFullscreenBar/music-fullscreen-bar-showcase
+ */
+import { MusicFullscreenBarView, type MusicFullscreenBarViewProps } from './MusicFullscreenBarView'
+
+type Props = Omit<
+  MusicFullscreenBarViewProps,
+  | 'onToggle'
+  | 'onSeek'
+  | 'onPrevious'
+  | 'onNext'
+  | 'onToggleMute'
+  | 'onVolume'
+  | 'onToggleLyrics'
+  | 'onExit'
+>
+
+const props = Astro.props as Props
+const noop = () => {}
+---
+
+<div class="bg-surface-raised relative aspect-video w-full overflow-hidden rounded-lg">
+  <MusicFullscreenBarView
+    {...props}
+    onToggle={noop}
+    onSeek={noop}
+    onPrevious={noop}
+    onNext={noop}
+    onToggleMute={noop}
+    onVolume={noop}
+    onToggleLyrics={noop}
+    onExit={noop}
+  />
+</div>

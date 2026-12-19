@@ -6,8 +6,12 @@ import {
 } from '@player/engines/episode/session'
 import { createPlayerStore } from '@player/stores/use-player-store'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { episodeItem, hlsSource, playbackData } from '../../helpers/episode'
-import { createFakeHls, FakeVideo } from '../../helpers/video'
+import {
+  episodeItem,
+  hlsSource,
+  playbackData,
+} from '@player/__tests__/helpers/episode'
+import { createFakeHls, FakeVideo } from '@player/__tests__/helpers/video'
 
 const sources = [
   { ...hlsSource, id: '1.a.sub', priority: 1, url: '/s/1' },

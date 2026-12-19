@@ -7,10 +7,12 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { MangaFiltersParams } from '@manga/types'
 
 const { getList, getCount } = await vi.hoisted(async () =>
-  (await import('../helpers/manga-list-mocks')).createMangaListHandles()
+  (
+    await import('@manga/__tests__/helpers/manga-list-mocks')
+  ).createMangaListHandles()
 )
-vi.mock('@manga/mappers/manga-mapper', async () =>
-  (await import('../helpers/manga-list-mocks')).mangaMapperMock()
+vi.mock('@manga/mappers/manga/mapper', async () =>
+  (await import('@manga/__tests__/helpers/manga-list-mocks')).mangaMapperMock()
 )
 vi.mock('@lib/cache/cache-primitives', () =>
   import('@/test-utils/cache-store-mock').then((m) =>
@@ -18,10 +20,12 @@ vi.mock('@lib/cache/cache-primitives', () =>
   )
 )
 vi.mock('@manga/repositories/manga-list', async () =>
-  (await import('../helpers/manga-list-mocks')).mangaListRepoMock({
-    getList,
-    getCount,
-  })
+  (await import('@manga/__tests__/helpers/manga-list-mocks')).mangaListRepoMock(
+    {
+      getList,
+      getCount,
+    }
+  )
 )
 vi.mock('@config/env', () => ({
   env: { NODE_ENV: 'test', LOG_LEVEL: 'silent' },
@@ -29,7 +33,7 @@ vi.mock('@config/env', () => ({
 
 import { cacheSet } from '@lib/cache/cache-primitives'
 import { CacheTtl } from '@lib/cache/config'
-import { mangaListService } from '@manga/services/manga-service'
+import { mangaListService } from '@manga/services/manga-list'
 
 describe('mangaListService.getMangaListItems', () => {
   beforeEach(() => {

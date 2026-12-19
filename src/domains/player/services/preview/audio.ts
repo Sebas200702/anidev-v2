@@ -98,3 +98,28 @@ export const watchPreviewEvents = (
   element.addEventListener('ended', guard(handlers.onEnded))
   element.addEventListener('error', guard(handlers.onError))
 }
+
+/**
+ * Positions `element` on its preview window and re-aligns once its metadata
+ * (duration) is known.
+ *
+ * @param setOffset - Receives the window start (seconds) each time it is resolved
+ */
+export const armPreviewWindow = (
+  element: HTMLAudioElement,
+  source: PreviewSource | undefined,
+  setOffset: (offset: number) => void
+): void => {
+  const initial = resolvePreviewOffset(element, source)
+  setOffset(initial)
+  seekToOffset(element, initial)
+  element.addEventListener(
+    'loadedmetadata',
+    () => {
+      const resolved = resolvePreviewOffset(element, source)
+      setOffset(resolved)
+      alignToWindow(element, resolved)
+    },
+    { once: true }
+  )
+}

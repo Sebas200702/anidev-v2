@@ -9,7 +9,12 @@
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { DomainError, InfraError } from '@shared/errors/app-error'
-import { MediaEntity, MediaSize, MediaType } from '@media/types'
+import {
+  MediaEntity,
+  MediaSize,
+  MediaType,
+  type SemanticMediaPath,
+} from '@media/types'
 
 vi.mock('@utils/logger-util', () => ({
   logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn(), debug: vi.fn() },
@@ -60,7 +65,6 @@ vi.mock('@media/services/image-optimizer', () => ({
   optimizeMediaImageBuffer: optimize,
 }))
 
-import type { SemanticMediaPath } from '@media/types'
 import { optimizeMedia } from '@media/services/optimize-media'
 
 const path: SemanticMediaPath = {

@@ -7,8 +7,8 @@
  * cacheable `full` URL once the edge is warm; until then the viewer streams
  * from origin through the direct URL while a background warm fills the edge.
  */
-import { mintStreamUrl } from '../../signing'
-import { edgeWarmService } from '../edge-warm'
+import { mintStreamUrl } from '@streaming/signing'
+import { edgeWarmService } from '@streaming/services/edge-warm'
 import { mintFullStreamUrl } from './full-variant'
 
 /**

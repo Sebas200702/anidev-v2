@@ -34,7 +34,7 @@ export interface PickerFrameProps {
 }
 
 const iconButton =
-  'focus-visible:outline-focus tap-target grid size-9 shrink-0 cursor-pointer place-items-center rounded-editorial text-neutral-300 hover:bg-white/10 hover:text-neutral-50 focus-visible:outline-2 focus-visible:-outline-offset-2'
+  'focus-visible:outline-focus tap-target grid size-9 shrink-0 cursor-pointer place-items-center rounded-editorial text-neutral-300 hover:bg-veil/10 hover:text-neutral-50 focus-visible:outline-2 focus-visible:-outline-offset-2'
 
 export function PickerFrame({
   kicker,
@@ -92,7 +92,7 @@ export function PickerFrame({
           </button>
         ) : null}
         <div className="flex min-w-0 flex-1 flex-col gap-0.5 px-1">
-          <p className="font-label text-brand-300 text-[11px] tracking-[0.16em] uppercase">
+          <p className="font-label text-brand-300 text-11 tracking-[0.16em] uppercase">
             {kicker}
           </p>
           <h2

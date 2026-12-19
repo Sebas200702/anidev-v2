@@ -98,7 +98,7 @@ export function QueueColumnView(props: Readonly<QueueColumnViewProps>) {
         />
       ) : null}
       {props.playingFrom ? (
-        <span className="font-label truncate text-[10px] tracking-[0.06em] text-brand-300">
+        <span className="font-label truncate text-10 tracking-[0.06em] text-brand-300">
           Playing from · {props.playingFrom}
         </span>
       ) : null}
@@ -137,7 +137,7 @@ export function QueueColumnView(props: Readonly<QueueColumnViewProps>) {
         )}
       </div>
       {props.moreLabel ? (
-        <p className="font-label text-[10px] tracking-[0.2em] text-neutral-400 uppercase">
+        <p className="font-label text-10 tracking-[0.2em] text-neutral-400 uppercase">
           {props.moreLabel}
         </p>
       ) : null}

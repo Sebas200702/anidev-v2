@@ -5,7 +5,7 @@
  * @module domains/manga/__tests__/components/image-retry
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { initImageRetry } from '../../components/manga-reader/image-retry'
+import { initImageRetry } from '@manga/components/manga-reader/image-retry'
 
 const build = (): { root: HTMLElement; image: HTMLImageElement } => {
   // A fresh root per test: listeners are never removed from old ones.

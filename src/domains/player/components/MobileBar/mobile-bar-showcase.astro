@@ -1,0 +1,29 @@
+---
+/**
+ * MobileBarShowcase — static render of the mobile bottom bar for `/showcase`.
+ *
+ * @module domains/player/components/MobileBar/mobile-bar-showcase
+ * @remarks
+ * The live bar is `fixed` to the viewport bottom and hidden from `md`; the
+ * playground shows it in flow at any width.
+ */
+import { MobileBarView, type MobileBarViewProps } from './MobileBarView'
+
+type Props = Omit<
+  MobileBarViewProps,
+  'onToggle' | 'onNext' | 'onQueue' | 'onClose'
+>
+
+const props = Astro.props as Props
+const noop = () => {}
+---
+
+<div class="[&_[data-mobile-bar]]:static [&_[data-mobile-bar]]:block">
+  <MobileBarView
+    {...props}
+    onToggle={noop}
+    onNext={noop}
+    onQueue={noop}
+    onClose={noop}
+  />
+</div>

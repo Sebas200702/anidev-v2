@@ -3,7 +3,7 @@
  *
  * @module shared/components/content-page/types
  */
-import type { ContentSection } from '../prose/types'
+import type { ContentSection } from '@components/prose/types'
 
 /** Props of {@link ContentPage}. */
 export interface ContentPageProps {

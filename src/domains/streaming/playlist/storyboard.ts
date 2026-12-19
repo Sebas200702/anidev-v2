@@ -14,11 +14,11 @@
  * document (the client then keeps its hidden-video fallback) instead of
  * leaving an unrewritten provider reference in the output.
  */
-import { STORYBOARD_MAX_EDGE_PX } from '../constants'
-import { seal } from '../crypto'
-import { streamHostNotAllowed, streamUpstreamError } from '../errors'
-import { isUpstreamHostAllowed } from '../hosts'
-import type { PlaylistRewriteContext } from '../types/streaming-types'
+import { STORYBOARD_MAX_EDGE_PX } from '@streaming/constants'
+import { seal } from '@streaming/crypto'
+import { streamHostNotAllowed, streamUpstreamError } from '@streaming/errors'
+import { isUpstreamHostAllowed } from '@streaming/hosts'
+import type { PlaylistRewriteContext } from '@streaming/types/streaming-types'
 
 const SPRITE_CUE = /^(.+)#xywh=(\d+),(\d+),(\d+),(\d+)$/
 

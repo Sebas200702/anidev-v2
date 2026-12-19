@@ -20,6 +20,9 @@ interface Props {
 }
 
 const { slides } = Astro.props
+const SLIDE =
+  'opacity-0 data-[state=active]:z-2 data-[state=active]:opacity-100 data-[state=active]:transition-opacity data-[state=active]:duration-1400 data-[state=previous]:z-1 data-[state=previous]:opacity-100 motion-reduce:transition-none!'
+import Picture from '@components/picture/picture.astro'
 ---
 
 <div
@@ -30,20 +33,25 @@ const { slides } = Astro.props
   <div class="fade-out-down lg:fade-in-right absolute inset-0" aria-hidden="true">
     {
       slides.map(({ bannerUrl }, index) => {
-        const srcset = toMediaSrcSet(bannerUrl)
-        const source =
-          index === 0
-            ? { src: bannerUrl, srcset, fetchpriority: 'high' as const }
-            : { 'data-src': bannerUrl, 'data-srcset': srcset }
+        const isFirst = index === 0
         return (
-          <img
-            {...source}
-            sizes={ARTWORK_SIZES}
+          <Picture
+            imageUrl={isFirst ? bannerUrl : ''}
             alt=""
-            decoding="async"
-            data-artwork-slide
-            data-state={index === 0 ? 'active' : 'idle'}
-            class="absolute inset-0 size-full object-cover object-[68%_40%] opacity-0 data-[state=active]:z-2 data-[state=active]:opacity-100 data-[state=active]:transition-opacity data-[state=active]:duration-1400 data-[state=previous]:z-1 data-[state=previous]:opacity-100 motion-reduce:transition-none!"
+            sizes={isFirst ? ARTWORK_SIZES : undefined}
+            loading="eager"
+            fetchPriority={isFirst ? 'high' : 'auto'}
+            placeholder={false}
+            imageStyles="absolute inset-0"
+            fit="object-cover object-[68%_40%]"
+            imgStyles={SLIDE}
+            imgAttrs={{
+              'data-artwork-slide': true,
+              'data-state': isFirst ? 'active' : 'idle',
+              sizes: ARTWORK_SIZES,
+              'data-src': isFirst ? undefined : bannerUrl,
+              'data-srcset': isFirst ? undefined : toMediaSrcSet(bannerUrl),
+            }}
           />
         )
       })

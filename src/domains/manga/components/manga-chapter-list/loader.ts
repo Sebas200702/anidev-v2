@@ -5,8 +5,7 @@
  * @remarks
  * Targets the markup of `chapter-loader.astro` through `data-manga-*` hooks.
  */
-import { LOADER_STATUS } from './loader-state'
-import type { LoaderPhase } from './loader-state'
+import { LOADER_STATUS, type LoaderPhase } from './loader-state'
 
 const set = (root: ParentNode, selector: string, hidden: boolean): void => {
   const element = root.querySelector<HTMLElement>(selector)

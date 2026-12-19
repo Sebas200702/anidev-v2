@@ -13,13 +13,13 @@
 import {
   getFailedMangaProviders,
   recordMangaSourceFailure,
-} from '../../cache/manga-source-health'
-import { mangaChapterRepository } from '../../repositories/manga-chapter'
-import { mangaProviderClient } from '../manga-provider-client'
+} from '@manga/cache/manga-source-health'
+import { mangaChapterRepository } from '@manga/repositories/manga-chapter'
+import { mangaProviderClient } from '@manga/services/manga-provider-client'
 import {
   MANGA_IMAGE_PROXY_PATH,
   mintMangaImageToken,
-} from '../manga-image-token'
+} from '@manga/services/manga-image-token'
 import type { MangaPagesState } from './types'
 
 const EMPTY: MangaPagesState = {

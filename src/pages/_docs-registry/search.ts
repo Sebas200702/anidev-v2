@@ -22,7 +22,7 @@ export const searchEndpoints = [
     },
     example: { path: {}, query: { q: 'bebop', type: 'anime', limit: '2' } },
     cache: 'SHORT',
-    route: () => import('../api/search/index'),
+    route: () => import('@/pages/api/search/index'),
     fixture: {
       data: [{ malId: 1, title: 'Cowboy Bebop', type: 'TV' }],
       status: 200,
@@ -37,7 +37,7 @@ export const searchEndpoints = [
     descriptions: { limit: 'Entries to return.' },
     example: { path: {}, query: { limit: '3' } },
     cache: 'SHORT',
-    route: () => import('../api/search/trending'),
+    route: () => import('@/pages/api/search/trending'),
     fixture: {
       data: [
         { type: 'anime', query: 'frieren', href: '/search/anime?q=frieren' },

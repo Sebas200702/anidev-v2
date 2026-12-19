@@ -3,7 +3,7 @@
  *
  * @module domains/player/filters/anime4k/parse/util
  */
-import type { HookPass, TextureSize } from '../types'
+import type { HookPass, TextureSize } from '@player/filters/anime4k/types'
 
 const DIRECTIVE_PREFIX = '//!'
 

@@ -15,7 +15,7 @@ import type {
 import type {
   MagazineSearchCard,
   StudioSearchCard,
-} from '@search/services/catalog-search/types'
+} from '@search/services/catalog-search'
 
 const keyOf = (kind: string, query: object) =>
   `${CacheKeyPrefix.ProducerList}:${SEARCH_PRODUCERS_CACHE_SCOPE}:${kind}:${stableStringify(query)}`

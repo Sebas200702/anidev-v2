@@ -9,7 +9,11 @@ import { playlistTrack } from '@db/schemas/playlist-track'
 import { eq, sql } from 'drizzle-orm'
 import { wrapDb } from '@shared/errors/db-errors'
 import { lockUserPlaylists } from './helpers'
-import type { CreateResult, CreateWithTracksParams, PlaylistRow } from './types'
+import type {
+  CreateResult,
+  CreateWithTracksParams,
+  PlaylistRow,
+} from '@user/types/playlist-repository-types'
 
 export const playlistCreateWithTracksRepository = {
   /**

@@ -10,7 +10,7 @@
  */
 import { formatTabCount } from '@search/utils/format-count'
 import { Icon } from '@components/icon'
-import { IconCheck } from '@tabler/icons-react'
+import { IconCheck } from '@components/icon/icons'
 import type { FilterOption as Option } from './types'
 
 interface Props {
@@ -39,7 +39,7 @@ const { name, option, formId, isRadio } = Astro.props as Props
     {option.label}
     {
       option.count !== undefined && (
-        <small class="font-label text-on-surface-subtle text-[10px]">
+        <small class="font-label text-on-surface-subtle text-10">
           {formatTabCount(option.count)}
         </small>
       )

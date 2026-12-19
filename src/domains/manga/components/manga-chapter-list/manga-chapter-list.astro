@@ -24,7 +24,7 @@
 import { SectionHeading } from '@components/section-heading'
 import { QueueAddButton } from '@components/queue-add-button'
 import { CHAPTER_QUEUE_CLASS } from './constants'
-import { getLanguageLabel } from '../../../streaming/languages'
+import { getLanguageLabel } from '@streaming/languages'
 import type {
   MangaCatalogItem,
   MangaChapterItem,
@@ -35,7 +35,7 @@ import {
   paginateChapters,
 } from '@manga/utils/manga-chapter-paging'
 import { pickFirstChapter } from '@manga/utils/manga-reading-plan'
-import { MangaChapterPager } from '../manga-chapter-pager'
+import { MangaChapterPager } from '@manga/components/manga-chapter-pager'
 import ChapterLoader from './chapter-loader.astro'
 import ChapterRows from './chapter-rows.astro'
 import LanguagePicker from './language-picker.astro'
@@ -117,7 +117,7 @@ const queue = { title: title ?? 'Manga', language: active, artworkUrl, mangaType
   </SectionHeading>
   {
     missingLabel && (
-      <p role="status" data-manga-language-notice class="text-on-surface-muted mt-2 text-[13px]">
+      <p role="status" data-manga-language-notice class="text-on-surface-muted mt-2 text-13">
         No chapters in {missingLabel} yet. Showing {getLanguageLabel(active)}.
       </p>
     )

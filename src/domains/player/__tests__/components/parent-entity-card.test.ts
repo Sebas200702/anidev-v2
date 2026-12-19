@@ -8,7 +8,7 @@ import { resolve } from 'node:path'
 import {
   getEntityCopy,
   getEntitySynopsis,
-} from '@player/components/ParentEntityCard/helpers'
+} from '@player/components/parent-entity-card/helpers'
 import { describe, expect, it } from 'vitest'
 
 describe('getEntityCopy', () => {
@@ -39,7 +39,7 @@ describe('ParentEntityCard title language hooks', () => {
     const source = readFileSync(
       resolve(
         process.cwd(),
-        'src/domains/player/components/ParentEntityCard/ParentEntityCard.astro'
+        'src/domains/player/components/parent-entity-card/parent-entity-card.astro'
       ),
       'utf8'
     )

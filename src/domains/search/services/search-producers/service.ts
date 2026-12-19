@@ -18,7 +18,7 @@ import {
 import type {
   MagazineSearchCard,
   StudioSearchCard,
-} from '@search/services/catalog-search/types'
+} from '@search/services/catalog-search'
 import { normalizeMagazineQuery, normalizeStudioQuery } from './helpers'
 
 type Page<Card> = StaleResult<{ list: Card[]; total: number }>

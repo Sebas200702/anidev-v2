@@ -28,7 +28,7 @@ export function EmptyChapter(props: Readonly<EmptyChapterProps>) {
       className="bg-surface/80 absolute inset-0 grid place-items-center p-6"
     >
       <div className="flex w-[min(480px,100%)] flex-col items-center gap-3.5 text-center">
-        <p className="text-[15px] text-neutral-300">
+        <p className="text-15 text-neutral-300">
           No sources found for this chapter. Try again in a moment.
         </p>
         <button

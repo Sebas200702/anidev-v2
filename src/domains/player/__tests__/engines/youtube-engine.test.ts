@@ -7,7 +7,7 @@ import {
   signal,
   startPlaying,
   surface,
-} from '../helpers/youtube'
+} from '@player/__tests__/helpers/youtube'
 
 afterEach(() => vi.useRealTimers())
 

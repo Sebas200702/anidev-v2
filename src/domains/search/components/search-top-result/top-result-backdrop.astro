@@ -1,0 +1,47 @@
+---
+/**
+ * TopResultBackdrop — the brand-blue duotone art behind the top result card.
+ *
+ * @module domains/search/components/search-top-result/top-result-backdrop
+ * @remarks
+ * The backdrop is blurred, greyscaled and multiplied into blue, then a
+ * halftone screen and a left-to-right veil keep the text at full contrast.
+ * Decorative only: every layer is `aria-hidden`.
+ */
+import Picture from '@components/picture/picture.astro'
+import { mediaWidthsUpTo, toLargeMediaUrl, toLqipUrl } from '@utils/media-variant'
+
+interface Props {
+  /** Backdrop image of the result; the duotone tint still renders without it. */
+  backdropUrl?: string | null
+}
+
+const { backdropUrl } = Astro.props as Props
+---
+
+  <div aria-hidden="true" class="absolute inset-0 -z-30 isolate opacity-(--art-wash)">
+  {
+    backdropUrl && (
+      <div aria-hidden="true" class="absolute inset-0 scale-125 blur-md brightness-70 contrast-135 grayscale">
+        <Picture
+          imageUrl={toLargeMediaUrl(backdropUrl)}
+          smallImageUrl={toLqipUrl(backdropUrl)}
+          alt=""
+          sizes="320px"
+          widths={mediaWidthsUpTo(320)}
+          imageStyles="size-full [&_img]:object-[center_25%]"
+        />
+      </div>
+    )
+  }
+  <span aria-hidden="true" class="bg-brand-600 absolute inset-0 mix-blend-multiply"></span>
+  <span aria-hidden="true" class="bg-brand-700/45 absolute inset-0 mix-blend-color"></span>
+  </div>
+  <span
+    aria-hidden="true"
+    class="absolute inset-0 -z-20 bg-[radial-gradient(var(--color-brand-950)_1px,transparent_1.6px)] bg-size-[5px_5px] opacity-55"
+  ></span>
+  <span
+    aria-hidden="true"
+    class="from-brand-950/40 via-brand-950/85 to-brand-950/95 absolute inset-0 -z-10 bg-linear-to-r via-40%"
+  ></span>

@@ -9,20 +9,16 @@
  * their CDNs (some need a `Referer`), which is why the browser never talks to
  * them directly.
  */
-import { assertUpstreamHostAllowed } from '../../../streaming/hosts'
-import {
-  streamHostNotAllowed,
-  streamUpstreamError,
-} from '../../../streaming/errors'
+import { assertUpstreamHostAllowed } from '@streaming/hosts'
+import { streamHostNotAllowed, streamUpstreamError } from '@streaming/errors'
 import {
   cacheMangaImage,
   getCachedMangaImage,
-} from '../../cache/manga-image-cache'
-import type { CachedMangaImage } from '../../cache/manga-image-cache'
-import { verifyMangaImageToken } from '../manga-image-token'
+  type CachedMangaImage,
+} from '@manga/cache/manga-image-cache'
+import { verifyMangaImageToken } from '@manga/services/manga-image-token'
 import { resolveMangaImageCacheTtl, resolveMangaImageHeaders } from './hosts'
-import { LIGHT_KEY_SUFFIX, lightenImage } from './light'
-import type { MangaImageSize } from './light'
+import { LIGHT_KEY_SUFFIX, lightenImage, type MangaImageSize } from './light'
 import { fetchImageWithRetry } from './retry'
 
 const EXTENSION_TYPES: Record<string, string> = {

@@ -8,8 +8,7 @@
  * "no video" is shown only when the proxy really answers that the file does
  * not exist, and anything else is a transient failure the viewer can retry.
  */
-import { patchMusicSession } from './session'
-import type { MusicNotice } from './session'
+import { patchMusicSession, type MusicNotice } from './session'
 
 /** The proxy answers 400 for a file it cannot resolve (no such video). */
 const MISSING = new Set([400, 404, 410])

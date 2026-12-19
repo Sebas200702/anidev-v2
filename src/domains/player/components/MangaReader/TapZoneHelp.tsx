@@ -24,7 +24,7 @@ export interface TapZoneHelpProps {
 }
 
 const ZONE =
-  'font-label flex flex-col items-center justify-center gap-1.5 border-2 border-dashed border-brand-300 bg-brand-700/35 text-center text-[11px] tracking-[0.16em] text-neutral-50 uppercase'
+  'font-label flex flex-col items-center justify-center gap-1.5 border-2 border-dashed border-brand-300 bg-brand-700/35 text-center text-11 tracking-[0.16em] text-neutral-50 uppercase'
 const CONTROLS = 'border-neutral-300 bg-surface/55 max-sm:border-x-0'
 
 const icon = (node: ReactNode) => (

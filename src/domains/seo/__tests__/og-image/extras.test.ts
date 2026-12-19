@@ -35,7 +35,7 @@ vi.mock('@manga/services/manga-page', () => ({
   mangaPageService: { getMangaPage: mocks.mangaPage },
 }))
 
-import type { OgSource } from '@seo/services/og-image/loaders'
+import type { OgSource } from '@seo/services/og-image'
 
 const { loadOgExtraSource } = await import(
   '@seo/services/og-image/loaders/extras'

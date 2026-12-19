@@ -3,8 +3,8 @@
  *
  * @module domains/anime/services/anime-episodes/playback-resolve
  */
-import { sourceRefresher } from '../../../streaming/services/source-refresh'
-import { streamingService } from '../../../streaming/services/streaming'
+import { sourceRefresher } from '@streaming/services/source-refresh'
+import { streamingService } from '@streaming/services/streaming'
 
 /**
  * Starts a provider resolve when an episode has no sources yet.

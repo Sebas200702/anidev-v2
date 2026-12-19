@@ -8,7 +8,7 @@
  */
 import { IconAlertTriangle, type Icon } from '@tabler/icons-react'
 import type { ReactNode } from 'react'
-import { GroupKicker } from '../GroupKicker'
+import { GroupKicker } from '@player/components/SettingsAside/GroupKicker'
 
 export function OptionGroup({
   title,
@@ -33,7 +33,7 @@ export function OptionGroup({
     >
       <GroupKicker title={title} icon={icon} />
       {note ? (
-        <p className="border-warning/50 bg-warning/10 text-warning flex items-start gap-2 rounded-editorial border mx-2 p-2 text-[11px]">
+        <p className="border-warning/50 bg-warning/10 text-warning flex items-start gap-2 rounded-editorial border mx-2 p-2 text-11">
           <IconAlertTriangle
             aria-hidden="true"
             className="mt-px size-4 shrink-0"
@@ -43,9 +43,7 @@ export function OptionGroup({
       ) : null}
       <div className="flex flex-col">{children}</div>
       {caption ? (
-        <p className="px-2 text-[11px] leading-snug text-neutral-400">
-          {caption}
-        </p>
+        <p className="px-2 text-11 leading-snug text-neutral-400">{caption}</p>
       ) : null}
     </div>
   )

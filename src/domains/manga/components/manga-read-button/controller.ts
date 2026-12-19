@@ -4,8 +4,11 @@
  * @module domains/manga/components/manga-read-button/controller
  */
 import { readSavedProgress } from '@manga/utils/saved-progress'
-import { resolveReadState } from '@manga/utils/manga-read-state'
-import type { ReadChapter, ReadState } from '@manga/utils/manga-read-state'
+import {
+  resolveReadState,
+  type ReadChapter,
+  type ReadState,
+} from '@manga/utils/manga-read-state'
 
 const ROOT = '[data-manga-read-root]'
 export const LINK = '[data-manga-read]'

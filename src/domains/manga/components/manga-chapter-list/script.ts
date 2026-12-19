@@ -15,12 +15,14 @@ import { playMangaChapter } from '@player/commands'
 import {
   MANGA_LANGUAGE_COOKIE,
   MANGA_LANGUAGE_COOKIE_MAX_AGE,
-} from '../../utils/manga-language-preference'
-import { applyChapters, findRoot } from '../manga-read-button/controller'
+} from '@manga/utils/manga-language-preference'
+import {
+  applyChapters,
+  findRoot,
+} from '@manga/components/manga-read-button/controller'
 import { syncReading } from './reading'
 import { startPolling } from './polling'
-import { renderPage } from './rows'
-import type { ChapterRow } from './rows'
+import { renderPage, type ChapterRow } from './rows'
 
 const POLL_INTERVAL_MS = 3000
 const MAX_POLLS = 10

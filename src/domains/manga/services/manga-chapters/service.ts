@@ -7,54 +7,19 @@
  * Read-only: it never triggers a scraper refresh (the page loader does), so
  * it is safe for the hydration polling endpoint. The pending flag fails open.
  */
-import { isMangaPending } from '../../cache/manga-source-state'
-import { mangaCatalogRepository } from '../../repositories/manga-catalog'
-import { mangaChapterRepository } from '../../repositories/manga-chapter'
-import type { MangaChapterSourceRow } from '../../repositories/manga-chapter'
+import { isMangaPending } from '@manga/cache/manga-source-state'
+import { mangaCatalogRepository } from '@manga/repositories/manga-catalog'
+import {
+  mangaChapterRepository,
+  type MangaChapterSources,
+} from '@manga/repositories/manga-chapter'
+import { groupChapters } from './group'
 import { toCatalogItems, withCatalog } from './catalog'
 import { orderLanguages, pickLanguage } from './language'
 import type {
   MangaCatalogItem,
-  MangaChapterItem,
   MangaChaptersState,
-} from './types'
-
-/** Folds provider rows into one item per chapter, providers by priority. */
-const groupChapters = (rows: MangaChapterSourceRow[]): MangaChapterItem[] => {
-  const byId = new Map<number, MangaChapterItem>()
-  const priorities = new Map<number, Map<string, number>>()
-  for (const row of rows) {
-    const item = byId.get(row.id) ?? {
-      id: row.id,
-      number: Number(row.number),
-      language: row.language,
-      title: row.title,
-      pageCount: null,
-      providers: [],
-    }
-    byId.set(row.id, item)
-    const chapterPriorities =
-      priorities.get(row.id) ?? new Map<string, number>()
-    chapterPriorities.set(row.provider, row.priority)
-    priorities.set(row.id, chapterPriorities)
-    item.providers.push(row.provider)
-  }
-  for (const [id, item] of byId) {
-    const order = priorities.get(id)
-    item.providers.sort(
-      (a, b) =>
-        (order?.get(a) ?? 0) - (order?.get(b) ?? 0) || a.localeCompare(b)
-    )
-    item.pageCount =
-      rows.find(
-        (row) =>
-          row.id === id &&
-          row.provider === item.providers[0] &&
-          row.pageCount !== null
-      )?.pageCount ?? null
-  }
-  return [...byId.values()]
-}
+} from '@manga/types/manga-chapters-service-types'
 
 export const mangaChaptersService = {
   /**
@@ -100,6 +65,21 @@ export const mangaChaptersService = {
       activeLanguage: pick.chosen,
       ...(pick.missing ? { requestedLanguage: pick.missing } : {}),
     }
+  },
+  /**
+   * Resolves one stored chapter with its providers by priority.
+   *
+   * @param malId - MyAnimeList id of the work
+   * @param chapterId - `manga_chapter.id`
+   * @returns `undefined` when the chapter does not exist or belongs to
+   * another work
+   * @throws {InfraError} On database failure
+   */
+  async getChapterSources(
+    malId: number,
+    chapterId: number
+  ): Promise<MangaChapterSources | undefined> {
+    return mangaChapterRepository.getChapterSources(malId, chapterId)
   },
 
   /**

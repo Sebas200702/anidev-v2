@@ -18,8 +18,8 @@ import {
   DEFAULT_PREFERRED_LANGUAGE,
   LANGUAGES,
 } from '@settings/utils/languages'
-import { option, segments, select } from '../build'
-import type { Setting, SettingsPage } from '../types'
+import { option, segments, select } from '@settings/catalog/build'
+import type { Setting, SettingsPage } from '@settings/catalog/types'
 
 const languages = LANGUAGES.map(({ tag, label }) => option(tag, label))
 const samePreferred = option('preferred', 'Same as preferred')

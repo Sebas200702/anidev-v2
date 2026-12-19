@@ -11,7 +11,7 @@ import {
   TOP_FAVORITES,
   connectPool,
   malIdsOf,
-} from '../helpers/search-integration-kit'
+} from '@people/__tests__/helpers/search-integration-kit'
 
 const ID = { main: 999_011_101, support: 999_011_102, adult: 999_011_103 }
 const SAFE_ANIME = 999_011_111

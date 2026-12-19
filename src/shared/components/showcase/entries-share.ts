@@ -3,7 +3,7 @@
  *
  * @module shared/components/showcase/entries-share
  */
-import ShareButton from '../share-button/share-button.astro'
+import ShareButton from '@components/share-button/share-button.astro'
 import type { ShowcaseEntry } from './types'
 
 /** The icon-only Web Share button. */

@@ -16,7 +16,7 @@ import type {
   ProducerSearchQuery,
   StudioSearchQuery,
   StudioSearchRow,
-} from './types'
+} from '@search/types/search-producers-repository-types'
 
 const rowsOf = async <Row extends Record<string, unknown>>(
   tag: string,

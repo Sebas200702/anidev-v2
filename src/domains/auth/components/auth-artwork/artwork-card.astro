@@ -8,13 +8,8 @@
  * Moves to the top corner while the mini-player is open: both live in the
  * bottom-right corner.
  */
-import {
-  IconChevronLeft,
-  IconChevronRight,
-  IconPlayerPause,
-  IconPlayerPlay,
-  IconStarFilled,
-} from '@tabler/icons-react'
+import { Icon } from '@components/icon'
+import { IconChevronLeft, IconChevronRight, IconPlayerPause, IconPlayerPlay, IconStarFilled } from '@components/icon/icons'
 import type { AuthArtworkSlide } from '@auth/mappers/auth-artwork'
 
 interface Props {
@@ -25,6 +20,7 @@ const { slides } = Astro.props
 const isRotating = slides.length > 1
 const CONTROL =
   'text-on-surface hover:bg-neutral-300/15 focus-visible:outline-focus rounded-editorial grid size-11 cursor-pointer place-items-center focus-visible:outline-2 lg:size-8'
+import Picture from '@components/picture/picture.astro'
 ---
 
 <section
@@ -40,26 +36,27 @@ const CONTROL =
         aria-label={`Artwork from ${title}. Open its page`}
         class="group/card focus-visible:outline-focus flex min-w-0 items-center gap-3 focus-visible:outline-2 focus-visible:-outline-offset-2 lg:h-full lg:flex-1 lg:items-start lg:gap-3.5 [[hidden]]:hidden"
       >
-        <img
-          src={posterUrl}
+        <Picture
+          imageUrl={posterUrl}
           alt=""
-          width="76"
-          height="108"
+          width={76}
+          height={108}
           loading={index === 0 ? 'eager' : 'lazy'}
-          class="h-14.25 w-10 shrink-0 object-cover lg:h-full lg:w-19"
+          fetchPriority="auto"
+          imageStyles="h-14.25 w-10 shrink-0 lg:h-full lg:w-19"
         />
         <span class="min-w-0 pr-3 lg:pt-2.5">
           <span
             data-title-en={titleEnglish || undefined}
             data-title-ja={titleJapanese || undefined}
-            class="font-heading group-hover/card:text-editorial-ink line-clamp-1 text-sm leading-tight font-bold transition-colors lg:line-clamp-2 lg:text-[15px]"
+            class="font-heading group-hover/card:text-editorial-ink line-clamp-1 text-sm leading-tight font-bold transition-colors lg:line-clamp-2 lg:text-15"
           >
             {title}
           </span>
           <span class="font-label text-on-surface-muted mt-1 flex items-center gap-2.5 text-xs whitespace-nowrap">
             {score && (
               <b class="text-warning flex items-center gap-1">
-                <IconStarFilled aria-hidden="true" className="size-3.25" />
+                <Icon icon={IconStarFilled} aria-hidden="true" class="size-3.25" />
                 {score}
               </b>
             )}
@@ -82,14 +79,14 @@ const CONTROL =
           ))}
         </span>
         <button type="button" data-artwork-prev aria-label="Previous artwork" class={`${CONTROL} max-lg:hidden`}>
-          <IconChevronLeft aria-hidden="true" className="size-4.5" />
+          <Icon icon={IconChevronLeft} aria-hidden="true" class="size-4.5" />
         </button>
         <button type="button" data-artwork-pause aria-label="Pause artwork rotation" class={CONTROL}>
-          <IconPlayerPause aria-hidden="true" className="size-4.5 group-data-[paused=true]/art:hidden" />
-          <IconPlayerPlay aria-hidden="true" className="hidden size-4.5 group-data-[paused=true]/art:block" />
+          <Icon icon={IconPlayerPause} aria-hidden="true" class="size-4.5 group-data-[paused=true]/art:hidden" />
+          <Icon icon={IconPlayerPlay} aria-hidden="true" class="hidden size-4.5 group-data-[paused=true]/art:block" />
         </button>
         <button type="button" data-artwork-next aria-label="Next artwork" class={`${CONTROL} max-lg:hidden`}>
-          <IconChevronRight aria-hidden="true" className="size-4.5" />
+          <Icon icon={IconChevronRight} aria-hidden="true" class="size-4.5" />
         </button>
       </div>
     )

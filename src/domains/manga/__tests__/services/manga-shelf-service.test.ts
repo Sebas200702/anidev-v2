@@ -7,7 +7,7 @@ import { describe, expect, it, vi } from 'vitest'
 
 const getMangaListItems = vi.fn()
 
-vi.mock('@manga/services/manga-service', () => ({
+vi.mock('@manga/services/manga-list/service', () => ({
   mangaListService: { getMangaListItems },
 }))
 
