@@ -12,6 +12,8 @@ type Listener<E> = (event: E) => void
 /** A live Cast session. */
 interface CastSessionLike {
   getCastDevice(): { friendlyName?: string }
+  /** `chrome.cast.media.Media` of the loaded item; carries why it went idle. */
+  getMediaSession(): { idleReason?: string | null } | null
   loadMedia(request: unknown): Promise<string | undefined>
   endSession(stopCasting: boolean): void
 }

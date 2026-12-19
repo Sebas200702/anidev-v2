@@ -34,8 +34,10 @@ const constructing = (instance: object) =>
 const fakeSdk = (requestResult: string | undefined = undefined) => {
   const loadMedia = vi.fn().mockResolvedValue(undefined)
   const endSession = vi.fn()
+  const mediaSession = { idleReason: null as string | null }
   const session = {
     getCastDevice: () => ({ friendlyName: 'Living room' }),
+    getMediaSession: () => mediaSession,
     loadMedia,
     endSession,
   }
@@ -104,6 +106,7 @@ const fakeSdk = (requestResult: string | undefined = undefined) => {
   } as unknown as CastGlobals
   return {
     globals,
+    mediaSession,
     context,
     controller,
     player,
@@ -256,11 +259,58 @@ describe('Google Cast control', () => {
       l()
     })
     sdk.player.playerState = 'IDLE'
+    sdk.mediaSession.idleReason = 'FINISHED'
     sdk.changeListeners.forEach((l) => {
       l()
     })
     expect(seen).toEqual(['time', 'status', 'ended'])
     expect(control.getSnapshot().isPlaying).toBe(false)
+  })
+
+  it('does not report the end when the receiver idles before knowing the duration', async () => {
+    const { sdk, control } = await connect()
+    const seen: string[] = []
+    control.subscribe((change) => seen.push(change))
+    sdk.player.duration = 0
+    sdk.player.playerState = 'BUFFERING'
+    sdk.changeListeners.forEach((l) => {
+      l()
+    })
+    sdk.player.playerState = 'IDLE'
+    sdk.mediaSession.idleReason = 'INTERRUPTED'
+    sdk.changeListeners.forEach((l) => {
+      l()
+    })
+    expect(seen).not.toContain('ended')
+    expect(sdk.endSession).not.toHaveBeenCalled()
+  })
+
+  it('hands playback back at the start position when the receiver fails', async () => {
+    const { sdk, control } = await connect()
+    const seen: string[] = []
+    control.subscribe((change) => seen.push(change))
+    sdk.player.duration = 0
+    sdk.player.playerState = 'BUFFERING'
+    sdk.changeListeners.forEach((l) => {
+      l()
+    })
+    sdk.player.playerState = 'IDLE'
+    sdk.mediaSession.idleReason = 'ERROR'
+    sdk.changeListeners.forEach((l) => {
+      l()
+    })
+    expect(seen).not.toContain('ended')
+    expect(sdk.endSession).toHaveBeenCalledWith(true)
+    // The target started at 30 s; the failed receiver reports 0.
+    expect(control.getSnapshot().position).toBe(30)
+  })
+
+  it('closes the session when the receiver refuses the media', async () => {
+    const sdk = fakeSdk()
+    sdk.loadMedia.mockResolvedValue('LOAD_FAILED')
+    const h = hooks()
+    await expect(backendOf(sdk).start(target, h)).rejects.toThrow('LOAD_FAILED')
+    expect(sdk.endSession).toHaveBeenCalledWith(true)
   })
 
   it('loads the next media into the same session and ends it on demand', async () => {
