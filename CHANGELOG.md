@@ -3,6 +3,13 @@
 Updated automatically on every release by `.github/workflows/deploy.yml`
 (`chore(release): vX.Y.Z` commit on `master`). Do not edit by hand.
 
+## [0.68.4](https://github.com/Sebas200702/anidev-v2/compare/v0.68.3...v0.68.4) (2026-12-19)
+
+### Bug Fixes
+
+- **cast:** prefer Google Cast over Remote Playback ([630fed3](https://github.com/Sebas200702/anidev-v2/commit/630fed378166cf3d721186ec8b3c18169c940663))
+- **manga-reader:** fit whole pages and accept finger jitter on phones ([d9586c2](https://github.com/Sebas200702/anidev-v2/commit/d9586c21aa69157170a2eb7aaecad55e4b8b5b04))
+
 ## [0.68.3](https://github.com/Sebas200702/anidev-v2/compare/v0.68.2...v0.68.3) (2026-12-19)
 
 ### Bug Fixes
