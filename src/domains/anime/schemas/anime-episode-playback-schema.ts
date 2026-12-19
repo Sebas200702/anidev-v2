@@ -10,11 +10,18 @@ import { z } from 'zod'
 /** `{episodeId}.{provider}.{audio}` — the ref a signed stream URL carries. */
 const SOURCE_REF_SEGMENT = String.raw`\d+\.[A-Za-z0-9_-]+\.(?:sub|dub)`
 
+/**
+ * Optional trailing segment of the progressive-mp4 "full" variant.
+ * Mirrors `FULL_VARIANT_SEGMENT` in
+ * `@streaming/services/streaming/constants` (not barrel-exported).
+ */
+const FULL_VARIANT_SUFFIX = '(?:/full)?'
+
 const signedManifestUrlSchema = z
   .string()
   .regex(
     new RegExp(
-      String.raw`^/api/stream/${SOURCE_REF_SEGMENT}/\d+/[0-9a-f]{64}$`
+      String.raw`^/api/stream/${SOURCE_REF_SEGMENT}/\d+/[0-9a-f]{64}${FULL_VARIANT_SUFFIX}$`
     ),
     'Invalid signed stream URL'
   )
