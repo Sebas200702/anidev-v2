@@ -88,7 +88,13 @@ export const transferPlayback = async ({
     await loadSource(to, url, signal, position)
     to.currentTime = position
     onSwap()
-    if (wasPlaying) await to.play()
+    if (!wasPlaying) return
+    try {
+      await to.play()
+    } catch (error) {
+      onRevert?.()
+      throw error
+    }
     return
   }
   to.playbackRate = rate

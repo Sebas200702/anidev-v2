@@ -4,6 +4,8 @@
  * @module domains/player/engines/audio/warm-gate
  */
 import type { MusicChanges } from './changes-types'
+import { musicSessionStore, readMusicPrefs } from './session'
+import type { MusicItem } from '@player/types'
 
 /** Gate over the session and controls writes of one engine. */
 export interface WarmGate {
@@ -16,7 +18,8 @@ export interface WarmGate {
 /** Creates an open gate: a normal engine never closes it. */
 export const createWarmGate = (
   changes: MusicChanges,
-  onPublish: () => void
+  onPublish: () => void,
+  getItem: () => MusicItem | undefined
 ): WarmGate => {
   let isHeld = false
   return {
@@ -32,6 +35,11 @@ export const createWarmGate = (
       isHeld = false
       changes.publish()
       onPublish()
+      // The viewer may have switched mode while this engine warmed up.
+      const { mode } = readMusicPrefs()
+      const isOwnMode = getItem()?.payload.mode === 'video'
+      if (!isOwnMode && mode !== musicSessionStore.getState().mode)
+        void changes.change({ mode })
     },
   }
 }

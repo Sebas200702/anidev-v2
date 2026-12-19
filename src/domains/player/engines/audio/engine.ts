@@ -3,9 +3,8 @@
  *
  * @module domains/player/engines/audio/engine
  * @remarks Plays `/media/music/{id}/audio` or `/video` through one
- * `AudioContext` graph made on the first `play()`. The coordinator crossfades
- * two instances with `fadeTo`; a warm one is held (`warm-gate.ts`) until it
- * plays. Mode/version/resolution changes keep the position.
+ * `AudioContext` graph. The coordinator crossfades two instances with
+ * `fadeTo`; a warm one is held (`warm-gate.ts`) until published.
  */
 import type { EngineLoadOptions, MusicItem } from '@player/types'
 import { musicCastTarget } from './cast-target'
@@ -45,6 +44,7 @@ export const createAudioEngine = (deps: AudioEngineDeps = {}): MusicEngine => {
   const preloader = createPreloader(deps.createAudio)
   let [volume, rate, isLoading] = [1, 1, false]
   let item: MusicItem | undefined
+  const life = new AbortController() // aborted by `destroy`
 
   const changes = createEngineChanges({
     graph,
@@ -54,11 +54,13 @@ export const createAudioEngine = (deps: AudioEngineDeps = {}): MusicEngine => {
     getItem: () => item,
     getRate: () => rate,
   })
-  const warm = createWarmGate(changes, () => setMusicControls(engine))
+  const showControls = () => setMusicControls(engine)
+  const warm = createWarmGate(changes, showControls, () => item)
   const engine: MusicEngine = {
     kind: 'music',
     capabilities: MUSIC_CAPABILITIES,
-    async load(target: MusicItem, { startAt, signal }: EngineLoadOptions) {
+    async load(target: MusicItem, options: EngineLoadOptions) {
+      const signal = AbortSignal.any([options.signal, life.signal])
       item = target
       isLoading = true
       hub.cancelRecovery()
@@ -80,15 +82,14 @@ export const createAudioEngine = (deps: AudioEngineDeps = {}): MusicEngine => {
         beforeRetry: hub.cancelRecovery,
       })
       element.load()
-      if (!warm.isHeld) setMusicControls(engine)
+      if (!warm.isHeld) showControls()
       loudness.begin(target.payload.musicId, changes.getNormalize())
       try {
         await ready
       } finally {
         isLoading = false
       }
-      const active = elements.getActive()
-      if (startAt) active.currentTime = startAt
+      if (options.startAt) elements.getActive().currentTime = options.startAt
       hub.emit({ type: 'ready' })
     },
     hold: warm.hold,
@@ -116,9 +117,7 @@ export const createAudioEngine = (deps: AudioEngineDeps = {}): MusicEngine => {
     },
     getSnapshot: () => readSnapshot(elements.getActive(), isLoading),
     subscribe: hub.subscribe,
-    async preload(next: MusicItem) {
-      preloader.load(next)
-    },
+    preload: async (next: MusicItem) => preloader.load(next),
     fadeTo(target, durationMs) {
       volume = target
       graph.rampTo(target, durationMs / 1000)
@@ -137,6 +136,7 @@ export const createAudioEngine = (deps: AudioEngineDeps = {}): MusicEngine => {
       loudness.attach(elements.getActive())
     },
     destroy() {
+      life.abort()
       elements.release()
       preloader.release()
       loudness.stop()

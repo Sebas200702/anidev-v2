@@ -40,14 +40,14 @@ const setup = (engine: MediaEngine) => ({
 })
 
 describe('crossfader warm engine', () => {
-  it('holds the engine before load and publishes it only when it plays', async () => {
+  it('holds the engine before load and leaves publishing to the hand-over', async () => {
     calls.length = 0
     const engine = makeEngine()
     const { crossfader, upcoming, signal } = setup(engine)
     await crossfader.prepare(upcoming, signal)
     expect(calls).toEqual(['hold', 'load'])
     await crossfader.start(engine, 'u2', makeEngine(), 4, true)
-    expect(calls).toEqual(['hold', 'load', 'play', 'publish'])
+    expect(calls).toEqual(['hold', 'load', 'play'])
   })
 
   it('never publishes an engine that failed to start', async () => {
