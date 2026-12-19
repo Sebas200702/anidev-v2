@@ -3,6 +3,32 @@
 Updated automatically on every release by `.github/workflows/deploy.yml`
 (`chore(release): vX.Y.Z` commit on `master`). Do not edit by hand.
 
+## [0.67.1](https://github.com/Sebas200702/anidev-v2/compare/v0.67.0...v0.67.1) (2026-12-19)
+
+### Bug Fixes
+
+- **continue:** offer the next chapter after finishing one ([c8be24f](https://github.com/Sebas200702/anidev-v2/commit/c8be24f897a6a0281c7a774d5083912e182792c6))
+- **continue:** offer the next episode after finishing one ([b108265](https://github.com/Sebas200702/anidev-v2/commit/b1082653cd7cb8d14987bdd1fb0375a846afb69c))
+
+### Documentation
+
+- **odd:** record sonar zero debt tasks ([10fefe5](https://github.com/Sebas200702/anidev-v2/commit/10fefe5e75ea6c980bacbea4f52f433669789764))
+
+### Tests
+
+- fix e2e skip hook and compact duplicated test tables ([06107a0](https://github.com/Sebas200702/anidev-v2/commit/06107a08e666b212a50af9f7318ef106fc420f94))
+- remove duplicated test setup and showcase entries ([ac8a1d8](https://github.com/Sebas200702/anidev-v2/commit/ac8a1d84967e24494942431ec3c12e0bb27547fa))
+
+### Code Refactoring
+
+- **auth:** simplify guards and share credential throttling ([5ec72ba](https://github.com/Sebas200702/anidev-v2/commit/5ec72ba64c0b562c7792a72e39c73a9aeb1e816c))
+- **player:** resolve Sonar findings in player components and engines ([13d51e8](https://github.com/Sebas200702/anidev-v2/commit/13d51e8705afaea6bac298639c176c9f77af50c3))
+- resolve remaining Sonar findings ([ae7f4bc](https://github.com/Sebas200702/anidev-v2/commit/ae7f4bcc6d005458d1f31f3b06c79214051b949d))
+
+### Build Systems
+
+- remove build and test warnings ([cd32094](https://github.com/Sebas200702/anidev-v2/commit/cd32094697b39ebb94368e7fd8ad31daa91131eb))
+
 ## [0.67.0](https://github.com/Sebas200702/anidev-v2/compare/v0.66.0...v0.67.0) (2026-12-19)
 
 ### Features
