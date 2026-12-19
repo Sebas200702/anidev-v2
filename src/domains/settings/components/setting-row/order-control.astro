@@ -12,6 +12,7 @@ import { FOCUS, STEP_BUTTON } from './constants'
 import type { OptionsProps as Props } from './types'
 
 const { name, options } = Astro.props
+import { Icon } from '@components/icon'
 ---
 
 <ol aria-labelledby={`${name}-label`} class="grid gap-2">
@@ -21,7 +22,7 @@ const { name, options } = Astro.props
         data-order-key={String(value)}
         class="border-border-strong bg-surface-raised rounded-editorial flex items-center gap-3 border-2 py-1 pr-1 pl-3.5"
       >
-        {OptionIcon && <OptionIcon aria-hidden="true" className="text-on-surface-muted size-4.5 shrink-0" />}
+        {OptionIcon && <Icon icon={OptionIcon} aria-hidden="true" class="text-on-surface-muted size-4.5 shrink-0" />}
         <span class="min-w-0 flex-1 text-15">{label}</span>
         <label
           class:list={[

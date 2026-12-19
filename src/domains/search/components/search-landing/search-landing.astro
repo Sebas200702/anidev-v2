@@ -31,6 +31,7 @@ const genres = toGenreLinks(view.genres)
 const rule = 'h-px flex-1 bg-neutral-800'
 const label = 'font-label text-11 tracking-[0.2em] text-neutral-400 uppercase'
 const hasLists = view.trending.length > 0 || recents.length > 0
+import { Icon } from '@components/icon'
 ---
 
 <div class="flex flex-col gap-10">
@@ -40,7 +41,7 @@ const hasLists = view.trending.length > 0 || recents.length > 0
         {view.trending.length > 0 && (
           <section aria-labelledby="search-trending" class="flex flex-col gap-3">
             <div class="flex items-center gap-3">
-              <IconTrendingUp aria-hidden="true" className="text-editorial-ink size-4" />
+              <Icon icon={IconTrendingUp} aria-hidden="true" class="text-editorial-ink size-4" />
               <h2 id="search-trending" class={label}>Trending this week</h2>
               <span aria-hidden="true" class={rule} />
             </div>
@@ -88,13 +89,13 @@ const hasLists = view.trending.length > 0 || recents.length > 0
     <ul class="grid grid-cols-2 gap-3 md:grid-cols-4">
       {
         tiles.map(({ label: name, href, count, type }) => {
-          const Icon = type ? QUICK_SEARCH_TAB_ICONS[type] : IconArrowRight
+          const Glyph = type ? QUICK_SEARCH_TAB_ICONS[type] : IconArrowRight
           return (
             <li>
               <a href={href} class="group border-border bg-surface-raised hover:border-brand-700 hover:shadow-hard focus-visible:outline-focus flex h-full flex-col gap-2 rounded-editorial border p-4 transition-[border-color,box-shadow] focus-visible:outline-2">
                 <span class="flex items-center justify-between">
-                  <Icon aria-hidden="true" className="text-editorial-ink size-5" strokeWidth={1.75} />
-                  <IconChevronRight aria-hidden="true" className="group-hover:text-editorial-ink size-4 text-neutral-500" />
+                  <Icon icon={Glyph} aria-hidden="true" class="text-editorial-ink size-5" strokeWidth={1.75} />
+                  <Icon icon={IconChevronRight} aria-hidden="true" class="group-hover:text-editorial-ink size-4 text-neutral-500" />
                 </span>
                 <span class="font-label mt-3 text-base tracking-[0.04em] text-neutral-50 uppercase">{name}</span>
                 <span class="font-label text-11 tracking-[0.06em] text-neutral-400">{count ?? 'Browse'}</span>
@@ -113,7 +114,7 @@ const hasLists = view.trending.length > 0 || recents.length > 0
           <span aria-hidden="true" class={rule} />
           <a href="/search/anime" class="font-label text-editorial-ink hover:text-on-surface focus-visible:outline-focus inline-flex items-center gap-1.5 text-11 tracking-[0.16em] uppercase focus-visible:outline-2 focus-visible:outline-offset-2">
             All genres
-            <IconChevronRight aria-hidden="true" className="size-3.5" />
+            <Icon icon={IconChevronRight} aria-hidden="true" class="size-3.5" />
           </a>
         </div>
         <ul class="grid grid-cols-2 gap-3 md:grid-cols-4">

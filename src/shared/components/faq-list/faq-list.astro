@@ -42,9 +42,9 @@ const { items, icon } = Astro.props as Props
             )}
             <span class="text-pretty">{item.question}</span>
           </span>
-          <IconChevronDown
+          <Icon icon={IconChevronDown}
             aria-hidden="true"
-            className="text-editorial-ink size-5 shrink-0 transition-transform duration-200 group-open:rotate-180 motion-reduce:transition-none"
+            class="text-editorial-ink size-5 shrink-0 transition-transform duration-200 group-open:rotate-180 motion-reduce:transition-none"
             strokeWidth={2}
           />
         </summary>

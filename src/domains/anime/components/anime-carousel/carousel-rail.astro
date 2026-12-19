@@ -28,6 +28,7 @@ interface Props {
 
 const { items } = Astro.props as Props
 const pad = (value: number) => String(value).padStart(2, '0')
+import { Icon } from '@components/icon'
 ---
 
 <div
@@ -72,12 +73,12 @@ const pad = (value: number) => String(value).padStart(2, '0')
       title="Pause autoplay"
       class="group/pause button-secondary bg-surface/60! in-data-[autoplay=off]:hidden! p-2! backdrop-blur-sm md:mr-2"
     >
-      <IconPlayerPauseFilled
-        className="size-4 group-aria-pressed/pause:hidden"
+      <Icon icon={IconPlayerPauseFilled}
+        class="size-4 group-aria-pressed/pause:hidden"
         aria-hidden="true"
       />
-      <IconPlayerPlayFilled
-        className="hidden size-4 group-aria-pressed/pause:block"
+      <Icon icon={IconPlayerPlayFilled}
+        class="hidden size-4 group-aria-pressed/pause:block"
         aria-hidden="true"
       />
     </button>

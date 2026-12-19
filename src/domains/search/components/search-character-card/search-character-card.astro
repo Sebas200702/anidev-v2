@@ -18,7 +18,7 @@
  */
 import { UNKNOWN_CHARACTER_ROLE } from '@search/utils/search-rows'
 import Picture from '@components/picture/picture.astro'
-import { toLqipUrl } from '@utils/media-variant'
+import { mediaWidthsUpTo, toLqipUrl } from '@utils/media-variant'
 import type { CharacterSearchCard } from '@search/services/catalog-search'
 import { getCharacterCardHref, getCharacterVoiceLine } from './helpers'
 
@@ -48,6 +48,8 @@ const label = anime ? `${name}, ${role ?? 'character'} in ${anime.title}` : name
         alt=""
         imageStyles="size-full"
         fit="portrait-crop"
+        sizes="96px"
+        widths={mediaWidthsUpTo(192)}
         width={96}
         height={96}
       />

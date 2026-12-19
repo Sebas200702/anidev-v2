@@ -29,6 +29,7 @@ const clearHref = buildSearchPath({
   page: 1,
 })
 import { IconX } from '@tabler/icons-react'
+import { Icon } from '@components/icon'
 ---
 
 {
@@ -43,7 +44,7 @@ import { IconX } from '@tabler/icons-react'
           >
             <em class="font-label text-editorial-ink text-10 tracking-[0.14em] not-italic uppercase">{chip.facet}</em>
             {chip.value}
-            <IconX aria-hidden="true" className="text-editorial-ink size-3" />
+            <Icon icon={IconX} aria-hidden="true" class="text-editorial-ink size-3" />
           </a>
         </li>
       ))}

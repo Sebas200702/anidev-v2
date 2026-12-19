@@ -8,6 +8,7 @@ import { FOCUS } from './constants'
 import type { OptionsProps as Props } from './types'
 
 const { name, options } = Astro.props
+import { Icon } from '@components/icon'
 ---
 
 <div role="group" aria-labelledby={`${name}-label`} class="flex flex-wrap gap-2.5">
@@ -20,7 +21,7 @@ const { name, options } = Astro.props
         ]}
       >
         <input type="checkbox" name={name} value={JSON.stringify(value)} class="sr-only" />
-        {OptionIcon && <OptionIcon aria-hidden="true" className="size-4.5 shrink-0" />}
+        {OptionIcon && <Icon icon={OptionIcon} aria-hidden="true" class="size-4.5 shrink-0" />}
         {label}
       </label>
     ))

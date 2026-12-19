@@ -10,6 +10,7 @@
  */
 import { QUICK_SEARCH_TABS } from './constants'
 import { QUICK_SEARCH_TAB_ICONS } from '@search/utils/search-tab-icons'
+import { Icon } from '@components/icon'
 ---
 
 <div
@@ -19,7 +20,7 @@ import { QUICK_SEARCH_TAB_ICONS } from '@search/utils/search-tab-icons'
 >
   {
     QUICK_SEARCH_TABS.map(({ type, label }, index) => {
-      const Icon = QUICK_SEARCH_TAB_ICONS[type]
+      const Glyph = QUICK_SEARCH_TAB_ICONS[type]
       return (
         <button
           type="button"
@@ -28,7 +29,7 @@ import { QUICK_SEARCH_TAB_ICONS } from '@search/utils/search-tab-icons'
           aria-selected={index === 0 ? 'true' : 'false'}
           class="group/tab text-on-surface-muted hover:text-on-surface aria-selected:border-editorial-accent aria-selected:text-editorial-ink focus-visible:outline-focus -mb-px flex shrink-0 items-center justify-center gap-2 border-b-2 border-transparent px-3 py-3 sm:flex-1 sm:px-2 tracking-[0.04em] transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2"
         >
-          <Icon aria-hidden="true" className="size-4" strokeWidth={1.5} />
+          <Icon icon={Glyph} aria-hidden="true" class="size-4" strokeWidth={1.5} />
           {label}
           <span
             data-qs-count

@@ -9,6 +9,7 @@ import { FOCUS } from './constants'
 import type { OptionsProps as Props } from './types'
 
 const { name, options } = Astro.props
+import { Icon } from '@components/icon'
 ---
 
 <div role="radiogroup" aria-labelledby={`${name}-label`} class="flex gap-3">
@@ -29,9 +30,9 @@ const { name, options } = Astro.props
           aria-label={label}
           class="sr-only"
         />
-        <IconCheck
+        <Icon icon={IconCheck}
           aria-hidden="true"
-          className="bg-surface text-on-surface hidden size-5 rounded-full p-0.5 group-has-checked/swatch:block"
+          class="bg-surface text-on-surface hidden size-5 rounded-full p-0.5 group-has-checked/swatch:block"
           strokeWidth={3}
         />
       </label>

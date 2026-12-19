@@ -27,6 +27,7 @@ const { path, page, total, pageSize } = Astro.props as Props
 const pages = getPageCount(total, pageSize)
 const linkClass =
   'font-label text-editorial-ink hover:text-on-surface focus-visible:outline-focus inline-flex min-h-11 items-center gap-2 text-xs font-bold tracking-[0.18em] uppercase transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2'
+import { Icon } from '@components/icon'
 ---
 
 {
@@ -46,7 +47,7 @@ const linkClass =
       {page < pages ? (
         <a href={getPageHref(path, page + 1)} rel="next" class={linkClass}>
           Next
-          <IconArrowRight aria-hidden="true" className="size-4" strokeWidth={2} />
+          <Icon icon={IconArrowRight} aria-hidden="true" class="size-4" strokeWidth={2} />
         </a>
       ) : (
         <span />

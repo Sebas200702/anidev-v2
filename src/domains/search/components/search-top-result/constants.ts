@@ -21,11 +21,11 @@ import {
   IconMusic,
   IconPencil,
   IconPlayerPlay,
-  type Icon,
+  type TablerIcon,
 } from '@tabler/icons-react'
 
 /** Fact label (as `getPreviewFacts` writes it) → icon. */
-export const FACT_ICONS: Readonly<Record<string, Icon>> = {
+export const FACT_ICONS: Readonly<Record<string, TablerIcon>> = {
   Aired: IconCalendarEvent,
   Anime: IconDeviceTv,
   Authors: IconPencil,

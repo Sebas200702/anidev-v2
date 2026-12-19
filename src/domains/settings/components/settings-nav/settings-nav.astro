@@ -20,13 +20,14 @@ interface Props {
 const { current, isSignedIn } = Astro.props
 const LINK =
   'rounded-editorial aria-[current=page]:bg-brand-700 aria-[current=page]:text-on-brand hover:bg-surface-raised focus-visible:outline-focus flex min-h-11 cursor-pointer items-center gap-3 px-3 font-semibold transition-colors focus-visible:outline-2'
+import { Icon } from '@components/icon'
 ---
 
 <nav aria-label="Preferences" data-settings-nav>
   <div
     class="rounded-editorial bg-surface-raised border-border-strong focus-within:border-brand-700! focus-within:shadow-hard mb-5 flex h-12 items-center border-2 transition-[border-color,box-shadow] hover:border-neutral-400"
   >
-    <IconSearch aria-hidden="true" className="text-on-surface-muted ml-3.5 size-5 shrink-0" />
+    <Icon icon={IconSearch} aria-hidden="true" class="text-on-surface-muted ml-3.5 size-5 shrink-0" />
     <input
       type="search"
       data-settings-search
@@ -44,11 +45,11 @@ const LINK =
           <li data-settings-category={isOpen ? 'open' : ''} class="[[hidden]]:hidden">
             <details open={isOpen} class="group/category">
               <summary class={`${LINK} list-none [&::-webkit-details-marker]:hidden`}>
-                <CategoryIcon aria-hidden="true" className="size-5 shrink-0" />
+                <Icon icon={CategoryIcon} aria-hidden="true" class="size-5 shrink-0" />
                 <span class="flex-1">{title}</span>
-                <IconChevronDown
+                <Icon icon={IconChevronDown}
                   aria-hidden="true"
-                  className="text-on-surface-muted size-4.5 transition-transform group-open/category:rotate-180"
+                  class="text-on-surface-muted size-4.5 transition-transform group-open/category:rotate-180"
                 />
               </summary>
               <ul class="border-border-strong mt-0.5 mb-2 ml-5.5 border-l-2 pl-2">
@@ -71,11 +72,11 @@ const LINK =
                     >
                       <span class="flex-1">{name}</span>
                       {needsAccount && !isSignedIn && (
-                        <IconLock aria-label="Needs an account" className="text-on-surface-muted size-4" />
+                        <Icon icon={IconLock} aria-label="Needs an account" class="text-on-surface-muted size-4" />
                       )}
-                      <IconChevronRight
+                      <Icon icon={IconChevronRight}
                         aria-hidden="true"
-                        className="text-on-surface-muted size-5 md:hidden"
+                        class="text-on-surface-muted size-5 md:hidden"
                       />
                     </a>
                   </li>

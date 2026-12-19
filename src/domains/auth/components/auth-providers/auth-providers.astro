@@ -31,6 +31,7 @@ const ICONS = {
 /** One row up to three; four make two rows of two. */
 const COLUMNS = ['grid-cols-1', 'grid-cols-2', 'grid-cols-3', 'grid-cols-2']
 const columns = isCompact ? 'grid-flow-col auto-cols-fr' : COLUMNS[providers.length - 1]
+import { Icon } from '@components/icon'
 ---
 
 {
@@ -56,7 +57,7 @@ const columns = isCompact ? 'grid-flow-col auto-cols-fr' : COLUMNS[providers.len
                 data-astro-reload
                 class="font-label rounded-editorial border-border-strong text-on-surface hover:border-on-surface hover:shadow-hard-sm focus-visible:outline-focus flex min-h-12 items-center justify-center gap-2.5 border-2 text-13 transition-[border-color,box-shadow] duration-200 focus-visible:outline-2 focus-visible:outline-offset-2"
               >
-                <ProviderIcon aria-hidden="true" className="size-4.5" />
+                <Icon icon={ProviderIcon} aria-hidden="true" class="size-4.5" />
                 <span class:list={[isCompact && 'sr-only']}>{label}</span>
               </a>
             </li>

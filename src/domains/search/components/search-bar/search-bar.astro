@@ -32,13 +32,14 @@ const placeholder =
   type === 'all'
     ? 'Try “frieren”, “madhouse” or “yoasobi”…'
     : `Search ${SEARCH_TYPE_LABELS[type].toLowerCase()}…`
+import { Icon } from '@components/icon'
 ---
 
 <form id={formId} action="/search" method="get" role="search">
   <input type="hidden" name="type" value={type} />
   <label for={`${formId}-q`} class="sr-only">Search {type}</label>
   <div class="bg-surface-raised border-border-strong focus-within:border-brand-700 focus-within:shadow-hard rounded-editorial flex h-14 items-center gap-3.5 border-2 pr-2.5 pl-5 transition-shadow md:h-16">
-    <IconSearch className="text-editorial-ink size-5.5 shrink-0" aria-hidden="true" />
+    <Icon icon={IconSearch} class="text-editorial-ink size-5.5 shrink-0" aria-hidden="true" />
     <input
       id={`${formId}-q`}
       name="q"
@@ -52,7 +53,7 @@ const placeholder =
     <kbd class="font-label rounded-editorial hidden border border-b-2 border-neutral-700 bg-neutral-950 px-1.5 py-0.5 text-11 text-neutral-300 md:inline">/</kbd>
     <button type="submit" class="button-primary h-11 py-0! px-4! md:px-5!">
       <span class="max-sm:sr-only">Search</span>
-      <IconArrowRight aria-hidden="true" className="size-3.5" />
+      <Icon icon={IconArrowRight} aria-hidden="true" class="size-3.5" />
     </button>
   </div>
 </form>

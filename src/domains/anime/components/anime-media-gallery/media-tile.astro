@@ -72,6 +72,7 @@ const linkProps = trailerRef
       'data-viewer-title': `${kindLabel} — ${title}`,
       'data-viewer-download-name': getDownloadName(item, title),
     }
+import { Icon } from '@components/icon'
 ---
 
 <li
@@ -99,7 +100,7 @@ const linkProps = trailerRef
     {
       isVideo && (
         <span class="bg-editorial-accent text-on-brand rounded-editorial shadow-hard-sm absolute top-1/2 left-1/2 flex size-12 -translate-1/2 items-center justify-center transition-transform duration-200 group-hover:scale-105 motion-reduce:transition-none">
-          <IconPlayerPlay className="size-5" strokeWidth={2} aria-hidden="true" />
+          <Icon icon={IconPlayerPlay} class="size-5" strokeWidth={2} aria-hidden="true" />
         </span>
       )
     }
@@ -119,7 +120,7 @@ const linkProps = trailerRef
         title="Open on YouTube"
         class="bg-surface/85 text-on-surface hover:bg-surface focus-visible:outline-focus rounded-editorial absolute top-2 right-2 grid size-8 place-items-center focus-visible:outline-2 focus-visible:outline-offset-2"
       >
-        <IconExternalLink className="size-4" strokeWidth={2} aria-hidden="true" />
+        <Icon icon={IconExternalLink} class="size-4" strokeWidth={2} aria-hidden="true" />
       </a>
     )
   }

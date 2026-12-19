@@ -28,6 +28,7 @@ const next = page < pageCount ? hrefs[page] : undefined
 const linkClass = 'button-secondary px-3 py-2'
 const idleClass =
   'font-label text-on-surface-subtle inline-flex items-center gap-2 border-2 border-transparent px-3 py-2 text-xs tracking-[0.18em] uppercase'
+import { Icon } from '@components/icon'
 ---
 
 {
@@ -38,7 +39,7 @@ const idleClass =
     >
       {previous ? (
         <a href={previous} rel="prev" class={linkClass}>
-          <IconChevronLeft className="size-4" aria-hidden="true" />
+          <Icon icon={IconChevronLeft} class="size-4" aria-hidden="true" />
           Newer
         </a>
       ) : (
@@ -50,7 +51,7 @@ const idleClass =
       {next ? (
         <a href={next} rel="next" class={linkClass}>
           Older
-          <IconChevronRight className="size-4" aria-hidden="true" />
+          <Icon icon={IconChevronRight} class="size-4" aria-hidden="true" />
         </a>
       ) : (
         <span class={idleClass} />

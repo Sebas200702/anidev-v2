@@ -31,6 +31,7 @@ const views = [
   { id: 'search-view-grid', label: 'Grid', icon: IconLayoutGrid, isChecked: true },
   { id: 'search-view-list', label: 'List', icon: IconLayoutList, isChecked: false },
 ]
+import { Icon } from '@components/icon'
 ---
 
 <div
@@ -46,7 +47,7 @@ const views = [
     <summary class="border-border-strong hover:border-focus focus-visible:outline-focus rounded-editorial font-heading flex cursor-pointer list-none items-center gap-2 border px-3 py-2 text-xs focus-visible:outline-2 [&::-webkit-details-marker]:hidden">
       <span class="font-label text-on-surface-subtle text-10 tracking-[0.14em] uppercase">Sort</span>
       <span class="text-on-surface font-semibold">{current}</span>
-      <IconChevronDown aria-hidden="true" className="size-4 transition-transform group-open/sort:rotate-180 motion-reduce:transition-none" />
+      <Icon icon={IconChevronDown} aria-hidden="true" class="size-4 transition-transform group-open/sort:rotate-180 motion-reduce:transition-none" />
     </summary>
     <ul class="border-border-strong bg-surface rounded-editorial shadow-hard absolute right-0 z-30 mt-1.5 flex min-w-48 flex-col border py-1">
       {

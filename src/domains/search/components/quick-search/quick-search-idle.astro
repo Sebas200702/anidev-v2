@@ -10,6 +10,7 @@
  */
 import { IconClockHour4, IconTrendingUp } from '@tabler/icons-react'
 import QuickSearchIllustration from './quick-search-illustration.astro'
+import { Icon } from '@components/icon'
 ---
 
 <section
@@ -31,7 +32,7 @@ import QuickSearchIllustration from './quick-search-illustration.astro'
     class="flex w-full max-w-2xl flex-col items-center gap-3"
   >
     <h2 class="plate-label flex items-center gap-2">
-      <IconTrendingUp aria-hidden="true" className="size-3.5" strokeWidth={1.5} />
+      <Icon icon={IconTrendingUp} aria-hidden="true" class="size-3.5" strokeWidth={1.5} />
       Trending searches
     </h2>
     <ul data-qs-trending-list class="flex flex-wrap justify-center gap-2"></ul>

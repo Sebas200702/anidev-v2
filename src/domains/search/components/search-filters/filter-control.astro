@@ -24,6 +24,7 @@ const fieldClass =
   'border-border-strong bg-surface text-neutral-200 focus-visible:outline-focus h-8.5 w-full rounded-editorial border px-2.5 text-13 focus-visible:outline-2'
 const hasRelevance = options.some(({ value }) => value === 'relevance')
 const [toggle] = options
+import { Icon } from '@components/icon'
 ---
 
 {
@@ -35,7 +36,7 @@ const [toggle] = options
           <option value={option.value} selected={option.isChecked}>{option.label}</option>
         ))}
       </select>
-      <IconChevronDown aria-hidden="true" className="pointer-events-none absolute top-1/2 right-2.5 size-3.5 -translate-y-1/2 text-neutral-300" />
+      <Icon icon={IconChevronDown} aria-hidden="true" class="pointer-events-none absolute top-1/2 right-2.5 size-3.5 -translate-y-1/2 text-neutral-300" />
     </div>
   )
 }

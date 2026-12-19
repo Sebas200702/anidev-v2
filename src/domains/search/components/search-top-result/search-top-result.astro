@@ -15,7 +15,7 @@
 import Picture from '@components/picture/picture.astro'
 import { getFactIcon } from './fact-icons'
 import { StatusChip } from '@components/status-chip'
-import { toLargeMediaUrl, toLqipUrl } from '@utils/media-variant'
+import { mediaWidthsUpTo, toLargeMediaUrl, toLqipUrl } from '@utils/media-variant'
 import { IconArrowRight, IconStarFilled } from '@tabler/icons-react'
 import TopResultContext from './top-result-context.astro'
 import TopResultMedia from './top-result-media.astro'
@@ -28,6 +28,7 @@ interface Props {
 const { view } = Astro.props as Props
 const [primary, ...secondary] = view.actions
 const eyebrow = 'font-label text-10 tracking-[0.16em] uppercase'
+import { Icon } from '@components/icon'
 ---
 
 <div class="@container">
@@ -43,6 +44,8 @@ const eyebrow = 'font-label text-10 tracking-[0.16em] uppercase'
           imageUrl={toLargeMediaUrl(view.backdropUrl)}
           smallImageUrl={toLqipUrl(view.backdropUrl)}
           alt=""
+          sizes="320px"
+          widths={mediaWidthsUpTo(320)}
           imageStyles="size-full [&_img]:object-[center_25%]"
         />
       </div>
@@ -92,7 +95,7 @@ const eyebrow = 'font-label text-10 tracking-[0.16em] uppercase'
             return (
             <div class="min-w-0">
               <dt class:list={[eyebrow, 'text-on-surface-subtle flex items-center gap-1.5']}>
-                {FactIcon && <FactIcon aria-hidden="true" className="text-editorial-ink size-3.5 shrink-0" strokeWidth={1.75} />}
+                {FactIcon && <Icon icon={FactIcon} aria-hidden="true" class="text-editorial-ink size-3.5 shrink-0" strokeWidth={1.75} />}
                 {label}
               </dt>
               <dd class="font-heading text-on-surface truncate text-sm font-semibold">{value}</dd>
@@ -122,7 +125,7 @@ const eyebrow = 'font-label text-10 tracking-[0.16em] uppercase'
         view.metric && (
           <>
             <span class="font-heading text-on-surface flex items-center gap-1.5 text-3xl leading-none font-bold drop-shadow-md @3xl:text-4xl">
-              {view.metric.isScore && <IconStarFilled className="text-editorial-ink size-6" aria-hidden="true" />}
+              {view.metric.isScore && <Icon icon={IconStarFilled} class="text-editorial-ink size-6" aria-hidden="true" />}
               {view.metric.value}
             </span>
             {view.metric.label && <span class:list={[eyebrow, 'text-editorial-ink']}>{view.metric.label}</span>}
@@ -141,7 +144,7 @@ const eyebrow = 'font-label text-10 tracking-[0.16em] uppercase'
       {secondary.map(({ label, href }) => (
         <a href={href} class="button-secondary h-10 justify-between! py-0! pr-3.5! pl-4! text-11! font-bold tracking-[0.16em]!">
           {label}
-          <IconArrowRight aria-hidden="true" className="text-editorial-ink size-3.5" />
+          <Icon icon={IconArrowRight} aria-hidden="true" class="text-editorial-ink size-3.5" />
         </a>
       ))}
     </div>

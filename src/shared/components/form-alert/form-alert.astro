@@ -14,6 +14,7 @@ interface Props {
 }
 
 const { message } = Astro.props
+import { Icon } from '@components/icon'
 ---
 
 <div role="alert" class="contents">
@@ -21,7 +22,7 @@ const { message } = Astro.props
     class="border-danger bg-danger/15 rounded-editorial flex items-center gap-3 border-2 px-3.5 py-3 text-15 leading-snug [[hidden]]:hidden"
     hidden={!message}
   >
-    <IconAlertTriangle aria-hidden="true" className="size-5 shrink-0" />
+    <Icon icon={IconAlertTriangle} aria-hidden="true" class="size-5 shrink-0" />
     <span data-form-error>{message}</span>
   </p>
 </div>

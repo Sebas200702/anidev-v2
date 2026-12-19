@@ -17,6 +17,7 @@ interface Props {
 }
 
 const { malId, oldest } = Astro.props as Props
+import { Icon } from '@components/icon'
 ---
 
 <div
@@ -38,7 +39,7 @@ const { malId, oldest } = Astro.props as Props
     data-manga-resume-continue
     class="button-primary px-3 py-1.5 text-11"
   >
-    <IconBook2 className="size-4" strokeWidth={2} aria-hidden="true" />
+    <Icon icon={IconBook2} class="size-4" strokeWidth={2} aria-hidden="true" />
     Continue
   </a>
   {

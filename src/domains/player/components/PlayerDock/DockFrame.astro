@@ -35,6 +35,7 @@ interface Props {
 
 const { item, previousHref, next, upcoming } = Astro.props as Props
 const isManga = item.kind === 'manga'
+import { Icon } from '@components/icon'
 ---
 
 <div
@@ -76,7 +77,7 @@ const isManga = item.kind === 'manga'
       data-player-dock-play
       class="font-label focus-visible:outline-focus inline-flex h-9 cursor-pointer items-center gap-2 rounded-editorial border-2 border-neutral-50 bg-neutral-50 px-4 text-11 tracking-[0.16em] text-surface uppercase shadow-hard-sm focus-visible:outline-2 focus-visible:outline-offset-2"
     >
-      <IconPlayerPlayFilled aria-hidden="true" className="size-4" />
+      <Icon icon={IconPlayerPlayFilled} aria-hidden="true" class="size-4" />
       Play
     </button>
   </div>

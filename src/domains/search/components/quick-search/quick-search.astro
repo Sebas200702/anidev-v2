@@ -25,6 +25,7 @@ import QuickSearchIdle from './quick-search-idle.astro'
 import { NoResultsIllustration } from '@components/no-results-illustration'
 import QuickSearchPreview from './quick-search-preview.astro'
 import QuickSearchTabs from './quick-search-tabs.astro'
+import { Icon } from '@components/icon'
 ---
 
 <Modal
@@ -37,7 +38,7 @@ import QuickSearchTabs from './quick-search-tabs.astro'
     class="bg-surface-raised border-border-strong shadow-hard flex h-full flex-col sm:rounded-editorial sm:border-2"
   >
     <div class="border-border has-focus-visible:outline-focus relative flex items-center gap-3.5 border-b px-5 py-4 has-focus-visible:outline-2 has-focus-visible:-outline-offset-2">
-      <IconSearch className="text-focus size-5.5 shrink-0" aria-hidden="true" strokeWidth={1.5} />
+      <Icon icon={IconSearch} class="text-focus size-5.5 shrink-0" aria-hidden="true" strokeWidth={1.5} />
       <label for="quick-search-input" class="sr-only">Search</label>
       <input
         id="quick-search-input"
@@ -61,7 +62,7 @@ import QuickSearchTabs from './quick-search-tabs.astro'
         aria-label="Close search"
         class="text-on-surface-muted hover:text-on-surface focus-visible:outline-focus -mr-1 grid size-11 place-items-center focus-visible:outline-2 focus-visible:outline-offset-2 sm:hidden"
       >
-        <IconX className="size-5" aria-hidden="true" />
+        <Icon icon={IconX} class="size-5" aria-hidden="true" />
       </button>
       <LoadingBar isAbsolute data-qs-loader />
     </div>

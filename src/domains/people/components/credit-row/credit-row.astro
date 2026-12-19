@@ -27,6 +27,7 @@ interface Props {
 
 const { credit } = Astro.props as Props
 const positions = splitPositions(credit.positions)
+import { Icon } from '@components/icon'
 ---
 
 <li class="border-border min-w-0 border-b">
@@ -60,7 +61,7 @@ const positions = splitPositions(credit.positions)
       {credit.year ? <span>{credit.year}</span> : null}
       {credit.score ? (
         <span class="flex items-center gap-1">
-          <IconStarFilled aria-hidden="true" className="text-warning size-3" />
+          <Icon icon={IconStarFilled} aria-hidden="true" class="text-warning size-3" />
           {credit.score.toFixed(2)}
         </span>
       ) : null}

@@ -8,6 +8,7 @@ import { FOCUS } from './constants'
 import type { OptionsProps as Props } from './types'
 
 const { name, options, isSignedIn = false } = Astro.props
+import { Icon } from '@components/icon'
 ---
 
 <div
@@ -31,7 +32,7 @@ const { name, options, isSignedIn = false } = Astro.props
           data-locked-option={account === true && !isSignedIn ? '' : undefined}
           class="sr-only"
         />
-        {OptionIcon && <OptionIcon aria-hidden="true" className="size-4.5 shrink-0 max-sm:hidden" />}
+        {OptionIcon && <Icon icon={OptionIcon} aria-hidden="true" class="size-4.5 shrink-0 max-sm:hidden" />}
         {label}
       </label>
     ))

@@ -29,6 +29,7 @@ const { kind, label, clearHref } = group
 const isList = kind === 'checks' || kind === 'radio'
 const headingId = `filter-${group.name}`
 const GroupIcon = FILTER_GROUP_ICONS[group.name]
+import { Icon } from '@components/icon'
 ---
 
 <div role="group" aria-labelledby={headingId} class="relative border-b border-neutral-900/70 last:border-b-0">
@@ -42,10 +43,10 @@ const GroupIcon = FILTER_GROUP_ICONS[group.name]
   <details open data-filter-group={group.name} class="group/fg">
   <summary class="focus-visible:outline-focus flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3.5 select-none focus-visible:-outline-offset-2 focus-visible:outline-2 [&::-webkit-details-marker]:hidden">
     <span id={headingId} class="font-label flex items-center gap-2 text-11 tracking-[0.2em] text-neutral-400 uppercase group-hover/fg:text-neutral-200">
-      {GroupIcon && <GroupIcon aria-hidden="true" className="text-editorial-ink size-3.5 shrink-0" strokeWidth={1.75} />}
+      {GroupIcon && <Icon icon={GroupIcon} aria-hidden="true" class="text-editorial-ink size-3.5 shrink-0" strokeWidth={1.75} />}
       {label}
     </span>
-    <IconChevronDown aria-hidden="true" className="size-4 text-neutral-500 transition-transform group-open/fg:rotate-180 motion-reduce:transition-none" />
+    <Icon icon={IconChevronDown} aria-hidden="true" class="size-4 text-neutral-500 transition-transform group-open/fg:rotate-180 motion-reduce:transition-none" />
   </summary>
   <div class="flex flex-col gap-2.5 px-4 pb-3.5">
   {isList && <FilterOptions group={group} formId={formId} />}
@@ -64,7 +65,7 @@ const GroupIcon = FILTER_GROUP_ICONS[group.name]
             <a href={link.href} aria-label={`Remove ${link.label}`} class="border-brand-700 bg-brand-950 hover:border-brand-300 focus-visible:outline-focus inline-flex h-7.5 items-center gap-2 rounded-editorial border pr-1.5 pl-2.5 text-xs text-neutral-200 focus-visible:outline-2">
               <em class="font-label text-editorial-ink text-10 tracking-[0.14em] not-italic uppercase">{label}</em>
               {link.label}
-              <IconX aria-hidden="true" className="text-editorial-ink size-3" />
+              <Icon icon={IconX} aria-hidden="true" class="text-editorial-ink size-3" />
             </a>
           </li>
         ))}

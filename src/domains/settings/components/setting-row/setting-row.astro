@@ -29,6 +29,7 @@ const { path, label, hint, icon: RowIcon, control, fallback, needs, account } = 
 const isLocked = account === true && !isSignedIn
 const name = `${path}-${label}`.toLowerCase().replace(/[^a-z]+/g, '-')
 const isList = control.kind === 'list' || control.kind === 'order'
+import { Icon } from '@components/icon'
 ---
 
 <div
@@ -44,7 +45,7 @@ const isList = control.kind === 'list' || control.kind === 'order'
   ]}
 >
   <div class:list={['flex min-w-0 items-start gap-3.5', !isList && 'flex-1 basis-64']}>
-    <RowIcon aria-hidden="true" className="text-on-surface-muted mt-0.5 size-5.5 shrink-0" />
+    <Icon icon={RowIcon} aria-hidden="true" class="text-on-surface-muted mt-0.5 size-5.5 shrink-0" />
     <div class="min-w-0">
       <p class="flex items-center gap-2 font-semibold">
         <span id={`${name}-label`}>{label}</span>
@@ -74,7 +75,7 @@ const isList = control.kind === 'list' || control.kind === 'order'
   {
     isLocked && (
       <span class="text-on-surface-muted flex min-h-11 items-center gap-2 text-sm font-semibold">
-        <IconLock aria-hidden="true" className="size-4.5" />
+        <Icon icon={IconLock} aria-hidden="true" class="size-4.5" />
         Needs an account
       </span>
     )

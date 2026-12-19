@@ -9,7 +9,7 @@
  * magazines) shows its name as a wordmark instead.
  */
 import Picture from '@components/picture/picture.astro'
-import { toLargeMediaUrl, toLqipUrl } from '@utils/media-variant'
+import { mediaWidthsUpTo, toLargeMediaUrl, toLqipUrl } from '@utils/media-variant'
 import type { TopResultView } from './types'
 
 interface Props {
@@ -41,6 +41,8 @@ const wordmark = title.length > 8 ? title.slice(0, 8) : title
         smallImageUrl={toLqipUrl(imageUrl)}
         alt=""
         fit={shape === 'round' ? 'portrait-crop' : undefined}
+        sizes="(min-width: 48rem) 160px, 96px"
+        widths={mediaWidthsUpTo(320)}
         imageStyles={shape === 'logo' ? 'size-full [&_img]:object-contain' : 'size-full object-cover object-top'}
       />
     </span>

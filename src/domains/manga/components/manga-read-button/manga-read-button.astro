@@ -49,6 +49,7 @@ const index = state.chapters.map(({ id, number, pageCount }) => [
 ])
 const href = read.kind === 'ready' ? read.href : chaptersHref
 const label = read.kind === 'ready' ? read.label : 'Start reading'
+import { Icon } from '@components/icon'
 ---
 
 <div
@@ -69,7 +70,7 @@ const label = read.kind === 'ready' ? read.label : 'Start reading'
           aria-describedby="manga-read-empty"
           class="button-primary justify-center opacity-60"
         >
-          <IconBook2 className="size-5" strokeWidth={2} aria-hidden="true" />
+          <Icon icon={IconBook2} class="size-5" strokeWidth={2} aria-hidden="true" />
           <span>No chapters yet</span>
         </button>
         <p id="manga-read-empty" class="sr-only">
@@ -88,8 +89,8 @@ const label = read.kind === 'ready' ? read.label : 'Start reading'
           }
           class="button-primary justify-center"
         >
-          <IconBook2
-            className="size-5"
+          <Icon icon={IconBook2}
+            class="size-5"
             strokeWidth={2}
             aria-hidden="true"
             data-manga-read-icon

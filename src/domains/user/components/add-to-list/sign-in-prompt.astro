@@ -22,6 +22,7 @@ const signInHref = buildAuthHref(
   '/login',
   `${Astro.url.pathname}${Astro.url.search}`
 )
+import { Icon } from '@components/icon'
 ---
 
 {
@@ -32,7 +33,7 @@ const signInHref = buildAuthHref(
       aria-label={`${SUBMIT_LABELS.add} (sign in first)`}
       data-sign-in-link
     >
-      <IconPlaylistAdd aria-hidden="true" className="size-[18px] shrink-0" />
+      <Icon icon={IconPlaylistAdd} aria-hidden="true" class="size-[18px] shrink-0" />
       List
     </a>
   ) : (
@@ -42,7 +43,7 @@ const signInHref = buildAuthHref(
         class="button-secondary min-h-11.5 justify-center self-stretch md:self-start"
         data-sign-in-link
       >
-        <IconPlus aria-hidden="true" className="size-4 shrink-0" strokeWidth={2.5} />
+        <Icon icon={IconPlus} aria-hidden="true" class="size-4 shrink-0" strokeWidth={2.5} />
         {SUBMIT_LABELS.add}
         <span class="sr-only">(sign in first)</span>
       </a>

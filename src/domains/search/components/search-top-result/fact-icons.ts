@@ -3,9 +3,9 @@
  *
  * @module domains/search/components/search-top-result/fact-icons
  */
-import type { Icon } from '@tabler/icons-react'
+import type { TablerIcon } from '@tabler/icons-react'
 import { FACT_ICONS } from './constants'
 
 /** The icon of a fact label, if it has one. */
-export const getFactIcon = (label: string): Icon | undefined =>
+export const getFactIcon = (label: string): TablerIcon | undefined =>
   FACT_ICONS[label]

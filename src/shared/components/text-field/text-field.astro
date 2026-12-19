@@ -96,7 +96,7 @@ const errorId = `${id}-error`
   </div>
   <slot />
   <p class="text-on-surface hidden items-center gap-2 text-sm group-data-[state=error]/field:flex">
-    <IconAlertTriangle aria-hidden="true" className="text-danger size-4 shrink-0" />
+    <Icon icon={IconAlertTriangle} aria-hidden="true" class="text-danger size-4 shrink-0" />
     <span id={errorId} data-field-error>{error}</span>
   </p>
 </div>

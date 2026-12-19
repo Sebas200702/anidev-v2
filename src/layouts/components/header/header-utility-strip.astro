@@ -27,6 +27,7 @@ const season = getAnimeSeason(now)
 const SeasonIcon = SEASON_ICONS[season.name]
 const weeks = Array.from({ length: season.totalWeeks }, (_, index) => index + 1)
 const ICON = 'text-on-surface-subtle size-3.5'
+import { Icon } from '@components/icon'
 ---
 
 <div
@@ -34,11 +35,11 @@ const ICON = 'text-on-surface-subtle size-3.5'
 >
   <p class="flex min-w-0 items-center gap-3.5 overflow-hidden">
     <span class="text-on-surface inline-flex items-center gap-1.5">
-      <IconCalendar className={ICON} aria-hidden="true" />
+      <Icon icon={IconCalendar} class={ICON} aria-hidden="true" />
       {issueDate}
     </span>
     <span class="inline-flex items-center gap-1.5 lg:hidden">
-      <SeasonIcon className={ICON} aria-hidden="true" />
+      <Icon icon={SeasonIcon} class={ICON} aria-hidden="true" />
       {season.name}
     </span>
   </p>
@@ -47,7 +48,7 @@ const ICON = 'text-on-surface-subtle size-3.5'
     class="hidden items-center gap-3 uppercase before:h-px before:w-5 before:bg-border-strong after:h-px after:w-5 after:bg-border-strong lg:flex"
   >
     <span class="text-on-surface inline-flex items-center gap-1.5">
-      <SeasonIcon className={ICON} aria-hidden="true" />
+      <Icon icon={SeasonIcon} class={ICON} aria-hidden="true" />
       {season.name}
       {season.year}
     </span>
@@ -82,12 +83,12 @@ const ICON = 'text-on-surface-subtle size-3.5'
       Active
     </span>
     <span class="hidden items-center gap-1.5 md:inline-flex">
-      <IconTag className={ICON} aria-hidden="true" />
+      <Icon icon={IconTag} class={ICON} aria-hidden="true" />
       V{APP_VERSION}
     </span>
     <span class="bg-border hidden h-3 w-px md:block"></span>
     <span class="hidden items-center gap-1.5 md:inline-flex">
-      <IconLanguage className={ICON} aria-hidden="true" />
+      <Icon icon={IconLanguage} class={ICON} aria-hidden="true" />
       <span class="sr-only">Language</span>
       <ul class="flex items-center gap-0.5">
         {

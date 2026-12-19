@@ -32,13 +32,14 @@ interface Props {
 const { positions } = Astro.props as Props
 const max = Math.max(0, ...positions.map(({ count }) => count))
 const total = positions.reduce((sum, { count }) => sum + count, 0)
+import { Icon } from '@components/icon'
 ---
 
 {
   positions.length > 0 && (
     <ol class="flex flex-col">
       {positions.map(({ name, count, href }, index) => {
-        const Icon = getPositionIcon(name)
+        const Glyph = getPositionIcon(name)
         const isAccent = count === max
         const Row = href ? 'a' : 'div'
         const share = getPositionShare(count, total)
@@ -53,10 +54,10 @@ const total = positions.reduce((sum, { count }) => sum + count, 0)
                 'group focus-visible:outline-focus hover:bg-surface-raised/60 grid grid-cols-[1.25rem_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1.5 px-1 py-3 transition-colors duration-150 outline-none focus-visible:outline-2 focus-visible:-outline-offset-2',
               ]}
             >
-              <Icon
+              <Icon icon={Glyph}
                 aria-hidden="true"
                 strokeWidth={1.75}
-                className={`row-span-2 size-5 ${isAccent ? 'text-brand-300' : 'text-on-surface-subtle'}`}
+                class={`row-span-2 size-5 ${isAccent ? 'text-brand-300' : 'text-on-surface-subtle'}`}
               />
               <span class="font-label text-on-surface-muted group-hover:text-on-surface text-xs tracking-[0.12em] [overflow-wrap:anywhere] break-words uppercase">
                 {name}

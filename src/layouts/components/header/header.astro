@@ -30,6 +30,7 @@ const { pathname } = Astro.url
 // A guest (anonymous) session gets the visitor menu.
 const user = isRealUser(Astro.locals.user) ? Astro.locals.user : null
 const currentPath = pathname + Astro.url.search
+import { Icon } from '@components/icon'
 ---
 
 <script>
@@ -111,7 +112,7 @@ const currentPath = pathname + Astro.url.search
         title="Search (/)"
         class="button-tertiary p-2!"
       >
-        <IconSearch className="size-4" aria-hidden="true" />
+        <Icon icon={IconSearch} class="size-4" aria-hidden="true" />
       </button>
       <div class="bg-border hidden h-6 w-px md:block"></div>
       <div data-auth-slot class="contents">

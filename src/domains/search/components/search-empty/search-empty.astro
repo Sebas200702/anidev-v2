@@ -21,6 +21,7 @@ interface Props {
 
 const { state, filterCount } = Astro.props as Props
 const { title, text, actions } = buildEmptyView(state, filterCount)
+import { Icon } from '@components/icon'
 ---
 
 <div
@@ -46,7 +47,7 @@ const { title, text, actions } = buildEmptyView(state, filterCount)
             ]}
           >
             {label}
-            <IconArrowRight aria-hidden="true" className="size-3.5" />
+            <Icon icon={IconArrowRight} aria-hidden="true" class="size-3.5" />
           </a>
         ))}
       </div>

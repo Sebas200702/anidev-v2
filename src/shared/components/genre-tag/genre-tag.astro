@@ -18,7 +18,8 @@ import { getGenreHref, getGenreIcon } from './helpers'
 import type { GenreTagProps } from './types'
 
 const { name, href } = Astro.props as GenreTagProps
-const Icon = getGenreIcon(name)
+const Glyph = getGenreIcon(name)
+import { Icon } from '@components/icon'
 ---
 
 <a
@@ -29,13 +30,13 @@ const Icon = getGenreIcon(name)
     aria-hidden="true"
     class="bg-brand-950 border-brand-900 text-editorial-ink group-hover/genre:bg-editorial-accent group-hover/genre:text-on-brand rounded-editorial grid size-8 shrink-0 place-items-center border transition-colors duration-200"
   >
-    <Icon className="size-4" strokeWidth={1.75} />
+    <Icon icon={Glyph} class="size-4" strokeWidth={1.75} />
   </span>
   <span class="font-label text-on-surface line-clamp-2 min-w-0 flex-1 text-11 leading-tight tracking-[0.1em] uppercase">
     {name}
   </span>
-  <IconArrowUpRight
+  <Icon icon={IconArrowUpRight}
     aria-hidden="true"
-    className="text-focus size-3.5 shrink-0 opacity-0 transition-opacity duration-200 group-hover/genre:opacity-100 group-focus-visible/genre:opacity-100"
+    class="text-focus size-3.5 shrink-0 opacity-0 transition-opacity duration-200 group-hover/genre:opacity-100 group-focus-visible/genre:opacity-100"
   />
 </a>

@@ -12,6 +12,7 @@ interface Props {
 
 const { name } = Astro.props
 const MARK = 'absolute top-1.5 size-4 transition-opacity'
+import { Icon } from '@components/icon'
 ---
 
 <label class="grid min-h-11 cursor-pointer place-items-center has-disabled:cursor-not-allowed">
@@ -26,7 +27,7 @@ const MARK = 'absolute top-1.5 size-4 transition-opacity'
     aria-hidden="true"
     class="group/track peer-focus-visible:outline-focus bg-surface-raised border-border-strong text-on-surface-muted before:bg-border-strong peer-checked:bg-brand-700 peer-checked:border-brand-300 peer-checked:text-brand-700 peer-checked:before:bg-on-brand rounded-editorial relative block h-8 w-15 border-2 transition-colors peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 before:absolute before:top-1 before:left-1 before:size-5 before:rounded-[1px] before:transition-[left,background-color] peer-checked:before:left-8"
   >
-    <IconX className={`${MARK} left-1.5 in-[input:checked+span]:opacity-0`} />
-    <IconCheck className={`${MARK} left-8.5 opacity-0 in-[input:checked+span]:opacity-100`} />
+    <Icon icon={IconX} class={`${MARK} left-1.5 in-[input:checked+span]:opacity-0`} />
+    <Icon icon={IconCheck} class={`${MARK} left-8.5 opacity-0 in-[input:checked+span]:opacity-100`} />
   </span>
 </label>

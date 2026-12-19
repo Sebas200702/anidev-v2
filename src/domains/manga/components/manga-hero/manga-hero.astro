@@ -20,6 +20,7 @@
  */
 import Picture from '@components/picture/picture.astro'
 import { QueueAddButton } from '@components/queue-add-button'
+import { mediaWidthsUpTo } from '@utils/media-variant'
 import { IconBook2, IconStarFilled } from '@tabler/icons-react'
 import type { MangaFullDetails } from '@manga/types'
 
@@ -39,6 +40,7 @@ const meta = [
 ].filter((item): item is string => Boolean(item))
 const score = details.score ? details.score.toFixed(2) : null
 const volumes = details.volumes ? `${details.volumes} volumes` : null
+import { Icon } from '@components/icon'
 ---
 
 <header class="relative">
@@ -68,6 +70,8 @@ const volumes = details.volumes ? `${details.volumes} volumes` : null
       smallImageUrl={details.smallImageUrl}
       imageStyles="w-[130px] shrink-0 rounded-lg border-2 border-border-strong bg-surface-raised shadow-hard md:w-[210px]"
       aspectRatio="2 / 3"
+      sizes="(min-width: 768px) 210px, 130px"
+      widths={mediaWidthsUpTo(480)}
       width={210}
       height={315}
       alt={details.altImageText}
@@ -102,8 +106,8 @@ const volumes = details.volumes ? `${details.volumes} volumes` : null
                 data-manga-read
                 class="button-primary justify-center"
               >
-                <IconBook2
-                  className="size-5"
+                <Icon icon={IconBook2}
+                  class="size-5"
                   strokeWidth={2}
                   aria-hidden="true"
                 />
@@ -131,9 +135,9 @@ const volumes = details.volumes ? `${details.volumes} volumes` : null
         <div class="border-border-strong bg-surface-raised shadow-hard-sm rounded-editorial flex shrink-0 flex-row items-center gap-3 border-2 px-3.5 py-2 md:flex-col md:items-end md:gap-1 md:self-end md:px-5 md:py-3">
           <p class="plate-label">Score</p>
           <p class="font-heading text-on-surface flex items-center gap-2 text-22 leading-none font-bold md:text-4xl">
-            <IconStarFilled
+            <Icon icon={IconStarFilled}
               aria-hidden="true"
-              className="text-warning size-6 shrink-0 md:size-7"
+              class="text-warning size-6 shrink-0 md:size-7"
             />
             {score}
           </p>

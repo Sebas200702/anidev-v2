@@ -26,17 +26,18 @@ interface Props {
 }
 
 const { queue, class: className } = Astro.props as Props
+import { Icon } from '@components/icon'
 ---
 
 <details data-add-to-menu class:list={['group/addto relative', className]}>
   <summary
     class="button-secondary min-h-11.5 w-full list-none justify-center group-open/addto:border-on-surface [&::-webkit-details-marker]:hidden"
   >
-    <IconPlus aria-hidden="true" className="size-4 shrink-0" strokeWidth={2.5} />
+    <Icon icon={IconPlus} aria-hidden="true" class="size-4 shrink-0" strokeWidth={2.5} />
     Add to
-    <IconChevronDown
+    <Icon icon={IconChevronDown}
       aria-hidden="true"
-      className="size-4 shrink-0 transition-transform group-open/addto:rotate-180 motion-reduce:transition-none"
+      class="size-4 shrink-0 transition-transform group-open/addto:rotate-180 motion-reduce:transition-none"
     />
   </summary>
   <div

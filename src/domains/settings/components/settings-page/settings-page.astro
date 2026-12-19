@@ -30,6 +30,7 @@ const { page, category, isIndex = false } = Astro.props
 const isSignedIn = Astro.props.isSignedIn && isRealUser(Astro.locals.user)
 const isLocked = page.needsAccount === true && !isSignedIn
 const registerHref = `/register?callbackURL=${encodeURIComponent(getSettingsHref(page.slug))}`
+import { Icon } from '@components/icon'
 ---
 
 <div
@@ -43,7 +44,7 @@ const registerHref = `/register?callbackURL=${encodeURIComponent(getSettingsHref
         <div data-hide-for-guest class="bg-surface-raised border-border-strong rounded-editorial mb-5 border-2 p-4">
           <p class="text-15">Saved only in this browser. If you clear its data, they go too.</p>
           <a href={registerHref} class="button-primary mt-3 min-h-11">
-            <IconUserPlus aria-hidden="true" className="size-4.5" />
+            <Icon icon={IconUserPlus} aria-hidden="true" class="size-4.5" />
             Create account
           </a>
         </div>
@@ -65,10 +66,10 @@ const registerHref = `/register?callbackURL=${encodeURIComponent(getSettingsHref
     {
       isLocked ? (
         <div class="border-border-strong rounded-editorial flex flex-col items-center gap-5 border-2 border-dashed px-6 py-14 text-center">
-          <IconLock aria-hidden="true" className="text-on-surface-muted size-9" />
+          <Icon icon={IconLock} aria-hidden="true" class="text-on-surface-muted size-9" />
           <p class="max-w-96 text-lg">This page appears with your account.</p>
           <a href={registerHref} class="button-primary min-h-11">
-            <IconUserPlus aria-hidden="true" className="size-4.5" />
+            <Icon icon={IconUserPlus} aria-hidden="true" class="size-4.5" />
             Create account
           </a>
         </div>
@@ -96,7 +97,7 @@ const registerHref = `/register?callbackURL=${encodeURIComponent(getSettingsHref
     data-settings-saved
     class="font-label bg-on-surface text-surface rounded-editorial shadow-hard pointer-events-none fixed bottom-[calc(var(--fab-bottom,1.5rem))] left-1/2 z-30 flex -translate-x-1/2 translate-y-40 items-center gap-2.5 px-5 py-3 text-sm font-semibold opacity-0 transition-[translate,opacity] duration-200 data-on:translate-y-0 data-on:opacity-100"
   >
-    <IconCheck aria-hidden="true" className="size-4.5" />
+    <Icon icon={IconCheck} aria-hidden="true" class="size-4.5" />
     <span data-settings-saved-text></span>
   </p>
 </div>
