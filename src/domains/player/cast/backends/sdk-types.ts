@@ -9,11 +9,22 @@
 
 type Listener<E> = (event: E) => void
 
+/** `chrome.cast.media.Media`: the media the receiver holds. */
+interface MediaSessionLike {
+  /** Why the receiver went idle; carries why it went idle. */
+  idleReason?: string | null
+  editTracksInfo(
+    request: unknown,
+    onSuccess: () => void,
+    onError: (error: unknown) => void
+  ): void
+}
+
 /** A live Cast session. */
 interface CastSessionLike {
   getCastDevice(): { friendlyName?: string }
   /** `chrome.cast.media.Media` of the loaded item; carries why it went idle. */
-  getMediaSession(): { idleReason?: string | null } | null
+  getMediaSession(): MediaSessionLike | null
   loadMedia(request: unknown): Promise<string | undefined>
   endSession(stopCasting: boolean): void
 }
@@ -57,7 +68,17 @@ interface Metadata {
   images?: unknown[]
 }
 
+/** `chrome.cast.media.Track`. */
+export interface TrackLike {
+  trackContentId?: string
+  trackContentType?: string
+  subtype?: string
+  name?: string
+  language?: string
+}
+
 interface MediaInfoLike {
+  tracks?: TrackLike[]
   streamType?: string
   metadata?: Metadata
   /** Container of HLS audio segments; the receiver assumes packed AAC. */
@@ -69,6 +90,7 @@ interface MediaInfoLike {
 interface LoadRequestLike {
   currentTime?: number
   autoplay?: boolean
+  activeTrackIds?: number[]
 }
 
 /** The two globals the SDK defines. */
@@ -91,6 +113,10 @@ export interface CastGlobals {
       Image: new (url: string) => unknown
       media: {
         StreamType: { BUFFERED: string }
+        TrackType: { TEXT: string }
+        TextTrackType: { SUBTITLES: string }
+        Track: new (trackId: number, type: string) => TrackLike
+        EditTracksInfoRequest: new (activeTrackIds: number[]) => unknown
         HlsSegmentFormat: { TS: string }
         HlsVideoSegmentFormat: { MPEG2_TS: string }
         GenericMediaMetadata: new () => Metadata

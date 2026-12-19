@@ -10,6 +10,8 @@ import type { CastBackend, CastControl, CastState } from '@player/cast/types'
 /** What the controller tells the engine decorator. */
 export type CastControllerEvent =
   | { type: 'time' | 'status' | 'ended' }
+  /** A page-driven session began and the receiver holds the media. */
+  | { type: 'start' }
   /** A page-driven session ended, where the receiver stopped. */
   | { type: 'end'; position: number; wasPlaying: boolean }
 

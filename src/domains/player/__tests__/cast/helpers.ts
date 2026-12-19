@@ -11,7 +11,12 @@ import type {
   RemoteSnapshot,
 } from '@player/cast/types'
 import { createCastController } from '@player/cast/controller'
-import type { CastTarget } from '@player/types'
+import type {
+  CastTarget,
+  EngineEvent,
+  EngineSnapshot,
+  MediaEngine,
+} from '@player/types'
 import { vi } from 'vitest'
 
 /** A backend whose hooks and `start` result the test controls. */
@@ -52,6 +57,7 @@ export const fakeControl = (snapshot: Partial<RemoteSnapshot> = {}) => {
       return () => listeners.delete(listener)
     },
     load: vi.fn().mockResolvedValue(undefined),
+    setTextTrack: vi.fn(),
     end: vi.fn(),
   }
   return {
@@ -77,3 +83,49 @@ export const targetOf = (patch: Partial<CastTarget> = {}): CastTarget => ({
 /** A controller that treats the current item as an episode. */
 export const makeController = (...backends: CastBackend[]) =>
   createCastController({ backends, getKind: () => 'episode' })
+
+/** A video engine whose cast target and events the test controls. */
+export const fakeEngine = () => {
+  const listeners = new Set<(event: EngineEvent) => void>()
+  const snapshot: EngineSnapshot = {
+    position: 5,
+    duration: 1400,
+    buffered: 60,
+    status: 'paused',
+  }
+  const engine = {
+    kind: 'episode',
+    capabilities: {
+      seek: true,
+      rate: true,
+      quality: true,
+      captions: true,
+      audioTracks: true,
+      pip: true,
+      cast: false,
+      crossfade: false,
+      temporal: true,
+    },
+    load: vi.fn().mockResolvedValue(undefined),
+    play: vi.fn().mockResolvedValue(undefined),
+    pause: vi.fn(),
+    seek: vi.fn(),
+    setVolume: vi.fn(),
+    setRate: vi.fn(),
+    getSnapshot: () => snapshot,
+    subscribe: (listener: (event: EngineEvent) => void) => {
+      listeners.add(listener)
+      return () => listeners.delete(listener)
+    },
+    castTarget: vi.fn(() => targetOf({ position: 42 })),
+    attach: vi.fn(),
+    destroy: vi.fn(),
+  } as unknown as MediaEngine
+  return {
+    engine,
+    emit: (event: EngineEvent) =>
+      listeners.forEach((l) => {
+        l(event)
+      }),
+  }
+}
