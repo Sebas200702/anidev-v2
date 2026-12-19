@@ -26,7 +26,8 @@ vi.mock('@streaming/services/source-health', () => ({
   recordSourceFailure,
   recordReportedFailure,
 }))
-vi.mock('@streaming/services/streaming', () => ({
+vi.mock('@streaming/services/streaming', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@streaming/services/streaming')>()),
   streamingService: { handleStreamRequest },
 }))
 
