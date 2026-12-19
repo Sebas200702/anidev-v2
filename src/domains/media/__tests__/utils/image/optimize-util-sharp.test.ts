@@ -25,7 +25,7 @@ import {
   normalizeOptimizeOptions,
   snapWidth,
   optimizeImageBuffer,
-  resolveEncoderQuality,
+  webpEncoderOptions,
 } from '@media/utils/image/optimize-util'
 
 let png: Buffer
@@ -56,9 +56,12 @@ describe('optimizeImageBuffer', () => {
     expect(meta.width).toBe(4)
   })
 
-  it('encodes to avif with the avif mime type', async () => {
-    const result = await optimizeImageBuffer(png, { format: 'avif' })
-    expect(result.mimeType).toBe('image/avif')
+  it('always encodes WebP, ignoring any other requested format', async () => {
+    const result = await optimizeImageBuffer(png, {
+      format: 'avif',
+    } as never)
+    expect(result.mimeType).toBe('image/webp')
+    expect((await sharp(result.buffer).metadata()).format).toBe('webp')
   })
 
   it('rejects buffers over the size limit', async () => {
@@ -84,13 +87,13 @@ describe('normalizeOptimizeOptions', () => {
       normalizeOptimizeOptions({
         width: 240,
         quality: 90,
-        format: 'avif',
+        format: 'webp',
         source: 'myanimelist',
       })
     ).toEqual({
       width: 240,
       quality: 90,
-      format: 'avif',
+      format: 'webp',
       source: 'myanimelist',
     })
   })
@@ -111,10 +114,34 @@ describe('snapWidth', () => {
   })
 })
 
-describe('AVIF quality scale', () => {
-  it('does not weigh more than the WebP at the same requested quality', async () => {
-    const width = 256
-    const height = 144
+describe('webpEncoderOptions', () => {
+  it('uses effort 5 for every width', () => {
+    expect(webpEncoderOptions(70, 320).effort).toBe(5)
+    expect(webpEncoderOptions(70, 1920).effort).toBe(5)
+    expect(webpEncoderOptions(70).effort).toBe(5)
+  })
+
+  it('keeps the requested quality for small outputs so chroma survives', () => {
+    expect(webpEncoderOptions(70, 320).quality).toBe(70)
+    expect(webpEncoderOptions(70, 480).quality).toBe(70)
+    expect(webpEncoderOptions(70, 16).quality).toBe(70)
+  })
+
+  it('lowers quality by 4 for large or unresized outputs', () => {
+    expect(webpEncoderOptions(70, 640).quality).toBe(66)
+    expect(webpEncoderOptions(75, 1920).quality).toBe(71)
+    expect(webpEncoderOptions(75).quality).toBe(71)
+  })
+
+  it('never goes below 1', () => {
+    expect(webpEncoderOptions(2, 1920).quality).toBe(1)
+  })
+})
+
+describe('optimizeImageBuffer encoder tuning', () => {
+  it('weighs no more than the previous effort-3 encode at the same quality', async () => {
+    const width = 512
+    const height = 288
     const raw = Buffer.alloc(width * height * 3)
     for (let i = 0; i < raw.length; i += 1) {
       raw[i] = (i * 37 + ((i / 3) % width) * 5 + Math.sin(i / 97) * 90) & 255
@@ -122,36 +149,12 @@ describe('AVIF quality scale', () => {
     const photo = await sharp(raw, { raw: { width, height, channels: 3 } })
       .png()
       .toBuffer()
+    const previous = await sharp(photo)
+      .webp({ quality: 70, effort: 3 })
+      .toBuffer()
 
-    const webp = await optimizeImageBuffer(photo, { quality: 75 })
-    const avif = await optimizeImageBuffer(photo, {
-      quality: 75,
-      format: 'avif',
-    })
+    const tuned = await optimizeImageBuffer(photo, { quality: 70 })
 
-    expect(avif.mimeType).toBe('image/avif')
-    expect(avif.buffer.length).toBeLessThanOrEqual(webp.buffer.length)
-  })
-})
-
-describe('resolveEncoderQuality', () => {
-  it('keeps WebP quality as requested', () => {
-    expect(resolveEncoderQuality('webp', 70, 320)).toBe(70)
-  })
-
-  it('lowers AVIF quality by 25 for large or unresized images', () => {
-    expect(resolveEncoderQuality('avif', 70, 1920)).toBe(45)
-    expect(resolveEncoderQuality('avif', 70, 640)).toBe(45)
-    expect(resolveEncoderQuality('avif', 70)).toBe(45)
-  })
-
-  it('keeps the requested quality for small AVIF so chroma survives', () => {
-    expect(resolveEncoderQuality('avif', 70, 320)).toBe(70)
-    expect(resolveEncoderQuality('avif', 70, 480)).toBe(70)
-    expect(resolveEncoderQuality('avif', 70, 160)).toBe(70)
-  })
-
-  it('never goes below 1', () => {
-    expect(resolveEncoderQuality('avif', 10, 1920)).toBe(1)
+    expect(tuned.buffer.length).toBeLessThanOrEqual(previous.length)
   })
 })

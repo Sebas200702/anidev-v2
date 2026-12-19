@@ -11,7 +11,7 @@
  */
 
 /** Supported output formats for optimized images. */
-export type ImageFormat = 'webp' | 'avif'
+export type ImageFormat = 'webp'
 
 /**
  * Known upstream image providers; reserved for future per-source tuning.

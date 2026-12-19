@@ -25,7 +25,7 @@ const path = {
 describe('buildKey', () => {
   it('builds a URL key with option defaults', () => {
     expect(buildKey('https://cdn/x.jpg', {})).toBe(
-      'optimized:url:https://cdn/x.jpg:wauto:qauto:fwebp:s'
+      'optimized:url:https://cdn/x.jpg:wauto:qauto:fwebp2:s'
     )
   })
 
@@ -34,15 +34,15 @@ describe('buildKey', () => {
       buildKey('https://cdn/x.jpg', {
         width: 400,
         quality: 80,
-        format: 'avif',
+        format: 'webp',
         source: 'myanimelist',
       })
-    ).toBe('optimized:url:https://cdn/x.jpg:w400:q80:favif2:smyanimelist')
+    ).toBe('optimized:url:https://cdn/x.jpg:w400:q80:fwebp2:smyanimelist')
   })
 
   it('builds a semantic-path key', () => {
     expect(buildKey(path, { width: 300 })).toBe(
-      'optimized:anime:5114:poster:large:2:w300:qauto:fwebp:s'
+      'optimized:anime:5114:poster:large:2:w300:qauto:fwebp2:s'
     )
   })
 
@@ -50,10 +50,10 @@ describe('buildKey', () => {
     const logo = { ...path, mediaType: MediaType.CLEARLOGO }
     const backdrop = { ...path, mediaType: MediaType.BACKGROUND }
     expect(buildKey(logo, { width: 300 })).toBe(
-      'optimized:anime:5114:clearlogo:large:2:w300:qauto:fwebp:s:readable1'
+      'optimized:anime:5114:clearlogo:large:2:w300:qauto:fwebp2:s:readable1'
     )
     expect(buildKey(backdrop, { width: 300 })).toBe(
-      'optimized:anime:5114:background:large:2:w300:qauto:fwebp:s:largest1'
+      'optimized:anime:5114:background:large:2:w300:qauto:fwebp2:s:largest1'
     )
   })
 
@@ -73,19 +73,19 @@ describe('buildKey', () => {
     const backdrop = { ...path, mediaType: MediaType.BACKGROUND, mediaId: 1 }
 
     expect(buildKey(preferredLogo, { width: 300, surface: 'light' })).toBe(
-      'optimized:anime:5114:clearlogo:large:1:w300:qauto:fwebp:s:readable1:on-light'
+      'optimized:anime:5114:clearlogo:large:1:w300:qauto:fwebp2:s:readable1:on-light'
     )
     expect(buildKey(explicitFirstLogo, { width: 300, surface: 'light' })).toBe(
-      'optimized:anime:5114:clearlogo:large:1:w300:qauto:fwebp:s:readable1:on-light'
+      'optimized:anime:5114:clearlogo:large:1:w300:qauto:fwebp2:s:readable1:on-light'
     )
     expect(buildKey(secondLogo, { width: 300, surface: 'light' })).toBe(
-      'optimized:anime:5114:clearlogo:large:2:w300:qauto:fwebp:s:readable1'
+      'optimized:anime:5114:clearlogo:large:2:w300:qauto:fwebp2:s:readable1'
     )
     expect(buildKey(poster, { width: 300, surface: 'light' })).toBe(
-      'optimized:anime:5114:poster:large:1:w300:qauto:fwebp:s'
+      'optimized:anime:5114:poster:large:1:w300:qauto:fwebp2:s'
     )
     expect(buildKey(backdrop, { width: 300, surface: 'light' })).toBe(
-      'optimized:anime:5114:background:large:1:w300:qauto:fwebp:s:largest1'
+      'optimized:anime:5114:background:large:1:w300:qauto:fwebp2:s:largest1'
     )
   })
 })

@@ -3,7 +3,7 @@
  *
  * @module domains/media/utils/image/optimize-util
  * @remarks
- * Used by the media proxy pipeline to serve WebP/AVIF derivatives. Enforces hard limits before Sharp
+ * Used by the media proxy pipeline to serve WebP derivatives. Enforces hard limits before Sharp
  * decodes untrusted upstream images.
  *
  * @see {@link optimizeImageBuffer}
@@ -62,48 +62,48 @@ export class EmptyImageError extends Error {
 }
 
 /**
- * AVIF reaches the same visual quality as WebP at a much lower encoder
- * number (sharp defaults: AVIF 50, WebP 80). Without this offset a request
- * for `q=75` weighs ~70% more as AVIF than as WebP.
- */
-const AVIF_QUALITY_OFFSET = 25
-
-/**
- * Widest output (px) that skips {@link AVIF_QUALITY_OFFSET}.
+ * Widest output (px) that keeps the requested WebP quality.
  *
  * @remarks
- * At thumbnail sizes the offset quantizes away small chroma detail (eyes turn
- * brown, faces wash out) while saving only a few KB, so small AVIFs keep the
- * requested quality.
+ * Thumbnails and character posters lose chroma and contrast first when the
+ * quality drops, while saving only a few KB, so they are never lowered.
  */
-export const AVIF_FULL_QUALITY_MAX_WIDTH = 480
+export const WEBP_FULL_QUALITY_MAX_WIDTH = 480
+
+/** Quality points shaved off large (or unresized) outputs. */
+const WEBP_LARGE_QUALITY_OFFSET = 4
 
 /**
- * Maps the requested quality to the encoder number for a format and width.
- *
- * @param format - Output format
- * @param quality - Requested quality (WebP scale)
- * @param width - Requested output width, when resized
- * @returns Encoder quality, at least 1
+ * libwebp encoder effort. Measured on 23 real originals: effort 5 saves ~4%
+ * bytes at ~1.1x the CPU of effort 3 (effort 6 costs 2.3x for ~2% more).
  */
-export const resolveEncoderQuality = (
-  format: 'webp' | 'avif',
+const WEBP_EFFORT = 5
+
+/**
+ * Builds the sharp WebP encoder options for a requested quality and width.
+ *
+ * @param quality - Requested quality (1-100)
+ * @param width - Requested output width, when resized
+ * @returns Encoder options, quality at least 1
+ */
+export const webpEncoderOptions = (
   quality: number,
   width?: number
-): number => {
-  if (format !== 'avif') return quality
-  if (width && width > 0 && width <= AVIF_FULL_QUALITY_MAX_WIDTH) {
-    return Math.max(1, quality)
+): { quality: number; effort: number } => {
+  const isSmall = !!width && width > 0 && width <= WEBP_FULL_QUALITY_MAX_WIDTH
+  return {
+    quality: isSmall
+      ? Math.max(1, quality)
+      : Math.max(1, quality - WEBP_LARGE_QUALITY_OFFSET),
+    effort: WEBP_EFFORT,
   }
-  return Math.max(1, quality - AVIF_QUALITY_OFFSET)
 }
-
 /**
  * Resizes and re-encodes an image buffer using Sharp.
  *
  * @param buffer - Raw image bytes from fetch or disk
  * @param options - Optional `width`, `quality` (default 50), and `format` (default `'webp'`)
- * @returns Optimized buffer and resulting MIME type (`image/webp` or `image/avif`)
+ * @returns Optimized buffer and resulting MIME type (always `image/webp`)
  * @throws {EmptyImageError} When `buffer` is empty or missing
  * @throws {ImageTooLargeError} When `buffer.length` exceeds 10 MiB
  * @throws Sharp decode errors for corrupt images (propagated from Sharp)
@@ -126,7 +126,7 @@ export const resolveEncoderQuality = (
  */
 export const optimizeImageBuffer = async (
   buffer: Buffer,
-  { width, quality = 50, format = 'webp' }: OptimizeOptions = {}
+  { width, quality = 50 }: OptimizeOptions = {}
 ): Promise<{ buffer: Buffer; mimeType: string }> => {
   if (!buffer || buffer.length === 0) {
     throw new EmptyImageError()
@@ -153,16 +153,10 @@ export const optimizeImageBuffer = async (
       })
     }
 
-    const encoderQuality = resolveEncoderQuality(format, quality, width)
-
-    return sharpInstance
-      .toFormat(format, { quality: encoderQuality, effort: 3 })
-      .toBuffer()
+    return sharpInstance.webp(webpEncoderOptions(quality, width)).toBuffer()
   })
 
-  const mimeType = format === 'avif' ? 'image/avif' : 'image/webp'
-
-  return { buffer: optimizedBuffer, mimeType }
+  return { buffer: optimizedBuffer, mimeType: 'image/webp' }
 }
 
 /**

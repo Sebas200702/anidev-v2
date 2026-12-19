@@ -8,16 +8,15 @@ import type { OptimizeOptions } from '@media/utils/image/optimize-util'
 import type { SemanticMediaPath } from '@media/types/media-types'
 
 /**
+ * Format key segment. WebP carries a revision so bytes encoded with an older
+ * encoder tuning are recomputed instead of served from the disk cache.
+ */
+const formatTag = (format?: string): string => `${format ?? 'webp'}2`
+
+/**
  * Key tags of media types served through a variant pick, so images cached
  * before the pick (or a change to it) are recomputed.
  */
-/**
- * Format key segment. AVIF carries a revision so bytes encoded with an older
- * quality mapping are recomputed instead of served from the disk cache.
- */
-const formatTag = (format?: string): string =>
-  format === 'avif' ? 'avif2' : (format ?? 'webp')
-
 const PICK_TAGS: Readonly<Record<string, string>> = {
   [READABLE_LOGO.mediaType]: `:${READABLE_LOGO.cacheTag}`,
   [LARGEST_BACKDROP.mediaType]: `:${LARGEST_BACKDROP.cacheTag}`,
@@ -39,7 +38,7 @@ const PICK_TAGS: Readonly<Record<string, string>> = {
  *   { entityType: MediaEntity.ANIME, entityId: 5114, mediaType: MediaType.POSTER, mediaSize: MediaSize.LARGE },
  *   { width: 400, quality: 75, format: 'webp' }
  * )
- * // "optimized:anime:5114:poster:large:1:w400:q75:fwebp:s"
+ * // "optimized:anime:5114:poster:large:1:w400:q75:fwebp2:s"
  * ```
  */
 export const buildKey = (

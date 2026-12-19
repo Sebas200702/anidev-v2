@@ -150,26 +150,25 @@ describe('GET /media/[...path]', () => {
     expect(response.headers.get('Cache-Control')).toBe(
       'public, max-age=31536000, immutable'
     )
-    expect(response.headers.get('Vary')).toBe('Accept')
+    expect(response.headers.get('Vary')).toBeNull()
     expect(mediaServiceMock.optimizeMedia).toHaveBeenCalledWith(
       expect.objectContaining({ entityId: 5114 }),
-      expect.objectContaining({ format: 'webp' }),
+      expect.any(Object),
       expect.objectContaining({ onCacheMiss: expect.any(Function) })
     )
   })
 
-  it('negotiates AVIF when Accept includes image/avif and emits Vary: Accept', async () => {
+  it('serves WebP even when Accept includes image/avif, without Vary', async () => {
     mediaServiceMock.parsePath.mockReturnValue({
       entityType: 'anime',
       entityId: 5114,
       mediaType: 'poster',
       mediaSize: 'large',
     })
-    const slab = Buffer.from('xxAVIFDATAyy')
-    const slice = slab.subarray(2, 10)
+    const slab = Buffer.from('xxWEBPDATAyy')
     mediaServiceMock.optimizeMedia.mockResolvedValue({
-      buffer: slice,
-      mimeType: 'image/avif',
+      buffer: slab.subarray(2, 10),
+      mimeType: 'image/webp',
     })
 
     const response = await GET(
@@ -179,12 +178,12 @@ describe('GET /media/[...path]', () => {
     )
 
     expect(response.status).toBe(200)
-    expect(response.headers.get('Content-Type')).toBe('image/avif')
-    expect(response.headers.get('Vary')).toBe('Accept')
-    expect(await response.text()).toBe('AVIFDATA')
+    expect(response.headers.get('Content-Type')).toBe('image/webp')
+    expect(response.headers.get('Vary')).toBeNull()
+    expect(await response.text()).toBe('WEBPDATA')
     expect(mediaServiceMock.optimizeMedia).toHaveBeenCalledWith(
       expect.objectContaining({ entityId: 5114 }),
-      expect.objectContaining({ format: 'avif' }),
+      expect.not.objectContaining({ format: expect.anything() }),
       expect.objectContaining({ onCacheMiss: expect.any(Function) })
     )
   })
