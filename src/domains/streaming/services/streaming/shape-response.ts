@@ -12,6 +12,7 @@ import type {
 } from '@streaming/types/streaming-types'
 import { cacheControlFor } from './cache-control'
 import { readBoundedText } from './read-text'
+import { peekSegmentType } from './segment-type'
 import { shapeSpriteResponse, shapeStoryboardResponse } from './storyboard'
 
 /** Playlist MIME types (case-insensitive match on the upstream header). */
@@ -32,6 +33,9 @@ const readManifestText = (response: Response): Promise<string> =>
  * URLs are identical for every viewer inside one expiry window). Subtitle tracks are normalized to `text/vtt` — upstream serves the
  * WEBVTT payload as `.jpeg`. Everything else streams through with the Range
  * metadata mirrored from upstream (`206`, `Content-Range`, `Content-Length`).
+ * Segments whose upstream type is disguised (`image/*`, `text/*`,
+ * `application/octet-stream`) get their real container type from the first
+ * bytes (see `segment-type`); the body is streamed unchanged.
  *
  * @remarks Cache policy: only a full upstream `200` is publicly cacheable
  * (segments, keys, mp4 and subtitle tracks are immutable; playlists get a
@@ -83,10 +87,19 @@ export const shapeResponse = async (
 
   const contentRange = response.headers.get('content-range')
   const contentLength = response.headers.get('content-length')
-  return new Response(response.body, {
+  // Upstream CDNs disguise MPEG-TS as image/text; Shaka (Chromecast) trusts
+  // the type, so segments get the real container type from their bytes.
+  const segment =
+    kind === 'seg'
+      ? await peekSegmentType(response.body, mimeType, {
+          status: response.status,
+          contentRange,
+        })
+      : { mimeType, body: response.body }
+  return new Response(segment.body, {
     status: response.status,
     headers: {
-      'Content-Type': mimeType,
+      'Content-Type': segment.mimeType,
       'Accept-Ranges': 'bytes',
       'X-Content-Type-Options': 'nosniff',
       'Content-Disposition': 'inline',
