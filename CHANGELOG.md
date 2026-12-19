@@ -3,6 +3,12 @@
 Updated automatically on every release by `.github/workflows/deploy.yml`
 (`chore(release): vX.Y.Z` commit on `master`). Do not edit by hand.
 
+## [0.68.5](https://github.com/Sebas200702/anidev-v2/compare/v0.68.4...v0.68.5) (2026-12-19)
+
+### Bug Fixes
+
+- **streaming:** send the real media type for disguised HLS segments ([9da068a](https://github.com/Sebas200702/anidev-v2/commit/9da068acd9aeedeb80e1074ea25303d02d309289))
+
 ## [0.68.4](https://github.com/Sebas200702/anidev-v2/compare/v0.68.3...v0.68.4) (2026-12-19)
 
 ### Bug Fixes
