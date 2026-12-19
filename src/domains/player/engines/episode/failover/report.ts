@@ -15,10 +15,15 @@ export interface SignedSourceRef {
   sourceId: string
   expiry: string
   hmac: string
+  /**
+   * `full` for the edge-warm mp4 URL (`.../{hmac}/full`), whose hmac signs
+   * the variant too; absent for every other URL.
+   */
+  variant?: 'full'
 }
 
 const SIGNED_PATH =
-  /\/api\/stream\/(\d+\.[A-Za-z0-9_-]+\.(?:sub|dub))\/(\d+)\/([0-9a-f]{64})(?:\/|$)/
+  /\/api\/stream\/(\d+\.[A-Za-z0-9_-]+\.(?:sub|dub))\/(\d+)\/([0-9a-f]{64})(?:(\/full)(?=[?#]|$)|\/|[?#]|$)/
 
 /**
  * Extracts the signature parts from a signed stream URL.
@@ -29,8 +34,10 @@ const SIGNED_PATH =
 export const parseSignedSourceRef = (url: string): SignedSourceRef | null => {
   const match = SIGNED_PATH.exec(url)
   if (!match) return null
-  const [, sourceId = '', expiry = '', hmac = ''] = match
-  return { sourceId, expiry, hmac }
+  const [, sourceId = '', expiry = '', hmac = '', full] = match
+  return full
+    ? { sourceId, expiry, hmac, variant: 'full' }
+    : { sourceId, expiry, hmac }
 }
 
 /**
