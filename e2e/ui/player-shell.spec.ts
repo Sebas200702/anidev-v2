@@ -44,7 +44,11 @@ const markAudio = (page: Page) =>
 /** Client-side navigation to a showcase playground through the index. */
 const openPlayground = async (page: Page, slug: string) => {
   await page.getByRole('link', { name: /All components/ }).click()
-  await page.locator(`a[href*="component=${slug}"]`).first().click()
+  // The nav renders twice (phone menu, sticky rail); the rail is the visible one.
+  await page
+    .locator(`[data-nav-primary] a[href*="component=${slug}"]`)
+    .first()
+    .click()
   await expect(page).toHaveURL(new RegExp(`component=${slug}`))
 }
 

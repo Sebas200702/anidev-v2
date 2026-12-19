@@ -5,7 +5,25 @@
  * @module shared/errors/error-http-shared
  */
 import { BaseError } from '@shared/errors/base-error'
+import { ResponseValidationError } from '@shared/errors/response-validation-error'
 import type { HttpErrorBody } from '@shared/errors/http-error-types'
+
+/**
+ * Reduces schema issues to `{ path, message }` pairs.
+ *
+ * @remarks Received values are never copied: they may carry signed URLs.
+ *
+ * @internal
+ */
+const summarizeIssues = (
+  details: unknown
+): { path: string; message: string }[] =>
+  Array.isArray(details)
+    ? details.map((issue: { path?: unknown; message?: unknown }) => ({
+        path: Array.isArray(issue?.path) ? issue.path.join('.') : '',
+        message: String(issue?.message ?? ''),
+      }))
+    : []
 
 /**
  * Extracts the log-safe shape of an application error.
@@ -18,6 +36,15 @@ import type { HttpErrorBody } from '@shared/errors/http-error-types'
  * @internal
  */
 export const toLoggableError = (error: unknown) => {
+  if (error instanceof ResponseValidationError) {
+    return {
+      name: error.name,
+      code: error.code,
+      message: error.message,
+      issues: summarizeIssues(error.details),
+      stack: error.stack,
+    }
+  }
   if (error instanceof BaseError) {
     return {
       name: error.name,
