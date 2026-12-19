@@ -20,7 +20,7 @@ import {
   mapFilteredMediaAssets,
   mapIndexedMediaAsset,
 } from '@media/mappers/media-assets'
-import type { MediaSource } from '@media/mappers/media-assets/types'
+import type { MediaSource } from '@media/mappers/media-assets'
 import type { MediaAsset, MediaSize } from '@media/types/media-types'
 
 const asset = (

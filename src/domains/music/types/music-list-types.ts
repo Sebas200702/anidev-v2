@@ -3,12 +3,12 @@
  *
  * @module domains/music/types/music-list
  */
-import {
+import type {
   musicListFiltersParamsSchema,
   musicListFiltersSchema,
   musicListResponseSchema,
 } from '@music/schemas/music-list-schema'
-import { z } from 'zod'
+import type { z } from 'zod'
 
 /**
  * Normalized list filters used by repositories and cache keys.

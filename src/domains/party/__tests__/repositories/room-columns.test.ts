@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 
 vi.mock('@db/client', () => ({ db: {} }))
 
-import { PUBLIC_PARTY_ROOM_COLUMNS } from '@party/repositories/room/columns'
+import { PUBLIC_PARTY_ROOM_COLUMNS } from '@party/repositories/room'
 
 describe('PUBLIC_PARTY_ROOM_COLUMNS', () => {
   it('never exposes the password hash', () => {

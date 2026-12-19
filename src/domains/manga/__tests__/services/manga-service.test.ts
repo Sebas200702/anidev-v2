@@ -23,10 +23,10 @@ vi.mock('@manga/repositories/manga-list', async () =>
     }
   )
 )
-vi.mock('@manga/mappers/manga-mapper', async () =>
+vi.mock('@manga/mappers/manga/mapper', async () =>
   (await import('@manga/__tests__/helpers/manga-list-mocks')).mangaMapperMock()
 )
-import { mangaListService } from '@manga/services/manga-service'
+import { mangaListService } from '@manga/services/manga-list'
 
 describe('mangaListService', () => {
   beforeEach(() => {

@@ -4,7 +4,7 @@
  * @module domains/manga/services
  */
 
-export { mangaListService, mapMangaFilters } from './manga-service'
+export { mangaListService, mapMangaFilters } from './manga-list'
 export { mangaDetailsService } from './manga-detail'
 export { mangaFullService } from './manga-full'
 export { mangaPageService } from './manga-page'

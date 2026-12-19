@@ -1,7 +1,7 @@
 /**
  * Helpers for the optimize-media pipeline.
  *
- * @module domains/media/services/optimize-media/helpers
+ * @module domains/media/utils/media-candidates/util
  */
 import { InfraError } from '@shared/errors/app-error'
 import {

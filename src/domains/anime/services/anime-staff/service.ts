@@ -12,7 +12,7 @@ import { animeStaffRepository } from '@anime/repositories/anime-staff'
 import {
   assertAnimeExists,
   type AnimeKnownOptions,
-} from '@anime/services/anime-episodes/helpers'
+} from '@anime/utils/anime-known'
 
 /**
  * Coordinates repository access, mapping, and caching for anime staff lists.

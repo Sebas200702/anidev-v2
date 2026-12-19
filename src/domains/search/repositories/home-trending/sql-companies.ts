@@ -7,15 +7,11 @@
  * can name both an anime company and a manga magazine (see
  * `search-producers/titles.ts`), so each pick reads only its own titles.
  */
-import {
-  alias,
-  safeAnimeSql,
-  safeMangaSql,
-} from '@people/repositories/shared/sql'
+import { alias, safeAnimeSql, safeMangaSql } from '@people/repositories/shared'
 import { DEFAULT_PRODUCER_TITLE_TYPE } from '@producer/constants'
 import { SEARCH_PREVIEW_STUDIO_ROLE } from '@search/constants'
-import { displayTitleSql } from '@search/repositories/search-preview/helpers'
-import { isMagazineTitleSql } from '@search/repositories/search-producers/titles'
+import { displayTitleSql } from '@search/repositories/search-preview'
+import { isMagazineTitleSql } from '@search/repositories/search-producers'
 import { sql, type SQL } from 'drizzle-orm'
 import {
   HOME_TRENDING_COMPANY_TOP,

@@ -3,8 +3,8 @@
  *
  * @module domains/music/types/music-card
  */
-import { z } from 'zod'
-import {
+import type { z } from 'zod'
+import type {
   musicCardAnimeSchema,
   musicCardSchema,
   musicCardStreamSchema,

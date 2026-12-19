@@ -32,7 +32,7 @@ import {
   PLACEHOLDER_CACHE_CONTROL,
 } from '@media/constants'
 import { isStreamedMedia } from '@media/utils/image/media-path-guards'
-import { isStreamStart } from '@media/services/media-fetch/range'
+import { isStreamStart } from '@media/services/media-fetch'
 import {
   toRawMediaHeadResponse,
   toRawMediaResponse,

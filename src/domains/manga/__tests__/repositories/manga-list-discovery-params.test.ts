@@ -25,7 +25,7 @@ const { buildMangaListSort } = await import(
 const { buildMangaListConditions } = await import(
   '@manga/repositories/manga-list/filters'
 )
-const { mapMangaFilters } = await import('@manga/services/manga-service')
+const { mapMangaFilters } = await import('@manga/services/manga-list')
 const { mangaListRequestSchema } = await import('@manga/schemas')
 
 const orderSql = (filters: Parameters<typeof buildMangaListSort>[0]) =>

@@ -29,7 +29,7 @@ const cards = vi.hoisted(() => ({ loadTrackCards: vi.fn() }))
 vi.mock('@user/repositories/playlist', () => ({ playlistRepository: repo }))
 vi.mock('@music/repositories/music', () => ({ musicRepository: music }))
 vi.mock('@user/services/playlist/helpers', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@user/services/playlist/helpers')>()),
+  ...(await importOriginal<typeof import('@user/services/playlist')>()),
   loadTrackCards: cards.loadTrackCards,
 }))
 

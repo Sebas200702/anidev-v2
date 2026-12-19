@@ -7,6 +7,7 @@ export {
   getPendingNext,
   playPendingNext,
   schedulePendingNext,
+  setPendingNext,
   type PendingNext,
   subscribePendingNext,
 } from './pending'

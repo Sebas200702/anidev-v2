@@ -12,7 +12,7 @@ import {
   pageSql,
   PROVISIONAL_NAME_PATTERN,
   safeAnimeSql,
-} from '@people/repositories/shared/sql'
+} from '@people/repositories/shared'
 import type { PeoplePage, PersonVoiceRow } from '@people/types'
 import { sql, type SQL } from 'drizzle-orm'
 

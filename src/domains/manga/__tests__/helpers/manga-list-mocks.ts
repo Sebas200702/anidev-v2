@@ -10,7 +10,7 @@ export const createMangaListHandles = () => ({
   getCount: vi.fn(),
 })
 
-/** `@manga/mappers/manga-mapper` stub: every work maps to a recognizable card. */
+/** `@manga/mappers/manga/mapper` stub: every work maps to a recognizable card. */
 export const mangaMapperMock = () => ({
   mapMangaCard: (work: { malId: number }) => ({
     malId: work.malId,

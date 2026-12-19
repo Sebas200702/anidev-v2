@@ -4,7 +4,7 @@
  * @module domains/user/services/user-appearance/service
  */
 import { userAppearanceCache } from '@user/cache'
-import type { StoredAppearance } from '@user/cache/user-appearance/cache'
+import type { StoredAppearance } from '@user/cache/user-appearance'
 import { userRepository } from '@user/repositories/user'
 import { logger } from '@utils/logger-util'
 import { buildAppearanceCss, type ThemeMode } from '@utils/theme'

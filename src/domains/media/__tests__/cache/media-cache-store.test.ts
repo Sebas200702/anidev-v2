@@ -31,7 +31,7 @@ vi.mock('@media/cache/media-cache/disk-store', () => ({
 }))
 
 const { readCachedMedia, writeCachedMedia, readRawMeta, writeRawMeta } =
-  await import('@media/cache/media-cache/store')
+  await import('@media/cache/media-cache')
 const { mediaCache } = await import('@media/cache/media-cache')
 
 const path = {

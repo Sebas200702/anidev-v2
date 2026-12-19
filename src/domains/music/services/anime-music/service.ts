@@ -10,7 +10,7 @@ import { animeMusicRepository } from '@music/repositories/anime-music'
 import { musicRelationRepository } from '@music/repositories/music-relation'
 import { musicStreamRepository } from '@music/repositories/music-stream'
 import type { AnimeThemeWithCredits } from '@music/types/music-db-types'
-import { animeMusicCache } from '@music/cache/anime-music-cache'
+import { animeMusicCache } from '@music/cache/anime-music'
 import type { StaleResult } from '@lib/cache/cache-store-types'
 import { attachArtists, attachStreams } from './helpers'
 

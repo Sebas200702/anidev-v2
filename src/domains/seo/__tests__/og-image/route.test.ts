@@ -42,7 +42,7 @@ vi.mock('@middleware/rate-limit', async (original) => ({
 const { GET } = await import('@/pages/og/[...path]')
 const { InfraError } = await import('@shared/errors/app-error')
 const { ErrorCodes } = await import('@shared/errors/codes')
-const { OgNotFoundError } = await import('@seo/services/og-image/loaders')
+const { OgNotFoundError } = await import('@seo/services/og-image')
 const { DEFAULT_OG_CARD } = await import(
   '@seo/services/og-image/cache/default-card'
 )

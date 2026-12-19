@@ -26,7 +26,7 @@ import {
   assertAnimeExists,
   type AnimeKnownOptions,
   waitWithin,
-} from './helpers'
+} from '@anime/utils/anime-known'
 import { loadEpisodeMeta } from './episode-meta'
 import { buildPlaybackLanguages } from './playback-languages'
 import { startResolveIfEmpty } from './playback-resolve'

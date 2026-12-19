@@ -9,7 +9,7 @@
  * track replaces the current one (`playNow`), or joins the queue with
  * `enqueue`. Either way a running 30 s preview ends first.
  */
-import { playbackControls } from '@player/services/coordinator/controls'
+import { playbackControls } from '@player/services/coordinator'
 import { previewSlot } from '@player/services/preview'
 import { selectCurrentItem } from '@player/stores/use-player-store/selectors'
 import { playerStore } from '@player/stores/use-player-store/store'

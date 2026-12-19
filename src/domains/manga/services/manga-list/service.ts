@@ -1,14 +1,11 @@
 /**
  * Application services for the printed-media (manga) domain.
  *
- * @module domains/manga/services
+ * @module domains/manga/services/manga-list/service
  */
 import type { StaleResult } from '@lib/cache/cache-store-types'
-import {
-  mangaListCache,
-  mangaListItemsCache,
-} from '@manga/cache/manga-list/cache'
-import { mapMangaCard } from '@manga/mappers/manga-mapper'
+import { mangaListCache, mangaListItemsCache } from '@manga/cache/manga-list'
+import { mapMangaCard } from '@manga/mappers/manga'
 import { mangaListRepository } from '@manga/repositories/manga-list'
 import type { MangaCard, MangaFilters, MangaFiltersParams } from '@manga/types'
 

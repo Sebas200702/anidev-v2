@@ -7,7 +7,7 @@
 import { ANIME_BACKDROP_CANDIDATE_LIMIT } from '@anime/constants'
 import { db } from '@db/client'
 import { wrapDb } from '@shared/errors/db-errors'
-import { alias, safeAnimeSql } from '@people/repositories/shared/sql'
+import { alias, safeAnimeSql } from '@people/repositories/shared'
 import { sql } from 'drizzle-orm'
 
 const safeAnime = safeAnimeSql(alias('a'))

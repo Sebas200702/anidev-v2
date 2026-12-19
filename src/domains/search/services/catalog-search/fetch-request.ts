@@ -6,7 +6,7 @@
  */
 import { animeListService } from '@anime/services/anime-list'
 import type { StaleResult } from '@lib/cache/cache-store-types'
-import { mangaListService } from '@manga/services/manga-service'
+import { mangaListService } from '@manga/services/manga-list'
 import { artistSearchService } from '@music/services/artist-search'
 import { musicListService } from '@music/services/music-list'
 import { characterService } from '@people/services/character'

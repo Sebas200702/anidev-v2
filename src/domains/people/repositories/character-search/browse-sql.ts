@@ -10,8 +10,8 @@
  * `character`; ~62k of ~284k rows carry it).
  */
 import { character } from '@db/schemas/character'
-import { safeCharacterIdSql } from '@people/repositories/shared/safe-character'
-import { PROVISIONAL_NAME_PATTERN } from '@people/repositories/shared/sql'
+import { safeCharacterIdSql } from '@people/repositories/shared'
+import { PROVISIONAL_NAME_PATTERN } from '@people/repositories/shared'
 import type { CharacterSearchQuery } from '@people/types'
 import { sql, type SQL } from 'drizzle-orm'
 import { characterFiltersSql } from './filters'

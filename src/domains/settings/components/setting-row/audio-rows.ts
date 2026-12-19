@@ -5,7 +5,7 @@
  * @module domains/settings/components/setting-row/audio-rows
  */
 import { applyProfile, editBand } from '@player/engines/audio-chain/bands'
-import { sanitizeAudio } from '@player/services/persistence/audio-prefs'
+import { sanitizeAudio } from '@player/services/persistence'
 import { readSetting, writeSetting } from '@settings/utils/settings-store'
 import type { BandKey, EqProfile } from '@player/types'
 

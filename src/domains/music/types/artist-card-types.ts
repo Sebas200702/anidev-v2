@@ -3,8 +3,8 @@
  *
  * @module domains/music/types/artist-card
  */
-import { z } from 'zod'
-import { artistCardSchema } from '@music/schemas/artist-card-schema'
+import type { z } from 'zod'
+import type { artistCardSchema } from '@music/schemas/artist-card-schema'
 import type { ARTIST_SEARCH_SORTS } from '@music/constants'
 
 /**

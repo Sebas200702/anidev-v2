@@ -5,7 +5,7 @@
  */
 import { toProducerLogoUrl } from '@search/mappers/studio-card'
 import type { MagazineSearchRow } from '@search/repositories/search-producers'
-import type { MagazineSearchCard } from '@search/services/catalog-search/types'
+import type { MagazineSearchCard } from '@search/services/catalog-search'
 
 /**
  * Maps a {@link MagazineSearchRow} to a {@link MagazineSearchCard}.

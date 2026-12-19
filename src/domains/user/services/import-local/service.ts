@@ -17,7 +17,7 @@ import type {
   ImportedManga,
   ImportLocalBody,
 } from '@user/schemas/import-local-schema'
-import { computeCompleted } from '@user/services/watch-progress/completion'
+import { computeCompleted } from '@user/services/watch-progress'
 
 /** Keeps the newest entry per key. */
 const newestPerKey = <T extends { updatedAt: Date }>(

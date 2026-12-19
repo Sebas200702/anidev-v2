@@ -1,7 +1,7 @@
 /**
  * Helpers for the anime-episodes service.
  *
- * @module domains/anime/services/anime-episodes/helpers
+ * @module domains/anime/utils/anime-known/util
  */
 import { animeNotFound } from '@anime/errors'
 import { animeRepository } from '@anime/repositories/anime'

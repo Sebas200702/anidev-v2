@@ -7,11 +7,7 @@
 import { db } from '@db/client'
 import { wrapDb } from '@shared/errors/db-errors'
 import { voicedCharactersSql } from '@people/repositories/person-voices'
-import {
-  alias,
-  safeAnimeSql,
-  safeMangaSql,
-} from '@people/repositories/shared/sql'
+import { alias, safeAnimeSql, safeMangaSql } from '@people/repositories/shared'
 import type {
   PersonDecadeRow,
   PersonLanguageRow,

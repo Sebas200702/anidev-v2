@@ -8,8 +8,8 @@ import { CacheKeyPrefix, CacheTtl } from '@lib/cache/config'
 import { defineCache } from '@lib/cache/define-cache'
 import { stableStringify } from '@lib/cache/stable-stringify'
 import { CACHE_VERSIONS } from '@lib/cache/versions'
-import type { MagazinePage } from '@producer/services/producer-magazine/types'
-import type { StudioPage } from '@producer/services/producer-studio/types'
+import type { MagazinePage } from '@producer/services/producer-magazine'
+import type { StudioPage } from '@producer/services/producer-studio'
 import type {
   ProducerCard,
   ProducerDetails,

@@ -7,7 +7,7 @@
  * the launcher of the trailer that is already current toggles play/pause;
  * any other trailer replaces the current item (`playNow`) or joins the queue.
  */
-import { playbackControls } from '@player/services/coordinator/controls'
+import { playbackControls } from '@player/services/coordinator'
 import { selectCurrentItem } from '@player/stores/use-player-store/selectors'
 import { playerStore } from '@player/stores/use-player-store/store'
 import { PASTED_TRAILER_TITLE } from '@player/utils/trailer-item/constants'

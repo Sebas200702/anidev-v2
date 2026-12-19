@@ -26,7 +26,7 @@
 import { DomainError } from '@shared/errors/app-error'
 import { ErrorCodes } from '@shared/errors/codes'
 import { assertValidRangeHeader } from '@media/services/media-fetch'
-import { fetchFollowingSafeRedirects } from '@media/services/media-fetch/redirects'
+import { fetchFollowingSafeRedirects } from '@media/services/media-fetch'
 import { pinnedFetch } from './pinned-fetch'
 import { buildProxyUrl } from '@streaming/crypto'
 import {

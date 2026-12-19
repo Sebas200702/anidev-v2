@@ -24,7 +24,7 @@ vi.mock('@lib/cache/cache-primitives', () => ({
 vi.mock('@anime/repositories/anime-episodes', () => ({
   animeEpisodesRepository: { getEpisodeByNumber: m.getEpisodeByNumber },
 }))
-vi.mock('@anime/services/anime-episodes/helpers', () => ({
+vi.mock('@anime/utils/anime-known/util', () => ({
   assertAnimeExists: m.assertAnimeExists,
 }))
 vi.mock('@anime/mappers/anime-episode', () => ({

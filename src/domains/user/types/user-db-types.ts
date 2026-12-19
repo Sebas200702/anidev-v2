@@ -10,7 +10,7 @@
  * @see {@link profile} for column definitions
  * @see {@link UserProfile} for the API-facing mapped shape
  */
-import { profile } from '@db/schemas/profile'
+import type { profile } from '@db/schemas/profile'
 import type { InferInsertModel, InferSelectModel } from 'drizzle-orm'
 
 /**

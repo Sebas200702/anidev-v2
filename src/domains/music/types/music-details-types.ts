@@ -1,11 +1,11 @@
 /**
- * @module @music/types/music-details.d-types
+ * @module @music/types/music-details-types
  * @remarks Inferred API types for music detail payloads. All types are derived from Zod
  * schemas in {@link ../schemas/music-details-schema} so runtime validation and compile-time
  * types stay in sync.
  */
-import { z } from 'zod'
-import {
+import type { z } from 'zod'
+import type {
   musicArtistSchema,
   musicDetailsSchema,
   musicResolutionSchema,

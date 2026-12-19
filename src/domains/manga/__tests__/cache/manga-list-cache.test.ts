@@ -10,10 +10,7 @@ vi.mock('@lib/cache/cache-primitives', () => ({
   cacheDel: vi.fn(),
 }))
 
-import {
-  mangaListCache,
-  mangaListItemsCache,
-} from '@manga/cache/manga-list/cache'
+import { mangaListCache, mangaListItemsCache } from '@manga/cache/manga-list'
 
 describe('mangaListCache', () => {
   it('builds a stable key', () => {

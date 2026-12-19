@@ -4,7 +4,7 @@
  * @module domains/player/components/MediaShell/apply-dock-mode
  */
 import { dispatch } from '@player/commands'
-import { playbackControls } from '@player/services/coordinator/controls'
+import { playbackControls } from '@player/services/coordinator'
 import { playerStore } from '@player/stores/use-player-store/store'
 import { selectCurrentItem } from '@player/stores/use-player-store/selectors'
 import { isDockHandoffPending } from '@player/utils/dock-handoff'

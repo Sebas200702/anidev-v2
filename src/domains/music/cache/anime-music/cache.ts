@@ -2,7 +2,7 @@
  * Music tracks linked to an anime, key `music:anime:v<N>:{animeId}`, fresh for
  * {@link CacheTtl.Medium}.
  *
- * @module domains/music/cache/anime-music-cache
+ * @module domains/music/cache/anime-music/cache
  */
 import type { AnimeThemeWithCredits } from '@music/types/music-db-types'
 import { CacheKeyPrefix, CacheTtl } from '@lib/cache/config'

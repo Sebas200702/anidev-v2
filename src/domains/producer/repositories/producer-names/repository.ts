@@ -6,7 +6,7 @@
 import { db } from '@db/client'
 import { DEFAULT_PRODUCER_TITLE_TYPE } from '@producer/constants'
 import { wrapDb } from '@shared/errors/db-errors'
-import { isMagazineTitleSql } from '@search/repositories/search-producers/titles'
+import { isMagazineTitleSql } from '@search/repositories/search-producers'
 import { sql } from 'drizzle-orm'
 import type { ProducerNameRow } from './types'
 

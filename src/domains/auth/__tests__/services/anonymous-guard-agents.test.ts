@@ -14,7 +14,7 @@ vi.mock('@config/env', () => ({
   },
 }))
 
-const { assertBrowserRequest } = await import('@auth/services/anonymous/guard')
+const { assertBrowserRequest } = await import('@auth/services/anonymous')
 
 const blocked = (ua: string): boolean => {
   // Stub: real Headers reject non-Latin1 values, the guard only calls `get`.

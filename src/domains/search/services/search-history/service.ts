@@ -12,7 +12,7 @@ import { searchHistoryRepository } from '@search/repositories/search-history'
 import type {
   RecordSearchInput,
   SearchHistoryRow,
-} from '@search/repositories/search-history/types'
+} from '@search/repositories/search-history'
 
 export const searchHistoryService = {
   /**

@@ -4,7 +4,7 @@
  * @module domains/music/__tests__/lyrics-translation/romaji
  */
 import { describe, expect, it } from 'vitest'
-import { romanizeLines } from '@music/services/lyrics-translation/romaji'
+import { romanizeLines } from '@music/services/lyrics-translation'
 
 describe('romanizeLines', () => {
   it('converts kana-only lines and keeps the line count', () => {

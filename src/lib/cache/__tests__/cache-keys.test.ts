@@ -35,13 +35,13 @@ const { animeFeatureCache } = await import('@anime/cache/anime-feature')
 const { animeSourceMangaCache } = await import(
   '@anime/cache/anime-source-manga'
 )
-const { animeMusicCache } = await import('@music/cache/anime-music-cache')
+const { animeMusicCache } = await import('@music/cache/anime-music')
 const { musicListCache } = await import('@music/cache/music-list')
 const { musicCache } = await import('@music/cache/music')
 const { mangaDetailCache, mangaFullCache, mangaRelatedCache } = await import(
   '@manga/cache/manga-detail'
 )
-const { mangaListCache } = await import('@manga/cache/manga-list/cache')
+const { mangaListCache } = await import('@manga/cache/manga-list')
 const { catalogSearchAllCache } = await import('@search/cache/search-all')
 const { searchPreviewCache } = await import('@search/cache/search-preview')
 const { searchTrendingCache } = await import('@search/cache/search-trending')

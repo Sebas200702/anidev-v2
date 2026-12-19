@@ -9,7 +9,7 @@ import { applyDockMode } from '@player/components/MediaShell/use-dock'
 import {
   playbackControls,
   setActiveControls,
-} from '@player/services/coordinator/controls'
+} from '@player/services/coordinator'
 import { createInitialState } from '@player/stores/use-player-store/initial'
 import { selectCurrentItem } from '@player/stores/use-player-store/selectors'
 import { playerStore } from '@player/stores/use-player-store/store'

@@ -7,7 +7,7 @@
  * {@link mangaListService} (validation + cache) loads the `popularity`-sorted
  * pool that each request samples.
  */
-import { mangaListService } from '@manga/services/manga-service'
+import { mangaListService } from '@manga/services/manga-list'
 import type { MangaCard, MangaFiltersParams } from '@manga/types'
 import { buildSearchPath } from '@search/utils/search-url'
 import {

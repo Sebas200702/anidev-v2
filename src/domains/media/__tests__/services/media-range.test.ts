@@ -7,7 +7,7 @@ import {
   MEDIA_RANGE_BUDGET_BYTES as BUDGET,
   clampRange,
   isStreamStart,
-} from '@media/services/media-fetch/range'
+} from '@media/services/media-fetch'
 import { describe, expect, it } from 'vitest'
 
 describe('clampRange', () => {

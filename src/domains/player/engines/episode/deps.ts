@@ -3,7 +3,7 @@
  *
  * @module domains/player/engines/episode/deps
  */
-import type { SkipSegment } from '@anime/services/skip-times/skip-times-types'
+import type { SkipSegment } from '@anime/services/skip-times'
 import type { AudioChain } from '@player/engines/audio-chain/types'
 import type { playerStore } from '@player/stores/use-player-store/store'
 import type { DriverDeps } from './driver'

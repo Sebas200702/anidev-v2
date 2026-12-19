@@ -12,7 +12,7 @@ export const loadAnimeFilterKit = async () => {
   const { db } = await import('@db/client')
   const { anime } = await import('@db/schemas/anime')
   const { buildAnimeListFilters } = await import(
-    '@anime/repositories/anime-list/filters'
+    '@anime/repositories/anime-list'
   )
   const { mapAnimeFilters } = await import('@anime/mappers/anime-filters')
   const { animeFiltersParamsSchema } = await import(

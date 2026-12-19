@@ -4,15 +4,11 @@
  * @module domains/search/repositories/home-trending/sql-media
  * @remarks Every value is a bound parameter; nothing is interpolated.
  */
-import {
-  alias,
-  safeAnimeSql,
-  safeMangaSql,
-} from '@people/repositories/shared/sql'
+import { alias, safeAnimeSql, safeMangaSql } from '@people/repositories/shared'
 import { DEFAULT_PRODUCER_TITLE_TYPE } from '@producer/constants'
 import { SEARCH_PREVIEW_STUDIO_ROLE } from '@search/constants'
-import { displayTitleSql } from '@search/repositories/search-preview/helpers'
-import { isMagazineTitleSql } from '@search/repositories/search-producers/titles'
+import { displayTitleSql } from '@search/repositories/search-preview'
+import { isMagazineTitleSql } from '@search/repositories/search-producers'
 import { sql, type SQL } from 'drizzle-orm'
 import {
   HOME_TRENDING_AIRING_STATUS,

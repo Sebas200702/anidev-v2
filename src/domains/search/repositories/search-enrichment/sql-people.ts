@@ -13,7 +13,7 @@ import {
   alias,
   castRoleRankSql,
   safeAnimeSql,
-} from '@people/repositories/shared/sql'
+} from '@people/repositories/shared'
 import { SEARCH_CARD_VOICE_LANGUAGES } from '@search/constants'
 import { inArray, sql, type SQL } from 'drizzle-orm'
 

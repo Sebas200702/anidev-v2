@@ -8,11 +8,7 @@
  * `search-producers/titles.ts`), so each preview reads only its own credits:
  * studios their `anime_producer` works, magazines their `manga_producer` ones.
  */
-import {
-  alias,
-  safeAnimeSql,
-  safeMangaSql,
-} from '@people/repositories/shared/sql'
+import { alias, safeAnimeSql, safeMangaSql } from '@people/repositories/shared'
 import {
   SEARCH_PREVIEW_FINISHED_STATUSES,
   SEARCH_PREVIEW_HIATUS_STATUSES,

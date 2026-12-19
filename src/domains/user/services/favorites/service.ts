@@ -5,8 +5,8 @@
  */
 import { mapAnimeListToCards } from '@anime/mappers/anime-card'
 import { animeListService } from '@anime/services/anime-list'
-import { mapMangaCard } from '@manga/mappers/manga-mapper'
-import { mangaListService } from '@manga/services/manga-service'
+import { mapMangaCard } from '@manga/mappers/manga'
+import { mangaListService } from '@manga/services/manga-list'
 import { mapMusicListToCards } from '@music/mappers/music-card'
 import { animeMusicRepository } from '@music/repositories/anime-music'
 import { musicRelationRepository } from '@music/repositories/music-relation'

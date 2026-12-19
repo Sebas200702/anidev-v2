@@ -14,8 +14,8 @@ import {
   type QueueTitle,
   toAnimeQueueTitle,
   toMangaQueueTitle,
-} from '@user/services/queue-next/artwork'
-import { cachedQueueAnswer } from '@user/services/queue-next/cache'
+} from '@user/services/queue-next'
+import { cachedQueueAnswer } from '@user/services/queue-next'
 
 /** An anime with the genres of another one. */
 export type SimilarAnime = QueueTitle

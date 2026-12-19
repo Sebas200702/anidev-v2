@@ -1,7 +1,7 @@
 /**
  * Mappers for the printed-media (manga) domain.
  *
- * @module domains/manga/mappers
+ * @module domains/manga/mappers/manga/mapper
  */
 import { config } from '@config'
 import { buildCatalogHref, buildCatalogSlug } from '@utils/entity-route'

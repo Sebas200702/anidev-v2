@@ -6,3 +6,4 @@
 export * from './repository'
 export * from './playable'
 export * from './types'
+export * from './order'

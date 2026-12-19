@@ -6,7 +6,7 @@ import {
   getPendingNext,
   playPendingNext,
   setPendingNext,
-} from '@player/services/queue-end/pending'
+} from '@player/services/queue-end'
 import { createEpisodeQueueItem } from '@player/utils/queue-add'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 

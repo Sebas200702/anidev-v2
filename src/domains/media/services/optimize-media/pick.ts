@@ -16,7 +16,7 @@ import {
   type FetchedMedia,
   largestBackdropKey,
   readableLogoKey,
-} from './helpers'
+} from '@media/utils/media-candidates'
 
 /**
  * Fetches a slot's media: the preferred title logo (index 1) through the

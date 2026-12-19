@@ -44,7 +44,7 @@ const { loadAnimeSource, loadMangaSource } = await import(
 const { loadStudioSource } = await import(
   '@seo/services/og-image/loaders/producer'
 )
-const { OgNotFoundError } = await import('@seo/services/og-image/loaders')
+const { OgNotFoundError } = await import('@seo/services/og-image')
 
 const animeCard = {
   title: 'Cowboy Bebop',

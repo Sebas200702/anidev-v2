@@ -8,7 +8,7 @@
  * session) it is registered; the visibility change tries as well.
  */
 import { episodeControls } from '@player/engines/episode/session'
-import { playbackControls } from '@player/services/coordinator/controls'
+import { playbackControls } from '@player/services/coordinator'
 import { selectCurrentItem } from '@player/stores/use-player-store/selectors'
 import { playerStore } from '@player/stores/use-player-store/store'
 import { useEffect } from 'react'

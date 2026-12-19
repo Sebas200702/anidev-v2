@@ -5,7 +5,7 @@
  *
  * @module domains/player/components/SettingsAside/trees/LyricsView
  */
-import { MAX_OFFSET_MS } from '@player/services/lyrics/constants'
+import { MAX_OFFSET_MS } from '@player/services/lyrics'
 import { IconLanguage } from '@tabler/icons-react'
 import {
   SettingsSlider,

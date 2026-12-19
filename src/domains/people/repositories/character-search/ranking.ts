@@ -13,11 +13,7 @@
  * work that matched, so a generic name ("Butler", "Old man") is not lifted
  * by some other famous show.
  */
-import {
-  alias,
-  safeAnimeSql,
-  safeMangaSql,
-} from '@people/repositories/shared/sql'
+import { alias, safeAnimeSql, safeMangaSql } from '@people/repositories/shared'
 import { foldedEqualsSql, searchContainsSql } from '@lib/db/text-rank'
 import { escapeLike } from '@shared/utils/string'
 import { sql, type SQL } from 'drizzle-orm'

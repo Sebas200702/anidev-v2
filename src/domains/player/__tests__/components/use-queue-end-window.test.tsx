@@ -7,10 +7,7 @@
  */
 import { useEpisodeQueueEnd } from '@player/components/EpisodeOverlay/use-queue-end'
 import { DEFAULT_PREFS } from '@player/constants'
-import {
-  cancelPendingNext,
-  getPendingNext,
-} from '@player/services/queue-end/pending'
+import { cancelPendingNext, getPendingNext } from '@player/services/queue-end'
 import { playerStore } from '@player/stores/use-player-store/store'
 import type { PlaybackStatus } from '@player/types'
 import { createEpisodeQueueItem } from '@player/utils/queue-add'
@@ -26,7 +23,7 @@ const m = vi.hoisted(() => ({
 }))
 vi.mock('@player/commands', () => ({ dispatch: m.send }))
 vi.mock('@player/services/queue-end', async () => ({
-  ...(await vi.importActual<object>('@player/services/queue-end/pending')),
+  ...(await vi.importActual<object>('@player/services/queue-end')),
   findSequel: m.findSequel,
   runQueueEnd: m.runQueueEnd,
 }))

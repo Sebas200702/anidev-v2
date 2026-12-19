@@ -11,8 +11,8 @@
  * only looked up when the window gets that far.
  */
 import { character } from '@db/schemas/character'
-import { safeCharacterSql } from '@people/repositories/shared/safe-character'
-import { PROVISIONAL_NAME_PATTERN } from '@people/repositories/shared/sql'
+import { safeCharacterSql } from '@people/repositories/shared'
+import { PROVISIONAL_NAME_PATTERN } from '@people/repositories/shared'
 import type { CharacterSearchFilters } from '@people/types'
 import { sql, type SQL } from 'drizzle-orm'
 import { EXACT_TITLE_TIER, TITLE_CAST_TIER } from './constants'

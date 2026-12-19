@@ -6,7 +6,7 @@
 import {
   animeCompanyTitlesSql,
   magazineTitlesSql,
-} from '@search/repositories/search-producers/titles'
+} from '@search/repositories/search-producers'
 import { type SQL, sql } from 'drizzle-orm'
 
 /**

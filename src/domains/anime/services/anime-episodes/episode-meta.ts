@@ -12,7 +12,7 @@ import { animeEpisodesCache } from '@anime/cache/anime-episodes'
 import { animeEpisodesRepository } from '@anime/repositories/anime-episodes'
 import type { AnimeEpisodeDetail } from '@anime/types'
 import type { StaleResult } from '@lib/cache/cache-store-types'
-import { assertAnimeExists } from './helpers'
+import { assertAnimeExists } from '@anime/utils/anime-known'
 
 /**
  * @param malId - Parent anime MAL ID

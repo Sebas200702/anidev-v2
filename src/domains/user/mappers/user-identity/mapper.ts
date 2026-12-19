@@ -16,7 +16,7 @@ import type { NewUserProfileDB } from '@user/types/user-db-types'
 import type {
   CreateUserProfileInput,
   UpdateUserProfileInput,
-} from '@user/services/user/types'
+} from '@user/services/user'
 
 /**
  * Input for {@link mapProfileIdentityToDb}.

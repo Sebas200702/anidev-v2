@@ -4,7 +4,7 @@
  * @module domains/search/repositories/search-preview/helpers
  * @remarks Every value is a bound parameter; nothing is interpolated.
  */
-import { alias, safeAnimeSql } from '@people/repositories/shared/sql'
+import { alias, safeAnimeSql } from '@people/repositories/shared'
 import { safeMusicFilter } from '@music/repositories/safe-music'
 import { sql, type SQL } from 'drizzle-orm'
 

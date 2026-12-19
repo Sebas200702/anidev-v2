@@ -18,8 +18,8 @@ vi.mock('@lib/cache/cache-primitives', () => ({
 
 const { CacheKeyPrefix } = await import('@lib/cache/config')
 const { animeListCache } = await import('@anime/cache/anime-list')
-const { mangaListCache } = await import('@manga/cache/manga-list/cache')
-const { musicListCache } = await import('@music/cache/music-list/cache')
+const { mangaListCache } = await import('@manga/cache/manga-list')
+const { musicListCache } = await import('@music/cache/music-list')
 const { PERSON_SEARCH_CACHE_VIEW } = await import('@people/constants')
 const { SEARCH_PRODUCERS_CACHE_SCOPE } = await import('@search/constants')
 

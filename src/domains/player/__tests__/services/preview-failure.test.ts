@@ -9,7 +9,7 @@ import {
   createPreviewSlot,
   isPreviewUnavailable,
 } from '@player/services/preview'
-import { PREVIEW_ERROR_RESET_MS } from '@player/services/preview/constants'
+import { PREVIEW_ERROR_RESET_MS } from '@player/services/preview'
 import { createInitialState } from '@player/stores/use-player-store/initial'
 import { playerStore } from '@player/stores/use-player-store/store'
 import { createStore } from 'zustand/vanilla'

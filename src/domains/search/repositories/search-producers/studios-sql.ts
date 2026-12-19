@@ -5,7 +5,7 @@
  * @remarks Every value is a bound parameter; nothing is interpolated.
  */
 import { DEFAULT_PRODUCER_TITLE_TYPE } from '@producer/constants'
-import { alias, safeAnimeSql } from '@people/repositories/shared/sql'
+import { alias, safeAnimeSql } from '@people/repositories/shared'
 import { sql, type SQL } from 'drizzle-orm'
 import { searchTermOf, studioRolesSql, studioWhereSql } from './filters'
 import { rankedTitlesSql, titleHitsSql } from './rank'

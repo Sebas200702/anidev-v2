@@ -15,7 +15,7 @@ import type { AnimeCharacter } from '@anime/types'
 import {
   assertAnimeExists,
   type AnimeKnownOptions,
-} from '@anime/services/anime-episodes/helpers'
+} from '@anime/utils/anime-known'
 
 /**
  * Coordinates repository access, mapping, and caching for anime characters.

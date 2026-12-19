@@ -16,7 +16,7 @@ vi.mock('@config', () => ({
 import {
   buildAnimeTitles,
   groupAnimeRelations,
-} from '@anime/mappers/anime-full/helpers'
+} from '@anime/mappers/anime-full'
 import type {
   AnimeDB,
   AnimeRelationsDB,

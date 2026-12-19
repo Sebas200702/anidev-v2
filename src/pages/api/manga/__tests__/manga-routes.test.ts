@@ -23,7 +23,7 @@ const { getList, getDetails } = vi.hoisted(() => ({
   getDetails: vi.fn(),
 }))
 
-vi.mock('@manga/services/manga-service', () => ({
+vi.mock('@manga/services/manga-list/service', () => ({
   mangaListService: { getMangaList: getList },
   mapMangaFilters: (params: unknown) => params,
 }))

@@ -9,14 +9,14 @@
  * @see {@link userProfileSchema} for runtime validation
  * @see {@link mapUserProfile} for DB-to-type mapping
  */
-import { userProfileSchema } from '@user/schemas/user-schema'
-import {
+import type { userProfileSchema } from '@user/schemas/user-schema'
+import type {
   preferencesSchema,
   historySchema,
   frequencySchema,
   fanaticLevelSchema,
 } from '@user/schemas/user-preferences-schema'
-import { z } from 'zod'
+import type { z } from 'zod'
 
 /**
  * Public user profile response shape.
