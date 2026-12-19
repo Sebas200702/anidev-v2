@@ -25,6 +25,7 @@ import {
   normalizeOptimizeOptions,
   snapWidth,
   optimizeImageBuffer,
+  resolveEncoderQuality,
 } from '@media/utils/image/optimize-util'
 
 let png: Buffer
@@ -130,5 +131,27 @@ describe('AVIF quality scale', () => {
 
     expect(avif.mimeType).toBe('image/avif')
     expect(avif.buffer.length).toBeLessThanOrEqual(webp.buffer.length)
+  })
+})
+
+describe('resolveEncoderQuality', () => {
+  it('keeps WebP quality as requested', () => {
+    expect(resolveEncoderQuality('webp', 70, 320)).toBe(70)
+  })
+
+  it('lowers AVIF quality by 25 for large or unresized images', () => {
+    expect(resolveEncoderQuality('avif', 70, 1920)).toBe(45)
+    expect(resolveEncoderQuality('avif', 70, 640)).toBe(45)
+    expect(resolveEncoderQuality('avif', 70)).toBe(45)
+  })
+
+  it('keeps the requested quality for small AVIF so chroma survives', () => {
+    expect(resolveEncoderQuality('avif', 70, 320)).toBe(70)
+    expect(resolveEncoderQuality('avif', 70, 480)).toBe(70)
+    expect(resolveEncoderQuality('avif', 70, 160)).toBe(70)
+  })
+
+  it('never goes below 1', () => {
+    expect(resolveEncoderQuality('avif', 10, 1920)).toBe(1)
   })
 })

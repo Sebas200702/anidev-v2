@@ -69,6 +69,36 @@ export class EmptyImageError extends Error {
 const AVIF_QUALITY_OFFSET = 25
 
 /**
+ * Widest output (px) that skips {@link AVIF_QUALITY_OFFSET}.
+ *
+ * @remarks
+ * At thumbnail sizes the offset quantizes away small chroma detail (eyes turn
+ * brown, faces wash out) while saving only a few KB, so small AVIFs keep the
+ * requested quality.
+ */
+export const AVIF_FULL_QUALITY_MAX_WIDTH = 480
+
+/**
+ * Maps the requested quality to the encoder number for a format and width.
+ *
+ * @param format - Output format
+ * @param quality - Requested quality (WebP scale)
+ * @param width - Requested output width, when resized
+ * @returns Encoder quality, at least 1
+ */
+export const resolveEncoderQuality = (
+  format: 'webp' | 'avif',
+  quality: number,
+  width?: number
+): number => {
+  if (format !== 'avif') return quality
+  if (width && width > 0 && width <= AVIF_FULL_QUALITY_MAX_WIDTH) {
+    return Math.max(1, quality)
+  }
+  return Math.max(1, quality - AVIF_QUALITY_OFFSET)
+}
+
+/**
  * Resizes and re-encodes an image buffer using Sharp.
  *
  * @param buffer - Raw image bytes from fetch or disk
@@ -119,8 +149,7 @@ export const optimizeImageBuffer = async (
       })
     }
 
-    const encoderQuality =
-      format === 'avif' ? Math.max(1, quality - AVIF_QUALITY_OFFSET) : quality
+    const encoderQuality = resolveEncoderQuality(format, quality, width)
 
     return sharpInstance
       .toFormat(format, { quality: encoderQuality, effort: 3 })

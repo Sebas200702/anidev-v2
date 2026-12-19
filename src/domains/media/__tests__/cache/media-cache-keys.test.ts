@@ -37,7 +37,7 @@ describe('buildKey', () => {
         format: 'avif',
         source: 'myanimelist',
       })
-    ).toBe('optimized:url:https://cdn/x.jpg:w400:q80:favif:smyanimelist')
+    ).toBe('optimized:url:https://cdn/x.jpg:w400:q80:favif2:smyanimelist')
   })
 
   it('builds a semantic-path key', () => {
