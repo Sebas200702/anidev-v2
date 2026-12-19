@@ -7,14 +7,7 @@
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-vi.mock('@config/env', () => ({
-  env: { NODE_ENV: 'test', LOG_LEVEL: 'silent' },
-}))
-vi.mock('@lib/cache/cache-primitives', () => ({
-  cacheGet: vi.fn(async () => null),
-  cacheSet: vi.fn(async () => undefined),
-  cacheDel: vi.fn(async () => undefined),
-}))
+await vi.hoisted(() => import('@/test-utils/missing-cache-env'))
 vi.mock('@media/mappers/media-url', () =>
   import('@shared/__tests__/helpers/media-url-mock').then((m) =>
     m.mediaUrlModule()

@@ -22,7 +22,10 @@ const getToday = () => new Date().toISOString().slice(0, 10)
 
 const readIdentity = (form: HTMLFormElement): ProfileIdentity => {
   const data = new FormData(form)
-  const read = (name: string) => String(data.get(name) ?? '')
+  const read = (name: string) => {
+    const value = data.get(name)
+    return typeof value === 'string' ? value : ''
+  }
   return {
     name: read('name'),
     birthday: read('birthday'),

@@ -13,6 +13,12 @@ import MiniMangaShowcase from '@player/components/MiniPlayer/MiniMangaShowcase.a
 import PlayerDock from '@player/components/PlayerDock/PlayerDock.astro'
 import type { ShowcaseEntry } from '@components/showcase'
 import { mangaBarFixture, mangaItemFixture } from '../fixtures'
+import {
+  textControl,
+  numberControl,
+  booleanControl,
+  selectControl,
+} from './controls'
 
 /** Manga dock, docked page bar and reader overlays. */
 export const mangaShowcaseEntries: readonly ShowcaseEntry[] = [
@@ -25,12 +31,12 @@ export const mangaShowcaseEntries: readonly ShowcaseEntry[] = [
     component: PlayerDock,
     fixture: { item: mangaItemFixture },
     controls: [
-      { name: 'item.resourceId', label: 'Resource id', kind: 'text' },
-      { name: 'item.payload.mangaId', label: 'Manga id', kind: 'text' },
-      { name: 'item.payload.chapterId', label: 'Chapter id', kind: 'text' },
-      { name: 'item.payload.language', label: 'Language', kind: 'text' },
-      { name: 'item.payload.mangaType', label: 'Manga type', kind: 'text' },
-      { name: 'item.title', label: 'Title', kind: 'text' },
+      textControl('item.resourceId', 'Resource id'),
+      textControl('item.payload.mangaId', 'Manga id'),
+      textControl('item.payload.chapterId', 'Chapter id'),
+      textControl('item.payload.language', 'Language'),
+      textControl('item.payload.mangaType', 'Manga type'),
+      textControl('item.title', 'Title'),
     ],
     stageClass: 'max-w-5xl mt-0!',
   },
@@ -43,17 +49,12 @@ export const mangaShowcaseEntries: readonly ShowcaseEntry[] = [
     component: MangaDockBarShowcase,
     fixture: mangaBarFixture,
     controls: [
-      {
-        name: 'direction',
-        label: 'Direction',
-        kind: 'select',
-        options: ['rtl', 'ltr', 'vertical'],
-      },
-      { name: 'counter', label: 'Counter', kind: 'text' },
-      { name: 'position', label: 'Page index', kind: 'number' },
-      { name: 'item', label: 'Item', kind: 'text' },
-      { name: 'summary', label: 'Summary', kind: 'text' },
-      { name: 'isTrayOpen', label: 'Thumbnails open', kind: 'boolean' },
+      selectControl('direction', 'Direction', ['rtl', 'ltr', 'vertical']),
+      textControl('counter', 'Counter'),
+      numberControl('position', 'Page index'),
+      textControl('item', 'Item'),
+      textControl('summary', 'Summary'),
+      booleanControl('isTrayOpen', 'Thumbnails open'),
     ],
     stageClass: 'max-w-3xl mt-0!',
   },
@@ -66,8 +67,8 @@ export const mangaShowcaseEntries: readonly ShowcaseEntry[] = [
     component: MangaChapterListShowcase,
     fixture: { chapterCount: 24, currentNumber: 12 },
     controls: [
-      { name: 'chapterCount', label: 'Chapters', kind: 'number' },
-      { name: 'currentNumber', label: 'Current chapter', kind: 'number' },
+      numberControl('chapterCount', 'Chapters'),
+      numberControl('currentNumber', 'Current chapter'),
     ],
     stageClass: 'max-w-3xl',
   },
@@ -84,26 +85,16 @@ export const mangaShowcaseEntries: readonly ShowcaseEntry[] = [
       isTrayOpen: false,
     },
     controls: [
-      {
-        name: 'part',
-        label: 'Part',
-        kind: 'select',
-        options: [
-          'end',
-          'tray',
-          'immersive',
-          'hidden-chrome',
-          'empty',
-          'page-error',
-        ],
-      },
-      {
-        name: 'direction',
-        label: 'Direction',
-        kind: 'select',
-        options: ['rtl', 'ltr', 'vertical'],
-      },
-      { name: 'isTrayOpen', label: 'Thumbnails open', kind: 'boolean' },
+      selectControl('part', 'Part', [
+        'end',
+        'tray',
+        'immersive',
+        'hidden-chrome',
+        'empty',
+        'page-error',
+      ]),
+      selectControl('direction', 'Direction', ['rtl', 'ltr', 'vertical']),
+      booleanControl('isTrayOpen', 'Thumbnails open'),
     ],
     stageClass: 'max-w-3xl',
   },
@@ -122,11 +113,11 @@ export const mangaShowcaseEntries: readonly ShowcaseEntry[] = [
       progress: 0.25,
     },
     controls: [
-      { name: 'title', label: 'Title', kind: 'text' },
-      { name: 'subtitle', label: 'Chapter', kind: 'text' },
-      { name: 'artworkUrl', label: 'Current page', kind: 'text' },
-      { name: 'pageCounter', label: 'Page counter', kind: 'text' },
-      { name: 'progress', label: 'Progress (0-1)', kind: 'number' },
+      textControl('title', 'Title'),
+      textControl('subtitle', 'Chapter'),
+      textControl('artworkUrl', 'Current page'),
+      textControl('pageCounter', 'Page counter'),
+      numberControl('progress', 'Progress (0-1)'),
     ],
     stageClass: 'max-w-md',
   },

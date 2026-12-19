@@ -23,6 +23,18 @@ const renderDock = (signedIn: 'true' | 'false') => {
   document.body.innerHTML = `<div data-player-dock data-signed-in="${signedIn}"></div>`
 }
 
+/** Resets the latch and gives the viewer a memory `localStorage` and no shell. */
+const resetWithMemoryStorage = () => {
+  resetAuthState()
+  const data = new Map<string, string>()
+  vi.stubGlobal('localStorage', {
+    getItem: (key: string) => data.get(key) ?? null,
+    setItem: (key: string, value: string) => void data.set(key, value),
+  })
+  readCachedShell.mockReset()
+  readCachedShell.mockReturnValue(null)
+}
+
 describe('episode progress auth-state', () => {
   beforeEach(() => {
     resetAuthState()
@@ -74,14 +86,7 @@ describe('episode progress auth-state', () => {
 
 describe('canSyncProgress', () => {
   beforeEach(() => {
-    resetAuthState()
-    const data = new Map<string, string>()
-    vi.stubGlobal('localStorage', {
-      getItem: (key: string) => data.get(key) ?? null,
-      setItem: (key: string, value: string) => void data.set(key, value),
-    })
-    readCachedShell.mockReset()
-    readCachedShell.mockReturnValue(null)
+    resetWithMemoryStorage()
   })
   afterEach(() => vi.unstubAllGlobals())
 
@@ -113,14 +118,7 @@ describe('canSyncProgress', () => {
 
 describe('canUploadProgress', () => {
   beforeEach(() => {
-    resetAuthState()
-    const data = new Map<string, string>()
-    vi.stubGlobal('localStorage', {
-      getItem: (key: string) => data.get(key) ?? null,
-      setItem: (key: string, value: string) => void data.set(key, value),
-    })
-    readCachedShell.mockReset()
-    readCachedShell.mockReturnValue(null)
+    resetWithMemoryStorage()
   })
   afterEach(() => vi.unstubAllGlobals())
 

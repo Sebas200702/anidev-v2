@@ -9,7 +9,7 @@ import type { OgSection } from '@seo/constants/og-image'
 
 const MAX_ID = 2_147_483_647
 const ID_PATTERN = /^[1-9]\d{0,9}$/
-const PNG_SUFFIX = /\.png$/
+const PNG_SUFFIX = '.png'
 
 /** A parsed `/og/**` request. */
 export type OgImageTarget =
@@ -53,8 +53,8 @@ const targetSchema = z
  * ```
  */
 export const parseOgImagePath = (path: string): OgImageTarget | null => {
-  if (!PNG_SUFFIX.test(path)) return null
-  const stem = path.replace(PNG_SUFFIX, '')
+  if (!path.endsWith(PNG_SUFFIX)) return null
+  const stem = path.slice(0, -PNG_SUFFIX.length)
   if (stem === 'default') return { kind: 'default' }
   const segments = stem.split('/')
   if (segments.length < 2 || segments.length > 3) return null

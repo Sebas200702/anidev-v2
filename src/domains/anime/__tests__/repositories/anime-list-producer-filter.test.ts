@@ -9,23 +9,9 @@ vi.mock('@config/env', () => ({
   env: { DATABASE_URL: 'postgres://test:test@localhost:5432/test' },
 }))
 
-const { and } = await import('drizzle-orm')
-const { db } = await import('@db/client')
-const { anime } = await import('@db/schemas/anime')
-const { buildAnimeListFilters } = await import(
-  '@anime/repositories/anime-list/filters'
-)
-const { mapAnimeFilters } = await import('@anime/mappers/anime-filters')
-const { animeFiltersParamsSchema } = await import(
-  '@anime/schemas/anime-list-schema'
-)
-
-const toSql = (filters: Parameters<typeof buildAnimeListFilters>[0]) =>
-  db
-    .select()
-    .from(anime)
-    .where(and(...buildAnimeListFilters(filters)))
-    .toSQL()
+const { toSql, mapAnimeFilters, animeFiltersParamsSchema } = await (
+  await import('@/test-utils/anime-filter-kit')
+).loadAnimeFilterKit()
 
 describe('anime list producer filter', () => {
   it('restricts to anime credited to the producers in the given role', () => {

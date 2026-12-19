@@ -34,8 +34,8 @@ export const createPendingChange = (deps: PendingDeps) => {
     },
     isCurrent: (change: AbortController) => current === change,
     /** Drops the change in flight and frees what it was loading. */
-    cancel(): boolean {
-      if (!current || !musicSessionStore.getState().isSwitching) return true
+    cancel(): void {
+      if (!current || !musicSessionStore.getState().isSwitching) return
       current.abort()
       current = undefined
       if (loading && loading !== deps.getActive()) {
@@ -48,7 +48,6 @@ export const createPendingChange = (deps: PendingDeps) => {
         notice: undefined,
       })
       deps.onSwitching(false)
-      return true
     },
   }
 }

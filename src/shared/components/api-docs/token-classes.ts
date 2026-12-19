@@ -38,7 +38,7 @@ export const coalesceTokens = (tokens: readonly JsonToken[]): JsonSegment[] => {
   for (const token of tokens) {
     const className = JSON_TOKEN_CLASS[token.kind]
     const last = segments.at(-1)
-    if (last && last.className === className && className === '') {
+    if (last?.className === className && className === '') {
       last.text += token.text
     } else segments.push({ offset, className, text: token.text })
     offset += token.text.length

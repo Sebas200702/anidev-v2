@@ -3,68 +3,24 @@
  *
  * @module shared/__tests__/components/quick-search-script-input
  */
-import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
-import { initQuickSearch } from '@components/quick-search/script'
+import { beforeAll, describe, expect, it, vi } from 'vitest'
+import {
+  mount,
+  resetQuickSearchEachTest,
+} from './helpers/quick-search-script-env'
 import { state } from '@components/quick-search/session/state'
+import { initQuickSearch } from '@components/quick-search/script'
 
-// happy-dom's environment transforms for the browser, where the
-// `astro:transitions/client` virtual module cannot resolve; install its
-// globals on the node environment instead.
-const win = await vi.hoisted(async () => {
-  const { Window } = await import('happy-dom')
-  const win = new Window({ url: 'http://localhost/' })
-  for (const key of ['document', 'HTMLElement', 'Element', 'KeyboardEvent'])
-    vi.stubGlobal(key, win[key as keyof typeof win])
-  vi.stubGlobal('window', win)
-  return win
-})
+const { win, mocks, factories } = await vi.hoisted(async () =>
+  (await import('./helpers/quick-search-script-env')).createQuickSearchKit()
+)
 
-const mocks = vi.hoisted(() => ({
-  openModal: vi.fn((dialog: HTMLDialogElement) => {
-    dialog.setAttribute('open', '')
-  }),
-  navigate: vi.fn(),
-  search: vi.fn(),
-  loadHistory: vi.fn(),
-  runTrend: vi.fn(),
-  toggleAudio: vi.fn(),
-  syncAudioButtons: vi.fn(),
-}))
-vi.mock('@components/modal/script', () => ({ openModal: mocks.openModal }))
-vi.mock('astro:transitions/client', () => ({ navigate: mocks.navigate }))
-vi.mock('@components/quick-search/request/search-flow', () => ({
-  search: mocks.search,
-}))
-vi.mock('@components/quick-search/idle/history', () => ({
-  loadHistory: mocks.loadHistory,
-}))
-vi.mock('@components/quick-search/idle/trending', () => ({
-  loadTrending: vi.fn(),
-  runTrend: mocks.runTrend,
-}))
-vi.mock('@components/quick-search/render/audio', () => ({
-  toggleAudio: mocks.toggleAudio,
-  syncAudioButtons: mocks.syncAudioButtons,
-}))
-
-const mount = (isOpen = true) => {
-  document.body.innerHTML = `<button data-quick-search-open><i></i></button>
-    <dialog id="quick-search" ${isOpen ? 'open' : ''}>
-    <button data-qs-tab="manga"><b></b></button>
-    <button data-qs-play="/a.mp3"></button><button data-qs-trend="x"></button>
-    <button data-qs-clear></button><div data-qs-loader></div>
-    <input data-qs-input /><div data-qs-empty></div>
-    <div data-qs-body><ul data-qs-results>
-      <li role="option" id="qs-a"><a href="/anime/a">A</a></li></ul></div>
-    <div data-qs-status><p data-qs-status-title></p>
-    <p data-qs-status-text></p><a data-qs-status-link></a></div>
-    <a data-qs-all><span data-qs-all-label></span></a></dialog>`
-  return {
-    dialog: document.querySelector('dialog') as HTMLDialogElement,
-    input: document.querySelector('input') as HTMLInputElement,
-    get: (selector: string) => document.querySelector(selector) as Element,
-  }
-}
+vi.mock('@components/quick-search/render/audio', factories.audio)
+vi.mock('@components/quick-search/idle/trending', factories.trending)
+vi.mock('@components/quick-search/idle/history', factories.history)
+vi.mock('@components/quick-search/request/search-flow', factories.searchFlow)
+vi.mock('astro:transitions/client', factories.transitions)
+vi.mock('@components/modal/script', factories.modal)
 
 const type = (input: HTMLInputElement, value: string) => {
   input.value = value
@@ -73,12 +29,7 @@ const type = (input: HTMLInputElement, value: string) => {
 
 beforeAll(() => initQuickSearch())
 
-beforeEach(() => {
-  vi.clearAllMocks()
-  state.active = -1
-  state.scope = 'all'
-  win.sessionStorage.clear()
-})
+resetQuickSearchEachTest(win, state)
 
 describe('quick-search typing, Enter and close', () => {
   it('searches short queries now and debounces longer ones', () => {

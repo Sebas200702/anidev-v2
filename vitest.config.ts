@@ -36,6 +36,10 @@ export default defineConfig({
   },
   test: {
     environment: 'node',
+    // Node exposes an experimental `localStorage` global that warns when read
+    // without --localstorage-file. Tests stub storage themselves, so keep the
+    // Node implementation off the workers.
+    execArgv: ['--no-experimental-webstorage'],
     include: [
       'src/**/__tests__/**/*.test.{ts,tsx}',
       'scripts/perf/__tests__/**/*.test.ts',

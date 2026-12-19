@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import {
   DEFAULT_PREFS,
   PREFS_STORAGE_KEY,
@@ -8,22 +8,10 @@ import { writePrefs, writeQueueSnapshot } from '@player/services/persistence'
 import { createPlayerStore } from '@player/stores/use-player-store/store'
 import { startPlayerPersistence } from '@player/stores/use-player-store/persist'
 import { queueOf } from '../helpers/queue'
-
-const createStorage = () => {
-  const data = new Map<string, string>()
-  return {
-    getItem: (key: string) => data.get(key) ?? null,
-    setItem: (key: string, value: string) => void data.set(key, value),
-    removeItem: (key: string) => void data.delete(key),
-  }
-}
+import { stubWebStorageEachTest } from '../helpers/storage'
 
 describe('player store', () => {
-  beforeEach(() => {
-    vi.stubGlobal('localStorage', createStorage())
-    vi.stubGlobal('sessionStorage', createStorage())
-  })
-  afterEach(() => vi.unstubAllGlobals())
+  stubWebStorageEachTest()
 
   it('starts empty with default prefs and idle playback', () => {
     const { queue, playback, ui, prefs } = createPlayerStore().getState()

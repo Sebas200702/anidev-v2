@@ -22,18 +22,26 @@ function evalSize(expression, sizes) {
   return stack[0]
 }
 
+/** Splits a `//!NAME rest` directive line, or returns null for plain code. */
+function parseMeta(line) {
+  if (!line.startsWith('//!')) return null
+  const word = /^\w+/.exec(line.slice(3))
+  if (!word) return null
+  return { name: word[0], rest: line.slice(3 + word[0].length) }
+}
+
 function parseBlocks(text) {
   const blocks = []
   for (const part of text.split(/^\/\/!DESC.*$/m).slice(1)) {
     const lines = part.split(/\r?\n/)
     const block = { binds: [], save: '', width: '', height: '', body: [] }
     for (const line of lines) {
-      const meta = /^\/\/!(\w+)(.*)$/.exec(line)
+      const meta = parseMeta(line)
       if (!meta) block.body.push(line)
-      else if (meta[1] === 'BIND') block.binds.push(meta[2].trim())
-      else if (meta[1] === 'SAVE') block.save = meta[2].trim()
-      else if (meta[1] === 'WIDTH') block.width = meta[2]
-      else if (meta[1] === 'HEIGHT') block.height = meta[2]
+      else if (meta.name === 'BIND') block.binds.push(meta.rest.trim())
+      else if (meta.name === 'SAVE') block.save = meta.rest.trim()
+      else if (meta.name === 'WIDTH') block.width = meta.rest
+      else if (meta.name === 'HEIGHT') block.height = meta.rest
     }
     blocks.push(block)
   }

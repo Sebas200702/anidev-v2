@@ -1,23 +1,12 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { InfraError } from '@shared/errors/app-error'
 import {
   chainResolving,
   throwOnQuery,
 } from '@shared/__tests__/helpers/drizzle-mock'
+import { InfraError } from '@shared/errors/app-error'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { execute, select } from '@/test-utils/select-execute-db-env'
 
-vi.mock('@config/env', () => ({
-  env: {
-    NODE_ENV: 'test',
-    LOG_LEVEL: 'silent',
-    DATABASE_URL: 'postgres://test:test@localhost:5432/test',
-  },
-}))
-
-const { select, execute } = vi.hoisted(() => ({
-  select: vi.fn(),
-  execute: vi.fn(),
-}))
-vi.mock('@db/client', () => ({ db: { select, execute } }))
+await vi.hoisted(() => import('@/test-utils/select-execute-db-env'))
 
 const { personSearchRepository } = await import(
   '@people/repositories/person-search'

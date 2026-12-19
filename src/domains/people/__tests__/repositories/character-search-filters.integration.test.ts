@@ -7,28 +7,30 @@
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import type { Pool as PgPool } from 'pg'
+import {
+  TOP_FAVORITES,
+  connectPool,
+  malIdsOf,
+} from '../helpers/search-integration-kit'
 
 const ID = { main: 999_011_101, support: 999_011_102, adult: 999_011_103 }
 const SAFE_ANIME = 999_011_111
 const ADULT_ANIME = 999_011_112
 const VOICE = 999_011_121
-/** Above every real `favorites`, so the probes lead a browse page. */
-const TOP_FAVORITES = 2_000_000_000
 
 const enabled = !!process.env.RUN_DB_TESTS
 
 describe.skipIf(!enabled)('character search filters (integration)', () => {
   let pool: PgPool
   let repo: typeof import('@people/repositories/character-search')['characterSearchRepository']
-  const ids = async (query: Parameters<typeof repo.search>[0]) =>
-    (await repo.search(query)).map((row) => row.malId)
+  const ids = malIdsOf((query: Parameters<typeof repo.search>[0]) =>
+    repo.search(query)
+  )
 
   beforeAll(async () => {
-    await import('dotenv/config')
     repo = (await import('@people/repositories/character-search'))
       .characterSearchRepository
-    const { Pool } = await import('pg')
-    pool = new Pool({ connectionString: process.env.DATABASE_URL })
+    pool = await connectPool()
     const q = (text: string, values: unknown[]) => pool.query(text, values)
     await q(
       `INSERT INTO character (mal_id, name, favorites) VALUES

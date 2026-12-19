@@ -9,6 +9,7 @@ import SubmitButton from '../submit-button/submit-button.astro'
 import TextField from '../text-field/text-field.astro'
 import ChoiceOption from '@components/choice-option/choice-option.astro'
 import type { ShowcaseEntry } from './types'
+import { booleanControl, textControl } from './controls'
 
 /** TextField and its states, the form alert and the submit button. */
 export const textFieldShowcaseEntries: readonly ShowcaseEntry[] = [
@@ -26,12 +27,12 @@ export const textFieldShowcaseEntries: readonly ShowcaseEntry[] = [
       placeholder: 'you@example.com',
     },
     controls: [
-      { name: 'label', label: 'Label', kind: 'text' },
-      { name: 'value', label: 'Value', kind: 'text' },
-      { name: 'placeholder', label: 'Placeholder', kind: 'text' },
-      { name: 'error', label: 'Error', kind: 'text' },
-      { name: 'isRevealable', label: 'Password button', kind: 'boolean' },
-      { name: 'disabled', label: 'Disabled', kind: 'boolean' },
+      textControl('label', 'Label'),
+      textControl('value', 'Value'),
+      textControl('placeholder', 'Placeholder'),
+      textControl('error', 'Error'),
+      booleanControl('isRevealable', 'Password button'),
+      booleanControl('disabled', 'Disabled'),
     ],
     presets: [
       {

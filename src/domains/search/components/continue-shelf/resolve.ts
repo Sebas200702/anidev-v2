@@ -130,11 +130,13 @@ const resolveManga = async (
   }
 }
 
+const DEFAULT_RESOLVE_OPTIONS: ResolveOptions = { hideAdult: false }
+
 /** Items of the entries that could be resolved. */
 export const resolveLocalItems = async (
   entries: { anime: LocalAnimeEntry[]; manga: LocalMangaEntry[] },
   fetchImpl: ContinueFetch,
-  options: ResolveOptions = { hideAdult: false }
+  options: ResolveOptions = DEFAULT_RESOLVE_OPTIONS
 ): Promise<ContinueItem[]> => {
   const resolved = await Promise.all([
     ...entries.anime.map((entry) => resolveAnime(entry, fetchImpl, options)),

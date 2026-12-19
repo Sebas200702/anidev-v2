@@ -4,7 +4,8 @@
  * @module domains/people/__tests__/repositories/person-search-filters
  * @remarks Rendered offline with `PgDialect` (no DB connection).
  */
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
+import { createSqlProbe } from '@/test-utils/sql-probe'
 
 vi.mock('@config/env', () => ({
   env: {
@@ -20,15 +21,8 @@ vi.mock('@db/client', () => ({ db: { execute } }))
 const { personSearchRepository } = await import(
   '@people/repositories/person-search'
 )
-const { PgDialect } = await import('drizzle-orm/pg-core')
-
-const lastSql = () => new PgDialect().sqlToQuery(execute.mock.calls.at(-1)?.[0])
+const lastSql = createSqlProbe(execute)
 const page = { page: 3, limit: 10 }
-
-beforeEach(() => {
-  vi.clearAllMocks()
-  execute.mockResolvedValue({ rows: [] })
-})
 
 describe('personSearchRepository browse mode (no query)', () => {
   it('lists the most credited people from one aggregate, no name match', async () => {

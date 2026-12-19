@@ -7,15 +7,8 @@ import { QUEUE_STORAGE_KEY } from '@player/constants'
 import { migrateLegacyOrigins } from '@player/services/persistence/origins'
 import { queueOf, run } from '../helpers/queue'
 import type { MediaItem } from '@player/types'
+import { createStorage } from '../helpers/storage'
 
-const createStorage = () => {
-  const data = new Map<string, string>()
-  return {
-    getItem: (key: string) => data.get(key) ?? null,
-    setItem: (key: string, value: string) => void data.set(key, value),
-    removeItem: (key: string) => void data.delete(key),
-  }
-}
 const transition = { crossfadeSeconds: 0, autoAdvance: true }
 const legacy = (uid: string, kind: 'episode' | 'manga', malId = 1) =>
   ({

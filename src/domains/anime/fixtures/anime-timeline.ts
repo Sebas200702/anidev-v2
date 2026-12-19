@@ -12,9 +12,11 @@ const branch = (
   premiered: string,
   kind: AnimeTimelineBranch['kind'],
   anchorMalId: number,
-  type = 'OVA',
-  episodes = 6,
-  members: number | null = null
+  {
+    type = 'OVA',
+    episodes = 6,
+    members = null,
+  }: { type?: string; episodes?: number; members?: number | null } = {}
 ): AnimeTimelineBranch => ({
   malId,
   title,
@@ -40,9 +42,7 @@ export const animeTimelineFixture: AnimeTimeline = {
       '1993',
       'alternative',
       14719,
-      'OVA',
-      6,
-      182000
+      { type: 'OVA', episodes: 6, members: 182000 }
     ),
     branch(
       8000,
@@ -50,9 +50,7 @@ export const animeTimelineFixture: AnimeTimeline = {
       'Winter 2007',
       'alternative',
       14719,
-      'Movie',
-      1,
-      64000
+      { type: 'Movie', episodes: 1, members: 64000 }
     ),
     branch(
       30000,
@@ -60,9 +58,7 @@ export const animeTimelineFixture: AnimeTimeline = {
       'Spring 2016',
       'side-story',
       26055,
-      'Special',
-      1,
-      9000
+      { type: 'Special', episodes: 1, members: 9000 }
     ),
   ],
 }

@@ -57,7 +57,7 @@ export const clampTitle = (
     const charsPerLine = Math.floor(widthPx / (fontSize * GLYPH_WIDTH))
     if (countLines(words, charsPerLine) <= maxLines) return { text, fontSize }
   }
-  const fontSize = FONT_SIZES[FONT_SIZES.length - 1]
+  const fontSize = FONT_SIZES.at(-1) ?? FONT_SIZES[0]
   const budget = Math.floor(widthPx / (fontSize * GLYPH_WIDTH)) * maxLines
   return { text: truncate(words, budget - 6), fontSize }
 }

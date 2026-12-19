@@ -7,15 +7,16 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const listGenreNames = vi.fn()
 
+vi.mock('@utils/logger-util', () => ({ logger: { warn: vi.fn() } }))
+vi.mock('@search/repositories/search-facets', () => ({
+  searchFacetsRepository: { listGenreNames },
+}))
+
 const cache = await vi.hoisted(() =>
   import('@/test-utils/cache-store-mock').then((m) => m.computeOnlyCacheStore())
 )
 vi.mock('@lib/cache/cache-primitives', () => cache.primitives)
 vi.mock('@lib/cache/cache-store', () => cache.store)
-vi.mock('@utils/logger-util', () => ({ logger: { warn: vi.fn() } }))
-vi.mock('@search/repositories/search-facets', () => ({
-  searchFacetsRepository: { listGenreNames },
-}))
 
 const { searchFacetsService } = await import('@search/services/search-facets')
 

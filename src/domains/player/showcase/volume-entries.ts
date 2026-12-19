@@ -5,6 +5,7 @@
  */
 import VolumeControlShowcase from '@player/components/VolumeControl/VolumeControlShowcase.astro'
 import type { ShowcaseEntry } from '@components/showcase'
+import { numberControl, booleanControl } from './controls'
 
 /** Mute button with the slider that expands on hover and focus. */
 export const volumeShowcaseEntries: readonly ShowcaseEntry[] = [
@@ -17,8 +18,8 @@ export const volumeShowcaseEntries: readonly ShowcaseEntry[] = [
     component: VolumeControlShowcase,
     fixture: { isMuted: false, volume: 0.6 },
     controls: [
-      { name: 'isMuted', label: 'Muted', kind: 'boolean' },
-      { name: 'volume', label: 'Volume', kind: 'number' },
+      booleanControl('isMuted', 'Muted'),
+      numberControl('volume', 'Volume'),
     ],
     stageClass: 'max-w-xs',
   },

@@ -1,26 +1,14 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { initHeader } from '@components/header/script'
+import { FakeEventTarget } from '../helpers/fake-event-target'
 
-type Handler = () => void
-
-class FakeElement {
+class FakeElement extends FakeEventTarget {
   dataset: Record<string, string> = {}
   inert = false
-  listeners = new Map<string, Set<Handler>>()
   scrollTop = 0
   scrollHeight = 3000
   clientHeight = 800
   children: Record<string, FakeElement | null> = {}
-  addEventListener(type: string, fn: Handler) {
-    if (!this.listeners.has(type)) this.listeners.set(type, new Set())
-    this.listeners.get(type)?.add(fn)
-  }
-  removeEventListener(type: string, fn: Handler) {
-    this.listeners.get(type)?.delete(fn)
-  }
-  emit(type: string) {
-    for (const fn of this.listeners.get(type) ?? []) fn()
-  }
   querySelector(selector: string) {
     return this.children[selector] ?? null
   }

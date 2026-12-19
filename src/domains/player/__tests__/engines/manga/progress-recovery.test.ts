@@ -1,41 +1,15 @@
 // @vitest-environment happy-dom
-import { installMemoryStorage } from '@utils/__tests__/memory-storage'
-import { clearCachedShell } from '@utils/client-session'
 import { storeAnonymousShell } from '@utils/client-session/storage'
-import { resetEnsureSession } from '@utils/ensure-session'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
+import {
+  json,
+  realShell,
+  resetRecoveryEachTest,
+  stubCreation,
+} from '../../helpers/progress-recovery'
 import { createMangaProgressSync } from '@player/engines/manga/progress'
 
-const realShell = () =>
-  JSON.stringify({
-    user: {
-      id: 'real-1',
-      name: 'A',
-      email: 'a@b.c',
-      avatar: null,
-      canVerifyEmail: false,
-    },
-    appearance: { themeCss: '', themeMode: 'dark' },
-  })
-
-const json = (body: unknown, status = 200) =>
-  new Response(JSON.stringify(body), { status })
-
-/** Stubs `POST /api/auth/anonymous` (the recovery's session creation). */
-const stubCreation = () => {
-  const creation = vi.fn(async () =>
-    json({ data: { user: { id: 'anon-2', isAnonymous: true } } })
-  )
-  vi.stubGlobal('fetch', creation)
-  return creation
-}
-
-beforeEach(() => {
-  installMemoryStorage()
-  clearCachedShell()
-  resetEnsureSession()
-})
-afterEach(() => vi.unstubAllGlobals())
+resetRecoveryEachTest()
 
 const entry = {
   mangaId: 13,

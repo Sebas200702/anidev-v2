@@ -5,17 +5,11 @@
  */
 import { MangaReaderEngine } from '@player/engines/manga'
 import { FixtureMangaSource } from '@player/manga-sources'
-import type { MangaItem } from '@player/types'
 import { describe, expect, it } from 'vitest'
+import { fixtureMangaItem } from '../../helpers/manga-fixtures'
 
-const item = (chapterId: string, language: string): MangaItem => ({
-  uid: 'u1',
-  resourceId: `manga:${chapterId}`,
-  kind: 'manga',
-  title: 'Chapter',
-  transition: { crossfadeSeconds: 0, autoAdvance: false },
-  payload: { sourceId: 'fixture', mangaId: '1', chapterId, language },
-})
+const item = (chapterId: string, language: string) =>
+  fixtureMangaItem('Chapter', chapterId, language)
 
 const open = async (
   preferred: string | undefined,

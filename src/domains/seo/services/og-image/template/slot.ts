@@ -60,9 +60,8 @@ export const detailSlot = (card: OgCard, width: number): OgElement | null => {
   }
   if (extra?.kind === 'songs') return songRows(extra.songs, width)
   const stat = statOf(card)
-  const chips = card.tab
-    ? []
-    : fittingChips(card, stat ? statWidth(stat) : -GAP, width)
+  const used = stat ? statWidth(stat) : -GAP
+  const chips = card.tab ? [] : fittingChips(card, used, width)
   if (!stat && chips.length === 0) return null
   return box(
     { alignItems: 'center', gap: GAP, marginTop: 8 },

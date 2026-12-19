@@ -377,41 +377,34 @@ describe('onRequest session hint cookie', () => {
     )
   })
 
-  it('appends anidev_signed_in=1 on an authenticated non-catalog route when hint is missing', async () => {
+  it.each([
+    [
+      'appends anidev_signed_in=1 on an authenticated non-catalog route when hint is missing',
+      'better-auth.session_token=tok123',
+      (cookies: string[]) =>
+        expect(cookies).toContain('anidev_signed_in=1; Path=/; SameSite=Lax'),
+    ],
+    [
+      'does not re-send anidev_signed_in when authenticated user already has the hint',
+      'better-auth.session_token=tok123; anidev_signed_in=1',
+      (cookies: string[]) => expect(cookies).toEqual([]),
+    ],
+  ])('%s', async (_title, cookie, assertCookies) => {
     resolveAuthActor.mockResolvedValue({
       user: { id: 'u1' },
       session: { id: 's1' },
     })
-    const context = ctx('/api/user/me', 'better-auth.session_token=tok123')
     const ok = () =>
       new Response(JSON.stringify({ data: {} }), {
         headers: { 'content-type': 'application/json' },
       })
 
-    const res = (await (onRequest as Middleware)(context, ok)) as Response
+    const res = (await (onRequest as Middleware)(
+      ctx('/api/user/me', cookie),
+      ok
+    )) as Response
 
-    expect(res.headers.getSetCookie()).toContain(
-      'anidev_signed_in=1; Path=/; SameSite=Lax'
-    )
-  })
-
-  it('does not re-send anidev_signed_in when authenticated user already has the hint', async () => {
-    resolveAuthActor.mockResolvedValue({
-      user: { id: 'u1' },
-      session: { id: 's1' },
-    })
-    const context = ctx(
-      '/api/user/me',
-      'better-auth.session_token=tok123; anidev_signed_in=1'
-    )
-    const ok = () =>
-      new Response(JSON.stringify({ data: {} }), {
-        headers: { 'content-type': 'application/json' },
-      })
-
-    const res = (await (onRequest as Middleware)(context, ok)) as Response
-
-    expect(res.headers.getSetCookie()).toEqual([])
+    assertCookies(res.headers.getSetCookie())
   })
 
   it('clears anidev_signed_in when session is expired on a checked route', async () => {

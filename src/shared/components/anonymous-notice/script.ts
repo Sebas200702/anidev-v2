@@ -19,6 +19,6 @@ export const syncGuestNotice = (root: ParentNode = document): void => {
   for (const el of root.querySelectorAll<HTMLElement>(
     '[data-anonymous-notice],[data-hide-for-guest]'
   )) {
-    el.hidden = el.hasAttribute('data-anonymous-notice') !== isGuest
+    el.hidden = (el.dataset.anonymousNotice !== undefined) !== isGuest
   }
 }

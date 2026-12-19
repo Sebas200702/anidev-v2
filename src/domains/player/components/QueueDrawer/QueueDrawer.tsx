@@ -8,6 +8,7 @@ import { usePlayerStore } from '@player/stores/use-player-store'
 import { useEffect, useRef } from 'react'
 import { closeQueue, getVisibleColumn } from './open-queue'
 import { QueueDrawerView } from './QueueDrawerView'
+import { useElementKeys } from './use-element-keys'
 
 /**
  * Opens from the mini-player, the bars and the phone queue peek whenever no
@@ -23,6 +24,13 @@ export function QueueDrawer() {
   useEffect(() => {
     if (isShown) panelRef.current?.focus({ preventScroll: true })
   }, [isShown])
+  useElementKeys(
+    panelRef,
+    (event) => {
+      if (event.key === 'Escape') closeQueue()
+    },
+    { isActive: isShown }
+  )
   if (!isShown) return null
 
   return (

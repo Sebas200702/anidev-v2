@@ -4,24 +4,15 @@
  * @module domains/settings/__tests__/catalog/mockup-pages
  */
 import { findSettingsPage } from '@settings/catalog'
-import type { Setting } from '@settings/catalog'
 import { describe, expect, it } from 'vitest'
-
-const rowsOf = (slug: string): Setting[] =>
-  findSettingsPage(slug)?.page.blocks.flatMap(({ settings }) => settings) ?? []
-const row = (slug: string, label: string) => {
-  const found = rowsOf(slug).find((item) => item.label === label)
-  if (!found) throw new Error(`${slug} has no row ${label}`)
-  return found
-}
-const labels = (setting: Setting) =>
-  'options' in setting.control
-    ? setting.control.options.map(({ label }) => label)
-    : []
-const values = (setting: Setting) =>
-  'options' in setting.control
-    ? setting.control.options.map(({ value }) => value)
-    : []
+import {
+  expectChoice,
+  labels,
+  row,
+  rowLabels,
+  rowsOf,
+  values,
+} from './catalog-lookups'
 
 describe('Profile', () => {
   const page = findSettingsPage('profile')?.page
@@ -36,7 +27,7 @@ describe('Lists and progress', () => {
   it('says what it is', () =>
     expect(page?.description).toBe('How AniDev keeps count for you.'))
   it('lists the rows in order', () =>
-    expect(rowsOf('lists').map(({ label }) => label)).toEqual([
+    expect(rowLabels('lists')).toEqual([
       'New titles go to',
       'Move them as I watch or read',
       'An episode counts from',
@@ -96,7 +87,7 @@ describe('Text and motion', () => {
   const page = findSettingsPage('text-and-motion')?.page
   it('has the site preview', () => expect(page?.preview).toBe('site'))
   it('lists the rows in order', () =>
-    expect(rowsOf('text-and-motion').map(({ label }) => label)).toEqual([
+    expect(rowLabels('text-and-motion')).toEqual([
       'Text size',
       'Space between things',
       'High contrast',
@@ -104,25 +95,31 @@ describe('Text and motion', () => {
       'Artwork behind pages',
       'Anime titles as',
     ]))
-  it('spaces things compact, normal or roomy', () => {
-    const setting = row('text-and-motion', 'Space between things')
-    expect(labels(setting)).toEqual(['Compact', 'Normal', 'Roomy'])
-    expect(setting.fallback).toBe('normal')
-  })
+  it('spaces things compact, normal or roomy', () =>
+    expectChoice(
+      'text-and-motion',
+      'Space between things',
+      ['Compact', 'Normal', 'Roomy'],
+      'normal'
+    ))
   it('has no hint on high contrast', () =>
     expect(row('text-and-motion', 'High contrast').hint).toBeUndefined())
-  it('follows the system for animations unless told otherwise', () => {
-    const setting = row('text-and-motion', 'Animations')
-    expect(labels(setting)).toEqual(['System', 'Reduced', 'All'])
-    expect(setting.fallback).toBe('system')
-  })
+  it('follows the system for animations unless told otherwise', () =>
+    expectChoice(
+      'text-and-motion',
+      'Animations',
+      ['System', 'Reduced', 'All'],
+      'system'
+    ))
   it('shows the artwork behind pages by default', () =>
     expect(row('text-and-motion', 'Artwork behind pages').fallback).toBe(true))
-  it('shows the logo of an anime unless text is chosen', () => {
-    const setting = row('text-and-motion', 'Anime titles as')
-    expect(labels(setting)).toEqual(['Logo', 'Text'])
-    expect(setting.fallback).toBe('logo')
-  })
+  it('shows the logo of an anime unless text is chosen', () =>
+    expectChoice(
+      'text-and-motion',
+      'Anime titles as',
+      ['Logo', 'Text'],
+      'logo'
+    ))
 })
 
 describe('Language', () => {
@@ -147,16 +144,13 @@ describe('Language', () => {
     expect(setting.hint).toBe('Anime titles, episodes, manga and lyrics.')
     expect(setting.fallback).toBe('es-419')
   })
-  it('falls back to English, another language or asks', () => {
-    const setting = row('language', 'If it is not available')
-    expect(labels(setting)).toEqual([
-      'English',
-      'Español (España)',
-      '日本語',
-      'Ask me',
-    ])
-    expect(setting.fallback).toBe('en')
-  })
+  it('falls back to English, another language or asks', () =>
+    expectChoice(
+      'language',
+      'If it is not available',
+      ['English', 'Español (España)', '日本語', 'Ask me'],
+      'en'
+    ))
   it('has no hint on titles and starts on the preferred language', () => {
     const setting = row('language', 'Titles')
     expect(labels(setting)).toEqual([

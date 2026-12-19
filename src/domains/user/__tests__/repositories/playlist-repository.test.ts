@@ -5,25 +5,19 @@
  * @module domains/user/__tests__/repositories/playlist-repository
  */
 import { PgDialect } from 'drizzle-orm/pg-core'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
+import { resetPlaylistTxEachTest } from '@/test-utils/playlist-tx-harness'
 import { chainRecording } from '@shared/__tests__/helpers/drizzle-mock'
 
-vi.mock('@config/env', () => ({
-  env: { NODE_ENV: 'test', LOG_LEVEL: 'silent' },
-}))
+vi.mock('@config/env', async () =>
+  (await import('@/test-utils/silent-env-mock')).silentEnvMock()
+)
 
-const tx = vi.hoisted(() => ({
-  select: vi.fn(),
-  insert: vi.fn(),
-  update: vi.fn(),
-  delete: vi.fn(),
-  execute: vi.fn(),
-}))
-const dbMock = vi.hoisted(() => ({
-  select: vi.fn(),
-  transaction: vi.fn(),
-}))
-vi.mock('@db/client', () => ({ db: dbMock }))
+const h = await vi.hoisted(async () =>
+  (await import('@/test-utils/playlist-tx-harness')).createPlaylistTxHarness()
+)
+const { tx, dbMock } = h
+vi.mock('@db/client', () => ({ db: h.dbMock }))
 
 const { playlistRepository } = await import('@user/repositories/playlist')
 
@@ -37,10 +31,7 @@ const queue = (method: ReturnType<typeof vi.fn>, ...batches: unknown[][]) => {
   return recorded
 }
 
-beforeEach(() => {
-  vi.resetAllMocks()
-  dbMock.transaction.mockImplementation((cb) => cb(tx))
-})
+resetPlaylistTxEachTest(h)
 
 describe('like', () => {
   it('records the like and increments the counter once', async () => {

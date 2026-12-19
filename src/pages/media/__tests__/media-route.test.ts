@@ -23,6 +23,16 @@ vi.mock('@media/services/media', () => ({
   mediaService: mediaServiceMock,
 }))
 
+// Expected failures (bad path, throttled/down upstream) are logged at error
+// level by the shared handler: capture them instead of printing to stderr.
+const loggerMock = vi.hoisted(() => ({
+  error: vi.fn(),
+  warn: vi.fn(),
+  info: vi.fn(),
+  debug: vi.fn(),
+}))
+vi.mock('@utils/logger-util', () => ({ logger: loggerMock }))
+
 // The miss budget runs before the handler: keep it under the limit, offline.
 vi.mock('@lib/cache/client', () => ({
   redis: { eval: vi.fn().mockResolvedValue([1, 60]) },

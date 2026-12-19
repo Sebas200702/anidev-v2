@@ -8,6 +8,7 @@
  * previous, play, next). Swiping down on the header closes it. Hidden from
  * `md`, where fullscreen takes over.
  */
+import { useElementKeys } from '@player/components/QueueDrawer/use-element-keys'
 import { QUIET_CLASS } from '@player/components/TicketMenu'
 import { Timeline } from '@player/components/Timeline'
 import {
@@ -19,7 +20,7 @@ import {
 } from '@tabler/icons-react'
 import type { PlaybackStatus } from '@player/types'
 import { useEffect, useRef } from 'react'
-import type { KeyboardEvent, PointerEventHandler, ReactNode } from 'react'
+import type { PointerEventHandler, ReactNode } from 'react'
 
 /** Props of {@link KaraokeSheetView}. */
 export interface KaraokeSheetViewProps {
@@ -51,27 +52,26 @@ const BIG =
 /** Sheet over the page: lyrics first, controls at the bottom. */
 export function KaraokeSheetView(props: Readonly<KaraokeSheetViewProps>) {
   const isPlaying = props.status === 'playing'
-  const sheetRef = useRef<HTMLDivElement>(null)
+  const sheetRef = useRef<HTMLDialogElement>(null)
   // Escape is handled on the dialog, so focus has to start inside it.
   useEffect(() => {
     if (!props.isPreview) sheetRef.current?.focus()
   }, [props.isPreview])
-  const onKeyDown = (event: KeyboardEvent) => {
+  useElementKeys(sheetRef, (event) => {
     if (event.key === 'Escape') props.onClose()
-  }
+  })
   return (
-    <div
+    <dialog
+      open
       ref={sheetRef}
       tabIndex={-1}
-      role="dialog"
       aria-modal="true"
       aria-label="Fullscreen lyrics"
       data-karaoke-sheet
-      onKeyDown={onKeyDown}
-      className={`on-media bg-surface flex flex-col outline-none pb-[env(safe-area-inset-bottom)] ${
+      className={`on-media bg-surface m-0 flex max-h-none flex-col text-inherit outline-none pb-[env(safe-area-inset-bottom)] ${
         props.isPreview
           ? 'border-border-strong relative h-[640px] w-[390px] max-w-full overflow-hidden border-2'
-          : 'fixed inset-0 z-110 md:hidden'
+          : 'fixed inset-0 z-110 h-auto w-auto max-w-none md:hidden'
       }`}
     >
       <header
@@ -148,6 +148,6 @@ export function KaraokeSheetView(props: Readonly<KaraokeSheetViewProps>) {
           </button>
         </div>
       </div>
-    </div>
+    </dialog>
   )
 }

@@ -346,43 +346,35 @@ describe('fetchUpstreamStream — rotated hosts without a tuned entry', () => {
     )
   })
 
-  it('gives up with the typed upstream error when every referer is rejected', async () => {
-    fetchMock.mockImplementation(async () => jsonResponse('', { status: 403 }))
+  it.each([
+    [
+      'gives up with the typed upstream error when every referer is rejected',
+      403,
+      'https://rotated-denied.newcdn.top/a/sub.jpeg',
+      {},
+      4,
+    ],
+    [
+      'does not retry on non-403 failures',
+      404,
+      'https://rotated-404.newcdn.top/a/sub.jpeg',
+      {},
+      1,
+    ],
+    [
+      'never retries a tuned host: its measured headers stay authoritative',
+      403,
+      ECHOMEADOW_SUBS,
+      ECHOMEADOW_HEADERS,
+      1,
+    ],
+  ])('%s', async (_title, status, url, headers, calls) => {
+    fetchMock.mockImplementation(async () => jsonResponse('', { status }))
 
     await expect(
-      fetchUpstreamStream({
-        url: 'https://rotated-denied.newcdn.top/a/sub.jpeg',
-        kind: 'vtt',
-        headers: {},
-      })
+      fetchUpstreamStream({ url, kind: 'vtt', headers })
     ).rejects.toMatchObject({ code: 'STREAM_SUBTITLE_UNAVAILABLE' })
-    expect(fetchMock).toHaveBeenCalledTimes(4)
-  })
-
-  it('does not retry on non-403 failures', async () => {
-    fetchMock.mockImplementation(async () => jsonResponse('', { status: 404 }))
-
-    await expect(
-      fetchUpstreamStream({
-        url: 'https://rotated-404.newcdn.top/a/sub.jpeg',
-        kind: 'vtt',
-        headers: {},
-      })
-    ).rejects.toMatchObject({ code: 'STREAM_SUBTITLE_UNAVAILABLE' })
-    expect(fetchMock).toHaveBeenCalledTimes(1)
-  })
-
-  it('never retries a tuned host: its measured headers stay authoritative', async () => {
-    fetchMock.mockImplementation(async () => jsonResponse('', { status: 403 }))
-
-    await expect(
-      fetchUpstreamStream({
-        url: ECHOMEADOW_SUBS,
-        kind: 'vtt',
-        headers: ECHOMEADOW_HEADERS,
-      })
-    ).rejects.toMatchObject({ code: 'STREAM_SUBTITLE_UNAVAILABLE' })
-    expect(fetchMock).toHaveBeenCalledTimes(1)
+    expect(fetchMock).toHaveBeenCalledTimes(calls)
   })
 
   it('skips the ladder for a host that just rejected every profile', async () => {

@@ -9,6 +9,7 @@
  * Enter) that opens scrolled to the current chapter; Escape closes. Only the
  * number and title are shown, never where a chapter comes from.
  */
+import { useElementKeys } from '@player/components/QueueDrawer/use-element-keys'
 import { IconX } from '@tabler/icons-react'
 import { useEffect, useRef, useState } from 'react'
 import type { MangaChapterInfo } from '@player/manga-sources'
@@ -35,27 +36,28 @@ export function MangaChapterList(props: Readonly<MangaChapterListProps>) {
   )
   const [active, setActive] = useState(currentIndex)
   const listRef = useRef<HTMLDivElement>(null)
+  const dialogRef = useRef<HTMLDialogElement>(null)
 
   useEffect(() => {
     const node = listRef.current?.children[active]
     if (node instanceof HTMLElement) node.focus({ preventScroll: false })
   }, [active])
 
-  const handleKey = (event: React.KeyboardEvent) => {
+  useElementKeys(dialogRef, (event) => {
     if (event.key === 'Escape') return props.onClose()
     const next = moveChapterFocus(active, event.key, rows.length)
     if (next === active) return
     event.preventDefault()
     setActive(next)
-  }
+  })
 
   return (
-    <div
-      role="dialog"
+    <dialog
+      open
+      ref={dialogRef}
       aria-label="Chapters"
       data-manga-chapters
-      onKeyDown={handleKey}
-      className="border-border-strong bg-surface-raised shadow-lift-lg absolute inset-y-0 right-0 z-20 flex w-[360px] max-w-[75%] flex-col border-l-2"
+      className="border-border-strong bg-surface-raised shadow-lift-lg absolute inset-y-0 right-0 left-auto z-20 m-0 flex h-auto max-h-none w-[360px] max-w-[75%] flex-col border-l-2 text-inherit"
     >
       <div className="border-border flex items-center justify-between border-b px-4 py-3.5">
         <h3 className="font-label text-sm font-bold tracking-[0.14em] text-neutral-50 uppercase">
@@ -107,6 +109,6 @@ export function MangaChapterList(props: Readonly<MangaChapterListProps>) {
           ))}
         </div>
       )}
-    </div>
+    </dialog>
   )
 }

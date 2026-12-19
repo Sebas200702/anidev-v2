@@ -6,21 +6,6 @@
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-vi.mock('astro:middleware', () => ({
-  defineMiddleware: (fn: unknown) => fn,
-}))
-vi.mock('@lib/monitoring/sentry', () => ({ initAstroSentry: vi.fn() }))
-vi.mock('@config/env', () => ({
-  env: {
-    NODE_ENV: 'test',
-    LOG_LEVEL: 'silent',
-    DATABASE_URL: 'postgres://test:test@localhost/test',
-    REDIS_URL: 'redis://localhost:6379',
-    APP_BASE_URL: 'http://localhost:4321',
-    BETTER_AUTH_SECRET: 'test-secret-test-secret-test-secret-test-secret',
-  },
-}))
-
 const { resolveAuthActor, getLook } = vi.hoisted(() => ({
   resolveAuthActor: vi.fn(),
   getLook: vi.fn(),
@@ -32,6 +17,15 @@ vi.mock('@auth/middleware', () => ({ resolveAuthActor }))
 vi.mock('@user/services/user-appearance', () => ({
   userAppearanceService: { getLook },
 }))
+vi.mock('@config/env', async () =>
+  (await import('./helpers/middleware-mocks')).middlewareEnvMock()
+)
+vi.mock('@lib/monitoring/sentry', async () =>
+  (await import('./helpers/middleware-mocks')).sentryMock()
+)
+vi.mock('astro:middleware', async () =>
+  (await import('./helpers/middleware-mocks')).astroMiddlewareMock()
+)
 vi.mock('@utils/logger-util', () => ({
   logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn(), debug: vi.fn() },
 }))
@@ -62,6 +56,21 @@ const hintCookies = (response: Response) =>
   response.headers
     .getSetCookie()
     .filter((c) => c.startsWith('anidev_signed_in'))
+
+/** Resolves the session to `user`, then runs the middleware for one request. */
+const requestAs = async (
+  user: typeof anonymous | typeof account,
+  path: string,
+  method = 'GET'
+) => {
+  resolveAuthActor.mockResolvedValue({ user, session: { id: 's' } })
+  const next = vi.fn(() => new Response('ok'))
+  const response = (await (onRequest as Middleware)(
+    ctx(path, SESSION, method),
+    next
+  )) as Response
+  return { response, next }
+}
 
 beforeEach(() => {
   vi.clearAllMocks()
@@ -156,15 +165,7 @@ describe('account-only routes', () => {
     ['PUT', '/api/user/u1/avatar'],
     ['POST', '/api/user/lists/import'],
   ])('rejects an anonymous session on %s %s with 401', async (method, path) => {
-    resolveAuthActor.mockResolvedValue({
-      user: anonymous,
-      session: { id: 's' },
-    })
-    const next = vi.fn(() => new Response('ok'))
-    const response = (await (onRequest as Middleware)(
-      ctx(path, SESSION, method),
-      next
-    )) as Response
+    const { response, next } = await requestAs(anonymous, path, method)
 
     expect(response.status).toBe(401)
     expect((await response.json()).code).toBe('AUTH_REQUIRED')
@@ -184,27 +185,14 @@ describe('account-only routes', () => {
     ['POST', '/api/search-history'],
     ['POST', '/api/auth/logout'],
   ])('lets an anonymous session through on %s %s', async (method, path) => {
-    resolveAuthActor.mockResolvedValue({
-      user: anonymous,
-      session: { id: 's' },
-    })
-    const next = vi.fn(() => new Response('ok'))
-    const response = (await (onRequest as Middleware)(
-      ctx(path, SESSION, method),
-      next
-    )) as Response
+    const { response, next } = await requestAs(anonymous, path, method)
 
     expect(response.status).toBe(200)
     expect(next).toHaveBeenCalled()
   })
 
   it('lets a real account through account-only routes', async () => {
-    resolveAuthActor.mockResolvedValue({ user: account, session: { id: 's' } })
-    const next = vi.fn(() => new Response('ok'))
-    const response = (await (onRequest as Middleware)(
-      ctx('/api/auth/password', SESSION, 'PUT'),
-      next
-    )) as Response
+    const { response } = await requestAs(account, '/api/auth/password', 'PUT')
 
     expect(response.status).toBe(200)
   })
@@ -219,42 +207,25 @@ describe('account-only routes: encoded spellings', () => {
     ['PUT', '//api/auth/password'],
     ['PUT', '/API/auth/password/'],
   ])('rejects an anonymous session on %s %s with 401', async (method, path) => {
-    resolveAuthActor.mockResolvedValue({
-      user: anonymous,
-      session: { id: 's' },
-    })
-    const next = vi.fn(() => new Response('ok'))
-    const response = (await (onRequest as Middleware)(
-      ctx(path, SESSION, method),
-      next
-    )) as Response
+    const { response, next } = await requestAs(anonymous, path, method)
 
     expect(response.status).toBe(401)
     expect(next).not.toHaveBeenCalled()
   })
 
   it('answers 400 to an anonymous session with a malformed path', async () => {
-    resolveAuthActor.mockResolvedValue({
-      user: anonymous,
-      session: { id: 's' },
-    })
-    const next = vi.fn(() => new Response('ok'))
-    const response = (await (onRequest as Middleware)(
-      ctx('/api/user/%zz', SESSION, 'PATCH'),
-      next
-    )) as Response
+    const { response, next } = await requestAs(
+      anonymous,
+      '/api/user/%zz',
+      'PATCH'
+    )
 
     expect(response.status).toBe(400)
     expect(next).not.toHaveBeenCalled()
   })
 
   it('lets a real account through on an encoded account-only path', async () => {
-    resolveAuthActor.mockResolvedValue({ user: account, session: { id: 's' } })
-    const next = vi.fn(() => new Response('ok'))
-    const response = (await (onRequest as Middleware)(
-      ctx('/api/auth/s%65ssions', SESSION, 'GET'),
-      next
-    )) as Response
+    const { response } = await requestAs(account, '/api/auth/s%65ssions', 'GET')
 
     expect(response.status).toBe(200)
   })

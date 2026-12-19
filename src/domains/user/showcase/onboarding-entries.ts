@@ -4,6 +4,7 @@
  * @module domains/user/showcase/onboarding-entries
  */
 import type { ShowcaseEntry } from '@components/showcase'
+import { booleanControl, textControl } from '@components/showcase/controls'
 import { FavoriteCard } from '@user/components/onboarding-favorites'
 import { ProfileCard } from '@user/components/onboarding-habits'
 import { OnboardingProgress } from '@user/components/onboarding-step'
@@ -62,12 +63,12 @@ export const onboardingShowcaseEntries: readonly ShowcaseEntry[] = [
       },
     },
     controls: [
-      { name: 'item.title', label: 'Title', kind: 'text' },
-      { name: 'item.artist', label: 'Artist', kind: 'text' },
-      { name: 'item.meta', label: 'Meta', kind: 'text' },
-      { name: 'item.score', label: 'Score', kind: 'text' },
-      { name: 'isPicked', label: 'Picked', kind: 'boolean' },
-      { name: 'isSquare', label: 'Square', kind: 'boolean' },
+      textControl('item.title', 'Title'),
+      textControl('item.artist', 'Artist'),
+      textControl('item.meta', 'Meta'),
+      textControl('item.score', 'Score'),
+      booleanControl('isPicked', 'Picked'),
+      booleanControl('isSquare', 'Square'),
     ],
     presets: [{ label: 'picked', values: { isPicked: 'true' } }],
     stageClass: 'mx-auto max-w-44',

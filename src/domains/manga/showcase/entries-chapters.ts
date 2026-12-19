@@ -9,6 +9,16 @@ import MangaChapterPager from '../components/manga-chapter-pager/manga-chapter-p
 import { mangaChapterListFixture } from './fixtures'
 import { loadMangaChapterList } from './loaders'
 
+/** Preset for an in-flight chapter search at the given loader phase. */
+const searchingPreset = (label: string, loaderPhase: string) => ({
+  label,
+  values: {
+    'state.refreshing': 'true',
+    'state.chapters': '[]',
+    loaderPhase,
+  },
+})
+
 export const mangaChapterEntries: readonly ShowcaseEntry[] = [
   {
     slug: 'manga-chapter-list',
@@ -43,22 +53,8 @@ export const mangaChapterEntries: readonly ShowcaseEntry[] = [
             '[{"id":"n2","number":2,"title":"Second","pageCount":null,"volume":1,"publishedAt":"2024-02-01","thumbnailUrl":"/media/manga/13/volume/1?w=96"},{"id":"n1","number":1,"title":null,"pageCount":null,"volume":1,"publishedAt":null,"thumbnailUrl":"/media/manga/13/volume/1?w=96"}]',
         },
       },
-      {
-        label: 'searching',
-        values: {
-          'state.refreshing': 'true',
-          'state.chapters': '[]',
-          loaderPhase: 'searching',
-        },
-      },
-      {
-        label: 'still looking',
-        values: {
-          'state.refreshing': 'true',
-          'state.chapters': '[]',
-          loaderPhase: 'still-looking',
-        },
-      },
+      searchingPreset('searching', 'searching'),
+      searchingPreset('still looking', 'still-looking'),
       {
         label: 'no chapters found',
         values: { 'state.chapters': '[]', loaderPhase: 'gave-up' },

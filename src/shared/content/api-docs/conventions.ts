@@ -7,10 +7,8 @@
  * `@middleware/rate-limit/constants` and `@http/public-cache`; keep them in
  * sync when those change.
  */
-import { API_BASE_URL } from '../constants'
-
 /** Public base URL every path in the docs is relative to. */
-export const DOCS_BASE_URL = API_BASE_URL
+export { API_BASE_URL as DOCS_BASE_URL } from '../constants'
 
 /** Shape of every response, with a worked example. */
 export const ENVELOPE_EXAMPLE = {

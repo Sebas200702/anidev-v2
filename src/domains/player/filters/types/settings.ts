@@ -4,9 +4,6 @@
  * @module domains/player/filters/types/settings
  */
 
-/** Strength of a filter in percent; 0 turns it off. */
-export type FilterStrength = number
-
 /** Size of an Anime4K network: `light` is about half the cost of `quality`. */
 export type NetSize = 'off' | 'light' | 'quality'
 
@@ -47,14 +44,14 @@ export interface FilterSettings {
   softLines: boolean
   /** Doubles the size twice when the output is far above the source. */
   upscaleTwice: boolean
-  deblock: FilterStrength
-  denoise: FilterStrength
+  deblock: number
+  denoise: number
   /** Needs frame history; warns about ghosting in the UI. */
   temporalDenoise: boolean
-  deband: FilterStrength
+  deband: number
   /** Smooths stair steps and wobbles along the lines. */
-  lineSmooth: FilterStrength
-  sharpen: FilterStrength
+  lineSmooth: number
+  sharpen: number
   output: OutputResolution
   /** The user allows the pipeline to turn itself off when it is too slow. */
   autoDisable: boolean

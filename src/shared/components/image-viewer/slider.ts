@@ -32,7 +32,7 @@ const TIMING = { duration: SLIDE_MS, easing: 'ease-out' }
 /** A still copy of the image, exactly over it, to slide out. */
 const createGhost = (image: HTMLImageElement): HTMLImageElement => {
   const ghost = image.cloneNode() as HTMLImageElement
-  ghost.removeAttribute('data-viewer-image')
+  delete ghost.dataset.viewerImage
   ghost.alt = ''
   ghost.decoding = 'sync'
   Object.assign(ghost.style, {

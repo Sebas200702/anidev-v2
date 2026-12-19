@@ -64,11 +64,10 @@ export const guardSingleSubtitleTrack = (
     for (const track of Array.from(tracks)) {
       if (!track || !isSubtitleKind(track.kind)) continue
       const isChosen = label !== null && track.label === label
-      const mode = !isChosen
-        ? 'disabled'
-        : track.mode === 'showing' && isNative()
-          ? 'showing'
-          : 'hidden'
+      let mode: SubtitleTrackLike['mode'] = 'disabled'
+      if (isChosen) {
+        mode = track.mode === 'showing' && isNative() ? 'showing' : 'hidden'
+      }
       if (track.mode !== mode) track.mode = mode
     }
   }

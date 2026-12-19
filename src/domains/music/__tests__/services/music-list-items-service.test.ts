@@ -4,39 +4,16 @@
  * @module domains/music/__tests__/services/music-list-items-service
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { musicRepos } from '../helpers/music-list-service-env'
 
-vi.mock('@config/env', () => ({
-  env: {
-    NODE_ENV: 'test',
-    LOG_LEVEL: 'silent',
-    APP_BASE_URL: 'http://localhost',
-  },
-}))
-vi.mock('@lib/cache/cache-primitives', () =>
-  import('@/test-utils/cache-store-mock').then((m) =>
-    m.missingCachePrimitives()
-  )
-)
-vi.mock('@music/mappers/music-filters', () => ({
-  mapMusicListFilters: (p: unknown) => p,
-}))
-
-const { getMusicList, getMusicListCount } = vi.hoisted(() => ({
-  getMusicList: vi.fn(),
-  getMusicListCount: vi.fn(),
-}))
-vi.mock('@music/repositories/music-list', () => ({
-  musicListRepository: { getMusicList, getMusicListCount },
-}))
-vi.mock('@music/repositories/music-relation', () => ({
-  musicRelationRepository: { findArtistsByMusicIds: vi.fn(async () => []) },
-}))
-vi.mock('@music/repositories/music-stream', () => ({
-  musicStreamRepository: { findStreamsByMusicIds: vi.fn(async () => []) },
-}))
-vi.mock('@music/repositories/anime-music', () => ({
-  animeMusicRepository: { findFirstAnimeByMusicIds: vi.fn(async () => []) },
-}))
+await vi.hoisted(() => import('../helpers/music-list-service-env'))
+const {
+  getMusicList,
+  getMusicListCount,
+  findArtistsByMusicIds,
+  findStreamsByMusicIds,
+  findFirstAnimeByMusicIds,
+} = musicRepos
 vi.mock('@music/mappers/music-card', () => ({
   mapMusicListToCards: ({ musicList }: { musicList: unknown[] }) =>
     musicList.map((m) => ({ card: m })),
@@ -49,6 +26,9 @@ import { musicListService } from '@music/services/music-list'
 describe('musicListService.getMusicListItems', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    findArtistsByMusicIds.mockResolvedValue([])
+    findStreamsByMusicIds.mockResolvedValue([])
+    findFirstAnimeByMusicIds.mockResolvedValue([])
     getMusicList.mockResolvedValue([{ id: 1 }, { id: 2 }])
     getMusicListCount.mockResolvedValue(2)
   })

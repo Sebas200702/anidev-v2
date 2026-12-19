@@ -8,31 +8,12 @@
  * Follows the repo TDD/unit-test layout.
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { listRepo } from '../helpers/anime-list-service-env'
 
-vi.mock('@config/env', () => ({
-  env: { NODE_ENV: 'test', LOG_LEVEL: 'silent' },
-}))
-vi.mock('@lib/cache/cache-primitives', () =>
-  import('@/test-utils/cache-store-mock').then((m) =>
-    m.missingCachePrimitives()
-  )
-)
-vi.mock('@anime/mappers/anime-filters', () => ({
-  mapAnimeFilters: (p: Record<string, unknown>) => ({ ...p, mapped: true }),
-}))
+await vi.hoisted(() => import('../helpers/anime-list-service-env'))
+const { getAnimeList, getAnimeListCount } = listRepo
 
-const { getAnimeList, getAnimeListCount, mapCards } = vi.hoisted(() => ({
-  getAnimeList: vi.fn(),
-  getAnimeListCount: vi.fn(),
-  mapCards: vi.fn(),
-}))
-
-vi.mock('@anime/repositories/anime-list', () => ({
-  animeListRepository: {
-    getAnimeList,
-    getAnimeListCount,
-  },
-}))
+const { mapCards } = vi.hoisted(() => ({ mapCards: vi.fn() }))
 vi.mock('@anime/mappers/anime-card', () => ({
   mapAnimeListToCards: mapCards,
 }))

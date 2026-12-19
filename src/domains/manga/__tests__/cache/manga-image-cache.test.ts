@@ -8,6 +8,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 vi.mock('@config/env', () => ({ env: { NODE_ENV: 'test' } }))
 const redis = vi.hoisted(() => ({ getBuffer: vi.fn(), set: vi.fn() }))
 vi.mock('@lib/cache/client', () => ({ redis }))
+const { warn } = vi.hoisted(() => ({ warn: vi.fn() }))
+vi.mock('@utils/logger-util', () => ({ logger: { warn } }))
 
 const {
   cacheMangaImage,
@@ -65,6 +67,14 @@ describe('manga image cache', () => {
     await expect(
       cacheMangaImage(URL_A, 'image/png', bytes)
     ).resolves.toBeUndefined()
+    expect(warn).toHaveBeenCalledWith(
+      expect.objectContaining({ err: expect.any(Error) }),
+      'Manga image cache read degraded (fail-open)'
+    )
+    expect(warn).toHaveBeenCalledWith(
+      expect.objectContaining({ err: expect.any(Error) }),
+      'Manga image cache write degraded (fail-open)'
+    )
   })
 
   it('ignores a corrupt entry instead of serving it', async () => {

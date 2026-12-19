@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 /**
- * Trailer dock bar container: visibility rules and the view props it builds.
+ * Trailer dock bar container: visibility rules, the view props it builds and
+ * its mute action.
  *
  * @module domains/player/__tests__/components/trailer-dock-bar-model
  */
@@ -21,6 +22,9 @@ const m = vi.hoisted(() => ({
   props: undefined as Record<string, (...a: unknown[]) => unknown> | undefined,
 }))
 vi.mock('@player/commands', () => ({ dispatch: m.dispatch }))
+vi.mock('@player/components/QueueDrawer/open-queue', () => ({
+  openQueue: vi.fn(),
+}))
 vi.mock('@player/components/MediaShell/browser', () => ({
   toggleFullscreen: vi.fn(),
 }))
@@ -126,5 +130,12 @@ describe('TrailerDockBar', () => {
       subtitle: 'Channel',
       summary: 'YouTube · 1080p / 1×',
     })
+  })
+
+  it('toggles mute through the store', () => {
+    mount(<TrailerDockBar />)
+    m.props?.onToggleMute()
+    const update = m.setState.mock.calls[0][0]
+    expect(update({ prefs: { isMuted: false } }).prefs.isMuted).toBe(true)
   })
 })

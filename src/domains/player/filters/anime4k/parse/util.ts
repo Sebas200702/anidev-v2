@@ -5,7 +5,16 @@
  */
 import type { HookPass, TextureSize } from '../types'
 
-const DIRECTIVE = /^\/\/!(\w+)(.*)$/
+const DIRECTIVE_PREFIX = '//!'
+
+/** Splits a `//!KEY value` line; `null` when it is not a directive. */
+const readDirective = (line: string): [string, string] | null => {
+  if (!line.startsWith(DIRECTIVE_PREFIX)) return null
+  let end = DIRECTIVE_PREFIX.length
+  while (end < line.length && /\w/.test(line[end])) end += 1
+  if (end === DIRECTIVE_PREFIX.length) return null
+  return [line.slice(DIRECTIVE_PREFIX.length, end), line.slice(end)]
+}
 
 const emptyPass = (desc: string): HookPass => ({
   desc,
@@ -41,12 +50,12 @@ export function parseHooks(text: string): HookPass[] {
     body = []
   }
   for (const line of text.split(/\r?\n/)) {
-    const match = DIRECTIVE.exec(line)
-    if (!match) {
+    const directive = readDirective(line)
+    if (!directive) {
       if (current) body.push(line)
       continue
     }
-    const [, key, value] = match
+    const [key, value] = directive
     if (key === 'DESC') {
       close()
       current = emptyPass(value.trim())

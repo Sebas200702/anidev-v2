@@ -79,7 +79,7 @@ const setup = (list: ViewerItem[] = items, index = 0) => {
     onerror: undefined as undefined | (() => void),
     toggleAttribute: vi.fn(),
     removeAttribute: vi.fn(),
-    hasAttribute: () => false,
+    dataset: {} as Record<string, string>,
   }
   const refs = {
     frame: { dataset: {} as Record<string, string> },

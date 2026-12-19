@@ -33,10 +33,11 @@ export const countFact = (
   count: number | null | undefined,
   singular: string,
   plural = `${singular}s`
-): string | undefined =>
-  count
-    ? `${NUMBER.format(count)} ${count === 1 ? singular : plural}`
-    : undefined
+): string | undefined => {
+  if (!count) return undefined
+  const label = count === 1 ? singular : plural
+  return `${NUMBER.format(count)} ${label}`
+}
 
 /** Drops empty facts and caps the list so the line never wraps twice. */
 export const cleanFacts = (

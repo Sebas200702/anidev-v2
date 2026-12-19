@@ -20,13 +20,13 @@ const createCard = (template: HTMLTemplateElement, item: FavoriteItem) => {
     const element = fragment.querySelector(`[data-card-${name}]`)
     if (element) element.textContent = item[name]
   }
-  const titleElement = fragment.querySelector('[data-card-title]')
+  const titleElement = fragment.querySelector<HTMLElement>('[data-card-title]')
   if (titleElement) {
     if (item.titleEnglish) {
-      titleElement.setAttribute('data-title-en', item.titleEnglish)
+      titleElement.dataset.titleEn = item.titleEnglish
     }
     if (item.titleJapanese) {
-      titleElement.setAttribute('data-title-ja', item.titleJapanese)
+      titleElement.dataset.titleJa = item.titleJapanese
     }
   }
   return fragment

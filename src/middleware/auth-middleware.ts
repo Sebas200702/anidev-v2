@@ -71,6 +71,64 @@ const appendSetCookie = <T>(response: T, cookie: string): T => {
   }) as T
 }
 
+const resolveRequestId = (incoming: string | null): string =>
+  incoming && REQUEST_ID_PATTERN.test(incoming) ? incoming : crypto.randomUUID()
+
+interface SessionHintState {
+  hasHint: boolean
+  authChecked: boolean
+  isSessionFree: boolean
+}
+
+/**
+ * Value of the session hint cookie to append to `response`, or `null` to leave
+ * it alone. The hint means "has an account": the anonymous endpoint's session
+ * is a visitor, so it gets none (a later sign-in sets it).
+ */
+const sessionHintToSet = (
+  response: Response,
+  pathname: string,
+  user: App.Locals['user'],
+  state: SessionHintState
+): boolean | null => {
+  if (setsSessionCookie(response.headers)) {
+    return pathname.startsWith(ANONYMOUS_SIGN_IN_PATH) ? null : true
+  }
+  if (clearsSessionCookie(response.headers)) return false
+  const realUser = isRealUser(user)
+  if (realUser && !state.hasHint) return true
+  const staleHint =
+    state.hasHint && state.authChecked && !state.isSessionFree && !realUser
+  return staleHint ? false : null
+}
+
+/** Rejection for an anonymous session on a malformed or account-only route. */
+const anonymousGateResponse = (
+  pathname: string,
+  method: string
+): Response | null => {
+  if (normalizeRoutePath(pathname) === null) {
+    return createMalformedPathResponse()
+  }
+  if (isAccountOnlyRoute(pathname, method)) return createAccountOnlyResponse()
+  return null
+}
+
+/** The denied rate-limit result of the request, or `null` when it may go on. */
+const rateLimitDenial = async (request: Request, pathname: string) => {
+  const rateLimit = resolveRateLimit(
+    pathname,
+    getClientIp(request),
+    request.method
+  )
+  if (!rateLimit) return null
+  const result =
+    rateLimit.store === 'memory'
+      ? enforceMemoryRateLimit(rateLimit.keys, rateLimit.limit)
+      : await enforceRateLimit(rateLimit.keys, rateLimit.limit)
+  return result.allowed ? null : result
+}
+
 /**
  * Populates `locals.user` and `locals.session` from auth cookies when present.
  *
@@ -92,10 +150,7 @@ const appendSetCookie = <T>(response: T, cookie: string): T => {
 const handleRequest: MiddlewareHandler = async (context, next) => {
   const { pathname } = context.url
   const incomingRequestId = context.request.headers.get('x-request-id')
-  const requestId =
-    incomingRequestId && REQUEST_ID_PATTERN.test(incomingRequestId)
-      ? incomingRequestId
-      : crypto.randomUUID()
+  const requestId = resolveRequestId(incomingRequestId)
   context.locals.requestId = requestId
   const startedAt = Date.now()
   const cookieHeader = context.request.headers.get('cookie')
@@ -111,31 +166,14 @@ const handleRequest: MiddlewareHandler = async (context, next) => {
 
   const applySessionHint = <T>(response: T): T => {
     if (!(response instanceof Response) || isCacheableHtml) return response
+    const hint = sessionHintToSet(response, pathname, context.locals.user, {
+      hasHint,
+      authChecked,
+      isSessionFree,
+    })
+    if (hint === null) return response
     const secure = context.url.protocol === 'https:'
-    const setsNewSession = setsSessionCookie(response.headers)
-    // The hint means "has an account": the anonymous endpoint's session is a
-    // visitor, so it gets none (a later sign-in sets it).
-    if (setsNewSession && pathname.startsWith(ANONYMOUS_SIGN_IN_PATH)) {
-      return response
-    }
-    if (setsNewSession) {
-      return appendSetCookie(response, buildSessionHintCookie(true, secure))
-    }
-    if (clearsSessionCookie(response.headers)) {
-      return appendSetCookie(response, buildSessionHintCookie(false, secure))
-    }
-    if (isRealUser(context.locals.user) && !hasHint) {
-      return appendSetCookie(response, buildSessionHintCookie(true, secure))
-    }
-    if (
-      hasHint &&
-      authChecked &&
-      !isSessionFree &&
-      !isRealUser(context.locals.user)
-    ) {
-      return appendSetCookie(response, buildSessionHintCookie(false, secure))
-    }
-    return response
+    return appendSetCookie(response, buildSessionHintCookie(hint, secure))
   }
 
   const finish = <T>(response: T): T => {
@@ -161,20 +199,8 @@ const handleRequest: MiddlewareHandler = async (context, next) => {
     return applySecurityHeaders(applyServerTiming(cached, pathname), requestId)
   }
 
-  const rateLimit = resolveRateLimit(
-    pathname,
-    getClientIp(context.request),
-    context.request.method
-  )
-  if (rateLimit) {
-    const result =
-      rateLimit.store === 'memory'
-        ? enforceMemoryRateLimit(rateLimit.keys, rateLimit.limit)
-        : await enforceRateLimit(rateLimit.keys, rateLimit.limit)
-    if (!result.allowed) {
-      return finish(createRateLimitedResponse(result.retryAfter))
-    }
-  }
+  const denied = await rateLimitDenial(context.request, pathname)
+  if (denied) return finish(createRateLimitedResponse(denied.retryAfter))
 
   if (
     pathname.startsWith('/api/auth/login') ||
@@ -203,12 +229,8 @@ const handleRequest: MiddlewareHandler = async (context, next) => {
     clearSession(context.locals)
   }
   if (actor.user && !isRealUser(actor.user)) {
-    if (normalizeRoutePath(pathname) === null) {
-      return finish(createMalformedPathResponse())
-    }
-    if (isAccountOnlyRoute(pathname, context.request.method)) {
-      return finish(createAccountOnlyResponse())
-    }
+    const rejection = anonymousGateResponse(pathname, context.request.method)
+    if (rejection) return finish(rejection)
   }
   // Anonymous sessions keep their preferences on the device: no look lookup.
   if (actor.user && isRealUser(actor.user) && !pathname.startsWith('/api/')) {

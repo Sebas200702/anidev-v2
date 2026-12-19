@@ -8,7 +8,7 @@
  */
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { IconStarFilled, type TablerIcon } from '@tabler/icons-react'
+import type { TablerIcon } from '@tabler/icons-react'
 
 const cache = new Map<string, string>()
 
@@ -36,4 +36,4 @@ export const iconUri = (
   return uri
 }
 
-export { IconStarFilled }
+export { IconStarFilled } from '@tabler/icons-react'

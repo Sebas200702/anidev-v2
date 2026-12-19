@@ -53,7 +53,7 @@ const read = (key: string): Record<string, Row> => {
 }
 
 const newest = (rows: Row[]): Row[] =>
-  rows.sort((a, b) => b.updatedAt - a.updatedAt).slice(0, MAX_ITEMS)
+  rows.toSorted((a, b) => b.updatedAt - a.updatedAt).slice(0, MAX_ITEMS)
 
 /**
  * Guest positions of this device, read straight from the `:guest` keys. The

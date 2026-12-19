@@ -11,6 +11,58 @@ const restoreId = (
 ): Pass['id'] =>
   `anime4k-restore-${isSoft ? 'soft-' : ''}${size === 'quality' ? 'm' : 's'}`
 
+type AddPass = (id: Pass['id'], percent: number, scale: Pass['scale']) => void
+
+/** Second restore after the Anime4K upscale; `sdOnly` unless HD is allowed. */
+const secondRestorePass = (settings: FilterSettings): Pass | undefined => {
+  if (settings.secondRestore === 'off') return undefined
+  const pass: Pass = {
+    id: restoreId(settings.secondRestore, settings.softLines),
+    strength: 1,
+    scale: 'double',
+  }
+  return settings.secondRestoreHd ? pass : { ...pass, sdOnly: true }
+}
+
+/** Passes of the Anime4K upscale, restores and fit. */
+const addAnime4kPasses = (
+  settings: FilterSettings,
+  add: AddPass,
+  passes: Pass[]
+) => {
+  const size = settings.upscaler === 'anime4k-quality' ? 'm' : 's'
+  add(`anime4k-upscale-${size}`, 100, 'double')
+  add('line-smooth', settings.lineSmooth, 'double')
+  const second = secondRestorePass(settings)
+  if (second) passes.push(second)
+  if (settings.upscaleTwice) add('anime4k-upscale-s', 100, 'quad')
+  add('fit', 100, 'output')
+  add('rcas', settings.sharpen, 'output')
+}
+
+/** Passes of the stages that follow the line restore. */
+const addUpscalePasses = (
+  settings: FilterSettings,
+  add: AddPass,
+  passes: Pass[]
+) => {
+  const { upscaler, sharpen, lineSmooth } = settings
+  if (upscaler === 'fsr1') {
+    add('easu', 100, 'output')
+    add('line-smooth', lineSmooth, 'output')
+    add('rcas', sharpen, 'output')
+  } else if (upscaler === 'anime4k-light' || upscaler === 'anime4k-quality') {
+    addAnime4kPasses(settings, add, passes)
+  } else {
+    add('line-smooth', lineSmooth, 'source')
+    if (upscaler === 'cas') {
+      passes.push({ id: 'cas', strength: sharpen / 100, scale: 'output' })
+    } else {
+      add('sharpen', sharpen, 'output')
+    }
+  }
+}
+
 /**
  * Builds passes in the fixed order: cleanup, deband, line restore, upscale,
  * line smoothing, sharpen.
@@ -27,40 +79,13 @@ export function buildPasses(settings: FilterSettings): Pass[] {
   const add = (id: Pass['id'], percent: number, scale: Pass['scale']) => {
     if (percent > 0) passes.push({ id, strength: percent / 100, scale })
   }
-  const { upscaler, sharpen, lineSmooth } = settings
   add('deblock', settings.deblock, 'source')
   add('denoise', settings.denoise, 'source')
   add('deband', settings.deband, 'source')
   if (settings.lineRestore !== 'off') {
     add(restoreId(settings.lineRestore, settings.softLines), 100, 'source')
   }
-  if (upscaler === 'fsr1') {
-    add('easu', 100, 'output')
-    add('line-smooth', lineSmooth, 'output')
-    add('rcas', sharpen, 'output')
-  } else if (upscaler === 'anime4k-light' || upscaler === 'anime4k-quality') {
-    const size = upscaler === 'anime4k-quality' ? 'm' : 's'
-    add(`anime4k-upscale-${size}`, 100, 'double')
-    add('line-smooth', lineSmooth, 'double')
-    if (settings.secondRestore !== 'off') {
-      const pass: Pass = {
-        id: restoreId(settings.secondRestore, settings.softLines),
-        strength: 1,
-        scale: 'double',
-      }
-      passes.push(settings.secondRestoreHd ? pass : { ...pass, sdOnly: true })
-    }
-    if (settings.upscaleTwice) add('anime4k-upscale-s', 100, 'quad')
-    add('fit', 100, 'output')
-    add('rcas', sharpen, 'output')
-  } else {
-    add('line-smooth', lineSmooth, 'source')
-    if (upscaler === 'cas') {
-      passes.push({ id: 'cas', strength: sharpen / 100, scale: 'output' })
-    } else {
-      add('sharpen', sharpen, 'output')
-    }
-  }
+  addUpscalePasses(settings, add, passes)
   return passes
 }
 

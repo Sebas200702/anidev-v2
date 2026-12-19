@@ -46,7 +46,7 @@ export function MiniPlayer() {
   const width = usePlayerStore((state) => state.prefs.mini.width)
   const cardRef = useRef<HTMLDivElement>(null)
   const isVisible = mode === 'mini' && item !== undefined
-  const { onKeyDown, announcement } = useMiniDrag(cardRef, isVisible)
+  const { announcement } = useMiniDrag(cardRef, isVisible)
   const resize = useMiniResize(cardRef)
   useToolbarLift(cardRef, isVisible)
   const lyricLine = useLyricLine(isVisible && item?.kind === 'music', 'card')
@@ -73,7 +73,6 @@ export function MiniPlayer() {
         pageCounter={formatPageCounter(position, duration)}
         progress={duration > 0 ? Math.min((position + 1) / duration, 1) : 0}
         announcement={announcement}
-        onKeyDown={onKeyDown}
         onPreviousPage={() => stepPage(-1)}
         onNextPage={() => stepPage(1)}
         onClose={onClose}
@@ -104,7 +103,6 @@ export function MiniPlayer() {
       positionLabel={formatClock(position)}
       durationLabel={formatDuration(duration)}
       announcement={announcement}
-      onKeyDown={onKeyDown}
       onToggle={playbackControls.toggle}
       onPrevious={() =>
         dispatch({

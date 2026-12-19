@@ -6,25 +6,11 @@
 import { MangaReaderEngine } from '@player/engines/manga'
 import { FixtureMangaSource } from '@player/manga-sources'
 import { createMangaSession } from '@player/services/manga-session'
-import type { MangaItem } from '@player/types'
 import { describe, expect, it, vi } from 'vitest'
+import { fixtureMangaItem, memoryStorage } from '../helpers/manga-fixtures'
 
-const item = (chapterId = 'en-2', language = 'en'): MangaItem => ({
-  uid: 'u1',
-  resourceId: `manga:${chapterId}`,
-  kind: 'manga',
-  title: 'Frieren',
-  transition: { crossfadeSeconds: 0, autoAdvance: false },
-  payload: { sourceId: 'fixture', mangaId: '1', chapterId, language },
-})
-
-const memoryStorage = (): Storage => {
-  const map = new Map<string, string>()
-  return {
-    getItem: (key) => map.get(key) ?? null,
-    setItem: (key, value) => void map.set(key, value),
-  } as Storage
-}
+const item = (chapterId = 'en-2', language = 'en') =>
+  fixtureMangaItem('Frieren', chapterId, language)
 
 const setup = async (storage = memoryStorage()) => {
   const source = new FixtureMangaSource()

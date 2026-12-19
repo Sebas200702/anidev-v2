@@ -10,6 +10,9 @@ import { sql, type SQL, type SQLWrapper } from 'drizzle-orm'
 import { escapeLike } from '@shared/utils/string'
 import { foldSearchText } from './fold'
 
+/** `LIKE` pattern matching `value` anywhere (wildcards escaped). */
+const containsPattern = (value: string): string => `%${escapeLike(value)}%`
+
 /** `search_fold(text)`: the database side of {@link foldSearchText}. */
 export const searchFoldSql = (text: SQLWrapper): SQL =>
   sql`search_fold(${text})`
@@ -37,7 +40,7 @@ export const foldedContainsSql = (
 ): SQL | undefined => {
   const folded = foldSearchText(query)
   if (!folded) return undefined
-  return sql`${searchFoldSql(text)} LIKE ${`%${escapeLike(folded)}%`}`
+  return sql`${searchFoldSql(text)} LIKE ${containsPattern(folded)}`
 }
 
 /**
@@ -65,7 +68,7 @@ export const compactFoldedContainsSql = (
 ): SQL | undefined => {
   const folded = foldSearchText(query).replaceAll(' ', '')
   if (!folded) return undefined
-  return sql`${compactSearchFoldSql(text)} LIKE ${`%${escapeLike(folded)}%`}`
+  return sql`${compactSearchFoldSql(text)} LIKE ${containsPattern(folded)}`
 }
 
 /**
@@ -78,4 +81,4 @@ export const compactFoldedContainsSql = (
  */
 export const searchContainsSql = (text: SQLWrapper, query: string): SQL =>
   foldedContainsSql(text, query) ??
-  sql`${text} ILIKE ${`%${escapeLike(query.trim())}%`}`
+  sql`${text} ILIKE ${containsPattern(query.trim())}`

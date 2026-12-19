@@ -69,7 +69,8 @@ export const fetchLogoOnLight = async (
   const { maxCandidates, maxLightness } = READABLE_LOGO.onLight
   // A darker logo is not worth a title in a language nobody asked for.
   const isKnown = ({ language }: MediaAsset) =>
-    !language || MEDIA_LANGUAGE_PREFERENCE.some((code) => code === language)
+    !language ||
+    (MEDIA_LANGUAGE_PREFERENCE as readonly string[]).includes(language)
   const ordered = [
     ...candidates.filter(isKnown),
     ...candidates.filter((candidate) => !isKnown(candidate)),

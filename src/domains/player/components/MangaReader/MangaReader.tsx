@@ -13,6 +13,8 @@ import {
   useCurrentItem,
   usePlaybackStatus,
 } from '@player/stores/use-player-store'
+import { useRef } from 'react'
+import { useElementKeys } from '@player/components/QueueDrawer/use-element-keys'
 import { handleReaderKey } from './use-reader-keys'
 import { BACKGROUNDS } from './constants'
 import { DirectionToast } from './DirectionToast'
@@ -46,6 +48,9 @@ export function MangaReader() {
   const currentChapterId =
     state.chapters.find(({ number }) => number === state.chapterNumber)
       ?.chapterId ?? itemChapterId
+  const readerRef = useRef<HTMLDivElement>(null)
+  // The reader takes focus for its keys, so the listener also makes it a tab stop.
+  useElementKeys(readerRef, handleReaderKey, { isTabStop: true })
   useImmersiveSync()
   useReadingWakeLock()
   useMangaQueueEnd(state.next !== null, status)
@@ -59,11 +64,9 @@ export function MangaReader() {
   return (
     <div
       data-manga-reader
+      ref={readerRef}
       role="application"
       aria-label="Manga reader"
-      // biome-ignore lint/a11y/noNoninteractiveTabindex: the reader takes focus for its keys
-      tabIndex={0}
-      onKeyDown={handleReaderKey}
       className={`focus-visible:outline-focus relative size-full select-none focus-visible:outline-2 focus-visible:-outline-offset-2 ${hasPages ? BACKGROUNDS[state.visual.background] : ''}`}
     >
       {hasPages ? (

@@ -1,17 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { cache } from '@/test-utils/compute-only-cache-env'
 import { expectStaleCacheWiring } from '@shared/__tests__/helpers/stale-cache'
 import { CacheTtl } from '@lib/cache/config'
 
-const cache = await vi.hoisted(() =>
-  import('@/test-utils/cache-store-mock').then((m) => m.computeOnlyCacheStore())
-)
-vi.mock('@lib/cache/cache-primitives', () => cache.primitives)
-vi.mock('@lib/cache/cache-store', () => cache.store)
-vi.mock('@media/mappers/media-url', () =>
-  import('@shared/__tests__/helpers/media-url-mock').then((m) =>
-    m.mediaUrlModule()
-  )
-)
+await vi.hoisted(() => import('@/test-utils/compute-only-cache-env'))
 
 const m = vi.hoisted(() => ({
   search: vi.fn(),

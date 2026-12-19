@@ -21,19 +21,27 @@ const setup = () => {
   return { from, to }
 }
 
+/** Starts a hand-over of the music from `from` to `to` at rate 1. */
+const startTransfer = (
+  from: FakeAudio,
+  to: FakeAudio,
+  onSwap: () => void = vi.fn()
+) =>
+  transferPlayback({
+    from: from as never,
+    to: to as never,
+    url: '/media/music/1/video',
+    graph: graph as never,
+    rate: 1,
+    signal: new AbortController().signal,
+    onSwap,
+  })
+
 describe('transferPlayback', () => {
   it('seeks the new element once its metadata arrives, before canplay', async () => {
     const { from, to } = setup()
     const swapped = vi.fn()
-    const done = transferPlayback({
-      from: from as never,
-      to: to as never,
-      url: '/media/music/1/video',
-      graph: graph as never,
-      rate: 1,
-      signal: new AbortController().signal,
-      onSwap: swapped,
-    })
+    const done = startTransfer(from, to, swapped)
     expect(to.currentTime).toBe(0)
     to.emit('loadedmetadata')
     expect(to.currentTime).toBe(63.6)
@@ -45,15 +53,7 @@ describe('transferPlayback', () => {
 
   it('catches up with the old element, which kept playing while it loaded', async () => {
     const { from, to } = setup()
-    const done = transferPlayback({
-      from: from as never,
-      to: to as never,
-      url: '/media/music/1/video',
-      graph: graph as never,
-      rate: 1,
-      signal: new AbortController().signal,
-      onSwap: vi.fn(),
-    })
+    const done = startTransfer(from, to)
     to.emit('loadedmetadata')
     from.currentTime = 66.1
     to.emit('canplay')
@@ -63,15 +63,7 @@ describe('transferPlayback', () => {
 
   it('does not seek again when the positions already match', async () => {
     const { from, to } = setup()
-    const done = transferPlayback({
-      from: from as never,
-      to: to as never,
-      url: '/media/music/1/video',
-      graph: graph as never,
-      rate: 1,
-      signal: new AbortController().signal,
-      onSwap: vi.fn(),
-    })
+    const done = startTransfer(from, to)
     to.emit('loadedmetadata')
     from.currentTime = 63.7
     to.emit('canplay')
@@ -85,15 +77,7 @@ describe('transferPlayback', () => {
       from.currentTime = 70
       to.paused = false
     })
-    const done = transferPlayback({
-      from: from as never,
-      to: to as never,
-      url: '/media/music/1/video',
-      graph: graph as never,
-      rate: 1,
-      signal: new AbortController().signal,
-      onSwap: vi.fn(),
-    })
+    const done = startTransfer(from, to)
     to.emit('loadedmetadata')
     to.emit('canplay')
     await done

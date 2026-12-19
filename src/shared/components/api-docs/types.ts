@@ -3,8 +3,7 @@
  *
  * @module shared/components/api-docs/types
  */
-import type { EndpointDoc } from '@shared/content/api-docs/types'
-import type { CodeSample } from '@shared/content/api-docs/types'
+import type { CodeSample, EndpointDoc } from '@shared/content/api-docs/types'
 
 /** One sidebar group: a domain and its endpoints. */
 export interface DocsNavGroup {

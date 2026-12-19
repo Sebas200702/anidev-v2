@@ -73,7 +73,7 @@ describe('initDataPanel', () => {
     sync.checked = false
     sync.dispatchEvent(new Event('change', { bubbles: true }))
     expect(localStorage.getItem(SYNC_MODE_KEY)).toBe('off')
-    expect(events.length).toBe(Object.keys(SETTINGS_KEYS).length)
+    expect(events).toHaveLength(Object.keys(SETTINGS_KEYS).length)
     sync.checked = true
     sync.dispatchEvent(new Event('change', { bubbles: true }))
     expect(localStorage.getItem(SYNC_MODE_KEY)).toBeNull()

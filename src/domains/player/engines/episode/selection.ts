@@ -51,14 +51,11 @@ export const chooseOption = (ctx: EpisodeContext): void => {
 }
 
 /** Soft subtitles of the chosen option; hardsub and dub get none. */
-export const subtitlesOf = (ctx: EpisodeContext): EpisodeSubtitle[] =>
-  ctx.option?.kind === 'sub' && ctx.data
-    ? toPlayerSubtitles(
-        ctx.data.subtitles,
-        ctx.isSubtitleOff ? undefined : ctx.option.language,
-        ctx.playing?.provider
-      )
-    : []
+export const subtitlesOf = (ctx: EpisodeContext): EpisodeSubtitle[] => {
+  if (ctx.option?.kind !== 'sub' || !ctx.data) return []
+  const language = ctx.isSubtitleOff ? undefined : ctx.option.language
+  return toPlayerSubtitles(ctx.data.subtitles, language, ctx.playing?.provider)
+}
 
 /** Writes languages, servers and subtitles into the session. */
 export const publishSelection = (ctx: EpisodeContext): void => {
