@@ -26,16 +26,11 @@ import {
 import { playerStore } from '@player/stores/use-player-store/store'
 import { formatClock, formatDuration } from '@player/utils/format-time'
 import { getPositionAt } from '@player/utils/playback-position'
+import { openQueue } from '@player/components/QueueDrawer'
 import { toggleFullscreen } from '@player/components/MediaShell/browser'
 import { AudioDockBarView } from './AudioDockBarView'
 import { useSettingsAside } from '@player/services/settings-aside'
 import { useMusicBar } from './use-music-bar'
-
-const focusQueue = () => {
-  const column = document.querySelector<HTMLElement>('[data-player-queue]')
-  column?.scrollIntoView({ block: 'center' })
-  column?.focus({ preventScroll: true })
-}
 
 /** Frame notice when playback failed. */
 const getDetail = (status: string) =>
@@ -91,7 +86,7 @@ export function AudioDockBar() {
       onNext={() => dispatch({ type: 'next', reason: 'user' })}
       canNext={canNext}
       onToggleMute={toggleMute}
-      onQueue={focusQueue}
+      onQueue={openQueue}
     />
   )
 }

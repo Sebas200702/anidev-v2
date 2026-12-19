@@ -16,7 +16,7 @@ export function QueueButton() {
     <button
       type="button"
       aria-label="Queue"
-      className={QUIET_CLASS}
+      className={`${QUIET_CLASS} lg:hidden`}
       onClick={openQueue}
     >
       <IconList aria-hidden="true" className="size-5" strokeWidth={1.75} />

@@ -125,7 +125,7 @@ export function AudioDockBarView(props: Readonly<AudioDockBarViewProps>) {
           <button
             type="button"
             aria-label={`Queue, ${props.queueCount}`}
-            className={QUIET_CLASS}
+            className={`${QUIET_CLASS} lg:hidden`}
             onClick={props.onQueue}
           >
             <IconPlaylist {...ICON} />
