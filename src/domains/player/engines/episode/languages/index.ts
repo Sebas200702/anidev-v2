@@ -3,6 +3,7 @@
  *
  * @module domains/player/engines/episode/languages
  */
+export * from './audio-rendition'
 export * from './kinds'
 export * from './options'
 export * from './servers'

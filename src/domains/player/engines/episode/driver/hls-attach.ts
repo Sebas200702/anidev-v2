@@ -7,6 +7,7 @@
  * before the first frame as an `error` event on the element (which rejects the
  * attach), after it through `onFatal`.
  */
+import { pickAudioRendition } from '@player/engines/episode/languages/audio-rendition'
 import type { HlsConstructorLike, HlsInstanceLike } from './types'
 
 const MAX_MEDIA_RECOVERIES = 1
@@ -15,7 +16,7 @@ const MAX_MEDIA_RECOVERIES = 1
 export interface HlsAttachInput {
   Hls: HlsConstructorLike
   video: HTMLVideoElement
-  source: { url: string; format: string }
+  source: { url: string; format: string; audioLanguage?: string }
   startAt: number
   /** Reports a fatal error after the first frame. */
   onFatal: () => void
@@ -32,6 +33,18 @@ export const attachHls = (input: HlsAttachInput) => {
     input
   let recoveries = 0
   const instance: HlsInstanceLike = new Hls({ startPosition: startAt || -1 })
+  // Once per manifest: a later pick in the audio menu must not be undone.
+  let isAudioChosen = false
+  if (Hls.Events.AUDIO_TRACKS_UPDATED) {
+    instance.on(Hls.Events.AUDIO_TRACKS_UPDATED, () => {
+      const tracks = instance.audioTracks ?? []
+      if (isAudioChosen || tracks.length === 0) return
+      isAudioChosen = true
+      const index = pickAudioRendition(tracks, source.audioLanguage)
+      if (index >= 0 && index !== instance.audioTrack)
+        instance.audioTrack = index
+    })
+  }
   instance.on(Hls.Events.MANIFEST_PARSED, () => {
     for (const level of instance.levels) heights.push(level.height ?? 0)
   })
@@ -58,6 +71,7 @@ export const attachHls = (input: HlsAttachInput) => {
   const reload = () => {
     // A manifest parsed again lists its levels again.
     heights.length = 0
+    isAudioChosen = false
     instance.loadSource(source.url)
     instance.startLoad(startAt || -1)
   }
