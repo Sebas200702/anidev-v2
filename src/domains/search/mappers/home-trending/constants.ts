@@ -3,8 +3,7 @@
  *
  * @module domains/search/mappers/home-trending/constants
  */
-// Deep import on purpose: the unit barrel also exports the repository (DB).
-import { HOME_TRENDING_COMPANY_TOP } from '@search/repositories/home-trending/constants'
+import { HOME_TRENDING_COMPANY_TOP } from '@search/constants'
 
 /** Longest synopsis drawn from a character's `about`, ellipsis included. */
 export const HOME_TRENDING_SYNOPSIS_MAX = 260

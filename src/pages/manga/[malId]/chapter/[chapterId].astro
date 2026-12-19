@@ -17,7 +17,6 @@
  * reader finds the source, or says there is none.
  */
 import Base from '@layouts/base-layout.astro'
-import { mangaChapterRepository } from '@manga/repositories/manga-chapter'
 import { mangaChaptersService } from '@manga/services/manga-chapters'
 import { mangaFullService } from '@manga/services/manga-full'
 import { mapChapterPageBlocks } from '@manga/mappers/chapter-page-blocks'
@@ -45,7 +44,7 @@ if (!Number.isSafeInteger(malId) || malId <= 0 || !parsedId) {
 
 const isStored = parsedId.kind === 'stored'
 const found = isStored
-  ? await mangaChapterRepository
+  ? await mangaChaptersService
       .getChapterSources(malId, parsedId.id)
       .catch(() => null)
   : {

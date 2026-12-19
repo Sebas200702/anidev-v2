@@ -11,8 +11,10 @@ import { musicLyricsFailureCache } from '@music/cache/music-lyrics-failure'
 import { MUSIC_LYRICS_PATH } from '@music/constants'
 import { musicNotFound } from '@music/errors'
 import { musicRepository } from '@music/repositories/music'
-import { musicLyricsRepository } from '@music/repositories/music-lyrics'
-import type { MusicLyricsRow } from '@db/schemas/music-lyrics'
+import {
+  type MusicLyricsRow,
+  musicLyricsRepository,
+} from '@music/repositories/music-lyrics'
 import { musicProviderClient } from '@music/services/music-provider-client'
 import { enrichLyrics } from './enrich'
 import { mapAlignedCut, mapRawLyrics } from './helpers'

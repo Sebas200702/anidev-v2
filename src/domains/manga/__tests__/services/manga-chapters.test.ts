@@ -8,6 +8,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 const repo = vi.hoisted(() => ({
   getLanguageSummary: vi.fn(),
   getChapters: vi.fn(),
+  getChapterSources: vi.fn(),
 }))
 vi.mock('@manga/repositories/manga-chapter', () => ({
   mangaChapterRepository: repo,
@@ -200,5 +201,12 @@ describe('mangaChaptersService.list', () => {
     repo.getLanguageSummary.mockResolvedValue([])
     state.isMangaPending.mockResolvedValue(true)
     expect((await mangaChaptersService.list(13)).pending).toBe(true)
+  })
+
+  it('delegates the stored chapter lookup to the repository', async () => {
+    const sources = { number: '3', language: 'es-419', sources: [] }
+    repo.getChapterSources.mockResolvedValue(sources)
+    expect(await mangaChaptersService.getChapterSources(13, 99)).toBe(sources)
+    expect(repo.getChapterSources).toHaveBeenCalledWith(13, 99)
   })
 })

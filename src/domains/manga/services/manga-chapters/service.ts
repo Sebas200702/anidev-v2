@@ -10,7 +10,10 @@
 import { isMangaPending } from '@manga/cache/manga-source-state'
 import { mangaCatalogRepository } from '@manga/repositories/manga-catalog'
 import { mangaChapterRepository } from '@manga/repositories/manga-chapter'
-import type { MangaChapterSourceRow } from '@manga/repositories/manga-chapter'
+import type {
+  MangaChapterSourceRow,
+  MangaChapterSources,
+} from '@manga/repositories/manga-chapter'
 import { toCatalogItems, withCatalog } from './catalog'
 import { orderLanguages, pickLanguage } from './language'
 import type {
@@ -100,5 +103,20 @@ export const mangaChaptersService = {
       activeLanguage: pick.chosen,
       ...(pick.missing ? { requestedLanguage: pick.missing } : {}),
     }
+  },
+  /**
+   * Resolves one stored chapter with its providers by priority.
+   *
+   * @param malId - MyAnimeList id of the work
+   * @param chapterId - `manga_chapter.id`
+   * @returns `undefined` when the chapter does not exist or belongs to
+   * another work
+   * @throws {InfraError} On database failure
+   */
+  async getChapterSources(
+    malId: number,
+    chapterId: number
+  ): Promise<MangaChapterSources | undefined> {
+    return mangaChapterRepository.getChapterSources(malId, chapterId)
   },
 }
