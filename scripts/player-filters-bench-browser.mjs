@@ -4,15 +4,15 @@
  */
 export async function bench({ code, factory, speed, quality, images }) {
   // The backend owns its device: catch it to wait for the GPU.
-  let device
+  const caught = {}
   if (globalThis.GPUAdapter) {
     const original = GPUAdapter.prototype.requestDevice
     GPUAdapter.prototype.requestDevice = async function (...args) {
-      device = await original.apply(this, args)
-      device.addEventListener('uncapturederror', (e) =>
+      caught.device = await original.apply(this, args)
+      caught.device.addEventListener('uncapturederror', (e) =>
         console.log('gpu error', e.error.message)
       )
-      return device
+      return caught.device
     }
   }
   const url = URL.createObjectURL(new Blob([code], { type: 'text/javascript' }))
@@ -195,40 +195,58 @@ export async function bench({ code, factory, speed, quality, images }) {
         data[i * 4] * 0.299 + data[i * 4 + 1] * 0.587 + data[i * 4 + 2] * 0.114
     return y
   }
-  const compare = (a, b, w, h) => {
-    let se = 0
-    for (let i = 0; i < a.length; i++) se += (a[i] - b[i]) ** 2
+  /** Mean SSIM of one 8x8 luma block at (bx, by). */
+  const blockSsim = (a, b, w, bx, by) => {
+    let ma = 0,
+      mb = 0,
+      aa = 0,
+      bb = 0,
+      ab = 0
+    for (let j = 0; j < 8; j++) {
+      for (let i = 0; i < 8; i++) {
+        const k = (by + j) * w + bx + i
+        ma += a[k]
+        mb += b[k]
+        aa += a[k] * a[k]
+        bb += b[k] * b[k]
+        ab += a[k] * b[k]
+      }
+    }
+    ma /= 64
+    mb /= 64
+    const va = aa / 64 - ma * ma,
+      vb = bb / 64 - mb * mb
+    const cov = ab / 64 - ma * mb
+    return (
+      ((2 * ma * mb + 6.5) * (2 * cov + 58.5)) /
+      ((ma * ma + mb * mb + 6.5) * (va + vb + 58.5))
+    )
+  }
+  const ssimOf = (a, b, w, h) => {
     let ssim = 0
     let blocks = 0
     for (let by = 0; by + 8 <= h; by += 4) {
       for (let bx = 0; bx + 8 <= w; bx += 4) {
-        let ma = 0,
-          mb = 0,
-          aa = 0,
-          bb = 0,
-          ab = 0
-        for (let j = 0; j < 8; j++) {
-          for (let i = 0; i < 8; i++) {
-            const k = (by + j) * w + bx + i
-            ma += a[k]
-            mb += b[k]
-            aa += a[k] * a[k]
-            bb += b[k] * b[k]
-            ab += a[k] * b[k]
-          }
-        }
-        ma /= 64
-        mb /= 64
-        const va = aa / 64 - ma * ma,
-          vb = bb / 64 - mb * mb
-        const cov = ab / 64 - ma * mb
-        ssim +=
-          ((2 * ma * mb + 6.5) * (2 * cov + 58.5)) /
-          ((ma * ma + mb * mb + 6.5) * (va + vb + 58.5))
+        ssim += blockSsim(a, b, w, bx, by)
         blocks++
       }
     }
-    // Error, gradient ratio on true edges, and values beyond the local range.
+    return ssim / blocks
+  }
+  /** Min and max of the 7x7 neighbourhood of index k. */
+  const localRange = (b, k, w) => {
+    let lo = 255,
+      hi = 0
+    for (let j = -3; j <= 3; j += 1)
+      for (let i = -3; i <= 3; i += 1) {
+        const v = b[k + j * w + i]
+        if (v < lo) lo = v
+        if (v > hi) hi = v
+      }
+    return [lo, hi]
+  }
+  /** Error, gradient ratio on true edges, and values beyond the local range. */
+  const edgeStats = (a, b, w, h) => {
     let edge = 0,
       n = 0,
       ga = 0,
@@ -245,26 +263,22 @@ export async function bench({ code, factory, speed, quality, images }) {
           gb += g
           n++
         }
-        let lo = 255,
-          hi = 0
-        for (let j = -3; j <= 3; j += 1)
-          for (let i = -3; i <= 3; i += 1) {
-            const v = b[k + j * w + i]
-            if (v < lo) lo = v
-            if (v > hi) hi = v
-          }
+        const [lo, hi] = localRange(b, k, w)
         if (hi - lo > 40) {
           over += Math.max(0, a[k] - hi, lo - a[k])
           flat++
         }
       }
     }
+    return { edge: edge / n, sharp: ga / gb, overshoot: (over / flat) * 10 }
+  }
+  const compare = (a, b, w, h) => {
+    let se = 0
+    for (let i = 0; i < a.length; i++) se += (a[i] - b[i]) ** 2
     return {
       psnr: 10 * Math.log10((255 * 255) / (se / a.length)),
-      ssim: ssim / blocks,
-      edge: edge / n,
-      sharp: ga / gb,
-      overshoot: (over / flat) * 10,
+      ssim: ssimOf(a, b, w, h),
+      ...edgeStats(a, b, w, h),
     }
   }
   const setup = async (test, source) => {
@@ -278,18 +292,16 @@ export async function bench({ code, factory, speed, quality, images }) {
   const pixel = new Uint8Array(4)
   const wait = async () => {
     if (gl) gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel)
-    else await device.queue.onSubmittedWorkDone()
+    else await caught.device.queue.onSubmittedWorkDone()
   }
-
-  const result = { gpu: 'unknown', speed: {}, quality: {}, images: {} }
-  if (device?.adapterInfo)
-    result.gpu = `${device.adapterInfo.vendor} ${device.adapterInfo.architecture}`
-  else if (gl) {
-    const ext = gl.getExtension('WEBGL_debug_renderer_info')
-    if (ext) result.gpu = gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)
+  const gpuName = () => {
+    const { device } = caught
+    if (device?.adapterInfo)
+      return `${device.adapterInfo.vendor} ${device.adapterInfo.architecture}`
+    const ext = gl?.getExtension('WEBGL_debug_renderer_info')
+    return ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : 'unknown'
   }
-
-  for (const [name, test] of Object.entries(speed)) {
+  const measureSpeed = async (test) => {
     const source = await createImageBitmap(scene(...test.source))
     await setup(test, source)
     for (let i = 0; i < 8; i++) backend.render(source)
@@ -305,7 +317,7 @@ export async function bench({ code, factory, speed, quality, images }) {
       gpu.push((performance.now() - t0) / BATCH)
     }
     gpu.sort((a, b) => a - b)
-    result.speed[name] = { gpu: gpu[6], cpu: cpu / 12 / BATCH }
+    return { gpu: gpu[6], cpu: cpu / 12 / BATCH }
   }
 
   // Eye, fringe and caption at 3x of 1080p, nearest neighbour.
@@ -323,20 +335,29 @@ export async function bench({ code, factory, speed, quality, images }) {
     return c.toDataURL('image/png')
   }
   const truths = new Map()
-  for (const [name, test] of Object.entries(quality)) {
-    const [w, h] = test.out
+  const truthFor = async (w, h, result, images) => {
     if (!truths.has(h)) {
       const image = scene(w, h)
       await degrade(image, 64, 36)
       truths.set(h, { image, luma: lumaOf(pixels(image)) })
       if (images) result.images[`_truth ${h}p`] = shot(image)
     }
-    const truth = truths.get(h)
+    return truths.get(h)
+  }
+  const measureQuality = async (name, test, result) => {
+    const [w, h] = test.out
+    const truth = await truthFor(w, h, result, images)
     const source = await degrade(truth.image, ...test.source, test.old)
     await setup(test, source)
     const image = await createImageBitmap(backend.canvas)
     result.quality[name] = compare(lumaOf(pixels(image)), truth.luma, w, h)
     if (images) result.images[name] = shot(image)
   }
+
+  const result = { gpu: gpuName(), speed: {}, quality: {}, images: {} }
+  for (const [name, test] of Object.entries(speed))
+    result.speed[name] = await measureSpeed(test)
+  for (const [name, test] of Object.entries(quality))
+    await measureQuality(name, test, result)
   return result
 }

@@ -206,12 +206,14 @@ jobs:
           done
           image="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/anidev-v2:${BUILD_SHA}"
           api() {
+            local endpoint="$1"
+            local payload="$2"
             curl --fail-with-body --silent --show-error \
               --max-time 60 --retry 2 --retry-delay 5 \
-              --request POST "${DOKPLOY_URL%/}/api/$1" \
+              --request POST "${DOKPLOY_URL%/}/api/${endpoint}" \
               --header "x-api-key: ${DOKPLOY_API_KEY}" \
               --header "Content-Type: application/json" \
-              --data "$2"
+              --data "${payload}"
           }
           # application.update only changes dockerImage (registry credentials
           # saved in Dokploy are untouched); then deploy that exact tag.
