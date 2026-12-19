@@ -27,6 +27,8 @@ export interface EpisodeControlsBundle {
   afterReopen: (wasPlaying: boolean) => Promise<void>
   /** Moves to a language by itself: same position, nothing remembered. */
   autoSelectLanguage: (key: string) => void
+  /** Tells a pending source switch where the viewer seeked to. */
+  noteSeek: (seconds: number) => void
 }
 
 /** Builds the controls of an engine over its context. */
@@ -46,6 +48,7 @@ export const createEpisodeControls = (
     if (isAsk) void resumeIf(true)
   }
   return {
+    noteSeek: switchSource.noteSeek,
     afterReopen: async (wasPlaying) => {
       await finishOpen(ctx, video.currentTime)
       await resumeIf(wasPlaying)

@@ -108,6 +108,7 @@ export const createEpisodeEngine = (
     pause: () => video.pause(),
     seek(seconds) {
       video.currentTime = seconds
+      controls.noteSeek(seconds)
     },
     setVolume: sound.setVolume,
     setRate: controls.public.setRate,

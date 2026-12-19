@@ -50,23 +50,26 @@ export const createSourceSwitch = (
     patchSession({ isSwitching })
     emit({ type: 'switching', isSwitching })
   }
-  const reopen = async (position: number, wasPlaying: boolean) => {
-    await ctx.failover.open(position)
-    await finishOpen(ctx, position)
+  const reopen = async (wasPlaying: boolean) => {
+    const at = burst?.position ?? video.currentTime
+    await ctx.failover.open(at)
+    await finishOpen(ctx, at)
+    // A seek made while the source opened wins over where it started.
+    const latest = burst?.position
+    if (latest !== undefined && latest !== at) video.currentTime = latest
     if (wasPlaying) await video.play().catch(() => undefined)
     await waitForPaintedFrame(video)
   }
   const revert = async (
     { label, undo }: SourceSwitch,
     previousId: string | undefined,
-    position: number,
     wasPlaying: boolean
   ) => {
     undo?.()
     ctx.failover.reset()
     if (previousId) ctx.failover.select(previousId)
     try {
-      await reopen(position, wasPlaying)
+      await reopen(wasPlaying)
       patchSession({ notice: `Could not switch to ${label}` })
       clearTimeout(noticeTimer)
       noticeTimer = setTimeout(
@@ -79,21 +82,21 @@ export const createSourceSwitch = (
     }
   }
 
-  return async (change: SourceSwitch): Promise<void> => {
+  const run = async (change: SourceSwitch): Promise<void> => {
     const mine = {}
     current = mine
     burst ??= { wasPlaying: !video.paused, position: video.currentTime }
-    const { wasPlaying, position } = burst
+    const { wasPlaying } = burst
     const previousId = ctx.playing?.id
     clearTimeout(noticeTimer)
     patchSession({ notice: undefined })
     setSwitching(true)
     try {
       change.apply()
-      await reopen(position, wasPlaying)
+      await reopen(wasPlaying)
     } catch (error) {
       if (isAbort(error) || current !== mine) return
-      await revert(change, previousId, position, wasPlaying)
+      await revert(change, previousId, wasPlaying)
     } finally {
       if (current === mine) {
         burst = undefined
@@ -101,6 +104,15 @@ export const createSourceSwitch = (
       }
     }
   }
+
+  return Object.assign(run, {
+    /** Whether a switch is still opening its source. */
+    isPending: () => burst !== undefined,
+    /** A viewer seek during a switch becomes the position it opens at. */
+    noteSeek(seconds: number) {
+      if (burst) burst.position = seconds
+    },
+  })
 }
 
 export type SourceSwitcher = ReturnType<typeof createSourceSwitch>
