@@ -12,7 +12,7 @@ import {
   waitForPendingRefresh,
   wasAttemptedWithinCooldown,
 } from './staleness'
-import { inFlight } from './state'
+import { refreshState } from './state'
 import type { SourceRefreshTarget } from './types'
 
 export { isPlaybackPending } from '@streaming/cache/source-refresh-state'
@@ -27,7 +27,7 @@ export const sourceRefresher = {
    * the cooldown (lazy and forced refreshes always run).
    */
   refresh(target: SourceRefreshTarget): Promise<boolean> {
-    return inFlight.get(target.episodeId) ?? startRefresh(target)
+    return refreshState.inFlight.get(target.episodeId) ?? startRefresh(target)
   },
 
   /**
@@ -42,7 +42,9 @@ export const sourceRefresher = {
    * @returns `true` when the answer carried sources
    */
   poll(target: SourceRefreshTarget): Promise<boolean> {
-    return inFlight.get(target.episodeId) ?? startRefresh(target, false)
+    return (
+      refreshState.inFlight.get(target.episodeId) ?? startRefresh(target, false)
+    )
   },
 
   /**
@@ -58,7 +60,7 @@ export const sourceRefresher = {
    * cooldown or the service failed
    */
   async refreshInBackground(target: SourceRefreshTarget): Promise<boolean> {
-    const running = inFlight.get(target.episodeId)
+    const running = refreshState.inFlight.get(target.episodeId)
     if (running) return running
     if (!(await claimRefreshCooldown(target.episodeId))) return false
     return this.refresh(target)
@@ -79,7 +81,7 @@ export const sourceRefresher = {
    * `false` when the cooldown blocked it
    */
   async startInBackground(target: SourceRefreshTarget): Promise<boolean> {
-    if (inFlight.has(target.episodeId)) return true
+    if (refreshState.inFlight.has(target.episodeId)) return true
     if (!(await claimRefreshCooldown(target.episodeId))) return false
     this.refresh(target).catch(() => false)
     return true
@@ -103,7 +105,7 @@ export const sourceRefresher = {
     target: SourceRefreshTarget,
     forceRefresh = false
   ): Promise<boolean> {
-    await inFlight.get(target.episodeId)
+    await refreshState.inFlight.get(target.episodeId)
     return startRefresh(target, forceRefresh, 'all')
   },
 

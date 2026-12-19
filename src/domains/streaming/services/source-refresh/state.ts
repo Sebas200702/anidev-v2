@@ -5,15 +5,18 @@
  * @module domains/streaming/services/source-refresh/state
  */
 
-export const inFlight = new Map<number, Promise<boolean>>()
-export const lastAttemptAt = new Map<number, number>()
-export const lastComplete = new Map<number, boolean>()
-export const following = new Set<number>()
+/** Mutable collections keyed by episode id, held in one object. */
+export const refreshState = {
+  inFlight: new Map<number, Promise<boolean>>(),
+  lastAttemptAt: new Map<number, number>(),
+  lastComplete: new Map<number, boolean>(),
+  following: new Set<number>(),
+}
 
 /** Clears in-flight and attempt state (intended for unit tests). */
 export const resetSourceRefresher = (): void => {
-  inFlight.clear()
-  lastAttemptAt.clear()
-  lastComplete.clear()
-  following.clear()
+  refreshState.inFlight.clear()
+  refreshState.lastAttemptAt.clear()
+  refreshState.lastComplete.clear()
+  refreshState.following.clear()
 }

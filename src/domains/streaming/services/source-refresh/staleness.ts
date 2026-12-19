@@ -5,7 +5,7 @@
  */
 import { getCachedEpisodePlayback } from '@streaming/cache/episode-playback'
 import { SOURCE_REFRESH_COOLDOWN_MS, SOURCE_STALE_AFTER_MS } from './constants'
-import { inFlight, lastAttemptAt } from './state'
+import { refreshState } from './state'
 import type { SourceRefreshTarget } from './types'
 
 /** Waits for the episode's in-flight refresh, bounded by `timeoutMs`. */
@@ -13,7 +13,7 @@ export const waitForPendingRefresh = async (
   episodeId: number,
   timeoutMs: number
 ): Promise<boolean> => {
-  const pending = inFlight.get(episodeId)
+  const pending = refreshState.inFlight.get(episodeId)
   if (!pending) return false
   let timer: ReturnType<typeof setTimeout> | undefined
   const bound = new Promise<void>((done) => {
@@ -26,7 +26,7 @@ export const waitForPendingRefresh = async (
 
 /** Whether a refresh was attempted within the cooldown window. */
 export const wasAttemptedWithinCooldown = (episodeId: number): boolean => {
-  const attemptedAt = lastAttemptAt.get(episodeId)
+  const attemptedAt = refreshState.lastAttemptAt.get(episodeId)
   if (attemptedAt === undefined) return false
   return Date.now() - attemptedAt <= SOURCE_REFRESH_COOLDOWN_MS
 }

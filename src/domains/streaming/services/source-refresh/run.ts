@@ -27,7 +27,7 @@ import {
   SOURCE_FOLLOW_INTERVAL_MS,
   SOURCE_FOLLOW_MAX_ATTEMPTS,
 } from './constants'
-import { following, inFlight, lastAttemptAt, lastComplete } from './state'
+import { refreshState } from './state'
 import type { SourceRefreshTarget } from './types'
 
 const sleep = (ms: number): Promise<void> =>
@@ -41,16 +41,17 @@ const sleep = (ms: number): Promise<void> =>
  */
 const follow = async (target: SourceRefreshTarget): Promise<void> => {
   const { episodeId } = target
-  if (following.has(episodeId)) return
-  following.add(episodeId)
+  if (refreshState.following.has(episodeId)) return
+  refreshState.following.add(episodeId)
   try {
     for (let attempt = 0; attempt < SOURCE_FOLLOW_MAX_ATTEMPTS; attempt++) {
       await sleep(SOURCE_FOLLOW_INTERVAL_MS)
-      await (inFlight.get(episodeId) ?? startRefresh(target, false))
-      if (lastComplete.get(episodeId)) return
+      await (refreshState.inFlight.get(episodeId) ??
+        startRefresh(target, false))
+      if (refreshState.lastComplete.get(episodeId)) return
     }
   } finally {
-    following.delete(episodeId)
+    refreshState.following.delete(episodeId)
     try {
       await clearPlaybackPending(episodeId)
     } catch {
@@ -82,7 +83,7 @@ export const startRefresh = (
   mode: 'first' | 'all' = 'first'
 ): Promise<boolean> => {
   const { episodeId } = target
-  lastAttemptAt.set(episodeId, Date.now())
+  refreshState.lastAttemptAt.set(episodeId, Date.now())
   const marked = markPlaybackPending(episodeId)
   const request = providerClient
     .requestEpisodeResolve({ ...target, forceRefresh, mode })
@@ -90,7 +91,7 @@ export const startRefresh = (
       async ({ resolved, complete, sources, subtitles }) => {
         await marked
         await storePlayback(target, { sources, subtitles, complete })
-        lastComplete.set(episodeId, complete)
+        refreshState.lastComplete.set(episodeId, complete)
         if (complete) await clearPlaybackPending(episodeId)
         else {
           await markPlaybackPending(episodeId)
@@ -104,7 +105,7 @@ export const startRefresh = (
         return false
       }
     )
-    .finally(() => inFlight.delete(episodeId))
-  inFlight.set(episodeId, request)
+    .finally(() => refreshState.inFlight.delete(episodeId))
+  refreshState.inFlight.set(episodeId, request)
   return request
 }

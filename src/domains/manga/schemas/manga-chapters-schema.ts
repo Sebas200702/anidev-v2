@@ -92,3 +92,15 @@ export const mangaImageRequestSchema = z.object({
     .default({}),
   body: z.unknown().optional(),
 })
+
+/** **Request schema** for `GET /api/manga/:malId/chapters/:chapterId/next`. */
+export const getMangaNextChapterSchema = z.object({
+  params: z.object({ malId: int32IdSchema, chapterId: chapterIdSchema }),
+  query: z.object({}).optional().default({}),
+  body: z.unknown().optional(),
+})
+
+/** **Response schema** — the next chapter, or `null` after the last one. */
+export const mangaNextChapterResponseSchema = createApiResponseSchema(
+  z.object({ id: z.number(), number: z.number() }).nullable()
+)
