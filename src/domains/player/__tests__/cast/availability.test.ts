@@ -46,10 +46,13 @@ describe('cast availability', () => {
     expect(getCastPhase(run(see('airplay', 'unknown')))).toBe('unavailable')
   })
 
-  it('prefers Remote Playback, then AirPlay, then Google Cast', () => {
-    const two = run(see('google', 'yes'), see('airplay', 'yes'))
+  it('prefers Google Cast, then AirPlay, then Remote Playback', () => {
+    const two = run(see('remote', 'yes'), see('airplay', 'yes'))
     expect(pickBackend(two)).toBe('airplay')
-    expect(pickBackend(reduceCast(two, see('remote', 'yes')))).toBe('remote')
+    // Chromium reports `unknown` until the SDK loads: it still goes first.
+    expect(pickBackend(reduceCast(two, see('google', 'unknown')))).toBe(
+      'google'
+    )
   })
 
   it('walks connecting, connected and disconnected', () => {
