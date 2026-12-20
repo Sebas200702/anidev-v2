@@ -77,6 +77,9 @@ export const openPlayback = async (
   deps: EpisodeEngineDeps
 ): Promise<void> => {
   const { malId, number, episodeId } = item.payload
+  // Every await below may outlive this load: a replaced one stops here, never
+  // touching the source, recorder or session of the load that replaced it.
+  const { signal } = ctx.controller
   ctx.isPlaybackPending = false
   ctx.isLanguageManual = false
   ctx.hasOfferedLateLanguage = false
@@ -84,9 +87,10 @@ export const openPlayback = async (
   const saved =
     startAt > 0
       ? Promise.resolve(undefined)
-      : loadSavedProgress(malId, number, deps.fetchImpl, ctx.controller.signal)
+      : loadSavedProgress(malId, number, deps.fetchImpl, signal)
   await waitForSources(ctx, item, deps)
   const progress = await saved
+  signal.throwIfAborted()
   const plan = resolveResume(
     ctx.getPrefs().video.resume,
     progress?.seconds ?? 0,
@@ -96,6 +100,7 @@ export const openPlayback = async (
   chooseOption(ctx)
   ctx.failover.reset()
   await ctx.failover.open(from)
+  signal.throwIfAborted()
   ctx.isHeldForChoice = startAt === 0 && plan.prompt === 'ask'
   patchSession({
     resume: {
@@ -104,6 +109,7 @@ export const openPlayback = async (
     },
   })
   await finishOpen(ctx, ctx.video.currentTime || from)
+  signal.throwIfAborted()
   ctx.recorder = createProgressRecorder({
     malId,
     episodeId: Number(episodeId) || undefined,
@@ -113,6 +119,6 @@ export const openPlayback = async (
   if (rate) ctx.video.playbackRate = rate
   ctx.isTitleOpen = true
   // Polls that landed while opening are judged now; "Ask me" waits for them.
-  handleLateLanguage(ctx, ctx.controller.signal)
+  handleLateLanguage(ctx, signal)
   if (!ctx.isPlaybackPending) ctx.askLanguage?.()
 }

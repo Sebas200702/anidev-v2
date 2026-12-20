@@ -87,6 +87,8 @@ export const initAuthForm = (): (() => void) | undefined => {
       form.querySelector<HTMLElement>(`[name="${invalid[0]}"]`)?.focus()
       return
     }
+    // A rating still in flight would repaint the field the server rejects.
+    updateMeter?.cancel()
     setFormPending(form, true)
     const failure = await sendCredentials(mode, values)
     if (signal.aborted) return

@@ -21,6 +21,8 @@ export const switchSessionLanguage = async (
 ): Promise<void> => {
   const { chapterNumber } = store.getState()
   const switched = await engine?.switchLanguage(language)
+  // A later pick replaced this one: it decides what the reader shows.
+  if (!switched && engine?.hasPendingSwitch()) return
   if (switched) {
     saveLanguage(switched.mangaId, language, deps.storage)
     store.setState({ languageNotice: null, menu: null })

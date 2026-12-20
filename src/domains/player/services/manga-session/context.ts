@@ -4,7 +4,8 @@
  * @module domains/player/services/manga-session/context
  */
 import type { MangaReaderEngine } from '@player/engines/manga'
-import { findChapterContext } from './chapters'
+import type { MangaChapterInfo } from '@player/manga-sources'
+import { findChapterContext, findNeighbourElsewhere } from './chapters'
 import type { SessionStore } from './store'
 import type { MangaSessionDeps } from './types'
 
@@ -12,7 +13,9 @@ import type { MangaSessionDeps } from './types'
  * Fills `languages`, `chapters` and the neighbours of `chapterId`.
  *
  * @remarks
- * Ignored when the engine has moved on to another chapter meanwhile. When
+ * Neighbours come from the language being read; only when it has none does
+ * the preferred language, then any other, supply one. Ignored when the engine
+ * has moved on to another chapter meanwhile. When
  * the stored language preference could not be honoured, says so in the
  * language menu's notice.
  */
@@ -21,14 +24,22 @@ export const refreshChapterContext = async (
   store: SessionStore,
   engine: MangaReaderEngine | undefined,
   language: string,
-  chapterId: string
+  chapterId: string,
+  preferred?: string
 ): Promise<void> => {
   const ref = engine?.getRef()
   if (!ref) return
-  const [languages, chapters] = await Promise.all([
-    deps.source.listLanguages(ref.mangaId),
-    deps.source.listChapters(ref.mangaId, language),
-  ])
+  let languages: string[]
+  let chapters: MangaChapterInfo[]
+  try {
+    ;[languages, chapters] = await Promise.all([
+      deps.source.listLanguages(ref.mangaId),
+      deps.source.listChapters(ref.mangaId, language),
+    ])
+  } catch {
+    // No list: the reader keeps reading, without neighbours.
+    return
+  }
   if (engine?.getRef()?.chapterId !== chapterId) return
   const context = findChapterContext(chapters, chapterId)
   store.setState({
@@ -38,10 +49,53 @@ export const refreshChapterContext = async (
     previous: context.previous,
     next: context.next,
   })
+  await fillMissingNeighbours(deps, store, engine, {
+    language,
+    chapterId,
+    preferred,
+    languages,
+    number: context.number,
+    missing: { next: !context.next, previous: !context.previous },
+  })
   const missing = engine?.getUnavailableLanguage()
   if (missing) {
     store.setState({
       languageNotice: `Chapter ${context.number ?? ''} is not available in ${missing.toUpperCase()}.`,
     })
   }
+}
+
+interface MissingNeighbours {
+  language: string
+  chapterId: string
+  preferred?: string
+  languages: readonly string[]
+  number: number | null
+  missing: { next: boolean; previous: boolean }
+}
+
+/** Looks for the neighbours the reading language lacked in other languages. */
+const fillMissingNeighbours = async (
+  deps: MangaSessionDeps,
+  store: SessionStore,
+  engine: MangaReaderEngine | undefined,
+  input: MissingNeighbours
+): Promise<void> => {
+  const { number, missing } = input
+  const mangaId = engine?.getRef()?.mangaId
+  if (number === null || !mangaId || !(missing.next || missing.previous)) return
+  const others = [input.preferred, ...input.languages].filter(
+    (code, at, all): code is string =>
+      !!code && code !== input.language && all.indexOf(code) === at
+  )
+  const list = (code: string) => deps.source.listChapters(mangaId, code)
+  const [next, previous] = await Promise.all([
+    missing.next ? findNeighbourElsewhere(list, others, number, 'next') : null,
+    missing.previous
+      ? findNeighbourElsewhere(list, others, number, 'previous')
+      : null,
+  ])
+  if (engine?.getRef()?.chapterId !== input.chapterId) return
+  if (next) store.setState({ next })
+  if (previous) store.setState({ previous })
 }

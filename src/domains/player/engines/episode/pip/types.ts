@@ -43,4 +43,6 @@ export interface DocumentPip {
   /** Opens when closed, closes when open. */
   toggle(): Promise<boolean>
   isOpen(): boolean
+  /** Closes the window when open; a no-op otherwise. */
+  close(): void
 }

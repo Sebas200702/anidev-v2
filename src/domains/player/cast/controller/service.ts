@@ -4,9 +4,9 @@
  * @module domains/player/cast/controller/service
  * @remarks
  * Browser-driven sessions (Remote Playback, AirPlay) leave the `<video>` in
- * charge: nothing else to do. Page-driven sessions (Google Cast) expose a
- * {@link CastControl}; the engine decorator routes commands to it and the
- * controller forwards the receiver's changes and the end of the session.
+ * charge. Page-driven ones (Google Cast) expose a {@link CastControl}; the
+ * engine decorator routes commands to it and the controller forwards the
+ * start, the receiver's changes and the end of the session.
  */
 import { playerStore } from '@player/stores/use-player-store/store'
 import { selectCurrentItem } from '@player/stores/use-player-store/selectors'
@@ -17,29 +17,20 @@ import {
   listBackends,
   reduceCast,
 } from '@player/cast/availability'
-import { createAirPlayBackend } from '@player/cast/backends/airplay'
-import { createGoogleCastBackend } from '@player/cast/backends/google-cast'
-import { createRemotePlaybackBackend } from '@player/cast/backends/remote-playback'
 import type {
   BackendHooks,
-  CastBackend,
   CastBackendId,
   CastControl,
   CastEvent,
   CastState,
 } from '@player/cast/types'
+import { defaultBackends } from './default-backends'
 import type {
   CastController,
   CastControllerEvent,
   CastControllerOptions,
   CastSource,
 } from './types'
-
-const defaultBackends = (): CastBackend[] => [
-  createRemotePlaybackBackend(),
-  createAirPlayBackend(),
-  createGoogleCastBackend(),
-]
 
 /** Creates a cast controller. */
 export const createCastController = (
@@ -86,6 +77,7 @@ export const createCastController = (
   const adopt = (next: CastControl) => {
     control = next
     stopControl = next.subscribe((change) => emit({ type: change }))
+    emit({ type: 'start' })
   }
 
   return {

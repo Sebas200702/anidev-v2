@@ -82,6 +82,15 @@ export interface EngineLoadOptions {
   signal: AbortSignal
 }
 
+/** One WebVTT subtitle track a cast receiver can show. */
+export interface CastTextTrack {
+  /** WebVTT file URL, relative or absolute. */
+  url: string
+  /** BCP 47 language tag, e.g. `es`. */
+  language: string
+  label: string
+}
+
 /** What a cast session needs to hand the playing media to a TV. */
 export interface CastTarget {
   /** Element browser-driven sessions (Remote Playback, AirPlay) take over. */
@@ -95,6 +104,15 @@ export interface CastTarget {
   artworkUrl?: string
   /** Current position in seconds. */
   position: number
+  /** WebVTT subtitle tracks the receiver can show. */
+  textTracks?: CastTextTrack[]
+  /** Language of the subtitle track shown now; `undefined` when off. */
+  activeTextLanguage?: string
+  /**
+   * Tells `listener` the language the viewer picks (`null` for none), also
+   * when the track list changes, until the returned cleanup runs.
+   */
+  watchTextTrack?(listener: (language: string | null) => void): () => void
 }
 
 /**

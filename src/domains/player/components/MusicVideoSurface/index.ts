@@ -3,4 +3,5 @@
  *
  * @module domains/player/components/MusicVideoSurface
  */
+export { MusicBufferingOverlay, isMusicBusy } from './MusicBufferingOverlay'
 export { MusicVideoSurface } from './MusicVideoSurface'

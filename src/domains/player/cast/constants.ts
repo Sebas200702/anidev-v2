@@ -31,3 +31,6 @@ export const FALLBACK_CONTENT_TYPE = 'video/mp4'
 /** Hosts a TV on the network can never reach. */
 export const UNREACHABLE_HOSTS =
   /^(localhost|0\.0\.0\.0|127\.\d+\.\d+\.\d+|\[?::1\]?)$/
+
+/** Content type of the subtitle tracks sent to the receiver. */
+export const TEXT_TRACK_CONTENT_TYPE = 'text/vtt'

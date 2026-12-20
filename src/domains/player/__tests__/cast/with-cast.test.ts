@@ -4,56 +4,11 @@
  * @module domains/player/__tests__/cast/with-cast
  */
 import { withCast } from '@player/cast/engine'
-import type { EngineEvent, EngineSnapshot, MediaEngine } from '@player/types'
+import type { EngineEvent } from '@player/types'
 import { describe, expect, it, vi } from 'vitest'
-import { makeController, fakeBackend, fakeControl, targetOf } from './helpers'
+import { fakeBackend, fakeControl, fakeEngine, makeController } from './helpers'
 
 const ORIGIN = () => 'https://anidev.app'
-
-const fakeEngine = () => {
-  const listeners = new Set<(event: EngineEvent) => void>()
-  const snapshot: EngineSnapshot = {
-    position: 5,
-    duration: 1400,
-    buffered: 60,
-    status: 'paused',
-  }
-  const engine = {
-    kind: 'episode',
-    capabilities: {
-      seek: true,
-      rate: true,
-      quality: true,
-      captions: true,
-      audioTracks: true,
-      pip: true,
-      cast: false,
-      crossfade: false,
-      temporal: true,
-    },
-    load: vi.fn().mockResolvedValue(undefined),
-    play: vi.fn().mockResolvedValue(undefined),
-    pause: vi.fn(),
-    seek: vi.fn(),
-    setVolume: vi.fn(),
-    setRate: vi.fn(),
-    getSnapshot: () => snapshot,
-    subscribe: (listener: (event: EngineEvent) => void) => {
-      listeners.add(listener)
-      return () => listeners.delete(listener)
-    },
-    castTarget: vi.fn(() => targetOf({ position: 42 })),
-    attach: vi.fn(),
-    destroy: vi.fn(),
-  } as unknown as MediaEngine
-  return {
-    engine,
-    emit: (event: EngineEvent) =>
-      listeners.forEach((l) => {
-        l(event)
-      }),
-  }
-}
 
 const connect = async () => {
   const fake = fakeControl({ position: 100, isPlaying: true })

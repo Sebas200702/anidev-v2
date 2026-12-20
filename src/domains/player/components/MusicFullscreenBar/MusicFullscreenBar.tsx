@@ -14,6 +14,10 @@ import { CastButton } from '@player/components/CastButton'
 import { FullscreenQueuePanel } from '@player/components/EpisodeFullscreenBar/FullscreenQueuePanel'
 import { QueueColumn } from '@player/components/QueueColumn'
 import { TouchControls, useIsTouch } from '@player/components/TouchControls'
+import {
+  useIsMusicBusy,
+  useMusicMode,
+} from '@player/components/music-mode-toggle'
 import { useMusicSession } from '@player/engines/audio/session'
 import { toggleFullscreen } from '@player/components/MediaShell/browser'
 import { dispatch } from '@player/commands'
@@ -33,6 +37,7 @@ import { formatClock, formatDuration } from '@player/utils/format-time'
 import { getPositionAt } from '@player/utils/playback-position'
 import { useState } from 'react'
 import { createPortal } from 'react-dom'
+import { TouchMusicActions } from './TouchMusicActions'
 import { MusicFullscreenBarView } from './MusicFullscreenBarView'
 import { useControlsIdle } from './use-idle'
 
@@ -74,6 +79,8 @@ export function MusicFullscreenBar({ target }: MusicFullscreenBarProps) {
   const isIdle = useControlsIdle()
   const isTouch = useIsTouch()
   const isVideo = useMusicSession((state) => state.mode === 'video')
+  const mode = useMusicMode()
+  const isBusy = useIsMusicBusy()
   const isSettingsOpen = useSettingsAside((state) => state.isOpen)
   if (item?.kind !== 'music') return null
   const isTouchVideo = isTouch && isVideo
@@ -83,6 +90,7 @@ export function MusicFullscreenBar({ target }: MusicFullscreenBarProps) {
     position,
     duration,
     isMuted,
+    isBusy,
     canNext,
     isQueueOpen,
     onQueue: toggleQueue,
@@ -103,7 +111,7 @@ export function MusicFullscreenBar({ target }: MusicFullscreenBarProps) {
       <TouchControls
         {...shared}
         title={[item.subtitle, item.title].filter(Boolean).join(' — ')}
-        actions={<CastButton />}
+        actions={<TouchMusicActions />}
         isHeld={isSettingsOpen}
         hasOwnCenter={status === 'loading' || status === 'error'}
       />,
@@ -116,11 +124,16 @@ export function MusicFullscreenBar({ target }: MusicFullscreenBarProps) {
       durationLabel={formatDuration(duration)}
       volume={volume}
       isLyricsVisible={isLyricsVisible}
+      isVideo={mode.isVideo}
+      hasVideo={mode.hasVideo}
+      isSwitching={mode.isSwitching}
+      onToggleMode={isTouch ? undefined : mode.onToggle}
+      touchActions={isTouch ? <TouchMusicActions /> : undefined}
       isHidden={
         isIdle && status === 'playing' && !isQueueOpen && !isSettingsOpen
       }
       queueCount={upcoming + 1}
-      cast={<CastButton />}
+      cast={isTouch ? undefined : <CastButton />}
       onVolume={setVolume}
       onToggleLyrics={() => lyricsPrefsStore.getState().toggleVisible()}
     />,

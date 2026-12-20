@@ -10,10 +10,10 @@
  * {@link Crossfader.retire} for the engine that faded out.
  */
 import type { MediaEngine, MediaItem } from '@player/types'
-import type { CrossfaderDeps, Incoming } from './crossfade-types'
+import type { CrossfaderDeps, Incoming, Warmable } from './crossfade-types'
 import { fitFadeSeconds } from './preload'
 
-export type { CrossfaderDeps, Incoming } from './crossfade-types'
+export type { CrossfaderDeps, Incoming, Warmable } from './crossfade-types'
 
 /** Crossfade helper bound to one registry. */
 export interface Crossfader {
@@ -42,6 +42,7 @@ export interface Crossfader {
   /**
    * Plays a prepared engine and ramps it up over `seconds`; the outgoing one
    * fades out only when `shouldFadeOut` (a gapless hand-over lets it end).
+   * The engine stays unpublished: `handOver` publishes it once still wanted.
    */
   start(
     engine: MediaEngine,
@@ -84,6 +85,7 @@ export const createCrossfader = ({
       const engine = await registry.spawn(upcoming.kind).catch(() => undefined)
       if (!engine) return undefined
       try {
+        ;(engine as Warmable).hold?.()
         const surface = getSurface()
         if (surface) engine.attach(surface)
         // Silent and hidden while it warms; the start fades both in.

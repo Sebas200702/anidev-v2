@@ -3,6 +3,7 @@
  *
  * @module domains/player/components/MiniPlayer/MiniTransport
  */
+import { PlayPauseGlyph } from '@player/components/music-mode-toggle/PlayPauseGlyph'
 import {
   IconList,
   IconPlayerPauseFilled,
@@ -11,6 +12,7 @@ import {
   IconPlayerSkipForward,
 } from '@tabler/icons-react'
 import type { PlaybackStatus } from '@player/types'
+import type { ReactNode } from 'react'
 
 /** Classes of the 36px icon buttons of the card. */
 export const MINI_BUTTON =
@@ -22,6 +24,10 @@ export const NO_PAGE_HINT = 'This item has no page to expand to yet'
 /** Props of {@link MiniTransport}. */
 export interface MiniTransportProps {
   status: PlaybackStatus
+  /** Music buffers or switches: play/pause shows a ring. */
+  isBusy?: boolean
+  /** Extra button before the queue (the music audio/video toggle). */
+  modeToggle?: ReactNode
   positionLabel: string
   durationLabel: string
   onToggle: () => void
@@ -53,14 +59,15 @@ export function MiniTransport(props: Readonly<MiniTransportProps>) {
       <button
         type="button"
         aria-label={isPlaying ? 'Pause' : 'Play'}
+        aria-busy={props.isBusy || undefined}
         className={BUTTON}
         onClick={props.onToggle}
       >
-        {isPlaying ? (
-          <IconPlayerPauseFilled aria-hidden="true" className="size-5" />
-        ) : (
-          <IconPlayerPlayFilled aria-hidden="true" className="size-5" />
-        )}
+        <PlayPauseGlyph
+          isPlaying={isPlaying}
+          isBusy={props.isBusy}
+          className="size-5"
+        />
       </button>
       <button
         type="button"
@@ -79,6 +86,7 @@ export function MiniTransport(props: Readonly<MiniTransportProps>) {
         {props.positionLabel} / {props.durationLabel}
       </span>
       <span className="flex-1" />
+      {props.modeToggle}
       <button
         type="button"
         aria-label="View queue"

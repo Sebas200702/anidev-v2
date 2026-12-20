@@ -10,7 +10,12 @@
  */
 import { Picture } from '@components/picture/Picture'
 import type { PlaybackStatus } from '@player/types'
-import type { KeyboardEventHandler, PointerEventHandler, Ref } from 'react'
+import type {
+  KeyboardEventHandler,
+  PointerEventHandler,
+  ReactNode,
+  Ref,
+} from 'react'
 import { MiniProgress } from './MiniProgress'
 import { MiniTitleRow } from './MiniTitleRow'
 import { MiniResizeHandle } from './MiniResizeHandle'
@@ -26,6 +31,10 @@ export interface MiniPlayerViewProps {
   /** Card width in px (default 320); the media keeps 16:9. */
   width?: number
   status: PlaybackStatus
+  /** Music buffers or switches: play/pause shows a ring. */
+  isBusy?: boolean
+  /** Audio/video toggle of a song, before the queue button. */
+  modeToggle?: ReactNode
   /** 0-1. */
   progress: number
   positionLabel: string
@@ -95,6 +104,8 @@ export function MiniPlayerView(props: Readonly<MiniPlayerViewProps>) {
       />
       <MiniTransport
         status={status}
+        isBusy={props.isBusy}
+        modeToggle={props.modeToggle}
         positionLabel={props.positionLabel}
         durationLabel={props.durationLabel}
         onToggle={props.onToggle}

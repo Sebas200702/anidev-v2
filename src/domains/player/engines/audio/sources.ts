@@ -12,7 +12,7 @@ import {
   hasVideoSource,
   type MusicSourceInfo,
 } from '@player/utils/music-source'
-import { patchMusicSession } from './session'
+import { patchMusicSession, type MusicSession } from './session'
 
 /** Row of `/sources` the engine keeps. */
 export type SourceRow = MusicSourceInfo & { versionId?: number }
@@ -37,14 +37,15 @@ export const fetchMusicSources = async (
 /** Writes the options of `rows` into the session for the playing version. */
 export const applySourceOptions = (
   rows: SourceRow[],
-  version: number | undefined
+  version: number | undefined,
+  patch: (change: Partial<MusicSession>) => void = patchMusicSession
 ): void => {
   const versions = getVersionOptions(rows)
   const versionIds: Record<number, number> = {}
   for (const { version: number, versionId } of rows)
     if (number !== undefined && versionId !== undefined)
       versionIds[number] = versionId
-  patchMusicSession({
+  patch({
     versions,
     versionIds,
     resolutions: getResolutionOptions(rows, version),

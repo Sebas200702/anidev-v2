@@ -27,6 +27,10 @@ import { formatPageCounter } from '@player/utils/mini-variant'
 import { getPositionAt } from '@player/utils/playback-position'
 import { formatClock, formatDuration } from '@player/utils/format-time'
 import { useRef } from 'react'
+import {
+  ConnectedMusicModeButton,
+  useIsMusicBusy,
+} from '@player/components/music-mode-toggle'
 import { goToRoute } from '@player/components/MobileBar/go-to-route'
 import { MiniMangaView } from './MiniMangaView'
 import { MiniPlayerView } from './MiniPlayerView'
@@ -44,6 +48,7 @@ export function MiniPlayer() {
   const position = usePlaybackPosition()
   const duration = usePlaybackDuration()
   const width = usePlayerStore((state) => state.prefs.mini.width)
+  const isBusy = useIsMusicBusy()
   const cardRef = useRef<HTMLDivElement>(null)
   const isVisible = mode === 'mini' && item !== undefined
   const { announcement } = useMiniDrag(cardRef, isVisible)
@@ -99,6 +104,10 @@ export function MiniPlayer() {
       artworkUrl={item.artworkUrl}
       width={width}
       status={status}
+      isBusy={isBusy && item.kind === 'music'}
+      modeToggle={
+        item.kind === 'music' ? <ConnectedMusicModeButton /> : undefined
+      }
       progress={duration > 0 ? Math.min(position / duration, 1) : 0}
       positionLabel={formatClock(position)}
       durationLabel={formatDuration(duration)}

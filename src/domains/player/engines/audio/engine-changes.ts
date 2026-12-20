@@ -13,6 +13,7 @@ import type { LoudnessTracker } from './loudness-tracker'
 /** Parts of the engine the changes act on. */
 export interface EngineChangesDeps {
   graph: AudioGraph
+  signal?: AbortSignal
   elements: MusicElements
   loudness: LoudnessTracker
   hub: EventHub
@@ -23,6 +24,7 @@ export interface EngineChangesDeps {
 /** Creates the change controller of one engine. */
 export const createEngineChanges = ({
   graph,
+  signal,
   elements,
   loudness,
   hub,
@@ -31,6 +33,7 @@ export const createEngineChanges = ({
 }: EngineChangesDeps) =>
   createMusicChanges({
     graph,
+    signal,
     getItem,
     getRate,
     getActive: elements.getActive,
@@ -41,6 +44,12 @@ export const createEngineChanges = ({
     },
     freeze: (isFrozen) => {
       elements.isFrozen = isFrozen
+      // Lifting the freeze replays what it swallowed: an end of track, or a
+      // pause/play the viewer made while the other element loaded.
+      if (!isFrozen)
+        hub.emit({
+          type: elements.getActive().ended ? 'ended' : 'statuschange',
+        })
     },
     onChange: () => hub.emit({ type: 'infochange' }),
     onSwitching: (isSwitching) => hub.emit({ type: 'switching', isSwitching }),

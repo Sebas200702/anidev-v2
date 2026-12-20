@@ -12,6 +12,7 @@
  * receiver stopped.
  */
 import type {
+  CastTarget,
   EngineEvent,
   EngineLoadOptions,
   EngineSnapshot,
@@ -49,16 +50,43 @@ export const withCast = (
     if (!controller.control) emit(event)
   })
   const stopController = controller.subscribe((event) => {
+    if (event.type === 'start') return followSubtitles(source())
     if (event.type !== 'end') return emit(CHANGE_EVENTS[event.type])
+    followSubtitles(undefined)
     engine.seek(event.position)
     if (event.wasPlaying) engine.play().catch(() => undefined)
     emit({ type: 'statuschange' })
   })
 
-  const handOff = async () => {
+  let stopTextWatch: (() => void) | undefined
+  /** Languages the receiver tracks carry; they only travel with a load. */
+  const languagesOf = (target: CastTarget | undefined) =>
+    target?.textTracks?.map((track) => track.language).join('|') ?? ''
+  /**
+   * Keeps the receiver subtitles on the language the viewer picks. When the
+   * episode gained languages since the load (the playback poll adds them
+   * late), the media is loaded again at the TV position with the new tracks.
+   */
+  const followSubtitles = (target: CastTarget | undefined) => {
+    stopTextWatch?.()
+    const loaded = languagesOf(target)
+    stopTextWatch = controller.control
+      ? target?.watchTextTrack?.((language) => {
+          if (languagesOf(source()) === loaded)
+            return controller.control?.setTextTrack(language)
+          const position = controller.control?.getSnapshot().position
+          void handOff(position)
+        })
+      : undefined
+  }
+  const handOff = async (startAt?: number) => {
     const target = engine.castTarget?.()
     const media = target && buildReceiverMedia(target, origin())
-    if (media) await controller.control?.load(media)
+    if (media)
+      await controller.control?.load(
+        startAt === undefined ? media : { ...media, startAt }
+      )
+    followSubtitles(target)
     engine.pause()
   }
   const snapshot = (): EngineSnapshot => {
@@ -111,6 +139,7 @@ export const withCast = (
     attach: (surface) => engine.attach(surface),
     destroy() {
       stopController()
+      followSubtitles(undefined)
       if (controller.unbind(engine.kind, source)) controller.stop()
       stopEngine()
       controller.refresh()

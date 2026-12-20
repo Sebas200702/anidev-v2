@@ -9,8 +9,10 @@
 import { useClickGesture } from '@player/components/EpisodeOverlay/use-click-gesture'
 import { toggleFullscreen } from '@player/components/MediaShell/browser'
 import { useIsTouch } from '@player/components/TouchControls'
+import { useMusicSession } from '@player/engines/audio/session'
 import { playbackControls } from '@player/services/coordinator'
 import { createPortal } from 'react-dom'
+import { MusicBufferingOverlay, isMusicBusy } from './MusicBufferingOverlay'
 
 /** Play-or-pause button covering the picture, portalled into `target`. */
 export function MusicVideoSurface({
@@ -18,17 +20,21 @@ export function MusicVideoSurface({
   isFullscreen,
 }: Readonly<{ target: HTMLElement; isFullscreen?: boolean }>) {
   const isTouch = useIsTouch()
+  const isBusy = useMusicSession(isMusicBusy)
   const onClick = useClickGesture(playbackControls.toggle, toggleFullscreen)
   // Fullscreen on touch: TouchControls owns the taps and never pauses.
   if (isFullscreen && isTouch) return null
   return createPortal(
-    <button
-      type="button"
-      data-player-region
-      aria-label="Play or pause"
-      onClick={onClick}
-      className="focus-visible:outline-focus pointer-events-auto absolute inset-0 z-10 cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-4"
-    />,
+    <>
+      <button
+        type="button"
+        data-player-region
+        aria-label="Play or pause"
+        onClick={onClick}
+        className="focus-visible:outline-focus pointer-events-auto absolute inset-0 z-10 cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-4"
+      />
+      <MusicBufferingOverlay isBusy={isBusy} />
+    </>,
     target
   )
 }

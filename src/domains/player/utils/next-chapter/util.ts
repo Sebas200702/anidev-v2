@@ -24,6 +24,17 @@ export interface NextChaptersInput {
   limit?: number
 }
 
+/** Chapters of one list in reading order, without repeated ids. */
+export const orderChapters = (
+  chapters: readonly MangaChapterInfo[]
+): MangaChapterInfo[] =>
+  chapters
+    .filter(
+      (chapter, at, all) =>
+        all.findIndex((other) => other.chapterId === chapter.chapterId) === at
+    )
+    .toSorted((a, b) => a.number - b.number)
+
 /**
  * @returns The chapter items to enqueue, in reading order; empty when the
  * current item is not a chapter, belongs to another manga than the page, is
@@ -39,13 +50,9 @@ export const pickNextChaptersToEnqueue = ({
   if (current?.kind !== 'manga') return []
   const { mangaId, chapterId, language, mangaType } = current.payload
   if (pageMangaId !== undefined && pageMangaId !== mangaId) return []
-  const readable = chapters
-    .filter((chapter) => chapter.language === language)
-    .filter(
-      (chapter, at, all) =>
-        all.findIndex((other) => other.chapterId === chapter.chapterId) === at
-    )
-    .toSorted((a, b) => a.number - b.number)
+  const readable = orderChapters(
+    chapters.filter((chapter) => chapter.language === language)
+  )
   const position = readable.findIndex((entry) => entry.chapterId === chapterId)
   if (position === -1) return []
   const queued = new Set(queuedResourceIds)

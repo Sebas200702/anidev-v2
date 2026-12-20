@@ -4,6 +4,7 @@
  * @module domains/user/schemas/profile-image-schema
  */
 import { z } from 'zod'
+import { idField, pathIdField } from '@shared/schemas/text-fields'
 import {
   GALLERY_BANNERS_PER_ANIME,
   PROFILE_IMAGE_MIN_CROP_SIDE,
@@ -27,9 +28,9 @@ export const profileImageCropSchema = z.object({
   height: formInteger(PROFILE_IMAGE_MIN_CROP_SIDE),
 })
 
-const ownerParams = z.strictObject({ userId: z.coerce.string() })
+const ownerParams = z.strictObject({ userId: pathIdField })
 const noQuery = z.strictObject({}).optional().default({})
-const catalogId = z.number().int().positive()
+const catalogId = idField
 
 /** `PUT /api/user/:userId/avatar/character` — `{ characterId }`. */
 export const pickCharacterAvatarSchema = z.strictObject({

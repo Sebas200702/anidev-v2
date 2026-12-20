@@ -13,6 +13,12 @@
  * @see {@link userService.updateUserProfile}
  */
 import { z } from 'zod'
+import {
+  familyNameField,
+  pathIdField,
+  personNameField,
+} from '@shared/schemas/text-fields'
+import { OLDEST_BIRTHDAY } from '@user/components/onboarding-profile/constants'
 import { isAllowedAvatarUrl, resolveAvatarUrl } from '@user/utils/avatar-url'
 
 /**
@@ -28,10 +34,10 @@ import { isAllowedAvatarUrl, resolveAvatarUrl } from '@user/utils/avatar-url'
  * @see {@link updateUserProfileSchema}
  */
 export const profileIdentitySchema = z.strictObject({
-  name: z.string().trim().min(1),
+  name: personNameField,
   // `''` is allowed: one-word Google names are stored with an empty family name
   // and clients must be able to resend the profile they read.
-  lastName: z.string().trim(),
+  lastName: familyNameField,
   avatar: z
     .string()
     .transform(resolveAvatarUrl)
@@ -41,7 +47,15 @@ export const profileIdentitySchema = z.strictObject({
       })
     )
     .optional(),
-  birthday: z.iso.date().optional(),
+  // Same window as the forms' min/max: 1900-01-01 up to today.
+  birthday: z.iso
+    .date()
+    .refine(
+      (day) =>
+        day >= OLDEST_BIRTHDAY && day <= new Date().toISOString().slice(0, 10),
+      { message: 'Birthday must be between 1900-01-01 and today' }
+    )
+    .optional(),
   gender: z.enum(['male', 'female', 'other']),
 })
 
@@ -76,7 +90,7 @@ export const createUserProfileSchema = z.strictObject({
  */
 export const updateUserProfileSchema = z.strictObject({
   params: z.strictObject({
-    userId: z.coerce.string(),
+    userId: pathIdField,
   }),
   body: profileIdentitySchema
     .partial()

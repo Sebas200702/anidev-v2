@@ -16,6 +16,7 @@ type Props = Omit<
   | 'onToggleMute'
   | 'onVolume'
   | 'onToggleLyrics'
+  | 'onToggleMode'
   | 'onExit'
 >
 
@@ -33,6 +34,7 @@ const noop = () => {}
     onToggleMute={noop}
     onVolume={noop}
     onToggleLyrics={noop}
+    onToggleMode={noop}
     onExit={noop}
   />
 </div>

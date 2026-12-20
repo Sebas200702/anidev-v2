@@ -11,6 +11,14 @@ interface HlsLevelLike {
 
 /** The hls.js instance members in use. */
 export interface HlsInstanceLike {
+  /** Alternate audio renditions; absent in fakes and muxed manifests. */
+  audioTracks?: ReadonlyArray<{
+    lang?: string
+    name?: string
+    default?: boolean
+  }>
+  /** Index of the playing audio rendition. */
+  audioTrack?: number
   levels: ReadonlyArray<HlsLevelLike>
   currentLevel: number
   loadSource(url: string): void
@@ -24,7 +32,12 @@ export interface HlsInstanceLike {
 /** The hls.js constructor and statics in use. */
 export interface HlsConstructorLike {
   isSupported(): boolean
-  Events: { MANIFEST_PARSED: string; LEVEL_SWITCHED: string; ERROR: string }
+  Events: {
+    MANIFEST_PARSED: string
+    LEVEL_SWITCHED: string
+    ERROR: string
+    AUDIO_TRACKS_UPDATED?: string
+  }
   ErrorTypes: { MEDIA_ERROR: string }
   new (config?: Record<string, unknown>): HlsInstanceLike
 }

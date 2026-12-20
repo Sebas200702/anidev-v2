@@ -12,6 +12,7 @@
 import { SSE_HEARTBEAT_MS, SSE_RETRY_MS } from '@party/constants'
 import type { PartyEvent } from '@party/schemas'
 import { subscribeToRoom } from './hub'
+import { createMembershipGate } from './membership-gate'
 import { SSE_KEEP_ALIVE, formatSseEvent } from './sse-format'
 
 interface PartyEventStreamOptions {
@@ -20,6 +21,10 @@ interface PartyEventStreamOptions {
   signal: AbortSignal
   /** Events describing the room right now, read after the subscription is live. */
   getInitialEvents?: () => Promise<PartyEvent[]>
+  /** The stream's user; their own `left` event ends the stream. */
+  userId?: string
+  /** Current membership; checked before each live event is delivered. */
+  isMember?: () => Promise<boolean>
 }
 
 const STREAM_HEADERS = {
@@ -34,6 +39,8 @@ export const createPartyEventStream = ({
   code,
   signal,
   getInitialEvents,
+  userId,
+  isMember,
 }: PartyEventStreamOptions): Response => {
   const encoder = new TextEncoder()
   let unsubscribe: (() => Promise<void>) | undefined
@@ -62,6 +69,17 @@ export const createPartyEventStream = ({
       controllerRef = controller
       signal.addEventListener('abort', () => void close(), { once: true })
 
+      const gate = createMembershipGate({ userId, isMember })
+      // Live events go through one chain so the async gate keeps their order.
+      let chain: Promise<void> = Promise.resolve()
+      const deliverLive = (event: PartyEvent) => {
+        chain = chain.then(async () => {
+          if (isClosed) return
+          if ((await gate(event)) === 'close') return close()
+          deliver(event)
+        })
+      }
+
       let isReady = false
       const held: PartyEvent[] = []
       const deliver = (event: PartyEvent) => {
@@ -71,13 +89,13 @@ export const createPartyEventStream = ({
 
       send(`retry: ${SSE_RETRY_MS}\n\n`)
       unsubscribe = await subscribeToRoom(code, (event) => {
-        if (isReady) deliver(event)
+        if (isReady) deliverLive(event)
         else held.push(event)
       })
 
       for (const event of (await getInitialEvents?.()) ?? []) deliver(event)
       isReady = true
-      for (const event of held) deliver(event)
+      for (const event of held) deliverLive(event)
 
       heartbeat = setInterval(() => send(SSE_KEEP_ALIVE), SSE_HEARTBEAT_MS)
       if (signal.aborted) await close()

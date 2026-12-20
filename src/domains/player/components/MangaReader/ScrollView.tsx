@@ -12,6 +12,7 @@ import { buildCropScale, buildVisualFilter } from '@player/utils/manga-visual'
 import { useEffect, useRef } from 'react'
 import { PageImage } from './PageImage'
 import { getMangaControls, useMangaSession } from './use-manga-session'
+import { useResumeGuard } from './use-resume-guard'
 
 /** Continuous reading surface. */
 export function ScrollView() {
@@ -22,13 +23,15 @@ export function ScrollView() {
   const { reading } = state
   const isVertical = reading.mode === 'vertical'
   const filter = buildVisualFilter(state.visual)
-  const pageCount = state.pages.length
+  const pages = state.pages
+  const isResuming = useResumeGuard(rootRef, pages, state.position)
 
   useEffect(() => {
     const root = rootRef.current
-    if (!root || pageCount === 0) return
+    if (!root || pages.length === 0) return
     const observer = new IntersectionObserver(
       (entries) => {
+        if (isResuming.current) return
         const best = entries
           .filter((entry) => entry.isIntersecting)
           .toSorted((a, b) => b.intersectionRatio - a.intersectionRatio)[0]
@@ -45,7 +48,7 @@ export function ScrollView() {
     for (const child of root.querySelectorAll('[data-index]'))
       observer.observe(child)
     return () => observer.disconnect()
-  }, [controls, pageCount])
+  }, [controls, pages, isResuming])
 
   useEffect(() => {
     if (fromScroll.current === state.position) return
@@ -70,9 +73,9 @@ export function ScrollView() {
           isVertical ? 'mx-auto flex w-full flex-col lg:w-[56%]' : 'contents'
         }
       >
-        {state.pages.map((page) => (
+        {pages.map((page) => (
           <div
-            key={page.index}
+            key={`${page.index}:${page.url}`}
             data-index={page.index}
             className={isVertical ? '' : 'h-[94%] shrink-0'}
           >

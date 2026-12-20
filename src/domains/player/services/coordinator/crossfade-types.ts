@@ -21,3 +21,9 @@ export interface Incoming {
   /** How long the outgoing engine lives on; defaults to the crossfade preference. */
   overlapSeconds?: number
 }
+
+/** Engines that load ahead without owning shared UI state (music). */
+export interface Warmable {
+  hold?(): void
+  publish?(): void
+}

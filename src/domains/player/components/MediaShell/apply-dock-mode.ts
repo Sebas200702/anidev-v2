@@ -13,6 +13,17 @@ import { createMiniPolicy } from '@player/utils/mini-policy'
 import type { DockRefs } from './dock-scan'
 import { isQueueFollowing } from './use-queue-follow'
 
+/** Two episodes of the same anime. */
+const isSameWork = (
+  a: { kind: string; payload?: unknown } | undefined,
+  b: { kind: string; payload?: unknown }
+): boolean => {
+  if (a?.kind !== 'episode' || b.kind !== 'episode') return false
+  const malId = (item: { payload?: unknown }) =>
+    (item.payload as { malId?: number } | undefined)?.malId
+  return malId(a) !== undefined && malId(a) === malId(b)
+}
+
 const applyMiniPolicy = createMiniPolicy()
 
 /**
@@ -58,10 +69,15 @@ export const applyDockMode = (
     layerMode === 'docked' &&
     dock.item
   ) {
+    // Previous/next episode pages of the work being watched keep playing.
+    const keepsPlaying =
+      ['playing', 'loading'].includes(playback.status) &&
+      isSameWork(current, dock.item)
     dispatch({ type: 'playNow', item: dock.item })
-    playerStore.setState((state) => ({
-      playback: { ...state.playback, status: 'paused' },
-    }))
+    if (!keepsPlaying)
+      playerStore.setState((state) => ({
+        playback: { ...state.playback, status: 'paused' },
+      }))
     applyDockMode(dock, false, isFloating)
     return
   }

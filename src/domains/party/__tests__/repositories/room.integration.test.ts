@@ -9,7 +9,15 @@
  * code-collision retry, the database-enforced password rule and the listing
  * filter.
  */
-import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  describe,
+  expect,
+  it,
+  vi,
+} from 'vitest'
 import type { Pool as PgPool } from 'pg'
 
 vi.mock('@party/utils/room-code', async (importOriginal) => {
@@ -50,6 +58,14 @@ describe.skipIf(!enabled)('party room repository (integration)', () => {
     ;({ roomRepository } = await import('@party/repositories/room'))
     generateRoomCode = (await import('@party/utils/room-code'))
       .generateRoomCode as unknown as ReturnType<typeof vi.fn>
+  })
+
+  // The per-owner active-room cap would otherwise fill up across tests.
+  afterEach(async () => {
+    await pool.query(
+      `UPDATE party_room SET is_active = false WHERE owner_id = ANY($1)`,
+      [[OWNER, OTHER]]
+    )
   })
 
   afterAll(async () => {
@@ -141,6 +157,86 @@ describe.skipIf(!enabled)('party room repository (integration)', () => {
     expect(await memberRoles(second.code)).toEqual([
       { user_id: OTHER, role: 'host' },
     ])
+  })
+
+  it('caps active rooms per owner, even under parallel creates', async () => {
+    const create = (name: string) =>
+      roomRepository.create({ ownerId: OWNER, name, accessType: 'public' })
+    const results = await Promise.allSettled(
+      Array.from({ length: 10 }, (_, i) => create(`Parallel ${i}`))
+    )
+
+    expect(results.filter((r) => r.status === 'fulfilled')).toHaveLength(3)
+    for (const r of results.filter((r) => r.status === 'rejected')) {
+      expect(r).toMatchObject({
+        reason: { code: 'PARTY_ROOM_LIMIT_EXCEEDED' },
+      })
+    }
+    const { rows } = await pool.query(
+      `SELECT count(*)::int AS n FROM party_room WHERE owner_id = $1 AND is_active`,
+      [OWNER]
+    )
+    expect(rows[0].n).toBe(3)
+  })
+
+  it('frees a slot when a room closes and ignores other owners', async () => {
+    const first = await roomRepository.create({
+      ownerId: OWNER,
+      name: 'A',
+      accessType: 'public',
+    })
+    for (const name of ['B', 'C']) {
+      await roomRepository.create({
+        ownerId: OWNER,
+        name,
+        accessType: 'public',
+      })
+    }
+    await roomRepository.create({
+      ownerId: OTHER,
+      name: 'Other owner',
+      accessType: 'public',
+    })
+    await pool.query(
+      `UPDATE party_room SET is_active = false WHERE code = $1`,
+      [first.code]
+    )
+
+    await expect(
+      roomRepository.create({ ownerId: OWNER, name: 'D', accessType: 'public' })
+    ).resolves.toMatchObject({ name: 'D' })
+  })
+
+  it('counts hosted rooms: handing a room over frees the owner slot', async () => {
+    const rooms = []
+    for (const name of ['H1', 'H2', 'H3']) {
+      rooms.push(
+        await roomRepository.create({
+          ownerId: OWNER,
+          name,
+          accessType: 'public',
+        })
+      )
+    }
+    const { rows } = await pool.query(
+      `SELECT id FROM party_room WHERE code = $1`,
+      [rooms[0]?.code]
+    )
+    const roomId = rows[0].id as number
+    await pool.query(
+      `INSERT INTO party_member (room_id, user_id, role) VALUES ($1, $2, 'listener')`,
+      [roomId, OTHER]
+    )
+    const { memberRepository } = await import('@party/repositories/member')
+    await memberRepository.leave(roomId, OWNER)
+
+    await expect(
+      roomRepository.create({
+        ownerId: OWNER,
+        name: 'H4',
+        accessType: 'public',
+      })
+    ).resolves.toMatchObject({ name: 'H4' })
   })
 
   it('returns undefined for an unknown code', async () => {

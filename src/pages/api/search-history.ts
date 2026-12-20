@@ -22,6 +22,7 @@
 import type { APIContext, APIRoute } from 'astro'
 import { withZodValidation } from '@http/with-validation'
 import { withErrorHandling } from '@http/with-error-handling'
+import { methodNotAllowed } from '@http/method-not-allowed'
 import {
   getSearchHistorySchema,
   deleteSearchHistorySchema,
@@ -123,3 +124,6 @@ export const DELETE: APIRoute = withZodValidation(deleteSearchHistorySchema)(
     { responseSchema: searchHistoryClearResponseSchema }
   )
 )
+
+/** Any other verb gets a JSON 405 instead of the HTML 404 page. */
+export const ALL = methodNotAllowed(['GET', 'DELETE'])

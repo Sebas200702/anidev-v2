@@ -2,7 +2,8 @@
 /**
  * ShellScript — the bundled client script every page runs: chunk-reload
  * guard, account hydration/sync, client shell, art tint, card titles, guest
- * upload registration and the phone queue peek.
+ * upload registration, `#app` scroll restoration on Back/Forward and the
+ * phone queue peek.
  *
  * @module layouts/components/shell-script
  */
@@ -15,9 +16,11 @@
   import { startAccountSync } from '@settings/utils/account-sync'
   import '@player/services/guest-upload/register'
   import { installChunkReloadGuard } from '@utils/chunk-reload'
+  import { installScrollRestore } from '@utils/scroll-restore'
   import { initClientShell } from '@utils/client-session'
 
   installChunkReloadGuard()
+  installScrollRestore()
   bindAccountHydration()
   initClientShell()
 

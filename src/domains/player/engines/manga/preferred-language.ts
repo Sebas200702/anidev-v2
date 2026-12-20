@@ -20,6 +20,10 @@ export interface PreferredLanguageResult {
  * Swaps `item` for the same chapter number in `preferred`.
  *
  * @remarks
+ * Only a chapter the player queued itself (`origin: 'auto'`, in-reader
+ * navigation) follows the preference. A chapter the user opened by id (the
+ * URL, the chapter list, "read") is honoured as is: swapping it showed other
+ * scans than the id named and saved progress under another id.
  * Falls back to the item as is when there is no preference, it already
  * matches, or the chapter has no readable pages in that language. The
  * missing language is only reported when the item is in another base
@@ -28,11 +32,14 @@ export interface PreferredLanguageResult {
 export const applyPreferredLanguage = async (
   source: MangaSource,
   item: MangaItem,
-  preferred: string | undefined
+  preferred: string | undefined,
+  signal?: AbortSignal
 ): Promise<PreferredLanguageResult> => {
   const { mangaId, chapterId, language } = item.payload
+  const numbered = parseChapterId(chapterId)?.kind === 'numbered'
+  if (item.origin !== 'auto' && !numbered) return { item, unavailable: null }
   if (!preferred || preferred === language) return { item, unavailable: null }
-  if (parseChapterId(chapterId)?.kind === 'numbered') {
+  if (numbered) {
     // No source yet: the server looks for this language first.
     return {
       item: { ...item, payload: { ...item.payload, language: preferred } },
@@ -42,7 +49,8 @@ export const applyPreferredLanguage = async (
   const next = await resolveLanguageSwitch(
     source,
     { mangaId, chapterId, language },
-    preferred
+    preferred,
+    signal
   )
   if (!next) {
     // Reading `es` while `es-419` lacks the chapter is not worth a notice.

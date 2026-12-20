@@ -201,7 +201,10 @@ describe('manga session language persistence', () => {
       preferredLanguage: again.getPreferredLanguage,
     })
     again.bind(engine)
-    await engine.load(item('en-3'), { signal: new AbortController().signal })
+    await engine.load(
+      { ...item('en-3'), origin: 'auto' },
+      { signal: new AbortController().signal }
+    )
     await vi.waitFor(() =>
       expect(again.store.getState().chapters).toHaveLength(3)
     )
@@ -231,7 +234,10 @@ describe('manga session language persistence', () => {
       preferredLanguage: again.getPreferredLanguage,
     })
     again.bind(engine)
-    await engine.load(item('en-9'), { signal: new AbortController().signal })
+    await engine.load(
+      { ...item('en-9'), origin: 'auto' },
+      { signal: new AbortController().signal }
+    )
     await vi.waitFor(() =>
       expect(again.store.getState().languageNotice).toBe(
         'Chapter 9 is not available in ES.'

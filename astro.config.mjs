@@ -100,6 +100,9 @@ export default defineConfig({
   vite: {
     plugins: [tailwindcss()],
     build: {
+      // hls.js full build (~578 kB raw / 178 kB gzip) exceeds Vite's 500 kB
+      // default; the gzip budget is enforced by scripts/client-budget.mjs.
+      chunkSizeWarningLimit: 600,
       // Never inline script chunks into the HTML: the report-only CSP
       // (`src/config/security-headers.ts`) allows only hashed inline scripts,
       // and Astro inlines any entry script under the limit. Astro's script

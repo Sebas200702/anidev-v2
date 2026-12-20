@@ -48,6 +48,10 @@ export const musicShowcaseEntries: readonly ShowcaseEntry[] = [
     fixture: musicFullscreenBarFixture,
     controls: [
       booleanControl('isMuted', 'Muted'),
+      booleanControl('isVideo', 'Video shown'),
+      booleanControl('hasVideo', 'Has video'),
+      booleanControl('isSwitching', 'Switching'),
+      booleanControl('isBusy', 'Buffering'),
       booleanControl('isHidden', 'Idle (hidden)'),
       numberControl('position', 'Position (s)'),
       numberControl('duration', 'Duration (s)'),

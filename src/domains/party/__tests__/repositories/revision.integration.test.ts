@@ -8,7 +8,7 @@
  * `afterAll`. The race test is the point: only real row locking can show that
  * concurrent commands built on the same revision cannot both win.
  */
-import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest'
 import type { Pool as PgPool } from 'pg'
 
 const enabled = !!process.env.RUN_DB_TESTS
@@ -41,6 +41,14 @@ describe.skipIf(!enabled)('party room revision (integration)', () => {
     ;({ roomRepository, roomRevisionRepository: revision } = await import(
       '@party/repositories/room'
     ))
+  })
+
+  // Rooms are capped per owner: free the slots between tests.
+  afterEach(async () => {
+    await pool.query(
+      `UPDATE party_room SET is_active = false WHERE owner_id = $1`,
+      [OWNER]
+    )
   })
 
   afterAll(async () => {

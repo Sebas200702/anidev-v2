@@ -21,6 +21,7 @@ import {
 } from './prefs'
 import { switchSessionLanguage } from './switch-language'
 import { createSessionStore, EMPTY_CHAPTER } from './store'
+import { createViewControls } from './view-controls'
 import type { MangaSessionControls, MangaSession } from './session-types'
 import type { MangaSessionDeps, MangaSessionState } from './types'
 
@@ -34,8 +35,14 @@ export const createMangaSession = (deps: MangaSessionDeps): MangaSession => {
   let chosenReading: ReadingState | undefined = loadPrefs(deps.storage).reading
 
   const sync = () => {
-    const ref = engine?.getRef()
-    if (!engine || !ref) return
+    if (!engine) return
+    const ref = engine.getRef()
+    if (!ref) {
+      // The engine is opening a chapter: show none of the previous one.
+      contextKey = ''
+      store.setState(EMPTY_CHAPTER)
+      return
+    }
     const snapshot = engine.getSnapshot()
     const { position } = store.getState()
     store.setState({
@@ -50,7 +57,15 @@ export const createMangaSession = (deps: MangaSessionDeps): MangaSession => {
     const key = `${ref.language}:${ref.chapterId}`
     if (key === contextKey) return
     contextKey = key
-    void refreshChapterContext(deps, store, engine, ref.language, ref.chapterId)
+    deps.syncUrl?.(ref)
+    void refreshChapterContext(
+      deps,
+      store,
+      engine,
+      ref.language,
+      ref.chapterId,
+      loadLanguage(ref.mangaId, deps.storage) ?? mangaLanguageSetting()
+    )
   }
 
   onPrefsChange(deps.storage, ({ reading, ...prefs }) => {
@@ -98,21 +113,11 @@ export const createMangaSession = (deps: MangaSessionDeps): MangaSession => {
       store.setState({ menu: null })
       open(chapter)
     },
-    setFit: (fit) => savePreference({ fit, zoom: 1 }),
-    setZoom: (zoom) => store.setState({ zoom }),
-    setAnimation: (animation) => savePreference({ animation }),
-    setVisual: (change) =>
-      savePreference({ visual: { ...store.getState().visual, ...change } }),
-    setMenu: (menu) => store.setState({ menu, languageNotice: null }),
-    toggleChrome: () =>
-      store.setState((s) => ({ isChromeVisible: !s.isChromeVisible })),
-    setImmersive: (isImmersive) =>
-      store.setState({ isImmersive, isChromeVisible: false, menu: null }),
+    ...createViewControls(store, savePreference),
     setNarrow(isNarrow) {
       engine?.reading.setNarrow(isNarrow)
       store.setState({ isNarrow })
     },
-    toggleTray: () => store.setState((s) => ({ isTrayOpen: !s.isTrayOpen })),
   }
 
   return {
