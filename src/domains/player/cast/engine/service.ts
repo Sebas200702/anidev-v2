@@ -4,17 +4,13 @@
  * @module domains/player/cast/engine/service
  * @remarks
  * While a page-driven session (Google Cast) runs, commands, the snapshot and
- * the events come from the receiver and the local video stays paused. For
- * browser-driven sessions (Remote Playback, AirPlay) the decorator is
- * transparent: the browser mirrors the same `<video>`. When the queue
- * advances during a page-driven session the next media is loaded into the
- * same session; so is the stream a source, language or quality switch lands
- * on (at the TV's position). A level change of the same master keeps the URL,
- * so nothing reloads. When the session ends the local video resumes where the
- * receiver stopped. Destroying the decorator only detaches it: the session
- * belongs to the controller (one per page), so the engine that comes next
- * adopts it. Leaving the player area keeps it too, like a YouTube cast: the TV
- * keeps playing until the viewer stops casting.
+ * the events come from the receiver and the local video stays paused; for
+ * browser-driven ones (Remote Playback, AirPlay) the decorator is transparent.
+ * The next media, a source, language or quality switch (at the TV's position)
+ * and the viewer's speed and subtitle style follow into the same session.
+ * When it ends the local video resumes where the receiver stopped. Destroying
+ * the decorator only detaches: the session belongs to the controller, so the
+ * next engine adopts it and the TV keeps playing until the viewer stops it.
  */
 import type {
   EngineEvent,
@@ -26,6 +22,7 @@ import { castController, type CastController } from '@player/cast/controller'
 import { buildReceiverMedia } from '@player/cast/receiver'
 import { createSubtitleFollower } from './follow-subtitles'
 import { CHANGE_EVENTS, mergeRemoteSnapshot } from './remote-state'
+import * as castSettings from './settings'
 
 /**
  * Wraps `engine` so the cast button works with it.
@@ -33,17 +30,20 @@ import { CHANGE_EVENTS, mergeRemoteSnapshot } from './remote-state'
  * @param engine - An engine exposing `castTarget`
  * @param controller - Cast controller (defaults to the page's)
  * @param origin - Origin the receiver loads relative URLs from
+ * @param settings - Where the viewer's speed and subtitle style come from
  */
 export const withCast = (
   engine: MediaEngine,
   controller: CastController = castController,
-  origin: () => string = () => window.location.origin
+  origin: () => string = () => window.location.origin,
+  settings: castSettings.CastSettings = castSettings.playerCastSettings
 ): MediaEngine => {
   const listeners = new Set<(event: EngineEvent) => void>()
   const emit = (event: EngineEvent) => {
     for (const listener of listeners) listener(event)
   }
   const source = () => engine.castTarget?.()
+  const stopSettings = castSettings.followSettings(controller, settings)
   controller.bind(engine.kind, source)
   /** URL the receiver plays, to reload only when a switch changed it. */
   let castUrl: string | undefined
@@ -74,7 +74,8 @@ export const withCast = (
   )
   const handOff = async (startAt?: number) => {
     const target = engine.castTarget?.()
-    const media = target && buildReceiverMedia(target, origin())
+    const built = target && buildReceiverMedia(target, origin())
+    const media = built && castSettings.withSettings(built, settings)
     if (media)
       await controller.control?.load(
         startAt === undefined ? media : { ...media, startAt }
@@ -118,7 +119,10 @@ export const withCast = (
       controller.control?.setVolume(volume)
       engine.setVolume(volume)
     },
-    setRate: (rate) => engine.setRate(rate),
+    setRate(rate) {
+      controller.control?.setRate(rate)
+      engine.setRate(rate)
+    },
     getSnapshot: snapshot,
     subscribe(listener) {
       listeners.add(listener)
@@ -133,6 +137,7 @@ export const withCast = (
     destroy() {
       isDestroyed = true
       stopController()
+      stopSettings()
       followSubtitles(undefined)
       // Detach only: the session is the app's, the next engine adopts it.
       controller.unbind(engine.kind, source)

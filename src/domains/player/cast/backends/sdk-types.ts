@@ -7,10 +7,21 @@
  * adapter touches are described.
  */
 
+import type {
+  LoadRequestLike,
+  MediaInfoLike,
+  Metadata,
+  TextTrackStyleLike,
+  TrackLike,
+} from './sdk-media-types'
+
+export type { TextTrackStyleLike }
+
 type Listener<E> = (event: E) => void
 
 /** `chrome.cast.media.Media`: the media the receiver holds. */
 interface MediaSessionLike {
+  mediaSessionId?: number
   /** Why the receiver went idle; carries why it went idle. */
   idleReason?: string | null
   editTracksInfo(
@@ -21,11 +32,13 @@ interface MediaSessionLike {
 }
 
 /** A live Cast session. */
-interface CastSessionLike {
+export interface CastSessionLike {
   getCastDevice(): { friendlyName?: string }
   /** `chrome.cast.media.Media` of the loaded item; carries why it went idle. */
   getMediaSession(): MediaSessionLike | null
   loadMedia(request: unknown): Promise<string | undefined>
+  /** Sends a raw message on a cast namespace. */
+  sendMessage(namespace: string, message: object): Promise<unknown>
   endSession(stopCasting: boolean): void
 }
 
@@ -63,37 +76,6 @@ interface RemotePlayerControllerLike {
   setVolumeLevel(): void
 }
 
-interface Metadata {
-  title?: string
-  subtitle?: string
-  images?: unknown[]
-}
-
-/** `chrome.cast.media.Track`. */
-export interface TrackLike {
-  trackContentId?: string
-  trackContentType?: string
-  subtype?: string
-  name?: string
-  language?: string
-}
-
-interface MediaInfoLike {
-  tracks?: TrackLike[]
-  streamType?: string
-  metadata?: Metadata
-  /** Container of HLS audio segments; the receiver assumes packed AAC. */
-  hlsSegmentFormat?: string
-  /** Container of HLS video segments. */
-  hlsVideoSegmentFormat?: string
-}
-
-interface LoadRequestLike {
-  currentTime?: number
-  autoplay?: boolean
-  activeTrackIds?: number[]
-}
-
 /** The two globals the SDK defines. */
 export interface CastGlobals {
   cast: {
@@ -117,7 +99,21 @@ export interface CastGlobals {
         TrackType: { TEXT: string }
         TextTrackType: { SUBTITLES: string }
         Track: new (trackId: number, type: string) => TrackLike
-        EditTracksInfoRequest: new (activeTrackIds: number[]) => unknown
+        EditTracksInfoRequest: new (
+          activeTrackIds?: number[],
+          textTrackStyle?: TextTrackStyleLike
+        ) => unknown
+        TextTrackStyle: new () => TextTrackStyleLike
+        TextTrackEdgeType: {
+          NONE: string
+          OUTLINE: string
+          DROP_SHADOW: string
+        }
+        TextTrackFontGenericFamily: {
+          SANS_SERIF: string
+          SERIF: string
+          MONOSPACED_SANS_SERIF: string
+        }
         HlsSegmentFormat: { TS: string }
         HlsVideoSegmentFormat: { MPEG2_TS: string }
         GenericMediaMetadata: new () => Metadata

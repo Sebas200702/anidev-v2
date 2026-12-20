@@ -8,6 +8,11 @@
  * that can cast; once the SDK answers, availability follows the device scan.
  */
 import { DEFAULT_RECEIVER_APP_ID } from '@player/cast/constants'
+import {
+  playerCastSettings,
+  withSettings,
+  type CastSettings,
+} from '@player/cast/engine/settings'
 import { buildReceiverMedia, isReceiverReachable } from '@player/cast/receiver'
 import type { BackendHooks, CastBackend } from '@player/cast/types'
 import { createGoogleControl } from './google-session'
@@ -21,6 +26,8 @@ export interface GoogleCastOptions {
   loadSdk?: () => Promise<CastGlobals>
   origin?: () => string
   receiverAppId?: string
+  /** Speed and subtitle style the first load starts with. */
+  settings?: CastSettings
 }
 
 const isChromium = () =>
@@ -68,7 +75,9 @@ export const createGoogleCastBackend = (
       return () => undefined
     },
     async start(target, hooks) {
-      const media = buildReceiverMedia(target, origin())
+      const built = buildReceiverMedia(target, origin())
+      const media =
+        built && withSettings(built, options.settings ?? playerCastSettings)
       if (!media) throw new Error('The receiver cannot reach this origin')
       hooks.onConnecting()
       try {

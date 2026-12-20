@@ -5,6 +5,7 @@
  */
 import { CONTENT_TYPES } from '@player/cast/constants'
 import type { ReceiverMedia } from '@player/cast/types'
+import { toSdkTextStyle } from './google-text-style'
 import { activeIdsOf, toSdkTracks } from './google-tracks'
 import type { CastGlobals } from './sdk-types'
 
@@ -25,12 +26,16 @@ export const toLoadRequest = (globals: CastGlobals, media: ReceiverMedia) => {
   info.metadata.subtitle = media.subtitle
   if (media.artworkUrl) info.metadata.images = [new Image(media.artworkUrl)]
   info.tracks = toSdkTracks(globals, media)
+  if (media.textStyle)
+    info.textTrackStyle = toSdkTextStyle(globals, media.textStyle)
   const request = new api.LoadRequest(info)
   if (info.tracks)
     request.activeTrackIds = activeIdsOf(
       media.textTracks,
       media.activeTextLanguage
     )
+  if (media.playbackRate !== undefined)
+    request.playbackRate = media.playbackRate
   request.currentTime = media.startAt
   request.autoplay = true
   return request

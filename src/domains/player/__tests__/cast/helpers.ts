@@ -59,6 +59,8 @@ export const fakeControl = (snapshot: Partial<RemoteSnapshot> = {}) => {
     },
     load: vi.fn().mockResolvedValue(undefined),
     setTextTrack: vi.fn(),
+    setRate: vi.fn(),
+    setTextStyle: vi.fn(),
     end: vi.fn(),
   }
   return {

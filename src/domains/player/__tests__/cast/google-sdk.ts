@@ -18,11 +18,15 @@ export const fakeSdk = (rejection: string | undefined = undefined) => {
   const endSession = vi.fn()
   const mediaSession = {
     idleReason: null as string | null,
+    mediaSessionId: 7,
     editTracksInfo: vi.fn(),
   }
+  const sdkState = { hasMediaSession: true }
+  const sendMessage = vi.fn().mockResolvedValue(undefined)
   const session = {
+    sendMessage,
     getCastDevice: () => ({ friendlyName: 'Living room' }),
-    getMediaSession: () => mediaSession,
+    getMediaSession: () => (sdkState.hasMediaSession ? mediaSession : null),
     loadMedia,
     endSession,
   }
@@ -84,7 +88,21 @@ export const fakeSdk = (rejection: string | undefined = undefined) => {
             ) {}
           },
           EditTracksInfoRequest: class {
-            constructor(readonly activeTrackIds: number[]) {}
+            constructor(
+              readonly activeTrackIds?: number[],
+              readonly textTrackStyle?: unknown
+            ) {}
+          },
+          TextTrackStyle: class {},
+          TextTrackEdgeType: {
+            NONE: 'NONE',
+            OUTLINE: 'OUTLINE',
+            DROP_SHADOW: 'DROP_SHADOW',
+          },
+          TextTrackFontGenericFamily: {
+            SANS_SERIF: 'SANS_SERIF',
+            SERIF: 'SERIF',
+            MONOSPACED_SANS_SERIF: 'MONOSPACED_SANS_SERIF',
           },
           HlsSegmentFormat: { TS: 'ts' },
           HlsVideoSegmentFormat: { MPEG2_TS: 'mpeg2_ts' },
@@ -105,6 +123,8 @@ export const fakeSdk = (rejection: string | undefined = undefined) => {
   return {
     globals,
     mediaSession,
+    sdkState,
+    sendMessage,
     context,
     controller,
     player,

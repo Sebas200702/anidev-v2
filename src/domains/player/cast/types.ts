@@ -41,6 +41,21 @@ export type CastEvent =
   /** No castable media (other engine, nothing playing). */
   | { type: 'reset' }
 
+/**
+ * Subtitle style as a receiver understands it (Cast `TextTrackStyle` fields
+ * in plain values): colors are `#RRGGBBAA`, the font a generic family.
+ */
+export interface CastTextStyle {
+  /** Font scaling factor, 1 is the receiver default. */
+  fontScale: number
+  foregroundColor: string
+  backgroundColor: string
+  edgeType: 'none' | 'outline' | 'dropShadow'
+  /** Edge color; absent when there is no edge. */
+  edgeColor?: string
+  fontFamily: 'sans-serif' | 'serif' | 'monospace'
+}
+
 /** Playback state of a remote session the page drives itself. */
 export interface RemoteSnapshot {
   position: number
@@ -67,6 +82,10 @@ export interface CastControl {
   load(media: ReceiverMedia): Promise<void>
   /** Shows the subtitle track of `language` on the receiver (`null`: none). */
   setTextTrack(language: string | null): void
+  /** Plays the current media at `rate` (1 is normal speed). */
+  setRate(rate: number): void
+  /** Draws the receiver subtitles with `style`. */
+  setTextStyle(style: CastTextStyle): void
   end(): void
 }
 
@@ -107,4 +126,8 @@ export interface ReceiverMedia {
   textTracks?: CastTextTrack[]
   /** Language of the subtitle track to show; `undefined` when off. */
   activeTextLanguage?: string
+  /** Speed to start at; `undefined` is normal speed. */
+  playbackRate?: number
+  /** Style of the subtitles; `undefined` leaves the receiver default. */
+  textStyle?: CastTextStyle
 }
