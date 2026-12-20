@@ -84,3 +84,15 @@ export const ROLE_PERMISSIONS: Record<
   dj: new Set<PartyRoomAction>(['controlPlayback', 'editQueue']),
   listener: new Set<PartyRoomAction>(),
 }
+
+/** Wrong-password attempts one user may make per room within the window. */
+export const JOIN_MAX_FAILURES_PER_USER = 5
+
+/** Wrong-password attempts a room tolerates from everybody within the window. */
+export const JOIN_MAX_FAILURES_PER_ROOM = 30
+
+/** Seconds a join-failure counter lives (and a lockout lasts). */
+export const JOIN_FAILURE_WINDOW_SECONDS = 15 * 60
+
+/** Most active rooms one user may own at the same time. */
+export const MAX_ACTIVE_ROOMS_PER_USER = 3

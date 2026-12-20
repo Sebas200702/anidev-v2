@@ -32,6 +32,22 @@ become the room's only host.
 - **AND WHEN** they join with the right password
 - **THEN** the response is `200` with `{ room, role: "listener" }`
 
+#### Scenario: Guessing a room password
+
+- **WHEN** a non-member sends more than 5 attempts for one room within 15
+  minutes (a correct password clears the counter), or a room has collected 30
+  wrong guesses from anybody within 15 minutes
+- **THEN** further joins of that user (or of every non-member, for the room-wide
+  cap) answer `429 RATE_LIMITED` with `Retry-After` until the window expires
+- **AND** existing members re-entering are never throttled
+
+#### Scenario: Too many rooms
+
+- **WHEN** a user who already owns 3 active rooms creates another
+- **THEN** the response is `409 PARTY_ROOM_LIMIT_EXCEEDED` and no room is created
+- **AND** the cap holds under parallel creates (enforced under a per-owner
+  advisory lock); closing a room frees a slot
+
 #### Scenario: Re-entering
 
 - **WHEN** an existing member joins again, with or without the password
@@ -166,6 +182,16 @@ stream SHALL end after `closed`. An event's SSE `id` is the room revision when
 it has one. A keep-alive comment SHALL be sent every 15 seconds. Events
 published between subscribing and the snapshot SHALL NOT be lost. Reconnecting
 clients receive a fresh snapshot; missed events are not replayed.
+
+Only current members SHALL receive events: each live event is delivered only
+after re-checking the user's membership, and a stream ends as soon as its user
+leaves (their own `left` event) or is no longer a member.
+
+#### Scenario: A member leaves with the stream open
+
+- **WHEN** a member leaves the room while their event stream is still open
+- **THEN** the stream is closed and later `command` events are never delivered
+  to it
 
 #### Scenario: A late joiner
 
