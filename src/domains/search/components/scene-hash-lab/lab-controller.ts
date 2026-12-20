@@ -1,16 +1,19 @@
 /**
- * Wires the lab markup: plays the episode through the app's stream pipeline,
- * samples frames, hashes them in a worker and compares them to the index.
+ * Wires the lab: plays, hashes sampled frames in a worker, compares to the index.
  *
  * @module domains/search/components/scene-hash-lab/lab-controller
  */
-import { createCapturer, defaultMode, type CaptureMode } from './frame-capture'
+import { createCapturer, parseMode } from './frame-capture'
+import { diagnosticLines, readDiagnostics } from './lab-diagnostics'
+import { applyRendition, type Rendition } from './rendition'
+import { wireControls } from './lab-controls'
 import { startSampler } from './frame-sampler'
 import { newLabState, summarize } from './lab-summary'
-import { renderSummary } from './lab-view'
+import { renderDiagnostics, renderSummary } from './lab-view'
 import { matchSample } from './match-frames'
-import { attachHls, loadHlsSources } from './playback-source'
+import { attachFirst, loadHlsSources } from './playback-source'
 import { loadIndexed } from './indexed-frames'
+import type Hls from 'hls.js'
 import type { WorkerResponse } from './types'
 
 const SAMPLE_FPS = 3
@@ -29,9 +32,24 @@ export const mountSceneHashLab = (root: HTMLElement) => {
   const video = $<HTMLVideoElement>('video')
   const status = $('[data-status]')
   const state = newLabState()
+  const modeSelect = $<HTMLSelectElement>('[data-mode]')
+  const rendSelect = $<HTMLSelectElement>('[data-rendition]')
   let stop: (() => void) | undefined
+  let hls: Hls | null = null
+  let switches = 0
 
-  const render = () => renderSummary(root, summarize(state, maxDistance))
+  const diagnostics = () =>
+    readDiagnostics(
+      video,
+      hls,
+      switches,
+      parseMode(modeSelect.value),
+      rendSelect.value
+    )
+  const render = () => {
+    renderSummary(root, summarize(state, maxDistance))
+    renderDiagnostics(root, diagnosticLines(diagnostics()))
+  }
 
   const start = async () => {
     $('[data-start]').setAttribute('disabled', '')
@@ -40,32 +58,25 @@ export const mountSceneHashLab = (root: HTMLElement) => {
       const indexed = await loadIndexed(malId, episode)
       status.textContent = `Indexed frames: ${indexed.length}. Resolving sources…`
       const sources = await loadHlsSources(malId, episode)
-      let dispose: (() => void) | undefined
-      let used = ''
-      for (const s of sources) {
-        try {
-          dispose = await attachHls(video, s.url)
-          used = s.id
-          break
-        } catch {
-          status.textContent = `Source ${s.id} failed, trying the next…`
-        }
-      }
-      if (!dispose) throw new Error('no playable HLS source')
-      const mode: CaptureMode =
-        $<HTMLSelectElement>('[data-mode]').value === 'main-canvas'
-          ? 'main-canvas'
-          : defaultMode()
+      const { handle, id: used } = await attachFirst(video, sources, (id) => {
+        status.textContent = `Source ${id} failed, trying the next…`
+      })
+      hls = handle.hls
+      handle.onSwitch(() => {
+        switches++
+        render()
+      })
+      applyRendition(hls, rendSelect.value as Rendition)
       video.muted = true
       video.playbackRate = Number($<HTMLSelectElement>('[data-rate]').value)
       await video.play()
-      status.textContent = `Playing ${used} (${mode}), sampling ${SAMPLE_FPS} fps`
+      status.textContent = `Playing ${used} (${diagnostics().captureMode}), sampling ${SAMPLE_FPS} fps`
 
       const worker = new Worker(new URL('./hash-worker.ts', import.meta.url), {
         type: 'module',
       })
       const pending = new Map<number, number>()
-      const capture = createCapturer(video, mode)
+      const capture = createCapturer(video, () => parseMode(modeSelect.value))
       worker.onmessage = (e: MessageEvent<WorkerResponse>) => {
         const r = e.data
         const ptsMs = pending.get(r.id)
@@ -109,7 +120,7 @@ export const mountSceneHashLab = (root: HTMLElement) => {
         stopSampler()
         worker.terminate()
         video.pause()
-        dispose?.()
+        handle.dispose()
         $('[data-start]').removeAttribute('disabled')
         status.textContent = 'Stopped.'
         render()
@@ -123,20 +134,17 @@ export const mountSceneHashLab = (root: HTMLElement) => {
 
   $('[data-start]').addEventListener('click', start)
   $('[data-stop]').addEventListener('click', () => stop?.())
-  $('[data-copy]').addEventListener('click', async () => {
-    const json = JSON.stringify(
-      {
-        malId,
-        episode,
-        userAgent: navigator.userAgent,
-        summary: summarize(state, maxDistance),
-        samples: state.matches,
-      },
-      null,
-      2
-    )
-    await navigator.clipboard.writeText(json)
-    status.textContent = `Copied ${json.length} chars of results JSON.`
+  wireControls({
+    $,
+    status,
+    state,
+    render,
+    getHls: () => hls,
+    resetSwitches: () => {
+      switches = 0
+    },
+    diagnostics,
+    meta: { malId, episode, maxDistance },
   })
   render()
 }

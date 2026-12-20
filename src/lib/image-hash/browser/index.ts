@@ -5,3 +5,4 @@
  */
 export { computeBrowserHashes } from './hash'
 export type { BrowserHashes, PixelFrame } from './types'
+export { resampleRgbaArea } from './area-resample'

@@ -1,0 +1,55 @@
+---
+/**
+ * Control row of the scene-hash lab (start/stop, speed, capture, rendition).
+ *
+ * @module domains/search/components/scene-hash-lab/lab-toolbar
+ */
+const buttonClass =
+  'border-border-strong bg-surface text-neutral-200 hover:border-neutral-500 focus-visible:outline-focus rounded-editorial inline-flex h-9 cursor-pointer items-center border px-4 text-xs focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-50'
+---
+
+<div class="flex flex-wrap items-center gap-3">
+  <button type="button" data-start class={buttonClass}>Start</button>
+  <button type="button" data-stop class={buttonClass}>Stop</button>
+  <button type="button" data-copy class={buttonClass}>
+    Copy results JSON
+  </button>
+  <label class="flex items-center gap-2 text-xs text-neutral-300">
+    Speed
+    <select
+      data-rate
+      class="border-border-strong bg-surface rounded-editorial h-9 border px-2 text-neutral-100"
+    >
+      <option value="1">1x</option>
+      <option value="2">2x</option>
+      <option value="4">4x</option>
+    </select>
+  </label>
+  <label class="flex items-center gap-2 text-xs text-neutral-300">
+    Capture
+    <select
+      data-mode
+      class="border-border-strong bg-surface rounded-editorial h-9 border px-2 text-neutral-100"
+    >
+      <option value="auto">OffscreenCanvas (auto)</option>
+      <option value="main-canvas">Main-thread canvas</option>
+      <option value="bitmap-high">Bitmap 320x180 (high)</option>
+      <option value="bitmap-native">Bitmap native + JS resample</option>
+    </select>
+  </label>
+  <label class="flex items-center gap-2 text-xs text-neutral-300">
+    Rendition
+    <select
+      data-rendition
+      class="border-border-strong bg-surface rounded-editorial h-9 border px-2 text-neutral-100"
+    >
+      <option value="auto">auto</option>
+      <option value="lowest">lowest</option>
+      <option value="highest">highest</option>
+      <option value="max-360">≤360p</option>
+      <option value="max-480">≤480p</option>
+      <option value="max-720">≤720p</option>
+    </select>
+  </label>
+  <button type="button" data-reset class={buttonClass}>Reset stats</button>
+</div>

@@ -9,8 +9,24 @@ import type { WorkerRequest } from './types'
 export const FRAME_W = 320
 export const FRAME_H = 180
 
-/** How frames reach the worker. */
-export type CaptureMode = 'offscreen' | 'main-canvas'
+/**
+ * How frames reach the worker: `offscreen`/`bitmap-high` = browser-resized
+ * 320x180 bitmap; `bitmap-native` = native-size bitmap resampled in the
+ * worker; `main-canvas` = main-thread canvas readback.
+ */
+export type CaptureMode =
+  | 'offscreen'
+  | 'main-canvas'
+  | 'bitmap-high'
+  | 'bitmap-native'
+
+/** Maps a `<select>` value to a mode (`auto` picks the default). */
+export const parseMode = (value: string): CaptureMode =>
+  value === 'main-canvas' ||
+  value === 'bitmap-high' ||
+  value === 'bitmap-native'
+    ? value
+    : defaultMode()
 
 /** `offscreen` when the browser can build bitmaps off the video. */
 export const defaultMode = (): CaptureMode =>
@@ -28,16 +44,28 @@ export interface Capture {
 }
 
 /** Builds a capturer; rejects with `SecurityError` on a tainted video. */
-export const createCapturer = (video: HTMLVideoElement, mode: CaptureMode) => {
+export const createCapturer = (
+  video: HTMLVideoElement,
+  getMode: () => CaptureMode
+) => {
   const canvas = document.createElement('canvas')
   canvas.width = FRAME_W
   canvas.height = FRAME_H
   const ctx = canvas.getContext('2d', { willReadFrequently: true })
   let id = 0
   return async (): Promise<Capture> => {
+    const mode = getMode()
     const start = performance.now()
     const base = { id: id++, width: FRAME_W, height: FRAME_H }
-    if (mode === 'offscreen') {
+    if (mode === 'bitmap-native') {
+      const bitmap = await createImageBitmap(video)
+      return {
+        request: { ...base, bitmap, native: true },
+        transfer: [bitmap],
+        mainMs: performance.now() - start,
+      }
+    }
+    if (mode === 'offscreen' || mode === 'bitmap-high') {
       const bitmap = await createImageBitmap(video, {
         resizeWidth: FRAME_W,
         resizeHeight: FRAME_H,

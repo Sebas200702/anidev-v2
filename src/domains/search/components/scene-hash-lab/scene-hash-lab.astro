@@ -9,6 +9,7 @@
  * frames in a worker and compares them to the `scene_frame` rows. The client
  * logic lives in `lab-controller.ts` (a plain script, no framework).
  */
+import LabToolbar from './lab-toolbar.astro'
 import type { SceneHashLabProps } from './types'
 
 const { entries, malId, episode, maxDistance } =
@@ -25,6 +26,10 @@ const stats: [string, string][] = [
   ['bytes-frame', 'Upload per frame'],
   ['bytes-episode', 'Upload per 24-minute episode (3 fps)'],
   ['tainted', 'Canvas tainted'],
+  ['level', 'hls level'],
+  ['video-size', 'Decoded video size'],
+  ['capture-mode', 'Capture / rendition / sampler'],
+  ['user-agent', 'User agent'],
 ]
 const labelClass =
   'font-label text-[11px] tracking-[0.12em] text-neutral-300 uppercase'
@@ -80,34 +85,7 @@ const buttonClass =
         playsinline
         muted
         controls></video>
-      <div class="flex flex-wrap items-center gap-3">
-        <button type="button" data-start class={buttonClass}>Start</button>
-        <button type="button" data-stop class={buttonClass}>Stop</button>
-        <button type="button" data-copy class={buttonClass}>
-          Copy results JSON
-        </button>
-        <label class="flex items-center gap-2 text-xs text-neutral-300">
-          Speed
-          <select
-            data-rate
-            class="border-border-strong bg-surface rounded-editorial h-9 border px-2 text-neutral-100"
-          >
-            <option value="1">1x</option>
-            <option value="2">2x</option>
-            <option value="4">4x</option>
-          </select>
-        </label>
-        <label class="flex items-center gap-2 text-xs text-neutral-300">
-          Capture
-          <select
-            data-mode
-            class="border-border-strong bg-surface rounded-editorial h-9 border px-2 text-neutral-100"
-          >
-            <option value="auto">OffscreenCanvas (auto)</option>
-            <option value="main-canvas">Main-thread canvas</option>
-          </select>
-        </label>
-      </div>
+      <LabToolbar />
       <p data-status role="status" class="text-sm text-neutral-300">Idle.</p>
     </div>
 
@@ -117,7 +95,10 @@ const buttonClass =
           stats.map(([key, label]) => (
             <div class="flex flex-col gap-0.5">
               <dt class={labelClass}>{label}</dt>
-              <dd data-stat={key} class="text-sm text-neutral-50 tabular-nums">
+              <dd
+                data-stat={key}
+                class="text-sm break-words text-neutral-50 tabular-nums"
+              >
                 –
               </dd>
             </div>

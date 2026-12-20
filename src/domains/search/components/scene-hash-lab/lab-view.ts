@@ -64,3 +64,11 @@ export const renderSummary = (root: HTMLElement, s: LabSummary) => {
   drawHistogram(root, 'p', s.histP)
   drawHistogram(root, 'd', s.histD)
 }
+
+/** Writes the diagnostic lines (`data-stat` keys of `diagnosticLines`). */
+export const renderDiagnostics = (
+  root: HTMLElement,
+  lines: Record<string, string>
+) => {
+  for (const [name, text] of Object.entries(lines)) setText(root, name, text)
+}

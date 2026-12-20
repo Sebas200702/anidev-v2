@@ -19,8 +19,11 @@ const [pickedId, pickedEpisode] = (Astro.url.searchParams.get('pick') ?? '')
   .split('-')
   .map(Number)
 const first = entries[0]
-const malId = pickedId || first?.animeId || 0
-const episode = pickedEpisode || first?.episodes[0] || 0
+const picked = entries.find(
+  (e) => e.animeId === pickedId && e.episodes.includes(pickedEpisode)
+)
+const malId = picked ? pickedId : (first?.animeId ?? 0)
+const episode = picked ? pickedEpisode : (first?.episodes[0] ?? 0)
 ---
 
 <Base

@@ -12,6 +12,8 @@ export interface WorkerRequest {
   height: number
   /** OffscreenCanvas path: a 320x180 bitmap of the video frame. */
   bitmap?: ImageBitmap
+  /** `bitmap` holds the native-size frame: the worker resamples in JS. */
+  native?: boolean
   /** Main-thread canvas path: RGBA bytes read back on the main thread. */
   pixels?: ArrayBuffer
 }
