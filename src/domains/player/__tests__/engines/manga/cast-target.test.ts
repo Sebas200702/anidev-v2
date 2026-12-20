@@ -3,8 +3,12 @@
  *
  * @module domains/player/__tests__/engines/manga/cast-target
  */
-import { imageFormatOf, MangaReaderEngine } from '@player/engines/manga'
-import { FixtureMangaSource } from '@player/manga-sources'
+import {
+  buildPageTarget,
+  imageFormatOf,
+  MangaReaderEngine,
+} from '@player/engines/manga'
+import { FixtureMangaSource, type MangaPage } from '@player/manga-sources'
 import { toContentType } from '@player/cast/receiver/util'
 import { fixtureMangaItem } from '@player/__tests__/helpers/manga-fixtures'
 import { describe, expect, it } from 'vitest'
@@ -50,6 +54,35 @@ describe('MangaReaderEngine.castTarget', () => {
     await load()
     engine.destroy()
     expect(engine.castTarget()).toBeUndefined()
+  })
+})
+
+describe('buildPageTarget metadata', () => {
+  const page = { url: '/media/manga/page/1.jpg' } as MangaPage
+  const chapter = {
+    ...fixtureMangaItem('Berserk', 'en-1', 'en'),
+    subtitle: 'Chapter 1',
+  }
+
+  it('shows the chapter, the page number and the cover', () => {
+    const { metadata } = buildPageTarget(
+      { ...chapter, artworkUrl: '/media/cover.jpg' },
+      page,
+      1,
+      8
+    )
+    expect(metadata).toEqual({
+      kind: 'manga',
+      title: 'Berserk',
+      subtitle: 'Chapter 1 · Page 2 / 8',
+      images: ['/media/cover.jpg'],
+    })
+  })
+
+  it('falls back to the page on screen without a cover', () => {
+    expect(buildPageTarget(chapter, page, 0, 8).metadata?.images).toEqual([
+      '/media/manga/page/1.jpg',
+    ])
   })
 })
 

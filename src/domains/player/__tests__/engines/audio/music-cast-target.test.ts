@@ -41,6 +41,23 @@ describe('musicCastTarget', () => {
     expect(musicCastTarget(item, mp4, audio)?.format).toBe('mp4')
   })
 
+  it('describes the song with artist, anime and cover', () => {
+    const audio = media('http://localhost/media/music/1/audio')
+    const full = {
+      ...item,
+      artworkUrl: '/media/cover.jpg',
+      payload: { musicId: 1, mode: 'audio', animeTitle: 'Frieren' },
+    } as MusicItem
+    expect(musicCastTarget(full, audio, audio)?.metadata).toEqual({
+      kind: 'music',
+      title: 'Yuusha',
+      artist: 'YOASOBI',
+      album: 'Frieren',
+      images: ['/media/cover.jpg'],
+    })
+    expect(musicCastTarget(item, audio, audio)?.metadata?.images).toEqual([])
+  })
+
   it('has nothing to cast before a source is set', () => {
     const audio = media('')
     expect(musicCastTarget(item, audio, audio)).toBeUndefined()

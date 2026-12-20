@@ -4,11 +4,26 @@
  * @module domains/player/cast/backends/sdk-media-types
  */
 
-interface Metadata {
+export interface Metadata {
   title?: string
   subtitle?: string
   images?: unknown[]
 }
+
+/** `chrome.cast.media.TvShowMediaMetadata`. */
+export interface TvShowMetadataLike extends Metadata {
+  seriesTitle?: string
+  episode?: number
+}
+
+/** `chrome.cast.media.MusicTrackMediaMetadata`. */
+export interface MusicMetadataLike extends Metadata {
+  artist?: string
+  albumName?: string
+}
+
+/** Any metadata object a `MediaInfo` can hold. */
+export type SdkMetadata = Metadata & TvShowMetadataLike & MusicMetadataLike
 
 /** `chrome.cast.media.Track`. */
 export interface TrackLike {
@@ -33,7 +48,7 @@ export interface TextTrackStyleLike {
 export interface MediaInfoLike {
   tracks?: TrackLike[]
   streamType?: string
-  metadata?: Metadata
+  metadata?: SdkMetadata
   textTrackStyle?: TextTrackStyleLike
   /** Container of HLS audio segments; the receiver assumes packed AAC. */
   hlsSegmentFormat?: string
@@ -48,5 +63,3 @@ export interface LoadRequestLike {
   activeTrackIds?: number[]
   playbackRate?: number
 }
-
-export type { Metadata }

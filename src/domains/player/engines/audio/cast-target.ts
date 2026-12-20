@@ -29,6 +29,13 @@ export const musicCastTarget = (
     title: item.title,
     subtitle: item.subtitle,
     artworkUrl: item.artworkUrl,
+    metadata: {
+      kind: 'music',
+      title: item.title,
+      artist: item.subtitle,
+      album: item.payload.animeTitle,
+      images: item.artworkUrl ? [item.artworkUrl] : [],
+    },
     position: active.currentTime,
   }
 }

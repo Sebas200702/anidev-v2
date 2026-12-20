@@ -7,7 +7,7 @@
  * an origin it can reach over HTTPS. Stream URLs stay the signed, expiring
  * `/api/stream` ones the page already plays; only the origin is added.
  */
-import type { CastTarget } from '@player/types'
+import type { CastMetadata, CastTarget } from '@player/types'
 import {
   CONTENT_TYPES,
   FALLBACK_CONTENT_TYPE,
@@ -32,6 +32,15 @@ export const isReceiverReachable = (origin: string): boolean => {
 const absolute = (url: string, origin: string): string =>
   new URL(url, origin).href
 
+/** `metadata` with every image URL on the receiver origin. */
+const rebaseMetadata = (
+  metadata: CastMetadata,
+  origin: string
+): CastMetadata => ({
+  ...metadata,
+  images: metadata.images.map((image) => absolute(image, origin)),
+})
+
 /**
  * Receiver media for the current target.
  *
@@ -54,6 +63,9 @@ export const buildReceiverMedia = (
     title: target.title,
     subtitle: target.subtitle,
     artworkUrl: target.artworkUrl && absolute(target.artworkUrl, origin),
+    ...(target.metadata && {
+      metadata: rebaseMetadata(target.metadata, origin),
+    }),
     startAt: target.position,
     ...(textTracks?.length && {
       textTracks,

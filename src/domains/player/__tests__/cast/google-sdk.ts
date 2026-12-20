@@ -107,6 +107,8 @@ export const fakeSdk = (rejection: string | undefined = undefined) => {
           HlsSegmentFormat: { TS: 'ts' },
           HlsVideoSegmentFormat: { MPEG2_TS: 'mpeg2_ts' },
           GenericMediaMetadata: Plain,
+          TvShowMediaMetadata: class TvShow {},
+          MusicTrackMediaMetadata: class MusicTrack {},
           MediaInfo: class {
             constructor(
               readonly contentId: string,

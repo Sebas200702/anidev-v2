@@ -11,11 +11,14 @@ import type {
   LoadRequestLike,
   MediaInfoLike,
   Metadata,
+  MusicMetadataLike,
+  SdkMetadata,
+  TvShowMetadataLike,
   TextTrackStyleLike,
   TrackLike,
 } from './sdk-media-types'
 
-export type { TextTrackStyleLike }
+export type { SdkMetadata, TextTrackStyleLike }
 
 type Listener<E> = (event: E) => void
 
@@ -117,6 +120,8 @@ export interface CastGlobals {
         HlsSegmentFormat: { TS: string }
         HlsVideoSegmentFormat: { MPEG2_TS: string }
         GenericMediaMetadata: new () => Metadata
+        TvShowMediaMetadata: new () => TvShowMetadataLike
+        MusicTrackMediaMetadata: new () => MusicMetadataLike
         MediaInfo: new (url: string, contentType: string) => MediaInfoLike
         LoadRequest: new (info: MediaInfoLike) => LoadRequestLike
       }

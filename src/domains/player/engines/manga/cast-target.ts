@@ -37,12 +37,21 @@ export const buildPageTarget = (
   page: MangaPage,
   index: number,
   total: number
-): CastTarget => ({
-  url: page.url,
-  format: imageFormatOf(page.url),
-  title: item.title,
-  subtitle: [item.subtitle, `Page ${index + 1} / ${total}`]
+): CastTarget => {
+  const subtitle = [item.subtitle, `Page ${index + 1} / ${total}`]
     .filter(Boolean)
-    .join(' · '),
-  position: 0,
-})
+    .join(' · ')
+  return {
+    url: page.url,
+    format: imageFormatOf(page.url),
+    title: item.title,
+    subtitle,
+    metadata: {
+      kind: 'manga',
+      title: item.title,
+      subtitle,
+      images: [item.artworkUrl ?? page.url],
+    },
+    position: 0,
+  }
+}

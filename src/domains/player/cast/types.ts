@@ -3,7 +3,7 @@
  *
  * @module domains/player/cast/types
  */
-import type { CastTarget, CastTextTrack } from '@player/types'
+import type { CastMetadata, CastTarget, CastTextTrack } from '@player/types'
 
 /** The three ways to send playback to a TV. */
 export type CastBackendId = 'remote' | 'airplay' | 'google'
@@ -121,6 +121,8 @@ export interface ReceiverMedia {
   title: string
   subtitle?: string
   artworkUrl?: string
+  /** Typed metadata with image URLs on the receiver origin. */
+  metadata?: CastMetadata
   startAt: number
   /** WebVTT subtitles, with URLs on the receiver origin. */
   textTracks?: CastTextTrack[]

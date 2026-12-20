@@ -1,6 +1,6 @@
 # Player cast: session lifecycle
 
-Capability: casting episode (and later music, manga) playback to a TV.
+Capability: casting episode, music and manga playback to a TV.
 Code: `src/domains/player/cast/**`.
 
 ## Requirements
@@ -13,3 +13,31 @@ Code: `src/domains/player/cast/**`.
 - Leaving the player area entirely keeps the session (the TV keeps playing, like a YouTube cast). It ends only through an explicit stop (cast button, "Stop casting") or when the TV or the viewer disconnects.
 - A source, language or quality switch that changes the cast URL reloads the receiver at the TV's current position. An hls.js level change of the same master keeps the URL and reloads nothing.
 - A receiver playback error (idle reason `ERROR`) keeps the session, is reported as an `error` change, flags `session.hasError` and shows "The TV could not play this video". It is never reported as the end of the episode.
+
+## Handover and resync (T1)
+
+- A new engine adopts the live session and loads its own content on the same TV, so moving between episodes, songs and chapters never drops the cast.
+- Starting a page-driven session, a source, language or quality switch and a TV error follow the rules above; the TV position is read back before a reload so playback resumes where the TV was.
+
+## Rate and subtitle style (T3)
+
+- Every load carries the current playback rate (`request.playbackRate`) and the viewer's subtitle style (`textTrackStyle`: font scale, colors, edge, font family). Missing preferences fall back to the default style.
+- A rate change during the session is sent as `SET_PLAYBACK_RATE` (reload at the current position as fallback). A style change is sent as an `EditTracksInfoRequest`.
+
+## Music (T4)
+
+- The music player casts the audio stream in audio mode and the music video in video mode, each with its own content type (`audio/*`, `video/mp4`, `video/webm`).
+- A mode switch, or the automatic video-to-audio fallback, reloads the TV with the new target at the current position.
+
+## Manga (T4)
+
+- The manga reader casts the current page image (position `0`) and follows page turns by loading the new page on the TV.
+- Signed page URLs have no image extension, so they fall back to a generic image content type.
+- Leaving the reader only unbinds the session; the TV keeps showing the last page.
+
+## Metadata and poster (T5)
+
+- `CastTarget.metadata` (optional) describes the media for the receiver: `episode` (series title, episode number and title), `music` (title, artist, anime as album) or `manga` (title, chapter and page, cover). `artworkUrl` and `title`/`subtitle` stay as the fallback when it is absent.
+- The Google backend (`google-metadata.ts`) maps it to the Cast SDK classes `TvShowMediaMetadata`, `MusicTrackMediaMetadata` and `GenericMediaMetadata`; `images` is set only when there is at least one image, never an empty or broken URL.
+- Image URLs are made absolute on the receiver origin in `buildReceiverMedia`.
+- Artwork: an episode sends the anime poster (`EpisodePayload.posterUrl`, filled by the episode page) first, then the episode thumbnail; a song sends its cover; a manga page sends the cover, or the page on screen when the chapter has none.
