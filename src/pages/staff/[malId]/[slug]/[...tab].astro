@@ -12,6 +12,7 @@
  * (`/roles?decade=2010s`) or position (`/credits?position=Director`) filter
  * narrows the tab that lists it; Overview ignores both.
  */
+import { withRequestSearch } from '@utils/entity-route'
 import ServiceUnavailable from '@components/service-unavailable/service-unavailable.astro'
 import {
   getPersonTabAvailability,
@@ -42,7 +43,7 @@ if (resolution.kind === 'not-found') {
   return Astro.rewrite('/404')
 }
 if (resolution.kind === 'redirect') {
-  return Astro.redirect(resolution.location, 301)
+  return Astro.redirect(withRequestSearch(resolution.location, Astro.url.search), 301)
 }
 if (resolution.kind === 'degraded') {
   Astro.response.status = 503

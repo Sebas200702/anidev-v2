@@ -28,6 +28,23 @@ describe('validateProfile', () => {
   })
 })
 
+describe('birthday messages', () => {
+  const today = '2026-12-17'
+  const birthdayError = (birthday: string) =>
+    validateProfile({ ...identity, birthday }, today).birthday
+
+  it('names the reason for a future or too old date', () => {
+    expect(birthdayError('2026-12-18')).toBe("Birthday can't be in the future.")
+    expect(birthdayError('0200-04-02')).toBe('Enter a date after 1900.')
+  })
+
+  it('keeps the generic message for an empty one and accepts valid dates', () => {
+    expect(birthdayError('')).toBe('Enter your date of birth.')
+    expect(birthdayError(today)).toBeUndefined()
+    expect(birthdayError('1900-01-01')).toBeUndefined()
+  })
+})
+
 describe('saveProfile', () => {
   const stubFetch = (...statuses: number[]) => {
     const fetchMock = vi.fn()

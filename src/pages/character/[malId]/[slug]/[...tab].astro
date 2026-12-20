@@ -10,6 +10,7 @@
  * the tab, `/overview` 301s to the bare URL, an unknown tab is a 404, a known
  * tab with no data 302s to Overview, and a failing main source is a 503.
  */
+import { withRequestSearch } from '@utils/entity-route'
 import ServiceUnavailable from '@components/service-unavailable/service-unavailable.astro'
 import { CharacterDetails, getCharacterTabAvailability } from '@people/components/character-details'
 import { parsePage } from '@people/components/page-nav/helpers'
@@ -36,7 +37,7 @@ if (resolution.kind === 'not-found') {
   return Astro.rewrite('/404')
 }
 if (resolution.kind === 'redirect') {
-  return Astro.redirect(resolution.location, 301)
+  return Astro.redirect(withRequestSearch(resolution.location, Astro.url.search), 301)
 }
 if (resolution.kind === 'degraded') {
   Astro.response.status = 503

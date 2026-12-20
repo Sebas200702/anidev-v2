@@ -27,7 +27,8 @@ const draw = (form: HTMLFormElement, status: PasswordStatus) => {
 /**
  * Wires the strength meter of a new password.
  *
- * @returns A function to call with the form values each time they change
+ * @returns A function to call with the form values each time they change; its
+ * `cancel` drops the pending check (a sent form must not be repainted by it)
  */
 export const createMeter = (form: HTMLFormElement, signal: AbortSignal) => {
   let pending: AbortController | undefined
@@ -38,7 +39,7 @@ export const createMeter = (form: HTMLFormElement, signal: AbortSignal) => {
   }
   signal.addEventListener('abort', cancel)
 
-  return (values: AuthValues) => {
+  const update = (values: AuthValues) => {
     const { password } = values
     cancel()
     draw(form, describePassword(password))
@@ -57,4 +58,6 @@ export const createMeter = (form: HTMLFormElement, signal: AbortSignal) => {
       if (strength.isStrong) setFieldValid(form, 'password')
     }, DEBOUNCE_MS)
   }
+
+  return Object.assign(update, { cancel })
 }

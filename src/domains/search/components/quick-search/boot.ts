@@ -55,12 +55,20 @@ export const bootQuickSearch = (
   const loadAndOpen = (): void => {
     if (pending) return
     detach()
+    // Escape pressed while the script is still loading cancels the open.
+    let cancelled = false
+    const onEscape = (event: KeyboardEvent): void => {
+      if (event.key === 'Escape') cancelled = true
+    }
+    document.addEventListener('keydown', onEscape, true)
     pending = load()
       .then((controller) => {
+        document.removeEventListener('keydown', onEscape, true)
         controller.initQuickSearch()
-        controller.openQuickSearch()
+        if (!cancelled) controller.openQuickSearch()
       })
       .catch(() => {
+        document.removeEventListener('keydown', onEscape, true)
         pending = null
         attach()
       })

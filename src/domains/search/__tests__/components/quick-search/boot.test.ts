@@ -109,6 +109,27 @@ describe('bootQuickSearch', () => {
     })
   })
 
+  it('skips the open when Escape arrives before the lazy script loads', async () => {
+    const controller: QuickSearchController = {
+      initQuickSearch: vi.fn(),
+      openQuickSearch: vi.fn(),
+    }
+    let resolve: (value: QuickSearchController) => void = () => {}
+    const load = vi.fn(
+      () => new Promise<QuickSearchController>((done) => (resolve = done))
+    )
+    cleanup = bootQuickSearch(load)
+
+    press(document.body, '/')
+    press(document.body, 'Escape')
+    resolve(controller)
+
+    await vi.waitFor(() =>
+      expect(controller.initQuickSearch).toHaveBeenCalledOnce()
+    )
+    expect(controller.openQuickSearch).not.toHaveBeenCalled()
+  })
+
   it('honors a custom search key stored in localStorage prefs', async () => {
     localStorage.setItem(
       'anidev:player:prefs',

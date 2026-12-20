@@ -10,6 +10,7 @@ import {
   isTabAvailable,
   parseEntityId,
   resolveEntityPage,
+  withRequestSearch,
 } from '@utils/entity-route'
 
 const target = { section: 'manga', malId: 2, slug: 'berserk' }
@@ -92,5 +93,25 @@ describe('resolveEntityPage', () => {
     expect(await resolve({}, vi.fn().mockResolvedValue(null))).toEqual({
       kind: 'not-found',
     })
+  })
+})
+
+describe('withRequestSearch', () => {
+  it('keeps the query string on a canonical redirect', () => {
+    expect(withRequestSearch('/anime/1/cowboy-bebop', '?utm=x')).toBe(
+      '/anime/1/cowboy-bebop?utm=x'
+    )
+  })
+
+  it('leaves a redirect without a query unchanged', () => {
+    expect(withRequestSearch('/anime/1/cowboy-bebop', '')).toBe(
+      '/anime/1/cowboy-bebop'
+    )
+  })
+
+  it('never doubles a query the location already carries', () => {
+    expect(withRequestSearch('/manga/1/x?lang=es', '?utm=x')).toBe(
+      '/manga/1/x?lang=es'
+    )
   })
 })

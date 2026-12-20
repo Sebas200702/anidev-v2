@@ -7,6 +7,7 @@
  * A missing manga is a 404; a failing source answers 503 with `Retry-After`
  * and `noindex`, so crawlers retry instead of dropping the URL.
  */
+import { withRequestSearch } from '@utils/entity-route'
 import ServiceUnavailable from '@components/service-unavailable/service-unavailable.astro'
 import Base from '@layouts/base-layout.astro'
 import { mangaFullService } from '@manga/services/manga-full'
@@ -22,7 +23,7 @@ if (resolved.kind === 'not-found') {
   return Astro.rewrite('/404')
 }
 if (resolved.kind === 'redirect') {
-  return Astro.redirect(resolved.location, 301)
+  return Astro.redirect(withRequestSearch(resolved.location, Astro.url.search), 301)
 }
 Astro.response.status = 503
 Astro.response.headers.set('Retry-After', String(INFRA_RETRY_AFTER_SECONDS))
