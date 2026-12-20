@@ -8,11 +8,11 @@ import { diagnosticLines, readDiagnostics } from './lab-diagnostics'
 import { applyRendition, type Rendition } from './rendition'
 import { wireControls } from './lab-controls'
 import { startSampler } from './frame-sampler'
-import { newLabState, summarize } from './lab-summary'
+import { newLabState, recordSample, summarize } from './lab-summary'
 import { renderDiagnostics, renderSummary } from './lab-view'
-import { matchSample } from './match-frames'
 import { attachFirst, loadHlsSources } from './playback-source'
 import { loadIndexed } from './indexed-frames'
+import { createProbe } from './lab-probe'
 import type Hls from 'hls.js'
 import type { WorkerResponse } from './types'
 
@@ -46,6 +46,8 @@ export const mountSceneHashLab = (root: HTMLElement) => {
       parseMode(modeSelect.value),
       rendSelect.value
     )
+  const meta = { malId, episode, maxDistance }
+  const probe = createProbe({ $, meta, diagnostics })
   const render = () => {
     renderSummary(root, summarize(state, maxDistance))
     renderDiagnostics(root, diagnosticLines(diagnostics()))
@@ -62,6 +64,7 @@ export const mountSceneHashLab = (root: HTMLElement) => {
         status.textContent = `Source ${id} failed, trying the next…`
       })
       hls = handle.hls
+      probe.setSource(used)
       handle.onSwitch(() => {
         switches++
         render()
@@ -79,6 +82,7 @@ export const mountSceneHashLab = (root: HTMLElement) => {
       const capture = createCapturer(video, () => parseMode(modeSelect.value))
       worker.onmessage = (e: MessageEvent<WorkerResponse>) => {
         const r = e.data
+        probe.onResult(r)
         const ptsMs = pending.get(r.id)
         pending.delete(r.id)
         if (ptsMs === undefined) return
@@ -87,30 +91,26 @@ export const mountSceneHashLab = (root: HTMLElement) => {
           if (/security|tainted/i.test(r.message)) state.tainted = true
           return render()
         }
-        state.hashMs.push(r.hashMs)
-        state.workerTotalMs.push(r.totalMs)
-        state.jsonBytes += JSON.stringify([ptsMs, r.phash, r.dhash]).length + 1
-        state.matches.push(
-          matchSample(
-            ptsMs,
-            BigInt(`0x${r.phash}`),
-            BigInt(`0x${r.dhash}`),
-            indexed
-          )
-        )
+        recordSample(state, ptsMs, r, indexed)
         if (state.hashMs.length % 3 === 0) render()
       }
       const stopSampler = startSampler(video, SAMPLE_FPS, (mediaTime) => {
         state.sampled++
         if (pending.size >= MAX_IN_FLIGHT) return void state.dropped++
         const ptsMs = Math.round(mediaTime * 1000)
+        const timing = probe.want(ptsMs, mediaTime, video)
         capture()
           .then((c) => {
             state.mainMs.push(c.mainMs)
             pending.set(c.request.id, ptsMs)
+            if (timing) {
+              c.request.png = true
+              probe.tag(c.request.id, timing)
+            }
             worker.postMessage(c.request, c.transfer)
           })
           .catch((error: Error) => {
+            if (timing) probe.refund()
             state.errors++
             if (error.name === 'SecurityError') state.tainted = true
             render()
@@ -144,7 +144,7 @@ export const mountSceneHashLab = (root: HTMLElement) => {
       switches = 0
     },
     diagnostics,
-    meta: { malId, episode, maxDistance },
+    meta,
   })
   render()
 }

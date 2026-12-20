@@ -9,7 +9,8 @@ import {
   percentWithin,
   projectEpisodeBytes,
 } from './lab-stats'
-import type { SampleMatch } from './types'
+import { matchSample } from './match-frames'
+import type { IndexedFrame, SampleMatch, WorkerResponse } from './types'
 
 /** Binary upload per frame: 8 B pHash + 8 B dHash + 4 B time. */
 const BINARY_FRAME_BYTES = 20
@@ -83,3 +84,18 @@ export const summarize = (state: LabState, maxDistance: number) => {
 
 /** Shape returned by {@link summarize}. */
 export type LabSummary = ReturnType<typeof summarize>
+
+/** Records one hashed frame: timings, upload size and its match to the index. */
+export const recordSample = (
+  state: LabState,
+  ptsMs: number,
+  r: WorkerResponse & { ok: true },
+  indexed: IndexedFrame[]
+) => {
+  state.hashMs.push(r.hashMs)
+  state.workerTotalMs.push(r.totalMs)
+  state.jsonBytes += JSON.stringify([ptsMs, r.phash, r.dhash]).length + 1
+  state.matches.push(
+    matchSample(ptsMs, BigInt(`0x${r.phash}`), BigInt(`0x${r.dhash}`), indexed)
+  )
+}

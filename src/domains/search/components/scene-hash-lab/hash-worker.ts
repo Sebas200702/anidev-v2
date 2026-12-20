@@ -14,8 +14,20 @@ const post = (message: WorkerResponse) =>
 
 const hex = (v: bigint) => v.toString(16).padStart(16, '0')
 
-self.onmessage = (event: MessageEvent<WorkerRequest>) => {
-  const { id, width, height, bitmap, pixels, native } = event.data
+/** PNG of the exact RGBA the hash is computed from (lossless). */
+const encodePng = (data: Uint8ClampedArray, w: number, h: number) => {
+  const ctx = new OffscreenCanvas(w, h).getContext('2d')
+  if (!ctx) throw new Error('no 2d context')
+  ctx.putImageData(
+    new ImageData(data as Uint8ClampedArray<ArrayBuffer>, w, h),
+    0,
+    0
+  )
+  return ctx.canvas.convertToBlob({ type: 'image/png' })
+}
+
+self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
+  const { id, width, height, bitmap, pixels, native, png } = event.data
   const start = performance.now()
   try {
     let data: Uint8ClampedArray
@@ -41,6 +53,7 @@ self.onmessage = (event: MessageEvent<WorkerRequest>) => {
     const hashStart = performance.now()
     const { phash, dhash } = computeBrowserHashes({ data, width, height })
     const end = performance.now()
+    const blob = png ? await encodePng(data, width, height) : undefined
     post({
       id,
       ok: true,
@@ -48,6 +61,7 @@ self.onmessage = (event: MessageEvent<WorkerRequest>) => {
       dhash: hex(dhash),
       hashMs: end - hashStart,
       totalMs: end - start,
+      png: blob,
     })
   } catch (error) {
     post({

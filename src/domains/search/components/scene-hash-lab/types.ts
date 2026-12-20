@@ -16,6 +16,8 @@ export interface WorkerRequest {
   native?: boolean
   /** Main-thread canvas path: RGBA bytes read back on the main thread. */
   pixels?: ArrayBuffer
+  /** Also return the exact RGBA the worker hashes, as a PNG (probe upload). */
+  png?: boolean
 }
 
 /** Worker answer: hashes as unsigned 16-digit hex plus its own timings. */
@@ -29,6 +31,8 @@ export type WorkerResponse =
       hashMs: number
       /** Draw + readback + hash inside the worker. */
       totalMs: number
+      /** PNG of the hashed 320x180 frame, when requested. */
+      png?: Blob
     }
   | { id: number; ok: false; message: string }
 
