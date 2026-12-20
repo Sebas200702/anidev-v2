@@ -6,6 +6,7 @@
 import { z } from 'zod'
 import { createApiResponseSchema } from '@shared/schemas/api-schema'
 import { queryBoolean } from '@shared/schemas/query-schema'
+import { countField, idField } from '@shared/schemas/text-fields'
 
 export const userListStatusSchema = z.enum([
   'watching',
@@ -16,13 +17,13 @@ export const userListStatusSchema = z.enum([
 ])
 
 export const userListEntrySchema = z.object({
-  animeId: z.number().int().positive(),
+  animeId: idField,
   // No defaults here: omitted fields must not overwrite an existing row on
   // update. Defaults for a brand-new row are applied by the repository insert.
   status: userListStatusSchema.optional(),
   isFavorite: z.boolean().optional(),
   score: z.number().min(1).max(10).nullable().optional(),
-  episodesWatched: z.number().int().min(0).nullable().optional(),
+  episodesWatched: countField.nullable().optional(),
 })
 
 const userListApiEntrySchema = z.object({
@@ -44,7 +45,7 @@ export const userListRequestSchema = z.object({
 export const userListDeleteRequestSchema = z.object({
   params: z.object({}).optional().default({}),
   query: z.object({}).optional().default({}),
-  body: z.object({ animeId: z.number().int().positive() }),
+  body: z.object({ animeId: idField }),
 })
 
 export const getUserListRequestSchema = z.object({

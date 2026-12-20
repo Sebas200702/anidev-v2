@@ -5,13 +5,14 @@
  */
 import { z } from 'zod'
 import { createApiResponseSchema } from '@shared/schemas/api-schema'
+import { countField, idField } from '@shared/schemas/text-fields'
 
 export const watchProgressEntrySchema = z.object({
-  animeId: z.number().int().positive(),
-  episodeId: z.number().int().positive(),
-  episodeNumber: z.number().int().positive().optional(),
-  progressSeconds: z.number().int().min(0),
-  durationSeconds: z.number().int().min(0).optional(),
+  animeId: idField,
+  episodeId: idField,
+  episodeNumber: idField.optional(),
+  progressSeconds: countField,
+  durationSeconds: countField.optional(),
 })
 
 /** Optional fields of the `PUT` body: absent means today's behavior. */

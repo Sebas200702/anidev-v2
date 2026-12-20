@@ -70,8 +70,22 @@ export const accountSecurityService = {
     input: { currentPassword?: string; newPassword: string }
   ): Promise<Headers> {
     const { currentPassword, newPassword } = input
+    if (currentPassword !== undefined && currentPassword === newPassword) {
+      throw new ValidationError(
+        ErrorCodes.VALIDATION_ERROR,
+        'The new password must be different from the current one'
+      )
+    }
     await assertPasswordPolicy(newPassword, [user.name, user.email])
     if (currentPassword === undefined) {
+      const accounts = await auth.api.listUserAccounts({ headers })
+      if (accounts.some((a) => a.providerId === CREDENTIAL_PROVIDER_ID)) {
+        // Replacing an existing password always needs the current one.
+        throw new ValidationError(
+          ErrorCodes.PASSWORD_INCORRECT,
+          'The current password is required'
+        )
+      }
       // A stolen old session must not be able to add a way in.
       if (Date.now() - new Date(session.createdAt).getTime() > FRESH_MS) {
         throw notFresh()

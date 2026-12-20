@@ -90,7 +90,10 @@ export const userListRepository = {
         .onConflictDoUpdate({
           target: [userAnimeList.userId, userAnimeList.animeId],
           // Only fields the caller sent: an omitted field keeps its stored value.
+          // An id-only entry sends no field: re-assign the conflict key so the
+          // SET clause is never empty (an empty one is invalid SQL).
           set: {
+            animeId: entry.animeId,
             ...(entry.status !== undefined && { status: entry.status }),
             ...(entry.isFavorite !== undefined && {
               isFavorite: entry.isFavorite,
