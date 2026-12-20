@@ -60,6 +60,7 @@ export const createEngineParts = (
     loudness,
     changes,
     getVolume: state.getVolume,
+    getFallback: () => fallback,
   })
   const fallback = createVideoFallback({
     elements,

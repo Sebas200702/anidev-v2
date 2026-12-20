@@ -17,6 +17,11 @@ export interface PlaybackDeps {
   loudness: LoudnessTracker
   changes: MusicChanges
   getVolume: () => number
+  /** The video fallback: while it loads the audio, commands only record. */
+  getFallback?: () => {
+    isCapturing(): boolean
+    setIntent(isPlaying: boolean): void
+  }
 }
 
 /** The transport commands of one engine. */
@@ -26,9 +31,11 @@ export const createPlaybackCommands = ({
   loudness,
   changes,
   getVolume,
+  getFallback,
 }: PlaybackDeps) => ({
   async play() {
     if (changes.isSwitching()) return changes.setWantsPlay(true)
+    if (getFallback?.().isCapturing()) return getFallback().setIntent(true)
     const active = elements.getActive()
     await graph.connect(active)
     graph.setGain(getVolume())
@@ -37,6 +44,7 @@ export const createPlaybackCommands = ({
   },
   pause() {
     changes.setWantsPlay(false)
+    if (getFallback?.().isCapturing()) return getFallback().setIntent(false)
     elements.getActive().pause()
   },
   seek(seconds: number) {

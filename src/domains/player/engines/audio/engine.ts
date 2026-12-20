@@ -12,7 +12,11 @@ import { MUSIC_CAPABILITIES } from './constants'
 import { createEngineParts } from './engine-parts'
 import { getItemUrl, readSnapshot } from './helpers'
 import { createPreloader } from './preloader'
-import { isActiveMusicControls, setMusicControls } from './session'
+import {
+  isActiveMusicControls,
+  setMusicControls,
+  writeMusicPrefs,
+} from './session'
 import { createWarmGate } from './warm-gate'
 import type { AudioEngineDeps } from './engine-deps'
 import type { MusicEngine } from './types'
@@ -110,6 +114,12 @@ export const createAudioEngine = (deps: AudioEngineDeps = {}): MusicEngine => {
     castTarget: () =>
       musicCastTarget(item, elements.getActive(), elements.audio),
     setMode(mode) {
+      // A fallback still reads Video as the selection: let it end first, the
+      // last click then decides. The choice is stored at the click.
+      if (fallback.isRunning()) {
+        writeMusicPrefs({ mode })
+        return fallback.whenDone().then(() => changes.change({ mode }))
+      }
       const result = changes.change({ mode })
       if (isLoading) handover.take(result)
       return result

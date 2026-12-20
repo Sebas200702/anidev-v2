@@ -68,42 +68,67 @@ const failIfLive = (hub: EventHub, signal: AbortSignal) => {
 /** Creates the fallback of one engine. */
 export const createVideoFallback = (deps: VideoFallbackDeps) => {
   let run: AbortController | undefined
+  /** What the viewer wants once the audio is ready; set while it loads. */
+  let intent: boolean | undefined
+  let done: Promise<void> = Promise.resolve()
+
+  const go = async (item: MusicItem, video: HTMLMediaElement) => {
+    const { elements, changes, hub } = deps
+    const mine = new AbortController()
+    run = mine
+    const signal = AbortSignal.any([mine.signal, deps.signal])
+    intent = !video.paused
+    elements.isFrozen = true
+    hub.cancelRecovery()
+    video.pause()
+    changes.setBuffering(true)
+    let isDone = false
+    try {
+      await moveToAudio(deps, item, video, video.currentTime, signal)
+      const wantsPlay = intent
+      intent = undefined
+      if (wantsPlay) await deps.play()
+      isDone = true
+    } catch {
+      failIfLive(hub, signal)
+    } finally {
+      intent = undefined
+      if (run === mine) {
+        elements.isFrozen = false
+        changes.setBuffering(false)
+        if (!signal.aborted) hub.emit({ type: 'statuschange' })
+      }
+    }
+    // Last, so a change queued behind the fallback starts after the notice.
+    if (isDone)
+      await changes.reportFailure(signal, 'video', getItemUrl(item, 'video'))
+    if (run === mine) run = undefined
+  }
+
   return {
     /** Drops a fallback in flight (a new track loads). */
     cancel() {
       if (!run) return
       run.abort()
       run = undefined
+      intent = undefined
       deps.elements.isFrozen = false
     },
+    /** `true` from the fatal error until the audio is ready or dropped. */
+    isRunning: () => run !== undefined,
+    /** While the audio loads, play/pause only record what the viewer wants. */
+    isCapturing: () => intent !== undefined,
+    setIntent(isPlaying: boolean) {
+      intent = isPlaying
+    },
+    /** Settles when the fallback in flight (if any) has finished. */
+    whenDone: () => done,
     /** Moves the playing video to the audio; no-op unless it is active. */
-    async start(): Promise<void> {
-      const { elements, changes, hub } = deps
+    start(): Promise<void> {
       const playing = findPlayingVideo(deps)
-      if (!playing || run) return
-      const { item, video } = playing
-      const mine = new AbortController()
-      run = mine
-      const signal = AbortSignal.any([mine.signal, deps.signal])
-      const wasPlaying = !video.paused
-      elements.isFrozen = true
-      hub.cancelRecovery()
-      video.pause()
-      changes.setBuffering(true)
-      try {
-        await moveToAudio(deps, item, video, video.currentTime, signal)
-        if (wasPlaying) await deps.play()
-        void changes.reportFailure(signal, 'video', getItemUrl(item, 'video'))
-      } catch {
-        failIfLive(hub, signal)
-      } finally {
-        if (run === mine) {
-          run = undefined
-          elements.isFrozen = false
-          changes.setBuffering(false)
-          if (!signal.aborted) hub.emit({ type: 'statuschange' })
-        }
-      }
+      if (!playing || run) return done
+      done = go(playing.item, playing.video)
+      return done
     },
   }
 }
