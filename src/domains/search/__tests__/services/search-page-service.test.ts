@@ -54,6 +54,16 @@ describe('searchPageService', () => {
     getPreview.mockResolvedValue({ value: { type: 'anime' }, isStale: false })
   })
 
+  it('validates facets without querying the catalog (short query path)', async () => {
+    resolve.mockResolvedValue({ ok: false })
+    expect(await searchPageService.hasKnownFacets(state({ q: 'x' }))).toBe(
+      false
+    )
+    resolve.mockResolvedValue({ ok: true, filters: {} })
+    expect(await searchPageService.hasKnownFacets(state({ q: 'x' }))).toBe(true)
+    expect(searchRequest).not.toHaveBeenCalled()
+  })
+
   it('answers not found for an unknown facet', async () => {
     resolve.mockResolvedValue({ ok: false })
     expect(await searchPageService.loadCatalog(state())).toEqual({ ok: false })

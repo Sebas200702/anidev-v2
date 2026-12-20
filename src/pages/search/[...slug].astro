@@ -69,13 +69,12 @@ if (state && Astro.url.pathname.replace(/\/+$/, '') !== canonicalPath) {
 }
 
 const userId = Astro.locals.user?.id
-// Below the shared minimum no catalog is queried.
-const isTooShort = isSearchQueryTooShort(state?.q)
-let hasInfraError = false
-let landing, all, catalog
+const isTooShort = isSearchQueryTooShort(state?.q) // below the minimum no catalog is queried
+let hasInfraError = false, landing, all, catalog
 let vocabulary: FilterVocabulary = { genres: [], demographics: [] }
 try {
-  if (isTooShort) landing = undefined // too short: nothing to load
+  // Too short: no query runs, but an unknown facet is still a 404.
+  if (isTooShort) { if (state && state.type !== 'all' && !(await searchPageService.hasKnownFacets({ ...state, type: state.type }))) return Astro.rewrite('/404') }
   else if (!state) landing = await searchPageService.loadLanding(userId)
   else if (state.type === 'all') all = await searchPageService.loadAll(state.q ?? '')
   else {

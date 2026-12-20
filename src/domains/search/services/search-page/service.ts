@@ -67,6 +67,14 @@ const listRecents = async (userId?: string): Promise<RecentSearch[]> => {
  */
 export const searchPageService = {
   /**
+   * True when every facet slug of the state is known; queries nothing else,
+   * so a too-short query still 404s on an unknown facet.
+   */
+  async hasKnownFacets(state: CatalogState): Promise<boolean> {
+    return (await searchFacetsService.resolve(state)).ok
+  },
+
+  /**
    * One filtered catalog page; its top result on page 1.
    *
    * @returns `{ ok: false }` when a facet slug is unknown (the route 404s)
