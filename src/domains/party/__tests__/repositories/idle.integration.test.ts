@@ -7,7 +7,7 @@
  * migrations applied. Self-seeding with a reserved id (`party-idle-*`) removed
  * in `afterAll`.
  */
-import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest'
 import type { Pool as PgPool } from 'pg'
 
 const enabled = !!process.env.RUN_DB_TESTS
@@ -47,6 +47,14 @@ describe.skipIf(!enabled)('party idle rooms (integration)', () => {
     ;({ roomRepository, roomIdleRepository: idle } = await import(
       '@party/repositories/room'
     ))
+  })
+
+  // Rooms are capped per owner: free the slots between tests.
+  afterEach(async () => {
+    await pool.query(
+      `UPDATE party_room SET is_active = false WHERE owner_id = $1`,
+      [OWNER]
+    )
   })
 
   afterAll(async () => {

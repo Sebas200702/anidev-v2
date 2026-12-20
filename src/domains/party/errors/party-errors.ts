@@ -5,6 +5,7 @@
  * @remarks
  * - `PARTY_ROOM_NOT_FOUND` → 404.
  * - `PARTY_ROOM_CLOSED` → 409.
+ * - `PARTY_ROOM_LIMIT_EXCEEDED` → 409.
  * - A wrong password or a missing role is an authorization failure, so it uses
  *   the shared `authForbidden` (403) rather than a domain code.
  */
@@ -90,4 +91,12 @@ export const partyRoomBusy = (code: string) =>
     ErrorCodes.PARTY_COMMAND_IN_PROGRESS,
     'Room is busy, retry shortly',
     { code }
+  )
+
+/** Builds the 409 error for a user who already owns the most active rooms allowed. */
+export const partyRoomLimitExceeded = (limit: number) =>
+  new DomainError(
+    ErrorCodes.PARTY_ROOM_LIMIT_EXCEEDED,
+    `Room limit reached: at most ${limit} active rooms per user`,
+    { limit }
   )

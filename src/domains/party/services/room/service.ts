@@ -8,13 +8,9 @@
  * Membership events are broadcast best-effort after the change is committed.
  */
 import { partyMemberNotFound, partyRoomNotFound } from '@party/errors'
-import { partyRoomPolicies } from '@party/policies/room'
 import { memberRepository } from '@party/repositories/member'
 import { roomRepository } from '@party/repositories/room'
-import {
-  hashRoomPassword,
-  verifyRoomPassword,
-} from '@party/utils/room-password'
+import { hashRoomPassword } from '@party/utils/room-password'
 import { authForbidden } from '@shared/errors/auth-errors'
 import {
   requireAction,
@@ -25,6 +21,7 @@ import {
 } from './access'
 import { ensurePartySweeper } from '@party/services/sweeper'
 import { broadcast } from './broadcast'
+import { assertCanJoin } from './join-guard'
 import { clearLiveState, touchLiveState } from './live-state'
 import type { CreateRoomInput } from './types'
 import { buildInitialEvents } from './snapshot'
@@ -51,16 +48,7 @@ export const partyRoomService = {
   async join(userId: string, code: string, password?: string) {
     ensurePartySweeper()
     const room = await resolveActiveRoom(code)
-    if (partyRoomPolicies.requiresPassword(room)) {
-      const isMember = !!(await memberRepository.findRole(room.id, userId))
-      const isValid =
-        !!password &&
-        !!room.passwordHash &&
-        (await verifyRoomPassword(password, room.passwordHash))
-      if (!isMember && !isValid) {
-        throw authForbidden({ reason: 'invalid_room_password' })
-      }
-    }
+    await assertCanJoin(room, userId, password)
 
     const { role, isNew } = await memberRepository.join(room.id, userId)
     if (isNew) {
@@ -135,13 +123,16 @@ export const partyRoomService = {
   /**
    * Authorizes an SSE subscription (members only, active rooms) and returns the
    * snapshot to send first. The snapshot is read lazily so the caller can
-   * subscribe to live events before reading it.
+   * subscribe to live events before reading it. `isMember` re-checks the
+   * membership, so the stream can stop once the user leaves or is removed.
    */
   async authorizeStream(userId: string, code: string) {
     const room = await resolveActiveRoom(code)
     await requireMemberRole(room.id, userId)
 
     const getInitialEvents = () => buildInitialEvents(room)
-    return { getInitialEvents }
+    const isMember = async () =>
+      !!(await memberRepository.findRole(room.id, userId))
+    return { getInitialEvents, isMember }
   },
 }
