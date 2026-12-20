@@ -46,7 +46,7 @@ export const MANGA_CAPABILITIES: EngineCapabilities = {
   captions: false,
   audioTracks: false,
   pip: false,
-  cast: false,
+  cast: true,
   crossfade: false,
   temporal: false,
 }
@@ -56,3 +56,16 @@ export const MANGA_TRANSITION: TransitionPolicy = {
   crossfadeSeconds: 0,
   autoAdvance: false,
 }
+
+/** Cast format of a page image whose URL has no known extension. */
+export const FALLBACK_IMAGE_FORMAT = 'image'
+
+/** Image extensions a page URL may carry; anything else is not a format. */
+export const PAGE_IMAGE_EXTENSIONS: ReadonlySet<string> = new Set([
+  'jpg',
+  'jpeg',
+  'png',
+  'webp',
+  'gif',
+  'avif',
+])

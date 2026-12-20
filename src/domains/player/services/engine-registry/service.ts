@@ -38,8 +38,19 @@ export const defaultEngineLoaders: EngineLoaders = {
     })
     return engine
   },
-  manga: async () =>
-    (await import('@player/engines/manga/factory')).createMangaEngine(),
+  manga: async () => {
+    const { createMangaEngine } = await import('@player/engines/manga/factory')
+    const { bindMangaCast } = await import('@player/cast/engine')
+    const engine = createMangaEngine()
+    const unbind = bindMangaCast(engine)
+    const destroy = engine.destroy.bind(engine)
+    // Same instance: the reader reads `reading`, `getPages`... off it.
+    engine.destroy = () => {
+      unbind()
+      destroy()
+    }
+    return engine
+  },
   episode: async () => {
     const { createEpisodeEngine } = await import('@player/engines/episode')
     const { withCast } = await import('@player/cast/engine')

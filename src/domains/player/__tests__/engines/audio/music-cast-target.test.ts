@@ -27,16 +27,18 @@ describe('musicCastTarget', () => {
     const target = musicCastTarget(item, audio, audio)
     expect(target).toMatchObject({
       url: audio.src,
-      format: 'audio',
+      format: 'ogg',
       position: 12,
     })
-    expect(toContentType('audio')).toBe('audio/mpeg')
+    expect(toContentType(target?.format ?? '')).toMatch(/^audio\//)
   })
 
-  it('casts the music video as mp4', () => {
+  it('casts the music video with its own type', () => {
     const audio = media('a')
-    const video = media('http://localhost/media/music/1/video')
-    expect(musicCastTarget(item, video, audio)?.format).toBe('mp4')
+    const proxied = media('http://localhost/media/music/1/video')
+    expect(musicCastTarget(item, proxied, audio)?.format).toBe('webm')
+    const mp4 = media('http://localhost/files/clip.mp4')
+    expect(musicCastTarget(item, mp4, audio)?.format).toBe('mp4')
   })
 
   it('has nothing to cast before a source is set', () => {

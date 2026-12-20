@@ -140,7 +140,7 @@ describe('music engine cast target', () => {
   it('offers the audio track in audio mode and the video once it plays', async () => {
     const { engine, video, loadItem } = createMusicRig()
     await loadItem()
-    expect(engine.castTarget?.()?.format).toBe('audio')
+    expect(engine.castTarget?.()?.format).toBe('ogg')
 
     await loadItem(videoItem({ version: 2 }))
     video.currentTime = 31

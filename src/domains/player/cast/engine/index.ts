@@ -3,4 +3,5 @@
  *
  * @module domains/player/cast/engine
  */
+export { bindMangaCast } from './manga-binding'
 export { withCast } from './service'

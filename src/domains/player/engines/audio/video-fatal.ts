@@ -49,6 +49,8 @@ const moveToAudio = async (
   elements.activate(audio)
   deps.loudness.attach(audio)
   unloadElement(video)
+  // The playing source changed: a cast session reloads on this event.
+  deps.hub.emit({ type: 'switching', isSwitching: false })
 }
 
 /** The item and video element, when the video is what plays and is idle. */
