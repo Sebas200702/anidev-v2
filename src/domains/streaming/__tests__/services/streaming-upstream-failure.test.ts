@@ -71,10 +71,10 @@ const row = {
   episodeNumber: 7,
 }
 
-const subPath = (hmacOverride?: string) => {
+const subPath = (hmacOverride?: string, kind = 'seg') => {
   const exp = String(Math.floor(Date.now() / 1000) + 3600)
   const hmac = hmacOverride ?? signStreamSource('9.sun.sub', exp)
-  return `9.sun.sub/${exp}/${hmac}/seg/${seal(SEGMENT_URL)}`
+  return `9.sun.sub/${exp}/${hmac}/${kind}/${seal(SEGMENT_URL)}`
 }
 
 const request = (path: string, init?: RequestInit) =>
@@ -119,6 +119,14 @@ describe('stream proxy — sub-request failures feed source health', () => {
     })
 
     expect(markSourceFailed).toHaveBeenCalledWith(9, '9.sun.sub')
+  })
+
+  it('does not record a failing subtitle (vtt) sub-request', async () => {
+    fetchUpstreamStream.mockRejectedValue(upstreamError({ status: 404 }))
+
+    await run(subPath(undefined, 'vtt')).catch(() => undefined)
+
+    expect(markSourceFailed).not.toHaveBeenCalled()
   })
 
   it('records at most one failure per source per window', async () => {

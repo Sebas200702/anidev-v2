@@ -82,11 +82,21 @@ export const createReceiverSettings = (host: ReceiverSettingsHost) => {
   return {
     setRate,
     setTextStyle,
-    /** A load of `loaded` is about to start. */
-    onLoad(loaded: ReceiverMedia) {
-      media = loaded
-      appliedRate = loaded.playbackRate ?? 1
+    /**
+     * A load of `loaded` is about to start.
+     *
+     * @returns The media to send: a rate or style chosen while the previous
+     * load was pending wins over the one `loaded` was built with.
+     */
+    onLoad(loaded: ReceiverMedia): ReceiverMedia {
+      media = {
+        ...loaded,
+        ...(pending.rate !== undefined && { playbackRate: pending.rate }),
+        ...(pending.style && { textStyle: pending.style }),
+      }
+      appliedRate = media.playbackRate ?? 1
       pending = {}
+      return media
     },
     /** The load settled: sends what changed while it was pending. */
     flush() {

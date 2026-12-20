@@ -132,3 +132,18 @@ export const fakeEngine = () => {
       }),
   }
 }
+
+/** A music-like engine exposing the warm-gate contract. */
+export type Warm = MediaEngine & { hold(): void; publish(): void }
+
+/** A fake engine that follows the warm-gate contract (`hold`/`publish`). */
+export const warmEngine = (url: string) => {
+  const fake = fakeEngine()
+  const engine = fake.engine as Warm
+  engine.hold = vi.fn()
+  engine.publish = vi.fn()
+  ;(engine.castTarget as ReturnType<typeof vi.fn>).mockImplementation(() =>
+    targetOf({ url, position: 0 })
+  )
+  return engine
+}

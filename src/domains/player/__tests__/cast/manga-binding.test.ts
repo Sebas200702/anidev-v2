@@ -54,6 +54,18 @@ describe('bindMangaCast', () => {
     expect(fake.control.load).toHaveBeenCalledTimes(1)
   })
 
+  it('retries a page whose load failed', async () => {
+    const { controller, engine, fake } = await setup()
+    await controller.toggle()
+    vi.mocked(fake.control.load).mockRejectedValueOnce(new Error('boom'))
+    engine.seek(1)
+    await vi.waitFor(() => expect(fake.control.load).toHaveBeenCalledTimes(1))
+    await Promise.resolve()
+    await Promise.resolve()
+    engine.seek(1)
+    expect(fake.control.load).toHaveBeenCalledTimes(2)
+  })
+
   it('shows the first page of a chapter opened during the session', async () => {
     const { controller, engine, fake } = await setup()
     await controller.toggle()

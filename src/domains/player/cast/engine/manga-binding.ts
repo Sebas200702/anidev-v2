@@ -28,18 +28,29 @@ export const bindMangaCast = (
   origin: () => string = () => window.location.origin
 ): (() => void) => {
   const source = () => engine.castTarget?.()
+  /** Page the TV shows; set once its load succeeded so a failure retries. */
   let shownUrl: string | undefined
+  let inFlightUrl: string | undefined
   let isDestroyed = false
   controller.bind(engine.kind, source)
 
   const follow = () => {
     const target = source()
     if (isDestroyed || !controller.control || !target) return
-    if (target.url === shownUrl) return
+    if (target.url === shownUrl || target.url === inFlightUrl) return
     const media = buildReceiverMedia(target, origin())
     if (!media) return
-    shownUrl = target.url
-    controller.control.load(media).catch(() => undefined)
+    const url = target.url
+    inFlightUrl = url
+    controller.control
+      .load(media)
+      .then(() => {
+        if (inFlightUrl === url) shownUrl = url
+      })
+      .catch(() => undefined)
+      .finally(() => {
+        if (inFlightUrl === url) inFlightUrl = undefined
+      })
   }
   const stopEngine = engine.subscribe((event) => {
     if (event.type === 'ready') controller.refresh()
@@ -47,7 +58,10 @@ export const bindMangaCast = (
   })
   const stopController = controller.subscribe((event) => {
     if (event.type === 'start') shownUrl = source()?.url
-    if (event.type === 'end') shownUrl = undefined
+    if (event.type === 'end') {
+      shownUrl = undefined
+      inFlightUrl = undefined
+    }
   })
 
   return () => {

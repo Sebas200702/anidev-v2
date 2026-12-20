@@ -20,8 +20,10 @@ import type {
 } from '@player/types'
 import { castController, type CastController } from '@player/cast/controller'
 import { buildReceiverMedia } from '@player/cast/receiver'
+import { createEngineSlot } from './slot'
 import { createSubtitleFollower } from './follow-subtitles'
-import { CHANGE_EVENTS, mergeRemoteSnapshot } from './remote-state'
+import { routeCommands } from './commands'
+import { CHANGE_EVENTS } from './remote-state'
 import * as castSettings from './settings'
 
 /**
@@ -44,16 +46,19 @@ export const withCast = (
   }
   const source = () => engine.castTarget?.()
   const stopSettings = castSettings.followSettings(controller, settings)
-  controller.bind(engine.kind, source)
+  const slot = createEngineSlot(engine, controller, source)
+  const { owns } = slot
   /** URL the receiver plays, to reload only when a switch changed it. */
   let castUrl: string | undefined
   /** A destroyed engine never touches the session another engine adopted. */
   let isDestroyed = false
   const stopEngine = engine.subscribe((event) => {
     if (!controller.control) emit(event)
-    else if (event.type === 'switching' && !event.isSwitching) void resync()
+    else if (event.type === 'switching' && !event.isSwitching && owns())
+      void resync()
   })
   const stopController = controller.subscribe((event) => {
+    if (!owns()) return
     if (event.type === 'start') {
       castUrl = source()?.url
       followSubtitles(source())
@@ -92,38 +97,17 @@ export const withCast = (
     if (!url || !remote || url === castUrl) return
     await handOff(remote.position)
   }
-  const snapshot = () =>
-    mergeRemoteSnapshot(engine.getSnapshot(), controller.control?.getSnapshot())
-
   return {
     kind: engine.kind,
     capabilities: { ...engine.capabilities, cast: true },
     async load(item: MediaItem, options: EngineLoadOptions) {
+      if (!slot.isHeld) slot.claim()
       await engine.load(item, options)
+      if (isDestroyed) return
       controller.refresh()
-      if (controller.control) await handOff()
+      if (controller.control && !slot.isHeld) await handOff()
     },
-    async play() {
-      if (controller.control) return controller.control.play()
-      return engine.play()
-    },
-    pause() {
-      if (controller.control) return controller.control.pause()
-      engine.pause()
-    },
-    seek(seconds) {
-      if (controller.control) return controller.control.seek(seconds)
-      engine.seek(seconds)
-    },
-    setVolume(volume) {
-      controller.control?.setVolume(volume)
-      engine.setVolume(volume)
-    },
-    setRate(rate) {
-      controller.control?.setRate(rate)
-      engine.setRate(rate)
-    },
-    getSnapshot: snapshot,
+    ...routeCommands(engine, controller),
     subscribe(listener) {
       listeners.add(listener)
       return () => listeners.delete(listener)
@@ -134,6 +118,11 @@ export const withCast = (
     castTarget: source,
     fadeTo: engine.fadeTo && ((target, ms) => engine.fadeTo?.(target, ms)),
     attach: (surface) => engine.attach(surface),
+    ...slot.warmMembers(() => {
+      if (isDestroyed) return
+      controller.refresh()
+      if (controller.control) void handOff()
+    }),
     destroy() {
       isDestroyed = true
       stopController()

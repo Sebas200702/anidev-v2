@@ -22,18 +22,19 @@ Code: `src/domains/player/cast/**`.
 ## Rate and subtitle style (T3)
 
 - Every load carries the current playback rate (`request.playbackRate`) and the viewer's subtitle style (`textTrackStyle`: font scale, colors, edge, font family). Missing preferences fall back to the default style.
-- A rate change during the session is sent as `SET_PLAYBACK_RATE` (reload at the current position as fallback). A style change is sent as an `EditTracksInfoRequest`.
+- A rate change during the session is sent as `SET_PLAYBACK_RATE` (reload at the current position as fallback). A style change is sent as an `EditTracksInfoRequest`. With overlapping loads only the latest one settles the pending state, and a rate or style chosen during a load goes out with the next load request.
 
 ## Music (T4)
 
 - The music player casts the audio stream in audio mode and the music video in video mode, each with its own content type (`audio/*`, `video/mp4`, `video/webm`).
 - A mode switch, or the automatic video-to-audio fallback, reloads the TV with the new target at the current position.
+- A warm engine (gapless or crossfade look-ahead, `hold()`/`publish()`) never talks to the TV while it preloads and does not take the controller's source slot or resume locally when the session ends. When it is published it claims the slot and loads its song on the TV at that moment; only the engine that owns the slot resumes locally on session end.
 
 ## Manga (T4)
 
 - The manga reader casts the current page image (position `0`) and follows page turns by loading the new page on the TV.
 - Signed page URLs have no image extension, so they fall back to a generic image content type.
-- Leaving the reader only unbinds the session; the TV keeps showing the last page.
+- Leaving the reader only unbinds the session; the TV keeps showing the last page. A page whose load failed is retried on the next page event.
 
 ## Metadata and poster (T5)
 

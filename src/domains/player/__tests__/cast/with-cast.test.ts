@@ -119,7 +119,7 @@ describe('withCast', () => {
     expect(controller.control).toBe(fake.control)
   })
 
-  it('keeps the crossfade fade and the binding of the engine that replaced it', () => {
+  it('keeps the crossfade fade and the binding of the engine that replaced it', async () => {
     const google = fakeBackend('google', async () => fakeControl().control)
     const controller = makeController(google.backend)
     const first = fakeEngine()
@@ -132,6 +132,11 @@ describe('withCast', () => {
     outgoing.fadeTo?.(0, 500)
     expect(fade).toHaveBeenCalledWith(0, 500)
 
+    // The replacement claims the slot when it loads (a warm one on publish).
+    await incoming.load({} as never, {
+      startAt: 0,
+      signal: new AbortController().signal,
+    })
     outgoing.destroy()
     controller.refresh()
     expect(second.engine.castTarget).toHaveBeenCalled()

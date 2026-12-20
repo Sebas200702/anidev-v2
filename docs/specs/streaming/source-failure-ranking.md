@@ -1,6 +1,6 @@
 # Source failure ranking from sub-request failures
 
-When a signed sub-request (segment, key, subtitle blob) of `/api/stream` fails
+When a signed sub-request (segment, key) of `/api/stream` fails
 upstream, the source is recorded as failed (`markSourceFailed`), so
 `rankWithAlternatives` offers it after healthy sources for the failure TTL.
 
@@ -11,7 +11,9 @@ upstream, the source is recorded as failed (`markSourceFailed`), so
 - Never: other `4xx` (including a client's bad Range / `416`), content
   validation failures (`details.reason`), client aborts (`request.signal` or an
   `AbortError` cause), our own signature/source-not-found errors, and master
-  (manifest) requests, which already refresh the source link.
+  (manifest) requests, which already refresh the source link, and subtitle
+  (`vtt`) sub-requests: subtitle hosts are separate from the video CDN and a
+  dead track link says nothing about whether the source plays.
 
 ## Throttle and safety
 

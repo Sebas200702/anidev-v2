@@ -39,6 +39,8 @@ export const createGoogleControl = (globals: CastGlobals): CastControl => {
   /** Subtitle tracks of the loaded media; ids are positions in this list. */
   let textTracks: CastTextTrack[] | undefined
   let isLoading = false
+  /** Counts loads: only the latest one clears `isLoading` and flushes. */
+  let loadCount = 0
   const settings = createReceiverSettings({
     globals,
     session,
@@ -112,14 +114,20 @@ export const createGoogleControl = (globals: CastGlobals): CastControl => {
       hasFailed = false
       anchor = media.startAt
       textTracks = media.textTracks
-      settings.onLoad(media)
+      const current = settings.onLoad(media)
+      loadCount += 1
+      const mine = loadCount
       isLoading = true
       try {
-        const error = await session()?.loadMedia(toLoadRequest(globals, media))
+        const error = await session()?.loadMedia(
+          toLoadRequest(globals, current)
+        )
         if (error) throw new Error(`Cast load failed: ${error}`)
       } finally {
-        isLoading = false
-        settings.flush()
+        if (mine === loadCount) {
+          isLoading = false
+          settings.flush()
+        }
       }
     },
     setTextTrack(language) {

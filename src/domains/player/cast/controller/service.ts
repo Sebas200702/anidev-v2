@@ -91,10 +91,11 @@ export const createCastController = (
     get control() {
       return control
     },
-    bind(kind, next) {
-      if (next) sources.set(kind, next)
-      else sources.delete(kind)
+    bind(kind, next, bindOptions) {
+      if (!next) sources.delete(kind)
+      else if (!bindOptions?.keep || !sources.has(kind)) sources.set(kind, next)
     },
+    isBound: (kind, source) => sources.get(kind) === source,
     unbind(kind, source) {
       if (sources.get(kind) !== source) return false
       sources.delete(kind)
