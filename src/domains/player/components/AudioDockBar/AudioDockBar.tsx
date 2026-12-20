@@ -30,7 +30,10 @@ import { openQueue } from '@player/components/QueueDrawer/open-queue'
 import { toggleFullscreen } from '@player/components/MediaShell/browser'
 import { AudioDockBarView } from './AudioDockBarView'
 import { useSettingsAside } from '@player/services/settings-aside'
-import { useMusicMode } from '@player/components/music-mode-toggle'
+import {
+  useIsMusicBusy,
+  useMusicMode,
+} from '@player/components/music-mode-toggle'
 import { useMusicBar } from './use-music-bar'
 
 /** Frame notice when playback failed. */
@@ -49,6 +52,7 @@ export function AudioDockBar() {
   const upcoming = usePlayerStore((state) => selectUpcomingUids(state).length)
   const music = useMusicBar()
   const mode = useMusicMode()
+  const isBusy = useIsMusicBusy()
   const isSettingsOpen = useSettingsAside((state) => state.isOpen)
   if (!item) return null
 
@@ -57,6 +61,7 @@ export function AudioDockBar() {
       title={item.title}
       artist={item.subtitle}
       status={status}
+      isBusy={isBusy}
       position={position}
       duration={duration}
       positionLabel={formatClock(position)}

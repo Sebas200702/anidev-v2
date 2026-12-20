@@ -33,6 +33,8 @@ export interface TouchControlsProps {
    * trailer poster): no tap surface, scrim or transport over it.
    */
   hasOwnCenter?: boolean
+  /** Music is buffering or switching: the play button shows a ring. */
+  isBusy?: boolean
   canPrevious?: boolean
   canNext?: boolean
   onPrevious?: () => void

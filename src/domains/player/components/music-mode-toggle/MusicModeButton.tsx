@@ -8,6 +8,7 @@
  * shows a spinner while a switch loads but stays clickable to switch back.
  */
 import { QUIET_CLASS } from '@player/components/TicketMenu'
+import { TOUCH_BUTTON } from '@player/components/TouchControls/styles'
 import { IconLoader2, IconMovie } from '@tabler/icons-react'
 
 /** Props of {@link MusicModeButton}. */
@@ -16,21 +17,30 @@ export interface MusicModeButtonProps {
   hasVideo: boolean
   isSwitching: boolean
   onToggle: () => void
-  /** `bar` marks pressed with the colour; `underline` adds the fullscreen bar's rule. */
-  variant?: 'bar' | 'underline'
+  /**
+   * `bar` marks pressed with the colour; `underline` adds the fullscreen bar's
+   * rule; `touch` is the 48 px button of the touch fullscreen controls.
+   */
+  variant?: 'bar' | 'underline' | 'touch'
 }
 
-const PRESSED: Record<'bar' | 'underline', string> = {
+type Variant = NonNullable<MusicModeButtonProps['variant']>
+
+const PRESSED: Record<Variant, string> = {
   bar: 'aria-pressed:text-brand-300',
+  touch: `${TOUCH_BUTTON} aria-pressed:text-brand-300`,
   underline:
     'data-[on=true]:border-b-brand-300 data-[on=true]:text-brand-300 border-b-2 border-transparent',
 }
 
 const ICON = { className: 'size-5', strokeWidth: 1.75, 'aria-hidden': true }
+const TOUCH_ICON = { ...ICON, className: 'size-6' }
 
 /** Switches between the audio and the video of the song. */
 export function MusicModeButton(props: Readonly<MusicModeButtonProps>) {
   const isDisabled = !props.hasVideo && !props.isVideo
+  const variant = props.variant ?? 'bar'
+  const icon = variant === 'touch' ? TOUCH_ICON : ICON
   const label = props.isVideo ? 'Switch to audio' : 'Switch to video'
   return (
     <button
@@ -41,16 +51,20 @@ export function MusicModeButton(props: Readonly<MusicModeButtonProps>) {
       data-on={props.isVideo}
       disabled={isDisabled}
       title={isDisabled ? 'No video for this song' : label}
-      className={`${QUIET_CLASS} ${PRESSED[props.variant ?? 'bar']}`}
+      className={
+        variant === 'touch'
+          ? PRESSED.touch
+          : `${QUIET_CLASS} ${PRESSED[variant]}`
+      }
       onClick={props.onToggle}
     >
       {props.isSwitching ? (
         <IconLoader2
-          {...ICON}
-          className="size-5 animate-spin motion-reduce:animate-none"
+          {...icon}
+          className={`${icon.className} animate-spin motion-reduce:animate-none`}
         />
       ) : (
-        <IconMovie {...ICON} />
+        <IconMovie {...icon} />
       )}
     </button>
   )

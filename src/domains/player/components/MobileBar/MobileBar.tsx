@@ -7,6 +7,7 @@
  * floating card takes over). Swipe down closes the player, swipe up opens the
  * item's page.
  */
+import { useIsMusicBusy } from '@player/components/music-mode-toggle'
 import { useMusicSession } from '@player/engines/audio/session'
 import { playerStore } from '@player/stores/use-player-store/store'
 import { dispatch } from '@player/commands'
@@ -46,6 +47,7 @@ export function MobileBar() {
   const status = usePlaybackStatus()
   const position = usePlaybackPosition()
   const duration = usePlaybackDuration()
+  const isBusy = useIsMusicBusy()
   const isVideoMode = useMusicSession((state) => state.mode === 'video')
   const start = useRef<{ x: number; y: number }>(undefined)
   const lyricLine = useLyricLine(
@@ -94,6 +96,7 @@ export function MobileBar() {
       thumb={getThumb(item, isVideoMode)}
       variant={variant}
       status={status}
+      isBusy={isBusy && item.kind === 'music'}
       progress={getProgress(position, duration, isReader)}
       onToggle={playbackControls.toggle}
       onPrevious={() => stepPage(-1)}

@@ -8,7 +8,10 @@
  * play, previous, next, volume, the time │ lyrics, audio/video, queue, the settings gear,
  * cast and exit — the docked bar's order. Hidden by the container after 3 s without movement.
  */
-import { MusicModeButton } from '@player/components/music-mode-toggle'
+import {
+  MusicModeButton,
+  PlayPauseGlyph,
+} from '@player/components/music-mode-toggle'
 import { QUIET_CLASS } from '@player/components/TicketMenu'
 import { SettingsGear } from '@player/components/ControlBar'
 import { Timeline } from '@player/components/Timeline'
@@ -51,14 +54,15 @@ export function MusicFullscreenBarView(
           <button
             type="button"
             aria-label={isPlaying ? 'Pause' : 'Play'}
+            aria-busy={props.isBusy || undefined}
             className={QUIET_CLASS}
             onClick={props.onToggle}
           >
-            {isPlaying ? (
-              <IconPlayerPauseFilled {...ICON} />
-            ) : (
-              <IconPlayerPlayFilled {...ICON} />
-            )}
+            <PlayPauseGlyph
+              isPlaying={isPlaying}
+              isBusy={props.isBusy}
+              className="size-5"
+            />
           </button>
           <button
             type="button"

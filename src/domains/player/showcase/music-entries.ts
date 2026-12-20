@@ -51,6 +51,7 @@ export const musicShowcaseEntries: readonly ShowcaseEntry[] = [
       booleanControl('isVideo', 'Video shown'),
       booleanControl('hasVideo', 'Has video'),
       booleanControl('isSwitching', 'Switching'),
+      booleanControl('isBusy', 'Buffering'),
       booleanControl('isHidden', 'Idle (hidden)'),
       numberControl('position', 'Position (s)'),
       numberControl('duration', 'Duration (s)'),

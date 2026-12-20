@@ -72,6 +72,7 @@ export const playerShowcaseEntries: readonly ShowcaseEntry[] = [
       textControl('subtitle', 'Artist'),
       textControl('lyricLine', 'Lyric line'),
       statusControl,
+      booleanControl('isBusy', 'Buffering'),
       numberControl('progress', 'Progress (0-1)'),
       numberControl('width', 'Width (px, 240-560)'),
     ],
@@ -99,6 +100,7 @@ export const playerShowcaseEntries: readonly ShowcaseEntry[] = [
       isVideo: false,
       hasVideo: true,
       isSwitching: false,
+      isBusy: false,
     },
     controls: [
       textControl('title', 'Title'),
@@ -108,6 +110,7 @@ export const playerShowcaseEntries: readonly ShowcaseEntry[] = [
       booleanControl('isVideo', 'Video shown'),
       booleanControl('hasVideo', 'Has video'),
       booleanControl('isSwitching', 'Switching'),
+      booleanControl('isBusy', 'Buffering'),
       textControl('artist', 'Artist'),
       statusControl,
       numberControl('position', 'Position (s)'),

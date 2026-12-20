@@ -27,6 +27,8 @@ export interface MobileBarViewProps {
   /** `reader` swaps play/pause for page controls (manga). Defaults to `media`. */
   variant?: MiniVariant
   status: PlaybackStatus
+  /** Music buffers or switches: play/pause shows a ring. */
+  isBusy?: boolean
   /** 0-1. */
   progress: number
   onToggle: () => void

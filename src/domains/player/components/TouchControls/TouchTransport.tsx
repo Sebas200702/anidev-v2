@@ -6,6 +6,7 @@
  * Play is the primary button of the frame (as the docked center play), at
  * 72px; ±10 s sit next to it and previous / next on the outside.
  */
+import { BusyGlyph } from '@player/components/music-mode-toggle/BusyGlyph'
 import {
   IconPlayerPauseFilled,
   IconPlayerPlayFilled,
@@ -27,7 +28,13 @@ const SKIP_ICON = { className: 'size-6', 'aria-hidden': true } as const
 
 type Props = Pick<
   TouchControlsProps,
-  'status' | 'canPrevious' | 'canNext' | 'onPrevious' | 'onNext' | 'onToggle'
+  | 'status'
+  | 'isBusy'
+  | 'canPrevious'
+  | 'canNext'
+  | 'onPrevious'
+  | 'onNext'
+  | 'onToggle'
 > & { onSeekBy: (seconds: number) => void }
 
 export function TouchTransport(props: Readonly<Props>) {
@@ -57,10 +64,15 @@ export function TouchTransport(props: Readonly<Props>) {
       <button
         type="button"
         aria-label={isPlaying ? 'Pause' : 'Play'}
+        aria-busy={props.isBusy || undefined}
         className="button-primary size-18 shrink-0 touch-manipulation p-0! active:translate-x-0.5 active:translate-y-0.5 active:shadow-none"
         onClick={props.onToggle}
       >
-        <Glyph aria-hidden="true" className="size-9" />
+        {props.isBusy ? (
+          <BusyGlyph className="size-9" />
+        ) : (
+          <Glyph aria-hidden="true" className="size-9" />
+        )}
       </button>
       <button
         type="button"

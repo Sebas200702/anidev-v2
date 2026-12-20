@@ -27,6 +27,8 @@ export interface AudioDockBarViewProps {
   title: string
   artist?: string
   status: PlaybackStatus
+  /** The music buffers or a mode switch loads: the hero shows a ring. */
+  isBusy?: boolean
   position: number
   duration: number
   positionLabel: string
@@ -74,7 +76,13 @@ export function AudioDockBarView(props: Readonly<AudioDockBarViewProps>) {
   return (
     <ControlBar
       dataName="audio-dock-bar"
-      hero={<HeroButton status={props.status} onToggle={props.onToggle} />}
+      hero={
+        <HeroButton
+          status={props.status}
+          isBusy={props.isBusy}
+          onToggle={props.onToggle}
+        />
+      }
       position={props.positionLabel}
       duration={props.durationLabel}
       timeline={

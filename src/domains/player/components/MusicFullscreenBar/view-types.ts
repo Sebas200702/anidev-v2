@@ -14,6 +14,8 @@ export interface MusicFullscreenBarViewProps {
   positionLabel: string
   durationLabel: string
   isMuted: boolean
+  /** The music buffers or a mode switch loads: the play button shows a ring. */
+  isBusy?: boolean
   /** Volume, 0-1. */
   volume?: number
   /** The lyrics layer is on. */
