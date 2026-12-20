@@ -47,7 +47,7 @@ const room = {
   createdAt: new Date(0),
   passwordHash: 'h',
 }
-const open = { blocked: false, retryAfter: 0 }
+const open = { blocked: false, retryAfter: 0, attempts: 1 }
 
 beforeEach(() => {
   for (const group of [mocks.member, mocks.throttle]) {
@@ -66,6 +66,7 @@ describe('join throttle on password rooms', () => {
     mocks.throttle.registerAttempt.mockResolvedValue({
       blocked: true,
       retryAfter: 600,
+      attempts: 6,
     })
 
     await expect(
@@ -75,7 +76,12 @@ describe('join throttle on password rooms', () => {
     expect(mocks.member.join).not.toHaveBeenCalled()
   })
 
-  it('429s every non-member while the room itself is locked', async () => {
+  it('429s a user who already failed while the room itself is locked', async () => {
+    mocks.throttle.registerAttempt.mockResolvedValue({
+      blocked: false,
+      retryAfter: 0,
+      attempts: 2,
+    })
     mocks.throttle.checkRoom.mockResolvedValue({
       blocked: true,
       retryAfter: 90,
@@ -85,6 +91,18 @@ describe('join throttle on password rooms', () => {
       partyRoomService.join('u', CODE, 'whatever-pass')
     ).rejects.toMatchObject({ code: 'RATE_LIMITED', retryAfterSeconds: 90 })
     expect(mocks.verify).not.toHaveBeenCalled()
+  })
+
+  it('lets a user with no earlier failure join even while the room cap is hit', async () => {
+    mocks.throttle.checkRoom.mockResolvedValue({
+      blocked: true,
+      retryAfter: 90,
+    })
+    mocks.verify.mockResolvedValue(true)
+
+    const result = await partyRoomService.join('fresh', CODE, 'right-pass')
+
+    expect(result.role).toBe('listener')
   })
 
   it('counts a wrong password against the room and stays a 403', async () => {

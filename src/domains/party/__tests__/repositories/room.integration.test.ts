@@ -207,6 +207,38 @@ describe.skipIf(!enabled)('party room repository (integration)', () => {
     ).resolves.toMatchObject({ name: 'D' })
   })
 
+  it('counts hosted rooms: handing a room over frees the owner slot', async () => {
+    const rooms = []
+    for (const name of ['H1', 'H2', 'H3']) {
+      rooms.push(
+        await roomRepository.create({
+          ownerId: OWNER,
+          name,
+          accessType: 'public',
+        })
+      )
+    }
+    const { rows } = await pool.query(
+      `SELECT id FROM party_room WHERE code = $1`,
+      [rooms[0]?.code]
+    )
+    const roomId = rows[0].id as number
+    await pool.query(
+      `INSERT INTO party_member (room_id, user_id, role) VALUES ($1, $2, 'listener')`,
+      [roomId, OTHER]
+    )
+    const { memberRepository } = await import('@party/repositories/member')
+    await memberRepository.leave(roomId, OWNER)
+
+    await expect(
+      roomRepository.create({
+        ownerId: OWNER,
+        name: 'H4',
+        accessType: 'public',
+      })
+    ).resolves.toMatchObject({ name: 'H4' })
+  })
+
   it('returns undefined for an unknown code', async () => {
     expect(await roomRepository.findPublicByCode('NOPE2345')).toBeUndefined()
     expect(

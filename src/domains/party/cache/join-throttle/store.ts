@@ -7,7 +7,7 @@
  * atomically *before* the password is checked so parallel guesses cannot all
  * slip under the cap, and cleared on success) and one for the whole room
  * (`recordRoomFailure`, wrong guesses only) that bounds guessing from many
- * accounts. Redis errors fail open, like the auth credential throttle.
+ * accounts. The room cap never blocks a user with no earlier failure. Redis errors fail open, like the auth credential throttle.
  */
 import { redis } from '@lib/cache/client'
 import { logger } from '@utils/logger-util'
@@ -20,6 +20,11 @@ import {
 export interface JoinThrottleResult {
   blocked: boolean
   retryAfter: number
+}
+
+export interface JoinAttemptResult extends JoinThrottleResult {
+  /** Attempts since the user's last success, this one included. */
+  attempts: number
 }
 
 const OPEN: JoinThrottleResult = { blocked: false, retryAfter: 0 }
@@ -66,13 +71,15 @@ export const joinThrottle = {
   async registerAttempt(
     code: string,
     userId: string
-  ): Promise<JoinThrottleResult> {
+  ): Promise<JoinAttemptResult> {
     try {
       const [count, ttl] = await increment(userKey(code, userId))
-      if (count <= JOIN_MAX_FAILURES_PER_USER) return OPEN
-      return { blocked: true, retryAfter: ttl > 0 ? ttl : 1 }
+      if (count <= JOIN_MAX_FAILURES_PER_USER) {
+        return { ...OPEN, attempts: count }
+      }
+      return { blocked: true, retryAfter: ttl > 0 ? ttl : 1, attempts: count }
     } catch (error) {
-      return failOpen(error)
+      return { ...failOpen(error), attempts: 1 }
     }
   },
 

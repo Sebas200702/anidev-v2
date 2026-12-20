@@ -4,7 +4,8 @@
  * @module domains/party/services/room/join-guard
  * @remarks
  * Members re-joining never reach the password (or the throttle). For everybody
- * else a locked room or an exhausted per-user budget answers `429` before the
+ * else an exhausted per-user budget, or a locked room for a user who already failed,
+ * answers `429` before the
  * password is verified; a wrong password is `403` and counts against both
  * budgets; the right one clears the user's counter.
  */
@@ -26,10 +27,14 @@ export const assertCanJoin = async (
   if (!partyRoomPolicies.requiresPassword(room)) return
   if (await memberRepository.findRole(room.id, userId)) return
 
-  const locked = await joinThrottle.checkRoom(room.code)
-  if (locked.blocked) throw new RateLimitedError(locked.retryAfter)
   const attempt = await joinThrottle.registerAttempt(room.code, userId)
   if (attempt.blocked) throw new RateLimitedError(attempt.retryAfter)
+  // The room-wide cap only applies to users who already failed, so spraying
+  // wrong guesses can never lock out someone's first, correct attempt.
+  if (attempt.attempts > 1) {
+    const locked = await joinThrottle.checkRoom(room.code)
+    if (locked.blocked) throw new RateLimitedError(locked.retryAfter)
+  }
 
   const isValid =
     !!password &&

@@ -28,16 +28,18 @@ describe('joinThrottle', () => {
     expect(await joinThrottle.registerAttempt('C', 'u')).toEqual({
       blocked: false,
       retryAfter: 0,
+      attempts: 5,
     })
     expect(await joinThrottle.registerAttempt('C', 'u')).toEqual({
       blocked: true,
       retryAfter: 700,
+      attempts: 6,
     })
     expect(redis.eval.mock.calls[0]?.[2]).toBe('party:join-fail:user:C:u')
   })
 
-  it('locks the room after 30 failures and reports the remaining ttl', async () => {
-    redis.get.mockResolvedValueOnce('29').mockResolvedValueOnce('30')
+  it('locks the room after 300 failures and reports the remaining ttl', async () => {
+    redis.get.mockResolvedValueOnce('299').mockResolvedValueOnce('300')
     redis.ttl.mockResolvedValue(420)
 
     expect((await joinThrottle.checkRoom('C')).blocked).toBe(false)

@@ -35,18 +35,21 @@ become the room's only host.
 #### Scenario: Guessing a room password
 
 - **WHEN** a non-member sends more than 5 attempts for one room within 15
-  minutes (a correct password clears the counter), or a room has collected 30
+  minutes (a correct password clears the counter), or a room has collected 300
   wrong guesses from anybody within 15 minutes
-- **THEN** further joins of that user (or of every non-member, for the room-wide
-  cap) answer `429 RATE_LIMITED` with `Retry-After` until the window expires
-- **AND** existing members re-entering are never throttled
+- **THEN** further joins of that user (or, for the room-wide cap, of every user
+  who already failed once) answer `429 RATE_LIMITED` with `Retry-After` until
+  the window expires
+- **AND** a user with no earlier failure is never blocked by the room-wide cap,
+  and existing members re-entering are never throttled
 
 #### Scenario: Too many rooms
 
-- **WHEN** a user who already owns 3 active rooms creates another
+- **WHEN** a user who currently hosts 3 active rooms creates another
 - **THEN** the response is `409 PARTY_ROOM_LIMIT_EXCEEDED` and no room is created
-- **AND** the cap holds under parallel creates (enforced under a per-owner
-  advisory lock); closing a room frees a slot
+- **AND** the cap holds under parallel creates (enforced under a per-user
+  advisory lock); closing a room, or leaving it so the host role passes to
+  someone else, frees a slot
 
 #### Scenario: Re-entering
 

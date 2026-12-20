@@ -30,7 +30,7 @@ export const roomRepository = {
    * Creates a room and makes its owner the host, atomically.
    *
    * @remarks
-   * At most {@link MAX_ACTIVE_ROOMS_PER_USER} active rooms per owner, enforced
+   * At most {@link MAX_ACTIVE_ROOMS_PER_USER} active rooms hosted per user, enforced
    * under a per-owner advisory lock (`409 PARTY_ROOM_LIMIT_EXCEEDED`).
    * A code collision is resolved by retrying with a fresh code
    * (`ON CONFLICT DO NOTHING`), not by catching a driver error.
@@ -48,9 +48,14 @@ export const roomRepository = {
           )
           const [owned] = await tx
             .select({ total: count() })
-            .from(partyRoom)
+            .from(partyMember)
+            .innerJoin(partyRoom, eq(partyRoom.id, partyMember.roomId))
             .where(
-              and(eq(partyRoom.ownerId, ownerId), eq(partyRoom.isActive, true))
+              and(
+                eq(partyMember.userId, ownerId),
+                eq(partyMember.role, 'host'),
+                eq(partyRoom.isActive, true)
+              )
             )
           if ((owned?.total ?? 0) >= MAX_ACTIVE_ROOMS_PER_USER) {
             return undefined
