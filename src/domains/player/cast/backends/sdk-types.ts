@@ -33,7 +33,8 @@ interface CastSessionLike {
 interface CastContextLike {
   setOptions(options: Record<string, unknown>): void
   getCurrentSession(): CastSessionLike | null
-  requestSession(): Promise<string | undefined>
+  /** Resolves once connected; rejects with an error code (`cancel`...). */
+  requestSession(): Promise<unknown>
   addEventListener(
     type: string,
     listener: Listener<{ castState?: string }>

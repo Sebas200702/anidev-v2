@@ -36,17 +36,19 @@ describe('Google Cast backend', () => {
   it('loads nothing while watching: availability is unknown on Chromium, none elsewhere', () => {
     const loadSdk = vi.fn()
     const h = hooks()
-    createGoogleCastBackend({ loadSdk, isSupported: () => true }).watch(
-      target,
-      h
-    )
+    createGoogleCastBackend({
+      loadSdk,
+      isSupported: () => true,
+      origin: () => 'https://anidev.app',
+    }).watch(target, h)
     expect(h.onAvailability).toHaveBeenCalledWith('unknown')
     expect(loadSdk).not.toHaveBeenCalled()
     const other = hooks()
-    createGoogleCastBackend({ loadSdk, isSupported: () => false }).watch(
-      target,
-      other
-    )
+    createGoogleCastBackend({
+      loadSdk,
+      isSupported: () => false,
+      origin: () => 'https://anidev.app',
+    }).watch(target, other)
     expect(other.onAvailability).toHaveBeenCalledWith('no')
   })
 
@@ -98,6 +100,7 @@ describe('Google Cast backend', () => {
     expect(await backendOf(sdk).start(target, h)).toBeUndefined()
     expect(h.onDisconnected).toHaveBeenCalled()
     expect(h.onConnected).not.toHaveBeenCalled()
+    expect(h.onAvailability).not.toHaveBeenCalledWith('no')
   })
 
   it('reports availability from the device scan', async () => {
@@ -198,10 +201,12 @@ describe('Google Cast control', () => {
     expect(sdk.endSession).not.toHaveBeenCalled()
   })
 
-  it('hands playback back at the start position when the receiver fails', async () => {
+  it('flags a failed receiver without ending the session or the episode', async () => {
     const { sdk, control, seen } = await idleWhileStarting('ERROR')
+    expect(seen).toContain('error')
     expect(seen).not.toContain('ended')
-    expect(sdk.endSession).toHaveBeenCalledWith(true)
+    expect(sdk.endSession).not.toHaveBeenCalled()
+    expect(control.getSnapshot().hasFailed).toBe(true)
     // The target started at 30 s; the failed receiver reports 0.
     expect(control.getSnapshot().position).toBe(30)
   })

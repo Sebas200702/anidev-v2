@@ -59,6 +59,11 @@ export const reduceCast = (state: CastState, event: CastEvent): CastState => {
       }
     case 'disconnected':
       return { ...state, session: undefined }
+    case 'playback-failed': {
+      const { session } = state
+      if (!session || Boolean(session.hasError) === event.value) return state
+      return { ...state, session: { ...session, hasError: event.value } }
+    }
     case 'reset':
       return state.session ? state : INITIAL_CAST_STATE
   }
@@ -87,6 +92,7 @@ export const castLabel = (state: CastState): string | undefined => {
   const { session } = state
   if (!session) return undefined
   const device = session.device ?? 'your TV'
+  if (session.hasError) return 'The TV could not play this video'
   return session.status === 'connected'
     ? `Playing on ${device}`
     : `Connecting to ${device}…`

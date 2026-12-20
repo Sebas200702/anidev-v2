@@ -5,11 +5,16 @@
  */
 import type { CastTarget, MediaKind } from '@player/types'
 import type { StoreApi } from 'zustand/vanilla'
-import type { CastBackend, CastControl, CastState } from '@player/cast/types'
+import type {
+  CastBackend,
+  CastChange,
+  CastControl,
+  CastState,
+} from '@player/cast/types'
 
 /** What the controller tells the engine decorator. */
 export type CastControllerEvent =
-  | { type: 'time' | 'status' | 'ended' }
+  | { type: CastChange }
   /** A page-driven session began and the receiver holds the media. */
   | { type: 'start' }
   /** A page-driven session ended, where the receiver stopped. */

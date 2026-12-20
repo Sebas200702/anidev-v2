@@ -7,6 +7,7 @@ import type {
   BackendHooks,
   CastBackend,
   CastBackendId,
+  CastChange,
   CastControl,
   RemoteSnapshot,
 } from '@player/cast/types'
@@ -38,7 +39,7 @@ export const fakeBackend = (
 
 /** A page-driven control with a mutable snapshot. */
 export const fakeControl = (snapshot: Partial<RemoteSnapshot> = {}) => {
-  const listeners = new Set<(change: 'time' | 'status' | 'ended') => void>()
+  const listeners = new Set<(change: CastChange) => void>()
   const current: RemoteSnapshot = {
     position: 0,
     duration: 1400,
@@ -63,7 +64,7 @@ export const fakeControl = (snapshot: Partial<RemoteSnapshot> = {}) => {
   return {
     control,
     current,
-    emit: (change: 'time' | 'status' | 'ended') =>
+    emit: (change: CastChange) =>
       listeners.forEach((listener) => {
         listener(change)
       }),

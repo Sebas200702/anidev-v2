@@ -3,13 +3,15 @@
  *
  * @module domains/player/cast/backends/google-session
  */
-import type { CastControl, RemoteSnapshot } from '@player/cast/types'
+import type {
+  CastChange,
+  CastControl,
+  RemoteSnapshot,
+} from '@player/cast/types'
 import type { CastTextTrack } from '@player/types'
 import { toLoadRequest } from './google-request'
 import { activeIdsOf } from './google-tracks'
 import type { CastGlobals, RemotePlayerLike } from './sdk-types'
-
-type Change = 'time' | 'status' | 'ended'
 
 const noop = () => undefined
 
@@ -20,12 +22,18 @@ const END_TOLERANCE = 2
 const IDLE_FINISHED = 'FINISHED'
 const IDLE_ERROR = 'ERROR'
 
-const snapshotOf = (player: RemotePlayerLike): RemoteSnapshot => ({
+const isPlayingNow = (player: RemotePlayerLike) =>
+  player.playerState === 'PLAYING' || player.playerState === 'BUFFERING'
+
+const snapshotOf = (
+  player: RemotePlayerLike,
+  hasFailed = false
+): RemoteSnapshot => ({
   position: player.currentTime,
   duration: player.duration,
-  isPlaying:
-    player.playerState === 'PLAYING' || player.playerState === 'BUFFERING',
+  isPlaying: isPlayingNow(player),
   hasEnded: false,
+  hasFailed,
 })
 
 /** Controls the current Cast session as a page-driven remote. */
@@ -33,10 +41,12 @@ export const createGoogleControl = (globals: CastGlobals): CastControl => {
   const { framework } = globals.cast
   const player = new framework.RemotePlayer()
   const controller = new framework.RemotePlayerController(player)
-  const listeners = new Set<(change: Change) => void>()
+  const listeners = new Set<(change: CastChange) => void>()
   const session = () => framework.CastContext.getInstance().getCurrentSession()
   let last = snapshotOf(player)
   let sawPlaying = false
+  /** The receiver could not play the media; cleared when it plays again. */
+  let hasFailed = false
   /**
    * Last position the receiver reached (or the load's start): an idle or
    * failed receiver reports 0, and handing back 0 would restart the episode.
@@ -44,7 +54,7 @@ export const createGoogleControl = (globals: CastGlobals): CastControl => {
   let anchor = 0
   /** Subtitle tracks of the loaded media; ids are positions in this list. */
   let textTracks: CastTextTrack[] | undefined
-  const notify = (change: Change) => {
+  const notify = (change: CastChange) => {
     for (const listener of listeners) listener(change)
   }
   // An idle receiver is not a finished one: it also idles while replacing
@@ -53,10 +63,11 @@ export const createGoogleControl = (globals: CastGlobals): CastControl => {
   const onIdle = () => {
     const reason = session()?.getMediaSession()?.idleReason
     if (reason === IDLE_ERROR) {
-      // Give playback back to the page where it was instead of jumping to
-      // the end: closing the session makes the controller release it.
+      // Surface the failure; the viewer decides whether to stop casting. It
+      // is never the end of the episode.
+      hasFailed = true
       sawPlaying = false
-      session()?.endSession(true)
+      notify('error')
       return
     }
     const hasDuration = last.duration > 0
@@ -67,7 +78,8 @@ export const createGoogleControl = (globals: CastGlobals): CastControl => {
     }
   }
   const onChange = () => {
-    const next = snapshotOf(player)
+    if (isPlayingNow(player)) hasFailed = false
+    const next = snapshotOf(player, hasFailed)
     sawPlaying ||= next.isPlaying
     if (next.position > 0) anchor = next.position
     if (next.position !== last.position) notify('time')
@@ -94,7 +106,7 @@ export const createGoogleControl = (globals: CastGlobals): CastControl => {
       controller.setVolumeLevel()
     },
     getSnapshot() {
-      const snapshot = snapshotOf(player)
+      const snapshot = snapshotOf(player, hasFailed)
       return snapshot.position > 0
         ? snapshot
         : { ...snapshot, position: anchor }
@@ -105,6 +117,7 @@ export const createGoogleControl = (globals: CastGlobals): CastControl => {
     },
     async load(media) {
       sawPlaying = false
+      hasFailed = false
       anchor = media.startAt
       textTracks = media.textTracks
       const error = await session()?.loadMedia(toLoadRequest(globals, media))

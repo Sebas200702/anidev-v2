@@ -17,6 +17,8 @@ interface CastSessionState {
   status: 'connecting' | 'connected'
   /** Friendly name of the TV, when the backend reports one. */
   device?: string
+  /** The receiver could not play the media it was given. */
+  hasError?: boolean
 }
 
 /** Everything the availability machine tracks. */
@@ -34,6 +36,8 @@ export type CastEvent =
   | { type: 'connecting'; backend: CastBackendId }
   | { type: 'connected'; backend: CastBackendId; device?: string }
   | { type: 'disconnected' }
+  /** The receiver failed (`true`) or recovered (`false`) playing the media. */
+  | { type: 'playback-failed'; value: boolean }
   /** No castable media (other engine, nothing playing). */
   | { type: 'reset' }
 
@@ -43,7 +47,12 @@ export interface RemoteSnapshot {
   duration: number
   isPlaying: boolean
   hasEnded: boolean
+  /** The receiver went idle because it could not play the media. */
+  hasFailed?: boolean
 }
+
+/** What a page-driven control reports; `error` is a receiver failure. */
+export type CastChange = 'time' | 'status' | 'ended' | 'error'
 
 /** Commands and state of a session the page drives (Google Cast). */
 export interface CastControl {
@@ -52,8 +61,8 @@ export interface CastControl {
   seek(seconds: number): void
   setVolume(volume: number): void
   getSnapshot(): RemoteSnapshot
-  /** Notifies time, status and end changes of the receiver. */
-  subscribe(listener: (change: 'time' | 'status' | 'ended') => void): () => void
+  /** Notifies time, status, end and error changes of the receiver. */
+  subscribe(listener: (change: CastChange) => void): () => void
   /** Plays other media in the same session (the queue advanced). */
   load(media: ReceiverMedia): Promise<void>
   /** Shows the subtitle track of `language` on the receiver (`null`: none). */

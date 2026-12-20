@@ -12,7 +12,8 @@ const constructing = (instance: object) =>
     return instance
   })
 
-export const fakeSdk = (requestResult: string | undefined = undefined) => {
+/** @param rejection - Code the SDK rejects `requestSession` with (picker dismissed) */
+export const fakeSdk = (rejection: string | undefined = undefined) => {
   const loadMedia = vi.fn().mockResolvedValue(undefined)
   const endSession = vi.fn()
   const mediaSession = {
@@ -44,7 +45,9 @@ export const fakeSdk = (requestResult: string | undefined = undefined) => {
   const context = {
     setOptions: vi.fn(),
     getCurrentSession: () => session,
-    requestSession: vi.fn().mockResolvedValue(requestResult),
+    requestSession: vi.fn(() =>
+      rejection ? Promise.reject(rejection) : Promise.resolve()
+    ),
     addEventListener: (_t: string, l: (e: { castState?: string }) => void) =>
       stateListeners.push(l),
     removeEventListener: vi.fn(),

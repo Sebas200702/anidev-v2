@@ -74,9 +74,15 @@ export const createCastController = (
       releaseControl()
     },
   })
+  const syncFailure = () =>
+    send({ type: 'playback-failed', value: !!control?.getSnapshot().hasFailed })
   const adopt = (next: CastControl) => {
     control = next
-    stopControl = next.subscribe((change) => emit({ type: change }))
+    stopControl = next.subscribe((change) => {
+      syncFailure()
+      emit({ type: change })
+    })
+    syncFailure()
     emit({ type: 'start' })
   }
 
