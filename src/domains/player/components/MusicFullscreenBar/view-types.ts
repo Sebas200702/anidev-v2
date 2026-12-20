@@ -25,6 +25,8 @@ export interface MusicFullscreenBarViewProps {
   /** Markers drawn over the timeline. */
   timelineOverlay?: ReactNode
   cast?: ReactNode
+  /** Touch screens: mode toggle and cast in a top strip, off the crowded row. */
+  touchActions?: ReactNode
   /** Tracks in the queue; shows the queue ticket with `onQueue`. */
   queueCount?: number
   isQueueOpen?: boolean

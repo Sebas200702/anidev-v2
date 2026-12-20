@@ -127,12 +127,13 @@ export function MusicFullscreenBar({ target }: MusicFullscreenBarProps) {
       isVideo={mode.isVideo}
       hasVideo={mode.hasVideo}
       isSwitching={mode.isSwitching}
-      onToggleMode={mode.onToggle}
+      onToggleMode={isTouch ? undefined : mode.onToggle}
+      touchActions={isTouch ? <TouchMusicActions /> : undefined}
       isHidden={
         isIdle && status === 'playing' && !isQueueOpen && !isSettingsOpen
       }
       queueCount={upcoming + 1}
-      cast={<CastButton />}
+      cast={isTouch ? undefined : <CastButton />}
       onVolume={setVolume}
       onToggleLyrics={() => lyricsPrefsStore.getState().toggleVisible()}
     />,

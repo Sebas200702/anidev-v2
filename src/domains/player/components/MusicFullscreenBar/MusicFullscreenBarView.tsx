@@ -38,6 +38,16 @@ export function MusicFullscreenBarView(
   const isPlaying = props.status === 'playing'
   return (
     <>
+      {props.touchActions ? (
+        <div
+          data-player-region
+          data-music-touch-actions
+          data-hidden={props.isHidden}
+          className="pointer-events-auto absolute top-0 right-0 z-10 flex items-center gap-1 p-2 transition-opacity duration-150 data-[hidden=true]:pointer-events-none data-[hidden=true]:opacity-0 motion-reduce:transition-none"
+        >
+          {props.touchActions}
+        </div>
+      ) : null}
       <div
         data-player-region
         data-music-fullscreen-bar

@@ -2,7 +2,9 @@
  * Spinner over the music video while it loads, stalls or switches.
  *
  * @module domains/player/components/MusicVideoSurface/MusicBufferingOverlay
- * @remarks Same ring as the episode stall; it never takes clicks.
+ * @remarks Same ring as the episode stall, on a dim disc so it reads over a
+ * bright frame; it never takes clicks. It stays because the bar fades out while
+ * playing, so it is the only cue then.
  */
 import { LoadingSpinner } from '@player/components/MediaShell/LoadingSpinner'
 import type { MusicSession } from '@player/engines/audio/session'
@@ -24,7 +26,9 @@ export function MusicBufferingOverlay({
       aria-label="Loading"
       className="pointer-events-none absolute inset-0 z-10 grid place-items-center"
     >
-      <LoadingSpinner />
+      <span className="bg-shade/60 grid size-20 place-items-center rounded-full max-sm:size-16">
+        <LoadingSpinner />
+      </span>
     </div>
   )
 }

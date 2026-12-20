@@ -7,8 +7,7 @@
  * whichever one the viewer chose: the stale element's wait is cut as soon as
  * the choice is made, and its source is dropped when the other one took over.
  */
-import type { LoadWait } from './fallback'
-import { waitForLoad } from './fallback'
+import { type LoadWait, waitForLoad } from './fallback'
 import { unloadElement } from './helpers'
 import { waitUntilReady } from './ready'
 
