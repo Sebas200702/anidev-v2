@@ -82,7 +82,7 @@ export const playerShowcaseEntries: readonly ShowcaseEntry[] = [
     title: 'AudioDockBar',
     owner: 'player',
     summary:
-      'Docked music bar on the shared ControlBar: hero play, mono times, timeline, meta line with the settings summary, and the song icons (previous, next, volume, lyrics, queue) before the gear.',
+      'Docked music bar on the shared ControlBar: hero play, mono times, timeline, meta line with the settings summary, and the song icons (previous, next, volume, lyrics, audio/video, queue) before the gear.',
     component: AudioDockBarShowcase,
     fixture: {
       title: musicItemFixture.title,
@@ -96,12 +96,18 @@ export const playerShowcaseEntries: readonly ShowcaseEntry[] = [
       queueCount: 4,
       isLyricsVisible: true,
       isMuted: false,
+      isVideo: false,
+      hasVideo: true,
+      isSwitching: false,
     },
     controls: [
       textControl('title', 'Title'),
       textControl('summary', 'Summary'),
       textControl('detail', 'Notice'),
       booleanControl('isLyricsVisible', 'Lyrics on'),
+      booleanControl('isVideo', 'Video shown'),
+      booleanControl('hasVideo', 'Has video'),
+      booleanControl('isSwitching', 'Switching'),
       textControl('artist', 'Artist'),
       statusControl,
       numberControl('position', 'Position (s)'),

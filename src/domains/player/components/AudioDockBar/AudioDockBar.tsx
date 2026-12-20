@@ -30,6 +30,7 @@ import { openQueue } from '@player/components/QueueDrawer/open-queue'
 import { toggleFullscreen } from '@player/components/MediaShell/browser'
 import { AudioDockBarView } from './AudioDockBarView'
 import { useSettingsAside } from '@player/services/settings-aside'
+import { useMusicMode } from '@player/components/music-mode-toggle'
 import { useMusicBar } from './use-music-bar'
 
 /** Frame notice when playback failed. */
@@ -47,6 +48,7 @@ export function AudioDockBar() {
   const volume = usePlayerStore((state) => state.prefs.volume)
   const upcoming = usePlayerStore((state) => selectUpcomingUids(state).length)
   const music = useMusicBar()
+  const mode = useMusicMode()
   const isSettingsOpen = useSettingsAside((state) => state.isOpen)
   if (!item) return null
 
@@ -64,8 +66,12 @@ export function AudioDockBar() {
       isLyricsVisible={music.isLyricsVisible}
       onToggleLyrics={music.onToggleLyrics}
       isSettingsOpen={isSettingsOpen}
+      isVideo={mode.isVideo}
+      hasVideo={mode.hasVideo}
+      isSwitching={mode.isSwitching}
+      onToggleMode={mode.onToggle}
       onFullscreen={() =>
-        isMobileViewport() ? openKaraoke() : toggleFullscreen()
+        isMobileViewport() && !mode.isVideo ? openKaraoke() : toggleFullscreen()
       }
       queueCount={upcoming + 1}
       isMuted={isMuted}

@@ -37,5 +37,10 @@ export interface MusicFullscreenBarViewProps {
   onToggleMute: () => void
   onVolume: (volume: number) => void
   onToggleLyrics: () => void
+  /** Audio/video toggle; hidden without it. */
+  onToggleMode?: () => void
+  isVideo?: boolean
+  hasVideo?: boolean
+  isSwitching?: boolean
   onExit: () => void
 }

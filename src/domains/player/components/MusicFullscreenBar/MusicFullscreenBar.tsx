@@ -14,6 +14,7 @@ import { CastButton } from '@player/components/CastButton'
 import { FullscreenQueuePanel } from '@player/components/EpisodeFullscreenBar/FullscreenQueuePanel'
 import { QueueColumn } from '@player/components/QueueColumn'
 import { TouchControls, useIsTouch } from '@player/components/TouchControls'
+import { useMusicMode } from '@player/components/music-mode-toggle'
 import { useMusicSession } from '@player/engines/audio/session'
 import { toggleFullscreen } from '@player/components/MediaShell/browser'
 import { dispatch } from '@player/commands'
@@ -74,6 +75,7 @@ export function MusicFullscreenBar({ target }: MusicFullscreenBarProps) {
   const isIdle = useControlsIdle()
   const isTouch = useIsTouch()
   const isVideo = useMusicSession((state) => state.mode === 'video')
+  const mode = useMusicMode()
   const isSettingsOpen = useSettingsAside((state) => state.isOpen)
   if (item?.kind !== 'music') return null
   const isTouchVideo = isTouch && isVideo
@@ -116,6 +118,10 @@ export function MusicFullscreenBar({ target }: MusicFullscreenBarProps) {
       durationLabel={formatDuration(duration)}
       volume={volume}
       isLyricsVisible={isLyricsVisible}
+      isVideo={mode.isVideo}
+      hasVideo={mode.hasVideo}
+      isSwitching={mode.isSwitching}
+      onToggleMode={mode.onToggle}
       isHidden={
         isIdle && status === 'playing' && !isQueueOpen && !isSettingsOpen
       }

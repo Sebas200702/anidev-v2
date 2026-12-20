@@ -5,10 +5,10 @@
  * @remarks
  * The fullscreen variant of the docked music bar (same overlay pattern as the
  * episode bar, music.html FIG. 03 and 05): timeline over a bottom scrim, then
- * play, previous, next, volume, the time │ lyrics, queue, the settings gear,
- * cast and exit — the docked bar's order. Audio or video is picked in the
- * settings aside. Hidden by the container after 3 s without movement.
+ * play, previous, next, volume, the time │ lyrics, audio/video, queue, the settings gear,
+ * cast and exit — the docked bar's order. Hidden by the container after 3 s without movement.
  */
+import { MusicModeButton } from '@player/components/music-mode-toggle'
 import { QUIET_CLASS } from '@player/components/TicketMenu'
 import { SettingsGear } from '@player/components/ControlBar'
 import { Timeline } from '@player/components/Timeline'
@@ -102,6 +102,15 @@ export function MusicFullscreenBarView(
           >
             <IconMicrophone2 {...ICON} />
           </button>
+          {props.onToggleMode ? (
+            <MusicModeButton
+              variant="underline"
+              isVideo={props.isVideo ?? false}
+              hasVideo={props.hasVideo ?? true}
+              isSwitching={props.isSwitching ?? false}
+              onToggle={props.onToggleMode}
+            />
+          ) : null}
           {props.onQueue ? (
             <FullscreenQueueTicket
               count={props.queueCount ?? 0}
