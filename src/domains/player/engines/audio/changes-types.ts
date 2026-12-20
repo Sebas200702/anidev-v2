@@ -10,6 +10,8 @@ import type { MusicSelection } from './types'
 /** What the changes need from the engine. */
 export interface MusicChangesDeps {
   graph: AudioGraph
+  /** Aborts when the engine is destroyed: its changes then write nothing. */
+  signal?: AbortSignal
   getItem: () => MusicItem | undefined
   getRate: () => number
   getActive: () => HTMLMediaElement

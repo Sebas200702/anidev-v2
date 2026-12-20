@@ -31,7 +31,9 @@ export const createWarmGate = (
   let wanted: 'audio' | 'video' | undefined
   let unsubscribe: (() => void) | undefined
   const apply = () => {
-    if (wanted && wanted !== changes.getMode())
+    // A switch still loading counts too: `change` cancels it when `wanted`
+    // is the mode the engine plays now.
+    if (wanted && (wanted !== changes.getMode() || changes.isSwitching()))
       void changes.change({ mode: wanted })
   }
   const dispose = () => {

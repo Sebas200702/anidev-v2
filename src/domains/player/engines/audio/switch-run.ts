@@ -13,7 +13,7 @@ import {
 } from '@player/utils/music-source'
 import { VIDEO_LOAD_TIMEOUT_MS } from './constants'
 import { undoFailedChange } from './change-recovery'
-import type { MusicChangesDeps } from './changes-types'
+import type { MusicChanges, MusicChangesDeps } from './changes-types'
 import { createLoadGuard } from './failure'
 import { unloadElement } from './helpers'
 import type { createPendingChange } from './pending'
@@ -31,11 +31,7 @@ export interface SwitchEnv {
   source: SourceRows
   getSelection(): MusicSelection
   setSelection(selection: MusicSelection): void
-  reportFailure(
-    signal: AbortSignal,
-    mode: 'audio' | 'video',
-    url: string
-  ): Promise<void>
+  reportFailure: MusicChanges['reportFailure']
 }
 
 /** Puts the elements back after a failed switch; says why it failed. */
@@ -52,7 +48,7 @@ const recover = async (
   const { from, to, previous, mine, noVideo } = run
   const wantsPlay = env.pending.wantsPlay()
   await undoFailedChange(mine.signal, from, to, previous, wantsPlay)
-  if (mine.signal.aborted) return undefined
+  if (mine.signal.aborted || env.deps.signal?.aborted) return undefined
   // The old element was paused for the switch: give it its sound back.
   if (from !== to && wantsPlay)
     await env.deps
@@ -99,7 +95,11 @@ export const runSwitch = async (
   if (from !== to) from.pause()
   const noVideo = new AbortController()
   const guard = createLoadGuard(
-    AbortSignal.any([mine.signal, noVideo.signal]),
+    AbortSignal.any([
+      mine.signal,
+      noVideo.signal,
+      ...(env.deps.signal ? [env.deps.signal] : []),
+    ]),
     VIDEO_LOAD_TIMEOUT_MS
   )
   if (target.mode === 'video')

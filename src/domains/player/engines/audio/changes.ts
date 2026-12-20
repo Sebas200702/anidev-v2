@@ -79,6 +79,7 @@ export const createMusicChanges = (deps: MusicChangesDeps): MusicChanges => {
       const target = { ...selection, ...next }
       if (isSameSelection(target, selection)) {
         const wasRunning = pending.isRunning()
+        inflight = undefined
         pending.cancel()
         deps.freeze(false)
         if (wasRunning && pending.wantsPlay())

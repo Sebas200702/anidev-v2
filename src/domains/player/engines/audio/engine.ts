@@ -27,7 +27,6 @@ import type { AudioEngineDeps } from './engine-deps'
 import type { MusicEngine } from './types'
 
 export type { AudioEngineDeps } from './engine-deps'
-
 /** Creates a music engine; nothing is allocated until `load`/`play`. */
 export const createAudioEngine = (deps: AudioEngineDeps = {}): MusicEngine => {
   const hub = createEventHub((isBuffering) => changes.setBuffering(isBuffering))
@@ -42,12 +41,12 @@ export const createAudioEngine = (deps: AudioEngineDeps = {}): MusicEngine => {
   })
   const picture = createPictureFade(elements)
   const preloader = createPreloader(deps.createAudio)
-  let [volume, rate, isLoading] = [1, 1, false]
+  let [volume, rate, isLoading, loads] = [1, 1, false, 0]
   let item: MusicItem | undefined
   const life = new AbortController() // aborted by `destroy`
-
   const changes = createEngineChanges({
     graph,
+    signal: life.signal,
     elements,
     loudness,
     hub,
@@ -69,6 +68,7 @@ export const createAudioEngine = (deps: AudioEngineDeps = {}): MusicEngine => {
     async load(target: MusicItem, options: EngineLoadOptions) {
       const signal = AbortSignal.any([options.signal, life.signal])
       item = target
+      const mine = (loads += 1)
       isLoading = true
       hub.cancelRecovery()
       const { mode } = changes.begin(target)
@@ -94,8 +94,8 @@ export const createAudioEngine = (deps: AudioEngineDeps = {}): MusicEngine => {
       try {
         await ready
       } finally {
-        isLoading = false
-        if (!signal.aborted) changes.setBuffering(false)
+        if (mine === loads) isLoading = false
+        if (mine === loads && !life.signal.aborted) changes.setBuffering(false)
       }
       if (options.startAt) elements.getActive().currentTime = options.startAt
       hub.emit({ type: 'ready' })
@@ -116,7 +116,7 @@ export const createAudioEngine = (deps: AudioEngineDeps = {}): MusicEngine => {
     getSnapshot: () =>
       readSnapshot(elements.getActive(), isLoading || changes.isSwitching()),
     subscribe: hub.subscribe,
-    preload: async (next: MusicItem) => preloader.load(next, changes.getMode()),
+    preload: async (next) => preloader.load(next, changes.getMode()),
     fadeTo(target, durationMs) {
       volume = target
       graph.rampTo(target, durationMs / 1000)
