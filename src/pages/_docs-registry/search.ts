@@ -15,7 +15,7 @@ export const searchEndpoints = [
       'Search a catalog by text. Closest matches first, then the most popular.',
     request: catalogSearchRequestSchema,
     descriptions: {
-      q: 'Search text. Characters and staff need at least 2 characters.',
+      q: 'Search text. Every type needs at least 3 characters.',
       type: 'Catalog to search.',
       page: 'Page number.',
       limit: 'Page size.',

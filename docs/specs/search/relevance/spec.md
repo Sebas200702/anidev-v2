@@ -87,8 +87,8 @@ card shapes, same ordering) and `total` its total. The catalogs run
 server-side at most four at a time (each holds a page and a count query), so
 one request never takes more than 8 of the 10 pooled connections. A catalog
 that fails SHALL come back as `{ list: [], total: 0, error: true }` instead of
-failing the response; such an answer is not cached. `characters` and `staff`
-are empty (not errors) below their 2-character minimum. The answer is cached
+failing the response; such an answer is not cached. Every catalog
+returns an empty list (not an error) below the 3-character minimum. The answer is cached
 under `search:all:v1` for the catalog-search TTL. The quick-search All tab
 makes this one request instead of one per catalog.
 

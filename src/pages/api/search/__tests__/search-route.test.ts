@@ -82,9 +82,19 @@ describe('GET /api/search', () => {
     '?q=x&page=0',
     '?q=x&type=characters',
     '?q=x&type=staff',
+    '?q=a',
+    '?q=na',
+    '?q=%00',
+    '?q=a%00bc',
   ])('rejects invalid input %s', async (qs) => {
     const response = await call(qs)
     expect(response.status).toBe(400)
     expect(search).not.toHaveBeenCalled()
+  })
+
+  it('still searches a query of the minimum length', async () => {
+    const response = await call('?q=abc')
+    expect(response.status).toBe(200)
+    expect(search).toHaveBeenCalledWith(expect.objectContaining({ q: 'abc' }))
   })
 })

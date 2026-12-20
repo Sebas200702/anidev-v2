@@ -35,10 +35,8 @@ import { buildTopResultView } from '@search/components/search-top-result'
 import { SEARCH_PAGE_SIZE, SEARCH_TYPE_LABELS } from '@search/constants'
 import { countFilterOptions, searchFacetsService } from '@search/services/search-facets'
 import type { FilterVocabulary } from '@search/components/search-filters'
-import {
-  recordSearchExecution,
-  searchPageService,
-} from '@search/services/search-page'
+import { recordSearchExecution, searchPageService } from '@search/services/search-page'
+import { isPastLastSearchPage, isSearchQueryTooShort } from '@search/utils/search-page-guards'
 import { getSearchIndexing } from '@search/policies/search-indexing'
 import {
   buildSearchPath,
@@ -71,11 +69,13 @@ if (state && Astro.url.pathname.replace(/\/+$/, '') !== canonicalPath) {
 }
 
 const userId = Astro.locals.user?.id
-let hasInfraError = false
-let landing, all, catalog
+const isTooShort = isSearchQueryTooShort(state?.q) // below the minimum no catalog is queried
+let hasInfraError = false, landing, all, catalog
 let vocabulary: FilterVocabulary = { genres: [], demographics: [] }
 try {
-  if (!state) landing = await searchPageService.loadLanding(userId)
+  // Too short: no query runs, but an unknown facet is still a 404.
+  if (isTooShort) { if (state && state.type !== 'all' && !(await searchPageService.hasKnownFacets({ ...state, type: state.type }))) return Astro.rewrite('/404') }
+  else if (!state) landing = await searchPageService.loadLanding(userId)
   else if (state.type === 'all') all = await searchPageService.loadAll(state.q ?? '')
   else {
     // Vocabularies do not depend on the results: load them alongside.
@@ -86,6 +86,8 @@ try {
     vocabularyRequest?.catch(() => undefined)
     catalog = await searchPageService.loadCatalog({ ...state, type: state.type })
     if (!catalog.ok) return Astro.rewrite('/404')
+    // Past the last page is a real 404 (the total is known before render).
+    if (isPastLastSearchPage(state.page, catalog.result.total, SEARCH_PAGE_SIZE)) return Astro.rewrite('/404')
     if (vocabularyRequest) {
       const [genres, demographics, counts] = await vocabularyRequest
       vocabulary = { genres, demographics, counts }
@@ -99,8 +101,8 @@ try {
 const result = catalog?.ok ? catalog.result : undefined
 const total = result?.total ?? all?.groups.reduce((sum, { total }) => sum + total, 0) ?? 0
 const labels = catalog?.ok ? catalog.labels : {}
-const runs = state && !hasInfraError ? await recordSearchExecution({ state, total, userId }) : 0
-const indexing = !state ? { shouldIndex: true } : hasInfraError ? { shouldIndex: false } : getSearchIndexing({ state, total, runs })
+const runs = state && !hasInfraError && !isTooShort ? await recordSearchExecution({ state, total, userId }) : 0
+const indexing = !state ? { shouldIndex: true } : hasInfraError || isTooShort ? { shouldIndex: false } : getSearchIndexing({ state, total, runs })
 if (hasInfraError) Astro.response.status = 503
 
 const { canList, tabCounts, chips, pageCount, meta, eyebrow, summary, prevUrl, nextUrl } =
@@ -126,6 +128,7 @@ const topView = featured && buildTopResultView(featured, state?.type === 'all' ?
               {result && total > 0 && <SearchToolbar state={state} total={total} pageSize={SEARCH_PAGE_SIZE} canToggleView={canList} />}
               <SearchChips state={state} labels={labels} />
               {topView && <div class="max-md:hidden"><SearchTopResult view={topView} /></div>}
+              {isTooShort && <SearchEmpty state={state} filterCount={0} />}
               {all && <SearchAllSections q={state.q ?? ''} groups={all.groups} />}
               {result && (total === 0 ? (
                 <SearchEmpty state={state} filterCount={chips.length} />

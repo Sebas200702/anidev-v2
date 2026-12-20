@@ -45,5 +45,19 @@ export const queryBoolean = () =>
       : value
   }, z.boolean().optional())
 
+/**
+ * Trimmed query-string text without control characters (NUL and friends,
+ * which Postgres rejects), at least `min` and at most `max` characters.
+ */
+export const queryText = (min: number, max: number) =>
+  z
+    .string()
+    .trim()
+    .min(min)
+    .max(max)
+    .refine((value) => !/\p{Cc}/u.test(value), {
+      message: 'Must not contain control characters',
+    })
+
 /** Positive integer id that fits a Postgres `integer` column. */
 export const int32IdSchema = z.coerce.number().int().positive().max(INT32_MAX)
