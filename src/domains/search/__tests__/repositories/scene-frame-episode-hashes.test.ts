@@ -51,3 +51,28 @@ describe('sceneFrameLabRepository.listEpisodeHashes', () => {
     ])
   })
 })
+
+describe('sceneFrameLabRepository.findIndexedEpisode', () => {
+  it('returns the entry when the episode has rows', async () => {
+    execute.mockResolvedValueOnce({ rows: [{ title: 'Gintama' }] })
+    expect(await sceneFrameLabRepository.findIndexedEpisode(38000, 5)).toEqual({
+      animeId: 38000,
+      title: 'Gintama',
+      episodes: [5],
+    })
+  })
+
+  it('returns null when there are no rows', async () => {
+    execute.mockResolvedValueOnce({ rows: [] })
+    expect(
+      await sceneFrameLabRepository.findIndexedEpisode(999999, 1)
+    ).toBeNull()
+  })
+
+  it('wraps database failures as InfraError', async () => {
+    execute.mockRejectedValueOnce(new Error('down'))
+    await expect(
+      sceneFrameLabRepository.findIndexedEpisode(1, 1)
+    ).rejects.toBeInstanceOf(InfraError)
+  })
+})

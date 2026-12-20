@@ -14,16 +14,21 @@ import Base from '@layouts/base-layout.astro'
 
 if (!import.meta.env.DEV) return new Response(null, { status: 404 })
 
-const entries = await sceneFrameLabRepository.listIndexedAnime(40)
+const listed = await sceneFrameLabRepository.listIndexedAnime(40)
 const [pickedId, pickedEpisode] = (Astro.url.searchParams.get('pick') ?? '')
   .split('-')
   .map(Number)
-const first = entries[0]
-const picked = entries.find(
+const inList = listed.some(
   (e) => e.animeId === pickedId && e.episodes.includes(pickedEpisode)
 )
-const malId = picked ? pickedId : (first?.animeId ?? 0)
-const episode = picked ? pickedEpisode : (first?.episodes[0] ?? 0)
+// A pick outside the list is valid when `scene_frame` has rows for it.
+const extra = inList
+  ? null
+  : await sceneFrameLabRepository.findIndexedEpisode(pickedId, pickedEpisode)
+const entries = extra ? [extra, ...listed] : listed
+const first = listed[0]
+const malId = inList || extra ? pickedId : (first?.animeId ?? 0)
+const episode = inList || extra ? pickedEpisode : (first?.episodes[0] ?? 0)
 ---
 
 <Base

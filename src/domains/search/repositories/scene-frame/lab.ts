@@ -58,6 +58,30 @@ export const sceneFrameLabRepository = {
   },
 
   /**
+   * The indexed episode `animeId`/`episode` (with the anime title), or `null`
+   * when `scene_frame` has no rows for it.
+   *
+   * @throws {InfraError} On database failure (operation `SCENE_FRAME_LAB_FIND`)
+   */
+  async findIndexedEpisode(
+    animeId: number,
+    episode: number
+  ): Promise<IndexedAnimeEntry | null> {
+    try {
+      const { rows } = await db.execute<{ title: string }>(sql`
+        SELECT a.title FROM anime a
+        WHERE a.mal_id = ${animeId}
+          AND EXISTS (SELECT 1 FROM scene_frame
+                      WHERE anime_id = ${animeId} AND episode = ${episode})`)
+      return rows[0]
+        ? { animeId, title: rows[0].title, episodes: [episode] }
+        : null
+    } catch (error) {
+      throw dbError('SCENE_FRAME_LAB_FIND', undefined, error)
+    }
+  },
+
+  /**
    * Every indexed frame of one episode ordered by time; hashes are unsigned
    * 16-digit lowercase hex.
    *
