@@ -25,6 +25,7 @@ import type {
   RemoteSnapshot,
 } from '@player/cast/types'
 import { defaultBackends } from './default-backends'
+import { observeControl } from './last-seen'
 import type {
   CastController,
   CastControllerEvent,
@@ -49,8 +50,7 @@ export const createCastController = (
   let watched: unknown
   let stopWatching: Array<() => void> = []
   let control: CastControl | undefined
-  let stopControl: (() => void) | undefined
-
+  let observed: ReturnType<typeof observeControl> | undefined
   const send = (event: CastEvent) =>
     store.setState((state) => reduceCast(state, event), true)
   const emit = (event: CastControllerEvent) => {
@@ -58,11 +58,11 @@ export const createCastController = (
   }
   const releaseControl = (final?: RemoteSnapshot) => {
     if (!control) return
-    const { position, isPlaying } = final ?? control.getSnapshot()
-    stopControl?.()
+    const last = final ?? observed?.get() ?? control.getSnapshot()
+    observed?.stop()
     control = undefined
-    stopControl = undefined
-    emit({ type: 'end', position, wasPlaying: isPlaying })
+    observed = undefined
+    emit({ type: 'end', position: last.position, wasPlaying: last.isPlaying })
   }
   const hooksFor = (id: CastBackendId): BackendHooks => ({
     onAvailability: (value) =>
@@ -78,7 +78,7 @@ export const createCastController = (
     send({ type: 'playback-failed', value: !!control?.getSnapshot().hasFailed })
   const adopt = (next: CastControl) => {
     control = next
-    stopControl = next.subscribe((change) => {
+    observed = observeControl(next, (change) => {
       syncFailure()
       emit({ type: change })
     })
@@ -119,10 +119,10 @@ export const createCastController = (
     },
     stop() {
       if (!control) return
-      const final = { ...control.getSnapshot() }
-      control.end()
+      const ending = control // release first: end() may disconnect at once
+      releaseControl({ ...ending.getSnapshot() })
+      ending.end()
       send({ type: 'disconnected' })
-      releaseControl(final)
     },
     async toggle() {
       if (control) return this.stop()
