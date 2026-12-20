@@ -24,6 +24,8 @@ export const FEATURE_ERROR_CODES = {
   PARTY_STALE_REVISION: 'PARTY_STALE_REVISION',
   PARTY_COMMAND_IN_PROGRESS: 'PARTY_COMMAND_IN_PROGRESS',
   PARTY_QUEUE_INVALID: 'PARTY_QUEUE_INVALID',
+  /** The user already owns the maximum of active party rooms — HTTP 409. */
+  PARTY_ROOM_LIMIT_EXCEEDED: 'PARTY_ROOM_LIMIT_EXCEEDED',
 
   /** Character referenced by anime join table does not exist — HTTP 400. */
   ANIME_CHARACTER_NOT_FOUND: 'ANIME_CHARACTER_NOT_FOUND',

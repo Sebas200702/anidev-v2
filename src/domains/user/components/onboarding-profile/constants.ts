@@ -11,6 +11,11 @@ export const PROFILE_FIELDS: readonly ProfileFieldName[] = [
 
 export const OLDEST_BIRTHDAY = '1900-01-01'
 
+export const BIRTHDAY_ERRORS = {
+  future: "Birthday can't be in the future.",
+  tooOld: `Enter a date after ${OLDEST_BIRTHDAY.slice(0, 4)}.`,
+} as const
+
 export const FIELD_ERRORS: Record<ProfileFieldName, string> = {
   name: 'Enter your name.',
   birthday: 'Enter your date of birth.',

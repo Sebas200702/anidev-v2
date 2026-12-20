@@ -15,6 +15,7 @@
  */
 import { z } from 'zod'
 import { PASSWORD_MAX_LENGTH } from '@auth/constants'
+import { emailField, personNameField } from '@shared/schemas/text-fields'
 
 // sessionResponseSchema is re-exported via the barrel at `@auth/schemas`.
 // Import it from there or from `@auth/schemas/session-schema` directly.
@@ -42,8 +43,8 @@ import { PASSWORD_MAX_LENGTH } from '@auth/constants'
  */
 export const loginSchema = z.object({
   body: z.object({
-    /** User email address; validated as RFC-style email string. */
-    email: z.email(),
+    /** User email address; RFC-style, at most 254 characters. */
+    email: emailField,
     /** Plain-text password; 8–128 characters (Better Auth's limits). */
     password: z.string().min(8).max(128),
   }),
@@ -74,12 +75,12 @@ export const loginSchema = z.object({
  */
 export const registerSchema = z.object({
   body: z.object({
-    /** Account email address; validated as RFC-style email string. */
-    email: z.email(),
+    /** Account email address; RFC-style, at most 254 characters. */
+    email: emailField,
     /** New password; `assertPasswordPolicy` also checks how strong it is. */
     password: z.string().max(PASSWORD_MAX_LENGTH),
-    /** Display name; required, at least one character. */
-    name: z.string().min(1),
+    /** Display name; 1-80 characters, no control characters (NUL). */
+    name: personNameField,
   }),
 })
 

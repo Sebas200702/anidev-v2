@@ -25,6 +25,7 @@
  */
 import { z } from 'zod'
 import { createApiResponseSchema } from '@shared/schemas/api-schema'
+import { pathIdField } from '@shared/schemas/text-fields'
 import {
   historySchema,
   preferencesSchema,
@@ -131,7 +132,7 @@ export const userProfileResponseSchema = createApiResponseSchema(
  */
 export const getUserProfileSchema = z.object({
   params: z.object({
-    userId: z.coerce.string(),
+    userId: pathIdField,
   }),
   query: z.object({}).optional().default({}),
   body: z.unknown().optional(),

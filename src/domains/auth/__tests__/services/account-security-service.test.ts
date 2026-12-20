@@ -194,3 +194,35 @@ describe('accountSecurityService.unlink', () => {
     await expect(service.unlink(headers, 'google')).rejects.toBe(boom)
   })
 })
+
+describe('accountSecurityService.changePassword guards', () => {
+  const fresh = sessionAt(new Date())
+
+  it('rejects a missing current password when the account has one', async () => {
+    api.listUserAccounts.mockResolvedValue([{ providerId: 'credential' }])
+    await expect(
+      service.changePassword(headers, fresh, {
+        newPassword: 'brand-new-pass-1',
+      })
+    ).rejects.toMatchObject({ code: 'PASSWORD_INCORRECT' })
+    expect(api.setPassword).not.toHaveBeenCalled()
+  })
+
+  it('rejects a new password equal to the current one', async () => {
+    await expect(
+      service.changePassword(headers, fresh, {
+        currentPassword: 'same-pass-12345',
+        newPassword: 'same-pass-12345',
+      })
+    ).rejects.toMatchObject({ code: 'VALIDATION_ERROR' })
+    expect(api.changePassword).not.toHaveBeenCalled()
+  })
+
+  it('still sets a first password on a social-only account', async () => {
+    api.listUserAccounts.mockResolvedValue([{ providerId: 'google' }])
+    await service.changePassword(headers, fresh, {
+      newPassword: 'brand-new-pass-1',
+    })
+    expect(api.setPassword).toHaveBeenCalled()
+  })
+})
