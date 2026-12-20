@@ -151,6 +151,21 @@ it('puts a rejection on its field', async () => {
   expect(getAlert()).toBe('')
 })
 
+it('keeps the rejection until the password is edited, even if a rating is pending', async () => {
+  stubFetch(
+    { status: 400, body: { code: 'PASSWORD_BREACHED' } },
+    { body: { data: { score: 4, isStrong: true } } }
+  )
+  render('register')
+  fillNew()
+  submit()
+  await wait(PAUSE_MS * 2)
+  expect(getFieldError('password')).not.toBe('')
+  expect(get('[data-field="password"]').dataset.state).toBe('error')
+  type(secret, `${PASSPHRASE}!`)
+  expect(getFieldError('password')).toBe('')
+})
+
 it('says when AniDev cannot be reached', async () => {
   vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('offline')))
   render('register')

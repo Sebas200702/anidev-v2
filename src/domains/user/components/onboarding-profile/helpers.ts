@@ -5,6 +5,7 @@
  */
 import { MAX_PROFILE_IMAGE_BYTES } from '@user/constants'
 import {
+  BIRTHDAY_ERRORS,
   FIELD_ERRORS,
   OLDEST_BIRTHDAY,
   PROFILE_FIELDS,
@@ -24,6 +25,16 @@ export const isAnswerValid = (
 ): boolean =>
   field === 'birthday' ? isRealBirthday(value, today) : value.trim() !== ''
 
+/** Message for an answer that cannot be saved; the specific birthday reason. */
+const getError = (
+  field: ProfileFieldName,
+  value: string,
+  today: string
+): string => {
+  if (field !== 'birthday' || value === '') return FIELD_ERRORS[field]
+  return value > today ? BIRTHDAY_ERRORS.future : BIRTHDAY_ERRORS.tooOld
+}
+
 /**
  * Checks the answers before they are sent.
  *
@@ -37,7 +48,7 @@ export const validateProfile = (
   Object.fromEntries(
     PROFILE_FIELDS.filter(
       (field) => !isAnswerValid(field, identity[field], today)
-    ).map((field) => [field, FIELD_ERRORS[field]])
+    ).map((field) => [field, getError(field, identity[field], today)])
   )
 
 /** Whether a chosen file is an image the server accepts. */
