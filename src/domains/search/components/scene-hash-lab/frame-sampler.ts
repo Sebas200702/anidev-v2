@@ -24,9 +24,15 @@ export const startSampler = (
       }
       video.requestVideoFrameCallback(tick)
     }
+    // A backward seek must not wait for the media to pass the old position.
+    const onSeeked = () => {
+      last = -Infinity
+    }
+    video.addEventListener('seeked', onSeeked)
     video.requestVideoFrameCallback(tick)
     return () => {
       stopped = true
+      video.removeEventListener('seeked', onSeeked)
     }
   }
 

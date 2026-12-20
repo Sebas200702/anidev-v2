@@ -13,6 +13,7 @@ import { renderDiagnostics, renderSummary } from './lab-view'
 import { attachFirst, loadHlsSources } from './playback-source'
 import { loadIndexed } from './indexed-frames'
 import { createProbe } from './lab-probe'
+import { installDevHook } from './lab-dev-hook'
 import type Hls from 'hls.js'
 import type { WorkerResponse } from './types'
 
@@ -145,6 +146,17 @@ export const mountSceneHashLab = (root: HTMLElement) => {
     },
     diagnostics,
     meta,
+  })
+  installDevHook({
+    root,
+    video,
+    results: () => ({
+      malId,
+      episode,
+      diagnostics: diagnostics(),
+      summary: summarize(state, maxDistance),
+      samples: state.matches,
+    }),
   })
   render()
 }
