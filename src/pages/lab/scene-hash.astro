@@ -1,0 +1,41 @@
+---
+/**
+ * Dev-only lab: can a viewer's browser reproduce the indexer's scene hashes?
+ *
+ * @module pages/lab/scene-hash
+ * @remarks
+ * S28 phase 1 measurement bench. Answers `404` outside `import.meta.env.DEV`
+ * and is `noindex`. Container: lists indexed episodes and passes the pick down.
+ */
+import { SceneHashLab } from '@search/components/scene-hash-lab'
+import { SCENE_MAX_DISTANCE } from '@search/services/image-search/scene-config'
+import { sceneFrameLabRepository } from '@search/repositories/scene-frame'
+import Base from '@layouts/base-layout.astro'
+
+if (!import.meta.env.DEV) return new Response(null, { status: 404 })
+
+const entries = await sceneFrameLabRepository.listIndexedAnime(40)
+const [pickedId, pickedEpisode] = (Astro.url.searchParams.get('pick') ?? '')
+  .split('-')
+  .map(Number)
+const first = entries[0]
+const malId = pickedId || first?.animeId || 0
+const episode = pickedEpisode || first?.episodes[0] || 0
+---
+
+<Base
+  title="Scene hash lab - AniDev"
+  description="Dev-only scene hash parity lab."
+  imageUrl=""
+  url={Astro.url.pathname}
+  noIndex
+>
+  <div class="flex flex-col gap-8 px-4 py-12 md:px-16 md:py-16">
+    <SceneHashLab
+      entries={entries}
+      malId={malId}
+      episode={episode}
+      maxDistance={SCENE_MAX_DISTANCE}
+    />
+  </div>
+</Base>

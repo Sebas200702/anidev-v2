@@ -25,3 +25,17 @@ export interface FindSceneFramesInput {
   /** Rows kept after the exact re-rank. */
   limit: number
 }
+
+/** Indexed hashes of one frame, unsigned 16-digit hex (JSON-safe). */
+export interface EpisodeFrameHashes {
+  ptsMs: number
+  phash: string
+  dhash: string
+}
+
+/** One indexed non-adult anime with its first indexed episodes (dev lab). */
+export interface IndexedAnimeEntry {
+  animeId: number
+  title: string
+  episodes: number[]
+}
