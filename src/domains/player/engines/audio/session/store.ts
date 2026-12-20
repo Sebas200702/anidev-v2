@@ -32,6 +32,8 @@ export interface MusicSession {
   /** Even out the level of tracks (measured on first play). */
   normalize: boolean
   isSwitching: boolean
+  /** The audible element waits for data (first load, stall, seek). */
+  isBuffering: boolean
   /** Mode being loaded: the tickets show it as picked while it loads. */
   pendingMode?: 'audio' | 'video'
   notice?: MusicNotice
@@ -46,6 +48,7 @@ const createEmptyMusicSession = (): MusicSession => ({
   hasVideo: true,
   normalize: readPrefs().audio.normalize,
   isSwitching: false,
+  isBuffering: false,
 })
 
 /** Singleton session store. */

@@ -92,7 +92,8 @@ describe('music engine switch feedback', () => {
         mode: 'audio',
         hasVideo: true,
       })
-      expect(audio.pause).not.toHaveBeenCalled()
+      // Paused for the switch, then given back its sound.
+      expect(audio.paused).toBe(false)
     }
   )
 
@@ -110,7 +111,8 @@ describe('music engine switch feedback', () => {
       pendingMode: undefined,
       mode: 'audio',
     })
-    expect(audio.pause).not.toHaveBeenCalled()
+    // Paused for the switch, then given back its sound.
+    expect(audio.paused).toBe(false)
     expect(video.removeAttribute).toHaveBeenCalledWith('src')
   })
 

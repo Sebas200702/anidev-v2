@@ -19,6 +19,7 @@ import { getItemUrl, getStorage, readSnapshot } from './helpers'
 import { waitForLoad } from './fallback'
 import { createLoudnessTracker } from './loudness-tracker'
 import { createPictureFade } from './picture-fade'
+import { createPlaybackCommands } from './engine-playback'
 import { createPreloader } from './preloader'
 import { isActiveMusicControls, setMusicControls } from './session'
 import { createWarmGate } from './warm-gate'
@@ -29,9 +30,8 @@ export type { AudioEngineDeps } from './engine-deps'
 
 /** Creates a music engine; nothing is allocated until `load`/`play`. */
 export const createAudioEngine = (deps: AudioEngineDeps = {}): MusicEngine => {
-  const hub = createEventHub()
+  const hub = createEventHub((isBuffering) => changes.setBuffering(isBuffering))
   const elements = createMusicElements(deps, hub)
-  // A context given by a test is the engine's own; otherwise the page's.
   const chain = deps.createContext
     ? createAudioChain(deps.createContext)
     : sharedAudioChain
@@ -54,8 +54,15 @@ export const createAudioEngine = (deps: AudioEngineDeps = {}): MusicEngine => {
     getItem: () => item,
     getRate: () => rate,
   })
+  const playback = createPlaybackCommands({
+    elements,
+    graph,
+    loudness,
+    changes,
+    getVolume: () => volume,
+  })
   const showControls = () => setMusicControls(engine)
-  const warm = createWarmGate(changes, showControls, () => item)
+  const warm = createWarmGate(changes, showControls, () => isLoading)
   const engine: MusicEngine = {
     kind: 'music',
     capabilities: MUSIC_CAPABILITIES,
@@ -66,9 +73,9 @@ export const createAudioEngine = (deps: AudioEngineDeps = {}): MusicEngine => {
       hub.cancelRecovery()
       const { mode } = changes.begin(target)
       const element = elements.get(mode)
-      const previous = elements.getActive()
-      if (element !== previous) previous.pause()
+      if (element !== elements.getActive()) elements.getActive().pause()
       elements.activate(element)
+      changes.setBuffering(true)
       picture.sync()
       element.src = getItemUrl(target, mode)
       element.playbackRate = rate
@@ -88,23 +95,14 @@ export const createAudioEngine = (deps: AudioEngineDeps = {}): MusicEngine => {
         await ready
       } finally {
         isLoading = false
+        if (!signal.aborted) changes.setBuffering(false)
       }
       if (options.startAt) elements.getActive().currentTime = options.startAt
       hub.emit({ type: 'ready' })
     },
     hold: warm.hold,
     publish: warm.publish,
-    async play() {
-      const active = elements.getActive()
-      await graph.connect(active)
-      graph.setGain(volume)
-      await active.play()
-      loudness.attach(active)
-    },
-    pause: () => elements.getActive().pause(),
-    seek(seconds) {
-      elements.getActive().currentTime = seconds
-    },
+    ...playback,
     setVolume(value) {
       volume = value
       picture.onVolume(value)
@@ -115,9 +113,10 @@ export const createAudioEngine = (deps: AudioEngineDeps = {}): MusicEngine => {
       rate = value
       elements.getActive().playbackRate = value
     },
-    getSnapshot: () => readSnapshot(elements.getActive(), isLoading),
+    getSnapshot: () =>
+      readSnapshot(elements.getActive(), isLoading || changes.isSwitching()),
     subscribe: hub.subscribe,
-    preload: async (next: MusicItem) => preloader.load(next),
+    preload: async (next: MusicItem) => preloader.load(next, changes.getMode()),
     fadeTo(target, durationMs) {
       volume = target
       graph.rampTo(target, durationMs / 1000)
@@ -137,6 +136,7 @@ export const createAudioEngine = (deps: AudioEngineDeps = {}): MusicEngine => {
     },
     destroy() {
       life.abort()
+      warm.dispose()
       elements.release()
       preloader.release()
       loudness.stop()

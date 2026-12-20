@@ -57,7 +57,8 @@ describe('audio to video switch retry', () => {
     expect(await switching).toBe(false)
     // Three attempts plus the cleanup that empties the failed element.
     expect(video.load).toHaveBeenCalledTimes(4)
-    expect(audio.pause).not.toHaveBeenCalled()
+    // Paused for the switch, then given back its sound.
+    expect(audio.paused).toBe(false)
     expect(musicSessionStore.getState().notice).toBe('video-failed')
   })
 

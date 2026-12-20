@@ -92,7 +92,7 @@ describe('transferPlayback', () => {
 })
 
 describe('superseded change', () => {
-  it('does not persist the mode of a change a newer one replaced', async () => {
+  it('keeps the mode chosen even when a newer change replaced its load', async () => {
     const store = new Map<string, string>()
     vi.stubGlobal('localStorage', {
       getItem: (key: string) => store.get(key) ?? null,
@@ -106,11 +106,9 @@ describe('superseded change', () => {
     await rig.loadItem(musicItem)
     await rig.engine.play()
     const first = rig.engine.setMode('video')
-    makeReady(rig.video)
-    await vi.waitFor(() => expect(rig.video.play).toHaveBeenCalled())
     void rig.engine.setVersion(2)
     expect(await first).toBe(false)
-    expect(readMusicPrefs().mode).toBe('audio')
+    expect(readMusicPrefs().mode).toBe('video')
     vi.unstubAllGlobals()
   })
 })

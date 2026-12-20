@@ -4,15 +4,12 @@
  * @module domains/player/engines/audio/changes
  * @remarks Keeps the viewer's choices for the playing track, loads its options
  * from `/sources`, mirrors both into the session and runs each change through
- * `transferPlayback`. A failed change keeps playback as it was.
+ * `transferPlayback`. The audible element pauses when a switch starts; a
+ * failed change gives playback back as it was. The viewer's mode is stored
+ * when chosen, so a change that never finishes cannot revert it.
  */
-import {
-  buildMusicSourceUrl,
-  getResolutionOptions,
-} from '@player/utils/music-source'
-import { VIDEO_LOAD_TIMEOUT_MS } from './constants'
-import { undoFailedChange } from './change-recovery'
-import { createLoadGuard, reportFailure } from './failure'
+import { getResolutionOptions } from '@player/utils/music-source'
+import { reportFailure } from './failure'
 import { createPendingChange, isSameSelection } from './pending'
 import type { MusicChanges, MusicChangesDeps } from './changes-types'
 import {
@@ -23,7 +20,7 @@ import {
 } from './session'
 import { createSessionSink } from './session-sink'
 import { createSourceRows } from './source-rows'
-import { transferPlayback } from './transfer'
+import { runSwitch, type SwitchEnv } from './switch-run'
 import type { MusicSelection } from './types'
 
 export type { MusicChanges, MusicChangesDeps } from './changes-types'
@@ -31,9 +28,22 @@ export type { MusicChanges, MusicChangesDeps } from './changes-types'
 /** Creates the change handler of one engine. */
 export const createMusicChanges = (deps: MusicChangesDeps): MusicChanges => {
   let selection: MusicSelection = { mode: 'audio' }
-  const pending = createPendingChange(deps)
+  let inflight: { target: MusicSelection; result: Promise<boolean> } | undefined
   const sink = createSessionSink()
+  const pending = createPendingChange({ ...deps, patch: sink.patch })
   const source = createSourceRows(sink.patch)
+  const env: SwitchEnv = {
+    deps,
+    pending,
+    sink,
+    source,
+    getSelection: () => selection,
+    setSelection: (next) => {
+      selection = next
+    },
+    reportFailure: (signal, mode, url) =>
+      changes.reportFailure(signal, mode, url),
+  }
 
   const changes: MusicChanges = {
     begin(item) {
@@ -48,6 +58,10 @@ export const createMusicChanges = (deps: MusicChangesDeps): MusicChanges => {
       source.load(item, () => selection.version)
       return selection
     },
+    getMode: () => selection.mode,
+    setBuffering: (isBuffering) => sink.patch({ isBuffering }),
+    isSwitching: pending.isRunning,
+    setWantsPlay: pending.setWantsPlay,
     fallBackToAudio() {
       selection = { ...selection, mode: 'audio', resolution: undefined }
       sink.patch({ mode: 'audio', resolution: undefined })
@@ -56,75 +70,33 @@ export const createMusicChanges = (deps: MusicChangesDeps): MusicChanges => {
     publish: sink.publish,
     reportFailure: (signal, mode, url) =>
       reportFailure(signal, mode, url, sink.patch),
-    async change(next) {
+    change(next) {
       const item = deps.getItem()
-      if (!item) return false
+      if (!item) return Promise.resolve(false)
+      // Stored at the click: later tracks follow it even if this change fails
+      // or a newer one aborts it.
+      if (next.mode) writeMusicPrefs({ mode: next.mode })
       const target = { ...selection, ...next }
       if (isSameSelection(target, selection)) {
+        const wasRunning = pending.isRunning()
         pending.cancel()
-        return true
-      }
-      const url = buildMusicSourceUrl({
-        musicId: item.payload.musicId,
-        ...target,
-      })
-      const from = deps.getActive()
-      const to = deps.getElement(target.mode)
-      const mine = pending.begin(to)
-      const previous = { url: from.src, position: from.currentTime }
-      const before = selection
-      const wasPlaying = !from.paused
-      patchMusicSession({
-        isSwitching: true,
-        notice: undefined,
-        pendingMode: target.mode,
-      })
-      deps.freeze(true)
-      deps.onSwitching(true)
-      const guard = createLoadGuard(mine.signal, VIDEO_LOAD_TIMEOUT_MS)
-      let hasFailed = false
-      try {
-        await transferPlayback({
-          from,
-          to,
-          url,
-          graph: deps.graph,
-          rate: deps.getRate(),
-          signal: guard.signal,
-          retry: target.mode === 'video',
-          onSwap: () => {
-            selection = target
-            deps.swap(to)
-          },
-          onRevert: () => {
-            selection = before
-            deps.swap(from)
-          },
-        })
-        patchMusicSession({
-          ...target,
-          resolutions: getResolutionOptions(source.rows, target.version),
-        })
-        // A newer change took over while this one finished: it owns the rest.
-        if (mine.signal.aborted) return false
-        writeMusicPrefs({ mode: target.mode })
-        deps.onChange()
-        return true
-      } catch {
-        await undoFailedChange(mine.signal, from, to, previous, wasPlaying)
-        hasFailed = !mine.signal.aborted
-        return false
-      } finally {
-        guard.dispose()
         deps.freeze(false)
-        if (pending.isCurrent(mine)) {
-          patchMusicSession({ isSwitching: false, pendingMode: undefined })
-          deps.onSwitching(false)
-        }
-        // After the loader is gone: the probe may take a while on a slow link.
-        if (hasFailed)
-          await changes.reportFailure(mine.signal, target.mode, url)
+        if (wasRunning && pending.wantsPlay())
+          void deps
+            .getActive()
+            .play()
+            .catch(() => {})
+        return Promise.resolve(true)
       }
+      if (inflight && isSameSelection(target, inflight.target))
+        return inflight.result
+      const result = runSwitch(env, item, target)
+      const slot = { target, result }
+      inflight = slot
+      void result.finally(() => {
+        if (inflight === slot) inflight = undefined
+      })
+      return result
     },
     changeVersion(version) {
       const kept = selection.resolution

@@ -18,7 +18,8 @@ import {
 export const maybePreload = (ctx: CoordinatorContext, item: MediaItem) => {
   const { engine, store, registry } = ctx
   if (!engine) return
-  const { queue } = store.getState()
+  const { queue, playback } = store.getState()
+  if (playback.isSwitching) return
   const nextUid = getNextUid(queue)
   const upcoming = nextUid === undefined ? undefined : queue.items[nextUid]
   if (!upcoming || nextUid === ctx.preloadedUid) return
@@ -70,6 +71,7 @@ export const maybeCrossfade = (ctx: CoordinatorContext, item: MediaItem) => {
     nextUid === ctx.crossfadeUid ||
     ctx.extras.blocksOverlap() ||
     playback.status !== 'playing' ||
+    playback.isSwitching ||
     !canAdvanceByItself(item, prefs)
   )
     return

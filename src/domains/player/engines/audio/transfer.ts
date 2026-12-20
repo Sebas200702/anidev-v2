@@ -4,9 +4,10 @@
  *
  * @module domains/player/engines/audio/transfer
  * @remarks
- * Audio and video are two elements: the new one loads and seeks while the old
- * one keeps playing, starts only after `canplay`, and the two channels
- * crossfade for 150 ms. A version or resolution change keeps the same
+ * Audio and video are two elements: the new one loads and seeks, starts only
+ * after `canplay` and, when the old one still plays, the two channels
+ * crossfade for 150 ms. The music engine pauses the old one when the switch
+ * starts, so the new one then starts alone at the same position. A version or resolution change keeps the same
  * element, so it reloads in place and resumes at the same second.
  */
 import { MODE_CROSSFADE_MS } from './constants'
@@ -24,6 +25,11 @@ export interface TransferOptions {
   signal: AbortSignal
   /** Reloads after a transient element error (a video behind a flaky proxy). */
   retry?: boolean
+  /**
+   * Whether `to` should play once it takes over; asked after the load, so a
+   * pause made meanwhile counts. Defaults to whether `from` was playing.
+   */
+  wantsPlay?: () => boolean
   /** Called once `to` is ready, right before it takes over. */
   onSwap: () => void
   /** Called when the hand-over fails after `onSwap`: `from` is active again. */
@@ -49,16 +55,18 @@ export const transferPlayback = async ({
   rate,
   signal,
   retry,
+  wantsPlay,
   onSwap,
   onRevert,
 }: TransferOptions): Promise<void> => {
   const position = from.currentTime
   const wasPlaying = !from.paused
+  const wants = wantsPlay ?? (() => wasPlaying)
   if (from === to) {
     await loadSource(to, url, signal, position, retry)
     to.currentTime = position
     onSwap()
-    if (!wasPlaying) return
+    if (!wants()) return
     try {
       await to.play()
     } catch (error) {
@@ -73,13 +81,13 @@ export const transferPlayback = async ({
   if (Math.abs(to.currentTime - from.currentTime) > CATCH_UP_SECONDS)
     to.currentTime = from.currentTime
   onSwap()
-  if (!wasPlaying) {
+  if (!wants()) {
     from.pause()
     return
   }
   try {
     await graph.connect(to)
-    graph.setChannel(to, 0)
+    graph.setChannel(to, wasPlaying ? 0 : 1)
     await to.play()
   } catch (error) {
     // `from` never stopped: give it back its place instead of emptying the
@@ -88,6 +96,11 @@ export const transferPlayback = async ({
     graph.setChannel(from, 1)
     onRevert?.()
     throw error
+  }
+  // `from` was paused when the hand-over started: nothing to fade out.
+  if (!wasPlaying) {
+    from.pause()
+    return
   }
   const seconds = MODE_CROSSFADE_MS / 1000
   // The video may have spent seconds buffering its first frames while the

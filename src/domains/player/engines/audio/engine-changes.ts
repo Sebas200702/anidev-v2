@@ -41,6 +41,12 @@ export const createEngineChanges = ({
     },
     freeze: (isFrozen) => {
       elements.isFrozen = isFrozen
+      // Lifting the freeze replays what it swallowed: an end of track, or a
+      // pause/play the viewer made while the other element loaded.
+      if (!isFrozen)
+        hub.emit({
+          type: elements.getActive().ended ? 'ended' : 'statuschange',
+        })
     },
     onChange: () => hub.emit({ type: 'infochange' }),
     onSwitching: (isSwitching) => hub.emit({ type: 'switching', isSwitching }),

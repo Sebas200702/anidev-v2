@@ -21,7 +21,9 @@ export interface EventHub {
 }
 
 /** Creates an empty hub. */
-export const createEventHub = (): EventHub => {
+export const createEventHub = (
+  onBuffering: (isBuffering: boolean) => void = () => {}
+): EventHub => {
   const listeners = new Set<(event: EngineEvent) => void>()
   const recoveries = new Set<MediaRecovery>()
   const cancelRecovery = () => {
@@ -44,6 +46,15 @@ export const createEventHub = (): EventHub => {
       element.addEventListener('ended', () => forward({ type: 'ended' }))
       for (const type of ['playing', 'pause'])
         element.addEventListener(type, () => forward({ type: 'statuschange' }))
+      // Buffering follows the element's own events, for the audible one only.
+      const set = (is: boolean) => () => isLive() && onBuffering(is)
+      for (const type of ['waiting', 'seeking'])
+        element.addEventListener(type, set(true))
+      element.addEventListener('stalled', () => {
+        if (isLive() && !element.paused) onBuffering(true)
+      })
+      for (const type of ['canplay', 'playing', 'pause', 'seeked', 'error'])
+        element.addEventListener(type, set(false))
       const recovery = createRecovery(element, {
         isLive,
         onFatal: () =>

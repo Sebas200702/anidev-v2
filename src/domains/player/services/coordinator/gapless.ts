@@ -54,7 +54,9 @@ export const createGapless = (ctx: CoordinatorContext): Gapless => {
     const engine = await slot.engine
     if (!engine || prepared !== slot) return
     if (ctx.abort !== mine || ctx.activeUid !== item.uid) return
-    if (ctx.store.getState().playback.status !== 'playing') return
+    const { playback } = ctx.store.getState()
+    // A mode switch pauses the outgoing element: the next timeupdate retries.
+    if (playback.status !== 'playing' || playback.isSwitching) return
     prepared = undefined
     ctx.crossfadeUid = uid
     const started = await ctx.crossfader.start(
@@ -80,6 +82,7 @@ export const createGapless = (ctx: CoordinatorContext): Gapless => {
         upcoming &&
         uid !== ctx.crossfadeUid &&
         playback.status === 'playing' &&
+        !playback.isSwitching &&
         canAdvanceByItself(item, prefs) &&
         upcoming.kind === 'music' &&
         item.kind === 'music' &&
