@@ -20,6 +20,7 @@ import {
 import { createWarmGate } from './warm-gate'
 import type { AudioEngineDeps } from './engine-deps'
 import type { MusicEngine } from './types'
+import { setElementRate } from './rate'
 
 export type { AudioEngineDeps } from './engine-deps'
 /** Creates a music engine; nothing is allocated until `load`/`play`. */
@@ -66,7 +67,7 @@ export const createAudioEngine = (deps: AudioEngineDeps = {}): MusicEngine => {
       changes.setBuffering(true)
       picture.sync()
       element.src = getItemUrl(target, mode)
-      element.playbackRate = rate
+      setElementRate(element, rate)
       const ready = handover.wait({
         target,
         element,
@@ -99,7 +100,7 @@ export const createAudioEngine = (deps: AudioEngineDeps = {}): MusicEngine => {
     },
     setRate(value) {
       rate = value
-      elements.getActive().playbackRate = value
+      setElementRate(elements.getActive(), value)
     },
     getSnapshot: () =>
       readSnapshot(elements.getActive(), isLoading || changes.isSwitching()),

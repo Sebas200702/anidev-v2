@@ -17,6 +17,7 @@ export class FakeAudio extends EventTarget {
   duration = Number.NaN
   volume = 1
   playbackRate = 1
+  defaultPlaybackRate = 1
   paused = true
   ended = false
   error: { code: number } | null = null
@@ -30,7 +31,10 @@ export class FakeAudio extends EventTarget {
     this.paused = true
     this.emit('pause')
   })
-  load = vi.fn()
+  /** Like a real element, loading resets the speed to the default. */
+  load = vi.fn(() => {
+    this.playbackRate = this.defaultPlaybackRate
+  })
   removeAttribute = vi.fn((name: string) => {
     if (name === 'src') this.src = ''
   })

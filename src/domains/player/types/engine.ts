@@ -7,6 +7,7 @@
  * paged manga engine reports the page index and uses the page count as
  * duration (`capabilities.temporal === false`).
  */
+import type { CastMetadata } from './cast-metadata'
 import type { MediaItem, MediaKind } from './media-item'
 
 /** Optional features an engine supports; the UI hides what is missing. */
@@ -102,6 +103,8 @@ export interface CastTarget {
   title: string
   subtitle?: string
   artworkUrl?: string
+  /** Typed metadata for the receiver UI; `artworkUrl` is the fallback. */
+  metadata?: CastMetadata
   /** Current position in seconds. */
   position: number
   /** WebVTT subtitle tracks the receiver can show. */

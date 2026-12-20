@@ -5,6 +5,7 @@
  * @module domains/player/engines/audio/cast-target
  */
 import type { CastTarget, MusicItem } from '@player/types'
+import { getMusicCastFormat } from './cast-format'
 
 /**
  * The element being played (video as `mp4`, audio as `audio`), `undefined`
@@ -19,14 +20,22 @@ export const musicCastTarget = (
   active: HTMLMediaElement,
   audio: HTMLMediaElement
 ): CastTarget | undefined => {
-  if (!item || !active.src) return undefined
+  const url = active.currentSrc || active.src
+  if (!item || !url) return undefined
   return {
     element: active,
-    url: active.src,
-    format: active === audio ? 'audio' : 'mp4',
+    url,
+    format: getMusicCastFormat(url, active === audio),
     title: item.title,
     subtitle: item.subtitle,
     artworkUrl: item.artworkUrl,
+    metadata: {
+      kind: 'music',
+      title: item.title,
+      artist: item.subtitle,
+      album: item.payload.animeTitle,
+      images: item.artworkUrl ? [item.artworkUrl] : [],
+    },
     position: active.currentTime,
   }
 }

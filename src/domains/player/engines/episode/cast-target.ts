@@ -53,6 +53,15 @@ export const castTargetOf = (ctx: EpisodeContext): CastTarget | undefined => {
     title: item.title,
     subtitle: item.subtitle,
     artworkUrl: item.artworkUrl,
+    metadata: {
+      kind: 'episode',
+      seriesTitle: item.subtitle ?? item.title,
+      episode: item.payload.number,
+      episodeTitle: item.title,
+      images: [item.payload.posterUrl, item.artworkUrl].filter(
+        (image): image is string => Boolean(image)
+      ),
+    },
     position: video.currentTime,
     ...subtitlesOfSession(),
   }

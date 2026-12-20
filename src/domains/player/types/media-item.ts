@@ -30,6 +30,8 @@ export interface EpisodePayload {
   malId: number
   episodeId: string
   number: number
+  /** Anime poster, shown first in cast metadata. */
+  posterUrl?: string
 }
 
 /** Music track reference with the preferred presentation mode. */

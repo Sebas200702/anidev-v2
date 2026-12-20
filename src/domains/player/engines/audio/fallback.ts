@@ -10,6 +10,7 @@ import { VIDEO_LOAD_RETRY_DELAYS_MS, VIDEO_LOAD_TIMEOUT_MS } from './constants'
 import { createLoadGuard } from './failure'
 import { getItemUrl } from './helpers'
 import { isElementError, pause, waitUntilReady } from './ready'
+import { setElementRate } from './rate'
 
 /** Inputs of {@link waitForLoad}. */
 export interface LoadWait {
@@ -42,7 +43,7 @@ const playAudioInstead = async ({
   const audio = elements.get('audio')
   elements.activate(audio)
   audio.src = getItemUrl(target, 'audio')
-  audio.playbackRate = rate
+  setElementRate(audio, rate)
   const ready = waitUntilReady(audio, signal)
   audio.load()
   await ready

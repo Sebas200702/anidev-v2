@@ -7,6 +7,7 @@ import type {
   BackendHooks,
   CastBackend,
   CastBackendId,
+  CastChange,
   CastControl,
   RemoteSnapshot,
 } from '@player/cast/types'
@@ -38,7 +39,7 @@ export const fakeBackend = (
 
 /** A page-driven control with a mutable snapshot. */
 export const fakeControl = (snapshot: Partial<RemoteSnapshot> = {}) => {
-  const listeners = new Set<(change: 'time' | 'status' | 'ended') => void>()
+  const listeners = new Set<(change: CastChange) => void>()
   const current: RemoteSnapshot = {
     position: 0,
     duration: 1400,
@@ -58,12 +59,14 @@ export const fakeControl = (snapshot: Partial<RemoteSnapshot> = {}) => {
     },
     load: vi.fn().mockResolvedValue(undefined),
     setTextTrack: vi.fn(),
+    setRate: vi.fn(),
+    setTextStyle: vi.fn(),
     end: vi.fn(),
   }
   return {
     control,
     current,
-    emit: (change: 'time' | 'status' | 'ended') =>
+    emit: (change: CastChange) =>
       listeners.forEach((listener) => {
         listener(change)
       }),
@@ -128,4 +131,19 @@ export const fakeEngine = () => {
         l(event)
       }),
   }
+}
+
+/** A music-like engine exposing the warm-gate contract. */
+export type Warm = MediaEngine & { hold(): void; publish(): void }
+
+/** A fake engine that follows the warm-gate contract (`hold`/`publish`). */
+export const warmEngine = (url: string) => {
+  const fake = fakeEngine()
+  const engine = fake.engine as Warm
+  engine.hold = vi.fn()
+  engine.publish = vi.fn()
+  ;(engine.castTarget as ReturnType<typeof vi.fn>).mockImplementation(() =>
+    targetOf({ url, position: 0 })
+  )
+  return engine
 }

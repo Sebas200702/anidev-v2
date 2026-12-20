@@ -31,4 +31,16 @@ describe('mapEpisodeToMediaItem', () => {
     expect(item.title).toBe('Episodio 3')
     expect(item.artworkUrl).toBeUndefined()
   })
+
+  it('carries the anime poster for cast metadata', () => {
+    const item = mapEpisodeToMediaItem({ ...input, posterUrl: '/p.jpg' })
+    expect(item.payload.posterUrl).toBe('/p.jpg')
+  })
+
+  it('omits the poster when the anime has none', () => {
+    expect(mapEpisodeToMediaItem(input).payload.posterUrl).toBeUndefined()
+    expect(
+      mapEpisodeToMediaItem({ ...input, posterUrl: '' }).payload.posterUrl
+    ).toBeUndefined()
+  })
 })

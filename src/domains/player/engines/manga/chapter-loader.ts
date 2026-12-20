@@ -8,7 +8,13 @@
  * load (or destroy) drops the answer of an older one.
  */
 import type { ChapterRef, MangaPage } from '@player/manga-sources'
-import type { EngineLoadOptions, EngineStatus, MangaItem } from '@player/types'
+import type {
+  CastTarget,
+  EngineLoadOptions,
+  EngineStatus,
+  MangaItem,
+} from '@player/types'
+import { buildPageTarget } from './cast-target'
 import { openChapter } from './open-chapter'
 import { EngineEmitter } from './emitter'
 import { PagePreloader } from './preload'
@@ -20,6 +26,8 @@ export abstract class MangaChapterLoader {
   protected readonly events = new EngineEmitter()
   protected readonly preloader: PagePreloader
   protected ref: ChapterRef | null = null
+  /** Chapter on screen, for the cast target's title. */
+  protected item: MangaItem | null = null
   protected pages: MangaPage[] = []
   protected position = 0
   protected chapterNumber: number | null = null
@@ -46,6 +54,7 @@ export abstract class MangaChapterLoader {
     this.deps.progress?.flush()
     this.preloader.clear()
     this.ref = null
+    this.item = null
     this.pages = []
     this.position = 0
     this.chapterNumber = null
@@ -69,6 +78,7 @@ export abstract class MangaChapterLoader {
     const opened = await openChapter(this.deps, item, options)
     if (!opened || id !== this.loadId) return
     this.ref = opened.ref
+    this.item = item
     this.pages = opened.pages
     this.chapterNumber = opened.chapterNumber
     this.position = opened.position
@@ -78,11 +88,19 @@ export abstract class MangaChapterLoader {
     this.events.emit({ type: 'ready' })
   }
 
+  /** The page on screen as a cast target; `undefined` with no chapter. */
+  castTarget(): CastTarget | undefined {
+    const page = this.pages[this.position]
+    if (!this.item || !page) return undefined
+    return buildPageTarget(this.item, page, this.position, this.pages.length)
+  }
+
   /** Sends held progress, stops listening to the page and drops pending loads. */
   protected endLifecycle(): void {
     this.deps.progress?.flush()
     globalThis.removeEventListener?.('pagehide', this.onPageHide)
     this.loadId += 1
+    this.item = null
     this.preloader.clear()
   }
 }

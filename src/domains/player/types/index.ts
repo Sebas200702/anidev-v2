@@ -4,6 +4,7 @@
  * @module domains/player/types
  */
 export type * from './audio-prefs'
+export type * from './cast-metadata'
 export type * from './commands'
 export type * from './engine'
 export type * from './extra-prefs'

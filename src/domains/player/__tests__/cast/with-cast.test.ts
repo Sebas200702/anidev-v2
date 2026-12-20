@@ -57,6 +57,7 @@ describe('withCast', () => {
 
   it('reports the receiver state and ignores the local video events', async () => {
     const { fake, local, wrapped, events } = await connect()
+    events.length = 0 // the adoption itself reports one status change
     expect(wrapped.getSnapshot()).toMatchObject({
       position: 100,
       duration: 1400,
@@ -110,15 +111,15 @@ describe('withCast', () => {
     expect(local.engine.seek).toHaveBeenCalledWith(7)
   })
 
-  it('ends the session and unbinds when destroyed', async () => {
+  it('unbinds but keeps the session when destroyed (the next engine adopts it)', async () => {
     const { fake, controller, local, wrapped } = await connect()
     wrapped.destroy()
-    expect(fake.control.end).toHaveBeenCalled()
+    expect(fake.control.end).not.toHaveBeenCalled()
     expect(local.engine.destroy).toHaveBeenCalled()
-    expect(controller.control).toBeUndefined()
+    expect(controller.control).toBe(fake.control)
   })
 
-  it('keeps the crossfade fade and the binding of the engine that replaced it', () => {
+  it('keeps the crossfade fade and the binding of the engine that replaced it', async () => {
     const google = fakeBackend('google', async () => fakeControl().control)
     const controller = makeController(google.backend)
     const first = fakeEngine()
@@ -131,6 +132,11 @@ describe('withCast', () => {
     outgoing.fadeTo?.(0, 500)
     expect(fade).toHaveBeenCalledWith(0, 500)
 
+    // The replacement claims the slot when it loads (a warm one on publish).
+    await incoming.load({} as never, {
+      startAt: 0,
+      signal: new AbortController().signal,
+    })
     outgoing.destroy()
     controller.refresh()
     expect(second.engine.castTarget).toHaveBeenCalled()

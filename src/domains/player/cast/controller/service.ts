@@ -4,9 +4,8 @@
  * @module domains/player/cast/controller/service
  * @remarks
  * Browser-driven sessions (Remote Playback, AirPlay) leave the `<video>` in
- * charge. Page-driven ones (Google Cast) expose a {@link CastControl}; the
- * engine decorator routes commands to it and the controller forwards the
- * start, the receiver's changes and the end of the session.
+ * charge; page-driven ones (Google Cast) expose a {@link CastControl} that
+ * the decorator commands and the controller forwards.
  */
 import { playerStore } from '@player/stores/use-player-store/store'
 import { selectCurrentItem } from '@player/stores/use-player-store/selectors'
@@ -23,8 +22,10 @@ import type {
   CastControl,
   CastEvent,
   CastState,
+  RemoteSnapshot,
 } from '@player/cast/types'
 import { defaultBackends } from './default-backends'
+import { observeControl } from './last-seen'
 import type {
   CastController,
   CastControllerEvent,
@@ -49,20 +50,19 @@ export const createCastController = (
   let watched: unknown
   let stopWatching: Array<() => void> = []
   let control: CastControl | undefined
-  let stopControl: (() => void) | undefined
-
+  let observed: ReturnType<typeof observeControl> | undefined
   const send = (event: CastEvent) =>
     store.setState((state) => reduceCast(state, event), true)
   const emit = (event: CastControllerEvent) => {
     for (const listener of listeners) listener(event)
   }
-  const releaseControl = () => {
+  const releaseControl = (final?: RemoteSnapshot) => {
     if (!control) return
-    const { position, isPlaying } = control.getSnapshot()
-    stopControl?.()
+    const last = final ?? observed?.get() ?? control.getSnapshot()
+    observed?.stop()
     control = undefined
-    stopControl = undefined
-    emit({ type: 'end', position, wasPlaying: isPlaying })
+    observed = undefined
+    emit({ type: 'end', position: last.position, wasPlaying: last.isPlaying })
   }
   const hooksFor = (id: CastBackendId): BackendHooks => ({
     onAvailability: (value) =>
@@ -74,9 +74,15 @@ export const createCastController = (
       releaseControl()
     },
   })
+  const syncFailure = () =>
+    send({ type: 'playback-failed', value: !!control?.getSnapshot().hasFailed })
   const adopt = (next: CastControl) => {
     control = next
-    stopControl = next.subscribe((change) => emit({ type: change }))
+    observed = observeControl(next, (change) => {
+      syncFailure()
+      emit({ type: change })
+    })
+    syncFailure()
     emit({ type: 'start' })
   }
 
@@ -85,10 +91,11 @@ export const createCastController = (
     get control() {
       return control
     },
-    bind(kind, next) {
-      if (next) sources.set(kind, next)
-      else sources.delete(kind)
+    bind(kind, next, bindOptions) {
+      if (!next) sources.delete(kind)
+      else if (!bindOptions?.keep || !sources.has(kind)) sources.set(kind, next)
     },
+    isBound: (kind, source) => sources.get(kind) === source,
     unbind(kind, source) {
       if (sources.get(kind) !== source) return false
       sources.delete(kind)
@@ -112,9 +119,10 @@ export const createCastController = (
     },
     stop() {
       if (!control) return
-      control.end()
+      const ending = control // release first: end() may disconnect at once
+      releaseControl({ ...ending.getSnapshot() })
+      ending.end()
       send({ type: 'disconnected' })
-      releaseControl()
     },
     async toggle() {
       if (control) return this.stop()

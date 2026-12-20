@@ -4,29 +4,27 @@
  * @module domains/player/cast/engine/service
  * @remarks
  * While a page-driven session (Google Cast) runs, commands, the snapshot and
- * the events come from the receiver and the local video stays paused. For
- * browser-driven sessions (Remote Playback, AirPlay) the decorator is
- * transparent: the browser mirrors the same `<video>`. When the queue
- * advances during a page-driven session the next media is loaded into the
- * same session; when the session ends the local video resumes where the
- * receiver stopped.
+ * the events come from the receiver and the local video stays paused; for
+ * browser-driven ones (Remote Playback, AirPlay) the decorator is transparent.
+ * The next media, a source, language or quality switch (at the TV's position)
+ * and the viewer's speed and subtitle style follow into the same session.
+ * When it ends the local video resumes where the receiver stopped. Destroying
+ * the decorator only detaches: the session belongs to the controller, so the
+ * next engine adopts it and the TV keeps playing until the viewer stops it.
  */
 import type {
-  CastTarget,
   EngineEvent,
   EngineLoadOptions,
-  EngineSnapshot,
   MediaEngine,
   MediaItem,
 } from '@player/types'
 import { castController, type CastController } from '@player/cast/controller'
 import { buildReceiverMedia } from '@player/cast/receiver'
-
-const CHANGE_EVENTS: Record<'time' | 'status' | 'ended', EngineEvent> = {
-  time: { type: 'timeupdate' },
-  status: { type: 'statuschange' },
-  ended: { type: 'ended' },
-}
+import { createEngineSlot } from './slot'
+import { createSubtitleFollower } from './follow-subtitles'
+import { routeCommands } from './commands'
+import { CHANGE_EVENTS } from './remote-state'
+import * as castSettings from './settings'
 
 /**
  * Wraps `engine` so the cast button works with it.
@@ -34,99 +32,88 @@ const CHANGE_EVENTS: Record<'time' | 'status' | 'ended', EngineEvent> = {
  * @param engine - An engine exposing `castTarget`
  * @param controller - Cast controller (defaults to the page's)
  * @param origin - Origin the receiver loads relative URLs from
+ * @param settings - Where the viewer's speed and subtitle style come from
  */
 export const withCast = (
   engine: MediaEngine,
   controller: CastController = castController,
-  origin: () => string = () => window.location.origin
+  origin: () => string = () => window.location.origin,
+  settings: castSettings.CastSettings = castSettings.playerCastSettings
 ): MediaEngine => {
   const listeners = new Set<(event: EngineEvent) => void>()
   const emit = (event: EngineEvent) => {
     for (const listener of listeners) listener(event)
   }
   const source = () => engine.castTarget?.()
-  controller.bind(engine.kind, source)
+  const stopSettings = castSettings.followSettings(controller, settings)
+  const slot = createEngineSlot(engine, controller, source)
+  const { owns } = slot
+  /** URL the receiver plays, to reload only when a switch changed it. */
+  let castUrl: string | undefined
+  /** A destroyed engine never touches the session another engine adopted. */
+  let isDestroyed = false
   const stopEngine = engine.subscribe((event) => {
     if (!controller.control) emit(event)
+    else if (event.type === 'switching' && !event.isSwitching && owns())
+      void resync()
   })
   const stopController = controller.subscribe((event) => {
-    if (event.type === 'start') return followSubtitles(source())
+    if (!owns()) return
+    if (event.type === 'start') {
+      castUrl = source()?.url
+      followSubtitles(source())
+      engine.pause()
+      return emit({ type: 'statuschange' })
+    }
     if (event.type !== 'end') return emit(CHANGE_EVENTS[event.type])
     followSubtitles(undefined)
     engine.seek(event.position)
-    if (event.wasPlaying) engine.play().catch(() => undefined)
+    if (event.wasPlaying) resumeLocal()
     emit({ type: 'statuschange' })
   })
 
-  let stopTextWatch: (() => void) | undefined
-  /** Languages the receiver tracks carry; they only travel with a load. */
-  const languagesOf = (target: CastTarget | undefined) =>
-    target?.textTracks?.map((track) => track.language).join('|') ?? ''
-  /**
-   * Keeps the receiver subtitles on the language the viewer picks. When the
-   * episode gained languages since the load (the playback poll adds them
-   * late), the media is loaded again at the TV position with the new tracks.
-   */
-  const followSubtitles = (target: CastTarget | undefined) => {
-    stopTextWatch?.()
-    const loaded = languagesOf(target)
-    stopTextWatch = controller.control
-      ? target?.watchTextTrack?.((language) => {
-          if (languagesOf(source()) === loaded)
-            return controller.control?.setTextTrack(language)
-          const position = controller.control?.getSnapshot().position
-          void handOff(position)
-        })
-      : undefined
+  /** Plays on from the TV's position; a refused autoplay stays paused. */
+  const resumeLocal = () => {
+    // The executor runs synchronously, so play() still happens inside the
+    // click; a sync throw or a rejection both settle as a swallowed rejection.
+    new Promise((resolve) => resolve(engine.play())).catch(() => undefined)
   }
+  const followSubtitles = createSubtitleFollower(
+    controller,
+    source,
+    (position) => void handOff(position)
+  )
   const handOff = async (startAt?: number) => {
     const target = engine.castTarget?.()
-    const media = target && buildReceiverMedia(target, origin())
+    const built = target && buildReceiverMedia(target, origin())
+    const media = built && castSettings.withSettings(built, settings)
     if (media)
       await controller.control?.load(
         startAt === undefined ? media : { ...media, startAt }
       )
+    if (isDestroyed) return
+    castUrl = target?.url
     followSubtitles(target)
     engine.pause()
   }
-  const snapshot = (): EngineSnapshot => {
-    const base = engine.getSnapshot()
+  /** Loads a switched stream on the same session where the TV is now. */
+  const resync = async () => {
+    const url = engine.castTarget?.()?.url
     const remote = controller.control?.getSnapshot()
-    if (!remote) return base
-    return {
-      ...base,
-      position: remote.position,
-      duration: remote.duration || base.duration,
-      status: remote.isPlaying ? 'playing' : 'paused',
-    }
+    if (!url || !remote || url === castUrl) return
+    await handOff(remote.position)
   }
-
   return {
     kind: engine.kind,
     capabilities: { ...engine.capabilities, cast: true },
     async load(item: MediaItem, options: EngineLoadOptions) {
+      if (!slot.isHeld) slot.claim()
       await engine.load(item, options)
+      if (isDestroyed) return
       controller.refresh()
-      if (controller.control) await handOff()
+      if (controller.control && !slot.isHeld) await handOff()
     },
-    async play() {
-      if (controller.control) return controller.control.play()
-      return engine.play()
-    },
-    pause() {
-      if (controller.control) return controller.control.pause()
-      engine.pause()
-    },
-    seek(seconds) {
-      if (controller.control) return controller.control.seek(seconds)
-      engine.seek(seconds)
-    },
-    setVolume(volume) {
-      controller.control?.setVolume(volume)
-      engine.setVolume(volume)
-    },
-    setRate: (rate) => engine.setRate(rate),
-    getSnapshot: snapshot,
+    ...routeCommands(engine, controller),
     subscribe(listener) {
       listeners.add(listener)
       return () => listeners.delete(listener)
@@ -137,10 +124,18 @@ export const withCast = (
     castTarget: source,
     fadeTo: engine.fadeTo && ((target, ms) => engine.fadeTo?.(target, ms)),
     attach: (surface) => engine.attach(surface),
+    ...slot.warmMembers(() => {
+      if (isDestroyed) return
+      controller.refresh()
+      if (controller.control) void handOff()
+    }),
     destroy() {
+      isDestroyed = true
       stopController()
+      stopSettings()
       followSubtitles(undefined)
-      if (controller.unbind(engine.kind, source)) controller.stop()
+      // Detach only: the session is the app's, the next engine adopts it.
+      controller.unbind(engine.kind, source)
       stopEngine()
       controller.refresh()
       listeners.clear()

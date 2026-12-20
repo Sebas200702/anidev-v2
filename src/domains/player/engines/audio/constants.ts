@@ -25,7 +25,38 @@ export const MUSIC_CAPABILITIES: EngineCapabilities = {
   captions: false,
   audioTracks: false,
   pip: false,
-  cast: false,
+  cast: true,
   crossfade: true,
   temporal: true,
 }
+
+/** Cast format by audio file extension; `webm` keeps the audio-only type. */
+export const AUDIO_CAST_FORMATS: Readonly<Record<string, string>> = {
+  ogg: 'ogg',
+  oga: 'ogg',
+  opus: 'opus',
+  mp3: 'mp3',
+  m4a: 'm4a',
+  aac: 'aac',
+  flac: 'flac',
+  webm: 'audio-webm',
+}
+
+/** Cast format of an audio track whose URL has no known extension. */
+export const DEFAULT_AUDIO_CAST_FORMAT = 'ogg'
+
+/** Cast format by video file extension. */
+export const VIDEO_CAST_FORMATS: Readonly<Record<string, string>> = {
+  mp4: 'mp4',
+  webm: 'webm',
+  mkv: 'mkv',
+}
+
+/**
+ * Cast format of a video whose URL has no known extension.
+ *
+ * @remarks `/media/music/:id/video` relays the stored AnimeThemes files, all
+ * WebM; a URL with a known extension keeps its own type through
+ * {@link VIDEO_CAST_FORMATS}.
+ */
+export const DEFAULT_VIDEO_CAST_FORMAT = 'webm'

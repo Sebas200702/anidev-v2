@@ -5,8 +5,6 @@
  */
 import { castController } from '@player/cast/controller'
 import { useCastDevice, useCastPhase } from '@player/cast/state'
-import { useCurrentItem } from '@player/stores/use-player-store'
-import { useEffect } from 'react'
 import { CastButtonView } from './CastButtonView'
 
 const press = () => void castController.toggle()
@@ -15,9 +13,7 @@ const press = () => void castController.toggle()
 export function CastButton() {
   const phase = useCastPhase()
   const device = useCastDevice()
-  const uid = useCurrentItem()?.uid
-  // Look for targets again whenever the playing item changes.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: `uid` is the trigger
-  useEffect(() => castController.refresh(), [uid])
+  // No refresh here: the cast engine decorator refreshes after every load and
+  // on destroy. Refreshing between loads finds no target and wipes availability.
   return <CastButtonView phase={phase} device={device} onPress={press} />
 }

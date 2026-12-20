@@ -6,7 +6,7 @@
 export * from './availability'
 export { castController, createCastController } from './controller'
 export type { CastController } from './controller'
-export { withCast } from './engine'
+export { bindMangaCast, withCast } from './engine'
 export { buildReceiverMedia, isReceiverReachable } from './receiver'
 export {
   bindEnhancerSuspend,

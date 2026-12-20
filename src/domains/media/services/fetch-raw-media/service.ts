@@ -7,6 +7,7 @@
 import { ErrorCodes } from '@shared/errors/codes'
 import { DomainError } from '@shared/errors/app-error'
 import { mediaServiceConfig } from '@media/config'
+import { VIDEO_MEDIA_TYPE } from '@media/constants'
 import { isMediaPlaceholderUrl } from '@shared/utils/media-placeholder'
 import { isAllowedRawMime } from './allowed-mime'
 import { fetchMediaStream } from '@media/services/media-fetch'
@@ -28,7 +29,8 @@ const isPlaceholderSrc = (src: string): boolean =>
  * MIME allowlist → zero-buffer upstream stream. The resolved `src` URL stays
  * cached in {@link mediaCache} metadata; response bytes are never written to
  * disk. An optional client `Range` header is forwarded upstream and a `206`
- * partial response is propagated with its `Content-Range`.
+ * partial response is propagated with its `Content-Range`. A video request
+ * without `Range` is served as `bytes=0-` (first chunk, `206`).
  * @param params - Parsed media path segments, or `null` when invalid
  * @param overrides - Optional version/resolution overrides plus client range
  * @returns Upstream stream with MIME type, status, and range metadata
@@ -82,8 +84,14 @@ export const fetchRawMedia = async (
     })
   }
 
+  // A video is far over the raw byte budget: without a Range some hosts
+  // answer their whole body (200) or refuse. Ask for the first chunk instead,
+  // so the client gets a playable 206 it can continue from.
+  const range =
+    overrides?.range ??
+    (String(params.mediaType) === VIDEO_MEDIA_TYPE ? 'bytes=0-' : undefined)
   const fetched = await fetchMediaStream(media.src, {
-    range: overrides?.range,
+    range,
     signal: overrides?.signal,
   })
 

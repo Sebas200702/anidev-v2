@@ -22,7 +22,12 @@ describe('castTargetOf', () => {
   it('describes the source playing now and the current position', () => {
     const target = castTargetOf({
       video,
-      item: { title: 'Episode 4', subtitle: 'Frieren', artworkUrl: '/a.jpg' },
+      item: {
+        title: 'Episode 4',
+        subtitle: 'Frieren',
+        artworkUrl: '/a.jpg',
+        payload: { number: 4, posterUrl: '/poster.jpg' },
+      },
       playing: { url: '/api/stream/9/1/abc', format: 'hls' },
     } as unknown as EpisodeContext)
     expect(target).toEqual({
@@ -32,8 +37,27 @@ describe('castTargetOf', () => {
       title: 'Episode 4',
       subtitle: 'Frieren',
       artworkUrl: '/a.jpg',
+      metadata: {
+        kind: 'episode',
+        seriesTitle: 'Frieren',
+        episode: 4,
+        episodeTitle: 'Episode 4',
+        images: ['/poster.jpg', '/a.jpg'],
+      },
       position: 61,
       watchTextTrack: expect.any(Function),
+    })
+  })
+
+  it('sends no images when the episode has neither poster nor thumbnail', () => {
+    const target = castTargetOf({
+      video,
+      item: { title: 'Episode 4', payload: { number: 4 } },
+      playing: { url: '/api/stream/9/1/abc', format: 'hls' },
+    } as unknown as EpisodeContext)
+    expect(target?.metadata).toMatchObject({
+      seriesTitle: 'Episode 4',
+      images: [],
     })
   })
 
@@ -41,7 +65,7 @@ describe('castTargetOf', () => {
     afterEach(() => resetSession())
     const ctx = {
       video,
-      item: { title: 'Episode 4' },
+      item: { title: 'Episode 4', payload: { number: 4 } },
       playing: { url: '/api/stream/9/1/abc', format: 'hls' },
     } as unknown as EpisodeContext
     const subtitles = [
