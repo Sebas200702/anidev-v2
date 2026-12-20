@@ -15,6 +15,7 @@ import type { EventHub } from './events'
 import { getItemUrl, unloadElement } from './helpers'
 import type { LoudnessTracker } from './loudness-tracker'
 import { loadSource } from './load-source'
+import { setElementRate } from './rate'
 
 /** What the fallback needs from the engine. */
 export interface VideoFallbackDeps {
@@ -42,7 +43,7 @@ const moveToAudio = async (
 ) => {
   const { elements, changes } = deps
   const audio = elements.audio
-  audio.playbackRate = deps.getRate()
+  setElementRate(audio, deps.getRate())
   await loadSource(audio, getItemUrl(item, 'audio'), signal, position)
   audio.currentTime = position
   changes.fallBackToAudio()

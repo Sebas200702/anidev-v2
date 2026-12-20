@@ -68,10 +68,18 @@ export const withCast = (
     if (event.type !== 'end') return emit(CHANGE_EVENTS[event.type])
     followSubtitles(undefined)
     engine.seek(event.position)
-    if (event.wasPlaying) engine.play().catch(() => undefined)
+    if (event.wasPlaying) resumeLocal()
     emit({ type: 'statuschange' })
   })
 
+  /** Plays on from the TV's position; a refused autoplay stays paused. */
+  const resumeLocal = () => {
+    try {
+      engine.play()?.catch(() => undefined)
+    } catch {
+      // A throwing engine leaves the video paused.
+    }
+  }
   const followSubtitles = createSubtitleFollower(
     controller,
     source,

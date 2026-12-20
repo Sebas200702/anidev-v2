@@ -116,7 +116,8 @@ export const openPlayback = async (
     number,
   })
   const { rate } = readTitlePref(malId)
-  if (rate) ctx.video.playbackRate = rate
+  if (rate)
+    Object.assign(ctx.video, { playbackRate: rate, defaultPlaybackRate: rate })
   ctx.isTitleOpen = true
   // Polls that landed while opening are judged now; "Ask me" waits for them.
   handleLateLanguage(ctx, signal)

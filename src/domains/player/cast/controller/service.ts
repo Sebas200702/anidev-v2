@@ -4,9 +4,8 @@
  * @module domains/player/cast/controller/service
  * @remarks
  * Browser-driven sessions (Remote Playback, AirPlay) leave the `<video>` in
- * charge. Page-driven ones (Google Cast) expose a {@link CastControl}; the
- * engine decorator routes commands to it and the controller forwards the
- * start, the receiver's changes and the end of the session.
+ * charge; page-driven ones (Google Cast) expose a {@link CastControl} that
+ * the decorator commands and the controller forwards.
  */
 import { playerStore } from '@player/stores/use-player-store/store'
 import { selectCurrentItem } from '@player/stores/use-player-store/selectors'
@@ -23,6 +22,7 @@ import type {
   CastControl,
   CastEvent,
   CastState,
+  RemoteSnapshot,
 } from '@player/cast/types'
 import { defaultBackends } from './default-backends'
 import type {
@@ -56,9 +56,9 @@ export const createCastController = (
   const emit = (event: CastControllerEvent) => {
     for (const listener of listeners) listener(event)
   }
-  const releaseControl = () => {
+  const releaseControl = (final?: RemoteSnapshot) => {
     if (!control) return
-    const { position, isPlaying } = control.getSnapshot()
+    const { position, isPlaying } = final ?? control.getSnapshot()
     stopControl?.()
     control = undefined
     stopControl = undefined
@@ -119,9 +119,10 @@ export const createCastController = (
     },
     stop() {
       if (!control) return
+      const final = { ...control.getSnapshot() }
       control.end()
       send({ type: 'disconnected' })
-      releaseControl()
+      releaseControl(final)
     },
     async toggle() {
       if (control) return this.stop()

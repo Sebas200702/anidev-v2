@@ -18,6 +18,7 @@ export class FakeVideo extends EventTarget {
   ended = false
   error: unknown = null
   playbackRate = 1
+  defaultPlaybackRate = 1
   volume = 1
   muted = false
   hidden = false

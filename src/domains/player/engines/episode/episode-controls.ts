@@ -126,7 +126,7 @@ export const createEpisodeControls = (
         ctx.watchCues?.()
       },
       setRate(rate) {
-        video.playbackRate = rate
+        Object.assign(video, { playbackRate: rate, defaultPlaybackRate: rate })
         store.setState((state) => ({ playback: { ...state.playback, rate } }))
         // Before the episode is open this is the player restoring a speed.
         if (ctx.isTitleOpen && ctx.item)

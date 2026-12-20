@@ -14,6 +14,7 @@ import { MODE_CROSSFADE_MS } from './constants'
 import type { AudioGraph } from './graph'
 import { loadSource } from './load-source'
 import { pause } from './ready'
+import { setElementRate } from './rate'
 
 /** Inputs of {@link transferPlayback}. */
 export interface TransferOptions {
@@ -75,7 +76,7 @@ export const transferPlayback = async ({
     }
     return
   }
-  to.playbackRate = rate
+  setElementRate(to, rate)
   await loadSource(to, url, signal, position, retry)
   // `from` kept playing while `to` loaded: catch up without a needless seek.
   if (Math.abs(to.currentTime - from.currentTime) > CATCH_UP_SECONDS)
