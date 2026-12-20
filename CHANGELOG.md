@@ -3,6 +3,47 @@
 Updated automatically on every release by `.github/workflows/deploy.yml`
 (`chore(release): vX.Y.Z` commit on `master`). Do not edit by hand.
 
+## [0.69.0](https://github.com/Sebas200702/anidev-v2/compare/v0.68.5...v0.69.0) (2026-12-20)
+
+### Features
+
+- **player:** add an audio/video toggle to the music dock and fullscreen bars ([d6b13c0](https://github.com/Sebas200702/anidev-v2/commit/d6b13c0b08bdc4334cca16445c45556f42556af1))
+- **player:** show the music mode toggle on touch fullscreen and the mini card, and a busy play button ([3dca455](https://github.com/Sebas200702/anidev-v2/commit/3dca45579676ad711e168d351847e27b2ed9ebbe))
+
+### Bug Fixes
+
+- **api:** reject malformed user input with 400 instead of 5xx ([59aaeb7](https://github.com/Sebas200702/anidev-v2/commit/59aaeb71e6004a1fb562ccb5089e5296a76b76b2))
+- **cast:** send episode subtitles to the TV again ([36dbdcc](https://github.com/Sebas200702/anidev-v2/commit/36dbdcc40e49b866dd34a805fea7b2a0837747f7))
+- **party:** close streams on leave, throttle room password guesses and cap rooms per owner ([86f9661](https://github.com/Sebas200702/anidev-v2/commit/86f9661817d94a91539a8ae33db42854172a81e3))
+- **party:** never lock a first password attempt out and count rooms by current host ([7ecfe87](https://github.com/Sebas200702/anidev-v2/commit/7ecfe8749ab51e5690f96673501b4c7a43df0a16))
+- **player:** cancel a warm engine's video switch when the user goes back to audio ([8fca235](https://github.com/Sebas200702/anidev-v2/commit/8fca235de5af924cdd663dee278ae1e4f1f26793))
+- **player:** fall back to audio when the music video dies mid-playback ([258de52](https://github.com/Sebas200702/anidev-v2/commit/258de52ff43d159af98f6bfbb50e3f818b64339b))
+- **player:** finish the warm music engine handover safely ([fd510f6](https://github.com/Sebas200702/anidev-v2/commit/fd510f6ec2ba84604a338ec1aa4e2f673121baac))
+- **player:** follow the latest play intent during the music video fallback ([99e74ee](https://github.com/Sebas200702/anidev-v2/commit/99e74ee1cc76544c1fc810a4d88aff9dbc01601b))
+- **player:** keep episode playback and progress consistent across reloads ([41623d1](https://github.com/Sebas200702/anidev-v2/commit/41623d150484dccd75101085cf669d9fe9d28cae))
+- **player:** keep episode playback through rapid episode and server changes ([22b3c8a](https://github.com/Sebas200702/anidev-v2/commit/22b3c8aa05f98422e3377b4456d3b729dd8af8b6))
+- **player:** keep playing on Previous and keep the last seek and language pick ([4eb5d76](https://github.com/Sebas200702/anidev-v2/commit/4eb5d766f314999886e8c2c557ac18bfbf27c533))
+- **player:** keep the chosen music mode across tracks and pause while switching ([23048c9](https://github.com/Sebas200702/anidev-v2/commit/23048c9732f660b6aa2cd5ac7b8e996bfaa256ef))
+- **player:** keep the play state through overlapping failovers ([e6249e0](https://github.com/Sebas200702/anidev-v2/commit/e6249e09e66e389ddef175ac9f4c0355312a6bd1))
+- **player:** keep the timeline seekable during a source switch and abort fallback page fetches ([920c0a7](https://github.com/Sebas200702/anidev-v2/commit/920c0a73cc155ae7996df0f21a8571be56643109))
+- **player:** load the full hls.js build so alternate audio renditions play ([3e8d0ff](https://github.com/Sebas200702/anidev-v2/commit/3e8d0ffc6022b275ace32d1b16dbae43e5ff1c10))
+- **player:** music mode toggle in the lyrics touch fullscreen and a readable buffering ring ([f613699](https://github.com/Sebas200702/anidev-v2/commit/f613699958cd054370a6a9381c4d61175fc1eac1))
+- **player:** open the manga chapter the URL names and agree on the next one ([41ab155](https://github.com/Sebas200702/anidev-v2/commit/41ab1556c27a4e67f57fe942b9b0b10dbf003751))
+- **player:** play the HLS audio rendition that matches the source language ([9688cda](https://github.com/Sebas200702/anidev-v2/commit/9688cdac08c4c3399080b031e4f1c83dca82c061))
+- **player:** reset the manga reader between chapters and titles ([d5a3180](https://github.com/Sebas200702/anidev-v2/commit/d5a318083d81bb393269af1a14b641e65b29b739))
+- **player:** retry a transient video failure when switching music to video ([8d44a67](https://github.com/Sebas200702/anidev-v2/commit/8d44a679c6ed4b20b6994b8f70fe9e2ef91044a5))
+- **player:** show the manga chapter the URL names when it has no pages ([c49738d](https://github.com/Sebas200702/anidev-v2/commit/c49738d01a58776667c8c6057934f08f3c69a67f))
+- **player:** stop the warm next track from hijacking the music player ([bec90e3](https://github.com/Sebas200702/anidev-v2/commit/bec90e3c6c1f03eaf72ed811928b7e9511d0668c))
+- **ui:** restore scroll on Back and fix small navigation and form issues ([b6cc9b9](https://github.com/Sebas200702/anidev-v2/commit/b6cc9b9567dc7bdabd52913062e5aea902ef71ef))
+
+### Documentation
+
+- **odd:** format the player-stability feature document ([7836261](https://github.com/Sebas200702/anidev-v2/commit/78362612b3d6f3445e3041d027967555bdca82a5))
+
+### Code Refactoring
+
+- **player:** split the hls attach and default cast backends out ([6a8df00](https://github.com/Sebas200702/anidev-v2/commit/6a8df00b1ef546b0dca4882cba66e989775f556f))
+
 ## [0.68.5](https://github.com/Sebas200702/anidev-v2/compare/v0.68.4...v0.68.5) (2026-12-19)
 
 ### Bug Fixes
