@@ -3,6 +3,32 @@
 Updated automatically on every release by `.github/workflows/deploy.yml`
 (`chore(release): vX.Y.Z` commit on `master`). Do not edit by hand.
 
+## [0.70.0](https://github.com/Sebas200702/anidev-v2/compare/v0.69.0...v0.70.0) (2026-12-20)
+
+### Features
+
+- **cast:** cast music in audio mode and manga pages ([2d75d8f](https://github.com/Sebas200702/anidev-v2/commit/2d75d8f03d7cd9bbadf04cc29b9fddde85d362d4))
+- **cast:** send playback rate and subtitle style to the TV ([a422034](https://github.com/Sebas200702/anidev-v2/commit/a4220348ed917b5a91299d97b68f211dd7da70d9))
+- **cast:** show title, episode and artwork on the TV ([577e9e5](https://github.com/Sebas200702/anidev-v2/commit/577e9e5819a4be475297429a27da6746a96907ad))
+- **streaming:** fetch rangeless music video with bytes=0- and rank failing sources last ([af40d71](https://github.com/Sebas200702/anidev-v2/commit/af40d71eeb2431cec4e13b9f1c5904556d81b29e))
+
+### Bug Fixes
+
+- **cast:** keep the session across players, resync on a source switch and surface TV errors ([7df472a](https://github.com/Sebas200702/anidev-v2/commit/7df472a13cccf1b8ed7be6d8970f06974f46f82e))
+- **cast:** keep warm music engines off the TV and serialize session loads ([a235c1d](https://github.com/Sebas200702/anidev-v2/commit/a235c1dde6fa6669c444cec23c019b75c933dea6))
+- **cast:** resume local playback after a stop whatever order the SDK reports the disconnect ([ec583bf](https://github.com/Sebas200702/anidev-v2/commit/ec583bfbb1466b91bdea3d760992ff02248736dd))
+- **player:** keep the playback speed across source loads and resume playing after casting stops ([28880d3](https://github.com/Sebas200702/anidev-v2/commit/28880d3f5a8549e03ef0b03f2041bc1b9d732a1d))
+- **search:** answer 404 for an unknown facet when the query is too short ([1d5e80f](https://github.com/Sebas200702/anidev-v2/commit/1d5e80f6e34a3b152db1a815eff20c51f3c79301))
+- **search:** keep non-ASCII queries and reject short or control-character input ([78252d9](https://github.com/Sebas200702/anidev-v2/commit/78252d9d099dfda4286c7657291a7819dba4bb80))
+
+### Code Refactoring
+
+- **cast:** resume local playback without a try around a caught promise ([baf93e8](https://github.com/Sebas200702/anidev-v2/commit/baf93e86faafa5bb00901b924348b878427c58b9))
+
+### Documentation
+
+- **search:** document the 3-character minimum for every search type ([3713fbe](https://github.com/Sebas200702/anidev-v2/commit/3713fbea4d7b79623474d3e70a78af3b678f33f3))
+
 ## [0.69.0](https://github.com/Sebas200702/anidev-v2/compare/v0.68.5...v0.69.0) (2026-12-20)
 
 ### Features
