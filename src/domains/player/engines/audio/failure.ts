@@ -11,7 +11,7 @@
 import { patchMusicSession, type MusicNotice } from './session'
 
 /** The proxy answers 400 for a file it cannot resolve (no such video). */
-const MISSING = new Set([400, 404, 410])
+export const MISSING = new Set([400, 404, 410])
 
 /** Picks the notice for a change to `mode` that failed to load `url`. */
 const classifyFailure = async (

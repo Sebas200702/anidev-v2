@@ -49,6 +49,8 @@ export interface MusicChanges {
     mode: 'audio' | 'video',
     url: string
   ): Promise<void>
+  /** Whether a video that errored is definitively missing (not transient). */
+  isVideoMissing(signal: AbortSignal, url: string): Promise<boolean>
   /** Applies `next` over the current choice, keeping the position. */
   change(next: Partial<MusicSelection>): Promise<boolean>
   /** Switches version, keeping the resolution when that version has it. */

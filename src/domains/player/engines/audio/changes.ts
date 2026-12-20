@@ -21,6 +21,7 @@ import {
 import { createSessionSink } from './session-sink'
 import { createSourceRows } from './source-rows'
 import { runSwitch, type SwitchEnv } from './switch-run'
+import { isVideoMissing } from './video-check'
 import type { MusicSelection } from './types'
 
 export type { MusicChanges, MusicChangesDeps } from './changes-types'
@@ -70,6 +71,8 @@ export const createMusicChanges = (deps: MusicChangesDeps): MusicChanges => {
     publish: sink.publish,
     reportFailure: (signal, mode, url) =>
       reportFailure(signal, mode, url, sink.patch),
+    isVideoMissing: (signal, url) =>
+      isVideoMissing(source, selection.version, url, signal),
     change(next) {
       const item = deps.getItem()
       if (!item) return Promise.resolve(false)

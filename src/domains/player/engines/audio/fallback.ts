@@ -58,6 +58,9 @@ const waitForVideo = async (wait: LoadWait, signal: AbortSignal) => {
       const delay = VIDEO_LOAD_RETRY_DELAYS_MS[attempt]
       if (!isElementError(error) || delay === undefined || signal.aborted)
         throw error
+      // A missing file never comes back: only blips are worth a retry.
+      if (await wait.changes.isVideoMissing(signal, wait.element.src))
+        throw error
       await pause(delay, signal)
       if (signal.aborted) throw error
       wait.beforeRetry?.()

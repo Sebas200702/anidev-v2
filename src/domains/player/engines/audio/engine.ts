@@ -9,17 +9,8 @@
 import type { EngineLoadOptions, MusicItem } from '@player/types'
 import { musicCastTarget } from './cast-target'
 import { MUSIC_CAPABILITIES } from './constants'
-import { createEngineChanges } from './engine-changes'
-import { createMusicElements } from './elements'
-import { createEventHub } from './events'
-import { createAudioChain } from '@player/engines/audio-chain/chain'
-import { sharedAudioChain } from '@player/engines/audio-chain/shared-chain'
-import { createAudioGraph } from './graph'
-import { getItemUrl, getStorage, readSnapshot } from './helpers'
-import { waitForLoad } from './fallback'
-import { createLoudnessTracker } from './loudness-tracker'
-import { createPictureFade } from './picture-fade'
-import { createPlaybackCommands } from './engine-playback'
+import { createEngineParts } from './engine-parts'
+import { getItemUrl, readSnapshot } from './helpers'
 import { createPreloader } from './preloader'
 import { isActiveMusicControls, setMusicControls } from './session'
 import { createWarmGate } from './warm-gate'
@@ -29,37 +20,28 @@ import type { MusicEngine } from './types'
 export type { AudioEngineDeps } from './engine-deps'
 /** Creates a music engine; nothing is allocated until `load`/`play`. */
 export const createAudioEngine = (deps: AudioEngineDeps = {}): MusicEngine => {
-  const hub = createEventHub((isBuffering) => changes.setBuffering(isBuffering))
-  const elements = createMusicElements(deps, hub)
-  const chain = deps.createContext
-    ? createAudioChain(deps.createContext)
-    : sharedAudioChain
-  const graph = createAudioGraph(chain)
-  const loudness = createLoudnessTracker({
-    graph,
-    storage: deps.storage ?? getStorage(),
-  })
-  const picture = createPictureFade(elements)
-  const preloader = createPreloader(deps.createAudio)
+  const life = new AbortController() // aborted by `destroy`
   let [volume, rate, isLoading, loads] = [1, 1, false, 0]
   let item: MusicItem | undefined
-  const life = new AbortController() // aborted by `destroy`
-  const changes = createEngineChanges({
-    graph,
-    signal: life.signal,
-    elements,
-    loudness,
+  const {
     hub,
-    getItem: () => item,
-    getRate: () => rate,
-  })
-  const playback = createPlaybackCommands({
     elements,
+    chain,
     graph,
     loudness,
     changes,
+    playback,
+    fallback,
+    handover,
+    picture,
+  } = createEngineParts(deps, {
+    signal: life.signal,
+    getItem: () => item,
+    getRate: () => rate,
     getVolume: () => volume,
+    isLoading: () => isLoading,
   })
+  const preloader = createPreloader(deps.createAudio)
   const showControls = () => setMusicControls(engine)
   const warm = createWarmGate(changes, showControls, () => isLoading)
   const engine: MusicEngine = {
@@ -68,9 +50,11 @@ export const createAudioEngine = (deps: AudioEngineDeps = {}): MusicEngine => {
     async load(target: MusicItem, options: EngineLoadOptions) {
       const signal = AbortSignal.any([options.signal, life.signal])
       item = target
-      const mine = (loads += 1)
+      loads += 1
+      const mine = loads
       isLoading = true
       hub.cancelRecovery()
+      fallback.cancel()
       const { mode } = changes.begin(target)
       const element = elements.get(mode)
       if (element !== elements.getActive()) elements.getActive().pause()
@@ -79,7 +63,7 @@ export const createAudioEngine = (deps: AudioEngineDeps = {}): MusicEngine => {
       picture.sync()
       element.src = getItemUrl(target, mode)
       element.playbackRate = rate
-      const ready = waitForLoad({
+      const ready = handover.wait({
         target,
         element,
         signal,
@@ -125,7 +109,11 @@ export const createAudioEngine = (deps: AudioEngineDeps = {}): MusicEngine => {
     attach: elements.attach,
     castTarget: () =>
       musicCastTarget(item, elements.getActive(), elements.audio),
-    setMode: (mode) => changes.change({ mode }),
+    setMode(mode) {
+      const result = changes.change({ mode })
+      if (isLoading) handover.take(result)
+      return result
+    },
     setVersion: changes.changeVersion,
     setResolution: (resolution) => changes.change({ resolution }),
     setNormalize(isEnabled) {
