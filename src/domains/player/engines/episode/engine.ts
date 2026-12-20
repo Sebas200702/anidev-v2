@@ -25,6 +25,7 @@ import { createPreviewRefresh, watchDataSaver } from './previews'
 import { CAPABILITIES } from './capabilities'
 import type { EpisodeContext } from './context'
 import { createSourceDriver } from './driver'
+import { createRecovery } from './recover'
 import { createFailover, createFailureReporter } from './failover'
 import { askLanguage } from './language-choice'
 import { createEpisodeControls } from './episode-controls'
@@ -59,22 +60,14 @@ export const createEpisodeEngine = (
     isLoading: false,
     createTrack: deps.createTrack,
   }
-  const recover = async () => {
-    try {
-      await ctx.failover.recover(video.currentTime)
-      await controls.afterReopen(!video.paused)
-    } catch {
-      if (!ctx.controller.signal.aborted)
-        emit({ type: 'error', message: 'sources-exhausted', fatal: true })
-    }
-  }
+  let recover: (() => Promise<void>) | undefined
   ctx.failover = createFailover({
     getCandidates: () => candidatesOf(ctx),
     attach: async (source, startAt) => {
       const result = await ctx.driver.attach(source, {
         startAt,
         signal: ctx.controller.signal,
-        onFatal: () => void recover(),
+        onFatal: () => void recover?.(),
         onLevel: (height) => patchSession({ activeHeight: height || null }),
       })
       ctx.heights = result.heights
@@ -87,8 +80,9 @@ export const createEpisodeEngine = (
   ctx.watchCues = cueWatcher.watch
   ctx.refreshPreview = createPreviewRefresh(ctx, deps.fetchImpl)
   const stopDataSaverWatch = watchDataSaver(() => ctx.refreshPreview?.())
-  ctx.pip = createEpisodePip(video, () => ctx.surface)
+  ctx.pip = (deps.createPip ?? createEpisodePip)(video, () => ctx.surface)
   const controls = createEpisodeControls(ctx, store, emit)
+  recover = createRecovery(ctx, emit, controls.afterReopen)
   const unbind = bindVideoEvents(ctx, emit, store)
   setEpisodeControls(controls.public)
   ctx.selectLanguage = controls.public.selectLanguage
@@ -114,10 +108,12 @@ export const createEpisodeEngine = (
     pause: () => video.pause(),
     seek(seconds) {
       video.currentTime = seconds
+      controls.switching.noteSeek(seconds)
     },
     setVolume: sound.setVolume,
     setRate: controls.public.setRate,
-    getSnapshot: () => readSnapshot(video, ctx.isLoading),
+    getSnapshot: () =>
+      controls.switching.hold(readSnapshot(video, ctx.isLoading)),
     castTarget: () => castTargetOf(ctx),
     subscribe(listener) {
       listeners.add(listener)
@@ -131,6 +127,10 @@ export const createEpisodeEngine = (
     destroy() {
       ctx.recorder?.flush(video.currentTime, video.duration)
       ctx.controller.abort()
+      // Close the pop-up and forget the home so its `pagehide` cannot bring
+      // the dead element back into the page.
+      ctx.pip?.close()
+      ctx.surface = undefined
       unbind()
       cueWatcher.dispose()
       stopDataSaverWatch()

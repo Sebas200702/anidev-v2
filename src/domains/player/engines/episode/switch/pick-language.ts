@@ -50,7 +50,13 @@ export const pickLanguage = (
     ctx.failover.reset()
     patchSession({ selectedKey: key })
   }
-  if (playingId === undefined || !option.sources.includes(playingId))
+  // While a switch is opening, the playing source is about to change: only a
+  // new switch makes this pick the last word of the burst.
+  if (
+    switchSource.isPending() ||
+    playingId === undefined ||
+    !option.sources.includes(playingId)
+  )
     return void switchSource({
       label: option.kind.toUpperCase(),
       apply: choose,

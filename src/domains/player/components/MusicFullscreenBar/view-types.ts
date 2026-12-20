@@ -14,6 +14,8 @@ export interface MusicFullscreenBarViewProps {
   positionLabel: string
   durationLabel: string
   isMuted: boolean
+  /** The music buffers or a mode switch loads: the play button shows a ring. */
+  isBusy?: boolean
   /** Volume, 0-1. */
   volume?: number
   /** The lyrics layer is on. */
@@ -23,6 +25,8 @@ export interface MusicFullscreenBarViewProps {
   /** Markers drawn over the timeline. */
   timelineOverlay?: ReactNode
   cast?: ReactNode
+  /** Touch screens: mode toggle and cast in a top strip, off the crowded row. */
+  touchActions?: ReactNode
   /** Tracks in the queue; shows the queue ticket with `onQueue`. */
   queueCount?: number
   isQueueOpen?: boolean
@@ -37,5 +41,10 @@ export interface MusicFullscreenBarViewProps {
   onToggleMute: () => void
   onVolume: (volume: number) => void
   onToggleLyrics: () => void
+  /** Audio/video toggle; hidden without it. */
+  onToggleMode?: () => void
+  isVideo?: boolean
+  hasVideo?: boolean
+  isSwitching?: boolean
   onExit: () => void
 }

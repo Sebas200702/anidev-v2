@@ -12,6 +12,16 @@ export interface MusicPrefs {
   mode: 'audio' | 'video'
 }
 
+const listeners = new Set<(prefs: MusicPrefs) => void>()
+
+/** Calls `listener` whenever a write changes the stored mode. */
+export const onMusicPrefsChange = (
+  listener: (prefs: MusicPrefs) => void
+): (() => void) => {
+  listeners.add(listener)
+  return () => listeners.delete(listener)
+}
+
 /** Reads the preferences; defaults when missing or unreadable. */
 export const readMusicPrefs = (): MusicPrefs => {
   try {
@@ -32,12 +42,13 @@ export const readMusicPrefs = (): MusicPrefs => {
 
 /** Saves the given preferences over the stored ones; failures are ignored. */
 export const writeMusicPrefs = (change: Partial<MusicPrefs>): void => {
+  const before = readMusicPrefs()
+  const after = { ...before, ...change }
   try {
-    globalThis.localStorage?.setItem(
-      KEY,
-      JSON.stringify({ ...readMusicPrefs(), ...change })
-    )
+    globalThis.localStorage?.setItem(KEY, JSON.stringify(after))
   } catch {
     // The choice then only lasts until the page closes.
   }
+  if (after.mode === before.mode) return
+  for (const listener of listeners) listener(after)
 }

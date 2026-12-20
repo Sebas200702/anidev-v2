@@ -44,6 +44,10 @@ export const buildReceiverMedia = (
   origin: string
 ): ReceiverMedia | undefined => {
   if (!isReceiverReachable(origin)) return undefined
+  const textTracks = target.textTracks?.map((track) => ({
+    ...track,
+    url: absolute(track.url, origin),
+  }))
   return {
     contentUrl: absolute(target.url, origin),
     contentType: toContentType(target.format),
@@ -51,5 +55,9 @@ export const buildReceiverMedia = (
     subtitle: target.subtitle,
     artworkUrl: target.artworkUrl && absolute(target.artworkUrl, origin),
     startAt: target.position,
+    ...(textTracks?.length && {
+      textTracks,
+      activeTextLanguage: target.activeTextLanguage,
+    }),
   }
 }

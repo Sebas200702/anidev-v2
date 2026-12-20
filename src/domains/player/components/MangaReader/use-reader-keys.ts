@@ -20,9 +20,12 @@ export const handleReaderKey = (
   event: Pick<
     KeyboardEvent,
     'altKey' | 'ctrlKey' | 'key' | 'metaKey' | 'preventDefault' | 'shiftKey'
-  >
+  > & { target?: EventTarget | null }
 ): void => {
   if (event.ctrlKey || event.metaKey || event.altKey) return
+  // The chapter list sits inside the reader and handles its own keys.
+  const target = event.target as Element | null | undefined
+  if (target?.closest?.('[data-manga-chapters]')) return
   const { controls, store } = getMangaSession()
   const { direction } = store.getState().reading
   const action = resolveNavKey(event.key, event.shiftKey, direction)

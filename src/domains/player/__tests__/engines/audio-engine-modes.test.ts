@@ -11,6 +11,7 @@ import {
   makeReady,
   videoItem,
 } from '@player/__tests__/helpers/music-engine'
+import { failEveryAttempt } from '@player/__tests__/engines/audio/fail-video'
 
 beforeEach(() => vi.useFakeTimers())
 afterEach(() => vi.useRealTimers())
@@ -32,7 +33,8 @@ describe('music engine modes', () => {
     const switching = engine.setMode('video')
     expect(video.src).toBe('/media/music/7/video')
     expect(video.play).not.toHaveBeenCalled()
-    expect(audio.pause).not.toHaveBeenCalled()
+    // The audio stops at once; the video takes over alone.
+    expect(audio.paused).toBe(true)
 
     makeReady(video)
     await vi.advanceTimersByTimeAsync(0)
@@ -44,7 +46,7 @@ describe('music engine modes', () => {
     expect(audio.pause).toHaveBeenCalled()
   })
 
-  it('crossfades the two channels over 150 ms', async () => {
+  it('starts the video alone, without fading out an audio that is paused', async () => {
     const { engine, video, context, loadItem } = createMusicRig()
     await loadItem()
     await engine.play()
@@ -52,9 +54,8 @@ describe('music engine modes', () => {
     makeReady(video)
     await vi.advanceTimersByTimeAsync(150)
     await switching
-    const [outgoing, incoming] = [context.channel(0), context.channel(1)]
-    expect(outgoing.linearRampToValueAtTime).toHaveBeenCalledWith(0, 0.15)
-    expect(incoming.linearRampToValueAtTime).toHaveBeenCalledWith(1, 0.15)
+    expect(context.channel(1).linearRampToValueAtTime).not.toHaveBeenCalled()
+    expect(video.paused).toBe(false)
   })
 
   it('switches while paused without starting playback', async () => {
@@ -89,9 +90,9 @@ describe('music engine modes', () => {
     await loadItem()
     await engine.play()
     const switching = engine.setMode('video')
-    video.emit('error')
+    await failEveryAttempt(video)
     expect(await switching).toBe(false)
-    expect(audio.pause).not.toHaveBeenCalled()
+    expect(audio.paused).toBe(false)
     expect(engine.getSnapshot().status).toBe('playing')
     // A video that never loaded must not stay on show over the artwork.
     expect(video.hidden).toBe(true)
@@ -124,7 +125,7 @@ describe('music engine loading state of a mode switch', () => {
     await loadItem()
     await engine.play()
     const switching = engine.setMode('video')
-    video.emit('error')
+    await failEveryAttempt(video)
     await switching
     expect(musicSessionStore.getState()).toMatchObject({
       mode: 'audio',

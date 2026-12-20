@@ -37,7 +37,7 @@ import ViewerStates from './viewer-states.astro'
 
 const { group, label = DEFAULT_VIEWER_LABEL } = Astro.props as Props
 const idBase = `image-viewer-${group.replace(/[^\w-]/g, '-')}`
-const icon = { className: 'size-5', strokeWidth: 2, 'aria-hidden': true }
+const icon = { class: 'size-5', strokeWidth: 2, 'aria-hidden': true }
 const sideButton = 'bg-surface/80 border-solid backdrop-blur-sm'
 ---
 

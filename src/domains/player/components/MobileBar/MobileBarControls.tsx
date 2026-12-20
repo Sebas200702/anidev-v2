@@ -6,6 +6,7 @@
  * Media items get play/pause, next and queue; a manga chapter is read, so it
  * gets previous and next page and no playback or queue buttons (FIG. 29).
  */
+import { PlayPauseGlyph } from '@player/components/music-mode-toggle/PlayPauseGlyph'
 import {
   IconList,
   IconPlayerPauseFilled,
@@ -24,6 +25,7 @@ type Props = Pick<
   MobileBarViewProps,
   | 'variant'
   | 'status'
+  | 'isBusy'
   | 'onToggle'
   | 'onPrevious'
   | 'onNext'
@@ -54,14 +56,15 @@ export function MobileBarControls(props: Readonly<Props>) {
         <button
           type="button"
           aria-label={isPlaying ? 'Pause' : 'Play'}
+          aria-busy={props.isBusy || undefined}
           className={BUTTON}
           onClick={props.onToggle}
         >
-          {isPlaying ? (
-            <IconPlayerPauseFilled aria-hidden="true" className="size-6" />
-          ) : (
-            <IconPlayerPlayFilled aria-hidden="true" className="size-6" />
-          )}
+          <PlayPauseGlyph
+            isPlaying={isPlaying}
+            isBusy={props.isBusy}
+            className="size-6"
+          />
         </button>
       )}
       <button

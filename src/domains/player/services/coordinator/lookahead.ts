@@ -6,7 +6,7 @@
 import type { MediaItem } from '@player/types'
 import { canAdvanceByItself } from './auto-advance'
 import type { CoordinatorContext } from './context'
-import type { Incoming } from './crossfade'
+import type { Incoming, Warmable } from './crossfade'
 import {
   getCrossfadeSeconds,
   getNextUid,
@@ -18,7 +18,8 @@ import {
 export const maybePreload = (ctx: CoordinatorContext, item: MediaItem) => {
   const { engine, store, registry } = ctx
   if (!engine) return
-  const { queue } = store.getState()
+  const { queue, playback } = store.getState()
+  if (playback.isSwitching) return
   const nextUid = getNextUid(queue)
   const upcoming = nextUid === undefined ? undefined : queue.items[nextUid]
   if (!upcoming || nextUid === ctx.preloadedUid) return
@@ -70,6 +71,7 @@ export const maybeCrossfade = (ctx: CoordinatorContext, item: MediaItem) => {
     nextUid === ctx.crossfadeUid ||
     ctx.extras.blocksOverlap() ||
     playback.status !== 'playing' ||
+    playback.isSwitching ||
     !canAdvanceByItself(item, prefs)
   )
     return
@@ -106,6 +108,7 @@ export const handOver = (
   if (!started) return
   if (ctx.abort !== mine || ctx.activeUid !== item.uid)
     return started.engine.destroy()
+  ;(started.engine as Warmable).publish?.()
   ctx.incoming = started
   ctx.send({ type: 'next', reason: 'ended' })
   if (ctx.incoming) {

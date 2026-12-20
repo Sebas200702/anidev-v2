@@ -55,6 +55,40 @@ describe('buildReceiverMedia', () => {
   })
 })
 
+describe('buildReceiverMedia subtitles', () => {
+  it('makes the WebVTT URLs absolute on the receiver origin', () => {
+    const media = buildReceiverMedia(
+      target({
+        textTracks: [
+          { url: '/api/stream/1/es.vtt', language: 'es', label: 'ES' },
+          {
+            url: 'https://cdn.example.org/en.vtt',
+            language: 'en',
+            label: 'EN',
+          },
+        ],
+        activeTextLanguage: 'es',
+      }),
+      'https://anidev.app'
+    )
+    expect(media?.textTracks).toEqual([
+      {
+        url: 'https://anidev.app/api/stream/1/es.vtt',
+        language: 'es',
+        label: 'ES',
+      },
+      { url: 'https://cdn.example.org/en.vtt', language: 'en', label: 'EN' },
+    ])
+    expect(media?.activeTextLanguage).toBe('es')
+  })
+
+  it('leaves media without subtitles untouched', () => {
+    const media = buildReceiverMedia(target(), 'https://anidev.app')
+    expect(media?.textTracks).toBeUndefined()
+    expect(media?.activeTextLanguage).toBeUndefined()
+  })
+})
+
 describe('isReceiverReachable', () => {
   it('needs a public https origin', () => {
     expect(isReceiverReachable('https://anidev.app')).toBe(true)

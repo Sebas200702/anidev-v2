@@ -18,6 +18,7 @@ export type AudioDockBarDemoProps = Omit<
   | 'onQueue'
   | 'onFullscreen'
   | 'onToggleLyrics'
+  | 'onToggleMode'
   | 'onSettings'
 >
 
@@ -35,6 +36,7 @@ export function AudioDockBarDemo(bar: Readonly<AudioDockBarDemoProps>) {
       onQueue={noop}
       onFullscreen={noop}
       onToggleLyrics={noop}
+      onToggleMode={noop}
       onSettings={noop}
     />
   )

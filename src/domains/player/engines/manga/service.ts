@@ -7,59 +7,33 @@
  * past the last page. Page URLs live here only, never in the queue item.
  */
 import { initImageRetry } from '@manga/components/manga-reader/image-retry'
-import type { ChapterRef, MangaPage } from '@player/manga-sources'
+import type { ChapterRef } from '@player/manga-sources'
 import type {
   EngineEvent,
-  EngineLoadOptions,
   EngineSnapshot,
-  EngineStatus,
   MangaItem,
   MediaEngine,
 } from '@player/types'
+import { MangaChapterLoader } from './chapter-loader'
 import { MANGA_CAPABILITIES } from './constants'
+import { resolveLanguageSwitch } from './language'
+import { clampPage } from './navigation'
 import {
-  openChapter,
   saveChapterProgress,
   snapshotOf,
   stepWithReading,
 } from './open-chapter'
-import { EngineEmitter } from './emitter'
-import { resolveLanguageSwitch } from './language'
-import { clampPage } from './navigation'
-import { PagePreloader } from './preload'
-import { ReadingSettings, withPageSize } from './reading'
-import type { MangaEngineDeps } from './types'
+import { withPageSize } from './reading'
 
 /** Reader engine over an abstract {@link MangaSource}. */
-export class MangaEngine implements MediaEngine<MangaItem> {
+export class MangaEngine
+  extends MangaChapterLoader
+  implements MediaEngine<MangaItem>
+{
   readonly kind = 'manga'
   readonly capabilities = MANGA_CAPABILITIES
-  protected readonly events = new EngineEmitter()
-  private readonly preloader: PagePreloader
-  protected ref: ChapterRef | null = null
-  protected pages: MangaPage[] = []
-  private position = 0
-  private chapterNumber: number | null = null
-  private status: EngineStatus = 'idle'
-  readonly reading: ReadingSettings
-
-  constructor(protected readonly deps: MangaEngineDeps) {
-    this.reading = new ReadingSettings(deps.mangaType)
-    this.preloader = new PagePreloader(deps.preloadImage)
-  }
-
-  async load(item: MangaItem, options: EngineLoadOptions): Promise<void> {
-    this.status = 'loading'
-    const opened = await openChapter(this.deps, item, options)
-    if (!opened) return
-    this.ref = opened.ref
-    this.pages = opened.pages
-    this.chapterNumber = opened.chapterNumber
-    this.position = opened.position
-    this.status = 'ready'
-    this.preloader.sync(this.pages, this.position)
-    this.events.emit({ type: 'ready' })
-  }
+  private lastSwitch = 0
+  private pendingSwitches = 0
 
   async play(): Promise<void> {
     if (this.status !== 'idle' && this.status !== 'loading')
@@ -71,11 +45,13 @@ export class MangaEngine implements MediaEngine<MangaItem> {
   }
 
   seek(page: number): void {
+    if (this.status === 'loading') return
     this.moveTo(clampPage(Math.round(page), this.pages.length))
   }
 
   /** Steps forward a page (a spread in double mode); past the last page ends. */
   next(): void {
+    if (this.status === 'loading') return
     const target = this.step(1)
     if (target !== null) {
       this.moveTo(target)
@@ -87,6 +63,7 @@ export class MangaEngine implements MediaEngine<MangaItem> {
 
   /** Steps back a page (a spread in double mode). */
   previous(): void {
+    if (this.status === 'loading') return
     const target = this.step(-1)
     if (target !== null) this.moveTo(target)
   }
@@ -104,12 +81,35 @@ export class MangaEngine implements MediaEngine<MangaItem> {
     withPageSize(this.pages, index, width, height)
   }
 
-  /** Same chapter number in `language`, keeping the page; `null` if none. */
+  /** Whether a language pick is still waiting for its chapter. */
+  hasPendingSwitch(): boolean {
+    return this.pendingSwitches > 0
+  }
+
+  /**
+   * Same chapter number in `language`, keeping the page; `null` if none.
+   *
+   * @remarks
+   * Only the latest pick wins: an earlier one that resolves later is dropped
+   * before it shows anything or saves progress for a chapter never read.
+   */
   async switchLanguage(language: string): Promise<ChapterRef | null> {
     if (!this.ref) return null
     const { source } = this.deps
-    const next = await resolveLanguageSwitch(source, this.ref, language)
-    if (!next) return null
+    const id = this.loadId
+    this.lastSwitch += 1
+    const pick = this.lastSwitch
+    this.pendingSwitches += 1
+    const next = await resolveLanguageSwitch(
+      source,
+      this.ref,
+      language
+    ).finally(() => {
+      this.pendingSwitches -= 1
+    })
+    // Another chapter opened or another pick came meanwhile: stale answer.
+    if (!next || id !== this.loadId || pick !== this.lastSwitch) return null
+    this.fellBackFrom = null
     this.ref = next.ref
     this.pages = next.pages
     this.moveTo(clampPage(this.position, this.pages.length))
@@ -129,7 +129,7 @@ export class MangaEngine implements MediaEngine<MangaItem> {
   }
 
   destroy(): void {
-    this.preloader.clear()
+    this.endLifecycle()
     this.events.clear()
     this.pages = []
     this.status = 'idle'

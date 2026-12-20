@@ -8,7 +8,8 @@ import { getItemUrl } from './helpers'
 
 /** A hidden `<audio>` that fetches the next track ahead. */
 export interface Preloader {
-  load(next: MusicItem): void
+  /** Warms `next` in `mode` (its own mode by default). */
+  load(next: MusicItem, mode?: 'audio' | 'video'): void
   release(): void
 }
 
@@ -18,10 +19,10 @@ export const createPreloader = (
 ): Preloader => {
   let element: HTMLAudioElement | undefined
   return {
-    load(next) {
+    load(next, mode) {
       element ??= createAudio()
       element.preload = 'auto'
-      element.src = getItemUrl(next)
+      element.src = getItemUrl(next, mode)
     },
     release: () => element?.removeAttribute('src'),
   }

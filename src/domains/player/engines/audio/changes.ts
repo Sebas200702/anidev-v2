@@ -4,30 +4,24 @@
  * @module domains/player/engines/audio/changes
  * @remarks Keeps the viewer's choices for the playing track, loads its options
  * from `/sources`, mirrors both into the session and runs each change through
- * `transferPlayback`. A failed change keeps playback as it was.
+ * `transferPlayback`. The audible element pauses when a switch starts; a
+ * failed change gives playback back as it was. The viewer's mode is stored
+ * when chosen, so a change that never finishes cannot revert it.
  */
-import type { MusicItem } from '@player/types'
-import {
-  buildMusicSourceUrl,
-  getResolutionOptions,
-} from '@player/utils/music-source'
-import { VIDEO_LOAD_TIMEOUT_MS } from './constants'
-import { createLoadGuard, reportFailure } from './failure'
+import { getResolutionOptions } from '@player/utils/music-source'
+import { reportFailure } from './failure'
 import { createPendingChange, isSameSelection } from './pending'
 import type { MusicChanges, MusicChangesDeps } from './changes-types'
 import {
   musicSessionStore,
   patchMusicSession,
   readMusicPrefs,
-  resetMusicSession,
   writeMusicPrefs,
 } from './session'
-import {
-  applySourceOptions,
-  fetchMusicSources,
-  type SourceRow,
-} from './sources'
-import { restoreSource, transferPlayback } from './transfer'
+import { createSessionSink } from './session-sink'
+import { createSourceRows } from './source-rows'
+import { runSwitch, type SwitchEnv } from './switch-run'
+import { isVideoMissing } from './video-check'
 import type { MusicSelection } from './types'
 
 export type { MusicChanges, MusicChangesDeps } from './changes-types'
@@ -35,111 +29,82 @@ export type { MusicChanges, MusicChangesDeps } from './changes-types'
 /** Creates the change handler of one engine. */
 export const createMusicChanges = (deps: MusicChangesDeps): MusicChanges => {
   let selection: MusicSelection = { mode: 'audio' }
-  let rows: SourceRow[] = []
-  const pending = createPendingChange(deps)
-  let rowsRequest: AbortController | undefined
-
-  const loadRows = async (item: MusicItem, signal: AbortSignal) => {
-    const loaded = await fetchMusicSources(item.payload.musicId, signal)
-    if (signal.aborted) return
-    rows = loaded
-    applySourceOptions(rows, selection.version)
+  let inflight: { target: MusicSelection; result: Promise<boolean> } | undefined
+  const sink = createSessionSink()
+  const pending = createPendingChange({ ...deps, patch: sink.patch })
+  const source = createSourceRows(sink.patch)
+  const env: SwitchEnv = {
+    deps,
+    pending,
+    sink,
+    source,
+    getSelection: () => selection,
+    setSelection: (next) => {
+      selection = next
+    },
+    reportFailure: (signal, mode, url) =>
+      changes.reportFailure(signal, mode, url),
   }
 
   const changes: MusicChanges = {
     begin(item) {
       pending.cancel()
-      rowsRequest?.abort()
-      rowsRequest = new AbortController()
       const { version, resolution } = item.payload
       // An audio item takes the viewer's last choice, a video one keeps its own.
       const mode =
         item.payload.mode === 'video' ? 'video' : readMusicPrefs().mode
       selection = { mode, version, resolution }
-      rows = []
-      resetMusicSession()
-      patchMusicSession({ musicId: item.payload.musicId, ...selection })
-      void loadRows(item, rowsRequest.signal)
+      sink.reset()
+      sink.patch({ musicId: item.payload.musicId, ...selection })
+      source.load(item, () => selection.version)
       return selection
     },
+    getMode: () => selection.mode,
+    setBuffering: (isBuffering) => sink.patch({ isBuffering }),
+    isSwitching: pending.isRunning,
+    setWantsPlay: pending.setWantsPlay,
     fallBackToAudio() {
       selection = { ...selection, mode: 'audio', resolution: undefined }
-      patchMusicSession({ mode: 'audio', resolution: undefined })
+      sink.patch({ mode: 'audio', resolution: undefined })
     },
-    async change(next) {
+    hold: sink.hold,
+    publish: sink.publish,
+    reportFailure: (signal, mode, url) =>
+      reportFailure(signal, mode, url, sink.patch),
+    isVideoMissing: (signal, url) =>
+      isVideoMissing(source, selection.version, url, signal),
+    change(next) {
       const item = deps.getItem()
-      if (!item) return false
+      if (!item) return Promise.resolve(false)
+      // Stored at the click: later tracks follow it even if this change fails
+      // or a newer one aborts it.
+      if (next.mode) writeMusicPrefs({ mode: next.mode })
       const target = { ...selection, ...next }
       if (isSameSelection(target, selection)) {
+        const wasRunning = pending.isRunning()
+        inflight = undefined
         pending.cancel()
-        return true
-      }
-      const from = deps.getActive()
-      const to = deps.getElement(target.mode)
-      const mine = pending.begin(to)
-      const previous = { url: from.src, position: from.currentTime }
-      const wasPlaying = !from.paused
-      patchMusicSession({
-        isSwitching: true,
-        notice: undefined,
-        pendingMode: target.mode,
-      })
-      deps.freeze(true)
-      deps.onSwitching(true)
-      const guard = createLoadGuard(mine.signal, VIDEO_LOAD_TIMEOUT_MS)
-      let hasFailed = false
-      try {
-        await transferPlayback({
-          from,
-          to,
-          url: buildMusicSourceUrl({
-            musicId: item.payload.musicId,
-            ...target,
-          }),
-          graph: deps.graph,
-          rate: deps.getRate(),
-          signal: guard.signal,
-          onSwap: () => {
-            selection = target
-            deps.swap(to)
-          },
-        })
-        patchMusicSession({
-          ...target,
-          resolutions: getResolutionOptions(rows, target.version),
-        })
-        writeMusicPrefs({ mode: target.mode })
-        deps.onChange()
-        return true
-      } catch {
-        if (from === to && !mine.signal.aborted)
-          await restoreSource(from, previous.url, previous.position, wasPlaying)
-        if (from !== to && !mine.signal.aborted) {
-          // Stop the failed load from eating the bandwidth of the playing one.
-          to.removeAttribute('src')
-          to.load()
-        }
-        hasFailed = !mine.signal.aborted
-        return false
-      } finally {
-        guard.dispose()
         deps.freeze(false)
-        if (pending.isCurrent(mine)) {
-          patchMusicSession({ isSwitching: false, pendingMode: undefined })
-          deps.onSwitching(false)
-        }
-        // After the loader is gone: the probe may take a while on a slow link.
-        if (hasFailed)
-          await reportFailure(
-            mine.signal,
-            target.mode,
-            buildMusicSourceUrl({ musicId: item.payload.musicId, ...target })
-          )
+        if (wasRunning && pending.wantsPlay())
+          void deps
+            .getActive()
+            .play()
+            .catch(() => {})
+        return Promise.resolve(true)
       }
+      if (inflight && isSameSelection(target, inflight.target))
+        return inflight.result
+      const result = runSwitch(env, item, target)
+      const slot = { target, result }
+      inflight = slot
+      void result.finally(() => {
+        if (inflight === slot) inflight = undefined
+      })
+      return result
     },
     changeVersion(version) {
       const kept = selection.resolution
-      const options = getResolutionOptions(rows, version)
+      const options = getResolutionOptions(source.rows, version)
       const resolution = kept && options.includes(kept) ? kept : undefined
       return changes.change({ version, resolution })
     },

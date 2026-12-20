@@ -44,6 +44,11 @@ export class MangaProgressStore {
     migrateLegacyProgress(this.storage)
   }
 
+  /** Sends the position the account sync still holds back. */
+  flush(): void {
+    this.sync?.flush()
+  }
+
   /** Saved page index, or `null` when none or unreadable. */
   read(sourceId: string, ref: ChapterRef): number | null {
     try {

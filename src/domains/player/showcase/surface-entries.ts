@@ -12,6 +12,7 @@ import {
   textControl,
   numberControl,
   selectControl,
+  booleanControl,
   statusControl,
 } from './controls'
 
@@ -81,6 +82,7 @@ export const surfaceShowcaseEntries: readonly ShowcaseEntry[] = [
       textControl('subtitle', 'Artist'),
       textControl('lyricLine', 'Lyric line'),
       statusControl,
+      booleanControl('isBusy', 'Buffering'),
       selectControl('thumb', 'Thumbnail', ['video', 'square', 'portrait']),
       numberControl('progress', 'Progress (0-1)'),
     ],

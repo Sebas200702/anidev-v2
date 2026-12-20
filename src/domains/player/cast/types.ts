@@ -3,7 +3,7 @@
  *
  * @module domains/player/cast/types
  */
-import type { CastTarget } from '@player/types'
+import type { CastTarget, CastTextTrack } from '@player/types'
 
 /** The three ways to send playback to a TV. */
 export type CastBackendId = 'remote' | 'airplay' | 'google'
@@ -56,6 +56,8 @@ export interface CastControl {
   subscribe(listener: (change: 'time' | 'status' | 'ended') => void): () => void
   /** Plays other media in the same session (the queue advanced). */
   load(media: ReceiverMedia): Promise<void>
+  /** Shows the subtitle track of `language` on the receiver (`null`: none). */
+  setTextTrack(language: string | null): void
   end(): void
 }
 
@@ -92,4 +94,8 @@ export interface ReceiverMedia {
   subtitle?: string
   artworkUrl?: string
   startAt: number
+  /** WebVTT subtitles, with URLs on the receiver origin. */
+  textTracks?: CastTextTrack[]
+  /** Language of the subtitle track to show; `undefined` when off. */
+  activeTextLanguage?: string
 }

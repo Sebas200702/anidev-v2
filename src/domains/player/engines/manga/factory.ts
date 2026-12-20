@@ -14,8 +14,6 @@ import { MangaReaderEngine } from './reader'
 export const createMangaEngine = (): MangaReaderEngine => {
   const session = getMangaSession()
   const sync = createMangaProgressSync()
-  // Page exit: send the last position that the throttle held back.
-  globalThis.addEventListener?.('pagehide', sync.flush)
   const engine = new MangaReaderEngine({
     source: mangaSource,
     progress: new MangaProgressStore(globalThis.localStorage, sync),
