@@ -15,3 +15,7 @@ export const buildFailureReportSeenKey = (
   ip: string,
   sourceId: string
 ): string => `rl:stream-fail-seen:${ip}:${sourceId}`
+
+/** Throttle key: one sub-request failure record per source per window. */
+export const buildFailureRecordSlotKey = (sourceId: string): string =>
+  `rl:stream-fail-record:${sourceId}`

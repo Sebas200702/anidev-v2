@@ -41,6 +41,7 @@ import {
   serveWithSourceRefresh,
 } from './source-row'
 import { isStoryboardKind } from './storyboard'
+import { withUpstreamFailureRecording } from './upstream-failure'
 
 export { parseStreamPath }
 
@@ -105,7 +106,8 @@ export const streamingService = {
       return shapeResponse(response, kind, upstreamUrl, parts, normalize)
     }
 
-    return parts.blob ? serve(row) : serveWithSourceRefresh(row, serve)
+    if (!parts.blob) return serveWithSourceRefresh(row, serve)
+    return withUpstreamFailureRecording(row, request.signal, serve)
   },
 
   /**

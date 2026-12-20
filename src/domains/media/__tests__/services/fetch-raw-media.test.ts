@@ -110,6 +110,42 @@ describe('fetchRawMedia', () => {
     expect(result.mimeType).toBe('audio/mpeg')
   })
 
+  it('asks for the first chunk when a video request carries no Range', async () => {
+    getRawMeta.mockResolvedValue({ src: 'https://cdn/clip.webm' })
+    fetchMediaStream.mockResolvedValue(streamResult('video/webm', 206))
+
+    await fetchRawMedia({ ...path, mediaType: 'video' as MediaType })
+
+    expect(fetchMediaStream).toHaveBeenCalledWith('https://cdn/clip.webm', {
+      range: 'bytes=0-',
+    })
+  })
+
+  it('forwards a client Range on a video request unchanged', async () => {
+    getRawMeta.mockResolvedValue({ src: 'https://cdn/clip.webm' })
+    fetchMediaStream.mockResolvedValue(streamResult('video/webm', 206))
+
+    await fetchRawMedia(
+      { ...path, mediaType: 'video' as MediaType },
+      { range: 'bytes=100-199' }
+    )
+
+    expect(fetchMediaStream).toHaveBeenCalledWith('https://cdn/clip.webm', {
+      range: 'bytes=100-199',
+    })
+  })
+
+  it('leaves a rangeless audio request untouched', async () => {
+    getRawMeta.mockResolvedValue({ src: 'https://cdn/song.mp3' })
+    fetchMediaStream.mockResolvedValue(streamResult('audio/mpeg'))
+
+    await fetchRawMedia({ ...path, mediaType: 'audio' as MediaType })
+
+    expect(fetchMediaStream).toHaveBeenCalledWith('https://cdn/song.mp3', {
+      range: undefined,
+    })
+  })
+
   it.each(['image/svg+xml', 'image/svg+xml; charset=utf-8'])(
     'rejects %s as DomainError',
     async (mimeType) => {

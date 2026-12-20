@@ -52,3 +52,12 @@ export const ISO_BMFF_BOXES: ReadonlySet<string> = new Set([
 
 /** Upstream types that disguise media; only these are sniffed. */
 export const DISGUISE_MIME = /^(image\/|text\/|application\/octet-stream$)/i
+
+/**
+ * Minimum gap between two failure records of the same source triggered by
+ * sub-request upstream errors; one dead CDN fails dozens of segments at once.
+ */
+export const UPSTREAM_FAILURE_RECORD_WINDOW_SECONDS = 30
+
+/** Upstream statuses below 500 that still mean the source's link is dead. */
+export const DEAD_LINK_STATUSES: ReadonlySet<number> = new Set([403, 404, 410])

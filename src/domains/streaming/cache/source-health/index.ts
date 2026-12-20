@@ -6,4 +6,5 @@
 export * from './constants'
 export * from './keys'
 export * from './store'
+export * from './throttle'
 export * from './types'
