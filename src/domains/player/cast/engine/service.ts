@@ -74,11 +74,9 @@ export const withCast = (
 
   /** Plays on from the TV's position; a refused autoplay stays paused. */
   const resumeLocal = () => {
-    try {
-      engine.play()?.catch(() => undefined)
-    } catch {
-      // A throwing engine leaves the video paused.
-    }
+    // The executor runs synchronously, so play() still happens inside the
+    // click; a sync throw or a rejection both settle as a swallowed rejection.
+    new Promise((resolve) => resolve(engine.play())).catch(() => undefined)
   }
   const followSubtitles = createSubtitleFollower(
     controller,
