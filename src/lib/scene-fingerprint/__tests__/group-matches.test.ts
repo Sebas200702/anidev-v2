@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { groupMatches } from '../group-matches'
+import { groupMatches } from '@lib/scene-fingerprint/group-matches'
 
 describe('groupMatches', () => {
   it('merges hits of one file within 5 s, keeping the minimum distance', () => {

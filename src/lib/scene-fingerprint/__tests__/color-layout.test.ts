@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { colorLayout } from '../color-layout'
+import { colorLayout } from '@lib/scene-fingerprint/color-layout'
 import {
   blocksFrame,
   gradientFrame,

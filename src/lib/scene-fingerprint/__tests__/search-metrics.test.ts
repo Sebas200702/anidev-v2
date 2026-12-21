@@ -4,7 +4,7 @@ import {
   scoreQuery,
   sweepThresholds,
   zeroFpPoint,
-} from '../search-metrics'
+} from '@lib/scene-fingerprint/search-metrics'
 
 describe('percentile', () => {
   it('uses nearest rank on unsorted values', () => {

@@ -4,7 +4,7 @@
  * @module lib/image-hash/__tests__/low-information
  */
 import { describe, expect, it } from 'vitest'
-import { isLowInformation } from '../browser/low-information'
+import { isLowInformation } from '@lib/image-hash/browser/low-information'
 
 const plane = (fn: (i: number) => number) =>
   Uint8Array.from({ length: 1024 }, (_, i) => fn(i))

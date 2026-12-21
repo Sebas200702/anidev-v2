@@ -10,12 +10,14 @@ import {
   optionalSecret,
   optionalBoolean,
   optionalSmtpUrl,
+  optionalPositiveInt,
   optionalUrl,
   PAIRED_KEYS,
   STORAGE_KEYS,
   withDefault,
-  DEFAULT_MIRURO_SEAL_KEY,
+  miruroSealKey,
 } from '@config/env-fields'
+import { imageSearchEnvShape } from '@config/env-image-search'
 
 /**
  * Zod schema defining required and optional environment variables.
@@ -64,31 +66,8 @@ import {
  *   rotating scraper proxies.
  * @property PROXY_POOL_FILE - Optional path to a proxy list file, one proxy
  *   per line.
- * @property TRACE_MOE_API_KEY - Optional trace.moe API key for higher quotas.
- * @property TRACE_MOE_BASE_URL - trace.moe API base URL; defaults to
- *   `'https://api.trace.moe'`.
- * @property ANIMETRACE_BASE_URL - AnimeTrace API base URL; defaults to
- *   `'https://api.animetrace.com'`.
- * @property IMAGE_SEARCH_LLM_API_KEY - Optional OpenAI-compatible Vision LLM
- *   API key for fallback image identification.
- * @property IMAGE_SEARCH_LLM_BASE_URL - Vision LLM API base URL; defaults to
- *   `'https://generativelanguage.googleapis.com/v1beta/openai'`.
- * @property IMAGE_SEARCH_LLM_MODEL - Vision LLM model identifier; defaults to
- *   `'gemini-3.5-flash-lite'`.
- * @property IMAGE_SEARCH_ANIMETRACE_ENABLED - Opt-in AnimeTrace layer for the
- *   `auto` image search cascade; defaults to `false`.
- * @property IMAGE_SEARCH_BUDGET_MS - End-to-end image search budget in
- *   milliseconds (1000-30000); defaults to `5000`.
- * @property IMAGE_SEARCH_SCENE_ENABLED - Own scene-index layer (S21) in the
- *   episode-screenshot slot of the `auto` cascade; defaults to `false`.
- * @property IMAGE_SEARCH_TRACE_MOE_ENABLED - trace.moe layer in the `auto`
- *   cascade; defaults to `true` (production behavior unchanged).
- * @property SCENE_CROWD_ENABLED - Crowd scene indexing (S29) master switch;
- *   defaults to `false`. Active only together with `SCENE_CROWD_SECRET`.
- * @property SCENE_CROWD_SECRET - HMAC/IP-hash secret of the contribution
- *   tokens (>= 32 chars); the feature is off while unset.
- * @property SCENE_PILOT_DIR - Dev-only: where the scene-hash lab probe stores
- *   uploaded frames; defaults to `~/anidev-scene-top100`.
+ * @remarks
+ * The image search and scene-index variables live in `imageSearchEnvShape`.
  */
 export const envSchema = z
   .object({
@@ -137,52 +116,17 @@ export const envSchema = z
         .refine((value) => isAbsolute(value), 'Must be an absolute path')
         .optional()
     ),
-    MEDIA_CACHE_BUDGET_MB: z.preprocess(
-      (value) => (value === '' ? undefined : value),
-      z.coerce.number().int().positive().optional()
-    ),
+    MEDIA_CACHE_BUDGET_MB: optionalPositiveInt,
 
     STREAM_SIGNING_SECRET: optionalSecret,
-    MIRURO_SEAL_KEY: z.preprocess(
-      (value) => (value === '' ? undefined : value),
-      z
-        .string()
-        .regex(/^[0-9a-fA-F]{32}$/, 'Must be 32 hex chars (16 bytes)')
-        .default(DEFAULT_MIRURO_SEAL_KEY)
-    ),
+    MIRURO_SEAL_KEY: miruroSealKey,
     PROVIDER_SERVICE_URL: optionalUrl,
     PROVIDER_SERVICE_SECRET: optionalSecret,
-    PROVIDER_SERVICE_TIMEOUT_MS: z.preprocess(
-      (value) => (value === '' ? undefined : value),
-      z.coerce.number().int().positive().optional()
-    ),
+    PROVIDER_SERVICE_TIMEOUT_MS: optionalPositiveInt,
 
     PROXY_POOL_URLS: optionalSecret,
     PROXY_POOL_FILE: optionalSecret,
-    TRACE_MOE_API_KEY: optionalSecret,
-    TRACE_MOE_BASE_URL: withDefault('https://api.trace.moe'),
-    ANIMETRACE_BASE_URL: withDefault('https://api.animetrace.com'),
-    IMAGE_SEARCH_LLM_API_KEY: optionalSecret,
-    IMAGE_SEARCH_LLM_BASE_URL: withDefault(
-      'https://generativelanguage.googleapis.com/v1beta/openai'
-    ),
-    IMAGE_SEARCH_LLM_MODEL: withDefault('gemini-3.5-flash-lite'),
-    IMAGE_SEARCH_ANIMETRACE_ENABLED: optionalBoolean(false),
-    IMAGE_SEARCH_BUDGET_MS: z.preprocess(
-      (value) => (value === '' ? undefined : value),
-      z.coerce.number().int().min(1_000).max(30_000).default(5_000)
-    ),
-    IMAGE_SEARCH_SCENE_ENABLED: optionalBoolean(false),
-    IMAGE_SEARCH_TRACE_MOE_ENABLED: optionalBoolean(true),
-    SCENE_CROWD_ENABLED: optionalBoolean(false),
-    SCENE_CROWD_SECRET: z.preprocess(
-      (value) => (value === '' ? undefined : value),
-      z.string().min(32).optional()
-    ),
-    SCENE_PILOT_DIR: z.preprocess(
-      (value) => (value === '' ? undefined : value),
-      z.string().optional()
-    ),
+    ...imageSearchEnvShape,
   })
   .superRefine((values, context) => {
     for (const [first, second] of PAIRED_KEYS) {

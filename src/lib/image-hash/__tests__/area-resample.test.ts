@@ -4,7 +4,7 @@
  * @module lib/image-hash/__tests__/area-resample
  */
 import { describe, expect, it } from 'vitest'
-import { resampleRgbaArea } from '../browser/area-resample'
+import { resampleRgbaArea } from '@lib/image-hash/browser/area-resample'
 
 const rgba = (w: number, h: number, px: (x: number, y: number) => number[]) => {
   const out = new Uint8ClampedArray(w * h * 4)

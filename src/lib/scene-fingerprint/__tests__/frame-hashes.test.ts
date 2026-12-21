@@ -1,6 +1,6 @@
 import { hammingDistance } from '@lib/image-hash'
 import { describe, expect, it } from 'vitest'
-import { frameHashes } from '../frame-hashes'
+import { frameHashes } from '@lib/scene-fingerprint/frame-hashes'
 import { blocksFrame, gradientFrame, H, W } from './support/frames'
 
 describe('frameHashes', () => {

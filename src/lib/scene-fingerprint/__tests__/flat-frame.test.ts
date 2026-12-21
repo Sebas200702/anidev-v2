@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { colorLayout } from '../color-layout'
-import { colorLayoutFlatness, isFlatFrame } from '../flat-frame'
+import { colorLayout } from '@lib/scene-fingerprint/color-layout'
+import {
+  colorLayoutFlatness,
+  isFlatFrame,
+} from '@lib/scene-fingerprint/flat-frame'
 import { blocksFrame, gradientFrame, H, solidFrame, W } from './support/frames'
 
 const cl = (f: Uint8Array) => colorLayout(f, W, H)

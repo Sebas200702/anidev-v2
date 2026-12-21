@@ -7,10 +7,10 @@ import { readFile } from 'node:fs/promises'
 import sharp from 'sharp'
 import { describe, expect, it } from 'vitest'
 import { frameHashes } from '@lib/scene-fingerprint/frame-hashes'
-import { computeBrowserHashes } from '../browser'
-import { phashBits } from '../browser/dct-hash'
-import { hammingDistance } from '../int64'
-import { phashFromRaster } from '../phash'
+import { computeBrowserHashes } from '@lib/image-hash/browser'
+import { phashBits } from '@lib/image-hash/browser/dct-hash'
+import { hammingDistance } from '@lib/image-hash/int64'
+import { phashFromRaster } from '@lib/image-hash/phash'
 
 const W = 320
 const H = 180

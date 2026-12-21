@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { cutBorders } from '../cut-borders'
+import { cutBorders } from '@lib/scene-fingerprint/cut-borders'
 
 /** RGB24 frame: `fill(x, y)` returns the gray level of each pixel. */
 const frame = (

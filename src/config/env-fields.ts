@@ -76,3 +76,18 @@ export const PAIRED_KEYS = [
  * when the scraper canary reports an upstream rotation.
  */
 export const DEFAULT_MIRURO_SEAL_KEY = 'a54d389c18527d9fd3e7f0643e27edbe'
+
+/** Optional positive integer; an empty string counts as unset. */
+export const optionalPositiveInt = z.preprocess(
+  (value) => (value === '' ? undefined : value),
+  z.coerce.number().int().positive().optional()
+)
+
+/** Miruro seal key: 32 hex chars; an empty string falls back to the default. */
+export const miruroSealKey = z.preprocess(
+  (value) => (value === '' ? undefined : value),
+  z
+    .string()
+    .regex(/^[0-9a-fA-F]{32}$/, 'Must be 32 hex chars (16 bytes)')
+    .default(DEFAULT_MIRURO_SEAL_KEY)
+)

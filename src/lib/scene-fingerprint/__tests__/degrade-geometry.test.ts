@@ -5,7 +5,7 @@ import {
   scaledSize,
   subtitleBand,
   subtitleSegments,
-} from '../degrade-geometry'
+} from '@lib/scene-fingerprint/degrade-geometry'
 
 describe('centerCropBox', () => {
   it('keeps 90 % of each side, centered', () => {

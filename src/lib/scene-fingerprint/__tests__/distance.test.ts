@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { l2Distance, mpeg7Distance, traceMoeSimilarity } from '../distance'
+import {
+  l2Distance,
+  mpeg7Distance,
+  traceMoeSimilarity,
+} from '@lib/scene-fingerprint/distance'
 import { REFERENCE } from './support/frames'
 
 describe('distance', () => {

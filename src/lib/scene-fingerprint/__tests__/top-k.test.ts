@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { topK } from '../top-k'
+import { topK } from '@lib/scene-fingerprint/top-k'
 
 describe('topK', () => {
   it('returns the indices of the k smallest values, ascending', () => {

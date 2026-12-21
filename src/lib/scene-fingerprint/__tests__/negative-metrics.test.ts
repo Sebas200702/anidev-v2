@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { negativeOutcome, operatingThreshold } from '../negative-metrics'
+import {
+  negativeOutcome,
+  operatingThreshold,
+} from '@lib/scene-fingerprint/negative-metrics'
 
 describe('negativeOutcome', () => {
   it('flags the related anime, any other anime, or no answer', () => {

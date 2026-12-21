@@ -4,7 +4,7 @@
  * @module lib/scene-capture/__tests__/frame-sampler
  */
 import { describe, expect, it, vi } from 'vitest'
-import { startSampler } from '../frame-sampler'
+import { startSampler } from '@lib/scene-capture/frame-sampler'
 
 const fakeVideo = () => {
   const listeners = new Map<string, () => void>()

@@ -43,6 +43,14 @@ export const GUARDED_PAYLOADS: Partial<Record<CacheVersionName, unknown>> = {
 
 /** Versioned caches with no fixture yet: bump them by hand on any change. */
 export const UNGUARDED: readonly CacheVersionName[] = [
+  'imageSearchModels',
+  'imageSearchPage',
+  'imageSearchResult',
+  'sceneCrowdQueue',
+  'sceneCrowdFlag',
+  'sceneCrowdUsed',
+  'sceneCrowdPending',
+  'sceneCrowdIpq',
   'profileGallery',
   'userAppearance',
   'queueNext',

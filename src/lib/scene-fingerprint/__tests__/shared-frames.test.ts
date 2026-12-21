@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { flagSharedFrames, type FrameHashColumns } from '../shared-frames'
+import {
+  flagSharedFrames,
+  type FrameHashColumns,
+} from '@lib/scene-fingerprint/shared-frames'
 
 /** Rows as [anime, phashHi, phashLo, dhashHi, dhashLo]. */
 const cols = (rows: number[][]): FrameHashColumns => ({
