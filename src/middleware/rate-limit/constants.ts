@@ -53,3 +53,11 @@ export const IMAGE_FEEDBACK_PATH = /^\/api\/search\/image\/feedback\/?$/
 export const IMAGE_FEEDBACK_USER_RATE_LIMIT = 30
 /** Window of the per-user feedback bucket: one hour. */
 export const IMAGE_FEEDBACK_USER_WINDOW_SECONDS = 3600
+/** Crowd scene session (`rl:scene-session:<ip>`): one DB read per call. */
+export const SCENE_SESSION_RATE_LIMIT = 30
+/** Session: `POST /api/scene/contribute/session` (with or without trailing slash). */
+export const SCENE_SESSION_PATH = /^\/api\/scene\/contribute\/session\/?$/
+/** Crowd scene batch (`rl:scene-batch:<ip>`): each one is queued for verification. */
+export const SCENE_BATCH_RATE_LIMIT = 20
+/** Batch: `POST /api/scene/contribute/batch` (with or without trailing slash). */
+export const SCENE_BATCH_PATH = /^\/api\/scene\/contribute\/batch\/?$/

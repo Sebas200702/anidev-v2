@@ -15,6 +15,10 @@ import {
   IMPORT_RATE_LIMIT,
   MEDIA_CACHE_HIT_RATE_LIMIT,
   REQUEST_LIMIT_WINDOW_SECONDS,
+  SCENE_BATCH_PATH,
+  SCENE_BATCH_RATE_LIMIT,
+  SCENE_SESSION_PATH,
+  SCENE_SESSION_RATE_LIMIT,
   MANGA_IMAGE_PATH,
   MANGA_IMAGE_RATE_LIMIT,
   PARTY_PATH,
@@ -124,6 +128,18 @@ export const resolveRateLimit = (
     return {
       keys: [`rl:image-feedback:${ip}`],
       limit: IMAGE_FEEDBACK_RATE_LIMIT,
+    }
+  }
+  if (method === 'POST' && SCENE_SESSION_PATH.test(pathname)) {
+    return {
+      keys: [`rl:scene-session:${ip}`],
+      limit: SCENE_SESSION_RATE_LIMIT,
+    }
+  }
+  if (method === 'POST' && SCENE_BATCH_PATH.test(pathname)) {
+    return {
+      keys: [`rl:scene-batch:${ip}`],
+      limit: SCENE_BATCH_RATE_LIMIT,
     }
   }
   if (pathname.startsWith(MANGA_IMAGE_PATH)) {

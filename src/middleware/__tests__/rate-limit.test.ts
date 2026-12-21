@@ -169,3 +169,31 @@ describe('resolveRateLimit list import', () => {
     })
   })
 })
+
+describe('resolveRateLimit crowd scene contribution (S29)', () => {
+  it('puts the session route in rl:scene-session (30/min)', () => {
+    expect(
+      resolveRateLimit('/api/scene/contribute/session', '1.2.3.4', 'POST')
+    ).toEqual({ keys: ['rl:scene-session:1.2.3.4'], limit: 30 })
+  })
+
+  it('puts the batch route in rl:scene-batch (20/min), slash form too', () => {
+    expect(
+      resolveRateLimit('/api/scene/contribute/batch', '1.2.3.4', 'POST')
+    ).toEqual({ keys: ['rl:scene-batch:1.2.3.4'], limit: 20 })
+    expect(
+      resolveRateLimit('/api/scene/contribute/batch/', '1.2.3.4', 'POST')
+    ).toEqual({ keys: ['rl:scene-batch:1.2.3.4'], limit: 20 })
+  })
+
+  it.each([
+    ['/api/scene/contribute/session', 'GET'],
+    ['/api/scene/contribute/batch', 'PUT'],
+    ['/api/scene/contribute/batch/extra', 'POST'],
+  ])('keeps %s %s in the general bucket', (pathname, method) => {
+    expect(resolveRateLimit(pathname, '1.2.3.4', method)).toEqual({
+      keys: ['rl:gen:1.2.3.4'],
+      limit: 60,
+    })
+  })
+})

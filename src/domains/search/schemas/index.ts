@@ -70,3 +70,11 @@ export {
   type ImageSearchFeedbackResult,
   type ImageSearchFeedbackVerdict,
 } from './image-search-feedback-schema'
+export {
+  sceneBatchBodySchema,
+  sceneBatchRequestSchema,
+  sceneSessionBodySchema,
+  sceneSessionRequestSchema,
+  type SceneBatchBody,
+  type SceneSessionBody,
+} from './scene-crowd-schema'

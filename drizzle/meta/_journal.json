@@ -295,6 +295,13 @@
       "when": 1797470074510,
       "tag": "0041_scene_frame_segment",
       "breakpoints": true
+    },
+    {
+      "idx": 42,
+      "version": "7",
+      "when": 1797873836096,
+      "tag": "0042_scene_coverage",
+      "breakpoints": true
     }
   ]
 }

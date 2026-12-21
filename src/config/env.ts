@@ -94,6 +94,10 @@ import {
  *   episode-screenshot slot of the `auto` cascade; defaults to `false`.
  * @property IMAGE_SEARCH_TRACE_MOE_ENABLED - trace.moe layer in the `auto`
  *   cascade; defaults to `true` (production behavior unchanged).
+ * @property SCENE_CROWD_ENABLED - Crowd scene indexing (S29) master switch;
+ *   defaults to `false`. Active only together with `SCENE_CROWD_SECRET`.
+ * @property SCENE_CROWD_SECRET - HMAC/IP-hash secret of the contribution
+ *   tokens (>= 32 chars); the feature is off while unset.
  */
 /**
  * Miruro `PUBLIC_PROXY_OBF_KEY` verbatim from the watch SSR bootstrap env,
@@ -177,6 +181,11 @@ const envSchema = z
     ),
     IMAGE_SEARCH_SCENE_ENABLED: optionalBoolean(false),
     IMAGE_SEARCH_TRACE_MOE_ENABLED: optionalBoolean(true),
+    SCENE_CROWD_ENABLED: optionalBoolean(false),
+    SCENE_CROWD_SECRET: z.preprocess(
+      (value) => (value === '' ? undefined : value),
+      z.string().min(32).optional()
+    ),
   })
   .refine(
     ({ GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET }) =>
