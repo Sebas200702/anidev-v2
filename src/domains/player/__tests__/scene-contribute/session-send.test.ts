@@ -4,7 +4,11 @@
  * @module domains/player/__tests__/scene-contribute/session-send
  */
 import { describe, expect, it, vi } from 'vitest'
-import { sendBatch, BATCH_URL } from '@player/scene-contribute/send-batch'
+import {
+  globalFetch,
+  sendBatch,
+  BATCH_URL,
+} from '@player/scene-contribute/send-batch'
 import { requestSession, SESSION_URL } from '@player/scene-contribute/session'
 
 const target = {
@@ -109,5 +113,23 @@ describe('sendBatch', () => {
         false
       )
     ).not.toThrow()
+  })
+})
+
+describe('globalFetch', () => {
+  it('resolves window.fetch at call time (a later wrapper still sees it)', async () => {
+    const original = globalThis.fetch
+    const first = vi.fn().mockResolvedValue({ ok: true })
+    globalThis.fetch = first as never
+    const captured = globalFetch // taken before the wrapper is installed
+    const wrapper = vi.fn().mockResolvedValue({ ok: true })
+    globalThis.fetch = wrapper as never
+    try {
+      await captured('/x')
+      expect(wrapper).toHaveBeenCalledWith('/x', undefined)
+      expect(first).not.toHaveBeenCalled()
+    } finally {
+      globalThis.fetch = original
+    }
   })
 })

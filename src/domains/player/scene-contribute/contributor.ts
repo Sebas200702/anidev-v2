@@ -8,6 +8,13 @@
  * (episode/source change, cast, destroy) tears everything down. Nothing here
  * throws into playback; errors are swallowed and logged at debug level.
  */
+import {
+  countBatch,
+  note,
+  noteError,
+  patch,
+  resetDiagnostics,
+} from './diagnostics'
 import { startPipeline, type PipelineDeps } from './pipeline'
 import {
   canContribute,
@@ -15,7 +22,7 @@ import {
   readOptedIn,
   readSaveData,
 } from './conditions'
-import { sendBatch } from './send-batch'
+import { globalFetch, sendBatch } from './send-batch'
 import { requestSession } from './session'
 import type { ContributeDevice, ContributeTarget } from './types'
 
@@ -38,10 +45,6 @@ export interface SceneContributor {
   stop: () => void
 }
 
-const debug = (error: unknown) => {
-  if (import.meta.env?.DEV) console.debug('[scene-contribute]', error)
-}
-
 /** Creates the contributor of `video`. */
 export const createSceneContributor = (
   video: HTMLVideoElement,
@@ -55,14 +58,16 @@ export const createSceneContributor = (
     try {
       done?.()
     } catch (error) {
-      debug(error)
+      noteError('stop', error)
     }
   }
 
   const run = async (target: ContributeTarget, signal: AbortSignal) => {
-    const fetchImpl = deps.fetchImpl ?? fetch.bind(globalThis)
+    const fetchImpl = deps.fetchImpl ?? globalFetch
     const device = (deps.device ?? readDevice)()
     const session = await requestSession(target, device, fetchImpl, signal)
+    note('session', session ? { ...session, token: '…' } : null)
+    patch({ session: session && { ...session, token: '…' } })
     if (!session || signal.aborted) return
     const expiresAt = session.expiresAt
     const stopPipeline = startPipeline({
@@ -71,7 +76,17 @@ export const createSceneContributor = (
       device,
       deps: deps.pipeline,
       onBatch: (batch, isPageExit) => {
-        if (expiresAt !== null && Date.now() >= expiresAt) return
+        countBatch('built')
+        note('batch-built', {
+          startMs: batch.startMs,
+          endMs: batch.endMs,
+          frames: batch.frames.length,
+          isPageExit,
+        })
+        if (expiresAt !== null && Date.now() >= expiresAt) {
+          note('batch-dropped', 'session expired')
+          return
+        }
         sendBatch(
           session.token,
           batch,
@@ -92,6 +107,8 @@ export const createSceneContributor = (
     stop,
     start(target) {
       stop()
+      resetDiagnostics()
+      patch({ target })
       try {
         const ok = canContribute({
           target,
@@ -100,6 +117,7 @@ export const createSceneContributor = (
           saveData: (deps.saveData ?? readSaveData)(),
           origin: location.origin,
         })
+        note('conditions', ok)
         if (!ok) return
         const abort = new AbortController()
         const offCast = deps.onCastStart?.(stop)
@@ -109,7 +127,7 @@ export const createSceneContributor = (
         }
         const begin = () => {
           if (abort.signal.aborted) return
-          run(target, abort.signal).catch(debug)
+          run(target, abort.signal).catch((e) => noteError('run', e))
         }
         if (!video.paused && video.readyState >= 3) return begin()
         video.addEventListener('playing', begin, { once: true })
@@ -119,7 +137,7 @@ export const createSceneContributor = (
           outer?.()
         }
       } catch (error) {
-        debug(error)
+        noteError('start', error)
       }
     },
   }
