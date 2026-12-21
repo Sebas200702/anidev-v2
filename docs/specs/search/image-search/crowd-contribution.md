@@ -71,3 +71,30 @@ works: Astro's `checkOrigin` only rejects cross-site form content types.
 The client IP comes from `cf-connecting-ip` / `x-forwarded-for` like every
 other route (project-wide trust); a spoofable header weakens the IP binding
 and per-IP caps only as much as it does elsewhere.
+
+## Verifier (`scripts/scene-index/crowd-verify.ts`)
+
+`bun scripts/scene-index/crowd-verify.ts [--once] [--k 5] [--min-match 3]`
+(env of the app: `DATABASE_URL`, `REDIS_URL`, `SCENE_APP_URL`).
+
+- Pops `scene:crowd:queue:v1` (`RPOP`, oldest first; blocking `BRPOP` without
+  `--once`). Entries are parsed with the server schema; an invalid entry is
+  dropped without flagging.
+- Decodes k random claimed frame times of the SAME `sourceId` (resolved by
+  exact id through the playback API) with the indexer pipeline and compares
+  each with the minimum combined pHash+dHash distance over the claimed frames
+  within +-1 s. Accepts at >= `min(min-match, k)` matches within
+  `SCENE_MAX_DISTANCE` (12).
+- Accepted: frames pass the shared-frame filter (another anime within radius
+  4, computed in Postgres through the band indexes) and a hash-based
+  low-information filter (the batch carries no pixels, so no Color Layout
+  flatness), then insert into `scene_frame` (`source = 'crowd:<provider>'`,
+  `segment` null, `ON CONFLICT DO NOTHING`) and `unionRange` into
+  `scene_coverage`.
+- Rejected: `flagIpHash(ipHash)`.
+- Our failures (unresolvable source, network, decode, database) requeue once
+  (`attempts` counter) and then drop; they never flag an IP.
+- A finished batch (accepted, rejected, finally dropped) deletes its
+  `scene:crowd:pending:v1:<anime>:<episode>:<minute>` key and decrements
+  `scene:crowd:ipq:v1:<ipHash>`; a requeued batch keeps both.
+- One log line per batch: outcome, matches, bytes, ms, anime/episode/range.
