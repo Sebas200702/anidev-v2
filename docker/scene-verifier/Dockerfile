@@ -10,7 +10,7 @@ RUN apt-get update \
 WORKDIR /app
 ENV NODE_ENV=production
 
-COPY package.json bun.lock* ./
+COPY package.json bun.lock ./
 RUN bun install --production --frozen-lockfile --ignore-scripts
 
 # Path aliases (@lib, @search, ...) resolve through tsconfig.json under Bun.
