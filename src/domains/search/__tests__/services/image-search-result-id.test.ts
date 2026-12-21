@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest'
 import {
   buildResultId,
   parseResultId,
-} from '../../services/image-search/result-id'
+} from '@search/services/image-search/result-id'
 
 const HEX = 'a'.repeat(64)
 

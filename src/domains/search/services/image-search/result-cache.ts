@@ -8,6 +8,7 @@
 import { createHash } from 'node:crypto'
 import { cacheGet, cacheSet } from '@lib/cache/cache-primitives'
 import type { CacheTtl } from '@lib/cache/config'
+import { CACHE_VERSIONS } from '@lib/cache/versions'
 import type { ImageSearchResult } from '@search/schemas/image-search-schema'
 import type { ImageInput, ImageSearchMode } from './types'
 
@@ -36,7 +37,7 @@ export function buildImageSearchCacheKey(
   if (input.bytes && input.bytes.byteLength > 0) hash.update(input.bytes)
   else if (input.url) hash.update(input.url)
   else return null
-  return `image-search:v2:${mode}:${hash.digest('hex')}`
+  return `image-search:v${CACHE_VERSIONS.imageSearchResult}:${mode}:${hash.digest('hex')}`
 }
 
 /** Reads a cached result; any failure resolves to `null`. */

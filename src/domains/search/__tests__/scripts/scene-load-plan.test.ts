@@ -8,13 +8,13 @@ import { describe, expect, it } from 'vitest'
 import type {
   EpisodeRef,
   LoadedFrame,
-} from '../../../../../scripts/scene-index/load-episodes'
+} from '@scripts/scene-index/load-episodes'
 import {
   batchEpisodes,
   episodeKey,
   filterBatch,
   planEpisodes,
-} from '../../../../../scripts/scene-index/load-plan'
+} from '@scripts/scene-index/load-plan'
 
 const ep = (malId: number, episode: number, rows = 100): EpisodeRef => ({
   malId,

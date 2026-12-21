@@ -11,11 +11,8 @@ import {
   decideTheme,
   type FrameHash,
   type Theme,
-} from '../../../../../scripts/scene-index/oped-theme'
-import {
-  readThemes,
-  registerTheme,
-} from '../../../../../scripts/scene-index/oped-registry'
+} from '@scripts/scene-index/oped-theme'
+import { readThemes, registerTheme } from '@scripts/scene-index/oped-registry'
 import {
   interiorRange,
   planSegments,
@@ -23,12 +20,8 @@ import {
   timeline,
   type IntervalDecision,
   type SkipInterval,
-} from '../../../../../scripts/scene-index/segment-skip'
-import {
-  isDropped,
-  segmentOf,
-  tagsOf,
-} from '../../../../../scripts/scene-index/segment-tags'
+} from '@scripts/scene-index/segment-skip'
+import { isDropped, segmentOf, tagsOf } from '@scripts/scene-index/segment-tags'
 
 /** `n` well separated frames: seed picks the theme. */
 const frames = (seed: bigint, n = 20): FrameHash[] =>

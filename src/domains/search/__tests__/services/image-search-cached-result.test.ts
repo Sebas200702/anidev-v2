@@ -17,9 +17,11 @@ vi.mock('@config/env', () => ({
 }))
 
 const { readResultById, storeResultForPage } = await import(
-  '../../services/image-search/cached-result'
+  '@search/services/image-search/cached-result'
 )
-const { parseResultId } = await import('../../services/image-search/result-id')
+const { parseResultId } = await import(
+  '@search/services/image-search/result-id'
+)
 
 const base = {
   layer: 'trace_moe' as const,

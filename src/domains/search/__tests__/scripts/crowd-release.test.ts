@@ -4,7 +4,7 @@
  * @module domains/search/__tests__/scripts/crowd-release
  */
 import { describe, expect, it, vi } from 'vitest'
-import { releaseBatch } from '../../../../../scripts/scene-index/crowd-release'
+import { releaseBatch } from '@scripts/scene-index/crowd-release'
 
 const entry = { animeId: 46, episode: 3, startMs: 125_000, ipHash: 'abc' }
 

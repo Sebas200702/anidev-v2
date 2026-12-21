@@ -8,9 +8,10 @@
  * queries); copy and links come from {@link buildImageEmptyView}, every link
  * keeps the image.
  */
+import { Icon } from '@components/icon'
+import { IconArrowRight } from '@components/icon/icons'
 import { NoResultsIllustration } from '@components/no-results-illustration'
 import type { SearchUrlState } from '@search/utils/search-url'
-import { IconArrowRight } from '@tabler/icons-react'
 import { buildImageEmptyView } from './view'
 
 interface Props {
@@ -40,9 +41,9 @@ const { title, text, actions } = buildImageEmptyView(state, filterCount, isExpir
     actions.length > 0 && (
       <div class="mt-3 flex flex-wrap justify-center gap-2.5">
         {actions.map(({ label, href }) => (
-          <a href={href} class="button-primary h-10 px-4! py-0! text-[11px]! tracking-[0.16em]!">
+          <a href={href} class="button-primary h-10 px-4! py-0! text-11! tracking-[0.16em]!">
             {label}
-            <IconArrowRight aria-hidden="true" className="size-3.5" />
+            <Icon icon={IconArrowRight} aria-hidden="true" class="size-3.5" />
           </a>
         ))}
       </div>

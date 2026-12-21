@@ -11,10 +11,10 @@ import {
 } from '@search/mappers/catalog-request'
 import { imageCandidatesRepository } from '@search/repositories/image-candidates'
 import {
+  buildImageCandidates,
   hydrateAnimeCards,
   readResultById,
 } from '@search/services/image-search'
-import { buildImageCandidates } from '@search/services/image-search/image-candidates'
 import { searchFacetsService } from '@search/services/search-facets'
 import { getFeaturedResult } from './featured'
 import type { CatalogPageView } from './types'

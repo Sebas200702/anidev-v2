@@ -20,7 +20,7 @@ vi.mock('@search/services/image-search/feedback', () => ({ submitFeedback }))
 const { evalMock } = vi.hoisted(() => ({ evalMock: vi.fn() }))
 vi.mock('@lib/cache/client', () => ({ redis: { eval: evalMock } }))
 
-const { POST } = await import('../image/feedback')
+const { POST } = await import('@/pages/api/search/image/feedback')
 const { resolveRateLimit, IMAGE_FEEDBACK_RATE_LIMIT } = await import(
   '@middleware/rate-limit'
 )

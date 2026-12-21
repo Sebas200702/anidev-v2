@@ -8,6 +8,7 @@
  */
 
 import { cacheGet, cacheSet } from '@lib/cache/cache-primitives'
+import { CACHE_VERSIONS } from '@lib/cache/versions'
 import type { ImageSearchResult } from '@search/schemas/image-search-schema'
 import {
   IMAGE_SEARCH_CACHE_TTL,
@@ -18,7 +19,7 @@ import { buildResultId, parseResultId } from './result-id'
 import type { ImageInput, ImageSearchMode } from './types'
 
 const pageKey = (mode: ImageSearchMode, hash: string) =>
-  `image-search:page:v1:${mode}:${hash}`
+  `image-search:page:v${CACHE_VERSIONS.imageSearchPage}:${mode}:${hash}`
 
 /** Stores `result` for the page and returns its id (`null` for empty input). */
 export async function storeResultForPage(

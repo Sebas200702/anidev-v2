@@ -9,7 +9,7 @@ import { describe, expect, it } from 'vitest'
 import {
   downscaleForLlm,
   normalizeImageInput,
-} from '../../services/image-search/normalize-image'
+} from '@search/services/image-search/normalize-image'
 
 async function png(width: number, height: number): Promise<Uint8Array> {
   const buf = await sharp({

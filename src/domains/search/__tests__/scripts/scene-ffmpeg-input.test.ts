@@ -4,12 +4,8 @@
  * @module domains/search/__tests__/scripts/scene-ffmpeg-input
  */
 import { describe, expect, it } from 'vitest'
-import {
-  decodeArgs,
-  inputFlags,
-  stillArgs,
-} from '../../../../../scripts/scene-index/ffmpeg'
-import { decodeSetup } from '../../../../../scripts/scene-index/throughput-decode'
+import { decodeArgs, inputFlags, stillArgs } from '@scripts/scene-index/ffmpeg'
+import { decodeSetup } from '@scripts/scene-index/throughput-decode'
 
 const URL = 'http://localhost:4321/api/stream/1.animeav1.sub/9/sig'
 const PICKY = '-extension_picky'

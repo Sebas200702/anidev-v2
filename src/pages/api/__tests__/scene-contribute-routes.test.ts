@@ -20,8 +20,8 @@ vi.mock('@search/services/scene-crowd/batch', () => ({
   submitBatch: m.submitBatch,
 }))
 
-const session = await import('../scene/contribute/session')
-const batch = await import('../scene/contribute/batch')
+const session = await import('@/pages/api/scene/contribute/session')
+const batch = await import('@/pages/api/scene/contribute/batch')
 const { SceneCrowdConflictError, SceneCrowdUnavailableError } = await import(
   '@search/services/scene-crowd/errors'
 )

@@ -31,6 +31,9 @@ vi.mock('@search/services/search-history', () => factories.history())
 vi.mock('@utils/logger-util', () => factories.logger())
 vi.mock('@search/services/search-query-stats', () => factories.queryStats())
 
+vi.mock('@search/services/search-page/image-page', () => ({}))
+vi.mock('@search/services/search-page/load-page', () => ({}))
+
 const { searchPageService } = await import('@search/services/search-page')
 
 const anime = { malId: 52991, title: 'Frieren', status: 'Finished Airing' }

@@ -4,11 +4,8 @@
  * @module domains/search/schemas/scene-crowd-schema
  */
 import { z } from 'zod'
-import { batchFramesIssue } from '@search/services/scene-crowd/batch-validation'
-import {
-  MAX_BATCH_FRAMES,
-  MAX_DURATION_MS,
-} from '@search/services/scene-crowd/constants'
+import { batchFramesIssue } from './scene-crowd-batch-validation'
+import { MAX_BATCH_FRAMES, MAX_DURATION_MS } from './scene-crowd-limits'
 
 /** Real stream source ids, e.g. `168760.sun.sub`, `46.monoschinos.sub`. */
 export const SOURCE_ID = /^\d{1,10}\.[a-z0-9-]{1,32}\.(sub|dub)$/

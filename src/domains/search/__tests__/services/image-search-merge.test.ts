@@ -6,7 +6,7 @@
 
 import type { AnimeSearchCard } from '@search/types'
 import { describe, expect, it } from 'vitest'
-import { mergeLayerResults } from '../../services/image-search/merge'
+import { mergeLayerResults } from '@search/services/image-search/merge'
 
 const card = (malId: number) =>
   ({ malId, title: `t${malId}` }) as AnimeSearchCard

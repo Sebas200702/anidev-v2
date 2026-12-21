@@ -10,6 +10,7 @@
  * camera icon labelled "Image" for a shared link) with an "×" that clears
  * the image. Text search renders nothing.
  */
+import { Picture } from '@components/picture/Picture'
 import { IconCamera, IconLoader2, IconX } from '@tabler/icons-react'
 import { useEffect, useState } from 'react'
 import {
@@ -55,10 +56,13 @@ export function ImageSearchChip({ imageId }: Props) {
     return (
       <span role="status" className={CHIP} aria-label="Searching by image">
         {live.previewUrl ? (
-          <img
-            src={live.previewUrl}
+          <Picture
+            imageUrl={live.previewUrl}
             alt=""
-            className="size-6 rounded-sm object-cover"
+            optimize={false}
+            placeholder={false}
+            loading="eager"
+            imageStyles="size-6 rounded-sm"
           />
         ) : (
           <IconCamera aria-hidden="true" className="size-5" />
@@ -74,10 +78,13 @@ export function ImageSearchChip({ imageId }: Props) {
   return (
     <span className={CHIP}>
       {saved ? (
-        <img
-          src={saved}
+        <Picture
+          imageUrl={saved}
           alt="Your search"
-          className="size-6 rounded-sm object-cover"
+          optimize={false}
+          placeholder={false}
+          loading="eager"
+          imageStyles="size-6 rounded-sm"
         />
       ) : (
         <>

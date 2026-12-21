@@ -9,12 +9,12 @@ import {
   aggregate,
   type EpisodeResult,
   percentile,
-} from '../../../../../scripts/scene-index/spot-check-aggregate'
+} from '@scripts/scene-index/spot-check-aggregate'
 import {
   coveringSegments,
   nearestMatch,
   pickTimestamps,
-} from '../../../../../scripts/scene-index/spot-check-logic'
+} from '@scripts/scene-index/spot-check-logic'
 
 const seq = (...v: number[]) => {
   let i = 0

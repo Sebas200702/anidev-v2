@@ -26,7 +26,7 @@ vi.mock('@search/services/image-search', () => ({
   storeResultForPage,
 }))
 
-const { POST, MAX_IMAGE_BYTES } = await import('../image')
+const { POST, MAX_IMAGE_BYTES } = await import('@/pages/api/search/image')
 
 const mockResult = {
   layer: 'trace_moe' as const,

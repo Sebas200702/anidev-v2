@@ -43,7 +43,7 @@ export function ImageSearchFields({
       {hideDivider ? null : (
         <div className="flex items-center gap-3">
           <span className="bg-border h-px flex-1" />
-          <span className="plate-label text-[10px]">OR</span>
+          <span className="plate-label text-10">OR</span>
           <span className="bg-border h-px flex-1" />
         </div>
       )}
@@ -66,7 +66,7 @@ export function ImageSearchFields({
               onChange={onUrlChange}
               onKeyDown={handleKeyDown}
               placeholder="https://example.com/frame.jpg"
-              className="font-label text-on-surface placeholder:text-on-surface-subtle min-w-0 flex-1 bg-transparent text-sm outline-none"
+              className="font-label text-on-surface placeholder:text-on-surface-subtle min-w-0 flex-1 bg-transparent text-sm focus-visible:outline-none"
             />
           </div>
           {action}

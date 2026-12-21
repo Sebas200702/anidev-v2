@@ -7,11 +7,8 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
-import { FrameWriter } from '../../../../../scripts/scene-index/frame-store'
-import {
-  listEpisodes,
-  readEpisode,
-} from '../../../../../scripts/scene-index/load-episodes'
+import { FrameWriter } from '@scripts/scene-index/frame-store'
+import { listEpisodes, readEpisode } from '@scripts/scene-index/load-episodes'
 
 const dirs: string[] = []
 afterEach(() => {

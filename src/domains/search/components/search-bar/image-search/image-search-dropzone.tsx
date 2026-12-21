@@ -3,6 +3,7 @@
  *
  * @module domains/search/components/search-bar/image-search/image-search-dropzone
  */
+import { Picture } from '@components/picture/Picture'
 import { IconUpload } from '@tabler/icons-react'
 import type { ChangeEvent, RefObject } from 'react'
 import { formatFileSize } from './format'
@@ -50,19 +51,20 @@ export function ImageSearchDropzone({
 
       {file && previewUrl ? (
         <div className="flex flex-col gap-3">
-          <img
-            src={previewUrl}
+          <Picture
+            imageUrl={previewUrl}
             alt={file.name}
-            className="border-border-strong rounded-editorial aspect-video w-full border object-cover"
+            optimize={false}
+            placeholder={false}
+            loading="eager"
+            imageStyles="border-border-strong rounded-editorial aspect-video w-full border"
           />
           <div className="flex items-center gap-3">
             <div className="min-w-0 flex-1">
               <p className="font-heading text-on-surface truncate text-sm font-semibold">
                 {file.name}
               </p>
-              <p className="plate-label text-[10px]">
-                {formatFileSize(file.size)}
-              </p>
+              <p className="plate-label text-10">{formatFileSize(file.size)}</p>
             </div>
             <button
               type="button"
@@ -97,7 +99,7 @@ export function ImageSearchDropzone({
               </button>
             </p>
           )}
-          <p className="plate-label text-[10px]">JPEG, PNG, or WebP</p>
+          <p className="plate-label text-10">JPEG, PNG, or WebP</p>
         </div>
       )}
     </section>

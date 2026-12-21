@@ -18,7 +18,7 @@ export function ImageSearchGroupLabel({
     <h3 className="flex items-center gap-3 px-3 pt-4 pb-2">
       <span className="plate-label truncate">{label}</span>
       <span aria-hidden="true" className="bg-border h-px flex-1" />
-      <span className="plate-label text-[10px]">
+      <span className="plate-label text-10">
         {String(total).padStart(2, '0')}
       </span>
     </h3>

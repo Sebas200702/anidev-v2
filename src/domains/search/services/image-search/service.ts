@@ -7,70 +7,36 @@
  */
 
 import { env as appEnv } from '@config/env'
-import type { AnimeDB } from '@anime/types'
-import type { AnimeSearchCard } from '@search/types'
 import { imageSearchRepository } from '@search/repositories/image-search'
 import type { ImageSearchResult } from '@search/schemas/image-search-schema'
 import { searchAnimeTrace } from './animetrace'
 import { createCascadeState, orderCandidates, runCascade } from './cascade'
-import {
-  type CascadeOptionOverrides,
-  resolveCascadeOptions,
-} from './cascade-options'
+import { resolveCascadeOptions } from './cascade-options'
 import { createDeadline, IMAGE_SEARCH_BUDGET_MS } from './deadline'
 import { HASH_MODES } from './hash-config'
 import { attachFeedbackToken } from './feedback'
-import {
-  defaultHashDeps,
-  type HashContext,
-  type HashDeps,
-  hashStep,
-} from './hash-step'
-import {
-  defaultGroundedProviders,
-  type GroundedProviders,
-} from './grounded-providers'
+import { defaultHashDeps, type HashContext, hashStep } from './hash-step'
+import { defaultGroundedProviders } from './grounded-providers'
 import { attachFranchise } from './franchise-attach'
 import { hydrateAnimeCards } from './hydrate'
 import type { LayerEnv } from './layers'
-import { type LearnedMemoryDeps, writeBackLearned } from './learned-memory'
+import { writeBackLearned } from './learned-memory'
 import { mergeLayerResults } from './merge'
 import { normalizeImageInput } from './normalize-image'
 import { buildCascadeResult } from './result-build'
-import { defaultSceneProviders, type SceneProviders } from './scene-step'
+import { defaultSceneProviders } from './scene-step'
 import {
   buildImageSearchCacheKey,
-  type ImageSearchCacheDeps,
   readCachedResult,
   writeCachedResult,
 } from './result-cache'
-import { defaultEntryProviders, type EntryProviders } from './entry-providers'
+import { defaultEntryProviders } from './entry-providers'
 import { searchTraceMoe } from './trace-moe'
+import type { ImageSearchDeps } from './service-types'
 import type { ImageInput, ImageSearchMode } from './types'
 import { searchWithVisionLlm } from './vision-llm'
 
-/** Optional dependency overrides for {@link imageSearchService.searchByImage}. */
-export type ImageSearchDeps = ImageSearchCacheDeps &
-  CascadeOptionOverrides & {
-    searchTraceMoe?: typeof searchTraceMoe
-    searchAnimeTrace?: typeof searchAnimeTrace
-    searchWithVisionLlm?: typeof searchWithVisionLlm
-    findByAnilistIds?: typeof imageSearchRepository.findByAnilistIds
-    findByTitles?: typeof imageSearchRepository.findByTitles
-    hydrate?: (rows: AnimeDB[]) => Promise<AnimeSearchCard[]>
-    /** Overrides `IMAGE_SEARCH_BUDGET_MS` (env). */
-    budgetMs?: number
-    /** Overrides the LLM entry resolution lookups (S23). */
-    entries?: Partial<EntryProviders>
-    /** Overrides the grounded disambiguation collaborators (S24). */
-    grounded?: Partial<GroundedProviders>
-    /** Overrides the scene layer collaborators (S21). */
-    scene?: Partial<SceneProviders>
-    /** Overrides the layer 0 (hash) collaborators. */
-    hash?: Partial<HashDeps>
-    /** Overrides the learned write-back collaborators. */
-    learned?: LearnedMemoryDeps
-  }
+export type { ImageSearchDeps } from './service-types'
 
 /**
  * Cascade orchestrator service for reverse anime image search.

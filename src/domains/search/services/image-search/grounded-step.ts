@@ -1,9 +1,8 @@
 /**
  * Catalog-grounded disambiguation (S24): when the open LLM answer resolved to
  * a franchise with several entries and no winner, a second call shows the
- * model the query image next to a catalog image and the metadata of each
- * entry. It runs only inside the remaining S8 budget, times out on its own
- * and any failure keeps the grouped answer.
+ * model the query image, a catalog image and the metadata of each entry. It
+ * runs inside the remaining S8 budget; any failure keeps the grouped answer.
  *
  * @module domains/search/services/image-search/grounded-step
  */

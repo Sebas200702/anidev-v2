@@ -46,7 +46,7 @@ export function ImageSearchWatchRow({
           >
             {entry.title}
           </span>
-          <span className="font-label text-on-surface-muted flex min-w-0 items-center gap-2 text-[11px] tracking-[0.08em] uppercase">
+          <span className="font-label text-on-surface-muted flex min-w-0 items-center gap-2 text-11 tracking-[0.08em] uppercase">
             {entry.probable ? (
               <span className={TAG_ACCENT_CLASS}>Likely this image</span>
             ) : null}

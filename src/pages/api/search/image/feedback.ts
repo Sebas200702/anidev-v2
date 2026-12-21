@@ -34,7 +34,7 @@ import {
   IMAGE_FEEDBACK_USER_WINDOW_SECONDS,
 } from '@middleware/rate-limit'
 import { RateLimitedError } from '@shared/errors/rate-limited-error'
-import { submitFeedback } from '@search/services/image-search/feedback'
+import { submitFeedback } from '@search/services/image-search'
 import type { APIContext, APIRoute } from 'astro'
 
 type Validated = {

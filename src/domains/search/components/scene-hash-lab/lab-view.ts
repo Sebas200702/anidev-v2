@@ -20,7 +20,7 @@ const drawHistogram = (root: HTMLElement, name: string, counts: number[]) => {
   host.replaceChildren(
     ...counts.map((count, i) => {
       const row = document.createElement('div')
-      row.className = 'flex items-center gap-2 text-[11px] text-neutral-300'
+      row.className = 'flex items-center gap-2 text-11 text-neutral-300'
       const label = document.createElement('span')
       label.className = 'w-12 shrink-0 tabular-nums'
       label.textContent =

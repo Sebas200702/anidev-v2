@@ -7,8 +7,8 @@ import { describe, expect, it, vi } from 'vitest'
 import {
   filterCrowdFrames,
   isLowInfoHash,
-} from '../../../../../scripts/scene-index/crowd-filter'
-import { insertCrowdFrames } from '../../../../../scripts/scene-index/crowd-sql'
+} from '@scripts/scene-index/crowd-filter'
+import { insertCrowdFrames } from '@scripts/scene-index/crowd-sql'
 
 const fakeDb = (rows: Record<string, unknown>[] = [], rowCount = 2) => ({
   query: vi.fn(async () => ({ rows, rowCount })),

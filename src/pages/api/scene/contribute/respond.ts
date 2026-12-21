@@ -13,7 +13,7 @@ import {
   createSuccessResponse,
 } from '@shared/http/create-api-response-util'
 import { jsonResponse } from '@shared/http/api-response-serialize-util'
-import { SceneCrowdError } from '@search/services/scene-crowd/errors'
+import { SceneCrowdError } from '@search/services/scene-crowd'
 
 const NO_STORE = { 'Cache-Control': 'no-store' }
 

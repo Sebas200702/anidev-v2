@@ -1,7 +1,7 @@
 /**
- * One step per cascade layer. Each step records its candidates in the shared
- * {@link CascadeState}, ignores late results once its signal is aborted and
- * marks the state unclean on provider failure (so nothing transient is cached).
+ * One step per cascade layer: records candidates in the shared
+ * {@link CascadeState}, ignores results after its signal aborts and marks the
+ * state unclean on provider failure (nothing transient is cached).
  *
  * @module domains/search/services/image-search/layers
  */
@@ -52,10 +52,7 @@ export type CascadeState = {
   sceneMeta: ImageSearchSceneMeta | null
   detections: ImageSearchResult['detections']
   llmHint: ImageSearchResult['llmHint']
-  /**
-   * Franchise groups of a not-confident Vision LLM answer (S23); the answer
-   * is then the grouped candidate list.
-   */
+  /** Franchise groups of a not-confident Vision LLM answer (S23): the answer. */
   llmGroups?: ImageSearchCandidateGroup[] | null
   /** Best-scored entry of that answer: the probable entry (S25). */
   llmProbableId?: number | null

@@ -4,10 +4,7 @@
  * @module domains/search/__tests__/scripts/probe-offset
  */
 import { describe, expect, it } from 'vitest'
-import {
-  bestOffset,
-  summarizeOffsets,
-} from '../../../../../scripts/scene-index/probe-offset'
+import { bestOffset, summarizeOffsets } from '@scripts/scene-index/probe-offset'
 
 describe('bestOffset', () => {
   const cands = [

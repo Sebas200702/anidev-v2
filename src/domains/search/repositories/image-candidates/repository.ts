@@ -5,7 +5,7 @@
  * @module domains/search/repositories/image-candidates/repository
  */
 import { buildAnimeListFilters } from '@anime/repositories'
-import { buildAnimeListSort } from '@anime/repositories/anime-list/sort'
+import { buildAnimeListSort } from '@anime/repositories/anime-list'
 import type { AnimeDB } from '@anime/types'
 import { db } from '@db/client'
 import { anime } from '@db/schemas/anime'

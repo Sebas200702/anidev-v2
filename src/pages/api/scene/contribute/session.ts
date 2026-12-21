@@ -13,10 +13,12 @@
  */
 import { withZodValidation } from '@http/with-validation'
 import { getClientIpFromHeaders } from '@http/client-ip'
-import { sceneSessionRequestSchema } from '@search/schemas/scene-crowd-schema'
-import { createSession } from '@search/services/scene-crowd/session'
+import {
+  type SceneSessionBody,
+  sceneSessionRequestSchema,
+} from '@search/schemas/scene-crowd-schema'
+import { createSession } from '@search/services/scene-crowd'
 import { respond } from './respond'
-import type { SceneSessionBody } from '@search/schemas/scene-crowd-schema'
 import type { APIContext, APIRoute } from 'astro'
 
 /** Hands out the wanted ranges and a signed token for one episode. */

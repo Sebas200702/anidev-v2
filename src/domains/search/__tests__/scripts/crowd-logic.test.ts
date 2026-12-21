@@ -12,8 +12,8 @@ import {
   pickFrameTimes,
   sourceProvider,
   toClaimed,
-} from '../../../../../scripts/scene-index/crowd-logic'
-import type { CrowdEntry } from '../../../../../scripts/scene-index/crowd-types'
+} from '@scripts/scene-index/crowd-logic'
+import type { CrowdEntry } from '@scripts/scene-index/crowd-types'
 
 const seq = (...v: number[]) => {
   let i = 0

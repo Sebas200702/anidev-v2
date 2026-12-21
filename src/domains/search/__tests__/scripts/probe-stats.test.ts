@@ -4,11 +4,7 @@
  * @module domains/search/__tests__/scripts/probe-stats
  */
 import { describe, expect, it } from 'vitest'
-import {
-  levelsHint,
-  luma,
-  pixelStats,
-} from '../../../../../scripts/scene-index/probe-stats'
+import { levelsHint, luma, pixelStats } from '@scripts/scene-index/probe-stats'
 
 const rgbFrom = (values: number[]) =>
   Uint8Array.from(values.flatMap((v) => [v, v, v]))

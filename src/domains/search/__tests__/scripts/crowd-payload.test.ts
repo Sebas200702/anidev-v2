@@ -4,7 +4,7 @@
  * @module domains/search/__tests__/scripts/crowd-payload
  */
 import { describe, expect, it } from 'vitest'
-import { parseEntry } from '../../../../../scripts/scene-index/crowd-payload'
+import { parseEntry } from '@scripts/scene-index/crowd-payload'
 
 const entry = (over: Record<string, unknown> = {}) =>
   JSON.stringify({

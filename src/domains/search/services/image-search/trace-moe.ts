@@ -6,8 +6,12 @@
 
 import { env } from '@config/env'
 import { logger } from '@utils/logger-util'
-import { z } from 'zod'
 import { capSignal } from './deadline'
+import {
+  normalizeHit,
+  type TraceMoeSearchResult,
+  traceMoeResponseSchema,
+} from './trace-moe-parse'
 import type { ImageInput } from './types'
 
 /** Minimum similarity score considered a high-confidence trace.moe match. */
@@ -19,78 +23,7 @@ export const TRACE_MOE_MIN_SIMILARITY = 0.75
 const DEFAULT_BASE_URL = 'https://api.trace.moe'
 const DEFAULT_TIMEOUT_MS = 12_000
 
-const traceMoeAnilistObjectSchema = z.object({
-  id: z.number(),
-  isAdult: z.boolean().optional(),
-  title: z
-    .object({
-      native: z.string().nullable().optional(),
-      romaji: z.string().nullable().optional(),
-      english: z.string().nullable().optional(),
-    })
-    .optional(),
-})
-
-const traceMoeRawHitSchema = z.object({
-  anilist: z.union([z.number(), traceMoeAnilistObjectSchema]),
-  filename: z.string().default(''),
-  episode: z.union([z.number(), z.string()]).nullable().optional(),
-  from: z.number().default(0),
-  to: z.number().default(0),
-  similarity: z.number().default(0),
-  video: z.string().default(''),
-  image: z.string().default(''),
-})
-
-const traceMoeResponseSchema = z.object({
-  frameCount: z.number().optional(),
-  error: z.string().optional(),
-  result: z.array(traceMoeRawHitSchema).default([]),
-})
-
-/** Normalized trace.moe match hit. */
-export type TraceMoeHit = {
-  anilistId: number
-  episode: number | string | null
-  from: number
-  to: number
-  similarity: number
-  filename: string
-  videoUrl: string
-  imageUrl: string
-  isAdult: boolean
-}
-
-/** Result returned by {@link searchTraceMoe}. */
-export type TraceMoeSearchResult = {
-  topHit: TraceMoeHit | null
-  confident: boolean
-  hits: TraceMoeHit[]
-  error?: string
-}
-
-function normalizeHit(raw: z.infer<typeof traceMoeRawHitSchema>): TraceMoeHit {
-  const anilistId =
-    typeof raw.anilist === 'object' && raw.anilist !== null
-      ? raw.anilist.id
-      : raw.anilist
-  const isAdult =
-    typeof raw.anilist === 'object' && raw.anilist !== null
-      ? Boolean(raw.anilist.isAdult)
-      : false
-
-  return {
-    anilistId,
-    episode: raw.episode ?? null,
-    from: raw.from,
-    to: raw.to,
-    similarity: raw.similarity,
-    filename: raw.filename,
-    videoUrl: raw.video,
-    imageUrl: raw.image,
-    isAdult,
-  }
-}
+export type { TraceMoeHit, TraceMoeSearchResult } from './trace-moe-parse'
 
 /**
  * Query trace.moe for an anime frame match using image bytes or a public URL.

@@ -14,9 +14,12 @@ const getPreview = vi.fn()
 vi.mock('@search/services/search-facets', () => ({
   searchFacetsService: { resolve },
 }))
-vi.mock('@search/services/image-search', () => ({
+vi.mock('@search/services/image-search', async () => ({
   readResultById,
   hydrateAnimeCards,
+  buildImageCandidates: (
+    await import('@search/services/image-search/image-candidates')
+  ).buildImageCandidates,
 }))
 vi.mock('@search/repositories/image-candidates', () => ({
   imageCandidatesRepository: { list },
