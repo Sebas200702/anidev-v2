@@ -23,6 +23,12 @@ const F = BASE + 7
 const G = BASE + 8
 const CHAIN = Array.from({ length: 8 }, (_, i) => BASE + 20 + i) // 7 hops long
 const ALL = [A, B, C, D, E, ADULT, F, G, ...CHAIN]
+// Leaf rule rows, kept out of ALL: the former recursive walk has no leaf rule.
+const SEED = BASE + 40 // TV seed -Side Story-> SPECIAL
+const SPECIAL = BASE + 41 // type Special: kept as a leaf, not expanded
+const BEYOND = BASE + 42 // TV reachable only through SPECIAL
+const LEAF_ROWS = [SEED, SPECIAL, BEYOND]
+const CLEANUP = [...ALL, ...LEAF_ROWS]
 
 describe.skipIf(!enabled)('animeFranchiseRepository (integration)', () => {
   let repo: typeof import('@search/repositories/anime-franchise')['animeFranchiseRepository']
@@ -38,11 +44,11 @@ describe.skipIf(!enabled)('animeFranchiseRepository (integration)', () => {
     await import('dotenv/config')
     const { Pool } = await import('pg')
     pool = new Pool({ connectionString: process.env.DATABASE_URL })
-    await pool.query('delete from anime where mal_id = any($1)', [ALL])
-    for (const id of ALL) {
+    await pool.query('delete from anime where mal_id = any($1)', [CLEANUP])
+    for (const id of CLEANUP) {
       await pool.query(
-        `insert into anime (mal_id, title, type, is_adult) values ($1,'franchise-test','TV',false)`,
-        [id]
+        `insert into anime (mal_id, title, type, is_adult) values ($1,'franchise-test',$2,false)`,
+        [id, id === SPECIAL ? 'Special' : 'TV']
       )
     }
     // is_adult is trigger-derived: force it after insert.
@@ -52,6 +58,8 @@ describe.skipIf(!enabled)('animeFranchiseRepository (integration)', () => {
     await relate(A, 'Sequel', B)
     await relate(A, 'Adaptation', C)
     await relate(E, 'Side Story', D)
+    await relate(SEED, 'Side Story', SPECIAL)
+    await relate(SPECIAL, 'Side Story', BEYOND)
     await relate(F, 'Sequel', ADULT)
     await relate(ADULT, 'Sequel', G)
     for (let i = 0; i < CHAIN.length - 1; i++) {
@@ -62,7 +70,7 @@ describe.skipIf(!enabled)('animeFranchiseRepository (integration)', () => {
   })
 
   afterAll(async () => {
-    await pool.query('delete from anime where mal_id = any($1)', [ALL])
+    await pool.query('delete from anime where mal_id = any($1)', [CLEANUP])
     await pool.end()
   })
 
@@ -145,10 +153,11 @@ describe.skipIf(!enabled)('animeFranchiseRepository (integration)', () => {
     const { walkFranchise } = await import(
       '@search/repositories/anime-franchise/walk'
     )
-    const { nodes } = await walkFranchise([20]) // Naruto -> Special 761
-    expect(nodes).toContain(761)
-    expect(nodes).not.toContain(1710)
-    expect(nodes).not.toContain(501)
-    expect((await walkFranchise([761])).nodes).toContain(20)
+    const { nodes } = await walkFranchise([SEED])
+    expect(nodes).toContain(SPECIAL)
+    expect(nodes).not.toContain(BEYOND)
+    expect((await walkFranchise([SPECIAL])).nodes).toEqual(
+      expect.arrayContaining([SEED, BEYOND])
+    )
   })
 })

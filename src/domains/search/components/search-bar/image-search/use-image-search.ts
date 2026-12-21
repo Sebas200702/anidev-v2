@@ -6,7 +6,7 @@
  * No layer selector: the server runs its default cascade. A successful search
  * opens the results in the search page (`imageSearchHref`, S27).
  */
-import { imageSearchHref } from '@search/utils/search-url'
+import { imageSearchHref } from '@search/utils/search-url/build-path'
 import {
   type ChangeEvent,
   type FormEvent,

@@ -5,14 +5,14 @@
  * @remarks
  * `onSource` runs each time a source attaches (first open, failover, quality
  * or language switch): the contributor restarts for that source. `stop` runs
- * on a new episode and on destroy. All failures stay here.
+ * on a new episode and on destroy. All failures stay here. The contributor
+ * module loads on demand, so the player chunk does not carry it.
  */
 import { castController } from '@player/cast/controller'
 import { isCasting } from '@player/cast/availability'
-import {
-  createSceneContributor,
-  type ContributorDeps,
-  type SceneContributor,
+import type {
+  ContributorDeps,
+  SceneContributor,
 } from '@player/scene-contribute'
 import type { EpisodeContext } from './context'
 
@@ -38,46 +38,50 @@ export const createSceneHook = (
 ): SceneHook => {
   let contributor: SceneContributor | undefined
   let cancelWait: (() => void) | undefined
+  let generation = 0
   const stop = () => {
+    generation += 1
     cancelWait?.()
     cancelWait = undefined
     contributor?.stop()
   }
+  const begin = async () => {
+    const { item, playing, video } = ctx
+    if (!item || !playing) return
+    const mine = generation
+    const { createSceneContributor } = await import('@player/scene-contribute')
+    if (mine !== generation) return
+    contributor ??= createSceneContributor(video, {
+      ...castDeps(),
+      ...overrides,
+    })
+    const go = (seconds: number) =>
+      contributor?.start({
+        animeId: item.payload.malId,
+        episode: item.payload.number,
+        sourceId: playing.id,
+        url: playing.url,
+        format: playing.format,
+        durationMs: seconds * 1000,
+      })
+    const known = Number.isFinite(video.duration) && video.duration > 0
+    const seconds = known ? video.duration : item.durationSeconds
+    if (seconds && seconds > 0) return go(seconds)
+    const onDuration = () => {
+      cancelWait?.()
+      cancelWait = undefined
+      if (Number.isFinite(video.duration) && video.duration > 0)
+        go(video.duration)
+    }
+    video.addEventListener('durationchange', onDuration, { once: true })
+    cancelWait = () => video.removeEventListener('durationchange', onDuration)
+  }
   return {
     stop,
     onSource() {
-      try {
-        stop()
-        const { item, playing, video } = ctx
-        if (!item || !playing) return
-        contributor ??= createSceneContributor(video, {
-          ...castDeps(),
-          ...overrides,
-        })
-        const go = (seconds: number) =>
-          contributor?.start({
-            animeId: item.payload.malId,
-            episode: item.payload.number,
-            sourceId: playing.id,
-            url: playing.url,
-            format: playing.format,
-            durationMs: seconds * 1000,
-          })
-        const known = Number.isFinite(video.duration) && video.duration > 0
-        const seconds = known ? video.duration : item.durationSeconds
-        if (seconds && seconds > 0) return go(seconds)
-        const onDuration = () => {
-          cancelWait?.()
-          cancelWait = undefined
-          if (Number.isFinite(video.duration) && video.duration > 0)
-            go(video.duration)
-        }
-        video.addEventListener('durationchange', onDuration, { once: true })
-        cancelWait = () =>
-          video.removeEventListener('durationchange', onDuration)
-      } catch {
-        // Never reaches playback.
-      }
+      stop()
+      // Never reaches playback.
+      begin().catch(() => undefined)
     },
   }
 }

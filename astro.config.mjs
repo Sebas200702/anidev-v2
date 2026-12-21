@@ -63,6 +63,24 @@ export default defineConfig({
   ],
   integrations: [
     react(),
+    // Dev-only scene hash lab: the `_` files are not file routes, and only the
+    // dev server injects them, so a production build emits no lab page, API
+    // route or client script.
+    {
+      name: 'dev-only-scene-lab',
+      hooks: {
+        'astro:config:setup': ({ command, injectRoute }) => {
+          if (command !== 'dev') return
+          for (const [pattern, entrypoint] of [
+            ['/lab/scene-hash', './src/pages/lab/_scene-hash.astro'],
+            ['/api/lab/scene-hash', './src/pages/api/lab/_scene-hash.ts'],
+            ['/api/lab/scene-probe', './src/pages/api/lab/_scene-probe.ts'],
+          ]) {
+            injectRoute({ pattern, entrypoint })
+          }
+        },
+      },
+    },
     // Sentry/Rustrak: discovers sentry.server.config.ts and sentry.client.config.ts
     // at the project root. The server config is injected at SSR startup (init
     // no-ops when SENTRY_DSN is unset); the client SDK is only enabled when
