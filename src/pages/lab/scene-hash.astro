@@ -9,12 +9,12 @@
  */
 import { SceneHashLab } from '@search/components/scene-hash-lab'
 import { SCENE_MAX_DISTANCE } from '@search/services/image-search/scene-config'
-import { sceneFrameLabRepository } from '@search/repositories/scene-frame'
+import { sceneLabService } from '@search/services/scene-lab'
 import Base from '@layouts/base-layout.astro'
 
 if (!import.meta.env.DEV) return new Response(null, { status: 404 })
 
-const listed = await sceneFrameLabRepository.listIndexedAnime(40)
+const listed = await sceneLabService.listIndexedAnime(40)
 const [pickedId, pickedEpisode] = (Astro.url.searchParams.get('pick') ?? '')
   .split('-')
   .map(Number)
@@ -28,7 +28,7 @@ const inList =
 // A pick outside the list is valid when `scene_frame` has rows for it.
 const extra = inList || !hasPick
   ? null
-  : await sceneFrameLabRepository.findIndexedEpisode(pickedId, pickedEpisode)
+  : await sceneLabService.findIndexedEpisode(pickedId, pickedEpisode)
 const entries = extra ? [extra, ...listed] : listed
 const first = listed[0]
 const malId = inList || extra ? pickedId : (first?.animeId ?? 0)

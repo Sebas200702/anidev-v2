@@ -87,6 +87,8 @@ import {
  *   defaults to `false`. Active only together with `SCENE_CROWD_SECRET`.
  * @property SCENE_CROWD_SECRET - HMAC/IP-hash secret of the contribution
  *   tokens (>= 32 chars); the feature is off while unset.
+ * @property SCENE_PILOT_DIR - Dev-only: where the scene-hash lab probe stores
+ *   uploaded frames; defaults to `~/anidev-scene-top100`.
  */
 export const envSchema = z
   .object({
@@ -176,6 +178,10 @@ export const envSchema = z
     SCENE_CROWD_SECRET: z.preprocess(
       (value) => (value === '' ? undefined : value),
       z.string().min(32).optional()
+    ),
+    SCENE_PILOT_DIR: z.preprocess(
+      (value) => (value === '' ? undefined : value),
+      z.string().optional()
     ),
   })
   .superRefine((values, context) => {

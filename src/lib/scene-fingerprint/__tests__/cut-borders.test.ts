@@ -15,6 +15,12 @@ const frame = (
 }
 const content = 200
 
+/** Bars (rows < 30 or >= 210) where only the first `bright` columns are lit. */
+const barPixel = (x: number, y: number, bright: number): number => {
+  if (y >= 30 && y < 210) return content
+  return x < bright ? content : 0
+}
+
 describe('cutBorders', () => {
   it('keeps a frame without black bars whole', () => {
     expect(
@@ -60,14 +66,10 @@ describe('cutBorders', () => {
 
   it('counts a row as dark when more than 95 % of its pixels are dark', () => {
     // 16 bright pixels of 320 = 5 % -> not > 95 % dark, so the row is content
-    const f = frame(320, 240, (x, y) =>
-      y < 30 || y >= 210 ? (x < 16 ? content : 0) : content
-    )
+    const f = frame(320, 240, (x, y) => barPixel(x, y, 16))
     expect(cutBorders(f, 320, 240).top).toBe(0)
     // 15 bright pixels = 4.7 % -> still a bar
-    const g = frame(320, 240, (x, y) =>
-      y < 30 || y >= 210 ? (x < 15 ? content : 0) : content
-    )
+    const g = frame(320, 240, (x, y) => barPixel(x, y, 15))
     expect(cutBorders(g, 320, 240).top).toBe(30)
   })
 

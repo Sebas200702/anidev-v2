@@ -56,6 +56,7 @@ export const note = (stage: string, detail?: unknown): void => {
   if (!isDev()) return
   state.stage = stage
   state.log = [...state.log.slice(-39), `${stage} ${safe(detail)}`]
+  // biome-ignore lint/suspicious/noConsole: DEV-only client diagnostics (guarded by isDev above)
   console.debug('[scene-contribute]', stage, detail ?? '')
 }
 

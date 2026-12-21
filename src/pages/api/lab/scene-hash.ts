@@ -8,7 +8,7 @@
  * Answers `404` outside `import.meta.env.DEV` so it never ships. Not cached.
  */
 import type { APIRoute } from 'astro'
-import { sceneFrameLabRepository } from '@search/repositories/scene-frame'
+import { sceneLabService } from '@search/services/scene-lab'
 import { withErrorHandling } from '@http/with-error-handling'
 
 const notFound = () => new Response(null, { status: 404 })
@@ -23,7 +23,7 @@ export const GET: APIRoute = (context) => {
   }
   return withErrorHandling(async () => ({
     data: {
-      frames: await sceneFrameLabRepository.listEpisodeHashes(malId, episode),
+      frames: await sceneLabService.listEpisodeHashes(malId, episode),
     },
     status: 200,
     headers: new Headers({ 'Cache-Control': 'no-store' }),

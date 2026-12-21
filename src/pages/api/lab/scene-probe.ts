@@ -15,6 +15,7 @@ import { mkdir, writeFile } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import type { APIRoute } from 'astro'
+import { env } from '@config/env'
 import {
   PROBE_FRAME,
   probeMetaSchema,
@@ -72,8 +73,7 @@ export const POST: APIRoute = async ({ request }) => {
     meta.diagnostics.userAgent ?? request.headers.get('user-agent') ?? ''
   )
   const stamp = new Date().toISOString().replace(/[:.]/g, '-')
-  const root =
-    process.env.SCENE_PILOT_DIR ?? join(homedir(), 'anidev-scene-top100')
+  const root = env.SCENE_PILOT_DIR ?? join(homedir(), 'anidev-scene-top100')
   const dir = join(root, 'probes', `${stamp}-${uaShort(ua)}`)
   await mkdir(dir, { recursive: true })
   await Promise.all([
