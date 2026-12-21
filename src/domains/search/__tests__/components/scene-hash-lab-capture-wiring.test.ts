@@ -11,7 +11,9 @@ const lab = join(process.cwd(), 'src/domains/search/components/scene-hash-lab')
 
 describe('scene-hash-lab capture wiring', () => {
   it('imports sampler, capturer and worker from @lib/scene-capture', () => {
-    const src = readFileSync(join(lab, 'lab-controller.ts'), 'utf8')
+    const src = ['lab-controller.ts', 'lab-sampling.ts']
+      .map((f) => readFileSync(join(lab, f), 'utf8'))
+      .join('\n')
     expect(src).toMatch(/from '@lib\/scene-capture'/)
     for (const name of ['createCapturer', 'createHashWorker', 'startSampler'])
       expect(src).toContain(name)

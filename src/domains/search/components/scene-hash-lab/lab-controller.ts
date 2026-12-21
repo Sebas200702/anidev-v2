@@ -3,26 +3,18 @@
  *
  * @module domains/search/components/scene-hash-lab/lab-controller
  */
-import {
-  createCapturer,
-  createHashWorker,
-  parseMode,
-  startSampler,
-  type WorkerResponse,
-} from '@lib/scene-capture'
+import { parseMode } from '@lib/scene-capture'
 import { diagnosticLines, readDiagnostics } from './lab-diagnostics'
 import { applyRendition, type Rendition } from './rendition'
 import { wireControls } from './lab-controls'
-import { newLabState, recordSample, summarize } from './lab-summary'
+import { newLabState, summarize } from './lab-summary'
 import { renderDiagnostics, renderSummary } from './lab-view'
 import { attachFirst, loadHlsSources } from './playback-source'
+import { SAMPLE_FPS, startSampling } from './lab-sampling'
 import { loadIndexed } from './indexed-frames'
 import { createProbe } from './lab-probe'
 import { installDevHook } from './lab-dev-hook'
 import type Hls from 'hls.js'
-
-const SAMPLE_FPS = 3
-const MAX_IN_FLIGHT = 3
 
 /** Mounts the lab on `root` (see `scene-hash-lab.astro`). */
 export const mountSceneHashLab = (root: HTMLElement) => {
@@ -80,48 +72,16 @@ export const mountSceneHashLab = (root: HTMLElement) => {
       await video.play()
       status.textContent = `Playing ${used} (${diagnostics().captureMode}), sampling ${SAMPLE_FPS} fps`
 
-      const worker = createHashWorker()
-      const pending = new Map<number, number>()
-      const capture = createCapturer(video, () => parseMode(modeSelect.value))
-      worker.onmessage = (e: MessageEvent<WorkerResponse>) => {
-        const r = e.data
-        probe.onResult(r)
-        const ptsMs = pending.get(r.id)
-        pending.delete(r.id)
-        if (ptsMs === undefined) return
-        if (!r.ok) {
-          state.errors++
-          if (/security|tainted/i.test(r.message)) state.tainted = true
-          return render()
-        }
-        recordSample(state, ptsMs, r, indexed)
-        if (state.hashMs.length % 3 === 0) render()
-      }
-      const stopSampler = startSampler(video, SAMPLE_FPS, (mediaTime) => {
-        state.sampled++
-        if (pending.size >= MAX_IN_FLIGHT) return void state.dropped++
-        const ptsMs = Math.round(mediaTime * 1000)
-        const timing = probe.want(ptsMs, mediaTime, video)
-        capture()
-          .then((c) => {
-            state.mainMs.push(c.mainMs)
-            pending.set(c.request.id, ptsMs)
-            if (timing) {
-              c.request.png = true
-              probe.tag(c.request.id, timing)
-            }
-            worker.postMessage(c.request, c.transfer)
-          })
-          .catch((error: Error) => {
-            if (timing) probe.refund()
-            state.errors++
-            if (error.name === 'SecurityError') state.tainted = true
-            render()
-          })
+      const stopSampling = startSampling({
+        video,
+        state,
+        indexed,
+        probe,
+        mode: () => modeSelect.value,
+        render,
       })
       stop = () => {
-        stopSampler()
-        worker.terminate()
+        stopSampling()
         video.pause()
         handle.dispose()
         $('[data-start]').removeAttribute('disabled')

@@ -36,13 +36,13 @@ Use the compose service name shown by `docker compose ps` if it is not `postgres
 
 State in the dump:
 
-| Item | Value |
-|---|---|
-| `anime_media` rows | 524 304 |
-| `anime_media_hash` ok / failed | 512 648 / 519 |
-| still without a hash row | 11 137 (MAL 4 842, TheTVDB 3 504, AniList 2 120, TMDB 304, minor hosts 367) |
-| `image_search_learned_hash` | 0 rows |
-| Drizzle migrations applied | 40 (includes 0036-0039; 0038/0039 are this feature's migrations, after master's 0036/0037) |
+| Item                           | Value                                                                                      |
+| ------------------------------ | ------------------------------------------------------------------------------------------ |
+| `anime_media` rows             | 524 304                                                                                    |
+| `anime_media_hash` ok / failed | 512 648 / 519                                                                              |
+| still without a hash row       | 11 137 (MAL 4 842, TheTVDB 3 504, AniList 2 120, TMDB 304, minor hosts 367)                |
+| `image_search_learned_hash`    | 0 rows                                                                                     |
+| Drizzle migrations applied     | 40 (includes 0036-0039; 0038/0039 are this feature's migrations, after master's 0036/0037) |
 
 ## 3. Finish the hash backfill
 

@@ -40,27 +40,26 @@ export const probeMetaSchema = z.object({
 export type ProbeFrameMeta = z.infer<typeof probeFrameSchema>
 export type ProbeMeta = z.infer<typeof probeMetaSchema>
 
+const OS_PATTERNS: readonly [RegExp, string][] = [
+  [/android/i, 'android'],
+  [/iphone|ipad/i, 'ios'],
+  [/windows/i, 'windows'],
+  [/mac os x|macintosh/i, 'mac'],
+  [/linux|x11/i, 'linux'],
+]
+
+const BROWSER_ALIASES: Record<string, string> = {
+  version: 'safari',
+  edg: 'edge',
+}
+
 /** Short, filesystem-safe label of a user agent, e.g. `android-chrome137`. */
 export const uaShort = (ua: string): string => {
-  const os = /android/i.test(ua)
-    ? 'android'
-    : /iphone|ipad/i.test(ua)
-      ? 'ios'
-      : /windows/i.test(ua)
-        ? 'windows'
-        : /mac os x|macintosh/i.test(ua)
-          ? 'mac'
-          : /linux|x11/i.test(ua)
-            ? 'linux'
-            : 'unknown'
+  const os = OS_PATTERNS.find(([re]) => re.test(ua))?.[1] ?? 'unknown'
   const m =
     /(firefox|edg|chrome|version)\/(\d+)/i.exec(ua) ??
     /(safari)\/(\d+)/i.exec(ua)
-  const name =
-    m?.[1].toLowerCase() === 'version'
-      ? 'safari'
-      : m?.[1].toLowerCase() === 'edg'
-        ? 'edge'
-        : (m?.[1].toLowerCase() ?? 'browser')
+  const raw = m?.[1].toLowerCase()
+  const name = raw ? (BROWSER_ALIASES[raw] ?? raw) : 'browser'
   return `${os}-${name}${m?.[2] ?? ''}`.replace(/[^a-z0-9-]/g, '')
 }

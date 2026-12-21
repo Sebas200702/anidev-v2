@@ -67,6 +67,9 @@ export const sceneFrameLabRepository = {
     animeId: number,
     episode: number
   ): Promise<IndexedAnimeEntry | null> {
+    // NaN (no `?pick=`) must not reach SQL: it is not a valid integer param.
+    if (!Number.isSafeInteger(animeId) || !Number.isSafeInteger(episode))
+      return null
     try {
       const { rows } = await db.execute<{ title: string }>(sql`
         SELECT a.title FROM anime a

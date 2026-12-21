@@ -17,26 +17,11 @@ import { count, note, noteError } from './diagnostics'
 import { modeFor } from './capture-mode'
 import { createRangeBatcher } from './range-batcher'
 import { findWanted } from './wanted'
-import type { ContributeDevice, SceneBatch, SceneSession } from './types'
+import type { PipelineOptions } from './pipeline-types'
+
+export type { PipelineDeps, PipelineOptions } from './pipeline-types'
 
 const MAX_IN_FLIGHT = 3
-
-/** Replaceable pieces (tests). */
-export interface PipelineDeps {
-  createWorker?: () => Worker
-  startSampler?: typeof startSampler
-  createCapturer?: typeof createCapturer
-}
-
-/** What the pipeline needs to run. */
-export interface PipelineOptions {
-  video: HTMLVideoElement
-  session: Pick<SceneSession, 'wanted' | 'fps'>
-  device: ContributeDevice
-  /** `isPageExit` is true for batches cut by `pagehide`. */
-  onBatch: (batch: SceneBatch, isPageExit: boolean) => void
-  deps?: PipelineDeps
-}
 
 /** Starts the pipeline; returns the stop function (flushes what is left). */
 export const startPipeline = ({

@@ -18,11 +18,15 @@ const listed = await sceneFrameLabRepository.listIndexedAnime(40)
 const [pickedId, pickedEpisode] = (Astro.url.searchParams.get('pick') ?? '')
   .split('-')
   .map(Number)
-const inList = listed.some(
-  (e) => e.animeId === pickedId && e.episodes.includes(pickedEpisode)
-)
+// No `?pick=` (or a malformed one) parses to NaN: treat it as no pick.
+const hasPick = Number.isSafeInteger(pickedId) && Number.isSafeInteger(pickedEpisode)
+const inList =
+  hasPick &&
+  listed.some(
+    (e) => e.animeId === pickedId && e.episodes.includes(pickedEpisode)
+  )
 // A pick outside the list is valid when `scene_frame` has rows for it.
-const extra = inList
+const extra = inList || !hasPick
   ? null
   : await sceneFrameLabRepository.findIndexedEpisode(pickedId, pickedEpisode)
 const entries = extra ? [extra, ...listed] : listed

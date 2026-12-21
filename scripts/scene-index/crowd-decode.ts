@@ -40,6 +40,25 @@ const decodeAt = async (
   return frame
 }
 
+const hashSegment = async (
+  parts: Uint8Array[],
+  start: number,
+  offsets: readonly number[]
+): Promise<DecodedFrame[]> => {
+  const out: DecodedFrame[] = []
+  for (const offset of offsets) {
+    const raw = await decodeAt(parts, offset)
+    if (!raw || raw.length !== FRAME_BYTES) continue
+    const h = await frameHashes(raw, FRAME_W, FRAME_H)
+    out.push({
+      tMs: Math.round((start + offset) * 1000),
+      phash: h.phash,
+      dhash: h.dhash,
+    })
+  }
+  return out
+}
+
 /**
  * Frames of `sourceId` at `timesMs`.
  *
@@ -69,16 +88,8 @@ export const decodeFramesAt = async (
   const out: DecodedFrame[] = []
   for (const seg of coveringSegments(pl, timesMs)) {
     const bytes = await fetchBytes(pl.segments[seg.index].url, counter)
-    for (const offset of seg.offsets) {
-      const raw = await decodeAt(init ? [init, bytes] : [bytes], offset)
-      if (!raw || raw.length !== FRAME_BYTES) continue
-      const h = await frameHashes(raw, FRAME_W, FRAME_H)
-      out.push({
-        tMs: Math.round((seg.start + offset) * 1000),
-        phash: h.phash,
-        dhash: h.dhash,
-      })
-    }
+    const parts = init ? [init, bytes] : [bytes]
+    out.push(...(await hashSegment(parts, seg.start, seg.offsets)))
   }
   if (out.length === 0) throw new Error('no frame decoded')
   return out

@@ -31,6 +31,39 @@ const popOnce = async (): Promise<string | null> => redis.rpop(QUEUE_KEY)
 const popBlocking = async (): Promise<string | null> =>
   (await redis.brpop(QUEUE_KEY, 5))?.[1] ?? null
 
+type Opts = { k: number; minMatch: number }
+
+const handleRaw = async (raw: string, opts: Opts, db: Client) => {
+  const entry = parseEntry(raw)
+  if (!entry)
+    return void console.log('crowd outcome=invalid (dropped, no flag)')
+  const started = performance.now()
+  const ms = () => Math.round(performance.now() - started)
+  const where = `anime=${entry.animeId} ep=${entry.episode} range=${entry.startMs}-${entry.endMs}`
+  try {
+    const r = await processEntry(entry, opts, db)
+    await releaseBatch(redis, entry)
+    console.log(
+      `crowd outcome=${r.outcome === 'accept' ? 'accepted' : 'rejected'} ` +
+        `matches=${r.matches}/${r.checked} need=${r.required} bytes=${r.bytes} ` +
+        `ms=${ms()} ${where} ` +
+        `inserted=${r.inserted} flat=${r.flat} shared=${r.shared}`
+    )
+  } catch (e) {
+    const action = afterFailure(entry)
+    if (action === 'drop') await releaseBatch(redis, entry)
+    if (action === 'retry')
+      await redis.lpush(
+        QUEUE_KEY,
+        JSON.stringify({ ...entry, attempts: entry.attempts + 1 })
+      )
+    console.log(
+      `crowd outcome=${action === 'retry' ? 'retry' : 'dropped'} ` +
+        `ms=${ms()} ${where} error=${(e as Error).message}`
+    )
+  }
+}
+
 const main = async () => {
   const once = process.argv.includes('--once')
   const opts = {
@@ -51,36 +84,7 @@ const main = async () => {
       if (once) break
       continue
     }
-    const entry = parseEntry(raw)
-    if (!entry) {
-      console.log('crowd outcome=invalid (dropped, no flag)')
-      continue
-    }
-    const started = performance.now()
-    const where = `anime=${entry.animeId} ep=${entry.episode} range=${entry.startMs}-${entry.endMs}`
-    try {
-      const r = await processEntry(entry, opts, db)
-      await releaseBatch(redis, entry)
-      console.log(
-        `crowd outcome=${r.outcome === 'accept' ? 'accepted' : 'rejected'} ` +
-          `matches=${r.matches}/${r.checked} need=${r.required} bytes=${r.bytes} ` +
-          `ms=${Math.round(performance.now() - started)} ${where} ` +
-          `inserted=${r.inserted} flat=${r.flat} shared=${r.shared}`
-      )
-    } catch (e) {
-      const action = afterFailure(entry)
-      if (action === 'drop') await releaseBatch(redis, entry)
-      if (action === 'retry')
-        await redis.lpush(
-          QUEUE_KEY,
-          JSON.stringify({ ...entry, attempts: entry.attempts + 1 })
-        )
-      console.log(
-        `crowd outcome=${action === 'retry' ? 'retry' : 'dropped'} ` +
-          `ms=${Math.round(performance.now() - started)} ${where} ` +
-          `error=${(e as Error).message}`
-      )
-    }
+    await handleRaw(raw, opts, db)
   }
   await db.end()
   redis.disconnect()

@@ -82,7 +82,7 @@ describe('createSceneContributor', () => {
   })
 
   it('stops when casting starts', async () => {
-    let castStart = () => undefined as void
+    let castStart: () => void = () => undefined
     const { contributor, worker } = make(session, {
       onCastStart: (cb: () => void) => {
         castStart = cb

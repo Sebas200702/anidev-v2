@@ -3,7 +3,12 @@
  *
  * @module domains/search/components/scene-hash-lab/types
  */
-import type { IndexedAnimeEntry } from '@search/repositories/scene-frame'
+/** One indexed anime with its first indexed episodes (mirrors the repository row). */
+export interface IndexedAnimeEntry {
+  animeId: number
+  title: string
+  episodes: number[]
+}
 
 /** One indexed frame with parsed hashes. */
 export interface IndexedFrame {
