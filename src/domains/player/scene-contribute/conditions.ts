@@ -3,9 +3,10 @@
  *
  * @module domains/player/scene-contribute/conditions
  */
+import { readSetting } from '@settings/utils/settings-store'
 import type { ContributeDevice, ContributeTarget } from './types'
 
-/** localStorage key of the opt-out ("Help improve image search"). */
+/** Legacy localStorage opt-out, still honoured when the setting was never chosen. */
 export const CONTRIBUTE_PREF_KEY = 'anidev:image-search-contribute'
 
 /** Everything `canContribute` looks at. */
@@ -17,9 +18,17 @@ export interface ContributeConditions {
   origin: string
 }
 
-/** Opt-in preference, default on; only an explicit `'0'`/`'false'` turns it off. */
+/** Settings path of the "Help improve image search" switch. */
+export const CONTRIBUTE_SETTING = 'site.privacy.imageSearch'
+
+/**
+ * Opt-in preference, default on. The settings switch wins (it also works for
+ * visitors); without a choice, only an explicit legacy `'0'`/`'false'` is off.
+ */
 export const readOptedIn = (storage?: Pick<Storage, 'getItem'>): boolean => {
   try {
+    const chosen = readSetting(CONTRIBUTE_SETTING)
+    if (typeof chosen === 'boolean') return chosen
     const value = (storage ?? localStorage).getItem(CONTRIBUTE_PREF_KEY)
     return value !== '0' && value !== 'false'
   } catch {

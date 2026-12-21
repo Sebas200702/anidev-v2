@@ -7,6 +7,7 @@ import {
   IconColorFilter,
   IconContrast,
   IconPhoto,
+  IconPhotoSearch,
   IconSignature,
   IconSparkles,
   IconSpacingVertical,
@@ -122,7 +123,20 @@ export const privacyPage: SettingsPage = {
   title: 'Privacy',
   description: 'What AniDev remembers about you.',
   panel: 'privacy',
-  blocks: [],
+  blocks: [
+    {
+      settings: [
+        {
+          path: 'site.privacy.imageSearch',
+          label: 'Help improve image search',
+          hint: 'While you watch, your browser computes small frame fingerprints that help image search find episodes. No images or personal data are sent.',
+          icon: IconPhotoSearch,
+          control: toggle,
+          fallback: true,
+        },
+      ],
+    },
+  ],
 }
 
 export const dataPage: SettingsPage = {

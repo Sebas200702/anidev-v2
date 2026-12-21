@@ -4,6 +4,7 @@
  * @module domains/player/__tests__/scene-contribute/conditions
  */
 import { describe, expect, it } from 'vitest'
+import { writeSetting } from '@settings/utils/settings-store'
 import {
   canContribute,
   CONTRIBUTE_PREF_KEY,
@@ -56,6 +57,23 @@ describe('readOptedIn', () => {
     expect(readOptedIn(store('0'))).toBe(false)
     expect(readOptedIn(store('false'))).toBe(false)
     expect(readOptedIn(store('1'))).toBe(true)
+  })
+  it('follows the settings toggle (anonymous too)', () => {
+    const memory = new Map<string, string>()
+    const ls = {
+      getItem: (k: string) => memory.get(k) ?? null,
+      setItem: (k: string, v: string) => void memory.set(k, v),
+    }
+    Object.assign(globalThis, {
+      localStorage: ls,
+      window: { dispatchEvent: () => true },
+      StorageEvent: class {},
+    })
+    expect(readOptedIn()).toBe(true)
+    writeSetting('site.privacy.imageSearch', false)
+    expect(readOptedIn()).toBe(false)
+    writeSetting('site.privacy.imageSearch', true)
+    expect(readOptedIn()).toBe(true)
   })
   it('uses a stable key', () => {
     expect(CONTRIBUTE_PREF_KEY).toBe('anidev:image-search-contribute')

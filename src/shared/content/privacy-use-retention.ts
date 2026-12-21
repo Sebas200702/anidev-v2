@@ -7,6 +7,7 @@ import {
   IconAdjustments,
   IconBrowser,
   IconClock,
+  IconPhotoSearch,
   IconRefresh,
   IconSearch,
   IconTrash,
@@ -25,7 +26,7 @@ export const PRIVACY_RETENTION_SECTIONS: readonly ContentSection[] = [
       {
         type: 'table',
         caption: 'How long data is kept and how to remove it',
-        icons: [IconUser, IconSearch, IconClock, IconBrowser],
+        icons: [IconUser, IconSearch, IconClock, IconPhotoSearch, IconBrowser],
         head: ['Data', 'How long', 'How to remove it'],
         rows: [
           [
@@ -42,6 +43,11 @@ export const PRIVACY_RETENTION_SECTIONS: readonly ContentSection[] = [
             'Your IP address for rate limits',
             'About a minute, in the cache.',
             'Nothing to do; it is only used to apply rate limits.',
+          ],
+          [
+            'Image-search fingerprints (if you leave the contributor on)',
+            'Kept in the search index once verified; discarded if rejected.',
+            'Turn off Help improve image search in Settings → Privacy.',
           ],
           [
             'Player settings, queue, positions and cookies in your browser',
