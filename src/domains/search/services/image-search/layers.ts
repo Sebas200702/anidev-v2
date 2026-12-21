@@ -15,7 +15,7 @@ import type {
   ImageSearchSceneMeta,
   ImageSearchTraceMoeMeta,
 } from '@search/schemas/image-search-schema'
-import type { AnimeSearchCard } from '@search/services/catalog-search/types'
+import type { AnimeSearchCard } from '@search/types'
 import type { searchAnimeTrace } from './animetrace'
 import type { Deadline } from './deadline'
 import type { EntryProviders } from './entry-resolve'

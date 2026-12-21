@@ -7,13 +7,13 @@ import {
   createPreviewSlot,
   clearUnavailablePreviews,
   isPreviewUnavailable,
+  type PreviewState,
 } from '@player/services/preview'
 import { createInitialState } from '@player/stores/use-player-store/initial'
 import { playerStore } from '@player/stores/use-player-store/store'
 import { createStore } from 'zustand/vanilla'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { FakeAudio } from '../helpers/audio'
-import type { PreviewState } from '@player/services/preview'
+import { FakeAudio } from '@player/__tests__/helpers/audio'
 
 let audio: FakeAudio
 let controls: {
@@ -52,6 +52,27 @@ const playMain = () =>
   playerStore.setState((state) => ({
     playback: { ...state.playback, status: 'playing' },
   }))
+
+describe('preview slot sound', () => {
+  it('sends the preview through the chain once it plays', async () => {
+    const chain = { route: vi.fn(async () => undefined) }
+    const store = createStore<PreviewState>()(() => ({
+      status: 'idle',
+      position: 0,
+      duration: 0,
+    }))
+    const slot = createPreviewSlot({
+      store,
+      createAudio: () => audio as unknown as HTMLAudioElement,
+      logPlay: logPlay as never,
+      controls: controls as never,
+      playerStore,
+      chain: chain as never,
+    })
+    await slot.start(7)
+    expect(chain.route).toHaveBeenCalledWith(audio, 'music')
+  })
+})
 
 describe('preview slot', () => {
   it('plays the preview and pauses the main player while it runs', async () => {

@@ -3,7 +3,7 @@
  *
  * @module domains/music/__tests__/services/music-service
  * @remarks
- * Exercises the compute pipeline in isolation ({@link withStaleCache} mocked to run `compute`).
+ * Exercises the compute pipeline in isolation (the cache primitives are mocked to always miss).
  * Covers the not-found path, resolution batching keyed by version id, and the no-versions branch.
  * Follows the repo TDD/unit-test layout.
  */
@@ -13,14 +13,10 @@ import { MusicNotFoundError } from '@music/errors/music-not-found-error'
 vi.mock('@config/env', () => ({
   env: { NODE_ENV: 'test', LOG_LEVEL: 'silent' },
 }))
-vi.mock('@lib/cache', () =>
-  import('@shared/__tests__/helpers/cache-mock').then((m) =>
-    m.staleCacheModule()
-  )
-)
-vi.mock('@lib/cache/config', () => ({ CacheTtl: { Stale: 1, Medium: 2 } }))
-vi.mock('@music/cache/music', () => ({
-  musicCache: { key: () => 'k', get: vi.fn(), set: vi.fn() },
+vi.mock('@lib/cache/cache-primitives', () => ({
+  cacheGet: vi.fn(async () => null),
+  cacheSet: vi.fn(async () => undefined),
+  cacheDel: vi.fn(async () => undefined),
 }))
 
 const {

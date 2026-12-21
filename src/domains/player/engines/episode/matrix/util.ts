@@ -8,7 +8,7 @@
  * audio, no subtitles). This turns them into three axes where the entries
  * that cannot combine with the current selection are disabled with a reason.
  */
-import { languageKey } from '../languages'
+import { languageKey } from '@player/engines/episode/languages'
 import {
   LABEL_SUBTITLES_OFF,
   MODE_ORDER,

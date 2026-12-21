@@ -6,7 +6,7 @@
  * Shared-patterns 15.6: "Queue toggle" sits in the icon group. It focuses the
  * page's queue column and falls back to the drawer on pages without one.
  */
-import { openQueue } from '@player/components/QueueDrawer'
+import { openQueue } from '@player/components/QueueDrawer/open-queue'
 import { QUIET_CLASS } from '@player/components/TicketMenu'
 import { IconList } from '@tabler/icons-react'
 
@@ -16,7 +16,7 @@ export function QueueButton() {
     <button
       type="button"
       aria-label="Queue"
-      className={QUIET_CLASS}
+      className={`${QUIET_CLASS} lg:hidden`}
       onClick={openQueue}
     >
       <IconList aria-hidden="true" className="size-5" strokeWidth={1.75} />

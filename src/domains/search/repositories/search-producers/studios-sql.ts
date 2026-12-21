@@ -5,18 +5,18 @@
  * @remarks Every value is a bound parameter; nothing is interpolated.
  */
 import { DEFAULT_PRODUCER_TITLE_TYPE } from '@producer/constants'
-import { alias, safeAnimeSql } from '@people/repositories/shared/sql'
+import { alias, safeAnimeSql } from '@people/repositories/shared'
 import { sql, type SQL } from 'drizzle-orm'
 import { searchTermOf, studioRolesSql, studioWhereSql } from './filters'
 import { rankedTitlesSql, titleHitsSql } from './rank'
 import { animeCompanyTitlesSql } from './titles'
-import type { StudioSearchQuery } from './types'
+import type { StudioSearchQuery } from '@search/types/search-producers-repository-types'
 
 const worksScope = sql`(SELECT producer_id FROM works)`
 
 /**
  * Producers with ≥ 1 visible (non-adult) `anime_producer` credit (in the
- * requested roles) whose company titles contain the query (`ILIKE`), or
+ * requested roles) whose company titles contain the query (folded `LIKE`), or
  * every such producer when the query is blank (browse).
  *
  * @param query - Search request (term, roles, filters)

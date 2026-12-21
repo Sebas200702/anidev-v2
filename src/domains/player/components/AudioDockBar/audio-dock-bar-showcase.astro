@@ -1,0 +1,13 @@
+---
+/**
+ * AudioDockBarShowcase — static render of the docked audio bar for
+ * `/showcase`.
+ *
+ * @module domains/player/components/AudioDockBar/audio-dock-bar-showcase
+ */
+import { AudioDockBarDemo, type AudioDockBarDemoProps } from './AudioDockBarDemo'
+
+const props = Astro.props as AudioDockBarDemoProps
+---
+
+<AudioDockBarDemo {...props} />

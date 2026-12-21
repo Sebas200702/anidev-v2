@@ -8,8 +8,8 @@
  * {@link EntityPage} layout: hero (cover, score box), tab bar, the active
  * tab and the aside (Information, Genres, Themes, Demographics), which stays
  * on every tab. Overview summarises every section with a "View all" link to
- * its tab; the other tabs render one section complete. Synopsis, cast, staff
- * and related reuse the anime detail page's sections, fed by the manga
+ * its tab; the other tabs render one section complete. Synopsis, media, cast,
+ * staff and related reuse the anime detail page's sections, fed by the manga
  * mappers. A section without data renders nothing.
  *
  * Slot: `actions` (hero action row).
@@ -22,28 +22,22 @@
  * ```
  */
 import { AnimeCast } from '@anime/components/anime-cast'
+import { AnimeMediaGallery } from '@anime/components/anime-media-gallery'
 import { AnimeStaffList } from '@anime/components/anime-staff-list'
 import { AnimeSynopsis } from '@anime/components/anime-synopsis'
-import {
-  EntityInfo,
-  EntityPage,
-  EntitySection,
-  EntityTags,
-} from '@components/entity-page'
+import { EntityPage } from '@components/entity-page'
 import { MANGA_NO_SYNOPSIS } from '@manga/constants'
 import { MangaChapterList } from '@manga/components/manga-chapter-list'
 import { MangaRelated } from '@manga/components/manga-related'
-import { buildPublicationRows } from '@manga/utils/manga-detail-view'
 import {
-  buildMangaInfoRows,
   buildMangaKicker,
   buildMangaStat,
-  buildMangaTags,
   buildReaderProps,
   MANGA_OVERVIEW_LIMITS,
   MANGA_PAGE_SECTION,
 } from '@manga/utils/manga-page'
 import { buildEntityHref } from '@utils/entity-route'
+import MangaAside from './manga-aside.astro'
 import { MANGA_TAB_ICONS } from './tab-icons'
 import type { MangaPageProps as Props } from './types'
 
@@ -64,19 +58,12 @@ const hrefOf = (section: typeof tab) =>
 const hasSynopsis =
   full.synopsis.trim() !== '' && full.synopsis !== MANGA_NO_SYNOPSIS
 const hasRelated = relatedAnime.length + relatedWorks.length > 0
-const infoRows = [
-  ...buildMangaInfoRows(full),
-  ...buildPublicationRows(page.publication),
-]
-const taxonomy = [
-  { id: 'genres', title: 'Genres', kanji: 'ジャンル', tags: buildMangaTags(full.genres, 'genre') },
-  { id: 'themes', title: 'Themes', kanji: 'テーマ', tags: buildMangaTags(full.themes, 'genre') },
-  { id: 'demographics', title: 'Demographics', kanji: '読者層', tags: buildMangaTags(full.demographics, 'demo') },
-].filter(({ tags }) => tags.length > 0)
 ---
 
 <EntityPage
   title={full.title}
+  titleEnglish={full.titleEnglish}
+  titleJapanese={full.titleJapanese}
   kicker={buildMangaKicker(full)}
   subtitle={full.titleJapanese ?? undefined}
   subtitleLang="ja"
@@ -90,23 +77,7 @@ const taxonomy = [
   label="Manga"
 >
   <slot name="actions" slot="actions" />
-  <Fragment slot="aside">
-    {
-      infoRows.some(({ value }) => value !== '') && (
-        <EntitySection id="information" title="Information" kanji="情報">
-          <EntityInfo rows={infoRows} />
-        </EntitySection>
-      )
-    }
-    {
-      taxonomy.map(({ id, title, kanji, tags }) => (
-        <EntitySection id={id} title={title} kanji={kanji}>
-          <p slot="meta" class="plate-label">{tags.length}</p>
-          <EntityTags tags={tags} />
-        </EntitySection>
-      ))
-    }
-  </Fragment>
+  <MangaAside slot="aside" page={page} />
   {isOverview && hasSynopsis && <AnimeSynopsis synopsis={full.synopsis} />}
   {
     tab === 'chapters' && (
@@ -117,6 +88,15 @@ const taxonomy = [
         page={chapterPage}
         basePath={chapterBasePath}
         {...buildReaderProps(full)}
+      />
+    )
+  }
+  {
+    tab === 'media' && (
+      <AnimeMediaGallery
+        media={page.media}
+        title={full.title}
+        backdropUrl={page.backdropUrl ?? ''}
       />
     )
   }

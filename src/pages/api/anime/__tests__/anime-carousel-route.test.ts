@@ -18,7 +18,7 @@ vi.mock('@anime/services/anime-carousel', () => ({
   animeCarouselService: { getCarousel },
 }))
 
-const { GET } = await import('../carousel')
+const { GET } = await import('@/pages/api/anime/carousel')
 
 type RouteFn = (ctx: unknown) => Promise<Response>
 

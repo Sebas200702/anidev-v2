@@ -14,52 +14,29 @@ import {
   pushSettingsView,
 } from '@player/services/settings-aside'
 import { MangaReaderEngine } from '@player/engines/manga'
-import { FixtureMangaSource } from '@player/manga-sources'
-import type { MangaSource } from '@player/manga-sources'
-import { createMangaSession } from '@player/services/manga-session'
-import type { MangaSession } from '@player/services/manga-session'
+import { FixtureMangaSource, type MangaSource } from '@player/manga-sources'
+import {
+  createMangaSession,
+  type MangaSession,
+} from '@player/services/manga-session'
 import { ZONES_SEEN_KEY } from '@player/components/MangaReader/use-first-zone-help'
 import { MANGA_PREFS_KEY } from '@player/services/manga-session/prefs'
-import type { MangaItem } from '@player/types'
 import { act } from 'react'
-import { createRoot } from 'react-dom/client'
-import type { Root } from 'react-dom/client'
+import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import {
+  holder,
+  makeMangaItem,
+  stubReaderGlobals,
+} from '@player/__tests__/helpers/manga-reader-env'
 
-const item: MangaItem = {
-  uid: 'u1',
-  resourceId: 'manga:en-2',
-  kind: 'manga',
-  title: 'Frieren',
-  transition: { crossfadeSeconds: 0, autoAdvance: false },
-  payload: {
-    sourceId: 'fixture',
-    mangaId: '1',
-    chapterId: 'en-2',
-    language: 'en',
-  },
-}
+const item = makeMangaItem('Frieren', 'fixture', 'en-2')
 
-const holder = vi.hoisted(() => ({ session: undefined as unknown }))
+await vi.hoisted(() => import('@player/__tests__/helpers/manga-reader-env'))
+holder.item = item
+holder.size = { width: 600, height: 655 }
 
-vi.mock('@player/services/manga-session/singleton', () => ({
-  getMangaSession: () => holder.session,
-  mangaSource: {},
-}))
-vi.mock('@player/stores/use-player-store', () => ({
-  useCurrentItem: () => item,
-  usePlaybackStatus: () => 'playing',
-  usePlayerStore: (select: (s: unknown) => unknown) =>
-    select({ prefs: { enhance: { enabled: false } } }),
-}))
-vi.mock(
-  '@player/components/MangaReader/use-element-size',
-  async (original) => ({
-    ...(await original<object>()),
-    useElementSize: () => ({ width: 600, height: 655 }),
-  })
-)
-vi.mock('@player/components/EnhanceTicket', () => ({
+vi.mock('@player/components/enhance-ticket', () => ({
   useEnhanceTicket: () => ({}),
   EnhanceTicket: () => null,
   EnhanceMenuContent: () => null,
@@ -155,29 +132,7 @@ const openView = async (view: string) => {
 const openReading = () => openView('reading')
 
 beforeEach(() => {
-  ;(
-    globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }
-  ).IS_REACT_ACT_ENVIRONMENT = true
-  vi.stubGlobal(
-    'IntersectionObserver',
-    class {
-      observe() {}
-      disconnect() {}
-      unobserve() {}
-    }
-  )
-  vi.stubGlobal(
-    'ResizeObserver',
-    class {
-      observe() {}
-      disconnect() {}
-      unobserve() {}
-    }
-  )
-  // happy-dom rejects a cancelled animation; the reader only needs the call.
-  vi.spyOn(Element.prototype, 'animate').mockReturnValue({
-    cancel() {},
-  } as unknown as Animation)
+  stubReaderGlobals()
   storage = makeStorage()
   host = document.createElement('div')
   // The dock frame lives outside the React root, as on the page.

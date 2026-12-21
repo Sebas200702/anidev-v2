@@ -11,7 +11,7 @@
 import { selectCanNext } from '@player/stores/use-player-store/selectors'
 import { dispatch } from '@player/commands'
 import { SEEK_SHORT_SECONDS } from '@player/constants'
-import { openQueue } from '@player/components/QueueDrawer'
+import { openQueue } from '@player/components/QueueDrawer/open-queue'
 import { playbackControls } from '@player/services/coordinator'
 import {
   useCurrentItem,
@@ -25,9 +25,13 @@ import { getItemRoute } from '@player/utils/item-route'
 import { stepMangaPage } from '@player/utils/manga-item'
 import { formatPageCounter } from '@player/utils/mini-variant'
 import { getPositionAt } from '@player/utils/playback-position'
-import { formatClock } from '@player/utils/format-time'
+import { formatClock, formatDuration } from '@player/utils/format-time'
 import { useRef } from 'react'
-import { goToRoute } from '../MobileBar/go-to-route'
+import {
+  ConnectedMusicModeButton,
+  useIsMusicBusy,
+} from '@player/components/music-mode-toggle'
+import { goToRoute } from '@player/components/MobileBar/go-to-route'
 import { MiniMangaView } from './MiniMangaView'
 import { MiniPlayerView } from './MiniPlayerView'
 import { useLyricLine } from './use-lyric-line'
@@ -44,9 +48,10 @@ export function MiniPlayer() {
   const position = usePlaybackPosition()
   const duration = usePlaybackDuration()
   const width = usePlayerStore((state) => state.prefs.mini.width)
+  const isBusy = useIsMusicBusy()
   const cardRef = useRef<HTMLDivElement>(null)
   const isVisible = mode === 'mini' && item !== undefined
-  const { onKeyDown, announcement } = useMiniDrag(cardRef, isVisible)
+  const { announcement } = useMiniDrag(cardRef, isVisible)
   const resize = useMiniResize(cardRef)
   useToolbarLift(cardRef, isVisible)
   const lyricLine = useLyricLine(isVisible && item?.kind === 'music', 'card')
@@ -73,7 +78,6 @@ export function MiniPlayer() {
         pageCounter={formatPageCounter(position, duration)}
         progress={duration > 0 ? Math.min((position + 1) / duration, 1) : 0}
         announcement={announcement}
-        onKeyDown={onKeyDown}
         onPreviousPage={() => stepPage(-1)}
         onNextPage={() => stepPage(1)}
         onClose={onClose}
@@ -100,11 +104,14 @@ export function MiniPlayer() {
       artworkUrl={item.artworkUrl}
       width={width}
       status={status}
+      isBusy={isBusy && item.kind === 'music'}
+      modeToggle={
+        item.kind === 'music' ? <ConnectedMusicModeButton /> : undefined
+      }
       progress={duration > 0 ? Math.min(position / duration, 1) : 0}
       positionLabel={formatClock(position)}
-      durationLabel={formatClock(duration)}
+      durationLabel={formatDuration(duration)}
       announcement={announcement}
-      onKeyDown={onKeyDown}
       onToggle={playbackControls.toggle}
       onPrevious={() =>
         dispatch({

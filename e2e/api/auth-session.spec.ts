@@ -98,7 +98,7 @@ test.describe('auth session', () => {
     }
     expect(lastStatus).toBe(429)
     expect(lastHeaders['retry-after']).toBeDefined()
-    expect(lastBody['code']).toBe('RATE_LIMITED')
+    expect(lastBody.code).toBe('RATE_LIMITED')
   })
 
   test('anonymous request to an authed route is 401', async ({ request }) => {

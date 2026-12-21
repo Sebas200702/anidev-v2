@@ -15,7 +15,7 @@ const { cacheGet, cacheSet } = vi.hoisted(() => ({
   cacheGet: vi.fn(),
   cacheSet: vi.fn(),
 }))
-vi.mock('@lib/cache', () => ({ cacheGet, cacheSet }))
+vi.mock('@lib/cache/cache-primitives', () => ({ cacheGet, cacheSet }))
 
 const { animeFeatureCache } = await import('@anime/cache/anime-feature')
 
@@ -24,10 +24,10 @@ const theme = { genreId: 22, years: { from: 2013, to: 2019 } }
 describe('animeFeatureCache', () => {
   it('keys a pool by block kind and theme, under the carousel prefix', () => {
     expect(animeFeatureCache.key('spotlight', theme)).toBe(
-      'anime:carousel:feature:v2:spotlight:g22:y2013-2019'
+      'anime:carousel:feature:v4:spotlight:g22:y2013-2019'
     )
     expect(animeFeatureCache.key('banner', {})).toBe(
-      'anime:carousel:feature:v2:banner:gany:yany-now'
+      'anime:carousel:feature:v4:banner:gany:yany-now'
     )
   })
 

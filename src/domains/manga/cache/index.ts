@@ -4,6 +4,11 @@
  * @module domains/manga/cache
  */
 
-export { mangaListCache } from './manga-list/cache'
-export type { MangaListCacheValue } from './manga-list/cache'
-export { mangaDetailCacheKeys } from './manga-detail/keys'
+export { mangaListCache, mangaListItemsCache } from './manga-list'
+export type { MangaListCacheValue } from './manga-list'
+export {
+  mangaDetailCache,
+  mangaFullCache,
+  mangaRelatedCache,
+} from './manga-detail/cache'
+export type { MangaRelatedSection } from './manga-detail/cache-types'

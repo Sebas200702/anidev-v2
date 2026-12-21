@@ -10,8 +10,11 @@
  * queue dozens of range requests. One instance per source; `dispose` releases
  * the media.
  */
-import { createSourceDriver, type DriverDeps } from '../driver'
-import { createVideoElement } from '../video'
+import {
+  createSourceDriver,
+  type DriverDeps,
+} from '@player/engines/episode/driver'
+import { createVideoElement } from '@player/engines/episode/video'
 import { PREVIEW_SEEK_INTERVAL_MS } from './constants'
 import type { PreviewVideo } from './types'
 import { createSeekThrottle } from './util'
@@ -42,7 +45,7 @@ export const createVideoPreview = (
   const element = (deps.createVideo ?? createVideoElement)()
   element.muted = true
   element.preload = 'metadata'
-  element.className = 'size-full bg-black object-cover'
+  element.className = 'size-full bg-shade object-cover'
   const driver = createSourceDriver(element, deps.driver)
   const controller = new AbortController()
   let isReady = false

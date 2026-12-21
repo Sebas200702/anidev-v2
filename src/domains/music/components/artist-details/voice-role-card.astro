@@ -21,14 +21,14 @@ interface Props {
 const { voice } = Astro.props as Props
 const { character, language, anime } = voice
 const name = formatPersonName(character.name)
-const work = anime[0]?.title
+const firstAnime = anime[0]
 const isDub = language !== 'Japanese'
 ---
 
 <li class="min-w-0">
   <a
     href={buildCharacterHref(character)}
-    class="group/voice border-border bg-surface-raised hover:border-border-strong focus-visible:outline-focus relative block aspect-3/4 overflow-hidden rounded-lg border transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2"
+    class="on-media group/voice border-border bg-surface-raised hover:border-border-strong focus-visible:outline-focus relative block aspect-3/4 overflow-hidden rounded-lg border transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2"
   >
     <Picture
       imageUrl={character.imageUrl}
@@ -43,19 +43,29 @@ const isDub = language !== 'Japanese'
     />
     <span
       aria-hidden="true"
-      class="absolute inset-x-0 bottom-0 h-3/4 bg-linear-to-t from-black via-black/75 via-35% to-transparent"
+      class="absolute inset-x-0 bottom-0 h-3/4 bg-linear-to-t from-shade via-shade/75 via-35% to-transparent"
     >
     </span>
     {
       isDub && (
-        <span class="font-label bg-editorial-accent absolute top-2 left-2 rounded-sm px-1.5 py-0.5 text-[10px] font-bold tracking-[0.2em] text-neutral-50 uppercase">
+        <span class="font-label bg-editorial-accent absolute top-2 left-2 rounded-sm px-1.5 py-0.5 text-10 font-bold tracking-[0.2em] text-on-brand uppercase">
           {language}
         </span>
       )
     }
     <span class="absolute inset-x-3 bottom-3 flex flex-col gap-0.5">
-      {work && <span class="font-label line-clamp-1 text-[10px] tracking-[0.16em] text-neutral-300 uppercase">{work}</span>}
-      <span class="font-heading line-clamp-2 text-sm font-bold text-white md:text-base">{name}</span>
+      {
+        firstAnime?.title && (
+          <span
+            data-title-en={firstAnime.titleEnglish || undefined}
+            data-title-ja={firstAnime.titleJapanese || undefined}
+            class="font-label line-clamp-1 text-10 tracking-[0.16em] text-neutral-300 uppercase"
+          >
+            {firstAnime.title}
+          </span>
+        )
+      }
+      <span class="font-heading line-clamp-2 text-sm font-bold text-veil md:text-base">{name}</span>
     </span>
   </a>
 </li>

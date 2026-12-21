@@ -13,13 +13,13 @@
 import {
   getFailedMangaProviders,
   recordMangaSourceFailure,
-} from '../../cache/manga-source-health'
-import { mangaChapterRepository } from '../../repositories/manga-chapter'
-import { mangaProviderClient } from '../manga-provider-client'
+} from '@manga/cache/manga-source-health'
+import { mangaChapterRepository } from '@manga/repositories/manga-chapter'
+import { mangaProviderClient } from '@manga/services/manga-provider-client'
 import {
   MANGA_IMAGE_PROXY_PATH,
   mintMangaImageToken,
-} from '../manga-image-token'
+} from '@manga/services/manga-image-token'
 import type { MangaPagesState } from './types'
 
 const EMPTY: MangaPagesState = {
@@ -28,56 +28,89 @@ const EMPTY: MangaPagesState = {
   pages: [],
 }
 
+/** Upstream pages of one chapter, before any URL is signed. */
+export interface ResolvedMangaPages {
+  chapter: NonNullable<MangaPagesState['chapter']>
+  provider: string | null
+  urls: string[]
+  headers: Record<string, string>
+}
+
+/**
+ * Finds the first provider that answers with pages.
+ *
+ * @returns `undefined` when the chapter does not exist for that manga
+ * @throws {InfraError} On database failure
+ */
+const resolveUpstream = async (
+  mangaId: number,
+  chapterId: number
+): Promise<ResolvedMangaPages | undefined> => {
+  const found = await mangaChapterRepository.getChapterSources(
+    mangaId,
+    chapterId
+  )
+  if (!found) return undefined
+
+  const failed = await getFailedMangaProviders(
+    chapterId,
+    found.sources.map((source) => source.provider)
+  )
+  const ordered = [...found.sources].sort(
+    (a, b) =>
+      Number(failed.has(a.provider)) - Number(failed.has(b.provider)) ||
+      a.priority - b.priority
+  )
+  const chapter = {
+    id: found.id,
+    number: Number(found.number),
+    language: found.language,
+  }
+
+  for (const source of ordered) {
+    const result = await mangaProviderClient.requestPages({
+      provider: source.provider,
+      ref: source.ref,
+      language: found.language,
+    })
+    if (result.status !== 'ok') {
+      void recordMangaSourceFailure(chapterId, source.provider)
+      continue
+    }
+    return {
+      chapter,
+      provider: source.provider,
+      urls: result.pages,
+      headers: result.headers,
+    }
+  }
+  return { chapter, provider: null, urls: [], headers: {} }
+}
+
 export const mangaPagesService = {
+  /**
+   * Upstream page URLs of a chapter, unsigned. Server-side use only.
+   *
+   * @throws {InfraError} On database failure
+   */
+  resolveUpstream,
+
   /**
    * @param mangaId - MyAnimeList id the chapter must belong to
    * @param chapterId - `manga_chapter.id`
    * @throws {InfraError} On database failure
    */
   async getPages(mangaId: number, chapterId: number): Promise<MangaPagesState> {
-    const found = await mangaChapterRepository.getChapterSources(
-      mangaId,
-      chapterId
-    )
-    if (!found) return EMPTY
-
-    const failed = await getFailedMangaProviders(
-      chapterId,
-      found.sources.map((source) => source.provider)
-    )
-    const ordered = [...found.sources].sort(
-      (a, b) =>
-        Number(failed.has(a.provider)) - Number(failed.has(b.provider)) ||
-        a.priority - b.priority
-    )
-    const chapter = {
-      id: found.id,
-      number: Number(found.number),
-      language: found.language,
+    const resolved = await resolveUpstream(mangaId, chapterId)
+    if (!resolved) return EMPTY
+    const { chapter, provider, urls, headers } = resolved
+    return {
+      chapter,
+      provider,
+      pages: urls.map((url, index) => ({
+        index,
+        url: `${MANGA_IMAGE_PROXY_PATH}${mintMangaImageToken({ url, headers })}`,
+      })),
     }
-
-    for (const source of ordered) {
-      const result = await mangaProviderClient.requestPages({
-        provider: source.provider,
-        ref: source.ref,
-        language: found.language,
-      })
-      if (result.status !== 'ok') {
-        void recordMangaSourceFailure(chapterId, source.provider)
-        continue
-      }
-      return {
-        chapter,
-        provider: source.provider,
-        pages: result.pages.map((url, index) => ({
-          index,
-          url: `${MANGA_IMAGE_PROXY_PATH}${mintMangaImageToken({
-            url,
-            headers: result.headers,
-          })}`,
-        })),
-      }
-    }
-    return { chapter, provider: null, pages: [] }
   },
 }

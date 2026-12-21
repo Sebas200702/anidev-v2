@@ -10,10 +10,15 @@
 import { redis } from '@lib/cache/client'
 import { logger } from '@utils/logger-util'
 import {
+  MANGA_OPEN_COOLDOWN_SECONDS,
   MANGA_PENDING_TTL_SECONDS,
   MANGA_REFRESH_COOLDOWN_SECONDS,
 } from './constants'
-import { buildMangaPendingKey, buildMangaRefreshCooldownKey } from './keys'
+import {
+  buildMangaOpenCooldownKey,
+  buildMangaPendingKey,
+  buildMangaRefreshCooldownKey,
+} from './keys'
 
 /** Flags a manga as still hydrating chapters (`SET … EX`). */
 export const markMangaPending = async (malId: number): Promise<void> => {
@@ -48,26 +53,26 @@ export const isMangaPending = async (malId: number): Promise<boolean> => {
   }
 }
 
-/**
- * Claims the right to run the page-load background refresh of a manga.
- *
- * @returns `true` when claimed (or the store is down: fail-open), `false`
- * while a recent refresh holds the cooldown
- */
-export const claimMangaRefreshCooldown = async (
-  malId: number
-): Promise<boolean> => {
+const claimCooldown = async (key: string, ttl: number): Promise<boolean> => {
   try {
-    const result = await redis.set(
-      buildMangaRefreshCooldownKey(malId),
-      '1',
-      'EX',
-      MANGA_REFRESH_COOLDOWN_SECONDS,
-      'NX'
-    )
-    return result === 'OK'
+    return (await redis.set(key, '1', 'EX', ttl, 'NX')) === 'OK'
   } catch (error) {
     logger.warn({ err: error }, 'Manga refresh cooldown degraded (fail-open)')
     return true
   }
 }
+
+/**
+ * Claims the page-load refresh slot of a manga.
+ *
+ * @returns `true` for the one caller allowed to refresh; also on cache errors
+ */
+export const claimMangaRefreshCooldown = (malId: number): Promise<boolean> =>
+  claimCooldown(
+    buildMangaRefreshCooldownKey(malId),
+    MANGA_REFRESH_COOLDOWN_SECONDS
+  )
+
+/** Claims the search slot of a chapter opened without a source. */
+export const claimMangaOpenCooldown = (malId: number): Promise<boolean> =>
+  claimCooldown(buildMangaOpenCooldownKey(malId), MANGA_OPEN_COOLDOWN_SECONDS)

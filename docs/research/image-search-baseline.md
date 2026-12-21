@@ -36,10 +36,10 @@ filling). Learned rows before/after: 0/0 in both runs.
 
 `--limit 20 --no-llm` (round-robin over kinds, 4 per kind):
 
-| layer | n | exact | p50 ms | p95 ms |
-| --- | --- | --- | --- | --- |
-| hash_catalog | 7 | 100% | 71 | 106 |
-| none | 13 | - | 341 | 5001 |
+| layer        | n   | exact | p50 ms | p95 ms |
+| ------------ | --- | ----- | ------ | ------ |
+| hash_catalog | 7   | 100%  | 71     | 106    |
+| none         | 13  | -     | 341    | 5001   |
 
 `--limit 10` with Gemini (2 per kind): 3 hash_catalog (100% exact), 7 Gemini
 (7 calls, 29% exact, 43% franchise, p50 1948 ms), est. $0.0038.

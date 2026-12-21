@@ -4,24 +4,10 @@
  * @module pages/api/search/__tests__/search-route
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { search, searchCaller } from './helpers/search-route-env'
 
-vi.mock('@config/env', () => ({
-  env: {
-    NODE_ENV: 'test',
-    DATABASE_URL: 'postgres://test:test@localhost:5432/test',
-    REDIS_URL: 'redis://localhost:6379',
-    APP_BASE_URL: 'http://localhost:4321',
-    BETTER_AUTH_SECRET: 'test-secret-test-secret-test-secret-test-secret',
-    LOG_LEVEL: 'silent',
-  },
-}))
-
-const { search } = vi.hoisted(() => ({ search: vi.fn() }))
-vi.mock('@search/services/catalog-search', () => ({
-  catalogSearchService: { search },
-}))
-
-const { GET } = await import('../index')
+await vi.hoisted(() => import('./helpers/search-route-env'))
+const { GET } = await import('@/pages/api/search/index')
 
 const mangaCard = {
   malId: 2,
@@ -39,12 +25,7 @@ const mangaCard = {
   serialization: 'Young Animal',
 }
 
-const call = (qs: string) =>
-  GET({
-    request: new Request(`http://localhost/api/search${qs}`),
-    params: {},
-    locals: {},
-  } as never)
+const call = searchCaller(GET)
 
 describe('GET /api/search', () => {
   beforeEach(() => {
@@ -101,9 +82,19 @@ describe('GET /api/search', () => {
     '?q=x&page=0',
     '?q=x&type=characters',
     '?q=x&type=staff',
+    '?q=a',
+    '?q=na',
+    '?q=%00',
+    '?q=a%00bc',
   ])('rejects invalid input %s', async (qs) => {
     const response = await call(qs)
     expect(response.status).toBe(400)
     expect(search).not.toHaveBeenCalled()
+  })
+
+  it('still searches a query of the minimum length', async () => {
+    const response = await call('?q=abc')
+    expect(response.status).toBe(200)
+    expect(search).toHaveBeenCalledWith(expect.objectContaining({ q: 'abc' }))
   })
 })

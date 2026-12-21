@@ -14,7 +14,7 @@ import { createMangaItem } from '@player/utils/manga-item'
 import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { makeItem } from '../helpers/queue'
+import { makeItem } from '@player/__tests__/helpers/queue'
 
 const { seek, goToRoute } = vi.hoisted(() => ({
   seek: vi.fn(),

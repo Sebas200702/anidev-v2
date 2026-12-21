@@ -1,0 +1,45 @@
+---
+/**
+ * ShowcaseNavList — the component links, grouped by owner.
+ *
+ * @module shared/components/showcase/showcase-nav-list
+ * @remarks
+ * Private to {@link ShowcaseNav}, which renders it twice (sticky rail and
+ * mobile menu). The active component carries `aria-current="page"`.
+ */
+import { SHOWCASE_PATH } from './constants'
+import type { ShowcaseGroup } from './group-entries'
+
+interface Props {
+  groups: readonly ShowcaseGroup[]
+  activeSlug?: string
+}
+
+const { groups, activeSlug } = Astro.props as Props
+const link =
+  'text-on-surface-muted hover:text-on-surface aria-[current=page]:text-on-surface aria-[current=page]:border-editorial-accent focus-visible:outline-focus font-label block truncate border-l-2 border-transparent py-1.5 pl-3 text-13 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2'
+---
+
+{
+  groups.map((group) => (
+    <div data-filter-group class="mt-5 first:mt-0">
+      <p class="plate-label mb-1 flex items-center justify-between gap-2">
+        <span>{group.label}</span>
+        <span>{group.items.length}</span>
+      </p>
+      <ul>
+        {group.items.map((entry) => (
+          <li data-filter-text={`${entry.title} ${entry.owner} ${entry.summary}`}>
+            <a
+              href={`${SHOWCASE_PATH}?component=${entry.slug}`}
+              aria-current={entry.slug === activeSlug ? 'page' : undefined}
+              class={link}
+            >
+              {entry.title}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  ))
+}

@@ -9,6 +9,7 @@
  * Enter) that opens scrolled to the current chapter; Escape closes. Only the
  * number and title are shown, never where a chapter comes from.
  */
+import { useElementKeys } from '@player/components/QueueDrawer/use-element-keys'
 import { IconX } from '@tabler/icons-react'
 import { useEffect, useRef, useState } from 'react'
 import type { MangaChapterInfo } from '@player/manga-sources'
@@ -35,32 +36,33 @@ export function MangaChapterList(props: Readonly<MangaChapterListProps>) {
   )
   const [active, setActive] = useState(currentIndex)
   const listRef = useRef<HTMLDivElement>(null)
+  const dialogRef = useRef<HTMLDialogElement>(null)
 
   useEffect(() => {
     const node = listRef.current?.children[active]
     if (node instanceof HTMLElement) node.focus({ preventScroll: false })
   }, [active])
 
-  const handleKey = (event: React.KeyboardEvent) => {
+  useElementKeys(dialogRef, (event) => {
     if (event.key === 'Escape') return props.onClose()
     const next = moveChapterFocus(active, event.key, rows.length)
     if (next === active) return
     event.preventDefault()
     setActive(next)
-  }
+  })
 
   return (
-    <div
-      role="dialog"
+    <dialog
+      open
+      ref={dialogRef}
       aria-label="Chapters"
       data-manga-chapters
-      onKeyDown={handleKey}
-      className="border-border-strong bg-surface-raised shadow-lift-lg absolute inset-y-0 right-0 z-20 flex w-[360px] max-w-[75%] flex-col border-l-2"
+      className="border-border-strong bg-surface-raised shadow-lift-lg absolute inset-y-0 right-0 left-auto z-20 m-0 flex h-auto max-h-none w-[360px] max-w-[75%] flex-col border-l-2 text-inherit"
     >
       <div className="border-border flex items-center justify-between border-b px-4 py-3.5">
         <h3 className="font-label text-sm font-bold tracking-[0.14em] text-neutral-50 uppercase">
           Chapters{' '}
-          <span className="ml-2 text-[11px] font-normal text-neutral-400">
+          <span className="ml-2 text-11 font-normal text-neutral-400">
             {rows.length}
           </span>
         </h3>
@@ -68,7 +70,7 @@ export function MangaChapterList(props: Readonly<MangaChapterListProps>) {
           type="button"
           aria-label="Close chapters"
           onClick={props.onClose}
-          className="focus-visible:outline-focus rounded-editorial grid size-8 cursor-pointer place-items-center text-neutral-300 hover:bg-white/10 hover:text-neutral-50 focus-visible:outline-2"
+          className="focus-visible:outline-focus rounded-editorial grid size-8 cursor-pointer place-items-center text-neutral-300 hover:bg-veil/10 hover:text-neutral-50 focus-visible:outline-2"
         >
           <IconX aria-hidden="true" className="size-4" />
         </button>
@@ -100,13 +102,13 @@ export function MangaChapterList(props: Readonly<MangaChapterListProps>) {
               <span className="flex-1 truncate font-sans">
                 {row.title ?? ''}
               </span>
-              <em className="text-[11px] tracking-[0.14em] text-neutral-400 uppercase not-italic">
+              <em className="text-11 tracking-[0.14em] text-neutral-400 uppercase not-italic">
                 {STATE_LABELS[row.state]}
               </em>
             </button>
           ))}
         </div>
       )}
-    </div>
+    </dialog>
   )
 }

@@ -1,10 +1,14 @@
 /**
- * Tests for the anonymous catalog HTML edge cache.
+ * Tests for the catalog HTML edge cache.
  *
  * @module middleware/__tests__/html-cache
  */
 import { describe, expect, it } from 'vitest'
-import { applyHtmlCache } from '@middleware/html-cache'
+import {
+  HTML_CACHE_TAG,
+  applyHtmlCache,
+  isCacheableHtmlRequest,
+} from '@middleware/html-cache'
 
 const html = (status = 200, headers: HeadersInit = {}) =>
   new Response('<html></html>', {
@@ -25,20 +29,55 @@ const anon = (
 
 const cacheControl = (res: Response) => res.headers.get('Cache-Control')
 
+describe('applyHtmlCache Cache-Tag', () => {
+  const tag = (res: Response) => res.headers.get('Cache-Tag')
+
+  it('tags edge-cacheable HTML so a deploy can purge it by tag', () => {
+    expect(tag(applyHtmlCache(html(), anon('/')))).toBe(HTML_CACHE_TAG)
+    expect(HTML_CACHE_TAG).toBe('html')
+  })
+
+  it('appends to an existing Cache-Tag without duplicating', () => {
+    const res = applyHtmlCache(
+      html(200, { 'Cache-Tag': 'anime-1' }),
+      anon('/anime/1/x')
+    )
+    expect(tag(res)).toBe('anime-1,html')
+    expect(
+      tag(applyHtmlCache(html(200, { 'Cache-Tag': 'a, html' }), anon('/')))
+    ).toBe('a, html')
+  })
+
+  it('does not tag JSON responses', () => {
+    const json = new Response('{}', {
+      headers: { 'content-type': 'application/json' },
+    })
+    expect(tag(applyHtmlCache(json, anon('/anime')))).toBeNull()
+  })
+
+  it('does not tag private authenticated HTML', () => {
+    const res = applyHtmlCache(html(), {
+      ...anon('/onboarding/profile'),
+      hasAuthCookie: true,
+    })
+    expect(tag(res)).toBeNull()
+  })
+})
+
 describe('applyHtmlCache', () => {
-  it('makes an anonymous catalog page public with the LONG profile', () => {
+  it('makes an anonymous catalog page edge- and browser-cacheable', () => {
     const res = applyHtmlCache(html(), anon('/anime/1/naruto'))
 
     expect(cacheControl(res)).toBe(
-      'public, max-age=300, s-maxage=3600, stale-while-revalidate=86400'
+      'public, max-age=60, s-maxage=3600, stale-while-revalidate=86400'
     )
   })
 
   it.each(['/manga/123', '/manga/123/slug', '/manga/123/slug/characters'])(
-    'caches the manga detail path %s with the LONG profile',
+    'caches the manga detail path %s at the edge and browser',
     (pathname) => {
       expect(cacheControl(applyHtmlCache(html(), anon(pathname)))).toBe(
-        'public, max-age=300, s-maxage=3600, stale-while-revalidate=86400'
+        'public, max-age=60, s-maxage=3600, stale-while-revalidate=86400'
       )
     }
   )
@@ -87,40 +126,102 @@ describe('applyHtmlCache', () => {
     '/music/1',
     '/music/1/gurenge',
     '/artist/1/nana-mizuki',
+    '/partials/anime/1/naruto/characters',
+    '/partials/home/dossier/manga',
+    '/search',
+    '/search/anime',
   ])('caches the catalog path %s', (pathname) => {
     expect(cacheControl(applyHtmlCache(html(), anon(pathname)))).toContain(
       'public'
     )
   })
 
-  it('gives the home page its own longer edge window', () => {
+  it('gives the home page its own edge and short browser window', () => {
     const res = applyHtmlCache(html(), anon('/'))
 
     expect(cacheControl(res)).toBe(
-      'public, max-age=60, s-maxage=3600, stale-while-revalidate=300'
+      'public, max-age=30, s-maxage=3600, stale-while-revalidate=300'
     )
   })
 
-  it('leaves an authenticated request untouched', () => {
+  it('caches static pages at the edge and browser', () => {
+    const res = applyHtmlCache(html(), anon('/about'))
+
+    expect(cacheControl(res)).toBe(
+      'public, max-age=60, s-maxage=3600, stale-while-revalidate=86400'
+    )
+  })
+
+  it.each([
+    '/anime/1/x',
+    '/',
+    '/about',
+    '/manga/123/slug',
+    '/partials/anime/1/x/staff',
+  ])('public-caches catalog HTML for signed-in requests to %s', (pathname) => {
     const res = applyHtmlCache(html(), {
-      ...anon('/anime/1/x'),
+      ...anon(pathname),
+      hasAuthCookie: true,
+    })
+
+    expect(cacheControl(res)).toContain('public')
+    expect(cacheControl(res)).toContain('s-maxage=3600')
+  })
+
+  it.each([
+    '/search',
+    '/search/anime',
+    '/onboarding/profile',
+    '/manga/123/chapter/456',
+  ])('stamps private, no-cache on authenticated HTML for %s', (pathname) => {
+    const res = applyHtmlCache(html(), {
+      ...anon(pathname),
+      hasAuthCookie: true,
+    })
+
+    expect(cacheControl(res)).toBe('private, no-cache')
+  })
+
+  it('stamps private, no-cache on signed-in manga detail with language cookie', () => {
+    const res = applyHtmlCache(html(), {
+      ...anon('/manga/123/slug', 'GET', 'session_token=abc; manga-language=en'),
+      hasAuthCookie: true,
+    })
+
+    expect(cacheControl(res)).toBe('private, no-cache')
+  })
+
+  it('keeps an existing Cache-Control on authenticated HTML responses', () => {
+    const res = applyHtmlCache(
+      html(200, { 'Cache-Control': 'private, max-age=30' }),
+      {
+        ...anon('/anime/1/x'),
+        hasAuthCookie: true,
+      }
+    )
+
+    expect(cacheControl(res)).toBe('private, max-age=30')
+  })
+
+  it('leaves authenticated non-HTML responses untouched', () => {
+    const json = new Response('{}', {
+      headers: { 'content-type': 'application/json' },
+    })
+
+    const res = applyHtmlCache(json, {
+      ...anon('/api/user/profile'),
       hasAuthCookie: true,
     })
 
     expect(cacheControl(res)).toBeNull()
   })
 
-  it.each([
-    '/manga',
-    '/manga/abc',
-    '/partials/x',
-    '/showcase',
-    '/api/anime',
-    '/search',
-    '/search/naruto',
-  ])('leaves %s untouched', (pathname) => {
-    expect(cacheControl(applyHtmlCache(html(), anon(pathname)))).toBeNull()
-  })
+  it.each(['/manga', '/manga/abc', '/partials/x', '/showcase', '/api/anime'])(
+    'leaves %s untouched',
+    (pathname) => {
+      expect(cacheControl(applyHtmlCache(html(), anon(pathname)))).toBeNull()
+    }
+  )
 
   it('does not match a lookalike path prefix', () => {
     expect(cacheControl(applyHtmlCache(html(), anon('/animex')))).toBeNull()
@@ -164,5 +265,45 @@ describe('applyHtmlCache', () => {
 
   it('passes non-Response values through', () => {
     expect(applyHtmlCache('x', anon('/'))).toBe('x')
+  })
+})
+
+describe('isCacheableHtmlRequest', () => {
+  it.each([
+    '/',
+    '/anime/1/naruto',
+    '/about',
+    '/manga/123/slug',
+    '/partials/anime/1/naruto/characters',
+    '/search',
+    '/search/anime',
+  ])('returns true for cacheable catalog path %s', (pathname) => {
+    expect(isCacheableHtmlRequest(pathname)).toBe(true)
+  })
+
+  it.each(['/onboarding/profile', '/manga/123/chapter/456', '/api/user/me'])(
+    'returns false for non-catalog path %s',
+    (pathname) => {
+      expect(isCacheableHtmlRequest(pathname)).toBe(false)
+    }
+  )
+
+  it.each(['/search', '/search/anime'])(
+    'returns false for signed-in search path %s',
+    (pathname) => {
+      expect(
+        isCacheableHtmlRequest(pathname, 'better-auth.session_token=abc')
+      ).toBe(false)
+    }
+  )
+
+  it('returns false for manga detail with the manga-language cookie', () => {
+    expect(
+      isCacheableHtmlRequest('/manga/123/slug', 'a=1; manga-language=en')
+    ).toBe(false)
+  })
+
+  it('returns true for non-manga catalog paths even with manga-language cookie', () => {
+    expect(isCacheableHtmlRequest('/anime/1/x', 'manga-language=en')).toBe(true)
   })
 })

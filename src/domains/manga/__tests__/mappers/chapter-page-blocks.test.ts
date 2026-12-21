@@ -24,6 +24,7 @@ const manga = {
   slug: 'berserk',
   title: 'Berserk',
   titleEnglish: 'Berserk',
+  titleJapanese: 'ベルセルク',
   type: 'Manga',
   status: 'Publishing',
   year: 1989,
@@ -56,7 +57,7 @@ const input = {
     chapter(1, 117, 'Fate'),
   ],
   manga,
-  hrefFor: (id: number) => `/manga/2/chapter/${id}`,
+  hrefFor: (id: number | string) => `/manga/2/chapter/${id}`,
 }
 
 describe('mapChapterPageBlocks', () => {
@@ -88,6 +89,8 @@ describe('mapChapterPageBlocks', () => {
     expect(entity).toMatchObject({
       kind: 'manga',
       title: 'Berserk',
+      titleEnglish: 'Berserk',
+      titleJapanese: 'ベルセルク',
       href: '/manga/2/berserk',
       altTitle: undefined,
       imageUrl: '/media/manga/2/cover',

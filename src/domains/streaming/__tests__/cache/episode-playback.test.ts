@@ -17,7 +17,7 @@ const { set, get, del, pttl } = vi.hoisted(() => ({
 }))
 vi.mock('@lib/cache/client', () => ({ redis: { set, get, del, pttl } }))
 
-const store = await import('../../cache/episode-playback')
+const store = await import('@streaming/cache/episode-playback')
 
 const playback = (complete: boolean) => ({
   episodeId: 9,
@@ -117,14 +117,6 @@ describe('getEpisodePlayback', () => {
   })
 })
 
-describe('deleteEpisodePlayback', () => {
-  it('DELs the entry and never throws', async () => {
-    del.mockRejectedValue(new Error('down'))
-    await expect(store.deleteEpisodePlayback(9)).resolves.toBeUndefined()
-    expect(del).toHaveBeenCalledWith('episode-playback:v2:9')
-  })
-})
-
 describe('in-process fallback when Dragonfly is down', () => {
   it('serves a just-written entry from memory when Redis fails both ways', async () => {
     set.mockRejectedValue(new Error('down'))
@@ -151,14 +143,6 @@ describe('in-process fallback when Dragonfly is down', () => {
     } finally {
       vi.useRealTimers()
     }
-  })
-
-  it('drops the memory copy on delete', async () => {
-    set.mockRejectedValue(new Error('down'))
-    get.mockRejectedValue(new Error('down'))
-    await store.setEpisodePlayback(playback(true))
-    await store.deleteEpisodePlayback(9)
-    expect(await store.getCachedEpisodePlayback(9)).toBeUndefined()
   })
 })
 

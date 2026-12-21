@@ -1,0 +1,111 @@
+---
+/**
+ * ContentPage — shared layout of the long-form pages (FAQ, Contact, Privacy,
+ * Terms, Docs).
+ *
+ * @module shared/components/content-page
+ * @remarks
+ * Zero JS, presentational only: the page route supplies typed content. A
+ * {@link ContentHero} (kicker, the only `<h1>`, lede, meta chips) opens the
+ * page. Below it, the `reading` layout puts a sticky "On this page" rail on
+ * the left from `xl` and a readable column (prose capped at 70ch, tables and
+ * card grids using the full width) on the right; under `xl` the same list
+ * collapses into a native `<details>`. The `wide` layout drops the rail and
+ * lets card grids run full width. The article spans the whole remaining width and
+ * the page closes with a full-width strip of related pages, so no side of the
+ * container is left empty. Named slots: `art` (hero illustration), `hero`
+ * (under the hero, full width) and `outro` (after the sections).
+ *
+ * @see {@link Prose}
+ * @see {@link buildToc}
+ */
+import { ContentHero } from '@components/content-blocks/content-hero'
+import { RelatedPages } from '@components/content-blocks/related-pages'
+import { SectionTitle } from '@components/content-blocks/section-title'
+import { Prose } from '@components/prose'
+import { readingMinutes } from './reading-time'
+import { buildToc } from './toc'
+import type { ContentPageProps as Props } from './types'
+
+const {
+  eyebrow,
+  title,
+  lede,
+  kanji,
+  updated,
+  layout = 'reading',
+  numbered = false,
+  related,
+  sections,
+  footnote,
+} = Astro.props as Props
+const reading = layout === 'reading'
+const toc = reading ? buildToc(sections) : []
+const meta = [
+  updated && `Last updated: ${updated}`,
+  `${readingMinutes(sections)} min read`,
+  `${sections.length} sections`,
+].filter((item): item is string => Boolean(item))
+const tocLink =
+  'text-on-surface-muted hover:text-on-surface hover:border-editorial-accent focus-visible:outline-focus -ml-px flex gap-3 border-l-2 border-transparent py-1.5 pl-4 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2'
+const pad = (index: number) => String(index + 1).padStart(2, '0')
+---
+
+<div class="page-gutter pb-12">
+  <ContentHero eyebrow={eyebrow} title={title} lede={lede} kanji={kanji} meta={meta}>
+    {Astro.slots.has('art') && <Fragment slot="art"><slot name="art" /></Fragment>}
+    <slot name="hero" />
+  </ContentHero>
+
+  <div class:list={['grid gap-10 pt-10 md:pt-14', toc.length > 0 && 'xl:grid-cols-[15rem_minmax(0,1fr)] xl:gap-14']}>
+    <article class="min-w-0">
+      {
+        toc.length > 0 && (
+          <details class="border-border rounded-editorial mb-10 border xl:hidden">
+            <summary class="plate-label focus-visible:outline-focus min-h-11 cursor-pointer px-4 py-3 focus-visible:outline-2 focus-visible:-outline-offset-2">
+              On this page
+            </summary>
+            <ol class="px-4 pb-3">
+              {toc.map((entry, index) => (
+                <li><a href={`#${entry.id}`} class={tocLink}>{numbered && <span class="font-label text-editorial-ink tabular-nums">{pad(index)}</span>}{entry.title}</a></li>
+              ))}
+            </ol>
+          </details>
+        )
+      }
+      <div class="flex flex-col gap-14">
+        {
+          sections.map((section, index) => (
+            <section aria-labelledby={`${section.id}-heading`} id={section.id} class="scroll-mt-28">
+              <SectionTitle headingId={`${section.id}-heading`} title={section.title} kanji={section.kanji} icon={section.icon} number={numbered ? pad(index) : undefined} />
+              <div class="pt-5">
+                <Prose blocks={section.blocks} />
+              </div>
+            </section>
+          ))
+        }
+      </div>
+      {footnote && (
+        <p class="text-on-surface-subtle border-border mt-14 max-w-[70ch] border-t pt-4 text-xs leading-relaxed">{footnote}</p>
+      )}
+    </article>
+    {
+      toc.length > 0 && (
+        <nav aria-label="On this page" class="hidden xl:order-first xl:block">
+          <div class="sticky top-28 flex flex-col gap-3">
+            <p class="plate-label">On this page</p>
+            <ol class="border-border border-l">
+              {toc.map((entry, index) => (
+                <li><a href={`#${entry.id}`} class={tocLink}>{numbered && <span class="font-label text-editorial-ink tabular-nums">{pad(index)}</span>}{entry.title}</a></li>
+              ))}
+            </ol>
+          </div>
+        </nav>
+      )
+    }
+  </div>
+  <div class="flex flex-col gap-14 pt-14 empty:hidden">
+    <slot name="outro" />
+    {related && <RelatedPages current={related} />}
+  </div>
+</div>

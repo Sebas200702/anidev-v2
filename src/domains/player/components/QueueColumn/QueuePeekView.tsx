@@ -6,6 +6,7 @@
  * carries `data-queue-peek-open`: one delegated listener in the base layout
  * opens the drawer, so the server card works before hydration too.
  */
+import { Picture } from '@components/picture/Picture'
 import { getPeekKicker, getPeekThumbClass, type QueuePeekData } from './peek'
 
 export function QueuePeekView({ next, count }: Readonly<QueuePeekData>) {
@@ -21,16 +22,18 @@ export function QueuePeekView({ next, count }: Readonly<QueuePeekData>) {
           className={`relative shrink-0 overflow-hidden rounded-editorial bg-neutral-900 ${getPeekThumbClass(next.kind)}`}
         >
           {next.artworkUrl ? (
-            <img
-              src={next.artworkUrl}
+            <Picture
+              imageUrl={next.artworkUrl}
               alt=""
-              className="size-full object-cover"
+              loading="eager"
+              fetchPriority="auto"
+              imageStyles="size-full"
             />
           ) : null}
         </span>
       ) : null}
       <span className="flex min-w-0 flex-col">
-        <span className="font-label text-[10px] tracking-[0.18em] text-neutral-400 uppercase">
+        <span className="font-label text-10 tracking-[0.18em] text-neutral-400 uppercase">
           {getPeekKicker(count)}
         </span>
         <span className="truncate text-sm font-semibold text-neutral-100">
@@ -39,7 +42,7 @@ export function QueuePeekView({ next, count }: Readonly<QueuePeekData>) {
       </span>
       <span
         aria-hidden="true"
-        className="font-label ml-auto grid h-6 min-w-6 shrink-0 place-items-center rounded-editorial bg-neutral-50 px-1.5 text-[11px] text-surface"
+        className="font-label ml-auto grid h-6 min-w-6 shrink-0 place-items-center rounded-editorial bg-neutral-50 px-1.5 text-11 text-surface"
       >
         {count}
       </span>

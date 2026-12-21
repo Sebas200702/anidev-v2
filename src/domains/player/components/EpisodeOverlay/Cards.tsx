@@ -7,6 +7,7 @@
  * thin accent line (top of the resume card, bottom of the next thumbnail). Copy is plain product language.
  * With auto-play next off the next card only suggests: no countdown.
  */
+import { Picture } from '@components/picture/Picture'
 import {
   CardShell,
   COMPACT_TICKET,
@@ -23,6 +24,8 @@ export interface NextEpisodeCardProps {
   remaining: number
   /** Auto-play next is on: the countdown runs and the episode follows. */
   isAuto?: boolean
+  /** After many episodes in a row: asks if the viewer is still there. */
+  isAsking?: boolean
   onPlay: () => void
   onCancel: () => void
 }
@@ -35,15 +38,19 @@ export function NextEpisodeCard({
   seconds,
   remaining,
   isAuto = true,
+  isAsking = false,
   onPlay,
   onCancel,
 }: Readonly<NextEpisodeCardProps>) {
+  let playLabel = 'Play next'
+  if (isAsking) playLabel = 'Keep watching'
+  else if (isAuto) playLabel = `Play now · ${seconds} s`
   return (
     <CardShell>
       <div className="flex items-center gap-2.5">
         <div className="bg-surface-raised relative aspect-video w-24 shrink-0 overflow-hidden rounded-editorial">
           {imageUrl ? (
-            <img src={imageUrl} alt="" className="size-full object-cover" />
+            <Picture imageUrl={imageUrl} alt="" imageStyles="size-full" />
           ) : null}
           {isAuto ? (
             <i
@@ -54,10 +61,10 @@ export function NextEpisodeCard({
           ) : null}
         </div>
         <div className="flex min-w-0 flex-1 flex-col">
-          <span className="font-label text-editorial-ink text-[10px] tracking-[0.16em] whitespace-nowrap uppercase">
-            Next · Ep. {number}
+          <span className="font-label text-editorial-ink text-10 tracking-[0.16em] whitespace-nowrap uppercase">
+            {isAsking ? 'Still there?' : 'Next'} · Ep. {number}
           </span>
-          <span className="truncate text-[13px] font-bold text-neutral-50">
+          <span className="truncate text-13 font-bold text-neutral-50">
             {title}
           </span>
         </div>
@@ -68,7 +75,7 @@ export function NextEpisodeCard({
           className={`${LIGHT_TICKET} ${COMPACT_TICKET} flex-1 justify-center`}
           onClick={onPlay}
         >
-          {isAuto ? `Play now · ${seconds} s` : 'Play next'}
+          {playLabel}
         </button>
         <button
           type="button"

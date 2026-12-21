@@ -5,12 +5,18 @@
  */
 import { describe, expect, it, vi } from 'vitest'
 
-vi.mock('@lib/cache', () => ({
-  withCache: async ({ compute }: { compute: () => Promise<unknown> }) =>
-    compute(),
+vi.mock('@lib/cache/cache-primitives', () => ({
+  cacheGet: vi.fn(async () => null),
+  cacheSet: vi.fn(async () => undefined),
 }))
 vi.mock('@anime/cache/anime-feature', () => ({
-  animeFeatureCache: { key: vi.fn(), get: vi.fn(), set: vi.fn() },
+  animeFeatureCache: {
+    wrap: async (
+      _kind: string,
+      _criteria: unknown,
+      compute: () => Promise<unknown>
+    ) => compute(),
+  },
 }))
 
 const { getPopularWithMedia } = vi.hoisted(() => ({
@@ -65,9 +71,9 @@ describe('animeFeatureService.getFeature', () => {
   it('keeps the single-block contract: undefined when the pool is empty', async () => {
     getPopularWithMedia.mockResolvedValue([])
 
-    expect(await animeFeatureService.getFeature('banner', () => 0)).toBe(
-      undefined
-    )
+    expect(
+      await animeFeatureService.getFeature('banner', () => 0)
+    ).toBeUndefined()
   })
 })
 
@@ -111,7 +117,7 @@ describe('animeFeatureService.getFeatures', () => {
 
     const { spotlight, banner } = await animeFeatureService.getFeatures(() => 0)
 
-    expect(spotlight).toBe(undefined)
+    expect(spotlight).toBeUndefined()
     expect(banner).toEqual({ malId: 1 })
   })
 })

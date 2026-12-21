@@ -101,7 +101,9 @@ try {
       const loadSec = (performance.now() - t0) / 1000
       const buildSec = await buildIndexes(admin, t)
       await admin.query(`VACUUM ANALYZE ${t}`)
-      const nRecall = rows > 1e8 ? 40 : rows > 2e7 ? 80 : queries.length
+      let nRecall = queries.length
+      if (rows > 1e8) nRecall = 40
+      else if (rows > 2e7) nRecall = 80
       const rq = sample.pick(nRecall)
       const params = queries.map(bandedParams)
       const size = async (q: string) => Number((await admin.query(q)).rows[0].s)

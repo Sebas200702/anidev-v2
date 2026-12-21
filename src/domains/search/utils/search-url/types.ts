@@ -50,6 +50,10 @@ export interface SearchUrlState {
   /** MAL magazine ids (manga serialization), sorted. */
   magazine?: number[]
   year?: number
+  /** Inclusive start of a year range (`from-<year>`). */
+  yearFrom?: number
+  /** Inclusive end of a year range (`to-<year>`). */
+  yearTo?: number
   season?: SearchSeason
   /** First year of a decade (staff birth, studio founding). */
   decade?: number

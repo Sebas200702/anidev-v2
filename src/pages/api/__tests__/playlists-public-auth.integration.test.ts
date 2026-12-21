@@ -38,10 +38,10 @@ describe.skipIf(!enabled)('public playlist API (real database)', () => {
   const stamp = Date.now()
   const owner = `pl-auth-owner-${stamp}`
   const viewer = `pl-auth-viewer-${stamp}`
-  let collection: typeof import('../playlists/index')
-  let item: typeof import('../playlists/[playlistId]/index')
-  let like: typeof import('../playlists/[playlistId]/like')
-  let ownerList: typeof import('../user/playlists/index')
+  let collection: typeof import('@/pages/api/playlists/index')
+  let item: typeof import('@/pages/api/playlists/[playlistId]/index')
+  let like: typeof import('@/pages/api/playlists/[playlistId]/like')
+  let ownerList: typeof import('@/pages/api/user/playlists/index')
   let db: typeof import('@db/client')['db']
   let ids: { private: number; unlisted: number; published: number }
   const tag = `zq${stamp}`
@@ -53,10 +53,10 @@ describe.skipIf(!enabled)('public playlist API (real database)', () => {
     const { user } = await import('@db/schemas/auth-schema')
     const repo = (await import('@user/repositories/playlist'))
       .playlistRepository
-    collection = await import('../playlists/index')
-    item = await import('../playlists/[playlistId]/index')
-    like = await import('../playlists/[playlistId]/like')
-    ownerList = await import('../user/playlists/index')
+    collection = await import('@/pages/api/playlists/index')
+    item = await import('@/pages/api/playlists/[playlistId]/index')
+    like = await import('@/pages/api/playlists/[playlistId]/like')
+    ownerList = await import('@/pages/api/user/playlists/index')
     for (const id of [owner, viewer])
       await db.insert(user).values({
         id,
@@ -165,7 +165,7 @@ describe.skipIf(!enabled)('public playlist API (real database)', () => {
     expect((await del(row.id, viewer)).status).toBe(404)
   })
 
-  it('search lists published only and treats % and _ literally', async () => {
+  it('search lists published only and never treats % or _ as wildcards', async () => {
     const search = async (q: string) => {
       const res = await call(collection.GET, {
         search: `?q=${encodeURIComponent(q)}`,
@@ -178,8 +178,12 @@ describe.skipIf(!enabled)('public playlist API (real database)', () => {
     expect(all).toContain(ids.published)
     expect(all).not.toContain(ids.unlisted)
     expect(all).not.toContain(ids.private)
-    expect(await search(`${tag}a%b`)).toEqual([named[0]])
-    expect(await search(`${tag}a_b`)).toEqual([named[2]])
+    // `%` and `_` are separators: folded away on both sides, never wildcards.
+    const separated = [named[0], named[2]].sort()
+    expect((await search(`${tag}a%b`)).sort()).toEqual(separated)
+    expect((await search(`${tag}a_b`)).sort()).toEqual(separated)
+    expect(await search(`${tag}a%b`)).not.toContain(named[1])
+    expect(await search(`${tag.toUpperCase()}AXB`)).toEqual([named[1]])
     expect(await search('%')).not.toContain(ids.private)
   })
 

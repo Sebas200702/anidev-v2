@@ -3,21 +3,13 @@
  *
  * @module domains/search/__tests__/services/catalog-search-all-service
  * @remarks
- * `withStaleCache` runs `compute` (cache hooks spied); the per-catalog
+ * The cache primitives are spied (`withStaleCache` is real); the per-catalog
  * {@link catalogSearchService} is mocked.
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import * as cacheModule from '@lib/cache'
-import { asStaleCacheMock } from '@shared/__tests__/helpers/cache-mock'
+import { cacheGet, cacheSet } from '@/test-utils/cache-spies-env'
 
-vi.mock('@config/env', () => ({
-  env: { NODE_ENV: 'test', LOG_LEVEL: 'silent' },
-}))
-vi.mock('@lib/cache', () =>
-  import('@shared/__tests__/helpers/cache-mock').then((m) =>
-    m.staleCacheModule()
-  )
-)
+await vi.hoisted(() => import('@/test-utils/cache-spies-env'))
 
 const { search } = vi.hoisted(() => ({ search: vi.fn() }))
 vi.mock('@search/services/catalog-search', () => ({
@@ -27,10 +19,10 @@ vi.mock('@search/services/catalog-search', () => ({
 const { catalogSearchAllService } = await import(
   '@search/services/catalog-search-all'
 )
+const { CacheTtl } = await import('@lib/cache/ttl')
 const { CATALOG_SEARCH_API_TYPES, SEARCH_ALL_CONCURRENCY } = await import(
   '@search/constants'
 )
-const cache = asStaleCacheMock(cacheModule)
 
 const pageOf = (type: string, total = 1) => ({
   value: { type, list: [{ id: `${type}-1` }], total },
@@ -40,6 +32,7 @@ const pageOf = (type: string, total = 1) => ({
 describe('catalogSearchAllService.search', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    cacheGet.mockResolvedValue(null)
     search.mockImplementation(async ({ type }: { type: string }) =>
       pageOf(type)
     )
@@ -85,8 +78,7 @@ describe('catalogSearchAllService.search', () => {
       error: true,
     })
     expect(value.find(({ type }) => type === 'anime')?.total).toBe(1)
-    const { shouldCache } = cache.withStaleCache.mock.calls[0][0]
-    expect(shouldCache(value)).toBe(false)
+    expect(cacheSet).not.toHaveBeenCalled()
   })
 
   it('flags a partial answer stale so the edge never caches it', async () => {
@@ -104,14 +96,21 @@ describe('catalogSearchAllService.search', () => {
   })
 
   it('caches a complete answer under the versioned All key', async () => {
-    const { value } = await catalogSearchAllService.search({
-      q: 'frieren',
-      limit: 2,
-    })
+    search.mockImplementation(async ({ type }: { type: string }) => ({
+      value: { type, list: [], total: 0 },
+      isStale: false,
+    }))
 
-    const { key, shouldCache } = cache.withStaleCache.mock.calls[0][0]
-    expect(key).toBe('search:all:v2:{"limit":2,"q":"frieren"}')
-    expect(shouldCache(value)).toBe(true)
+    await catalogSearchAllService.search({ q: 'frieren', limit: 2 })
+
+    const key = 'search:all:v4:{"limit":2,"q":"frieren"}'
+    expect(cacheGet).toHaveBeenCalledWith(key)
+    expect(cacheSet).toHaveBeenCalledWith(key, expect.any(Array), {
+      ttlSeconds: CacheTtl.Medium,
+    })
+    expect(cacheSet).toHaveBeenCalledWith(`${key}:stale`, expect.any(Array), {
+      ttlSeconds: CacheTtl.Stale,
+    })
   })
 
   it('skips the people catalogs for a query below their minimum', async () => {

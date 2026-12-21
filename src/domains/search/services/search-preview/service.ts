@@ -3,9 +3,10 @@
  *
  * @module domains/search/services/search-preview/service
  */
-import { cacheGet, cacheSet, withStaleCache } from '@lib/cache'
+import { cacheGet, cacheSet } from '@lib/cache'
 import type { StaleResult } from '@lib/cache/cache-store-types'
-import { CacheKeyPrefix, CacheTtl } from '@lib/cache/config'
+import { CacheTtl } from '@lib/cache/config'
+import { searchPreviewCache } from '@search/cache/search-preview'
 import { SEARCH_PREVIEW_NOT_FOUND_CODES } from '@search/constants'
 import { searchPreviewRepository as repository } from '@search/repositories/search-preview'
 import {
@@ -17,7 +18,7 @@ import { DomainError } from '@shared/errors/domain-error'
 import { mapSearchPreview } from '@search/mappers/search-preview'
 
 const cacheKey = ({ type, id }: SearchPreviewQuery) =>
-  `${CacheKeyPrefix.SearchPreview}:${type}:${id}`
+  searchPreviewCache.key({ type, id })
 
 /** Negative-cache marker of a record that does not exist (or is adult). */
 const missKey = (query: SearchPreviewQuery) => `${cacheKey(query)}:miss`
@@ -44,19 +45,12 @@ export const searchPreviewService = {
   async getPreview(
     query: SearchPreviewQuery
   ): Promise<StaleResult<SearchPreview>> {
-    const key = cacheKey(query)
-    const { value, isStale } = await withStaleCache<SearchPreview | null>({
-      key,
-      staleKey: `${key}:stale`,
-      getCache: () => cacheGet<SearchPreview>(key),
-      getStaleCache: (staleKey) => cacheGet<SearchPreview>(staleKey),
-      setCache: (_, preview) =>
-        cacheSet(key, preview, { ttlSeconds: CacheTtl.Long }),
-      setStaleCache: (staleKey, preview) =>
-        cacheSet(staleKey, preview, { ttlSeconds: CacheTtl.Stale }),
-      shouldCache: (preview) => preview !== null,
-      schema: searchPreviewSchema,
-      compute: async () => {
+    const { value, isStale } = await searchPreviewCache
+      .with({
+        shouldCache: (preview) => preview !== null,
+        schema: searchPreviewSchema,
+      })
+      .wrapStale(query, async () => {
         if (await cacheGet<boolean>(missKey(query))) return null
         const row = await repository.getPreviewRow(query.type, query.id)
         if (!row) {
@@ -66,8 +60,7 @@ export const searchPreviewService = {
           return null
         }
         return mapSearchPreview(query.type, query.id, row)
-      },
-    })
+      })
     if (!value) {
       throw new DomainError(
         SEARCH_PREVIEW_NOT_FOUND_CODES[query.type],

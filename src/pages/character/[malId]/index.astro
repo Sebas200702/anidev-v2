@@ -4,6 +4,7 @@
  *
  * @module pages/character/[malId]/index
  */
+import { withRequestSearch } from '@utils/entity-route'
 import ServiceUnavailable from '@components/service-unavailable/service-unavailable.astro'
 import Base from '@layouts/base-layout.astro'
 import { resolveCharacterPage } from '@people/utils/resolve-people-page'
@@ -11,7 +12,7 @@ import { resolveCharacterPage } from '@people/utils/resolve-people-page'
 const resolution = await resolveCharacterPage({ malId: Astro.params.malId })
 
 if (resolution.kind === 'redirect') {
-  return Astro.redirect(resolution.location, 301)
+  return Astro.redirect(withRequestSearch(resolution.location, Astro.url.search), 301)
 }
 if (resolution.kind !== 'degraded') {
   return Astro.rewrite('/404')

@@ -154,6 +154,47 @@ the two it is showing.
 - **THEN** the data was fetched by the route and passed as props; no component
   reaches a service or a fixture itself
 
+### Requirement: The showcase reads as a sibling of the API docs
+
+The showcase SHALL use the same page structure as `/docs`: an opening header
+(kicker, the only `<h1>`, lede), a sticky sidebar navigation listing every
+registered component grouped by owner with a text filter, and a main column that
+holds either the catalog or one playground. Below `lg` the sidebar collapses into
+a native disclosure. It MUST reuse the shared design-system components and
+tokens (`TextField`, `Button`, `SectionHeading`, `plate-label`, `kicker`) rather
+than bespoke styling.
+
+#### Scenario: Sidebar navigation
+
+- **WHEN** a developer opens any showcase view
+- **THEN** a `nav` landmark lists every registered component under its owner, the
+  current component is marked `aria-current="page"`, and typing in the filter
+  hides the non-matching entries (the full list remains without JavaScript)
+
+#### Scenario: Stage width presets
+
+- **WHEN** a developer picks Mobile, Tablet or Desktop on a playground
+- **THEN** the stage is capped to that width through `?width=`, the choice is part
+  of the shareable URL, and it survives applying controls or loading a preset
+
+#### Scenario: Props panel
+
+- **WHEN** a playground is open
+- **THEN** the controls are grouped (record id, plain props, one group per
+  dot-path prefix), the resolved props show a live/fixture badge, and a "Copy
+  link" button (revealed only when the Clipboard API exists) copies the URL
+
+### Requirement: The showcase is referenced from the technical documentation
+
+The showcase SHALL be linked from the `/docs` sidebar, from `/design-system` and
+from the README developer section, so a developer can find it without knowing the
+URL.
+
+#### Scenario: Finding the showcase
+
+- **WHEN** a developer reads `/docs`, `/design-system` or the README
+- **THEN** each links to `/showcase`
+
 ### Requirement: The showcase is reachable without a session and excluded from search
 
 The showcase SHALL be reachable in every environment without authentication, and

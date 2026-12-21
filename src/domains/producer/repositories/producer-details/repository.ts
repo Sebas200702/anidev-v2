@@ -6,14 +6,14 @@
 import { db } from '@db/client'
 import { producer, producerTitle } from '@db/schemas/producer'
 import { DEFAULT_PRODUCER_TITLE_TYPE } from '@producer/constants'
-import { dbError } from '@shared/errors/db-errors'
+import { wrapDb } from '@shared/errors/db-errors'
 import { asc, eq, sql } from 'drizzle-orm'
 import { safeCreditsSql } from '@producer/repositories/producer-credits'
 import type {
   ProducerCreditCountRow,
   ProducerRow,
   ProducerTitleRow,
-} from './types'
+} from '@producer/types/producer-details-repository-types'
 
 /** Repository for the producer row, its titles and its credit counts. */
 export const producerDetailsRepository = {
@@ -25,7 +25,7 @@ export const producerDetailsRepository = {
    * @throws {InfraError} On database failure
    */
   async getProducer(malId: number): Promise<ProducerRow | undefined> {
-    try {
+    return wrapDb('[GET_PRODUCER]', { malId }, async () => {
       const rows = await db
         .select({
           malId: producer.malId,
@@ -36,9 +36,7 @@ export const producerDetailsRepository = {
         .where(eq(producer.malId, malId))
         .limit(1)
       return rows[0]
-    } catch (error) {
-      throw dbError('[GET_PRODUCER]', { malId }, error)
-    }
+    })
   },
 
   /**
@@ -49,7 +47,7 @@ export const producerDetailsRepository = {
    * @throws {InfraError} On database failure
    */
   async getTitles(malId: number): Promise<ProducerTitleRow[]> {
-    try {
+    return wrapDb('[GET_PRODUCER_TITLES]', { malId }, async () => {
       return await db
         .select({ title: producerTitle.title, type: producerTitle.type })
         .from(producerTitle)
@@ -58,9 +56,7 @@ export const producerDetailsRepository = {
           sql`${producerTitle.type} <> ${DEFAULT_PRODUCER_TITLE_TYPE}`,
           asc(producerTitle.title)
         )
-    } catch (error) {
-      throw dbError('[GET_PRODUCER_TITLES]', { malId }, error)
-    }
+    })
   },
 
   /**
@@ -72,13 +68,11 @@ export const producerDetailsRepository = {
    * @throws {InfraError} On database failure
    */
   async getCreditCounts(malId: number): Promise<ProducerCreditCountRow[]> {
-    try {
+    return wrapDb('[GET_PRODUCER_CREDITS]', { malId }, async () => {
       const result = await db.execute<ProducerCreditCountRow>(sql`
         SELECT role, count(*)::int AS works
         FROM (${safeCreditsSql({ producerId: malId })}) c GROUP BY role`)
       return result.rows
-    } catch (error) {
-      throw dbError('[GET_PRODUCER_CREDITS]', { malId }, error)
-    }
+    })
   },
 }

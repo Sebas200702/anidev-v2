@@ -30,3 +30,19 @@ export const waitUntilReady = (audio: HTMLAudioElement, signal: AbortSignal) =>
     audio.addEventListener('error', onEvent)
     signal.addEventListener('abort', onAbort)
   })
+
+/** Resolves after `ms`, or at once when `signal` aborts. */
+export const pause = (ms: number, signal: AbortSignal) =>
+  new Promise<void>((resolve) => {
+    const done = () => {
+      clearTimeout(timer)
+      signal.removeEventListener('abort', done)
+      resolve()
+    }
+    const timer = setTimeout(done, ms)
+    signal.addEventListener('abort', done)
+  })
+
+/** Whether `error` is the element's own `error` event (worth a retry). */
+export const isElementError = (error: unknown) =>
+  error instanceof Error && error.message === 'audio-error'

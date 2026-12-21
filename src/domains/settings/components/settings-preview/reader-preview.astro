@@ -1,0 +1,28 @@
+---
+/**
+ * ReaderPreview — the pages of a chapter as the reader would set them.
+ *
+ * @module domains/settings/components/settings-preview/reader-preview
+ */
+import { Icon } from '@components/icon'
+import { IconArrowDown, IconArrowLeft, IconArrowRight } from '@components/icon/icons'
+import { PREVIEW_ART } from './constants'
+
+const ARROW = 'size-8 shrink-0 [[hidden]]:invisible'
+import Picture from '@components/picture/picture.astro'
+---
+
+<div
+  data-preview-reader
+  class="absolute inset-0 flex items-center justify-center gap-3 transition-colors data-[background=black]:bg-shade data-[background=black]:text-veil data-[background=sepia]:bg-paper data-[background=sepia]:text-shade data-[background=white]:bg-veil data-[background=white]:text-shade md:gap-6"
+>
+  <span data-preview-turn="rtl" class={ARROW}><Icon icon={IconArrowLeft} aria-hidden="true" class="size-8" /></span>
+  <div data-preview-pages class="flex h-[88%] gap-1">
+    <Picture imageUrl={PREVIEW_ART.page} alt="" loading="eager" fetchPriority="auto" sizing="natural" placeholder={false} imageStyles="h-full" />
+    <Picture imageUrl={PREVIEW_ART.nextPage} alt="" loading="eager" fetchPriority="auto" sizing="natural" placeholder={false} imageStyles="h-full [[hidden]]:hidden" />
+  </div>
+  <span data-preview-turn="ltr" class={ARROW}><Icon icon={IconArrowRight} aria-hidden="true" class="size-8" /></span>
+  <span data-preview-turn="vertical" class="absolute bottom-3 [[hidden]]:hidden">
+    <Icon icon={IconArrowDown} aria-hidden="true" class="size-8" />
+  </span>
+</div>

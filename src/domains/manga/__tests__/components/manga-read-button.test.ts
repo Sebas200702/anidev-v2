@@ -17,10 +17,10 @@ vi.mock('@player/components/MediaShell/browser', () => ({
 }))
 
 const { applyChapters, findRoot, syncReadButton } = await import(
-  '../../components/manga-read-button/controller'
+  '@manga/components/manga-read-button/controller'
 )
 const { handleReadClick, handleReadKey, loadAndRead } = await import(
-  '../../components/manga-read-button/launch'
+  '@manga/components/manga-read-button/launch'
 )
 
 const build = (state: 'ready' | 'unknown', attrs = ''): HTMLElement => {
@@ -100,7 +100,7 @@ describe('ready button', () => {
 
   it('shows "Continue ch. N" from saved progress', () => {
     build('ready', 'data-chapter-id="10" data-chapter-number="1"')
-    localStorage.setItem('anidev:manga:progress:mangadex:7:30', '2')
+    localStorage.setItem('anidev:manga:progress:guest:mangadex:7:30', '2')
     syncReadButton()
     const link = document.querySelector('[data-manga-read]')
     expect(link?.getAttribute('href')).toBe('/manga/7/chapter/30')

@@ -1,0 +1,35 @@
+---
+/**
+ * AboutOpenSource — closing call to action: the code is public, come in.
+ *
+ * @module shared/components/about/about-open-source
+ * @remarks
+ * Presentational. Repository and issue links plus the two browse actions. No
+ * sign-in action: the site has no account entry point to link to yet.
+ */
+import { Icon } from '@components/icon'
+import { IconArrowRight, IconBrandGithub, IconBug } from '@components/icon/icons'
+import { ABOUT_ISSUES_URL, ABOUT_REPO_URL } from './constants'
+---
+
+<section aria-labelledby="about-open-source-heading" class="border-border bg-surface-raised rounded-editorial shadow-hard relative isolate my-8 grid gap-6 overflow-hidden border-2 p-6 md:p-10 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
+  <span aria-hidden="true" lang="ja" class="text-editorial-accent pointer-events-none absolute -right-4 -bottom-10 -z-10 text-180 leading-none font-black opacity-[0.1] select-none">公開</span>
+  <div class="flex flex-col gap-3">
+    <p class="kicker">Open source</p>
+    <h2 id="about-open-source-heading" class="font-heading text-on-surface text-[clamp(26px,3.2vw,40px)] leading-[1.08] font-bold text-balance">
+      Built in the open.
+      <span class="text-editorial-ink block">Found a bug? Tell us.</span>
+    </h2>
+    <p class="text-on-surface-muted max-w-[60ch] text-base leading-relaxed">
+      Read the code, follow the work or send a pull request. Bugs and ideas go to the issue tracker.
+    </p>
+    <div class="mt-2 flex flex-wrap gap-3.5">
+      <a href={ABOUT_REPO_URL} target="_blank" rel="noopener noreferrer" class="button-secondary"><Icon icon={IconBrandGithub} aria-hidden="true" class="size-4.5" />Source on GitHub</a>
+      <a href={ABOUT_ISSUES_URL} target="_blank" rel="noopener noreferrer" class="button-secondary"><Icon icon={IconBug} aria-hidden="true" class="size-4.5" />Report a bug</a>
+    </div>
+  </div>
+  <div class="flex flex-wrap gap-3.5 lg:flex-col">
+    <a href="/search/anime" class="button-primary">Browse anime<Icon icon={IconArrowRight} aria-hidden="true" class="size-4.5" /></a>
+    <a href="/search/music" class="button-secondary">Listen to themes</a>
+  </div>
+</section>

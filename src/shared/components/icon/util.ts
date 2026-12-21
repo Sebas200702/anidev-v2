@@ -21,6 +21,8 @@ const PAINT_ATTRIBUTES = [
   'stroke-linejoin',
 ] as const
 
+const SPRITE_SET: ReadonlySet<IconComponent> = new Set(SPRITE_ICONS)
+
 const toKebab = (pascal: string) =>
   pascal.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase()
 
@@ -30,7 +32,7 @@ const toKebab = (pascal: string) =>
  * @returns The id, or `undefined` when the icon is not in the sprite
  */
 export const getSpriteIconId = (icon: IconComponent): string | undefined =>
-  SPRITE_ICONS.includes(icon) && icon.displayName
+  SPRITE_SET.has(icon) && icon.displayName
     ? `i-${toKebab(icon.displayName)}`
     : undefined
 

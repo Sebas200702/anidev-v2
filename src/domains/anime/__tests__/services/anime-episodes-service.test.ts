@@ -13,11 +13,11 @@ import { ErrorCodes } from '@shared/errors/codes'
 vi.mock('@config/env', () => ({
   env: { NODE_ENV: 'test', LOG_LEVEL: 'silent' },
 }))
-vi.mock('@lib/cache', () =>
-  import('@shared/__tests__/helpers/cache-mock').then((m) =>
-    m.computeOnlyStaleCacheModule()
-  )
-)
+vi.mock('@lib/cache/cache-primitives', () => ({
+  cacheGet: vi.fn(async () => null),
+  cacheSet: vi.fn(async () => undefined),
+  cacheDel: vi.fn(async () => undefined),
+}))
 
 const {
   getPage,
@@ -27,9 +27,11 @@ const {
   getEpisodePlayback,
   refreshSources,
   refreshInBackground,
+  startInBackground,
   pollSources,
   refreshIfStale,
   isPlaybackPending,
+  hasEpisodeSources,
 } = vi.hoisted(() => ({
   getPage: vi.fn(),
   countEpisodes: vi.fn(),
@@ -38,9 +40,11 @@ const {
   getEpisodePlayback: vi.fn(),
   refreshSources: vi.fn(),
   refreshInBackground: vi.fn(),
+  startInBackground: vi.fn(),
   pollSources: vi.fn(),
   refreshIfStale: vi.fn(),
   isPlaybackPending: vi.fn(),
+  hasEpisodeSources: vi.fn(),
 }))
 vi.mock('@anime/repositories/anime-episodes', () => ({
   animeEpisodesRepository: {
@@ -55,13 +59,14 @@ vi.mock('@media/mappers/media-url', () => ({
 vi.mock('@anime/repositories/anime', () => ({
   animeRepository: { getAnimeByMalId: getAnime },
 }))
-vi.mock('../../../streaming/services/streaming', () => ({
-  streamingService: { getEpisodePlayback },
+vi.mock('@streaming/services/streaming', () => ({
+  streamingService: { getEpisodePlayback, hasEpisodeSources },
 }))
-vi.mock('../../../streaming/services/source-refresh', () => ({
+vi.mock('@streaming/services/source-refresh', () => ({
   sourceRefresher: {
     refresh: refreshSources,
     refreshInBackground,
+    startInBackground,
     poll: pollSources,
     refreshIfStale,
   },
@@ -88,6 +93,7 @@ beforeEach(() => {
   refreshSources.mockResolvedValue(false)
   refreshInBackground.mockResolvedValue(false)
   isPlaybackPending.mockResolvedValue(false)
+  hasEpisodeSources.mockResolvedValue(true)
   refreshIfStale.mockResolvedValue(false)
 })
 
@@ -473,6 +479,62 @@ describe('animeEpisodesService.getEpisodePlayback', () => {
     await expect(
       animeEpisodesService.getEpisodePlayback(2, 1)
     ).rejects.toMatchObject({ code: ErrorCodes.ANIME_NOT_FOUND })
+  })
+})
+
+describe('animeEpisodesService.getEpisodePlayback — resolve trigger', () => {
+  const target = { malId: 1, episodeNumber: 1, episodeId: 10 }
+
+  beforeEach(() => {
+    getEpisode.mockResolvedValue(row)
+    hasEpisodeSources.mockResolvedValue(false)
+  })
+
+  it('starts a resolve without waiting and answers pending when sources are missing', async () => {
+    startInBackground.mockResolvedValue(true)
+
+    const result = await animeEpisodesService.getEpisodePlayback(1, 1)
+
+    expect(startInBackground).toHaveBeenCalledTimes(1)
+    expect(startInBackground).toHaveBeenCalledWith(target)
+    expect(result.pending).toBe(true)
+    expect(result.playback.sub).toEqual([])
+  })
+
+  it('answers empty and not pending when the cooldown blocks the resolve', async () => {
+    startInBackground.mockResolvedValue(false)
+
+    const result = await animeEpisodesService.getEpisodePlayback(1, 1)
+
+    expect(startInBackground).toHaveBeenCalledTimes(1)
+    expect(result.pending).toBe(false)
+    expect(result.playback.sub).toEqual([])
+  })
+
+  it('does not start a resolve when sources exist', async () => {
+    hasEpisodeSources.mockResolvedValue(true)
+
+    await animeEpisodesService.getEpisodePlayback(1, 1)
+
+    expect(startInBackground).not.toHaveBeenCalled()
+  })
+
+  it('keeps the poll path and starts no resolve while pending', async () => {
+    isPlaybackPending.mockResolvedValue(true)
+    pollSources.mockResolvedValue(true)
+
+    await animeEpisodesService.getEpisodePlayback(1, 1)
+
+    expect(pollSources).toHaveBeenCalledTimes(1)
+    expect(startInBackground).not.toHaveBeenCalled()
+  })
+
+  it('still resolves when the refresh rejects', async () => {
+    startInBackground.mockRejectedValue(new Error('scraper down'))
+
+    const result = await animeEpisodesService.getEpisodePlayback(1, 1)
+
+    expect(result.pending).toBe(false)
   })
 })
 

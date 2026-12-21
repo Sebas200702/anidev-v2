@@ -14,10 +14,10 @@ vi.mock('@config/env', () => ({
 }))
 
 const { mintStoryboardUrl, verifyStreamSignature } = await import(
-  '../../signing'
+  '@streaming/signing'
 )
-const { parseStreamPath } = await import('../../services/streaming')
-const { unseal } = await import('../../crypto')
+const { parseStreamPath } = await import('@streaming/services/streaming')
+const { unseal } = await import('@streaming/crypto')
 
 const VTT = 'https://echomeadow.glowmoon.top/a/abc.jpeg'
 

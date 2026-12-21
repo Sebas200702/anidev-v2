@@ -4,7 +4,10 @@
  * @module domains/search/__tests__/components/search-song-card
  */
 import { describe, expect, it } from 'vitest'
-import { getWaveformLevels } from '@search/components/search-song-card/helpers'
+import {
+  getWaveformLevels,
+  getWaveformPath,
+} from '@search/components/search-song-card/helpers'
 import { getSongStores } from '@search/components/song-parts/helpers'
 import { WAVEFORM_LEVELS } from '@search/components/search-song-card/constants'
 
@@ -47,5 +50,22 @@ describe('getWaveformLevels', () => {
     expect(getWaveformLevels('music-1', 32)).not.toEqual(
       getWaveformLevels('music-9', 32)
     )
+  })
+})
+
+describe('getWaveformPath', () => {
+  it('draws every bar in one path, stable for a song', () => {
+    const { path, width, height } = getWaveformPath('music-1', 56)
+    expect(path.match(/M/g)).toHaveLength(56)
+    expect(path).toBe(getWaveformPath('music-1', 56).path)
+    expect(width).toBe(56 * 4 - 2)
+    expect(height).toBe(20)
+  })
+
+  it('centres each bar in the lane', () => {
+    const { path } = getWaveformPath('music-2', 8)
+    for (const [, y, bar] of path.matchAll(/M\d+ ([\d.]+)h2v(\d+)h-2z/g)) {
+      expect(Number(y) * 2 + Number(bar)).toBe(20)
+    }
   })
 })

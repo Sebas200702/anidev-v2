@@ -3,8 +3,10 @@
  *
  * @module domains/user/services/for-you/rank
  */
-import type { TasteProfile } from '@music/repositories/for-you'
-import { findTracksByAnime } from '@music/repositories/for-you'
+import {
+  type TasteProfile,
+  findTracksByAnime,
+} from '@music/repositories/for-you'
 import { systemPlaylistTracksRepository as catalog } from '@music/repositories/system-playlist-tracks'
 import {
   FOR_YOU_ANIME_WEIGHT,
@@ -50,6 +52,6 @@ export const rankByTaste = async (
     }
   }
   return [...scores.entries()]
-    .sort((left, right) => right[1] - left[1])
+    .toSorted((left, right) => right[1] - left[1])
     .map(([id]) => id)
 }

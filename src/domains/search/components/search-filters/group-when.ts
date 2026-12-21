@@ -10,11 +10,15 @@ import { buildOptions } from './group-helpers'
 import type { FilterGroup } from './types'
 
 /** Years from next year back to `from`, newest first. */
-const buildYearGroup = (state: SearchUrlState, from: number): FilterGroup => {
+export const listYears = (from: number): string[] => {
   const last = new Date().getFullYear() + 1
-  const years = Array.from({ length: last - from + 1 }, (_, index) =>
+  return Array.from({ length: last - from + 1 }, (_, index) =>
     String(last - index)
   )
+}
+
+const buildYearGroup = (state: SearchUrlState, from: number): FilterGroup => {
+  const years = listYears(from)
   return {
     name: 'year',
     label: 'Year',

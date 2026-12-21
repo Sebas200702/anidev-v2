@@ -9,7 +9,7 @@ import { animeMusic } from '@db/schemas/anime-entity-relations'
 import { music } from '@db/schemas/music'
 import { musicArtist } from '@db/schemas/music-relations'
 import { safeMusicFilter } from '@music/repositories/safe-music'
-import { dbError } from '@shared/errors/db-errors'
+import { wrapDb } from '@shared/errors/db-errors'
 import type {
   ArtistCardRow,
   ArtistSearchFilters,
@@ -55,7 +55,7 @@ export const artistSearchRepository = {
     ...filters
   }: ArtistSearchQuery): Promise<ArtistCardRow[]> {
     const songs = songsSql()
-    try {
+    return wrapDb('[SEARCH_ARTISTS]', { page, limit, ...filters }, async () => {
       return await db
         .select({
           id: artist.id,
@@ -74,9 +74,7 @@ export const artistSearchRepository = {
         .orderBy(...artistListOrderSql(filters, sql`${songs}`))
         .limit(limit)
         .offset((page - 1) * limit)
-    } catch (error) {
-      throw dbError('[SEARCH_ARTISTS]', { page, limit, ...filters }, error)
-    }
+    })
   },
 
   /**
@@ -87,7 +85,7 @@ export const artistSearchRepository = {
    * @throws {InfraError} On database failure
    */
   async count(filters: ArtistSearchFilters): Promise<number> {
-    try {
+    return wrapDb('[COUNT_ARTISTS]', filters, async () => {
       const matches = db
         .select({ id: artist.id })
         .from(artist)
@@ -99,8 +97,6 @@ export const artistSearchRepository = {
         .as('matches')
       const rows = await db.select({ value: count() }).from(matches)
       return rows[0]?.value ?? 0
-    } catch (error) {
-      throw dbError('[COUNT_ARTISTS]', filters, error)
-    }
+    })
   },
 }

@@ -27,11 +27,13 @@ vi.mock('@config/env', () => ({
 const { handleStreamRequest } = vi.hoisted(() => ({
   handleStreamRequest: vi.fn(),
 }))
-vi.mock('../../../../domains/streaming/services/streaming', () => ({
+vi.mock('@streaming/services/streaming', () => ({
   streamingService: { handleStreamRequest },
 }))
 
-const { GET: streamRoute, OPTIONS: optionsRoute } = await import('../[...path]')
+const { GET: streamRoute, OPTIONS: optionsRoute } = await import(
+  '@/pages/api/stream/[...path]'
+)
 
 type RouteFn = (ctx: unknown) => Promise<Response>
 
@@ -69,9 +71,7 @@ describe('GET /api/stream/[...path]', () => {
   })
 
   it('answers 404 STREAM_NOT_CONFIGURED when streaming is not configured', async () => {
-    const { streamNotConfigured } = await import(
-      '../../../../domains/streaming/errors'
-    )
+    const { streamNotConfigured } = await import('@streaming/errors')
     handleStreamRequest.mockRejectedValue(streamNotConfigured())
 
     const res = await callRoute()
@@ -82,9 +82,7 @@ describe('GET /api/stream/[...path]', () => {
   })
 
   it('answers 401 SIGNATURE_INVALID for a bad or expired signature', async () => {
-    const { streamSignatureInvalid } = await import(
-      '../../../../domains/streaming/errors'
-    )
+    const { streamSignatureInvalid } = await import('@streaming/errors')
     handleStreamRequest.mockRejectedValue(
       streamSignatureInvalid({ sourceId: '42' })
     )
@@ -97,9 +95,7 @@ describe('GET /api/stream/[...path]', () => {
   })
 
   it('answers 503 STREAM_UPSTREAM_ERROR with Retry-After when the upstream fails', async () => {
-    const { streamUpstreamError } = await import(
-      '../../../../domains/streaming/errors'
-    )
+    const { streamUpstreamError } = await import('@streaming/errors')
     handleStreamRequest.mockRejectedValue(streamUpstreamError())
 
     const res = await callRoute()
@@ -111,9 +107,7 @@ describe('GET /api/stream/[...path]', () => {
   })
 
   it('answers 400 for the SSRF allow-list guard', async () => {
-    const { streamHostNotAllowed } = await import(
-      '../../../../domains/streaming/errors'
-    )
+    const { streamHostNotAllowed } = await import('@streaming/errors')
     handleStreamRequest.mockRejectedValue(
       streamHostNotAllowed({ host: 'miruro.tv' })
     )
@@ -136,9 +130,7 @@ describe('GET /api/stream/[...path]', () => {
   })
 
   it('keeps error answers out of every shared cache', async () => {
-    const { streamSignatureInvalid } = await import(
-      '../../../../domains/streaming/errors'
-    )
+    const { streamSignatureInvalid } = await import('@streaming/errors')
     handleStreamRequest.mockRejectedValue(
       streamSignatureInvalid({ sourceId: '42' })
     )

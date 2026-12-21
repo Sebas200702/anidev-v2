@@ -58,13 +58,6 @@ const facetParamSchema = z.union([
 /** Whitelisted sort field union derived from {@link animeSortFields}. */
 export type AnimeSortField = (typeof animeSortFields)[number]
 
-/**
- * Parental-control cache variant: `safe` excludes adult ratings (default,
- * fail-closed), `full` includes them for an opted-in user. Server-derived —
- * never a client query param.
- */
-export type ParentalVariant = 'safe' | 'full'
-
 export const animeFiltersParamsSchema = z.object({
   page: queryNumber(z.coerce.number().int().min(1).max(10_000).default(1)),
   limit: queryNumber(z.coerce.number().int().min(1).max(100).default(10)),

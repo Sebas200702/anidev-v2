@@ -60,7 +60,11 @@ be `true` while the provider service reports an incomplete resolve (Redis
 flag `src-pending:{episodeId}`, set when a refresh starts, TTL 30 s, cleared when the scraper settles complete). When stored sources exist, the
 background re-resolve on page load SHALL run at most once per 300 s per
 episode across instances (Redis `src-refresh-cd:{episodeId}`, `SET NX`);
-the lazy refresh (no sources) and `?refresh=1` SHALL NOT be gated.
+the lazy refresh (no sources) and `?refresh=1` SHALL NOT be gated. The
+playback endpoint (`GET /api/anime/:malId/episodes/:n/playback`) SHALL also start
+a cooldown-gated resolve when the episode has no sources and none is pending,
+answering at once with `pending: true` without waiting for it (edge-cached pages never reach the app, so the page
+render cannot be the only trigger).
 
 #### Scenario: Slow primary source
 

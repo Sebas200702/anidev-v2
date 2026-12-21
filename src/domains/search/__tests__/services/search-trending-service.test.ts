@@ -3,21 +3,13 @@
  *
  * @module domains/search/__tests__/services/search-trending-service
  * @remarks
- * `withStaleCache` runs `compute` (cache hooks spied); the stats repository is
+ * The cache primitives are spied (`withStaleCache` is real); the stats repository is
  * mocked.
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import * as cacheModule from '@lib/cache'
-import { asStaleCacheMock } from '@shared/__tests__/helpers/cache-mock'
+import { cacheGet, cacheSet } from '@/test-utils/cache-spies-env'
 
-vi.mock('@config/env', () => ({
-  env: { NODE_ENV: 'test', LOG_LEVEL: 'silent' },
-}))
-vi.mock('@lib/cache', () =>
-  import('@shared/__tests__/helpers/cache-mock').then((m) =>
-    m.staleCacheModule()
-  )
-)
+await vi.hoisted(() => import('@/test-utils/cache-spies-env'))
 vi.mock('@utils/logger-util', () => ({
   logger: { warn: vi.fn(), error: vi.fn(), info: vi.fn() },
 }))
@@ -35,13 +27,14 @@ const {
   TRENDING_SEARCH_SCAN_FACTOR,
   TRENDING_SEARCH_WINDOW_DAYS,
 } = await import('@search/constants')
-const cache = asStaleCacheMock(cacheModule)
+const { CacheTtl } = await import('@lib/cache/ttl')
 
 const DAY_MS = 86_400_000
 
 describe('searchTrendingService.list', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    cacheGet.mockResolvedValue(null)
     listTopSince.mockResolvedValue([
       { path: '/search/anime/q-frieren', runs: 9 },
       { path: '/search/anime/q-frieren/genre-drama', runs: 7 },
@@ -78,11 +71,19 @@ describe('searchTrendingService.list', () => {
   })
 
   it('caches the list under the versioned trending key', async () => {
-    const { value } = await searchTrendingService.list(8)
+    await searchTrendingService.list(8)
 
-    const { key, shouldCache } = cache.withStaleCache.mock.calls[0][0]
-    expect(key).toBe('search:trending:v1:8')
-    expect(shouldCache(value)).toBe(true)
+    expect(cacheGet).toHaveBeenCalledWith('search:trending:v1:8')
+    expect(cacheSet).toHaveBeenCalledWith(
+      'search:trending:v1:8',
+      expect.any(Array),
+      { ttlSeconds: CacheTtl.Medium }
+    )
+    expect(cacheSet).toHaveBeenCalledWith(
+      'search:trending:v1:8:stale',
+      expect.any(Array),
+      { ttlSeconds: CacheTtl.Stale }
+    )
   })
 
   it('answers empty and uncached when the counter cannot be read', async () => {
@@ -91,7 +92,6 @@ describe('searchTrendingService.list', () => {
     const { value } = await searchTrendingService.list(8)
 
     expect(value).toEqual([])
-    const { shouldCache } = cache.withStaleCache.mock.calls[0][0]
-    expect(shouldCache(value)).toBe(false)
+    expect(cacheSet).not.toHaveBeenCalled()
   })
 })

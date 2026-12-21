@@ -12,7 +12,8 @@
  */
 
 import * as SentryNode from '@sentry/node'
-import type { SeverityLevel } from '@sentry/node'
+
+type SeverityLevel = SentryNode.SeverityLevel
 
 /** Default severity for captured errors when the caller does not pick one. */
 const ERROR_CAPTURE_LEVEL: SeverityLevel = 'error'

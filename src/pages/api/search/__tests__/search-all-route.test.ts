@@ -21,7 +21,7 @@ vi.mock('@search/services/catalog-search-all', () => ({
   catalogSearchAllService: { searchWithPlaylists: search },
 }))
 
-const { GET } = await import('../all')
+const { GET } = await import('@/pages/api/search/all')
 
 const studio = {
   malId: 11,
@@ -75,6 +75,10 @@ describe('GET /api/search/all', () => {
     ['missing q', ''],
     ['blank q', '?q=%20%20'],
     ['limit above the cap', '?q=madhouse&limit=11'],
+    ['1-char q', '?q=a'],
+    ['2-char q', '?q=na'],
+    ['NUL byte', '?q=%00'],
+    ['embedded NUL byte', '?q=ab%00c'],
   ])('rejects %s with 400', async (_label, qs) => {
     const response = await call(qs)
     expect(response.status).toBe(400)

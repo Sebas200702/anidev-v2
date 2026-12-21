@@ -130,5 +130,12 @@ export const parseSearchPath = (
   if (state.sort === 'relevance' && !state.q && !state.img) {
     return INVALID_SEARCH_PATH
   }
+  if (
+    state.yearFrom !== undefined &&
+    state.yearTo !== undefined &&
+    state.yearFrom > state.yearTo
+  ) {
+    return INVALID_SEARCH_PATH
+  }
   return { ok: true, state }
 }

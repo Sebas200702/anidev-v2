@@ -7,14 +7,18 @@ import { db } from '@db/client'
 import { playlist } from '@db/schemas/playlist'
 import { playlistTrack } from '@db/schemas/playlist-track'
 import { and, asc, eq, max, sql } from 'drizzle-orm'
-import { dbError } from '@shared/errors/db-errors'
+import { wrapDb } from '@shared/errors/db-errors'
 import { isPermutation } from './helpers'
-import type { AddTrackResult, PlaylistTrackRow, ReorderResult } from './types'
+import type {
+  AddTrackResult,
+  PlaylistTrackRow,
+  ReorderResult,
+} from '@user/types/playlist-repository-types'
 
 export const playlistTracksRepository = {
   /** Tracks in playback order. */
   async listTracks(playlistId: number): Promise<PlaylistTrackRow[]> {
-    try {
+    return wrapDb('[LIST_PLAYLIST_TRACKS]', { playlistId }, async () => {
       return await db
         .select({
           musicId: playlistTrack.musicId,
@@ -23,9 +27,7 @@ export const playlistTracksRepository = {
         .from(playlistTrack)
         .where(eq(playlistTrack.playlistId, playlistId))
         .orderBy(asc(playlistTrack.position), asc(playlistTrack.musicId))
-    } catch (error) {
-      throw dbError('[LIST_PLAYLIST_TRACKS]', { playlistId }, error)
-    }
+    })
   },
 
   /**
@@ -38,7 +40,7 @@ export const playlistTracksRepository = {
     musicId: number,
     maxTracks: number
   ): Promise<AddTrackResult> {
-    try {
+    return wrapDb('[ADD_PLAYLIST_TRACK]', { playlistId, musicId }, async () => {
       return await db.transaction(async (tx) => {
         await tx
           .select({ id: playlist.id })
@@ -66,39 +68,39 @@ export const playlistTracksRepository = {
           .where(eq(playlist.id, playlistId))
         return { status: 'added', position }
       })
-    } catch (error) {
-      throw dbError('[ADD_PLAYLIST_TRACK]', { playlistId, musicId }, error)
-    }
+    })
   },
 
   /** Removes one track under the playlist lock; `false` when absent. */
   async removeTrack(playlistId: number, musicId: number): Promise<boolean> {
-    try {
-      return await db.transaction(async (tx) => {
-        await tx
-          .select({ id: playlist.id })
-          .from(playlist)
-          .where(eq(playlist.id, playlistId))
-          .for('update')
-        const removed = await tx
-          .delete(playlistTrack)
-          .where(
-            and(
-              eq(playlistTrack.playlistId, playlistId),
-              eq(playlistTrack.musicId, musicId)
+    return wrapDb(
+      '[REMOVE_PLAYLIST_TRACK]',
+      { playlistId, musicId },
+      async () => {
+        return await db.transaction(async (tx) => {
+          await tx
+            .select({ id: playlist.id })
+            .from(playlist)
+            .where(eq(playlist.id, playlistId))
+            .for('update')
+          const removed = await tx
+            .delete(playlistTrack)
+            .where(
+              and(
+                eq(playlistTrack.playlistId, playlistId),
+                eq(playlistTrack.musicId, musicId)
+              )
             )
-          )
-          .returning({ musicId: playlistTrack.musicId })
-        if (removed.length === 0) return false
-        await tx
-          .update(playlist)
-          .set({ updatedAt: new Date() })
-          .where(eq(playlist.id, playlistId))
-        return true
-      })
-    } catch (error) {
-      throw dbError('[REMOVE_PLAYLIST_TRACK]', { playlistId, musicId }, error)
-    }
+            .returning({ musicId: playlistTrack.musicId })
+          if (removed.length === 0) return false
+          await tx
+            .update(playlist)
+            .set({ updatedAt: new Date() })
+            .where(eq(playlist.id, playlistId))
+          return true
+        })
+      }
+    )
   },
 
   /**
@@ -112,7 +114,7 @@ export const playlistTracksRepository = {
     playlistId: number,
     musicIds: number[]
   ): Promise<ReorderResult> {
-    try {
+    return wrapDb('[REORDER_PLAYLIST_TRACKS]', { playlistId }, async () => {
       return await db.transaction(async (tx) => {
         await tx
           .select({ id: playlist.id })
@@ -142,8 +144,6 @@ export const playlistTracksRepository = {
           .where(eq(playlist.id, playlistId))
         return 'ok'
       })
-    } catch (error) {
-      throw dbError('[REORDER_PLAYLIST_TRACKS]', { playlistId }, error)
-    }
+    })
   },
 }

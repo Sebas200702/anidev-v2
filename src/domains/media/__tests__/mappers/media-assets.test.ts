@@ -8,7 +8,7 @@
  * repositories (and their DB/config wiring) are not loaded. Follows the repo TDD/unit-test layout.
  */
 import { describe, expect, it, vi } from 'vitest'
-import { MediaSize } from '@media/types/media-types'
+import { MediaSize, type MediaAsset } from '@media/types/media-types'
 
 vi.mock('@media/utils/image/normalize-media-util', () => ({
   normalizeAssetSize: (size: string | null) =>
@@ -24,7 +24,6 @@ import {
   mapFilteredMediaAssets,
   mapIndexedMediaAsset,
 } from '@media/mappers/media-assets'
-import type { MediaAsset } from '@media/types/media-types'
 
 const asset = (over: Partial<MediaAsset>): MediaAsset =>
   ({

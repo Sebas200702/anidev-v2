@@ -4,41 +4,29 @@
  * @module domains/user/repositories/watch-progress/repository
  */
 import { db } from '@db/client'
+import { anime } from '@db/schemas/anime'
 import { episode } from '@db/schemas/episode'
 import { watchProgress } from '@db/schemas/user-media'
-import { and, eq, gte, lt, lte, or, sql } from 'drizzle-orm'
-import { dbError } from '@shared/errors/db-errors'
+import { and, eq } from 'drizzle-orm'
+import { dbError, wrapDb } from '@shared/errors/db-errors'
 import {
   referencedAnimeNotFound,
   referencedEpisodeNotFound,
 } from '@user/errors'
+import { upsertRow } from './upsert-row'
+import type { WatchProgressRow } from '@user/types/watch-progress-repository-types'
 import { getForeignKeyTarget } from '@user/utils/foreign-key-violation'
-import { NEWEST_WINS_TOLERANCE_MS } from '@user/utils/is-newer-or-better'
 import type { WatchProgressEntry } from '@user/schemas/watch-progress-schema'
-
-export interface WatchProgressRow {
-  userId: string
-  animeId: number
-  episodeId: number
-  episodeNumber: number
-  progressSeconds: number
-  durationSeconds: number | null
-  completed: boolean
-  watchedAt: Date
-  updatedAt: Date
-}
 
 export const watchProgressRepository = {
   async getWatchProgress(userId: string): Promise<WatchProgressRow[]> {
-    try {
+    return wrapDb('[GET_WATCH_PROGRESS]', { userId }, async () => {
       const rows = await db
         .select()
         .from(watchProgress)
         .where(eq(watchProgress.userId, userId))
       return rows as WatchProgressRow[]
-    } catch (error) {
-      throw dbError('[GET_WATCH_PROGRESS]', { userId }, error)
-    }
+    })
   },
 
   /** Point lookup on the `(user_id, episode_id)` primary key. */
@@ -46,7 +34,7 @@ export const watchProgressRepository = {
     userId: string,
     episodeId: number
   ): Promise<WatchProgressRow | undefined> {
-    try {
+    return wrapDb('[GET_WATCH_PROGRESS_BY_EPISODE]', { userId }, async () => {
       const rows = await db
         .select()
         .from(watchProgress)
@@ -58,9 +46,7 @@ export const watchProgressRepository = {
         )
         .limit(1)
       return rows[0] as WatchProgressRow | undefined
-    } catch (error) {
-      throw dbError('[GET_WATCH_PROGRESS_BY_EPISODE]', { userId }, error)
-    }
+    })
   },
 
   /** Returns the episode number when `episodeId` belongs to `animeId`. */
@@ -68,16 +54,26 @@ export const watchProgressRepository = {
     animeId: number,
     episodeId: number
   ): Promise<number | undefined> {
-    try {
+    return wrapDb('[FIND_EPISODE]', { animeId, episodeId }, async () => {
       const rows = await db
         .select({ number: episode.number })
         .from(episode)
         .where(and(eq(episode.id, episodeId), eq(episode.animeId, animeId)))
         .limit(1)
       return rows[0]?.number
-    } catch (error) {
-      throw dbError('[FIND_EPISODE]', { animeId, episodeId }, error)
-    }
+    })
+  },
+
+  /** Total episodes of an anime, `null` while unknown (airing). */
+  async findEpisodeCount(animeId: number): Promise<number | null> {
+    return wrapDb('[FIND_EPISODE_COUNT]', { animeId }, async () => {
+      const rows = await db
+        .select({ total: anime.episodes })
+        .from(anime)
+        .where(eq(anime.malId, animeId))
+        .limit(1)
+      return rows[0]?.total ?? null
+    })
   },
 
   /**
@@ -96,47 +92,8 @@ export const watchProgressRepository = {
     completed: boolean
   ): Promise<WatchProgressRow> {
     try {
-      const now = new Date()
-      const windowStart = new Date(now.getTime() - NEWEST_WINS_TOLERANCE_MS)
-      const windowEnd = new Date(now.getTime() + NEWEST_WINS_TOLERANCE_MS)
-      const rows = await db
-        .insert(watchProgress)
-        .values({
-          userId,
-          animeId: entry.animeId,
-          episodeId: entry.episodeId,
-          episodeNumber: entry.episodeNumber ?? 1,
-          progressSeconds: entry.progressSeconds,
-          durationSeconds: entry.durationSeconds ?? null,
-          completed,
-          watchedAt: now,
-        })
-        .onConflictDoUpdate({
-          target: [watchProgress.userId, watchProgress.episodeId],
-          set: {
-            ...(entry.episodeNumber !== undefined && {
-              episodeNumber: entry.episodeNumber,
-            }),
-            progressSeconds: entry.progressSeconds,
-            ...(entry.durationSeconds !== undefined && {
-              durationSeconds: entry.durationSeconds,
-            }),
-            // Sticky: a completed episode stays completed.
-            completed: sql`${watchProgress.completed} OR ${completed}`,
-            watchedAt: now,
-            updatedAt: now,
-          },
-          setWhere: or(
-            lt(watchProgress.updatedAt, windowStart),
-            and(
-              gte(watchProgress.updatedAt, windowStart),
-              lte(watchProgress.updatedAt, windowEnd),
-              lt(watchProgress.progressSeconds, entry.progressSeconds)
-            )
-          ),
-        })
-        .returning()
-      if (rows[0]) return rows[0] as WatchProgressRow
+      const row = await upsertRow(userId, entry, completed)
+      if (row) return row
       const stored = await this.getWatchProgressByEpisode(
         userId,
         entry.episodeId
@@ -155,5 +112,15 @@ export const watchProgressRepository = {
         error
       )
     }
+  },
+  /** Deletes every progress row of a user. */
+  async clearWatchProgress(userId: string): Promise<number> {
+    return wrapDb('[CLEAR_WATCH_PROGRESS]', { userId }, async () => {
+      const rows = await db
+        .delete(watchProgress)
+        .where(eq(watchProgress.userId, userId))
+        .returning({ episodeId: watchProgress.episodeId })
+      return rows.length
+    })
   },
 }

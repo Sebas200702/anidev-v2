@@ -4,35 +4,33 @@
  * @module domains/player/filters/constants
  */
 import type {
-  FilterLevel,
   FilterSettings,
   OutputResolution,
-  PresetId,
   UnavailableReason,
   UpscalerId,
 } from './types'
+
+export { PRESET_SETTINGS, UPSCALER_TUNING } from './presets/constants'
 
 /** Everything off: the pipeline is opt-in. */
 export const DEFAULT_FILTER_SETTINGS: FilterSettings = {
   enabled: false,
   preset: 'custom',
   upscaler: 'off',
-  deblock: 'off',
-  denoise: 'off',
+  lineRestore: 'off',
+  secondRestore: 'off',
+  secondRestoreHd: false,
+  softLines: false,
+  upscaleTwice: false,
+  deblock: 0,
+  denoise: 0,
   temporalDenoise: false,
-  deband: 'off',
-  sharpen: 'off',
+  deband: 0,
+  lineSmooth: 0,
+  sharpen: 0,
   output: 'auto',
   autoDisable: false,
   showFrameTime: false,
-}
-
-/** 0-1 strength of each level. */
-export const LEVEL_STRENGTH: Record<FilterLevel, number> = {
-  off: 0,
-  soft: 0.35,
-  medium: 0.65,
-  strong: 1,
 }
 
 /** Upscalers with shaders on both backends; the rest stay declared only. */
@@ -40,12 +38,6 @@ export const IMPLEMENTED_UPSCALERS: readonly UpscalerId[] = [
   'off',
   'cas',
   'fsr1',
-  'anime4k-light',
-  'anime4k-quality',
-]
-
-/** Upscalers that bring their own restore (denoise) stage. */
-export const RESTORING_UPSCALERS: readonly UpscalerId[] = [
   'anime4k-light',
   'anime4k-quality',
 ]
@@ -74,11 +66,17 @@ export const RCAS_LIMIT = (0.25 - 1 / 16).toString()
 /** Stops of RCAS sharpness lost between the strongest and weakest level. */
 export const RCAS_STOPS_RANGE = 2
 
+/**
+ * Tallest source that gets the second Anime4K restore, at twice its size. It
+ * redraws the soft lines of SD releases; on 720p it only adds halos.
+ */
+export const SD_MAX_HEIGHT = 576
+
 /** Frames averaged by the frame-time monitor. */
 export const FRAME_WINDOW = 30
 
 /** Share of the frame interval the render may use before it is "slow". */
-export const SLOW_FRAME_SHARE = 0.8
+export const SLOW_FRAME_SHARE = 1
 
 /** Consecutive slow windows before auto-disable fires. */
 export const SLOW_WINDOWS_TO_DISABLE = 3
@@ -88,49 +86,6 @@ export const DEFAULT_FRAME_INTERVAL_MS = 1000 / 24
 
 /** Rendered still pages kept in memory. */
 export const STILL_CACHE_SIZE = 6
-
-/** Values each preset imposes; `custom` imposes nothing. */
-export const PRESET_SETTINGS: Record<
-  Exclude<PresetId, 'custom'>,
-  Pick<
-    FilterSettings,
-    | 'upscaler'
-    | 'deblock'
-    | 'denoise'
-    | 'temporalDenoise'
-    | 'deband'
-    | 'sharpen'
-    | 'output'
-  >
-> = {
-  saver: {
-    upscaler: 'cas',
-    deblock: 'off',
-    denoise: 'off',
-    temporalDenoise: false,
-    deband: 'soft',
-    sharpen: 'off',
-    output: 'auto',
-  },
-  balanced: {
-    upscaler: 'fsr1',
-    deblock: 'soft',
-    denoise: 'off',
-    temporalDenoise: false,
-    deband: 'medium',
-    sharpen: 'soft',
-    output: 1080,
-  },
-  max: {
-    upscaler: 'anime4k-quality',
-    deblock: 'medium',
-    denoise: 'soft',
-    temporalDenoise: false,
-    deband: 'medium',
-    sharpen: 'soft',
-    output: 2160,
-  },
-}
 
 /** Copy shown next to a disabled option; no GPU API names. */
 export const UNAVAILABLE_COPY: Record<UnavailableReason, string> = {

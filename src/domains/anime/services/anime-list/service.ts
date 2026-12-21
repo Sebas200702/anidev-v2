@@ -3,10 +3,12 @@
  *
  * @module domains/anime/services/anime-list/service
  */
-import { cacheGet, cacheSet, withStaleCache } from '@lib/cache'
-import { CacheTtl } from '@lib/cache/config'
 import type { StaleResult } from '@lib/cache/cache-store-types'
-import { animeListCache } from '@anime/cache/anime-list'
+import {
+  animeListCache,
+  animeListItemsCache,
+  animeListTotalCache,
+} from '@anime/cache/anime-list'
 import { mapAnimeListToCards } from '@anime/mappers/anime-card'
 import { mapAnimeFilters } from '@anime/mappers/anime-filters'
 import { animeListRepository } from '@anime/repositories/anime-list'
@@ -35,18 +37,9 @@ const toFilters = (filtersParams: AnimeFiltersParams): AnimeFilters => ({
  * page cache.
  */
 const loadTotal = async (filters: AnimeFilters): Promise<number> => {
-  const key = animeListCache.totalKey(filters)
-  const { value } = await withStaleCache({
-    key,
-    staleKey: `${key}:stale`,
-    getCache: () => cacheGet<number>(key),
-    getStaleCache: (staleKey) => cacheGet<number>(staleKey),
-    setCache: (_, total) =>
-      cacheSet(key, total, { ttlSeconds: CacheTtl.Medium }),
-    setStaleCache: (staleKey, total) =>
-      cacheSet(staleKey, total, { ttlSeconds: CacheTtl.Stale }),
-    compute: () => animeListRepository.getAnimeListCount(filters),
-  })
+  const { value } = await animeListTotalCache.wrapStale(filters, () =>
+    animeListRepository.getAnimeListCount(filters)
+  )
   return value
 }
 
@@ -74,28 +67,18 @@ export const animeListService = {
     // column yet, so `full` is unreachable until that prerequisite lands. The
     // variant is folded into the cache key so variants never mix.
     const filters = toFilters(filtersParams)
-    return withStaleCache({
-      key: animeListCache.key(filters),
-      staleKey: `${animeListCache.key(filters)}:stale`,
-      getCache: () => animeListCache.get(filters),
-      getStaleCache: (key) =>
-        cacheGet<{ list: AnimeCard[]; total: number }>(key),
-      setCache: (_, value) => animeListCache.set(filters, value),
-      setStaleCache: (key, value) =>
-        cacheSet(key, value, { ttlSeconds: CacheTtl.Stale }),
-      compute: async () => {
-        const [animeList, total] = await Promise.all([
-          animeListRepository.getAnimeList(filters),
-          loadTotal(filters),
-        ])
+    return animeListCache.wrapStale(filters, async () => {
+      const [animeList, total] = await Promise.all([
+        animeListRepository.getAnimeList(filters),
+        loadTotal(filters),
+      ])
 
-        return {
-          list: mapAnimeListToCards({
-            animeList,
-          }),
-          total,
-        }
-      },
+      return {
+        list: mapAnimeListToCards({
+          animeList,
+        }),
+        total,
+      }
     })
   },
   /**
@@ -116,20 +99,10 @@ export const animeListService = {
     filtersParams: AnimeFiltersParams
   ): Promise<StaleResult<AnimeCard[]>> {
     const filters = toFilters(filtersParams)
-    const key = `${animeListCache.key(filters)}:items`
-    return withStaleCache({
-      key,
-      staleKey: `${key}:stale`,
-      getCache: () => cacheGet<AnimeCard[]>(key),
-      getStaleCache: (staleKey) => cacheGet<AnimeCard[]>(staleKey),
-      setCache: (_, value) =>
-        cacheSet(key, value, { ttlSeconds: CacheTtl.Long }),
-      setStaleCache: (staleKey, value) =>
-        cacheSet(staleKey, value, { ttlSeconds: CacheTtl.Stale }),
-      compute: async () =>
-        mapAnimeListToCards({
-          animeList: await animeListRepository.getAnimeList(filters),
-        }),
-    })
+    return animeListItemsCache.wrapStale(filters, async () =>
+      mapAnimeListToCards({
+        animeList: await animeListRepository.getAnimeList(filters),
+      })
+    )
   },
 }

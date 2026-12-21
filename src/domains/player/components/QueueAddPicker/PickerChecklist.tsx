@@ -27,7 +27,7 @@ export interface PickerChecklistProps {
 }
 
 const textButton =
-  'font-label focus-visible:outline-focus cursor-pointer rounded-editorial px-2 py-1 text-[11px] tracking-[0.14em] text-brand-300 uppercase hover:bg-white/5 focus-visible:outline-2'
+  'font-label focus-visible:outline-focus cursor-pointer rounded-editorial px-2 py-1 text-11 tracking-[0.14em] text-brand-300 uppercase hover:bg-veil/5 focus-visible:outline-2'
 
 export function PickerChecklist({
   noun,
@@ -43,7 +43,7 @@ export function PickerChecklist({
   return (
     <>
       <div className="border-border flex items-center justify-between border-b px-4 py-2">
-        <p className="font-label text-[11px] tracking-[0.14em] text-neutral-400 uppercase">
+        <p className="font-label text-11 tracking-[0.14em] text-neutral-400 uppercase">
           {count} of {entries.length} chosen
         </p>
         <div className="flex gap-1">
@@ -64,7 +64,7 @@ export function PickerChecklist({
           return (
             <li key={entry.key}>
               <label
-                className={`flex cursor-pointer items-center select-none gap-3 rounded-editorial border px-3 py-2 transition-colors ${isOn ? 'border-brand-700 bg-brand-950' : 'border-transparent hover:bg-white/5'}`}
+                className={`flex cursor-pointer items-center select-none gap-3 rounded-editorial border px-3 py-2 transition-colors ${isOn ? 'border-brand-700 bg-brand-950' : 'border-transparent hover:bg-veil/5'}`}
               >
                 <input
                   type="checkbox"
@@ -85,7 +85,7 @@ export function PickerChecklist({
                     <IconCheck className="size-3" strokeWidth={3} />
                   ) : null}
                 </span>
-                <span className="font-label w-16 shrink-0 text-[11px] tracking-[0.12em] text-brand-300">
+                <span className="font-label w-16 shrink-0 text-11 tracking-[0.12em] text-brand-300">
                   {entry.label}
                 </span>
                 <span

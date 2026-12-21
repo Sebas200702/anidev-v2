@@ -4,12 +4,12 @@
  * @module domains/people/repositories/person-decade-anime/repository
  */
 import { db } from '@db/client'
-import { dbError } from '@shared/errors/db-errors'
+import { wrapDb } from '@shared/errors/db-errors'
 import {
   alias,
   PROVISIONAL_NAME_PATTERN,
   safeAnimeSql,
-} from '@people/repositories/shared/sql'
+} from '@people/repositories/shared'
 import type { PersonCreditRow } from '@people/types'
 import { sql } from 'drizzle-orm'
 
@@ -35,9 +35,11 @@ export const personDecadeAnimeRepository = {
     limit: number,
     offset = 0
   ): Promise<PersonCreditRow[]> {
-    try {
+    return wrapDb('[GET_PERSON_DECADE_ANIME]', { malId, decade }, async () => {
       const result = await db.execute<PersonCreditRow>(sql`
-        SELECT 'anime' AS medium, a.mal_id AS "malId", a.title, a.year, a.score,
+        SELECT 'anime' AS medium, a.mal_id AS "malId", a.title,
+          a.title_english AS "titleEnglish", a.title_japanese AS "titleJapanese",
+          a.year, a.score,
           (array_agg(DISTINCT regexp_replace(c.name, '^(.*), (.*)$', '\\2 \\1')))[1:3] AS positions
         FROM character_voice_actor cva
         JOIN anime_character ac ON ac.character_id = cva.character_id
@@ -46,12 +48,10 @@ export const personDecadeAnimeRepository = {
         WHERE cva.staff_id = ${malId} AND ${safeAnime}
           AND a.year >= ${decade} AND a.year < ${decade + 10}
           AND c.name NOT LIKE ${PROVISIONAL_NAME_PATTERN}
-        GROUP BY a.mal_id, a.title, a.year, a.score
+        GROUP BY a.mal_id, a.title, a.title_english, a.title_japanese, a.year, a.score
         ORDER BY a.year DESC, a.score DESC NULLS LAST, a.mal_id
         LIMIT ${limit} OFFSET ${offset}`)
       return result.rows
-    } catch (error) {
-      throw dbError('[GET_PERSON_DECADE_ANIME]', { malId, decade }, error)
-    }
+    })
   },
 }

@@ -38,14 +38,14 @@ CPU-bound modes; CPU seconds are the robust number**.
 
 ## Throughput (12 episodes, 97.1 video minutes)
 
-| mode | wall s/window | video min per min | CPU s per video min | CPU % of one core | MB | MB/s | frames decoded | rows kept | rows per video s |
-|---|---|---|---|---|---|---|---|---|---|
-| base-sw (all frames, software) | 19.0 | 25.6 | 7.6 | 260 | 354.5 | 1.56 | 140207 | 51511 | 8.84 |
-| pass-hw (all frames, VAAPI) | 25.0 | 19.4 | 6.6 | 180 | 354.5 | 1.18 | 140207 | 51719 | 8.88 |
-| kf-sw (keyframes, software) | 13.0 | 37.3 | 0.33 | 15 | 354.5 | 2.27 | 2113 | 2106 | 0.36 |
-| kf-hw (keyframes, VAAPI) | 12.5 | 39.0 | 0.27 | 12 | 354.5 | 2.37 | 2113 | 2107 | 0.36 |
-| s3-sw (3 fps, software) | 17.5 | 27.7 | 2.8 | 100 | 354.5 | 1.69 | 17481 | 12341 | 2.12 |
-| s3-hw (3 fps, VAAPI) | 13.8 | 35.2 | 1.7 | 74 | 354.5 | 2.14 | 17481 | 12359 | 2.12 |
+| mode                           | wall s/window | video min per min | CPU s per video min | CPU % of one core | MB    | MB/s | frames decoded | rows kept | rows per video s |
+| ------------------------------ | ------------- | ----------------- | ------------------- | ----------------- | ----- | ---- | -------------- | --------- | ---------------- |
+| base-sw (all frames, software) | 19.0          | 25.6              | 7.6                 | 260               | 354.5 | 1.56 | 140207         | 51511     | 8.84             |
+| pass-hw (all frames, VAAPI)    | 25.0          | 19.4              | 6.6                 | 180               | 354.5 | 1.18 | 140207         | 51719     | 8.88             |
+| kf-sw (keyframes, software)    | 13.0          | 37.3              | 0.33                | 15                | 354.5 | 2.27 | 2113           | 2106      | 0.36             |
+| kf-hw (keyframes, VAAPI)       | 12.5          | 39.0              | 0.27                | 12                | 354.5 | 2.37 | 2113           | 2107      | 0.36             |
+| s3-sw (3 fps, software)        | 17.5          | 27.7              | 2.8                 | 100               | 354.5 | 1.69 | 17481          | 12341     | 2.12             |
+| s3-hw (3 fps, VAAPI)           | 13.8          | 35.2              | 1.7                 | 74                | 354.5 | 2.14 | 17481          | 12359     | 2.12             |
 
 Reading:
 
@@ -61,12 +61,12 @@ Reading:
 
 ### Download throughput of this machine (download-only, `throughput-net.ts`, 5 episodes, 114.1 MB)
 
-| SEGMENT_CONCURRENCY | gap between requests | MB/s | requests/s |
-|---|---|---|---|
-| 4 | 105 ms (the 600 req/min proxy cap) | 1.96 | 7.9 |
-| 8 | 105 ms | 2.17 | 8.7 |
-| 16 | 105 ms | 2.35 | 9.5 |
-| 16 | 20 ms (above the proxy cap; 3 episodes, 50.6 MB) | 2.48 | 13.5 |
+| SEGMENT_CONCURRENCY | gap between requests                             | MB/s | requests/s |
+| ------------------- | ------------------------------------------------ | ---- | ---------- |
+| 4                   | 105 ms (the 600 req/min proxy cap)               | 1.96 | 7.9        |
+| 8                   | 105 ms                                           | 2.17 | 8.7        |
+| 16                  | 105 ms                                           | 2.35 | 9.5        |
+| 16                  | 20 ms (above the proxy cap; 3 episodes, 50.6 MB) | 2.48 | 13.5       |
 
 The limit is **requests per second, not bandwidth**: 360p segments are ~0.25 MB, so 9.5 req/s is ~2.4 MB/s
 (~19 Mbit/s). At the cap, MB/s scales with segment size (1080p windows reach higher MB/s but cost 3-5x the bytes).
@@ -80,22 +80,22 @@ mode's windows (`throughput-accuracy.ts`, symlinks, 698 k rows for the passthrou
 positives of those 12 episodes (n = 33: 16 in-pass, 17 secondary-provider) and all 290 negatives, searched through
 the unmodified evaluator (`runConfig`). Small n: one query = 3 points; treat differences under ~6 points as noise.
 
-| mode | config | rows replaced | top-1 anime | top-1 +-5 s | in-pass anime / +-5 s | secondary anime / +-5 s |
-|---|---|---|---|---|---|---|
-| pilot (control) | cl-l2 cut | 51511 | 90.9% | 90.9% | 93.8% / 93.8% | 88.2% / 88.2% |
-| pilot (control) | phash+dhash hashTrim | 51511 | 93.9% | 90.9% | 93.8% / 93.8% | 94.1% / 88.2% |
-| base-sw | cl-l2 cut | 51511 | 90.9% | 90.9% | 93.8% / 93.8% | 88.2% / 88.2% |
-| base-sw | phash+dhash hashTrim | 51511 | 93.9% | 90.9% | 93.8% / 93.8% | 94.1% / 88.2% |
-| pass-hw | cl-l2 cut | 51719 | 90.9% | 90.9% | 93.8% / 93.8% | 88.2% / 88.2% |
-| pass-hw | phash+dhash hashTrim | 51719 | 93.9% | 90.9% | 93.8% / 93.8% | 94.1% / 88.2% |
-| kf-sw | cl-l2 cut | 2106 | 72.7% | 69.7% | 62.5% / 56.3% | 82.4% / 82.4% |
-| kf-sw | phash+dhash hashTrim | 2106 | 69.7% | 69.7% | 62.5% / 62.5% | 76.5% / 76.5% |
-| kf-hw | cl-l2 cut | 2107 | 72.7% | 69.7% | 62.5% / 56.3% | 82.4% / 82.4% |
-| kf-hw | phash+dhash hashTrim | 2107 | 69.7% | 69.7% | 62.5% / 62.5% | 76.5% / 76.5% |
-| s3-sw | cl-l2 cut | 12341 | 90.9% | 87.9% | 93.8% / 87.5% | 88.2% / 88.2% |
-| s3-sw | phash+dhash hashTrim | 12341 | 87.9% | 87.9% | 87.5% / 87.5% | 88.2% / 88.2% |
-| s3-hw | cl-l2 cut | 12359 | 90.9% | 90.9% | 93.8% / 93.8% | 88.2% / 88.2% |
-| s3-hw | phash+dhash hashTrim | 12359 | 87.9% | 87.9% | 87.5% / 87.5% | 88.2% / 88.2% |
+| mode            | config               | rows replaced | top-1 anime | top-1 +-5 s | in-pass anime / +-5 s | secondary anime / +-5 s |
+| --------------- | -------------------- | ------------- | ----------- | ----------- | --------------------- | ----------------------- |
+| pilot (control) | cl-l2 cut            | 51511         | 90.9%       | 90.9%       | 93.8% / 93.8%         | 88.2% / 88.2%           |
+| pilot (control) | phash+dhash hashTrim | 51511         | 93.9%       | 90.9%       | 93.8% / 93.8%         | 94.1% / 88.2%           |
+| base-sw         | cl-l2 cut            | 51511         | 90.9%       | 90.9%       | 93.8% / 93.8%         | 88.2% / 88.2%           |
+| base-sw         | phash+dhash hashTrim | 51511         | 93.9%       | 90.9%       | 93.8% / 93.8%         | 94.1% / 88.2%           |
+| pass-hw         | cl-l2 cut            | 51719         | 90.9%       | 90.9%       | 93.8% / 93.8%         | 88.2% / 88.2%           |
+| pass-hw         | phash+dhash hashTrim | 51719         | 93.9%       | 90.9%       | 93.8% / 93.8%         | 94.1% / 88.2%           |
+| kf-sw           | cl-l2 cut            | 2106          | 72.7%       | 69.7%       | 62.5% / 56.3%         | 82.4% / 82.4%           |
+| kf-sw           | phash+dhash hashTrim | 2106          | 69.7%       | 69.7%       | 62.5% / 62.5%         | 76.5% / 76.5%           |
+| kf-hw           | cl-l2 cut            | 2107          | 72.7%       | 69.7%       | 62.5% / 56.3%         | 82.4% / 82.4%           |
+| kf-hw           | phash+dhash hashTrim | 2107          | 69.7%       | 69.7%       | 62.5% / 62.5%         | 76.5% / 76.5%           |
+| s3-sw           | cl-l2 cut            | 12341         | 90.9%       | 87.9%       | 93.8% / 87.5%         | 88.2% / 88.2%           |
+| s3-sw           | phash+dhash hashTrim | 12341         | 87.9%       | 87.9%       | 87.5% / 87.5%         | 88.2% / 88.2%           |
+| s3-hw           | cl-l2 cut            | 12359         | 90.9%       | 90.9%       | 93.8% / 93.8%         | 88.2% / 88.2%           |
+| s3-hw           | phash+dhash hashTrim | 12359         | 87.9%       | 87.9%       | 87.5% / 87.5%         | 88.2% / 88.2%           |
 
 - **Hardware decode is accuracy-neutral**: pass-hw and kf-hw / s3-hw match their software twins to within one query
   (the VAAPI scaler differs slightly from swscale; 208 more rows survive dedup in pass-hw).
@@ -112,17 +112,17 @@ first answer is empty. Result: **67 / 200 = 33.5 % have a usable HLS/mp4 source*
 cached already, 65 needed the refresh (a lazy-resolve cost of 10+ s each for the real run). Providers seen:
 bee 59, sun 46, jkanime 31, animegratis 29, animeav1 25, hop 16, tioanime 14, henaojara 6, latanime 5, knob 4.
 
-| split | available / sampled |
-|---|---|
-| TV | 30 / 58 |
-| ONA | 11 / 33 |
-| OVA | 10 / 17 |
-| Movie | 8 / 36 |
-| Special | 4 / 21 |
-| Music | 4 / 35 |
-| members, top third (>= 3221) | 53 / 67 (79 %) |
-| members, middle third | 13 / 68 (19 %) |
-| members, bottom third (< 376) | 1 / 65 (1.5 %) |
+| split                         | available / sampled |
+| ----------------------------- | ------------------- |
+| TV                            | 30 / 58             |
+| ONA                           | 11 / 33             |
+| OVA                           | 10 / 17             |
+| Movie                         | 8 / 36              |
+| Special                       | 4 / 21              |
+| Music                         | 4 / 35              |
+| members, top third (>= 3221)  | 53 / 67 (79 %)      |
+| members, middle third         | 13 / 68 (19 %)      |
+| members, bottom third (< 376) | 1 / 65 (1.5 %)      |
 
 Weighting by the sampled anime's episode count gives 36.1 %, by minutes of video 49.0 % (popular long series are
 the ones with sources). The poll window was short; slow provider resolves may have been counted as "none", so
@@ -141,22 +141,22 @@ series with gaps); (A2) cost is linear in minutes, full episodes cost the same p
 
 Indexed share: 49 % of minutes (3.2 M min, ~164 k episodes at 36 %) is the central estimate; 100 % is the upper bound.
 
-| mode | CPU s/min | CPU-days at 49 % of minutes | at 100 % | wall days on 12 cores (CPU only, 49 %) |
-|---|---|---|---|---|
-| base-sw (pilot pipeline) | 7.6 | 281 | 574 | 23 |
-| pass-hw | 6.6 | 244 | 499 | 20 |
-| s3-sw | 2.8 | 104 | 212 | 9 |
-| **s3-hw (best accurate)** | 1.7 | **63** | 128 | **5.3** |
-| kf-sw / kf-hw (70 % accuracy) | 0.3 | 11 | 23 | 1 |
+| mode                          | CPU s/min | CPU-days at 49 % of minutes | at 100 % | wall days on 12 cores (CPU only, 49 %) |
+| ----------------------------- | --------- | --------------------------- | -------- | -------------------------------------- |
+| base-sw (pilot pipeline)      | 7.6       | 281                         | 574      | 23                                     |
+| pass-hw                       | 6.6       | 244                         | 499      | 20                                     |
+| s3-sw                         | 2.8       | 104                         | 212      | 9                                      |
+| **s3-hw (best accurate)**     | 1.7       | **63**                      | 128      | **5.3**                                |
+| kf-sw / kf-hw (70 % accuracy) | 0.3       | 11                          | 23       | 1                                      |
 
 Download is the binding constraint and no decode lever changes it:
 
-| | at 49 % of minutes | at 100 % |
-|---|---|---|
-| video minutes | 3.2 M | 6.5 M |
-| downloaded (3.65 MB/min) | **11.7 TB** | 23.8 TB |
-| days at 2.35 MB/s (proxy request cap, measured) | **57 days** | 117 days |
-| days at 2.48 MB/s (cap lifted to 13.5 req/s) | 54 days | 111 days |
+|                                                 | at 49 % of minutes | at 100 % |
+| ----------------------------------------------- | ------------------ | -------- |
+| video minutes                                   | 3.2 M              | 6.5 M    |
+| downloaded (3.65 MB/min)                        | **11.7 TB**        | 23.8 TB  |
+| days at 2.35 MB/s (proxy request cap, measured) | **57 days**        | 117 days |
+| days at 2.48 MB/s (cap lifted to 13.5 req/s)    | 54 days            | 111 days |
 
 So with `s3-hw` the CPU needs ~5 days on this machine but the stream proxy path needs ~2 months: **~11x CPU headroom;
 the project is bandwidth/request-rate bound**. Storage of the result is small: 3 fps keeps ~127 rows per video minute x 53 B = ~6.7 KB/min, ~21 GB at 49 % of

@@ -15,7 +15,7 @@ the full lite run; every number below comes from `<data dir>/eval/results.json`.
 - Query trim: `off` hashes the fitted frame; `cut` crops with `cutBorders`;
   `hashTrim` uses `computeQueryHashes` of `@lib/image-hash` (original + trimmed
   variant, minimum distance), hash descriptors only.
-- A query is *accepted* when its top-1 distance is <= the threshold. A negative is a
+- A query is _accepted_ when its top-1 distance is <= the threshold. A negative is a
   false positive (FP) when accepted. Positive coverage = accepted AND right anime.
 - Latency is the in-memory search (distances + top 1000 + grouping) in one JS thread
   after a warm-up; descriptor extraction is excluded.
@@ -24,15 +24,15 @@ the full lite run; every number below comes from `<data dir>/eval/results.json`.
 
 ## Dataset
 
-| | |
-|---|---|
-| full anime / distractor anime | 5 / 9 |
-| episodes indexed | 19 (115.8 min of video) |
-| frames decoded / kept after dedup | 169185 / 70879 |
-| hardsub episodes | 0 |
-| variant heights (episodes) | 240p: 1, 360p: 18 |
-| positives in-pass / secondary provider | 50 / 50 |
-| negatives (anime) | 20 (2) |
+|                                        |                         |
+| -------------------------------------- | ----------------------- |
+| full anime / distractor anime          | 5 / 9                   |
+| episodes indexed                       | 19 (115.8 min of video) |
+| frames decoded / kept after dedup      | 169185 / 70879          |
+| hardsub episodes                       | 0                       |
+| variant heights (episodes)             | 240p: 1, 360p: 18       |
+| positives in-pass / secondary provider | 50 / 50                 |
+| negatives (anime)                      | 20 (2)                  |
 
 In-pass positives are cut from the same stream that was indexed (the frame itself is
 in the index); secondary positives come from another provider (different encode), the
@@ -40,72 +40,72 @@ realistic case. Judge the descriptor on the secondary column.
 
 ## Results (positives: 100)
 
-| config | axis | rows | top-1 anime | top-1 episode | top-1 ±5 s | recall@10 | p50 ms | p95 ms |
-|---|---|---|---|---|---|---|---|---|
-| cl-l2, passthrough, trim cut | baseline | 70879 | 99.0% | 99.0% | 95.0% | 100.0% | 4.01 | 4.92 |
-| cl-l2, 1 fps, trim cut | fps | 6336 | 98.0% | 98.0% | 94.0% | 99.0% | 0.78 | 1.12 |
-| cl-l2, 3 fps, trim cut | fps | 15664 | 99.0% | 99.0% | 95.0% | 100.0% | 1.26 | 1.61 |
-| cl-mpeg7, passthrough, trim cut | descriptor | 70879 | 100.0% | 100.0% | 97.0% | 100.0% | 6.16 | 7.04 |
-| phash, passthrough, trim cut | descriptor | 70879 | 98.0% | 98.0% | 93.0% | 100.0% | 1.14 | 1.72 |
-| dhash, passthrough, trim cut | descriptor | 70879 | 99.0% | 99.0% | 93.0% | 100.0% | 1.27 | 2.01 |
-| phash+dhash, passthrough, trim cut | descriptor | 70879 | 100.0% | 100.0% | 95.0% | 100.0% | 1.60 | 2.07 |
-| cl-l2, passthrough, trim off | trim | 70879 | 100.0% | 100.0% | 97.0% | 100.0% | 3.77 | 4.22 |
-| phash, passthrough, trim off | trim | 70879 | 100.0% | 100.0% | 94.0% | 100.0% | 1.13 | 1.57 |
-| phash, passthrough, trim hashTrim | trim | 70879 | 100.0% | 100.0% | 93.0% | 100.0% | 1.15 | 1.85 |
-| dhash, passthrough, trim off | trim | 70879 | 100.0% | 100.0% | 96.0% | 100.0% | 1.25 | 1.74 |
-| dhash, passthrough, trim hashTrim | trim | 70879 | 100.0% | 100.0% | 96.0% | 100.0% | 1.28 | 2.11 |
-| phash+dhash, passthrough, trim off | trim | 70879 | 100.0% | 100.0% | 97.0% | 100.0% | 1.61 | 2.21 |
-| phash+dhash, passthrough, trim hashTrim | trim | 70879 | 100.0% | 100.0% | 97.0% | 100.0% | 1.62 | 2.49 |
+| config                                  | axis       | rows  | top-1 anime | top-1 episode | top-1 ±5 s | recall@10 | p50 ms | p95 ms |
+| --------------------------------------- | ---------- | ----- | ----------- | ------------- | ---------- | --------- | ------ | ------ |
+| cl-l2, passthrough, trim cut            | baseline   | 70879 | 99.0%       | 99.0%         | 95.0%      | 100.0%    | 4.01   | 4.92   |
+| cl-l2, 1 fps, trim cut                  | fps        | 6336  | 98.0%       | 98.0%         | 94.0%      | 99.0%     | 0.78   | 1.12   |
+| cl-l2, 3 fps, trim cut                  | fps        | 15664 | 99.0%       | 99.0%         | 95.0%      | 100.0%    | 1.26   | 1.61   |
+| cl-mpeg7, passthrough, trim cut         | descriptor | 70879 | 100.0%      | 100.0%        | 97.0%      | 100.0%    | 6.16   | 7.04   |
+| phash, passthrough, trim cut            | descriptor | 70879 | 98.0%       | 98.0%         | 93.0%      | 100.0%    | 1.14   | 1.72   |
+| dhash, passthrough, trim cut            | descriptor | 70879 | 99.0%       | 99.0%         | 93.0%      | 100.0%    | 1.27   | 2.01   |
+| phash+dhash, passthrough, trim cut      | descriptor | 70879 | 100.0%      | 100.0%        | 95.0%      | 100.0%    | 1.60   | 2.07   |
+| cl-l2, passthrough, trim off            | trim       | 70879 | 100.0%      | 100.0%        | 97.0%      | 100.0%    | 3.77   | 4.22   |
+| phash, passthrough, trim off            | trim       | 70879 | 100.0%      | 100.0%        | 94.0%      | 100.0%    | 1.13   | 1.57   |
+| phash, passthrough, trim hashTrim       | trim       | 70879 | 100.0%      | 100.0%        | 93.0%      | 100.0%    | 1.15   | 1.85   |
+| dhash, passthrough, trim off            | trim       | 70879 | 100.0%      | 100.0%        | 96.0%      | 100.0%    | 1.25   | 1.74   |
+| dhash, passthrough, trim hashTrim       | trim       | 70879 | 100.0%      | 100.0%        | 96.0%      | 100.0%    | 1.28   | 2.11   |
+| phash+dhash, passthrough, trim off      | trim       | 70879 | 100.0%      | 100.0%        | 97.0%      | 100.0%    | 1.61   | 2.21   |
+| phash+dhash, passthrough, trim hashTrim | trim       | 70879 | 100.0%      | 100.0%        | 97.0%      | 100.0%    | 1.62   | 2.49   |
 
 ### In-pass vs secondary-provider positives
 
-| config | in-pass n | in-pass anime | in-pass ±5 s | secondary n | secondary anime | secondary ±5 s |
-|---|---|---|---|---|---|---|
-| cl-l2, passthrough, trim cut | 50 | 100.0% | 96.0% | 50 | 98.0% | 94.0% |
-| cl-l2, 1 fps, trim cut | 50 | 98.0% | 94.0% | 50 | 98.0% | 94.0% |
-| cl-l2, 3 fps, trim cut | 50 | 100.0% | 96.0% | 50 | 98.0% | 94.0% |
-| cl-mpeg7, passthrough, trim cut | 50 | 100.0% | 96.0% | 50 | 100.0% | 98.0% |
-| phash, passthrough, trim cut | 50 | 98.0% | 92.0% | 50 | 98.0% | 94.0% |
-| dhash, passthrough, trim cut | 50 | 100.0% | 96.0% | 50 | 98.0% | 90.0% |
-| phash+dhash, passthrough, trim cut | 50 | 100.0% | 96.0% | 50 | 100.0% | 94.0% |
-| cl-l2, passthrough, trim off | 50 | 100.0% | 96.0% | 50 | 100.0% | 98.0% |
-| phash, passthrough, trim off | 50 | 100.0% | 94.0% | 50 | 100.0% | 94.0% |
-| phash, passthrough, trim hashTrim | 50 | 100.0% | 92.0% | 50 | 100.0% | 94.0% |
-| dhash, passthrough, trim off | 50 | 100.0% | 98.0% | 50 | 100.0% | 94.0% |
-| dhash, passthrough, trim hashTrim | 50 | 100.0% | 96.0% | 50 | 100.0% | 96.0% |
-| phash+dhash, passthrough, trim off | 50 | 100.0% | 98.0% | 50 | 100.0% | 96.0% |
-| phash+dhash, passthrough, trim hashTrim | 50 | 100.0% | 96.0% | 50 | 100.0% | 98.0% |
+| config                                  | in-pass n | in-pass anime | in-pass ±5 s | secondary n | secondary anime | secondary ±5 s |
+| --------------------------------------- | --------- | ------------- | ------------ | ----------- | --------------- | -------------- |
+| cl-l2, passthrough, trim cut            | 50        | 100.0%        | 96.0%        | 50          | 98.0%           | 94.0%          |
+| cl-l2, 1 fps, trim cut                  | 50        | 98.0%         | 94.0%        | 50          | 98.0%           | 94.0%          |
+| cl-l2, 3 fps, trim cut                  | 50        | 100.0%        | 96.0%        | 50          | 98.0%           | 94.0%          |
+| cl-mpeg7, passthrough, trim cut         | 50        | 100.0%        | 96.0%        | 50          | 100.0%          | 98.0%          |
+| phash, passthrough, trim cut            | 50        | 98.0%         | 92.0%        | 50          | 98.0%           | 94.0%          |
+| dhash, passthrough, trim cut            | 50        | 100.0%        | 96.0%        | 50          | 98.0%           | 90.0%          |
+| phash+dhash, passthrough, trim cut      | 50        | 100.0%        | 96.0%        | 50          | 100.0%          | 94.0%          |
+| cl-l2, passthrough, trim off            | 50        | 100.0%        | 96.0%        | 50          | 100.0%          | 98.0%          |
+| phash, passthrough, trim off            | 50        | 100.0%        | 94.0%        | 50          | 100.0%          | 94.0%          |
+| phash, passthrough, trim hashTrim       | 50        | 100.0%        | 92.0%        | 50          | 100.0%          | 94.0%          |
+| dhash, passthrough, trim off            | 50        | 100.0%        | 98.0%        | 50          | 100.0%          | 94.0%          |
+| dhash, passthrough, trim hashTrim       | 50        | 100.0%        | 96.0%        | 50          | 100.0%          | 96.0%          |
+| phash+dhash, passthrough, trim off      | 50        | 100.0%        | 98.0%        | 50          | 100.0%          | 96.0%          |
+| phash+dhash, passthrough, trim hashTrim | 50        | 100.0%        | 96.0%        | 50          | 100.0%          | 98.0%          |
 
 ## Thresholds and false positives (20 negatives)
 
-| config | negatives | lowest negative top-1 | 0-FP threshold (distance <=) | coverage at 0 FP | precision at 0 FP |
-|---|---|---|---|---|---|
-| cl-l2, passthrough, trim cut | 20 | 4.47 | 4.00 | 97.0% | 100.0% |
-| cl-mpeg7, passthrough, trim cut | 20 | 8.30 | 7.40 | 95.0% | 100.0% |
-| phash, passthrough, trim cut | 20 | 10.00 | 8.00 | 97.0% | 100.0% |
-| dhash, passthrough, trim cut | 20 | 8.00 | 5.00 | 95.0% | 100.0% |
-| phash+dhash, passthrough, trim cut | 20 | 25.00 | 22.00 | 99.0% | 100.0% |
-| cl-l2, passthrough, trim off | 20 | 4.47 | 4.00 | 100.0% | 100.0% |
-| phash, passthrough, trim off | 20 | 10.00 | 6.00 | 100.0% | 100.0% |
-| phash, passthrough, trim hashTrim | 20 | 10.00 | 6.00 | 100.0% | 100.0% |
-| dhash, passthrough, trim off | 20 | 8.00 | 4.00 | 100.0% | 100.0% |
-| dhash, passthrough, trim hashTrim | 20 | 8.00 | 5.00 | 100.0% | 100.0% |
-| phash+dhash, passthrough, trim off | 20 | 25.00 | 8.00 | 100.0% | 100.0% |
-| phash+dhash, passthrough, trim hashTrim | 20 | 25.00 | 9.00 | 100.0% | 100.0% |
+| config                                  | negatives | lowest negative top-1 | 0-FP threshold (distance <=) | coverage at 0 FP | precision at 0 FP |
+| --------------------------------------- | --------- | --------------------- | ---------------------------- | ---------------- | ----------------- |
+| cl-l2, passthrough, trim cut            | 20        | 4.47                  | 4.00                         | 97.0%            | 100.0%            |
+| cl-mpeg7, passthrough, trim cut         | 20        | 8.30                  | 7.40                         | 95.0%            | 100.0%            |
+| phash, passthrough, trim cut            | 20        | 10.00                 | 8.00                         | 97.0%            | 100.0%            |
+| dhash, passthrough, trim cut            | 20        | 8.00                  | 5.00                         | 95.0%            | 100.0%            |
+| phash+dhash, passthrough, trim cut      | 20        | 25.00                 | 22.00                        | 99.0%            | 100.0%            |
+| cl-l2, passthrough, trim off            | 20        | 4.47                  | 4.00                         | 100.0%           | 100.0%            |
+| phash, passthrough, trim off            | 20        | 10.00                 | 6.00                         | 100.0%           | 100.0%            |
+| phash, passthrough, trim hashTrim       | 20        | 10.00                 | 6.00                         | 100.0%           | 100.0%            |
+| dhash, passthrough, trim off            | 20        | 8.00                  | 4.00                         | 100.0%           | 100.0%            |
+| dhash, passthrough, trim hashTrim       | 20        | 8.00                  | 5.00                         | 100.0%           | 100.0%            |
+| phash+dhash, passthrough, trim off      | 20        | 25.00                 | 8.00                         | 100.0%           | 100.0%            |
+| phash+dhash, passthrough, trim hashTrim | 20        | 25.00                 | 9.00                         | 100.0%           | 100.0%            |
 
 Baseline sweep (cl-l2; trace.moe similarity = (255 - distance) / 255):
 
-| threshold | accepted | correct | coverage | precision | FP | FP rate |
-|---|---|---|---|---|---|---|
-| 0.00 | 14 | 14 | 14.0% | 100.0% | 0 | 0.0% |
-| 2.24 | 73 | 73 | 73.0% | 100.0% | 0 | 0.0% |
-| 3.00 | 89 | 89 | 89.0% | 100.0% | 0 | 0.0% |
-| 4.00 | 97 | 97 | 97.0% | 100.0% | 0 | 0.0% |
-| 8.31 | 99 | 99 | 99.0% | 100.0% | 3 | 15.0% |
-| 10.72 | 99 | 99 | 99.0% | 100.0% | 7 | 35.0% |
-| 15.49 | 100 | 99 | 99.0% | 99.0% | 11 | 55.0% |
-| 17.09 | 100 | 99 | 99.0% | 99.0% | 15 | 75.0% |
-| 19.85 | 100 | 99 | 99.0% | 99.0% | 20 | 100.0% |
+| threshold | accepted | correct | coverage | precision | FP  | FP rate |
+| --------- | -------- | ------- | -------- | --------- | --- | ------- |
+| 0.00      | 14       | 14      | 14.0%    | 100.0%    | 0   | 0.0%    |
+| 2.24      | 73       | 73      | 73.0%    | 100.0%    | 0   | 0.0%    |
+| 3.00      | 89       | 89      | 89.0%    | 100.0%    | 0   | 0.0%    |
+| 4.00      | 97       | 97      | 97.0%    | 100.0%    | 0   | 0.0%    |
+| 8.31      | 99       | 99      | 99.0%    | 100.0%    | 3   | 15.0%   |
+| 10.72     | 99       | 99      | 99.0%    | 100.0%    | 7   | 35.0%   |
+| 15.49     | 100      | 99      | 99.0%    | 99.0%     | 11  | 55.0%   |
+| 17.09     | 100      | 99      | 99.0%    | 99.0%     | 15  | 75.0%   |
+| 19.85     | 100      | 99      | 99.0%    | 99.0%     | 20  | 100.0%  |
 
 ## Storage, latency and extrapolation (ESTIMATES)
 
@@ -114,22 +114,22 @@ episodes x 24 min and the same dedup rate as the pilot windows. Scan ms is the J
 nanoseconds-per-row times that row count, single thread: an order of magnitude only,
 not a Postgres measurement.
 
-| config | rows | bytes | rows / s video | est. rows (500 x 24 eps) | est. size | ns / row | est. scan ms |
-|---|---|---|---|---|---|---|---|
-| cl-l2, passthrough, trim cut | 70879 | 2.62 MB | 10.20 | 1.76e+8 | 6.52 GB | 57 | 9963 |
-| cl-l2, 1 fps, trim cut | 6336 | 0.23 MB | 0.91 | 1.58e+7 | 0.58 GB | 123 | 1942 |
-| cl-l2, 3 fps, trim cut | 15664 | 0.58 MB | 2.25 | 3.89e+7 | 1.44 GB | 81 | 3143 |
-| cl-mpeg7, passthrough, trim cut | 70879 | 2.62 MB | 10.20 | 1.76e+8 | 6.52 GB | 87 | 15316 |
-| phash, passthrough, trim cut | 70879 | 0.85 MB | 10.20 | 1.76e+8 | 2.11 GB | 16 | 2844 |
-| dhash, passthrough, trim cut | 70879 | 0.85 MB | 10.20 | 1.76e+8 | 2.11 GB | 18 | 3146 |
-| phash+dhash, passthrough, trim cut | 70879 | 1.42 MB | 10.20 | 1.76e+8 | 3.52 GB | 23 | 3981 |
-| cl-l2, passthrough, trim off | 70879 | 2.62 MB | 10.20 | 1.76e+8 | 6.52 GB | 53 | 9386 |
-| phash, passthrough, trim off | 70879 | 0.85 MB | 10.20 | 1.76e+8 | 2.11 GB | 16 | 2819 |
-| phash, passthrough, trim hashTrim | 70879 | 0.85 MB | 10.20 | 1.76e+8 | 2.11 GB | 16 | 2865 |
-| dhash, passthrough, trim off | 70879 | 0.85 MB | 10.20 | 1.76e+8 | 2.11 GB | 18 | 3104 |
-| dhash, passthrough, trim hashTrim | 70879 | 0.85 MB | 10.20 | 1.76e+8 | 2.11 GB | 18 | 3171 |
-| phash+dhash, passthrough, trim off | 70879 | 1.42 MB | 10.20 | 1.76e+8 | 3.52 GB | 23 | 3998 |
-| phash+dhash, passthrough, trim hashTrim | 70879 | 1.42 MB | 10.20 | 1.76e+8 | 3.52 GB | 23 | 4033 |
+| config                                  | rows  | bytes   | rows / s video | est. rows (500 x 24 eps) | est. size | ns / row | est. scan ms |
+| --------------------------------------- | ----- | ------- | -------------- | ------------------------ | --------- | -------- | ------------ |
+| cl-l2, passthrough, trim cut            | 70879 | 2.62 MB | 10.20          | 1.76e+8                  | 6.52 GB   | 57       | 9963         |
+| cl-l2, 1 fps, trim cut                  | 6336  | 0.23 MB | 0.91           | 1.58e+7                  | 0.58 GB   | 123      | 1942         |
+| cl-l2, 3 fps, trim cut                  | 15664 | 0.58 MB | 2.25           | 3.89e+7                  | 1.44 GB   | 81       | 3143         |
+| cl-mpeg7, passthrough, trim cut         | 70879 | 2.62 MB | 10.20          | 1.76e+8                  | 6.52 GB   | 87       | 15316        |
+| phash, passthrough, trim cut            | 70879 | 0.85 MB | 10.20          | 1.76e+8                  | 2.11 GB   | 16       | 2844         |
+| dhash, passthrough, trim cut            | 70879 | 0.85 MB | 10.20          | 1.76e+8                  | 2.11 GB   | 18       | 3146         |
+| phash+dhash, passthrough, trim cut      | 70879 | 1.42 MB | 10.20          | 1.76e+8                  | 3.52 GB   | 23       | 3981         |
+| cl-l2, passthrough, trim off            | 70879 | 2.62 MB | 10.20          | 1.76e+8                  | 6.52 GB   | 53       | 9386         |
+| phash, passthrough, trim off            | 70879 | 0.85 MB | 10.20          | 1.76e+8                  | 2.11 GB   | 16       | 2819         |
+| phash, passthrough, trim hashTrim       | 70879 | 0.85 MB | 10.20          | 1.76e+8                  | 2.11 GB   | 16       | 2865         |
+| dhash, passthrough, trim off            | 70879 | 0.85 MB | 10.20          | 1.76e+8                  | 2.11 GB   | 18       | 3104         |
+| dhash, passthrough, trim hashTrim       | 70879 | 0.85 MB | 10.20          | 1.76e+8                  | 2.11 GB   | 18       | 3171         |
+| phash+dhash, passthrough, trim off      | 70879 | 1.42 MB | 10.20          | 1.76e+8                  | 3.52 GB   | 23       | 3998         |
+| phash+dhash, passthrough, trim hashTrim | 70879 | 1.42 MB | 10.20          | 1.76e+8                  | 3.52 GB   | 23       | 4033         |
 
 ## Findings
 
@@ -143,7 +143,7 @@ not a Postgres measurement.
 - phash: top-1 anime 98.0%, 0-FP coverage 97.0%.
 - dhash: top-1 anime 98.0%, 0-FP coverage 95.0%.
 - phash+dhash: top-1 anime 100.0%, 0-FP coverage 99.0%.
-- Sample: 100 positives, 20 negatives. 
+- Sample: 100 positives, 20 negatives.
 
 ## Recommendation for the Postgres storage choice
 
@@ -162,7 +162,6 @@ Recommendation on these numbers: **pHash/dHash Hamming via `bit_count`** (phash+
 
 This is an estimate from a 116-minute sample, not a Postgres benchmark: before
 committing to a schema, measure the chosen option on a table of the extrapolated size.
-
 
 Top-1 anime of the baseline: 99.0% (n = 100). Small
 samples: treat differences under a few points as noise.

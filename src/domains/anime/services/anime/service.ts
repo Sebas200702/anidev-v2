@@ -3,8 +3,6 @@
  *
  * @module domains/anime/services/anime/service
  */
-import { cacheGet, cacheSet, withStaleCache } from '@lib/cache'
-import { CacheTtl } from '@lib/cache/config'
 import type { StaleResult } from '@lib/cache/cache-store-types'
 import { animeDetailsCache } from '@anime/cache/anime'
 import { animeNotFound } from '@anime/errors'
@@ -46,35 +44,26 @@ export const animeService = {
    * ```
    */
   async getAnimeDetails(malId: number): Promise<StaleResult<AnimeDetails>> {
-    return withStaleCache({
-      key: animeDetailsCache.key(malId),
-      staleKey: `${animeDetailsCache.key(malId)}:stale`,
-      getCache: () => animeDetailsCache.get(malId),
-      getStaleCache: (key) => cacheGet<AnimeDetails>(key),
-      setCache: (_, value) => animeDetailsCache.set(malId, value),
-      setStaleCache: (key, value) =>
-        cacheSet(key, value, { ttlSeconds: CacheTtl.Stale }),
-      compute: async () => {
-        const anime = await animeRepository.getAnimeByMalId(malId)
-        if (!anime) {
-          throw animeNotFound(malId)
-        }
+    return animeDetailsCache.wrapStale(malId, async () => {
+      const anime = await animeRepository.getAnimeByMalId(malId)
+      if (!anime) {
+        throw animeNotFound(malId)
+      }
 
-        const [media, genres, themes, demographics] = await Promise.all([
-          getAnimeMedia(malId),
-          animeTaxonomyRepository.getGenresByAnimeId(malId),
-          animeTaxonomyRepository.getThemesByAnimeId(malId),
-          animeTaxonomyRepository.getDemographicsByAnimeId(malId),
-        ])
+      const [media, genres, themes, demographics] = await Promise.all([
+        getAnimeMedia(malId),
+        animeTaxonomyRepository.getGenresByAnimeId(malId),
+        animeTaxonomyRepository.getThemesByAnimeId(malId),
+        animeTaxonomyRepository.getDemographicsByAnimeId(malId),
+      ])
 
-        return mapAnimeDetails({
-          anime,
-          media,
-          genres,
-          themes,
-          demographics,
-        })
-      },
+      return mapAnimeDetails({
+        anime,
+        media,
+        genres,
+        themes,
+        demographics,
+      })
     })
   },
 }

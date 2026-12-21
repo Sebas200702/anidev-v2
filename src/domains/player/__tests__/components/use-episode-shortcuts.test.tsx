@@ -7,7 +7,7 @@
  */
 import { useEpisodeShortcuts } from '@player/components/MediaShell/use-episode-shortcuts'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { renderHook } from '../helpers/render-hook'
+import { renderHook } from '@player/__tests__/helpers/render-hook'
 
 const m = vi.hoisted(() => ({
   resolveShortcut: vi.fn(),

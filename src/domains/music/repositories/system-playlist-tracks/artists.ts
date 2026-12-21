@@ -10,7 +10,7 @@ import { artist } from '@db/schemas/artist'
 import { music } from '@db/schemas/music'
 import { musicArtist } from '@db/schemas/music-relations'
 import { and, asc, countDistinct, desc, eq, sql } from 'drizzle-orm'
-import { dbError } from '@shared/errors/db-errors'
+import { wrapDb } from '@shared/errors/db-errors'
 import { byAnimeScore, trackIds } from './order'
 import { publicTrackFilter } from './playable'
 import type { TrackGroup } from './types'
@@ -20,7 +20,7 @@ export const findTopArtists = async (
   limit: number,
   minTracks: number
 ): Promise<TrackGroup[]> => {
-  try {
+  return wrapDb('[FIND_TOP_ARTISTS]', { limit, minTracks }, async () => {
     return await db
       .select({
         id: artist.id,
@@ -35,9 +35,7 @@ export const findTopArtists = async (
       .having(sql`count(distinct ${music.id}) >= ${minTracks}`)
       .orderBy(desc(countDistinct(music.id)), asc(artist.id))
       .limit(limit)
-  } catch (error) {
-    throw dbError('[FIND_TOP_ARTISTS]', { limit, minTracks }, error)
-  }
+  })
 }
 
 /** Artist tracks, best-scored anime first. */
@@ -45,7 +43,7 @@ export const findTracksByArtist = async (
   artistId: number,
   limit: number
 ): Promise<number[]> => {
-  try {
+  return wrapDb('[FIND_TRACKS_BY_ARTIST]', { artistId }, async () => {
     const rows = await db
       .select({ id: music.id })
       .from(musicArtist)
@@ -57,7 +55,5 @@ export const findTracksByArtist = async (
       .orderBy(...byAnimeScore())
       .limit(limit)
     return trackIds(rows)
-  } catch (error) {
-    throw dbError('[FIND_TRACKS_BY_ARTIST]', { artistId }, error)
-  }
+  })
 }

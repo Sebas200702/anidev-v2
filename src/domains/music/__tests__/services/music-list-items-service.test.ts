@@ -4,57 +4,33 @@
  * @module domains/music/__tests__/services/music-list-items-service
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { musicRepos } from '@music/__tests__/helpers/music-list-service-env'
 
-vi.mock('@config/env', () => ({
-  env: {
-    NODE_ENV: 'test',
-    LOG_LEVEL: 'silent',
-    APP_BASE_URL: 'http://localhost',
-  },
-}))
-vi.mock('@lib/cache', () =>
-  import('@shared/__tests__/helpers/cache-mock').then((m) =>
-    m.staleCacheModule()
-  )
+await vi.hoisted(
+  () => import('@music/__tests__/helpers/music-list-service-env')
 )
-vi.mock('@lib/cache/config', () => ({
-  CacheTtl: { Stale: 1, Medium: 2, Long: 3 },
-}))
-vi.mock('@music/cache/music-list', () => ({
-  musicListCache: { key: () => 'k', get: vi.fn(), set: vi.fn() },
-}))
-vi.mock('@music/mappers/music-filters', () => ({
-  mapMusicListFilters: (p: unknown) => p,
-}))
-
-const { getMusicList, getMusicListCount } = vi.hoisted(() => ({
-  getMusicList: vi.fn(),
-  getMusicListCount: vi.fn(),
-}))
-vi.mock('@music/repositories/music-list', () => ({
-  musicListRepository: { getMusicList, getMusicListCount },
-}))
-vi.mock('@music/repositories/music-relation', () => ({
-  musicRelationRepository: { findArtistsByMusicIds: vi.fn(async () => []) },
-}))
-vi.mock('@music/repositories/music-stream', () => ({
-  musicStreamRepository: { findStreamsByMusicIds: vi.fn(async () => []) },
-}))
-vi.mock('@music/repositories/anime-music', () => ({
-  animeMusicRepository: { findFirstAnimeByMusicIds: vi.fn(async () => []) },
-}))
+const {
+  getMusicList,
+  getMusicListCount,
+  findArtistsByMusicIds,
+  findStreamsByMusicIds,
+  findFirstAnimeByMusicIds,
+} = musicRepos
 vi.mock('@music/mappers/music-card', () => ({
   mapMusicListToCards: ({ musicList }: { musicList: unknown[] }) =>
     musicList.map((m) => ({ card: m })),
 }))
 
-import * as cacheModule from '@lib/cache'
-import { asStaleCacheMock } from '@shared/__tests__/helpers/cache-mock'
+import { cacheSet } from '@lib/cache/cache-primitives'
+import { CacheTtl } from '@lib/cache/config'
 import { musicListService } from '@music/services/music-list'
 
 describe('musicListService.getMusicListItems', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    findArtistsByMusicIds.mockResolvedValue([])
+    findStreamsByMusicIds.mockResolvedValue([])
+    findFirstAnimeByMusicIds.mockResolvedValue([])
     getMusicList.mockResolvedValue([{ id: 1 }, { id: 2 }])
     getMusicListCount.mockResolvedValue(2)
   })
@@ -90,19 +66,20 @@ describe('musicListService.getMusicListItems', () => {
   it('uses its own cache key namespace', async () => {
     await musicListService.getMusicListItems({ page: 1, limit: 10 })
 
-    const { key, staleKey } =
-      asStaleCacheMock(cacheModule).withStaleCache.mock.calls[0][0]
-    expect(key).toBe('k:items')
-    expect(staleKey).toBe('k:items:stale')
+    const keys = vi.mocked(cacheSet).mock.calls.map(([key]) => key)
+    expect(keys).toEqual([
+      expect.stringMatching(/^music:list:v\d+:.*:items$/),
+      expect.stringMatching(/^music:list:v\d+:.*:items:stale$/),
+    ])
   })
 
   it('keeps shelf pools for CacheTtl.Long (cold theme misses)', async () => {
     await musicListService.getMusicListItems({ page: 1, limit: 10 })
 
-    expect(asStaleCacheMock(cacheModule).cacheSet).toHaveBeenCalledWith(
-      'k:items',
+    expect(cacheSet).toHaveBeenCalledWith(
+      expect.stringMatching(/:items$/),
       expect.anything(),
-      { ttlSeconds: 3 }
+      { ttlSeconds: CacheTtl.Long }
     )
   })
 })

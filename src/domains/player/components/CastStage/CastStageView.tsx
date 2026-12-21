@@ -28,7 +28,7 @@ export function CastStageView({ label, onStop }: Readonly<CastStageViewProps>) {
           strokeWidth={1.75}
           className="text-editorial-ink size-14 group-data-[mode=mini]/layer:size-7"
         />
-        <output className="block font-label text-lg tracking-[0.12em] text-neutral-50 uppercase group-data-[mode=mini]/layer:text-[11px]">
+        <output className="block font-label text-lg tracking-[0.12em] text-neutral-50 uppercase group-data-[mode=mini]/layer:text-11">
           {label}
         </output>
         <p className="text-sm text-neutral-300 group-data-[mode=mini]/layer:hidden">
@@ -38,7 +38,7 @@ export function CastStageView({ label, onStop }: Readonly<CastStageViewProps>) {
         <button
           type="button"
           onClick={onStop}
-          className="font-label focus-visible:outline-focus rounded-editorial inline-flex h-9 cursor-pointer items-center gap-2 border-2 border-neutral-500 px-3 text-[11px] tracking-[0.16em] text-neutral-50 uppercase transition-colors hover:border-neutral-50 focus-visible:outline-2 focus-visible:outline-offset-2 group-data-[mode=mini]/layer:hidden"
+          className="font-label focus-visible:outline-focus rounded-editorial inline-flex h-9 cursor-pointer items-center gap-2 border-2 border-neutral-500 px-3 text-11 tracking-[0.16em] text-neutral-50 uppercase transition-colors hover:border-neutral-50 focus-visible:outline-2 focus-visible:outline-offset-2 group-data-[mode=mini]/layer:hidden"
         >
           <IconX aria-hidden="true" className="size-4" strokeWidth={1.75} />
           Stop casting

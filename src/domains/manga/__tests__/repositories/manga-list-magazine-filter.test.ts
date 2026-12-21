@@ -4,6 +4,7 @@
  * @module domains/manga/__tests__/repositories/manga-list-magazine-filter
  */
 import { describe, expect, it, vi } from 'vitest'
+import type { MangaFilters } from '@manga/types'
 
 vi.mock('@config/env', () => ({
   env: { DATABASE_URL: 'postgres://test:test@localhost:5432/test' },
@@ -17,7 +18,7 @@ const { buildMangaListConditions } = await import(
 )
 
 const toSql = (filters: Record<string, unknown>) => {
-  const conditions = buildMangaListConditions(filters as any)
+  const conditions = buildMangaListConditions(filters as MangaFilters)
   return db
     .select()
     .from(manga)

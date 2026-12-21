@@ -16,7 +16,7 @@ export interface MetaLineProps {
 
 export function MetaLine({ item, summary }: Readonly<MetaLineProps>) {
   return (
-    <p className="font-label flex justify-between gap-6 text-xs tracking-[0.2em] whitespace-nowrap uppercase max-sm:text-[10px] max-sm:tracking-[0.14em]">
+    <p className="font-label flex justify-between gap-6 text-xs tracking-[0.2em] whitespace-nowrap uppercase max-sm:text-10 max-sm:tracking-[0.14em]">
       <span className="truncate text-neutral-50">{item}</span>
       {summary ? (
         <span data-detail className="truncate text-neutral-400">

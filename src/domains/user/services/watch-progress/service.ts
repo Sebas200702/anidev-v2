@@ -9,14 +9,11 @@ import {
   mapWatchProgressEntry,
 } from '@user/mappers/watch-progress'
 import { referencedEpisodeNotFound } from '@user/errors'
-import type { WatchProgressEntry } from '@user/schemas/watch-progress-schema'
+import type { WatchProgressRequest } from '@user/schemas/watch-progress-schema'
+import { computeCompleted } from './completion'
+import { moveInList } from './move-in-list'
 
-const completionThreshold = 0.9
-
-const computeCompleted = (entry: WatchProgressEntry): boolean => {
-  if (!entry.durationSeconds || entry.durationSeconds <= 0) return false
-  return entry.progressSeconds / entry.durationSeconds >= completionThreshold
-}
+type WatchProgressEntry = WatchProgressRequest
 
 export const watchProgressService = {
   async list(userId: string, animeId?: number) {
@@ -50,11 +47,18 @@ export const watchProgressService = {
     if (episodeNumber === undefined)
       throw referencedEpisodeNotFound(entry.animeId, entry.episodeId)
 
+    const { moveInList: move, completionThreshold, ...saved } = entry
+    const completed = computeCompleted(saved, completionThreshold)
     const row = await watchProgressRepository.upsertWatchProgress(
       userId,
-      { ...entry, episodeNumber: entry.episodeNumber ?? episodeNumber },
-      computeCompleted(entry)
+      { ...saved, episodeNumber: saved.episodeNumber ?? episodeNumber },
+      completed
     )
+    if (move && completed)
+      await moveInList(userId, saved.animeId, episodeNumber)
     return mapWatchProgressEntry(row)
   },
+  /** Forgets where the user left every episode. */
+  clear: (userId: string): Promise<number> =>
+    watchProgressRepository.clearWatchProgress(userId),
 }

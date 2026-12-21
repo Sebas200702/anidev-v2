@@ -4,10 +4,10 @@
  * @module domains/player/__tests__/cast/google-cast
  */
 import { createGoogleCastBackend } from '@player/cast/backends/google-cast'
-import type { CastGlobals } from '@player/cast/backends/sdk-types'
 import type { BackendHooks } from '@player/cast/types'
 import type { CastTarget } from '@player/types'
 import { describe, expect, it, vi } from 'vitest'
+import { fakeSdk } from './google-sdk'
 
 const hooks = (): BackendHooks => ({
   onAvailability: vi.fn(),
@@ -25,93 +25,6 @@ const target: CastTarget = {
   position: 30,
 }
 
-/** A constructor that always yields `instance`. */
-const constructing = (instance: object) =>
-  vi.fn(function constructInstance() {
-    return instance
-  })
-
-const fakeSdk = (requestResult: string | undefined = undefined) => {
-  const loadMedia = vi.fn().mockResolvedValue(undefined)
-  const endSession = vi.fn()
-  const session = {
-    getCastDevice: () => ({ friendlyName: 'Living room' }),
-    loadMedia,
-    endSession,
-  }
-  const stateListeners: Array<(e: { castState?: string }) => void> = []
-  const player = {
-    currentTime: 0,
-    duration: 1400,
-    isPaused: false,
-    playerState: 'PLAYING' as string | null,
-    volumeLevel: 1,
-  }
-  const changeListeners: Array<() => void> = []
-  const controller = {
-    addEventListener: (_t: string, l: () => void) => changeListeners.push(l),
-    removeEventListener: vi.fn(),
-    playOrPause: vi.fn(),
-    seek: vi.fn(),
-    setVolumeLevel: vi.fn(),
-  }
-  const context = {
-    setOptions: vi.fn(),
-    getCurrentSession: () => session,
-    requestSession: vi.fn().mockResolvedValue(requestResult),
-    addEventListener: (_t: string, l: (e: { castState?: string }) => void) =>
-      stateListeners.push(l),
-    removeEventListener: vi.fn(),
-  }
-  class Plain {}
-  const globals = {
-    cast: {
-      framework: {
-        CastContext: { getInstance: () => context },
-        RemotePlayer: constructing(player),
-        RemotePlayerController: constructing(controller),
-        CastContextEventType: { CAST_STATE_CHANGED: 'caststate' },
-        CastState: {
-          NO_DEVICES_AVAILABLE: 'NO_DEVICES_AVAILABLE',
-          NOT_CONNECTED: 'NOT_CONNECTED',
-        },
-        RemotePlayerEventType: { ANY_CHANGE: 'anyChanged' },
-      },
-    },
-    chrome: {
-      cast: {
-        AutoJoinPolicy: { ORIGIN_SCOPED: 'origin_scoped' },
-        Image: class {
-          constructor(readonly url: string) {}
-        },
-        media: {
-          StreamType: { BUFFERED: 'BUFFERED' },
-          GenericMediaMetadata: Plain,
-          MediaInfo: class {
-            constructor(
-              readonly contentId: string,
-              readonly contentType: string
-            ) {}
-          },
-          LoadRequest: class {
-            constructor(readonly media: unknown) {}
-          },
-        },
-      },
-    },
-  } as unknown as CastGlobals
-  return {
-    globals,
-    context,
-    controller,
-    player,
-    loadMedia,
-    endSession,
-    changeListeners,
-    stateListeners,
-  }
-}
-
 const backendOf = (sdk: ReturnType<typeof fakeSdk>, isSupported = true) =>
   createGoogleCastBackend({
     loadSdk: async () => sdk.globals,
@@ -123,17 +36,19 @@ describe('Google Cast backend', () => {
   it('loads nothing while watching: availability is unknown on Chromium, none elsewhere', () => {
     const loadSdk = vi.fn()
     const h = hooks()
-    createGoogleCastBackend({ loadSdk, isSupported: () => true }).watch(
-      target,
-      h
-    )
+    createGoogleCastBackend({
+      loadSdk,
+      isSupported: () => true,
+      origin: () => 'https://anidev.app',
+    }).watch(target, h)
     expect(h.onAvailability).toHaveBeenCalledWith('unknown')
     expect(loadSdk).not.toHaveBeenCalled()
     const other = hooks()
-    createGoogleCastBackend({ loadSdk, isSupported: () => false }).watch(
-      target,
-      other
-    )
+    createGoogleCastBackend({
+      loadSdk,
+      isSupported: () => false,
+      origin: () => 'https://anidev.app',
+    }).watch(target, other)
     expect(other.onAvailability).toHaveBeenCalledWith('no')
   })
 
@@ -150,6 +65,8 @@ describe('Google Cast backend', () => {
       media: {
         contentId: string
         contentType: string
+        hlsSegmentFormat?: string
+        hlsVideoSegmentFormat?: string
         metadata: { title: string }
       }
     }
@@ -157,11 +74,24 @@ describe('Google Cast backend', () => {
       'https://anidev.app/api/stream/42/1700/abc'
     )
     expect(request.media.contentType).toBe('application/x-mpegURL')
+    // TS audio renditions would be read as packed AAC otherwise.
+    expect(request.media.hlsSegmentFormat).toBe('ts')
+    expect(request.media.hlsVideoSegmentFormat).toBe('mpeg2_ts')
     expect(request.media.metadata.title).toBe('Episode 2')
     expect(request.currentTime).toBe(30)
     expect(h.onConnecting).toHaveBeenCalled()
     expect(h.onConnected).toHaveBeenCalledWith('Living room')
     expect(control).toBeDefined()
+  })
+
+  it('leaves the HLS segment formats unset for progressive mp4', async () => {
+    const sdk = fakeSdk()
+    await backendOf(sdk).start({ ...target, format: 'mp4' }, hooks())
+    const request = sdk.loadMedia.mock.calls[0]?.[0] as {
+      media: { contentType: string; hlsSegmentFormat?: string }
+    }
+    expect(request.media.contentType).toBe('video/mp4')
+    expect(request.media.hlsSegmentFormat).toBeUndefined()
   })
 
   it('does not connect when the user dismisses the picker', async () => {
@@ -170,6 +100,7 @@ describe('Google Cast backend', () => {
     expect(await backendOf(sdk).start(target, h)).toBeUndefined()
     expect(h.onDisconnected).toHaveBeenCalled()
     expect(h.onConnected).not.toHaveBeenCalled()
+    expect(h.onAvailability).not.toHaveBeenCalledWith('no')
   })
 
   it('reports availability from the device scan', async () => {
@@ -239,11 +170,53 @@ describe('Google Cast control', () => {
       l()
     })
     sdk.player.playerState = 'IDLE'
+    sdk.mediaSession.idleReason = 'FINISHED'
     sdk.changeListeners.forEach((l) => {
       l()
     })
     expect(seen).toEqual(['time', 'status', 'ended'])
     expect(control.getSnapshot().isPlaying).toBe(false)
+  })
+
+  /** Buffers with no known duration, then idles for `reason`. */
+  const idleWhileStarting = async (reason: string) => {
+    const { sdk, control } = await connect()
+    const seen: string[] = []
+    control.subscribe((change) => seen.push(change))
+    const emit = () => {
+      for (const listener of sdk.changeListeners) listener()
+    }
+    sdk.player.duration = 0
+    sdk.player.playerState = 'BUFFERING'
+    emit()
+    sdk.player.playerState = 'IDLE'
+    sdk.mediaSession.idleReason = reason
+    emit()
+    return { sdk, control, seen }
+  }
+
+  it('does not report the end when the receiver idles before knowing the duration', async () => {
+    const { sdk, seen } = await idleWhileStarting('INTERRUPTED')
+    expect(seen).not.toContain('ended')
+    expect(sdk.endSession).not.toHaveBeenCalled()
+  })
+
+  it('flags a failed receiver without ending the session or the episode', async () => {
+    const { sdk, control, seen } = await idleWhileStarting('ERROR')
+    expect(seen).toContain('error')
+    expect(seen).not.toContain('ended')
+    expect(sdk.endSession).not.toHaveBeenCalled()
+    expect(control.getSnapshot().hasFailed).toBe(true)
+    // The target started at 30 s; the failed receiver reports 0.
+    expect(control.getSnapshot().position).toBe(30)
+  })
+
+  it('closes the session when the receiver refuses the media', async () => {
+    const sdk = fakeSdk()
+    sdk.loadMedia.mockResolvedValue('LOAD_FAILED')
+    const h = hooks()
+    await expect(backendOf(sdk).start(target, h)).rejects.toThrow('LOAD_FAILED')
+    expect(sdk.endSession).toHaveBeenCalledWith(true)
   })
 
   it('loads the next media into the same session and ends it on demand', async () => {

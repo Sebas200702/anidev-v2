@@ -3,7 +3,7 @@
  *
  * @module domains/streaming/services/source-health/rank
  */
-import type { SourceFailureCounts } from '../../cache/source-health'
+import type { SourceFailureCounts } from '@streaming/cache/source-health'
 
 interface RankableSource {
   id: string

@@ -5,13 +5,13 @@
  * @remarks Every value is a bound parameter; nothing is interpolated.
  */
 import { DEFAULT_PRODUCER_TITLE_TYPE } from '@producer/constants'
-import { alias, safeMangaSql } from '@people/repositories/shared/sql'
-import { containsLike } from '@shared/utils/string'
+import { alias, safeMangaSql } from '@people/repositories/shared'
+import { searchContainsSql } from '@lib/db/text-rank'
 import { sql, type SQL } from 'drizzle-orm'
 import { magazineActiveSql, magazineWhereSql, searchTermOf } from './filters'
 import { rankedTitlesSql, titleHitsSql } from './rank'
 import { magazineTitlesSql } from './titles'
-import type { MagazineSearchQuery } from './types'
+import type { MagazineSearchQuery } from '@search/types/search-producers-repository-types'
 
 const worksScope = sql`(SELECT producer_id FROM works)`
 
@@ -23,7 +23,7 @@ const namesSql = (where: SQL): SQL => sql`
 
 /** `magazine_titles`, `ranked` and `matched` CTEs of a term search. */
 const matchedCtesSql = (term: string): SQL => {
-  const titleLike = sql`WHERE mt.title ILIKE ${containsLike(term)}`
+  const titleLike = sql`WHERE ${searchContainsSql(sql.raw('mt.title'), term)}`
   return sql`magazine_titles AS (${magazineTitlesSql(titleHitsSql(term))}),
       ranked AS (${rankedTitlesSql(sql.raw('magazine_titles'), term)}),
       matched AS (${namesSql(titleLike)}),`
@@ -31,7 +31,7 @@ const matchedCtesSql = (term: string): SQL => {
 
 /**
  * Producers with ≥ 1 visible (non-adult) `manga_producer` credit whose
- * magazine titles contain the query (`ILIKE`), or every such producer when
+ * magazine titles contain the query (folded `LIKE`), or every such producer when
  * the query is blank (browse).
  *
  * @param query - Search request (term, filters)

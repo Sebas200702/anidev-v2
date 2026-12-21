@@ -8,12 +8,11 @@
  * vocabularies and shared across instances through the cache.
  *
  * **Key:** `search:facet-counts:v1:{anime|manga}` (no user input).
- * **Staleness:** {@link CacheTtl.Long} (24 h; counts shift only on ingest) with
+ * **Staleness:** `CacheTtl.Long` (24 h; counts shift only on ingest) with
  * a 30 d last-known-good copy served if the query fails.
  * Best effort — a failure only hides the counts.
  */
-import { cacheGet, cacheSet, withStaleCache } from '@lib/cache'
-import { CacheTtl } from '@lib/cache/config'
+import { facetCountsCache } from '@search/cache/search-facets'
 import { SEARCH_GENRE_VOCABULARY_TTL_MS } from '@search/constants'
 import {
   searchFacetsRepository,
@@ -21,9 +20,6 @@ import {
 } from '@search/repositories/search-facets'
 import type { SearchType } from '@search/utils/search-url'
 import { logger } from '@utils/logger-util'
-import { CACHE_VERSIONS } from '@lib/cache/versions'
-
-const FACET_COUNTS_KEY = `search:facet-counts:v${CACHE_VERSIONS.searchFacetCounts}`
 
 const memo = new Map<string, { counts: TitleFacetCounts; expiresAt: number }>()
 
@@ -52,18 +48,9 @@ export const countFilterOptions = async (
   const cached = memo.get(type)
   if (cached && cached.expiresAt > Date.now()) return cached.counts
   try {
-    const key = `${FACET_COUNTS_KEY}:${type}`
-    const { value: counts } = await withStaleCache<TitleFacetCounts>({
-      key,
-      staleKey: `${key}:stale`,
-      getCache: () => cacheGet<TitleFacetCounts>(key),
-      getStaleCache: (staleKey) => cacheGet<TitleFacetCounts>(staleKey),
-      setCache: (_, value) =>
-        cacheSet(key, value, { ttlSeconds: CacheTtl.Long }),
-      setStaleCache: (staleKey, value) =>
-        cacheSet(staleKey, value, { ttlSeconds: CacheTtl.Stale }),
-      compute: () => searchFacetsRepository.countTitleFacets(type),
-    })
+    const { value: counts } = await facetCountsCache.wrapStale(type, () =>
+      searchFacetsRepository.countTitleFacets(type)
+    )
     memo.set(type, {
       counts,
       expiresAt: Date.now() + SEARCH_GENRE_VOCABULARY_TTL_MS,

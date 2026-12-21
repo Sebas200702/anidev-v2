@@ -16,6 +16,7 @@ import {
   shouldPrepareGapless,
 } from '@player/utils/gapless'
 import type { MediaEngine, MediaItem } from '@player/types'
+import { canAdvanceByItself } from './auto-advance'
 import type { CoordinatorContext } from './context'
 import { handOver } from './lookahead'
 import { getCrossfadeSeconds, getNextUid } from './preload'
@@ -49,11 +50,13 @@ export const createGapless = (ctx: CoordinatorContext): Gapless => {
     const mine = ctx.abort
     const slot = prepared
     const outgoing = ctx.engine
-    if (!slot || slot.uid !== uid || !mine || !outgoing) return
+    if (slot?.uid !== uid || !mine || !outgoing) return
     const engine = await slot.engine
     if (!engine || prepared !== slot) return
     if (ctx.abort !== mine || ctx.activeUid !== item.uid) return
-    if (ctx.store.getState().playback.status !== 'playing') return
+    const { playback } = ctx.store.getState()
+    // A mode switch pauses the outgoing element: the next timeupdate retries.
+    if (playback.status !== 'playing' || playback.isSwitching) return
     prepared = undefined
     ctx.crossfadeUid = uid
     const started = await ctx.crossfader.start(
@@ -79,7 +82,8 @@ export const createGapless = (ctx: CoordinatorContext): Gapless => {
         upcoming &&
         uid !== ctx.crossfadeUid &&
         playback.status === 'playing' &&
-        item.transition.autoAdvance &&
+        !playback.isSwitching &&
+        canAdvanceByItself(item, prefs) &&
         upcoming.kind === 'music' &&
         item.kind === 'music' &&
         getCrossfadeSeconds(prefs.crossfadeSeconds, item, upcoming) === 0 &&

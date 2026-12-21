@@ -6,8 +6,7 @@
 import http from 'node:http'
 import https from 'node:https'
 import { Readable } from 'node:stream'
-import type { ResolvedAddress } from './connect-order'
-import { rememberFamily } from './connect-order'
+import { type ResolvedAddress, rememberFamily } from './connect-order'
 
 const NULL_BODY_STATUSES = new Set([101, 204, 205, 304])
 

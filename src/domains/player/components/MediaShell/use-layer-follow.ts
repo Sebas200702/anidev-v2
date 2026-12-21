@@ -5,7 +5,7 @@
  * @remarks
  * Configures the shared layer sync with the target for the shown mode, holds
  * the layer while it fades out, and re-syncs on target resize, scroll, window
- * resize and fullscreen changes.
+ * resize, visual viewport changes and fullscreen changes.
  */
 import { useEffect } from 'react'
 import {
@@ -73,7 +73,14 @@ export function useLayerFollow(
     document.addEventListener('scroll', sync, { capture: true, passive: true })
     window.addEventListener('resize', sync)
     document.addEventListener('fullscreenchange', sync)
+    // Mobile browser chrome collapsing and pinch-zoom move the visual
+    // viewport without a window resize or an element scroll.
+    const viewport = window.visualViewport
+    viewport?.addEventListener('resize', sync)
+    viewport?.addEventListener('scroll', sync)
     return () => {
+      viewport?.removeEventListener('resize', sync)
+      viewport?.removeEventListener('scroll', sync)
       document.removeEventListener('fullscreenchange', sync)
       document.removeEventListener('scroll', sync, { capture: true })
       window.removeEventListener('resize', sync)

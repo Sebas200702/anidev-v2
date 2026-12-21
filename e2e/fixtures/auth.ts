@@ -12,6 +12,7 @@
  * This exercises the real session path (middleware → Better Auth → cookie);
  * cookies are never minted by hand.
  */
+import { randomUUID } from 'node:crypto'
 import { test as base, expect, type APIRequestContext } from '@playwright/test'
 
 /** Credentials of the throwaway user created for a test. */
@@ -36,7 +37,7 @@ export const test = base.extend<AuthFixtures>({
     const unique = `${testInfo.workerIndex}-${userCounter}-${Date.now()}`
     await use({
       email: `e2e-${unique}@example.test`,
-      password: 'e2e-password-1234',
+      password: randomUUID(),
       name: `E2E User ${unique}`,
     })
   },

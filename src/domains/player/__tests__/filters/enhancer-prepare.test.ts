@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { DEFAULT_FILTER_SETTINGS } from '@player/filters/constants'
 import { createVideoEnhancer } from '@player/filters/enhancer'
 import type { FilterBackend, FilterSettings, Pass } from '@player/filters/types'
-import { FakeVideoClock } from '../helpers/frame-clock'
+import { FakeVideoClock } from '@player/__tests__/helpers/frame-clock'
 
 const on = (patch: Partial<FilterSettings>): FilterSettings => ({
   ...DEFAULT_FILTER_SETTINGS,

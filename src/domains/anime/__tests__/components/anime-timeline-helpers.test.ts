@@ -45,31 +45,37 @@ const branch = (
 }
 
 describe('getTimelineWindow', () => {
-  it('starts at the current title and takes the next two', () => {
-    const rows = getTimelineWindow(main(5, 2))
-    expect(rows.map((r) => [r.entry.position, r.role])).toEqual([
-      [2, 'current'],
-      [3, 'next'],
-      [4, 'later'],
-    ])
-  })
-
-  it('shifts back when the current title is near the end', () => {
-    const rows = getTimelineWindow(main(5, 5))
-    expect(rows.map((r) => [r.entry.position, r.role])).toEqual([
-      [3, 'previous'],
-      [4, 'previous'],
-      [5, 'current'],
-    ])
-  })
-
-  it('keeps one title after the current when it is second to last', () => {
-    const rows = getTimelineWindow(main(5, 4))
-    expect(rows.map((r) => [r.entry.position, r.role])).toEqual([
-      [3, 'previous'],
-      [4, 'current'],
-      [5, 'next'],
-    ])
+  it.each([
+    [
+      'starts at the current title and takes the next two',
+      main(5, 2),
+      [
+        [2, 'current'],
+        [3, 'next'],
+        [4, 'later'],
+      ],
+    ],
+    [
+      'shifts back when the current title is near the end',
+      main(5, 5),
+      [
+        [3, 'previous'],
+        [4, 'previous'],
+        [5, 'current'],
+      ],
+    ],
+    [
+      'keeps one title after the current when it is second to last',
+      main(5, 4),
+      [
+        [3, 'previous'],
+        [4, 'current'],
+        [5, 'next'],
+      ],
+    ],
+  ])('%s', (_title, entries, expected) => {
+    const rows = getTimelineWindow(entries)
+    expect(rows.map((r) => [r.entry.position, r.role])).toEqual(expected)
   })
 
   it('starts at the head when no title is current', () => {

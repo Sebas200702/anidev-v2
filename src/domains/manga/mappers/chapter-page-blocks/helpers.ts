@@ -3,18 +3,21 @@
  *
  * @module domains/manga/mappers/chapter-page-blocks/helpers
  */
-import type { MangaChapterItem } from '@manga/services/manga-chapters/types'
 import type { MangaFullDetails } from '@manga/types'
-import type { ItemNav, ItemNavCard } from '@player/components/ItemContext/types'
-import type { MetaItem } from '@player/components/MetaList/types'
+import type {
+  ItemNav,
+  ItemNavCard,
+} from '@player/components/item-context/types'
+import type { MetaItem } from '@player/components/meta-list/types'
+import type { PageChapter } from './types'
 
 /** `Chapter 118`, or the stored title. */
 export const chapterTitle = (number: number, title?: string | null): string =>
   title?.trim() || `Chapter ${number}`
 
 const toCard = (
-  { id, number, title }: MangaChapterItem,
-  hrefFor: (chapterId: number) => string,
+  { id, number, title }: PageChapter,
+  hrefFor: (chapterId: number | string) => string,
   isNext: boolean
 ): ItemNavCard => ({
   label: `Ch. ${number}${isNext ? ' · Next' : ''}`,
@@ -24,9 +27,9 @@ const toCard = (
 
 /** Previous / next chapter around one, by chapter number. */
 export const buildChapterNav = (
-  chapterId: number,
-  chapters: readonly MangaChapterItem[],
-  hrefFor: (chapterId: number) => string
+  chapterId: number | string,
+  chapters: readonly PageChapter[],
+  hrefFor: (chapterId: number | string) => string
 ): ItemNav => {
   const ordered = [...chapters].sort((a, b) => a.number - b.number)
   const index = ordered.findIndex(({ id }) => id === chapterId)

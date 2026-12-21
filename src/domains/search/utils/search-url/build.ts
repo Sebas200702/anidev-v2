@@ -49,6 +49,8 @@ export const buildSearchPath = (state: SearchUrlState): string => {
     ...buildIdsSegment('producer', state.producer),
     ...buildIdsSegment('magazine', state.magazine),
     ...(state.year ? [`year-${state.year}`] : []),
+    ...buildNumberSegment('from', state.yearFrom),
+    ...buildNumberSegment('to', state.yearTo),
     ...(state.season ? [`season-${state.season}`] : []),
     ...buildNumberSegment('decade', state.decade),
     ...buildNumberSegment('score', state.scoreMin),

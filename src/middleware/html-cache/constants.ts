@@ -4,7 +4,6 @@
  * @module middleware/html-cache/constants
  */
 import type { PublicCacheProfile } from '@http/public-cache'
-import { MANGA_LANGUAGE_COOKIE } from '@manga/utils/manga-language-preference'
 
 /**
  * Page route roots whose HTML is user-independent for anonymous visitors.
@@ -18,30 +17,58 @@ export const CATALOG_HTML_ROOTS = [
   '/magazine',
   '/artist',
   '/music',
+  '/partials/anime',
+  '/partials/home',
+  '/search',
+] as const
+
+/** Static content pages (footer links), matched exactly. */
+export const STATIC_PAGE_PATHS = [
+  '/about',
+  '/faq',
+  '/docs',
+  '/contact',
+  '/privacy',
+  '/terms',
 ] as const
 
 /** The home page path, matched exactly. */
 export const HOME_PATH = '/'
 
 /**
- * Home is randomized per request, so every anonymous visitor shares one
- * layout for the edge window (user decision: 1 hour).
+ * Home is randomized per request, so every visitor shares one layout for the
+ * edge window (user decision: 1 hour). A short browser `max-age` lets
+ * `<ClientRouter />` hover prefetch hit browser cache across all browsers while
+ * user state hydrates client-side via `anidev:shell:v1`.
  */
 export const HOME_HTML_CACHE_PROFILE: PublicCacheProfile = {
-  browser: 60,
+  browser: 30,
   edge: 3600,
   swr: 300,
 }
 
 /**
- * Catalog pages use the `LONG` profile (edge 1 h): catalog data rarely
- * changes and the detail services cache it for at least that long.
+ * Catalog and static HTML pages share a 1-hour edge window with 24-hour SWR.
+ * A 60-second browser `max-age` lets `<ClientRouter />` hover prefetch and
+ * revisits hit browser cache while user state hydrates client-side.
  */
-export const CATALOG_HTML_PROFILE_NAME = 'LONG'
+export const CATALOG_HTML_CACHE_PROFILE: PublicCacheProfile = {
+  browser: 60,
+  edge: 3600,
+  swr: 86400,
+}
+
+/**
+ * `Cache-Control` for non-sensitive authenticated HTML responses.
+ * Uses `private, no-cache` instead of `private, no-store` so CDNs/shared
+ * proxies never cache it while browsers preserve BFCache on Back/Forward.
+ */
+export const PRIVATE_HTML_CACHE_CONTROL = 'private, no-cache'
 
 /**
  * Manga detail and tab pages (`/manga/:malId[/:slug[/:tab]]`). The chapter
- * reader (`/manga/:malId/chapter/**`) is excluded: it embeds signed URLs.
+ * reader (`/manga/:malId/chapter/**`) is excluded: its HTML varies by the
+ * `manga-language` cookie and numbered chapter ids.
  */
 export const MANGA_DETAIL_PATH = /^\/manga\/\d+(?:\/(?!chapter(?:\/|$)).*)?$/
 
@@ -49,4 +76,12 @@ export const MANGA_DETAIL_PATH = /^\/manga\/\d+(?:\/(?!chapter(?:\/|$)).*)?$/
  * Cookie that makes a manga page vary per reader (chapter language), so
  * requests carrying it are never cached. `?lang=` is part of the cache key.
  */
-export const MANGA_VARY_COOKIE = MANGA_LANGUAGE_COOKIE
+export { MANGA_LANGUAGE_COOKIE as MANGA_VARY_COOKIE } from '@manga/utils/manga-language-preference'
+
+/**
+ * `Cache-Tag` value stamped on every edge-cacheable HTML response. The deploy
+ * workflow purges this tag after a release so Cloudflare never serves cached
+ * HTML that references deleted hashed assets, while immutable `/_astro/*`
+ * assets stay cached.
+ */
+export const HTML_CACHE_TAG = 'html'

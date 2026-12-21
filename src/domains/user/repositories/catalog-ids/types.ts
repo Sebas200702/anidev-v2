@@ -4,9 +4,12 @@
  * @module domains/user/repositories/catalog-ids/types
  */
 
-/** MAL id lists to check, per catalog table. */
+/** Id lists to check, per catalog table. */
 export interface CatalogIdLists {
   genres?: number[]
   studios?: number[]
   animes?: number[]
+  mangas?: number[]
+  /** Song ids: music has no MAL id. */
+  music?: number[]
 }

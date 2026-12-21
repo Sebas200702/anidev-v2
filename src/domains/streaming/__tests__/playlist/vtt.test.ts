@@ -4,7 +4,7 @@
  * @module domains/streaming/__tests__/playlist/vtt
  */
 import { describe, expect, it } from 'vitest'
-import { normalizeToWebVtt } from '../../playlist/vtt'
+import { normalizeToWebVtt } from '@streaming/playlist/vtt'
 
 describe('normalizeToWebVtt', () => {
   it('returns existing WEBVTT content with CRLF normalized and BOM stripped', () => {

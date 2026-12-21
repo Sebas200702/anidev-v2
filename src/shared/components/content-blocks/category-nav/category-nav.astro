@@ -1,0 +1,50 @@
+---
+/**
+ * CategoryNav — quick navigation cards to the sections of a page, each with
+ * an icon and an item count.
+ *
+ * @module shared/components/content-blocks/category-nav
+ * @remarks Presentational, zero JS: plain in-page anchors. Used by the FAQ
+ * hero so a reader jumps straight to a topic.
+ *
+ * @example
+ * ```astro
+ * <CategoryNav label="Topics" items={[{ id: 'playback', title: 'Playback', count: 3, icon: IconPlayerPlay }]} />
+ * ```
+ */
+import { Icon } from '@components/icon'
+import type { CategoryNavItem } from './types'
+
+interface Props {
+  /** Accessible name of the navigation landmark. */
+  label: string
+  /** Singular noun of the counted things, e.g. `question`. */
+  noun: string
+  items: readonly CategoryNavItem[]
+}
+
+const { label, noun, items } = Astro.props as Props
+---
+
+<nav aria-label={label}>
+  <ul class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+    {
+      items.map(({ id, title, count, icon }) => (
+        <li>
+          <a
+            href={`#${id}`}
+            class="group/cat border-border bg-surface-raised hover:border-focus hover:shadow-hard-sm focus-visible:outline-focus rounded-editorial flex h-full items-center gap-4 border p-4 transition-[border-color,box-shadow] duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 motion-reduce:transition-none"
+          >
+            <span aria-hidden="true" class="border-border-strong text-brand-300 rounded-editorial bg-surface grid size-11 shrink-0 place-items-center border-2">
+              {icon && <Icon icon={icon} class="size-5.5" />}
+            </span>
+            <span class="flex min-w-0 flex-col gap-0.5">
+              <span class="font-heading text-on-surface text-sm font-bold tracking-[0.08em] uppercase">{title}</span>
+              <span class="plate-label">{count} {count === 1 ? noun : `${noun}s`}</span>
+            </span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</nav>

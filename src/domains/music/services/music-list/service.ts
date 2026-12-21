@@ -3,10 +3,8 @@
  *
  * @module domains/music/services/music-list/service
  */
-import { cacheGet, cacheSet, withStaleCache } from '@lib/cache'
-import { CacheTtl } from '@lib/cache/config'
 import type { StaleResult } from '@lib/cache/cache-store-types'
-import { musicListCache } from '@music/cache/music-list'
+import { musicListCache, musicListItemsCache } from '@music/cache/music-list'
 import { mapMusicListToCards } from '@music/mappers/music-card'
 import { mapMusicListFilters } from '@music/mappers/music-filters'
 import { animeMusicRepository } from '@music/repositories/anime-music'
@@ -58,7 +56,7 @@ const toCards = async (
  * count repos → one batch query each for the page's artists, store links and
  * first anime → `mapMusicListToCards` → `{ list, total }`
  *
- * **Cache TTL:** {@link CacheTtl.Medium} (3600 s)
+ * **Cache TTL:** `CacheTtl.Medium` (3600 s)
  *
  * @see {@link musicListCache}
  */
@@ -86,23 +84,13 @@ export const musicListService = {
   ): Promise<StaleResult<{ list: MusicCard[]; total: number }>> {
     const filters = withScope(filtersParams, scope)
 
-    return withStaleCache({
-      key: musicListCache.key(filters),
-      staleKey: `${musicListCache.key(filters)}:stale`,
-      getCache: () => musicListCache.get(filters),
-      getStaleCache: (key) =>
-        cacheGet<{ list: MusicCard[]; total: number }>(key),
-      setCache: (_, value) => musicListCache.set(filters, value),
-      setStaleCache: (key, value) =>
-        cacheSet(key, value, { ttlSeconds: CacheTtl.Stale }),
-      compute: async () => {
-        const [musicList, total] = await Promise.all([
-          musicListRepository.getMusicList(filters),
-          musicListRepository.getMusicListCount(filters),
-        ])
+    return musicListCache.wrapStale(filters, async () => {
+      const [musicList, total] = await Promise.all([
+        musicListRepository.getMusicList(filters),
+        musicListRepository.getMusicListCount(filters),
+      ])
 
-        return { list: await toCards(musicList), total }
-      },
+      return { list: await toCards(musicList), total }
     })
   },
   /**
@@ -111,7 +99,7 @@ export const musicListService = {
    * @remarks
    * For callers that discard `total` (home shelf): skips the count query.
    * Cached under `{listKey}:items` (and `:items:stale`), never under the full
-   * `{ list, total }` key. Staleness: {@link CacheTtl.Long} (24 h) — the pool is
+   * `{ list, total }` key. Staleness: `CacheTtl.Long` (24 h) — the pool is
    * a popularity ranking of a theme and shelf sampling happens outside the
    * cache; stale copy kept 30 d.
    *
@@ -125,18 +113,8 @@ export const musicListService = {
     scope: Pick<MusicListFilters, 'artistIds'> = {}
   ): Promise<StaleResult<MusicCard[]>> {
     const filters = withScope(filtersParams, scope)
-    const key = `${musicListCache.key(filters)}:items`
-    return withStaleCache({
-      key,
-      staleKey: `${key}:stale`,
-      getCache: () => cacheGet<MusicCard[]>(key),
-      getStaleCache: (staleKey) => cacheGet<MusicCard[]>(staleKey),
-      setCache: (_, value) =>
-        cacheSet(key, value, { ttlSeconds: CacheTtl.Long }),
-      setStaleCache: (staleKey, value) =>
-        cacheSet(staleKey, value, { ttlSeconds: CacheTtl.Stale }),
-      compute: async () =>
-        toCards(await musicListRepository.getMusicList(filters)),
-    })
+    return musicListItemsCache.wrapStale(filters, async () =>
+      toCards(await musicListRepository.getMusicList(filters))
+    )
   },
 }

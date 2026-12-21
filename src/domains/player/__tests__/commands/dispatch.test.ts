@@ -4,7 +4,7 @@ import { createInitialState } from '@player/stores/use-player-store/initial'
 import { playerStore } from '@player/stores/use-player-store/store'
 import type { PlayerCommand } from '@player/types'
 import { getCurrentUid } from '@player/services/queue'
-import { command, makeItem } from '../helpers/queue'
+import { command, makeItem } from '@player/__tests__/helpers/queue'
 
 describe('dispatch', () => {
   beforeEach(() => {

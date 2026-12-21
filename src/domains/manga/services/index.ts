@@ -4,12 +4,12 @@
  * @module domains/manga/services
  */
 
-export { mangaListService, mapMangaFilters } from './manga-service'
+export { mangaListService, mapMangaFilters } from './manga-list'
 export { mangaDetailsService } from './manga-detail'
 export { mangaFullService } from './manga-full'
 export { mangaPageService } from './manga-page'
 export { mangaShelfService } from './manga-shelf'
-export { loadMangaDetailRows, withMangaDetailCache } from './manga-detail-rows'
+export { loadMangaDetailRows } from './manga-detail-rows'
 export { mangaChaptersService } from './manga-chapters'
 export { mangaRefresher } from './manga-refresh'
 export { mangaProviderClient } from './manga-provider-client'

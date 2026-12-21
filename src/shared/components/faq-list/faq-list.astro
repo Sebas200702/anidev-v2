@@ -1,0 +1,56 @@
+---
+/**
+ * FaqList — questions as a native accordion of bordered cards.
+ *
+ * @module shared/components/faq-list
+ * @remarks
+ * Zero JS: each item is a `<details>`/`<summary>`, keyboard and screen-reader
+ * operable by the platform. An open item takes the focus border and the brand
+ * offset shadow; the chevron rotates on open and holds still under
+ * `prefers-reduced-motion`. Answers accept inline links to other pages.
+ *
+ * @example
+ * ```astro
+ * <FaqList items={[{ question: 'Do I need an account?', answer: 'No.' }]} />
+ * ```
+ */
+import { Icon, type IconComponent } from '@components/icon'
+import { IconChevronDown } from '@components/icon/icons'
+import InlineText from '@components/prose/inline-text.astro'
+import type { FaqItem } from '@components/prose/types'
+
+interface Props {
+  items: readonly FaqItem[]
+  /** Category icon shown before every question. */
+  icon?: IconComponent
+}
+
+const { items, icon } = Astro.props as Props
+---
+
+<div class="flex flex-col gap-3">
+  {
+    items.map((item) => (
+      <details class="group border-border bg-surface-raised open:border-focus open:shadow-hard-sm rounded-editorial border transition-shadow duration-200 motion-reduce:transition-none">
+        <summary class="text-on-surface hover:bg-surface-overlay focus-visible:outline-focus rounded-editorial flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 px-5 py-3 text-left font-bold marker:hidden focus-visible:outline-2 focus-visible:-outline-offset-2 [&::-webkit-details-marker]:hidden">
+          <span class="flex items-center gap-3">
+            {icon && (
+              <span aria-hidden="true" class="border-editorial-accent/50 bg-editorial-accent/15 text-brand-300 rounded-editorial grid size-8 shrink-0 place-items-center border">
+                <Icon icon={icon} class="size-4.5" />
+              </span>
+            )}
+            <span class="text-pretty">{item.question}</span>
+          </span>
+          <Icon icon={IconChevronDown}
+            aria-hidden="true"
+            class="text-editorial-ink size-5 shrink-0 transition-transform duration-200 group-open:rotate-180 motion-reduce:transition-none"
+            strokeWidth={2}
+          />
+        </summary>
+        <p class="text-on-surface-muted border-border mx-5 max-w-[70ch] border-t pt-4 pb-5 leading-[1.75] text-pretty">
+          <InlineText text={item.answer} />
+        </p>
+      </details>
+    ))
+  }
+</div>

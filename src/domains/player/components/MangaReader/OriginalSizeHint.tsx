@@ -13,7 +13,7 @@ export function OriginalSizeHint() {
   return (
     <output
       data-manga-original-hint
-      className="font-label bg-surface/80 rounded-editorial pointer-events-none absolute bottom-3 left-1/2 z-20 inline-flex h-8 -translate-x-1/2 items-center gap-2 border border-neutral-500 px-3 text-[10px] tracking-[0.16em] whitespace-nowrap text-neutral-50 uppercase backdrop-blur-sm"
+      className="font-label bg-surface/80 rounded-editorial pointer-events-none absolute bottom-3 left-1/2 z-20 inline-flex h-8 -translate-x-1/2 items-center gap-2 border border-neutral-500 px-3 text-10 tracking-[0.16em] whitespace-nowrap text-neutral-50 uppercase backdrop-blur-sm"
     >
       <IconHandMove aria-hidden="true" className="text-brand-300 size-4" />
       Original size · drag to pan

@@ -7,7 +7,7 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { normalizeSubtitleLanguage } from '../../languages'
+import { normalizeSubtitleLanguage } from '@streaming/languages'
 
 const code = (raw: string, label?: string) =>
   normalizeSubtitleLanguage(raw, label)?.code ?? null

@@ -17,15 +17,19 @@ export class MangaReaderEngine extends MangaEngine {
     item: MangaItem,
     options: EngineLoadOptions
   ): Promise<void> {
+    const id = this.beginLoad()
     this.reading.applyDefaults(item.payload.mangaType)
+    const own = this.deps.readingFor?.(item.payload.mangaId)
+    if (own) this.reading.override(own)
     const { item: resolved, unavailable } = await applyPreferredLanguage(
       this.deps.source,
       item,
-      this.deps.preferredLanguage?.(item.payload.mangaId)
-    )
-    if (options.signal.aborted) return
+      this.deps.preferredLanguage?.(item.payload.mangaId),
+      options.signal
+    ).catch(() => ({ item, unavailable: null }))
+    if (options.signal.aborted || id !== this.loadId) return
     this.unavailableLanguage = unavailable
-    await super.load(resolved, options)
+    await this.finishLoad(id, resolved, options)
   }
 
   override async switchLanguage(language: string): Promise<ChapterRef | null> {
@@ -36,7 +40,7 @@ export class MangaReaderEngine extends MangaEngine {
 
   /** Preferred language the opened chapter lacks; `null` when honoured. */
   getUnavailableLanguage(): string | null {
-    return this.unavailableLanguage
+    return this.unavailableLanguage ?? this.fellBackFrom
   }
 
   /** Pages of the loaded chapter, in reading order. */
@@ -51,8 +55,7 @@ export class MangaReaderEngine extends MangaEngine {
 
   /** Changes the layout and tells subscribers to redraw. */
   setReading(change: Partial<ReadingState>): void {
-    if (change.mode) this.reading.setMode(change.mode)
-    if (change.direction) this.reading.setDirection(change.direction)
+    this.reading.choose(change)
     this.events.emit({ type: 'timeupdate' })
   }
 }

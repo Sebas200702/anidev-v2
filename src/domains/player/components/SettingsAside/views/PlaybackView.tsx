@@ -6,12 +6,12 @@
  * player. Every change is saved as a player preference.
  */
 import {
+  PLACE_LABEL,
+  PLACE_OPTIONS,
   RESUME_LABEL,
   RESUME_OPTIONS,
   SKIP_LABEL,
   SKIP_OPTIONS,
-  SNAP_LABEL,
-  SNAP_OPTIONS,
 } from '@player/components/PrefsPanel/constants'
 import {
   CROSSFADE_CHOICES,
@@ -30,8 +30,8 @@ import {
   SettingsSegmented,
   SettingsSlider,
   SettingsSwitch,
-} from '../pieces'
-import { OptionGroup } from '../trees/OptionGroup'
+} from '@player/components/SettingsAside/pieces'
+import { OptionGroup } from '@player/components/SettingsAside/trees/OptionGroup'
 
 /** Props shared by the views that edit {@link PlayerPrefs}. */
 export interface PrefsViewProps {
@@ -43,6 +43,19 @@ const pairs = <T extends string>(
   options: readonly T[],
   label: Record<T, string>
 ) => options.map((option) => [option, label[option]] as const)
+
+const toggleAutoNext = (current: PlayerPrefs): PlayerPrefs => {
+  const { autoNext } = current.queue
+  return {
+    ...current,
+    queue: {
+      ...current.queue,
+      autoNext: autoNext.includes('episode')
+        ? autoNext.filter((kind) => kind !== 'episode')
+        : [...autoNext, 'episode'],
+    },
+  }
+}
 
 export function PlaybackView({ prefs, onChange }: Readonly<PrefsViewProps>) {
   const setVideo = (change: Partial<PlayerPrefs['video']>) =>
@@ -61,10 +74,8 @@ export function PlaybackView({ prefs, onChange }: Readonly<PrefsViewProps>) {
         <SettingsSwitch
           label="Auto-play next"
           hint="Plays the next episode when one ends, and queues it."
-          isOn={prefs.video.autoEnqueueNext}
-          onToggle={() =>
-            setVideo({ autoEnqueueNext: !prefs.video.autoEnqueueNext })
-          }
+          isOn={prefs.queue.autoNext.includes('episode')}
+          onToggle={() => onChange(toggleAutoNext)}
         />
         <div className="px-2 py-2">
           <SettingsSegmented
@@ -116,10 +127,10 @@ export function PlaybackView({ prefs, onChange }: Readonly<PrefsViewProps>) {
         />
         <div className="px-2 py-2">
           <SettingsSegmented
-            title="Positions"
-            value={prefs.mini.snap}
-            options={pairs(SNAP_OPTIONS, SNAP_LABEL)}
-            onChange={(snap) => setMini({ snap })}
+            title="Place"
+            value={prefs.mini.place}
+            options={pairs(PLACE_OPTIONS, PLACE_LABEL)}
+            onChange={(place) => setMini({ place })}
           />
         </div>
         <SettingsSlider

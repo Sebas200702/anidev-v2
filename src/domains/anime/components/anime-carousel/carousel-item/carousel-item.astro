@@ -16,15 +16,15 @@
  * @see {@link CarouselItemProps}
  * @see {@link animeCarouselService}
  */
-import { Overlay } from '@components/overlay'
 import Picture from '@components/picture/picture.astro'
 import { toLqipUrl } from '@utils/media-variant'
-import { CAROUSEL_BANNER_SIZES } from '../consts'
+import { CAROUSEL_BANNER_SIZES } from '@anime/components/anime-carousel/consts'
 import type { CarouselItemProps as Props } from './types'
 import CarouselItemActions from './carousel-item-actions.astro'
 import CarouselItemHeader from './carousel-item-header.astro'
 
 const { item, theme = {}, priority = true } = Astro.props as Props
+const fade = 'pointer-events-none absolute inset-0 z-10'
 ---
 
 <section
@@ -33,25 +33,9 @@ const { item, theme = {}, priority = true } = Astro.props as Props
   <div
     class="relative aspect-[16/10] w-full shrink-0 mask-t-from-85% mask-b-from-45% md:absolute md:inset-0 md:aspect-auto md:mask-none"
   >
-    <Overlay
-      direction="up"
-      viaColor="transparent"
-      viaInterval="60%"
-      fromColor="surface"
-    />
-    <Overlay
-      direction="down"
-      viaColor="transparent"
-      viaInterval="60%"
-      fromColor="surface"
-    />
-    <Overlay
-      direction="right"
-      viaColor="surface"
-      viaInterval="35%"
-      fromColor="surface"
-      className="hidden md:block"
-    />
+    <span aria-hidden="true" class:list={[fade, 'bg-(image:--fade-slide-bottom)']}></span>
+    <span aria-hidden="true" class:list={[fade, 'bg-(image:--fade-slide-top)']}></span>
+    <span aria-hidden="true" class:list={[fade, 'hidden bg-(image:--fade-slide-side) md:block']}></span>
 
     <div class="pointer-events-none absolute inset-0 z-0 select-none">
       <Picture
@@ -62,6 +46,7 @@ const { item, theme = {}, priority = true } = Astro.props as Props
         isBanner
         sizes={CAROUSEL_BANNER_SIZES}
         fetchPriority={priority ? 'high' : 'low'}
+        loading={priority ? 'eager' : 'lazy'}
       />
     </div>
   </div>

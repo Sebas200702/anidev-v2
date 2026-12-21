@@ -4,8 +4,8 @@
  * @module domains/manga/showcase/loaders
  */
 import type { ShowcaseLoadOptions } from '@components/showcase'
-import { mangaChaptersService } from '../services/manga-chapters'
-import { mangaFullService } from '../services/manga-full'
+import { mangaChaptersService } from '@manga/services/manga-chapters'
+import { mangaFullService } from '@manga/services/manga-full'
 
 const DEFAULT_MANGA_ID = 2
 

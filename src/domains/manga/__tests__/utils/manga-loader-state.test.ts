@@ -8,7 +8,7 @@ import {
   LOADER_STATUS,
   STILL_LOOKING_AFTER,
   phaseFor,
-} from '../../components/manga-chapter-list/loader-state'
+} from '@manga/components/manga-chapter-list/loader-state'
 
 describe('phaseFor', () => {
   it('searches during the first polls', () => {

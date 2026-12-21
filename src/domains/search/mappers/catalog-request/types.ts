@@ -8,10 +8,7 @@ import type { MangaFiltersParams } from '@manga/types'
 import type { ArtistSearchQuery, MusicListFiltersParams } from '@music/types'
 import type { CharacterSearchQuery, PersonSearchQuery } from '@people/types'
 import type { SearchUrlState } from '@search/utils/search-url'
-import type {
-  MagazineSearchQuery,
-  StudioSearchQuery,
-} from '@search/repositories/search-producers'
+import type { MagazineSearchQuery, StudioSearchQuery } from '@search/types'
 
 /**
  * One page request of one catalog, in the parameters its own list or

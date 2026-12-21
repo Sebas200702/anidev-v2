@@ -12,10 +12,12 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 const { getCachedEpisodePlayback } = vi.hoisted(() => ({
   getCachedEpisodePlayback: vi.fn(),
 }))
-vi.mock('../../cache/episode-playback', () => ({ getCachedEpisodePlayback }))
+vi.mock('@streaming/cache/episode-playback', () => ({
+  getCachedEpisodePlayback,
+}))
 
 const { episodeSourceRepository } = await import(
-  '../../repositories/episode-source'
+  '@streaming/repositories/episode-source'
 )
 
 const source = (provider: string, audio: string, priority: number) => ({

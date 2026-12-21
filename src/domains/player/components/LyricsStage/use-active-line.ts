@@ -8,8 +8,8 @@ import {
   createLyricClock,
   getAnchoredMs,
   selectActiveLine,
+  type LyricLine,
 } from '@player/utils/lyric-timing'
-import type { LyricLine } from '@player/utils/lyric-timing'
 import { useEffect, useRef, useState } from 'react'
 
 const clock = createLyricClock()

@@ -5,7 +5,7 @@
  * @remarks
  * Pointer Events with `setPointerCapture`; while dragging only `transform`
  * changes, in `requestAnimationFrame`, with no React re-render. On release
- * the position is clamped, snapped per `prefs.mini.snap` and stored as
+ * the position is clamped, put in `prefs.mini.place` and stored as
  * viewport percentages. The media layer follows through `requestLayerSync`.
  */
 import { MINI_DRAG_THRESHOLD_PX } from '@player/constants'
@@ -14,18 +14,12 @@ import {
   describePosition,
   type MoveKey,
   moveByKey,
-  snapPosition,
+  placePosition,
   toPercent,
   toPixels,
 } from '@player/utils/mini-position'
-import {
-  type KeyboardEvent,
-  type RefObject,
-  useCallback,
-  useLayoutEffect,
-  useState,
-} from 'react'
-import { requestLayerSync } from '../MediaShell/layer-sync'
+import { type RefObject, useLayoutEffect, useState } from 'react'
+import { requestLayerSync } from '@player/components/MediaShell/layer-sync'
 import {
   readFrame,
   savedPosition,
@@ -38,7 +32,7 @@ const ARROWS = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'])
 /**
  * Wires dragging to `cardRef` while `isActive`.
  *
- * @returns `onKeyDown` for the card (Alt+arrows) and the text to announce
+ * @returns the text to announce after an Alt+arrow move of the card
  */
 export const useMiniDrag = (
   cardRef: RefObject<HTMLDivElement | null>,
@@ -85,19 +79,37 @@ export const useMiniDrag = (
       frame = 0
       if (!pending) return
       const frameInfo = readFrame(card)
-      const { snap } = playerStore.getState().prefs.mini
-      const position = snapPosition(toPercent(pending, frameInfo), snap)
+      const { place } = playerStore.getState().prefs.mini
+      const position = placePosition(toPercent(pending, frameInfo), place)
       pending = undefined
       savePosition(position)
       settleCard(card, position)
     }
     const onResize = () => place(toPixels(savedPosition(), readFrame(card)))
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (!event.altKey || !ARROWS.has(event.key)) return
+      event.preventDefault()
+      const { place: preferred } = playerStore.getState().prefs.mini
+      const position = placePosition(
+        moveByKey(
+          savedPosition(),
+          event.key as MoveKey,
+          event.shiftKey,
+          readFrame(card)
+        ),
+        preferred
+      )
+      savePosition(position)
+      settleCard(card, position)
+      setAnnouncement(`Mini player ${describePosition(position)}`)
+    }
 
     onResize()
     card.addEventListener('pointerdown', onDown)
     card.addEventListener('pointermove', onMove)
     card.addEventListener('pointerup', onUp)
     card.addEventListener('pointercancel', onUp)
+    card.addEventListener('keydown', onKeyDown)
     window.addEventListener('resize', onResize)
     return () => {
       cancelAnimationFrame(frame)
@@ -105,27 +117,10 @@ export const useMiniDrag = (
       card.removeEventListener('pointermove', onMove)
       card.removeEventListener('pointerup', onUp)
       card.removeEventListener('pointercancel', onUp)
+      card.removeEventListener('keydown', onKeyDown)
       window.removeEventListener('resize', onResize)
     }
   }, [cardRef, isActive])
 
-  const onKeyDown = useCallback(
-    (event: KeyboardEvent<HTMLDivElement>) => {
-      const card = cardRef.current
-      if (!card || !event.altKey || !ARROWS.has(event.key)) return
-      event.preventDefault()
-      const position = moveByKey(
-        savedPosition(),
-        event.key as MoveKey,
-        event.shiftKey,
-        readFrame(card)
-      )
-      savePosition(position)
-      settleCard(card, position)
-      setAnnouncement(`Mini player ${describePosition(position)}`)
-    },
-    [cardRef]
-  )
-
-  return { onKeyDown, announcement }
+  return { announcement }
 }

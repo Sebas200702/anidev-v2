@@ -5,22 +5,9 @@
  * @module domains/people/__tests__/services/people-search-filters
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { cache } from '@/test-utils/compute-only-cache-env'
 import { expectStaleCacheWiring } from '@shared/__tests__/helpers/stale-cache'
-import { asStaleCacheMock } from '@shared/__tests__/helpers/cache-mock'
-import * as cacheModule from '@lib/cache'
 import { CacheTtl } from '@lib/cache/config'
-
-vi.mock('@lib/cache', () =>
-  import('@shared/__tests__/helpers/cache-mock').then((m) =>
-    m.computeOnlyStaleCacheModule()
-  )
-)
-vi.mock('@media/mappers/media-url', () =>
-  import('@shared/__tests__/helpers/media-url-mock').then((m) =>
-    m.mediaUrlModule()
-  )
-)
-const cache = asStaleCacheMock(cacheModule)
 
 const m = vi.hoisted(() => ({
   searchCharacters: vi.fn(),
@@ -42,6 +29,8 @@ vi.mock('@config/env', () => ({
   env: { NODE_ENV: 'test', LOG_LEVEL: 'silent', DATABASE_URL: 'postgres://t' },
 }))
 vi.mock('@db/client', () => ({ db: {} }))
+
+await vi.hoisted(() => import('@/test-utils/compute-only-cache-env'))
 
 const { characterService } = await import('@people/services/character')
 const { personService } = await import('@people/services/person')
@@ -88,7 +77,7 @@ describe('characterService.search filters', () => {
       sort: 'relevance',
     })
     await expectKey(
-      'people:character:search:v3:{"language":["English","Japanese"],"limit":20,"page":1,"role":["Main","Supporting"]}',
+      'people:character:search:v4:{"language":["English","Japanese"],"limit":20,"page":1,"role":["Main","Supporting"]}',
       0
     )
     expect((cache.withStaleCache.mock.calls[1][0] as { key: string }).key).toBe(
@@ -118,11 +107,11 @@ describe('personService.search filters', () => {
   it('keeps the plain search key and varies it by the filters', async () => {
     await personService.search({ query: 'ka', ...page })
     await expectKey(
-      'people:person:search:v2:{"limit":20,"page":1,"query":"ka"}'
+      'people:person:search:v3:{"limit":20,"page":1,"query":"ka"}'
     )
     await personService.search({ ...page, decade: 1980, sort: 'name' })
     await expectKey(
-      'people:person:search:v2:{"decade":1980,"limit":20,"page":1,"sort":"name"}'
+      'people:person:search:v3:{"decade":1980,"limit":20,"page":1,"sort":"name"}'
     )
   })
 })

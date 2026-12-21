@@ -4,10 +4,20 @@
  * @module domains/manga/showcase/entries-chapters
  */
 import type { ShowcaseEntry } from '@components/showcase'
-import MangaChapterList from '../components/manga-chapter-list/manga-chapter-list.astro'
-import MangaChapterPager from '../components/manga-chapter-pager/manga-chapter-pager.astro'
+import MangaChapterList from '@manga/components/manga-chapter-list/manga-chapter-list.astro'
+import MangaChapterPager from '@manga/components/manga-chapter-pager/manga-chapter-pager.astro'
 import { mangaChapterListFixture } from './fixtures'
 import { loadMangaChapterList } from './loaders'
+
+/** Preset for an in-flight chapter search at the given loader phase. */
+const searchingPreset = (label: string, loaderPhase: string) => ({
+  label,
+  values: {
+    'state.refreshing': 'true',
+    'state.chapters': '[]',
+    loaderPhase,
+  },
+})
 
 export const mangaChapterEntries: readonly ShowcaseEntry[] = [
   {
@@ -28,6 +38,7 @@ export const mangaChapterEntries: readonly ShowcaseEntry[] = [
       },
       { name: 'state.refreshing', label: 'Searching', kind: 'boolean' },
       { name: 'state.chapters', label: 'Chapters (JSON)', kind: 'json' },
+      { name: 'state.catalog', label: 'Catalog (JSON)', kind: 'json' },
       { name: 'page', label: 'Page', kind: 'number' },
       { name: 'volumes', label: 'Volumes', kind: 'number' },
     ],
@@ -35,21 +46,15 @@ export const mangaChapterEntries: readonly ShowcaseEntry[] = [
       { label: 'spanish', values: { language: 'es-419' } },
       { label: 'page 2', values: { page: '2' } },
       {
-        label: 'searching',
+        label: 'catalog only',
         values: {
-          'state.refreshing': 'true',
           'state.chapters': '[]',
-          loaderPhase: 'searching',
+          'state.catalog':
+            '[{"id":"n2","number":2,"title":"Second","pageCount":null,"volume":1,"publishedAt":"2024-02-01","thumbnailUrl":"/media/manga/13/volume/1?w=96"},{"id":"n1","number":1,"title":null,"pageCount":null,"volume":1,"publishedAt":null,"thumbnailUrl":"/media/manga/13/volume/1?w=96"}]',
         },
       },
-      {
-        label: 'still looking',
-        values: {
-          'state.refreshing': 'true',
-          'state.chapters': '[]',
-          loaderPhase: 'still-looking',
-        },
-      },
+      searchingPreset('searching', 'searching'),
+      searchingPreset('still looking', 'still-looking'),
       {
         label: 'no chapters found',
         values: { 'state.chapters': '[]', loaderPhase: 'gave-up' },

@@ -1,4 +1,5 @@
 ---
+import { withRequestSearch } from '@utils/entity-route'
 import ServiceUnavailable from '@components/service-unavailable/service-unavailable.astro'
 import Base from '@layouts/base-layout.astro'
 import { resolveAnimePage } from '@anime/utils/resolve-anime-page'
@@ -9,7 +10,7 @@ if (resolution.kind === 'not-found') {
   return Astro.rewrite('/404')
 }
 if (resolution.kind === 'redirect') {
-  return Astro.redirect(resolution.location, 301)
+  return Astro.redirect(withRequestSearch(resolution.location, Astro.url.search), 301)
 }
 if (resolution.kind === 'degraded') {
   Astro.response.status = 503

@@ -8,9 +8,11 @@
  * catalog's vocabulary makes the whole state unresolvable, and the route
  * answers 404, so crawlers cannot mint junk facet pages.
  */
+import { popularGenresCache } from '@search/cache/search-facets'
 import { SEARCH_HIDDEN_GENRES } from '@search/constants'
 import type { SearchUrlState } from '@search/utils/search-url'
 import { searchFacetsRepository } from '@search/repositories/search-facets'
+import type { ResolvedFacets } from '@search/types/search-facets-service-types'
 import { resolveCompanyNames } from './company-names'
 import {
   ANIME_VOCABULARIES,
@@ -23,18 +25,7 @@ import {
   type VocabularySource,
 } from './vocabularies'
 
-/** Catalog values for the facets of a state; absent keys are unfiltered. */
-export interface ResolvedFacets {
-  genre?: string[]
-  status?: string[]
-  type?: string[]
-  demographic?: string[]
-  language?: string[]
-  /** Studio names, in the order of `state.producer` (`Studio #id` when unknown). */
-  producer?: string[]
-  /** Magazine names, in the order of `state.magazine`. */
-  magazine?: string[]
-}
+export type { ResolvedFacets }
 
 export type ResolveFacetsResult =
   | { ok: true; filters: ResolvedFacets }
@@ -106,17 +97,22 @@ export const searchFacetsService = {
   async listGenres(): Promise<string[]> {
     return [...(await genreVocabulary()).values()]
       .filter((name) => !SEARCH_HIDDEN_GENRES.includes(name))
-      .sort((a, b) => a.localeCompare(b))
+      .toSorted((a, b) => a.localeCompare(b))
   },
 
   /**
    * The `limit` anime genres with most titles, with their counts, adult
-   * genres left out (landing tiles).
+   * genres left out (landing tiles); cached for a day.
    *
    * @throws {InfraError} When the counts cannot be read
    */
-  listPopularGenres(limit: number): Promise<{ name: string; count: number }[]> {
-    return searchFacetsRepository.listPopularGenres(limit, SEARCH_HIDDEN_GENRES)
+  async listPopularGenres(
+    limit: number
+  ): Promise<{ name: string; count: number }[]> {
+    const { value } = await popularGenresCache.wrapStale(limit, () =>
+      searchFacetsRepository.listPopularGenres(limit, SEARCH_HIDDEN_GENRES)
+    )
+    return value
   },
 
   /**

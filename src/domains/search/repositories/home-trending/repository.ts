@@ -4,7 +4,7 @@
  * @module domains/search/repositories/home-trending/repository
  */
 import { db } from '@db/client'
-import { dbError } from '@shared/errors/db-errors'
+import { wrapDb } from '@shared/errors/db-errors'
 import type { SQL } from 'drizzle-orm'
 import { magazinePickSql, studioPickSql } from './sql-companies'
 import { animePickSql, mangaPickSql, musicPickSql } from './sql-media'
@@ -18,19 +18,17 @@ import type {
   TrendingMusicRow,
   TrendingStaffRow,
   TrendingStudioRow,
-} from './types'
+} from '@search/types/home-trending-repository-types'
 
 /** First row of `query`, or `undefined` when it finds nothing. */
 const firstRow = async <Row extends Record<string, unknown>>(
   pick: string,
   query: SQL
 ): Promise<Row | undefined> => {
-  try {
+  return wrapDb('[HOME_TRENDING]', { pick }, async () => {
     const { rows } = await db.execute<Row>(query)
     return rows[0] as Row | undefined
-  } catch (error) {
-    throw dbError('[HOME_TRENDING]', { pick }, error)
-  }
+  })
 }
 
 /**

@@ -35,16 +35,16 @@ export function SettingsRow({
     <button
       type="button"
       onClick={onOpen}
-      className="group/row focus-visible:outline-focus flex h-10 w-full cursor-pointer items-center gap-2.5 rounded-editorial px-2 text-left transition-colors hover:bg-white/5 focus-visible:outline-2 focus-visible:-outline-offset-2 pointer-coarse:h-11"
+      className="group/row focus-visible:outline-focus flex h-10 w-full cursor-pointer items-center gap-2.5 rounded-editorial px-2 text-left transition-colors hover:bg-veil/5 focus-visible:outline-2 focus-visible:-outline-offset-2 pointer-coarse:h-11"
     >
       <RowIcon
         aria-hidden="true"
         className={`size-[18px] shrink-0 ${rowIconTone(isActive, isDashed)}`}
         strokeWidth={1.75}
       />
-      <span className="shrink-0 text-[13px] text-neutral-50">{label}</span>
+      <span className="shrink-0 text-13 text-neutral-50">{label}</span>
       <span
-        className={`font-label min-w-0 flex-1 truncate text-right text-[11px] tracking-[0.04em] ${isActive ? 'text-editorial-ink' : 'text-neutral-400'}`}
+        className={`font-label min-w-0 flex-1 truncate text-right text-11 tracking-[0.04em] ${isActive ? 'text-editorial-ink' : 'text-neutral-400'}`}
       >
         {value}
       </span>

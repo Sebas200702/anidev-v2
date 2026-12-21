@@ -106,7 +106,7 @@ describe('buildMusicSettingsTree', () => {
     expect(rowsOf(tree).find(({ id }) => id === 'lyrics')?.value).toBe(
       'Original · Romaji'
     )
-    const html = renderToStaticMarkup(<>{tree.views.lyrics.render()}</>)
+    const html = renderToStaticMarkup(tree.views.lyrics.render())
     expect(html).toContain('Romaji')
     expect(html).toContain('No Spanish lyrics for this song')
     expect(html).toContain('Word-by-word')

@@ -6,24 +6,24 @@
  * The episode dock is the real `PlayerDock`; the bar and the overlays render
  * their presentational views with fixture data.
  */
-import EpisodeDockBarShowcase from '@player/components/EpisodeDockBar/EpisodeDockBarShowcase.astro'
-import EpisodeFullscreenBarShowcase from '@player/components/EpisodeFullscreenBar/EpisodeFullscreenBarShowcase.astro'
-import EpisodeOverlayShowcase from '@player/components/EpisodeOverlay/EpisodeOverlayShowcase.astro'
-import TouchControlsShowcase from '@player/components/TouchControls/TouchControlsShowcase.astro'
-import PlayerDock from '@player/components/PlayerDock/PlayerDock.astro'
+import EpisodeDockBarShowcase from '@player/components/EpisodeDockBar/episode-dock-bar-showcase.astro'
+import EpisodeFullscreenBarShowcase from '@player/components/EpisodeFullscreenBar/episode-fullscreen-bar-showcase.astro'
+import EpisodeOverlayShowcase from '@player/components/EpisodeOverlay/episode-overlay-showcase.astro'
+import TouchControlsShowcase from '@player/components/TouchControls/touch-controls-showcase.astro'
+import PlayerDock from '@player/components/player-dock/player-dock.astro'
 import type { ShowcaseEntry } from '@components/showcase'
 import {
   episodeBarFixture,
   episodeItemFixture,
   nextEpisodeFixture,
-} from '../fixtures'
-
-const statusControl = {
-  name: 'status',
-  label: 'Status',
-  kind: 'select',
-  options: ['playing', 'paused', 'loading', 'error'],
-} as const
+} from '@player/fixtures'
+import {
+  textControl,
+  numberControl,
+  booleanControl,
+  selectControl,
+  statusControl,
+} from './controls'
 
 /** Episode dock, docked bar, over-video overlay and fullscreen bar. */
 export const episodeShowcaseEntries: readonly ShowcaseEntry[] = [
@@ -40,10 +40,10 @@ export const episodeShowcaseEntries: readonly ShowcaseEntry[] = [
       next: nextEpisodeFixture,
     },
     controls: [
-      { name: 'item.payload.malId', label: 'MAL id', kind: 'number' },
-      { name: 'item.payload.number', label: 'Episode', kind: 'number' },
-      { name: 'item.title', label: 'Title', kind: 'text' },
-      { name: 'item.artworkUrl', label: 'Artwork', kind: 'text' },
+      numberControl('item.payload.malId', 'MAL id'),
+      numberControl('item.payload.number', 'Episode'),
+      textControl('item.title', 'Title'),
+      textControl('item.artworkUrl', 'Artwork'),
     ],
     stageClass: 'max-w-5xl mt-0!',
   },
@@ -56,14 +56,14 @@ export const episodeShowcaseEntries: readonly ShowcaseEntry[] = [
     component: EpisodeDockBarShowcase,
     fixture: { ...episodeBarFixture },
     controls: [
-      { name: 'headline', label: 'Headline', kind: 'text' },
-      { name: 'detail', label: 'Detail', kind: 'text' },
+      textControl('headline', 'Headline'),
+      textControl('detail', 'Detail'),
       statusControl,
-      { name: 'position', label: 'Position (s)', kind: 'number' },
-      { name: 'tickets.languageValue', label: 'Language', kind: 'text' },
-      { name: 'tickets.qualityValue', label: 'Quality', kind: 'text' },
-      { name: 'tickets.rate.rate', label: 'Speed', kind: 'number' },
-      { name: 'isMuted', label: 'Muted', kind: 'boolean' },
+      numberControl('position', 'Position (s)'),
+      textControl('tickets.languageValue', 'Language'),
+      textControl('tickets.qualityValue', 'Quality'),
+      numberControl('tickets.rate.rate', 'Speed'),
+      booleanControl('isMuted', 'Muted'),
     ],
     stageClass: 'max-w-3xl mt-0!',
   },
@@ -80,13 +80,8 @@ export const episodeShowcaseEntries: readonly ShowcaseEntry[] = [
       isFullscreen: false,
     },
     controls: [
-      {
-        name: 'variant',
-        label: 'State',
-        kind: 'select',
-        options: ['skip', 'restart', 'ask', 'next'],
-      },
-      { name: 'isFullscreen', label: 'Fullscreen', kind: 'boolean' },
+      selectControl('variant', 'State', ['skip', 'restart', 'ask', 'next']),
+      booleanControl('isFullscreen', 'Fullscreen'),
     ],
     stageClass: 'max-w-3xl',
   },
@@ -103,8 +98,8 @@ export const episodeShowcaseEntries: readonly ShowcaseEntry[] = [
     },
     controls: [
       statusControl,
-      { name: 'position', label: 'Position (s)', kind: 'number' },
-      { name: 'isMuted', label: 'Muted', kind: 'boolean' },
+      numberControl('position', 'Position (s)'),
+      booleanControl('isMuted', 'Muted'),
     ],
     stageClass: 'max-w-4xl',
   },
@@ -127,25 +122,19 @@ export const episodeShowcaseEntries: readonly ShowcaseEntry[] = [
       canNext: true,
       isMuted: false,
       hasOwnCenter: false,
+      hasModeToggle: false,
       orientation: 'landscape',
       artworkUrl: episodeItemFixture.artworkUrl,
     },
     controls: [
-      { name: 'title', label: 'Title', kind: 'text' },
+      textControl('title', 'Title'),
       statusControl,
-      {
-        name: 'orientation',
-        label: 'Orientation',
-        kind: 'select',
-        options: ['landscape', 'portrait'],
-      },
-      { name: 'position', label: 'Position (s)', kind: 'number' },
-      { name: 'isMuted', label: 'Muted', kind: 'boolean' },
-      {
-        name: 'hasOwnCenter',
-        label: 'Frame has its own center',
-        kind: 'boolean',
-      },
+      selectControl('orientation', 'Orientation', ['landscape', 'portrait']),
+      numberControl('position', 'Position (s)'),
+      booleanControl('isMuted', 'Muted'),
+      booleanControl('hasOwnCenter', 'Frame has its own center'),
+      booleanControl('isBusy', 'Buffering'),
+      booleanControl('hasModeToggle', 'Audio/video toggle (music)'),
     ],
     stageClass: 'max-w-4xl',
   },

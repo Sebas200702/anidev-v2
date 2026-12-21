@@ -13,11 +13,13 @@ import {
   throwOnQuery,
 } from '@shared/__tests__/helpers/drizzle-mock'
 
-vi.mock('@config/env', () => ({
-  env: { NODE_ENV: 'test', LOG_LEVEL: 'silent' },
-}))
+vi.mock('@config/env', async () =>
+  (await import('@/test-utils/silent-env-mock')).silentEnvMock()
+)
 
-const { select } = vi.hoisted(() => ({ select: vi.fn() }))
+const { select } = await vi.hoisted(async () =>
+  (await import('@/test-utils/db-select-harness')).createSelectHarness()
+)
 vi.mock('@db/client', () => ({ db: { select } }))
 
 const { userRepository } = await import('@user/repositories/user')

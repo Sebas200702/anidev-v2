@@ -12,8 +12,9 @@
  * <PageNav path="/character/422/guts/appearances" page={2} total={120} pageSize={48} />
  * ```
  */
-import { IconArrowLeft, IconArrowRight } from '@tabler/icons-react'
+import { IconArrowLeft, IconArrowRight } from '@components/icon/icons'
 import { getPageHref, getPageCount } from './helpers'
+import { Icon } from '@components/icon'
 
 interface Props {
   /** Path of the tab without query. */
@@ -34,7 +35,7 @@ const linkClass =
     <nav aria-label="Pages" class="border-border flex items-center justify-between border-t pt-4">
       {page > 1 ? (
         <a href={getPageHref(path, page - 1)} rel="prev" class={linkClass}>
-          <IconArrowLeft aria-hidden="true" className="size-4" strokeWidth={2} />
+          <Icon icon={IconArrowLeft} aria-hidden="true" class="size-4" strokeWidth={2} />
           Previous
         </a>
       ) : (
@@ -46,7 +47,7 @@ const linkClass =
       {page < pages ? (
         <a href={getPageHref(path, page + 1)} rel="next" class={linkClass}>
           Next
-          <IconArrowRight aria-hidden="true" className="size-4" strokeWidth={2} />
+          <Icon icon={IconArrowRight} aria-hidden="true" class="size-4" strokeWidth={2} />
         </a>
       ) : (
         <span />

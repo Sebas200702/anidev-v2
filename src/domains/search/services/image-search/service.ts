@@ -8,7 +8,7 @@
 
 import { env as appEnv } from '@config/env'
 import type { AnimeDB } from '@anime/types'
-import type { AnimeSearchCard } from '@search/services/catalog-search/types'
+import type { AnimeSearchCard } from '@search/types'
 import { imageSearchRepository } from '@search/repositories/image-search'
 import type { ImageSearchResult } from '@search/schemas/image-search-schema'
 import { searchAnimeTrace } from './animetrace'

@@ -4,19 +4,28 @@
  *
  * @module domains/player/filters/webgpu/backend
  */
-import { type HookPass, isAnime4kPass, loadHooks } from '../anime4k'
-import { planRender } from '../pipeline'
-import { sourceSize } from '../source'
+import {
+  type HookPass,
+  isAnime4kPass,
+  loadHooks,
+} from '@player/filters/anime4k'
+import { planRender } from '@player/filters/pipeline'
+import { sourceSize } from '@player/filters/source'
 import type {
   FilterBackend,
   FilterSource,
   OutputSize,
   Pass,
   PassId,
-} from '../types'
+} from '@player/filters/types'
 import { createResources } from './resources'
 import { buildScene, type Scene } from './scene'
-import type { GpuCanvasContext, GpuDevice, GpuEntry } from './types'
+import {
+  type GpuCanvasContext,
+  type GpuDevice,
+  type GpuEntry,
+  HALF_PRECISION,
+} from './types'
 
 /** Creates the backend, or `null` when WebGPU is not available. */
 export async function createWebGpuBackend(
@@ -24,9 +33,15 @@ export async function createWebGpuBackend(
 ): Promise<FilterBackend | null> {
   const gpu = (navigator as unknown as { gpu?: GpuEntry }).gpu
   if (!gpu) return null
-  const adapter = await gpu.requestAdapter()
+  const adapter = await gpu.requestAdapter({
+    powerPreference: 'high-performance',
+  })
   if (!adapter) return null
-  const device: GpuDevice = await adapter.requestDevice()
+  const device: GpuDevice = await adapter.requestDevice({
+    requiredFeatures: adapter.features.has(HALF_PRECISION)
+      ? [HALF_PRECISION]
+      : [],
+  })
   const context = canvas.getContext('webgpu') as GpuCanvasContext | null
   if (!context) return null
   const canvasFormat = gpu.getPreferredCanvasFormat()
@@ -65,8 +80,9 @@ export async function createWebGpuBackend(
     configure(next, size) {
       passes = next
       output = size
-      canvas.width = size.width
-      canvas.height = size.height
+      // Assigning a size clears the canvas, even when it is the same one.
+      if (canvas.width !== size.width) canvas.width = size.width
+      if (canvas.height !== size.height) canvas.height = size.height
       scene?.release()
       scene = null
     },
@@ -106,6 +122,7 @@ export async function createWebGpuBackend(
       }
       device.queue.submit([encoder.finish()])
     },
+    settled: () => device.queue.onSubmittedWorkDone(),
     dispose() {
       scene?.release()
       scene = null

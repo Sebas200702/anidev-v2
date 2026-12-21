@@ -52,6 +52,10 @@ export interface EntityBar {
 /** Props of the hero block. */
 export interface EntityHeroProps {
   title: string
+  /** English title variant for the user's title language preference (`data-title-en`). */
+  titleEnglish?: string | null
+  /** Japanese title variant for the user's title language preference (`data-title-ja`). */
+  titleJapanese?: string | null
   /** Mono line above the title (`Manga · 1989 · Publishing`). */
   kicker?: string
   /** Line under the title (native name, birth date…). */
@@ -61,6 +65,7 @@ export interface EntityHeroProps {
   /** Hero image; a tonal plate of the same shape without it. */
   imageUrl?: string
   smallImageUrl?: string
+  /** Alt text of the hero image; defaults to `title`. Pass `""` only for a purely decorative image. */
   imageAlt?: string
   imageShape?: EntityImageShape
   /** Banner behind the hero; a brand-tinted plate without it. Only pass a URL of an image that exists. */

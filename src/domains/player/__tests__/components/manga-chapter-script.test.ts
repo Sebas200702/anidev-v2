@@ -4,51 +4,23 @@
  *
  * @module domains/player/__tests__/components/manga-chapter-script
  */
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
+import {
+  m,
+  mount,
+  resetChapterScriptEachTest,
+} from '@player/__tests__/helpers/manga-chapter-script'
 
-const m = vi.hoisted(() => ({
-  playMangaChapter: vi.fn(),
-  applyChapters: vi.fn(),
-  findRoot: vi.fn(),
-  syncReading: vi.fn(),
-  renderPage: vi.fn(),
-}))
-vi.mock('@player/commands', () => ({ playMangaChapter: m.playMangaChapter }))
-vi.mock('@manga/components/manga-read-button/controller', () => ({
-  applyChapters: m.applyChapters,
-  findRoot: m.findRoot,
-}))
-vi.mock('@manga/components/manga-chapter-list/reading', () => ({
-  syncReading: m.syncReading,
-}))
-vi.mock('@manga/components/manga-chapter-list/rows', () => ({
-  renderPage: m.renderPage,
-}))
+await vi.hoisted(() => import('@player/__tests__/helpers/manga-chapter-script'))
 
 await import('@manga/components/manga-chapter-list/script')
-
-const mount = (pending = false) => {
-  document.body.innerHTML = `
-    <section data-manga-chapters data-mal-id="7" data-language="es"
-      data-title="Berserk" data-artwork-url="https://img/a.jpg"
-      data-manga-type="manga" data-page="2" data-pending="${pending}">
-      <a data-chapter-id="12" data-chapter-number="2" href="#"><b>Ch 2</b></a>
-      <select data-manga-language><option value="en">en</option></select>
-    </section>`
-  document.dispatchEvent(new Event('astro:page-load'))
-  return document.querySelector('section') as HTMLElement
-}
 
 const click = (target: Element, init: MouseEventInit = {}) =>
   target.dispatchEvent(
     new MouseEvent('click', { bubbles: true, button: 0, ...init })
   )
 
-beforeEach(() => vi.clearAllMocks())
-afterEach(() => {
-  vi.useRealTimers()
-  vi.unstubAllGlobals()
-})
+resetChapterScriptEachTest()
 
 describe('chapter list script', () => {
   it('syncs the resume card on load', () => {

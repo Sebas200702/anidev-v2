@@ -18,8 +18,7 @@ import { StatusChip } from '@components/status-chip'
 import type { SearchResultRow } from '@search/mappers/search-result-row'
 import { QueueAddButton } from '@components/queue-add-button'
 import { getRowQueueRequest } from '@search/utils/row-queue-request'
-import { IconStarFilled } from '@tabler/icons-react'
-
+import { IconStarFilled } from '@components/icon/icons'
 interface Props {
   row: SearchResultRow
   /** Rendered cover width (`<img sizes>`); makes the cover responsive. */
@@ -46,7 +45,7 @@ const queueRequest = getRowQueueRequest(row)
           <MediaPlaceholder kind="manga-cover" />
         )
       }
-      <span aria-hidden="true" class="absolute inset-y-0 left-0 w-1.5 bg-linear-to-r from-neutral-950/50 to-transparent" />
+      <span aria-hidden="true" class="absolute inset-y-0 left-0 w-1.5 bg-linear-to-r from-scrim/50 to-transparent" />
       {
         row.status && (
           <span class="absolute top-2 left-2 max-w-[calc(100%-1rem)]">
@@ -56,7 +55,7 @@ const queueRequest = getRowQueueRequest(row)
       }
       {
         row.score && (
-          <span class="font-label border-border-strong bg-surface/90 text-on-surface rounded-editorial absolute right-2 bottom-2 inline-flex items-center gap-1 border px-1.5 py-1 text-[11px] leading-none font-semibold tracking-wider">
+          <span class="font-label border-border-strong bg-surface/90 text-on-surface rounded-editorial absolute right-2 bottom-2 inline-flex items-center gap-1 border px-1.5 py-1 text-11 leading-none font-semibold tracking-wider">
             <Icon icon={IconStarFilled} aria-hidden="true" class="text-editorial-ink size-3" />
             {row.score}
           </span>
@@ -64,10 +63,14 @@ const queueRequest = getRowQueueRequest(row)
       }
     </div>
     <div class="flex min-w-0 flex-col gap-1 px-0.5">
-      <h3 class="font-heading text-on-surface group-hover:text-focus line-clamp-2 text-sm leading-tight font-bold transition-colors duration-200">
+      <h3
+        data-title-en={row.titleEnglish || undefined}
+        data-title-ja={row.titleJapanese || undefined}
+        class="font-heading text-on-surface group-hover:text-focus line-clamp-2 text-sm leading-tight font-bold transition-colors duration-200"
+      >
         {row.title}
       </h3>
-      {row.meta && <p class="font-label text-on-surface-muted truncate text-[11px] tracking-wider uppercase">{row.meta}</p>}
+      {row.meta && <p class="font-label text-on-surface-muted truncate text-11 tracking-wider uppercase">{row.meta}</p>}
     </div>
   </Tag>
   {

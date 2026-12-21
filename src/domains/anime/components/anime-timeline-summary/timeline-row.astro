@@ -49,6 +49,7 @@ const {
   </span>
   <span class="flex min-w-0 flex-col gap-1">
     <span
+      data-title-en={entry.titleEnglish || undefined}
       class:list={[
         'line-clamp-2 text-sm leading-snug',
         isCurrent
@@ -59,7 +60,7 @@ const {
       {entry.title}
     </span>
     <span
-      class="font-label text-on-surface-subtle truncate text-[10px] tracking-[0.12em] uppercase"
+      class="font-label text-on-surface-subtle truncate text-10 tracking-[0.12em] uppercase"
     >
       {kindLabel && <span class={kindClass}>{kindLabel} · </span>}
       {getCompactTimelineMeta(entry)}

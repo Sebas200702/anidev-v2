@@ -19,6 +19,8 @@ import {
 const workSchema = z.object({
   malId: z.number(),
   title: z.string(),
+  titleEnglish: z.string().nullable().optional(),
+  titleJapanese: z.string().nullable().optional(),
   imageUrl: mediaUrlSchema,
 })
 

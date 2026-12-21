@@ -4,12 +4,9 @@
  * @module domains/manga/services/manga-detail/service
  */
 import type { StaleResult } from '@lib/cache/cache-store-types'
-import { mangaDetailCacheKeys } from '@manga/cache/manga-detail'
-import { mapMangaDetails } from '@manga/mappers/manga-mapper'
-import {
-  loadMangaDetailRows,
-  withMangaDetailCache,
-} from '@manga/services/manga-detail-rows'
+import { mangaDetailCache } from '@manga/cache/manga-detail'
+import { mapMangaDetails } from '@manga/mappers/manga'
+import { loadMangaDetailRows } from '@manga/services/manga-detail-rows'
 import type { MangaDetails } from '@manga/types'
 
 /** Coordinates loading, mapping and caching of the printed-media detail. */
@@ -23,9 +20,8 @@ export const mangaDetailsService = {
    * @throws {InfraError} On repository or cache failures
    */
   getMangaDetails(mangaId: number): Promise<StaleResult<MangaDetails>> {
-    return withMangaDetailCache(
-      mangaDetailCacheKeys.detail(mangaId),
-      async () => mapMangaDetails(await loadMangaDetailRows(mangaId))
+    return mangaDetailCache.wrapStale(mangaId, async () =>
+      mapMangaDetails(await loadMangaDetailRows(mangaId))
     )
   },
 }

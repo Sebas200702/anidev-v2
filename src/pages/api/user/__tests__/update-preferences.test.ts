@@ -23,7 +23,7 @@ vi.mock('@user/services/user-preferences', () => ({
   userPreferencesService: { updatePreferences },
 }))
 
-const { PATCH } = await import('../[userId]/preferences')
+const { PATCH } = await import('@/pages/api/user/[userId]/preferences')
 const { ValidationError } = await import('@shared/errors/validation-error')
 
 const profile = {

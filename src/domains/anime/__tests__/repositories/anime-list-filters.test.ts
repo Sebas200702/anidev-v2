@@ -16,9 +16,7 @@ vi.mock('@config/env', () => ({
 const { and } = await import('drizzle-orm')
 const { db } = await import('@db/client')
 const { anime } = await import('@db/schemas/anime')
-const { buildAnimeListFilters } = await import(
-  '@anime/repositories/anime-list/filters'
-)
+const { buildAnimeListFilters } = await import('@anime/repositories/anime-list')
 
 describe('buildAnimeListFilters — season and score range', () => {
   it('emits equality on season and range bounds on score', () => {
@@ -58,9 +56,9 @@ describe('buildAnimeListFilters — season and score range', () => {
     expect(sql).toContain('anime_title_synonym')
   })
 
-  it('emits an index-backed ILIKE predicate for free-text query', () => {
+  it('emits an index-backed folded LIKE predicate for free-text query', () => {
     const conditions = buildAnimeListFilters({
-      query: 'naruto',
+      query: 'Narutó',
       parentalVariant: 'full',
     })
     const { sql, params } = db
@@ -69,7 +67,8 @@ describe('buildAnimeListFilters — season and score range', () => {
       .where(and(...conditions))
       .toSQL()
 
-    expect(sql.toLowerCase()).toContain('ilike')
+    expect(sql).toContain('search_fold("anime"."title")')
+    expect(sql.toLowerCase()).not.toContain('ilike')
     expect(params).toContain('%naruto%')
   })
 

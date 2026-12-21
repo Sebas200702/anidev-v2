@@ -1,20 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { cache } from '@/test-utils/compute-only-cache-env'
 import { expectStaleCacheWiring } from '@shared/__tests__/helpers/stale-cache'
-import { asStaleCacheMock } from '@shared/__tests__/helpers/cache-mock'
-import * as cacheModule from '@lib/cache'
 import { CacheTtl } from '@lib/cache/config'
-
-vi.mock('@lib/cache', () =>
-  import('@shared/__tests__/helpers/cache-mock').then((m) =>
-    m.computeOnlyStaleCacheModule()
-  )
-)
-vi.mock('@media/mappers/media-url', () =>
-  import('@shared/__tests__/helpers/media-url-mock').then((m) =>
-    m.mediaUrlModule()
-  )
-)
-const cache = asStaleCacheMock(cacheModule)
 
 const m = vi.hoisted(() => ({
   search: vi.fn(),
@@ -47,6 +34,8 @@ vi.mock('@people/repositories/person-credits', () => ({
 vi.mock('@music/services/music-list', () => ({
   musicListService: { getMusicList: m.getMusicList },
 }))
+
+await vi.hoisted(() => import('@/test-utils/compute-only-cache-env'))
 
 const { personService } = await import('@people/services/person')
 
@@ -139,7 +128,7 @@ describe('personService cache wiring', () => {
       cache.withStaleCache,
       cache,
       {
-        key: 'people:person:voices:v2:{"language":"English","limit":20,"malId":5,"page":1}',
+        key: 'people:person:voices:v3:{"language":"English","limit":20,"malId":5,"page":1}',
         ttlSeconds: CacheTtl.Medium,
         staleTtlSeconds: CacheTtl.Stale,
       },

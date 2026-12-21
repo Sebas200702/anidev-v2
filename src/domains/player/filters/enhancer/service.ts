@@ -3,12 +3,12 @@
  *
  * @module domains/player/filters/enhancer/service
  */
-import { createFrameLoop } from '../frame-loop'
-import { createFrameMonitor } from '../frame-monitor'
-import { computeOutputSize } from '../output-size'
-import { buildPasses } from '../pipeline'
-import { sourceSize } from '../source'
-import type { FilterSettings } from '../types'
+import { createFrameLoop } from '@player/filters/frame-loop'
+import { createFrameMonitor } from '@player/filters/frame-monitor'
+import { computeOutputSize } from '@player/filters/output-size'
+import { buildPasses } from '@player/filters/pipeline'
+import { hasPicture, sourceSize } from '@player/filters/source'
+import type { FilterSettings } from '@player/filters/types'
 import type { VideoEnhancer, VideoEnhancerOptions } from './types'
 
 export type { VideoEnhancer, VideoEnhancerOptions } from './types'
@@ -23,6 +23,8 @@ export function createVideoEnhancer(
   let active = false
   let generation = 0
   let failed = false
+  let isWarm = false
+  let isSkipped = false
 
   const setActive = (next: boolean) => {
     if (next === active) return
@@ -58,13 +60,23 @@ export function createVideoEnhancer(
     clock: options.clock,
     now: options.now,
     render: () => {
+      // Between two sources there is nothing to draw; `loadeddata` redraws.
+      isSkipped = !hasPicture(video)
+      if (isSkipped) return
       try {
         backend.render(video)
+        return backend.settled?.().catch(fail)
       } catch (error) {
         fail(error)
       }
     },
     onFrame: (ms) => {
+      if (isSkipped) return
+      // The first frame after a change also pays for compiling the shaders.
+      if (backend.settled && !isWarm) {
+        isWarm = true
+        return
+      }
       monitor.record(ms)
       options.onFrameTime?.(ms)
     },
@@ -93,6 +105,7 @@ export function createVideoEnhancer(
         })
       )
       monitor = monitorFor(current.autoDisable)
+      isWarm = false
       loop.start()
       loop.renderNow()
       if (!failed) setActive(true)

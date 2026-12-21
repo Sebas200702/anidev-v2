@@ -9,7 +9,10 @@ import {
   readMusicPrefs,
   writeMusicPrefs,
 } from '@player/engines/audio/session'
-import { createMusicRig, makeReady } from '../helpers/music-engine'
+import {
+  createMusicRig,
+  makeReady,
+} from '@player/__tests__/helpers/music-engine'
 
 const stubStorage = () => {
   const data = new Map<string, string>()
@@ -33,10 +36,9 @@ afterEach(() => {
 })
 
 describe('music mode preference', () => {
-  it('keeps normalize and mode apart when one is written', () => {
-    writeMusicPrefs({ normalize: true })
+  it('keeps the mode when it is written', () => {
     writeMusicPrefs({ mode: 'video' })
-    expect(readMusicPrefs()).toEqual({ normalize: true, mode: 'video' })
+    expect(readMusicPrefs()).toEqual({ mode: 'video' })
   })
 
   it('defaults to audio', () => {
@@ -71,7 +73,7 @@ describe('music mode preference', () => {
   it('loads the next audio-mode track as video when Video is preferred', async () => {
     writeMusicPrefs({ mode: 'video' })
     const { engine, audio, video } = createMusicRig()
-    const { musicItem } = await import('../helpers/music-engine')
+    const { musicItem } = await import('@player/__tests__/helpers/music-engine')
     const loading = engine.load(musicItem, {
       signal: new AbortController().signal,
     })
@@ -85,12 +87,15 @@ describe('music mode preference', () => {
   it('falls back to the audio with a notice when that track has no video', async () => {
     writeMusicPrefs({ mode: 'video' })
     const { engine, audio, video } = createMusicRig()
-    const { musicItem } = await import('../helpers/music-engine')
+    const { musicItem } = await import('@player/__tests__/helpers/music-engine')
     const loading = engine.load(musicItem, {
       signal: new AbortController().signal,
     })
-    video.emit('error')
-    await vi.advanceTimersByTimeAsync(0)
+    // The video is retried twice before the track gives up on it.
+    for (const wait of [700, 1900, 0]) {
+      video.emit('error')
+      await vi.advanceTimersByTimeAsync(wait)
+    }
     makeReady(audio)
     await loading
     expect(audio.src).toBe('/media/music/7/audio')

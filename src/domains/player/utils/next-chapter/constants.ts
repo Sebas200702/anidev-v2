@@ -5,4 +5,4 @@
  */
 
 /** How many following chapters one page of the queue holds. */
-export { QUEUE_PAGE_SIZE as NEXT_CHAPTERS_LIMIT } from '../queue-window/constants'
+export { QUEUE_PAGE_SIZE as NEXT_CHAPTERS_LIMIT } from '@player/utils/queue-window/constants'

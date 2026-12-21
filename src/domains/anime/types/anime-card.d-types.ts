@@ -35,4 +35,5 @@ export type AnimeCardRow = Pick<
   | 'season'
   | 'episodes'
   | 'rank'
->
+> &
+  Partial<Pick<AnimeDB, 'titleEnglish' | 'titleJapanese'>>

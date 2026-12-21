@@ -25,11 +25,11 @@ const m = vi.hoisted(() => ({
 }))
 vi.mock('@people/services/person', () => ({ personService: m }))
 
-const { GET: searchRoute } = await import('../index')
-const { GET: profileRoute } = await import('../[malId]/index')
-const { GET: voicesRoute } = await import('../[malId]/voices')
-const { GET: creditsRoute } = await import('../[malId]/credits')
-const { GET: musicRoute } = await import('../[malId]/music')
+const { GET: searchRoute } = await import('@/pages/api/people/index')
+const { GET: profileRoute } = await import('@/pages/api/people/[malId]/index')
+const { GET: voicesRoute } = await import('@/pages/api/people/[malId]/voices')
+const { GET: creditsRoute } = await import('@/pages/api/people/[malId]/credits')
+const { GET: musicRoute } = await import('@/pages/api/people/[malId]/music')
 const { DomainError } = await import('@shared/errors/app-error')
 
 const call = (

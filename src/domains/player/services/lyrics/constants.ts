@@ -10,9 +10,8 @@ export const LYRICS_PREFS_KEY = 'anidev:player:lyrics-prefs'
 /** Layers shown the first time. */
 export const DEFAULT_LAYERS = ['original', 'es'] as const
 
-/** Largest offset either way, and the size of one step. */
+/** Largest offset either way. */
 export const MAX_OFFSET_MS = 10_000
-export const OFFSET_STEP_MS = 100
 
 /** A cut still being aligned is asked again after this long, at most thrice. */
 export const PENDING_RETRY_MS = 30_000

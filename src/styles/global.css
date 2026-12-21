@@ -4,17 +4,40 @@
 /* Global stylesheet entry (imported once by base-layout). Tailwind comes
    first; the rest is split by responsibility and inlined by Tailwind's
    import handling, so @theme and @apply work in every file:
-   - tokens.css     brand scale, @theme tokens, light theme
+   - tokens.css     brand scale, @theme tokens
+   - type-scale.css font sizes outside the Tailwind steps (`text-11`)
    - motion.css     animation tokens + keyframes, loading bar, reduced motion
    - base.css       scrollbars, scroll helpers, icon stroke, app shell grid
    - utilities.css  shared @apply classes: motifs, buttons, type scale
    - media.css      logo outline and the hatch placeholder plate */
 @import "./tokens.css";
+@import "./type-scale.css";
 @import "./motion.css";
 @import "./base.css";
 @import "./utilities.css";
 @import "./media.css";
-@import "./preview.css";
-@import "./song-wave.css";
 @import "./lyrics.css";
 @import "./skeleton.css";
+@import "./settings.css";
+@import "./settings-discover.css";
+@import "./settings-display.css";
+@import "./home-dossier.css";
+@import "./equalizer.css";
+@import "./media-gallery.css";
+@import "./modal.css";
+
+/* Tailwind scans the whole project by default; keep strings that are never
+   rendered (tests, docs, planning notes, e2e, scripts, reports) out of the
+   utility set. */
+@source not "../**/__tests__";
+@source not "../../odd";
+@source not "../../docs";
+@source not "../../references";
+@source not "../../e2e";
+@source not "../../scripts";
+@source not "../../infra";
+@source not "../../docker";
+@source not "../../drizzle";
+@source not "../../playwright-report";
+@source not "../../test-results";
+@source not "../../public";

@@ -4,7 +4,7 @@
  * @module domains/manga/showcase/entries-reader
  */
 import type { ShowcaseEntry } from '@components/showcase'
-import MangaSectionNav from '../components/manga-section-nav/manga-section-nav.astro'
+import MangaSectionNav from '@manga/components/manga-section-nav/manga-section-nav.astro'
 
 export const mangaReaderEntries: readonly ShowcaseEntry[] = [
   {

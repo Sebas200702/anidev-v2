@@ -4,3 +4,4 @@
  * @module domains/search/services/home-trending
  */
 export * from './service'
+export * from './panel'

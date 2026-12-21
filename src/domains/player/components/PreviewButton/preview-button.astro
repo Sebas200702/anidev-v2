@@ -1,0 +1,70 @@
+---
+/**
+ * PreviewButton — zero-island 30 s preview ring for one track card.
+ *
+ * @module domains/player/components/PreviewButton/preview-button
+ * @remarks
+ * Renders a static `<button data-preview-btn>` with CSS-toggled play/pause
+ * icons and one delegated `<script>` (bundled once per page) that subscribes
+ * to `previewStore` and handles click and intent-priming events. A card
+ * without `audioUrl` renders nothing.
+ */
+import { Icon } from '@components/icon'
+import { IconPlayerPauseFilled, IconPlayerPlayFilled } from '@components/icon/icons'
+export interface Props {
+  musicId: number
+  /** The card's `audioUrl` (the track's own audio); no audio, no control. */
+  audioUrl?: string | null
+  /** The card's `duration` in seconds, used until the audio reports its own. */
+  duration?: number | null
+  /** Size and placement classes of the ring. */
+  class?: string
+}
+
+const { musicId, audioUrl, duration, class: className = 'size-9' } = Astro.props as Props
+import '@styles/preview.css'
+---
+
+{
+  audioUrl && (
+    <button
+      type="button"
+      data-preview-btn
+      data-preview-id={String(musicId)}
+      data-preview-url={audioUrl}
+      data-preview-duration={duration != null ? String(duration) : undefined}
+      aria-label="Play 30-second preview"
+      aria-pressed="false"
+      aria-busy="false"
+      class:list={[
+        'group/preview [--p:0%] focus-visible:outline-focus grid shrink-0 cursor-pointer place-items-center rounded-full border-2 border-neutral-500 bg-[conic-gradient(var(--color-brand-300)_var(--p),transparent_0)] text-neutral-50 transition-colors hover:border-neutral-50 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-40 aria-busy:animate-pulse aria-pressed:border-brand-300 data-preview-error:border-danger data-preview-error:opacity-60',
+        className,
+      ]}
+    >
+      <span class="bg-surface grid size-6 place-items-center rounded-full">
+        <Icon
+          icon={IconPlayerPlayFilled}
+          aria-hidden="true"
+          class="size-3.5 group-aria-pressed/preview:hidden"
+        />
+        <Icon
+          icon={IconPlayerPauseFilled}
+          aria-hidden="true"
+          class="hidden size-3.5 group-aria-pressed/preview:block"
+        />
+      </span>
+    </button>
+  )
+}
+
+<script>
+  // One delegated listener set and store subscription drive every preview
+  // button on the page, however many music cards render.
+  import { initPreviewButtons } from './script'
+
+  let dispose = initPreviewButtons()
+  document.addEventListener('astro:page-load', () => {
+    dispose()
+    dispose = initPreviewButtons()
+  })
+</script>

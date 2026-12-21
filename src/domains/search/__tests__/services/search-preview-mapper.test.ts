@@ -18,27 +18,27 @@ const { getPreviewRow, cacheGet, cacheSet } = vi.hoisted(() => ({
 vi.mock('@search/repositories/search-preview', () => ({
   searchPreviewRepository: { getPreviewRow },
 }))
-vi.mock('@lib/cache', () => ({
-  cacheGet,
-  cacheSet,
-  withStaleCache: async (options: {
-    key: string
-    staleKey: string
-    getCache: () => unknown
-    getStaleCache: (key: string) => unknown
-    setCache: (key: string, value: unknown) => unknown
-    setStaleCache: (key: string, value: unknown) => unknown
-    shouldCache: (value: unknown) => boolean
-    compute: () => Promise<unknown>
-  }) => {
-    await options.getCache()
-    await options.getStaleCache(options.staleKey)
-    const value = await options.compute()
-    if (options.shouldCache(value)) {
-      await options.setCache(options.key, value)
-      await options.setStaleCache(options.staleKey, value)
-    }
-    return { value, isStale: false }
+vi.mock('@lib/cache', () => ({ cacheGet, cacheSet }))
+vi.mock('@search/cache/search-preview', () => ({
+  searchPreviewCache: {
+    key: ({ type, id }: { type: string; id: number }) =>
+      `search:preview:v3:${type}:${id}`,
+    with: (options: { shouldCache: (value: unknown) => boolean }) => ({
+      wrapStale: async (
+        query: { type: string; id: number },
+        compute: () => Promise<unknown>
+      ) => {
+        const key = `search:preview:v3:${query.type}:${query.id}`
+        await cacheGet(key)
+        await cacheGet(`${key}:stale`)
+        const value = await compute()
+        if (options.shouldCache(value)) {
+          await cacheSet(key, value)
+          await cacheSet(`${key}:stale`, value)
+        }
+        return { value, isStale: false }
+      },
+    }),
   },
 }))
 

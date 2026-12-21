@@ -4,9 +4,11 @@
  * @module domains/manga/schemas
  */
 import { z } from 'zod'
+import { mangaCardSchema } from './manga-card-schema'
+
+export { mangaCardSchema } from './manga-card-schema'
 import { queryNumber } from '@shared/schemas/query-schema'
 import { refineRange } from '@shared/schemas/range-refinement'
-import { mediaUrlSchema } from '@media/schemas'
 import { createApiResponseSchema } from '@shared/schemas/api-schema'
 import {
   isMagazineIdsInRange,
@@ -16,34 +18,6 @@ import {
 
 /** Whitelisted sort fields for the printed-media list. */
 export const mangaSortFields = ['score', 'year', 'title', 'popularity'] as const
-
-/**
- * Validates a compact printed-media card shown in list and grid views.
- *
- * @remarks
- * | Field | Rule |
- * |-------|------|
- * | `malId` | `z.number()` |
- * | `title` | `z.string()` |
- * | `type` | `z.string()` — `manga`, `novel`, `one_shot`, … |
- * | `year` | `z.number()` |
- * | `status` | `z.string()` |
- * | `score` | `z.number().nullable()` |
- * | `chapters` | `z.number().nullable()` |
- * | `imageUrl` / `smallImageUrl` | `mediaUrlSchema` |
- */
-export const mangaCardSchema = z.object({
-  malId: z.number(),
-  title: z.string(),
-  type: z.string(),
-  year: z.number(),
-  status: z.string(),
-  score: z.number().nullable(),
-  chapters: z.number().nullable(),
-  imageUrl: mediaUrlSchema,
-  smallImageUrl: mediaUrlSchema,
-  altImageText: z.string(),
-})
 
 /** Free-text filter value, capped so it cannot blow up cache keys. */
 const filterTextSchema = z.string().max(MANGA_FILTER_TEXT_MAX_LENGTH)

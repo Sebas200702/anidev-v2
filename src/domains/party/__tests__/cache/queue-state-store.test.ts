@@ -3,12 +3,9 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 vi.mock('@config/env', () => ({
   env: { NODE_ENV: 'test', LOG_LEVEL: 'silent' },
 }))
-const redis = vi.hoisted(() => ({
-  get: vi.fn(),
-  set: vi.fn(),
-  del: vi.fn(),
-  expire: vi.fn(),
-}))
+const redis = await vi.hoisted(async () =>
+  (await import('@/test-utils/state-redis-mock')).createStateRedisMock()
+)
 vi.mock('@lib/cache', () => ({ redis }))
 
 import { ROOM_STATE_TTL_SECONDS } from '@party/constants'

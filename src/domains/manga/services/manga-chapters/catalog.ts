@@ -8,8 +8,12 @@
  * its volume cover (`/media/manga/:id/volume/:n`), else the manga cover.
  */
 import { buildMediaUrl } from '@media/mappers/media-url'
-import type { MangaCatalogChapterRow } from '../../repositories/manga-catalog'
-import type { MangaChapterItem } from './types'
+import { toNumberedChapterId } from '@manga/utils/manga-chapter-id'
+import type { MangaCatalogChapterRow } from '@manga/repositories/manga-catalog'
+import type {
+  MangaCatalogItem,
+  MangaChapterItem,
+} from '@manga/types/manga-chapters-service-types'
 
 /** Thumbnail width requested from `/media` (2× a 48 px slot). */
 export const CHAPTER_THUMB_WIDTH = 96
@@ -29,6 +33,27 @@ const thumbnailUrl = (malId: number, volume: number | null): string =>
         type: 'cover',
         width: CHAPTER_THUMB_WIDTH,
       })
+
+/** Catalog rows (oldest first) as list items, newest first. */
+export const toCatalogItems = (
+  malId: number,
+  catalog: readonly MangaCatalogChapterRow[]
+): MangaCatalogItem[] =>
+  catalog
+    .map((row) => {
+      const volume = row.volume === null ? null : Number(row.volume)
+      const number = Number(row.number)
+      return {
+        id: toNumberedChapterId(number),
+        number,
+        title: row.title,
+        pageCount: null,
+        volume,
+        publishedAt: row.publishedAt,
+        thumbnailUrl: thumbnailUrl(malId, volume),
+      }
+    })
+    .reverse()
 
 /**
  * Adds volume, publication date and thumbnail to each item; the reading

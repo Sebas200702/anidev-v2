@@ -16,3 +16,4 @@
 
 export { musicCache } from './music'
 export { musicListCache } from './music-list'
+export { animeMusicCache } from './anime-music'

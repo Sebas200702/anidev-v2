@@ -4,39 +4,59 @@
  *
  * @module domains/user/components/add-to-list/list-form
  * @remarks
- * Works as plain markup without JS; `script.ts` intercepts the submit.
+ * Works as plain markup without JS; `script.ts` intercepts the submit. The
+ * `menu` variant adds a "List" row header (same look as the "Queue" item of
+ * `AddToMenu`) and compacts the form under it with menu padding.
  */
-import { IconPencil, IconPlus } from '@tabler/icons-react'
+import { IconPencil, IconPlaylistAdd, IconPlus } from '@components/icon/icons'
 import { DEFAULT_LIST_STATUS, LIST_STATUS_OPTIONS } from './constants'
 import { getSubmitLabel } from './helpers'
 import type { AddToListEntry } from './types'
+import { Icon } from '@components/icon'
 
 interface Props {
   malId: number
   entry: AddToListEntry | null
+  variant?: 'default' | 'menu'
 }
 
-const { malId, entry } = Astro.props
+const { malId, entry, variant = 'default' } = Astro.props
+const isMenu = variant === 'menu'
 const hasEntry = entry != null
 const selected = entry?.status ?? DEFAULT_LIST_STATUS
 const selectId = `list-status-${malId}`
 ---
 
+{
+  isMenu && (
+    <div class="text-on-surface-muted flex min-h-11 items-center gap-2.5 px-3 text-sm font-semibold">
+      <Icon icon={IconPlaylistAdd} aria-hidden="true" class="size-[18px] shrink-0" />
+      List
+    </div>
+  )
+}
 <div
-  class="flex flex-col gap-2"
+  class:list={['flex flex-col gap-2', isMenu && 'px-3 pb-2']}
   data-add-to-list="authenticated"
   data-mal-id={malId}
   data-has-entry={String(hasEntry)}
 >
-  <form class="flex flex-wrap items-end gap-3" data-list-form>
+  <form
+    class:list={[
+      'flex gap-3',
+      isMenu ? 'flex-col' : 'flex-wrap items-end',
+    ]}
+    data-list-form
+  >
     <div class="flex flex-col gap-1.5">
       <label for={selectId} class="sr-only">List status</label>
       <select
         id={selectId}
         name="status"
-        class="font-label rounded-editorial border-border-strong bg-surface-raised text-on-surface focus-visible:outline-focus min-h-11.5 border-2 px-3 text-xs tracking-[0.18em] uppercase focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-50"
+        class:list={['font-label rounded-editorial border-border-strong bg-surface-raised text-on-surface focus-visible:outline-focus min-h-11.5 border-2 px-3 text-xs tracking-[0.18em] uppercase focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-50', isMenu && 'w-full']}
         data-list-select
       >
+        <option value="" disabled hidden>Choose a status</option>
         {
           LIST_STATUS_OPTIONS.map(({ value, label }) => (
             <option value={value} selected={value === selected}>
@@ -48,25 +68,25 @@ const selectId = `list-status-${malId}`
     </div>
     <button
       type="submit"
-      class="group/submit button-secondary min-h-11.5"
+      class:list={['group/submit button-secondary min-h-11.5', isMenu && 'justify-center']}
       data-list-submit
       data-in-list={hasEntry ? '' : undefined}
     >
-      <IconPlus
+      <Icon icon={IconPlus}
         aria-hidden="true"
-        className="size-4 shrink-0 group-data-in-list/submit:hidden"
+        class="size-4 shrink-0 group-data-in-list/submit:hidden"
         strokeWidth={2.5}
       />
-      <IconPencil
+      <Icon icon={IconPencil}
         aria-hidden="true"
-        className="hidden size-4 shrink-0 group-data-in-list/submit:block"
+        class="hidden size-4 shrink-0 group-data-in-list/submit:block"
         strokeWidth={2}
       />
       <span data-list-submit-label>{getSubmitLabel(hasEntry)}</span>
     </button>
     <button
       type="button"
-      class="button-ghost min-h-11.5"
+      class:list={['button-ghost min-h-11.5', isMenu && 'justify-center']}
       hidden={!hasEntry}
       data-list-remove
     >

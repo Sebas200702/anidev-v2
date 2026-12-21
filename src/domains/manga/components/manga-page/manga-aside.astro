@@ -1,0 +1,49 @@
+---
+/**
+ * MangaAside — the Information, Genres, Themes and Demographics sections of
+ * the manga detail aside, shown on every tab.
+ *
+ * @module domains/manga/components/manga-page/manga-aside
+ */
+import {
+  EntityInfo,
+  EntitySection,
+  EntityTags,
+} from '@components/entity-page'
+import { buildPublicationRows } from '@manga/utils/manga-detail-view'
+import { buildMangaInfoRows, buildMangaTags } from '@manga/utils/manga-page'
+import type { MangaPageProps } from './types'
+
+interface Props {
+  /** The loaded manga page; the aside reads its details and publication. */
+  page: MangaPageProps['page']
+}
+
+const { page } = Astro.props as Props
+const { full } = page
+const infoRows = [
+  ...buildMangaInfoRows(full),
+  ...buildPublicationRows(page.publication),
+]
+const taxonomy = [
+  { id: 'genres', title: 'Genres', kanji: 'ジャンル', tags: buildMangaTags(full.genres, 'genre') },
+  { id: 'themes', title: 'Themes', kanji: 'テーマ', tags: buildMangaTags(full.themes, 'genre') },
+  { id: 'demographics', title: 'Demographics', kanji: '読者層', tags: buildMangaTags(full.demographics, 'demo') },
+].filter(({ tags }) => tags.length > 0)
+---
+
+{
+  infoRows.some(({ value }) => value !== '') && (
+    <EntitySection id="information" title="Information" kanji="情報">
+      <EntityInfo rows={infoRows} />
+    </EntitySection>
+  )
+}
+{
+  taxonomy.map(({ id, title, kanji, tags }) => (
+    <EntitySection id={id} title={title} kanji={kanji}>
+      <p slot="meta" class="plate-label">{tags.length}</p>
+      <EntityTags tags={tags} />
+    </EntitySection>
+  ))
+}

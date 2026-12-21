@@ -5,6 +5,16 @@
 Let people sign in with their Google account without opening an account
 takeover path while email ownership is unverified.
 
+## Providers
+
+Google, Discord, Twitch and GitHub follow every requirement below. The text
+says Google; replace it with the provider id in routes (`google`, `discord`,
+`twitch`, `github`) and in variables (`DISCORD_CLIENT_ID`,
+`DISCORD_CLIENT_SECRET`, …). Each one is on only when both of its variables
+are set, and its app needs the redirect URI
+`${APP_BASE_URL}/api/auth/callback/<id>`. An id outside the list answers
+`404`.
+
 ## Requirements
 
 ### Requirement: Google sign-in flow

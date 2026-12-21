@@ -7,6 +7,7 @@
  * Simulating the dense algorithm lets the gallery trim a summary to a prefix
  * that fills whole rows at every column count it renders.
  */
+import { GRID_COLUMNS } from './constants'
 import type { TileShape } from './types'
 
 /**
@@ -19,6 +20,8 @@ export const getTileSpan = (
 ): [number, number] => {
   // A banner-shaped hero: one wide row on mobile, 4×2 from md.
   if (shape === 'featured') return columns >= 4 ? [4, 2] : [columns, 1]
+  if (shape === 'strip') return columns >= 4 ? [4, 1] : [columns, 1]
+  if (shape === 'big') return [2, 4]
   if (shape === 'block') return [2, 2]
   if (shape === 'tall') return [1, 2]
   if (shape === 'wide') return [2, 1]
@@ -57,3 +60,7 @@ export const countGridHoles = (shapes: TileShape[], columns: number) => {
   }
   return rows * columns - filled.size
 }
+
+/** Whether the shapes fill whole rows at every rendered column count. */
+export const hasWholeRows = (shapes: TileShape[]): boolean =>
+  GRID_COLUMNS.every((columns) => countGridHoles(shapes, columns) === 0)

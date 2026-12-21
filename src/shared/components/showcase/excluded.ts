@@ -1,0 +1,70 @@
+/**
+ * Component folders deliberately left out of the showcase.
+ *
+ * @module shared/components/showcase/excluded
+ * @remarks
+ * A presentational component folder (one holding an `.astro` file) must have a
+ * registry entry or be listed here with the reason; the coverage test fails
+ * otherwise. Keys are `<owner>/<folder>`, with `shared` for
+ * `src/shared/components`.
+ *
+ * @see {@link module:shared/__tests__/components/showcase/coverage.test}
+ */
+
+/** One excluded folder and why it has no playground. */
+export interface ShowcaseExclusion {
+  folder: string
+  reason: string
+}
+
+const PAGE =
+  'Page composite: needs a full service payload; its parts are showcased on their own'
+const PENDING = 'pending T15'
+
+/** Every excluded folder, with its reason. */
+export const SHOWCASE_EXCLUDED: readonly ShowcaseExclusion[] = [
+  {
+    folder: 'shared/entity-page',
+    reason: `${PAGE} (hero, tabs, sections around slots)`,
+  },
+  { folder: 'manga/manga-page', reason: PAGE },
+  { folder: 'music/artist-details', reason: PAGE },
+  { folder: 'people/character-details', reason: PAGE },
+  { folder: 'people/person-details', reason: PAGE },
+  { folder: 'producer/magazine-page', reason: PAGE },
+  { folder: 'producer/studio-page', reason: PAGE },
+  {
+    folder: 'player/player-page-layout',
+    reason: `${PAGE}; the layout wraps a whole player page`,
+  },
+  { folder: 'settings/settings-page', reason: PAGE },
+  {
+    folder: 'auth/auth-screen',
+    reason: `${PAGE}; it owns the login and register forms`,
+  },
+  {
+    folder: 'settings/settings-boot',
+    reason:
+      'Boot script host: renders no visible markup, applies preferences to <html>',
+  },
+  {
+    folder: 'settings/theme-panel',
+    reason:
+      'Composes the onboarding-theme pickers; the showcase follows the T15 migration of that unit',
+  },
+  { folder: 'search/continue-shelf', reason: PENDING },
+  {
+    folder: 'search/scene-hash-lab',
+    reason:
+      'Dev-only lab: needs a playing episode and the scene index to compare against',
+  },
+  {
+    folder: 'search/search-image-fact',
+    reason:
+      'Needs a stored image-search result (S27); its view builder is unit tested',
+  },
+  { folder: 'settings/profile-panel', reason: PENDING },
+  { folder: 'user/onboarding-closing', reason: PENDING },
+  { folder: 'user/onboarding-done', reason: PENDING },
+  { folder: 'user/onboarding-verify-email', reason: PENDING },
+]

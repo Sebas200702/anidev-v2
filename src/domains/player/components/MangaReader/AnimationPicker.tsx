@@ -48,7 +48,9 @@ const PAGE =
 const PANEL = 'border border-neutral-600'
 
 /** Looping preview of one animation. */
-function Preview(props: { animation: PageAnimation; isStill: boolean }) {
+function Preview(
+  props: Readonly<{ animation: PageAnimation; isStill: boolean }>
+) {
   const incoming = useRef<HTMLDivElement>(null)
   useEffect(() => {
     const element = incoming.current
@@ -103,7 +105,7 @@ export function AnimationPicker(props: Readonly<AnimationPickerProps>) {
             className="bg-surface-raised focus-visible:outline-focus rounded-editorial aria-pressed:border-brand-700 aria-pressed:shadow-[inset_0_0_0_1px_var(--color-brand-300)] cursor-pointer border border-neutral-700 p-2 text-left focus-visible:outline-2 aria-pressed:border-2"
           >
             <Preview animation={value} isStill={props.isReducedMotion} />
-            <span className="font-label flex items-center justify-between px-0.5 pt-2 text-[11px] tracking-[0.14em] text-neutral-50 uppercase">
+            <span className="font-label flex items-center justify-between px-0.5 pt-2 text-11 tracking-[0.14em] text-neutral-50 uppercase">
               {LABELS[value]}
               {isOn ? (
                 <IconCheck

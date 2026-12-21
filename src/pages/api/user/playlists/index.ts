@@ -15,7 +15,13 @@ import {
   playlistListResponseSchema,
   playlistResponseSchema,
 } from '@user/schemas'
+import type { PlaylistVisibility } from '@user/types'
 import { playlistService } from '@user/services'
+
+interface CreatePlaylistBody {
+  name: string
+  visibility?: PlaylistVisibility
+}
 
 const privateNoStore = () =>
   new Headers({ 'Cache-Control': 'private, no-store' })
@@ -41,9 +47,13 @@ export const POST: APIRoute = withZodValidation(createPlaylistRequestSchema)(
     async ({
       locals,
       validated,
-    }: APIContext & { validated: { body: { name: string } } }) => {
+    }: APIContext & { validated: { body: CreatePlaylistBody } }) => {
       const userId = requireAuthSession(locals)
-      const created = await playlistService.create(userId, validated.body.name)
+      const created = await playlistService.create(
+        userId,
+        validated.body.name,
+        ...(validated.body.visibility ? [validated.body.visibility] : [])
+      )
       return {
         data: created,
         status: 201,

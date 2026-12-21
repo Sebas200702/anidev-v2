@@ -1,0 +1,124 @@
+---
+/**
+ * SecurityPanel — email, password, linked accounts and open sessions.
+ *
+ * @module domains/settings/components/security-panel
+ */
+import { Icon } from '@components/icon'
+import type { AccountSecurity } from '@auth/services/account-security'
+import { PanelRow } from '@settings/components/panel-row'
+import { IconBrandDiscordFilled, IconBrandGithubFilled, IconBrandGoogleFilled, IconBrandTwitch, IconCircleCheck, IconDeviceDesktop, IconDeviceMobile, IconLink, IconLogout, IconMail, IconMailCheck, IconUnlink } from '@components/icon/icons'
+import PasswordForm from './password-form.astro'
+
+interface Props {
+  security: AccountSecurity
+  email: string
+  isVerified: boolean
+  /** Email can be sent, so it can be verified. */
+  canVerify: boolean
+}
+
+const { security, email, isVerified, canVerify } = Astro.props
+const { hasPassword, canUnlink, providers, sessions } = security
+const ICONS = {
+  google: IconBrandGoogleFilled,
+  discord: IconBrandDiscordFilled,
+  twitch: IconBrandTwitch,
+  github: IconBrandGithubFilled,
+} as const
+const RETURN = encodeURIComponent('/preferences/security')
+const HEADING = 'font-heading border-border-strong mt-9 border-b-2 pb-2 text-lg font-bold'
+const GOOD = 'text-success flex items-center gap-1.5 text-sm font-semibold'
+const usedAt = new Intl.DateTimeFormat('en-US', { dateStyle: 'long' })
+---
+
+<div data-security-panel>
+  <h2 class="font-heading border-border-strong border-b-2 pb-2 text-lg font-bold">Sign-in</h2>
+  <PanelRow icon={IconMail} title={email} text="Your email">
+    {
+      isVerified ? (
+        <span class={GOOD}>
+          <Icon icon={IconCircleCheck} aria-hidden="true" class="size-4.5" />
+          Verified
+        </span>
+      ) : (
+        canVerify && (
+          <a href={`/onboarding/verify-email?callbackURL=${RETURN}`} class="button-secondary min-h-11">
+            <Icon icon={IconMailCheck} aria-hidden="true" class="size-4.5" />
+            Verify
+          </a>
+        )
+      )
+    }
+  </PanelRow>
+  <PasswordForm hasPassword={hasPassword} email={email} />
+
+  {
+    providers.length > 0 && (
+      <>
+        <h2 class={HEADING}>Linked accounts</h2>
+        {providers.map(({ id, label, isLinked }) => (
+          <PanelRow icon={ICONS[id]} title={label} text={isLinked ? 'Linked' : 'Not linked'}>
+            {isLinked ? (
+              <button
+                type="button"
+                data-security-action={`/api/auth/link/${id}`}
+                disabled={!canUnlink}
+                title={canUnlink ? undefined : 'It is your only way to sign in'}
+                class="button-secondary min-h-11"
+              >
+                <Icon icon={IconUnlink} aria-hidden="true" class="size-4.5" />
+                Unlink
+              </button>
+            ) : (
+              <form method="post" action={`/api/auth/link/${id}?callbackURL=${RETURN}`} data-astro-reload>
+                <button type="submit" class="button-secondary min-h-11">
+                  <Icon icon={IconLink} aria-hidden="true" class="size-4.5" />
+                  Link
+                </button>
+              </form>
+            )}
+          </PanelRow>
+        ))}
+      </>
+    )
+  }
+
+  <h2 class={HEADING}>Open sessions</h2>
+  {
+    sessions.map(({ id, name, isPhone, isCurrent, usedAt: date }) => (
+      <PanelRow
+        icon={isPhone ? IconDeviceMobile : IconDeviceDesktop}
+        title={name}
+        text={isCurrent ? 'This device' : `Last used on ${usedAt.format(new Date(date))}`}
+      >
+        {isCurrent ? (
+          <span class={GOOD}>
+            <Icon icon={IconCircleCheck} aria-hidden="true" class="size-4.5" />
+            Active now
+          </span>
+        ) : (
+          <button type="button" data-security-action={`/api/auth/sessions/${id}`} class="button-secondary min-h-11">
+            <Icon icon={IconLogout} aria-hidden="true" class="size-4.5" />
+            Sign out
+          </button>
+        )}
+      </PanelRow>
+    ))
+  }
+  {
+    sessions.length > 2 && (
+      <button type="button" data-security-action="/api/auth/sessions" class="button-secondary mt-4 min-h-11">
+        <Icon icon={IconLogout} aria-hidden="true" class="size-4.5" />
+        Sign out everywhere else
+      </button>
+    )
+  }
+</div>
+
+<script>
+  import { mountOnPage } from '@utils/mount-on-page'
+  import { initSecurityPanel } from './script'
+
+  mountOnPage('[data-security-panel]', initSecurityPanel)
+</script>

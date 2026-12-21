@@ -1,33 +1,32 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import type { MangaFiltersParams } from '@manga/types'
 
 vi.mock('@config/env', () => ({
   env: { NODE_ENV: 'test', LOG_LEVEL: 'silent' },
 }))
-vi.mock('@lib/cache', () =>
-  import('@shared/__tests__/helpers/cache-mock').then((m) =>
-    m.staleCacheModule()
+vi.mock('@lib/cache/cache-primitives', () =>
+  import('@/test-utils/cache-store-mock').then((m) =>
+    m.missingCachePrimitives()
   )
 )
-vi.mock('@lib/cache/config', () => ({ CacheTtl: { Stale: 1, Medium: 2 } }))
-vi.mock('@manga/cache/manga-list/cache', () => ({
-  mangaListCache: { key: () => 'k', get: vi.fn(), set: vi.fn() },
-}))
-vi.mock('@manga/mappers/manga-mapper', () => ({
-  mapMangaCard: (work: any) => ({ malId: work.malId, card: true }),
-}))
+const { getList, getCount } = await vi.hoisted(async () =>
+  (
+    await import('@manga/__tests__/helpers/manga-list-mocks')
+  ).createMangaListHandles()
+)
 
-const { getList, getCount } = vi.hoisted(() => ({
-  getList: vi.fn(),
-  getCount: vi.fn(),
-}))
-
-vi.mock('@manga/repositories/manga-list', () => ({
-  mangaListRepository: {
-    getMangaList: getList,
-    countMangaList: getCount,
-  },
-}))
-import { mangaListService } from '@manga/services/manga-service'
+vi.mock('@manga/repositories/manga-list', async () =>
+  (await import('@manga/__tests__/helpers/manga-list-mocks')).mangaListRepoMock(
+    {
+      getList,
+      getCount,
+    }
+  )
+)
+vi.mock('@manga/mappers/manga/mapper', async () =>
+  (await import('@manga/__tests__/helpers/manga-list-mocks')).mangaMapperMock()
+)
+import { mangaListService } from '@manga/services/manga-list'
 
 describe('mangaListService', () => {
   beforeEach(() => {
@@ -38,7 +37,9 @@ describe('mangaListService', () => {
     getList.mockResolvedValue([{ malId: 1 }])
     getCount.mockResolvedValue(1)
 
-    const { value } = await mangaListService.getMangaList({} as any)
+    const { value } = await mangaListService.getMangaList(
+      {} as MangaFiltersParams
+    )
 
     expect(getList).toHaveBeenCalledWith(
       expect.objectContaining({ parentalVariant: 'safe' })
@@ -56,7 +57,7 @@ describe('mangaListService', () => {
       type: 'manga, novel',
       genre: 'Drama,,Horror',
       status: 'Finished',
-    } as any)
+    } as MangaFiltersParams)
 
     const expected = expect.objectContaining({
       type: ['manga', 'novel'],
@@ -71,7 +72,9 @@ describe('mangaListService', () => {
   it('keeps the safe variant when the scope adds a producer', async () => {
     getList.mockResolvedValue([])
     getCount.mockResolvedValue(0)
-    await mangaListService.getMangaList({} as any, { producerId: 9 })
+    await mangaListService.getMangaList({} as MangaFiltersParams, {
+      producerId: 9,
+    })
 
     expect(getList).toHaveBeenCalledWith(
       expect.objectContaining({ producerId: 9, parentalVariant: 'safe' })
@@ -84,7 +87,7 @@ describe('mangaListService', () => {
     await mangaListService.getMangaList({
       magazine: '83,1234',
       genre: 'Action',
-    } as any)
+    } as MangaFiltersParams)
 
     const expected = expect.objectContaining({
       magazine: [83, 1234],
@@ -102,7 +105,7 @@ describe('mangaListService', () => {
       page: 1,
       limit: 10,
       magazine: '83',
-    } as any)
+    } as MangaFiltersParams)
 
     const [filters] = getList.mock.calls[0] ?? []
     expect(filters.query).toBeUndefined()

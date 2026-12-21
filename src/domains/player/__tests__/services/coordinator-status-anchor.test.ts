@@ -9,7 +9,7 @@ import { createInitialState } from '@player/stores/use-player-store/initial'
 import { playerStore } from '@player/stores/use-player-store/store'
 import type { MediaEngine } from '@player/types'
 import { beforeEach, describe, expect, it } from 'vitest'
-import { FakeEngine } from '../helpers/engine'
+import { FakeEngine } from '@player/__tests__/helpers/engine'
 
 let clock = 0
 const setup = () => {

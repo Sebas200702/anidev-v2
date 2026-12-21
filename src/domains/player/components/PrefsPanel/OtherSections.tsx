@@ -5,7 +5,8 @@
  * @module domains/player/components/PrefsPanel/OtherSections
  */
 import { SubtitleStyleFields } from '@player/components/SubtitleStylePanel/SubtitleStyleFields'
-import { SHORTCUT_GROUPS } from '@player/utils/prefs-sections'
+import { usePlayerStore } from '@player/stores/use-player-store'
+import { getRowKeys, SHORTCUT_GROUPS } from '@player/utils/prefs-sections'
 import { styleToCss } from '@player/utils/subtitle-style'
 import type { PrefsViewProps as PrefsSectionProps } from '@player/components/SettingsAside/views/PlaybackView'
 import { Group, Row } from './rows'
@@ -55,6 +56,7 @@ export function SubtitlesSection({
 
 /** Read-only list of the keyboard shortcuts. */
 export function ShortcutsSection() {
+  const keys = usePlayerStore((state) => state.prefs.controls.keys)
   return (
     <div className="flex flex-col pt-2">
       <p className="py-2 text-xs text-neutral-300">
@@ -67,7 +69,7 @@ export function ShortcutsSection() {
           {group.rows.map((row) => (
             <Row key={row.label} label={row.label}>
               <span className="flex gap-1.5">
-                {row.keys.map((key) => (
+                {getRowKeys(row, keys).map((key) => (
                   <kbd
                     key={key}
                     className="font-label rounded-editorial border-2 border-b-[3px] border-neutral-600 bg-neutral-800 px-2 py-0.5 text-xs text-neutral-50"

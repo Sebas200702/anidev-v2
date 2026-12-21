@@ -1,0 +1,47 @@
+---
+/**
+ * RelatedPages — closing strip of links to the site's other information pages.
+ *
+ * @module shared/components/content-blocks/related-pages
+ * @remarks Presentational, zero JS. Fills the full container width under the
+ * article so a page never ends in an empty strip. The current page is left out.
+ *
+ * @example
+ * ```astro
+ * <RelatedPages current="/faq" />
+ * ```
+ */
+import { Icon } from '@components/icon'
+import { IconArrowUpRight } from '@components/icon/icons'
+import { relatedPagesFor } from './pages'
+
+interface Props {
+  /** Path of the page being viewed; it is excluded from the list. */
+  current: string
+}
+
+const { current } = Astro.props as Props
+const pages = relatedPagesFor(current)
+---
+
+<nav aria-labelledby="related-pages-heading" class="flex flex-col gap-5">
+  <h2 id="related-pages-heading" class="kicker">Keep exploring</h2>
+  <ul class="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+    {
+      pages.map(({ href, title, text, icon }) => (
+        <li>
+          <a href={href} class="group/rel border-border bg-surface-raised hover:border-focus hover:shadow-hard-sm focus-visible:outline-focus rounded-editorial flex h-full flex-col gap-3 border p-4 transition-[border-color,box-shadow] duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 motion-reduce:transition-none">
+            <span class="flex items-center justify-between">
+              <span aria-hidden="true" class="border-editorial-accent/50 bg-editorial-accent/15 text-brand-300 rounded-editorial grid size-10 place-items-center border-2">
+                <Icon icon={icon} class="size-5" />
+              </span>
+              <Icon icon={IconArrowUpRight} aria-hidden="true" class="text-editorial-ink size-4 transition-transform duration-200 group-hover/rel:translate-x-0.5 group-hover/rel:-translate-y-0.5 motion-reduce:transition-none" strokeWidth={2} />
+            </span>
+            <span class="font-heading text-on-surface text-sm font-bold tracking-[0.08em] uppercase">{title}</span>
+            <span class="text-on-surface-muted text-sm leading-relaxed">{text}</span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</nav>

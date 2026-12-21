@@ -7,28 +7,30 @@
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import type { Pool as PgPool } from 'pg'
+import {
+  TOP_FAVORITES,
+  connectPool,
+  malIdsOf,
+} from '@people/__tests__/helpers/search-integration-kit'
 
 const VOICE = 999_012_001
 const STAFF = 999_012_002
 const CHARACTER = 999_012_011
 const ANIME = 999_012_021
-/** Above every real `favorites`, so the probes lead a browse page. */
-const TOP_FAVORITES = 2_000_000_000
 
 const enabled = !!process.env.RUN_DB_TESTS
 
 describe.skipIf(!enabled)('person search filters (integration)', () => {
   let pool: PgPool
   let repo: typeof import('@people/repositories/person-search')['personSearchRepository']
-  const ids = async (query: Parameters<typeof repo.search>[0]) =>
-    (await repo.search(query)).map((row) => row.malId)
+  const ids = malIdsOf((query: Parameters<typeof repo.search>[0]) =>
+    repo.search(query)
+  )
 
   beforeAll(async () => {
-    await import('dotenv/config')
     repo = (await import('@people/repositories/person-search'))
       .personSearchRepository
-    const { Pool } = await import('pg')
-    pool = new Pool({ connectionString: process.env.DATABASE_URL })
+    pool = await connectPool()
     const q = (text: string, values: unknown[]) => pool.query(text, values)
     await q(
       `INSERT INTO staff (mal_id, name, birthday, favorites) VALUES

@@ -18,6 +18,7 @@ import {
   toToggleGroup,
 } from './group-controls'
 import { buildPublishedGroup } from './group-when'
+import { buildYearRangeGroup } from './group-year-range'
 import {
   buildClosedChecksGroup,
   buildDecadeGroup,
@@ -42,6 +43,7 @@ const buildCatalogGroups = (
         toSegmentGroup(buildClosedChecksGroup(state, 'format', 'Type'), 'All'),
         buildClosedChecksGroup(state, 'listen', 'Listen on'),
         { ...buildPublishedGroup(state, 1960), label: 'Year' },
+        buildYearRangeGroup(state, 1960),
       ]
     case 'artists':
       return [

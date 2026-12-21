@@ -72,3 +72,10 @@ export const readSnapshot = (
   buffered: getBufferedEnd(element),
   status: getElementStatus(element, isLoading),
 })
+
+/** Stops `element` from buffering: drops its source. */
+export const unloadElement = (element: HTMLMediaElement) => {
+  element.pause()
+  element.removeAttribute('src')
+  element.load()
+}

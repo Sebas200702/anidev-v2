@@ -1,8 +1,8 @@
 /* Base: scrollbars, scroll helpers, icon stroke and the app shell grid.
    Imported by global.css. */
 
-/* Scrollbars — editorial hairline language, tokens only (so `.light` themes
-   them for free). Every scroll container gets it: a 10px rail with a 1px rule
+/* Scrollbars — editorial hairline language, tokens only (so every theme
+   reaches them for free). Every scroll container gets it: a 10px rail with a 1px rule
    on its leading edge and a square-ish thumb inset 2px from it; the thumb
    lights up in the editorial accent on hover/drag. Chromium/Safari read the
    ::-webkit-scrollbar rules; Firefox only understands the standard
@@ -71,4 +71,11 @@
   max-width: 100dvw;
   font-family: var(--font-body);
   scroll-timeline: --scrollApp;
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #app {
+    scroll-behavior: auto;
+  }
 }

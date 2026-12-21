@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import type { PreferencesUpdate } from '@user/schemas/user-preferences-write-schema'
 
 vi.mock('@config/env', () => ({
   env: { NODE_ENV: 'test', LOG_LEVEL: 'silent' },
@@ -8,6 +9,7 @@ const m = vi.hoisted(() => ({
   findMissing: vi.fn(),
   updateProfile: vi.fn(),
   invalidate: vi.fn(),
+  invalidateAppearance: vi.fn(),
 }))
 vi.mock('@user/repositories/catalog-ids', () => ({
   catalogIdsRepository: { findMissing: m.findMissing },
@@ -17,6 +19,7 @@ vi.mock('@user/repositories/user', () => ({
 }))
 vi.mock('@user/cache', () => ({
   userProfileCache: { invalidate: m.invalidate },
+  userAppearanceCache: { invalidate: m.invalidateAppearance },
 }))
 
 const { userPreferencesService } = await import(
@@ -48,6 +51,21 @@ beforeEach(() => {
 })
 
 describe('userPreferencesService.updatePreferences', () => {
+  it('drops the cached look only when the look changes', async () => {
+    const save = (input: PreferencesUpdate) =>
+      userPreferencesService.updatePreferences({
+        userId: 'u1',
+        targetId: 'u1',
+        input,
+      })
+    await save({ frequency: 'daily' })
+    expect(m.invalidateAppearance).not.toHaveBeenCalled()
+    await save({
+      appearance: { mode: 'light', themeId: 'ink', customThemes: [] },
+    })
+    expect(m.invalidateAppearance).toHaveBeenCalledWith('u1')
+  })
+
   it('writes, invalidates the cache and returns the profile', async () => {
     const profile = await userPreferencesService.updatePreferences({
       userId: 'u1',

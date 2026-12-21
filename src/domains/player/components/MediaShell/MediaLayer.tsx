@@ -9,6 +9,7 @@
  * failing it shows the item's artwork behind a dark scrim, never an empty
  * frame.
  */
+import { Picture } from '@components/picture/Picture'
 import {
   useCurrentItem,
   useLoadedDuration,
@@ -66,16 +67,18 @@ export function MediaLayer({
       data-mode={mode}
       data-phase={phase}
       data-kind={item?.kind}
-      className={`group/layer pointer-events-none fixed top-0 left-0 overflow-hidden data-[mode=docked]:z-10 data-[mode=docked]:rounded-editorial data-[kind=manga]:data-[mode=docked]:pointer-events-auto [&:fullscreen]:h-screen! [&:fullscreen]:w-screen! [&:fullscreen]:transform-none! [&:fullscreen]:rounded-none data-[mode=mini]:z-31 ${
+      className={`on-media group/layer pointer-events-none fixed top-0 left-0 overflow-hidden data-[mode=docked]:z-10 data-[mode=docked]:rounded-editorial data-[kind=manga]:data-[mode=docked]:pointer-events-auto [&:fullscreen]:h-screen! [&:fullscreen]:w-screen! [&:fullscreen]:transform-none! [&:fullscreen]:rounded-none data-[mode=mini]:z-31 ${
         isVisible ? '' : 'invisible'
       }`}
     >
       {item?.artworkUrl ? (
-        <img
-          src={item.artworkUrl}
+        <Picture
+          imageUrl={item.artworkUrl}
           alt=""
-          aria-hidden="true"
-          className="size-full object-cover"
+          loading="eager"
+          fetchPriority="auto"
+          imageStyles="size-full"
+          imgAttrs={{ 'aria-hidden': 'true' }}
         />
       ) : (
         <div aria-hidden="true" className="bg-surface-raised size-full" />

@@ -79,6 +79,38 @@ describe('collectProgress', () => {
   })
 })
 
+describe('collectProgress per account', () => {
+  it('reads only the namespace of the prefix it is given', () => {
+    const entries: [string, string | null][] = [
+      ['anidev:manga:progress:user:a:api:2:20', '4'],
+      ['anidev:manga:progress:user:b:api:2:30', '9'],
+      ['anidev:manga:progress:guest:api:2:40', '1'],
+    ]
+    expect(
+      collectProgress(entries, 2, 'anidev:manga:progress:user:a:')
+    ).toEqual(new Map([[20, 4]]))
+  })
+})
+
+describe("collectProgress with the reader's details keys", () => {
+  it('ignores the details written beside each page and still resumes', () => {
+    const entries: [string, string | null][] = [
+      ['anidev:manga:progress:api:2:20', '4'],
+      [
+        'anidev:manga:progress-meta:api:2:20',
+        '{"mangaId":2,"chapterId":"20","page":4,"pageCount":30,"updatedAt":1}',
+      ],
+    ]
+    const progress = collectProgress(entries, 2)
+    expect(progress).toEqual(new Map([[20, 4]]))
+    expect(pickStartChapter([{ id: 20, number: 1 }], progress)).toEqual({
+      kind: 'continue',
+      chapter: { id: 20, number: 1 },
+      page: 4,
+    })
+  })
+})
+
 describe('pickFirstChapter', () => {
   const ref = (id: number, number: number) => ({ id, number })
 

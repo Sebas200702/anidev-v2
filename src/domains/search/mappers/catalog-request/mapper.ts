@@ -9,7 +9,7 @@
  * vocabulary arrive already resolved ({@link ResolvedFacets}); closed ones
  * (`op`, `main`, `publishing`) are converted here.
  */
-import type { ResolvedFacets } from '@search/services/search-facets'
+import type { ResolvedFacets } from '@search/types'
 import {
   capitalize,
   compactRecord,
@@ -17,11 +17,9 @@ import {
   joinList,
   listOrUndefined,
   getSingleValue,
+  themeType,
 } from './helpers'
 import type { CatalogPageRequest, CatalogState } from './types'
-
-const themeType = (format: readonly string[]) =>
-  getSingleValue(format)?.toUpperCase() as 'OP' | 'ED' | undefined
 
 /**
  * Builds the service request for one page of a catalog.
@@ -50,6 +48,8 @@ export const mapCatalogRequest = (
           demographic: facets.demographic,
           producer: joinList(state.producer),
           year: state.year,
+          yearFrom: state.yearFrom,
+          yearTo: state.yearTo,
           season: state.season,
           scoreMin: state.scoreMin,
           sort: (state.sort ?? (query ? 'relevance' : undefined)) as never,
@@ -67,6 +67,8 @@ export const mapCatalogRequest = (
           demographic: joinList(facets.demographic),
           magazine: joinList(state.magazine),
           year: state.year,
+          yearFrom: state.yearFrom,
+          yearTo: state.yearTo,
           scoreMin: state.scoreMin,
           sort: getExplicitSort(state.sort),
           ...paging,
@@ -80,6 +82,8 @@ export const mapCatalogRequest = (
           type: themeType(state.format),
           provider: joinList(state.listen),
           year: state.year,
+          yearFrom: state.yearFrom,
+          yearTo: state.yearTo,
           sort: getExplicitSort(state.sort),
           ...paging,
         }) as never,

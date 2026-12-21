@@ -7,14 +7,12 @@ import { animeMediaCache } from '@anime/cache/anime-media'
 import { animeMediaNotFound } from '@anime/errors'
 import { mapAnimeMediaItems } from '@anime/mappers/anime-media'
 import type { AnimeMediaItem } from '@anime/types'
-import { cacheGet, cacheSet, withStaleCache } from '@lib/cache'
 import type { StaleResult } from '@lib/cache/cache-store-types'
-import { CacheTtl } from '@lib/cache/config'
 import { getAnimeMedia } from '@media/services/get-anime-media'
 import {
   assertAnimeExists,
   type AnimeKnownOptions,
-} from '../anime-episodes/helpers'
+} from '@anime/utils/anime-known'
 import type { AnimeMediaPage, AnimeMediaPageInput } from './types'
 
 /**
@@ -33,20 +31,10 @@ const getAllMedia = (
   malId: number,
   options?: AnimeKnownOptions
 ): Promise<StaleResult<AnimeMediaItem[]>> => {
-  const key = animeMediaCache.key(malId)
-  return withStaleCache({
-    key,
-    staleKey: `${key}:stale`,
-    getCache: () => animeMediaCache.get(malId),
-    getStaleCache: (staleKey) => cacheGet<AnimeMediaItem[]>(staleKey),
-    setCache: (_, value) => animeMediaCache.set(malId, value),
-    setStaleCache: (staleKey, value) =>
-      cacheSet(staleKey, value, { ttlSeconds: CacheTtl.Stale }),
-    compute: async () => {
-      if (!options?.animeKnown) await assertAnimeExists(malId)
-      const assets = await getAnimeMedia(malId)
-      return mapAnimeMediaItems(malId, assets)
-    },
+  return animeMediaCache.wrapStale(malId, async () => {
+    if (!options?.animeKnown) await assertAnimeExists(malId)
+    const assets = await getAnimeMedia(malId)
+    return mapAnimeMediaItems(malId, assets)
   })
 }
 

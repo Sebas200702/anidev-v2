@@ -3,7 +3,10 @@
  *
  * @module domains/player/engines/episode/driver/ready
  */
-import { createStartupStallWatch } from '../failover'
+import {
+  createStartupStallWatch,
+  type PageLifecycleEnv,
+} from '@player/engines/episode/failover'
 
 /**
  * Resolves on `canplay`; rejects on a media error, a startup stall or when
@@ -13,17 +16,23 @@ import { createStartupStallWatch } from '../failover'
  * @param signal - Cancels the wait
  * @param onFail - Releases the source on any rejection
  * @param stallMs - Startup stall limit (defaults to the failover one)
+ * @param reload - Reloads the same source when the tab returns (or the page
+ * is restored) before the media became playable; a hidden tab never stalls
+ * @param lifecycle - Tab lifecycle (defaults to the browser's)
  */
 export const waitUntilPlayable = (
   video: HTMLVideoElement,
   signal: AbortSignal,
   onFail: () => void,
-  stallMs?: number
+  stallMs?: number,
+  reload?: () => void,
+  lifecycle?: PageLifecycleEnv
 ) =>
   new Promise<void>((resolve, reject) => {
     const stall = createStartupStallWatch(
       () => fail(new Error('startup-stall')),
-      stallMs
+      stallMs,
+      { env: lifecycle, onResume: reload }
     )
     const cleanup = () => {
       stall.dispose()

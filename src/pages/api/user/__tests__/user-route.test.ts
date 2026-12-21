@@ -14,19 +14,19 @@ vi.mock('@config/env', async () => ({
   env: (await import('@shared/__tests__/helpers/test-env')).TEST_ENV,
 }))
 
-const { getUserProfile, updateUserProfile, requireAuthSession } = vi.hoisted(
+const { getUserProfile, updateUserProfile, requireRealUser } = vi.hoisted(
   () => ({
     getUserProfile: vi.fn(),
     updateUserProfile: vi.fn(),
-    requireAuthSession: vi.fn(),
+    requireRealUser: vi.fn(),
   })
 )
 vi.mock('@user/services/user', () => ({
   userService: { getUserProfile, updateUserProfile },
 }))
-vi.mock('@auth/utils', () => ({ requireAuthSession }))
+vi.mock('@auth/utils', () => ({ requireRealUser }))
 
-const { GET, PATCH } = await import('../[userId]')
+const { GET, PATCH } = await import('@/pages/api/user/[userId]')
 
 type RouteFn = (ctx: unknown) => Promise<Response>
 
@@ -112,7 +112,7 @@ describe('PATCH /api/user/[userId]', () => {
     })
 
   it('updates the profile for the owner', async () => {
-    requireAuthSession.mockReturnValue('bob')
+    requireRealUser.mockReturnValue('bob')
     updateUserProfile.mockResolvedValue({ ...userProfileFixture, name: 'New' })
 
     const res = await patch('bob', { user: { id: 'bob' } })
@@ -124,7 +124,7 @@ describe('PATCH /api/user/[userId]', () => {
   })
 
   it('returns 403 when editing another user', async () => {
-    requireAuthSession.mockReturnValue('bob')
+    requireRealUser.mockReturnValue('bob')
 
     const res = await patch('alice', { user: { id: 'bob' } })
 

@@ -14,7 +14,7 @@ import type {
   ArtistThemeStatsRow,
   ArtistYearRow,
 } from '@music/types'
-import { dbError } from '@shared/errors/db-errors'
+import { wrapDb } from '@shared/errors/db-errors'
 import { and, countDistinct, eq, sql } from 'drizzle-orm'
 
 /** Join of an artist to its visible themes (parental floor applied). */
@@ -43,7 +43,7 @@ export const artistDetailRepository = {
    * @throws {InfraError} On database failure
    */
   async getArtist(id: number): Promise<ArtistDetailRow | undefined> {
-    try {
+    return wrapDb('[GET_ARTIST_DETAIL]', { id }, async () => {
       const [row] = await db
         .select({
           id: artist.id,
@@ -57,9 +57,7 @@ export const artistDetailRepository = {
         .where(eq(artist.id, id))
         .limit(1)
       return row
-    } catch (error) {
-      throw dbError('[GET_ARTIST_DETAIL]', { id }, error)
-    }
+    })
   },
 
   /**
@@ -70,7 +68,7 @@ export const artistDetailRepository = {
    * @throws {InfraError} On database failure
    */
   async getThemeStats(id: number): Promise<ArtistThemeStatsRow> {
-    try {
+    return wrapDb('[GET_ARTIST_THEME_STATS]', { id }, async () => {
       const [row] = await db
         .select({
           themes: countDistinct(music.id),
@@ -81,9 +79,7 @@ export const artistDetailRepository = {
         .innerJoin(music, visibleThemesJoin())
         .where(eq(musicArtist.artistId, id))
       return row ?? { themes: 0, openings: 0, endings: 0 }
-    } catch (error) {
-      throw dbError('[GET_ARTIST_THEME_STATS]', { id }, error)
-    }
+    })
   },
 
   /**
@@ -97,7 +93,7 @@ export const artistDetailRepository = {
     const year = sql<
       number | null
     >`extract(year from ${music.releaseDate})::int`
-    try {
+    return wrapDb('[GET_ARTIST_THEME_YEARS]', { id }, async () => {
       return await db
         .select({ year, themes: countDistinct(music.id) })
         .from(musicArtist)
@@ -105,8 +101,6 @@ export const artistDetailRepository = {
         .where(eq(musicArtist.artistId, id))
         .groupBy(year)
         .orderBy(sql`${year} asc nulls last`)
-    } catch (error) {
-      throw dbError('[GET_ARTIST_THEME_YEARS]', { id }, error)
-    }
+    })
   },
 }

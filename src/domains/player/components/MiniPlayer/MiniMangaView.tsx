@@ -10,6 +10,7 @@
  * `data-mini-drag` starts a drag; `data-mini-media` is the rect the shell's
  * media layer fills.
  */
+import { Picture } from '@components/picture/Picture'
 import {
   IconArrowsDiagonal,
   IconGripVertical,
@@ -17,7 +18,7 @@ import {
   IconPlayerSkipForward,
   IconX,
 } from '@tabler/icons-react'
-import type { KeyboardEventHandler, Ref } from 'react'
+import type { Ref } from 'react'
 import { MINI_BUTTON, NO_PAGE_HINT } from './MiniTransport'
 
 /** Props of {@link MiniMangaView}. */
@@ -33,7 +34,6 @@ export interface MiniMangaViewProps {
   /** Live-region text announcing the card's position after a move. */
   announcement?: string
   cardRef?: Ref<HTMLDivElement>
-  onKeyDown?: KeyboardEventHandler<HTMLDivElement>
   onPreviousPage: () => void
   onNextPage: () => void
   onClose: () => void
@@ -52,7 +52,6 @@ export function MiniMangaView(props: Readonly<MiniMangaViewProps>) {
       aria-label="Mini player"
       data-mini-player
       data-mini-variant="reader"
-      onKeyDown={props.onKeyDown}
       className="border-border-strong bg-surface-raised shadow-lift focus-within:outline-focus fixed top-0 left-0 z-30 flex w-80 touch-none items-stretch overflow-hidden max-md:hidden rounded-editorial border-2 will-change-transform focus-within:outline-2 data-settling:transition-transform data-settling:duration-200 data-settling:ease-out"
     >
       <span
@@ -68,16 +67,18 @@ export function MiniMangaView(props: Readonly<MiniMangaViewProps>) {
         className="bg-surface relative h-[74px] w-[52px] shrink-0 cursor-grab overflow-hidden active:cursor-grabbing"
       >
         {props.artworkUrl ? (
-          <img
-            src={props.artworkUrl}
+          <Picture
+            imageUrl={props.artworkUrl}
             alt=""
-            className="size-full object-cover"
+            loading="eager"
+            fetchPriority="auto"
+            imageStyles="size-full"
           />
         ) : null}
       </div>
       <div className="flex min-w-0 flex-1 flex-wrap content-center gap-0.5 pt-1.5 pr-0.5 pb-0.5 pl-2.5">
         <div className="w-full min-w-0">
-          <p className="font-heading text-on-surface truncate text-[13px] leading-tight font-bold">
+          <p className="font-heading text-on-surface truncate text-13 leading-tight font-bold">
             {props.title}
           </p>
           {details.length > 0 ? (
@@ -135,19 +136,12 @@ export function MiniMangaView(props: Readonly<MiniMangaViewProps>) {
           </button>
         </div>
       </div>
-      <div
-        role="progressbar"
+      <progress
         aria-label="Chapter progress"
-        aria-valuemin={0}
-        aria-valuemax={100}
-        aria-valuenow={Math.round(props.progress * 100)}
-        className="absolute inset-x-0 bottom-0 h-[3px] bg-neutral-700"
-      >
-        <div
-          style={{ '--progress': `${props.progress * 100}%` } as never}
-          className="bg-brand-700 h-full w-(--progress)"
-        />
-      </div>
+        max={100}
+        value={Math.round(props.progress * 100)}
+        className="absolute inset-x-0 bottom-0 h-[3px] w-full appearance-none overflow-hidden border-0 bg-neutral-700 [&::-moz-progress-bar]:bg-brand-700 [&::-webkit-progress-bar]:bg-neutral-700 [&::-webkit-progress-value]:bg-brand-700"
+      />
       <p aria-live="polite" className="sr-only">
         {props.announcement}
       </p>

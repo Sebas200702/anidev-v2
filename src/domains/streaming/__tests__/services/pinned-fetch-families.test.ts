@@ -13,8 +13,8 @@ import {
   preferredFamily,
   rememberFamily,
   resetFamilyMemory,
-} from '../../services/upstream-fetch/connect-order'
-import { createPinnedFetch } from '../../services/upstream-fetch/pinned-fetch'
+} from '@streaming/services/upstream-fetch/connect-order'
+import { createPinnedFetch } from '@streaming/services/upstream-fetch/pinned-fetch'
 
 let server: Server
 let port: number

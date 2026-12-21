@@ -8,7 +8,7 @@
 import type { AnimeDB } from '@anime/types'
 import type { SceneFrameHit } from '@search/repositories/scene-frame'
 import { imageSearchResultSchema } from '@search/schemas/image-search-schema'
-import type { AnimeSearchCard } from '@search/services/catalog-search/types'
+import type { AnimeSearchCard } from '@search/types'
 import type { ImageSearchDeps } from '@search/services/image-search/service'
 import sharp from 'sharp'
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'

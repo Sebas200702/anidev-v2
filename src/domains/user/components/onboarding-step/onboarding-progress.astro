@@ -1,0 +1,23 @@
+---
+/**
+ * OnboardingProgress — "Step 2 of 4" with one bar per step.
+ *
+ * @module domains/user/components/onboarding-step/onboarding-progress
+ */
+import type { OnboardingStepLinks } from '@user/utils/onboarding-steps'
+
+type Props = Pick<OnboardingStepLinks, 'number' | 'total'>
+
+const { number, total } = Astro.props
+---
+
+<div class="font-label text-on-surface-muted flex items-center gap-4 text-13">
+  <span aria-hidden="true" class="flex flex-1 gap-1.5">
+    {
+      Array.from({ length: total }, (_, index) => (
+        <i class:list={['h-1 flex-1', index < number ? 'bg-brand-500' : 'bg-border-strong']} />
+      ))
+    }
+  </span>
+  Step {number} of {total}
+</div>

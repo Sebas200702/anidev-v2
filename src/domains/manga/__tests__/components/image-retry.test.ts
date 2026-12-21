@@ -5,7 +5,7 @@
  * @module domains/manga/__tests__/components/image-retry
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { initImageRetry } from '../../components/manga-reader/image-retry'
+import { initImageRetry } from '@manga/components/manga-reader/image-retry'
 
 const build = (): { root: HTMLElement; image: HTMLImageElement } => {
   // A fresh root per test: listeners are never removed from old ones.
@@ -28,20 +28,13 @@ describe('initImageRetry', () => {
     expect(image.getAttribute('src')).toBe('/api/manga/image/tok.sig?r=1')
   })
 
-  it('keeps the original path when retrying again', () => {
+  it.each([
+    ['keeps the original path when retrying again', 3, 2],
+    ['gives up after the retry budget', 2, 5],
+  ])('%s', (_title, maxRetries, failures) => {
     const { root, image } = build()
-    initImageRetry(root, { maxRetries: 3, delayMs: 10 })
-    for (let attempt = 0; attempt < 2; attempt += 1) {
-      image.dispatchEvent(new Event('error'))
-      vi.advanceTimersByTime(5000)
-    }
-    expect(image.getAttribute('src')).toBe('/api/manga/image/tok.sig?r=2')
-  })
-
-  it('gives up after the retry budget', () => {
-    const { root, image } = build()
-    initImageRetry(root, { maxRetries: 2, delayMs: 10 })
-    for (let attempt = 0; attempt < 5; attempt += 1) {
+    initImageRetry(root, { maxRetries, delayMs: 10 })
+    for (let attempt = 0; attempt < failures; attempt += 1) {
       image.dispatchEvent(new Event('error'))
       vi.advanceTimersByTime(5000)
     }

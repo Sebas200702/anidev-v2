@@ -5,14 +5,7 @@
  */
 import { createLyricsPrefsStore } from '@player/services/lyrics'
 import { describe, expect, it } from 'vitest'
-
-const createStorage = () => {
-  const data = new Map<string, string>()
-  return {
-    getItem: (key: string) => data.get(key) ?? null,
-    setItem: (key: string, value: string) => void data.set(key, value),
-  }
-}
+import { createStorage } from '@player/__tests__/helpers/storage'
 
 describe('lyrics sync preference', () => {
   it('defaults to line and remembers the word-sync opt-in', () => {

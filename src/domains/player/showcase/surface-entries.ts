@@ -3,18 +3,18 @@
  *
  * @module domains/player/showcase/surface-entries
  */
-import MobileBarShowcase from '@player/components/MobileBar/MobileBarShowcase.astro'
-import QueueDrawerShowcase from '@player/components/QueueDrawer/QueueDrawerShowcase.astro'
-import QueueAddPickerShowcase from '@player/components/QueueAddPicker/QueueAddPickerShowcase.astro'
+import MobileBarShowcase from '@player/components/MobileBar/mobile-bar-showcase.astro'
+import QueueDrawerShowcase from '@player/components/QueueDrawer/queue-drawer-showcase.astro'
+import QueueAddPickerShowcase from '@player/components/QueueAddPicker/queue-add-picker-showcase.astro'
 import type { ShowcaseEntry } from '@components/showcase'
-import { musicItemFixture, queueRowsFixture } from '../fixtures'
-
-const statusControl = {
-  name: 'status',
-  label: 'Status',
-  kind: 'select',
-  options: ['playing', 'paused', 'loading', 'error'],
-} as const
+import { musicItemFixture, queueRowsFixture } from '@player/fixtures'
+import {
+  textControl,
+  numberControl,
+  selectControl,
+  booleanControl,
+  statusControl,
+} from './controls'
 
 /** Narrow-layout surfaces of the player. */
 export const surfaceShowcaseEntries: readonly ShowcaseEntry[] = [
@@ -35,23 +35,13 @@ export const surfaceShowcaseEntries: readonly ShowcaseEntry[] = [
       toast: 'Added 28 episodes to queue',
     },
     controls: [
-      { name: 'title', label: 'Title', kind: 'text' },
-      {
-        name: 'view',
-        label: 'View',
-        kind: 'select',
-        options: ['root', 'choose'],
-      },
-      {
-        name: 'status',
-        label: 'Status',
-        kind: 'select',
-        options: ['loading', 'ready', 'error'],
-      },
-      { name: 'count', label: 'Episodes listed', kind: 'number' },
-      { name: 'total', label: 'Episodes in series', kind: 'number' },
-      { name: 'chosen', label: 'Chosen', kind: 'number' },
-      { name: 'toast', label: 'Toast', kind: 'text' },
+      textControl('title', 'Title'),
+      selectControl('view', 'View', ['root', 'choose']),
+      selectControl('status', 'Status', ['loading', 'ready', 'error']),
+      numberControl('count', 'Episodes listed'),
+      numberControl('total', 'Episodes in series'),
+      numberControl('chosen', 'Chosen'),
+      textControl('toast', 'Toast'),
     ],
     presets: [
       { label: 'checklist', values: { view: 'choose' } },
@@ -68,7 +58,7 @@ export const surfaceShowcaseEntries: readonly ShowcaseEntry[] = [
       'Frame of the queue on pages without a dock: a non-modal 400 px panel from md up, a bottom sheet below. It wraps the same queue list as the side column.',
     component: QueueDrawerShowcase,
     fixture: queueRowsFixture,
-    controls: [{ name: 'summary', label: 'Summary', kind: 'text' }],
+    controls: [textControl('summary', 'Summary')],
     stageClass: 'max-w-md',
   },
   {
@@ -88,17 +78,13 @@ export const surfaceShowcaseEntries: readonly ShowcaseEntry[] = [
       progress: 0.4,
     },
     controls: [
-      { name: 'title', label: 'Title', kind: 'text' },
-      { name: 'subtitle', label: 'Artist', kind: 'text' },
-      { name: 'lyricLine', label: 'Lyric line', kind: 'text' },
+      textControl('title', 'Title'),
+      textControl('subtitle', 'Artist'),
+      textControl('lyricLine', 'Lyric line'),
       statusControl,
-      {
-        name: 'thumb',
-        label: 'Thumbnail',
-        kind: 'select',
-        options: ['video', 'square', 'portrait'],
-      },
-      { name: 'progress', label: 'Progress (0-1)', kind: 'number' },
+      booleanControl('isBusy', 'Buffering'),
+      selectControl('thumb', 'Thumbnail', ['video', 'square', 'portrait']),
+      numberControl('progress', 'Progress (0-1)'),
     ],
     stageClass: 'max-w-sm',
   },

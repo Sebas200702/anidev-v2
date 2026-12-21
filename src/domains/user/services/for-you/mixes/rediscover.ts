@@ -8,8 +8,8 @@ import {
   FOR_YOU_TRACK_LIMIT,
   REDISCOVER_MIN_PLAYS,
   REDISCOVER_QUIET_DAYS,
-} from '../constants'
-import type { MixContext, RawMix } from '../types'
+} from '@user/services/for-you/constants'
+import type { MixContext, RawMix } from '@user/services/for-you/types'
 
 const DAY_MS = 24 * 60 * 60 * 1000
 
@@ -25,7 +25,7 @@ export const buildRediscover = async ({
         stat.total >= REDISCOVER_MIN_PLAYS &&
         stat.lastPlayedAt.getTime() < cutoff
     )
-    .sort(
+    .toSorted(
       (left, right) =>
         right.total - left.total ||
         right.lastPlayedAt.getTime() - left.lastPlayedAt.getTime() ||

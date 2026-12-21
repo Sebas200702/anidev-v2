@@ -9,7 +9,10 @@ import { enrichCatalogPage } from '@search/services/catalog-search/enrich'
 import type { CatalogPageRequest } from '@search/mappers/catalog-request'
 import { fetchCatalogPage } from './fetch-page'
 import { fetchCatalogRequest } from './fetch-request'
-import type { CatalogSearchQuery, CatalogSearchResult } from './types'
+import type {
+  CatalogSearchQuery,
+  CatalogSearchResult,
+} from '@search/types/catalog-search-service-types'
 
 /**
  * Searches one catalog and enriches its cards with search-only fields.

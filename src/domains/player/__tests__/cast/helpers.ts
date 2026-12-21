@@ -7,11 +7,17 @@ import type {
   BackendHooks,
   CastBackend,
   CastBackendId,
+  CastChange,
   CastControl,
   RemoteSnapshot,
 } from '@player/cast/types'
 import { createCastController } from '@player/cast/controller'
-import type { CastTarget } from '@player/types'
+import type {
+  CastTarget,
+  EngineEvent,
+  EngineSnapshot,
+  MediaEngine,
+} from '@player/types'
 import { vi } from 'vitest'
 
 /** A backend whose hooks and `start` result the test controls. */
@@ -33,7 +39,7 @@ export const fakeBackend = (
 
 /** A page-driven control with a mutable snapshot. */
 export const fakeControl = (snapshot: Partial<RemoteSnapshot> = {}) => {
-  const listeners = new Set<(change: 'time' | 'status' | 'ended') => void>()
+  const listeners = new Set<(change: CastChange) => void>()
   const current: RemoteSnapshot = {
     position: 0,
     duration: 1400,
@@ -52,12 +58,15 @@ export const fakeControl = (snapshot: Partial<RemoteSnapshot> = {}) => {
       return () => listeners.delete(listener)
     },
     load: vi.fn().mockResolvedValue(undefined),
+    setTextTrack: vi.fn(),
+    setRate: vi.fn(),
+    setTextStyle: vi.fn(),
     end: vi.fn(),
   }
   return {
     control,
     current,
-    emit: (change: 'time' | 'status' | 'ended') =>
+    emit: (change: CastChange) =>
       listeners.forEach((listener) => {
         listener(change)
       }),
@@ -77,3 +86,64 @@ export const targetOf = (patch: Partial<CastTarget> = {}): CastTarget => ({
 /** A controller that treats the current item as an episode. */
 export const makeController = (...backends: CastBackend[]) =>
   createCastController({ backends, getKind: () => 'episode' })
+
+/** A video engine whose cast target and events the test controls. */
+export const fakeEngine = () => {
+  const listeners = new Set<(event: EngineEvent) => void>()
+  const snapshot: EngineSnapshot = {
+    position: 5,
+    duration: 1400,
+    buffered: 60,
+    status: 'paused',
+  }
+  const engine = {
+    kind: 'episode',
+    capabilities: {
+      seek: true,
+      rate: true,
+      quality: true,
+      captions: true,
+      audioTracks: true,
+      pip: true,
+      cast: false,
+      crossfade: false,
+      temporal: true,
+    },
+    load: vi.fn().mockResolvedValue(undefined),
+    play: vi.fn().mockResolvedValue(undefined),
+    pause: vi.fn(),
+    seek: vi.fn(),
+    setVolume: vi.fn(),
+    setRate: vi.fn(),
+    getSnapshot: () => snapshot,
+    subscribe: (listener: (event: EngineEvent) => void) => {
+      listeners.add(listener)
+      return () => listeners.delete(listener)
+    },
+    castTarget: vi.fn(() => targetOf({ position: 42 })),
+    attach: vi.fn(),
+    destroy: vi.fn(),
+  } as unknown as MediaEngine
+  return {
+    engine,
+    emit: (event: EngineEvent) =>
+      listeners.forEach((l) => {
+        l(event)
+      }),
+  }
+}
+
+/** A music-like engine exposing the warm-gate contract. */
+export type Warm = MediaEngine & { hold(): void; publish(): void }
+
+/** A fake engine that follows the warm-gate contract (`hold`/`publish`). */
+export const warmEngine = (url: string) => {
+  const fake = fakeEngine()
+  const engine = fake.engine as Warm
+  engine.hold = vi.fn()
+  engine.publish = vi.fn()
+  ;(engine.castTarget as ReturnType<typeof vi.fn>).mockImplementation(() =>
+    targetOf({ url, position: 0 })
+  )
+  return engine
+}

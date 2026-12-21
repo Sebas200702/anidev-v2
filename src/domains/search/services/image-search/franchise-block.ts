@@ -10,7 +10,7 @@
 
 import type { AnimeDB } from '@anime/types'
 import type { ImageSearchFranchise } from '@search/schemas/image-search-franchise-schema'
-import type { AnimeSearchCard } from '@search/services/catalog-search/types'
+import type { AnimeSearchCard } from '@search/types'
 import { logger } from '@utils/logger-util'
 import { chronological, startingPoint } from './franchise-order'
 

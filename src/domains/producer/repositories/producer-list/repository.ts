@@ -4,11 +4,11 @@
  * @module domains/producer/repositories/producer-list/repository
  */
 import { db } from '@db/client'
-import { dbError } from '@shared/errors/db-errors'
+import { wrapDb } from '@shared/errors/db-errors'
 import type { ProducerListQuery } from '@producer/types'
 import { sql } from 'drizzle-orm'
 import { producerListFromSql, producerListOrderSql } from './helpers'
-import type { ProducerListRow } from './types'
+import type { ProducerListRow } from '@producer/types/producer-list-repository-types'
 
 /**
  * Repository for listing producers with their credited-work counts.
@@ -28,7 +28,7 @@ export const producerListRepository = {
    */
   async getProducers(query: ProducerListQuery): Promise<ProducerListRow[]> {
     const { page, limit, sort } = query
-    try {
+    return wrapDb('[GET_PRODUCERS]', { page, limit }, async () => {
       const result = await db.execute<ProducerListRow>(sql`
         SELECT p.mal_id AS "malId", n.title AS name,
           COALESCE(w.works, 0)::int AS works
@@ -36,9 +36,7 @@ export const producerListRepository = {
         ${producerListOrderSql(sort)}
         LIMIT ${limit} OFFSET ${(page - 1) * limit}`)
       return result.rows
-    } catch (error) {
-      throw dbError('[GET_PRODUCERS]', { page, limit }, error)
-    }
+    })
   },
 
   /**
@@ -49,13 +47,11 @@ export const producerListRepository = {
    * @throws {InfraError} On database failure
    */
   async countProducers(query: ProducerListQuery): Promise<number> {
-    try {
+    return wrapDb('[COUNT_PRODUCERS]', {}, async () => {
       const result = await db.execute<{ total: number }>(
         sql`SELECT count(*)::int AS total ${producerListFromSql(query)}`
       )
       return result.rows[0]?.total ?? 0
-    } catch (error) {
-      throw dbError('[COUNT_PRODUCERS]', {}, error)
-    }
+    })
   },
 }

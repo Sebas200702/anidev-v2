@@ -8,7 +8,7 @@
  * middle-click and no-JS all work) and the active one carries
  * `aria-current="page"` with the accent underline. Scrolls horizontally on
  * narrow screens; every link is a ≥44px target. Renders nothing with a single
- * tab.
+ * tab. A tab without an `Icon` gets one from its id ({@link getEntityTabIcon}).
  *
  * @example
  * ```astro
@@ -16,6 +16,7 @@
  *   tabs={[{ id: 'overview', label: 'Overview', href: '/manga/2/berserk' }]} />
  * ```
  */
+import { getEntityTabIcon } from './tab-icons'
 import type { EntityTab } from './types'
 
 interface Props {
@@ -25,26 +26,28 @@ interface Props {
 }
 
 const { tabs, activeTab, label } = Astro.props as Props
+const items = tabs.map((tab) => ({
+  ...tab,
+  Icon: tab.Icon ?? getEntityTabIcon(tab.id),
+}))
 ---
 
 {
   tabs.length > 1 && (
     <nav aria-label={label} class="border-border border-b">
       <ul class="-mb-px flex gap-1 overflow-x-auto">
-        {tabs.map(({ id, label: tabLabel, href, count, Icon }) => (
+        {items.map(({ id, label: tabLabel, href, count, Icon }) => (
           <li class="shrink-0">
             <a
               href={href}
               aria-current={id === activeTab ? 'page' : undefined}
               class="font-label text-on-surface-muted not-aria-[current=page]:hover:text-on-surface not-aria-[current=page]:hover:border-border-strong not-aria-[current=page]:hover:bg-surface-raised/60 aria-[current=page]:text-on-surface aria-[current=page]:border-editorial-accent focus-visible:outline-focus inline-flex min-h-11 items-center gap-2 border-b-2 border-transparent px-3 text-xs font-bold tracking-[0.18em] uppercase transition-[color,background-color,border-color] duration-200 focus-visible:outline-2 focus-visible:-outline-offset-2"
             >
-              {Icon && (
-                <Icon
-                  aria-hidden="true"
-                  className="size-4 shrink-0"
-                  strokeWidth={2}
-                />
-              )}
+              <Icon
+                aria-hidden="true"
+                className="size-4 shrink-0"
+                strokeWidth={2}
+              />
               {tabLabel}
               {count !== undefined && (
                 <span class="text-on-surface-subtle font-normal">{count}</span>

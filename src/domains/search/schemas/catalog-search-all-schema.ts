@@ -7,9 +7,11 @@ import { z } from 'zod'
 import { musicCardSchema } from '@music/schemas/music-card-schema'
 import { playlistApiSchema } from '@user/schemas/playlist-schema'
 import { createApiResponseSchema } from '@shared/schemas/api-schema'
+import { queryText } from '@shared/schemas/query-schema'
 import {
   SEARCH_ALL_DEFAULT_LIMIT,
   SEARCH_ALL_MAX_LIMIT,
+  SEARCH_QUERY_MIN_LENGTH,
 } from '@search/constants'
 import {
   animeSearchCardSchema,
@@ -27,11 +29,11 @@ import {
  * @remarks
  * | Field | Validation |
  * |-------|------------|
- * | `q` | trimmed string, 1–100 chars (people catalogs answer empty below 2) |
+ * | `q` | trimmed string, 3–100 chars, no control characters |
  * | `limit` | cards per catalog, `1–10`, default `2` |
  */
 export const catalogSearchAllQuerySchema = z.object({
-  q: z.string().trim().min(1).max(100),
+  q: queryText(SEARCH_QUERY_MIN_LENGTH, 100),
   limit: z.coerce
     .number()
     .int()

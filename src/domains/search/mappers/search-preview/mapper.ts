@@ -4,10 +4,7 @@
  * @module domains/search/mappers/search-preview/mapper
  */
 import { SEARCH_PREVIEW_MUSIC_HERO_WIDTH } from '@search/constants'
-import type {
-  PreviewRowByType,
-  SearchPreviewType,
-} from '@search/repositories/search-preview'
+import type { PreviewRowByType, SearchPreviewType } from '@search/types'
 import type { SearchPreview } from '@search/schemas/search-preview-schema'
 import {
   buildAnimePosterUrl,

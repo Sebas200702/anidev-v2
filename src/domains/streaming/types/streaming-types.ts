@@ -8,8 +8,8 @@
  * `/seg.jpg`, `/sub.vtt`) via {@link module:domains/streaming/constants}.
  */
 
-import type { SubtitleType } from '../languages'
-import type { AlternativeQuality } from '../schemas'
+import type { SubtitleType } from '@streaming/languages'
+import type { AlternativeQuality } from '@streaming/schemas'
 
 /**
  * Proxy URL kind carried in rewritten `/api/stream` paths.
@@ -40,6 +40,8 @@ export interface StreamPathParts {
   kind: StreamProxyKind | null
   /** Sealed upstream URL for rewritten sub-requests; `null` for the manifest. */
   blob: string | null
+  /** `full` for the cacheable whole-object mp4 variant; absent otherwise. */
+  variant?: 'full'
 }
 
 /** Signature context inherited by every rewritten playlist URI. */
@@ -77,7 +79,10 @@ export interface EpisodePlaybackSource {
   quality: string | null
   /** Preference order within an audio group (lower first). */
   priority: number
-  /** Per-request signed manifest path `/api/stream/{sourceId}/{expiry}/{hmac}`. */
+  /**
+   * Per-request signed manifest path `/api/stream/{sourceId}/{expiry}/{hmac}`;
+   * for a warm mp4, the cacheable `/api/stream/{sourceId}/{expiry}/{hmac}/full`.
+   */
   url: string
   /** Canonical BCP-47 audio language code (`ja`, `en`, …). */
   audioLanguage: string

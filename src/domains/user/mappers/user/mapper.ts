@@ -10,6 +10,7 @@
  * @see {@link UserProfile} for the output shape
  * @see {@link UserProfileDB} for the input shape
  */
+import { USER_INTERESTS } from '@user/constants'
 import type { UserProfile, UserPreferences } from '@user/types/user-types'
 import type { MapUserProfileInput } from './types'
 
@@ -43,11 +44,17 @@ import type { MapUserProfileInput } from './types'
  * // profile.history.watchedAnimes is number[]
  * ```
  */
-const parseIdList = (value: string | null): number[] =>
+export const parseIdList = (value: string | null): number[] =>
   (value ?? '')
     .split(',')
     .map((entry) => Number.parseInt(entry.trim(), 10))
     .filter((entry): entry is number => Number.isInteger(entry))
+
+/** Reads the stored interests, dropping unknown values. */
+export const parseInterests = (value: string | null) => {
+  const stored = new Set((value ?? '').split(','))
+  return USER_INTERESTS.filter((interest) => stored.has(interest))
+}
 
 const normalizeGender = (
   value: string | null
@@ -86,6 +93,10 @@ export const mapUserProfile = ({
     preferredFormat: userProfile.preferredFormat ?? undefined,
     favoriteGenres: parseIdList(userProfile.favoriteGenres),
     favoriteStudios: parseIdList(userProfile.favoriteStudios),
+    favoriteMangas: parseIdList(userProfile.favoriteMangas),
+    favoriteMusic: parseIdList(userProfile.favoriteMusic),
+    interests: parseInterests(userProfile.interests),
+    appearance: userProfile.appearance ?? undefined,
   }
 
   return {

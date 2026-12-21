@@ -1,0 +1,41 @@
+---
+/**
+ * KaraokeSheetShowcase — static render of the phone karaoke sheet for
+ * `/showcase`, framed at 390 px with the lyric view inside.
+ *
+ * @module domains/player/components/KaraokeSheet/karaoke-sheet-showcase
+ * @remarks
+ * The live sheet is `fixed` over the page; the playground shows it in flow.
+ */
+import { LyricsStageView, type LyricsStageViewProps } from '@player/components/LyricsStage'
+import { KaraokeSheetView, type KaraokeSheetViewProps } from './KaraokeSheetView'
+
+type Props = Omit<
+  KaraokeSheetViewProps,
+  'children' | 'onClose' | 'onToggle' | 'onSeek' | 'onPrevious' | 'onNext'
+> & { lyrics: Omit<LyricsStageViewProps, 'onSeekLine' | 'onToggleLayer' | 'onNudge' | 'onResetOffset' | 'onRetry'> }
+
+const { lyrics, ...sheet } = Astro.props as Props
+const noop = () => {}
+---
+
+<div>
+  <KaraokeSheetView
+    {...sheet}
+    isPreview
+    onClose={noop}
+    onToggle={noop}
+    onSeek={noop}
+    onPrevious={noop}
+    onNext={noop}
+  >
+    <LyricsStageView
+      {...lyrics}
+      onSeekLine={noop}
+      onToggleLayer={noop}
+      onNudge={noop}
+      onResetOffset={noop}
+      onRetry={noop}
+    />
+  </KaraokeSheetView>
+</div>

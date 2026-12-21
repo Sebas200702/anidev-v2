@@ -10,27 +10,7 @@ import { createInitialState } from '@player/stores/use-player-store/initial'
 import { playerStore } from '@player/stores/use-player-store/store'
 import { serializeDockItem } from '@player/utils/dock-item'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import type { makeItem } from '../helpers/queue'
-
-/** A trailer: the one kind with no page of its own. */
-const trailerItem = (uid: string) =>
-  ({
-    uid,
-    kind: 'trailer' as const,
-    resourceId: `trailer:${uid}`,
-    title: 'Trailer',
-    transition: { crossfadeSeconds: 0, autoAdvance: false },
-    payload: { videoId: 'x' },
-  }) as unknown as ReturnType<typeof makeItem>
-
-const episode = (malId: number, number: number) => ({
-  uid: `ep:${malId}:${number}`,
-  kind: 'episode' as const,
-  resourceId: `episode:${malId}:${number}`,
-  title: `Episode ${number}`,
-  transition: { crossfadeSeconds: 0, autoAdvance: true },
-  payload: { malId, episodeId: '', number },
-})
+import { episode, trailerItem } from '@player/__tests__/helpers/follow-items'
 
 const navigate = vi.fn()
 let stop = () => {}

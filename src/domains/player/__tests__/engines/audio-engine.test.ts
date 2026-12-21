@@ -6,7 +6,7 @@
 import { createAudioEngine } from '@player/engines/audio'
 import type { EngineEvent, MusicItem } from '@player/types'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { FakeAudio, FakeContext } from '../helpers/audio'
+import { FakeAudio, FakeContext } from '@player/__tests__/helpers/audio'
 
 const item: MusicItem = {
   uid: 'u1',
@@ -119,12 +119,12 @@ describe('audio engine', () => {
     expect(events).toEqual([{ type: 'statuschange' }, { type: 'statuschange' }])
   })
 
-  it('reports a fatal error and a snapshot error status', async () => {
+  it('reports a fatal error and a snapshot error status for a decode error', async () => {
     const engine = build()
     const events: EngineEvent[] = []
     engine.subscribe((event) => events.push(event))
     await loadItem(engine)
-    audio.error = { code: 4 }
+    audio.error = { code: 3 }
     audio.emit('error')
     expect(events.at(-1)).toMatchObject({ type: 'error', fatal: true })
     expect(engine.getSnapshot().status).toBe('error')

@@ -24,18 +24,17 @@ import {
   usePlayerStore,
 } from '@player/stores/use-player-store'
 import { playerStore } from '@player/stores/use-player-store/store'
-import { formatClock } from '@player/utils/format-time'
+import { formatClock, formatDuration } from '@player/utils/format-time'
 import { getPositionAt } from '@player/utils/playback-position'
+import { openQueue } from '@player/components/QueueDrawer/open-queue'
 import { toggleFullscreen } from '@player/components/MediaShell/browser'
 import { AudioDockBarView } from './AudioDockBarView'
 import { useSettingsAside } from '@player/services/settings-aside'
+import {
+  useIsMusicBusy,
+  useMusicMode,
+} from '@player/components/music-mode-toggle'
 import { useMusicBar } from './use-music-bar'
-
-const focusQueue = () => {
-  const column = document.querySelector<HTMLElement>('[data-player-queue]')
-  column?.scrollIntoView({ block: 'center' })
-  column?.focus({ preventScroll: true })
-}
 
 /** Frame notice when playback failed. */
 const getDetail = (status: string) =>
@@ -52,6 +51,8 @@ export function AudioDockBar() {
   const volume = usePlayerStore((state) => state.prefs.volume)
   const upcoming = usePlayerStore((state) => selectUpcomingUids(state).length)
   const music = useMusicBar()
+  const mode = useMusicMode()
+  const isBusy = useIsMusicBusy()
   const isSettingsOpen = useSettingsAside((state) => state.isOpen)
   if (!item) return null
 
@@ -60,17 +61,22 @@ export function AudioDockBar() {
       title={item.title}
       artist={item.subtitle}
       status={status}
+      isBusy={isBusy}
       position={position}
       duration={duration}
       positionLabel={formatClock(position)}
-      durationLabel={formatClock(duration)}
+      durationLabel={formatDuration(duration)}
       detail={music.notice ?? getDetail(status)}
       summary={music.summary}
       isLyricsVisible={music.isLyricsVisible}
       onToggleLyrics={music.onToggleLyrics}
       isSettingsOpen={isSettingsOpen}
+      isVideo={mode.isVideo}
+      hasVideo={mode.hasVideo}
+      isSwitching={mode.isSwitching}
+      onToggleMode={mode.onToggle}
       onFullscreen={() =>
-        isMobileViewport() ? openKaraoke() : toggleFullscreen()
+        isMobileViewport() && !mode.isVideo ? openKaraoke() : toggleFullscreen()
       }
       queueCount={upcoming + 1}
       isMuted={isMuted}
@@ -91,7 +97,7 @@ export function AudioDockBar() {
       onNext={() => dispatch({ type: 'next', reason: 'user' })}
       canNext={canNext}
       onToggleMute={toggleMute}
-      onQueue={focusQueue}
+      onQueue={openQueue}
     />
   )
 }

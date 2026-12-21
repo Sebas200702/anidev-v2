@@ -2,8 +2,7 @@
  * @module lib/db/schemas/auth-schema
  *
  * Better Auth persistence layer: user accounts, sessions, linked OAuth/credential
- * accounts, and verification tokens. Drizzle relation helpers live in the
- * sibling `auth-relations` module, which imports the tables from here.
+ * accounts, and verification tokens.
  *
  * @remarks
  * Table and column names follow Better Auth Drizzle adapter conventions.
@@ -11,7 +10,6 @@
  * deletes on `userId` foreign keys remove orphaned sessions and accounts.
  *
  * @see {@link module:lib/auth/server} for adapter registration
- * @see {@link module:lib/db/schemas/auth-relations} for the relation graph
  * @see {@link module:lib/db/schemas/profile} for extended user profile data
  */
 import { sql } from 'drizzle-orm'
@@ -24,6 +22,7 @@ import { pgTable, text, boolean, timestamp, index } from 'drizzle-orm/pg-core'
  * - `id` — Text primary key (Better Auth generated).
  * - `email` — Unique login identifier; required.
  * - `emailVerified` — Boolean gate for verified-only flows.
+ * - `isAnonymous` — Visitor session created by the `anonymous` plugin; not an account.
  * - `createdAt` / `updatedAt` — Millisecond timestamps, auto-maintained.
  *
  * @see {@link session} for active login sessions
@@ -35,6 +34,9 @@ export const user = pgTable('user', {
   email: text('email').notNull().unique(),
   emailVerified: boolean('email_verified').default(false).notNull(),
   image: text('image'),
+  // Better Auth `anonymous` plugin: `true` for visitor sessions, which move
+  // into a real account on sign-up or sign-in. Nullable, as the plugin expects.
+  isAnonymous: boolean('is_anonymous').default(false),
   createdAt: timestamp('created_at', { withTimezone: true })
     .default(sql`now()`)
     .notNull(),
@@ -51,8 +53,6 @@ export const user = pgTable('user', {
  * - `token` — Unique session token stored in HTTP-only cookie.
  * - `expiresAt` — Hard expiry; expired tokens must be rejected.
  * - `userId` — FK to {@link user.id}; indexed for lookup by user.
- *
- * @see {@link module:lib/db/schemas/auth-relations.sessionRelations} for Drizzle `user` join
  */
 export const session = pgTable(
   'session',
@@ -83,8 +83,6 @@ export const session = pgTable(
  * - `providerId` + `accountId` — Composite provider identity (e.g. google + sub).
  * - `password` — Hashed credential for email/password provider when present.
  * - Token columns — OAuth access/refresh tokens and expiry metadata.
- *
- * @see {@link module:lib/db/schemas/auth-relations.accountRelations} for Drizzle `user` join
  */
 export const account = pgTable(
   'account',

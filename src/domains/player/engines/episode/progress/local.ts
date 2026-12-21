@@ -3,12 +3,17 @@
  *
  * @module domains/player/engines/episode/progress/local
  * @remarks
- * A bounded `localStorage` map keyed by anime and episode number, behind
+ * A bounded `localStorage` map keyed by anime and episode number, one per
+ * account (guest when signed out; see `storage-scope`), behind
  * try/catch; every write re-reads the map first and changes one entry, so
  * tabs do not drop each other's entries: storage can be blocked, full or corrupt, and playback must never
  * notice.
  */
 import { LOCAL_PROGRESS_CAP, LOCAL_PROGRESS_KEY } from '@player/constants'
+import {
+  currentScopedKey,
+  migrateLegacyProgress,
+} from '@player/utils/storage-scope'
 
 /** One stored position. */
 export interface LocalProgress {
@@ -23,8 +28,9 @@ const keyOf = (malId: number, number: number) => `${malId}:${number}`
 
 const readMap = (): ProgressMap => {
   try {
+    migrateLegacyProgress()
     const parsed: unknown = JSON.parse(
-      localStorage.getItem(LOCAL_PROGRESS_KEY) ?? '{}'
+      localStorage.getItem(currentScopedKey(LOCAL_PROGRESS_KEY)) ?? '{}'
     )
     return typeof parsed === 'object' && parsed !== null
       ? (parsed as ProgressMap)
@@ -60,10 +66,10 @@ export const writeLocalProgress = (
       updatedAt: now,
     }
     const newest = Object.entries(map)
-      .sort(([, a], [, b]) => b.updatedAt - a.updatedAt)
+      .toSorted(([, a], [, b]) => b.updatedAt - a.updatedAt)
       .slice(0, LOCAL_PROGRESS_CAP)
     localStorage.setItem(
-      LOCAL_PROGRESS_KEY,
+      currentScopedKey(LOCAL_PROGRESS_KEY),
       JSON.stringify(Object.fromEntries(newest))
     )
   } catch {

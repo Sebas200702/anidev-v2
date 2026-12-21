@@ -3,18 +3,42 @@
  * `/manga/:malId` — redirects to the canonical `/manga/:malId/:slug`.
  *
  * @module pages/manga/[malId]/index
+ * @remarks
+ * A missing manga is a 404; a failing source answers 503 with `Retry-After`
+ * and `noindex`, so crawlers retry instead of dropping the URL.
  */
-import { buildMangaHref } from '@manga/utils/manga-chapter-href'
+import { withRequestSearch } from '@utils/entity-route'
+import ServiceUnavailable from '@components/service-unavailable/service-unavailable.astro'
+import Base from '@layouts/base-layout.astro'
 import { mangaFullService } from '@manga/services/manga-full'
+import { resolveBareManga } from '@manga/utils/manga-page/resolve-bare-manga'
+import { INFRA_RETRY_AFTER_SECONDS } from '@shared/errors/error-http-maps'
 
-const malId = Number(Astro.params.malId)
-if (!Number.isSafeInteger(malId) || malId <= 0) {
+const resolved = await resolveBareManga({
+  malId: Astro.params.malId,
+  load: (malId) =>
+    mangaFullService.getMangaFullByMalId(malId).then(({ value }) => value),
+})
+if (resolved.kind === 'not-found') {
   return Astro.rewrite('/404')
 }
-try {
-  const { value } = await mangaFullService.getMangaFullByMalId(malId)
-  return Astro.redirect(buildMangaHref(malId, value.slug), 301)
-} catch {
-  return Astro.rewrite('/404')
+if (resolved.kind === 'redirect') {
+  return Astro.redirect(withRequestSearch(resolved.location, Astro.url.search), 301)
 }
+Astro.response.status = 503
+Astro.response.headers.set('Retry-After', String(INFRA_RETRY_AFTER_SECONDS))
 ---
+
+<Base
+  title="Service unavailable - AniDev"
+  description="AniDev is temporarily unavailable. Please retry shortly."
+  imageUrl=""
+  url={Astro.url.pathname}
+  noIndex
+>
+  <ServiceUnavailable
+    title="We could not load this manga right now"
+    message="Something went wrong on our side. Please retry in a moment."
+    retryHref={Astro.url.pathname}
+  />
+</Base>

@@ -21,9 +21,9 @@ vi.mock('@seo/services/sitemap', () => ({
   sitemapService: { getIndex, getPage },
 }))
 
-const { GET: indexRoute } = await import('../sitemap.xml')
-const { GET: pageRoute } = await import('../sitemaps/[file]')
-const { GET: robotsRoute } = await import('../robots.txt')
+const { GET: indexRoute } = await import('@/pages/sitemap.xml')
+const { GET: pageRoute } = await import('@/pages/sitemaps/[file]')
+const { GET: robotsRoute } = await import('@/pages/robots.txt')
 const { InfraError } = await import('@shared/errors/app-error')
 const { sitemapNotFound } = await import('@seo/errors')
 

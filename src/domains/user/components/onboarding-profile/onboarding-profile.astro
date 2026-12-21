@@ -1,0 +1,68 @@
+---
+/**
+ * OnboardingProfile — first onboarding step: who you are, beside a live
+ * preview of the profile.
+ *
+ * @module domains/user/components/onboarding-profile
+ * @remarks
+ * Editing the picture or the banner swaps the preview for a picker of
+ * characters or backgrounds grouped by anime. Nothing is saved until
+ * Continue; a plain script sends the answers and the chosen images.
+ */
+import { Isotipo } from '@components/logos'
+import { OnboardingProgress } from '@user/components/onboarding-step'
+import ImagePicker from './image-picker.astro'
+import ProfileForm from './profile-form.astro'
+import ProfilePreview from './profile-preview.astro'
+import type { OnboardingProfileProps as Props } from './types'
+
+const {
+  userId,
+  hasProfile,
+  identity,
+  images,
+  joined,
+  canUpload,
+  links,
+} = Astro.props as Props
+---
+
+<div
+  class="relative min-h-dvh"
+  data-onboarding-profile
+  data-user-id={userId}
+  data-has-profile={String(hasProfile)}
+  data-next={links.nextHref}
+>
+  <ProfilePreview images={images} name={identity.name} joined={joined} />
+  <ImagePicker kind="avatar" canUpload={canUpload} />
+  <ImagePicker kind="banner" canUpload={canUpload} />
+  <div
+    class="mx-auto w-full max-w-118 px-5 pt-6.5 pb-10 lg:mx-0 lg:flex lg:min-h-dvh lg:w-[max(40vw,440px)] lg:max-w-none lg:flex-col lg:justify-center lg:px-6 lg:py-10 lg:*:mx-auto lg:*:w-full lg:*:max-w-98"
+  >
+    <a
+      href="/"
+      class="font-heading focus-visible:outline-focus rounded-editorial mb-8 hidden items-center gap-2.5 text-22 leading-none font-bold tracking-tight focus-visible:outline-2 focus-visible:outline-offset-4 lg:flex"
+    >
+      <Isotipo className="h-8 w-auto" />
+      AniDev
+    </a>
+    <h1 class="font-heading text-3xl leading-tight font-bold tracking-tight text-balance">
+      Create your profile
+    </h1>
+    <p class="text-on-surface-muted mt-2 text-base">
+      Edit your picture and banner, then tell us about you.
+    </p>
+    <ProfileForm identity={identity} />
+    <div class="mt-6">
+      <OnboardingProgress number={links.number} total={links.total} />
+    </div>
+  </div>
+</div>
+
+<script>
+  import { mountOnPage } from '@utils/mount-on-page'
+  import { initOnboardingProfile } from './script'
+
+  mountOnPage('[data-onboarding-profile]', initOnboardingProfile)
+</script>

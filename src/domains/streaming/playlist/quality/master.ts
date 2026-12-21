@@ -42,7 +42,7 @@ export const synthesizeMaster = (variants: readonly SynthVariant[]): string => {
   const seen = new Set<number>()
   const entries = variants
     .filter(({ height }) => !seen.has(height) && seen.add(height))
-    .sort((a, b) => b.height - a.height)
+    .toSorted((a, b) => b.height - a.height)
     .flatMap(({ url, height, bandwidth, extraAttributes }) => [
       [
         `#EXT-X-STREAM-INF:BANDWIDTH=${bandwidth ?? estimateBandwidth(height)}`,

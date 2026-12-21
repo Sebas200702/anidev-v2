@@ -28,8 +28,8 @@ const music = vi.hoisted(() => ({ findManyByIds: vi.fn() }))
 const cards = vi.hoisted(() => ({ loadTrackCards: vi.fn() }))
 vi.mock('@user/repositories/playlist', () => ({ playlistRepository: repo }))
 vi.mock('@music/repositories/music', () => ({ musicRepository: music }))
-vi.mock('../../services/playlist/helpers', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('../../services/playlist/helpers')>()),
+vi.mock('@user/services/playlist/helpers', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@user/services/playlist')>()),
   loadTrackCards: cards.loadTrackCards,
 }))
 
@@ -115,6 +115,23 @@ describe('create', () => {
       createdAt: date.toISOString(),
       updatedAt: date.toISOString(),
     })
+  })
+
+  it('creates with the visibility the user chose', async () => {
+    repo.createWithinCap.mockResolvedValue({
+      status: 'created',
+      row: { ...owned, visibility: 'unlisted', trackCount: undefined },
+    })
+
+    const created = await playlistService.create('u1', 'Openings', 'unlisted')
+
+    expect(repo.createWithinCap).toHaveBeenCalledWith(
+      'u1',
+      'Openings',
+      MAX_PLAYLISTS_PER_USER,
+      'unlisted'
+    )
+    expect(created.visibility).toBe('unlisted')
   })
 
   it('maps the atomic cap result to 409 PLAYLIST_LIMIT_EXCEEDED', async () => {

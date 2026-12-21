@@ -8,7 +8,7 @@ import { dbConfig } from '@db/config'
 import { character } from '@db/schemas/character'
 import { eq, inArray } from 'drizzle-orm'
 import type { CharacterDB } from '@anime/types'
-import { dbError } from '@shared/errors/db-errors'
+import { wrapDb } from '@shared/errors/db-errors'
 
 /**
  * Repository for querying character rows from the database.
@@ -29,15 +29,13 @@ export const characterRepository = {
    * @throws {InfraError} (`[GET_BY_MAL_ID]`)
    */
   async getByMalId(malId: number): Promise<CharacterDB | undefined> {
-    try {
+    return wrapDb('[GET_BY_MAL_ID]', { malId }, async () => {
       const [result] = await db
         .select()
         .from(character)
         .where(eq(character.malId, malId))
       return result
-    } catch (error) {
-      throw dbError('[GET_BY_MAL_ID]', { malId }, error)
-    }
+    })
   },
 
   /**
@@ -49,15 +47,13 @@ export const characterRepository = {
    * @throws {InfraError} (`[GET_MANY_BY_MAL_IDS]`)
    */
   async getManyByMalIds(malIds: number[]): Promise<CharacterDB[]> {
-    try {
+    return wrapDb('[GET_MANY_BY_MAL_IDS]', { malIds }, async () => {
       if (!malIds.length) return []
       return await db
         .select()
         .from(character)
         .where(inArray(character.malId, malIds))
-    } catch (error) {
-      throw dbError('[GET_MANY_BY_MAL_IDS]', { malIds }, error)
-    }
+    })
   },
 
   /**
@@ -71,7 +67,7 @@ export const characterRepository = {
   async getCastByMalIds(
     malIds: number[]
   ): Promise<Pick<CharacterDB, 'malId' | 'name' | 'nameKanji'>[]> {
-    try {
+    return wrapDb('[GET_CAST_BY_MAL_IDS]', { malIds }, async () => {
       if (!malIds.length) return []
       const chunks: number[][] = []
       for (let i = 0; i < malIds.length; i += dbConfig.chunkSize) {
@@ -90,8 +86,6 @@ export const characterRepository = {
         )
       )
       return rows.flat()
-    } catch (error) {
-      throw dbError('[GET_CAST_BY_MAL_IDS]', { malIds }, error)
-    }
+    })
   },
 }

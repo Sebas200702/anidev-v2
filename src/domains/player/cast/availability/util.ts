@@ -8,15 +8,26 @@
  * folds them into one phase the button renders: hidden when no target is
  * reachable, available, connecting or connected.
  */
-import type { CastBackendId, CastEvent, CastPhase, CastState } from '../types'
+import type {
+  CastBackendId,
+  CastEvent,
+  CastPhase,
+  CastState,
+} from '@player/cast/types'
 
 /** Nothing known yet: the button is hidden. */
 export const INITIAL_CAST_STATE: CastState = {
   availability: { remote: 'no', airplay: 'no', google: 'no' },
 }
 
-/** Order the button tries backends in. */
-const PRIORITY: readonly CastBackendId[] = ['remote', 'airplay', 'google']
+/**
+ * Order the button tries backends in. Google Cast comes first: the page
+ * sends the receiver the stream URL itself. Remote Playback is last because
+ * Chrome (Android included) can only hand the TV the element's `src`, a
+ * `blob:` MediaSource URL whenever hls.js plays: the TV connects and shows
+ * the Cast logo with nothing to play.
+ */
+const PRIORITY: readonly CastBackendId[] = ['google', 'airplay', 'remote']
 
 const canUse = (state: CastState, backend: CastBackendId): boolean => {
   const value = state.availability[backend]
@@ -48,6 +59,11 @@ export const reduceCast = (state: CastState, event: CastEvent): CastState => {
       }
     case 'disconnected':
       return { ...state, session: undefined }
+    case 'playback-failed': {
+      const { session } = state
+      if (!session || Boolean(session.hasError) === event.value) return state
+      return { ...state, session: { ...session, hasError: event.value } }
+    }
     case 'reset':
       return state.session ? state : INITIAL_CAST_STATE
   }
@@ -76,6 +92,7 @@ export const castLabel = (state: CastState): string | undefined => {
   const { session } = state
   if (!session) return undefined
   const device = session.device ?? 'your TV'
+  if (session.hasError) return 'The TV could not play this video'
   return session.status === 'connected'
     ? `Playing on ${device}`
     : `Connecting to ${device}…`

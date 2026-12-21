@@ -3,8 +3,7 @@
  *
  * @module domains/manga/utils/manga-page/util
  */
-import { mangaPageService } from '@manga/services/manga-page'
-import type { MangaPage } from '@manga/services/manga-page'
+import { mangaPageService, type MangaPage } from '@manga/services/manga-page'
 import type { EntityTabInput, LoadedEntity } from '@utils/entity-route'
 import { MANGA_PAGE_TAB_LABELS } from './constants'
 import type { MangaPageTab } from './types'
@@ -37,10 +36,12 @@ export const getMangaTabs = ({
   staff,
   relatedAnime,
   relatedWorks,
+  media,
 }: MangaPage): EntityTabInput[] => {
   const counts: Record<MangaPageTab, number | undefined> = {
     overview: undefined,
     chapters: undefined,
+    media: media.length,
     characters: characters.length,
     staff: staff.length,
     related: relatedAnime.length + relatedWorks.length,

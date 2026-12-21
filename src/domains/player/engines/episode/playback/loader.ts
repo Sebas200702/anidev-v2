@@ -16,7 +16,7 @@ import type {
   EpisodeSubtitleTrack,
   PlaybackData,
   PlaybackLanguageOption,
-} from '../types'
+} from '@player/engines/episode/types'
 import { mergePlayback } from './merge'
 
 /** Endpoint of an episode's playback. */
@@ -79,31 +79,32 @@ const fetchPlayback = async (
 
 const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms))
 
+/** One poll attempt; `true` when polling is over (settled or aborted). */
+const pollOnce = async (
+  { url, signal, onData, fetchImpl = fetch }: PollOptions,
+  held: { data?: PlaybackData }
+): Promise<boolean> => {
+  try {
+    const result = await fetchPlayback(url, signal, fetchImpl)
+    if (signal.aborted) return true
+    if (!result) return false
+    held.data = held.data ? mergePlayback(held.data, result.data) : result.data
+    onData(held.data)
+    return !result.pending
+  } catch {
+    return signal.aborted
+  }
+}
+
 /**
  * Fetches now, then again after each delay while the server says `pending`.
  * Resolves when the server settled, the delays ran out or `signal` aborted.
  */
-export const pollPlayback = async ({
-  url,
-  signal,
-  onData,
-  fetchImpl = fetch,
-  delays = PLAYBACK_POLL_DELAYS_MS,
-  sleep = wait,
-}: PollOptions): Promise<void> => {
-  let held: PlaybackData | undefined
+export const pollPlayback = async (options: PollOptions): Promise<void> => {
+  const { signal, delays = PLAYBACK_POLL_DELAYS_MS, sleep = wait } = options
+  const held: { data?: PlaybackData } = {}
   for (let attempt = 0; attempt <= delays.length; attempt += 1) {
     if (attempt > 0) await sleep(delays[attempt - 1] ?? 0)
-    if (signal.aborted) return
-    try {
-      const result = await fetchPlayback(url, signal, fetchImpl)
-      if (signal.aborted) return
-      if (!result) continue
-      held = held ? mergePlayback(held, result.data) : result.data
-      onData(held)
-      if (!result.pending) return
-    } catch {
-      if (signal.aborted) return
-    }
+    if (signal.aborted || (await pollOnce(options, held))) return
   }
 }

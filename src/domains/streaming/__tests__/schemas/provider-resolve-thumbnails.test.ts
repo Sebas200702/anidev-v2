@@ -4,7 +4,7 @@
  * @module domains/streaming/__tests__/schemas/provider-resolve-thumbnails
  */
 import { describe, expect, it } from 'vitest'
-import { parseScrapedSources } from '../../schemas/provider-resolve'
+import { parseScrapedSources } from '@streaming/schemas/provider-resolve'
 
 const base = {
   provider: 'hop',

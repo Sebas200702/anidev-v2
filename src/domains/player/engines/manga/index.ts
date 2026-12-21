@@ -3,6 +3,7 @@
  *
  * @module domains/player/engines/manga
  */
+export * from './cast-target'
 export * from './constants'
 export * from './emitter'
 export * from './language'

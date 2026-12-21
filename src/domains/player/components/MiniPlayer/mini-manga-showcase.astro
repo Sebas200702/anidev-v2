@@ -1,0 +1,29 @@
+---
+/**
+ * MiniMangaShowcase — static render of the manga mini card for `/showcase`.
+ *
+ * @module domains/player/components/MiniPlayer/mini-manga-showcase
+ * @remarks
+ * The live card is `fixed` and driven by the store; the playground shows the
+ * presentational view in flow, with no handlers.
+ */
+import { MiniMangaView, type MiniMangaViewProps } from './MiniMangaView'
+
+type Props = Omit<
+  MiniMangaViewProps,
+  'onPreviousPage' | 'onNextPage' | 'onClose'
+>
+
+const props = Astro.props as Props
+const noop = () => {}
+---
+
+<div class="[&_[data-mini-player]]:static">
+  <MiniMangaView
+    {...props}
+    onPreviousPage={noop}
+    onNextPage={noop}
+    onClose={noop}
+    onExpand={noop}
+  />
+</div>

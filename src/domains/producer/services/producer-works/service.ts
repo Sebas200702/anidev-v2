@@ -9,7 +9,7 @@
  */
 import type { ANIME_PRODUCER_ROLES } from '@anime/constants'
 import { animeListService } from '@anime/services/anime-list'
-import { mangaListService } from '@manga/services/manga-service'
+import { mangaListService } from '@manga/services/manga-list'
 import { producerDetailsService } from '@producer/services/producer-details'
 
 interface WorksPage {

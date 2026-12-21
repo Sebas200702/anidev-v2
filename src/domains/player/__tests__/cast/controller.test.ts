@@ -43,31 +43,31 @@ describe('cast controller', () => {
     expect(remote.backend.watch).toHaveBeenCalledTimes(2)
   })
 
-  it('prompts the preferred backend; the browser drives, no control', async () => {
-    const remote = fakeBackend('remote')
-    const google = fakeBackend('google')
-    const { controller } = setup(remote, google)
-    remote.state.hooks?.onAvailability('yes')
-    google.state.hooks?.onAvailability('unknown')
-    await controller.toggle()
-    expect(remote.backend.start).toHaveBeenCalled()
-    expect(google.backend.start).not.toHaveBeenCalled()
-    expect(controller.control).toBeUndefined()
-  })
-
-  it('falls back to Google Cast when Remote Playback cannot play the media', async () => {
+  it('casts through Google Cast before Remote Playback, which only gets a blob: URL', async () => {
     const { control } = fakeControl()
-    const remote = fakeBackend('remote', async () => {
-      throw new Error('NotSupportedError')
-    })
+    const remote = fakeBackend('remote')
     const google = fakeBackend('google', async () => control)
     const { controller } = setup(remote, google)
     remote.state.hooks?.onAvailability('yes')
     google.state.hooks?.onAvailability('unknown')
     await controller.toggle()
     expect(google.backend.start).toHaveBeenCalled()
+    expect(remote.backend.start).not.toHaveBeenCalled()
     expect(controller.control).toBe(control)
-    expect(controller.store.getState().availability.remote).toBe('no')
+  })
+
+  it('falls back to Remote Playback when the Cast SDK cannot start; the browser drives', async () => {
+    const remote = fakeBackend('remote')
+    const google = fakeBackend('google', async () => {
+      throw new Error('Cast SDK unavailable')
+    })
+    const { controller } = setup(remote, google)
+    remote.state.hooks?.onAvailability('yes')
+    google.state.hooks?.onAvailability('unknown')
+    await controller.toggle()
+    expect(remote.backend.start).toHaveBeenCalled()
+    expect(controller.control).toBeUndefined()
+    expect(controller.store.getState().availability.google).toBe('no')
   })
 
   it('ends a page-driven session on toggle and reports where it stopped', async () => {

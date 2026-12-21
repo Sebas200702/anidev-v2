@@ -7,7 +7,7 @@ import { animeStaff } from '@db/schemas/anime-relations'
 import { db } from '@db/client'
 import { eq } from 'drizzle-orm'
 import type { AnimeStaffDB } from '@anime/types'
-import { dbError } from '@shared/errors/db-errors'
+import { wrapDb } from '@shared/errors/db-errors'
 
 /**
  * Repository for querying staff credits linked to an anime.
@@ -40,13 +40,11 @@ export const animeStaffRepository = {
    * ```
    */
   async getAnimeStaffByAnimeMalId(malId: number): Promise<AnimeStaffDB[]> {
-    try {
+    return wrapDb('[GET_ANIME_STAFF_BY_ANIME_MAL_ID]', { malId }, async () => {
       return await db
         .select()
         .from(animeStaff)
         .where(eq(animeStaff.animeId, malId))
-    } catch (error) {
-      throw dbError('[GET_ANIME_STAFF_BY_ANIME_MAL_ID]', { malId }, error)
-    }
+    })
   },
 }

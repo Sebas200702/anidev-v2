@@ -4,12 +4,8 @@
  * @module domains/people/repositories/person-position-credits/repository
  */
 import { db } from '@db/client'
-import { dbError } from '@shared/errors/db-errors'
-import {
-  alias,
-  safeAnimeSql,
-  safeMangaSql,
-} from '@people/repositories/shared/sql'
+import { wrapDb } from '@shared/errors/db-errors'
+import { alias, safeAnimeSql, safeMangaSql } from '@people/repositories/shared'
 import type { PersonCreditRow } from '@people/types'
 import { sql } from 'drizzle-orm'
 
@@ -37,26 +33,30 @@ export const personPositionCreditsRepository = {
     limit: number,
     offset = 0
   ): Promise<PersonCreditRow[]> {
-    try {
-      const result = await db.execute<PersonCreditRow>(sql`
+    return wrapDb(
+      '[GET_PERSON_POSITION_CREDITS]',
+      { malId, position },
+      async () => {
+        const result = await db.execute<PersonCreditRow>(sql`
         WITH credits AS (
-          SELECT 'anime' AS medium, w.mal_id AS "malId", w.title, w.year, w.score, s.role
+          SELECT 'anime' AS medium, w.mal_id AS "malId", w.title,
+            w.title_english AS "titleEnglish", w.title_japanese AS "titleJapanese",
+            w.year, w.score, s.role
           FROM anime_staff s JOIN anime w ON w.mal_id = s.anime_id
           WHERE s.staff_id = ${malId} AND ${safeAnimeWork}
           UNION ALL
-          SELECT 'manga', w.mal_id, w.title, w.year, w.score, s.role
+          SELECT 'manga', w.mal_id, w.title, w.title_english, w.title_japanese, w.year, w.score, s.role
           FROM manga_staff s JOIN manga w ON w.mal_id = s.manga_id
           WHERE s.staff_id = ${malId} AND ${safeMangaWork}
         )
-        SELECT medium, "malId", title, year, score, array_agg(DISTINCT role) AS positions
+        SELECT medium, "malId", title, "titleEnglish", "titleJapanese", year, score, array_agg(DISTINCT role) AS positions
         FROM credits
         WHERE ${position} IN (SELECT trim(unnest(string_to_array(role, ','))))
-        GROUP BY medium, "malId", title, year, score
+        GROUP BY medium, "malId", title, "titleEnglish", "titleJapanese", year, score
         ORDER BY year DESC NULLS LAST, title, "malId"
         LIMIT ${limit} OFFSET ${offset}`)
-      return result.rows
-    } catch (error) {
-      throw dbError('[GET_PERSON_POSITION_CREDITS]', { malId, position }, error)
-    }
+        return result.rows
+      }
+    )
   },
 }

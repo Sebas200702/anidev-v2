@@ -7,6 +7,7 @@
  * paged manga engine reports the page index and uses the page count as
  * duration (`capabilities.temporal === false`).
  */
+import type { CastMetadata } from './cast-metadata'
 import type { MediaItem, MediaKind } from './media-item'
 
 /** Optional features an engine supports; the UI hides what is missing. */
@@ -82,6 +83,15 @@ export interface EngineLoadOptions {
   signal: AbortSignal
 }
 
+/** One WebVTT subtitle track a cast receiver can show. */
+export interface CastTextTrack {
+  /** WebVTT file URL, relative or absolute. */
+  url: string
+  /** BCP 47 language tag, e.g. `es`. */
+  language: string
+  label: string
+}
+
 /** What a cast session needs to hand the playing media to a TV. */
 export interface CastTarget {
   /** Element browser-driven sessions (Remote Playback, AirPlay) take over. */
@@ -93,8 +103,19 @@ export interface CastTarget {
   title: string
   subtitle?: string
   artworkUrl?: string
+  /** Typed metadata for the receiver UI; `artworkUrl` is the fallback. */
+  metadata?: CastMetadata
   /** Current position in seconds. */
   position: number
+  /** WebVTT subtitle tracks the receiver can show. */
+  textTracks?: CastTextTrack[]
+  /** Language of the subtitle track shown now; `undefined` when off. */
+  activeTextLanguage?: string
+  /**
+   * Tells `listener` the language the viewer picks (`null` for none), also
+   * when the track list changes, until the returned cleanup runs.
+   */
+  watchTextTrack?(listener: (language: string | null) => void): () => void
 }
 
 /**

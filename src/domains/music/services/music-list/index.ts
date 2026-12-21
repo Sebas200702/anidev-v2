@@ -4,3 +4,4 @@
  * @module domains/music/services/music-list
  */
 export * from './service'
+export * from './helpers'

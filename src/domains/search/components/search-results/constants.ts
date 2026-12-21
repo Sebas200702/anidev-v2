@@ -8,7 +8,7 @@ import type { SearchRowLayout } from './types'
 
 /** Anime posters and manga covers. */
 export const POSTER_GRID =
-  'grid grid-cols-2 gap-x-4.5 gap-y-6 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6'
+  'poster-grid grid grid-cols-2 gap-x-4.5 gap-y-6 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6'
 
 /** Round portraits of characters, artists and staff. */
 export const PORTRAIT_GRID =
@@ -21,6 +21,19 @@ export const ROW_GRIDS: Record<SearchRowLayout, string> = {
     'grid grid-cols-2 gap-x-4 gap-y-6 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5',
   people: PORTRAIT_GRID,
   list: 'divide-border flex flex-col divide-y',
+}
+
+/**
+ * Rendered cover width (`<img sizes>`) per row layout, following the grid
+ * columns above (books cap at `max-w-60`, song tiles fill their cell).
+ */
+export const COVER_SIZES: Record<SearchRowLayout, string | undefined> = {
+  books:
+    '(min-width: 1280px) 16vw, (min-width: 1024px) 24vw, (min-width: 640px) 32vw, 48vw',
+  songs:
+    '(min-width: 1280px) 18vw, (min-width: 1024px) 24vw, (min-width: 768px) 32vw, 48vw',
+  people: undefined,
+  list: undefined,
 }
 
 /** The list view: song rows keep their own cards, the rest a divided list. */

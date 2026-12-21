@@ -4,7 +4,9 @@
  * @module domains/player/services/coordinator/events
  */
 import { getCurrentUid } from '@player/services/queue'
+import { runQueueEnd } from '@player/services/queue-end'
 import type { EngineEvent, MediaItem } from '@player/types'
+import { canAdvanceByItself } from './auto-advance'
 import type { CoordinatorContext } from './context'
 import { pickDetails } from './details'
 import { maybeCrossfade, maybePreload } from './lookahead'
@@ -18,15 +20,21 @@ export const fail = (ctx: CoordinatorContext) => ctx.setStatus('error')
 const handleEnded = (ctx: CoordinatorContext, item: MediaItem) => {
   ctx.syncPosition()
   if (ctx.extras.onEnded()) return
-  if (!item.transition.autoAdvance) return ctx.setStatus('ended')
+  if (!canAdvanceByItself(item, ctx.store.getState().prefs))
+    return ctx.setStatus('ended')
   const before = ctx.store.getState().queue
   ctx.send({ type: 'next', reason: 'ended' })
   const after = ctx.store.getState().queue
   if (
     getCurrentUid(after) === getCurrentUid(before) &&
     after.restartNonce === before.restartNonce
-  )
+  ) {
     ctx.setStatus('ended')
+    // The queue is over: what happens next is the viewer's choice.
+    void runQueueEnd(ctx.store.getState().prefs.queue.onEnd, item, {
+      send: ctx.send,
+    })
+  }
 }
 
 /** Reacts to one event of the active engine. */

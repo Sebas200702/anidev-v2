@@ -6,38 +6,24 @@
  */
 import { PageImage } from '@player/components/MangaReader/PageImage'
 import { SettingsDisplayGroups } from '@player/components/MangaReader/SettingsDisplayGroups'
-import { DEFAULT_VISUAL } from '@player/utils/manga-visual'
-import type { VisualSettings } from '@player/utils/manga-visual'
+import { DEFAULT_VISUAL, type VisualSettings } from '@player/utils/manga-visual'
 import { act } from 'react'
-import { createRoot } from 'react-dom/client'
-import type { Root } from 'react-dom/client'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
+import { createReactRoot } from '@player/__tests__/helpers/react-root'
 
-let root: Root
-let host: HTMLElement
-
-beforeEach(() => {
-  ;(
-    globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }
-  ).IS_REACT_ACT_ENVIRONMENT = true
-  host = document.createElement('div')
-  document.body.append(host)
-  root = createRoot(host)
-})
-afterEach(async () => {
-  await act(async () => root.unmount())
-  host.remove()
-})
+const ui = createReactRoot()
 
 const mount = async (visual: VisualSettings) => {
   const onVisual = vi.fn()
   await act(async () => {
-    root.render(<SettingsDisplayGroups visual={visual} onVisual={onVisual} />)
+    ui.root.render(
+      <SettingsDisplayGroups visual={visual} onVisual={onVisual} />
+    )
   })
   return onVisual
 }
 const button = (text: string) =>
-  [...host.querySelectorAll('button')].find(
+  [...ui.host.querySelectorAll('button')].find(
     (el) => el.textContent?.trim() === text
   )
 
@@ -58,12 +44,14 @@ describe('crop strength', () => {
 describe('night intensity', () => {
   it('is only offered while the night filter is on', async () => {
     await mount(DEFAULT_VISUAL)
-    expect(host.querySelector('input[aria-label="Night intensity"]')).toBeNull()
+    expect(
+      ui.host.querySelector('input[aria-label="Night intensity"]')
+    ).toBeNull()
   })
 
   it('drives the intensity', async () => {
     const onVisual = await mount({ ...DEFAULT_VISUAL, nightFilter: true })
-    const slider = host.querySelector<HTMLInputElement>(
+    const slider = ui.host.querySelector<HTMLInputElement>(
       'input[aria-label="Night intensity"]'
     )
     await act(async () => {
@@ -80,7 +68,7 @@ describe('night intensity', () => {
 describe('cropped page', () => {
   it('scales the image by the given factor', async () => {
     await act(async () => {
-      root.render(
+      ui.root.render(
         <PageImage
           page={{ index: 0, url: '/p.webp' }}
           filter="none"
@@ -89,7 +77,7 @@ describe('cropped page', () => {
         />
       )
     })
-    const style = host.querySelector('img')?.getAttribute('style') ?? ''
+    const style = ui.host.querySelector('img')?.getAttribute('style') ?? ''
     expect(style).toContain('scale(1.14)')
   })
 })

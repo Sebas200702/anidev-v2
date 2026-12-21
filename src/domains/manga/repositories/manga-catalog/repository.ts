@@ -7,11 +7,16 @@
 import { db } from '@db/client'
 import { mangaChapterInfo } from '@db/schemas/manga-chapter-info'
 import { mangaPublicationInfo } from '@db/schemas/manga-publication-info'
-import { dbError } from '@shared/errors/db-errors'
+import { mangaVolumeInfo } from '@db/schemas/manga-volume-info'
+import { wrapDb } from '@shared/errors/db-errors'
 import { asc, eq } from 'drizzle-orm'
-import type { MangaCatalogChapterRow, MangaPublicationRow } from './types'
+import type {
+  MangaCatalogChapterRow,
+  MangaPublicationRow,
+  MangaVolumeCoverRow,
+} from '@manga/types/manga-catalog-repository-types'
 
-/** Repository for `manga_chapter_info` and `manga_publication_info`. */
+/** Repository for the chapter, volume and publication catalog tables. */
 export const mangaCatalogRepository = {
   /**
    * Loads the chapter catalog of a work.
@@ -21,7 +26,7 @@ export const mangaCatalogRepository = {
    * @throws {InfraError} On database failure
    */
   async getChapters(mangaId: number): Promise<MangaCatalogChapterRow[]> {
-    try {
+    return wrapDb('[GET_MANGA_CHAPTER_CATALOG]', { mangaId }, async () => {
       return await db
         .select({
           number: mangaChapterInfo.number,
@@ -34,9 +39,30 @@ export const mangaCatalogRepository = {
         .from(mangaChapterInfo)
         .where(eq(mangaChapterInfo.mangaId, mangaId))
         .orderBy(asc(mangaChapterInfo.number))
-    } catch (error) {
-      throw dbError('[GET_MANGA_CHAPTER_CATALOG]', { mangaId }, error)
-    }
+    })
+  },
+
+  /**
+   * Loads the volumes of a work that have a cover.
+   *
+   * @param mangaId - MyAnimeList id of the work
+   * @returns Volumes ascending; `[]` when not ingested
+   * @throws {InfraError} On database failure
+   */
+  async getVolumeCovers(mangaId: number): Promise<MangaVolumeCoverRow[]> {
+    return wrapDb('[GET_MANGA_VOLUME_COVERS]', { mangaId }, async () => {
+      const rows = await db
+        .select({
+          volume: mangaVolumeInfo.volume,
+          coverUrl: mangaVolumeInfo.coverUrl,
+        })
+        .from(mangaVolumeInfo)
+        .where(eq(mangaVolumeInfo.mangaId, mangaId))
+        .orderBy(asc(mangaVolumeInfo.volume))
+      return rows.flatMap(({ volume, coverUrl }) =>
+        coverUrl ? [{ volume, coverUrl }] : []
+      )
+    })
   },
 
   /**
@@ -49,7 +75,7 @@ export const mangaCatalogRepository = {
   async getPublication(
     mangaId: number
   ): Promise<MangaPublicationRow | undefined> {
-    try {
+    return wrapDb('[GET_MANGA_PUBLICATION]', { mangaId }, async () => {
       const [row] = await db
         .select({
           latestChapter: mangaPublicationInfo.latestChapter,
@@ -67,8 +93,6 @@ export const mangaCatalogRepository = {
         .where(eq(mangaPublicationInfo.mangaId, mangaId))
         .limit(1)
       return row
-    } catch (error) {
-      throw dbError('[GET_MANGA_PUBLICATION]', { mangaId }, error)
-    }
+    })
   },
 }

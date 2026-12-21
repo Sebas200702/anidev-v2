@@ -5,7 +5,9 @@
  * @remarks
  * The search bar and filter panel submit a plain `GET /search?…` form (so
  * they work without JavaScript), and older links used `?query=&genre=`. Both
- * are read here and the route 301s to the canonical path. Each parameter is
+ * are read here and the route 301s to the canonical path. The same readers
+ * feed {@link mergeQueryIntoSearchState}, which applies query parameters found
+ * on an already composed path. Each parameter is
  * turned into a candidate URL segment and validated by the real parser, so
  * this module adds no rules of its own: a value the path would reject is
  * dropped on its own, and the rest of the search survives.
@@ -25,9 +27,9 @@ import { isOneOf } from './values'
  * How `?type=` reads: a catalog (`?type=manga`), or — on links that predate
  * catalogs — an anime format (`?type=TV`).
  */
-type TypeParamRole = 'catalog' | 'format'
+export type TypeParamRole = 'catalog' | 'format'
 
-const collectQueryValues = (
+export const collectQueryValues = (
   params: URLSearchParams,
   typeParamRole: TypeParamRole
 ) => {
@@ -53,7 +55,7 @@ const collectQueryValues = (
   return values
 }
 
-const buildSegment = (key: SearchUrlKey, list: readonly string[]) => {
+export const buildSegment = (key: SearchUrlKey, list: readonly string[]) => {
   if (key === 'q') return `q-${slugify(list.join(' '))}`
   return SEARCH_LIST_KEYS.includes(key)
     ? `${key}-${list.join('+')}`

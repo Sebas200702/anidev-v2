@@ -57,3 +57,32 @@ export const dbError = (
     cause
   )
 }
+
+/**
+ * Runs a database operation and rethrows any failure as a {@link dbError}.
+ *
+ * @param operation - Short name of the failing operation, passed to {@link dbError}
+ * @param details - Optional structured context, passed to {@link dbError}
+ * @param fn - The database work to run; may be sync or async
+ * @returns Whatever `fn` resolves to
+ * @throws {InfraError} `DB_ERROR` wrapping the original failure as `cause`
+ *
+ * @example
+ * ```typescript
+ * return wrapDb('[GET_USER]', { userId }, async () => {
+ *   const rows = await db.select().from(users).where(eq(users.id, userId))
+ *   return rows[0]
+ * })
+ * ```
+ */
+export const wrapDb = async <T>(
+  operation: string,
+  details: unknown,
+  fn: () => Promise<T> | T
+): Promise<T> => {
+  try {
+    return await fn()
+  } catch (cause) {
+    throw dbError(operation, details, cause)
+  }
+}

@@ -19,8 +19,10 @@ describe('LINK_SOURCES adult floor', () => {
     'never resolves an adult %s to an internal link',
     (kind) => {
       for (const source of Object.values(LINK_SOURCES[kind])) {
-        expect(source?.where).toBeDefined()
-        const { sql } = renderWhere(source!.where!)
+        const where = source?.where
+        expect(where).toBeDefined()
+        if (!where) continue
+        const { sql } = renderWhere(where)
         expect(sql).toContain('NOT')
         expect(sql).toContain('is_adult')
       }

@@ -11,6 +11,8 @@ import type { CarouselItem } from '@anime/types'
 export const carouselItemFixture: CarouselItem = {
   malId: 1575,
   title: 'Code Geass: Hangyaku no Lelouch',
+  titleEnglish: 'Code Geass: Lelouch of the Rebellion',
+  titleJapanese: 'コードギアス 反逆のルルーシュ',
   clearLogo: '/placeholder.webp',
   bannerImage: '/placeholder.webp',
   description:

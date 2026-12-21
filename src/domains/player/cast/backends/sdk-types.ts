@@ -7,12 +7,41 @@
  * adapter touches are described.
  */
 
+import type {
+  LoadRequestLike,
+  MediaInfoLike,
+  Metadata,
+  MusicMetadataLike,
+  SdkMetadata,
+  TvShowMetadataLike,
+  TextTrackStyleLike,
+  TrackLike,
+} from './sdk-media-types'
+
+export type { SdkMetadata, TextTrackStyleLike }
+
 type Listener<E> = (event: E) => void
 
+/** `chrome.cast.media.Media`: the media the receiver holds. */
+interface MediaSessionLike {
+  mediaSessionId?: number
+  /** Why the receiver went idle; carries why it went idle. */
+  idleReason?: string | null
+  editTracksInfo(
+    request: unknown,
+    onSuccess: () => void,
+    onError: (error: unknown) => void
+  ): void
+}
+
 /** A live Cast session. */
-interface CastSessionLike {
+export interface CastSessionLike {
   getCastDevice(): { friendlyName?: string }
+  /** `chrome.cast.media.Media` of the loaded item; carries why it went idle. */
+  getMediaSession(): MediaSessionLike | null
   loadMedia(request: unknown): Promise<string | undefined>
+  /** Sends a raw message on a cast namespace. */
+  sendMessage(namespace: string, message: object): Promise<unknown>
   endSession(stopCasting: boolean): void
 }
 
@@ -20,7 +49,8 @@ interface CastSessionLike {
 interface CastContextLike {
   setOptions(options: Record<string, unknown>): void
   getCurrentSession(): CastSessionLike | null
-  requestSession(): Promise<string | undefined>
+  /** Resolves once connected; rejects with an error code (`cancel`...). */
+  requestSession(): Promise<unknown>
   addEventListener(
     type: string,
     listener: Listener<{ castState?: string }>
@@ -49,22 +79,6 @@ interface RemotePlayerControllerLike {
   setVolumeLevel(): void
 }
 
-interface Metadata {
-  title?: string
-  subtitle?: string
-  images?: unknown[]
-}
-
-interface MediaInfoLike {
-  streamType?: string
-  metadata?: Metadata
-}
-
-interface LoadRequestLike {
-  currentTime?: number
-  autoplay?: boolean
-}
-
 /** The two globals the SDK defines. */
 export interface CastGlobals {
   cast: {
@@ -85,7 +99,29 @@ export interface CastGlobals {
       Image: new (url: string) => unknown
       media: {
         StreamType: { BUFFERED: string }
+        TrackType: { TEXT: string }
+        TextTrackType: { SUBTITLES: string }
+        Track: new (trackId: number, type: string) => TrackLike
+        EditTracksInfoRequest: new (
+          activeTrackIds?: number[],
+          textTrackStyle?: TextTrackStyleLike
+        ) => unknown
+        TextTrackStyle: new () => TextTrackStyleLike
+        TextTrackEdgeType: {
+          NONE: string
+          OUTLINE: string
+          DROP_SHADOW: string
+        }
+        TextTrackFontGenericFamily: {
+          SANS_SERIF: string
+          SERIF: string
+          MONOSPACED_SANS_SERIF: string
+        }
+        HlsSegmentFormat: { TS: string }
+        HlsVideoSegmentFormat: { MPEG2_TS: string }
         GenericMediaMetadata: new () => Metadata
+        TvShowMediaMetadata: new () => TvShowMetadataLike
+        MusicTrackMediaMetadata: new () => MusicMetadataLike
         MediaInfo: new (url: string, contentType: string) => MediaInfoLike
         LoadRequest: new (info: MediaInfoLike) => LoadRequestLike
       }

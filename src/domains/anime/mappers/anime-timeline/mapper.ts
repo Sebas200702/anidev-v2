@@ -4,8 +4,11 @@
  * @module domains/anime/mappers/anime-timeline/mapper
  */
 import { mapWatchOrderEntries } from '@anime/mappers/anime-watch-order'
-import type { TimelineBranchRow } from '@anime/repositories/anime-timeline'
-import type { AnimeTimelineBranch, AnimeTimelineBranchKind } from '@anime/types'
+import type {
+  AnimeTimelineBranch,
+  AnimeTimelineBranchKind,
+  TimelineBranchRow,
+} from '@anime/types'
 
 /** Most branches a timeline shows. */
 export const TIMELINE_MAX_BRANCHES = 24
@@ -54,7 +57,9 @@ export const mapTimelineBranches = (
   }
 
   return [...picked.values()]
-    .sort((a, b) => timeOf(a.row) - timeOf(b.row) || a.row.malId - b.row.malId)
+    .toSorted(
+      (a, b) => timeOf(a.row) - timeOf(b.row) || a.row.malId - b.row.malId
+    )
     .slice(0, TIMELINE_MAX_BRANCHES)
     .map(({ row, kind }) => {
       const {

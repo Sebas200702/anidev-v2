@@ -1,0 +1,93 @@
+---
+/**
+ * SettingsNav — the categories; the one of the page is open.
+ *
+ * @module domains/settings/components/settings-nav
+ * @remarks
+ * Plain links inside native `<details>`, so it works without JavaScript. The
+ * script filters them by the names of the preferences (`data-terms`). On
+ * phones it is the first screen and everything is open.
+ */
+import { getSettingsHref, SETTINGS_CATEGORIES } from '@settings/catalog'
+import { IconChevronDown, IconChevronRight, IconLock, IconSearch } from '@components/icon/icons'
+import { Icon } from '@components/icon'
+interface Props {
+  /** Slug of the page on screen. */
+  current?: string
+  isSignedIn: boolean
+}
+
+const { current, isSignedIn } = Astro.props
+const LINK =
+  'rounded-editorial aria-[current=page]:bg-brand-700 aria-[current=page]:text-on-brand hover:bg-surface-raised focus-visible:outline-focus flex min-h-11 cursor-pointer items-center gap-3 px-3 font-semibold transition-colors focus-visible:outline-2'
+---
+
+<nav aria-label="Preferences" data-settings-nav>
+  <div
+    class="rounded-editorial bg-surface-raised border-border-strong focus-within:border-brand-700! focus-within:shadow-hard mb-5 flex h-12 items-center border-2 transition-[border-color,box-shadow] hover:border-neutral-400"
+  >
+    <Icon icon={IconSearch} aria-hidden="true" class="text-on-surface-muted ml-3.5 size-5 shrink-0" />
+    <input
+      type="search"
+      data-settings-search
+      aria-label="Find a preference"
+      placeholder="Find a preference"
+      autocomplete="off"
+      class="h-full w-full min-w-0 bg-transparent px-3 text-base focus-visible:outline-none"
+    />
+  </div>
+  <ul class="flex flex-col gap-0.5">
+    {
+      SETTINGS_CATEGORIES.map(({ title, icon: CategoryIcon, pages }) => {
+        const isOpen = !current || pages.some(({ slug }) => slug === current)
+        return (
+          <li data-settings-category={isOpen ? 'open' : ''} class="[[hidden]]:hidden">
+            <details open={isOpen} class="group/category">
+              <summary class={`${LINK} list-none [&::-webkit-details-marker]:hidden`}>
+                <Icon icon={CategoryIcon} aria-hidden="true" class="size-5 shrink-0" />
+                <span class="flex-1">{title}</span>
+                <Icon icon={IconChevronDown}
+                  aria-hidden="true"
+                  class="text-on-surface-muted size-4.5 transition-transform group-open/category:rotate-180"
+                />
+              </summary>
+              <ul class="border-border-strong mt-0.5 mb-2 ml-5.5 border-l-2 pl-2">
+                {pages.map(({ slug, title: name, description, blocks, needsAccount }) => (
+                  <li
+                    class="[[hidden]]:hidden"
+                    data-terms={[
+                      title,
+                      name,
+                      description,
+                      ...blocks.flatMap(({ settings }) => settings.map(({ label }) => label)),
+                    ]
+                      .join(' ')
+                      .toLowerCase()}
+                  >
+                    <a
+                      href={getSettingsHref(slug)}
+                      aria-current={slug === current ? 'page' : undefined}
+                      class={LINK}
+                    >
+                      <span class="flex-1">{name}</span>
+                      {needsAccount && !isSignedIn && (
+                        <Icon icon={IconLock} aria-label="Needs an account" class="text-on-surface-muted size-4" />
+                      )}
+                      <Icon icon={IconChevronRight}
+                        aria-hidden="true"
+                        class="text-on-surface-muted size-5 md:hidden"
+                      />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          </li>
+        )
+      })
+    }
+  </ul>
+  <p data-settings-none hidden class="text-on-surface-muted px-3 py-4 [[hidden]]:hidden">
+    No preference with that name.
+  </p>
+</nav>

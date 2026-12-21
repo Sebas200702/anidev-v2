@@ -1,10 +1,11 @@
-import { vi } from 'vitest'
-import type {
-  FrameHandle,
-  InboundMessage,
-  YouTubeEnvironment,
+import {
+  YouTubeEngine,
+  type FrameHandle,
+  type InboundMessage,
+  type YouTubeEnvironment,
 } from '@player/engines/youtube'
-import type { TrailerItem } from '@player/types'
+import type { EngineEvent, TrailerItem } from '@player/types'
+import { vi } from 'vitest'
 
 /** Trailer item for `youtubeId`. */
 export const makeTrailer = (
@@ -67,4 +68,32 @@ export const createFakeYouTube = () => {
         ...overrides,
       }),
   }
+}
+
+export const surface = {} as HTMLElement
+export const signal = new AbortController().signal
+
+/** Engine over a fake embed, loaded with `item` and recording its events. */
+export const setupYouTubeEngine = async (item = makeTrailer()) => {
+  const fake = createFakeYouTube()
+  const engine = new YouTubeEngine(fake.environment)
+  const events: EngineEvent[] = []
+  engine.subscribe((event) => events.push(event))
+  engine.attach(surface)
+  await engine.load(item, { signal })
+  return { fake, engine, events }
+}
+
+export type YouTubeContext = Awaited<ReturnType<typeof setupYouTubeEngine>>
+
+/** Plays, completes the embed handshake and clears recorded traffic. */
+export const startPlaying = async (): Promise<YouTubeContext> => {
+  const ctx = await setupYouTubeEngine()
+  const playing = ctx.engine.play()
+  ctx.fake.load()
+  ctx.fake.receive({ event: 'onReady' })
+  await playing
+  ctx.fake.posted.length = 0
+  ctx.events.length = 0
+  return ctx
 }

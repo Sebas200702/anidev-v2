@@ -6,35 +6,7 @@
 import { getClientIpFromHeaders } from '@http/client-ip'
 import { redis } from '@lib/cache/client'
 import { logger } from '@utils/logger-util'
-import {
-  AUTH_RATE_LIMIT,
-  GENERAL_RATE_LIMIT,
-  IMAGE_FEEDBACK_PATH,
-  IMAGE_FEEDBACK_RATE_LIMIT,
-  IMPORT_PATH,
-  IMPORT_RATE_LIMIT,
-  MEDIA_CACHE_HIT_RATE_LIMIT,
-  REQUEST_LIMIT_WINDOW_SECONDS,
-  SCENE_BATCH_PATH,
-  SCENE_BATCH_RATE_LIMIT,
-  SCENE_SESSION_PATH,
-  SCENE_SESSION_RATE_LIMIT,
-  MANGA_IMAGE_PATH,
-  MANGA_IMAGE_RATE_LIMIT,
-  PARTY_PATH,
-  PARTY_RATE_LIMIT,
-  STREAM_FAILURE_PATH,
-  STREAM_FAILURE_RATE_LIMIT,
-  UPLOAD_PATH,
-  UPLOAD_RATE_LIMIT,
-} from './constants'
-
-/**
- * Streaming budgets (owner decision #3): split buckets so hls.js's hundreds
- * of segment fetches per playback never exhaust the manifest budget.
- */
-export const STREAM_MANIFEST_RATE_LIMIT = 60
-export const STREAM_SEGMENT_RATE_LIMIT = 600
+import { REQUEST_LIMIT_WINDOW_SECONDS } from './constants'
 
 /** Resolves the visitor IP from a request; see {@link getClientIpFromHeaders}. */
 export const getClientIp = (request: Request): string =>
@@ -80,88 +52,4 @@ export const enforceRateLimit = async (
   return { allowed: !isBlocked, retryAfter: maxRetryAfter }
 }
 
-/**
- * Picks the rate-limit bucket for a request.
- *
- * @param pathname - Request path
- * @param ip - Client IP
- * @param method - HTTP method; only `PUT` uploads and `POST` imports, stream failures and image feedback get their own bucket
- * @remarks `/media` only gets the loose request ceiling here; the strict miss
- * budget is charged by the route ({@link chargeMediaMiss}), where a cache hit
- * can be told apart from origin work.
- * @returns Keys and limit, or `null` for paths that are not limited
- */
-export const resolveRateLimit = (
-  pathname: string,
-  ip: string,
-  method = 'GET'
-): { keys: string[]; limit: number } | null => {
-  if (pathname.startsWith('/api/health')) return null
-  if (!(pathname.startsWith('/api/') || pathname.startsWith('/media/'))) {
-    return null
-  }
-  if (pathname.startsWith('/media/')) {
-    return {
-      keys: [`rl:media-hit:${ip}`],
-      limit: MEDIA_CACHE_HIT_RATE_LIMIT,
-    }
-  }
-  if (
-    pathname.startsWith('/api/auth/login') ||
-    pathname.startsWith('/api/auth/register')
-  ) {
-    return { keys: [`rl:auth:ip:${ip}`], limit: AUTH_RATE_LIMIT }
-  }
-  if (method === 'PUT' && UPLOAD_PATH.test(pathname)) {
-    return { keys: [`rl:upload:${ip}`], limit: UPLOAD_RATE_LIMIT }
-  }
-  if (method === 'POST' && IMPORT_PATH.test(pathname)) {
-    return { keys: [`rl:import:${ip}`], limit: IMPORT_RATE_LIMIT }
-  }
-  if (method === 'POST' && STREAM_FAILURE_PATH.test(pathname)) {
-    return {
-      keys: [`rl:stream-fail:${ip}`],
-      limit: STREAM_FAILURE_RATE_LIMIT,
-    }
-  }
-  if (method === 'POST' && IMAGE_FEEDBACK_PATH.test(pathname)) {
-    return {
-      keys: [`rl:image-feedback:${ip}`],
-      limit: IMAGE_FEEDBACK_RATE_LIMIT,
-    }
-  }
-  if (method === 'POST' && SCENE_SESSION_PATH.test(pathname)) {
-    return {
-      keys: [`rl:scene-session:${ip}`],
-      limit: SCENE_SESSION_RATE_LIMIT,
-    }
-  }
-  if (method === 'POST' && SCENE_BATCH_PATH.test(pathname)) {
-    return {
-      keys: [`rl:scene-batch:${ip}`],
-      limit: SCENE_BATCH_RATE_LIMIT,
-    }
-  }
-  if (pathname.startsWith(MANGA_IMAGE_PATH)) {
-    return {
-      keys: [`rl:manga-img:${ip}`],
-      limit: MANGA_IMAGE_RATE_LIMIT,
-    }
-  }
-  if (pathname === PARTY_PATH || pathname.startsWith(`${PARTY_PATH}/`)) {
-    return { keys: [`rl:party:${ip}`], limit: PARTY_RATE_LIMIT }
-  }
-  if (pathname.startsWith('/api/stream')) {
-    const depth = pathname.split('/').filter(Boolean).length
-    return depth <= 5
-      ? {
-          keys: [`rl:stream-manifest:${ip}`],
-          limit: STREAM_MANIFEST_RATE_LIMIT,
-        }
-      : {
-          keys: [`rl:stream-segment:${ip}`],
-          limit: STREAM_SEGMENT_RATE_LIMIT,
-        }
-  }
-  return { keys: [`rl:gen:${ip}`], limit: GENERAL_RATE_LIMIT }
-}
+export * from './resolve'

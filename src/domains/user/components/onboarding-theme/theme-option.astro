@@ -1,0 +1,33 @@
+---
+/**
+ * ThemeOption — one theme to choose, with its background and accent.
+ *
+ * @module domains/user/components/onboarding-theme/theme-option
+ * @remarks
+ * Without a `theme` it is the blank copy the script fills for a new one.
+ */
+import type { ColorScheme, Theme } from '@utils/theme'
+import { getThemeSwatch } from './helpers'
+
+interface Props {
+  theme?: Theme
+  scheme?: ColorScheme
+  isChecked?: boolean
+}
+
+const { theme, scheme = 'dark', isChecked = false } = Astro.props
+---
+
+<label
+  class="font-label rounded-editorial border-border-strong bg-surface-raised has-checked:border-brand-300 has-checked:bg-brand-700 has-checked:text-on-brand has-focus-visible:outline-focus relative flex min-h-12 min-w-0 cursor-pointer items-center justify-center gap-1.5 border-2 max-sm:text-13 sm:gap-2 px-1.5 text-sm transition-colors not-has-checked:hover:border-neutral-400 has-focus-visible:outline-2 has-focus-visible:outline-offset-2"
+  data-theme-option={theme?.id ?? ''}
+>
+  <input type="radio" name="theme" value={theme?.id ?? ''} checked={isChecked} class="sr-only" />
+  <span
+    aria-hidden="true"
+    data-theme-swatch
+    class="size-4 sm:size-5 shrink-0 rounded-full border border-neutral-500"
+    style={theme && { background: getThemeSwatch(theme, scheme) }}
+  ></span>
+  <span class="truncate" data-theme-name set:text={theme?.name ?? ''} />
+</label>

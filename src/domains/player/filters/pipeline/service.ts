@@ -3,51 +3,94 @@
  *
  * @module domains/player/filters/pipeline/service
  */
-import { LEVEL_STRENGTH, RESTORING_UPSCALERS } from '../constants'
-import type { FilterSettings, OutputSize, Pass } from '../types'
+import type {
+  FilterSettings,
+  NetSize,
+  OutputSize,
+  Pass,
+} from '@player/filters/types'
+
+const restoreId = (
+  size: Exclude<NetSize, 'off'>,
+  isSoft: boolean
+): Pass['id'] =>
+  `anime4k-restore-${isSoft ? 'soft-' : ''}${size === 'quality' ? 'm' : 's'}`
+
+type AddPass = (id: Pass['id'], percent: number, scale: Pass['scale']) => void
+
+/** Second restore after the Anime4K upscale; `sdOnly` unless HD is allowed. */
+const secondRestorePass = (settings: FilterSettings): Pass | undefined => {
+  if (settings.secondRestore === 'off') return undefined
+  const pass: Pass = {
+    id: restoreId(settings.secondRestore, settings.softLines),
+    strength: 1,
+    scale: 'double',
+  }
+  return settings.secondRestoreHd ? pass : { ...pass, sdOnly: true }
+}
+
+/** Passes of the Anime4K upscale, restores and fit. */
+const addAnime4kPasses = (
+  settings: FilterSettings,
+  add: AddPass,
+  passes: Pass[]
+) => {
+  const size = settings.upscaler === 'anime4k-quality' ? 'm' : 's'
+  add(`anime4k-upscale-${size}`, 100, 'double')
+  add('line-smooth', settings.lineSmooth, 'double')
+  const second = secondRestorePass(settings)
+  if (second) passes.push(second)
+  if (settings.upscaleTwice) add('anime4k-upscale-s', 100, 'quad')
+  add('fit', 100, 'output')
+  add('rcas', settings.sharpen, 'output')
+}
+
+/** Passes of the stages that follow the line restore. */
+const addUpscalePasses = (
+  settings: FilterSettings,
+  add: AddPass,
+  passes: Pass[]
+) => {
+  const { upscaler, sharpen, lineSmooth } = settings
+  if (upscaler === 'fsr1') {
+    add('easu', 100, 'output')
+    add('line-smooth', lineSmooth, 'output')
+    add('rcas', sharpen, 'output')
+  } else if (upscaler === 'anime4k-light' || upscaler === 'anime4k-quality') {
+    addAnime4kPasses(settings, add, passes)
+  } else {
+    add('line-smooth', lineSmooth, 'source')
+    if (upscaler === 'cas') {
+      passes.push({ id: 'cas', strength: sharpen / 100, scale: 'output' })
+    } else {
+      add('sharpen', sharpen, 'output')
+    }
+  }
+}
 
 /**
- * Builds passes in the fixed order: cleanup, deband, upscaler, sharpen.
+ * Builds passes in the fixed order: cleanup, deband, line restore, upscale,
+ * line smoothing, sharpen.
  *
  * @remarks Cleaning happens before scaling because upscalers amplify
- * artifacts. Anime4K Restore replaces the own deblock/denoise (no double
- * filtering). The Anime4K x2 result is resampled to the output size by `fit`. FSR folds sharpening into RCAS and CAS is its own sharpen, so
- * neither gets an extra sharpen pass.
+ * artifacts. Line smoothing follows the stage that draws the lines and comes
+ * before the second restore, which firms them up again. `fit` resamples the
+ * Anime4K result to the output size, and RCAS sharpens it (fewer halos than
+ * CAS on redrawn lines). CAS is its own sharpen and gets no extra pass.
  */
 export function buildPasses(settings: FilterSettings): Pass[] {
   if (!settings.enabled) return []
   const passes: Pass[] = []
-  const add = (id: Pass['id'], strength: number, scale: Pass['scale']) => {
-    passes.push({ id, strength, scale })
+  const add = (id: Pass['id'], percent: number, scale: Pass['scale']) => {
+    if (percent > 0) passes.push({ id, strength: percent / 100, scale })
   }
-  const { upscaler } = settings
-  const restores = RESTORING_UPSCALERS.includes(upscaler)
-  if (!restores) {
-    if (settings.deblock !== 'off') {
-      add('deblock', LEVEL_STRENGTH[settings.deblock], 'source')
-    }
-    if (settings.denoise !== 'off') {
-      add('denoise', LEVEL_STRENGTH[settings.denoise], 'source')
-    }
+  add('deblock', settings.deblock, 'source')
+  add('denoise', settings.denoise, 'source')
+  add('deband', settings.deband, 'source')
+  if (settings.lineRestore !== 'off') {
+    add(restoreId(settings.lineRestore, settings.softLines), 100, 'source')
   }
-  if (settings.deband !== 'off') {
-    add('deband', LEVEL_STRENGTH[settings.deband], 'source')
-  }
-  const sharp = LEVEL_STRENGTH[settings.sharpen]
-  if (upscaler === 'cas') {
-    add('cas', sharp || LEVEL_STRENGTH.soft, 'output')
-  } else if (upscaler === 'fsr1') {
-    add('easu', 1, 'output')
-    add('rcas', sharp || LEVEL_STRENGTH.soft, 'output')
-  } else if (restores) {
-    const size = upscaler === 'anime4k-quality' ? 'm' : 's'
-    add(`anime4k-restore-${size}`, 1, 'source')
-    add(`anime4k-upscale-${size}`, 1, 'double')
-    add('fit', 1, 'output')
-    if (sharp) add('sharpen', sharp, 'output')
-  } else if (sharp) {
-    add('sharpen', sharp, 'output')
-  }
+  addUpscalePasses(settings, add, passes)
   return passes
 }
 

@@ -3,7 +3,18 @@
  *
  * @module domains/player/filters/source/util
  */
-import type { FilterSource, OutputSize } from '../types'
+import type { FilterSource, OutputSize } from '@player/filters/types'
+
+const HAVE_CURRENT_DATA = 2
+
+/**
+ * Whether the video can be read now.
+ *
+ * @remarks A new source reports its size (`loadedmetadata`) before its first
+ * frame is decoded; copying it to the GPU then throws.
+ */
+export const hasPicture = (video: HTMLVideoElement): boolean =>
+  video.readyState >= HAVE_CURRENT_DATA
 
 /** Intrinsic pixel size of a frame source; `0x0` until it has data. */
 export function sourceSize(source: FilterSource): OutputSize {

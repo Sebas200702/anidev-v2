@@ -9,6 +9,7 @@
  * Skipped under `prefers-reduced-motion`.
  */
 import type { AnimeDetailTab } from '@anime/utils/anime-detail-tab'
+import { isMotionReduced } from '@utils/reduced-motion'
 
 const SLIDE_OFFSET_PX = 32
 const SLIDE_DURATION_MS = 280
@@ -33,7 +34,7 @@ export const slidePanel = (
   from: AnimeDetailTab,
   to: AnimeDetailTab
 ) => {
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  if (isMotionReduced()) return
   const direction = Math.sign(getTabIndex(nav, to) - getTabIndex(nav, from))
   if (direction === 0) return
   panel.animate(

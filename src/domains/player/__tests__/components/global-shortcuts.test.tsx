@@ -11,7 +11,7 @@ import { playerStore } from '@player/stores/use-player-store/store'
 import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { makeItem } from '../helpers/queue'
+import { makeItem } from '@player/__tests__/helpers/queue'
 
 const controls = vi.hoisted(() => ({
   toggle: vi.fn(),
@@ -61,7 +61,7 @@ describe('global shortcuts for music', () => {
     dispatch({ type: 'playNow', item: makeItem('a') })
     dispatch({ type: 'enqueue', item: makeItem('b') })
     act(() => {
-      press(inside, 'k')
+      press(inside, ' ')
       press(inside, 'm')
       press(inside, 'n')
     })
@@ -76,7 +76,7 @@ describe('global shortcuts for music', () => {
     const outside = document.createElement('button')
     document.body.append(outside)
     act(() => {
-      press(outside, 'k')
+      press(outside, ' ')
     })
     expect(controls.toggle).not.toHaveBeenCalled()
   })

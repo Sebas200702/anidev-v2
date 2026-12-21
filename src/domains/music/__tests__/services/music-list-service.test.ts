@@ -3,63 +3,25 @@
  *
  * @module domains/music/__tests__/services/music-list-service
  * @remarks
- * Exercises the compute pipeline in isolation: {@link withStaleCache} is mocked to run `compute`,
+ * Exercises the compute pipeline in isolation: the cache primitives are mocked to always miss,
  * repositories and mappers are mocked. Covers the empty-list short-circuit and the page-wide batch of
  * artists, store links (Spotify first) and first anime grouped by music id. Follows the repo TDD/unit-test layout.
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { musicRepos } from '@music/__tests__/helpers/music-list-service-env'
 
-vi.mock('@config/env', () => ({
-  env: {
-    NODE_ENV: 'test',
-    LOG_LEVEL: 'silent',
-    APP_BASE_URL: 'http://localhost',
-  },
-}))
-vi.mock('@lib/cache', () =>
-  import('@shared/__tests__/helpers/cache-mock').then((m) =>
-    m.staleCacheModule()
-  )
+await vi.hoisted(
+  () => import('@music/__tests__/helpers/music-list-service-env')
 )
-vi.mock('@lib/cache/config', () => ({ CacheTtl: { Stale: 1, Medium: 2 } }))
-vi.mock('@music/cache/music-list', () => ({
-  musicListCache: { key: () => 'k', get: vi.fn(), set: vi.fn() },
-}))
-vi.mock('@music/mappers/music-filters', () => ({
-  mapMusicListFilters: (p: unknown) => p,
-}))
-
 const {
   getMusicList,
   getMusicListCount,
   findArtistsByMusicIds,
   findStreamsByMusicIds,
   findFirstAnimeByMusicIds,
-  mapCards,
-} = vi.hoisted(() => ({
-  getMusicList: vi.fn(),
-  getMusicListCount: vi.fn(),
-  findArtistsByMusicIds: vi.fn(),
-  findStreamsByMusicIds: vi.fn(),
-  findFirstAnimeByMusicIds: vi.fn(),
-  mapCards: vi.fn(),
-}))
+} = musicRepos
 
-vi.mock('@music/repositories/music-list', () => ({
-  musicListRepository: {
-    getMusicList: getMusicList,
-    getMusicListCount: getMusicListCount,
-  },
-}))
-vi.mock('@music/repositories/music-relation', () => ({
-  musicRelationRepository: { findArtistsByMusicIds },
-}))
-vi.mock('@music/repositories/music-stream', () => ({
-  musicStreamRepository: { findStreamsByMusicIds },
-}))
-vi.mock('@music/repositories/anime-music', () => ({
-  animeMusicRepository: { findFirstAnimeByMusicIds },
-}))
+const { mapCards } = vi.hoisted(() => ({ mapCards: vi.fn() }))
 vi.mock('@music/mappers/music-card', () => ({
   mapMusicListToCards: mapCards,
 }))

@@ -8,7 +8,7 @@
 
 import type { AnimeDB } from '@anime/types'
 import type { ImageSearchCandidateGroup } from '@search/schemas/image-search-schema'
-import type { AnimeSearchCard } from '@search/services/catalog-search/types'
+import type { AnimeSearchCard } from '@search/types'
 import { resolveEntries } from './entry-resolve'
 import { groundedOverlay, queryHashPairs } from './grounded-overlay'
 import { type LayerEnv, settle } from './layers'

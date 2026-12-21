@@ -4,3 +4,4 @@
  * @module domains/auth/services/credential-throttle
  */
 export * from './service'
+export * from './throttled-credentials'

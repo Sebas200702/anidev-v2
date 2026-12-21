@@ -8,8 +8,8 @@ import type {
   AnimeEpisodeDetail,
   AnimeFullDetails,
 } from '@anime/types'
-import type { ItemNav } from '@player/components/ItemContext/types'
-import type { MetaItem } from '@player/components/MetaList/types'
+import type { ItemNav } from '@player/components/item-context/types'
+import type { MetaItem } from '@player/components/meta-list/types'
 
 /** What the episode page knows when it builds its blocks. */
 export interface EpisodePageBlocksInput {
@@ -49,6 +49,8 @@ export interface EpisodeContextBlock {
 export interface AnimeEntityBlock {
   kind: 'anime'
   title: string
+  titleEnglish?: string | null
+  titleJapanese?: string | null
   altTitle?: string
   href: string
   imageUrl?: string

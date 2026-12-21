@@ -4,7 +4,12 @@
  * @module domains/player/__tests__/engines/audio-engine-versions
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { createMusicRig, makeReady, videoItem } from '../helpers/music-engine'
+import {
+  createMusicRig,
+  makeReady,
+  videoItem,
+} from '@player/__tests__/helpers/music-engine'
+import { failEveryAttempt } from '@player/__tests__/engines/audio/fail-video'
 
 beforeEach(() => vi.useFakeTimers())
 afterEach(() => {
@@ -38,7 +43,7 @@ describe('music engine versions and resolutions', () => {
     await loadItem(videoItem())
     video.currentTime = 20
     const switching = engine.setResolution('4320p')
-    video.emit('error')
+    await failEveryAttempt(video)
     await vi.advanceTimersByTimeAsync(0)
     makeReady(video)
     expect(await switching).toBe(false)

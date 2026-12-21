@@ -6,8 +6,11 @@
 import type {
   StreamPathParts,
   UpstreamHeaders,
-} from '../../types/streaming-types'
-import { createHeadFetch, normalizePlaylistQuality } from '../variant-probe'
+} from '@streaming/types/streaming-types'
+import {
+  createHeadFetch,
+  normalizePlaylistQuality,
+} from '@streaming/services/variant-probe'
 
 /**
  * Builds the manifest normalizer of one source request.

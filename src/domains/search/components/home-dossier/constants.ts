@@ -112,20 +112,3 @@ export { IconHash as DOSSIER_FALLBACK_ICON } from '@tabler/icons-react'
 
 /** Spec rows shown per entry. */
 export const DOSSIER_MAX_FIELDS = 8
-
-/** Selector of the dossier root (scopes its tabs and panels). */
-export const DOSSIER_SELECTOR = '[data-dossier]'
-
-/** Selector of a switcher tab. */
-export const DOSSIER_TAB_SELECTOR = '[data-dossier-tab]'
-
-/** Selector of an entry panel. */
-export const DOSSIER_PANEL_SELECTOR = '[data-dossier-panel]'
-
-/** Keys that move the selection, and by how much. */
-export const DOSSIER_KEY_STEPS: Readonly<Record<string, number>> = {
-  ArrowUp: -1,
-  ArrowLeft: -1,
-  ArrowDown: 1,
-  ArrowRight: 1,
-}

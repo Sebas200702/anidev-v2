@@ -13,6 +13,8 @@ import {
   useCurrentItem,
   usePlaybackStatus,
 } from '@player/stores/use-player-store'
+import { useRef } from 'react'
+import { useElementKeys } from '@player/components/QueueDrawer/use-element-keys'
 import { handleReaderKey } from './use-reader-keys'
 import { BACKGROUNDS } from './constants'
 import { DirectionToast } from './DirectionToast'
@@ -23,8 +25,12 @@ import { ScrollView } from './ScrollView'
 import { ThumbnailTray } from './ThumbnailTray'
 import { ProgressRail } from './ProgressRail'
 import { ReaderOverlays } from './ReaderOverlays'
+import { QueueEndNotice } from '@player/components/QueueEndNotice'
 import { useImmersiveSync } from './immersive'
 import { useFirstZoneHelp } from './use-first-zone-help'
+import { useMangaQueueEnd } from './use-queue-end'
+import { useNarrowScreen } from './use-narrow-screen'
+import { useReadingWakeLock } from './use-reading-wake-lock'
 import { getMangaControls, useMangaSession } from './use-manga-session'
 
 const getPageInset = (isChromeShown: boolean, isTrayOpen: boolean) => {
@@ -38,8 +44,18 @@ export function MangaReader() {
   const status = usePlaybackStatus()
   const controls = getMangaControls()
   const item = useCurrentItem()
-  const currentChapterId = item?.kind === 'manga' ? item.payload.chapterId : ''
+  const itemChapterId = item?.kind === 'manga' ? item.payload.chapterId : ''
+  // A numbered item (`n12`) is listed under the stored chapter it resolved to.
+  const currentChapterId =
+    state.chapters.find(({ number }) => number === state.chapterNumber)
+      ?.chapterId ?? itemChapterId
+  const readerRef = useRef<HTMLDivElement>(null)
+  // The reader takes focus for its keys, so the listener also makes it a tab stop.
+  useElementKeys(readerRef, handleReaderKey, { isTabStop: true })
   useImmersiveSync()
+  useReadingWakeLock()
+  useNarrowScreen()
+  useMangaQueueEnd(state.next !== null, status)
   const hasPages = state.pages.length > 0
   useFirstZoneHelp(hasPages)
   const isContinuous =
@@ -50,11 +66,9 @@ export function MangaReader() {
   return (
     <div
       data-manga-reader
+      ref={readerRef}
       role="application"
       aria-label="Manga reader"
-      // biome-ignore lint/a11y/noNoninteractiveTabindex: the reader takes focus for its keys
-      tabIndex={0}
-      onKeyDown={handleReaderKey}
       className={`focus-visible:outline-focus relative size-full select-none focus-visible:outline-2 focus-visible:-outline-offset-2 ${hasPages ? BACKGROUNDS[state.visual.background] : ''}`}
     >
       {hasPages ? (
@@ -93,6 +107,9 @@ export function MangaReader() {
         hasPages={hasPages}
       />
       <DirectionToast direction={state.reading.direction} />
+      <div className="pointer-events-none absolute right-4 bottom-4 z-20 flex justify-end max-sm:right-2 max-sm:left-2">
+        <QueueEndNotice kind="manga" />
+      </div>
       {isChromeShown ? <ImmersiveBars /> : null}
     </div>
   )

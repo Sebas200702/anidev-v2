@@ -9,11 +9,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 vi.mock('@config/env', () => ({
   env: { NODE_ENV: 'test', LOG_LEVEL: 'silent' },
 }))
-vi.mock('@lib/cache', () =>
-  import('@shared/__tests__/helpers/cache-mock').then((m) =>
-    m.computeOnlyStaleCacheModule()
-  )
-)
+vi.mock('@lib/cache/cache-primitives', () => ({
+  cacheGet: vi.fn(async () => null),
+  cacheSet: vi.fn(async () => undefined),
+  cacheDel: vi.fn(async () => undefined),
+}))
 
 const {
   getEpisode,
@@ -39,10 +39,10 @@ vi.mock('@media/mappers/media-url', () => ({
 vi.mock('@anime/repositories/anime', () => ({
   animeRepository: { getAnimeByMalId: getAnime },
 }))
-vi.mock('../../../streaming/services/streaming', () => ({
+vi.mock('@streaming/services/streaming', () => ({
   streamingService: { getEpisodePlayback, hasEpisodeSources },
 }))
-vi.mock('../../../streaming/services/source-refresh', () => ({
+vi.mock('@streaming/services/source-refresh', () => ({
   sourceRefresher: { refresh: refreshSources, refreshInBackground },
   isPlaybackPending: vi.fn(),
 }))

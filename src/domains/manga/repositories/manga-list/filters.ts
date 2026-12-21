@@ -15,7 +15,7 @@ import {
   genre as genreTable,
   theme as themeTable,
 } from '@db/schemas/anime-taxonomy'
-import { containsLike } from '@shared/utils/string'
+import { searchContainsSql } from '@lib/db/text-rank'
 import { eq, gte, inArray, lte, sql, type SQL } from 'drizzle-orm'
 import type { MangaFilters } from '@manga/types'
 import { buildMangaProducerConditions } from './producer-scope'
@@ -103,17 +103,18 @@ export const buildMangaListConditions = (
     )
   }
   if (filters.query?.trim()) {
-    const term = containsLike(filters.query.trim())
+    const query = filters.query
     // `mal_id IN (… UNION …)` keeps each branch on its own trigram index; an
     // OR across the columns and the synonym subquery scanned every work.
+    // Both sides are folded (`search_fold()`): accents, case, punctuation.
     conditions.push(sql`${manga.malId} IN (
       SELECT ${manga.malId} FROM ${manga}
-      WHERE ${manga.title} ILIKE ${term}
-        OR ${manga.titleEnglish} ILIKE ${term}
-        OR ${manga.titleJapanese} ILIKE ${term}
+      WHERE ${searchContainsSql(manga.title, query)}
+        OR ${searchContainsSql(manga.titleEnglish, query)}
+        OR ${searchContainsSql(manga.titleJapanese, query)}
       UNION
       SELECT ${mangaTitleSynonym.mangaId} FROM ${mangaTitleSynonym}
-      WHERE ${mangaTitleSynonym.title} ILIKE ${term}
+      WHERE ${searchContainsSql(mangaTitleSynonym.title, query)}
     )`)
   }
 

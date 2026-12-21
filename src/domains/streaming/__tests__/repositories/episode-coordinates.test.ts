@@ -4,21 +4,17 @@
  * @module domains/streaming/__tests__/repositories/episode-coordinates
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { select } from '@/test-utils/select-db-env'
 import { InfraError } from '@shared/errors/app-error'
 import {
   chainResolving,
   throwOnQuery,
 } from '@shared/__tests__/helpers/drizzle-mock'
 
-vi.mock('@config/env', () => ({
-  env: { NODE_ENV: 'test', LOG_LEVEL: 'silent' },
-}))
-
-const { select } = vi.hoisted(() => ({ select: vi.fn() }))
-vi.mock('@db/client', () => ({ db: { select } }))
+await vi.hoisted(() => import('@/test-utils/select-db-env'))
 
 const { episodeCoordinatesRepository } = await import(
-  '../../repositories/episode-coordinates'
+  '@streaming/repositories/episode-coordinates'
 )
 
 beforeEach(() => {

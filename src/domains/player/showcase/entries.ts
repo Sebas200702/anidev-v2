@@ -7,12 +7,12 @@
  * from its page demonstrates the dock, the bar and the queue). The other
  * entries render the presentational views in flow with fixture data.
  */
-import AudioDockBarShowcase from '@player/components/AudioDockBar/AudioDockBarShowcase.astro'
-import MiniPlayerShowcase from '@player/components/MiniPlayer/MiniPlayerShowcase.astro'
-import PlayerDock from '@player/components/PlayerDock/PlayerDock.astro'
-import QueueColumnShowcase from '@player/components/QueueColumn/QueueColumnShowcase.astro'
+import AudioDockBarShowcase from '@player/components/AudioDockBar/audio-dock-bar-showcase.astro'
+import MiniPlayerShowcase from '@player/components/MiniPlayer/mini-player-showcase.astro'
+import PlayerDock from '@player/components/player-dock/player-dock.astro'
+import QueueColumnShowcase from '@player/components/QueueColumn/queue-column-showcase.astro'
 import type { ShowcaseEntry } from '@components/showcase'
-import { musicItemFixture, queueRowsFixture } from '../fixtures'
+import { musicItemFixture, queueRowsFixture } from '@player/fixtures'
 import { castShowcaseEntries } from './cast-entries'
 import { episodeShowcaseEntries } from './episode-entries'
 import { episodeExtraShowcaseEntries } from './episode-extra-entries'
@@ -22,13 +22,13 @@ import { surfaceShowcaseEntries } from './surface-entries'
 import { trailerShowcaseEntries } from './trailer-entries'
 import { pageShowcaseEntries } from './page-entries'
 import { volumeShowcaseEntries } from './volume-entries'
-
-const statusControl = {
-  name: 'status',
-  label: 'Status',
-  kind: 'select',
-  options: ['playing', 'paused', 'loading', 'error'],
-} as const
+import {
+  textControl,
+  numberControl,
+  booleanControl,
+  selectControl,
+  statusControl,
+} from './controls'
 
 /** Player dock, mini-player, docked audio bar, queue column and trailer surfaces. */
 export const playerShowcaseEntries: readonly ShowcaseEntry[] = [
@@ -41,11 +41,11 @@ export const playerShowcaseEntries: readonly ShowcaseEntry[] = [
     component: PlayerDock,
     fixture: { item: musicItemFixture },
     controls: [
-      { name: 'item.resourceId', label: 'Resource id', kind: 'text' },
-      { name: 'item.payload.musicId', label: 'Track id', kind: 'number' },
-      { name: 'item.title', label: 'Title', kind: 'text' },
-      { name: 'item.subtitle', label: 'Artist', kind: 'text' },
-      { name: 'item.artworkUrl', label: 'Artwork', kind: 'text' },
+      textControl('item.resourceId', 'Resource id'),
+      numberControl('item.payload.musicId', 'Track id'),
+      textControl('item.title', 'Title'),
+      textControl('item.subtitle', 'Artist'),
+      textControl('item.artworkUrl', 'Artwork'),
     ],
     stageClass: 'max-w-5xl mt-0!',
   },
@@ -68,12 +68,13 @@ export const playerShowcaseEntries: readonly ShowcaseEntry[] = [
       durationLabel: '03:42',
     },
     controls: [
-      { name: 'title', label: 'Title', kind: 'text' },
-      { name: 'subtitle', label: 'Artist', kind: 'text' },
-      { name: 'lyricLine', label: 'Lyric line', kind: 'text' },
+      textControl('title', 'Title'),
+      textControl('subtitle', 'Artist'),
+      textControl('lyricLine', 'Lyric line'),
       statusControl,
-      { name: 'progress', label: 'Progress (0-1)', kind: 'number' },
-      { name: 'width', label: 'Width (px, 240-560)', kind: 'number' },
+      booleanControl('isBusy', 'Buffering'),
+      numberControl('progress', 'Progress (0-1)'),
+      numberControl('width', 'Width (px, 240-560)'),
     ],
     stageClass: 'max-w-xl',
   },
@@ -82,7 +83,7 @@ export const playerShowcaseEntries: readonly ShowcaseEntry[] = [
     title: 'AudioDockBar',
     owner: 'player',
     summary:
-      'Docked music bar on the shared ControlBar: hero play, mono times, timeline, meta line with the settings summary, and the song icons (previous, next, volume, lyrics, queue) before the gear.',
+      'Docked music bar on the shared ControlBar: hero play, mono times, timeline, meta line with the settings summary, and the song icons (previous, next, volume, lyrics, audio/video, queue) before the gear.',
     component: AudioDockBarShowcase,
     fixture: {
       title: musicItemFixture.title,
@@ -96,16 +97,24 @@ export const playerShowcaseEntries: readonly ShowcaseEntry[] = [
       queueCount: 4,
       isLyricsVisible: true,
       isMuted: false,
+      isVideo: false,
+      hasVideo: true,
+      isSwitching: false,
+      isBusy: false,
     },
     controls: [
-      { name: 'title', label: 'Title', kind: 'text' },
-      { name: 'summary', label: 'Summary', kind: 'text' },
-      { name: 'detail', label: 'Notice', kind: 'text' },
-      { name: 'isLyricsVisible', label: 'Lyrics on', kind: 'boolean' },
-      { name: 'artist', label: 'Artist', kind: 'text' },
+      textControl('title', 'Title'),
+      textControl('summary', 'Summary'),
+      textControl('detail', 'Notice'),
+      booleanControl('isLyricsVisible', 'Lyrics on'),
+      booleanControl('isVideo', 'Video shown'),
+      booleanControl('hasVideo', 'Has video'),
+      booleanControl('isSwitching', 'Switching'),
+      booleanControl('isBusy', 'Buffering'),
+      textControl('artist', 'Artist'),
       statusControl,
-      { name: 'position', label: 'Position (s)', kind: 'number' },
-      { name: 'isMuted', label: 'Muted', kind: 'boolean' },
+      numberControl('position', 'Position (s)'),
+      booleanControl('isMuted', 'Muted'),
     ],
     stageClass: 'max-w-3xl mt-0!',
   },
@@ -118,16 +127,11 @@ export const playerShowcaseEntries: readonly ShowcaseEntry[] = [
     component: QueueColumnShowcase,
     fixture: queueRowsFixture,
     controls: [
-      { name: 'summary', label: 'Summary', kind: 'text' },
-      { name: 'isShuffle', label: 'Shuffle', kind: 'boolean' },
-      {
-        name: 'repeat',
-        label: 'Repeat',
-        kind: 'select',
-        options: ['off', 'all', 'one'],
-      },
-      { name: 'crossfadeSeconds', label: 'Crossfade (s)', kind: 'number' },
-      { name: 'canCrossfade', label: 'Has music', kind: 'boolean' },
+      textControl('summary', 'Summary'),
+      booleanControl('isShuffle', 'Shuffle'),
+      selectControl('repeat', 'Repeat', ['off', 'all', 'one']),
+      numberControl('crossfadeSeconds', 'Crossfade (s)'),
+      booleanControl('canCrossfade', 'Has music'),
     ],
     stageClass: 'max-w-sm mt-0!',
   },

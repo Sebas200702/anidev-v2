@@ -3,4 +3,4 @@
  *
  * @module domains/player/utils/format-time
  */
-export { formatClock } from './util'
+export { formatClock, formatDuration, UNKNOWN_DURATION_LABEL } from './util'

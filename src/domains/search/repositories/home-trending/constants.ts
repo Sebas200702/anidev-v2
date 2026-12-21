@@ -25,8 +25,7 @@ export const HOME_TRENDING_WORKS_LIMIT = 3
 /** Authors named on the manga pick. */
 export const HOME_TRENDING_AUTHORS_LIMIT = 2
 
-/** Popularity window that ranks studios, magazines and staff. */
-export const HOME_TRENDING_COMPANY_TOP = 300
+export { HOME_TRENDING_COMPANY_TOP } from '@search/constants'
 
 /** Popularity window that ranks artists (theme songs are sparser). */
 export const HOME_TRENDING_ARTIST_TOP = 500

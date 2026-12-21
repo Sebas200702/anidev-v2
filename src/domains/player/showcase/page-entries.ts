@@ -6,10 +6,17 @@
  * the item context and the parent entity card. Fixture data only;
  * the pages feed them from their domain services.
  */
-import ItemContext from '@player/components/ItemContext/ItemContext.astro'
-import ParentEntityCard from '@player/components/ParentEntityCard/ParentEntityCard.astro'
+import MetaList from '@player/components/meta-list/meta-list.astro'
+import ItemContext from '@player/components/item-context/item-context.astro'
+import ParentEntityCard from '@player/components/parent-entity-card/parent-entity-card.astro'
 import type { ShowcaseEntry } from '@components/showcase'
-import { itemContextFixture, parentEntityFixture } from '../fixtures'
+import { itemContextFixture, parentEntityFixture } from '@player/fixtures'
+import {
+  textControl,
+  numberControl,
+  jsonControl,
+  selectControl,
+} from './controls'
 
 /** Item context and parent entity blocks. */
 export const pageShowcaseEntries: readonly ShowcaseEntry[] = [
@@ -22,25 +29,15 @@ export const pageShowcaseEntries: readonly ShowcaseEntry[] = [
     component: ItemContext,
     fixture: itemContextFixture,
     controls: [
-      {
-        name: 'kind',
-        label: 'Kind',
-        kind: 'select',
-        options: ['episode', 'song', 'chapter'],
-      },
-      {
-        name: 'aspect',
-        label: 'Artwork',
-        kind: 'select',
-        options: ['video', 'square', 'page'],
-      },
-      { name: 'kicker', label: 'Kicker', kind: 'text' },
-      { name: 'title', label: 'Title', kind: 'text' },
-      { name: 'imageUrl', label: 'Image URL', kind: 'text' },
-      { name: 'artworkBadge', label: 'Artwork badge', kind: 'text' },
-      { name: 'progress', label: 'Watched (0-1)', kind: 'number' },
-      { name: 'meta', label: 'Meta (JSON)', kind: 'json' },
-      { name: 'description', label: 'Description', kind: 'text' },
+      selectControl('kind', 'Kind', ['episode', 'song', 'chapter']),
+      selectControl('aspect', 'Artwork', ['video', 'square', 'page']),
+      textControl('kicker', 'Kicker'),
+      textControl('title', 'Title'),
+      textControl('imageUrl', 'Image URL'),
+      textControl('artworkBadge', 'Artwork badge'),
+      numberControl('progress', 'Watched (0-1)'),
+      jsonControl('meta', 'Meta (JSON)'),
+      textControl('description', 'Description'),
     ],
     presets: [
       {
@@ -77,20 +74,15 @@ export const pageShowcaseEntries: readonly ShowcaseEntry[] = [
     component: ParentEntityCard,
     fixture: parentEntityFixture,
     controls: [
-      {
-        name: 'kind',
-        label: 'Kind',
-        kind: 'select',
-        options: ['anime', 'manga', 'artist'],
-      },
-      { name: 'title', label: 'Title', kind: 'text' },
-      { name: 'altTitle', label: 'Alternate title', kind: 'text' },
-      { name: 'href', label: 'Link', kind: 'text' },
-      { name: 'imageUrl', label: 'Image URL', kind: 'text' },
-      { name: 'meta', label: 'Meta (JSON)', kind: 'json' },
-      { name: 'genres', label: 'Genres (JSON)', kind: 'json' },
-      { name: 'synopsis', label: 'Synopsis', kind: 'text' },
-      { name: 'thumbs', label: 'Thumbnails (JSON)', kind: 'json' },
+      selectControl('kind', 'Kind', ['anime', 'manga', 'artist']),
+      textControl('title', 'Title'),
+      textControl('altTitle', 'Alternate title'),
+      textControl('href', 'Link'),
+      textControl('imageUrl', 'Image URL'),
+      jsonControl('meta', 'Meta (JSON)'),
+      jsonControl('genres', 'Genres (JSON)'),
+      textControl('synopsis', 'Synopsis'),
+      jsonControl('thumbs', 'Thumbnails (JSON)'),
     ],
     presets: [
       {
@@ -106,5 +98,34 @@ export const pageShowcaseEntries: readonly ShowcaseEntry[] = [
       { label: 'no synopsis', values: { synopsis: '' } },
     ],
     stageClass: 'max-w-4xl mt-0!',
+  },
+  {
+    slug: 'meta-list',
+    title: 'MetaList',
+    owner: 'player',
+    summary:
+      'Icon and label pairs of the player page blocks, in a row or a stack.',
+    component: MetaList,
+    fixture: {
+      items: [
+        { icon: 'star', label: '8.75', tone: 'accent' },
+        { icon: 'calendar', label: '1998' },
+        { icon: 'clock', label: '24 min' },
+      ],
+    },
+    controls: [
+      selectControl('layout', 'Layout', ['row', 'stack']),
+      jsonControl('items', 'Items (JSON)'),
+    ],
+    presets: [
+      { label: 'stack', values: { layout: 'stack' } },
+      {
+        label: 'paused',
+        values: {
+          items: '[{"icon":"paused","label":"On hiatus","tone":"warning"}]',
+        },
+      },
+    ],
+    stageClass: 'max-w-xl',
   },
 ]

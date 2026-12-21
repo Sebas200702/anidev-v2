@@ -7,15 +7,15 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { InfraError } from '@shared/errors/app-error'
 import type { SQL } from 'drizzle-orm'
 
-vi.mock('@config/env', () => ({
-  env: {
-    NODE_ENV: 'test',
-    LOG_LEVEL: 'silent',
-    DATABASE_URL: 'postgres://test:test@localhost:5432/test',
-  },
-}))
+vi.mock('@config/env', async () =>
+  (await import('@search/__tests__/fixtures/execute-db-mocks')).sqlTestEnvMock()
+)
 
-const { execute } = vi.hoisted(() => ({ execute: vi.fn() }))
+const { execute } = await vi.hoisted(async () =>
+  (
+    await import('@search/__tests__/fixtures/execute-db-mocks')
+  ).createExecuteHarness()
+)
 vi.mock('@db/client', () => ({ db: { execute } }))
 
 const {
@@ -67,7 +67,7 @@ describe('searchProducersRepository', () => {
     expect(sql).toContain('WHERE NOT ct.is_magazine')
     // manga_producer appears only in the title classification
     expect(sql.match(/manga_producer/g)).toHaveLength(1)
-    expect(sql).toContain('t.title ILIKE')
+    expect(sql).toContain('search_fold(t.title) LIKE')
     expect(sql).toMatch(
       /ORDER BY rk\.match_tier asc, w\.works desc nulls last, rk\.match_similarity desc, length\(n\.title\) asc, p\.mal_id asc/
     )

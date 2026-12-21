@@ -5,6 +5,7 @@
  */
 import type { ReadingState } from '@player/engines/manga'
 import type {
+  ChapterRef,
   MangaChapterInfo,
   MangaPage,
   MangaSource,
@@ -44,6 +45,8 @@ export interface MangaSessionState {
   fit: FitMode
   /** Zoom multiplier over the fitted page (1 = fit). */
   zoom: number
+  /** Narrow portrait screen: double page renders as single (not persisted). */
+  isNarrow: boolean
   animation: PageAnimation
   visual: VisualSettings
   isChromeVisible: boolean
@@ -70,4 +73,6 @@ export interface MangaSessionDeps {
   storage?: Storage
   /** Starts reading a neighbouring chapter (queue plus route). */
   openChapter: (chapter: MangaChapterInfo) => void
+  /** Tells the page which chapter is on screen, so the URL can follow. */
+  syncUrl?: (ref: ChapterRef) => void
 }

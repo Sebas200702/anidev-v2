@@ -7,8 +7,10 @@
  * @remarks
  * Container route. The path *is* the query: segments are parsed into a state
  * ({@link parseSearchPath}); anything non-canonical (order, case, the GET
- * filter form, legacy `?query=`) is 301-redirected to {@link buildSearchPath},
- * and an invalid or unknown-facet path is a real 404 so crawlers cannot mint
+ * filter form, legacy `?query=`) is 301-redirected to {@link buildSearchPath};
+ * query parameters on a catalog path (`/search/characters?q=levi`) are merged
+ * into the path state ({@link mergeQueryIntoSearchState}) and redirected the
+ * same way; and an invalid or unknown-facet path is a real 404 so crawlers cannot mint
  * junk URLs. Data comes from {@link searchPageService}; executions are
  * counted and recorded by {@link recordSearchExecution}. An `img-<id>`
  * segment (S27) makes the stored image answer the query source of the same
@@ -33,22 +35,20 @@ import {
 } from '@search/components'
 import { imageDisabledTabs } from '@search/components/search-tabs/tab-links'
 import { buildImageFact } from '@search/components/search-image-fact/view'
+import { buildSearchPageView } from '@search/components/search-header'
 import { splitResults } from '@search/components/search-results'
 import { buildTopResultView } from '@search/components/search-top-result'
 import { SEARCH_PAGE_SIZE, SEARCH_TYPE_LABELS } from '@search/constants'
 import { countFilterOptions, searchFacetsService } from '@search/services/search-facets'
 import type { FilterVocabulary } from '@search/components/search-filters'
-import {
-  recordSearchExecution,
-  searchPageService,
-} from '@search/services/search-page'
+import { recordSearchExecution, searchPageService } from '@search/services/search-page'
 import { loadImagePage } from '@search/services/search-page/image-page'
+import { isPastLastSearchPage, isSearchQueryTooShort } from '@search/utils/search-page-guards'
 import { getSearchIndexing } from '@search/policies/search-indexing'
-import { buildSearchChips } from '@search/utils/search-links'
-import { buildSearchMetadata, buildSearchSummary } from '@search/utils/search-metadata'
 import {
   buildSearchPath,
   legacyQueryToSearchState,
+  mergeQueryIntoSearchState,
   parseSearchPath,
 } from '@search/utils/search-url'
 import { ServiceUnavailable } from '@shared/components/service-unavailable'
@@ -66,7 +66,9 @@ if (!segments.length && !isLanding) {
 
 const parsed = isLanding ? null : parseSearchPath(segments)
 if (parsed && !parsed.ok) return Astro.rewrite('/404')
-const state = parsed?.ok ? parsed.state : null
+const pathState = parsed?.ok ? parsed.state : null
+// Query params on a composed path are folded into it, then 301 to the canonical URL.
+const state = pathState ? mergeQueryIntoSearchState(pathState, Astro.url.searchParams) : null
 if (state?.type === 'all' && !state.q) return Astro.redirect('/search', 301)
 const canonicalPath = state ? buildSearchPath(state) : '/search'
 if (state && Astro.url.pathname.replace(/\/+$/, '') !== canonicalPath) {
@@ -74,19 +76,33 @@ if (state && Astro.url.pathname.replace(/\/+$/, '') !== canonicalPath) {
 }
 
 const userId = Astro.locals.user?.id
-let hasInfraError = false
-let landing, all, catalog
+const isImage = !!state?.img
+const isTooShort = isSearchQueryTooShort(state?.q) // below the minimum no catalog is queried
+let hasInfraError = false, landing, all, catalog
 let vocabulary: FilterVocabulary = { genres: [], demographics: [] }
 try {
-  if (!state) landing = await searchPageService.loadLanding(userId)
+  // Too short: no query runs, but an unknown facet is still a 404.
+  if (isTooShort) { if (state && state.type !== 'all' && !(await searchPageService.hasKnownFacets({ ...state, type: state.type }))) return Astro.rewrite('/404') }
+  else if (!state) landing = await searchPageService.loadLanding(userId)
   else if (state.type === 'all') all = await searchPageService.loadAll(state.q ?? '')
   else {
+    // Vocabularies do not depend on the results: load them alongside (an
+    // image search narrows the counts to its matches, so it loads them after).
+    const wantsVocabulary = state.type === 'anime' || state.type === 'manga'
+    const vocabularyRequest =
+      wantsVocabulary && !isImage
+        ? Promise.all([searchFacetsService.listGenres(), searchFacetsService.listDemographics(), countFilterOptions(state.type)])
+        : undefined
+    vocabularyRequest?.catch(() => undefined)
     catalog = state.img
       ? await loadImagePage({ ...state, type: 'anime', img: state.img })
       : await searchPageService.loadCatalog({ ...state, type: state.type })
     if (!catalog.ok) return Astro.rewrite('/404')
-    if (state.type === 'anime' || state.type === 'manga') {
-      const [genres, demographics, counts] = await Promise.all([searchFacetsService.listGenres(), searchFacetsService.listDemographics(), countFilterOptions(state.type, catalog.image?.malIds)])
+    // Past the last page is a real 404 (the total is known before render).
+    if (isPastLastSearchPage(state.page, catalog.result.total, SEARCH_PAGE_SIZE)) return Astro.rewrite('/404')
+    const vocabularyLoad = vocabularyRequest ?? (wantsVocabulary ? Promise.all([searchFacetsService.listGenres(), searchFacetsService.listDemographics(), countFilterOptions(state.type, catalog.image?.malIds)]) : undefined)
+    if (vocabularyLoad) {
+      const [genres, demographics, counts] = await vocabularyLoad
       vocabulary = { genres, demographics, counts }
     }
   }
@@ -98,33 +114,18 @@ try {
 const result = catalog?.ok ? catalog.result : undefined
 const total = result?.total ?? all?.groups.reduce((sum, { total }) => sum + total, 0) ?? 0
 const labels = catalog?.ok ? catalog.labels : {}
-const isImage = !!state?.img
 const imageView = catalog?.ok ? catalog.image : undefined
 const imageFact = imageView?.result && state?.page === 1 ? buildImageFact(imageView.result) : null
 if (isImage) Astro.response.headers.set('Cache-Control', 'private, no-store')
-const runs = state && !hasInfraError && !isImage ? await recordSearchExecution({ state, total, userId }) : 0
-const indexing = !state ? { shouldIndex: true } : hasInfraError || isImage ? { shouldIndex: false } : getSearchIndexing({ state, total, runs })
+const runs = state && !hasInfraError && !isTooShort && !isImage ? await recordSearchExecution({ state, total, userId }) : 0
+const indexing = !state ? { shouldIndex: true } : hasInfraError || isTooShort || isImage ? { shouldIndex: false } : getSearchIndexing({ state, total, runs })
 if (hasInfraError) Astro.response.status = 503
 
-// Phones list anime, manga and music as rows, without the top card
-// (mockup); the toolbar switches them between grid and list.
-const canList = state?.type === 'anime' || state?.type === 'manga' || state?.type === 'music'
-const tabCounts = all
-  ? { all: total, ...Object.fromEntries(all.groups.map(({ type, total }) => [type, total])) }
-  : state && result ? { [state.type]: result.total } : {}
-const chips = state ? buildSearchChips(state, labels) : []
+const { canList, tabCounts, chips, pageCount, meta: pageMeta, eyebrow, summary, prevUrl, nextUrl } =
+  buildSearchPageView({ state, landing, all, result, labels, total })
 const meta = isImage
   ? { heading: 'Anime results for your image', title: 'Anime results for your image - AniDev', description: 'Anime matching an image on AniDev.' }
-  : state
-  ? buildSearchMetadata(state, { all: chips.map(({ label }) => label) }, total)
-  : { heading: 'Search everything', title: 'Search anime, manga, music and people - AniDev', description: 'Search and filter every AniDev catalog: anime, manga, music, characters, artists, staff, studios and magazines.' }
-const pageCount = Math.max(1, Math.ceil((result?.total ?? 0) / SEARCH_PAGE_SIZE))
-const eyebrow = state && state.type !== 'all' ? `Search / ${SEARCH_TYPE_LABELS[state.type]}` : state ? 'Search / All catalogs' : 'Search'
-const records = landing?.counts.reduce((sum, { total }) => sum + (total ?? 0), 0) ?? 0
-const summary = landing ? `${records.toLocaleString('en-US')} records · ${landing.counts.length} catalogs · type 3 letters to start` : state ? buildSearchSummary({ total, page: state.page, pageCount, chips, catalogs: all ? all.groups.length : undefined }) : undefined
-const buildPagePath = (target: number): string | undefined => (state ? buildSearchPath({ ...state, page: target }) : undefined)
-const prevUrl = state && state.page > 1 ? buildPagePath(state.page - 1) : undefined
-const nextUrl = state && result && state.page < pageCount ? buildPagePath(state.page + 1) : undefined
+  : pageMeta
 const featured = catalog?.ok ? catalog.featured : all?.featured
 const topView = featured && buildTopResultView(featured, state?.type === 'all' ? 'Top match' : isImage ? 'Best match' : state?.q ? '#1 result' : 'Top of this list', `${SEARCH_TYPE_LABELS[featured.type]} · ${isImage ? 'from your image' : state?.q ? 'best match' : 'leads these filters'}`)
 ---
@@ -147,6 +148,7 @@ const topView = featured && buildTopResultView(featured, state?.type === 'all' ?
               <SearchChips state={state} labels={labels} />
               {imageFact && total > 0 && <SearchImageFact fact={imageFact} />}
               {topView && <div class="max-md:hidden"><SearchTopResult view={topView} /></div>}
+              {isTooShort && <SearchEmpty state={state} filterCount={0} />}
               {all && <SearchAllSections q={state.q ?? ''} groups={all.groups} />}
               {result && (total === 0 ? (
                 isImage ? <SearchImageEmpty state={state} filterCount={chips.length} isExpired={!imageView?.result} /> : <SearchEmpty state={state} filterCount={chips.length} />

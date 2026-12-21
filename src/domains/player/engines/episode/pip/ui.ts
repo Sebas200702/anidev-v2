@@ -12,7 +12,7 @@
 import { playerStore } from '@player/stores/use-player-store/store'
 import { layoutCues, renderCues } from '@player/utils/subtitle-cues'
 import { PIP_SKIP_SECONDS } from './constants'
-import { episodeSessionStore } from '../session'
+import { episodeSessionStore } from '@player/engines/episode/session'
 import { pipButton } from './button'
 import type { PipWindowLike } from './types'
 
@@ -30,9 +30,9 @@ export const buildPipUi = (
 ): { stage: HTMLElement; dispose: () => void } => {
   const doc = win.document
   copyStyles(document, doc)
-  doc.body.className = 'm-0 overflow-hidden bg-black'
+  doc.body.className = 'on-media m-0 overflow-hidden bg-shade'
   const stage = doc.createElement('div')
-  stage.className = 'group relative h-screen w-screen bg-black'
+  stage.className = 'group relative h-screen w-screen bg-shade'
   const subtitles = doc.createElement('div')
   subtitles.className = 'pointer-events-none absolute inset-0 z-10'
   const bar = doc.createElement('div')

@@ -9,17 +9,19 @@
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { RateLimitedError } from '@shared/errors/app-error'
-import { MediaEntity, MediaSize, MediaType } from '@media/types'
-import type { SemanticMediaPath } from '@media/types'
+import {
+  MediaEntity,
+  MediaSize,
+  MediaType,
+  type SemanticMediaPath,
+} from '@media/types'
 
-vi.mock('@utils/logger-util', () => ({
-  logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn(), debug: vi.fn() },
-}))
-vi.mock('@media/config', () => ({
-  mediaServiceConfig: {
-    defaultPlaceholderUrl: 'http://localhost/placeholder.webp',
-  },
-}))
+vi.mock('@utils/logger-util', async () =>
+  (await import('@/test-utils/optimize-media-mocks')).loggerMock()
+)
+vi.mock('@media/config', async () =>
+  (await import('@/test-utils/optimize-media-mocks')).mediaConfigMock()
+)
 vi.mock('@lib/cache', () => ({
   withCache: async (opts: {
     getCache: () => Promise<unknown>

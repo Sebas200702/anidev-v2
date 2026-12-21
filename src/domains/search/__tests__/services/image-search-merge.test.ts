@@ -4,7 +4,7 @@
  * @module domains/search/__tests__/services/image-search-merge
  */
 
-import type { AnimeSearchCard } from '@search/services/catalog-search/types'
+import type { AnimeSearchCard } from '@search/types'
 import { describe, expect, it } from 'vitest'
 import { mergeLayerResults } from '../../services/image-search/merge'
 

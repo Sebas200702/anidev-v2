@@ -56,7 +56,7 @@ export const createMusicElements = (
         video = (factories.createVideo ?? createVideoElement)()
         video.preload = 'auto'
         video.hidden = true
-        hub.bind(video, () => active === video && !elements.isFrozen)
+        hub.bind(video, () => active === video && !elements.isFrozen, 'video')
         backOnceItPaints(video)
         if (surface) surface.append(video)
       }

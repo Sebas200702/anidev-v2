@@ -10,14 +10,7 @@ import {
   writeStoredGain,
 } from '@player/utils/loudness'
 import { describe, expect, it } from 'vitest'
-
-const createStorage = () => {
-  const map = new Map<string, string>()
-  return {
-    getItem: (key: string) => map.get(key) ?? null,
-    setItem: (key: string, value: string) => void map.set(key, value),
-  }
-}
+import { createStorage } from '@player/__tests__/helpers/storage'
 
 describe('createRmsMeter', () => {
   it('measures the RMS of the blocks it receives', () => {

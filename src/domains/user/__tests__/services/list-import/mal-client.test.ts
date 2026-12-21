@@ -1,35 +1,11 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { fetchMalList } from '@user/services/list-import/mal-client'
 import { ImportUserNotFoundError } from '@user/errors'
 import { InfraError } from '@shared/errors/infra-error'
+import { BASE, item, page } from '@user/__tests__/helpers/mal-fixtures'
+import { installFetchMock } from '@user/__tests__/helpers/fetch-mock'
 
-const fetchMock = vi.fn()
-const BASE = 'https://api.myanimelist.net/v2'
-
-const item = (id: number, overrides: Record<string, unknown> = {}) => ({
-  node: { id, title: `Anime ${id}` },
-  list_status: {
-    status: 'watching',
-    score: 7,
-    num_episodes_watched: 3,
-    updated_at: '2026-01-02T03:04:05+00:00',
-    ...overrides,
-  },
-})
-
-const page = (data: unknown[], next?: string) =>
-  new Response(JSON.stringify({ data, paging: next ? { next } : {} }), {
-    status: 200,
-  })
-
-beforeEach(() => {
-  fetchMock.mockReset()
-  vi.stubGlobal('fetch', fetchMock)
-})
-
-afterEach(() => {
-  vi.unstubAllGlobals()
-})
+const fetchMock = installFetchMock()
 
 describe('fetchMalList', () => {
   it('requests the public list with the client id header', async () => {

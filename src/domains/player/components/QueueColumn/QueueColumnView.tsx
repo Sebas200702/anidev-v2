@@ -10,10 +10,11 @@
  */
 import { useEffect, useRef } from 'react'
 import { QueueColumnHeader, QueueEmpty } from './QueueColumnHeader'
-import { QueueCrossfade, QueueModes } from './QueueControls'
+import { QueueCrossfade, QueueModes, SaveButton } from './QueueControls'
 import { QueueGroup } from './QueueGroup'
 import type { QueueRowData, QueueRowEditing } from './QueueRow'
 import { useQueueDrag } from './use-queue-drag'
+import type { SaveAsPlaylist } from './use-save-as-playlist'
 
 /** Everything the column can do to the queue. */
 export interface QueueActions {
@@ -48,6 +49,8 @@ export interface QueueColumnViewProps {
   /** Live-region text announcing a keyboard move. */
   announcement?: string
   actions: QueueActions
+  /** "Save as playlist"; absent where the queue cannot be saved. */
+  playlist?: SaveAsPlaylist
 }
 
 /** Up next and History each scroll on their own, 3 : 2 of the column.
@@ -78,6 +81,9 @@ export function QueueColumnView(props: Readonly<QueueColumnViewProps>) {
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-3">
       <QueueColumnHeader summary={props.summary}>
+        {props.playlist?.canSave ? (
+          <SaveButton playlist={props.playlist} />
+        ) : null}
         <QueueModes
           isShuffle={props.isShuffle}
           repeat={props.repeat}
@@ -92,7 +98,7 @@ export function QueueColumnView(props: Readonly<QueueColumnViewProps>) {
         />
       ) : null}
       {props.playingFrom ? (
-        <span className="font-label truncate text-[10px] tracking-[0.06em] text-brand-300">
+        <span className="font-label truncate text-10 tracking-[0.06em] text-brand-300">
           Playing from · {props.playingFrom}
         </span>
       ) : null}
@@ -131,7 +137,7 @@ export function QueueColumnView(props: Readonly<QueueColumnViewProps>) {
         )}
       </div>
       {props.moreLabel ? (
-        <p className="font-label text-[10px] tracking-[0.2em] text-neutral-400 uppercase">
+        <p className="font-label text-10 tracking-[0.2em] text-neutral-400 uppercase">
           {props.moreLabel}
         </p>
       ) : null}

@@ -21,7 +21,7 @@ import { commandDedupeStore } from '@party/cache/command-dedupe'
 import { withRoomLock } from '@party/cache/room-lock'
 import { partyCommandInProgress } from '@party/errors'
 import { type PartyCommand, requiredAction } from '@party/schemas'
-import { requireAction, resolveActiveRoom } from '../room/access'
+import { requireAction, resolveActiveRoom } from '@party/services/room/access'
 import { applyCommand } from './apply'
 
 export interface CommandResult {

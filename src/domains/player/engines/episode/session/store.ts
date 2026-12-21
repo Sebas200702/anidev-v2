@@ -11,11 +11,14 @@
 import { useStore } from 'zustand'
 import { createStore } from 'zustand/vanilla'
 import type { CueLike } from '@player/utils/subtitle-cues'
-import type { ChapterCue } from '../chapters'
-import type { PreviewSource } from '../previews'
-import type { QualityOption } from '../quality'
-import type { ResumePrompt } from '../resume'
-import type { EpisodeSubtitle, PlaybackLanguageOption } from '../types'
+import type { ChapterCue } from '@player/engines/episode/chapters'
+import type { PreviewSource } from '@player/engines/episode/previews'
+import type { QualityOption } from '@player/engines/episode/quality'
+import type { ResumePrompt } from '@player/engines/episode/resume'
+import type {
+  EpisodeSubtitle,
+  PlaybackLanguageOption,
+} from '@player/engines/episode/types'
 
 /** One manual server entry (only shown under "Avanzado"). */
 export interface ServerEntry {

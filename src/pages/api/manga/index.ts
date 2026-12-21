@@ -22,7 +22,7 @@ import {
   mangaListRequestSchema,
   mangaListResponseSchema,
 } from '@manga/schemas/manga-schema'
-import { mangaListService } from '@manga/services/manga-service'
+import { mangaListService } from '@manga/services/manga-list'
 import type { MangaFiltersParams } from '@manga/types'
 import type { APIContext, APIRoute } from 'astro'
 

@@ -3,7 +3,7 @@
  *
  * @module domains/search/mappers/search-enrichment/helpers
  */
-import type { VoiceActorRow } from '@search/repositories/search-enrichment'
+import type { VoiceActorRow } from '@search/types'
 import {
   SEARCH_CARD_CAST_ROLES,
   SEARCH_CARD_ISO_DATE_PATTERN,
@@ -33,7 +33,7 @@ export const pickVoiceActors = (rows: VoiceActorRow[]): VoiceActorRow[] => {
   const seen = new Set<string>()
   return rows
     .filter(({ language }) => languages.includes(language))
-    .sort(
+    .toSorted(
       (a, b) => languages.indexOf(a.language) - languages.indexOf(b.language)
     )
     .filter(({ name }) => !seen.has(name) && seen.add(name))

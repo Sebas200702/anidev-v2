@@ -7,7 +7,9 @@
  * request minted by the episode API — plus the rewritten sub-request shape
  * `GET /api/stream/{sourceId}/{expiry}/{hmac}/{kind}/{sealedBlob}` the
  * rewritten playlists emit (`kind`: `pl` playlist, `seg` segment/key, `vtt`
- * subtitle track).
+ * subtitle track), or `GET /api/stream/{sourceId}/{expiry}/{hmac}/full` — the
+ * cacheable whole-object variant of an mp4 (always `200` from a full upstream
+ * `200`, public only then; the client `Range` is not forwarded).
  *
  * **Authentication:** Public route with a signed URL. The HMAC over
  * `sourceId|expiry` (`STREAM_SIGNING_SECRET`, optional all-or-none) authorizes
@@ -32,14 +34,11 @@ import { jsonResponse } from '@shared/http/api-response-serialize-util'
 import { InfraError } from '@shared/errors/app-error'
 import { ErrorCodes } from '@shared/errors/codes'
 import { logger } from '@utils/logger-util'
-import { STREAM_NO_STORE_CACHE_CONTROL } from '../../../domains/streaming/constants'
-import {
-  createStreamPreflightResponse,
-  withStreamCors,
-} from '../../../domains/streaming/cors'
-import { recordSourceFailure } from '../../../domains/streaming/services/source-health'
-import { streamRequestSchema } from '../../../domains/streaming/schemas/stream-request'
-import { streamingService } from '../../../domains/streaming/services/streaming'
+import { STREAM_NO_STORE_CACHE_CONTROL } from '@streaming/constants'
+import { createStreamPreflightResponse, withStreamCors } from '@streaming/cors'
+import { recordSourceFailure } from '@streaming/services/source-health'
+import { streamRequestSchema } from '@streaming/schemas/stream-request'
+import { streamingService } from '@streaming/services/streaming'
 import type { APIRoute } from 'astro'
 
 const MANIFEST_SEGMENTS = 3

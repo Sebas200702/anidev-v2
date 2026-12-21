@@ -7,12 +7,12 @@ import {
   type PlaybackControls,
   playbackControls,
   setActiveControls,
-} from '@player/services/coordinator/controls'
+} from '@player/services/coordinator'
 import {
   type ExtrasControls,
   musicExtrasControls,
   setActiveExtrasControls,
-} from '@player/services/music-extras/controls'
+} from '@player/services/music-extras'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 afterEach(() => {

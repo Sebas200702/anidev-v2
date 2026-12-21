@@ -3,28 +3,18 @@
  *
  * @module domains/manga/components/manga-read-button/controller
  */
-import { collectProgress } from '@manga/utils/manga-reading-plan'
-import { resolveReadState } from '@manga/utils/manga-read-state'
-import type { ReadChapter, ReadState } from '@manga/utils/manga-read-state'
+import { readSavedProgress } from '@manga/utils/saved-progress'
+import {
+  resolveReadState,
+  type ReadChapter,
+  type ReadState,
+} from '@manga/utils/manga-read-state'
 
 const ROOT = '[data-manga-read-root]'
 export const LINK = '[data-manga-read]'
 
 export const findRoot = (): HTMLElement | null =>
   document.querySelector<HTMLElement>(ROOT)
-
-const readProgress = (malId: number): Map<number, number> => {
-  try {
-    const entries: [string, string | null][] = []
-    for (let i = 0; i < localStorage.length; i += 1) {
-      const key = localStorage.key(i)
-      if (key) entries.push([key, localStorage.getItem(key)])
-    }
-    return collectProgress(entries, malId)
-  } catch {
-    return new Map()
-  }
-}
 
 /** Points the link at a ready state: href, chapter data and label. */
 const applyReady = (
@@ -52,7 +42,7 @@ export const applyChapters = (
     malId,
     chapters,
     pending,
-    progress: readProgress(malId),
+    progress: readSavedProgress(malId),
   })
   if (state.kind === 'ready') applyReady(root, state)
   return state

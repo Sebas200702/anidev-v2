@@ -7,7 +7,7 @@
  */
 
 import type { ImageSearchResult } from '@search/schemas/image-search-schema'
-import type { AnimeSearchCard } from '@search/services/catalog-search/types'
+import type { AnimeSearchCard } from '@search/types'
 
 /** Layer that can contribute catalog candidates. */
 export type MergeLayerName = Exclude<

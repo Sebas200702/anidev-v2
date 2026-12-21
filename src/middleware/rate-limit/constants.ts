@@ -13,10 +13,13 @@ export const AUTH_RATE_LIMIT = 10
  */
 export const MEDIA_RATE_LIMIT = 300
 /**
- * Loose `/media` ceiling (`rl:media-hit:<ip>`) enforced by the middleware on
- * every media request, so a flood of cheap cache hits stays bounded.
+ * Loose `/media` ceiling (`rl:media-hit:<ip>`) enforced in-process by the
+ * middleware on every media request, so a flood of cheap cache hits stays
+ * bounded without per-image Redis round-trips.
  */
 export const MEDIA_CACHE_HIT_RATE_LIMIT = 3000
+/** Maximum distinct keys tracked by the in-process rate limiter before eviction. */
+export const MEMORY_RATE_LIMIT_MAX_ENTRIES = 10_000
 export const UPLOAD_RATE_LIMIT = 10
 /**
  * List imports (`rl:import:<ip>` in the middleware, `rl:import:user:<id>` in
@@ -39,12 +42,38 @@ export const MANGA_IMAGE_RATE_LIMIT = 600
 /** Manga page image: `GET /api/manga/image/:token`. */
 export const MANGA_IMAGE_PATH = '/api/manga/image/'
 /**
+ * Manga page thumbnails (`rl:manga-thumb:<ip>`): one redirect per "continue
+ * reading" card, apart from the image bucket because each can reach a provider.
+ */
+export const MANGA_THUMB_RATE_LIMIT = 120
+/** Manga page thumbnail redirect: `GET /api/manga/:malId/page-thumb`. */
+export const MANGA_PAGE_THUMB_PATH = /^\/api\/manga\/\d+\/page-thumb\/?$/
+/**
  * Party rooms (`rl:party:<ip>`): heartbeats, commands and SSE reconnects of
  * every member behind one address, apart from the general API budget.
  */
 export const PARTY_RATE_LIMIT = 300
 /** Party room API: `/api/party-rooms` and everything below it. */
 export const PARTY_PATH = '/api/party-rooms'
+/** Password strength meter: one request per pause while typing. */
+export const PASSWORD_STRENGTH_RATE_LIMIT = 60
+export const PASSWORD_STRENGTH_PATH = '/api/auth/password-strength'
+/** Email verification codes, sent or checked (`rl:verify-email:<ip>`). */
+export const VERIFY_EMAIL_RATE_LIMIT = 10
+export const VERIFY_EMAIL_PATH = '/api/auth/verify-email'
+/**
+ * Anonymous sign-in (`rl:anon:<ip>`): each call can create a user row, so it
+ * has its own strict bucket apart from the credential one.
+ */
+export const ANONYMOUS_SIGN_IN_RATE_LIMIT = 10
+export const ANONYMOUS_SIGN_IN_PATH = '/api/auth/anonymous'
+/**
+ * CSP violation reports (`rl:csp-report:<ip>`): one browser sends a burst per
+ * page view, apart from the general API budget.
+ */
+export const CSP_REPORT_RATE_LIMIT = 30
+/** Violation report: `POST /api/csp-report` (with or without trailing slash). */
+export const CSP_REPORT_ROUTE = /^\/api\/csp-report\/?$/
 /** Image-search feedback (`rl:image-feedback:<ip>`): each vote is a DB write. */
 export const IMAGE_FEEDBACK_RATE_LIMIT = 20
 /** Feedback vote: `POST /api/search/image/feedback` (with or without trailing slash). */

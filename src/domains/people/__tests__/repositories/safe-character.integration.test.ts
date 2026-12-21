@@ -31,7 +31,7 @@ describe.skipIf(!enabled)('character parental floor (integration)', () => {
     const { db } = await import('@db/client')
     const { character } = await import('@db/schemas/character')
     const { safeCharacterSql, safeCharacterIdSql } = await import(
-      '@people/repositories/shared/safe-character'
+      '@people/repositories/shared'
     )
     const probes = sql.join(
       Object.values(ID).map((id) => sql`${id}`),

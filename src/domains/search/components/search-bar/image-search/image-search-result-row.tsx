@@ -13,7 +13,7 @@ import type {
   ImageSearchSceneMeta,
 } from '@search/schemas/image-search-schema'
 import { IconChevronRight, IconStarFilled } from '@tabler/icons-react'
-import { toQuickRows } from '@utils/search-rows'
+import { toQuickRows } from '@search/utils/search-rows'
 import {
   getStatusChipParts,
   getStatusMarkClass,
@@ -90,7 +90,8 @@ export function ImageSearchResultRow({
             />
             {row.score}
           </span>
-        ) : action ? null : (
+        ) : null}
+        {!(row.score || action) && (
           <IconChevronRight
             aria-hidden="true"
             className="text-on-surface-subtle size-4.5 shrink-0"

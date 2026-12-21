@@ -4,8 +4,8 @@
  * @module domains/manga/showcase/fixtures
  * @remarks Used only when the live service returns nothing or is down.
  */
-import type { MangaChaptersState } from '../services/manga-chapters'
-import type { MangaFullDetails } from '../types'
+import type { MangaChaptersState } from '@manga/services/manga-chapters'
+import type { MangaFullDetails } from '@manga/types'
 
 const cover = 'http://localhost:4321/media/manga/2/cover/large'
 

@@ -10,6 +10,7 @@ export {
   partyQueueInvalid,
   partyRoomBusy,
   partyRoomClosed,
+  partyRoomLimitExceeded,
   partyRoomNotFound,
   partyStaleRevision,
 } from './party-errors'

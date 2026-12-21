@@ -9,48 +9,23 @@
  */
 import type { MangaReaderEngine, ReadingState } from '@player/engines/manga'
 import type { MangaChapterInfo } from '@player/manga-sources'
-import type { PageAnimation } from '@player/utils/manga-animation'
-import type { VisualSettings } from '@player/utils/manga-visual'
-import type { FitMode } from '@player/utils/manga-zoom'
 import { refreshChapterContext } from './context'
-import { loadLanguage, loadPrefs, savePrefs } from './prefs'
+import { mangaLanguageSetting } from '@player/services/language-setting'
+import {
+  loadLanguage,
+  loadPrefs,
+  loadReading,
+  onPrefsChange,
+  saveReading,
+  savePrefs,
+} from './prefs'
 import { switchSessionLanguage } from './switch-language'
-import { createSessionStore } from './store'
-import type { SessionStore } from './store'
-import type { MangaMenu, MangaSessionDeps, MangaSessionState } from './types'
+import { createSessionStore, EMPTY_CHAPTER } from './store'
+import { createViewControls } from './view-controls'
+import type { MangaSessionControls, MangaSession } from './session-types'
+import type { MangaSessionDeps, MangaSessionState } from './types'
 
-/** Imperative actions of the reader UI. */
-export interface MangaSessionControls {
-  next(): void
-  previous(): void
-  seek(page: number): void
-  /** Reports a loaded page's real size (wide-page detection). */
-  reportPageSize(index: number, width: number, height: number): void
-  setReading(change: Partial<MangaSessionState['reading']>): void
-  switchLanguage(language: string): Promise<void>
-  openNext(): void
-  openPrevious(): void
-  /** Reads a chapter of the list (same host path as next/previous). */
-  openChapter(chapter: MangaChapterInfo): void
-  setFit(fit: FitMode): void
-  setZoom(zoom: number): void
-  setAnimation(animation: PageAnimation): void
-  setVisual(change: Partial<VisualSettings>): void
-  setMenu(menu: MangaMenu): void
-  toggleChrome(): void
-  setImmersive(isImmersive: boolean): void
-  toggleTray(): void
-}
-
-/** A running session. */
-export interface MangaSession {
-  store: SessionStore
-  controls: MangaSessionControls
-  /** Follows `engine`; returns the unbind function. */
-  bind(engine: MangaReaderEngine): () => void
-  /** Language the reader chose for a manga (engine factory hook). */
-  getPreferredLanguage(mangaId: string): string | undefined
-}
+export type { MangaSession, MangaSessionControls } from './session-types'
 
 /** Creates a session; nothing is followed until `bind`. */
 export const createMangaSession = (deps: MangaSessionDeps): MangaSession => {
@@ -60,8 +35,14 @@ export const createMangaSession = (deps: MangaSessionDeps): MangaSession => {
   let chosenReading: ReadingState | undefined = loadPrefs(deps.storage).reading
 
   const sync = () => {
-    const ref = engine?.getRef()
-    if (!engine || !ref) return
+    if (!engine) return
+    const ref = engine.getRef()
+    if (!ref) {
+      // The engine is opening a chapter: show none of the previous one.
+      contextKey = ''
+      store.setState(EMPTY_CHAPTER)
+      return
+    }
     const snapshot = engine.getSnapshot()
     const { position } = store.getState()
     store.setState({
@@ -76,8 +57,22 @@ export const createMangaSession = (deps: MangaSessionDeps): MangaSession => {
     const key = `${ref.language}:${ref.chapterId}`
     if (key === contextKey) return
     contextKey = key
-    void refreshChapterContext(deps, store, engine, ref.language, ref.chapterId)
+    deps.syncUrl?.(ref)
+    void refreshChapterContext(
+      deps,
+      store,
+      engine,
+      ref.language,
+      ref.chapterId,
+      loadLanguage(ref.mangaId, deps.storage) ?? mangaLanguageSetting()
+    )
   }
+
+  onPrefsChange(deps.storage, ({ reading, ...prefs }) => {
+    chosenReading = reading
+    store.setState(prefs)
+    if (reading) engine?.setReading(reading)
+  })
 
   const savePreference = (change: Partial<MangaSessionState>) => {
     store.setState(change)
@@ -106,6 +101,8 @@ export const createMangaSession = (deps: MangaSessionDeps): MangaSession => {
       engine?.setReading(change)
       if (!engine) return
       chosenReading = engine.reading.state
+      const mangaId = engine.getRef()?.mangaId
+      if (mangaId) saveReading(mangaId, chosenReading, deps.storage)
       savePreference({})
     },
     switchLanguage: (language) =>
@@ -116,26 +113,25 @@ export const createMangaSession = (deps: MangaSessionDeps): MangaSession => {
       store.setState({ menu: null })
       open(chapter)
     },
-    setFit: (fit) => savePreference({ fit, zoom: 1 }),
-    setZoom: (zoom) => store.setState({ zoom }),
-    setAnimation: (animation) => savePreference({ animation }),
-    setVisual: (change) =>
-      savePreference({ visual: { ...store.getState().visual, ...change } }),
-    setMenu: (menu) => store.setState({ menu, languageNotice: null }),
-    toggleChrome: () =>
-      store.setState((s) => ({ isChromeVisible: !s.isChromeVisible })),
-    setImmersive: (isImmersive) =>
-      store.setState({ isImmersive, isChromeVisible: false, menu: null }),
-    toggleTray: () => store.setState((s) => ({ isTrayOpen: !s.isTrayOpen })),
+    ...createViewControls(store, savePreference),
+    setNarrow(isNarrow) {
+      engine?.reading.setNarrow(isNarrow)
+      store.setState({ isNarrow })
+    },
   }
 
   return {
     store,
     controls,
-    getPreferredLanguage: (mangaId) => loadLanguage(mangaId, deps.storage),
+    getTitleReading: (mangaId) => loadReading(mangaId, deps.storage),
+    getPreferredLanguage: (mangaId) =>
+      loadLanguage(mangaId, deps.storage) ?? mangaLanguageSetting(),
     bind(target) {
       engine = target
       contextKey = ''
+      // A fresh engine has nothing loaded yet: never show the last chapter.
+      if (!target.getRef()) store.setState(EMPTY_CHAPTER)
+      target.reading.setNarrow(store.getState().isNarrow)
       if (chosenReading) target.setReading(chosenReading)
       const stop = target.subscribe(sync)
       sync()

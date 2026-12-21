@@ -271,36 +271,92 @@
     {
       "idx": 38,
       "version": "7",
-      "when": 1797430937491,
-      "tag": "0038_anime_media_hash",
+      "when": 1797438577214,
+      "tag": "0038_search_fold",
       "breakpoints": true
     },
     {
       "idx": 39,
       "version": "7",
-      "when": 1797430938491,
-      "tag": "0039_image_search_learned_hash",
+      "when": 1797457210318,
+      "tag": "0039_character_is_safe",
       "breakpoints": true
     },
     {
       "idx": 40,
       "version": "7",
-      "when": 1797454574968,
-      "tag": "0040_scene_frame",
+      "when": 1797479744240,
+      "tag": "0040_profile_interests",
       "breakpoints": true
     },
     {
       "idx": 41,
       "version": "7",
-      "when": 1797470074510,
-      "tag": "0041_scene_frame_segment",
+      "when": 1797481436531,
+      "tag": "0041_profile_appearance",
       "breakpoints": true
     },
     {
       "idx": 42,
       "version": "7",
-      "when": 1797873836096,
-      "tag": "0042_scene_coverage",
+      "when": 1797537056917,
+      "tag": "0042_profile_settings",
+      "breakpoints": true
+    },
+    {
+      "idx": 43,
+      "version": "7",
+      "when": 1797558536852,
+      "tag": "0043_user_queue",
+      "breakpoints": true
+    },
+    {
+      "idx": 44,
+      "version": "7",
+      "when": 1797569922162,
+      "tag": "0044_manga_progress",
+      "breakpoints": true
+    },
+    {
+      "idx": 45,
+      "version": "7",
+      "when": 1797630587979,
+      "tag": "0045_known_butterfly",
+      "breakpoints": true
+    },
+    {
+      "idx": 46,
+      "version": "7",
+      "when": 1797873837000,
+      "tag": "0046_anime_media_hash",
+      "breakpoints": true
+    },
+    {
+      "idx": 47,
+      "version": "7",
+      "when": 1797873838000,
+      "tag": "0047_image_search_learned_hash",
+      "breakpoints": true
+    },
+    {
+      "idx": 48,
+      "version": "7",
+      "when": 1797873839000,
+      "tag": "0048_scene_frame",
+      "breakpoints": true
+    },
+    {
+      "idx": 49,
+      "version": "7",
+      "when": 1797873840000,
+      "tag": "0049_scene_frame_segment",
+      "breakpoints": true
+    },
+    {
+      "idx": 50,
+      "version": "7",
+      "when": 1797873841000,
+      "tag": "0050_scene_coverage",
       "breakpoints": true
     }
   ]

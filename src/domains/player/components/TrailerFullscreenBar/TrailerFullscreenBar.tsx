@@ -11,7 +11,7 @@
 import { toggleFullscreen } from '@player/components/MediaShell/browser'
 import { playbackControls } from '@player/services/coordinator'
 import { FullscreenQueuePanel } from '@player/components/EpisodeFullscreenBar/FullscreenQueuePanel'
-import { useIdle } from '@player/components/MusicFullscreenBar/use-idle'
+import { useControlsIdle } from '@player/components/MusicFullscreenBar/use-idle'
 import { QueueColumn } from '@player/components/QueueColumn'
 import {
   TOUCH_BUTTON,
@@ -28,14 +28,12 @@ import {
   usePlayerStore,
 } from '@player/stores/use-player-store'
 import { playerStore } from '@player/stores/use-player-store/store'
-import { formatClock } from '@player/utils/format-time'
+import { formatClock, formatDuration } from '@player/utils/format-time'
 import { buildYouTubeWatchUrl } from '@player/utils/trailer-item'
 import { IconExternalLink } from '@tabler/icons-react'
 import { useState } from 'react'
 import { createPortal } from 'react-dom'
 import { TrailerFullscreenBarView } from './TrailerFullscreenBarView'
-
-const IDLE_MS = 3000
 
 /** Props of {@link TrailerFullscreenBar}. */
 export interface TrailerFullscreenBarProps {
@@ -54,7 +52,7 @@ export function TrailerFullscreenBar({ target }: TrailerFullscreenBarProps) {
   const position = usePlaybackPosition()
   const duration = usePlaybackDuration()
   const isMuted = usePlayerStore((state) => state.prefs.isMuted)
-  const isIdle = useIdle(IDLE_MS)
+  const isIdle = useControlsIdle()
   const isTouch = useIsTouch()
   const isSettingsOpen = useSettingsAside((state) => state.isOpen)
   const [isQueueOpen, setIsQueueOpen] = useState(false)
@@ -104,7 +102,7 @@ export function TrailerFullscreenBar({ target }: TrailerFullscreenBarProps) {
       position={position}
       duration={duration}
       positionLabel={formatClock(position)}
-      durationLabel={formatClock(duration)}
+      durationLabel={formatDuration(duration)}
       isMuted={isMuted}
       youtubeUrl={youtubeUrl}
       isHidden={

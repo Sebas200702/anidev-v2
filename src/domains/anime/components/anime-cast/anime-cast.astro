@@ -22,9 +22,10 @@ import {
 } from '@anime/utils/anime-detail-tab'
 import { DetailSection } from '@anime/components/detail-section'
 import type { AnimeCharacter } from '@anime/types'
+import { SpoilerCover } from '@settings/components/spoiler-cover'
 import CastCard from './cast-card.astro'
 import { CAST_CHIP_CLASS, JAPANESE_LANGUAGE_ID } from './constants'
-import { getCastLanguages } from './helpers'
+import { buildCastLanguageCss, getCastLanguages } from './helpers'
 
 interface Props {
   characters: AnimeCharacter[]
@@ -42,17 +43,13 @@ const languages = isFull
   ? allLanguages
   : allLanguages.filter(({ id }) => id === JAPANESE_LANGUAGE_ID)
 const active = languages[0]?.id ?? JAPANESE_LANGUAGE_ID
+const hasLanguagePicker = isFull && languages.length > 1
+const languageCss = hasLanguagePicker ? buildCastLanguageCss(languages) : ''
 ---
 
-<script>
-  import { initCastLanguages } from './script'
+{languageCss && <style set:html={languageCss} />}
 
-  let dispose = initCastLanguages()
-  document.addEventListener('astro:page-load', () => {
-    dispose()
-    dispose = initCastLanguages()
-  })
-</script>
+<SpoilerCover />
 
 <DetailSection
   id="characters"
@@ -63,18 +60,21 @@ const active = languages[0]?.id ?? JAPANESE_LANGUAGE_ID
   {isFull && <p slot="meta" class="plate-label">{total} characters</p>}
   <div data-cast class="@container flex flex-col gap-5">
     {
-      isFull && languages.length > 1 && (
-        <div role="group" aria-label="Voice language" class="flex flex-wrap gap-2">
+      hasLanguagePicker && (
+        <div role="radiogroup" aria-label="Voice language" class="flex flex-wrap gap-2">
           {languages.map(({ id, label, count }) => (
-            <button
-              type="button"
-              data-cast-language={id}
-              aria-pressed={id === active ? 'true' : 'false'}
-              class={CAST_CHIP_CLASS}
-            >
+            <label class={CAST_CHIP_CLASS}>
+              <input
+                type="radio"
+                name="anime-cast-language"
+                value={id}
+                data-cast-language={id}
+                checked={id === active}
+                class="peer sr-only"
+              />
               {label}
-              <span class="text-on-surface-subtle ml-1 font-normal">{count}</span>
-            </button>
+              <span class="text-on-surface-subtle peer-checked:text-on-brand/80 ml-1 font-normal">{count}</span>
+            </label>
           ))}
         </div>
       )
@@ -82,7 +82,7 @@ const active = languages[0]?.id ?? JAPANESE_LANGUAGE_ID
     <ul class:list={['grid gap-x-4 gap-y-6', getDetailCardGrid('cast', isFull)]}>
       {
         shown.map((character) => (
-          <CastCard character={character} languages={languages} active={active} />
+          <CastCard character={character} languages={languages} />
         ))
       }
     </ul>

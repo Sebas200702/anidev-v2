@@ -8,6 +8,8 @@
  * server) is reported so the engine can fail over. Before the first frame
  * that is a rejection of `attach`, after it a call to `onFatal`.
  */
+import type { PageLifecycleEnv } from '@player/engines/episode/failover'
+import { attachHls } from './hls-attach'
 import { waitUntilPlayable } from './ready'
 import type {
   AttachOptions,
@@ -17,15 +19,21 @@ import type {
   SourceDriver,
 } from './types'
 
-const MAX_MEDIA_RECOVERIES = 1
-
 /** Injection points, replaced by fakes in tests. */
 export interface DriverDeps {
   loadHls?: () => Promise<HlsConstructorLike>
   stallMs?: number
+  /** Tab lifecycle for the startup stall watch (tests). */
+  lifecycle?: PageLifecycleEnv
 }
 
-const defaultLoadHls = async (): Promise<HlsConstructorLike> =>
+/**
+ * Default hls.js loader. Must be the full build: `hls.js/light` drops the
+ * alternate-audio controllers, so masters that declare audio as a separate
+ * `#EXT-X-MEDIA:TYPE=AUDIO,URI=` rendition (video segments carry no audio)
+ * would play silent and expose no audio-language list.
+ */
+export const defaultLoadHls = async (): Promise<HlsConstructorLike> =>
   (await import('hls.js')).default as unknown as HlsConstructorLike
 
 const isHls = (format: string) => format.toLowerCase() === 'hls'
@@ -38,6 +46,8 @@ export const createSourceDriver = (
   const loadHls = deps.loadHls ?? defaultLoadHls
   let hls: HlsInstanceLike | undefined
   let fatalHandler: (() => void) | undefined
+  /** Cancels the wait of the attach in flight (a newer attach replaces it). */
+  let inFlight: AbortController | undefined
 
   const release = () => {
     hls?.destroy()
@@ -48,43 +58,49 @@ export const createSourceDriver = (
 
   return {
     async attach(source, options: AttachOptions): Promise<AttachResult> {
+      const { startAt, onFatal, onLevel } = options
+      const mine = new AbortController()
+      const previous = inFlight
+      inFlight = mine
+      previous?.abort()
       release()
-      const { startAt, signal, onFatal, onLevel } = options
+      // Aborts with the caller's signal or when a newer attach supersedes it.
+      const abortMine = () => mine.abort()
+      options.signal.addEventListener('abort', abortMine, { once: true })
+      if (options.signal.aborted) mine.abort()
+      const { signal } = mine
+      const isCurrent = () => inFlight === mine
       let isReady = false
-      let recoveries = 0
       const heights: number[] = []
       const Hls = isHls(source.format) ? await loadHls() : undefined
       if (signal.aborted) throw new DOMException('Load aborted', 'AbortError')
 
-      const ready = waitUntilPlayable(video, signal, release, deps.stallMs)
+      // Set by the branch below: the tab returned before the media loaded.
+      let reload = () => {}
+      const ready = waitUntilPlayable(
+        video,
+        signal,
+        // A superseded attach must not release the source of the newer one.
+        () => {
+          if (isCurrent()) release()
+        },
+        deps.stallMs,
+        () => reload(),
+        deps.lifecycle
+      )
       if (Hls?.isSupported()) {
-        const instance = new Hls({ startPosition: startAt || -1 })
-        hls = instance
-        instance.on(Hls.Events.MANIFEST_PARSED, () => {
-          for (const level of instance.levels) heights.push(level.height ?? 0)
+        const attached = attachHls({
+          Hls,
+          video,
+          source,
+          startAt,
+          onFatal,
+          onLevel,
+          isReady: () => isReady,
+          heights,
         })
-        instance.on(Hls.Events.LEVEL_SWITCHED, ((
-          _: unknown,
-          data: { level: number }
-        ) => onLevel(instance.levels[data.level]?.height ?? 0)) as never)
-        instance.on(Hls.Events.ERROR, ((
-          _: unknown,
-          data: { fatal: boolean; type: string }
-        ) => {
-          if (!data.fatal) return
-          if (
-            data.type === Hls.ErrorTypes.MEDIA_ERROR &&
-            recoveries < MAX_MEDIA_RECOVERIES
-          ) {
-            recoveries += 1
-            instance.recoverMediaError()
-            return
-          }
-          if (isReady) onFatal()
-          else video.dispatchEvent(new Event('error'))
-        }) as never)
-        instance.loadSource(source.url)
-        instance.attachMedia(video)
+        hls = attached.instance
+        reload = attached.reload
       } else {
         video.src = source.url
         const seekWhenKnown = () => {
@@ -92,8 +108,14 @@ export const createSourceDriver = (
         }
         video.addEventListener('loadedmetadata', seekWhenKnown, { once: true })
         video.load()
+        reload = () => video.load()
       }
-      await ready
+      try {
+        await ready
+      } finally {
+        options.signal.removeEventListener('abort', abortMine)
+      }
+      if (!isCurrent()) throw new DOMException('Load aborted', 'AbortError')
       // A server without range support may ignore the early seek: retry it now
       // that the element can play.
       if (startAt > 0 && Math.abs(video.currentTime - startAt) > 1)

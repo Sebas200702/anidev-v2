@@ -1,0 +1,48 @@
+---
+/**
+ * SectionTitle — heading row of a content section: icon tile, uppercase mono
+ * title over a faint kanji, and an optional section number.
+ *
+ * @module shared/components/content-blocks/section-title
+ * @remarks Presentational, zero JS. Same hairline and accent language as
+ * {@link SectionHeading}, with the icon the content page needs.
+ *
+ * @example
+ * ```astro
+ * <SectionTitle headingId="store-heading" title="What we store" icon={IconDatabase} number="02" />
+ * ```
+ */
+import { Icon, type IconComponent } from '@components/icon'
+
+interface Props {
+  headingId: string
+  title: string
+  kanji?: string
+  icon?: IconComponent
+  /** Two-digit section number shown on the right. */
+  number?: string
+}
+
+const { headingId, title, kanji, icon, number } = Astro.props as Props
+---
+
+<div class="border-border flex items-center justify-between gap-4 border-b pb-4">
+  <h2 id={headingId} class="font-heading text-on-surface relative isolate flex items-center gap-4 text-lg font-bold tracking-[0.12em] uppercase md:text-xl">
+    {
+      kanji && (
+        <span aria-hidden="true" lang="ja" class="text-editorial-accent pointer-events-none absolute top-1/2 left-12 -z-10 -translate-y-1/2 text-5xl font-black tracking-normal whitespace-nowrap opacity-[0.12] select-none">
+          {kanji}
+        </span>
+      )
+    }
+    {
+      icon && (
+        <span aria-hidden="true" class="border-editorial-accent/50 bg-editorial-accent/15 text-brand-300 rounded-editorial grid size-11 shrink-0 place-items-center border-2">
+          <Icon icon={icon} class="size-6" />
+        </span>
+      )
+    }
+    {title}
+  </h2>
+  {number && <span aria-hidden="true" class="font-label text-editorial-ink text-sm font-bold tabular-nums">{number}</span>}
+</div>

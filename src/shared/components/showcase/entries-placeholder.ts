@@ -3,7 +3,7 @@
  *
  * @module shared/components/showcase/entries-placeholder
  */
-import { MediaPlaceholder } from '../media-placeholder'
+import { MediaPlaceholder } from '@components/media-placeholder'
 import {
   MEDIA_PLACEHOLDER_KINDS,
   MEDIA_PLACEHOLDER_TIERS,

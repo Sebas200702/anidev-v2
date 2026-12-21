@@ -4,7 +4,7 @@
  * @module domains/anime/repositories/staff/repository
  */
 import { db } from '@db/client'
-import { dbError } from '@shared/errors/db-errors'
+import { wrapDb } from '@shared/errors/db-errors'
 import { dbConfig } from '@db/config'
 import { staff } from '@db/schemas/staff'
 import { inArray } from 'drizzle-orm'
@@ -30,7 +30,7 @@ export const staffRepository = {
    * @throws {InfraError} (`[GET_MANY_BY_MAL_IDS]`)
    */
   async getManyByMalIds(ids: number[]) {
-    try {
+    return wrapDb('[GET_MANY_BY_MAL_IDS]', { ids }, async () => {
       if (!ids.length) return []
 
       const chunks: number[][] = []
@@ -43,8 +43,6 @@ export const staffRepository = {
         )
       )
       return rows.flat()
-    } catch (error) {
-      throw dbError('[GET_MANY_BY_MAL_IDS]', { ids }, error)
-    }
+    })
   },
 }

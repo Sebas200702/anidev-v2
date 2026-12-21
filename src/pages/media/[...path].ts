@@ -23,24 +23,17 @@ import { ErrorCodes } from '@shared/errors/codes'
 import { withZodValidation } from '@http/with-validation'
 import { createErrorResponse } from '@shared/http/create-api-response-util'
 import { jsonResponse } from '@shared/http/api-response-serialize-util'
+import { UpstreamThrottledError } from '@media/errors'
 import { mediaRequestSchema } from '@media/schemas/media-schema'
 import { mediaService } from '@media/services/media'
-import {
-  OPTIMIZED_IMAGE_CACHE_CONTROL,
-  PLACEHOLDER_CACHE_CONTROL,
-} from '@media/constants'
 import { isStreamedMedia } from '@media/utils/image/media-path-guards'
-import { isStreamStart } from '@media/services/media-fetch/range'
-import {
-  toRawMediaHeadResponse,
-  toRawMediaResponse,
-} from '@media/mappers/raw-media-response'
 import {
   chargeMediaMiss,
   createRateLimitedResponse,
   getClientIp,
   withMediaMissBudget,
 } from '@middleware/rate-limit'
+import { cacheControlFor, serveStreamedMedia } from '@media/utils/media-route'
 import type { APIRoute } from 'astro'
 
 /**
@@ -107,38 +100,31 @@ export const GET: APIRoute = withMediaMissBudget(
       }
 
       if (isStreamedMedia(parsed.entityType, parsed.mediaType)) {
-        const isHead = request.method === 'HEAD'
-        const range = isHead
-          ? 'bytes=0-0'
-          : (request.headers.get('range') ?? undefined)
-        // A ranged stream pays once, on its first chunk: the follow-up
-        // chunks of the same playback must not drain the strict budget.
-        if (isStreamStart(range)) await chargeMiss()
-        const rawMedia = await mediaService.fetchRawMedia(parsed, {
-          version: validated.query.version,
-          resolution: validated.query.resolution,
-          range,
-        })
-
-        return isHead
-          ? toRawMediaHeadResponse(rawMedia)
-          : toRawMediaResponse(rawMedia)
+        return await serveStreamedMedia(
+          request,
+          parsed,
+          validated.query,
+          chargeMiss
+        )
       }
 
-      const { w: width, q: quality, source } = validated.query
+      const { w: width, q: quality, source, on: surface } = validated.query
       const optimizedImage = await mediaService.optimizeMedia(
         parsed,
-        { width, quality, source },
+        { width, quality, source, surface },
         { onCacheMiss: chargeMiss }
       )
 
-      return new Response(new Uint8Array(optimizedImage.buffer), {
+      const body = new Uint8Array(
+        optimizedImage.buffer.buffer as ArrayBuffer,
+        optimizedImage.buffer.byteOffset,
+        optimizedImage.buffer.byteLength
+      )
+
+      return new Response(body, {
         headers: {
           'Content-Type': optimizedImage.mimeType,
-          'Cache-Control':
-            optimizedImage.isPlaceholder || optimizedImage.isDegraded
-              ? PLACEHOLDER_CACHE_CONTROL
-              : OPTIMIZED_IMAGE_CACHE_CONTROL,
+          'Cache-Control': cacheControlFor(optimizedImage),
           'X-Content-Type-Options': 'nosniff',
         },
       })
@@ -147,7 +133,13 @@ export const GET: APIRoute = withMediaMissBudget(
         return createRateLimitedResponse(error.retryAfterSeconds)
       }
       const { payload, headers } = createErrorResponse(error)
-      return jsonResponse(payload, headers, payload.status)
+      // A throttled upstream recovers in seconds: retry sooner than the
+      // generic 30 s infra hint.
+      const retryHeaders =
+        error instanceof UpstreamThrottledError
+          ? { ...headers, 'Retry-After': String(error.retryAfterSeconds) }
+          : headers
+      return jsonResponse(payload, retryHeaders, payload.status)
     }
   })
 )

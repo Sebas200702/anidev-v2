@@ -22,13 +22,13 @@ import { buildAnimeFeatureView } from '@anime/utils/anime-feature-view'
 import { SectionHeading } from '@components/section-heading'
 import Picture from '@components/picture/picture.astro'
 import { mediaWidthsUpTo } from '@utils/media-variant'
-import { IconCategory, IconDeviceTv, IconStarFilled } from '@tabler/icons-react'
+import { IconCategory, IconDeviceTv, IconStarFilled } from '@components/icon/icons'
 import { SPOTLIGHT_HEADING } from './constants'
 import type { AnimeSpotlightProps as Props } from './types'
 
 const { feature, headingId } = Astro.props as Props
 const view = buildAnimeFeatureView(feature)
-const term = 'font-label text-on-surface-subtle inline-flex items-center gap-2 text-[11px] tracking-[0.16em] uppercase'
+const term = 'font-label text-on-surface-subtle inline-flex items-center gap-2 text-11 tracking-[0.16em] uppercase'
 const termIcon = 'text-brand-300 size-4'
 ---
 
@@ -57,7 +57,7 @@ const termIcon = 'text-brand-300 size-4'
       )}
       <div class="grid gap-1">
         <h3 class="font-heading text-on-surface line-clamp-2 text-[clamp(22px,2.2vw,30px)] leading-[1.1] font-bold">
-          <a href={feature.href} class="hover:text-brand-300 focus-visible:outline-focus transition-colors focus-visible:outline-2">{feature.title}</a>
+          <a href={feature.href} data-title-en={feature.titleEnglish || undefined} data-title-ja={feature.titleJapanese || undefined} class="hover:text-brand-300 focus-visible:outline-focus transition-colors focus-visible:outline-2">{feature.title}</a>
         </h3>
         {feature.altTitle && <p class="text-on-surface-subtle text-sm">{feature.altTitle}</p>}
       </div>
@@ -79,7 +79,7 @@ const termIcon = 'text-brand-300 size-4'
             <dt class={term}><Icon icon={IconCategory} aria-hidden="true" class={termIcon} />Genres</dt>
             <dd class="flex flex-wrap gap-1.5">
               {feature.genres.map((genre) => (
-                <a href={genre.url} class="font-label border-border text-on-surface-muted hover:border-brand-400 hover:text-on-surface focus-visible:outline-focus rounded-editorial border px-2 py-0.5 text-[11px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2">#{genre.name}</a>
+                <a href={genre.url} class="font-label border-border text-on-surface-muted hover:border-brand-400 hover:text-on-surface focus-visible:outline-focus rounded-editorial border px-2 py-0.5 text-11 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2">#{genre.name}</a>
               ))}
             </dd>
           </>

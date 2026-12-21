@@ -7,7 +7,6 @@
  * go through the playback controls; previous and next are queue commands.
  */
 import { dispatch } from '@player/commands'
-import { SEEK_LONG_SECONDS } from '@player/constants'
 import type { PlaybackControls } from '@player/services/coordinator'
 import { getCurrentUid } from '@player/services/queue'
 import { playerStore } from '@player/stores/use-player-store/store'
@@ -45,6 +44,7 @@ export const createMediaSession = (deps: MediaSessionDeps): (() => void) => {
   const createMetadata =
     deps.createMetadata ?? ((init) => new MediaMetadata(init))
   const { controls } = deps
+  const getJump = () => playerStore.getState().prefs.controls.jumpSeconds
   const seekBy = (seconds: number) =>
     controls.seek(
       Math.max(
@@ -61,9 +61,8 @@ export const createMediaSession = (deps: MediaSessionDeps): (() => void) => {
     seekto: ({ seekTime }) => {
       if (seekTime !== undefined && seekTime !== null) controls.seek(seekTime)
     },
-    seekbackward: ({ seekOffset }) =>
-      seekBy(-(seekOffset ?? SEEK_LONG_SECONDS)),
-    seekforward: ({ seekOffset }) => seekBy(seekOffset ?? SEEK_LONG_SECONDS),
+    seekbackward: ({ seekOffset }) => seekBy(-(seekOffset ?? getJump())),
+    seekforward: ({ seekOffset }) => seekBy(seekOffset ?? getJump()),
     nexttrack: () => dispatch({ type: 'next', reason: 'user' }),
     previoustrack: () =>
       dispatch({
@@ -71,13 +70,20 @@ export const createMediaSession = (deps: MediaSessionDeps): (() => void) => {
         positionSeconds: getPositionAt(store.getState().playback, Date.now()),
       }),
   }
-  for (const action of ACTIONS)
-    session.setActionHandler(action, handlers[action] ?? null)
+  let isBound = false
+  const bind = (isOn: boolean) => {
+    if (isOn === isBound) return
+    isBound = isOn
+    for (const action of ACTIONS)
+      session.setActionHandler(action, isOn ? (handlers[action] ?? null) : null)
+  }
 
   const render = () => {
     const { queue, playback } = store.getState()
     const uid = getCurrentUid(queue)
     const item = uid === undefined ? undefined : queue.items[uid]
+    // Closed: the OS must not keep controls for what is no longer there.
+    bind(Boolean(item))
     session.metadata = item
       ? createMetadata({
           title: item.title,
@@ -109,7 +115,8 @@ export const createMediaSession = (deps: MediaSessionDeps): (() => void) => {
   })
   return () => {
     unsubscribe()
-    for (const action of ACTIONS) session.setActionHandler(action, null)
+    bind(false)
     session.metadata = null
+    session.playbackState = 'none'
   }
 }

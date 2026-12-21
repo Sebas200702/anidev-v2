@@ -38,50 +38,19 @@
 
 import { ErrorCodes } from '@shared/errors/codes'
 import { ValidationError } from '@shared/errors/app-error'
-import {
-  RequestTooLargeError,
-  requestTooLarge,
-} from '@shared/errors/request-errors'
-import { createErrorResponse } from '@shared/http/create-api-response-util'
+import { RequestTooLargeError } from '@shared/errors/request-errors'
 import { searchParamsToObject } from '@shared/http/search-params-util'
-import { jsonResponse } from '@shared/http/api-response-serialize-util'
-import { readBoundedBytes } from '@shared/http/read-bounded-bytes'
 import type { APIContext } from 'astro'
 import type { ZodType } from 'zod'
+import {
+  errorResponse,
+  readBoundedBody,
+  rejectOversizedDeclaredBody,
+} from './read-json-body'
 import type {
   ValidatedHandler,
   ValidationRequestData,
 } from './with-validation-types'
-
-const MAX_REQUEST_BODY_BYTES = 1024 * 1024
-
-const errorResponse = (error: unknown) => {
-  const { payload, headers } = createErrorResponse(error)
-  return jsonResponse(payload, headers, payload.status)
-}
-
-const invalidJsonError = () =>
-  new ValidationError(ErrorCodes.VALIDATION_ERROR, 'Invalid request', {
-    issues: [
-      {
-        code: 'custom',
-        path: ['body'],
-        message: 'Request body is not valid JSON',
-      },
-    ],
-  })
-
-/** Empty body → `null`; malformed non-empty JSON → {@link ValidationError}. */
-const readBoundedBody = async (request: Request): Promise<unknown> => {
-  const bytes = await readBoundedBytes(request, MAX_REQUEST_BODY_BYTES)
-  const text = new TextDecoder().decode(bytes)
-  if (!text.trim()) return null
-  try {
-    return JSON.parse(text) as unknown
-  } catch {
-    throw invalidJsonError()
-  }
-}
 
 /**
  * Returns middleware that validates `params`, `query`, and `body`, then calls the handler with `validated` data.
@@ -128,22 +97,10 @@ export const withZodValidation = <T>(schema: ZodType<T>) => {
 
       // Bound the request body BEFORE parsing JSON, including chunked
       // payloads without a Content-Length header.
-      if (!isReadMethod) {
-        const contentLengthHeader =
-          context.request.headers.get('content-length')
-        if (contentLengthHeader !== null) {
-          const declaredSize = Number(contentLengthHeader)
-          if (
-            Number.isFinite(declaredSize) &&
-            declaredSize > MAX_REQUEST_BODY_BYTES
-          ) {
-            return errorResponse(requestTooLarge(MAX_REQUEST_BODY_BYTES))
-          }
-        }
-      }
-
       let body: unknown = null
       if (!isReadMethod) {
+        const oversized = rejectOversizedDeclaredBody(context.request)
+        if (oversized) return oversized
         try {
           body = await readBoundedBody(context.request)
         } catch (error) {

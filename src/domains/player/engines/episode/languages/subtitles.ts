@@ -7,7 +7,10 @@
  * nothing is mapped here. Tracks are bound to their source: a language can
  * arrive once per server, and the playing server's copy is the one in sync.
  */
-import type { EpisodeSubtitle, EpisodeSubtitleTrack } from '../types'
+import type {
+  EpisodeSubtitle,
+  EpisodeSubtitleTrack,
+} from '@player/engines/episode/types'
 
 /**
  * One player track per language: the playing source's, else the first in

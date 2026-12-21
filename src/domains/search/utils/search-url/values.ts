@@ -53,9 +53,18 @@ const parseInteger = (value: string, min: number, max: number) => {
   return number >= min && number <= max ? number : null
 }
 
+/** Percent-decodes one path segment; a malformed escape is kept as typed. */
+const decodeSegment = (value: string): string => {
+  try {
+    return decodeURIComponent(value)
+  } catch {
+    return value
+  }
+}
+
 /** Free text from its slug; `null` when empty or too long. */
 export const parseQuery = (value: string): string | null => {
-  const slug = slugify(value)
+  const slug = slugify(decodeSegment(value))
   if (!slug) return null
   const q = slug.replaceAll('-', ' ')
   return q.length > SEARCH_QUERY_MAX_LENGTH ? null : q

@@ -5,7 +5,7 @@
  */
 import { DEFAULT_PREFS } from '@player/constants'
 import type { PlayerPrefs } from '@player/types'
-import type { PrefsSectionId } from './constants'
+import type { PrefsSectionId, ShortcutRow } from './constants'
 
 /**
  * Returns `prefs` with the fields of `section` back at their defaults.
@@ -28,7 +28,7 @@ export const resetSection = (
         video: DEFAULT_PREFS.video,
         mini: {
           ...prefs.mini,
-          snap: DEFAULT_PREFS.mini.snap,
+          place: DEFAULT_PREFS.mini.place,
           width: DEFAULT_PREFS.mini.width,
         },
       }
@@ -40,3 +40,21 @@ export const resetSection = (
       return prefs
   }
 }
+
+/** `N` with shift reads `Shift+N`; a letter alone reads in capitals. */
+export const formatKey = (key: string): string => {
+  if (key === ' ') return 'Space'
+  if (key.length > 1 || key.toLowerCase() === key.toUpperCase()) return key
+  return key === key.toUpperCase() ? `Shift+${key}` : key.toUpperCase()
+}
+
+/** Keys of a row, with the ones the viewer chose. */
+export const getRowKeys = (
+  { keys, actions = [] }: ShortcutRow,
+  chosen: PlayerPrefs['controls']['keys']
+): string[] =>
+  keys.map((key, index) => {
+    const action = actions[index - (keys.length - actions.length)]
+    const own = action && chosen[action]
+    return own ? formatKey(own) : key
+  })

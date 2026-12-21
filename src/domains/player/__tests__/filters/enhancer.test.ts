@@ -1,5 +1,8 @@
 import { describe, expect, it, vi } from 'vitest'
-import { DEFAULT_FILTER_SETTINGS } from '@player/filters/constants'
+import {
+  DEFAULT_FILTER_SETTINGS,
+  UPSCALER_TUNING,
+} from '@player/filters/constants'
 import { createVideoEnhancer } from '@player/filters/enhancer'
 import type {
   FilterBackend,
@@ -7,11 +10,13 @@ import type {
   OutputSize,
   Pass,
 } from '@player/filters/types'
-import { FakeVideoClock } from '../helpers/frame-clock'
+import { FakeVideoClock } from '@player/__tests__/helpers/frame-clock'
 
+/** Settings as the UI builds them: an upscaler brings its stages. */
 const on = (patch: Partial<FilterSettings>): FilterSettings => ({
   ...DEFAULT_FILTER_SETTINGS,
   enabled: true,
+  ...UPSCALER_TUNING[patch.upscaler ?? 'off'],
   ...patch,
 })
 
@@ -36,7 +41,11 @@ function setup(settings: FilterSettings, options = {}) {
   const clock = new FakeVideoClock()
   const onActiveChange = vi.fn()
   const enhancer = createVideoEnhancer({
-    video: { videoWidth: 1280, videoHeight: 720 } as HTMLVideoElement,
+    video: {
+      videoWidth: 1280,
+      videoHeight: 720,
+      readyState: 4,
+    } as HTMLVideoElement,
     backend,
     clock,
     container: () => ({ width: 960, height: 540 }),
@@ -59,15 +68,33 @@ describe('createVideoEnhancer', () => {
   it('configures the backend and renders once per frame', () => {
     const { calls, clock, onActiveChange } = setup(on({ upscaler: 'fsr1' }))
     expect(onActiveChange).toHaveBeenLastCalledWith(true)
-    expect(calls.configured[0][0].map((p) => p.id)).toEqual(['easu', 'rcas'])
+    expect(calls.configured[0][0].map((p) => p.id)).toEqual([
+      'anime4k-restore-s',
+      'easu',
+      'rcas',
+    ])
     const before = calls.renders
     clock.tick(0)
     clock.tick(0.04)
     expect(calls.renders).toBe(before + 2)
   })
 
+  it('waits for the picture of a new source instead of failing', () => {
+    const video = { videoWidth: 1280, videoHeight: 720, readyState: 1 }
+    const onError = vi.fn()
+    const { calls, clock } = setup(on({ upscaler: 'fsr1' }), {
+      video: video as unknown as HTMLVideoElement,
+      onError,
+    })
+    expect(calls.renders).toBe(0)
+    expect(onError).not.toHaveBeenCalled()
+    video.readyState = 2
+    clock.tick(0)
+    expect(calls.renders).toBe(1)
+  })
+
   it('fits the container when nothing upscales', () => {
-    const { calls } = setup(on({ deband: 'soft' }))
+    const { calls } = setup(on({ deband: 35 }))
     expect(calls.configured[0][1]).toEqual({ width: 960, height: 540 })
   })
 

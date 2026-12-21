@@ -4,7 +4,7 @@
  *
  * @module domains/player/utils/skip-policy/util
  */
-import type { SkipSegmentsPref } from '@player/types'
+import type { PlayerPrefs, SkipSegmentsPref } from '@player/types'
 
 /**
  * Whether the player should skip the segment on its own.
@@ -26,3 +26,12 @@ export const decideAutoSkip = (
 /** The skip button is offered unless the viewer chose «Nunca». */
 export const isSkipButtonShown = (mode: SkipSegmentsPref): boolean =>
   mode !== 'never'
+
+/** Preference that rules a segment, by its title (`Ending`, `Recap`…). */
+export const getSkipMode = (
+  video: PlayerPrefs['video'],
+  title = ''
+): SkipSegmentsPref => {
+  if (/ending/i.test(title)) return video.skipEndings
+  return /recap/i.test(title) ? video.skipRecaps : video.skipSegments
+}

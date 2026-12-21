@@ -23,6 +23,9 @@ vi.mock('@sentry/node', () => ({
   captureException: vi.fn(),
 }))
 
+const { warn } = vi.hoisted(() => ({ warn: vi.fn() }))
+vi.mock('@utils/logger-util', () => ({ logger: { warn } }))
+
 const { executeMock } = vi.hoisted(() => ({
   executeMock: vi.fn(),
 }))
@@ -43,7 +46,7 @@ vi.mock('@lib/cache/cache-primitives', () => ({
   cacheDel: delMock,
 }))
 
-import { GET, probeCache, probeDatabase } from '../readiness'
+import { GET, probeCache, probeDatabase } from '@/pages/api/health/readiness'
 import { isPublicRoute } from '@config/public-routes'
 
 const createContext = () =>
@@ -67,6 +70,10 @@ describe('readiness probes', () => {
     executeMock.mockRejectedValue(new Error('connection refused'))
 
     await expect(probeDatabase()).resolves.toBe(false)
+    expect(warn).toHaveBeenCalledWith(
+      expect.objectContaining({ err: expect.any(Error) }),
+      'Readiness: database probe failed'
+    )
   })
 
   it('probeCache reports ok on a successful SET+GET round trip', async () => {

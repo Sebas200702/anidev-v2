@@ -1,6 +1,6 @@
 /**
  * E2E (browser): anime detail page — canonical redirect, composed sections,
- * tab URLs and the anonymous list action.
+ * tab URLs and the visitor's list action (the form, no sign-in link).
  *
  * @module e2e/ui/anime-detail
  * @remarks
@@ -42,11 +42,16 @@ test.describe('anime detail page', () => {
 
     // List and queue share the hero's "Add to" menu.
     await page.locator('[data-add-to-menu] summary').click()
-    const addToList = page.getByRole('button', { name: /add to list/i })
-    await addToList.click()
+    // A visitor gets the form itself (the guest session is created on the
+    // first save), not a link that sends them to sign in.
+    const menu = page.locator('[data-add-to-menu]')
     await expect(
-      page.getByText('Sign in to add this anime to your lists.')
+      menu.getByRole('button', { name: /add to list/i })
     ).toBeVisible()
+    await expect(menu.getByRole('link', { name: /add to list/i })).toHaveCount(
+      0
+    )
+    await expect(menu.locator('[data-sign-in-link]')).toHaveCount(0)
 
     expect(errors, `page errors:\n${errors.join('\n')}`).toEqual([])
   })

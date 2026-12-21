@@ -11,8 +11,8 @@ import {
   ANIME_MIX_LIMIT,
   FOR_YOU_CANDIDATES_PER_FACET,
   FOR_YOU_TRACK_LIMIT,
-} from '../constants'
-import type { MixContext, RawMix } from '../types'
+} from '@user/services/for-you/constants'
+import type { MixContext, RawMix } from '@user/services/for-you/types'
 
 /** `anime:<id>`: the anime's OP/ED first, then tracks of anime sharing genres. */
 export const buildAnimeMixes = async ({

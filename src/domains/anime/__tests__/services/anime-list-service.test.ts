@@ -8,40 +8,14 @@
  * Follows the repo TDD/unit-test layout.
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { listRepo } from '@anime/__tests__/helpers/anime-list-service-env'
 
-vi.mock('@config/env', () => ({
-  env: { NODE_ENV: 'test', LOG_LEVEL: 'silent' },
-}))
-vi.mock('@lib/cache', () =>
-  import('@shared/__tests__/helpers/cache-mock').then((m) =>
-    m.staleCacheModule()
-  )
+await vi.hoisted(
+  () => import('@anime/__tests__/helpers/anime-list-service-env')
 )
-vi.mock('@lib/cache/config', () => ({ CacheTtl: { Stale: 1, Medium: 2 } }))
-vi.mock('@anime/cache/anime-list', () => ({
-  animeListCache: {
-    key: () => 'k',
-    totalKey: () => 'tk',
-    get: vi.fn(),
-    set: vi.fn(),
-  },
-}))
-vi.mock('@anime/mappers/anime-filters', () => ({
-  mapAnimeFilters: (p: Record<string, unknown>) => ({ ...p, mapped: true }),
-}))
+const { getAnimeList, getAnimeListCount } = listRepo
 
-const { getAnimeList, getAnimeListCount, mapCards } = vi.hoisted(() => ({
-  getAnimeList: vi.fn(),
-  getAnimeListCount: vi.fn(),
-  mapCards: vi.fn(),
-}))
-
-vi.mock('@anime/repositories/anime-list', () => ({
-  animeListRepository: {
-    getAnimeList,
-    getAnimeListCount,
-  },
-}))
+const { mapCards } = vi.hoisted(() => ({ mapCards: vi.fn() }))
 vi.mock('@anime/mappers/anime-card', () => ({
   mapAnimeListToCards: mapCards,
 }))

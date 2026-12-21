@@ -1,6 +1,6 @@
 import { pollPlayback } from '@player/engines/episode/playback'
 import { describe, expect, it, vi } from 'vitest'
-import { hlsSource, playbackData } from '../../helpers/episode'
+import { hlsSource, playbackData } from '@player/__tests__/helpers/episode'
 
 const envelope = (pending: boolean, sources = [hlsSource]) => ({
   data: {

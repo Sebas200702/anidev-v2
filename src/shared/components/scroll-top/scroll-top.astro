@@ -1,41 +1,31 @@
 ---
 /**
- * ScrollTop — floating button that returns to the top of the page.
+ * ScrollTop — floating link that returns to the top of the page.
  *
  * @module shared/components/scroll-top
  * @remarks
- * Presentational Astro component; visibility, progress and the scroll itself
- * live in the vanilla {@link initScrollTop} controller. Hidden (and `inert`)
- * until the reader is a viewport down; the 3 px rail along its base fills with
- * reading progress, echoing the mobile player bar. Its `bottom` comes from the
- * `--fab-bottom` stylesheet variable on phones (clear of the tab bar and the
- * player bar) and lifts over the mini-player card from `md`.
+ * Pure HTML + CSS (zero JS). Scrolls `#app` smoothly back to `#app-top`
+ * (honoring `prefers-reduced-motion`). In browsers with CSS scroll-driven
+ * animations, `.scroll-top-fab` stays hidden/non-interactive at the top and
+ * reveals once scrolled past 400px while `.scroll-top-progress` fills the 3px
+ * reading-progress rail along its base. Without `scroll-timeline`, it remains
+ * visible as a lightweight progressive-enhancement anchor. Its `bottom` comes
+ * from `--fab-bottom` on phones and lifts over the mini-player card from `md`.
  */
-import { IconChevronUp } from '@tabler/icons-react'
+import { IconChevronUp } from '@components/icon/icons'
+import { Icon } from '@components/icon'
 ---
 
-<script>
-  import { initScrollTop } from './script'
-
-  let controls = initScrollTop()
-  document.addEventListener('astro:page-load', () => {
-    controls?.destroy()
-    controls = initScrollTop()
-  })
-</script>
-
-<button
-  type="button"
+<a
+  href="#app-top"
   data-scroll-top
-  data-visible="false"
-  inert
   aria-label="Scroll to top"
   title="Scroll to top"
-  class="bg-surface-raised border-border-strong text-on-surface shadow-hard-sm rounded-editorial focus-visible:outline-focus fixed right-4 bottom-[var(--fab-bottom,1rem)] z-40 grid size-11 translate-y-2 cursor-pointer place-items-center overflow-hidden border-2 opacity-0 transition-[opacity,translate,bottom] duration-200 ease-out hover:border-on-surface focus-visible:outline-2 focus-visible:outline-offset-2 data-[visible=true]:translate-y-0 data-[visible=true]:opacity-100 motion-reduce:transition-none md:right-6 md:bottom-[max(1.5rem,var(--player-mini-lift,0px))]"
+  class="scroll-top-fab bg-surface-raised border-border-strong text-on-surface shadow-hard-sm rounded-editorial focus-visible:outline-focus fixed right-4 bottom-[var(--fab-bottom,1rem)] z-40 grid size-11 cursor-pointer place-items-center overflow-hidden border-2 transition-[border-color,bottom] duration-200 ease-out hover:border-on-surface focus-visible:outline-2 focus-visible:outline-offset-2 motion-reduce:transition-none md:right-6 md:bottom-[max(1.5rem,var(--player-mini-lift,0px))]"
 >
-  <IconChevronUp className="size-5" strokeWidth={2} aria-hidden="true" />
+  <Icon icon={IconChevronUp} class="size-5" strokeWidth={2} aria-hidden="true" />
   <span
     aria-hidden="true"
-    class="bg-brand-400 absolute bottom-0 left-0 h-[3px] w-[var(--scroll-progress,0%)]"
+    class="scroll-top-progress bg-brand-400 absolute bottom-0 left-0 h-[3px] w-full"
   ></span>
-</button>
+</a>

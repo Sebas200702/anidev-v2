@@ -13,9 +13,12 @@ const { evalMock } = vi.hoisted(() => ({ evalMock: vi.fn() }))
 vi.mock('@lib/cache/client', () => ({ redis: { eval: evalMock } }))
 
 const {
+  enforceMemoryRateLimit,
   enforceRateLimit,
+  getMemoryRateLimiterSize,
   MEDIA_CACHE_HIT_RATE_LIMIT,
   getClientIp,
+  resetMemoryRateLimiter,
   resolveRateLimit,
 } = await import('@middleware/rate-limit')
 
@@ -24,6 +27,7 @@ const requestWithHeaders = (headers: Record<string, string>): Request =>
 
 beforeEach(() => {
   vi.clearAllMocks()
+  resetMemoryRateLimiter()
 })
 
 describe('enforceRateLimit', () => {
@@ -68,10 +72,22 @@ describe('resolveRateLimit', () => {
     expect(resolveRateLimit('/api/health/readiness', '1.2.3.4')).toBeNull()
   })
 
-  it('gives /media only the high request ceiling, never the miss budget', () => {
+  it('gives /og only the high in-memory request ceiling, like /media', () => {
+    expect(resolveRateLimit('/og/anime/1.png', '1.2.3.4')).toEqual(
+      resolveRateLimit('/media/x', '1.2.3.4')
+    )
+    expect(resolveRateLimit('/og/anime/1.png', '1.2.3.4')).toEqual({
+      keys: ['rl:media-hit:1.2.3.4'],
+      limit: expect.any(Number),
+      store: 'memory',
+    })
+  })
+
+  it('gives /media only the high in-memory request ceiling, never the miss budget', () => {
     expect(resolveRateLimit('/media/x', '1.2.3.4')).toEqual({
       keys: ['rl:media-hit:1.2.3.4'],
       limit: MEDIA_CACHE_HIT_RATE_LIMIT,
+      store: 'memory',
     })
     expect(MEDIA_CACHE_HIT_RATE_LIMIT).toBe(3000)
   })
@@ -195,5 +211,47 @@ describe('resolveRateLimit crowd scene contribution (S29)', () => {
       keys: ['rl:gen:1.2.3.4'],
       limit: 60,
     })
+  })
+})
+
+describe('enforceMemoryRateLimit', () => {
+  it('allows requests up to the limit and blocks over threshold with Retry-After', () => {
+    const start = 1_000_000
+    expect(enforceMemoryRateLimit(['rl:media-hit:1.1.1.1'], 2, start)).toEqual({
+      allowed: true,
+      retryAfter: 0,
+    })
+    expect(
+      enforceMemoryRateLimit(['rl:media-hit:1.1.1.1'], 2, start + 5_000)
+    ).toEqual({
+      allowed: true,
+      retryAfter: 0,
+    })
+    expect(
+      enforceMemoryRateLimit(['rl:media-hit:1.1.1.1'], 2, start + 10_000)
+    ).toEqual({
+      allowed: false,
+      retryAfter: 50,
+    })
+    expect(evalMock).not.toHaveBeenCalled()
+  })
+
+  it('resets the window after 60 seconds', () => {
+    const start = 2_000_000
+    enforceMemoryRateLimit(['rl:media-hit:2.2.2.2'], 1, start)
+    expect(
+      enforceMemoryRateLimit(['rl:media-hit:2.2.2.2'], 1, start + 1_000).allowed
+    ).toBe(false)
+    expect(
+      enforceMemoryRateLimit(['rl:media-hit:2.2.2.2'], 1, start + 60_000)
+    ).toEqual({ allowed: true, retryAfter: 0 })
+  })
+
+  it('caps tracked entries at maxEntries by pruning expired and evicting oldest', () => {
+    const start = 3_000_000
+    for (let i = 0; i < 5; i++) {
+      enforceMemoryRateLimit([`rl:media-hit:10.0.0.${i}`], 100, start, 3)
+    }
+    expect(getMemoryRateLimiterSize()).toBe(3)
   })
 })

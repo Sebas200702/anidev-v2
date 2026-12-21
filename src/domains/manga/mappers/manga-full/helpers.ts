@@ -3,7 +3,7 @@
  *
  * @module domains/manga/mappers/manga-full/helpers
  */
-import { config } from '@/config'
+import { config } from '@config'
 import { buildCatalogHref } from '@utils/entity-route'
 import type { MangaDB, MangaFullDetails } from '@manga/types'
 

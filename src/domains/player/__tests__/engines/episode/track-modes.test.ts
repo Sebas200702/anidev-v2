@@ -96,7 +96,9 @@ describe('guardSingleSubtitleTrack', () => {
       () => 'Español',
       () => false
     )
-    tracks[1]!.mode = 'showing'
+    const second = tracks[1]
+    if (!second) throw new Error('missing track')
+    second.mode = 'showing'
     tracks.fire('change')
     expect(tracks.map(({ mode }) => mode)).toEqual(['hidden', 'disabled'])
   })
@@ -108,7 +110,9 @@ describe('guardSingleSubtitleTrack', () => {
       () => 'Español',
       () => false
     )
-    tracks[0]!.mode = 'showing'
+    const first = tracks[0]
+    if (!first) throw new Error('missing track')
+    first.mode = 'showing'
     tracks.fire('change')
     expect(tracks[0]?.mode).toBe('hidden')
   })

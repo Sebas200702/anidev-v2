@@ -20,7 +20,10 @@ import { withZodValidation } from '@http/with-validation'
 import { pickCharacterAvatarSchema } from '@user/schemas/profile-image-schema'
 import { userProfileResponseSchema } from '@user/schemas/user-schema'
 import { profileImageService } from '@user/services/profile-image'
-import { profileResult, requireOwner } from '../_profile-image-handlers'
+import {
+  profileResult,
+  requireOwner,
+} from '@/pages/api/user/[userId]/_profile-image-handlers'
 
 type Validated = { body: { characterId: number } }
 

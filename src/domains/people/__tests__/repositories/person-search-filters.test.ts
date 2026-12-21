@@ -4,7 +4,8 @@
  * @module domains/people/__tests__/repositories/person-search-filters
  * @remarks Rendered offline with `PgDialect` (no DB connection).
  */
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
+import { createSqlProbe } from '@/test-utils/sql-probe'
 
 vi.mock('@config/env', () => ({
   env: {
@@ -20,21 +21,14 @@ vi.mock('@db/client', () => ({ db: { execute } }))
 const { personSearchRepository } = await import(
   '@people/repositories/person-search'
 )
-const { PgDialect } = await import('drizzle-orm/pg-core')
-
-const lastSql = () => new PgDialect().sqlToQuery(execute.mock.calls.at(-1)?.[0])
+const lastSql = createSqlProbe(execute)
 const page = { page: 3, limit: 10 }
-
-beforeEach(() => {
-  vi.clearAllMocks()
-  execute.mockResolvedValue({ rows: [] })
-})
 
 describe('personSearchRepository browse mode (no query)', () => {
   it('lists the most credited people from one aggregate, no name match', async () => {
     await personSearchRepository.search(page)
     const { sql, params } = lastSql()
-    expect(sql).not.toMatch(/ilike/i)
+    expect(sql).not.toMatch(/ilike|search_fold/i)
     expect(sql).toMatch(/^\s*with person_stats as/i)
     expect(sql).toMatch(/order by "staff"\."favorites" desc nulls last/i)
     expect(params).toEqual(expect.arrayContaining([10, 20]))
@@ -83,7 +77,7 @@ describe('personSearchRepository text mode', () => {
   it('ranks by match closeness for relevance, with per-row metrics', async () => {
     await personSearchRepository.search({ ...page, query: 'kana hanazawa' })
     const { sql, params } = lastSql()
-    expect(sql).toMatch(/ilike/i)
+    expect(sql).toMatch(/search_fold\("staff"\."name"\) LIKE/)
     expect(sql).toMatch(/similarity\(/i)
     expect(sql).not.toMatch(/person_stats/i)
     expect(params).toEqual(expect.arrayContaining(['%kana%', '%hanazawa%']))
@@ -97,13 +91,13 @@ describe('personSearchRepository text mode', () => {
       sort: 'favorites',
     })
     const { sql } = lastSql()
-    expect(sql).toMatch(/ilike/i)
+    expect(sql).toMatch(/search_fold\("staff"\."name"\) LIKE/)
     expect(sql).toMatch(/order by "staff"\."favorites" desc nulls last/i)
   })
 
   it('still counts from a bare query string', async () => {
     execute.mockResolvedValue({ rows: [{ total: 4 }] })
     expect(await personSearchRepository.count('kana')).toBe(4)
-    expect(lastSql().sql).toMatch(/ilike/i)
+    expect(lastSql().sql).toMatch(/search_fold\("staff"\."name"\) LIKE/)
   })
 })

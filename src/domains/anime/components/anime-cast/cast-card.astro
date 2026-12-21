@@ -9,7 +9,8 @@
  * and their round portrait bridging the two at the right. One voice block per dub language in `languages`
  * (`data-cast-voice`); only `active` is visible and the language picker
  * (`script.ts`) flips the rest. A missing voice shows "Unknown" and a
- * silhouette placeholder.
+ * silhouette placeholder. The poster with the role and name is marked
+ * `data-spoiler="cast"` so the preferences can cover who is who.
  */
 import { formatPersonName } from '@utils/person-name'
 import { buildCharacterHref, buildPersonHref } from '@people/utils/people-href'
@@ -21,11 +22,9 @@ import type { CastLanguage } from './types'
 interface Props {
   character: AnimeCharacter
   languages: CastLanguage[]
-  /** Language id visible on first render. */
-  active: string
 }
 
-const { character, languages, active } = Astro.props as Props
+const { character, languages } = Astro.props as Props
 const { malId, name, role, imageUrl, voiceActors } = character
 const characterName = name ? formatPersonName(name) : 'Unknown character'
 const characterHref = name ? buildCharacterHref({ malId, name }) : undefined
@@ -44,12 +43,13 @@ const voices = languages.map((language) => {
   class="group/cast border-border bg-surface-raised hover:border-border-strong flex min-w-0 flex-col rounded-lg border transition-colors duration-200"
 >
   <div
-    class="relative aspect-3/4 overflow-hidden rounded-t-[calc(var(--radius-lg)-1px)]"
+    data-spoiler="cast"
+    class="on-media relative aspect-3/4 overflow-hidden rounded-t-[calc(var(--radius-lg)-1px)]"
   >
     <CastPortrait imageUrl={imageUrl} width={240} height={320} />
     <div
       aria-hidden="true"
-      class="absolute inset-x-0 bottom-0 h-3/4 bg-linear-to-t from-black via-black/75 via-35% to-transparent"
+      class="absolute inset-x-0 bottom-0 h-3/4 bg-linear-to-t from-shade via-shade/75 via-35% to-transparent"
     >
     </div>
     {
@@ -60,12 +60,12 @@ const voices = languages.map((language) => {
     <div class="absolute right-16 bottom-3 left-3 flex flex-col gap-1.5">
       {
         role && (
-          <p class="font-label bg-editorial-accent self-start rounded-sm px-1.5 py-0.5 text-[10px] font-bold tracking-[0.2em] text-neutral-50 uppercase">
+          <p class="font-label bg-editorial-accent self-start rounded-sm px-1.5 py-0.5 text-10 font-bold tracking-[0.2em] text-on-brand uppercase">
             {role}
           </p>
         )
       }
-      <p class="font-heading line-clamp-2 text-sm font-bold text-white md:text-base">
+      <p class="font-heading line-clamp-2 text-sm font-bold text-veil md:text-base">
         {
           characterHref ? (
             <a
@@ -85,7 +85,6 @@ const voices = languages.map((language) => {
     voices.map(({ id, label, actor, actorName, actorHref }) => (
       <div
         data-cast-voice={id}
-        hidden={id !== active}
         class="relative flex items-start gap-3 px-3 pb-3"
       >
         <div class="flex min-w-0 flex-1 flex-col gap-0.5 pt-2.5">

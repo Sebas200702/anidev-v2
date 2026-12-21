@@ -1,0 +1,46 @@
+---
+/**
+ * ContinueShelf — the home "continue where you left off" section.
+ *
+ * @module domains/search/components/continue-shelf
+ * @remarks
+ * Presentational and static: the home HTML is edge-cached and the same for
+ * everyone, so the section ships `hidden` with empty {@link ShelfRail}s and
+ * one card `<template>` per catalog. `./script` shows it once there is
+ * something to continue, and fills the rails the `site.home.continue` setting
+ * asks for (one mixed rail, or "Continue watching" and "Continue reading").
+ * The wrapper carries the stable `data-home-section="continue"` key the
+ * order and visibility preferences use.
+ */
+import { ContinueCard } from '@components/continue-card'
+import { SHELF_RAIL_SIZES, ShelfRail } from '@components/shelf-rail'
+
+const RAILS = [
+  { id: 'all', title: 'Continue where you left off', kanji: '続き' },
+  { id: 'anime', title: 'Continue watching', kanji: '視聴' },
+  { id: 'manga', title: 'Continue reading', kanji: '読書' },
+] as const
+const sizes = SHELF_RAIL_SIZES.wide
+---
+
+<div data-home-section="continue" hidden>
+  {
+    RAILS.map(({ id, title, kanji }) => (
+      <div data-continue-rail={id} hidden>
+        <ShelfRail headingId={`home-continue-${id}-heading`} title={title} kanji={kanji} shape="wide" />
+      </div>
+    ))
+  }
+  <template data-continue-template="anime">
+    <ContinueCard kind="anime" href="/" title="" label="" percent={0} sizes={sizes} />
+  </template>
+  <template data-continue-template="manga">
+    <ContinueCard kind="manga" href="/" title="" label="" percent={0} sizes={sizes} />
+  </template>
+</div>
+
+<script>
+  import { initContinueShelf } from './script'
+
+  initContinueShelf()
+</script>

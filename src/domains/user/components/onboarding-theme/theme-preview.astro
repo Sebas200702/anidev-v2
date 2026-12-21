@@ -1,0 +1,109 @@
+---
+/**
+ * ThemePreview — a small AniDev that takes the colours being chosen.
+ *
+ * @module domains/user/components/onboarding-theme/theme-preview
+ * @remarks
+ * Only a picture: nothing in it can be used, so it is announced as one image.
+ */
+import { Icon } from '@components/icon'
+import { IconPlayerPlay, IconPlayerPlayFilled, IconSearch } from '@components/icon/icons'
+import { Isotipo } from '@components/logos'
+import type { ThemePreviewProps as Props } from './types'
+import Picture from '@components/picture/picture.astro'
+
+const { avatar, hero, posters, song } = Astro.props as Props
+/** Share of each episode already watched. */
+const PROGRESS = ['62%', '30%', '80%', '15%', '45%']
+/** Card drawn as if the pointer was on it. */
+const HOVERED = 1
+const BUTTON = 'pointer-events-none min-h-11 px-4!'
+---
+
+<div
+  role="img"
+  aria-label="Preview of AniDev with your theme"
+  class="bg-surface border-border-strong relative h-72 overflow-hidden rounded-lg border lg:absolute lg:inset-11 lg:h-auto lg:max-h-203"
+>
+  <div
+    class="bg-surface border-border font-label text-on-surface-muted relative z-1 flex h-14 items-center gap-5 border-b px-4.5 text-sm lg:h-16 lg:gap-7 lg:px-6 [&>span]:flex [&>span]:h-full [&>span]:items-center"
+  >
+    <Isotipo className="h-8 w-auto max-sm:hidden" />
+    <span class="text-on-surface border-brand-500 border-b-3">Anime</span>
+    <span>Manga</span>
+    <span>Music</span>
+    <Icon icon={IconSearch} aria-hidden="true" class="text-on-surface ml-auto size-5" />
+    <Picture imageUrl={avatar} alt="" loading="eager" fetchPriority="auto" imageStyles="size-9 rounded-full" fit="portrait-crop" />
+  </div>
+  <div class="relative h-58 lg:h-72">
+    <div class="fade-out-bottom absolute inset-y-0 right-0 left-[18%]">
+      <Picture imageUrl={hero.imageUrl} alt="" loading="eager" fetchPriority="auto" imageStyles="fade-in-right size-full" fit="object-cover object-[70%_40%]" />
+    </div>
+    <div class="absolute bottom-5 left-4.5 max-w-50 lg:left-6 lg:max-w-75">
+      <p class="font-label text-editorial-ink text-xs font-semibold tracking-widest uppercase">
+        For you
+      </p>
+      <p class="font-heading mt-2 text-28 leading-none font-bold tracking-tighter lg:text-4xl">
+        {hero.title}
+      </p>
+      <p class="text-on-surface-muted mt-2.5 text-15 max-lg:hidden">{hero.meta}</p>
+      <div class="mt-4 flex gap-2.5">
+        <span class:list={['button-primary', BUTTON]}>
+          <Icon icon={IconPlayerPlay} aria-hidden="true" class="size-4.5" />
+          Watch
+        </span>
+        <span class:list={['button-secondary whitespace-nowrap max-sm:hidden', BUTTON]}>My list</span>
+      </div>
+    </div>
+  </div>
+  <div class="px-6 pt-2.5 max-lg:hidden">
+    <p class="font-heading mb-3.5 text-xl leading-tight font-bold tracking-tight">
+      Continue watching
+    </p>
+    <div class="grid grid-cols-5 gap-4">
+      {
+        posters.map(({ title, imageUrl }, index) => (
+          <div class="min-w-0">
+            <div
+              class:list={[
+                'relative aspect-2/3 overflow-hidden rounded-md border',
+                index === HOVERED ? 'border-focus shadow-hard' : 'border-border',
+              ]}
+            >
+              <Picture imageUrl={imageUrl} alt="" imageStyles="size-full" />
+              <span class="bg-surface absolute inset-x-0 bottom-0 h-1.5">
+                <i class="bg-brand-500 block h-full" style={{ width: PROGRESS[index] }} />
+              </span>
+            </div>
+            <p
+              class:list={[
+                'font-heading mt-2 truncate text-13 font-bold',
+                index === HOVERED && 'text-focus',
+              ]}
+            >
+              {title}
+            </p>
+            <p class="font-label text-on-surface-muted text-11">Episode {index * 3 + 3}</p>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+  {
+    song && (
+      <div class="bg-surface-raised border-border absolute inset-x-0 bottom-0 flex h-20 items-center gap-3.5 border-t px-6 max-lg:hidden">
+        <Picture imageUrl={song.imageUrl} alt="" imageStyles="rounded-editorial size-13" />
+        <div class="max-w-50 min-w-0">
+          <p class="font-heading truncate text-sm font-bold">{song.title}</p>
+          <p class="text-on-surface-muted truncate text-sm">{song.artist}</p>
+        </div>
+        <span class="bg-border-strong mx-2.5 h-1 flex-1 rounded-full">
+          <i class="bg-brand-500 block h-full w-[38%] rounded-full" />
+        </span>
+        <span class="bg-brand-700 text-on-brand grid size-11 place-items-center rounded-full">
+          <Icon icon={IconPlayerPlayFilled} aria-hidden="true" class="size-5" />
+        </span>
+      </div>
+    )
+  }
+</div>

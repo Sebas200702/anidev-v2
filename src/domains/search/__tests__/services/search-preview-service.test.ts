@@ -11,7 +11,6 @@ vi.mock('@config/env', () => ({
 }))
 
 const { getPreviewRow } = vi.hoisted(() => ({ getPreviewRow: vi.fn() }))
-const { withStaleCache } = vi.hoisted(() => ({ withStaleCache: vi.fn() }))
 vi.mock('@search/repositories/search-preview', () => ({
   searchPreviewRepository: { getPreviewRow },
 }))
@@ -19,7 +18,20 @@ const { cacheGet, cacheSet } = vi.hoisted(() => ({
   cacheGet: vi.fn(),
   cacheSet: vi.fn(),
 }))
-vi.mock('@lib/cache', () => ({ withStaleCache, cacheGet, cacheSet }))
+vi.mock('@lib/cache', () => ({ cacheGet, cacheSet }))
+const { withOptions } = vi.hoisted(() => ({ withOptions: vi.fn() }))
+vi.mock('@search/cache/search-preview', () => ({
+  searchPreviewCache: {
+    key: ({ type, id }: { type: string; id: number }) =>
+      `search:preview:v3:${type}:${id}`,
+    with: withOptions.mockImplementation(() => ({
+      wrapStale: async (_query: unknown, compute: () => Promise<unknown>) => ({
+        value: await compute(),
+        isStale: false,
+      }),
+    })),
+  },
+}))
 
 const { searchPreviewService } = await import('@search/services/search-preview')
 
@@ -28,11 +40,6 @@ const song = { id: 9, title: 'Idol', typeCode: 'OP', animeTitle: 'Oshi no Ko' }
 describe('searchPreviewService', () => {
   beforeEach(() => {
     vi.clearAllMocks()
-    withStaleCache.mockImplementation(async ({ compute, shouldCache }) => {
-      const value = await compute()
-      expect(typeof shouldCache).toBe('function')
-      return { value, isStale: false }
-    })
   })
 
   it('maps an anime row and adds its large poster', async () => {
@@ -60,9 +67,13 @@ describe('searchPreviewService', () => {
       genres: ['Drama'],
       scoredBy: 951697,
     })
-    expect(withStaleCache.mock.calls[0]?.[0].key).toBe(
-      'search:preview:v3:anime:52991'
-    )
+    expect(withOptions).toHaveBeenCalledWith({
+      shouldCache: expect.any(Function),
+      schema: expect.anything(),
+    })
+    const { shouldCache } = withOptions.mock.calls[0][0]
+    expect(shouldCache(null)).toBe(false)
+    expect(shouldCache(value)).toBe(true)
   })
 
   it('adds cover and audio URLs to the songs of a music preview', async () => {

@@ -5,9 +5,12 @@
  *
  * @module domains/player/components/SettingsAside/trees/LyricsView
  */
-import { MAX_OFFSET_MS } from '@player/services/lyrics/constants'
+import { MAX_OFFSET_MS } from '@player/services/lyrics'
 import { IconLanguage } from '@tabler/icons-react'
-import { SettingsSlider, SettingsSwitch } from '../pieces'
+import {
+  SettingsSlider,
+  SettingsSwitch,
+} from '@player/components/SettingsAside/pieces'
 import type { LyricsSettingsInput } from './music-types'
 import { OptionGroup } from './OptionGroup'
 

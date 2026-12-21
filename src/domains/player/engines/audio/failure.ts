@@ -8,11 +8,10 @@
  * "no video" is shown only when the proxy really answers that the file does
  * not exist, and anything else is a transient failure the viewer can retry.
  */
-import { patchMusicSession } from './session'
-import type { MusicNotice } from './session'
+import { patchMusicSession, type MusicNotice } from './session'
 
 /** The proxy answers 400 for a file it cannot resolve (no such video). */
-const MISSING = new Set([400, 404, 410])
+export const MISSING = new Set([400, 404, 410])
 
 /** Picks the notice for a change to `mode` that failed to load `url`. */
 const classifyFailure = async (
@@ -47,8 +46,9 @@ export const createLoadGuard = (parent: AbortSignal, ms: number) => {
 export const reportFailure = async (
   signal: AbortSignal,
   mode: 'audio' | 'video',
-  url: string
+  url: string,
+  patch: (change: { notice: MusicNotice }) => void = patchMusicSession
 ): Promise<void> => {
   const notice = await classifyFailure(mode, url)
-  if (!signal.aborted) patchMusicSession({ notice })
+  if (!signal.aborted) patch({ notice })
 }

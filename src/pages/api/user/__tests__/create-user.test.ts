@@ -35,7 +35,7 @@ vi.mock('@user/cache', () => ({
   userProfileCache: { invalidate: invalidateMock },
 }))
 
-import { POST } from '../index'
+import { POST } from '@/pages/api/user/index'
 
 const sessionUser = { id: 'session-1' }
 

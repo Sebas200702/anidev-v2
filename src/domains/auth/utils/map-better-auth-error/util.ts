@@ -30,6 +30,7 @@
  */
 import { AuthError, ValidationError } from '@shared/errors/app-error'
 import { ErrorCodes } from '@shared/errors/codes'
+import { getBetterAuthCode } from './better-auth-code'
 import {
   InvalidCredentialsError,
   RegistrationFailedError,
@@ -45,13 +46,7 @@ import {
  *   for {@link mapErrorToHttp}; never re-throws the original value
  *
  * @remarks
- * **Matching rules** (evaluated only when `error instanceof Error`):
- * 1. `"invalid"` + `"credential"` → {@link InvalidCredentialsError} with original error in `details`
- * 2. `"session"` + `"expired"` → {@link SessionExpiredError} with original error in `details`
- * 3. `"already exists"` or `"duplicate"` → {@link RegistrationFailedError} with Better Auth message
- * 4. `"unauthorized"` or `"forbidden"` → {@link AuthError} with {@link ErrorCodes.AUTH_FORBIDDEN}
- * 5. Fallback (non-Error or no pattern match) → {@link AuthError} with
- *    {@link ErrorCodes.AUTH_REQUIRED} and message `"Authentication failed"`
+ * Matching rules: see the pattern table in the module remarks.
  *
  * @see {@link InvalidCredentialsError}
  * @see {@link SessionExpiredError}
@@ -83,28 +78,6 @@ import {
  * // → AuthError { code: 'AUTH_REQUIRED', message: 'Authentication failed' }
  * ```
  */
-const getBetterAuthCode = (error: unknown): string => {
-  if (!error || typeof error !== 'object') return ''
-  const record = error as Record<string, unknown>
-  // `status` is a generic HTTP label ('UNAUTHORIZED', 'BAD_REQUEST') that would
-  // shadow the specific `body.code`, so it is consulted last.
-  const body = record.body
-  const bodyRecord =
-    body && typeof body === 'object' ? (body as Record<string, unknown>) : {}
-  const candidates = [
-    record.code,
-    bodyRecord.code,
-    record.status,
-    bodyRecord.message,
-  ]
-  for (const candidate of candidates) {
-    if (typeof candidate === 'string' && candidate.trim() !== '') {
-      return candidate
-    }
-  }
-  return ''
-}
-
 export const mapBetterAuthError = (error: unknown): Error => {
   const betterAuthCode = getBetterAuthCode(error).toUpperCase()
   const message =

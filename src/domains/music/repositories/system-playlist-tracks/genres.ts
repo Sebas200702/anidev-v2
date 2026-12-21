@@ -10,14 +10,14 @@ import { genre } from '@db/schemas/anime-taxonomy'
 import { animeGenre } from '@db/schemas/anime-taxonomy-relations'
 import { music } from '@db/schemas/music'
 import { and, asc, countDistinct, desc, eq } from 'drizzle-orm'
-import { dbError } from '@shared/errors/db-errors'
+import { wrapDb } from '@shared/errors/db-errors'
 import { byAnimeScore, trackIds } from './order'
 import { publicTrackFilter } from './playable'
 import type { TrackGroup } from './types'
 
 /** Genres with the most playable tracks, ties broken by name. */
 export const findTopGenres = async (limit: number): Promise<TrackGroup[]> => {
-  try {
+  return wrapDb('[FIND_TOP_GENRES]', { limit }, async () => {
     return await db
       .select({
         id: genre.malId,
@@ -32,9 +32,7 @@ export const findTopGenres = async (limit: number): Promise<TrackGroup[]> => {
       .groupBy(genre.malId, genre.name)
       .orderBy(desc(countDistinct(music.id)), asc(genre.name))
       .limit(limit)
-  } catch (error) {
-    throw dbError('[FIND_TOP_GENRES]', { limit }, error)
-  }
+  })
 }
 
 /** Genre tracks, best-scored anime first. */
@@ -42,7 +40,7 @@ export const findTracksByGenre = async (
   genreId: number,
   limit: number
 ): Promise<number[]> => {
-  try {
+  return wrapDb('[FIND_TRACKS_BY_GENRE]', { genreId }, async () => {
     const rows = await db
       .select({ id: music.id })
       .from(animeGenre)
@@ -54,7 +52,5 @@ export const findTracksByGenre = async (
       .orderBy(...byAnimeScore())
       .limit(limit)
     return trackIds(rows)
-  } catch (error) {
-    throw dbError('[FIND_TRACKS_BY_GENRE]', { genreId }, error)
-  }
+  })
 }

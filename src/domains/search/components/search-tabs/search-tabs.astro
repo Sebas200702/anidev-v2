@@ -13,7 +13,8 @@
 import { SEARCH_PAGE_TYPES, SEARCH_TYPE_LABELS } from '@search/constants'
 import type { SearchType, SearchUrlState } from '@search/utils/search-url'
 import { buildTabHref } from './tab-links'
-import { QUICK_SEARCH_TAB_ICONS } from '@utils/search-tab-icons'
+import { QUICK_SEARCH_TAB_ICONS } from '@search/utils/search-tab-icons'
+import { Icon } from '@components/icon'
 import { formatTabCount } from '@search/utils/format-count'
 
 interface Props {
@@ -30,10 +31,10 @@ const { state, counts = {}, disabled = [] } = Astro.props as Props
 ---
 
 <nav aria-label="Catalog" class="border-b border-neutral-800">
-  <ul class="font-label no-scrollbar flex overflow-x-auto overflow-y-hidden text-[13px] tracking-[0.04em] [scrollbar-width:none]">
+  <ul class="font-label no-scrollbar flex overflow-x-auto overflow-y-hidden text-13 tracking-[0.04em] [scrollbar-width:none]">
     {
       SEARCH_PAGE_TYPES.map((type) => {
-        const Icon = QUICK_SEARCH_TAB_ICONS[type]
+        const Glyph = QUICK_SEARCH_TAB_ICONS[type]
         const count = counts[type]
         const isActive = type === state.type
         const href = buildTabHref(state, type, disabled)
@@ -53,12 +54,12 @@ const { state, counts = {}, disabled = [] } = Astro.props as Props
                 !isActive && (count === 0 ? 'text-on-surface-subtle' : 'text-neutral-300'),
               ]}
             >
-              <Icon aria-hidden="true" className="size-4" strokeWidth={1.75} />
+              <Icon icon={Glyph} aria-hidden="true" class="size-4" strokeWidth={1.75} />
               {SEARCH_TYPE_LABELS[type]}
               {count !== undefined && (
                 <span
                   class:list={[
-                    'rounded-editorial px-1.5 py-px text-[10px] tabular-nums',
+                    'rounded-editorial px-1.5 py-px text-10 tabular-nums',
                     isActive ? 'bg-brand-900 text-editorial-ink' : 'bg-surface-overlay text-neutral-300',
                   ]}
                 >

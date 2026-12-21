@@ -1,0 +1,36 @@
+---
+/**
+ * Onboarding, fifth step: colour mode, theme and accent.
+ *
+ * @module pages/onboarding/theme
+ */
+import { buildAuthHref, buildOnboardingHref } from '@auth/utils/auth-href'
+import { sanitizeCallbackURL } from '@auth/utils/callback-url'
+import { config } from '@config/index'
+import Base from '@layouts/base-layout.astro'
+import { OnboardingTheme } from '@user/components/onboarding-theme'
+import { loadThemeStep } from '@user/services/onboarding'
+import { getOnboardingStep } from '@user/utils/onboarding-steps'
+
+const { user } = Astro.locals
+const callbackURL = sanitizeCallbackURL(
+  Astro.url.searchParams.get('callbackURL'),
+  config.baseUrl
+)
+if (!user) return Astro.redirect(buildAuthHref('/login', callbackURL))
+
+const step = await loadThemeStep(user.id)
+if (!step) return Astro.redirect(buildOnboardingHref(callbackURL, 'profile'))
+Astro.response.headers.set('Cache-Control', 'private, no-store')
+---
+
+<Base
+  title="Make it yours - AniDev"
+  description="Choose the colors of AniDev."
+  imageUrl={config.baseImage}
+  url="/onboarding/theme"
+  noIndex
+  isBare
+>
+  <OnboardingTheme {...step} userId={user.id} links={getOnboardingStep('theme', callbackURL)} />
+</Base>

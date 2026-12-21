@@ -10,8 +10,8 @@
  * bubble up untouched.
  */
 import { BaseError } from '@shared/errors/base-error'
-import { streamUpstreamError } from '../../../streaming/errors'
-import { fetchUpstreamStream } from '../../../streaming/services/upstream-fetch'
+import { streamUpstreamError } from '@streaming/errors'
+import { fetchUpstreamStream } from '@streaming/services/upstream-fetch'
 import {
   MANGA_IMAGE_FETCH_ATTEMPTS,
   MANGA_IMAGE_RETRYABLE_STATUSES,

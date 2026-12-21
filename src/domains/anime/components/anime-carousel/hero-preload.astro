@@ -1,0 +1,47 @@
+---
+/**
+ * HeroPreload — `<head>` preloads for the first slide's banner and logo.
+ *
+ * @module domains/anime/components/anime-carousel/hero-preload
+ * @remarks
+ * Same `srcset`/`sizes` as the slide, so the preloaded candidate is the one
+ * the slide uses and the hero paints complete on first load. Render it inside
+ * the layout's `head` slot.
+ */
+import { toMediaSrcSet } from '@utils/media-variant'
+import {
+  CAROUSEL_BANNER_SIZES,
+  CAROUSEL_LOGO_SIZES,
+  CAROUSEL_LOGO_WIDTHS,
+} from './consts'
+
+interface Props {
+  /** Banner image of the first slide. */
+  bannerImage: string
+  /** Clear logo of the first slide, when it has one. */
+  logo?: string | null
+}
+
+const { bannerImage, logo } = Astro.props as Props
+---
+
+<link
+  rel="preload"
+  as="image"
+  href={bannerImage}
+  imagesrcset={toMediaSrcSet(bannerImage)}
+  imagesizes={CAROUSEL_BANNER_SIZES}
+  fetchpriority="high"
+/>
+{
+  logo && (
+    <link
+      rel="preload"
+      as="image"
+      href={logo}
+      imagesrcset={toMediaSrcSet(logo, CAROUSEL_LOGO_WIDTHS)}
+      imagesizes={CAROUSEL_LOGO_SIZES}
+      fetchpriority="high"
+    />
+  )
+}

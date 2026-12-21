@@ -35,7 +35,7 @@ export function ResumeDim({
       <div
         data-resume-dim
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-black/45"
+        className="pointer-events-none absolute inset-0 bg-shade/45"
       />
       <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
         <button
@@ -61,15 +61,13 @@ export function ResumeCard({
   onHold,
 }: Readonly<ResumeCardProps>) {
   return (
-    // biome-ignore lint/a11y/useSemanticElements: a fieldset cannot carry the card chrome
-    <div
-      role="group"
+    <fieldset
       aria-label="Resume playback"
       onPointerEnter={() => onHold?.(true)}
       onPointerLeave={() => onHold?.(false)}
       onFocus={() => onHold?.(true)}
       onBlur={() => onHold?.(false)}
-      className="bg-surface/92 pointer-events-auto relative w-full max-w-75 overflow-hidden rounded-editorial border-2 border-neutral-700 backdrop-blur-sm"
+      className="bg-surface/92 pointer-events-auto relative m-0 w-full max-w-75 min-w-0 overflow-hidden rounded-editorial border-2 border-neutral-700 backdrop-blur-sm"
     >
       <i
         aria-hidden="true"
@@ -86,20 +84,20 @@ export function ResumeCard({
         <div className="flex gap-2">
           <button
             type="button"
-            className={`${LIGHT_TICKET} ${COMPACT_TICKET} flex-none justify-center px-2.5 text-[10px] tracking-[0.08em]`}
+            className={`${LIGHT_TICKET} ${COMPACT_TICKET} flex-none justify-center px-2.5 text-10 tracking-[0.08em]`}
             onClick={onContinue}
           >
             Continue · {seconds} s
           </button>
           <button
             type="button"
-            className={`${QUIET_GHOST_TICKET} px-2.5 text-[10px] tracking-[0.08em]`}
+            className={`${QUIET_GHOST_TICKET} px-2.5 text-10 tracking-[0.08em]`}
             onClick={onRestart}
           >
             Start over
           </button>
         </div>
       </div>
-    </div>
+    </fieldset>
   )
 }

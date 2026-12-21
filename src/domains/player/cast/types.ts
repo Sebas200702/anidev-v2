@@ -3,7 +3,7 @@
  *
  * @module domains/player/cast/types
  */
-import type { CastTarget } from '@player/types'
+import type { CastMetadata, CastTarget, CastTextTrack } from '@player/types'
 
 /** The three ways to send playback to a TV. */
 export type CastBackendId = 'remote' | 'airplay' | 'google'
@@ -17,6 +17,8 @@ interface CastSessionState {
   status: 'connecting' | 'connected'
   /** Friendly name of the TV, when the backend reports one. */
   device?: string
+  /** The receiver could not play the media it was given. */
+  hasError?: boolean
 }
 
 /** Everything the availability machine tracks. */
@@ -34,8 +36,25 @@ export type CastEvent =
   | { type: 'connecting'; backend: CastBackendId }
   | { type: 'connected'; backend: CastBackendId; device?: string }
   | { type: 'disconnected' }
+  /** The receiver failed (`true`) or recovered (`false`) playing the media. */
+  | { type: 'playback-failed'; value: boolean }
   /** No castable media (other engine, nothing playing). */
   | { type: 'reset' }
+
+/**
+ * Subtitle style as a receiver understands it (Cast `TextTrackStyle` fields
+ * in plain values): colors are `#RRGGBBAA`, the font a generic family.
+ */
+export interface CastTextStyle {
+  /** Font scaling factor, 1 is the receiver default. */
+  fontScale: number
+  foregroundColor: string
+  backgroundColor: string
+  edgeType: 'none' | 'outline' | 'dropShadow'
+  /** Edge color; absent when there is no edge. */
+  edgeColor?: string
+  fontFamily: 'sans-serif' | 'serif' | 'monospace'
+}
 
 /** Playback state of a remote session the page drives itself. */
 export interface RemoteSnapshot {
@@ -43,7 +62,12 @@ export interface RemoteSnapshot {
   duration: number
   isPlaying: boolean
   hasEnded: boolean
+  /** The receiver went idle because it could not play the media. */
+  hasFailed?: boolean
 }
+
+/** What a page-driven control reports; `error` is a receiver failure. */
+export type CastChange = 'time' | 'status' | 'ended' | 'error'
 
 /** Commands and state of a session the page drives (Google Cast). */
 export interface CastControl {
@@ -52,10 +76,16 @@ export interface CastControl {
   seek(seconds: number): void
   setVolume(volume: number): void
   getSnapshot(): RemoteSnapshot
-  /** Notifies time, status and end changes of the receiver. */
-  subscribe(listener: (change: 'time' | 'status' | 'ended') => void): () => void
+  /** Notifies time, status, end and error changes of the receiver. */
+  subscribe(listener: (change: CastChange) => void): () => void
   /** Plays other media in the same session (the queue advanced). */
   load(media: ReceiverMedia): Promise<void>
+  /** Shows the subtitle track of `language` on the receiver (`null`: none). */
+  setTextTrack(language: string | null): void
+  /** Plays the current media at `rate` (1 is normal speed). */
+  setRate(rate: number): void
+  /** Draws the receiver subtitles with `style`. */
+  setTextStyle(style: CastTextStyle): void
   end(): void
 }
 
@@ -91,5 +121,15 @@ export interface ReceiverMedia {
   title: string
   subtitle?: string
   artworkUrl?: string
+  /** Typed metadata with image URLs on the receiver origin. */
+  metadata?: CastMetadata
   startAt: number
+  /** WebVTT subtitles, with URLs on the receiver origin. */
+  textTracks?: CastTextTrack[]
+  /** Language of the subtitle track to show; `undefined` when off. */
+  activeTextLanguage?: string
+  /** Speed to start at; `undefined` is normal speed. */
+  playbackRate?: number
+  /** Style of the subtitles; `undefined` leaves the receiver default. */
+  textStyle?: CastTextStyle
 }

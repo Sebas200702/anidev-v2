@@ -9,14 +9,20 @@
  * via an in-flight singleflight map keyed by `${malId}:${episodeNumber}`.
  * Never throws: disabled config, network failures, non-2xx responses, and
  * timeouts return `{ resolved: false, complete: true }` cleanly so episode detail responses never crash.
+ * Each failure (and a complete-but-empty answer) is logged at `warn` with
+ * `{ malId, episodeNumber, mode, reason }` — never the secret or the payload —
+ * so a dead scraper tunnel is visible instead of silent.
  */
 import { env } from '@config/env'
+import { postProvider } from '@shared/http/provider-post'
+import type { ProviderPostFailureReason } from '@shared/http/provider-post-types'
+import { logger } from '@utils/logger-util'
 import {
   parseScrapedSources,
   parseScrapedSubtitles,
   type ScrapedSource,
   type ScrapedSubtitle,
-} from '../../schemas/provider-resolve'
+} from '@streaming/schemas/provider-resolve'
 
 export interface ResolveEpisodeRequest {
   malId: number
@@ -39,13 +45,20 @@ export interface ResolveEpisodeResult {
   subtitles: ScrapedSubtitle[]
 }
 
-const DEFAULT_RESOLVE_TIMEOUT_MS = 12_000
-
 const FAILED_RESOLVE: ResolveEpisodeResult = {
   resolved: false,
   complete: true,
   sources: [],
   subtitles: [],
+}
+
+type ResolveFailureReason = ProviderPostFailureReason | 'empty'
+
+const warnResolve = (
+  fields: { malId: number; episodeNumber: number; mode: string },
+  reason: ResolveFailureReason
+): void => {
+  logger.warn({ ...fields, reason }, 'Provider resolve failed')
 }
 
 const inFlight = new Map<string, Promise<ResolveEpisodeResult>>()
@@ -78,46 +91,44 @@ export const providerClient = {
     const existing = inFlight.get(key)
     if (existing) return existing
 
-    const url = `${baseUrl.replace(/\/$/, '')}/v1/resolve`
-    const headers: Record<string, string> = {
-      'Content-Type': 'application/json',
+    const logFields = {
+      malId: input.malId,
+      episodeNumber: input.episodeNumber,
+      mode,
     }
-    if (env.PROVIDER_SERVICE_SECRET) {
-      headers.Authorization = `Bearer ${env.PROVIDER_SERVICE_SECRET}`
-    }
-
     const requestPromise = (async (): Promise<ResolveEpisodeResult> => {
-      try {
-        const response = await fetch(url, {
-          method: 'POST',
-          headers,
-          body: JSON.stringify({
-            malId: input.malId,
-            episodeNumber: input.episodeNumber,
-            episodeId: input.episodeId,
-            forceRefresh: Boolean(input.forceRefresh),
-            mode,
-          }),
-          signal: AbortSignal.timeout(
-            env.PROVIDER_SERVICE_TIMEOUT_MS ?? DEFAULT_RESOLVE_TIMEOUT_MS
-          ),
-        })
-        if (!response.ok) return FAILED_RESOLVE
-        const payload = (await response.json()) as {
-          resolved?: unknown
-          complete?: unknown
-          sources?: unknown
-          subtitles?: unknown
-        }
-        return {
-          resolved: payload?.resolved === true,
-          complete: payload?.complete !== false,
-          sources: parseScrapedSources(payload?.sources),
-          subtitles: parseScrapedSubtitles(payload?.subtitles),
-        }
-      } catch {
+      const response = await postProvider<{
+        resolved?: unknown
+        complete?: unknown
+        sources?: unknown
+        subtitles?: unknown
+      } | null>('/v1/resolve', {
+        malId: input.malId,
+        episodeNumber: input.episodeNumber,
+        episodeId: input.episodeId,
+        forceRefresh: Boolean(input.forceRefresh),
+        mode,
+      })
+      if (response.status === 'not-found') {
+        warnResolve(logFields, 'http_404')
         return FAILED_RESOLVE
       }
+      if (response.status !== 'ok') {
+        if (response.status === 'failed')
+          warnResolve(logFields, response.reason)
+        return FAILED_RESOLVE
+      }
+      const payload = response.data
+      const result = {
+        resolved: payload?.resolved === true,
+        complete: payload?.complete !== false,
+        sources: parseScrapedSources(payload?.sources),
+        subtitles: parseScrapedSubtitles(payload?.subtitles),
+      }
+      if (result.complete && !result.sources.length) {
+        warnResolve(logFields, 'empty')
+      }
+      return result
     })().finally(() => {
       inFlight.delete(key)
     })

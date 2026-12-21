@@ -17,7 +17,7 @@ import {
 } from '@player/components/MangaDockBar/constants'
 import { ReaderSection } from '@player/components/PrefsPanel/ReaderSection'
 import type { ReadingDirection, ReadingMode } from '@player/engines/manga'
-import { SettingsOption } from '../pieces'
+import { SettingsOption } from '@player/components/SettingsAside/pieces'
 import type { MangaSettingsInput } from './manga-types'
 import { OptionGroup } from './OptionGroup'
 
@@ -63,6 +63,9 @@ export function ReadingView({ input }: Props) {
           <SettingsOption
             key={mode}
             label={MODE_LABELS[mode]}
+            hint={
+              mode === 'double' ? 'Single page on narrow screens' : undefined
+            }
             isChosen={mode === input.mode}
             onPick={() => input.onMode(mode)}
           />

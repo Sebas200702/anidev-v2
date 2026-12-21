@@ -4,7 +4,7 @@
  * @module domains/manga/__tests__/utils/manga-read-state
  */
 import { describe, expect, it, vi } from 'vitest'
-import { awaitChapters, resolveReadState } from '../../utils/manga-read-state'
+import { awaitChapters, resolveReadState } from '@manga/utils/manga-read-state'
 
 const chapters = [
   { id: 30, number: 3, pageCount: 9 },
@@ -40,6 +40,24 @@ describe('resolveReadState', () => {
     expect(
       resolveReadState({ malId: 7, chapters: [], pending: true }).kind
     ).toBe('unknown')
+  })
+
+  it('opens a catalog chapter while nothing has a source', () => {
+    const catalog = [
+      { id: 'n2', number: 2 },
+      { id: 'n1', number: 1 },
+      { id: 'n0.1', number: 0.1 },
+    ]
+    const base = { malId: 7, pending: true, catalog }
+    expect(resolveReadState({ ...base, chapters: [] })).toMatchObject({
+      kind: 'ready',
+      chapterId: 'n1',
+      href: '/manga/7/chapter/n1',
+      label: 'Start reading',
+    })
+    expect(
+      resolveReadState({ ...base, chapters, pending: false })
+    ).toMatchObject({ chapterId: 10 })
   })
 
   it('is empty when nothing is coming', () => {

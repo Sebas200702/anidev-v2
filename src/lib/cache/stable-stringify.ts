@@ -40,7 +40,7 @@ const canonicalize = (value: unknown): unknown => {
     const record = value as Record<string, unknown>
     return Object.fromEntries(
       Object.keys(record)
-        .sort(compareCodepoints)
+        .toSorted(compareCodepoints)
         .map((key) => [key, canonicalize(record[key])])
     )
   }

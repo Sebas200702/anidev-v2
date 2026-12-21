@@ -3,8 +3,8 @@
  *
  * @module domains/player/engines/episode/previews/refresh
  */
-import type { EpisodeContext } from '../context'
-import { patchSession } from '../session'
+import type { EpisodeContext } from '@player/engines/episode/context'
+import { patchSession } from '@player/engines/episode/session'
 import { isDataSaverOn, loadPreviewSource } from './load'
 
 /** Builds the callback that reloads the preview source after a source opened. */

@@ -28,7 +28,7 @@ vi.mock('@search/services/search-history', () => ({
   searchHistoryService: { list: listMock, clear: clearMock },
 }))
 
-const { GET, DELETE } = await import('../search-history')
+const { GET, DELETE, ALL } = await import('@/pages/api/search-history')
 
 const authed = { user: { id: 'user-1' } }
 
@@ -128,5 +128,20 @@ describe('DELETE /api/search-history', () => {
     expect(res.status).toBe(200)
     expect(clearMock).toHaveBeenCalledWith('user-1')
     expect(body.data.removed).toBe(3)
+  })
+})
+
+describe('other verbs', () => {
+  it('POST gets a JSON 405 with Allow', async () => {
+    const response = await (
+      ALL as unknown as (ctx: unknown) => Promise<Response>
+    )({
+      request: new Request('http://localhost:4321/api/search-history', {
+        method: 'POST',
+      }),
+    })
+    expect(response.status).toBe(405)
+    expect(response.headers.get('Allow')).toBe('GET, DELETE')
+    expect((await response.json()).code).toBe('METHOD_NOT_ALLOWED')
   })
 })

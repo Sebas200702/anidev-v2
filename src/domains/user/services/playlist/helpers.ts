@@ -12,7 +12,7 @@ import {
   groupAnimeByMusicId,
   groupArtistsByMusicId,
   groupStreamsByMusicId,
-} from '@music/services/music-list/helpers'
+} from '@music/services/music-list'
 import type { MusicCard } from '@music/types'
 
 /**

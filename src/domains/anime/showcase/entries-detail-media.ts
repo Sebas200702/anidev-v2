@@ -18,6 +18,7 @@ import {
   animeRelatedFixture,
 } from '@anime/fixtures'
 import type { ShowcaseEntry } from '@components/showcase'
+import { numberControl, textControl } from '@components/showcase/controls'
 import { loadFromDetailPage } from './loaders-details'
 import { mediaSchema } from './schemas'
 
@@ -32,12 +33,12 @@ export const detailMediaEntries: readonly ShowcaseEntry[] = [
     fixture: { full: animeFullFixture },
     load: loadFromDetailPage(({ full }) => ({ full })),
     controls: [
-      { name: 'full.episodes', label: 'Episodes', kind: 'number' },
-      { name: 'full.duration', label: 'Duration', kind: 'text' },
-      { name: 'full.airedFrom', label: 'Aired from (ISO)', kind: 'text' },
-      { name: 'full.airedTo', label: 'Aired to (ISO)', kind: 'text' },
-      { name: 'full.source', label: 'Source', kind: 'text' },
-      { name: 'full.rating', label: 'Rating', kind: 'text' },
+      numberControl('full.episodes', 'Episodes'),
+      textControl('full.duration', 'Duration'),
+      textControl('full.airedFrom', 'Aired from (ISO)'),
+      textControl('full.airedTo', 'Aired to (ISO)'),
+      textControl('full.source', 'Source'),
+      textControl('full.rating', 'Rating'),
     ],
     presets: [
       { label: 'airing', values: { 'full.airedTo': '', 'full.episodes': '0' } },

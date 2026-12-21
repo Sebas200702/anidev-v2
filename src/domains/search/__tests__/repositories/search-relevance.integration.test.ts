@@ -20,12 +20,12 @@ describe.skipIf(!enabled)(
   { timeout: 30_000 },
   () => {
     let pool: PgPool
-    let probes: typeof import('../fixtures/relevance-probes')
+    let probes: typeof import('@search/__tests__/fixtures/relevance-probes')
 
     beforeAll(async () => {
       await import('dotenv/config')
       const { Pool } = await import('pg')
-      probes = await import('../fixtures/relevance-probes')
+      probes = await import('@search/__tests__/fixtures/relevance-probes')
       pool = new Pool({ connectionString: process.env.DATABASE_URL })
       await probes.removeRelevanceProbes(pool)
       await probes.seedRelevanceProbes(pool)

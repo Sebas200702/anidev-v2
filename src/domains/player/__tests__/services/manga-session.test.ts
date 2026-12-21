@@ -6,25 +6,14 @@
 import { MangaReaderEngine } from '@player/engines/manga'
 import { FixtureMangaSource } from '@player/manga-sources'
 import { createMangaSession } from '@player/services/manga-session'
-import type { MangaItem } from '@player/types'
 import { describe, expect, it, vi } from 'vitest'
+import {
+  fixtureMangaItem,
+  memoryStorage,
+} from '@player/__tests__/helpers/manga-fixtures'
 
-const item = (chapterId = 'en-2', language = 'en'): MangaItem => ({
-  uid: 'u1',
-  resourceId: `manga:${chapterId}`,
-  kind: 'manga',
-  title: 'Frieren',
-  transition: { crossfadeSeconds: 0, autoAdvance: false },
-  payload: { sourceId: 'fixture', mangaId: '1', chapterId, language },
-})
-
-const memoryStorage = (): Storage => {
-  const map = new Map<string, string>()
-  return {
-    getItem: (key) => map.get(key) ?? null,
-    setItem: (key, value) => void map.set(key, value),
-  } as Storage
-}
+const item = (chapterId = 'en-2', language = 'en') =>
+  fixtureMangaItem('Frieren', chapterId, language)
 
 const setup = async (storage = memoryStorage()) => {
   const source = new FixtureMangaSource()
@@ -163,12 +152,38 @@ describe('manga session layout persistence', () => {
   })
 })
 
+describe('manga session layout per title', () => {
+  it('remembers the layout of each manga on its own', async () => {
+    const { session } = await setup()
+    session.controls.setReading({ mode: 'vertical', direction: 'ltr' })
+    expect(session.getTitleReading('1')).toEqual({
+      mode: 'vertical',
+      direction: 'ltr',
+    })
+    expect(session.getTitleReading('2')).toBeUndefined()
+  })
+
+  it('opens a title in the layout it remembers', async () => {
+    const source = new FixtureMangaSource()
+    const engine = new MangaReaderEngine({
+      source,
+      preloadImage: () => () => {},
+      readingFor: () => ({ mode: 'horizontal', direction: 'ltr' }),
+    })
+    await engine.load(item(), { signal: new AbortController().signal })
+    expect(engine.reading.state).toEqual({
+      mode: 'horizontal',
+      direction: 'ltr',
+    })
+  })
+})
+
 describe('manga session language persistence', () => {
   it('remembers the chosen language per manga', async () => {
     const { session } = await setup()
     await session.controls.switchLanguage('es')
     expect(session.getPreferredLanguage('1')).toBe('es')
-    expect(session.getPreferredLanguage('2')).toBeUndefined()
+    expect(session.getPreferredLanguage('2')).toBe('es-419')
   })
 
   it('survives a reload and opens the next chapter in that language', async () => {
@@ -186,7 +201,10 @@ describe('manga session language persistence', () => {
       preferredLanguage: again.getPreferredLanguage,
     })
     again.bind(engine)
-    await engine.load(item('en-3'), { signal: new AbortController().signal })
+    await engine.load(
+      { ...item('en-3'), origin: 'auto' },
+      { signal: new AbortController().signal }
+    )
     await vi.waitFor(() =>
       expect(again.store.getState().chapters).toHaveLength(3)
     )
@@ -216,7 +234,10 @@ describe('manga session language persistence', () => {
       preferredLanguage: again.getPreferredLanguage,
     })
     again.bind(engine)
-    await engine.load(item('en-9'), { signal: new AbortController().signal })
+    await engine.load(
+      { ...item('en-9'), origin: 'auto' },
+      { signal: new AbortController().signal }
+    )
     await vi.waitFor(() =>
       expect(again.store.getState().languageNotice).toBe(
         'Chapter 9 is not available in ES.'

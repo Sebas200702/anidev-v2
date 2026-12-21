@@ -9,30 +9,11 @@
  * route mocks, so the spec never depends on a music provider.
  */
 import { expect, type Page, test } from '@playwright/test'
+import { silentWav } from '../fixtures/episode-media'
 
 const THEMES = '/showcase?component=anime-music'
 const MINI = '[data-mini-player]'
 const DRAWER = '[data-queue-drawer]'
-
-/** Short 8-bit mono silence, enough for a stable `<audio>`. */
-const silentWav = () => {
-  const rate = 4000
-  const data = Buffer.alloc(rate * 60, 128)
-  const header = Buffer.alloc(44)
-  header.write('RIFF', 0)
-  header.writeUInt32LE(36 + data.length, 4)
-  header.write('WAVEfmt ', 8)
-  header.writeUInt32LE(16, 16)
-  header.writeUInt16LE(1, 20)
-  header.writeUInt16LE(1, 22)
-  header.writeUInt32LE(rate, 24)
-  header.writeUInt32LE(rate, 28)
-  header.writeUInt16LE(1, 32)
-  header.writeUInt16LE(8, 34)
-  header.write('data', 36)
-  header.writeUInt32LE(data.length, 40)
-  return Buffer.concat([header, data])
-}
 
 /** Track ids of the visible theme buttons, without duplicates. */
 const listTrackIds = (page: Page) =>
@@ -114,7 +95,9 @@ test.describe('player queue', () => {
     await page.goto(THEMES)
     const trackIds = await listTrackIds(page)
     const [first, second, third] = trackIds
-    test.skip(third === undefined, 'needs three themes in the seeded anime')
+    test
+      .info()
+      .skip(third === undefined, 'needs three themes in the seeded anime')
 
     // A plain click plays the song and opens its page with the docked player.
     await themeButton(page, first).click()

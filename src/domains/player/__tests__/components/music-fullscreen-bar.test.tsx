@@ -38,4 +38,14 @@ describe('MusicFullscreenBarView', () => {
   it('shows the slider at zero while muted', () => {
     expect(bar({ isMuted: true, volume: 0.4 })).toContain('value="0"')
   })
+
+  it('renders touch actions in a top strip that fades with the bar', () => {
+    const html = bar({
+      touchActions: <button type="button">Switch to video</button>,
+      isHidden: true,
+    })
+    expect(html).toContain('data-music-touch-actions')
+    expect(html).toContain('Switch to video')
+    expect(bar()).not.toContain('data-music-touch-actions')
+  })
 })

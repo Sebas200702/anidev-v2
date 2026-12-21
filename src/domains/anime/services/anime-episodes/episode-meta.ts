@@ -11,13 +11,8 @@ import { mapAnimeEpisodeDetail } from '@anime/mappers/anime-episode'
 import { animeEpisodesCache } from '@anime/cache/anime-episodes'
 import { animeEpisodesRepository } from '@anime/repositories/anime-episodes'
 import type { AnimeEpisodeDetail } from '@anime/types'
-import { cacheGet, cacheSet, withStaleCache } from '@lib/cache'
 import type { StaleResult } from '@lib/cache/cache-store-types'
-import { CacheTtl } from '@lib/cache/config'
-import { assertAnimeExists } from './helpers'
-
-const setStale = <T>(key: string, value: T) =>
-  cacheSet(key, value, { ttlSeconds: CacheTtl.Stale })
+import { assertAnimeExists } from '@anime/utils/anime-known'
 
 /**
  * @param malId - Parent anime MAL ID
@@ -29,22 +24,10 @@ export const loadEpisodeMeta = (
   malId: number,
   number: number
 ): Promise<StaleResult<AnimeEpisodeDetail>> => {
-  const key = animeEpisodesCache.episodeKey(malId, number)
-  return withStaleCache({
-    key,
-    staleKey: `${key}:stale`,
-    getCache: () => animeEpisodesCache.getEpisode(malId, number),
-    getStaleCache: (staleKey) => cacheGet<AnimeEpisodeDetail>(staleKey),
-    setCache: (_, value) => animeEpisodesCache.setEpisode(malId, number, value),
-    setStaleCache: setStale,
-    compute: async () => {
-      await assertAnimeExists(malId)
-      const row = await animeEpisodesRepository.getEpisodeByNumber(
-        malId,
-        number
-      )
-      if (row) return mapAnimeEpisodeDetail(row)
-      throw episodeNotFound(malId, number)
-    },
+  return animeEpisodesCache.episode.wrapStale(malId, number, async () => {
+    await assertAnimeExists(malId)
+    const row = await animeEpisodesRepository.getEpisodeByNumber(malId, number)
+    if (row) return mapAnimeEpisodeDetail(row)
+    throw episodeNotFound(malId, number)
   })
 }

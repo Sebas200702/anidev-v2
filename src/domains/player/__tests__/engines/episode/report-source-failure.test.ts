@@ -31,6 +31,18 @@ describe('parseSignedSourceRef', () => {
     ).toEqual(ref)
   })
 
+  it('marks the edge-warm mp4 URL as the full variant', () => {
+    expect(
+      parseSignedSourceRef(`/api/stream/9.sun.sub/1700086400/${HMAC}/full`)
+    ).toEqual({ ...ref, variant: 'full' })
+  })
+
+  it('keeps proxied sub-requests on the manifest signature', () => {
+    expect(
+      parseSignedSourceRef(`/api/stream/9.sun.sub/1700086400/${HMAC}/seg/full`)
+    ).toEqual(ref)
+  })
+
   it('returns null for non-signed URLs', () => {
     expect(parseSignedSourceRef('https://x.test/video.m3u8')).toBeNull()
     expect(

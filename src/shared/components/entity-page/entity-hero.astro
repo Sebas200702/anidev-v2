@@ -14,6 +14,9 @@
  * exists) the entity's own `imageUrl` is enlarged, cropped to the top and
  * softened as the banner; with neither, the banner is a brand-tinted gradient
  * with a faint diagonal hatch. Logos stay on their plate (no banner art).
+ * The hero image is the LCP: eager with `fetchpriority="high"`. A component
+ * cannot fill the layout's `head` slot, so there is no `<link rel="preload">`;
+ * the eager high-priority `<img>` is discovered by the HTML preload scanner.
  *
  * @example
  * ```astro
@@ -24,7 +27,7 @@
  * ```
  */
 import Picture from '@components/picture/picture.astro'
-import { toLqipUrl, toMediaSrcSet } from '@utils/media-variant'
+import { toLqipUrl } from '@utils/media-variant'
 import {
   ENTITY_IMAGE_SHAPES,
   ENTITY_IMAGE_SIZES,
@@ -36,12 +39,14 @@ import type { EntityHeroProps as Props } from './types'
 
 const {
   title,
+  titleEnglish,
+  titleJapanese,
   kicker,
   subtitle,
   subtitleLang,
   imageUrl,
   smallImageUrl,
-  imageAlt = '',
+  imageAlt = title,
   imageShape = 'poster',
   backdropUrl,
   stat,
@@ -49,32 +54,23 @@ const {
 const shape = ENTITY_IMAGE_SHAPES[imageShape]
 const isBackdropArt = !backdropUrl && !!imageUrl && imageShape !== 'logo'
 const bannerUrl = backdropUrl ?? (isBackdropArt ? imageUrl : undefined)
+const isJapaneseSubtitle = subtitleLang === 'ja' && Boolean(titleJapanese)
 ---
 
-{
-  imageUrl && (
-    <link
-      rel="preload"
-      as="image"
-      href={imageUrl}
-      imagesrcset={toMediaSrcSet(imageUrl, ENTITY_IMAGE_WIDTHS)}
-      imagesizes={ENTITY_IMAGE_SIZES}
-      fetchpriority="high"
-    />
-  )
-}
 <header class="relative">
-  <EntityHeroBanner bannerUrl={bannerUrl} isBackdropArt={isBackdropArt} />
+  <EntityHeroBanner bannerUrl={bannerUrl} isBackdropArt={isBackdropArt} isTintSource={!imageUrl} />
   <div
     class="page-gutter relative -mt-10 flex flex-col gap-6 md:-mt-40 md:flex-row md:items-end"
   >
     {
       imageUrl ? (
+        <div class="contents" data-tint-art>
         <Picture
           imageUrl={imageUrl}
           smallImageUrl={toLqipUrl(smallImageUrl ?? imageUrl)}
           sizes={ENTITY_IMAGE_SIZES}
           widths={ENTITY_IMAGE_WIDTHS}
+          loading="eager"
           fetchPriority="high"
           imageStyles={shape.styles}
           aspectRatio={shape.ratio}
@@ -83,6 +79,7 @@ const bannerUrl = backdropUrl ?? (isBackdropArt ? imageUrl : undefined)
           fit={shape.fit}
           alt={imageAlt}
         />
+        </div>
       ) : (
         <div
           aria-hidden="true"
@@ -94,13 +91,19 @@ const bannerUrl = backdropUrl ?? (isBackdropArt ? imageUrl : undefined)
     <div class="flex min-w-0 flex-1 flex-col gap-3">
       {kicker && <p class="kicker">{kicker}</p>}
       <h1
-        class="font-heading text-on-surface text-3xl leading-[1.05] font-bold text-balance uppercase md:text-5xl xl:text-[56px]"
+        data-title-en={titleEnglish || undefined}
+        data-title-ja={titleJapanese || undefined}
+        class="font-heading text-on-surface text-3xl leading-[1.05] font-bold text-balance uppercase md:text-5xl xl:text-56"
       >
         {title}
       </h1>
       {
         subtitle && (
-          <p lang={subtitleLang} class="text-on-surface-muted text-base md:text-lg">
+          <p
+            lang={subtitleLang}
+            data-title-ja-subtitle={isJapaneseSubtitle ? '' : undefined}
+            class="text-on-surface-muted text-base md:text-lg"
+          >
             {subtitle}
           </p>
         )

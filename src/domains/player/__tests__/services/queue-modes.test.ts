@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { makeItem, queueOf, run } from '../helpers/queue'
+import { makeItem, queueOf, run } from '@player/__tests__/helpers/queue'
 
 describe('queue modes', () => {
   it('shuffle keeps the current item at the head and is reproducible', () => {

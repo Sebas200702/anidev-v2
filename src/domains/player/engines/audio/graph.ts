@@ -1,22 +1,21 @@
 /**
- * Single `AudioContext` path of the music engine.
+ * Audio path of the music engine, on the context of the shared chain.
  *
  * @module domains/player/engines/audio/graph
  * @remarks
  * Per element: source, channel gain (the 150 ms micro crossfade between
  * audio and video), analyser (loudness measuring, before any gain). All
  * channels meet in the normalisation gain, then the master gain (volume and
- * crossfade between tracks), then the destination. The context is created
+ * crossfade between tracks), then the music input of the shared chain, which
+ * owns the context, the equalizer and the output. The context is created
  * lazily and only from `connect`, which the engine calls on `play()` (after a
  * user gesture). Once an element is routed through `createMediaElementSource`
  * its volume is left at 1: the proxy is same-origin, so no CORS issue
  * silences the output.
  */
 
-/** Creates the context; injected in tests. */
-export type ContextFactory = () => AudioContext
-
-const defaultContext: ContextFactory = () => new AudioContext()
+import type { AudioChain } from '@player/engines/audio-chain/types'
+import { sharedAudioChain } from '@player/engines/audio-chain/shared-chain'
 
 const ANALYSER_SIZE = 2048
 
@@ -57,9 +56,9 @@ const ramp = (
   node.gain.linearRampToValueAtTime(value, currentTime + seconds)
 }
 
-/** Creates a graph that builds its context on first `connect`. */
+/** Creates a graph that joins the chain's context on first `connect`. */
 export const createAudioGraph = (
-  createContext: ContextFactory = defaultContext
+  chain: AudioChain = sharedAudioChain
 ): AudioGraph => {
   let context: AudioContext | undefined
   let master: GainNode | undefined
@@ -68,12 +67,12 @@ export const createAudioGraph = (
   const channels = new Map<HTMLMediaElement, Channel>()
 
   const build = (): AudioContext => {
-    context = createContext()
+    context = chain.getContext()
     master = context.createGain()
     master.gain.value = pendingGain
     normalizer = context.createGain()
     normalizer.connect(master)
-    master.connect(context.destination)
+    master.connect(chain.input('music'))
     return context
   }
 
@@ -123,7 +122,7 @@ export const createAudioGraph = (
       return block
     },
     close() {
-      void context?.close()
+      master?.disconnect()
       context = undefined
       master = undefined
       normalizer = undefined

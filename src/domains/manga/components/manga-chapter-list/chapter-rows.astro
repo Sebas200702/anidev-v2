@@ -27,7 +27,8 @@ import { formatChapterDate } from './format'
 interface Props {
   malId: number
   chapters: {
-    id: number
+    /** Stored id, or `n12` for a chapter known only from the catalog. */
+    id: number | string
     number: number
     title: string | null
     pageCount: number | null
@@ -41,6 +42,7 @@ interface Props {
 }
 
 const { malId, chapters, queue } = Astro.props as Props
+import Picture from '@components/picture/picture.astro'
 ---
 
 <ol data-manga-chapter-rows class="mt-4 flex flex-col gap-2">
@@ -54,14 +56,12 @@ const { malId, chapters, queue } = Astro.props as Props
           class={CHAPTER_ROW_CLASS}
         >
           {chapter.thumbnailUrl ? (
-            <img
-              src={chapter.thumbnailUrl}
+            <Picture
+              imageUrl={chapter.thumbnailUrl}
               alt=""
-              loading="lazy"
-              decoding="async"
-              width="28"
-              height="40"
-              class={CHAPTER_THUMB_CLASS}
+              width={28}
+              height={40}
+              imageStyles={CHAPTER_THUMB_CLASS}
             />
           ) : null}
           <span class={CHAPTER_NUMBER_CLASS}>Ch. {chapter.number}</span>

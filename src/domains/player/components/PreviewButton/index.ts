@@ -3,7 +3,7 @@
  *
  * @module domains/player/components/PreviewButton
  */
-export { PreviewButton } from './PreviewButton'
-export type { PreviewButtonProps } from './PreviewButton'
+export { default as PreviewButton } from './preview-button.astro'
+export { initPreviewButtons } from './script'
 export { PreviewRing } from './PreviewRing'
 export type { PreviewRingProps } from './PreviewRing'

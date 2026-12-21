@@ -7,7 +7,7 @@
  * as a hashed semi-join on a whole-table browse and as a lookup on a short
  * list of name hits. Every value is a bound parameter.
  */
-import { alias, safeAnimeSql } from '@people/repositories/shared/sql'
+import { alias, safeAnimeSql } from '@people/repositories/shared'
 import type { CharacterSearchFilters } from '@people/types'
 import { sql, type SQL } from 'drizzle-orm'
 

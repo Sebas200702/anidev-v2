@@ -4,7 +4,7 @@
  * @module domains/anime/mappers/anime-staff/mapper
  */
 import type { AnimeStaff } from '@anime/types'
-import { config } from '@/config'
+import { config } from '@config'
 import { splitRoles } from '@utils/split-roles'
 import { buildMediaUrl } from '@media/mappers/media-url'
 import { buildPersonHref } from '@people/utils/people-href'

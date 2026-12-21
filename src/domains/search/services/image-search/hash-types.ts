@@ -9,7 +9,7 @@ import type { QueryHashes, computeQueryHashes } from '@lib/image-hash'
 import type { animeFranchiseRepository } from '@search/repositories/anime-franchise'
 import type { imageHashRepository } from '@search/repositories/image-hash'
 import type { learnedImageHashRepository } from '@search/repositories/learned-image-hash'
-import type { AnimeSearchCard } from '@search/services/catalog-search/types'
+import type { AnimeSearchCard } from '@search/types'
 
 /** Injectable collaborators of the hash step. */
 export type HashDeps = {

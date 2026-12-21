@@ -1,22 +1,23 @@
 ---
 /**
- * Picture — LQIP blur-up image with explicit intrinsics.
+ * Picture — image with a hatch placeholder plate and explicit intrinsics.
  *
  * @module shared/components/picture
  * @remarks
- * Renders the small variant blurred underneath and hides it once the full
- * image loads (one delegated listener in `./script`, no island, no inline
- * handler per image). Under both sits the entity's hatch
- * placeholder plate (derived from `/media` URLs, small tier when `width` is
- * under 80px, or `placeholder`): it wipes
- * in while nothing has loaded, hides once the image loads (so transparent art
- * never shows it) and stays when the image fails. Settled layers leave the
- * render tree (`visibility: hidden`), so a loaded image paints once. Pass
- * `aspectRatio` or explicit `width`/`height` so the layout never shifts.
- * With `sizes`, a `/media` image also gets a `srcset` of resized copies so
- * the browser downloads only the pixels its slot draws. The blur layer stays
- * eager (a 16px copy is ~100 bytes), so an image scrolled into view faster
- * than its lazy full copy arrives still shows its blurred colours.
+ * Under the image sits the entity's hatch placeholder plate (`--plate`,
+ * derived from `/media` URLs, small tier when `width` is under 80px, or
+ * `placeholder`): it wipes in while nothing has loaded, hides once the image
+ * loads (one delegated listener in `./script`, no island, no inline handler
+ * per image; so transparent art never shows it) and stays when the image
+ * fails. There is no second blurred `<img>`: it cost an extra `/media`
+ * request and DOM node per image. `smallImageUrl` is still accepted so
+ * callers keep one signature, but it is not rendered. Pass `aspectRatio` or
+ * explicit `width`/`height` so the layout never shifts. With `sizes`, a
+ * `/media` image also gets a `srcset` of resized copies so the browser
+ * downloads only the pixels its slot draws.
+ * `optimize={false}` renders `imageUrl` as is (external or static art), and
+ * scripts that swap the image use `setPictureSource` from `./client`. The
+ * React counterpart is `./Picture`; both follow {@link resolvePicture}.
  *
  * @example
  * ```astro
@@ -26,89 +27,39 @@
  *
  * @see {@link PictureProps}
  */
-import { isSafeAspectRatio } from '@utils/css-safe'
-import {
-  getMediaPlaceholderSlotTier,
-  getMediaPlaceholderUrl,
-  isMediaPlaceholderUrl,
-} from '@utils/media-placeholder'
-import { toMediaSrcSet } from '@utils/media-variant'
 import { HIDE_ON_ERROR_ATTRIBUTE, PICTURE_ATTRIBUTE } from './script'
+import { resolvePicture } from './model'
 import type { PictureProps as Props } from './types'
 
-const {
-  imageStyles,
-  alt,
-  isBanner,
-  imageUrl,
-  smallImageUrl,
-  width,
-  height,
-  aspectRatio,
-  sizing = 'fill',
-  fit = 'object-cover object-center',
-  loading,
-  fetchPriority,
-  placeholder,
-  sizes,
-  widths,
-  hideOnError = false,
-} = Astro.props as Props
-
-const hasPlaceholder = smallImageUrl && smallImageUrl !== imageUrl
-const plateUrl =
-  typeof placeholder === 'string'
-    ? isMediaPlaceholderUrl(placeholder) ? placeholder : undefined
-    : placeholder === false
-      ? undefined
-      : getMediaPlaceholderUrl(imageUrl, getMediaPlaceholderSlotTier(width))
-const styles = [
-  aspectRatio && isSafeAspectRatio(aspectRatio) && `aspect-ratio: ${aspectRatio}`,
-  plateUrl && `--plate: url('${plateUrl}')`,
-].filter(Boolean)
-
-const imageWidth = width ?? (isBanner ? 1920 : undefined)
-const imageLoading = loading ?? (isBanner ? 'eager' : 'lazy')
-const srcset = sizes ? toMediaSrcSet(imageUrl, widths) : undefined
-const imageHeight = height ?? (isBanner ? 1080 : undefined)
+const props = Astro.props as Props
+const view = resolvePicture(props, Astro.locals.themeMode)
+const Wrapper = view.lightSrcset ? 'picture' : Fragment
+const wrapperProps = view.lightSrcset ? { class: 'contents' } : {}
 ---
 
 <figure
-  class:list={[imageStyles, 'relative overflow-hidden', plateUrl && 'media-plate']}
-  style={styles.length > 0 ? styles.join('; ') : undefined}
-  {...(hideOnError ? { [HIDE_ON_ERROR_ATTRIBUTE]: '' } : {})}
+  class={view.figureClass}
+  style={view.figureStyle}
+  {...(view.hideOnError ? { [HIDE_ON_ERROR_ATTRIBUTE]: '' } : {})}
 >
-  {
-    hasPlaceholder && (
-      <img
-        class:list={[
-          'js-placeholder pointer-events-none absolute inset-0 h-full w-full blur-lg filter',
-          fit,
-        ]}
-        src={smallImageUrl}
-        alt=""
-        aria-hidden="true"
-        decoding="async"
-        fetchpriority="low"
-        loading="eager"
-      />
-    )
-  }
-  <img
-    class:list={[
-      sizing === 'fill' ? ['relative h-full w-full', fit] : 'block h-auto w-full',
-    ]}
-    src={imageUrl}
-    srcset={srcset}
-    sizes={srcset ? sizes : undefined}
-    alt={alt}
-    width={imageWidth}
-    height={imageHeight}
-    loading={imageLoading}
-    fetchpriority={fetchPriority ?? (isBanner ? 'high' : 'low')}
-    decoding="async"
-    {...{ [PICTURE_ATTRIBUTE]: '' }}
-  />
+  <Wrapper {...wrapperProps}>
+    {view.lightSrcset && <source media="(prefers-color-scheme: light)" srcset={view.lightSrcset} sizes={view.sizes} />}
+    <img
+      class={view.imgClass}
+      src={view.src}
+      srcset={view.srcset}
+      sizes={view.sizes}
+      alt={props.alt}
+      width={view.width}
+      height={view.height}
+      loading={view.loading}
+      fetchpriority={view.fetchPriority}
+      referrerpolicy={view.referrerPolicy}
+      decoding="async"
+      {...{ [PICTURE_ATTRIBUTE]: '' }}
+      {...view.attrs}
+    />
+  </Wrapper>
 </figure>
 
 <script>

@@ -23,20 +23,27 @@ export const loadEpisode = async (
   const { video } = ctx
   ctx.sceneHook?.stop()
   ctx.recorder?.flush(video.currentTime, video.duration)
+  // The new episode's first events (position 0, resume seek) must not reach
+  // the previous episode's recorder.
+  ctx.recorder = undefined
   ctx.controller.abort()
-  ctx.controller = new AbortController()
-  signal.addEventListener('abort', () => ctx.controller.abort(), {
+  const controller = new AbortController()
+  ctx.controller = controller
+  signal.addEventListener('abort', () => controller.abort(), {
     once: true,
   })
   resetSession()
   ctx.item = item
+  ctx.isTitleOpen = false
+  ctx.titleServer = undefined
   ctx.option = undefined
   ctx.playing = undefined
   ctx.isLoading = true
   try {
     await openPlayback(ctx, item, startAt ?? 0, deps)
   } finally {
-    ctx.isLoading = false
+    // A superseded load must not clear the flag of the one that replaced it.
+    if (ctx.controller === controller) ctx.isLoading = false
   }
   emit({ type: 'ready' })
   void loadChapters(

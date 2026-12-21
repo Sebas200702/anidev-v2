@@ -22,11 +22,11 @@ import { restoreHistory, setRepeat, setShuffle } from './modes'
 const reduce = (state: QueueState, command: PlayerCommand): QueueState => {
   switch (command.type) {
     case 'enqueue':
-      return enqueue(state, command.item)
+      return enqueue(state, command.item, command.allowRepeats)
     case 'enqueueMany':
-      return enqueueMany(state, command.items)
+      return enqueueMany(state, command.items, command.allowRepeats)
     case 'playNext':
-      return playNext(state, command.item)
+      return playNext(state, command.item, command.allowRepeats)
     case 'playNow':
       return playNow(state, command.item)
     case 'remove':
@@ -36,7 +36,7 @@ const reduce = (state: QueueState, command: PlayerCommand): QueueState => {
     case 'clear':
       return clear(state)
     case 'next':
-      return next(state, command.reason)
+      return next(state, command.reason, command.wrap)
     case 'previous':
       return previous(state, command.positionSeconds)
     case 'jumpTo':

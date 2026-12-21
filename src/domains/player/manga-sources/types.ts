@@ -40,6 +40,13 @@ export interface MangaSource {
   listLanguages(mangaId: string): Promise<string[]>
   /** Chapters of one language, ordered by number. */
   listChapters(mangaId: string, language: string): Promise<MangaChapterInfo[]>
-  /** Resolves the pages of a chapter now; `[]` when nothing is readable. */
-  getPages(ref: ChapterRef): Promise<MangaPage[]>
+  /**
+   * Resolves the pages of a chapter now; `[]` when nothing is readable. An
+   * aborted `signal` cancels the request (the result is then dropped).
+   */
+  getPages(ref: ChapterRef, signal?: AbortSignal): Promise<MangaPage[]>
+  /**
+   * Stored chapter behind a numbered one (`n12`), once its pages were loaded.
+   */
+  getStoredRef?(ref: ChapterRef): ChapterRef | undefined
 }

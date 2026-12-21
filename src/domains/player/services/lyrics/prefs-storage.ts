@@ -8,9 +8,13 @@
  * start on `line` again.
  */
 import { isLayerId, sortLayers } from '@player/utils/lyric-timing'
-import { DEFAULT_LAYERS, LYRICS_PREFS_KEY } from './constants'
-import { DEFAULT_LYRICS_STYLE, normalizeLyricsStyle } from './style'
-import type { LyricsStyle } from './style'
+import { lyricsLayerTags } from '@player/services/language-setting'
+import { LYRICS_PREFS_KEY } from './constants'
+import {
+  DEFAULT_LYRICS_STYLE,
+  normalizeLyricsStyle,
+  type LyricsStyle,
+} from './style'
 
 /** Storage the preferences are kept in. */
 export type PrefsStorage = Pick<Storage, 'getItem' | 'setItem'> &
@@ -35,7 +39,7 @@ export const readPrefs = (storage?: PrefsStorage): StoredPrefs => {
       ? sortLayers(parsed.layers.filter(isLayerId))
       : []
     return {
-      layers: layers.length > 0 ? layers : [...DEFAULT_LAYERS],
+      layers: layers.length > 0 ? layers : lyricsLayerTags(),
       isVisible: parsed?.isVisible !== false,
       sync:
         parsed?.version === PREFS_VERSION && parsed?.sync === 'auto'
@@ -45,7 +49,7 @@ export const readPrefs = (storage?: PrefsStorage): StoredPrefs => {
     }
   } catch {
     return {
-      layers: [...DEFAULT_LAYERS],
+      layers: lyricsLayerTags(),
       isVisible: true,
       sync: 'line',
       style: DEFAULT_LYRICS_STYLE,

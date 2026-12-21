@@ -6,12 +6,8 @@
 import { ANIME_BACKDROP_CANDIDATE_LIMIT } from '@anime/constants'
 import { animeBackdropService } from '@anime/services/anime-backdrop'
 import { animeRelatedService } from '@anime/services/anime-related'
-import { CacheTtl } from '@lib/cache/config'
 import type { StaleResult } from '@lib/cache/cache-store-types'
-import {
-  artistDetailCacheKey,
-  withArtistDetailCache,
-} from '@music/cache/artist-detail'
+import { artistAnimeCache, artistDetailCache } from '@music/cache/artist-detail'
 import { artistNotFound } from '@music/errors'
 import { mapArtistDetail } from '@music/mappers/artist-detail'
 import { artistAnimeRepository } from '@music/repositories/artist-anime'
@@ -19,7 +15,6 @@ import { artistDetailRepository } from '@music/repositories/artist-detail'
 import { musicListService } from '@music/services/music-list'
 import type { ArtistDetail, MusicCard } from '@music/types'
 import type { ArtistAnimePage, ArtistPageRequest } from './types'
-import { CACHE_VERSIONS } from '@lib/cache/versions'
 
 /** Songs are listed from the most popular anime down. */
 const SONGS_SORT = 'popularity'
@@ -52,11 +47,7 @@ export const artistDetailService = {
    * @throws {InfraError} On database failure with no cached copy
    */
   getDetail(id: number): Promise<StaleResult<ArtistDetail>> {
-    return withArtistDetailCache(
-      artistDetailCacheKey(`detail:v${CACHE_VERSIONS.artistDetail}`, id),
-      CacheTtl.Medium,
-      () => loadDetail(id)
-    )
+    return artistDetailCache.wrapStale(id, () => loadDetail(id))
   },
 
   /**
@@ -90,16 +81,12 @@ export const artistDetailService = {
     id: number,
     page: ArtistPageRequest
   ): Promise<StaleResult<ArtistAnimePage>> {
-    return withArtistDetailCache(
-      artistDetailCacheKey('anime', { id, ...page }),
-      CacheTtl.Medium,
-      async () => {
-        const [ids, total] = await Promise.all([
-          artistAnimeRepository.findAnimeIds(id, page),
-          artistAnimeRepository.count(id),
-        ])
-        return { list: await animeRelatedService.getRelatedCards(ids), total }
-      }
-    )
+    return artistAnimeCache.wrapStale({ id, ...page }, async () => {
+      const [ids, total] = await Promise.all([
+        artistAnimeRepository.findAnimeIds(id, page),
+        artistAnimeRepository.count(id),
+      ])
+      return { list: await animeRelatedService.getRelatedCards(ids), total }
+    })
   },
 }

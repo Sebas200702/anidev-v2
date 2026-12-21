@@ -3,7 +3,7 @@
  *
  * @module domains/player/components/MediaShell
  */
-export { MediaShell } from './MediaShell'
+export { GuardedMediaShell as MediaShell } from './GuardedMediaShell'
 export {
   computeLayerBox,
   configureLayer,

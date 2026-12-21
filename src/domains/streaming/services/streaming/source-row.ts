@@ -17,13 +17,13 @@
  */
 import { InfraError } from '@shared/errors/app-error'
 import { ErrorCodes } from '@shared/errors/codes'
-import { episodeCoordinatesRepository } from '../../repositories/episode-coordinates'
+import { episodeCoordinatesRepository } from '@streaming/repositories/episode-coordinates'
 import {
   type EpisodeSourceRow,
   episodeSourceRepository,
-} from '../../repositories/episode-source'
-import { parseSourceRef } from '../../source-ref'
-import { sourceRefresher } from '../source-refresh'
+} from '@streaming/repositories/episode-source'
+import { parseSourceRef } from '@streaming/source-ref'
+import { sourceRefresher } from '@streaming/services/source-refresh'
 
 /**
  * Resolves the episode again when a ref's cached playback is gone (TTL, a

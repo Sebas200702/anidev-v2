@@ -15,14 +15,14 @@ import {
 import {
   mangaCardFixture,
   mangaDetailsFixture,
-} from '../../../../domains/manga/__tests__/fixtures/manga-response-fixtures'
+} from '@manga/__tests__/fixtures/manga-response-fixtures'
 import {
   musicCardFixture,
   musicDetailsFixture,
-} from '../../../../domains/music/__tests__/fixtures/music-response-fixtures'
+} from '@music/__tests__/fixtures/music-response-fixtures'
 import { mangaHeroFixture } from '@manga/showcase/fixtures'
 import { searchAllGroupsFixture } from '@search/fixtures'
-import type { CacheVersionName } from '../../versions'
+import type { CacheVersionName } from '@lib/cache/versions'
 
 /** Payload per versioned cache that has a committed fixture. */
 export const GUARDED_PAYLOADS: Partial<Record<CacheVersionName, unknown>> = {
@@ -43,10 +43,16 @@ export const GUARDED_PAYLOADS: Partial<Record<CacheVersionName, unknown>> = {
 
 /** Versioned caches with no fixture yet: bump them by hand on any change. */
 export const UNGUARDED: readonly CacheVersionName[] = [
+  'profileGallery',
+  'userAppearance',
+  'queueNext',
+  'queueSimilar',
+  'animeCarousel',
   'animeSourceManga',
   'musicByAnime',
   'musicArtistSearch',
   'mangaRelated',
+  'mangaPageList',
   'producerStudioPage',
   'producerMagazinePage',
   'richTextLinks',
@@ -54,6 +60,8 @@ export const UNGUARDED: readonly CacheVersionName[] = [
   'searchPreview',
   'homeTrending',
   'searchFacetCounts',
+  'searchPopularGenres',
+  'catalogStats',
   'searchProducers',
   'characterSearch',
   'characterBrowseCount',
@@ -65,4 +73,6 @@ export const UNGUARDED: readonly CacheVersionName[] = [
   'personDecadeAnime',
   'personPositionCredits',
   'artistDetail',
+  'episodePlayback',
+  'guestUpload',
 ]

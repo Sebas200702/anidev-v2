@@ -21,7 +21,8 @@ export interface LanguageSwitch {
 export const resolveLanguageSwitch = async (
   source: MangaSource,
   from: ChapterRef,
-  language: string
+  language: string,
+  signal?: AbortSignal
 ): Promise<LanguageSwitch | null> => {
   const listed = await source.listChapters(from.mangaId, from.language)
   const current = listed.find((chapter) => chapter.chapterId === from.chapterId)
@@ -32,6 +33,6 @@ export const resolveLanguageSwitch = async (
   )
   if (!match) return null
   const ref = { mangaId: from.mangaId, chapterId: match.chapterId, language }
-  const pages = await source.getPages(ref)
+  const pages = await source.getPages(ref, signal)
   return pages.length > 0 ? { ref, pages } : null
 }

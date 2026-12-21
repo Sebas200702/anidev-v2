@@ -7,8 +7,8 @@ import {
   IconBrandAmazon,
   IconBrandApple,
   IconBrandSpotify,
+  type TablerIcon,
 } from '@tabler/icons-react'
-import type { TablerIcon } from '@tabler/icons-react'
 
 /** Icon and accessible name per supported store provider. */
 export const THEME_STORES: Record<string, { icon: TablerIcon; name: string }> =

@@ -1,0 +1,108 @@
+---
+/**
+ * ImagePicker — characters or backgrounds grouped by anime, plus an upload.
+ *
+ * @module domains/user/components/onboarding-profile/image-picker
+ * @remarks
+ * Takes the place of the preview (the whole screen on phones). It is not
+ * modal: from `lg` the form beside it stays usable. The choice is a draft
+ * until Save; Cancel and Escape drop it. The gallery options are not in the
+ * HTML: `picker.ts` fetches `/api/profile-gallery` on first open and renders
+ * them into `[data-picker-list]` (see `picker-gallery.ts`).
+ */
+import { Icon } from '@components/icon'
+import { IconAlertTriangle, IconUpload } from '@components/icon/icons'
+import type { ProfileImageKind } from '@user/utils/profile-image'
+import { PANEL_LEFT, PICKER_COPY, UPLOAD_TYPES } from './constants'
+import PickerOption from './picker-option.astro'
+
+interface Props {
+  kind: ProfileImageKind
+  canUpload: boolean
+}
+
+const { kind, canUpload } = Astro.props
+const copy = PICKER_COPY[kind]
+const titleId = `picker-${kind}-title`
+const isAvatar = kind === 'avatar'
+const GRID = isAvatar
+  ? 'grid grid-cols-3 gap-x-2.5 gap-y-6 md:grid-cols-5 md:gap-x-4'
+  : 'grid grid-cols-2 gap-3.5'
+const HEADING = 'font-heading mb-3.5 text-base leading-snug font-semibold'
+import Picture from '@components/picture/picture.astro'
+---
+
+<div
+  hidden
+  role="dialog"
+  aria-labelledby={titleId}
+  data-image-picker={kind}
+  class:list={[
+    'bg-surface lg:border-border animate-view-forward fixed inset-0 z-40 grid grid-rows-[auto_minmax(0,1fr)_auto] motion-reduce:animate-none lg:border-l [[hidden]]:hidden',
+    PANEL_LEFT,
+  ]}
+>
+  <div class="flex flex-wrap items-center gap-x-4 gap-y-3.5 px-5 pt-5 pb-3.5 lg:px-10 lg:pt-8 lg:pb-5">
+    <h2
+      id={titleId}
+      tabindex="-1"
+      data-picker-title
+      class="font-heading flex-auto text-22 leading-tight font-bold tracking-tight outline-none lg:text-26"
+    >
+      {copy.title}
+    </h2>
+    {
+      canUpload && (
+        <label class="font-label rounded-editorial hover:border-on-surface has-focus-visible:outline-focus flex min-h-11 cursor-pointer items-center gap-2 border-2 border-neutral-400 px-4 text-sm transition-colors has-focus-visible:outline-2 has-focus-visible:outline-offset-2">
+          <Icon icon={IconUpload} aria-hidden="true" class="size-4.5" />
+          <span>
+            Upload<span class="max-md:hidden">{` ${copy.upload}`}</span>
+          </span>
+          <input type="file" accept={UPLOAD_TYPES.join(',')} data-picker-file class="sr-only" />
+        </label>
+      )
+    }
+    <p
+      role="alert"
+      class="flex basis-full items-center gap-2 text-sm [&:not(:has([data-picker-error]:not(:empty)))]:hidden"
+    >
+      <Icon icon={IconAlertTriangle} aria-hidden="true" class="text-danger size-4 shrink-0" />
+      <span data-picker-error></span>
+    </p>
+  </div>
+  <div
+    class="scrollbar-plain flex flex-col gap-8 overflow-y-auto px-5 pt-2 pb-7 lg:px-10 lg:pb-10"
+    data-picker-list
+    data-picker-lazy={kind}
+  >
+    <section hidden data-picker-upload>
+      <h3 class={HEADING}>Your upload</h3>
+      <div class={GRID}>
+        <PickerOption kind={kind} imageKey="upload" name="Your image" from="Uploaded by you" />
+      </div>
+    </section>
+  </div>
+  <div class="border-border flex flex-wrap items-center gap-3.5 border-t px-5 pt-3 pb-4 lg:px-10 lg:py-4">
+    <Picture
+      imageUrl=""
+      alt=""
+      loading="eager"
+      fetchPriority="auto"
+      imageStyles={`h-13 shrink-0 ${isAvatar ? 'w-13 rounded-full' : 'rounded-editorial w-23'}`}
+      fit={isAvatar ? 'portrait-crop' : 'object-cover'}
+      imgAttrs={{ 'data-picker-current': true }}
+    />
+    <p class="text-on-surface-muted min-w-0 flex-1 text-15 leading-snug">
+      <b class="text-on-surface block truncate font-semibold" data-picker-name></b>
+      <span class="block truncate" data-picker-from></span>
+    </p>
+    <div class="grid w-full grid-cols-2 gap-3 md:w-auto">
+      <button type="button" data-picker-cancel class="button-secondary min-h-12 md:min-w-33">
+        Cancel
+      </button>
+      <button type="button" data-picker-save class="button-primary min-h-12 md:min-w-33">
+        Save
+      </button>
+    </div>
+  </div>
+</div>

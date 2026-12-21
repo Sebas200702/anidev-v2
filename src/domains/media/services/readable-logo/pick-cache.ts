@@ -5,7 +5,7 @@
  */
 import { fetchWithCachedPick } from '@media/services/cached-pick'
 import type { MediaAsset } from '@media/types/media-types'
-import { fetchReadableLogo } from './service'
+import { fetchLogoOnLight, fetchReadableLogo } from './service'
 
 /**
  * {@link fetchReadableLogo} with its pick cached under `key`.
@@ -21,3 +21,10 @@ export const fetchReadableLogoCached = (
   candidates: MediaAsset[],
   fetchBuffer: (src: string) => Promise<Buffer>
 ) => fetchWithCachedPick(key, candidates, fetchBuffer, fetchReadableLogo)
+
+/** {@link fetchLogoOnLight} with its pick cached under `key`. */
+export const fetchLogoOnLightCached = (
+  key: string,
+  candidates: MediaAsset[],
+  fetchBuffer: (src: string) => Promise<Buffer>
+) => fetchWithCachedPick(key, candidates, fetchBuffer, fetchLogoOnLight)

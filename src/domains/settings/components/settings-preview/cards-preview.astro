@@ -1,0 +1,61 @@
+---
+/**
+ * CardsPreview — three anime cards that follow the card choices.
+ *
+ * @module domains/settings/components/settings-preview/cards-preview
+ * @remarks
+ * They are the real cards: what is hidden, their size and the language of
+ * their titles come from the same marks on `<html>` as on the rest of the
+ * site, so nothing here needs to be redrawn.
+ */
+import { AnimeCard } from '@anime/components/anime-card'
+import { animeCardFixture } from '@anime/fixtures'
+import { PREVIEW_ART } from './constants'
+
+const cards = [
+  { ...animeCardFixture, imageUrl: PREVIEW_ART.song, smallImageUrl: PREVIEW_ART.song },
+  {
+    ...animeCardFixture,
+    malId: 33352,
+    title: 'Violet Evergarden',
+    titleEnglish: 'Violet Evergarden',
+    titleJapanese: 'ヴァイオレット・エヴァーガーデン',
+    score: 8.68,
+    year: 2018,
+    season: 'winter',
+    episodes: 13,
+    rank: 77,
+    imageUrl: PREVIEW_ART.nextSong,
+    smallImageUrl: PREVIEW_ART.nextSong,
+  },
+  {
+    ...animeCardFixture,
+    malId: 16498,
+    title: 'Shingeki no Kyojin',
+    titleEnglish: 'Attack on Titan',
+    titleJapanese: '進撃の巨人',
+    status: 'Currently Airing',
+    score: 8.57,
+    year: 2013,
+    season: 'spring',
+    episodes: 25,
+    rank: 41,
+    imageUrl: PREVIEW_ART.closeUp,
+    smallImageUrl: PREVIEW_ART.closeUp,
+  },
+]
+---
+
+<div
+  data-preview-cards
+  inert
+  class="absolute inset-0 flex items-center justify-center gap-4 p-4 [--preview-card:6.75rem] md:gap-6"
+>
+  {
+    cards.map((card) => (
+      <div class="min-w-0 w-(--preview-card)">
+        <AnimeCard anime={card} sizes="160px" />
+      </div>
+    ))
+  }
+</div>

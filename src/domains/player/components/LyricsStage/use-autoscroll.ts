@@ -6,6 +6,7 @@
  * A manual wheel or touch scroll pauses the following for 3 seconds.
  */
 import { type RefObject, useEffect, useRef } from 'react'
+import { isMotionReduced } from '@utils/reduced-motion'
 
 const PAUSE_MS = 3000
 
@@ -40,9 +41,7 @@ export const useAutoscroll = (
     // Only the next line glides: a seek lands on its line without scrolling
     // through the ones in between.
     const isGlide = step === 1
-    const isReduced = window.matchMedia(
-      '(prefers-reduced-motion: reduce)'
-    ).matches
+    const isReduced = isMotionReduced()
     container.scrollTo({
       top: line.offsetTop - container.clientHeight / 2 + line.clientHeight / 2,
       behavior: isReduced || !isGlide ? 'auto' : 'smooth',

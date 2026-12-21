@@ -8,7 +8,7 @@ import { createMediaSession } from '@player/services/media-session'
 import { createInitialState } from '@player/stores/use-player-store/initial'
 import { playerStore } from '@player/stores/use-player-store/store'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { makeItem } from '../helpers/queue'
+import { makeItem } from '@player/__tests__/helpers/queue'
 
 type Handler = (details: { seekTime?: number; seekOffset?: number }) => void
 
@@ -128,5 +128,25 @@ describe('media session', () => {
   it('clears the handlers when stopped', () => {
     stop()
     expect(handlers.get('play')).toBeNull()
+  })
+})
+
+describe('media session when the player closes', () => {
+  it('clears the metadata, the state and every handler', () => {
+    dispatch({ type: 'playNow', item: makeItem('a') })
+    expect(session.metadata).not.toBeNull()
+    expect(handlers.get('play')).toBeTypeOf('function')
+    dispatch({ type: 'clear' })
+    expect(session.metadata).toBeNull()
+    expect(session.playbackState).toBe('none')
+    for (const handler of handlers.values()) expect(handler).toBeNull()
+  })
+
+  it('takes the handlers again when something plays next', () => {
+    dispatch({ type: 'playNow', item: makeItem('a') })
+    dispatch({ type: 'clear' })
+    dispatch({ type: 'playNow', item: makeItem('b') })
+    expect(handlers.get('play')).toBeTypeOf('function')
+    expect(session.metadata).not.toBeNull()
   })
 })

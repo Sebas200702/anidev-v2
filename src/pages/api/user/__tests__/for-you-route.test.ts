@@ -18,9 +18,13 @@ const m = vi.hoisted(() => ({
 }))
 vi.mock('@user/services', () => ({ forYouService: m }))
 
-const { GET } = await import('../playlists/for-you')
-const { GET: GET_MIX } = await import('../playlists/for-you/[mixKey]')
-const { POST: SAVE } = await import('../playlists/for-you/[mixKey]/save')
+const { GET } = await import('@/pages/api/user/playlists/for-you')
+const { GET: GET_MIX } = await import(
+  '@/pages/api/user/playlists/for-you/[mixKey]'
+)
+const { POST: SAVE } = await import(
+  '@/pages/api/user/playlists/for-you/[mixKey]/save'
+)
 const call = createUserRouteCaller('/api/user/playlists/for-you')
 const withKey = (route: unknown, options = {}) =>
   (route as (ctx: unknown) => Promise<Response>)({

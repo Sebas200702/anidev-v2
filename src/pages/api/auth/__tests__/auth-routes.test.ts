@@ -39,10 +39,10 @@ vi.mock('@auth/services', () => ({
   sessionService: { getSession, logout },
 }))
 
-const { POST: loginRoute } = await import('../login')
-const { POST: registerRoute } = await import('../register')
-const { GET: sessionRoute } = await import('../session')
-const { POST: logoutRoute } = await import('../logout')
+const { POST: loginRoute } = await import('@/pages/api/auth/login')
+const { POST: registerRoute } = await import('@/pages/api/auth/register')
+const { GET: sessionRoute } = await import('@/pages/api/auth/session')
+const { POST: logoutRoute } = await import('@/pages/api/auth/logout')
 const { sessionResponseSchema } = await import('@auth/schemas/session-schema')
 
 type RouteFn = (ctx: unknown) => Promise<Response>
@@ -185,8 +185,17 @@ describe('GET /api/auth/session', () => {
 })
 
 describe('POST /api/auth/logout', () => {
-  it('returns 401 AUTH_REQUIRED when called without an active session', async () => {
-    getSession.mockResolvedValue({ headers: new Headers(), data: null })
+  it.each([
+    ['returns 401 AUTH_REQUIRED when called without an active session', null],
+    [
+      'returns 401 AUTH_REQUIRED for an anonymous session: guests link, they do not log out',
+      {
+        user: { id: 'a1', isAnonymous: true },
+        session: { id: 's1' },
+      },
+    ],
+  ])('%s', async (_title, data) => {
+    getSession.mockResolvedValue({ headers: new Headers(), data })
 
     const res = await (logoutRoute as RouteFn)({
       request: new Request('http://localhost:4321/api/auth/logout', {

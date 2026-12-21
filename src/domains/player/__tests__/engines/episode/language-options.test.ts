@@ -11,8 +11,8 @@ import {
   optionLabel,
   preferredLanguages,
   resolveOptionSources,
+  type PlaybackLanguageOption,
 } from '@player/engines/episode/languages/options'
-import type { PlaybackLanguageOption } from '@player/engines/episode/languages/options'
 import {
   INITIAL_SOURCE_FALLBACK_STATE,
   sourceFallbackReducer,
@@ -82,7 +82,7 @@ describe('chooseInitialLanguage', () => {
   })
 
   it('lets the explicit preference override the browser', () => {
-    const tags = preferredLanguages('en', ['es-CO'])
+    const tags = preferredLanguages(['en'], ['es-CO'])
     expect(keyOf(chooseInitialLanguage(languages, tags))).toBe('sub:en')
   })
 
@@ -152,7 +152,7 @@ describe('resolveOptionSources', () => {
 
 describe('preferredLanguages', () => {
   it('puts the explicit preference before the browser languages', () => {
-    expect(preferredLanguages('fr', ['es-MX', 'en'])).toEqual([
+    expect(preferredLanguages(['fr'], ['es-MX', 'en'])).toEqual([
       'fr',
       'es-MX',
       'en',

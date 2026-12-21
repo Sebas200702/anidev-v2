@@ -27,10 +27,15 @@ import {
 } from '@player/stores/use-player-store'
 import { buildSections, chapterLabel } from '@player/utils/episode-bar'
 import { formatClock } from '@player/utils/format-time'
-import { decideAutoSkip, isSkipButtonShown } from '@player/utils/skip-policy'
+import {
+  decideAutoSkip,
+  getSkipMode,
+  isSkipButtonShown,
+} from '@player/utils/skip-policy'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { EpisodeOverlayViewProps } from './EpisodeOverlayView'
 import { useNextCard } from './use-next-card'
+import { useEpisodeQueueEnd } from './use-queue-end'
 import { useResumePrompt } from './use-resume-prompt'
 
 /** Props for the overlay view plus the pointer hook of its wrapper. */
@@ -59,12 +64,15 @@ export const useOverlayModel = (links: EpisodeDockLinks): OverlayModel => {
 
   const { prompt, savedAt } = session.resume
   const { ask, setIsAskHeld } = useResumePrompt(prompt)
-  const { hasNextCard, next, isAutoNext, goNext, dismiss } = useNextCard({
-    links,
-    status,
-    position,
-    duration,
-  })
+  const { hasNextCard, next, isAutoNext, isAsking, goNext, dismiss } =
+    useNextCard({
+      links,
+      status,
+      position,
+      duration,
+    })
+
+  useEpisodeQueueEnd(links, status, position, duration, session.chapters)
 
   const label = segment ? chapterLabel(segment.title) : undefined
   const action = segment
@@ -78,7 +86,9 @@ export const useOverlayModel = (links: EpisodeDockLinks): OverlayModel => {
     action?.kind === 'next-episode'
       ? goNext()
       : playbackControls.seek(segment?.end ?? 0)
-  const skipMode = usePlayerStore((state) => state.prefs.video.skipSegments)
+  const skipMode = usePlayerStore((state) =>
+    getSkipMode(state.prefs.video, segment?.title)
+  )
   const skippedKey = useRef<string | undefined>(undefined)
   useEffect(() => {
     if (!decideAutoSkip(skipMode, segmentKey, skippedKey.current)) return
@@ -116,6 +126,7 @@ export const useOverlayModel = (links: EpisodeDockLinks): OverlayModel => {
             seconds: next.seconds,
             remaining: next.remaining,
             isAuto: isAutoNext,
+            isAsking,
             onPlay: goNext,
             onCancel: dismiss,
           }

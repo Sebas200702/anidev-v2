@@ -10,14 +10,15 @@
  * and the facts row only prints data the item carries (score, year,
  * season). The clear logo loads eagerly; `priority` lifts the first slide's
  * logo to high fetch priority. A logo that fails collapses, leaving the
- * title below it.
+ * title below it. With "Anime titles as: Text" (`data-anime-title="text"` on
+ * `<html>`, see `settings-display.css`) the logo hides and the title grows.
  */
 import { Icon } from '@components/icon'
 import Picture from '@components/picture/picture.astro'
-import { IconStarFilled } from '@tabler/icons-react'
+import { IconStarFilled } from '@components/icon/icons'
 import { toNavigableUrl } from '@utils/navigable-url'
 import { formatThemeKicker } from './theme-kicker'
-import { CAROUSEL_LOGO_SIZES, CAROUSEL_LOGO_WIDTHS } from '../consts'
+import { CAROUSEL_LOGO_SIZES, CAROUSEL_LOGO_WIDTHS } from '@anime/components/anime-carousel/consts'
 import type { CarouselItemProps as Props } from './types'
 
 const { item, theme = {}, priority = true } = Astro.props as Props
@@ -46,7 +47,7 @@ const genres = Array.isArray(item.genres) ? item.genres : []
           <li>
             <a
               href={toNavigableUrl(genre.url ?? '')}
-              class="border-border-strong text-on-surface-muted hover:text-on-surface hover:border-on-surface rounded-editorial bg-surface/50 inline-block border px-2 py-0.5 text-[11px] tracking-[0.08em] transition-colors"
+              class="border-border-strong text-on-surface-muted hover:text-on-surface hover:border-on-surface rounded-editorial bg-surface/50 inline-block border px-2 py-0.5 text-11 tracking-[0.08em] transition-colors"
             >
               #{genre.name}
             </a>
@@ -56,6 +57,7 @@ const genres = Array.isArray(item.genres) ? item.genres : []
     )
   }
 
+  <div data-title-logo class="contents">
   <Picture
     imageUrl={item.clearLogo}
     smallImageUrl={item.clearLogo}
@@ -65,11 +67,20 @@ const genres = Array.isArray(item.genres) ? item.genres : []
     fit="object-contain object-center md:object-left"
     sizes={CAROUSEL_LOGO_SIZES}
     widths={CAROUSEL_LOGO_WIDTHS}
-    loading="eager"
+    loading={priority ? 'eager' : 'lazy'}
     fetchPriority={priority ? 'high' : 'low'}
     hideOnError
+    isTitleLogo
   />
-  <h4 class="font-heading text-base font-bold md:text-lg">{item.title}</h4>
+  </div>
+  <h4
+    data-title-text
+    data-title-en={item.titleEnglish || undefined}
+    data-title-ja={item.titleJapanese || undefined}
+    class="font-heading text-base font-bold md:text-lg"
+  >
+    {item.title}
+  </h4>
   <div
     class="text-on-surface-muted font-heading flex flex-wrap items-center gap-2.5 text-xs tracking-[0.12em] uppercase"
   >

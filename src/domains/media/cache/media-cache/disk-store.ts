@@ -12,14 +12,7 @@
  * disk failures degrade to cache misses (logged) and never break responses.
  */
 import { createHash, randomUUID } from 'node:crypto'
-import {
-  mkdir,
-  readFile,
-  rename,
-  unlink,
-  utimes,
-  writeFile,
-} from 'node:fs/promises'
+import { mkdir, readFile, rename, unlink, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { env } from '@config/env'
@@ -30,12 +23,14 @@ import {
   isDiskWriteBackedOff,
   noteDiskWriteFailure,
 } from './disk-write-backoff'
+import { scheduleTouch } from './disk-touch'
 import type { OptimizedMedia } from '@media/types/media-types'
 
 /** Maximum optimized-image disk usage in bytes (512 MiB). */
 export const OPTIMIZED_DISK_BUDGET_BYTES = 512 * 1024 * 1024
 
 export { enforceDiskBudget, waitForDiskEviction } from './disk-budget'
+export { waitForDiskTouch } from './disk-touch'
 
 /** Directory holding cached optimized images. */
 const optimizedDiskDir = (): string =>
@@ -49,15 +44,6 @@ const diskBudgetBytes = (): number =>
 
 const fileFor = (dir: string, cacheKey: string): string =>
   join(dir, createHash('sha256').update(cacheKey).digest('hex'))
-
-/** Marks an entry as recently used so eviction is LRU, not FIFO. */
-const touch = async (file: string): Promise<void> => {
-  const now = new Date()
-  await Promise.all([
-    utimes(file, now, now).catch(() => {}),
-    utimes(`${file}${META_SUFFIX}`, now, now).catch(() => {}),
-  ])
-}
 
 /** Writes via a unique temp name then `rename`, so readers see all or nothing. */
 const writeAtomic = async (
@@ -86,23 +72,28 @@ export const readOptimizedDisk = async (
   dir: string = optimizedDiskDir()
 ): Promise<OptimizedMedia | null> => {
   const file = fileFor(dir, cacheKey)
-  let buffer: Buffer
-  try {
-    buffer = await readFile(file)
-  } catch {
+  const [fileResult, metaResult] = await Promise.allSettled([
+    readFile(file),
+    readFile(`${file}${META_SUFFIX}`, 'utf-8'),
+  ])
+  if (fileResult.status === 'rejected') {
     return null
   }
   try {
-    const metaRaw = await readFile(`${file}${META_SUFFIX}`, 'utf-8')
-    const meta = JSON.parse(metaRaw) as { mimeType?: unknown }
+    if (metaResult.status === 'rejected') {
+      throw metaResult.reason
+    }
+    const meta = JSON.parse(metaResult.value) as { mimeType?: unknown }
     if (typeof meta.mimeType !== 'string' || meta.mimeType === '') {
       throw new Error('invalid metadata')
     }
-    await touch(file)
-    return { buffer, mimeType: meta.mimeType }
+    scheduleTouch(file)
+    return { buffer: fileResult.value, mimeType: meta.mimeType }
   } catch {
-    await unlink(file).catch(() => {})
-    await unlink(`${file}${META_SUFFIX}`).catch(() => {})
+    await Promise.all([
+      unlink(file).catch(() => {}),
+      unlink(`${file}${META_SUFFIX}`).catch(() => {}),
+    ])
     return null
   }
 }

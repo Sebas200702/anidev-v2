@@ -26,8 +26,8 @@ vi.mock('@user/services', () => ({
   watchProgressService: { list: vi.fn(), upsert: upsertProgressMock },
 }))
 
-const lists = await import('../lists')
-const progress = await import('../watch-progress')
+const lists = await import('@/pages/api/user/lists')
+const progress = await import('@/pages/api/user/watch-progress')
 
 type Handler = (ctx: unknown) => Promise<Response>
 const call = (handler: unknown, method: string, body: unknown) =>

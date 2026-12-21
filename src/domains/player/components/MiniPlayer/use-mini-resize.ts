@@ -16,7 +16,7 @@ import {
   type RefObject,
   useCallback,
 } from 'react'
-import { requestLayerSync } from '../MediaShell/layer-sync'
+import { requestLayerSync } from '@player/components/MediaShell/layer-sync'
 import { savedPosition, savedWidth, saveWidth, settleCard } from './mini-frame'
 
 const applyWidth = (card: HTMLElement, width: number) => {

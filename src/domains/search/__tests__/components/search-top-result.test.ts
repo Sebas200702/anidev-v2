@@ -48,6 +48,9 @@ describe('buildTopResultView', () => {
     )
     expect(view).toMatchObject({
       label: 'Top match',
+      title: 'Sousou no Frieren',
+      titleEnglish: 'Frieren: Beyond Journey’s End',
+      titleJapanese: '葬送のフリーレン',
       href: '/anime/52991/sousou-no-frieren',
       shape: 'poster',
       synopsis: 'During their decade-long quest…',

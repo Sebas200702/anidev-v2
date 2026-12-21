@@ -3,7 +3,7 @@
  *
  * @module shared/components/showcase/entries-picture
  */
-import Picture from '../picture/picture.astro'
+import Picture from '@components/picture/picture.astro'
 import {
   MEDIA_PLACEHOLDER_KINDS,
   toMediaPlaceholderTierUrl,

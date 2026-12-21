@@ -7,12 +7,11 @@ vi.mock('@config/env', () => ({
     APP_BASE_URL: 'https://anidev.example',
   },
 }))
-vi.mock('@lib/cache', () =>
-  import('@shared/__tests__/helpers/cache-mock').then((m) =>
-    m.computeOnlyStaleCacheModule()
-  )
+const cache = await vi.hoisted(() =>
+  import('@/test-utils/cache-store-mock').then((m) => m.computeOnlyCacheStore())
 )
-vi.mock('@lib/cache/config', () => ({ CacheTtl: { Long: 1, Stale: 2 } }))
+vi.mock('@lib/cache/cache-primitives', () => cache.primitives)
+vi.mock('@lib/cache/cache-store', () => cache.store)
 vi.mock('@seo/constants', async (orig) => ({
   ...(await orig<typeof import('@seo/constants')>()),
   SITEMAP_PAGE_SIZE: 2,
@@ -24,6 +23,26 @@ const repo = vi.hoisted(() => ({
   getGenreNames: vi.fn(),
 }))
 vi.mock('@seo/repositories/sitemap', () => ({ sitemapRepository: repo }))
+
+vi.mock('@seo/repositories/sitemap-entities', () => {
+  const row = { id: 7, name: 'Berserk' }
+  const source = () => ({
+    layout: vi.fn().mockResolvedValue({ boundaries: [], hasTail: true }),
+    after: vi.fn().mockResolvedValue([row]),
+    all: vi.fn().mockResolvedValue([row]),
+  })
+  return {
+    sitemapEntitiesRepository: {
+      manga: source(),
+      character: source(),
+      staff: source(),
+      studio: source(),
+      magazine: source(),
+      artist: source(),
+      music: source(),
+    },
+  }
+})
 
 const { sitemapService } = await import('@seo/services/sitemap')
 
@@ -49,6 +68,23 @@ describe('sitemapService', () => {
     expect(value).toContain(
       '<loc>https://anidev.example/anime/1/cowboy-bebop</loc>'
     )
+  })
+
+  it('indexes and renders the entity segments', async () => {
+    const index = (await sitemapService.getIndex()).value
+    for (const name of [
+      'manga',
+      'character',
+      'staff',
+      'studio',
+      'magazine',
+      'artist',
+      'music',
+    ]) {
+      expect(index).toContain(`/sitemaps/${name}-1.xml`)
+    }
+    const { value } = await sitemapService.getPage('manga', 1)
+    expect(value).toContain('<loc>https://anidev.example/manga/7/berserk</loc>')
   })
 
   it('lists genres as composed search URLs', async () => {

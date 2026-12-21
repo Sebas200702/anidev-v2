@@ -1,0 +1,41 @@
+---
+/**
+ * SpoilerCover — makes the parts marked `data-spoiler` pressable to uncover.
+ *
+ * @module domains/settings/components/spoiler-cover
+ * @remarks
+ * Include it once next to what carries the marks. The cover itself is CSS,
+ * driven by `data-spoilers` on `<html>` (see `SettingsBoot`), so the HTML is
+ * the same for every visitor. With `button` it also renders "Show spoilers", a
+ * real button that uncovers everything on the page, for keyboard users and for
+ * parts that cannot be pressed (a title is a heading); it is only visible
+ * while something is covered.
+ */
+import { Icon } from '@components/icon'
+import { IconEye } from '@components/icon/icons'
+interface Props {
+  button?: boolean
+}
+
+const { button = false } = Astro.props
+---
+
+{
+  button && (
+    <button
+      type="button"
+      data-spoiler-reveal-all
+      hidden
+      class="font-label border-border-strong bg-surface-raised text-on-surface hover:border-focus focus-visible:outline-focus rounded-editorial mb-3 inline-flex min-h-11 cursor-pointer items-center gap-2 border-2 px-3.5 text-sm [[hidden]]:hidden focus-visible:outline-2 focus-visible:outline-offset-2"
+    >
+      <Icon icon={IconEye} aria-hidden="true" class="size-4.5" />
+      Show spoilers
+    </button>
+  )
+}
+
+<script>
+  import { initSpoilerCover } from './script'
+
+  initSpoilerCover()
+</script>

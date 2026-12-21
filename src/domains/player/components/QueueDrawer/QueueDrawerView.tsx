@@ -5,10 +5,11 @@
  * @remarks
  * Non-modal 360 px panel on the right (z-40, under modals) from `md`; a
  * bottom sheet below it (a right column when the phone lies on its side). It only frames its children: the list is the same
- * queue component the side column uses. Escape closes it.
+ * queue component the side column uses. The container that mounts it closes
+ * it on Escape (`useElementKeys` on `panelRef`).
  */
 import { IconX } from '@tabler/icons-react'
-import type { KeyboardEvent, ReactNode, Ref } from 'react'
+import type { ReactNode, Ref } from 'react'
 
 /** Props of {@link QueueDrawerView}. */
 export interface QueueDrawerViewProps {
@@ -23,16 +24,12 @@ export function QueueDrawerView({
   onClose,
   panelRef,
 }: Readonly<QueueDrawerViewProps>) {
-  const onKeyDown = (event: KeyboardEvent) => {
-    if (event.key === 'Escape') onClose()
-  }
   return (
     <aside
       ref={panelRef}
       tabIndex={-1}
       aria-label="Queue"
       data-queue-drawer
-      onKeyDown={onKeyDown}
       className="border-border-strong bg-surface-raised shadow-lift focus-visible:outline-focus fixed inset-x-0 bottom-0 z-40 flex h-[70dvh] flex-col border-t-2 focus-visible:outline-2 max-md:landscape:top-0 max-md:landscape:left-auto max-md:landscape:h-auto max-md:landscape:w-85 max-md:landscape:border-t-0 max-md:landscape:border-l-2 md:inset-x-auto md:top-16 md:right-0 md:h-auto md:w-90 md:border-t-0 md:border-l-2"
     >
       <div className="absolute top-1.5 right-2 z-20">
@@ -40,7 +37,7 @@ export function QueueDrawerView({
           type="button"
           aria-label="Close queue"
           onClick={onClose}
-          className="focus-visible:outline-focus tap-target grid size-9 cursor-pointer place-items-center rounded-editorial text-neutral-300 hover:bg-white/10 hover:text-neutral-50 focus-visible:outline-2 focus-visible:-outline-offset-2"
+          className="focus-visible:outline-focus tap-target grid size-9 cursor-pointer place-items-center rounded-editorial text-neutral-300 hover:bg-veil/10 hover:text-neutral-50 focus-visible:outline-2 focus-visible:-outline-offset-2"
         >
           <IconX aria-hidden="true" className="size-5" strokeWidth={2} />
         </button>

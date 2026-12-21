@@ -52,26 +52,26 @@ const queueRequest = getRowQueueRequest(row)
     <span class="border-border-strong rounded-editorial block size-full overflow-hidden border">
       <SongArt imageUrl={row.imageUrl} size={76} />
     </span>
-    {row.audioUrl && musicId !== undefined && <PreviewButton client:visible musicId={musicId} audioUrl={row.audioUrl} className="absolute -right-1.5 -bottom-1.5 z-1 size-8 sm:-right-2 sm:-bottom-2 sm:size-9" />}
+    {row.audioUrl && musicId !== undefined && <PreviewButton musicId={musicId} audioUrl={row.audioUrl} class="absolute -right-1.5 -bottom-1.5 z-1 size-8 sm:-right-2 sm:-bottom-2 sm:size-9" />}
   </span>
   <div class="flex min-w-0 flex-col gap-1">
     <p class="flex min-w-0 items-center gap-2">
       {row.badge && <SongBadge badge={row.badge} />}
       {row.isPlayable === false && <SongNoAudio />}
-      <Title href={row.href} class="font-heading text-on-surface relative z-1 hover:text-focus focus-visible:outline-focus truncate text-sm font-bold focus-visible:outline-2 sm:text-[15px]">
+      <Title href={row.href} class="font-heading text-on-surface relative z-1 hover:text-focus focus-visible:outline-focus truncate text-sm font-bold focus-visible:outline-2 sm:text-15">
         {row.title}
       </Title>
       <SongNowPlaying class="ml-auto max-sm:hidden!" />
     </p>
     <p class="flex min-w-0 items-baseline gap-2 whitespace-nowrap">
       {row.subtitle && <span class="text-on-surface-muted truncate text-sm font-semibold">{row.subtitle}</span>}
-      {row.meta && <span class="font-label text-on-surface-subtle truncate text-[11px] tracking-[0.14em] uppercase max-sm:group-has-[[data-theme-play][aria-pressed=true]]/song:hidden">{row.meta}</span>}
+      {row.meta && <span class="font-label text-on-surface-subtle truncate text-11 tracking-[0.14em] uppercase max-sm:group-has-[[data-theme-play][aria-pressed=true]]/song:hidden">{row.meta}</span>}
     </p>
     {
       row.audioUrl && (
         <span class="flex h-5 items-center gap-2.5 max-sm:hidden max-sm:group-has-[[data-theme-play][aria-pressed=true]]/song:flex">
           <SongWaveform seed={row.key} bars={WAVEFORM_BARS} />
-          <span data-theme-time="Preview" class="font-label text-on-surface-subtle group-has-[[data-theme-play][aria-pressed=true]]/song:text-editorial-ink shrink-0 text-[11px] tabular-nums">
+          <span data-theme-time="Preview" class="font-label text-on-surface-subtle group-has-[[data-theme-play][aria-pressed=true]]/song:text-editorial-ink shrink-0 text-11 tabular-nums">
             Preview
           </span>
         </span>

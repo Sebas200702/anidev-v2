@@ -20,7 +20,8 @@
  * <QueueAddButton request={{ kind: 'anime', malId: 1, title: 'Bebop' }} variant="overlay" />
  * ```
  */
-import { IconPlaylistAdd } from '@tabler/icons-react'
+import { Icon } from '@components/icon'
+import { IconPlaylistAdd } from '@components/icon/icons'
 import { toQueueAddAttributes, type QueueAddRequest } from './request'
 
 interface Props {
@@ -45,7 +46,7 @@ const iconButton =
 const looks = {
   hero: 'button-secondary justify-center',
   overlay: `${iconButton} border-border-strong bg-surface/90 text-on-surface hover:border-focus hover:text-focus size-9 border backdrop-blur-sm pointer-fine:opacity-0 pointer-fine:group-hover/queue:opacity-100 pointer-fine:focus-visible:opacity-100`,
-  row: `${iconButton} text-on-surface-muted hover:text-focus hover:bg-white/5 size-9`,
+  row: `${iconButton} text-on-surface-muted hover:text-focus hover:bg-veil/5 size-9`,
   menu: 'text-on-surface-muted hover:bg-brand-950 hover:text-editorial-ink focus-visible:outline-focus flex min-h-11 w-full cursor-pointer items-center gap-2.5 px-3 text-left text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2',
 }
 const isLabelled = variant === 'hero' || variant === 'menu'
@@ -58,9 +59,9 @@ const isLabelled = variant === 'hero' || variant === 'menu'
   title={isLabelled ? undefined : accessibleName}
   class:list={[looks[variant], className]}
 >
-  <IconPlaylistAdd
-    className={variant === 'hero' ? 'size-5' : 'size-[18px] shrink-0'}
-    strokeWidth={2}
+  <Icon
+    icon={IconPlaylistAdd}
+    class={variant === 'hero' ? 'size-5 stroke-2' : 'size-[18px] shrink-0 stroke-2'}
     aria-hidden="true"
   />
   {variant === 'hero' && 'Add to queue'}

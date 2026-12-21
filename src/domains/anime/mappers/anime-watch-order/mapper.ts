@@ -3,8 +3,7 @@
  *
  * @module domains/anime/mappers/anime-watch-order/mapper
  */
-import type { WatchOrderRow } from '@anime/repositories/anime-watch-order'
-import type { AnimeWatchOrderEntry } from '@anime/types'
+import type { AnimeWatchOrderEntry, WatchOrderRow } from '@anime/types'
 import { buildMediaUrl } from '@media/mappers/media-url'
 import { buildCatalogHref } from '@utils/entity-route'
 
@@ -59,6 +58,10 @@ export const mapWatchOrderEntries = (
     titleEnglish:
       row.titleEnglish && row.titleEnglish !== row.title
         ? row.titleEnglish
+        : null,
+    titleJapanese:
+      row.titleJapanese && row.titleJapanese !== row.title
+        ? row.titleJapanese
         : null,
     type: row.type && row.type !== 'Unknown' ? row.type : null,
     episodes: row.episodes ?? null,

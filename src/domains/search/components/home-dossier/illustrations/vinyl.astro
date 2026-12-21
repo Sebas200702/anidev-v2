@@ -10,10 +10,9 @@
 import Picture from '@components/picture/picture.astro'
 import { toLqipUrl } from '@utils/media-variant'
 import { MediaPlaceholder } from '@components/media-placeholder'
-import type { DossierEntryProps as Props } from '../types'
+import type { DossierEntryProps as Props } from '@search/components/home-dossier/types'
 
 const { entry } = Astro.props as Props
-const bars = ['h-2/5', 'h-[90%] [animation-delay:200ms]', 'h-3/5 [animation-delay:400ms]', 'h-3/4 [animation-delay:100ms]']
 ---
 
 <div class="relative mx-auto grid h-105 w-full max-w-80 place-items-center">
@@ -32,7 +31,5 @@ const bars = ['h-2/5', 'h-[90%] [animation-delay:200ms]', 'h-3/5 [animation-dela
       <MediaPlaceholder kind="music-cover" />
     )}
   </div>
-  <span aria-hidden="true" class="absolute bottom-7.5 left-3 z-3 flex h-10 items-end gap-1">
-    {bars.map((height) => <i class:list={['bg-brand-400 block w-1.5 origin-bottom motion-safe:animate-equalizer', height]} />)}
-  </span>
+  <span aria-hidden="true" class="eq-bars eq-bars--vinyl absolute bottom-7.5 left-3 z-3"></span>
 </div>

@@ -19,6 +19,7 @@
  */
 import { authRequired } from '@shared/errors/auth-errors'
 import type { User } from '@lib/auth/server'
+import { isRealUser } from '@auth/utils/is-real-user'
 
 /**
  * Narrows the `App.Locals` shape for auth gates.
@@ -53,4 +54,23 @@ export const requireAuthSession = (locals: AuthLocals): string => {
     throw authRequired({ route: 'auth-required-route' })
   }
   return locals.user.id
+}
+
+/**
+ * Returns the id of a signed-in account or throws {@link authRequired}.
+ *
+ * @param locals - Astro `App.Locals` for the current request
+ * @returns The account's {@link User.id}
+ * @throws {AuthError} With code `AUTH_REQUIRED` when there is no session or it
+ * is anonymous
+ * @remarks
+ * For account-only operations (password, profile, email verification). Routes
+ * that only attach data to whoever is browsing use {@link requireAuthSession}.
+ */
+export const requireRealUser = (locals: AuthLocals): string => {
+  const { user } = locals
+  if (!user || !isRealUser(user)) {
+    throw authRequired({ route: 'account-only-route' })
+  }
+  return user.id
 }

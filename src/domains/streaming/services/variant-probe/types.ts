@@ -3,7 +3,7 @@
  *
  * @module domains/streaming/services/variant-probe/types
  */
-import type { SiblingCandidate } from '../../playlist/quality'
+import type { SiblingCandidate } from '@streaming/playlist/quality'
 
 /** HEAD request against a candidate URL (injected so tests mock the network). */
 export type HeadFetch = (url: string) => Promise<Response>

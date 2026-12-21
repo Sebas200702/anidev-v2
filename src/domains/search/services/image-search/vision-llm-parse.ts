@@ -109,12 +109,9 @@ export function parseIdentification(content: string): {
     identification.titleNative ??
     identification.franchise
   if (!animeTitle) return { identification, confident: false, candidate: null }
-  const level =
-    d.confidence >= LLM_CONFIDENT_THRESHOLD
-      ? 'high'
-      : d.confidence >= 0.4
-        ? 'medium'
-        : 'low'
+  let level: 'high' | 'medium' | 'low' = 'low'
+  if (d.confidence >= LLM_CONFIDENT_THRESHOLD) level = 'high'
+  else if (d.confidence >= 0.4) level = 'medium'
   return {
     identification,
     confident: d.confidence >= LLM_CONFIDENT_THRESHOLD,

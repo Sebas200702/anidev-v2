@@ -4,36 +4,36 @@
  * @module domains/manga/__tests__/services/manga-list-items-service
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import type { MangaFiltersParams } from '@manga/types'
 
+const { getList, getCount } = await vi.hoisted(async () =>
+  (
+    await import('@manga/__tests__/helpers/manga-list-mocks')
+  ).createMangaListHandles()
+)
+vi.mock('@manga/mappers/manga/mapper', async () =>
+  (await import('@manga/__tests__/helpers/manga-list-mocks')).mangaMapperMock()
+)
+vi.mock('@lib/cache/cache-primitives', () =>
+  import('@/test-utils/cache-store-mock').then((m) =>
+    m.missingCachePrimitives()
+  )
+)
+vi.mock('@manga/repositories/manga-list', async () =>
+  (await import('@manga/__tests__/helpers/manga-list-mocks')).mangaListRepoMock(
+    {
+      getList,
+      getCount,
+    }
+  )
+)
 vi.mock('@config/env', () => ({
   env: { NODE_ENV: 'test', LOG_LEVEL: 'silent' },
 }))
-vi.mock('@lib/cache', () =>
-  import('@shared/__tests__/helpers/cache-mock').then((m) =>
-    m.staleCacheModule()
-  )
-)
-vi.mock('@lib/cache/config', () => ({
-  CacheTtl: { Stale: 1, Medium: 2, Long: 3 },
-}))
-vi.mock('@manga/cache/manga-list/cache', () => ({
-  mangaListCache: { key: () => 'k', get: vi.fn(), set: vi.fn() },
-}))
-vi.mock('@manga/mappers/manga-mapper', () => ({
-  mapMangaCard: (work: any) => ({ malId: work.malId, card: true }),
-}))
 
-const { getList, getCount } = vi.hoisted(() => ({
-  getList: vi.fn(),
-  getCount: vi.fn(),
-}))
-vi.mock('@manga/repositories/manga-list', () => ({
-  mangaListRepository: { getMangaList: getList, countMangaList: getCount },
-}))
-
-import * as cacheModule from '@lib/cache'
-import { asStaleCacheMock } from '@shared/__tests__/helpers/cache-mock'
-import { mangaListService } from '@manga/services/manga-service'
+import { cacheSet } from '@lib/cache/cache-primitives'
+import { CacheTtl } from '@lib/cache/config'
+import { mangaListService } from '@manga/services/manga-list'
 
 describe('mangaListService.getMangaListItems', () => {
   beforeEach(() => {
@@ -43,7 +43,7 @@ describe('mangaListService.getMangaListItems', () => {
   })
 
   it('never runs the count query', async () => {
-    await mangaListService.getMangaListItems({} as any)
+    await mangaListService.getMangaListItems({} as MangaFiltersParams)
 
     expect(getList).toHaveBeenCalledWith(
       expect.objectContaining({ parentalVariant: 'safe' })
@@ -52,28 +52,31 @@ describe('mangaListService.getMangaListItems', () => {
   })
 
   it('returns the same items as the full list path', async () => {
-    const full = await mangaListService.getMangaList({} as any)
-    const items = await mangaListService.getMangaListItems({} as any)
+    const full = await mangaListService.getMangaList({} as MangaFiltersParams)
+    const items = await mangaListService.getMangaListItems(
+      {} as MangaFiltersParams
+    )
 
     expect(items.value).toEqual(full.value.list)
   })
 
   it('uses its own cache key namespace', async () => {
-    await mangaListService.getMangaListItems({} as any)
+    await mangaListService.getMangaListItems({} as MangaFiltersParams)
 
-    const { key, staleKey } =
-      asStaleCacheMock(cacheModule).withStaleCache.mock.calls[0][0]
-    expect(key).toBe('k:items')
-    expect(staleKey).toBe('k:items:stale')
+    const keys = vi.mocked(cacheSet).mock.calls.map(([key]) => key)
+    expect(keys).toEqual([
+      expect.stringMatching(/^manga:list:v5:.*:items$/),
+      expect.stringMatching(/^manga:list:v5:.*:items:stale$/),
+    ])
   })
 
   it('keeps shelf pools for CacheTtl.Long (cold theme misses)', async () => {
-    await mangaListService.getMangaListItems({} as any)
+    await mangaListService.getMangaListItems({} as MangaFiltersParams)
 
-    expect(asStaleCacheMock(cacheModule).cacheSet).toHaveBeenCalledWith(
-      'k:items',
+    expect(cacheSet).toHaveBeenCalledWith(
+      expect.stringMatching(/:items$/),
       expect.anything(),
-      { ttlSeconds: 3 }
+      { ttlSeconds: CacheTtl.Long }
     )
   })
 })

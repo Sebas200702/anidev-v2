@@ -6,7 +6,10 @@
 import type { StaleResult } from '@lib/cache/cache-store-types'
 import { mapCatalogRequest } from '@search/mappers/catalog-request'
 import { fetchCatalogRequest } from './fetch-request'
-import type { CatalogSearchCardsPage, CatalogSearchQuery } from './types'
+import type {
+  CatalogSearchCardsPage,
+  CatalogSearchQuery,
+} from '@search/types/catalog-search-service-types'
 
 /**
  * Searches one catalog by text only (the `GET /api/search` contract).

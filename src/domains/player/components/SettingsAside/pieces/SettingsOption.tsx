@@ -66,7 +66,7 @@ export function SettingsOption({
         : { role: 'radio' as const, 'aria-checked': isChosen })}
       disabled={isDisabled}
       onClick={onPick}
-      className={`focus-visible:outline-focus flex w-full cursor-pointer items-center min-h-10 gap-2.5 rounded-editorial px-2 py-1.5 text-left transition-colors focus-visible:outline-2 disabled:cursor-not-allowed disabled:opacity-50 pointer-coarse:min-h-11 ${isOn ? 'bg-brand-300/10' : 'hover:bg-white/5'}`}
+      className={`focus-visible:outline-focus flex w-full cursor-pointer items-center min-h-10 gap-2.5 rounded-editorial px-2 py-1.5 text-left transition-colors focus-visible:outline-2 disabled:cursor-not-allowed disabled:opacity-50 pointer-coarse:min-h-11 ${isOn ? 'bg-brand-300/10' : 'hover:bg-veil/5'}`}
     >
       {isAction ? (
         <ActionIcon
@@ -79,21 +79,19 @@ export function SettingsOption({
       )}
       {code ? (
         <span
-          className={`font-label grid h-5 min-w-7 place-items-center rounded-editorial border px-1 text-[10px] tracking-[0.12em] ${isOn ? 'border-brand-300 text-brand-300' : 'border-neutral-600 text-neutral-400'}`}
+          className={`font-label grid h-5 min-w-7 place-items-center rounded-editorial border px-1 text-10 tracking-[0.12em] ${isOn ? 'border-brand-300 text-brand-300' : 'border-neutral-600 text-neutral-400'}`}
         >
           {code}
         </span>
       ) : null}
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span
-          className={`text-[13px] ${isOn ? 'text-brand-300' : 'text-neutral-50'}`}
+          className={`text-13 ${isOn ? 'text-brand-300' : 'text-neutral-50'}`}
         >
           {label}
         </span>
         {hint ? (
-          <span className="text-[11px] leading-snug text-neutral-400">
-            {hint}
-          </span>
+          <span className="text-11 leading-snug text-neutral-400">{hint}</span>
         ) : null}
       </span>
     </button>

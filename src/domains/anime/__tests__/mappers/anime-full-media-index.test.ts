@@ -10,7 +10,7 @@
  */
 import { describe, expect, it, vi } from 'vitest'
 
-vi.mock('@/config', () => ({
+vi.mock('@config', () => ({
   config: { baseUrl: 'https://anidev.test' },
 }))
 
@@ -19,8 +19,8 @@ import type { AnimeDB } from '@anime/types'
 import {
   mapFilteredMediaAssets,
   mapIndexedMediaAsset,
+  type MediaSource,
 } from '@media/mappers/media-assets'
-import type { MediaSource } from '@media/mappers/media-assets/types'
 import type { MediaAsset, MediaSize } from '@media/types/media-types'
 
 const asset = (

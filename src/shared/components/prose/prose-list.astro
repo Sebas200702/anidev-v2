@@ -1,0 +1,39 @@
+---
+/**
+ * ProseList — bulleted, numbered or icon-led list.
+ *
+ * @module shared/components/prose/prose-list
+ * @remarks Presentational, zero JS. With `icons`, each item gets a tinted icon
+ * tile instead of a bullet. Used by {@link Prose}.
+ */
+import { Icon, type IconComponent } from '@components/icon'
+import InlineText from './inline-text.astro'
+
+interface Props {
+  items: readonly string[]
+  ordered?: boolean
+  icons?: readonly IconComponent[]
+}
+
+const { items, ordered = false, icons } = Astro.props as Props
+const Tag = ordered ? 'ol' : 'ul'
+---
+
+{
+  icons ? (
+    <ul class="flex max-w-[70ch] flex-col gap-3">
+      {items.map((item, index) => (
+        <li class="flex items-start gap-3">
+          <span aria-hidden="true" class="border-editorial-accent/50 bg-editorial-accent/15 text-brand-300 rounded-editorial grid size-9 shrink-0 place-items-center border-2">
+            <Icon icon={icons[index]} class="size-5" />
+          </span>
+          <span class="text-on-surface-muted pt-1.5 leading-[1.7] text-pretty"><InlineText text={item} /></span>
+        </li>
+      ))}
+    </ul>
+  ) : (
+    <Tag class:list={['text-on-surface-muted marker:text-editorial-ink flex max-w-[70ch] flex-col gap-2 pl-6 leading-[1.7]', ordered ? 'list-decimal' : 'list-disc']}>
+      {items.map((item) => <li class="pl-1 text-pretty"><InlineText text={item} /></li>)}
+    </Tag>
+  )
+}

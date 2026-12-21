@@ -5,8 +5,10 @@
  * @module domains/search/__tests__/mappers/catalog-request
  */
 import { describe, expect, it } from 'vitest'
-import { mapCatalogRequest } from '@search/mappers/catalog-request'
-import type { CatalogState } from '@search/mappers/catalog-request'
+import {
+  mapCatalogRequest,
+  type CatalogState,
+} from '@search/mappers/catalog-request'
 
 const state = (over: Partial<CatalogState>): CatalogState => ({
   type: 'anime',
@@ -66,6 +68,17 @@ describe('mapCatalogRequest', () => {
         limit: LIMIT,
       },
     })
+  })
+
+  it('forwards the year range for anime, manga and music', () => {
+    for (const type of ['anime', 'manga', 'music'] as const) {
+      const request = mapCatalogRequest(
+        state({ type, yearFrom: 2020, yearTo: 2025 }),
+        {},
+        LIMIT
+      )
+      expect(request.params).toMatchObject({ yearFrom: 2020, yearTo: 2025 })
+    }
   })
 
   it('maps music: one theme type, providers, year', () => {

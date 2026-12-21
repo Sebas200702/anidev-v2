@@ -3,8 +3,11 @@
  *
  * @module domains/search/components/search-top-result/types
  */
-import type { PreviewOf, QuickSearchPreview } from '@utils/preview-facts'
-import type { QuickSearchRow, QuickSearchThumb } from '@utils/search-rows'
+import type { PreviewOf, QuickSearchPreview } from '@search/utils/preview-facts'
+import type {
+  QuickSearchRow,
+  QuickSearchThumb,
+} from '@search/utils/search-rows'
 
 /** A small linked work, song or person in the context strip. */
 export interface TopResultItem {
@@ -34,6 +37,8 @@ export interface TopResultView {
   label: string
   why: string
   title: string
+  titleEnglish?: string | null
+  titleJapanese?: string | null
   subtitle?: string
   href: string
   imageUrl?: string

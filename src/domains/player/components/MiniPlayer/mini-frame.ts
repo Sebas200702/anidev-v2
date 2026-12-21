@@ -8,9 +8,10 @@ import { playerStore } from '@player/stores/use-player-store/store'
 import {
   type MiniFrame,
   type PercentPosition,
+  placePosition,
   toPixels,
 } from '@player/utils/mini-position'
-import { requestLayerSync } from '../MediaShell/layer-sync'
+import { requestLayerSync } from '@player/components/MediaShell/layer-sync'
 
 const SETTLE_MS = 240
 
@@ -49,8 +50,8 @@ export const saveWidth = (width: number) =>
 /** Width saved in the prefs, in px. */
 export const savedWidth = (): number => playerStore.getState().prefs.mini.width
 
-/** Position saved in the prefs. */
+/** Where the card sits: its corner, or where it was dropped. */
 export const savedPosition = (): PercentPosition => {
-  const { x, y } = playerStore.getState().prefs.mini
-  return { x, y }
+  const { x, y, place } = playerStore.getState().prefs.mini
+  return placePosition({ x, y }, place)
 }

@@ -1,24 +1,14 @@
 import { describe, expect, it, vi } from 'vitest'
 import { MangaEngine, MangaProgressStore } from '@player/engines/manga'
 import { FixtureMangaSource } from '@player/manga-sources'
-import type { EngineEvent, MangaItem } from '@player/types'
+import type { EngineEvent } from '@player/types'
+import {
+  fixtureMangaItem,
+  memoryStorage,
+} from '@player/__tests__/helpers/manga-fixtures'
 
-const item = (chapterId = 'en-1', language = 'en'): MangaItem => ({
-  uid: 'u1',
-  resourceId: `manga:${chapterId}`,
-  kind: 'manga',
-  title: 'Chapter',
-  transition: { crossfadeSeconds: 0, autoAdvance: false },
-  payload: { sourceId: 'fixture', mangaId: '1', chapterId, language },
-})
-
-const memoryStorage = (): Storage => {
-  const map = new Map<string, string>()
-  return {
-    getItem: (key) => map.get(key) ?? null,
-    setItem: (key, value) => void map.set(key, value),
-  } as Storage
-}
+const item = (chapterId = 'en-1', language = 'en') =>
+  fixtureMangaItem('Chapter', chapterId, language)
 
 const setup = (mangaType?: string) => {
   const storage = memoryStorage()
@@ -180,5 +170,17 @@ describe('MangaEngine preload', () => {
       expect.any(Function),
       true
     )
+  })
+})
+
+describe('MangaEngine reading details', () => {
+  it('records the page count and chapter number with each page change', async () => {
+    const { engine, load, storage } = setup()
+    await load({ ...item(), subtitle: 'Ch. 3' })
+    engine.seek(2)
+    const saved = JSON.parse(
+      storage.getItem('anidev:manga:progress-meta:guest:fixture:1:en-1') ?? '{}'
+    )
+    expect(saved).toMatchObject({ page: 2, pageCount: 8, chapterNumber: 3 })
   })
 })

@@ -142,4 +142,165 @@ describe('musicSourceService.getSources', () => {
     )
     expect(m.post).not.toHaveBeenCalled()
   })
+
+  it('deduplicates concurrent getSources calls for the same musicId', async () => {
+    let resolvePost!: (value: unknown) => void
+    m.post.mockReturnValue(
+      new Promise((resolve) => {
+        resolvePost = resolve
+      })
+    )
+
+    const p1 = musicSourceService.getSources(42)
+    const p2 = musicSourceService.getSources(42)
+
+    await vi.waitFor(() => {
+      expect(m.post).toHaveBeenCalledTimes(1)
+    })
+
+    resolvePost({
+      status: 'ok',
+      data: {
+        sources: [
+          {
+            provider: 'animethemes',
+            kind: 'full',
+            audioUrl: 'https://a.moe/42.ogg',
+          },
+        ],
+      },
+    })
+
+    const [r1, r2] = await Promise.all([p1, p2])
+    const expected = [
+      { provider: 'animethemes', audioUrl: 'https://a.moe/42.ogg' },
+    ]
+    expect(r1).toEqual(expected)
+    expect(r2).toEqual(expected)
+    expect(m.post).toHaveBeenCalledTimes(1)
+    expect(m.getMusicById).toHaveBeenCalledTimes(1)
+  })
+
+  it('clears the in-flight entry after settlement so subsequent calls run fresh', async () => {
+    m.post.mockResolvedValueOnce({
+      status: 'ok',
+      data: {
+        sources: [
+          {
+            provider: 'animethemes',
+            kind: 'full',
+            audioUrl: 'https://a.moe/first.ogg',
+          },
+        ],
+      },
+    })
+    m.post.mockResolvedValueOnce({
+      status: 'ok',
+      data: {
+        sources: [
+          {
+            provider: 'animethemes',
+            kind: 'full',
+            audioUrl: 'https://a.moe/second.ogg',
+          },
+        ],
+      },
+    })
+
+    const first = await musicSourceService.getSources(42)
+    const second = await musicSourceService.getSources(42)
+
+    expect(first).toEqual([
+      { provider: 'animethemes', audioUrl: 'https://a.moe/first.ogg' },
+    ])
+    expect(second).toEqual([
+      { provider: 'animethemes', audioUrl: 'https://a.moe/second.ogg' },
+    ])
+    expect(m.post).toHaveBeenCalledTimes(2)
+  })
+
+  it('clears the in-flight entry after rejection so subsequent calls run fresh', async () => {
+    m.post.mockResolvedValueOnce({ status: 'not-found' })
+    m.post.mockResolvedValueOnce({
+      status: 'ok',
+      data: {
+        sources: [
+          {
+            provider: 'animethemes',
+            kind: 'full',
+            audioUrl: 'https://a.moe/recovered.ogg',
+          },
+        ],
+      },
+    })
+
+    await expect(musicSourceService.getSources(42)).rejects.toBeInstanceOf(
+      MusicNotFoundError
+    )
+    const recovered = await musicSourceService.getSources(42)
+
+    expect(recovered).toEqual([
+      { provider: 'animethemes', audioUrl: 'https://a.moe/recovered.ogg' },
+    ])
+    expect(m.post).toHaveBeenCalledTimes(2)
+  })
+
+  it('resolves concurrent calls for different musicIds independently', async () => {
+    m.getMusicById.mockImplementation(async (id: number) => ({ id }))
+
+    let resolve42!: (value: unknown) => void
+    let resolve99!: (value: unknown) => void
+    m.post.mockImplementation((_path: string, id: number) => {
+      if (id === 42) {
+        return new Promise((resolve) => {
+          resolve42 = resolve
+        })
+      }
+      return new Promise((resolve) => {
+        resolve99 = resolve
+      })
+    })
+
+    const p42 = musicSourceService.getSources(42)
+    const p99 = musicSourceService.getSources(99)
+
+    await vi.waitFor(() => {
+      expect(m.post).toHaveBeenCalledTimes(2)
+    })
+
+    resolve42({
+      status: 'ok',
+      data: {
+        sources: [
+          {
+            provider: 'animethemes',
+            kind: 'full',
+            audioUrl: 'https://a.moe/42.ogg',
+          },
+        ],
+      },
+    })
+    resolve99({
+      status: 'ok',
+      data: {
+        sources: [
+          {
+            provider: 'animethemes',
+            kind: 'full',
+            audioUrl: 'https://a.moe/99.ogg',
+          },
+        ],
+      },
+    })
+
+    const [r42, r99] = await Promise.all([p42, p99])
+    expect(r42).toEqual([
+      { provider: 'animethemes', audioUrl: 'https://a.moe/42.ogg' },
+    ])
+    expect(r99).toEqual([
+      { provider: 'animethemes', audioUrl: 'https://a.moe/99.ogg' },
+    ])
+    expect(m.post).toHaveBeenCalledWith('/v1/resolve-music', 42)
+    expect(m.post).toHaveBeenCalledWith('/v1/resolve-music', 99)
+  })
 })

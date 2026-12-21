@@ -58,6 +58,8 @@ describe('mapEpisodePageBlocks', () => {
     expect(entity).toMatchObject({
       kind: 'anime',
       title: 'Cowboy Bebop',
+      titleEnglish: 'Cowboy Bebop',
+      titleJapanese: 'カウボーイビバップ',
       href: '/anime/1/cowboy-bebop',
       genres: ['Action', 'Award Winning', 'Sci-Fi'],
     })

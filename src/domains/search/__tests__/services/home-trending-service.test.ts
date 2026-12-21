@@ -3,29 +3,17 @@
  *
  * @module domains/search/__tests__/services/home-trending-service
  * @remarks
- * `withCache` computes and stores when `shouldCache` allows it (spied); the
+ * The cache primitives are spied (`withCache` is real); the
  * repository and the anime media service are mocked, the mappers are real.
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-interface CacheOptions {
-  key: string
-  compute: () => Promise<unknown>
-  shouldCache: (value: unknown) => boolean
-  setCache: (key: string, value: unknown) => Promise<void>
-}
-
 vi.mock('@config/env', () => ({
   env: { NODE_ENV: 'test', LOG_LEVEL: 'silent' },
 }))
-vi.mock('@lib/cache', () => ({
+vi.mock('@lib/cache/cache-primitives', () => ({
   cacheGet: vi.fn(),
   cacheSet: vi.fn(),
-  withCache: vi.fn(async (options: CacheOptions) => {
-    const value = await options.compute()
-    if (options.shouldCache(value)) await options.setCache(options.key, value)
-    return value
-  }),
 }))
 vi.mock('@utils/logger-util', () => ({
   logger: { warn: vi.fn(), error: vi.fn(), info: vi.fn() },
@@ -48,7 +36,7 @@ vi.mock('@media/services/get-anime-media', () => ({
   getAnimeMediaByIds: vi.fn().mockResolvedValue({}),
 }))
 
-const cache = await import('@lib/cache')
+const cache = await import('@lib/cache/cache-primitives')
 const { homeTrendingService } = await import('@search/services/home-trending')
 
 const work = { malId: 1, title: 'Work' }
@@ -85,6 +73,7 @@ const stubAllPicks = () => {
 describe('homeTrendingService.getDossier', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    vi.mocked(cache.cacheGet).mockResolvedValue(null)
     stubAllPicks()
   })
 
@@ -124,8 +113,8 @@ describe('homeTrendingService.getDossier', () => {
   it('caches the dossier for a day under its versioned key', async () => {
     await homeTrendingService.getDossier()
 
-    const [{ key }] = vi.mocked(cache.withCache).mock.calls[0]
-    expect(key).toBe('search:home-trending:v3')
+    const key = 'search:home-trending:v4'
+    expect(cache.cacheGet).toHaveBeenCalledWith(key)
     expect(cache.cacheSet).toHaveBeenCalledWith(key, expect.any(Array), {
       ttlSeconds: 86_400,
     })

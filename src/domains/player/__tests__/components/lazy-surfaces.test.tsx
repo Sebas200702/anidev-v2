@@ -32,7 +32,7 @@ vi.mock('@player/components/MangaReader', () => ({
 vi.mock('@player/components/EnhanceHost', () => ({
   EnhanceHost: stub('EnhanceHost'),
 }))
-vi.mock('@player/components/EnhanceSettings', () => ({
+vi.mock('@player/components/enhance-settings', () => ({
   EnhanceSettingsPanel: stub('EnhanceSettingsPanel'),
 }))
 vi.mock('@player/components/PrefsPanel', () => ({
@@ -56,6 +56,21 @@ vi.mock('@player/components/SettingsAside/KindSettings', () => ({
 vi.mock('@player/components/SubtitleStylePanel', () => ({
   SubtitleStylePanel: stub('SubtitleStylePanel'),
 }))
+vi.mock('@player/components/MangaReader/ChapterArtwork', () => ({
+  ChapterArtwork: stub('ChapterArtwork'),
+}))
+vi.mock('@player/components/MusicVideoSurface', () => ({
+  MusicVideoSurface: stub('MusicVideoSurface'),
+}))
+vi.mock('@player/components/QueueColumn/QueueColumn', () => ({
+  QueueColumn: stub('QueueColumn'),
+}))
+vi.mock('@player/components/QueueColumn/QueuePeek', () => ({
+  QueuePeek: stub('QueuePeek'),
+}))
+vi.mock('@player/components/QueueDrawer/QueueDrawer', () => ({
+  QueueDrawer: stub('QueueDrawer'),
+}))
 
 const html = async (Surface: ComponentType) => {
   const { prelude } = await prerender(
@@ -74,8 +89,8 @@ const html = async (Surface: ComponentType) => {
 describe('lazy surfaces', () => {
   const entries = Object.entries(lazy) as [string, ComponentType][]
 
-  it('exposes the thirteen surfaces of the shell', () => {
-    expect(entries).toHaveLength(13)
+  it('exposes the eighteen surfaces of the shell', () => {
+    expect(entries).toHaveLength(18)
   })
 
   it.each(entries)('%s loads its own module', async (name, Surface) => {

@@ -11,8 +11,8 @@ import { selectDisplayStatus } from '@player/stores/use-player-store/selectors'
 import { playerStore } from '@player/stores/use-player-store/store'
 import type { MediaEngine } from '@player/types'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { FakeEngine } from '../helpers/engine'
-import { makeItem } from '../helpers/queue'
+import { FakeEngine } from '@player/__tests__/helpers/engine'
+import { makeItem } from '@player/__tests__/helpers/queue'
 
 let engine: FakeEngine
 let stop: () => void
@@ -280,5 +280,22 @@ describe('coordinator preload and controls', () => {
       prefs: { ...current.prefs, volume: 0.3 },
     }))
     expect(engine.setVolume).toHaveBeenLastCalledWith(0.3)
+  })
+})
+
+describe('coordinator close', () => {
+  it('releases the engine, and a late play does not resume anything', async () => {
+    const { controls } = start()
+    dispatch({ type: 'playNow', item: makeItem('a') })
+    await flush()
+    engine.play.mockClear()
+    dispatch({ type: 'clear' })
+    await flush()
+    expect(engine.pause).toHaveBeenCalled()
+    expect(engine.destroy).toHaveBeenCalled()
+    controls.play()
+    await flush()
+    expect(engine.play).not.toHaveBeenCalled()
+    expect(state().playback.status).toBe('idle')
   })
 })

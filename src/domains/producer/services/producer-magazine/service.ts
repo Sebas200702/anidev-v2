@@ -14,12 +14,9 @@
 import type { StaleResult } from '@lib/cache/cache-store-types'
 import { buildMediaUrl } from '@media/mappers/media-url'
 import { mangaBackdropService } from '@manga/services/manga-backdrop'
-import { mangaListService } from '@manga/services/manga-service'
+import { mangaListService } from '@manga/services/manga-list'
 import { buildEntitySlug } from '@utils/entity-route'
-import {
-  producerCacheKeys,
-  withProducerCache,
-} from '@producer/cache/producer-cache'
+import { producerMagazinePageCache } from '@producer/cache/producer-cache'
 import {
   PRODUCER_POPULAR_LIMIT,
   PRODUCER_TOP_GENRES_LIMIT,
@@ -91,7 +88,7 @@ export const producerMagazineService = {
    * @throws {InfraError} On database failure with no cached copy
    */
   getMagazinePage(malId: number): Promise<StaleResult<MagazinePage>> {
-    return withProducerCache(producerCacheKeys.magazinePage(malId), () =>
+    return producerMagazinePageCache.wrapStale(malId, () =>
       loadMagazinePage(malId)
     )
   },

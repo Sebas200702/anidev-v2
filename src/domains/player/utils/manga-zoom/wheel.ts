@@ -3,8 +3,7 @@
  *
  * @module domains/player/utils/manga-zoom/wheel
  */
-import { clampPan } from './util'
-import type { Point, Size } from './util'
+import { clampPan, type Point, type Size } from './util'
 
 /**
  * Pan a wheel moves the page to, or `null` when the page cannot move that

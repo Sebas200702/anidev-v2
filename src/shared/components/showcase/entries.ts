@@ -3,9 +3,14 @@
  *
  * @module shared/components/showcase/entries
  */
+import { aboutShowcaseEntries } from './entries-about'
+import { apiDocsShowcaseEntries } from './entries-api-docs'
+import { contentShowcaseEntries } from './entries-content'
+import { continueShowcaseEntries } from './entries-continue'
 import { designSystemShowcaseEntries } from './entries-design-system'
 import { genreShowcaseEntries } from './entries-genre'
 import { headingShowcaseEntries } from './entries-heading'
+import { iconShowcaseEntries } from './entries-icons'
 import { illustrationShowcaseEntries } from './entries-illustration'
 import { mediaShowcaseEntries } from './entries-media'
 import { placeholderShowcaseEntries } from './entries-placeholder'
@@ -16,6 +21,7 @@ import { queueShowcaseEntries } from './entries-queue'
 import { shelfShowcaseEntries } from './entries-shelf'
 import { shellShowcaseEntries } from './entries-shell'
 import { statusShowcaseEntries } from './entries-status'
+import { textFieldShowcaseEntries } from './entries-text-field'
 import type { ShowcaseEntry } from './types'
 
 /**
@@ -29,6 +35,10 @@ import type { ShowcaseEntry } from './types'
  */
 export const sharedShowcaseEntries: readonly ShowcaseEntry[] = [
   ...primitiveShowcaseEntries,
+  ...textFieldShowcaseEntries,
+  ...contentShowcaseEntries,
+  ...aboutShowcaseEntries,
+  ...apiDocsShowcaseEntries,
   ...designSystemShowcaseEntries,
   ...mediaShowcaseEntries,
   ...placeholderShowcaseEntries,
@@ -39,6 +49,8 @@ export const sharedShowcaseEntries: readonly ShowcaseEntry[] = [
   ...genreShowcaseEntries,
   ...headingShowcaseEntries,
   ...illustrationShowcaseEntries,
+  ...iconShowcaseEntries,
   ...shelfShowcaseEntries,
+  ...continueShowcaseEntries,
   ...shellShowcaseEntries,
 ]

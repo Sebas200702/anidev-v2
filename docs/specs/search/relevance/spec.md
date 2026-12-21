@@ -33,6 +33,26 @@ except that a person's name matches every query word in any order. An
 explicit non-relevance sort (`score`, `year`, `title`, `popularity`) still
 wins.
 
+### Requirement: The query and the stored text are folded alike
+
+Every text search filter (anime, manga, music, artists, staff, characters,
+studios, magazines, producers, published playlists) SHALL compare the
+**folded** query with the **folded** stored text, never the folded query with
+the raw column. Folding (JS `foldSearchText`, SQL `search_fold()`, migration
+`0038_search_fold`) composes the text (NFC), maps accented Latin letters to
+plain ones, lower-cases it, drops apostrophes and turns every run of spaces,
+punctuation and symbols into one space. The trigram indexes of the searched
+columns are built on `search_fold(column)`, so the match stays index-backed.
+`%`, `_` and `\` are separators, so they never act as `LIKE` wildcards. A query
+that folds to nothing (`!!!`) falls back to a raw, escaped `ILIKE`.
+
+#### Scenario: Accents and punctuation on either side
+
+- **WHEN** a client searches `pokemon`, `POKÉMON` or `pokémon:`
+- **THEN** each finds "Pokémon" and "Pokemon" alike
+- **WHEN** a client searches `re zero` or `hells paradise`
+- **THEN** "Re:Zero" and "Hell's Paradise" match
+
 #### Scenario: Exact title first
 
 - **WHEN** a client requests `GET /api/search?q=naruto&type=anime`
@@ -67,8 +87,8 @@ card shapes, same ordering) and `total` its total. The catalogs run
 server-side at most four at a time (each holds a page and a count query), so
 one request never takes more than 8 of the 10 pooled connections. A catalog
 that fails SHALL come back as `{ list: [], total: 0, error: true }` instead of
-failing the response; such an answer is not cached. `characters` and `staff`
-are empty (not errors) below their 2-character minimum. The answer is cached
+failing the response; such an answer is not cached. Every catalog
+returns an empty list (not an error) below the 3-character minimum. The answer is cached
 under `search:all:v1` for the catalog-search TTL. The quick-search All tab
 makes this one request instead of one per catalog.
 

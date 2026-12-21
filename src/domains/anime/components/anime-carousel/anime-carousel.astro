@@ -11,9 +11,11 @@
  * {@link CarouselRail}: on desktop, pill segments and controls raised above
  * the banner's foot (aligned to the copy's margins) so the first home
  * section can overlap that foot; story bars on mobile. Autoplay starts `off` in the markup and the
- * script turns it on, so without JS nothing pretends to advance. Every
- * slide's artwork loads eagerly (only the first at high priority; the page
- * also preloads it from `<head>`), so rotating never reveals a blank.
+ * script turns it on, so without JS nothing pretends to advance. Only the
+ * first slide's artwork loads eagerly at high priority (the page also
+ * preloads it from `<head>`); the rest are lazy and the script promotes the
+ * next slide's images to eager before it shows, so rotating never reveals a
+ * blank.
  *
  * @example
  * ```astro

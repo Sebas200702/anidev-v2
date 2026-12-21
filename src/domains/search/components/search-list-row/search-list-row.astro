@@ -11,18 +11,20 @@
  * add-to-queue icon beside the link (it asks which episodes or chapters).
  */
 import Picture from '@components/picture/picture.astro'
-import { toLqipUrl } from '@utils/media-variant'
+import { mediaWidthsUpTo, toLqipUrl } from '@utils/media-variant'
 import { StatusChip } from '@components/status-chip'
 import { QueueAddButton } from '@components/queue-add-button'
 import { getRowQueueRequest } from '@search/utils/row-queue-request'
 import type { SearchResultRow } from '@search/mappers/search-result-row'
-import { IconArrowRight, IconStarFilled } from '@tabler/icons-react'
-
+import { Icon } from '@components/icon'
+import { IconArrowRight, IconStarFilled } from '@components/icon/icons'
 interface Props {
   row: SearchResultRow
 }
 
 const { row } = Astro.props as Props
+/** A 48px thumb: the smallest candidate covers up to 3x. */
+const THUMB_WIDTHS = mediaWidthsUpTo(160)
 const Tag = row.href ? 'a' : 'div'
 const queueRequest = getRowQueueRequest(row)
 const monogram = row.title.replace(/[^\p{L}\p{N}]/gu, '').slice(0, 2)
@@ -54,7 +56,9 @@ const thumbSize = row.isRound
             imageUrl={row.imageUrl}
             smallImageUrl={toLqipUrl(row.imageUrl)}
             alt=""
-            imageStyles={row.thumb === 'logo' ? 'size-full bg-neutral-50 [&_img]:object-contain' : 'size-full'}
+            imageStyles={row.thumb === 'logo' ? 'size-full bg-logo-plate [&_img]:object-contain' : 'size-full'}
+            sizes="48px"
+            widths={THUMB_WIDTHS}
           />
         </span>
       )
@@ -62,10 +66,16 @@ const thumbSize = row.isRound
   </span>
   <div class="flex min-w-0 flex-1 flex-col gap-1">
     <p class="flex min-w-0 items-center gap-2">
-      <span class="font-heading text-on-surface group-hover:text-focus truncate text-sm font-semibold">{row.title}</span>
+      <span
+        data-title-en={row.titleEnglish || undefined}
+        data-title-ja={row.titleJapanese || undefined}
+        class="font-heading text-on-surface group-hover:text-focus truncate text-sm font-semibold"
+      >
+        {row.title}
+      </span>
       {
         row.tag && (
-          <span class="border-border-strong text-on-surface-muted font-label rounded-editorial shrink-0 border px-1.5 py-0.5 text-[10px] leading-none tracking-[0.14em] uppercase">
+          <span class="border-border-strong text-on-surface-muted font-label rounded-editorial shrink-0 border px-1.5 py-0.5 text-10 leading-none tracking-[0.14em] uppercase">
             {row.tag}
           </span>
         )
@@ -73,17 +83,17 @@ const thumbSize = row.isRound
     </p>
     {row.subtitle && <p class="text-on-surface-muted truncate text-xs">{row.subtitle}</p>}
     {row.status && <span class="self-start"><StatusChip status={row.status} /></span>}
-    {row.meta && <p class="font-label text-on-surface-subtle truncate text-[11px] tracking-wider uppercase">{row.meta}</p>}
+    {row.meta && <p class="font-label text-on-surface-subtle truncate text-11 tracking-wider uppercase">{row.meta}</p>}
   </div>
   {
     row.score && (
       <span class="font-label text-on-surface inline-flex shrink-0 items-center gap-1 text-xs">
-        <IconStarFilled aria-hidden="true" className="text-editorial-ink size-3" />
+        <Icon icon={IconStarFilled} aria-hidden="true" class="text-editorial-ink size-3" />
         {row.score}
       </span>
     )
   }
-  {row.href && <IconArrowRight aria-hidden="true" className="text-on-surface-subtle group-hover:text-focus size-4 shrink-0" />}
+  {row.href && <Icon icon={IconArrowRight} aria-hidden="true" class="text-on-surface-subtle group-hover:text-focus size-4 shrink-0" />}
 </Tag>
   {queueRequest && <QueueAddButton request={queueRequest} />}
 </div>

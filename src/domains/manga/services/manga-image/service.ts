@@ -9,18 +9,16 @@
  * their CDNs (some need a `Referer`), which is why the browser never talks to
  * them directly.
  */
-import { assertUpstreamHostAllowed } from '../../../streaming/hosts'
-import {
-  streamHostNotAllowed,
-  streamUpstreamError,
-} from '../../../streaming/errors'
+import { assertUpstreamHostAllowed } from '@streaming/hosts'
+import { streamHostNotAllowed, streamUpstreamError } from '@streaming/errors'
 import {
   cacheMangaImage,
   getCachedMangaImage,
-} from '../../cache/manga-image-cache'
-import type { CachedMangaImage } from '../../cache/manga-image-cache'
-import { verifyMangaImageToken } from '../manga-image-token'
+  type CachedMangaImage,
+} from '@manga/cache/manga-image-cache'
+import { verifyMangaImageToken } from '@manga/services/manga-image-token'
 import { resolveMangaImageCacheTtl, resolveMangaImageHeaders } from './hosts'
+import { LIGHT_KEY_SUFFIX, lightenImage, type MangaImageSize } from './light'
 import { fetchImageWithRetry } from './retry'
 
 const EXTENSION_TYPES: Record<string, string> = {
@@ -81,6 +79,24 @@ const toResponse = (
     },
   })
 
+/** The image in the size asked; the light copy is kept for the next reader. */
+const toSize = async (
+  url: string,
+  image: CachedMangaImage,
+  size: MangaImageSize,
+  cacheState: 'hit' | 'miss'
+): Promise<Response> => {
+  const light = size === 'light' ? await lightenImage(image) : undefined
+  if (!light) return toResponse(image, cacheState)
+  await cacheMangaImage(
+    `${url}${LIGHT_KEY_SUFFIX}`,
+    light.contentType,
+    light.body,
+    resolveMangaImageCacheTtl(new URL(url).hostname)
+  )
+  return toResponse(light, cacheState)
+}
+
 export const mangaImageService = {
   /**
    * Fetches one page image behind a signed token, through the Dragonfly cache.
@@ -92,14 +108,21 @@ export const mangaImageService = {
    * @throws {InfraError} `STREAM_UPSTREAM_ERROR` when the upstream fails or
    * answers with something that is not an image
    */
-  async fetchImage(token: string): Promise<Response> {
+  async fetchImage(
+    token: string,
+    size: MangaImageSize = 'original'
+  ): Promise<Response> {
     const { url, headers } = verifyMangaImageToken(token)
     // The host guard runs before the cache so a poisoned token never reads it.
     const target = new URL(url)
     if (target.protocol !== 'https:') throw streamHostNotAllowed({ url })
     assertUpstreamHostAllowed(target.hostname)
+    if (size === 'light') {
+      const kept = await getCachedMangaImage(`${url}${LIGHT_KEY_SUFFIX}`)
+      if (kept) return toResponse(kept, 'hit')
+    }
     const cached = await getCachedMangaImage(url)
-    if (cached) return toResponse(cached, 'hit')
+    if (cached) return toSize(url, cached, size, 'hit')
 
     let pending = inFlight.get(url)
     if (!pending) {
@@ -108,6 +131,6 @@ export const mangaImageService = {
       )
       inFlight.set(url, pending)
     }
-    return toResponse(await pending, 'miss')
+    return toSize(url, await pending, size, 'miss')
   },
 }

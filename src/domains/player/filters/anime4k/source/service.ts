@@ -5,9 +5,9 @@
  * @remarks Each file is its own chunk (`import()` of the raw text), fetched
  * the first time a pass that needs it is configured, then parsed once.
  */
-import { ANIME4K_PASS_IDS } from '../constants'
-import { parseHooks } from '../parse'
-import type { HookPass } from '../types'
+import { ANIME4K_PASS_IDS } from '@player/filters/anime4k/constants'
+import { parseHooks } from '@player/filters/anime4k/parse'
+import type { HookPass } from '@player/filters/anime4k/types'
 
 /** Id of a pass backed by an Anime4K shader file. */
 export type Anime4kPassId = (typeof ANIME4K_PASS_IDS)[number]
@@ -22,13 +22,41 @@ export type ShaderTextLoaders = Record<Anime4kPassId, () => Promise<string>>
 
 const DEFAULT_LOADERS: ShaderTextLoaders = {
   'anime4k-restore-s': async () =>
-    (await import('../vendor/Anime4K_Restore_CNN_S.glsl?raw')).default,
+    (
+      await import(
+        '@player/filters/anime4k/vendor/Anime4K_Restore_CNN_S.glsl?raw'
+      )
+    ).default,
   'anime4k-upscale-s': async () =>
-    (await import('../vendor/Anime4K_Upscale_CNN_x2_S.glsl?raw')).default,
+    (
+      await import(
+        '@player/filters/anime4k/vendor/Anime4K_Upscale_CNN_x2_S.glsl?raw'
+      )
+    ).default,
   'anime4k-restore-m': async () =>
-    (await import('../vendor/Anime4K_Restore_CNN_M.glsl?raw')).default,
+    (
+      await import(
+        '@player/filters/anime4k/vendor/Anime4K_Restore_CNN_M.glsl?raw'
+      )
+    ).default,
   'anime4k-upscale-m': async () =>
-    (await import('../vendor/Anime4K_Upscale_CNN_x2_M.glsl?raw')).default,
+    (
+      await import(
+        '@player/filters/anime4k/vendor/Anime4K_Upscale_CNN_x2_M.glsl?raw'
+      )
+    ).default,
+  'anime4k-restore-soft-s': async () =>
+    (
+      await import(
+        '@player/filters/anime4k/vendor/Anime4K_Restore_CNN_Soft_S.glsl?raw'
+      )
+    ).default,
+  'anime4k-restore-soft-m': async () =>
+    (
+      await import(
+        '@player/filters/anime4k/vendor/Anime4K_Restore_CNN_Soft_M.glsl?raw'
+      )
+    ).default,
 }
 
 const cache = new Map<Anime4kPassId, Promise<HookPass[]>>()

@@ -1,0 +1,131 @@
+---
+/**
+ * SettingsBoot — applies the settings of this browser before the first paint.
+ *
+ * @module domains/settings/components/settings-boot
+ * @remarks
+ * Inline in `<head>`, so it is the same for every visitor and the cached page
+ * stays shared. For a signed-in user it first takes the settings of the
+ * account; the ones of the visitor are put aside and come back after signing
+ * out. `account` is `undefined` for a visitor and `null` when it could not be
+ * read, which leaves the browser as it is.
+ */
+import { ACCOUNT_ELEMENT_ID } from '@settings/constants'
+import type { AccountSettings } from '@settings/schemas'
+import { SETTINGS_BOOT_NAMES as names } from './boot-names'
+import DiscoverMarks from './discover-marks.astro'
+import DisplayMarks from './display-marks.astro'
+
+interface Props {
+  account?: { userId: string; hasLook: boolean; settings: AccountSettings | null } | null
+}
+
+const { account } = Astro.props
+const isVisitor = account === undefined
+// `<` would let a value close the element.
+const json = JSON.stringify(account ?? null).replaceAll('<', '\\u003c')
+---
+
+<DiscoverMarks />
+<DisplayMarks />
+{!isVisitor && <script is:inline type="application/json" id={ACCOUNT_ELEMENT_ID} set:html={json} />}
+<script is:inline define:vars={{ names }}>
+  (() => {
+    const root = document.documentElement
+    const parse = (text) => {
+      try {
+        return JSON.parse(text) ?? {}
+      } catch {
+        return {}
+      }
+    }
+    const snapshot = () =>
+      JSON.stringify(
+        Object.fromEntries(
+          Object.entries(names.keys).flatMap(([group, key]) => {
+            const value = localStorage.getItem(key)
+            return value ? [[group, parse(value)]] : []
+          })
+        )
+      )
+    const restore = (settings) => {
+      for (const [group, key] of Object.entries(names.keys)) {
+        if (settings[group]) localStorage.setItem(key, JSON.stringify(settings[group]))
+        else localStorage.removeItem(key)
+      }
+    }
+    // Edge-cached pages carry no account: the hint cookie tells a signed-in
+    // viewer, and the client shell hands the account over once it is loaded.
+    const hasHint = () => /(?:^|;\s*)anidev_signed_in=1/.test(document.cookie)
+    const adopt = (fresh) => {
+      const element = document.getElementById(names.element)
+      const owner = localStorage.getItem(names.owner)
+      if (!element && !fresh) {
+        if (!owner || hasHint()) return
+        restore(parse(localStorage.getItem(names.visitor)))
+        for (const key of [names.owner, names.visitor, names.synced]) localStorage.removeItem(key)
+        return
+      }
+      const account = fresh ?? JSON.parse(element.textContent)
+      if (!account) return
+      const isNew = owner !== account.userId
+      if (isNew) {
+        if (owner) restore(parse(localStorage.getItem(names.visitor)))
+        else localStorage.setItem(names.visitor, snapshot())
+        localStorage.setItem(names.owner, account.userId)
+        localStorage.removeItem(names.synced)
+      }
+      // An account without settings takes the ones already chosen here.
+      if (!account.settings || localStorage.getItem(names.mode) === 'off') return
+      const synced = localStorage.getItem(names.synced)
+      if (!isNew && synced && synced !== snapshot()) return
+      restore(account.settings)
+      localStorage.setItem(names.synced, snapshot())
+    }
+    const CARD_PARTS = ['score', 'meta', 'status', 'rank']
+    const SORTS = ['score', 'popularity', 'year', 'title']
+    const setData = (name, value) => {
+      if (value) root.dataset[name] = value
+      else delete root.dataset[name]
+    }
+    // Cards and search: the page is the same for everybody, these only mark
+    // <html> and the styles and the card and toolbar scripts do the rest.
+    const applyCards = ({ cards = {}, search = {} }) => {
+      setData('cardSize', cards.size === 'small' || cards.size === 'large' ? cards.size : '')
+      const shown = Array.isArray(cards.show) ? cards.show : CARD_PARTS
+      setData('cardHide', CARD_PARTS.filter((part) => !shown.includes(part)).join(' '))
+      setData('searchView', search.view === 'list' ? 'list' : '')
+      setData('searchSort', SORTS.includes(search.sort) ? search.sort : '')
+      document.dispatchEvent(new CustomEvent('settings:applied'))
+    }
+    const apply = () => {
+      const site = parse(localStorage.getItem(names.keys.site))
+      window.applyDisplayMarks?.(site, parse(localStorage.getItem(names.keys.player)))
+      window.applyDiscoverMarks?.(site)
+      applyCards(site)
+      const hour = new Date().getHours()
+      root.dataset.daytime = hour >= 7 && hour < 20 ? 'day' : 'night'
+      const css = localStorage.getItem(names.css)
+      const isSignedIn = document.getElementById(names.element) || hasHint()
+      if (css && !isSignedIn && !document.getElementById('user-theme')) {
+        const style = document.createElement('style')
+        style.id = 'user-theme'
+        style.textContent = css
+        document.head.append(style)
+      }
+    }
+    const run = (step) => {
+      try {
+        step()
+      } catch {
+        // Blocked storage: the stock settings stay.
+      }
+    }
+    run(adopt)
+    run(apply)
+    window.applySettings = () => run(apply)
+    window.adoptAccountSettings = (account) => run(() => adopt(account))
+    // A client navigation brings a new `<html>` and `<head>`.
+    document.addEventListener('astro:after-swap', () => run(apply))
+  })()
+</script>

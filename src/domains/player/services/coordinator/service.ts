@@ -17,23 +17,15 @@
  */
 import { getCurrentUid } from '@player/services/queue'
 import type { PlayerState } from '@player/stores/use-player-store/types'
-import type { ExtrasControls } from '@player/services/music-extras'
 import type { PlaybackStatus } from '@player/types'
 import { activate, adopt } from './activation'
 import { type CoordinatorDeps, createContext } from './context'
 import type { PlaybackControls } from './controls'
+import type { Coordinator } from './coordinator-types'
 import { discardWarmed } from './lookahead'
 
 export type { CoordinatorDeps } from './context'
-
-/** Running coordinator. */
-export interface Coordinator {
-  controls: PlaybackControls
-  /** Sleep timer commands. */
-  extras: ExtrasControls
-  /** Begins reacting to the store; returns the stop function. */
-  start(): () => void
-}
+export type { Coordinator } from './coordinator-types'
 
 /** Creates a coordinator; nothing runs until `start()`. */
 export const createCoordinator = (deps: CoordinatorDeps): Coordinator => {
@@ -53,15 +45,23 @@ export const createCoordinator = (deps: CoordinatorDeps): Coordinator => {
     }
   }
 
+  const closeActive = () => {
+    // Closed: nothing may resume what is no longer on screen.
+    ctx.abort?.abort()
+    ctx.stopEngine()
+    ctx.stopEngine = () => {}
+    const { engine } = ctx
+    engine?.pause()
+    ctx.crossfader.dispose()
+    ctx.engine = undefined
+    ctx.activeUid = undefined
+    if (engine) void registry.release(engine.kind)
+  }
+
   const syncItem = (state: PlayerState) => {
     const uid = getCurrentUid(state.queue)
     if (uid === undefined) {
-      if (ctx.activeUid !== undefined) {
-        ctx.abort?.abort()
-        ctx.engine?.pause()
-        ctx.crossfader.dispose()
-        ctx.activeUid = undefined
-      }
+      if (ctx.activeUid !== undefined) closeActive()
     } else if (uid !== ctx.activeUid) {
       const taken = ctx.incoming?.uid === uid ? ctx.incoming : undefined
       // A prepared engine nobody took over must not keep playing on its own.
@@ -87,9 +87,13 @@ export const createCoordinator = (deps: CoordinatorDeps): Coordinator => {
   }
 
   const controls: PlaybackControls = {
-    play: () => ctx.setStatus('playing'),
+    play() {
+      if (getCurrentUid(store.getState().queue) === undefined) return
+      ctx.setStatus('playing')
+    },
     pause: () => ctx.setStatus('paused'),
     toggle() {
+      if (getCurrentUid(store.getState().queue) === undefined) return
       const { status } = store.getState().playback
       if (status === 'idle' || status === 'error') return
       if (status === 'ended') controls.seek(0)

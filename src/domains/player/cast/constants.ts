@@ -23,6 +23,20 @@ export const CONTENT_TYPES: Readonly<Record<string, string>> = {
   mkv: 'video/x-matroska',
   audio: 'audio/mpeg',
   mp3: 'audio/mpeg',
+  ogg: 'audio/ogg',
+  opus: 'audio/ogg',
+  m4a: 'audio/mp4',
+  aac: 'audio/mp4',
+  flac: 'audio/flac',
+  'audio-webm': 'audio/webm',
+  jpg: 'image/jpeg',
+  jpeg: 'image/jpeg',
+  png: 'image/png',
+  webp: 'image/webp',
+  gif: 'image/gif',
+  avif: 'image/avif',
+  /** Image whose extension is unknown (manga pages behind a proxy). */
+  image: 'image/jpeg',
 }
 
 /** Content type used when the format is not listed. */
@@ -31,3 +45,6 @@ export const FALLBACK_CONTENT_TYPE = 'video/mp4'
 /** Hosts a TV on the network can never reach. */
 export const UNREACHABLE_HOSTS =
   /^(localhost|0\.0\.0\.0|127\.\d+\.\d+\.\d+|\[?::1\]?)$/
+
+/** Content type of the subtitle tracks sent to the receiver. */
+export const TEXT_TRACK_CONTENT_TYPE = 'text/vtt'

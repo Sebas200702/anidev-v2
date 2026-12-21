@@ -7,9 +7,11 @@
  * floating card takes over). Swipe down closes the player, swipe up opens the
  * item's page.
  */
+import { useIsMusicBusy } from '@player/components/music-mode-toggle'
+import { useMusicSession } from '@player/engines/audio/session'
 import { playerStore } from '@player/stores/use-player-store/store'
 import { dispatch } from '@player/commands'
-import { openQueue } from '@player/components/QueueDrawer'
+import { openQueue } from '@player/components/QueueDrawer/open-queue'
 import { playbackControls } from '@player/services/coordinator'
 import {
   useCurrentItem,
@@ -18,21 +20,15 @@ import {
   usePlaybackStatus,
   usePlayerStore,
 } from '@player/stores/use-player-store'
-import type { MediaItem } from '@player/types'
 import { getItemRoute } from '@player/utils/item-route'
 import { stepMangaPage } from '@player/utils/manga-item'
 import { formatPageCounter, getMiniVariant } from '@player/utils/mini-variant'
 import { getSwipeAction } from '@player/utils/swipe'
 import { type PointerEvent, useRef } from 'react'
-import { useLyricLine } from '../MiniPlayer/use-lyric-line'
+import { useLyricLine } from '@player/components/MiniPlayer/use-lyric-line'
 import { goToRoute } from './go-to-route'
-import { type BarThumb, MobileBarView } from './MobileBarView'
-
-const getThumb = (item: MediaItem): BarThumb => {
-  if (item.kind === 'manga') return 'portrait'
-  const isVideo = item.kind !== 'music' || item.payload.mode === 'video'
-  return isVideo ? 'video' : 'square'
-}
+import { MobileBarView } from './MobileBarView'
+import { getThumb } from './thumb'
 
 const getProgress = (
   position: number,
@@ -51,6 +47,8 @@ export function MobileBar() {
   const status = usePlaybackStatus()
   const position = usePlaybackPosition()
   const duration = usePlaybackDuration()
+  const isBusy = useIsMusicBusy()
+  const isVideoMode = useMusicSession((state) => state.mode === 'video')
   const start = useRef<{ x: number; y: number }>(undefined)
   const lyricLine = useLyricLine(
     mode === 'mini' && item?.kind === 'music',
@@ -95,9 +93,10 @@ export function MobileBar() {
       subtitle={subtitle}
       lyricLine={lyricLine}
       artworkUrl={item.artworkUrl}
-      thumb={getThumb(item)}
+      thumb={getThumb(item, isVideoMode)}
       variant={variant}
       status={status}
+      isBusy={isBusy && item.kind === 'music'}
       progress={getProgress(position, duration, isReader)}
       onToggle={playbackControls.toggle}
       onPrevious={() => stepPage(-1)}

@@ -7,9 +7,11 @@ import { db } from '@db/client'
 import { character } from '@db/schemas/character'
 import { characterVoiceActor } from '@db/schemas/character-relations'
 import { staff } from '@db/schemas/staff'
-import { dbError } from '@shared/errors/db-errors'
-import { safeCharacterSql } from '@people/repositories/shared/safe-character'
-import { PROVISIONAL_NAME_PATTERN } from '@people/repositories/shared/sql'
+import { wrapDb } from '@shared/errors/db-errors'
+import {
+  PROVISIONAL_NAME_PATTERN,
+  safeCharacterSql,
+} from '@people/repositories/shared'
 import type { CharacterProfileRow, VoiceActorRow } from '@people/types'
 import { and, asc, eq, notLike, sql } from 'drizzle-orm'
 
@@ -24,7 +26,7 @@ export const characterProfileRepository = {
    * @throws {InfraError} On database failure
    */
   async getCharacter(malId: number): Promise<CharacterProfileRow | undefined> {
-    try {
+    return wrapDb('[GET_CHARACTER]', { malId }, async () => {
       const rows = await db
         .select({
           malId: character.malId,
@@ -49,9 +51,7 @@ export const characterProfileRepository = {
         )
         .limit(1)
       return rows[0]
-    } catch (error) {
-      throw dbError('[GET_CHARACTER]', { malId }, error)
-    }
+    })
   },
 
   /**
@@ -62,7 +62,7 @@ export const characterProfileRepository = {
    * @throws {InfraError} On database failure
    */
   async getVoiceActors(malId: number): Promise<VoiceActorRow[]> {
-    try {
+    return wrapDb('[GET_CHARACTER_VOICES]', { malId }, async () => {
       return await db
         .select({
           language: characterVoiceActor.language,
@@ -77,8 +77,6 @@ export const characterProfileRepository = {
           asc(characterVoiceActor.language),
           asc(staff.name)
         )
-    } catch (error) {
-      throw dbError('[GET_CHARACTER_VOICES]', { malId }, error)
-    }
+    })
   },
 }

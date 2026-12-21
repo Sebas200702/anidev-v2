@@ -1,6 +1,11 @@
+/**
+ * Episode media repository: stored media assets per episode.
+ *
+ * @module domains/media/repositories/episode-media/repository
+ */
 import { db } from '@db/client'
 import { episodeMedia } from '@db/schemas/episode-media'
-import { dbError } from '@shared/errors/db-errors'
+import { wrapDb } from '@shared/errors/db-errors'
 import type { MediaAsset } from '@media/types/media-types'
 import { and, asc, eq } from 'drizzle-orm'
 import type { GetEpisodeMediaByTypeParams } from './types'
@@ -26,30 +31,28 @@ export const episodeMediaRepository = {
     mediaType,
     episodeId,
   }: GetEpisodeMediaByTypeParams): Promise<MediaAsset[]> {
-    try {
-      const rows = await db
-        .select()
-        .from(episodeMedia)
-        .where(
-          and(
-            eq(episodeMedia.episodeId, episodeId),
-            eq(episodeMedia.mediaType, mediaType)
+    return wrapDb(
+      '[GET_MEDIA_BY_EPISODE_ID_AND_TYPE]',
+      { mediaType, episodeId },
+      async () => {
+        const rows = await db
+          .select()
+          .from(episodeMedia)
+          .where(
+            and(
+              eq(episodeMedia.episodeId, episodeId),
+              eq(episodeMedia.mediaType, mediaType)
+            )
           )
-        )
-        .orderBy(asc(episodeMedia.priority), asc(episodeMedia.id))
+          .orderBy(asc(episodeMedia.priority), asc(episodeMedia.id))
 
-      return rows.map((row) => ({
-        id: row.id,
-        mediaType: row.mediaType,
-        src: row.src,
-        size: row.size,
-      }))
-    } catch (error) {
-      throw dbError(
-        '[GET_MEDIA_BY_EPISODE_ID_AND_TYPE]',
-        { mediaType, episodeId },
-        error
-      )
-    }
+        return rows.map((row) => ({
+          id: row.id,
+          mediaType: row.mediaType,
+          src: row.src,
+          size: row.size,
+        }))
+      }
+    )
   },
 }

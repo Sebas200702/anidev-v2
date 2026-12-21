@@ -1,0 +1,97 @@
+---
+/**
+ * PositionList — positions held, ranked, as thin bars on a dashed track.
+ *
+ * @module domains/people/components/position-list/position-list
+ * @remarks
+ * Presentational and CSS-only. One row per position: a glyph for its type,
+ * the full name (wraps, never truncates), a bar scaled to the largest count
+ * and the count with its share. The top position takes the brand accent, the
+ * rest a muted tone. The track is capped so a single row reads as a deliberate
+ * row, not a giant bar. With an `href` a row is a real link (keyboard,
+ * middle-click, shareable) to the works behind it. Rows highlight on hover
+ * and keyboard focus.
+ *
+ * @example
+ * ```astro
+ * <PositionList positions={[{ name: 'Director', count: 11 }, { name: 'Producer', count: 3 }]} />
+ * ```
+ */
+import {
+  getPositionIcon,
+  getPositionLinkLabel,
+  getPositionShare,
+  getPositionWidth,
+} from './helpers'
+import type { PositionItem } from './types'
+
+interface Props {
+  positions: PositionItem[]
+}
+
+const { positions } = Astro.props as Props
+const max = Math.max(0, ...positions.map(({ count }) => count))
+const total = positions.reduce((sum, { count }) => sum + count, 0)
+import { Icon } from '@components/icon'
+---
+
+{
+  positions.length > 0 && (
+    <ol class="flex flex-col">
+      {positions.map(({ name, count, href }, index) => {
+        const Glyph = getPositionIcon(name)
+        const isAccent = count === max
+        const Row = href ? 'a' : 'div'
+        const share = getPositionShare(count, total)
+        return (
+          <li class="border-border border-b border-dashed first:border-t">
+            <Row
+              href={href}
+              title={name}
+              aria-label={href ? getPositionLinkLabel(name, count) : undefined}
+              tabindex={href ? undefined : 0}
+              class:list={[
+                'group focus-visible:outline-focus hover:bg-surface-raised/60 grid grid-cols-[1.25rem_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1.5 px-1 py-3 transition-colors duration-150 outline-none focus-visible:outline-2 focus-visible:-outline-offset-2',
+              ]}
+            >
+              <Icon icon={Glyph}
+                aria-hidden="true"
+                strokeWidth={1.75}
+                class={`row-span-2 size-5 ${isAccent ? 'text-brand-300' : 'text-on-surface-subtle'}`}
+              />
+              <span class="font-label text-on-surface-muted group-hover:text-on-surface text-xs tracking-[0.12em] [overflow-wrap:anywhere] break-words uppercase">
+                {name}
+              </span>
+              <span class="font-label row-span-2 flex flex-col items-end gap-0.5 text-right tabular-nums">
+                <span
+                  class:list={[
+                    'text-sm',
+                    isAccent ? 'text-brand-300' : 'text-on-surface',
+                  ]}
+                >
+                  {count.toLocaleString('en-US')}
+                </span>
+                <span class="text-on-surface-subtle text-10 tracking-[0.12em]">
+                  {share}%
+                </span>
+              </span>
+              <span
+                aria-hidden="true"
+                class="border-border block h-2 max-w-md border-b border-dashed"
+              >
+                <span
+                  class:list={[
+                    'motion-safe:animate-bar-grow-x block h-full origin-left transition-colors duration-150',
+                    isAccent ? 'bg-brand-400' : 'bg-brand-700',
+                    'group-hover:bg-brand-300 group-focus-visible:bg-brand-300',
+                  ]}
+                  style={`width: ${getPositionWidth(count, max)}%; animation-delay: ${index * 70}ms`}
+                />
+              </span>
+            </Row>
+          </li>
+        )
+      })}
+    </ol>
+  )
+}

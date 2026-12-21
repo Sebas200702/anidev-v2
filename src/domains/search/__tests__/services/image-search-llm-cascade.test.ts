@@ -6,7 +6,7 @@
  */
 
 import type { AnimeDB } from '@anime/types'
-import type { AnimeSearchCard } from '@search/services/catalog-search/types'
+import type { AnimeSearchCard } from '@search/types'
 import type { ImageSearchDeps } from '@search/services/image-search/service'
 import sharp from 'sharp'
 import { beforeEach, describe, expect, it, vi } from 'vitest'

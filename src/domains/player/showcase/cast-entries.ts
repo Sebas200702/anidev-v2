@@ -3,10 +3,11 @@
  *
  * @module domains/player/showcase/cast-entries
  */
-import CastButtonShowcase from '@player/components/CastButton/CastButtonShowcase.astro'
-import CastStageShowcase from '@player/components/CastStage/CastStageShowcase.astro'
+import CastButtonShowcase from '@player/components/CastButton/cast-button-showcase.astro'
+import CastStageShowcase from '@player/components/CastStage/cast-stage-showcase.astro'
 import type { ShowcaseEntry } from '@components/showcase'
-import { episodeItemFixture } from '../fixtures'
+import { episodeItemFixture } from '@player/fixtures'
+import { textControl, selectControl } from './controls'
 
 /** Cast button states and the destination scrim. */
 export const castShowcaseEntries: readonly ShowcaseEntry[] = [
@@ -19,13 +20,13 @@ export const castShowcaseEntries: readonly ShowcaseEntry[] = [
     component: CastButtonShowcase,
     fixture: { phase: 'available', device: 'Living room' },
     controls: [
-      {
-        name: 'phase',
-        label: 'Phase',
-        kind: 'select',
-        options: ['unavailable', 'available', 'connecting', 'connected'],
-      },
-      { name: 'device', label: 'Device', kind: 'text' },
+      selectControl('phase', 'Phase', [
+        'unavailable',
+        'available',
+        'connecting',
+        'connected',
+      ]),
+      textControl('device', 'Device'),
     ],
     stageClass: 'max-w-xs',
   },
@@ -40,7 +41,7 @@ export const castShowcaseEntries: readonly ShowcaseEntry[] = [
       label: 'Playing on Living room',
       artworkUrl: episodeItemFixture.artworkUrl,
     },
-    controls: [{ name: 'label', label: 'Label', kind: 'text' }],
+    controls: [textControl('label', 'Label')],
     stageClass: 'max-w-3xl',
   },
 ]

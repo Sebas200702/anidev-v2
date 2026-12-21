@@ -7,9 +7,14 @@
  * the backend reports `unknown`, which keeps the button visible on browsers
  * that can cast; once the SDK answers, availability follows the device scan.
  */
-import { DEFAULT_RECEIVER_APP_ID } from '../constants'
-import { buildReceiverMedia } from '../receiver'
-import type { BackendHooks, CastBackend } from '../types'
+import { DEFAULT_RECEIVER_APP_ID } from '@player/cast/constants'
+import {
+  playerCastSettings,
+  withSettings,
+  type CastSettings,
+} from '@player/cast/engine/settings'
+import { buildReceiverMedia, isReceiverReachable } from '@player/cast/receiver'
+import type { BackendHooks, CastBackend } from '@player/cast/types'
 import { createGoogleControl } from './google-session'
 import { createSdkLoader } from './sdk-loader'
 import type { CastGlobals } from './sdk-types'
@@ -21,6 +26,8 @@ export interface GoogleCastOptions {
   loadSdk?: () => Promise<CastGlobals>
   origin?: () => string
   receiverAppId?: string
+  /** Speed and subtitle style the first load starts with. */
+  settings?: CastSettings
 }
 
 const isChromium = () =>
@@ -62,24 +69,38 @@ export const createGoogleCastBackend = (
   return {
     id: 'google',
     watch(_target, hooks) {
-      hooks.onAvailability(isSupported() ? 'unknown' : 'no')
+      // A receiver outside the LAN cannot load media from localhost or HTTP.
+      const canCast = isSupported() && isReceiverReachable(origin())
+      hooks.onAvailability(canCast ? 'unknown' : 'no')
       return () => undefined
     },
     async start(target, hooks) {
-      const media = buildReceiverMedia(target, origin())
+      const built = buildReceiverMedia(target, origin())
+      const media =
+        built && withSettings(built, options.settings ?? playerCastSettings)
       if (!media) throw new Error('The receiver cannot reach this origin')
       hooks.onConnecting()
       try {
         ready ??= connect(hooks)
         const { globals, context } = await ready
-        const failure = await context.requestSession()
-        const session = context.getCurrentSession()
-        if (failure || !session) {
+        // The SDK rejects with an error code when the picker is dismissed.
+        const isOpen = await context.requestSession().then(
+          () => true,
+          () => false
+        )
+        const session = isOpen ? context.getCurrentSession() : null
+        if (!session) {
           hooks.onDisconnected()
           return undefined
         }
         const control = createGoogleControl(globals)
-        await control.load(media)
+        try {
+          await control.load(media)
+        } catch (error) {
+          // The TV would stay connected on an empty receiver.
+          control.end()
+          throw error
+        }
         hooks.onConnected(session.getCastDevice().friendlyName)
         return control
       } catch (error) {

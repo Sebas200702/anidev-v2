@@ -38,3 +38,6 @@ export type {
   MangaFilters,
   MangaFiltersParams,
 } from './manga-api.d-types'
+export type * from './manga-chapters-service-types'
+export type * from './manga-catalog-repository-types'
+export type * from './manga-related-repository-types'

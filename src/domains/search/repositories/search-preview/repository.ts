@@ -4,7 +4,7 @@
  * @module domains/search/repositories/search-preview/repository
  */
 import { db } from '@db/client'
-import { dbError } from '@shared/errors/db-errors'
+import { wrapDb } from '@shared/errors/db-errors'
 import type { SQL } from 'drizzle-orm'
 import { magazinePreviewSql, studioPreviewSql } from './sql-companies'
 import { animePreviewSql, mangaPreviewSql, musicPreviewSql } from './sql-media'
@@ -13,7 +13,10 @@ import {
   characterPreviewSql,
   staffPreviewSql,
 } from './sql-people'
-import type { PreviewRowByType, SearchPreviewType } from './types'
+import type {
+  PreviewRowByType,
+  SearchPreviewType,
+} from '@search/types/search-preview-repository-types'
 
 const QUERIES: Record<SearchPreviewType, (id: number) => SQL> = {
   anime: animePreviewSql,
@@ -45,13 +48,11 @@ export const searchPreviewRepository = {
     type: Type,
     id: number
   ): Promise<PreviewRowByType[Type] | undefined> {
-    try {
+    return wrapDb('[SEARCH_PREVIEW]', { type, id }, async () => {
       const { rows } = await db.execute<PreviewRowByType[Type]>(
         QUERIES[type](id)
       )
       return rows[0] as PreviewRowByType[Type] | undefined
-    } catch (error) {
-      throw dbError('[SEARCH_PREVIEW]', { type, id }, error)
-    }
+    })
   },
 }

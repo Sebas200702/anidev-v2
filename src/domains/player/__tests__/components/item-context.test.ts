@@ -7,9 +7,9 @@ import {
   getArtworkFrame,
   getNavFallback,
   getItemDescription,
-} from '@player/components/ItemContext/helpers'
-import { META_ICONS } from '@player/components/MetaList/constants'
-import { resolveMetaItems } from '@player/components/MetaList/helpers'
+} from '@player/components/item-context/helpers'
+import { META_ICONS } from '@player/components/meta-list/constants'
+import { resolveMetaItems } from '@player/components/meta-list/helpers'
 import { describe, expect, it } from 'vitest'
 
 describe('getArtworkFrame', () => {

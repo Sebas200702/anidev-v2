@@ -61,11 +61,11 @@ export const summarizeOffsets = (
   const n = rows.length
   const sorted = rows.map((r) => r.offsetMs).sort((a, b) => a - b)
   const mid = sorted.length >> 1
-  const median = n
-    ? sorted.length % 2
-      ? sorted[mid]
-      : (sorted[mid - 1] + sorted[mid]) / 2
-    : 0
+  let median = 0
+  if (n > 0) {
+    median =
+      sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2
+  }
   const count = (f: (r: OffsetResult) => boolean) => rows.filter(f).length
   const avg = (f: (r: OffsetResult) => number) =>
     n ? rows.reduce((s, r) => s + f(r), 0) / n : 0

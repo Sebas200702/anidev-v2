@@ -3,7 +3,7 @@
  *
  * @module domains/streaming/signing/expiry
  */
-import { STREAM_EXPIRY_WINDOW_SECONDS } from '../constants'
+import { STREAM_EXPIRY_WINDOW_SECONDS } from '@streaming/constants'
 
 /**
  * Computes the signed expiry (unix seconds) for a URL minted now.

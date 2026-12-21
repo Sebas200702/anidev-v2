@@ -3,54 +3,18 @@
  *
  * @module shared/components/icon/constants
  * @remarks
- * The ones repeated across cards and song tiles (score stars, store links,
- * play buttons, dossier rows…). Each is defined once per page as a
- * `<symbol>` and every use is a `<use>` reference, which shrinks the HTML
- * and skips a React render per icon. Any other icon still renders inline.
+ * The ones repeated across cards, shelves, menus and dossiers (score stars,
+ * kind glyphs, chevrons, play buttons…). Each is defined once per page as a
+ * `<symbol>` and every use is a `<use>` reference, which shrinks the HTML and
+ * the DOM and skips a React render per icon. Any other icon still renders
+ * inline. Add an icon here when it repeats; one-off icons stay inline, since
+ * a symbol costs bytes on every page.
  */
-import {
-  IconArrowRight,
-  IconArrowUpRight,
-  IconBrandAmazon,
-  IconBrandApple,
-  IconBrandSpotify,
-  IconBrandYoutube,
-  IconCalendar,
-  IconChevronLeft,
-  IconChevronRight,
-  IconDeviceTv,
-  IconDotsVertical,
-  IconLanguage,
-  IconListDetails,
-  IconMicrophone,
-  IconMovie,
-  IconPlayerPauseFilled,
-  IconPlayerPlay,
-  IconPlayerPlayFilled,
-  IconStarFilled,
-  IconTrophy,
-} from '@tabler/icons-react'
+import { CATALOG_SPRITE_ICONS } from './sprite-icons-catalog'
+import { UI_SPRITE_ICONS } from './sprite-icons-ui'
 import type { IconComponent } from './types'
 
 export const SPRITE_ICONS: readonly IconComponent[] = [
-  IconArrowRight,
-  IconArrowUpRight,
-  IconBrandAmazon,
-  IconBrandApple,
-  IconBrandSpotify,
-  IconBrandYoutube,
-  IconCalendar,
-  IconChevronLeft,
-  IconChevronRight,
-  IconDeviceTv,
-  IconDotsVertical,
-  IconLanguage,
-  IconListDetails,
-  IconMicrophone,
-  IconMovie,
-  IconPlayerPauseFilled,
-  IconPlayerPlay,
-  IconPlayerPlayFilled,
-  IconStarFilled,
-  IconTrophy,
+  ...UI_SPRITE_ICONS,
+  ...CATALOG_SPRITE_ICONS,
 ]

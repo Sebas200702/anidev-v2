@@ -7,7 +7,8 @@
  * so the default headers mimic a browser coming from MyAnimeList. Wikimedia
  * (Commons logos stored from Wikidata) does the opposite: its robot policy
  * answers a spoofed browser User-Agent with `429 We suspect this request is
- * automated`, and only serves clients that name themselves.
+ * automated`, and only serves clients that name themselves. MangaDex covers
+ * answer a spoofed browser with an HTML page, so they get the honest name too.
  *
  * @see https://w.wiki/4wJS (Wikimedia User-Agent policy)
  */
@@ -20,7 +21,15 @@ const BROWSER_USER_AGENT =
 export const MEDIA_BOT_USER_AGENT = 'AniDevMediaProxy/1.0 (image optimizer)'
 
 /** Domains (and their subdomains) that require {@link MEDIA_BOT_USER_AGENT}. */
-const BOT_ONLY_DOMAINS = ['wikimedia.org', 'wikipedia.org', 'wikidata.org']
+const BOT_ONLY_DOMAINS = [
+  'wikimedia.org',
+  'wikipedia.org',
+  'wikidata.org',
+  'mangadex.org',
+]
+
+/** Domains (and their subdomains) that should not receive a spoofed MAL Referer. */
+const NO_REFERER_DOMAINS = ['animethemes.moe']
 
 const hostOf = (url: string): string => {
   try {
@@ -30,13 +39,9 @@ const hostOf = (url: string): string => {
   }
 }
 
-/** Whether `url` belongs to a host that rejects browser User-Agents. */
-const requiresBotUserAgent = (url: string): boolean => {
-  const host = hostOf(url)
-  return BOT_ONLY_DOMAINS.some(
-    (domain) => host === domain || host.endsWith(`.${domain}`)
-  )
-}
+/** Whether `host` matches any domain (or subdomain) in `domains`. */
+const matchesDomain = (host: string, domains: readonly string[]): boolean =>
+  domains.some((domain) => host === domain || host.endsWith(`.${domain}`))
 
 /**
  * Headers for an upstream media request.
@@ -51,8 +56,12 @@ export const upstreamHeaders = (
   accept: string
 ): Record<string, string> => {
   const base = { Accept: accept, 'Accept-Encoding': 'gzip, deflate, br' }
-  if (requiresBotUserAgent(url)) {
+  const host = hostOf(url)
+  if (matchesDomain(host, BOT_ONLY_DOMAINS)) {
     return { ...base, 'User-Agent': MEDIA_BOT_USER_AGENT }
+  }
+  if (matchesDomain(host, NO_REFERER_DOMAINS)) {
+    return { ...base, 'User-Agent': BROWSER_USER_AGENT }
   }
   return {
     ...base,

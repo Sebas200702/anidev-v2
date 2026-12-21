@@ -8,7 +8,7 @@
  * idempotent retries, role enforcement and that the SSE stream carries the
  * sequenced commands with the server-computed playback state.
  */
-import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest'
 import type { Pool as PgPool } from 'pg'
 
 const enabled = !!process.env.RUN_DB_TESTS
@@ -58,6 +58,14 @@ describe.skipIf(!enabled)('party command service (integration)', () => {
     ;({ queueStateStore: queueStore } = await import(
       '@party/cache/queue-state'
     ))
+  })
+
+  // Rooms are capped per owner: free the slots between tests.
+  afterEach(async () => {
+    await pool.query(
+      `UPDATE party_room SET is_active = false WHERE owner_id = $1`,
+      [HOST]
+    )
   })
 
   afterAll(async () => {

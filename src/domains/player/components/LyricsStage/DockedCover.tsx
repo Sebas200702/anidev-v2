@@ -10,6 +10,7 @@
  * title dissolve out over the incoming ones for `dissolveMs` (music.html
  * FIG. 07, "Saliendo / Entrando").
  */
+import { Picture } from '@components/picture/Picture'
 import { withArtworkWidth } from '@player/utils/artwork-width'
 import { useEffect, useRef } from 'react'
 import { fadeElement, useDissolve } from './use-dissolve'
@@ -33,10 +34,12 @@ function CoverFace({ face }: Readonly<{ face: Face }>) {
   return (
     <>
       {face.artworkUrl ? (
-        <img
-          src={withArtworkWidth(face.artworkUrl, 640)}
+        <Picture
+          imageUrl={withArtworkWidth(face.artworkUrl, 640) ?? ''}
           alt={`Cover of ${face.title}`}
-          className="rounded-editorial shadow-lift aspect-square w-full object-cover"
+          loading="eager"
+          fetchPriority="auto"
+          imageStyles="rounded-editorial shadow-lift aspect-square w-full"
         />
       ) : null}
       <div className="flex min-w-0 flex-col gap-1">

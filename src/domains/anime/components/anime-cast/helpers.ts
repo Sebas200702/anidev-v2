@@ -72,3 +72,24 @@ export const getCastLanguages = (
         Number(a.id === JAPANESE_LANGUAGE_ID) || b.count - a.count
   )
 }
+
+const SAFE_LANGUAGE_ID = /^[a-z0-9-]+$/
+
+/**
+ * Generates CSS `:has()` rules that hide non-selected voice blocks inside
+ * `[data-cast]` when a radio input with `data-cast-language` is checked.
+ *
+ * @param languages - Available dub languages
+ * @returns Stylesheet text, or empty string when no valid languages exist
+ */
+export const buildCastLanguageCss = (
+  languages: ReadonlyArray<Pick<CastLanguage, 'id'>>
+): string => {
+  const selectors = languages
+    .filter(({ id }) => SAFE_LANGUAGE_ID.test(id))
+    .map(
+      ({ id }) =>
+        `[data-cast]:has([data-cast-language="${id}"]:checked) [data-cast-voice]:not([data-cast-voice="${id}"])`
+    )
+  return selectors.length > 0 ? `${selectors.join(',\n')}{display:none}` : ''
+}

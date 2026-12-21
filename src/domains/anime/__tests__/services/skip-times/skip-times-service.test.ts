@@ -14,7 +14,7 @@ vi.mock('@utils/logger-util', () => ({
   logger: { warn: vi.fn(), info: vi.fn(), error: vi.fn() },
 }))
 
-import { skipTimesService } from '@anime/services/skip-times/service'
+import { skipTimesService } from '@anime/services/skip-times'
 
 const aniSkipBody = {
   found: true,

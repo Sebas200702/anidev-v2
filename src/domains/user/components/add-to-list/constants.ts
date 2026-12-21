@@ -15,6 +15,9 @@ export const HTTP_UNAUTHORIZED = 401
 /** Status preselected when the anime is not in a list yet. */
 export const DEFAULT_LIST_STATUS: UserListStatus = 'plan_to_watch'
 
+/** Stored choice of "New titles go to". */
+export const DEFAULT_STATUS_SETTING = 'site.lists.defaultStatus'
+
 /** Every list status with its human label, in list order. */
 export const LIST_STATUS_OPTIONS: readonly ListStatusOption[] = [
   { value: 'watching', label: 'Watching' },
@@ -37,5 +40,4 @@ export const LIST_MESSAGES = {
   pending: 'Saving…',
   sessionExpired: 'Your session expired. Sign in again.',
   failed: 'Could not update your list. Try again.',
-  signIn: 'Sign in to add this anime to your lists.',
 } as const

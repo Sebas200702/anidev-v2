@@ -8,13 +8,15 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 vi.mock('@config/env', () => ({ env: { NODE_ENV: 'test' } }))
 const redis = vi.hoisted(() => ({ getBuffer: vi.fn(), set: vi.fn() }))
 vi.mock('@lib/cache/client', () => ({ redis }))
+const { warn } = vi.hoisted(() => ({ warn: vi.fn() }))
+vi.mock('@utils/logger-util', () => ({ logger: { warn } }))
 
 const {
   cacheMangaImage,
   getCachedMangaImage,
   MANGA_IMAGE_CACHE_MAX_BYTES,
   MANGA_IMAGE_CACHE_TTL_SECONDS,
-} = await import('../../cache/manga-image-cache')
+} = await import('@manga/cache/manga-image-cache')
 
 const URL_A = 'https://img.example.com/a/1.webp'
 const bytes = Buffer.from([1, 2, 3, 4])
@@ -65,6 +67,14 @@ describe('manga image cache', () => {
     await expect(
       cacheMangaImage(URL_A, 'image/png', bytes)
     ).resolves.toBeUndefined()
+    expect(warn).toHaveBeenCalledWith(
+      expect.objectContaining({ err: expect.any(Error) }),
+      'Manga image cache read degraded (fail-open)'
+    )
+    expect(warn).toHaveBeenCalledWith(
+      expect.objectContaining({ err: expect.any(Error) }),
+      'Manga image cache write degraded (fail-open)'
+    )
   })
 
   it('ignores a corrupt entry instead of serving it', async () => {

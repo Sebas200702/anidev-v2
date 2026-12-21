@@ -1,3 +1,4 @@
+import { CHAIN_GAIN_COUNT } from '@player/engines/audio-chain/chain'
 import { vi } from 'vitest'
 
 /** Minimal `<audio>` stand-in driven by `emit`. */
@@ -16,6 +17,7 @@ export class FakeAudio extends EventTarget {
   duration = Number.NaN
   volume = 1
   playbackRate = 1
+  defaultPlaybackRate = 1
   paused = true
   ended = false
   error: { code: number } | null = null
@@ -29,7 +31,10 @@ export class FakeAudio extends EventTarget {
     this.paused = true
     this.emit('pause')
   })
-  load = vi.fn()
+  /** Like a real element, loading resets the speed to the default. */
+  load = vi.fn(() => {
+    this.playbackRate = this.defaultPlaybackRate
+  })
   removeAttribute = vi.fn((name: string) => {
     if (name === 'src') this.src = ''
   })
@@ -55,7 +60,13 @@ export class FakeContext {
   currentTime = 0
   sources: unknown[] = []
   /** Every gain node, in creation order: master, normaliser, channels. */
-  gains: { gain: ReturnType<typeof createParam>; connect: () => void }[] = []
+  gains: {
+    gain: ReturnType<typeof createParam>
+    connect: ReturnType<typeof vi.fn>
+    disconnect: ReturnType<typeof vi.fn>
+    channelCount: number
+    channelCountMode: string
+  }[] = []
   resume = vi.fn(async () => {
     this.state = 'running'
   })
@@ -65,8 +76,47 @@ export class FakeContext {
     return { connect: vi.fn() }
   })
   createGain = vi.fn(() => {
-    const node = { gain: createParam(), connect: vi.fn() }
+    const node = {
+      gain: createParam(),
+      connect: vi.fn(),
+      disconnect: vi.fn(),
+      channelCount: 2,
+      channelCountMode: 'max',
+    }
     this.gains.push(node)
+    return node
+  })
+  /** Biquad filters of the chain, in creation order. */
+  filters: Record<string, unknown>[] = []
+  /** Compressors of the chain: leveler, night, limiter. */
+  compressors: Record<string, unknown>[] = []
+  panners: { pan: ReturnType<typeof createParam>; connect: () => void }[] = []
+  createBiquadFilter = vi.fn(() => {
+    const node = {
+      type: '',
+      frequency: createParam(),
+      Q: createParam(),
+      gain: createParam(),
+      connect: vi.fn(),
+    }
+    this.filters.push(node)
+    return node
+  })
+  createDynamicsCompressor = vi.fn(() => {
+    const node = {
+      threshold: createParam(),
+      knee: createParam(),
+      ratio: createParam(),
+      attack: createParam(),
+      release: createParam(),
+      connect: vi.fn(),
+    }
+    this.compressors.push(node)
+    return node
+  })
+  createStereoPanner = vi.fn(() => {
+    const node = { pan: createParam(), connect: vi.fn() }
+    this.panners.push(node)
     return node
   })
   createAnalyser = vi.fn(() => ({
@@ -75,13 +125,13 @@ export class FakeContext {
     getFloatTimeDomainData: vi.fn((block: Float32Array) => block.fill(0.1)),
   }))
 
-  /** The master gain (first node the graph creates). */
+  /** The master gain (first node the graph creates after the chain's). */
   get gain() {
-    return this.gains[0].gain
+    return this.gains[CHAIN_GAIN_COUNT].gain
   }
 
   /** Channel gain of the n-th connected element. */
   channel(index: number) {
-    return this.gains[2 + index].gain
+    return this.gains[CHAIN_GAIN_COUNT + 2 + index].gain
   }
 }

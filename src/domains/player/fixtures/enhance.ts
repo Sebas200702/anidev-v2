@@ -3,7 +3,7 @@
  *
  * @module domains/player/fixtures/enhance
  */
-import type { EnhanceTicketProps } from '@player/components/EnhanceTicket'
+import type { EnhanceTicketProps } from '@player/components/enhance-ticket'
 import { detectCapabilities } from '@player/filters/capabilities'
 import { DEFAULT_FILTER_SETTINGS } from '@player/filters/constants'
 import { buildEnhanceMenu } from '@player/utils/enhance-menu'
@@ -14,12 +14,6 @@ const noop = () => {}
 export const enhanceCapsFixture = detectCapabilities({
   webgpu: false,
   webgl2: true,
-})
-
-/** A device without graphics acceleration. */
-export const enhanceNoCapsFixture = detectCapabilities({
-  webgpu: false,
-  webgl2: false,
 })
 
 /** The ticket while the filters are off, on a 720p source. */

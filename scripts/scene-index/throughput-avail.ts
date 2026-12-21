@@ -84,9 +84,10 @@ for (const r of sample.rows) {
     available: list.length > 0,
     providers: [...new Set(list.map((s) => s.provider))],
   })
-  console.error(
-    `${results.length}/${sample.rows.length} ${id} ${cached ? 'cached' : list.length ? 'refreshed' : 'none'}`
-  )
+  let state = 'none'
+  if (cached) state = 'cached'
+  else if (list.length) state = 'refreshed'
+  console.error(`${results.length}/${sample.rows.length} ${id} ${state}`)
 }
 writeFileSync(out, JSON.stringify({ totals: totals.rows[0], results }, null, 1))
 const ok = results.filter((x) => x.available).length

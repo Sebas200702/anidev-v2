@@ -5,16 +5,20 @@
  * @remarks The canvas keeps `preserveDrawingBuffer` off; read it (for
  * example `createImageBitmap(canvas)`) in the same task as `render`.
  */
-import { type HookPass, isAnime4kPass, loadHooks } from '../anime4k'
-import { planRender, type RenderPlan } from '../pipeline'
-import { sourceSize } from '../source'
+import {
+  type HookPass,
+  isAnime4kPass,
+  loadHooks,
+} from '@player/filters/anime4k'
+import { planRender, type RenderPlan } from '@player/filters/pipeline'
+import { sourceSize } from '@player/filters/source'
 import type {
   FilterBackend,
   FilterSource,
   OutputSize,
   Pass,
   PassId,
-} from '../types'
+} from '@player/filters/types'
 import {
   createGraphRunner,
   freeGraph,
@@ -22,6 +26,7 @@ import {
   type StepGraph,
 } from './anime4k'
 import { createPassDrawer } from './draw'
+import { waitForGpu } from './fence'
 import { freeTarget, makeTarget, makeTexture, type Target } from './texture'
 
 /** Creates the backend, or `null` when WebGL2 is not available. */
@@ -86,8 +91,9 @@ export function createWebGl2Backend(
     configure(next, size) {
       passes = next
       output = size
-      canvas.width = size.width
-      canvas.height = size.height
+      // Assigning a size clears the canvas, even when it is the same one.
+      if (canvas.width !== size.width) canvas.width = size.width
+      if (canvas.height !== size.height) canvas.height = size.height
       plan = null
     },
     render(source: FilterSource) {
@@ -127,6 +133,7 @@ export function createWebGl2Backend(
         }
       }
     },
+    settled: () => waitForGpu(gl),
     dispose() {
       freeTargets()
       drawer.dispose()

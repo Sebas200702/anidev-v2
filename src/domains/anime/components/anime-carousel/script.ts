@@ -21,9 +21,9 @@ import {
   getTabs,
   SWIPE_THRESHOLD_PX,
 } from './consts'
+import { paintSlides } from './paint-slides'
 import type { CarouselControls } from './types'
-
-const pad = (value: number) => String(value).padStart(2, '0')
+import { isMotionReduced } from '@utils/reduced-motion'
 
 /**
  * Wires the carousel currently in the DOM.
@@ -49,8 +49,7 @@ export const initCarousel = (): CarouselControls | undefined => {
   const tabs = getTabs()
   const counter = getCounter()
   const pauseButton = getPauseButton()
-  const canAutoplay =
-    total > 1 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  const canAutoplay = total > 1 && !isMotionReduced()
   let current = 0
   let isUserPaused = false
   let touchStartX: number | undefined
@@ -63,21 +62,7 @@ export const initCarousel = (): CarouselControls | undefined => {
     }
   )
 
-  const render = () => {
-    slides.forEach((slide, index) => {
-      const isActive = index === current
-      slide.style.opacity = isActive ? '1' : '0'
-      slide.style.zIndex = isActive ? '10' : '0'
-      slide.style.pointerEvents = isActive ? 'auto' : 'none'
-      slide.setAttribute('aria-hidden', String(!isActive))
-      slide.toggleAttribute('inert', !isActive)
-    })
-    tabs.forEach((tab, index) => {
-      tab.setAttribute('aria-selected', String(index === current))
-      tab.toggleAttribute('data-done', index < current)
-    })
-    if (counter) counter.textContent = `${pad(current + 1)} / ${pad(total)}`
-  }
+  const render = () => paintSlides({ slides, tabs, counter, current, total })
 
   function goToSlide(index: number) {
     current = ((index % total) + total) % total

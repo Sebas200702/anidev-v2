@@ -4,42 +4,46 @@
  * @module shared/components/picture/types
  */
 
+/** Extra attributes forwarded to the `<img>`; `true` is an empty attribute. */
+export type PictureImgAttrs = Record<string, string | boolean | undefined>
+
 /**
- * Props accepted by {@link Picture}.
+ * Props accepted by the Astro and React `Picture`.
  *
  * @remarks
- * - `smallImageUrl` doubles as the LQIP placeholder; pass the same URL as
- *   `imageUrl` to skip the blur-up layer.
+ * - `smallImageUrl` is accepted for signature parity and not rendered.
  * - `isBanner` marks the LCP image: eager loading, high fetch priority and
  *   explicit 1920×1080 intrinsics.
- * - `sizing: 'intrinsic'` keeps the image's own height (logos); the default
- *   `'fill'` covers the figure.
- * - `fit` sets how the image and its blurred placeholder fill the figure
- *   (`object-*` classes, default `object-cover object-center`); transparent
- *   art (clear art, logos) passes e.g. `object-contain object-bottom` so it
- *   is never cropped.
- * - `loading` / `fetchPriority` override the `isBanner` defaults, e.g. to
- *   keep a carousel's hidden slides eager but low priority.
- * - `placeholder` sets the hatch plate shown while loading or after an error
- *   (a `/placeholders/*.svg` URL); `/media` images derive it from their entity
- *   and type, and `false` turns it off.
- * - `sizes` (the slot's rendered width, as the `<img sizes>` attribute) turns
- *   a `/media` image responsive: `srcset` lists one copy per `widths`
- *   candidate (default {@link MEDIA_SRCSET_WIDTHS}). Cap `widths` at the
- *   source's own width so no candidate asks for upscaled pixels.
- * - `hideOnError` collapses the figure (plate included) when the image
- *   fails, for optional art such as title logos whose text sits nearby.
+ * - `sizing`: `'fill'` (default) covers the figure, `'intrinsic'` keeps the
+ *   image's own height (logos), `'natural'` keeps its natural width at the
+ *   figure's height (`h-full w-auto`), `'none'` adds no size classes (the
+ *   caller sizes the image through `imgStyles`).
+ * - `fit` sets how the image fills the figure (`object-*` classes).
+ * - `loading` / `fetchPriority` override the `isBanner` defaults.
+ * - `placeholder` sets the hatch plate (a `/placeholders/*.svg` URL);
+ *   `/media` images derive it, and `false` turns it off.
+ * - `sizes` turns a `/media` image responsive: `srcset` lists one copy per
+ *   `widths` candidate (default `MEDIA_SRCSET_WIDTHS`).
+ * - `hideOnError` collapses the figure when the image fails.
+ * - `isTitleLogo` asks `/media` for the variant that reads on the theme and
+ *   emits the `data-title-logo` / `data-*-src(set)` hooks.
+ * - `optimize: false` uses `imageUrl` as is (external avatars, static art):
+ *   no `/media` rewrite, `srcset`, light source or derived plate.
+ * - `referrerPolicy` goes on the `<img>`; `imgAttrs` forwards `data-*`, `id`
+ *   and other attributes to it; `imgStyles` adds classes to the `<img>`
+ *   (`imageStyles` styles the figure).
  */
 export interface PictureProps {
   imageStyles?: string
-  smallImageUrl: string
+  imgStyles?: string
+  smallImageUrl?: string
   imageUrl: string
-  alt?: string
+  alt: string
   isBanner?: boolean
   width?: number
   height?: number
   aspectRatio?: string
-  sizing?: 'fill' | 'intrinsic'
+  sizing?: 'fill' | 'intrinsic' | 'natural' | 'none'
   fit?: string
   loading?: 'eager' | 'lazy'
   fetchPriority?: 'high' | 'low' | 'auto'
@@ -47,4 +51,8 @@ export interface PictureProps {
   sizes?: string
   widths?: readonly number[]
   hideOnError?: boolean
+  isTitleLogo?: boolean
+  optimize?: boolean
+  referrerPolicy?: ReferrerPolicy
+  imgAttrs?: PictureImgAttrs
 }

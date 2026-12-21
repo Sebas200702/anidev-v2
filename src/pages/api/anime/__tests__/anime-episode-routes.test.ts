@@ -8,6 +8,7 @@
  * and the 404 codes surfaced from domain errors.
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { buildSignedPlayback } from '@/test-utils/signed-playback-fixture'
 
 vi.mock('@config/env', () => ({
   env: {
@@ -20,19 +21,32 @@ vi.mock('@config/env', () => ({
   },
 }))
 
-const { getEpisodes, getEpisode, getEpisodePlayback } = vi.hoisted(() => ({
-  getEpisodes: vi.fn(),
-  getEpisode: vi.fn(),
-  getEpisodePlayback: vi.fn(),
-}))
+const { getEpisodes, getEpisode, getEpisodePlayback, getSegments } = vi.hoisted(
+  () => ({
+    getEpisodes: vi.fn(),
+    getEpisode: vi.fn(),
+    getEpisodePlayback: vi.fn(),
+    getSegments: vi.fn(),
+  })
+)
 vi.mock('@anime/services/anime-episodes', () => ({
   animeEpisodesService: { getEpisodes, getEpisode, getEpisodePlayback },
 }))
+vi.mock('@anime/services/skip-times', () => ({
+  skipTimesService: { getSegments },
+}))
 
-const { GET: listRoute } = await import('../[malId]/episodes/index')
-const { GET: detailRoute } = await import('../[malId]/episodes/[number]')
+const { GET: listRoute } = await import(
+  '@/pages/api/anime/[malId]/episodes/index'
+)
+const { GET: detailRoute } = await import(
+  '@/pages/api/anime/[malId]/episodes/[number]'
+)
 const { GET: playbackRoute } = await import(
-  '../[malId]/episodes/[number]/playback'
+  '@/pages/api/anime/[malId]/episodes/[number]/playback'
+)
+const { GET: skipTimesRoute } = await import(
+  '@/pages/api/anime/[malId]/episodes/[number]/skip-times'
 )
 const { animeNotFound, episodeNotFound } = await import('@anime/errors')
 
@@ -64,6 +78,14 @@ const callPlayback = (malId: string, number: string) =>
   (playbackRoute as RouteFn)({
     request: new Request(
       `http://localhost:4321/api/anime/${malId}/episodes/${number}/playback`
+    ),
+    params: { malId, number },
+  })
+
+const callSkipTimes = (malId: string, number: string, search = '') =>
+  (skipTimesRoute as RouteFn)({
+    request: new Request(
+      `http://localhost:4321/api/anime/${malId}/episodes/${number}/skip-times${search}`
     ),
     params: { malId, number },
   })
@@ -135,41 +157,7 @@ describe('GET /api/anime/[malId]/episodes', () => {
 
 describe('GET /api/anime/[malId]/episodes/[number]', () => {
   it('returns the episode detail with signed playback sources and subtitles', async () => {
-    const hmac = 'a'.repeat(64)
-    const playback = {
-      sub: [
-        {
-          id: '42.sun.sub',
-          provider: 'sun',
-          serverName: 'VidSrc',
-          format: 'hls',
-          quality: '1080p',
-          priority: 10,
-          url: `/api/stream/42.sun.sub/1700086400/${hmac}`,
-          audioLanguage: 'ja',
-          subtitleType: 'softsub',
-          hardsubLanguage: null,
-          hasSubtitles: true,
-        },
-      ],
-      dub: [],
-      subtitles: [
-        {
-          id: 7,
-          language: 'en',
-          label: 'English',
-          url: `/api/stream/42.sun.sub/1700086400/${hmac}/vtt/zTlM7GtoUrCgk4IJEESVkQ`,
-        },
-      ],
-      languages: [
-        {
-          kind: 'sub',
-          language: 'en',
-          label: 'English',
-          sources: ['42.sun.sub'],
-        },
-      ],
-    }
+    const playback = buildSignedPlayback()
     getEpisode.mockResolvedValue({
       value: { ...item, synopsis: 'Tijuana.', playback },
       isStale: true,
@@ -327,5 +315,30 @@ describe('GET /api/anime/[malId]/episodes/[number]/playback', () => {
     const res = await callPlayback('999', '1')
     expect((await res.json()).code).toBe('ANIME_NOT_FOUND')
     expect(res.status).toBe(404)
+  })
+})
+
+describe('GET /api/anime/[malId]/episodes/[number]/skip-times', () => {
+  it('returns skip segments with LONG public cache headers', async () => {
+    const segment = { kind: 'Opening', startSeconds: 90, endSeconds: 180 }
+    getSegments.mockResolvedValue([segment])
+
+    const res = await callSkipTimes('52991', '1', '?duration=1440')
+    const body = await res.json()
+
+    expect(res.status).toBe(200)
+    expect(getSegments).toHaveBeenCalledWith(52991, 1, 1440)
+    expect(body.data.segments).toEqual([segment])
+    expect(res.headers.get('Cache-Control')).toBe(
+      'public, max-age=300, s-maxage=3600, stale-while-revalidate=86400'
+    )
+  })
+
+  it('stamps no-store on validation errors', async () => {
+    const res = await callSkipTimes('52991', '1')
+
+    expect(res.status).toBe(400)
+    expect(res.headers.get('Cache-Control')).toBe('no-store')
+    expect(getSegments).not.toHaveBeenCalled()
   })
 })

@@ -12,7 +12,7 @@ import {
   type NewMusicLyricsRow,
 } from '@db/schemas/music-lyrics'
 import { and, eq, sql } from 'drizzle-orm'
-import { dbError } from '@shared/errors/db-errors'
+import { wrapDb } from '@shared/errors/db-errors'
 
 export const musicLyricsRepository = {
   /**
@@ -25,16 +25,14 @@ export const musicLyricsRepository = {
   async findLyricsByMusicId(
     musicId: number
   ): Promise<MusicLyricsRow | undefined> {
-    try {
+    return wrapDb('[LYRICS_BY_MUSIC_ID]', { musicId }, async () => {
       const [row] = await db
         .select()
         .from(musicLyrics)
         .where(eq(musicLyrics.musicId, musicId))
         .limit(1)
       return row
-    } catch (error) {
-      throw dbError('[LYRICS_BY_MUSIC_ID]', { musicId }, error)
-    }
+    })
   },
 
   /**
@@ -44,15 +42,13 @@ export const musicLyricsRepository = {
    * @throws {InfraError} On database failure (`[LYRICS_UPSERT]`)
    */
   async upsertLyrics(row: NewMusicLyricsRow): Promise<void> {
-    try {
+    return wrapDb('[LYRICS_UPSERT]', { musicId: row.musicId }, async () => {
       const { musicId, ...rest } = row
       await db
         .insert(musicLyrics)
         .values(row)
         .onConflictDoUpdate({ target: musicLyrics.musicId, set: rest })
-    } catch (error) {
-      throw dbError('[LYRICS_UPSERT]', { musicId: row.musicId }, error)
-    }
+    })
   },
 
   /**
@@ -65,7 +61,7 @@ export const musicLyricsRepository = {
     musicId: number,
     cutKey: string
   ): Promise<MusicLyricCutRow | undefined> {
-    try {
+    return wrapDb('[LYRIC_CUT_FIND]', { musicId, cutKey }, async () => {
       const [row] = await db
         .select()
         .from(musicLyricCut)
@@ -77,9 +73,7 @@ export const musicLyricsRepository = {
         )
         .limit(1)
       return row
-    } catch (error) {
-      throw dbError('[LYRIC_CUT_FIND]', { musicId, cutKey }, error)
-    }
+    })
   },
 
   /**
@@ -88,7 +82,7 @@ export const musicLyricsRepository = {
    * @throws {InfraError} On database failure (`[LYRIC_CUT_PENDING]`)
    */
   async upsertPendingCut(musicId: number, cutKey: string): Promise<void> {
-    try {
+    return wrapDb('[LYRIC_CUT_PENDING]', { musicId, cutKey }, async () => {
       await db
         .insert(musicLyricCut)
         .values({ musicId, cutKey, status: 'pending' })
@@ -102,8 +96,6 @@ export const musicLyricsRepository = {
             eq(musicLyricCut.attempts, 0)
           ),
         })
-    } catch (error) {
-      throw dbError('[LYRIC_CUT_PENDING]', { musicId, cutKey }, error)
-    }
+    })
   },
 }

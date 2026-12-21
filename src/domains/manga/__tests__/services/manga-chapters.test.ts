@@ -8,15 +8,16 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 const repo = vi.hoisted(() => ({
   getLanguageSummary: vi.fn(),
   getChapters: vi.fn(),
+  getChapterSources: vi.fn(),
 }))
-vi.mock('../../repositories/manga-chapter', () => ({
+vi.mock('@manga/repositories/manga-chapter', () => ({
   mangaChapterRepository: repo,
 }))
 
 const catalog = vi.hoisted(() => ({
   getChapters: vi.fn(async (): Promise<unknown[]> => []),
 }))
-vi.mock('../../repositories/manga-catalog', () => ({
+vi.mock('@manga/repositories/manga-catalog', () => ({
   mangaCatalogRepository: catalog,
 }))
 vi.mock('@media/mappers/media-url', () => ({
@@ -27,9 +28,9 @@ vi.mock('@media/mappers/media-url', () => ({
 const state = vi.hoisted(() => ({
   isMangaPending: vi.fn(async () => false),
 }))
-vi.mock('../../cache/manga-source-state', () => state)
+vi.mock('@manga/cache/manga-source-state', () => state)
 
-const { mangaChaptersService } = await import('../../services/manga-chapters')
+const { mangaChaptersService } = await import('@manga/services/manga-chapters')
 
 const row = (
   id: number,
@@ -200,5 +201,12 @@ describe('mangaChaptersService.list', () => {
     repo.getLanguageSummary.mockResolvedValue([])
     state.isMangaPending.mockResolvedValue(true)
     expect((await mangaChaptersService.list(13)).pending).toBe(true)
+  })
+
+  it('delegates the stored chapter lookup to the repository', async () => {
+    const sources = { number: '3', language: 'es-419', sources: [] }
+    repo.getChapterSources.mockResolvedValue(sources)
+    expect(await mangaChaptersService.getChapterSources(13, 99)).toBe(sources)
+    expect(repo.getChapterSources).toHaveBeenCalledWith(13, 99)
   })
 })

@@ -1,9 +1,17 @@
 import { fileURLToPath, URL } from 'node:url'
+import { readFileSync } from 'node:fs'
 import { defineConfig } from 'vitest/config'
+
+const { version: appVersion } = JSON.parse(
+  readFileSync(new URL('./package.json', import.meta.url), 'utf8')
+)
 
 const alias = (path: string) => fileURLToPath(new URL(path, import.meta.url))
 
 export default defineConfig({
+  define: {
+    __APP_VERSION__: JSON.stringify(appVersion),
+  },
   resolve: {
     alias: {
       '@': alias('./src'),
@@ -14,7 +22,9 @@ export default defineConfig({
       '@media': alias('./src/domains/media'),
       '@music': alias('./src/domains/music'),
       '@player': alias('./src/domains/player'),
+      '@streaming': alias('./src/domains/streaming'),
       '@user': alias('./src/domains/user'),
+      '@settings': alias('./src/domains/settings'),
       '@party': alias('./src/domains/party'),
       '@search': alias('./src/domains/search'),
       '@producer': alias('./src/domains/producer'),
@@ -24,18 +34,28 @@ export default defineConfig({
       '@lib': alias('./src/lib'),
       '@config': alias('./src/config'),
       '@middleware': alias('./src/middleware'),
-      '@layouts': alias('./src/shared/layouts'),
+      '@layouts': alias('./src/layouts'),
       '@http': alias('./src/shared/http'),
       '@components': alias('./src/shared/components'),
       '@hooks': alias('./src/shared/hooks'),
       '@stores': alias('./src/shared/stores'),
       '@utils': alias('./src/shared/utils'),
       '@db': alias('./src/lib/db'),
+      '@e2e': alias('./e2e'),
+      '@scripts': alias('./scripts'),
     },
   },
   test: {
     environment: 'node',
-    include: ['src/**/__tests__/**/*.test.{ts,tsx}'],
+    // Node exposes an experimental `localStorage` global that warns when read
+    // without --localstorage-file. Tests stub storage themselves, so keep the
+    // Node implementation off the workers.
+    execArgv: ['--no-experimental-webstorage'],
+    include: [
+      'src/**/__tests__/**/*.test.{ts,tsx}',
+      'scripts/perf/__tests__/**/*.test.ts',
+      'scripts/check-conventions/__tests__/**/*.test.ts',
+    ],
     coverage: {
       provider: 'v8',
       reporter: ['text', 'html'],

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { currentOf, queueOf, run } from '../helpers/queue'
+import { currentOf, queueOf, run } from '@player/__tests__/helpers/queue'
 
 describe('queue navigation', () => {
   it('next archives the current item and advances', () => {
@@ -133,5 +133,21 @@ describe('queue navigation', () => {
     )
     expect(state.history).toEqual(['b', 'a'])
     expect(new Set(state.history).size).toBe(state.history.length)
+  })
+})
+
+describe('next that wraps', () => {
+  it('goes back to the first item at the end of the queue, once', () => {
+    const state = run([{ type: 'jumpTo', uid: 'b' }], queueOf('a', 'b'))
+    expect(currentOf(run([{ type: 'next', reason: 'ended' }], state))).toBe('b')
+    expect(
+      currentOf(run([{ type: 'next', reason: 'ended', wrap: true }], state))
+    ).toBe('a')
+  })
+
+  it('replays the only item of a queue', () => {
+    const state = queueOf('a')
+    const next = run([{ type: 'next', reason: 'ended', wrap: true }], state)
+    expect(next.restartNonce).toBe(state.restartNonce + 1)
   })
 })

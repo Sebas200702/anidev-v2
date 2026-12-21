@@ -18,12 +18,12 @@ const LQIP_QUALITY = 1
 
 /**
  * Candidate widths of a responsive `/media` image. The browser picks the
- * smallest one covering the slot (`sizes` × device pixel ratio). Kept to seven
+ * smallest one covering the slot (`sizes` × device pixel ratio). Kept to eight
  * widths (all in `OPTIMIZE_WIDTH_BUCKETS`) so each image has a bounded number
  * of variants to optimize and cache.
  */
 export const MEDIA_SRCSET_WIDTHS = [
-  160, 320, 480, 640, 960, 1280, 1920,
+  160, 320, 480, 640, 960, 1280, 1440, 1920,
 ] as const
 
 /** Candidates up to `max` px: skips copies the source cannot fill. */
@@ -36,7 +36,10 @@ const SRCSET_QUALITY = 70
 const isMediaUrl = (url: string) => url.startsWith('/media/')
 
 /** Sets query params on a `/media` URL, keeping the others (`source`, …). */
-const withParams = (url: string, values: Record<string, number>): string => {
+const withParams = (
+  url: string,
+  values: Record<string, number | string>
+): string => {
   const [path, query = ''] = url.split('?')
   const params = new URLSearchParams(query)
   for (const [key, value] of Object.entries(values)) {
@@ -50,6 +53,10 @@ export const toLqipUrl = (url: string): string => {
   if (!isMediaUrl(url)) return url
   return withParams(url, { w: LQIP_WIDTH, q: LQIP_QUALITY })
 }
+
+/** Title logo variant that reads on a light surface. */
+export const toLightSurfaceUrl = (url: string): string =>
+  isMediaUrl(url) ? withParams(url, { on: 'light' }) : url
 
 /** `/media/manga/2/cover/small` → `/media/manga/2/cover/large`. */
 export const toLargeMediaUrl = (url: string): string =>

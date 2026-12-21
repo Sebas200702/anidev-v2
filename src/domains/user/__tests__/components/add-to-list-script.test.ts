@@ -1,6 +1,15 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
+
+const ensureSession = vi.hoisted(() => vi.fn(async () => true))
+vi.mock('@utils/ensure-session', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@utils/ensure-session')>()),
+  ensureSession,
+}))
 import { SUBMIT_LABELS } from '@user/components/add-to-list/constants'
 import { initAddToList } from '@user/components/add-to-list/script'
+import { clearCachedShell } from '@utils/client-session'
+import { storeAnonymousShell } from '@utils/client-session/storage'
+import { resetEnsureSession } from '@utils/ensure-session'
 
 type Listener = (event?: unknown) => unknown
 
@@ -55,24 +64,13 @@ const createFormRoot = (dataset: Record<string, string>, omit?: string) => {
   }
 }
 
-const createAnonymousRoot = (omit?: string) => {
-  const trigger = createControl()
-  const note = createControl()
-  const root = {
-    dataset: { addToList: 'anonymous' },
-    querySelector: (selector: string) => {
-      if (selector === omit) return null
-      if (selector === '[data-sign-in-trigger]') return trigger
-      if (selector === '[data-sign-in-note]') return note
-      return null
-    },
-  }
-  return { root, trigger, note }
-}
-
 const stubDocument = (roots: unknown[], activeElement: unknown = null) =>
   vi.stubGlobal('document', {
     activeElement,
+    // What the shell cache touches when a session is recovered.
+    getElementById: () => null,
+    dispatchEvent: vi.fn(),
+    documentElement: { dataset: {} },
     querySelectorAll: (selector: string) =>
       selector === '[data-add-to-list]' ? roots : [],
   })
@@ -93,6 +91,47 @@ const authDataset = (hasEntry: string) => ({
 })
 
 describe('initAddToList (authenticated form)', () => {
+  it('waits for a choice when "New titles go to" is "Ask me"', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(jsonResponse(200, {}))
+    vi.stubGlobal('fetch', fetchMock)
+    vi.stubGlobal('localStorage', {
+      getItem: (key: string) =>
+        key === 'anidev:settings'
+          ? JSON.stringify({ lists: { defaultStatus: 'ask' } })
+          : null,
+      setItem: vi.fn(),
+    })
+    const ui = createFormRoot(authDataset('false'))
+    ui.select.value = 'plan_to_watch'
+    stubDocument([ui.root])
+
+    initAddToList()
+    expect(ui.select.value).toBe('')
+    expect(ui.submit.disabled).toBe(true)
+    ui.form.listeners.get('submit')?.({ preventDefault: vi.fn() })
+    expect(fetchMock).not.toHaveBeenCalled()
+
+    ui.select.value = 'watching'
+    ui.select.listeners.get('change')?.()
+    expect(ui.submit.disabled).toBe(false)
+    ui.form.listeners.get('submit')?.({ preventDefault: vi.fn() })
+    await flush()
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body).status).toBe('watching')
+  })
+
+  it('does not ask a title that is already in a list', () => {
+    vi.stubGlobal('localStorage', {
+      getItem: () => JSON.stringify({ lists: { defaultStatus: 'ask' } }),
+      setItem: vi.fn(),
+    })
+    const ui = createFormRoot(authDataset('true'))
+    ui.select.value = 'dropped'
+    stubDocument([ui.root])
+    initAddToList()
+    expect(ui.select.value).toBe('dropped')
+    expect(ui.submit.disabled).toBe(false)
+  })
+
   it('PUTs the selected status and flips to the update state on success', async () => {
     const fetchMock = vi.fn().mockResolvedValue(jsonResponse(200, {}))
     vi.stubGlobal('fetch', fetchMock)
@@ -259,45 +298,120 @@ describe('initAddToList (authenticated form)', () => {
   })
 })
 
-describe('initAddToList (anonymous)', () => {
-  it('shows the sign-in note and expands the trigger on click', () => {
-    const ui = createAnonymousRoot()
+describe('initAddToList lazy session', () => {
+  it('creates the guest session before the first PUT', async () => {
+    const order: string[] = []
+    ensureSession.mockImplementationOnce(async () => {
+      order.push('ensure')
+      return true
+    })
+    const fetchMock = vi.fn(async () => {
+      order.push('put')
+      return jsonResponse(200, {})
+    })
+    vi.stubGlobal('fetch', fetchMock)
+    const ui = createFormRoot(authDataset('false'))
+    ui.select.value = 'watching'
     stubDocument([ui.root])
-
     initAddToList()
-    ui.trigger.listeners.get('click')?.()
-
-    expect(ui.note.textContent).toBe('Sign in to add this anime to your lists.')
-    expect(ui.trigger.attributes['aria-expanded']).toBe('true')
+    ui.form.listeners.get('submit')?.({ preventDefault: vi.fn() })
+    await flush()
+    expect(order).toEqual(['ensure', 'put'])
   })
 
-  it('binds nothing when the note is missing', () => {
-    const ui = createAnonymousRoot('[data-sign-in-note]')
+  it('restores the form and says it failed when no session could be created', async () => {
+    ensureSession.mockResolvedValueOnce(false)
+    const fetchMock = vi.fn()
+    vi.stubGlobal('fetch', fetchMock)
+    const ui = createFormRoot(authDataset('false'))
+    ui.select.value = 'watching'
     stubDocument([ui.root])
-
-    const dispose = initAddToList()
-
-    expect(ui.trigger.listeners.size).toBe(0)
-    expect(() => dispose()).not.toThrow()
-  })
-
-  it('binds nothing when the trigger is missing', () => {
-    const ui = createAnonymousRoot('[data-sign-in-trigger]')
-    stubDocument([ui.root])
-
     initAddToList()
-
-    expect(ui.note.textContent).toBe('')
+    ui.form.listeners.get('submit')?.({ preventDefault: vi.fn() })
+    await flush()
+    expect(fetchMock).not.toHaveBeenCalled()
+    expect(ui.status.textContent).toBe('Could not update your list. Try again.')
+    expect(ui.root.dataset.hasEntry).toBe('false')
+    expect(ui.submit.disabled).toBe(false)
   })
+})
 
-  it('removes the click listener when the disposer runs', () => {
-    const ui = createAnonymousRoot()
+describe('initAddToList (session recovery on a 401)', () => {
+  const stubStorage = () => {
+    const store = new Map<string, string>()
+    vi.stubGlobal('localStorage', {
+      getItem: (key: string) => store.get(key) ?? null,
+      setItem: (key: string, value: string) => void store.set(key, value),
+      removeItem: (key: string) => void store.delete(key),
+    })
+    return store
+  }
+  const stubRoutes = (writeStatuses: number[]) => {
+    const writes = vi.fn(async () =>
+      jsonResponse(writeStatuses.shift() ?? 200, {})
+    )
+    const creation = vi.fn(
+      async () =>
+        new Response(
+          JSON.stringify({
+            data: { user: { id: 'anon-2', isAnonymous: true } },
+          }),
+          { status: 200 }
+        )
+    )
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string) =>
+        url === '/api/auth/anonymous' ? creation() : writes()
+      )
+    )
+    return { writes, creation }
+  }
+  const submit = async (action: 'submit' | 'remove') => {
+    const ui = createFormRoot(authDataset('true'))
     stubDocument([ui.root])
+    initAddToList()
+    if (action === 'submit')
+      ui.form.listeners.get('submit')?.({ preventDefault: vi.fn() })
+    else ui.remove.listeners.get('click')?.()
+    await flush()
+    await flush()
+  }
 
-    const dispose = initAddToList()
-    expect(ui.trigger.listeners.size).toBe(1)
-    dispose()
+  it.each(['submit', 'remove'] as const)(
+    'recovers the session once and retries the %s write on a stale guest shell',
+    async (action) => {
+      stubStorage()
+      clearCachedShell()
+      resetEnsureSession()
+      storeAnonymousShell('anon-stale')
+      const { writes, creation } = stubRoutes([401, 200])
+      await submit(action)
+      expect(creation).toHaveBeenCalledTimes(1)
+      expect(writes).toHaveBeenCalledTimes(2)
+    }
+  )
 
-    expect(ui.trigger.listeners.size).toBe(0)
+  it('does not retry a real user 401', async () => {
+    const store = stubStorage()
+    clearCachedShell()
+    resetEnsureSession()
+    store.set(
+      'anidev:shell:v1',
+      JSON.stringify({
+        user: {
+          id: 'real-1',
+          name: 'A',
+          email: 'a@b.c',
+          avatar: null,
+          canVerifyEmail: false,
+        },
+        appearance: { themeCss: '', themeMode: 'dark' },
+      })
+    )
+    const { writes, creation } = stubRoutes([401])
+    await submit('submit')
+    expect(creation).not.toHaveBeenCalled()
+    expect(writes).toHaveBeenCalledTimes(1)
   })
 })

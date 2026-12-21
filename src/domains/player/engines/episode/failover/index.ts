@@ -3,6 +3,7 @@
  *
  * @module domains/player/engines/episode/failover
  */
+export * from './page-lifecycle'
 export * from './report'
 export * from './reporter'
 export * from './stall'

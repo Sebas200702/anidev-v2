@@ -6,7 +6,7 @@
  * One model feeds both the docked bar and the fullscreen bar, so they never
  * disagree. Previous and next are page links the dock provides.
  */
-import { useEnhanceTicket } from '@player/components/EnhanceTicket'
+import { useEnhanceTicket } from '@player/components/enhance-ticket'
 import {
   navigateTo,
   toggleFullscreen,
@@ -36,7 +36,7 @@ import {
   buildSections,
 } from '@player/utils/episode-bar'
 import type { DockLinks } from '@player/utils/dock-links'
-import { formatClock } from '@player/utils/format-time'
+import { formatClock, formatDuration } from '@player/utils/format-time'
 import type { EpisodeDockBarViewProps } from './EpisodeDockBarView'
 import { renderEpisodePreview } from './EpisodePreview'
 import { playNextEpisode } from './next-episode'
@@ -96,7 +96,7 @@ export const useBarModel = (
     position,
     duration,
     positionLabel: formatClock(position),
-    durationLabel: formatClock(duration),
+    durationLabel: formatDuration(duration),
     sections: bar.sections,
     skippable: bar.skippable,
     activeSection: bar.activeSection,

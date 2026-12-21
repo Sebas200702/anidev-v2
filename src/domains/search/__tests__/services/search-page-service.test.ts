@@ -4,39 +4,32 @@
  * @module domains/search/__tests__/services/search-page-service
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { searchPageFactories } from '@search/__tests__/fixtures/search-page-mocks'
 
-const resolve = vi.fn()
-const listPopularGenres = vi.fn()
-const searchRequest = vi.fn()
-const fetchCatalogRequest = vi.fn()
-const searchAll = vi.fn()
-const getPreview = vi.fn()
-const listTrending = vi.fn()
-const listHistory = vi.fn()
-
-vi.mock('@search/services/search-facets', () => ({
-  searchFacetsService: { resolve, listPopularGenres },
-}))
-vi.mock('@search/services/catalog-search', () => ({
-  catalogSearchService: { searchRequest },
+const mocks = await vi.hoisted(async () =>
+  (
+    await import('@search/__tests__/fixtures/search-page-mocks')
+  ).createSearchPageMocks()
+)
+const {
+  resolve,
+  listPopularGenres,
+  searchRequest,
   fetchCatalogRequest,
-}))
-vi.mock('@search/services/catalog-search-all', () => ({
-  catalogSearchAllService: { search: searchAll },
-}))
-vi.mock('@search/services/search-preview', () => ({
-  searchPreviewService: { getPreview },
-}))
-vi.mock('@search/services/search-trending', () => ({
-  searchTrendingService: { list: listTrending },
-}))
-vi.mock('@search/services/search-history', () => ({
-  searchHistoryService: { list: listHistory },
-}))
-vi.mock('@utils/logger-util', () => ({ logger: { warn: vi.fn() } }))
-vi.mock('@search/services/search-query-stats', () => ({
-  searchQueryStatsService: { record: vi.fn(), getRuns: vi.fn() },
-}))
+  searchAll,
+  getPreview,
+  listTrending,
+} = mocks
+const factories = searchPageFactories(mocks)
+
+vi.mock('@search/services/search-facets', () => factories.facets())
+vi.mock('@search/services/catalog-search', () => factories.catalog())
+vi.mock('@search/services/catalog-search-all', () => factories.catalogAll())
+vi.mock('@search/services/search-preview', () => factories.preview())
+vi.mock('@search/services/search-trending', () => factories.trending())
+vi.mock('@search/services/search-history', () => factories.history())
+vi.mock('@utils/logger-util', () => factories.logger())
+vi.mock('@search/services/search-query-stats', () => factories.queryStats())
 
 const { searchPageService } = await import('@search/services/search-page')
 
@@ -59,6 +52,16 @@ describe('searchPageService', () => {
       isStale: false,
     })
     getPreview.mockResolvedValue({ value: { type: 'anime' }, isStale: false })
+  })
+
+  it('validates facets without querying the catalog (short query path)', async () => {
+    resolve.mockResolvedValue({ ok: false })
+    expect(await searchPageService.hasKnownFacets(state({ q: 'x' }))).toBe(
+      false
+    )
+    resolve.mockResolvedValue({ ok: true, filters: {} })
+    expect(await searchPageService.hasKnownFacets(state({ q: 'x' }))).toBe(true)
+    expect(searchRequest).not.toHaveBeenCalled()
   })
 
   it('answers not found for an unknown facet', async () => {

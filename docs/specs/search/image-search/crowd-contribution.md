@@ -35,15 +35,15 @@ span <= 300 000 ms, 1..1 000 frames, <= `floor(3.2 * span / 1000) + 1`
 frames, body <= 256 KiB (read through the bounded reader, so a chunked body
 without `Content-Length` is capped too).
 
-| Status | When |
-|--------|------|
-| 202 `{ data: { queued: true } }` | queued |
-| 400 | any body rule above, bad JSON |
-| 413 | body over 256 KiB |
-| 401 | feature off, bad/expired token, IP mismatch, flagged IP |
-| 409 | range intersects coverage / episode indexed, token already used for that `startMs`, or that minute of the episode is already pending |
-| 429 | `rl:scene-batch:<ip>`, or > 30 queued entries per IP hash per 6 h |
-| 503 | queue write failed; single-use, pending and counter keys are released |
+| Status                           | When                                                                                                                                 |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| 202 `{ data: { queued: true } }` | queued                                                                                                                               |
+| 400                              | any body rule above, bad JSON                                                                                                        |
+| 413                              | body over 256 KiB                                                                                                                    |
+| 401                              | feature off, bad/expired token, IP mismatch, flagged IP                                                                              |
+| 409                              | range intersects coverage / episode indexed, token already used for that `startMs`, or that minute of the episode is already pending |
+| 429                              | `rl:scene-batch:<ip>`, or > 30 queued entries per IP hash per 6 h                                                                    |
+| 503                              | queue write failed; single-use, pending and counter keys are released                                                                |
 
 Both routes answer `Cache-Control: no-store` and are public (no session).
 `navigator.sendBeacon(url, new Blob([json], { type: 'application/json' }))`

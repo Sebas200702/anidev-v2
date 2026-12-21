@@ -3,7 +3,7 @@
  *
  * @module domains/search/__tests__/services/image-search-learned-memory
  */
-import type { AnimeSearchCard } from '@search/services/catalog-search/types'
+import type { AnimeSearchCard } from '@search/types'
 import type { ImageSearchResult } from '@search/schemas/image-search-schema'
 import type { ImageSearchDeps } from '@search/services/image-search/service'
 import { beforeEach, describe, expect, it, vi } from 'vitest'

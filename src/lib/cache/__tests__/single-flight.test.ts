@@ -4,7 +4,7 @@
  * @module lib/cache/__tests__/single-flight
  */
 import { describe, expect, it, vi } from 'vitest'
-import { singleFlight } from '../single-flight'
+import { singleFlight } from '@lib/cache/single-flight'
 
 const deferred = <T>() => {
   let resolve!: (value: T) => void

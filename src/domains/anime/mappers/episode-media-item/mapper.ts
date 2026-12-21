@@ -14,6 +14,8 @@ import type { EpisodeItem } from '@player/types'
 export interface EpisodeMediaItemInput {
   malId: number
   animeTitle: string
+  /** Anime poster, when known. */
+  posterUrl?: string
   episode: {
     /** Surrogate episode key used by watch progress. */
     id: number
@@ -27,6 +29,7 @@ export interface EpisodeMediaItemInput {
 export const mapEpisodeToMediaItem = ({
   malId,
   animeTitle,
+  posterUrl,
   episode,
 }: EpisodeMediaItemInput): EpisodeItem => {
   const resourceId = `episode:${malId}:${episode.number}`
@@ -43,6 +46,7 @@ export const mapEpisodeToMediaItem = ({
       malId,
       episodeId: String(episode.id),
       number: episode.number,
+      posterUrl: posterUrl || undefined,
     },
   }
 }

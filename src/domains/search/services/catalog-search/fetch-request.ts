@@ -6,14 +6,14 @@
  */
 import { animeListService } from '@anime/services/anime-list'
 import type { StaleResult } from '@lib/cache/cache-store-types'
-import { mangaListService } from '@manga/services/manga-service'
+import { mangaListService } from '@manga/services/manga-list'
 import { artistSearchService } from '@music/services/artist-search'
 import { musicListService } from '@music/services/music-list'
 import { characterService } from '@people/services/character'
 import { personService } from '@people/services/person'
 import type { CatalogPageRequest } from '@search/mappers/catalog-request'
 import { searchProducersService } from '@search/services/search-producers'
-import type { CatalogSearchCardsPage } from './types'
+import type { CatalogSearchCardsPage } from '@search/types/catalog-search-service-types'
 
 /**
  * Delegates a catalog request to its service and tags the page with its type.

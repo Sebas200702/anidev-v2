@@ -8,10 +8,10 @@ import {
   STORYBOARD_SPRITE_MAX_AGE_SECONDS,
   STORYBOARD_VTT_MAX_AGE_SECONDS,
   STREAM_NO_STORE_CACHE_CONTROL,
-} from '../../constants'
-import { streamUpstreamError } from '../../errors'
-import { rewriteStoryboardVtt } from '../../playlist'
-import type { StreamPathParts } from '../../types/streaming-types'
+} from '@streaming/constants'
+import { streamUpstreamError } from '@streaming/errors'
+import { rewriteStoryboardVtt } from '@streaming/playlist'
+import type { StreamPathParts } from '@streaming/types/streaming-types'
 import { readBoundedText } from './read-text'
 
 /** Whether the kind is fetched directly from the provider CDN. */

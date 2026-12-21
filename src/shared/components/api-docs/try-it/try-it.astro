@@ -1,0 +1,140 @@
+---
+/**
+ * TryIt — zero-island editable request panel: sends a same-origin GET and shows
+ * the answer.
+ *
+ * @module shared/components/api-docs/try-it/try-it
+ * @remarks
+ * Server-rendered `<form data-try-it>` driven by one delegated `<script>` per
+ * page (bundled once by Astro across all endpoint cards on `/docs`). Starts
+ * from the endpoint's example values, aborts a previous request when sending a
+ * new one and announces the outcome through a live region.
+ */
+import { buildRequestPath } from '@shared/content/api-docs/samples'
+import type { TryItProps as Props } from './types'
+
+const FIELD =
+  'border-border-strong bg-surface text-on-surface placeholder:text-on-surface-subtle focus-visible:outline-focus rounded-editorial font-label min-h-10 w-full border px-3 text-sm focus-visible:outline-2 focus-visible:outline-offset-1'
+
+const { endpoint, baseUrl } = Astro.props as Props
+
+const initialValues: Record<string, string> = {
+  ...endpoint.example.path,
+  ...endpoint.example.query,
+}
+
+const pick = (place: 'path' | 'query') =>
+  Object.fromEntries(
+    endpoint.params
+      .filter((param) => param.in === place)
+      .map((param) => [param.name, initialValues[param.name] ?? ''])
+  )
+
+const requestPath = buildRequestPath(endpoint.path, pick('path'), pick('query'))
+const missing = endpoint.params
+  .filter((param) => param.in === 'path' && !initialValues[param.name]?.trim())
+  .map((param) => param.name)
+---
+
+<form
+  class="flex flex-col gap-4"
+  data-try-it
+  data-try-path={endpoint.path}
+  data-try-base-url={baseUrl}
+>
+  {
+    endpoint.params.length > 0 ? (
+      <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        {endpoint.params.map((param) => {
+          const inputId = `${endpoint.id}-${param.in}-${param.name}`
+          const value = initialValues[param.name] ?? ''
+          return (
+            <div class="flex min-w-0 flex-col gap-1.5">
+              <label for={inputId} class="plate-label flex flex-wrap gap-x-2">
+                <span class="text-on-surface">{param.name}</span>
+                <span>{param.in}</span>
+                {param.required && (
+                  <span class="text-editorial-ink">required</span>
+                )}
+              </label>
+              {param.options ? (
+                <select
+                  id={inputId}
+                  name={param.name}
+                  data-try-param={param.name}
+                  data-try-in={param.in}
+                  class={FIELD}
+                >
+                  <option value="" selected={!value}>
+                    {param.defaultValue
+                      ? `default (${param.defaultValue})`
+                      : 'unset'}
+                  </option>
+                  {param.options.map((option) => (
+                    <option value={option} selected={value === option}>
+                      {option}
+                    </option>
+                  ))}
+                </select>
+              ) : (
+                <input
+                  id={inputId}
+                  name={param.name}
+                  data-try-param={param.name}
+                  data-try-in={param.in}
+                  class={FIELD}
+                  value={value}
+                  placeholder={
+                    param.defaultValue ?? param.constraints ?? param.type
+                  }
+                  autocomplete="off"
+                  spellcheck="false"
+                />
+              )}
+            </div>
+          )
+        })}
+      </div>
+    ) : (
+      <p class="text-on-surface-muted text-sm">
+        This endpoint takes no parameters.
+      </p>
+    )
+  }
+  <p
+    class="border-border bg-surface rounded-editorial font-label overflow-x-auto border px-3 py-2 text-xs whitespace-nowrap"
+  >
+    <span class="text-editorial-ink">GET</span> /api<span data-try-preview>{requestPath}</span>
+  </p>
+  <div class="flex flex-wrap items-center gap-3">
+    <button
+      type="submit"
+      data-try-submit
+      class="button-primary"
+      disabled={missing.length > 0}
+    >
+      Send request
+    </button>
+    <button type="button" data-try-copy class="button-secondary">
+      Copy as curl
+    </button>
+    <span
+      data-try-missing
+      class="text-warning text-sm"
+      hidden={missing.length === 0}
+    >
+      {missing.length > 0 ? `Fill in ${missing.join(', ')} first.` : ''}
+    </span>
+  </div>
+  <div data-try-result aria-live="polite" aria-busy="false"></div>
+</form>
+
+<script>
+  // One delegated listener set drives every Try-it form on `/docs`. The
+  // listeners live on `document`, so they survive View Transitions swaps and
+  // must not be re-installed on `astro:page-load`: that event can fire again
+  // after the first paint and the disposer would abort a request in flight.
+  import { initTryIt } from './script'
+
+  initTryIt()
+</script>

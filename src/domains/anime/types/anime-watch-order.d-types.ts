@@ -20,6 +20,8 @@ export interface AnimeWatchOrderEntry {
   title: string
   /** English title, when it differs from `title`. */
   titleEnglish: string | null
+  /** Japanese title, when it differs from `title`. */
+  titleJapanese?: string | null
   /** `TV`, `Movie`, `OVA`…; `null` when unknown. */
   type: string | null
   episodes: number | null

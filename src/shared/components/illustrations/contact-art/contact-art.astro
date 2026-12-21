@@ -1,0 +1,47 @@
+---
+/**
+ * ContactArt — decorative illustration: envelope with signal arcs, the Contact hero.
+ *
+ * @module shared/components/illustrations/contact-art
+ * @remarks
+ * Presentational, zero JS, static (no animation). Inline SVG drawn only with
+ * theme tokens (Tailwind `fill-*`/`stroke-*` classes, no raw colours), square
+ * joins and one 2px stroke to match the editorial look. Hidden from assistive
+ * tech; size it from the parent with a width class.
+ *
+ * @example
+ * ```astro
+ * <ContactArt class="w-full max-w-md" />
+ * ```
+ */
+interface Props {
+  class?: string
+}
+
+const { class: className } = Astro.props as Props
+---
+
+<svg
+  aria-hidden="true"
+  focusable="false"
+  viewBox="0 0 400 300"
+  fill="none"
+  stroke-width="2"
+  stroke-linecap="square"
+  stroke-linejoin="miter"
+  class:list={['h-auto', className]}
+>
+  <rect x="98" y="108" width="220" height="140" class="fill-brand-700 stroke-none" />
+  <rect x="90" y="100" width="220" height="140" class="fill-surface-raised stroke-border-strong" />
+  <path d="M90 100l110 82 110-82" class="stroke-editorial-ink" />
+  <path d="M90 240l78-72M310 240l-78-72" class="stroke-border-strong" />
+  <rect x="336" y="66" width="8" height="8" class="fill-editorial-ink stroke-none" />
+  <path d="M340 46a24 24 0 0 1 24 24" class="stroke-editorial-ink" />
+  <path d="M340 30a40 40 0 0 1 40 40" class="stroke-editorial-ink" />
+  <path d="M340 14a56 56 0 0 1 56 56" class="stroke-editorial-accent" />
+  <path d="M46 70v24M34 82h24" class="stroke-editorial-ink" />
+  <path d="M338 262v16M330 270h16" class="stroke-editorial-ink" />
+  <rect x="44" y="196" width="8" height="8" class="fill-editorial-accent stroke-none" />
+  <rect x="60" y="256" width="8" height="8" class="fill-editorial-ink stroke-none" />
+  <path d="M120 130h50M120 150h30" class="stroke-border-strong" stroke-dasharray="4 4" />
+</svg>

@@ -9,17 +9,24 @@
  * @remarks
  * Server-only module: includes `BETTER_AUTH_SECRET` usage and must not be
  * imported from client islands. Email/password authentication is enabled;
- * OAuth providers would be added here via Better Auth plugins.
+ * the sign-in providers are in `./social-providers`.
  *
  * @see {@link module:config/env} for `BETTER_AUTH_SECRET` and `BETTER_AUTH_URL`
  * @see {@link module:lib/db/schemas/auth-schema} for Drizzle table definitions
  */
 import { betterAuth } from 'better-auth'
+import { anonymous } from 'better-auth/plugins/anonymous'
+import { emailOTP } from 'better-auth/plugins/email-otp'
 import { env } from '@config/env'
 import { drizzleAdapter } from 'better-auth/adapters/drizzle'
 import { db } from '@db/client'
 import { account, session, user, verification } from '@db/schemas/auth-schema'
-import { bootstrapGoogleProfile } from '@lib/auth/google-profile'
+import { linkAnonymousAccount } from '@lib/auth/link-anonymous'
+import { bootstrapSocialProfile } from '@lib/auth/social-profile'
+import { getSocialCredentials } from '@lib/auth/social-providers'
+
+/** Life of an email verification code. */
+export const EMAIL_CODE_TTL_SECONDS = 600
 
 /**
  * Configured Better Auth server instance backed by Drizzle and PostgreSQL.
@@ -42,34 +49,42 @@ export const auth = betterAuth({
   logger: { level: 'warn' },
   emailAndPassword: {
     enabled: true,
+    // `assertPasswordPolicy` runs first and also rates the password.
+    minPasswordLength: 12,
   },
-  ...(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET
-    ? {
-        socialProviders: {
-          google: {
-            clientId: env.GOOGLE_CLIENT_ID,
-            clientSecret: env.GOOGLE_CLIENT_SECRET,
-            scope: ['openid', 'email', 'profile'],
-          },
-        },
-      }
-    : {}),
+  socialProviders: getSocialCredentials(),
   account: {
     accountLinking: {
       enabled: true,
-      // Email ownership is never verified (no SMTP yet), so a same-email
-      // Google sign-in must not open an existing password account: whoever
-      // registered that email first could otherwise receive the victim's
-      // Google login. Linking happens only from inside a session.
+      // Verifying the email is optional, so a same-email provider sign-in must
+      // not open an existing account: whoever registered that email first
+      // could otherwise receive the victim's login. Linking happens only from
+      // inside a session.
       disableImplicitLinking: true,
       trustedProviders: [],
     },
   },
+  plugins: [
+    // Visitors get a session on their first server-bound write; signing up or
+    // in moves their rows into the account. The plugin deletes the emptied
+    // anonymous user after the link (default kept: no expiry job exists).
+    anonymous({ onLinkAccount: (data) => linkAnonymousAccount(data) }),
+    emailOTP({
+      // Codes come from `createVerificationOTP`; `emailVerificationService`
+      // sends them, so a failed delivery reaches the user.
+      sendVerificationOTP: async () => {},
+      otpLength: 6,
+      expiresIn: EMAIL_CODE_TTL_SECONDS,
+      allowedAttempts: 5,
+      storeOTP: 'hashed',
+      disableSignUp: true,
+    }),
+  ],
   databaseHooks: {
     account: {
       create: {
         after: async (account) => {
-          await bootstrapGoogleProfile(account)
+          await bootstrapSocialProfile(account)
         },
       },
     },

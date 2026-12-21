@@ -1,6 +1,7 @@
 import { LOCAL_PROGRESS_CAP, LOCAL_PROGRESS_KEY } from '@player/constants'
 import {
   loadSavedProgress,
+  resetAuthState,
   readLocalProgress,
   writeLocalProgress,
 } from '@player/engines/episode/progress'
@@ -41,16 +42,20 @@ describe('local progress', () => {
   it('keeps only the newest entries', () => {
     for (let i = 0; i <= LOCAL_PROGRESS_CAP; i += 1)
       writeLocalProgress(1, i + 1, 30, 100, i)
-    const map = JSON.parse(localStorage.getItem(LOCAL_PROGRESS_KEY) ?? '{}')
+    const map = JSON.parse(
+      localStorage.getItem(`${LOCAL_PROGRESS_KEY}:guest`) ?? '{}'
+    )
     expect(Object.keys(map)).toHaveLength(LOCAL_PROGRESS_CAP)
     expect(readLocalProgress(1, 1)).toBeUndefined()
   })
 
   it('merges on write so entries from other tabs are not dropped', () => {
     writeLocalProgress(1, 1, 10, 100, 1)
-    const map = JSON.parse(localStorage.getItem(LOCAL_PROGRESS_KEY) ?? '{}')
+    const map = JSON.parse(
+      localStorage.getItem(`${LOCAL_PROGRESS_KEY}:guest`) ?? '{}'
+    )
     map['2:5'] = { seconds: 7, duration: 90, updatedAt: 2 }
-    localStorage.setItem(LOCAL_PROGRESS_KEY, JSON.stringify(map))
+    localStorage.setItem(`${LOCAL_PROGRESS_KEY}:guest`, JSON.stringify(map))
     writeLocalProgress(1, 2, 20, 100, 3)
     expect(readLocalProgress(2, 5)?.seconds).toBe(7)
     expect(readLocalProgress(1, 1)?.seconds).toBe(10)
@@ -98,5 +103,27 @@ describe('loadSavedProgress', () => {
     })
     const failing = vi.fn().mockRejectedValue(new Error('offline'))
     expect(await loadSavedProgress(1, 9, failing)).toBeUndefined()
+  })
+
+  it('never asks the account when the dock says the viewer is anonymous', async () => {
+    vi.stubGlobal('document', {
+      querySelector: () => ({ dataset: { signedIn: 'false' } }),
+    })
+    writeLocalProgress(1, 3, 90, 1440)
+    const fetchImpl = respond(200, [entry(242)])
+    expect(await loadSavedProgress(1, 3, fetchImpl)).toEqual({
+      seconds: 90,
+      duration: 1440,
+    })
+    expect(fetchImpl).not.toHaveBeenCalled()
+  })
+
+  it('stops calling the account after a 401', async () => {
+    resetAuthState()
+    const fetchImpl = respond(401)
+    await loadSavedProgress(1, 3, fetchImpl)
+    await loadSavedProgress(1, 3, fetchImpl)
+    expect(fetchImpl).toHaveBeenCalledTimes(1)
+    resetAuthState()
   })
 })

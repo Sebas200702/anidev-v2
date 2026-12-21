@@ -12,13 +12,14 @@ import { partyMember } from '@db/schemas/party-member'
 import { partyRoom } from '@db/schemas/party-room'
 import { and, asc, eq, ne, sql } from 'drizzle-orm'
 import type { PartyMemberRole } from '@party/types'
-import { dbError } from '@shared/errors/db-errors'
+import { wrapDb } from '@shared/errors/db-errors'
+import { leaveRoom } from './leave'
 import type { JoinResult, LeaveResult, PartyMemberView } from './types'
 
 export const memberRepository = {
   /** Adds the user as a listener; an existing member keeps their role. */
   async join(roomId: number, userId: string): Promise<JoinResult> {
-    try {
+    return wrapDb('[JOIN_PARTY_ROOM]', { roomId, userId }, async () => {
       const [created] = await db
         .insert(partyMember)
         .values({ roomId, userId, role: 'listener' })
@@ -31,9 +32,7 @@ export const memberRepository = {
       const role = await this.findRole(roomId, userId)
       if (!role) throw new Error('Member vanished during join')
       return { role, isNew: false }
-    } catch (error) {
-      throw dbError('[JOIN_PARTY_ROOM]', { roomId, userId }, error)
-    }
+    })
   },
 
   /** The user's role in the room, or `undefined` when they are not a member. */
@@ -41,7 +40,7 @@ export const memberRepository = {
     roomId: number,
     userId: string
   ): Promise<PartyMemberRole | undefined> {
-    try {
+    return wrapDb('[FIND_PARTY_ROLE]', { roomId, userId }, async () => {
       const rows = await db
         .select({ role: partyMember.role })
         .from(partyMember)
@@ -50,14 +49,12 @@ export const memberRepository = {
         )
         .limit(1)
       return rows[0]?.role
-    } catch (error) {
-      throw dbError('[FIND_PARTY_ROLE]', { roomId, userId }, error)
-    }
+    })
   },
 
   /** Members, oldest first. */
   async list(roomId: number): Promise<PartyMemberView[]> {
-    try {
+    return wrapDb('[LIST_PARTY_MEMBERS]', { roomId }, async () => {
       return await db
         .select({
           userId: partyMember.userId,
@@ -67,9 +64,7 @@ export const memberRepository = {
         .from(partyMember)
         .where(eq(partyMember.roomId, roomId))
         .orderBy(asc(partyMember.joinedAt), asc(partyMember.userId))
-    } catch (error) {
-      throw dbError('[LIST_PARTY_MEMBERS]', { roomId }, error)
-    }
+    })
   },
 
   /**
@@ -83,7 +78,7 @@ export const memberRepository = {
     userId: string,
     role: Exclude<PartyMemberRole, 'host'>
   ): Promise<boolean> {
-    try {
+    return wrapDb('[SET_PARTY_ROLE]', { roomId, userId, role }, async () => {
       const updated = await db
         .update(partyMember)
         .set({ role })
@@ -96,14 +91,12 @@ export const memberRepository = {
         )
         .returning({ userId: partyMember.userId })
       return updated.length > 0
-    } catch (error) {
-      throw dbError('[SET_PARTY_ROLE]', { roomId, userId, role }, error)
-    }
+    })
   },
 
   /** Heartbeat: refreshes the member's and the room's activity. */
   async touch(roomId: number, userId: string): Promise<boolean> {
-    try {
+    return wrapDb('[TOUCH_PARTY_MEMBER]', { roomId, userId }, async () => {
       return await db.transaction(async (tx) => {
         const updated = await tx
           .update(partyMember)
@@ -119,9 +112,7 @@ export const memberRepository = {
           .where(eq(partyRoom.id, roomId))
         return true
       })
-    } catch (error) {
-      throw dbError('[TOUCH_PARTY_MEMBER]', { roomId, userId }, error)
-    }
+    })
   },
 
   /**
@@ -133,70 +124,20 @@ export const memberRepository = {
    * member becomes host; if nobody remains, the room is closed.
    */
   async leave(roomId: number, userId: string): Promise<LeaveResult> {
-    try {
-      return await db.transaction(async (tx) => {
-        await tx
-          .select({ id: partyRoom.id })
-          .from(partyRoom)
-          .where(eq(partyRoom.id, roomId))
-          .for('update')
-
-        const removed = await tx
-          .delete(partyMember)
-          .where(
-            and(eq(partyMember.roomId, roomId), eq(partyMember.userId, userId))
-          )
-          .returning({ role: partyMember.role })
-        const [gone] = removed
-        if (!gone) {
-          return { wasMember: false, newHostId: undefined, isClosed: false }
-        }
-
-        const [next] = await tx
-          .select({ userId: partyMember.userId })
-          .from(partyMember)
-          .where(eq(partyMember.roomId, roomId))
-          .orderBy(asc(partyMember.joinedAt), asc(partyMember.userId))
-          .limit(1)
-
-        if (!next) {
-          await tx
-            .update(partyRoom)
-            .set({ isActive: false })
-            .where(eq(partyRoom.id, roomId))
-          return { wasMember: true, newHostId: undefined, isClosed: true }
-        }
-        if (gone.role !== 'host') {
-          return { wasMember: true, newHostId: undefined, isClosed: false }
-        }
-
-        await tx
-          .update(partyMember)
-          .set({ role: 'host' })
-          .where(
-            and(
-              eq(partyMember.roomId, roomId),
-              eq(partyMember.userId, next.userId)
-            )
-          )
-        return { wasMember: true, newHostId: next.userId, isClosed: false }
-      })
-    } catch (error) {
-      throw dbError('[LEAVE_PARTY_ROOM]', { roomId, userId }, error)
-    }
+    return wrapDb('[LEAVE_PARTY_ROOM]', { roomId, userId }, async () => {
+      return await leaveRoom(roomId, userId)
+    })
   },
 
   /** Ends the room. @returns `false` when it was already closed. */
   async closeRoom(roomId: number): Promise<boolean> {
-    try {
+    return wrapDb('[CLOSE_PARTY_ROOM]', { roomId }, async () => {
       const updated = await db
         .update(partyRoom)
         .set({ isActive: false })
         .where(and(eq(partyRoom.id, roomId), eq(partyRoom.isActive, true)))
         .returning({ id: partyRoom.id })
       return updated.length > 0
-    } catch (error) {
-      throw dbError('[CLOSE_PARTY_ROOM]', { roomId }, error)
-    }
+    })
   },
 }

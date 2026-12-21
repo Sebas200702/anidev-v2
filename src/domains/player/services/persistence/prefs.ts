@@ -14,7 +14,18 @@ import {
 } from '@player/constants'
 import type { PlayerPrefs } from '@player/types'
 import { sanitizeSubtitleStyle } from '@player/utils/subtitle-style'
+import { sanitizeAudio } from './audio-prefs'
 import { sanitizeEnhance } from './enhance-prefs'
+import {
+  sanitizeControls,
+  sanitizeLanguagePrefs,
+  sanitizeMiniUse,
+  sanitizeMobileQuality,
+  sanitizeQuality,
+  sanitizeQueuePrefs,
+  sanitizeSaving,
+  sanitizeSkips,
+} from './extra-prefs'
 
 type Raw = Record<string, unknown>
 
@@ -39,7 +50,10 @@ const pickOneOf = <T extends string>(
 ): T => (options.includes(value as T) ? (value as T) : fallback)
 
 /** Builds valid {@link PlayerPrefs} from any parsed JSON value. */
-export const sanitizePrefs = (input: unknown): PlayerPrefs => {
+export const sanitizePrefs = (
+  input: unknown,
+  legacyNormalize?: unknown
+): PlayerPrefs => {
   const raw = asRecord(input)
   const video = asRecord(raw.video)
   const quality = asRecord(video.quality)
@@ -57,36 +71,22 @@ export const sanitizePrefs = (input: unknown): PlayerPrefs => {
     ),
     floatOnScroll: pickBoolean(raw.floatOnScroll, defaults.floatOnScroll),
     video: {
-      quality: {
-        mode: pickOneOf(
-          quality.mode,
-          ['auto', 'max', 'fixed'],
-          defaults.video.quality.mode
-        ),
-        height: pickNumber(
-          quality.height,
-          defaults.video.quality.height,
-          1,
-          8640
-        ),
-      },
+      quality: sanitizeQuality(quality),
+      mobileQuality: sanitizeMobileQuality(video.mobileQuality),
       resume: pickOneOf(
         video.resume,
         ['auto', 'start', 'ask'],
         defaults.video.resume
       ),
-      autoEnqueueNext: pickBoolean(
-        video.autoEnqueueNext,
-        defaults.video.autoEnqueueNext
-      ),
-      skipSegments: pickOneOf(
-        video.skipSegments,
-        ['never', 'button', 'auto'],
-        defaults.video.skipSegments
-      ),
+      ...sanitizeSkips(video),
     },
     subtitles: sanitizeSubtitleStyle(subtitles),
+    controls: sanitizeControls(asRecord(raw.controls)),
+    queue: sanitizeQueuePrefs(asRecord(raw.queue)),
+    language: sanitizeLanguagePrefs(asRecord(raw.language)),
+    saving: sanitizeSaving(asRecord(raw.saving)),
     mini: {
+      ...sanitizeMiniUse(mini),
       x: pickNumber(mini.x, defaults.mini.x, 0, 100),
       y: pickNumber(mini.y, defaults.mini.y, 0, 100),
       width: pickNumber(
@@ -95,12 +95,13 @@ export const sanitizePrefs = (input: unknown): PlayerPrefs => {
         MINI_MIN_WIDTH_PX,
         MINI_MAX_WIDTH_PX
       ),
-      snap: pickOneOf(
-        mini.snap,
-        ['corners', 'edges', 'free'],
-        defaults.mini.snap
+      place: pickOneOf(
+        mini.place,
+        ['bottom-right', 'bottom-left', 'top-right', 'top-left', 'free'],
+        defaults.mini.place
       ),
     },
+    audio: sanitizeAudio(raw.audio, legacyNormalize),
     enhance: sanitizeEnhance(raw.enhance),
   }
 }

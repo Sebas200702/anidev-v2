@@ -4,9 +4,12 @@
  * @module domains/search/repositories/home-trending/sql-people
  * @remarks Every value is a bound parameter; nothing is interpolated.
  */
-import { safeCharacterSql } from '@people/repositories/shared/safe-character'
-import { alias, safeAnimeSql } from '@people/repositories/shared/sql'
-import { displayTitleSql } from '@search/repositories/search-preview/helpers'
+import {
+  alias,
+  safeAnimeSql,
+  safeCharacterSql,
+} from '@people/repositories/shared'
+import { displayTitleSql } from '@search/repositories/search-preview'
 import { inArray, sql, type SQL } from 'drizzle-orm'
 import {
   HOME_TRENDING_ARTIST_TOP,

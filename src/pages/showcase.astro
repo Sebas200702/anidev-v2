@@ -18,23 +18,15 @@
  * @see {@link resolveShowcaseProps}
  */
 import { animeShowcaseEntries } from '@anime/showcase'
+import { authShowcaseEntries } from '@auth/showcase'
 import { mangaShowcaseEntries } from '@manga/showcase'
 import { peopleShowcaseEntries } from '@people/showcase'
 import { playerShowcaseEntries } from '@player/showcase'
-import {
-  parseControlValues,
-  resolveShowcaseProps,
-  sharedShowcaseEntries,
-  ShowcaseControls,
-  ShowcaseHeader,
-  ShowcaseIndex,
-  ShowcasePresets,
-  ShowcasePropsPanel,
-  ShowcaseStage,
-} from '@components/showcase'
-import type { ShowcaseProps } from '@components/showcase'
+import { producerShowcaseEntries } from '@producer/showcase'
+import { groupEntries, parseControlValues, parseWidth, resolveShowcaseProps, sharedShowcaseEntries, ShowcaseHeader, ShowcaseIndex, ShowcaseNav, ShowcasePresets, ShowcasePanel, ShowcaseStage, type ShowcaseProps } from '@components/showcase'
 import Base from '@layouts/base-layout.astro'
 import { searchShowcaseEntries } from '@search/showcase'
+import { settingsShowcaseEntries } from '@settings/showcase'
 import { userShowcaseEntries } from '@user/showcase'
 
 const entries = [
@@ -43,8 +35,11 @@ const entries = [
   ...mangaShowcaseEntries,
   ...peopleShowcaseEntries,
   ...playerShowcaseEntries,
+  ...producerShowcaseEntries,
   ...searchShowcaseEntries,
+  ...settingsShowcaseEntries,
   ...userShowcaseEntries,
+  ...authShowcaseEntries,
 ]
 
 const params = Astro.url.searchParams
@@ -77,6 +72,9 @@ const resolved = entry
     })
   : undefined
 
+const groups = groupEntries(entries)
+const width = parseWidth(params)
+
 const title = entry ? `${entry.title} · Showcase` : 'Component showcase'
 ---
 
@@ -87,41 +85,51 @@ const title = entry ? `${entry.title} · Showcase` : 'Component showcase'
   url={Astro.url.pathname}
   noIndex
 >
-  <div class="flex flex-col gap-10 px-4 py-12 md:px-40 md:py-16">
+  <div class="page-gutter py-10 md:py-16">
     <ShowcaseHeader entry={entry} total={entries.length} />
 
-    {
-      entry && resolved ? (
-        <div class="flex flex-col gap-8">
-          {entry.presets && entry.presets.length > 0 && (
-            <ShowcasePresets
-              slug={entry.slug}
-              presets={entry.presets}
-              params={params}
-            />
-          )}
+    <div
+      class="pt-10 lg:grid lg:grid-cols-[15rem_minmax(0,1fr)] lg:items-start lg:gap-12"
+    >
+      <aside
+        class="lg:sticky lg:top-28 lg:max-h-[calc(100dvh-8rem)] lg:overflow-y-auto lg:pr-2"
+      >
+        <ShowcaseNav groups={groups} activeSlug={entry?.slug} />
+      </aside>
 
-          <div class="grid grid-cols-1 gap-6 xl:grid-cols-[1fr_360px]">
-            <ShowcaseStage entry={entry} props={resolved.props} />
-
-            <div class="flex flex-col gap-6">
-              {entry.controls.length > 0 && (
-                <ShowcaseControls
+      <div class="flex min-w-0 flex-col gap-8">
+        {
+          entry && resolved ? (
+            <>
+              {entry.presets && entry.presets.length > 0 && (
+                <ShowcasePresets
                   slug={entry.slug}
-                  controls={entry.controls}
+                  presets={entry.presets}
                   params={params}
                 />
               )}
-              <ShowcasePropsPanel
-                props={resolved.props}
-                source={resolved.source}
-              />
-            </div>
-          </div>
-        </div>
-      ) : (
-        <ShowcaseIndex entries={entries} />
-      )
-    }
+
+              <div class="grid grid-cols-1 gap-8">
+                <ShowcaseStage
+                  entry={entry}
+                  props={resolved.props}
+                  params={params}
+                  width={width.id}
+                />
+
+                <ShowcasePanel
+                  entry={entry}
+                  props={resolved.props}
+                  source={resolved.source}
+                  params={params}
+                />
+              </div>
+            </>
+          ) : (
+            <ShowcaseIndex groups={groups} />
+          )
+        }
+      </div>
+    </div>
   </div>
 </Base>

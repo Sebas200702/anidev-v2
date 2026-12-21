@@ -1,0 +1,39 @@
+---
+/**
+ * HiddenPreview — cards of several formats; the ones chosen disappear.
+ *
+ * @module domains/settings/components/settings-preview/hidden-preview
+ * @remarks
+ * Real cards in list items, as on the site, so the same style sheet that
+ * hides a format there hides it here and the others close the gap.
+ */
+import { AnimeCard } from '@anime/components/anime-card'
+import { animeCardFixture } from '@anime/fixtures'
+import { PREVIEW_ART } from './constants'
+
+const FORMATS = [
+  { type: 'TV', art: PREVIEW_ART.song, title: 'Sousou no Frieren' },
+  { type: 'Movie', art: PREVIEW_ART.nextSong, title: 'Violet Evergarden Movie' },
+  { type: 'OVA', art: PREVIEW_ART.closeUp, title: 'Shingeki no Kyojin OVA' },
+  { type: 'ONA', art: PREVIEW_ART.landscape, title: 'Violet Evergarden ONA' },
+  { type: 'Special', art: PREVIEW_ART.song, title: 'Frieren Special' },
+  { type: 'Music', art: PREVIEW_ART.nextSong, title: 'Violet Evergarden Music' },
+]
+---
+
+<ul
+  data-preview-hidden
+  inert
+  class="absolute inset-0 flex items-center justify-center gap-3 p-4 [--preview-card:5.25rem] md:gap-5 md:[--preview-card:6.25rem]"
+>
+  {
+    FORMATS.map(({ type, art, title }, index) => (
+      <li class="min-w-0 w-(--preview-card)">
+        <AnimeCard
+          anime={{ ...animeCardFixture, malId: 1000 + index, type, title, titleEnglish: title, imageUrl: art, smallImageUrl: art, rank: null, score: null }}
+          sizes="120px"
+        />
+      </li>
+    ))
+  }
+</ul>

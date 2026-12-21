@@ -7,62 +7,37 @@
  * past the last page. Page URLs live here only, never in the queue item.
  */
 import { initImageRetry } from '@manga/components/manga-reader/image-retry'
-import type { ChapterRef, MangaPage } from '@player/manga-sources'
+import type { ChapterRef } from '@player/manga-sources'
 import type {
   EngineEvent,
-  EngineLoadOptions,
   EngineSnapshot,
-  EngineStatus,
   MangaItem,
   MediaEngine,
 } from '@player/types'
+import { MangaChapterLoader } from './chapter-loader'
 import { MANGA_CAPABILITIES } from './constants'
-import { EngineEmitter } from './emitter'
 import { resolveLanguageSwitch } from './language'
-import { clampPage, stepPosition } from './navigation'
-import { PagePreloader, bufferedPages } from './preload'
-import { ReadingSettings, buildSpreads, withPageSize } from './reading'
-import type { MangaEngineDeps } from './types'
+import { clampPage } from './navigation'
+import {
+  saveChapterProgress,
+  snapshotOf,
+  stepWithReading,
+} from './open-chapter'
+import { withPageSize } from './reading'
 
 /** Reader engine over an abstract {@link MangaSource}. */
-export class MangaEngine implements MediaEngine<MangaItem> {
+export class MangaEngine
+  extends MangaChapterLoader
+  implements MediaEngine<MangaItem>
+{
   readonly kind = 'manga'
   readonly capabilities = MANGA_CAPABILITIES
-  protected readonly events = new EngineEmitter()
-  private readonly preloader: PagePreloader
-  protected ref: ChapterRef | null = null
-  protected pages: MangaPage[] = []
-  private position = 0
-  private status: EngineStatus = 'idle'
-  readonly reading: ReadingSettings
-
-  constructor(protected readonly deps: MangaEngineDeps) {
-    this.reading = new ReadingSettings(deps.mangaType)
-    this.preloader = new PagePreloader(deps.preloadImage)
-  }
-
-  async load(item: MangaItem, options: EngineLoadOptions): Promise<void> {
-    const { mangaId, chapterId, language } = item.payload
-    const ref = { mangaId, chapterId, language }
-    this.status = 'loading'
-    const pages = await this.deps.source.getPages(ref)
-    if (options.signal.aborted) return
-    this.ref = ref
-    this.pages = pages
-    const saved = this.deps.progress?.read(this.deps.source.id, ref)
-    // The coordinator always passes a start (0 when the item has no stored
-    // position), so only a real page beats the chapter's saved progress.
-    const startAt = options.startAt || saved || 0
-    this.position = clampPage(startAt, this.pages.length)
-    this.status = 'ready'
-    this.preloader.sync(this.pages, this.position)
-    this.events.emit({ type: 'ready' })
-  }
+  private lastSwitch = 0
+  private pendingSwitches = 0
 
   async play(): Promise<void> {
-    if (this.status !== 'idle' && this.status !== 'loading') {
+    if (this.status !== 'idle' && this.status !== 'loading')
       this.status = 'playing'
-    }
   }
 
   pause(): void {
@@ -70,11 +45,13 @@ export class MangaEngine implements MediaEngine<MangaItem> {
   }
 
   seek(page: number): void {
+    if (this.status === 'loading') return
     this.moveTo(clampPage(Math.round(page), this.pages.length))
   }
 
   /** Steps forward a page (a spread in double mode); past the last page ends. */
   next(): void {
+    if (this.status === 'loading') return
     const target = this.step(1)
     if (target !== null) {
       this.moveTo(target)
@@ -86,6 +63,7 @@ export class MangaEngine implements MediaEngine<MangaItem> {
 
   /** Steps back a page (a spread in double mode). */
   previous(): void {
+    if (this.status === 'loading') return
     const target = this.step(-1)
     if (target !== null) this.moveTo(target)
   }
@@ -103,15 +81,35 @@ export class MangaEngine implements MediaEngine<MangaItem> {
     withPageSize(this.pages, index, width, height)
   }
 
-  /** Same chapter number in `language`, keeping the page; `null` if none. */
+  /** Whether a language pick is still waiting for its chapter. */
+  hasPendingSwitch(): boolean {
+    return this.pendingSwitches > 0
+  }
+
+  /**
+   * Same chapter number in `language`, keeping the page; `null` if none.
+   *
+   * @remarks
+   * Only the latest pick wins: an earlier one that resolves later is dropped
+   * before it shows anything or saves progress for a chapter never read.
+   */
   async switchLanguage(language: string): Promise<ChapterRef | null> {
     if (!this.ref) return null
+    const { source } = this.deps
+    const id = this.loadId
+    this.lastSwitch += 1
+    const pick = this.lastSwitch
+    this.pendingSwitches += 1
     const next = await resolveLanguageSwitch(
-      this.deps.source,
+      source,
       this.ref,
       language
-    )
-    if (!next) return null
+    ).finally(() => {
+      this.pendingSwitches -= 1
+    })
+    // Another chapter opened or another pick came meanwhile: stale answer.
+    if (!next || id !== this.loadId || pick !== this.lastSwitch) return null
+    this.fellBackFrom = null
     this.ref = next.ref
     this.pages = next.pages
     this.moveTo(clampPage(this.position, this.pages.length))
@@ -119,12 +117,7 @@ export class MangaEngine implements MediaEngine<MangaItem> {
   }
 
   getSnapshot(): EngineSnapshot {
-    return {
-      position: this.position,
-      duration: this.pages.length,
-      buffered: bufferedPages(this.position, this.pages.length),
-      status: this.status,
-    }
+    return snapshotOf(this.position, this.pages.length, this.status)
   }
 
   subscribe(listener: (event: EngineEvent) => void): () => void {
@@ -136,22 +129,21 @@ export class MangaEngine implements MediaEngine<MangaItem> {
   }
 
   destroy(): void {
-    this.preloader.clear()
+    this.endLifecycle()
     this.events.clear()
     this.pages = []
     this.status = 'idle'
   }
 
   private step(delta: 1 | -1): number | null {
-    const spreads =
-      this.reading.state.mode === 'double' ? buildSpreads(this.pages) : null
-    return stepPosition(this.position, delta, this.pages.length, spreads)
+    return stepWithReading(this.reading, this.pages, this.position, delta)
   }
 
   private moveTo(page: number): void {
     if (this.status === 'ended') this.status = 'paused'
     this.position = page
-    if (this.ref) this.deps.progress?.save(this.deps.source.id, this.ref, page)
+    const { deps, ref, pages, chapterNumber } = this
+    saveChapterProgress(deps, ref, page, pages.length, chapterNumber)
     this.preloader.sync(this.pages, page)
     this.events.emit({ type: 'timeupdate' })
   }

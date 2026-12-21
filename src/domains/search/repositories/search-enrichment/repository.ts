@@ -4,7 +4,7 @@
  * @module domains/search/repositories/search-enrichment/repository
  */
 import { db } from '@db/client'
-import { dbError } from '@shared/errors/db-errors'
+import { wrapDb } from '@shared/errors/db-errors'
 import type { SQL } from 'drizzle-orm'
 import { animeEnrichmentSql, mangaEnrichmentSql } from './sql-catalog'
 import {
@@ -18,7 +18,7 @@ import type {
   CharacterEnrichmentRow,
   MangaEnrichmentRow,
   StaffEnrichmentRow,
-} from './types'
+} from '@search/types/search-enrichment-repository-types'
 
 /** Runs one page query, wrapping failures in a tagged `InfraError`. */
 const runPage = async <Row extends Record<string, unknown>>(
@@ -26,12 +26,10 @@ const runPage = async <Row extends Record<string, unknown>>(
   ids: number[],
   query: SQL
 ): Promise<Row[]> => {
-  try {
+  return wrapDb(tag, { ids: ids.length }, async () => {
     const result = await db.execute<Row>(query)
     return result.rows as Row[]
-  } catch (error) {
-    throw dbError(tag, { ids: ids.length }, error)
-  }
+  })
 }
 
 /**

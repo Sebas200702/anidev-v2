@@ -7,7 +7,7 @@ import {
   createVideoEnhance,
   enhanceStore,
 } from '@player/services/enhance'
-import { FakeVideoClock } from '../helpers/frame-clock'
+import { FakeVideoClock } from '@player/__tests__/helpers/frame-clock'
 
 function setup(readyState: number) {
   const listeners = new Map<string, () => void>()

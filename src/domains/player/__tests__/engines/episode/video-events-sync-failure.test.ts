@@ -8,7 +8,7 @@ import { resetSession } from '@player/engines/episode/session'
 import { bindVideoEvents } from '@player/engines/episode/video-events'
 import { createPlayerStore } from '@player/stores/use-player-store/store'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { FakeVideo } from '../../helpers/video'
+import { FakeVideo } from '@player/__tests__/helpers/video'
 
 const unhandled = vi.fn()
 

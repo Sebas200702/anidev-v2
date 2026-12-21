@@ -12,8 +12,8 @@ import { dispatch } from '@player/commands/dispatch'
 import { markAuto } from '@player/services/queue'
 import { selectCurrentItem } from '@player/stores/use-player-store/selectors'
 import { playerStore } from '@player/stores/use-player-store/store'
-import { isTopUpDue, countAutoUpcoming } from '../queue-window'
-import { setQueueRemaining } from '../queue-window/remaining'
+import { isTopUpDue, countAutoUpcoming } from '@player/utils/queue-window'
+import { setQueueRemaining } from '@player/utils/queue-window/remaining'
 import { fetchEpisodesAfter, getLastQueuedEpisode } from './top-up'
 import { pickUpcomingEpisodesToEnqueue } from './upcoming'
 
@@ -21,7 +21,7 @@ const requested = new Set<string>()
 
 /** Options of {@link topUpEpisodes}. */
 export interface TopUpEpisodesOptions {
-  /** `prefs.video.autoEnqueueNext`. */
+  /** `prefs.queue.autoNext` has `episode`. */
   isEnabled: boolean
   /** Anime of the dock on screen. */
   malId: number

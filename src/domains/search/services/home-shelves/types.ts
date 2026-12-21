@@ -13,3 +13,9 @@ export type AnyHomeShelf =
   | (HomeShelf<AnimeCard> & { kind: 'anime' })
   | (HomeShelf<MangaCard> & { kind: 'manga' })
   | (HomeShelf<MusicCard> & { kind: 'music' })
+
+/**
+ * A shelf that loaded, with its slot in `HOME_SHELF_LAYOUT`. The slot stays
+ * when another shelf fails, so a shelf keeps its identity for the preferences.
+ */
+export type LoadedHomeShelf = AnyHomeShelf & { slot: number }

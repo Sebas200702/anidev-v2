@@ -11,8 +11,7 @@
  * "searching" and offers a plain reload link.
  */
 import { SKELETON_ROW_CLASS, SKELETON_TITLE_WIDTHS } from './constants'
-import { LOADER_STATUS } from './loader-state'
-import type { LoaderPhase } from './loader-state'
+import { LOADER_STATUS, type LoaderPhase } from './loader-state'
 
 interface Props {
   /** Initial phase; the showcase uses it to pin a state. */
@@ -57,7 +56,7 @@ const status = gaveUp ? LOADER_STATUS.searching : LOADER_STATUS[phase]
     hidden={!gaveUp}
   >
     <p class="text-on-surface text-sm font-semibold">No chapters found yet</p>
-    <p class="text-on-surface-muted text-[13px]">
+    <p class="text-on-surface-muted text-13">
       No source has this title right now. Try again in a moment.
     </p>
     <button

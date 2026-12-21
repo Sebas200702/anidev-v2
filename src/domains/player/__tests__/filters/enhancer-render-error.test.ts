@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { DEFAULT_FILTER_SETTINGS } from '@player/filters/constants'
 import { createVideoEnhancer } from '@player/filters/enhancer'
 import type { FilterBackend } from '@player/filters/types'
-import { FakeVideoClock } from '../helpers/frame-clock'
+import { FakeVideoClock } from '@player/__tests__/helpers/frame-clock'
 
 function setup(failOn: number) {
   let renders = 0
@@ -20,7 +20,11 @@ function setup(failOn: number) {
   const onError = vi.fn()
   const onActiveChange = vi.fn()
   const enhancer = createVideoEnhancer({
-    video: { videoWidth: 1280, videoHeight: 720 } as HTMLVideoElement,
+    video: {
+      videoWidth: 1280,
+      videoHeight: 720,
+      readyState: 4,
+    } as HTMLVideoElement,
     backend,
     clock,
     container: () => ({ width: 960, height: 540 }),

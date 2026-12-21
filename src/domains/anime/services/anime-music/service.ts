@@ -8,7 +8,7 @@ import { mapAnimeMusicItems } from '@anime/mappers/anime-music-item'
 import type { AnimeMusicItem } from '@anime/types'
 import type { StaleResult } from '@lib/cache/cache-store-types'
 import { getMusicByAnimeId } from '@music/services/anime-music'
-import { assertAnimeExists } from '../anime-episodes/helpers'
+import { assertAnimeExists } from '@anime/utils/anime-known'
 import type { AnimeMusicPage, AnimeMusicPageInput } from './types'
 
 /**

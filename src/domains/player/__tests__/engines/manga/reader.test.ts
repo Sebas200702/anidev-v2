@@ -53,10 +53,10 @@ describe('MangaReaderEngine', () => {
     })
   })
 
-  it('keeps what the reader chose over the type defaults', async () => {
+  it('keeps what the reader chose over the defaults of the same content type', async () => {
     const { engine } = await setup('manga')
     engine.setReading({ mode: 'double' })
-    await engine.load(item('manhwa'), { signal: new AbortController().signal })
+    await engine.load(item('manga'), { signal: new AbortController().signal })
     expect(engine.reading.state).toEqual({ direction: 'rtl', mode: 'double' })
   })
 

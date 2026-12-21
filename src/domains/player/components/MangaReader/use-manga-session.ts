@@ -3,8 +3,10 @@
  *
  * @module domains/player/components/MangaReader/use-manga-session
  */
-import { getMangaSession } from '@player/services/manga-session'
-import type { MangaSessionState } from '@player/services/manga-session'
+import {
+  getMangaSession,
+  type MangaSessionState,
+} from '@player/services/manga-session'
 import { useStore } from 'zustand'
 
 /** Subscribes a component to a slice of the reader session state. */

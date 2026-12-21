@@ -17,6 +17,9 @@ export const TEXTURE_USAGE = {
 /** Buffer usage bits (`GPUBufferUsage`). */
 export const BUFFER_USAGE = { COPY_DST: 0x08, UNIFORM: 0x40 } as const
 
+/** Optional feature that runs the CNN layers in half precision. */
+export const HALF_PRECISION = 'shader-f16'
+
 /** Texture with the members the backend uses. */
 export interface GpuTexture extends GpuHandle {
   createView(): GpuHandle
@@ -44,6 +47,7 @@ interface GpuCommandEncoder extends GpuHandle {
 
 /** Device with the members the backend uses. */
 export interface GpuDevice extends GpuHandle {
+  features: { has(name: string): boolean }
   queue: {
     writeBuffer(buffer: GpuHandle, offset: number, data: Float32Array): void
     copyExternalImageToTexture(
@@ -52,6 +56,7 @@ export interface GpuDevice extends GpuHandle {
       size: number[]
     ): void
     submit(buffers: GpuHandle[]): void
+    onSubmittedWorkDone(): Promise<void>
   }
   createShaderModule(descriptor: { code: string }): GpuHandle
   createRenderPipeline(descriptor: object): GpuPipeline
@@ -75,6 +80,11 @@ export interface GpuCanvasContext {
 
 /** `navigator.gpu`. */
 export interface GpuEntry {
-  requestAdapter(): Promise<{ requestDevice(): Promise<GpuDevice> } | null>
+  requestAdapter(options?: { powerPreference: 'high-performance' }): Promise<{
+    features: { has(name: string): boolean }
+    requestDevice(descriptor?: {
+      requiredFeatures: string[]
+    }): Promise<GpuDevice>
+  } | null>
   getPreferredCanvasFormat(): string
 }

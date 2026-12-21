@@ -5,25 +5,19 @@
  * @module domains/user/__tests__/repositories/playlist-repository
  */
 import { PgDialect } from 'drizzle-orm/pg-core'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
+import { resetPlaylistTxEachTest } from '@/test-utils/playlist-tx-harness'
 import { chainRecording } from '@shared/__tests__/helpers/drizzle-mock'
 
-vi.mock('@config/env', () => ({
-  env: { NODE_ENV: 'test', LOG_LEVEL: 'silent' },
-}))
+vi.mock('@config/env', async () =>
+  (await import('@/test-utils/silent-env-mock')).silentEnvMock()
+)
 
-const tx = vi.hoisted(() => ({
-  select: vi.fn(),
-  insert: vi.fn(),
-  update: vi.fn(),
-  delete: vi.fn(),
-  execute: vi.fn(),
-}))
-const dbMock = vi.hoisted(() => ({
-  select: vi.fn(),
-  transaction: vi.fn(),
-}))
-vi.mock('@db/client', () => ({ db: dbMock }))
+const h = await vi.hoisted(async () =>
+  (await import('@/test-utils/playlist-tx-harness')).createPlaylistTxHarness()
+)
+const { tx, dbMock } = h
+vi.mock('@db/client', () => ({ db: h.dbMock }))
 
 const { playlistRepository } = await import('@user/repositories/playlist')
 
@@ -37,10 +31,7 @@ const queue = (method: ReturnType<typeof vi.fn>, ...batches: unknown[][]) => {
   return recorded
 }
 
-beforeEach(() => {
-  vi.resetAllMocks()
-  dbMock.transaction.mockImplementation((cb) => cb(tx))
-})
+resetPlaylistTxEachTest(h)
 
 describe('like', () => {
   it('records the like and increments the counter once', async () => {
@@ -144,11 +135,11 @@ describe('findPublished', () => {
   const render = (clause: unknown) =>
     new PgDialect().sqlToQuery(clause as never)
 
-  it('filters published rows, escapes the name fragment and caps the page', async () => {
+  it('filters published rows, folds the name fragment and caps the page', async () => {
     const [calls] = queue(dbMock.select, [{ id: 1 }])
 
     await playlistRepository.findPublished({
-      query: '  100% Op_s ',
+      query: '  100% Óp_s ',
       sort: 'likes',
       limit: 500,
       offset: 10,
@@ -157,7 +148,11 @@ describe('findPublished', () => {
     const where = render(calls.where?.[0])
     expect(where.sql).toContain('"visibility" = $1')
     expect(where.params).toContain('published')
-    expect(where.params).toContain('%100\\%op\\_s%')
+    // Folded like `search_fold(name)`: no accents, separators, wildcards.
+    expect(where.sql).toContain(
+      `replace(search_fold("playlist"."name"), ' ', '') LIKE`
+    )
+    expect(where.params).toContain('%100ops%')
     expect(calls.limit).toEqual([50])
     expect(calls.offset).toEqual([10])
   })

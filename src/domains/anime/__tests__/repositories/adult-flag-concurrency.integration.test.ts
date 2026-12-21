@@ -20,7 +20,7 @@ import type { Pool as PgPool, PoolClient } from 'pg'
 import {
   ensureAdultGenres,
   type AdultGenres,
-} from '../fixtures/ensure-adult-genres'
+} from '@anime/__tests__/fixtures/ensure-adult-genres'
 
 const enabled = !!process.env.RUN_DB_TESTS
 

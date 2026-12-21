@@ -18,19 +18,25 @@ const { personNameMatchSql, personSearchOrderSql } = await import(
 const dialect = new PgDialect()
 
 describe('personNameMatchSql', () => {
-  it('matches every word of the query in any order', () => {
+  it('matches every folded word of the query in any order', () => {
     const { sql, params } = dialect.sqlToQuery(
       personNameMatchSql('Kana Hanazawa')
     )
 
-    expect(sql.match(/ilike/gi)).toHaveLength(2)
+    expect(sql.match(/search_fold\("staff"\."name"\) LIKE/g)).toHaveLength(2)
     expect(params).toEqual(['%kana%', '%hanazawa%'])
   })
 
-  it('escapes LIKE wildcards in each word', () => {
+  it('folds accents and punctuation of the query like the stored name', () => {
+    const { params } = dialect.sqlToQuery(personNameMatchSql('Hanazawa, Kána'))
+
+    expect(params).toEqual(['%hanazawa%', '%kana%'])
+  })
+
+  it('never lets LIKE wildcards of the query act as wildcards', () => {
     const { params } = dialect.sqlToQuery(personNameMatchSql('a%b'))
 
-    expect(params).toEqual(['%a\\%b%'])
+    expect(params).toEqual(['%a%', '%b%'])
   })
 })
 

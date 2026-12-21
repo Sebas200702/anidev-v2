@@ -1,34 +1,13 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { YouTubeEngine } from '@player/engines/youtube'
-import type { EngineEvent } from '@player/types'
-import { createFakeYouTube, makeTrailer } from '../helpers/youtube'
-
-const surface = {} as HTMLElement
-const signal = new AbortController().signal
-
-const setup = async (item = makeTrailer()) => {
-  const fake = createFakeYouTube()
-  const engine = new YouTubeEngine(fake.environment)
-  const events: EngineEvent[] = []
-  engine.subscribe((event) => events.push(event))
-  engine.attach(surface)
-  await engine.load(item, { signal })
-  return { fake, engine, events }
-}
-
-type Context = Awaited<ReturnType<typeof setup>>
-
-/** Plays, completes the embed handshake and clears recorded traffic. */
-const startPlaying = async (): Promise<Context> => {
-  const ctx = await setup()
-  const playing = ctx.engine.play()
-  ctx.fake.load()
-  ctx.fake.receive({ event: 'onReady' })
-  await playing
-  ctx.fake.posted.length = 0
-  ctx.events.length = 0
-  return ctx
-}
+import {
+  createFakeYouTube,
+  makeTrailer,
+  setupYouTubeEngine as setup,
+  signal,
+  startPlaying,
+  surface,
+} from '@player/__tests__/helpers/youtube'
 
 afterEach(() => vi.useRealTimers())
 

@@ -1,0 +1,144 @@
+---
+/**
+ * About AniDev — a visual tour of the product with live catalog content.
+ *
+ * @module pages/about
+ * @remarks
+ * Container route. It loads the catalog sizes and the top anime, manga and
+ * songs in parallel through domain services and hands them down as props;
+ * every source is independent, so one that fails hides its block instead of
+ * failing the page. Numbers and cards can be up to an hour stale: the
+ * anonymous HTML edge cache covers it (see `@middleware/html-cache`).
+ *
+ * @see {@link catalogStatsService}
+ */
+import { config } from '@config/index'
+import { AnimeCard } from '@anime/components/anime-card'
+import { animeListService } from '@anime/services/anime-list'
+import { mangaListService } from '@manga/services'
+import { musicListService } from '@music/services/music-list'
+import {
+  ABOUT_CREATORS,
+  ABOUT_PRINCIPLES,
+  ABOUT_POSTER_COUNT,
+  ABOUT_POSTER_WIDTH,
+  ABOUT_SOURCES,
+  AboutCreators,
+  AboutFeature,
+  AboutHero,
+  AboutListMock,
+  AboutOpenSource,
+  AboutPartyMock,
+  AboutPlayerMock,
+  AboutPrinciples,
+  AboutSources,
+  buildAboutStats,
+} from '@components/about'
+import { SearchBookCard } from '@search/components/search-book-card'
+import { SearchSongTile } from '@search/components/search-song-tile'
+import { mapMangaListRows, mapSearchResultRows } from '@search/mappers/search-result-row'
+import { catalogStatsService } from '@search/services/catalog-stats'
+import { toLqipUrl, toSizedMediaUrl } from '@utils/media-variant'
+import { logger } from '@utils/logger-util'
+import Base from '@layouts/base-layout.astro'
+
+const metadata = {
+  title: 'About AniDev - AniDev',
+  description:
+    'An open catalog to discover anime, manga and music, with a built-in player. Where the data comes from and who makes it.',
+  imageUrl: config.baseImage,
+  url: '/about',
+}
+
+const top = { page: 1, limit: 16, sort: 'popularity' } as const
+const topThree = { page: 1, limit: 3, sort: 'popularity' } as const
+const [counts, anime, manga, music] = await Promise.allSettled([
+  catalogStatsService.getCounts(),
+  animeListService.getAnimeListItems(top),
+  mangaListService.getMangaListItems(topThree),
+  musicListService.getMusicListItems(topThree),
+])
+const ok = <T,>(result: PromiseSettledResult<T>, name: string): T | undefined => {
+  if (result.status === 'fulfilled') return result.value
+  logger.warn({ error: result.reason }, `[ABOUT] ${name} unavailable`)
+  return undefined
+}
+
+const stats = buildAboutStats(ok(counts, 'stats') ?? { anime: 0, manga: 0, music: 0, character: 0 })
+const animeCards = ok(anime, 'anime')?.value ?? []
+const mangaRows = mapMangaListRows((ok(manga, 'manga')?.value ?? []).slice(0, 3))
+const songRows = mapSearchResultRows({ type: 'music', list: (ok(music, 'music')?.value ?? []).slice(0, 3), total: 3 })
+const posters = animeCards.slice(0, ABOUT_POSTER_COUNT).map((card) => ({
+  imageUrl: toSizedMediaUrl(card.imageUrl, ABOUT_POSTER_WIDTH),
+  smallImageUrl: toLqipUrl(card.imageUrl),
+}))
+const toMock = (card: (typeof animeCards)[number]) => ({
+  title: card.title,
+  imageUrl: toSizedMediaUrl(card.imageUrl, 480),
+  smallImageUrl: toLqipUrl(card.imageUrl),
+  meta: [card.type, card.year || undefined].filter(Boolean).join(' · '),
+})
+const catalogCards = animeCards.slice(8, 12)
+const playerAnime = animeCards[12] && toMock(animeCards[12])
+const partyAnime = animeCards[13] && toMock(animeCards[13])
+const listItems = animeCards.slice(4, 8).map(toMock)
+const cardSizes = '(min-width: 1024px) 14vw, (min-width: 640px) 22vw, 44vw'
+---
+
+<Base {...metadata}>
+  {posters[0] && (
+    <Fragment slot="head">
+      <link rel="preload" as="image" href={posters[0].imageUrl} fetchpriority="high" />
+    </Fragment>
+  )}
+  <div class="page-gutter flex flex-col pb-10 *:[contain-intrinsic-size:auto_520px]">
+    <AboutHero stats={stats} posters={posters} />
+
+    {catalogCards.length > 0 && (
+      <AboutFeature headingId="about-catalog-heading" kicker="Catalog and search" kanji="探索" title="Find your next favorite" text="Browse by genre, season, studio or score, or search across anime, manga, music and people at once." points={['Filters and a relevance-ranked search', 'Characters, staff and studios have their own pages']} href="/search/anime" cta="Browse anime">
+        <ul class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {catalogCards.map((card) => <li class="flex min-w-0"><AnimeCard anime={card} sizes={cardSizes} /></li>)}
+        </ul>
+      </AboutFeature>
+    )}
+
+    {playerAnime && (
+      <AboutFeature reverse headingId="about-player-heading" kicker="Player" kanji="再生" title="Watch without leaving the page" text="Open an anime and press play. Subtitles or dubs when a source offers them, and it remembers where you stopped." points={['Built-in player with quality and language options', 'Resume from your last position']} href="/search/anime" cta="Pick something to watch">
+        <AboutPlayerMock anime={playerAnime} />
+      </AboutFeature>
+    )}
+
+    {mangaRows.length > 0 && (
+      <AboutFeature headingId="about-manga-heading" kicker="Manga" kanji="漫画" title="Read it in the chapter reader" text="Follow a series from its page to its chapters and read them right here." points={['Chapter list and a focused reader', 'Switch language when a series has more than one']} href="/search/manga" cta="Browse manga">
+        <ul class="grid grid-cols-2 gap-3 sm:grid-cols-3">
+          {mangaRows.map((row) => <li class="flex min-w-0 max-sm:last:hidden"><SearchBookCard row={row} sizes={cardSizes} /></li>)}
+        </ul>
+      </AboutFeature>
+    )}
+
+    {songRows.length > 0 && (
+      <AboutFeature reverse headingId="about-music-heading" kicker="Music" kanji="音楽" title="Every opening and ending" text="Play anime themes with a 30 second preview, queue them and build playlists. Synced lyrics where available." points={['Openings and endings of every anime', 'Playlists and a queue that follows you']} href="/search/music" cta="Browse music">
+        <ul class="grid grid-cols-2 gap-3 sm:grid-cols-3">
+          {songRows.map((row, rank) => <li class="flex min-w-0 max-sm:last:hidden"><SearchSongTile row={row} rank={rank + 1} sizes={cardSizes} /></li>)}
+        </ul>
+      </AboutFeature>
+    )}
+
+    {partyAnime && (
+      <AboutFeature headingId="about-party-heading" kicker="AniParty" kanji="宴" title="Watch together, in sync" text="Create a room and invite friends: playback and the queue stay in sync for everyone in it." points={['One play button for the whole room', 'A shared queue anyone can add to']} href="/search/anime" cta="Find something to share">
+        <AboutPartyMock anime={partyAnime} />
+      </AboutFeature>
+    )}
+
+    {listItems.length > 0 && (
+      <AboutFeature reverse headingId="about-lists-heading" kicker="Lists" kanji="一覧" title="Keep your lists, bring your history" text="Track what you watch and read with a free account, or import a public MyAnimeList or AniList list." points={['Status, scores and progress', 'Import a public list in one step']} href="/search/anime" cta="Start a list">
+        <AboutListMock items={listItems} />
+      </AboutFeature>
+    )}
+
+    <AboutPrinciples principles={ABOUT_PRINCIPLES} />
+    <AboutSources sources={ABOUT_SOURCES} />
+    <AboutCreators creators={ABOUT_CREATORS} />
+    <AboutOpenSource />
+  </div>
+</Base>

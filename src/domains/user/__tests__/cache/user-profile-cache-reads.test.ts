@@ -3,21 +3,13 @@
  *
  * @module domains/user/__tests__/cache/user-profile-cache-reads
  * @remarks
- * Covers the key format and delegation of `get`/`set` to the shared cache client. `@lib/cache` is
+ * Covers the key format and delegation of `get`/`set` to the shared cache client. `@lib/cache/cache-primitives` is
  * mocked. Follows the repo TDD/unit-test layout.
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-vi.mock('@config/env', () => ({
-  env: { NODE_ENV: 'test', REDIS_URL: 'redis://localhost:6379' },
-}))
-
-const { cacheGet, cacheSet, cacheDel } = vi.hoisted(() => ({
-  cacheGet: vi.fn(),
-  cacheSet: vi.fn(),
-  cacheDel: vi.fn(),
-}))
-vi.mock('@lib/cache', () => ({ cacheGet, cacheSet, cacheDel }))
+await vi.hoisted(() => import('@/test-utils/cache-spies-env'))
+import { cacheGet, cacheSet } from '@/test-utils/cache-spies-env'
 
 const { userProfileCache } = await import('@user/cache')
 
@@ -27,7 +19,7 @@ beforeEach(() => {
 
 describe('userProfileCache', () => {
   it('builds a user-scoped key', () => {
-    expect(userProfileCache.key('bob')).toContain('bob')
+    expect(userProfileCache.key('bob')).toBe('user:profile:bob')
   })
 
   it('delegates get and set to the client', async () => {

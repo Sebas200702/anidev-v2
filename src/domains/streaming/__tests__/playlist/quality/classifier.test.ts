@@ -8,7 +8,7 @@ import {
   classifyPlaylist,
   estimateBandwidth,
   inferHeight,
-} from '../../../playlist/quality'
+} from '@streaming/playlist/quality'
 
 const MASTER_WITH_RESOLUTION = [
   '#EXTM3U',

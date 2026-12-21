@@ -10,6 +10,7 @@
  * preference (E1). Episode-only actions reach the engine through
  * `episodeControls`; the UI reads `episodeSessionStore`.
  */
+import { sharedAudioChain } from '@player/engines/audio-chain/shared-chain'
 import { sourcesExhausted } from '@player/errors'
 import { playerStore } from '@player/stores/use-player-store/store'
 import type {
@@ -24,12 +25,15 @@ import { createPreviewRefresh, watchDataSaver } from './previews'
 import { CAPABILITIES } from './capabilities'
 import type { EpisodeContext } from './context'
 import { createSourceDriver } from './driver'
+import { createRecovery } from './recover'
 import { createFailover, createFailureReporter } from './failover'
+import { askLanguage } from './language-choice'
 import { createEpisodeControls } from './episode-controls'
 import { candidatesOf } from './selection'
 import { loadEpisode } from './load-episode'
 import { patchSession, resetSession, setEpisodeControls } from './session'
 import { castTargetOf } from './cast-target'
+import { createVideoAudio } from './audio-route'
 import { createSceneHook } from './scene-hook'
 import { createVideoElement, readSnapshot } from './video'
 import { bindVideoEvents } from './video-events'
@@ -41,6 +45,7 @@ export const createEpisodeEngine = (
 ): MediaEngine<EpisodeItem> => {
   const video = (deps.createVideo ?? createVideoElement)()
   const store = deps.store ?? playerStore
+  const sound = createVideoAudio(video, deps.chain ?? sharedAudioChain)
   const listeners = new Set<(event: EngineEvent) => void>()
   const emit = (event: EngineEvent) => {
     for (const listener of listeners) listener(event)
@@ -56,22 +61,14 @@ export const createEpisodeEngine = (
     isLoading: false,
     createTrack: deps.createTrack,
   }
-  const recover = async () => {
-    try {
-      await ctx.failover.recover(video.currentTime)
-      await controls.afterReopen(!video.paused)
-    } catch {
-      if (!ctx.controller.signal.aborted)
-        emit({ type: 'error', message: 'sources-exhausted', fatal: true })
-    }
-  }
+  let recover: (() => Promise<void>) | undefined
   ctx.failover = createFailover({
     getCandidates: () => candidatesOf(ctx),
     attach: async (source, startAt) => {
       const result = await ctx.driver.attach(source, {
         startAt,
         signal: ctx.controller.signal,
-        onFatal: () => void recover(),
+        onFatal: () => void recover?.(),
         onLevel: (height) => patchSession({ activeHeight: height || null }),
       })
       ctx.heights = result.heights
@@ -86,33 +83,40 @@ export const createEpisodeEngine = (
   ctx.watchCues = cueWatcher.watch
   ctx.refreshPreview = createPreviewRefresh(ctx, deps.fetchImpl)
   const stopDataSaverWatch = watchDataSaver(() => ctx.refreshPreview?.())
-  ctx.pip = createEpisodePip(video, () => ctx.surface)
+  ctx.pip = (deps.createPip ?? createEpisodePip)(video, () => ctx.surface)
   const controls = createEpisodeControls(ctx, store, emit)
+  recover = createRecovery(ctx, emit, controls.afterReopen)
   const unbind = bindVideoEvents(ctx, emit, store)
   setEpisodeControls(controls.public)
+  ctx.selectLanguage = controls.public.selectLanguage
+  ctx.autoSelectLanguage = controls.autoSelectLanguage
+  ctx.askLanguage = () =>
+    void askLanguage(ctx, store.getState().prefs.language, (key) =>
+      controls.public.selectLanguage(key)
+    )
 
   return {
     kind: 'episode',
     capabilities: CAPABILITIES,
     load: (item: EpisodeItem, options: EngineLoadOptions) =>
       loadEpisode(ctx, emit, deps, item, options),
-    play() {
+    async play() {
+      await sound.connect()
       if (!ctx.isHeldForChoice) return video.play()
       // Ask-to-resume: stay paused at the saved position until the viewer
       // answers the card; the store then reads paused from the element.
       ctx.isHeldForChoice = false
       setTimeout(() => emit({ type: 'statuschange' }), 0)
-      return Promise.resolve()
     },
     pause: () => video.pause(),
     seek(seconds) {
       video.currentTime = seconds
+      controls.switching.noteSeek(seconds)
     },
-    setVolume(volume) {
-      video.volume = volume
-    },
+    setVolume: sound.setVolume,
     setRate: controls.public.setRate,
-    getSnapshot: () => readSnapshot(video, ctx.isLoading),
+    getSnapshot: () =>
+      controls.switching.hold(readSnapshot(video, ctx.isLoading)),
     castTarget: () => castTargetOf(ctx),
     subscribe(listener) {
       listeners.add(listener)
@@ -127,6 +131,10 @@ export const createEpisodeEngine = (
       ctx.sceneHook?.stop()
       ctx.recorder?.flush(video.currentTime, video.duration)
       ctx.controller.abort()
+      // Close the pop-up and forget the home so its `pagehide` cannot bring
+      // the dead element back into the page.
+      ctx.pip?.close()
+      ctx.surface = undefined
       unbind()
       cueWatcher.dispose()
       stopDataSaverWatch()

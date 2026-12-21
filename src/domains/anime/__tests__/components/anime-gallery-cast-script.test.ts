@@ -1,119 +1,59 @@
-// @vitest-environment happy-dom
 /**
- * Unit tests for the media gallery and cast language client scripts.
+ * Unit tests for CSS-only cast language switching and media gallery filtering.
  *
  * @module domains/anime/__tests__/components/anime-gallery-cast-script
  */
-import { initCastLanguages } from '@anime/components/anime-cast/script'
-import { initMediaGallery } from '@anime/components/anime-media-gallery/script'
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+import { buildCastLanguageCss } from '@anime/components/anime-cast/helpers'
 import { describe, expect, it } from 'vitest'
 
-const click = (selector: string) =>
-  document
-    .querySelector(selector)
-    ?.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+const read = (path: string) =>
+  readFileSync(resolve(process.cwd(), path), 'utf8')
 
-const hiddenIds = () =>
-  [...document.querySelectorAll<HTMLElement>('[data-media-kind]')]
-    .filter((tile) => tile.hidden)
-    .map((tile) => tile.id)
-
-describe('initMediaGallery', () => {
-  it('filters by kind, pages the reveal and counts what is left', () => {
-    document.body.innerHTML = `
-      <section data-media-gallery data-page-size="1">
-        <button data-media-filter="all">All</button>
-        <button data-media-filter="video">Videos</button>
-        <button id="chip-none" data-media-filter="">None</button>
-        <div id="a" data-media-kind="video"></div>
-        <div id="b" data-media-kind="image"></div>
-        <div id="c" data-media-kind="video" data-media-page="2" hidden></div>
-        <button data-media-more>More <span data-media-remaining></span></button>
-        <p id="inert">text</p>
-      </section>
-      <button id="outside" data-media-more></button>
-    `
-    initMediaGallery()
-    const dispose = initMediaGallery()
-    const more = document.querySelector('[data-media-more]') as HTMLElement
-    const remaining = document.querySelector('[data-media-remaining]')
-    click('[data-media-filter="video"]')
-    expect(hiddenIds()).toEqual(['b', 'c'])
-    expect(remaining?.textContent).toBe('(1)')
-    expect(
-      document
-        .querySelector('[data-media-filter="video"]')
-        ?.getAttribute('aria-pressed')
-    ).toBe('true')
-    click('[data-media-remaining]')
-    expect(hiddenIds()).toEqual(['b'])
-    expect(more.hidden).toBe(true)
-    click('[data-media-filter="all"]')
-    expect(hiddenIds()).toEqual(['c'])
-    expect(remaining?.textContent).toBe('(1)')
-    click('#chip-none')
-    click('#inert')
-    click('#outside')
-    document.dispatchEvent(new MouseEvent('click'))
-    const gallery = document.querySelector(
-      '[data-media-gallery]'
-    ) as HTMLElement
-    expect(gallery.dataset.pagesShown).toBe('1')
-    click('[data-media-more]')
-    expect(hiddenIds()).toEqual([])
-    dispose()
-    click('[data-media-filter="video"]')
-    expect(gallery.dataset.filter).toBe('all')
+describe('buildCastLanguageCss', () => {
+  it('generates :has() rules hiding non-selected voice blocks per language', () => {
+    const css = buildCastLanguageCss([
+      { id: 'japanese' },
+      { id: 'english' },
+      { id: 'invalid id!' },
+    ])
+    expect(css).toContain(
+      '[data-cast]:has([data-cast-language="japanese"]:checked) [data-cast-voice]:not([data-cast-voice="japanese"])'
+    )
+    expect(css).toContain(
+      '[data-cast]:has([data-cast-language="english"]:checked) [data-cast-voice]:not([data-cast-voice="english"])'
+    )
+    expect(css).not.toContain('invalid')
+    expect(css).toContain('{display:none}')
   })
 
-  it('falls back to defaults on a bare gallery', () => {
-    document.body.innerHTML = `
-      <section data-media-gallery>
-        <div id="a" data-media-kind="image"></div>
-        <div id="b" data-media-kind="image" data-media-page="2"></div>
-        <button data-media-more></button>
-      </section>
-    `
-    const dispose = initMediaGallery()
-    click('[data-media-more]')
-    expect(hiddenIds()).toEqual([])
-    dispose()
+  it('returns an empty string when no valid languages are provided', () => {
+    expect(buildCastLanguageCss([])).toBe('')
   })
 })
 
-describe('initCastLanguages', () => {
-  it('shows the chosen dub in every card of its list only', () => {
-    document.body.innerHTML = `
-      <ul data-cast>
-        <button data-cast-language="ja">JA</button>
-        <button data-cast-language="en"><span id="en">EN</span></button>
-        <button id="blank" data-cast-language="">?</button>
-        <li><p data-cast-voice="ja"></p><p data-cast-voice="en" hidden></p></li>
-      </ul>
-      <button id="orphan" data-cast-language="en"></button>
-      <ul data-cast><p id="other" data-cast-voice="ja"></p></ul>
-    `
-    initCastLanguages()
-    const dispose = initCastLanguages()
-    const voice = (id: string) =>
-      document.querySelector(
-        `[data-cast] [data-cast-voice="${id}"]`
-      ) as HTMLElement | null
-    click('#en')
-    expect(voice('ja')?.hidden).toBe(true)
-    expect(voice('en')?.hidden).toBe(false)
-    expect(
-      document
-        .querySelector('[data-cast-language="en"]')
-        ?.getAttribute('aria-pressed')
-    ).toBe('true')
-    expect((document.getElementById('other') as HTMLElement).hidden).toBe(false)
-    click('#blank')
-    click('#orphan')
-    document.dispatchEvent(new MouseEvent('click'))
-    expect(voice('en')?.hidden).toBe(false)
-    dispose()
-    click('[data-cast-language="ja"]')
-    expect(voice('ja')?.hidden).toBe(true)
+describe('CSS-only cast and gallery templates', () => {
+  it('removes client scripts from AnimeCast and VoiceActors', () => {
+    const animeCast = read(
+      'src/domains/anime/components/anime-cast/anime-cast.astro'
+    )
+    const voiceActors = read(
+      'src/domains/people/components/voice-actors/voice-actors.astro'
+    )
+    expect(animeCast).not.toContain('<script')
+    expect(animeCast).toContain('type="radio"')
+    expect(voiceActors).not.toContain('<script')
+    expect(voiceActors).toContain('type="radio"')
+  })
+
+  it('filters AnimeMediaGallery tiles with radio inputs and CSS :has()', () => {
+    const gallery = read(
+      'src/domains/anime/components/anime-media-gallery/anime-media-gallery.astro'
+    )
+    expect(gallery).toContain('type="radio"')
+    const css = read('src/styles/media-gallery.css')
+    expect(css).toContain('[data-media-filter="videos"]:checked')
+    expect(css).toContain('display: none;')
   })
 })

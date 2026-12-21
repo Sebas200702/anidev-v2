@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest'
 import {
   orderLanguages,
   pickLanguage,
-} from '../../services/manga-chapters/language'
+} from '@manga/services/manga-chapters/language'
 
 const summary = [
   { language: 'en', count: 100 },

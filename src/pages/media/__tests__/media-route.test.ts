@@ -23,6 +23,16 @@ vi.mock('@media/services/media', () => ({
   mediaService: mediaServiceMock,
 }))
 
+// Expected failures (bad path, throttled/down upstream) are logged at error
+// level by the shared handler: capture them instead of printing to stderr.
+const loggerMock = vi.hoisted(() => ({
+  error: vi.fn(),
+  warn: vi.fn(),
+  info: vi.fn(),
+  debug: vi.fn(),
+}))
+vi.mock('@utils/logger-util', () => ({ logger: loggerMock }))
+
 // The miss budget runs before the handler: keep it under the limit, offline.
 vi.mock('@lib/cache/client', () => ({
   redis: { eval: vi.fn().mockResolvedValue([1, 60]) },
@@ -37,7 +47,10 @@ vi.mock('@config/env', () => ({
   },
 }))
 
-import { GET } from '../[...path]'
+import { InfraError } from '@shared/errors/app-error'
+import { ErrorCodes } from '@shared/errors/codes'
+import { UpstreamThrottledError } from '@media/errors'
+import { GET } from '@/pages/media/[...path]'
 
 const createContext = (path: string, headers?: Record<string, string>) =>
   ({
@@ -147,9 +160,40 @@ describe('GET /media/[...path]', () => {
     expect(response.headers.get('Cache-Control')).toBe(
       'public, max-age=31536000, immutable'
     )
+    expect(response.headers.get('Vary')).toBeNull()
     expect(mediaServiceMock.optimizeMedia).toHaveBeenCalledWith(
       expect.objectContaining({ entityId: 5114 }),
       expect.any(Object),
+      expect.objectContaining({ onCacheMiss: expect.any(Function) })
+    )
+  })
+
+  it('serves WebP even when Accept includes image/avif, without Vary', async () => {
+    mediaServiceMock.parsePath.mockReturnValue({
+      entityType: 'anime',
+      entityId: 5114,
+      mediaType: 'poster',
+      mediaSize: 'large',
+    })
+    const slab = Buffer.from('xxWEBPDATAyy')
+    mediaServiceMock.optimizeMedia.mockResolvedValue({
+      buffer: slab.subarray(2, 10),
+      mimeType: 'image/webp',
+    })
+
+    const response = await GET(
+      createContext('anime/5114/poster/large', {
+        accept: 'image/avif,image/webp,image/apng,*/*;q=0.8',
+      })
+    )
+
+    expect(response.status).toBe(200)
+    expect(response.headers.get('Content-Type')).toBe('image/webp')
+    expect(response.headers.get('Vary')).toBeNull()
+    expect(await response.text()).toBe('WEBPDATA')
+    expect(mediaServiceMock.optimizeMedia).toHaveBeenCalledWith(
+      expect.objectContaining({ entityId: 5114 }),
+      expect.not.objectContaining({ format: expect.anything() }),
       expect.objectContaining({ onCacheMiss: expect.any(Function) })
     )
   })
@@ -173,7 +217,7 @@ describe('GET /media/[...path]', () => {
     expect(response.headers.get('Cache-Control')).not.toContain('immutable')
   })
 
-  it('serves degraded (unoptimized) images with a short, non-immutable Cache-Control', async () => {
+  it('serves degraded (unoptimized) images with no-store', async () => {
     mediaServiceMock.parsePath.mockReturnValue({
       entityType: 'anime',
       entityId: 1,
@@ -189,7 +233,7 @@ describe('GET /media/[...path]', () => {
     const response = await GET(createContext('anime/1/poster/large'))
 
     expect(response.headers.get('Content-Type')).toBe('image/jpeg')
-    expect(response.headers.get('Cache-Control')).toBe('public, max-age=300')
+    expect(response.headers.get('Cache-Control')).toBe('no-store')
   })
 
   it('serves episode thumbnails through the image pipeline, not the stream proxy', async () => {
@@ -208,5 +252,56 @@ describe('GET /media/[...path]', () => {
     expect(response.status).toBe(200)
     expect(mediaServiceMock.optimizeMedia).toHaveBeenCalled()
     expect(mediaServiceMock.fetchRawMedia).not.toHaveBeenCalled()
+  })
+
+  it('passes the client abort signal to the raw media fetch', async () => {
+    mediaServiceMock.parsePath.mockReturnValue({
+      entityType: 'music',
+      entityId: 3435,
+      mediaType: 'video',
+    })
+    mediaServiceMock.fetchRawMedia.mockResolvedValue(
+      streamResult('video/webm', 206)
+    )
+    const context = createContext('music/3435/video', { range: 'bytes=0-9' })
+
+    await GET(context)
+
+    expect(mediaServiceMock.fetchRawMedia).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({ signal: context.request.signal })
+    )
+  })
+
+  it('answers 503 with Retry-After: 2 when the upstream host throttles', async () => {
+    mediaServiceMock.parsePath.mockReturnValue({
+      entityType: 'music',
+      entityId: 3435,
+      mediaType: 'video',
+    })
+    mediaServiceMock.fetchRawMedia.mockRejectedValue(
+      new UpstreamThrottledError('throttled')
+    )
+
+    const response = await GET(createContext('music/3435/video'))
+
+    expect(response.status).toBe(503)
+    expect(response.headers.get('retry-after')).toBe('2')
+  })
+
+  it('keeps the generic Retry-After for other infra failures', async () => {
+    mediaServiceMock.parsePath.mockReturnValue({
+      entityType: 'music',
+      entityId: 3435,
+      mediaType: 'video',
+    })
+    mediaServiceMock.fetchRawMedia.mockRejectedValue(
+      new InfraError(ErrorCodes.EXTERNAL_API_ERROR, 'down')
+    )
+
+    const response = await GET(createContext('music/3435/video'))
+
+    expect(response.status).toBe(503)
+    expect(response.headers.get('retry-after')).toBe('30')
   })
 })

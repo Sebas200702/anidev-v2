@@ -20,29 +20,29 @@ vi.mock('@config/env', () => ({ env: envMock.env }))
 const getEpisodeSourceById = vi.fn()
 const getEpisodeSourcesByEpisodeId = vi.fn()
 const getEpisodeSubtitlesByEpisodeId = vi.fn()
-vi.mock('../../repositories/episode-source', () => ({
+vi.mock('@streaming/repositories/episode-source', () => ({
   episodeSourceRepository: {
     getEpisodeSourceById,
     getEpisodeSourcesByEpisodeId,
     getEpisodeSubtitlesByEpisodeId,
   },
 }))
-vi.mock('../../repositories/episode-coordinates', () => ({
+vi.mock('@streaming/repositories/episode-coordinates', () => ({
   episodeCoordinatesRepository: {
     getByEpisodeId: vi.fn().mockResolvedValue(undefined),
   },
 }))
-vi.mock('../../cache/source-health', () => ({
+vi.mock('@streaming/cache/source-health', () => ({
   getFailureCounts: vi.fn().mockResolvedValue(new Map()),
   markSourceFailed: vi.fn(),
 }))
 
 const fetchUpstreamStream = vi.fn()
-vi.mock('../../services/upstream-fetch', () => ({ fetchUpstreamStream }))
+vi.mock('@streaming/services/upstream-fetch', () => ({ fetchUpstreamStream }))
 
-const { streamingService } = await import('../../services/streaming')
-const { signStreamSource } = await import('../../signing')
-const { seal, unseal } = await import('../../crypto')
+const { streamingService } = await import('@streaming/services/streaming')
+const { signStreamSource } = await import('@streaming/signing')
+const { seal, unseal } = await import('@streaming/crypto')
 
 const VTT_URL = 'https://subst.krussdomi.com/abc/preview.vtt'
 const SPRITE_URL = 'https://subst.krussdomi.com/abc/preview-01.jpg'

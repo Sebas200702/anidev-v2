@@ -1,0 +1,66 @@
+---
+/**
+ * EndpointCard — one documented endpoint: path, parameters, samples, example
+ * response and the Try-it panel.
+ *
+ * @module shared/components/api-docs/endpoint-card
+ * @remarks
+ * Presentational: the page route supplies the derived endpoint and the loaded
+ * example. Zero React islands: Try-it uses one delegated script per page.
+ * Samples are generated from the example values so they cannot go stale.
+ */
+import {
+  buildRequestPath,
+  buildRequestUrl,
+  buildSamples,
+} from '@shared/content/api-docs/samples'
+import { prettyJson } from '@shared/content/api-docs/json-tokens'
+import { Icon } from '@components/icon'
+import { groupIcon } from './doc-icons'
+import CodeTabs from './code-tabs.astro'
+import EndpointPath from './endpoint-path.astro'
+import JsonView from './json-view.astro'
+import ParamsTable from './params-table.astro'
+import { TryIt } from './try-it'
+import type { EndpointCardProps as Props } from './types'
+
+const { endpoint, example, baseUrl } = Astro.props as Props
+const requestPath = buildRequestPath(
+  endpoint.path,
+  endpoint.example.path,
+  endpoint.example.query
+)
+const samples = buildSamples(buildRequestUrl(baseUrl, requestPath))
+const headingId = `${endpoint.id}-heading`
+const sub = 'plate-label mb-3'
+---
+
+<article id={endpoint.id} aria-labelledby={headingId} class="border-border bg-surface-raised rounded-editorial shadow-hard scroll-mt-28 border-2">
+  <header class="border-border flex flex-col gap-2 border-b p-5 md:p-6">
+    <div class="flex flex-wrap items-center gap-3">
+      <span aria-hidden="true" class="border-border-strong text-editorial-ink rounded-editorial grid size-8 place-items-center border"><Icon icon={groupIcon(endpoint.group)} class="size-4.5" /></span>
+      <span class="bg-editorial-accent text-on-brand font-label rounded-editorial px-2 py-1 text-xs font-bold tracking-[0.14em]">{endpoint.method}</span>
+      <h3 id={headingId} class="min-w-0"><EndpointPath path={endpoint.path} /></h3>
+      <span class="plate-label ml-auto">cache {endpoint.cache}</span>
+    </div>
+    <p class="text-on-surface-muted max-w-[70ch] text-pretty">{endpoint.summary}</p>
+  </header>
+  <div class="flex flex-col gap-8 p-5 md:p-6">
+    <section aria-label="Parameters">
+      <h4 class={sub}>Parameters</h4>
+      <ParamsTable params={endpoint.params} caption={`Parameters of ${endpoint.path}`} />
+    </section>
+    <section aria-label="Code samples">
+      <h4 class={sub}>Request</h4>
+      <CodeTabs id={`${endpoint.id}-samples`} samples={samples} />
+    </section>
+    <section aria-label="Example response">
+      <h4 class={sub}>Response <span class="text-on-surface-subtle ml-2 normal-case tracking-normal">{example.source === 'live' ? 'live example, trimmed' : 'static example'}</span></h4>
+      <JsonView text={prettyJson(example.body)} label={`Example response of ${endpoint.path}`} />
+    </section>
+    <section aria-label="Try it">
+      <h4 class={sub}>Try it</h4>
+      <TryIt endpoint={{ id: endpoint.id, path: endpoint.path, params: endpoint.params, example: endpoint.example }} baseUrl={baseUrl} />
+    </section>
+  </div>
+</article>

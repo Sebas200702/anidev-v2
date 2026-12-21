@@ -24,10 +24,10 @@ export function QueueColumnHeader({
       data-queue-head
       className="flex h-12 shrink-0 items-center gap-2.5 border-b border-border"
     >
-      <h2 className="font-heading text-[13px] font-bold tracking-[0.08em] text-neutral-50 uppercase">
+      <h2 className="font-heading text-13 font-bold tracking-[0.08em] text-neutral-50 uppercase">
         Queue
       </h2>
-      <span className="font-label min-w-0 flex-1 truncate text-[10px] tracking-[0.06em] text-neutral-400">
+      <span className="font-label min-w-0 flex-1 truncate text-10 tracking-[0.06em] text-neutral-400">
         {summary}
       </span>
       {children}

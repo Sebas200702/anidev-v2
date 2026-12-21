@@ -8,8 +8,7 @@
  * so a chip or a name never dead-ends. When one of them gets a page, switch
  * the builder here and every surface follows.
  */
-import { buildSearchPath } from '../search-url'
-import type { SearchUrlState } from '../search-url'
+import { buildSearchPath, type SearchUrlState } from '@search/utils/search-url'
 
 const open = (
   state: Pick<SearchUrlState, 'type'> & Partial<SearchUrlState>
@@ -50,7 +49,3 @@ export const buildDemographicHref = (name: string): string =>
 /** Manga catalog filtered by a serialization magazine. */
 export const buildMagazineHref = (magazineId: number): string =>
   open({ type: 'manga', magazine: [magazineId] })
-
-/** Anime catalog filtered by a studio, licensor or producer. */
-export const buildStudioHref = (producerId: number): string =>
-  open({ type: 'anime', producer: [producerId] })

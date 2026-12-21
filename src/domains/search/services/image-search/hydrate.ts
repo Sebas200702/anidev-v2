@@ -7,7 +7,7 @@
 import { mapAnimeListToCards } from '@anime/mappers'
 import type { AnimeDB } from '@anime/types'
 import { enrichCatalogPage } from '@search/services/catalog-search/enrich/enrich'
-import type { AnimeSearchCard } from '@search/services/catalog-search/types'
+import type { AnimeSearchCard } from '@search/types'
 
 /**
  * Maps raw catalog {@link AnimeDB} rows into enriched {@link AnimeSearchCard}

@@ -5,20 +5,27 @@
  * @remarks
  * Arrows follow the reading direction, Space / Shift+Space turn pages, `W`,
  * `H` and `1` choose the fit, `+` / `-` zoom, `T` toggles the thumbnails and
- * `F` fullscreen. The handler is spread on the reader root (it needs focus),
+ * `F` fullscreen. The handler listens on the reader root (it needs focus),
  * so typing in other fields never turns pages.
  */
 import { getMangaSession } from '@player/services/manga-session'
 import { resolveNavKey } from '@player/utils/manga-view'
-import type { KeyboardEvent } from 'react'
 import { toggleImmersive } from './immersive'
 
 const FIT_KEYS = { w: 'width', h: 'height', '1': 'original' } as const
 const ZOOM_STEP = 0.5
 
 /** `onKeyDown` handler for the reader root. */
-export const handleReaderKey = (event: KeyboardEvent<HTMLElement>): void => {
+export const handleReaderKey = (
+  event: Pick<
+    KeyboardEvent,
+    'altKey' | 'ctrlKey' | 'key' | 'metaKey' | 'preventDefault' | 'shiftKey'
+  > & { target?: EventTarget | null }
+): void => {
   if (event.ctrlKey || event.metaKey || event.altKey) return
+  // The chapter list sits inside the reader and handles its own keys.
+  const target = event.target as Element | null | undefined
+  if (target?.closest?.('[data-manga-chapters]')) return
   const { controls, store } = getMangaSession()
   const { direction } = store.getState().reading
   const action = resolveNavKey(event.key, event.shiftKey, direction)

@@ -3,29 +3,25 @@
  *
  * @module domains/search/services/search-producers/service
  */
-import { CacheKeyPrefix } from '@lib/cache/config'
 import type { StaleResult } from '@lib/cache/cache-store-types'
-import { stableStringify } from '@lib/cache/stable-stringify'
-import { withProducerCache } from '@producer/cache/producer-cache'
-import { SEARCH_PRODUCERS_CACHE_SCOPE } from '@search/constants'
+import {
+  searchMagazinesCache,
+  searchStudiosCache,
+} from '@search/cache/search-producers'
 import { mapMagazineCard } from '@search/mappers/magazine-card'
 import { mapStudioCard } from '@search/mappers/studio-card'
 import {
   type MagazineSearchQuery,
-  type ProducerSearchQuery,
   type StudioSearchQuery,
   searchProducersRepository as repository,
 } from '@search/repositories/search-producers'
 import type {
   MagazineSearchCard,
   StudioSearchCard,
-} from '@search/services/catalog-search/types'
+} from '@search/services/catalog-search'
 import { normalizeMagazineQuery, normalizeStudioQuery } from './helpers'
 
 type Page<Card> = StaleResult<{ list: Card[]; total: number }>
-
-const cacheKey = (kind: string, query: ProducerSearchQuery) =>
-  `${CacheKeyPrefix.ProducerList}:${SEARCH_PRODUCERS_CACHE_SCOPE}:${kind}:${stableStringify(query)}`
 
 /**
  * Searches the `producer` table without mixing its two merged MAL catalogs.
@@ -45,7 +41,7 @@ export const searchProducersService = {
    */
   searchStudios(request: StudioSearchQuery): Promise<Page<StudioSearchCard>> {
     const query = normalizeStudioQuery(request)
-    return withProducerCache(cacheKey('studios', query), async () => {
+    return searchStudiosCache.wrapStale(query, async () => {
       const [rows, total] = await Promise.all([
         repository.getStudios(query),
         repository.countStudios(query),
@@ -63,7 +59,7 @@ export const searchProducersService = {
     request: MagazineSearchQuery
   ): Promise<Page<MagazineSearchCard>> {
     const query = normalizeMagazineQuery(request)
-    return withProducerCache(cacheKey('magazines', query), async () => {
+    return searchMagazinesCache.wrapStale(query, async () => {
       const [rows, total] = await Promise.all([
         repository.getMagazines(query),
         repository.countMagazines(query),

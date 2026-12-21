@@ -1,0 +1,56 @@
+---
+/**
+ * HelpCard — closing "still stuck?" call to action with two links.
+ *
+ * @module shared/components/content-blocks/help-card
+ * @remarks Presentational, zero JS. Bordered card with the brand offset
+ * shadow and a ghost kanji, like the About open-source block.
+ *
+ * @example
+ * ```astro
+ * <HelpCard title="Still stuck?" text="Tell us." primary={{ label: 'Contact', href: '/contact' }} />
+ * ```
+ */
+import { Icon } from '@components/icon'
+import { IconArrowRight } from '@components/icon/icons'
+import type { HelpCardLink } from './types'
+
+interface Props {
+  title: string
+  text: string
+  kanji?: string
+  primary: HelpCardLink
+  secondary?: HelpCardLink
+}
+
+const { title, text, kanji, primary, secondary } = Astro.props as Props
+const rel = (link: HelpCardLink) =>
+  link.external ? 'noopener noreferrer' : undefined
+---
+
+<section aria-labelledby="help-card-heading" class="border-border bg-surface-raised shadow-hard rounded-editorial relative isolate grid items-center gap-8 overflow-hidden border p-6 md:grid-cols-[minmax(0,1fr)_auto] md:p-10">
+  {
+    kanji && (
+      <span aria-hidden="true" lang="ja" class="text-editorial-accent pointer-events-none absolute -right-2 -bottom-6 -z-10 text-[clamp(100px,16vw,200px)] leading-none font-black whitespace-nowrap opacity-[0.07] select-none">
+        {kanji}
+      </span>
+    )
+  }
+  <div class="flex flex-col gap-5">
+  <h2 id="help-card-heading" class="font-heading text-on-surface text-2xl font-bold tracking-tight text-balance md:text-4xl">{title}</h2>
+  <p class="text-on-surface-muted max-w-[56ch] text-base leading-relaxed text-pretty">{text}</p>
+  <div class="flex flex-wrap gap-3.5">
+    <a href={primary.href} target={primary.external ? '_blank' : undefined} rel={rel(primary)} class="button-primary">
+      {primary.label}<Icon icon={IconArrowRight} aria-hidden="true" class="size-4.5" />
+    </a>
+    {
+      secondary && (
+        <a href={secondary.href} target={secondary.external ? '_blank' : undefined} rel={rel(secondary)} class="button-secondary">
+          {secondary.label}
+        </a>
+      )
+    }
+  </div>
+  </div>
+  <div class="max-md:hidden"><slot name="art" /></div>
+</section>

@@ -69,11 +69,15 @@ export const mapCharacterAppearance = ({
   medium,
   malId,
   title,
+  titleEnglish,
+  titleJapanese,
   role,
 }: AppearanceRow): CharacterAppearance => ({
   medium,
   malId,
   title,
+  titleEnglish: titleEnglish ?? null,
+  titleJapanese: titleJapanese ?? null,
   role: normalizeCastRole(role),
   imageUrl: workImageUrl(medium, malId),
 })

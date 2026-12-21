@@ -9,7 +9,7 @@ const startsWith = (buffer: Buffer, bytes: number[], offset = 0): boolean =>
   bytes.every((byte, index) => buffer[offset + index] === byte)
 
 const ascii = (text: string): number[] =>
-  [...text].map((char) => char.charCodeAt(0))
+  [...text].map((char) => char.codePointAt(0) ?? 0)
 
 /**
  * Detects a web image format from its leading bytes.

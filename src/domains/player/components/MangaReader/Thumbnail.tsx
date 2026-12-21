@@ -6,6 +6,7 @@
  * A quiet placeholder shows until the image loads; a failed image keeps its
  * slot with a warning mark and stays pressable (the page itself may load).
  */
+import { Picture } from '@components/picture/Picture'
 import type { MangaPage } from '@player/manga-sources'
 import { IconAlertTriangle } from '@tabler/icons-react'
 import { useState } from 'react'
@@ -36,7 +37,7 @@ export function Thumbnail({
           ? node?.scrollIntoView({ inline: 'center', block: 'nearest' })
           : undefined
       }
-      className="group font-label focus-visible:outline-focus flex w-[46px] shrink-0 cursor-pointer flex-col items-center gap-1 text-[10px] text-neutral-400 focus-visible:outline-2 aria-[current=true]:text-brand-300 max-sm:w-auto"
+      className="group font-label focus-visible:outline-focus flex w-[46px] shrink-0 cursor-pointer flex-col items-center gap-1 text-10 text-neutral-400 focus-visible:outline-2 aria-[current=true]:text-brand-300 max-sm:w-auto"
     >
       <span className="outline-neutral-600 group-aria-[current=true]:outline-brand-700 group-aria-[current=true]:ring-brand-300 relative block aspect-[2/3] w-full overflow-hidden bg-neutral-800 outline-1 group-aria-[current=true]:outline-2 group-aria-[current=true]:ring-2">
         {status === 'error' ? (
@@ -47,14 +48,16 @@ export function Thumbnail({
             <IconAlertTriangle aria-hidden="true" className="size-4" />
           </span>
         ) : (
-          <img
-            src={page.url}
+          <Picture
+            imageUrl={page.url}
             alt=""
-            loading="lazy"
-            decoding="async"
+            optimize={false}
+            placeholder={false}
+            imageStyles="size-full"
+            imgStyles={status === 'ready' ? '' : 'opacity-0'}
+            imgAttrs={{ 'data-no-blur': true }}
             onLoad={() => setStatus('ready')}
             onError={() => setStatus('error')}
-            className={`size-full object-cover ${status === 'ready' ? '' : 'opacity-0'}`}
           />
         )}
         {status === 'loading' ? (

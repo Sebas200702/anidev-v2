@@ -3,8 +3,8 @@
  *
  * @module shared/components/showcase/entries-queue
  */
-import AddToMenu from '../add-to-menu/add-to-menu.astro'
-import QueueAddButton from '../queue-add-button/queue-add-button.astro'
+import AddToMenu from '@components/add-to-menu/add-to-menu.astro'
+import QueueAddButton from '@components/queue-add-button/queue-add-button.astro'
 import type { ShowcaseEntry } from './types'
 
 /** "Add to queue" in its looks, and the "Add to" menu that holds it. */

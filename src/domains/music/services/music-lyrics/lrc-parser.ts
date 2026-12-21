@@ -38,7 +38,7 @@ export const parseLrc = (lrc: string): LrcLine[] => {
       lines.push({ timeMs: toMs(minutes, seconds, fraction), text })
     }
   }
-  return lines.sort((a, b) => a.timeMs - b.timeMs)
+  return lines.toSorted((a, b) => a.timeMs - b.timeMs)
 }
 
 /**

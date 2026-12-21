@@ -31,15 +31,17 @@ const { getEpisodeSourceById, fetchUpstreamStream, refresher } = vi.hoisted(
     },
   })
 )
-vi.mock('../../repositories/episode-source', () => ({
+vi.mock('@streaming/repositories/episode-source', () => ({
   episodeSourceRepository: { getEpisodeSourceById },
 }))
-vi.mock('../../services/upstream-fetch', () => ({ fetchUpstreamStream }))
-vi.mock('../../services/source-refresh', () => ({ sourceRefresher: refresher }))
+vi.mock('@streaming/services/upstream-fetch', () => ({ fetchUpstreamStream }))
+vi.mock('@streaming/services/source-refresh', () => ({
+  sourceRefresher: refresher,
+}))
 
-const { streamingService } = await import('../../services/streaming')
-const { signStreamSource } = await import('../../signing')
-const { seal } = await import('../../crypto')
+const { streamingService } = await import('@streaming/services/streaming')
+const { signStreamSource } = await import('@streaming/signing')
+const { seal } = await import('@streaming/crypto')
 
 const STALE_URL = 'https://bluelakepine.bayecho.top/m/stale-token.m3u8'
 const FRESH_URL = 'https://bluelakepine.bayecho.top/m/fresh-token.m3u8'

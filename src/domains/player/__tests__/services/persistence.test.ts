@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { DEFAULT_PREFS, PREFS_STORAGE_KEY } from '@player/constants'
 import {
   readPrefs,
@@ -6,23 +6,14 @@ import {
   writePrefs,
   writeQueueSnapshot,
 } from '@player/services/persistence'
-import { queueOf } from '../helpers/queue'
-
-const createStorage = () => {
-  const data = new Map<string, string>()
-  return {
-    getItem: (key: string) => data.get(key) ?? null,
-    setItem: (key: string, value: string) => void data.set(key, value),
-    removeItem: (key: string) => void data.delete(key),
-  }
-}
+import { queueOf } from '@player/__tests__/helpers/queue'
+import {
+  createStorage,
+  stubWebStorageEachTest,
+} from '@player/__tests__/helpers/storage'
 
 describe('persistence', () => {
-  beforeEach(() => {
-    vi.stubGlobal('localStorage', createStorage())
-    vi.stubGlobal('sessionStorage', createStorage())
-  })
-  afterEach(() => vi.unstubAllGlobals())
+  stubWebStorageEachTest()
 
   it('round-trips prefs', () => {
     const prefs = { ...DEFAULT_PREFS, volume: 0.4, crossfadeSeconds: 6 }

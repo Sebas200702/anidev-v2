@@ -15,9 +15,9 @@ import {
   playlistResponseSchema,
   updatePlaylistRequestSchema,
 } from '@user/schemas'
-import type { PlaylistPatch } from '@user/repositories/playlist'
+import type { PlaylistPatch } from '@user/types'
 import { playlistService } from '@user/services'
-import { withNoContent } from '../_no-content'
+import { withNoContent } from '@/pages/api/user/playlists/_no-content'
 
 type WithId = { params: { playlistId: number } }
 const privateNoStore = () =>

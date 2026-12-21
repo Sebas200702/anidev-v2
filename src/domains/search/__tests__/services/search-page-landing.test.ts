@@ -5,7 +5,13 @@
  * @module domains/search/__tests__/services/search-page-landing
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { searchPageFactories } from '@search/__tests__/fixtures/search-page-mocks'
 
+const mocks = await vi.hoisted(async () =>
+  (
+    await import('@search/__tests__/fixtures/search-page-mocks')
+  ).createSearchPageMocks()
+)
 const {
   listPopularGenres,
   fetchCatalogRequest,
@@ -13,43 +19,20 @@ const {
   getPreview,
   listTrending,
   listHistory,
-} = vi.hoisted(() => ({
-  listPopularGenres: vi.fn(),
-  fetchCatalogRequest: vi.fn(),
-  searchAll: vi.fn(),
-  getPreview: vi.fn(),
-  listTrending: vi.fn(),
-  listHistory: vi.fn(),
-}))
+} = mocks
+const factories = searchPageFactories(mocks)
 
-vi.mock('@search/services/search-facets', () => ({
-  searchFacetsService: { resolve: vi.fn(), listPopularGenres },
-}))
-vi.mock('@search/services/catalog-search', () => ({
-  catalogSearchService: { searchRequest: vi.fn() },
-  fetchCatalogRequest,
-}))
-vi.mock('@search/services/catalog-search-all', () => ({
-  catalogSearchAllService: { search: searchAll },
-}))
-vi.mock('@search/services/search-preview', () => ({
-  searchPreviewService: { getPreview },
-}))
-vi.mock('@search/services/search-trending', () => ({
-  searchTrendingService: { list: listTrending },
-}))
-vi.mock('@search/services/search-history', () => ({
-  searchHistoryService: { list: listHistory },
-}))
-vi.mock('@utils/logger-util', () => ({ logger: { warn: vi.fn() } }))
-vi.mock('@search/services/search-query-stats', () => ({
-  searchQueryStatsService: { record: vi.fn(), getRuns: vi.fn() },
-}))
+vi.mock('@search/services/search-history', () => factories.history())
+vi.mock('@search/services/search-trending', () => factories.trending())
+vi.mock('@search/services/search-preview', () => factories.preview())
+vi.mock('@search/services/catalog-search-all', () => factories.catalogAll())
+vi.mock('@search/services/catalog-search', () => factories.catalog())
+vi.mock('@search/services/search-facets', () => factories.facets())
+vi.mock('@search/services/search-query-stats', () => factories.queryStats())
+vi.mock('@utils/logger-util', () => factories.logger())
 
 const { searchPageService } = await import('@search/services/search-page')
-const { getFeaturedResult } = await import(
-  '@search/services/search-page/featured'
-)
+const { getFeaturedResult } = await import('@search/services/search-page')
 
 describe('searchPageService.loadLanding', () => {
   beforeEach(() => vi.clearAllMocks())

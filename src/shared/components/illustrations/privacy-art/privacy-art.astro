@@ -1,0 +1,47 @@
+---
+/**
+ * PrivacyArt — decorative illustration: shield with a lock between two data cards, the Privacy hero.
+ *
+ * @module shared/components/illustrations/privacy-art
+ * @remarks
+ * Presentational, zero JS, static (no animation). Inline SVG drawn only with
+ * theme tokens (Tailwind `fill-*`/`stroke-*` classes, no raw colours), square
+ * joins and one 2px stroke to match the editorial look. Hidden from assistive
+ * tech; size it from the parent with a width class.
+ *
+ * @example
+ * ```astro
+ * <PrivacyArt class="w-full max-w-md" />
+ * ```
+ */
+interface Props {
+  class?: string
+}
+
+const { class: className } = Astro.props as Props
+---
+
+<svg
+  aria-hidden="true"
+  focusable="false"
+  viewBox="0 0 400 300"
+  fill="none"
+  stroke-width="2"
+  stroke-linecap="square"
+  stroke-linejoin="miter"
+  class:list={['h-auto', className]}
+>
+  <path d="M208 48l90 32v70c0 56-40 92-90 118-50-26-90-62-90-118V80z" class="fill-brand-700 stroke-none" />
+  <path d="M200 40l90 32v70c0 56-40 92-90 118-50-26-90-62-90-118V72z" class="fill-surface-raised stroke-border-strong" />
+  <path d="M200 64l66 24v54c0 40-28 68-66 88-38-20-66-48-66-88V88z" class="stroke-editorial-accent" />
+  <rect x="172" y="136" width="56" height="46" class="fill-surface stroke-editorial-ink" />
+  <path d="M182 136v-14a18 18 0 0 1 36 0v14" class="stroke-editorial-ink" />
+  <rect x="196" y="152" width="8" height="14" class="fill-editorial-ink stroke-none" />
+  <rect x="18" y="104" width="68" height="84" class="fill-surface-raised stroke-border-strong" />
+  <path d="M30 124h44M30 140h30M30 156h40M30 172h22" class="stroke-border-strong" />
+  <rect x="314" y="150" width="68" height="84" class="fill-surface-raised stroke-border-strong" />
+  <path d="M326 170h44M326 186h30M326 202h40M326 218h22" class="stroke-border-strong" />
+  <path d="M86 146h22M292 192h22" class="stroke-editorial-ink" stroke-dasharray="4 4" />
+  <path d="M340 52v20M330 62h20" class="stroke-editorial-ink" />
+  <rect x="44" y="232" width="8" height="8" class="fill-editorial-accent stroke-none" />
+</svg>

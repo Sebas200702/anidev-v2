@@ -3,6 +3,8 @@
  *
  * @module domains/search/components/search-empty/view
  */
+import { SEARCH_QUERY_MIN_LENGTH } from '@search/constants'
+import { isSearchQueryTooShort } from '@search/utils/search-page-guards'
 import { buildSearchPath, type SearchUrlState } from '@search/utils/search-url'
 import type { EmptyAction, EmptyView } from './types'
 
@@ -46,6 +48,12 @@ export const buildEmptyView = (
   state: SearchUrlState,
   filterCount: number
 ): EmptyView => {
+  if (isSearchQueryTooShort(state.q))
+    return {
+      title: 'Keep typing',
+      text: `Search needs at least ${SEARCH_QUERY_MIN_LENGTH} characters.`,
+      actions: [],
+    }
   if (state.page > 1)
     return {
       title: 'This page is past the last result',

@@ -20,6 +20,7 @@ const anime = {
   malId: 16498,
   title: 'Shingeki no Kyojin',
   titleEnglish: 'Attack on Titan',
+  titleJapanese: '進撃の巨人',
   synopsis: 'Humanity behind walls.',
   score: 8.55,
   year: 2013,
@@ -39,6 +40,8 @@ describe('mapAnimeFeature', () => {
 
     expect(feature).toMatchObject({
       title: 'Shingeki no Kyojin',
+      titleEnglish: 'Attack on Titan',
+      titleJapanese: '進撃の巨人',
       altTitle: 'Attack on Titan',
       clearArt: 'url:clearart',
       bannerImage: '',

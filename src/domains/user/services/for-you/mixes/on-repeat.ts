@@ -4,8 +4,11 @@
  * @module domains/user/services/for-you/mixes/on-repeat
  */
 import { filterPublicTracks } from '@music/repositories/for-you'
-import { FOR_YOU_TRACK_LIMIT, ON_REPEAT_MIN_PLAYS } from '../constants'
-import type { MixContext, RawMix } from '../types'
+import {
+  FOR_YOU_TRACK_LIMIT,
+  ON_REPEAT_MIN_PLAYS,
+} from '@user/services/for-you/constants'
+import type { MixContext, RawMix } from '@user/services/for-you/types'
 
 /** `on-repeat`: tracks with >= 2 plays in the window, most plays first. */
 export const buildOnRepeat = async ({
@@ -13,7 +16,7 @@ export const buildOnRepeat = async ({
 }: MixContext): Promise<RawMix[]> => {
   const ranked = stats
     .filter((stat) => stat.recent >= ON_REPEAT_MIN_PLAYS)
-    .sort(
+    .toSorted(
       (left, right) =>
         right.recent - left.recent ||
         right.lastPlayedAt.getTime() - left.lastPlayedAt.getTime() ||

@@ -1,5 +1,5 @@
 {
-  "id": "3ccd36c1-6c85-4d20-b255-87693b308bcc",
+  "id": "4913191d-26ed-4710-8f09-beb72da46b99",
   "prevId": "37b6939d-4fdc-4c48-8fa2-0fb44ed0cfbe",
   "version": "7",
   "dialect": "postgresql",
@@ -548,6 +548,51 @@
           "where": "\"anime\".\"popularity_rank\" > 0",
           "concurrently": false,
           "method": "btree",
+          "with": {}
+        },
+        "anime_title_fold_trgm_idx": {
+          "name": "anime_title_fold_trgm_idx",
+          "columns": [
+            {
+              "expression": "search_fold(\"title\") gin_trgm_ops",
+              "asc": true,
+              "isExpression": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "gin",
+          "with": {}
+        },
+        "anime_title_english_fold_trgm_idx": {
+          "name": "anime_title_english_fold_trgm_idx",
+          "columns": [
+            {
+              "expression": "search_fold(\"title_english\") gin_trgm_ops",
+              "asc": true,
+              "isExpression": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "gin",
+          "with": {}
+        },
+        "anime_title_japanese_fold_trgm_idx": {
+          "name": "anime_title_japanese_fold_trgm_idx",
+          "columns": [
+            {
+              "expression": "search_fold(\"title_japanese\") gin_trgm_ops",
+              "asc": true,
+              "isExpression": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "gin",
           "with": {}
         }
       },
@@ -1617,15 +1662,14 @@
           "method": "btree",
           "with": {}
         },
-        "anime_title_synonym_title_trgm_idx": {
-          "name": "anime_title_synonym_title_trgm_idx",
+        "anime_title_synonym_title_fold_trgm_idx": {
+          "name": "anime_title_synonym_title_fold_trgm_idx",
           "columns": [
             {
-              "expression": "title",
-              "isExpression": false,
+              "expression": "search_fold(\"title\") gin_trgm_ops",
               "asc": true,
-              "nulls": "last",
-              "opclass": "gin_trgm_ops"
+              "isExpression": true,
+              "nulls": "last"
             }
           ],
           "isUnique": false,
@@ -1709,15 +1753,14 @@
           "method": "btree",
           "with": {}
         },
-        "artist_name_trgm_idx": {
-          "name": "artist_name_trgm_idx",
+        "artist_name_fold_trgm_idx": {
+          "name": "artist_name_fold_trgm_idx",
           "columns": [
             {
-              "expression": "name",
-              "isExpression": false,
+              "expression": "search_fold(\"name\") gin_trgm_ops",
               "asc": true,
-              "nulls": "last",
-              "opclass": "gin_trgm_ops"
+              "isExpression": true,
+              "nulls": "last"
             }
           ],
           "isUnique": false,
@@ -1846,15 +1889,14 @@
           "method": "btree",
           "with": {}
         },
-        "character_name_trgm_idx": {
-          "name": "character_name_trgm_idx",
+        "character_name_fold_trgm_idx": {
+          "name": "character_name_fold_trgm_idx",
           "columns": [
             {
-              "expression": "name",
-              "isExpression": false,
+              "expression": "search_fold(\"name\") gin_trgm_ops",
               "asc": true,
-              "nulls": "last",
-              "opclass": "gin_trgm_ops"
+              "isExpression": true,
+              "nulls": "last"
             }
           ],
           "isUnique": false,
@@ -2883,15 +2925,14 @@
           "method": "btree",
           "with": {}
         },
-        "manga_title_trgm_idx": {
-          "name": "manga_title_trgm_idx",
+        "manga_title_fold_trgm_idx": {
+          "name": "manga_title_fold_trgm_idx",
           "columns": [
             {
-              "expression": "title",
-              "isExpression": false,
+              "expression": "search_fold(\"title\") gin_trgm_ops",
               "asc": true,
-              "nulls": "last",
-              "opclass": "gin_trgm_ops"
+              "isExpression": true,
+              "nulls": "last"
             }
           ],
           "isUnique": false,
@@ -2899,15 +2940,14 @@
           "method": "gin",
           "with": {}
         },
-        "manga_title_english_trgm_idx": {
-          "name": "manga_title_english_trgm_idx",
+        "manga_title_english_fold_trgm_idx": {
+          "name": "manga_title_english_fold_trgm_idx",
           "columns": [
             {
-              "expression": "title_english",
-              "isExpression": false,
+              "expression": "search_fold(\"title_english\") gin_trgm_ops",
               "asc": true,
-              "nulls": "last",
-              "opclass": "gin_trgm_ops"
+              "isExpression": true,
+              "nulls": "last"
             }
           ],
           "isUnique": false,
@@ -2915,15 +2955,14 @@
           "method": "gin",
           "with": {}
         },
-        "manga_title_japanese_trgm_idx": {
-          "name": "manga_title_japanese_trgm_idx",
+        "manga_title_japanese_fold_trgm_idx": {
+          "name": "manga_title_japanese_fold_trgm_idx",
           "columns": [
             {
-              "expression": "title_japanese",
-              "isExpression": false,
+              "expression": "search_fold(\"title_japanese\") gin_trgm_ops",
               "asc": true,
-              "nulls": "last",
-              "opclass": "gin_trgm_ops"
+              "isExpression": true,
+              "nulls": "last"
             }
           ],
           "isUnique": false,
@@ -4335,15 +4374,14 @@
           "method": "btree",
           "with": {}
         },
-        "manga_title_synonym_title_trgm_idx": {
-          "name": "manga_title_synonym_title_trgm_idx",
+        "manga_title_synonym_title_fold_trgm_idx": {
+          "name": "manga_title_synonym_title_fold_trgm_idx",
           "columns": [
             {
-              "expression": "title",
-              "isExpression": false,
+              "expression": "search_fold(\"title\") gin_trgm_ops",
               "asc": true,
-              "nulls": "last",
-              "opclass": "gin_trgm_ops"
+              "isExpression": true,
+              "nulls": "last"
             }
           ],
           "isUnique": false,
@@ -4555,11 +4593,11 @@
           "method": "btree",
           "with": {}
         },
-        "music_title_search_trgm_idx": {
-          "name": "music_title_search_trgm_idx",
+        "music_title_fold_trgm_idx": {
+          "name": "music_title_fold_trgm_idx",
           "columns": [
             {
-              "expression": "replace(lower(coalesce(\"title\", '')), ' ', '') gin_trgm_ops",
+              "expression": "replace(search_fold(\"title\"), ' ', '') gin_trgm_ops",
               "asc": true,
               "isExpression": true,
               "nulls": "last"
@@ -5896,11 +5934,11 @@
           "method": "btree",
           "with": {}
         },
-        "playlist_name_search_trgm_idx": {
-          "name": "playlist_name_search_trgm_idx",
+        "playlist_name_fold_trgm_idx": {
+          "name": "playlist_name_fold_trgm_idx",
           "columns": [
             {
-              "expression": "replace(lower(\"name\"), ' ', '') gin_trgm_ops",
+              "expression": "replace(search_fold(\"name\"), ' ', '') gin_trgm_ops",
               "asc": true,
               "isExpression": true,
               "nulls": "last"
@@ -6358,15 +6396,14 @@
           "method": "btree",
           "with": {}
         },
-        "producer_title_title_trgm_idx": {
-          "name": "producer_title_title_trgm_idx",
+        "producer_title_title_fold_trgm_idx": {
+          "name": "producer_title_title_fold_trgm_idx",
           "columns": [
             {
-              "expression": "title",
-              "isExpression": false,
+              "expression": "search_fold(\"title\") gin_trgm_ops",
               "asc": true,
-              "nulls": "last",
-              "opclass": "gin_trgm_ops"
+              "isExpression": true,
+              "nulls": "last"
             }
           ],
           "isUnique": false,
@@ -6840,15 +6877,14 @@
         }
       },
       "indexes": {
-        "staff_name_trgm_idx": {
-          "name": "staff_name_trgm_idx",
+        "staff_name_fold_trgm_idx": {
+          "name": "staff_name_fold_trgm_idx",
           "columns": [
             {
-              "expression": "name",
-              "isExpression": false,
+              "expression": "search_fold(\"name\") gin_trgm_ops",
               "asc": true,
-              "nulls": "last",
-              "opclass": "gin_trgm_ops"
+              "isExpression": true,
+              "nulls": "last"
             }
           ],
           "isUnique": false,
@@ -7550,129 +7586,6 @@
           ]
         }
       },
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.anime_media_hash": {
-      "name": "anime_media_hash",
-      "schema": "",
-      "columns": {
-        "media_id": {
-          "name": "media_id",
-          "type": "integer",
-          "primaryKey": true,
-          "notNull": true
-        },
-        "anime_id": {
-          "name": "anime_id",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "src": {
-          "name": "src",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "status": {
-          "name": "status",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "error": {
-          "name": "error",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "sha256": {
-          "name": "sha256",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "phash": {
-          "name": "phash",
-          "type": "bigint",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "dhash": {
-          "name": "dhash",
-          "type": "bigint",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "byte_size": {
-          "name": "byte_size",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "hash_version": {
-          "name": "hash_version",
-          "type": "smallint",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "hashed_at": {
-          "name": "hashed_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        }
-      },
-      "indexes": {
-        "anime_media_hash_sha256_idx": {
-          "name": "anime_media_hash_sha256_idx",
-          "columns": [
-            {
-              "expression": "sha256",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "anime_media_hash_media_id_anime_media_id_fk": {
-          "name": "anime_media_hash_media_id_anime_media_id_fk",
-          "tableFrom": "anime_media_hash",
-          "tableTo": "anime_media",
-          "columnsFrom": [
-            "media_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "anime_media_hash_anime_id_anime_mal_id_fk": {
-          "name": "anime_media_hash_anime_id_anime_mal_id_fk",
-          "tableFrom": "anime_media_hash",
-          "tableTo": "anime",
-          "columnsFrom": [
-            "anime_id"
-          ],
-          "columnsTo": [
-            "mal_id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "policies": {},
       "checkConstraints": {},

@@ -24,3 +24,4 @@ export type {
   MediaServiceConfig,
   MediaCacheKeyOptions,
 } from './media-config-types'
+export type * from './fetch-raw-media-service-types'

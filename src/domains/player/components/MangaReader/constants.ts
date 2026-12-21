@@ -7,6 +7,9 @@
 /** Pointer travel under which a press is a tap, in px. */
 export const TAP_SLOP_PX = 6
 
+/** Finger travel under which a touch press is a tap, in px (fingers jitter). */
+export const TOUCH_TAP_SLOP_PX = 10
+
 /** Window for a second tap to count as a double tap, in ms. */
 export const DOUBLE_TAP_MS = 260
 

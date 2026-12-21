@@ -16,7 +16,7 @@ const {
   assertUpstreamHostAllowed,
   isUpstreamHostAllowed,
   mergeRowHeaders,
-} = await import('../../hosts')
+} = await import('@streaming/hosts')
 
 describe('getUpstreamHeaders (tuned defaults)', () => {
   it('maps the measured provider stream host to strm.cx referer and origin', () => {
@@ -132,22 +132,27 @@ describe('getUpstreamHeaders (tuned defaults)', () => {
     expect(getUpstreamHeaders('miruro.tv')).toBeUndefined()
   })
 
-  it('rejects unknown hosts, lookalike domains, bare root suffixes, and internal addresses', () => {
-    expect(getUpstreamHeaders('evil.example')).toBeUndefined()
-    expect(getUpstreamHeaders('evilglowmoon.top')).toBeUndefined()
-    expect(getUpstreamHeaders('evilnexabloom.top')).toBeUndefined()
-    expect(getUpstreamHeaders('evilplaymudos.com')).toBeUndefined()
-    expect(getUpstreamHeaders('playmudos.com')).toBeUndefined()
-    expect(getUpstreamHeaders('evilstrem.io')).toBeUndefined()
-    expect(getUpstreamHeaders('strem.io')).toBeUndefined()
-    expect(getUpstreamHeaders('glowmoon.top')).toBeUndefined()
-    expect(getUpstreamHeaders('.glowmoon.top')).toBeUndefined()
-    expect(getUpstreamHeaders('bad..glowmoon.top')).toBeUndefined()
-    expect(getUpstreamHeaders('169.254.169.254')).toBeUndefined()
-    expect(getUpstreamHeaders('127.0.0.1')).toBeUndefined()
-    expect(getUpstreamHeaders('[::1]')).toBeUndefined()
-    expect(getUpstreamHeaders('localhost')).toBeUndefined()
-  })
+  it.each([
+    'evil.example',
+    'evilglowmoon.top',
+    'evilnexabloom.top',
+    'evilplaymudos.com',
+    'playmudos.com',
+    'evilstrem.io',
+    'strem.io',
+    'glowmoon.top',
+    '.glowmoon.top',
+    'bad..glowmoon.top',
+    '169.254.169.254',
+    '127.0.0.1',
+    '[::1]',
+    'localhost',
+  ])(
+    'rejects %s: unknown host, lookalike domain, bare root suffix or internal address',
+    (host) => {
+      expect(getUpstreamHeaders(host)).toBeUndefined()
+    }
+  )
 
   it('matches hosts case-insensitively and ignores the port', () => {
     expect(getUpstreamHeaders('ECHOMEADOW.GLOWMOON.TOP')).toBeDefined()

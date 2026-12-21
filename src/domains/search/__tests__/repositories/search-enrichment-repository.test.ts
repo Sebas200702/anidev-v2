@@ -8,20 +8,21 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { InfraError } from '@shared/errors/app-error'
 import type { SQL } from 'drizzle-orm'
 
-vi.mock('@config/env', () => ({
-  env: {
-    NODE_ENV: 'test',
-    LOG_LEVEL: 'silent',
-    DATABASE_URL: 'postgres://test:test@localhost:5432/test',
-  },
-}))
+vi.mock('@config/env', async () =>
+  (await import('@search/__tests__/fixtures/execute-db-mocks')).sqlTestEnvMock()
+)
 
-const { execute } = vi.hoisted(() => ({ execute: vi.fn() }))
+const { execute } = await vi.hoisted(async () =>
+  (
+    await import('@search/__tests__/fixtures/execute-db-mocks')
+  ).createExecuteHarness()
+)
 vi.mock('@db/client', () => ({ db: { execute } }))
-vi.mock('@music/repositories/safe-music', async () => {
-  const { sql } = await import('drizzle-orm')
-  return { safeMusicFilter: () => sql`safe_music_floor` }
-})
+vi.mock('@music/repositories/safe-music', async () =>
+  (
+    await import('@search/__tests__/fixtures/execute-db-mocks')
+  ).safeMusicFloorMock()
+)
 
 const { searchEnrichmentRepository: repo } = await import(
   '@search/repositories/search-enrichment'
@@ -53,6 +54,9 @@ describe('searchEnrichmentRepository', () => {
       expect(execute).toHaveBeenCalledTimes(1)
       const { sql, params } = lastQuery()
       expect(sql).toContain(from)
+      if (method === 'getAnime' || method === 'getManga') {
+        expect(sql).toContain('title_japanese AS "titleJapanese"')
+      }
       expect(params).toEqual(expect.arrayContaining([1, 2]))
     }
   )

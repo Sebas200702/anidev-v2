@@ -1,6 +1,6 @@
 {
-  "id": "2c331666-9cc6-49fc-a6d6-c91d8669281e",
-  "prevId": "5021f996-3d96-4be2-b9ae-2e54aeef9817",
+  "id": "06cf2931-a323-49f7-97ca-8bd9ebebf5a5",
+  "prevId": "6ac4ade8-cf9e-4a59-bbe5-eded696dc461",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -549,6 +549,51 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
+        },
+        "anime_title_fold_trgm_idx": {
+          "name": "anime_title_fold_trgm_idx",
+          "columns": [
+            {
+              "expression": "search_fold(\"title\") gin_trgm_ops",
+              "asc": true,
+              "isExpression": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "gin",
+          "with": {}
+        },
+        "anime_title_english_fold_trgm_idx": {
+          "name": "anime_title_english_fold_trgm_idx",
+          "columns": [
+            {
+              "expression": "search_fold(\"title_english\") gin_trgm_ops",
+              "asc": true,
+              "isExpression": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "gin",
+          "with": {}
+        },
+        "anime_title_japanese_fold_trgm_idx": {
+          "name": "anime_title_japanese_fold_trgm_idx",
+          "columns": [
+            {
+              "expression": "search_fold(\"title_japanese\") gin_trgm_ops",
+              "asc": true,
+              "isExpression": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "gin",
+          "with": {}
         }
       },
       "foreignKeys": {},
@@ -1073,21 +1118,6 @@
           "method": "btree",
           "with": {}
         },
-        "anime_media_src_idx": {
-          "name": "anime_media_src_idx",
-          "columns": [
-            {
-              "expression": "src",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
         "anime_media_entity_type_src_unique": {
           "name": "anime_media_entity_type_src_unique",
           "columns": [
@@ -1120,129 +1150,6 @@
         "anime_media_anime_id_anime_mal_id_fk": {
           "name": "anime_media_anime_id_anime_mal_id_fk",
           "tableFrom": "anime_media",
-          "tableTo": "anime",
-          "columnsFrom": [
-            "anime_id"
-          ],
-          "columnsTo": [
-            "mal_id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.anime_media_hash": {
-      "name": "anime_media_hash",
-      "schema": "",
-      "columns": {
-        "media_id": {
-          "name": "media_id",
-          "type": "integer",
-          "primaryKey": true,
-          "notNull": true
-        },
-        "anime_id": {
-          "name": "anime_id",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "src": {
-          "name": "src",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "status": {
-          "name": "status",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "error": {
-          "name": "error",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "sha256": {
-          "name": "sha256",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "phash": {
-          "name": "phash",
-          "type": "bigint",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "dhash": {
-          "name": "dhash",
-          "type": "bigint",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "byte_size": {
-          "name": "byte_size",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "hash_version": {
-          "name": "hash_version",
-          "type": "smallint",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "hashed_at": {
-          "name": "hashed_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        }
-      },
-      "indexes": {
-        "anime_media_hash_sha256_idx": {
-          "name": "anime_media_hash_sha256_idx",
-          "columns": [
-            {
-              "expression": "sha256",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "anime_media_hash_media_id_anime_media_id_fk": {
-          "name": "anime_media_hash_media_id_anime_media_id_fk",
-          "tableFrom": "anime_media_hash",
-          "tableTo": "anime_media",
-          "columnsFrom": [
-            "media_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "anime_media_hash_anime_id_anime_mal_id_fk": {
-          "name": "anime_media_hash_anime_id_anime_mal_id_fk",
-          "tableFrom": "anime_media_hash",
           "tableTo": "anime",
           "columnsFrom": [
             "anime_id"
@@ -1755,15 +1662,14 @@
           "method": "btree",
           "with": {}
         },
-        "anime_title_synonym_title_trgm_idx": {
-          "name": "anime_title_synonym_title_trgm_idx",
+        "anime_title_synonym_title_fold_trgm_idx": {
+          "name": "anime_title_synonym_title_fold_trgm_idx",
           "columns": [
             {
-              "expression": "title",
-              "isExpression": false,
+              "expression": "search_fold(\"title\") gin_trgm_ops",
               "asc": true,
-              "nulls": "last",
-              "opclass": "gin_trgm_ops"
+              "isExpression": true,
+              "nulls": "last"
             }
           ],
           "isUnique": false,
@@ -1847,15 +1753,14 @@
           "method": "btree",
           "with": {}
         },
-        "artist_name_trgm_idx": {
-          "name": "artist_name_trgm_idx",
+        "artist_name_fold_trgm_idx": {
+          "name": "artist_name_fold_trgm_idx",
           "columns": [
             {
-              "expression": "name",
-              "isExpression": false,
+              "expression": "search_fold(\"name\") gin_trgm_ops",
               "asc": true,
-              "nulls": "last",
-              "opclass": "gin_trgm_ops"
+              "isExpression": true,
+              "nulls": "last"
             }
           ],
           "isUnique": false,
@@ -1960,6 +1865,13 @@
           "type": "integer",
           "primaryKey": false,
           "notNull": false
+        },
+        "is_safe": {
+          "name": "is_safe",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": true
         }
       },
       "indexes": {
@@ -1984,15 +1896,30 @@
           "method": "btree",
           "with": {}
         },
-        "character_name_trgm_idx": {
-          "name": "character_name_trgm_idx",
+        "character_safe_mal_id_idx": {
+          "name": "character_safe_mal_id_idx",
           "columns": [
             {
-              "expression": "name",
+              "expression": "mal_id",
               "isExpression": false,
               "asc": true,
-              "nulls": "last",
-              "opclass": "gin_trgm_ops"
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "where": "\"character\".\"is_safe\" AND \"character\".\"name\" NOT LIKE 'Personaje %'",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "character_name_fold_trgm_idx": {
+          "name": "character_name_fold_trgm_idx",
+          "columns": [
+            {
+              "expression": "search_fold(\"name\") gin_trgm_ops",
+              "asc": true,
+              "isExpression": true,
+              "nulls": "last"
             }
           ],
           "isUnique": false,
@@ -2677,170 +2604,6 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.image_search_learned_hash": {
-      "name": "image_search_learned_hash",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "serial",
-          "primaryKey": true,
-          "notNull": true
-        },
-        "anime_id": {
-          "name": "anime_id",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "sha256": {
-          "name": "sha256",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "phash": {
-          "name": "phash",
-          "type": "bigint",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "dhash": {
-          "name": "dhash",
-          "type": "bigint",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "source": {
-          "name": "source",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "status": {
-          "name": "status",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "user_id": {
-          "name": "user_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "confidence": {
-          "name": "confidence",
-          "type": "real",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "hit_count": {
-          "name": "hit_count",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "default": 0
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        },
-        "updated_at": {
-          "name": "updated_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        }
-      },
-      "indexes": {
-        "image_search_learned_hash_sha256_idx": {
-          "name": "image_search_learned_hash_sha256_idx",
-          "columns": [
-            {
-              "expression": "sha256",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "image_search_learned_hash_entry_unique": {
-          "name": "image_search_learned_hash_entry_unique",
-          "columns": [
-            {
-              "expression": "sha256",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "anime_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "source",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "coalesce(\"user_id\", '')",
-              "asc": true,
-              "isExpression": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "image_search_learned_hash_anime_id_anime_mal_id_fk": {
-          "name": "image_search_learned_hash_anime_id_anime_mal_id_fk",
-          "tableFrom": "image_search_learned_hash",
-          "tableTo": "anime",
-          "columnsFrom": [
-            "anime_id"
-          ],
-          "columnsTo": [
-            "mal_id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "image_search_learned_hash_user_id_user_id_fk": {
-          "name": "image_search_learned_hash_user_id_user_id_fk",
-          "tableFrom": "image_search_learned_hash",
-          "tableTo": "user",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
     "public.manga": {
       "name": "manga",
       "schema": "",
@@ -3185,15 +2948,14 @@
           "method": "btree",
           "with": {}
         },
-        "manga_title_trgm_idx": {
-          "name": "manga_title_trgm_idx",
+        "manga_title_fold_trgm_idx": {
+          "name": "manga_title_fold_trgm_idx",
           "columns": [
             {
-              "expression": "title",
-              "isExpression": false,
+              "expression": "search_fold(\"title\") gin_trgm_ops",
               "asc": true,
-              "nulls": "last",
-              "opclass": "gin_trgm_ops"
+              "isExpression": true,
+              "nulls": "last"
             }
           ],
           "isUnique": false,
@@ -3201,15 +2963,14 @@
           "method": "gin",
           "with": {}
         },
-        "manga_title_english_trgm_idx": {
-          "name": "manga_title_english_trgm_idx",
+        "manga_title_english_fold_trgm_idx": {
+          "name": "manga_title_english_fold_trgm_idx",
           "columns": [
             {
-              "expression": "title_english",
-              "isExpression": false,
+              "expression": "search_fold(\"title_english\") gin_trgm_ops",
               "asc": true,
-              "nulls": "last",
-              "opclass": "gin_trgm_ops"
+              "isExpression": true,
+              "nulls": "last"
             }
           ],
           "isUnique": false,
@@ -3217,15 +2978,14 @@
           "method": "gin",
           "with": {}
         },
-        "manga_title_japanese_trgm_idx": {
-          "name": "manga_title_japanese_trgm_idx",
+        "manga_title_japanese_fold_trgm_idx": {
+          "name": "manga_title_japanese_fold_trgm_idx",
           "columns": [
             {
-              "expression": "title_japanese",
-              "isExpression": false,
+              "expression": "search_fold(\"title_japanese\") gin_trgm_ops",
               "asc": true,
-              "nulls": "last",
-              "opclass": "gin_trgm_ops"
+              "isExpression": true,
+              "nulls": "last"
             }
           ],
           "isUnique": false,
@@ -4637,15 +4397,14 @@
           "method": "btree",
           "with": {}
         },
-        "manga_title_synonym_title_trgm_idx": {
-          "name": "manga_title_synonym_title_trgm_idx",
+        "manga_title_synonym_title_fold_trgm_idx": {
+          "name": "manga_title_synonym_title_fold_trgm_idx",
           "columns": [
             {
-              "expression": "title",
-              "isExpression": false,
+              "expression": "search_fold(\"title\") gin_trgm_ops",
               "asc": true,
-              "nulls": "last",
-              "opclass": "gin_trgm_ops"
+              "isExpression": true,
+              "nulls": "last"
             }
           ],
           "isUnique": false,
@@ -4857,11 +4616,11 @@
           "method": "btree",
           "with": {}
         },
-        "music_title_search_trgm_idx": {
-          "name": "music_title_search_trgm_idx",
+        "music_title_fold_trgm_idx": {
+          "name": "music_title_fold_trgm_idx",
           "columns": [
             {
-              "expression": "replace(lower(coalesce(\"title\", '')), ' ', '') gin_trgm_ops",
+              "expression": "replace(search_fold(\"title\"), ' ', '') gin_trgm_ops",
               "asc": true,
               "isExpression": true,
               "nulls": "last"
@@ -6198,11 +5957,11 @@
           "method": "btree",
           "with": {}
         },
-        "playlist_name_search_trgm_idx": {
-          "name": "playlist_name_search_trgm_idx",
+        "playlist_name_fold_trgm_idx": {
+          "name": "playlist_name_fold_trgm_idx",
           "columns": [
             {
-              "expression": "replace(lower(\"name\"), ' ', '') gin_trgm_ops",
+              "expression": "replace(search_fold(\"name\"), ' ', '') gin_trgm_ops",
               "asc": true,
               "isExpression": true,
               "nulls": "last"
@@ -6660,15 +6419,14 @@
           "method": "btree",
           "with": {}
         },
-        "producer_title_title_trgm_idx": {
-          "name": "producer_title_title_trgm_idx",
+        "producer_title_title_fold_trgm_idx": {
+          "name": "producer_title_title_fold_trgm_idx",
           "columns": [
             {
-              "expression": "title",
-              "isExpression": false,
+              "expression": "search_fold(\"title\") gin_trgm_ops",
               "asc": true,
-              "nulls": "last",
-              "opclass": "gin_trgm_ops"
+              "isExpression": true,
+              "nulls": "last"
             }
           ],
           "isUnique": false,
@@ -6768,6 +6526,18 @@
           "primaryKey": false,
           "notNull": false
         },
+        "favorite_mangas": {
+          "name": "favorite_mangas",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "favorite_music": {
+          "name": "favorite_music",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
         "favorite_genres": {
           "name": "favorite_genres",
           "type": "text",
@@ -6776,6 +6546,12 @@
         },
         "favorite_studios": {
           "name": "favorite_studios",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "interests": {
+          "name": "interests",
           "type": "text",
           "primaryKey": false,
           "notNull": false
@@ -6801,6 +6577,18 @@
         "watched_animes": {
           "name": "watched_animes",
           "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "appearance": {
+          "name": "appearance",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "settings": {
+          "name": "settings",
+          "type": "jsonb",
           "primaryKey": false,
           "notNull": false
         }
@@ -6841,360 +6629,6 @@
       "uniqueConstraints": {},
       "policies": {},
       "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.scene_coverage": {
-      "name": "scene_coverage",
-      "schema": "",
-      "columns": {
-        "anime_id": {
-          "name": "anime_id",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "episode": {
-          "name": "episode",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "covered": {
-          "name": "covered",
-          "type": "int4multirange",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "updated_at": {
-          "name": "updated_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {},
-      "compositePrimaryKeys": {
-        "scene_coverage_anime_id_episode_pk": {
-          "name": "scene_coverage_anime_id_episode_pk",
-          "columns": [
-            "anime_id",
-            "episode"
-          ]
-        }
-      },
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.scene_frame": {
-      "name": "scene_frame",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "bigserial",
-          "primaryKey": true,
-          "notNull": true
-        },
-        "anime_id": {
-          "name": "anime_id",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "episode": {
-          "name": "episode",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "pts_ms": {
-          "name": "pts_ms",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "phash": {
-          "name": "phash",
-          "type": "bigint",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "dhash": {
-          "name": "dhash",
-          "type": "bigint",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "source": {
-          "name": "source",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "segment": {
-          "name": "segment",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "b0": {
-          "name": "b0",
-          "type": "smallint",
-          "primaryKey": false,
-          "notNull": false,
-          "generated": {
-            "as": "((((phash >> 0) & 65535) - 32768)::smallint)",
-            "type": "stored"
-          }
-        },
-        "b1": {
-          "name": "b1",
-          "type": "smallint",
-          "primaryKey": false,
-          "notNull": false,
-          "generated": {
-            "as": "((((phash >> 16) & 65535) - 32768)::smallint)",
-            "type": "stored"
-          }
-        },
-        "b2": {
-          "name": "b2",
-          "type": "smallint",
-          "primaryKey": false,
-          "notNull": false,
-          "generated": {
-            "as": "((((phash >> 32) & 65535) - 32768)::smallint)",
-            "type": "stored"
-          }
-        },
-        "b3": {
-          "name": "b3",
-          "type": "smallint",
-          "primaryKey": false,
-          "notNull": false,
-          "generated": {
-            "as": "((((phash >> 48) & 65535) - 32768)::smallint)",
-            "type": "stored"
-          }
-        },
-        "b4": {
-          "name": "b4",
-          "type": "smallint",
-          "primaryKey": false,
-          "notNull": false,
-          "generated": {
-            "as": "((((dhash >> 0) & 65535) - 32768)::smallint)",
-            "type": "stored"
-          }
-        },
-        "b5": {
-          "name": "b5",
-          "type": "smallint",
-          "primaryKey": false,
-          "notNull": false,
-          "generated": {
-            "as": "((((dhash >> 16) & 65535) - 32768)::smallint)",
-            "type": "stored"
-          }
-        },
-        "b6": {
-          "name": "b6",
-          "type": "smallint",
-          "primaryKey": false,
-          "notNull": false,
-          "generated": {
-            "as": "((((dhash >> 32) & 65535) - 32768)::smallint)",
-            "type": "stored"
-          }
-        },
-        "b7": {
-          "name": "b7",
-          "type": "smallint",
-          "primaryKey": false,
-          "notNull": false,
-          "generated": {
-            "as": "((((dhash >> 48) & 65535) - 32768)::smallint)",
-            "type": "stored"
-          }
-        }
-      },
-      "indexes": {
-        "scene_frame_anime_episode_pts_uq": {
-          "name": "scene_frame_anime_episode_pts_uq",
-          "columns": [
-            {
-              "expression": "anime_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "episode",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "pts_ms",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "scene_frame_b0_idx": {
-          "name": "scene_frame_b0_idx",
-          "columns": [
-            {
-              "expression": "b0",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "scene_frame_b1_idx": {
-          "name": "scene_frame_b1_idx",
-          "columns": [
-            {
-              "expression": "b1",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "scene_frame_b2_idx": {
-          "name": "scene_frame_b2_idx",
-          "columns": [
-            {
-              "expression": "b2",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "scene_frame_b3_idx": {
-          "name": "scene_frame_b3_idx",
-          "columns": [
-            {
-              "expression": "b3",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "scene_frame_b4_idx": {
-          "name": "scene_frame_b4_idx",
-          "columns": [
-            {
-              "expression": "b4",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "scene_frame_b5_idx": {
-          "name": "scene_frame_b5_idx",
-          "columns": [
-            {
-              "expression": "b5",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "scene_frame_b6_idx": {
-          "name": "scene_frame_b6_idx",
-          "columns": [
-            {
-              "expression": "b6",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "scene_frame_b7_idx": {
-          "name": "scene_frame_b7_idx",
-          "columns": [
-            {
-              "expression": "b7",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "scene_frame_anime_id_anime_mal_id_fk": {
-          "name": "scene_frame_anime_id_anime_mal_id_fk",
-          "tableFrom": "scene_frame",
-          "tableTo": "anime",
-          "columnsFrom": [
-            "anime_id"
-          ],
-          "columnsTo": [
-            "mal_id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {
-        "scene_frame_segment_chk": {
-          "name": "scene_frame_segment_chk",
-          "value": "\"scene_frame\".\"segment\" in ('op', 'ed')"
-        }
-      },
       "isRLSEnabled": false
     },
     "public.search_history": {
@@ -7496,15 +6930,14 @@
         }
       },
       "indexes": {
-        "staff_name_trgm_idx": {
-          "name": "staff_name_trgm_idx",
+        "staff_name_fold_trgm_idx": {
+          "name": "staff_name_fold_trgm_idx",
           "columns": [
             {
-              "expression": "name",
-              "isExpression": false,
+              "expression": "search_fold(\"name\") gin_trgm_ops",
               "asc": true,
-              "nulls": "last",
-              "opclass": "gin_trgm_ops"
+              "isExpression": true,
+              "nulls": "last"
             }
           ],
           "isUnique": false,

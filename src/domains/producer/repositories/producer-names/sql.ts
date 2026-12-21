@@ -11,7 +11,7 @@
  * the producer (see `search-producers/titles`). Every other title names the
  * anime company.
  */
-import { isMagazineTitleSql } from '@search/repositories/search-producers/titles'
+import { isMagazineTitleSql } from '@search/repositories/search-producers'
 import { sql, type SQL } from 'drizzle-orm'
 
 /**

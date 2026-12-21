@@ -3,7 +3,7 @@
  *
  * @module domains/manga/mappers/manga-full/mapper
  */
-import { mapMangaDetails } from '@manga/mappers/manga-mapper'
+import { mapMangaDetails } from '@manga/mappers/manga'
 import type { MangaFullDetails } from '@manga/types'
 import { buildMangaTitles, groupMangaRelations } from './helpers'
 import type { MapMangaFullInput } from './types'

@@ -7,8 +7,8 @@ import { db } from '@db/client'
 import { playlist } from '@db/schemas/playlist'
 import { playlistLike } from '@db/schemas/playlist-like'
 import { and, eq, sql } from 'drizzle-orm'
-import { dbError } from '@shared/errors/db-errors'
-import type { LikeResult } from './types'
+import { wrapDb } from '@shared/errors/db-errors'
+import type { LikeResult } from '@user/types/playlist-repository-types'
 
 export const playlistLikesRepository = {
   /**
@@ -18,7 +18,7 @@ export const playlistLikesRepository = {
    * playlists accept likes. The playlist row lock serializes the counter.
    */
   async like(playlistId: number, userId: string): Promise<LikeResult> {
-    try {
+    return wrapDb('[LIKE_PLAYLIST]', { playlistId, userId }, async () => {
       return await db.transaction(async (tx) => {
         const [target] = await tx
           .select({
@@ -44,9 +44,7 @@ export const playlistLikesRepository = {
           .returning({ likeCount: playlist.likeCount })
         return { status: 'changed', likeCount: updated?.likeCount ?? 0 }
       })
-    } catch (error) {
-      throw dbError('[LIKE_PLAYLIST]', { playlistId, userId }, error)
-    }
+    })
   },
 
   /**
@@ -57,7 +55,7 @@ export const playlistLikesRepository = {
    * previous liker gets `unavailable`, so existence and counts never leak.
    */
   async unlike(playlistId: number, userId: string): Promise<LikeResult> {
-    try {
+    return wrapDb('[UNLIKE_PLAYLIST]', { playlistId, userId }, async () => {
       return await db.transaction(async (tx) => {
         const [target] = await tx
           .select({
@@ -91,8 +89,6 @@ export const playlistLikesRepository = {
           .returning({ likeCount: playlist.likeCount })
         return { status: 'changed', likeCount: updated?.likeCount ?? 0 }
       })
-    } catch (error) {
-      throw dbError('[UNLIKE_PLAYLIST]', { playlistId, userId }, error)
-    }
+    })
   },
 }

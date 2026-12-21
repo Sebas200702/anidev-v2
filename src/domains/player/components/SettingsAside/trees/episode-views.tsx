@@ -20,7 +20,10 @@ import {
   IconTextCaption,
   IconVolume,
 } from '@tabler/icons-react'
-import { SettingsOption, SettingsRow } from '../pieces'
+import {
+  SettingsOption,
+  SettingsRow,
+} from '@player/components/SettingsAside/pieces'
 import { heightLabel } from './labels'
 import { OptionGroup } from './OptionGroup'
 
@@ -95,7 +98,7 @@ export function QualityView({
         onPick={() => onSelect('auto')}
       />
       {[...heights]
-        .sort((a, b) => b - a)
+        .toSorted((a, b) => b - a)
         .map((height) => (
           <SettingsOption
             key={height}

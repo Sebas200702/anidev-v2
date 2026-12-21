@@ -26,10 +26,31 @@ export const defaultEngineLoaders: EngineLoaders = {
     const { YouTubeEngine, createBrowserEnvironment } = await import(
       '@player/engines/youtube'
     )
-    return new YouTubeEngine(createBrowserEnvironment())
+    const { getEmbedScale } = await import('@player/engines/audio-chain/gain')
+    const { playerStore } = await import(
+      '@player/stores/use-player-store/store'
+    )
+    const engine = new YouTubeEngine(createBrowserEnvironment(), () =>
+      getEmbedScale(playerStore.getState().prefs.audio)
+    )
+    playerStore.subscribe((state, previous) => {
+      if (state.prefs.audio !== previous.prefs.audio) engine.refreshVolume()
+    })
+    return engine
   },
-  manga: async () =>
-    (await import('@player/engines/manga/factory')).createMangaEngine(),
+  manga: async () => {
+    const { createMangaEngine } = await import('@player/engines/manga/factory')
+    const { bindMangaCast } = await import('@player/cast/engine')
+    const engine = createMangaEngine()
+    const unbind = bindMangaCast(engine)
+    const destroy = engine.destroy.bind(engine)
+    // Same instance: the reader reads `reading`, `getPages`... off it.
+    engine.destroy = () => {
+      unbind()
+      destroy()
+    }
+    return engine
+  },
   episode: async () => {
     const { createEpisodeEngine } = await import('@player/engines/episode')
     const { withCast } = await import('@player/cast/engine')

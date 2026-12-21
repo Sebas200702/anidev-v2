@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { initShowcaseControls } from '@components/showcase/script'
+import { FakeEventTarget } from '@shared/__tests__/components/helpers/fake-event-target'
 import {
   SHOWCASE_DEBOUNCE_MS,
   SHOWCASE_FORM_ID,
@@ -8,22 +9,9 @@ import {
 const navigate = vi.hoisted(() => vi.fn())
 vi.mock('astro:transitions/client', () => ({ navigate }))
 
-type Handler = () => void
-
-class FakeForm {
-  listeners = new Map<string, Set<Handler>>()
+class FakeForm extends FakeEventTarget {
   action: string | null = '/showcase'
   getAttribute = (name: string) => (name === 'action' ? this.action : null)
-  addEventListener(type: string, fn: Handler) {
-    if (!this.listeners.has(type)) this.listeners.set(type, new Set())
-    this.listeners.get(type)?.add(fn)
-  }
-  removeEventListener(type: string, fn: Handler) {
-    this.listeners.get(type)?.delete(fn)
-  }
-  emit(type: string) {
-    for (const fn of this.listeners.get(type) ?? []) fn()
-  }
 }
 
 class FakeFormData {

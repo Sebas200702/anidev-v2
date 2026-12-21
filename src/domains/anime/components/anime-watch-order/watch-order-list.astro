@@ -59,6 +59,8 @@ const { entries } = Astro.props as Props
           </span>
           <span class="flex min-w-0 flex-col gap-1">
             <span
+              data-title-en={entry.titleEnglish || undefined}
+              data-title-ja={entry.titleJapanese || undefined}
               class:list={[
                 'text-sm leading-snug',
                 entry.isCurrent
@@ -68,7 +70,7 @@ const { entries } = Astro.props as Props
             >
               {entry.title}
             </span>
-            <span class="font-label text-on-surface-subtle flex flex-wrap items-center gap-x-2 text-[10px] tracking-[0.12em] uppercase">
+            <span class="font-label text-on-surface-subtle flex flex-wrap items-center gap-x-2 text-10 tracking-[0.12em] uppercase">
               {getWatchOrderMeta(entry)}
               {entry.isCurrent && (
                 <span class="text-editorial-ink">Now viewing</span>

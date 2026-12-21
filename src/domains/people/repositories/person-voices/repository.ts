@@ -5,14 +5,14 @@
  */
 import { db } from '@db/client'
 import { VOICE_ROLE_ANIME_LIMIT } from '@people/constants'
-import { dbError } from '@shared/errors/db-errors'
+import { wrapDb } from '@shared/errors/db-errors'
 import {
   alias,
   castRoleRankSql,
   pageSql,
   PROVISIONAL_NAME_PATTERN,
   safeAnimeSql,
-} from '@people/repositories/shared/sql'
+} from '@people/repositories/shared'
 import type { PeoplePage, PersonVoiceRow } from '@people/types'
 import { sql, type SQL } from 'drizzle-orm'
 
@@ -41,12 +41,18 @@ export const voicedCharactersSql = (malId: number, language?: string): SQL => {
  * Up to {@link VOICE_ROLE_ANIME_LIMIT} `safe` anime of a character, most
  * members first, each with the character's most important role in it.
  */
-const characterAnimeSql = sql`(SELECT json_agg(json_build_object('malId', t.mal_id, 'title', t.title, 'role', t.role))
-  FROM (SELECT a.mal_id, a.title, a.members,
+const characterAnimeSql = sql`(SELECT json_agg(json_build_object(
+    'malId', t.mal_id,
+    'title', t.title,
+    'titleEnglish', t.title_english,
+    'titleJapanese', t.title_japanese,
+    'role', t.role
+  ))
+  FROM (SELECT a.mal_id, a.title, a.title_english, a.title_japanese, a.members,
       (array_agg(ac.role ORDER BY ${castRoleRankSql(alias('ac.role'))}))[1] AS role
     FROM anime_character ac JOIN anime a ON a.mal_id = ac.anime_id
     WHERE ac.character_id = v.character_id AND ${safeAnime}
-    GROUP BY a.mal_id, a.title, a.members
+    GROUP BY a.mal_id, a.title, a.title_english, a.title_japanese, a.members
     ORDER BY a.members DESC NULLS LAST, a.mal_id LIMIT ${VOICE_ROLE_ANIME_LIMIT}) t)`
 
 /** Repository of a person's voice roles. */
@@ -63,7 +69,7 @@ export const personVoicesRepository = {
     malId: number,
     { language, ...page }: PeoplePage & { language?: string }
   ): Promise<PersonVoiceRow[]> {
-    try {
+    return wrapDb('[GET_PERSON_VOICES]', { malId }, async () => {
       const result = await db.execute<PersonVoiceRow>(sql`
         SELECT v.character_id AS "characterId", v.name AS "characterName",
           v.language, ${characterAnimeSql} AS anime
@@ -71,9 +77,7 @@ export const personVoicesRepository = {
         ORDER BY v.favorites DESC NULLS LAST, v.character_id, v.language
         ${pageSql(page)}`)
       return result.rows
-    } catch (error) {
-      throw dbError('[GET_PERSON_VOICES]', { malId }, error)
-    }
+    })
   },
 
   /**
@@ -85,13 +89,11 @@ export const personVoicesRepository = {
    * @throws {InfraError} On database failure
    */
   async count(malId: number, language?: string): Promise<number> {
-    try {
+    return wrapDb('[COUNT_PERSON_VOICES]', { malId }, async () => {
       const result = await db.execute<{ total: number }>(
         sql`SELECT count(*)::int AS total FROM (${voicedCharactersSql(malId, language)}) v`
       )
       return result.rows[0]?.total ?? 0
-    } catch (error) {
-      throw dbError('[COUNT_PERSON_VOICES]', { malId }, error)
-    }
+    })
   },
 }

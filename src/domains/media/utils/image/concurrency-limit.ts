@@ -11,6 +11,7 @@
  */
 import {
   MAX_CONCURRENT_OPTIMIZATIONS,
+  MAX_CONCURRENT_SMALL_OPTIMIZATIONS,
   MAX_OPTIMIZATION_QUEUE,
 } from '@media/constants'
 
@@ -54,6 +55,14 @@ export const createConcurrencyLimiter = (limit: number) => {
 /** Process-wide limiter shared by every image optimization. */
 export const runOptimization = createConcurrencyLimiter(
   MAX_CONCURRENT_OPTIMIZATIONS
+)
+
+/**
+ * Separate lane for tiny resizes (blur-up placeholders, small thumbnails) so
+ * they never wait behind big decodes. Bounded: 2 extra slots at most.
+ */
+export const runSmallOptimization = createConcurrencyLimiter(
+  MAX_CONCURRENT_SMALL_OPTIMIZATIONS
 )
 
 /**

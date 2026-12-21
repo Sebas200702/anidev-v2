@@ -1,0 +1,53 @@
+/* Choices of "Text and motion" and "Theme", put on <html> by `SettingsBoot`. */
+
+/* Space between things: the gap of the card grids and the rails. Normal is
+   what the utilities already do. The preview of the page follows too. */
+:root[data-spacing="compact"] .poster-grid {
+  gap: 0.75rem 0.5rem;
+}
+:root[data-spacing="roomy"] .poster-grid {
+  gap: 2.25rem 1.75rem;
+}
+:root[data-spacing="compact"] [data-rail-track] {
+  --rail-gap: 0.5rem;
+}
+:root[data-spacing="roomy"] [data-rail-track] {
+  --rail-gap: 1.75rem;
+}
+:root[data-spacing="compact"] [data-preview-dense] {
+  gap: 6px;
+}
+:root[data-spacing="roomy"] [data-preview-dense] {
+  gap: 26px;
+}
+
+/* Artwork behind pages: the banner of a page and its preview go (`data-art`). */
+:root[data-art-off] [data-art] {
+  /* biome-ignore lint/complexity/noImportantStyles: preference attribute must override the artwork's own opacity */
+  opacity: 0 !important;
+}
+
+/* "Anime titles as": logos give way to the text title (`data-anime-title`).
+   Logos carry `data-title-logo`; a text title that is always drawn carries
+   `data-title-text` and grows; one drawn only in this mode carries
+   `data-title-fallback`. */
+[data-title-fallback] {
+  display: none;
+}
+:root[data-anime-title="text"] [data-title-logo] {
+  /* biome-ignore lint/complexity/noImportantStyles: text mode must hide logos regardless of their display utilities */
+  display: none !important;
+}
+:root[data-anime-title="text"] [data-title-fallback] {
+  display: flex;
+}
+:root[data-anime-title="text"] [data-title-text] {
+  font-size: 1.875rem;
+  line-height: 1.1;
+}
+
+/* Title language: when Japanese is already the main heading, hide the
+   redundant Japanese subtitle beneath it (`data-title-ja-subtitle`). */
+:root[data-title-lang="ja"] [data-title-ja-subtitle] {
+  display: none;
+}

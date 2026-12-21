@@ -3,9 +3,13 @@
  *
  * @module domains/player/filters/webgpu/scene
  */
-import { buildGraph, type HookPass, isAnime4kPass } from '../anime4k'
-import type { RenderPlan } from '../pipeline'
-import type { OutputSize, PassId } from '../types'
+import {
+  buildGraph,
+  type HookPass,
+  isAnime4kPass,
+} from '@player/filters/anime4k'
+import type { RenderPlan } from '@player/filters/pipeline'
+import type { OutputSize, PassId } from '@player/filters/types'
 import { buildGraphDraws } from './anime4k'
 import type { GpuResources } from './resources'
 import {

@@ -10,29 +10,10 @@
  * the spec never depends on a music provider.
  */
 import { expect, type Page, test } from '@playwright/test'
+import { silentWav } from '../fixtures/episode-media'
 
 const THEMES = '/showcase?component=anime-music'
 const DOCK = '/showcase?component=player-dock'
-
-/** One minute of 8-bit mono silence, enough for a stable `<audio>`. */
-const silentWav = () => {
-  const rate = 4000
-  const data = Buffer.alloc(rate * 60, 128)
-  const header = Buffer.alloc(44)
-  header.write('RIFF', 0)
-  header.writeUInt32LE(36 + data.length, 4)
-  header.write('WAVEfmt ', 8)
-  header.writeUInt32LE(16, 16)
-  header.writeUInt16LE(1, 20)
-  header.writeUInt16LE(1, 22)
-  header.writeUInt32LE(rate, 24)
-  header.writeUInt32LE(rate, 28)
-  header.writeUInt16LE(1, 32)
-  header.writeUInt16LE(8, 34)
-  header.write('data', 36)
-  header.writeUInt32LE(data.length, 40)
-  return Buffer.concat([header, data])
-}
 
 /** Whether the shell's audio element is playing (the marked one when asked). */
 const isAudioPlaying = (page: Page, isMarked = false) =>
@@ -63,7 +44,11 @@ const markAudio = (page: Page) =>
 /** Client-side navigation to a showcase playground through the index. */
 const openPlayground = async (page: Page, slug: string) => {
   await page.getByRole('link', { name: /All components/ }).click()
-  await page.locator(`a[href*="component=${slug}"]`).first().click()
+  // The nav renders twice (phone menu, sticky rail); the rail is the visible one.
+  await page
+    .locator(`[data-nav-primary] a[href*="component=${slug}"]`)
+    .first()
+    .click()
   await expect(page).toHaveURL(new RegExp(`component=${slug}`))
 }
 

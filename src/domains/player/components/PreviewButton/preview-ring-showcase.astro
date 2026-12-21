@@ -1,0 +1,19 @@
+---
+/**
+ * PreviewRingShowcase — static render of the preview ring for `/showcase`.
+ *
+ * @module domains/player/components/PreviewButton/preview-ring-showcase
+ */
+import { PreviewRing, type PreviewRingProps } from './PreviewRing'
+
+type Props = Omit<PreviewRingProps, 'onToggle'>
+
+const props = Astro.props as Props
+const noop = () => {}
+---
+
+<div class="flex items-center gap-3">
+  <PreviewRing {...props} onToggle={noop} />
+  <PreviewRing status="idle" progress={0} onToggle={noop} />
+  <PreviewRing status="unavailable" progress={0} onToggle={noop} />
+</div>

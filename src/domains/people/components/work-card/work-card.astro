@@ -48,13 +48,15 @@ const { work } = Astro.props as Props
         alt=""
       />
       <p
-        class="font-label bg-editorial-accent absolute top-2 left-2 rounded-sm px-1.5 py-0.5 text-[10px] font-bold tracking-[0.2em] text-neutral-50 uppercase"
+        class="font-label bg-editorial-accent absolute top-2 left-2 rounded-sm px-1.5 py-0.5 text-10 font-bold tracking-[0.2em] text-on-brand uppercase"
       >
         {work.role}
       </p>
     </div>
     <div class="flex min-w-0 flex-col gap-1">
       <p
+        data-title-en={work.titleEnglish || undefined}
+        data-title-ja={work.titleJapanese || undefined}
         class="font-heading text-on-surface group-hover:text-editorial-ink line-clamp-2 text-sm font-bold transition-colors duration-200"
       >
         {work.title}

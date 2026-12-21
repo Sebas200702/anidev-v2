@@ -16,6 +16,7 @@
  * ```
  */
 import { CAST_CHIP_CLASS } from '@anime/components/anime-cast/constants'
+import { buildCastLanguageCss } from '@anime/components/anime-cast/helpers'
 import { PersonAvatar } from '@anime/components/person-avatar'
 import { EntitySection } from '@components/entity-page'
 import type { CharacterProfile } from '@people/types'
@@ -36,19 +37,13 @@ const isFull = limit === undefined
 const all = getVoiceLanguages(groups)
 const languages = isFull ? all : all.slice(0, 1)
 const active = languages[0]?.id
+const hasLanguagePicker = isFull && languages.length > 1
+const languageCss = hasLanguagePicker ? buildCastLanguageCss(languages) : ''
 const total = groups.reduce((sum, { actors }) => sum + actors.length, 0)
 const hasMore = !isFull && total > (limit ?? 0) && Boolean(viewAllHref)
 ---
 
-<script>
-  import { initCastLanguages } from '@anime/components/anime-cast/script'
-
-  let dispose = initCastLanguages()
-  document.addEventListener('astro:page-load', () => {
-    dispose()
-    dispose = initCastLanguages()
-  })
-</script>
+{languageCss && <style set:html={languageCss} />}
 
 {
   languages.length > 0 && (
@@ -63,25 +58,27 @@ const hasMore = !isFull && total > (limit ?? 0) && Boolean(viewAllHref)
         {total} · {all.length} {all.length === 1 ? 'language' : 'languages'}
       </p>
       <div data-cast class="flex flex-col gap-5">
-        {isFull && languages.length > 1 && (
-          <div role="group" aria-label="Voice language" class="flex flex-wrap gap-2">
+        {hasLanguagePicker && (
+          <div role="radiogroup" aria-label="Voice language" class="flex flex-wrap gap-2">
             {languages.map(({ id, label, count }) => (
-              <button
-                type="button"
-                data-cast-language={id}
-                aria-pressed={id === active ? 'true' : 'false'}
-                class={CAST_CHIP_CLASS}
-              >
+              <label class={CAST_CHIP_CLASS}>
+                <input
+                  type="radio"
+                  name="voice-actors-language"
+                  value={id}
+                  data-cast-language={id}
+                  checked={id === active}
+                  class="peer sr-only"
+                />
                 {label}
-                <span class="text-on-surface-subtle ml-1 font-normal">{count}</span>
-              </button>
+                <span class="text-on-surface-subtle peer-checked:text-on-brand/80 ml-1 font-normal">{count}</span>
+              </label>
             ))}
           </div>
         )}
         {languages.map(({ id, label }) => (
           <ul
             data-cast-voice={id}
-            hidden={id !== active}
             aria-label={label}
             class="grid grid-cols-[minmax(0,1fr)] gap-x-6 gap-y-5 md:grid-cols-2 xl:grid-cols-3"
           >

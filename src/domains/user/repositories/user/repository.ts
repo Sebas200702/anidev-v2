@@ -11,15 +11,12 @@
  */
 import { db } from '@db/client'
 import { profile } from '@db/schemas/profile'
-import { dbError } from '@shared/errors/db-errors'
+import { wrapDb } from '@shared/errors/db-errors'
 import type { NewUserProfileDB, UserProfileDB } from '@user/types/user-db-types'
 import { eq } from 'drizzle-orm'
+import { type ReplacedProfileImage, replaceImage } from './replace-image'
 
-/** Updated profile row plus the storage key it replaced (`null` if none). */
-export interface ReplacedProfileImage {
-  profile: UserProfileDB
-  previousKey: string | null
-}
+export type { ReplacedProfileImage } from './replace-image'
 
 /**
  * Reads and writes user profile records.
@@ -50,16 +47,14 @@ export const userRepository = {
    * ```
    */
   async getUserProfileById(userId: string): Promise<UserProfileDB> {
-    try {
+    return wrapDb('[GET_USER_PROFILE]', { userId }, async () => {
       const [result] = await db
         .select()
         .from(profile)
         .where(eq(profile.id, userId))
 
       return result
-    } catch (error) {
-      throw dbError('[GET_USER_PROFILE]', { userId }, error)
-    }
+    })
   },
 
   /**
@@ -90,16 +85,14 @@ export const userRepository = {
   async createProfile(
     values: NewUserProfileDB
   ): Promise<UserProfileDB | undefined> {
-    try {
+    return wrapDb('[CREATE_USER_PROFILE]', { id: values.id }, async () => {
       const [row] = await db
         .insert(profile)
         .values(values)
         .onConflictDoNothing({ target: profile.id })
         .returning()
       return row
-    } catch (error) {
-      throw dbError('[CREATE_USER_PROFILE]', { id: values.id }, error)
-    }
+    })
   },
 
   /**
@@ -125,16 +118,14 @@ export const userRepository = {
     userId: string,
     patch: Partial<NewUserProfileDB>
   ): Promise<UserProfileDB | undefined> {
-    try {
+    return wrapDb('[UPDATE_USER_PROFILE]', { userId }, async () => {
       const [row] = await db
         .update(profile)
         .set(patch)
         .where(eq(profile.id, userId))
         .returning()
       return row
-    } catch (error) {
-      throw dbError('[UPDATE_USER_PROFILE]', { userId }, error)
-    }
+    })
   },
 
   /**
@@ -145,35 +136,15 @@ export const userRepository = {
    * @param keyColumn - Storage key column that `patch` overwrites
    * @returns The updated row and the key it held before, or `undefined` when absent
    * @throws {InfraError} On database failure (`[REPLACE_PROFILE_IMAGE]`)
-   * @remarks
-   * The old key is read under `FOR UPDATE` in the same transaction as the
-   * write, so concurrent uploads each delete the object they really replaced
-   * and none is orphaned in object storage.
+   * @see {@link replaceImage} for the locking details
    */
   async replaceProfileImage(
     userId: string,
     patch: Partial<NewUserProfileDB>,
     keyColumn: 'avatarKey' | 'bannerKey'
   ): Promise<ReplacedProfileImage | undefined> {
-    try {
-      return await db.transaction(async (tx) => {
-        const [current] = await tx
-          .select({ previousKey: profile[keyColumn] })
-          .from(profile)
-          .where(eq(profile.id, userId))
-          .for('update')
-        if (!current) return undefined
-        const [row] = await tx
-          .update(profile)
-          .set(patch)
-          .where(eq(profile.id, userId))
-          .returning()
-        return row
-          ? { profile: row, previousKey: current.previousKey }
-          : undefined
-      })
-    } catch (error) {
-      throw dbError('[REPLACE_PROFILE_IMAGE]', { userId }, error)
-    }
+    return wrapDb('[REPLACE_PROFILE_IMAGE]', { userId }, () =>
+      replaceImage(userId, patch, keyColumn)
+    )
   },
 }

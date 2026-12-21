@@ -44,7 +44,11 @@ const { related } = Astro.props as Props
           </span>
           <span class="flex min-w-0 flex-col gap-0.5">
             <span class="plate-label text-editorial-ink">{relation}</span>
-            <span class="text-on-surface line-clamp-2 text-sm font-medium group-hover:underline">
+            <span
+              data-title-en={anime.titleEnglish || undefined}
+              data-title-ja={anime.titleJapanese || undefined}
+              class="text-on-surface line-clamp-2 text-sm font-medium group-hover:underline"
+            >
               {anime.title}
             </span>
           </span>

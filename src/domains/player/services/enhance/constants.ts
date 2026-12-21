@@ -4,8 +4,14 @@
  * @module domains/player/services/enhance/constants
  */
 
-/** Frames averaged before the performance overlay updates. */
-export const FRAME_TIME_SAMPLES = 12
+/** Usual anime frame rate; the load is never measured against less. */
+export const NOMINAL_FPS = 24
+
+/** Milliseconds between two readings of the performance overlay. */
+export const STATS_INTERVAL_MS = 500
+
+/** Span each reading covers, in milliseconds. */
+export const STATS_WINDOW_MS = 1000
 
 /** Milliseconds a resize waits before the canvas is rebuilt. */
 export const RESIZE_DEBOUNCE_MS = 150

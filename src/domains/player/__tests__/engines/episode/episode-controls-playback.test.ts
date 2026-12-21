@@ -3,65 +3,22 @@
  *
  * @module domains/player/__tests__/engines/episode/episode-controls-playback
  */
-import type { EpisodeContext } from '@player/engines/episode/context'
-import { createEpisodeControls } from '@player/engines/episode/episode-controls'
 import {
   episodeSessionStore,
   patchSession,
-  resetSession,
 } from '@player/engines/episode/session'
-import { createPlayerStore } from '@player/stores/use-player-store/store'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { FakeVideo } from '../../helpers/video'
+import { describe, expect, it, vi } from 'vitest'
+import {
+  m,
+  setup,
+  resetEpisodeControlsEachTest,
+} from '@player/__tests__/helpers/episode-controls'
 
-const m = vi.hoisted(() => ({
-  applyQuality: vi.fn(),
-  finishOpen: vi.fn(),
-  candidatesOf: vi.fn(),
-  subtitlesOf: vi.fn(),
-  switchSource: vi.fn(),
-  pickLanguage: vi.fn(),
-  rememberLanguage: vi.fn(),
-  syncSubtitleTracks: vi.fn(),
-}))
+await vi.hoisted(
+  () => import('@player/__tests__/helpers/episode-controls-mocks')
+)
 
-vi.mock('@player/engines/episode/after-load', () => ({
-  applyQuality: m.applyQuality,
-}))
-vi.mock('@player/engines/episode/finish-open', () => ({
-  finishOpen: m.finishOpen,
-}))
-vi.mock('@player/engines/episode/selection', () => ({
-  candidatesOf: m.candidatesOf,
-  subtitlesOf: m.subtitlesOf,
-}))
-vi.mock('@player/engines/episode/switch', () => ({
-  createSourceSwitch: () => m.switchSource,
-  pickLanguage: m.pickLanguage,
-  rememberLanguage: m.rememberLanguage,
-}))
-vi.mock('@player/engines/episode/video', () => ({
-  syncSubtitleTracks: m.syncSubtitleTracks,
-}))
-
-const setup = () => {
-  const video = new FakeVideo()
-  video.play = vi.fn().mockResolvedValue(undefined)
-  const ctx = {
-    video,
-    failover: { select: vi.fn() },
-    createTrack: vi.fn(),
-    watchCues: vi.fn(),
-  } as unknown as EpisodeContext
-  const store = createPlayerStore()
-  const bundle = createEpisodeControls(ctx, store)
-  return { video, ctx, store, ...bundle }
-}
-
-beforeEach(() => {
-  vi.resetAllMocks()
-  resetSession()
-})
+resetEpisodeControlsEachTest()
 
 describe('createEpisodeControls playback', () => {
   it('selects a subtitle language and syncs the text tracks', () => {

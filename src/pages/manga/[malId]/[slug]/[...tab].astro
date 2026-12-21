@@ -5,7 +5,7 @@
  * @module pages/manga/[malId]/[slug]/[...tab]
  * @remarks
  * `/manga/:malId/:slug` is Overview; `/manga/:malId/:slug/:tab` the other
- * tabs (chapters, characters, staff, related). A stale slug 301s to the canonical slug
+ * tabs (chapters, media, characters, staff, related). A stale slug 301s to the canonical slug
  * keeping the tab, `/overview` 301s to the bare URL, an unknown tab is a 404,
  * a known tab with no data 302s to Overview and a failing main source renders
  * a 503. Tabs are plain server-rendered links.
@@ -26,20 +26,16 @@ import {
   chaptersCacheControl,
   loadMangaChapters,
 } from '@manga/utils/resolve-manga-page'
-import {
-  getMangaTabs,
-  loadMangaPage,
-  MANGA_PAGE_SECTION,
-  MANGA_PAGE_TABS,
-  buildReaderProps,
-} from '@manga/utils/manga-page'
-import type { MangaPageTab } from '@manga/utils/manga-page'
+import { getMangaTabs, loadMangaPage, MANGA_PAGE_SECTION, MANGA_PAGE_TABS, buildReaderProps, type MangaPageTab } from '@manga/utils/manga-page'
+import { buildMangaPageJsonLd, buildMangaPageMeta } from '@manga/utils/page-meta'
+import { config } from '@config/index'
 import Base from '@layouts/base-layout.astro'
 import {
   buildEntityHref,
   buildEntityTabs,
   isTabAvailable,
   resolveEntityPage,
+  withRequestSearch,
 } from '@utils/entity-route'
 
 const resolved = await resolveEntityPage({
@@ -55,7 +51,7 @@ if (resolved.kind === 'not-found') {
   return Astro.rewrite('/404')
 }
 if (resolved.kind === 'redirect') {
-  return Astro.redirect(resolved.location, 301)
+  return Astro.redirect(withRequestSearch(resolved.location, Astro.url.search), 301)
 }
 if (resolved.kind === 'degraded') {
   Astro.response.status = 503
@@ -97,10 +93,12 @@ const target = page && {
 {
   page && target && chapters && resolved.kind === 'ok' ? (
     <Base
-      title={`${page.full.title} - AniDev`}
-      description={page.full.synopsis}
-      imageUrl={page.full.imageUrl}
-      url={buildEntityHref(target, resolved.tab)}
+      {...buildMangaPageMeta(page.full, resolved.tab)}
+      jsonLd={buildMangaPageJsonLd({
+        baseUrl: config.baseUrl,
+        manga: page.full,
+        tab: resolved.tab,
+      })}
     >
       <MangaPage
         page={page}

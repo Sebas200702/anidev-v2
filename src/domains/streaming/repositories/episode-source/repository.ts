@@ -13,9 +13,9 @@
 import {
   type CachedEpisodePlayback,
   getCachedEpisodePlayback,
-} from '../../cache/episode-playback'
-import { parseSourceRef } from '../../source-ref'
-import type { UpstreamHeaders } from '../../types/streaming-types'
+} from '@streaming/cache/episode-playback'
+import { parseSourceRef } from '@streaming/source-ref'
+import type { UpstreamHeaders } from '@streaming/types/streaming-types'
 import type {
   EpisodePlaybackSourceRow,
   EpisodeSourceRow,

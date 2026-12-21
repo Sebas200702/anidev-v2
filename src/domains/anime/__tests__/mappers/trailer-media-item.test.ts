@@ -17,10 +17,19 @@ describe('mapAnimeTrailerToMediaItem', () => {
       resourceId: 'trailer:tR8YH0G67Rk',
       uid: 'trailer:tR8YH0G67Rk',
       title: 'Sousou no Frieren · Trailer',
-      subtitle: 'Sousou no Frieren',
       artworkUrl: '/media/anime/52991/banner.jpg',
       payload: { youtubeId: 'tR8YH0G67Rk' },
     })
+  })
+
+  it('does not repeat the anime title in the caption', () => {
+    const item = mapAnimeTrailerToMediaItem({
+      ...input,
+      youtubeId: 'tR8YH0G67Rk',
+    })
+    expect(item?.subtitle).toBeUndefined()
+    const caption = [item?.title, item?.subtitle].filter(Boolean).join(' — ')
+    expect(caption).toBe('Sousou no Frieren · Trailer')
   })
 
   it('accepts a link as well and never stores a thumbnail URL', () => {

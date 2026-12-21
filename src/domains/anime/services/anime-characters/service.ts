@@ -10,14 +10,12 @@ import { animeCharacterCache } from '@anime/cache/anime-character'
 import { staffRepository } from '@anime/repositories/staff'
 import { mapAnimeCharacters } from '@anime/mappers/anime-character'
 import { PROVISIONAL_CHARACTER_NAME_PREFIX } from '@anime/constants'
-import { cacheGet, cacheSet, withStaleCache } from '@lib/cache'
-import { CacheTtl } from '@lib/cache/config'
 import type { StaleResult } from '@lib/cache/cache-store-types'
 import type { AnimeCharacter } from '@anime/types'
 import {
   assertAnimeExists,
   type AnimeKnownOptions,
-} from '../anime-episodes/helpers'
+} from '@anime/utils/anime-known'
 
 /**
  * Coordinates repository access, mapping, and caching for anime characters.
@@ -52,51 +50,40 @@ export const animeCharacterService = {
     animeId: number,
     options?: AnimeKnownOptions
   ): Promise<StaleResult<AnimeCharacter[]>> {
-    return withStaleCache({
-      key: animeCharacterCache.key(animeId),
-      staleKey: `${animeCharacterCache.key(animeId)}:stale`,
-      getCache: () => animeCharacterCache.get(animeId),
-      getStaleCache: (key) => cacheGet<AnimeCharacter[]>(key),
-      setCache: (_, value) => animeCharacterCache.set(animeId, value),
-      setStaleCache: (key, value) =>
-        cacheSet(key, value, { ttlSeconds: CacheTtl.Stale }),
-      compute: async () => {
-        if (!options?.animeKnown) await assertAnimeExists(animeId)
+    return animeCharacterCache.wrapStale(animeId, async () => {
+      if (!options?.animeKnown) await assertAnimeExists(animeId)
 
-        const allRefs =
-          await animeCharacterRepository.getCharacterRefsByAnimeId(animeId)
+      const allRefs =
+        await animeCharacterRepository.getCharacterRefsByAnimeId(animeId)
 
-        const [allCharacters, voiceRelations] = await Promise.all([
-          characterRepository.getCastByMalIds(
-            allRefs.map((r) => r.characterId)
-          ),
-          characterStaffRepository.getVoicesByCharacterIds(
-            allRefs.map((r) => r.characterId)
-          ),
-        ])
+      const [allCharacters, voiceRelations] = await Promise.all([
+        characterRepository.getCastByMalIds(allRefs.map((r) => r.characterId)),
+        characterStaffRepository.getVoicesByCharacterIds(
+          allRefs.map((r) => r.characterId)
+        ),
+      ])
 
-        // Placeholder names never reach the app: drop them and their refs.
-        const provisionalIds = new Set(
-          allCharacters
-            .filter((c) => c.name.startsWith(PROVISIONAL_CHARACTER_NAME_PREFIX))
-            .map((c) => c.malId)
-        )
-        const refs = allRefs.filter((r) => !provisionalIds.has(r.characterId))
-        const characters = allCharacters.filter(
-          (c) => !provisionalIds.has(c.malId)
-        )
+      // Placeholder names never reach the app: drop them and their refs.
+      const provisionalIds = new Set(
+        allCharacters
+          .filter((c) => c.name.startsWith(PROVISIONAL_CHARACTER_NAME_PREFIX))
+          .map((c) => c.malId)
+      )
+      const refs = allRefs.filter((r) => !provisionalIds.has(r.characterId))
+      const characters = allCharacters.filter(
+        (c) => !provisionalIds.has(c.malId)
+      )
 
-        const staffIds = [...new Set(voiceRelations.map((v) => v.staffId))]
+      const staffIds = [...new Set(voiceRelations.map((v) => v.staffId))]
 
-        const staff = await staffRepository.getManyByMalIds(staffIds)
+      const staff = await staffRepository.getManyByMalIds(staffIds)
 
-        return mapAnimeCharacters({
-          refs,
-          characters,
-          voiceRelations,
-          staff,
-        })
-      },
+      return mapAnimeCharacters({
+        refs,
+        characters,
+        voiceRelations,
+        staff,
+      })
     })
   },
 }

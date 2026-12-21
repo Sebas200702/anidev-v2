@@ -3,8 +3,10 @@
  *
  * @module domains/player/components/AudioDockBar/AudioDockBarDemo
  */
-import { AudioDockBarView } from './AudioDockBarView'
-import type { AudioDockBarViewProps } from './AudioDockBarView'
+import {
+  AudioDockBarView,
+  type AudioDockBarViewProps,
+} from './AudioDockBarView'
 
 export type AudioDockBarDemoProps = Omit<
   AudioDockBarViewProps,
@@ -16,6 +18,7 @@ export type AudioDockBarDemoProps = Omit<
   | 'onQueue'
   | 'onFullscreen'
   | 'onToggleLyrics'
+  | 'onToggleMode'
   | 'onSettings'
 >
 
@@ -33,6 +36,7 @@ export function AudioDockBarDemo(bar: Readonly<AudioDockBarDemoProps>) {
       onQueue={noop}
       onFullscreen={noop}
       onToggleLyrics={noop}
+      onToggleMode={noop}
       onSettings={noop}
     />
   )

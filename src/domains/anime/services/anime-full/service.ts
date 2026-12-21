@@ -3,8 +3,6 @@
  *
  * @module domains/anime/services/anime-full/service
  */
-import { cacheGet, cacheSet, withStaleCache } from '@lib/cache'
-import { CacheTtl } from '@lib/cache/config'
 import type { StaleResult } from '@lib/cache/cache-store-types'
 import { animeFullCache } from '@anime/cache/anime-full'
 import { animeNotFound } from '@anime/errors'
@@ -52,72 +50,69 @@ export const animeFullService = {
     malId: number
   ): Promise<StaleResult<AnimeFullDetails>> {
     let musicIsStale = false
-    const result = await withStaleCache({
-      // Provenance note: `musicIsStale` is only known when `compute` runs.
-      // Degraded assembly is additionally persisted via the degraded marker
-      // so cache hits keep reporting `isStale: true` until a fresh recompute
-      // clears it (see below).
-      key: animeFullCache.key(malId),
-      staleKey: `${animeFullCache.key(malId)}:stale`,
-      getCache: () => animeFullCache.get(malId),
-      getStaleCache: (key) => cacheGet<AnimeFullDetails>(key),
-      setCache: (_, value) => animeFullCache.set(malId, value),
-      setStaleCache: (key, value) =>
-        cacheSet(key, value, { ttlSeconds: CacheTtl.Stale }),
-      compute: async () => {
-        const anime = await animeRepository.getAnimeByMalId(malId)
-        if (!anime) {
-          throw animeNotFound(malId)
-        }
+    let computed = false
+    // Starts with the cache lookup: it is only used on a hit, where a fresh
+    // compute (which rewrites the marker) never races it.
+    const degradedRead = animeFullCache.isDegraded(malId)
+    degradedRead.catch(() => undefined)
+    // Provenance note: `musicIsStale` is only known when `compute` runs.
+    // Degraded assembly is additionally persisted via the degraded marker
+    // so cache hits keep reporting `isStale: true` until a fresh recompute
+    // clears it (see below).
+    const result = await animeFullCache.wrapStale(malId, async () => {
+      computed = true
+      const anime = await animeRepository.getAnimeByMalId(malId)
+      if (!anime) {
+        throw animeNotFound(malId)
+      }
 
-        const [
-          media,
-          genres,
-          themes,
-          demographics,
-          titleSynonyms,
-          relations,
-          relationData,
-          externalIds,
-          animeMusic,
-          producers,
-        ] = await Promise.all([
-          getAnimeMedia(malId),
-          animeTaxonomyRepository.getGenresByAnimeId(malId),
-          animeTaxonomyRepository.getThemesByAnimeId(malId),
-          animeTaxonomyRepository.getDemographicsByAnimeId(malId),
-          animeTitleRepository.getTitleSynonymsByAnimeId(malId),
-          animeRelationsRepository.getRelatedAnimeByAnimeId(malId),
-          animeRelationsRepository.getAnimeRelatedAnimeDataByAnimeId(malId),
-          animeExternalRepository.getExternalLinksByAnimeId(malId),
-          getMusicByAnimeId(malId),
-          animeRelationsRepository.getProducersByAnimeId(malId),
-        ])
+      const [
+        media,
+        genres,
+        themes,
+        demographics,
+        titleSynonyms,
+        relations,
+        relationData,
+        externalIds,
+        animeMusic,
+        producers,
+      ] = await Promise.all([
+        getAnimeMedia(malId),
+        animeTaxonomyRepository.getGenresByAnimeId(malId),
+        animeTaxonomyRepository.getThemesByAnimeId(malId),
+        animeTaxonomyRepository.getDemographicsByAnimeId(malId),
+        animeTitleRepository.getTitleSynonymsByAnimeId(malId),
+        animeRelationsRepository.getRelatedAnimeByAnimeId(malId),
+        animeRelationsRepository.getAnimeRelatedAnimeDataByAnimeId(malId),
+        animeExternalRepository.getExternalLinksByAnimeId(malId),
+        getMusicByAnimeId(malId),
+        animeRelationsRepository.getProducersByAnimeId(malId),
+      ])
 
-        musicIsStale = animeMusic.isStale
-        if (musicIsStale) {
-          await animeFullCache.markDegraded(malId)
-        } else {
-          await animeFullCache.clearDegraded(malId)
-        }
+      musicIsStale = animeMusic.isStale
+      if (musicIsStale) {
+        await animeFullCache.markDegraded(malId)
+      } else {
+        await animeFullCache.clearDegraded(malId)
+      }
 
-        return mapAnimeToFullDetails({
-          anime,
-          genres,
-          themes,
-          demographics,
-          media,
-          titleSynonyms,
-          relations,
-          relationData,
-          externalIds,
-          animeMusic: animeMusic.value,
-          producers,
-        })
-      },
+      return mapAnimeToFullDetails({
+        anime,
+        genres,
+        themes,
+        demographics,
+        media,
+        titleSynonyms,
+        relations,
+        relationData,
+        externalIds,
+        animeMusic: animeMusic.value,
+        producers,
+      })
     })
 
-    const degraded = await animeFullCache.isDegraded(malId)
+    const degraded = computed ? false : await degradedRead
     return {
       value: result.value,
       isStale: result.isStale || musicIsStale || degraded,

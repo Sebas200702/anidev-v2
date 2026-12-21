@@ -3,7 +3,7 @@
  *
  * @module domains/user/services/user-preferences/service
  */
-import { userProfileCache } from '@user/cache'
+import { userAppearanceCache, userProfileCache } from '@user/cache'
 import { userNotFound, userUnauthorized } from '@user/errors'
 import { mapUserProfile } from '@user/mappers/user'
 import { mapPreferencesPatchToDb } from '@user/mappers/user-preferences'
@@ -20,6 +20,8 @@ const assertCatalogIds = async (input: PreferencesUpdate) => {
     genres: input.favoriteGenres,
     studios: input.favoriteStudios,
     animes: input.favoriteAnimes,
+    mangas: input.favoriteMangas,
+    music: input.favoriteMusic,
   })
   if (Object.values(unknownIds).some((ids) => ids.length)) {
     throw new ValidationError(
@@ -61,7 +63,12 @@ export const userPreferencesService = {
     )
     if (!updated) throw userNotFound(targetId)
 
-    await userProfileCache.invalidate(targetId)
+    await Promise.all([
+      userProfileCache.invalidate(targetId),
+      ...(input.appearance || input.settings
+        ? [userAppearanceCache.invalidate(targetId)]
+        : []),
+    ])
     return mapUserProfile({ userProfile: updated })
   },
 }

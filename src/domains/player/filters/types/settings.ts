@@ -4,8 +4,8 @@
  * @module domains/player/filters/types/settings
  */
 
-/** Strength steps shared by the cleanup and sharpen options. */
-export type FilterLevel = 'off' | 'soft' | 'medium' | 'strong'
+/** Size of an Anime4K network: `light` is about half the cost of `quality`. */
+export type NetSize = 'off' | 'light' | 'quality'
 
 /** Upscaler choices. `real-cugan` is declared but experimental. */
 export type UpscalerId =
@@ -20,7 +20,13 @@ export type UpscalerId =
 export type OutputResolution = 'auto' | 720 | 1080 | 1440 | 2160
 
 /** Preset names; `custom` means the user tuned the options by hand. */
-export type PresetId = 'saver' | 'balanced' | 'max' | 'custom'
+export type PresetId =
+  | 'performance'
+  | 'medium'
+  | 'high'
+  | 'ultra'
+  | 'ultra-plus'
+  | 'custom'
 
 /** Everything the user can configure. Off by default. */
 export interface FilterSettings {
@@ -28,14 +34,32 @@ export interface FilterSettings {
   enabled: boolean
   preset: PresetId
   upscaler: UpscalerId
-  deblock: FilterLevel
-  denoise: FilterLevel
+  /** Network that redraws the lines before the upscale. */
+  lineRestore: NetSize
+  /** Network that redraws them again at twice the size. */
+  secondRestore: NetSize
+  /** Runs the second restore on HD sources too, not only on SD ones. */
+  secondRestoreHd: boolean
+  /** Redraws the lines softer: almost no halos, less sharpness. */
+  softLines: boolean
+  /** Doubles the size twice when the output is far above the source. */
+  upscaleTwice: boolean
+  deblock: number
+  denoise: number
   /** Needs frame history; warns about ghosting in the UI. */
   temporalDenoise: boolean
-  deband: FilterLevel
-  sharpen: FilterLevel
+  deband: number
+  /** Smooths stair steps and wobbles along the lines. */
+  lineSmooth: number
+  sharpen: number
   output: OutputResolution
   /** The user allows the pipeline to turn itself off when it is too slow. */
   autoDisable: boolean
   showFrameTime: boolean
 }
+
+/** What a preset decides and the viewer can tune by hand. */
+export type FilterTuning = Omit<
+  FilterSettings,
+  'enabled' | 'preset' | 'autoDisable' | 'showFrameTime'
+>

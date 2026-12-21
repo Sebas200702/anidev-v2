@@ -1,0 +1,39 @@
+---
+/**
+ * EpisodePreview — an episode while its opening plays.
+ *
+ * @module domains/settings/components/settings-preview/episode-preview
+ */
+import { Icon } from '@components/icon'
+import { IconBadgeHd, IconMaximize, IconPlayerPauseFilled, IconPlayerSkipForward, IconVolume } from '@components/icon/icons'
+import { PREVIEW_ART } from './constants'
+import Picture from '@components/picture/picture.astro'
+---
+
+<div class="on-media absolute inset-0">
+  <Picture imageUrl={PREVIEW_ART.closeUp} alt="" imageStyles="size-full" />
+  <div class="from-scrim/80 to-scrim/85 absolute inset-0 bg-linear-to-b via-transparent via-40%"></div>
+  <div class="absolute inset-x-5 top-5 flex items-start justify-between gap-5 md:inset-x-7">
+    <div>
+      <p class="font-heading text-2xl leading-tight font-bold md:text-3xl">Attack on Titan</p>
+      <p class="text-on-surface-muted mt-1" data-preview-resume></p>
+    </div>
+    <p class="font-label flex items-center gap-2 text-sm">
+      <Icon icon={IconBadgeHd} aria-hidden="true" class="size-5" />
+      <span data-preview-quality></span>
+    </p>
+  </div>
+  <p
+    data-preview-skip
+    class="font-label rounded-editorial bg-scrim/80 border-border-strong absolute right-5 bottom-16 flex items-center gap-2 border-2 px-4 py-2 text-sm md:right-7 [[hidden]]:hidden"
+  >
+    <Icon icon={IconPlayerSkipForward} aria-hidden="true" class="size-4.5" />
+    <span data-preview-skip-text></span>
+  </p>
+  <div class="absolute inset-x-5 bottom-5 flex items-center gap-4 md:inset-x-7">
+    <Icon icon={IconPlayerPauseFilled} aria-hidden="true" class="size-6" />
+    <span class="bg-on-surface/30 h-1.5 flex-1"><i class="bg-brand-500 block h-full w-1/4"></i></span>
+    <Icon icon={IconVolume} aria-hidden="true" class="size-6" />
+    <Icon icon={IconMaximize} aria-hidden="true" class="size-6" />
+  </div>
+</div>

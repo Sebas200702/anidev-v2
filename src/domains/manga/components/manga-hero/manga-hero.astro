@@ -20,8 +20,11 @@
  */
 import Picture from '@components/picture/picture.astro'
 import { QueueAddButton } from '@components/queue-add-button'
-import { IconBook2, IconStarFilled } from '@tabler/icons-react'
+import { mediaWidthsUpTo } from '@utils/media-variant'
+import { IconBook2 } from '@components/icon/icons'
+import MangaScoreBox from './manga-score-box.astro'
 import type { MangaFullDetails } from '@manga/types'
+import { Icon } from '@components/icon'
 
 interface Props {
   details: MangaFullDetails
@@ -43,7 +46,8 @@ const volumes = details.volumes ? `${details.volumes} volumes` : null
 
 <header class="relative">
   <div
-    class="bg-surface relative h-36 w-full overflow-hidden md:h-[300px]"
+    data-art
+    class="bg-surface relative h-36 w-full overflow-hidden transition-opacity md:h-[300px]"
   >
     <Picture
       imageUrl={details.imageUrl}
@@ -61,25 +65,35 @@ const volumes = details.volumes ? `${details.volumes} volumes` : null
   <div
     class="relative mx-auto -mt-[70px] flex max-w-[100rem] flex-col items-start gap-4 px-4 md:-mt-[110px] md:flex-row md:items-end md:gap-7 md:px-8"
   >
+    <div class="contents" data-tint-art>
     <Picture
       imageUrl={details.imageUrl}
       smallImageUrl={details.smallImageUrl}
       imageStyles="w-[130px] shrink-0 rounded-lg border-2 border-border-strong bg-surface-raised shadow-hard md:w-[210px]"
       aspectRatio="2 / 3"
+      sizes="(min-width: 768px) 210px, 130px"
+      widths={mediaWidthsUpTo(480)}
       width={210}
       height={315}
       alt={details.altImageText}
     />
+    </div>
     <div class="flex min-w-0 flex-1 flex-col gap-2.5">
       {meta.length > 0 && <p class="kicker">{meta.join(' · ')}</p>}
       <h1
-        class="font-heading text-on-surface text-3xl leading-[1.05] font-bold text-balance uppercase md:text-5xl xl:text-[52px]"
+        data-title-en={details.titleEnglish || undefined}
+        data-title-ja={details.titleJapanese || undefined}
+        class="font-heading text-on-surface text-3xl leading-[1.05] font-bold text-balance uppercase md:text-5xl xl:text-52"
       >
         {details.title}
       </h1>
       {
         details.titleJapanese && (
-          <p lang="ja" class="text-on-surface-muted text-base md:text-lg">
+          <p
+            lang="ja"
+            data-title-ja-subtitle
+            class="text-on-surface-muted text-base md:text-lg"
+          >
             {details.titleJapanese}
           </p>
         )
@@ -93,8 +107,8 @@ const volumes = details.volumes ? `${details.volumes} volumes` : null
                 data-manga-read
                 class="button-primary justify-center"
               >
-                <IconBook2
-                  className="size-5"
+                <Icon icon={IconBook2}
+                  class="size-5"
                   strokeWidth={2}
                   aria-hidden="true"
                 />
@@ -117,24 +131,6 @@ const volumes = details.volumes ? `${details.volumes} volumes` : null
         <slot name="actions" />
       </div>
     </div>
-    {
-      score && (
-        <div class="border-border-strong bg-surface-raised shadow-hard-sm rounded-editorial flex shrink-0 flex-row items-center gap-3 border-2 px-3.5 py-2 md:flex-col md:items-end md:gap-1 md:self-end md:px-5 md:py-3">
-          <p class="plate-label">Score</p>
-          <p class="font-heading text-on-surface flex items-center gap-2 text-[22px] leading-none font-bold md:text-4xl">
-            <IconStarFilled
-              aria-hidden="true"
-              className="text-warning size-6 shrink-0 md:size-7"
-            />
-            {score}
-          </p>
-          {volumes && (
-            <p class="font-label text-brand-300 text-xs font-bold tracking-[0.2em] uppercase">
-              {volumes}
-            </p>
-          )}
-        </div>
-      )
-    }
+    {score && <MangaScoreBox score={score} volumes={volumes} />}
   </div>
 </header>

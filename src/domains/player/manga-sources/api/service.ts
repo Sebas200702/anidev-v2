@@ -7,21 +7,22 @@
  * resolve to `[]`. While the server reports `pending` (it is still fetching
  * chapters), the list is asked again quietly a few times.
  */
-import {
-  mangaChaptersResponseSchema,
-  mangaPagesResponseSchema,
-} from '@manga/schemas/manga-chapters-schema'
+import { readPrefs } from '@player/services/persistence'
+import { isOnMobileData } from '@player/utils/connection'
+import { sizePageUrl } from '@player/utils/manga-page-size'
+import { parseChapterId } from '@manga/utils/manga-chapter-id'
 import type {
   ChapterRef,
   MangaChapterInfo,
   MangaPage,
   MangaSource,
-} from '../types'
+} from '@player/manga-sources/types'
 import {
   API_MANGA_SOURCE_ID,
   PENDING_MAX_RETRIES,
   PENDING_RETRY_DELAY_MS,
 } from './constants'
+import { parseMangaChaptersData, parseMangaPagesData } from './validators'
 
 /** Injectable collaborators, replaced in tests. */
 export interface ApiMangaSourceOptions {
@@ -34,6 +35,10 @@ export interface ApiMangaSourceOptions {
 const defaultSleep = (ms: number): Promise<void> =>
   new Promise((resolve) => setTimeout(resolve, ms))
 
+/** Without a language the server picks the best one. */
+const toLanguageQuery = (language: string): string =>
+  language ? `?lang=${encodeURIComponent(language)}` : ''
+
 /** Reads chapters and pages from the manga API of this app. */
 export class ApiMangaSource implements MangaSource {
   readonly id = API_MANGA_SOURCE_ID
@@ -41,6 +46,7 @@ export class ApiMangaSource implements MangaSource {
   private readonly sleep: (ms: number) => Promise<void>
   private readonly maxRetries: number
   private readonly retryDelayMs: number
+  private readonly storedRefs = new Map<string, ChapterRef>()
 
   constructor(options: ApiMangaSourceOptions = {}) {
     this.request = options.fetch ?? ((...args) => fetch(...args))
@@ -58,7 +64,7 @@ export class ApiMangaSource implements MangaSource {
     mangaId: string,
     language: string
   ): Promise<MangaChapterInfo[]> {
-    const query = `?lang=${encodeURIComponent(language)}`
+    const query = toLanguageQuery(language)
     const state = await this.fetchChapters(
       `/api/manga/${mangaId}/chapters${query}`
     )
@@ -70,33 +76,51 @@ export class ApiMangaSource implements MangaSource {
         title: chapter.title,
         pageCount: chapter.pageCount,
       }))
-      .sort((a, b) => a.number - b.number)
+      .toSorted((a, b) => a.number - b.number)
   }
 
-  async getPages(ref: ChapterRef): Promise<MangaPage[]> {
+  async getPages(ref: ChapterRef, signal?: AbortSignal): Promise<MangaPage[]> {
+    const isNumbered = parseChapterId(ref.chapterId)?.kind === 'numbered'
+    const query = isNumbered ? toLanguageQuery(ref.language) : ''
     const json = await this.getJson(
-      `/api/manga/${ref.mangaId}/chapters/${ref.chapterId}/pages`
+      `/api/manga/${ref.mangaId}/chapters/${ref.chapterId}/pages${query}`,
+      signal
     )
-    const parsed = mangaPagesResponseSchema.safeParse(json)
-    if (!parsed.success || !parsed.data.data) return []
-    return [...parsed.data.data.pages].sort((a, b) => a.index - b.index)
+    const data = parseMangaPagesData(json)
+    if (!data) return []
+    const { chapter } = data
+    if (isNumbered && chapter) {
+      this.storedRefs.set(`${ref.mangaId}:${ref.chapterId}`, {
+        mangaId: ref.mangaId,
+        chapterId: String(chapter.id),
+        language: chapter.language,
+      })
+    }
+    const { manga: size } = readPrefs().saving
+    const isMobile = isOnMobileData()
+    return [...data.pages]
+      .toSorted((a, b) => a.index - b.index)
+      .map((page) => ({ ...page, url: sizePageUrl(page.url, size, isMobile) }))
+  }
+
+  getStoredRef(ref: ChapterRef): ChapterRef | undefined {
+    return this.storedRefs.get(`${ref.mangaId}:${ref.chapterId}`)
   }
 
   private async fetchChapters(url: string) {
     for (let attempt = 0; ; attempt += 1) {
-      const parsed = mangaChaptersResponseSchema.safeParse(
-        await this.getJson(url)
-      )
-      if (!parsed.success || !parsed.data.data) return null
-      const state = parsed.data.data
+      const state = parseMangaChaptersData(await this.getJson(url))
+      if (!state) return null
       if (!state.pending || attempt >= this.maxRetries) return state
       await this.sleep(this.retryDelayMs)
     }
   }
 
-  private async getJson(url: string): Promise<unknown> {
+  private async getJson(url: string, signal?: AbortSignal): Promise<unknown> {
     try {
-      const response = await this.request(url)
+      const response = signal
+        ? await this.request(url, { signal })
+        : await this.request(url)
       return response.ok ? await response.json() : null
     } catch {
       return null

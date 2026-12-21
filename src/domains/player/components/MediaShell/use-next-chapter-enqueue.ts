@@ -6,7 +6,6 @@
 import { dispatch } from '@player/commands'
 import type { MangaChapterInfo } from '@player/manga-sources'
 import { markAuto } from '@player/services/queue'
-import { getMangaSession } from '@player/services/manga-session'
 import { useCurrentItem, usePlayerStore } from '@player/stores/use-player-store'
 import { selectCurrentItem } from '@player/stores/use-player-store/selectors'
 import { countAutoUpcoming, isTopUpDue } from '@player/utils/queue-window'
@@ -21,9 +20,20 @@ const useSessionChapters = (isEnabled: boolean) => {
   const [chapters, setChapters] = useState(NO_CHAPTERS)
   useEffect(() => {
     if (!isEnabled) return
-    const { store } = getMangaSession()
-    setChapters(store.getState().chapters)
-    return store.subscribe((state) => setChapters(state.chapters))
+    let active = true
+    let unsubscribe: (() => void) | undefined
+    void import('@player/services/manga-session').then(
+      ({ getMangaSession }) => {
+        if (!active) return
+        const { store } = getMangaSession()
+        setChapters(store.getState().chapters)
+        unsubscribe = store.subscribe((state) => setChapters(state.chapters))
+      }
+    )
+    return () => {
+      active = false
+      unsubscribe?.()
+    }
   }, [isEnabled])
   return chapters
 }
@@ -51,9 +61,12 @@ export const useNextChapterEnqueue = (
   const autoUpcoming = usePlayerStore((state) =>
     countAutoUpcoming(state.queue, selectCurrentItem(state))
   )
+  const isEnabled = usePlayerStore((state) =>
+    state.prefs.queue.autoNext.includes('manga')
+  )
   useEffect(() => {
     // The next page of chapters waits until the auto ones run low.
-    if (!isManga || !isTopUpDue(autoUpcoming)) return
+    if (!isEnabled || !isManga || !isTopUpDue(autoUpcoming)) return
     const { items, order } = playerStore.getState().queue
     const queuedResourceIds = order.flatMap((uid) =>
       items[uid] ? [items[uid].resourceId] : []
@@ -66,5 +79,5 @@ export const useNextChapterEnqueue = (
     })
     if (picked.length > 0)
       dispatch({ type: 'enqueueMany', items: picked.map(markAuto) })
-  }, [isManga, current, chapters, pageMangaId, autoUpcoming])
+  }, [isEnabled, isManga, current, chapters, pageMangaId, autoUpcoming])
 }

@@ -3,6 +3,7 @@
  *
  * @module domains/manga/schemas/manga-chapters-schema
  */
+import { parseChapterId } from '@manga/utils/manga-chapter-id'
 import { createApiResponseSchema } from '@shared/schemas/api-schema'
 import { int32IdSchema } from '@shared/schemas/query-schema'
 import { z } from 'zod'
@@ -55,10 +56,25 @@ export const mangaPagesStateSchema = z.object({
   pages: z.array(z.object({ index: z.number(), url: z.string() })),
 })
 
-/** **Request schema** for `GET /api/manga/:malId/chapters/:chapterId/pages`. */
+export const chapterIdSchema = z.string().transform((value, context) => {
+  const parsed = parseChapterId(value)
+  if (parsed) return parsed
+  context.addIssue({ code: 'custom', message: 'Invalid chapter id' })
+  return z.NEVER
+})
+
+/**
+ * **Request schema** for `GET /api/manga/:malId/chapters/:chapterId/pages`.
+ *
+ * `chapterId` is a stored id or a numbered one (`n12`); `lang` is the language
+ * preferred for a numbered one.
+ */
 export const getMangaPagesSchema = z.object({
-  params: z.object({ malId: int32IdSchema, chapterId: int32IdSchema }),
-  query: z.object({}).optional().default({}),
+  params: z.object({ malId: int32IdSchema, chapterId: chapterIdSchema }),
+  query: z
+    .object({ lang: z.string().trim().min(2).max(12).optional() })
+    .optional()
+    .default({}),
   body: z.unknown().optional(),
 })
 
@@ -70,6 +86,21 @@ export const mangaPagesResponseSchema = createApiResponseSchema(
 /** **Request schema** for `GET /api/manga/image/:token`. */
 export const mangaImageRequestSchema = z.object({
   params: z.object({ token: z.string().min(10).max(4096) }),
+  query: z
+    .object({ size: z.enum(['original', 'light']).optional() })
+    .optional()
+    .default({}),
+  body: z.unknown().optional(),
+})
+
+/** **Request schema** for `GET /api/manga/:malId/chapters/:chapterId/next`. */
+export const getMangaNextChapterSchema = z.object({
+  params: z.object({ malId: int32IdSchema, chapterId: chapterIdSchema }),
   query: z.object({}).optional().default({}),
   body: z.unknown().optional(),
 })
+
+/** **Response schema** — the next chapter, or `null` after the last one. */
+export const mangaNextChapterResponseSchema = createApiResponseSchema(
+  z.object({ id: z.number(), number: z.number() }).nullable()
+)

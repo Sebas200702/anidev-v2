@@ -5,10 +5,10 @@
  */
 import { db } from '@db/client'
 import { music } from '@db/schemas/music'
-import { dbError } from '@shared/errors/db-errors'
+import { wrapDb } from '@shared/errors/db-errors'
 import type { MusicDB, MusicListFilters } from '@music/types'
 import { and, count, getTableColumns, sql } from 'drizzle-orm'
-import { playableTrackFilter } from '../system-playlist-tracks/playable'
+import { playableTrackFilter } from '@music/repositories/system-playlist-tracks'
 import { buildMusicListFilters } from './filters'
 import { buildMusicListSort } from './sort'
 import type { MusicListFilterParams } from './types'
@@ -46,24 +46,28 @@ export const musicListRepository = {
     limit,
     ...filterParams
   }: MusicListFilters): Promise<(MusicDB & { isPlayable: boolean })[]> {
-    try {
-      const whereConditions = buildMusicListFilters(filterParams)
+    return wrapDb(
+      'getMusicList',
+      { page, limit, ...filterParams },
+      async () => {
+        const whereConditions = buildMusicListFilters(filterParams)
 
-      return await db
-        .select({
-          ...getTableColumns(music),
-          // Whether the song has a theme version (its files resolve from it).
-          isPlayable: sql<boolean>`${playableTrackFilter()}`,
-        })
-        .from(music)
-        .where(whereConditions.length > 0 ? and(...whereConditions) : undefined)
-        // Unique `id` last: LIMIT/OFFSET pages must not shuffle.
-        .orderBy(...buildMusicListSort(filterParams))
-        .limit(limit)
-        .offset((page - 1) * limit)
-    } catch (error) {
-      throw dbError('getMusicList', { page, limit, ...filterParams }, error)
-    }
+        return await db
+          .select({
+            ...getTableColumns(music),
+            // Whether the song has a theme version (its files resolve from it).
+            isPlayable: sql<boolean>`${playableTrackFilter()}`,
+          })
+          .from(music)
+          .where(
+            whereConditions.length > 0 ? and(...whereConditions) : undefined
+          )
+          // Unique `id` last: LIMIT/OFFSET pages must not shuffle.
+          .orderBy(...buildMusicListSort(filterParams))
+          .limit(limit)
+          .offset((page - 1) * limit)
+      }
+    )
   },
 
   /**
@@ -77,7 +81,7 @@ export const musicListRepository = {
   async getMusicListCount(
     filterParams: MusicListFilterParams
   ): Promise<number> {
-    try {
+    return wrapDb('getMusicListCount', filterParams, async () => {
       const whereConditions = buildMusicListFilters(filterParams)
 
       const [result] = await db
@@ -86,8 +90,6 @@ export const musicListRepository = {
         .where(whereConditions.length > 0 ? and(...whereConditions) : undefined)
 
       return result?.count ?? 0
-    } catch (error) {
-      throw dbError('getMusicListCount', filterParams, error)
-    }
+    })
   },
 }

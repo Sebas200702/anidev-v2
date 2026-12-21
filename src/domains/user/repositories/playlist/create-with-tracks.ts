@@ -7,9 +7,13 @@ import { db } from '@db/client'
 import { playlist } from '@db/schemas/playlist'
 import { playlistTrack } from '@db/schemas/playlist-track'
 import { eq, sql } from 'drizzle-orm'
-import { dbError } from '@shared/errors/db-errors'
+import { wrapDb } from '@shared/errors/db-errors'
 import { lockUserPlaylists } from './helpers'
-import type { CreateResult, CreateWithTracksParams, PlaylistRow } from './types'
+import type {
+  CreateResult,
+  CreateWithTracksParams,
+  PlaylistRow,
+} from '@user/types/playlist-repository-types'
 
 export const playlistCreateWithTracksRepository = {
   /**
@@ -25,7 +29,7 @@ export const playlistCreateWithTracksRepository = {
     maxPlaylists,
     maxTracks,
   }: CreateWithTracksParams): Promise<CreateResult> {
-    try {
+    return wrapDb('[CREATE_PLAYLIST_WITH_TRACKS]', { userId }, async () => {
       return await db.transaction(async (tx) => {
         await lockUserPlaylists(tx, userId)
         const [owned] = await tx
@@ -48,8 +52,6 @@ export const playlistCreateWithTracksRepository = {
           )
         return { status: 'created', row: row as PlaylistRow }
       })
-    } catch (error) {
-      throw dbError('[CREATE_PLAYLIST_WITH_TRACKS]', { userId }, error)
-    }
+    })
   },
 }

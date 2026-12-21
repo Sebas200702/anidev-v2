@@ -5,6 +5,12 @@
  */
 import { ADULT_MANGA_GENRES } from '@manga/constants'
 
+/**
+ * Fewest characters a free-text query needs, everywhere it is searched: the
+ * quick-search modal, `/search/**` pages and `GET /api/search[/all]`.
+ */
+export const SEARCH_QUERY_MIN_LENGTH = 3
+
 /** Max search-history rows retained per user; older rows are pruned on record. */
 export const SEARCH_HISTORY_PER_USER_CAP = 50
 
@@ -62,6 +68,8 @@ export const SEARCH_URL_KEYS = [
   'producer',
   'magazine',
   'year',
+  'from',
+  'to',
   'season',
   'decade',
   'score',

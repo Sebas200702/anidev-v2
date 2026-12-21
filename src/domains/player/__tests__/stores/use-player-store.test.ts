@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import {
   DEFAULT_PREFS,
   PREFS_STORAGE_KEY,
@@ -7,23 +7,11 @@ import {
 import { writePrefs, writeQueueSnapshot } from '@player/services/persistence'
 import { createPlayerStore } from '@player/stores/use-player-store/store'
 import { startPlayerPersistence } from '@player/stores/use-player-store/persist'
-import { queueOf } from '../helpers/queue'
-
-const createStorage = () => {
-  const data = new Map<string, string>()
-  return {
-    getItem: (key: string) => data.get(key) ?? null,
-    setItem: (key: string, value: string) => void data.set(key, value),
-    removeItem: (key: string) => void data.delete(key),
-  }
-}
+import { queueOf } from '@player/__tests__/helpers/queue'
+import { stubWebStorageEachTest } from '@player/__tests__/helpers/storage'
 
 describe('player store', () => {
-  beforeEach(() => {
-    vi.stubGlobal('localStorage', createStorage())
-    vi.stubGlobal('sessionStorage', createStorage())
-  })
-  afterEach(() => vi.unstubAllGlobals())
+  stubWebStorageEachTest()
 
   it('starts empty with default prefs and idle playback', () => {
     const { queue, playback, ui, prefs } = createPlayerStore().getState()
@@ -52,6 +40,20 @@ describe('player store', () => {
     expect(localStorage.getItem('anidev:player:prefs')).toContain(
       '"volume":0.5'
     )
+    stop()
+  })
+
+  it('keeps the queue on this device by default and only in the tab when asked', () => {
+    const store = createPlayerStore()
+    const stop = startPlayerPersistence(store)
+    store.setState({ queue: queueOf('a') })
+    expect(localStorage.getItem(QUEUE_STORAGE_KEY)).toContain('"order":["a"]')
+    const { prefs } = store.getState()
+    store.setState({
+      prefs: { ...prefs, queue: { ...prefs.queue, keep: 'session' } },
+    })
+    expect(localStorage.getItem(QUEUE_STORAGE_KEY)).toBeNull()
+    expect(sessionStorage.getItem(QUEUE_STORAGE_KEY)).toContain('"order":["a"]')
     stop()
   })
 

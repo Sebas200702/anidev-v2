@@ -11,10 +11,7 @@
  */
 import { createHmac, timingSafeEqual } from 'node:crypto'
 import { env } from '@config/env'
-import {
-  streamNotConfigured,
-  streamSignatureInvalid,
-} from '../../../streaming/errors'
+import { streamNotConfigured, streamSignatureInvalid } from '@streaming/errors'
 import { MANGA_IMAGE_TOKEN_TTL_SECONDS } from './constants'
 
 /** What a token stands for. */

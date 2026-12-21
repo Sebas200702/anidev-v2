@@ -15,10 +15,9 @@ import {
 } from '@player/services/settings-aside'
 import { playerStore } from '@player/stores/use-player-store/store'
 import { act } from 'react'
-import { createRoot } from 'react-dom/client'
-import type { Root } from 'react-dom/client'
+import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { makeItem, queueOf } from '../helpers/queue'
+import { makeItem, queueOf } from '@player/__tests__/helpers/queue'
 
 const spies = vi.hoisted(() => ({
   dispatch: vi.fn(),
@@ -122,9 +121,14 @@ describe('AudioDockBar wiring', () => {
     expect(lyricsPrefsStore.getState().isVisible).toBe(false)
   })
 
-  it('shows the queue size including the current track', async () => {
+  it('shows the queue size including the current track, hides on desktop, and opens the queue drawer', async () => {
+    playerStore.setState((s) => ({ ui: { ...s.ui, isQueueOpen: false } }))
     await mountBar(<AudioDockBar />)
-    expect(host.querySelector('button[aria-label="Queue, 3"]')).not.toBeNull()
+    const button = host.querySelector('button[aria-label="Queue, 3"]')
+    expect(button).not.toBeNull()
+    expect(button?.classList.contains('lg:hidden')).toBe(true)
+    await press('Queue, 3')
+    expect(playerStore.getState().ui.isQueueOpen).toBe(true)
   })
 
   it('renders nothing without a current item', async () => {

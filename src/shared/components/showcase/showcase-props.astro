@@ -4,10 +4,13 @@
  *
  * @module shared/components/showcase/showcase-props
  * @remarks
- * Prints the resolved props plus a badge saying whether the base record came
- * from a live service or from the domain fixture. A playground silently showing
- * a fixture would be worse than none.
+ * Prints the resolved props, a badge saying whether the base record came from a
+ * live service or from the domain fixture, and a copy-link button (revealed by
+ * {@link initCopyLink}; the URL is the state). A playground silently showing a
+ * fixture would be worse than none.
  */
+import { Icon } from '@components/icon'
+import { IconLink } from '@components/icon/icons'
 import type { ShowcaseProps, ShowcaseSource } from './types'
 
 interface Props {
@@ -20,35 +23,47 @@ const isLive = source === 'live'
 ---
 
 <section
-  class="border-border bg-surface-raised flex flex-col gap-4 rounded-lg border p-5"
-  aria-label="Resolved props"
+  class="border-border bg-surface-raised rounded-editorial flex flex-col gap-4 border p-5"
+  aria-labelledby="showcase-resolved-heading"
 >
-  <div class="flex items-center justify-between gap-3">
-    <div class="flex items-center gap-2">
-      <span aria-hidden="true" class="bg-editorial-accent block h-px w-4"></span>
-      <h2
-        class="font-heading text-focus text-xs font-bold tracking-[0.2em] uppercase"
-      >
-        Resolved
-      </h2>
-    </div>
-
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <h2 id="showcase-resolved-heading" class="plate-label">Resolved props</h2>
     <span
-      class="font-heading text-on-surface-muted inline-flex items-center gap-1.5 text-[11px] tracking-widest uppercase"
+      class="font-label text-on-surface-muted inline-flex items-center gap-1.5 text-11 tracking-[0.18em] uppercase"
     >
       <span
         aria-hidden="true"
         class:list={[
           'size-1.5 rounded-full',
           isLive ? 'bg-success' : 'bg-warning',
-        ]}
-      ></span>
-      {isLive ? 'live data' : 'fixture'}
+        ]}></span>
+      {isLive ? 'Live data' : 'Fixture'}
     </span>
   </div>
 
   <pre
-    class="text-on-surface-muted overflow-x-auto font-mono text-[11px] leading-relaxed">{
+    tabindex="0"
+    class="text-on-surface-muted focus-visible:outline-focus font-label max-h-96 overflow-auto text-xs leading-relaxed focus-visible:outline-2">{
       JSON.stringify(props, null, 2)
     }</pre>
+
+  <button
+    type="button"
+    data-copy-link
+    hidden
+    class="button-secondary self-start"
+  >
+    <Icon icon={IconLink} aria-hidden="true" class="size-4" />
+    <span data-copy-label>Copy link</span>
+  </button>
 </section>
+
+<script>
+  import { initCopyLink } from './copy-link'
+
+  let handle = initCopyLink()
+  document.addEventListener('astro:page-load', () => {
+    handle?.destroy()
+    handle = initCopyLink()
+  })
+</script>

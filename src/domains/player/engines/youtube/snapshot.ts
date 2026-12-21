@@ -6,7 +6,8 @@
 import type { EngineEvent, EngineSnapshot, TrailerItem } from '@player/types'
 import { readDetails } from './details'
 import { toStatus } from './protocol'
-import type { YouTubeInfo } from './types'
+import { TRAILER_ERROR_EVENT } from './constants'
+import type { YouTubeInfo, YouTubeMessage } from './types'
 
 /** Snapshot of an engine with nothing loaded. */
 export const EMPTY_SNAPSHOT: EngineSnapshot = {
@@ -61,3 +62,25 @@ export const createLoadedSnapshot = (
   duration: item.durationSeconds ?? 0,
   status: 'ready',
 })
+
+/**
+ * Folds one frame message into the snapshot: `ready` announces readiness,
+ * `info` is applied, anything else is a trailer error.
+ */
+export const applyMessage = (
+  previous: EngineSnapshot,
+  message: YouTubeMessage
+): { snapshot: EngineSnapshot; events: EngineEvent[] } => {
+  if (message.type === 'ready') {
+    return { snapshot: previous, events: [{ type: 'ready' }] }
+  }
+  if (message.type === 'info') return applyInfo(previous, message.info)
+  return {
+    snapshot: {
+      ...previous,
+      status: 'error',
+      error: TRAILER_ERROR_EVENT.message,
+    },
+    events: [TRAILER_ERROR_EVENT],
+  }
+}

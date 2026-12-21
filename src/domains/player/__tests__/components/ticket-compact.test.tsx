@@ -39,7 +39,7 @@ describe('fullscreen tickets', () => {
     expect(TICKET_CLASS).toContain(
       '[[data-tickets=bare]_&]:border-transparent!'
     )
-    expect(TICKET_CLASS).toContain('[[data-tickets=bare]_&]:hover:bg-white/10')
+    expect(TICKET_CLASS).toContain('[[data-tickets=bare]_&]:hover:bg-veil/10')
     expect(TICKET_CLASS).toContain('focus-visible:outline-2')
     expect(TICKET_CLASS).toContain('aria-expanded:bg-brand-950')
   })

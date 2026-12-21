@@ -4,27 +4,18 @@
  *
  * @module domains/user/__tests__/repositories/playlist-unlike-remove
  */
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { resetPlaylistTxEachTest } from '@/test-utils/playlist-tx-harness'
 import { chainRecording } from '@shared/__tests__/helpers/drizzle-mock'
+import { describe, expect, it, vi } from 'vitest'
 
-vi.mock('@config/env', () => ({
-  env: { NODE_ENV: 'test', LOG_LEVEL: 'silent' },
-}))
-
-const tx = vi.hoisted(() => ({
-  select: vi.fn(),
-  insert: vi.fn(),
-  update: vi.fn(),
-  delete: vi.fn(),
-  execute: vi.fn(),
-}))
-const dbMock = vi.hoisted(() => ({
-  select: vi.fn(),
-  update: vi.fn(),
-  delete: vi.fn(),
-  transaction: vi.fn(),
-}))
-vi.mock('@db/client', () => ({ db: dbMock }))
+const h = await vi.hoisted(async () =>
+  (await import('@/test-utils/playlist-tx-harness')).createPlaylistTxHarness()
+)
+const { tx, dbMock } = h
+vi.mock('@db/client', () => ({ db: h.dbMock }))
+vi.mock('@config/env', async () =>
+  (await import('@/test-utils/silent-env-mock')).silentEnvMock()
+)
 
 const { playlistRepository } = await import('@user/repositories/playlist')
 
@@ -34,10 +25,7 @@ const queue = (method: ReturnType<typeof vi.fn>, rows: unknown[]) => {
   return calls
 }
 
-beforeEach(() => {
-  vi.resetAllMocks()
-  dbMock.transaction.mockImplementation((cb) => cb(tx))
-})
+resetPlaylistTxEachTest(h)
 
 describe('unlike on a private playlist', () => {
   it('answers unavailable for a non-owner without a like row', async () => {

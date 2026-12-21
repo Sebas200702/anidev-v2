@@ -8,7 +8,7 @@
 import { useNextChapterEnqueue } from '@player/components/MediaShell/use-next-chapter-enqueue'
 import { act } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { renderHook } from '../helpers/render-hook'
+import { renderHook } from '@player/__tests__/helpers/render-hook'
 
 const m = vi.hoisted(() => ({
   dispatch: vi.fn(),
@@ -40,7 +40,8 @@ vi.mock('@player/services/manga-session', () => ({
 }))
 vi.mock('@player/stores/use-player-store', () => ({
   useCurrentItem: () => m.current,
-  usePlayerStore: (select: (state: unknown) => unknown) => select({}),
+  usePlayerStore: (select: (state: unknown) => unknown) =>
+    select({ prefs: { queue: { autoNext: ['manga'] } } }),
 }))
 vi.mock('@player/stores/use-player-store/selectors', () => ({
   selectCurrentItem: () => m.current,
@@ -81,15 +82,21 @@ describe('useNextChapterEnqueue', () => {
     })
   })
 
-  it('prefers the chapters of the reader session over the page seed', () => {
+  it('prefers the chapters of the reader session over the page seed', async () => {
     const session = [{ id: 9 }]
     m.sessionState = { chapters: session }
     renderHook(() => useNextChapterEnqueue('manga-7', [{ id: 1 }] as never))
+    await act(async () => {
+      await Promise.resolve()
+    })
     expect(m.pick.mock.calls.at(-1)?.[0].chapters).toBe(session)
   })
 
-  it('follows session chapter updates and unsubscribes on unmount', () => {
+  it('follows session chapter updates and unsubscribes on unmount', async () => {
     const { unmount } = renderHook(() => useNextChapterEnqueue('manga-7'))
+    await act(async () => {
+      await Promise.resolve()
+    })
     const updated = [{ id: 5 }]
     act(() => m.listener?.({ chapters: updated }))
     expect(m.pick.mock.calls.at(-1)?.[0].chapters).toBe(updated)

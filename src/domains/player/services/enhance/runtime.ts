@@ -14,8 +14,10 @@ import {
   type FilterCapabilities,
   probeEnvironment,
 } from '@player/filters'
+import { useMemo } from 'react'
 import { useStore } from 'zustand'
 import { createStore } from 'zustand/vanilla'
+import type { EnhanceStats } from './stats'
 import { createIdleStillStatus, type StillStatus } from './still-status'
 
 /** Notice shown over the media. */
@@ -29,9 +31,8 @@ export interface EnhanceRuntime {
   isActive: boolean
   /** The video plays on another screen; filters are paused. */
   isRemote: boolean
-  /** Average render time of the latest frames, in ms. */
-  frameMs: number | null
-  droppedFrames: number
+  /** Live figures; `null` unless the performance overlay is on. */
+  stats: EnhanceStats | null
   notice: EnhanceNotice
   /** Manga page enhancement: pending pages and fallback notice. */
   still: StillStatus
@@ -42,8 +43,7 @@ export const createIdleRuntime = (): EnhanceRuntime => ({
   caps: null,
   isActive: false,
   isRemote: false,
-  frameMs: null,
-  droppedFrames: 0,
+  stats: null,
   notice: null,
   still: createIdleStillStatus(),
 })
@@ -60,11 +60,23 @@ export const useEnhanceRuntime = <T>(
   selector: (state: EnhanceRuntime) => T
 ): T => useStore(enhanceStore, selector)
 
-/** Capabilities with Remote Playback applied, `null` before the check. */
-export const useEnhanceCaps = (): FilterCapabilities | null =>
-  useEnhanceRuntime((state) =>
-    state.caps ? applyRemotePlayback(state.caps, state.isRemote) : null
+/**
+ * Capabilities with Remote Playback applied, `null` before the check.
+ *
+ * @remarks
+ * `applyRemotePlayback` builds a new object while casting, so it must not run
+ * inside the store selector: a selector that returns a new reference on every
+ * call never settles and React stops it with "Maximum update depth exceeded"
+ * (#185). The raw slices are selected and the result is memoized.
+ */
+export const useEnhanceCaps = (): FilterCapabilities | null => {
+  const caps = useEnhanceRuntime((state) => state.caps)
+  const isRemote = useEnhanceRuntime((state) => state.isRemote)
+  return useMemo(
+    () => (caps ? applyRemotePlayback(caps, isRemote) : null),
+    [caps, isRemote]
   )
+}
 
 let pending: Promise<FilterCapabilities> | null = null
 

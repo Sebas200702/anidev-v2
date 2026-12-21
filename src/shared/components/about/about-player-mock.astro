@@ -1,0 +1,41 @@
+---
+/**
+ * AboutPlayerMock — a still of the player, drawn with a real title's poster.
+ *
+ * @module shared/components/about/about-player-mock
+ * @remarks
+ * Presentational and decorative (`aria-hidden`): the real player needs a
+ * playable source, so the About page shows its chrome — subtitle and dub
+ * chips, a scrubber and the controls — over the poster of a catalog title.
+ * No JavaScript, no animation.
+ */
+import { Icon } from '@components/icon'
+import Picture from '@components/picture/picture.astro'
+import { IconLanguage, IconPlayerPlayFilled, IconSettings, IconVolume } from '@components/icon/icons'
+import type { AboutMockProps as Props } from './types'
+
+const { anime } = Astro.props as Props
+---
+
+<div aria-hidden="true" class="on-media border-border-strong rounded-editorial shadow-hard relative aspect-video overflow-hidden border-2 bg-surface-raised">
+  <Picture imageUrl={anime.imageUrl} smallImageUrl={anime.smallImageUrl} alt="" imageStyles="size-full scale-110 blur-[2px]" />
+  <span class="absolute inset-0 bg-linear-to-t from-neutral-950/95 via-neutral-950/30 to-neutral-950/50"></span>
+  <div class="absolute top-3 left-3 flex gap-2 md:top-4 md:left-4">
+    <span class="font-label bg-brand-700 rounded-editorial inline-flex items-center gap-1.5 px-2 py-1 text-10 tracking-[0.18em] text-on-brand uppercase"><Icon icon={IconLanguage} class="size-3.5" />Sub</span>
+    <span class="font-label border-border-strong text-on-surface rounded-editorial border bg-neutral-950/70 px-2 py-1 text-10 tracking-[0.18em] uppercase">Dub</span>
+    <span class="font-label border-border-strong text-on-surface rounded-editorial border bg-neutral-950/70 px-2 py-1 text-10 tracking-[0.18em] uppercase">1080p</span>
+  </div>
+  <span class="bg-brand-700 shadow-hard-sm absolute top-1/2 left-1/2 grid size-16 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full text-on-brand md:size-20">
+    <Icon icon={IconPlayerPlayFilled} class="size-7 md:size-9" />
+  </span>
+  <div class="absolute inset-x-0 bottom-0 flex flex-col gap-2.5 p-3 md:p-5">
+    <p class="font-heading text-on-surface truncate text-sm font-bold md:text-lg">{anime.title}</p>
+    <div class="bg-neutral-50/25 h-1 w-full rounded-full"><span class="bg-brand-500 block h-full w-[38%] rounded-full"></span></div>
+    <div class="text-on-surface-muted flex items-center gap-3 text-xs">
+      <Icon icon={IconPlayerPlayFilled} class="size-4" />
+      <Icon icon={IconVolume} class="size-4" />
+      <span class="font-label tabular-nums">09:12 / 24:10</span>
+      <Icon icon={IconSettings} class="ml-auto size-4" />
+    </div>
+  </div>
+</div>

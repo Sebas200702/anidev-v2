@@ -16,7 +16,7 @@ const { cacheGet, cacheSet } = vi.hoisted(() => ({
   cacheGet: vi.fn(),
   cacheSet: vi.fn(),
 }))
-vi.mock('@lib/cache', () => ({ cacheGet, cacheSet }))
+vi.mock('@lib/cache/cache-primitives', () => ({ cacheGet, cacheSet }))
 
 const { animeDetailsCache } = await import('@anime/cache/anime')
 const { animeFullCache } = await import('@anime/cache/anime-full')

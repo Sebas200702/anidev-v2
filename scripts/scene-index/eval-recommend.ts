@@ -69,12 +69,14 @@ export const recommendation = (
   const gap = score(bestCl) - score(bestHash)
   const scanMs = (r: ConfigResult) =>
     (r.rowsPerSec * FULL_SECONDS * r.latencyMs.nsPerRow) / 1e6
-  const verdict =
-    gap <= 0.03
-      ? `**pHash/dHash Hamming via \`bit_count\`** (${bestHash.config.desc}): it is within ${num(gap * 100)} pts of the best Color Layout (${bestCl.config.desc}) on this sample, needs no extension and stores 8-16 B per row, the same mechanism as the S13 poster layer.`
-      : scanMs(bestCl) < 1000
-        ? `**plain \`bytea\`/\`smallint[]\` scan of Color Layout** (${bestCl.config.desc}): it beats the best hash (${bestHash.config.desc}) by ${num(gap * 100)} pts and the extrapolated scan stays under 1 s.`
-        : `**\`pgvector\` (\`vector(33)\` or \`halfvec(33)\`, HNSW L2)** for Color Layout (${bestCl.config.desc}): it beats the best hash (${bestHash.config.desc}) by ${num(gap * 100)} pts and the extrapolated brute-force scan (${num(scanMs(bestCl), 0)} ms) is too slow without an index.`
+  const verdictFor = (): string => {
+    if (gap <= 0.03)
+      return `**pHash/dHash Hamming via \`bit_count\`** (${bestHash.config.desc}): it is within ${num(gap * 100)} pts of the best Color Layout (${bestCl.config.desc}) on this sample, needs no extension and stores 8-16 B per row, the same mechanism as the S13 poster layer.`
+    if (scanMs(bestCl) < 1000)
+      return `**plain \`bytea\`/\`smallint[]\` scan of Color Layout** (${bestCl.config.desc}): it beats the best hash (${bestHash.config.desc}) by ${num(gap * 100)} pts and the extrapolated scan stays under 1 s.`
+    return `**\`pgvector\` (\`vector(33)\` or \`halfvec(33)\`, HNSW L2)** for Color Layout (${bestCl.config.desc}): it beats the best hash (${bestHash.config.desc}) by ${num(gap * 100)} pts and the extrapolated brute-force scan (${num(scanMs(bestCl), 0)} ms) is too slow without an index.`
+  }
+  const verdict = verdictFor()
   return `## Findings
 
 ${findings(rs)}

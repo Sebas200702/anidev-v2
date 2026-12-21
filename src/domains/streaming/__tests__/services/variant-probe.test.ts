@@ -7,16 +7,22 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 vi.mock('@config/env', () => ({ env: { NODE_ENV: 'test' } }))
 
+const { loggerWarn } = vi.hoisted(() => ({ loggerWarn: vi.fn() }))
+vi.mock('@utils/logger-util', () => ({ logger: { warn: loggerWarn } }))
+
 const { getProbeResult, setProbeResult } = vi.hoisted(() => ({
   getProbeResult: vi.fn(),
   setProbeResult: vi.fn(),
 }))
-vi.mock('../../cache/variant-probe', () => ({ getProbeResult, setProbeResult }))
+vi.mock('@streaming/cache/variant-probe', () => ({
+  getProbeResult,
+  setProbeResult,
+}))
 
 const { probeSiblings, normalizePlaylistQuality } = await import(
-  '../../services/variant-probe'
+  '@streaming/services/variant-probe'
 )
-const { buildSiblingCandidates } = await import('../../playlist/quality')
+const { buildSiblingCandidates } = await import('@streaming/playlist/quality')
 
 const MEDIA_URL = 'https://cdn.example/hls/720/index.m3u8'
 const MEDIA = '#EXTM3U\n#EXTINF:6.0,\nseg-1.ts\n#EXT-X-ENDLIST'
@@ -234,6 +240,10 @@ describe('normalizePlaylistQuality, case C', () => {
   it('fails open when the cache read throws', async () => {
     getProbeResult.mockRejectedValue(new Error('boom'))
     expect(await normalizePlaylistQuality(input())).toBe(MEDIA)
+    expect(loggerWarn).toHaveBeenCalledWith(
+      expect.objectContaining({ err: expect.any(Error) }),
+      'Quality normalization degraded (fail-open)'
+    )
   })
 })
 

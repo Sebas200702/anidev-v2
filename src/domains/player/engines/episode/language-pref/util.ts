@@ -7,8 +7,11 @@
  * playback must never notice.
  */
 import { LANGUAGE_PREF_KEY_PREFIX } from '@player/constants'
-import { languageKey } from '../languages'
-import type { PlaybackLanguageOption } from '../languages'
+import { isRememberingTitles } from '@player/services/persistence'
+import {
+  languageKey,
+  type PlaybackLanguageOption,
+} from '@player/engines/episode/languages'
 
 /** What the viewer last chose for one anime. */
 export interface LanguagePref {
@@ -20,8 +23,12 @@ export interface LanguagePref {
 
 const storageKey = (malId: number) => `${LANGUAGE_PREF_KEY_PREFIX}${malId}`
 
-/** Stored preference of an anime, `undefined` when none or unreadable. */
+/**
+ * Stored preference of an anime, `undefined` when none, unreadable or when
+ * the viewer does not want choices kept for each title.
+ */
 export const readLanguagePref = (malId: number): LanguagePref | undefined => {
+  if (!isRememberingTitles()) return undefined
   try {
     const parsed: unknown = JSON.parse(
       localStorage.getItem(storageKey(malId)) ?? 'null'
@@ -38,6 +45,7 @@ export const readLanguagePref = (malId: number): LanguagePref | undefined => {
 
 /** Stores the preference of an anime; failures are ignored. */
 export const writeLanguagePref = (malId: number, pref: LanguagePref): void => {
+  if (!isRememberingTitles()) return
   try {
     localStorage.setItem(storageKey(malId), JSON.stringify(pref))
   } catch {

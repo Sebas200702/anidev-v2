@@ -4,7 +4,7 @@
  * @module domains/search/repositories/search-producers/repository
  */
 import { db } from '@db/client'
-import { dbError } from '@shared/errors/db-errors'
+import { wrapDb } from '@shared/errors/db-errors'
 import { sql, type SQL } from 'drizzle-orm'
 import { magazineOrderSql, studioOrderSql } from './filters'
 import { magazinesQuerySql } from './magazines-sql'
@@ -16,17 +16,15 @@ import type {
   ProducerSearchQuery,
   StudioSearchQuery,
   StudioSearchRow,
-} from './types'
+} from '@search/types/search-producers-repository-types'
 
 const rowsOf = async <Row extends Record<string, unknown>>(
   tag: string,
   query: SQL
 ): Promise<Row[]> => {
-  try {
+  return wrapDb(tag, {}, async () => {
     return (await db.execute<Row>(query)).rows as Row[]
-  } catch (error) {
-    throw dbError(tag, {}, error)
-  }
+  })
 }
 
 const countOf = async (tag: string, query: SQL): Promise<number> => {

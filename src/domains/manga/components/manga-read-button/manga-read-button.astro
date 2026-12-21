@@ -17,9 +17,10 @@
  * <MangaReadButton malId={2} state={chapters} chaptersHref="/manga/2/x/chapters" />
  * ```
  */
-import { IconBook2, IconLoader2 } from '@tabler/icons-react'
+import { IconBook2, IconLoader2 } from '@components/icon/icons'
 import type { MangaChaptersState } from '@manga/services/manga-chapters'
 import { resolveReadState } from '@manga/utils/manga-read-state'
+import { Icon } from '@components/icon'
 
 interface Props {
   malId: number
@@ -38,6 +39,7 @@ const read = resolveReadState({
   malId,
   chapters: state.chapters,
   pending: state.pending,
+  catalog: state.catalog,
 })
 const active =
   state.activeLanguage ?? language ?? state.chapters[0]?.language ?? ''
@@ -68,7 +70,7 @@ const label = read.kind === 'ready' ? read.label : 'Start reading'
           aria-describedby="manga-read-empty"
           class="button-primary justify-center opacity-60"
         >
-          <IconBook2 className="size-5" strokeWidth={2} aria-hidden="true" />
+          <Icon icon={IconBook2} class="size-5" strokeWidth={2} aria-hidden="true" />
           <span>No chapters yet</span>
         </button>
         <p id="manga-read-empty" class="sr-only">
@@ -87,21 +89,21 @@ const label = read.kind === 'ready' ? read.label : 'Start reading'
           }
           class="button-primary justify-center"
         >
-          <IconBook2
-            className="size-5"
+          <Icon icon={IconBook2}
+            class="size-5"
             strokeWidth={2}
             aria-hidden="true"
             data-manga-read-icon
           />
-          <IconLoader2
-            className="hidden size-5 animate-spin"
+          <Icon icon={IconLoader2}
+            class="hidden size-5 animate-spin"
             strokeWidth={2}
             aria-hidden="true"
             data-manga-read-spinner
           />
           <span data-manga-read-label class="text-sm font-medium">{label}</span>
         </a>
-        <div data-manga-read-error role="alert" hidden class="flex items-center gap-2 text-[13px]">
+        <div data-manga-read-error role="alert" hidden class="flex items-center gap-2 text-13">
           <span data-manga-read-error-message class="text-error">Could not load the chapters.</span>
           <button type="button" data-manga-read-retry class="button-secondary px-2 py-0.5 text-xs">
             Retry

@@ -37,6 +37,12 @@ const getRequest = (
     ? { page, limit: ARTIST_PAGE_SIZES[list] }
     : { page: 1, limit: ARTIST_OVERVIEW_LIMITS[list] }
 
+/** Songs/anime tabs only show the voice-role count in the nav. */
+const voicesRequest = (tab: ArtistTab, page: number, isOverview: boolean) =>
+  isOverview || tab === 'voices'
+    ? getRequest(tab, 'voices', page)
+    : { page: 1, limit: 1 }
+
 const skip = Promise.resolve(null)
 
 /**
@@ -70,7 +76,10 @@ export const loadArtistPage = async (
       : skip,
     artist.malId === null
       ? skip
-      : personService.getVoices(artist.malId, getRequest(tab, 'voices', page)),
+      : personService.getVoices(
+          artist.malId,
+          voicesRequest(tab, page, isOverview)
+        ),
   ])
   const loadedSongs = settle(songs, 'songs')
   const loadedAnime = settle(anime, 'anime')

@@ -14,6 +14,7 @@ import { useCurrentItem } from '@player/stores/use-player-store'
 import {
   buildMangaSummary,
   formatPageCounter,
+  collapseDouble,
   getSections,
   getVisibleIndices,
 } from '@player/utils/manga-view'
@@ -27,11 +28,12 @@ export function useMangaBarProps(): MangaDockBarViewProps | null {
   if (item?.kind !== 'manga') return null
 
   const { reading, pages } = state
-  const visible = getVisibleIndices(state.position, reading.mode, pages)
+  const mode = collapseDouble(reading.mode, state.isNarrow)
+  const visible = getVisibleIndices(state.position, mode, pages)
   const language = state.language || item.payload.language
   return {
     counter: formatPageCounter(visible, state.total),
-    sections: getSections(reading.mode, pages),
+    sections: getSections(mode, pages),
     position: visible[0] ?? 0,
     total: state.total,
     direction: reading.direction,

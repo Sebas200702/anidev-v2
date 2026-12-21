@@ -10,7 +10,7 @@
  * pickable — choosing a dub switches to it, choosing the original goes back
  * keeping the subtitle language when it can.
  */
-import { languageKey } from '../languages'
+import { languageKey } from '@player/engines/episode/languages'
 import { REASON_DUB_NO_SUBTITLES } from './constants'
 import { ofKind } from './of-kind'
 import { pickMode } from './pick-mode'

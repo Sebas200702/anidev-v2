@@ -4,7 +4,7 @@ import {
   MENU_CLASS,
   QUIET_CLASS,
   TICKET_CLASS,
-} from '../../components/TicketMenu/styles'
+} from '@player/components/TicketMenu/styles'
 
 const read = (path: string) =>
   readFileSync(new URL(`../../components/${path}`, import.meta.url), 'utf8')
@@ -21,7 +21,7 @@ describe('responsive class contracts', () => {
   })
 
   it('never uses the static vh unit in manga dock or thumbnail tray', () => {
-    expect(read('PlayerDock/PlayerDock.astro')).not.toMatch(/\d+vh\]/)
+    expect(read('player-dock/player-dock.astro')).not.toMatch(/\d+vh\]/)
     expect(read('MangaReader/ThumbnailTray.tsx')).not.toMatch(/\d+vh\]/)
   })
 

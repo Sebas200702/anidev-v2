@@ -10,7 +10,7 @@
  */
 import { DEFAULT_SUBTITLE_STYLE } from '@player/constants'
 import type { SubtitleStyle } from '@player/types'
-import { bottomPercent } from '../subtitle-style/util'
+import { bottomPercent } from '@player/utils/subtitle-style/util'
 import {
   CUE_ENTITIES,
   LINE_STEP_PERCENT,

@@ -9,6 +9,7 @@
  * failed page keeps its place with a retry (FIG. 27). With ENHANCE on, the page swaps to its enhanced copy once ready. The engine's
  * image retry listens on the surface, so a failed page is asked again.
  */
+import { Picture } from '@components/picture/Picture'
 import type { MangaPage } from '@player/manga-sources'
 import { IconAlertTriangle, IconRefresh } from '@tabler/icons-react'
 import { useEffect, useRef, useState } from 'react'
@@ -77,21 +78,29 @@ export function PageImage({
               setStatus('loading')
               setAttempt((count) => count + 1)
             }}
-            className="font-label focus-visible:outline-focus rounded-editorial bg-surface/80 inline-flex h-9 cursor-pointer items-center gap-2 border-2 border-neutral-50 px-4 text-[11px] tracking-[0.18em] text-neutral-50 uppercase backdrop-blur-sm focus-visible:outline-2 focus-visible:outline-offset-2"
+            className="font-label focus-visible:outline-focus rounded-editorial bg-surface/80 inline-flex h-9 cursor-pointer items-center gap-2 border-2 border-neutral-50 px-4 text-11 tracking-[0.18em] text-neutral-50 uppercase backdrop-blur-sm focus-visible:outline-2 focus-visible:outline-offset-2"
           >
             <IconRefresh aria-hidden="true" className="size-4" />
             Retry
           </button>
         </span>
       ) : null}
-      <img
+      <Picture
         key={attempt}
-        src={src}
+        imageUrl={src}
         alt={`Page ${page.index + 1}`}
         loading={isEager ? 'eager' : 'lazy'}
-        decoding="async"
+        fetchPriority="auto"
         draggable={false}
-        data-page-index={page.index}
+        optimize={false}
+        placeholder={false}
+        sizing="none"
+        imageStyles="contents"
+        imgStyles={`block size-full select-none object-contain ${status === 'ready' ? '' : 'invisible'}`}
+        imgAttrs={{
+          'data-page-index': String(page.index),
+          'data-no-blur': true,
+        }}
         onError={() => setStatus('failed')}
         onLoad={(event) => {
           setStatus('ready')
@@ -99,10 +108,9 @@ export function PageImage({
           const { naturalWidth, naturalHeight } = event.currentTarget
           onSize(page.index, naturalWidth, naturalHeight)
         }}
-        style={
+        imgStyle={
           cropScale === 1 ? undefined : { transform: `scale(${cropScale})` }
         }
-        className={`block size-full select-none object-contain ${status === 'ready' ? '' : 'invisible'}`}
       />
     </span>
   )

@@ -7,6 +7,11 @@ import node from '@astrojs/node'
 import tailwindcss from '@tailwindcss/vite'
 
 import sentryAstro from '@sentry/astro'
+import { readFileSync } from 'node:fs'
+
+const { version: appVersion } = JSON.parse(
+  readFileSync(new URL('./package.json', import.meta.url), 'utf8')
+)
 
 /**
  * Absolute path of a folder under `src/` (Vite alias target).
@@ -60,15 +65,25 @@ export default defineConfig({
     react(),
     // Sentry/Rustrak: discovers sentry.server.config.ts and sentry.client.config.ts
     // at the project root. The server config is injected at SSR startup (init
-    // no-ops when SENTRY_DSN is unset); the client SDK is injected on every page
-    // and reports browser errors when PUBLIC_SENTRY_DSN is set (no-op otherwise).
+    // no-ops when SENTRY_DSN is unset); the client SDK is only enabled when
+    // PUBLIC_SENTRY_DSN is non-empty so builds without browser monitoring ship
+    // zero Sentry client bytes.
     // React islands can additionally use wrapReactComponentWithSentry for boundaries.
     sentryAstro({
-      enabled: { server: true, client: true },
+      enabled: {
+        server: true,
+        client: Boolean(process.env.PUBLIC_SENTRY_DSN?.trim()),
+      },
+      // No sourcemap upload is configured; re-enable together with SENTRY_AUTH_TOKEN.
+      sourceMapsUploadOptions: { enabled: false },
     }),
   ],
   output: 'server',
   adapter,
+
+  // On-demand pages with a trailing slash get a permanent redirect to the
+  // slashless URL (301 for GET, 308 otherwise) in production.
+  trailingSlash: 'never',
 
   // The dev toolbar's Vite-managed entrypoint intermittently 504s with
   // "Outdated Optimize Dep" in long-lived daemon sessions before any fix lands
@@ -85,6 +100,17 @@ export default defineConfig({
   vite: {
     plugins: [tailwindcss()],
     build: {
+      // hls.js full build (~578 kB raw / 178 kB gzip) exceeds Vite's 500 kB
+      // default; the gzip budget is enforced by scripts/client-budget.mjs.
+      chunkSizeWarningLimit: 600,
+      // Never inline script chunks into the HTML: the report-only CSP
+      // (`src/config/security-headers.ts`) allows only hashed inline scripts,
+      // and Astro inlines any entry script under the limit. Astro's script
+      // plugin calls this with the chunk file name; `undefined` keeps Vite's
+      // default (4 KiB) for CSS, images and fonts. See Vite
+      // `build.assetsInlineLimit` and Astro `plugin-scripts`/`shouldInlineAsset`.
+      assetsInlineLimit: (filePath) =>
+        filePath.endsWith('.js') ? false : undefined,
       rolldownOptions: {
         output: {
           // One shared React runtime chunk (react + react-dom + scheduler) so
@@ -114,6 +140,9 @@ export default defineConfig({
         },
       },
     },
+    define: {
+      __APP_VERSION__: JSON.stringify(appVersion),
+    },
     resolve: {
       alias: {
         '@': src,
@@ -124,7 +153,9 @@ export default defineConfig({
         '@media': srcPath('domains/media'),
         '@music': srcPath('domains/music'),
         '@player': srcPath('domains/player'),
+        '@streaming': srcPath('domains/streaming'),
         '@user': srcPath('domains/user'),
+        '@settings': srcPath('domains/settings'),
         '@party': srcPath('domains/party'),
         '@search': srcPath('domains/search'),
         '@producer': srcPath('domains/producer'),
@@ -134,7 +165,7 @@ export default defineConfig({
         '@lib': srcPath('lib'),
         '@config': srcPath('config'),
         '@middleware': srcPath('middleware'),
-        '@layouts': srcPath('shared/layouts'),
+        '@layouts': srcPath('layouts'),
         '@http': srcPath('shared/http'),
         '@components': srcPath('shared/components'),
         '@hooks': srcPath('shared/hooks'),

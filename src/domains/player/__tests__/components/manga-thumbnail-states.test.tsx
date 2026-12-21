@@ -6,32 +6,17 @@
  */
 import { ThumbnailTray } from '@player/components/MangaReader/ThumbnailTray'
 import { act } from 'react'
-import { createRoot } from 'react-dom/client'
-import type { Root } from 'react-dom/client'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
+import { createReactRoot } from '@player/__tests__/helpers/react-root'
 
-let root: Root
-let host: HTMLElement
-
-beforeEach(() => {
-  ;(
-    globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }
-  ).IS_REACT_ACT_ENVIRONMENT = true
-  host = document.createElement('div')
-  document.body.append(host)
-  root = createRoot(host)
-})
-afterEach(async () => {
-  await act(async () => root.unmount())
-  host.remove()
-})
+const ui = createReactRoot()
 
 const pages = [0, 1].map((index) => ({ index, url: `/p/${index}.webp` }))
 const onSeek = vi.fn()
 
 const mount = () =>
   act(async () => {
-    root.render(
+    ui.root.render(
       <ThumbnailTray
         pages={pages}
         position={0}
@@ -42,7 +27,7 @@ const mount = () =>
   })
 
 const thumb = (index: number) =>
-  host.querySelector<HTMLElement>(`[aria-label="Go to page ${index + 1}"]`)
+  ui.host.querySelector<HTMLElement>(`[aria-label="Go to page ${index + 1}"]`)
 
 describe('thumbnail states', () => {
   it('shows a placeholder until the image loads', async () => {

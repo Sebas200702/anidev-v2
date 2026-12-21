@@ -6,6 +6,8 @@
  *
  * @module domains/player/engines/episode/progress/payload
  */
+import { withSessionRecovery } from '@utils/ensure-session'
+
 export const WATCH_PROGRESS_ENDPOINT = '/api/user/watch-progress'
 export const WATCH_PROGRESS_INTERVAL_MS = 15_000
 
@@ -15,6 +17,16 @@ export interface WatchProgressPayload {
   episodeNumber?: number
   progressSeconds: number
   durationSeconds?: number
+  /** Move the anime in the list when the episode is completed. */
+  moveInList?: boolean
+  /** Share of the episode that counts it as watched. */
+  completionThreshold?: number
+}
+
+/** Settings the player sends along with the progress. */
+export interface WatchProgressSettings {
+  moveInList?: boolean
+  completionThreshold?: number
 }
 
 export interface WatchProgressInput {
@@ -66,12 +78,14 @@ export async function saveWatchProgress(
   fetchImpl: FetchLike = fetch
 ): Promise<WatchProgressSaveResult> {
   try {
-    const response = await fetchImpl(WATCH_PROGRESS_ENDPOINT, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      credentials: 'same-origin',
-      body: JSON.stringify(payload),
-    })
+    const response = await withSessionRecovery(() =>
+      fetchImpl(WATCH_PROGRESS_ENDPOINT, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'same-origin',
+        body: JSON.stringify(payload),
+      })
+    )
 
     if (response.status === 401 || response.status === 403) {
       return { ok: false, status: response.status, ignored: true }

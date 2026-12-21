@@ -5,40 +5,20 @@
  */
 import {
   chainRecording,
-  chainResolving,
   throwOnQuery,
 } from '@shared/__tests__/helpers/drizzle-mock'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
+import { h } from '@/test-utils/db-queue-env'
+import { resetDbQueueEachTest } from '@/test-utils/db-queue-harness'
 
-vi.mock('@config/env', () => ({
-  env: { NODE_ENV: 'test', LOG_LEVEL: 'silent' },
-}))
-
-const results: unknown[] = []
-const next = () => chainResolving(results.shift())
-const builders = vi.hoisted(() => ({
-  select: vi.fn(),
-  insert: vi.fn(),
-  update: vi.fn(),
-  delete: vi.fn(),
-}))
-const db = vi.hoisted(() => ({ ...builders, transaction: vi.fn() }))
-vi.mock('@db/client', () => ({ db }))
-vi.mock('@user/repositories/playlist/helpers', async (original) => ({
-  ...(await original<object>()),
-  lockUserPlaylists: vi.fn(),
-}))
+await vi.hoisted(() => import('@user/__tests__/helpers/playlist-owner-env'))
+const { results, builders, db } = h
 
 const { playlistOwnerRepository: repo } = await import(
   '@user/repositories/playlist/owner'
 )
 
-beforeEach(() => {
-  results.length = 0
-  for (const fn of Object.values(builders))
-    fn.mockReset().mockImplementation(next)
-  db.transaction.mockReset().mockImplementation((cb) => cb(builders))
-})
+resetDbQueueEachTest(h)
 
 describe('create', () => {
   it('returns the inserted row', async () => {
@@ -61,6 +41,23 @@ describe('createWithinCap', () => {
     await expect(repo.createWithinCap('u1', 'Mix', 2)).resolves.toEqual({
       status: 'created',
       row: { id: 6 },
+    })
+  })
+
+  it('stamps publishedAt only when created as published', async () => {
+    const valuesOf = async (visibility?: 'unlisted' | 'published') => {
+      const { chain, calls } = chainRecording([{ id: 6 }])
+      results.push([{ total: 0 }])
+      builders.insert.mockReturnValueOnce(chain)
+      await repo.createWithinCap('u1', 'Mix', 2, visibility)
+      return calls.values?.[0] as Record<string, unknown>
+    }
+    expect(await valuesOf()).toMatchObject({ visibility: 'private' })
+    expect(await valuesOf()).not.toHaveProperty('publishedAt')
+    expect(await valuesOf('unlisted')).not.toHaveProperty('publishedAt')
+    expect(await valuesOf('published')).toMatchObject({
+      visibility: 'published',
+      publishedAt: expect.any(Date),
     })
   })
 

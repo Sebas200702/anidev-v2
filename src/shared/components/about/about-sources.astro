@@ -1,0 +1,37 @@
+---
+/**
+ * AboutSources — the data providers behind the catalog.
+ *
+ * @module shared/components/about/about-sources
+ * @remarks
+ * Presentational. One card per source: its name (an external link) and what
+ * AniDev takes from it. A note below states that AniDev hosts no video.
+ */
+import { Icon } from '@components/icon'
+import { IconExternalLink } from '@components/icon/icons'
+import AboutSectionTitle from './about-section-title.astro'
+import type { AboutSource } from './types'
+
+interface Props {
+  sources: readonly AboutSource[]
+}
+
+const { sources } = Astro.props as Props
+---
+
+<section aria-labelledby="about-sources-heading" class="flex flex-col gap-6 py-8">
+  <AboutSectionTitle headingId="about-sources-heading" title="Where the data comes from" kanji="出典" />
+  <ul class="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+    {sources.map(({ name, href, provides }) => (
+      <li class="border-border bg-surface-raised rounded-editorial flex flex-col gap-2 border p-4">
+        <a href={href} target="_blank" rel="noopener noreferrer" class="font-heading text-on-surface hover:text-brand-300 focus-visible:outline-focus inline-flex items-center gap-2 text-base font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2">
+          {name}<Icon icon={IconExternalLink} aria-hidden="true" class="text-on-surface-subtle size-3.5" />
+        </a>
+        <p class="text-on-surface-muted text-sm leading-relaxed">{provides}</p>
+      </li>
+    ))}
+  </ul>
+  <p class="text-on-surface-subtle max-w-[70ch] text-sm">
+    AniDev does not host video. Episodes come from third-party providers through our own proxy; see the <a href="/faq" class="text-editorial-ink hover:text-on-surface underline underline-offset-4">FAQ</a>.
+  </p>
+</section>

@@ -10,7 +10,7 @@
  */
 import { useStore } from 'zustand'
 import { createStore } from 'zustand/vanilla'
-import { readMusicPrefs } from './prefs'
+import { readPrefs } from '@player/services/persistence'
 
 /** Why the last change was refused, for the surface to word. */
 export type MusicNotice = 'no-video' | 'video-failed' | 'switch-failed'
@@ -32,6 +32,8 @@ export interface MusicSession {
   /** Even out the level of tracks (measured on first play). */
   normalize: boolean
   isSwitching: boolean
+  /** The audible element waits for data (first load, stall, seek). */
+  isBuffering: boolean
   /** Mode being loaded: the tickets show it as picked while it loads. */
   pendingMode?: 'audio' | 'video'
   notice?: MusicNotice
@@ -44,8 +46,9 @@ const createEmptyMusicSession = (): MusicSession => ({
   versionIds: {},
   resolutions: [],
   hasVideo: true,
-  normalize: readMusicPrefs().normalize,
+  normalize: readPrefs().audio.normalize,
   isSwitching: false,
+  isBuffering: false,
 })
 
 /** Singleton session store. */

@@ -1,0 +1,28 @@
+---
+/**
+ * PanelRow — a row that is not a preference: what it is, its state and what
+ * can be done (default slot).
+ *
+ * @module domains/settings/components/panel-row
+ */
+import { type IconComponent, Icon } from '@components/icon'
+
+interface Props {
+  icon: IconComponent
+  title: string
+  text?: string
+}
+
+const { icon: RowIcon, title, text } = Astro.props
+---
+
+<div class="border-border flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-b py-4 last:border-b-0">
+  <div class="flex min-w-0 flex-1 basis-64 items-center gap-4">
+    <Icon icon={RowIcon} aria-hidden="true" class="text-on-surface-muted size-6 shrink-0" />
+    <div class="min-w-0">
+      <p class="font-semibold wrap-anywhere">{title}</p>
+      {text && <p class="text-on-surface-muted mt-0.5 text-sm">{text}</p>}
+    </div>
+  </div>
+  <slot />
+</div>

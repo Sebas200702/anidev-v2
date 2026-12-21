@@ -21,7 +21,7 @@ const repo = vi.hoisted(() => ({
 const cards = vi.hoisted(() => ({ loadTrackCards: vi.fn() }))
 vi.mock('@user/repositories/playlist', () => ({ playlistRepository: repo }))
 vi.mock('@music/repositories/music', () => ({ musicRepository: {} }))
-vi.mock('../../services/playlist/helpers', () => ({
+vi.mock('@user/services/playlist/helpers', () => ({
   loadTrackCards: cards.loadTrackCards,
 }))
 

@@ -9,7 +9,7 @@
  * track replaces the current one (`playNow`), or joins the queue with
  * `enqueue`. Either way a running 30 s preview ends first.
  */
-import { playbackControls } from '@player/services/coordinator/controls'
+import { playbackControls } from '@player/services/coordinator'
 import { previewSlot } from '@player/services/preview'
 import { selectCurrentItem } from '@player/stores/use-player-store/selectors'
 import { playerStore } from '@player/stores/use-player-store/store'
@@ -19,6 +19,7 @@ import {
   parseMusicId,
 } from '@player/utils/music-item'
 import { dispatch } from './dispatch'
+import { prepareToPlay } from './prepare-to-play'
 
 /** Options of {@link playMusic}. */
 export interface PlayMusicOptions {
@@ -53,6 +54,9 @@ export const playMusic = (
   }
   const item = createMusicItem(input)
   if (!item) return false
-  dispatch({ type: isEnqueue ? 'enqueue' : 'playNow', item })
+  const start = () =>
+    dispatch({ type: isEnqueue ? 'enqueue' : 'playNow', item })
+  if (isEnqueue) start()
+  else void prepareToPlay(item, start)
   return true
 }

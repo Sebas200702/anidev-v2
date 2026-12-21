@@ -12,18 +12,16 @@ import type { ArtistCard } from '@music/types'
 import type { CharacterCard, PersonCard } from '@people/types'
 import type {
   AnimeEnrichmentRow,
-  ArtistEnrichmentRow,
-  CharacterEnrichmentRow,
-  MangaEnrichmentRow,
-  StaffEnrichmentRow,
-} from '@search/repositories/search-enrichment'
-import type {
   AnimeSearchCard,
+  ArtistEnrichmentRow,
   ArtistSearchCard,
+  CharacterEnrichmentRow,
   CharacterSearchCard,
+  MangaEnrichmentRow,
   MangaSearchCard,
+  StaffEnrichmentRow,
   StaffSearchCard,
-} from '@search/services/catalog-search/types'
+} from '@search/types'
 import {
   pickVoiceActors,
   toCastRoleLabel,
@@ -37,7 +35,8 @@ export const mergeAnimeCard = (
   row: AnimeEnrichmentRow | undefined
 ): AnimeSearchCard => ({
   ...card,
-  titleEnglish: row?.titleEnglish ?? null,
+  titleEnglish: row?.titleEnglish ?? card.titleEnglish ?? null,
+  titleJapanese: row?.titleJapanese ?? card.titleJapanese ?? null,
   season: row?.season ?? null,
   episodes: row?.episodes ?? null,
   rank: row?.rank ?? null,
@@ -50,7 +49,8 @@ export const mergeMangaCard = (
   row: MangaEnrichmentRow | undefined
 ): MangaSearchCard => ({
   ...card,
-  titleEnglish: row?.titleEnglish ?? null,
+  titleEnglish: row?.titleEnglish ?? card.titleEnglish ?? null,
+  titleJapanese: row?.titleJapanese ?? card.titleJapanese ?? null,
   volumes: row?.volumes ?? null,
   serialization: row?.serialization ?? null,
 })

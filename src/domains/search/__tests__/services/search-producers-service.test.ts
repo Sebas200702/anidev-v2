@@ -3,44 +3,38 @@
  *
  * @module domains/search/__tests__/services/search-producers-service
  */
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
+import {
+  producersQuery,
+  resetProducersRepositoryEachTest,
+} from '@search/__tests__/fixtures/search-producers-mocks'
 
 vi.mock('@config/env', () => ({
   env: { NODE_ENV: 'test', LOG_LEVEL: 'silent' },
 }))
 
-const repository = vi.hoisted(() => ({
-  getStudios: vi.fn(),
-  countStudios: vi.fn(),
-  getMagazines: vi.fn(),
-  countMagazines: vi.fn(),
-}))
-const { withProducerCache } = vi.hoisted(() => ({
-  withProducerCache: vi.fn(),
-}))
+const repository = await vi.hoisted(async () =>
+  (
+    await import('@search/__tests__/fixtures/search-producers-mocks')
+  ).createProducersRepositoryMock()
+)
+const cache = await vi.hoisted(() =>
+  import('@/test-utils/cache-store-mock').then((m) => m.computeOnlyCacheStore())
+)
+vi.mock('@lib/cache/cache-primitives', () => cache.primitives)
+vi.mock('@lib/cache/cache-store', () => cache.store)
 vi.mock('@search/repositories/search-producers', () => ({
   searchProducersRepository: repository,
 }))
-vi.mock('@producer/cache/producer-cache', () => ({ withProducerCache }))
 
 const { searchProducersService } = await import(
   '@search/services/search-producers'
 )
 
-const query = { query: 'pierrot', page: 1, limit: 10 }
+const query = producersQuery
 
 describe('searchProducersService', () => {
-  beforeEach(() => {
-    vi.clearAllMocks()
-    withProducerCache.mockImplementation(async (_key, compute) => ({
-      value: await compute(),
-      isStale: false,
-    }))
-    for (const list of [repository.getStudios, repository.getMagazines])
-      list.mockResolvedValue([])
-    for (const count of [repository.countStudios, repository.countMagazines])
-      count.mockResolvedValue(0)
-  })
+  resetProducersRepositoryEachTest(repository)
 
   it('returns a cached page of anime companies', async () => {
     const card = {
@@ -69,7 +63,9 @@ describe('searchProducersService', () => {
       },
       isStale: false,
     })
-    expect(withProducerCache.mock.calls[0]?.[0]).toMatch(/studios.*pierrot/)
+    expect(cache.withStaleCache.mock.calls[0]?.[0].key).toMatch(
+      /studios.*pierrot/
+    )
   })
 
   it('maps magazines with their top manga and no publisher', async () => {
@@ -119,6 +115,8 @@ describe('searchProducersService', () => {
       ],
       total: 2,
     })
-    expect(withProducerCache.mock.calls[0]?.[0]).toMatch(/magazines.*lala/)
+    expect(cache.withStaleCache.mock.calls[0]?.[0].key).toMatch(
+      /magazines.*lala/
+    )
   })
 })

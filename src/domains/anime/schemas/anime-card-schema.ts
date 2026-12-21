@@ -23,6 +23,7 @@ import { mediaUrlSchema } from '@media/schemas'
  * | `imageUrl` | `mediaUrlSchema` |
  * | `smallImageUrl` | `mediaUrlSchema` |
  * | `altImageText` | `z.string()` |
+ * | `titleEnglish` / `titleJapanese` | nullable, optional — the card swaps its title in the browser |
  * | `season` / `episodes` / `rank` | nullable, optional — card meta line and rank badge (optional so cards cached before they existed still validate) |
  */
 export const animeCardSchema = z.object({
@@ -38,4 +39,6 @@ export const animeCardSchema = z.object({
   season: z.string().nullable().optional(),
   episodes: z.number().nullable().optional(),
   rank: z.number().nullable().optional(),
+  titleEnglish: z.string().nullable().optional(),
+  titleJapanese: z.string().nullable().optional(),
 })

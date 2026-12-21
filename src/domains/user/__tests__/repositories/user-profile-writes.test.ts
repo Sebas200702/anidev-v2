@@ -48,6 +48,13 @@ vi.mock('@db/client', () => ({
 
 vi.mock('@shared/errors/db-errors', () => ({
   dbError: dbErrorMock,
+  wrapDb: async (op: string, ctx: unknown, fn: () => unknown) => {
+    try {
+      return await fn()
+    } catch (cause) {
+      throw dbErrorMock(op, ctx, cause)
+    }
+  },
 }))
 
 const flush = () => {

@@ -3,7 +3,7 @@
  *
  * @module domains/media/utils/image/optimize-util
  * @remarks
- * Used by the media proxy pipeline to serve WebP/AVIF derivatives. Enforces hard limits before Sharp
+ * Used by the media proxy pipeline to serve WebP derivatives. Enforces hard limits before Sharp
  * decodes untrusted upstream images.
  *
  * @see {@link optimizeImageBuffer}
@@ -11,10 +11,15 @@
  */
 
 import { mediaServiceConfig } from '@media/config'
-import { OPTIMIZE_WIDTH_BUCKETS } from '@media/constants'
-import { runOptimization } from './concurrency-limit'
+import { OPTIMIZE_WIDTH_BUCKETS, SMALL_IMAGE_MAX_WIDTH } from '@media/constants'
+import { runOptimization, runSmallOptimization } from './concurrency-limit'
 import { sharp } from '@media/utils/sharp'
+import { EmptyImageError, ImageTooLargeError } from './image-errors'
 import type { OptimizeOptions } from './optimize-util-types'
+import { webpEncoderOptions } from './webp-encoder'
+
+export { EmptyImageError, ImageTooLargeError, webpEncoderOptions }
+export { WEBP_FULL_QUALITY_MAX_WIDTH } from './webp-encoder'
 
 export type {
   ImageFormat,
@@ -28,45 +33,11 @@ const MAX_SIZE_BYTES = 10 * 1024 * 1024
 const MAX_PIXELS = 40_000_000
 
 /**
- * Thrown when an input image exceeds the configured byte-size limit.
- *
- * @remarks
- * Not a {@link BaseError} subclass — callers should catch and map to HTTP 413/400 as appropriate.
- */
-export class ImageTooLargeError extends Error {
-  /** Maximum allowed input size in bytes (same value passed to the constructor). */
-  maxBytes: number
-
-  /**
-   * @param maxBytes - Maximum allowed input size in bytes
-   */
-  constructor(maxBytes: number) {
-    super('Image too large')
-    this.name = 'ImageTooLargeError'
-    this.maxBytes = maxBytes
-  }
-}
-
-/**
- * Thrown when an empty image buffer reaches the optimizer.
- *
- * @remarks
- * Signals invalid upstream input before Sharp decodes. Callers should map to a
- * 400/404 response as appropriate.
- */
-export class EmptyImageError extends Error {
-  constructor() {
-    super('Empty buffer')
-    this.name = 'EmptyImageError'
-  }
-}
-
-/**
  * Resizes and re-encodes an image buffer using Sharp.
  *
  * @param buffer - Raw image bytes from fetch or disk
  * @param options - Optional `width`, `quality` (default 50), and `format` (default `'webp'`)
- * @returns Optimized buffer and resulting MIME type (`image/webp` or `image/avif`)
+ * @returns Optimized buffer and resulting MIME type (always `image/webp`)
  * @throws {EmptyImageError} When `buffer` is empty or missing
  * @throws {ImageTooLargeError} When `buffer.length` exceeds 10 MiB
  * @throws Sharp decode errors for corrupt images (propagated from Sharp)
@@ -89,7 +60,7 @@ export class EmptyImageError extends Error {
  */
 export const optimizeImageBuffer = async (
   buffer: Buffer,
-  { width, quality = 50, format = 'webp' }: OptimizeOptions = {}
+  { width, quality = 50 }: OptimizeOptions = {}
 ): Promise<{ buffer: Buffer; mimeType: string }> => {
   if (!buffer || buffer.length === 0) {
     throw new EmptyImageError()
@@ -99,7 +70,11 @@ export const optimizeImageBuffer = async (
     throw new ImageTooLargeError(MAX_SIZE_BYTES)
   }
 
-  const optimizedBuffer = await runOptimization(() => {
+  const lane =
+    width && width > 0 && width <= SMALL_IMAGE_MAX_WIDTH
+      ? runSmallOptimization
+      : runOptimization
+  const optimizedBuffer = await lane(() => {
     let sharpInstance = sharp(buffer, {
       limitInputPixels: MAX_PIXELS,
       sequentialRead: true,
@@ -112,12 +87,10 @@ export const optimizeImageBuffer = async (
       })
     }
 
-    return sharpInstance.toFormat(format, { quality, effort: 3 }).toBuffer()
+    return sharpInstance.webp(webpEncoderOptions(quality, width)).toBuffer()
   })
 
-  const mimeType = format === 'avif' ? 'image/avif' : 'image/webp'
-
-  return { buffer: optimizedBuffer, mimeType }
+  return { buffer: optimizedBuffer, mimeType: 'image/webp' }
 }
 
 /**
@@ -150,4 +123,5 @@ export const normalizeOptimizeOptions = (
   quality: options.quality ?? mediaServiceConfig.defaultQuality,
   format: options.format ?? mediaServiceConfig.defaultFormat,
   source: options.source,
+  surface: options.surface,
 })

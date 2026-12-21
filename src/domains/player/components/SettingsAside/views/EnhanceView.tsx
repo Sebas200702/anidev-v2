@@ -16,8 +16,8 @@ import {
   IconFilters,
   IconSparkles,
 } from '@tabler/icons-react'
-import { SettingsOption } from '../pieces'
-import { OptionGroup } from '../trees/OptionGroup'
+import { SettingsOption } from '@player/components/SettingsAside/pieces'
+import { OptionGroup } from '@player/components/SettingsAside/trees/OptionGroup'
 
 export interface EnhanceViewProps {
   menu: EnhanceMenuModel
@@ -78,7 +78,7 @@ export function EnhanceView({
       <div className="border-t border-border pt-2">
         <SettingsOption
           label="Fine-tune"
-          hint="Upscaler, pre-cleaning, output and performance."
+          hint="Every quality and performance setting."
           icon={IconAdjustmentsHorizontal}
           onPick={onTune}
         />

@@ -22,7 +22,7 @@ vi.mock('@user/services', () => ({
   userListService: { list, upsert, remove },
 }))
 
-const { GET, PUT, DELETE } = await import('../lists')
+const { GET, PUT, DELETE } = await import('@/pages/api/user/lists')
 const call = createUserRouteCaller('/api/user/lists')
 
 const entry = {

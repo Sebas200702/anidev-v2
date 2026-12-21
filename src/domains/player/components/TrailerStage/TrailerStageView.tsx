@@ -9,6 +9,7 @@
  * the poster behind a dark scrim and offers the way out. Presentational; in
  * the mini-player the text collapses and only the play button remains.
  */
+import { Picture } from '@components/picture/Picture'
 import { IconPlayerPlayFilled } from '@tabler/icons-react'
 import { CENTER_BUTTON_CLASS } from '@player/components/EpisodeOverlay/CenterPlay'
 import { LoadingSpinner } from '@player/components/MediaShell/LoadingSpinner'
@@ -56,11 +57,13 @@ export function TrailerStageView(props: Readonly<TrailerStageViewProps>) {
       className={`absolute inset-0 grid place-items-center ${isLoading ? '' : 'pointer-events-auto'}`}
     >
       {props.posterUrl ? (
-        <img
-          src={props.posterUrl}
+        <Picture
+          imageUrl={props.posterUrl}
           alt=""
+          loading="eager"
+          fetchPriority="auto"
+          imageStyles="absolute inset-0 size-full"
           onError={swapPoster(props.fallbackPosterUrl)}
-          className="absolute inset-0 size-full object-cover"
         />
       ) : (
         <div className="bg-surface-raised absolute inset-0" />
@@ -101,7 +104,7 @@ export function TrailerStageView(props: Readonly<TrailerStageViewProps>) {
       {props.hint ? (
         <p
           data-trailer-hint
-          className="font-label from-surface/90 absolute inset-x-0 bottom-0 bg-linear-to-t to-transparent px-4 pt-8 pb-3 text-[11px] tracking-[0.2em] text-neutral-300 uppercase group-data-[mode=mini]/layer:hidden"
+          className="font-label from-surface/90 absolute inset-x-0 bottom-0 bg-linear-to-t to-transparent px-4 pt-8 pb-3 text-11 tracking-[0.2em] text-neutral-300 uppercase group-data-[mode=mini]/layer:hidden"
         >
           {props.hint}
         </p>

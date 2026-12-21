@@ -1,62 +1,86 @@
-# 🌸 AniDev
+<p align="center">
+  <img src="./docs/readme/banner.svg" alt="AniDev: every anime, manga and song, in one open catalog." width="880">
+</p>
 
-AniDev is a modern **anime streaming and exploration platform** rebuilt from
-scratch as **AniDev-v2**. It is not just an API — it's the product: a full
-anime-discovery experience (search, collections, watch progress, schedules,
-profiles, optimized streaming) served by a fast edge backend.
+<p align="center">
+  <a href="https://github.com/Sebas200702/anidev-v2/releases"><img alt="Release" src="https://img.shields.io/github/v/release/Sebas200702/anidev-v2?style=flat-square&labelColor=121212&color=4a89ff"></a>
+  <a href="./LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-4a89ff?style=flat-square&labelColor=121212"></a>
+  <img alt="Astro 7" src="https://img.shields.io/badge/Astro-7-4a89ff?style=flat-square&labelColor=121212">
+  <img alt="Bun" src="https://img.shields.io/badge/Bun-runtime-4a89ff?style=flat-square&labelColor=121212">
+  <img alt="PostgreSQL" src="https://img.shields.io/badge/PostgreSQL-database-4a89ff?style=flat-square&labelColor=121212">
+</p>
 
-```text
-Astro 6 (SSR) · Drizzle ORM · Better Auth · Tailwind v4 · Zod 4 · Biome · Vitest
-```
+AniDev is an open **catalog to discover anime, manga and anime music**, with a
+built-in player: search, entity pages, lists, watch progress, onboarding and
+preferences, and optimized streaming, served by a fast SSR backend. It is free, ad-free and open
+source. AniDev v2 re-does the original AniDev from zero on a new stack (Astro
+SSR + PostgreSQL + Dragonfly + Rustrak) and ships incrementally through
+ODD-tracked features; see [Current status](#status) for what exists today.
 
-> **Intro**: AniDev v2 re-does the original AniDev from zero on a new stack
-> (Astro SSR + Postgres + Dragonfly + Rustrak). The feature set below is the
-> **target** — v2 ships it incrementally through ODD-tracked features. See
-> [Current Status](#current-status) for what exists today.
+<table>
+  <tr>
+    <td width="25%" valign="top">
+      <b>DISCOVERY</b><br>
+      <sub>Advanced search with genre, studio, rating, year, season and status filters, indexed free-text (<code>pg_trgm</code>), a fail-closed parental floor and per-user search history. Entity pages with tabs for anime, manga, music, people and producers.</sub>
+    </td>
+    <td width="25%" valign="top">
+      <b>UNIFIED PLAYER</b><br>
+      <sub>One persistent player for video, music, karaoke and the manga reader: mini player, queue, crossfade and gapless, episode failover and resume, word-synced lyrics.</sub>
+    </td>
+    <td width="25%" valign="top">
+      <b>ANIPARTY</b><br>
+      <sub>Synchronized watching and listening rooms for any media kind: server-authoritative playback and queue, revision-sequenced commands, SSE events and roles. Backend done; UI pending.</sub>
+    </td>
+    <td width="25%" valign="top">
+      <b>SELF-HOSTED</b><br>
+      <sub>PostgreSQL, Dragonfly, Rustrak and optional MinIO via docker compose. Dokploy in production, with CI gates and automatic SemVer releases.</sub>
+    </td>
+  </tr>
+</table>
 
-## Product vision
+<h2 id="status"><img src="./docs/readme/heading-status.svg" alt="Current status" width="880"></h2>
 
-- 🎨 **Modern design** — responsive, smooth `astro:transitions`.
-- 🔍 **Dynamic search** — debounced queries, advanced filters (genre, studio,
-  rating, year, season, status).
-- 📺 **Video playback** — high-quality anime streaming.
-- 📚 **Collections & multiple lists** — Collection, Completed, To-Watch, Watching.
-- 🔄 **Progress tracking** — watch history + progress indicators.
-- 📅 **Schedule system** — calendar view of upcoming releases.
-- 👤 **User profiles & preferences** — avatar, accent color, parental control.
-- 🖼️ **Image optimization** — resize / WebP · AVIF / quality via Sharp.
-- ⚡ **Redis caching** — fast API responses with configurable TTL.
-- 🛡️ **Robust error handling** — AppError, HTTP mapping, security headers.
-- 🎯 **Code quality** — Biome + Prettier + Vitest (TDD).
+Foundations, catalog, search, entity pages, the unified player (video, music,
+karaoke, manga reader) and onboarding are shipped **with UI**. What remains is
+four concrete fronts: **the AniParty UI, anime recommendations, the Track D data
+run and the social layer** (see [`ROADMAP.md`](./ROADMAP.md) for the full
+domain table).
 
-## Current status (v2, rebuilding from scratch)
+- **Shipped**: auth (email/password, Google), catalog and advanced search, anime and manga entity pages with tabs, manga reader, music with synchronized lyrics and playlists, the unified media player, user onboarding, preferences, lists and watch progress, on-demand streaming behind a signed `/api/stream` proxy, image proxy, rate limiting, CSP, `Server-Timing`, anonymous HTML edge cache.
+- **AniParty (`party-rooms`) backend**: complete. Spec: [`docs/specs/party/`](docs/specs/party/spec.md); player contract: [`player-contract.md`](docs/specs/party/player-contract.md).
+- **Infra and quality**: self-hosted PostgreSQL, Dragonfly, Rustrak and optional MinIO; Vitest unit + real-Postgres integration + Playwright E2E, CI gate, SemVer releases.
+- **To build**: AniParty UI, anime recommendations, Schedule, public profile and own-lists pages, MAL/AniList import UI, social layer, notifications, PWA/offline, i18n.
 
-Today v2 ships the **backend foundation + API + minimal shell**; product features
-arrive incrementally, each tracked as an ODD feature (`odd/tasks/<feature>.md`):
+<details>
+<summary><b>Product vision (target feature set)</b></summary>
 
-- ✅ API — `auth` (email/password + Google), `anime` (+ episodes, playback, skip times, media, music), `manga` (+ chapters, pages), `music` (sources, preview, lyrics, play), `playlists`, `search`, `people`, `producers`, `characters`, `user` (profile, preferences, avatar/banner, lists, import, watch progress), `stream` and `party-rooms`; Zod-validated, enveloped responses, response-schema validation in the wrapper
-- ✅ Auth (session middleware), cache layer (Dragonfly), image proxy (`media` domain), rate limiting, request ids, CSP/security headers
-- ✅ Advanced catalog search — filters, whitelist sort, indexed free-text (`pg_trgm`), fail-closed parental floor, per-user search history
-- ✅ Streaming backend — episode sources on demand with a 24 h Dragonfly cache, signed `/api/stream` proxy with `Range`, AniSkip skip times
-- ✅ **AniParty (`party-rooms`) backend** — synchronized listening/watching rooms for any media kind: server-authoritative playback and queue, revision-sequenced commands, SSE events, roles, idle sweeper. Spec: [`docs/specs/party/`](docs/specs/party/spec.md); player contract: [`player-contract.md`](docs/specs/party/player-contract.md)
-- ✅ Pages: `/` (home), `/anime/[malId]` (+ episode player), `/manga/*`, `/search`, `/showcase`, `/design-system`
-- ✅ Self-hosted infra — PostgreSQL, Dragonfly, Rustrak, optional MinIO (docker compose)
-- ✅ Testing — Vitest unit + real-Postgres integration + Playwright E2E, CI gate, SemVer releases
-- 🚧 Unified media player, AniParty UI, collections/progress/schedule/profile UI, recommendations — **to build** (see [`ROADMAP.md`](./ROADMAP.md))
+- **Modern design**: responsive, smooth `astro:transitions`.
+- **Dynamic search**: debounced queries, advanced filters (genre, studio, rating, year, season, status).
+- **Video playback**: high-quality anime streaming.
+- **Collections and multiple lists**: Collection, Completed, To-Watch, Watching.
+- **Progress tracking**: watch history and progress indicators.
+- **Schedule system**: calendar view of upcoming releases.
+- **User profiles and preferences**: avatar, accent color, parental control.
+- **Image optimization**: resize / WebP · AVIF / quality via Sharp.
+- **Redis caching**: fast API responses with configurable TTL.
+- **Robust error handling**: AppError, HTTP mapping, security headers.
+- **Code quality**: Biome + Prettier + Vitest (TDD).
 
-## Stack
+</details>
+
+<h2 id="stack"><img src="./docs/readme/heading-stack.svg" alt="Stack" width="880"></h2>
 
 - **Runtime**: Bun (primary), Node.js ≥ 22.12.0
-- **Framework**: Astro 6 SSR with the `@astrojs/vercel` adapter (`output: 'server'`)
+- **Framework**: Astro 7 SSR with the `@astrojs/node` adapter in standalone mode (`output: 'server'`)
 - **Database**: PostgreSQL via Drizzle ORM (`pg` dialect)
 - **Cache**: Dragonfly (Redis-compatible)
-- **Auth**: Better Auth 1.5.5 (email/password, Drizzle Postgres adapter)
+- **Auth**: Better Auth 1.7 (email/password, Drizzle Postgres adapter)
 - **Monitoring**: Rustrak (self-hosted, Sentry-SDK compatible; no-ops when DSN unset)
 - **Styling**: Tailwind CSS v4 (`@tailwindcss/vite` plugin)
 - **Validation / Logging**: Zod 4, Pino (`LOG_LEVEL`)
 - **Quality**: Biome format+lint, Prettier (`*.astro`), Vitest (`@vitest/coverage-v8`)
 
-## Quick start
+<h2 id="quick-start"><img src="./docs/readme/heading-quick-start.svg" alt="Quick start" width="880"></h2>
 
 ```bash
 git clone https://github.com/Sebas200702/anidev-v2.git
@@ -68,7 +92,14 @@ bun run dev              # http://127.0.0.1:4321
 Env vars are validated eagerly at import (`src/config/env.ts`); a missing/invalid
 required value fails fast.
 
-## Environment
+Developer surfaces on the same server (public, `noindex`):
+[`/docs`](http://127.0.0.1:4321/docs) API reference ·
+[`/design-system`](http://127.0.0.1:4321/design-system) tokens ·
+[`/showcase`](http://127.0.0.1:4321/showcase) component playground (every
+presentational component, driven prop by prop; the URL is the state).
+
+<details>
+<summary><b>Environment variables</b></summary>
 
 | Variable                                    | Req | Notes                                                                  |
 | ------------------------------------------- | --- | ---------------------------------------------------------------------- |
@@ -95,12 +126,17 @@ Dragonfly + Rustrak) run `docker compose up -d` and copy `.env.local.example`
 (MinIO, for profile avatar/banner uploads) is optional and lives behind the
 `storage` profile: `docker compose --profile storage up -d --build`.
 
-## Commands
+</details>
+
+<h2 id="development"><img src="./docs/readme/heading-development.svg" alt="Development" width="880"></h2>
+
+<details>
+<summary><b>Commands</b></summary>
 
 | Script                                                  | Purpose                                                                                               |
 | ------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
 | `bun run dev`                                           | Astro dev server                                                                                      |
-| `bun run build`                                         | Production build (Vercel output)                                                                      |
+| `bun run build`                                         | Production build (Node standalone server, `dist/server/entry.mjs`)                                    |
 | `bun run preview`                                       | Run the built output locally                                                                          |
 | `bun run format`                                        | Biome format (excludes `.astro`)                                                                      |
 | `bun run format:astro`                                  | Prettier on `.astro`                                                                                  |
@@ -114,8 +150,7 @@ Dragonfly + Rustrak) run `docker compose up -d` and copy `.env.local.example`
 | `bun run db:seed:e2e`                                   | Seed the deterministic rows E2E asserts against                                                       |
 | `bun run auth:generate` / `auth:migrate`                | Better Auth schema/migrations                                                                         |
 | `bun run db:generate` / `db:migrate`                    | Drizzle migrations (PostgreSQL)                                                                       |
-
-## Development methodology — ODD + RDD
+### Methodology: ODD + RDD
 
 Organic Driven Development (ODD). Every request enters ODD automatically:
 `AUTHORIZE → EXPLORE → RESOLVE UNCERTAINTY → CLASSIFY → TRACK → IMPLEMENT →
@@ -132,7 +167,7 @@ via the user-owned switch (`gentle-ai review mode`); review evidence is
 review-only and never authorizes delivery. See `AGENTS.md` for the full
 contract — including the branching rule (never commit directly to `master`).
 
-## Verification gate
+### Verification gate
 
 Run these in order before a PR:
 
@@ -146,14 +181,14 @@ bun run format → bun run check → bun run check:types → bun run test → bu
   it via `vi.mock('@config/env')` (the runner doesn't load `.env`).
 - Coverage runs through Vitest (`@vitest/coverage-v8`, scoped via `include`).
 
-## Architecture
+<h2 id="architecture"><img src="./docs/readme/heading-architecture.svg" alt="Architecture" width="880"></h2>
 
 ```
 src/
 ├── config/       env validation (Zod, eager), site config, public routes
 ├── lib/          auth (Better Auth), db (Drizzle), cache, monitoring
 ├── domains/      business slices: anime/ auth/ manga/ media/ music/ party/ people/
-│                 producer/ search/ seo/ streaming/ user/
+│                 player/ producer/ search/ seo/ settings/ streaming/ user/
 ├── pages/        Astro pages + API routes (file-based routing)
 │   ├── anime/ manga/ search/    pages
 │   └── api/                     one folder per capability (see API routes)
@@ -167,7 +202,8 @@ schemas/ services/ types/` (each element in its own unit folder, see `AGENTS.md`
 file size ≤ 150 lines. Path aliases (`@`, `@shared`, `@config`, …) map to `src/`
 in `tsconfig.json`.
 
-## API routes
+<details>
+<summary><b>API routes</b></summary>
 
 Everything is enveloped (see below). "public" = no session needed.
 
@@ -193,7 +229,11 @@ responses carry `meta.stale` surfaced as an `x-stale: true` header. Public
 routes are listed in `src/config/public-routes.ts` (prefix-matched); everything
 else requires a session. `/api/party-rooms` is deliberately **not** public.
 
-## Error monitoring
+</details>
+
+<h2 id="operations"><img src="./docs/readme/heading-operations.svg" alt="Operations" width="880"></h2>
+
+### Error monitoring
 
 All handled errors are reported to a self-hosted Sentry-compatible backend
 (Rustrak): server routes capture every error class — 4xx (`ValidationError`,
@@ -212,7 +252,7 @@ Ops docs: [alert rules](docs/alerts.md) ·
 [release rollback](docs/runbooks/release-rollback.md) ·
 [incident triage](docs/runbooks/incident-triage.md).
 
-## Versioning
+### Versioning
 
 **SemVer**, computed automatically from Conventional Commits on every merge
 to `master`. Git tags and GitHub Releases are the source of truth for the
@@ -234,14 +274,12 @@ version; `package.json` and `CHANGELOG.md` follow them through a
 
 Never tag or bump the version by hand.
 
-## Branching & commits
+### Branching and commits
 
 - Default branch `master`; never commit directly — branch `type/<slug>` and PR.
 - Conventional Commits with scopes: `fix(auth): Handle expired token`.
 
----
-
-## Roadmap & Architecture
+<h2 id="roadmap"><img src="./docs/readme/heading-roadmap.svg" alt="Roadmap" width="880"></h2>
 
 The product roadmap lives in [`ROADMAP.md`](./ROADMAP.md) — phases 0–7,
 AniParty (synchronized rooms), and the data-platform track (Track D). The target architecture,
@@ -250,3 +288,14 @@ execution plan live in [`ARCHITECTURE.md`](./ARCHITECTURE.md).
 
 Each item is delivered through ODD: track it in `odd/tasks/<feature>.md` (specs +
 tasks) first, then implement, verify, and release per the gate above.
+
+<h2 id="authors"><img src="./docs/readme/heading-authors.svg" alt="Authors" width="880"></h2>
+
+AniDev v2 is created and maintained by:
+
+- Sebastian Torregroza
+- Santiago Torregroza
+
+## License
+
+MIT — see [LICENSE](./LICENSE).

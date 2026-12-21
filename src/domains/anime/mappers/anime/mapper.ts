@@ -3,7 +3,7 @@
  *
  * @module domains/anime/mappers/anime/mapper
  */
-import { config } from '@/config'
+import { config } from '@config'
 import { buildCatalogHref, buildCatalogSlug } from '@utils/entity-route'
 import type { AnimeDetails } from '@anime/types'
 import { mediaServiceConfig } from '@media/config'

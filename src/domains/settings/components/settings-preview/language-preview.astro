@@ -1,0 +1,39 @@
+---
+/**
+ * LanguagePreview — an episode with the title, subtitle and audio the
+ * language choices give.
+ *
+ * @module domains/settings/components/settings-preview/language-preview
+ */
+import { Icon } from '@components/icon'
+import { IconBadgeHd, IconMaximize, IconPlayerPauseFilled, IconVolume } from '@components/icon/icons'
+import { PREVIEW_ART } from './constants'
+import Picture from '@components/picture/picture.astro'
+---
+
+<div class="on-media absolute inset-0">
+  <Picture imageUrl={PREVIEW_ART.closeUp} alt="" imageStyles="size-full" />
+  <div class="from-scrim/80 to-scrim/85 absolute inset-0 bg-linear-to-b via-transparent via-40%"></div>
+  <div class="absolute inset-x-5 top-5 flex items-start justify-between gap-5 md:inset-x-7">
+    <div>
+      <p class="font-heading text-2xl leading-tight font-bold md:text-3xl" data-preview-title></p>
+      <p class="text-on-surface-muted mt-1" data-preview-audio></p>
+    </div>
+    <p class="font-label flex items-center gap-2 text-sm">
+      <Icon icon={IconBadgeHd} aria-hidden="true" class="size-5" />
+      <span data-preview-quality></span>
+    </p>
+  </div>
+  <p
+    data-preview-sub
+    class="absolute inset-x-5 bottom-16 text-center text-xl font-semibold [text-shadow:0_0_.3em_var(--color-shade)] md:inset-x-7 [[hidden]]:hidden"
+  >
+    <span class="bg-scrim/80 box-decoration-clone px-2 py-0.5" data-preview-sub-text></span>
+  </p>
+  <div class="absolute inset-x-5 bottom-5 flex items-center gap-4 md:inset-x-7">
+    <Icon icon={IconPlayerPauseFilled} aria-hidden="true" class="size-6" />
+    <span class="bg-on-surface/30 h-1.5 flex-1"><i class="bg-brand-500 block h-full w-1/4"></i></span>
+    <Icon icon={IconVolume} aria-hidden="true" class="size-6" />
+    <Icon icon={IconMaximize} aria-hidden="true" class="size-6" />
+  </div>
+</div>

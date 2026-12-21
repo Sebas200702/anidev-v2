@@ -23,6 +23,7 @@ export const animeEnrichmentSql = (ids: number[]): SQL => {
   const magazineTitle = isMagazineTitleSql(sql.raw('t'))
   return sql`
   SELECT a.mal_id AS "malId", a.title_english AS "titleEnglish",
+    a.title_japanese AS "titleJapanese",
     a.season, a.episodes, a.rank,
     (SELECT t.title FROM anime_producer ap
       JOIN producer_title t ON t.producer_id = ap.producer_id
@@ -39,6 +40,7 @@ export const mangaEnrichmentSql = (ids: number[]): SQL => {
   const malIds = inArray(sql`m.mal_id`, ids)
   return sql`
   SELECT m.mal_id AS "malId", m.title_english AS "titleEnglish",
+    m.title_japanese AS "titleJapanese",
     m.volumes, m.serialization
   FROM manga m
   WHERE ${malIds}`

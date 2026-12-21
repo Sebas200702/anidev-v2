@@ -21,14 +21,14 @@ interface CommandEnvelope {
 
 /** Command payloads, without the envelope. */
 export type PlayerCommandBody =
-  | { type: 'enqueue'; item: MediaItem }
-  | { type: 'enqueueMany'; items: MediaItem[] }
-  | { type: 'playNext'; item: MediaItem }
+  | { type: 'enqueue'; item: MediaItem; allowRepeats?: boolean }
+  | { type: 'enqueueMany'; items: MediaItem[]; allowRepeats?: boolean }
+  | { type: 'playNext'; item: MediaItem; allowRepeats?: boolean }
   | { type: 'playNow'; item: MediaItem }
   | { type: 'remove'; uid: string }
   | { type: 'move'; uid: string; toIndex: number }
   | { type: 'clear' }
-  | { type: 'next'; reason: 'user' | 'ended' }
+  | { type: 'next'; reason: 'user' | 'ended'; wrap?: boolean }
   | { type: 'previous'; positionSeconds: number }
   | { type: 'jumpTo'; uid: string }
   | { type: 'setShuffle'; enabled: boolean; seed: number }

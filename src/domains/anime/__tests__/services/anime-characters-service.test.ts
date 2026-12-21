@@ -12,14 +12,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 vi.mock('@config/env', () => ({
   env: { NODE_ENV: 'test', LOG_LEVEL: 'silent' },
 }))
-vi.mock('@lib/cache', () =>
-  import('@shared/__tests__/helpers/cache-mock').then((m) =>
-    m.staleCacheModule()
-  )
-)
-vi.mock('@lib/cache/config', () => ({ CacheTtl: { Stale: 1, Long: 3 } }))
-vi.mock('@anime/cache/anime-character', () => ({
-  animeCharacterCache: { key: () => 'k', get: vi.fn(), set: vi.fn() },
+vi.mock('@lib/cache/cache-primitives', () => ({
+  cacheGet: vi.fn(async () => null),
+  cacheSet: vi.fn(async () => undefined),
+  cacheDel: vi.fn(async () => undefined),
 }))
 
 const { getCharacterRefs, getCharacters, getVoices, getStaff, mapCharacters } =
@@ -48,7 +44,7 @@ vi.mock('@anime/mappers/anime-character', () => ({
 }))
 
 const { assertExists } = vi.hoisted(() => ({ assertExists: vi.fn() }))
-vi.mock('../../services/anime-episodes/helpers', () => ({
+vi.mock('@anime/utils/anime-known/util', () => ({
   assertAnimeExists: assertExists,
 }))
 

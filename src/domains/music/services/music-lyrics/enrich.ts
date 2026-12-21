@@ -12,7 +12,7 @@ import {
   detectLanguage,
   getLanguageLabel,
   romanizeLines,
-} from '../lyrics-translation'
+} from '@music/services/lyrics-translation'
 import type { MusicLyrics } from './types'
 
 /** Returns `lyrics` with romaji, `translations` and `language`. */

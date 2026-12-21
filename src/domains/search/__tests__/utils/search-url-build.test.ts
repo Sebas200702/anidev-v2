@@ -35,6 +35,25 @@ describe('buildSearchPath', () => {
     expect(path).toBe('/search/anime/format-tv/producer-2+14/year-2004')
   })
 
+  it('places the year range after year and before season', () => {
+    const path = buildSearchPath({
+      type: 'manga',
+      genre: ['mystery'],
+      status: [],
+      format: [],
+      yearFrom: 2020,
+      yearTo: 2025,
+      sort: 'popularity',
+      page: 1,
+    })
+    expect(path).toBe(
+      '/search/manga/genre-mystery/from-2020/to-2025/sort-popularity'
+    )
+    expect(canonicalSearchPath(['anime', 'to-2012', 'from-2000'])).toBe(
+      '/search/anime/from-2000/to-2012'
+    )
+  })
+
   it('omits defaults (page 1, relevance with a query)', () => {
     const path = buildSearchPath({
       type: 'anime',

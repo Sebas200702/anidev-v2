@@ -1,6 +1,7 @@
 import { createSourceDriver } from '@player/engines/episode/driver'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { createFakeHls, FakeVideo } from '../../helpers/video'
+import { createFakePage } from '@player/__tests__/helpers/page-lifecycle'
+import { createFakeHls, FakeVideo } from '@player/__tests__/helpers/video'
 
 const setup = (levels?: number[]) => {
   const video = new FakeVideo()
@@ -105,5 +106,61 @@ describe('source driver', () => {
     const assertion = expect(pending).rejects.toThrow('startup-stall')
     await vi.advanceTimersByTimeAsync(1000)
     await assertion
+  })
+
+  it('does not fail a source over while the tab is hidden, and reloads it on return', async () => {
+    vi.useFakeTimers()
+    const page = createFakePage('visible')
+    const video = new FakeVideo()
+    const hls = createFakeHls()
+    const driver = createSourceDriver(video as unknown as HTMLVideoElement, {
+      loadHls: async () => hls.Hls,
+      stallMs: 1000,
+      lifecycle: page.env,
+    })
+    const pending = driver.attach(
+      { url: '/s.m3u8', format: 'hls' },
+      {
+        startAt: 5,
+        signal: new AbortController().signal,
+        onFatal: vi.fn(),
+        onLevel: vi.fn(),
+      }
+    )
+    await vi.advanceTimersByTimeAsync(0)
+    page.hide()
+    await vi.advanceTimersByTimeAsync(60_000)
+    const instance = hls.instances[0]
+    expect(instance?.startLoad).not.toHaveBeenCalled()
+    page.show()
+    expect(instance?.startLoad).toHaveBeenCalledWith(5)
+    expect(instance?.url).toBe('/s.m3u8')
+    video.ready()
+    expect(await pending).toEqual({ heights: [360, 720, 1080] })
+  })
+
+  it('reloads a native source on return instead of failing over', async () => {
+    vi.useFakeTimers()
+    const page = createFakePage('hidden')
+    const video = new FakeVideo()
+    const driver = createSourceDriver(video as unknown as HTMLVideoElement, {
+      stallMs: 1000,
+      lifecycle: page.env,
+    })
+    const pending = driver.attach(
+      { url: '/s.mp4', format: 'mp4' },
+      {
+        startAt: 0,
+        signal: new AbortController().signal,
+        onFatal: vi.fn(),
+        onLevel: vi.fn(),
+      }
+    )
+    await vi.advanceTimersByTimeAsync(60_000)
+    expect(video.load).toHaveBeenCalledTimes(1)
+    page.show()
+    expect(video.load).toHaveBeenCalledTimes(2)
+    video.ready()
+    await pending
   })
 })

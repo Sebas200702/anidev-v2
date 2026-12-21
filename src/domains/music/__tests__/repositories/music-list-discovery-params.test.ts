@@ -18,15 +18,9 @@ vi.mock('@config/env', () => ({
 const { and } = await import('drizzle-orm')
 const { db } = await import('@db/client')
 const { music } = await import('@db/schemas/music')
-const { buildMusicListSort } = await import(
-  '@music/repositories/music-list/sort'
-)
-const { buildMusicListFilters } = await import(
-  '@music/repositories/music-list/filters'
-)
-const { mapMusicListFilters } = await import(
-  '@music/mappers/music-filters/mapper'
-)
+const { buildMusicListSort } = await import('@music/repositories/music-list')
+const { buildMusicListFilters } = await import('@music/repositories/music-list')
+const { mapMusicListFilters } = await import('@music/mappers/music-filters')
 const { musicListRequestSchema } = await import(
   '@music/schemas/music-list-schema'
 )

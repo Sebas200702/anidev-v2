@@ -3,7 +3,8 @@
  *
  * @module domains/player/filters/anime4k/glsl/util
  */
-import type { HookPass } from '../types'
+import { hoistTaps } from '@player/filters/anime4k/taps'
+import type { HookPass } from '@player/filters/anime4k/types'
 
 const HEADER = `#version 300 es
 precision highp float;
@@ -11,6 +12,7 @@ precision highp int;
 precision highp sampler2D;
 in vec2 v_uv;
 out vec4 o_color;
+vec4 relu(vec4 v) { return max(v, vec4(0.0)); }
 `
 
 /** Uniform name of the sampler bound to a texture name. */
@@ -29,11 +31,12 @@ vec4 ${name}_texOff(vec2 o) { return ${name}_tex(${name}_pos + ${name}_pt * o); 
  *
  * @remarks Every bound texture becomes a sampler plus the mpv helpers
  * (`name_pos`, `name_size`, `name_pt`, `name_tex`, `name_texOff`). The body
- * of the original shader is kept verbatim.
+ * of the original shader is kept, with its texture reads shared
+ * (`hoistTaps`).
  */
 export function hookToGlsl(hook: HookPass): string {
   const binds = [...new Set(hook.binds)]
-  return `${HEADER}${binds.map(prelude).join('')}${hook.body}
+  return `${HEADER}${binds.map(prelude).join('')}${hoistTaps(hook)}
 void main() { o_color = hook(); }
 `
 }

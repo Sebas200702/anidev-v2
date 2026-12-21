@@ -41,7 +41,7 @@ export function TrailerStageActions(props: Readonly<TrailerStageActionsProps>) {
           <p className="font-label mb-2 text-base text-neutral-50">
             This video can't be played here
           </p>
-          <p className="mb-3 text-[13px] text-neutral-400">
+          <p className="mb-3 text-13 text-neutral-400">
             The owner doesn't allow viewing it outside YouTube.
           </p>
         </div>
@@ -74,7 +74,7 @@ export function TrailerStageActions(props: Readonly<TrailerStageActionsProps>) {
   return (
     <>
       <p
-        className={`font-label text-editorial-ink text-[10px] tracking-[0.2em] uppercase ${TEXT}`}
+        className={`font-label text-editorial-ink text-10 tracking-[0.2em] uppercase ${TEXT}`}
       >
         End of trailer
       </p>

@@ -8,10 +8,12 @@ import type { EpisodeItem } from '@player/types'
 import type { EpisodeContext } from './context'
 import type { EpisodeEngineDeps } from './deps'
 import { finishOpen } from './finish-open'
+import { handleLateLanguage } from './late-language'
 import { getPlaybackUrl, pollPlayback } from './playback'
 import { createProgressRecorder, loadSavedProgress } from './progress'
 import { resolveResume } from './resume'
 import { chooseOption, publishSelection } from './selection'
+import { readTitlePref } from './title-pref'
 import { patchSession } from './session'
 import type { PlaybackData } from './types'
 
@@ -35,13 +37,25 @@ const waitForSources = (
       fetchImpl: deps.fetchImpl,
       onData: (data) => {
         ctx.data = data
-        if (isSettled) return publishSelection(ctx)
+        if (isSettled) {
+          publishSelection(ctx)
+          return handleLateLanguage(ctx, signal)
+        }
         if (!hasSources(data)) return
         isSettled = true
+        ctx.isPlaybackPending = true
         resolve()
       },
     }).then(() => {
-      if (isSettled) return
+      // A replaced load must not touch the state of the one that follows.
+      const isCurrent = ctx.controller.signal === signal && !signal.aborted
+      if (isCurrent) ctx.isPlaybackPending = false
+      if (isSettled) {
+        // Polling ended: "Ask me" can be judged on every language there is.
+        if (isCurrent && ctx.isTitleOpen && !ctx.isLanguageManual)
+          ctx.askLanguage?.()
+        return
+      }
       isSettled = true
       reject(
         signal.aborted
@@ -63,12 +77,20 @@ export const openPlayback = async (
   deps: EpisodeEngineDeps
 ): Promise<void> => {
   const { malId, number, episodeId } = item.payload
+  // Every await below may outlive this load: a replaced one stops here, never
+  // touching the source, recorder or session of the load that replaced it.
+  const { signal } = ctx.controller
+  ctx.isPlaybackPending = false
+  ctx.isLanguageManual = false
+  ctx.hasOfferedLateLanguage = false
+  ctx.lateLanguageKey = undefined
   const saved =
     startAt > 0
       ? Promise.resolve(undefined)
-      : loadSavedProgress(malId, number, deps.fetchImpl, ctx.controller.signal)
+      : loadSavedProgress(malId, number, deps.fetchImpl, signal)
   await waitForSources(ctx, item, deps)
   const progress = await saved
+  signal.throwIfAborted()
   const plan = resolveResume(
     ctx.getPrefs().video.resume,
     progress?.seconds ?? 0,
@@ -78,6 +100,7 @@ export const openPlayback = async (
   chooseOption(ctx)
   ctx.failover.reset()
   await ctx.failover.open(from)
+  signal.throwIfAborted()
   ctx.isHeldForChoice = startAt === 0 && plan.prompt === 'ask'
   patchSession({
     resume: {
@@ -86,9 +109,17 @@ export const openPlayback = async (
     },
   })
   await finishOpen(ctx, ctx.video.currentTime || from)
+  signal.throwIfAborted()
   ctx.recorder = createProgressRecorder({
     malId,
     episodeId: Number(episodeId) || undefined,
     number,
   })
+  const { rate } = readTitlePref(malId)
+  if (rate)
+    Object.assign(ctx.video, { playbackRate: rate, defaultPlaybackRate: rate })
+  ctx.isTitleOpen = true
+  // Polls that landed while opening are judged now; "Ask me" waits for them.
+  handleLateLanguage(ctx, signal)
+  if (!ctx.isPlaybackPending) ctx.askLanguage?.()
 }

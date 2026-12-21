@@ -4,15 +4,11 @@
  * @module domains/search/repositories/home-trending/sql-media
  * @remarks Every value is a bound parameter; nothing is interpolated.
  */
-import {
-  alias,
-  safeAnimeSql,
-  safeMangaSql,
-} from '@people/repositories/shared/sql'
+import { alias, safeAnimeSql, safeMangaSql } from '@people/repositories/shared'
 import { DEFAULT_PRODUCER_TITLE_TYPE } from '@producer/constants'
 import { SEARCH_PREVIEW_STUDIO_ROLE } from '@search/constants'
-import { displayTitleSql } from '@search/repositories/search-preview/helpers'
-import { isMagazineTitleSql } from '@search/repositories/search-producers/titles'
+import { displayTitleSql } from '@search/repositories/search-preview'
+import { isMagazineTitleSql } from '@search/repositories/search-producers'
 import { sql, type SQL } from 'drizzle-orm'
 import {
   HOME_TRENDING_AIRING_STATUS,
@@ -42,6 +38,7 @@ const studioTitleSql = sql`(SELECT string_agg(pt.title, ', ' ORDER BY pt.id)
  */
 export const animePickSql = (): SQL => sql`
   SELECT a.mal_id AS "malId", a.title, a.title_english AS "titleEnglish",
+    a.title_japanese AS "titleJapanese",
     a.type, a.episodes, a.season, a.year, ${studioTitleSql} AS studio,
     a.source, a.score, a.status, a.members, a.synopsis
   FROM anime a
@@ -58,6 +55,7 @@ export const animePickSql = (): SQL => sql`
  */
 export const mangaPickSql = (): SQL => sql`
   SELECT m.mal_id AS "malId", m.title, m.title_english AS "titleEnglish",
+    m.title_japanese AS "titleJapanese",
     m.type, m.serialization, m.year, m.chapters, m.volumes, m.score,
     m.status, m.members, m.synopsis,
     COALESCE((SELECT json_agg(au.name ORDER BY au.mal_id) FROM (

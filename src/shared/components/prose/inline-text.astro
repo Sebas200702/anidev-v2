@@ -1,0 +1,37 @@
+---
+/**
+ * InlineText — renders content text with its inline markup (links, code, bold).
+ *
+ * @module shared/components/prose/inline-text
+ * @remarks
+ * Zero JS. External links open in a new tab with `rel="noopener noreferrer"`.
+ */
+import { isExternalHref, parseInline } from './inline'
+
+interface Props {
+  text: string
+}
+
+const { text } = Astro.props as Props
+const tokens = parseInline(text)
+const link =
+  'text-editorial-ink hover:text-on-surface focus-visible:outline-focus underline decoration-1 underline-offset-4 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2'
+---
+
+{
+  tokens.map((token) =>
+    token.kind === 'link' ? (
+      isExternalHref(token.href) ? (
+        <a href={token.href} class={link} target="_blank" rel="noopener noreferrer">{token.value}</a>
+      ) : (
+        <a href={token.href} class={link}>{token.value}</a>
+      )
+    ) : token.kind === 'code' ? (
+      <code class="font-label bg-surface-raised border-border rounded-editorial border px-1.5 py-0.5 text-em-85 break-words">{token.value}</code>
+    ) : token.kind === 'strong' ? (
+      <strong class="text-on-surface font-bold">{token.value}</strong>
+    ) : (
+      token.value
+    )
+  )
+}

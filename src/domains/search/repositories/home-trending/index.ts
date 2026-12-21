@@ -5,4 +5,4 @@
  */
 export * from './constants'
 export * from './repository'
-export type * from './types'
+export type * from '@search/types/home-trending-repository-types'

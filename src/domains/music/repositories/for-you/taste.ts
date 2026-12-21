@@ -10,9 +10,12 @@ import { animeGenre } from '@db/schemas/anime-taxonomy-relations'
 import { music } from '@db/schemas/music'
 import { musicArtist } from '@db/schemas/music-relations'
 import { and, asc, count, desc, eq, inArray } from 'drizzle-orm'
-import { dbError } from '@shared/errors/db-errors'
-import { byAnimeScore, trackIds } from '../system-playlist-tracks/order'
-import { publicTrackFilter } from '../system-playlist-tracks/playable'
+import { wrapDb } from '@shared/errors/db-errors'
+import {
+  byAnimeScore,
+  publicTrackFilter,
+  trackIds,
+} from '@music/repositories/system-playlist-tracks'
 import type { TasteProfile } from './types'
 
 /** Top artists, anime and genres across `seedIds`; ties break by lower id. */
@@ -21,7 +24,7 @@ export const findTasteProfile = async (
   limit: number
 ): Promise<TasteProfile> => {
   if (seedIds.length === 0) return { artistIds: [], animeIds: [], genreIds: [] }
-  try {
+  return wrapDb('[FIND_TASTE_PROFILE]', { seeds: seedIds.length }, async () => {
     const [artists, animes, genres] = await Promise.all([
       db
         .select({ id: musicArtist.artistId })
@@ -51,9 +54,7 @@ export const findTasteProfile = async (
       animeIds: animes.map((row) => row.id),
       genreIds: genres.map((row) => row.id),
     }
-  } catch (error) {
-    throw dbError('[FIND_TASTE_PROFILE]', { seeds: seedIds.length }, error)
-  }
+  })
 }
 
 /** Playable tracks of one anime, best-scored anime first (then id). */
@@ -61,7 +62,7 @@ export const findTracksByAnime = async (
   animeId: number,
   limit: number
 ): Promise<number[]> => {
-  try {
+  return wrapDb('[FIND_TRACKS_BY_ANIME]', { animeId }, async () => {
     const rows = await db
       .select({ id: music.id })
       .from(animeMusic)
@@ -72,7 +73,5 @@ export const findTracksByAnime = async (
       .orderBy(...byAnimeScore())
       .limit(limit)
     return trackIds(rows)
-  } catch (error) {
-    throw dbError('[FIND_TRACKS_BY_ANIME]', { animeId }, error)
-  }
+  })
 }

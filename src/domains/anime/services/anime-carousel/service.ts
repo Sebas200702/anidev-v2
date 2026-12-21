@@ -15,7 +15,6 @@ import type {
 } from '@anime/types'
 import { rotateCarouselItem } from '@anime/utils/rotate-artwork'
 import type { MediaAsset } from '@media/types'
-import { withCache } from '@lib/cache'
 import { type RandomSource, sampleInOrder } from '@utils/random'
 import {
   pickCarouselCriteria,
@@ -106,12 +105,9 @@ export const animeCarouselService = {
    */
   async getCarousel(random: RandomSource = Math.random): Promise<Carousel> {
     const criteria = pickCarouselCriteria(random)
-    const pool = await withCache({
-      key: animeCarouselCache.key(criteria),
-      getCache: () => animeCarouselCache.get(criteria),
-      setCache: (_, value) => animeCarouselCache.set(criteria, value),
-      compute: () => buildPool(criteria),
-    })
+    const pool = await animeCarouselCache.wrap(criteria, () =>
+      buildPool(criteria)
+    )
     return {
       theme: toCarouselTheme(pool.criteria),
       items: sampleInOrder(pool.items, CAROUSEL_SLIDE_LIMIT, random).map(

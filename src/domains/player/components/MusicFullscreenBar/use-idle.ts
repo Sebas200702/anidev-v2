@@ -3,28 +3,22 @@
  *
  * @module domains/player/components/MusicFullscreenBar/use-idle
  */
-import { useEffect, useRef, useState } from 'react'
+import { useIdleTimer } from '@hooks/use-idle-timer'
+import { usePlayerStore } from '@player/stores/use-player-store'
+
+const WAKE_EVENTS = ['pointermove', 'pointerdown', 'keydown'] as const
 
 /** `true` after `delayMs` without pointer movement, presses or keys. */
-export const useIdle = (delayMs: number): boolean => {
-  const [isIdle, setIsIdle] = useState(false)
-  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
-  useEffect(() => {
-    const wake = () => {
-      setIsIdle(false)
-      clearTimeout(timer.current)
-      timer.current = setTimeout(() => setIsIdle(true), delayMs)
-    }
-    wake()
-    document.addEventListener('pointermove', wake)
-    document.addEventListener('pointerdown', wake)
-    document.addEventListener('keydown', wake)
-    return () => {
-      clearTimeout(timer.current)
-      document.removeEventListener('pointermove', wake)
-      document.removeEventListener('pointerdown', wake)
-      document.removeEventListener('keydown', wake)
-    }
-  }, [delayMs])
-  return isIdle
+export const useIdle = (delayMs: number): boolean =>
+  useIdleTimer(delayMs, { events: WAKE_EVENTS }).isIdle
+
+/** Longest delay a timer takes: the controls never hide. */
+const NEVER_MS = 2 ** 31 - 1
+
+/** Whether the fullscreen controls should hide, after the chosen time. */
+export const useControlsIdle = (): boolean => {
+  const seconds = usePlayerStore(
+    (state) => state.prefs.controls.hideAfterSeconds
+  )
+  return useIdle(seconds > 0 ? seconds * 1000 : NEVER_MS)
 }

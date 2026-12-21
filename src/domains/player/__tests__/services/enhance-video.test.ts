@@ -7,7 +7,7 @@ import {
   createVideoEnhance,
   enhanceStore,
 } from '@player/services/enhance'
-import { FakeVideoClock } from '../helpers/frame-clock'
+import { FakeVideoClock } from '@player/__tests__/helpers/frame-clock'
 
 const on = (patch: Partial<FilterSettings> = {}): FilterSettings => ({
   ...DEFAULT_FILTER_SETTINGS,
@@ -79,7 +79,7 @@ describe('createVideoEnhance', () => {
     await flow.sync(on())
     expect(host.append).toHaveBeenCalledWith(canvas)
     // Letterbox bars must be opaque, or the poster shows behind the picture.
-    expect(canvas.className).toContain('bg-black')
+    expect(canvas.className).toContain('bg-shade')
     expect(onActiveChange).toHaveBeenLastCalledWith(true)
     expect(enhanceStore.getState().isActive).toBe(true)
     const before = vi.mocked(backend.render).mock.calls.length
@@ -179,13 +179,17 @@ describe('createVideoEnhance', () => {
     expect(onAutoDisable).not.toHaveBeenCalled()
   })
 
-  it('publishes frame times only when the overlay is on', async () => {
-    const { flow, clock } = setup()
+  it('publishes live figures only while the overlay is on', async () => {
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] })
+    const { flow } = setup()
     await flow.sync(on())
-    for (let i = 0; i < 30; i++) clock.tick(i)
-    expect(enhanceStore.getState().frameMs).toBeNull()
+    vi.advanceTimersByTime(2000)
+    expect(enhanceStore.getState().stats).toBeNull()
     await flow.sync(on({ showFrameTime: true }))
-    for (let i = 0; i < 30; i++) clock.tick(i)
-    expect(enhanceStore.getState().frameMs).not.toBeNull()
+    vi.advanceTimersByTime(2000)
+    expect(enhanceStore.getState().stats).not.toBeNull()
+    await flow.sync(on())
+    expect(enhanceStore.getState().stats).toBeNull()
+    vi.useRealTimers()
   })
 })

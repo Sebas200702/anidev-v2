@@ -7,27 +7,9 @@ import type { MusicItem } from '@player/types'
 import { getFollowHref } from '@player/utils/follow-item'
 import { createMangaItem } from '@player/utils/manga-item'
 import { describe, expect, it } from 'vitest'
-import { makeItem } from '../helpers/queue'
+import { episode, trailerItem } from '@player/__tests__/helpers/follow-items'
+import { makeItem } from '@player/__tests__/helpers/queue'
 
-/** A trailer: the one kind with no page of its own. */
-const trailerItem = (uid: string) =>
-  ({
-    uid,
-    kind: 'trailer' as const,
-    resourceId: `trailer:${uid}`,
-    title: 'Trailer',
-    transition: { crossfadeSeconds: 0, autoAdvance: false },
-    payload: { videoId: 'x' },
-  }) as unknown as ReturnType<typeof makeItem>
-
-const episode = (malId: number, number: number) => ({
-  uid: `ep:${malId}:${number}`,
-  kind: 'episode' as const,
-  resourceId: `episode:${malId}:${number}`,
-  title: `Episode ${number}`,
-  transition: { crossfadeSeconds: 0, autoAdvance: true },
-  payload: { malId, episodeId: '', number },
-})
 const chapter = createMangaItem({
   malId: 2,
   chapterId: 'c1',

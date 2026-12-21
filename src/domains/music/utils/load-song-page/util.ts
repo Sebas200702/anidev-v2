@@ -5,12 +5,13 @@
  */
 import { buildMediaUrl } from '@media/mappers/media-url'
 import { MUSIC_COVER_WIDTH } from '@music/constants'
-import { mapSongPageBlocks } from '@music/mappers/song-page-blocks'
-import type { SongPageBlocks } from '@music/mappers/song-page-blocks'
+import {
+  mapSongPageBlocks,
+  type SongPageBlocks,
+} from '@music/mappers/song-page-blocks'
 import type { MusicDetails } from '@music/types'
 import { NAV_COVER_WIDTH } from './constants'
-import { loadSongRelations } from './relations'
-import type { SongAnime } from './relations'
+import { loadSongRelations, type SongAnime } from './relations'
 
 /** The song page data: blocks plus the anime the dock item needs. */
 export interface SongPageData {

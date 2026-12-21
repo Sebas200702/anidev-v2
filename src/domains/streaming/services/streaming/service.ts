@@ -3,305 +3,47 @@
  *
  * @module domains/streaming/services/streaming/service
  * @remarks
- * Per request (route → service → upstream fetch):
- *
- * 1. **Configuration gate** — without `STREAM_SIGNING_SECRET` the request
- *    answers the typed `STREAM_NOT_CONFIGURED` error (owner decision #2:
- *    optional all-or-none, the deployment never crashes at import).
- * 2. **Path parse** — the catch-all segments must be the manifest shape
- *    (`{sourceId}/{expiry}/{hmac}`) or a rewritten sub-request
- *    (`…/{kind}/{sealedBlob}` with `kind` `pl`/`seg`/`vtt`).
- * 3. **Signature gate** — HMAC-SHA256 over `sourceId|expiry`, constant-time
- *    compared, with expiry enforcement; failures are `401 SIGNATURE_INVALID`.
- * 4. **Cache lookup** — the signature authorizes the cached source by its
- *    serial `id`; the row must still exist, and its `headers` jsonb overrides
- *    the per-host defaults. For the manifest request the row's `src` holds the
- *    SEALED token (opaque string); for rewritten sub-requests the target comes
- *    from the path blob, sealed by this same proxy. A client-provided URL is
- *    never fetched — SSRF collapses to the DB row plus the per-host allow-list.
- *    Manifest requests first wait for an in-flight refresh of the episode and
- *    refresh it once more if the upstream refuses the stored link
- *    (`./source-row.ts`); the row id survives, so the signature stays valid.
- * 5. **Unseal + allow-list** — the sealed payload unseals to the absolute
- *    upstream URL and its host must be in the per-host map before any network
- *    call.
- * 6. **Fetch + shape** — HLS rides the keeply proxy (s1 → s2 serve-time
- *    fallback), subtitles go direct; playlists are rewritten with signed URIs
- *    inheriting this request's signature, segments/keys stream through with
- *    Range passthrough, and VTT tracks are normalized to `text/vtt`.
+ * Per request (route → service → upstream fetch): configuration gate
+ * (`STREAM_NOT_CONFIGURED` without `STREAM_SIGNING_SECRET`), path parse
+ * (`./parse-path.ts`), HMAC signature gate (constant-time, expiry enforced,
+ * `401 SIGNATURE_INVALID`), cache lookup (the signature authorizes the cached
+ * source by serial `id`; manifest requests wait for / trigger a source refresh
+ * via `./source-row.ts`), unseal + per-host allow-list before any network
+ * call, then fetch + shape (`./shape-response.ts`): HLS rides the keeply
+ * proxy, subtitles go direct, playlists are rewritten with signed URIs
+ * inheriting this request's signature, and VTT is normalized to `text/vtt`.
+ * A client-provided URL is never fetched, so SSRF collapses to the DB row
+ * plus the allow-list.
  *
  * Headers and resolved upstream URLs stay server-side: error details never
  * carry them, and no response echoes them (see `errors/index.ts`).
  */
 import { env } from '@config/env'
-import { DomainError, ValidationError } from '@shared/errors/app-error'
-import { ErrorCodes } from '@shared/errors/codes'
-import { STREAM_KINDS, STREAM_MAX_MANIFEST_BYTES } from '../../constants'
-import { SOURCE_REF_PATTERN } from '../../source-ref'
-import {
-  assertUpstreamHostAllowed,
-  isUpstreamHostAllowed,
-  mergeRowHeaders,
-} from '../../hosts'
-import { resolveSourceLanguageMetadata } from '../../languages'
-import {
-  classifyStreamKind,
-  normalizeToWebVtt,
-  rewritePlaylist,
-} from '../../playlist'
-import { resolveProviderStrategy, resolveSealedUrl } from '../../providers'
+import { streamNotConfigured, streamSourceNotFound } from '@streaming/errors'
+import { assertUpstreamHostAllowed, mergeRowHeaders } from '@streaming/hosts'
+import { classifyStreamKind } from '@streaming/playlist'
+import { resolveProviderStrategy, resolveSealedUrl } from '@streaming/providers'
 import {
   type EpisodeSourceRow,
   episodeSourceRepository,
-} from '../../repositories/episode-source'
-import {
-  mintStoryboardUrl,
-  mintStreamUrl,
-  verifyStreamSignature,
-} from '../../signing'
-import { streamNotConfigured, streamSourceNotFound } from '../../errors'
-import type {
-  EpisodePlayback,
-  EpisodePlaybackSource,
-  EpisodePlaybackSubtitle,
-  StreamPathParts,
-  StreamProxyKind,
-} from '../../types/streaming-types'
-import { getFailureCounts } from '../../cache/source-health'
-import { fetchUpstreamStream } from '../upstream-fetch'
-import { cacheControlFor } from './cache-control'
+} from '@streaming/repositories/episode-source'
+import { fetchUpstreamStream } from '@streaming/services/upstream-fetch'
+import { verifyStreamSignature } from '@streaming/signing'
+import type { EpisodePlayback } from '@streaming/types/streaming-types'
+import { verifyFullStreamSignature } from './full-variant'
 import { normalizerFor } from './helpers'
-import { readBoundedText } from './read-text'
-import {
-  isStoryboardKind,
-  shapeSpriteResponse,
-  shapeStoryboardResponse,
-} from './storyboard'
+import { invalidPath, parseStreamPath } from './parse-path'
+import { loadEpisodePlayback } from './playable-sources'
+import { shapeResponse } from './shape-response'
 import {
   loadManifestSourceRow,
   loadSubRequestSourceRow,
   serveWithSourceRefresh,
 } from './source-row'
-import { mintEpisodeSubtitles } from './subtitles'
-import { rankWithAlternatives } from './util'
+import { isStoryboardKind } from './storyboard'
+import { withUpstreamFailureRecording } from './upstream-failure'
 
-const MANIFEST_SEGMENTS = 3
-const SUB_REQUEST_SEGMENTS = 5
-const EXPIRY_PATTERN = /^\d+$/
-const HMAC_PATTERN = /^[0-9a-f]{64}$/
-const SEALED_BLOB_PATTERN = /^[A-Za-z0-9_-]+$/
-
-/** Playlist MIME types (case-insensitive match on the upstream header). */
-const PLAYLIST_MIME = /mpegurl/i
-
-const invalidPath = () =>
-  new ValidationError(ErrorCodes.VALIDATION_ERROR, 'Invalid stream path')
-
-const mimeTypeOf = (response: Response): string =>
-  response.headers.get('content-type')?.split(';')[0]?.trim() ||
-  'application/octet-stream'
-
-/**
- * Parses the catch-all path into its typed parts.
- *
- * @param path - The `[...path]` param (segment-separated)
- * @returns The typed parts; `kind`/`blob` are `null` for the manifest shape
- * @throws {ValidationError} For any shape violation — wrong depth,
- * non-numeric id/expiry, non-64-hex hmac, unknown kind, or non-base64url blob
- */
-export const parseStreamPath = (path: string): StreamPathParts => {
-  const parts = path.split('/')
-  const isManifest = parts.length === MANIFEST_SEGMENTS
-  const isSubRequest = parts.length === SUB_REQUEST_SEGMENTS
-  if (!isManifest && !isSubRequest) throw invalidPath()
-
-  const [sourceId = '', expiry = '', hmac = ''] = parts
-  if (
-    !SOURCE_REF_PATTERN.test(sourceId) ||
-    !EXPIRY_PATTERN.test(expiry) ||
-    !HMAC_PATTERN.test(hmac)
-  ) {
-    throw invalidPath()
-  }
-  if (isManifest) {
-    return { sourceId, expiry, hmac, kind: null, blob: null }
-  }
-
-  const [kindText = '', blob = ''] = parts.slice(3)
-  if (
-    !STREAM_KINDS.includes(kindText as StreamProxyKind) ||
-    !SEALED_BLOB_PATTERN.test(blob)
-  ) {
-    throw invalidPath()
-  }
-  return { sourceId, expiry, hmac, kind: kindText as StreamProxyKind, blob }
-}
-
-const readManifestText = (response: Response): Promise<string> =>
-  readBoundedText(response, STREAM_MAX_MANIFEST_BYTES)
-
-/**
- * Shapes the upstream response for the player.
- *
- * @remarks Playlists are read (budgeted), rewritten with signed URIs
- * inheriting the manifest's signature, and served with a short public TTL (the
- * URLs are identical for every viewer inside one expiry window). Subtitle tracks are normalized to `text/vtt` — upstream serves the
- * WEBVTT payload as `.jpeg`. Everything else streams through with the Range
- * metadata mirrored from upstream (`206`, `Content-Range`, `Content-Length`).
- *
- * @remarks Cache policy: only a full upstream `200` is publicly cacheable
- * (segments, keys, mp4 and subtitle tracks are immutable; playlists get a
- * short TTL). A `206` is never marked public: the edge fetches the full object
- * from origin and serves ranges itself, so a public partial could be cached
- * as if it were the whole file. Anything else is `no-store`.
- */
-const shapeResponse = async (
-  response: Response,
-  kind: StreamProxyKind,
-  upstreamUrl: string,
-  parts: StreamPathParts,
-  normalize?: (text: string) => Promise<string>
-): Promise<Response> => {
-  if (kind === 'sb') {
-    return shapeStoryboardResponse(response, upstreamUrl, parts)
-  }
-  if (kind === 'sp') return shapeSpriteResponse(response)
-  const mimeType = mimeTypeOf(response)
-
-  if (PLAYLIST_MIME.test(mimeType)) {
-    const raw = await readManifestText(response)
-    const text = normalize ? await normalize(raw) : raw
-    const rewritten = rewritePlaylist(text, upstreamUrl, {
-      sourceId: parts.sourceId,
-      expiry: parts.expiry,
-      hmac: parts.hmac,
-    })
-    return new Response(rewritten, {
-      status: response.status,
-      headers: {
-        'Content-Type': 'application/vnd.apple.mpegurl',
-        'Cache-Control': cacheControlFor(response.status, 'playlist'),
-      },
-    })
-  }
-
-  if (kind === 'vtt') {
-    const text = await readManifestText(response)
-    const vtt = normalizeToWebVtt(text)
-    return new Response(vtt, {
-      status: response.status,
-      headers: {
-        'Content-Type': 'text/vtt; charset=utf-8',
-        'Cache-Control': cacheControlFor(response.status, 'media'),
-      },
-    })
-  }
-
-  const contentRange = response.headers.get('content-range')
-  const contentLength = response.headers.get('content-length')
-  return new Response(response.body, {
-    status: response.status,
-    headers: {
-      'Content-Type': mimeType,
-      'Accept-Ranges': 'bytes',
-      'X-Content-Type-Options': 'nosniff',
-      'Content-Disposition': 'inline',
-      'Cache-Control': cacheControlFor(response.status, 'media'),
-      ...(contentRange ? { 'Content-Range': contentRange } : {}),
-      ...(contentLength ? { 'Content-Length': contentLength } : {}),
-    },
-  })
-}
-
-const isPlayableSource = (row: { provider: string; src?: string }): boolean => {
-  if (row.src === undefined) return true
-  try {
-    const resolvedUrl = resolveProviderStrategy(
-      row.provider,
-      row.src
-    ).resolveSourceUrl(row.src)
-    return isUpstreamHostAllowed(new URL(resolvedUrl).hostname)
-  } catch {
-    return false
-  }
-}
-
-/** Signed storyboard path for a source; nothing when it has none or its host is unsafe. */
-const storyboardOf = (row: {
-  id: string
-  thumbnailsUrl?: string
-}): { thumbnailsUrl?: string } => {
-  if (!row.thumbnailsUrl) return {}
-  try {
-    const target = new URL(row.thumbnailsUrl)
-    if (target.protocol !== 'https:') return {}
-    if (!isUpstreamHostAllowed(target.hostname)) return {}
-    return { thumbnailsUrl: mintStoryboardUrl(row.id, row.thumbnailsUrl) }
-  } catch (error) {
-    if (
-      error instanceof DomainError &&
-      error.code === ErrorCodes.STREAM_NOT_CONFIGURED
-    ) {
-      throw error
-    }
-    return {}
-  }
-}
-
-const collectPlayableSources = async (
-  episodeId: number,
-  sourceRows: Awaited<
-    ReturnType<typeof episodeSourceRepository.getEpisodeSourcesByEpisodeId>
-  >,
-  hasExternalSubtitles: boolean
-): Promise<{
-  sub: EpisodePlaybackSource[]
-  dub: EpisodePlaybackSource[]
-  primarySourceId: string | undefined
-}> => {
-  const sub: EpisodePlaybackSource[] = []
-  const dub: EpisodePlaybackSource[] = []
-  let primarySourceId: string | undefined
-
-  for (const row of sourceRows) {
-    if (row.audio !== 'sub' && row.audio !== 'dub') continue
-    if (!isPlayableSource(row)) continue
-    const languageMeta = resolveSourceLanguageMetadata(
-      row.provider,
-      row.audio,
-      hasExternalSubtitles,
-      row
-    )
-    const source: EpisodePlaybackSource = {
-      id: row.id,
-      provider: row.provider,
-      serverName: row.serverName,
-      format: row.format,
-      quality: row.quality,
-      priority: row.priority,
-      url: mintStreamUrl(row.id),
-      ...languageMeta,
-      ...storyboardOf(row),
-    }
-    primarySourceId ??= row.id
-    if (row.audio === 'sub') {
-      sub.push(source)
-    } else {
-      dub.push(source)
-    }
-  }
-
-  // Fail-open: counts are empty when the failure store is down.
-  const failureCounts = await getFailureCounts(
-    episodeId,
-    [...sub, ...dub].map(({ id }) => id)
-  )
-  return {
-    sub: rankWithAlternatives(sub, failureCounts),
-    dub: rankWithAlternatives(dub, failureCounts),
-    primarySourceId,
-  }
-}
+export { parseStreamPath }
 
 /**
  * Public streaming operations consumed by the API route.
@@ -323,9 +65,14 @@ export const streamingService = {
     if (!env.STREAM_SIGNING_SECRET) throw streamNotConfigured()
 
     const parts = parseStreamPath(path)
-    verifyStreamSignature(parts.sourceId, parts.expiry, parts.hmac)
+    if (parts.variant === 'full') {
+      verifyFullStreamSignature(parts.sourceId, parts.expiry, parts.hmac)
+    } else {
+      verifyStreamSignature(parts.sourceId, parts.expiry, parts.hmac)
+    }
 
     const { sourceId } = parts
+    const isFull = parts.variant === 'full'
     const row = parts.blob
       ? await loadSubRequestSourceRow(sourceId)
       : await loadManifestSourceRow(sourceId)
@@ -341,12 +88,16 @@ export const streamingService = {
         source.headers
       )
       const kind = parts.kind ?? classifyStreamKind(upstreamUrl)
+      // The `full` variant only exists for progressive bytes.
+      if (isFull && kind !== 'seg') throw invalidPath()
 
       const response = await fetchUpstreamStream({
         url: upstreamUrl,
         kind,
         headers,
-        range: request.headers.get('range') ?? undefined,
+        // The `full` variant always asks for the whole object: the client's
+        // Range is the edge's business, never the origin's.
+        range: isFull ? undefined : (request.headers.get('range') ?? undefined),
         ...(strategy.usesKeeplyProxy && !isStoryboardKind(kind)
           ? {}
           : { direct: true }),
@@ -355,7 +106,10 @@ export const streamingService = {
       return shapeResponse(response, kind, upstreamUrl, parts, normalize)
     }
 
-    return parts.blob ? serve(row) : serveWithSourceRefresh(row, serve)
+    if (!parts.blob) return serveWithSourceRefresh(row, serve)
+    // Subtitle hosts fail on their own (dead track links): not the source's fault.
+    if (parts.kind === 'vtt') return serve(row)
+    return withUpstreamFailureRecording(row, request.signal, serve)
   },
 
   /**
@@ -375,35 +129,7 @@ export const streamingService = {
    * @throws {InfraError} `DB_ERROR` when the database query fails
    */
   async getEpisodePlayback(episodeId: number): Promise<EpisodePlayback> {
-    const empty: EpisodePlayback = { sub: [], dub: [], subtitles: [] }
-    if (!env.STREAM_SIGNING_SECRET) return empty
-
-    const [sourceRows, subtitleRows] = await Promise.all([
-      episodeSourceRepository.getEpisodeSourcesByEpisodeId(episodeId),
-      episodeSourceRepository.getEpisodeSubtitlesByEpisodeId(episodeId),
-    ])
-
-    try {
-      const { sub, dub, primarySourceId } = await collectPlayableSources(
-        episodeId,
-        sourceRows,
-        subtitleRows.length > 0
-      )
-      const subtitles = mintEpisodeSubtitles(
-        [...sub, ...dub],
-        primarySourceId,
-        subtitleRows
-      )
-      return { sub, dub, subtitles }
-    } catch (error) {
-      if (
-        error instanceof DomainError &&
-        error.code === ErrorCodes.STREAM_NOT_CONFIGURED
-      ) {
-        return empty
-      }
-      throw error
-    }
+    return loadEpisodePlayback(episodeId)
   },
 
   /**

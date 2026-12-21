@@ -13,32 +13,42 @@
  * work that matched, so a generic name ("Butler", "Old man") is not lifted
  * by some other famous show.
  */
-import {
-  alias,
-  safeAnimeSql,
-  safeMangaSql,
-} from '@people/repositories/shared/sql'
-import { containsLike, escapeLike } from '@shared/utils/string'
+import { alias, safeAnimeSql, safeMangaSql } from '@people/repositories/shared'
+import { foldedEqualsSql, searchContainsSql } from '@lib/db/text-rank'
+import { escapeLike } from '@shared/utils/string'
 import { sql, type SQL } from 'drizzle-orm'
 
 /** A predicate over a work alias: `a` (anime) or `m` (manga). */
 export type WorkPredicate = (table: 'a' | 'm') => SQL
 
-const titleLike = (table: 'a' | 'm', pattern: string) =>
-  sql`(${sql.raw(table)}.title ILIKE ${pattern}
-    OR ${sql.raw(table)}.title_english ILIKE ${pattern})`
+/** Main and English title columns of the work alias `table`. */
+const titlesOf = (table: 'a' | 'm') => [
+  sql.raw(`${table}.title`),
+  sql.raw(`${table}.title_english`),
+]
 
-/** Main or English title contains the query. */
+/** Main or English title contains the query (folded on both sides). */
 export const titleContains =
   (query: string): WorkPredicate =>
-  (table) =>
-    titleLike(table, containsLike(query.trim()))
+  (table) => {
+    const [title, english] = titlesOf(table)
+    return sql`(${searchContainsSql(title, query)}
+      OR ${searchContainsSql(english, query)})`
+  }
 
-/** Main or English title *is* the query (case-insensitive). */
+/**
+ * Main or English title *is* the query once both are folded (accents, case,
+ * punctuation); a query that folds to nothing compares case-insensitively.
+ */
 export const titleIs =
   (query: string): WorkPredicate =>
-  (table) =>
-    titleLike(table, escapeLike(query.trim()))
+  (table) => {
+    const [title, english] = titlesOf(table)
+    const raw = escapeLike(query.trim())
+    const equals = (column: SQL) =>
+      foldedEqualsSql(column, query) ?? sql`${column} ILIKE ${raw}`
+    return sql`(${equals(title)} OR ${equals(english)})`
+  }
 
 /** Any work: used to score a name hit by its best-known work. */
 export const anyWork: WorkPredicate = () => sql`TRUE`

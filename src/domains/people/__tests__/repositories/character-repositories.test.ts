@@ -1,23 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { execute, select } from '@/test-utils/select-execute-db-env'
 import { InfraError } from '@shared/errors/app-error'
 import {
   chainResolving,
   throwOnQuery,
 } from '@shared/__tests__/helpers/drizzle-mock'
 
-vi.mock('@config/env', () => ({
-  env: {
-    NODE_ENV: 'test',
-    LOG_LEVEL: 'silent',
-    DATABASE_URL: 'postgres://test:test@localhost:5432/test',
-  },
-}))
-
-const { select, execute } = vi.hoisted(() => ({
-  select: vi.fn(),
-  execute: vi.fn(),
-}))
-vi.mock('@db/client', () => ({ db: { select, execute } }))
+await vi.hoisted(() => import('@/test-utils/select-execute-db-env'))
 
 const { characterSearchRepository } = await import(
   '@people/repositories/character-search'
@@ -68,6 +57,10 @@ describe('characterAppearancesRepository', () => {
     })
     const { sql, params } = lastSql()
     expect(sql).toContain('DISTINCT ON (medium, "malId")')
+    expect(sql).toContain('a.title_english AS "titleEnglish"')
+    expect(sql).toContain('a.title_japanese AS "titleJapanese"')
+    expect(sql).toContain('m.title_english')
+    expect(sql).toContain('m.title_japanese')
     expect(sql).toContain('NOT a.is_adult')
     expect(sql).toContain('NOT m.is_adult')
     expect(params).toEqual(expect.arrayContaining([7, 10, 20]))

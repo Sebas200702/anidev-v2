@@ -20,14 +20,14 @@ const {
   setEpisodePlayback: vi.fn(),
   getCachedEpisodePlayback: vi.fn(),
 }))
-vi.mock('../../cache/episode-playback', () => ({
+vi.mock('@streaming/cache/episode-playback', () => ({
   setEpisodePlayback,
   getCachedEpisodePlayback,
 }))
-vi.mock('../../services/provider-client', () => ({
+vi.mock('@streaming/services/provider-client', () => ({
   providerClient: { requestEpisodeResolve },
 }))
-vi.mock('../../cache/source-refresh-state', () => ({
+vi.mock('@streaming/cache/source-refresh-state', () => ({
   markPlaybackPending,
   clearPlaybackPending,
   claimRefreshCooldown,
@@ -35,7 +35,7 @@ vi.mock('../../cache/source-refresh-state', () => ({
 }))
 
 const { sourceRefresher, resetSourceRefresher, isPlaybackPending } =
-  await import('../../services/source-refresh')
+  await import('@streaming/services/source-refresh')
 
 const target = { malId: 5114, episodeNumber: 7, episodeId: 42 }
 
@@ -205,6 +205,43 @@ describe('sourceRefresher.refreshInBackground', () => {
 
     await sourceRefresher.refresh(target)
     expect(claimRefreshCooldown).not.toHaveBeenCalled()
+  })
+})
+
+describe('sourceRefresher.startInBackground', () => {
+  it('returns true without waiting for the resolve when the cooldown is claimed', async () => {
+    const pending = deferred()
+    requestEpisodeResolve.mockReturnValue(pending.promise)
+
+    await expect(sourceRefresher.startInBackground(target)).resolves.toBe(true)
+    expect(claimRefreshCooldown).toHaveBeenCalledWith(42)
+    expect(requestEpisodeResolve).toHaveBeenCalledTimes(1)
+    pending.resolve(done(true))
+  })
+
+  it('returns false and starts nothing while the cooldown blocks', async () => {
+    claimRefreshCooldown.mockResolvedValue(false)
+
+    await expect(sourceRefresher.startInBackground(target)).resolves.toBe(false)
+    expect(requestEpisodeResolve).not.toHaveBeenCalled()
+  })
+
+  it('joins an in-flight refresh without touching the cooldown', async () => {
+    const pending = deferred()
+    requestEpisodeResolve.mockReturnValue(pending.promise)
+    const lazy = sourceRefresher.refresh(target)
+
+    await expect(sourceRefresher.startInBackground(target)).resolves.toBe(true)
+    expect(claimRefreshCooldown).not.toHaveBeenCalled()
+    expect(requestEpisodeResolve).toHaveBeenCalledTimes(1)
+    pending.resolve(done(true))
+    await lazy
+  })
+
+  it('swallows a failing resolve', async () => {
+    requestEpisodeResolve.mockRejectedValue(new Error('down'))
+
+    await expect(sourceRefresher.startInBackground(target)).resolves.toBe(true)
   })
 })
 

@@ -1,0 +1,54 @@
+---
+/**
+ * ProseTable — a data table that scrolls inside its own box, with an optional
+ * icon tile leading each row.
+ *
+ * @module shared/components/prose/prose-table
+ * @remarks Presentational, zero JS. Used by {@link Prose}.
+ */
+import { Icon, type IconComponent } from '@components/icon'
+import InlineText from './inline-text.astro'
+
+interface Props {
+  caption: string
+  head: readonly string[]
+  rows: readonly (readonly string[])[]
+  /** One icon per row, drawn before the first cell. */
+  icons?: readonly IconComponent[]
+}
+
+const { caption, head, rows, icons } = Astro.props as Props
+---
+
+<div class="border-border rounded-editorial overflow-x-auto border" role="region" aria-label={caption} tabindex="0">
+  <table class="w-full min-w-md border-collapse text-left text-sm">
+    <caption class="sr-only">{caption}</caption>
+    <thead>
+      <tr class="border-border bg-surface-raised border-b">
+        {head.map((cell) => <th scope="col" class="plate-label px-4 py-2.5 font-normal">{cell}</th>)}
+      </tr>
+    </thead>
+    <tbody>
+      {
+        rows.map((row, index) => (
+          <tr class="border-border border-b last:border-b-0">
+            {row.map((cell, column) => (
+              <td class="text-on-surface-muted px-4 py-3 align-top">
+                {column === 0 && icons?.[index] ? (
+                  <span class="flex items-start gap-3">
+                    <span aria-hidden="true" class="border-editorial-accent/50 bg-editorial-accent/15 text-brand-300 rounded-editorial grid size-8 shrink-0 place-items-center border">
+                      <Icon icon={icons[index]} class="size-4.5" />
+                    </span>
+                    <span class="pt-1"><InlineText text={cell} /></span>
+                  </span>
+                ) : (
+                  <InlineText text={cell} />
+                )}
+              </td>
+            ))}
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+</div>

@@ -11,7 +11,7 @@
  */
 
 /** Supported output formats for optimized images. */
-export type ImageFormat = 'webp' | 'avif'
+export type ImageFormat = 'webp'
 
 /**
  * Known upstream image providers; reserved for future per-source tuning.
@@ -38,4 +38,6 @@ export interface OptimizeOptions {
   format?: ImageFormat
   /** Upstream provider hint for future optimization profiles. */
   source?: ImageSource
+  /** Surface a title logo is drawn on; unset for the dark one. */
+  surface?: 'light'
 }

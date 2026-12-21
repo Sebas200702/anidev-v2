@@ -15,19 +15,21 @@ const { getEpisodeSourceById, getByEpisodeId, refresher } = vi.hoisted(() => ({
     wasRefreshedRecently: vi.fn(),
   },
 }))
-vi.mock('../../repositories/episode-source', () => ({
+vi.mock('@streaming/repositories/episode-source', () => ({
   episodeSourceRepository: { getEpisodeSourceById },
 }))
-vi.mock('../../repositories/episode-coordinates', () => ({
+vi.mock('@streaming/repositories/episode-coordinates', () => ({
   episodeCoordinatesRepository: { getByEpisodeId },
 }))
-vi.mock('../../services/source-refresh', () => ({ sourceRefresher: refresher }))
+vi.mock('@streaming/services/source-refresh', () => ({
+  sourceRefresher: refresher,
+}))
 vi.mock('@config/env', () => ({
   env: { NODE_ENV: 'test', LOG_LEVEL: 'silent' },
 }))
 
 const { loadManifestSourceRow, loadSubRequestSourceRow } = await import(
-  '../../services/streaming/source-row'
+  '@streaming/services/streaming/source-row'
 )
 
 const REF = '9.sun.sub'

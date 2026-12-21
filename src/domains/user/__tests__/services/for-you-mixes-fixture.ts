@@ -12,7 +12,7 @@
  * (playable, anime C); artist W on 711-714 (playable, no anime). No genres, so
  * only artist, anime and play signals shape the mixes.
  */
-import type { Pool } from 'pg'
+import type { Pool, PoolClient } from 'pg'
 
 export const FIXTURE_LOCK = 999_027
 const n = (offset: number) => 999_028_000 + offset
@@ -126,4 +126,51 @@ export const playHistory = async (pool: Pool, userId: string) => {
   for (const id of range(607, 611)) await addPlays(pool, userId, id, 40, 3)
   await addPlays(pool, userId, Z_TRACKS[0] as number, 10, 1)
   await addPlays(pool, userId, W_TRACKS[0] as number, 10, 1)
+}
+
+/** Inserts a throwaway user row the fixture cleanup later removes. */
+export const insertTestUser = async (pool: Pool, id: string) => {
+  await pool.query(`INSERT INTO "user" (id, name, email) VALUES ($1,$1,$2)`, [
+    id,
+    `${id}@example.test`,
+  ])
+}
+
+export type ForYouFixtureContext = {
+  pool: Pool
+  lock: PoolClient
+  artists: FixtureArtists
+  forYouService: typeof import('@user/services/for-you')['forYouService']
+}
+
+/** Connects, takes the shared advisory lock and seeds the catalog fixture. */
+export const openForYouFixture = async (
+  maxConnections?: number
+): Promise<ForYouFixtureContext> => {
+  await import('dotenv/config')
+  const { Pool } = await import('pg')
+  const pool = new Pool({
+    connectionString: process.env.DATABASE_URL,
+    ...(maxConnections ? { max: maxConnections } : {}),
+  })
+  const lock = await pool.connect()
+  await lock.query('SELECT pg_advisory_lock($1)', [FIXTURE_LOCK])
+  const { forYouService } = await import('@user/services/for-you')
+  const artists = await seedFixture(pool)
+  return { pool, lock, artists, forYouService }
+}
+
+/** Removes the seeded rows, releases the advisory lock and closes the pool. */
+export const closeForYouFixture = async (
+  {
+    pool,
+    lock,
+    artists,
+  }: { pool: Pool; lock?: PoolClient; artists?: FixtureArtists },
+  users: string[]
+) => {
+  await cleanupFixture(pool, artists, users)
+  await lock?.query('SELECT pg_advisory_unlock($1)', [FIXTURE_LOCK])
+  lock?.release()
+  await pool.end()
 }

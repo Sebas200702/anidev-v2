@@ -21,6 +21,8 @@ export const INVALID_SEARCH_PATH: SearchParseResult = { ok: false }
 /** Number-valued keys, the state field each one fills and its parser. */
 export const SEARCH_NUMBER_KEYS = {
   year: ['year', parseYear],
+  from: ['yearFrom', parseYear],
+  to: ['yearTo', parseYear],
   decade: ['decade', parseDecade],
   score: ['scoreMin', parseScore],
   min: ['min', parseMinCount],

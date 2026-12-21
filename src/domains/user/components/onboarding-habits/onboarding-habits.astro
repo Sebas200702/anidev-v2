@@ -1,0 +1,53 @@
+---
+/**
+ * OnboardingHabits — fourth onboarding step: how often, how much and what the
+ * user watches, beside their profile.
+ *
+ * @module domains/user/components/onboarding-habits
+ */
+import { ChoiceOption } from '@components/choice-option'
+import { OnboardingStep } from '@user/components/onboarding-step'
+import type { OnboardingStepLinks } from '@user/utils/onboarding-steps'
+import { HABIT_QUESTIONS } from './constants'
+import ProfileCard from './profile-card.astro'
+import type { OnboardingHabitsProps } from './types'
+
+interface Props extends OnboardingHabitsProps {
+  userId: string
+  links: OnboardingStepLinks
+}
+
+const { userId, links, habits, profile } = Astro.props
+---
+
+<OnboardingStep
+  title="Your watching habits"
+  description="You can change any of this later."
+  userId={userId}
+  links={links}
+  isEmpty={!Object.values(habits).some(Boolean)}
+  isPanelWide
+>
+  <div data-habits>
+    {
+      HABIT_QUESTIONS.map(({ name, label, options }) => (
+        <fieldset class="mt-5.5 min-w-0">
+          <legend class="font-label mb-2.5 text-13 font-semibold">{label}</legend>
+          <div class="grid grid-cols-3 gap-2.5">
+            {options.map((option) => (
+              <ChoiceOption name={name} {...option} isChecked={habits[name] === option.value} />
+            ))}
+          </div>
+        </fieldset>
+      ))
+    }
+  </div>
+  <ProfileCard slot="panel" habits={habits} profile={profile} />
+</OnboardingStep>
+
+<script>
+  import { mountOnPage } from '@utils/mount-on-page'
+  import { initOnboardingHabits } from './script'
+
+  mountOnPage('[data-onboarding-step]', initOnboardingHabits)
+</script>

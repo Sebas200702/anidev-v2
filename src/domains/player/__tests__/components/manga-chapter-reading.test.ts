@@ -36,7 +36,7 @@ const stubStorage = (entries: Record<string, string>) => {
 }
 
 const progressKey = (malId: number, chapterId: number) =>
-  `${PROGRESS_KEY_PREFIX}mangadex:${malId}:${chapterId}`
+  `${PROGRESS_KEY_PREFIX}guest:mangadex:${malId}:${chapterId}`
 
 const mount = (
   index: unknown = [

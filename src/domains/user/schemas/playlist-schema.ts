@@ -26,7 +26,12 @@ export const playlistName = z
   .trim()
   .min(PLAYLIST_NAME_MIN_LENGTH)
   .max(PLAYLIST_NAME_MAX_LENGTH)
-const nameBody = z.object({ name: playlistName }).strict()
+const nameBody = z
+  .object({
+    name: playlistName,
+    visibility: z.enum(PLAYLIST_VISIBILITIES).optional(),
+  })
+  .strict()
 
 export const listPlaylistsRequestSchema = z.object({
   params: emptyObject,

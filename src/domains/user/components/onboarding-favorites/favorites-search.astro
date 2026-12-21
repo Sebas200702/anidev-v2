@@ -1,0 +1,70 @@
+---
+/**
+ * FavoritesSearch — catalog tabs with their counters and the search field.
+ *
+ * @module domains/user/components/onboarding-favorites/favorites-search
+ */
+import { Icon } from '@components/icon'
+import { IconSearch, IconX } from '@components/icon/icons'
+import type { FavoriteType } from '@user/mappers/favorite-item'
+import { FAVORITE_TABS } from './constants'
+
+interface Props {
+  initialType: FavoriteType
+  /** Picked items of each tab. */
+  counts: Record<FavoriteType, number>
+}
+
+const { initialType, counts } = Astro.props
+const searchLabel = FAVORITE_TABS.find(({ type }) => type === initialType)?.search
+---
+
+<div
+  class="bg-surface sticky top-0 z-2 -mx-1.5 mb-4 px-1.5 py-3.5 lg:mb-6"
+>
+  <div role="group" aria-label="What to show" class="border-border mb-4 flex gap-7 border-b">
+    {
+      FAVORITE_TABS.map(({ type, label, search }) => (
+        <button
+          type="button"
+          data-favorite-tab={type}
+          data-search-label={search}
+          aria-pressed={type === initialType ? 'true' : 'false'}
+          class="font-heading text-on-surface-muted hover:text-on-surface aria-pressed:border-brand-500 aria-pressed:text-on-surface focus-visible:outline-focus -mb-px inline-flex min-h-12 cursor-pointer items-center gap-2 border-b-3 border-transparent text-xl leading-none font-bold tracking-tight transition-colors focus-visible:outline-2"
+        >
+          {label}
+          <span
+            data-tab-count
+            hidden={counts[type] === 0}
+            class="font-label bg-surface-raised text-editorial-ink min-w-5.5 rounded-full px-1.5 py-1 text-center text-xs leading-none font-semibold tracking-normal [[hidden]]:hidden"
+          >
+            {counts[type]}
+          </span>
+        </button>
+      ))
+    }
+  </div>
+  <div
+    class="rounded-editorial bg-surface-raised border-border-strong focus-within:border-brand-700! focus-within:shadow-hard flex h-12 items-center border-2 transition-[border-color,box-shadow] hover:border-neutral-500"
+  >
+    <Icon icon={IconSearch} aria-hidden="true" class="text-on-surface-muted ml-3.5 size-5 shrink-0" />
+    <input
+      type="search"
+      data-favorite-search
+      aria-label={searchLabel}
+      placeholder={searchLabel}
+      autocomplete="off"
+      maxlength="100"
+      class="font-label placeholder:text-on-surface-subtle h-full min-w-0 flex-1 bg-transparent px-3 text-base focus-visible:outline-none [&::-webkit-search-cancel-button]:hidden"
+    />
+    <button
+      type="button"
+      data-search-clear
+      hidden
+      aria-label="Clear search"
+      class="text-on-surface-muted hover:text-on-surface focus-visible:outline-focus grid size-11 shrink-0 cursor-pointer place-items-center focus-visible:outline-2 [[hidden]]:hidden"
+    >
+      <Icon icon={IconX} aria-hidden="true" class="size-5" />
+    </button>
+  </div>
+</div>

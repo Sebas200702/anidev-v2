@@ -16,90 +16,34 @@
  * @see {@link mapAnimeToFullDetails}
  */
 import type { AnimeFullDetails } from '@anime/types'
-import { cacheDel, cacheGet, cacheSet } from '@lib/cache'
+import { cacheDel, cacheGet, cacheSet } from '@lib/cache/cache-primitives'
+import { defineCache } from '@lib/cache/define-cache'
 import { CacheKeyPrefix, CacheTtl } from '@lib/cache/config'
-import { CACHE_VERSIONS } from '@lib/cache/versions'
+
+const fullDetailsCache = defineCache<AnimeFullDetails>({
+  prefix: CacheKeyPrefix.AnimeFull,
+  version: 'animeFull',
+  ttl: CacheTtl.Medium,
+})
+
+const degradedKey = (malId: number) => `${fullDetailsCache.key(malId)}:degraded`
 
 /**
- * Read-through cache for {@link AnimeFullDetails} keyed by MAL ID.
+ * Cache of {@link AnimeFullDetails} plus a `:degraded` marker for payloads assembled while the
+ * music source was stale, so cache hits keep reporting `isStale` until a fresh recompute.
  */
 export const animeFullCache = {
-  /**
-   * Builds the Redis cache key for a full anime detail entry.
-   *
-   * @param malId - MyAnimeList identifier
-   * @returns `anime:full:v6:{malId}`
-   *
-   * @remarks
-   * `v2` added the coverage fields (aired, duration, source, rank, producer
-   * `malId`); `v3` the theme artists, store links, audio and cover URLs; `v4` the YouTube
-   * trailer; `v5` the trailer YouTube id (`trailerYoutubeId`) next to it; `v6` the
-   * canonical slug urls of the relations.
-   * Bumping it keeps payloads of an older shape from being served.
-   */
-  key(malId: number) {
-    return `${CacheKeyPrefix.AnimeFull}:v${CACHE_VERSIONS.animeFull}:${malId}`
-  },
+  ...fullDetailsCache,
+  degradedKey,
 
-  /**
-   * Retrieves cached full anime details.
-   *
-   * @param malId - MyAnimeList identifier
-   * @returns {@link AnimeFullDetails} on hit, `null` on miss
-   */
-  async get(malId: number): Promise<AnimeFullDetails | null> {
-    return cacheGet<AnimeFullDetails>(this.key(malId))
-  },
+  /** Flags the cached payload as built from degraded sources. */
+  markDegraded: (malId: number): Promise<void> =>
+    cacheSet(degradedKey(malId), '1', { ttlSeconds: CacheTtl.Medium }),
 
-  /**
-   * Stores full anime details in Redis.
-   *
-   * @param malId - MyAnimeList identifier
-   * @param value - Serialized full payload from {@link mapAnimeToFullDetails}
-   */
-  async set(malId: number, value: AnimeFullDetails): Promise<void> {
-    return cacheSet(this.key(malId), value, {
-      ttlSeconds: CacheTtl.Medium,
-    })
-  },
+  /** Clears the degraded flag after a clean recompute. */
+  clearDegraded: (malId: number): Promise<void> => cacheDel(degradedKey(malId)),
 
-  /**
-   * Builds the degraded-provenance marker key for a full entry.
-   *
-   * @param malId - MyAnimeList identifier
-   * @returns `anime:full:{malId}:degraded`
-   */
-  degradedKey(malId: number) {
-    return `${this.key(malId)}:degraded`
-  },
-
-  /**
-   * Marks a cached payload as assembled from degraded sub-reads.
-   *
-   * @param malId - MyAnimeList identifier
-   */
-  async markDegraded(malId: number): Promise<void> {
-    return cacheSet(this.degradedKey(malId), '1', {
-      ttlSeconds: CacheTtl.Medium,
-    })
-  },
-
-  /**
-   * Clears the degraded marker after a fresh recompute.
-   *
-   * @param malId - MyAnimeList identifier
-   */
-  async clearDegraded(malId: number): Promise<void> {
-    return cacheDel(this.degradedKey(malId))
-  },
-
-  /**
-   * Whether the cached payload was assembled from degraded sub-reads.
-   *
-   * @param malId - MyAnimeList identifier
-   * @returns `true` when the marker exists; fail-open `false`
-   */
-  async isDegraded(malId: number): Promise<boolean> {
-    return (await cacheGet<string>(this.degradedKey(malId))) !== null
-  },
+  /** Whether the cached payload was built from degraded sources. */
+  isDegraded: async (malId: number): Promise<boolean> =>
+    (await cacheGet<string>(degradedKey(malId))) !== null,
 }

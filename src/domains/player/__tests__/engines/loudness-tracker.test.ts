@@ -6,14 +6,7 @@
 import { createLoudnessTracker } from '@player/engines/audio/loudness-tracker'
 import { MIN_MEASURED_SAMPLES } from '@player/utils/loudness'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-
-const createStorage = () => {
-  const map = new Map<string, string>()
-  return {
-    getItem: (key: string) => map.get(key) ?? null,
-    setItem: (key: string, value: string) => void map.set(key, value),
-  }
-}
+import { createStorage } from '@player/__tests__/helpers/storage'
 
 const BLOCK = 2048
 const READS = Math.ceil(MIN_MEASURED_SAMPLES / BLOCK)

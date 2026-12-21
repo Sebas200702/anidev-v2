@@ -3,7 +3,13 @@
  *
  * @module domains/search/components/search-song-card/helpers
  */
-import { WAVEFORM_LEVELS } from './constants'
+import {
+  WAVEFORM_BAR_PITCH,
+  WAVEFORM_BAR_WIDTH,
+  WAVEFORM_HEIGHT_PX,
+  WAVEFORM_LANE_HEIGHT,
+  WAVEFORM_LEVELS,
+} from './constants'
 
 const hashSeed = (seed: string): number => {
   let hash = 2166136261
@@ -30,4 +36,27 @@ export const getWaveformLevels = (seed: string, count: number): number[] => {
     const level = Math.floor((noise * 0.55 + swell * 0.45) * WAVEFORM_LEVELS)
     return Math.min(WAVEFORM_LEVELS - 1, level)
   })
+}
+
+/**
+ * The waveform as one SVG path: a rectangle per bar, vertically centred in
+ * the lane, taller bars for higher levels.
+ */
+export const getWaveformPath = (
+  seed: string,
+  count: number
+): { path: string; width: number; height: number } => {
+  const path = getWaveformLevels(seed, count)
+    .map((level, index) => {
+      const bar = WAVEFORM_HEIGHT_PX[level] ?? WAVEFORM_HEIGHT_PX[0]
+      const y = (WAVEFORM_LANE_HEIGHT - bar) / 2
+      return `M${index * WAVEFORM_BAR_PITCH} ${y}h${WAVEFORM_BAR_WIDTH}v${bar}h-${WAVEFORM_BAR_WIDTH}z`
+    })
+    .join('')
+  return {
+    path,
+    width:
+      count * WAVEFORM_BAR_PITCH - (WAVEFORM_BAR_PITCH - WAVEFORM_BAR_WIDTH),
+    height: WAVEFORM_LANE_HEIGHT,
+  }
 }

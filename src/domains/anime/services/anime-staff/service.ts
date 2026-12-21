@@ -6,15 +6,13 @@
 import type { AnimeStaff } from '@anime/types'
 import { animeStaffCache } from '@anime/cache/anime-staff'
 import { staffRepository } from '@anime/repositories/staff'
-import { cacheGet, cacheSet, withStaleCache } from '@lib/cache'
-import { CacheTtl } from '@lib/cache/config'
 import type { StaleResult } from '@lib/cache/cache-store-types'
 import { mapAnimeStaff } from '@anime/mappers/anime-staff'
 import { animeStaffRepository } from '@anime/repositories/anime-staff'
 import {
   assertAnimeExists,
   type AnimeKnownOptions,
-} from '../anime-episodes/helpers'
+} from '@anime/utils/anime-known'
 
 /**
  * Coordinates repository access, mapping, and caching for anime staff lists.
@@ -49,27 +47,18 @@ export const animeStaffService = {
     malId: number,
     options?: AnimeKnownOptions
   ): Promise<StaleResult<AnimeStaff[]>> {
-    return withStaleCache({
-      key: animeStaffCache.key(malId),
-      staleKey: `${animeStaffCache.key(malId)}:stale`,
-      getCache: () => animeStaffCache.get(malId),
-      getStaleCache: (key) => cacheGet<AnimeStaff[]>(key),
-      setCache: (_, value) => animeStaffCache.set(malId, value),
-      setStaleCache: (key, value) =>
-        cacheSet(key, value, { ttlSeconds: CacheTtl.Stale }),
-      compute: async () => {
-        if (!options?.animeKnown) await assertAnimeExists(malId)
+    return animeStaffCache.wrapStale(malId, async () => {
+      if (!options?.animeKnown) await assertAnimeExists(malId)
 
-        const staffRefs =
-          await animeStaffRepository.getAnimeStaffByAnimeMalId(malId)
+      const staffRefs =
+        await animeStaffRepository.getAnimeStaffByAnimeMalId(malId)
 
-        const staffIds = staffRefs.map((ref) => ref.staffId)
-        const staff = await staffRepository.getManyByMalIds(staffIds)
-        return mapAnimeStaff({
-          staff,
-          animeStaff: staffRefs,
-        })
-      },
+      const staffIds = staffRefs.map((ref) => ref.staffId)
+      const staff = await staffRepository.getManyByMalIds(staffIds)
+      return mapAnimeStaff({
+        staff,
+        animeStaff: staffRefs,
+      })
     })
   },
 }

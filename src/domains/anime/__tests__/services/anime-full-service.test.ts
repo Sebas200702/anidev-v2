@@ -3,7 +3,7 @@
  *
  * @module domains/anime/__tests__/services/anime-full-service
  * @remarks
- * Exercises the compute pipeline in isolation ({@link withStaleCache} mocked to run `compute`).
+ * Exercises the compute pipeline in isolation (the cache wrapper mocked to run `compute`).
  * Covers the not-found path, parallel fan-out into the full mapper, and propagation of the music
  * stale flag into the result. Follows the repo TDD/unit-test layout.
  */
@@ -13,32 +13,24 @@ import { AnimeNotFoundError } from '@anime/errors/anime-not-found-error'
 vi.mock('@config/env', () => ({
   env: { NODE_ENV: 'test', LOG_LEVEL: 'silent' },
 }))
-const { runCompute, cachedValue, isDegraded } = vi.hoisted(() => ({
+const { runCompute, cachedValue, isDegraded, seenAtWrap } = vi.hoisted(() => ({
+  seenAtWrap: { degradedCalls: -1 },
   runCompute: vi.fn(() => true),
   cachedValue: vi.fn(() => ({ malId: 5114 })),
   isDegraded: vi.fn(async () => false),
 }))
-vi.mock('@lib/cache', async () => {
-  const { runStaleCacheLifecycle, staleCacheModule } = await import(
-    '@shared/__tests__/helpers/cache-mock'
-  )
-  return staleCacheModule(async (opts) => {
-    if (runCompute()) return runStaleCacheLifecycle(opts)
-    await opts.getCache()
-    await opts.getStaleCache(opts.staleKey)
-    return { value: cachedValue(), isStale: false }
-  })
-})
-vi.mock('@lib/cache/config', () => ({ CacheTtl: { Stale: 1, Medium: 2 } }))
 const { markDegraded, clearDegraded } = vi.hoisted(() => ({
   markDegraded: vi.fn(),
   clearDegraded: vi.fn(),
 }))
 vi.mock('@anime/cache/anime-full', () => ({
   animeFullCache: {
-    key: () => 'k',
-    get: vi.fn(),
-    set: vi.fn(),
+    wrapStale: async (_malId: number, compute: () => Promise<unknown>) => {
+      seenAtWrap.degradedCalls = isDegraded.mock.calls.length
+      return runCompute()
+        ? { value: await compute(), isStale: false }
+        : { value: cachedValue(), isStale: false }
+    },
     markDegraded,
     clearDegraded,
     isDegraded: isDegraded,
@@ -162,6 +154,26 @@ describe('animeFullService.getAnimeFullByMalId', () => {
 
     expect(getAnimeByMalId).not.toHaveBeenCalled()
     expect(result).toEqual({ value: { malId: 5114 }, isStale: true })
+  })
+
+  it('reads the degraded marker concurrently with the cache lookup', async () => {
+    runCompute.mockReturnValue(false)
+
+    await animeFullService.getAnimeFullByMalId(5114)
+
+    expect(seenAtWrap.degradedCalls).toBe(1)
+  })
+
+  it('ignores a stale marker read when it recomputed fresh', async () => {
+    getAnimeByMalId.mockResolvedValue({ malId: 5114 })
+    primeRepos()
+    getMusicByAnimeId.mockResolvedValue({ value: [], isStale: false })
+    mapFull.mockReturnValue({ malId: 5114 })
+    isDegraded.mockResolvedValue(true)
+
+    const result = await animeFullService.getAnimeFullByMalId(5114)
+
+    expect(result.isStale).toBe(false)
   })
 
   it('reports fresh on cache hits once recomputed fresh', async () => {

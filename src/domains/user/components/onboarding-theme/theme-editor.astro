@@ -1,0 +1,92 @@
+---
+/**
+ * ThemeEditor — creates or edits a theme of the user.
+ *
+ * @module domains/user/components/onboarding-theme/theme-editor
+ */
+import { Icon } from '@components/icon'
+import { IconPalette, IconTrash } from '@components/icon/icons'
+import { TextField } from '@components/text-field'
+import { MAX_THEME_NAME } from '@utils/theme'
+import ModePicker from './mode-picker.astro'
+
+const LABEL = 'font-label mb-2.5 block text-13 font-semibold'
+const RANGE =
+  'theme-range focus-visible:outline-focus block h-11 w-full cursor-pointer appearance-none bg-transparent focus-visible:outline-2'
+import '@styles/theme-range.css'
+---
+
+<div data-theme-editor hidden class="[[hidden]]:hidden">
+  <h1
+    tabindex="-1"
+    data-editor-title
+    class="font-heading text-3xl leading-tight font-bold tracking-tight outline-none"
+  >
+    Create a theme
+  </h1>
+  <p class="text-on-surface-muted mt-2 text-base">
+    Pick your colors. We keep the text easy to read.
+  </p>
+  <div class="mt-5.5 flex flex-col gap-5">
+    <TextField
+      id="theme-name"
+      name="theme-name"
+      label="Name"
+      icon={IconPalette}
+      placeholder="My theme"
+      autocomplete="off"
+      maxlength={String(MAX_THEME_NAME)}
+    />
+    <div>
+      <span class={LABEL}>Accent color</span>
+      <label
+        class="rounded-editorial bg-surface-raised border-border-strong has-focus-visible:outline-focus relative flex min-h-14 cursor-pointer items-center gap-3.5 border-2 pr-3.5 pl-2.5 hover:border-neutral-400 has-focus-visible:outline-2 has-focus-visible:outline-offset-2"
+      >
+        <span aria-hidden="true" data-draft-swatch class="rounded-editorial size-9"></span>
+        <b class="font-label text-base font-normal uppercase" data-draft-accent></b>
+        <span class="text-on-surface-muted ml-auto text-sm">Change</span>
+        <input
+          type="color"
+          aria-label="Accent color"
+          data-draft="accent"
+          class="absolute inset-0 size-full cursor-pointer opacity-0"
+        />
+      </label>
+    </div>
+    <div>
+      <label for="theme-hue" class={LABEL}>Background color</label>
+      <input
+        id="theme-hue"
+        type="range"
+        min="0"
+        max="360"
+        data-draft="hue"
+        class={`${RANGE} theme-range-hue`}
+      />
+    </div>
+    <div>
+      <label for="theme-intensity" class={LABEL}>Background intensity</label>
+      <input
+        id="theme-intensity"
+        type="range"
+        min="0"
+        max="100"
+        data-draft="intensity"
+        class={`${RANGE} theme-range-intensity`}
+      />
+    </div>
+    <ModePicker name="preview-mode" label="See it in" />
+  </div>
+  <div class="mt-6 grid grid-cols-2 gap-3">
+    <button type="button" data-editor-cancel class="button-secondary min-h-12">Cancel</button>
+    <button type="button" data-editor-save class="button-primary min-h-12">Save theme</button>
+  </div>
+  <button
+    type="button"
+    data-editor-delete
+    class="font-label text-on-surface-muted hover:text-danger focus-visible:outline-focus mt-2.5 inline-flex min-h-11 cursor-pointer items-center gap-2 text-sm transition-colors focus-visible:outline-2 [[hidden]]:hidden"
+  >
+    <Icon icon={IconTrash} aria-hidden="true" class="size-4.5" />
+    Delete theme
+  </button>
+</div>

@@ -4,7 +4,7 @@
  * @module domains/music/services/music-cover/fetch-json
  */
 import { COVER_LOOKUP_TIMEOUT_MS } from '@music/constants'
-import { fetchFollowingSafeRedirects } from '@media/services/media-fetch/redirects'
+import { fetchFollowingSafeRedirects } from '@media/services/media-fetch'
 import { logger } from '@utils/logger-util'
 
 /**

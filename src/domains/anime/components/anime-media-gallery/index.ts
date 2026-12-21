@@ -13,5 +13,6 @@ export type {
   BentoTile,
   GalleryFilter,
   GalleryFilterId,
+  GalleryItem,
   TileShape,
 } from './types'

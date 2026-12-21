@@ -14,13 +14,11 @@ import {
 import { characterNotFound } from '@people/errors'
 import {
   mapCharacterAppearance,
-  mapCharacterCard,
   mapCharacterProfile,
 } from '@people/mappers/character'
 import { characterAppearancesRepository } from '@people/repositories/character-appearances'
 import { characterProfileRepository } from '@people/repositories/character-profile'
-import { characterSearchRepository } from '@people/repositories/character-search'
-import { searchTotal } from './search-total'
+import { loadSearchPage } from './search-total'
 import type {
   AppearanceCounts,
   CharacterAppearance,
@@ -49,7 +47,6 @@ export const characterService = {
   search(
     query: CharacterSearchQuery
   ): Promise<StaleResult<Page<CharacterCard>>> {
-    const { query: text, role, language } = query
     return withPeopleCache(
       peopleCacheKey(
         'character',
@@ -57,13 +54,7 @@ export const characterService = {
         peopleSearchCacheArgs(query)
       ),
       CacheTtl.Medium,
-      async () => {
-        const [rows, total] = await Promise.all([
-          characterSearchRepository.search(query),
-          searchTotal({ query: text, role, language }),
-        ])
-        return { list: rows.map(mapCharacterCard), total }
-      }
+      () => loadSearchPage(query)
     )
   },
 

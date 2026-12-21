@@ -9,15 +9,7 @@ import {
   parseLyricsResponse,
 } from '@player/services/lyrics'
 import { describe, expect, it, vi } from 'vitest'
-
-const createStorage = () => {
-  const map = new Map<string, string>()
-  return {
-    getItem: (key: string) => map.get(key) ?? null,
-    setItem: (key: string, value: string) => void map.set(key, value),
-    removeItem: (key: string) => void map.delete(key),
-  }
-}
+import { createStorage } from '@player/__tests__/helpers/storage'
 
 const body = (lyrics: unknown, cutStatus?: string) => ({
   data: { lyrics, cutStatus },

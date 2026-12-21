@@ -5,11 +5,7 @@
  * @remarks Every value is a bound parameter; nothing is interpolated.
  */
 import { safeMusicFilter } from '@music/repositories/safe-music'
-import {
-  alias,
-  safeAnimeSql,
-  safeMangaSql,
-} from '@people/repositories/shared/sql'
+import { alias, safeAnimeSql, safeMangaSql } from '@people/repositories/shared'
 import {
   SEARCH_PREVIEW_LIST_LIMIT,
   SEARCH_PREVIEW_MANGA_SOURCE_PATTERN,

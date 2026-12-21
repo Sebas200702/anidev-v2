@@ -1,0 +1,59 @@
+---
+/**
+ * FavoritesBrowser — the cards of each catalog, under its tabs and search.
+ *
+ * @module domains/user/components/onboarding-favorites/favorites-browser
+ * @remarks
+ * Every tab is in the page and only one shows. Search results take the place
+ * of the shelves until the field is cleared.
+ */
+import { FAVORITE_TABS } from './constants'
+import FavoriteCard from './favorite-card.astro'
+import FavoritesSearch from './favorites-search.astro'
+import { groupKeys } from './helpers'
+import type { OnboardingFavoritesProps as Props } from './types'
+
+const { picked, groups, initialType } = Astro.props as Props
+const pickedKeys = new Set(picked.map(({ key }) => key))
+const { anime, manga, music } = groupKeys(pickedKeys)
+const counts = { anime: anime.length, manga: manga.length, music: music.length }
+const GRID = 'grid grid-cols-3 gap-x-2.5 gap-y-5 md:grid-cols-4 md:gap-x-4.5 md:gap-y-6.5'
+const HEADING = 'font-heading mb-4 text-lg leading-tight font-bold tracking-tight'
+---
+
+<div class="lg:px-11 lg:pb-12">
+  <FavoritesSearch initialType={initialType} counts={counts} />
+  <section data-search-results hidden>
+    <h2 role="status" class={HEADING} data-search-status></h2>
+    <div class={GRID} data-search-list></div>
+  </section>
+  {
+    FAVORITE_TABS.map(({ type }) => (
+      <div
+        data-favorite-shelves={type}
+        hidden={type !== initialType}
+        class="flex flex-col gap-10 [[hidden]]:hidden"
+      >
+        {groups[type].map(({ title, items }) => (
+          <section>
+            <h2 class={HEADING}>{title}</h2>
+            <div class={GRID}>
+              {items.map((item) => (
+                <FavoriteCard
+                  item={item}
+                  isPicked={pickedKeys.has(item.key)}
+                  isSquare={type === 'music'}
+                />
+              ))}
+            </div>
+          </section>
+        ))}
+        {groups[type].length === 0 && (
+          <p class="text-on-surface-muted text-base">Search to find your favorites.</p>
+        )}
+      </div>
+    ))
+  }
+  <template data-card-template="poster"><FavoriteCard /></template>
+  <template data-card-template="square"><FavoriteCard isSquare /></template>
+</div>

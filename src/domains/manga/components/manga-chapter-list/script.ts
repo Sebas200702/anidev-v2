@@ -15,12 +15,14 @@ import { playMangaChapter } from '@player/commands'
 import {
   MANGA_LANGUAGE_COOKIE,
   MANGA_LANGUAGE_COOKIE_MAX_AGE,
-} from '../../utils/manga-language-preference'
-import { applyChapters, findRoot } from '../manga-read-button/controller'
+} from '@manga/utils/manga-language-preference'
+import {
+  applyChapters,
+  findRoot,
+} from '@manga/components/manga-read-button/controller'
 import { syncReading } from './reading'
 import { startPolling } from './polling'
-import { renderPage } from './rows'
-import type { ChapterRow } from './rows'
+import { renderPage, type ChapterRow } from './rows'
 
 const POLL_INTERVAL_MS = 3000
 const MAX_POLLS = 10
@@ -91,6 +93,7 @@ const init = (): void => {
       .querySelector<HTMLSelectElement>('[data-manga-language]')
       ?.addEventListener('change', (event) => {
         const lang = (event.target as HTMLSelectElement).value
+        // biome-ignore lint/suspicious/noDocumentCookie: Cookie Store API is not Baseline in every target browser
         document.cookie = `${MANGA_LANGUAGE_COOKIE}=${encodeURIComponent(lang)}; path=/; max-age=${MANGA_LANGUAGE_COOKIE_MAX_AGE}; samesite=lax`
         window.location.assign(`?lang=${encodeURIComponent(lang)}#chapters`)
       })

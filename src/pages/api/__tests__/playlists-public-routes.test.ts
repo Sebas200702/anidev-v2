@@ -20,9 +20,9 @@ const svc = vi.hoisted(() => ({
 }))
 vi.mock('@user/services', () => ({ playlistService: svc }))
 
-const collection = await import('../playlists/index')
-const item = await import('../playlists/[playlistId]/index')
-const like = await import('../playlists/[playlistId]/like')
+const collection = await import('@/pages/api/playlists/index')
+const item = await import('@/pages/api/playlists/[playlistId]/index')
+const like = await import('@/pages/api/playlists/[playlistId]/like')
 const { playlistNotFound } = await import('@user/errors')
 
 type Route = (ctx: unknown) => Promise<Response>

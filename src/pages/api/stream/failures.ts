@@ -26,9 +26,10 @@ import { ErrorCodes } from '@shared/errors/codes'
 import { DomainError } from '@shared/errors/app-error'
 import { createErrorResponse } from '@shared/http/create-api-response-util'
 import { jsonResponse } from '@shared/http/api-response-serialize-util'
-import { SOURCE_REF_PATTERN } from '../../../domains/streaming/source-ref'
-import { verifyStreamSignature } from '../../../domains/streaming/signing'
-import { recordReportedFailure } from '../../../domains/streaming/services/source-health'
+import { SOURCE_REF_PATTERN } from '@streaming/source-ref'
+import { verifyStreamSignature } from '@streaming/signing'
+import { verifyFullStreamSignature } from '@streaming/services/streaming'
+import { recordReportedFailure } from '@streaming/services/source-health'
 import { z } from 'zod'
 import type { APIRoute } from 'astro'
 
@@ -40,15 +41,21 @@ const failureReportSchema = z.object({
       sourceId: z.string().regex(SOURCE_REF_PATTERN),
       expiry: z.string().regex(/^\d{1,15}$/),
       hmac: z.string().regex(/^[0-9a-f]{64}$/),
+      /** The edge-warm mp4 URL signs `expiry|full`, not `expiry`. */
+      variant: z.literal('full').optional(),
     })
     .strict(),
 })
 
 export const POST: APIRoute = withZodValidation(failureReportSchema)(
   async ({ validated, request }) => {
-    const { sourceId, expiry, hmac } = validated.body
+    const { sourceId, expiry, hmac, variant } = validated.body
     try {
-      verifyStreamSignature(sourceId, expiry, hmac)
+      if (variant === 'full') {
+        verifyFullStreamSignature(sourceId, expiry, hmac)
+      } else {
+        verifyStreamSignature(sourceId, expiry, hmac)
+      }
       await recordReportedFailure(
         sourceId,
         getClientIpFromHeaders(request.headers)

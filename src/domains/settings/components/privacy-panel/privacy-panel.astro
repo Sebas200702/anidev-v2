@@ -1,0 +1,66 @@
+---
+/**
+ * PrivacyPanel — what AniDev keeps about the person, and how to clear it.
+ *
+ * @module domains/settings/components/privacy-panel
+ */
+import { Icon } from '@components/icon'
+import { PanelRow } from '@settings/components/panel-row'
+import { IconBook, IconDeviceTv, IconSearch, IconTrash } from '@components/icon/icons'
+interface Props {
+  /** Stored searches; a visitor has none. */
+  searches?: number
+  isSignedIn: boolean
+}
+
+const { searches, isSignedIn } = Astro.props
+const ROWS = [
+  {
+    id: 'episodes',
+    icon: IconDeviceTv,
+    title: 'Where I left each episode',
+    text: isSignedIn ? 'Kept in your account' : 'Kept in this browser',
+  },
+  {
+    id: 'chapters',
+    icon: IconBook,
+    title: 'Where I left each chapter',
+    text: 'Kept in this browser',
+  },
+  ...(searches === undefined
+    ? []
+    : [
+        {
+          id: 'searches',
+          icon: IconSearch,
+          title: 'Searches',
+          text: `${searches} ${searches === 1 ? 'search' : 'searches'} in your account`,
+        },
+      ]),
+]
+---
+
+<div data-privacy-panel>
+  {
+    ROWS.map(({ id, icon, title, text }) => (
+      <PanelRow icon={icon} title={title} text={text}>
+        <button
+          type="button"
+          data-privacy-clear={id}
+          disabled={id === 'searches' && searches === 0}
+          class="button-secondary min-h-11"
+        >
+          <Icon icon={IconTrash} aria-hidden="true" class="size-4.5" />
+          <span data-label>Clear</span>
+        </button>
+      </PanelRow>
+    ))
+  }
+</div>
+
+<script>
+  import { mountOnPage } from '@utils/mount-on-page'
+  import { initPrivacyPanel } from './script'
+
+  mountOnPage('[data-privacy-panel]', initPrivacyPanel)
+</script>

@@ -17,13 +17,13 @@
  * paths are origin-relative, so the player resolves them against the page
  * origin and nothing proxy- or provider-related leaks to the client.
  */
-import { PROXY_SUFFIXES } from '../constants'
-import { parseProxyPath, seal } from '../crypto'
-import { streamSourceInvalid } from '../errors'
+import { PROXY_SUFFIXES } from '@streaming/constants'
+import { parseProxyPath, seal } from '@streaming/crypto'
+import { streamSourceInvalid } from '@streaming/errors'
 import type {
   PlaylistRewriteContext,
   StreamProxyKind,
-} from '../types/streaming-types'
+} from '@streaming/types/streaming-types'
 
 /** `URI="…"` attribute on HLS tags (double quotes per the HLS spec). */
 const URI_ATTRIBUTE = /URI="([^"]+)"/g

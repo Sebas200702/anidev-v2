@@ -5,8 +5,7 @@
  * @remarks
  * Mockup FIG. 21: a segmented control under the "Crop margins" switch.
  */
-import { CROP_STRENGTHS } from '@player/utils/manga-visual'
-import type { CropStrength } from '@player/utils/manga-visual'
+import { CROP_STRENGTHS, type CropStrength } from '@player/utils/manga-visual'
 import { SEGMENT } from './settings-styles'
 
 /** Props of {@link CropStrengthPicker}. */

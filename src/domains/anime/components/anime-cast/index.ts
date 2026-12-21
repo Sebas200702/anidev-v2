@@ -6,6 +6,7 @@
 
 export { default as AnimeCast } from './anime-cast.astro'
 export {
+  buildCastLanguageCss,
   getCastLanguages,
   pickJapaneseVoiceActor,
   pickVoiceActor,

@@ -1,0 +1,63 @@
+---
+/**
+ * AboutHero — the About page's opening: statement, live catalog numbers and a
+ * wall of real posters.
+ *
+ * @module shared/components/about/about-hero
+ * @remarks
+ * Presentational. Left: kicker, the only `<h1>`, lede, the stats (each links
+ * to its catalog) and two actions. Right: the posters the page route fetched,
+ * tilted on desktop with every other one dropped a step; on a phone only the
+ * first four show, flat. The first poster loads eagerly (the page preloads it
+ * from `<head>`); the rest are lazy. Empty slots keep the grid, so there is no
+ * layout shift. Static: no animation.
+ */
+import { Icon } from '@components/icon'
+import Picture from '@components/picture/picture.astro'
+import { mediaWidthsUpTo } from '@utils/media-variant'
+import { IconArrowRight, IconBrandGithub } from '@components/icon/icons'
+import { ABOUT_POSTER_COUNT, ABOUT_REPO_URL } from './constants'
+import type { AboutHeroProps as Props } from './types'
+
+const { stats, posters } = Astro.props as Props
+const slots = Array.from({ length: ABOUT_POSTER_COUNT }, (_, i) => posters[i])
+---
+
+<section aria-labelledby="about-hero-heading" class="relative isolate grid items-center gap-10 overflow-x-clip py-10 md:py-16 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-14">
+  <span aria-hidden="true" lang="ja" class="text-editorial-accent pointer-events-none absolute -top-2 -left-2 -z-10 text-[clamp(120px,22vw,300px)] leading-none font-black whitespace-nowrap opacity-[0.06] select-none">概要</span>
+  <div class="flex min-w-0 flex-col gap-6">
+    <p class="kicker">About AniDev</p>
+    <h1 id="about-hero-heading" class="font-heading text-on-surface text-[clamp(34px,5.4vw,68px)] leading-[1.04] font-bold tracking-tight text-balance">
+      Every anime, manga and song,
+      <span class="text-editorial-ink block">in one open catalog.</span>
+    </h1>
+    <p class="text-on-surface-muted max-w-[56ch] text-lg leading-relaxed text-pretty">
+      Discover what to watch, read and listen to, then play it without leaving the page. Free, ad-free and open source.
+    </p>
+    {stats.length > 0 && (
+      <ul aria-label="The catalog in numbers" class="border-border grid grid-cols-2 gap-px overflow-hidden rounded-editorial border bg-border sm:grid-cols-4">
+        {stats.map(({ value, label, href }) => (
+          <li class="bg-surface-raised">
+            <a href={href} class="focus-visible:outline-focus hover:bg-surface-overlay flex min-h-20 flex-col justify-center gap-1 px-4 py-3 transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2">
+              <b class="font-label text-on-surface text-2xl leading-none tabular-nums md:text-28">{value}</b>
+              <span class="plate-label">{label}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    )}
+    <div class="flex flex-wrap gap-3.5">
+      <a href="/search/anime" class="button-primary">Start browsing<Icon icon={IconArrowRight} aria-hidden="true" class="size-4.5" /></a>
+      <a href={ABOUT_REPO_URL} rel="noopener noreferrer" class="button-secondary"><Icon icon={IconBrandGithub} aria-hidden="true" class="size-4.5" />View the code</a>
+    </div>
+  </div>
+  {posters.length > 0 && <div aria-hidden="true" class="grid grid-cols-4 gap-2 sm:gap-3 lg:-rotate-4">
+    {slots.map((poster, index) => (
+      <div class:list={['border-border bg-surface-raised relative aspect-2/3 overflow-hidden rounded-lg border', index >= 4 && 'max-lg:hidden', index % 2 === 1 && 'translate-y-4 lg:translate-y-6']}>
+        {poster && (
+          <Picture imageUrl={poster.imageUrl} smallImageUrl={poster.smallImageUrl} alt="" imageStyles="size-full" width={240} height={360} sizes="(min-width: 1024px) 160px, 22vw" widths={mediaWidthsUpTo(480)} loading={index === 0 ? 'eager' : 'lazy'} fetchPriority={index === 0 ? 'high' : 'auto'} />
+        )}
+      </div>
+    ))}
+  </div>}
+</section>

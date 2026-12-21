@@ -10,38 +10,39 @@
  * failed resolution on a protected route clears them. Each request runs inside a
  * request-timing context that feeds the `Server-Timing` response header.
  * @see {@link module:config/public-routes} for routes that skip session enforcement
- * @see {@link module:types/env.d} for `App.Locals` typing
  * @see {@link module:lib/auth/server} for the Better Auth server instance
- * @see {@link module:lib/monitoring/sentry.initAstroSentry} for the monitoring bootstrap
  */
 import { defineMiddleware } from 'astro:middleware'
 import type { MiddlewareHandler } from 'astro'
 import { isPublicRoute } from '@config/public-routes'
 import { resolveAuthActor } from '@auth/middleware'
-import {
-  createRateLimitedResponse,
-  enforceRateLimit,
-  getClientIp,
-  resolveRateLimit,
-} from '@middleware/rate-limit'
-import { applyHtmlCache } from '@middleware/html-cache'
+import { isRealUser } from '@auth/utils/is-real-user'
+import { createRateLimitedResponse } from '@middleware/rate-limit'
+import { applyHtmlCache, isCacheableHtmlRequest } from '@middleware/html-cache'
 import { applyServerTiming } from '@middleware/request-timing'
 import { applySecurityHeaders } from '@middleware/security-headers'
-import { clearSession, hasAuthCookie } from '@middleware/session-cookies'
+import {
+  buildSessionHintCookie,
+  clearSession,
+  hasAuthCookie,
+  hasSessionHintCookie,
+} from '@middleware/session-cookies'
 import { initAstroSentry } from '@lib/monitoring/sentry'
 import { runWithRequestTiming } from '@lib/observability/request-timing'
-import { logger } from '@utils/logger-util'
+import {
+  SESSION_FREE_PREFIXES,
+  anonymousGateResponse,
+  applyUserLook,
+  logRequest,
+  appendSetCookie,
+  rateLimitDenial,
+  resolveRequestId,
+  sessionHintToSet,
+} from './request-guards'
 
-// Init at load: `@sentry/astro` only injects its server config on page renders,
-// so API-first traffic would otherwise never wire the pino bridge (no-op
-// without SENTRY_DSN).
+// Init at load: `@sentry/astro` only configures page renders, so API-first
+// traffic would never wire the pino bridge (no-op without SENTRY_DSN).
 initAstroSentry()
-
-/** Accepted inbound `x-request-id`; anything else is replaced (log injection). */
-const REQUEST_ID_PATTERN = /^[A-Za-z0-9._-]{1,64}$/
-
-/** Paths that never need a session, so no auth lookup is spent on them. */
-const SESSION_FREE_PREFIXES = ['/media/', '/api/health', '/showcase']
 
 /**
  * Populates `locals.user` and `locals.session` from auth cookies when present.
@@ -55,38 +56,43 @@ const SESSION_FREE_PREFIXES = ['/media/', '/api/health', '/showcase']
  * @param next - Continues the middleware chain and route handling.
  * @returns The downstream middleware or route `Response` from `next()`.
  *
- * @throws May propagate errors from {@link resolveAuthActor} when the auth
- * service fails unexpectedly; network and database errors are not swallowed here.
- *
- * @see {@link requestSessionMiddleware} legacy alias
+ * @throws May propagate errors from {@link resolveAuthActor}; network and
+ * database errors are not swallowed here.
  * @see {@link isPublicRoute} for protected vs public path classification
  */
 const handleRequest: MiddlewareHandler = async (context, next) => {
   const { pathname } = context.url
   const incomingRequestId = context.request.headers.get('x-request-id')
-  const requestId =
-    incomingRequestId && REQUEST_ID_PATTERN.test(incomingRequestId)
-      ? incomingRequestId
-      : crypto.randomUUID()
+  const requestId = resolveRequestId(incomingRequestId)
   context.locals.requestId = requestId
   const startedAt = Date.now()
   const cookieHeader = context.request.headers.get('cookie')
   const hasCookie = hasAuthCookie(cookieHeader)
+  const hasHint = hasSessionHintCookie(cookieHeader)
+  const isCacheableHtml =
+    context.request.method === 'GET' &&
+    isCacheableHtmlRequest(pathname, cookieHeader)
+  const isSessionFree =
+    SESSION_FREE_PREFIXES.some((prefix) => pathname.startsWith(prefix)) ||
+    isCacheableHtml
+  let authChecked = false
+
+  const applySessionHint = <T>(response: T): T => {
+    if (!(response instanceof Response) || isCacheableHtml) return response
+    const hint = sessionHintToSet(response, pathname, context.locals.user, {
+      hasHint,
+      authChecked,
+      isSessionFree,
+    })
+    if (hint === null) return response
+    const secure = context.url.protocol === 'https:'
+    return appendSetCookie(response, buildSessionHintCookie(hint, secure))
+  }
 
   const finish = <T>(response: T): T => {
-    const status = response instanceof Response ? response.status : 'unknown'
-    logger.info(
-      {
-        requestId,
-        method: context.request.method,
-        route: pathname,
-        status,
-        durationMs: Date.now() - startedAt,
-        actor: context.locals.user ? 'user' : 'anonymous',
-      },
-      'request'
-    )
-    const cached = applyHtmlCache(response, {
+    logRequest(context, response, requestId, startedAt)
+    const hinted = applySessionHint(response)
+    const cached = applyHtmlCache(hinted, {
       method: context.request.method,
       pathname,
       hasAuthCookie: hasCookie,
@@ -95,17 +101,8 @@ const handleRequest: MiddlewareHandler = async (context, next) => {
     return applySecurityHeaders(applyServerTiming(cached, pathname), requestId)
   }
 
-  const rateLimit = resolveRateLimit(
-    pathname,
-    getClientIp(context.request),
-    context.request.method
-  )
-  if (rateLimit) {
-    const result = await enforceRateLimit(rateLimit.keys, rateLimit.limit)
-    if (!result.allowed) {
-      return finish(createRateLimitedResponse(result.retryAfter))
-    }
-  }
+  const denied = await rateLimitDenial(context.request, pathname)
+  if (denied) return finish(createRateLimitedResponse(denied.retryAfter))
 
   if (
     pathname.startsWith('/api/auth/login') ||
@@ -115,10 +112,13 @@ const handleRequest: MiddlewareHandler = async (context, next) => {
     return finish(await next())
   }
 
-  const isSessionFree = SESSION_FREE_PREFIXES.some((prefix) =>
-    pathname.startsWith(prefix)
-  )
-  if (isSessionFree || !hasCookie) {
+  if (isSessionFree) {
+    clearSession(context.locals)
+    return finish(await next())
+  }
+
+  authChecked = true
+  if (!hasCookie) {
     clearSession(context.locals)
     return finish(await next())
   }
@@ -130,6 +130,14 @@ const handleRequest: MiddlewareHandler = async (context, next) => {
   if (!actor.user && !isPublicRoute(pathname)) {
     clearSession(context.locals)
   }
+  if (actor.user && !isRealUser(actor.user)) {
+    const rejection = anonymousGateResponse(pathname, context.request.method)
+    if (rejection) return finish(rejection)
+  }
+  // Anonymous sessions keep their preferences on the device: no look lookup.
+  if (actor.user && isRealUser(actor.user) && !pathname.startsWith('/api/')) {
+    await applyUserLook(context.locals, actor.user.id)
+  }
 
   return finish(await next())
 }
@@ -138,13 +146,5 @@ export const onRequest = defineMiddleware((context, next) =>
   runWithRequestTiming(() => handleRequest(context, next))
 )
 
-/**
- * Legacy alias for {@link onRequest}.
- *
- * @remarks
- * Retained for backward-compatible imports. New code should import
- * `onRequest` directly.
- *
- * @see {@link onRequest}
- */
+/** Legacy alias for {@link onRequest}; new code should import that one. */
 export const requestSessionMiddleware = onRequest

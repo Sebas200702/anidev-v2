@@ -142,7 +142,7 @@ export const assToWebVtt = (script: string): string => {
     .filter((line) => /^Dialogue:/i.test(line))
     .map((line) => parseDialogue(line, fields))
     .filter((cue): cue is AssCue => cue !== undefined)
-    .sort((a, b) => a.startMs - b.startMs)
+    .toSorted((a, b) => a.startMs - b.startMs)
   const body = cues.map((cue) => `${cue.start} --> ${cue.end}\n${cue.text}\n`)
   return ['WEBVTT', '', ...body].join('\n')
 }
