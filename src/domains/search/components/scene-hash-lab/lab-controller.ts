@@ -3,11 +3,16 @@
  *
  * @module domains/search/components/scene-hash-lab/lab-controller
  */
-import { createCapturer, parseMode } from './frame-capture'
+import {
+  createCapturer,
+  createHashWorker,
+  parseMode,
+  startSampler,
+  type WorkerResponse,
+} from '@lib/scene-capture'
 import { diagnosticLines, readDiagnostics } from './lab-diagnostics'
 import { applyRendition, type Rendition } from './rendition'
 import { wireControls } from './lab-controls'
-import { startSampler } from './frame-sampler'
 import { newLabState, recordSample, summarize } from './lab-summary'
 import { renderDiagnostics, renderSummary } from './lab-view'
 import { attachFirst, loadHlsSources } from './playback-source'
@@ -15,7 +20,6 @@ import { loadIndexed } from './indexed-frames'
 import { createProbe } from './lab-probe'
 import { installDevHook } from './lab-dev-hook'
 import type Hls from 'hls.js'
-import type { WorkerResponse } from './types'
 
 const SAMPLE_FPS = 3
 const MAX_IN_FLIGHT = 3
@@ -76,9 +80,7 @@ export const mountSceneHashLab = (root: HTMLElement) => {
       await video.play()
       status.textContent = `Playing ${used} (${diagnostics().captureMode}), sampling ${SAMPLE_FPS} fps`
 
-      const worker = new Worker(new URL('./hash-worker.ts', import.meta.url), {
-        type: 'module',
-      })
+      const worker = createHashWorker()
       const pending = new Map<number, number>()
       const capture = createCapturer(video, () => parseMode(modeSelect.value))
       worker.onmessage = (e: MessageEvent<WorkerResponse>) => {

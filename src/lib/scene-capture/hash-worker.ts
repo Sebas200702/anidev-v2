@@ -2,9 +2,12 @@
  * Web Worker: reads a frame back (OffscreenCanvas when given a bitmap) and
  * hashes it with the browser core.
  *
- * @module domains/search/components/scene-hash-lab/hash-worker
+ * @module lib/scene-capture/hash-worker
  */
-import { computeBrowserHashes, resampleRgbaArea } from '@lib/image-hash/browser'
+import {
+  computeBrowserFingerprint,
+  resampleRgbaArea,
+} from '@lib/image-hash/browser'
 import type { WorkerRequest, WorkerResponse } from './types'
 
 const post = (message: WorkerResponse) =>
@@ -51,7 +54,11 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
       throw new Error('empty request')
     }
     const hashStart = performance.now()
-    const { phash, dhash } = computeBrowserHashes({ data, width, height })
+    const { phash, dhash, lowInfo } = computeBrowserFingerprint({
+      data,
+      width,
+      height,
+    })
     const end = performance.now()
     const blob = png ? await encodePng(data, width, height) : undefined
     post({
@@ -59,6 +66,7 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
       ok: true,
       phash: hex(phash),
       dhash: hex(dhash),
+      lowInfo,
       hashMs: end - hashStart,
       totalMs: end - start,
       png: blob,

@@ -5,6 +5,7 @@
  */
 import type { SkipSegment } from '@anime/services/skip-times/skip-times-types'
 import type { playerStore } from '@player/stores/use-player-store/store'
+import type { ContributorDeps } from '@player/scene-contribute'
 import type { DriverDeps } from './driver'
 import type { pollPlayback } from './playback'
 import type { EpisodePlaybackSource } from './types'
@@ -15,6 +16,8 @@ export interface EpisodeEngineDeps {
   createTrack?: (tag: 'track') => HTMLTrackElement
   store?: typeof playerStore
   driver?: DriverDeps
+  /** Overrides of the crowd scene contributor's environment (tests). */
+  sceneContribute?: ContributorDeps
   fetchImpl?: typeof fetch
   poll?: typeof pollPlayback
   /** Reports a failing source to the server (once per source). */

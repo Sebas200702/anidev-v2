@@ -7,6 +7,7 @@ import type { EpisodeItem, PlayerPrefs } from '@player/types'
 import type { SourceDriver } from './driver'
 import type { DocumentPip } from './pip'
 import type { Failover } from './failover'
+import type { SceneHook } from './scene-hook'
 import type { ProgressRecorder } from './progress'
 import type {
   EpisodePlaybackSource,
@@ -43,6 +44,8 @@ export interface EpisodeContext {
   refreshPreview?: () => void
   /** The viewer turned the soft subtitle track off (remembered per anime). */
   isSubtitleOff?: boolean
+  /** Crowd scene contributor hook (S29); restarts on each attached source. */
+  sceneHook?: SceneHook
   /** Builds track elements (injected in tests). */
   createTrack?: (tag: 'track') => HTMLTrackElement
 }

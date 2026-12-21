@@ -5,7 +5,7 @@
  * @module domains/search/components/scene-hash-lab/lab-diagnostics
  */
 import type Hls from 'hls.js'
-import type { CaptureMode } from './frame-capture'
+import type { CaptureMode } from '@lib/scene-capture'
 
 /** Snapshot exported with the results JSON. */
 export interface Diagnostics {

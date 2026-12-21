@@ -7,6 +7,7 @@
  */
 import { dhashBits, phashBits } from './dct-hash'
 import { grayPlane } from './gray'
+import { isLowInformation } from './low-information'
 import { resizeLanczos3 } from './resample'
 import type { BrowserHashes, PixelFrame } from './types'
 
@@ -34,12 +35,22 @@ const gray = (
   outH: number
 ) => grayPlane(resizeLanczos3(rgb, w, h, 3, outW, outH), outW * outH)
 
-/** pHash and dHash of `frame` (same representation the index stores). */
-export const computeBrowserHashes = (frame: PixelFrame): BrowserHashes => {
+/** Hashes plus the low-information verdict of the same 32x32 gray. */
+export const computeBrowserFingerprint = (
+  frame: PixelFrame
+): BrowserHashes & { lowInfo: boolean } => {
   const rgb = toRgb24(frame)
   const { width, height } = frame
+  const g32 = gray(rgb, width, height, 32, 32)
   return {
-    phash: phashBits(gray(rgb, width, height, 32, 32)),
+    phash: phashBits(g32),
     dhash: dhashBits(gray(rgb, width, height, 9, 8)),
+    lowInfo: isLowInformation(g32),
   }
+}
+
+/** pHash and dHash of `frame` (same representation the index stores). */
+export const computeBrowserHashes = (frame: PixelFrame): BrowserHashes => {
+  const { phash, dhash } = computeBrowserFingerprint(frame)
+  return { phash, dhash }
 }

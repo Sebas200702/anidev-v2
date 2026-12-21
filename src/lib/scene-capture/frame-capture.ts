@@ -1,7 +1,7 @@
 /**
  * Captures one 320x180 frame of the video for the hash worker.
  *
- * @module domains/search/components/scene-hash-lab/frame-capture
+ * @module lib/scene-capture/frame-capture
  */
 import type { WorkerRequest } from './types'
 

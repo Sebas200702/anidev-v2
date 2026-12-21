@@ -3,6 +3,7 @@
  *
  * @module lib/image-hash/browser
  */
-export { computeBrowserHashes } from './hash'
+export { computeBrowserFingerprint, computeBrowserHashes } from './hash'
+export { isLowInformation } from './low-information'
 export type { BrowserHashes, PixelFrame } from './types'
 export { resampleRgbaArea } from './area-resample'

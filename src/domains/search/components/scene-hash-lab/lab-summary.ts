@@ -10,7 +10,8 @@ import {
   projectEpisodeBytes,
 } from './lab-stats'
 import { matchSample } from './match-frames'
-import type { IndexedFrame, SampleMatch, WorkerResponse } from './types'
+import type { WorkerResponse } from '@lib/scene-capture'
+import type { IndexedFrame, SampleMatch } from './types'
 
 /** Binary upload per frame: 8 B pHash + 8 B dHash + 4 B time. */
 const BINARY_FRAME_BYTES = 20

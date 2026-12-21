@@ -21,6 +21,7 @@ export const loadEpisode = async (
   { startAt, signal }: EngineLoadOptions
 ): Promise<void> => {
   const { video } = ctx
+  ctx.sceneHook?.stop()
   ctx.recorder?.flush(video.currentTime, video.duration)
   ctx.controller.abort()
   ctx.controller = new AbortController()

@@ -14,7 +14,7 @@ import {
   type ProbeTiming,
 } from './probe-upload'
 import type { ProbeFrameMeta, ProbeMeta } from './probe-schema'
-import type { WorkerResponse } from './types'
+import type { WorkerResponse } from '@lib/scene-capture'
 
 interface ProbeContext {
   $: <T extends HTMLElement>(sel: string) => T

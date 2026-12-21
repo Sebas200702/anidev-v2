@@ -2,7 +2,7 @@
  * Samples a playing video at a fixed rate: `requestVideoFrameCallback` when
  * available, a timer otherwise.
  *
- * @module domains/search/components/scene-hash-lab/frame-sampler
+ * @module lib/scene-capture/frame-sampler
  */
 
 /** Calls `onSample(mediaTimeSeconds)` ~`fps` times per media second. */
