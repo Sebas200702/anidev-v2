@@ -8,12 +8,13 @@
  */
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { cliPath } from '@scripts/lib/safe-path'
 import { sql } from 'drizzle-orm'
 import { db } from '../../src/lib/db/client'
 import { decideOffline, sweepRow } from './sweep'
 import type { QueryResult } from './types'
 
-const dir = process.argv[2]
+const dir = cliPath(process.argv[2])
 const results: QueryResult[] = JSON.parse(
   readFileSync(join(dir, 'results.json'), 'utf8')
 ).results

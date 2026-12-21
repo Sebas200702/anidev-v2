@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { cliPath } from '@scripts/lib/safe-path'
 import { pool } from './stats'
 import type { Sample } from './types'
 
@@ -12,14 +13,15 @@ export const downloadAll = async (
   samples: Omit<Sample, 'file'>[],
   dir: string
 ) => {
-  mkdirSync(dir, { recursive: true })
+  const safeDir = cliPath(dir)
+  mkdirSync(safeDir, { recursive: true })
   const ok: Sample[] = []
   let failed = 0
   await pool(samples, CONCURRENCY, async (s) => {
     // Keyed by URL: an index-keyed name served stale bytes from earlier runs.
     const file = join(
-      dir,
-      `${s.group}-${createHash('sha1').update(s.src).digest('hex')}.bin`
+      safeDir,
+      `${s.group}-${createHash('sha256').update(s.src).digest('hex')}.bin`
     )
     try {
       if (!existsSync(file)) {

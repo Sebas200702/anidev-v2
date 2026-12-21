@@ -9,13 +9,13 @@
  */
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { cliPath } from '@scripts/lib/safe-path'
 import { DATA_DIR, paths } from './config'
 import { rng } from './rng'
 import type { EpisodeSidecar, Manifest } from './types'
 
-const out = process.argv[2]
+const out = cliPath(process.argv[2])
 const n = Number(process.argv[3] ?? 12)
-if (!out) throw new Error('usage: throughput-subset.ts <out.json> [n]')
 
 const manifest: Manifest = JSON.parse(readFileSync(paths.manifest, 'utf8'))
 const withPositives = new Set(

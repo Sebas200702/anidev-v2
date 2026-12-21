@@ -1,6 +1,6 @@
 /** Command line parsing of the baseline. */
 import { mkdtempSync, readFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { homedir, tmpdir } from 'node:os'
 import { join } from 'node:path'
 import type { Options, SampleItem } from './types'
 
@@ -14,7 +14,7 @@ export const parseOptions = (args: string[]): Options => {
   const limit = value(args, '--limit')
   const kinds = value(args, '--kinds')
   return {
-    set: value(args, '--set') ?? '/tmp/gemeval.BU4e',
+    set: value(args, '--set') ?? join(homedir(), '.cache', 'anidev-gemeval'),
     out: value(args, '--out') ?? mkdtempSync(join(tmpdir(), 'imgbaseline.')),
     limit: limit ? Number(limit) : null,
     kinds: kinds ? kinds.split(',') : null,

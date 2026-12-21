@@ -65,7 +65,11 @@ const hashRows = (ix: SceneIndex): HashRow[] =>
 
 const freeGB = () =>
   Number(
-    execSync('df -BG --output=avail / | tail -1').toString().replace(/\D/g, '')
+    execSync('df -BG --output=avail / | tail -1', {
+      env: { PATH: '/usr/local/bin:/usr/bin:/bin' },
+    })
+      .toString()
+      .replace(/\D/g, '')
   )
 
 const started = performance.now()

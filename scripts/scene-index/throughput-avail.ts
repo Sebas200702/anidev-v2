@@ -10,12 +10,13 @@
  * @module scripts/scene-index/throughput-avail
  */
 import { writeFileSync } from 'node:fs'
+import { cliPath } from '@scripts/lib/safe-path'
 import { db } from '@lib/db/client'
 import { sql } from 'drizzle-orm'
 import { APP_URL } from './config'
 import { usable } from './resolve-source'
 
-const out = process.argv[2]
+const out = cliPath(process.argv[2])
 const n = Number(process.argv[3] ?? 200)
 if (!out) throw new Error('usage: throughput-avail.ts <out.json> [n]')
 type Row = Record<string, unknown>

@@ -12,6 +12,7 @@
  */
 import { writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { cliPath } from '@scripts/lib/safe-path'
 import {
   benchExact,
   benchScan,
@@ -37,9 +38,7 @@ import { crossPairs, sweepRow } from './image-hash-calibration/sweep'
 import type { QueryResult } from './image-hash-calibration/types'
 import { VARIANTS } from './image-hash-calibration/variants'
 
-const dir = process.argv[2]
-if (!dir)
-  throw new Error('usage: bun scripts/image-hash-calibration.ts <scratch-dir>')
+const dir = cliPath(process.argv[2])
 const out: Record<string, unknown> = { startedAt: new Date().toISOString() }
 const t0 = Date.now()
 const benchOnly = process.argv.includes('--bench-only')

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { cutBorders } from '@lib/scene-fingerprint/cut-borders'
+import { cutBorders, nearestRatio } from '@lib/scene-fingerprint/cut-borders'
 
 /** RGB24 frame: `fill(x, y)` returns the gray level of each pixel. */
 const frame = (
@@ -108,5 +108,15 @@ describe('cutBorders', () => {
       width: 64,
       height: 36,
     })
+  })
+})
+
+describe('nearestRatio', () => {
+  it('returns the ratio itself when no standard ratio is given', () => {
+    expect(nearestRatio(1.5, [])).toBe(1.5)
+  })
+
+  it('picks the closest standard ratio', () => {
+    expect(nearestRatio(1.8)).toBe(16 / 9)
   })
 })

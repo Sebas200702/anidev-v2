@@ -9,6 +9,7 @@
  * @module scripts/scene-index/throughput-net
  */
 import { readFileSync } from 'node:fs'
+import { cliPath } from '@scripts/lib/safe-path'
 import { WINDOW_MIN } from './config'
 import { hlsBytes, loadPlaylist } from './hls'
 import { windowOf } from './playlist'
@@ -16,7 +17,9 @@ import { resolveSources } from './resolve-source'
 import type { Manifest } from './types'
 import { windowStart } from './window'
 
-const manifest: Manifest = JSON.parse(readFileSync(process.argv[2], 'utf8'))
+const manifest: Manifest = JSON.parse(
+  readFileSync(cliPath(process.argv[2]), 'utf8')
+)
 const limit = Number(process.argv[3] ?? 6)
 const eps = manifest.full
   .flatMap((a) => a.episodes.map((ep) => ({ malId: a.malId, ep })))

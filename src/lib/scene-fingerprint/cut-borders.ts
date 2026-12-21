@@ -27,14 +27,22 @@ export const STANDARD_RATIOS = [4 / 3, 16 / 9, 21 / 9]
 const lumaAt = (d: Uint8Array, i: number): number =>
   0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]
 
+/** Standard ratio closest to `ratio`; `ratio` itself when `ratios` is empty. */
+export const nearestRatio = (
+  ratio: number,
+  ratios: number[] = STANDARD_RATIOS
+): number =>
+  ratios.reduce(
+    (best, r) => (Math.abs(ratio - r) < Math.abs(ratio - best) ? r : best),
+    ratios[0] ?? ratio
+  )
+
 /** Snaps a cut box to the nearest standard ratio by trimming its longer side. */
 const snap = (box: CropBox): CropBox => {
   const ratio = box.width / box.height
   if (STANDARD_RATIOS.some((r) => Math.abs(ratio - r) <= RATIO_TOLERANCE))
     return box
-  const target = STANDARD_RATIOS.reduce((best, r) =>
-    Math.abs(ratio - r) < Math.abs(ratio - best) ? r : best
-  )
+  const target = nearestRatio(ratio)
   if (ratio > target) {
     const width = Math.round(box.height * target)
     return { ...box, left: box.left + ((box.width - width) >> 1), width }

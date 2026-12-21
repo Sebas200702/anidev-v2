@@ -43,6 +43,16 @@ function separated(group: Candidate[]): boolean {
 
 const bestOf = (g: Candidate[]): Candidate => g[0] as Candidate
 
+/** Most popular candidate of a group (first when tied); none when empty. */
+export const topOf = (g: Candidate[]): Candidate | undefined => {
+  const [first] = g
+  if (!first) return undefined
+  return g.reduce(
+    (top, c) => (popularity(c) > popularity(top) ? c : top),
+    first
+  )
+}
+
 /** Groups by their best member's match, then their most popular member. */
 const byGroup = (a: Candidate[], b: Candidate[]) =>
   compareRank(matchRank(bestOf(a).decision), matchRank(bestOf(b).decision)) ||
@@ -100,8 +110,7 @@ export async function resolveMulti(
     return singleResult(first.decision, [first.card])
   }
   const candidateGroups = groups.map((g) => ({
-    franchise: g.reduce((top, c) => (popularity(c) > popularity(top) ? c : top))
-      .card.title,
+    franchise: topOf(g)?.card.title ?? '',
     results: g.map((c) => c.card),
   }))
   const answer = multiResult(first.decision, candidateGroups)

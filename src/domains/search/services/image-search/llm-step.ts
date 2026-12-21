@@ -50,15 +50,18 @@ export async function resolveIdentification(
 }
 
 /** Hydrated cards of `rows` as franchise groups (`franchise` = most popular). */
-function toGroups(
+export function toGroups(
   groups: AnimeDB[][],
   cards: AnimeSearchCard[]
 ): ImageSearchCandidateGroup[] {
   const cardOf = new Map(cards.map((c) => [c.malId, c]))
   return groups.flatMap((rows) => {
     const results = rows.flatMap((r) => cardOf.get(r.malId) ?? [])
-    const top = rows.reduce((a, b) =>
-      (b.members ?? 0) > (a.members ?? 0) ? b : a
+    const [first] = rows
+    if (!first) return []
+    const top = rows.reduce(
+      (a, b) => ((b.members ?? 0) > (a.members ?? 0) ? b : a),
+      first
     )
     const franchise = cardOf.get(top.malId)?.title ?? top.title ?? ''
     return results.length > 0 ? [{ franchise, results }] : []
