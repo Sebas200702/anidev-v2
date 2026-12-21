@@ -3,6 +3,18 @@
 Updated automatically on every release by `.github/workflows/deploy.yml`
 (`chore(release): vX.Y.Z` commit on `master`). Do not edit by hand.
 
+## [0.72.0](https://github.com/Sebas200702/anidev-v2/compare/v0.71.0...v0.72.0) (2026-12-21)
+
+### Features
+
+- **scene-index:** add a container image for the crowd scene verifier ([6acdc5e](https://github.com/Sebas200702/anidev-v2/commit/6acdc5e5b5a83383d1dd37face18e5c7804af668))
+
+### Bug Fixes
+
+- **player:** keep sampling frames when the browser stops frame callbacks and expose crowd diagnostics ([f745056](https://github.com/Sebas200702/anidev-v2/commit/f7450564d10eee3e9c9b0f21e192ca2fef5e56b8))
+- **scene-index:** copy the lockfile explicitly in the verifier image ([24de711](https://github.com/Sebas200702/anidev-v2/commit/24de71109034ef1d9eb63ab868dfbd7dcd18d710))
+- **scene-index:** keep the crowd verifier loop alive on an empty queue ([b8cc041](https://github.com/Sebas200702/anidev-v2/commit/b8cc041e48c552d30ef1dffed003c3b795aa7b72))
+
 ## [0.71.0](https://github.com/Sebas200702/anidev-v2/compare/v0.70.0...v0.71.0) (2026-12-21)
 
 ### Features
