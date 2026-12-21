@@ -15,9 +15,11 @@
  * @module scripts/scene-index/crowd-verify
  */
 import { redis } from '@lib/cache'
+import { COMMAND_TIMEOUT_MS } from '@lib/cache/client'
 import { QUEUE_KEY } from '@search/services/scene-crowd'
 import { Client } from 'pg'
 import { afterFailure } from './crowd-logic'
+import { blockSeconds, runLoop } from './crowd-loop'
 import { parseEntry } from './crowd-payload'
 import { processEntry } from './crowd-process'
 import { releaseBatch } from './crowd-release'
@@ -29,7 +31,7 @@ const flag = (name: string): string | undefined => {
 
 const popOnce = async (): Promise<string | null> => redis.rpop(QUEUE_KEY)
 const popBlocking = async (): Promise<string | null> =>
-  (await redis.brpop(QUEUE_KEY, 5))?.[1] ?? null
+  (await redis.brpop(QUEUE_KEY, blockSeconds(COMMAND_TIMEOUT_MS)))?.[1] ?? null
 
 type Opts = { k: number; minMatch: number }
 
@@ -78,13 +80,23 @@ const main = async () => {
   process.on('SIGINT', () => {
     stop = true
   })
-  while (!stop) {
-    const raw = await (once ? popOnce() : popBlocking())
-    if (raw === null) {
-      if (once) break
-      continue
+  if (once) {
+    for (;;) {
+      const raw = await popOnce()
+      if (raw === null) break
+      await handleRaw(raw, opts, db)
     }
-    await handleRaw(raw, opts, db)
+  } else {
+    await runLoop({
+      isStopped: () => stop,
+      sleep: (ms) => new Promise((r) => setTimeout(r, ms)),
+      log: (m, e) => console.error(m, (e as Error).message),
+      backoffMs: 2_000,
+      step: async () => {
+        const raw = await popBlocking()
+        if (raw !== null) await handleRaw(raw, opts, db)
+      },
+    })
   }
   await db.end()
   redis.disconnect()

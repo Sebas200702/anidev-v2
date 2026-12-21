@@ -26,12 +26,12 @@ Default command is the continuous loop. For a one-shot drain append
 
 Required (validated on import by `@config/env`):
 
-| Variable             | Value                                                  |
-| -------------------- | ------------------------------------------------------ |
-| `DATABASE_URL`       | Production PostgreSQL (same as the app)                |
-| `REDIS_URL`          | Production Dragonfly (same queue the app pushes to)    |
-| `APP_BASE_URL`       | Any valid URL (same as the app; only validated)        |
-| `BETTER_AUTH_SECRET` | >= 32 chars (same as the app; only validated)          |
+| Variable             | Value                                                    |
+| -------------------- | -------------------------------------------------------- |
+| `DATABASE_URL`       | Production PostgreSQL (same as the app)                  |
+| `REDIS_URL`          | Production Dragonfly (same queue the app pushes to)      |
+| `APP_BASE_URL`       | Any valid URL (same as the app; only validated)          |
+| `BETTER_AUTH_SECRET` | >= 32 chars (same as the app; only validated)            |
 | `SCENE_APP_URL`      | App inside the network, e.g. `http://<app-service>:3000` |
 
 Same as the app, needed to resolve and decode streams: `STREAM_SIGNING_SECRET`,
