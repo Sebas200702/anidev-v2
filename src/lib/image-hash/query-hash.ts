@@ -8,15 +8,10 @@ import sharp from 'sharp'
 import { computeDhash } from './dhash'
 import { sha256Hex } from './hash'
 import { phashFromRaster } from './phash'
-import { type CroppedImage, grayRaster, type ImageInput } from './preprocess'
+import { grayRaster, type ImageInput, type RawImage } from './preprocess'
+import { cropRaster, findTrimCrop } from './trim-crop'
 import type { QueryHashes, QueryHashVariant } from './types'
 
-/** `sharp.trim` tolerance on 0-255 channel differences. */
-const TRIM_THRESHOLD = 12
-/** A side must lose at least this fraction to count as a real border. */
-const MIN_TRIM_FRACTION = 0.02
-/** The trimmed image must keep at least this fraction of the area. */
-const MIN_KEPT_AREA = 0.4
 /** A pixel is "dominant" when within this gray distance of the median. */
 const DOMINANT_TOLERANCE = 8
 /**
@@ -36,81 +31,46 @@ const dominantFraction = (px: Uint8Array): number => {
   return near / px.length
 }
 
-/** Longest side of the thumbnail used to find borders. */
-const TRIM_PROBE_SIZE = 320
-
 /**
- * Crop rectangle (full-resolution, after EXIF rotation) that removes uniform
- * borders, or `null` when they are negligible. Borders are located on a small
- * thumbnail so the common no-border case stays cheap.
+ * Longest side of the single decoded raster every hash variant reuses. Well
+ * above the largest hash working size (32 px) and the border probe (320 px).
  */
-const findTrimCrop = async (
-  bytes: Uint8Array
-): Promise<CroppedImage['crop'] | null> => {
-  try {
-    const meta = await sharp(bytes).metadata()
-    const swap = (meta.orientation ?? 1) >= 5
-    const width = swap ? meta.height : meta.width
-    const height = swap ? meta.width : meta.height
-    if (!width || !height) return null
-    const thumb = await sharp(bytes)
-      .rotate()
-      .resize(TRIM_PROBE_SIZE, TRIM_PROBE_SIZE, {
-        fit: 'inside',
-        withoutEnlargement: true,
-      })
-      .flatten({ background: '#ffffff' })
-      .raw()
-      .toBuffer({ resolveWithObject: true })
-    const { width: thumbWidth, height: thumbHeight } = thumb.info
-    // trim() runs before any resize in a sharp pipeline, hence the second step.
-    const { info } = await sharp(thumb.data, {
-      raw: {
-        width: thumbWidth,
-        height: thumbHeight,
-        channels: thumb.info.channels,
-      },
+export const QUERY_DECODE_SIZE = 640
+
+/** Decodes `bytes` once: EXIF-rotated, flattened to RGB, longest side capped. */
+const decodeOnce = async (bytes: Uint8Array): Promise<RawImage> => {
+  const { data, info } = await sharp(bytes)
+    .rotate()
+    .flatten({ background: '#ffffff' })
+    .resize(QUERY_DECODE_SIZE, QUERY_DECODE_SIZE, {
+      fit: 'inside',
+      withoutEnlargement: true,
     })
-      .trim({ threshold: TRIM_THRESHOLD })
-      .raw()
-      .toBuffer({ resolveWithObject: true })
-    const sx = width / thumbWidth
-    const sy = height / thumbHeight
-    const offX = -(info.trimOffsetLeft ?? 0)
-    const offY = -(info.trimOffsetTop ?? 0)
-    const left = Math.round(offX * sx)
-    const top = Math.round(offY * sy)
-    const right = Math.round((thumbWidth - info.width - offX) * sx)
-    const bottom = Math.round((thumbHeight - info.height - offY) * sy)
-    const crop = {
-      left,
-      top,
-      width: width - left - right,
-      height: height - top - bottom,
-    }
-    const meaningful =
-      Math.max(left, right) >= width * MIN_TRIM_FRACTION ||
-      Math.max(top, bottom) >= height * MIN_TRIM_FRACTION
-    const kept = (crop.width * crop.height) / (width * height)
-    if (!meaningful || kept < MIN_KEPT_AREA) return null
-    return crop.width > 0 && crop.height > 0 ? crop : null
-  } catch {
-    return null
+    .raw()
+    .toBuffer({ resolveWithObject: true })
+  return {
+    data,
+    width: info.width,
+    height: info.height,
+    channels: info.channels as 3 | 4,
   }
 }
+
+const rawOptions = (img: RawImage) => ({
+  raw: { width: img.width, height: img.height, channels: img.channels },
+})
 
 /** Hashes one view of the image with the catalog pipeline. */
 const hashView = async (
   label: QueryHashVariant['label'],
   input: ImageInput
 ): Promise<{ variant: QueryHashVariant; dominant: number }> => {
-  const raster = await grayRaster(input, 32, 32)
+  const [raster, dhash] = await Promise.all([
+    grayRaster(input, 32, 32),
+    computeDhash(input),
+  ])
   return {
-    variant: {
-      label,
-      phash: phashFromRaster(raster),
-      dhash: await computeDhash(input),
-    },
+    variant: { label, phash: phashFromRaster(raster), dhash },
     dominant: dominantFraction(raster),
   }
 }
@@ -123,13 +83,16 @@ const hashView = async (
 export const computeQueryHashes = async (
   bytes: Uint8Array
 ): Promise<QueryHashes> => {
+  const img = await decodeOnce(bytes)
   const [original, crop] = await Promise.all([
-    hashView('original', bytes),
-    findTrimCrop(bytes),
+    hashView('original', img),
+    findTrimCrop(img),
   ])
   const variants = [original.variant]
   if (crop) {
-    variants.push((await hashView('trimmed', { bytes, crop })).variant)
+    variants.push(
+      (await hashView('trimmed', await cropRaster(img, crop))).variant
+    )
   }
   return {
     sha256: sha256Hex(bytes),

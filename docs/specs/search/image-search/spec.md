@@ -58,7 +58,7 @@ similarity }` (seconds into the episode; `similarity = 1 - distance / 128`).
 The search modal shows `EP <episode> · <m:ss>` on the answering row.
 
 Portrait images and URL inputs without bytes skip the layer. The layer shares
-the 5 s search budget and has its own 2 s cap; a failure or timeout falls
+the 5 s search budget and has its own 5 s cap (`SCENE_STEP_TIMEOUT_MS`, equal to the whole budget, so the scene lookup is never cut earlier than the cascade itself); a failure or timeout falls
 through to the next layer and the result is not cached.
 
 #### Scenario: A screenshot within the threshold
