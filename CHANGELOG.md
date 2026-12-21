@@ -3,6 +3,74 @@
 Updated automatically on every release by `.github/workflows/deploy.yml`
 (`chore(release): vX.Y.Z` commit on `master`). Do not edit by hand.
 
+## [0.71.0](https://github.com/Sebas200702/anidev-v2/compare/v0.70.0...v0.71.0) (2026-12-21)
+
+### Features
+
+- **player:** contribute scene fingerprints while an episode plays ([a5dda87](https://github.com/Sebas200702/anidev-v2/commit/a5dda87a0c8ff286ec49c98e8deeccf1a5e36248))
+- **scene-index:** add a bench for server spot-check cost ([1a3198c](https://github.com/Sebas200702/anidev-v2/commit/1a3198ca7ac430eaa82befd8de0dbdb4d399945f))
+- **scene-index:** verify queued crowd batches with a random spot-check before storing them ([7f86f94](https://github.com/Sebas200702/anidev-v2/commit/7f86f9437f91a1bbdbb0c9682b94bbd367b5e691))
+- **search:** accept crowd scene fingerprints through a signed session and a bounded queue ([c641b5e](https://github.com/Sebas200702/anidev-v2/commit/c641b5eb8c4b0cd049d79661b9b3d83eb40f5da0))
+- **search:** add a dev lab that measures in-browser scene hashing ([4acc295](https://github.com/Sebas200702/anidev-v2/commit/4acc295e38d49ac2766a0ef9bd39c68d3f71c5af))
+- **search:** add a frame probe that compares browser frames with ffmpeg decodes ([37e7a40](https://github.com/Sebas200702/anidev-v2/commit/37e7a4083398b9d5ea46a749d0363947532efefa))
+- **search:** add capture, rendition and diagnostics controls to the scene hash lab ([9a6be02](https://github.com/Sebas200702/anidev-v2/commit/9a6be0206d2482cef001b370af3ee7b7f325a1f6))
+- **search:** answer franchise-first with a watch order when the entry is unknown ([927981c](https://github.com/Sebas200702/anidev-v2/commit/927981c847113d8a45a287b000875758eb052545))
+- **search:** answer multi-anime hash matches with franchise-grouped candidates ([f05e5d1](https://github.com/Sebas200702/anidev-v2/commit/f05e5d10821b8e630a20009b56c9c3f83230e5ed))
+- **search:** ask the vision LLM for season cues and group franchise entries when unsure ([b7d8d6b](https://github.com/Sebas200702/anidev-v2/commit/b7d8d6b7768f776d528e6ed7fcc36b45ef49981f))
+- **search:** ground the vision LLM with catalog posters and nearest-hash cues ([dc36890](https://github.com/Sebas200702/anidev-v2/commit/dc368903807f655372c19133aab6b6ca9a8bbaac))
+- **search:** hard negatives, degraded queries and Postgres bench for the scene pilot ([263b80e](https://github.com/Sebas200702/anidev-v2/commit/263b80e15a75645aea1394eceb711460654ecd74))
+- **search:** image search cascade with perceptual-hash layer and learned memory ([978306d](https://github.com/Sebas200702/anidev-v2/commit/978306d3d718fc80cecc25bb306f4465925b0e78))
+- **search:** image search result page with drag and drop ([ffc038e](https://github.com/Sebas200702/anidev-v2/commit/ffc038e1282c38f3e63986712cf6a3b195df4a05))
+- **search:** index each opening and ending once using AniSkip intervals ([2b02c1c](https://github.com/Sebas200702/anidev-v2/commit/2b02c1c0c8695fa8aefbd2ef13a8f4a0917e888f))
+- **search:** keep the image search entry discreet ([c0acad4](https://github.com/Sebas200702/anidev-v2/commit/c0acad432fdb96236d33c4edc859ff6125a4a46a))
+- **search:** measure keyframe, sampled and VAAPI decode modes for the scene index ([b91fd03](https://github.com/Sebas200702/anidev-v2/commit/b91fd038ee9f1146809f47371672f9b9b1821965))
+- **search:** opt-in adult rows in the media hash backfill ([ee1871f](https://github.com/Sebas200702/anidev-v2/commit/ee1871f7194495b381ab6f17937d95ea878d57f0))
+- **search:** require two users before a candidate pick serves everyone ([0447332](https://github.com/Sebas200702/anidev-v2/commit/044733233298e64b10879446c060be775d43520e))
+- **search:** run image searches inside the search page ([d5e248b](https://github.com/Sebas200702/anidev-v2/commit/d5e248b6ca6783592fe372e8de2d5814a2c2972f))
+- **search:** scene fingerprint descriptor and scene index pilot tooling ([11ddb9d](https://github.com/Sebas200702/anidev-v2/commit/11ddb9dda066a2f0982a18601a29ebdc86774c95))
+- **search:** scene index layer with banded scene_frame lookup and incremental loader ([36375c4](https://github.com/Sebas200702/anidev-v2/commit/36375c48b553a842fd8fadc96010b434790259e1))
+- **search:** scene index pilot evaluator with trace.moe grouping and config sweep ([37ee839](https://github.com/Sebas200702/anidev-v2/commit/37ee839af822dfb34e5a3055948605aa20b3cee5))
+- **search:** shard the scene index pilot run across processes ([d6a832a](https://github.com/Sebas200702/anidev-v2/commit/d6a832aca7a904b29dd558784bc47a5958190cc8))
+- **search:** shared-frame filter, hash trim default and banded Postgres lookup for the scene index ([027bd85](https://github.com/Sebas200702/anidev-v2/commit/027bd858d158d39c314e1fcec9e0113bca4da1aa))
+- **search:** top-N manifest, full-episode indexing and direct parallel downloads for the scene index ([857daa2](https://github.com/Sebas200702/anidev-v2/commit/857daa2c116685a265d468b25bccaa85ddb0a3f7))
+- **settings:** let viewers opt out of image search fingerprinting and explain it in the privacy policy ([ccb8eab](https://github.com/Sebas200702/anidev-v2/commit/ccb8eab7765aa0c41d21e87f59ea05ac935d3188))
+
+### Bug Fixes
+
+- **config:** read the crowd scene flags from the environment ([3fa2d64](https://github.com/Sebas200702/anidev-v2/commit/3fa2d64c40c8a996102a5fd629e6766b22d0bc89))
+- **player:** resolve fetch at call time in the scene contributor and add dev diagnostics ([c6d7025](https://github.com/Sebas200702/anidev-v2/commit/c6d70259e2e14fc581146b87750c120464be3ad6))
+- **search:** accept any indexed episode as the scene hash lab pick ([ff53f42](https://github.com/Sebas200702/anidev-v2/commit/ff53f424ec3f55f24b29f666d66b08c93dfcf6f6))
+- **search:** bound crowd batches by bytes, range and source and guard the queue against floods ([d1a6818](https://github.com/Sebas200702/anidev-v2/commit/d1a681889ad50632dd9806835f1ae759c9a7a795))
+- **search:** feature the image's own entry when it is known ([6091456](https://github.com/Sebas200702/anidev-v2/commit/609145623411dcc7d27920ba5a5b1bb07ee7fb5d))
+- **search:** guard empty reduces and validate script paths flagged by SonarCloud ([2943b72](https://github.com/Sebas200702/anidev-v2/commit/2943b7216f99b65a28c378cce2f66d6cf8014a99))
+- **search:** keep image search out of shared chunks, make integration specs self-seeding and size the client budget ([b5f5952](https://github.com/Sebas200702/anidev-v2/commit/b5f5952bf19e980d7ca92ff1ee9ada6c9c1ad101))
+- **search:** keep the franchise answer a guide, not a question ([2ca147f](https://github.com/Sebas200702/anidev-v2/commit/2ca147f592162f17bfa67ececfc9b9302a51a48a))
+- **search:** pass HLS-only ffmpeg input flags only to HLS sources ([887150c](https://github.com/Sebas200702/anidev-v2/commit/887150c9bd0978f570180ededdb06aa5c1e111df))
+- **search:** re-check eligibility when confirming a hash candidate ([a41236e](https://github.com/Sebas200702/anidev-v2/commit/a41236e7171304e65664ddb2a7d677cb16588279))
+- **search:** report activation per caller and bound the franchise walk ([869e313](https://github.com/Sebas200702/anidev-v2/commit/869e313bbd283541e5750562c7b03f214d686438))
+- **search:** resume lab sampling after a backward seek and add a dev automation hook ([65b0e57](https://github.com/Sebas200702/anidev-v2/commit/65b0e5782b3f88c699cfdfc535d3649a2093097d))
+- **search:** run hash calibration through the production hash step ([a5c6ca0](https://github.com/Sebas200702/anidev-v2/commit/a5c6ca0c572564cadc8d063a021ce6342657dd65))
+- **search:** satisfy lint rules in the scene lab, probe and diagnostics ([789b5d8](https://github.com/Sebas200702/anidev-v2/commit/789b5d8cbc6cee2a8695c194628fb795e4449598))
+- **search:** stop crossover specials from merging franchises ([9e0ce86](https://github.com/Sebas200702/anidev-v2/commit/9e0ce86ed2f3f490a260e0c2a1c60535cbb50ab4))
+
+### Code Refactoring
+
+- **search:** rebuild the image search dialog on the quick search design system ([efa9840](https://github.com/Sebas200702/anidev-v2/commit/efa98403ae13be57fcbdcb76b0fd37563b9355bf))
+- **search:** split oversized crowd and lab files and fix the lab without a pick ([7fbb2fd](https://github.com/Sebas200702/anidev-v2/commit/7fbb2fdc5899777ca272da2f0088ba9b9f366d81))
+- use aliases in scene tests and split the env schema and rate-limit rules ([75ec452](https://github.com/Sebas200702/anidev-v2/commit/75ec4522f219e70adf1c68d408051819c7a6c55d))
+- **search:** follow the repo conventions in image search code ([3a95d3c](https://github.com/Sebas200702/anidev-v2/commit/3a95d3c914ea12a41f09f6f27b22413016be7af3))
+
+### Documentation
+
+- **odd:** add the production SQL for the image search migrations ([67d9ad9](https://github.com/Sebas200702/anidev-v2/commit/67d9ad9aa0acb128346f1b7790f2753014ea88ff))
+- **odd:** image search feature log and handoff steps ([d4c65df](https://github.com/Sebas200702/anidev-v2/commit/d4c65dfe668a75f265dfc9eab60160880f1b72f1))
+- **odd:** log image search page integration and resume state ([a30ebec](https://github.com/Sebas200702/anidev-v2/commit/a30ebec7a398fd08b6ede654ae028f59bfdd15e4))
+- **odd:** log the crowd scene indexing build and its end-to-end check ([eadaff6](https://github.com/Sebas200702/anidev-v2/commit/eadaff6c5745c4a8a5e246ed3fe181f119133252))
+- **odd:** log the master merge, cleanup and green gate ([7717cc9](https://github.com/Sebas200702/anidev-v2/commit/7717cc95ec6bbf6fa54df2683ebb9831bc0d53b2))
+- **odd:** log the production migration run ([ed9bce3](https://github.com/Sebas200702/anidev-v2/commit/ed9bce3a93cc43a2a477507009098292e2d9d3ea))
+- **research:** scene index lite pilot results ([8bed65e](https://github.com/Sebas200702/anidev-v2/commit/8bed65e7df22a00c5619aaeeb9b811123d95ed84))
+- **research:** scene index pilot at 100 anime ([d867151](https://github.com/Sebas200702/anidev-v2/commit/d867151a58f75f13cb7d81ff76e2422a43bc4bec))
+
 ## [0.70.0](https://github.com/Sebas200702/anidev-v2/compare/v0.69.0...v0.70.0) (2026-12-20)
 
 ### Features
