@@ -121,6 +121,10 @@ add a Traefik domain for the storage compose (host `media.anidev.app`, service
 `minio`, port `9000`, HTTPS). No CSP edit is required — `policy.ts` adds
 `new URL(S3_PUBLIC_URL).origin` to `img-src` at runtime.
 
+### Crowd scene verifier container
+
+`docker/scene-verifier/` builds a long-lived worker (bun + ffmpeg) that drains the crowd scene contribution queue (`scripts/scene-index/crowd-verify.ts`); the app image ships neither scripts nor ffmpeg. Run it next to the app on `dokploy-network` with `SCENE_APP_URL` pointing at the app service. Env vars and commands: `docker/scene-verifier/README.md`.
+
 ### Optimized image cache volume
 
 `/media` keeps optimized images on disk (`@media/cache/media-cache`). The image

@@ -27,7 +27,7 @@ import { logger } from '@utils/logger-util'
 const ERROR_LOG_WINDOW = 5
 const INITIAL_RETRY_DELAY_MS = 250
 const MAX_RETRY_DELAY_MS = 30_000
-const COMMAND_TIMEOUT_MS = 3_000
+export const COMMAND_TIMEOUT_MS = 3_000
 
 /**
  * Reconnection policy for the Redis client: exponential backoff, never gives up.
