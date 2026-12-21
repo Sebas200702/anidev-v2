@@ -53,6 +53,7 @@ export const publicRoutes = [
   '/api/profile-gallery',
   '/api/csp-report',
   '/api/stream',
+  '/api/scene/contribute',
   '/media',
   '/og',
   '/music',

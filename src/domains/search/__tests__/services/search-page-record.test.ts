@@ -97,3 +97,20 @@ describe('recordSearchExecution', () => {
     expect(recordHistory).not.toHaveBeenCalled()
   })
 })
+
+describe('recordSearchExecution for an image search (S27)', () => {
+  it('records nothing: no counter, no history', async () => {
+    vi.clearAllMocks()
+    const img = `auto-${'c'.repeat(64)}`
+    expect(
+      await recordSearchExecution({
+        state: state({ type: 'anime', img, genre: ['action'] }),
+        total: 5,
+        userId: 'u1',
+      })
+    ).toBe(0)
+    expect(recordStats).not.toHaveBeenCalled()
+    expect(getRuns).not.toHaveBeenCalled()
+    expect(recordHistory).not.toHaveBeenCalled()
+  })
+})

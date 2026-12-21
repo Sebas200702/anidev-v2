@@ -118,3 +118,31 @@ describe('legacyQueryToSearchState — score slider', () => {
     expect(state).toMatchObject({ type: 'manga', yearFrom: 2013, yearTo: 2019 })
   })
 })
+
+describe('legacyQueryToSearchState with an image (S27)', () => {
+  const img =
+    'auto-eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee'
+
+  it('keeps img with the filters of the GET form', () => {
+    const state = legacyQueryToSearchState(
+      new URLSearchParams(`type=anime&q=&format=TV&img=${img}`)
+    )
+    expect(state).toMatchObject({ type: 'anime', img, format: ['tv'] })
+    expect(state.q).toBeUndefined()
+  })
+
+  it('lets a typed query replace the image', () => {
+    const state = legacyQueryToSearchState(
+      new URLSearchParams(`type=anime&q=berserk&img=${img}`)
+    )
+    expect(state).toMatchObject({ q: 'berserk' })
+    expect(state.img).toBeUndefined()
+  })
+
+  it('drops img outside the anime catalog', () => {
+    const state = legacyQueryToSearchState(
+      new URLSearchParams(`type=manga&img=${img}`)
+    )
+    expect(state.img).toBeUndefined()
+  })
+})

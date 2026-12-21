@@ -10,6 +10,7 @@
 import { getTableName, sql, type SQL } from 'drizzle-orm'
 import { db } from '@db/client'
 import { user } from '@db/schemas/auth-schema'
+import { imageSearchLearnedHash } from '@db/schemas/image-search-learned-hash'
 import { mangaProgress } from '@db/schemas/manga-progress'
 import { musicPlay } from '@db/schemas/music-play'
 import { partyMember } from '@db/schemas/party-member'
@@ -95,6 +96,11 @@ const buildStatements = (anonymousId: string, newId: string): SQL[] => [
     and a.room_id = n.room_id`,
   move(partyMember, 'user_id', anonymousId, newId),
   move(partyRoom, 'owner_id', anonymousId, newId),
+  // Learned image hashes: an entry the account already voted keeps its row.
+  sql`delete from ${t(imageSearchLearnedHash)} a using ${t(imageSearchLearnedHash)} n
+    where a.user_id = ${anonymousId} and n.user_id = ${newId}
+    and a.sha256 = n.sha256 and a.anime_id = n.anime_id and a.source = n.source`,
+  move(imageSearchLearnedHash, 'user_id', anonymousId, newId),
 ]
 
 /**

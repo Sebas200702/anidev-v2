@@ -1,0 +1,127 @@
+---
+/**
+ * SceneHashLab — dev-only measurement bench for client-side scene hashing.
+ *
+ * @module domains/search/components/scene-hash-lab
+ * @remarks
+ * S28 phase 1. Presentational: the page route supplies the indexed episodes.
+ * Plays the picked episode through the app's own stream pipeline, hashes
+ * frames in a worker and compares them to the `scene_frame` rows. The client
+ * logic lives in `lab-controller.ts` (a plain script, no framework).
+ */
+import LabToolbar from './lab-toolbar.astro'
+import type { SceneHashLabProps } from './types'
+
+const { entries, malId, episode, maxDistance } =
+  Astro.props as SceneHashLabProps
+
+const stats: [string, string][] = [
+  ['sampled', 'Frames sampled'],
+  ['pct-p', `pHash ≤ ${maxDistance}`],
+  ['pct-d', `dHash ≤ ${maxDistance}`],
+  ['pct-combined', `pHash+dHash ≤ ${maxDistance}`],
+  ['worker-hash', 'Hash maths in worker, p50 / p95'],
+  ['worker-total', 'Draw + readback + hash in worker, p50 / p95'],
+  ['main-ms', 'Main-thread time per sample, p50 / p95'],
+  ['bytes-frame', 'Upload per frame'],
+  ['bytes-episode', 'Upload per 24-minute episode (3 fps)'],
+  ['tainted', 'Canvas tainted'],
+  ['level', 'hls level'],
+  ['video-size', 'Decoded video size'],
+  ['capture-mode', 'Capture / rendition / sampler'],
+  ['user-agent', 'User agent'],
+]
+const labelClass =
+  'font-label text-11 tracking-[0.12em] text-neutral-300 uppercase'
+const buttonClass =
+  'border-border-strong bg-surface text-neutral-200 hover:border-neutral-500 focus-visible:outline-focus rounded-editorial inline-flex h-9 cursor-pointer items-center border px-4 text-xs focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-50'
+---
+
+<section
+  data-scene-hash-lab
+  data-mal-id={malId}
+  data-episode={episode}
+  data-max-distance={maxDistance}
+  class="flex flex-col gap-6"
+>
+  <header class="flex flex-col gap-2">
+    <h1 class="font-display text-2xl tracking-[0.12em] text-neutral-50 uppercase">
+      Scene hash lab
+    </h1>
+    <p class="text-sm text-neutral-300">
+      Dev only. Hashes the playing episode in the browser and compares it to the
+      indexed frames (S28 phase 1).
+    </p>
+  </header>
+
+  <form method="get" data-astro-reload class="flex flex-wrap items-end gap-3">
+    <label class="flex flex-col gap-1">
+      <span class={labelClass}>Indexed episode</span>
+      <select
+        name="pick"
+        class="border-border-strong bg-surface rounded-editorial h-9 border px-2 text-sm text-neutral-100"
+      >
+        {
+          entries.flatMap((entry) =>
+            entry.episodes.map((ep) => (
+              <option
+                value={`${entry.animeId}-${ep}`}
+                selected={entry.animeId === malId && ep === episode}
+              >
+                {entry.title} · EP {ep} (mal {entry.animeId})
+              </option>
+            ))
+          )
+        }
+      </select>
+    </label>
+    <button type="submit" class={buttonClass}>Load</button>
+  </form>
+
+  <div class="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,640px)_1fr]">
+    <div class="flex flex-col gap-3">
+      <video
+        class="rounded-editorial aspect-video w-full bg-neutral-950"
+        playsinline
+        muted
+        controls></video>
+      <LabToolbar />
+      <p data-status role="status" class="text-sm text-neutral-300">Idle.</p>
+    </div>
+
+    <div class="flex flex-col gap-6">
+      <dl class="grid grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2">
+        {
+          stats.map(([key, label]) => (
+            <div class="flex flex-col gap-0.5">
+              <dt class={labelClass}>{label}</dt>
+              <dd
+                data-stat={key}
+                class="text-sm break-words text-neutral-50 tabular-nums"
+              >
+                –
+              </dd>
+            </div>
+          ))
+        }
+      </dl>
+      <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
+        <div class="flex flex-col gap-2">
+          <h2 class={labelClass}>pHash min Hamming (±1 s)</h2>
+          <div data-hist="p" class="flex flex-col gap-1"></div>
+        </div>
+        <div class="flex flex-col gap-2">
+          <h2 class={labelClass}>dHash min Hamming (±1 s)</h2>
+          <div data-hist="d" class="flex flex-col gap-1"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { mountSceneHashLab } from './lab-controller'
+
+  const root = document.querySelector<HTMLElement>('[data-scene-hash-lab]')
+  if (root) mountSceneHashLab(root)
+</script>

@@ -1,0 +1,18 @@
+---
+/**
+ * ImageSearchTriggerIsland — the camera button island of the search bar.
+ *
+ * @module domains/search/components/search-bar/image-search/image-search-trigger-island
+ * @remarks
+ * `hostId` is the element under the bar where the panel renders.
+ */
+import { ImageSearchTrigger } from './image-search-trigger'
+
+interface Props {
+  hostId: string
+}
+
+const { hostId } = Astro.props as Props
+---
+
+<ImageSearchTrigger client:idle hostId={hostId} />

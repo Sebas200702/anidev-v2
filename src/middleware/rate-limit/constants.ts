@@ -74,3 +74,19 @@ export const ANONYMOUS_SIGN_IN_PATH = '/api/auth/anonymous'
 export const CSP_REPORT_RATE_LIMIT = 30
 /** Violation report: `POST /api/csp-report` (with or without trailing slash). */
 export const CSP_REPORT_ROUTE = /^\/api\/csp-report\/?$/
+/** Image-search feedback (`rl:image-feedback:<ip>`): each vote is a DB write. */
+export const IMAGE_FEEDBACK_RATE_LIMIT = 20
+/** Feedback vote: `POST /api/search/image/feedback` (with or without trailing slash). */
+export const IMAGE_FEEDBACK_PATH = /^\/api\/search\/image\/feedback\/?$/
+/** Image-search feedback per signed-in user (`rl:image-feedback:user:<id>`). */
+export const IMAGE_FEEDBACK_USER_RATE_LIMIT = 30
+/** Window of the per-user feedback bucket: one hour. */
+export const IMAGE_FEEDBACK_USER_WINDOW_SECONDS = 3600
+/** Crowd scene session (`rl:scene-session:<ip>`): one DB read per call. */
+export const SCENE_SESSION_RATE_LIMIT = 30
+/** Session: `POST /api/scene/contribute/session` (with or without trailing slash). */
+export const SCENE_SESSION_PATH = /^\/api\/scene\/contribute\/session\/?$/
+/** Crowd scene batch (`rl:scene-batch:<ip>`): each one is queued for verification. */
+export const SCENE_BATCH_RATE_LIMIT = 20
+/** Batch: `POST /api/scene/contribute/batch` (with or without trailing slash). */
+export const SCENE_BATCH_PATH = /^\/api\/scene\/contribute\/batch\/?$/

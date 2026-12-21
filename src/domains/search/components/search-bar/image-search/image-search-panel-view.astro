@@ -1,0 +1,39 @@
+---
+/**
+ * ImageSearchPanelView — the search bar with its image panel, for the showcase.
+ *
+ * @module domains/search/components/search-bar/image-search/image-search-panel-view
+ * @remarks
+ * `closed` is the live bar (click the camera, drop a file on the bar, paste);
+ * `query chip` is the bar of the results page with the camera-icon chip; the
+ * other states pin the popover open under the camera with a fixed state.
+ */
+import SearchBar from '@search/components/search-bar/search-bar.astro'
+import { POPOVER_HOST_CLASS } from './chip-logic'
+import {
+  ImageSearchPanelPreview,
+  type PanelPreviewState,
+} from './image-search-panel-preview'
+
+interface Props {
+  state?: 'closed' | 'query chip' | PanelPreviewState
+  error?: string
+}
+
+const { state = 'closed', error } = Astro.props as Props
+---
+
+<div class="relative pb-96">
+  <SearchBar
+    formId="showcase-image-search"
+    type="anime"
+    img={state === 'query chip' ? 'preview' : undefined}
+  />
+  {
+    state !== 'closed' && state !== 'query chip' && (
+      <div class={POPOVER_HOST_CLASS}>
+        <ImageSearchPanelPreview client:load state={state} error={error} />
+      </div>
+    )
+  }
+</div>

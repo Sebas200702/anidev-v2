@@ -75,9 +75,14 @@ export const legacyQueryToSearchState = (
   const isPageType = isOneOf(SEARCH_PAGE_TYPES, rawType)
   const type: SearchType = isPageType ? rawType : 'anime'
 
+  const image = params.get('img')?.trim()
   const segments = [
-    ...collectQueryValues(params, isPageType ? 'catalog' : 'format'),
-  ].map(([key, list]) => buildSegment(key, list))
+    ...[...collectQueryValues(params, isPageType ? 'catalog' : 'format')].map(
+      ([key, list]) => buildSegment(key, list)
+    ),
+    // The image filter form carries the image id (S27); the parser validates it.
+    ...(image ? [`img-${image}`] : []),
+  ]
   const query = segments.filter(
     (segment) => segment.startsWith('q-') && parseSearchPath([type, segment]).ok
   )

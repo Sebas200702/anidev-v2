@@ -1,0 +1,53 @@
+---
+/**
+ * Dev-only lab: can a viewer's browser reproduce the indexer's scene hashes?
+ *
+ * @module pages/lab/scene-hash
+ * @remarks
+ * S28 phase 1 measurement bench. Answers `404` outside `import.meta.env.DEV`
+ * and is `noindex`. Container: lists indexed episodes and passes the pick down.
+ */
+import { SceneHashLab } from '@search/components/scene-hash-lab'
+import { SCENE_MAX_DISTANCE } from '@search/services/image-search'
+import { sceneLabService } from '@search/services/scene-lab'
+import Base from '@layouts/base-layout.astro'
+
+if (!import.meta.env.DEV) return new Response(null, { status: 404 })
+
+const listed = await sceneLabService.listIndexedAnime(40)
+const [pickedId, pickedEpisode] = (Astro.url.searchParams.get('pick') ?? '')
+  .split('-')
+  .map(Number)
+// No `?pick=` (or a malformed one) parses to NaN: treat it as no pick.
+const hasPick = Number.isSafeInteger(pickedId) && Number.isSafeInteger(pickedEpisode)
+const inList =
+  hasPick &&
+  listed.some(
+    (e) => e.animeId === pickedId && e.episodes.includes(pickedEpisode)
+  )
+// A pick outside the list is valid when `scene_frame` has rows for it.
+const extra = inList || !hasPick
+  ? null
+  : await sceneLabService.findIndexedEpisode(pickedId, pickedEpisode)
+const entries = extra ? [extra, ...listed] : listed
+const first = listed[0]
+const malId = inList || extra ? pickedId : (first?.animeId ?? 0)
+const episode = inList || extra ? pickedEpisode : (first?.episodes[0] ?? 0)
+---
+
+<Base
+  title="Scene hash lab - AniDev"
+  description="Dev-only scene hash parity lab."
+  imageUrl=""
+  url={Astro.url.pathname}
+  noIndex
+>
+  <div class="flex flex-col gap-8 px-4 py-12 md:px-16 md:py-16">
+    <SceneHashLab
+      entries={entries}
+      malId={malId}
+      episode={episode}
+      maxDistance={SCENE_MAX_DISTANCE}
+    />
+  </div>
+</Base>

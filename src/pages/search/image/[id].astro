@@ -1,0 +1,14 @@
+---
+/**
+ * Old image search result URL — `/search/image/<id>` (S26) — kept as a 301 to
+ * the image search inside the search page (S27).
+ *
+ * @module pages/search/image/[id]
+ */
+import { parseResultId } from '@search/services/image-search'
+import { imageSearchHref } from '@search/utils/search-url'
+
+const id = Astro.params.id ?? ''
+if (!parseResultId(id)) return Astro.rewrite('/404')
+return Astro.redirect(imageSearchHref(id), 301)
+---

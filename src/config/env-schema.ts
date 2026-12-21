@@ -10,12 +10,14 @@ import {
   optionalSecret,
   optionalBoolean,
   optionalSmtpUrl,
+  optionalPositiveInt,
   optionalUrl,
   PAIRED_KEYS,
   STORAGE_KEYS,
   withDefault,
-  DEFAULT_MIRURO_SEAL_KEY,
+  miruroSealKey,
 } from '@config/env-fields'
+import { imageSearchEnvShape } from '@config/env-image-search'
 
 /**
  * Zod schema defining required and optional environment variables.
@@ -60,6 +62,12 @@ import {
  *   `PROVIDER_SERVICE_URL` when resolving episode sources.
  * @property PROVIDER_SERVICE_TIMEOUT_MS - Optional timeout in milliseconds for
  *   `PROVIDER_SERVICE_URL` resolve requests; defaults to `12_000` in the client.
+ * @property PROXY_POOL_URLS - Optional comma/newline-separated proxy URLs for
+ *   rotating scraper proxies.
+ * @property PROXY_POOL_FILE - Optional path to a proxy list file, one proxy
+ *   per line.
+ * @remarks
+ * The image search and scene-index variables live in `imageSearchEnvShape`.
  */
 export const envSchema = z
   .object({
@@ -108,25 +116,17 @@ export const envSchema = z
         .refine((value) => isAbsolute(value), 'Must be an absolute path')
         .optional()
     ),
-    MEDIA_CACHE_BUDGET_MB: z.preprocess(
-      (value) => (value === '' ? undefined : value),
-      z.coerce.number().int().positive().optional()
-    ),
+    MEDIA_CACHE_BUDGET_MB: optionalPositiveInt,
 
     STREAM_SIGNING_SECRET: optionalSecret,
-    MIRURO_SEAL_KEY: z.preprocess(
-      (value) => (value === '' ? undefined : value),
-      z
-        .string()
-        .regex(/^[0-9a-fA-F]{32}$/, 'Must be 32 hex chars (16 bytes)')
-        .default(DEFAULT_MIRURO_SEAL_KEY)
-    ),
+    MIRURO_SEAL_KEY: miruroSealKey,
     PROVIDER_SERVICE_URL: optionalUrl,
     PROVIDER_SERVICE_SECRET: optionalSecret,
-    PROVIDER_SERVICE_TIMEOUT_MS: z.preprocess(
-      (value) => (value === '' ? undefined : value),
-      z.coerce.number().int().positive().optional()
-    ),
+    PROVIDER_SERVICE_TIMEOUT_MS: optionalPositiveInt,
+
+    PROXY_POOL_URLS: optionalSecret,
+    PROXY_POOL_FILE: optionalSecret,
+    ...imageSearchEnvShape,
   })
   .superRefine((values, context) => {
     for (const [first, second] of PAIRED_KEYS) {

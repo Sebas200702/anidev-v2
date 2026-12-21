@@ -60,6 +60,14 @@ export const CACHE_VERSIONS = {
   queueSimilar: 2,
   episodePlayback: 2,
   guestUpload: 1,
+  imageSearchModels: 2,
+  imageSearchPage: 1,
+  imageSearchResult: 2,
+  sceneCrowdQueue: 1,
+  sceneCrowdFlag: 1,
+  sceneCrowdUsed: 1,
+  sceneCrowdPending: 1,
+  sceneCrowdIpq: 1,
 } as const
 
 /** Name of a versioned cache payload. */

@@ -21,6 +21,7 @@ export const loadEpisode = async (
   { startAt, signal }: EngineLoadOptions
 ): Promise<void> => {
   const { video } = ctx
+  ctx.sceneHook?.stop()
   ctx.recorder?.flush(video.currentTime, video.duration)
   // The new episode's first events (position 0, resume seek) must not reach
   // the previous episode's recorder.

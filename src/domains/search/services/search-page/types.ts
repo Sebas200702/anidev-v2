@@ -6,6 +6,7 @@
 import type { CatalogRequestType } from '@search/mappers/catalog-request'
 import type { CatalogSearchAllGroup, TrendingSearch } from '@search/schemas'
 import type { SearchPreview } from '@search/schemas/search-preview-schema'
+import type { ImageSearchResult } from '@search/schemas/image-search-schema'
 import type { CatalogSearchResult } from '@search/services/catalog-search'
 import type { ResolvedFacets } from '@search/services/search-facets'
 
@@ -26,6 +27,8 @@ export type CatalogPageView =
       labels: ResolvedFacets
       isStale: boolean
       featured?: FeaturedResult
+      /** Present on an image search page (S27); `result: null` = expired. */
+      image?: { result: ImageSearchResult | null; malIds: number[] }
     }
 
 /** The grouped `all` page. */

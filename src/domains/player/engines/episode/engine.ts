@@ -34,6 +34,7 @@ import { loadEpisode } from './load-episode'
 import { patchSession, resetSession, setEpisodeControls } from './session'
 import { castTargetOf } from './cast-target'
 import { createVideoAudio } from './audio-route'
+import { createSceneHook } from './scene-hook'
 import { createVideoElement, readSnapshot } from './video'
 import { bindVideoEvents } from './video-events'
 import type { EpisodeEngineDeps } from './deps'
@@ -72,10 +73,12 @@ export const createEpisodeEngine = (
       })
       ctx.heights = result.heights
       ctx.playing = source
+      ctx.sceneHook?.onSource()
     },
     report,
     onExhausted: () => sourcesExhausted(ctx.item?.uid ?? 'episode'),
   })
+  ctx.sceneHook = createSceneHook(ctx, deps.sceneContribute)
   const cueWatcher = createCueWatcher(video, (cues) => patchSession({ cues }))
   ctx.watchCues = cueWatcher.watch
   ctx.refreshPreview = createPreviewRefresh(ctx, deps.fetchImpl)
@@ -125,6 +128,7 @@ export const createEpisodeEngine = (
       if (video.parentNode !== surface) surface.append(video)
     },
     destroy() {
+      ctx.sceneHook?.stop()
       ctx.recorder?.flush(video.currentTime, video.duration)
       ctx.controller.abort()
       // Close the pop-up and forget the home so its `pagehide` cannot bring

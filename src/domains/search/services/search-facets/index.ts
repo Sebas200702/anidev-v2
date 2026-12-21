@@ -5,3 +5,4 @@
  */
 export * from './service'
 export * from './option-counts'
+export * from './load-vocabulary'

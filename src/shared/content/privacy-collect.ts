@@ -11,6 +11,7 @@ import {
   IconUserOff,
   IconVideo,
 } from '@tabler/icons-react'
+import { PRIVACY_IMAGE_SEARCH_SECTION } from './privacy-image-search'
 import { PRIVACY_SERVICE_SECTIONS } from './privacy-collect-services'
 
 export const PRIVACY_COLLECT_SECTIONS: readonly ContentSection[] = [
@@ -48,4 +49,5 @@ export const PRIVACY_COLLECT_SECTIONS: readonly ContentSection[] = [
     ],
   },
   ...PRIVACY_SERVICE_SECTIONS,
+  PRIVACY_IMAGE_SEARCH_SECTION,
 ]

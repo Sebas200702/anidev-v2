@@ -52,13 +52,17 @@ export const removeSearchFacet = (
   return { ...state, [key]: undefined, page: 1 }
 }
 
-/** Same query in another catalog, facets cleared (they rarely carry over). */
+/**
+ * Same query in another catalog, facets cleared (they rarely carry over).
+ * An image search (S27) only exists in the anime catalog and stays there.
+ */
 export const switchSearchCatalog = (
   state: SearchUrlState,
   type: SearchType
 ): SearchUrlState => ({
   type,
   q: state.q,
+  ...(type === 'anime' && state.img ? { img: state.img } : {}),
   genre: [],
   status: [],
   format: [],

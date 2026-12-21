@@ -53,6 +53,16 @@ export const SHOWCASE_EXCLUDED: readonly ShowcaseExclusion[] = [
       'Composes the onboarding-theme pickers; the showcase follows the T15 migration of that unit',
   },
   { folder: 'search/continue-shelf', reason: PENDING },
+  {
+    folder: 'search/scene-hash-lab',
+    reason:
+      'Dev-only lab: needs a playing episode and the scene index to compare against',
+  },
+  {
+    folder: 'search/search-image-fact',
+    reason:
+      'Needs a stored image-search result (S27); its view builder is unit tested',
+  },
   { folder: 'settings/profile-panel', reason: PENDING },
   { folder: 'user/onboarding-closing', reason: PENDING },
   { folder: 'user/onboarding-done', reason: PENDING },
