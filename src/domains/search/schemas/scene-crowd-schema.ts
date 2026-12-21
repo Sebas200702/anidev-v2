@@ -10,6 +10,8 @@ import {
   MAX_DURATION_MS,
 } from '@search/services/scene-crowd/constants'
 
+/** Real stream source ids, e.g. `168760.sun.sub`, `46.monoschinos.sub`. */
+export const SOURCE_ID = /^\d{1,10}\.[a-z0-9-]{1,32}\.(sub|dub)$/
 const hash64 = z.string().regex(/^[0-9a-f]{16}$/)
 const ms = z
   .number()
@@ -19,9 +21,9 @@ const ms = z
 
 /** `POST /api/scene/contribute/session` body. */
 export const sceneSessionBodySchema = z.object({
-  animeId: z.number().int().positive(),
-  episode: z.number().int().min(0).max(100_000),
-  sourceId: z.string().min(1).max(200),
+  animeId: z.number().int().positive().max(2_147_483_647),
+  episode: z.number().int().min(0).max(10_000),
+  sourceId: z.string().regex(SOURCE_ID),
   durationMs: z.number().int().positive().max(MAX_DURATION_MS),
   device: z.enum(['fine', 'coarse']).optional(),
 })

@@ -10,12 +10,17 @@ import { AuthError } from '@shared/errors/auth-error'
 import { ErrorCodes } from '@shared/errors/codes'
 import {
   FLAG_TTL_SECONDS,
+  IP_QUEUE_MAX,
+  IP_QUEUE_WINDOW_SECONDS,
+  ipQueueKey,
+  pendingKey,
   QUEUE_KEY,
   QUEUE_MAX_LENGTH,
   flagKey,
   usedKey,
 } from './constants'
-import { SceneCrowdConflictError } from './errors'
+import { RateLimitedError } from '@shared/errors/rate-limited-error'
+import { SceneCrowdConflictError, SceneCrowdUnavailableError } from './errors'
 import { intersectsAny } from './ranges'
 import { getCrowdSecret } from './session'
 import { verifyToken } from './token'
@@ -52,14 +57,27 @@ export const submitBatch = async (
     throw new SceneCrowdConflictError('Range is not wanted')
   }
   const ttl = Math.max(1, Math.ceil((claims.exp - now) / 1000))
-  const first = await redis.set(
-    usedKey(claims.n, startMs),
-    '1',
-    'EX',
-    ttl,
-    'NX'
-  )
-  if (first === null) throw new SceneCrowdConflictError('Token already used')
+  const used = usedKey(claims.n, startMs)
+  const pending = pendingKey(animeId, episode, startMs)
+  const ipq = ipQueueKey(claims.ip)
+  if ((await redis.set(used, '1', 'EX', ttl, 'NX')) === null) {
+    throw new SceneCrowdConflictError('Token already used')
+  }
+  const release = async (decrement: boolean) => {
+    await redis.del(used, pending).catch(() => undefined)
+    if (decrement) await redis.decr(ipq).catch(() => undefined)
+  }
+  if ((await redis.set(pending, '1', 'EX', ttl, 'NX')) === null) {
+    await release(false)
+    throw new SceneCrowdConflictError('Range already pending verification')
+  }
+  const count = await redis.incr(ipq)
+  if (count === 1) await redis.expire(ipq, IP_QUEUE_WINDOW_SECONDS)
+  if (count > IP_QUEUE_MAX) {
+    const retry = Math.max(1, await redis.ttl(ipq))
+    await release(true)
+    throw new RateLimitedError(retry)
+  }
 
   const entry: CrowdQueueEntry = {
     animeId,
@@ -71,11 +89,17 @@ export const submitBatch = async (
     ipHash: claims.ip,
     receivedAt: now,
   }
-  await redis
-    .multi()
-    .lpush(QUEUE_KEY, JSON.stringify(entry))
-    .ltrim(QUEUE_KEY, 0, QUEUE_MAX_LENGTH - 1)
-    .exec()
+  try {
+    const results = await redis
+      .multi()
+      .lpush(QUEUE_KEY, JSON.stringify(entry))
+      .ltrim(QUEUE_KEY, 0, QUEUE_MAX_LENGTH - 1)
+      .exec()
+    if (!results || results.some(([err]) => err)) throw new Error('exec failed')
+  } catch {
+    await release(true)
+    throw new SceneCrowdUnavailableError('Could not queue the batch')
+  }
 }
 
 /** Flags an IP hash for 24 h (used by the verifier on a rejected batch). */

@@ -22,9 +22,10 @@ vi.mock('@search/services/scene-crowd/batch', () => ({
 
 const session = await import('../scene/contribute/session')
 const batch = await import('../scene/contribute/batch')
-const { SceneCrowdConflictError } = await import(
+const { SceneCrowdConflictError, SceneCrowdUnavailableError } = await import(
   '@search/services/scene-crowd/errors'
 )
+const { RateLimitedError } = await import('@shared/errors/rate-limited-error')
 const { AuthError } = await import('@shared/errors/auth-error')
 const { ErrorCodes } = await import('@shared/errors/codes')
 
@@ -44,7 +45,7 @@ const H = 'a'.repeat(16)
 const sessionBody = {
   animeId: 1,
   episode: 1,
-  sourceId: 's',
+  sourceId: '1.sun.sub',
   durationMs: 60_000,
 }
 const batchBody = {
@@ -99,7 +100,7 @@ describe('POST /api/scene/contribute/batch', () => {
     expect(res.status).toBe(400)
     expect(m.submitBatch).not.toHaveBeenCalled()
   })
-  it('400s when content-length is over 256 KiB', async () => {
+  it('413s when content-length is over 256 KiB', async () => {
     const res = await (
       batch.POST as unknown as (c: unknown) => Promise<Response>
     )({
@@ -108,10 +109,51 @@ describe('POST /api/scene/contribute/batch', () => {
         headers: { 'content-length': String(256 * 1024 + 1) },
         body: '{}',
       }),
-      params: {},
-      locals: {},
+    })
+    expect(res.status).toBe(413)
+    expect(m.submitBatch).not.toHaveBeenCalled()
+  })
+  it('413s a chunked body over 256 KiB without Content-Length', async () => {
+    const chunk = new TextEncoder().encode('x'.repeat(100 * 1024))
+    const body = new ReadableStream({
+      start(controller) {
+        for (let i = 0; i < 6; i++) controller.enqueue(chunk)
+        controller.close()
+      },
+    })
+    const request = new Request(`http://localhost:4321${path}`, {
+      method: 'POST',
+      body,
+      duplex: 'half',
+    } as RequestInit)
+    expect(request.headers.get('content-length')).toBeNull()
+    const res = await (
+      batch.POST as unknown as (c: unknown) => Promise<Response>
+    )({ request })
+    expect(res.status).toBe(413)
+    expect(m.submitBatch).not.toHaveBeenCalled()
+  })
+  it('400s on a body that is not JSON', async () => {
+    const res = await (
+      batch.POST as unknown as (c: unknown) => Promise<Response>
+    )({
+      request: new Request(`http://localhost:4321${path}`, {
+        method: 'POST',
+        body: 'nope',
+      }),
     })
     expect(res.status).toBe(400)
+  })
+  it('429s when the service rate limits', async () => {
+    m.submitBatch.mockRejectedValue(new RateLimitedError(30))
+    const res = await call(batch.POST, path, batchBody)
+    expect(res.status).toBe(429)
+  })
+  it('503s when the queue write failed', async () => {
+    m.submitBatch.mockRejectedValue(new SceneCrowdUnavailableError('down'))
+    const res = await call(batch.POST, path, batchBody)
+    expect(res.status).toBe(503)
+    expect(res.headers.get('cache-control')).toBe('no-store')
   })
   it('401s on an invalid token', async () => {
     m.submitBatch.mockRejectedValue(

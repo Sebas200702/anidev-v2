@@ -42,7 +42,12 @@ const { createSession } = await import('@search/services/scene-crowd/session')
 const { hashIp } = await import('@search/services/scene-crowd/token')
 
 const IP = '203.0.113.7'
-const body = { animeId: 1, episode: 2, sourceId: 'src', durationMs: 10_000 }
+const body = {
+  animeId: 1,
+  episode: 2,
+  sourceId: '46.aniyan.sub',
+  durationMs: 10_000,
+}
 beforeEach(() => {
   vi.clearAllMocks()
   envMock.env.SCENE_CROWD_ENABLED = true

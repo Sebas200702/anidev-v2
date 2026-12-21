@@ -4,15 +4,16 @@
  * @module pages/api/scene/contribute/respond
  * @remarks
  * Every answer is `Cache-Control: no-store`. Errors go through the shared
- * mapper (400/401/429/5xx); the one status it has no code for, `409`, is
- * built here from {@link SceneCrowdConflictError}.
+ * mapper (400/401/413/429/5xx); the statuses it has no code for, `409` and the
+ * queue-failure `503`,
+ * are built here from {@link SceneCrowdError}.
  */
 import {
   createErrorResponse,
   createSuccessResponse,
 } from '@shared/http/create-api-response-util'
 import { jsonResponse } from '@shared/http/api-response-serialize-util'
-import { SceneCrowdConflictError } from '@search/services/scene-crowd/errors'
+import { SceneCrowdError } from '@search/services/scene-crowd/errors'
 
 const NO_STORE = { 'Cache-Control': 'no-store' }
 
@@ -24,11 +25,11 @@ export const respond = async (
     const { data, status } = await run()
     return jsonResponse(createSuccessResponse(data, status, {}), NO_STORE)
   } catch (error) {
-    if (error instanceof SceneCrowdConflictError) {
+    if (error instanceof SceneCrowdError) {
       return jsonResponse(
         {
           data: null,
-          status: 409,
+          status: error.status,
           error: error.message,
           code: error.code,
           meta: {},

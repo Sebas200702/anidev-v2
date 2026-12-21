@@ -4,11 +4,28 @@
  * @module domains/search/services/scene-crowd/errors
  */
 
-/** The batch range is not wanted, or the token was already used for it (HTTP 409). */
-export class SceneCrowdConflictError extends Error {
-  readonly code = 'SCENE_CROWD_CONFLICT'
-  constructor(message: string) {
+/** Base of the rejections the route turns into a status itself. */
+export class SceneCrowdError extends Error {
+  constructor(
+    message: string,
+    readonly status: number,
+    readonly code: string
+  ) {
     super(message)
-    this.name = 'SceneCrowdConflictError'
+    this.name = 'SceneCrowdError'
+  }
+}
+
+/** Range not wanted, token/minute already used or pending (HTTP 409). */
+export class SceneCrowdConflictError extends SceneCrowdError {
+  constructor(message: string) {
+    super(message, 409, 'SCENE_CROWD_CONFLICT')
+  }
+}
+
+/** The queue write failed; nothing was kept (HTTP 503). */
+export class SceneCrowdUnavailableError extends SceneCrowdError {
+  constructor(message: string) {
+    super(message, 503, 'SCENE_CROWD_UNAVAILABLE')
   }
 }

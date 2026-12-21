@@ -69,8 +69,43 @@ describe('scene crowd schemas', () => {
     const body = { ...valid, frames: frames([800, 400]) }
     expect(sceneBatchBodySchema.safeParse(body).success).toBe(false)
   })
+  it.each([
+    ['animeId over int4', { animeId: 2_147_483_648 }],
+    ['episode over 10000', { episode: 10_001 }],
+    ['duration over 6 h', { durationMs: 6 * 60 * 60 * 1000 + 1 }],
+    ['non-integer episode', { episode: 1.5 }],
+    ['free-form sourceId', { sourceId: 'src' }],
+    ['path-like sourceId', { sourceId: '../1.sun.sub' }],
+    ['uppercase provider', { sourceId: '1.Sun.sub' }],
+    ['unknown language', { sourceId: '1.sun.raw' }],
+    ['trailing text', { sourceId: '1.sun.sub\n' }],
+  ])('rejects a session with %s', (_n, patch) => {
+    const ok = {
+      animeId: 1,
+      episode: 1,
+      sourceId: '1.sun.sub',
+      durationMs: 1000,
+    }
+    expect(sceneSessionBodySchema.safeParse({ ...ok, ...patch }).success).toBe(
+      false
+    )
+  })
+  it.each(['168760.sun.sub', '46.monoschinos.sub', '46.aniyan.dub'])(
+    'accepts the real sourceId %s',
+    (sourceId) => {
+      const ok = { animeId: 1, episode: 1, durationMs: 1000 }
+      expect(
+        sceneSessionBodySchema.safeParse({ ...ok, sourceId }).success
+      ).toBe(true)
+    }
+  )
   it('validates the session body and its optional device', () => {
-    const ok = { animeId: 1, episode: 1, sourceId: 's', durationMs: 1_400_000 }
+    const ok = {
+      animeId: 1,
+      episode: 1,
+      sourceId: '46.aniyan.sub',
+      durationMs: 1_400_000,
+    }
     expect(sceneSessionBodySchema.safeParse(ok).success).toBe(true)
     expect(
       sceneSessionBodySchema.safeParse({ ...ok, device: 'coarse' }).success

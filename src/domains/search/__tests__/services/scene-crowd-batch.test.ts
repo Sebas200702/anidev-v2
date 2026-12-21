@@ -15,13 +15,22 @@ const envMock = vi.hoisted(() => ({
 vi.mock('@config/env', () => envMock)
 
 const m = vi.hoisted(() => {
-  const exec = vi.fn().mockResolvedValue([])
+  const exec = vi.fn().mockResolvedValue([
+    [null, 1],
+    [null, 'OK'],
+  ])
   const chain = { lpush: vi.fn(), ltrim: vi.fn(), exec }
   chain.lpush.mockReturnValue(chain)
   chain.ltrim.mockReturnValue(chain)
   return {
     exists: vi.fn(),
     set: vi.fn(),
+    del: vi.fn(),
+    decr: vi.fn(),
+    incr: vi.fn(),
+    expire: vi.fn(),
+    ttl: vi.fn(),
+    exec,
     multi: vi.fn(() => chain),
     chain,
     hasNonCrowd: vi.fn(),
@@ -29,7 +38,16 @@ const m = vi.hoisted(() => {
   }
 })
 vi.mock('@lib/cache', () => ({
-  redis: { exists: m.exists, set: m.set, multi: m.multi },
+  redis: {
+    exists: m.exists,
+    set: m.set,
+    del: m.del,
+    decr: m.decr,
+    incr: m.incr,
+    expire: m.expire,
+    ttl: m.ttl,
+    multi: m.multi,
+  },
 }))
 vi.mock('@search/repositories/scene-coverage', () => ({
   sceneCoverageRepository: {
@@ -66,6 +84,15 @@ beforeEach(() => {
   envMock.env.SCENE_CROWD_SECRET = SECRET
   m.exists.mockResolvedValue(0)
   m.set.mockResolvedValue('OK')
+  m.del.mockResolvedValue(1)
+  m.decr.mockResolvedValue(0)
+  m.incr.mockResolvedValue(1)
+  m.expire.mockResolvedValue(1)
+  m.ttl.mockResolvedValue(1000)
+  m.exec.mockResolvedValue([
+    [null, 1],
+    [null, 'OK'],
+  ])
   m.hasNonCrowd.mockResolvedValue(false)
   m.getCovered.mockResolvedValue([])
   m.chain.lpush.mockReturnValue(m.chain)
@@ -86,7 +113,7 @@ describe('submitBatch', () => {
       'scene:crowd:queue:v1',
       expect.any(String)
     )
-    expect(m.chain.ltrim).toHaveBeenCalledWith('scene:crowd:queue:v1', 0, 1999)
+    expect(m.chain.ltrim).toHaveBeenCalledWith('scene:crowd:queue:v1', 0, 499)
     const entry = JSON.parse(m.chain.lpush.mock.calls[0][1] as string)
     expect(entry).toMatchObject({
       animeId: 1,
@@ -137,10 +164,63 @@ describe('submitBatch', () => {
     expect(m.set).not.toHaveBeenCalled()
   })
   it('409s when the token was already used for that startMs', async () => {
-    m.set.mockResolvedValue(null)
+    m.set.mockResolvedValueOnce(null)
     await expect(submitBatch(batch(token()), IP)).rejects.toBeInstanceOf(
       SceneCrowdConflictError
     )
     expect(m.chain.lpush).not.toHaveBeenCalled()
+  })
+  it('409s and releases the used key when the minute is already pending', async () => {
+    m.set.mockResolvedValueOnce('OK').mockResolvedValueOnce(null)
+    await expect(
+      submitBatch(batch(token(), 61_000, 63_000), IP)
+    ).rejects.toBeInstanceOf(SceneCrowdConflictError)
+    expect(m.set.mock.calls[1][0]).toBe('scene:crowd:pending:v1:1:2:1')
+    expect(m.del).toHaveBeenCalled()
+    expect(m.incr).not.toHaveBeenCalled()
+    expect(m.chain.lpush).not.toHaveBeenCalled()
+  })
+  it('buckets the pending marker by startMs minute', async () => {
+    await submitBatch(batch(token(), 59_999, 61_000), IP)
+    await submitBatch(batch(token(), 60_000, 61_000), IP)
+    expect(m.set.mock.calls[1][0]).toBe('scene:crowd:pending:v1:1:2:0')
+    expect(m.set.mock.calls[3][0]).toBe('scene:crowd:pending:v1:1:2:1')
+  })
+  it('sets the per-IP counter TTL on first use and queues under the cap', async () => {
+    await submitBatch(batch(token()), IP)
+    expect(m.incr).toHaveBeenCalledWith(
+      `scene:crowd:ipq:v1:${hashIp(IP, SECRET)}`
+    )
+    expect(m.expire).toHaveBeenCalledWith(expect.any(String), 6 * 60 * 60)
+  })
+  it('429s past 30 queued entries per IP hash and releases the keys', async () => {
+    m.incr.mockResolvedValue(31)
+    await expect(submitBatch(batch(token()), IP)).rejects.toMatchObject({
+      code: 'RATE_LIMITED',
+    })
+    expect(m.del).toHaveBeenCalled()
+    expect(m.decr).toHaveBeenCalled()
+    expect(m.chain.lpush).not.toHaveBeenCalled()
+  })
+  it('allows exactly 30', async () => {
+    m.incr.mockResolvedValue(30)
+    await expect(submitBatch(batch(token()), IP)).resolves.toBeUndefined()
+  })
+  it.each([
+    ['null exec', null],
+    ['failed command', [[new Error('x'), null]]],
+  ])('503s and releases every key on %s', async (_n, result) => {
+    m.exec.mockResolvedValue(result)
+    await expect(submitBatch(batch(token()), IP)).rejects.toMatchObject({
+      status: 503,
+    })
+    expect(m.del).toHaveBeenCalled()
+    expect(m.decr).toHaveBeenCalled()
+  })
+  it('503s when exec throws', async () => {
+    m.exec.mockRejectedValue(new Error('down'))
+    await expect(submitBatch(batch(token()), IP)).rejects.toMatchObject({
+      status: 503,
+    })
   })
 })
