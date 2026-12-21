@@ -56,4 +56,77 @@ describe('startSampler', () => {
     frame(5)
     expect(onSample).not.toHaveBeenCalled()
   })
+
+  describe('when frame callbacks stall', () => {
+    const stalled = (rvfc: boolean) => {
+      const listeners = new Map<string, () => void>()
+      let callback: VideoFrameRequestCallback | undefined
+      const state = { currentTime: 0, paused: false, ended: false }
+      const video = {
+        get currentTime() {
+          return state.currentTime
+        },
+        get paused() {
+          return state.paused
+        },
+        get ended() {
+          return state.ended
+        },
+        ...(rvfc
+          ? {
+              requestVideoFrameCallback: (cb: VideoFrameRequestCallback) => {
+                callback = cb
+                return 1
+              },
+            }
+          : {}),
+        addEventListener: (type: string, fn: () => void) =>
+          void listeners.set(type, fn),
+        removeEventListener: (type: string) => void listeners.delete(type),
+      } as unknown as HTMLVideoElement
+      const play = (ms: number) => {
+        for (let i = 0; i < ms / 100; i++) {
+          state.currentTime += 0.1
+          vi.advanceTimersByTime(100)
+        }
+      }
+      return {
+        video,
+        state,
+        play,
+        frame: (t: number) =>
+          callback?.(0, { mediaTime: t } as VideoFrameCallbackMetadata),
+      }
+    }
+
+    it('samples from currentTime when requestVideoFrameCallback never fires', () => {
+      vi.useFakeTimers()
+      const { video, play } = stalled(true)
+      const onSample = vi.fn()
+      const stop = startSampler(video, 3, onSample)
+      play(6000)
+      stop()
+      vi.useRealTimers()
+      expect(onSample.mock.calls.length).toBeGreaterThanOrEqual(8)
+    })
+
+    it('does not double-sample while callbacks are alive and not while paused', () => {
+      vi.useFakeTimers()
+      const { video, state, play, frame } = stalled(true)
+      const onSample = vi.fn()
+      const stop = startSampler(video, 3, onSample)
+      for (let i = 0; i < 40; i++) {
+        state.currentTime += 0.1
+        frame(state.currentTime)
+        vi.advanceTimersByTime(100)
+      }
+      const alive = onSample.mock.calls.length
+      expect(alive).toBeLessThanOrEqual(13)
+      state.paused = true
+      play(5000)
+      expect(onSample.mock.calls.length).toBe(alive)
+      stop()
+      vi.useRealTimers()
+    })
+  })
 })

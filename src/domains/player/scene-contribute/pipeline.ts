@@ -13,7 +13,7 @@ import {
   startSampler,
   type WorkerResponse,
 } from '@lib/scene-capture'
-import { count, note, noteError } from './diagnostics'
+import { count, note, noteError, trace } from './diagnostics'
 import { modeFor } from './capture-mode'
 import { createRangeBatcher } from './range-batcher'
 import { findWanted } from './wanted'
@@ -71,7 +71,7 @@ export const startPipeline = ({
     }
     if (r.lowInfo) return count('lowInfo')
     count('hashed')
-    if (!(snapshotHashed++ % 20)) note('hashed', { t: job.t, ms: r.totalMs })
+    if (!(snapshotHashed++ % 20)) trace('hashed', { t: job.t, ms: r.totalMs })
     batcher.add({ t: job.t, p: r.phash, d: r.dhash })
   }
 
@@ -79,7 +79,7 @@ export const startPipeline = ({
     const t = Math.round(mediaTime * 1000)
     const range = findWanted(session.wanted, t)
     count('seen')
-    if (!(seen++ % 20)) note('sample', { t, wanted: Boolean(range) })
+    if (!(seen++ % 20)) trace('sample', { t, wanted: Boolean(range) })
     if (range !== currentRange) {
       cut()
       currentRange = range
