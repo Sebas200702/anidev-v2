@@ -29,7 +29,7 @@ export const SCENE_GROUP_WINDOW_MS = 5_000
 export const SCENE_MATCH_LIMIT = 10
 
 /** Cap of the whole scene step, also bounded by the shared S8 deadline. */
-export const SCENE_STEP_TIMEOUT_MS = 2_000
+export const SCENE_STEP_TIMEOUT_MS = 5_000
 
 /** Hash bits compared (pHash 64 + dHash 64): the similarity denominator. */
 export const SCENE_HASH_BITS = 128
