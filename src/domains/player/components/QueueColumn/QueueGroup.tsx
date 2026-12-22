@@ -17,7 +17,7 @@ export interface QueueGroupProps {
   rows: QueueRowData[]
   onSelect: (uid: string) => void
   /** Editing hooks for the row at an index; omit for read-only groups. */
-  editing?: (index: number) => QueueRowEditing
+  editing?: (index: number) => QueueRowEditing | undefined
   drag?: DragState
   listRef?: Ref<HTMLUListElement>
   /** Text button at the right of the heading, for example "Clear". */
