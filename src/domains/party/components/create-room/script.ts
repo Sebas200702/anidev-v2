@@ -1,0 +1,113 @@
+/**
+ * Behaviour of the create dialog.
+ *
+ * @module domains/party/components/create-room/script
+ */
+import { openModal } from '@components/modal'
+import { PARTY_PERMISSIONS, MAX_ACTIVE_ROOMS_PER_USER } from '@party/constants'
+import { LISTENER_PRESETS, matchPreset } from '@party/policies/presets'
+import { callParty } from '@party/session/api'
+import { ensureSession } from '@utils/ensure-session'
+import { navigate } from 'astro:transitions/client'
+import { CREATE_ROOM_MODAL_ID } from './constants'
+import { readPlayerStart, showPlayerStart } from './player-start'
+import { findProblems, readLevels, readRoomForm } from './read-form'
+
+const check = (form: HTMLFormElement, name: string, value: string) => {
+  const radio = form.querySelector<HTMLInputElement>(
+    `input[name="${name}"][value="${value}"]`
+  )
+  if (radio) radio.checked = true
+}
+
+/** The quick setup and the table always say the same. */
+const syncPreset = (form: HTMLFormElement, changed: HTMLInputElement) => {
+  if (changed.name === 'preset') {
+    const preset = LISTENER_PRESETS.find(({ id }) => id === changed.value)
+    for (const name of PARTY_PERMISSIONS)
+      check(form, `listener.${name}`, preset?.levels[name] ?? 'block')
+  } else if (changed.name.startsWith('listener.')) {
+    const id = matchPreset(readLevels(new FormData(form), 'listener'))
+    for (const radio of form.querySelectorAll<HTMLInputElement>(
+      'input[name="preset"]'
+    ))
+      radio.checked = radio.value === id
+  }
+}
+
+const showProblem = (form: HTMLFormElement, name: string, text?: string) => {
+  const field = form.querySelector<HTMLElement>(`[data-field="${name}"]`)
+  if (!field) return
+  field.dataset.state = text ? 'error' : 'idle'
+  const line = field.querySelector('[data-field-error]')
+  if (line) line.textContent = text ?? ''
+}
+
+const openRoom = async (form: HTMLFormElement): Promise<string | null> => {
+  const data = new FormData(form)
+  const start = data.get('bringQueue') ? readPlayerStart() : null
+  await ensureSession()
+  const answer = await callParty<{ code: string }>(
+    'POST',
+    '',
+    readRoomForm(data)
+  )
+  if (answer.code === 'PARTY_ROOM_LIMIT_EXCEEDED')
+    return `You already have ${MAX_ACTIVE_ROOMS_PER_USER} rooms open. Close one first.`
+  if (!answer.data) return 'The room could not be opened. Try again.'
+  const { code } = answer.data
+  if (start) {
+    const { startParty } = await import('@party/session')
+    await startParty(code, start)
+  }
+  await navigate(`/party/${code}`)
+  return null
+}
+
+export const initCreateRoom = (): (() => void) | undefined => {
+  const form = document.querySelector<HTMLFormElement>('[data-create-room]')
+  const dialog = document.getElementById(CREATE_ROOM_MODAL_ID)
+  if (!form || !(dialog instanceof HTMLDialogElement)) return undefined
+  const password = form.querySelector<HTMLElement>('[data-password-field]')
+  const error = form.querySelector<HTMLElement>('[data-create-error]')
+  const submit = form.querySelector<HTMLButtonElement>('[type="submit"]')
+
+  const onChange = ({ target }: Event) => {
+    if (!(target instanceof HTMLInputElement)) return
+    if (target.name === 'accessType' && password)
+      password.hidden = target.value !== 'password'
+    syncPreset(form, target)
+  }
+  const onSubmit = async (event: SubmitEvent) => {
+    event.preventDefault()
+    const problems = findProblems(readRoomForm(new FormData(form)))
+    showProblem(form, 'name', problems.name)
+    showProblem(form, 'password', problems.password)
+    const [first] = Object.keys(problems)
+    if (first) {
+      form.querySelector<HTMLElement>(`[name="${first}"]`)?.focus()
+      return
+    }
+    if (submit) submit.disabled = true
+    const failure = await openRoom(form)
+    if (submit) submit.disabled = false
+    if (!error) return
+    error.hidden = !failure
+    error.textContent = failure ?? ''
+  }
+  const onOpen = () => {
+    if (dialog.open) showPlayerStart(form)
+  }
+
+  form.addEventListener('change', onChange)
+  form.addEventListener('submit', onSubmit)
+  const observer = new MutationObserver(onOpen)
+  observer.observe(dialog, { attributeFilter: ['open'] })
+  // "Watch together" on a player page leads here with the dialog open.
+  if (location.hash === '#create') openModal(dialog)
+  return () => {
+    observer.disconnect()
+    form.removeEventListener('change', onChange)
+    form.removeEventListener('submit', onSubmit)
+  }
+}

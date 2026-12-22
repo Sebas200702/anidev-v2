@@ -1,0 +1,34 @@
+---
+/**
+ * RoomArt — the artwork of what a room plays, whatever its shape.
+ *
+ * @module domains/party/components/room-card/room-art
+ * @remarks
+ * Covers and pages sit whole over a blurred copy of themselves; stills fill
+ * the frame. Decorative: the title is always next to it.
+ */
+import { MediaPlaceholder } from '@components/media-placeholder'
+import Picture from '@components/picture/picture.astro'
+import type { PartyRoomPreview } from '@party/services/preview'
+
+interface Props {
+  nowPlaying: PartyRoomPreview['nowPlaying']
+}
+
+const { nowPlaying } = Astro.props
+const imageUrl = nowPlaying?.artworkUrl
+const isWhole = nowPlaying?.kind === 'music' || nowPlaying?.kind === 'manga'
+---
+
+{
+  !imageUrl ? (
+    <MediaPlaceholder kind={nowPlaying?.kind === 'music' ? 'music-cover' : 'episode-thumbnail'} />
+  ) : isWhole ? (
+    <>
+      <Picture imageUrl={imageUrl} alt="" width={320} height={152} sizes="160px" widths={[160]} imageStyles="absolute -inset-5 size-[calc(100%+2.5rem)] max-w-none object-cover blur-xl brightness-50" />
+      <img src={imageUrl} alt="" loading="lazy" decoding="async" class="shadow-lift absolute inset-0 m-auto h-[78%] w-auto rounded-md" />
+    </>
+  ) : (
+    <Picture imageUrl={imageUrl} alt="" width={640} height={305} sizes="(min-width: 1024px) 30vw, 100vw" widths={[320, 480, 640]} imageStyles="size-full object-cover" />
+  )
+}

@@ -1,0 +1,84 @@
+/* AniParty motifs. Imported by global.css.
+   - `.party-ticket`: a paper stub with two punched notches on the tear line;
+     `--stub` is the width of the part that tears off. The shadow goes on a
+     wrapper (`.party-ticket-shadow`), because a mask also cuts its own.
+   - `.party-code`: one underlined slot per character of a room code. */
+.party-ticket-shadow {
+  filter: drop-shadow(4px 4px 0 var(--color-brand-700));
+}
+.party-ticket {
+  --stub: 10rem;
+  mask:
+    radial-gradient(
+      circle 9px at calc(100% - var(--stub)) 0,
+      transparent 97%,
+      black
+    )
+    top / 100% 51% no-repeat,
+    radial-gradient(
+      circle 9px at calc(100% - var(--stub)) 100%,
+      transparent 97%,
+      black
+    )
+    bottom / 100% 51% no-repeat;
+}
+.party-code {
+  --slot: 1.75rem;
+  --gap: 0.6rem;
+  width: calc(8 * (var(--slot) + var(--gap)));
+  padding-inline-start: 0.25rem;
+  letter-spacing: calc(var(--slot) + var(--gap) - 1ch);
+  background:
+    repeating-linear-gradient(
+      90deg,
+      currentColor 0 var(--slot),
+      transparent var(--slot) calc(var(--slot) + var(--gap))
+    )
+    0 100% / 100% 3px no-repeat;
+}
+@media (max-width: 40rem) {
+  .party-code {
+    --slot: 1.1rem;
+    --gap: 0.35rem;
+  }
+}
+
+/* Tuning dial that says how close this device is to the room: the needle
+   (`--at`, 0 to 1) rests on the centre mark when in sync. */
+.party-gauge {
+  position: relative;
+  width: 5.5rem;
+  height: 1rem;
+  border-bottom: 1px solid var(--color-neutral-500);
+  background:
+    repeating-linear-gradient(
+      90deg,
+      var(--color-neutral-500) 0 1px,
+      transparent 1px 0.544rem
+    )
+    0 100% / 100% 7px no-repeat;
+}
+.party-gauge::before {
+  content: "";
+  position: absolute;
+  left: calc(50% - 1px);
+  bottom: 0;
+  width: 2px;
+  height: 0.75rem;
+  background: var(--color-on-surface);
+}
+.party-gauge::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: calc(var(--at, 0.5) * 100% - 5px);
+  border: 5px solid transparent;
+  border-top: 7px solid currentColor;
+  border-bottom: 0;
+  transition: left 0.6s ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .party-gauge::after {
+    transition: none;
+  }
+}

@@ -1,0 +1,61 @@
+---
+/**
+ * RoomCard — one open room: what plays, who is inside and the way in.
+ *
+ * @module domains/party/components/room-card
+ * @remarks Presentational. The whole card leads to the room.
+ */
+import { Icon } from '@components/icon'
+import { IconArrowRight } from '@components/icon/icons'
+import { AvatarStack } from '@party/components/PartyAvatar'
+import type { PartyRoomPreview } from '@party/services/preview'
+import { describeCrowd, KIND_LABELS } from '@party/utils/describe-room'
+import RoomArt from './room-art.astro'
+
+interface Props {
+  room: PartyRoomPreview
+}
+
+const { code, name, memberCount, people, nowPlaying } = Astro.props.room
+---
+
+<article
+  class="group/room border-border bg-surface-raised rounded-editorial hover:border-focus focus-within:border-focus relative flex w-full min-w-0 flex-col border transition-colors"
+>
+  <div class="border-border relative aspect-[2.1] overflow-hidden border-b">
+    <RoomArt nowPlaying={nowPlaying} />
+    {
+      nowPlaying && (
+        <span class="font-label bg-surface/85 border-border-strong rounded-editorial absolute top-2.5 left-2.5 border px-2 py-1 text-10 tracking-[0.14em] uppercase">
+          {KIND_LABELS[nowPlaying.kind]}
+        </span>
+      )
+    }
+  </div>
+  <div class="flex flex-1 flex-col gap-1 p-4 pb-3">
+    <h3 class="font-heading truncate text-base font-bold">
+      <a
+        href={`/party/${code}`}
+        class="focus-visible:outline-none before:absolute before:inset-0"
+      >
+        {name}
+      </a>
+    </h3>
+    <p class="text-on-surface-muted truncate text-sm">
+      {nowPlaying ? [nowPlaying.title, nowPlaying.subtitle].filter(Boolean).join(', ') : 'Picking what to play'}
+    </p>
+    <div class="mt-auto flex items-center gap-2.5 pt-2">
+      <AvatarStack people={people} total={memberCount} max={3} />
+      <span class="text-on-surface-muted text-13">
+        {describeCrowd(memberCount, nowPlaying?.kind)}
+      </span>
+      <span
+        aria-hidden="true"
+        class="font-label text-editorial-ink group-hover/room:text-on-surface ml-auto inline-flex items-center gap-2 text-xs font-bold tracking-[0.18em] uppercase transition-colors"
+      >
+        Join
+        <Icon icon={IconArrowRight} class="size-4" />
+      </span>
+    </div>
+  </div>
+</article>

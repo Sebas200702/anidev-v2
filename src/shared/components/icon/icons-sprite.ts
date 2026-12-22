@@ -53,6 +53,7 @@ export {
   IconSearch,
   IconStarFilled,
   IconTag,
+  IconTicket,
   IconTrendingUp,
   IconTrophy,
   IconUser,

@@ -1,0 +1,22 @@
+---
+/**
+ * StartWith — brings what the person is playing into the new room.
+ *
+ * @module domains/party/components/create-room/start-with
+ * @remarks Hidden until the script finds something in the player.
+ */
+---
+
+<label
+  data-start-with
+  hidden
+  class="border-border rounded-editorial has-focus-visible:outline-focus flex cursor-pointer items-center gap-3.5 border p-2.5 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 [[hidden]]:hidden"
+>
+  <img data-start-image alt="" width="96" height="54" hidden class="rounded-editorial h-13.5 w-24 shrink-0 object-cover [[hidden]]:hidden" />
+  <span class="min-w-0 flex-1">
+    <span class="font-label text-editorial-ink block text-11 tracking-[0.06em] uppercase">Start with your player</span>
+    <span data-start-title class="block truncate text-15 font-bold"></span>
+    <span data-start-count class="text-on-surface-muted block text-13"></span>
+  </span>
+  <input type="checkbox" name="bringQueue" value="yes" checked class="accent-brand-700 mr-2 size-5" />
+</label>

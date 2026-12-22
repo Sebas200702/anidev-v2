@@ -1,0 +1,72 @@
+/**
+ * PartyAvatar — someone's picture, or their initial on a colour of their own.
+ *
+ * @module domains/party/components/PartyAvatar/PartyAvatar
+ * @remarks
+ * Renders without a client runtime, so pages use it too. Decorative unless
+ * `label` says what it stands for ("Added by Mika").
+ */
+
+/** What is needed to draw someone. */
+export interface PartyFace {
+  name: string
+  avatar?: string | null
+}
+
+export interface PartyAvatarProps extends PartyFace {
+  size?: 'xs' | 'sm' | 'md'
+  label?: string
+  className?: string
+}
+
+const SIZES = {
+  xs: { box: 'size-5.5 text-10', pixels: 22 },
+  sm: { box: 'size-7 text-11', pixels: 28 },
+  md: { box: 'size-9 text-13', pixels: 36 },
+}
+
+const TONES = [
+  'bg-brand-700 text-on-brand',
+  'bg-brand-900 text-on-brand',
+  'bg-neutral-50 text-neutral-950',
+  'bg-brand-300 text-brand-950',
+  'bg-neutral-900 text-neutral-50',
+]
+
+const toneOf = (name: string) => {
+  let sum = 0
+  for (const char of name) sum = sum * 31 + (char.codePointAt(0) ?? 0)
+  return TONES[(sum >>> 0) % TONES.length]
+}
+
+export function PartyAvatar({
+  name,
+  avatar,
+  size = 'sm',
+  label,
+  className = '',
+}: Readonly<PartyAvatarProps>) {
+  const { box, pixels } = SIZES[size]
+  const naming = label
+    ? { role: 'img', 'aria-label': label, title: label }
+    : { 'aria-hidden': true }
+  return (
+    <span
+      {...naming}
+      className={`font-label grid shrink-0 place-items-center overflow-hidden rounded-full font-bold uppercase ${box} ${avatar ? 'bg-surface-overlay' : toneOf(name)} ${className}`}
+    >
+      {avatar ? (
+        <img
+          src={avatar}
+          alt=""
+          width={pixels}
+          height={pixels}
+          loading="lazy"
+          className="size-full object-cover"
+        />
+      ) : (
+        [...name][0]
+      )}
+    </span>
+  )
+}

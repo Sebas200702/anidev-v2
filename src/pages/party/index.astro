@@ -1,0 +1,61 @@
+---
+/**
+ * AniParty lobby — create a room, go in with a code or pick an open one.
+ *
+ * @module pages/party
+ * @remarks
+ * Container route. `?code=` is the code ticket: a room that exists redirects to
+ * its page, anything else comes back with the reason under the field. The open
+ * rooms are not awaited, so the top of the page streams first.
+ */
+import { config } from '@config/index'
+import { animeCarouselService } from '@anime/services/anime-carousel'
+import Base from '@layouts/base-layout.astro'
+import { CreateRoom, CREATE_ROOM_MODAL_ID } from '@party/components/create-room'
+import { OpenRooms } from '@party/components/open-rooms'
+import { PartyHero } from '@party/components/party-hero'
+import { RoleGuide } from '@party/components/role-guide'
+import { DEFAULT_ROOM_LIST_LIMIT } from '@party/constants'
+import { partyRoomRequestSchema } from '@party/schemas'
+import { partyRoomService } from '@party/services/room'
+import { logger } from '@utils/logger-util'
+
+const code = Astro.url.searchParams.get('code')?.trim().toUpperCase()
+let codeError: string | undefined
+if (code) {
+  const parsed = partyRoomRequestSchema.safeParse({ params: { code }, query: {} })
+  const room = parsed.success
+    ? await partyRoomService.get(code, Astro.locals.user?.id ?? '').catch(() => null)
+    : null
+  if (room) return Astro.redirect(`/party/${code}`)
+  codeError = 'No room has that code. Check it with whoever sent it.'
+}
+
+const rooms = partyRoomService.list(DEFAULT_ROOM_LIST_LIMIT).catch((error) => {
+  logger.warn({ err: error }, '[PARTY] open rooms unavailable')
+  return null
+})
+const wall = await animeCarouselService.getCarousel().catch(() => null)
+
+const metadata = {
+  title: 'AniParty: watch anime together - AniDev',
+  description:
+    'Open a room, share the code and watch, listen or read together, all on the same second.',
+  imageUrl: config.baseImage,
+  url: '/party',
+}
+---
+
+<Base {...metadata}>
+  <div class="page-gutter flex flex-col gap-20 pt-14 pb-16">
+    <PartyHero
+      imageUrl={wall?.items[0]?.bannerImage}
+      code={code}
+      codeError={codeError}
+      createModalId={CREATE_ROOM_MODAL_ID}
+    />
+    <OpenRooms rooms={rooms} createModalId={CREATE_ROOM_MODAL_ID} />
+    <RoleGuide />
+  </div>
+  <CreateRoom />
+</Base>

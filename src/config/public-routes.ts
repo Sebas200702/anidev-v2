@@ -57,6 +57,7 @@ export const publicRoutes = [
   '/media',
   '/og',
   '/music',
+  '/party',
   '/showcase',
   '/design-system',
   '/sitemap.xml',

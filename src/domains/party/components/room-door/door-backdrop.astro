@@ -1,0 +1,44 @@
+---
+/**
+ * DoorBackdrop — what the room plays, melting into the page, and its caption.
+ *
+ * @module domains/party/components/room-door/door-backdrop
+ */
+import Picture from '@components/picture/picture.astro'
+import type { PartyRoomPreview } from '@party/services/preview'
+import { formatClock } from '@player/utils/format-time'
+
+interface Props {
+  nowPlaying: PartyRoomPreview['nowPlaying']
+}
+
+const { nowPlaying } = Astro.props
+const length = nowPlaying?.durationSeconds
+const done = length ? Math.min(100, ((nowPlaying?.position ?? 0) / length) * 100) : 0
+---
+
+{
+  nowPlaying?.artworkUrl && (
+    <div class="absolute inset-y-0 right-0 -z-10 w-full opacity-35 mask-l-from-20% md:w-[72%] md:opacity-100">
+      <Picture imageUrl={nowPlaying.artworkUrl} alt="" width={1280} height={720} sizes="72vw" widths={[640, 960, 1280]} loading="eager" imageStyles="size-full object-cover" />
+    </div>
+  )
+}
+{
+  nowPlaying && (
+    <div class="bg-surface/92 border-border absolute right-7 bottom-7 w-82 border p-4 max-lg:hidden">
+      <p class="plate-label">Playing right now</p>
+      <p class="font-heading mt-1.5 truncate font-bold">{nowPlaying.title}</p>
+      {nowPlaying.subtitle && <p class="text-on-surface-muted truncate text-13">{nowPlaying.subtitle}</p>}
+      {length && (
+        <div class="font-label mt-2.5 flex items-center gap-2.5 text-13">
+          <span>{formatClock(nowPlaying.position)}</span>
+          <span class="bg-border-strong h-[3px] flex-1">
+            <span class="bg-brand-500 block h-full" style={`width: ${done}%`} />
+          </span>
+          <span class="text-on-surface-muted">{formatClock(length)}</span>
+        </div>
+      )}
+    </div>
+  )
+}

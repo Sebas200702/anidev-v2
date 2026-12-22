@@ -1,0 +1,101 @@
+---
+/**
+ * CreateRoom — name, access, permissions, chat and what to start with.
+ *
+ * @module domains/party/components/create-room
+ * @remarks
+ * Presentational: everything is a plain form control, `script.ts` reads the
+ * form, opens the room and goes in. The quick setups and the fine-tuning are
+ * two views of the same listener permissions.
+ */
+import { Icon } from '@components/icon'
+import { IconArrowRight, IconChevronDown, IconLock, IconTicket, IconX } from '@components/icon/icons'
+import { Modal } from '@components/modal'
+import { TextField } from '@components/text-field'
+import { LevelLegend } from '@party/components/LevelPicker'
+import { PermissionTable } from '@party/components/PermissionTable'
+import { Segmented } from '@party/components/Segmented'
+import { DEFAULT_ROLE_PERMISSIONS, ROOM_NAME_MAX_LENGTH, ROOM_PASSWORD_MAX_LENGTH, ROOM_PASSWORD_MIN_LENGTH } from '@party/constants'
+import { LISTENER_PRESETS } from '@party/policies/presets'
+import AccessOptions from './access-options.astro'
+import { CREATE_ROOM_MODAL_ID } from './constants'
+import StartWith from './start-with.astro'
+
+const presets = LISTENER_PRESETS.map(({ id, title }) => ({ value: id, label: title }))
+const chatModes = [
+  { value: 'everyone', label: 'Everyone' },
+  { value: 'picked', label: 'Who I pick' },
+  { value: 'off', label: 'Off' },
+]
+---
+
+<Modal id={CREATE_ROOM_MODAL_ID} label="Set up your AniParty" class="w-[min(94vw,47.5rem)]!">
+  <div class="bg-surface-raised border-border-strong rounded-editorial shadow-hard mr-1 mb-1 border-2">
+    <div class="flex items-start justify-between gap-4 px-5 pt-5 sm:px-7 sm:pt-6">
+      <div class="flex flex-col gap-2">
+        <p class="kicker">New room</p>
+        <h2 class="font-heading text-22 leading-tight font-bold uppercase sm:text-28">Set up your AniParty</h2>
+      </div>
+      <button
+        type="button"
+        data-modal-close
+        aria-label="Close"
+        class="text-on-surface-muted hover:text-on-surface focus-visible:outline-focus rounded-editorial grid size-11 shrink-0 cursor-pointer place-items-center focus-visible:outline-2"
+      >
+        <Icon icon={IconX} class="size-5" aria-hidden="true" />
+      </button>
+    </div>
+    <form data-create-room novalidate class="flex flex-col gap-6 p-5 sm:p-7">
+      <TextField id="room-name" name="name" label="Room name" icon={IconTicket} maxlength={ROOM_NAME_MAX_LENGTH} placeholder="Friday Frieren club" autocomplete="off" required />
+      <AccessOptions />
+      <div data-password-field hidden>
+        <TextField
+          id="room-password"
+          name="password"
+          label="Password"
+          type="password"
+          icon={IconLock}
+          placeholder={`At least ${ROOM_PASSWORD_MIN_LENGTH} characters`}
+          minlength={ROOM_PASSWORD_MIN_LENGTH}
+          maxlength={ROOM_PASSWORD_MAX_LENGTH}
+          autocomplete="new-password"
+          isRevealable
+        />
+      </div>
+      <div class="flex flex-col gap-2">
+        <p class="plate-label" aria-hidden="true">Listeners can</p>
+        <Segmented name="preset" label="Listeners can" options={presets} defaultValue="bring" />
+        <details class="group/fine">
+          <summary
+            class="text-editorial-ink focus-visible:outline-focus flex min-h-11 w-fit cursor-pointer list-none items-center gap-1.5 text-sm underline underline-offset-4 focus-visible:outline-2"
+          >
+            Fine-tune permissions
+            <Icon icon={IconChevronDown} class="size-4 transition-transform group-open/fine:rotate-180 motion-reduce:transition-none" aria-hidden="true" />
+          </summary>
+          <LevelLegend />
+          <PermissionTable levels={DEFAULT_ROLE_PERMISSIONS} />
+        </details>
+      </div>
+      <div class="flex flex-col gap-2">
+        <p class="plate-label" aria-hidden="true">Chat in the room</p>
+        <Segmented name="chatMode" label="Who can write in the chat" options={chatModes} defaultValue="everyone" />
+      </div>
+      <StartWith />
+      <p data-create-error role="alert" class="text-on-surface border-danger rounded-editorial border-l-4 bg-danger/10 px-4 py-3 text-sm" hidden></p>
+      <div class="flex flex-wrap justify-end gap-3">
+        <button type="button" data-modal-close class="button-ghost min-h-11">Cancel</button>
+        <button type="submit" class="button-primary min-h-11">
+          Open the room
+          <Icon icon={IconArrowRight} class="size-4" aria-hidden="true" />
+        </button>
+      </div>
+    </form>
+  </div>
+</Modal>
+
+<script>
+  import { mountOnPage } from '@utils/mount-on-page'
+  import { initCreateRoom } from './script'
+
+  mountOnPage('[data-create-room]', initCreateRoom)
+</script>
