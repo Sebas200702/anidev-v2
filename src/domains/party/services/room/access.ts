@@ -4,10 +4,14 @@
  * @module domains/party/services/room/access
  */
 import { partyRoomClosed, partyRoomNotFound } from '@party/errors'
+import { resolvePermissions } from '@party/policies/permissions'
 import { partyRoomPolicies } from '@party/policies/room'
-import { memberRepository } from '@party/repositories/member'
+import {
+  memberAdminRepository,
+  memberRepository,
+} from '@party/repositories/member'
 import { roomRepository } from '@party/repositories/room'
-import type { PartyMemberRole, PartyRoomAction } from '@party/types'
+import type { PartyMemberRole, PartyPermission } from '@party/types'
 import { authForbidden } from '@shared/errors/auth-errors'
 
 /** The room with its internal id; 404 when the code is unknown. */
@@ -34,18 +38,30 @@ export const requireMemberRole = async (
   return role
 }
 
-/** The caller's role, and 403 unless it allows `action`. */
-export const requireAction = async (
+/** 403 unless the caller is the host. */
+export const requireHost = async (
   roomId: number,
-  userId: string,
-  action: PartyRoomAction
-): Promise<PartyMemberRole> => {
+  userId: string
+): Promise<void> => {
   const role = await requireMemberRole(roomId, userId)
-  if (!partyRoomPolicies.can(role, action)) {
-    throw authForbidden({ reason: 'missing_permission', action })
+  if (!partyRoomPolicies.canManage(role)) {
+    throw authForbidden({ reason: 'host_only' })
   }
-  return role
 }
+
+/** Everything the caller may do in the room; 403 when they are not a member. */
+export const requirePermissions = async (
+  room: Pick<Awaited<ReturnType<typeof resolveRoom>>, 'id' | 'rolePermissions'>,
+  userId: string
+): Promise<PartyPermission[]> => {
+  const access = await memberAdminRepository.findAccess(room.id, userId)
+  if (!access) throw authForbidden({ reason: 'not_a_member' })
+  return resolvePermissions(access.role, room.rolePermissions, access.overrides)
+}
+
+/** The 403 of a member whose permissions do not cover what they tried. */
+export const missingPermission = (permission: PartyPermission) =>
+  authForbidden({ reason: 'missing_permission', permission })
 
 /** Strips the internal id and password hash before a room leaves the service. */
 export const toPublicRoom = ({

@@ -52,7 +52,7 @@ export const leaveRoom = (
 
     await tx
       .update(partyMember)
-      .set({ role: 'host' })
+      .set({ role: 'host', permissionOverrides: {} })
       .where(
         and(eq(partyMember.roomId, roomId), eq(partyMember.userId, next.userId))
       )

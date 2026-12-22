@@ -114,10 +114,25 @@ describe('planCommand', () => {
     expect(other.playback).toBeUndefined()
   })
 
-  it('clear empties the queue and the player', () => {
+  it('clear keeps what is playing, untouched', () => {
     const result = plan(queueOf('a', 'b'), playing('a'), 'clear')
-    expect(result.queue).toEqual({ items: {}, order: [] })
-    expect(result.playback?.status).toBe('idle')
+    expect(result.queue).toEqual(queueOf('a'))
+    expect(result.playback).toBeUndefined()
+  })
+
+  it('the first thing queued in an idle room starts playing', () => {
+    const { items } = queueOf('b')
+    const result = plan(queueOf(), undefined, 'enqueue', { items: [items.b] })
+    expect(result.playback).toMatchObject({ uid: 'b', status: 'playing' })
+  })
+
+  it('moves on once when two people report the same ending', () => {
+    const ended = { endedUid: 'a' }
+    const result = plan(queueOf('a', 'b'), playing('a'), 'next', ended)
+    expect(result.playback?.uid).toBe('b')
+    expect(() =>
+      plan(queueOf('a', 'b'), playing('b'), 'next', ended)
+    ).toThrowError(expect.objectContaining({ code: 'PARTY_QUEUE_INVALID' }))
   })
 
   it('an invalid command plans nothing and throws', () => {

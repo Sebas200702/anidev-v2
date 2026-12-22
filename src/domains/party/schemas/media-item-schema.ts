@@ -37,7 +37,7 @@ const payload = z
     message: 'Item payload must not carry URLs',
   })
 
-export const partyMediaItemSchema = z
+const itemShape = z
   .object({
     uid: z.string().min(1).max(64),
     kind: z.enum(PARTY_MEDIA_KINDS),
@@ -63,9 +63,24 @@ export const partyMediaItemSchema = z
     payload,
   })
   .strict()
-  .refine((item) => item.resourceId.startsWith(`${item.kind}:`), {
-    message: 'resourceId must start with the item kind',
-    path: ['resourceId'],
-  })
+
+const hasKindPrefix = (item: { resourceId: string; kind: string }) =>
+  item.resourceId.startsWith(`${item.kind}:`)
+const KIND_PREFIX_ISSUE = {
+  message: 'resourceId must start with the item kind',
+  path: ['resourceId'],
+}
+
+/** An item as a member sends it. */
+export const partyMediaItemSchema = itemShape.refine(
+  hasKindPrefix,
+  KIND_PREFIX_ISSUE
+)
+
+/** An item as the room keeps it: stamped with who queued it. */
+export const partyQueueItemSchema = itemShape
+  .extend({ addedBy: z.string().max(128).optional() })
+  .refine(hasKindPrefix, KIND_PREFIX_ISSUE)
 
 export type PartyMediaItem = z.infer<typeof partyMediaItemSchema>
+export type PartyQueueItem = z.infer<typeof partyQueueItemSchema>

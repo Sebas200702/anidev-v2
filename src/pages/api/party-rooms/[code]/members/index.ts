@@ -1,5 +1,6 @@
 /**
- * `GET /api/party-rooms/:code/members` — members with their role. Members only.
+ * `GET /api/party-rooms/:code/members` — members with their name, picture, role and
+ * permission changes. Members only.
  *
  * @module pages/api/party-rooms/[code]/members
  */
@@ -8,7 +9,7 @@ import { requireAuthSession } from '@auth/utils'
 import { withErrorHandling } from '@http/with-error-handling'
 import { withZodValidation } from '@http/with-validation'
 import { partyRoomRequestSchema } from '@party/schemas'
-import { partyRoomService } from '@party/services/room'
+import { partyMemberService } from '@party/services/member'
 
 export const GET: APIRoute = withZodValidation(partyRoomRequestSchema)(
   withErrorHandling(
@@ -17,7 +18,7 @@ export const GET: APIRoute = withZodValidation(partyRoomRequestSchema)(
       validated,
     }: APIContext & { validated: { params: { code: string } } }) => {
       const userId = requireAuthSession(locals)
-      const members = await partyRoomService.listMembers(
+      const members = await partyMemberService.list(
         userId,
         validated.params.code
       )

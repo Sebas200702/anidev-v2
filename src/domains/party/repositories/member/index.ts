@@ -3,5 +3,11 @@
  *
  * @module domains/party/repositories/member
  */
+export { memberAdminRepository } from './admin'
 export { memberRepository } from './repository'
-export type { JoinResult, LeaveResult, PartyMemberView } from './types'
+export type {
+  JoinResult,
+  LeaveResult,
+  MemberAccess,
+  PartyMemberView,
+} from './types'

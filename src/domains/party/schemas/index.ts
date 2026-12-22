@@ -17,11 +17,18 @@ export {
   joinPartyRoomRequestSchema,
   listPartyRoomsRequestSchema,
   partyRoomRequestSchema,
-  setPartyRoleRequestSchema,
 } from './room-request-schema'
 export {
+  askPartyRequestSchema,
+  partyMemberRequestSchema,
+  transferPartyHostRequestSchema,
+  updatePartyMemberRequestSchema,
+  updatePartyRoomRequestSchema,
+  type PartyAsk,
+  type UpdatePartyMemberBody,
+} from './member-request-schema'
+export {
   partyCommandSchema,
-  requiredAction,
   type PartyCommand,
   type PartyPlaybackCommand,
   type PartyQueueCommand,
@@ -29,7 +36,9 @@ export {
 export {
   PARTY_MEDIA_KINDS,
   partyMediaItemSchema,
+  partyQueueItemSchema,
   type PartyMediaItem,
+  type PartyQueueItem,
 } from './media-item-schema'
 export { submitPartyCommandRequestSchema } from './command-request-schema'
 export { queueStateSchema } from './queue-state-schema'

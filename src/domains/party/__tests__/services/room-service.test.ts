@@ -14,12 +14,15 @@ const mocks = vi.hoisted(() => ({
   member: {
     join: vi.fn(),
     findRole: vi.fn(),
+    findView: vi.fn(),
     list: vi.fn(),
-    setRole: vi.fn(),
     touch: vi.fn(),
     leave: vi.fn(),
     closeRoom: vi.fn(),
   },
+  admin: { wasRemoved: vi.fn(), setRolePermissions: vi.fn() },
+  people: { listForMember: vi.fn() },
+  preview: vi.fn(),
   publish: vi.fn(),
   playback: { get: vi.fn(), clear: vi.fn(), touch: vi.fn() },
   queue: { get: vi.fn(), clear: vi.fn(), touch: vi.fn() },
@@ -28,9 +31,14 @@ const mocks = vi.hoisted(() => ({
   ensureSweeper: vi.fn(),
 }))
 
-vi.mock('@party/repositories/room', () => ({ roomRepository: mocks.room }))
+vi.mock('@party/repositories/room', () => ({
+  roomRepository: mocks.room,
+  roomPeopleRepository: mocks.people,
+}))
+vi.mock('@party/services/preview', () => ({ previewRooms: mocks.preview }))
 vi.mock('@party/repositories/member', () => ({
   memberRepository: mocks.member,
+  memberAdminRepository: mocks.admin,
 }))
 vi.mock('@party/events', () => ({ publishPartyEvent: mocks.publish }))
 vi.mock('@party/cache/playback-state', () => ({
@@ -48,6 +56,7 @@ vi.mock('@utils/logger-util', () => ({
   logger: { warn: vi.fn(), error: vi.fn(), info: vi.fn() },
 }))
 
+import { DEFAULT_ROLE_PERMISSIONS } from '@party/constants'
 import { partyRoomService } from '@party/services/room'
 
 const CODE = 'ABCD2345'
@@ -61,11 +70,19 @@ const base = {
   revision: 0,
   createdAt: new Date(0),
   passwordHash: null,
+  rolePermissions: DEFAULT_ROLE_PERMISSIONS,
 }
 const passwordRoom = { ...base, accessType: 'password', passwordHash: 'h' }
 
 beforeEach(() => {
-  for (const group of [mocks.room, mocks.member, mocks.playback, mocks.queue]) {
+  for (const group of [
+    mocks.room,
+    mocks.member,
+    mocks.admin,
+    mocks.people,
+    mocks.playback,
+    mocks.queue,
+  ]) {
     for (const fn of Object.values(group)) fn.mockReset()
   }
   mocks.publish.mockReset().mockResolvedValue(undefined)
@@ -78,6 +95,8 @@ beforeEach(() => {
   mocks.queue.clear.mockResolvedValue(undefined)
   mocks.queue.get.mockResolvedValue({ items: {}, order: [] })
   mocks.room.findWithSecretByCode.mockResolvedValue(base)
+  mocks.admin.wasRemoved.mockResolvedValue(false)
+  mocks.preview.mockReset().mockImplementation(async (rooms) => rooms)
 })
 
 const rejectsWith = (promise: Promise<unknown>, code: string) =>
@@ -99,6 +118,7 @@ describe('create', () => {
       name: 'Room',
       accessType: 'password',
       passwordHash: 'hashed',
+      rolePermissions: DEFAULT_ROLE_PERMISSIONS,
     })
   })
 
@@ -113,6 +133,19 @@ describe('create', () => {
       name: 'R',
       accessType: 'public',
       passwordHash: undefined,
+      rolePermissions: DEFAULT_ROLE_PERMISSIONS,
+    })
+  })
+
+  it('keeps the listener permissions the host chose', async () => {
+    await partyRoomService.create('host', {
+      name: 'R',
+      accessType: 'public',
+      rolePermissions: { listener: [] },
+    })
+    expect(mocks.room.create.mock.calls[0][0].rolePermissions).toEqual({
+      dj: DEFAULT_ROLE_PERMISSIONS.dj,
+      listener: [],
     })
   })
 })
@@ -133,8 +166,19 @@ describe('idle sweeper start', () => {
 
 describe('get / list', () => {
   it('404s an unknown room', async () => {
-    mocks.room.findPublicByCode.mockResolvedValue(undefined)
-    await rejectsWith(partyRoomService.get(CODE), 'PARTY_ROOM_NOT_FOUND')
+    mocks.room.findWithSecretByCode.mockResolvedValue(undefined)
+    await rejectsWith(partyRoomService.get(CODE, 'u'), 'PARTY_ROOM_NOT_FOUND')
+  })
+
+  it('shows the room from the door with the viewer’s standing', async () => {
+    mocks.member.findRole.mockResolvedValue(undefined)
+    mocks.admin.wasRemoved.mockResolvedValue(true)
+
+    const room = await partyRoomService.get(CODE, 'u')
+
+    expect(room.viewer).toEqual({ role: null, isRemoved: true })
+    expect(room).not.toHaveProperty('passwordHash')
+    expect(room).not.toHaveProperty('id')
   })
 
   it('lists with the requested limit', async () => {
@@ -156,7 +200,15 @@ describe('join', () => {
     await rejectsWith(partyRoomService.join('u', CODE), 'PARTY_ROOM_CLOSED')
   })
 
+  it('refuses someone the host removed, password or not', async () => {
+    mocks.admin.wasRemoved.mockResolvedValue(true)
+    await rejectsWith(partyRoomService.join('u', CODE), 'AUTH_FORBIDDEN')
+    expect(mocks.member.join).not.toHaveBeenCalled()
+  })
+
   it('joins a public room and announces a new member', async () => {
+    const member = { userId: 'u', name: 'Noa', role: 'listener' }
+    mocks.member.findView.mockResolvedValue(member)
     mocks.member.join.mockResolvedValue({ role: 'listener', isNew: true })
 
     const result = await partyRoomService.join('u', CODE)
@@ -166,7 +218,7 @@ describe('join', () => {
     expect(result.room).not.toHaveProperty('id')
     expect(mocks.publish).toHaveBeenCalledWith(CODE, {
       type: 'members',
-      data: { action: 'joined', userId: 'u', role: 'listener' },
+      data: { action: 'joined', member },
     })
   })
 
@@ -305,50 +357,35 @@ describe('heartbeat', () => {
   })
 })
 
-describe('setRole', () => {
-  it('lets the host promote a member and announces it', async () => {
-    mocks.member.findRole
-      .mockResolvedValueOnce('host')
-      .mockResolvedValueOnce('listener')
-    mocks.member.setRole.mockResolvedValue(true)
+describe('setRolePermissions', () => {
+  it('lets the host change one role, keeping the other, and announces it', async () => {
+    mocks.member.findRole.mockResolvedValue('host')
 
-    await partyRoomService.setRole('host', CODE, 'u', 'dj')
+    await partyRoomService.setRolePermissions('host', CODE, {
+      listener: ['add', 'skip'],
+    })
 
-    expect(mocks.member.setRole).toHaveBeenCalledWith(7, 'u', 'dj')
+    const rolePermissions = {
+      dj: DEFAULT_ROLE_PERMISSIONS.dj,
+      listener: ['add', 'skip'],
+    }
+    expect(mocks.admin.setRolePermissions).toHaveBeenCalledWith(
+      7,
+      rolePermissions
+    )
     expect(mocks.publish).toHaveBeenCalledWith(CODE, {
-      type: 'members',
-      data: { action: 'role', userId: 'u', role: 'dj' },
+      type: 'room',
+      data: { rolePermissions },
     })
   })
 
-  it('forbids DJs, listeners and non-members from changing roles', async () => {
-    for (const role of ['dj', 'listener', undefined]) {
-      mocks.member.findRole.mockResolvedValue(role)
-      await rejectsWith(
-        partyRoomService.setRole('x', CODE, 'u', 'dj'),
-        'AUTH_FORBIDDEN'
-      )
-    }
-    expect(mocks.member.setRole).not.toHaveBeenCalled()
-  })
-
-  it('404s a target that is not a member and forbids touching the host', async () => {
-    mocks.member.findRole
-      .mockResolvedValueOnce('host')
-      .mockResolvedValueOnce(undefined)
+  it('is not for a DJ, whatever their permissions', async () => {
+    mocks.member.findRole.mockResolvedValue('dj')
     await rejectsWith(
-      partyRoomService.setRole('host', CODE, 'ghost', 'dj'),
-      'PARTY_MEMBER_NOT_FOUND'
-    )
-
-    mocks.member.findRole
-      .mockResolvedValueOnce('host')
-      .mockResolvedValueOnce('host')
-    await rejectsWith(
-      partyRoomService.setRole('host', CODE, 'host', 'listener'),
+      partyRoomService.setRolePermissions('d', CODE, { listener: [] }),
       'AUTH_FORBIDDEN'
     )
-    expect(mocks.member.setRole).not.toHaveBeenCalled()
+    expect(mocks.admin.setRolePermissions).not.toHaveBeenCalled()
   })
 })
 
@@ -382,21 +419,11 @@ describe('close', () => {
   })
 })
 
-describe('members and stream access', () => {
-  it('lists members only for a member', async () => {
-    mocks.member.findRole.mockResolvedValue(undefined)
-    await rejectsWith(partyRoomService.listMembers('x', CODE), 'AUTH_FORBIDDEN')
-
-    mocks.member.findRole.mockResolvedValue('listener')
-    mocks.member.list.mockResolvedValue([])
-    await expect(partyRoomService.listMembers('x', CODE)).resolves.toEqual([])
-  })
-
+describe('stream access', () => {
   it('opens the stream for a member with members and playback snapshots', async () => {
     mocks.member.findRole.mockResolvedValue('listener')
-    mocks.member.list.mockResolvedValue([
-      { userId: 'host', role: 'host', joinedAt: new Date(0) },
-    ])
+    const host = { userId: 'host', name: 'Ari', role: 'host', overrides: {} }
+    mocks.member.list.mockResolvedValue([host])
     const playback = {
       uid: null,
       status: 'idle',
@@ -411,14 +438,14 @@ describe('members and stream access', () => {
     )
 
     const initial = await getInitialEvents()
-    expect(initial.map((e) => e.type)).toEqual(['members', 'queue', 'playback'])
     expect(initial).toEqual([
       {
+        type: 'room',
+        data: { name: 'Room', rolePermissions: DEFAULT_ROLE_PERMISSIONS },
+      },
+      {
         type: 'members',
-        data: {
-          action: 'snapshot',
-          members: [{ userId: 'host', role: 'host' }],
-        },
+        data: { action: 'snapshot', members: [host] },
       },
       { type: 'queue', revision: 0, data: { items: [] } },
       { type: 'playback', revision: 0, data: playback },
@@ -452,8 +479,13 @@ describe('members and stream access', () => {
     )
     const events = await getInitialEvents()
 
-    expect(events.map((e) => e.type)).toEqual(['members', 'queue', 'playback'])
-    expect(events[1]).toEqual({
+    expect(events.map((e) => e.type)).toEqual([
+      'room',
+      'members',
+      'queue',
+      'playback',
+    ])
+    expect(events[2]).toEqual({
       type: 'queue',
       revision: 0,
       data: { items: [song('a'), song('b')] },
@@ -471,6 +503,7 @@ describe('members and stream access', () => {
     )
 
     expect((await getInitialEvents()).map((e) => e.type)).toEqual([
+      'room',
       'members',
       'queue',
     ])

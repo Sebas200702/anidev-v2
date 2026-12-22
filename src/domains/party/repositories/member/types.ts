@@ -3,13 +3,23 @@
  *
  * @module domains/party/repositories/member/types
  */
-import type { PartyMemberRole } from '@party/types'
+import type { PartyMemberRole, PartyPermissionOverrides } from '@party/types'
 
 /** A member as shown to the other members of the room. */
 export interface PartyMemberView {
   userId: string
+  name: string
+  avatar: string | null
   role: PartyMemberRole
+  /** Their own permission changes, on top of the role. */
+  overrides: PartyPermissionOverrides
   joinedAt: Date
+}
+
+/** What decides the permissions of one member. */
+export interface MemberAccess {
+  role: PartyMemberRole
+  overrides: PartyPermissionOverrides
 }
 
 /** Outcome of {@link memberRepository.join}. */

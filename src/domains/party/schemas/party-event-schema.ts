@@ -6,7 +6,10 @@
  * - `command`: a confirmed player command with the room's new `revision`.
  * - `playback`: the authoritative playback state (snapshot on connect).
  * - `queue`: the ordered queue (snapshot on connect).
- * - `members`: someone joined, left, or changed role.
+ * - `members`: someone joined, left, was removed, or changed role or
+ *   permissions; the host changed.
+ * - `room`: what each role may do changed (snapshot on connect).
+ * - `ask`: a member asks for something they may not do themselves.
  * - `closed`: the room ended; the stream closes after it.
  *
  * `data` is opaque to the server and must never carry media URLs: every client
@@ -16,6 +19,8 @@ import { z } from 'zod'
 
 export const PARTY_EVENT_TYPES = [
   'command',
+  'room',
+  'ask',
   'playback',
   'queue',
   'members',

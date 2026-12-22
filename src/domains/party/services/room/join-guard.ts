@@ -1,9 +1,9 @@
 /**
- * Password check of a join, throttled against brute force.
+ * Who may join: not someone the host removed, and only with the password.
  *
  * @module domains/party/services/room/join-guard
  * @remarks
- * Members re-joining never reach the password (or the throttle). For everybody
+ * A removed person is refused first. Members re-joining never reach the password (or the throttle). For everybody
  * else an exhausted per-user budget, or a locked room for a user who already failed,
  * answers `429` before the
  * password is verified; a wrong password is `403` and counts against both
@@ -11,7 +11,10 @@
  */
 import { joinThrottle } from '@party/cache/join-throttle'
 import { partyRoomPolicies } from '@party/policies/room'
-import { memberRepository } from '@party/repositories/member'
+import {
+  memberAdminRepository,
+  memberRepository,
+} from '@party/repositories/member'
 import { verifyRoomPassword } from '@party/utils/room-password'
 import { authForbidden } from '@shared/errors/auth-errors'
 import { RateLimitedError } from '@shared/errors/rate-limited-error'
@@ -24,6 +27,9 @@ export const assertCanJoin = async (
   userId: string,
   password?: string
 ) => {
+  if (await memberAdminRepository.wasRemoved(room.id, userId)) {
+    throw authForbidden({ reason: 'removed_from_room' })
+  }
   if (!partyRoomPolicies.requiresPassword(room)) return
   if (await memberRepository.findRole(room.id, userId)) return
 

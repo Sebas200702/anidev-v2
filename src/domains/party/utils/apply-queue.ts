@@ -10,10 +10,10 @@
  */
 import { MAX_QUEUE_ITEMS } from '@party/constants'
 import { partyQueueInvalid } from '@party/errors'
-import type { PartyMediaItem, PartyQueueCommand } from '@party/schemas'
+import type { PartyQueueCommand, PartyQueueItem } from '@party/schemas'
 
 export interface QueueState {
-  items: Record<string, PartyMediaItem>
+  items: Record<string, PartyQueueItem>
   order: string[]
 }
 
@@ -107,6 +107,19 @@ const navigate = (
   return { queue, currentUid: target ?? null }
 }
 
+/** Empties the queue but keeps what is playing: clearing is not skipping. */
+const clear = (
+  queue: QueueState,
+  currentUid: string | null
+): QueueTransition => {
+  const current = currentUid === null ? undefined : queue.items[currentUid]
+  if (!current) return { queue: emptyQueue(), currentUid: null }
+  return {
+    queue: { items: { [current.uid]: current }, order: [current.uid] },
+    currentUid,
+  }
+}
+
 /** The queue and current item after `command`. @throws DomainError `PARTY_QUEUE_INVALID` */
 export const applyQueueCommand = (
   queue: QueueState,
@@ -126,7 +139,7 @@ export const applyQueueCommand = (
         currentUid
       )
     case 'clear':
-      return { queue: emptyQueue(), currentUid: null }
+      return clear(queue, currentUid)
     case 'next':
     case 'previous':
       return navigate(queue, command.type, currentUid)

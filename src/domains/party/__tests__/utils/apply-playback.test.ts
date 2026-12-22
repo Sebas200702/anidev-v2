@@ -71,12 +71,12 @@ describe('applyPlaybackCommand', () => {
     expect(result.positionAt).toEqual({ position: 20, wallClock: NOW })
   })
 
-  it('setCurrent switches item, rewinds and pauses', () => {
+  it('setCurrent switches item, rewinds and plays it', () => {
     const result = apply(playing, 'setCurrent', { uid: 'item-2' })
 
     expect(result).toEqual({
       uid: 'item-2',
-      status: 'paused',
+      status: 'playing',
       positionAt: { position: 0, wallClock: NOW },
       rate: 1,
     })

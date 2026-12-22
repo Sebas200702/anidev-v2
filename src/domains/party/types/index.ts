@@ -6,5 +6,7 @@
 export type {
   PartyAccessType,
   PartyMemberRole,
-  PartyRoomAction,
+  PartyPermission,
+  PartyPermissionOverrides,
+  PartyRolePermissions,
 } from './party-types'

@@ -48,6 +48,18 @@ export const queueCommandSchemas = [
     })
     .strict(),
   z.object({ ...commandEnvelope, type: z.literal('clear') }).strict(),
-  z.object({ ...commandEnvelope, type: z.literal('next') }).strict(),
+  z
+    .object({
+      ...commandEnvelope,
+      type: z.literal('next'),
+      payload: z
+        .object({
+          /** The item that just finished: "it ended", not "skip it". */
+          endedUid: z.string().min(1).max(64),
+        })
+        .strict()
+        .optional(),
+    })
+    .strict(),
   z.object({ ...commandEnvelope, type: z.literal('previous') }).strict(),
 ] as const

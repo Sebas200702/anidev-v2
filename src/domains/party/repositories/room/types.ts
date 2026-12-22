@@ -4,7 +4,7 @@
  * @module domains/party/repositories/room/types
  */
 import type { partyRoom } from '@db/schemas/party-room'
-import type { PartyAccessType } from '@party/types'
+import type { PartyAccessType, PartyRolePermissions } from '@party/types'
 
 type PartyRoomRow = typeof partyRoom.$inferSelect
 
@@ -17,6 +17,7 @@ export type PublicPartyRoom = Pick<
   | 'accessType'
   | 'isActive'
   | 'revision'
+  | 'rolePermissions'
   | 'createdAt'
 >
 
@@ -33,4 +34,12 @@ export interface CreatePartyRoomInput {
   accessType: PartyAccessType
   /** Required when `accessType` is `password`, forbidden otherwise. */
   passwordHash?: string
+  /** Defaults to the roles of a new room. */
+  rolePermissions?: PartyRolePermissions
+}
+
+/** How many are inside a room, and the first few of them. */
+export interface RoomPeople {
+  memberCount: number
+  people: { name: string; avatar: string | null }[]
 }

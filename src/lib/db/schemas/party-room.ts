@@ -19,6 +19,7 @@ import {
   check,
   index,
   integer,
+  jsonb,
   pgTable,
   serial,
   text,
@@ -26,6 +27,17 @@ import {
   uniqueIndex,
 } from 'drizzle-orm/pg-core'
 import { user } from '@db/schemas/auth-schema'
+
+/** Permissions a room can grant; the party domain owns their meaning. */
+export type PermissionName =
+  | 'add'
+  | 'order'
+  | 'remove'
+  | 'play'
+  | 'skip'
+  | 'pick'
+  | 'seek'
+  | 'rate'
 
 /**
  * A party room (`party_room` table).
@@ -40,6 +52,8 @@ import { user } from '@db/schemas/auth-schema'
  * - `passwordHash` — Server-only. Set if and only if `accessType = 'password'`.
  * - `isActive` — `false` once the room is closed or idle for too long.
  * - `revision` — Last applied command revision (the server is the sequencer).
+ * - `rolePermissions` — What DJs and listeners may do in this room; the default
+ *   matches `DEFAULT_ROLE_PERMISSIONS` of the party domain.
  * - `lastActivityAt` — Drives the inactivity sweeper.
  */
 export const partyRoom = pgTable(
@@ -58,6 +72,13 @@ export const partyRoom = pgTable(
     passwordHash: text('password_hash'),
     isActive: boolean('is_active').notNull().default(true),
     revision: integer('revision').notNull().default(0),
+    rolePermissions: jsonb('role_permissions')
+      .$type<Record<'dj' | 'listener', PermissionName[]>>()
+      .notNull()
+      .default({
+        dj: ['add', 'order', 'remove', 'play', 'skip', 'pick', 'seek', 'rate'],
+        listener: ['add'],
+      }),
     lastActivityAt: timestamp('last_activity_at', { withTimezone: true })
       .notNull()
       .defaultNow(),

@@ -19,7 +19,11 @@ const m = vi.hoisted(() => ({
   join: vi.fn(),
   leave: vi.fn(),
   heartbeat: vi.fn(),
-  setRole: vi.fn(),
+  setRolePermissions: vi.fn(),
+  update: vi.fn(),
+  remove: vi.fn(),
+  makeHost: vi.fn(),
+  ask: vi.fn(),
   close: vi.fn(),
   listMembers: vi.fn(),
   authorizeStream: vi.fn(),
@@ -27,6 +31,15 @@ const m = vi.hoisted(() => ({
   submit: vi.fn(),
 }))
 vi.mock('@party/services/room', () => ({ partyRoomService: m }))
+vi.mock('@party/services/member', () => ({
+  partyMemberService: {
+    list: m.listMembers,
+    update: m.update,
+    remove: m.remove,
+    makeHost: m.makeHost,
+  },
+}))
+vi.mock('@party/services/ask', () => ({ partyAskService: { ask: m.ask } }))
 vi.mock('@party/services/command', () => ({
   partyCommandService: { submit: m.submit },
 }))
@@ -42,6 +55,8 @@ const routes = {
   close: await import('@/pages/api/party-rooms/[code]/close'),
   members: await import('@/pages/api/party-rooms/[code]/members/index'),
   member: await import('@/pages/api/party-rooms/[code]/members/[userId]'),
+  host: await import('@/pages/api/party-rooms/[code]/host'),
+  ask: await import('@/pages/api/party-rooms/[code]/ask'),
   events: await import('@/pages/api/party-rooms/[code]/events'),
   commands: await import('@/pages/api/party-rooms/[code]/commands'),
 }
@@ -95,6 +110,30 @@ describe('session guard', () => {
         params: { code: CODE, userId: 'x' },
         body: { role: 'dj' },
       },
+    ],
+    [
+      'permissions',
+      routes.room.PATCH,
+      {
+        method: 'PATCH',
+        params: { code: CODE },
+        body: { rolePermissions: { listener: [] } },
+      },
+    ],
+    [
+      'remove',
+      routes.member.DELETE,
+      { method: 'DELETE', params: { code: CODE, userId: 'x' } },
+    ],
+    [
+      'host',
+      routes.host.POST,
+      { method: 'POST', params: { code: CODE }, body: { userId: 'x' } },
+    ],
+    [
+      'ask',
+      routes.ask.POST,
+      { method: 'POST', params: { code: CODE }, body: { permission: 'skip' } },
     ],
     ['events', routes.events.GET, { params: { code: CODE } }],
     ['time', routes.time.GET, {}],
@@ -174,7 +213,7 @@ describe('room routes', () => {
     m.get.mockResolvedValue({ code: CODE })
     const res = await call(routes.room.GET, { params: { code: 'abcd2345' } })
     expect(res.status).toBe(200)
-    expect(m.get).toHaveBeenCalledWith(CODE)
+    expect(m.get).toHaveBeenCalledWith(CODE, 'u1')
   })
 
   it('400s a malformed code', async () => {
@@ -231,7 +270,9 @@ describe('room routes', () => {
       body: { role: 'dj' },
     })
     expect(ok.status).toBe(204)
-    expect(m.setRole).toHaveBeenCalledWith('u1', CODE, 'target', 'dj')
+    expect(m.update).toHaveBeenCalledWith('u1', CODE, 'target', {
+      role: 'dj',
+    })
 
     const bad = await call(routes.member.PATCH, {
       method: 'PATCH',
@@ -239,6 +280,52 @@ describe('room routes', () => {
       body: { role: 'host' },
     })
     expect(bad.status).toBe(400)
+  })
+
+  it('changes one person’s permissions and what the roles may do', async () => {
+    const person = await call(routes.member.PATCH, {
+      method: 'PATCH',
+      params: { code: CODE, userId: 'target' },
+      body: { overrides: { skip: true } },
+    })
+    expect(person.status).toBe(204)
+    expect(m.update).toHaveBeenCalledWith('u1', CODE, 'target', {
+      overrides: { skip: true },
+    })
+
+    m.setRolePermissions.mockResolvedValue({ rolePermissions: {} })
+    const room = await call(routes.room.PATCH, {
+      method: 'PATCH',
+      params: { code: CODE },
+      body: { rolePermissions: { listener: ['add'] } },
+    })
+    expect(room.status).toBe(200)
+    expect(m.setRolePermissions).toHaveBeenCalledWith('u1', CODE, {
+      listener: ['add'],
+    })
+  })
+
+  it('removes a person, hands the room over and takes an ask', async () => {
+    const params = { code: CODE, userId: 'target' }
+    const removed = await call(routes.member.DELETE, {
+      method: 'DELETE',
+      params,
+    })
+    const host = await call(routes.host.POST, {
+      method: 'POST',
+      params: { code: CODE },
+      body: { userId: 'target' },
+    })
+    const ask = await call(routes.ask.POST, {
+      method: 'POST',
+      params: { code: CODE },
+      body: { permission: 'skip' },
+    })
+
+    expect([removed.status, host.status, ask.status]).toEqual([204, 204, 204])
+    expect(m.remove).toHaveBeenCalledWith('u1', CODE, 'target')
+    expect(m.makeHost).toHaveBeenCalledWith('u1', CODE, 'target')
+    expect(m.ask).toHaveBeenCalledWith('u1', CODE, 'skip')
   })
 })
 

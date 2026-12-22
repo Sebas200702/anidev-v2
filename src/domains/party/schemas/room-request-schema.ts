@@ -8,6 +8,7 @@
  * ambiguous characters excluded from {@link ROOM_CODE_ALPHABET}.
  */
 import { z } from 'zod'
+import { rolePermissionsSchema } from './permission-schema'
 import {
   DEFAULT_ROOM_LIST_LIMIT,
   MAX_ROOM_LIST_LIMIT,
@@ -19,8 +20,8 @@ import {
   ROOM_PASSWORD_MIN_LENGTH,
 } from '@party/constants'
 
-const emptyObject = z.object({}).optional().default({})
-const noBody = z.unknown().optional()
+export const emptyObject = z.object({}).optional().default({})
+export const noBody = z.unknown().optional()
 
 const roomCode = z
   .string()
@@ -31,7 +32,7 @@ const roomCode = z
     [...code].every((char) => ROOM_CODE_ALPHABET.includes(char))
   )
 
-const codeParams = z.object({ code: roomCode })
+export const codeParams = z.object({ code: roomCode })
 
 const password = z
   .string()
@@ -43,6 +44,7 @@ const createBody = z
     name: z.string().trim().min(ROOM_NAME_MIN_LENGTH).max(ROOM_NAME_MAX_LENGTH),
     accessType: z.enum(['public', 'invite', 'password']).default('public'),
     password: password.optional(),
+    rolePermissions: rolePermissionsSchema.optional(),
   })
   .strict()
   .refine((body) => (body.accessType === 'password') === !!body.password, {
@@ -84,10 +86,4 @@ export const joinPartyRoomRequestSchema = z.object({
     .object({ password: z.string().max(ROOM_PASSWORD_MAX_LENGTH).optional() })
     .strict()
     .nullish(),
-})
-
-export const setPartyRoleRequestSchema = z.object({
-  params: codeParams.extend({ userId: z.string().min(1).max(128) }),
-  query: emptyObject,
-  body: z.object({ role: z.enum(['dj', 'listener']) }).strict(),
 })

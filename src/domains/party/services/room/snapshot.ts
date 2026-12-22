@@ -7,12 +7,15 @@ import { playbackStateStore } from '@party/cache/playback-state'
 import { queueStateStore } from '@party/cache/queue-state'
 import { memberRepository } from '@party/repositories/member'
 import type { PartyEvent } from '@party/schemas'
+import type { PartyRolePermissions } from '@party/types'
 
-/** Members, then the queue, then the playback state when one is stored. */
+/** The room and its members, then the queue, then the playback state when one is stored. */
 export const buildInitialEvents = async (room: {
   id: number
   code: string
   revision: number
+  name: string
+  rolePermissions: PartyRolePermissions
 }): Promise<PartyEvent[]> => {
   const [members, queue, playback] = await Promise.all([
     memberRepository.list(room.id),
@@ -21,11 +24,12 @@ export const buildInitialEvents = async (room: {
   ])
   const events: PartyEvent[] = [
     {
+      type: 'room',
+      data: { name: room.name, rolePermissions: room.rolePermissions },
+    },
+    {
       type: 'members',
-      data: {
-        action: 'snapshot',
-        members: members.map(({ userId, role }) => ({ userId, role })),
-      },
+      data: { action: 'snapshot', members },
     },
   ]
   events.push({

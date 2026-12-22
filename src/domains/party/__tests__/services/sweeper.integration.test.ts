@@ -86,7 +86,9 @@ describe.skipIf(!enabled)('party idle sweeper (integration)', () => {
     expect(await store.get(code)).toBeUndefined()
     expect(await next()).toContain('event: closed')
     expect(await next().catch(() => '')).toBe('')
-    await expect(rooms.get(code)).resolves.toMatchObject({ isActive: false })
+    await expect(rooms.get(code, OWNER)).resolves.toMatchObject({
+      isActive: false,
+    })
     controller.abort()
   })
 
@@ -99,7 +101,7 @@ describe.skipIf(!enabled)('party idle sweeper (integration)', () => {
     await redis.del('party:sweeper:lock')
 
     expect(await sweeper.sweepIdleRooms()).not.toContain(code)
-    expect(await rooms.get(code)).toMatchObject({ isActive: true })
+    expect(await rooms.get(code, OWNER)).toMatchObject({ isActive: true })
 
     await pool.query(
       `UPDATE party_room SET last_activity_at = now() - interval '10 minutes' WHERE code = $1`,
@@ -107,6 +109,6 @@ describe.skipIf(!enabled)('party idle sweeper (integration)', () => {
     )
     // The previous sweep still holds the lock, so this one is a no-op.
     expect(await sweeper.sweepIdleRooms()).toEqual([])
-    expect(await rooms.get(code)).toMatchObject({ isActive: true })
+    expect(await rooms.get(code, OWNER)).toMatchObject({ isActive: true })
   })
 })

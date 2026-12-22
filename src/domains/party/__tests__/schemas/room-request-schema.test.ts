@@ -4,7 +4,8 @@ import {
   joinPartyRoomRequestSchema,
   listPartyRoomsRequestSchema,
   partyRoomRequestSchema,
-  setPartyRoleRequestSchema,
+  updatePartyMemberRequestSchema,
+  updatePartyRoomRequestSchema,
 } from '@party/schemas'
 
 const create = (body: unknown) =>
@@ -88,17 +89,46 @@ describe('joinPartyRoomRequestSchema', () => {
   })
 })
 
-describe('setPartyRoleRequestSchema', () => {
-  const parse = (role: string) =>
-    setPartyRoleRequestSchema.safeParse({
+describe('updatePartyMemberRequestSchema', () => {
+  const parse = (body: unknown) =>
+    updatePartyMemberRequestSchema.safeParse({
       params: { code: 'ABCD2345', userId: 'u1' },
       query: {},
-      body: { role },
-    })
+      body,
+    }).success
 
   it('only allows dj or listener, never host', () => {
-    expect(parse('dj').success).toBe(true)
-    expect(parse('listener').success).toBe(true)
-    expect(parse('host').success).toBe(false)
+    expect(parse({ role: 'dj' })).toBe(true)
+    expect(parse({ role: 'listener' })).toBe(true)
+    expect(parse({ role: 'host' })).toBe(false)
+  })
+
+  it('takes known permissions, on or off, and one change at a time', () => {
+    expect(parse({ overrides: { skip: true, add: false } })).toBe(true)
+    expect(parse({ overrides: {} })).toBe(true)
+    expect(parse({ overrides: { fly: true } })).toBe(false)
+    expect(parse({ role: 'dj', overrides: {} })).toBe(false)
+    expect(parse({})).toBe(false)
+  })
+})
+
+describe('updatePartyRoomRequestSchema', () => {
+  const parse = (rolePermissions: unknown) =>
+    updatePartyRoomRequestSchema.safeParse({
+      params: { code: 'ABCD2345' },
+      query: {},
+      body: { rolePermissions },
+    })
+
+  it('sorts and de-duplicates each list, and allows one role alone', () => {
+    const result = parse({ listener: ['skip', 'add', 'skip'] })
+    expect(result.success && result.data.body.rolePermissions).toEqual({
+      listener: ['add', 'skip'],
+    })
+  })
+
+  it('rejects the host and unknown permissions', () => {
+    expect(parse({ host: [] }).success).toBe(false)
+    expect(parse({ dj: ['closeRoom'] }).success).toBe(false)
   })
 })

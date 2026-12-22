@@ -3,7 +3,7 @@
  *
  * @module domains/party/constants
  */
-import type { PartyMemberRole, PartyRoomAction } from '@party/types'
+import type { PartyPermission, PartyRolePermissions } from '@party/types'
 
 /** Length of the shareable room code. */
 export const ROOM_CODE_LENGTH = 8
@@ -64,26 +64,34 @@ export const SSE_HEARTBEAT_MS = 15_000
 /** Reconnect delay, in milliseconds, suggested to the browser's EventSource. */
 export const SSE_RETRY_MS = 3_000
 
+/** Every permission, in the order the interface lists them. */
+export const PARTY_PERMISSIONS: readonly PartyPermission[] = [
+  'add',
+  'order',
+  'remove',
+  'play',
+  'skip',
+  'pick',
+  'seek',
+  'rate',
+]
+
 /**
- * Actions each role may perform.
+ * What the roles of a new room may do.
  *
  * @remarks
- * The host manages the room; a dj drives playback and the queue; a listener
- * only watches. Chat and reactions are not part of this map yet.
+ * Must match the default of `party_room.role_permissions`.
  */
-export const ROLE_PERMISSIONS: Record<
-  PartyMemberRole,
-  ReadonlySet<PartyRoomAction>
-> = {
-  host: new Set<PartyRoomAction>([
-    'controlPlayback',
-    'editQueue',
-    'changeRoles',
-    'closeRoom',
-  ]),
-  dj: new Set<PartyRoomAction>(['controlPlayback', 'editQueue']),
-  listener: new Set<PartyRoomAction>(),
+export const DEFAULT_ROLE_PERMISSIONS: PartyRolePermissions = {
+  dj: [...PARTY_PERMISSIONS],
+  listener: ['add'],
 }
+
+/**
+ * Share of an item's length after which "it ended" is believed from anyone.
+ * Catalog lengths are rounded to minutes, so the real end can come earlier.
+ */
+export const ENDED_MIN_PROGRESS = 0.9
 
 /** Wrong-password attempts one user may make per room within the window. */
 export const JOIN_MAX_FAILURES_PER_USER = 5
@@ -96,3 +104,9 @@ export const JOIN_FAILURE_WINDOW_SECONDS = 15 * 60
 
 /** Most active rooms one user may host at the same time. */
 export const MAX_ACTIVE_ROOMS_PER_USER = 3
+
+/** People shown by name or picture in a room preview. */
+export const ROOM_PREVIEW_PEOPLE = 5
+
+/** Seconds between two asks of one person in a room. */
+export const ASK_COOLDOWN_SECONDS = 10

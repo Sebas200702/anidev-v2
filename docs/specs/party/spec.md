@@ -5,7 +5,7 @@
 AniParty: synchronized watch/listen rooms for every media kind (episode, music,
 trailer, manga). The server owns room membership, roles, a single ordered
 stream of commands and the authoritative playback state; clients own rendering
-and drift correction. Backend only: the room UI lives in the unified player.
+and drift correction.
 
 ## Requirements
 
@@ -67,24 +67,68 @@ become the room's only host.
 (`limit` 1–50, default 20). Every `/api/party-rooms` route SHALL require a
 session (`401` otherwise).
 
+### Requirement: Room preview
+
+Every listed room and `GET /:code` SHALL carry `memberCount`, up to 5 `people`
+(`name`, `avatar`; host first), `nowPlaying` (title, artwork, length, position,
+`isPlaying`) and `upNext` (`title`, `count`). A room whose live state cannot be
+read SHALL still be listed, with both as `null`. `GET /:code` SHALL add
+`viewer: { role, isRemoved }`, so the door of a room can be drawn before joining.
+
 ### Requirement: Roles and permissions
 
-Members SHALL have one role: `host`, `dj` or `listener`. A host SHALL be able to
-control playback, edit the queue, change roles and close the room; a DJ SHALL be
-able to control playback and edit the queue; a listener SHALL only observe. Only
-the host SHALL change roles (`PATCH /api/party-rooms/:code/members/:userId` with
-`dj` or `listener`); the host role SHALL never be assignable this way. A caller
-without the permission SHALL get `403`.
+Members SHALL have one role: `host`, `dj` or `listener`. What they may do is a
+set of permissions: `add` (queue content), `order` (change the order), `remove`
+(take out what others added, or clear), `play` (play and pause), `skip` (next
+and previous), `pick` (choose what plays), `seek` and `rate`.
 
-#### Scenario: A DJ tries to promote someone
+- The host SHALL have all of them, always.
+- A DJ and a listener SHALL have what the room gives their role
+  (`rolePermissions`). A new room gives DJs everything and listeners `add`,
+  unless it was created with other `rolePermissions`.
+- The host MAY change single permissions of one person (`overrides`), which win
+  over the role in both directions. Changing the room's roles SHALL keep them;
+  changing the person's role SHALL drop them.
 
-- **WHEN** a DJ changes another member's role
+Only the host SHALL change room permissions (`PATCH /:code`), a person's role or
+`overrides` (`PATCH /:code/members/:userId`), remove someone
+(`DELETE /:code/members/:userId`), hand the room over (`POST /:code/host`) or
+close it. None of them SHALL ever target the host. A caller without the
+permission SHALL get `403`.
+
+#### Scenario: Taking back your own
+
+- **WHEN** a member without `remove` removes an item they added
+- **THEN** it is removed
+- **AND WHEN** they remove somebody else's
 - **THEN** the response is `403`
 
-#### Scenario: Changing the host's role
+#### Scenario: Removing what is playing
 
-- **WHEN** the host targets themselves
-- **THEN** the response is `403` and they stay host
+- **WHEN** a member without `skip` removes the current item
+- **THEN** the response is `403`, even when they added it
+
+#### Scenario: Playing next
+
+- **WHEN** a member with `add` but without `order` enqueues with
+  `position: 'next'`
+- **THEN** the response is `403`
+
+#### Scenario: A removed person
+
+- **WHEN** the host removes someone and they join again
+- **THEN** the response is `403`, with or without the right password
+
+#### Scenario: Handing the room over
+
+- **WHEN** the host makes another member host
+- **THEN** that member is host and the old host stays as a DJ
+
+### Requirement: Asking
+
+`POST /:code/ask` with `{ permission: 'play' | 'skip' }` SHALL announce an `ask`
+event to the room (`204`). Nothing is stored: whoever holds the permission answers
+by doing it. One person may ask every 10 seconds (`429` otherwise).
 
 ### Requirement: Membership lifecycle
 
@@ -124,8 +168,8 @@ evicted for missed heartbeats.
 
 `POST /api/party-rooms/:code/commands` SHALL accept
 `{ id, baseRevision, type, payload? }` where `type` is one of `play`, `pause`,
-`seek`, `rate`, `setCurrent`, `next`, `previous` (permission: control playback)
-or `enqueue`, `remove`, `move`, `clear` (permission: edit queue). The server
+`seek`, `rate`, `setCurrent`, `next`, `previous`, `enqueue`, `remove`, `move` or
+`clear`. Each needs its permission (see the player contract). The server
 SHALL take the actor from the session and stamp its own clock, ignoring any
 client `actorId` or `issuedAt`. The room revision SHALL advance by one per
 accepted command through a single compare-and-set against `baseRevision`; of N
@@ -166,7 +210,7 @@ Only `status: "playing"` advances; position at any time is
 `position + (now − wallClock) × rate`. Every playback command SHALL re-anchor
 `positionAt` at the server clock: `play` resumes (or jumps to `payload.position`),
 `pause` freezes the position reached, `seek` moves it, `rate` re-anchors then
-changes speed, `setCurrent` switches item, rewinds and pauses (`uid: null` →
+changes speed, `setCurrent` switches item, rewinds and plays it (`uid: null` →
 `idle`). Playback ticks SHALL NOT write to PostgreSQL. The state SHALL expire
 with the room's idle window.
 
@@ -179,8 +223,8 @@ with the room's idle window.
 
 `GET /api/party-rooms/:code/events` SHALL stream Server-Sent Events to members
 of an active room (`403` for non-members, `409` when closed). The first frames
-SHALL be `retry: 3000`, a `members` snapshot and, when stored, a `playback`
-snapshot; live `command`, `members` and `closed` events SHALL follow, and the
+SHALL be `retry: 3000`, a `room` and a `members` snapshot and, when stored, a `playback`
+snapshot; live `command`, `room`, `members`, `ask` and `closed` events SHALL follow, and the
 stream SHALL end after `closed`. An event's SSE `id` is the room revision when
 it has one. A keep-alive comment SHALL be sent every 15 seconds. Events
 published between subscribing and the snapshot SHALL NOT be lost. Reconnecting
@@ -223,7 +267,9 @@ prefixed by the kind, `title`, optional `subtitle`, `artworkUrl`,
 2 KiB). No item SHALL carry a URL: a `payload` string containing `http(s)://` or
 an `artworkUrl` that is not a relative path or a plain `https` URL without query
 or fragment SHALL be rejected. One `enqueue` SHALL add at most 100 items.
-Shuffle, repeat, history and cursor SHALL stay client-local.
+Stored items SHALL carry `addedBy`, stamped from the session; a client that sends
+it SHALL be rejected. The room's order is the only order: shuffle and repeat do
+not apply inside a room.
 
 #### Scenario: Enqueue next
 
@@ -233,10 +279,30 @@ Shuffle, repeat, history and cursor SHALL stay client-local.
 
 #### Scenario: Navigation
 
-- **WHEN** a member with control sends `next`
+- **WHEN** a member with `skip` sends `next`
 - **THEN** playback switches to the following item rewound to 0, staying
   `playing` if it was, and the `command` event carries the new `playback`
 - **AND** `next` past the last item empties the player (`uid: null`, `idle`)
+
+#### Scenario: The item ends
+
+- **WHEN** any member sends `next` with `payload: { endedUid }` for the current
+  item and the room is at 90 % of its length or later
+- **THEN** playback moves on, whatever their permissions
+- **AND WHEN** the item is not at its end, or its length is unknown
+- **THEN** the command needs `skip`
+- **AND WHEN** a second member reports the same ending
+- **THEN** the response is `409 PARTY_QUEUE_INVALID` and nothing is skipped
+
+#### Scenario: The first item
+
+- **WHEN** something is enqueued while nothing is current
+- **THEN** its first item becomes current and plays
+
+#### Scenario: Clearing
+
+- **WHEN** a member with `remove` sends `clear`
+- **THEN** everything but the current item is removed
 
 #### Scenario: Removing the current item
 

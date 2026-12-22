@@ -16,5 +16,6 @@ export const PUBLIC_PARTY_ROOM_COLUMNS = {
   accessType: partyRoom.accessType,
   isActive: partyRoom.isActive,
   revision: partyRoom.revision,
+  rolePermissions: partyRoom.rolePermissions,
   createdAt: partyRoom.createdAt,
 } as const

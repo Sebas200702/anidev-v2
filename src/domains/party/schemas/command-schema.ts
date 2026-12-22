@@ -9,7 +9,6 @@
  * takes the actor from the session. Rooms never ship media URLs.
  */
 import { z } from 'zod'
-import type { PartyRoomAction } from '@party/types'
 import { MAX_POSITION_SECONDS, commandEnvelope } from './command-envelope'
 import { queueCommandSchemas } from './queue-command-schema'
 
@@ -63,14 +62,3 @@ export type PartyQueueCommand = Extract<
   PartyCommand,
   { type: 'enqueue' | 'remove' | 'move' | 'clear' | 'next' | 'previous' }
 >
-
-const EDIT_QUEUE_TYPES = new Set<PartyCommand['type']>([
-  'enqueue',
-  'remove',
-  'move',
-  'clear',
-])
-
-/** The permission a command needs: queue edits need `editQueue`, the rest `controlPlayback`. */
-export const requiredAction = (command: PartyCommand): PartyRoomAction =>
-  EDIT_QUEUE_TYPES.has(command.type) ? 'editQueue' : 'controlPlayback'

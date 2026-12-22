@@ -8,8 +8,16 @@
  * left `undefined` in the result means "unchanged, do not write".
  */
 import { partyQueueInvalid } from '@party/errors'
-import type { PartyCommand, PartyPlaybackState } from '@party/schemas'
-import { applyPlaybackCommand, switchCurrent } from './apply-playback'
+import type {
+  PartyCommand,
+  PartyPlaybackState,
+  PartyQueueCommand,
+} from '@party/schemas'
+import {
+  applyPlaybackCommand,
+  startItem,
+  switchCurrent,
+} from './apply-playback'
 import { type QueueState, applyQueueCommand } from './apply-queue'
 
 export interface PlanContext {
@@ -23,12 +31,54 @@ export interface CommandPlan {
   playback: PartyPlaybackState | undefined
 }
 
+/** Plans a command that edits or walks the queue. */
+const planQueueCommand = (
+  { queue, playback, nowMs }: PlanContext,
+  command: PartyQueueCommand
+): CommandPlan => {
+  const before = playback?.uid ?? null
+  // Two members can report the same ending; only the first one counts.
+  if (command.type === 'next' && command.payload) {
+    if (command.payload.endedUid !== before) {
+      throw partyQueueInvalid('That item is not playing any more')
+    }
+  }
+  const next = applyQueueCommand(queue, command, before)
+  const [first] = command.type === 'enqueue' ? command.payload.items : []
+  if (first && before === null) {
+    return {
+      queue: next.queue,
+      playback: startItem(playback, first.uid, nowMs),
+    }
+  }
+  const navigates = command.type === 'next' || command.type === 'previous'
+  const moved = navigates || next.currentUid !== before
+  return {
+    queue: navigates ? undefined : next.queue,
+    playback: moved
+      ? switchCurrent(playback, next.currentUid, nowMs)
+      : undefined,
+  }
+}
+
 /** @throws DomainError `PARTY_QUEUE_INVALID` when the command does not fit the queue. */
 export const planCommand = (
-  { queue, playback, nowMs }: PlanContext,
+  context: PlanContext,
   command: PartyCommand
 ): CommandPlan => {
+  const { queue, playback, nowMs } = context
   switch (command.type) {
+    case 'setCurrent':
+      if (
+        command.payload.uid !== null &&
+        !(command.payload.uid in queue.items)
+      ) {
+        throw partyQueueInvalid('Unknown queue item')
+      }
+      return {
+        queue: undefined,
+        playback: applyPlaybackCommand(playback, command, nowMs),
+      }
     case 'play':
     case 'pause':
     case 'seek':
@@ -37,27 +87,7 @@ export const planCommand = (
         queue: undefined,
         playback: applyPlaybackCommand(playback, command, nowMs),
       }
-    case 'setCurrent': {
-      const { uid } = command.payload
-      if (uid !== null && !(uid in queue.items)) {
-        throw partyQueueInvalid('Unknown queue item')
-      }
-      return {
-        queue: undefined,
-        playback: applyPlaybackCommand(playback, command, nowMs),
-      }
-    }
-    default: {
-      const before = playback?.uid ?? null
-      const next = applyQueueCommand(queue, command, before)
-      const navigates = command.type === 'next' || command.type === 'previous'
-      const moved = navigates || next.currentUid !== before
-      return {
-        queue: navigates ? undefined : next.queue,
-        playback: moved
-          ? switchCurrent(playback, next.currentUid, nowMs)
-          : undefined,
-      }
-    }
+    default:
+      return planQueueCommand(context, command)
   }
 }

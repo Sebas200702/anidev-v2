@@ -10,6 +10,7 @@ import {
   check,
   index,
   integer,
+  jsonb,
   pgTable,
   serial,
   text,
@@ -17,7 +18,7 @@ import {
   uniqueIndex,
 } from 'drizzle-orm/pg-core'
 import { user } from '@db/schemas/auth-schema'
-import { partyRoom } from '@db/schemas/party-room'
+import { type PermissionName, partyRoom } from '@db/schemas/party-room'
 
 /**
  * A user's membership in a room (`party_member` table).
@@ -26,6 +27,7 @@ import { partyRoom } from '@db/schemas/party-room'
  * - `roomId` — FK to {@link partyRoom.id}, cascade on delete.
  * - `userId` — FK to {@link user.id}, cascade on delete.
  * - `role` — `host` (exactly one per active room), `dj` or `listener`.
+ * - `permissionOverrides` — This person's changes on top of their role.
  * - `lastSeenAt` — Last heartbeat; members unseen for too long are dropped.
  */
 export const partyMember = pgTable(
@@ -42,6 +44,10 @@ export const partyMember = pgTable(
       .$type<'host' | 'dj' | 'listener'>()
       .notNull()
       .default('listener'),
+    permissionOverrides: jsonb('permission_overrides')
+      .$type<Partial<Record<PermissionName, boolean>>>()
+      .notNull()
+      .default({}),
     joinedAt: timestamp('joined_at', { withTimezone: true })
       .notNull()
       .defaultNow(),

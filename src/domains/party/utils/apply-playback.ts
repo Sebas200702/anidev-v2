@@ -5,6 +5,8 @@
  * @remarks
  * Every transition re-anchors `positionAt` at the server's `nowMs`, so the
  * position is derived from one clock and clients correct drift against it.
+ * Choosing an item plays it: whoever may pick but not press play would
+ * otherwise leave the room stopped.
  * Re-anchoring on a rate change keeps the time already played at the old speed.
  */
 import type { PartyPlaybackCommand, PartyPlaybackState } from '@party/schemas'
@@ -48,7 +50,7 @@ export const applyPlaybackCommand = (
       return {
         ...current,
         uid: command.payload.uid,
-        status: command.payload.uid === null ? 'idle' : 'paused',
+        status: command.payload.uid === null ? 'idle' : 'playing',
         positionAt: anchored(0),
       }
   }
@@ -76,3 +78,13 @@ export const switchCurrent = (
     positionAt: { position: 0, wallClock: nowMs },
   }
 }
+
+/** Starts `uid` from the beginning: the first thing queued in an idle room. */
+export const startItem = (
+  state: PartyPlaybackState | undefined,
+  uid: string,
+  nowMs: number
+): PartyPlaybackState => ({
+  ...switchCurrent(state, uid, nowMs),
+  status: 'playing',
+})

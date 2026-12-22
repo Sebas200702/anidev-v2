@@ -29,36 +29,41 @@ behavior: [`spec.md`](./spec.md). This note only says how to talk to it.
 
 | Method + path                                  | Purpose                                   |
 | ---------------------------------------------- | ----------------------------------------- |
-| `POST /api/party-rooms`                        | create `{ name, accessType?, password? }` |
-| `GET /api/party-rooms`                         | active public rooms                       |
+| `POST /api/party-rooms`                        | create `{ name, accessType?, password?, rolePermissions? }` |
+| `GET /api/party-rooms`                         | active public rooms, with previews        |
 | `GET /api/party-rooms/time`                    | `{ serverTime }` for clock offset / RTT   |
-| `GET /api/party-rooms/:code`                   | public room                               |
+| `GET /api/party-rooms/:code`                   | room preview + `viewer`                   |
+| `PATCH /api/party-rooms/:code`                 | `{ rolePermissions: { dj?, listener? } }`, host only |
 | `POST /api/party-rooms/:code/join`             | `{ password? }` → `{ room, role }`        |
 | `POST /api/party-rooms/:code/leave`            | 204                                       |
 | `POST /api/party-rooms/:code/heartbeat`        | 204, **every 25 s**                       |
 | `POST /api/party-rooms/:code/close`            | 204, host only                            |
-| `GET /api/party-rooms/:code/members`           | members and roles                         |
-| `PATCH /api/party-rooms/:code/members/:userId` | `{ role: 'dj' \| 'listener' }`, host only |
+| `GET /api/party-rooms/:code/members`           | members: name, avatar, role, `overrides`  |
+| `PATCH /api/party-rooms/:code/members/:userId` | `{ role }` or `{ overrides }`, host only  |
+| `DELETE /api/party-rooms/:code/members/:userId` | remove for good, host only               |
+| `POST /api/party-rooms/:code/host`             | `{ userId }`: hand over, host only        |
+| `POST /api/party-rooms/:code/ask`              | `{ permission: 'play' \| 'skip' }`        |
 | `POST /api/party-rooms/:code/commands`         | send a command                            |
 | `GET /api/party-rooms/:code/events`            | SSE stream                                |
 
 ## Commands
 
-| `type`       | `payload`                                                  | Needs      |
-| ------------ | ---------------------------------------------------------- | ---------- |
-| `play`       | `{ position? }` (optional)                                 | playback   |
-| `pause`      | none                                                       | playback   |
-| `seek`       | `{ position }`                                             | playback   |
-| `rate`       | `{ rate }`                                                 | playback   |
-| `setCurrent` | `{ uid \| null }` (must be in the queue)                   | playback   |
-| `next`       | none                                                       | playback   |
-| `previous`   | none                                                       | playback   |
-| `enqueue`    | `{ items: MediaItem[1..100], position?: 'end' \| 'next' }` | edit queue |
-| `remove`     | `{ uid }`                                                  | edit queue |
-| `move`       | `{ uid, toIndex }`                                         | edit queue |
-| `clear`      | none                                                       | edit queue |
+| `type`       | `payload`                                                  | Needs                                                  |
+| ------------ | ---------------------------------------------------------- | ------------------------------------------------------ |
+| `play`       | `{ position? }` (optional)                                 | `play` (and `seek` with a position)                    |
+| `pause`      | none                                                       | `play`                                                 |
+| `seek`       | `{ position }`                                             | `seek`                                                 |
+| `rate`       | `{ rate }`                                                 | `rate`                                                 |
+| `setCurrent` | `{ uid \| null }` (must be in the queue)                   | `pick`                                                 |
+| `next`       | none, or `{ endedUid }` when the item finished             | `skip`; nothing when the item really ended             |
+| `previous`   | none                                                       | `skip`                                                 |
+| `enqueue`    | `{ items: MediaItem[1..100], position?: 'end' \| 'next' }` | `add` (and `order` for `next`)                         |
+| `remove`     | `{ uid }`                                                  | nothing for your own, else `remove`; `skip` if current |
+| `move`       | `{ uid, toIndex }`                                         | `order`                                                |
+| `clear`      | none (keeps the current item)                              | `remove`                                               |
 
-Host: everything. DJ: playback + queue. Listener: none. `position` is seconds
+Resolve what someone may do with `resolvePermissions` (`@party/policies/permissions`),
+the same function the server uses. `position` is seconds
 (page index for manga). `queue` is no longer a command type: a body with
 `type: 'queue'` is rejected with 400.
 
@@ -96,8 +101,12 @@ Removing the current item moves playback to the item that takes its place.
 
 ## Events (SSE `event:` name = `type`; JSON body = the envelope)
 
-- `members` — `data.action`: `snapshot` (`members[]`), `joined`, `left`
-  (`newHostId?`), `role`.
+- `room` — `data = { name?, rolePermissions }`: on connect and when the host changes
+  what the roles may do.
+- `members` — `data.action`: `snapshot` (`members[]`), `joined` (`member`), `left`
+  (`newHostId?`, `isRemoved?`), `role`, `permissions` (`overrides`), `host`
+  (`previousHostId`).
+- `ask` — `{ userId, permission }`.
 - `queue` — snapshot on connect only: `data = { items: MediaItem[] }` in play
   order, `revision` = the room revision.
 - `playback` — snapshot on connect only: `data = { uid, status, positionAt, rate }`.
@@ -135,7 +144,7 @@ Removing the current item moves playback to the item that takes its place.
 
 ## Reconnecting
 
-`EventSource` retries after 3 s. Each reconnect starts with a fresh `members` +
+`EventSource` retries after 3 s. Each reconnect starts with a fresh `room` + `members` +
 `queue` + `playback` snapshot; events missed while offline are **not** replayed, so treat
 the snapshot as the truth and reset your local state from it.
 

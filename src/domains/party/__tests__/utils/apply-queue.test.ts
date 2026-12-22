@@ -121,8 +121,14 @@ describe('move', () => {
 })
 
 describe('clear', () => {
-  it('empties the queue and the current item', () => {
+  it('drops everything but what is playing', () => {
     const result = run(queueOf('a', 'b'), 'clear', undefined, 'a')
+    expect(result.queue).toEqual(queueOf('a'))
+    expect(result.currentUid).toBe('a')
+  })
+
+  it('empties the queue when nothing plays', () => {
+    const result = run(queueOf('a', 'b'), 'clear', undefined, null)
     expect(result.queue).toEqual({ items: {}, order: [] })
     expect(result.currentUid).toBeNull()
   })

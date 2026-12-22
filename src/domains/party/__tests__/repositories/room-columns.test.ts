@@ -19,6 +19,7 @@ describe('PUBLIC_PARTY_ROOM_COLUMNS', () => {
         'name',
         'ownerId',
         'revision',
+        'rolePermissions',
       ].sort()
     )
   })
