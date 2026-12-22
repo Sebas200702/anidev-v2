@@ -80,8 +80,10 @@ export function ControlBar(props: Readonly<ControlBarProps>) {
             className="mx-1.5 h-5 w-px bg-neutral-700 max-sm:mx-1"
           />
           {props.beforeGear}
-          {/* On a phone a song's own buttons already fill the row. */}
-          <span className={props.beforeGear ? 'max-sm:hidden' : undefined}>
+          {/* Only where the row has room: a wrapped icon covers the meta line. */}
+          <span
+            className={`sm:@max-2xl:hidden ${props.beforeGear ? 'max-sm:hidden' : ''}`}
+          >
             <WatchTogether
               title={props.togetherTitle ?? `Bring people to ${props.position}`}
             />
