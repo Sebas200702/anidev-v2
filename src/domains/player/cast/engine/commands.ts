@@ -13,7 +13,7 @@ export const routeCommands = (
   controller: CastController
 ): Pick<
   MediaEngine,
-  'play' | 'pause' | 'seek' | 'setVolume' | 'setRate' | 'getSnapshot'
+  'play' | 'pause' | 'seek' | 'setVolume' | 'setRate' | 'nudge' | 'getSnapshot'
 > => ({
   async play() {
     if (controller.control) return controller.control.play()
@@ -34,6 +34,10 @@ export const routeCommands = (
   setRate(rate) {
     controller.control?.setRate(rate)
     engine.setRate(rate)
+  },
+  // A TV is not corrected by tenths: only this device's own video is.
+  nudge(rate) {
+    if (!controller.control) engine.nudge?.(rate)
   },
   getSnapshot: () =>
     mergeRemoteSnapshot(
