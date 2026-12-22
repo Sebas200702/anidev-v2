@@ -4,6 +4,7 @@
  * @module domains/player/services/coordinator
  */
 export {
+  localControls,
   playbackControls,
   setActiveControls,
 } from './controls'

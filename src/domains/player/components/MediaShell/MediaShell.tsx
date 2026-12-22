@@ -15,6 +15,7 @@ import { MiniPlayer } from '@player/components/MiniPlayer'
 import { MobileBar } from '@player/components/MobileBar'
 import { QueueAddHost } from '@player/components/QueueAddPicker/QueueAddHost'
 import { useIsKaraokeOpen } from '@player/components/KaraokeSheet/open-karaoke'
+import { useRoomSession } from '@player/services/room-session'
 import { useCurrentItem, usePlayerStore } from '@player/stores/use-player-store'
 import { readDockLinks } from '@player/utils/dock-links'
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
@@ -33,6 +34,7 @@ import {
   StaticDockBars,
   TrailerPortals,
 } from './ShellPortals'
+import { withRoomItem } from './dock-scan'
 import { useDock } from './use-dock'
 import { useEpisodeShortcuts } from './use-episode-shortcuts'
 import { useGlobalShortcuts } from './use-global-shortcuts'
@@ -63,7 +65,8 @@ export function MediaShell() {
   usePauseOnHidden()
   useFullscreenStart()
   useTrailerMetaLookup()
-  const dock = useDock()
+  const isRoom = useRoomSession((state) => state.room !== null)
+  const dock = withRoomItem(useDock(), currentItem, isRoom)
   const isFullscreen = useIsFullscreen()
   const isKaraokeOpen = useIsKaraokeOpen()
 
@@ -78,7 +81,10 @@ export function MediaShell() {
   const links = readDockLinks(dock.element?.dataset)
   useNextEpisodeEnqueue(
     links,
-    isEpisodeDock && dock.item?.uid === currentUid && hasMounted,
+    isEpisodeDock &&
+      !dock.isRoom &&
+      dock.item?.uid === currentUid &&
+      hasMounted,
     dock.item?.kind === 'episode' ? dock.item.payload.malId : undefined,
     readUpcomingEpisodes(dock.element?.dataset)
   )
@@ -89,7 +95,9 @@ export function MediaShell() {
     [upcomingRaw, dock.item]
   )
   useNextChapterEnqueue(
-    dock.item?.kind === 'manga' ? dock.item.payload.mangaId : undefined,
+    dock.item?.kind === 'manga' && !dock.isRoom
+      ? dock.item.payload.mangaId
+      : undefined,
     seedChapters
   )
   const portalProps = {

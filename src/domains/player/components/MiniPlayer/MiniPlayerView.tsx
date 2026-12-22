@@ -9,6 +9,7 @@
  * shell's media layer fills. No state lives here.
  */
 import { Picture } from '@components/picture/Picture'
+import type { RoomAction } from '@player/services/room-session'
 import type { PlaybackStatus } from '@player/types'
 import type {
   KeyboardEventHandler,
@@ -30,6 +31,10 @@ export interface MiniPlayerViewProps {
   artworkUrl?: string
   /** Card width in px (default 320); the media keeps 16:9. */
   width?: number
+  /** Band above the media: the room the player belongs to. */
+  banner?: ReactNode
+  /** In a room: shared actions this person may not do. */
+  locked?: readonly RoomAction[]
   status: PlaybackStatus
   /** Music buffers or switches: play/pause shows a ring. */
   isBusy?: boolean
@@ -47,7 +52,8 @@ export interface MiniPlayerViewProps {
   onNext: () => void
   /** Something follows the current item (default `true`). */
   canNext?: boolean
-  onClose: () => void
+  /** Absent in a room: people leave it from its page. */
+  onClose?: () => void
   /** Present when the item has a page to go back to. */
   onExpand?: () => void
   /** Double click on the media: small / large. */
@@ -73,6 +79,7 @@ export function MiniPlayerView(props: Readonly<MiniPlayerViewProps>) {
       style={{ '--mini-w': `${props.width ?? 320}px` } as never}
       className="group/mini border-border-strong bg-surface-raised shadow-lift focus-within:outline-focus fixed top-0 left-0 z-30 w-(--mini-w) touch-none max-md:hidden rounded-editorial border-2 will-change-transform focus-within:outline-2 data-settling:transition-transform data-settling:duration-200 data-settling:ease-out"
     >
+      {props.banner}
       {/* biome-ignore lint/a11y/noStaticElementInteractions: pointer shortcut; the resize handle has keys */}
       <div
         data-mini-drag
@@ -112,6 +119,7 @@ export function MiniPlayerView(props: Readonly<MiniPlayerViewProps>) {
         onPrevious={props.onPrevious}
         onNext={props.onNext}
         canNext={props.canNext}
+        locked={props.locked}
         onQueue={props.onQueue}
       />
       {props.onResizeDown ? (

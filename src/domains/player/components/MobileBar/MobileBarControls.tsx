@@ -89,14 +89,16 @@ export function MobileBarControls(props: Readonly<Props>) {
           <IconList aria-hidden="true" className="size-5" strokeWidth={2} />
         </button>
       )}
-      <button
-        type="button"
-        aria-label="Close player"
-        className={BUTTON}
-        onClick={props.onClose}
-      >
-        <IconX aria-hidden="true" className="size-5" strokeWidth={2} />
-      </button>
+      {props.onClose ? (
+        <button
+          type="button"
+          aria-label="Close player"
+          className={BUTTON}
+          onClick={props.onClose}
+        >
+          <IconX aria-hidden="true" className="size-5" strokeWidth={2} />
+        </button>
+      ) : null}
     </>
   )
 }

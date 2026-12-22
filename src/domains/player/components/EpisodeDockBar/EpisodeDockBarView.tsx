@@ -9,16 +9,16 @@
  * `Audio JA / Sub ES / 1080p / 1×`) below; loading and segment notices on
  * the frame. Language, quality, enhance and speed live in the aside.
  */
-import { ControlBar, HeroButton } from '@player/components/ControlBar'
+import {
+  ControlBar,
+  HeroButton,
+  SkipButtons,
+} from '@player/components/ControlBar'
 import { QUIET_CLASS } from '@player/components/TicketMenu'
 import { Timeline } from '@player/components/Timeline'
 import { VolumeControl } from '@player/components/VolumeControl'
 import { toggleSettings } from '@player/services/settings-aside'
-import {
-  IconPictureInPicture,
-  IconPlayerSkipBackFilled,
-  IconPlayerSkipForwardFilled,
-} from '@tabler/icons-react'
+import { IconPictureInPicture } from '@tabler/icons-react'
 import type { EpisodeDockBarViewProps } from './view-types'
 
 export type { EpisodeDockBarViewProps } from './view-types'
@@ -33,7 +33,13 @@ export function EpisodeDockBarView(props: Readonly<EpisodeDockBarViewProps>) {
   return (
     <ControlBar
       dataName="episode-dock-bar"
-      hero={<HeroButton status={props.status} onToggle={props.onToggle} />}
+      hero={
+        <HeroButton
+          status={props.status}
+          onToggle={props.onToggle}
+          isLocked={props.locked?.includes('play')}
+        />
+      }
       position={props.positionLabel}
       duration={props.durationLabel}
       timeline={
@@ -45,28 +51,18 @@ export function EpisodeDockBarView(props: Readonly<EpisodeDockBarViewProps>) {
           activeSection={props.activeSection}
           renderPreview={props.renderPreview}
           onSeek={props.onSeek}
+          isLocked={props.locked?.includes('seek')}
         />
       }
       transport={
         <>
-          <button
-            type="button"
-            aria-label="Previous"
-            disabled={!props.canPrevious}
-            className={QUIET_CLASS}
-            onClick={props.onPrevious}
-          >
-            <IconPlayerSkipBackFilled {...ICON} />
-          </button>
-          <button
-            type="button"
-            aria-label="Next"
-            disabled={!props.canNext}
-            className={QUIET_CLASS}
-            onClick={props.onNext}
-          >
-            <IconPlayerSkipForwardFilled {...ICON} />
-          </button>
+          <SkipButtons
+            onPrevious={props.onPrevious}
+            onNext={props.onNext}
+            canPrevious={props.canPrevious}
+            canNext={props.canNext}
+            isLocked={props.locked?.includes('skip')}
+          />
           <span className="max-sm:hidden">
             <VolumeControl
               isMuted={props.isMuted}

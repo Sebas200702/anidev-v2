@@ -5,8 +5,11 @@
  * @remarks
  * Surfaces never hold the coordinator: they call these functions, which
  * forward to whichever coordinator the shell started. Before the shell is
- * hydrated they do nothing.
+ * hydrated they do nothing. While a room drives the player, play, pause, seek
+ * and speed go to the room, which moves everyone; {@link localControls} still
+ * reaches this device alone.
  */
+import { roomSessionStore } from '@player/services/room-session/store'
 
 /** Imperative playback actions. Queue changes go through `dispatch`. */
 export interface PlaybackControls {
@@ -32,8 +35,11 @@ export const setActiveControls = (controls: PlaybackControls | undefined) => {
   active = controls
 }
 
-/** Stable facade over the active coordinator. */
-export const playbackControls: PlaybackControls = {
+/** Whoever answers the shared actions: the room, or this device. */
+const shared = () => roomSessionStore.getState().room?.controls ?? active
+
+/** This device's player, whether or not a room is on. */
+export const localControls: PlaybackControls = {
   play: () => active?.play(),
   pause: () => active?.pause(),
   toggle: () => active?.toggle(),
@@ -42,4 +48,14 @@ export const playbackControls: PlaybackControls = {
   setRate: (rate) => active?.setRate(rate),
   setCaptions: (languageCode) => active?.setCaptions(languageCode),
   retry: () => active?.retry(),
+}
+
+/** Stable facade every surface calls. */
+export const playbackControls: PlaybackControls = {
+  ...localControls,
+  play: () => shared()?.play(),
+  pause: () => shared()?.pause(),
+  toggle: () => shared()?.toggle(),
+  seek: (seconds) => shared()?.seek(seconds),
+  setRate: (rate) => shared()?.setRate(rate),
 }

@@ -114,7 +114,7 @@ export const createEpisodeEngine = (
       controls.switching.noteSeek(seconds)
     },
     setVolume: sound.setVolume,
-    setRate: controls.public.setRate,
+    setRate: controls.applyRate,
     getSnapshot: () =>
       controls.switching.hold(readSnapshot(video, ctx.isLoading)),
     castTarget: () => castTargetOf(ctx),

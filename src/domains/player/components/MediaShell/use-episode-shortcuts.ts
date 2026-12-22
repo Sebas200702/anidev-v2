@@ -17,6 +17,8 @@ import {
   type ShortcutContext,
 } from '@player/engines/episode/shortcuts'
 import { buildSections } from '@player/utils/episode-bar'
+import { dispatch } from '@player/commands'
+import { isInRoom } from '@player/services/room-session/store'
 import { playbackControls } from '@player/services/coordinator'
 import { selectCurrentItem } from '@player/stores/use-player-store/selectors'
 import { playerStore } from '@player/stores/use-player-store/store'
@@ -57,8 +59,14 @@ const buildContext = (): ShortcutContext => {
     toggleFullscreen,
     togglePip: episodeControls.togglePip,
     selectSubtitle: episodeControls.selectSubtitle,
-    goNext: () => go(links.nextHref),
-    goPrevious: () => go(links.previousHref),
+    goNext: () =>
+      isInRoom()
+        ? dispatch({ type: 'next', reason: 'user' })
+        : go(links.nextHref),
+    goPrevious: () =>
+      isInRoom()
+        ? dispatch({ type: 'previous', positionSeconds: position })
+        : go(links.previousHref),
   }
 }
 

@@ -3,12 +3,15 @@
  *
  * @module domains/player/components/EpisodeDockBar/view-types
  */
+import type { RoomAction } from '@player/services/room-session'
 import type { PlaybackStatus } from '@player/types'
 import type { ReactNode } from 'react'
 import type { EpisodeTicketsProps } from './settings-models'
 
 /** Props of {@link EpisodeDockBarView}. */
 export interface EpisodeDockBarViewProps {
+  /** Shared actions this person may not do in the room they are in. */
+  locked?: readonly RoomAction[]
   headline: string
   /** Passing notice of the meta line: loading, segment jump, next episode. */
   detail?: string

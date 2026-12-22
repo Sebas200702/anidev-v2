@@ -71,6 +71,7 @@ describe.skipIf(!enabled)('party idle sweeper (integration)', () => {
     const decoder = new TextDecoder()
     const next = async () => decoder.decode((await reader.read()).value)
     await next() // retry hint
+    await next() // room snapshot
     await next() // members snapshot
     await next() // queue snapshot
     await next() // playback snapshot

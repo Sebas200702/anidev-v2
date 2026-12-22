@@ -5,12 +5,13 @@
  */
 import { dispatch } from '@player/commands'
 import { playbackControls } from '@player/services/coordinator'
+import { isInRoom } from '@player/services/room-session/store'
 import { playerStore } from '@player/stores/use-player-store/store'
 import { selectCurrentItem } from '@player/stores/use-player-store/selectors'
 import { isDockHandoffPending } from '@player/utils/dock-handoff'
 import { resolveDockMode } from '@player/utils/dock-mode'
 import { createMiniPolicy } from '@player/utils/mini-policy'
-import type { DockRefs } from './dock-scan'
+import { type DockRefs, withRoomItem } from './dock-scan'
 import { isQueueFollowing } from './use-queue-follow'
 
 /** Two episodes of the same anime. */
@@ -37,17 +38,18 @@ const applyMiniPolicy = createMiniPolicy()
  * by the mini player preferences changing.
  */
 export const applyDockMode = (
-  dock: DockRefs,
+  refs: DockRefs,
   allowLoad: boolean,
   isFloating = false,
   isRetuned = false
 ): void => {
   const current = selectCurrentItem(playerStore.getState())
+  const dock = withRoomItem(refs, current, isInRoom())
   const resolved = resolveDockMode(
     current,
     dock.item,
     isFloating,
-    allowLoad,
+    allowLoad && !isInRoom(),
     !allowLoad && isQueueFollowing(),
     isDockHandoffPending()
   )
@@ -63,8 +65,10 @@ export const applyDockMode = (
     isResting: ['idle', 'paused'].includes(playback.status),
   })
   if (shouldPause) playbackControls.pause()
+  // A page never replaces what a room is playing.
   if (
     allowLoad &&
+    !isInRoom() &&
     dockState === 'idle' &&
     layerMode === 'docked' &&
     dock.item
@@ -78,7 +82,7 @@ export const applyDockMode = (
       playerStore.setState((state) => ({
         playback: { ...state.playback, status: 'paused' },
       }))
-    applyDockMode(dock, false, isFloating)
+    applyDockMode(refs, false, isFloating)
     return
   }
   if (
@@ -92,7 +96,10 @@ export const applyDockMode = (
     }))
     playbackControls.retry()
   }
-  if (dock.element) dock.element.dataset.state = dockState
+  if (dock.element) {
+    dock.element.dataset.state = dockState
+    if (dock.isRoom) dock.element.dataset.kind = dock.item?.kind ?? ''
+  }
   playerStore.setState((state) =>
     state.ui.layerMode === layerMode
       ? state

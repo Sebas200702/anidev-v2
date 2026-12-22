@@ -16,7 +16,8 @@ export interface MiniTitleRowProps {
   subtitle?: string
   /** Line being sung; replaces the subtitle while a synced song plays. */
   lyricLine?: string
-  onClose: () => void
+  /** Absent in a room: people leave it from its page. */
+  onClose?: () => void
   /** Present when the item has a page to go back to. */
   onExpand?: () => void
 }
@@ -65,14 +66,16 @@ export function MiniTitleRow({
           strokeWidth={2}
         />
       </button>
-      <button
-        type="button"
-        aria-label="Close player"
-        className={MINI_BUTTON}
-        onClick={onClose}
-      >
-        <IconX aria-hidden="true" className="size-5" strokeWidth={2} />
-      </button>
+      {onClose ? (
+        <button
+          type="button"
+          aria-label="Close player"
+          className={MINI_BUTTON}
+          onClick={onClose}
+        >
+          <IconX aria-hidden="true" className="size-5" strokeWidth={2} />
+        </button>
+      ) : null}
     </div>
   )
 }

@@ -18,6 +18,7 @@ import {
   episodeControls,
   useEpisodeSession,
 } from '@player/engines/episode/session'
+import { isInRoom } from '@player/services/room-session/store'
 import { playbackControls } from '@player/services/coordinator'
 import {
   usePlaybackDuration,
@@ -91,6 +92,8 @@ export const useOverlayModel = (links: EpisodeDockLinks): OverlayModel => {
   )
   const skippedKey = useRef<string | undefined>(undefined)
   useEffect(() => {
+    // One person's preference never moves a whole room.
+    if (isInRoom()) return
     if (!decideAutoSkip(skipMode, segmentKey, skippedKey.current)) return
     skippedKey.current = segmentKey
     onSkip()

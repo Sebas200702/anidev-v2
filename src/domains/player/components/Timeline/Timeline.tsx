@@ -35,6 +35,8 @@ export interface TimelineProps {
   /** Extra layers over the track (loop markers); positioned by track percentage. */
   overlay?: ReactNode
   onSeek: (seconds: number) => void
+  /** In a room: this person may not move it; the press asks instead. */
+  isLocked?: boolean
 }
 
 /** Seek slider with sectioned track. */
@@ -48,6 +50,7 @@ export function Timeline({
   renderPreview,
   overlay,
   onSeek,
+  isLocked = false,
 }: Readonly<TimelineProps>) {
   const {
     trackRef,
@@ -67,7 +70,7 @@ export function Timeline({
     <div
       role="slider"
       tabIndex={0}
-      aria-label={label}
+      aria-label={isLocked ? `${label}, locked for you` : label}
       aria-valuemin={0}
       aria-valuemax={Math.round(duration)}
       aria-valuenow={Math.round(position)}
@@ -120,7 +123,9 @@ export function Timeline({
       <i
         aria-hidden="true"
         style={{ '--ratio': `${ratio * 100}%` } as never}
-        className="pointer-events-none absolute top-1/2 left-(--ratio) size-4 -translate-x-1/2 -translate-y-1/2 rounded-full bg-neutral-50"
+        className={`pointer-events-none absolute top-1/2 left-(--ratio) -translate-x-1/2 -translate-y-1/2 rounded-full ${
+          isLocked ? 'size-2 bg-neutral-400' : 'size-4 bg-neutral-50'
+        }`}
       />
     </div>
   )

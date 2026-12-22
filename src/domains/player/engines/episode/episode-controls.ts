@@ -3,6 +3,7 @@
  *
  * @module domains/player/engines/episode/episode-controls
  */
+import { roomSessionStore } from '@player/services/room-session/store'
 import type { playerStore } from '@player/stores/use-player-store/store'
 import type { EngineEvent } from '@player/types'
 import { applyQuality } from './after-load'
@@ -27,6 +28,8 @@ export interface EpisodeControlsBundle {
   afterReopen: (wasPlaying: boolean) => Promise<void>
   /** Moves to a language by itself: same position, nothing remembered. */
   autoSelectLanguage: (key: string) => void
+  /** Sets the speed here only; the engine's own `setRate`. */
+  applyRate: (rate: number) => void
   /** The source switch: seeks and the held snapshot while one is pending. */
   switching: ReturnType<typeof createSourceSwitch>
 }
@@ -47,7 +50,17 @@ export const createEpisodeControls = (
     patchSession({ resume: { prompt: 'none', savedAt: 0 } })
     if (isAsk) void resumeIf(true)
   }
+  /** Sets the speed of this device's video, room or not. */
+  const applyRate = (rate: number) => {
+    Object.assign(video, { playbackRate: rate, defaultPlaybackRate: rate })
+    store.setState((state) => ({ playback: { ...state.playback, rate } }))
+    // Before the episode is open this is the player restoring a speed; a
+    // room's speed is nobody's preference.
+    if (ctx.isTitleOpen && ctx.item && !roomSessionStore.getState().room)
+      writeTitlePref(ctx.item.payload.malId, { rate })
+  }
   return {
+    applyRate,
     switching: switchSource,
     afterReopen: async (wasPlaying) => {
       await finishOpen(ctx, video.currentTime)
@@ -126,13 +139,12 @@ export const createEpisodeControls = (
         ctx.watchCues?.()
       },
       setRate(rate) {
-        Object.assign(video, { playbackRate: rate, defaultPlaybackRate: rate })
-        store.setState((state) => ({ playback: { ...state.playback, rate } }))
-        // Before the episode is open this is the player restoring a speed.
-        if (ctx.isTitleOpen && ctx.item)
-          writeTitlePref(ctx.item.payload.malId, { rate })
+        const { room } = roomSessionStore.getState()
+        if (room) room.controls.setRate(rate)
+        else applyRate(rate)
       },
       restartFromStart() {
+        if (roomSessionStore.getState().room) return answerResume()
         video.currentTime = 0
         answerResume()
       },

@@ -6,10 +6,11 @@
  * Created lazily on the client (the manga engine factory calls it), so
  * importing the barrel on the server never touches `localStorage`.
  */
-import { playMangaChapter } from '@player/commands'
+import { dispatch, playMangaChapter } from '@player/commands'
 import { willQueueFollow } from '@player/components/MediaShell/use-queue-follow'
 import { ApiMangaSource } from '@player/manga-sources'
 import { selectCurrentItem } from '@player/stores/use-player-store/selectors'
+import { isInRoom } from '@player/services/room-session/store'
 import { playerStore } from '@player/stores/use-player-store/store'
 import { getChapterHref } from '@player/utils/manga-item'
 import { createMangaSession, type MangaSession } from './service'
@@ -34,6 +35,8 @@ export const openChapter: Parameters<
 >[0]['openChapter'] = (chapter) => {
   const current = selectCurrentItem(playerStore.getState())
   if (current?.kind !== 'manga') return
+  // The room's queue decides which chapter follows, for everyone.
+  if (isInRoom()) return void dispatch({ type: 'next', reason: 'user' })
   const { mangaId } = current.payload
   playMangaChapter({
     malId: Number(mangaId),

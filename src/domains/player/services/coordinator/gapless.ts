@@ -15,6 +15,7 @@ import {
   getGaplessDelayMs,
   shouldPrepareGapless,
 } from '@player/utils/gapless'
+import { isInRoom } from '@player/services/room-session/store'
 import type { MediaEngine, MediaItem } from '@player/types'
 import { canAdvanceByItself } from './auto-advance'
 import type { CoordinatorContext } from './context'
@@ -77,6 +78,7 @@ export const createGapless = (ctx: CoordinatorContext): Gapless => {
       const uid = getNextUid(queue)
       const upcoming = uid === undefined ? undefined : queue.items[uid]
       const isEligible =
+        !isInRoom() &&
         engine &&
         abort &&
         upcoming &&

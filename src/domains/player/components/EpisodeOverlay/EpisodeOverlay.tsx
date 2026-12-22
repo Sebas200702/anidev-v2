@@ -12,6 +12,7 @@
 import type { EpisodeDockLinks } from '@player/components/EpisodeDockBar'
 import { toggleFullscreen } from '@player/components/MediaShell/browser'
 import { useIsTouch } from '@player/components/TouchControls'
+import { isInRoom } from '@player/services/room-session/store'
 import { playbackControls } from '@player/services/coordinator'
 import { usePlaybackStatus } from '@player/stores/use-player-store'
 import { QueueEndNotice } from '@player/components/QueueEndNotice'
@@ -49,7 +50,9 @@ export function EpisodeOverlay({
   const hold = useMemo(
     () =>
       createHoldFast({
-        isEnabled: () => playerStore.getState().prefs.controls.isHoldFast,
+        // Holding would speed everyone up.
+        isEnabled: () =>
+          !isInRoom() && playerStore.getState().prefs.controls.isHoldFast,
         getRate: () => playerStore.getState().playback.rate,
         setRate: playbackControls.setRate,
       }),

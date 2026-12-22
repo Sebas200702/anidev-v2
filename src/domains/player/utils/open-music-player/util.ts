@@ -15,6 +15,7 @@ import { playMusic } from '@player/commands/play-music'
 import { beginDockHandoff, endDockHandoff } from '@player/utils/dock-handoff'
 import { playbackControls } from '@player/services/coordinator'
 import { previewSlot } from '@player/services/preview'
+import { isInRoom } from '@player/services/room-session/store'
 import { selectCurrentItem } from '@player/stores/use-player-store/selectors'
 import { playerStore } from '@player/stores/use-player-store/store'
 import {
@@ -52,6 +53,8 @@ export const openMusicPlayer = (
 ): boolean => {
   const musicId = parseMusicId(input.audioUrl)
   if (musicId === undefined) return false
+  // In a room the song joins the shared queue; the viewer stays where they are.
+  if (isInRoom()) return playMusic(input, { isEnqueue: true })
   const route = getMusicRoute(musicId, input.title)
   const pathname = (deps.getPathname ?? (() => window.location.pathname))()
   // Any slug of the song's page counts (a stale slug 301s to the same page).

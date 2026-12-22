@@ -12,6 +12,8 @@ import { selectCanNext } from '@player/stores/use-player-store/selectors'
 import { dispatch } from '@player/commands'
 import { SEEK_SHORT_SECONDS } from '@player/constants'
 import { openQueue } from '@player/components/QueueDrawer/open-queue'
+import { RoomStrip } from '@player/components/RoomStrip'
+import { useRoomSession } from '@player/services/room-session'
 import { playbackControls } from '@player/services/coordinator'
 import {
   useCurrentItem,
@@ -49,6 +51,8 @@ export function MiniPlayer() {
   const duration = usePlaybackDuration()
   const width = usePlayerStore((state) => state.prefs.mini.width)
   const isBusy = useIsMusicBusy()
+  const roomHref = useRoomSession((state) => state.room?.href)
+  const locked = useRoomSession((state) => state.locked)
   const cardRef = useRef<HTMLDivElement>(null)
   const isVisible = mode === 'mini' && item !== undefined
   const { announcement } = useMiniDrag(cardRef, isVisible)
@@ -57,8 +61,8 @@ export function MiniPlayer() {
   const lyricLine = useLyricLine(isVisible && item?.kind === 'music', 'card')
   if (!isVisible || !item) return null
 
-  const route = getItemRoute(item)
-  const onClose = () => dispatch({ type: 'clear' })
+  const route = roomHref ?? getItemRoute(item)
+  const onClose = roomHref ? undefined : () => dispatch({ type: 'clear' })
   const onExpand = route ? () => void goToRoute(route) : undefined
   if (item.kind === 'manga') {
     const stepPage = (delta: number) =>
@@ -97,6 +101,8 @@ export function MiniPlayer() {
     )
   return (
     <MiniPlayerView
+      banner={<RoomStrip />}
+      locked={locked}
       cardRef={cardRef}
       title={item.title}
       subtitle={item.subtitle}

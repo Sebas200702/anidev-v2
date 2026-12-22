@@ -21,6 +21,8 @@ import {
   setVolume,
   toggleMute,
 } from '@player/components/VolumeControl/volume-actions'
+import { dispatch } from '@player/commands'
+import { useRoomSession } from '@player/services/room-session'
 import { playbackControls } from '@player/services/coordinator'
 import {
   useCurrentItem,
@@ -29,6 +31,7 @@ import {
   usePlaybackStatus,
   usePlayerStore,
 } from '@player/stores/use-player-store'
+import { selectCanNext } from '@player/stores/use-player-store/selectors'
 import {
   buildDetail,
   buildEpisodeSummary,
@@ -58,6 +61,9 @@ export const useBarModel = (
   const rate = usePlayerStore((state) => state.playback.rate)
   const qualityPref = usePlayerStore((state) => state.prefs.video.quality)
   const session = useEpisodeSession((state) => state)
+  const locked = useRoomSession((state) => state.locked)
+  const isRoom = useRoomSession((state) => state.room !== null)
+  const canNextInRoom = usePlayerStore(selectCanNext)
   const enhance = useEnhanceTicket(session.activeHeight ?? 0)
   if (!item) return null
 
@@ -73,7 +79,24 @@ export const useBarModel = (
   const go = (href?: string) => href && navigateTo(href)
   const number = item.kind === 'episode' ? item.payload.number : 0
 
+  // In a room the shared queue decides what comes before and after.
+  const skip = isRoom
+    ? {
+        canPrevious: true,
+        canNext: canNextInRoom,
+        onPrevious: () => dispatch({ type: 'previous', positionSeconds: 0 }),
+        onNext: () => dispatch({ type: 'next', reason: 'user' }),
+      }
+    : {
+        canPrevious: links.previousHref !== undefined,
+        canNext: links.nextHref !== undefined,
+        onPrevious: () => go(links.previousHref),
+        onNext: () => playNextEpisode(links),
+      }
+
   return {
+    locked,
+    ...skip,
     headline: buildHeadline(number, item.title, item.subtitle),
     detail:
       session.notice ??
@@ -105,15 +128,11 @@ export const useBarModel = (
     isMuted,
     volume,
     onVolume: setVolume,
-    canPrevious: links.previousHref !== undefined,
-    canNext: links.nextHref !== undefined,
     canPip:
       typeof document !== 'undefined' &&
       (document.pictureInPictureEnabled || hasDocumentPip(window)),
     onToggle: playbackControls.toggle,
     onSeek: playbackControls.seek,
-    onPrevious: () => go(links.previousHref),
-    onNext: () => playNextEpisode(links),
     onToggleMute: toggleMute,
     onPip: episodeControls.togglePip,
     onFullscreen: toggleFullscreen,

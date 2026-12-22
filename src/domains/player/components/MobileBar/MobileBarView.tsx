@@ -10,7 +10,7 @@
 import { Picture } from '@components/picture/Picture'
 import type { PlaybackStatus } from '@player/types'
 import type { MiniVariant } from '@player/utils/mini-variant'
-import type { PointerEventHandler } from 'react'
+import type { PointerEventHandler, ReactNode } from 'react'
 import { MobileBarControls } from './MobileBarControls'
 
 /** Thumbnail shape of the item kind. */
@@ -36,7 +36,10 @@ export interface MobileBarViewProps {
   /** Previous page; the reader variant only. */
   onPrevious?: () => void
   onQueue: () => void
-  onClose: () => void
+  /** Absent in a room: people leave it from its page. */
+  onClose?: () => void
+  /** Band above the bar: the room the player belongs to. */
+  banner?: ReactNode
   /** Present when the item has a page to expand to. */
   onExpand?: () => void
   onPointerDown?: PointerEventHandler<HTMLDivElement>
@@ -77,6 +80,7 @@ export function MobileBarView(props: Readonly<MobileBarViewProps>) {
       onPointerUp={props.onPointerUp}
       className="border-border-strong bg-surface-raised fixed inset-x-0 bottom-[var(--bottom-nav-lift,0px)] z-30 touch-none border-t-2 pb-[var(--bottom-safe,env(safe-area-inset-bottom))] transition-[bottom] duration-200 ease-out motion-reduce:transition-none md:hidden"
     >
+      {props.banner}
       <div className="h-[3px] bg-neutral-700">
         <div
           style={{ '--progress': `${props.progress * 100}%` } as never}

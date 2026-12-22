@@ -14,7 +14,9 @@ import { playerStore } from '@player/stores/use-player-store/store'
  * hidden (the phone peek stands in for it), so the drawer opens instead.
  */
 export const getVisibleColumn = (): HTMLElement | null => {
-  const column = document.querySelector<HTMLElement>('[data-player-queue]')
+  const column = document.querySelector<HTMLElement>(
+    '[data-player-queue], [data-room-panel]'
+  )
   return column && column.getClientRects().length > 0 ? column : null
 }
 

@@ -9,6 +9,8 @@ import {
   setVolume,
   toggleMute,
 } from '@player/components/VolumeControl/volume-actions'
+import { dispatch } from '@player/commands'
+import { useRoomSession } from '@player/services/room-session'
 import { playbackControls } from '@player/services/coordinator'
 import { useSettingsAside } from '@player/services/settings-aside'
 import {
@@ -19,6 +21,7 @@ import {
   usePlayerStore,
 } from '@player/stores/use-player-store'
 import { useTrailerMeta } from '@player/services/trailer-meta'
+import { selectCanNext } from '@player/stores/use-player-store/selectors'
 import { formatClock, formatDuration } from '@player/utils/format-time'
 import {
   buildYouTubeWatchUrl,
@@ -26,6 +29,9 @@ import {
 } from '@player/utils/trailer-item'
 import { buildTrailerSummary } from './helpers'
 import { TrailerDockBarView } from './TrailerDockBarView'
+
+const goPrevious = () => dispatch({ type: 'previous', positionSeconds: 0 })
+const goNext = () => dispatch({ type: 'next', reason: 'user' })
 
 /** Docked control block of the current trailer. */
 export function TrailerDockBar() {
@@ -36,6 +42,9 @@ export function TrailerDockBar() {
   const isMuted = usePlayerStore((state) => state.prefs.isMuted)
   const volume = usePlayerStore((state) => state.prefs.volume)
   const settings = useTrailerSettings()
+  const locked = useRoomSession((state) => state.locked)
+  const isRoom = useRoomSession((state) => state.room !== null)
+  const canNext = usePlayerStore((state) => isRoom && selectCanNext(state))
   const isSettingsOpen = useSettingsAside((state) => state.isOpen)
   const meta = useTrailerMeta((state) =>
     item?.kind === 'trailer' ? state.byId[item.payload.youtubeId] : undefined
@@ -47,6 +56,10 @@ export function TrailerDockBar() {
   if (!isConnected) return null
   return (
     <TrailerDockBarView
+      locked={locked}
+      skip={
+        isRoom ? { onPrevious: goPrevious, onNext: goNext, canNext } : undefined
+      }
       title={meta?.title ?? item.title}
       subtitle={meta?.author ?? item.subtitle}
       status={status}
