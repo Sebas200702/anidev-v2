@@ -1,0 +1,18 @@
+---
+/**
+ * PermissionTableShowcase — the table as a page form renders it, for `/showcase`.
+ *
+ * @module domains/party/components/PermissionTable/permission-table-showcase
+ */
+import { LevelLegend } from '@party/components/LevelPicker'
+import type { PartyRolePermissions } from '@party/types'
+import { PermissionTable } from './PermissionTable'
+
+interface Props {
+  levels: PartyRolePermissions
+}
+
+---
+
+<LevelLegend />
+<PermissionTable levels={Astro.props.levels} />

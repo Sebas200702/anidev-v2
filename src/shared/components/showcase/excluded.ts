@@ -29,6 +29,15 @@ export const SHOWCASE_EXCLUDED: readonly ShowcaseExclusion[] = [
   },
   { folder: 'manga/manga-page', reason: PAGE },
   { folder: 'music/artist-details', reason: PAGE },
+  {
+    folder: 'party/create-room',
+    reason:
+      'Dialog with its own script: nothing shows until the lobby opens it; its permission table is showcased on its own',
+  },
+  {
+    folder: 'party/party-room',
+    reason: `${PAGE}; it needs a live room`,
+  },
   { folder: 'people/character-details', reason: PAGE },
   { folder: 'people/person-details', reason: PAGE },
   { folder: 'producer/magazine-page', reason: PAGE },

@@ -5,9 +5,12 @@
  */
 import type { ShowcaseControl } from '@components/showcase'
 
+import { selectControl } from '@components/showcase/controls'
+
 export {
   booleanControl,
   numberControl,
+  selectControl,
   textControl,
 } from '@components/showcase/controls'
 
@@ -17,13 +20,6 @@ export const jsonControl = (name: string, label: string): ShowcaseControl => ({
   label,
   kind: 'json',
 })
-
-/** A control picking one of `options`. */
-export const selectControl = (
-  name: string,
-  label: string,
-  options: readonly string[]
-): ShowcaseControl => ({ name, label, kind: 'select', options })
 
 /** Playback status shared by the bar and stage entries. */
 export const statusControl = selectControl('status', 'Status', [

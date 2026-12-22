@@ -24,6 +24,13 @@ export const booleanControl = (
   label: string
 ): ShowcaseControl => ({ name, label, kind: 'boolean' })
 
+/** A control picking one of `options`. */
+export const selectControl = (
+  name: string,
+  label: string,
+  options: readonly string[]
+): ShowcaseControl => ({ name, label, kind: 'select', options })
+
 /** A JSON control for structured props. */
 export const jsonControl = (name: string, label: string): ShowcaseControl => ({
   name,
