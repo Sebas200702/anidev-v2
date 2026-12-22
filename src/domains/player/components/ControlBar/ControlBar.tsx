@@ -11,6 +11,7 @@
  * becomes a strip above it. A passing notice is a chip on the frame.
  */
 import { QUIET_CLASS } from '@player/components/TicketMenu'
+import { WatchTogether } from '@player/components/WatchTogether'
 import { IconArrowsMaximize } from '@tabler/icons-react'
 import type { ReactNode } from 'react'
 import { FrameNotice } from './FrameNotice'
@@ -31,6 +32,8 @@ export interface ControlBarProps {
   beforeGear?: ReactNode
   /** Icons between the gear and fullscreen. */
   afterGear?: ReactNode
+  /** Heading of the watch-together card (default: this very second). */
+  togetherTitle?: string
   meta: MetaLineProps
   /** Passing notice, shown as a chip on the frame. */
   notice?: string
@@ -77,6 +80,12 @@ export function ControlBar(props: Readonly<ControlBarProps>) {
             className="mx-1.5 h-5 w-px bg-neutral-700 max-sm:mx-1"
           />
           {props.beforeGear}
+          {/* On a phone a song's own buttons already fill the row. */}
+          <span className={props.beforeGear ? 'max-sm:hidden' : undefined}>
+            <WatchTogether
+              title={props.togetherTitle ?? `Bring people to ${props.position}`}
+            />
+          </span>
           <GearButton
             isOpen={props.isSettingsOpen}
             onClick={props.onSettings}
