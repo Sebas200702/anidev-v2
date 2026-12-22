@@ -18,6 +18,12 @@ export const selectMe = (state: PartySessionState): PartyMember | undefined =>
 export const selectHost = (state: PartySessionState): PartyMember | undefined =>
   state.members.find((member) => member.role === 'host')
 
+/** Who gets the room if the host leaves: whoever has been here the longest. */
+export const selectHeir = (state: PartySessionState): PartyMember | undefined =>
+  state.members
+    .filter((member) => member.role !== 'host')
+    .toSorted((a, b) => a.joinedAt.localeCompare(b.joinedAt))[0]
+
 /** What `member` may do in this room. */
 export const permissionsOf = (
   member: Pick<PartyMember, 'role' | 'overrides'>,

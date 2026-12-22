@@ -138,6 +138,10 @@ export const leaveParty = (): void => {
   partySessionStore.setState({ ending: null, name: '' })
 }
 
+/** Puts away the cards about oneself. */
+export const closeStageCards = (): void =>
+  partySessionStore.setState({ denied: null, isNewHost: false })
+
 /** Forgets why the last room ended. */
 export const dismissEnding = (): void =>
   partySessionStore.setState({ ending: null })
