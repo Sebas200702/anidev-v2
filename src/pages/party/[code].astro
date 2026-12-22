@@ -1,0 +1,47 @@
+---
+/**
+ * One AniParty room: the room itself for its members, its door for the rest.
+ *
+ * @module pages/party/[code]
+ * @remarks
+ * Container route, never cached nor indexed: the HTML depends on who asks. A
+ * code nobody has goes back to the lobby, which says so under the field.
+ */
+import { config } from '@config/index'
+import Base from '@layouts/base-layout.astro'
+import { PRIVATE_HTML_CACHE_CONTROL } from '@middleware/html-cache'
+import { PartyRoom } from '@party/components/party-room'
+import { RoomDoor } from '@party/components/room-door'
+import { partyRoomRequestSchema } from '@party/schemas'
+import { partyRoomService } from '@party/services/room'
+import { BaseError } from '@shared/errors'
+
+const typed = Astro.params.code ?? ''
+const parsed = partyRoomRequestSchema.safeParse({ params: { code: typed }, query: {} })
+const code = parsed.success ? parsed.data.params.code : ''
+const lobby = `/party?code=${encodeURIComponent(typed)}`
+if (!code) return Astro.redirect(lobby)
+if (code !== typed) return Astro.redirect(`/party/${code}`)
+
+const room = await partyRoomService
+  .get(code, Astro.locals.user?.id ?? '')
+  .catch((error: unknown) => {
+    if (error instanceof BaseError && error.code === 'PARTY_ROOM_NOT_FOUND') return null
+    throw error
+  })
+if (!room) return Astro.redirect(lobby)
+
+const state = room.viewer.isRemoved ? 'removed' : room.isActive ? 'open' : 'closed'
+const isInside = state === 'open' && room.viewer.role !== null
+Astro.response.headers.set('Cache-Control', PRIVATE_HTML_CACHE_CONTROL)
+---
+
+<Base
+  title={`${room.name} - AniParty - AniDev`}
+  description="You're invited to an AniParty: watch, listen or read together, on the same second."
+  imageUrl={config.baseImage}
+  url={`/party/${code}`}
+  noIndex
+>
+  {isInside ? <PartyRoom room={room} /> : <RoomDoor room={room} state={state} />}
+</Base>

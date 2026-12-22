@@ -1,0 +1,8 @@
+/**
+ * Name of the room, sync, people and the way out.
+ *
+ * @module domains/party/components/RoomHeader
+ */
+export { RoomHeader } from './RoomHeader'
+export { RoomHeaderView, type RoomHeaderViewProps } from './RoomHeaderView'
+export { LEAVE_MODAL_ID, RULES_MODAL_ID } from './constants'

@@ -1,0 +1,60 @@
+---
+/**
+ * PartyRoom — anatomy of a room: header, docked player, side panel, ticket.
+ *
+ * @module domains/party/components/party-room
+ * @remarks
+ * Presentational. The frame is a room dock (`data-player-dock="room"`): the
+ * persistent player fills it with whatever the room plays. Everything live is
+ * an island that reads the room of this tab.
+ */
+import { MediaPlaceholder } from '@components/media-placeholder'
+import { Modal } from '@components/modal'
+import { LEAVE_MODAL_ID, RoomHeader, RULES_MODAL_ID } from '@party/components/RoomHeader'
+import { LeaveRoom } from '@party/components/leave-room'
+import { RoomNow } from '@party/components/RoomNow'
+import { RoomPanel } from '@party/components/RoomPanel'
+import { RoomRules } from '@party/components/RoomRules'
+import { RoomStage } from '@party/components/RoomStage'
+import { RoomTicket } from '@party/components/room-ticket'
+import type { PartyRoomPreview } from '@party/services/preview'
+
+interface Props {
+  room: PartyRoomPreview
+}
+
+const { code, name, people, memberCount, accessType } = Astro.props.room
+---
+
+<div class="page-gutter w-full pt-5 pb-14">
+  <RoomHeader client:load code={code} name={name} people={people} total={memberCount} />
+  <div class="grid gap-x-8 gap-y-6 lg:grid-cols-[minmax(0,1fr)_21.5rem]" data-player-region>
+    <div class="flex min-w-0 flex-col gap-3.5">
+      <div
+        data-player-dock="room"
+        data-state="none"
+        class="group/dock bg-surface-raised rounded-editorial relative aspect-video w-full overflow-hidden data-[kind=manga]:aspect-auto data-[kind=manga]:h-[72dvh] data-[kind=manga]:min-h-104 max-sm:min-h-64"
+      >
+        <MediaPlaceholder kind="episode-thumbnail" />
+        <RoomStage client:load code={code} />
+      </div>
+      <div data-player-dock-bar class="min-h-[5.25rem] max-sm:min-h-[6.5rem]"></div>
+      <RoomNow client:load />
+    </div>
+    <aside
+      data-room-panel
+      tabindex="-1"
+      aria-label="Room"
+      class="focus-visible:outline-focus lg:border-border flex min-w-0 flex-col focus-visible:outline-2 lg:sticky lg:top-20 lg:row-span-2 lg:h-[max(30rem,calc(100dvh-18.5rem))] lg:border-l lg:pl-5"
+    >
+      <RoomPanel client:load />
+    </aside>
+    <RoomTicket code={code} name={name} accessType={accessType} />
+  </div>
+</div>
+<Modal id={RULES_MODAL_ID} label="Room permissions" class="w-[min(94vw,45rem)]!">
+  <RoomRules client:idle />
+</Modal>
+<Modal id={LEAVE_MODAL_ID} label="Leave the room" class="w-[min(92vw,23rem)]!">
+  <LeaveRoom client:idle />
+</Modal>
