@@ -4,7 +4,11 @@
  * @module domains/party/repositories/room/types
  */
 import type { partyRoom } from '@db/schemas/party-room'
-import type { PartyAccessType, PartyRolePermissions } from '@party/types'
+import type {
+  PartyAccessType,
+  PartyChatMode,
+  PartyRolePermissions,
+} from '@party/types'
 
 type PartyRoomRow = typeof partyRoom.$inferSelect
 
@@ -18,6 +22,7 @@ export type PublicPartyRoom = Pick<
   | 'isActive'
   | 'revision'
   | 'rolePermissions'
+  | 'chatMode'
   | 'createdAt'
 >
 
@@ -36,6 +41,8 @@ export interface CreatePartyRoomInput {
   passwordHash?: string
   /** Defaults to the roles of a new room. */
   rolePermissions?: PartyRolePermissions
+  /** Defaults to `everyone`. */
+  chatMode?: PartyChatMode
 }
 
 /** How many are inside a room, and the first few of them. */

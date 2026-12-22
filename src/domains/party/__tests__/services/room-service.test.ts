@@ -20,12 +20,13 @@ const mocks = vi.hoisted(() => ({
     leave: vi.fn(),
     closeRoom: vi.fn(),
   },
-  admin: { wasRemoved: vi.fn(), setRolePermissions: vi.fn() },
+  admin: { wasRemoved: vi.fn(), setRules: vi.fn() },
   people: { listForMember: vi.fn() },
   preview: vi.fn(),
   publish: vi.fn(),
   playback: { get: vi.fn(), clear: vi.fn(), touch: vi.fn() },
   queue: { get: vi.fn(), clear: vi.fn(), touch: vi.fn() },
+  chat: { list: vi.fn(), clear: vi.fn(), touch: vi.fn() },
   hash: vi.fn(),
   verify: vi.fn(),
   ensureSweeper: vi.fn(),
@@ -45,6 +46,7 @@ vi.mock('@party/cache/playback-state', () => ({
   playbackStateStore: mocks.playback,
 }))
 vi.mock('@party/cache/queue-state', () => ({ queueStateStore: mocks.queue }))
+vi.mock('@party/cache/chat-log', () => ({ chatLogStore: mocks.chat }))
 vi.mock('@party/utils/room-password', () => ({
   hashRoomPassword: mocks.hash,
   verifyRoomPassword: mocks.verify,
@@ -71,6 +73,7 @@ const base = {
   createdAt: new Date(0),
   passwordHash: null,
   rolePermissions: DEFAULT_ROLE_PERMISSIONS,
+  chatMode: 'everyone',
 }
 const passwordRoom = { ...base, accessType: 'password', passwordHash: 'h' }
 
@@ -82,6 +85,7 @@ beforeEach(() => {
     mocks.people,
     mocks.playback,
     mocks.queue,
+    mocks.chat,
   ]) {
     for (const fn of Object.values(group)) fn.mockReset()
   }
@@ -93,6 +97,9 @@ beforeEach(() => {
   mocks.playback.clear.mockResolvedValue(undefined)
   mocks.queue.touch.mockResolvedValue(undefined)
   mocks.queue.clear.mockResolvedValue(undefined)
+  mocks.chat.touch.mockResolvedValue(undefined)
+  mocks.chat.clear.mockResolvedValue(undefined)
+  mocks.chat.list.mockResolvedValue([])
   mocks.queue.get.mockResolvedValue({ items: {}, order: [] })
   mocks.room.findWithSecretByCode.mockResolvedValue(base)
   mocks.admin.wasRemoved.mockResolvedValue(false)
@@ -119,6 +126,7 @@ describe('create', () => {
       accessType: 'password',
       passwordHash: 'hashed',
       rolePermissions: DEFAULT_ROLE_PERMISSIONS,
+      chatMode: 'everyone',
     })
   })
 
@@ -134,6 +142,7 @@ describe('create', () => {
       accessType: 'public',
       passwordHash: undefined,
       rolePermissions: DEFAULT_ROLE_PERMISSIONS,
+      chatMode: 'everyone',
     })
   })
 
@@ -357,35 +366,57 @@ describe('heartbeat', () => {
   })
 })
 
-describe('setRolePermissions', () => {
+describe('updateRules', () => {
   it('lets the host change one role, keeping the other, and announces it', async () => {
     mocks.member.findRole.mockResolvedValue('host')
 
-    await partyRoomService.setRolePermissions('host', CODE, {
-      listener: ['add', 'skip'],
+    await partyRoomService.updateRules('host', CODE, {
+      rolePermissions: { listener: ['add', 'skip'] },
     })
 
     const rolePermissions = {
       dj: DEFAULT_ROLE_PERMISSIONS.dj,
       listener: ['add', 'skip'],
     }
-    expect(mocks.admin.setRolePermissions).toHaveBeenCalledWith(
-      7,
-      rolePermissions
-    )
+    expect(mocks.admin.setRules).toHaveBeenCalledWith(7, {
+      rolePermissions,
+      chatMode: 'everyone',
+    })
     expect(mocks.publish).toHaveBeenCalledWith(CODE, {
       type: 'room',
-      data: { rolePermissions },
+      data: { rolePermissions, chatMode: 'everyone' },
     })
+  })
+
+  it('brings the earlier messages back when the chat is turned on again', async () => {
+    mocks.member.findRole.mockResolvedValue('host')
+    mocks.room.findWithSecretByCode.mockResolvedValue({
+      ...base,
+      chatMode: 'off',
+    })
+    mocks.chat.list.mockResolvedValue(['said'])
+
+    await partyRoomService.updateRules('host', CODE, { chatMode: 'picked' })
+
+    expect(mocks.publish.mock.calls.map((call) => call[1])).toEqual([
+      {
+        type: 'room',
+        data: {
+          rolePermissions: DEFAULT_ROLE_PERMISSIONS,
+          chatMode: 'picked',
+        },
+      },
+      { type: 'chat', data: { action: 'snapshot', messages: ['said'] } },
+    ])
   })
 
   it('is not for a DJ, whatever their permissions', async () => {
     mocks.member.findRole.mockResolvedValue('dj')
     await rejectsWith(
-      partyRoomService.setRolePermissions('d', CODE, { listener: [] }),
+      partyRoomService.updateRules('d', CODE, { chatMode: 'off' }),
       'AUTH_FORBIDDEN'
     )
-    expect(mocks.admin.setRolePermissions).not.toHaveBeenCalled()
+    expect(mocks.admin.setRules).not.toHaveBeenCalled()
   })
 })
 
@@ -441,15 +472,33 @@ describe('stream access', () => {
     expect(initial).toEqual([
       {
         type: 'room',
-        data: { name: 'Room', rolePermissions: DEFAULT_ROLE_PERMISSIONS },
+        data: {
+          name: 'Room',
+          rolePermissions: DEFAULT_ROLE_PERMISSIONS,
+          chatMode: 'everyone',
+        },
       },
       {
         type: 'members',
         data: { action: 'snapshot', members: [host] },
       },
+      { type: 'chat', data: { action: 'snapshot', messages: [] } },
       { type: 'queue', revision: 0, data: { items: [] } },
       { type: 'playback', revision: 0, data: playback },
     ])
+  })
+
+  it('says nothing of the chat while it is off', async () => {
+    mocks.member.findRole.mockResolvedValue('listener')
+    mocks.member.list.mockResolvedValue([])
+    mocks.room.findWithSecretByCode.mockResolvedValue({
+      ...base,
+      chatMode: 'off',
+    })
+    const stream = await partyRoomService.authorizeStream('u', CODE)
+    const types = (await stream.getInitialEvents()).map(({ type }) => type)
+    expect(types).toEqual(['room', 'members', 'queue'])
+    expect(mocks.chat.list).not.toHaveBeenCalled()
   })
 
   it('sends the queue, in order, between members and playback', async () => {
@@ -482,10 +531,11 @@ describe('stream access', () => {
     expect(events.map((e) => e.type)).toEqual([
       'room',
       'members',
+      'chat',
       'queue',
       'playback',
     ])
-    expect(events[2]).toEqual({
+    expect(events[3]).toEqual({
       type: 'queue',
       revision: 0,
       data: { items: [song('a'), song('b')] },
@@ -505,6 +555,7 @@ describe('stream access', () => {
     expect((await getInitialEvents()).map((e) => e.type)).toEqual([
       'room',
       'members',
+      'chat',
       'queue',
     ])
     expect(mocks.queue.get).toHaveBeenCalledWith(CODE)

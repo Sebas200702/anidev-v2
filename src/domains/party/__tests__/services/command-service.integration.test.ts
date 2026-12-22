@@ -276,6 +276,7 @@ describe.skipIf(!enabled)('party command service (integration)', () => {
     await next() // retry hint
     await next() // room snapshot
     await next() // members snapshot
+    await next() // chat snapshot
     await next() // queue snapshot
 
     await commands.submit(HOST, code, {

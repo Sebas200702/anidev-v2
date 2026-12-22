@@ -54,6 +54,8 @@ export type PermissionName =
  * - `revision` — Last applied command revision (the server is the sequencer).
  * - `rolePermissions` — What DJs and listeners may do in this room; the default
  *   matches `DEFAULT_ROLE_PERMISSIONS` of the party domain.
+ * - `chatMode` — Who may write in the chat: `everyone`, `picked` (the host and
+ *   who they choose) or `off`.
  * - `lastActivityAt` — Drives the inactivity sweeper.
  */
 export const partyRoom = pgTable(
@@ -79,6 +81,10 @@ export const partyRoom = pgTable(
         dj: ['add', 'order', 'remove', 'play', 'skip', 'pick', 'seek', 'rate'],
         listener: ['add'],
       }),
+    chatMode: text('chat_mode')
+      .$type<'everyone' | 'picked' | 'off'>()
+      .notNull()
+      .default('everyone'),
     lastActivityAt: timestamp('last_activity_at', { withTimezone: true })
       .notNull()
       .defaultNow(),
@@ -97,6 +103,10 @@ export const partyRoom = pgTable(
     check(
       'party_room_password_consistency_check',
       sql`(${t.accessType} = 'password') = (${t.passwordHash} IS NOT NULL)`
+    ),
+    check(
+      'party_room_chat_mode_check',
+      sql`${t.chatMode} IN ('everyone', 'picked', 'off')`
     ),
     check('party_room_revision_check', sql`${t.revision} >= 0`),
     uniqueIndex('party_room_code_uidx').on(t.code),

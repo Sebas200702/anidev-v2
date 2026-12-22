@@ -9,6 +9,7 @@
  */
 import type { PartyQueueItem } from '@party/schemas'
 import type { CommandData, RoomEvent } from './event-types'
+import { reduceChat } from './reduce-chat'
 import { reduceMembers } from './reduce-members'
 import type { PartySessionState } from './types'
 
@@ -48,7 +49,10 @@ export const reduceEvent = (
         ...state,
         name: event.data.name ?? state.name,
         rolePermissions: event.data.rolePermissions,
+        chatMode: event.data.chatMode,
       }
+    case 'chat':
+      return reduceChat(state, event.data)
     case 'members':
       return reduceMembers(state, event.data)
     case 'queue':

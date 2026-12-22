@@ -5,10 +5,12 @@
  */
 import type {
   PartyAsk,
+  PartyChatMessage,
   PartyPlaybackState,
   PartyQueueItem,
 } from '@party/schemas'
 import type {
+  PartyChatMode,
   PartyMemberRole,
   PartyPermission,
   PartyPermissionOverrides,
@@ -22,6 +24,8 @@ export interface PartyMember {
   avatar: string | null
   role: PartyMemberRole
   overrides: PartyPermissionOverrides
+  /** The host's word on them writing in the chat; `null` follows the room. */
+  canChat: boolean | null
   joinedAt: string
 }
 
@@ -50,6 +54,12 @@ export interface PartySessionState {
   userId: string | null
   name: string
   rolePermissions: PartyRolePermissions
+  chatMode: PartyChatMode
+  messages: readonly PartyChatMessage[]
+  /** Messages from others since the chat was last on screen. */
+  unread: number
+  /** The chat is on screen, so nothing in it counts as unread. */
+  isChatOpen: boolean
   members: readonly PartyMember[]
   items: Readonly<Record<string, PartyQueueItem>>
   order: readonly string[]

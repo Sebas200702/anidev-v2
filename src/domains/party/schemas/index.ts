@@ -26,7 +26,14 @@ export {
   updatePartyRoomRequestSchema,
   type PartyAsk,
   type UpdatePartyMemberBody,
+  type UpdatePartyRoomBody,
 } from './member-request-schema'
+export {
+  partyChatHistorySchema,
+  partyChatMessageSchema,
+  sendPartyChatRequestSchema,
+  type PartyChatMessage,
+} from './chat-schema'
 export {
   partyCommandSchema,
   type PartyCommand,

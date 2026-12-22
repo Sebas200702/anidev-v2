@@ -7,6 +7,7 @@ vi.mock('@config/env', () => ({
 const mocks = vi.hoisted(() => ({
   room: { findPublicByCode: vi.fn() },
   revision: { advance: vi.fn() },
+  member: { findView: vi.fn() },
   access: {
     resolveActiveRoom: vi.fn(),
     requirePermissions: vi.fn(),
@@ -27,6 +28,9 @@ const mocks = vi.hoisted(() => ({
 vi.mock('@party/repositories/room', () => ({
   roomRepository: mocks.room,
   roomRevisionRepository: mocks.revision,
+}))
+vi.mock('@party/repositories/member', () => ({
+  memberRepository: mocks.member,
 }))
 vi.mock('@party/services/room/access', () => mocks.access)
 vi.mock('@party/services/room/broadcast', () => ({
@@ -65,6 +69,8 @@ const playing = {
   positionAt: { position: 10, wallClock: NOW - 5000 },
   rate: 1,
 }
+/** Who `u1` is, as stored with what they queue. */
+const adder = { name: 'Noa', avatar: '/n.webp' }
 const pause: PartyCommand = { id: 'cmd-1', baseRevision: 4, type: 'pause' }
 const enqueue: PartyCommand = {
   id: 'cmd-2',
@@ -85,6 +91,7 @@ beforeEach(() => {
   mocks.access.missingPermission.mockImplementation((permission: string) =>
     authForbidden({ permission })
   )
+  mocks.member.findView.mockResolvedValue({ name: 'Noa', avatar: '/n.webp' })
   mocks.dedupe.reserve.mockResolvedValue(true)
   mocks.dedupe.release.mockResolvedValue(undefined)
   mocks.dedupe.complete.mockResolvedValue(undefined)
@@ -132,7 +139,7 @@ describe('submit: queue commands', () => {
     await partyCommandService.submit('u1', CODE, enqueue)
 
     expect(mocks.queue.set).toHaveBeenCalledWith(CODE, {
-      items: { a: song('a'), b: { ...song('b'), addedBy: 'u1' } },
+      items: { a: song('a'), b: { ...song('b'), addedBy: 'u1', adder } },
       order: ['a', 'b'],
     })
     expect(mocks.playback.set).not.toHaveBeenCalled()
@@ -143,7 +150,7 @@ describe('submit: queue commands', () => {
         id: 'cmd-2',
         actorId: 'u1',
         type: 'enqueue',
-        payload: { items: [{ ...song('b'), addedBy: 'u1' }] },
+        payload: { items: [{ ...song('b'), addedBy: 'u1', adder }] },
         queue: { order: ['a', 'b'] },
       },
     })
@@ -222,7 +229,7 @@ describe('submit: permissions', () => {
     mocks.queue.get.mockResolvedValue({
       items: {
         a: song('a'),
-        b: { ...song('b'), addedBy: 'u1' },
+        b: { ...song('b'), addedBy: 'u1', adder },
         c: { ...song('c'), addedBy: 'u2' },
       },
       order: ['a', 'b', 'c'],

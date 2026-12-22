@@ -24,17 +24,17 @@ import {
   toPublicRoom,
 } from './access'
 import { ensurePartySweeper } from '@party/services/sweeper'
-import type { PartyRolePermissions } from '@party/types'
 import { broadcast } from './broadcast'
+import { broadcastChatLog } from './chat-log'
 import { assertCanJoin } from './join-guard'
 import { clearLiveState, touchLiveState } from './live-state'
-import type { CreateRoomInput } from './types'
+import type { CreateRoomInput, RoomRulesChange } from './types'
 import { buildInitialEvents } from './snapshot'
 
 export const partyRoomService = {
   async create(ownerId: string, input: CreateRoomInput) {
     ensurePartySweeper()
-    const { name, accessType, password } = input
+    const { name, accessType, password, chatMode = 'everyone' } = input
     const rolePermissions = {
       ...DEFAULT_ROLE_PERMISSIONS,
       ...input.rolePermissions,
@@ -46,6 +46,7 @@ export const partyRoomService = {
       accessType,
       passwordHash,
       rolePermissions,
+      chatMode,
     })
   },
 
@@ -117,18 +118,23 @@ export const partyRoomService = {
     await broadcast(code, { type: 'closed', data: { reason: 'host' } })
   },
 
-  /** Changes what DJs and listeners may do; people's own changes stay. */
-  async setRolePermissions(
-    userId: string,
-    code: string,
-    change: Partial<PartyRolePermissions>
-  ) {
+  /**
+   * Changes what the roles may do or who may write in the chat; what was
+   * decided about single people stays.
+   */
+  async updateRules(userId: string, code: string, change: RoomRulesChange) {
     const room = await resolveActiveRoom(code)
     await requireHost(room.id, userId)
-    const rolePermissions = { ...room.rolePermissions, ...change }
-    await memberAdminRepository.setRolePermissions(room.id, rolePermissions)
-    await broadcast(code, { type: 'room', data: { rolePermissions } })
-    return { rolePermissions }
+    const rules = {
+      rolePermissions: { ...room.rolePermissions, ...change.rolePermissions },
+      chatMode: change.chatMode ?? room.chatMode,
+    }
+    await memberAdminRepository.setRules(room.id, rules)
+    await broadcast(code, { type: 'room', data: rules })
+    if (room.chatMode === 'off' && rules.chatMode !== 'off') {
+      await broadcastChatLog(code)
+    }
+    return rules
   },
 
   /**

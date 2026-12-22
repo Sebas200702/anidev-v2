@@ -14,6 +14,7 @@ export const createMember = (
   avatar: null,
   role: 'listener',
   overrides: {},
+  canChat: null,
   joinedAt: '2026-12-22T00:00:00.000Z',
   ...change,
 })

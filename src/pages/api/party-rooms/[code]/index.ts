@@ -1,7 +1,8 @@
 /**
  * `GET /api/party-rooms/:code` — the room from its door: name, access, who is
  * inside, what plays and the caller's `viewer: { role, isRemoved }`.
- * `PATCH { rolePermissions: { dj?, listener? } }` — what each role may do (host only).
+ * `PATCH { rolePermissions?: { dj?, listener? }, chatMode? }` — what each role may do
+ * and who may write in the chat (host only).
  *
  * @module pages/api/party-rooms/[code]
  */
@@ -10,11 +11,11 @@ import { requireAuthSession } from '@auth/utils'
 import { withErrorHandling } from '@http/with-error-handling'
 import { withZodValidation } from '@http/with-validation'
 import {
+  type UpdatePartyRoomBody,
   partyRoomRequestSchema,
   updatePartyRoomRequestSchema,
 } from '@party/schemas'
 import { partyRoomService } from '@party/services/room'
-import type { PartyRolePermissions } from '@party/types'
 
 export const GET: APIRoute = withZodValidation(partyRoomRequestSchema)(
   withErrorHandling(
@@ -42,14 +43,14 @@ export const PATCH: APIRoute = withZodValidation(updatePartyRoomRequestSchema)(
     }: APIContext & {
       validated: {
         params: { code: string }
-        body: { rolePermissions: Partial<PartyRolePermissions> }
+        body: UpdatePartyRoomBody
       }
     }) => {
       const userId = requireAuthSession(locals)
-      const data = await partyRoomService.setRolePermissions(
+      const data = await partyRoomService.updateRules(
         userId,
         validated.params.code,
-        validated.body.rolePermissions
+        validated.body
       )
       return {
         data,

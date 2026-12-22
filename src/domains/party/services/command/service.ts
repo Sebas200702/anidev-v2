@@ -29,6 +29,7 @@ import {
   resolveActiveRoom,
 } from '@party/services/room/access'
 import { applyCommand } from './apply'
+import { stampItems } from './stamp'
 
 export interface CommandResult {
   revision: number
@@ -59,8 +60,9 @@ export const partyCommandService = {
     }
 
     try {
+      const stamped = await stampItems(command, room.id, actorId)
       const revision = await withRoomLock(code, () =>
-        applyCommand({ roomId: room.id, code, actorId, permissions }, command)
+        applyCommand({ roomId: room.id, code, actorId, permissions }, stamped)
       )
       await commandDedupeStore.complete(code, dedupeId, { revision })
       return { revision, isDuplicate: false }

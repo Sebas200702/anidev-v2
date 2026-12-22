@@ -73,6 +73,7 @@ describe.skipIf(!enabled)('party idle sweeper (integration)', () => {
     await next() // retry hint
     await next() // room snapshot
     await next() // members snapshot
+    await next() // chat snapshot
     await next() // queue snapshot
     await next() // playback snapshot
 

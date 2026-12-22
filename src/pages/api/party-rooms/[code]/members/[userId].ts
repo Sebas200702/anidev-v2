@@ -2,7 +2,8 @@
  * `/api/party-rooms/:code/members/:userId` — host only, never on the host.
  *
  * - `PATCH { role: 'dj' | 'listener' }` changes the role and drops the person's
- *   own permission changes; `PATCH { overrides }` replaces those changes (204).
+ *   own permission changes; `PATCH { overrides }` replaces those changes;
+ *   `PATCH { canChat }` lets them write in the chat or mutes them (204).
  * - `DELETE` takes the person out; they cannot come back to this room (204).
  *
  * @module pages/api/party-rooms/[code]/members/[userId]

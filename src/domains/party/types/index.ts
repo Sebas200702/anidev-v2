@@ -5,6 +5,7 @@
  */
 export type {
   PartyAccessType,
+  PartyChatMode,
   PartyMemberRole,
   PartyPermission,
   PartyPermissionOverrides,

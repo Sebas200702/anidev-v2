@@ -8,7 +8,7 @@
  * ambiguous characters excluded from {@link ROOM_CODE_ALPHABET}.
  */
 import { z } from 'zod'
-import { rolePermissionsSchema } from './permission-schema'
+import { chatModeSchema, rolePermissionsSchema } from './permission-schema'
 import {
   DEFAULT_ROOM_LIST_LIMIT,
   MAX_ROOM_LIST_LIMIT,
@@ -45,6 +45,7 @@ const createBody = z
     accessType: z.enum(['public', 'invite', 'password']).default('public'),
     password: password.optional(),
     rolePermissions: rolePermissionsSchema.optional(),
+    chatMode: chatModeSchema.optional(),
   })
   .strict()
   .refine((body) => (body.accessType === 'password') === !!body.password, {

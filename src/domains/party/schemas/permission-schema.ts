@@ -1,5 +1,5 @@
 /**
- * Permission names and per-role lists as clients send them.
+ * Permission names, per-role lists and the chat's mode as clients send them.
  *
  * @module domains/party/schemas/permission-schema
  */
@@ -10,6 +10,9 @@ import { z } from 'zod'
 export const permissionSchema = z.enum(
   PARTY_PERMISSIONS as readonly [PartyPermission, ...PartyPermission[]]
 )
+
+/** Who may write in the chat. */
+export const chatModeSchema = z.enum(['everyone', 'picked', 'off'])
 
 /** Repeats are dropped and the order is always the same. */
 const permissionList = z

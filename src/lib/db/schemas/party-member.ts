@@ -7,6 +7,7 @@
  */
 import { sql } from 'drizzle-orm'
 import {
+  boolean,
   check,
   index,
   integer,
@@ -28,6 +29,8 @@ import { type PermissionName, partyRoom } from '@db/schemas/party-room'
  * - `userId` — FK to {@link user.id}, cascade on delete.
  * - `role` — `host` (exactly one per active room), `dj` or `listener`.
  * - `permissionOverrides` — This person's changes on top of their role.
+ * - `canChat` — What the host decided about this person writing in the chat;
+ *   `null` follows the room's `chatMode`.
  * - `lastSeenAt` — Last heartbeat; members unseen for too long are dropped.
  */
 export const partyMember = pgTable(
@@ -48,6 +51,7 @@ export const partyMember = pgTable(
       .$type<Partial<Record<PermissionName, boolean>>>()
       .notNull()
       .default({}),
+    canChat: boolean('can_chat'),
     joinedAt: timestamp('joined_at', { withTimezone: true })
       .notNull()
       .defaultNow(),

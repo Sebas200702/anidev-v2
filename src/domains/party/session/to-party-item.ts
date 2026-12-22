@@ -46,6 +46,7 @@ export const toPartyItem = (item: MediaItem): PartyMediaItem => {
 /** The same item for the player's queue. */
 export const toPlayerItem = ({
   addedBy: _addedBy,
+  adder: _adder,
   ...item
 }: PartyQueueItem): MediaItem =>
   ({

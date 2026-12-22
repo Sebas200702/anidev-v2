@@ -60,27 +60,11 @@ export interface CommandActor {
   permissions: readonly PartyPermission[]
 }
 
-/** Marks queued items with who added them; a client can never claim it. */
-const stampItems = (command: PartyCommand, actorId: string): PartyCommand =>
-  command.type === 'enqueue'
-    ? {
-        ...command,
-        payload: {
-          ...command.payload,
-          items: command.payload.items.map((item) => ({
-            ...item,
-            addedBy: actorId,
-          })),
-        },
-      }
-    : command
-
 /** Applies the command to the room and returns the new revision. */
 export const applyCommand = async (
   { roomId, code, actorId, permissions }: CommandActor,
-  received: PartyCommand
+  command: PartyCommand
 ): Promise<number> => {
-  const command = stampItems(received, actorId)
   const { baseRevision } = command
   const room = await roomRepository.findPublicByCode(code)
   if (!room?.isActive || room.revision !== baseRevision) {

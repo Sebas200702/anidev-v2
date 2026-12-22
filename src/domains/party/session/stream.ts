@@ -12,6 +12,7 @@ import type { RoomEvent } from './event-types'
 const EVENT_NAMES: readonly RoomEvent['type'][] = [
   'room',
   'members',
+  'chat',
   'queue',
   'playback',
   'command',

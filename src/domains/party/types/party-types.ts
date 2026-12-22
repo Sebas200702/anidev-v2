@@ -35,5 +35,8 @@ export type PartyRolePermissions = Record<
   PartyPermission[]
 >
 
+/** Who may write in a room's chat: anyone, the host and who they pick, or nobody. */
+export type PartyChatMode = 'everyone' | 'picked' | 'off'
+
 /** One person's changes on top of their role. */
 export type PartyPermissionOverrides = Partial<Record<PartyPermission, boolean>>

@@ -108,5 +108,15 @@ export const MAX_ACTIVE_ROOMS_PER_USER = 3
 /** People shown by name or picture in a room preview. */
 export const ROOM_PREVIEW_PEOPLE = 5
 
+/** Longest chat message. */
+export const CHAT_TEXT_MAX_LENGTH = 500
+
+/** Messages a room remembers for whoever comes in later. */
+export const CHAT_HISTORY_LENGTH = 100
+
+/** Messages one person may send within {@link CHAT_WINDOW_SECONDS}. */
+export const CHAT_MAX_PER_WINDOW = 5
+export const CHAT_WINDOW_SECONDS = 5
+
 /** Seconds between two asks of one person in a room. */
 export const ASK_COOLDOWN_SECONDS = 10

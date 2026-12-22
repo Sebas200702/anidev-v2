@@ -35,10 +35,12 @@ const nextMembers = (
       return data.newHostId ? makeHost(rest, data.newHostId) : rest
     }
     case 'role':
-      // The server drops the person's own changes with a new role.
+      // The server drops the person's own permissions with a new role.
       return patch(members, data.userId, { role: data.role, overrides: {} })
     case 'permissions':
       return patch(members, data.userId, { overrides: data.overrides })
+    case 'chat':
+      return patch(members, data.userId, { canChat: data.canChat })
     case 'host':
       return makeHost(
         patch(members, data.previousHostId, { role: 'dj', overrides: {} }),
@@ -55,6 +57,7 @@ export const reduceMembers = (
     (data.action === 'left' && data.newHostId === state.userId) ||
     (data.action === 'host' && data.userId === state.userId)
   const goneId = data.action === 'left' ? data.userId : undefined
+  const ending = data.action === 'left' && data.isRemoved ? 'removed' : 'left'
   return {
     ...state,
     members: nextMembers(state.members, data),
@@ -63,10 +66,6 @@ export const reduceMembers = (
       : state.asks,
     isNewHost: state.isNewHost || inherited,
     ending:
-      goneId !== undefined && goneId === state.userId && data.action === 'left'
-        ? data.isRemoved
-          ? 'removed'
-          : 'left'
-        : state.ending,
+      goneId !== undefined && goneId === state.userId ? ending : state.ending,
   }
 }

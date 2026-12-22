@@ -80,28 +80,31 @@ export const takeOut = (uid: string): void => {
 const send = (command: PlayerCommand): void => {
   switch (command.type) {
     case 'next':
-      return act('skip', { type: 'next' })
     case 'previous':
-      return act('skip', { type: 'previous' })
+      act('skip', { type: command.type })
+      break
     case 'playNow':
     case 'enqueue':
-      return enqueue([command.item])
+      enqueue([command.item])
+      break
     case 'enqueueMany':
-      return enqueue(command.items)
+      enqueue(command.items)
+      break
     case 'playNext':
-      return enqueue([command.item], true)
+      enqueue([command.item], true)
+      break
     case 'jumpTo':
-      return act('pick', {
-        type: 'setCurrent',
-        payload: { uid: command.uid },
-      })
+      act('pick', { type: 'setCurrent', payload: { uid: command.uid } })
+      break
     case 'remove':
-      return takeOut(command.uid)
+      takeOut(command.uid)
+      break
     case 'move':
-      return act('order', {
+      act('order', {
         type: 'move',
         payload: { uid: command.uid, toIndex: command.toIndex },
       })
+      break
     default:
     // Emptying, shuffle, repeat and history belong to one's own queue.
   }

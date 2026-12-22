@@ -27,6 +27,7 @@ export const selectViews = async (
       avatar: MEMBER_AVATAR,
       role: partyMember.role,
       overrides: partyMember.permissionOverrides,
+      canChat: partyMember.canChat,
       joinedAt: partyMember.joinedAt,
     })
     .from(partyMember)

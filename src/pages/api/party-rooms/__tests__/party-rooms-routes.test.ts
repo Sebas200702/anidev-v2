@@ -19,11 +19,12 @@ const m = vi.hoisted(() => ({
   join: vi.fn(),
   leave: vi.fn(),
   heartbeat: vi.fn(),
-  setRolePermissions: vi.fn(),
+  updateRules: vi.fn(),
   update: vi.fn(),
   remove: vi.fn(),
   makeHost: vi.fn(),
   ask: vi.fn(),
+  say: vi.fn(),
   close: vi.fn(),
   listMembers: vi.fn(),
   authorizeStream: vi.fn(),
@@ -40,6 +41,7 @@ vi.mock('@party/services/member', () => ({
   },
 }))
 vi.mock('@party/services/ask', () => ({ partyAskService: { ask: m.ask } }))
+vi.mock('@party/services/chat', () => ({ partyChatService: { send: m.say } }))
 vi.mock('@party/services/command', () => ({
   partyCommandService: { submit: m.submit },
 }))
@@ -57,6 +59,7 @@ const routes = {
   member: await import('@/pages/api/party-rooms/[code]/members/[userId]'),
   host: await import('@/pages/api/party-rooms/[code]/host'),
   ask: await import('@/pages/api/party-rooms/[code]/ask'),
+  chat: await import('@/pages/api/party-rooms/[code]/chat'),
   events: await import('@/pages/api/party-rooms/[code]/events'),
   commands: await import('@/pages/api/party-rooms/[code]/commands'),
 }
@@ -134,6 +137,11 @@ describe('session guard', () => {
       'ask',
       routes.ask.POST,
       { method: 'POST', params: { code: CODE }, body: { permission: 'skip' } },
+    ],
+    [
+      'chat',
+      routes.chat.POST,
+      { method: 'POST', params: { code: CODE }, body: { text: 'hi' } },
     ],
     ['events', routes.events.GET, { params: { code: CODE } }],
     ['time', routes.time.GET, {}],
@@ -293,15 +301,15 @@ describe('room routes', () => {
       overrides: { skip: true },
     })
 
-    m.setRolePermissions.mockResolvedValue({ rolePermissions: {} })
+    m.updateRules.mockResolvedValue({ rolePermissions: {} })
     const room = await call(routes.room.PATCH, {
       method: 'PATCH',
       params: { code: CODE },
       body: { rolePermissions: { listener: ['add'] } },
     })
     expect(room.status).toBe(200)
-    expect(m.setRolePermissions).toHaveBeenCalledWith('u1', CODE, {
-      listener: ['add'],
+    expect(m.updateRules).toHaveBeenCalledWith('u1', CODE, {
+      rolePermissions: { listener: ['add'] },
     })
   })
 
@@ -409,4 +417,29 @@ describe('POST /api/party-rooms/:code/commands', () => {
     const res = await send({ id: 'c1', baseRevision: 0, type: 'pause' })
     expect(res.status).toBe(403)
   })
+})
+
+describe('chat', () => {
+  const say = (text: unknown) =>
+    call(routes.chat.POST, {
+      method: 'POST',
+      params: { code: CODE },
+      body: { text },
+    })
+
+  it('answers the message, trimmed, uncached', async () => {
+    m.say.mockResolvedValue({ id: 'm1' })
+    const response = await say('  hi  ')
+    expect(response.status).toBe(201)
+    expect(response.headers.get('cache-control')).toContain('no-store')
+    expect(m.say).toHaveBeenCalledWith('u1', CODE, 'hi')
+  })
+
+  it.each([[''], ['   '], ['x'.repeat(501)], [7]])(
+    'rejects %j',
+    async (text) => {
+      expect((await say(text)).status).toBe(400)
+      expect(m.say).not.toHaveBeenCalled()
+    }
+  )
 })

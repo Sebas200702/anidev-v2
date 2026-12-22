@@ -13,6 +13,7 @@ describe('PUBLIC_PARTY_ROOM_COLUMNS', () => {
     expect(Object.keys(PUBLIC_PARTY_ROOM_COLUMNS).sort()).toEqual(
       [
         'accessType',
+        'chatMode',
         'code',
         'createdAt',
         'isActive',

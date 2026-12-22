@@ -9,6 +9,7 @@ const mocks = vi.hoisted(() => ({
   member: { findRole: vi.fn(), setRole: vi.fn(), list: vi.fn() },
   admin: {
     setOverrides: vi.fn(),
+    setCanChat: vi.fn(),
     transferHost: vi.fn(),
     remove: vi.fn(),
   },
@@ -64,6 +65,14 @@ describe('changes by the host', () => {
     expect(mocks.admin.setOverrides).toHaveBeenCalledWith(7, 'noa', overrides)
     expect(announced()).toEqual([
       { action: 'permissions', userId: 'noa', overrides },
+    ])
+  })
+
+  it('mutes one person', async () => {
+    await partyMemberService.update('host', CODE, 'noa', { canChat: false })
+    expect(mocks.admin.setCanChat).toHaveBeenCalledWith(7, 'noa', false)
+    expect(announced()).toEqual([
+      { action: 'chat', userId: 'noa', canChat: false },
     ])
   })
 

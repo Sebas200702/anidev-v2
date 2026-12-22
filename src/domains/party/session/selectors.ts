@@ -3,6 +3,7 @@
  *
  * @module domains/party/session/selectors
  */
+import { canWrite } from '@party/policies/chat'
 import { resolvePermissions } from '@party/policies/permissions'
 import type { PartyPermission } from '@party/types'
 import type { PartyMember, PartySessionState } from './types'
@@ -27,6 +28,21 @@ export const can = (
 ): boolean => {
   const me = selectMe(state)
   return me ? permissionsOf(me, state).includes(permission) : false
+}
+
+/** Whether this person may write in the chat right now. */
+export const canSay = (state: PartySessionState): boolean => {
+  const me = selectMe(state)
+  return me ? canWrite(me, state.chatMode) : false
+}
+
+/** Who queued `uid`: as they are now, or as they were if they left. */
+export const adderOf = (
+  { items, members }: Pick<PartySessionState, 'items' | 'members'>,
+  uid: string
+): { name: string; avatar: string | null } | undefined => {
+  const item = items[uid]
+  return members.find(({ userId }) => userId === item?.addedBy) ?? item?.adder
 }
 
 export const nameOf = (state: PartySessionState, userId: string): string =>

@@ -8,10 +8,12 @@
  */
 import type {
   PartyAsk,
+  PartyChatMessage,
   PartyPlaybackState,
   PartyQueueItem,
 } from '@party/schemas'
 import type {
+  PartyChatMode,
   PartyPermissionOverrides,
   PartyRolePermissions,
 } from '@party/types'
@@ -27,7 +29,12 @@ export type MembersData =
       userId: string
       overrides: PartyPermissionOverrides
     }
+  | { action: 'chat'; userId: string; canChat: boolean }
   | { action: 'host'; userId: string; previousHostId: string }
+
+export type ChatData =
+  | { action: 'snapshot'; messages: PartyChatMessage[] }
+  | { action: 'message'; message: PartyChatMessage }
 
 export interface CommandData {
   id: string
@@ -42,8 +49,13 @@ export interface CommandData {
 export type RoomEvent =
   | {
       type: 'room'
-      data: { name?: string; rolePermissions: PartyRolePermissions }
+      data: {
+        name?: string
+        rolePermissions: PartyRolePermissions
+        chatMode: PartyChatMode
+      }
     }
+  | { type: 'chat'; data: ChatData }
   | { type: 'members'; data: MembersData }
   | { type: 'queue'; revision: number; data: { items: PartyQueueItem[] } }
   | { type: 'playback'; revision: number; data: PartyPlaybackState }

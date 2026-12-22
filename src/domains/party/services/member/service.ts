@@ -36,6 +36,23 @@ const resolveTarget = async (
   return room
 }
 
+const storeChange = (
+  roomId: number,
+  userId: string,
+  change: UpdatePartyMemberBody
+): Promise<boolean> => {
+  if ('role' in change)
+    return memberRepository.setRole(roomId, userId, change.role)
+  if ('overrides' in change)
+    return memberAdminRepository.setOverrides(roomId, userId, change.overrides)
+  return memberAdminRepository.setCanChat(roomId, userId, change.canChat)
+}
+
+const actionOf = (change: UpdatePartyMemberBody) => {
+  if ('role' in change) return 'role'
+  return 'overrides' in change ? 'permissions' : 'chat'
+}
+
 export const partyMemberService = {
   async list(userId: string, code: string) {
     const room = await resolveRoom(code)
@@ -43,7 +60,10 @@ export const partyMemberService = {
     return memberRepository.list(room.id)
   },
 
-  /** Changes the role (dropping the person's own changes) or those changes. */
+  /**
+   * Changes the role (dropping the person's own permission changes), those
+   * changes, or whether they may write in the chat.
+   */
   async update(
     actorId: string,
     code: string,
@@ -51,25 +71,12 @@ export const partyMemberService = {
     change: UpdatePartyMemberBody
   ) {
     const room = await resolveTarget(actorId, code, targetId)
-    const isStored =
-      'role' in change
-        ? await memberRepository.setRole(room.id, targetId, change.role)
-        : await memberAdminRepository.setOverrides(
-            room.id,
-            targetId,
-            change.overrides
-          )
-    if (!isStored) throw partyMemberNotFound(code, targetId)
+    if (!(await storeChange(room.id, targetId, change))) {
+      throw partyMemberNotFound(code, targetId)
+    }
     await broadcast(code, {
       type: 'members',
-      data:
-        'role' in change
-          ? { action: 'role', userId: targetId, role: change.role }
-          : {
-              action: 'permissions',
-              userId: targetId,
-              overrides: change.overrides,
-            },
+      data: { action: actionOf(change), userId: targetId, ...change },
     })
   },
 

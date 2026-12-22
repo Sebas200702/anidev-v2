@@ -10,13 +10,10 @@ import { db } from '@db/client'
 import { partyMember } from '@db/schemas/party-member'
 import { partyRemoval } from '@db/schemas/party-removal'
 import { partyRoom } from '@db/schemas/party-room'
-import type {
-  PartyPermissionOverrides,
-  PartyRolePermissions,
-} from '@party/types'
+import type { PartyPermissionOverrides } from '@party/types'
 import { wrapDb } from '@shared/errors/db-errors'
 import { and, eq, ne } from 'drizzle-orm'
-import type { MemberAccess } from './types'
+import type { MemberAccess, RoomRules } from './types'
 
 const memberIs = (roomId: number, userId: string) =>
   and(eq(partyMember.roomId, roomId), eq(partyMember.userId, userId))
@@ -56,16 +53,26 @@ export const memberAdminRepository = {
     })
   },
 
-  /** Replaces what each role of the room may do. */
-  async setRolePermissions(
+  /** Lets a member write in the chat or not. @returns `false` as above. */
+  async setCanChat(
     roomId: number,
-    rolePermissions: PartyRolePermissions
-  ): Promise<void> {
-    await wrapDb('[SET_PARTY_ROLE_PERMISSIONS]', { roomId }, async () => {
-      await db
-        .update(partyRoom)
-        .set({ rolePermissions })
-        .where(eq(partyRoom.id, roomId))
+    userId: string,
+    canChat: boolean
+  ): Promise<boolean> {
+    return wrapDb('[SET_PARTY_CAN_CHAT]', { roomId, userId }, async () => {
+      const updated = await db
+        .update(partyMember)
+        .set({ canChat })
+        .where(and(memberIs(roomId, userId), ne(partyMember.role, 'host')))
+        .returning({ userId: partyMember.userId })
+      return updated.length > 0
+    })
+  },
+
+  /** Replaces what each role may do and who may write in the chat. */
+  async setRules(roomId: number, rules: RoomRules): Promise<void> {
+    await wrapDb('[SET_PARTY_RULES]', { roomId }, async () => {
+      await db.update(partyRoom).set(rules).where(eq(partyRoom.id, roomId))
     })
   },
 

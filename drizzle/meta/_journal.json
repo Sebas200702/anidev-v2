@@ -365,6 +365,13 @@
       "when": 1797973295044,
       "tag": "0051_complex_clea",
       "breakpoints": true
+    },
+    {
+      "idx": 52,
+      "version": "7",
+      "when": 1797974688688,
+      "tag": "0052_new_night_thrasher",
+      "breakpoints": true
     }
   ]
 }

@@ -77,9 +77,25 @@ export const partyMediaItemSchema = itemShape.refine(
   KIND_PREFIX_ISSUE
 )
 
-/** An item as the room keeps it: stamped with who queued it. */
+/** Longest name and address kept of who queued an item. */
+export const ADDER_NAME_MAX = 200
+export const ADDER_AVATAR_MAX = 2048
+
+/**
+ * An item as the room keeps it: stamped with who queued it. Their name and
+ * picture stay with the item, so it still says who after they leave.
+ */
 export const partyQueueItemSchema = itemShape
-  .extend({ addedBy: z.string().max(128).optional() })
+  .extend({
+    addedBy: z.string().max(128).optional(),
+    adder: z
+      .object({
+        name: z.string().max(ADDER_NAME_MAX),
+        avatar: z.string().max(ADDER_AVATAR_MAX).nullable(),
+      })
+      .strict()
+      .optional(),
+  })
   .refine(hasKindPrefix, KIND_PREFIX_ISSUE)
 
 export type PartyMediaItem = z.infer<typeof partyMediaItemSchema>

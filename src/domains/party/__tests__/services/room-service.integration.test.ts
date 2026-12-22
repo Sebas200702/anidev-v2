@@ -150,6 +150,7 @@ describe.skipIf(!enabled)('party room service (integration)', () => {
     expect(await next()).toBe('retry: 3000\n\n')
     expect(await next()).toContain('event: room')
     expect(await next()).toContain('"action":"snapshot"')
+    expect(await next()).toContain('event: chat')
     expect(await next()).toContain('event: queue')
 
     await service.join(B, room.code)

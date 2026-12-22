@@ -3,7 +3,12 @@
  *
  * @module domains/party/repositories/member/types
  */
-import type { PartyMemberRole, PartyPermissionOverrides } from '@party/types'
+import type {
+  PartyChatMode,
+  PartyMemberRole,
+  PartyPermissionOverrides,
+  PartyRolePermissions,
+} from '@party/types'
 
 /** A member as shown to the other members of the room. */
 export interface PartyMemberView {
@@ -13,6 +18,8 @@ export interface PartyMemberView {
   role: PartyMemberRole
   /** Their own permission changes, on top of the role. */
   overrides: PartyPermissionOverrides
+  /** The host's word on them writing in the chat; `null` follows the room. */
+  canChat: boolean | null
   joinedAt: Date
 }
 
@@ -20,6 +27,12 @@ export interface PartyMemberView {
 export interface MemberAccess {
   role: PartyMemberRole
   overrides: PartyPermissionOverrides
+}
+
+/** What the host sets for everybody at once. */
+export interface RoomRules {
+  rolePermissions: PartyRolePermissions
+  chatMode: PartyChatMode
 }
 
 /** Outcome of {@link memberRepository.join}. */
