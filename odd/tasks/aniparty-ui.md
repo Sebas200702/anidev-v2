@@ -27,10 +27,10 @@ Objective: put AniParty (backend shipped in `party-rooms-backend`) in the UI fol
 - [x] T3 (26828102) · S10 S11 · player hooks: controls and queue can be driven by a room; room dock
 - [x] T4 (c26bdb26) · S1 S11 · room session client: events, clock, drift, commands
 - [x] T8 (030ec67d) · S13 S14 · chat and queue authorship: API and session
-- [x] T9 · S7 S15 · allow / ask / block: API and session
-- [ ] T5 · S9 · lobby, create, join, nav
-- [ ] T6 · S2 S3 S7 S9 S13 S14 S15 · room page, people, permissions, asks, chat
-- [ ] T7 · docs, showcase entries, gate
+- [x] T9 (d32b92a1) · S7 S15 · allow / ask / block: API and session
+- [x] T5 (531ea42b, ead15479) · S9 · lobby, create, join, nav, "Watch together"
+- [x] T6 (88340ae6, 66e51f73) · S2 S3 S7 S9 S13 S14 S15 · room page, people, permissions, asks, chat
+- [x] T7 (dbc41dc8) · docs, showcase entries, browser spec, gate
 
 ## Log
 
@@ -42,3 +42,4 @@ Objective: put AniParty (backend shipped in `party-rooms-backend`) in the UI fol
 - L6 (2026-12-22) user: "tambien me gustaria que fuera como spotify que cada elemento en la lista tiene el icono de quien lo añadio"
 - L7 (2026-12-22) user: "que los permisos no sea de esquema permitir bloquer y preguntar, siento que es mejor y mas practico" (asked; answer: "Permitir / Preguntar / Bloquear")
 - L8 (2026-12-22) decisions: an ask carries the whole command and the server runs it on a yes, so the asker is the author of what they queued. It lasts 60 s. Skipping, going back and seeking expire when the item changes.
+- L9 (2026-12-22) decisions: "Watch together" only offers "Open a room": while a person is in a room the player already belongs to it, so there is no second button to add to it. On phones the song bar has no space for the button; the lobby offers the same through "Start with your player". `e2e/ui/party-room.spec.ts` found the room's cards under the player's click layer; they now sit above it.
