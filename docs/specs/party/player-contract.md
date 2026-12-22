@@ -27,26 +27,26 @@ behavior: [`spec.md`](./spec.md). This note only says how to talk to it.
 
 ## Endpoints (all need a session)
 
-| Method + path                                  | Purpose                                   |
-| ---------------------------------------------- | ----------------------------------------- |
-| `POST /api/party-rooms`                        | create `{ name, accessType?, password?, rolePermissions?, chatMode? }` |
-| `GET /api/party-rooms`                         | active public rooms, with previews        |
-| `GET /api/party-rooms/time`                    | `{ serverTime }` for clock offset / RTT   |
-| `GET /api/party-rooms/:code`                   | room preview + `viewer`                   |
-| `PATCH /api/party-rooms/:code`                 | `{ rolePermissions?, chatMode? }`, host only |
-| `POST /api/party-rooms/:code/join`             | `{ password? }` → `{ room, role }`        |
-| `POST /api/party-rooms/:code/leave`            | 204                                       |
-| `POST /api/party-rooms/:code/heartbeat`        | 204, **every 25 s**                       |
-| `POST /api/party-rooms/:code/close`            | 204, host only                            |
-| `GET /api/party-rooms/:code/members`           | members: name, avatar, role, `overrides`  |
-| `PATCH /api/party-rooms/:code/members/:userId` | `{ role }`, `{ overrides }` or `{ canChat }`, host only  |
-| `DELETE /api/party-rooms/:code/members/:userId` | remove for good, host only               |
-| `POST /api/party-rooms/:code/host`             | `{ userId }`: hand over, host only        |
-| `POST /api/party-rooms/:code/asks`             | a command to ask for → 201 `{ id }`       |
-| `POST /api/party-rooms/:code/asks/:askId`      | `{ isAccepted }`, whoever may do it: 204  |
-| `POST /api/party-rooms/:code/chat`             | `{ text }` → 201 the message              |
-| `POST /api/party-rooms/:code/commands`         | send a command                            |
-| `GET /api/party-rooms/:code/events`            | SSE stream                                |
+| Method + path                                   | Purpose                                                                |
+| ----------------------------------------------- | ---------------------------------------------------------------------- |
+| `POST /api/party-rooms`                         | create `{ name, accessType?, password?, rolePermissions?, chatMode? }` |
+| `GET /api/party-rooms`                          | active public rooms, with previews                                     |
+| `GET /api/party-rooms/time`                     | `{ serverTime }` for clock offset / RTT                                |
+| `GET /api/party-rooms/:code`                    | room preview + `viewer`                                                |
+| `PATCH /api/party-rooms/:code`                  | `{ rolePermissions?, chatMode? }`, host only                           |
+| `POST /api/party-rooms/:code/join`              | `{ password? }` → `{ room, role }`                                     |
+| `POST /api/party-rooms/:code/leave`             | 204                                                                    |
+| `POST /api/party-rooms/:code/heartbeat`         | 204, **every 25 s**                                                    |
+| `POST /api/party-rooms/:code/close`             | 204, host only                                                         |
+| `GET /api/party-rooms/:code/members`            | members: name, avatar, role, `overrides`                               |
+| `PATCH /api/party-rooms/:code/members/:userId`  | `{ role }`, `{ overrides }` or `{ canChat }`, host only                |
+| `DELETE /api/party-rooms/:code/members/:userId` | remove for good, host only                                             |
+| `POST /api/party-rooms/:code/host`              | `{ userId }`: hand over, host only                                     |
+| `POST /api/party-rooms/:code/asks`              | a command to ask for → 201 `{ id }`                                    |
+| `POST /api/party-rooms/:code/asks/:askId`       | `{ isAccepted }`, whoever may do it: 204                               |
+| `POST /api/party-rooms/:code/chat`              | `{ text }` → 201 the message                                           |
+| `POST /api/party-rooms/:code/commands`          | send a command                                                         |
+| `GET /api/party-rooms/:code/events`             | SSE stream                                                             |
 
 ## Commands
 
@@ -152,7 +152,7 @@ Removing the current item moves playback to the item that takes its place.
 | 409    | `PARTY_ROOM_CLOSED`         | leave party mode                                                                  |
 | 403    | `AUTH_FORBIDDEN`            | role lacks the permission, or wrong room password                                 |
 | 404    | `PARTY_ROOM_NOT_FOUND`      | bad code                                                                          |
-| 429    | —                           | per-IP 300 / min; asks 5 / 10 s and chat 5 / 5 s per person                                                 |
+| 429    | —                           | per-IP 300 / min; asks 5 / 10 s and chat 5 / 5 s per person                       |
 
 ## Reconnecting
 
