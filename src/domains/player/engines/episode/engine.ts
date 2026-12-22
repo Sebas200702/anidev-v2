@@ -115,6 +115,9 @@ export const createEpisodeEngine = (
     },
     setVolume: sound.setVolume,
     setRate: controls.applyRate,
+    nudge(rate) {
+      video.playbackRate = rate
+    },
     getSnapshot: () =>
       controls.switching.hold(readSnapshot(video, ctx.isLoading)),
     castTarget: () => castTargetOf(ctx),

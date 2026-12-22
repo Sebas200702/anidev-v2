@@ -1,0 +1,116 @@
+/**
+ * @module domains/party/__tests__/session/player-bridge.test
+ */
+import { feedEvent } from '@party/session/feed'
+import { roomControls, roomTransport } from '@party/session/actions'
+import { NO_SESSION, partySessionStore } from '@party/session/store'
+import {
+  type PlaybackControls,
+  setActiveControls,
+} from '@player/services/coordinator/controls'
+import {
+  enterRoom,
+  leaveRoom,
+  roomSessionStore,
+} from '@player/services/room-session'
+import { selectCurrentItem } from '@player/stores/use-player-store/selectors'
+import { playerStore } from '@player/stores/use-player-store/store'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { createItem, createMember } from './support'
+
+const local = {
+  play: vi.fn(),
+  pause: vi.fn(),
+  seek: vi.fn(),
+  setRate: vi.fn(),
+}
+const playback = (uid: string, position: number, status = 'playing') => ({
+  uid,
+  status,
+  positionAt: { position, wallClock: Date.now() },
+  rate: 1,
+})
+
+describe('the room in the player', () => {
+  beforeEach(async () => {
+    vi.clearAllMocks()
+    setActiveControls(local as unknown as PlaybackControls)
+    partySessionStore.setState({
+      ...NO_SESSION,
+      code: 'ABCDEFGH',
+      userId: 'me',
+    })
+    enterRoom({
+      href: '/party/ABCDEFGH',
+      controls: roomControls,
+      transport: roomTransport,
+      onItemEnded: vi.fn(),
+    })
+    feedEvent({
+      type: 'members',
+      data: { action: 'snapshot', members: [createMember('me')] },
+    })
+    feedEvent({
+      type: 'queue',
+      revision: 3,
+      data: { items: [createItem('a'), createItem('b')] },
+    })
+    feedEvent({ type: 'playback', revision: 3, data: playback('b', 40) })
+    await Promise.resolve()
+  })
+  afterEach(() => {
+    leaveRoom()
+    partySessionStore.setState(NO_SESSION)
+    setActiveControls(undefined)
+  })
+
+  it('loads what the room is on, at its second', () => {
+    const state = playerStore.getState()
+    expect(selectCurrentItem(state)?.uid).toBe('b')
+    expect(state.playback.status).toBe('loading')
+    expect(state.playback.positionAt.position).toBeCloseTo(40, 0)
+    expect(state.queue.order).toEqual(['a', 'b'])
+  })
+
+  it('tells the bars what this person may not do', () => {
+    expect(roomSessionStore.getState().locked).toEqual([
+      'play',
+      'skip',
+      'seek',
+      'rate',
+    ])
+  })
+
+  it('pauses and jumps with the room without loading again', () => {
+    feedEvent({
+      type: 'command',
+      revision: 4,
+      data: {
+        id: 'x',
+        actorId: 'noa',
+        type: 'pause',
+        playback: playback('b', 90, 'paused'),
+      },
+    })
+    expect(local.seek).toHaveBeenCalledWith(90)
+    expect(local.pause).toHaveBeenCalledOnce()
+    expect(playerStore.getState().playback.uid).toBe('b')
+  })
+
+  it('empties the player when the queue runs out', () => {
+    feedEvent({
+      type: 'command',
+      revision: 4,
+      data: {
+        id: 'x',
+        actorId: 'noa',
+        type: 'next',
+        playback: { ...playback('b', 0, 'idle'), uid: null },
+      },
+    })
+    const state = playerStore.getState()
+    expect(selectCurrentItem(state)).toBeUndefined()
+    expect(state.playback.status).toBe('idle')
+    expect(state.queue.order).toEqual(['a', 'b'])
+  })
+})

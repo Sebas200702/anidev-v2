@@ -102,6 +102,9 @@ export const createAudioEngine = (deps: AudioEngineDeps = {}): MusicEngine => {
       rate = value
       setElementRate(elements.getActive(), value)
     },
+    nudge(value) {
+      elements.getActive().playbackRate = value
+    },
     getSnapshot: () =>
       readSnapshot(elements.getActive(), isLoading || changes.isSwitching()),
     subscribe: hub.subscribe,

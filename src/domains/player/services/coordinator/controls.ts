@@ -22,6 +22,11 @@ export interface PlaybackControls {
   setVolume(volume: number): void
   /** Sets the playback speed of the active item. */
   setRate(rate: number): void
+  /**
+   * Plays at `rate` without calling it the chosen speed: how a room closes a
+   * gap of a few tenths. Engines that cannot do it ignore it.
+   */
+  nudge?(rate: number): void
   /** Shows the subtitle track of a language, or hides them for `null`. */
   setCaptions(languageCode: string | null): void
   /** Loads the current item again after a failure ("Retry"). */
@@ -46,6 +51,7 @@ export const localControls: PlaybackControls = {
   seek: (seconds) => active?.seek(seconds),
   setVolume: (volume) => active?.setVolume(volume),
   setRate: (rate) => active?.setRate(rate),
+  nudge: (rate) => active?.nudge?.(rate),
   setCaptions: (languageCode) => active?.setCaptions(languageCode),
   retry: () => active?.retry(),
 }
