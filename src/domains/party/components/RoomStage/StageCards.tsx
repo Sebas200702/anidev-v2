@@ -8,8 +8,7 @@ import { closeStageCards, permissionsOf, usePartySession } from '@party/session'
 import { joinNames } from '@party/utils/join-names'
 import { PERMISSION_COPY } from '@party/utils/permission-copy'
 import { IconBan, IconCrown, IconHandStop } from '@tabler/icons-react'
-import type { ReactNode } from 'react'
-import { useMemo } from 'react'
+import { type ReactNode, useMemo } from 'react'
 
 function Card({
   icon,

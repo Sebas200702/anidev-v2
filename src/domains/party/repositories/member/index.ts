@@ -11,3 +11,4 @@ export type {
   MemberAccess,
   PartyMemberView,
 } from './types'
+export { MEMBER_AVATAR } from './views'

@@ -9,8 +9,11 @@
 import type { PartyFace } from '@party/components/PartyAvatar'
 import type { SyncStatus } from '@party/components/SyncGauge'
 import { goToLobby } from '@party/components/leave-room'
-import { selectMe, usePartySession } from '@party/session'
-import type { PartySessionState } from '@party/session'
+import {
+  type PartySessionState,
+  selectMe,
+  usePartySession,
+} from '@party/session'
 import { RoomHeaderView } from './RoomHeaderView'
 
 export interface RoomHeaderProps {

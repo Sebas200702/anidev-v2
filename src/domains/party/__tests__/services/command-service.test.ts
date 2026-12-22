@@ -32,8 +32,8 @@ vi.mock('@party/repositories/room', () => ({
 vi.mock('@party/repositories/member', () => ({
   memberRepository: mocks.member,
 }))
-vi.mock('@party/services/room/access', () => mocks.access)
-vi.mock('@party/services/room/broadcast', () => ({
+vi.mock('@party/services/room-access', () => mocks.access)
+vi.mock('@party/services/room-broadcast', () => ({
   broadcast: mocks.broadcast,
 }))
 vi.mock('@party/cache/command-dedupe', () => ({

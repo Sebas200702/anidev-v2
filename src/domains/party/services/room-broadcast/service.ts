@@ -1,7 +1,7 @@
 /**
  * Best-effort event broadcast for room mutations.
  *
- * @module domains/party/services/room/broadcast
+ * @module domains/party/services/room-broadcast/service
  * @remarks
  * The database change is already committed when a membership event goes out, so
  * a failed publish is logged instead of failing the request: clients converge

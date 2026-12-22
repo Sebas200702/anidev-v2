@@ -20,7 +20,7 @@ vi.mock('@party/repositories/member', () => ({
   memberRepository: mocks.member,
   memberAdminRepository: mocks.admin,
 }))
-vi.mock('@party/services/room/broadcast', () => ({
+vi.mock('@party/services/room-broadcast', () => ({
   broadcast: mocks.broadcast,
 }))
 

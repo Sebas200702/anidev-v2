@@ -42,8 +42,13 @@ export const showPlayerStart = (form: HTMLFormElement): void => {
       waiting > 0
         ? `Your queue of ${waiting} comes along`
         : 'Everyone lands where you are'
-  const image = row.querySelector<HTMLImageElement>('[data-start-image]')
-  if (!image) return
-  image.hidden = !current.artworkUrl
-  if (current.artworkUrl) image.src = current.artworkUrl
+  const frame = find('data-start-image')
+  if (!frame) return
+  frame.hidden = !current.artworkUrl
+  if (!current.artworkUrl) return
+  const image = new Image(96, 54)
+  image.className = 'size-full object-cover'
+  image.alt = ''
+  image.src = current.artworkUrl
+  frame.replaceChildren(image)
 }

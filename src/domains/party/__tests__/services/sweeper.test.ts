@@ -20,7 +20,7 @@ vi.mock('@party/cache/playback-state', () => ({
   playbackStateStore: mocks.playback,
 }))
 vi.mock('@party/cache/queue-state', () => ({ queueStateStore: mocks.queue }))
-vi.mock('@party/services/room/broadcast', () => ({
+vi.mock('@party/services/room-broadcast', () => ({
   broadcast: mocks.broadcast,
 }))
 vi.mock('@lib/cache', () => ({ redis: mocks.redis }))

@@ -5,7 +5,7 @@
  */
 import { chatLogStore } from '@party/cache/chat-log'
 import { logger } from '@utils/logger-util'
-import { broadcast } from './broadcast'
+import { broadcast } from '@party/services/room-broadcast'
 
 /** Best-effort: without it people only see what is said from now on. */
 export const broadcastChatLog = async (code: string): Promise<void> => {

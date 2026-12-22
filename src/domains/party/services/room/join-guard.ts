@@ -18,7 +18,7 @@ import {
 import { verifyRoomPassword } from '@party/utils/room-password'
 import { authForbidden } from '@shared/errors/auth-errors'
 import { RateLimitedError } from '@shared/errors/rate-limited-error'
-import type { resolveActiveRoom } from './access'
+import type { resolveActiveRoom } from '@party/services/room-access'
 
 type ActiveRoom = Awaited<ReturnType<typeof resolveActiveRoom>>
 

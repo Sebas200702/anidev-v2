@@ -22,10 +22,10 @@ import {
 } from '@party/repositories/room'
 import { checkCommand } from '@party/policies/command'
 import type { PartyCommand, PartyEvent } from '@party/schemas'
-import { missingPermission } from '@party/services/room/access'
+import { missingPermission } from '@party/services/room-access'
 import type { PartyPermissionLevels } from '@party/types'
 import { planCommand } from '@party/utils/plan-command'
-import { broadcast } from '@party/services/room/broadcast'
+import { broadcast } from '@party/services/room-broadcast'
 
 /** Why a command cannot be applied: the room closed, or the base is stale. */
 const rejectionFor = async (code: string) => {

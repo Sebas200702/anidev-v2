@@ -20,8 +20,8 @@ import {
   missingPermission,
   requirePermissions,
   resolveActiveRoom,
-} from '@party/services/room/access'
-import { broadcast } from '@party/services/room/broadcast'
+} from '@party/services/room-access'
+import { broadcast } from '@party/services/room-broadcast'
 import type { PartyPermissionLevels } from '@party/types'
 import { RateLimitedError } from '@shared/errors/rate-limited-error'
 import { aboutCommand } from './about'

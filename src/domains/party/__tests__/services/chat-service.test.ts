@@ -25,7 +25,7 @@ vi.mock('@party/cache/chat-log', () => ({
 vi.mock('@party/cache/burst-throttle', () => ({
   chatThrottle: { take: mocks.take },
 }))
-vi.mock('@party/services/room/broadcast', () => ({
+vi.mock('@party/services/room-broadcast', () => ({
   broadcast: mocks.broadcast,
 }))
 

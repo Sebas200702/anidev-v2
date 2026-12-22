@@ -21,9 +21,9 @@ import {
   resolveActiveRoom,
   resolveRoom,
   toPublicRoom,
-} from './access'
+} from '@party/services/room-access'
 import { ensurePartySweeper } from '@party/services/sweeper'
-import { broadcast } from './broadcast'
+import { broadcast } from '@party/services/room-broadcast'
 import { broadcastChatLog } from './chat-log'
 import { mergeRoles } from './merge-roles'
 import { assertCanJoin } from './join-guard'
@@ -135,9 +135,8 @@ export const partyRoomService = {
   },
 
   /**
-   * Lets a member subscribe. The snapshot is read lazily, so the caller can
-   * subscribe to live events first; `isMember` lets the stream stop once the
-   * person leaves or is removed.
+   * Lets a member subscribe. The snapshot is read lazily, so live events come
+   * first; `isMember` stops the stream once the person is out.
    */
   async authorizeStream(userId: string, code: string) {
     const room = await resolveActiveRoom(code)

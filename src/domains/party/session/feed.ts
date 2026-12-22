@@ -4,8 +4,7 @@
  *
  * @module domains/party/session/feed
  */
-import { updateRoom } from '@player/services/room-session'
-import type { RoomAction } from '@player/services/room-session'
+import { type RoomAction, updateRoom } from '@player/services/room-session'
 import { feedAsk } from './asks'
 import { describeEvent } from './describe'
 import type { RoomEvent } from './event-types'

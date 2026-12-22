@@ -8,6 +8,8 @@
  */
 
 /** What is needed to draw someone. */
+import { Picture } from '@components/picture/Picture'
+
 export interface PartyFace {
   name: string
   avatar?: string | null
@@ -56,13 +58,12 @@ export function PartyAvatar({
       className={`font-label grid shrink-0 place-items-center overflow-hidden rounded-full font-bold uppercase ${box} ${avatar ? 'bg-surface-overlay' : toneOf(name)} ${className}`}
     >
       {avatar ? (
-        <img
-          src={avatar}
+        <Picture
+          imageUrl={avatar}
           alt=""
           width={pixels}
           height={pixels}
-          loading="lazy"
-          className="size-full object-cover"
+          imageStyles="size-full object-cover"
         />
       ) : (
         [...name][0]

@@ -18,8 +18,8 @@ import {
   requireMemberRole,
   resolveActiveRoom,
   resolveRoom,
-} from '@party/services/room/access'
-import { broadcast } from '@party/services/room/broadcast'
+} from '@party/services/room-access'
+import { broadcast } from '@party/services/room-broadcast'
 import { authForbidden } from '@shared/errors/auth-errors'
 
 /** The room, once the caller is its host and the target another member. */

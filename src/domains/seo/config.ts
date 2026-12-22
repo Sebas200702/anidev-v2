@@ -21,6 +21,7 @@ const STATIC_PATHS = [
   '/',
   '/search/anime',
   '/about',
+  '/party',
   '/faq',
   '/docs',
   '/contact',

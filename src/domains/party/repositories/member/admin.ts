@@ -3,8 +3,7 @@
  *
  * @module domains/party/repositories/member/admin
  * @remarks
- * Every write leaves the host row alone unless it moves the role, so the
- * database's one-host rule holds after each transaction.
+ * No write touches the host row unless it moves the role: one host, always.
  */
 import { db } from '@db/client'
 import { partyMember } from '@db/schemas/party-member'
@@ -87,8 +86,8 @@ export const memberAdminRepository = {
     from: string,
     to: string
   ): Promise<boolean> {
-    return wrapDb('[TRANSFER_PARTY_HOST]', { roomId, from, to }, async () => {
-      return await db.transaction(async (tx) => {
+    return wrapDb('[TRANSFER_PARTY_HOST]', { roomId, from, to }, () =>
+      db.transaction(async (tx) => {
         await tx
           .select({ id: partyRoom.id })
           .from(partyRoom)
@@ -114,7 +113,7 @@ export const memberAdminRepository = {
           .where(memberIs(roomId, to))
         return true
       })
-    })
+    )
   },
 
   /** Takes a member out for good. @returns `false` for the host or a stranger. */

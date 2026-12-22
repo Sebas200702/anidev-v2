@@ -26,7 +26,7 @@ const isWhole = nowPlaying?.kind === 'music' || nowPlaying?.kind === 'manga'
   ) : isWhole ? (
     <>
       <Picture imageUrl={imageUrl} alt="" width={320} height={152} sizes="160px" widths={[160]} imageStyles="absolute -inset-5 size-[calc(100%+2.5rem)] max-w-none object-cover blur-xl brightness-50" />
-      <img src={imageUrl} alt="" loading="lazy" decoding="async" class="shadow-lift absolute inset-0 m-auto h-[78%] w-auto rounded-md" />
+      <Picture imageUrl={imageUrl} alt="" width={160} height={160} imageStyles={`shadow-lift absolute inset-0 m-auto h-[78%] rounded-md object-cover ${nowPlaying?.kind === 'manga' ? 'aspect-2/3' : 'aspect-square'}`} />
     </>
   ) : (
     <Picture imageUrl={imageUrl} alt="" width={640} height={305} sizes="(min-width: 1024px) 30vw, 100vw" widths={[320, 480, 640]} imageStyles="size-full object-cover" />

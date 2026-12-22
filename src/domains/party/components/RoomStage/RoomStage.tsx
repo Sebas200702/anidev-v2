@@ -49,7 +49,7 @@ export function RoomStage({ code }: Readonly<{ code: string }>) {
   const find = (userId?: string) =>
     members.find((member) => member.userId === userId)
   return (
-    <div ref={ref} className="pointer-events-none absolute inset-0 z-20">
+    <div ref={ref} className="pointer-events-none absolute inset-0 z-30">
       {hasFailed ? <StageRetry onRetry={enter} /> : <StageState />}
       <div
         aria-live="polite"

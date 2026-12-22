@@ -27,7 +27,7 @@ import {
   missingPermission,
   requirePermissions,
   resolveActiveRoom,
-} from '@party/services/room/access'
+} from '@party/services/room-access'
 import { applyCommand } from './apply'
 import { stampItems } from './stamp'
 

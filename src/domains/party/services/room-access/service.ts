@@ -1,7 +1,7 @@
 /**
  * Room and role resolution shared by the room service operations.
  *
- * @module domains/party/services/room/access
+ * @module domains/party/services/room-access/service
  */
 import { partyRoomClosed, partyRoomNotFound } from '@party/errors'
 import { resolvePermissions } from '@party/policies/permissions'

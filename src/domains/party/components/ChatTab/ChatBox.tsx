@@ -37,7 +37,7 @@ export function ChatBox() {
           placeholder="Say something to the room"
           autoComplete="off"
           enterKeyHint="send"
-          className="placeholder:text-on-surface-subtle h-11 min-w-0 flex-1 bg-transparent text-base outline-none lg:text-sm"
+          className="placeholder:text-on-surface-subtle h-11 min-w-0 flex-1 bg-transparent text-base focus-visible:outline-none lg:text-sm"
         />
         <button
           type="submit"

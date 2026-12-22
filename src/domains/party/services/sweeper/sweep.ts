@@ -15,7 +15,7 @@ import {
 } from '@party/constants'
 import { roomIdleRepository } from '@party/repositories/room'
 import { logger } from '@utils/logger-util'
-import { broadcast } from '@party/services/room/broadcast'
+import { broadcast } from '@party/services/room-broadcast'
 import { clearLiveState } from '@party/services/room/live-state'
 
 const LOCK_KEY = 'party:sweeper:lock'

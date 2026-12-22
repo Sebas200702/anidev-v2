@@ -3,16 +3,25 @@
  *
  * @module domains/party/components/RoomNow/RoomNow
  */
+import { Picture } from '@components/picture/Picture'
 import { adderOf, toPlayerItem, usePartySession } from '@party/session'
 import { getRowLabel } from '@player/components/QueueColumn'
 import { getItemRoute } from '@player/utils/item-route'
 import { useMemo } from 'react'
+import type { MediaItem } from '@player/types'
 
 const KICKERS = {
   episode: 'This episode',
   music: 'This song',
   trailer: 'This trailer',
   manga: 'This chapter',
+}
+
+const SHAPES: Record<MediaItem['kind'], string> = {
+  episode: 'aspect-video w-32 sm:w-48',
+  trailer: 'aspect-video w-32 sm:w-48',
+  music: 'aspect-square w-20 sm:w-28',
+  manga: 'aspect-2/3 w-20 sm:w-28',
 }
 
 export function RoomNow() {
@@ -24,17 +33,16 @@ export function RoomNow() {
   if (!item) return null
   const adder = adderOf({ items, members }, uid)
   const href = getItemRoute(item)
-  const isWide = item.kind === 'episode' || item.kind === 'trailer'
   return (
     <section
       aria-label="Now playing"
       className="border-border flex items-start gap-4 border-t pt-5 sm:gap-5"
     >
       {item.artworkUrl ? (
-        <img
-          src={item.artworkUrl}
+        <Picture
+          imageUrl={item.artworkUrl}
           alt=""
-          className={`rounded-editorial shrink-0 object-cover ${isWide ? 'aspect-video w-32 sm:w-48' : 'w-20 sm:w-28'}`}
+          imageStyles={`rounded-editorial shrink-0 object-cover ${SHAPES[item.kind]}`}
         />
       ) : null}
       <div className="flex min-w-0 flex-1 flex-col gap-1.5">
