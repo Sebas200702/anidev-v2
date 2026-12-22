@@ -11,6 +11,7 @@
  */
 import { dispatch, prepareToPlay } from '@player/commands'
 import { playerStore } from '@player/stores/use-player-store/store'
+import { roomSessionStore } from '@player/services/room-state'
 import { parseDockItem } from '@player/utils/dock-item'
 import { endDockHandoff, onDockHandoffEnd } from '@player/utils/dock-handoff'
 import { useEffect, useState } from 'react'
@@ -84,7 +85,13 @@ export const useDock = (): DockRefs => {
         button?.closest<HTMLElement>('[data-player-dock]')?.dataset.item
       )
       if (item) {
-        void prepareToPlay(item, () => dispatch({ type: 'playNow', item }))
+        void prepareToPlay(item, () => {
+          dispatch({ type: 'playNow', item })
+          // Everybody changes with it, so it is watched in the room.
+          const { room } = roomSessionStore.getState()
+          if (room)
+            void import('./browser').then((m) => m.navigateTo(room.href))
+        })
       }
     }
     const unsubscribe = playerStore.subscribe((state, previous) => {
@@ -97,6 +104,11 @@ export const useDock = (): DockRefs => {
       apply(false)
     })
 
+    // Out of the room, the page's own item takes the player again. Later, so
+    // the person's queue is back in place first.
+    const stopRoom = roomSessionStore.subscribe((state, previous) => {
+      if (previous.room && !state.room) queueMicrotask(() => apply(true))
+    })
     const stopFollow = startQueueFollow()
     const stopMiniWatch = startMiniPrefsWatch((isRetuned) =>
       apply(false, isRetuned)
@@ -110,6 +122,7 @@ export const useDock = (): DockRefs => {
     return () => {
       unsubscribe()
       stopFollow()
+      stopRoom()
       stopMiniWatch()
       stopHandoff()
       observer?.disconnect()

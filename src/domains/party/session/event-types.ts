@@ -49,7 +49,12 @@ export interface CommandData {
   id: string
   actorId: string
   type: string
-  payload?: { items?: PartyQueueItem[]; uid?: string; endedUid?: string }
+  payload?: {
+    items?: PartyQueueItem[]
+    position?: 'end' | 'next' | 'now'
+    uid?: string
+    endedUid?: string
+  }
   playback?: PartyPlaybackState
   queue?: { order: string[] }
 }

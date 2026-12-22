@@ -25,6 +25,7 @@ export const NO_SESSION: PartySessionState = {
   connection: 'off',
   isCatchingUp: false,
   isHeld: false,
+  isAway: false,
   notices: [],
   asks: [],
   asked: [],

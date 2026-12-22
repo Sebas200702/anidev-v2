@@ -6,6 +6,7 @@ import { roomControls, roomTransport, takeOut } from '@party/session/actions'
 import { NO_SESSION, partySessionStore } from '@party/session/store'
 import { toPartyItem } from '@party/session/to-party-item'
 import { createCommand, type CommandInput } from '@player/commands/envelope'
+import type { PartyPermissionLevels } from '@party/types'
 import type { MediaItem } from '@player/types'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createItem, createMember, createRoom } from './support'
@@ -148,6 +149,78 @@ describe('room actions', () => {
     send({ type: 'next', reason: 'user' })
     await settle()
     expect(fetchMock).toHaveBeenCalledOnce()
+  })
+})
+
+describe('playing something else in a room', () => {
+  beforeEach(() => {
+    vi.stubGlobal('fetch', fetchMock)
+    fetchMock.mockReset().mockImplementation(async () => answer(200))
+  })
+  afterEach(() => {
+    vi.unstubAllGlobals()
+    partySessionStore.setState(NO_SESSION)
+  })
+  const levels = (listener: Partial<PartyPermissionLevels>) => {
+    joinAs('listener')
+    const { rolePermissions } = partySessionStore.getState()
+    partySessionStore.setState({
+      rolePermissions: {
+        ...rolePermissions,
+        listener: { ...rolePermissions.listener, ...listener },
+      },
+    })
+  }
+
+  it('replaces what is on', async () => {
+    joinAs('dj')
+    send({ type: 'playNow', item: episode })
+    await settle()
+    expect(bodies()[0]).toMatchObject({
+      type: 'enqueue',
+      payload: { position: 'now' },
+    })
+    expect(partyCommandSchema.safeParse(bodies()[0]).error).toBeUndefined()
+  })
+
+  it('jumps to it when the queue already has it', async () => {
+    joinAs('dj')
+    const { items } = partySessionStore.getState()
+    send({
+      type: 'playNow',
+      item: { ...episode, resourceId: items.b.resourceId },
+    })
+    await settle()
+    expect(bodies()).toMatchObject([
+      { type: 'setCurrent', payload: { uid: 'b' } },
+    ])
+  })
+
+  it('only needs to add when nothing is on', async () => {
+    levels({ add: 'allow', pick: 'block' })
+    partySessionStore.setState({ playback: null })
+    send({ type: 'playNow', item: episode })
+    await settle()
+    expect(bodies()[0].payload.position).toBeUndefined()
+  })
+
+  it('lines it up, and says so, when they may add but not pick', async () => {
+    levels({ add: 'allow', pick: 'block' })
+    send({ type: 'playNow', item: episode })
+    await settle()
+    expect(fetchMock.mock.calls[0][0]).toMatch(/commands$/)
+    expect(bodies()[0].payload.position).toBeUndefined()
+    const { notices, denied } = partySessionStore.getState()
+    expect(denied).toBeNull()
+    expect(notices.at(-1)?.text).toMatch(/Added to the queue/)
+  })
+
+  it('asks when picking needs a yes', async () => {
+    levels({ add: 'allow', pick: 'ask' })
+    send({ type: 'playNow', item: episode })
+    await settle()
+    expect(fetchMock.mock.calls[0][0]).toMatch(/asks$/)
+    expect(bodies()[0].payload.position).toBe('now')
   })
 })
 

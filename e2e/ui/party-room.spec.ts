@@ -119,6 +119,33 @@ test.describe('AniParty room', () => {
     await expect(box).toBeHidden()
   })
 
+  test('the host finds the way back from an episode page', async ({
+    browser,
+  }) => {
+    const host = await newPerson(browser)
+    const path = await openRoom(host, 'Wanderers')
+    const guest = await newPerson(browser)
+    await goIn(guest, path)
+
+    await host.locator(`a[href^="/anime/${SEED_ANIME_MAL_ID}"]`).first().click()
+    await expect(host).toHaveURL(/\/anime\//)
+    if (!host.url().endsWith('/episode/1')) await host.goto(EPISODE)
+    const back = bar(host).getByRole('link', {
+      name: /Back to the room Wanderers/,
+    })
+    await expect(back).toBeVisible()
+
+    // An ask made while the host is away still shows.
+    await bar(guest)
+      .getByRole('button', { name: /^Pause/ })
+      .click()
+    await expect(back).toContainText('1 waiting for you')
+    await back.click()
+    await expect(host).toHaveURL(new RegExp(`${path}$`))
+    await host.getByRole('button', { name: 'Go ahead' }).click()
+    await expect(host.getByRole('tab', { name: /People 2/ })).toBeVisible()
+  })
+
   test('the room goes on with someone else when the host leaves', async ({
     browser,
   }) => {

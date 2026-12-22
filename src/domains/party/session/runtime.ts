@@ -9,12 +9,12 @@
 import { enterRoom, leaveRoom } from '@player/services/room-session'
 import { ensureSession } from '@utils/ensure-session'
 import { readCachedShell } from '@utils/client-session/storage'
-import { roomControls, roomTransport } from './actions'
 import { callParty, type PartyAnswer } from './api'
+import { countWaiting } from './asks'
 import { syncClock } from './clock'
-import { reportEnded } from './ended'
 import { feedEvent } from './feed'
 import { forgetRoom, rememberRoom } from './memory'
+import { createPlayerRoom } from './player-room'
 import { NO_SESSION, partySessionStore } from './store'
 import { openStream } from './stream'
 import { startSyncLoop } from './sync-loop'
@@ -112,14 +112,10 @@ export const joinParty = async (
     connection: 'connecting',
   })
   rememberRoom(code)
-  enterRoom({
-    href: `/party/${code}`,
-    controls: roomControls,
-    transport: roomTransport,
-    onItemEnded: reportEnded,
-  })
+  enterRoom(createPlayerRoom(code))
   stops = [
     startSyncLoop(),
+    countWaiting(),
     every(HEARTBEAT_MS, () => callParty('POST', `/${code}/heartbeat`)),
     every(CLOCK_MS, syncClock),
   ]

@@ -3,8 +3,9 @@
  *
  * @module domains/player/components/RoomStrip/RoomStripView
  * @remarks
- * Sits on top of the floating player while someone browses with a room on.
- * The whole band is the way back to the room.
+ * Sits on top of the floating player, and over the bar of a page's own player,
+ * while someone is elsewhere with a room on. The whole band is the way back to
+ * the room, where its people, permissions and chat are.
  */
 import { Picture } from '@components/picture/Picture'
 import type { RoomPerson } from '@player/services/room-session'
@@ -15,6 +16,10 @@ export interface RoomStripViewProps {
   name: string
   href: string
   people: readonly RoomPerson[]
+  /** People waiting for this person's answer. */
+  waiting?: number
+  /** Roomier, with the way back in words. */
+  isDocked?: boolean
 }
 
 const SHOWN = 3
@@ -23,18 +28,25 @@ export function RoomStripView({
   name,
   href,
   people,
+  waiting = 0,
+  isDocked = false,
 }: Readonly<RoomStripViewProps>) {
   const rest = people.length - SHOWN
   return (
     <a
       href={href}
-      aria-label={`Back to the room ${name}`}
-      className="focus-visible:outline-focus bg-brand-700 flex h-9 items-center gap-2.5 px-2.5 text-neutral-50 focus-visible:outline-2 focus-visible:-outline-offset-2"
+      aria-label={`Back to the room ${name}${waiting > 0 ? `, ${waiting} waiting for you` : ''}`}
+      className={`focus-visible:outline-focus bg-brand-700 flex items-center gap-2.5 text-neutral-50 focus-visible:outline-2 focus-visible:-outline-offset-2 ${isDocked ? 'rounded-editorial h-11 px-3.5' : 'h-9 px-2.5'}`}
     >
       <IconTicket aria-hidden="true" className="size-4 shrink-0" />
       <span className="font-label min-w-0 flex-1 truncate text-xs font-bold">
         {name}
       </span>
+      {waiting > 0 ? (
+        <span className="font-label text-brand-900 shrink-0 rounded-full bg-neutral-50 px-2 py-0.5 text-xs font-bold">
+          {waiting} waiting{isDocked ? ' for you' : ''}
+        </span>
+      ) : null}
       <span aria-hidden="true" className="flex -space-x-1.5">
         {people.slice(0, SHOWN).map((person) => (
           <span
@@ -60,6 +72,11 @@ export function RoomStripView({
           </span>
         ) : null}
       </span>
+      {isDocked ? (
+        <span className="font-label shrink-0 text-xs font-bold underline underline-offset-4">
+          Open the room
+        </span>
+      ) : null}
     </a>
   )
 }

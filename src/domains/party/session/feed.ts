@@ -8,7 +8,7 @@ import { type RoomAction, updateRoom } from '@player/services/room-session'
 import { feedAsk } from './asks'
 import { describeEvent } from './describe'
 import type { RoomEvent } from './event-types'
-import { tell } from './notices'
+import { tell, tellMessage } from './notices'
 import { applyToPlayer } from './player-bridge'
 import { reduceEvent } from './reduce'
 import { permissionsOf, selectMe } from './selectors'
@@ -49,6 +49,12 @@ export const feedEvent = (event: RoomEvent): void => {
   // The snapshot's queue comes with a playback event only when there is one.
   if (event.type === 'queue') queueMicrotask(flushToPlayer)
   else applyToPlayer(after, before)
+  if (
+    event.type === 'chat' &&
+    event.data.action === 'message' &&
+    event.data.message.userId !== after.userId
+  )
+    tellMessage(event.data.message)
   const notice = describeEvent(before, event)
   if (notice) tell(notice.text, notice.actorId)
 }

@@ -45,7 +45,9 @@ const planQueueCommand = (
   }
   const next = applyQueueCommand(queue, command, before)
   const [first] = command.type === 'enqueue' ? command.payload.items : []
-  if (first && before === null) {
+  const isPutOn =
+    command.type === 'enqueue' && command.payload.position === 'now'
+  if (first && (before === null || isPutOn)) {
     return {
       queue: next.queue,
       playback: startItem(playback, first.uid, nowMs),

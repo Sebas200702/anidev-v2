@@ -46,7 +46,7 @@ const enqueue = (
   }
 
   const at =
-    position === 'next'
+    position === 'next' || position === 'now'
       ? indexOfCurrent(queue, currentUid) + 1
       : queue.order.length
   return {

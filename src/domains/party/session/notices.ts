@@ -3,9 +3,13 @@
  *
  * @module domains/party/session/notices
  */
+import type { PartyChatMessage } from '@party/schemas'
 import { partySessionStore } from './store'
+import type { PartyNotice } from './types'
 
 const NOTICE_MS = 4500
+/** Long enough to read a message without looking for it. */
+const MESSAGE_MS = 8000
 const MAX_NOTICES = 3
 
 /** Takes an entry off the screen after `ms`. */
@@ -21,11 +25,20 @@ export const dropLater = (
   }, ms)
 }
 
-/** Shows `text` for a moment, next to the picture of who it is about. */
-export const tell = (text: string, actorId?: string): void => {
-  const id = crypto.randomUUID()
+const show = (notice: PartyNotice, ms: number) => {
   partySessionStore.setState((state) => ({
-    notices: [...state.notices, { id, actorId, text }].slice(-MAX_NOTICES),
+    notices: [...state.notices, notice].slice(-MAX_NOTICES),
   }))
-  dropLater('notices', id, NOTICE_MS)
+  dropLater('notices', notice.id, ms)
 }
+
+/** Shows `text` for a moment, next to the picture of who it is about. */
+export const tell = (text: string, actorId?: string): void =>
+  show({ id: crypto.randomUUID(), actorId, text }, NOTICE_MS)
+
+/** Shows what someone wrote, for whoever is not looking at the chat. */
+export const tellMessage = (message: PartyChatMessage): void =>
+  show(
+    { id: message.id, actorId: message.userId, text: message.text, message },
+    MESSAGE_MS
+  )

@@ -31,7 +31,10 @@
 
   // A reload inside an AniParty goes back to it, whatever page it was on.
   if (readRememberedRoom()) {
-    void import('@party/session').then(({ joinParty }) => {
+    void Promise.all([
+      import('@party/session'),
+      import('@party/components/room-surfaces'),
+    ]).then(([{ joinParty }]) => {
       const code = readRememberedRoom()
       if (code) return joinParty(code)
     })

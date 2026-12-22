@@ -13,7 +13,9 @@ export const aboutCommand = (
   const { type } = command
   switch (type) {
     case 'enqueue': {
-      const { items } = command.payload
+      const { items, position } = command.payload
+      if (position === 'now')
+        return { type: 'setCurrent', title: items[0]?.title }
       return { type, title: items[0]?.title, count: items.length }
     }
     case 'setCurrent':

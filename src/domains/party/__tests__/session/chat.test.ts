@@ -2,10 +2,12 @@
  * @module domains/party/__tests__/session/chat.test
  */
 import type { PartyChatMessage } from '@party/schemas'
+import { feedEvent } from '@party/session/feed'
 import { reduceEvent } from '@party/session/reduce'
 import { adderOf, canSay } from '@party/session/selectors'
+import { NO_SESSION, partySessionStore } from '@party/session/store'
 import type { PartySessionState } from '@party/session/types'
-import { describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { createItem, createMember, createRoom } from './support'
 
 const createMessage = (id: string, userId = 'noa'): PartyChatMessage => ({
@@ -63,5 +65,38 @@ describe('adderOf', () => {
     const gone = { ...room, members: [createMember('me')] }
     expect(adderOf(gone, 'a')).toEqual(adder)
     expect(adderOf(createRoom(), 'a')).toBeUndefined()
+  })
+})
+
+describe('a message as a passing line', () => {
+  const said = (userId: string) => ({
+    id: `m-${userId}`,
+    userId,
+    name: userId,
+    avatar: null,
+    text: 'wait, look',
+    sentAt: 1,
+  })
+  beforeEach(() => partySessionStore.setState(createRoom()))
+  afterEach(() => partySessionStore.setState(NO_SESSION))
+
+  it('shows what others write, once', () => {
+    const event = {
+      type: 'chat' as const,
+      data: { action: 'message' as const, message: said('noa') },
+    }
+    feedEvent(event)
+    feedEvent(event)
+    expect(partySessionStore.getState().notices).toMatchObject([
+      { text: 'wait, look', message: { name: 'noa' } },
+    ])
+  })
+
+  it("does not repeat one's own", () => {
+    feedEvent({
+      type: 'chat',
+      data: { action: 'message', message: said('me') },
+    })
+    expect(partySessionStore.getState().notices).toEqual([])
   })
 })

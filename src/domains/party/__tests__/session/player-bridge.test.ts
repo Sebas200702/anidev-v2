@@ -3,6 +3,7 @@
  */
 import { feedEvent } from '@party/session/feed'
 import { roomControls, roomTransport } from '@party/session/actions'
+import { setAway } from '@party/session/player-bridge'
 import { NO_SESSION, partySessionStore } from '@party/session/store'
 import {
   type PlaybackControls,
@@ -45,6 +46,7 @@ describe('the room in the player', () => {
       controls: roomControls,
       transport: roomTransport,
       onItemEnded: vi.fn(),
+      setAway,
     })
     feedEvent({
       type: 'members',
@@ -107,5 +109,42 @@ describe('the room in the player', () => {
     expect(selectCurrentItem(state)).toBeUndefined()
     expect(state.playback.status).toBe('idle')
     expect(state.queue.order).toEqual(['a', 'b'])
+  })
+
+  it('stops only this device while a page shows something else', () => {
+    setAway(true)
+    expect(local.pause).toHaveBeenCalledOnce()
+    feedEvent({
+      type: 'command',
+      revision: 4,
+      data: {
+        id: 'x',
+        actorId: 'noa',
+        type: 'setCurrent',
+        playback: playback('a', 0),
+      },
+    })
+    expect(playerStore.getState().playback).toMatchObject({
+      uid: 'a',
+      status: 'paused',
+    })
+    feedEvent({
+      type: 'command',
+      revision: 5,
+      data: {
+        id: 'y',
+        actorId: 'noa',
+        type: 'seek',
+        playback: playback('a', 60),
+      },
+    })
+    expect(local.play).not.toHaveBeenCalled()
+  })
+
+  it("comes back at the room's second", () => {
+    setAway(true)
+    setAway(false)
+    expect(local.seek).toHaveBeenCalledOnce()
+    expect(local.play).toHaveBeenCalledOnce()
   })
 })

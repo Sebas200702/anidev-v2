@@ -15,6 +15,7 @@ export const NO_ROOM: RoomSessionState = {
   name: '',
   people: [],
   locked: [],
+  waiting: 0,
 }
 
 export const roomSessionStore = createStore<RoomSessionState>()(() => NO_ROOM)

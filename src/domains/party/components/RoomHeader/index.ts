@@ -5,4 +5,4 @@
  */
 export { RoomHeader } from './RoomHeader'
 export { RoomHeaderView, type RoomHeaderViewProps } from './RoomHeaderView'
-export { LEAVE_MODAL_ID, RULES_MODAL_ID } from './constants'
+export { LEAVE_MODAL_ID, RULES_HASH, RULES_MODAL_ID } from './constants'

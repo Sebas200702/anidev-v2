@@ -62,7 +62,7 @@ const startPlayback = (state: PartySessionState): PlaybackState => {
   const { playback } = state
   const uid = playback?.uid ?? null
   const isPlaying = playback?.status === 'playing'
-  const active = isPlaying ? 'loading' : 'paused'
+  const active = isPlaying && !state.isAway ? 'loading' : 'paused'
   return {
     uid,
     status: uid === null ? 'idle' : active,
@@ -77,7 +77,7 @@ const startPlayback = (state: PartySessionState): PlaybackState => {
 /** Moves the item already on to the room's second, status and speed. */
 const followPlayback = (state: PartySessionState) => {
   const { playback } = state
-  if (!playback || isPaged(state)) return
+  if (!playback || state.isAway || isPaged(state)) return
   const local = playerStore.getState().playback
   const target = roomPosition(playback)
   const gap = Math.abs(target - getPositionAt(local, Date.now()))
@@ -111,9 +111,21 @@ export const applyToPlayer = (
 
 /** Joins the room's playback again after this device stopped on its own. */
 export const resumeHere = (): void => {
-  const { playback } = partySessionStore.getState()
-  if (!playback) return
+  const { playback, isAway } = partySessionStore.getState()
+  if (!playback || isAway) return
   localControls.seek(roomPosition(playback))
   localControls.play()
   partySessionStore.setState({ isHeld: false })
+}
+
+/**
+ * Stops this device while the page shows something else, so two things never
+ * play at once, and joins again afterwards. The room goes on for the others.
+ */
+export const setAway = (isAway: boolean): void => {
+  const { playback, isAway: wasAway } = partySessionStore.getState()
+  if (isAway === wasAway) return
+  partySessionStore.setState({ isAway })
+  if (isAway) localControls.pause()
+  else if (playback?.status === 'playing') resumeHere()
 }

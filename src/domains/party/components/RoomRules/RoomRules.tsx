@@ -8,7 +8,9 @@ import { LevelLegend } from '@party/components/LevelPicker'
 import { PermissionTable } from '@party/components/PermissionTable'
 import { Segmented } from '@party/components/Segmented'
 import { LISTENER_PRESETS, matchPreset } from '@party/policies/presets'
+import { RULES_HASH, RULES_MODAL_ID } from '@party/components/RoomHeader'
 import { setRoleLevels, usePartySession } from '@party/session'
+import { useEffect } from 'react'
 
 const PRESETS = LISTENER_PRESETS.map(({ id, title }) => ({
   value: id,
@@ -16,6 +18,11 @@ const PRESETS = LISTENER_PRESETS.map(({ id, title }) => ({
 }))
 
 export function RoomRules() {
+  useEffect(() => {
+    if (location.hash !== RULES_HASH) return
+    history.replaceState(history.state, '', location.pathname)
+    document.querySelector<HTMLDialogElement>(`#${RULES_MODAL_ID}`)?.showModal()
+  }, [])
   const levels = usePartySession((state) => state.rolePermissions)
   const current = matchPreset(levels.listener)
   const preset = LISTENER_PRESETS.find(({ id }) => id === current)

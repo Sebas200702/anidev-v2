@@ -41,6 +41,8 @@ export interface PartyNotice {
   /** Who it is about, if anybody. */
   actorId?: string
   text: string
+  /** Set for something written in the chat. */
+  message?: PartyChatMessage
 }
 
 /** Someone asking for a thing they may not do. */
@@ -80,6 +82,8 @@ export interface PartySessionState {
   isCatchingUp: boolean
   /** The room plays but this device is stopped (blocked autoplay, headset). */
   isHeld: boolean
+  /** The page shows something else, so this device plays nothing. */
+  isAway: boolean
   notices: readonly PartyNotice[]
   asks: readonly PartyAskCard[]
   asked: readonly PartyAsked[]

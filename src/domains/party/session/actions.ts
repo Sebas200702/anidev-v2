@@ -3,77 +3,37 @@
  *
  * @module domains/party/session/actions
  * @remarks
- * Every action first checks what the person may do, with the same rules as the
- * server: an allowed one is sent, one to ask for becomes an ask, and a blocked
- * one opens the explanation instead of sending anything.
+ * The player's controls and queue commands, translated into the room's. Every
+ * one goes through `request.ts`: sent, asked for, or explained.
  */
-import type { PartyPermission } from '@party/types'
 import type { RoomControls } from '@player/services/room-session'
 import type { QueueTransport } from '@player/services/transport'
-import type { MediaItem, PlayerCommand } from '@player/types'
-import { askRoom } from './asks'
-import { type PartyCommandBody, sendCommand } from './commands'
+import type { PlayerCommand } from '@player/types'
+import { enqueue, putOn } from './enqueue'
 import { resumeHere } from './player-bridge'
-import { can, levelOf } from './selectors'
+import { act, request } from './request'
 import { partySessionStore } from './store'
-import { toPartyItem } from './to-party-item'
-
-/** Most items one command may carry. */
-const BATCH = 100
-
-/** Does it, asks for it, or explains why it is off, whichever applies. */
-const request = (
-  permissions: readonly PartyPermission[],
-  body: PartyCommandBody
-) => {
-  const state = partySessionStore.getState()
-  const denied = permissions.find((name) => levelOf(state, name) === 'block')
-  if (denied) partySessionStore.setState({ denied })
-  else if (permissions.every((name) => can(state, name))) void sendCommand(body)
-  else void askRoom(body)
-}
-
-/** Sends `body`, asks for it, or explains why this person may not. */
-export const act = (
-  permission: PartyPermission,
-  body: PartyCommandBody
-): void => {
-  request([permission], body)
-}
 
 /** Controls of the room, for the player's buttons, keys and media session. */
 export const roomControls: RoomControls = {
   play() {
-    const { isHeld } = partySessionStore.getState()
+    const { isHeld, isAway } = partySessionStore.getState()
+    if (isAway) return
     if (isHeld) resumeHere()
     else act('play', { type: 'play' })
   },
   pause: () => act('play', { type: 'pause' }),
   toggle() {
-    const { playback } = partySessionStore.getState()
+    const { playback, isHeld, isAway } = partySessionStore.getState()
+    if (isAway) return
     if (playback?.status === 'playing') {
-      if (partySessionStore.getState().isHeld) resumeHere()
+      if (isHeld) resumeHere()
       else roomControls.pause()
     } else roomControls.play()
   },
   seek: (position) =>
     act('seek', { type: 'seek', payload: { position: Math.max(0, position) } }),
   setRate: (rate) => act('rate', { type: 'rate', payload: { rate } }),
-}
-
-const enqueue = (items: readonly MediaItem[], isNext = false) => {
-  // What the player lines up by itself is one person's preference.
-  const wanted = items.filter((item) => item.origin !== 'auto')
-  const mayPlaceNext = isNext && can(partySessionStore.getState(), 'order')
-  for (let start = 0; start < wanted.length; start += BATCH) {
-    act('add', {
-      type: 'enqueue',
-      payload: {
-        items: wanted.slice(start, start + BATCH).map(toPartyItem),
-        ...(mayPlaceNext && { position: 'next' as const }),
-      },
-    })
-  }
 }
 
 /** Takes something out: always one's own, with permission anybody's. */
@@ -95,6 +55,8 @@ const send = (command: PlayerCommand): void => {
       act('skip', { type: command.type })
       break
     case 'playNow':
+      putOn(command.item)
+      break
     case 'enqueue':
       enqueue([command.item])
       break

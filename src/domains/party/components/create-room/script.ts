@@ -57,7 +57,10 @@ const openRoom = async (form: HTMLFormElement): Promise<string | null> => {
   if (!answer.data) return 'The room could not be opened. Try again.'
   const { code } = answer.data
   if (start) {
-    const { startParty } = await import('@party/session')
+    const [{ startParty }] = await Promise.all([
+      import('@party/session'),
+      import('@party/components/room-surfaces'),
+    ])
     await startParty(code, start)
   }
   await navigate(`/party/${code}`)

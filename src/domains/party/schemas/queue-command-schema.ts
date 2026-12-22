@@ -22,8 +22,11 @@ export const queueCommandSchemas = [
       payload: z
         .object({
           items: z.array(partyMediaItemSchema).min(1).max(MAX_ENQUEUE_BATCH),
-          /** `next` inserts right after the current item; default `end`. */
-          position: z.enum(['end', 'next']).optional(),
+          /**
+           * `next` inserts right after the current item, `now` also puts the
+           * first one on; default `end`.
+           */
+          position: z.enum(['end', 'next', 'now']).optional(),
         })
         .strict(),
     })

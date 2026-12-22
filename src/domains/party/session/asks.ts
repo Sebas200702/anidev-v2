@@ -4,6 +4,7 @@
  * @module domains/party/session/asks
  */
 import type { PartyCommand } from '@party/schemas'
+import { updateRoom } from '@player/services/room-session'
 import { callParty } from './api'
 import type { PartyCommandBody } from './commands'
 import type { AskData } from './event-types'
@@ -21,6 +22,12 @@ const REPEATABLE: readonly PartyCommand['type'][] = [
   'remove',
   'move',
 ]
+
+/** Tells the player how many people wait, for the pages outside the room. */
+export const countWaiting = (): (() => void) =>
+  partySessionStore.subscribe(({ asks }, previous) => {
+    if (asks !== previous.asks) updateRoom({ waiting: asks.length })
+  })
 
 /** Sends `body` to whoever may do it. */
 export const askRoom = async (body: PartyCommandBody): Promise<void> => {

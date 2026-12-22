@@ -8,6 +8,7 @@
  */
 import type { PlaybackControls } from '@player/services/coordinator'
 import type { QueueTransport } from '@player/services/transport'
+import type { ComponentType } from 'react'
 
 /** Shared actions a person may be locked out of. */
 export type RoomAction = 'play' | 'skip' | 'seek' | 'rate'
@@ -33,6 +34,15 @@ export interface PlayerRoom {
   transport: QueueTransport
   /** The current item reached its end on this device. */
   onItemEnded: (uid: string) => void
+  /**
+   * The page has a player of its own for something else: the room stops on
+   * this device only, so two players never meet.
+   */
+  setAway?: (isAway: boolean) => void
+  /** Takes the place of the queue wherever the player shows it. */
+  Panel?: ComponentType
+  /** Goes over the picture in fullscreen and outside the room's page. */
+  Overlay?: ComponentType
 }
 
 /** What the player's surfaces read about the room. */
@@ -42,4 +52,6 @@ export interface RoomSessionState {
   people: readonly RoomPerson[]
   /** Actions this person may not do; the room answers the press. */
   locked: readonly RoomAction[]
+  /** People whose ask this person can answer right now. */
+  waiting: number
 }

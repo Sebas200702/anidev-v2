@@ -25,6 +25,13 @@ export interface CommandCheckContext {
 
 type LiveContext = Omit<CommandCheckContext, 'permissions'>
 
+/** What placing something ahead of the others takes, besides adding it. */
+const PLACING = {
+  end: [],
+  next: ['order'],
+  now: ['pick'],
+} as const satisfies Record<string, readonly PartyPermission[]>
+
 /** Permissions the command always needs, whatever is in the queue. */
 export const staticPermissions = (command: PartyCommand): PartyPermission[] => {
   switch (command.type) {
@@ -41,7 +48,7 @@ export const staticPermissions = (command: PartyCommand): PartyPermission[] => {
     case 'setCurrent':
       return ['pick']
     case 'enqueue':
-      return command.payload.position === 'next' ? ['add', 'order'] : ['add']
+      return ['add', ...PLACING[command.payload.position ?? 'end']]
     case 'move':
       return ['order']
     case 'clear':

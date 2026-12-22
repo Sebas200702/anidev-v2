@@ -141,3 +141,34 @@ describe('planCommand', () => {
     ).toThrow()
   })
 })
+
+describe("planCommand, position 'now'", () => {
+  const added = {
+    items: [
+      {
+        uid: 'n',
+        kind: 'music',
+        resourceId: 'music:n',
+        title: 'n',
+        payload: {},
+      },
+    ],
+    position: 'now',
+  }
+
+  it('puts it after the current item and starts it from the beginning', () => {
+    const result = plan(queueOf('a', 'b'), playing('a'), 'enqueue', added)
+    expect(result.queue?.order).toEqual(['a', 'n', 'b'])
+    expect(result.playback).toMatchObject({
+      uid: 'n',
+      status: 'playing',
+      positionAt: { position: 0 },
+    })
+  })
+
+  it('plays even when the room was paused', () => {
+    const paused = { ...playing('a'), status: 'paused' as const }
+    const result = plan(queueOf('a'), paused, 'enqueue', added)
+    expect(result.playback?.status).toBe('playing')
+  })
+})

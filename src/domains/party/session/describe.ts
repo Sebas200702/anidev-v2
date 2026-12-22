@@ -9,6 +9,7 @@ import type { PartySessionState } from './types'
 
 const describeAdded = ({ payload }: CommandData): string | undefined => {
   const items = payload?.items ?? []
+  if (payload?.position === 'now' && items[0]) return `put on ${items[0].title}`
   if (items.length > 1) return `added ${items.length} things`
   return items[0] ? `added ${items[0].title}` : undefined
 }

@@ -3,7 +3,7 @@
  *
  * @module domains/party/session
  */
-export { act, takeOut } from './actions'
+export { takeOut } from './actions'
 export { callParty, type PartyAnswer } from './api'
 export { answerAsk } from './asks'
 export { sayInRoom, setChatOpen } from './chat'
@@ -37,6 +37,8 @@ export {
   selectHost,
   selectMe,
 } from './selectors'
+export { type RoomSurfaces, setRoomSurfaces } from './player-room'
+export { act } from './request'
 export { startParty } from './start'
 export { NO_SESSION, partySessionStore } from './store'
 export { toPartyItem, toPlayerItem } from './to-party-item'

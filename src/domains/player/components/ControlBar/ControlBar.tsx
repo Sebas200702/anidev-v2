@@ -11,6 +11,7 @@
  * becomes a strip above it. A passing notice is a chip on the frame.
  */
 import { QUIET_CLASS } from '@player/components/TicketMenu'
+import { RoomStrip } from '@player/components/RoomStrip'
 import { WatchTogether } from '@player/components/WatchTogether'
 import { IconArrowsMaximize } from '@tabler/icons-react'
 import type { ReactNode } from 'react'
@@ -57,6 +58,7 @@ export function ControlBar(props: Readonly<ControlBarProps>) {
       className="@container flex flex-col gap-2.5"
       {...(props.dataName ? { [`data-${props.dataName}`]: '' } : {})}
     >
+      <RoomStrip isDocked />
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 sm:h-14 max-sm:gap-x-1">
         {props.hero}
         <span className={`${TIME} text-neutral-200 max-sm:ml-2`}>

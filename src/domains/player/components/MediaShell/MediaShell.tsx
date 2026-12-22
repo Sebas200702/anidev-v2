@@ -34,6 +34,7 @@ import {
   StaticDockBars,
   TrailerPortals,
 } from './ShellPortals'
+import { RoomPortals } from './RoomPortals'
 import { withRoomItem } from './dock-scan'
 import { useDock } from './use-dock'
 import { useEpisodeShortcuts } from './use-episode-shortcuts'
@@ -112,6 +113,7 @@ export function MediaShell() {
         <EpisodeDockPortal {...portalProps} />
         <EpisodePortals {...portalProps} />
         <TrailerPortals {...portalProps} />
+        <RoomPortals {...portalProps} />
         {hasMounted ? (
           <KindSettings
             kind={currentKind}

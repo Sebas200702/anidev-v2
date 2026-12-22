@@ -106,3 +106,11 @@ it('checks every fixed permission of a command', () => {
   expect(check(command('play', { position: 3 }), ['play'])).toBe('seek')
   expect(check(command('pause'), ['play'])).toBeUndefined()
 })
+
+describe('replacing what plays', () => {
+  it('needs both adding and picking', () => {
+    expect(
+      staticPermissions(command('enqueue', { items: [], position: 'now' }))
+    ).toEqual(['add', 'pick'])
+  })
+})
