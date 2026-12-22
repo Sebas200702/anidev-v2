@@ -8,7 +8,7 @@
  * means the rooms could not be read.
  */
 import { SectionHeading } from '@components/section-heading'
-import { RoomCard, RoomFeature } from '@party/components/room-card'
+import { RoomCard, RoomFeature, RoomLine } from '@party/components/room-card'
 import type { PartyRoomPreview } from '@party/services/preview'
 
 interface Props {
@@ -26,10 +26,19 @@ const [newest, ...others] = rooms ?? []
   </SectionHeading>
   {
     newest ? (
-      <div class="mt-6 flex flex-col gap-5">
-        <RoomFeature room={newest} />
+      <div class="mt-4 flex flex-col gap-5 sm:mt-6">
+        <div class="max-sm:hidden">
+          <RoomFeature room={newest} />
+        </div>
+        <ul class="flex flex-col gap-2.5 sm:hidden">
+          {rooms?.map((room) => (
+            <li>
+              <RoomLine room={room} />
+            </li>
+          ))}
+        </ul>
         {others.length > 0 && (
-          <ul class="grid grid-cols-[repeat(auto-fill,minmax(min(20rem,100%),1fr))] gap-5">
+          <ul class="hidden gap-5 sm:grid sm:grid-cols-[repeat(auto-fill,minmax(min(20rem,100%),1fr))]">
             {others.map((room) => (
               <li class="flex min-w-0">
                 <RoomCard room={room} />

@@ -34,13 +34,17 @@ export function StageFeed() {
     >
       <div
         aria-live="polite"
-        className={`absolute left-3 flex max-w-[calc(100%-1.5rem)] flex-col items-start gap-2 sm:left-4.5 sm:max-w-1/2 ${isCornerTaken ? 'top-16' : 'top-3 sm:top-4.5'}`}
+        className={`absolute left-3 flex max-w-[calc(100%-1.5rem)] flex-col items-start gap-2 sm:left-4.5 sm:max-w-1/2 ${isCornerTaken ? 'top-16' : 'top-3 group-has-[[data-frame-notice]]/dock:top-16 sm:top-4.5'}`}
       >
         {notices.map(({ id, text, actorId, message }) => {
           if (!message)
             return <NoticeChip key={id} text={text} person={find(actorId)} />
           return isChatOpen && !isFullscreen ? null : (
-            <MessageChip key={id} message={message} />
+            <MessageChip
+              key={id}
+              message={message}
+              tone={find(message.userId)?.tone}
+            />
           )
         })}
       </div>

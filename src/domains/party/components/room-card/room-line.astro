@@ -1,0 +1,37 @@
+---
+/**
+ * RoomLine — an open room as one line, for phones.
+ *
+ * @module domains/party/components/room-card/room-line
+ */
+import { Icon } from '@components/icon'
+import { IconUsers } from '@components/icon/icons'
+import type { PartyRoomPreview } from '@party/services/preview'
+import RoomArt from './room-art.astro'
+
+interface Props {
+  room: PartyRoomPreview
+}
+
+const { code, name, memberCount, nowPlaying } = Astro.props.room
+---
+
+<a
+  href={`/party/${code}`}
+  class="border-border bg-surface-raised rounded-editorial focus-visible:outline-focus flex items-center gap-3 border p-2 focus-visible:outline-2"
+>
+  <span class="rounded-editorial relative h-14 w-22 shrink-0 overflow-hidden">
+    <RoomArt nowPlaying={nowPlaying} />
+  </span>
+  <span class="min-w-0 flex-1">
+    <span class="font-heading block truncate text-sm font-bold">{name}</span>
+    <span class="text-on-surface-muted block truncate text-13">
+      {nowPlaying ? [nowPlaying.title, nowPlaying.subtitle].filter(Boolean).join(', ') : 'Picking what to play'}
+    </span>
+  </span>
+  <span class="font-label text-editorial-ink flex items-center gap-1.5 pr-1 text-13">
+    <Icon icon={IconUsers} class="size-4" aria-hidden="true" />
+    {memberCount}
+    <span class="sr-only">inside</span>
+  </span>
+</a>

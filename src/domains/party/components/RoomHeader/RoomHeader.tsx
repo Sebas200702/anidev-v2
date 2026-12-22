@@ -7,13 +7,9 @@
  * arrives.
  */
 import type { PartyFace } from '@party/components/PartyAvatar'
-import type { SyncStatus } from '@party/components/SyncGauge'
 import { goToLobby } from '@party/components/leave-room'
-import {
-  type PartySessionState,
-  selectMe,
-  usePartySession,
-} from '@party/session'
+import { selectMe, usePartySession } from '@party/session'
+import { readStatus } from './read-status'
 import { RoomHeaderView } from './RoomHeaderView'
 
 export interface RoomHeaderProps {
@@ -21,13 +17,6 @@ export interface RoomHeaderProps {
   name: string
   people: readonly PartyFace[]
   total: number
-}
-
-const readStatus = (state: PartySessionState): SyncStatus | undefined => {
-  if (state.ending) return undefined
-  if (state.connection === 'reconnecting') return 'reconnecting'
-  if (state.connection !== 'live') return 'connecting'
-  return state.isCatchingUp ? 'catching' : 'synced'
 }
 
 export function RoomHeader({

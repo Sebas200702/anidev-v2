@@ -38,7 +38,10 @@ const bar = (page: Page): Locator =>
 
 /** Resolves once this person follows the room live. */
 const waitInside = (page: Page) =>
-  expect(page.getByText(/^(In sync|Catching up)$/)).toBeVisible()
+  // Phones and wide screens have their own place for it.
+  expect(
+    page.getByText(/^(In sync|Catching up)$/).filter({ visible: true })
+  ).toBeVisible()
 
 /** Plays an episode and turns the player into a room; returns its address. */
 const openRoom = async (host: Page, name: string): Promise<string> => {
@@ -144,6 +147,36 @@ test.describe('AniParty room', () => {
     await expect(host).toHaveURL(new RegExp(`${path}$`))
     await host.getByRole('button', { name: 'Go ahead' }).click()
     await expect(host.getByRole('tab', { name: /People 2/ })).toBeVisible()
+  })
+
+  test('opening another episode puts it on for everybody', async ({
+    browser,
+  }) => {
+    const host = await newPerson(browser)
+    const path = await openRoom(host, 'Movers')
+    const guest = await newPerson(browser)
+    await goIn(guest, path)
+
+    // A listener may not pick what plays: their page changes nothing.
+    await guest.goto(EPISODE.replace(/1$/, '3'))
+    await expect(
+      guest.getByRole('link', { name: /Back to the room Movers/ })
+    ).toBeVisible()
+    await expect(
+      host.getByRole('heading', { name: 'E2E Episode One' })
+    ).toBeVisible()
+    await guest.goto(path)
+
+    await host.goto(EPISODE.replace(/1$/, '2'))
+    await expect(
+      guest.getByRole('heading', { name: 'E2E Episode Two' })
+    ).toBeVisible()
+    for (const page of [host, guest]) {
+      await expect
+        .poll(async () => (await readVideo(page)).at)
+        .toBeGreaterThan(0.5)
+      await expect(page.locator('video')).toHaveCount(1)
+    }
   })
 
   test('the room goes on with someone else when the host leaves', async ({

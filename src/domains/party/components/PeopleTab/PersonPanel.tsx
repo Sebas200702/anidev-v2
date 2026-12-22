@@ -41,19 +41,21 @@ export function PersonPanel({
   const changed = changedPermissions(role, rolePermissions, overrides)
   const roleName = role === 'dj' ? 'DJ' : 'listener'
   return (
-    <div className="scrollbar-plain -mr-2 flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto pr-2">
+    <div className="scrollbar-plain flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto md:-mr-2 md:pr-2">
       <button
         type="button"
         onClick={onBack}
-        className={`${FOCUS} font-label text-on-surface-muted hover:text-on-surface flex min-h-10 w-fit items-center gap-1.5 text-xs font-bold tracking-[0.06em] uppercase`}
+        className={`${FOCUS} border-border font-label flex h-12 shrink-0 items-center gap-2 border-b text-13 font-bold tracking-[0.08em] uppercase max-md:hidden`}
       >
         <IconChevronLeft aria-hidden="true" className="size-4" />
-        Everyone
+        People
       </button>
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-3 py-1.5">
         <PartyAvatar {...member} size="md" />
         <span className="min-w-0 flex-1">
-          <span className="font-heading block truncate font-bold">{name}</span>
+          <span className="font-heading block truncate text-17 font-bold">
+            {name}
+          </span>
           <span
             className={`block text-13 ${changed.length > 0 ? 'text-editorial-ink' : 'text-on-surface-muted'}`}
           >
@@ -80,7 +82,7 @@ export function PersonPanel({
         onChange={(next) => void setMemberRole(userId, next)}
       />
       <PersonLevels member={member} changed={changed} />
-      <div className="border-border/60 flex min-h-11 items-center gap-3 border-t pt-2">
+      <div className="border-border/60 -mt-2.5 flex min-h-11 shrink-0 items-center gap-2.5 border-b">
         <IconMessage
           aria-hidden="true"
           className="text-on-surface-muted size-5 shrink-0"
@@ -100,18 +102,25 @@ export function PersonPanel({
           onChange={(isOn) => void setMemberChat(userId, isOn)}
         />
       </div>
-      <ConfirmButton
-        icon={<IconCrown aria-hidden="true" className="size-4" />}
-        label="Make host"
-        question={`Hand the room to ${name}?`}
-        onConfirm={() => void makeHost(userId)}
-      />
-      <ConfirmButton
-        icon={<IconUserX aria-hidden="true" className="size-4" />}
-        label="Remove from room"
-        question={`Remove ${name} for good?`}
-        onConfirm={() => void removeMember(userId)}
-      />
+      <p className="text-on-surface-muted text-13 max-md:hidden">
+        Pick a role, then fine-tune it. Only {name} is affected.
+      </p>
+      <div className="flex shrink-0 gap-2.5 md:flex-col">
+        <ConfirmButton
+          look="secondary"
+          icon={<IconCrown aria-hidden="true" className="size-4" />}
+          label="Make host"
+          question={`Hand the room to ${name}?`}
+          onConfirm={() => void makeHost(userId)}
+        />
+        <ConfirmButton
+          look="danger"
+          icon={<IconUserX aria-hidden="true" className="size-4" />}
+          label="Remove from room"
+          question={`Remove ${name} for good?`}
+          onConfirm={() => void removeMember(userId)}
+        />
+      </div>
     </div>
   )
 }

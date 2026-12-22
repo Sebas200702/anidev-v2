@@ -14,6 +14,14 @@ export interface ConfirmButtonProps {
   /** What it says after the first press. */
   question: string
   onConfirm: () => void
+  look?: 'secondary' | 'ghost' | 'danger'
+}
+
+const LOOKS = {
+  secondary: 'button-secondary',
+  ghost: 'button-ghost',
+  danger:
+    'button-ghost border-danger! text-danger-soft! hover:text-on-surface!',
 }
 
 export function ConfirmButton({
@@ -21,6 +29,7 @@ export function ConfirmButton({
   label,
   question,
   onConfirm,
+  look = 'ghost',
 }: Readonly<ConfirmButtonProps>) {
   const [isAsking, setIsAsking] = useState(false)
   useEffect(() => {
@@ -36,7 +45,7 @@ export function ConfirmButton({
     <button
       type="button"
       onClick={press}
-      className={`min-h-11 w-full ${isAsking ? 'button-destructive' : 'button-ghost'}`}
+      className={`min-h-11 w-full shrink-0 max-md:px-2 ${isAsking ? 'button-destructive' : LOOKS[look]}`}
     >
       {icon}
       <span aria-live="polite">{isAsking ? question : label}</span>

@@ -24,7 +24,7 @@ export interface LevelPickerProps {
 const CHECKED: Record<PartyPermissionLevel, string> = {
   allow: 'has-checked:bg-brand-700 has-checked:text-on-brand',
   ask: 'has-checked:bg-brand-300/20 has-checked:text-brand-200',
-  block: 'has-checked:bg-neutral-700 has-checked:text-neutral-50',
+  block: 'has-checked:bg-surface-overlay has-checked:text-on-surface',
 }
 
 export function LevelPicker({
@@ -46,7 +46,7 @@ export function LevelPicker({
           <label
             key={level}
             title={LEVEL_COPY[level]}
-            className={`has-focus-visible:outline-focus text-on-surface-subtle hover:text-on-surface grid h-9 w-9 cursor-pointer place-items-center transition-colors has-focus-visible:outline-2 has-focus-visible:outline-offset-1 pointer-coarse:h-11 pointer-coarse:w-11 ${CHECKED[level]}`}
+            className={`has-focus-visible:outline-focus text-on-surface-subtle hover:text-on-surface grid h-8.5 w-9 cursor-pointer place-items-center transition-colors has-focus-visible:outline-2 has-focus-visible:outline-offset-1 pointer-coarse:h-11 pointer-coarse:w-11 ${CHECKED[level]}`}
           >
             <input
               type="radio"

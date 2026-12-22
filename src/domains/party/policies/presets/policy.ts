@@ -29,7 +29,7 @@ export const LISTENER_PRESETS: readonly ListenerPreset[] = [
   {
     id: 'ask',
     title: 'Ask first',
-    hint: 'Anything goes, once someone says yes.',
+    hint: 'Anything goes, once you say yes.',
     levels: levelsOf('ask'),
   },
   {

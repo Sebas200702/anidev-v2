@@ -25,7 +25,7 @@ export function AvatarStack({
     <span aria-hidden="true" className="flex -space-x-1.5">
       {shown.map((person, index) => (
         // biome-ignore lint/suspicious/noArrayIndexKey: names repeat and the order is fixed
-        <PartyAvatar key={index} {...person} className={RING} />
+        <PartyAvatar key={index} tone={index} {...person} className={RING} />
       ))}
       {rest > 0 ? (
         <span

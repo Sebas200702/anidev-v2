@@ -1,0 +1,23 @@
+/* On a phone a room is the whole screen: its own bar replaces the site's. The
+   header stays in the page because the search dialog lives in it. */
+@media (max-width: 767px) {
+  body:has([data-party-room]):has([data-bottom-nav]) {
+    padding-bottom: 0;
+  }
+  body:has([data-party-room])
+    :is([data-bottom-nav], [data-scroll-top], [data-site-footer]) {
+    display: none;
+  }
+  body:has([data-party-room]) [data-header] {
+    position: absolute;
+    height: 0;
+    overflow: hidden;
+    visibility: hidden;
+  }
+  body:has([data-party-room]) [data-header] dialog[open] {
+    visibility: visible;
+  }
+  [data-party-room] [data-bar-meta] {
+    display: none;
+  }
+}

@@ -4,6 +4,7 @@
  * @module domains/party/components/create-room/player-start
  */
 import { MAX_ENQUEUE_BATCH } from '@party/constants'
+import { getRowLabel } from '@player/components/QueueColumn/helpers'
 import { playerStore } from '@player/stores/use-player-store/store'
 import type { MediaItem } from '@player/types'
 import { getPositionAt } from '@player/utils/playback-position'
@@ -36,6 +37,9 @@ export const showPlayerStart = (form: HTMLFormElement): void => {
   const find = (name: string) => row.querySelector<HTMLElement>(`[${name}]`)
   const title = find('data-start-title')
   if (title) title.textContent = current.title
+  const kind = find('data-start-kind')
+  if (kind)
+    kind.textContent = `${getRowLabel({ ...current, durationSeconds: undefined })} · From your player`
   const count = find('data-start-count')
   if (count)
     count.textContent =

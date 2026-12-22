@@ -190,7 +190,9 @@ state dropped and `closed` (`reason: "idle"`) announced. Activity is a heartbeat
 or an accepted command. A sweeper SHALL run in the server process (first sweep
 shortly after the first room request, then every 60 seconds) under a short
 Dragonfly lock so several instances do not sweep at once. Members are not
-evicted for missed heartbeats.
+evicted for missed heartbeats. The room's clock runs on the server: a host or
+member who loses the connection does not pause anybody, and comes back to where
+the room is.
 
 #### Scenario: A quiet room
 
@@ -310,6 +312,22 @@ not apply inside a room.
 - **WHEN** a DJ enqueues items with `position: 'next'`
 - **THEN** they are inserted right after the current item, in the given order,
   and the current item keeps playing
+
+#### Scenario: Enqueue and play now
+
+- **WHEN** a member with `add` and `pick` enqueues items with `position: 'now'`
+- **THEN** they are inserted right after the current item and the first of them
+  becomes current from 0, `playing`
+
+#### Scenario: Opening the page of something while in a room
+
+- **WHEN** a member with `add` and `pick` opens the page of an episode, song or
+  chapter the room is not on
+- **THEN** their client puts it on for the room without a press, and whoever was
+  on the page of the previous item is taken to the room
+- **AND WHEN** the member lacks one of them
+- **THEN** nothing is sent or asked, the page shows a still player and the
+  room's picture hides, so two players never show at once
 
 #### Scenario: Navigation
 

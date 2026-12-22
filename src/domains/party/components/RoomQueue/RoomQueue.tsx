@@ -6,7 +6,7 @@
  * Rows offer only what the person may do or ask for: a grip to reorder, a
  * cross to take something out (always on their own). Pressing a row picks it.
  */
-import { RULES_MODAL_ID } from '@party/components/RoomHeader'
+import { RulesButton } from '@party/components/RulesButton'
 import {
   act,
   levelOf,
@@ -15,6 +15,7 @@ import {
   takeOut,
   usePartySession,
 } from '@party/session'
+import { describeRules } from '@party/utils/describe-rules'
 import {
   QueueGroup,
   type QueueRowEditing,
@@ -65,11 +66,22 @@ export function RoomQueue() {
     }),
   })
   const isHost = me?.role === 'host'
+  const members = usePartySession((state) => state.members)
+  const djs = members
+    .filter(({ role }) => role === 'dj')
+    .map(({ name }) => name)
   const isLimited =
     levels && Object.values(levels).some((level) => level !== 'allow')
   return (
-    <div className="scrollbar-plain -mr-2 flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto pr-2 max-lg:max-h-[70dvh]">
-      {levels && isLimited ? <WhatYouCanDo levels={levels} /> : null}
+    <div className="scrollbar-plain -mr-2 flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto pr-2 md:max-lg:max-h-[70dvh]">
+      {levels && isLimited ? (
+        <WhatYouCanDo
+          levels={levels}
+          runners={members
+            .filter(({ role }) => role !== 'listener')
+            .toSorted((a, b) => (a.tone ?? 0) - (b.tone ?? 0))}
+        />
+      ) : null}
       <QueueGroup
         title="Now playing"
         rows={current ? [current] : []}
@@ -98,20 +110,19 @@ export function RoomQueue() {
         <button
           type="button"
           data-quick-search-open
-          className="button-ghost min-h-11 shrink-0"
+          className="button-ghost max-md:bg-surface! min-h-11 shrink-0 max-md:sticky max-md:bottom-3 max-md:order-last max-md:mt-auto"
         >
           <IconPlus aria-hidden="true" className="size-4" />
           Add to queue
         </button>
       )}
       {isHost ? (
-        <button
-          type="button"
-          data-modal-open={RULES_MODAL_ID}
-          className="text-editorial-ink focus-visible:outline-focus min-h-10 w-fit shrink-0 cursor-pointer text-13 underline underline-offset-4 focus-visible:outline-2"
-        >
-          Change who can do what
-        </button>
+        <p className="text-on-surface-subtle hidden shrink-0 text-13 md:block">
+          {describeRules(rolePermissions.listener.add, djs)}{' '}
+          <RulesButton className="text-editorial-ink focus-visible:outline-focus cursor-pointer underline underline-offset-4 focus-visible:outline-2">
+            Change permissions
+          </RulesButton>
+        </p>
       ) : null}
       <QueueGroup
         title={`Played · ${played.length}`}

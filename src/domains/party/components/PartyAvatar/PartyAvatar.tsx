@@ -7,12 +7,14 @@
  * `label` says what it stands for ("Added by Mika").
  */
 
-/** What is needed to draw someone. */
 import { Picture } from '@components/picture/Picture'
 
+/** What is needed to draw someone. */
 export interface PartyFace {
   name: string
   avatar?: string | null
+  /** Place in the room: everyone gets a colour of their own. */
+  tone?: number
 }
 
 export interface PartyAvatarProps extends PartyFace {
@@ -29,21 +31,23 @@ const SIZES = {
 
 const TONES = [
   'bg-brand-700 text-on-brand',
-  'bg-brand-900 text-on-brand',
+  'bg-brand-800 text-on-brand',
   'bg-neutral-50 text-neutral-950',
   'bg-brand-300 text-brand-950',
   'bg-neutral-900 text-neutral-50',
 ]
 
-const toneOf = (name: string) => {
+/** For someone who is not in the room any more. */
+const guessTone = (name: string) => {
   let sum = 0
   for (const char of name) sum = sum * 31 + (char.codePointAt(0) ?? 0)
-  return TONES[(sum >>> 0) % TONES.length]
+  return (sum >>> 0) % TONES.length
 }
 
 export function PartyAvatar({
   name,
   avatar,
+  tone,
   size = 'sm',
   label,
   className = '',
@@ -55,7 +59,7 @@ export function PartyAvatar({
   return (
     <span
       {...naming}
-      className={`font-label grid shrink-0 place-items-center overflow-hidden rounded-full font-bold uppercase ${box} ${avatar ? 'bg-surface-overlay' : toneOf(name)} ${className}`}
+      className={`font-label grid shrink-0 place-items-center overflow-hidden rounded-full font-bold uppercase ${box} ${avatar ? 'bg-surface-overlay' : TONES[(tone ?? guessTone(name)) % TONES.length]} ${className}`}
     >
       {avatar ? (
         <Picture

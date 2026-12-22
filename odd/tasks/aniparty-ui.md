@@ -31,6 +31,7 @@ Objective: put AniParty (backend shipped in `party-rooms-backend`) in the UI fol
 - [x] T5 (531ea42b, ead15479) · S9 · lobby, create, join, nav, "Watch together"
 - [x] T6 (88340ae6, 66e51f73) · S2 S3 S7 S9 S13 S14 S15 · room page, people, permissions, asks, chat
 - [x] T7 (dbc41dc8) · docs, showcase entries, browser spec, gate
+- [x] T10 (c19a3894 and the commits after it) · one player at a time, automatic change of the room, screens as in the mockups, kick from the list
 
 ## Log
 
@@ -43,3 +44,11 @@ Objective: put AniParty (backend shipped in `party-rooms-backend`) in the UI fol
 - L7 (2026-12-22) user: "que los permisos no sea de esquema permitir bloquer y preguntar, siento que es mejor y mas practico" (asked; answer: "Permitir / Preguntar / Bloquear")
 - L8 (2026-12-22) decisions: an ask carries the whole command and the server runs it on a yes, so the asker is the author of what they queued. It lasts 60 s. Skipping, going back and seeking expire when the item changes.
 - L9 (2026-12-22) decisions: "Watch together" only offers "Open a room": while a person is in a room the player already belongs to it, so there is no second button to add to it. On phones the song bar has no space for the button; the lobby offers the same through "Start with your player". `e2e/ui/party-room.spec.ts` found the room's cards under the player's click layer; they now sit above it.
+- L10 (2026-12-22) user: "ya lo probe y hay poco delay si el host pausa el otro tambien pero nal host no le aparecen loscontroles para gestionar la party no lo detecta el unico que parece en party es el que se une"; "no se parece a en nada al mockup, contrasta todo el codigo al diseño del mockup al pie de la letra"; "en ningun momento deben convivir los dos reproductores, si se da a reproducir a otra cosa se cambia el actual"
+- L11 (2026-12-22) user: "ahora al enviar un mensaje te deberia llegar una notificacion para poder leerlo sin salir de fullscreen"
+- L12 (2026-12-22) user: "falta que el host pueda expullsar de la party"
+- L13 (2026-12-22) user: "todavia esta el bug de los dos reproductores, de forma automatica sin darle a nada si alguien que tiene permisos de cambiar lo que esta sonado que se cambie enseguida el la party y de reprodusca"
+- L14 (2026-12-22) decisions: opening the page of an episode, song or chapter puts it on for the whole room when the person may add and pick alone (`position: 'now'`, or `setCurrent` if queued); anybody else keeps a still page and the room's picture hides, so two players never meet. Whoever was watching on the page of the previous item is taken to the room. The queue column of any player page shows the room's panel. Skipping is hidden when it is blocked and crossed out when it has to be asked for.
+- L15 (2026-12-22) measured: the same second of an episode is not the same frame in every source. Same picture in every language for Frieren 4; up to 1 s in Evangelion 20 and Ouran 11; 16.6 s between two Japanese servers of One Piece 1100; 21.2 s between Japanese and English in Dragon Ball Z 1; 16.2 s and 28.6 s in Naruto 1. Constant within an episode where two points were read (not in Naruto). The room shares the second, so people on those sources see different scenes.
+- L16 (2026-12-22) user: "si al el host se le cae la conexion por un segundo el video sigue corriendo no se si esta bien o deberia ser de otra forma solo es pregunta" (answer: intended, the room's clock is on the server)
+- L17 (2026-12-22) user: "la notificacion de cambio de contenido y de que se esta moviendo la fila deberia dar mas detalles como el nombre del anime el artista en la musica y el manga" → notices and asks name the anime and episode, the artist or the manga and chapter; skipping says what it lands on, moving says the new place, and an item that ends announces the next one.

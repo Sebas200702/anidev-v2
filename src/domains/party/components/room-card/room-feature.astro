@@ -6,7 +6,7 @@
  * @remarks Presentational; it is what plays when the page was made.
  */
 import { Icon } from '@components/icon'
-import { IconArrowRight } from '@components/icon/icons'
+import { IconArrowRight, IconPlayerPlayFilled } from '@components/icon/icons'
 import { AvatarStack } from '@party/components/PartyAvatar'
 import type { PartyRoomPreview } from '@party/services/preview'
 import { KIND_LABELS } from '@party/utils/describe-room'
@@ -43,6 +43,7 @@ const others = (upNext?.count ?? 1) - 1
     {
       nowPlaying && length && (
         <div class="font-label mt-1 flex items-center gap-3 text-13">
+          <Icon icon={IconPlayerPlayFilled} class="size-4" aria-hidden="true" />
           <span>{formatClock(nowPlaying.position)}</span>
           <span class="bg-brand-300/25 h-1 flex-1">
             <span class="bg-brand-400 block h-full" style={`width: ${done}%`} />

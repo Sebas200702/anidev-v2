@@ -3,7 +3,7 @@
  *
  * @module domains/party/components/leave-room/LeaveRoomView
  */
-import { IconLogout, IconX } from '@tabler/icons-react'
+import { IconDoorExit, IconX } from '@tabler/icons-react'
 
 export interface LeaveRoomViewProps {
   /** Who becomes host; nobody when the host is alone. */
@@ -32,7 +32,7 @@ export function LeaveRoomView({
         className="button-primary min-h-11"
         onClick={onLeave}
       >
-        <IconLogout aria-hidden="true" className="size-4" />
+        <IconDoorExit aria-hidden="true" className="size-4" />
         {heir ? `Leave, ${heir} hosts` : 'Leave and close it'}
       </button>
       {heir ? (

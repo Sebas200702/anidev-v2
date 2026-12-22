@@ -46,7 +46,10 @@ const chatModes = [
       </button>
     </div>
     <form data-create-room novalidate class="flex flex-col gap-6 p-5 sm:p-7">
-      <TextField id="room-name" name="name" label="Room name" icon={IconTicket} maxlength={ROOM_NAME_MAX_LENGTH} placeholder="Friday Frieren club" autocomplete="off" required />
+      <div class="relative">
+        <TextField id="room-name" name="name" label="Room name" icon={IconTicket} maxlength={ROOM_NAME_MAX_LENGTH} placeholder="Friday Frieren club" autocomplete="off" required />
+        <span aria-hidden="true" class="font-label text-on-surface-subtle absolute top-0 right-0 text-11 tracking-[0.06em] uppercase">Up to {ROOM_NAME_MAX_LENGTH}</span>
+      </div>
       <AccessOptions />
       <div data-password-field hidden>
         <TextField
@@ -65,9 +68,9 @@ const chatModes = [
       <div class="flex flex-col gap-2">
         <p class="plate-label" aria-hidden="true">Listeners can</p>
         <Segmented name="preset" label="Listeners can" options={presets} defaultValue="bring" />
-        <details class="group/fine">
+        <details class="group/fine relative">
           <summary
-            class="text-editorial-ink focus-visible:outline-focus flex min-h-11 w-fit cursor-pointer list-none items-center gap-1.5 text-sm underline underline-offset-4 focus-visible:outline-2"
+            class="text-editorial-ink focus-visible:outline-focus absolute right-0 bottom-[calc(100%+3.25rem)] flex min-h-8 w-fit cursor-pointer list-none items-center gap-1.5 text-13 underline underline-offset-4 focus-visible:outline-2"
           >
             Fine-tune permissions
             <Icon icon={IconChevronDown} class="size-4 transition-transform group-open/fine:rotate-180 motion-reduce:transition-none" aria-hidden="true" />

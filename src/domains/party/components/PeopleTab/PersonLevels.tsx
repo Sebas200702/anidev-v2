@@ -25,23 +25,23 @@ export function PersonLevels({
   return (
     <>
       <LevelLegend />
-      <ul className="divide-border/60 -mt-1 divide-y">
+      <ul className="divide-border/60 border-border/60 divide-y border-b">
         {PARTY_PERMISSIONS.map((name) => {
           const PermissionIcon = PERMISSION_ICONS[name]
           return (
-            <li key={name} className="flex min-h-11 items-center gap-3 py-1">
+            <li key={name} className="flex min-h-11 items-center gap-2.5">
               <PermissionIcon
                 aria-hidden="true"
                 className="text-on-surface-muted size-5 shrink-0"
               />
               <span className="min-w-0 flex-1 text-sm leading-tight">
                 {PERMISSION_COPY[name].title}
-                {changed.includes(name) ? (
-                  <span className="font-label text-editorial-ink block text-10 tracking-[0.08em] uppercase">
-                    Changed
-                  </span>
-                ) : null}
               </span>
+              {changed.includes(name) ? (
+                <span className="font-label text-editorial-ink text-10 tracking-[0.08em] uppercase">
+                  Changed
+                </span>
+              ) : null}
               <LevelPicker
                 name={`person-${name}`}
                 label={`${PERMISSION_COPY[name].title}, ${member.name}`}

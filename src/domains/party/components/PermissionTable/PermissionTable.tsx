@@ -16,6 +16,7 @@ import {
   PERMISSION_COPY,
   PERMISSION_GROUPS,
 } from '@party/utils/permission-copy'
+import { IconCheck } from '@tabler/icons-react'
 import { PERMISSION_ICONS } from './icons'
 
 type Role = keyof PartyRolePermissions
@@ -35,8 +36,7 @@ const ROLES: readonly { role: Role; label: string }[] = [
 ]
 /** A row on a phone: its name on top, a column per role below. */
 const STACKED = 'max-sm:grid max-sm:grid-cols-2'
-const HEAD =
-  'font-label text-on-surface-subtle pt-4 pb-2 text-11 font-normal tracking-[0.14em] uppercase'
+const HEAD = 'font-label pt-4 pb-2 text-11 tracking-[0.14em] uppercase'
 
 export function PermissionTable({
   levels,
@@ -63,15 +63,21 @@ export function PermissionTable({
           <tr className={STACKED}>
             <th
               scope="col"
-              className={`${HEAD} text-editorial-ink col-span-2 font-bold`}
+              className={`${HEAD} text-editorial-ink col-span-2 font-bold sm:w-[46%]`}
             >
               {group.title}
+            </th>
+            <th
+              scope="col"
+              className={`${HEAD} text-on-surface-subtle w-[10%] text-center font-normal max-sm:hidden`}
+            >
+              Host
             </th>
             {ROLES.map(({ role, label }) => (
               <th
                 key={role}
                 scope="col"
-                className={`${HEAD} max-sm:pt-0 sm:text-center`}
+                className={`${HEAD} text-on-surface-subtle font-normal max-sm:pt-0 sm:text-center`}
               >
                 {label}
               </th>
@@ -97,6 +103,16 @@ export function PermissionTable({
                     </span>
                   </span>
                 </th>
+                <td
+                  title="Always on for the host"
+                  className="text-editorial-ink max-sm:hidden"
+                >
+                  <IconCheck
+                    role="img"
+                    aria-label="Always on for the host"
+                    className="mx-auto size-5"
+                  />
+                </td>
                 {ROLES.map(({ role, label }) => cell(role, label, name))}
               </tr>
             )
