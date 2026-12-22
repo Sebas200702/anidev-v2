@@ -71,7 +71,7 @@ const receive = ({ ask }: Extract<AskData, { action: 'new' }>) => {
   const { id, userId, permissions, about } = ask
   const what = describeAsk(about)
   if (userId === state.userId) {
-    const mine = { id, type: about.type, what }
+    const mine = { id, type: about.type, what, permissions }
     partySessionStore.setState({ asked: [...state.asked, mine] })
     dropLater('asked', id, ASK_MS)
   } else if (permissions.every((permission) => can(state, permission))) {

@@ -5,7 +5,8 @@
  */
 import { PlayPauseGlyph } from '@player/components/music-mode-toggle/PlayPauseGlyph'
 import type { PlaybackStatus } from '@player/types'
-import { LOCKED_CLASS, lockedLabel } from './locked'
+import { IconBroadcast } from '@tabler/icons-react'
+import { lockedLabel } from './locked'
 
 const heroLabel = (status: PlaybackStatus) => {
   if (status === 'loading') return 'Loading'
@@ -39,15 +40,19 @@ export function HeroButton({
       onClick={onToggle}
       className={`focus-visible:outline-focus grid size-14 shrink-0 cursor-pointer place-items-center rounded-editorial border-2 focus-visible:outline-2 focus-visible:outline-offset-2 max-sm:size-10 ${
         isLocked
-          ? `bg-surface-raised border-border-strong border-dashed ${LOCKED_CLASS}`
+          ? 'bg-surface-raised border-border-strong text-on-surface-muted border-dashed'
           : OPEN
       }`}
     >
-      <PlayPauseGlyph
-        isPlaying={status === 'playing'}
-        isBusy={isBusy}
-        className="size-6"
-      />
+      {isLocked ? (
+        <IconBroadcast aria-hidden="true" className="size-6" />
+      ) : (
+        <PlayPauseGlyph
+          isPlaying={status === 'playing'}
+          isBusy={isBusy}
+          className="size-6"
+        />
+      )}
     </button>
   )
 }

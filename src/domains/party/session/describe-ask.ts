@@ -10,13 +10,12 @@ import { formatClock } from '@player/utils/format-time'
 export const describeAsk = ({
   type,
   title = 'something',
-  count = 1,
   position = 0,
   rate = 1,
 }: PartyAskAbout): string => {
   switch (type) {
     case 'enqueue':
-      return count > 1 ? `add ${count} things` : `add ${title}`
+      return `add ${title}`
     case 'setCurrent':
       return `put on ${title}`
     case 'remove':

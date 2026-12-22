@@ -27,6 +27,8 @@ export interface PartyMember {
   /** The host's word on them writing in the chat; `null` follows the room. */
   canChat: boolean | null
   joinedAt: string
+  /** Which of the avatar colours is theirs (see `tones.ts`). */
+  tone?: number
 }
 
 /** The event stream: not opened, opening, open, or trying again. */
@@ -45,6 +47,14 @@ export interface PartyNotice {
   message?: PartyChatMessage
 }
 
+/** Something that happened, told between the messages of the chat. */
+export interface PartyMoment {
+  id: string
+  text: string
+  /** Epoch milliseconds. */
+  sentAt: number
+}
+
 /** Someone asking for a thing they may not do. */
 export interface PartyAskCard {
   id: string
@@ -59,6 +69,7 @@ export interface PartyAsked {
   id: string
   type: PartyAskAbout['type']
   what: string
+  permissions: readonly PartyPermission[]
 }
 
 export interface PartySessionState {
@@ -89,7 +100,11 @@ export interface PartySessionState {
   asked: readonly PartyAsked[]
   /** What the person just tried and may not do. */
   denied: PartyPermission | null
+  /** The first picture of the room is complete: its queue and what is on. */
+  isReady: boolean
   /** The host left and this person took over. */
   isNewHost: boolean
+  /** What people did, for the chat to tell between messages. */
+  moments: readonly PartyMoment[]
   ending: PartyEnding | null
 }

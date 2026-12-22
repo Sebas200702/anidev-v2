@@ -8,7 +8,8 @@ import { type RoomAction, updateRoom } from '@player/services/room-session'
 import { feedAsk } from './asks'
 import { describeEvent } from './describe'
 import type { RoomEvent } from './event-types'
-import { tell, tellMessage } from './notices'
+import { keepMoment, tell, tellMessage } from './notices'
+import { followRoom } from './follow-page'
 import { applyToPlayer } from './player-bridge'
 import { reduceEvent } from './reduce'
 import { permissionsOf, selectMe } from './selectors'
@@ -28,11 +29,26 @@ const describeRoom = (state: PartySessionState) => {
       name,
       avatar,
     })),
-    // What has to be asked for stays pressable: the press is the ask.
-    locked: levels
-      ? SHARED_ACTIONS.filter((action) => levels[action] === 'block')
-      : [],
+    locked: SHARED_ACTIONS.filter(
+      (action) => levels && levels[action] !== 'allow'
+    ),
+    off: SHARED_ACTIONS.filter((action) => levels?.[action] === 'block'),
   })
+}
+
+/** Pausing and skipping would bury the conversation. */
+const isWorthKeeping = (event: RoomEvent) =>
+  event.type === 'members' ||
+  (event.type === 'command' &&
+    ['enqueue', 'setCurrent'].includes(event.data.type))
+
+/** The queue comes with a playback event right behind, or with none. */
+const SETTLE_MS = 200
+
+const markReady = (code: string | null) => {
+  const state = partySessionStore.getState()
+  if (state.code === code && !state.isReady)
+    partySessionStore.setState({ isReady: true })
 }
 
 /** Handles one event of the stream. */
@@ -47,8 +63,11 @@ export const feedEvent = (event: RoomEvent): void => {
   partySessionStore.setState(after)
   if (event.type === 'room' || event.type === 'members') describeRoom(after)
   // The snapshot's queue comes with a playback event only when there is one.
-  if (event.type === 'queue') queueMicrotask(flushToPlayer)
-  else applyToPlayer(after, before)
+  if (event.type === 'queue') {
+    queueMicrotask(flushToPlayer)
+    setTimeout(markReady, SETTLE_MS, after.code)
+  } else applyToPlayer(after, before)
+  if (event.type === 'command') followRoom(before, after)
   if (
     event.type === 'chat' &&
     event.data.action === 'message' &&
@@ -56,7 +75,9 @@ export const feedEvent = (event: RoomEvent): void => {
   )
     tellMessage(event.data.message)
   const notice = describeEvent(before, event)
-  if (notice) tell(notice.text, notice.actorId)
+  if (!notice) return
+  tell(notice.text, notice.actorId)
+  if (isWorthKeeping(event)) keepMoment(notice.text)
 }
 
 /** Shows the current room in the player, whatever it showed before. */

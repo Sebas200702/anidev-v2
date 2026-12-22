@@ -7,6 +7,7 @@ import { dispatch } from '@player/commands'
 import { playbackControls } from '@player/services/coordinator'
 import { isInRoom, roomSessionStore } from '@player/services/room-state'
 import { playerStore } from '@player/stores/use-player-store/store'
+import type { MediaItem } from '@player/types'
 import { selectCurrentItem } from '@player/stores/use-player-store/selectors'
 import { isDockHandoffPending } from '@player/utils/dock-handoff'
 import { resolveDockMode } from '@player/utils/dock-mode'
@@ -25,19 +26,19 @@ const isSameWork = (
   return malId(a) !== undefined && malId(a) === malId(b)
 }
 
+/** The page is about something that plays; a trailer is only offered. */
+const hasOwnItem = (dock: DockRefs): dock is DockRefs & { item: MediaItem } =>
+  !dock.isRoom && dock.item !== null && dock.item.kind !== 'trailer'
+
 /**
  * Whether the page has its own player for something the room is not on. That
- * page keeps its poster; pressing its play changes what the room is on.
+ * page keeps its poster and the room's picture hides: never two at once.
  */
 const isAwayFromRoom = (
   dock: DockRefs,
   current: { resourceId: string } | undefined
 ): boolean =>
-  isInRoom() &&
-  !dock.isRoom &&
-  dock.item !== null &&
-  dock.item.kind !== 'trailer' &&
-  dock.item.resourceId !== current?.resourceId
+  isInRoom() && hasOwnItem(dock) && dock.item.resourceId !== current?.resourceId
 
 const applyMiniPolicy = createMiniPolicy()
 
@@ -72,7 +73,11 @@ export const applyDockMode = (
     resolved.layerMode = 'hidden'
     resolved.dockState = 'idle'
   }
-  roomSessionStore.getState().room?.setAway?.(isAway)
+  const { room } = roomSessionStore.getState()
+  room?.setAway?.(isAway)
+  // Opening the page of something is choosing it for the room.
+  if (allowLoad && hasOwnItem(dock))
+    room?.take?.(dock.item, () => dock.element?.isConnected === true)
   const { dockState } = resolved
   const { prefs, ui, playback } = playerStore.getState()
   const { layerMode, shouldPause } = applyMiniPolicy({

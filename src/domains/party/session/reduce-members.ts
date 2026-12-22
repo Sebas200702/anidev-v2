@@ -4,6 +4,7 @@
  * @module domains/party/session/reduce-members
  */
 import type { MembersData } from './event-types'
+import { withTones } from './tones'
 import type { PartyMember, PartySessionState } from './types'
 
 const patch = (
@@ -60,7 +61,7 @@ export const reduceMembers = (
   const ending = data.action === 'left' && data.isRemoved ? 'removed' : 'left'
   return {
     ...state,
-    members: nextMembers(state.members, data),
+    members: withTones(nextMembers(state.members, data)),
     asks: goneId
       ? state.asks.filter(({ userId }) => userId !== goneId)
       : state.asks,

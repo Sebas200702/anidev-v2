@@ -34,6 +34,8 @@ const playback = (uid: string, position: number, status = 'playing') => ({
 
 describe('the room in the player', () => {
   beforeEach(async () => {
+    // A page without a player of its own.
+    vi.stubGlobal('document', { querySelector: () => null })
     vi.clearAllMocks()
     setActiveControls(local as unknown as PlaybackControls)
     partySessionStore.setState({
@@ -61,6 +63,7 @@ describe('the room in the player', () => {
     await Promise.resolve()
   })
   afterEach(() => {
+    vi.unstubAllGlobals()
     leaveRoom()
     partySessionStore.setState(NO_SESSION)
     setActiveControls(undefined)
@@ -74,8 +77,10 @@ describe('the room in the player', () => {
     expect(state.queue.order).toEqual(['a', 'b'])
   })
 
-  it('locks only what is blocked, not what can be asked for', () => {
-    expect(roomSessionStore.getState().locked).toEqual(['seek', 'rate'])
+  it('tells what has to be asked for from what is off', () => {
+    const { locked, off } = roomSessionStore.getState()
+    expect(locked).toEqual(['play', 'skip', 'seek', 'rate'])
+    expect(off).toEqual(['seek', 'rate'])
   })
 
   it('pauses and jumps with the room without loading again', () => {

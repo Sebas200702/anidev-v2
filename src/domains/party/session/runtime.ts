@@ -52,12 +52,19 @@ const finish = (ending: PartyEnding) => {
 
 const isCurrent = (code: string) => partySessionStore.getState().code === code
 
+/** Reads how the room is; ends the session when it is over for them. */
+const checkSeat = async (code: string): Promise<RoomGlance | null> => {
+  const { status, data } = await callParty<RoomGlance>('GET', `/${code}`)
+  if (!isCurrent(code)) return null
+  if (status === 404 || data?.isActive === false) finish('idle')
+  else if (data?.viewer.isRemoved) finish('removed')
+  return data
+}
+
 /** The server refused the stream: closed, removed, or just a bad moment. */
 const investigate = async (code: string) => {
-  const { status, data } = await callParty<RoomGlance>('GET', `/${code}`)
+  const data = await checkSeat(code)
   if (!isCurrent(code)) return
-  if (status === 404 || data?.isActive === false) return finish('idle')
-  if (data?.viewer.isRemoved) return finish('removed')
   if (data && data.viewer.role === null) {
     // Away for so long that the seat was given up: sit down again.
     const { isOk } = await callParty('POST', `/${code}/join`, {})
@@ -77,7 +84,11 @@ const connect = (code: string) => {
       if (ending) finish(ending)
     },
     onLive: () => partySessionStore.setState({ connection: 'live' }),
-    onDropped: () => partySessionStore.setState({ connection: 'reconnecting' }),
+    onDropped() {
+      partySessionStore.setState({ connection: 'reconnecting' })
+      // A stream cut on purpose says so now, not after a few retries.
+      void checkSeat(code)
+    },
     onRefused() {
       partySessionStore.setState({ connection: 'reconnecting' })
       void investigate(code)
@@ -133,11 +144,3 @@ export const leaveParty = (): void => {
   finish('left')
   partySessionStore.setState({ ending: null, name: '' })
 }
-
-/** Puts away the cards about oneself. */
-export const closeStageCards = (): void =>
-  partySessionStore.setState({ denied: null, isNewHost: false })
-
-/** Forgets why the last room ended. */
-export const dismissEnding = (): void =>
-  partySessionStore.setState({ ending: null })

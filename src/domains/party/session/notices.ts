@@ -42,3 +42,14 @@ export const tellMessage = (message: PartyChatMessage): void =>
     { id: message.id, actorId: message.userId, text: message.text, message },
     MESSAGE_MS
   )
+
+const MAX_MOMENTS = 50
+
+/** Leaves `text` in the chat, between the messages. */
+export const keepMoment = (text: string): void =>
+  partySessionStore.setState(({ moments }) => ({
+    moments: [
+      ...moments,
+      { id: crypto.randomUUID(), text, sentAt: Date.now() },
+    ].slice(-MAX_MOMENTS),
+  }))

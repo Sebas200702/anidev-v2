@@ -26,9 +26,8 @@ export const answerPartyAskRequestSchema = z.object({
 /** What it is about, in the pieces a sentence needs. */
 export interface PartyAskAbout {
   type: PartyCommand['type']
+  /** What it would add, move or put on, and whose it is. */
   title?: string
-  /** How many things it would add. */
-  count?: number
   position?: number
   rate?: number
 }

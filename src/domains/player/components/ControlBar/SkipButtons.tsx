@@ -4,6 +4,7 @@
  * @module domains/player/components/ControlBar/SkipButtons
  */
 import { QUIET_CLASS } from '@player/components/TicketMenu'
+import { useRoomSession } from '@player/services/room-session'
 import {
   IconPlayerSkipBackFilled,
   IconPlayerSkipForwardFilled,
@@ -31,6 +32,9 @@ export function SkipButtons({
   canNext = true,
   isLocked = false,
 }: Readonly<SkipButtonsProps>) {
+  // Nothing to press where it cannot even be asked for.
+  const isOff = useRoomSession((state) => state.off.includes('skip'))
+  if (isOff) return null
   const look = isLocked ? `${QUIET_CLASS} ${LOCKED_CLASS}` : QUIET_CLASS
   return (
     <>

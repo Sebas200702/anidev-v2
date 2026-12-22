@@ -30,7 +30,9 @@ export const NO_SESSION: PartySessionState = {
   asks: [],
   asked: [],
   denied: null,
+  isReady: false,
   isNewHost: false,
+  moments: [],
   ending: null,
 }
 

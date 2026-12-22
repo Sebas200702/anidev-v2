@@ -15,6 +15,7 @@ export const NO_ROOM: RoomSessionState = {
   name: '',
   people: [],
   locked: [],
+  off: [],
   waiting: 0,
 }
 

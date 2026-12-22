@@ -10,6 +10,7 @@ import type { PlayerRoom } from '@player/services/room-session'
 import { roomControls, roomTransport } from './actions'
 import { reportEnded } from './ended'
 import { setAway } from './player-bridge'
+import { takePage } from './take-page'
 
 /** Parts of the room the player shows outside the room's page. */
 export type RoomSurfaces = Pick<PlayerRoom, 'Panel' | 'Overlay'>
@@ -26,5 +27,6 @@ export const createPlayerRoom = (code: string): PlayerRoom => ({
   transport: roomTransport,
   onItemEnded: reportEnded,
   setAway,
+  take: takePage,
   ...surfaces,
 })

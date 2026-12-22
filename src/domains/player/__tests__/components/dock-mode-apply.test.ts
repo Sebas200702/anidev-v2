@@ -246,12 +246,16 @@ describe('applyDockMode failed item', () => {
 
 describe('applyDockMode in a room', () => {
   const setAway = vi.fn()
+  const take = vi.fn()
   const inRoom = () => {
     roomSessionStore.setState({
-      room: { setAway } as unknown as PlayerRoom,
+      room: { setAway, take } as unknown as PlayerRoom,
     })
   }
-  beforeEach(() => setAway.mockReset())
+  beforeEach(() => {
+    setAway.mockReset()
+    take.mockReset()
+  })
   afterEach(() => roomSessionStore.setState(NO_ROOM))
 
   it("never shows a second player over another item's page", () => {
@@ -263,6 +267,16 @@ describe('applyDockMode in a room', () => {
     expect(state().ui.layerMode).toBe('hidden')
     expect(dock.element.dataset.state).toBe('idle')
     expect(setAway).toHaveBeenLastCalledWith(true)
+  })
+
+  it("offers the page's item to the room on arrival, never later", () => {
+    dispatch({ type: 'playNow', item: makeItem('b') })
+    inRoom()
+    const dock = dockFor('a')
+    applyDockMode(dock, false)
+    expect(take).not.toHaveBeenCalled()
+    applyDockMode(dock, true)
+    expect(take).toHaveBeenCalledWith(dock.item, expect.any(Function))
   })
 
   it("docks once the room is on the page's item", () => {

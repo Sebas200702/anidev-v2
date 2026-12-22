@@ -86,7 +86,7 @@ describe('describeEvent', () => {
         createRoom(),
         command(6, { type: 'remove', payload: { uid: 'b' } })
       )?.text
-    ).toBe('NOA took out Title b')
+    ).toBe('NOA took out Trailer · Title b')
   })
 
   it('says nothing about my own actions or an item that simply ended', () => {

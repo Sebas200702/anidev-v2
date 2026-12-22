@@ -104,10 +104,11 @@ export const useDock = (): DockRefs => {
       apply(false)
     })
 
-    // Out of the room, the page's own item takes the player again. Later, so
-    // the person's queue is back in place first.
+    // Out of the room, the page's own item takes the player again; into it,
+    // the room may change to that item. Later, so the queue is in place first.
     const stopRoom = roomSessionStore.subscribe((state, previous) => {
-      if (previous.room && !state.room) queueMicrotask(() => apply(true))
+      if (Boolean(previous.room) !== Boolean(state.room))
+        queueMicrotask(() => apply(true))
     })
     const stopFollow = startQueueFollow()
     const stopMiniWatch = startMiniPrefsWatch((isRetuned) =>

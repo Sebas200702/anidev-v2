@@ -20,12 +20,8 @@ export {
   setRoleLevels,
 } from './manage'
 export { resumeHere } from './player-bridge'
-export {
-  closeStageCards,
-  dismissEnding,
-  joinParty,
-  leaveParty,
-} from './runtime'
+export { closeStageCards, dismissEnding } from './dismiss'
+export { joinParty, leaveParty } from './runtime'
 export {
   adderOf,
   can,
@@ -48,6 +44,7 @@ export type {
   PartyConnection,
   PartyEnding,
   PartyMember,
+  PartyMoment,
   PartyNotice,
   PartySessionState,
 } from './types'

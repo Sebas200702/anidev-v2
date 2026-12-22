@@ -5,6 +5,7 @@
  */
 import type { PartyAskAbout, PartyCommand } from '@party/schemas'
 import type { QueueState } from '@party/utils/apply-queue'
+import { nameItem, nameItems } from '@party/utils/name-item'
 
 export const aboutCommand = (
   command: PartyCommand,
@@ -15,13 +16,15 @@ export const aboutCommand = (
     case 'enqueue': {
       const { items, position } = command.payload
       if (position === 'now')
-        return { type: 'setCurrent', title: items[0]?.title }
-      return { type, title: items[0]?.title, count: items.length }
+        return { type: 'setCurrent', title: nameItems(items.slice(0, 1)) }
+      return { type, title: nameItems(items) }
     }
     case 'setCurrent':
     case 'remove':
-    case 'move':
-      return { type, title: queue.items[command.payload.uid ?? '']?.title }
+    case 'move': {
+      const item = queue.items[command.payload.uid ?? '']
+      return { type, title: item && nameItem(item) }
+    }
     case 'seek':
       return { type, position: command.payload.position }
     case 'rate':
