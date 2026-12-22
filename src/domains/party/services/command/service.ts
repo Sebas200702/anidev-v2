@@ -46,9 +46,9 @@ export const partyCommandService = {
     const room = await resolveActiveRoom(code)
     const permissions = await requirePermissions(room, actorId)
     const missing = staticPermissions(command).find(
-      (permission) => !permissions.includes(permission)
+      (permission) => permissions[permission] !== 'allow'
     )
-    if (missing) throw missingPermission(missing)
+    if (missing) throw missingPermission(missing, permissions)
 
     const dedupeId = `${actorId}:${command.id}`
     if (!(await commandDedupeStore.reserve(code, dedupeId))) {

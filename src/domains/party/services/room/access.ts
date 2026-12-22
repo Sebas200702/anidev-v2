@@ -11,7 +11,11 @@ import {
   memberRepository,
 } from '@party/repositories/member'
 import { roomRepository } from '@party/repositories/room'
-import type { PartyMemberRole, PartyPermission } from '@party/types'
+import type {
+  PartyMemberRole,
+  PartyPermission,
+  PartyPermissionLevels,
+} from '@party/types'
 import { authForbidden } from '@shared/errors/auth-errors'
 
 /** The room with its internal id; 404 when the code is unknown. */
@@ -49,19 +53,25 @@ export const requireHost = async (
   }
 }
 
-/** Everything the caller may do in the room; 403 when they are not a member. */
+/** What the caller may do in the room; 403 when they are not a member. */
 export const requirePermissions = async (
   room: Pick<Awaited<ReturnType<typeof resolveRoom>>, 'id' | 'rolePermissions'>,
   userId: string
-): Promise<PartyPermission[]> => {
+): Promise<PartyPermissionLevels> => {
   const access = await memberAdminRepository.findAccess(room.id, userId)
   if (!access) throw authForbidden({ reason: 'not_a_member' })
   return resolvePermissions(access.role, room.rolePermissions, access.overrides)
 }
 
-/** The 403 of a member whose permissions do not cover what they tried. */
-export const missingPermission = (permission: PartyPermission) =>
-  authForbidden({ reason: 'missing_permission', permission })
+/** The 403 of a member who may not do it, or has to ask for it first. */
+export const missingPermission = (
+  permission: PartyPermission,
+  levels: PartyPermissionLevels
+) =>
+  authForbidden({
+    reason: levels[permission] === 'ask' ? 'ask_first' : 'missing_permission',
+    permission,
+  })
 
 /** Strips the internal id and password hash before a room leaves the service. */
 export const toPublicRoom = ({

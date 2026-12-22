@@ -24,6 +24,7 @@ const m = vi.hoisted(() => ({
   remove: vi.fn(),
   makeHost: vi.fn(),
   ask: vi.fn(),
+  answer: vi.fn(),
   say: vi.fn(),
   close: vi.fn(),
   listMembers: vi.fn(),
@@ -40,7 +41,9 @@ vi.mock('@party/services/member', () => ({
     makeHost: m.makeHost,
   },
 }))
-vi.mock('@party/services/ask', () => ({ partyAskService: { ask: m.ask } }))
+vi.mock('@party/services/ask', () => ({
+  partyAskService: { ask: m.ask, answer: m.answer },
+}))
 vi.mock('@party/services/chat', () => ({ partyChatService: { send: m.say } }))
 vi.mock('@party/services/command', () => ({
   partyCommandService: { submit: m.submit },
@@ -58,7 +61,8 @@ const routes = {
   members: await import('@/pages/api/party-rooms/[code]/members/index'),
   member: await import('@/pages/api/party-rooms/[code]/members/[userId]'),
   host: await import('@/pages/api/party-rooms/[code]/host'),
-  ask: await import('@/pages/api/party-rooms/[code]/ask'),
+  asks: await import('@/pages/api/party-rooms/[code]/asks/index'),
+  answer: await import('@/pages/api/party-rooms/[code]/asks/[askId]'),
   chat: await import('@/pages/api/party-rooms/[code]/chat'),
   events: await import('@/pages/api/party-rooms/[code]/events'),
   commands: await import('@/pages/api/party-rooms/[code]/commands'),
@@ -120,7 +124,7 @@ describe('session guard', () => {
       {
         method: 'PATCH',
         params: { code: CODE },
-        body: { rolePermissions: { listener: [] } },
+        body: { rolePermissions: { listener: { add: 'ask' } } },
       },
     ],
     [
@@ -135,8 +139,12 @@ describe('session guard', () => {
     ],
     [
       'ask',
-      routes.ask.POST,
-      { method: 'POST', params: { code: CODE }, body: { permission: 'skip' } },
+      routes.asks.POST,
+      {
+        method: 'POST',
+        params: { code: CODE },
+        body: { id: 'c', baseRevision: 0, type: 'next' },
+      },
     ],
     [
       'chat',
@@ -294,22 +302,22 @@ describe('room routes', () => {
     const person = await call(routes.member.PATCH, {
       method: 'PATCH',
       params: { code: CODE, userId: 'target' },
-      body: { overrides: { skip: true } },
+      body: { overrides: { skip: 'allow' } },
     })
     expect(person.status).toBe(204)
     expect(m.update).toHaveBeenCalledWith('u1', CODE, 'target', {
-      overrides: { skip: true },
+      overrides: { skip: 'allow' },
     })
 
     m.updateRules.mockResolvedValue({ rolePermissions: {} })
     const room = await call(routes.room.PATCH, {
       method: 'PATCH',
       params: { code: CODE },
-      body: { rolePermissions: { listener: ['add'] } },
+      body: { rolePermissions: { listener: { add: 'ask' } } },
     })
     expect(room.status).toBe(200)
     expect(m.updateRules).toHaveBeenCalledWith('u1', CODE, {
-      rolePermissions: { listener: ['add'] },
+      rolePermissions: { listener: { add: 'ask' } },
     })
   })
 
@@ -324,16 +332,27 @@ describe('room routes', () => {
       params: { code: CODE },
       body: { userId: 'target' },
     })
-    const ask = await call(routes.ask.POST, {
+    const askId = 'b3d1f7a2-5c1e-4a7e-9a55-0d1c2b3a4f5e'
+    m.ask.mockResolvedValue({ id: askId })
+    const next = { id: 'c', baseRevision: 0, type: 'next' }
+    const ask = await call(routes.asks.POST, {
       method: 'POST',
       params: { code: CODE },
-      body: { permission: 'skip' },
+      body: next,
+    })
+    const answer = await call(routes.answer.POST, {
+      method: 'POST',
+      params: { code: CODE, askId },
+      body: { isAccepted: true },
     })
 
-    expect([removed.status, host.status, ask.status]).toEqual([204, 204, 204])
+    expect([removed, host, ask, answer].map(({ status }) => status)).toEqual([
+      204, 204, 201, 204,
+    ])
     expect(m.remove).toHaveBeenCalledWith('u1', CODE, 'target')
     expect(m.makeHost).toHaveBeenCalledWith('u1', CODE, 'target')
-    expect(m.ask).toHaveBeenCalledWith('u1', CODE, 'skip')
+    expect(m.ask).toHaveBeenCalledWith('u1', CODE, next)
+    expect(m.answer).toHaveBeenCalledWith('u1', CODE, askId, true)
   })
 })
 

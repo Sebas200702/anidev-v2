@@ -22,7 +22,7 @@ vi.mock('@party/repositories/member', () => ({
 vi.mock('@party/cache/chat-log', () => ({
   chatLogStore: { append: mocks.append },
 }))
-vi.mock('@party/cache/chat-throttle', () => ({
+vi.mock('@party/cache/burst-throttle', () => ({
   chatThrottle: { take: mocks.take },
 }))
 vi.mock('@party/services/room/broadcast', () => ({

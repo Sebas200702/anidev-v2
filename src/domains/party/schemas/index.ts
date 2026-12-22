@@ -19,15 +19,21 @@ export {
   partyRoomRequestSchema,
 } from './room-request-schema'
 export {
-  askPartyRequestSchema,
   partyMemberRequestSchema,
   transferPartyHostRequestSchema,
   updatePartyMemberRequestSchema,
   updatePartyRoomRequestSchema,
-  type PartyAsk,
   type UpdatePartyMemberBody,
   type UpdatePartyRoomBody,
 } from './member-request-schema'
+export {
+  answerPartyAskRequestSchema,
+  askPartyRequestSchema,
+  storedAskSchema,
+  type PartyAsk,
+  type PartyAskAbout,
+  type StoredAsk,
+} from './ask-schema'
 export {
   partyChatHistorySchema,
   partyChatMessageSchema,

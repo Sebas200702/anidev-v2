@@ -6,7 +6,7 @@
 import { z } from 'zod'
 import {
   chatModeSchema,
-  permissionSchema,
+  permissionLevelsSchema,
   rolePermissionsSchema,
 } from './permission-schema'
 import { codeParams, emptyObject, noBody } from './room-request-schema'
@@ -23,9 +23,7 @@ export const updatePartyMemberRequestSchema = z.object({
   query: emptyObject,
   body: z.union([
     z.object({ role: z.enum(['dj', 'listener']) }).strict(),
-    z
-      .object({ overrides: z.partialRecord(permissionSchema, z.boolean()) })
-      .strict(),
+    z.object({ overrides: permissionLevelsSchema }).strict(),
     z.object({ canChat: z.boolean() }).strict(),
   ]),
 })
@@ -56,19 +54,9 @@ export const updatePartyRoomRequestSchema = z.object({
     }),
 })
 
-/** What a member may ask for when they cannot do it themselves. */
-export const askPartyRequestSchema = z.object({
-  params: codeParams,
-  query: emptyObject,
-  body: z.object({ permission: z.enum(['play', 'skip']) }).strict(),
-})
-
 export type UpdatePartyMemberBody = z.infer<
   typeof updatePartyMemberRequestSchema
 >['body']
 export type UpdatePartyRoomBody = z.infer<
   typeof updatePartyRoomRequestSchema
 >['body']
-export type PartyAsk = z.infer<
-  typeof askPartyRequestSchema
->['body']['permission']

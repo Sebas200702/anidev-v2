@@ -3,4 +3,4 @@
  *
  * @module domains/party/policies/permissions
  */
-export { countOverrides, resolvePermissions } from './policy'
+export { changedPermissions, resolvePermissions } from './policy'

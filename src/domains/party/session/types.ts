@@ -4,7 +4,7 @@
  * @module domains/party/session/types
  */
 import type {
-  PartyAsk,
+  PartyAskAbout,
   PartyChatMessage,
   PartyPlaybackState,
   PartyQueueItem,
@@ -38,7 +38,8 @@ export type PartyEnding = 'host' | 'empty' | 'idle' | 'removed' | 'left'
 /** A passing line about something someone did. */
 export interface PartyNotice {
   id: string
-  actorId: string
+  /** Who it is about, if anybody. */
+  actorId?: string
   text: string
 }
 
@@ -46,7 +47,16 @@ export interface PartyNotice {
 export interface PartyAskCard {
   id: string
   userId: string
-  permission: PartyAsk
+  permissions: readonly PartyPermission[]
+  /** "skip ahead", as in "wants to skip ahead". */
+  what: string
+}
+
+/** Something this person asked for and nobody answered yet. */
+export interface PartyAsked {
+  id: string
+  type: PartyAskAbout['type']
+  what: string
 }
 
 export interface PartySessionState {
@@ -72,6 +82,7 @@ export interface PartySessionState {
   isHeld: boolean
   notices: readonly PartyNotice[]
   asks: readonly PartyAskCard[]
+  asked: readonly PartyAsked[]
   /** What the person just tried and may not do. */
   denied: PartyPermission | null
   /** The host left and this person took over. */

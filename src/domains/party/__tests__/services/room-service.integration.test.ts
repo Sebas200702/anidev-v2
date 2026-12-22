@@ -108,7 +108,7 @@ describe.skipIf(!enabled)('party room service (integration)', () => {
     })
     await service.join(A, code)
     await service.join(B, code)
-    await people.update(HOST, code, A, { overrides: { skip: true } })
+    await people.update(HOST, code, A, { overrides: { skip: 'allow' } })
 
     await people.makeHost(HOST, code, A)
     const after = await people.list(A, code)

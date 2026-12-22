@@ -27,6 +27,7 @@ export const NO_SESSION: PartySessionState = {
   isHeld: false,
   notices: [],
   asks: [],
+  asked: [],
   denied: null,
   isNewHost: false,
   ending: null,

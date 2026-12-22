@@ -4,6 +4,7 @@
  * @module domains/party/errors
  */
 export {
+  partyAskGone,
   partyCommandInProgress,
   partyLiveStateError,
   partyMemberNotFound,

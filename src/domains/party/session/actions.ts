@@ -4,28 +4,41 @@
  * @module domains/party/session/actions
  * @remarks
  * Every action first checks what the person may do, with the same rules as the
- * server. A refusal opens the explanation instead of sending anything.
+ * server: an allowed one is sent, one to ask for becomes an ask, and a blocked
+ * one opens the explanation instead of sending anything.
  */
 import type { PartyPermission } from '@party/types'
 import type { RoomControls } from '@player/services/room-session'
 import type { QueueTransport } from '@player/services/transport'
 import type { MediaItem, PlayerCommand } from '@player/types'
+import { askRoom } from './asks'
 import { type PartyCommandBody, sendCommand } from './commands'
 import { resumeHere } from './player-bridge'
-import { can } from './selectors'
+import { can, levelOf } from './selectors'
 import { partySessionStore } from './store'
 import { toPartyItem } from './to-party-item'
 
 /** Most items one command may carry. */
 const BATCH = 100
 
-/** Sends `body`, or explains why this person may not. */
+/** Does it, asks for it, or explains why it is off, whichever applies. */
+const request = (
+  permissions: readonly PartyPermission[],
+  body: PartyCommandBody
+) => {
+  const state = partySessionStore.getState()
+  const denied = permissions.find((name) => levelOf(state, name) === 'block')
+  if (denied) partySessionStore.setState({ denied })
+  else if (permissions.every((name) => can(state, name))) void sendCommand(body)
+  else void askRoom(body)
+}
+
+/** Sends `body`, asks for it, or explains why this person may not. */
 export const act = (
   permission: PartyPermission,
   body: PartyCommandBody
 ): void => {
-  if (can(partySessionStore.getState(), permission)) void sendCommand(body)
-  else partySessionStore.setState({ denied: permission })
+  request([permission], body)
 }
 
 /** Controls of the room, for the player's buttons, keys and media session. */
@@ -68,13 +81,11 @@ export const takeOut = (uid: string): void => {
   const state = partySessionStore.getState()
   const isOwn = state.items[uid]?.addedBy === state.userId
   const isCurrent = state.playback?.uid === uid
-  const needed: PartyPermission[] = [
+  const needed = [
     ...(isOwn ? [] : (['remove'] as const)),
     ...(isCurrent ? (['skip'] as const) : []),
   ]
-  const denied = needed.find((permission) => !can(state, permission))
-  if (denied) partySessionStore.setState({ denied })
-  else void sendCommand({ type: 'remove', payload: { uid } })
+  request(needed, { type: 'remove', payload: { uid } })
 }
 
 const send = (command: PlayerCommand): void => {

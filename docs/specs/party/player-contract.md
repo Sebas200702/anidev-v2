@@ -29,20 +29,22 @@ behavior: [`spec.md`](./spec.md). This note only says how to talk to it.
 
 | Method + path                                  | Purpose                                   |
 | ---------------------------------------------- | ----------------------------------------- |
-| `POST /api/party-rooms`                        | create `{ name, accessType?, password?, rolePermissions? }` |
+| `POST /api/party-rooms`                        | create `{ name, accessType?, password?, rolePermissions?, chatMode? }` |
 | `GET /api/party-rooms`                         | active public rooms, with previews        |
 | `GET /api/party-rooms/time`                    | `{ serverTime }` for clock offset / RTT   |
 | `GET /api/party-rooms/:code`                   | room preview + `viewer`                   |
-| `PATCH /api/party-rooms/:code`                 | `{ rolePermissions: { dj?, listener? } }`, host only |
+| `PATCH /api/party-rooms/:code`                 | `{ rolePermissions?, chatMode? }`, host only |
 | `POST /api/party-rooms/:code/join`             | `{ password? }` → `{ room, role }`        |
 | `POST /api/party-rooms/:code/leave`            | 204                                       |
 | `POST /api/party-rooms/:code/heartbeat`        | 204, **every 25 s**                       |
 | `POST /api/party-rooms/:code/close`            | 204, host only                            |
 | `GET /api/party-rooms/:code/members`           | members: name, avatar, role, `overrides`  |
-| `PATCH /api/party-rooms/:code/members/:userId` | `{ role }` or `{ overrides }`, host only  |
+| `PATCH /api/party-rooms/:code/members/:userId` | `{ role }`, `{ overrides }` or `{ canChat }`, host only  |
 | `DELETE /api/party-rooms/:code/members/:userId` | remove for good, host only               |
 | `POST /api/party-rooms/:code/host`             | `{ userId }`: hand over, host only        |
-| `POST /api/party-rooms/:code/ask`              | `{ permission: 'play' \| 'skip' }`        |
+| `POST /api/party-rooms/:code/asks`             | a command to ask for → 201 `{ id }`       |
+| `POST /api/party-rooms/:code/asks/:askId`      | `{ isAccepted }`, whoever may do it: 204  |
+| `POST /api/party-rooms/:code/chat`             | `{ text }` → 201 the message              |
 | `POST /api/party-rooms/:code/commands`         | send a command                            |
 | `GET /api/party-rooms/:code/events`            | SSE stream                                |
 
@@ -61,6 +63,10 @@ behavior: [`spec.md`](./spec.md). This note only says how to talk to it.
 | `remove`     | `{ uid }`                                                  | nothing for your own, else `remove`; `skip` if current |
 | `move`       | `{ uid, toIndex }`                                         | `order`                                                |
 | `clear`      | none (keeps the current item)                              | `remove`                                               |
+
+Every permission has a level: `allow` (send the command), `ask` (send the same body
+to `/asks`; an accepted ask runs on the server) or `block`. `/commands` answers `403`
+for anything that is not `allow`, with `reason: 'ask_first' | 'missing_permission'`.
 
 Resolve what someone may do with `resolvePermissions` (`@party/policies/permissions`),
 the same function the server uses. `position` is seconds
@@ -85,7 +91,8 @@ player doc's commands:
 
 `MediaItem` on the wire: `{ uid, kind: 'episode'|'music'|'trailer'|'manga',
 resourceId: '<kind>:<id>', title, subtitle?, artworkUrl?, durationSeconds?,
-transition?, context?, payload }`. Strict: unknown keys are rejected. `payload`
+transition?, context?, payload }`. The server adds `addedBy` (user id) and `adder`
+(`{ name, avatar }`) to every item, whatever the client sent. Strict: unknown keys are rejected. `payload`
 is an object ≤ 2 KiB. **No URLs anywhere**: a `payload` string containing
 `http(s)://` is rejected, and `artworkUrl` must be a relative path or a plain
 `https` URL with no query string or fragment. Every client resolves its own
@@ -101,12 +108,16 @@ Removing the current item moves playback to the item that takes its place.
 
 ## Events (SSE `event:` name = `type`; JSON body = the envelope)
 
-- `room` — `data = { name?, rolePermissions }`: on connect and when the host changes
-  what the roles may do.
+- `room` — `data = { name?, rolePermissions, chatMode }`: on connect and when the host
+  changes the rules.
 - `members` — `data.action`: `snapshot` (`members[]`), `joined` (`member`), `left`
-  (`newHostId?`, `isRemoved?`), `role`, `permissions` (`overrides`), `host`
+  (`newHostId?`, `isRemoved?`), `role`, `permissions` (`overrides`), `chat` (`canChat`), `host`
   (`previousHostId`).
-- `ask` — `{ userId, permission }`.
+- `ask` — `{ action: 'new', ask: { id, userId, permissions, about } }`, then
+  `{ action: 'answered', id, answeredBy, outcome: 'accepted' | 'declined' | 'late' }`.
+  Unanswered asks expire after 60 s without an event.
+- `chat` — `{ action: 'snapshot', messages }` on connect and when the host turns the chat
+  back on, then `{ action: 'message', message }`.
 - `queue` — snapshot on connect only: `data = { items: MediaItem[] }` in play
   order, `revision` = the room revision.
 - `playback` — snapshot on connect only: `data = { uid, status, positionAt, rate }`.
@@ -137,10 +148,11 @@ Removing the current item moves playback to the item that takes its place.
 | 409    | `PARTY_STALE_REVISION`      | read `currentRevision` from details, rebase, resend (new or same id)              |
 | 409    | `PARTY_COMMAND_IN_PROGRESS` | the same id is still running, or the room is busy; retry shortly                  |
 | 409    | `PARTY_QUEUE_INVALID`       | command did not fit the queue (details.reason); refresh from events, decide again |
+| 409    | `PARTY_ASK_GONE`            | answered by someone else, expired, or the room moved on                           |
 | 409    | `PARTY_ROOM_CLOSED`         | leave party mode                                                                  |
 | 403    | `AUTH_FORBIDDEN`            | role lacks the permission, or wrong room password                                 |
 | 404    | `PARTY_ROOM_NOT_FOUND`      | bad code                                                                          |
-| 429    | —                           | shared per-IP bucket: 300 / min                                                   |
+| 429    | —                           | per-IP 300 / min; asks 5 / 10 s and chat 5 / 5 s per person                                                 |
 
 ## Reconnecting
 

@@ -5,6 +5,7 @@
  */
 export { act, takeOut } from './actions'
 export { callParty, type PartyAnswer } from './api'
+export { answerAsk } from './asks'
 export { sayInRoom, setChatOpen } from './chat'
 export { useCan, usePartySession } from './hooks'
 export { resumeHere } from './player-bridge'
@@ -22,6 +23,7 @@ export { NO_SESSION, partySessionStore } from './store'
 export { toPartyItem } from './to-party-item'
 export type {
   PartyAskCard,
+  PartyAsked,
   PartyConnection,
   PartyEnding,
   PartyMember,

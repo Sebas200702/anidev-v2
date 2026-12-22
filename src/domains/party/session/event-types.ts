@@ -36,6 +36,15 @@ export type ChatData =
   | { action: 'snapshot'; messages: PartyChatMessage[] }
   | { action: 'message'; message: PartyChatMessage }
 
+export type AskData =
+  | { action: 'new'; ask: PartyAsk }
+  | {
+      action: 'answered'
+      id: string
+      answeredBy: string
+      outcome: 'accepted' | 'declined' | 'late'
+    }
+
 export interface CommandData {
   id: string
   actorId: string
@@ -60,5 +69,5 @@ export type RoomEvent =
   | { type: 'queue'; revision: number; data: { items: PartyQueueItem[] } }
   | { type: 'playback'; revision: number; data: PartyPlaybackState }
   | { type: 'command'; revision: number; data: CommandData }
-  | { type: 'ask'; data: { userId: string; permission: PartyAsk } }
+  | { type: 'ask'; data: AskData }
   | { type: 'closed'; data: { reason: 'host' | 'empty' | 'idle' } }

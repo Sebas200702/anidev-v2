@@ -9,7 +9,7 @@
  */
 import { randomUUID } from 'node:crypto'
 import { chatLogStore } from '@party/cache/chat-log'
-import { chatThrottle } from '@party/cache/chat-throttle'
+import { chatThrottle } from '@party/cache/burst-throttle'
 import { CHAT_WINDOW_SECONDS } from '@party/constants'
 import { canWrite } from '@party/policies/chat'
 import { memberRepository } from '@party/repositories/member'

@@ -5,6 +5,7 @@
  */
 export {
   checkCommand,
+  neededPermissions,
   staticPermissions,
   type CommandCheckContext,
 } from './policy'

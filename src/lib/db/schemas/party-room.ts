@@ -39,6 +39,9 @@ export type PermissionName =
   | 'seek'
   | 'rate'
 
+/** What a person may do with one permission: do it, ask for it, or neither. */
+export type PermissionLevel = 'allow' | 'ask' | 'block'
+
 /**
  * A party room (`party_room` table).
  *
@@ -75,11 +78,31 @@ export const partyRoom = pgTable(
     isActive: boolean('is_active').notNull().default(true),
     revision: integer('revision').notNull().default(0),
     rolePermissions: jsonb('role_permissions')
-      .$type<Record<'dj' | 'listener', PermissionName[]>>()
+      .$type<
+        Record<'dj' | 'listener', Record<PermissionName, PermissionLevel>>
+      >()
       .notNull()
       .default({
-        dj: ['add', 'order', 'remove', 'play', 'skip', 'pick', 'seek', 'rate'],
-        listener: ['add'],
+        dj: {
+          add: 'allow',
+          order: 'allow',
+          remove: 'allow',
+          play: 'allow',
+          skip: 'allow',
+          pick: 'allow',
+          seek: 'allow',
+          rate: 'allow',
+        },
+        listener: {
+          add: 'allow',
+          order: 'block',
+          remove: 'block',
+          play: 'ask',
+          skip: 'ask',
+          pick: 'block',
+          seek: 'block',
+          rate: 'block',
+        },
       }),
     chatMode: text('chat_mode')
       .$type<'everyone' | 'picked' | 'off'>()

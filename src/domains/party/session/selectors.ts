@@ -5,7 +5,11 @@
  */
 import { canWrite } from '@party/policies/chat'
 import { resolvePermissions } from '@party/policies/permissions'
-import type { PartyPermission } from '@party/types'
+import type {
+  PartyPermission,
+  PartyPermissionLevel,
+  PartyPermissionLevels,
+} from '@party/types'
 import type { PartyMember, PartySessionState } from './types'
 
 export const selectMe = (state: PartySessionState): PartyMember | undefined =>
@@ -18,17 +22,23 @@ export const selectHost = (state: PartySessionState): PartyMember | undefined =>
 export const permissionsOf = (
   member: Pick<PartyMember, 'role' | 'overrides'>,
   { rolePermissions }: Pick<PartySessionState, 'rolePermissions'>
-): PartyPermission[] =>
+): PartyPermissionLevels =>
   resolvePermissions(member.role, rolePermissions, member.overrides)
 
-/** Whether this person may do `permission`; nobody may before the snapshot. */
+/** What this person may do with `permission`; nothing before the snapshot. */
+export const levelOf = (
+  state: PartySessionState,
+  permission: PartyPermission
+): PartyPermissionLevel => {
+  const me = selectMe(state)
+  return me ? permissionsOf(me, state)[permission] : 'block'
+}
+
+/** Whether this person may do `permission` without asking. */
 export const can = (
   state: PartySessionState,
   permission: PartyPermission
-): boolean => {
-  const me = selectMe(state)
-  return me ? permissionsOf(me, state).includes(permission) : false
-}
+): boolean => levelOf(state, permission) === 'allow'
 
 /** Whether this person may write in the chat right now. */
 export const canSay = (state: PartySessionState): boolean => {

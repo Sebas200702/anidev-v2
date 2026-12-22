@@ -3,7 +3,12 @@
  *
  * @module domains/party/constants
  */
-import type { PartyPermission, PartyRolePermissions } from '@party/types'
+import type {
+  PartyPermission,
+  PartyPermissionLevel,
+  PartyPermissionLevels,
+  PartyRolePermissions,
+} from '@party/types'
 
 /** Length of the shareable room code. */
 export const ROOM_CODE_LENGTH = 8
@@ -76,6 +81,24 @@ export const PARTY_PERMISSIONS: readonly PartyPermission[] = [
   'rate',
 ]
 
+/** The three levels of a permission, from most to least. */
+export const PERMISSION_LEVELS: readonly PartyPermissionLevel[] = [
+  'allow',
+  'ask',
+  'block',
+]
+
+/** The same level for every permission, except the ones in `except`. */
+export const levelsOf = (
+  level: PartyPermissionLevel,
+  except: Partial<PartyPermissionLevels> = {}
+): PartyPermissionLevels => ({
+  ...(Object.fromEntries(
+    PARTY_PERMISSIONS.map((name) => [name, level])
+  ) as PartyPermissionLevels),
+  ...except,
+})
+
 /**
  * What the roles of a new room may do.
  *
@@ -83,8 +106,8 @@ export const PARTY_PERMISSIONS: readonly PartyPermission[] = [
  * Must match the default of `party_room.role_permissions`.
  */
 export const DEFAULT_ROLE_PERMISSIONS: PartyRolePermissions = {
-  dj: [...PARTY_PERMISSIONS],
-  listener: ['add'],
+  dj: levelsOf('allow'),
+  listener: levelsOf('block', { add: 'allow', play: 'ask', skip: 'ask' }),
 }
 
 /**
@@ -118,5 +141,9 @@ export const CHAT_HISTORY_LENGTH = 100
 export const CHAT_MAX_PER_WINDOW = 5
 export const CHAT_WINDOW_SECONDS = 5
 
-/** Seconds between two asks of one person in a room. */
-export const ASK_COOLDOWN_SECONDS = 10
+/** Asks one person may send within {@link ASK_WINDOW_SECONDS}. */
+export const ASK_MAX_PER_WINDOW = 5
+export const ASK_WINDOW_SECONDS = 10
+
+/** How long an ask waits for an answer. */
+export const ASK_LIFETIME_SECONDS = 60

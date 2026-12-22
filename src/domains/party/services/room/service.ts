@@ -3,9 +3,8 @@
  *
  * @module domains/party/services/room/service
  * @remarks
- * Rooms are addressed by their public `code`. Authorization failures surface as
- * `authForbidden` (403), unknown rooms as 404 and closed rooms as 409.
- * Membership events are broadcast best-effort after the change is committed.
+ * Unknown rooms are 404, closed ones 409, and whoever may not gets 403. Events are
+ * broadcast best-effort once the change is committed.
  */
 import { DEFAULT_ROLE_PERMISSIONS } from '@party/constants'
 import {
@@ -26,6 +25,7 @@ import {
 import { ensurePartySweeper } from '@party/services/sweeper'
 import { broadcast } from './broadcast'
 import { broadcastChatLog } from './chat-log'
+import { mergeRoles } from './merge-roles'
 import { assertCanJoin } from './join-guard'
 import { clearLiveState, touchLiveState } from './live-state'
 import type { CreateRoomInput, RoomRulesChange } from './types'
@@ -35,10 +35,10 @@ export const partyRoomService = {
   async create(ownerId: string, input: CreateRoomInput) {
     ensurePartySweeper()
     const { name, accessType, password, chatMode = 'everyone' } = input
-    const rolePermissions = {
-      ...DEFAULT_ROLE_PERMISSIONS,
-      ...input.rolePermissions,
-    }
+    const rolePermissions = mergeRoles(
+      DEFAULT_ROLE_PERMISSIONS,
+      input.rolePermissions
+    )
     const passwordHash = password ? await hashRoomPassword(password) : undefined
     return roomRepository.create({
       ownerId,
@@ -118,15 +118,12 @@ export const partyRoomService = {
     await broadcast(code, { type: 'closed', data: { reason: 'host' } })
   },
 
-  /**
-   * Changes what the roles may do or who may write in the chat; what was
-   * decided about single people stays.
-   */
+  /** Changes what was decided for the roles; single people keep their own. */
   async updateRules(userId: string, code: string, change: RoomRulesChange) {
     const room = await resolveActiveRoom(code)
     await requireHost(room.id, userId)
     const rules = {
-      rolePermissions: { ...room.rolePermissions, ...change.rolePermissions },
+      rolePermissions: mergeRoles(room.rolePermissions, change.rolePermissions),
       chatMode: change.chatMode ?? room.chatMode,
     }
     await memberAdminRepository.setRules(room.id, rules)
@@ -138,10 +135,9 @@ export const partyRoomService = {
   },
 
   /**
-   * Authorizes an SSE subscription (members only, active rooms) and returns the
-   * snapshot to send first. The snapshot is read lazily so the caller can
-   * subscribe to live events before reading it. `isMember` re-checks the
-   * membership, so the stream can stop once the user leaves or is removed.
+   * Lets a member subscribe. The snapshot is read lazily, so the caller can
+   * subscribe to live events first; `isMember` lets the stream stop once the
+   * person leaves or is removed.
    */
   async authorizeStream(userId: string, code: string) {
     const room = await resolveActiveRoom(code)

@@ -6,24 +6,22 @@
  */
 import { updateRoom } from '@player/services/room-session'
 import type { RoomAction } from '@player/services/room-session'
+import { feedAsk } from './asks'
 import { describeEvent } from './describe'
 import type { RoomEvent } from './event-types'
+import { tell } from './notices'
 import { applyToPlayer } from './player-bridge'
 import { reduceEvent } from './reduce'
-import { can, permissionsOf, selectMe } from './selectors'
+import { permissionsOf, selectMe } from './selectors'
 import { partySessionStore } from './store'
 import type { PartySessionState } from './types'
-
-const NOTICE_MS = 4500
-const ASK_MS = 20_000
-const MAX_NOTICES = 3
 
 const SHARED_ACTIONS: readonly RoomAction[] = ['play', 'skip', 'seek', 'rate']
 
 /** Tells the player's surfaces who is here and what is locked. */
 const describeRoom = (state: PartySessionState) => {
   const me = selectMe(state)
-  const allowed = me ? permissionsOf(me, state) : []
+  const levels = me && permissionsOf(me, state)
   updateRoom({
     name: state.name,
     people: state.members.map(({ userId, name, avatar }) => ({
@@ -31,44 +29,19 @@ const describeRoom = (state: PartySessionState) => {
       name,
       avatar,
     })),
-    locked: me
-      ? SHARED_ACTIONS.filter((action) => !allowed.includes(action))
+    // What has to be asked for stays pressable: the press is the ask.
+    locked: levels
+      ? SHARED_ACTIONS.filter((action) => levels[action] === 'block')
       : [],
   })
 }
 
-const dropLater = (key: 'notices' | 'asks', id: string, ms: number) =>
-  setTimeout(() => {
-    partySessionStore.setState((state) => ({
-      [key]: state[key].filter((entry) => entry.id !== id),
-    }))
-  }, ms)
-
-const addNotice = (notice: { actorId: string; text: string }) => {
-  const id = crypto.randomUUID()
-  partySessionStore.setState((state) => ({
-    notices: [...state.notices, { id, ...notice }].slice(-MAX_NOTICES),
-  }))
-  dropLater('notices', id, NOTICE_MS)
-}
-
-const addAsk = (event: Extract<RoomEvent, { type: 'ask' }>) => {
-  const { userId, permission } = event.data
-  const state = partySessionStore.getState()
-  if (userId === state.userId || !can(state, permission)) return
-  const id = crypto.randomUUID()
-  partySessionStore.setState({
-    asks: [
-      ...state.asks.filter((ask) => ask.userId !== userId),
-      { id, userId, permission },
-    ],
-  })
-  dropLater('asks', id, ASK_MS)
-}
-
 /** Handles one event of the stream. */
 export const feedEvent = (event: RoomEvent): void => {
-  if (event.type === 'ask') return addAsk(event)
+  if (event.type === 'ask') {
+    feedAsk(event.data)
+    return
+  }
   const before = partySessionStore.getState()
   const after = reduceEvent(before, event)
   if (after === before) return
@@ -78,7 +51,7 @@ export const feedEvent = (event: RoomEvent): void => {
   if (event.type === 'queue') queueMicrotask(flushToPlayer)
   else applyToPlayer(after, before)
   const notice = describeEvent(before, event)
-  if (notice) addNotice(notice)
+  if (notice) tell(notice.text, notice.actorId)
 }
 
 /** Shows the current room in the player, whatever it showed before. */

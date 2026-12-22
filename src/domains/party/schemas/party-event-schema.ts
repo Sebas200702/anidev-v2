@@ -12,7 +12,8 @@
  *   connect).
  * - `chat`: a message, or the recent ones (snapshot on connect while the chat is
  *   on, and when the host turns it back on).
- * - `ask`: a member asks for something they may not do themselves.
+ * - `ask`: a member asks for something they may not do themselves, or someone
+ *   answered.
  * - `closed`: the room ended; the stream closes after it.
  *
  * `data` is opaque to the server and must never carry media URLs (a chat message

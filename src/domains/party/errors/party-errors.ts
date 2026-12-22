@@ -85,6 +85,13 @@ export const partyQueueInvalid = (reason: string) =>
     { reason }
   )
 
+/** Builds the 409 error for an ask that expired, was answered, or no longer fits. */
+export const partyAskGone = (code: string, askId: string) =>
+  new DomainError(ErrorCodes.PARTY_ASK_GONE, 'Ask is no longer waiting', {
+    code,
+    askId,
+  })
+
 /** Builds the retryable 409 error for a room whose command lock stayed taken. */
 export const partyRoomBusy = (code: string) =>
   new DomainError(

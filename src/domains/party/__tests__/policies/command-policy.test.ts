@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { levelsOf } from '@party/constants'
 import { checkCommand, staticPermissions } from '@party/policies/command'
 import type { PartyCommand } from '@party/schemas'
 import type { PartyPermission } from '@party/types'
@@ -32,7 +33,10 @@ const check = (
 ) =>
   checkCommand(cmd, {
     actorId: 'me',
-    permissions,
+    permissions: levelsOf(
+      'ask',
+      Object.fromEntries(permissions.map((name) => [name, 'allow']))
+    ),
     queue,
     playback,
     nowMs: NOW,

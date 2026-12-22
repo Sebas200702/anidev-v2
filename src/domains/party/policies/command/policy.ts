@@ -10,18 +10,20 @@
  */
 import { ENDED_MIN_PROGRESS } from '@party/constants'
 import type { PartyCommand, PartyPlaybackState } from '@party/schemas'
-import type { PartyPermission } from '@party/types'
+import type { PartyPermission, PartyPermissionLevels } from '@party/types'
 import type { QueueState } from '@party/utils/apply-queue'
 import { derivePosition } from '@party/utils/playback-position'
 
 /** What {@link checkCommand} decides with. */
 export interface CommandCheckContext {
   actorId: string
-  permissions: readonly PartyPermission[]
+  permissions: PartyPermissionLevels
   queue: QueueState
   playback: PartyPlaybackState | undefined
   nowMs: number
 }
+
+type LiveContext = Omit<CommandCheckContext, 'permissions'>
 
 /** Permissions the command always needs, whatever is in the queue. */
 export const staticPermissions = (command: PartyCommand): PartyPermission[] => {
@@ -54,7 +56,7 @@ export const staticPermissions = (command: PartyCommand): PartyPermission[] => {
 }
 
 /** Whether the room itself is about at the end of what is playing. */
-const hasEnded = ({ queue, playback, nowMs }: CommandCheckContext) => {
+const hasEnded = ({ queue, playback, nowMs }: LiveContext) => {
   const duration = playback?.uid
     ? queue.items[playback.uid]?.durationSeconds
     : undefined
@@ -64,7 +66,7 @@ const hasEnded = ({ queue, playback, nowMs }: CommandCheckContext) => {
 
 const livePermissions = (
   command: PartyCommand,
-  context: CommandCheckContext
+  context: LiveContext
 ): PartyPermission[] => {
   if (command.type === 'next' && command.payload) {
     return hasEnded(context) ? [] : ['skip']
@@ -79,11 +81,20 @@ const livePermissions = (
   ]
 }
 
-/** The first permission the actor lacks for `command`, if any. */
+/** Every permission `command` needs, given what is in the queue. */
+export const neededPermissions = (
+  command: PartyCommand,
+  context: LiveContext
+): PartyPermission[] => [
+  ...staticPermissions(command),
+  ...livePermissions(command, context),
+]
+
+/** The first permission the actor may not use by themselves, if any. */
 export const checkCommand = (
   command: PartyCommand,
   context: CommandCheckContext
 ): PartyPermission | undefined =>
-  [...staticPermissions(command), ...livePermissions(command, context)].find(
-    (permission) => !context.permissions.includes(permission)
+  neededPermissions(command, context).find(
+    (permission) => context.permissions[permission] !== 'allow'
   )

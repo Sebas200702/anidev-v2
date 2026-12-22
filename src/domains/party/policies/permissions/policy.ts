@@ -3,49 +3,41 @@
  *
  * @module domains/party/policies/permissions/policy
  * @remarks
- * Pure and shared with the client, so the interface locks exactly what the
- * server would refuse. The host has every permission; anyone else has their
- * role's, with their own changes on top.
+ * Pure and shared with the client, so the interface shows exactly what the
+ * server would answer. The host may do everything; anyone else has their
+ * role's levels, with their own changes on top.
  */
-import { PARTY_PERMISSIONS } from '@party/constants'
+import { PARTY_PERMISSIONS, levelsOf } from '@party/constants'
 import type {
   PartyMemberRole,
   PartyPermission,
+  PartyPermissionLevels,
   PartyPermissionOverrides,
   PartyRolePermissions,
 } from '@party/types'
 
-/** Permissions of `role` in a room, before one person's changes. */
-const fromRole = (
-  role: PartyMemberRole,
-  room: PartyRolePermissions
-): ReadonlySet<PartyPermission> =>
-  new Set(role === 'host' ? PARTY_PERMISSIONS : room[role])
-
-/** Everything the person may do, in the order the interface lists it. */
+/** The level of every permission; one the room does not mention is blocked. */
 export const resolvePermissions = (
   role: PartyMemberRole,
   room: PartyRolePermissions,
   overrides: PartyPermissionOverrides = {}
-): PartyPermission[] => {
-  if (role === 'host') return [...PARTY_PERMISSIONS]
-  const granted = fromRole(role, room)
-  return PARTY_PERMISSIONS.filter(
-    (permission) => overrides[permission] ?? granted.has(permission)
-  )
+): PartyPermissionLevels => {
+  if (role === 'host') return levelsOf('allow')
+  const levels = levelsOf('block')
+  for (const name of PARTY_PERMISSIONS)
+    levels[name] = overrides[name] ?? room[role][name] ?? 'block'
+  return levels
 }
 
-/** How many of the person's permissions differ from their role's. */
-export const countOverrides = (
+/** The person's permissions whose level differs from their role's. */
+export const changedPermissions = (
   role: PartyMemberRole,
   room: PartyRolePermissions,
   overrides: PartyPermissionOverrides
-): number => {
-  if (role === 'host') return 0
-  const granted = fromRole(role, room)
+): PartyPermission[] => {
+  if (role === 'host') return []
   return PARTY_PERMISSIONS.filter(
-    (permission) =>
-      overrides[permission] !== undefined &&
-      overrides[permission] !== granted.has(permission)
-  ).length
+    (name) =>
+      overrides[name] !== undefined && overrides[name] !== room[role][name]
+  )
 }

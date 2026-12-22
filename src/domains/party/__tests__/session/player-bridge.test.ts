@@ -72,13 +72,8 @@ describe('the room in the player', () => {
     expect(state.queue.order).toEqual(['a', 'b'])
   })
 
-  it('tells the bars what this person may not do', () => {
-    expect(roomSessionStore.getState().locked).toEqual([
-      'play',
-      'skip',
-      'seek',
-      'rate',
-    ])
+  it('locks only what is blocked, not what can be asked for', () => {
+    expect(roomSessionStore.getState().locked).toEqual(['seek', 'rate'])
   })
 
   it('pauses and jumps with the room without loading again', () => {

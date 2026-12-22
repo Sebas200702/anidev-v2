@@ -23,7 +23,7 @@ import {
 import { checkCommand } from '@party/policies/command'
 import type { PartyCommand, PartyEvent } from '@party/schemas'
 import { missingPermission } from '@party/services/room/access'
-import type { PartyPermission } from '@party/types'
+import type { PartyPermissionLevels } from '@party/types'
 import { planCommand } from '@party/utils/plan-command'
 import { broadcast } from '@party/services/room/broadcast'
 
@@ -57,7 +57,7 @@ export interface CommandActor {
   roomId: number
   code: string
   actorId: string
-  permissions: readonly PartyPermission[]
+  permissions: PartyPermissionLevels
 }
 
 /** Applies the command to the room and returns the new revision. */
@@ -77,7 +77,7 @@ export const applyCommand = async (
   ])
   const live = { queue, playback, nowMs: Date.now() }
   const missing = checkCommand(command, { ...live, actorId, permissions })
-  if (missing) throw missingPermission(missing)
+  if (missing) throw missingPermission(missing, permissions)
   const plan = planCommand(live, command)
 
   const revision = await roomRevisionRepository.advance(roomId, baseRevision)

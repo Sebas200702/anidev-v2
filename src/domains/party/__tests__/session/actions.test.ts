@@ -82,12 +82,21 @@ describe('room actions', () => {
     expect(bodies()[1].payload.position).toBe('next')
   })
 
-  it('explains a locked action instead of sending it', async () => {
+  it('explains a blocked action instead of sending it', async () => {
+    joinAs('listener')
+    roomControls.seek(4)
+    await settle()
+    expect(fetchMock).not.toHaveBeenCalled()
+    expect(partySessionStore.getState().denied).toBe('seek')
+  })
+
+  it('asks for what needs a yes', async () => {
     joinAs('listener')
     roomControls.pause()
     await settle()
-    expect(fetchMock).not.toHaveBeenCalled()
-    expect(partySessionStore.getState().denied).toBe('play')
+    expect(fetchMock.mock.calls[0][0]).toBe('/api/party-rooms/ABCDEFGH/asks')
+    expect(partyCommandSchema.safeParse(bodies()[0]).error).toBeUndefined()
+    expect(partySessionStore.getState().denied).toBeNull()
   })
 
   it('a listener may take back only what they added', async () => {

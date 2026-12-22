@@ -19,7 +19,11 @@ import {
   uniqueIndex,
 } from 'drizzle-orm/pg-core'
 import { user } from '@db/schemas/auth-schema'
-import { type PermissionName, partyRoom } from '@db/schemas/party-room'
+import {
+  type PermissionLevel,
+  type PermissionName,
+  partyRoom,
+} from '@db/schemas/party-room'
 
 /**
  * A user's membership in a room (`party_member` table).
@@ -48,7 +52,7 @@ export const partyMember = pgTable(
       .notNull()
       .default('listener'),
     permissionOverrides: jsonb('permission_overrides')
-      .$type<Partial<Record<PermissionName, boolean>>>()
+      .$type<Partial<Record<PermissionName, PermissionLevel>>>()
       .notNull()
       .default({}),
     canChat: boolean('can_chat'),

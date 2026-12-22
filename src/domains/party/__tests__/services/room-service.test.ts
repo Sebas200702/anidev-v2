@@ -150,11 +150,11 @@ describe('create', () => {
     await partyRoomService.create('host', {
       name: 'R',
       accessType: 'public',
-      rolePermissions: { listener: [] },
+      rolePermissions: { listener: { add: 'ask' } },
     })
     expect(mocks.room.create.mock.calls[0][0].rolePermissions).toEqual({
       dj: DEFAULT_ROLE_PERMISSIONS.dj,
-      listener: [],
+      listener: { ...DEFAULT_ROLE_PERMISSIONS.listener, add: 'ask' },
     })
   })
 })
@@ -371,12 +371,12 @@ describe('updateRules', () => {
     mocks.member.findRole.mockResolvedValue('host')
 
     await partyRoomService.updateRules('host', CODE, {
-      rolePermissions: { listener: ['add', 'skip'] },
+      rolePermissions: { listener: { skip: 'allow' } },
     })
 
     const rolePermissions = {
       dj: DEFAULT_ROLE_PERMISSIONS.dj,
-      listener: ['add', 'skip'],
+      listener: { ...DEFAULT_ROLE_PERMISSIONS.listener, skip: 'allow' },
     }
     expect(mocks.admin.setRules).toHaveBeenCalledWith(7, {
       rolePermissions,

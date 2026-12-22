@@ -14,7 +14,6 @@ const mocks = vi.hoisted(() => ({
     remove: vi.fn(),
   },
   broadcast: vi.fn(),
-  take: vi.fn(),
 }))
 vi.mock('@party/repositories/room', () => ({ roomRepository: mocks.room }))
 vi.mock('@party/repositories/member', () => ({
@@ -24,11 +23,7 @@ vi.mock('@party/repositories/member', () => ({
 vi.mock('@party/services/room/broadcast', () => ({
   broadcast: mocks.broadcast,
 }))
-vi.mock('@party/cache/ask-throttle', () => ({
-  askThrottle: { take: mocks.take },
-}))
 
-import { partyAskService } from '@party/services/ask'
 import { partyMemberService } from '@party/services/member'
 
 const CODE = 'ABCD2345'
@@ -47,7 +42,6 @@ beforeEach(() => {
   roles({ host: 'host', dj: 'dj', noa: 'listener' })
   mocks.member.setRole.mockResolvedValue(true)
   for (const fn of Object.values(mocks.admin)) fn.mockResolvedValue(true)
-  mocks.take.mockResolvedValue(true)
 })
 
 const announced = () => mocks.broadcast.mock.calls.map((call) => call[1].data)
@@ -60,7 +54,7 @@ describe('changes by the host', () => {
   })
 
   it('sets one person’s permissions', async () => {
-    const overrides = { skip: true }
+    const overrides = { skip: 'allow' } as const
     await partyMemberService.update('host', CODE, 'noa', { overrides })
     expect(mocks.admin.setOverrides).toHaveBeenCalledWith(7, 'noa', overrides)
     expect(announced()).toEqual([
@@ -120,25 +114,5 @@ describe('list', () => {
     await expect(partyMemberService.list('ghost', CODE)).rejects.toMatchObject({
       code: 'AUTH_FORBIDDEN',
     })
-  })
-})
-
-describe('ask', () => {
-  it('tells the room, once per cooldown', async () => {
-    await partyAskService.ask('noa', CODE, 'skip')
-    expect(mocks.broadcast).toHaveBeenCalledWith(CODE, {
-      type: 'ask',
-      data: { userId: 'noa', permission: 'skip' },
-    })
-
-    mocks.take.mockResolvedValue(false)
-    await expect(partyAskService.ask('noa', CODE, 'skip')).rejects.toThrow()
-    expect(mocks.broadcast).toHaveBeenCalledTimes(1)
-  })
-
-  it('is for members only', async () => {
-    await expect(
-      partyAskService.ask('ghost', CODE, 'play')
-    ).rejects.toMatchObject({ code: 'AUTH_FORBIDDEN' })
   })
 })

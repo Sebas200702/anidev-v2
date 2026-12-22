@@ -84,8 +84,8 @@ and previous), `pick` (choose what plays), `seek` and `rate`.
 
 - The host SHALL have all of them, always.
 - A DJ and a listener SHALL have what the room gives their role
-  (`rolePermissions`). A new room gives DJs everything and listeners `add`,
-  unless it was created with other `rolePermissions`.
+  (`rolePermissions`). A new room allows DJs everything; listeners add, ask for
+  `play` and `skip`, and the rest is blocked, unless it was created with other `rolePermissions`.
 - The host MAY change single permissions of one person (`overrides`), which win
   over the role in both directions. Changing the room's roles SHALL keep them;
   changing the person's role SHALL drop them.
@@ -126,9 +126,43 @@ permission SHALL get `403`.
 
 ### Requirement: Asking
 
-`POST /:code/ask` with `{ permission: 'play' | 'skip' }` SHALL announce an `ask`
-event to the room (`204`). Nothing is stored: whoever holds the permission answers
-by doing it. One person may ask every 10 seconds (`429` otherwise).
+Every permission SHALL have one of three levels: `allow`, `ask` or `block`.
+`POST /:code/asks` SHALL take a command, as `/commands` does, whose permissions are all
+`allow` or `ask` for the caller (`403` otherwise), keep it for 60 seconds, announce an
+`ask` event and answer `201 { id }`. One person may ask 5 times every 10 seconds
+(`429`). `POST /:code/asks/:askId` with `{ isAccepted }` SHALL be open to members who have
+every permission of the ask at `allow`; only the first answer counts.
+
+#### Scenario: Saying yes
+
+- **GIVEN** a listener who asked to queue a song
+- **WHEN** a DJ accepts
+- **THEN** the song is queued on the room's current revision, added by the listener
+
+#### Scenario: Too late
+
+- **GIVEN** a listener who asked to skip an item
+- **WHEN** somebody accepts after the room moved to another item
+- **THEN** the response is `409 PARTY_ASK_GONE` and nothing is skipped
+
+#### Scenario: Blocked in between
+
+- **WHEN** an ask is accepted after the host blocked that permission for the asker
+- **THEN** the response is `403` and nothing happens
+
+### Requirement: Chat
+
+Members SHALL read and write in the room with `POST /:code/chat` (`{ text }`, 1 to 500
+characters, `201`). The host SHALL choose `chatMode`: `everyone`, `picked` (the host
+and the people with `canChat: true`) or `off`; `canChat: false` silences one person in
+any mode, and the host may always write unless the chat is off. The last 100 messages are
+sent on connect and disappear with the room. 5 messages every 5 seconds per person (`429`).
+
+#### Scenario: Not picked
+
+- **GIVEN** a room whose `chatMode` is `picked`
+- **WHEN** a member the host did not pick writes
+- **THEN** the response is `403`, and they keep reading everything
 
 ### Requirement: Membership lifecycle
 
@@ -318,4 +352,4 @@ not apply inside a room.
 
 ## Out of scope
 
-Chat, reactions and polls (separate change).
+Reactions and polls.

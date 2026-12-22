@@ -45,7 +45,7 @@ vi.mock('@party/cache/playback-state', () => ({
 vi.mock('@party/cache/queue-state', () => ({ queueStateStore: mocks.queue }))
 vi.mock('@party/cache/room-lock', () => ({ withRoomLock: mocks.lock }))
 
-import { PARTY_PERMISSIONS } from '@party/constants'
+import { levelsOf } from '@party/constants'
 import type { PartyCommand } from '@party/schemas'
 import { partyCommandService } from '@party/services/command'
 import { authForbidden } from '@shared/errors/auth-errors'
@@ -87,7 +87,7 @@ beforeEach(() => {
     else for (const fn of Object.values(group)) fn.mockReset()
   }
   mocks.access.resolveActiveRoom.mockResolvedValue({ id: 7, code: CODE })
-  mocks.access.requirePermissions.mockResolvedValue([...PARTY_PERMISSIONS])
+  mocks.access.requirePermissions.mockResolvedValue(levelsOf('allow'))
   mocks.access.missingPermission.mockImplementation((permission: string) =>
     authForbidden({ permission })
   )
@@ -212,7 +212,9 @@ describe('submit: queue commands', () => {
 
 describe('submit: permissions', () => {
   it('refuses a command whose permission the actor does not have', async () => {
-    mocks.access.requirePermissions.mockResolvedValue(['add'])
+    mocks.access.requirePermissions.mockResolvedValue(
+      levelsOf('ask', { add: 'allow' })
+    )
 
     await partyCommandService.submit('u1', CODE, enqueue)
     await expect(
@@ -225,7 +227,7 @@ describe('submit: permissions', () => {
   })
 
   it('checks a removal against who added the item', async () => {
-    mocks.access.requirePermissions.mockResolvedValue([])
+    mocks.access.requirePermissions.mockResolvedValue(levelsOf('block'))
     mocks.queue.get.mockResolvedValue({
       items: {
         a: song('a'),

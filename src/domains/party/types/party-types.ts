@@ -29,14 +29,28 @@ export type PartyPermission =
   | 'seek'
   | 'rate'
 
+/** Whether a person does something, has to ask for it first, or may not. */
+export type PartyPermissionLevel = 'allow' | 'ask' | 'block'
+
+/** Every permission with its level. */
+export type PartyPermissionLevels = Record<
+  PartyPermission,
+  PartyPermissionLevel
+>
+
 /** What each role may do in one room; the host is not listed (everything). */
 export type PartyRolePermissions = Record<
   Exclude<PartyMemberRole, 'host'>,
-  PartyPermission[]
+  PartyPermissionLevels
 >
+
+/** Changes to some permissions of some roles. */
+export type PartyRolePermissionsChange = {
+  [Role in keyof PartyRolePermissions]?: Partial<PartyPermissionLevels>
+}
 
 /** Who may write in a room's chat: anyone, the host and who they pick, or nobody. */
 export type PartyChatMode = 'everyone' | 'picked' | 'off'
 
 /** One person's changes on top of their role. */
-export type PartyPermissionOverrides = Partial<Record<PartyPermission, boolean>>
+export type PartyPermissionOverrides = Partial<PartyPermissionLevels>

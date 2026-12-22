@@ -8,6 +8,9 @@ export type {
   PartyChatMode,
   PartyMemberRole,
   PartyPermission,
+  PartyPermissionLevel,
+  PartyPermissionLevels,
   PartyPermissionOverrides,
   PartyRolePermissions,
+  PartyRolePermissionsChange,
 } from './party-types'

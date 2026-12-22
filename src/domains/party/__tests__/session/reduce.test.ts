@@ -68,7 +68,7 @@ describe('reduceEvent', () => {
 
   it('a new role drops the changes made for that person', () => {
     const room = createRoom({
-      members: [createMember('me', { overrides: { skip: true } })],
+      members: [createMember('me', { overrides: { skip: 'allow' } })],
     })
     expect(can(room, 'skip')).toBe(true)
     const next = reduceEvent(room, {

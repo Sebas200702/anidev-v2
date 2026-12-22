@@ -1,38 +1,55 @@
+import {
+  DEFAULT_ROLE_PERMISSIONS,
+  PARTY_PERMISSIONS,
+  levelsOf,
+} from '@party/constants'
+import {
+  changedPermissions,
+  resolvePermissions,
+} from '@party/policies/permissions'
 import { describe, expect, it } from 'vitest'
-import { DEFAULT_ROLE_PERMISSIONS, PARTY_PERMISSIONS } from '@party/constants'
-import { countOverrides, resolvePermissions } from '@party/policies/permissions'
 
 const room = DEFAULT_ROLE_PERMISSIONS
 
 describe('resolvePermissions', () => {
-  it('gives the host everything, whatever the room or the overrides say', () => {
-    const none = { dj: [], listener: [] }
-    expect(resolvePermissions('host', none, { play: false })).toEqual(
-      PARTY_PERMISSIONS
+  it('gives the host everything, whatever the room or the changes say', () => {
+    const none = { dj: levelsOf('block'), listener: levelsOf('block') }
+    expect(resolvePermissions('host', none, { play: 'block' })).toEqual(
+      levelsOf('allow')
     )
   })
 
-  it('starts a DJ with everything and a listener with adding only', () => {
-    expect(resolvePermissions('dj', room)).toEqual(PARTY_PERMISSIONS)
-    expect(resolvePermissions('listener', room)).toEqual(['add'])
+  it('starts a DJ with everything and a listener adding and asking', () => {
+    expect(resolvePermissions('dj', room)).toEqual(levelsOf('allow'))
+    expect(resolvePermissions('listener', room)).toEqual(
+      levelsOf('block', { add: 'allow', play: 'ask', skip: 'ask' })
+    )
   })
 
   it('applies one person’s changes on top of the role, both ways', () => {
-    expect(
-      resolvePermissions('listener', room, { add: false, skip: true })
-    ).toEqual(['skip'])
+    const levels = resolvePermissions('listener', room, {
+      add: 'ask',
+      skip: 'allow',
+    })
+    expect(levels).toMatchObject({ add: 'ask', skip: 'allow', play: 'ask' })
   })
 
-  it('ignores a stored name that is not a permission', () => {
-    const odd = { dj: [], listener: ['add', 'fly'] } as never
-    expect(resolvePermissions('listener', odd)).toEqual(['add'])
+  it('blocks what the stored room does not mention and drops the unknown', () => {
+    const odd = { dj: {}, listener: { add: 'allow', fly: 'allow' } } as never
+    const levels = resolvePermissions('listener', odd)
+    expect(levels).toEqual(levelsOf('block', { add: 'allow' }))
+    expect(Object.keys(levels)).toEqual([...PARTY_PERMISSIONS])
   })
 })
 
-describe('countOverrides', () => {
-  it('counts only what differs from the role', () => {
-    expect(countOverrides('listener', room, { add: true, skip: true })).toBe(1)
-    expect(countOverrides('listener', room, {})).toBe(0)
-    expect(countOverrides('host', room, { add: false })).toBe(0)
+describe('changedPermissions', () => {
+  it('names only what differs from the role', () => {
+    const changes = { add: 'allow', skip: 'allow', rate: 'ask' } as const
+    expect(changedPermissions('listener', room, changes)).toEqual([
+      'skip',
+      'rate',
+    ])
+    expect(changedPermissions('listener', room, {})).toEqual([])
+    expect(changedPermissions('host', room, { add: 'block' })).toEqual([])
   })
 })

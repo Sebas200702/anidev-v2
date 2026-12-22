@@ -6,7 +6,7 @@
 import type {
   PartyAccessType,
   PartyChatMode,
-  PartyRolePermissions,
+  PartyRolePermissionsChange,
 } from '@party/types'
 
 export interface CreateRoomInput {
@@ -14,13 +14,13 @@ export interface CreateRoomInput {
   accessType: PartyAccessType
   password?: string
   /** Roles left out start as in any new room. */
-  rolePermissions?: Partial<PartyRolePermissions>
+  rolePermissions?: PartyRolePermissionsChange
   /** `everyone` when left out. */
   chatMode?: PartyChatMode
 }
 
 /** What the host changes for everybody; what is left out stays. */
 export interface RoomRulesChange {
-  rolePermissions?: Partial<PartyRolePermissions>
+  rolePermissions?: PartyRolePermissionsChange
   chatMode?: PartyChatMode
 }

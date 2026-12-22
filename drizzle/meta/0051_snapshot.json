@@ -1,5 +1,5 @@
 {
-  "id": "ffbae0c4-4791-41f0-87c2-91894c81a445",
+  "id": "d440a898-600f-4994-8d80-635c9cf09e6e",
   "prevId": "2c331666-9cc6-49fc-a6d6-c91d8669281e",
   "version": "7",
   "dialect": "postgresql",
@@ -5918,6 +5918,12 @@
           "notNull": true,
           "default": "'{}'::jsonb"
         },
+        "can_chat": {
+          "name": "can_chat",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false
+        },
         "joined_at": {
           "name": "joined_at",
           "type": "timestamp with time zone",
@@ -6190,7 +6196,14 @@
           "type": "jsonb",
           "primaryKey": false,
           "notNull": true,
-          "default": "'{\"dj\":[\"add\",\"order\",\"remove\",\"play\",\"skip\",\"pick\",\"seek\",\"rate\"],\"listener\":[\"add\"]}'::jsonb"
+          "default": "'{\"dj\":{\"add\":\"allow\",\"order\":\"allow\",\"remove\":\"allow\",\"play\":\"allow\",\"skip\":\"allow\",\"pick\":\"allow\",\"seek\":\"allow\",\"rate\":\"allow\"},\"listener\":{\"add\":\"allow\",\"order\":\"block\",\"remove\":\"block\",\"play\":\"ask\",\"skip\":\"ask\",\"pick\":\"block\",\"seek\":\"block\",\"rate\":\"block\"}}'::jsonb"
+        },
+        "chat_mode": {
+          "name": "chat_mode",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'everyone'"
         },
         "last_activity_at": {
           "name": "last_activity_at",
@@ -6320,6 +6333,10 @@
         "party_room_password_consistency_check": {
           "name": "party_room_password_consistency_check",
           "value": "(\"party_room\".\"access_type\" = 'password') = (\"party_room\".\"password_hash\" IS NOT NULL)"
+        },
+        "party_room_chat_mode_check": {
+          "name": "party_room_chat_mode_check",
+          "value": "\"party_room\".\"chat_mode\" IN ('everyone', 'picked', 'off')"
         },
         "party_room_revision_check": {
           "name": "party_room_revision_check",

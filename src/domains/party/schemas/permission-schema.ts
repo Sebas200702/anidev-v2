@@ -1,5 +1,5 @@
 /**
- * Permission names, per-role lists and the chat's mode as clients send them.
+ * Permission names, per-role levels and the chat's mode as clients send them.
  *
  * @module domains/party/schemas/permission-schema
  */
@@ -14,16 +14,14 @@ export const permissionSchema = z.enum(
 /** Who may write in the chat. */
 export const chatModeSchema = z.enum(['everyone', 'picked', 'off'])
 
-/** Repeats are dropped and the order is always the same. */
-const permissionList = z
-  .array(permissionSchema)
-  .max(PARTY_PERMISSIONS.length)
-  .transform((names) =>
-    PARTY_PERMISSIONS.filter((name) => names.includes(name))
-  )
+/** Some permissions with their level. */
+export const permissionLevelsSchema = z.partialRecord(
+  permissionSchema,
+  z.enum(['allow', 'ask', 'block'])
+)
 
-/** The roles to change; a role left out keeps what it had. */
+/** The roles to change; a role or permission left out keeps what it had. */
 export const rolePermissionsSchema = z
-  .object({ dj: permissionList, listener: permissionList })
+  .object({ dj: permissionLevelsSchema, listener: permissionLevelsSchema })
   .partial()
   .strict()

@@ -104,9 +104,9 @@ describe('updatePartyMemberRequestSchema', () => {
   })
 
   it('takes known permissions, on or off, and one change at a time', () => {
-    expect(parse({ overrides: { skip: true, add: false } })).toBe(true)
+    expect(parse({ overrides: { skip: 'allow', add: 'ask' } })).toBe(true)
     expect(parse({ overrides: {} })).toBe(true)
-    expect(parse({ overrides: { fly: true } })).toBe(false)
+    expect(parse({ overrides: { fly: 'allow' } })).toBe(false)
     expect(parse({ role: 'dj', overrides: {} })).toBe(false)
     expect(parse({})).toBe(false)
   })
@@ -120,15 +120,15 @@ describe('updatePartyRoomRequestSchema', () => {
       body: { rolePermissions },
     })
 
-  it('sorts and de-duplicates each list, and allows one role alone', () => {
-    const result = parse({ listener: ['skip', 'add', 'skip'] })
-    expect(result.success && result.data.body.rolePermissions).toEqual({
-      listener: ['add', 'skip'],
-    })
+  it('takes some permissions of one role alone', () => {
+    const change = { listener: { skip: 'ask', add: 'block' } }
+    const result = parse(change)
+    expect(result.success && result.data.body.rolePermissions).toEqual(change)
   })
 
-  it('rejects the host and unknown permissions', () => {
-    expect(parse({ host: [] }).success).toBe(false)
-    expect(parse({ dj: ['closeRoom'] }).success).toBe(false)
+  it('rejects the host, unknown permissions and unknown levels', () => {
+    expect(parse({ host: {} }).success).toBe(false)
+    expect(parse({ dj: { closeRoom: 'allow' } }).success).toBe(false)
+    expect(parse({ dj: { add: true } }).success).toBe(false)
   })
 })
