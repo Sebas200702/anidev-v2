@@ -1,12 +1,12 @@
 /**
  * Contract between the player and whoever drives it as a shared room.
  *
- * @module domains/player/services/room-session/types
+ * @module domains/player/services/room-state/types
  * @remarks
  * The player knows nothing about parties: a room hands over its controls and
  * its queue transport, and the player routes every surface through them.
  */
-import type { PlaybackControls } from '@player/services/coordinator/controls'
+import type { PlaybackControls } from '@player/services/coordinator'
 import type { QueueTransport } from '@player/services/transport'
 
 /** Shared actions a person may be locked out of. */

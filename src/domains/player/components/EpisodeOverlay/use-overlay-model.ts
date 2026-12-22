@@ -18,7 +18,7 @@ import {
   episodeControls,
   useEpisodeSession,
 } from '@player/engines/episode/session'
-import { isInRoom } from '@player/services/room-session/store'
+import { isInRoom } from '@player/services/room-state'
 import { playbackControls } from '@player/services/coordinator'
 import {
   usePlaybackDuration,

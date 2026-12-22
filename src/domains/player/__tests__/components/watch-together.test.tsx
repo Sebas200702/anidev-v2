@@ -5,7 +5,7 @@
  * @module domains/player/__tests__/components/watch-together
  */
 import { WatchTogether } from '@player/components/WatchTogether'
-import { NO_ROOM, roomSessionStore } from '@player/services/room-session/store'
+import { NO_ROOM, roomSessionStore } from '@player/services/room-state'
 import type { PlayerRoom } from '@player/services/room-session'
 import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'

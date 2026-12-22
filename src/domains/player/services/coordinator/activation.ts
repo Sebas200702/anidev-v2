@@ -4,7 +4,7 @@
  *
  * @module domains/player/services/coordinator/activation
  */
-import { isInRoom } from '@player/services/room-session/store'
+import { isInRoom } from '@player/services/room-state'
 import { getPositionAt } from '@player/utils/playback-position'
 import type { CoordinatorContext } from './context'
 import type { Incoming } from './crossfade'

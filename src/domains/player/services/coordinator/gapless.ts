@@ -15,7 +15,7 @@ import {
   getGaplessDelayMs,
   shouldPrepareGapless,
 } from '@player/utils/gapless'
-import { isInRoom } from '@player/services/room-session/store'
+import { isInRoom } from '@player/services/room-state'
 import type { MediaEngine, MediaItem } from '@player/types'
 import { canAdvanceByItself } from './auto-advance'
 import type { CoordinatorContext } from './context'

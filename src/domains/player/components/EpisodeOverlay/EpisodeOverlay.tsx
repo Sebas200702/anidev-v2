@@ -12,7 +12,7 @@
 import type { EpisodeDockLinks } from '@player/components/EpisodeDockBar'
 import { toggleFullscreen } from '@player/components/MediaShell/browser'
 import { useIsTouch } from '@player/components/TouchControls'
-import { isInRoom } from '@player/services/room-session/store'
+import { isInRoom } from '@player/services/room-state'
 import { playbackControls } from '@player/services/coordinator'
 import { usePlaybackStatus } from '@player/stores/use-player-store'
 import { QueueEndNotice } from '@player/components/QueueEndNotice'

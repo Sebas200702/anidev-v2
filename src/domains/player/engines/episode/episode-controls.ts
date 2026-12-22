@@ -3,13 +3,12 @@
  *
  * @module domains/player/engines/episode/episode-controls
  */
-import { roomSessionStore } from '@player/services/room-session/store'
+import { roomSessionStore } from '@player/services/room-state'
 import type { playerStore } from '@player/stores/use-player-store/store'
 import type { EngineEvent } from '@player/types'
-import { applyQuality } from './after-load'
 import type { EpisodeContext } from './context'
 import { finishOpen } from './finish-open'
-import type { QualityChoice } from './quality'
+import { createQualityPick } from './quality-pick'
 import { writeTitlePref } from './title-pref'
 import { serversOf, subtitlesOf } from './selection'
 import {
@@ -104,28 +103,7 @@ export const createEpisodeControls = (
           },
         })
       },
-      selectQuality(choice: QualityChoice) {
-        const { quality } = store.getState().prefs.video
-        const next =
-          choice === 'auto'
-            ? { mode: 'auto' as const, height: quality.height }
-            : { mode: 'fixed' as const, height: choice.height }
-        const setQuality = (value: typeof quality) =>
-          store.setState((state) => ({
-            prefs: {
-              ...state.prefs,
-              video: { ...state.prefs.video, quality: value },
-            },
-          }))
-        setQuality(next)
-        const { switchTo } = applyQuality(ctx, choice)
-        if (switchTo === undefined) return
-        void switchSource({
-          label: choice === 'auto' ? 'auto quality' : `${choice.height}p`,
-          apply: () => ctx.failover.select(switchTo),
-          undo: () => setQuality(quality),
-        })
-      },
+      selectQuality: createQualityPick(ctx, store, switchSource),
       selectSubtitle(language) {
         ctx.isSubtitleOff = language === null
         rememberLanguage(ctx)

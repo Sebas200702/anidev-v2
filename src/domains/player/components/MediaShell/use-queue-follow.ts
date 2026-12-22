@@ -11,7 +11,7 @@
  * advances. Items without a page (trailers), other works and pages without a
  * dock never navigate.
  */
-import { isInRoom } from '@player/services/room-session/store'
+import { isInRoom } from '@player/services/room-state'
 import { playerStore } from '@player/stores/use-player-store/store'
 import { getCurrentUid } from '@player/services/queue'
 import { parseDockItem } from '@player/utils/dock-item'

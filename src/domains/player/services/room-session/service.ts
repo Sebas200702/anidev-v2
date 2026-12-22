@@ -13,8 +13,12 @@ import { createPlayback } from '@player/stores/use-player-store/initial'
 import { playerStore } from '@player/stores/use-player-store/store'
 import type { PlayerState } from '@player/stores/use-player-store/types'
 import { getPositionAt } from '@player/utils/playback-position'
-import { NO_ROOM, roomSessionStore } from './store'
-import type { PlayerRoom, RoomSessionState } from './types'
+import {
+  NO_ROOM,
+  type PlayerRoom,
+  type RoomSessionState,
+  roomSessionStore,
+} from '@player/services/room-state'
 
 type OwnQueue = Pick<PlayerState, 'queue' | 'playback'>
 

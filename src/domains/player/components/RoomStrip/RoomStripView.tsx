@@ -6,6 +6,7 @@
  * Sits on top of the floating player while someone browses with a room on.
  * The whole band is the way back to the room.
  */
+import { Picture } from '@components/picture/Picture'
 import type { RoomPerson } from '@player/services/room-session'
 import { IconTicket } from '@tabler/icons-react'
 
@@ -41,12 +42,12 @@ export function RoomStripView({
             className="font-label ring-brand-700 bg-brand-900 grid size-6 place-items-center overflow-hidden rounded-full text-10 font-bold uppercase ring-2"
           >
             {person.avatar ? (
-              <img
-                src={person.avatar}
+              <Picture
+                imageUrl={person.avatar}
                 alt=""
                 width={24}
                 height={24}
-                className="size-full object-cover"
+                imageStyles="size-full object-cover"
               />
             ) : (
               [...person.name][0]

@@ -10,7 +10,7 @@
  * it plays nothing.
  */
 import { askChoice } from '@player/services/ask-choice'
-import { isInRoom } from '@player/services/room-session/store'
+import { isInRoom } from '@player/services/room-state'
 import { playerStore } from '@player/stores/use-player-store/store'
 import type { MediaItem } from '@player/types'
 import { dispatch } from './dispatch'

@@ -16,9 +16,9 @@ import {
   IconGripVertical,
   IconPlayerSkipBack,
   IconPlayerSkipForward,
-  IconX,
 } from '@tabler/icons-react'
 import type { Ref } from 'react'
+import { MiniCloseButton } from './MiniCloseButton'
 import { MINI_BUTTON, NO_PAGE_HINT } from './MiniTransport'
 
 /** Props of {@link MiniMangaView}. */
@@ -127,16 +127,7 @@ export function MiniMangaView(props: Readonly<MiniMangaViewProps>) {
               strokeWidth={2}
             />
           </button>
-          {props.onClose ? (
-            <button
-              type="button"
-              aria-label="Close player"
-              className={MINI_BUTTON}
-              onClick={props.onClose}
-            >
-              <IconX aria-hidden="true" className={ICON} strokeWidth={2} />
-            </button>
-          ) : null}
+          {props.onClose ? <MiniCloseButton onClose={props.onClose} /> : null}
         </div>
       </div>
       <progress

@@ -10,11 +10,8 @@
  * the row or the grip move it. While dragged the row leaves the flow
  * (`fixed`) and a placeholder holds its slot.
  */
-import {
-  IconGripVertical,
-  IconPlayerTrackNext,
-  IconX,
-} from '@tabler/icons-react'
+import { IconGripVertical } from '@tabler/icons-react'
+import { ICON_BUTTON, QueueRowActions, REVEAL } from './QueueRowActions'
 import { QueueThumb } from './QueueThumb'
 import type {
   CSSProperties,
@@ -57,11 +54,6 @@ export interface QueueRowProps extends QueueRowData {
   /** Geometry of the dragged row, as CSS variables. */
   dragStyle?: CSSProperties
 }
-
-const REVEAL =
-  'opacity-0 transition-opacity group-hover/row:opacity-100 group-focus-within/row:opacity-100 pointer-coarse:opacity-100'
-const ICON_BUTTON =
-  'focus-visible:outline-focus grid size-9 shrink-0 cursor-pointer place-items-center rounded-editorial text-neutral-300 hover:bg-veil/10 hover:text-neutral-50 focus-visible:outline-2 focus-visible:-outline-offset-2'
 
 /** One queue entry. */
 export function QueueRow({
@@ -131,28 +123,7 @@ export function QueueRow({
         </button>
         {badge}
         {editing?.onRemove ? (
-          <span
-            className={`bg-surface-overlay pointer-coarse:bg-transparent absolute inset-y-px right-px flex items-center rounded-editorial pointer-coarse:static ${REVEAL}`}
-          >
-            {editing.onPlayNext ? (
-              <button
-                type="button"
-                aria-label={`Play ${title} next`}
-                className={`${ICON_BUTTON} pointer-coarse:hidden`}
-                onClick={() => editing.onPlayNext?.(uid)}
-              >
-                <IconPlayerTrackNext aria-hidden="true" className="size-4" />
-              </button>
-            ) : null}
-            <button
-              type="button"
-              aria-label={`Remove ${title} from queue`}
-              className={ICON_BUTTON}
-              onClick={() => editing.onRemove?.(uid)}
-            >
-              <IconX aria-hidden="true" className="size-4" />
-            </button>
-          </span>
+          <QueueRowActions uid={uid} title={title} editing={editing} />
         ) : null}
       </div>
     </li>

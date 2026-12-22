@@ -9,7 +9,7 @@
  * and speed go to the room, which moves everyone; {@link localControls} still
  * reaches this device alone.
  */
-import { roomSessionStore } from '@player/services/room-session/store'
+import { roomSessionStore } from '@player/services/room-state'
 
 /** Imperative playback actions. Queue changes go through `dispatch`. */
 export interface PlaybackControls {

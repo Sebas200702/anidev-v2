@@ -18,7 +18,7 @@ import {
 } from '@player/engines/episode/shortcuts'
 import { buildSections } from '@player/utils/episode-bar'
 import { dispatch } from '@player/commands'
-import { isInRoom } from '@player/services/room-session/store'
+import { isInRoom } from '@player/services/room-state'
 import { playbackControls } from '@player/services/coordinator'
 import { selectCurrentItem } from '@player/stores/use-player-store/selectors'
 import { playerStore } from '@player/stores/use-player-store/store'

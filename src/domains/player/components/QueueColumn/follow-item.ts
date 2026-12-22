@@ -7,7 +7,7 @@
  * which only exists in the browser bundle.
  */
 import { navigateTo } from '@player/components/MediaShell/browser'
-import { isInRoom } from '@player/services/room-session/store'
+import { isInRoom } from '@player/services/room-state'
 import { playerStore } from '@player/stores/use-player-store/store'
 import { getFollowHref } from '@player/utils/follow-item'
 

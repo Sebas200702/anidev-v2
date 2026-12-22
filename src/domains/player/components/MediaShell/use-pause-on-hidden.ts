@@ -9,7 +9,7 @@
  */
 import { episodeControls } from '@player/engines/episode/session'
 import { playbackControls } from '@player/services/coordinator'
-import { isInRoom } from '@player/services/room-session/store'
+import { isInRoom } from '@player/services/room-state'
 import { selectCurrentItem } from '@player/stores/use-player-store/selectors'
 import { playerStore } from '@player/stores/use-player-store/store'
 import { useEffect } from 'react'

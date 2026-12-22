@@ -5,7 +5,7 @@
  */
 import { dispatch } from '@player/commands'
 import { playbackControls } from '@player/services/coordinator'
-import { isInRoom } from '@player/services/room-session/store'
+import { isInRoom } from '@player/services/room-state'
 import { playerStore } from '@player/stores/use-player-store/store'
 import { selectCurrentItem } from '@player/stores/use-player-store/selectors'
 import { isDockHandoffPending } from '@player/utils/dock-handoff'

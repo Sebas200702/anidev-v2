@@ -14,7 +14,7 @@ import {
   writeQueueSnapshot,
 } from '@player/services/persistence'
 import { getCurrentUid } from '@player/services/queue'
-import { isInRoom } from '@player/services/room-session/store'
+import { isInRoom } from '@player/services/room-state'
 import { PREFS_STORAGE_KEY } from '@player/constants'
 import { getPositionAt } from '@player/utils/playback-position'
 import { createPlayback } from './initial'

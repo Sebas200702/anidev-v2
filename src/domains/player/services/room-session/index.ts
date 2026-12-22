@@ -5,11 +5,11 @@
  */
 export { useIsLocked, useRoomSession } from './hooks'
 export { enterRoom, leaveRoom, updateRoom } from './service'
-export { isInRoom, roomSessionStore } from './store'
+export { isInRoom, roomSessionStore } from '@player/services/room-state'
 export type {
   PlayerRoom,
   RoomAction,
   RoomControls,
   RoomPerson,
   RoomSessionState,
-} from './types'
+} from '@player/services/room-state'

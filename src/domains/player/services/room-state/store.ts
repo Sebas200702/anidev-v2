@@ -1,7 +1,7 @@
 /**
  * State of the room driving the player, if any.
  *
- * @module domains/player/services/room-session/store
+ * @module domains/player/services/room-state/store
  * @remarks
  * A leaf: the controls and the coordinator read it, so it imports no player
  * code besides types.

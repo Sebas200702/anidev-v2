@@ -5,7 +5,7 @@
  */
 import { getCurrentUid } from '@player/services/queue'
 import { runQueueEnd } from '@player/services/queue-end'
-import { roomSessionStore } from '@player/services/room-session/store'
+import { roomSessionStore } from '@player/services/room-state'
 import type { EngineEvent, MediaItem } from '@player/types'
 import { canAdvanceByItself } from './auto-advance'
 import type { CoordinatorContext } from './context'

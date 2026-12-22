@@ -3,7 +3,7 @@
  *
  * @module domains/player/services/coordinator/lookahead
  */
-import { isInRoom } from '@player/services/room-session/store'
+import { isInRoom } from '@player/services/room-state'
 import type { MediaItem } from '@player/types'
 import { canAdvanceByItself } from './auto-advance'
 import type { CoordinatorContext } from './context'

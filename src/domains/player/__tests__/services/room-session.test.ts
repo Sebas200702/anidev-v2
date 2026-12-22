@@ -3,17 +3,17 @@
  */
 import { dispatch } from '@player/commands'
 import {
+  type PlaybackControls,
   playbackControls,
   setActiveControls,
 } from '@player/services/coordinator/controls'
-import type { PlaybackControls } from '@player/services/coordinator/controls'
 import {
   enterRoom,
   leaveRoom,
   type PlayerRoom,
   updateRoom,
 } from '@player/services/room-session'
-import { isInRoom, roomSessionStore } from '@player/services/room-session/store'
+import { isInRoom, roomSessionStore } from '@player/services/room-state'
 import { playerStore } from '@player/stores/use-player-store/store'
 import type { MediaItem } from '@player/types'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
