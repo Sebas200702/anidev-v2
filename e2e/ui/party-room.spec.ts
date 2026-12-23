@@ -26,7 +26,11 @@ const newPerson = async (browser: Browser): Promise<Page> => {
   const id = randomUUID()
   const [a, b] = Buffer.from(id.slice(0, 4), 'hex')
   const registered = await context.request.post('/api/auth/register', {
-    data: { email: `party-${id}@example.test`, password: id, name: 'E2E' },
+    data: {
+      email: `party-${id}@example.test`,
+      password: randomUUID(),
+      name: 'E2E',
+    },
     headers: { 'x-forwarded-for': `10.9.${a}.${b}` },
   })
   expect(registered.ok()).toBeTruthy()
