@@ -32,7 +32,7 @@ Objective: put AniParty (backend shipped in `party-rooms-backend`) in the UI fol
 - [x] T6 (88340ae6, 66e51f73) · S2 S3 S7 S9 S13 S14 S15 · room page, people, permissions, asks, chat
 - [x] T7 (dbc41dc8) · docs, showcase entries, browser spec, gate
 - [x] T10 (c19a3894 and the commits after it) · one player at a time, automatic change of the room, screens as in the mockups, kick from the list
-- [x] T11 · playback pages go to the room, host queue preferences, closing the floating player leaves, people who are gone, starting together
+- [x] T11 (d2c05606, 6a2c4241, 8a74be68) · playback pages go to the room, host queue preferences, closing the floating player leaves, people who are gone, starting together
 
 ## Log
 
