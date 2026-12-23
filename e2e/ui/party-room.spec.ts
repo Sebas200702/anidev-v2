@@ -113,6 +113,34 @@ test.describe('AniParty room', () => {
     expect(Math.abs(here.at - there.at)).toBeLessThan(0.1)
   })
 
+  test('the room stream runs over a WebSocket and chat reaches the host through it', async ({
+    browser,
+  }) => {
+    const host = await newPerson(browser)
+    const sockets: string[] = []
+    const eventSources: string[] = []
+    host.on('websocket', (socket) => sockets.push(socket.url()))
+    host.on('request', (request) => {
+      if (request.url().endsWith('/events')) eventSources.push(request.url())
+    })
+    const path = await openRoom(host, 'Over a socket')
+    const code = path.split('/').at(-1)
+    expect(sockets).toContainEqual(expect.stringMatching(/^ws:.*\/ws$/))
+    expect(sockets.some((url) => url.includes(`/${code}/ws`))).toBe(true)
+    expect(eventSources).toEqual([])
+
+    const guest = await newPerson(browser)
+    await goIn(guest, path)
+    await guest.getByRole('tab', { name: /Chat/ }).click()
+    const box = guest.getByRole('textbox', {
+      name: 'Say something to the room',
+    })
+    await box.fill('over the wire')
+    await box.press('Enter')
+    await host.getByRole('tab', { name: /Chat/ }).click()
+    await expect(host.getByText('over the wire')).toBeVisible()
+  })
+
   test('people talk, and the host decides who writes', async ({ browser }) => {
     const host = await newPerson(browser)
     const path = await openRoom(host, 'Talkers')
