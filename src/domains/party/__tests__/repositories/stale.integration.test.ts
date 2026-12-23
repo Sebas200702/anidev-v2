@@ -92,6 +92,27 @@ describe.skipIf(!enabled)('people who are gone (integration)', () => {
     expect(await findStale()).toEqual([GUEST])
   })
 
+  it('refreshes many at once and tells who is really inside', async () => {
+    await silent(HOST, HOST_GRACE_SECONDS + 5)
+    await silent(GUEST, MEMBER_GRACE_SECONDS + 5)
+    await pool.query(
+      `UPDATE party_room SET last_activity_at = now() - interval '1 hour' WHERE id = $1`,
+      [roomId]
+    )
+    const seen = await repositories.memberSeenRepository.touchAll([
+      { roomId, userId: HOST },
+      { roomId, userId: GUEST },
+      { roomId, userId: 'party-stale-nobody' },
+    ])
+    expect(seen.map(({ userId }) => userId).sort()).toEqual([GUEST, HOST])
+    expect(await findStale()).toEqual([])
+    const { rows } = await pool.query(
+      `SELECT last_activity_at > now() - interval '1 minute' AS fresh FROM party_room WHERE id = $1`,
+      [roomId]
+    )
+    expect(rows[0].fresh).toBe(true)
+  })
+
   it('spares someone who was heard of again meanwhile', async () => {
     const { memberRepository } = repositories
     await memberRepository.leave(roomId, GUEST, true)

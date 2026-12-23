@@ -36,7 +36,7 @@ behavior: [`spec.md`](./spec.md). This note only says how to talk to it.
 | `PATCH /api/party-rooms/:code`                  | `{ rolePermissions?, chatMode? }`, host only                           |
 | `POST /api/party-rooms/:code/join`              | `{ password? }` → `{ room, role, userId }`                             |
 | `POST /api/party-rooms/:code/leave`             | 204                                                                    |
-| `POST /api/party-rooms/:code/heartbeat`         | 204, **every 25 s**                                                    |
+| `POST /api/party-rooms/:code/heartbeat`         | 204, **every 4 minutes**                                               |
 | `POST /api/party-rooms/:code/away`              | 204, beacon when the page closes                                       |
 | `POST /api/party-rooms/:code/ready`             | `{ uid }`: this device has loaded it, 204                              |
 | `POST /api/party-rooms/:code/open`              | `{ path, isReplacing? }`: a playback page was opened → `{ outcome }`   |
@@ -170,6 +170,6 @@ the snapshot as the truth and reset your local state from it.
 1. Transport: implement `QueueTransport` over `EventSource` + `POST` (above), not a WebSocket.
 2. In party mode, route queue edits to the room commands instead of the local reducer, and render `items` + `order` from the room (snapshot + `command` events).
 3. Keep shuffle/repeat/history/cursor local; derive the local play order from the room `order`.
-4. Send `heartbeat` every 25 s while the room is open, and `leave` on exit.
+4. Send `heartbeat` every 4 minutes while the stream is open (every 25 s while it is down), and `leave` on exit. The open stream keeps the seat.
 5. Never put URLs in `MediaItem.payload` or `artworkUrl` (see rules above).
 6. Handle the error table, including `PARTY_QUEUE_INVALID`.

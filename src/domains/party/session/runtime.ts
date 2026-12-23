@@ -75,7 +75,12 @@ const connect = (code: string) => {
       const { ending } = partySessionStore.getState()
       if (ending) finish(ending)
     },
-    onLive: () => partySessionStore.setState({ connection: 'live' }),
+    onLive() {
+      const { connection } = partySessionStore.getState()
+      partySessionStore.setState({ connection: 'live' })
+      // Back from a sleep or another network: the clock may have moved.
+      if (connection === 'reconnecting') void syncClock()
+    },
     onDropped() {
       partySessionStore.setState({ connection: 'reconnecting' })
       // A stream cut on purpose says so now, not after a few retries.

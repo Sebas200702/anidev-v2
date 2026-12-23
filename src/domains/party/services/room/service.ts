@@ -13,6 +13,7 @@ import {
   memberStaleRepository,
 } from '@party/repositories/member'
 import { roomPeopleRepository, roomRepository } from '@party/repositories/room'
+import { confirmPresence, mutePresence } from '@party/services/presence'
 import { previewRooms } from '@party/services/preview'
 import { hashRoomPassword } from '@party/utils/room-password'
 import { authForbidden } from '@shared/errors/auth-errors'
@@ -35,7 +36,7 @@ import {
   touchLiveState,
 } from '@party/services/departure'
 import type { CreateRoomInput, RoomRulesChange } from './types'
-import { buildInitialEvents } from './snapshot'
+import { streamSeat } from './stream-seat'
 
 export const partyRoomService = {
   async create(ownerId: string, input: CreateRoomInput) {
@@ -97,6 +98,7 @@ export const partyRoomService = {
   /** The page is closing: unless it comes back at once, they are gone. */
   async away(userId: string, code: string) {
     const room = await resolveActiveRoom(code)
+    mutePresence({ roomId: room.id, userId })
     await memberStaleRepository.markAway(room.id, userId)
   },
 
@@ -104,6 +106,7 @@ export const partyRoomService = {
     const room = await resolveActiveRoom(code)
     const isMember = await memberRepository.touch(room.id, userId)
     if (!isMember) throw authForbidden({ reason: 'not_a_member' })
+    confirmPresence({ roomId: room.id, userId })
     await touchLiveState(code)
   },
 
@@ -132,17 +135,10 @@ export const partyRoomService = {
     return rules
   },
 
-  /**
-   * Lets a member subscribe. The snapshot is read lazily, so live events come
-   * first; `isMember` stops the stream once the person is out.
-   */
+  /** Lets a member subscribe. */
   async authorizeStream(userId: string, code: string) {
     const room = await resolveActiveRoom(code)
     await requireMemberRole(room.id, userId)
-
-    const getInitialEvents = () => buildInitialEvents(room)
-    const isMember = async () =>
-      !!(await memberRepository.findRole(room.id, userId))
-    return { getInitialEvents, isMember }
+    return streamSeat(room, userId)
   },
 }

@@ -7,7 +7,13 @@
 /** Seconds without activity after which a room is closed. */
 export const ROOM_IDLE_CLOSE_SECONDS = 300
 
-/** Seconds without a heartbeat (every 25) after which someone is taken out. */
+/** Seconds between two writes of everyone with an open stream. */
+export const PRESENCE_INTERVAL_SECONDS = 30
+
+/** Seconds a stream counts without its page confirming it (every 4 minutes). */
+export const PRESENCE_CONFIRM_SECONDS = 600
+
+/** Seconds without an open stream or a heartbeat after which someone is taken out. */
 export const MEMBER_GRACE_SECONDS = 120
 
 /** The same for the host, who would lose the room. */

@@ -178,7 +178,7 @@ sent on connect and disappear with the room. 5 messages every 5 seconds per pers
 oldest remaining member SHALL become host in the same transaction; if nobody
 remains, the room SHALL close. `POST /:code/heartbeat` SHALL refresh the
 member's and the room's activity (`204`; `403` for a non-member). Clients SHOULD
-send it every 25 seconds. `POST /:code/close` SHALL close the room (`204`; host
+send it every 4 minutes, and every 25 seconds while their event stream is down. `POST /:code/close` SHALL close the room (`204`; host
 only). Closing SHALL drop the live playback state and announce `closed`.
 
 #### Scenario: The host leaves
@@ -194,8 +194,8 @@ only). Closing SHALL drop the live playback state and announce `closed`.
 ### Requirement: Idle closing
 
 A room with no activity for more than 5 minutes SHALL be closed, its playback
-state dropped and `closed` (`reason: "idle"`) announced. Activity is a heartbeat
-or an accepted command. A sweeper SHALL run in the server process (first sweep
+state dropped and `closed` (`reason: "idle"`) announced. Activity is an open
+event stream, a heartbeat or an accepted command. A sweeper SHALL run in the server process (first sweep
 shortly after the first room request, then every 60 seconds) under a short
 Dragonfly lock so several instances do not sweep at once. The room's clock runs on the server: a host or
 member who loses the connection does not pause anybody, and comes back to where
@@ -203,7 +203,7 @@ the room is.
 
 #### Scenario: A quiet room
 
-- **WHEN** nobody sends a heartbeat or command for more than 5 minutes
+- **WHEN** nobody has a stream open or sends a heartbeat or command for more than 5 minutes
 - **THEN** the next sweep closes the room and the members' streams receive
   `closed`
 
@@ -251,7 +251,11 @@ The same sweep SHALL take out members of open rooms not heard of for more than
 120 seconds (240 for the host), as if they had left, announcing `left` with
 `isLost: true` and ending their stream. `POST /:code/away` (`204`), sent as a
 beacon when the page closes, SHALL leave 40 seconds instead, so a reload fits.
-A join or heartbeat SHALL count as being heard of. Someone taken out this way MAY
+A join, a heartbeat or an open event stream SHALL count as being heard of. The
+server SHALL refresh everyone with an open stream in one write every 30 seconds;
+the stream of a page that said it closed does not count, unless the person has
+another one. A stream not confirmed by a heartbeat for 10 minutes SHALL be closed:
+a device that vanished does not reconnect. Someone taken out this way MAY
 join again under the rules of the room.
 
 #### Scenario: Closing the app
@@ -304,9 +308,10 @@ it has one. A keep-alive comment SHALL be sent every 15 seconds. Events
 published between subscribing and the snapshot SHALL NOT be lost. Reconnecting
 clients receive a fresh snapshot; missed events are not replayed.
 
-Only current members SHALL receive events: each live event is delivered only
-after re-checking the user's membership, and a stream ends as soon as its user
-leaves (their own `left` event) or is no longer a member.
+Only current members SHALL receive events: the membership is checked again once
+subscribed, a stream ends with its user's own `left` event, and should that event
+be lost, within 30 seconds of the user no longer being a member. It is not looked
+up before each event.
 
 #### Scenario: A member leaves with the stream open
 

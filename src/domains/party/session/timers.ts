@@ -8,14 +8,29 @@ import { countWaiting } from './asks'
 import { syncClock } from './clock'
 import { startLineUp } from './line-up'
 import { startSayingReady } from './say-ready'
+import { partySessionStore } from './store'
 import { startSyncLoop } from './sync-loop'
 
-const HEARTBEAT_MS = 25_000
-const CLOCK_MS = 5 * 60_000
+/** The open stream says who is here; this only proves the page is alive. */
+const CONFIRM_MS = 4 * 60_000
+/** Without a stream the seat has to be kept by hand. */
+const UNPLUGGED_MS = 25_000
+const CLOCK_MS = 15 * 60_000
 
 const every = (ms: number, run: () => unknown) => {
   const timer = setInterval(run, ms)
   return () => clearInterval(timer)
+}
+
+/** Keeps the seat with as few requests as possible. */
+const keepSeat = (code: string) => {
+  let saidAt = Date.now()
+  return every(UNPLUGGED_MS, () => {
+    const isLive = partySessionStore.getState().connection === 'live'
+    if (isLive && Date.now() - saidAt < CONFIRM_MS) return
+    saidAt = Date.now()
+    return callParty('POST', `/${code}/heartbeat`)
+  })
 }
 
 /** Says the page is closing, so nobody waits for a heartbeat that never comes. */
@@ -33,6 +48,6 @@ export const startTimers = (code: string): (() => void)[] => [
   startLineUp(),
   startSayingReady(),
   sayGoodbye(code),
-  every(HEARTBEAT_MS, () => callParty('POST', `/${code}/heartbeat`)),
+  keepSeat(code),
   every(CLOCK_MS, syncClock),
 ]

@@ -33,6 +33,7 @@ Objective: put AniParty (backend shipped in `party-rooms-backend`) in the UI fol
 - [x] T7 (dbc41dc8) · docs, showcase entries, browser spec, gate
 - [x] T10 (c19a3894 and the commits after it) · one player at a time, automatic change of the room, screens as in the mockups, kick from the list
 - [x] T11 (d2c05606, 6a2c4241, 8a74be68) · playback pages go to the room, host queue preferences, closing the floating player leaves, people who are gone, starting together
+- [x] T12 · presence from the open streams, one membership write for everybody
 
 ## Log
 
@@ -60,3 +61,4 @@ Objective: put AniParty (backend shipped in `party-rooms-backend`) in the UI fol
 - L22 (2026-12-22) user: "ya hiciste que se requiera secionreal iniciada para poder unirce y crear parties?" → creating and joining need a real account; guests see the lobby and the door, with "Sign in" where the button was.
 - L23 (2026-12-22) user: "unirse que lo mande a crear o registrar cuenta tambien" → the door offers both, and both come back to the room.
 - L24 (2026-12-22) user: "tanto por codigo como dandole click a una sal publica" → from the lobby a guest goes straight to creating an account and then into the room.
+- L25 (2026-12-22) user: "Sí, aplícalas" (the two free CPU savings) → an open stream counts as being in the room, saved for everybody in one write every 30 s, which also ends the streams of people no longer inside. Pages confirm themselves every 4 minutes and sync the clock every 15.

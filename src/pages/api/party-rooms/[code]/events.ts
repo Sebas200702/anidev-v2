@@ -26,14 +26,12 @@ export const GET: APIRoute = withZodValidation(partyRoomRequestSchema)(
     try {
       const userId = requireAuthSession(locals)
       const { code } = validated.params
-      const { getInitialEvents, isMember } =
-        await partyRoomService.authorizeStream(userId, code)
+      const seat = await partyRoomService.authorizeStream(userId, code)
       return createPartyEventStream({
         code,
         signal: request.signal,
-        getInitialEvents,
         userId,
-        isMember,
+        ...seat,
       })
     } catch (error) {
       const { payload, headers } = createErrorResponse(error)
