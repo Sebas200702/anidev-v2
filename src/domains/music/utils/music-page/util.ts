@@ -11,8 +11,7 @@ import { InfraError } from '@shared/errors/app-error'
 
 /** Outcome of the song page: the canonical resolution or a degraded source. */
 export type SongPageResolution<T> =
-  | MusicPageResolution<T>
-  | { kind: 'degraded' }
+  MusicPageResolution<T> | { kind: 'degraded' }
 
 /**
  * Like {@link resolveMusicPage}, but an {@link InfraError} from the loader is

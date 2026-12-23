@@ -7,11 +7,7 @@ import type { KeyAction } from '@player/types'
 
 /** Identifier of a preferences section. */
 export type PrefsSectionId =
-  | 'playback'
-  | 'subtitles'
-  | 'image'
-  | 'shortcuts'
-  | 'reader'
+  'playback' | 'subtitles' | 'image' | 'shortcuts' | 'reader'
 
 /** Navigation entry of the panel (shell FIG. 14-20). */
 export interface PrefsSection {

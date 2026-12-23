@@ -31,8 +31,7 @@ interface CreateOptions {
 }
 
 export type CreatePlaylistResult =
-  | { ok: true; id: number }
-  | { ok: false; message: string }
+  { ok: true; id: number } | { ok: false; message: string }
 
 /** Creates the playlist of the signed-in or guest person and never throws. */
 export const createPlaylist = async (

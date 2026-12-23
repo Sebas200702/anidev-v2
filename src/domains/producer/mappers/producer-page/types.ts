@@ -32,10 +32,7 @@ export type StatusCount = {
 
 /** The four publication states drawn in the status bar, in display order. */
 export type MagazineStatusKey =
-  | 'finished'
-  | 'publishing'
-  | 'on-hiatus'
-  | 'discontinued'
+  'finished' | 'publishing' | 'on-hiatus' | 'discontinued'
 
 /** One segment of the publication status bar. */
 export interface StatusSegment {

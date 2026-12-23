@@ -16,8 +16,7 @@ const PARTIAL = 'The playlist was created, but some songs could not be added.'
 type Fetcher = (url: string, init: RequestInit) => Promise<Response>
 
 export type SaveResult =
-  | { ok: true; id: number }
-  | { ok: false; message: string }
+  { ok: true; id: number } | { ok: false; message: string }
 
 /** Song ids of the queue, each once, in play order. */
 export const queueMusicIds = (

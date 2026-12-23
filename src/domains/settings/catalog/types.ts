@@ -86,12 +86,7 @@ export type SettingsPreviewKind =
 
 /** Part of a page that is not a list of preferences. */
 export type SettingsPanel =
-  | 'profile'
-  | 'theme'
-  | 'shortcuts'
-  | 'security'
-  | 'privacy'
-  | 'data'
+  'profile' | 'theme' | 'shortcuts' | 'security' | 'privacy' | 'data'
 
 export interface SettingsBlock {
   title?: string

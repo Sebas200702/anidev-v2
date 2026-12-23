@@ -8,12 +8,7 @@ import type { CaptionsState } from './engine'
 
 /** Playback status of the current item. */
 export type PlaybackStatus =
-  | 'idle'
-  | 'loading'
-  | 'playing'
-  | 'paused'
-  | 'ended'
-  | 'error'
+  'idle' | 'loading' | 'playing' | 'paused' | 'ended' | 'error'
 
 /**
  * Position anchored to a wall-clock instant, so any client can derive the

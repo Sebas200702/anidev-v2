@@ -15,9 +15,7 @@ export type SleepMode =
 
 /** What the user picks in the "Apagar en" / "Al llegar a" menu. */
 export type SleepChoice =
-  | { kind: 'time'; minutes: number }
-  | { kind: 'track' }
-  | { kind: 'queue' }
+  { kind: 'time'; minutes: number } | { kind: 'track' } | { kind: 'queue' }
 
 /** Where a running timer is. */
 type SleepPhase = 'running' | 'warning' | 'fading' | 'done'

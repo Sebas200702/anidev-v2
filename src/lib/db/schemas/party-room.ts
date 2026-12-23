@@ -30,14 +30,7 @@ import { user } from '@db/schemas/auth-schema'
 
 /** Permissions a room can grant; the party domain owns their meaning. */
 export type PermissionName =
-  | 'add'
-  | 'order'
-  | 'remove'
-  | 'play'
-  | 'skip'
-  | 'pick'
-  | 'seek'
-  | 'rate'
+  'add' | 'order' | 'remove' | 'play' | 'skip' | 'pick' | 'seek' | 'rate'
 
 /** What a person may do with one permission: do it, ask for it, or neither. */
 export type PermissionLevel = 'allow' | 'ask' | 'block'

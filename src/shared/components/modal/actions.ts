@@ -13,9 +13,7 @@
 export const MODAL_SELECTOR = 'dialog[data-modal]'
 
 export type ModalAction =
-  | { type: 'open'; id: string }
-  | { type: 'close'; dialog: Element }
-  | null
+  { type: 'open'; id: string } | { type: 'close'; dialog: Element } | null
 
 /** True when `target` is `dialog` itself — a press on its backdrop. */
 export const isBackdropClick = (dialog: Element, target: EventTarget | null) =>

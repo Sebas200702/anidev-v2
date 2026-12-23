@@ -9,14 +9,7 @@
 
 /** Token classes; each maps to one color utility in the renderer. */
 export type JsonTokenKind =
-  | 'key'
-  | 'string'
-  | 'number'
-  | 'boolean'
-  | 'null'
-  | 'punct'
-  | 'space'
-  | 'other'
+  'key' | 'string' | 'number' | 'boolean' | 'null' | 'punct' | 'space' | 'other'
 
 /** One slice of the source text. Joining every `text` restores the input. */
 export interface JsonToken {

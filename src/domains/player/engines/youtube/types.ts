@@ -53,6 +53,4 @@ export interface YouTubeInfo {
 
 /** Decoded inbound message. */
 export type YouTubeMessage =
-  | { type: 'ready' }
-  | { type: 'info'; info: YouTubeInfo }
-  | { type: 'error' }
+  { type: 'ready' } | { type: 'info'; info: YouTubeInfo } | { type: 'error' }

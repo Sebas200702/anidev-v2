@@ -26,13 +26,7 @@ export interface EngineCapabilities {
 
 /** Lifecycle status reported by an engine. */
 export type EngineStatus =
-  | 'idle'
-  | 'loading'
-  | 'ready'
-  | 'playing'
-  | 'paused'
-  | 'ended'
-  | 'error'
+  'idle' | 'loading' | 'ready' | 'playing' | 'paused' | 'ended' | 'error'
 
 /** One subtitle track an engine can switch on. */
 export interface CaptionTrack {

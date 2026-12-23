@@ -6,10 +6,7 @@
 
 /** Where a learned entry came from. */
 export type LearnedSource =
-  | 'llm'
-  | 'trace_moe'
-  | 'user_confirmed'
-  | 'user_corrected'
+  'llm' | 'trace_moe' | 'user_confirmed' | 'user_corrected'
 
 /** Lifecycle of a learned entry; only `active` rows are served. */
 export type LearnedStatus = 'active' | 'rejected' | 'pending'

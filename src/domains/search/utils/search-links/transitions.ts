@@ -15,13 +15,7 @@ export type SearchIdFacet = 'producer' | 'magazine'
 
 /** Single-valued facets. */
 export type SearchScalarFacet =
-  | 'year'
-  | 'yearRange'
-  | 'season'
-  | 'decade'
-  | 'scoreMin'
-  | 'min'
-  | 'sort'
+  'year' | 'yearRange' | 'season' | 'decade' | 'scoreMin' | 'min' | 'sort'
 
 /**
  * The state without one facet value (or without a scalar facet), back on

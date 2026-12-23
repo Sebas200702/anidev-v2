@@ -7,11 +7,7 @@ import { mpeg7Distance } from '@lib/scene-fingerprint'
 import type { SceneIndex } from './eval-index'
 
 export type Descriptor =
-  | 'cl-l2'
-  | 'cl-mpeg7'
-  | 'phash'
-  | 'dhash'
-  | 'phash+dhash'
+  'cl-l2' | 'cl-mpeg7' | 'phash' | 'dhash' | 'phash+dhash'
 
 /** Bytes a row stores for the descriptor, timestamp (4) excluded. */
 export const DESCRIPTOR_BYTES: Record<Descriptor, number> = {

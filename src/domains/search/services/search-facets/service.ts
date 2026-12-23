@@ -28,8 +28,7 @@ import {
 export type { ResolvedFacets }
 
 export type ResolveFacetsResult =
-  | { ok: true; filters: ResolvedFacets }
-  | { ok: false }
+  { ok: true; filters: ResolvedFacets } | { ok: false }
 
 type Requested = [keyof ResolvedFacets, string[] | undefined, VocabularySource]
 

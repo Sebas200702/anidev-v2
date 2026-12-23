@@ -6,5 +6,4 @@
 
 /** What a Credits / Roles tab is narrowed to, read from the query string. */
 export type PersonFilter =
-  | { kind: 'decade'; decade: number }
-  | { kind: 'position'; position: string }
+  { kind: 'decade'; decade: number } | { kind: 'position'; position: string }

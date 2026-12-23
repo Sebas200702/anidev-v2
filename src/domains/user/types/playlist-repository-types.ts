@@ -56,8 +56,7 @@ export type LikeResult =
 
 /** Outcome of creating a playlist under the per-user cap. */
 export type CreateResult =
-  | { status: 'created'; row: PlaylistRow }
-  | { status: 'limit' }
+  { status: 'created'; row: PlaylistRow } | { status: 'limit' }
 
 /** Input of `createWithTracks`. */
 export interface CreateWithTracksParams {

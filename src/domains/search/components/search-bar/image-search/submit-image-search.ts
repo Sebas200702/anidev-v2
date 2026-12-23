@@ -13,8 +13,7 @@ import type {
 
 /** Outcome of one search: the payload, or a user-facing message. */
 export type SubmitOutcome =
-  | { result: ImageSearchResult; id?: string }
-  | { error: string }
+  { result: ImageSearchResult; id?: string } | { error: string }
 
 type ErrorPayload = { error?: { message?: string }; message?: string } | null
 

@@ -45,10 +45,7 @@ export type BackendKind = 'webgpu' | 'webgl2'
 
 /** Why an option is not available; mapped to Spanish copy in constants. */
 export type UnavailableReason =
-  | 'unsupported-device'
-  | 'experimental'
-  | 'coming-soon'
-  | 'remote-playback'
+  'unsupported-device' | 'experimental' | 'coming-soon' | 'remote-playback'
 
 /** Availability of one option. */
 export interface OptionAvailability {

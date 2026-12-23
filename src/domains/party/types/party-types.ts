@@ -20,14 +20,7 @@ export type PartyMemberRole = 'host' | 'dj' | 'listener'
  * not a permission.
  */
 export type PartyPermission =
-  | 'add'
-  | 'order'
-  | 'remove'
-  | 'play'
-  | 'skip'
-  | 'pick'
-  | 'seek'
-  | 'rate'
+  'add' | 'order' | 'remove' | 'play' | 'skip' | 'pick' | 'seek' | 'rate'
 
 /** Whether a person does something, has to ask for it first, or may not. */
 export type PartyPermissionLevel = 'allow' | 'ask' | 'block'

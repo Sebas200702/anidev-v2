@@ -55,9 +55,7 @@ export const SHARD = parseShard(
 
 /** What is decoded: every frame, keyframes only, or N fps (default `all`). */
 export type DecodeMode =
-  | { kind: 'all' }
-  | { kind: 'keyframe' }
-  | { kind: 'sample'; fps: number }
+  { kind: 'all' } | { kind: 'keyframe' } | { kind: 'sample'; fps: number }
 export const parseDecode = (raw: string | undefined): DecodeMode => {
   if (!raw || raw === 'all') return { kind: 'all' }
   if (raw === 'keyframe') return { kind: 'keyframe' }
