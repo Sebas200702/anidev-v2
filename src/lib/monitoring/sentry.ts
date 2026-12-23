@@ -12,7 +12,7 @@
  * the backend is unreachable. `tracesSampleRate` is fixed at `0.1` for cost
  * control; adjust here for higher fidelity in staging.
  *
- * When enabled, `enableLogs: true` plus the `pinoIntegration` bridge forward
+ * When enabled, the `pinoIntegration` bridge forwards
  * the application's Pino logs ({@link module:shared/utils/logger-util}) to the
  * backend as first-class log events, so Rustrak stores them alongside errors.
  *
@@ -26,6 +26,7 @@ import * as SentryNode from '@sentry/node'
 import * as SentryAstro from '@sentry/astro'
 import * as SentryReact from '@sentry/react'
 import { env } from '@config/env'
+import { RESTRICTIVE_DATA_COLLECTION } from './data-collection'
 import { scrubEvent, scrubLog } from './scrub'
 
 export { scrubEvent, scrubLog, stripQueryString } from './scrub'
@@ -68,8 +69,10 @@ export const initServerSentry = () => {
     dsn: env.SENTRY_DSN,
     environment: env.NODE_ENV,
     tracesSampleRate: 0.1,
-    enableLogs: true,
-    sendDefaultPii: false,
+    // Keep transaction events: the Sentry-compatible backend (Rustrak) ingests
+    // those, not v11's default streamed spans.
+    traceLifecycle: 'static',
+    dataCollection: RESTRICTIVE_DATA_COLLECTION,
     beforeSend: (event) => scrubEvent(event),
     beforeSendLog: (log) => scrubLog(log),
     integrations: [SentryNode.pinoIntegration()],
@@ -105,8 +108,10 @@ export const initAstroSentry = () => {
     dsn: env.SENTRY_DSN,
     environment: env.NODE_ENV,
     tracesSampleRate: 0.1,
-    enableLogs: true,
-    sendDefaultPii: false,
+    // Keep transaction events: the Sentry-compatible backend (Rustrak) ingests
+    // those, not v11's default streamed spans.
+    traceLifecycle: 'static',
+    dataCollection: RESTRICTIVE_DATA_COLLECTION,
     beforeSend: (event) => scrubEvent(event),
     beforeSendLog: (log) => scrubLog(log),
     integrations: [SentryAstro.pinoIntegration()],

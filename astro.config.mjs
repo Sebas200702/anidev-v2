@@ -92,8 +92,12 @@ export default defineConfig({
         server: true,
         client: Boolean(process.env.PUBLIC_SENTRY_DSN?.trim()),
       },
-      // No sourcemap upload is configured; re-enable together with SENTRY_AUTH_TOKEN.
-      sourceMapsUploadOptions: { enabled: false },
+      // No sourcemap upload is configured, so skip what the build plugin would
+      // otherwise add: debug-ID snippets in every client chunk and an inline
+      // release script in every page (it breaks the CSP script hashes).
+      // Revisit together with adding SENTRY_AUTH_TOKEN.
+      sourcemaps: { upload: false, injectDebugIds: false },
+      release: { inject: false },
     }),
   ],
   output: 'server',

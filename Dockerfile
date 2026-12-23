@@ -58,4 +58,5 @@ EXPOSE 3000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
   CMD ["bun", "-e", "fetch('http://127.0.0.1:3000/api/health').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
 
-CMD ["bun", "run", "dist/server/entry.mjs"]
+# Sentry 11 on Bun 1.5 needs the diagnostics-channel preload to record spans.
+CMD ["bun", "run", "--preload", "@sentry/bun/import", "dist/server/entry.mjs"]

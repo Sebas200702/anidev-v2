@@ -76,7 +76,7 @@ describe('monitoring log capture', () => {
 
     expect(sentryNodeInit).toHaveBeenCalledWith(
       expect.objectContaining({
-        sendDefaultPii: false,
+        dataCollection: expect.objectContaining({ userInfo: false }),
         beforeSend: expect.any(Function),
       })
     )
@@ -142,7 +142,6 @@ describe('monitoring log capture', () => {
 
     expect(sentryNodeInit).toHaveBeenCalledWith(
       expect.objectContaining({
-        enableLogs: true,
         integrations: expect.arrayContaining([{ name: 'Pino' }]),
         dsn: 'http://key@localhost:8080/1',
       })
@@ -158,7 +157,6 @@ describe('monitoring log capture', () => {
 
     expect(sentryAstroInit).toHaveBeenCalledWith(
       expect.objectContaining({
-        enableLogs: true,
         integrations: expect.arrayContaining([{ name: 'Pino' }]),
         dsn: 'http://key@localhost:8080/1',
       })
