@@ -10,8 +10,7 @@
 
 /** A parsed chapter id. */
 export type ParsedChapterId =
-  | { kind: 'stored'; id: number }
-  | { kind: 'numbered'; number: number }
+  { kind: 'stored'; id: number } | { kind: 'numbered'; number: number }
 
 const STORED = /^[1-9]\d{0,9}$/
 const NUMBERED = /^n\d{1,6}(?:\.\d{1,2})?$/

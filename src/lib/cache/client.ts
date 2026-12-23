@@ -69,6 +69,9 @@ export const redis = new Redis(env.REDIS_URL, {
   enableOfflineQueue: false,
   retryStrategy,
   commandTimeout: COMMAND_TIMEOUT_MS,
+  // ioredis 6 defaults to RESP3; keep the RESP2 wire protocol the cache and
+  // the party pub/sub (`redis.duplicate()` inherits it) were built against.
+  protocol: 2,
 })
 
 // Times every command for the per-request `Server-Timing` header.

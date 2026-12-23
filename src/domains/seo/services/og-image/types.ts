@@ -11,12 +11,7 @@ import type { OgSection } from '@seo/constants/og-image'
  * covers), `logo` (contained on a plate), `brand` (the AniDev lockup).
  */
 export type OgShape =
-  | 'poster'
-  | 'portrait'
-  | 'round'
-  | 'square'
-  | 'logo'
-  | 'brand'
+  'poster' | 'portrait' | 'round' | 'square' | 'logo' | 'brand'
 
 /** Figure of the stat box (`EntityStat` of the page). */
 export interface OgStat {

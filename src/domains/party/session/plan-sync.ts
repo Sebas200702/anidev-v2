@@ -15,9 +15,7 @@ const SETTLED_SECONDS = 0.02
 const NUDGE = 0.03
 
 export type SyncStep =
-  | { type: 'none' }
-  | { type: 'seek' }
-  | { type: 'nudge'; rate: number }
+  { type: 'none' } | { type: 'seek' } | { type: 'nudge'; rate: number }
 
 export interface SyncInput {
   /** Seconds the room is ahead of this device (negative: behind). */

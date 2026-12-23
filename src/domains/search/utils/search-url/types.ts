@@ -67,16 +67,8 @@ export interface SearchUrlState {
 
 /** Multi-value slug facets of {@link SearchUrlState}. */
 export type SearchSlugFacet =
-  | 'genre'
-  | 'status'
-  | 'format'
-  | 'demo'
-  | 'role'
-  | 'kind'
-  | 'lang'
-  | 'listen'
+  'genre' | 'status' | 'format' | 'demo' | 'role' | 'kind' | 'lang' | 'listen'
 
 /** Result of parsing the segments after `/search`. */
 export type SearchParseResult =
-  | { ok: true; state: SearchUrlState }
-  | { ok: false }
+  { ok: true; state: SearchUrlState } | { ok: false }

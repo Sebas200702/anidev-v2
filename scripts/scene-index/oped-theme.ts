@@ -73,8 +73,7 @@ export const matchRatio = (
       ).length / probe.length
 
 export type ThemeDecision =
-  | { kind: 'known'; theme: string; ratio: number }
-  | { kind: 'new' }
+  { kind: 'known'; theme: string; ratio: number } | { kind: 'new' }
 
 /** Best theme of `type` matching at least {@link MATCH_RATIO} of the probe, else `new`. */
 export const decideTheme = (

@@ -1,5 +1,5 @@
 # Docker Hub mirror: Hub auth outages must not block builds (same digest).
-FROM mirror.gcr.io/oven/bun:1.4.5 AS base
+FROM mirror.gcr.io/oven/bun:1.5.0 AS base
 WORKDIR /app
 
 FROM base AS install
@@ -7,8 +7,7 @@ COPY package.json bun.lock* ./
 RUN bun install --frozen-lockfile --ignore-scripts
 
 FROM base AS build
-# Standalone server output is always emitted by @astrojs/node now; no adapter
-# build-time switch needed.
+# `dist/server/entry.mjs` is the Bun.serve entrypoint (server/astro-entry.ts).
 COPY --from=install /app/node_modules ./node_modules
 COPY . .
 ENV NODE_ENV=production
@@ -39,7 +38,8 @@ RUN groupadd --system --gid 1001 bunjs \
   && useradd --system --uid 1001 --gid bunjs astro
 
 # Runtime installs production dependencies only (devDependencies stay in the
-# build stage); the standalone server needs no build tooling to run.
+# build stage); the Bun server (server/astro-entry.ts, bundled into dist/server/entry.mjs)
+# needs no build tooling to run.
 COPY --from=build /app/package.json /app/bun.lock* ./
 RUN bun install --production --frozen-lockfile --ignore-scripts
 COPY --from=build --chown=astro:bunjs /app/dist ./dist
@@ -58,4 +58,5 @@ EXPOSE 3000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
   CMD ["bun", "-e", "fetch('http://127.0.0.1:3000/api/health').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
 
-CMD ["bun", "run", "dist/server/entry.mjs"]
+# Sentry 11 on Bun 1.5 needs the diagnostics-channel preload to record spans.
+CMD ["bun", "run", "--preload", "@sentry/bun/import", "dist/server/entry.mjs"]

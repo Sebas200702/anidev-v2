@@ -31,11 +31,7 @@ export type SkipSegmentsPref = 'never' | 'button' | 'auto'
 
 /** Where the mini player sits: a corner, or wherever it was dropped. */
 export type MiniPlace =
-  | 'bottom-right'
-  | 'bottom-left'
-  | 'top-right'
-  | 'top-left'
-  | 'free'
+  'bottom-right' | 'bottom-left' | 'top-right' | 'top-left' | 'free'
 
 /** Mini-player placement (viewport percentages, 0-100) and card width. */
 interface MiniPrefs extends MiniUsePrefs {

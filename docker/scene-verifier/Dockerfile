@@ -1,7 +1,7 @@
 # Crowd scene verifier (S29): long-lived worker next to the app. Build from the
 # repo root: docker build -f docker/scene-verifier/Dockerfile -t anidev-scene-verifier .
 # Docker Hub mirror: Hub auth outages must not block builds (same digest).
-FROM mirror.gcr.io/oven/bun:1.4.5
+FROM mirror.gcr.io/oven/bun:1.5.0
 
 RUN apt-get update \
   && apt-get install -y --no-install-recommends ffmpeg \

@@ -7,12 +7,7 @@ import type { AnimeDetailTab } from '@anime/utils/anime-detail-tab'
 
 /** A secondary source the loader can skip. */
 export type DetailSectionKey =
-  | 'characters'
-  | 'staff'
-  | 'media'
-  | 'episodes'
-  | 'related'
-  | 'timeline'
+  'characters' | 'staff' | 'media' | 'episodes' | 'related' | 'timeline'
 
 /**
  * Sections each tab panel renders besides the full aggregate.

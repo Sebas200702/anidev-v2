@@ -47,12 +47,16 @@ export default defineConfig({
   },
   test: {
     environment: 'node',
+    // Vitest 5 clears mock history before every test; several specs assert on
+    // calls made at import time, so keep the Vitest 4 behavior.
+    clearMocks: false,
     // Node exposes an experimental `localStorage` global that warns when read
     // without --localstorage-file. Tests stub storage themselves, so keep the
     // Node implementation off the workers.
     execArgv: ['--no-experimental-webstorage'],
     include: [
       'src/**/__tests__/**/*.test.{ts,tsx}',
+      'server/**/__tests__/**/*.test.ts',
       'scripts/perf/__tests__/**/*.test.ts',
       'scripts/check-conventions/__tests__/**/*.test.ts',
     ],

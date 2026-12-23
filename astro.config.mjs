@@ -28,9 +28,31 @@ const loadedEnv = loadEnv(
 )
 Object.assign(process.env, loadedEnv)
 
-// Node adapter in standalone mode emits dist/server/entry.mjs, runnable by
-// either Node or Bun; this is the single self-host runtime for dev, CI, Docker.
-const adapter = node({ mode: 'standalone' })
+// `@astrojs/node` supplies the build wiring (image endpoint, sessions), but its
+// own HTTP server is replaced: `server/astro-entry.ts` is the adapter's server
+// entrypoint and serves the app from `Bun.serve`, which is what AniParty's
+// Bun-native WebSockets need. `mode` is required by the adapter and unused
+// because the stock `entry.mjs` handler is no longer built.
+const nodeIntegration = node({ mode: 'middleware' })
+const adapter = {
+  ...nodeIntegration,
+  hooks: {
+    ...nodeIntegration.hooks,
+    'astro:config:done': (/** @type {any} */ options) =>
+      nodeIntegration.hooks['astro:config:done']?.({
+        ...options,
+        setAdapter: (/** @type {any} */ adapterConfig) =>
+          options.setAdapter({
+            ...adapterConfig,
+            serverEntrypoint: fileURLToPath(
+              new URL('./server/astro-entry.ts', import.meta.url)
+            ),
+            // `astro preview` boots the Node handler; run `bun run preview`.
+            previewEntrypoint: undefined,
+          }),
+      }),
+  },
+}
 
 // Session middleware loads by convention from src/middleware/index.ts;
 // registering it again through addMiddleware ran it twice per request and
@@ -92,8 +114,12 @@ export default defineConfig({
         server: true,
         client: Boolean(process.env.PUBLIC_SENTRY_DSN?.trim()),
       },
-      // No sourcemap upload is configured; re-enable together with SENTRY_AUTH_TOKEN.
-      sourceMapsUploadOptions: { enabled: false },
+      // No sourcemap upload is configured, so skip what the build plugin would
+      // otherwise add: debug-ID snippets in every client chunk and an inline
+      // release script in every page (it breaks the CSP script hashes).
+      // Revisit together with adding SENTRY_AUTH_TOKEN.
+      sourcemaps: { upload: false, injectDebugIds: false },
+      release: { inject: false },
     }),
   ],
   output: 'server',

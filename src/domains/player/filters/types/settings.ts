@@ -9,24 +9,14 @@ export type NetSize = 'off' | 'light' | 'quality'
 
 /** Upscaler choices. `real-cugan` is declared but experimental. */
 export type UpscalerId =
-  | 'off'
-  | 'cas'
-  | 'fsr1'
-  | 'anime4k-light'
-  | 'anime4k-quality'
-  | 'real-cugan'
+  'off' | 'cas' | 'fsr1' | 'anime4k-light' | 'anime4k-quality' | 'real-cugan'
 
 /** Output resolution choices; a number is the output height in pixels. */
 export type OutputResolution = 'auto' | 720 | 1080 | 1440 | 2160
 
 /** Preset names; `custom` means the user tuned the options by hand. */
 export type PresetId =
-  | 'performance'
-  | 'medium'
-  | 'high'
-  | 'ultra'
-  | 'ultra-plus'
-  | 'custom'
+  'performance' | 'medium' | 'high' | 'ultra' | 'ultra-plus' | 'custom'
 
 /** Everything the user can configure. Off by default. */
 export interface FilterSettings {

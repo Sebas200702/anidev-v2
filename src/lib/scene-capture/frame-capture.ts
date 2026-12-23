@@ -15,10 +15,7 @@ export const FRAME_H = 180
  * worker; `main-canvas` = main-thread canvas readback.
  */
 export type CaptureMode =
-  | 'offscreen'
-  | 'main-canvas'
-  | 'bitmap-high'
-  | 'bitmap-native'
+  'offscreen' | 'main-canvas' | 'bitmap-high' | 'bitmap-native'
 
 /** Maps a `<select>` value to a mode (`auto` picks the default). */
 export const parseMode = (value: string): CaptureMode =>

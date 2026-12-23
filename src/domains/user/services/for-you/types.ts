@@ -8,12 +8,7 @@ import type { TasteProfile } from '@music/repositories/for-you'
 import type { MusicCard } from '@music/types'
 
 export type MixKind =
-  | 'taste'
-  | 'on-repeat'
-  | 'discovery'
-  | 'rediscover'
-  | 'anime'
-  | 'popular'
+  'taste' | 'on-repeat' | 'discovery' | 'rediscover' | 'anime' | 'popular'
 
 /** What a mix is built around; the UI localizes the title from it. */
 export interface MixSeed {

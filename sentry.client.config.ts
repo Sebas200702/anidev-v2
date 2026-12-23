@@ -19,6 +19,7 @@
  * @see {@link module:lib/monitoring/sentry} for the server-side bootstrap
  */
 import * as Sentry from '@sentry/astro'
+import { RESTRICTIVE_DATA_COLLECTION } from '@lib/monitoring/data-collection'
 
 const SENSITIVE_QUERY_PARAMS = /([?&])(token|code|state|key|email)=[^&#]*/gi
 
@@ -32,7 +33,7 @@ if (dsn) {
     dsn,
     environment: import.meta.env.MODE,
     tracesSampleRate: 0,
-    sendDefaultPii: false,
+    dataCollection: { ...RESTRICTIVE_DATA_COLLECTION, cookies: false },
     beforeBreadcrumb: (breadcrumb) => {
       if (breadcrumb.data) breadcrumb.data = {}
       if (breadcrumb.message)

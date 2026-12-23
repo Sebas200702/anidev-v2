@@ -7,12 +7,7 @@ import type Hls from 'hls.js'
 
 /** Dropdown values of the rendition control. */
 export type Rendition =
-  | 'auto'
-  | 'lowest'
-  | 'highest'
-  | 'max-360'
-  | 'max-480'
-  | 'max-720'
+  'auto' | 'lowest' | 'highest' | 'max-360' | 'max-480' | 'max-720'
 
 /** Index of the level to pin (`-1` = auto) for `choice`. */
 export const pickLevel = (heights: number[], choice: Rendition): number => {
