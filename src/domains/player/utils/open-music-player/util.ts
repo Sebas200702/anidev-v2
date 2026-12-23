@@ -53,9 +53,12 @@ export const openMusicPlayer = (
 ): boolean => {
   const musicId = parseMusicId(input.audioUrl)
   if (musicId === undefined) return false
-  // In a room the song joins the shared queue; the viewer stays where they are.
-  if (isInRoom()) return playMusic(input, { isEnqueue: true })
   const route = getMusicRoute(musicId, input.title)
+  // In a room, whoever drives it takes this from here and puts the song on.
+  if (isInRoom()) {
+    void (deps.navigate ?? goToRouteLazily)(route)
+    return true
+  }
   const pathname = (deps.getPathname ?? (() => window.location.pathname))()
   // Any slug of the song's page counts (a stale slug 301s to the same page).
   const isOnPage = new RegExp(`^/music/${musicId}(?:/|$)`).test(pathname)

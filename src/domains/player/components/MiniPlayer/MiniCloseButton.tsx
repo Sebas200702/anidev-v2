@@ -8,11 +8,13 @@ import { MINI_BUTTON } from './MiniTransport'
 
 export function MiniCloseButton({
   onClose,
-}: Readonly<{ onClose: () => void }>) {
+  label = 'Close player',
+}: Readonly<{ onClose: () => void; label?: string }>) {
   return (
     <button
       type="button"
-      aria-label="Close player"
+      aria-label={label}
+      title={label}
       className={MINI_BUTTON}
       onClick={onClose}
     >

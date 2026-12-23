@@ -10,7 +10,7 @@
 import { useIsMusicBusy } from '@player/components/music-mode-toggle'
 import { useMusicSession } from '@player/engines/audio/session'
 import { playerStore } from '@player/stores/use-player-store/store'
-import { dispatch } from '@player/commands'
+import { closePlayer, dispatch } from '@player/commands'
 import { openQueue } from '@player/components/QueueDrawer/open-queue'
 import { RoomStrip } from '@player/components/RoomStrip'
 import { useRoomSession } from '@player/services/room-session'
@@ -75,7 +75,6 @@ export function MobileBar() {
         duration
       )
     )
-  const close = roomHref ? undefined : () => dispatch({ type: 'clear' })
   const onPointerDown = (event: PointerEvent) => {
     start.current = { x: event.clientX, y: event.clientY }
   }
@@ -87,7 +86,7 @@ export function MobileBar() {
       event.clientX - origin.x,
       event.clientY - origin.y
     )
-    if (action === 'close') close?.()
+    if (action === 'close') closePlayer()
     else if (action === 'expand') expand?.()
   }
   return (
@@ -108,7 +107,8 @@ export function MobileBar() {
         isReader ? stepPage(1) : dispatch({ type: 'next', reason: 'user' })
       }
       onQueue={openQueue}
-      onClose={close}
+      onClose={closePlayer}
+      closeLabel={roomHref ? 'Leave the party' : undefined}
       onExpand={expand}
       onPointerDown={onPointerDown}
       onPointerUp={onPointerUp}

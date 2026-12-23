@@ -31,6 +31,7 @@ type Props = Pick<
   | 'onNext'
   | 'onQueue'
   | 'onClose'
+  | 'closeLabel'
 >
 
 /** Buttons of the bar for the item's variant. */
@@ -92,7 +93,7 @@ export function MobileBarControls(props: Readonly<Props>) {
       {props.onClose ? (
         <button
           type="button"
-          aria-label="Close player"
+          aria-label={props.closeLabel ?? 'Close player'}
           className={BUTTON}
           onClick={props.onClose}
         >

@@ -52,8 +52,9 @@ export interface MiniPlayerViewProps {
   onNext: () => void
   /** Something follows the current item (default `true`). */
   canNext?: boolean
-  /** Absent in a room: people leave it from its page. */
   onClose?: () => void
+  /** What closing does, when it does more than that. */
+  closeLabel?: string
   /** Present when the item has a page to go back to. */
   onExpand?: () => void
   /** Double click on the media: small / large. */
@@ -108,6 +109,7 @@ export function MiniPlayerView(props: Readonly<MiniPlayerViewProps>) {
         lyricLine={props.lyricLine}
         onExpand={props.onExpand}
         onClose={props.onClose}
+        closeLabel={props.closeLabel}
       />
       <MiniTransport
         status={status}

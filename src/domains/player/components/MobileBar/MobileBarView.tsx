@@ -36,8 +36,9 @@ export interface MobileBarViewProps {
   /** Previous page; the reader variant only. */
   onPrevious?: () => void
   onQueue: () => void
-  /** Absent in a room: people leave it from its page. */
   onClose?: () => void
+  /** What closing does, when it does more than that. */
+  closeLabel?: string
   /** Band above the bar: the room the player belongs to. */
   banner?: ReactNode
   /** Present when the item has a page to expand to. */

@@ -12,6 +12,7 @@
 import type { EpisodeDockLinks } from '@player/components/EpisodeDockBar'
 import { toggleFullscreen } from '@player/components/MediaShell/browser'
 import { useIsTouch } from '@player/components/TouchControls'
+import { useRoomSession } from '@player/services/room-session'
 import { isInRoom } from '@player/services/room-state'
 import { playbackControls } from '@player/services/coordinator'
 import { usePlaybackStatus } from '@player/stores/use-player-store'
@@ -42,6 +43,7 @@ export function EpisodeOverlay({
   const status = usePlaybackStatus()
   const { view, onPointer } = useOverlayModel(links)
   const isTouch = useIsTouch()
+  const isWaiting = useRoomSession((state) => state.isWaiting)
   // Fullscreen on touch: TouchControls owns the taps and the center button.
   const isTouchFullscreen = isTouch && isFullscreen === true
   const isClickable =
@@ -93,7 +95,7 @@ export function EpisodeOverlay({
           isPaused={
             status === 'paused' || status === 'idle' || status === 'ended'
           }
-          isHidden={view.resumeCard !== undefined}
+          isHidden={view.resumeCard !== undefined || isWaiting}
           onToggle={playbackControls.toggle}
         />
       ) : null}

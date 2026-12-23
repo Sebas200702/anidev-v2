@@ -75,9 +75,6 @@ export const applyDockMode = (
   }
   const { room } = roomSessionStore.getState()
   room?.setAway?.(isAway)
-  // Opening the page of something is choosing it for the room.
-  if (allowLoad && hasOwnItem(dock))
-    room?.take?.(dock.item, () => dock.element?.isConnected === true)
   const { dockState } = resolved
   const { prefs, ui, playback } = playerStore.getState()
   const { layerMode, shouldPause } = applyMiniPolicy({
@@ -88,6 +85,8 @@ export const applyDockMode = (
     isFloating: isFloating && dockState === 'active',
     isRetuned,
     isResting: ['idle', 'paused'].includes(playback.status),
+    isDismissed:
+      ui.dismissedUid !== undefined && ui.dismissedUid === current?.uid,
   })
   if (shouldPause) playbackControls.pause()
   // A page never replaces what a room is playing.

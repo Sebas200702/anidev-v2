@@ -6,6 +6,7 @@
 import { dispatch } from '@player/commands'
 import type { MangaChapterInfo } from '@player/manga-sources'
 import { markAuto } from '@player/services/queue'
+import { isInRoom } from '@player/services/room-state'
 import { useCurrentItem, usePlayerStore } from '@player/stores/use-player-store'
 import { selectCurrentItem } from '@player/stores/use-player-store/selectors'
 import { countAutoUpcoming, isTopUpDue } from '@player/utils/queue-window'
@@ -67,6 +68,8 @@ export const useNextChapterEnqueue = (
   useEffect(() => {
     // The next page of chapters waits until the auto ones run low.
     if (!isEnabled || !isManga || !isTopUpDue(autoUpcoming)) return
+    // A room lines up its own, once for everybody.
+    if (isInRoom()) return
     const { items, order } = playerStore.getState().queue
     const queuedResourceIds = order.flatMap((uid) =>
       items[uid] ? [items[uid].resourceId] : []

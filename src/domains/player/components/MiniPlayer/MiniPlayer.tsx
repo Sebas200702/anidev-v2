@@ -9,7 +9,7 @@
  * bar replaces it.
  */
 import { selectCanNext } from '@player/stores/use-player-store/selectors'
-import { dispatch } from '@player/commands'
+import { closePlayer, dispatch } from '@player/commands'
 import { SEEK_SHORT_SECONDS } from '@player/constants'
 import { openQueue } from '@player/components/QueueDrawer/open-queue'
 import { RoomStrip } from '@player/components/RoomStrip'
@@ -62,7 +62,8 @@ export function MiniPlayer() {
   if (!isVisible || !item) return null
 
   const route = roomHref ?? getItemRoute(item)
-  const onClose = roomHref ? undefined : () => dispatch({ type: 'clear' })
+  const onClose = closePlayer
+  const closeLabel = roomHref ? 'Leave the party' : undefined
   const onExpand = route ? () => void goToRoute(route) : undefined
   if (item.kind === 'manga') {
     const stepPage = (delta: number) =>
@@ -85,6 +86,7 @@ export function MiniPlayer() {
         onPreviousPage={() => stepPage(-1)}
         onNextPage={() => stepPage(1)}
         onClose={onClose}
+        closeLabel={closeLabel}
         onExpand={onExpand}
       />
     )
@@ -133,6 +135,7 @@ export function MiniPlayer() {
       onSeek={(fraction) => playbackControls.seek(fraction * duration)}
       onSeekBy={(direction) => seekBy(direction * SEEK_SHORT_SECONDS)}
       onClose={onClose}
+      closeLabel={closeLabel}
       onQueue={openQueue}
       onExpand={onExpand}
       onToggleSize={resize.onToggleSize}

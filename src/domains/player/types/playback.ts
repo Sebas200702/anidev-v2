@@ -58,4 +58,6 @@ export type LayerMode = 'hidden' | 'docked' | 'mini'
 export interface UiState {
   layerMode: LayerMode
   isQueueOpen: boolean
+  /** Closed on this item while it rested; it shows again once it plays. */
+  dismissedUid?: string
 }

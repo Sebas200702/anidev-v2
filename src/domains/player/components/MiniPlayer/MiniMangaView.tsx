@@ -36,8 +36,9 @@ export interface MiniMangaViewProps {
   cardRef?: Ref<HTMLDivElement>
   onPreviousPage: () => void
   onNextPage: () => void
-  /** Absent in a room: people leave it from its page. */
   onClose?: () => void
+  /** What closing does, when it does more than that. */
+  closeLabel?: string
   /** Present when the chapter has a page to go back to. */
   onExpand?: () => void
 }
@@ -127,7 +128,9 @@ export function MiniMangaView(props: Readonly<MiniMangaViewProps>) {
               strokeWidth={2}
             />
           </button>
-          {props.onClose ? <MiniCloseButton onClose={props.onClose} /> : null}
+          {props.onClose ? (
+            <MiniCloseButton onClose={props.onClose} label={props.closeLabel} />
+          ) : null}
         </div>
       </div>
       <progress

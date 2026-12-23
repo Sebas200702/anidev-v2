@@ -8,7 +8,6 @@
  */
 import type { PlaybackControls } from '@player/services/coordinator'
 import type { QueueTransport } from '@player/services/transport'
-import type { MediaItem } from '@player/types'
 import type { ComponentType } from 'react'
 
 /** Shared actions a person may be locked out of. */
@@ -40,11 +39,8 @@ export interface PlayerRoom {
    * this device only, so two players never meet.
    */
   setAway?: (isAway: boolean) => void
-  /**
-   * The page the person opened is about `item`: the room changes to it at once
-   * when they may decide that alone.
-   */
-  take?: (item: MediaItem, isStillThere: () => boolean) => void
+  /** Leaves the room; closing the floating player does it. */
+  leave?: () => void
   /** Takes the place of the queue wherever the player shows it. */
   Panel?: ComponentType
   /** Goes over the picture in fullscreen and outside the room's page. */
@@ -62,4 +58,6 @@ export interface RoomSessionState {
   off: readonly RoomAction[]
   /** People whose ask this person can answer right now. */
   waiting: number
+  /** What is on has not started: people's devices are still loading it. */
+  isWaiting: boolean
 }

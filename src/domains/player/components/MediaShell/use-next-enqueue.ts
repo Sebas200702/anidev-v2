@@ -4,6 +4,7 @@
  * @module domains/player/components/MediaShell/use-next-enqueue
  */
 import { markAuto } from '@player/services/queue'
+import { isInRoom } from '@player/services/room-state'
 import type { DockLinks } from '@player/utils/dock-links'
 import {
   pickUpcomingEpisodesToEnqueue,
@@ -50,7 +51,7 @@ export const useNextEpisodeEnqueue = (
   const upcomingKey = JSON.stringify(upcoming)
   // biome-ignore lint/correctness/useExhaustiveDependencies: autoUpcoming re-runs the effect so the next page is queued when the queue runs low
   useEffect(() => {
-    if (!isOwnEpisode) return
+    if (!isOwnEpisode || isInRoom()) return
     const parsed: UpcomingEpisode[] = JSON.parse(upcomingKey)
     const list =
       parsed.length > 0 || nextNumber === undefined

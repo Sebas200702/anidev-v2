@@ -20,6 +20,8 @@ export interface MiniPolicyInput {
   isRetuned?: boolean
   /** Nothing is running: what a reload restores, paused, nobody started it. */
   isResting?: boolean
+  /** The viewer closed it on this item. */
+  isDismissed?: boolean
 }
 
 export interface MiniPolicy {
@@ -46,7 +48,10 @@ export const createMiniPolicy = () => {
     isFloating,
     isRetuned = false,
     isResting = false,
+    isDismissed = false,
   }: MiniPolicyInput): MiniPolicy => {
+    if (wanted === 'mini' && isDismissed && isResting)
+      return { layerMode: 'hidden', shouldPause: false }
     if (wanted !== 'mini' || !current || isAllowed(mini, current)) {
       left = undefined
       return { layerMode: wanted, shouldPause: false }

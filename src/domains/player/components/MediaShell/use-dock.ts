@@ -85,17 +85,15 @@ export const useDock = (): DockRefs => {
         button?.closest<HTMLElement>('[data-player-dock]')?.dataset.item
       )
       if (item) {
-        void prepareToPlay(item, () => {
-          dispatch({ type: 'playNow', item })
-          // Everybody changes with it, so it is watched in the room.
-          const { room } = roomSessionStore.getState()
-          if (room)
-            void import('./browser').then((m) => m.navigateTo(room.href))
-        })
+        void prepareToPlay(item, () => dispatch({ type: 'playNow', item }))
       }
     }
     const unsubscribe = playerStore.subscribe((state, previous) => {
+      const isBack =
+        state.ui.dismissedUid !== undefined &&
+        state.playback.status !== previous.playback.status
       if (
+        !isBack &&
         state.queue.playOrder === previous.queue.playOrder &&
         state.queue.cursor === previous.queue.cursor &&
         state.prefs.floatOnScroll === previous.prefs.floatOnScroll
@@ -104,8 +102,8 @@ export const useDock = (): DockRefs => {
       apply(false)
     })
 
-    // Out of the room, the page's own item takes the player again; into it,
-    // the room may change to that item. Later, so the queue is in place first.
+    // Out of the room, the page's own item takes the player again. Later, so
+    // the queue is in place first.
     const stopRoom = roomSessionStore.subscribe((state, previous) => {
       if (Boolean(previous.room) !== Boolean(state.room))
         queueMicrotask(() => apply(true))
