@@ -1,7 +1,7 @@
 # E2E tests (Playwright)
 
 End-to-end layer that runs the **built application** (`@astrojs/node`
-standalone server, started with `bun run dist/server/entry.mjs`) against a **real Postgres + Dragonfly** stack and asserts
+Bun server, started with `bun run dist/server/entry.mjs`) against a **real Postgres + Dragonfly** stack and asserts
 over real HTTP — the wiring that unit/integration tests skip (middleware, auth
 cookies, the response wrapper, real DB effects).
 

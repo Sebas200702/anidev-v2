@@ -56,6 +56,7 @@ export default defineConfig({
     execArgv: ['--no-experimental-webstorage'],
     include: [
       'src/**/__tests__/**/*.test.{ts,tsx}',
+      'server/**/__tests__/**/*.test.ts',
       'scripts/perf/__tests__/**/*.test.ts',
       'scripts/check-conventions/__tests__/**/*.test.ts',
     ],

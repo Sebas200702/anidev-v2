@@ -28,7 +28,7 @@
     "dev": "astro dev",
     "format": "biome format --write .",
     "format:astro": "prettier --write \"src/**/*.astro\"",
-    "preview": "astro preview",
+    "preview": "bun run dist/server/entry.mjs",
     "scene:index": "bun scripts/scene-index/run.ts",
     "scene:pick": "bun scripts/scene-index/pick.ts",
     "scene:eval": "bun scripts/scene-index/eval.ts",
