@@ -14,18 +14,22 @@ function PersonSheet({
 }: Readonly<{ member: PartyMember; onBack: () => void }>) {
   const ref = useRef<HTMLDialogElement>(null)
   useEffect(() => {
-    ref.current?.showModal()
+    const dialog = ref.current
+    if (!dialog) return
+    // Touching outside closes it; Escape already does by itself.
+    const onClick = (event: MouseEvent) => {
+      if (event.target === dialog) dialog.close()
+    }
+    dialog.showModal()
+    dialog.addEventListener('click', onClick)
+    return () => dialog.removeEventListener('click', onClick)
   }, [])
   return (
-    // biome-ignore lint/a11y/useKeyWithClickEvents: Escape closes a dialog by itself
     <dialog
       ref={ref}
       data-modal
       aria-label={`Permissions of ${member.name}`}
       onClose={onBack}
-      onClick={(event) => {
-        if (event.target === ref.current) ref.current.close()
-      }}
       className="backdrop:bg-scrim/80 mx-0 mt-auto mb-0 w-full max-w-none bg-transparent p-0 text-inherit"
     >
       <div className="bg-surface-raised border-border-strong flex max-h-[85dvh] flex-col border-t-2 px-4 pt-2.5 pb-5">
