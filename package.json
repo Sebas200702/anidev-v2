@@ -60,7 +60,7 @@
     "drizzle-orm": "0.45.4",
     "hls.js": "^1.7.5",
     "ioredis": "6.2.0",
-    "nodemailer": "^10.6.7",
+    "nodemailer": "^11.1.0",
     "pg": "^8.13.1",
     "pino": "10.4.0",
     "react": "19.3.1",
