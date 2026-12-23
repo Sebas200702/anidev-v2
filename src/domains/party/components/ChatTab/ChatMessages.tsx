@@ -57,7 +57,7 @@ export function ChatMessages({
       aria-label="Messages"
       aria-live="polite"
       // biome-ignore lint/a11y/noNoninteractiveTabindex: a scrolling area needs keyboard access
-      tabIndex={0}
+      tabIndex={0} // NOSONAR: same reason
       className="scrollbar-plain focus-visible:outline-focus flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto pr-1 focus-visible:outline-2"
     >
       {entries.map((entry) => {

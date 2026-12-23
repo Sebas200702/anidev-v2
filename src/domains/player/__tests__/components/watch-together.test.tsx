@@ -32,7 +32,7 @@ const button = () => host.querySelector('button')
 describe('WatchTogether', () => {
   it('says where people land and links to the create dialog', () => {
     act(() => button()?.click())
-    const card = host.querySelector('[role="dialog"]')
+    const card = host.querySelector('dialog')
     expect(card?.textContent).toContain('Bring people to 04:10')
     expect(card?.querySelector('a')?.getAttribute('href')).toBe('/party#create')
   })
@@ -42,7 +42,7 @@ describe('WatchTogether', () => {
     act(() => {
       document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
     })
-    expect(host.querySelector('[role="dialog"]')).toBeNull()
+    expect(host.querySelector('dialog')).toBeNull()
     expect(document.activeElement).toBe(button())
   })
 

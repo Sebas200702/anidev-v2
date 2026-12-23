@@ -15,11 +15,7 @@ import type { PartyCommand, StoredAsk } from '@party/schemas'
 import { applyCommand } from '@party/services/command'
 import type { PartyPermissionLevels } from '@party/types'
 
-const TIED_TO_ITEM: readonly PartyCommand['type'][] = [
-  'next',
-  'previous',
-  'seek',
-]
+const TIED_TO_ITEM = new Set<PartyCommand['type']>(['next', 'previous', 'seek'])
 
 export const runAsk = (
   room: { id: number; code: string },
@@ -32,7 +28,7 @@ export const runAsk = (
       playbackStateStore.get(room.code),
     ])
     if (!now) throw partyRoomNotFound(room.code)
-    if (TIED_TO_ITEM.includes(command.type) && (playback?.uid ?? null) !== uid)
+    if (TIED_TO_ITEM.has(command.type) && (playback?.uid ?? null) !== uid)
       throw partyAskGone(room.code, id)
     return applyCommand(
       { roomId: room.id, code: room.code, actorId: userId, permissions },

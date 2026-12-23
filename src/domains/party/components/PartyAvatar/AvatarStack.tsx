@@ -14,6 +14,17 @@ export interface AvatarStackProps {
 
 const RING = 'ring-surface ring-2'
 
+/** Faces have no id, and two people may share name and picture. */
+const withKeys = (people: readonly PartyFace[]) => {
+  const times = new Map<string, number>()
+  return people.map((person) => {
+    const look = `${person.name} ${person.avatar ?? ''}`
+    const time = (times.get(look) ?? 0) + 1
+    times.set(look, time)
+    return { person, key: `${look} ${time}` }
+  })
+}
+
 export function AvatarStack({
   people,
   total = people.length,
@@ -23,9 +34,8 @@ export function AvatarStack({
   const rest = total - shown.length
   return (
     <span aria-hidden="true" className="flex -space-x-1.5">
-      {shown.map((person, index) => (
-        // biome-ignore lint/suspicious/noArrayIndexKey: names repeat and the order is fixed
-        <PartyAvatar key={index} tone={index} {...person} className={RING} />
+      {withKeys(shown).map(({ person, key }, index) => (
+        <PartyAvatar key={key} tone={index} {...person} className={RING} />
       ))}
       {rest > 0 ? (
         <span

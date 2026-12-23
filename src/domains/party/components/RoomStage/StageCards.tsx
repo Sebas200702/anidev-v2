@@ -23,7 +23,8 @@ function Card({
 }>) {
   return (
     <div
-      role="status"
+      aria-live="polite"
+      aria-atomic="true"
       className="bg-surface-raised border-border-strong rounded-editorial shadow-hard text-on-surface pointer-events-auto flex w-76 max-w-full flex-col gap-2 border-2 p-4"
     >
       <h2 className="font-heading flex items-center gap-2 text-15 font-bold">
@@ -90,7 +91,7 @@ export function StageCards() {
       >
         <p className="text-editorial-ink flex items-center gap-2 text-13">
           <span aria-hidden="true" className="eq-pulse" />
-          Waiting for an answer
+          <span>Waiting for an answer</span>
         </p>
       </Card>
     )

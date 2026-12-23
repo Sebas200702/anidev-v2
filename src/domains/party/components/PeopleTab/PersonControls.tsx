@@ -12,6 +12,9 @@ import { RolePicker } from './RolePicker'
 const ICON_BUTTON =
   'text-on-surface-muted hover:text-on-surface focus-visible:outline-focus rounded-editorial grid size-9 shrink-0 cursor-pointer place-items-center focus-visible:outline-2 pointer-coarse:h-11'
 
+/** "Keep" takes the place, and the focus, of the button just pressed. */
+const takeFocus = (button: HTMLButtonElement | null) => button?.focus()
+
 export interface PersonControlsProps {
   member: PartyMember & { role: 'dj' | 'listener' }
   onOpen: (userId: string) => void
@@ -40,8 +43,7 @@ export function PersonControls({
         </button>
         <button
           type="button"
-          // biome-ignore lint/a11y/noAutofocus: takes the place of the button just pressed
-          autoFocus
+          ref={takeFocus}
           className="button-ghost min-h-9 px-3 pointer-coarse:min-h-11"
           onClick={() => setIsRemoving(false)}
         >

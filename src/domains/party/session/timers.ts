@@ -35,8 +35,9 @@ const keepSeat = (code: string) => {
 
 /** Says the page is closing, so nobody waits for a heartbeat that never comes. */
 const sayGoodbye = (code: string) => {
-  const onHide = () =>
-    void navigator.sendBeacon?.(`/api/party-rooms/${code}/away`)
+  const onHide = () => {
+    navigator.sendBeacon?.(`/api/party-rooms/${code}/away`)
+  }
   window.addEventListener('pagehide', onHide)
   return () => window.removeEventListener('pagehide', onHide)
 }

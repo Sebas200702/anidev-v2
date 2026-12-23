@@ -31,7 +31,7 @@ export const beatPresence = async (): Promise<void> => {
   isBeating = true
   try {
     const oldest = Date.now() - PRESENCE_CONFIRM_SECONDS * 1000
-    for (const stream of [...streams])
+    for (const stream of streams)
       if (stream.confirmedAt < oldest) stream.close()
 
     const here = [...streams].filter(({ isMuted }) => !isMuted)

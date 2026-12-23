@@ -32,10 +32,12 @@ export function RoomStripView({
   isDocked = false,
 }: Readonly<RoomStripViewProps>) {
   const rest = people.length - SHOWN
+  const asking = waiting > 0 ? `, ${waiting} waiting for you` : ''
+  const label = `Back to the room ${name}${asking}`
   return (
     <a
       href={href}
-      aria-label={`Back to the room ${name}${waiting > 0 ? `, ${waiting} waiting for you` : ''}`}
+      aria-label={label}
       className={`focus-visible:outline-focus bg-brand-700 flex items-center gap-2.5 text-neutral-50 focus-visible:outline-2 focus-visible:-outline-offset-2 ${isDocked ? 'rounded-editorial h-11 px-3.5' : 'h-9 px-2.5'}`}
     >
       <IconTicket aria-hidden="true" className="size-4 shrink-0" />

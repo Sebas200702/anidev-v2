@@ -30,6 +30,11 @@ import { RolePicker } from './RolePicker'
 const FOCUS =
   'focus-visible:outline-focus cursor-pointer focus-visible:outline-2'
 
+const describeChanges = (total: number, role: 'dj' | 'listener'): string => {
+  if (total === 0) return `Same as every ${role === 'dj' ? 'DJ' : 'listener'}`
+  return `${total} ${total === 1 ? 'change' : 'changes'} from the role`
+}
+
 export function PersonPanel({
   member,
   onBack,
@@ -39,7 +44,6 @@ export function PersonPanel({
   const chatMode = usePartySession((state) => state.chatMode)
   if (role === 'host') return null
   const changed = changedPermissions(role, rolePermissions, overrides)
-  const roleName = role === 'dj' ? 'DJ' : 'listener'
   return (
     <div className="scrollbar-plain flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto md:-mr-2 md:pr-2">
       <button
@@ -59,9 +63,7 @@ export function PersonPanel({
           <span
             className={`block text-13 ${changed.length > 0 ? 'text-editorial-ink' : 'text-on-surface-muted'}`}
           >
-            {changed.length === 0
-              ? `Same as every ${roleName}`
-              : `${changed.length} ${changed.length === 1 ? 'change' : 'changes'} from the role`}
+            {describeChanges(changed.length, role)}
           </span>
         </span>
         {changed.length > 0 ? (

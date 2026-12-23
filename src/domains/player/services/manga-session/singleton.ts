@@ -36,7 +36,10 @@ export const openChapter: Parameters<
   const current = selectCurrentItem(playerStore.getState())
   if (current?.kind !== 'manga') return
   // The room's queue decides which chapter follows, for everyone.
-  if (isInRoom()) return void dispatch({ type: 'next', reason: 'user' })
+  if (isInRoom()) {
+    dispatch({ type: 'next', reason: 'user' })
+    return
+  }
   const { mangaId } = current.payload
   playMangaChapter({
     malId: Number(mangaId),

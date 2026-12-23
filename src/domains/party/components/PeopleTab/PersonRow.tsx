@@ -31,6 +31,11 @@ function RoleChip({ role }: Readonly<{ role: PartyMember['role'] }>) {
   )
 }
 
+const describeArrival = ({ role, joinedAt }: PartyMember, isMe: boolean) => {
+  if (isMe && role === 'host') return 'You, opened the room'
+  return `${isMe ? 'You, joined' : 'Joined'} ${formatHour(joinedAt)}`
+}
+
 export function PersonRow({
   member,
   isMe,
@@ -41,7 +46,7 @@ export function PersonRow({
   /** Only the host decides about people. */
   onOpen?: (userId: string) => void
 }>) {
-  const { name, role, overrides, joinedAt } = member
+  const { name, role, overrides } = member
   const rolePermissions = usePartySession((state) => state.rolePermissions)
   const changes = changedPermissions(role, rolePermissions, overrides).length
   const isManaged = onOpen && role !== 'host'
@@ -56,9 +61,7 @@ export function PersonRow({
           </span>
         ) : (
           <span className="text-on-surface-muted block text-xs">
-            {isMe && role === 'host'
-              ? 'You, opened the room'
-              : `${isMe ? 'You, joined' : 'Joined'} ${formatHour(joinedAt)}`}
+            {describeArrival(member, isMe)}
           </span>
         )}
       </span>

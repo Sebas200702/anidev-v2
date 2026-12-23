@@ -40,6 +40,22 @@ const isAwayFromRoom = (
 ): boolean =>
   isInRoom() && hasOwnItem(dock) && dock.item.resourceId !== current?.resourceId
 
+const setPaused = () =>
+  playerStore.setState((state) => ({
+    playback: { ...state.playback, status: 'paused' },
+  }))
+
+/** Entering the page of something that failed loads it again, paused. */
+const retryFailed = (
+  dock: DockRefs,
+  current: { resourceId: string } | undefined
+): void => {
+  if (!dock.item || current?.resourceId !== dock.item.resourceId) return
+  if (playerStore.getState().playback.status !== 'error') return
+  setPaused()
+  playbackControls.retry()
+}
+
 const applyMiniPolicy = createMiniPolicy()
 
 /**
@@ -102,24 +118,11 @@ export const applyDockMode = (
       ['playing', 'loading'].includes(playback.status) &&
       isSameWork(current, dock.item)
     dispatch({ type: 'playNow', item: dock.item })
-    if (!keepsPlaying)
-      playerStore.setState((state) => ({
-        playback: { ...state.playback, status: 'paused' },
-      }))
+    if (!keepsPlaying) setPaused()
     applyDockMode(refs, false, isFloating)
     return
   }
-  if (
-    allowLoad &&
-    dock.item &&
-    current?.resourceId === dock.item.resourceId &&
-    playerStore.getState().playback.status === 'error'
-  ) {
-    playerStore.setState((state) => ({
-      playback: { ...state.playback, status: 'paused' },
-    }))
-    playbackControls.retry()
-  }
+  if (allowLoad) retryFailed(dock, current)
   if (dock.element) {
     dock.element.dataset.state = dockState
     if (dock.isRoom) dock.element.dataset.kind = dock.item?.kind ?? ''

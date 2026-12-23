@@ -17,11 +17,7 @@ import { partySessionStore } from './store'
 const ASK_MS = 60_000
 
 /** Asking twice for these before an answer would say the same thing. */
-const REPEATABLE: readonly PartyCommand['type'][] = [
-  'enqueue',
-  'remove',
-  'move',
-]
+const REPEATABLE = new Set<PartyCommand['type']>(['enqueue', 'remove', 'move'])
 
 /** Tells the player how many people wait, for the pages outside the room. */
 export const countWaiting = (): (() => void) =>
@@ -34,7 +30,7 @@ export const askRoom = async (body: PartyCommandBody): Promise<void> => {
   const { code, revision, asked } = partySessionStore.getState()
   if (!code) return
   const isWaiting = asked.some(({ type }) => type === body.type)
-  if (isWaiting && !REPEATABLE.includes(body.type)) return
+  if (isWaiting && !REPEATABLE.has(body.type)) return
   const answer = await callParty('POST', `/${code}/asks`, {
     ...body,
     id: crypto.randomUUID(),

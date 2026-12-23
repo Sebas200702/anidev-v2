@@ -57,7 +57,7 @@ const checkSeat = async (code: string): Promise<RoomGlance | null> => {
 const investigate = async (code: string) => {
   const data = await checkSeat(code)
   if (!isCurrent(code)) return
-  if (data && data.viewer.role === null) {
+  if (data?.viewer.role === null) {
     // Away for so long that the seat was given up: sit down again.
     const { isOk } = await callParty('POST', `/${code}/join`, {})
     if (!isCurrent(code)) return

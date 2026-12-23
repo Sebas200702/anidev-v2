@@ -29,7 +29,10 @@ export const nameItem = (item: Named): string => {
 }
 
 /** What several items of a kind may share, and how to say it. */
-const GROUPS: Record<Named['kind'], [string, (item: Named) => unknown]> = {
+const GROUPS: Record<
+  Named['kind'],
+  [string, (item: Named) => string | undefined]
+> = {
   episode: ['episodes of', ({ subtitle }) => subtitle],
   music: ['songs by', ({ subtitle }) => subtitle],
   trailer: ['trailers of', ({ subtitle }) => subtitle],

@@ -34,9 +34,9 @@ describe('readRoomForm', () => {
     expect(locked.rolePermissions.listener.skip).toBe('allow')
     expect(locked.rolePermissions.dj.rate).toBe('block')
     for (const body of [open, locked])
-      expect(createPartyRoomRequestSchema.safeParse({ body }).error).toBe(
-        undefined
-      )
+      expect(
+        createPartyRoomRequestSchema.safeParse({ body }).error
+      ).toBeUndefined()
   })
 })
 

@@ -23,7 +23,7 @@ interface Opened {
   permission?: PartyPermission
 }
 
-const GONE = ['PARTY_ROOM_NOT_FOUND', 'PARTY_ROOM_CLOSED']
+const GONE = new Set(['PARTY_ROOM_NOT_FOUND', 'PARTY_ROOM_CLOSED'])
 
 const post = (code: string, path: string, isReplacing: boolean) =>
   callParty<Opened>('POST', `/${code}/open`, {
@@ -63,7 +63,7 @@ export const openPage = async (
   markSent(page.resourceId)
   const answer = await send(code, path, isReplacing)
   if (answer.data) explain(answer.data)
-  else if (answer.status === 403 || GONE.includes(answer.code ?? '')) {
+  else if (answer.status === 403 || GONE.has(answer.code ?? '')) {
     if (partySessionStore.getState().code !== code) forgetRoom()
     return 'page'
   } else if (answer.code === 'PARTY_NOTHING_TO_PLAY') return 'page'

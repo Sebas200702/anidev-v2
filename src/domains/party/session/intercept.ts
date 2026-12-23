@@ -50,7 +50,11 @@ export const interceptPlayback = (
     if (event.navigationType === 'traverse') {
       // Going back is not choosing: the room stays on what it is on.
       history.replaceState(history.state, '', room.href)
-      if (isHere) event.loader = async () => stay(event)
+      if (isHere)
+        event.loader = () => {
+          stay(event)
+          return Promise.resolve()
+        }
       return
     }
     event.loader = async () => {

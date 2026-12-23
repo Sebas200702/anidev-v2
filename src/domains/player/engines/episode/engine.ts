@@ -35,7 +35,7 @@ import { patchSession, resetSession, setEpisodeControls } from './session'
 import { castTargetOf } from './cast-target'
 import { createVideoAudio } from './audio-route'
 import { createSceneHook } from './scene-hook'
-import { createVideoElement, readSnapshot } from './video'
+import { createVideoElement, rateSetterOf, readSnapshot } from './video'
 import { bindVideoEvents } from './video-events'
 import type { EpisodeEngineDeps } from './deps'
 
@@ -115,7 +115,7 @@ export const createEpisodeEngine = (
     },
     setVolume: sound.setVolume,
     setRate: controls.applyRate,
-    nudge: (rate) => void Object.assign(video, { playbackRate: rate }),
+    nudge: rateSetterOf(video),
     getSnapshot: () =>
       controls.switching.hold(readSnapshot(video, ctx.isLoading)),
     castTarget: () => castTargetOf(ctx),
