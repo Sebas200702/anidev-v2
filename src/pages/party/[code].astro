@@ -8,6 +8,7 @@
  * code nobody has goes back to the lobby, which says so under the field.
  */
 import { config } from '@config/index'
+import { isRealUser } from '@auth/utils/is-real-user'
 import Base from '@layouts/base-layout.astro'
 import { PRIVATE_HTML_CACHE_CONTROL } from '@middleware/html-cache'
 import { PartyRoom } from '@party/components/party-room'
@@ -45,5 +46,5 @@ Astro.response.headers.set('Cache-Control', PRIVATE_HTML_CACHE_CONTROL)
   hasGuestNotice={false}
   isBare={!isInside}
 >
-  {isInside ? <PartyRoom room={room} /> : <RoomDoor room={room} state={state} />}
+  {isInside ? <PartyRoom room={room} /> : <RoomDoor room={room} state={state} isGuest={!isRealUser(Astro.locals.user)} />}
 </Base>

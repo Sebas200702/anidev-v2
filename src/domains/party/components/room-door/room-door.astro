@@ -11,18 +11,20 @@ import { Icon } from '@components/icon'
 import { IconArrowRight } from '@components/icon/icons'
 import { Isotipo } from '@components/logos'
 import { AvatarStack } from '@party/components/PartyAvatar'
-import { ROOM_PASSWORD_MAX_LENGTH } from '@party/constants'
 import type { PartyRoomPreview } from '@party/services/preview'
-import { describePeople, spaceCode } from '@party/utils/describe-room'
+import { describePeople } from '@party/utils/describe-room'
+import DoorTicket from './door-ticket.astro'
 import DoorBackdrop from './door-backdrop.astro'
 import type { DoorState } from './types'
 
 interface Props {
   room: PartyRoomPreview
   state: DoorState
+  /** It takes an account to go in: guests get the way to sign in. */
+  isGuest?: boolean
 }
 
-const { room, state } = Astro.props
+const { room, state, isGuest = false } = Astro.props
 const { code, name, people, memberCount, nowPlaying } = room
 const [host] = people
 const hasPassword = room.accessType === 'password'
@@ -61,44 +63,11 @@ const NOTES = {
     {
       state === 'open' ? (
         <>
-          <div class="party-ticket-shadow max-w-140">
-            <form data-room-door data-code={code} class="party-ticket bg-neutral-50 text-neutral-950 rounded-editorial flex max-sm:flex-col">
-              <div class="min-w-0 flex-1 p-5 sm:px-6">
-                <p class="font-label text-11 tracking-[0.2em] text-neutral-600 uppercase">Room</p>
-                <p class="font-label mt-1 text-22 font-bold tracking-[0.08em] sm:text-28">{spaceCode(code)}</p>
-                {hasPassword && (
-                  <>
-                    <label for="door-password" class="mt-4 mb-2 block text-sm font-bold">
-                      Password
-                    </label>
-                    <input
-                      id="door-password"
-                      name="password"
-                      type="password"
-                      required
-                      placeholder={host ? `Ask ${host.name} for it` : undefined}
-                      maxlength={ROOM_PASSWORD_MAX_LENGTH}
-                      autocomplete="off"
-                      aria-describedby="door-error"
-                      class="font-label focus-visible:outline-brand-700 rounded-editorial h-11.5 w-full border-2 border-neutral-950 bg-neutral-50 px-3 text-base placeholder:text-neutral-600 focus-visible:outline-2 focus-visible:outline-offset-2"
-                    />
-                  </>
-                )}
-                <p id="door-error" data-door-error role="alert" class="text-danger-deep mt-3 text-sm font-bold" hidden />
-              </div>
-              <div class="grid flex-none place-items-center border-neutral-400 p-4 pt-0 sm:w-(--stub) sm:border-l-2 sm:border-dashed sm:p-5">
-                <button
-                  type="submit"
-                  class="font-label rounded-editorial bg-neutral-950 focus-visible:outline-brand-700 flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 text-xs tracking-[0.18em] text-neutral-50 uppercase focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-60"
-                >
-                  Go in
-                  <Icon icon={IconArrowRight} class="size-4" aria-hidden="true" />
-                </button>
-              </div>
-            </form>
-          </div>
+          <DoorTicket code={code} hostName={host?.name} hasPassword={hasPassword} isGuest={isGuest} />
           <p class="text-on-surface-muted max-w-[44ch]">
-            You come in as a listener, right where the room is now.{' '}
+            {isGuest
+              ? 'It takes an account to go in. It is free, and you come right back to this room.'
+              : 'You come in as a listener, right where the room is now.'}{' '}
             <a href="/party#rooms" class="text-editorial-ink hover:text-on-surface focus-visible:outline-focus underline underline-offset-4 focus-visible:outline-2">
               See open rooms instead
             </a>

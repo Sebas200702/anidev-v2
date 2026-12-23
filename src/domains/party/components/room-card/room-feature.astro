@@ -9,16 +9,20 @@ import { Icon } from '@components/icon'
 import { IconArrowRight, IconPlayerPlayFilled } from '@components/icon/icons'
 import { AvatarStack } from '@party/components/PartyAvatar'
 import type { PartyRoomPreview } from '@party/services/preview'
+import { wayIn } from '@party/utils/way-in'
 import { KIND_LABELS } from '@party/utils/describe-room'
 import { formatClock } from '@player/utils/format-time'
 import RoomArt from './room-art.astro'
 
 interface Props {
   room: PartyRoomPreview
+  /** Guests create an account on the way in. */
+  isGuest?: boolean
 }
 
 const { code, name, memberCount, people, nowPlaying, upNext } =
   Astro.props.room
+const href = wayIn(code, Astro.props.isGuest === true)
 const length = nowPlaying?.durationSeconds
 const done = length ? Math.min(100, ((nowPlaying?.position ?? 0) / length) * 100) : 0
 const others = (upNext?.count ?? 1) - 1
@@ -69,7 +73,7 @@ const others = (upNext?.count ?? 1) - 1
       <span class="font-label text-brand-200 text-11 tracking-[0.2em] uppercase">in the room</span>
     </p>
     <div class="max-sm:hidden"><AvatarStack people={people} total={memberCount} /></div>
-    <a href={`/party/${code}`} aria-label={`Join ${name}`} class="button-tertiary min-h-11">
+    <a href={href} aria-label={`Join ${name}`} class="button-tertiary min-h-11">
       Join
       <Icon icon={IconArrowRight} class="size-4" aria-hidden="true" />
     </a>

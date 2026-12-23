@@ -7,9 +7,8 @@ import { openModal } from '@components/modal'
 import { PARTY_PERMISSIONS, MAX_ACTIVE_ROOMS_PER_USER } from '@party/constants'
 import { LISTENER_PRESETS, matchPreset } from '@party/policies/presets'
 import { callParty } from '@party/session/api'
-import { ensureSession } from '@utils/ensure-session'
 import { navigate } from 'astro:transitions/client'
-import { CREATE_ROOM_MODAL_ID } from './constants'
+import { CREATE_ROOM_HASH, CREATE_ROOM_MODAL_ID } from './constants'
 import { readPlayerStart, showPlayerStart } from './player-start'
 import { findProblems, readLevels, readRoomForm } from './read-form'
 
@@ -46,7 +45,6 @@ const showProblem = (form: HTMLFormElement, name: string, text?: string) => {
 const openRoom = async (form: HTMLFormElement): Promise<string | null> => {
   const data = new FormData(form)
   const start = data.get('bringQueue') ? readPlayerStart() : null
-  await ensureSession()
   const answer = await callParty<{ code: string }>(
     'POST',
     '',
@@ -54,6 +52,7 @@ const openRoom = async (form: HTMLFormElement): Promise<string | null> => {
   )
   if (answer.code === 'PARTY_ROOM_LIMIT_EXCEEDED')
     return `You already have ${MAX_ACTIVE_ROOMS_PER_USER} rooms open. Close one first.`
+  if (answer.status === 401) return 'Sign in to open a room.'
   if (!answer.data) return 'The room could not be opened. Try again.'
   const { code } = answer.data
   if (start) {
@@ -65,6 +64,13 @@ const openRoom = async (form: HTMLFormElement): Promise<string | null> => {
   }
   await navigate(`/party/${code}`)
   return null
+}
+
+/** "Watch together" on a player page leads here with the dialog open. */
+export const openFromAddress = (): undefined => {
+  const dialog = document.getElementById(CREATE_ROOM_MODAL_ID)
+  if (location.hash === CREATE_ROOM_HASH && dialog instanceof HTMLDialogElement)
+    openModal(dialog)
 }
 
 export const initCreateRoom = (): (() => void) | undefined => {
@@ -106,8 +112,7 @@ export const initCreateRoom = (): (() => void) | undefined => {
   form.addEventListener('submit', onSubmit)
   const observer = new MutationObserver(onOpen)
   observer.observe(dialog, { attributeFilter: ['open'] })
-  // "Watch together" on a player page leads here with the dialog open.
-  if (location.hash === '#create') openModal(dialog)
+  openFromAddress()
   return () => {
     observer.disconnect()
     form.removeEventListener('change', onChange)

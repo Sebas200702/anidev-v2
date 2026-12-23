@@ -14,8 +14,11 @@ import type { PartyRoomPreview } from '@party/services/preview'
 interface Props {
   rooms: Promise<PartyRoomPreview[] | null>
   createModalId: string
+  /** Guests create an account on the way into a room. */
+  isGuest?: boolean
 }
 
+const { isGuest = false } = Astro.props
 const rooms = await Astro.props.rooms
 const [newest, ...others] = rooms ?? []
 ---
@@ -28,12 +31,12 @@ const [newest, ...others] = rooms ?? []
     newest ? (
       <div class="mt-4 flex flex-col gap-5 sm:mt-6">
         <div class="max-sm:hidden">
-          <RoomFeature room={newest} />
+          <RoomFeature room={newest} isGuest={isGuest} />
         </div>
         <ul class="flex flex-col gap-2.5 sm:hidden">
           {rooms?.map((room) => (
             <li>
-              <RoomLine room={room} />
+              <RoomLine room={room} isGuest={isGuest} />
             </li>
           ))}
         </ul>
@@ -41,7 +44,7 @@ const [newest, ...others] = rooms ?? []
           <ul class="hidden gap-5 sm:grid sm:grid-cols-[repeat(auto-fill,minmax(min(20rem,100%),1fr))]">
             {others.map((room) => (
               <li class="flex min-w-0">
-                <RoomCard room={room} />
+                <RoomCard room={room} isGuest={isGuest} />
               </li>
             ))}
           </ul>

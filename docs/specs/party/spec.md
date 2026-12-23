@@ -30,7 +30,7 @@ become the room's only host.
 - **WHEN** a non-member joins with a missing or wrong password
 - **THEN** the response is `403` and they are not added
 - **AND WHEN** they join with the right password
-- **THEN** the response is `200` with `{ room, role: "listener" }`
+- **THEN** the response is `200` with `{ room, role: "listener", userId }`
 
 #### Scenario: Guessing a room password
 
@@ -66,6 +66,14 @@ become the room's only host.
 `GET /api/party-rooms` SHALL list active `public` rooms newest first
 (`limit` 1–50, default 20). Every `/api/party-rooms` route SHALL require a
 session (`401` otherwise).
+
+#### Scenario: Without an account
+
+- **WHEN** an anonymous (guest) session creates a room or joins one
+- **THEN** the response is `401 AUTH_REQUIRED`, and the lobby dialog and the room's
+  door offer to create an account or sign in and come back
+- **AND** joining from the lobby, by code or by picking a public room, leads to
+  creating an account and then into that room
 
 ### Requirement: Room preview
 
@@ -189,8 +197,7 @@ A room with no activity for more than 5 minutes SHALL be closed, its playback
 state dropped and `closed` (`reason: "idle"`) announced. Activity is a heartbeat
 or an accepted command. A sweeper SHALL run in the server process (first sweep
 shortly after the first room request, then every 60 seconds) under a short
-Dragonfly lock so several instances do not sweep at once. Members are not
-evicted for missed heartbeats. The room's clock runs on the server: a host or
+Dragonfly lock so several instances do not sweep at once. The room's clock runs on the server: a host or
 member who loses the connection does not pause anybody, and comes back to where
 the room is.
 
@@ -238,6 +245,37 @@ advances. The response SHALL be `200 { revision, isDuplicate }`.
 - **WHEN** a command is sent to a closed room
 - **THEN** the response is `409 PARTY_ROOM_CLOSED`
 
+### Requirement: People who are gone
+
+The same sweep SHALL take out members of open rooms not heard of for more than
+120 seconds (240 for the host), as if they had left, announcing `left` with
+`isLost: true` and ending their stream. `POST /:code/away` (`204`), sent as a
+beacon when the page closes, SHALL leave 40 seconds instead, so a reload fits.
+A join or heartbeat SHALL count as being heard of. Someone taken out this way MAY
+join again under the rules of the room.
+
+#### Scenario: Closing the app
+
+- **WHEN** a listener closes the tab without leaving
+- **THEN** a sweep takes them out within about two minutes
+- **AND WHEN** nobody else is in the room
+- **THEN** the room closes
+
+### Requirement: Starting together
+
+A new current item other than a chapter SHALL wait at its first second with
+`status: "loading"`. `POST /:code/ready` `{ uid }` (`204`) reports that the
+caller's device has loaded it. The server SHALL switch to `playing`, anchored at
+that moment, and send a `playback` event with a new revision once every member
+reported, or 8 seconds after the first one. Clients SHALL repeat the report every
+2 seconds while the room waits. `play` starts a waiting room at once.
+
+#### Scenario: Somebody is slow
+
+- **WHEN** one of three devices has not loaded the episode 8 seconds after the
+  first one did
+- **THEN** the room starts and that device joins at the room's second
+
 ### Requirement: Playback state
 
 The server SHALL keep one playback state per room in Dragonfly, shaped
@@ -246,8 +284,8 @@ Only `status: "playing"` advances; position at any time is
 `position + (now − wallClock) × rate`. Every playback command SHALL re-anchor
 `positionAt` at the server clock: `play` resumes (or jumps to `payload.position`),
 `pause` freezes the position reached, `seek` moves it, `rate` re-anchors then
-changes speed, `setCurrent` switches item, rewinds and plays it (`uid: null` →
-`idle`). Playback ticks SHALL NOT write to PostgreSQL. The state SHALL expire
+changes speed, `setCurrent` switches item, rewinds and plays it once loaded
+(`uid: null` → `idle`). Playback ticks SHALL NOT write to PostgreSQL. The state SHALL expire
 with the room's idle window.
 
 #### Scenario: Pausing a playing room
@@ -317,17 +355,27 @@ not apply inside a room.
 
 - **WHEN** a member with `add` and `pick` enqueues items with `position: 'now'`
 - **THEN** they are inserted right after the current item and the first of them
-  becomes current from 0, `playing`
+  becomes current from 0 and plays once loaded
 
 #### Scenario: Opening the page of something while in a room
 
-- **WHEN** a member with `add` and `pick` opens the page of an episode, song or
-  chapter the room is not on
-- **THEN** their client puts it on for the room without a press, and whoever was
-  on the page of the previous item is taken to the room
-- **AND WHEN** the member lacks one of them
-- **THEN** nothing is sent or asked, the page shows a still player and the
-  room's picture hides, so two players never show at once
+- **WHEN** a member goes to the playback page of an episode, chapter or song, by a
+  link or by its address
+- **THEN** their client goes to the room's page instead, without requesting that
+  page when it was a link, and sends `POST /:code/open` `{ path }`
+- **AND** the server puts it on (`playing`), adds it to the queue when the member
+  may add but not pick (`queued`), asks for it (`asked`), or answers `blocked`
+  with the missing `permission`
+- **AND WHEN** they go back or forward to such a page
+- **THEN** they land in the room and nothing changes in it
+
+#### Scenario: What goes on by itself
+
+- **GIVEN** a host whose queue preferences line up the next episodes or chapters
+- **WHEN** the room is on one of them
+- **THEN** the host's client adds the ones that follow, marked `origin: "auto"`
+- **AND** items people add go before them, and putting something else on drops
+  them
 
 #### Scenario: Navigation
 

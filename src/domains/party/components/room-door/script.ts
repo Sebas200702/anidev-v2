@@ -7,12 +7,12 @@
  * loading the same address again. The press also lets the browser play sound.
  */
 import { callParty, type PartyAnswer } from '@party/session/api'
-import { ensureSession } from '@utils/ensure-session'
 import { navigate } from 'astro:transitions/client'
 
 const explain = ({ status, code }: PartyAnswer, hasPassword: boolean) => {
   if (code === 'PARTY_ROOM_CLOSED' || status === 404)
     return 'This room just closed.'
+  if (status === 401) return 'Sign in to go in.'
   if (status === 429) return 'Too many tries. Wait a few minutes.'
   if (status === 403)
     return hasPassword
@@ -32,7 +32,6 @@ export const initRoomDoor = (): (() => void) | undefined => {
   const onSubmit = async (event: SubmitEvent) => {
     event.preventDefault()
     if (button) button.disabled = true
-    await ensureSession()
     const body = input ? { password: input.value } : {}
     const answer = await callParty('POST', `/${code}/join`, body)
     if (answer.isOk) {

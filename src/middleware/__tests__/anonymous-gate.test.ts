@@ -27,6 +27,8 @@ const GATED: ReadonlyArray<[string, string]> = [
   ['PATCH', '/api/user/u1'],
   ['PATCH', '/api/user/u1/preferences'],
   ['PUT', '/api/user/u1/avatar'],
+  ['POST', '/api/party-rooms'],
+  ['POST', '/api/party-rooms/ABCDEFGH/join'],
 ]
 
 const variants = (path: string): string[] => [

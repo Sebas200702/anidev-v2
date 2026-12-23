@@ -34,9 +34,12 @@ behavior: [`spec.md`](./spec.md). This note only says how to talk to it.
 | `GET /api/party-rooms/time`                     | `{ serverTime }` for clock offset / RTT                                |
 | `GET /api/party-rooms/:code`                    | room preview + `viewer`                                                |
 | `PATCH /api/party-rooms/:code`                  | `{ rolePermissions?, chatMode? }`, host only                           |
-| `POST /api/party-rooms/:code/join`              | `{ password? }` → `{ room, role }`                                     |
+| `POST /api/party-rooms/:code/join`              | `{ password? }` → `{ room, role, userId }`                             |
 | `POST /api/party-rooms/:code/leave`             | 204                                                                    |
 | `POST /api/party-rooms/:code/heartbeat`         | 204, **every 25 s**                                                    |
+| `POST /api/party-rooms/:code/away`              | 204, beacon when the page closes                                       |
+| `POST /api/party-rooms/:code/ready`             | `{ uid }`: this device has loaded it, 204                              |
+| `POST /api/party-rooms/:code/open`              | `{ path, isReplacing? }`: a playback page was opened → `{ outcome }`   |
 | `POST /api/party-rooms/:code/close`             | 204, host only                                                         |
 | `GET /api/party-rooms/:code/members`            | members: name, avatar, role, `overrides`                               |
 | `PATCH /api/party-rooms/:code/members/:userId`  | `{ role }`, `{ overrides }` or `{ canChat }`, host only                |
@@ -120,7 +123,7 @@ Removing the current item moves playback to the item that takes its place.
   back on, then `{ action: 'message', message }`.
 - `queue` — snapshot on connect only: `data = { items: MediaItem[] }` in play
   order, `revision` = the room revision.
-- `playback` — snapshot on connect only: `data = { uid, status, positionAt, rate }`.
+- `playback` — on connect, and when a waiting item starts: `data = { uid, status, positionAt, rate }`.
 - `command` — `{ id, actorId, type, payload?, playback?, queue? }`, `revision`
   = the room's new revision. **Apply what it carries, never recompute:**
   `playback` is the new playback state (present whenever the command changed
@@ -133,6 +136,8 @@ Removing the current item moves playback to the item that takes its place.
 
 ## Sync recipe
 
+0. `status: 'loading'`: load the item, hold it at `positionAt.position` and
+   `POST /ready` every 2 s until `playback` says `playing`.
 1. `GET /time` a few times; keep the lowest-RTT sample → `offset = serverTime +
    rtt/2 − Date.now()`.
 2. Target position now = `position + (serverNow − wallClock)/1000 × rate` while

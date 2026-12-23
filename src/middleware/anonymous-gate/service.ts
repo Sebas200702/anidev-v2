@@ -20,6 +20,9 @@ const ACCOUNT_AUTH = /^\/api\/auth\/(password|sessions|verify-email|link)(\/|$)/
 /** Profile creation and external list import. */
 const ACCOUNT_USER = [/^\/api\/user\/?$/, /^\/api\/user\/lists\/import\/?$/]
 
+/** Opening an AniParty and going into one; the rest needs to be inside. */
+const ACCOUNT_PARTY = /^\/api\/party-rooms(\/[^/]+\/join)?$/
+
 /** `/api/user/:userId...` is every `/api/user` child that is not a feature. */
 const USER_SCOPED =
   /^\/api\/user\/(?!(continue|import-local|lists|manga-progress|me|playlists|queue|watch-progress)(\/|$))[^/]+(\/|$)/
@@ -77,7 +80,8 @@ export const isAccountOnlyRoute = (
   if (path === null) return false
   if (ACCOUNT_AUTH.test(path)) return true
   if (ACCOUNT_USER.some((pattern) => pattern.test(path))) return true
-  return USER_SCOPED.test(path) && !READ_METHODS.has(method.toUpperCase())
+  const isScoped = USER_SCOPED.test(path) || ACCOUNT_PARTY.test(path)
+  return isScoped && !READ_METHODS.has(method.toUpperCase())
 }
 
 /** 400 for a path whose encoding the router would refuse. */

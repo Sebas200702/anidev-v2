@@ -10,6 +10,7 @@
  */
 import { config } from '@config/index'
 import { animeCarouselService } from '@anime/services/anime-carousel'
+import { isRealUser } from '@auth/utils/is-real-user'
 import Base from '@layouts/base-layout.astro'
 import { CreateRoom, CREATE_ROOM_MODAL_ID } from '@party/components/create-room'
 import { OpenRooms } from '@party/components/open-rooms'
@@ -18,8 +19,10 @@ import { RoleGuide } from '@party/components/role-guide'
 import { DEFAULT_ROOM_LIST_LIMIT } from '@party/constants'
 import { partyRoomRequestSchema } from '@party/schemas'
 import { partyRoomService } from '@party/services/room'
+import { wayIn } from '@party/utils/way-in'
 import { logger } from '@utils/logger-util'
 
+const isGuest = !isRealUser(Astro.locals.user)
 const code = Astro.url.searchParams.get('code')?.trim().toUpperCase()
 let codeError: string | undefined
 if (code) {
@@ -27,7 +30,7 @@ if (code) {
   const room = parsed.success
     ? await partyRoomService.get(code, Astro.locals.user?.id ?? '').catch(() => null)
     : null
-  if (room) return Astro.redirect(`/party/${code}`)
+  if (room) return Astro.redirect(wayIn(code, isGuest))
   codeError = 'No room has that code. Check it with whoever sent it.'
 }
 
@@ -54,8 +57,8 @@ const metadata = {
       codeError={codeError}
       createModalId={CREATE_ROOM_MODAL_ID}
     />
-    <OpenRooms rooms={rooms} createModalId={CREATE_ROOM_MODAL_ID} />
+    <OpenRooms rooms={rooms} createModalId={CREATE_ROOM_MODAL_ID} isGuest={isGuest} />
     <RoleGuide />
   </div>
-  <CreateRoom />
+  <CreateRoom isGuest={isGuest} />
 </Base>

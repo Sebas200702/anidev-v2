@@ -9,14 +9,18 @@ import { Icon } from '@components/icon'
 import { IconArrowRight } from '@components/icon/icons'
 import { AvatarStack } from '@party/components/PartyAvatar'
 import type { PartyRoomPreview } from '@party/services/preview'
+import { wayIn } from '@party/utils/way-in'
 import { describeCrowd, KIND_LABELS } from '@party/utils/describe-room'
 import RoomArt from './room-art.astro'
 
 interface Props {
   room: PartyRoomPreview
+  /** Guests create an account on the way in. */
+  isGuest?: boolean
 }
 
 const { code, name, memberCount, people, nowPlaying } = Astro.props.room
+const href = wayIn(code, Astro.props.isGuest === true)
 ---
 
 <article
@@ -35,7 +39,7 @@ const { code, name, memberCount, people, nowPlaying } = Astro.props.room
   <div class="flex flex-1 flex-col gap-1 p-4 pb-3">
     <h3 class="font-heading truncate text-base font-bold">
       <a
-        href={`/party/${code}`}
+        href={href}
         class="focus-visible:outline-none before:absolute before:inset-0"
       >
         {name}

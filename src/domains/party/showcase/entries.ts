@@ -5,6 +5,7 @@
  */
 import type { ShowcaseEntry } from '@components/showcase'
 import {
+  booleanControl,
   numberControl,
   selectControl,
   textControl,
@@ -80,6 +81,7 @@ export const partyShowcaseEntries: readonly ShowcaseEntry[] = [
     controls: [
       ...roomControls,
       selectControl('state', 'State', ['open', 'closed', 'removed']),
+      booleanControl('isGuest', 'No account'),
       selectControl('room.accessType', 'Access', [
         'public',
         'private',
@@ -88,6 +90,7 @@ export const partyShowcaseEntries: readonly ShowcaseEntry[] = [
     ],
     presets: [
       { label: 'Password', values: { 'room.accessType': 'password' } },
+      { label: 'Guest', values: { isGuest: 'true' } },
       { label: 'Closed', values: { state: 'closed' } },
       { label: 'Removed', values: { state: 'removed' } },
     ],

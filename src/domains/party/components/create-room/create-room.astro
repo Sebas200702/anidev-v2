@@ -19,7 +19,15 @@ import { DEFAULT_ROLE_PERMISSIONS, ROOM_NAME_MAX_LENGTH, ROOM_PASSWORD_MAX_LENGT
 import { LISTENER_PRESETS } from '@party/policies/presets'
 import AccessOptions from './access-options.astro'
 import { CREATE_ROOM_MODAL_ID } from './constants'
+import SignInFirst from './sign-in-first.astro'
 import StartWith from './start-with.astro'
+
+interface Props {
+  /** Guests cannot open rooms: they are asked to sign in instead. */
+  isGuest?: boolean
+}
+
+const { isGuest = false } = Astro.props
 
 const presets = LISTENER_PRESETS.map(({ id, title }) => ({ value: id, label: title }))
 const chatModes = [
@@ -45,6 +53,7 @@ const chatModes = [
         <Icon icon={IconX} class="size-5" aria-hidden="true" />
       </button>
     </div>
+    {isGuest ? <SignInFirst /> : (
     <form data-create-room novalidate class="flex flex-col gap-6 p-5 sm:p-7">
       <div class="relative">
         <TextField id="room-name" name="name" label="Room name" icon={IconTicket} maxlength={ROOM_NAME_MAX_LENGTH} placeholder="Friday Frieren club" autocomplete="off" required />
@@ -93,12 +102,14 @@ const chatModes = [
         </button>
       </div>
     </form>
+    )}
   </div>
 </Modal>
 
 <script>
   import { mountOnPage } from '@utils/mount-on-page'
-  import { initCreateRoom } from './script'
+  import { initCreateRoom, openFromAddress } from './script'
 
   mountOnPage('[data-create-room]', initCreateRoom)
+  mountOnPage('[data-room-sign-in]', openFromAddress)
 </script>

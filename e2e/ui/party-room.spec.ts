@@ -3,10 +3,11 @@
  *
  * @module e2e/ui/party-room
  * @remarks
- * Each person has their own browser context (their own anonymous session) and
+ * Each person has their own browser context (their own account) and
  * their own player over the mocked episode stream, so what the specs compare
  * is two real media elements following one room.
  */
+import { randomUUID } from 'node:crypto'
 import {
   type Browser,
   expect,
@@ -20,7 +21,16 @@ import { SEED_ANIME_MAL_ID } from '../fixtures/seed-data'
 const EPISODE = `/anime/${SEED_ANIME_MAL_ID}/episode/1`
 
 const newPerson = async (browser: Browser): Promise<Page> => {
-  const page = await (await browser.newContext()).newPage()
+  const context = await browser.newContext()
+  // Rooms take an account. Its own address, so the sign-up limit is not shared.
+  const id = randomUUID()
+  const [a, b] = Buffer.from(id.slice(0, 4), 'hex')
+  const registered = await context.request.post('/api/auth/register', {
+    data: { email: `party-${id}@example.test`, password: id, name: 'E2E' },
+    headers: { 'x-forwarded-for': `10.9.${a}.${b}` },
+  })
+  expect(registered.ok()).toBeTruthy()
+  const page = await context.newPage()
   await mockEpisodeApi(page, subOnlyPlayback)
   return page
 }
@@ -122,34 +132,7 @@ test.describe('AniParty room', () => {
     await expect(box).toBeHidden()
   })
 
-  test('the host finds the way back from an episode page', async ({
-    browser,
-  }) => {
-    const host = await newPerson(browser)
-    const path = await openRoom(host, 'Wanderers')
-    const guest = await newPerson(browser)
-    await goIn(guest, path)
-
-    await host.locator(`a[href^="/anime/${SEED_ANIME_MAL_ID}"]`).first().click()
-    await expect(host).toHaveURL(/\/anime\//)
-    if (!host.url().endsWith('/episode/1')) await host.goto(EPISODE)
-    const back = bar(host).getByRole('link', {
-      name: /Back to the room Wanderers/,
-    })
-    await expect(back).toBeVisible()
-
-    // An ask made while the host is away still shows.
-    await bar(guest)
-      .getByRole('button', { name: /^Pause/ })
-      .click()
-    await expect(back).toContainText('1 waiting for you')
-    await back.click()
-    await expect(host).toHaveURL(new RegExp(`${path}$`))
-    await host.getByRole('button', { name: 'Go ahead' }).click()
-    await expect(host.getByRole('tab', { name: /People 2/ })).toBeVisible()
-  })
-
-  test('opening another episode puts it on for everybody', async ({
+  test('a playback page leads to the room and changes it for everybody', async ({
     browser,
   }) => {
     const host = await newPerson(browser)
@@ -157,26 +140,45 @@ test.describe('AniParty room', () => {
     const guest = await newPerson(browser)
     await goIn(guest, path)
 
-    // A listener may not pick what plays: their page changes nothing.
+    // A listener may not pick what plays: it says so and nothing changes.
     await guest.goto(EPISODE.replace(/1$/, '3'))
+    await expect(guest).toHaveURL(new RegExp(`${path}$`))
     await expect(
-      guest.getByRole('link', { name: /Back to the room Movers/ })
+      guest.getByRole('heading', { name: 'Pick what plays' })
     ).toBeVisible()
     await expect(
       host.getByRole('heading', { name: 'E2E Episode One' })
     ).toBeVisible()
-    await guest.goto(path)
 
     await host.goto(EPISODE.replace(/1$/, '2'))
-    await expect(
-      guest.getByRole('heading', { name: 'E2E Episode Two' })
-    ).toBeVisible()
+    await expect(host).toHaveURL(new RegExp(`${path}$`))
     for (const page of [host, guest]) {
+      await expect(
+        page.getByRole('heading', { name: 'E2E Episode Two' })
+      ).toBeVisible()
       await expect
         .poll(async () => (await readVideo(page)).at)
         .toBeGreaterThan(0.5)
       await expect(page.locator('video')).toHaveCount(1)
     }
+  })
+
+  test('closing the floating player leaves the room', async ({ browser }) => {
+    const host = await newPerson(browser)
+    const path = await openRoom(host, 'Leavers')
+    const guest = await newPerson(browser)
+    await goIn(guest, path)
+    await expect(host.getByRole('tab', { name: /People 2/ })).toBeVisible()
+
+    await guest.locator('a[href="/party"]').first().click()
+    await expect(guest).toHaveURL(/\/party$/)
+    await guest
+      .getByRole('button', { name: 'Leave the party' })
+      .filter({ visible: true })
+      .first()
+      .click()
+    await expect(host.getByRole('tab', { name: /People 1/ })).toBeVisible()
+    await expect(guest.locator('[data-engine-surface]:visible')).toHaveCount(0)
   })
 
   test('the room goes on with someone else when the host leaves', async ({
@@ -199,6 +201,29 @@ test.describe('AniParty room', () => {
     await guest.goto(path)
     await expect(
       guest.getByText('This room is closed. Open another one')
+    ).toBeVisible()
+  })
+
+  test('a guest is asked to sign in instead of going in', async ({
+    browser,
+    page,
+  }) => {
+    const host = await newPerson(browser)
+    const path = await openRoom(host, 'Members only')
+    await page.goto(path)
+    await expect(page.getByRole('button', { name: /Go in/ })).toHaveCount(0)
+    for (const name of ['Create account', 'Sign in'])
+      await expect(page.getByRole('link', { name })).toHaveAttribute(
+        'href',
+        new RegExp(encodeURIComponent(path))
+      )
+    await page.goto('/party')
+    await page.getByLabel('Got a code?').fill(path.split('/').at(-1) ?? '')
+    await page.getByRole('button', { name: 'Join', exact: true }).click()
+    await expect(page).toHaveURL(/\/register\?callbackURL=%2Fparty%2F/)
+    await page.goto('/party#create')
+    await expect(
+      page.getByRole('dialog').getByRole('link', { name: 'Sign in' })
     ).toBeVisible()
   })
 
