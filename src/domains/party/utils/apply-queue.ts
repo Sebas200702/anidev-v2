@@ -11,6 +11,7 @@
 import { MAX_QUEUE_ITEMS } from '@party/constants'
 import { partyQueueInvalid } from '@party/errors'
 import type { PartyQueueCommand, PartyQueueItem } from '@party/schemas'
+import { endFor, indexOfCurrent, withoutLeftovers } from './line-up'
 
 export interface QueueState {
   items: Record<string, PartyQueueItem>
@@ -25,15 +26,14 @@ export interface QueueTransition {
 
 export const emptyQueue = (): QueueState => ({ items: {}, order: [] })
 
-const indexOfCurrent = (queue: QueueState, currentUid: string | null) =>
-  currentUid === null ? -1 : queue.order.indexOf(currentUid)
-
 const enqueue = (
-  queue: QueueState,
+  before: QueueState,
   command: Extract<PartyQueueCommand, { type: 'enqueue' }>,
   currentUid: string | null
 ): QueueTransition => {
   const { items, position } = command.payload
+  const queue =
+    position === 'now' ? withoutLeftovers(before, currentUid) : before
   const uids = items.map((item) => item.uid)
   if (new Set(uids).size !== uids.length) {
     throw partyQueueInvalid('Duplicate uid in the command')
@@ -45,10 +45,10 @@ const enqueue = (
     throw partyQueueInvalid('Queue is full')
   }
 
-  const at =
-    position === 'next' || position === 'now'
-      ? indexOfCurrent(queue, currentUid) + 1
-      : queue.order.length
+  const isAhead = position === 'next' || position === 'now'
+  const at = isAhead
+    ? indexOfCurrent(queue, currentUid) + 1
+    : endFor(queue, items, currentUid)
   return {
     queue: {
       items: {

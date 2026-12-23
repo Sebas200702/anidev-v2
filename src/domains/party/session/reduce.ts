@@ -67,6 +67,7 @@ export const reduceEvent = (
         playback: null,
       }
     case 'playback':
+      if (event.revision < state.revision) return state
       return { ...state, revision: event.revision, playback: event.data }
     case 'command':
       return reduceCommand(state, event.revision, event.data)

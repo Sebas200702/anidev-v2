@@ -52,6 +52,8 @@ export const CSP_SCRIPT_HASHES: readonly string[] = [
   "'sha256-iZj9jm8zBXm/MmNi0rf/x6/QBJp0JvVurs3EpD5qmhs='",
   // settings-boot/display-marks.astro (define:vars).
   "'sha256-rQFuAWpqZjeaHucbz6oQJWEVAW4joOnqr/oGQiKrzhU='",
+  // room-redirect/room-redirect.astro (define:vars).
+  "'sha256-IfTh9O9hntkq8pgBAcOFyyDlEjt1kHzqXgJnBPA5td8='",
   // navigation-progress.astro: serialized function, hashed where it renders.
   hashScriptSource(FIRST_LOAD_SCRIPT),
 ]

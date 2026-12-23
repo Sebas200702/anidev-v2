@@ -10,6 +10,7 @@ import { DEFAULT_ROLE_PERMISSIONS } from '@party/constants'
 import {
   memberAdminRepository,
   memberRepository,
+  memberStaleRepository,
 } from '@party/repositories/member'
 import { roomPeopleRepository, roomRepository } from '@party/repositories/room'
 import { previewRooms } from '@party/services/preview'
@@ -24,10 +25,15 @@ import {
 } from '@party/services/room-access'
 import { ensurePartySweeper } from '@party/services/sweeper'
 import { broadcast } from '@party/services/room-broadcast'
+import { announceJoined } from './announce'
 import { broadcastChatLog } from './chat-log'
 import { mergeRoles } from './merge-roles'
 import { assertCanJoin } from './join-guard'
-import { clearLiveState, touchLiveState } from './live-state'
+import {
+  clearLiveState,
+  departMember,
+  touchLiveState,
+} from '@party/services/departure'
 import type { CreateRoomInput, RoomRulesChange } from './types'
 import { buildInitialEvents } from './snapshot'
 
@@ -77,29 +83,21 @@ export const partyRoomService = {
     await assertCanJoin(room, userId, password)
 
     const { role, isNew } = await memberRepository.join(room.id, userId)
-    if (isNew) {
-      const member = await memberRepository.findView(room.id, userId)
-      await broadcast(code, {
-        type: 'members',
-        data: { action: 'joined', member },
-      })
-    }
-    return { room: toPublicRoom(room), role }
+    if (isNew) await announceJoined({ id: room.id, code }, userId)
+    // Back after a reload: they are here, not on their way out.
+    else await memberRepository.touch(room.id, userId)
+    return { room: toPublicRoom(room), role, userId }
   },
 
   async leave(userId: string, code: string) {
     const room = await resolveRoom(code)
-    const result = await memberRepository.leave(room.id, userId)
-    if (!result.wasMember) return
+    await departMember({ id: room.id, code }, userId)
+  },
 
-    await broadcast(code, {
-      type: 'members',
-      data: { action: 'left', userId, newHostId: result.newHostId },
-    })
-    if (result.isClosed) {
-      await clearLiveState(code)
-      await broadcast(code, { type: 'closed', data: { reason: 'empty' } })
-    }
+  /** The page is closing: unless it comes back at once, they are gone. */
+  async away(userId: string, code: string) {
+    const room = await resolveActiveRoom(code)
+    await memberStaleRepository.markAway(room.id, userId)
   },
 
   async heartbeat(userId: string, code: string) {

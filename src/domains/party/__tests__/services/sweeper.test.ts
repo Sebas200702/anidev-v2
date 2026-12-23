@@ -6,6 +6,8 @@ vi.mock('@config/env', () => ({
 
 const mocks = vi.hoisted(() => ({
   idle: { closeIdle: vi.fn() },
+  findStale: vi.fn(),
+  depart: vi.fn(),
   playback: { clear: vi.fn() },
   queue: { clear: vi.fn() },
   broadcast: vi.fn(),
@@ -15,6 +17,13 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock('@party/repositories/room', () => ({
   roomIdleRepository: mocks.idle,
+}))
+vi.mock('@party/repositories/member', () => ({
+  memberStaleRepository: { findStale: mocks.findStale },
+}))
+vi.mock('@party/services/departure', async (original) => ({
+  ...(await original<typeof import('@party/services/departure')>()),
+  departMember: mocks.depart,
 }))
 vi.mock('@party/cache/playback-state', () => ({
   playbackStateStore: mocks.playback,
@@ -40,6 +49,8 @@ import {
 beforeEach(() => {
   vi.useFakeTimers()
   mocks.idle.closeIdle.mockReset().mockResolvedValue([])
+  mocks.findStale.mockReset().mockResolvedValue([])
+  mocks.depart.mockReset().mockResolvedValue(undefined)
   mocks.playback.clear.mockReset().mockResolvedValue(undefined)
   mocks.queue.clear.mockReset().mockResolvedValue(undefined)
   mocks.broadcast.mockReset().mockResolvedValue(undefined)
@@ -68,6 +79,21 @@ describe('sweepIdleRooms', () => {
         data: { reason: 'idle' },
       })
     }
+  })
+
+  it('takes out who went silent, and one failure spares nobody else', async () => {
+    const gone = (userId: string) => ({ roomId: 1, code: 'AAAA2222', userId })
+    mocks.findStale.mockResolvedValue([gone('mika'), gone('noa')])
+    mocks.depart.mockRejectedValueOnce(new Error('db down'))
+
+    await sweepIdleRooms()
+
+    expect(mocks.depart).toHaveBeenLastCalledWith(
+      { id: 1, code: 'AAAA2222' },
+      'noa',
+      true
+    )
+    expect(mocks.idle.closeIdle).toHaveBeenCalledOnce()
   })
 
   it('does nothing when another instance holds the sweep lock', async () => {

@@ -1,7 +1,7 @@
 /**
  * Lifecycle of a room's live state (playback, queue and chat) in Dragonfly.
  *
- * @module domains/party/services/room/live-state
+ * @module domains/party/services/departure/live-state
  */
 import { chatLogStore } from '@party/cache/chat-log'
 import { playbackStateStore } from '@party/cache/playback-state'

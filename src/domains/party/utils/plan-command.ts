@@ -31,6 +31,18 @@ export interface CommandPlan {
   playback: PartyPlaybackState | undefined
 }
 
+/**
+ * What just came on waits at its first second until devices have loaded it (see
+ * the ready service). A chapter has no clock: everybody reads on their own.
+ */
+const awaitLoading = (
+  state: PartyPlaybackState,
+  { items }: QueueState
+): PartyPlaybackState =>
+  state.status !== 'playing' || items[state.uid ?? '']?.kind === 'manga'
+    ? state
+    : { ...state, status: 'loading' }
+
 /** Plans a command that edits or walks the queue. */
 const planQueueCommand = (
   { queue, playback, nowMs }: PlanContext,
@@ -50,7 +62,7 @@ const planQueueCommand = (
   if (first && (before === null || isPutOn)) {
     return {
       queue: next.queue,
-      playback: startItem(playback, first.uid, nowMs),
+      playback: awaitLoading(startItem(playback, first.uid, nowMs), next.queue),
     }
   }
   const navigates = command.type === 'next' || command.type === 'previous'
@@ -58,7 +70,10 @@ const planQueueCommand = (
   return {
     queue: navigates ? undefined : next.queue,
     playback: moved
-      ? switchCurrent(playback, next.currentUid, nowMs)
+      ? awaitLoading(
+          switchCurrent(playback, next.currentUid, nowMs),
+          next.queue
+        )
       : undefined,
   }
 }
@@ -79,7 +94,10 @@ export const planCommand = (
       }
       return {
         queue: undefined,
-        playback: applyPlaybackCommand(playback, command, nowMs),
+        playback: awaitLoading(
+          applyPlaybackCommand(playback, command, nowMs),
+          queue
+        ),
       }
     case 'play':
     case 'pause':

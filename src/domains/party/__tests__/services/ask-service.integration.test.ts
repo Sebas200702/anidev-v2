@@ -142,6 +142,6 @@ describe.skipIf(!enabled)('party asks (integration)', () => {
     const { id } = await asks.ask(NOA, code, command('pause'))
     await people.update(HOST, code, NOA, { overrides: { play: 'block' } })
     await refused(asks.answer(HOST, code, id, true), 'AUTH_FORBIDDEN')
-    expect((await playback.get(code))?.status).toBe('playing')
+    expect((await playback.get(code))?.status).toBe('loading')
   })
 })

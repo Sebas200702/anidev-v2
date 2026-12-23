@@ -5,18 +5,24 @@
  */
 import type { MediaItem } from '@player/types'
 import { tell } from './notices'
+import { markSent, wasJustSent } from './recent'
 import { act, request } from './request'
 import { can, levelOf } from './selectors'
+import { settleQueue } from './settle-queue'
 import { partySessionStore } from './store'
-import { toPartyItem } from './to-party-item'
+import { toPartyItem } from '@party/utils/to-party-item'
 
 /** Most items one command may carry. */
 const BATCH = 100
 
 export const enqueue = (items: readonly MediaItem[], isNext = false): void => {
-  // What the player lines up by itself is one person's preference.
-  const wanted = items.filter((item) => item.origin !== 'auto')
-  const mayPlaceNext = isNext && can(partySessionStore.getState(), 'order')
+  const state = partySessionStore.getState()
+  // What comes along by itself (the rest of a playlist) is never asked for.
+  const wanted =
+    can(state, 'add') && can(state, 'pick')
+      ? items
+      : items.filter((item) => item.origin !== 'auto')
+  const mayPlaceNext = isNext && can(state, 'order')
   for (let start = 0; start < wanted.length; start += BATCH) {
     act('add', {
       type: 'enqueue',
@@ -28,12 +34,7 @@ export const enqueue = (items: readonly MediaItem[], isNext = false): void => {
   }
 }
 
-/**
- * Replaces what the room is on with `item`.
- *
- * Someone who may add but not pick lines it up instead, and is told so.
- */
-export const putOn = (item: MediaItem): void => {
+const place = (item: MediaItem): void => {
   const state = partySessionStore.getState()
   const queued = state.order.find(
     (uid) => state.items[uid]?.resourceId === item.resourceId
@@ -54,4 +55,24 @@ export const putOn = (item: MediaItem): void => {
       payload: { items: [toPartyItem(item)], position: 'now' },
     })
   }
+}
+
+/**
+ * Replaces what the room is on with `item`.
+ *
+ * Someone who may add but not pick lines it up instead, and is told so.
+ *
+ * @returns `false` when they thought better of it
+ */
+export const putOn = async (item: MediaItem): Promise<boolean> => {
+  const { items, playback } = partySessionStore.getState()
+  const { resourceId } = item
+  const isOn = items[playback?.uid ?? '']?.resourceId === resourceId
+  if (isOn || wasJustSent(resourceId)) return true
+  markSent(resourceId)
+  const isReplacing = await settleQueue(resourceId)
+  if (isReplacing === null) return false
+  if (isReplacing) act('remove', { type: 'clear' })
+  place(item)
+  return true
 }

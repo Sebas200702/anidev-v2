@@ -50,6 +50,12 @@ export const partyMemberNotFound = (code: string, userId: string) =>
     userId,
   })
 
+/** Builds the 404 error for a page a room can put nothing on from. */
+export const partyNothingToPlay = (page: string) =>
+  new DomainError(ErrorCodes.PARTY_NOTHING_TO_PLAY, 'Nothing to play there', {
+    page,
+  })
+
 /**
  * Builds the 409 error for a command based on an outdated room revision.
  *

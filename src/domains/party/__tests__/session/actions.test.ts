@@ -3,8 +3,9 @@
  */
 import { partyCommandSchema } from '@party/schemas'
 import { roomControls, roomTransport, takeOut } from '@party/session/actions'
+import { markSent } from '@party/session/recent'
 import { NO_SESSION, partySessionStore } from '@party/session/store'
-import { toPartyItem } from '@party/session/to-party-item'
+import { toPartyItem } from '@party/utils/to-party-item'
 import { createCommand, type CommandInput } from '@player/commands/envelope'
 import type { PartyPermissionLevels } from '@party/types'
 import type { MediaItem } from '@player/types'
@@ -50,6 +51,7 @@ const joinAs = (role: 'dj' | 'listener') =>
 describe('room actions', () => {
   beforeEach(() => {
     vi.stubGlobal('fetch', fetchMock)
+    vi.stubGlobal('window', { location: { pathname: '/party/ABCDEFGH' } })
     fetchMock.mockReset().mockImplementation(async () => answer(200))
   })
   afterEach(() => {
@@ -109,8 +111,8 @@ describe('room actions', () => {
     expect(partySessionStore.getState().denied).toBe('remove')
   })
 
-  it('never shares what the player lined up by itself', async () => {
-    joinAs('dj')
+  it('never asks for what comes along by itself', async () => {
+    joinAs('listener')
     send({ type: 'enqueue', item: { ...episode, origin: 'auto' } })
     send({ type: 'clear' })
     send({ type: 'setShuffle', enabled: true })
@@ -154,7 +156,9 @@ describe('room actions', () => {
 
 describe('playing something else in a room', () => {
   beforeEach(() => {
+    markSent('')
     vi.stubGlobal('fetch', fetchMock)
+    vi.stubGlobal('window', { location: { pathname: '/party/ABCDEFGH' } })
     fetchMock.mockReset().mockImplementation(async () => answer(200))
   })
   afterEach(() => {
@@ -221,6 +225,35 @@ describe('playing something else in a room', () => {
     await settle()
     expect(fetchMock.mock.calls[0][0]).toMatch(/asks$/)
     expect(bodies()[0].payload.position).toBe('now')
+  })
+})
+
+describe('playing a list in a room', () => {
+  beforeEach(() => {
+    vi.stubGlobal('fetch', fetchMock)
+    vi.stubGlobal('window', { location: { pathname: '/party/ABCDEFGH' } })
+    fetchMock.mockReset().mockImplementation(async () => answer(200))
+  })
+  afterEach(() => {
+    vi.unstubAllGlobals()
+    partySessionStore.setState(NO_SESSION)
+  })
+
+  it('puts the first one on, then adds the rest', async () => {
+    joinAs('dj')
+    const rest = { ...episode, uid: 'ep9', resourceId: 'episode:1:9' }
+    send({
+      type: 'playNow',
+      item: { ...episode, uid: 'ep8', resourceId: 'episode:1:8' },
+    })
+    send({ type: 'enqueueMany', items: [{ ...rest, origin: 'auto' }] })
+    await settle()
+    expect(
+      bodies().map(({ payload }) => [payload.items[0].uid, payload.position])
+    ).toEqual([
+      ['ep8', 'now'],
+      ['ep9', undefined],
+    ])
   })
 })
 

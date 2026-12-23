@@ -22,7 +22,14 @@ import type { PartyMember } from './types'
 export type MembersData =
   | { action: 'snapshot'; members: PartyMember[] }
   | { action: 'joined'; member: PartyMember }
-  | { action: 'left'; userId: string; newHostId?: string; isRemoved?: boolean }
+  | {
+      action: 'left'
+      userId: string
+      newHostId?: string
+      isRemoved?: boolean
+      /** Nobody heard of them for a while. */
+      isLost?: boolean
+    }
   | { action: 'role'; userId: string; role: 'dj' | 'listener' }
   | {
       action: 'permissions'

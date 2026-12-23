@@ -16,7 +16,7 @@ import { getPositionAt } from '@player/utils/playback-position'
 import { serverNow } from './clock'
 import { SEEK_GAP_SECONDS } from './plan-sync'
 import { partySessionStore } from './store'
-import { toPlayerItem } from './to-party-item'
+import { toPlayerItem } from '@party/utils/to-party-item'
 import type { PartySessionState } from './types'
 
 /** Gap worth a jump on a stopped picture. */
@@ -83,7 +83,11 @@ const followPlayback = (state: PartySessionState) => {
   const gap = Math.abs(target - getPositionAt(local, Date.now()))
   const isPlaying = playback.status === 'playing'
   // Still loading: it starts from here and the sync loop closes the rest.
-  if (isPlaying && local.status === 'loading') return
+  if (isPlaying && (local.status === 'loading' || local.isLoading)) {
+    // Held at the start until now: it plays as soon as it can.
+    playerStore.setState({ playback: { ...local, status: 'loading' } })
+    return
+  }
   // Everyone stops on the same frame; while playing, small gaps are nudged.
   if (gap > (isPlaying ? SEEK_GAP_SECONDS : PAUSED_GAP_SECONDS))
     localControls.seek(target)

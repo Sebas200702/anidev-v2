@@ -42,7 +42,7 @@ const readLive = async (code: string): Promise<LivePreview> => {
         position: durationSeconds
           ? Math.min(position, durationSeconds)
           : position,
-        isPlaying: playback.status === 'playing',
+        isPlaying: ['playing', 'loading'].includes(playback.status),
       },
       upNext: next ? { title: next.title, count: waiting.length } : null,
     }

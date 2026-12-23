@@ -9,8 +9,8 @@ import { feedAsk } from './asks'
 import { describeEvent } from './describe'
 import type { RoomEvent } from './event-types'
 import { keepMoment, tell, tellMessage } from './notices'
-import { followRoom } from './follow-page'
 import { applyToPlayer } from './player-bridge'
+import { endedLast, goOnAfter } from './queue-end'
 import { reduceEvent } from './reduce'
 import { permissionsOf, selectMe } from './selectors'
 import { partySessionStore } from './store'
@@ -61,13 +61,16 @@ export const feedEvent = (event: RoomEvent): void => {
   const after = reduceEvent(before, event)
   if (after === before) return
   partySessionStore.setState(after)
+  if (after.playback !== before.playback)
+    updateRoom({ isWaiting: after.playback?.status === 'loading' })
   if (event.type === 'room' || event.type === 'members') describeRoom(after)
   // The snapshot's queue comes with a playback event only when there is one.
   if (event.type === 'queue') {
     queueMicrotask(flushToPlayer)
     setTimeout(markReady, SETTLE_MS, after.code)
   } else applyToPlayer(after, before)
-  if (event.type === 'command') followRoom(before, after)
+  const last = endedLast(before, after, event)
+  if (last) goOnAfter(last)
   if (
     event.type === 'chat' &&
     event.data.action === 'message' &&

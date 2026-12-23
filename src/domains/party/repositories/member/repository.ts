@@ -124,10 +124,15 @@ export const memberRepository = {
    * Runs under a row lock on the room so two members leaving at once cannot
    * both inspect a stale member list. If the host leaves, the oldest remaining
    * member becomes host; if nobody remains, the room is closed.
+   * `isOnlyIfStale` spares someone who was heard of again meanwhile.
    */
-  async leave(roomId: number, userId: string): Promise<LeaveResult> {
+  async leave(
+    roomId: number,
+    userId: string,
+    isOnlyIfStale = false
+  ): Promise<LeaveResult> {
     return wrapDb('[LEAVE_PARTY_ROOM]', { roomId, userId }, async () => {
-      return await leaveRoom(roomId, userId)
+      return await leaveRoom(roomId, userId, isOnlyIfStale)
     })
   },
 

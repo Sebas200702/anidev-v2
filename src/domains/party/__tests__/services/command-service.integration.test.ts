@@ -112,7 +112,7 @@ describe.skipIf(!enabled)('party command service (integration)', () => {
     expect([add.revision, play.revision, seek.revision]).toEqual([1, 2, 3])
     expect(await store.get(code)).toMatchObject({
       uid: 'item-1',
-      status: 'playing',
+      status: 'loading',
       positionAt: { position: 90 },
     })
     await expect(

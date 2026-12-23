@@ -77,6 +77,34 @@ describe('the room in the player', () => {
     expect(state.queue.order).toEqual(['a', 'b'])
   })
 
+  it('holds a new item at its start until the room begins', () => {
+    const start = playback('a', 0, 'loading')
+    feedEvent({ type: 'playback', revision: 4, data: start })
+    expect(playerStore.getState().playback).toMatchObject({
+      uid: 'a',
+      status: 'paused',
+    })
+    playerStore.setState((state) => ({
+      playback: { ...state.playback, isLoading: false },
+    }))
+    feedEvent({ type: 'playback', revision: 5, data: playback('a', 0) })
+    expect(local.play).toHaveBeenCalledOnce()
+  })
+
+  it('plays as soon as it can when the room began without this device', () => {
+    feedEvent({
+      type: 'playback',
+      revision: 4,
+      data: playback('a', 0, 'loading'),
+    })
+    playerStore.setState((state) => ({
+      playback: { ...state.playback, isLoading: true },
+    }))
+    feedEvent({ type: 'playback', revision: 5, data: playback('a', 0) })
+    expect(local.play).not.toHaveBeenCalled()
+    expect(playerStore.getState().playback.status).toBe('loading')
+  })
+
   it('tells what has to be asked for from what is off', () => {
     const { locked, off } = roomSessionStore.getState()
     expect(locked).toEqual(['play', 'skip', 'seek', 'rate'])

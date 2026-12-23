@@ -10,6 +10,8 @@ import type {
   PartyRolePermissions,
 } from '@party/types'
 
+export * from './constants-presence'
+
 /** Length of the shareable room code. */
 export const ROOM_CODE_LENGTH = 8
 
@@ -23,9 +25,6 @@ export const MAX_ROOM_CODE_ATTEMPTS = 5
 export const DEFAULT_ROOM_LIST_LIMIT = 20
 export const MAX_ROOM_LIST_LIMIT = 50
 
-/** Seconds without activity after which a room is closed. */
-export const ROOM_IDLE_CLOSE_SECONDS = 300
-
 /** Bounds of a room name. */
 export const ROOM_NAME_MIN_LENGTH = 1
 export const ROOM_NAME_MAX_LENGTH = 80
@@ -33,15 +32,6 @@ export const ROOM_NAME_MAX_LENGTH = 80
 /** Bounds of a room password (scrypt-hashed, never stored raw). */
 export const ROOM_PASSWORD_MIN_LENGTH = 8
 export const ROOM_PASSWORD_MAX_LENGTH = 128
-
-/** Seconds between idle-room sweeps. */
-export const SWEEP_INTERVAL_SECONDS = 60
-
-/** Sweep lock lifetime; shorter than the interval so a crashed holder never blocks the next sweep. */
-export const SWEEP_LOCK_TTL_SECONDS = 55
-
-/** Delay before the first sweep after the sweeper starts. */
-export const SWEEP_START_DELAY_MS = 5_000
 
 /** How long a command id is remembered, to answer retries with the same result. */
 export const COMMAND_DEDUPE_TTL_SECONDS = 300

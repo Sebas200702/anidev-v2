@@ -168,7 +168,7 @@ describe('submit: queue commands', () => {
     expect(mocks.queue.set).not.toHaveBeenCalled()
     expect(mocks.playback.set).toHaveBeenCalledWith(
       CODE,
-      expect.objectContaining({ uid: 'b', status: 'playing' })
+      expect.objectContaining({ uid: 'b', status: 'loading' })
     )
     expect(mocks.broadcast.mock.calls[0][1].data.queue).toBeUndefined()
   })

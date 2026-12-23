@@ -11,6 +11,8 @@ import type { PartySessionState } from './types'
 
 const describeAdded = ({ payload }: CommandData): string | undefined => {
   const items = payload?.items ?? []
+  // A player lined these up; nobody chose them.
+  if (items.every(({ origin }) => origin === 'auto')) return
   if (payload?.position === 'now' && items[0])
     return `put on ${nameItem(items[0])}`
   const what = nameItems(items)
@@ -70,8 +72,10 @@ const describeCommand = (
 
 const describeMembers = (data: MembersData): [string, string] | undefined => {
   if (data.action === 'joined') return [data.member.userId, 'came in']
-  if (data.action === 'left')
-    return [data.userId, data.isRemoved ? 'was removed' : 'left']
+  if (data.action === 'left') {
+    if (data.isRemoved) return [data.userId, 'was removed']
+    return [data.userId, data.isLost ? 'lost the connection' : 'left']
+  }
   if (data.action === 'role' && data.role === 'dj')
     return [data.userId, 'is a DJ now']
   if (data.action === 'host') return [data.userId, 'is the host now']

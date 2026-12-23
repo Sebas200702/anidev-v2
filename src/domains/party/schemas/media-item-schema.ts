@@ -60,6 +60,8 @@ const itemShape = z
       })
       .strict()
       .optional(),
+    /** Lined up by a player, not chosen by anybody. */
+    origin: z.literal('auto').optional(),
     payload,
   })
   .strict()

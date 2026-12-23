@@ -7,12 +7,14 @@ import { db } from '@db/client'
 import { partyMember } from '@db/schemas/party-member'
 import { partyRoom } from '@db/schemas/party-room'
 import { and, asc, eq } from 'drizzle-orm'
+import { isStaleMember } from './stale'
 import type { LeaveResult } from './types'
 
 /** Removes the member under a row lock on the room; hands the host over. */
 export const leaveRoom = (
   roomId: number,
-  userId: string
+  userId: string,
+  isOnlyIfStale = false
 ): Promise<LeaveResult> =>
   db.transaction(async (tx) => {
     await tx
@@ -24,7 +26,11 @@ export const leaveRoom = (
     const removed = await tx
       .delete(partyMember)
       .where(
-        and(eq(partyMember.roomId, roomId), eq(partyMember.userId, userId))
+        and(
+          eq(partyMember.roomId, roomId),
+          eq(partyMember.userId, userId),
+          isOnlyIfStale ? isStaleMember : undefined
+        )
       )
       .returning({ role: partyMember.role })
     const [gone] = removed

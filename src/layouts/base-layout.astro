@@ -19,6 +19,7 @@ import { BottomNav } from '@components/bottom-nav'
 import { Footer } from '@components/index'
 import { DocumentHead, type DocumentHeadProps } from '@layouts/components/document-head'
 import { Header } from '@layouts/components/header'
+import { RoomRedirect } from '@layouts/components/room-redirect'
 import { ShellScript } from '@layouts/components/shell-script'
 import { NavigationProgress } from '@components/navigation-progress'
 import { ScrollTop } from '@components/scroll-top'
@@ -39,6 +40,7 @@ const { isBare = false, hasGuestNotice = true, jsonLd, ...head } = Astro.props
 
 <html lang="en">
   <head>
+    <RoomRedirect />
     <DocumentHead {...head} />
 
     <Font cssVariable="--font-nunito-sans" preload />

@@ -73,14 +73,33 @@ describe('planCommand', () => {
     expect(result.playback).toBeUndefined()
   })
 
-  it('next switches item, rewinds, and keeps a playing room playing', () => {
+  it('next switches item, rewinds, and starts once it has loaded', () => {
     const result = plan(queueOf('a', 'b'), playing('a'), 'next')
     expect(result.queue).toBeUndefined()
     expect(result.playback).toEqual({
       uid: 'b',
-      status: 'playing',
+      status: 'loading',
       positionAt: { position: 0, wallClock: NOW },
       rate: 1,
+    })
+  })
+
+  it('waits for everything that comes on, except a chapter', () => {
+    const queue = queueOf('a', 'b')
+    const on = { ...playing('a'), status: 'loading' }
+    expect(
+      plan(queue, playing('a'), 'setCurrent', { uid: 'b' }).playback?.status
+    ).toBe('loading')
+    expect(plan(queue, on, 'next').playback?.status).toBe('loading')
+    queue.items.b.kind = 'manga'
+    expect(plan(queue, on, 'next').playback?.status).toBe('playing')
+  })
+
+  it('play starts a waiting room at once', () => {
+    const on = { ...playing('a'), status: 'loading' }
+    expect(plan(queueOf('a'), on, 'play').playback).toMatchObject({
+      status: 'playing',
+      positionAt: { position: 30, wallClock: NOW },
     })
   })
 
@@ -123,7 +142,7 @@ describe('planCommand', () => {
   it('the first thing queued in an idle room starts playing', () => {
     const { items } = queueOf('b')
     const result = plan(queueOf(), undefined, 'enqueue', { items: [items.b] })
-    expect(result.playback).toMatchObject({ uid: 'b', status: 'playing' })
+    expect(result.playback).toMatchObject({ uid: 'b', status: 'loading' })
   })
 
   it('moves on once when two people report the same ending', () => {
@@ -161,7 +180,7 @@ describe("planCommand, position 'now'", () => {
     expect(result.queue?.order).toEqual(['a', 'n', 'b'])
     expect(result.playback).toMatchObject({
       uid: 'n',
-      status: 'playing',
+      status: 'loading',
       positionAt: { position: 0 },
     })
   })
@@ -169,6 +188,6 @@ describe("planCommand, position 'now'", () => {
   it('plays even when the room was paused', () => {
     const paused = { ...playing('a'), status: 'paused' as const }
     const result = plan(queueOf('a'), paused, 'enqueue', added)
-    expect(result.playback?.status).toBe('playing')
+    expect(result.playback?.status).toBe('loading')
   })
 })

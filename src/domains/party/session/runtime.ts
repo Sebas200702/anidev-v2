@@ -8,20 +8,17 @@
  */
 import { enterRoom, leaveRoom } from '@player/services/room-session'
 import { ensureSession } from '@utils/ensure-session'
-import { readCachedShell } from '@utils/client-session/storage'
+
 import { callParty, type PartyAnswer } from './api'
-import { countWaiting } from './asks'
 import { syncClock } from './clock'
 import { feedEvent } from './feed'
 import { forgetRoom, rememberRoom } from './memory'
 import { createPlayerRoom } from './player-room'
 import { NO_SESSION, partySessionStore } from './store'
 import { openStream } from './stream'
-import { startSyncLoop } from './sync-loop'
+import { startTimers } from './timers'
 import type { PartyEnding } from './types'
 
-const HEARTBEAT_MS = 25_000
-const CLOCK_MS = 5 * 60_000
 const RETRY_MS = 3000
 
 interface RoomGlance {
@@ -30,11 +27,6 @@ interface RoomGlance {
 }
 
 let stops: (() => void)[] = []
-
-const every = (ms: number, run: () => unknown) => {
-  const timer = setInterval(run, ms)
-  return () => clearInterval(timer)
-}
 
 /** Stops everything and gives the player back; keeps why it ended on screen. */
 const finish = (ending: PartyEnding) => {
@@ -109,7 +101,7 @@ export const joinParty = async (
 ): Promise<PartyAnswer> => {
   if (isCurrent(code)) return { isOk: true, status: 200, data: null }
   await ensureSession()
-  const answer = await callParty(
+  const answer = await callParty<{ userId: string }>(
     'POST',
     `/${code}/join`,
     password ? { password } : {}
@@ -119,17 +111,13 @@ export const joinParty = async (
   partySessionStore.setState({
     ...NO_SESSION,
     code,
-    userId: readCachedShell()?.user.id ?? null,
+    // The server's word: what the browser remembers may be missing or old.
+    userId: answer.data?.userId ?? null,
     connection: 'connecting',
   })
   rememberRoom(code)
-  enterRoom(createPlayerRoom(code))
-  stops = [
-    startSyncLoop(),
-    countWaiting(),
-    every(HEARTBEAT_MS, () => callParty('POST', `/${code}/heartbeat`)),
-    every(CLOCK_MS, syncClock),
-  ]
+  enterRoom({ ...createPlayerRoom(code), leave: leaveParty })
+  stops = startTimers(code)
   // The first position already needs the server's clock.
   await syncClock()
   connect(code)

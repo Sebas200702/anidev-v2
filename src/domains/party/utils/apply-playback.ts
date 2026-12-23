@@ -69,7 +69,8 @@ export const switchCurrent = (
   nowMs: number
 ): PartyPlaybackState => {
   const current = state ?? idleState(nowMs)
-  const wasPlaying = current.status === 'playing'
+  // Skipping again before the last one loaded is still a room that plays.
+  const wasPlaying = ['playing', 'loading'].includes(current.status)
   const status = uid !== null && wasPlaying ? 'playing' : 'paused'
   return {
     ...current,

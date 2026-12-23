@@ -6,7 +6,7 @@ vi.mock('@config/env', () => ({
 
 const mocks = vi.hoisted(() => ({
   room: { findWithSecretByCode: vi.fn() },
-  member: { join: vi.fn(), findRole: vi.fn() },
+  member: { join: vi.fn(), findRole: vi.fn(), touch: vi.fn() },
   throttle: {
     checkRoom: vi.fn(),
     registerAttempt: vi.fn(),

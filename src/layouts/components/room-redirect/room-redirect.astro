@@ -1,0 +1,29 @@
+---
+/**
+ * RoomRedirect — a playback page opened by its address, or in a full load,
+ * while this tab is in an AniParty.
+ *
+ * @module layouts/components/room-redirect
+ * @remarks
+ * Goes first in the head and runs before anything is painted: it leaves a note
+ * of the page and goes to the room, which puts it on. The HTML is the same for
+ * everybody, so it stays cacheable; only the tab knows about its room. Links
+ * never get here (see `@party/session/intercept`).
+ */
+import { ROOM_REDIRECT_NAMES as names } from './names'
+---
+
+<script is:inline define:vars={{ names }}>
+  try {
+    // Only for the document itself: the client router runs this again.
+    const isLoading = document.readyState === 'loading'
+    const code = isLoading && sessionStorage.getItem(names.room)
+    if (code && new RegExp(names.pages).test(location.pathname)) {
+      sessionStorage.setItem(names.opened, location.pathname)
+      document.documentElement.style.visibility = 'hidden'
+      location.replace(`/party/${encodeURIComponent(code)}`)
+    }
+  } catch {
+    // Storage off: there is no room to go back to.
+  }
+</script>

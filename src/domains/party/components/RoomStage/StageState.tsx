@@ -15,6 +15,7 @@ import {
   IconPlaylistAdd,
   IconPlugConnectedX,
   IconPlus,
+  IconUsers,
   IconVolume,
 } from '@tabler/icons-react'
 import { StageMessage } from './StageMessage'
@@ -46,6 +47,7 @@ const readKind = (state: PartySessionState) => {
   if (state.connection === 'reconnecting') return 'reconnecting'
   if (state.connection !== 'live') return 'entering'
   if (!state.playback?.uid) return state.order.length > 0 ? 'done' : 'empty'
+  if (state.playback.status === 'loading') return 'loading'
   return state.isHeld ? 'held' : 'playing'
 }
 
@@ -112,6 +114,15 @@ export function StageState() {
     )
   if (kind === 'empty' || kind === 'done')
     return <EmptyQueue hasPlayed={kind === 'done'} />
+  if (kind === 'loading')
+    return (
+      <StageMessage
+        isVeil
+        icon={<IconUsers className={ICON} />}
+        title="Waiting for everyone"
+        text="It starts for all of you at once, as soon as it has loaded."
+      />
+    )
   if (kind === 'held')
     return (
       <StageMessage

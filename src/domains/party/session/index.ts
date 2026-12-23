@@ -35,9 +35,10 @@ export {
 } from './selectors'
 export { type RoomSurfaces, setRoomSurfaces } from './player-room'
 export { act } from './request'
+export { returnToRoom } from './return'
 export { startParty } from './start'
 export { NO_SESSION, partySessionStore } from './store'
-export { toPartyItem, toPlayerItem } from './to-party-item'
+export { toPartyItem, toPlayerItem } from '@party/utils/to-party-item'
 export type {
   PartyAskCard,
   PartyAsked,

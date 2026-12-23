@@ -1,7 +1,7 @@
 /**
  * Turns a player item into what a room accepts, and back.
  *
- * @module domains/party/session/to-party-item
+ * @module domains/party/utils/to-party-item
  * @remarks
  * Rooms never carry media addresses: a poster or cover that is not a plain
  * path is dropped, and every device resolves its own.
@@ -39,6 +39,7 @@ export const toPartyItem = (item: MediaItem): PartyMediaItem => {
       crossfadeSeconds: item.transition.crossfadeSeconds,
       autoAdvance: item.transition.autoAdvance,
     },
+    ...(item.origin === 'auto' && { origin: 'auto' as const }),
     payload: withoutUrls(item.payload),
   }
 }
@@ -51,6 +52,6 @@ export const toPlayerItem = ({
 }: PartyQueueItem): MediaItem =>
   ({
     transition: { crossfadeSeconds: 0, autoAdvance: true },
-    ...item,
     origin: 'user',
+    ...item,
   }) as unknown as MediaItem

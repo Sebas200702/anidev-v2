@@ -15,6 +15,7 @@
   import { bindAccountHydration } from '@settings/utils/account-hydrate'
   import { startAccountSync } from '@settings/utils/account-sync'
   import '@player/services/guest-upload/register'
+  import { interceptPlayback } from '@party/session/intercept'
   import { readRememberedRoom } from '@party/session/memory'
   import { installChunkReloadGuard } from '@utils/chunk-reload'
   import { installScrollRestore } from '@utils/scroll-restore'
@@ -28,16 +29,14 @@
   startAccountSync()
   mountArtTint()
   watchCardTitles()
+  interceptPlayback()
 
   // A reload inside an AniParty goes back to it, whatever page it was on.
   if (readRememberedRoom()) {
     void Promise.all([
       import('@party/session'),
       import('@party/components/room-surfaces'),
-    ]).then(([{ joinParty }]) => {
-      const code = readRememberedRoom()
-      if (code) return joinParty(code)
-    })
+    ]).then(([{ returnToRoom }]) => returnToRoom())
   }
 
   // The phone queue peek (server card and live one) opens the drawer.

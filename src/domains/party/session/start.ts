@@ -6,7 +6,7 @@
 import type { MediaItem } from '@player/types'
 import { sendCommand } from './commands'
 import { joinParty } from './runtime'
-import { toPartyItem } from './to-party-item'
+import { toPartyItem } from '@party/utils/to-party-item'
 
 /** Enters `code` and lines up `items`, the first one at `position`. */
 export const startParty = async (

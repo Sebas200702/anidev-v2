@@ -1,6 +1,6 @@
 /**
  * `POST /api/party-rooms/:code/join` — enter a room; body `{ password? }`.
- * Answers `{ room, role }`. `403` for a wrong password, `404` unknown room,
+ * Answers `{ room, role, userId }`. `403` for a wrong password, `404` unknown room,
  * `409` closed room. Joining twice keeps the member's role.
  *
  * @module pages/api/party-rooms/[code]/join

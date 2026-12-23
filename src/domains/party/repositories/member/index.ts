@@ -5,6 +5,7 @@
  */
 export { memberAdminRepository } from './admin'
 export { memberRepository } from './repository'
+export { memberStaleRepository, type StaleMember } from './stale'
 export type {
   JoinResult,
   LeaveResult,
