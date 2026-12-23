@@ -60,7 +60,7 @@ describe('startSyncLoop states', () => {
   it('reports nothing to follow when the room is not playing', () => {
     partySessionStore.setState({ isCatchingUp: true, isHeld: true })
     partySessionStore.setState({
-      playback: { ...(createRoom().playback as object), status: 'paused' },
+      playback: { ...createRoom().playback, status: 'paused' } as never,
     })
     tick()
     expect(partySessionStore.getState()).toMatchObject({

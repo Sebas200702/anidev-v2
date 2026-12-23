@@ -6,11 +6,14 @@
 import { mount } from '@player/__tests__/helpers/mount'
 import { partySessionStore, NO_SESSION } from '@party/session/store'
 import type { PartySessionState } from '@party/session/types'
-import type { ReactElement } from 'react'
-import { act } from 'react'
-import { createRoom } from '../session/support'
+import { act, type ReactElement } from 'react'
+import { createRoom } from '@party/__tests__/session/support'
 
-export { createItem, createMember, createRoom } from '../session/support'
+export {
+  createItem,
+  createMember,
+  createRoom,
+} from '@party/__tests__/session/support'
 
 /** Replaces the room state (a fresh empty room by default). */
 export const setRoom = (change: Partial<PartySessionState> = {}) =>

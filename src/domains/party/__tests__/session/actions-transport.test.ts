@@ -49,7 +49,7 @@ beforeEach(() => {
 describe('roomTransport', () => {
   it('maps queue commands to the room ones', () => {
     send({ type: 'next', reason: 'user' })
-    send({ type: 'previous' })
+    send({ type: 'previous', positionSeconds: 0 })
     send({ type: 'enqueue', item: item('a') })
     send({ type: 'playNext', item: item('b') })
     send({ type: 'jumpTo', uid: 'c' })

@@ -119,7 +119,7 @@ describe('sendCommand', () => {
     await vi.advanceTimersByTimeAsync(0)
     partySessionStore.setState({
       revision: 6,
-      playback: { ...(createRoom().playback as object), uid: 'b' },
+      playback: { ...createRoom().playback, uid: 'b' } as never,
     })
     expect((await run).code).toBe('PARTY_STALE_REVISION')
     expect(m.callParty).toHaveBeenCalledTimes(1)

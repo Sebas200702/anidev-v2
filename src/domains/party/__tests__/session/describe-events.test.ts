@@ -86,7 +86,7 @@ describe('describeEvent for commands', () => {
     const ended = command({
       type: 'next',
       payload: { endedUid: 'a' },
-      playback: { ...(room.playback as object), uid: 'b' },
+      playback: { ...room.playback, uid: 'b' } as never,
     })
     expect(describeEvent(room, { ...ended, revision: 5 } as RoomEvent)).toBe(
       undefined

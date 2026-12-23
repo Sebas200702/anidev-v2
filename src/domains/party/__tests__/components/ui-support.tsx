@@ -1,5 +1,5 @@
 import { NO_SESSION, partySessionStore } from '@party/session/store'
-import type { PartyMember } from '@party/session/types'
+import type { PartyMember, PartySessionState } from '@party/session/types'
 import { act, type ReactNode } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 
@@ -52,9 +52,8 @@ export const makeMember = (over: Partial<PartyMember> = {}): PartyMember => ({
   ...over,
 })
 
-export const setRoom = (
-  state: Parameters<typeof partySessionStore.setState>[0]
-) => partySessionStore.setState(state)
+export const setRoom = (state: Partial<PartySessionState>) =>
+  partySessionStore.setState(state)
 
 /**
  * Factory for `vi.mock('@party/session', ...)`: the real store, hook and

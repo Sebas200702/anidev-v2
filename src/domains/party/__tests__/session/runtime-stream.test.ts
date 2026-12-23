@@ -75,10 +75,10 @@ describe('stream handlers', () => {
     expect(m.feedEvent).toHaveBeenCalledWith(event)
     expect(state().code).toBe('ROOM1')
     m.feedEvent.mockImplementationOnce(() =>
-      partySessionStore.setState({ ending: 'closed' })
+      partySessionStore.setState({ ending: 'host' })
     )
     handlers.onEvent(event)
-    expect(state()).toMatchObject({ code: null, ending: 'closed' })
+    expect(state()).toMatchObject({ code: null, ending: 'host' })
   })
 
   it('checks the seat when the stream drops and ends an inactive room', async () => {
