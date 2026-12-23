@@ -297,6 +297,37 @@ with the room's idle window.
 - **WHEN** a room has played for 10 seconds from position 10 and a DJ pauses it
 - **THEN** the state is `paused` at position 20 anchored at the server clock
 
+### Requirement: WebSocket stream
+
+`GET /api/party-rooms/:code/ws` SHALL carry the same feed as the event stream over
+a Bun-native WebSocket (`Bun.serve` `websocket` handler, `server.upgrade`). The
+handshake runs through the same pipeline and the same checks as `events`
+(session `401`, non-member `403`, unknown `404`, closed `409`) and counts against
+the same `rl:party:<ip>` rate-limit bucket; a plain `GET` without `Upgrade:
+websocket` is `426` and a handshake whose `Origin` host differs from the request
+host is `403`. Each text frame SHALL be the JSON envelope of one event (the same
+payload as the SSE `data:` line, frames `retry:` and keep-alive excluded) in the
+same order: `room`, `members`, `chat`, `queue` and `playback` snapshots, then live
+events, with events published between subscribing and the snapshot flushed after
+it. The server SHALL send `{"type":"ping"}` every 25 seconds, ignored by clients, and
+close with `1000` when the feed ends (`closed`, own `left`, no longer a member),
+`1013` for a client too slow to drain its queue, `1011` on a server error and
+`1012` on shutdown (`SIGTERM` stops accepting connections first). The socket is
+read-only: commands remain `POST`s. Cross-container fan-out stays on Dragonfly
+pub/sub.
+
+The client SHALL prefer the WebSocket and reconnect with exponential backoff and
+jitter (1 s doubling to 30 s), at once on `1012`, resynchronizing from the snapshot.
+It SHALL hand over to the SSE stream when the socket never opens, when the server
+ends the feed with `1000`, after three refused handshakes following a good session,
+and when `WebSocket` is unavailable; a socket silent for 65 s is closed and retried.
+
+#### Scenario: Server restart
+
+- **WHEN** the server shuts down while a client has the socket open
+- **THEN** the client receives close code `1012`, reconnects within a second and
+  receives a fresh snapshot
+
 ### Requirement: Event stream
 
 `GET /api/party-rooms/:code/events` SHALL stream Server-Sent Events to members

@@ -17,8 +17,9 @@ import { fileURLToPath } from 'node:url'
 import { createApp } from 'astro/app/entrypoint'
 import { setGetEnv } from 'astro/env/setup'
 import { createRequestHandler } from './request-handler'
-import { installShutdown } from './shutdown'
+import { SERVICE_RESTART_CODE, installShutdown } from './shutdown'
 import { createStaticHandler } from './static-files'
+import { type SocketData, closeAllSockets, websocket } from './websocket'
 
 /** `dist/client`, found from wherever the bundler placed this code. */
 const resolveClientDir = (metaUrl: string): string => {
@@ -42,7 +43,7 @@ export const startServer = () => {
     serveStatic: createStaticHandler(clientDir),
   })
 
-  const server = Bun.serve({
+  const server = Bun.serve<SocketData>({
     hostname,
     port,
     // Streams (HLS segments, SSE) may stay quiet longer than Bun's 10 s default.
@@ -52,8 +53,11 @@ export const startServer = () => {
         ? { cert: Bun.file(SERVER_CERT_PATH), key: Bun.file(SERVER_KEY_PATH) }
         : undefined,
     fetch: (request, bunServer) => handle(request, bunServer),
+    websocket,
   })
-  installShutdown(server)
+  installShutdown(server, {
+    onStop: () => closeAllSockets(SERVICE_RESTART_CODE, 'service restart'),
+  })
   console.log(`[server] Listening on ${server.url}`)
   return server
 }

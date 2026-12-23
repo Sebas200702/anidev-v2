@@ -137,3 +137,14 @@ export const ASK_WINDOW_SECONDS = 10
 
 /** How long an ask waits for an answer. */
 export const ASK_LIFETIME_SECONDS = 60
+
+/** Milliseconds between application pings on a quiet room WebSocket. */
+export const WS_PING_MS = 25_000
+
+/** The ping frame; clients ignore it and use it to see the socket is alive. */
+export const WS_PING_FRAME = '{"type":"ping"}'
+
+/** Close codes of the room WebSocket (RFC 6455 and IANA registry). */
+export const WS_CLOSE_NORMAL = 1000
+export const WS_CLOSE_SERVER_ERROR = 1011
+export const WS_CLOSE_TRY_AGAIN_LATER = 1013

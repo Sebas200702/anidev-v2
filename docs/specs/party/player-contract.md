@@ -6,21 +6,23 @@ behavior: [`spec.md`](./spec.md). This note only says how to talk to it.
 
 ## Where it differs from the player doc
 
-| Topic     | `unified-media-player.md` | Server                                                                                  |
-| --------- | ------------------------- | --------------------------------------------------------------------------------------- |
-| Transport | WebSocket                 | **SSE down + HTTP POST up** (ARCHITECTURE D9). Fits `QueueTransport { send, onRemote }` |
-| Roles     | host / dj / listener      | Same                                                                                    |
-| Kinds     | 4                         | Rooms are kind-agnostic; the server never reads the media kind                          |
-| Queue     | per-client reducer        | **Server-authoritative**: the room owns `items` + `order`; you adapt (see "Room queue") |
-| Drift     | seek > 0.5 s else ±3 %    | Client-side only; the server just guarantees an authoritative state                     |
+| Topic     | `unified-media-player.md` | Server                                                                                                       |
+| --------- | ------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| Transport | WebSocket                 | **WebSocket down (SSE fallback) + HTTP POST up** (ARCHITECTURE D9). Fits `QueueTransport { send, onRemote }` |
+| Roles     | host / dj / listener      | Same                                                                                                         |
+| Kinds     | 4                         | Rooms are kind-agnostic; the server never reads the media kind                                               |
+| Queue     | per-client reducer        | **Server-authoritative**: the room owns `items` + `order`; you adapt (see "Room queue")                      |
+| Drift     | seek > 0.5 s else ±3 %    | Client-side only; the server just guarantees an authoritative state                                          |
 
 ## `QueueTransport` mapping
 
 - `send(command)` → `POST /api/party-rooms/:code/commands` with
   `{ id, baseRevision, type, payload? }`. `actorId`/`issuedAt` may be sent; the
   server ignores them (actor = session, clock = server).
-- `onRemote(handler)` → `EventSource('/api/party-rooms/:code/events')` (same
-  origin, session cookie). Handle `command` events; the sender receives its own
+- `onRemote(handler)` → `WebSocket('/api/party-rooms/:code/ws')`, falling back to
+  `EventSource('/api/party-rooms/:code/events')` (same origin, session cookie;
+  `openStream` in `@party/session` does both). A WebSocket frame is the event's JSON
+  envelope; ignore `{ "type": "ping" }`. Handle `command` events; the sender receives its own
   command back too, so dedupe by `data.id`/`data.actorId`.
 - Keep `baseRevision` = the last `revision` you saw (SSE `id` / event
   `revision` / `409` `currentRevision`).
@@ -50,6 +52,7 @@ behavior: [`spec.md`](./spec.md). This note only says how to talk to it.
 | `POST /api/party-rooms/:code/chat`              | `{ text }` → 201 the message                                           |
 | `POST /api/party-rooms/:code/commands`          | send a command                                                         |
 | `GET /api/party-rooms/:code/events`             | SSE stream                                                             |
+| `GET /api/party-rooms/:code/ws`                 | WebSocket upgrade, same feed as `events` (Bun server only)             |
 
 ## Commands
 
@@ -109,7 +112,7 @@ Navigation keeps a playing room playing and a paused room paused, and rewinds
 to 0. `next` past the last item empties the player (`uid: null`, `idle`).
 Removing the current item moves playback to the item that takes its place.
 
-## Events (SSE `event:` name = `type`; JSON body = the envelope)
+## Events (SSE `event:` name = `type`; WebSocket frame and SSE `data:` = the JSON envelope)
 
 - `room` — `data = { name?, rolePermissions, chatMode }`: on connect and when the host
   changes the rules.

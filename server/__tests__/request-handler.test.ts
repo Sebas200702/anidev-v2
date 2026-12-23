@@ -2,19 +2,23 @@
  * @module server/__tests__/request-handler
  */
 import { describe, expect, it, vi } from 'vitest'
+import { WS_TICKET_HEADER, acceptUpgrade } from '@lib/ws'
 import { createRequestHandler } from '../request-handler'
 
-const bunServer = { requestIP: () => ({ address: '10.0.0.9' }) } as never
+const bunServerShape = { requestIP: () => ({ address: '10.0.0.9' }) }
+const bunServer = bunServerShape as never
 
 const setup = (overrides: { match?: unknown; static?: Response } = {}) => {
   const render = vi.fn(async () => new Response('astro'))
   const match = vi.fn(() => overrides.match)
   const serveStatic = vi.fn(async () => overrides.static)
-  const handle = createRequestHandler({
+  const run = createRequestHandler({
     app: { match, render } as never,
     serveStatic,
     clientDir: '/nowhere',
   })
+  const handle = async (req: Request, server: unknown) =>
+    (await run(req, server as never)) as Response
   return { handle, render, match, serveStatic }
 }
 
@@ -75,5 +79,68 @@ describe('createRequestHandler', () => {
     const res = await handle(request(), bunServer)
     expect(res.status).toBe(500)
     spy.mockRestore()
+  })
+
+  describe('WebSocket upgrade', () => {
+    const wsRequest = () =>
+      new Request('http://localhost/api/party-rooms/ROOM/ws', {
+        headers: { upgrade: 'websocket' },
+      })
+
+    it('upgrades the socket when Astro answers with a ticket', async () => {
+      const { render, ...rest } = setup()
+      render.mockResolvedValueOnce(acceptUpgrade(() => ({ onClose: () => {} })))
+      const upgrade = vi.fn(() => true)
+      const run = createRequestHandler({
+        app: { match: () => undefined, render } as never,
+        serveStatic: rest.serveStatic,
+        clientDir: '/nowhere',
+      })
+      const result = await run(wsRequest(), {
+        ...bunServerShape,
+        upgrade,
+      } as never)
+      expect(result).toBeUndefined()
+      expect(upgrade).toHaveBeenCalledWith(
+        expect.any(Request),
+        expect.objectContaining({
+          data: expect.objectContaining({ isClosed: false }),
+        })
+      )
+    })
+
+    it('answers 426 when the server cannot upgrade', async () => {
+      const { render } = setup()
+      render.mockResolvedValueOnce(acceptUpgrade(() => ({ onClose: () => {} })))
+      const run = createRequestHandler({
+        app: { match: () => undefined, render } as never,
+        serveStatic: async () => undefined,
+        clientDir: '/nowhere',
+      })
+      const res = (await run(wsRequest(), {
+        ...bunServerShape,
+        upgrade: () => false,
+      } as never)) as Response
+      expect(res.status).toBe(426)
+    })
+
+    it('answers 410 for a ticket that was already used or expired', async () => {
+      const { handle, render } = setup()
+      render.mockResolvedValueOnce(
+        new Response(null, {
+          status: 204,
+          headers: { [WS_TICKET_HEADER]: 'nope' },
+        })
+      )
+      const res = await handle(wsRequest(), bunServer)
+      expect(res.status).toBe(410)
+    })
+
+    it('passes a refused handshake through untouched', async () => {
+      const { handle, render } = setup()
+      render.mockResolvedValueOnce(new Response('no', { status: 401 }))
+      const res = await handle(wsRequest(), bunServer)
+      expect(res.status).toBe(401)
+    })
   })
 })

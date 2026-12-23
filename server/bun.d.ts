@@ -36,7 +36,7 @@ declare module 'bun' {
       reason: string
     ): void | Promise<void>
     drain?(ws: ServerWebSocket<Data>): void | Promise<void>
-    error?(ws: ServerWebSocket<Data>, error: Error): void | Promise<void>
+    error?(error: Error, ws: ServerWebSocket<Data>): void | Promise<void>
     idleTimeout?: number
     maxPayloadLength?: number
     backpressureLimit?: number

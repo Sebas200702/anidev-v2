@@ -10,6 +10,7 @@
 import { join } from 'node:path'
 import type { createApp } from 'astro/app/entrypoint'
 import type { Server } from 'bun'
+import { type SocketData, upgradeFromTicket } from './websocket'
 
 type AstroApp = ReturnType<typeof createApp>
 type StaticHandler = (request: Request) => Promise<Response | undefined>
@@ -54,7 +55,7 @@ export const createRequestHandler = ({
 }: RequestHandlerOptions) => {
   const prerenderedErrorPageFetch = createErrorPageFetch(clientDir)
 
-  return async (request: Request, server: Server<unknown>) => {
+  return async (request: Request, server: Server<SocketData>) => {
     try {
       decodeURI(new URL(request.url).pathname)
     } catch {
@@ -75,12 +76,16 @@ export const createRequestHandler = ({
       ) {
         routeData = app.match(request)
       }
-      return await app.render(request, {
+      const response = await app.render(request, {
         addCookieHeader: true,
         clientAddress: server.requestIP(request)?.address,
         prerenderedErrorPageFetch,
         ...(routeData ? { routeData } : {}),
       })
+      // A route that accepted a WebSocket answers with a ticket; the socket
+      // is upgraded here, where Bun owns it. Returning nothing completes it.
+      const upgraded = upgradeFromTicket(request, response, server)
+      return upgraded === true ? undefined : upgraded
     } catch (error) {
       console.error(`[server] Could not render ${request.url}`, error)
       return new Response('Internal Server Error', { status: 500 })
