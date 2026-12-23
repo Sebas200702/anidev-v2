@@ -3,6 +3,61 @@
 Updated automatically on every release by `.github/workflows/deploy.yml`
 (`chore(release): vX.Y.Z` commit on `master`). Do not edit by hand.
 
+## [0.73.0](https://github.com/Sebas200702/anidev-v2/compare/v0.72.1...v0.73.0) (2026-12-23)
+
+### Features
+
+- **party:** allow, ask or block each permission ([d32b92a](https://github.com/Sebas200702/anidev-v2/commit/d32b92a132820f7667b20e79ecb6077fb1400dc8))
+- **party:** keep a browser in step with its room ([c26bdb2](https://github.com/Sebas200702/anidev-v2/commit/c26bdb26f9d087b5dee613bf2f5ee559f4a1d4c7))
+- **party:** lobby, create dialog and door ([531ea42](https://github.com/Sebas200702/anidev-v2/commit/531ea42bebe1a0fa9b85dfa6590747ddd1467d27))
+- **party:** one player at a time, the room's panel anywhere and chat over the video ([c19a389](https://github.com/Sebas200702/anidev-v2/commit/c19a389438d75af60807fc71e4a47db2ea96961a))
+- **party:** opening a page changes the room, and notices say what it is ([e29050d](https://github.com/Sebas200702/anidev-v2/commit/e29050d2a428c994d746a83054e9c285cf10cbff))
+- **party:** per-room and per-person permissions, previews and asks ([be5d647](https://github.com/Sebas200702/anidev-v2/commit/be5d64708d3d41e28d03b373201fc9e9f274a332))
+- **party:** playing something goes to the room, which starts once loaded ([6a2c424](https://github.com/Sebas200702/anidev-v2/commit/6a2c42413a1f16b9b52afde21b7723ebc0bfd68f))
+- **party:** room chat and who queued each item ([030ec67](https://github.com/Sebas200702/anidev-v2/commit/030ec67db49bac57d683764f81e1032216a82c49))
+- **party:** rooms need an account ([8a74be6](https://github.com/Sebas200702/anidev-v2/commit/8a74be68fd591b8310cf914d6d9c591aac00a783))
+- **party:** screens as in the mockups, on desktop and phones ([d0aee70](https://github.com/Sebas200702/anidev-v2/commit/d0aee708e7e3ea42af15675f69b17c1576ec9373))
+- **party:** start a room from the player and manage it from the browser ([88340ae](https://github.com/Sebas200702/anidev-v2/commit/88340ae63b7128c246f3af20219fb9b4af7288b4))
+- **party:** the room page with queue, people, chat and permissions ([66e51f7](https://github.com/Sebas200702/anidev-v2/commit/66e51f7305e9fb3622b69b843b5342cb8dbf4889))
+- **player:** closing the floating player leaves the room ([d2c0560](https://github.com/Sebas200702/anidev-v2/commit/d2c0560624f97fa31c016db524ac37c02df49fa9))
+- **player:** let a shared room drive the player ([2682810](https://github.com/Sebas200702/anidev-v2/commit/268281023705e119788294392d64ef6d87453ae6))
+- **player:** watch together button on every player bar ([ead1547](https://github.com/Sebas200702/anidev-v2/commit/ead1547909cf244e148fc94ff5cb1b88996bc275))
+
+### Bug Fixes
+
+- **auth:** signing up keeps the rooms a guest was removed from closed ([16cbd20](https://github.com/Sebas200702/anidev-v2/commit/16cbd20fd8068905e2e574634be31b3ec4e1d02c))
+- **deps:** clear the better-auth and domutils audit advisories ([2c78546](https://github.com/Sebas200702/anidev-v2/commit/2c78546ab3ff991ffc3d8f1521a5a4d00e059f35))
+- **party:** close the permissions sheet from a listener on the dialog ([51a7284](https://github.com/Sebas200702/anidev-v2/commit/51a7284bfa403a83ccac67f968565d8e6867d26a))
+- **player:** small room corrections reach the video through the cast wrapper ([9046d50](https://github.com/Sebas200702/anidev-v2/commit/9046d508ad560023b962aa7dab2ffef375ea57ac))
+- **player:** watch together only where the bar has room; client budget ([b7c812e](https://github.com/Sebas200702/anidev-v2/commit/b7c812e07c4c3e43a6b94327bd58e95235636157))
+
+### Performance Improvements
+
+- **party:** open streams say who is here, in one write for everybody ([9c1931d](https://github.com/Sebas200702/anidev-v2/commit/9c1931db320000314cb14eee103f73e39d7f6431))
+
+### Tests
+
+- **party:** cover ask services, page-item, cache and client scripts ([f6d4c1d](https://github.com/Sebas200702/anidev-v2/commit/f6d4c1d3c5d75201873c6030b8d59ebedb4e4632))
+- **party:** cover people, chat and room-portal components ([785789b](https://github.com/Sebas200702/anidev-v2/commit/785789bfda13e0c6a90f0e25ae1623906bba8a08))
+- **party:** cover queue, stage, panel and now-playing components ([49ffc5d](https://github.com/Sebas200702/anidev-v2/commit/49ffc5d2e0f15d3ca4ab8e66c8a739d9871f6322))
+- **party:** cover session runtime, sync loop, asks and commands ([1aa7a0c](https://github.com/Sebas200702/anidev-v2/commit/1aa7a0c672bef5804cc37290fe6a43afbf574fae))
+- **party:** fix type and convention findings in new specs ([49dcad6](https://github.com/Sebas200702/anidev-v2/commit/49dcad6bf58591cd4c308ebeedeaf488a31df6f6))
+- **party:** two people share a room end to end ([37f7048](https://github.com/Sebas200702/anidev-v2/commit/37f7048d054bfd2bf69d7a841d7da3b005c8a401))
+
+### Documentation
+
+- **party:** align the endpoint table ([dac3e39](https://github.com/Sebas200702/anidev-v2/commit/dac3e398d6b4a28252d724c87661340269b0cf50))
+- **party:** record the commit of the presence change ([5ad64cf](https://github.com/Sebas200702/anidev-v2/commit/5ad64cf3e22f7bb2489fff7708557fec530f0f43))
+- **party:** record the commits of the last round ([61ed83a](https://github.com/Sebas200702/anidev-v2/commit/61ed83a86328ec0d2c6a22ead4f438350dd10992))
+- **party:** showcase entries for the AniParty components ([dbc41dc](https://github.com/Sebas200702/anidev-v2/commit/dbc41dc8960dbbd77d28f79514d8f36edf3e5f3d))
+
+### Code Refactoring
+
+- **party:** access and broadcast units, shared Picture, cards over the player ([568ce71](https://github.com/Sebas200702/anidev-v2/commit/568ce71d3ad8a7e212ee353a52586f81786b753c))
+- **party:** clear the remaining SonarCloud findings ([c5a606b](https://github.com/Sebas200702/anidev-v2/commit/c5a606bd786654700b088613fe0c1ce239143381))
+- **player:** queue rows can carry a badge and be read only ([496779a](https://github.com/Sebas200702/anidev-v2/commit/496779aacaa15818ee5eebec01b1dcc649f07a94))
+- **player:** room state in its own unit, smaller files ([0a2a29a](https://github.com/Sebas200702/anidev-v2/commit/0a2a29a9d588c9dd4c2f0d4cba83637193b91877))
+
 ## [0.72.1](https://github.com/Sebas200702/anidev-v2/compare/v0.72.0...v0.72.1) (2026-12-21)
 
 ### Performance Improvements
