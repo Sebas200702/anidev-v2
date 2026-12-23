@@ -76,7 +76,10 @@ describe('monitoring log capture', () => {
 
     expect(sentryNodeInit).toHaveBeenCalledWith(
       expect.objectContaining({
-        dataCollection: expect.objectContaining({ userInfo: false }),
+        dataCollection: expect.objectContaining({
+          userInfo: false,
+          cookies: false,
+        }),
         beforeSend: expect.any(Function),
       })
     )
