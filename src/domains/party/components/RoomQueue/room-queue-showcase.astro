@@ -1,0 +1,16 @@
+---
+/**
+ * RoomQueueShowcase — the "What you can do" list, for `/showcase`. The queue itself needs a live room.
+ *
+ * @module domains/party/components/RoomQueue/room-queue-showcase
+ */
+import type { PartyPermissionLevels } from '@party/types'
+import { WhatYouCanDo } from './WhatYouCanDo'
+
+interface Props {
+  levels: PartyPermissionLevels
+}
+
+---
+
+<WhatYouCanDo levels={Astro.props.levels} />

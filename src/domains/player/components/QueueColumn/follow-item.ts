@@ -7,11 +7,13 @@
  * which only exists in the browser bundle.
  */
 import { navigateTo } from '@player/components/MediaShell/browser'
+import { isInRoom } from '@player/services/room-state'
 import { playerStore } from '@player/stores/use-player-store/store'
 import { getFollowHref } from '@player/utils/follow-item'
 
 /** Navigates to the page of `uid` when it is an episode or a chapter. */
 export const followItem = (uid: string): void => {
+  if (isInRoom()) return
   const item = playerStore.getState().queue.items[uid]
   const href = getFollowHref(item, window.location.pathname)
   if (href) void navigateTo(href)

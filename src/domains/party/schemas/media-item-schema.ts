@@ -37,7 +37,7 @@ const payload = z
     message: 'Item payload must not carry URLs',
   })
 
-export const partyMediaItemSchema = z
+const itemShape = z
   .object({
     uid: z.string().min(1).max(64),
     kind: z.enum(PARTY_MEDIA_KINDS),
@@ -60,12 +60,45 @@ export const partyMediaItemSchema = z
       })
       .strict()
       .optional(),
+    /** Lined up by a player, not chosen by anybody. */
+    origin: z.literal('auto').optional(),
     payload,
   })
   .strict()
-  .refine((item) => item.resourceId.startsWith(`${item.kind}:`), {
-    message: 'resourceId must start with the item kind',
-    path: ['resourceId'],
+
+const hasKindPrefix = (item: { resourceId: string; kind: string }) =>
+  item.resourceId.startsWith(`${item.kind}:`)
+const KIND_PREFIX_ISSUE = {
+  message: 'resourceId must start with the item kind',
+  path: ['resourceId'],
+}
+
+/** An item as a member sends it. */
+export const partyMediaItemSchema = itemShape.refine(
+  hasKindPrefix,
+  KIND_PREFIX_ISSUE
+)
+
+/** Longest name and address kept of who queued an item. */
+export const ADDER_NAME_MAX = 200
+export const ADDER_AVATAR_MAX = 2048
+
+/**
+ * An item as the room keeps it: stamped with who queued it. Their name and
+ * picture stay with the item, so it still says who after they leave.
+ */
+export const partyQueueItemSchema = itemShape
+  .extend({
+    addedBy: z.string().max(128).optional(),
+    adder: z
+      .object({
+        name: z.string().max(ADDER_NAME_MAX),
+        avatar: z.string().max(ADDER_AVATAR_MAX).nullable(),
+      })
+      .strict()
+      .optional(),
   })
+  .refine(hasKindPrefix, KIND_PREFIX_ISSUE)
 
 export type PartyMediaItem = z.infer<typeof partyMediaItemSchema>
+export type PartyQueueItem = z.infer<typeof partyQueueItemSchema>

@@ -14,6 +14,7 @@ import { imageSearchLearnedHash } from '@db/schemas/image-search-learned-hash'
 import { mangaProgress } from '@db/schemas/manga-progress'
 import { musicPlay } from '@db/schemas/music-play'
 import { partyMember } from '@db/schemas/party-member'
+import { partyRemoval } from '@db/schemas/party-removal'
 import { partyRoom } from '@db/schemas/party-room'
 import { playlist } from '@db/schemas/playlist'
 import { playlistLike } from '@db/schemas/playlist-like'
@@ -96,6 +97,11 @@ const buildStatements = (anonymousId: string, newId: string): SQL[] => [
     and a.room_id = n.room_id`,
   move(partyMember, 'user_id', anonymousId, newId),
   move(partyRoom, 'owner_id', anonymousId, newId),
+  // Signing up does not reopen the rooms a person was removed from.
+  sql`delete from ${t(partyRemoval)} a using ${t(partyRemoval)} n
+    where a.user_id = ${anonymousId} and n.user_id = ${newId}
+    and a.room_id = n.room_id`,
+  move(partyRemoval, 'user_id', anonymousId, newId),
   // Learned image hashes: an entry the account already voted keeps its row.
   sql`delete from ${t(imageSearchLearnedHash)} a using ${t(imageSearchLearnedHash)} n
     where a.user_id = ${anonymousId} and n.user_id = ${newId}

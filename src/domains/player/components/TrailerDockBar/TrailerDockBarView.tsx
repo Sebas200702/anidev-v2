@@ -8,15 +8,24 @@
  * line (`Trailer — Series` and `YouTube · 720p / Sub ES / 1×`) below.
  * Subtitles, speed and quality live in the settings aside.
  */
-import { ControlBar, HeroButton } from '@player/components/ControlBar'
+import {
+  ControlBar,
+  HeroButton,
+  SkipButtons,
+} from '@player/components/ControlBar'
 import { QUIET_CLASS } from '@player/components/TicketMenu'
 import { Timeline } from '@player/components/Timeline'
 import { VolumeControl } from '@player/components/VolumeControl'
+import type { RoomAction } from '@player/services/room-session'
 import { toggleSettings } from '@player/services/settings-aside'
 import type { PlaybackStatus } from '@player/types'
 import { IconBrandYoutube } from '@tabler/icons-react'
 
 export interface TrailerDockBarViewProps {
+  /** Shared actions this person may not do in the room they are in. */
+  locked?: readonly RoomAction[]
+  /** In a room, the shared queue's previous and next. */
+  skip?: { onPrevious: () => void; onNext: () => void; canNext: boolean }
   title: string
   subtitle?: string
   status: PlaybackStatus
@@ -46,7 +55,13 @@ export function TrailerDockBarView(props: Readonly<TrailerDockBarViewProps>) {
   return (
     <ControlBar
       dataName="trailer-dock-bar"
-      hero={<HeroButton status={props.status} onToggle={props.onToggle} />}
+      hero={
+        <HeroButton
+          status={props.status}
+          onToggle={props.onToggle}
+          isLocked={props.locked?.includes('play')}
+        />
+      }
       position={props.positionLabel}
       duration={props.durationLabel}
       timeline={
@@ -54,15 +69,24 @@ export function TrailerDockBarView(props: Readonly<TrailerDockBarViewProps>) {
           position={props.position}
           duration={props.duration}
           onSeek={props.onSeek}
+          isLocked={props.locked?.includes('seek')}
         />
       }
       transport={
-        <VolumeControl
-          isMuted={props.isMuted}
-          volume={props.volume}
-          onToggleMute={props.onToggleMute}
-          onVolume={props.onVolume}
-        />
+        <>
+          {props.skip ? (
+            <SkipButtons
+              {...props.skip}
+              isLocked={props.locked?.includes('skip')}
+            />
+          ) : null}
+          <VolumeControl
+            isMuted={props.isMuted}
+            volume={props.volume}
+            onToggleMute={props.onToggleMute}
+            onVolume={props.onVolume}
+          />
+        </>
       }
       afterGear={
         <a

@@ -38,3 +38,7 @@ GHSA-68fv-2mgg-jv7q # source-map-js :: test runner stack mapping (F.5)
 GHSA-ch52-4w7c-c8xp # http-cache-semantics :: /media uses native fetch without shared cache (F.5)
 GHSA-587h-7wmj-h5pm # launch-editor :: build/dev tooling only; no production runtime path (F.5)
 GHSA-xjj6-f33q-929c # undici :: build-time font fetching via astro/unifont; no request path (F.5)
+# --- domutils via astro > svgo > css-select (build-time SVG optimization) ---
+# Fix is domutils >=4.0.3 but css-select@6 pins ^3.2.2; revisit when svgo/css-select ships domutils >=4.0.3.
+GHSA-42h4-gpjh-8xhf # domutils :: removeSubsets CPU; svgo over first-party SVGs at build time, no untrusted input (F.5)
+GHSA-67qx-9g9r-35qr # domutils :: getFeed; same, feed API never called by svgo (F.5)

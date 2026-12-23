@@ -98,3 +98,10 @@ export const syncSubtitleTracks = (
   enforceSingleSubtitleTrack(video.textTracks, active)
   guardTracks(video, active)
 }
+
+/** Changes the speed of the element alone, not the person's preference. */
+export const rateSetterOf =
+  (video: HTMLVideoElement) =>
+  (rate: number): void => {
+    video.playbackRate = rate
+  }

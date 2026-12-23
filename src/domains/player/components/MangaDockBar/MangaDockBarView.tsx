@@ -68,6 +68,7 @@ export function MangaDockBarView(props: Readonly<MangaDockBarViewProps>) {
   return (
     <ControlBar
       dataName="manga-dock-bar"
+      togetherTitle="Read this chapter with others"
       hero={
         <button
           type="button"

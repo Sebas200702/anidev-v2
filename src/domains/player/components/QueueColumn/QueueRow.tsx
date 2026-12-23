@@ -10,13 +10,15 @@
  * the row or the grip move it. While dragged the row leaves the flow
  * (`fixed`) and a placeholder holds its slot.
  */
-import {
-  IconGripVertical,
-  IconPlayerTrackNext,
-  IconX,
-} from '@tabler/icons-react'
+import { IconGripVertical } from '@tabler/icons-react'
+import { ICON_BUTTON, QueueRowActions, REVEAL } from './QueueRowActions'
 import { QueueThumb } from './QueueThumb'
-import type { CSSProperties, KeyboardEvent, PointerEvent } from 'react'
+import type {
+  CSSProperties,
+  KeyboardEvent,
+  PointerEvent,
+  ReactNode,
+} from 'react'
 import type { MediaKind } from '@player/types'
 
 /** Display data of one row. */
@@ -30,15 +32,19 @@ export interface QueueRowData {
   artworkUrl?: string
   isCurrent?: boolean
   isHistory?: boolean
+  /** Drawn at the end of the row, for example who added it. */
+  badge?: ReactNode
 }
 
 /** Editing hooks a row receives when it belongs to the upcoming group. */
 export interface QueueRowEditing {
-  onRemove: (uid: string) => void
+  /** Absent when this person may not take it out. */
+  onRemove?: (uid: string) => void
   /** Absent when the row is already the next one. */
   onPlayNext?: (uid: string) => void
-  onKeyMove: (uid: string, key: 'ArrowUp' | 'ArrowDown') => void
-  onGripDown: (event: PointerEvent<HTMLElement>, uid: string) => void
+  onKeyMove?: (uid: string, key: 'ArrowUp' | 'ArrowDown') => void
+  /** Absent when this person may not reorder. */
+  onGripDown?: (event: PointerEvent<HTMLElement>, uid: string) => void
 }
 
 /** Props of {@link QueueRow}. */
@@ -49,11 +55,6 @@ export interface QueueRowProps extends QueueRowData {
   dragStyle?: CSSProperties
 }
 
-const REVEAL =
-  'opacity-0 transition-opacity group-hover/row:opacity-100 group-focus-within/row:opacity-100 pointer-coarse:opacity-100'
-const ICON_BUTTON =
-  'focus-visible:outline-focus grid size-9 shrink-0 cursor-pointer place-items-center rounded-editorial text-neutral-300 hover:bg-veil/10 hover:text-neutral-50 focus-visible:outline-2 focus-visible:-outline-offset-2'
-
 /** One queue entry. */
 export function QueueRow({
   uid,
@@ -63,12 +64,13 @@ export function QueueRow({
   artworkUrl,
   isCurrent = false,
   isHistory = false,
+  badge,
   onSelect,
   editing,
   dragStyle,
 }: Readonly<QueueRowProps>) {
   const onKeyDown = (event: KeyboardEvent) => {
-    if (!editing || !event.altKey) return
+    if (!editing?.onKeyMove || !event.altKey) return
     if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return
     event.preventDefault()
     editing.onKeyMove(uid, event.key)
@@ -85,12 +87,12 @@ export function QueueRow({
           isCurrent ? 'border-l-brand-300 bg-brand-300/10' : ''
         } ${isHistory ? 'opacity-70' : ''}`}
       >
-        {editing ? (
+        {editing?.onGripDown ? (
           <button
             type="button"
             data-queue-grip
             aria-label={`Reorder ${title}`}
-            onPointerDown={(event) => editing.onGripDown(event, uid)}
+            onPointerDown={(event) => editing.onGripDown?.(event, uid)}
             onKeyDown={onKeyDown}
             className={`${ICON_BUTTON} -ml-1.5 w-6! cursor-grab touch-none active:cursor-grabbing ${REVEAL}`}
           >
@@ -119,29 +121,9 @@ export function QueueRow({
             </span>
           </span>
         </button>
-        {editing ? (
-          <span
-            className={`bg-surface-overlay pointer-coarse:bg-transparent absolute inset-y-px right-px flex items-center rounded-editorial pointer-coarse:static ${REVEAL}`}
-          >
-            {editing.onPlayNext ? (
-              <button
-                type="button"
-                aria-label={`Play ${title} next`}
-                className={`${ICON_BUTTON} pointer-coarse:hidden`}
-                onClick={() => editing.onPlayNext?.(uid)}
-              >
-                <IconPlayerTrackNext aria-hidden="true" className="size-4" />
-              </button>
-            ) : null}
-            <button
-              type="button"
-              aria-label={`Remove ${title} from queue`}
-              className={ICON_BUTTON}
-              onClick={() => editing.onRemove(uid)}
-            >
-              <IconX aria-hidden="true" className="size-4" />
-            </button>
-          </span>
+        {badge}
+        {editing?.onRemove ? (
+          <QueueRowActions uid={uid} title={title} editing={editing} />
         ) : null}
       </div>
     </li>

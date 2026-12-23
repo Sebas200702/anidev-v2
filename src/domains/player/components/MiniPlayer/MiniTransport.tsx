@@ -4,10 +4,10 @@
  * @module domains/player/components/MiniPlayer/MiniTransport
  */
 import { PlayPauseGlyph } from '@player/components/music-mode-toggle/PlayPauseGlyph'
+import { LOCKED_CLASS, lockedLabel } from '@player/components/ControlBar'
+import type { RoomAction } from '@player/services/room-session'
 import {
   IconList,
-  IconPlayerPauseFilled,
-  IconPlayerPlayFilled,
   IconPlayerSkipBack,
   IconPlayerSkipForward,
 } from '@tabler/icons-react'
@@ -35,6 +35,8 @@ export interface MiniTransportProps {
   onNext: () => void
   /** Something follows the current item (default `true`). */
   canNext?: boolean
+  /** In a room: shared actions this person may not do. */
+  locked?: readonly RoomAction[]
   onQueue: () => void
 }
 
@@ -42,12 +44,16 @@ export interface MiniTransportProps {
 export function MiniTransport(props: Readonly<MiniTransportProps>) {
   const BUTTON = MINI_BUTTON
   const isPlaying = props.status === 'playing'
+  const isSkipLocked = props.locked?.includes('skip')
+  const isPlayLocked = props.locked?.includes('play')
+  const look = (isLocked?: boolean) =>
+    isLocked ? `${BUTTON} ${LOCKED_CLASS}` : BUTTON
   return (
     <div className="flex items-center gap-0.5 pr-[18px] pb-1 pl-1">
       <button
         type="button"
-        aria-label="Previous"
-        className={BUTTON}
+        aria-label={lockedLabel('Previous', isSkipLocked)}
+        className={look(isSkipLocked)}
         onClick={props.onPrevious}
       >
         <IconPlayerSkipBack
@@ -58,9 +64,9 @@ export function MiniTransport(props: Readonly<MiniTransportProps>) {
       </button>
       <button
         type="button"
-        aria-label={isPlaying ? 'Pause' : 'Play'}
+        aria-label={lockedLabel(isPlaying ? 'Pause' : 'Play', isPlayLocked)}
         aria-busy={props.isBusy || undefined}
-        className={BUTTON}
+        className={look(isPlayLocked)}
         onClick={props.onToggle}
       >
         <PlayPauseGlyph
@@ -71,9 +77,9 @@ export function MiniTransport(props: Readonly<MiniTransportProps>) {
       </button>
       <button
         type="button"
-        aria-label="Next"
-        disabled={props.canNext === false}
-        className={BUTTON}
+        aria-label={lockedLabel('Next', isSkipLocked)}
+        disabled={props.canNext === false && !isSkipLocked}
+        className={look(isSkipLocked)}
         onClick={props.onNext}
       >
         <IconPlayerSkipForward

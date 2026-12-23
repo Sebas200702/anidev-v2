@@ -25,6 +25,8 @@
 @import "./equalizer.css";
 @import "./media-gallery.css";
 @import "./modal.css";
+@import "./party.css";
+@import "./party-phone.css";
 
 /* Tailwind scans the whole project by default; keep strings that are never
    rendered (tests, docs, planning notes, e2e, scripts, reports) out of the

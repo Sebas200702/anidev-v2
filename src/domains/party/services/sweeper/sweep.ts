@@ -15,8 +15,9 @@ import {
 } from '@party/constants'
 import { roomIdleRepository } from '@party/repositories/room'
 import { logger } from '@utils/logger-util'
-import { broadcast } from '@party/services/room/broadcast'
-import { clearLiveState } from '@party/services/room/live-state'
+import { broadcast } from '@party/services/room-broadcast'
+import { clearLiveState } from '@party/services/departure'
+import { evictStaleMembers } from './evict'
 
 const LOCK_KEY = 'party:sweeper:lock'
 
@@ -30,7 +31,7 @@ const closeRoomState = async (code: string) => {
   await broadcast(code, { type: 'closed', data: { reason: 'idle' } })
 }
 
-/** Closes idle rooms and announces it. @returns The codes closed by this call. */
+/** Takes out who is gone, closes idle rooms and announces it. @returns The codes closed by this call. */
 export const sweepIdleRooms = async (): Promise<string[]> => {
   try {
     const lock = await redis.set(
@@ -42,6 +43,7 @@ export const sweepIdleRooms = async (): Promise<string[]> => {
     )
     if (lock !== 'OK') return []
 
+    await evictStaleMembers()
     const closed = await roomIdleRepository.closeIdle(ROOM_IDLE_CLOSE_SECONDS)
     await Promise.all(closed.map(closeRoomState))
     return closed

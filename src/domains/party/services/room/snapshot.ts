@@ -3,31 +3,46 @@
  *
  * @module domains/party/services/room/snapshot
  */
+import { chatLogStore } from '@party/cache/chat-log'
 import { playbackStateStore } from '@party/cache/playback-state'
 import { queueStateStore } from '@party/cache/queue-state'
 import { memberRepository } from '@party/repositories/member'
 import type { PartyEvent } from '@party/schemas'
+import type { PartyChatMode, PartyRolePermissions } from '@party/types'
 
-/** Members, then the queue, then the playback state when one is stored. */
+/** The room, its members and its chat, then the queue, then the playback state when one is stored. */
 export const buildInitialEvents = async (room: {
   id: number
   code: string
   revision: number
+  name: string
+  rolePermissions: PartyRolePermissions
+  chatMode: PartyChatMode
 }): Promise<PartyEvent[]> => {
-  const [members, queue, playback] = await Promise.all([
+  const isChatOn = room.chatMode !== 'off'
+  const [members, messages, queue, playback] = await Promise.all([
     memberRepository.list(room.id),
+    isChatOn ? chatLogStore.list(room.code) : [],
     queueStateStore.get(room.code),
     playbackStateStore.get(room.code),
   ])
   const events: PartyEvent[] = [
     {
-      type: 'members',
+      type: 'room',
       data: {
-        action: 'snapshot',
-        members: members.map(({ userId, role }) => ({ userId, role })),
+        name: room.name,
+        rolePermissions: room.rolePermissions,
+        chatMode: room.chatMode,
       },
     },
+    {
+      type: 'members',
+      data: { action: 'snapshot', members },
+    },
   ]
+  if (isChatOn) {
+    events.push({ type: 'chat', data: { action: 'snapshot', messages } })
+  }
   events.push({
     type: 'queue',
     revision: room.revision,

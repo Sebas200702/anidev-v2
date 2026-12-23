@@ -10,20 +10,22 @@
  * the frame. Version, quality, sound, sleep timer and loop live
  * in the settings aside — picking Video there again retries a failed video.
  */
-import { ControlBar, HeroButton } from '@player/components/ControlBar'
-import { QUIET_CLASS } from '@player/components/TicketMenu'
+import {
+  ControlBar,
+  HeroButton,
+  SkipButtons,
+} from '@player/components/ControlBar'
 import { Timeline } from '@player/components/Timeline'
 import { VolumeControl } from '@player/components/VolumeControl'
+import type { RoomAction } from '@player/services/room-session'
 import { toggleSettings } from '@player/services/settings-aside'
 import type { PlaybackStatus } from '@player/types'
-import {
-  IconPlayerSkipBackFilled,
-  IconPlayerSkipForwardFilled,
-} from '@tabler/icons-react'
 import type { ReactNode } from 'react'
 import { DockSongActions } from './DockSongActions'
 
 export interface AudioDockBarViewProps {
+  /** Shared actions this person may not do in the room they are in. */
+  locked?: readonly RoomAction[]
   title: string
   artist?: string
   status: PlaybackStatus
@@ -68,8 +70,6 @@ export interface AudioDockBarViewProps {
   isSettingsOpen?: boolean
 }
 
-const ICON = { className: 'size-5', strokeWidth: 1.75, 'aria-hidden': true }
-
 export function AudioDockBarView(props: Readonly<AudioDockBarViewProps>) {
   const isLoading = props.status === 'loading'
   const item = props.artist ? `${props.artist} — ${props.title}` : props.title
@@ -81,6 +81,7 @@ export function AudioDockBarView(props: Readonly<AudioDockBarViewProps>) {
           status={props.status}
           isBusy={props.isBusy}
           onToggle={props.onToggle}
+          isLocked={props.locked?.includes('play')}
         />
       }
       position={props.positionLabel}
@@ -91,27 +92,17 @@ export function AudioDockBarView(props: Readonly<AudioDockBarViewProps>) {
           duration={props.duration}
           overlay={props.timelineOverlay}
           onSeek={props.onSeek}
+          isLocked={props.locked?.includes('seek')}
         />
       }
       transport={
         <>
-          <button
-            type="button"
-            aria-label="Previous"
-            className={QUIET_CLASS}
-            onClick={props.onPrevious}
-          >
-            <IconPlayerSkipBackFilled {...ICON} />
-          </button>
-          <button
-            type="button"
-            aria-label="Next"
-            disabled={props.canNext === false}
-            className={QUIET_CLASS}
-            onClick={props.onNext}
-          >
-            <IconPlayerSkipForwardFilled {...ICON} />
-          </button>
+          <SkipButtons
+            onPrevious={props.onPrevious}
+            onNext={props.onNext}
+            canNext={props.canNext}
+            isLocked={props.locked?.includes('skip')}
+          />
           <span className="max-sm:hidden">
             <VolumeControl
               isMuted={props.isMuted}

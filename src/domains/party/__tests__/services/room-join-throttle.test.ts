@@ -6,7 +6,7 @@ vi.mock('@config/env', () => ({
 
 const mocks = vi.hoisted(() => ({
   room: { findWithSecretByCode: vi.fn() },
-  member: { join: vi.fn(), findRole: vi.fn() },
+  member: { join: vi.fn(), findRole: vi.fn(), touch: vi.fn() },
   throttle: {
     checkRoom: vi.fn(),
     registerAttempt: vi.fn(),
@@ -19,7 +19,9 @@ const mocks = vi.hoisted(() => ({
 vi.mock('@party/repositories/room', () => ({ roomRepository: mocks.room }))
 vi.mock('@party/repositories/member', () => ({
   memberRepository: mocks.member,
+  memberAdminRepository: { wasRemoved: async () => false },
 }))
+vi.mock('@party/services/preview', () => ({ previewRooms: vi.fn() }))
 vi.mock('@party/cache/join-throttle', () => ({ joinThrottle: mocks.throttle }))
 vi.mock('@party/cache/playback-state', () => ({ playbackStateStore: {} }))
 vi.mock('@party/cache/queue-state', () => ({ queueStateStore: {} }))

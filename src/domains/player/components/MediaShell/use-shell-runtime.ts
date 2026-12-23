@@ -9,6 +9,7 @@
 import { startAudioBridge } from '@player/engines/audio-chain/bridge'
 import {
   createCoordinator,
+  playbackControls,
   setActiveControls,
 } from '@player/services/coordinator'
 import { createEngineRegistry } from '@player/services/engine-registry'
@@ -37,7 +38,7 @@ export const useShellRuntime = (
     const stopPreview = initPreviewLifecycle()
     const stopPersistence = startPlayerPersistence()
     const stopAudio = startAudioBridge()
-    const stopSession = createMediaSession({ controls: coordinator.controls })
+    const stopSession = createMediaSession({ controls: playbackControls })
     return () => {
       stopSession()
       stopPreview()

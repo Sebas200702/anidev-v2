@@ -11,6 +11,7 @@ import { finishOpen } from './finish-open'
 import { handleLateLanguage } from './late-language'
 import { getPlaybackUrl, pollPlayback } from './playback'
 import { createProgressRecorder, loadSavedProgress } from './progress'
+import { isInRoom } from '@player/services/room-state'
 import { resolveResume } from './resume'
 import { chooseOption, publishSelection } from './selection'
 import { readTitlePref } from './title-pref'
@@ -116,7 +117,7 @@ export const openPlayback = async (
     number,
   })
   const { rate } = readTitlePref(malId)
-  if (rate)
+  if (rate && !isInRoom())
     Object.assign(ctx.video, { playbackRate: rate, defaultPlaybackRate: rate })
   ctx.isTitleOpen = true
   // Polls that landed while opening are judged now; "Ask me" waits for them.

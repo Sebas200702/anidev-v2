@@ -4,9 +4,8 @@
  *
  * @module shared/components/bottom-nav
  * @remarks
- * Presentational Astro component: Home, the three catalog sections and a
- * Search button that opens the quick search through the shared
- * `data-quick-search-open` hook. The current section is marked with
+ * Presentational Astro component: Home, the three catalog sections and
+ * AniParty; the search button stays in the header. The current section is marked with
  * `aria-current` (a top accent bar and `editorial-ink` label). The bar hides
  * while scrolling down; {@link initBottomNav} drives `data-hidden` and the
  * stylesheet lowers the player's mobile bar in step. It is `fixed` at the
@@ -44,25 +43,18 @@ const TAB =
     {
       BOTTOM_NAV_ITEMS.map((item) => (
         <li>
-          {item.kind === 'link' ? (
-            <a
-              href={item.href}
-              aria-current={isNavTabActive(pathname, item.match, item.exact) ? 'page' : undefined}
-              class={TAB}
-            >
-              <span
-                aria-hidden="true"
-                class="group-aria-[current=page]:bg-editorial-accent absolute inset-x-3.5 -top-0.5 h-0.5 bg-transparent"
-              />
-              <NavIcon name={item.icon} class="size-5.5" />
-              {item.label}
-            </a>
-          ) : (
-            <button type="button" data-quick-search-open aria-haspopup="dialog" class={TAB}>
-              <NavIcon name={item.icon} class="size-5.5" />
-              {item.label}
-            </button>
-          )}
+          <a
+            href={item.href}
+            aria-current={isNavTabActive(pathname, item.match, item.exact) ? 'page' : undefined}
+            class={TAB}
+          >
+            <span
+              aria-hidden="true"
+              class="group-aria-[current=page]:bg-editorial-accent absolute inset-x-3.5 -top-0.5 h-0.5 bg-transparent"
+            />
+            <NavIcon name={item.icon} class="size-5.5" />
+            {item.label}
+          </a>
         </li>
       ))
     }

@@ -15,6 +15,7 @@ import { playMusic } from '@player/commands/play-music'
 import { beginDockHandoff, endDockHandoff } from '@player/utils/dock-handoff'
 import { playbackControls } from '@player/services/coordinator'
 import { previewSlot } from '@player/services/preview'
+import { isInRoom } from '@player/services/room-state'
 import { selectCurrentItem } from '@player/stores/use-player-store/selectors'
 import { playerStore } from '@player/stores/use-player-store/store'
 import {
@@ -53,6 +54,11 @@ export const openMusicPlayer = (
   const musicId = parseMusicId(input.audioUrl)
   if (musicId === undefined) return false
   const route = getMusicRoute(musicId, input.title)
+  // In a room, whoever drives it takes this from here and puts the song on.
+  if (isInRoom()) {
+    void (deps.navigate ?? goToRouteLazily)(route)
+    return true
+  }
   const pathname = (deps.getPathname ?? (() => window.location.pathname))()
   // Any slug of the song's page counts (a stale slug 301s to the same page).
   const isOnPage = new RegExp(`^/music/${musicId}(?:/|$)`).test(pathname)

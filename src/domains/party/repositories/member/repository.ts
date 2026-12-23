@@ -10,10 +10,11 @@
 import { db } from '@db/client'
 import { partyMember } from '@db/schemas/party-member'
 import { partyRoom } from '@db/schemas/party-room'
-import { and, asc, eq, ne, sql } from 'drizzle-orm'
+import { and, eq, ne, sql } from 'drizzle-orm'
 import type { PartyMemberRole } from '@party/types'
 import { wrapDb } from '@shared/errors/db-errors'
 import { leaveRoom } from './leave'
+import { selectViews } from './views'
 import type { JoinResult, LeaveResult, PartyMemberView } from './types'
 
 export const memberRepository = {
@@ -54,24 +55,25 @@ export const memberRepository = {
 
   /** Members, oldest first. */
   async list(roomId: number): Promise<PartyMemberView[]> {
-    return wrapDb('[LIST_PARTY_MEMBERS]', { roomId }, async () => {
-      return await db
-        .select({
-          userId: partyMember.userId,
-          role: partyMember.role,
-          joinedAt: partyMember.joinedAt,
-        })
-        .from(partyMember)
-        .where(eq(partyMember.roomId, roomId))
-        .orderBy(asc(partyMember.joinedAt), asc(partyMember.userId))
+    return wrapDb('[LIST_PARTY_MEMBERS]', { roomId }, () => selectViews(roomId))
+  },
+
+  /** One member as the others see them. */
+  async findView(
+    roomId: number,
+    userId: string
+  ): Promise<PartyMemberView | undefined> {
+    return wrapDb('[FIND_PARTY_MEMBER]', { roomId, userId }, async () => {
+      const rows = await selectViews(roomId, userId)
+      return rows[0]
     })
   },
 
   /**
-   * Sets a member's role to `dj` or `listener`.
+   * Sets a member's role to `dj` or `listener`, dropping their own changes.
    *
    * @returns `false` when the user is not a member or is the host: the host
-   * role only moves through {@link memberRepository.leave}.
+   * role moves when they leave or hand the room over.
    */
   async setRole(
     roomId: number,
@@ -81,7 +83,7 @@ export const memberRepository = {
     return wrapDb('[SET_PARTY_ROLE]', { roomId, userId, role }, async () => {
       const updated = await db
         .update(partyMember)
-        .set({ role })
+        .set({ role, permissionOverrides: {} })
         .where(
           and(
             eq(partyMember.roomId, roomId),
@@ -122,10 +124,15 @@ export const memberRepository = {
    * Runs under a row lock on the room so two members leaving at once cannot
    * both inspect a stale member list. If the host leaves, the oldest remaining
    * member becomes host; if nobody remains, the room is closed.
+   * `isOnlyIfStale` spares someone who was heard of again meanwhile.
    */
-  async leave(roomId: number, userId: string): Promise<LeaveResult> {
+  async leave(
+    roomId: number,
+    userId: string,
+    isOnlyIfStale = false
+  ): Promise<LeaveResult> {
     return wrapDb('[LEAVE_PARTY_ROOM]', { roomId, userId }, async () => {
-      return await leaveRoom(roomId, userId)
+      return await leaveRoom(roomId, userId, isOnlyIfStale)
     })
   },
 

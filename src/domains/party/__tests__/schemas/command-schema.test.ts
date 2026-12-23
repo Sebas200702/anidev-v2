@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { partyCommandSchema, requiredAction } from '@party/schemas'
+import { partyCommandSchema } from '@party/schemas'
 
 const parse = (command: unknown) => partyCommandSchema.safeParse(command)
 const base = { id: 'cmd-1', baseRevision: 3 }
@@ -107,20 +107,16 @@ describe('queue commands', () => {
     expect(parse({ ...base, type: 'queue', payload: {} }).success).toBe(false)
   })
 
-  it('maps each command to the permission it needs', () => {
-    const action = (type: string, payload?: unknown) => {
-      const result = parse(
-        payload === undefined ? { ...base, type } : { ...base, type, payload }
-      )
-      return result.success ? requiredAction(result.data) : 'invalid'
-    }
-    expect(action('play')).toBe('controlPlayback')
-    expect(action('setCurrent', { uid: null })).toBe('controlPlayback')
-    expect(action('next')).toBe('controlPlayback')
-    expect(action('previous')).toBe('controlPlayback')
-    expect(action('clear')).toBe('editQueue')
-    expect(action('remove', { uid: 'u' })).toBe('editQueue')
-    expect(action('move', { uid: 'u', toIndex: 1 })).toBe('editQueue')
-    expect(action('enqueue', { items: [queueItem] })).toBe('editQueue')
+  it('takes the ended item in next, and nothing else', () => {
+    const next = { ...base, type: 'next' }
+    expect(parse({ ...next, payload: { endedUid: 'u-1' } }).success).toBe(true)
+    expect(parse({ ...next, payload: {} }).success).toBe(false)
+  })
+
+  it('never lets a client claim who added an item', () => {
+    const items = [{ ...queueItem, addedBy: 'someone' }]
+    expect(
+      parse({ ...base, type: 'enqueue', payload: { items } }).success
+    ).toBe(false)
   })
 })

@@ -14,6 +14,7 @@ import {
   writeQueueSnapshot,
 } from '@player/services/persistence'
 import { getCurrentUid } from '@player/services/queue'
+import { isInRoom } from '@player/services/room-state'
 import { PREFS_STORAGE_KEY } from '@player/constants'
 import { getPositionAt } from '@player/utils/playback-position'
 import { createPlayback } from './initial'
@@ -22,6 +23,8 @@ import { playerStore } from './store'
 type Store = typeof playerStore
 
 const saveQueue = (store: Store) => {
+  // A room's queue is not this person's: theirs is already saved.
+  if (isInRoom()) return
   const { queue, playback, prefs } = store.getState()
   writeQueueSnapshot(
     queue,
@@ -41,7 +44,7 @@ const saveQueue = (store: Store) => {
 const restoreFromAccount = async (store: Store): Promise<void> => {
   if (store.getState().prefs.queue.keep !== 'account') return
   const snapshot = await fetchAccountQueue()
-  if (!snapshot || store.getState().queue.order.length > 0) return
+  if (!snapshot || isInRoom() || store.getState().queue.order.length > 0) return
   const uid = getCurrentUid(snapshot.queue)
   store.setState({
     queue: snapshot.queue,

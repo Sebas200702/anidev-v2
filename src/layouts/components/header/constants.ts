@@ -36,6 +36,7 @@ export const HEADER_NAV = [
   { label: 'Manga', href: '/search/manga', icon: 'manga' },
   { label: 'Music', href: '/search/music', icon: 'music' },
   { label: 'Characters', href: '/search/characters', icon: 'characters' },
+  { label: 'AniParty', href: '/party', icon: 'party' },
 ] as const
 
 /** Keyboard focus ring shared by the header's links and account button. */

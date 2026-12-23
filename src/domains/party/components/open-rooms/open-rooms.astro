@@ -1,0 +1,69 @@
+---
+/**
+ * OpenRooms — the public rooms, newest first; the first one larger.
+ *
+ * @module domains/party/components/open-rooms
+ * @remarks
+ * Presentational. Takes a promise so the page above it streams first; `null`
+ * means the rooms could not be read.
+ */
+import { SectionHeading } from '@components/section-heading'
+import { RoomCard, RoomFeature, RoomLine } from '@party/components/room-card'
+import type { PartyRoomPreview } from '@party/services/preview'
+
+interface Props {
+  rooms: Promise<PartyRoomPreview[] | null>
+  createModalId: string
+  /** Guests create an account on the way into a room. */
+  isGuest?: boolean
+}
+
+const { isGuest = false } = Astro.props
+const rooms = await Astro.props.rooms
+const [newest, ...others] = rooms ?? []
+---
+
+<section id="rooms" aria-labelledby="party-rooms" class="scroll-mt-24">
+  <SectionHeading headingId="party-rooms" title="Open rooms" kanji="公開">
+    {newest && <span slot="meta" class="plate-label">Newest first</span>}
+  </SectionHeading>
+  {
+    newest ? (
+      <div class="mt-4 flex flex-col gap-5 sm:mt-6">
+        <div class="max-sm:hidden">
+          <RoomFeature room={newest} isGuest={isGuest} />
+        </div>
+        <ul class="flex flex-col gap-2.5 sm:hidden">
+          {rooms?.map((room) => (
+            <li>
+              <RoomLine room={room} isGuest={isGuest} />
+            </li>
+          ))}
+        </ul>
+        {others.length > 0 && (
+          <ul class="hidden gap-5 sm:grid sm:grid-cols-[repeat(auto-fill,minmax(min(20rem,100%),1fr))]">
+            {others.map((room) => (
+              <li class="flex min-w-0">
+                <RoomCard room={room} isGuest={isGuest} />
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    ) : (
+      <div class="border-border rounded-editorial mt-6 flex flex-col items-start gap-4 border border-dashed p-8">
+        <p class="font-heading text-lg font-bold">
+          {rooms ? 'No open rooms right now' : 'The rooms could not be loaded'}
+        </p>
+        <p class="text-on-surface-muted max-w-[52ch] text-sm">
+          {rooms
+            ? 'Open a public one and it shows up here for everybody. Rooms with a code work too.'
+            : 'You can still create one or go in with a code. Reload to try again.'}
+        </p>
+        <button type="button" data-modal-open={Astro.props.createModalId} class="button-secondary min-h-11">
+          Create a room
+        </button>
+      </div>
+    )
+  }
+</section>

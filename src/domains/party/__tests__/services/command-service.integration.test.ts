@@ -22,6 +22,7 @@ describe.skipIf(!enabled)('party command service (integration)', () => {
   let commands: typeof import('@party/services/command')['partyCommandService']
   let events: typeof import('@party/events')
   let store: typeof import('@party/cache/playback-state')['playbackStateStore']
+  let members: typeof import('@party/services/member')['partyMemberService']
   let queueStore: typeof import('@party/cache/queue-state')['queueStateStore']
 
   const newRoom = async () => {
@@ -31,7 +32,7 @@ describe.skipIf(!enabled)('party command service (integration)', () => {
     })
     await rooms.join(DJ, code)
     await rooms.join(LISTENER, code)
-    await rooms.setRole(HOST, code, DJ, 'dj')
+    await members.update(HOST, code, DJ, { role: 'dj' })
     return code
   }
 
@@ -51,6 +52,7 @@ describe.skipIf(!enabled)('party command service (integration)', () => {
     ;({ partyCommandService: commands } = await import(
       '@party/services/command'
     ))
+    ;({ partyMemberService: members } = await import('@party/services/member'))
     events = await import('@party/events')
     ;({ playbackStateStore: store } = await import(
       '@party/cache/playback-state'
@@ -110,7 +112,7 @@ describe.skipIf(!enabled)('party command service (integration)', () => {
     expect([add.revision, play.revision, seek.revision]).toEqual([1, 2, 3])
     expect(await store.get(code)).toMatchObject({
       uid: 'item-1',
-      status: 'paused',
+      status: 'loading',
       positionAt: { position: 90 },
     })
     await expect(
@@ -130,8 +132,24 @@ describe.skipIf(!enabled)('party command service (integration)', () => {
     await expect(
       commands.submit(DJ, code, { id: 'a4', baseRevision: 3, type: 'clear' })
     ).resolves.toMatchObject({ revision: 4 })
-    expect(await queueStore.get(code)).toEqual({ items: {}, order: [] })
-    expect(await store.get(code)).toMatchObject({ uid: null, status: 'idle' })
+    // Clearing keeps what is playing.
+    expect((await queueStore.get(code)).order).toEqual(['item-1'])
+    expect(await store.get(code)).toMatchObject({ uid: 'item-1' })
+    // A listener adds by default, and takes back only their own.
+    await commands.submit(LISTENER, code, {
+      id: 'a5',
+      baseRevision: 4,
+      type: 'enqueue',
+      payload: { items: [song('mine')] },
+    })
+    await expect(
+      commands.submit(LISTENER, code, {
+        id: 'a6',
+        baseRevision: 5,
+        type: 'remove',
+        payload: { uid: 'mine' },
+      })
+    ).resolves.toMatchObject({ revision: 6 })
   })
 
   it('keeps the queue, order and current item in step across commands', async () => {
@@ -256,7 +274,9 @@ describe.skipIf(!enabled)('party command service (integration)', () => {
     const decoder = new TextDecoder()
     const next = async () => decoder.decode((await reader.read()).value)
     await next() // retry hint
+    await next() // room snapshot
     await next() // members snapshot
+    await next() // chat snapshot
     await next() // queue snapshot
 
     await commands.submit(HOST, code, {

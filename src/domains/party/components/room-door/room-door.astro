@@ -1,0 +1,91 @@
+---
+/**
+ * RoomDoor — the invitation: whose room it is, who is inside and what plays.
+ *
+ * @module domains/party/components/room-door
+ * @remarks
+ * Presentational; `script.ts` goes in and reloads the page as a member. A
+ * closed room, or one the person was removed from, says so and leads back.
+ */
+import { Icon } from '@components/icon'
+import { IconArrowRight } from '@components/icon/icons'
+import { Isotipo } from '@components/logos'
+import { AvatarStack } from '@party/components/PartyAvatar'
+import type { PartyRoomPreview } from '@party/services/preview'
+import { describePeople } from '@party/utils/describe-room'
+import DoorTicket from './door-ticket.astro'
+import DoorBackdrop from './door-backdrop.astro'
+import type { DoorState } from './types'
+
+interface Props {
+  room: PartyRoomPreview
+  state: DoorState
+  /** It takes an account to go in: guests get the way to sign in. */
+  isGuest?: boolean
+}
+
+const { room, state, isGuest = false } = Astro.props
+const { code, name, people, memberCount, nowPlaying } = room
+const [host] = people
+const hasPassword = room.accessType === 'password'
+const KICKERS = { open: "You're invited", closed: 'Closed', removed: 'No way in' }
+const NOTES = {
+  closed: 'This room is closed. Open another one, or find an open room.',
+  removed: 'The host took you out of this room, so you cannot go back in.',
+}
+---
+
+<section class="relative isolate flex min-h-dvh flex-col justify-center overflow-hidden">
+  <DoorBackdrop nowPlaying={state === 'open' ? nowPlaying : null} />
+  <a
+    href="/party"
+    aria-label="AniDev, back to AniParty"
+    class="page-gutter focus-visible:outline-focus absolute top-0 left-0 flex items-center gap-2.5 py-5 focus-visible:outline-2 focus-visible:-outline-offset-4"
+  >
+    <Isotipo className="h-9 w-auto" />
+    <span class="font-heading text-xl font-bold">AniDev</span>
+  </a>
+  <div class="page-gutter flex flex-col gap-7 py-16 max-md:mt-auto max-md:gap-5 max-md:py-6">
+    <div class="flex max-w-140 flex-col gap-4">
+      <p class="kicker">{KICKERS[state]}</p>
+      <h1 class="font-heading text-34 leading-tight font-bold tracking-tight text-balance uppercase sm:text-44">{name}</h1>
+      {
+        state === 'open' ? (
+          <div class="flex items-center gap-3">
+            <AvatarStack people={people} total={memberCount} />
+            <span>{describePeople(people, memberCount)}</span>
+          </div>
+        ) : (
+          <p class="text-on-surface-muted max-w-[46ch] text-lg">{NOTES[state]}</p>
+        )
+      }
+    </div>
+    {
+      state === 'open' ? (
+        <>
+          <DoorTicket code={code} hostName={host?.name} hasPassword={hasPassword} isGuest={isGuest} />
+          <p class="text-on-surface-muted max-w-[44ch]">
+            {isGuest
+              ? 'It takes an account to go in. It is free, and you come right back to this room.'
+              : 'You come in as a listener, right where the room is now.'}{' '}
+            <a href="/party#rooms" class="text-editorial-ink hover:text-on-surface focus-visible:outline-focus underline underline-offset-4 focus-visible:outline-2">
+              See open rooms instead
+            </a>
+          </p>
+        </>
+      ) : (
+        <a href="/party#rooms" class="button-tertiary min-h-11 self-start">
+          See open rooms
+          <Icon icon={IconArrowRight} class="size-4" aria-hidden="true" />
+        </a>
+      )
+    }
+  </div>
+</section>
+
+<script>
+  import { mountOnPage } from '@utils/mount-on-page'
+  import { initRoomDoor } from './script'
+
+  mountOnPage('[data-room-door]', initRoomDoor)
+</script>

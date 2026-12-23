@@ -3,6 +3,7 @@
  *
  * @module domains/player/services/coordinator/lookahead
  */
+import { isInRoom } from '@player/services/room-state'
 import type { MediaItem } from '@player/types'
 import { canAdvanceByItself } from './auto-advance'
 import type { CoordinatorContext } from './context'
@@ -62,7 +63,8 @@ const warm = (
 /** Starts the overlap with the next music item when it is time. */
 export const maybeCrossfade = (ctx: CoordinatorContext, item: MediaItem) => {
   const { engine, crossfader, store } = ctx
-  if (!engine || crossfader.isBusy || !ctx.abort) return
+  // People in a room change item together, on the room's word.
+  if (!engine || crossfader.isBusy || !ctx.abort || isInRoom()) return
   const { queue, prefs, playback } = store.getState()
   const nextUid = getNextUid(queue)
   const upcoming = nextUid === undefined ? undefined : queue.items[nextUid]

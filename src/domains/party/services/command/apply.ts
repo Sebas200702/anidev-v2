@@ -8,7 +8,8 @@
  *
  * 1. the base revision is checked first, so a stale command is reported as
  *    stale even if it would also be invalid against the newer queue;
- * 2. the command is planned (pure) before the revision advances, so an invalid
+ * 2. the actor's permissions are checked against the live queue, and the
+ *    command is planned (pure) before the revision advances, so an invalid
  *    command never consumes a revision;
  * 3. state is written only after the revision advanced, and broadcast last.
  */
@@ -19,9 +20,12 @@ import {
   roomRepository,
   roomRevisionRepository,
 } from '@party/repositories/room'
+import { checkCommand } from '@party/policies/command'
 import type { PartyCommand, PartyEvent } from '@party/schemas'
+import { missingPermission } from '@party/services/room-access'
+import type { PartyPermissionLevels } from '@party/types'
 import { planCommand } from '@party/utils/plan-command'
-import { broadcast } from '@party/services/room/broadcast'
+import { broadcast } from '@party/services/room-broadcast'
 
 /** Why a command cannot be applied: the room closed, or the base is stale. */
 const rejectionFor = async (code: string) => {
@@ -48,11 +52,17 @@ const buildEvent = (
   },
 })
 
-/** Applies `command` to the room and returns the new revision. */
+/** Who sends the command, to which room, and what they may do there. */
+export interface CommandActor {
+  roomId: number
+  code: string
+  actorId: string
+  permissions: PartyPermissionLevels
+}
+
+/** Applies the command to the room and returns the new revision. */
 export const applyCommand = async (
-  roomId: number,
-  code: string,
-  actorId: string,
+  { roomId, code, actorId, permissions }: CommandActor,
   command: PartyCommand
 ): Promise<number> => {
   const { baseRevision } = command
@@ -65,7 +75,10 @@ export const applyCommand = async (
     queueStateStore.get(code),
     playbackStateStore.get(code),
   ])
-  const plan = planCommand({ queue, playback, nowMs: Date.now() }, command)
+  const live = { queue, playback, nowMs: Date.now() }
+  const missing = checkCommand(command, { ...live, actorId, permissions })
+  if (missing) throw missingPermission(missing, permissions)
+  const plan = planCommand(live, command)
 
   const revision = await roomRevisionRepository.advance(roomId, baseRevision)
   if (revision === undefined) throw await rejectionFor(code)

@@ -7,6 +7,7 @@
  * when the manga has no next chapter and nothing waits in the queue.
  */
 import { runQueueEnd } from '@player/services/queue-end'
+import { isInRoom } from '@player/services/room-state'
 import {
   selectCurrentItem,
   selectUpcomingUids,
@@ -24,7 +25,8 @@ export const useMangaQueueEnd = (
   useEffect(() => {
     const hasJustEnded = status === 'ended' && !wasEnded.current
     wasEnded.current = status === 'ended'
-    if (!hasJustEnded || hasNext) return
+    // Everybody reads at their own pace: nobody's end moves a room.
+    if (!hasJustEnded || hasNext || isInRoom()) return
     const state = playerStore.getState()
     const item = selectCurrentItem(state)
     if (item?.kind !== 'manga' || selectUpcomingUids(state).length > 0) return

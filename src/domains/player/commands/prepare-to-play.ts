@@ -10,6 +10,7 @@
  * it plays nothing.
  */
 import { askChoice } from '@player/services/ask-choice'
+import { isInRoom } from '@player/services/room-state'
 import { playerStore } from '@player/stores/use-player-store/store'
 import type { MediaItem } from '@player/types'
 import { dispatch } from './dispatch'
@@ -37,6 +38,8 @@ export const prepareToPlay = async (
   play: () => void,
   ask: Ask = askInApp
 ): Promise<void> => {
+  // A room keeps its queue: playing something there adds it.
+  if (isInRoom()) return play()
   const { queue, prefs } = playerStore.getState()
   const { onPlay } = prefs.queue
   const isQueued = queue.order.some(

@@ -14,6 +14,7 @@ import {
   toggleMute,
 } from '@player/components/VolumeControl/volume-actions'
 import { dispatch } from '@player/commands'
+import { useRoomSession } from '@player/services/room-session'
 import { playbackControls } from '@player/services/coordinator'
 import {
   selectUpcomingUids,
@@ -44,6 +45,7 @@ const getDetail = (status: string) =>
 export function AudioDockBar() {
   const item = useCurrentItem()
   const canNext = usePlayerStore(selectCanNext)
+  const locked = useRoomSession((state) => state.locked)
   const status = usePlaybackStatus()
   const position = usePlaybackPosition()
   const duration = usePlaybackDuration()
@@ -58,6 +60,7 @@ export function AudioDockBar() {
 
   return (
     <AudioDockBarView
+      locked={locked}
       title={item.title}
       artist={item.subtitle}
       status={status}

@@ -5,7 +5,7 @@
 AniParty: synchronized watch/listen rooms for every media kind (episode, music,
 trailer, manga). The server owns room membership, roles, a single ordered
 stream of commands and the authoritative playback state; clients own rendering
-and drift correction. Backend only: the room UI lives in the unified player.
+and drift correction.
 
 ## Requirements
 
@@ -30,7 +30,7 @@ become the room's only host.
 - **WHEN** a non-member joins with a missing or wrong password
 - **THEN** the response is `403` and they are not added
 - **AND WHEN** they join with the right password
-- **THEN** the response is `200` with `{ room, role: "listener" }`
+- **THEN** the response is `200` with `{ room, role: "listener", userId }`
 
 #### Scenario: Guessing a room password
 
@@ -67,24 +67,110 @@ become the room's only host.
 (`limit` 1–50, default 20). Every `/api/party-rooms` route SHALL require a
 session (`401` otherwise).
 
+#### Scenario: Without an account
+
+- **WHEN** an anonymous (guest) session creates a room or joins one
+- **THEN** the response is `401 AUTH_REQUIRED`, and the lobby dialog and the room's
+  door offer to create an account or sign in and come back
+- **AND** joining from the lobby, by code or by picking a public room, leads to
+  creating an account and then into that room
+
+### Requirement: Room preview
+
+Every listed room and `GET /:code` SHALL carry `memberCount`, up to 5 `people`
+(`name`, `avatar`; host first), `nowPlaying` (title, artwork, length, position,
+`isPlaying`) and `upNext` (`title`, `count`). A room whose live state cannot be
+read SHALL still be listed, with both as `null`. `GET /:code` SHALL add
+`viewer: { role, isRemoved }`, so the door of a room can be drawn before joining.
+
 ### Requirement: Roles and permissions
 
-Members SHALL have one role: `host`, `dj` or `listener`. A host SHALL be able to
-control playback, edit the queue, change roles and close the room; a DJ SHALL be
-able to control playback and edit the queue; a listener SHALL only observe. Only
-the host SHALL change roles (`PATCH /api/party-rooms/:code/members/:userId` with
-`dj` or `listener`); the host role SHALL never be assignable this way. A caller
-without the permission SHALL get `403`.
+Members SHALL have one role: `host`, `dj` or `listener`. What they may do is a
+set of permissions: `add` (queue content), `order` (change the order), `remove`
+(take out what others added, or clear), `play` (play and pause), `skip` (next
+and previous), `pick` (choose what plays), `seek` and `rate`.
 
-#### Scenario: A DJ tries to promote someone
+- The host SHALL have all of them, always.
+- A DJ and a listener SHALL have what the room gives their role
+  (`rolePermissions`). A new room allows DJs everything; listeners add, ask for
+  `play` and `skip`, and the rest is blocked, unless it was created with other `rolePermissions`.
+- The host MAY change single permissions of one person (`overrides`), which win
+  over the role in both directions. Changing the room's roles SHALL keep them;
+  changing the person's role SHALL drop them.
 
-- **WHEN** a DJ changes another member's role
+Only the host SHALL change room permissions (`PATCH /:code`), a person's role or
+`overrides` (`PATCH /:code/members/:userId`), remove someone
+(`DELETE /:code/members/:userId`), hand the room over (`POST /:code/host`) or
+close it. None of them SHALL ever target the host. A caller without the
+permission SHALL get `403`.
+
+#### Scenario: Taking back your own
+
+- **WHEN** a member without `remove` removes an item they added
+- **THEN** it is removed
+- **AND WHEN** they remove somebody else's
 - **THEN** the response is `403`
 
-#### Scenario: Changing the host's role
+#### Scenario: Removing what is playing
 
-- **WHEN** the host targets themselves
-- **THEN** the response is `403` and they stay host
+- **WHEN** a member without `skip` removes the current item
+- **THEN** the response is `403`, even when they added it
+
+#### Scenario: Playing next
+
+- **WHEN** a member with `add` but without `order` enqueues with
+  `position: 'next'`
+- **THEN** the response is `403`
+
+#### Scenario: A removed person
+
+- **WHEN** the host removes someone and they join again
+- **THEN** the response is `403`, with or without the right password
+
+#### Scenario: Handing the room over
+
+- **WHEN** the host makes another member host
+- **THEN** that member is host and the old host stays as a DJ
+
+### Requirement: Asking
+
+Every permission SHALL have one of three levels: `allow`, `ask` or `block`.
+`POST /:code/asks` SHALL take a command, as `/commands` does, whose permissions are all
+`allow` or `ask` for the caller (`403` otherwise), keep it for 60 seconds, announce an
+`ask` event and answer `201 { id }`. One person may ask 5 times every 10 seconds
+(`429`). `POST /:code/asks/:askId` with `{ isAccepted }` SHALL be open to members who have
+every permission of the ask at `allow`; only the first answer counts.
+
+#### Scenario: Saying yes
+
+- **GIVEN** a listener who asked to queue a song
+- **WHEN** a DJ accepts
+- **THEN** the song is queued on the room's current revision, added by the listener
+
+#### Scenario: Too late
+
+- **GIVEN** a listener who asked to skip an item
+- **WHEN** somebody accepts after the room moved to another item
+- **THEN** the response is `409 PARTY_ASK_GONE` and nothing is skipped
+
+#### Scenario: Blocked in between
+
+- **WHEN** an ask is accepted after the host blocked that permission for the asker
+- **THEN** the response is `403` and nothing happens
+
+### Requirement: Chat
+
+Members SHALL read and write in the room with `POST /:code/chat` (`{ text }`, 1 to 500
+characters, `201`). The host SHALL choose `chatMode`: `everyone`, `picked` (the host
+and the people with `canChat: true`) or `off`; `canChat: false` silences one person in
+any mode, and the host may always write unless the chat is off. The last 100 messages are
+sent on connect and disappear with the room. 5 messages every 5 seconds per person (`429`).
+
+#### Scenario: Not picked
+
+- **GIVEN** a room whose `chatMode` is `picked`
+- **WHEN** a member the host did not pick writes
+- **THEN** the response is `403`, and they keep reading everything
 
 ### Requirement: Membership lifecycle
 
@@ -92,7 +178,7 @@ without the permission SHALL get `403`.
 oldest remaining member SHALL become host in the same transaction; if nobody
 remains, the room SHALL close. `POST /:code/heartbeat` SHALL refresh the
 member's and the room's activity (`204`; `403` for a non-member). Clients SHOULD
-send it every 25 seconds. `POST /:code/close` SHALL close the room (`204`; host
+send it every 4 minutes, and every 25 seconds while their event stream is down. `POST /:code/close` SHALL close the room (`204`; host
 only). Closing SHALL drop the live playback state and announce `closed`.
 
 #### Scenario: The host leaves
@@ -108,15 +194,16 @@ only). Closing SHALL drop the live playback state and announce `closed`.
 ### Requirement: Idle closing
 
 A room with no activity for more than 5 minutes SHALL be closed, its playback
-state dropped and `closed` (`reason: "idle"`) announced. Activity is a heartbeat
-or an accepted command. A sweeper SHALL run in the server process (first sweep
+state dropped and `closed` (`reason: "idle"`) announced. Activity is an open
+event stream, a heartbeat or an accepted command. A sweeper SHALL run in the server process (first sweep
 shortly after the first room request, then every 60 seconds) under a short
-Dragonfly lock so several instances do not sweep at once. Members are not
-evicted for missed heartbeats.
+Dragonfly lock so several instances do not sweep at once. The room's clock runs on the server: a host or
+member who loses the connection does not pause anybody, and comes back to where
+the room is.
 
 #### Scenario: A quiet room
 
-- **WHEN** nobody sends a heartbeat or command for more than 5 minutes
+- **WHEN** nobody has a stream open or sends a heartbeat or command for more than 5 minutes
 - **THEN** the next sweep closes the room and the members' streams receive
   `closed`
 
@@ -124,8 +211,8 @@ evicted for missed heartbeats.
 
 `POST /api/party-rooms/:code/commands` SHALL accept
 `{ id, baseRevision, type, payload? }` where `type` is one of `play`, `pause`,
-`seek`, `rate`, `setCurrent`, `next`, `previous` (permission: control playback)
-or `enqueue`, `remove`, `move`, `clear` (permission: edit queue). The server
+`seek`, `rate`, `setCurrent`, `next`, `previous`, `enqueue`, `remove`, `move` or
+`clear`. Each needs its permission (see the player contract). The server
 SHALL take the actor from the session and stamp its own clock, ignoring any
 client `actorId` or `issuedAt`. The room revision SHALL advance by one per
 accepted command through a single compare-and-set against `baseRevision`; of N
@@ -158,6 +245,41 @@ advances. The response SHALL be `200 { revision, isDuplicate }`.
 - **WHEN** a command is sent to a closed room
 - **THEN** the response is `409 PARTY_ROOM_CLOSED`
 
+### Requirement: People who are gone
+
+The same sweep SHALL take out members of open rooms not heard of for more than
+120 seconds (240 for the host), as if they had left, announcing `left` with
+`isLost: true` and ending their stream. `POST /:code/away` (`204`), sent as a
+beacon when the page closes, SHALL leave 40 seconds instead, so a reload fits.
+A join, a heartbeat or an open event stream SHALL count as being heard of. The
+server SHALL refresh everyone with an open stream in one write every 30 seconds;
+the stream of a page that said it closed does not count, unless the person has
+another one. A stream not confirmed by a heartbeat for 10 minutes SHALL be closed:
+a device that vanished does not reconnect. Someone taken out this way MAY
+join again under the rules of the room.
+
+#### Scenario: Closing the app
+
+- **WHEN** a listener closes the tab without leaving
+- **THEN** a sweep takes them out within about two minutes
+- **AND WHEN** nobody else is in the room
+- **THEN** the room closes
+
+### Requirement: Starting together
+
+A new current item other than a chapter SHALL wait at its first second with
+`status: "loading"`. `POST /:code/ready` `{ uid }` (`204`) reports that the
+caller's device has loaded it. The server SHALL switch to `playing`, anchored at
+that moment, and send a `playback` event with a new revision once every member
+reported, or 8 seconds after the first one. Clients SHALL repeat the report every
+2 seconds while the room waits. `play` starts a waiting room at once.
+
+#### Scenario: Somebody is slow
+
+- **WHEN** one of three devices has not loaded the episode 8 seconds after the
+  first one did
+- **THEN** the room starts and that device joins at the room's second
+
 ### Requirement: Playback state
 
 The server SHALL keep one playback state per room in Dragonfly, shaped
@@ -166,8 +288,8 @@ Only `status: "playing"` advances; position at any time is
 `position + (now − wallClock) × rate`. Every playback command SHALL re-anchor
 `positionAt` at the server clock: `play` resumes (or jumps to `payload.position`),
 `pause` freezes the position reached, `seek` moves it, `rate` re-anchors then
-changes speed, `setCurrent` switches item, rewinds and pauses (`uid: null` →
-`idle`). Playback ticks SHALL NOT write to PostgreSQL. The state SHALL expire
+changes speed, `setCurrent` switches item, rewinds and plays it once loaded
+(`uid: null` → `idle`). Playback ticks SHALL NOT write to PostgreSQL. The state SHALL expire
 with the room's idle window.
 
 #### Scenario: Pausing a playing room
@@ -179,16 +301,17 @@ with the room's idle window.
 
 `GET /api/party-rooms/:code/events` SHALL stream Server-Sent Events to members
 of an active room (`403` for non-members, `409` when closed). The first frames
-SHALL be `retry: 3000`, a `members` snapshot and, when stored, a `playback`
-snapshot; live `command`, `members` and `closed` events SHALL follow, and the
+SHALL be `retry: 3000`, a `room` and a `members` snapshot and, when stored, a `playback`
+snapshot; live `command`, `room`, `members`, `ask` and `closed` events SHALL follow, and the
 stream SHALL end after `closed`. An event's SSE `id` is the room revision when
 it has one. A keep-alive comment SHALL be sent every 15 seconds. Events
 published between subscribing and the snapshot SHALL NOT be lost. Reconnecting
 clients receive a fresh snapshot; missed events are not replayed.
 
-Only current members SHALL receive events: each live event is delivered only
-after re-checking the user's membership, and a stream ends as soon as its user
-leaves (their own `left` event) or is no longer a member.
+Only current members SHALL receive events: the membership is checked again once
+subscribed, a stream ends with its user's own `left` event, and should that event
+be lost, within 30 seconds of the user no longer being a member. It is not looked
+up before each event.
 
 #### Scenario: A member leaves with the stream open
 
@@ -223,7 +346,9 @@ prefixed by the kind, `title`, optional `subtitle`, `artworkUrl`,
 2 KiB). No item SHALL carry a URL: a `payload` string containing `http(s)://` or
 an `artworkUrl` that is not a relative path or a plain `https` URL without query
 or fragment SHALL be rejected. One `enqueue` SHALL add at most 100 items.
-Shuffle, repeat, history and cursor SHALL stay client-local.
+Stored items SHALL carry `addedBy`, stamped from the session; a client that sends
+it SHALL be rejected. The room's order is the only order: shuffle and repeat do
+not apply inside a room.
 
 #### Scenario: Enqueue next
 
@@ -231,12 +356,58 @@ Shuffle, repeat, history and cursor SHALL stay client-local.
 - **THEN** they are inserted right after the current item, in the given order,
   and the current item keeps playing
 
+#### Scenario: Enqueue and play now
+
+- **WHEN** a member with `add` and `pick` enqueues items with `position: 'now'`
+- **THEN** they are inserted right after the current item and the first of them
+  becomes current from 0 and plays once loaded
+
+#### Scenario: Opening the page of something while in a room
+
+- **WHEN** a member goes to the playback page of an episode, chapter or song, by a
+  link or by its address
+- **THEN** their client goes to the room's page instead, without requesting that
+  page when it was a link, and sends `POST /:code/open` `{ path }`
+- **AND** the server puts it on (`playing`), adds it to the queue when the member
+  may add but not pick (`queued`), asks for it (`asked`), or answers `blocked`
+  with the missing `permission`
+- **AND WHEN** they go back or forward to such a page
+- **THEN** they land in the room and nothing changes in it
+
+#### Scenario: What goes on by itself
+
+- **GIVEN** a host whose queue preferences line up the next episodes or chapters
+- **WHEN** the room is on one of them
+- **THEN** the host's client adds the ones that follow, marked `origin: "auto"`
+- **AND** items people add go before them, and putting something else on drops
+  them
+
 #### Scenario: Navigation
 
-- **WHEN** a member with control sends `next`
+- **WHEN** a member with `skip` sends `next`
 - **THEN** playback switches to the following item rewound to 0, staying
   `playing` if it was, and the `command` event carries the new `playback`
 - **AND** `next` past the last item empties the player (`uid: null`, `idle`)
+
+#### Scenario: The item ends
+
+- **WHEN** any member sends `next` with `payload: { endedUid }` for the current
+  item and the room is at 90 % of its length or later
+- **THEN** playback moves on, whatever their permissions
+- **AND WHEN** the item is not at its end, or its length is unknown
+- **THEN** the command needs `skip`
+- **AND WHEN** a second member reports the same ending
+- **THEN** the response is `409 PARTY_QUEUE_INVALID` and nothing is skipped
+
+#### Scenario: The first item
+
+- **WHEN** something is enqueued while nothing is current
+- **THEN** its first item becomes current and plays
+
+#### Scenario: Clearing
+
+- **WHEN** a member with `remove` sends `clear`
+- **THEN** everything but the current item is removed
 
 #### Scenario: Removing the current item
 
@@ -252,4 +423,4 @@ Shuffle, repeat, history and cursor SHALL stay client-local.
 
 ## Out of scope
 
-Chat, reactions and polls (separate change).
+Reactions and polls.

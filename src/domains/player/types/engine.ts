@@ -132,6 +132,8 @@ export interface MediaEngine<I extends MediaItem = MediaItem> {
   seek(seconds: number): void
   setVolume(volume: number): void
   setRate(rate: number): void
+  /** Plays at `rate` for a moment; the chosen speed stays the same. */
+  nudge?(rate: number): void
   getSnapshot(): EngineSnapshot
   subscribe(listener: (event: EngineEvent) => void): () => void
   preload?(item: I): Promise<void>

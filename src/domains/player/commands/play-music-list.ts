@@ -10,6 +10,7 @@
  * queued when the auto songs left drop to {@link QUEUE_LOW_WATER}.
  */
 import { markAuto } from '@player/services/queue'
+import { isInRoom } from '@player/services/room-state'
 import { playerStore } from '@player/stores/use-player-store/store'
 import { createMusicItem, type MusicItemInput } from '@player/utils/music-item'
 import { QUEUE_LOW_WATER, QUEUE_PAGE_SIZE } from '@player/utils/queue-window'
@@ -32,7 +33,7 @@ const queueAfterCurrent = (songs: MediaItem[]): void => {
   if (songs.length === 0) return
   const { playOrder, cursor } = playerStore.getState().queue
   const items = songs.map(markAuto)
-  if (playOrder.length <= cursor + 1) {
+  if (playOrder.length <= cursor + 1 || isInRoom()) {
     dispatch({ type: 'enqueueMany', items })
     return
   }

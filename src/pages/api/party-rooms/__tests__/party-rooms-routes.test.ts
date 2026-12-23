@@ -19,7 +19,13 @@ const m = vi.hoisted(() => ({
   join: vi.fn(),
   leave: vi.fn(),
   heartbeat: vi.fn(),
-  setRole: vi.fn(),
+  updateRules: vi.fn(),
+  update: vi.fn(),
+  remove: vi.fn(),
+  makeHost: vi.fn(),
+  ask: vi.fn(),
+  answer: vi.fn(),
+  say: vi.fn(),
   close: vi.fn(),
   listMembers: vi.fn(),
   authorizeStream: vi.fn(),
@@ -27,6 +33,18 @@ const m = vi.hoisted(() => ({
   submit: vi.fn(),
 }))
 vi.mock('@party/services/room', () => ({ partyRoomService: m }))
+vi.mock('@party/services/member', () => ({
+  partyMemberService: {
+    list: m.listMembers,
+    update: m.update,
+    remove: m.remove,
+    makeHost: m.makeHost,
+  },
+}))
+vi.mock('@party/services/ask', () => ({
+  partyAskService: { ask: m.ask, answer: m.answer },
+}))
+vi.mock('@party/services/chat', () => ({ partyChatService: { send: m.say } }))
 vi.mock('@party/services/command', () => ({
   partyCommandService: { submit: m.submit },
 }))
@@ -42,6 +60,10 @@ const routes = {
   close: await import('@/pages/api/party-rooms/[code]/close'),
   members: await import('@/pages/api/party-rooms/[code]/members/index'),
   member: await import('@/pages/api/party-rooms/[code]/members/[userId]'),
+  host: await import('@/pages/api/party-rooms/[code]/host'),
+  asks: await import('@/pages/api/party-rooms/[code]/asks/index'),
+  answer: await import('@/pages/api/party-rooms/[code]/asks/[askId]'),
+  chat: await import('@/pages/api/party-rooms/[code]/chat'),
   events: await import('@/pages/api/party-rooms/[code]/events'),
   commands: await import('@/pages/api/party-rooms/[code]/commands'),
 }
@@ -95,6 +117,39 @@ describe('session guard', () => {
         params: { code: CODE, userId: 'x' },
         body: { role: 'dj' },
       },
+    ],
+    [
+      'permissions',
+      routes.room.PATCH,
+      {
+        method: 'PATCH',
+        params: { code: CODE },
+        body: { rolePermissions: { listener: { add: 'ask' } } },
+      },
+    ],
+    [
+      'remove',
+      routes.member.DELETE,
+      { method: 'DELETE', params: { code: CODE, userId: 'x' } },
+    ],
+    [
+      'host',
+      routes.host.POST,
+      { method: 'POST', params: { code: CODE }, body: { userId: 'x' } },
+    ],
+    [
+      'ask',
+      routes.asks.POST,
+      {
+        method: 'POST',
+        params: { code: CODE },
+        body: { id: 'c', baseRevision: 0, type: 'next' },
+      },
+    ],
+    [
+      'chat',
+      routes.chat.POST,
+      { method: 'POST', params: { code: CODE }, body: { text: 'hi' } },
     ],
     ['events', routes.events.GET, { params: { code: CODE } }],
     ['time', routes.time.GET, {}],
@@ -174,7 +229,7 @@ describe('room routes', () => {
     m.get.mockResolvedValue({ code: CODE })
     const res = await call(routes.room.GET, { params: { code: 'abcd2345' } })
     expect(res.status).toBe(200)
-    expect(m.get).toHaveBeenCalledWith(CODE)
+    expect(m.get).toHaveBeenCalledWith(CODE, 'u1')
   })
 
   it('400s a malformed code', async () => {
@@ -231,7 +286,9 @@ describe('room routes', () => {
       body: { role: 'dj' },
     })
     expect(ok.status).toBe(204)
-    expect(m.setRole).toHaveBeenCalledWith('u1', CODE, 'target', 'dj')
+    expect(m.update).toHaveBeenCalledWith('u1', CODE, 'target', {
+      role: 'dj',
+    })
 
     const bad = await call(routes.member.PATCH, {
       method: 'PATCH',
@@ -239,6 +296,63 @@ describe('room routes', () => {
       body: { role: 'host' },
     })
     expect(bad.status).toBe(400)
+  })
+
+  it('changes one person’s permissions and what the roles may do', async () => {
+    const person = await call(routes.member.PATCH, {
+      method: 'PATCH',
+      params: { code: CODE, userId: 'target' },
+      body: { overrides: { skip: 'allow' } },
+    })
+    expect(person.status).toBe(204)
+    expect(m.update).toHaveBeenCalledWith('u1', CODE, 'target', {
+      overrides: { skip: 'allow' },
+    })
+
+    m.updateRules.mockResolvedValue({ rolePermissions: {} })
+    const room = await call(routes.room.PATCH, {
+      method: 'PATCH',
+      params: { code: CODE },
+      body: { rolePermissions: { listener: { add: 'ask' } } },
+    })
+    expect(room.status).toBe(200)
+    expect(m.updateRules).toHaveBeenCalledWith('u1', CODE, {
+      rolePermissions: { listener: { add: 'ask' } },
+    })
+  })
+
+  it('removes a person, hands the room over and takes an ask', async () => {
+    const params = { code: CODE, userId: 'target' }
+    const removed = await call(routes.member.DELETE, {
+      method: 'DELETE',
+      params,
+    })
+    const host = await call(routes.host.POST, {
+      method: 'POST',
+      params: { code: CODE },
+      body: { userId: 'target' },
+    })
+    const askId = 'b3d1f7a2-5c1e-4a7e-9a55-0d1c2b3a4f5e'
+    m.ask.mockResolvedValue({ id: askId })
+    const next = { id: 'c', baseRevision: 0, type: 'next' }
+    const ask = await call(routes.asks.POST, {
+      method: 'POST',
+      params: { code: CODE },
+      body: next,
+    })
+    const answer = await call(routes.answer.POST, {
+      method: 'POST',
+      params: { code: CODE, askId },
+      body: { isAccepted: true },
+    })
+
+    expect([removed, host, ask, answer].map(({ status }) => status)).toEqual([
+      204, 204, 201, 204,
+    ])
+    expect(m.remove).toHaveBeenCalledWith('u1', CODE, 'target')
+    expect(m.makeHost).toHaveBeenCalledWith('u1', CODE, 'target')
+    expect(m.ask).toHaveBeenCalledWith('u1', CODE, next)
+    expect(m.answer).toHaveBeenCalledWith('u1', CODE, askId, true)
   })
 })
 
@@ -322,4 +436,29 @@ describe('POST /api/party-rooms/:code/commands', () => {
     const res = await send({ id: 'c1', baseRevision: 0, type: 'pause' })
     expect(res.status).toBe(403)
   })
+})
+
+describe('chat', () => {
+  const say = (text: unknown) =>
+    call(routes.chat.POST, {
+      method: 'POST',
+      params: { code: CODE },
+      body: { text },
+    })
+
+  it('answers the message, trimmed, uncached', async () => {
+    m.say.mockResolvedValue({ id: 'm1' })
+    const response = await say('  hi  ')
+    expect(response.status).toBe(201)
+    expect(response.headers.get('cache-control')).toContain('no-store')
+    expect(m.say).toHaveBeenCalledWith('u1', CODE, 'hi')
+  })
+
+  it.each([[''], ['   '], ['x'.repeat(501)], [7]])(
+    'rejects %j',
+    async (text) => {
+      expect((await say(text)).status).toBe(400)
+      expect(m.say).not.toHaveBeenCalled()
+    }
+  )
 })

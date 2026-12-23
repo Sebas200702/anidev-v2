@@ -10,6 +10,8 @@ import { parseDockItem } from '@player/utils/dock-item'
 export interface DockRefs {
   element: HTMLElement | null
   item: MediaItem | null
+  /** The dock belongs to a room: it shows whatever the room plays. */
+  isRoom?: boolean
   /** Slot for the docked control bar. */
   bar: HTMLElement | null
   /** Slot for the side queue. */
@@ -29,11 +31,20 @@ export const EMPTY: DockRefs = {
   artwork: null,
 }
 
+/** A room's dock with the item the room is on; any other dock untouched. */
+export const withRoomItem = (
+  dock: DockRefs,
+  current: MediaItem | undefined,
+  isRoomOn: boolean
+): DockRefs =>
+  dock.isRoom ? { ...dock, item: (isRoomOn && current) || null } : dock
+
 export const scanDock = (): DockRefs => {
   const element = document.querySelector<HTMLElement>('[data-player-dock]')
   return {
     element,
     item: parseDockItem(element?.dataset.item),
+    isRoom: element?.dataset.playerDock === 'room',
     bar: document.querySelector('[data-player-dock-bar]'),
     queue: document.querySelector('[data-player-queue]'),
     peek: document.querySelector('[data-player-queue-peek]'),

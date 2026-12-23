@@ -19,6 +19,7 @@ import {
   check,
   index,
   integer,
+  jsonb,
   pgTable,
   serial,
   text,
@@ -26,6 +27,20 @@ import {
   uniqueIndex,
 } from 'drizzle-orm/pg-core'
 import { user } from '@db/schemas/auth-schema'
+
+/** Permissions a room can grant; the party domain owns their meaning. */
+export type PermissionName =
+  | 'add'
+  | 'order'
+  | 'remove'
+  | 'play'
+  | 'skip'
+  | 'pick'
+  | 'seek'
+  | 'rate'
+
+/** What a person may do with one permission: do it, ask for it, or neither. */
+export type PermissionLevel = 'allow' | 'ask' | 'block'
 
 /**
  * A party room (`party_room` table).
@@ -40,6 +55,10 @@ import { user } from '@db/schemas/auth-schema'
  * - `passwordHash` — Server-only. Set if and only if `accessType = 'password'`.
  * - `isActive` — `false` once the room is closed or idle for too long.
  * - `revision` — Last applied command revision (the server is the sequencer).
+ * - `rolePermissions` — What DJs and listeners may do in this room; the default
+ *   matches `DEFAULT_ROLE_PERMISSIONS` of the party domain.
+ * - `chatMode` — Who may write in the chat: `everyone`, `picked` (the host and
+ *   who they choose) or `off`.
  * - `lastActivityAt` — Drives the inactivity sweeper.
  */
 export const partyRoom = pgTable(
@@ -58,6 +77,37 @@ export const partyRoom = pgTable(
     passwordHash: text('password_hash'),
     isActive: boolean('is_active').notNull().default(true),
     revision: integer('revision').notNull().default(0),
+    rolePermissions: jsonb('role_permissions')
+      .$type<
+        Record<'dj' | 'listener', Record<PermissionName, PermissionLevel>>
+      >()
+      .notNull()
+      .default({
+        dj: {
+          add: 'allow',
+          order: 'allow',
+          remove: 'allow',
+          play: 'allow',
+          skip: 'allow',
+          pick: 'allow',
+          seek: 'allow',
+          rate: 'allow',
+        },
+        listener: {
+          add: 'allow',
+          order: 'block',
+          remove: 'block',
+          play: 'ask',
+          skip: 'ask',
+          pick: 'block',
+          seek: 'block',
+          rate: 'block',
+        },
+      }),
+    chatMode: text('chat_mode')
+      .$type<'everyone' | 'picked' | 'off'>()
+      .notNull()
+      .default('everyone'),
     lastActivityAt: timestamp('last_activity_at', { withTimezone: true })
       .notNull()
       .defaultNow(),
@@ -76,6 +126,10 @@ export const partyRoom = pgTable(
     check(
       'party_room_password_consistency_check',
       sql`(${t.accessType} = 'password') = (${t.passwordHash} IS NOT NULL)`
+    ),
+    check(
+      'party_room_chat_mode_check',
+      sql`${t.chatMode} IN ('everyone', 'picked', 'off')`
     ),
     check('party_room_revision_check', sql`${t.revision} >= 0`),
     uniqueIndex('party_room_code_uidx').on(t.code),

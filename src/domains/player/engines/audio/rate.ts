@@ -12,3 +12,11 @@ export const setElementRate = (element: HTMLMediaElement, rate: number) => {
   element.defaultPlaybackRate = rate
   element.playbackRate = rate
 }
+
+/** A passing correction: the speed the person chose stays as it was. */
+export const nudgeElementRate = (
+  element: HTMLMediaElement,
+  rate: number
+): void => {
+  element.playbackRate = rate
+}

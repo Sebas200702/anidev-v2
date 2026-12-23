@@ -4,11 +4,15 @@
  *
  * @module domains/player/services/coordinator/activation
  */
+import { isInRoom } from '@player/services/room-state'
 import { getPositionAt } from '@player/utils/playback-position'
 import type { CoordinatorContext } from './context'
 import type { Incoming } from './crossfade'
 import { fail, onEvent } from './events'
 import { discardWarmed } from './lookahead'
+
+/** Smallest explicit start, so an engine never applies its own resume. */
+const ROOM_MIN_START = 0.01
 
 const isAbort = (error: unknown) =>
   error instanceof DOMException && error.name === 'AbortError'
@@ -36,7 +40,9 @@ const getStartAt = (
 ): number => {
   if (isRestart) return 0
   if (kind === 'manga') return Math.floor(state.playback.positionAt.position)
-  return getPositionAt(state.playback, ctx.now())
+  const position = getPositionAt(state.playback, ctx.now())
+  // Zero means "resume where I was", which would leave the room behind.
+  return isInRoom() ? Math.max(position, ROOM_MIN_START) : position
 }
 
 /** Loads `uid` on its engine from the saved position and plays it. */

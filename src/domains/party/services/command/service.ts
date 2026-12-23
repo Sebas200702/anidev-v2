@@ -5,7 +5,8 @@
  * @remarks
  * The server is the single authority on command order:
  *
- * 1. the actor must hold the permission the command needs;
+ * 1. the actor must hold the permissions the command needs; the ones that
+ *    depend on the queue are checked again under the lock;
  * 2. the command id is reserved per actor, so a retry gets the original
  *    revision back instead of being applied twice;
  * 3. under the room lock the command is checked against `baseRevision`, planned
@@ -20,9 +21,15 @@
 import { commandDedupeStore } from '@party/cache/command-dedupe'
 import { withRoomLock } from '@party/cache/room-lock'
 import { partyCommandInProgress } from '@party/errors'
-import { type PartyCommand, requiredAction } from '@party/schemas'
-import { requireAction, resolveActiveRoom } from '@party/services/room/access'
+import { staticPermissions } from '@party/policies/command'
+import type { PartyCommand } from '@party/schemas'
+import {
+  missingPermission,
+  requirePermissions,
+  resolveActiveRoom,
+} from '@party/services/room-access'
 import { applyCommand } from './apply'
+import { stampItems } from './stamp'
 
 export interface CommandResult {
   revision: number
@@ -37,7 +44,11 @@ export const partyCommandService = {
     command: PartyCommand
   ): Promise<CommandResult> {
     const room = await resolveActiveRoom(code)
-    await requireAction(room.id, actorId, requiredAction(command))
+    const permissions = await requirePermissions(room, actorId)
+    const missing = staticPermissions(command).find(
+      (permission) => permissions[permission] !== 'allow'
+    )
+    if (missing) throw missingPermission(missing, permissions)
 
     const dedupeId = `${actorId}:${command.id}`
     if (!(await commandDedupeStore.reserve(code, dedupeId))) {
@@ -49,8 +60,9 @@ export const partyCommandService = {
     }
 
     try {
+      const stamped = await stampItems(command, room.id, actorId)
       const revision = await withRoomLock(code, () =>
-        applyCommand(room.id, code, actorId, command)
+        applyCommand({ roomId: room.id, code, actorId, permissions }, stamped)
       )
       await commandDedupeStore.complete(code, dedupeId, { revision })
       return { revision, isDuplicate: false }

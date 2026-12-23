@@ -50,6 +50,12 @@ export const partyMemberNotFound = (code: string, userId: string) =>
     userId,
   })
 
+/** Builds the 404 error for a page a room can put nothing on from. */
+export const partyNothingToPlay = (page: string) =>
+  new DomainError(ErrorCodes.PARTY_NOTHING_TO_PLAY, 'Nothing to play there', {
+    page,
+  })
+
 /**
  * Builds the 409 error for a command based on an outdated room revision.
  *
@@ -84,6 +90,13 @@ export const partyQueueInvalid = (reason: string) =>
     'Command does not fit the room queue',
     { reason }
   )
+
+/** Builds the 409 error for an ask that expired, was answered, or no longer fits. */
+export const partyAskGone = (code: string, askId: string) =>
+  new DomainError(ErrorCodes.PARTY_ASK_GONE, 'Ask is no longer waiting', {
+    code,
+    askId,
+  })
 
 /** Builds the retryable 409 error for a room whose command lock stayed taken. */
 export const partyRoomBusy = (code: string) =>

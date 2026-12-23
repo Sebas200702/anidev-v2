@@ -1,0 +1,23 @@
+---
+/**
+ * SignInFirst — what a guest finds where a room is opened: it takes an account.
+ *
+ * @module domains/party/components/create-room/sign-in-first
+ * @remarks
+ * Both links come back to the lobby with the dialog open.
+ */
+import { buildAuthHref } from '@auth/utils/auth-href'
+import { CREATE_ROOM_HASH } from './constants'
+
+const back = `/party${CREATE_ROOM_HASH}`
+---
+
+<div data-room-sign-in class="flex flex-col gap-5 p-5 sm:p-7">
+  <p class="text-on-surface-muted max-w-[52ch]">
+    Rooms are for people with an account, so everyone knows who is in. It is free, and you come right back here.
+  </p>
+  <div class="flex flex-wrap justify-end gap-3">
+    <a href={buildAuthHref('/register', back)} class="button-ghost min-h-11">Create account</a>
+    <a href={buildAuthHref('/login', back)} class="button-primary min-h-11">Sign in</a>
+  </div>
+</div>

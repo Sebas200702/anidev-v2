@@ -6,17 +6,14 @@
  * Pure predicates. Denied access surfaces as `authForbidden` from the calling
  * service, a closed room as `partyRoomClosed`.
  */
-import { ROLE_PERMISSIONS } from '@party/constants'
-import type {
-  PartyAccessType,
-  PartyMemberRole,
-  PartyRoomAction,
-} from '@party/types'
+import type { PartyAccessType, PartyMemberRole } from '@party/types'
 
 export const partyRoomPolicies = {
-  /** Whether a member with `role` may perform `action`. */
-  can: (role: PartyMemberRole, action: PartyRoomAction) =>
-    ROLE_PERMISSIONS[role].has(action),
+  /**
+   * Whether a member may manage the room: roles, permissions, removing people,
+   * handing it over and closing it.
+   */
+  canManage: (role: PartyMemberRole) => role === 'host',
 
   /** Whether the room still accepts members. */
   isJoinable: (room: { isActive: boolean }) => room.isActive,

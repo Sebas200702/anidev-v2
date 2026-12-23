@@ -9,6 +9,7 @@
  */
 import { episodeControls } from '@player/engines/episode/session'
 import { playbackControls } from '@player/services/coordinator'
+import { isInRoom } from '@player/services/room-state'
 import { selectCurrentItem } from '@player/stores/use-player-store/selectors'
 import { playerStore } from '@player/stores/use-player-store/store'
 import { useEffect } from 'react'
@@ -46,7 +47,8 @@ export const usePauseOnHidden = (): void => {
         state.playback.status,
         selectCurrentItem(state)?.kind
       )
-      if (action === 'pause') playbackControls.pause()
+      // Changing tabs must not pause a room for everyone.
+      if (action === 'pause' && !isInRoom()) playbackControls.pause()
       else if (action === 'float') float()
     }
     const syncHandler = () =>

@@ -20,6 +20,7 @@ import {
   DISPLAY_MARKS_NAMES,
   SETTINGS_BOOT_NAMES,
 } from '@settings/components/settings-boot/boot-names'
+import { ROOM_REDIRECT_NAMES } from '@layouts/components/room-redirect/names'
 import { FIRST_LOAD_SCRIPT } from '@components/navigation-progress/first-load'
 import { getDefaultClientDirectives } from '@astrojs/runtime/_internal/core/client-directive/default.js'
 import astroIslandPrebuilt from '@astrojs/runtime/_internal/server/astro-island.prebuilt.js'
@@ -59,6 +60,13 @@ const rendered = {
   'display-marks.astro': withVars(
     DISPLAY_MARKS_NAMES,
     bodyOf(`${BOOT_DIR}/display-marks.astro`, VARS_OPEN)
+  ),
+  'room-redirect.astro': withVars(
+    ROOM_REDIRECT_NAMES,
+    bodyOf(
+      'src/layouts/components/room-redirect/room-redirect.astro',
+      VARS_OPEN
+    )
   ),
   'FIRST_LOAD_SCRIPT (navigation-progress)': FIRST_LOAD_SCRIPT,
 }

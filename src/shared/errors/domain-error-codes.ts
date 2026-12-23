@@ -38,6 +38,7 @@ export const NOT_FOUND_DOMAIN_CODES = new Set<ErrorCode>([
   ErrorCodes.PLAYLIST_TRACK_NOT_FOUND,
   ErrorCodes.PARTY_ROOM_NOT_FOUND,
   ErrorCodes.PARTY_MEMBER_NOT_FOUND,
+  ErrorCodes.PARTY_NOTHING_TO_PLAY,
 ])
 
 /**
@@ -74,6 +75,7 @@ export const CONFLICT_DOMAIN_CODES = new Set<ErrorCode>([
   ErrorCodes.PARTY_STALE_REVISION,
   ErrorCodes.PARTY_COMMAND_IN_PROGRESS,
   ErrorCodes.PARTY_QUEUE_INVALID,
+  ErrorCodes.PARTY_ASK_GONE,
   ErrorCodes.PARTY_ROOM_LIMIT_EXCEEDED,
 ])
 

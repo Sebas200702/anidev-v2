@@ -61,21 +61,6 @@ export const DEEP_IMPORT_EXEMPT: DeepImportExemption[] = [
     reason: REASON,
   },
   {
-    importer: 'src/domains/party/services/command/apply.ts',
-    specifier: '@party/services/room/broadcast',
-    reason: REASON,
-  },
-  {
-    importer: 'src/domains/party/services/command/service.ts',
-    specifier: '@party/services/room/access',
-    reason: REASON,
-  },
-  {
-    importer: 'src/domains/party/services/sweeper/sweep.ts',
-    specifier: '@party/services/room/broadcast',
-    reason: REASON,
-  },
-  {
     importer: 'src/domains/party/services/sweeper/sweep.ts',
     specifier: '@party/services/room/live-state',
     reason: REASON,

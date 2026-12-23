@@ -11,6 +11,7 @@
  */
 import { dispatch, prepareToPlay } from '@player/commands'
 import { playerStore } from '@player/stores/use-player-store/store'
+import { roomSessionStore } from '@player/services/room-state'
 import { parseDockItem } from '@player/utils/dock-item'
 import { endDockHandoff, onDockHandoffEnd } from '@player/utils/dock-handoff'
 import { useEffect, useState } from 'react'
@@ -88,7 +89,11 @@ export const useDock = (): DockRefs => {
       }
     }
     const unsubscribe = playerStore.subscribe((state, previous) => {
+      const isBack =
+        state.ui.dismissedUid !== undefined &&
+        state.playback.status !== previous.playback.status
       if (
+        !isBack &&
         state.queue.playOrder === previous.queue.playOrder &&
         state.queue.cursor === previous.queue.cursor &&
         state.prefs.floatOnScroll === previous.prefs.floatOnScroll
@@ -97,6 +102,12 @@ export const useDock = (): DockRefs => {
       apply(false)
     })
 
+    // Out of the room, the page's own item takes the player again. Later, so
+    // the queue is in place first.
+    const stopRoom = roomSessionStore.subscribe((state, previous) => {
+      if (Boolean(previous.room) !== Boolean(state.room))
+        queueMicrotask(() => apply(true))
+    })
     const stopFollow = startQueueFollow()
     const stopMiniWatch = startMiniPrefsWatch((isRetuned) =>
       apply(false, isRetuned)
@@ -110,6 +121,7 @@ export const useDock = (): DockRefs => {
     return () => {
       unsubscribe()
       stopFollow()
+      stopRoom()
       stopMiniWatch()
       stopHandoff()
       observer?.disconnect()

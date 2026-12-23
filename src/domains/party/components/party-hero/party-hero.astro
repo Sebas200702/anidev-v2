@@ -1,0 +1,110 @@
+---
+/**
+ * PartyHero — what an AniParty is, and the two ways into one.
+ *
+ * @module domains/party/components/party-hero
+ * @remarks
+ * Presentational. The code ticket is a plain GET form to `/party`, which sends
+ * the person to the room or back here with `codeError`. The wall of screens is
+ * decorative: the same frame at the same second for everybody.
+ */
+import { Icon } from '@components/icon'
+import { IconArrowRight, IconPlus } from '@components/icon/icons'
+import { ROOM_CODE_LENGTH } from '@party/constants'
+import PartyWall from './party-wall.astro'
+
+interface Props {
+  /** Frame shown on every screen of the wall. */
+  imageUrl?: string
+  /** Code typed in a previous try. */
+  code?: string
+  codeError?: string
+  /** `id` of the dialog that opens a room. */
+  createModalId: string
+}
+
+const { imageUrl, code, codeError, createModalId } = Astro.props
+---
+
+<section
+  aria-labelledby="party-title"
+  class="grid grid-cols-[minmax(0,1fr)] items-center gap-x-16 gap-y-12 lg:grid-cols-[minmax(0,1.04fr)_minmax(0,1fr)]"
+>
+  <div class="relative isolate flex flex-col gap-4 sm:gap-6">
+    <span
+      aria-hidden="true"
+      lang="ja"
+      class="text-editorial-accent pointer-events-none absolute -top-6 -left-1 -z-10 text-9xl sm:-top-10 sm:-left-3 sm:text-240 leading-none font-black whitespace-nowrap opacity-[0.14] select-none"
+    >
+      同時
+    </span>
+    <p class="kicker">AniParty</p>
+    <h1
+      id="party-title"
+      class="font-heading text-on-surface text-4xl leading-[1.06] font-bold tracking-tight text-balance sm:text-5xl xl:text-64"
+    >
+      Same frame,<br /><span class="text-editorial-ink">same second.</span>
+    </h1>
+    <p class="text-on-surface-muted max-w-[46ch] text-lg max-sm:hidden leading-relaxed text-pretty">
+      Open a room, share the code and watch, listen or read together. One queue, one play button, everyone in step.
+    </p>
+    <div class="flex flex-wrap items-center gap-x-6 gap-y-3 max-sm:order-2 max-sm:grid">
+      <button type="button" data-modal-open={createModalId} class="button-primary min-h-11">
+        <Icon icon={IconPlus} class="size-4" aria-hidden="true" />
+        Create a room
+      </button>
+      <a
+        href="#rooms"
+        class="font-label text-editorial-ink hover:text-on-surface focus-visible:outline-focus inline-flex min-h-11 items-center gap-2 text-xs max-sm:hidden font-bold tracking-[0.18em] uppercase transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
+      >
+        Browse open rooms
+        <Icon icon={IconArrowRight} class="size-4 rotate-90" aria-hidden="true" />
+      </a>
+    </div>
+    <div class="party-ticket-shadow mt-2 max-w-140 max-sm:order-1 max-sm:mt-0">
+      <form
+        method="get"
+        action="/party"
+        class="party-ticket bg-neutral-50 text-neutral-950 rounded-editorial flex max-sm:flex-col"
+      >
+        <div class="min-w-0 flex-1 p-4 sm:p-5 sm:px-6">
+          <label for="party-code" class="font-label text-11 tracking-[0.2em] text-neutral-600 uppercase">
+            Got a code?
+          </label>
+          <input
+            id="party-code"
+            name="code"
+            value={code}
+            placeholder="K7MX4QPT"
+            maxlength={ROOM_CODE_LENGTH}
+            minlength={ROOM_CODE_LENGTH}
+            required
+            autocomplete="off"
+            autocapitalize="characters"
+            spellcheck="false"
+            aria-invalid={codeError ? 'true' : undefined}
+            aria-describedby={codeError ? 'party-code-error' : undefined}
+            class="party-code font-label placeholder:text-neutral-400 focus-visible:outline-brand-700 mt-2 block h-13 max-w-full text-24 font-bold uppercase focus-visible:outline-2 focus-visible:outline-offset-4 sm:text-3xl"
+          />
+          {
+            codeError && (
+              <p id="party-code-error" role="alert" class="text-danger-deep mt-3 text-sm font-bold">
+                {codeError}
+              </p>
+            )
+          }
+        </div>
+        <div class="grid flex-none place-items-center border-neutral-400 p-4 pt-0 sm:w-(--stub) sm:border-l-2 sm:border-dashed sm:p-5">
+          <button
+            type="submit"
+            class="font-label rounded-editorial bg-neutral-950 focus-visible:outline-brand-700 flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 text-xs tracking-[0.18em] text-neutral-50 uppercase focus-visible:outline-2 focus-visible:outline-offset-2"
+          >
+            Join
+            <Icon icon={IconArrowRight} class="size-4" aria-hidden="true" />
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+  <PartyWall imageUrl={imageUrl} />
+</section>

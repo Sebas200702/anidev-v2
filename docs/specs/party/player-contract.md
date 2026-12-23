@@ -27,38 +27,52 @@ behavior: [`spec.md`](./spec.md). This note only says how to talk to it.
 
 ## Endpoints (all need a session)
 
-| Method + path                                  | Purpose                                   |
-| ---------------------------------------------- | ----------------------------------------- |
-| `POST /api/party-rooms`                        | create `{ name, accessType?, password? }` |
-| `GET /api/party-rooms`                         | active public rooms                       |
-| `GET /api/party-rooms/time`                    | `{ serverTime }` for clock offset / RTT   |
-| `GET /api/party-rooms/:code`                   | public room                               |
-| `POST /api/party-rooms/:code/join`             | `{ password? }` → `{ room, role }`        |
-| `POST /api/party-rooms/:code/leave`            | 204                                       |
-| `POST /api/party-rooms/:code/heartbeat`        | 204, **every 25 s**                       |
-| `POST /api/party-rooms/:code/close`            | 204, host only                            |
-| `GET /api/party-rooms/:code/members`           | members and roles                         |
-| `PATCH /api/party-rooms/:code/members/:userId` | `{ role: 'dj' \| 'listener' }`, host only |
-| `POST /api/party-rooms/:code/commands`         | send a command                            |
-| `GET /api/party-rooms/:code/events`            | SSE stream                                |
+| Method + path                                   | Purpose                                                                |
+| ----------------------------------------------- | ---------------------------------------------------------------------- |
+| `POST /api/party-rooms`                         | create `{ name, accessType?, password?, rolePermissions?, chatMode? }` |
+| `GET /api/party-rooms`                          | active public rooms, with previews                                     |
+| `GET /api/party-rooms/time`                     | `{ serverTime }` for clock offset / RTT                                |
+| `GET /api/party-rooms/:code`                    | room preview + `viewer`                                                |
+| `PATCH /api/party-rooms/:code`                  | `{ rolePermissions?, chatMode? }`, host only                           |
+| `POST /api/party-rooms/:code/join`              | `{ password? }` → `{ room, role, userId }`                             |
+| `POST /api/party-rooms/:code/leave`             | 204                                                                    |
+| `POST /api/party-rooms/:code/heartbeat`         | 204, **every 4 minutes**                                               |
+| `POST /api/party-rooms/:code/away`              | 204, beacon when the page closes                                       |
+| `POST /api/party-rooms/:code/ready`             | `{ uid }`: this device has loaded it, 204                              |
+| `POST /api/party-rooms/:code/open`              | `{ path, isReplacing? }`: a playback page was opened → `{ outcome }`   |
+| `POST /api/party-rooms/:code/close`             | 204, host only                                                         |
+| `GET /api/party-rooms/:code/members`            | members: name, avatar, role, `overrides`                               |
+| `PATCH /api/party-rooms/:code/members/:userId`  | `{ role }`, `{ overrides }` or `{ canChat }`, host only                |
+| `DELETE /api/party-rooms/:code/members/:userId` | remove for good, host only                                             |
+| `POST /api/party-rooms/:code/host`              | `{ userId }`: hand over, host only                                     |
+| `POST /api/party-rooms/:code/asks`              | a command to ask for → 201 `{ id }`                                    |
+| `POST /api/party-rooms/:code/asks/:askId`       | `{ isAccepted }`, whoever may do it: 204                               |
+| `POST /api/party-rooms/:code/chat`              | `{ text }` → 201 the message                                           |
+| `POST /api/party-rooms/:code/commands`          | send a command                                                         |
+| `GET /api/party-rooms/:code/events`             | SSE stream                                                             |
 
 ## Commands
 
-| `type`       | `payload`                                                  | Needs      |
-| ------------ | ---------------------------------------------------------- | ---------- |
-| `play`       | `{ position? }` (optional)                                 | playback   |
-| `pause`      | none                                                       | playback   |
-| `seek`       | `{ position }`                                             | playback   |
-| `rate`       | `{ rate }`                                                 | playback   |
-| `setCurrent` | `{ uid \| null }` (must be in the queue)                   | playback   |
-| `next`       | none                                                       | playback   |
-| `previous`   | none                                                       | playback   |
-| `enqueue`    | `{ items: MediaItem[1..100], position?: 'end' \| 'next' }` | edit queue |
-| `remove`     | `{ uid }`                                                  | edit queue |
-| `move`       | `{ uid, toIndex }`                                         | edit queue |
-| `clear`      | none                                                       | edit queue |
+| `type`       | `payload`                                                  | Needs                                                  |
+| ------------ | ---------------------------------------------------------- | ------------------------------------------------------ |
+| `play`       | `{ position? }` (optional)                                 | `play` (and `seek` with a position)                    |
+| `pause`      | none                                                       | `play`                                                 |
+| `seek`       | `{ position }`                                             | `seek`                                                 |
+| `rate`       | `{ rate }`                                                 | `rate`                                                 |
+| `setCurrent` | `{ uid \| null }` (must be in the queue)                   | `pick`                                                 |
+| `next`       | none, or `{ endedUid }` when the item finished             | `skip`; nothing when the item really ended             |
+| `previous`   | none                                                       | `skip`                                                 |
+| `enqueue`    | `{ items: MediaItem[1..100], position?: 'end' \| 'next' }` | `add` (and `order` for `next`)                         |
+| `remove`     | `{ uid }`                                                  | nothing for your own, else `remove`; `skip` if current |
+| `move`       | `{ uid, toIndex }`                                         | `order`                                                |
+| `clear`      | none (keeps the current item)                              | `remove`                                               |
 
-Host: everything. DJ: playback + queue. Listener: none. `position` is seconds
+Every permission has a level: `allow` (send the command), `ask` (send the same body
+to `/asks`; an accepted ask runs on the server) or `block`. `/commands` answers `403`
+for anything that is not `allow`, with `reason: 'ask_first' | 'missing_permission'`.
+
+Resolve what someone may do with `resolvePermissions` (`@party/policies/permissions`),
+the same function the server uses. `position` is seconds
 (page index for manga). `queue` is no longer a command type: a body with
 `type: 'queue'` is rejected with 400.
 
@@ -80,7 +94,8 @@ player doc's commands:
 
 `MediaItem` on the wire: `{ uid, kind: 'episode'|'music'|'trailer'|'manga',
 resourceId: '<kind>:<id>', title, subtitle?, artworkUrl?, durationSeconds?,
-transition?, context?, payload }`. Strict: unknown keys are rejected. `payload`
+transition?, context?, payload }`. The server adds `addedBy` (user id) and `adder`
+(`{ name, avatar }`) to every item, whatever the client sent. Strict: unknown keys are rejected. `payload`
 is an object ≤ 2 KiB. **No URLs anywhere**: a `payload` string containing
 `http(s)://` is rejected, and `artworkUrl` must be a relative path or a plain
 `https` URL with no query string or fragment. Every client resolves its own
@@ -96,11 +111,19 @@ Removing the current item moves playback to the item that takes its place.
 
 ## Events (SSE `event:` name = `type`; JSON body = the envelope)
 
-- `members` — `data.action`: `snapshot` (`members[]`), `joined`, `left`
-  (`newHostId?`), `role`.
+- `room` — `data = { name?, rolePermissions, chatMode }`: on connect and when the host
+  changes the rules.
+- `members` — `data.action`: `snapshot` (`members[]`), `joined` (`member`), `left`
+  (`newHostId?`, `isRemoved?`), `role`, `permissions` (`overrides`), `chat` (`canChat`), `host`
+  (`previousHostId`).
+- `ask` — `{ action: 'new', ask: { id, userId, permissions, about } }`, then
+  `{ action: 'answered', id, answeredBy, outcome: 'accepted' | 'declined' | 'late' }`.
+  Unanswered asks expire after 60 s without an event.
+- `chat` — `{ action: 'snapshot', messages }` on connect and when the host turns the chat
+  back on, then `{ action: 'message', message }`.
 - `queue` — snapshot on connect only: `data = { items: MediaItem[] }` in play
   order, `revision` = the room revision.
-- `playback` — snapshot on connect only: `data = { uid, status, positionAt, rate }`.
+- `playback` — on connect, and when a waiting item starts: `data = { uid, status, positionAt, rate }`.
 - `command` — `{ id, actorId, type, payload?, playback?, queue? }`, `revision`
   = the room's new revision. **Apply what it carries, never recompute:**
   `playback` is the new playback state (present whenever the command changed
@@ -113,6 +136,8 @@ Removing the current item moves playback to the item that takes its place.
 
 ## Sync recipe
 
+0. `status: 'loading'`: load the item, hold it at `positionAt.position` and
+   `POST /ready` every 2 s until `playback` says `playing`.
 1. `GET /time` a few times; keep the lowest-RTT sample → `offset = serverTime +
    rtt/2 − Date.now()`.
 2. Target position now = `position + (serverNow − wallClock)/1000 × rate` while
@@ -128,14 +153,15 @@ Removing the current item moves playback to the item that takes its place.
 | 409    | `PARTY_STALE_REVISION`      | read `currentRevision` from details, rebase, resend (new or same id)              |
 | 409    | `PARTY_COMMAND_IN_PROGRESS` | the same id is still running, or the room is busy; retry shortly                  |
 | 409    | `PARTY_QUEUE_INVALID`       | command did not fit the queue (details.reason); refresh from events, decide again |
+| 409    | `PARTY_ASK_GONE`            | answered by someone else, expired, or the room moved on                           |
 | 409    | `PARTY_ROOM_CLOSED`         | leave party mode                                                                  |
 | 403    | `AUTH_FORBIDDEN`            | role lacks the permission, or wrong room password                                 |
 | 404    | `PARTY_ROOM_NOT_FOUND`      | bad code                                                                          |
-| 429    | —                           | shared per-IP bucket: 300 / min                                                   |
+| 429    | —                           | per-IP 300 / min; asks 5 / 10 s and chat 5 / 5 s per person                       |
 
 ## Reconnecting
 
-`EventSource` retries after 3 s. Each reconnect starts with a fresh `members` +
+`EventSource` retries after 3 s. Each reconnect starts with a fresh `room` + `members` +
 `queue` + `playback` snapshot; events missed while offline are **not** replayed, so treat
 the snapshot as the truth and reset your local state from it.
 
@@ -144,6 +170,6 @@ the snapshot as the truth and reset your local state from it.
 1. Transport: implement `QueueTransport` over `EventSource` + `POST` (above), not a WebSocket.
 2. In party mode, route queue edits to the room commands instead of the local reducer, and render `items` + `order` from the room (snapshot + `command` events).
 3. Keep shuffle/repeat/history/cursor local; derive the local play order from the room `order`.
-4. Send `heartbeat` every 25 s while the room is open, and `leave` on exit.
+4. Send `heartbeat` every 4 minutes while the stream is open (every 25 s while it is down), and `leave` on exit. The open stream keeps the seat.
 5. Never put URLs in `MediaItem.payload` or `artworkUrl` (see rules above).
 6. Handle the error table, including `PARTY_QUEUE_INVALID`.

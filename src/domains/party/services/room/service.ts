@@ -3,46 +3,79 @@
  *
  * @module domains/party/services/room/service
  * @remarks
- * Rooms are addressed by their public `code`. Authorization failures surface as
- * `authForbidden` (403), unknown rooms as 404 and closed rooms as 409.
- * Membership events are broadcast best-effort after the change is committed.
+ * Unknown rooms are 404, closed ones 409, and whoever may not gets 403. Events are
+ * broadcast best-effort once the change is committed.
  */
-import { partyMemberNotFound, partyRoomNotFound } from '@party/errors'
-import { memberRepository } from '@party/repositories/member'
-import { roomRepository } from '@party/repositories/room'
+import { DEFAULT_ROLE_PERMISSIONS } from '@party/constants'
+import {
+  memberAdminRepository,
+  memberRepository,
+  memberStaleRepository,
+} from '@party/repositories/member'
+import { roomPeopleRepository, roomRepository } from '@party/repositories/room'
+import { confirmPresence, mutePresence } from '@party/services/presence'
+import { previewRooms } from '@party/services/preview'
 import { hashRoomPassword } from '@party/utils/room-password'
 import { authForbidden } from '@shared/errors/auth-errors'
 import {
-  requireAction,
+  requireHost,
   requireMemberRole,
   resolveActiveRoom,
   resolveRoom,
   toPublicRoom,
-} from './access'
+} from '@party/services/room-access'
 import { ensurePartySweeper } from '@party/services/sweeper'
-import { broadcast } from './broadcast'
+import { broadcast } from '@party/services/room-broadcast'
+import { announceJoined } from './announce'
+import { broadcastChatLog } from './chat-log'
+import { mergeRoles } from './merge-roles'
 import { assertCanJoin } from './join-guard'
-import { clearLiveState, touchLiveState } from './live-state'
-import type { CreateRoomInput } from './types'
-import { buildInitialEvents } from './snapshot'
+import {
+  clearLiveState,
+  departMember,
+  touchLiveState,
+} from '@party/services/departure'
+import type { CreateRoomInput, RoomRulesChange } from './types'
+import { streamSeat } from './stream-seat'
 
 export const partyRoomService = {
   async create(ownerId: string, input: CreateRoomInput) {
     ensurePartySweeper()
-    const { name, accessType, password } = input
+    const { name, accessType, password, chatMode = 'everyone' } = input
+    const rolePermissions = mergeRoles(
+      DEFAULT_ROLE_PERMISSIONS,
+      input.rolePermissions
+    )
     const passwordHash = password ? await hashRoomPassword(password) : undefined
-    return roomRepository.create({ ownerId, name, accessType, passwordHash })
+    return roomRepository.create({
+      ownerId,
+      name,
+      accessType,
+      passwordHash,
+      rolePermissions,
+      chatMode,
+    })
   },
 
-  list(limit: number) {
+  async list(limit: number) {
     ensurePartySweeper()
-    return roomRepository.listPublicActive(limit)
+    return previewRooms(await roomRepository.listPublicActive(limit))
   },
 
-  async get(code: string) {
-    const room = await roomRepository.findPublicByCode(code)
-    if (!room) throw partyRoomNotFound(code)
-    return room
+  /** Rooms the user is inside right now. */
+  async listMine(userId: string) {
+    return previewRooms(await roomPeopleRepository.listForMember(userId))
+  },
+
+  /** A room as seen from its door, and how the viewer stands towards it. */
+  async get(code: string, viewerId: string) {
+    const room = await resolveRoom(code)
+    const [[preview], role, isRemoved] = await Promise.all([
+      previewRooms([toPublicRoom(room)]),
+      memberRepository.findRole(room.id, viewerId),
+      memberAdminRepository.wasRemoved(room.id, viewerId),
+    ])
+    return { ...preview, viewer: { role: role ?? null, isRemoved } }
   },
 
   async join(userId: string, code: string, password?: string) {
@@ -51,88 +84,61 @@ export const partyRoomService = {
     await assertCanJoin(room, userId, password)
 
     const { role, isNew } = await memberRepository.join(room.id, userId)
-    if (isNew) {
-      await broadcast(code, {
-        type: 'members',
-        data: { action: 'joined', userId, role },
-      })
-    }
-    return { room: toPublicRoom(room), role }
+    if (isNew) await announceJoined({ id: room.id, code }, userId)
+    // Back after a reload: they are here, not on their way out.
+    else await memberRepository.touch(room.id, userId)
+    return { room: toPublicRoom(room), role, userId }
   },
 
   async leave(userId: string, code: string) {
     const room = await resolveRoom(code)
-    const result = await memberRepository.leave(room.id, userId)
-    if (!result.wasMember) return
+    await departMember({ id: room.id, code }, userId)
+  },
 
-    await broadcast(code, {
-      type: 'members',
-      data: { action: 'left', userId, newHostId: result.newHostId },
-    })
-    if (result.isClosed) {
-      await clearLiveState(code)
-      await broadcast(code, { type: 'closed', data: { reason: 'empty' } })
-    }
+  /** The page is closing: unless it comes back at once, they are gone. */
+  async away(userId: string, code: string) {
+    const room = await resolveActiveRoom(code)
+    mutePresence({ roomId: room.id, userId })
+    await memberStaleRepository.markAway(room.id, userId)
   },
 
   async heartbeat(userId: string, code: string) {
     const room = await resolveActiveRoom(code)
     const isMember = await memberRepository.touch(room.id, userId)
     if (!isMember) throw authForbidden({ reason: 'not_a_member' })
+    confirmPresence({ roomId: room.id, userId })
     await touchLiveState(code)
-  },
-
-  async setRole(
-    actorId: string,
-    code: string,
-    targetId: string,
-    role: 'dj' | 'listener'
-  ) {
-    const room = await resolveActiveRoom(code)
-    await requireAction(room.id, actorId, 'changeRoles')
-
-    const targetRole = await memberRepository.findRole(room.id, targetId)
-    if (!targetRole) throw partyMemberNotFound(code, targetId)
-    if (targetRole === 'host') {
-      throw authForbidden({ reason: 'host_role_is_fixed' })
-    }
-    if (!(await memberRepository.setRole(room.id, targetId, role))) {
-      throw partyMemberNotFound(code, targetId)
-    }
-    await broadcast(code, {
-      type: 'members',
-      data: { action: 'role', userId: targetId, role },
-    })
   },
 
   async close(userId: string, code: string) {
     const room = await resolveActiveRoom(code)
-    await requireAction(room.id, userId, 'closeRoom')
+    await requireHost(room.id, userId)
 
     if (!(await memberRepository.closeRoom(room.id))) return
     await clearLiveState(code)
     await broadcast(code, { type: 'closed', data: { reason: 'host' } })
   },
 
-  async listMembers(userId: string, code: string) {
-    const room = await resolveRoom(code)
-    await requireMemberRole(room.id, userId)
-    return memberRepository.list(room.id)
+  /** Changes what was decided for the roles; single people keep their own. */
+  async updateRules(userId: string, code: string, change: RoomRulesChange) {
+    const room = await resolveActiveRoom(code)
+    await requireHost(room.id, userId)
+    const rules = {
+      rolePermissions: mergeRoles(room.rolePermissions, change.rolePermissions),
+      chatMode: change.chatMode ?? room.chatMode,
+    }
+    await memberAdminRepository.setRules(room.id, rules)
+    await broadcast(code, { type: 'room', data: rules })
+    if (room.chatMode === 'off' && rules.chatMode !== 'off') {
+      await broadcastChatLog(code)
+    }
+    return rules
   },
 
-  /**
-   * Authorizes an SSE subscription (members only, active rooms) and returns the
-   * snapshot to send first. The snapshot is read lazily so the caller can
-   * subscribe to live events before reading it. `isMember` re-checks the
-   * membership, so the stream can stop once the user leaves or is removed.
-   */
+  /** Lets a member subscribe. */
   async authorizeStream(userId: string, code: string) {
     const room = await resolveActiveRoom(code)
     await requireMemberRole(room.id, userId)
-
-    const getInitialEvents = () => buildInitialEvents(room)
-    const isMember = async () =>
-      !!(await memberRepository.findRole(room.id, userId))
-    return { getInitialEvents, isMember }
+    return streamSeat(room, userId)
   },
 }

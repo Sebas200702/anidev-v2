@@ -6,7 +6,8 @@
  * Mirrors the player's `PlaybackState`
  * (`{ uid, status, positionAt: { position, wallClock }, rate }`). `status` is
  * an opaque bounded string on purpose: the server only treats `'playing'` as
- * advancing, so the player may add states without a server change.
+ * advancing, so the player may add states without a server change. `'loading'`
+ * is a new item waiting at its start until people's devices have it.
  *
  * The payload never carries media URLs; every client resolves its own sources.
  * Incoming data is validated strictly.

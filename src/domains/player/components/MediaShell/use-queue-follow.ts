@@ -11,6 +11,7 @@
  * advances. Items without a page (trailers), other works and pages without a
  * dock never navigate.
  */
+import { isInRoom } from '@player/services/room-state'
 import { playerStore } from '@player/stores/use-player-store/store'
 import { getCurrentUid } from '@player/services/queue'
 import { parseDockItem } from '@player/utils/dock-item'
@@ -27,6 +28,7 @@ const readDockItem = () =>
 
 /** Page the current item calls for, per {@link getFollowHref}. */
 const getStoreHref = (state = playerStore.getState()): string | undefined => {
+  if (isInRoom()) return undefined
   const uid = getCurrentUid(state.queue)
   return getFollowHref(
     uid === undefined ? undefined : state.queue.items[uid],

@@ -49,7 +49,7 @@ export const MANGA_THUMB_RATE_LIMIT = 120
 /** Manga page thumbnail redirect: `GET /api/manga/:malId/page-thumb`. */
 export const MANGA_PAGE_THUMB_PATH = /^\/api\/manga\/\d+\/page-thumb\/?$/
 /**
- * Party rooms (`rl:party:<ip>`): heartbeats, commands and SSE reconnects of
+ * Party rooms (`rl:party:<ip>`): commands, heartbeats and SSE reconnects of
  * every member behind one address, apart from the general API budget.
  */
 export const PARTY_RATE_LIMIT = 300

@@ -17,11 +17,36 @@ export {
   joinPartyRoomRequestSchema,
   listPartyRoomsRequestSchema,
   partyRoomRequestSchema,
-  setPartyRoleRequestSchema,
 } from './room-request-schema'
 export {
+  type OpenPartyPageBody,
+  openPartyPageRequestSchema,
+  readyRequestSchema,
+} from './open-request-schema'
+export {
+  partyMemberRequestSchema,
+  transferPartyHostRequestSchema,
+  updatePartyMemberRequestSchema,
+  updatePartyRoomRequestSchema,
+  type UpdatePartyMemberBody,
+  type UpdatePartyRoomBody,
+} from './member-request-schema'
+export {
+  answerPartyAskRequestSchema,
+  askPartyRequestSchema,
+  storedAskSchema,
+  type PartyAsk,
+  type PartyAskAbout,
+  type StoredAsk,
+} from './ask-schema'
+export {
+  partyChatHistorySchema,
+  partyChatMessageSchema,
+  sendPartyChatRequestSchema,
+  type PartyChatMessage,
+} from './chat-schema'
+export {
   partyCommandSchema,
-  requiredAction,
   type PartyCommand,
   type PartyPlaybackCommand,
   type PartyQueueCommand,
@@ -29,7 +54,9 @@ export {
 export {
   PARTY_MEDIA_KINDS,
   partyMediaItemSchema,
+  partyQueueItemSchema,
   type PartyMediaItem,
+  type PartyQueueItem,
 } from './media-item-schema'
 export { submitPartyCommandRequestSchema } from './command-request-schema'
 export { queueStateSchema } from './queue-state-schema'

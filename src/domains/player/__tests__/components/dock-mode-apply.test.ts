@@ -14,7 +14,13 @@ import { createInitialState } from '@player/stores/use-player-store/initial'
 import { selectCurrentItem } from '@player/stores/use-player-store/selectors'
 import { playerStore } from '@player/stores/use-player-store/store'
 import { serializeDockItem } from '@player/utils/dock-item'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { EMPTY } from '@player/components/MediaShell/dock-scan'
+import {
+  NO_ROOM,
+  type PlayerRoom,
+  roomSessionStore,
+} from '@player/services/room-state'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { makeItem } from '@player/__tests__/helpers/queue'
 
 const dockFor = (uid: string) => {
@@ -235,5 +241,46 @@ describe('applyDockMode failed item', () => {
     expect(retry).not.toHaveBeenCalled()
     expect(state().playback.status).toBe('error')
     setActiveControls(undefined)
+  })
+})
+
+describe('applyDockMode in a room', () => {
+  const setAway = vi.fn()
+  const inRoom = () => {
+    roomSessionStore.setState({
+      room: { setAway } as unknown as PlayerRoom,
+    })
+  }
+  beforeEach(() => {
+    setAway.mockReset()
+  })
+  afterEach(() => roomSessionStore.setState(NO_ROOM))
+
+  it("never shows a second player over another item's page", () => {
+    dispatch({ type: 'playNow', item: makeItem('b') })
+    inRoom()
+    const dock = dockFor('a')
+    applyDockMode(dock, true)
+    expect(selectCurrentItem(state())?.uid).toBe('b')
+    expect(state().ui.layerMode).toBe('hidden')
+    expect(dock.element.dataset.state).toBe('idle')
+    expect(setAway).toHaveBeenLastCalledWith(true)
+  })
+
+  it("docks once the room is on the page's item", () => {
+    const dock = dockFor('a')
+    dispatch({ type: 'playNow', item: dock.item })
+    inRoom()
+    applyDockMode(dock, false)
+    expect(state().ui.layerMode).toBe('docked')
+    expect(setAway).toHaveBeenLastCalledWith(false)
+  })
+
+  it('floats on pages without a player', () => {
+    dispatch({ type: 'playNow', item: makeItem('b') })
+    inRoom()
+    applyDockMode(EMPTY, true)
+    expect(state().ui.layerMode).toBe('mini')
+    expect(setAway).toHaveBeenLastCalledWith(false)
   })
 })

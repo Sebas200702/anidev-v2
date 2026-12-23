@@ -15,9 +15,10 @@ import { MiniPlayer } from '@player/components/MiniPlayer'
 import { MobileBar } from '@player/components/MobileBar'
 import { QueueAddHost } from '@player/components/QueueAddPicker/QueueAddHost'
 import { useIsKaraokeOpen } from '@player/components/KaraokeSheet/open-karaoke'
+import { useRoomSession } from '@player/services/room-session'
 import { useCurrentItem, usePlayerStore } from '@player/stores/use-player-store'
 import { readDockLinks } from '@player/utils/dock-links'
-import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
+import { Suspense, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import {
   KindSettings,
@@ -33,15 +34,14 @@ import {
   StaticDockBars,
   TrailerPortals,
 } from './ShellPortals'
+import { RoomPortals } from './RoomPortals'
+import { withRoomItem } from './dock-scan'
 import { useDock } from './use-dock'
 import { useEpisodeShortcuts } from './use-episode-shortcuts'
 import { useGlobalShortcuts } from './use-global-shortcuts'
 import { useIsFullscreen } from './use-fullscreen'
-import { readUpcomingEpisodes } from '@player/utils/next-episode'
-import { readChapterSeed } from '@player/utils/next-chapter'
 import { usePauseOnHidden } from './use-pause-on-hidden'
-import { useNextChapterEnqueue } from './use-next-chapter-enqueue'
-import { useNextEpisodeEnqueue } from './use-next-enqueue'
+import { usePageEnqueue } from './use-page-enqueue'
 import { useTrailerMetaLookup } from './use-trailer-meta'
 import { useFullscreenStart } from './fullscreen-start'
 import { useHasMounted } from './use-has-mounted'
@@ -63,7 +63,8 @@ export function MediaShell() {
   usePauseOnHidden()
   useFullscreenStart()
   useTrailerMetaLookup()
-  const dock = useDock()
+  const isRoom = useRoomSession((state) => state.room !== null)
+  const dock = withRoomItem(useDock(), currentItem, isRoom)
   const isFullscreen = useIsFullscreen()
   const isKaraokeOpen = useIsKaraokeOpen()
 
@@ -76,21 +77,10 @@ export function MediaShell() {
   const isDocked = mode === 'docked'
   const isEpisodeDock = dock.item?.kind === 'episode' && isDocked
   const links = readDockLinks(dock.element?.dataset)
-  useNextEpisodeEnqueue(
+  usePageEnqueue(
+    dock,
     links,
-    isEpisodeDock && dock.item?.uid === currentUid && hasMounted,
-    dock.item?.kind === 'episode' ? dock.item.payload.malId : undefined,
-    readUpcomingEpisodes(dock.element?.dataset)
-  )
-  const upcomingRaw = dock.element?.dataset.upcoming
-  // biome-ignore lint/correctness/useExhaustiveDependencies: the raw attribute is the stable key of the seed
-  const seedChapters = useMemo(
-    () => readChapterSeed(dock.element?.dataset, dock.item),
-    [upcomingRaw, dock.item]
-  )
-  useNextChapterEnqueue(
-    dock.item?.kind === 'manga' ? dock.item.payload.mangaId : undefined,
-    seedChapters
+    isEpisodeDock && dock.item?.uid === currentUid && hasMounted
   )
   const portalProps = {
     dock,
@@ -123,6 +113,7 @@ export function MediaShell() {
         <EpisodeDockPortal {...portalProps} />
         <EpisodePortals {...portalProps} />
         <TrailerPortals {...portalProps} />
+        <RoomPortals {...portalProps} />
         {hasMounted ? (
           <KindSettings
             kind={currentKind}

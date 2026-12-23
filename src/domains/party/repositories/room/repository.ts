@@ -36,7 +36,7 @@ export const roomRepository = {
    * (`ON CONFLICT DO NOTHING`), not by catching a driver error.
    */
   async create(input: CreatePartyRoomInput): Promise<PublicPartyRoom> {
-    const { ownerId, name, accessType, passwordHash } = input
+    const { ownerId, ...values } = input
     const result = await wrapDb(
       '[CREATE_PARTY_ROOM]',
       { ownerId },
@@ -66,9 +66,7 @@ export const roomRepository = {
               .values({
                 code: generateRoomCode(),
                 ownerId,
-                name,
-                accessType,
-                passwordHash,
+                ...values,
               })
               .onConflictDoNothing({ target: partyRoom.code })
               .returning({ id: partyRoom.id, ...PUBLIC_PARTY_ROOM_COLUMNS })

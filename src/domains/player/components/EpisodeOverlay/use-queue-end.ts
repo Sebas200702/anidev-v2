@@ -19,6 +19,7 @@ import {
   runQueueEnd,
   schedulePendingNext,
 } from '@player/services/queue-end'
+import { useRoomSession } from '@player/services/room-session'
 import { useCurrentItem, usePlayerStore } from '@player/stores/use-player-store'
 import { selectUpcomingUids } from '@player/stores/use-player-store/selectors'
 import type { PlaybackStatus } from '@player/types'
@@ -41,7 +42,10 @@ export const useEpisodeQueueEnd = (
 ): void => {
   const item = useCurrentItem()
   const uid = item?.uid
-  const onEnd = usePlayerStore((state) => state.prefs.queue.onEnd)
+  const isRoom = useRoomSession((state) => state.room !== null)
+  const ownChoice = usePlayerStore((state) => state.prefs.queue.onEnd)
+  // A room stops by itself: its queue belongs to everyone.
+  const onEnd = isRoom ? 'stop' : ownChoice
   const waitSeconds = usePlayerStore((state) => state.prefs.queue.waitSeconds)
   const upcoming = usePlayerStore((state) => selectUpcomingUids(state).length)
   const isLast = links.nextHref === undefined && upcoming === 0

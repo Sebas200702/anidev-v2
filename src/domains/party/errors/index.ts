@@ -4,9 +4,11 @@
  * @module domains/party/errors
  */
 export {
+  partyAskGone,
   partyCommandInProgress,
   partyLiveStateError,
   partyMemberNotFound,
+  partyNothingToPlay,
   partyQueueInvalid,
   partyRoomBusy,
   partyRoomClosed,

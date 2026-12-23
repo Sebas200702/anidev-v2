@@ -3,6 +3,7 @@
  *
  * @module domains/player/engines/episode/video-events
  */
+import { isInRoom } from '@player/services/room-state'
 import type { playerStore } from '@player/stores/use-player-store/store'
 import type { EngineEvent } from '@player/types'
 import type { EpisodeContext } from './context'
@@ -59,6 +60,8 @@ export const bindVideoEvents = (
     waiting: () => patchSession({ isBuffering: true }),
     canplay: () => patchSession({ isBuffering: false }),
     ratechange() {
+      // A nudge moves only `playbackRate`; every chosen speed sets both.
+      if (isInRoom()) return
       store.setState((state) => ({
         playback: { ...state.playback, rate: video.playbackRate },
       }))

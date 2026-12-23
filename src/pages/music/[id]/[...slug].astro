@@ -17,7 +17,6 @@
 import ServiceUnavailable from '@components/service-unavailable/service-unavailable.astro'
 import { config } from '@config/index'
 import Base from '@layouts/base-layout.astro'
-import { buildMediaUrl } from '@media/mappers/media-url'
 import { musicService } from '@music/services/music'
 import { loadSongPage } from '@music/utils/load-song-page'
 import { resolveSongPage } from '@music/utils/music-page'
@@ -26,7 +25,7 @@ import { ItemContext } from '@player/components/item-context'
 import { ParentEntityCard } from '@player/components/parent-entity-card'
 import { PlayerPageLayout } from '@player/components/player-page-layout'
 import { INFRA_RETRY_AFTER_SECONDS } from '@shared/errors/error-http-maps'
-import { createMusicItem } from '@player/utils/music-item'
+import { createSongItem } from '@music/utils/song-item'
 import { isSongPlayable } from '@music/utils/song-playable'
 
 const resolved = await resolveSongPage({
@@ -55,19 +54,7 @@ const anime = loaded?.anime
 const coverUrl = loaded?.coverUrl ?? ''
 const item =
   details &&
-  createMusicItem({
-    audioUrl: buildMediaUrl({
-      entity: 'music',
-      type: 'audio',
-      entity_id: musicId,
-    }),
-    title: details.title,
-    artist: artist || undefined,
-    artworkUrl: coverUrl,
-    animeId: anime?.malId,
-    animeTitle: anime?.title,
-    themeLabel: details.typeCode === 'UNK' ? undefined : details.typeCode,
-  })
+  createSongItem({ musicId, details, coverUrl, anime })
 if (details && !item) {
   return Astro.rewrite('/404')
 }

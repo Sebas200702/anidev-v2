@@ -11,6 +11,8 @@
  * becomes a strip above it. A passing notice is a chip on the frame.
  */
 import { QUIET_CLASS } from '@player/components/TicketMenu'
+import { RoomStrip } from '@player/components/RoomStrip'
+import { WatchTogether } from '@player/components/WatchTogether'
 import { IconArrowsMaximize } from '@tabler/icons-react'
 import type { ReactNode } from 'react'
 import { FrameNotice } from './FrameNotice'
@@ -31,6 +33,8 @@ export interface ControlBarProps {
   beforeGear?: ReactNode
   /** Icons between the gear and fullscreen. */
   afterGear?: ReactNode
+  /** Heading of the watch-together card (default: this very second). */
+  togetherTitle?: string
   meta: MetaLineProps
   /** Passing notice, shown as a chip on the frame. */
   notice?: string
@@ -54,6 +58,7 @@ export function ControlBar(props: Readonly<ControlBarProps>) {
       className="@container flex flex-col gap-2.5"
       {...(props.dataName ? { [`data-${props.dataName}`]: '' } : {})}
     >
+      <RoomStrip isDocked />
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 sm:h-14 max-sm:gap-x-1">
         {props.hero}
         <span className={`${TIME} text-neutral-200 max-sm:ml-2`}>
@@ -77,6 +82,14 @@ export function ControlBar(props: Readonly<ControlBarProps>) {
             className="mx-1.5 h-5 w-px bg-neutral-700 max-sm:mx-1"
           />
           {props.beforeGear}
+          {/* Only where the row has room: a wrapped icon covers the meta line. */}
+          <span
+            className={`sm:@max-2xl:hidden ${props.beforeGear ? 'max-sm:hidden' : ''}`}
+          >
+            <WatchTogether
+              title={props.togetherTitle ?? `Bring people to ${props.position}`}
+            />
+          </span>
           <GearButton
             isOpen={props.isSettingsOpen}
             onClick={props.onSettings}

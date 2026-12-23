@@ -358,6 +358,13 @@
       "when": 1797873841000,
       "tag": "0050_scene_coverage",
       "breakpoints": true
+    },
+    {
+      "idx": 51,
+      "version": "7",
+      "when": 1797975230181,
+      "tag": "0051_party_permissions_chat",
+      "breakpoints": true
     }
   ]
 }

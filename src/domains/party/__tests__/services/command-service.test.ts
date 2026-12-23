@@ -7,7 +7,12 @@ vi.mock('@config/env', () => ({
 const mocks = vi.hoisted(() => ({
   room: { findPublicByCode: vi.fn() },
   revision: { advance: vi.fn() },
-  access: { resolveActiveRoom: vi.fn(), requireAction: vi.fn() },
+  member: { findView: vi.fn() },
+  access: {
+    resolveActiveRoom: vi.fn(),
+    requirePermissions: vi.fn(),
+    missingPermission: vi.fn(),
+  },
   dedupe: {
     reserve: vi.fn(),
     find: vi.fn(),
@@ -24,8 +29,11 @@ vi.mock('@party/repositories/room', () => ({
   roomRepository: mocks.room,
   roomRevisionRepository: mocks.revision,
 }))
-vi.mock('@party/services/room/access', () => mocks.access)
-vi.mock('@party/services/room/broadcast', () => ({
+vi.mock('@party/repositories/member', () => ({
+  memberRepository: mocks.member,
+}))
+vi.mock('@party/services/room-access', () => mocks.access)
+vi.mock('@party/services/room-broadcast', () => ({
   broadcast: mocks.broadcast,
 }))
 vi.mock('@party/cache/command-dedupe', () => ({
@@ -37,6 +45,7 @@ vi.mock('@party/cache/playback-state', () => ({
 vi.mock('@party/cache/queue-state', () => ({ queueStateStore: mocks.queue }))
 vi.mock('@party/cache/room-lock', () => ({ withRoomLock: mocks.lock }))
 
+import { levelsOf } from '@party/constants'
 import type { PartyCommand } from '@party/schemas'
 import { partyCommandService } from '@party/services/command'
 import { authForbidden } from '@shared/errors/auth-errors'
@@ -60,6 +69,8 @@ const playing = {
   positionAt: { position: 10, wallClock: NOW - 5000 },
   rate: 1,
 }
+/** Who `u1` is, as stored with what they queue. */
+const adder = { name: 'Noa', avatar: '/n.webp' }
 const pause: PartyCommand = { id: 'cmd-1', baseRevision: 4, type: 'pause' }
 const enqueue: PartyCommand = {
   id: 'cmd-2',
@@ -76,7 +87,11 @@ beforeEach(() => {
     else for (const fn of Object.values(group)) fn.mockReset()
   }
   mocks.access.resolveActiveRoom.mockResolvedValue({ id: 7, code: CODE })
-  mocks.access.requireAction.mockResolvedValue('host')
+  mocks.access.requirePermissions.mockResolvedValue(levelsOf('allow'))
+  mocks.access.missingPermission.mockImplementation((permission: string) =>
+    authForbidden({ permission })
+  )
+  mocks.member.findView.mockResolvedValue({ name: 'Noa', avatar: '/n.webp' })
   mocks.dedupe.reserve.mockResolvedValue(true)
   mocks.dedupe.release.mockResolvedValue(undefined)
   mocks.dedupe.complete.mockResolvedValue(undefined)
@@ -120,10 +135,13 @@ describe('submit: playback commands', () => {
 })
 
 describe('submit: queue commands', () => {
-  it('stores the queue and broadcasts the new order with the added items', async () => {
+  it('stores the queue and broadcasts the new order, marking who added the items', async () => {
     await partyCommandService.submit('u1', CODE, enqueue)
 
-    expect(mocks.queue.set).toHaveBeenCalledWith(CODE, queueOf('a', 'b'))
+    expect(mocks.queue.set).toHaveBeenCalledWith(CODE, {
+      items: { a: song('a'), b: { ...song('b'), addedBy: 'u1', adder } },
+      order: ['a', 'b'],
+    })
     expect(mocks.playback.set).not.toHaveBeenCalled()
     expect(mocks.broadcast.mock.calls[0][1]).toEqual({
       type: 'command',
@@ -132,7 +150,7 @@ describe('submit: queue commands', () => {
         id: 'cmd-2',
         actorId: 'u1',
         type: 'enqueue',
-        payload: { items: [song('b')] },
+        payload: { items: [{ ...song('b'), addedBy: 'u1', adder }] },
         queue: { order: ['a', 'b'] },
       },
     })
@@ -150,7 +168,7 @@ describe('submit: queue commands', () => {
     expect(mocks.queue.set).not.toHaveBeenCalled()
     expect(mocks.playback.set).toHaveBeenCalledWith(
       CODE,
-      expect.objectContaining({ uid: 'b', status: 'playing' })
+      expect.objectContaining({ uid: 'b', status: 'loading' })
     )
     expect(mocks.broadcast.mock.calls[0][1].data.queue).toBeUndefined()
   })
@@ -193,19 +211,48 @@ describe('submit: queue commands', () => {
 })
 
 describe('submit: permissions', () => {
-  it('needs editQueue to edit the queue and controlPlayback for the rest', async () => {
-    mocks.queue.get.mockResolvedValue(queueOf('a', 'c'))
-    const next: PartyCommand = { id: 'n', baseRevision: 4, type: 'next' }
-    for (const command of [enqueue, pause, next]) {
-      await partyCommandService.submit('u1', CODE, command)
-    }
+  it('refuses a command whose permission the actor does not have', async () => {
+    mocks.access.requirePermissions.mockResolvedValue(
+      levelsOf('ask', { add: 'allow' })
+    )
 
-    const actions = mocks.access.requireAction.mock.calls.map((c) => c[2])
-    expect(actions).toEqual(['editQueue', 'controlPlayback', 'controlPlayback'])
+    await partyCommandService.submit('u1', CODE, enqueue)
+    await expect(
+      partyCommandService.submit('u1', CODE, pause)
+    ).rejects.toMatchObject({
+      code: 'AUTH_FORBIDDEN',
+      details: { permission: 'play' },
+    })
+    expect(mocks.lock).toHaveBeenCalledTimes(1)
+  })
+
+  it('checks a removal against who added the item', async () => {
+    mocks.access.requirePermissions.mockResolvedValue(levelsOf('block'))
+    mocks.queue.get.mockResolvedValue({
+      items: {
+        a: song('a'),
+        b: { ...song('b'), addedBy: 'u1', adder },
+        c: { ...song('c'), addedBy: 'u2' },
+      },
+      order: ['a', 'b', 'c'],
+    })
+    const remove = (uid: string): PartyCommand => ({
+      id: `r-${uid}`,
+      baseRevision: 4,
+      type: 'remove',
+      payload: { uid },
+    })
+
+    await partyCommandService.submit('u1', CODE, remove('b'))
+    await expect(
+      partyCommandService.submit('u1', CODE, remove('c'))
+    ).rejects.toMatchObject({ details: { permission: 'remove' } })
+    expect(mocks.revision.advance).toHaveBeenCalledTimes(1)
+    expect(mocks.dedupe.release).toHaveBeenCalledWith(CODE, 'u1:r-c')
   })
 
   it('does nothing when the caller lacks the permission', async () => {
-    mocks.access.requireAction.mockRejectedValue(authForbidden())
+    mocks.access.requirePermissions.mockRejectedValue(authForbidden())
 
     await expect(
       partyCommandService.submit('u1', CODE, pause)

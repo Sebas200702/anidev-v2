@@ -22,8 +22,11 @@ export const queueCommandSchemas = [
       payload: z
         .object({
           items: z.array(partyMediaItemSchema).min(1).max(MAX_ENQUEUE_BATCH),
-          /** `next` inserts right after the current item; default `end`. */
-          position: z.enum(['end', 'next']).optional(),
+          /**
+           * `next` inserts right after the current item, `now` also puts the
+           * first one on; default `end`.
+           */
+          position: z.enum(['end', 'next', 'now']).optional(),
         })
         .strict(),
     })
@@ -48,6 +51,18 @@ export const queueCommandSchemas = [
     })
     .strict(),
   z.object({ ...commandEnvelope, type: z.literal('clear') }).strict(),
-  z.object({ ...commandEnvelope, type: z.literal('next') }).strict(),
+  z
+    .object({
+      ...commandEnvelope,
+      type: z.literal('next'),
+      payload: z
+        .object({
+          /** The item that just finished: "it ended", not "skip it". */
+          endedUid: z.string().min(1).max(64),
+        })
+        .strict()
+        .optional(),
+    })
+    .strict(),
   z.object({ ...commandEnvelope, type: z.literal('previous') }).strict(),
 ] as const

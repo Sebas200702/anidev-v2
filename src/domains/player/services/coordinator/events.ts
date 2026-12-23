@@ -5,6 +5,7 @@
  */
 import { getCurrentUid } from '@player/services/queue'
 import { runQueueEnd } from '@player/services/queue-end'
+import { roomSessionStore } from '@player/services/room-state'
 import type { EngineEvent, MediaItem } from '@player/types'
 import { canAdvanceByItself } from './auto-advance'
 import type { CoordinatorContext } from './context'
@@ -19,6 +20,12 @@ export const fail = (ctx: CoordinatorContext) => ctx.setStatus('error')
 
 const handleEnded = (ctx: CoordinatorContext, item: MediaItem) => {
   ctx.syncPosition()
+  const { room } = roomSessionStore.getState()
+  if (room) {
+    // The room decides what follows, for everyone at once.
+    ctx.setStatus('ended')
+    return room.onItemEnded(item.uid)
+  }
   if (ctx.extras.onEnded()) return
   if (!canAdvanceByItself(item, ctx.store.getState().prefs))
     return ctx.setStatus('ended')

@@ -20,7 +20,7 @@ import {
 import { createWarmGate } from './warm-gate'
 import type { AudioEngineDeps } from './engine-deps'
 import type { MusicEngine } from './types'
-import { setElementRate } from './rate'
+import { nudgeElementRate, setElementRate } from './rate'
 
 export type { AudioEngineDeps } from './engine-deps'
 /** Creates a music engine; nothing is allocated until `load`/`play`. */
@@ -102,6 +102,7 @@ export const createAudioEngine = (deps: AudioEngineDeps = {}): MusicEngine => {
       rate = value
       setElementRate(elements.getActive(), value)
     },
+    nudge: (value) => nudgeElementRate(elements.getActive(), value),
     getSnapshot: () =>
       readSnapshot(elements.getActive(), isLoading || changes.isSwitching()),
     subscribe: hub.subscribe,

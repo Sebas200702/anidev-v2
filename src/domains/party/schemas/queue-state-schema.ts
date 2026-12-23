@@ -8,11 +8,11 @@
  */
 import { z } from 'zod'
 import { MAX_QUEUE_ITEMS } from '@party/constants'
-import { partyMediaItemSchema } from './media-item-schema'
+import { partyQueueItemSchema } from './media-item-schema'
 
 export const queueStateSchema = z
   .object({
-    items: z.record(z.string(), partyMediaItemSchema),
+    items: z.record(z.string(), partyQueueItemSchema),
     order: z.array(z.string()).max(MAX_QUEUE_ITEMS),
   })
   .strict()

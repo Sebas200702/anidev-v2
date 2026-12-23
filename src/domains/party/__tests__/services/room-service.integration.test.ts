@@ -19,6 +19,7 @@ const B = 'party-svc-b'
 describe.skipIf(!enabled)('party room service (integration)', () => {
   let pool: PgPool
   let service: typeof import('@party/services/room')['partyRoomService']
+  let people: typeof import('@party/services/member')['partyMemberService']
   let events: typeof import('@party/events')
 
   beforeAll(async () => {
@@ -34,6 +35,7 @@ describe.skipIf(!enabled)('party room service (integration)', () => {
       [HOST, A, B]
     )
     ;({ partyRoomService: service } = await import('@party/services/room'))
+    ;({ partyMemberService: people } = await import('@party/services/member'))
     events = await import('@party/events')
   })
 
@@ -78,22 +80,53 @@ describe.skipIf(!enabled)('party room service (integration)', () => {
     await service.join(A, room.code)
     await service.join(B, room.code)
 
-    await expect(service.setRole(A, room.code, B, 'dj')).rejects.toMatchObject({
+    await expect(
+      people.update(A, room.code, B, { role: 'dj' })
+    ).rejects.toMatchObject({
       code: 'AUTH_FORBIDDEN',
     })
-    await service.setRole(HOST, room.code, A, 'dj')
+    await people.update(HOST, room.code, A, { role: 'dj' })
     await service.heartbeat(B, room.code)
 
     await service.leave(HOST, room.code)
-    const members = await service.listMembers(A, room.code)
+    const members = await people.list(A, room.code)
     expect(members.find((m) => m.role === 'host')?.userId).toBe(A)
 
     await service.close(A, room.code)
     await expect(service.join(B, room.code)).rejects.toMatchObject({
       code: 'PARTY_ROOM_CLOSED',
     })
-    await expect(service.get('ZZZZZZZZ')).rejects.toMatchObject({
+    await expect(service.get('ZZZZZZZZ', A)).rejects.toMatchObject({
       code: 'PARTY_ROOM_NOT_FOUND',
+    })
+  })
+
+  it('hands the room over and keeps a removed person out', async () => {
+    const { code } = await service.create(HOST, {
+      name: 'Hand-over',
+      accessType: 'public',
+    })
+    await service.join(A, code)
+    await service.join(B, code)
+    await people.update(HOST, code, A, { overrides: { skip: 'allow' } })
+
+    await people.makeHost(HOST, code, A)
+    const after = await people.list(A, code)
+    expect(after.map(({ userId, role }) => [userId, role])).toEqual([
+      [HOST, 'dj'],
+      [A, 'host'],
+      [B, 'listener'],
+    ])
+    expect(after[1]).toMatchObject({ name: 'A', overrides: {} })
+
+    await people.remove(A, code, B)
+    await expect(service.join(B, code)).rejects.toMatchObject({
+      code: 'AUTH_FORBIDDEN',
+    })
+    expect(await service.get(code, B)).toMatchObject({
+      memberCount: 2,
+      people: [{ name: 'A' }, { name: 'Host' }],
+      viewer: { role: null, isRemoved: true },
     })
   })
 
@@ -115,7 +148,9 @@ describe.skipIf(!enabled)('party room service (integration)', () => {
     const next = async () => decoder.decode((await reader.read()).value)
 
     expect(await next()).toBe('retry: 3000\n\n')
+    expect(await next()).toContain('event: room')
     expect(await next()).toContain('"action":"snapshot"')
+    expect(await next()).toContain('event: chat')
     expect(await next()).toContain('event: queue')
 
     await service.join(B, room.code)

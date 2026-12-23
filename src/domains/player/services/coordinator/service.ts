@@ -112,6 +112,7 @@ export const createCoordinator = (deps: CoordinatorDeps): Coordinator => {
       ctx.engine?.setRate(rate)
       ctx.patch({ rate })
     },
+    nudge: (rate) => ctx.engine?.nudge?.(rate),
     setCaptions: (languageCode) => ctx.engine?.setCaptions?.(languageCode),
     retry() {
       const uid = getCurrentUid(store.getState().queue)
