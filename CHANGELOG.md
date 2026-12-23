@@ -3,6 +3,30 @@
 Updated automatically on every release by `.github/workflows/deploy.yml`
 (`chore(release): vX.Y.Z` commit on `master`). Do not edit by hand.
 
+## [0.74.0](https://github.com/Sebas200702/anidev-v2/compare/v0.73.0...v0.74.0) (2026-12-23)
+
+### Features
+
+- **party:** reconnecting WebSocket client with SSE fallback ([5629871](https://github.com/Sebas200702/anidev-v2/commit/56298714e799326e0b8119c5cd3e68ea13a6cab2))
+- **party:** serve the room stream over a Bun WebSocket ([cc2a7e8](https://github.com/Sebas200702/anidev-v2/commit/cc2a7e8751b1dd53f1e5b23ae404f196d03b8889))
+- **server:** serve Astro from a Bun.serve entrypoint ([27d54ca](https://github.com/Sebas200702/anidev-v2/commit/27d54ca9c741daabe8469030b4b2ff5140a0143f))
+
+### Bug Fixes
+
+- **monitoring:** collect no cookies under Sentry 11 ([7728f75](https://github.com/Sebas200702/anidev-v2/commit/7728f759615109e8efb9c909e8092f6ea2e8b2cb))
+
+### Documentation
+
+- **odd:** record the Bun 1.5 and WebSocket feature ([92e7988](https://github.com/Sebas200702/anidev-v2/commit/92e798896b1671e7bd7c41734ecd9551678fdc4e))
+
+### Code Refactoring
+
+- **party:** extract a transport-neutral room feed from the SSE stream ([9d40500](https://github.com/Sebas200702/anidev-v2/commit/9d40500cf468704ad4291d3c62903c585df09646))
+
+### Tests
+
+- **e2e:** sign party guests up with a password that is not in their email ([baaaefd](https://github.com/Sebas200702/anidev-v2/commit/baaaefd2e44f7c7b0f97493c8d0086ebd742ff4f))
+
 ## [0.73.0](https://github.com/Sebas200702/anidev-v2/compare/v0.72.1...v0.73.0) (2026-12-23)
 
 ### Features
