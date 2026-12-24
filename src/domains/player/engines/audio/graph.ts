@@ -4,7 +4,7 @@
  * @module domains/player/engines/audio/graph
  * @remarks
  * Per element: source, channel gain (the 150 ms micro crossfade between
- * audio and video), analyser (loudness measuring, before any gain). All
+ * audio and video), loudness tap (before any gain). All
  * channels meet in the normalisation gain, then the master gain (volume and
  * crossfade between tracks), then the music input of the shared chain, which
  * owns the context, the equalizer and the output. The context is created
@@ -15,9 +15,12 @@
  */
 
 import type { AudioChain } from '@player/engines/audio-chain/types'
+import {
+  createLoudnessTap,
+  type LoudnessTap,
+} from '@player/engines/audio-chain/loudness-tap'
+import { rampGain } from '@player/engines/audio-chain/ramp'
 import { sharedAudioChain } from '@player/engines/audio-chain/shared-chain'
-
-const ANALYSER_SIZE = 2048
 
 /** Handle over the lazily created audio graph. */
 export interface AudioGraph {
@@ -28,32 +31,20 @@ export interface AudioGraph {
   setGain(value: number): void
   /** Linear ramp of the master gain to `value` over `seconds`. */
   rampTo(value: number, seconds: number): void
-  /** Sets the per-track normalisation gain, ramping softly. */
-  setNormalization(value: number, seconds?: number): void
+  /** Ramps the per-track normalisation gain; kept until `connect`. */
+  setNormalization(value: number, seconds: number): void
   /** Sets the gain of one element's channel. */
   setChannel(element: HTMLMediaElement, value: number): void
   /** Linear ramp of one element's channel. */
   rampChannel(element: HTMLMediaElement, value: number, seconds: number): void
-  /** Current time-domain block of an element, `undefined` before `connect`. */
-  readSamples(element: HTMLMediaElement): Float32Array | undefined
+  /** K-weighted power of an element now, `undefined` before `connect`. */
+  readPower(element: HTMLMediaElement): number | undefined
   close(): void
 }
 
 interface Channel {
   gain: GainNode
-  analyser: AnalyserNode
-}
-
-const ramp = (
-  context: AudioContext,
-  node: GainNode,
-  value: number,
-  seconds: number
-) => {
-  const { currentTime } = context
-  node.gain.cancelScheduledValues(currentTime)
-  node.gain.setValueAtTime(node.gain.value, currentTime)
-  node.gain.linearRampToValueAtTime(value, currentTime + seconds)
+  readPower: LoudnessTap
 }
 
 /** Creates a graph that joins the chain's context on first `connect`. */
@@ -64,6 +55,7 @@ export const createAudioGraph = (
   let master: GainNode | undefined
   let normalizer: GainNode | undefined
   let pendingGain = 1
+  let pendingNormalization = 1
   const channels = new Map<HTMLMediaElement, Channel>()
 
   const build = (): AudioContext => {
@@ -71,6 +63,7 @@ export const createAudioGraph = (
     master = context.createGain()
     master.gain.value = pendingGain
     normalizer = context.createGain()
+    normalizer.gain.value = pendingNormalization
     normalizer.connect(master)
     master.connect(chain.input('music'))
     return context
@@ -84,13 +77,13 @@ export const createAudioGraph = (
       const ctx = context ?? build()
       if (!channels.has(element) && normalizer) {
         const gain = ctx.createGain()
-        const analyser = ctx.createAnalyser()
-        analyser.fftSize = ANALYSER_SIZE
         const source = ctx.createMediaElementSource(element)
         source.connect(gain)
-        source.connect(analyser)
         gain.connect(normalizer)
-        channels.set(element, { gain, analyser })
+        channels.set(element, {
+          gain,
+          readPower: createLoudnessTap(ctx, source),
+        })
         element.volume = 1
       }
       if (ctx.state === 'suspended') await ctx.resume()
@@ -101,10 +94,11 @@ export const createAudioGraph = (
     },
     rampTo(value, seconds) {
       pendingGain = value
-      if (context && master) ramp(context, master, value, seconds)
+      if (context && master) rampGain(context, master, value, seconds)
     },
-    setNormalization(value, seconds = 0.5) {
-      if (context && normalizer) ramp(context, normalizer, value, seconds)
+    setNormalization(value, seconds) {
+      pendingNormalization = value
+      if (context && normalizer) rampGain(context, normalizer, value, seconds)
     },
     setChannel(element, value) {
       const channel = channels.get(element)
@@ -112,15 +106,9 @@ export const createAudioGraph = (
     },
     rampChannel(element, value, seconds) {
       const channel = channels.get(element)
-      if (context && channel) ramp(context, channel.gain, value, seconds)
+      if (context && channel) rampGain(context, channel.gain, value, seconds)
     },
-    readSamples(element) {
-      const channel = channels.get(element)
-      if (!channel) return undefined
-      const block = new Float32Array(channel.analyser.fftSize)
-      channel.analyser.getFloatTimeDomainData(block)
-      return block
-    },
+    readPower: (element) => channels.get(element)?.readPower(),
     close() {
       master?.disconnect()
       context = undefined

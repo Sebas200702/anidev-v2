@@ -44,7 +44,9 @@ const start = async (stallMs = 5000) => {
     createVideo: () => video as unknown as HTMLVideoElement,
     createTrack: () => ({ dataset: {} }) as never,
     store: createPlayerStore(),
-    chain: { route: async () => ({ setVolume: vi.fn() }) } as never,
+    chain: {
+      route: async () => ({ setVolume: vi.fn(), normalize: vi.fn() }),
+    } as never,
     report: vi.fn(),
     driver: { loadHls: async () => hls.Hls, stallMs },
     fetchImpl: (async () => new Response('{}', { status: 401 })) as never,

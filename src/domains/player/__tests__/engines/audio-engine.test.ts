@@ -87,6 +87,14 @@ describe('audio engine', () => {
     expect(audio.volume).toBe(1)
   })
 
+  it('starts a song with its gain although the graph did not exist', async () => {
+    const engine = build()
+    await loadItem(engine)
+    await engine.play()
+    // Songs are published at -16 LUFS, 2 dB over the target.
+    expect(context.normalizer.value).toBeCloseTo(10 ** (-2 / 20))
+  })
+
   it('ramps the gain on fadeTo', async () => {
     const engine = build()
     await loadItem(engine)

@@ -4,17 +4,17 @@
  * @module domains/player/engines/audio/engine-parts
  */
 import { createAudioChain } from '@player/engines/audio-chain/chain'
+import { createLoudnessTracker } from '@player/engines/audio-chain/loudness-tracker'
 import { sharedAudioChain } from '@player/engines/audio-chain/shared-chain'
 import type { MusicItem } from '@player/types'
+import { getLevelStorage } from '@player/utils/loudness'
 import { createEngineChanges } from './engine-changes'
 import type { AudioEngineDeps } from './engine-deps'
 import { createPlaybackCommands } from './engine-playback'
 import { createMusicElements } from './elements'
 import { createEventHub } from './events'
 import { createAudioGraph } from './graph'
-import { getStorage } from './helpers'
 import { createLoadHandover } from './load-handover'
-import { createLoudnessTracker } from './loudness-tracker'
 import { createPictureFade } from './picture-fade'
 import { createVideoFallback } from './video-fatal'
 
@@ -42,8 +42,11 @@ export const createEngineParts = (
     : sharedAudioChain
   const graph = createAudioGraph(chain)
   const loudness = createLoudnessTracker({
-    graph,
-    storage: deps.storage ?? getStorage(),
+    kind: 'music',
+    readPower: graph.readPower,
+    setGain: graph.setNormalization,
+    isEnabled: () => changes.getNormalize(),
+    storage: deps.storage ?? getLevelStorage(),
   })
   const changes = createEngineChanges({
     graph,

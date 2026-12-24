@@ -32,7 +32,9 @@ const setup = (fetchImpl?: unknown) => {
     createVideo: () => video as unknown as HTMLVideoElement,
     createTrack: () => ({ dataset: {} }) as never,
     store: createPlayerStore(),
-    chain: { route: async () => ({ setVolume: vi.fn() }) } as never,
+    chain: {
+      route: async () => ({ setVolume: vi.fn(), normalize: vi.fn() }),
+    } as never,
     report: vi.fn(),
     driver: { loadHls: async () => hls.Hls, stallMs: 1000 },
     fetchImpl: (fetchImpl ??

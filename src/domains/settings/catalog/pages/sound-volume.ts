@@ -54,7 +54,7 @@ export const volumeBlock: SettingsBlock = {
     {
       path: 'player.audio.normalize',
       label: 'Volume normalizer',
-      hint: 'Songs and episodes come out at a similar level.',
+      hint: 'Songs, episodes and films come out at the same level.',
       icon: IconAdjustmentsHorizontal,
       control: toggle,
       fallback: DEFAULT_AUDIO.normalize,

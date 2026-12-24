@@ -25,13 +25,12 @@ describe('the chain', () => {
     const { context, chain } = rig()
     chain.getContext()
     const [music, anime, trailer, general, preamp, mono, makeup] = context.gains
-    const [leveler, night, limiter] = context.compressors as unknown as Node[]
+    const [night, limiter] = context.compressors as unknown as Node[]
     const filters = context.filters as unknown as Node[]
     const [panner] = context.panners
     expect(target(music)).toBe(general)
     expect(target(trailer)).toBe(general)
-    expect(target(anime)).toBe(leveler)
-    expect(target(leveler)).toBe(general)
+    expect(target(anime)).toBe(general)
     expect(target(general)).toBe(preamp)
     expect(target(preamp)).toBe(filters[0])
     filters.slice(0, -1).forEach((filter, index) => {
@@ -104,24 +103,21 @@ describe('the chain', () => {
       channelCountMode: 'explicit',
     })
     expect(context.panners[0]?.pan.value).toBe(0.5)
-    const night = context.compressors[1] as Record<string, { value: number }>
+    const night = context.compressors[0] as Record<string, { value: number }>
     expect(night.ratio?.value).toBe(8)
     expect(context.gains[6]?.gain.value).toBe(1.4)
   })
 
-  it('turns the leveler and night mode into pass-through when off', () => {
+  it('turns night mode into pass-through when off', () => {
     const { context, chain } = rig()
     chain.getContext()
-    const [leveler, night, limiter] = context.compressors as Record<
+    const [night, limiter] = context.compressors as Record<
       string,
       { value: number }
     >[]
-    expect(leveler?.ratio?.value).toBe(3)
     expect(night?.ratio?.value).toBe(1)
     expect(context.gains[6]?.gain.value).toBe(1)
     expect(limiter?.ratio?.value).toBe(20)
-    chain.apply({ ...DEFAULT_AUDIO, normalize: false })
-    expect(leveler?.ratio?.value).toBe(1)
     expect(context.gains[5]?.channelCount).toBe(2)
   })
 
@@ -160,6 +156,29 @@ describe('route', () => {
     expect(target(volume)).toBe(chain.input('anime'))
     first?.setVolume(0.7)
     expect(volume?.gain.value).toBe(0.7)
+  })
+
+  it('evens out what it plays, and stops with the preference', async () => {
+    vi.useFakeTimers()
+    const { context, chain } = rig()
+    const audio = element()
+    const route = await chain.route(audio, 'anime')
+    const normalizer = context.gains.at(-2)
+    const lastGain = () =>
+      normalizer?.gain.linearRampToValueAtTime.mock.lastCall?.[0]
+    route?.normalize(5114)
+    // Episodes are expected at -21 LUFS: 3 dB under the target.
+    expect(lastGain()).toBeCloseTo(10 ** (3 / 20))
+    await audio.play()
+    chain.apply({ ...DEFAULT_AUDIO, normalize: false })
+    vi.advanceTimersByTime(400)
+    expect(lastGain()).toBe(1)
+    chain.apply(DEFAULT_AUDIO)
+    vi.advanceTimersByTime(400)
+    expect(lastGain()).toBeCloseTo(10 ** (3 / 20))
+    audio.pause()
+    expect(vi.getTimerCount()).toBe(0)
+    vi.useRealTimers()
   })
 
   it('leaves an element of another origin alone, and tries again later', async () => {

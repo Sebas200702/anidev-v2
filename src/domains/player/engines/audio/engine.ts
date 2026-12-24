@@ -78,7 +78,7 @@ export const createAudioEngine = (deps: AudioEngineDeps = {}): MusicEngine => {
       })
       element.load()
       if (!warm.isHeld) showControls()
-      loudness.begin(target.payload.musicId, changes.getNormalize())
+      loudness.begin(target.payload.musicId)
       try {
         await ready
       } finally {
@@ -129,8 +129,7 @@ export const createAudioEngine = (deps: AudioEngineDeps = {}): MusicEngine => {
     setResolution: (resolution) => changes.change({ resolution }),
     setNormalize(isEnabled) {
       changes.setNormalize(isEnabled)
-      if (!item) return
-      loudness.begin(item.payload.musicId, isEnabled)
+      loudness.refresh()
       loudness.attach(elements.getActive())
     },
     destroy() {

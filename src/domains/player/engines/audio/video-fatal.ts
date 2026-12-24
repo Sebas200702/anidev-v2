@@ -13,7 +13,7 @@ import type { MusicChanges } from './changes-types'
 import type { MusicElements } from './elements'
 import type { EventHub } from './events'
 import { getItemUrl, unloadElement } from './helpers'
-import type { LoudnessTracker } from './loudness-tracker'
+import type { LoudnessTracker } from '@player/engines/audio-chain/loudness-tracker'
 import { loadSource } from './load-source'
 import { setElementRate } from './rate'
 

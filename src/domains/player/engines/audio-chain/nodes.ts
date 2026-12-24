@@ -10,7 +10,6 @@ import { dbToGain, percentToGain } from './gain'
 
 export const KINDS: AudioKind[] = ['music', 'anime', 'trailer']
 
-const LEVELER = { threshold: -24, knee: 30, ratio: 3 }
 const NIGHT = { threshold: -34, knee: 20, ratio: 8, makeup: 1.4 }
 const OFF = { threshold: 0, knee: 0, ratio: 1 }
 
@@ -25,7 +24,6 @@ const setCompressor = (
 
 export interface Nodes {
   kinds: Record<AudioKind, GainNode>
-  leveler: DynamicsCompressorNode
   general: GainNode
   preamp: GainNode
   filters: BiquadFilterNode[]
@@ -43,7 +41,6 @@ export const buildNodes = (context: AudioContext): Nodes => {
   const preamp = context.createGain()
   const mono = context.createGain()
   const makeup = context.createGain()
-  const leveler = context.createDynamicsCompressor()
   const night = context.createDynamicsCompressor()
   const limiter = context.createDynamicsCompressor()
   limiter.threshold.value = -1
@@ -57,10 +54,7 @@ export const buildNodes = (context: AudioContext): Nodes => {
     return filter
   })
   const panner = context.createStereoPanner()
-  kinds.music.connect(general)
-  kinds.trailer.connect(general)
-  kinds.anime.connect(leveler)
-  leveler.connect(general)
+  for (const kind of KINDS) kinds[kind].connect(general)
   const stages = [general, preamp, ...filters, mono, panner, night, makeup]
   for (const [index, stage] of stages.entries()) {
     stage.connect(stages[index + 1] ?? limiter)
@@ -68,7 +62,6 @@ export const buildNodes = (context: AudioContext): Nodes => {
   limiter.connect(context.destination)
   return {
     kinds,
-    leveler,
     general,
     preamp,
     filters,
@@ -95,7 +88,6 @@ export const setNodes = (nodes: Nodes, audio: AudioPrefs) => {
   nodes.mono.channelCountMode = 'explicit'
   nodes.mono.channelCount = audio.isMono ? 1 : 2
   nodes.panner.pan.value = audio.balance / 100
-  setCompressor(nodes.leveler, audio.normalize ? LEVELER : OFF)
   setCompressor(nodes.night, audio.isNightMode ? NIGHT : OFF)
   nodes.night.attack.value = 0.003
   nodes.night.release.value = 0.25

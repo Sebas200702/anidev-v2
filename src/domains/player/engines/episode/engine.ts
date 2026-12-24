@@ -84,8 +84,10 @@ export const createEpisodeEngine = (
   return {
     kind: 'episode',
     capabilities: CAPABILITIES,
-    load: (item: EpisodeItem, options: EngineLoadOptions) =>
-      loadEpisode(ctx, emit, deps, item, options),
+    load(item: EpisodeItem, options: EngineLoadOptions) {
+      sound.setAnime(item.payload.malId)
+      return loadEpisode(ctx, emit, deps, item, options)
+    },
     async play() {
       await sound.connect()
       if (!ctx.isHeldForChoice) return video.play()

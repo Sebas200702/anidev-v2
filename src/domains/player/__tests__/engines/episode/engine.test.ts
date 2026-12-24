@@ -81,7 +81,7 @@ afterEach(() => vi.unstubAllGlobals())
 
 describe('episode engine', () => {
   it('sends the sound through the chain when it plays, and the volume with it', async () => {
-    const route = { setVolume: vi.fn() }
+    const route = { setVolume: vi.fn(), normalize: vi.fn() }
     const chain = { route: vi.fn(async () => route) }
     const { engine, video, load } = setup({ chain })
     await load()

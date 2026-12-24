@@ -4,6 +4,7 @@
  * @module domains/player/engines/audio-chain/types
  */
 import type { AudioKind, AudioPrefs } from '@player/types'
+import type { NormalizedKind } from '@player/utils/loudness'
 
 /** Creates the context; injected in tests. */
 export type ContextFactory = () => AudioContext
@@ -12,6 +13,11 @@ export type ContextFactory = () => AudioContext
 export interface ElementRoute {
   /** Volume of the element, 0-1 (the chain applies the rest). */
   setVolume(value: number): void
+  /**
+   * Names what the element plays (song id, or MAL id of the anime) so its
+   * level is evened out with everything else.
+   */
+  normalize(id: number): void
 }
 
 /** One context, one processing chain, shared by everything that plays. */
@@ -27,7 +33,7 @@ export interface AudioChain {
    */
   route(
     element: HTMLMediaElement,
-    kind: AudioKind
+    kind: NormalizedKind
   ): Promise<ElementRoute | undefined>
   /** Sets every node from the preferences, now and once the context exists. */
   apply(audio: AudioPrefs): void
