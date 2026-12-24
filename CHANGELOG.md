@@ -3,6 +3,59 @@
 Updated automatically on every release by `.github/workflows/deploy.yml`
 (`chore(release): vX.Y.Z` commit on `master`). Do not edit by hand.
 
+## [0.75.0](https://github.com/Sebas200702/anidev-v2/compare/v0.74.0...v0.75.0) (2026-12-24)
+
+### Features
+
+- **media:** download each music file once and serve it from disk ([e598587](https://github.com/Sebas200702/anidev-v2/commit/e5985877a6d9fa73b452220333f730854165bc63))
+- **media:** keep music at Cloudflare only, not on the server ([8fa3734](https://github.com/Sebas200702/anidev-v2/commit/8fa3734513bc54aa23bf8ab512d6974c29849915))
+- **party:** agree on the version before starting ([b2fcf4b](https://github.com/Sebas200702/anidev-v2/commit/b2fcf4bafc934ea32b750ecd5ed320cf2e1f5855))
+- **party:** fix the version of the episode a room watches ([89e875f](https://github.com/Sebas200702/anidev-v2/commit/89e875fadbc6af1e404fd7e9390a844b391b6b7a))
+- **player:** only play the room's cut of an episode ([c0cb2ba](https://github.com/Sebas200702/anidev-v2/commit/c0cb2baed524c2aab66760ed4d52b7b8a7f96c3f))
+- **streaming:** tell how long each source of an episode lasts ([63439e7](https://github.com/Sebas200702/anidev-v2/commit/63439e7389f2e68d32067aca75a811d6f3d79639))
+
+### Bug Fixes
+
+- **layout:** keep the header inside narrow screens ([43e02e0](https://github.com/Sebas200702/anidev-v2/commit/43e02e0f83552c551c30451ecce436ee2de91296))
+- **logger:** find the pretty printer on Windows ([4957dd0](https://github.com/Sebas200702/anidev-v2/commit/4957dd033487aa8195b88b242a98e5a43ca0ba8c))
+- **party:** give up on a WebSocket nobody answers ([9c38f0a](https://github.com/Sebas200702/anidev-v2/commit/9c38f0a86d65583d5c6efd7a3c952839b5fe36f6))
+- **party:** say what this device is really doing ([85c06a2](https://github.com/Sebas200702/anidev-v2/commit/85c06a20cc6c43a5828a7638d6fe46f141b0ad35))
+- **player:** ask the server to get a song ready without a range ([f8626fe](https://github.com/Sebas200702/anidev-v2/commit/f8626fe808cea36a0fcc32f7ab75b73c132d1e17))
+- **player:** keep what was removed from the queue out of it ([953911e](https://github.com/Sebas200702/anidev-v2/commit/953911e21e100934ea5002e0cb87f7a6ba1bf12e))
+- **player:** leave a music video that cannot keep up ([e5bd8aa](https://github.com/Sebas200702/anidev-v2/commit/e5bd8aa42faf22cf39990264df18a50b0fda5e02))
+- **player:** mini player drag, reader keys and narrow bars ([6039865](https://github.com/Sebas200702/anidev-v2/commit/603986543289bde6307a8100d82618754a29ad2c))
+- **player:** try another language when a server is down ([5835454](https://github.com/Sebas200702/anidev-v2/commit/58354548d5241ad1fbe2e92c725ab39235e48ee4))
+- **player:** wait for a slow music video instead of leaving it ([5624980](https://github.com/Sebas200702/anidev-v2/commit/56249806216eafa09152ae4233749cc58fec08c5))
+- **streaming:** cut an upstream body that goes silent ([373d0cf](https://github.com/Sebas200702/anidev-v2/commit/373d0cf1623267b8aeb20fb56efd1a7e5267d7db))
+- **ui:** remove the account notice ([2180aea](https://github.com/Sebas200702/anidev-v2/commit/2180aea42614344fa1a73a444be3ccc6c8941516))
+
+### Performance Improvements
+
+- **media:** bring the end of a music file with its beginning ([b4b4071](https://github.com/Sebas200702/anidev-v2/commit/b4b40713ef09f8f52e7b7605ff4ee2e0dcc58e39))
+- **player:** get the next song and the video ready ahead ([27c19e6](https://github.com/Sebas200702/anidev-v2/commit/27c19e6c9ff29e0f662909dd358f2acc9ede9d84))
+
+### Code Refactoring
+
+- **player:** address the SonarQube remarks ([0d5acce](https://github.com/Sebas200702/anidev-v2/commit/0d5acce8e47c64f7ff9c92c4100b53708295a657))
+
+### Styles
+
+- **e2e:** format the shortcuts spec ([ed32629](https://github.com/Sebas200702/anidev-v2/commit/ed326297e147c538c702102254398ed67a51781b))
+
+### Tests
+
+- **e2e:** shortcuts reach the player with nothing focused ([13225d0](https://github.com/Sebas200702/anidev-v2/commit/13225d0f45808244be1e25b2a0bc0bac01f02d95))
+- **e2e:** the next episode of the same anime keeps playing ([1f08170](https://github.com/Sebas200702/anidev-v2/commit/1f08170d2abe197bdf616add4f288bf85a4055f4))
+
+### Documentation
+
+- **odd:** music is kept by Cloudflare only ([367a55e](https://github.com/Sebas200702/anidev-v2/commit/367a55ed3c64444fd11263e9095607a2d68c0f87))
+- **odd:** record the AnimeThemes measurements ([3a2a0de](https://github.com/Sebas200702/anidev-v2/commit/3a2a0de1625d5a2e5108e6ce131d3c3bff4669aa))
+- **odd:** record the commits of the room version ([c0ca879](https://github.com/Sebas200702/anidev-v2/commit/c0ca87964211f6a46aa392cf22f0390c13aabcec))
+- **odd:** record the music source measurements ([08262fa](https://github.com/Sebas200702/anidev-v2/commit/08262fa1f3b0c9732ab144b73cab5522116101b2))
+- **odd:** record the player robustness pass ([ce11cb5](https://github.com/Sebas200702/anidev-v2/commit/ce11cb5800c613ce22f9eab6cca108401caaab72))
+- **party:** one cut of the episode per room ([7fc4971](https://github.com/Sebas200702/anidev-v2/commit/7fc49719dd1a84154c668fa954f19875c535d1ef))
+
 ## [0.74.0](https://github.com/Sebas200702/anidev-v2/compare/v0.73.0...v0.74.0) (2026-12-23)
 
 ### Features
