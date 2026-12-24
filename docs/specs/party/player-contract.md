@@ -41,6 +41,7 @@ behavior: [`spec.md`](./spec.md). This note only says how to talk to it.
 | `POST /api/party-rooms/:code/heartbeat`         | 204, **every 4 minutes**                                               |
 | `POST /api/party-rooms/:code/away`              | 204, beacon when the page closes                                       |
 | `POST /api/party-rooms/:code/ready`             | `{ uid }`: this device has loaded it, 204                              |
+| `POST /api/party-rooms/:code/version`           | `{ uid, key, seconds, isReplacing? }`: the cut this device plays, 204  |
 | `POST /api/party-rooms/:code/open`              | `{ path, isReplacing? }`: a playback page was opened → `{ outcome }`   |
 | `POST /api/party-rooms/:code/close`             | 204, host only                                                         |
 | `GET /api/party-rooms/:code/members`            | members: name, avatar, role, `overrides`                               |
@@ -126,7 +127,7 @@ Removing the current item moves playback to the item that takes its place.
   back on, then `{ action: 'message', message }`.
 - `queue` — snapshot on connect only: `data = { items: MediaItem[] }` in play
   order, `revision` = the room revision.
-- `playback` — on connect, and when a waiting item starts: `data = { uid, status, positionAt, rate }`.
+- `playback` — on connect, when a waiting item starts and when the version is set: `data = { uid, status, positionAt, rate, version? }`.
 - `command` — `{ id, actorId, type, payload?, playback?, queue? }`, `revision`
   = the room's new revision. **Apply what it carries, never recompute:**
   `playback` is the new playback state (present whenever the command changed
@@ -140,7 +141,9 @@ Removing the current item moves playback to the item that takes its place.
 ## Sync recipe
 
 0. `status: 'loading'`: load the item, hold it at `positionAt.position` and
-   `POST /ready` every 2 s until `playback` says `playing`.
+   `POST /ready` every 2 s until `playback` says `playing`. For an episode the host first
+   sends `POST /version` `{ uid, key, seconds }`; the others change to a source within 2 s
+   of `playback.version.seconds` before they say ready.
 1. `GET /time` a few times; keep the lowest-RTT sample → `offset = serverTime +
    rtt/2 − Date.now()`.
 2. Target position now = `position + (serverNow − wallClock)/1000 × rate` while
