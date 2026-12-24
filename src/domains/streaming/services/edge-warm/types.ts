@@ -12,4 +12,6 @@ export interface EdgeWarmRequest {
   expiry: string
   /** Origin-relative signed `full` path to fetch through the public origin. */
   path: string
+  /** Marks it only after the CDN proves it holds the file. */
+  mustBeCached?: boolean
 }

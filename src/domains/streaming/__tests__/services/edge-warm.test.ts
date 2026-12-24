@@ -54,6 +54,24 @@ describe('edgeWarmService.startWarm', () => {
     expect(ttl).toBeLessThanOrEqual(82_800)
   })
 
+  it('marks a file that must be cached only when the CDN proves it', async () => {
+    const whole = () =>
+      new Response('12345', { headers: { 'Content-Length': '5' } })
+    const probe = (status: string) =>
+      new Response('1', { headers: { 'cf-cache-status': status } })
+    for (const [status, writes] of [
+      ['BYPASS', 0],
+      ['HIT', 1],
+    ] as const) {
+      fetchMock
+        .mockResolvedValueOnce(whole())
+        .mockResolvedValueOnce(probe(status))
+      edgeWarmService.startWarm({ ...request(status), mustBeCached: true })
+      await flush()
+      expect(flagWrites()).toHaveLength(writes)
+    }
+  })
+
   it('does not mark warm on a truncated body', async () => {
     fetchMock.mockResolvedValue(
       new Response('123', { status: 200, headers: { 'Content-Length': '5' } })

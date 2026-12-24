@@ -34,28 +34,26 @@ The `/media/[...path]` endpoint MUST stream episode and music assets using a `Re
 #### Scenario: Full stream request without Range header
 
 - **WHEN** a client sends `GET /media/music/1/audio` without a `Range` header
-- **THEN** the server responds with `200 OK`, `Accept-Ranges: bytes`, and streams the whole file without writing unbounded temporary disk files
+- **THEN** the server responds with `200 OK`, `Accept-Ranges: bytes`, and streams the upstream response body without writing the full file to unbounded temporary disk files
 
 #### Scenario: Video request without Range header
 
 - **WHEN** a client sends `GET /media/music/1/video` without a `Range` header
 - **THEN** the server fetches the upstream asset with `Range: bytes=0-` (hosts that require a range answer) and responds with `206 Partial Content` and `Content-Range` for the first chunk; a client-provided `Range` is forwarded unchanged and audio/image requests are not altered
 
-### Requirement: Music files are downloaded once and served from disk
+### Requirement: Music files are kept by the CDN only
 
-Music audio and video MUST be served through a bounded disk store that asks the upstream host once per file, from the position of the first listener to the end, and serves every listener from that file while it fills. Finished files MUST be kept within `MEDIA_MUSIC_BUDGET_MB`, evicting the least recently used. When the store cannot serve a file (no upstream ranges, disk refused) the request MUST be streamed directly.
-
-The end of a file MUST be requested along with its beginning, because browsers read the index there before playing. Browsers MUST be told not to store music (`Cache-Control: private, no-store`): only the server keeps it.
+The server MUST NOT store music audio or video, and browsers MUST be told not to (`Cache-Control: private, no-store`). A first play MUST be streamed with its ranges while the CDN is asked for the whole file (`/full`), and a play MUST be sent to that copy only after the CDN answered from it.
 
 #### Scenario: A song played before
 
-- **WHEN** a listener requests a file that is already on disk
-- **THEN** any range of it is answered without asking the upstream host
+- **WHEN** a listener starts a file the CDN holds
+- **THEN** the server answers `302` to its `/full` path and does not ask the upstream host
 
-#### Scenario: A jump ahead of the download
+#### Scenario: The CDN does not keep the file
 
-- **WHEN** a listener asks for a position far from what is arriving
-- **THEN** the download goes on from that position and the skipped part is completed afterwards
+- **WHEN** the CDN fetched the file but does not answer from its own copy
+- **THEN** plays keep streaming from the first path
 
 ### Requirement: Outbound media fetches enforce timeouts and SSRF protection
 

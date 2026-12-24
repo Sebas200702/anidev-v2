@@ -11,13 +11,15 @@ import { VIDEO_MEDIA_TYPE } from '@media/constants'
 import { isMediaPlaceholderUrl } from '@shared/utils/media-placeholder'
 import { isAllowedRawMime } from './allowed-mime'
 import { fetchMediaStream } from '@media/services/media-fetch'
-import { openMusicRange } from '@media/services/music-store'
 import { resolveMedia } from '@media/services/resolve-media'
 import { mediaCache } from '@media/cache/media-cache'
 import type { MediaAsset, SemanticMediaPath } from '@media/types/media-types'
 import type { RawMediaStream } from '@media/types/fetch-raw-media-service-types'
 
 export type { RawMediaStream }
+
+/** Largest file handed whole to the CDN: a full-length video fits. */
+const MAX_WHOLE_BYTES = 256 * 1024 * 1024
 
 /** Any placeholder (default or `/placeholders/{kind}.svg`) means no raw media. */
 const isPlaceholderSrc = (src: string): boolean =>
@@ -28,8 +30,8 @@ const isPlaceholderSrc = (src: string): boolean =>
  *
  * @remarks Pipeline: resolve asset (via cached `src` meta or repositories) →
  * MIME allowlist → zero-buffer upstream stream. The resolved `src` URL stays
- * cached in {@link mediaCache} metadata. Music files go through the disk
- * ({@link openMusicRange}); nothing else is written to it. An optional client `Range` header is forwarded upstream and a `206`
+ * cached in {@link mediaCache} metadata; response bytes are never written to
+ * disk. An optional client `Range` header is forwarded upstream and a `206`
  * partial response is propagated with its `Content-Range`. A video request
  * without `Range` is served as `bytes=0-` (first chunk, `206`).
  * @param params - Parsed media path segments, or `null` when invalid
@@ -49,6 +51,8 @@ export const fetchRawMedia = async (
     version?: string
     resolution?: string
     range?: string
+    /** The whole file in one answer, for the CDN to keep. */
+    isWhole?: boolean
     /** Client abort: stops queued, backing-off and in-flight upstream work. */
     signal?: AbortSignal
   }
@@ -88,16 +92,15 @@ export const fetchRawMedia = async (
   // A video is far over the raw byte budget: without a Range some hosts
   // answer their whole body (200) or refuse. Ask for the first chunk instead,
   // so the client gets a playable 206 it can continue from.
-  const range =
-    overrides?.range ??
-    (String(params.mediaType) === VIDEO_MEDIA_TYPE ? 'bytes=0-' : undefined)
-  const stored =
-    String(params.entityType) === 'music'
-      ? await openMusicRange(media.src, range)
-      : undefined
-  const fetched =
-    stored ??
-    (await fetchMediaStream(media.src, { range, signal: overrides?.signal }))
+  const isWhole = overrides?.isWhole ?? false
+  const firstChunk =
+    String(params.mediaType) === VIDEO_MEDIA_TYPE ? 'bytes=0-' : undefined
+  const range = isWhole ? undefined : (overrides?.range ?? firstChunk)
+  const fetched = await fetchMediaStream(media.src, {
+    range,
+    ...(isWhole ? { maxBytes: MAX_WHOLE_BYTES } : {}),
+    signal: overrides?.signal,
+  })
 
   const allowedRawMime = isAllowedRawMime(fetched.mimeType)
   if (!allowedRawMime) {

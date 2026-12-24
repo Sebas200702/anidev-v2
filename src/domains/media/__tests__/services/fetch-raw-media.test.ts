@@ -19,25 +19,19 @@ vi.mock('@media/config', () => ({
   },
 }))
 
-const {
-  getRawMeta,
-  setRawMeta,
-  resolveMedia,
-  fetchMediaStream,
-  openMusicRange,
-} = vi.hoisted(() => ({
-  getRawMeta: vi.fn(),
-  setRawMeta: vi.fn(),
-  resolveMedia: vi.fn(),
-  fetchMediaStream: vi.fn(),
-  openMusicRange: vi.fn(),
-}))
+const { getRawMeta, setRawMeta, resolveMedia, fetchMediaStream } = vi.hoisted(
+  () => ({
+    getRawMeta: vi.fn(),
+    setRawMeta: vi.fn(),
+    resolveMedia: vi.fn(),
+    fetchMediaStream: vi.fn(),
+  })
+)
 vi.mock('@media/cache/media-cache', () => ({
   mediaCache: { getRawMeta, setRawMeta },
 }))
 vi.mock('@media/services/resolve-media', () => ({ resolveMedia }))
 vi.mock('@media/services/media-fetch', () => ({ fetchMediaStream }))
-vi.mock('@media/services/music-store', () => ({ openMusicRange }))
 
 import type { SemanticMediaPath } from '@media/types/media-asset-types'
 import { fetchRawMedia } from '@media/services/fetch-raw-media'
@@ -139,20 +133,6 @@ describe('fetchRawMedia', () => {
     expect(fetchMediaStream).toHaveBeenCalledWith('https://cdn/clip.webm', {
       range: 'bytes=100-199',
     })
-  })
-
-  it('serves a music video from the store when it can', async () => {
-    getRawMeta.mockResolvedValue({ src: 'https://cdn/clip.webm' })
-    const stored = streamResult('video/webm', 206)
-    openMusicRange.mockResolvedValueOnce(stored)
-
-    const result = await fetchRawMedia({
-      ...path,
-      mediaType: 'video' as MediaType,
-    })
-
-    expect(result.stream).toBe(stored.stream)
-    expect(fetchMediaStream).not.toHaveBeenCalled()
   })
 
   it('leaves a rangeless audio request untouched', async () => {

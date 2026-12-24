@@ -135,13 +135,15 @@ empty named volume is seeded with the image directory's ownership, which keeps
 it writable by the non-root user. Set `MEDIA_CACHE_DIR` / `MEDIA_CACHE_BUDGET_MB`
 (MiB, default 512) in the app environment to override the path or the budget.
 
-Music audio and video files are kept in the same volume, under `music/`, with
-their own budget (`MEDIA_MUSIC_BUDGET_MB`, MiB, default 2048):
-`@media/services/music-store` asks the host once per file (it answers `503` to
-more than one request every few seconds), serves every listener from the file
-while it fills, and evicts the least recently played. Browsers get `no-store`
-for music. A two-byte range (`warmMusicFile`) makes the server get a file ready:
-the next song once the current one is 10 s ahead, and the video when the pointer
+Music audio and video are never kept on the server: only Cloudflare keeps them
+(`@media/services/music-edge`). `/media/music/:id/(audio|video)` answers ranges
+and is never cached; `…/full` answers the whole file with
+`Cloudflare-CDN-Cache-Control`. The first play streams from the first path while
+the server has Cloudflare fetch `/full`; later plays get a `302` to it.
+Cloudflare drops `Range` on cacheable paths, so it needs a last Cache Rule
+"Bypass cache" for `/media/music/*` paths ending in `/audio` or `/video`.
+A request with `x-music-warm` only gets the file ready (`warmMusicFile`): the
+next song once the current one is 10 s ahead, and the video when the pointer
 reaches its button.
 
 ## Commands

@@ -6,7 +6,7 @@
 import type { RawMediaStream } from '@media/types'
 
 const A_DAY = 'public, max-age=86400'
-/** Music stays on the server's disk, never on the viewer's. */
+/** Music never takes room on the viewer's disk. */
 const NOT_KEPT = 'private, no-store'
 
 const cacheControl = (isKept: boolean) => (isKept ? A_DAY : NOT_KEPT)
@@ -43,6 +43,16 @@ export const toRawMediaResponse = (
         : {}),
     },
   })
+
+/** Whole file the CDN keeps for a month and the viewer's browser does not. */
+export const toEdgeMediaResponse = (rawMedia: RawMediaStream): Response => {
+  const response = toRawMediaResponse(rawMedia, false)
+  response.headers.set(
+    'Cloudflare-CDN-Cache-Control',
+    'public, max-age=2592000'
+  )
+  return response
+}
 
 const TOTAL_SIZE = /\/(\d+)$/
 

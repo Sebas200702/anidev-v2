@@ -33,6 +33,9 @@ const loggerMock = vi.hoisted(() => ({
 }))
 vi.mock('@utils/logger-util', () => ({ logger: loggerMock }))
 
+const edge = vi.hoisted(() => ({ isWarm: vi.fn(), startWarm: vi.fn() }))
+vi.mock('@streaming/services/edge-warm', () => ({ edgeWarmService: edge }))
+
 // The miss budget runs before the handler: keep it under the limit, offline.
 vi.mock('@lib/cache/client', () => ({
   redis: { eval: vi.fn().mockResolvedValue([1, 60]) },
@@ -303,5 +306,79 @@ describe('GET /media/[...path]', () => {
 
     expect(response.status).toBe(503)
     expect(response.headers.get('retry-after')).toBe('30')
+  })
+})
+
+describe('GET /media/music/:id/video, kept by the CDN only', () => {
+  const VIDEO = 'music/7/video'
+  const parsed = { entityType: 'music', entityId: 7, mediaType: 'video' }
+  const viaEdge = (extra: object = {}) => ({ 'cf-ray': 'x', ...extra })
+
+  beforeEach(() => {
+    vi.clearAllMocks()
+    mediaServiceMock.parsePath.mockReturnValue(parsed)
+    mediaServiceMock.fetchRawMedia.mockImplementation(async (_path, options) =>
+      streamResult('video/webm', options.isWhole ? 200 : 206)
+    )
+  })
+
+  it('streams the first play and has the CDN fetch the whole file', async () => {
+    edge.isWarm.mockResolvedValue(false)
+    const response = await GET(createContext(VIDEO, viaEdge()))
+    expect(response.status).toBe(206)
+    expect(response.headers.get('cache-control')).toBe('private, no-store')
+    expect(edge.startWarm).toHaveBeenCalledWith(
+      expect.objectContaining({
+        path: '/media/music/7/video/full',
+        mustBeCached: true,
+      })
+    )
+  })
+
+  it('sends later plays to the copy of the CDN', async () => {
+    edge.isWarm.mockResolvedValue(true)
+    const response = await GET(createContext(VIDEO, viaEdge()))
+    expect(response.status).toBe(302)
+    expect(response.headers.get('location')).toBe('/media/music/7/video/full')
+    expect(response.headers.get('cache-control')).toBe('private, no-store')
+    expect(mediaServiceMock.fetchRawMedia).not.toHaveBeenCalled()
+  })
+
+  it('does not move a play that already started', async () => {
+    edge.isWarm.mockResolvedValue(true)
+    const range = viaEdge({ range: 'bytes=500-' })
+    const response = await GET(createContext(VIDEO, range))
+    expect(response.status).toBe(206)
+  })
+
+  it('only gets the file ready when that is all that was asked', async () => {
+    edge.isWarm.mockResolvedValue(false)
+    const response = await GET(
+      createContext(VIDEO, viaEdge({ 'x-music-warm': '1' }))
+    )
+    expect(response.status).toBe(204)
+    expect(edge.startWarm).toHaveBeenCalledTimes(1)
+    expect(mediaServiceMock.fetchRawMedia).not.toHaveBeenCalled()
+  })
+
+  it('fills nothing without a CDN in front', async () => {
+    await GET(createContext(VIDEO))
+    expect(edge.startWarm).not.toHaveBeenCalled()
+  })
+
+  it('answers the copy whole: the CDN keeps it, the browser does not', async () => {
+    const response = await GET(
+      createContext(`${VIDEO}/full`, viaEdge({ range: 'bytes=5-9' }))
+    )
+    expect(mediaServiceMock.parsePath).toHaveBeenCalledWith(VIDEO)
+    expect(mediaServiceMock.fetchRawMedia).toHaveBeenCalledWith(
+      parsed,
+      expect.objectContaining({ isWhole: true })
+    )
+    expect(response.status).toBe(200)
+    expect(response.headers.get('cache-control')).toBe('private, no-store')
+    expect(response.headers.get('cloudflare-cdn-cache-control')).toContain(
+      'max-age=2592000'
+    )
   })
 })

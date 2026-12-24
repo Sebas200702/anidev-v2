@@ -17,7 +17,11 @@ import {
   isEdgeWarm,
   markEdgeWarm,
 } from '@streaming/cache/edge-warm'
-import { EDGE_WARM_MAX_CONCURRENT, EDGE_WARM_TIMEOUT_MS } from './constants'
+import {
+  EDGE_CHECK_TIMEOUT_MS,
+  EDGE_WARM_MAX_CONCURRENT,
+  EDGE_WARM_TIMEOUT_MS,
+} from './constants'
 import type { EdgeWarmRequest } from './types'
 
 let activeWarms = 0
@@ -41,6 +45,16 @@ const isCompleteBody = (response: Response, bytes: number): boolean => {
   return declared === null || Number(declared) === bytes
 }
 
+/** Whether the CDN answers `url` from its own copy. */
+const isAtEdge = async (url: URL): Promise<boolean> => {
+  const response = await fetch(url, {
+    headers: { Range: 'bytes=0-0' },
+    signal: AbortSignal.timeout(EDGE_CHECK_TIMEOUT_MS),
+  })
+  await response.body?.cancel().catch(() => {})
+  return response.headers.get('cf-cache-status') === 'HIT'
+}
+
 /** Seconds the flag may live: until the URL expires, never past the edge TTL. */
 const flagTtlSeconds = (expiry: string): number =>
   Math.min(
@@ -52,7 +66,8 @@ const warmOnce = async (request: EdgeWarmRequest): Promise<void> => {
   const { sourceId, expiry, path } = request
   const ttl = flagTtlSeconds(expiry)
   if (ttl <= 0) return
-  const response = await fetch(new URL(path, env.APP_BASE_URL), {
+  const url = new URL(path, env.APP_BASE_URL)
+  const response = await fetch(url, {
     headers: { Accept: '*/*', 'Accept-Encoding': 'identity' },
     signal: AbortSignal.timeout(EDGE_WARM_TIMEOUT_MS),
   })
@@ -62,6 +77,10 @@ const warmOnce = async (request: EdgeWarmRequest): Promise<void> => {
       { sourceId, status: response.status, bytes },
       'Edge warm incomplete; not marked'
     )
+    return
+  }
+  if (request.mustBeCached && !(await isAtEdge(url))) {
+    logger.warn({ sourceId }, 'Edge did not keep the file; not marked')
     return
   }
   await markEdgeWarm(sourceId, expiry, ttl)
