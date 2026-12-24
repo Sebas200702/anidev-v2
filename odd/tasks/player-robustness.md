@@ -15,6 +15,7 @@ Findings first, then the fixes.
 - S7. "la musica no tiene cache de servidor mejor, no me gusta el gastarle tnto espacio a el usuario"
 - S8. "mide tambie la velocidad de la api de anime thems y como responde a los video y trata en serio de optimizarlo para que canguen mas rapido"
 - S9. "pa que ese volumen te dig qe solo quiero usar cloufare no un servicio de cache propio"
+- S10. "estos botones de anterior y siguiente no siguen la info de la fila, muestra otras canciones o episodios que no son los de la lista"
 
 ## Findings
 
@@ -55,6 +56,7 @@ Findings first, then the fixes.
 - T5 (S3, F6): account notice removed.
 - T6 (S4, F20-F22, F24): music video, dead bodies, what the menu says.
 - T8 (S6, F21): a slow video is waited for, never swapped for its audio; music files are downloaded once and served from disk.
+- T12 (S10): the cards under the player, the episode bar and its shortcuts follow the queue (`utils/queue-neighbours`); the next card announces what will play.
 - T11 (S9): the disk store is removed; Cloudflare alone keeps music (`/full`), as it does for mp4 episodes.
 - T9 (S7): browsers do not store music.
 - T10 (S8): the end of a file comes with its beginning; the next song and the video get ready ahead; unheard downloads wait.
@@ -94,6 +96,7 @@ Findings first, then the fixes.
 
 ## Log
 
+- L11 (2026-12-24) user: S10. The cards came from the catalog (songs of the same anime). Decision: Previous is the last item played, as in the queue column; an episode or chapter with nothing queued on a side goes on with its series; a song with nothing around it keeps the songs of its anime.
 - L10 (2026-12-24) user: S9. Evidence in production: a request for bytes 30000000-30000099 of a video got bytes 0-8388607 (`cf-cache-status: BYPASS`): Cloudflare drops `Range` on the cached `/media/*` rule, so jumps and the index at the end came wrong. Needs the bypass rule described in AGENTS.md. Timings of L8/L9 taken from the disk store no longer apply.
 - L9 (2026-12-24) evidence: AnimeThemes REST answered 503 to 3 of 3; GraphQL 200 in 0.5-1.1 s to curl and 403 to a script (not worked around). Video host: first byte 0.9-1.3 s, 1.5-4.3 Mbit/s on this line. The WebM index is at the end of the file, so one start took 3 upstream requests in a row plus the pace wait (8.2-9 s to the first frame); now 2 at once. Next with video: 3.2 s when only the audio was got ready, 0.19 s with the video. The line was shared with other playback, so first-start times vary.
 - L8 (2026-12-24) evidence, first 8 MiB of 5 videos: production gives 13-20 Mbit/s after 1.5-2.8 s of wait per request; this development line gives 1.7 Mbit/s with one connection or with three (an earlier 8.6 with three was not repeatable). The host answers 503 to all but one request every 4-5 s after a few. From disk: starts at once, jumps in 0.2 s, no stops. First play on the slow line still stops: 35 s in 74.

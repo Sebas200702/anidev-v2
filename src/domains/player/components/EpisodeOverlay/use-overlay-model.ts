@@ -28,6 +28,7 @@ import {
 } from '@player/stores/use-player-store'
 import { buildSections, chapterLabel } from '@player/utils/episode-bar'
 import { formatClock } from '@player/utils/format-time'
+import { getQueueNeighbours } from '@player/utils/queue-neighbours'
 import {
   decideAutoSkip,
   getSkipMode,
@@ -35,6 +36,7 @@ import {
 } from '@player/utils/skip-policy'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { EpisodeOverlayViewProps } from './EpisodeOverlayView'
+import { getNextCardContent } from './next-card-content'
 import { useNextCard } from './use-next-card'
 import { useEpisodeQueueEnd } from './use-queue-end'
 import { useResumePrompt } from './use-resume-prompt'
@@ -52,6 +54,7 @@ export const useOverlayModel = (links: EpisodeDockLinks): OverlayModel => {
   const position = usePlaybackPosition()
   const duration = usePlaybackDuration()
   const session = useEpisodeSession((state) => state)
+  const queued = usePlayerStore((state) => getQueueNeighbours(state.queue).next)
   const [isSkipVisible, setIsSkipVisible] = useState(false)
   const skip = useMemo(() => createSkipVisibility(setIsSkipVisible), [])
   useEffect(() => skip.dispose, [skip])
@@ -123,9 +126,7 @@ export const useOverlayModel = (links: EpisodeDockLinks): OverlayModel => {
           : undefined,
       nextCard: hasNextCard
         ? {
-            number: links.nextNumber ?? 0,
-            title: links.nextTitle ?? '',
-            imageUrl: links.nextImageUrl,
+            ...getNextCardContent(links, queued),
             seconds: next.seconds,
             remaining: next.remaining,
             isAuto: isAutoNext,
