@@ -8,7 +8,7 @@
 import type { MusicChanges } from './changes-types'
 import type { MusicElements } from './elements'
 import type { AudioGraph } from './graph'
-import type { LoudnessTracker } from './loudness-tracker'
+import type { LoudnessTracker } from '@player/engines/audio-chain/loudness-tracker'
 
 /** Parts of the engine the commands act on. */
 export interface PlaybackDeps {

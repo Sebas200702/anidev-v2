@@ -49,15 +49,6 @@ export const backOnceItPaints = (video: HTMLVideoElement) => {
   video.addEventListener('emptied', () => video.classList.remove('bg-surface'))
 }
 
-/** `localStorage`, or `undefined` when the browser blocks it. */
-export const getStorage = () => {
-  try {
-    return globalThis.localStorage
-  } catch {
-    return undefined
-  }
-}
-
 /** Proxy URL of an item in `mode` (its own mode by default). */
 export const getItemUrl = ({ payload }: MusicItem, mode = payload.mode) =>
   buildMusicSourceUrl({ ...payload, mode })

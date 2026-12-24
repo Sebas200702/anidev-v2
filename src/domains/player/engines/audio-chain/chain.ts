@@ -3,16 +3,16 @@
  *
  * @module domains/player/engines/audio-chain/chain
  * @remarks
- * Per element: source, its volume. Per kind: a gain (music, anime, trailer);
- * the anime one goes through the leveler of the volume normalizer. Then the
- * general gain, preamp, the ten bands, the dialogue boost, mono, balance,
+ * Per element: source, its normalisation gain, its volume. Per kind: a gain
+ * (music, anime, trailer). Then the general gain, preamp, the ten bands, the dialogue boost, mono, balance,
  * night mode and a limiter so a boost never clips. Preferences move the
  * parameters of these nodes; nothing is rebuilt, since an element can only
  * be wrapped once.
  */
 import { DEFAULT_PREFS } from '@player/constants'
-import type { AudioKind } from '@player/types'
+import { getLevelStorage, type NormalizedKind } from '@player/utils/loudness'
 import { type Nodes, KINDS, buildNodes, setNodes } from './nodes'
+import { createElementRoute } from './element-route'
 import { isRoutable, resumeContext } from './route'
 import type { AudioChain, ContextFactory, ElementRoute } from './types'
 
@@ -41,22 +41,19 @@ export const createAudioChain = (
   }
   const ready = () => (context && nodes ? { context, nodes } : build())
 
-  const wrap = async (element: HTMLMediaElement, kind: AudioKind) => {
+  const wrap = async (element: HTMLMediaElement, kind: NormalizedKind) => {
     try {
       if (!isRoutable(element)) return undefined
       const { context: ctx, nodes: graph } = ready()
       if (!(await resumeContext(ctx))) return undefined
-      const source = ctx.createMediaElementSource(element)
-      const volume = ctx.createGain()
-      volume.gain.value = element.volume
-      source.connect(volume)
-      volume.connect(graph.kinds[kind])
-      element.volume = 1
-      return {
-        setVolume(value: number) {
-          volume.gain.value = value
-        },
-      }
+      return createElementRoute({
+        context: ctx,
+        element,
+        kind,
+        output: graph.kinds[kind],
+        isNormalized: () => current.normalize,
+        storage: getLevelStorage(),
+      })
     } catch {
       // No Web Audio, or the element already belongs to another context.
       return undefined

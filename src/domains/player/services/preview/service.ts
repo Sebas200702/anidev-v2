@@ -100,8 +100,10 @@ export const createPreviewSlot = (deps: PreviewDeps = {}): PreviewSlot => {
     // No await before `play()`: it must run inside the click's activation.
     const playing = element.play()
     // Through the shared chain once playing, so the preview follows the
-    // viewer's volume and equalizer; a source it cannot read plays as it is.
-    void (deps.chain ?? sharedAudioChain).route(element, 'music')
+    // viewer's volume, normalizer and equalizer; a source it cannot read plays as it is.
+    void (deps.chain ?? sharedAudioChain)
+      .route(element, 'music')
+      .then((route) => route?.normalize(musicId))
     return playing.then(
       () => {
         if (mine.signal.aborted) return

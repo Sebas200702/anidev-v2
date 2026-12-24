@@ -57,6 +57,9 @@ const createParam = () => ({
 export class FakeContext {
   state = 'suspended'
   destination = {}
+  sampleRate = 48_000
+  /** What every analyser reads: a constant has no loudness, a tone does. */
+  signal = (_index: number) => 0
   currentTime = 0
   sources: unknown[] = []
   /** Every gain node, in creation order: master, normaliser, channels. */
@@ -88,7 +91,7 @@ export class FakeContext {
   })
   /** Biquad filters of the chain, in creation order. */
   filters: Record<string, unknown>[] = []
-  /** Compressors of the chain: leveler, night, limiter. */
+  /** Compressors of the chain: night, limiter. */
   compressors: Record<string, unknown>[] = []
   panners: { pan: ReturnType<typeof createParam>; connect: () => void }[] = []
   createBiquadFilter = vi.fn(() => {
@@ -122,16 +125,25 @@ export class FakeContext {
   createAnalyser = vi.fn(() => ({
     fftSize: 0,
     connect: vi.fn(),
-    getFloatTimeDomainData: vi.fn((block: Float32Array) => block.fill(0.1)),
+    getFloatTimeDomainData: (block: Float32Array) => {
+      for (let index = 0; index < block.length; index += 1)
+        block[index] = this.signal(index)
+    },
   }))
+  createChannelSplitter = vi.fn(() => ({ connect: vi.fn() }))
 
   /** The master gain (first node the graph creates after the chain's). */
   get gain() {
     return this.gains[CHAIN_GAIN_COUNT].gain
   }
 
-  /** Channel gain of the n-th connected element. */
+  /** The music engine's normalisation gain. */
+  get normalizer() {
+    return this.gains[CHAIN_GAIN_COUNT + 1].gain
+  }
+
+  /** Channel gain of the n-th connected element (each also has a tap). */
   channel(index: number) {
-    return this.gains[CHAIN_GAIN_COUNT + 2 + index].gain
+    return this.gains[CHAIN_GAIN_COUNT + 2 + index * 2].gain
   }
 }

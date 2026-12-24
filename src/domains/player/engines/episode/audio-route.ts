@@ -16,6 +16,8 @@ import type {
 export interface VideoAudio {
   /** Sends the video through the chain; safe to call on every play. */
   connect(): Promise<void>
+  /** Names the anime that plays, for the volume normalizer. */
+  setAnime(malId: number): void
   setVolume(volume: number): void
 }
 
@@ -24,9 +26,16 @@ export const createVideoAudio = (
   chain: AudioChain
 ): VideoAudio => {
   let route: ElementRoute | undefined
+  let anime: number | undefined
   return {
     async connect() {
-      route ??= await chain.route(video, 'anime')
+      if (route) return
+      route = await chain.route(video, 'anime')
+      if (anime !== undefined) route?.normalize(anime)
+    },
+    setAnime(malId) {
+      anime = malId
+      route?.normalize(malId)
     },
     setVolume(volume) {
       if (route) route.setVolume(volume)
