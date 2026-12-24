@@ -86,6 +86,7 @@ Findings first, then the fixes.
 
 ## Log
 
+- L6 (2026-12-24) decision to confirm, on F7: with nothing focused on a player page, the shortcuts now reach the player (Space no longer scrolls there). The E2E spec that asked for the opposite was changed; focus on any other control still keeps its keys.
 - L5 (2026-12-24) evidence: the test Chromium (159) closed its tab four times with 0xC0000005, an internal fault of the browser and not lack of memory, in sessions of about a minute with the manga mini player on the search page. Same steps in 40 s, and the page left alone for 80 s, never did. No other browser was at hand to compare.
 - L4 (2026-12-24) evidence: the music videos are 1080p (3-5 Mbit/s) and their host gives 1.2-3.2 Mbit/s here, so they cannot play without stops on this connection; the player now goes on with the audio. Pausing while switching to video stays, as decided on 2026-12-20.
 - L3 (2026-12-24) user: S4 and S5.

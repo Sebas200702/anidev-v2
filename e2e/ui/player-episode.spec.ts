@@ -105,7 +105,7 @@ test.describe('episode in the persistent shell', () => {
     await expect(page.locator(VIDEO)).toHaveCount(1)
   })
 
-  test('keyboard shortcuts work inside the player only', async ({ page }) => {
+  test('keyboard shortcuts work in the player or with nothing focused', async ({ page }) => {
     await page.goto(episodeUrl(1))
     await dockPlay(page).click()
     await expect.poll(() => isPlaying(page)).toBe(true)
@@ -124,11 +124,17 @@ test.describe('episode in the persistent shell', () => {
     await expect.poll(() => isPlaying(page)).toBe(true)
     expect(await page.evaluate(() => window.scrollY)).toBe(scrollBefore)
 
-    // Outside the player the key is not ours: nothing toggles.
-    await page.evaluate(() => {
-      ;(document.activeElement as HTMLElement | null)?.blur()
-      document.body.focus()
-    })
+    // Nothing focused on the player's page: the keys are still the player's.
+    await page.evaluate(() =>
+      (document.activeElement as HTMLElement | null)?.blur()
+    )
+    await page.keyboard.press('Space')
+    await expect.poll(() => isPlaying(page)).toBe(false)
+    await page.keyboard.press('Space')
+    await expect.poll(() => isPlaying(page)).toBe(true)
+
+    // Focus on another control of the page: nothing toggles.
+    await page.locator('header a').first().focus()
     await page.keyboard.press('Space')
     // Let the key event and two frames settle before asserting nothing moved.
     await page.evaluate(
