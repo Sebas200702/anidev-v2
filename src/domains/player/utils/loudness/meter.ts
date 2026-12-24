@@ -50,7 +50,7 @@ export const createLoudnessMeter = (start: Level): LoudnessMeter => {
   return {
     add(power) {
       const lufs = powerToLufs(power)
-      if (!(lufs > ABSOLUTE_GATE_LUFS)) return
+      if (lufs <= ABSOLUTE_GATE_LUFS) return
       const step = Math.floor((lufs - ABSOLUTE_GATE_LUFS) * STEPS_PER_LU)
       const index = Math.min(step, HISTOGRAM_SIZE - 1)
       histogram[index] = (histogram[index] ?? 0) + 1
