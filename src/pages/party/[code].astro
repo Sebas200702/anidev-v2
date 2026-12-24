@@ -43,7 +43,6 @@ Astro.response.headers.set('Cache-Control', PRIVATE_HTML_CACHE_CONTROL)
   imageUrl={config.baseImage}
   url={`/party/${code}`}
   noIndex
-  hasGuestNotice={false}
   isBare={!isInside}
 >
   {isInside ? <PartyRoom room={room} /> : <RoomDoor room={room} state={state} isGuest={!isRealUser(Astro.locals.user)} />}

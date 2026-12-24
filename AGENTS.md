@@ -280,7 +280,7 @@ src/lib/        → infrastructure: auth, db, cache, monitoring
 src/domains/    → business slices: anime/ auth/ manga/ media/ music/ party/ people/ player/ producer/ search/ seo/ settings/ streaming/ user/
 src/pages/      → Astro pages + API routes (file-based routing)
 src/middleware/  → session middleware (auth-middleware.ts, registered in astro.config.mjs)
-src/layouts/    → app shell: base-layout + shell components (header, anonymous-notice) that compose domains
+src/layouts/    → app shell: base-layout + shell components (header) that compose domains
 src/shared/     → cross-cutting: http/ errors/ schemas/ components/ utils/ — never imports src/domains or src/layouts
 ```
 

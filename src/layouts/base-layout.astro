@@ -13,7 +13,6 @@
 import '@styles/global.css'
 import { Font } from 'astro:assets'
 import { ClientRouter } from 'astro:transitions'
-import { AnonymousNotice } from '@layouts/components/anonymous-notice'
 import { IconSprite } from '@components/icon'
 import { BottomNav } from '@components/bottom-nav'
 import { Footer } from '@components/index'
@@ -30,12 +29,10 @@ import { type JsonLdGraph, serializeJsonLd } from '@seo/utils/json-ld'
 interface Props extends DocumentHeadProps {
   /** Full-screen pages (sign-in): no header, tab bar, footer or media shell. */
   isBare?: boolean
-  /** Pages that work the same for a guest leave the reminder out. */
-  hasGuestNotice?: boolean
   /** schema.org graph, emitted as one `application/ld+json` script. */
   jsonLd?: JsonLdGraph
 }
-const { isBare = false, hasGuestNotice = true, jsonLd, ...head } = Astro.props
+const { isBare = false, jsonLd, ...head } = Astro.props
 ---
 
 <html lang="en">
@@ -108,7 +105,6 @@ const { isBare = false, hasGuestNotice = true, jsonLd, ...head } = Astro.props
         id="layout-player-container"
         class="relative flex max-w-dvw flex-col transition-opacity duration-200 [grid-area:main] in-data-navigating:opacity-50 in-data-navigating:delay-100 motion-reduce:transition-none"
       >
-        {!isBare && hasGuestNotice && <AnonymousNotice class="mx-4 mt-4 sm:mx-6 md:mx-10 lg:mx-16" />}
         <slot />
       </main>
       {!isBare && <Footer />}
