@@ -38,6 +38,8 @@ export const loadEpisode = async (
   ctx.titleServer = undefined
   ctx.option = undefined
   ctx.playing = undefined
+  ctx.durations = undefined
+  ctx.isApart = false
   ctx.isLoading = true
   try {
     await openPlayback(ctx, item, startAt ?? 0, deps)

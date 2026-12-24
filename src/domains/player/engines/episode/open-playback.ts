@@ -11,6 +11,8 @@ import { finishOpen } from './finish-open'
 import { handleLateLanguage } from './late-language'
 import { getPlaybackUrl, pollPlayback } from './playback'
 import { createProgressRecorder, loadSavedProgress } from './progress'
+import { openForRoom } from './room-align'
+import { loadDurations, roomVersionOf } from './room-version'
 import { isInRoom } from '@player/services/room-state'
 import { resolveResume } from './resume'
 import { chooseOption, publishSelection } from './selection'
@@ -90,6 +92,9 @@ export const openPlayback = async (
       ? Promise.resolve(undefined)
       : loadSavedProgress(malId, number, deps.fetchImpl, signal)
   await waitForSources(ctx, item, deps)
+  const measured = loadDurations(ctx, () => ctx.alignToRoom?.(), deps.fetchImpl)
+  // The room already has a version: know what matches it before choosing.
+  if (roomVersionOf(ctx)) await measured
   const progress = await saved
   signal.throwIfAborted()
   const plan = resolveResume(
@@ -100,7 +105,7 @@ export const openPlayback = async (
   const from = startAt > 0 ? startAt : plan.startAt
   chooseOption(ctx)
   ctx.failover.reset()
-  await ctx.failover.open(from)
+  await openForRoom(ctx, from)
   signal.throwIfAborted()
   ctx.isHeldForChoice = startAt === 0 && plan.prompt === 'ask'
   patchSession({
@@ -120,6 +125,7 @@ export const openPlayback = async (
   if (rate && !isInRoom())
     Object.assign(ctx.video, { playbackRate: rate, defaultPlaybackRate: rate })
   ctx.isTitleOpen = true
+  ctx.alignToRoom?.()
   // Polls that landed while opening are judged now; "Ask me" waits for them.
   handleLateLanguage(ctx, signal)
   if (!ctx.isPlaybackPending) ctx.askLanguage?.()

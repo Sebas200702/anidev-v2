@@ -26,11 +26,27 @@ export interface ServerEntry {
   name: string
   /** Its subtitles are burned into the video (hardsub). */
   isBuiltIn?: boolean
+  /** It is another cut than the one the room watches. */
+  isOff?: boolean
+}
+
+/** The version of the episode this device plays. */
+export interface EpisodeCut {
+  /** Queue entry it belongs to. */
+  uid: string
+  /** Language option, e.g. `sub:en`. */
+  key: string
+  seconds: number
+  /** Nothing here has the cut the room watches. */
+  isApart: boolean
 }
 
 /** State of the episode being played. */
 export interface EpisodeSession {
   languages: PlaybackLanguageOption[]
+  /** Languages that only come in another cut than the room's. */
+  offKeys: string[]
+  cut: EpisodeCut | null
   selectedKey: string | null
   servers: ServerEntry[]
   activeServerId: string | null
@@ -61,6 +77,8 @@ export interface EpisodeSession {
 /** Empty session, used before the first load and between episodes. */
 const createEmptySession = (): EpisodeSession => ({
   languages: [],
+  offKeys: [],
+  cut: null,
   selectedKey: null,
   servers: [],
   activeServerId: null,

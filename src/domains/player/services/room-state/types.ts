@@ -9,6 +9,7 @@
 import type { PlaybackControls } from '@player/services/coordinator'
 import type { QueueTransport } from '@player/services/transport'
 import type { ComponentType } from 'react'
+import type { RoomVersion } from './version'
 
 /** Shared actions a person may be locked out of. */
 export type RoomAction = 'play' | 'skip' | 'seek' | 'rate'
@@ -60,4 +61,6 @@ export interface RoomSessionState {
   waiting: number
   /** What is on has not started: people's devices are still loading it. */
   isWaiting: boolean
+  /** The cut of the episode everybody has to match, once it is known. */
+  version: RoomVersion | null
 }

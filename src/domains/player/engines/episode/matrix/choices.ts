@@ -11,7 +11,7 @@
  * keeping the subtitle language when it can.
  */
 import { languageKey } from '@player/engines/episode/languages'
-import { REASON_DUB_NO_SUBTITLES } from './constants'
+import { REASON_DUB_NO_SUBTITLES, REASON_OTHER_CUT } from './constants'
 import { ofKind } from './of-kind'
 import { pickMode } from './pick-mode'
 import type { MatrixEntry, MatrixInput } from './types'
@@ -30,22 +30,30 @@ export const buildLanguageChoices = (input: MatrixInput): LanguageChoices => {
     (option) => languageKey(option) === selectedKey
   )
   const isDub = selected?.kind === 'dub'
-  const originalKey =
-    pickMode(languages, selectedKey, 'sub') ??
-    pickMode(languages, selectedKey, 'hardsub')
+  const isOff = (option: (typeof languages)[number]) =>
+    input.offKeys?.includes(languageKey(option)) ?? false
+  const canPick = (option: (typeof languages)[number]) =>
+    isOff(option)
+      ? { isEnabled: false, reason: REASON_OTHER_CUT }
+      : { isEnabled: true }
+  const original = (from: typeof languages) =>
+    pickMode(from, selectedKey, 'sub') ?? pickMode(from, selectedKey, 'hardsub')
+  const originalKey = original(languages.filter((option) => !isOff(option)))
   const audios: MatrixEntry[] = [
     {
       id: 'original',
       label: originalLabel,
       isChecked: !isDub,
       isEnabled: originalKey !== undefined,
+      reason:
+        !originalKey && original(languages) ? REASON_OTHER_CUT : undefined,
       key: isDub ? originalKey : undefined,
     },
     ...ofKind(languages, 'dub').map((option) => ({
       id: languageKey(option),
       label: option.label,
       isChecked: languageKey(option) === selectedKey,
-      isEnabled: true,
+      ...canPick(option),
       key: languageKey(option),
     })),
   ]
@@ -64,7 +72,9 @@ export const buildLanguageChoices = (input: MatrixInput): LanguageChoices => {
       ],
     }
   const soft = ofKind(languages, 'sub')
-  const softLanguages = new Set(soft.map(({ language }) => language))
+  const softLanguages = new Set(
+    soft.filter((option) => !isOff(option)).map(({ language }) => language)
+  )
   const builtIn = ofKind(languages, 'hardsub').filter(
     (option) =>
       !softLanguages.has(option.language) || languageKey(option) === selectedKey
@@ -73,7 +83,7 @@ export const buildLanguageChoices = (input: MatrixInput): LanguageChoices => {
     id: languageKey(option),
     label: `${option.label}${suffix}`,
     isChecked: languageKey(option) === selectedKey && !isSubtitleOff,
-    isEnabled: true,
+    ...canPick(option),
     key: languageKey(option),
   })
   return {

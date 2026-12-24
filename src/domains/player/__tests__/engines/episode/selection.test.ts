@@ -195,10 +195,12 @@ describe('publishSelection', () => {
     )
     expect(m.patchSession).toHaveBeenCalledWith({
       languages: ['l'],
+      offKeys: [],
+      cut: null,
       selectedKey: 'key',
       servers: [
-        { id: 'a', name: 'Alpha', isBuiltIn: true },
-        { id: 'b', name: 'Servidor 2', isBuiltIn: false },
+        { id: 'a', name: 'Alpha', isBuiltIn: true, isOff: false },
+        { id: 'b', name: 'Servidor 2', isBuiltIn: false, isOff: false },
       ],
       activeServerId: 'b',
       subtitles: [
@@ -216,6 +218,8 @@ describe('publishSelection', () => {
     publishSelection(ctx({ data: undefined }))
     expect(m.patchSession).toHaveBeenCalledWith({
       languages: [],
+      offKeys: [],
+      cut: null,
       selectedKey: null,
       servers: [],
       activeServerId: null,

@@ -11,7 +11,6 @@
  * `episodeControls`; the UI reads `episodeSessionStore`.
  */
 import { sharedAudioChain } from '@player/engines/audio-chain/shared-chain'
-import { sourcesExhausted } from '@player/errors'
 import { playerStore } from '@player/stores/use-player-store/store'
 import type {
   EngineEvent,
@@ -26,10 +25,11 @@ import { CAPABILITIES } from './capabilities'
 import type { EpisodeContext } from './context'
 import { createSourceDriver } from './driver'
 import { createRecovery } from './recover'
-import { createFailover, createFailureReporter } from './failover'
+import { createEngineFailover } from './engine-failover'
+import { createFailureReporter } from './failover'
 import { askLanguage } from './language-choice'
 import { createEpisodeControls } from './episode-controls'
-import { candidatesOf } from './selection'
+import { watchRoomVersion } from './room-align'
 import { loadEpisode } from './load-episode'
 import { patchSession, resetSession, setEpisodeControls } from './session'
 import { castTargetOf } from './cast-target'
@@ -62,22 +62,7 @@ export const createEpisodeEngine = (
     createTrack: deps.createTrack,
   }
   let recover: (() => Promise<void>) | undefined
-  ctx.failover = createFailover({
-    getCandidates: () => candidatesOf(ctx),
-    attach: async (source, startAt) => {
-      const result = await ctx.driver.attach(source, {
-        startAt,
-        signal: ctx.controller.signal,
-        onFatal: () => void recover?.(),
-        onLevel: (height) => patchSession({ activeHeight: height || null }),
-      })
-      ctx.heights = result.heights
-      ctx.playing = source
-      ctx.sceneHook?.onSource()
-    },
-    report,
-    onExhausted: () => sourcesExhausted(ctx.item?.uid ?? 'episode'),
-  })
+  ctx.failover = createEngineFailover(ctx, () => void recover?.(), report)
   ctx.sceneHook = createSceneHook(ctx, deps.sceneContribute)
   const cueWatcher = createCueWatcher(video, (cues) => patchSession({ cues }))
   ctx.watchCues = cueWatcher.watch
@@ -86,6 +71,7 @@ export const createEpisodeEngine = (
   ctx.pip = (deps.createPip ?? createEpisodePip)(video, () => ctx.surface)
   const controls = createEpisodeControls(ctx, store, emit)
   recover = createRecovery(ctx, emit, controls.afterReopen)
+  const stopFollowingRoom = watchRoomVersion(ctx, controls.switching)
   const unbind = bindVideoEvents(ctx, emit, store)
   setEpisodeControls(controls.public)
   ctx.selectLanguage = controls.public.selectLanguage
@@ -137,6 +123,7 @@ export const createEpisodeEngine = (
       ctx.pip?.close()
       ctx.surface = undefined
       unbind()
+      stopFollowingRoom()
       cueWatcher.dispose()
       stopDataSaverWatch()
       ctx.driver.destroy()

@@ -44,6 +44,8 @@ export interface LanguageMatrix {
 export interface MatrixInput {
   languages: readonly PlaybackLanguageOption[]
   selectedKey: string | null
+  /** Languages that only come in another cut than the room's. */
+  offKeys?: readonly string[]
   /** The viewer turned the soft subtitle track off. */
   isSubtitleOff: boolean
   /** Label of the original audio, e.g. `Japonés`. */

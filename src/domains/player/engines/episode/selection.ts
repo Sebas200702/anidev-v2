@@ -17,6 +17,7 @@ import {
   serverChoices,
   toPlayerSubtitles,
 } from './languages'
+import { cutOf, fitsRoom, isOptionOn, optionForRoom } from './room-version'
 import { patchSession } from './session'
 import type { EpisodePlaybackSource, EpisodeSubtitle } from './types'
 
@@ -25,7 +26,7 @@ export const candidatesOf = (ctx: EpisodeContext): EpisodePlaybackSource[] => [
   ...preferServer(
     resolveOptionSources(ctx.option, allSources(ctx)),
     ctx.titleServer
-  ),
+  ).filter(({ id }) => fitsRoom(ctx, id)),
 ]
 
 /** Servers offered by hand: the option's, plus its built-in/soft sibling. */
@@ -41,13 +42,15 @@ export const chooseOption = (ctx: EpisodeContext): void => {
   ctx.isSubtitleOff = saved ? pref?.isSubtitleOff : false
   const { preferred, fallback, audio } = readPrefs().language
   const own = episodeLanguageTag(preferred)
-  ctx.option =
+  const chosen =
     saved ??
     chooseInitialLanguage(
       ctx.data.languages,
       preferredLanguages([own, fallback]),
       audio
     )
+  ctx.option = optionForRoom(ctx, chosen) ?? chosen
+  if (ctx.option !== chosen) ctx.isSubtitleOff = false
 }
 
 /** Soft subtitles of the chosen option; hardsub and dub get none. */
@@ -60,13 +63,19 @@ export const subtitlesOf = (ctx: EpisodeContext): EpisodeSubtitle[] => {
 /** Writes languages, servers and subtitles into the session. */
 export const publishSelection = (ctx: EpisodeContext): void => {
   const subtitles = subtitlesOf(ctx)
+  const languages = ctx.data?.languages ?? []
   patchSession({
-    languages: ctx.data?.languages ?? [],
+    languages,
+    offKeys: languages
+      .filter((option) => !isOptionOn(ctx, option))
+      .map(languageKey),
+    cut: cutOf(ctx),
     selectedKey: ctx.option ? languageKey(ctx.option) : null,
     servers: serversOf(ctx).map(({ source, option }, index) => ({
       id: source.id,
       name: source.serverName ?? `Servidor ${index + 1}`,
       isBuiltIn: option.kind === 'hardsub',
+      isOff: !fitsRoom(ctx, source.id),
     })),
     activeServerId: ctx.playing?.id ?? null,
     subtitles,
