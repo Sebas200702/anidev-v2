@@ -15,7 +15,7 @@ import {
 } from '@player/stores/use-player-store'
 import { useRef } from 'react'
 import { useElementKeys } from '@player/components/QueueDrawer/use-element-keys'
-import { handleReaderKey } from './use-reader-keys'
+import { handleReaderKey, useReaderPageKeys } from './use-reader-keys'
 import { BACKGROUNDS } from './constants'
 import { DirectionToast } from './DirectionToast'
 import { EmptyChapter } from './EmptyChapter'
@@ -52,6 +52,7 @@ export function MangaReader() {
   const readerRef = useRef<HTMLDivElement>(null)
   // The reader takes focus for its keys, so the listener also makes it a tab stop.
   useElementKeys(readerRef, handleReaderKey, { isTabStop: true })
+  useReaderPageKeys()
   useImmersiveSync()
   useReadingWakeLock()
   useNarrowScreen()

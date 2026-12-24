@@ -5,8 +5,8 @@
  * @remarks
  * Pointer Events with `setPointerCapture`; while dragging only `transform`
  * changes, in `requestAnimationFrame`, with no React re-render. On release
- * the position is clamped, put in `prefs.mini.place` and stored as
- * viewport percentages. The media layer follows through `requestLayerSync`.
+ * the position is clamped and stored as viewport percentages; a card that
+ * lives in a corner goes to the nearest one. The media layer follows through `requestLayerSync`.
  */
 import { MINI_DRAG_THRESHOLD_PX } from '@player/constants'
 import { playerStore } from '@player/stores/use-player-store/store'
@@ -14,18 +14,12 @@ import {
   describePosition,
   type MoveKey,
   moveByKey,
-  placePosition,
   toPercent,
   toPixels,
 } from '@player/utils/mini-position'
 import { type RefObject, useLayoutEffect, useState } from 'react'
 import { requestLayerSync } from '@player/components/MediaShell/layer-sync'
-import {
-  readFrame,
-  savedPosition,
-  savePosition,
-  settleCard,
-} from './mini-frame'
+import { readFrame, savedPosition, dropAt, settleCard } from './mini-frame'
 
 const ARROWS = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'])
 
@@ -62,13 +56,15 @@ export const useMiniDrag = (
       const origin = toPixels(savedPosition(), readFrame(card))
       drag = { x: event.clientX, y: event.clientY, ...origin }
       pending = undefined
-      card.setPointerCapture(event.pointerId)
     }
     const onMove = (event: PointerEvent) => {
       if (!drag) return
       const dx = event.clientX - drag.x
       const dy = event.clientY - drag.y
       if (!pending && Math.hypot(dx, dy) < MINI_DRAG_THRESHOLD_PX) return
+      // Only once it moves: capturing the press would send the double click of
+      // the media to the card.
+      if (!pending) card.setPointerCapture(event.pointerId)
       pending = { left: drag.left + dx, top: drag.top + dy }
       frame ||= requestAnimationFrame(flush)
     }
@@ -80,9 +76,9 @@ export const useMiniDrag = (
       if (!pending) return
       const frameInfo = readFrame(card)
       const { place } = playerStore.getState().prefs.mini
-      const position = placePosition(toPercent(pending, frameInfo), place)
+      const dropped = toPercent(pending, frameInfo)
       pending = undefined
-      savePosition(position)
+      const position = dropAt(dropped, place)
       settleCard(card, position)
     }
     const onResize = () => place(toPixels(savedPosition(), readFrame(card)))
@@ -90,33 +86,39 @@ export const useMiniDrag = (
       if (!event.altKey || !ARROWS.has(event.key)) return
       event.preventDefault()
       const { place: preferred } = playerStore.getState().prefs.mini
-      const position = placePosition(
-        moveByKey(
-          savedPosition(),
-          event.key as MoveKey,
-          event.shiftKey,
-          readFrame(card)
-        ),
-        preferred
+      const moved = moveByKey(
+        savedPosition(),
+        event.key as MoveKey,
+        // A card that lives in corners goes from one to the next.
+        event.shiftKey || preferred !== 'free',
+        readFrame(card)
       )
-      savePosition(position)
+      const position = dropAt(moved, preferred)
       settleCard(card, position)
       setAnnouncement(`Mini player ${describePosition(position)}`)
     }
 
+    // The browser would drag the picture, or select the page, instead.
+    const refuse = (event: Event) => event.preventDefault()
+
     onResize()
+    card.addEventListener('dragstart', refuse)
+    card.addEventListener('selectstart', refuse)
     card.addEventListener('pointerdown', onDown)
-    card.addEventListener('pointermove', onMove)
-    card.addEventListener('pointerup', onUp)
-    card.addEventListener('pointercancel', onUp)
+    // On the window: a fast pointer is out of the card before it is captured.
+    window.addEventListener('pointermove', onMove)
+    window.addEventListener('pointerup', onUp)
+    window.addEventListener('pointercancel', onUp)
     card.addEventListener('keydown', onKeyDown)
     window.addEventListener('resize', onResize)
     return () => {
       cancelAnimationFrame(frame)
+      card.removeEventListener('dragstart', refuse)
+      card.removeEventListener('selectstart', refuse)
       card.removeEventListener('pointerdown', onDown)
-      card.removeEventListener('pointermove', onMove)
-      card.removeEventListener('pointerup', onUp)
-      card.removeEventListener('pointercancel', onUp)
+      window.removeEventListener('pointermove', onMove)
+      window.removeEventListener('pointerup', onUp)
+      window.removeEventListener('pointercancel', onUp)
       card.removeEventListener('keydown', onKeyDown)
       window.removeEventListener('resize', onResize)
     }

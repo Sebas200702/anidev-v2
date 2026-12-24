@@ -5,8 +5,10 @@
  */
 import { MINI_MARGIN_PX } from '@player/constants'
 import { playerStore } from '@player/stores/use-player-store/store'
+import type { MiniPlace } from '@player/types'
 import {
   type MiniFrame,
+  nearestCorner,
   type PercentPosition,
   placePosition,
   toPixels,
@@ -40,6 +42,25 @@ export const savePosition = ({ x, y }: PercentPosition) =>
   playerStore.setState((state) => ({
     prefs: { ...state.prefs, mini: { ...state.prefs.mini, x, y } },
   }))
+
+/**
+ * Leaves the card where it was dropped: there when its place is free, in the
+ * nearest corner otherwise (which becomes its place).
+ */
+export const dropAt = (
+  dropped: PercentPosition,
+  place: MiniPlace
+): PercentPosition => {
+  const next = place === 'free' ? place : nearestCorner(dropped)
+  const position = placePosition(dropped, next)
+  playerStore.setState((state) => ({
+    prefs: {
+      ...state.prefs,
+      mini: { ...state.prefs.mini, ...position, place: next },
+    },
+  }))
+  return position
+}
 
 /** Stores the card width (px) in the prefs. */
 export const saveWidth = (width: number) =>

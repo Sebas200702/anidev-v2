@@ -23,8 +23,16 @@ import { OptionGroup } from './OptionGroup'
 
 type Props = Readonly<{ input: MangaSettingsInput }>
 
-export const languageName = (code: string) =>
-  LANGUAGE_NAMES[code] ?? code.toUpperCase()
+/** English name of a language code; the code itself when nobody knows it. */
+export const languageName = (code: string) => {
+  if (LANGUAGE_NAMES[code]) return LANGUAGE_NAMES[code]
+  try {
+    const name = new Intl.DisplayNames(['en'], { type: 'language' }).of(code)
+    return name && name !== code ? name : code.toUpperCase()
+  } catch {
+    return code.toUpperCase()
+  }
+}
 
 /** Languages this chapter exists in. */
 export function LanguageView({ input }: Props) {

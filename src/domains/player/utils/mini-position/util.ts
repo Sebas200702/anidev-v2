@@ -72,6 +72,13 @@ const CORNERS: Record<Exclude<MiniPlace, 'free'>, PercentPosition> = {
   'top-left': { x: 0, y: 0 },
 }
 
+/** The corner closest to `position`. */
+export const nearestCorner = ({
+  x,
+  y,
+}: PercentPosition): Exclude<MiniPlace, 'free'> =>
+  `${y < 50 ? 'top' : 'bottom'}-${x < 50 ? 'left' : 'right'}`
+
 /**
  * Where the card sits: the chosen corner, or `position` (where it was dropped)
  * when the place is free.

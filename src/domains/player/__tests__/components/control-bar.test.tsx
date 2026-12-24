@@ -55,8 +55,10 @@ describe('ControlBar', () => {
     ).toBe(true)
   })
 
-  it('reads 12:48 / 24:00 on a phone', () => {
-    expect(render()).toMatch(/12:48<span class="[^"]*sm:hidden[^"]*"> \/ 24:00/)
+  it('reads 12:48 / 24:00 where the bar is narrow', () => {
+    expect(render()).toMatch(
+      /12:48<span class="[^"]*@2xl:hidden[^"]*"> \/ 24:00/
+    )
   })
 
   it('marks the gear as opening a dialog, styled and turned when open', () => {

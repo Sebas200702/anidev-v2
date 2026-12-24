@@ -6,6 +6,7 @@
 import {
   describePosition,
   moveByKey,
+  nearestCorner,
   placePosition,
   toPercent,
   toPixels,
@@ -17,6 +18,15 @@ const frame = {
   size: { width: 320, height: 270 },
   topInset: 72,
 }
+
+describe('nearestCorner', () => {
+  it('is the quarter of the screen the card was dropped in', () => {
+    expect(nearestCorner({ x: 10, y: 20 })).toBe('top-left')
+    expect(nearestCorner({ x: 90, y: 49 })).toBe('top-right')
+    expect(nearestCorner({ x: 49, y: 50 })).toBe('bottom-left')
+    expect(nearestCorner({ x: 50, y: 100 })).toBe('bottom-right')
+  })
+})
 
 describe('toPixels / toPercent', () => {
   it('puts 100% at the bottom-right corner, inset 16px', () => {
