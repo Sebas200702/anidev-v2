@@ -34,12 +34,26 @@ The `/media/[...path]` endpoint MUST stream episode and music assets using a `Re
 #### Scenario: Full stream request without Range header
 
 - **WHEN** a client sends `GET /media/music/1/audio` without a `Range` header
-- **THEN** the server responds with `200 OK`, `Accept-Ranges: bytes`, and streams the upstream response body without writing the full file to unbounded temporary disk files
+- **THEN** the server responds with `200 OK`, `Accept-Ranges: bytes`, and streams the whole file without writing unbounded temporary disk files
 
 #### Scenario: Video request without Range header
 
 - **WHEN** a client sends `GET /media/music/1/video` without a `Range` header
 - **THEN** the server fetches the upstream asset with `Range: bytes=0-` (hosts that require a range answer) and responds with `206 Partial Content` and `Content-Range` for the first chunk; a client-provided `Range` is forwarded unchanged and audio/image requests are not altered
+
+### Requirement: Music files are downloaded once and served from disk
+
+Music audio and video MUST be served through a bounded disk store that asks the upstream host once per file, from the position of the first listener to the end, and serves every listener from that file while it fills. Finished files MUST be kept within `MEDIA_MUSIC_BUDGET_MB`, evicting the least recently used. When the store cannot serve a file (no upstream ranges, disk refused) the request MUST be streamed directly.
+
+#### Scenario: A song played before
+
+- **WHEN** a listener requests a file that is already on disk
+- **THEN** any range of it is answered without asking the upstream host
+
+#### Scenario: A jump ahead of the download
+
+- **WHEN** a listener asks for a position far from what is arriving
+- **THEN** the download goes on from that position and the skipped part is completed afterwards
 
 ### Requirement: Outbound media fetches enforce timeouts and SSRF protection
 

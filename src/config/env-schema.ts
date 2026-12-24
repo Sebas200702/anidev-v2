@@ -49,6 +49,7 @@ import { imageSearchEnvShape } from '@config/env-image-search'
  *   persistent volume here so the cache survives deploys.
  * @property MEDIA_CACHE_BUDGET_MB - Optional disk cache budget in MiB
  *   (positive integer); defaults to 512 in the cache.
+ * @property MEDIA_MUSIC_BUDGET_MB - Same, for its `music/` files; 2048.
  * @property STREAM_SIGNING_SECRET - Optional HMAC secret for signed
  *   `/api/stream` URLs; unset leaves streaming disabled (the route answers
  *   `404 STREAM_NOT_CONFIGURED`, the deploy never crashes).
@@ -117,6 +118,7 @@ export const envSchema = z
         .optional()
     ),
     MEDIA_CACHE_BUDGET_MB: optionalPositiveInt,
+    MEDIA_MUSIC_BUDGET_MB: optionalPositiveInt,
 
     STREAM_SIGNING_SECRET: optionalSecret,
     MIRURO_SEAL_KEY: miruroSealKey,

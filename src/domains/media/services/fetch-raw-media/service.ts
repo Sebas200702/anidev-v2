@@ -11,6 +11,7 @@ import { VIDEO_MEDIA_TYPE } from '@media/constants'
 import { isMediaPlaceholderUrl } from '@shared/utils/media-placeholder'
 import { isAllowedRawMime } from './allowed-mime'
 import { fetchMediaStream } from '@media/services/media-fetch'
+import { openMusicRange } from '@media/services/music-store'
 import { resolveMedia } from '@media/services/resolve-media'
 import { mediaCache } from '@media/cache/media-cache'
 import type { MediaAsset, SemanticMediaPath } from '@media/types/media-types'
@@ -27,8 +28,8 @@ const isPlaceholderSrc = (src: string): boolean =>
  *
  * @remarks Pipeline: resolve asset (via cached `src` meta or repositories) →
  * MIME allowlist → zero-buffer upstream stream. The resolved `src` URL stays
- * cached in {@link mediaCache} metadata; response bytes are never written to
- * disk. An optional client `Range` header is forwarded upstream and a `206`
+ * cached in {@link mediaCache} metadata. Music files go through the disk
+ * ({@link openMusicRange}); nothing else is written to it. An optional client `Range` header is forwarded upstream and a `206`
  * partial response is propagated with its `Content-Range`. A video request
  * without `Range` is served as `bytes=0-` (first chunk, `206`).
  * @param params - Parsed media path segments, or `null` when invalid
@@ -90,10 +91,13 @@ export const fetchRawMedia = async (
   const range =
     overrides?.range ??
     (String(params.mediaType) === VIDEO_MEDIA_TYPE ? 'bytes=0-' : undefined)
-  const fetched = await fetchMediaStream(media.src, {
-    range,
-    signal: overrides?.signal,
-  })
+  const stored =
+    String(params.entityType) === 'music'
+      ? await openMusicRange(media.src, range)
+      : undefined
+  const fetched =
+    stored ??
+    (await fetchMediaStream(media.src, { range, signal: overrides?.signal }))
 
   const allowedRawMime = isAllowedRawMime(fetched.mimeType)
   if (!allowedRawMime) {

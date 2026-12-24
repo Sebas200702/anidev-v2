@@ -135,6 +135,12 @@ empty named volume is seeded with the image directory's ownership, which keeps
 it writable by the non-root user. Set `MEDIA_CACHE_DIR` / `MEDIA_CACHE_BUDGET_MB`
 (MiB, default 512) in the app environment to override the path or the budget.
 
+Music audio and video files are kept in the same volume, under `music/`, with
+their own budget (`MEDIA_MUSIC_BUDGET_MB`, MiB, default 2048):
+`@media/services/music-store` asks the host once per file (it answers `503` to
+more than one request every few seconds), serves every listener from the file
+while it fills, and evicts the least recently played.
+
 ## Commands
 
 | Script                     | Purpose                                                                                                                                                                                                         |
