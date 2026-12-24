@@ -248,6 +248,23 @@ describe('coordinator preload and controls', () => {
     expect(state().playback.durationSeconds).toBe(100)
   })
 
+  it('preloads again after a mode switch: the next file is another one', async () => {
+    start()
+    dispatch({ type: 'enqueue', item: makeItem('a') })
+    dispatch({ type: 'enqueue', item: makeItem('b') })
+    await flush()
+    engine.snapshot = { ...engine.snapshot, position: 85 }
+    engine.emit({ type: 'timeupdate' })
+    engine.emit({ type: 'switching', isSwitching: true })
+    engine.emit({ type: 'timeupdate' })
+    await flush()
+    expect(engine.preload).toHaveBeenCalledTimes(1)
+    engine.emit({ type: 'switching', isSwitching: false })
+    engine.emit({ type: 'timeupdate' })
+    await flush()
+    expect(engine.preload).toHaveBeenCalledTimes(2)
+  })
+
   it('toggles pause and play through the engine', async () => {
     const coordinator = start()
     dispatch({ type: 'enqueue', item: makeItem('a') })

@@ -78,6 +78,7 @@ export function AudioDockBar() {
       hasVideo={mode.hasVideo}
       isSwitching={mode.isSwitching}
       onToggleMode={mode.onToggle}
+      onModeIntent={mode.onIntent}
       onFullscreen={() =>
         isMobileViewport() && !mode.isVideo ? openKaraoke() : toggleFullscreen()
       }

@@ -11,7 +11,7 @@ import { musicCastTarget } from './cast-target'
 import { MUSIC_CAPABILITIES } from './constants'
 import { createEngineParts } from './engine-parts'
 import { getItemUrl, readSnapshot } from './helpers'
-import { createPreloader } from './preloader'
+import { warmMusicFile } from './preloader'
 import {
   isActiveMusicControls,
   setMusicControls,
@@ -46,7 +46,6 @@ export const createAudioEngine = (deps: AudioEngineDeps = {}): MusicEngine => {
     getVolume: () => volume,
     isLoading: () => isLoading,
   })
-  const preloader = createPreloader(deps.createAudio)
   const showControls = () => setMusicControls(engine)
   const warm = createWarmGate(changes, showControls, () => isLoading)
   const engine: MusicEngine = {
@@ -106,7 +105,7 @@ export const createAudioEngine = (deps: AudioEngineDeps = {}): MusicEngine => {
     getSnapshot: () =>
       readSnapshot(elements.getActive(), isLoading || changes.isSwitching()),
     subscribe: hub.subscribe,
-    preload: async (next) => preloader.load(next, changes.getMode()),
+    preload: (next) => warmMusicFile(getItemUrl(next, changes.getMode())),
     fadeTo(target, durationMs) {
       volume = target
       graph.rampTo(target, durationMs / 1000)
@@ -138,7 +137,6 @@ export const createAudioEngine = (deps: AudioEngineDeps = {}): MusicEngine => {
       life.abort()
       warm.dispose()
       elements.release()
-      preloader.release()
       loudness.stop()
       graph.close()
       if (deps.createContext) chain.close()

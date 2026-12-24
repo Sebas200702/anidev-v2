@@ -45,6 +45,7 @@ export interface AudioDockBarViewProps {
   onToggleLyrics?: () => void
   /** Audio/video toggle; omitted when the item is not a song. */
   onToggleMode?: () => void
+  onModeIntent?: () => void
   isVideo?: boolean
   /** `false` once the song is known to have no video. */
   hasVideo?: boolean

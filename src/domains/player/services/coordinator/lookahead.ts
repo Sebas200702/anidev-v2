@@ -9,6 +9,7 @@ import { canAdvanceByItself } from './auto-advance'
 import type { CoordinatorContext } from './context'
 import type { Incoming, Warmable } from './crossfade'
 import {
+  canSpareLine,
   getCrossfadeSeconds,
   getNextUid,
   shouldCrossfade,
@@ -25,13 +26,16 @@ export const maybePreload = (ctx: CoordinatorContext, item: MediaItem) => {
   const nextUid = getNextUid(queue)
   const upcoming = nextUid === undefined ? undefined : queue.items[nextUid]
   if (!upcoming || nextUid === ctx.preloadedUid) return
-  const { position, duration } = engine.getSnapshot()
+  const snapshot = engine.getSnapshot()
+  const { position, duration } = snapshot
+  const isEarly =
+    item.kind === 'music' && upcoming.kind === 'music' && canSpareLine(snapshot)
   const seconds = getCrossfadeSeconds(
     store.getState().prefs.crossfadeSeconds,
     item,
     upcoming
   )
-  if (!shouldPreload(position, duration, seconds)) return
+  if (!isEarly && !shouldPreload(position, duration, seconds)) return
   ctx.preloadedUid = nextUid
   registry
     .get(upcoming.kind)

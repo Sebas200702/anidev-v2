@@ -18,6 +18,7 @@ export function ConnectedMusicModeButton({
       hasVideo={mode.hasVideo}
       isSwitching={mode.isSwitching}
       onToggle={mode.onToggle}
+      onIntent={mode.onIntent}
     />
   )
 }

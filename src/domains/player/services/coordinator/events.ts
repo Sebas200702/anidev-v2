@@ -57,9 +57,11 @@ export const onEvent = (
     ctx.gapless.onTimeUpdate(item)
   } else if (event.type === 'infochange' && ctx.engine)
     ctx.patch({ details: pickDetails(ctx.engine.getSnapshot()) })
-  else if (event.type === 'switching')
+  else if (event.type === 'switching') {
     ctx.patch({ isSwitching: event.isSwitching })
-  else if (event.type === 'ended') handleEnded(ctx, item)
+    // The next song was got ready in the mode that was left.
+    if (item.kind === 'music') ctx.preloadedUid = undefined
+  } else if (event.type === 'ended') handleEnded(ctx, item)
   else if (event.type === 'error' && event.fatal) fail(ctx)
   else if (event.type === 'statuschange' && !ctx.isSettling && ctx.engine) {
     const { status } = ctx.engine.getSnapshot()

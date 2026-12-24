@@ -1,29 +1,20 @@
 /**
- * Warms the browser cache with the next track's audio.
+ * Asks the server to get a music file ready before it is played.
  *
  * @module domains/player/engines/audio/preloader
+ * @remarks
+ * Two bytes are enough: they make the proxy download the whole file from the
+ * slow upstream host to its own disk. Nothing else reaches the viewer, so
+ * getting ready costs them neither data nor disk.
  */
-import type { MusicItem } from '@player/types'
-import { getItemUrl } from './helpers'
 
-/** A hidden `<audio>` that fetches the next track ahead. */
-export interface Preloader {
-  /** Warms `next` in `mode` (its own mode by default). */
-  load(next: MusicItem, mode?: 'audio' | 'video'): void
-  release(): void
-}
-
-/** Creates the preloader; the element is allocated on first use. */
-export const createPreloader = (
-  createAudio: () => HTMLAudioElement = () => new Audio()
-): Preloader => {
-  let element: HTMLAudioElement | undefined
-  return {
-    load(next, mode) {
-      element ??= createAudio()
-      element.preload = 'auto'
-      element.src = getItemUrl(next, mode)
-    },
-    release: () => element?.removeAttribute('src'),
+/** Gets the file behind the proxy `url` ready; a failure changes nothing. */
+export const warmMusicFile = async (url: string): Promise<void> => {
+  try {
+    // One byte (`0-0`) only asks whether the file exists.
+    const answer = await fetch(url, { headers: { Range: 'bytes=0-1' } })
+    await answer.arrayBuffer()
+  } catch {
+    // It will be downloaded when it is played.
   }
 }

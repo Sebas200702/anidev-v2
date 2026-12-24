@@ -17,6 +17,8 @@ export interface MusicModeButtonProps {
   hasVideo: boolean
   isSwitching: boolean
   onToggle: () => void
+  /** The pointer or the focus reached the button: a click may follow. */
+  onIntent?: () => void
   /**
    * `bar` marks pressed with the colour; `underline` adds the fullscreen bar's
    * rule; `touch` is the 48 px button of the touch fullscreen controls.
@@ -57,6 +59,8 @@ export function MusicModeButton(props: Readonly<MusicModeButtonProps>) {
           : `${QUIET_CLASS} ${PRESSED[variant]}`
       }
       onClick={props.onToggle}
+      onPointerEnter={props.onIntent}
+      onFocus={props.onIntent}
     >
       {props.isSwitching ? (
         <IconLoader2

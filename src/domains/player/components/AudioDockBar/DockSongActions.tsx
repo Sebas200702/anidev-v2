@@ -16,6 +16,7 @@ type Props = Pick<
   | 'isLyricsVisible'
   | 'onToggleLyrics'
   | 'onToggleMode'
+  | 'onModeIntent'
   | 'isVideo'
   | 'hasVideo'
   | 'isSwitching'
@@ -44,6 +45,7 @@ export function DockSongActions(props: Readonly<Props>) {
           hasVideo={props.hasVideo ?? true}
           isSwitching={props.isSwitching ?? false}
           onToggle={props.onToggleMode}
+          onIntent={props.onModeIntent}
         />
       ) : null}
       <button
