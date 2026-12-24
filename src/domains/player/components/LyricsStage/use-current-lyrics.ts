@@ -16,7 +16,7 @@ export const useCurrentLyrics = (isEnabled = true) => {
   const session = useMusicSession((state) => state)
   const musicId =
     isEnabled && item?.kind === 'music' ? item.payload.musicId : undefined
-  const version = session.version ?? session.versions[0]
+  const version = session.version ?? session.defaultVersion
   const lyrics = useLyrics(
     musicId,
     version === undefined ? undefined : session.versionIds[version]

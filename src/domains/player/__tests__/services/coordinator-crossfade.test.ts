@@ -97,9 +97,27 @@ describe('coordinator crossfade', () => {
     outgoing.snapshot = { ...outgoing.snapshot, position: 84 }
     outgoing.emit({ type: 'timeupdate' })
     await flush()
-    dispatch({ type: 'jumpTo', uid: 'b' })
+    dispatch({ type: 'enqueue', item: makeItem('c') })
+    dispatch({ type: 'jumpTo', uid: 'c' })
     await flush()
     expect(engines[1].destroy).toHaveBeenCalled()
+  })
+
+  it('goes on with the track already loading when this one is skipped', async () => {
+    const outgoing = await setup()
+    outgoing.snapshot = { ...outgoing.snapshot, position: 84 }
+    outgoing.emit({ type: 'timeupdate' })
+    await flush()
+    dispatch({ type: 'next', reason: 'user' })
+    await flush()
+    expect(engines).toHaveLength(2)
+    const [, incoming] = engines
+    expect(incoming.loaded.map((item) => item.uid)).toEqual(['b'])
+    expect(outgoing.loaded.map((item) => item.uid)).toEqual(['a'])
+    expect(outgoing.destroy).toHaveBeenCalled()
+    expect(incoming.play).toHaveBeenCalledTimes(1)
+    expect(incoming.fadeTo).toHaveBeenLastCalledWith(1, 0)
+    expect(state().playback.status).toBe('playing')
   })
 
   it('crossfades again from a track that came in by crossfade', async () => {

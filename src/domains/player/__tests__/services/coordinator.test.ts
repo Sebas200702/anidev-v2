@@ -203,6 +203,18 @@ describe('coordinator loading and retry', () => {
     expect(state().playback.status).toBe('playing')
   })
 
+  it('play on an item that failed tries it again', async () => {
+    engine.failNextLoad = true
+    const coordinator = start()
+    dispatch({ type: 'enqueue', item: makeItem('a') })
+    await flush()
+    expect(state().playback.status).toBe('error')
+    engine.failNextLoad = false
+    coordinator.controls.toggle()
+    await flush()
+    expect(state().playback.status).toBe('playing')
+  })
+
   it('stays on the item when the retry fails too', async () => {
     dispatch({ type: 'enqueue', item: makeItem('a') })
     dispatch({ type: 'enqueue', item: makeItem('b') })

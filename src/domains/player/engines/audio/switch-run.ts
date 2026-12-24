@@ -9,7 +9,7 @@
 import type { MusicItem } from '@player/types'
 import {
   buildMusicSourceUrl,
-  getResolutionOptions,
+  getSelectionOptions,
 } from '@player/utils/music-source'
 import { VIDEO_LOAD_TIMEOUT_MS } from './constants'
 import { undoFailedChange } from './change-recovery'
@@ -128,7 +128,7 @@ export const runSwitch = async (
     })
     env.sink.patch({
       ...target,
-      resolutions: getResolutionOptions(env.source.rows, target.version),
+      ...getSelectionOptions(env.source.rows, target),
     })
     // A newer change took over while this one finished: it owns the rest.
     if (mine.signal.aborted) return false

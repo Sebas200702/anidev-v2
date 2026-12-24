@@ -33,11 +33,13 @@ export interface Crossfader {
   /**
    * Loads `upcoming` on a second engine at zero gain without playing it.
    *
+   * @param onSpawn - Receives the engine before it starts loading
    * @returns `undefined` when the engine could not be prepared
    */
   prepare(
     upcoming: MediaItem,
-    signal: AbortSignal
+    signal: AbortSignal,
+    onSpawn?: (engine: MediaEngine & Warmable) => void
   ): Promise<MediaEngine | undefined>
   /**
    * Plays a prepared engine and ramps it up over `seconds`; the outgoing one
@@ -81,11 +83,13 @@ export const createCrossfader = ({
     get isBusy() {
       return retiring.size > 0
     },
-    async prepare(upcoming, signal) {
+    async prepare(upcoming, signal, onSpawn) {
       const engine = await registry.spawn(upcoming.kind).catch(() => undefined)
       if (!engine) return undefined
       try {
+        if (signal.aborted) throw new DOMException('Aborted', 'AbortError')
         ;(engine as Warmable).hold?.()
+        onSpawn?.(engine)
         const surface = getSurface()
         if (surface) engine.attach(surface)
         // Silent and hidden while it warms; the start fades both in.

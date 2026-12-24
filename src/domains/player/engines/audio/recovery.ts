@@ -12,6 +12,8 @@
  * `dispose()` and a retry is dropped when the element's `src` changed.
  */
 
+import { createStallBudget } from './stall-budget'
+
 /** Waits before each retry; its length is the number of retries. */
 export const RETRY_DELAYS_MS = [1000, 2000, 4000] as const
 
@@ -21,7 +23,7 @@ export const STALL_NUDGE_MS = 8000
 /** Retries of a video: it gives up sooner, the audio is the fallback. */
 export const VIDEO_RETRY_DELAYS_MS = [1000, 2000] as const
 
-/** A video stalled this long (past the nudge) is given up on. */
+/** A video stopped this long, at once or in pieces, is given up on. */
 export const VIDEO_STALL_GIVE_UP_MS = 12_000
 
 /** Seconds of progress past a failure that count as recovered. */
@@ -45,7 +47,10 @@ export interface RecoveryOptions {
   onFatal: () => void
   /** Waits before each retry (defaults to {@link RETRY_DELAYS_MS}). */
   delays?: readonly number[]
-  /** A stall this long is fatal; unset = it is only nudged. */
+  /**
+   * Stopped this long, in one stall or adding up those of the last minute, is
+   * fatal; unset = a stall is only nudged.
+   */
   stallGiveUpMs?: number
 }
 
@@ -60,7 +65,13 @@ export const createRecovery = (
   let stall: ReturnType<typeof setTimeout> | undefined
   let giveUp: ReturnType<typeof setTimeout> | undefined
 
+  const budget = createStallBudget()
+  /** Second the element stopped at, while it is stopped. */
+  let stoppedAt: number | undefined
+
   const clearStall = () => {
+    budget.end()
+    stoppedAt = undefined
     clearTimeout(stall)
     clearTimeout(giveUp)
     stall = undefined
@@ -68,19 +79,25 @@ export const createRecovery = (
   }
   const dispose = () => {
     attempts = 0
+    budget.reset()
     clearTimeout(retry)
     retry = undefined
     clearStall()
   }
   const onStall = () => {
     if (stall || element.paused) return
+    budget.start()
+    stoppedAt ??= element.currentTime
     if (stallGiveUpMs !== undefined && !giveUp)
-      giveUp = setTimeout(() => {
-        clearStall()
-        if (element.paused || !isLive()) return
-        dispose()
-        onFatal()
-      }, stallGiveUpMs)
+      giveUp = setTimeout(
+        () => {
+          clearStall()
+          if (element.paused || !isLive()) return
+          dispose()
+          onFatal()
+        },
+        Math.max(stallGiveUpMs - budget.spent(), 0)
+      )
     stall = setTimeout(() => {
       stall = undefined
       if (element.paused || !isLive()) return
@@ -88,7 +105,9 @@ export const createRecovery = (
       element.currentTime = currentTime
     }, STALL_NUDGE_MS)
   }
-  const onProgress = () => {
+  const onProgress = (event: Event) => {
+    // The nudge itself reports the same second: that is not moving on.
+    if (event.type === 'timeupdate' && element.currentTime === stoppedAt) return
     clearStall()
     if (attempts > 0 && element.currentTime >= failedAt + PROGRESS_SECONDS)
       attempts = 0

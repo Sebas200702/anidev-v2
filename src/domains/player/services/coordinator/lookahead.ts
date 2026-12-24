@@ -14,6 +14,7 @@ import {
   shouldCrossfade,
   shouldPreload,
 } from './preload'
+import { closeWarmSlot, openWarmSlot } from './warm-slot'
 
 /** Warms the next item once the current one is close enough to its end. */
 export const maybePreload = (ctx: CoordinatorContext, item: MediaItem) => {
@@ -40,24 +41,18 @@ export const maybePreload = (ctx: CoordinatorContext, item: MediaItem) => {
 
 /** Drops the engine warmed for a crossfade that will not happen. */
 export const discardWarmed = (ctx: CoordinatorContext) => {
-  const slot = ctx.warmed
+  closeWarmSlot(ctx.warmed)
   ctx.warmed = undefined
-  void slot?.engine.then((engine) => engine?.destroy())
 }
 
 /**
  * Loads the incoming track ahead (zero gain, not playing) so that when the
  * fade starts it only has to play: loading at that moment would eat the fade.
  */
-const warm = (
-  ctx: CoordinatorContext,
-  uid: string,
-  upcoming: MediaItem,
-  signal: AbortSignal
-) => {
+const warm = (ctx: CoordinatorContext, uid: string, upcoming: MediaItem) => {
   if (ctx.warmed?.uid === uid) return
   discardWarmed(ctx)
-  ctx.warmed = { uid, engine: ctx.crossfader.prepare(upcoming, signal) }
+  ctx.warmed = openWarmSlot(ctx.crossfader, uid, upcoming)
 }
 
 /** Starts the overlap with the next music item when it is time. */
@@ -81,7 +76,7 @@ export const maybeCrossfade = (ctx: CoordinatorContext, item: MediaItem) => {
   const { position, duration } = engine.getSnapshot()
   const mine = ctx.abort
   if (seconds > 0 && shouldPreload(position, duration, seconds))
-    warm(ctx, nextUid as string, upcoming, mine.signal)
+    warm(ctx, nextUid as string, upcoming)
   else if (ctx.warmed) discardWarmed(ctx)
   if (!shouldCrossfade(position, duration, seconds)) return
   ctx.crossfadeUid = nextUid
