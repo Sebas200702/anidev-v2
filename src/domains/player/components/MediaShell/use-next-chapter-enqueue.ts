@@ -9,6 +9,10 @@ import { markAuto } from '@player/services/queue'
 import { isInRoom } from '@player/services/room-state'
 import { useCurrentItem, usePlayerStore } from '@player/stores/use-player-store'
 import { selectCurrentItem } from '@player/stores/use-player-store/selectors'
+import {
+  autoQueueSkips,
+  isAutoQueueHalted,
+} from '@player/utils/auto-queue-skips'
 import { countAutoUpcoming, isTopUpDue } from '@player/utils/queue-window'
 import { playerStore } from '@player/stores/use-player-store/store'
 import { pickNextChaptersToEnqueue } from '@player/utils/next-chapter'
@@ -69,7 +73,7 @@ export const useNextChapterEnqueue = (
     // The next page of chapters waits until the auto ones run low.
     if (!isEnabled || !isManga || !isTopUpDue(autoUpcoming)) return
     // A room lines up its own, once for everybody.
-    if (isInRoom()) return
+    if (isInRoom() || isAutoQueueHalted(current?.uid)) return
     const { items, order } = playerStore.getState().queue
     const queuedResourceIds = order.flatMap((uid) =>
       items[uid] ? [items[uid].resourceId] : []
@@ -77,7 +81,7 @@ export const useNextChapterEnqueue = (
     const picked = pickNextChaptersToEnqueue({
       current,
       chapters,
-      queuedResourceIds,
+      queuedResourceIds: [...queuedResourceIds, ...autoQueueSkips()],
       pageMangaId,
     })
     if (picked.length > 0)

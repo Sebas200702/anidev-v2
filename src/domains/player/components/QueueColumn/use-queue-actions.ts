@@ -10,6 +10,7 @@
 import { dispatch } from '@player/commands'
 import { playerStore } from '@player/stores/use-player-store/store'
 import type { RepeatMode } from '@player/types'
+import { skipInAutoQueue } from '@player/utils/auto-queue-skips'
 import { getKeyboardTarget } from '@player/utils/queue-reorder'
 import { useMemo, useState } from 'react'
 import { clearUpcoming } from './clear-upcoming'
@@ -42,7 +43,11 @@ export const useQueueActions = () => {
         dispatch({ type: 'jumpTo', uid })
         void import('./follow-item').then((m) => m.followItem(uid))
       },
-      onRemove: (uid) => dispatch({ type: 'remove', uid }),
+      onRemove(uid) {
+        const item = playerStore.getState().queue.items[uid]
+        if (item) skipInAutoQueue(item)
+        dispatch({ type: 'remove', uid })
+      },
       onPlayNext: (uid) => move(uid, 0),
       onMove: move,
       onKeyMove(uid, key) {

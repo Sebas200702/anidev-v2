@@ -47,4 +47,12 @@ describe('seedUpcomingEpisodes', () => {
     seedUpcomingEpisodes([markAuto(episode(6)), markAuto(episode(7))])
     expect(numbers()).toEqual([5, 6, 7, 50])
   })
+
+  it('puts what comes later behind the episodes already waiting', () => {
+    dispatch({ type: 'playNow', item: episode(1) })
+    seedUpcomingEpisodes([2, 3, 4].map((n) => markAuto(episode(n))))
+    dispatch({ type: 'jumpTo', uid: episode(2).uid })
+    seedUpcomingEpisodes([markAuto(episode(5)), markAuto(episode(6))])
+    expect(numbers()).toEqual([1, 2, 3, 4, 5, 6])
+  })
 })
