@@ -59,6 +59,7 @@ export const CACHE_VERSIONS = {
   queueNext: 2,
   queueSimilar: 2,
   episodePlayback: 2,
+  sourceDuration: 1,
   guestUpload: 1,
   imageSearchModels: 2,
   imageSearchPage: 1,

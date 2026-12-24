@@ -51,6 +51,7 @@ export const UNGUARDED: readonly CacheVersionName[] = [
   'sceneCrowdUsed',
   'sceneCrowdPending',
   'sceneCrowdIpq',
+  'sourceDuration',
   'profileGallery',
   'userAppearance',
   'queueNext',
