@@ -40,3 +40,24 @@ or dropping the browser SDK and keeping server-only capture).
 
 `sendDefaultPii: false` + `beforeSend` scrub (`scrubEvent`) apply on both
 runtimes; Pino `pinoIntegration` bridges server logs.
+
+## CSP warnings with `connect-src 'none'` come from Cloudflare
+
+The browser console sometimes shows `(Report-Only policy) … connect-src 'none'`
+for same-origin requests such as `/api/stream/*` segments. That policy is not
+ours: `src/config/csp-sources.ts` allows `connect-src 'self'`.
+
+Cloudflare's client-side security (Page Shield, continuous script monitoring)
+adds its own report-only header to a sample of page loads:
+
+```
+Content-Security-Policy-Report-Only: script-src 'unsafe-inline' 'unsafe-eval'; connect-src 'none'; report-uri https://csp-reporting.cloudflare.com/cdn-cgi/script_monitor/report?…
+```
+
+- It blocks nothing. `'none'` makes the browser report every connection, so
+  Cloudflare can inventory them.
+- Do not edit `connect-src` for it: the browser evaluates each policy on its
+  own, so the warnings would stay.
+- Only the Cloudflare dashboard can turn it off (zone → Security), which also
+  drops the script inventory and its alerts.
+- Tell the policies apart by `report-uri`: ours is `/api/csp-report`.
