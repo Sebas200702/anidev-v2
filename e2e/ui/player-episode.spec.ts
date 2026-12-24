@@ -54,8 +54,8 @@ test.describe('episode in the persistent shell', () => {
     await expect.poll(() => isPlaying(page)).toBe(true)
 
     // The header link is a client-side navigation to another episode: the
-    // page's item replaces the current one in the docked frame, paused, and no
-    // mini-player remains.
+    // page's item replaces the current one in the docked frame, and no
+    // mini-player remains. An episode of the same anime keeps playing.
     await page.getByRole('link', { name: /Next/ }).first().click()
     await expect(page).toHaveURL(new RegExp(`${episodeUrl(2)}$`))
     await expect(page.locator('[data-player-dock]')).toHaveAttribute(
@@ -63,7 +63,8 @@ test.describe('episode in the persistent shell', () => {
       'active'
     )
     await expect(page.locator(MINI)).toBeHidden()
-    await expect.poll(() => isPlaying(page)).toBe(false)
+    await expect.poll(() => currentTime(page)).toBeGreaterThan(0)
+    await expect.poll(() => isPlaying(page)).toBe(true)
     await expect(page.locator(VIDEO)).toHaveCount(1)
 
     await page.goBack()
