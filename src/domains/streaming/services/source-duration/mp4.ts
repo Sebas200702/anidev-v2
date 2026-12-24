@@ -17,7 +17,7 @@ const MAX_STEPS = 8
 export type ReadAt = (offset: number) => Promise<Uint8Array | undefined>
 
 const typeAt = (bytes: Uint8Array, at: number) =>
-  String.fromCharCode(...bytes.subarray(at + 4, at + 8))
+  String.fromCodePoint(...bytes.subarray(at + 4, at + 8))
 
 const readMvhd = (view: DataView, at: number): number | undefined => {
   const isLong = view.getUint8(at + 8) === 1

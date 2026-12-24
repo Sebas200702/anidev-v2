@@ -98,8 +98,8 @@ export const openOtherLanguage = async (
       const source = await ctx.failover.open(position)
       announce(wanted, option)
       return source
-    } catch (next) {
-      if (isAbort(next)) throw next
+    } catch (error_) {
+      if (isAbort(error_)) throw error_
     }
   }
   ctx.option = wanted

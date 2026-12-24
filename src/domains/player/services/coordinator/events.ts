@@ -44,6 +44,14 @@ const handleEnded = (ctx: CoordinatorContext, item: MediaItem) => {
   }
 }
 
+const handleStatus = (ctx: CoordinatorContext, item: MediaItem) => {
+  if (ctx.isSettling || !ctx.engine) return
+  const { status } = ctx.engine.getSnapshot()
+  if (status !== 'playing' && status !== 'paused') return
+  ctx.setStatus(status)
+  if (status === 'playing') ctx.markStarted(item)
+}
+
 /** Reacts to one event of the active engine. */
 export const onEvent = (
   ctx: CoordinatorContext,
@@ -63,11 +71,5 @@ export const onEvent = (
     if (item.kind === 'music') ctx.preloadedUid = undefined
   } else if (event.type === 'ended') handleEnded(ctx, item)
   else if (event.type === 'error' && event.fatal) fail(ctx)
-  else if (event.type === 'statuschange' && !ctx.isSettling && ctx.engine) {
-    const { status } = ctx.engine.getSnapshot()
-    if (status === 'playing' || status === 'paused') {
-      ctx.setStatus(status)
-      if (status === 'playing') ctx.markStarted(item)
-    }
-  }
+  else if (event.type === 'statuschange') handleStatus(ctx, item)
 }

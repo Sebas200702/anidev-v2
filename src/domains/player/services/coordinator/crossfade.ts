@@ -88,7 +88,8 @@ export const createCrossfader = ({
       if (!engine) return undefined
       try {
         if (signal.aborted) throw new DOMException('Aborted', 'AbortError')
-        ;(engine as Warmable).hold?.()
+        const warmable = engine as Warmable
+        warmable.hold?.()
         onSpawn?.(engine)
         const surface = getSurface()
         if (surface) engine.attach(surface)

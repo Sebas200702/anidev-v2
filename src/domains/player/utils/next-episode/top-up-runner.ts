@@ -60,7 +60,10 @@ export const topUpEpisodes = async ({
   const latest = playerStore.getState()
   const now = selectCurrentItem(latest)
   // Cleared while the page was on its way.
-  if (isAutoQueueHalted(now?.uid)) return void requested.delete(key)
+  if (isAutoQueueHalted(now?.uid)) {
+    requested.delete(key)
+    return
+  }
   const picked = pickUpcomingEpisodesToEnqueue({
     isEnabled,
     current: now,

@@ -34,8 +34,8 @@ const rescue = async (
     ctx.failover.reset()
     try {
       return await ctx.failover.open(position)
-    } catch (next) {
-      if (isAbort(next)) throw next
+    } catch (error_) {
+      if (isAbort(error_)) throw error_
     }
   }
   goApart(ctx)
