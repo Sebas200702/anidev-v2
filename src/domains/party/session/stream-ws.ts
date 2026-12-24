@@ -21,6 +21,8 @@ import type { RoomEvent } from './event-types'
 import type { StreamHandlers } from './stream-types'
 
 export const WS_SILENCE_MS = 65_000
+/** Longest a handshake may take: some proxies and `astro dev` never answer. */
+export const WS_OPENING_MS = 5_000
 export const WS_RESTART_CODE = 1012
 export const WS_ENDED_CODE = 1000
 const MAX_REFUSED_HANDSHAKES = 3
@@ -96,10 +98,11 @@ export const openWebSocketStream = (
     const ws = new WebSocket(socketUrl(code))
     socket = ws
     let opened = false
-    const watch = () => {
+    const watch = (limit = WS_SILENCE_MS) => {
       clearTimeout(silence)
-      silence = setTimeout(() => ws.close(), WS_SILENCE_MS)
+      silence = setTimeout(() => ws.close(), limit)
     }
+    watch(WS_OPENING_MS)
     ws.onopen = () => {
       opened = wasOpen = true
       attempt = refused = 0
