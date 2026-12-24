@@ -12,6 +12,8 @@ Findings first, then the fixes.
 - S4. "provastes la reproducion de musica es la que mas me preocupa no cargan los video el crosfade no funciona y al pazar a la siguiente el video no carga"
 - S5. "te dije que probaras todas las funciones de todos los reproductores, todas absolutamente todas"
 - S6. "esto no me gusta la idea es que se mantenga el video, y hay que optimixar las fuentes para que sean lo mas rapido posibles"
+- S7. "la musica no tiene cache de servidor mejor, no me gusta el gastarle tnto espacio a el usuario"
+- S8. "mide tambie la velocidad de la api de anime thems y como responde a los video y trata en serio de optimizarlo para que canguen mas rapido"
 
 ## Findings
 
@@ -52,6 +54,8 @@ Findings first, then the fixes.
 - T5 (S3, F6): account notice removed.
 - T6 (S4, F20-F22, F24): music video, dead bodies, what the menu says.
 - T8 (S6, F21): a slow video is waited for, never swapped for its audio; music files are downloaded once and served from disk.
+- T9 (S7): browsers do not store music; the store stays on the server only.
+- T10 (S8): the end of a file comes with its beginning; the next song and the video get ready ahead; unheard downloads wait.
 - T7 (S3, F25): fast drag of the mini player.
 
 ## Checklist (2026-12-24, Chromium, dev server, source at 0.2-0.4 MB/s)
@@ -88,6 +92,7 @@ Findings first, then the fixes.
 
 ## Log
 
+- L9 (2026-12-24) evidence: AnimeThemes REST answered 503 to 3 of 3; GraphQL 200 in 0.5-1.1 s to curl and 403 to a script (not worked around). Video host: first byte 0.9-1.3 s, 1.5-4.3 Mbit/s on this line. The WebM index is at the end of the file, so one start took 3 upstream requests in a row plus the pace wait (8.2-9 s to the first frame); now 2 at once. Next with video: 3.2 s when only the audio was got ready, 0.19 s with the video. The line was shared with other playback, so first-start times vary.
 - L8 (2026-12-24) evidence, first 8 MiB of 5 videos: production gives 13-20 Mbit/s after 1.5-2.8 s of wait per request; this development line gives 1.7 Mbit/s with one connection or with three (an earlier 8.6 with three was not repeatable). The host answers 503 to all but one request every 4-5 s after a few. From disk: starts at once, jumps in 0.2 s, no stops. First play on the slow line still stops: 35 s in 74.
 - L7 (2026-12-24) user: S6. It replaces the fall to audio of F21.
 - L6 (2026-12-24) decision to confirm, on F7: with nothing focused on a player page, the shortcuts now reach the player (Space no longer scrolls there). The E2E spec that asked for the opposite was changed; focus on any other control still keeps its keys.
