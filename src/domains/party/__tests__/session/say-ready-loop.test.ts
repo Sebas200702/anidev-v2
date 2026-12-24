@@ -99,6 +99,20 @@ describe('startSayingReady', () => {
     expect(m.callParty).toHaveBeenCalledTimes(1)
   })
 
+  it('does not hold the room for a version for ever', () => {
+    setLocal(0)
+    stop = startSayingReady()
+    partySessionStore.setState({
+      ...loadingRoom(0),
+      userId: 'ari',
+      items: { a: createItem('a', { kind: 'episode' }) },
+    })
+    vi.advanceTimersByTime(4000)
+    expect(m.callParty).not.toHaveBeenCalled()
+    vi.advanceTimersByTime(2000)
+    expect(m.callParty).toHaveBeenCalledTimes(1)
+  })
+
   it('stops watching and repeating when stopped', () => {
     setLocal(0)
     stop = startSayingReady()
