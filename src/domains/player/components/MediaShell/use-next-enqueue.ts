@@ -7,6 +7,10 @@ import { markAuto } from '@player/services/queue'
 import { isInRoom } from '@player/services/room-state'
 import type { DockLinks } from '@player/utils/dock-links'
 import {
+  autoQueueSkips,
+  isAutoQueueHalted,
+} from '@player/utils/auto-queue-skips'
+import {
   pickUpcomingEpisodesToEnqueue,
   seedUpcomingEpisodes,
   topUpEpisodes,
@@ -52,6 +56,7 @@ export const useNextEpisodeEnqueue = (
   // biome-ignore lint/correctness/useExhaustiveDependencies: autoUpcoming re-runs the effect so the next page is queued when the queue runs low
   useEffect(() => {
     if (!isOwnEpisode || isInRoom()) return
+    if (isAutoQueueHalted(current?.uid)) return
     const parsed: UpcomingEpisode[] = JSON.parse(upcomingKey)
     const list =
       parsed.length > 0 || nextNumber === undefined
@@ -61,7 +66,7 @@ export const useNextEpisodeEnqueue = (
       isEnabled,
       current,
       upcoming: list,
-      order: playerStore.getState().queue.order,
+      order: [...playerStore.getState().queue.order, ...autoQueueSkips()],
       pageMalId,
     })
     seedUpcomingEpisodes(items.map(markAuto))

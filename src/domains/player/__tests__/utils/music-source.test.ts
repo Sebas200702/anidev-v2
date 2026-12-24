@@ -5,6 +5,7 @@
  */
 import {
   buildMusicSourceUrl,
+  getDefaultSource,
   getResolutionOptions,
   getVersionOptions,
   hasVideoSource,
@@ -72,6 +73,30 @@ describe('source options', () => {
 
   it('without a version it lists every resolution once', () => {
     expect(getResolutionOptions(sources)).toEqual(['1080p', '720p', '480p'])
+  })
+
+  it('without a choice, the first file of the list is what plays', () => {
+    expect(getDefaultSource(sources, {})).toEqual({
+      defaultVersion: 1,
+      defaultResolution: '480p',
+    })
+  })
+
+  it('a chosen version or resolution narrows what plays', () => {
+    expect(getDefaultSource(sources, { version: 2 }).defaultResolution).toBe(
+      '720p'
+    )
+    expect(getDefaultSource(sources, { resolution: '1080p' })).toEqual({
+      defaultVersion: 2,
+      defaultResolution: '1080p',
+    })
+  })
+
+  it('a track without video still has a version', () => {
+    expect(getDefaultSource([source(3)], {})).toEqual({
+      defaultVersion: 3,
+      defaultResolution: undefined,
+    })
   })
 
   it('knows whether a version has video', () => {

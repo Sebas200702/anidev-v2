@@ -26,6 +26,7 @@ import { jsonResponse } from '@shared/http/api-response-serialize-util'
 import { UpstreamThrottledError } from '@media/errors'
 import { mediaRequestSchema } from '@media/schemas/media-schema'
 import { mediaService } from '@media/services/media'
+import { splitFullPath } from '@media/services/music-edge'
 import { isStreamedMedia } from '@media/utils/image/media-path-guards'
 import {
   chargeMediaMiss,
@@ -89,7 +90,8 @@ export const GET: APIRoute = withMediaMissBudget(
   withZodValidation(mediaRequestSchema)(async ({ request, validated }) => {
     const chargeMiss = () => chargeMediaMiss(getClientIp(request))
     try {
-      const parsed = mediaService.parsePath(validated.params.path)
+      const { path, isFull } = splitFullPath(validated.params.path)
+      const parsed = mediaService.parsePath(path)
 
       if (!parsed) {
         throw new DomainError(
@@ -104,7 +106,8 @@ export const GET: APIRoute = withMediaMissBudget(
           request,
           parsed,
           validated.query,
-          chargeMiss
+          chargeMiss,
+          isFull
         )
       }
 

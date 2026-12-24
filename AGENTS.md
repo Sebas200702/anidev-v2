@@ -135,6 +135,17 @@ empty named volume is seeded with the image directory's ownership, which keeps
 it writable by the non-root user. Set `MEDIA_CACHE_DIR` / `MEDIA_CACHE_BUDGET_MB`
 (MiB, default 512) in the app environment to override the path or the budget.
 
+Music audio and video are never kept on the server: only Cloudflare keeps them
+(`@media/services/music-edge`). `/media/music/:id/(audio|video)` answers ranges
+and is never cached; `…/full` answers the whole file with
+`Cloudflare-CDN-Cache-Control`. The first play streams from the first path while
+the server has Cloudflare fetch `/full`; later plays get a `302` to it.
+Cloudflare drops `Range` on cacheable paths, so it needs a last Cache Rule
+"Bypass cache" for `/media/music/*` paths ending in `/audio` or `/video`.
+A request with `x-music-warm` only gets the file ready (`warmMusicFile`): the
+next song once the current one is 10 s ahead, and the video when the pointer
+reaches its button.
+
 ## Commands
 
 | Script                     | Purpose                                                                                                                                                                                                         |
@@ -280,7 +291,7 @@ src/lib/        → infrastructure: auth, db, cache, monitoring
 src/domains/    → business slices: anime/ auth/ manga/ media/ music/ party/ people/ player/ producer/ search/ seo/ settings/ streaming/ user/
 src/pages/      → Astro pages + API routes (file-based routing)
 src/middleware/  → session middleware (auth-middleware.ts, registered in astro.config.mjs)
-src/layouts/    → app shell: base-layout + shell components (header, anonymous-notice) that compose domains
+src/layouts/    → app shell: base-layout + shell components (header) that compose domains
 src/shared/     → cross-cutting: http/ errors/ schemas/ components/ utils/ — never imports src/domains or src/layouts
 ```
 

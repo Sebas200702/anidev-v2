@@ -41,6 +41,7 @@ export const buildEpisodeSettingsTree = ({
   const matrix = buildLanguageChoices({
     languages: language.languages,
     selectedKey: language.selectedKey,
+    offKeys: language.offKeys,
     isSubtitleOff: language.isSubtitleOff ?? false,
     originalLabel: language.originalLabel ?? 'Japanese',
   })

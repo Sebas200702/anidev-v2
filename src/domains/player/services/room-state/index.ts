@@ -11,3 +11,4 @@ export type {
   RoomPerson,
   RoomSessionState,
 } from './types'
+export { isSameCut, type RoomVersion } from './version'

@@ -6,6 +6,7 @@
 export {
   describePosition,
   moveByKey,
+  nearestCorner,
   placePosition,
   toPercent,
   toPixels,

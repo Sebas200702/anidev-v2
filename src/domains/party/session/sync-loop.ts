@@ -17,6 +17,8 @@ const TICK_MS = 1000
 const SEEK_REST_MS = 4000
 /** Gap from which the room's page says "Catching up". */
 const VISIBLE_GAP_SECONDS = 0.3
+/** The media reports its second several times per second while it moves. */
+const STALLED_AFTER_MS = 2000
 
 const report = (change: { isCatchingUp: boolean; isHeld: boolean }) => {
   const state = partySessionStore.getState()
@@ -43,6 +45,9 @@ export const startSyncLoop = (now: () => number = Date.now) => {
     canNudge: boolean
   ) => {
     const gap = roomPosition(playback) - getPositionAt(local, now())
+    // Between reports the position is assumed to advance, which hides a video
+    // that stopped to load.
+    const isStalled = now() - local.positionAt.wallClock > STALLED_AFTER_MS
     const step = planSync({
       gap,
       rate: playback.rate,
@@ -50,7 +55,7 @@ export const startSyncLoop = (now: () => number = Date.now) => {
       canNudge,
     })
     report({
-      isCatchingUp: Math.abs(gap) > VISIBLE_GAP_SECONDS,
+      isCatchingUp: isStalled || Math.abs(gap) > VISIBLE_GAP_SECONDS,
       isHeld: false,
     })
     if (step.type === 'seek') {

@@ -18,6 +18,9 @@ import type { RawMediaStream } from '@media/types/fetch-raw-media-service-types'
 
 export type { RawMediaStream }
 
+/** Largest file handed whole to the CDN: a full-length video fits. */
+const MAX_WHOLE_BYTES = 256 * 1024 * 1024
+
 /** Any placeholder (default or `/placeholders/{kind}.svg`) means no raw media. */
 const isPlaceholderSrc = (src: string): boolean =>
   src === mediaServiceConfig.defaultPlaceholderUrl || isMediaPlaceholderUrl(src)
@@ -48,6 +51,8 @@ export const fetchRawMedia = async (
     version?: string
     resolution?: string
     range?: string
+    /** The whole file in one answer, for the CDN to keep. */
+    isWhole?: boolean
     /** Client abort: stops queued, backing-off and in-flight upstream work. */
     signal?: AbortSignal
   }
@@ -87,11 +92,13 @@ export const fetchRawMedia = async (
   // A video is far over the raw byte budget: without a Range some hosts
   // answer their whole body (200) or refuse. Ask for the first chunk instead,
   // so the client gets a playable 206 it can continue from.
-  const range =
-    overrides?.range ??
-    (String(params.mediaType) === VIDEO_MEDIA_TYPE ? 'bytes=0-' : undefined)
+  const isWhole = overrides?.isWhole ?? false
+  const firstChunk =
+    String(params.mediaType) === VIDEO_MEDIA_TYPE ? 'bytes=0-' : undefined
+  const range = isWhole ? undefined : (overrides?.range ?? firstChunk)
   const fetched = await fetchMediaStream(media.src, {
     range,
+    ...(isWhole ? { maxBytes: MAX_WHOLE_BYTES } : {}),
     signal: overrides?.signal,
   })
 

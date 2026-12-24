@@ -7,7 +7,7 @@
  * menus without options: the track still plays from its default files.
  */
 import {
-  getResolutionOptions,
+  getSelectionOptions,
   getVersionOptions,
   hasVideoSource,
   type MusicSourceInfo,
@@ -48,7 +48,7 @@ export const applySourceOptions = (
   patch({
     versions,
     versionIds,
-    resolutions: getResolutionOptions(rows, version),
+    ...getSelectionOptions(rows, { version }),
     hasVideo: rows.length === 0 || hasVideoSource(rows, version),
   })
 }

@@ -23,6 +23,9 @@ export interface MusicSession {
   version?: number
   /** Video resolution playing (`undefined` = the default one). */
   resolution?: string
+  /** What plays when the two above were not chosen. */
+  defaultVersion?: number
+  defaultResolution?: string
   versions: number[]
   /** Database id of each version, which keys its aligned lyrics cut. */
   versionIds: Record<number, number>

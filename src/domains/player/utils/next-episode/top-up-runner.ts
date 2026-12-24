@@ -12,6 +12,10 @@ import { dispatch } from '@player/commands/dispatch'
 import { markAuto } from '@player/services/queue'
 import { selectCurrentItem } from '@player/stores/use-player-store/selectors'
 import { playerStore } from '@player/stores/use-player-store/store'
+import {
+  autoQueueSkips,
+  isAutoQueueHalted,
+} from '@player/utils/auto-queue-skips'
 import { isTopUpDue, countAutoUpcoming } from '@player/utils/queue-window'
 import { setQueueRemaining } from '@player/utils/queue-window/remaining'
 import { fetchEpisodesAfter, getLastQueuedEpisode } from './top-up'
@@ -55,11 +59,16 @@ export const topUpEpisodes = async ({
   }
   const latest = playerStore.getState()
   const now = selectCurrentItem(latest)
+  // Cleared while the page was on its way.
+  if (isAutoQueueHalted(now?.uid)) {
+    requested.delete(key)
+    return
+  }
   const picked = pickUpcomingEpisodesToEnqueue({
     isEnabled,
     current: now,
     upcoming: episodes,
-    order: latest.queue.order,
+    order: [...latest.queue.order, ...autoQueueSkips()],
     pageMalId: malId,
   })
   if (picked.length > 0)

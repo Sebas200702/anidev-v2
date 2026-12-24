@@ -5,9 +5,8 @@
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { musicSessionStore } from '@player/engines/audio/session'
-import { createPreloader } from '@player/engines/audio/preloader'
+import { warmMusicFile } from '@player/engines/audio/preloader'
 import { createMusicRig } from '@player/__tests__/helpers/music-engine'
-import { FakeAudio } from '@player/__tests__/helpers/audio'
 
 beforeEach(() => vi.useFakeTimers())
 afterEach(() => {
@@ -48,21 +47,29 @@ describe('video choice before the sources answer', () => {
   })
 })
 
-describe('preloader', () => {
-  it('warms the file of the current mode', () => {
-    const element = new FakeAudio()
-    const preloader = createPreloader(() => element as never)
-    preloader.load(
-      {
-        uid: 'u2',
-        kind: 'music',
-        resourceId: 'music:8',
-        title: 'x',
-        transition: { crossfadeSeconds: 0, autoAdvance: true },
-        payload: { musicId: 8, mode: 'audio' },
-      },
-      'video'
+describe('getting the next file ready', () => {
+  it('asks the server to get it ready, not for the file', async () => {
+    const fetcher = vi.fn(async () => new Response('ab', { status: 206 }))
+    vi.stubGlobal('fetch', fetcher)
+    const { engine } = createMusicRig()
+    await engine.preload?.({
+      uid: 'u2',
+      kind: 'music',
+      resourceId: 'music:8',
+      title: 'x',
+      transition: { crossfadeSeconds: 0, autoAdvance: true },
+      payload: { musicId: 8, mode: 'audio' },
+    })
+    expect(fetcher).toHaveBeenCalledWith('/media/music/8/audio', {
+      headers: { 'x-music-warm': '1' },
+    })
+  })
+
+  it('a refusal is not an error', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => Promise.reject(new Error('down')))
     )
-    expect(element.src).toBe('/media/music/8/video')
+    await expect(warmMusicFile('/media/music/8/video')).resolves.toBeUndefined()
   })
 })

@@ -88,7 +88,7 @@ export function MiniTransport(props: Readonly<MiniTransportProps>) {
           strokeWidth={2}
         />
       </button>
-      <span className="font-label ml-2 text-11 text-neutral-300 tabular-nums">
+      <span className="font-label ml-2 min-w-0 truncate text-11 text-neutral-300 tabular-nums">
         {props.positionLabel} / {props.durationLabel}
       </span>
       <span className="flex-1" />

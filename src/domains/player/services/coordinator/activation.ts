@@ -1,15 +1,16 @@
 /**
- * Item activation: load an engine for the current item, or adopt the one a
- * crossfade already started.
+ * Item activation: load an engine for the current item, or go on with the one
+ * already loading it.
  *
  * @module domains/player/services/coordinator/activation
  */
 import { isInRoom } from '@player/services/room-state'
 import { getPositionAt } from '@player/utils/playback-position'
+import type { MediaItem } from '@player/types'
 import type { CoordinatorContext } from './context'
-import type { Incoming } from './crossfade'
 import { fail, onEvent } from './events'
 import { discardWarmed } from './lookahead'
+import { claimWarmSlot, continueWarmSlot } from './take-warm'
 
 /** Smallest explicit start, so an engine never applies its own resume. */
 const ROOM_MIN_START = 0.01
@@ -45,6 +46,29 @@ const getStartAt = (
   return isInRoom() ? Math.max(position, ROOM_MIN_START) : position
 }
 
+/** Loads `item` on the engine of its kind; `undefined` when superseded. */
+const loadOnEngine = async (
+  ctx: CoordinatorContext,
+  item: MediaItem,
+  startAt: number,
+  rate: number,
+  signal: AbortSignal
+) => {
+  if (signal.aborted) return undefined
+  const target = await ctx.registry.get(item.kind)
+  if (signal.aborted) return undefined
+  ctx.stopEngine()
+  if (ctx.engine && ctx.engine !== target) ctx.engine.pause()
+  ctx.engine = target
+  const surface = ctx.getSurface()
+  if (surface) target.attach(surface)
+  target.setVolume(ctx.effectiveVolume())
+  ctx.crossfader.settle(target)
+  if (rate !== 1) target.setRate(rate)
+  await target.load(item, { startAt, signal })
+  return target
+}
+
 /** Loads `uid` on its engine from the saved position and plays it. */
 export const activate = async (
   ctx: CoordinatorContext,
@@ -58,6 +82,7 @@ export const activate = async (
   retireOutgoing(ctx, item.kind)
   const mine = new AbortController()
   ctx.abort = mine
+  const slot = isRestart ? undefined : claimWarmSlot(ctx, uid)
   ctx.activeUid = uid
   ctx.activeNonce = state.queue.restartNonce
   ctx.preloadedUid = undefined
@@ -78,18 +103,12 @@ export const activate = async (
   // A restored (paused) item stays paused; anything else shows as loading.
   if (state.playback.status !== 'paused') ctx.setStatus('loading')
   try {
-    const target = await ctx.registry.get(item.kind)
-    if (mine.signal.aborted) return
-    ctx.stopEngine()
-    if (ctx.engine && ctx.engine !== target) ctx.engine.pause()
-    ctx.engine = target
-    const surface = ctx.getSurface()
-    if (surface) target.attach(surface)
-    target.setVolume(ctx.effectiveVolume())
-    ctx.crossfader.settle(target)
-    if (state.playback.rate !== 1) target.setRate(state.playback.rate)
-    await target.load(item, { startAt, signal: mine.signal })
-    if (mine.signal.aborted) return
+    const { rate } = state.playback
+    const target =
+      (slot && (await continueWarmSlot(ctx, slot, item, mine.signal))) ??
+      (await loadOnEngine(ctx, item, startAt, rate, mine.signal))
+    if (!target || mine.signal.aborted) return
+    if (slot && rate !== 1) target.setRate(rate)
     ctx.stopEngine = target.subscribe((event) => onEvent(ctx, event, item))
     ctx.syncPosition()
     ctx.isSettling = false
@@ -110,40 +129,4 @@ export const activate = async (
   } finally {
     if (ctx.abort === mine) ctx.isSettling = false
   }
-}
-
-/** Takes over the engine the crossfade already started. */
-export const adopt = (
-  ctx: CoordinatorContext,
-  taken: Incoming,
-  uid: string
-) => {
-  const item = ctx.store.getState().queue.items[uid]
-  const outgoing = ctx.engine
-  ctx.abort?.abort()
-  // The adopted track owns a fresh controller: without one the lookahead
-  // never warms or crossfades from it, so every other transition was a cut.
-  ctx.abort = new AbortController()
-  ctx.stopEngine()
-  ctx.activeUid = uid
-  ctx.activeNonce = ctx.store.getState().queue.restartNonce
-  ctx.preloadedUid = undefined
-  ctx.crossfadeUid = undefined
-  ctx.gapless.reset()
-  discardWarmed(ctx)
-  ctx.hasStarted = false
-  ctx.patch({ details: undefined })
-  // A skip during a fade: the earlier outgoing engine goes now, never three at once.
-  ctx.crossfader.dispose()
-  if (outgoing)
-    ctx.crossfader.retire(
-      outgoing,
-      taken.overlapSeconds ?? ctx.store.getState().prefs.crossfadeSeconds
-    )
-  ctx.registry.adopt(taken.engine.kind, taken.engine)
-  ctx.engine = taken.engine
-  ctx.stopEngine = ctx.engine.subscribe((event) => onEvent(ctx, event, item))
-  ctx.syncPosition()
-  ctx.setStatus('playing')
-  ctx.markStarted(item)
 }

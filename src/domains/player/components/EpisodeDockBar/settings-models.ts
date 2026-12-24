@@ -13,6 +13,8 @@ import type { QualityPref } from '@player/types'
 export interface LanguageMenuProps {
   languages: readonly PlaybackLanguageOption[]
   selectedKey: string | null
+  /** Languages that only come in another cut than the room's. */
+  offKeys?: readonly string[]
   /** The soft subtitle track is turned off. */
   isSubtitleOff?: boolean
   /** Label of the original audio, e.g. `Japanese`. */

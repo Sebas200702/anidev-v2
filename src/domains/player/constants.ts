@@ -22,6 +22,9 @@ export const PREVIOUS_RESTART_SECONDS = 3
 /** Preload the next item when this many seconds remain beyond the crossfade. */
 export const PRELOAD_LEAD_SECONDS = 10
 
+/** Music this far ahead in the buffer can spare the line for the next song. */
+export const PRELOAD_SPARE_SECONDS = 10
+
 /** Floor for the preload window, regardless of crossfade length. */
 export const PRELOAD_MIN_WINDOW_SECONDS = 20
 

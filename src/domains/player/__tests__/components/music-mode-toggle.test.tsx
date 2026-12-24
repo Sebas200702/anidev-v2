@@ -12,6 +12,7 @@ import {
 import { getThumb } from '@player/components/MobileBar/thumb'
 import { musicControls, patchMusicSession } from '@player/engines/audio/session'
 import { act } from 'react'
+import { flushSync } from 'react-dom'
 import { createRoot, type Root } from 'react-dom/client'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -82,6 +83,34 @@ function Probe() {
   const mode = useMusicMode()
   return <button type="button" onClick={mode.onToggle} />
 }
+
+let onIntent = () => {}
+function Intent() {
+  onIntent = useMusicMode().onIntent
+  return null
+}
+
+describe('the video gets ready when a click is likely', () => {
+  it('once, and only when there is a video to switch to', () => {
+    const fetcher = vi.fn(async () => new Response('ab'))
+    vi.stubGlobal('fetch', fetcher)
+    const host = document.createElement('div')
+    const root = createRoot(host)
+    flushSync(() => root.render(<Intent />))
+    patchMusicSession({ musicId: 77, mode: 'audio', hasVideo: false })
+    onIntent()
+    expect(fetcher).not.toHaveBeenCalled()
+    patchMusicSession({ hasVideo: true })
+    onIntent()
+    onIntent()
+    expect(fetcher).toHaveBeenCalledTimes(1)
+    expect(fetcher).toHaveBeenCalledWith('/media/music/77/video', {
+      headers: { 'x-music-warm': '1' },
+    })
+    root.unmount()
+    vi.unstubAllGlobals()
+  })
+})
 
 describe('useMusicMode', () => {
   let root: Root

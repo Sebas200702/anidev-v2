@@ -15,6 +15,7 @@ import type { StaleResult } from '@lib/cache/cache-store-types'
 import { sourceRefresher } from '@streaming/services/source-refresh'
 import { streamingService } from '@streaming/services/streaming'
 import type { AnimeKnownOptions } from '@anime/utils/anime-known'
+import { loadEpisodeDurations } from './durations'
 import { loadEpisodesPage } from './episodes-page'
 import { loadEpisodeDetail, loadEpisodeForPage } from './episode-detail'
 import { loadEpisodePlaybackState } from './playback-poll'
@@ -137,4 +138,7 @@ export const animeEpisodesService = {
   ): Promise<AnimeEpisodePlaybackState> {
     return loadEpisodePlaybackState(malId, number)
   },
+
+  /** Seconds each source lasts, by source id; same length, same cut. */
+  getEpisodeDurations: loadEpisodeDurations,
 }

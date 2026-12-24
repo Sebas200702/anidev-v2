@@ -22,6 +22,8 @@ import {
   preferredLanguages,
   type PlaybackLanguageOption,
 } from './languages'
+import { isOptionAlive } from './other-language'
+import { isOptionOn } from './room-version'
 import { episodeSessionStore } from './session'
 
 /** The option the viewer would start on now, when it beats the current one. */
@@ -33,7 +35,13 @@ const betterOption = (
   if (readLanguagePref(item.payload.malId)) return undefined
   const { preferred, fallback, audio } = readPrefs().language
   const tags = preferredLanguages([episodeLanguageTag(preferred), fallback])
-  const best = chooseInitialLanguage(data.languages, tags, audio)
+  const best = chooseInitialLanguage(
+    data.languages.filter(
+      (language) => isOptionOn(ctx, language) && isOptionAlive(ctx, language)
+    ),
+    tags,
+    audio
+  )
   if (!best || languageKey(best) === languageKey(option)) return undefined
   // Without a match the ranking falls back to "first option": not an upgrade.
   return tags.some((tag) => hasLanguage([best], tag)) ? best : undefined

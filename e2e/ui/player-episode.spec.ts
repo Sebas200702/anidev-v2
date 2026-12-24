@@ -54,8 +54,8 @@ test.describe('episode in the persistent shell', () => {
     await expect.poll(() => isPlaying(page)).toBe(true)
 
     // The header link is a client-side navigation to another episode: the
-    // page's item replaces the current one in the docked frame, paused, and no
-    // mini-player remains.
+    // page's item replaces the current one in the docked frame, and no
+    // mini-player remains. An episode of the same anime keeps playing.
     await page.getByRole('link', { name: /Next/ }).first().click()
     await expect(page).toHaveURL(new RegExp(`${episodeUrl(2)}$`))
     await expect(page.locator('[data-player-dock]')).toHaveAttribute(
@@ -63,7 +63,8 @@ test.describe('episode in the persistent shell', () => {
       'active'
     )
     await expect(page.locator(MINI)).toBeHidden()
-    await expect.poll(() => isPlaying(page)).toBe(false)
+    await expect.poll(() => currentTime(page)).toBeGreaterThan(0)
+    await expect.poll(() => isPlaying(page)).toBe(true)
     await expect(page.locator(VIDEO)).toHaveCount(1)
 
     await page.goBack()
@@ -105,7 +106,9 @@ test.describe('episode in the persistent shell', () => {
     await expect(page.locator(VIDEO)).toHaveCount(1)
   })
 
-  test('keyboard shortcuts work inside the player only', async ({ page }) => {
+  test('keyboard shortcuts work in the player or with nothing focused', async ({
+    page,
+  }) => {
     await page.goto(episodeUrl(1))
     await dockPlay(page).click()
     await expect.poll(() => isPlaying(page)).toBe(true)
@@ -124,11 +127,17 @@ test.describe('episode in the persistent shell', () => {
     await expect.poll(() => isPlaying(page)).toBe(true)
     expect(await page.evaluate(() => window.scrollY)).toBe(scrollBefore)
 
-    // Outside the player the key is not ours: nothing toggles.
-    await page.evaluate(() => {
-      ;(document.activeElement as HTMLElement | null)?.blur()
-      document.body.focus()
-    })
+    // Nothing focused on the player's page: the keys are still the player's.
+    await page.evaluate(() =>
+      (document.activeElement as HTMLElement | null)?.blur()
+    )
+    await page.keyboard.press('Space')
+    await expect.poll(() => isPlaying(page)).toBe(false)
+    await page.keyboard.press('Space')
+    await expect.poll(() => isPlaying(page)).toBe(true)
+
+    // Focus on another control of the page: nothing toggles.
+    await page.locator('header a').first().focus()
     await page.keyboard.press('Space')
     // Let the key event and two frames settle before asserting nothing moved.
     await page.evaluate(

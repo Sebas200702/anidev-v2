@@ -10,7 +10,7 @@ import {
   makeHandlers,
 } from './stream-transport-support'
 import { openStream } from '@party/session/stream'
-import { WS_SILENCE_MS } from '@party/session/stream-ws'
+import { WS_OPENING_MS, WS_SILENCE_MS } from '@party/session/stream-ws'
 
 beforeEach(() => {
   vi.useFakeTimers()
@@ -54,6 +54,15 @@ describe('openStream over WebSocket', () => {
       '/api/party-rooms/ROOM1/events'
     )
     expect(h.onDropped).not.toHaveBeenCalled()
+  })
+
+  it('falls back to SSE when nobody answers the handshake', () => {
+    openStream('ROOM1', makeHandlers())
+    const { close } = lastSocket()
+    vi.advanceTimersByTime(WS_OPENING_MS)
+    expect(close).toHaveBeenCalled()
+    lastSocket().drop(1006)
+    expect(FakeEventSource.instances).toHaveLength(1)
   })
 
   it('uses SSE straight away without WebSocket support', () => {

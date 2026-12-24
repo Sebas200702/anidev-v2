@@ -31,21 +31,21 @@ const ICON = 'text-on-surface-subtle size-3.5'
 ---
 
 <div
-  class="border-border text-on-surface-muted grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 border-b py-2 text-11 tracking-[0.12em] whitespace-nowrap lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] page-gutter"
+  class="border-border text-on-surface-muted grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 border-b py-2 text-11 tracking-[0.12em] whitespace-nowrap xl:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] page-gutter"
 >
   <p class="flex min-w-0 items-center gap-3.5 overflow-hidden">
     <span class="text-on-surface inline-flex items-center gap-1.5">
       <Icon icon={IconCalendar} class={ICON} aria-hidden="true" />
       {issueDate}
     </span>
-    <span class="inline-flex items-center gap-1.5 lg:hidden">
+    <span class="inline-flex items-center gap-1.5 xl:hidden">
       <Icon icon={SeasonIcon} class={ICON} aria-hidden="true" />
       {season.name}
     </span>
   </p>
 
   <p
-    class="hidden items-center gap-3 uppercase before:h-px before:w-5 before:bg-border-strong after:h-px after:w-5 after:bg-border-strong lg:flex"
+    class="hidden items-center gap-3 uppercase before:h-px before:w-5 before:bg-border-strong after:h-px after:w-5 after:bg-border-strong xl:flex"
   >
     <span class="text-on-surface inline-flex items-center gap-1.5">
       <Icon icon={SeasonIcon} class={ICON} aria-hidden="true" />

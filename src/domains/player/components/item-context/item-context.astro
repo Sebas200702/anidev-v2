@@ -10,7 +10,8 @@
  * description yet." instead of leaving a gap; `progress` (0–1) draws the
  * watched bar on the artwork; `artworkBadge` labels a borrowed image (a song
  * shown with its anime poster). `nav` adds the previous / next cards: a
- * column on the right from `lg`, a two-card row under the text below it; a
+ * column on the right where the block has room, a two-card row under the text
+ * where it does not; a
  * missing neighbour shows a disabled card. With `spoilers` the artwork, title and
  * description carry `data-spoiler` (`thumb`, `title`, `synopsis`). A chapter's frame is the
  * `[data-item-artwork]` slot the shell fills with the reader's second page (the first is usually credits).
@@ -48,8 +49,9 @@ const canHydrateProgress = malId !== undefined && episodeId !== undefined
 
 <section
   aria-labelledby={headingId}
-  class="flex flex-col gap-4 lg:flex-row lg:items-start lg:gap-5"
+  class="@container"
 >
+  <div class="flex flex-col gap-4 @2xl:flex-row @2xl:items-start @2xl:gap-5">
   <div class="flex min-w-0 flex-1 items-start gap-4 sm:gap-5">
     <ItemArtwork
       kind={kind}
@@ -87,7 +89,7 @@ const canHydrateProgress = malId !== undefined && episodeId !== undefined
     nav && (
       <nav
         aria-label="Neighbour items"
-        class="grid grid-cols-2 gap-2 lg:w-64 lg:flex-none lg:grid-cols-1"
+        class="grid grid-cols-2 gap-2 @2xl:w-64 @2xl:flex-none @2xl:grid-cols-1"
       >
         <NavCard
           side="previous"
@@ -106,6 +108,7 @@ const canHydrateProgress = malId !== undefined && episodeId !== undefined
       </nav>
     )
   }
+  </div>
 </section>
 
 <script>

@@ -18,7 +18,8 @@
 import { getCurrentUid } from '@player/services/queue'
 import type { PlayerState } from '@player/stores/use-player-store/types'
 import type { PlaybackStatus } from '@player/types'
-import { activate, adopt } from './activation'
+import { activate } from './activation'
+import { adopt } from './adopt'
 import { type CoordinatorDeps, createContext } from './context'
 import type { PlaybackControls } from './controls'
 import type { Coordinator } from './coordinator-types'
@@ -95,7 +96,9 @@ export const createCoordinator = (deps: CoordinatorDeps): Coordinator => {
     toggle() {
       if (getCurrentUid(store.getState().queue) === undefined) return
       const { status } = store.getState().playback
-      if (status === 'idle' || status === 'error') return
+      if (status === 'idle') return
+      // Play on something that failed means "try again".
+      if (status === 'error') return controls.retry()
       if (status === 'ended') controls.seek(0)
       ctx.setStatus(
         status === 'paused' || status === 'ended' ? 'playing' : 'paused'

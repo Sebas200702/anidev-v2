@@ -4,7 +4,7 @@
  *
  * @module domains/party/components/RoomStage/RoomStage
  * @remarks
- * Lives inside the room's dock, above the media layer; only its cards take
+ * Lives inside the room's dock, above the media layer and its notices (z-30); only its cards take
  * presses, so the player underneath keeps working.
  */
 import '@party/components/room-surfaces'
@@ -38,7 +38,7 @@ export function RoomStage({ code }: Readonly<{ code: string }>) {
     return dismissEnding
   }, [enter])
   return (
-    <div ref={ref} className="pointer-events-none absolute inset-0 z-30">
+    <div ref={ref} className="pointer-events-none absolute inset-0 z-[31]">
       {hasFailed ? <StageRetry onRetry={enter} /> : <StageState />}
       <StageFeed />
     </div>

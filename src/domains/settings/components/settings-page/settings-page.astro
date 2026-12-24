@@ -39,7 +39,7 @@ const registerHref = `/register?callbackURL=${encodeURIComponent(getSettingsHref
     <p class="font-heading mb-5 text-32 leading-tight font-bold tracking-tight">Preferences</p>
     {
       !isSignedIn && (
-        <div data-hide-for-guest class="bg-surface-raised border-border-strong rounded-editorial mb-5 border-2 p-4">
+        <div class="bg-surface-raised border-border-strong rounded-editorial mb-5 border-2 p-4">
           <p class="text-15">Saved only in this browser. If you clear its data, they go too.</p>
           <a href={registerHref} class="button-primary mt-3 min-h-11">
             <Icon icon={IconUserPlus} aria-hidden="true" class="size-4.5" />

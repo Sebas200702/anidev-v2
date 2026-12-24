@@ -41,6 +41,20 @@ The `/media/[...path]` endpoint MUST stream episode and music assets using a `Re
 - **WHEN** a client sends `GET /media/music/1/video` without a `Range` header
 - **THEN** the server fetches the upstream asset with `Range: bytes=0-` (hosts that require a range answer) and responds with `206 Partial Content` and `Content-Range` for the first chunk; a client-provided `Range` is forwarded unchanged and audio/image requests are not altered
 
+### Requirement: Music files are kept by the CDN only
+
+The server MUST NOT store music audio or video, and browsers MUST be told not to (`Cache-Control: private, no-store`). A first play MUST be streamed with its ranges while the CDN is asked for the whole file (`/full`), and a play MUST be sent to that copy only after the CDN answered from it.
+
+#### Scenario: A song played before
+
+- **WHEN** a listener starts a file the CDN holds
+- **THEN** the server answers `302` to its `/full` path and does not ask the upstream host
+
+#### Scenario: The CDN does not keep the file
+
+- **WHEN** the CDN fetched the file but does not answer from its own copy
+- **THEN** plays keep streaming from the first path
+
 ### Requirement: Outbound media fetches enforce timeouts and SSRF protection
 
 The media fetch service MUST reject non-HTTPS URLs, URLs with embedded credentials, and loopback, private, or link-local IP addresses, and MUST apply a default timeout via `AbortSignal.timeout` when no signal is provided.

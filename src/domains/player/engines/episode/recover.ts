@@ -10,6 +10,7 @@
  */
 import type { EngineEvent } from '@player/types'
 import type { EpisodeContext } from './context'
+import { recoverForRoom } from './room-align'
 
 /** Builds the recovery handler of one engine. */
 export const createRecovery = (
@@ -25,7 +26,7 @@ export const createRecovery = (
     intent ??= { wasPlaying: !video.paused, position: video.currentTime }
     const { wasPlaying, position } = intent
     try {
-      await ctx.failover.recover(position)
+      await recoverForRoom(ctx, position)
       await afterReopen(wasPlaying)
     } catch {
       if (!ctx.controller.signal.aborted)

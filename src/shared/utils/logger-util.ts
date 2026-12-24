@@ -17,6 +17,7 @@
  * @see {@link logger}
  */
 
+import { createRequire } from 'node:module'
 import pino, { type Logger } from 'pino'
 import { env } from '@config/env'
 
@@ -73,7 +74,9 @@ export const logger: Logger = pino({
   },
   transport: isDev
     ? {
-        target: 'pino-pretty',
+        // Resolved here: pino looks from the caller's path, which the dev
+        // server garbles on Windows.
+        target: createRequire(import.meta.url).resolve('pino-pretty'),
         options: {
           colorize: true,
           translateTime: 'SYS:standard',

@@ -36,6 +36,12 @@ const describeRoom = (state: PartySessionState) => {
   })
 }
 
+/** The cut of the episode everybody's player has to match. */
+const versionOf = ({ playback }: PartySessionState) =>
+  playback?.uid && playback.version
+    ? { uid: playback.uid, ...playback.version }
+    : null
+
 /** Pausing and skipping would bury the conversation. */
 const isWorthKeeping = (event: RoomEvent) =>
   event.type === 'members' ||
@@ -62,7 +68,10 @@ export const feedEvent = (event: RoomEvent): void => {
   if (after === before) return
   partySessionStore.setState(after)
   if (after.playback !== before.playback)
-    updateRoom({ isWaiting: after.playback?.status === 'loading' })
+    updateRoom({
+      isWaiting: after.playback?.status === 'loading',
+      version: versionOf(after),
+    })
   if (event.type === 'room' || event.type === 'members') describeRoom(after)
   // The snapshot's queue comes with a playback event only when there is one.
   if (event.type === 'queue') {

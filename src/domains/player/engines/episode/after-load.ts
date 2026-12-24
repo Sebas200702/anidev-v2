@@ -76,7 +76,8 @@ export const loadChapters = async (
   ) => Promise<readonly SkipSegment[]>
 ): Promise<void> => {
   const payload = ctx.item?.payload
-  if (!payload || duration <= 0) return
+  // `NaN` until the media says how long it lasts.
+  if (!payload || Number.isNaN(duration) || duration <= 0) return
   const segments = await fetchSegments(
     payload.malId,
     payload.number,

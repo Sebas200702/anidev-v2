@@ -9,13 +9,16 @@ import {
 } from '@player/services/coordinator/lookahead'
 import { describe, expect, it, vi } from 'vitest'
 
-const makeCtx = (isSwitching: boolean) => {
+const makeCtx = (
+  isSwitching: boolean,
+  snapshot: object = { position: 99, duration: 100 }
+) => {
   const preload = vi.fn()
   const begin = vi.fn(async () => undefined)
   const prepare = vi.fn(async () => undefined)
   const upcoming = { uid: 'b', kind: 'music' }
   const ctx = {
-    engine: { getSnapshot: () => ({ position: 99, duration: 100 }) },
+    engine: { getSnapshot: () => snapshot },
     abort: new AbortController(),
     crossfader: { isBusy: false, begin, prepare },
     registry: { get: async () => ({ preload }) },
@@ -40,6 +43,24 @@ const item = {
   kind: 'music',
   transition: { autoAdvance: true },
 } as never
+
+describe('getting the next song ready early', () => {
+  const early = { position: 5, duration: 100, buffered: 30 }
+
+  it('starts as soon as the playing song is well ahead', async () => {
+    const { ctx, preload } = makeCtx(false, early)
+    maybePreload(ctx, item)
+    await Promise.resolve()
+    expect(preload).toHaveBeenCalled()
+  })
+
+  it('is only for songs: an episode waits for the end', async () => {
+    const { ctx, preload } = makeCtx(false, early)
+    maybePreload(ctx, { uid: 'a', kind: 'episode' } as never)
+    await Promise.resolve()
+    expect(preload).not.toHaveBeenCalled()
+  })
+})
 
 describe('look-ahead during a switch', () => {
   it('does not warm the next item', async () => {

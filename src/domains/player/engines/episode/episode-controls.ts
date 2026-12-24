@@ -17,6 +17,7 @@ import {
   patchSession,
 } from './session'
 import { isSameOption, languageKey } from './languages'
+import { fitsRoom } from './room-version'
 import { createSourceSwitch, pickLanguage, rememberLanguage } from './switch'
 import { syncSubtitleTracks } from './video'
 
@@ -68,12 +69,13 @@ export const createEpisodeControls = (
     autoSelectLanguage: (key) => pickLanguage(ctx, key, switchSource, true),
     public: {
       selectLanguage(key) {
+        if (episodeSessionStore.getState().offKeys.includes(key)) return
         ctx.isLanguageManual = true
         pickLanguage(ctx, key, switchSource)
       },
       selectServer(id) {
         const choice = serversOf(ctx).find(({ source }) => source.id === id)
-        if (!choice) return
+        if (!choice || !fitsRoom(ctx, id)) return
         ctx.isLanguageManual = true
         const { source, option } = choice
         const previous = { option: ctx.option, isOff: ctx.isSubtitleOff }

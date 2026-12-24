@@ -94,4 +94,18 @@ describe('buildLanguageChoices', () => {
     expect(checked?.label).toBe('Español · built into the video')
     expect(checked?.key).toBe('hardsub:es')
   })
+
+  it('shows what the room cannot mix, off and with the reason', () => {
+    const { audios, subtitles } = buildLanguageChoices({
+      ...base,
+      selectedKey: 'sub:en',
+      offKeys: ['dub:es-419', 'sub:es'],
+    })
+    expect(audios[1]).toMatchObject({
+      isEnabled: false,
+      reason: 'Different cut: it would drift from the room',
+    })
+    const spanish = subtitles.filter(({ label }) => label.startsWith('Español'))
+    expect(spanish.map(({ isEnabled }) => isEnabled)).toEqual([false, true])
+  })
 })

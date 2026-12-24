@@ -34,14 +34,20 @@ export const isNextCardDue = ({
   return duration - position <= NEXT_CARD_LEAD_S
 }
 
-/** Countdown of the card: whole seconds left and the share of the lead. */
+/**
+ * Countdown of the card: whole seconds left and the share of the lead.
+ *
+ * @param waitSeconds - Pause after the end before the next one starts; counted
+ * from the first second, so the number never goes back up
+ */
 export const nextCardCountdown = (
   position: number,
-  duration: number
+  duration: number,
+  waitSeconds = 0
 ): { seconds: number; remaining: number } => {
-  const left = Math.max(duration - position, 0)
+  const left = Math.max(duration - position, 0) + waitSeconds
   return {
     seconds: Math.ceil(left),
-    remaining: Math.min(left / NEXT_CARD_LEAD_S, 1),
+    remaining: Math.min(left / (NEXT_CARD_LEAD_S + waitSeconds), 1),
   }
 }

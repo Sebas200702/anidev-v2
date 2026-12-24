@@ -35,6 +35,7 @@ export const buildTickets = ({
   isSwitching: session.isSwitching,
   language: {
     languages: session.languages,
+    offKeys: session.offKeys,
     selectedKey: session.selectedKey,
     isSubtitleOff: session.isSubtitleOff,
     originalLabel: session.originalLabel,

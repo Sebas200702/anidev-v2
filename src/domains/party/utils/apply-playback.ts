@@ -19,6 +19,10 @@ const idleState = (nowMs: number): PartyPlaybackState => ({
   rate: 1,
 })
 
+/** The version belongs to what was on: another item starts without one. */
+const versionFor = (current: PartyPlaybackState, uid: string | null) =>
+  current.uid === uid ? {} : { version: undefined }
+
 /** The state after `command`, without mutating `state`. */
 export const applyPlaybackCommand = (
   state: PartyPlaybackState | undefined,
@@ -49,6 +53,7 @@ export const applyPlaybackCommand = (
     case 'setCurrent':
       return {
         ...current,
+        ...versionFor(current, command.payload.uid),
         uid: command.payload.uid,
         status: command.payload.uid === null ? 'idle' : 'playing',
         positionAt: anchored(0),
@@ -74,6 +79,7 @@ export const switchCurrent = (
   const status = uid !== null && wasPlaying ? 'playing' : 'paused'
   return {
     ...current,
+    ...versionFor(current, uid),
     uid,
     status: uid === null ? 'idle' : status,
     positionAt: { position: 0, wallClock: nowMs },

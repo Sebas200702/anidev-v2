@@ -6,7 +6,8 @@
  * One row, as each kind's mockup figure draws it: the hero, the time, the
  * timeline, the end time, then the kind's icons — the playback controls, a
  * separator, the rest with the gear where the figure puts it — and
- * fullscreen last. The meta line goes below. On a phone the row keeps play,
+ * fullscreen last. The meta line goes below. Where the bar is narrow (a phone,
+ * or next to the queue on a small laptop) the row keeps play,
  * `12:48 / 24:00`, the icons, the gear and fullscreen, and the timeline
  * becomes a strip above it. A passing notice is a chip on the frame.
  */
@@ -59,22 +60,24 @@ export function ControlBar(props: Readonly<ControlBarProps>) {
       {...(props.dataName ? { [`data-${props.dataName}`]: '' } : {})}
     >
       <RoomStrip isDocked />
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 sm:h-14 max-sm:gap-x-1">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 @2xl:h-14 max-sm:gap-x-1">
         {props.hero}
-        <span className={`${TIME} text-neutral-200 max-sm:ml-2`}>
+        <span
+          className={`${TIME} text-neutral-200 @max-2xl:min-w-0 max-sm:ml-2`}
+        >
           {props.position}
-          <span className="text-neutral-500 sm:hidden">
+          <span className="text-neutral-500 @2xl:hidden">
             {' '}
             / {props.duration}
           </span>
         </span>
-        <div className="flex min-w-0 flex-1 max-sm:order-first max-sm:basis-full">
+        <div className="flex min-w-0 flex-1 @max-2xl:order-first @max-2xl:basis-full">
           {props.timeline}
         </div>
-        <span className={`${TIME} text-right text-neutral-300 max-sm:hidden`}>
+        <span className={`${TIME} text-right text-neutral-300 @max-2xl:hidden`}>
           {props.duration}
         </span>
-        <span className="flex items-center gap-0.5 pl-1.5 max-sm:ml-auto max-sm:pl-0">
+        <span className="flex items-center gap-0.5 pl-1.5 @max-2xl:ml-auto @max-2xl:pl-0">
           {props.transport}
           <i
             aria-hidden="true"

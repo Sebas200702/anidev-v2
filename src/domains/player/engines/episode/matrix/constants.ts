@@ -20,4 +20,6 @@ export const REASON_NEEDS_ORIGINAL = 'Requires SUB or HARDSUB mode'
 export const REASON_HARDSUB_ON = 'Subtitles are built into the video'
 export const REASON_DUB_NO_SUBTITLES = 'The dub has no subtitles'
 
+export const REASON_OTHER_CUT = 'Different cut: it would drift from the room'
+
 export const LABEL_SUBTITLES_OFF = 'Desactivados'

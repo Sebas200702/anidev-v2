@@ -78,11 +78,12 @@ describe('persistent video failure mid-playback', () => {
     expect(musicSessionStore.getState().mode).toBe('audio')
   })
 
-  it('gives up on a video that stalls without an error', async () => {
+  it('waits for a slow video instead of leaving it for the audio', async () => {
     const { video, audio } = await playingVideo()
     video.emit('waiting')
-    await vi.advanceTimersByTimeAsync(20_000)
-    expect(audio.src).toContain('/audio')
+    await vi.advanceTimersByTimeAsync(120_000)
+    expect(audio.src).toBe('')
+    expect(musicSessionStore.getState().mode).toBe('video')
   })
 
   it('still retries a single transient error and keeps the video', async () => {

@@ -4,6 +4,7 @@
  * ({@link upstreamHeaders}) for upstream CDN compatibility. Used by {@link mediaService.fetchImageBuffer} in the optimization pipeline.
  */
 import { UpstreamThrottledError } from '@media/errors'
+import { withIdleTimeout } from '@http/idle-timeout'
 import { DomainError, InfraError } from '@shared/errors/app-error'
 import { ErrorCodes } from '@shared/errors/codes'
 import { assertValidRangeHeader } from './assert-range'
@@ -43,9 +44,10 @@ export { fetchMediaAsset } from './fetch-asset'
  */
 export const fetchMediaStream = async (
   mediaUrl: string,
-  { signal, accept = '*/*', range }: FetchMediaOptions = {}
+  { signal, accept = '*/*', range, maxBytes }: FetchMediaOptions = {}
 ): Promise<FetchedMediaStream> => {
   if (range) assertValidRangeHeader(range)
+  const budget = maxBytes ?? MAX_RAW_MEDIA_BYTES
   try {
     const request = () =>
       fetchWithHandshakeTimeout(
@@ -53,7 +55,7 @@ export const fetchMediaStream = async (
         {
           headers: {
             ...upstreamHeaders(mediaUrl, accept),
-            ...(range ? { Range: clampRange(range) } : {}),
+            ...(range ? { Range: clampRange(range, maxBytes) } : {}),
           },
         },
         signal
@@ -88,10 +90,7 @@ export const fetchMediaStream = async (
     }
 
     const declaredLength = response.headers.get('content-length')
-    if (
-      declaredLength !== null &&
-      Number(declaredLength) > MAX_RAW_MEDIA_BYTES
-    ) {
+    if (declaredLength !== null && Number(declaredLength) > budget) {
       throw new InfraError(
         ErrorCodes.EXTERNAL_API_ERROR,
         'Media payload exceeds byte budget',
@@ -112,8 +111,8 @@ export const fetchMediaStream = async (
 
     return {
       stream: withByteBudget(
-        response.body as ReadableStream<Uint8Array>,
-        MAX_RAW_MEDIA_BYTES,
+        withIdleTimeout(response.body as ReadableStream<Uint8Array>),
+        budget,
         mediaUrl
       ),
       mimeType: contentType.split(';')[0]?.trim() || 'application/octet-stream',

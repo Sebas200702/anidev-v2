@@ -6,8 +6,9 @@
 import {
   PRELOAD_LEAD_SECONDS,
   PRELOAD_MIN_WINDOW_SECONDS,
+  PRELOAD_SPARE_SECONDS,
 } from '@player/constants'
-import type { MediaItem, QueueState } from '@player/types'
+import type { EngineSnapshot, MediaItem, QueueState } from '@player/types'
 
 /**
  * Whether the next item should be warmed now.
@@ -28,6 +29,23 @@ export const shouldPreload = (
   )
   return duration - position < window
 }
+
+/**
+ * Whether the playing song has enough ahead to get the next one ready early.
+ *
+ * @remarks
+ * The next video comes from a slow host: the sooner the server asks for it,
+ * the more of it is there when its turn comes. A song that barely keeps up
+ * keeps the line for itself until `shouldPreload`.
+ */
+export const canSpareLine = ({
+  position,
+  duration,
+  buffered,
+}: Pick<EngineSnapshot, 'position' | 'duration' | 'buffered'>): boolean =>
+  position > 0 &&
+  duration > 0 &&
+  buffered >= Math.min(position + PRELOAD_SPARE_SECONDS, duration - 0.5)
 
 /**
  * Uid that "next" would play after the current item, without applying it.

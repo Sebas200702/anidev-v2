@@ -8,6 +8,7 @@ import { countWaiting } from './asks'
 import { syncClock } from './clock'
 import { startLineUp } from './line-up'
 import { startSayingReady } from './say-ready'
+import { startSayingVersion } from './say-version'
 import { partySessionStore } from './store'
 import { startSyncLoop } from './sync-loop'
 
@@ -48,6 +49,7 @@ export const startTimers = (code: string): (() => void)[] => [
   countWaiting(),
   startLineUp(),
   startSayingReady(),
+  startSayingVersion(),
   sayGoodbye(code),
   keepSeat(code),
   every(CLOCK_MS, syncClock),

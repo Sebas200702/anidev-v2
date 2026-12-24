@@ -3,7 +3,8 @@
  *
  * @module domains/party/components/SyncGauge/SyncGauge
  */
-export type SyncStatus = 'connecting' | 'synced' | 'catching' | 'reconnecting'
+export type SyncStatus =
+  'connecting' | 'synced' | 'catching' | 'held' | 'reconnecting'
 
 const LOOKS: Record<SyncStatus, { text: string; tone: string }> = {
   connecting: {
@@ -12,6 +13,7 @@ const LOOKS: Record<SyncStatus, { text: string; tone: string }> = {
   },
   synced: { text: 'In sync', tone: '[--at:0.5] text-success' },
   catching: { text: 'Catching up', tone: '[--at:0.28] text-warning' },
+  held: { text: 'Paused here', tone: '[--at:0.08] text-on-surface-subtle' },
   reconnecting: { text: 'Reconnecting', tone: '[--at:0.1] text-warning' },
 }
 

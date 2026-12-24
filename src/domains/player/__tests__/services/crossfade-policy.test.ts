@@ -9,6 +9,7 @@ import {
   shouldCrossfade,
   shouldPreload,
 } from '@player/services/coordinator'
+import { canSpareLine } from '@player/services/coordinator/preload'
 import { describe, expect, it } from 'vitest'
 import { makeItem } from '@player/__tests__/helpers/queue'
 
@@ -57,6 +58,17 @@ describe('shouldPreload window', () => {
     expect(shouldPreload(185, 200, 0)).toBe(true)
     expect(shouldPreload(165, 200, 12)).toBe(false)
     expect(shouldPreload(179, 200, 12)).toBe(true)
+  })
+})
+
+describe('canSpareLine', () => {
+  it('needs the song to be well ahead, or already whole', () => {
+    const at = (position: number, buffered: number) =>
+      canSpareLine({ position, buffered, duration: 90 })
+    expect(at(0, 90)).toBe(false)
+    expect(at(20, 24)).toBe(false)
+    expect(at(20, 31)).toBe(true)
+    expect(at(85, 90)).toBe(true)
   })
 })
 

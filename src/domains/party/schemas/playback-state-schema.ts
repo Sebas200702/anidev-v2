@@ -14,6 +14,16 @@
  */
 import { z } from 'zod'
 
+/** Which version of the episode the room watches. */
+export const partyVersionSchema = z
+  .object({
+    /** Language option it plays in, e.g. `sub:en`. */
+    key: z.string().min(1).max(64),
+    /** How long it lasts: the same length is the same cut. */
+    seconds: z.number().finite().positive().max(1_000_000),
+  })
+  .strict()
+
 export const partyPlaybackStateSchema = z
   .object({
     /** Queue-instance id of the current item, or `null` when nothing is loaded. */
@@ -28,7 +38,10 @@ export const partyPlaybackStateSchema = z
       })
       .strict(),
     rate: z.number().finite().positive().max(16),
+    /** Set once a device opened the episode; gone when another item is on. */
+    version: partyVersionSchema.optional(),
   })
   .strict()
 
+export type PartyVersion = z.infer<typeof partyVersionSchema>
 export type PartyPlaybackState = z.infer<typeof partyPlaybackStateSchema>

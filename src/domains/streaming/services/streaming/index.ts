@@ -5,3 +5,4 @@
  */
 export * from './service'
 export { verifyFullStreamSignature } from './full-variant'
+export { readBoundedText } from './read-text'

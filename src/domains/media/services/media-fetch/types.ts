@@ -7,6 +7,8 @@ export interface FetchMediaOptions {
   signal?: AbortSignal
   accept?: string
   range?: string
+  /** Raises the byte cap, for a caller that does not hold the body in memory. */
+  maxBytes?: number
 }
 
 export interface FetchedMediaAsset {

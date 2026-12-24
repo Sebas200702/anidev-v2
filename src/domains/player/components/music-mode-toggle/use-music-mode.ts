@@ -8,11 +8,14 @@
  * a click during it asks for the opposite one (the engine keeps the last
  * intent).
  */
+import { warmMusicFile } from '@player/engines/audio/preloader'
 import {
   type MusicSession,
   musicControls,
+  musicSessionStore,
   useMusicSession,
 } from '@player/engines/audio/session'
+import { buildMusicSourceUrl } from '@player/utils/music-source'
 
 /** Session fields the toggle depends on. */
 export type ModeSource = Pick<
@@ -43,6 +46,18 @@ export const getModeToggle = (session: ModeSource): ModeToggleState => {
   }
 }
 
+let warmedUrl: string | undefined
+
+/** Gets the video of the song ready, once, while a click on it is likely. */
+const warmVideo = () => {
+  const { musicId, mode, hasVideo, version } = musicSessionStore.getState()
+  if (musicId === undefined || mode === 'video' || !hasVideo) return
+  const url = buildMusicSourceUrl({ musicId, mode: 'video', version })
+  if (url === warmedUrl) return
+  warmedUrl = url
+  void warmMusicFile(url)
+}
+
 /** Toggle state plus the click handler. */
 export const useMusicMode = () => {
   const mode = useMusicSession((state) => state.mode)
@@ -53,5 +68,6 @@ export const useMusicMode = () => {
   return {
     ...state,
     onToggle: () => void musicControls.setMode(state.next),
+    onIntent: warmVideo,
   }
 }

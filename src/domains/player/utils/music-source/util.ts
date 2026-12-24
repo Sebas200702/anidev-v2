@@ -51,6 +51,35 @@ export const getResolutionOptions = (
     ),
   ].sort((a, b) => (toHeight(b) || 0) - (toHeight(a) || 0))
 
+/**
+ * What the proxy serves for what was left unchosen: the first row that
+ * matches, not the best one.
+ */
+export const getDefaultSource = (
+  sources: MusicSourceInfo[],
+  { version, resolution }: Pick<MusicSourceRequest, 'version' | 'resolution'>
+): { defaultVersion?: number; defaultResolution?: string } => {
+  const matching = sources.filter(
+    (source) =>
+      (version === undefined || source.version === version) &&
+      (!resolution || source.resolution === resolution)
+  )
+  const video = matching.find(({ videoUrl }) => Boolean(videoUrl))
+  return {
+    defaultVersion: (video ?? matching[0])?.version,
+    defaultResolution: video?.resolution,
+  }
+}
+
+/** What a menu shows for a selection: its resolutions and what plays by default. */
+export const getSelectionOptions = (
+  sources: MusicSourceInfo[],
+  selection: Pick<MusicSourceRequest, 'version' | 'resolution'>
+) => ({
+  ...getDefaultSource(sources, selection),
+  resolutions: getResolutionOptions(sources, selection.version),
+})
+
 /** `true` when some source of the version has a video file. */
 export const hasVideoSource = (
   sources: MusicSourceInfo[],

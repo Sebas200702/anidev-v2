@@ -19,6 +19,7 @@ import type { EngineRegistry } from '@player/services/engine-registry'
 import { createCrossfader, type Crossfader, type Incoming } from './crossfade'
 import { createExtras, type Extras } from './extras'
 import { createGapless, type Gapless } from './gapless'
+import type { WarmSlot } from './warm-slot'
 
 /** Collaborators of {@link createCoordinator}; defaults are the singletons. */
 export interface CoordinatorDeps {
@@ -55,7 +56,7 @@ export interface CoordinatorContext {
   hasStarted: boolean
   crossfadeUid: string | undefined
   /** Incoming engine being warmed ahead of a crossfade. */
-  warmed: { uid: string; engine: Promise<MediaEngine | undefined> } | undefined
+  warmed: WarmSlot | undefined
   incoming: Incoming | undefined
   patch(change: Partial<PlaybackState>): void
   setStatus(status: PlaybackStatus): void

@@ -19,6 +19,7 @@ Objective: put AniParty (backend shipped in `party-rooms-backend`) in the UI fol
 - S13. "un chat en la room para que los que esten en la sala se puedan comunicar, que el creador pueda elegir si todos pueden enviar mensaje, solo el y los usuarios que el elija o desabilitar el chat por completo".
 - S14. "como spotify que cada elemento en la lista tiene el icono de quien lo añadio".
 - S15. "Permitir / Preguntar / Bloquear" for every permission.
+- S16. "que la fuente se escoja enseguida y las que tiene ideomas o servers con la misma duracion se pueden cambiar y las otras no".
 
 ## Tasks
 
@@ -34,6 +35,7 @@ Objective: put AniParty (backend shipped in `party-rooms-backend`) in the UI fol
 - [x] T10 (c19a3894 and the commits after it) · one player at a time, automatic change of the room, screens as in the mockups, kick from the list
 - [x] T11 (d2c05606, 6a2c4241, 8a74be68) · playback pages go to the room, host queue preferences, closing the floating player leaves, people who are gone, starting together
 - [x] T12 (9c1931db) · presence from the open streams, one membership write for everybody
+- [x] T13 (63439e73, 89e875fa, c0cb2bae, b2fcf4ba) · S16 · one cut of the episode per room: lengths of the sources, the host's version, the others off
 
 ## Log
 
@@ -62,3 +64,6 @@ Objective: put AniParty (backend shipped in `party-rooms-backend`) in the UI fol
 - L23 (2026-12-22) user: "unirse que lo mande a crear o registrar cuenta tambien" → the door offers both, and both come back to the room.
 - L24 (2026-12-22) user: "tanto por codigo como dandole click a una sal publica" → from the lobby a guest goes straight to creating an account and then into the room.
 - L25 (2026-12-22) user: "Sí, aplícalas" (the two free CPU savings) → an open stream counts as being in the room, saved for everybody in one write every 30 s, which also ends the streams of people no longer inside. Pages confirm themselves every 4 minutes and sync the clock every 15.
+- L26 (2026-12-24) user: "no se no me convence esa solucion" (a notice, then an automatic correction); "no seria mejor que la fuente se escoja enseguida y las que tiene ideomas o servers con la misma duracion se pueden cambiar y las otras no"; "sí, haz la comprobación y si acierta impleméntalo"
+- L27 (2026-12-24) measured: length against the real shift of the picture, in 11 episodes. Every pair of sources within 2 s of each other showed the same picture (at most 1 s apart), dubs and servers alike. Different lengths meant a shift in Dragon Ball Z 1 (20 s longer, 21.2 s off), One Piece 1100 (19 s, 25.4 s), Fullmetal Alchemist: Brotherhood 10 (35 s; aligned at minute 3 and 3 s off at minute 18, so comparing one picture would not do) and one server of episode 5 of Death Note (13 s, 7.2 s). It errs on the safe side: the Latin dub of Ouran 11 is 7 s longer and aligned, and it is switched off too. → length alone decides, 2 s of tolerance.
+- L28 (2026-12-24) decisions: the server measures (a playlist, or a few bytes of an mp4) once per source and day, only for rooms. Only the host's device may change a version already set; a guest left without sources of that cut plays another one and is told. A WebSocket nobody answers (`astro dev`) now gives way to SSE after 5 s; it used to leave the room on "Going in".

@@ -82,7 +82,7 @@ const currentPath = pathname + Astro.url.search
     </a>
 
     <nav class="hidden md:block" aria-label="Main">
-      <ul class="flex items-center gap-5 text-sm font-semibold lg:gap-7">
+      <ul class="flex items-center gap-4 text-sm font-semibold lg:gap-7">
         {
           HEADER_NAV.map((item) => (
             <li>
@@ -94,7 +94,7 @@ const currentPath = pathname + Astro.url.search
                   HEADER_FOCUS_RING,
                 ]}
               >
-                <NavIcon name={item.icon} class="size-4" />
+                <NavIcon name={item.icon} class="size-4 max-lg:hidden" />
                 {item.label}
               </a>
             </li>

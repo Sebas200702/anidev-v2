@@ -11,19 +11,14 @@
  */
 import { playbackStateStore } from '@party/cache/playback-state'
 import { readyStore } from '@party/cache/ready-store'
-import { withRoomLock } from '@party/cache/room-lock'
 import { READY_WAIT_SECONDS } from '@party/constants'
 import { memberRepository } from '@party/repositories/member'
-import {
-  roomRepository,
-  roomRevisionRepository,
-} from '@party/repositories/room'
 import type { PartyPlaybackState } from '@party/schemas'
 import {
   requireMemberRole,
   resolveActiveRoom,
 } from '@party/services/room-access'
-import { broadcast } from '@party/services/room-broadcast'
+import { changePlayback } from '@party/services/room-playback'
 
 const isWaitingFor = (
   playback: PartyPlaybackState | undefined,
@@ -33,28 +28,29 @@ const isWaitingFor = (
 
 /** Starts it for everyone, unless the room moved on meanwhile. */
 const start = (
-  { id, code }: { id: number; code: string },
+  room: { id: number; code: string },
   uid: string,
   startedWaitingAt: number
 ) =>
-  withRoomLock(code, async () => {
-    const [room, playback] = await Promise.all([
-      roomRepository.findPublicByCode(code),
-      playbackStateStore.get(code),
-    ])
-    if (!room?.isActive || !isWaitingFor(playback, uid)) return
+  changePlayback(room, (playback) => {
+    if (!isWaitingFor(playback, uid)) return
     const { position, wallClock } = playback.positionAt
     if (wallClock !== startedWaitingAt) return
-    const revision = await roomRevisionRepository.advance(id, room.revision)
-    if (revision === undefined) return
-    const data: PartyPlaybackState = {
+    return {
       ...playback,
       status: 'playing',
       positionAt: { position, wallClock: Date.now() },
     }
-    await playbackStateStore.set(code, data)
-    await broadcast(code, { type: 'playback', revision, data })
   })
+
+/**
+ * What people are ready for. Once the room has a version everybody answers
+ * again: who had loaded another cut is changing to this one.
+ */
+const startIdOf = ({ positionAt, version }: PartyPlaybackState) =>
+  version
+    ? `${positionAt.wallClock}:${version.seconds}`
+    : String(positionAt.wallClock)
 
 export const partyReadyService = {
   /** `userId` has `uid` loaded. */
@@ -65,7 +61,7 @@ export const partyReadyService = {
     if (!isWaitingFor(playback, uid)) return
     const now = Date.now()
     const { wallClock } = playback.positionAt
-    const ready = await readyStore.add(code, String(wallClock), userId, now)
+    const ready = await readyStore.add(code, startIdOf(playback), userId, now)
     const isLongEnough = now - ready.firstAt >= READY_WAIT_SECONDS * 1000
     if (!isLongEnough) {
       const members = await memberRepository.list(room.id)

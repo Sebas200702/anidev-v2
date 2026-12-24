@@ -280,10 +280,41 @@ reported, or 8 seconds after the first one. Clients SHALL repeat the report ever
   first one did
 - **THEN** the room starts and that device joins at the room's second
 
+### Requirement: One cut of the episode per room
+
+Servers and dubs of one episode may be cut differently, so the same second is
+another scene. The playback state MAY carry `version: { key, seconds }`: the
+language option and the length of the host's source. `POST /:code/version`
+`{ uid, key, seconds, isReplacing? }` (`204`) proposes it. While the room waits
+to start the server SHALL take only the host's; if it started without one, the
+first member's. A set version SHALL only be replaced by the host with
+`isReplacing`, sent when nothing of that length plays any more. It SHALL go away
+when another item is on. After it is set, the `ready` reports count from zero.
+
+Clients SHALL only play sources within 2 seconds of that length. The others stay
+visible, off, with the reason. `GET /api/anime/:malId/episodes/:number/durations`
+(session required) answers the length of each source, read from its playlist or
+its mp4 header and remembered for 24 hours; a source that could not be measured
+is checked when it opens. Failover SHALL stay inside the room's cut, first in the
+language, then in another one; when none plays, the device plays another cut and
+says so.
+
+#### Scenario: A dub with another cut
+
+- **WHEN** the host watches Japanese (1453 s) and a guest prefers the English dub
+  (1473 s)
+- **THEN** the guest enters with the host's version and the English dub is off
+
+#### Scenario: The host's servers die
+
+- **WHEN** no source of the room's length plays for the host
+- **THEN** the host opens another cut and the whole room changes to it
+
 ### Requirement: Playback state
 
 The server SHALL keep one playback state per room in Dragonfly, shaped
-`{ uid, status, positionAt: { position, wallClock }, rate }`, with no media URLs.
+`{ uid, status, positionAt: { position, wallClock }, rate, version? }`, with no media
+URLs.
 Only `status: "playing"` advances; position at any time is
 `position + (now − wallClock) × rate`. Every playback command SHALL re-anchor
 `positionAt` at the server clock: `play` resumes (or jumps to `payload.position`),
@@ -320,7 +351,8 @@ The client SHALL prefer the WebSocket and reconnect with exponential backoff and
 jitter (1 s doubling to 30 s), at once on `1012`, resynchronizing from the snapshot.
 It SHALL hand over to the SSE stream when the socket never opens, when the server
 ends the feed with `1000`, after three refused handshakes following a good session,
-and when `WebSocket` is unavailable; a socket silent for 65 s is closed and retried.
+and when `WebSocket` is unavailable; a socket silent for 65 s is closed and retried, and a
+handshake not answered in 5 s counts as refused.
 
 #### Scenario: Server restart
 

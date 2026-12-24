@@ -16,11 +16,12 @@ import {
   shouldPrepareGapless,
 } from '@player/utils/gapless'
 import { isInRoom } from '@player/services/room-state'
-import type { MediaEngine, MediaItem } from '@player/types'
+import type { MediaItem } from '@player/types'
 import { canAdvanceByItself } from './auto-advance'
 import type { CoordinatorContext } from './context'
 import { handOver } from './lookahead'
 import { getCrossfadeSeconds, getNextUid } from './preload'
+import { closeWarmSlot, openWarmSlot, type WarmSlot } from './warm-slot'
 
 /** Hooks of the gapless hand-over. */
 export interface Gapless {
@@ -28,22 +29,19 @@ export interface Gapless {
   onTimeUpdate(item: MediaItem): void
   /** Drops the prepared engine and the timer (track change, teardown). */
   reset(): void
-}
-
-interface Prepared {
-  uid: string
-  engine: Promise<MediaEngine | undefined>
+  /** Hands over the engine loading `uid`, ready or not, and forgets it. */
+  take(uid: string): WarmSlot | undefined
 }
 
 /** Creates the gapless helper of one coordinator. */
 export const createGapless = (ctx: CoordinatorContext): Gapless => {
-  let prepared: Prepared | undefined
+  let prepared: WarmSlot | undefined
   let timer: ReturnType<typeof setTimeout> | undefined
 
   const discard = () => {
     clearTimeout(timer)
     timer = undefined
-    void prepared?.engine.then((engine) => engine?.destroy())
+    closeWarmSlot(prepared)
     prepared = undefined
   }
 
@@ -72,6 +70,12 @@ export const createGapless = (ctx: CoordinatorContext): Gapless => {
 
   return {
     reset: discard,
+    take(uid) {
+      if (prepared?.uid !== uid) return undefined
+      const slot = prepared
+      prepared = undefined
+      return slot
+    },
     onTimeUpdate(item) {
       const { engine, abort } = ctx
       const { queue, prefs, playback } = ctx.store.getState()
@@ -95,10 +99,7 @@ export const createGapless = (ctx: CoordinatorContext): Gapless => {
       const { position, duration } = engine.getSnapshot()
       if (!shouldPrepareGapless(position, duration)) return
       if (prepared && prepared.uid !== uid) discard()
-      prepared ??= {
-        uid,
-        engine: ctx.crossfader.prepare(upcoming, abort.signal),
-      }
+      prepared ??= openWarmSlot(ctx.crossfader, uid, upcoming)
       const delay = getGaplessDelayMs(position, duration, playback.rate)
       clearTimeout(timer)
       if (delay !== undefined)

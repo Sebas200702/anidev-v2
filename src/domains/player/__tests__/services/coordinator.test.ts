@@ -203,6 +203,18 @@ describe('coordinator loading and retry', () => {
     expect(state().playback.status).toBe('playing')
   })
 
+  it('play on an item that failed tries it again', async () => {
+    engine.failNextLoad = true
+    const coordinator = start()
+    dispatch({ type: 'enqueue', item: makeItem('a') })
+    await flush()
+    expect(state().playback.status).toBe('error')
+    engine.failNextLoad = false
+    coordinator.controls.toggle()
+    await flush()
+    expect(state().playback.status).toBe('playing')
+  })
+
   it('stays on the item when the retry fails too', async () => {
     dispatch({ type: 'enqueue', item: makeItem('a') })
     dispatch({ type: 'enqueue', item: makeItem('b') })
@@ -234,6 +246,23 @@ describe('coordinator preload and controls', () => {
     await flush()
     expect(engine.preload).toHaveBeenCalledTimes(1)
     expect(state().playback.durationSeconds).toBe(100)
+  })
+
+  it('preloads again after a mode switch: the next file is another one', async () => {
+    start()
+    dispatch({ type: 'enqueue', item: makeItem('a') })
+    dispatch({ type: 'enqueue', item: makeItem('b') })
+    await flush()
+    engine.snapshot = { ...engine.snapshot, position: 85 }
+    engine.emit({ type: 'timeupdate' })
+    engine.emit({ type: 'switching', isSwitching: true })
+    engine.emit({ type: 'timeupdate' })
+    await flush()
+    expect(engine.preload).toHaveBeenCalledTimes(1)
+    engine.emit({ type: 'switching', isSwitching: false })
+    engine.emit({ type: 'timeupdate' })
+    await flush()
+    expect(engine.preload).toHaveBeenCalledTimes(2)
   })
 
   it('toggles pause and play through the engine', async () => {
