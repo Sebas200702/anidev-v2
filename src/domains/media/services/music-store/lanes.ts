@@ -49,8 +49,12 @@ export const createLanes = (entries: () => Iterable<Entry>) => {
 
   /** The next download: the file closest to running out goes first. */
   const next = (canAsk: boolean) => {
-    const waiting = [...entries()]
-      .filter((entry) => !entry.file.isComplete())
+    const unfinished = [...entries()].filter(
+      (entry) => !entry.file.isComplete()
+    )
+    const isAnyHeard = unfinished.some(({ file }) => file.readers() > 0)
+    const waiting = unfinished
+      .filter(({ file }) => !(isAnyHeard && file.isAbandoned()))
       .filter((entry) => canAsk || entry.isOnItsWay())
       .sort((a, b) => a.file.lead() - b.file.lead())
     for (const entry of waiting) {
@@ -83,7 +87,7 @@ export const createLanes = (entries: () => Iterable<Entry>) => {
     /** `file` is being listened to: what nobody hears any more makes way. */
     favour(file: MusicFile) {
       for (const { file: other } of entries())
-        if (other !== file && other.readers() === 0) other.yieldLanes()
+        if (other !== file && other.isAbandoned()) other.yieldLanes()
       pump()
     },
   }

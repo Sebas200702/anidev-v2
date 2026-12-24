@@ -10,17 +10,22 @@ import type { createUnitMap } from './units'
 /** Creates the set of downloads over `units`. */
 export const createDownloads = (units: ReturnType<typeof createUnitMap>) => {
   const runs = new Set<DownloadRun>()
+  /** The end of the file, on its way apart from the rest. */
+  let tail: DownloadRun | undefined
   /** Where a listener waits and nothing is about to arrive. */
   const wanted = new Set<number>()
 
   /** Whether the byte `at` is about to arrive. */
   const isComing = (at: number) =>
-    [...runs].some(
+    [...runs, ...(tail ? [tail] : [])].some(
       ({ run, at: head }) =>
         run.start <= at && at < run.end && at - head <= NEAR_BYTES
     )
 
   return {
+    setTail(download: DownloadRun | undefined) {
+      tail = download
+    },
     /**
      * Makes way for a listener waiting at `at`: a download other listeners
      * (at `others`) follow ends there; one nobody follows stops.

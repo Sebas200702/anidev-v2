@@ -139,7 +139,10 @@ Music audio and video files are kept in the same volume, under `music/`, with
 their own budget (`MEDIA_MUSIC_BUDGET_MB`, MiB, default 2048):
 `@media/services/music-store` asks the host once per file (it answers `503` to
 more than one request every few seconds), serves every listener from the file
-while it fills, and evicts the least recently played.
+while it fills, and evicts the least recently played. Browsers get `no-store`
+for music. A two-byte range (`warmMusicFile`) makes the server get a file ready:
+the next song once the current one is 10 s ahead, and the video when the pointer
+reaches its button.
 
 ## Commands
 

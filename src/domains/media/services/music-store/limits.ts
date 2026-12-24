@@ -25,6 +25,12 @@ export const OPEN_ATTEMPTS = 4
 /** Longest download (256 MiB): in practice, the rest of the file. */
 export const MAX_RUN_BYTES = 256 * 1024 * 1024
 
+/**
+ * End of the file asked for along with its beginning: the index of a WebM
+ * (and the length of an Ogg) is there, and a browser reads it before playing.
+ */
+export const TAIL_BYTES = 128 * 1024
+
 /** A jump this close to what is arriving waits for it. */
 export const NEAR_BYTES = 1024 * 1024
 

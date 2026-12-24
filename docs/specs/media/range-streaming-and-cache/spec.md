@@ -45,6 +45,8 @@ The `/media/[...path]` endpoint MUST stream episode and music assets using a `Re
 
 Music audio and video MUST be served through a bounded disk store that asks the upstream host once per file, from the position of the first listener to the end, and serves every listener from that file while it fills. Finished files MUST be kept within `MEDIA_MUSIC_BUDGET_MB`, evicting the least recently used. When the store cannot serve a file (no upstream ranges, disk refused) the request MUST be streamed directly.
 
+The end of a file MUST be requested along with its beginning, because browsers read the index there before playing. Browsers MUST be told not to store music (`Cache-Control: private, no-store`): only the server keeps it.
+
 #### Scenario: A song played before
 
 - **WHEN** a listener requests a file that is already on disk

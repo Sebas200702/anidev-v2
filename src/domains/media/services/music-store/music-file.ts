@@ -11,8 +11,10 @@ import {
   HOT_MS,
   MAX_FAILURES,
   READ_BYTES,
+  TAIL_BYTES,
   THROTTLED_WEIGHT,
 } from './limits'
+import { createListenerStream } from './listener-stream'
 import type { MusicFile, MusicFileOptions } from './types'
 import { createUnitMap } from './units'
 
@@ -29,9 +31,12 @@ export const createMusicFile = (options: MusicFileOptions): MusicFile => {
   let failure: unknown
   let position = 0
   let readAt = Date.now()
+  let hasLeftEarly = false
 
   const wake = () => {
-    for (const waiter of [...waiters]) waiter()
+    const woken = [...waiters]
+    waiters.clear()
+    for (const waiter of woken) waiter()
   }
   const touch = (reader: symbol, at: number) => {
     readers.set(reader, at)
@@ -40,11 +45,7 @@ export const createMusicFile = (options: MusicFileOptions): MusicFile => {
   }
   const nextNews = () =>
     new Promise<void>((resolve) => {
-      const waiter = () => {
-        waiters.delete(waiter)
-        resolve()
-      }
-      waiters.add(waiter)
+      waiters.add(resolve)
     })
   /** Waits until the byte at `at` is here, or `reader` left. */
   const waitFor = async (reader: symbol, at: number) => {
@@ -62,6 +63,21 @@ export const createMusicFile = (options: MusicFileOptions): MusicFile => {
     }
   }
 
+  const fill: MusicFile['fill'] = async (download, stream) => {
+    const { run, controller } = download
+    for await (const chunk of stream) {
+      if (controller.signal.aborted) return
+      const bytes = chunk.subarray(0, Math.max(run.end - download.at, 0))
+      await writeAll(handle, bytes, download.at)
+      download.at += bytes.byteLength
+      failures = 0
+      units.settle({ start: run.start, end: download.at })
+      wake()
+      if (download.at >= run.end) return
+    }
+    if (!controller.signal.aborted) throw new Error('Upstream ended early')
+  }
+
   return {
     total,
     mimeType,
@@ -76,19 +92,15 @@ export const createMusicFile = (options: MusicFileOptions): MusicFile => {
       if (readers.size === 0 && Date.now() - readAt > HOT_MS) return undefined
       return downloads.claim(position)
     },
-    async fill(download, stream) {
-      const { run, controller } = download
-      for await (const chunk of stream) {
-        if (controller.signal.aborted) return
-        const bytes = chunk.subarray(0, Math.max(run.end - download.at, 0))
-        await writeAll(handle, bytes, download.at)
-        download.at += bytes.byteLength
-        failures = 0
-        units.settle({ start: run.start, end: download.at })
-        wake()
-        if (download.at >= run.end) return
-      }
-      if (!controller.signal.aborted) throw new Error('Upstream ended early')
+    fill,
+    async fillTail(stream) {
+      const run = { start: total - TAIL_BYTES, end: total }
+      const tail = { run, at: run.start, controller: new AbortController() }
+      downloads.setTail(tail)
+      // Without it a listener who needs the end asks for it as for any jump.
+      await stream.then((bytes) => fill(tail, bytes)).catch(() => {})
+      downloads.setTail(undefined)
+      wake()
     },
     async end(download, error) {
       downloads.end(download)
@@ -101,45 +113,34 @@ export const createMusicFile = (options: MusicFileOptions): MusicFile => {
       if (units.isComplete()) await options.onComplete()
       wake()
     },
+    isAbandoned: () => readers.size === 0 && hasLeftEarly,
     yieldLanes: downloads.abortAll,
     read(start, end) {
       const reader = Symbol('reader')
-      let at = start
-      touch(reader, at)
-      const leave = () => {
-        if (!readers.delete(reader)) return
-        readAt = Date.now()
-        wake()
-        options.onLeave()
-      }
-      const pull = async (
-        controller: ReadableStreamDefaultController<Uint8Array>
-      ) => {
-        await waitFor(reader, at)
-        if (!readers.has(reader)) return
-        const stop = Math.min(units.readyUntil(at), end, at + READ_BYTES)
-        const buffer = new Uint8Array(stop - at)
-        const { bytesRead } = await handle.read(buffer, 0, stop - at, at)
-        if (!readers.has(reader)) return
-        if (bytesRead === 0) throw new Error('Stored file is truncated')
-        controller.enqueue(buffer.subarray(0, bytesRead))
-        at += bytesRead
-        touch(reader, at)
-        if (at < end) return
-        controller.close()
-        leave()
-      }
-      return new ReadableStream<Uint8Array>(
-        {
-          pull: (controller) =>
-            pull(controller).catch((error) => {
-              leave()
-              controller.error(error)
-            }),
-          cancel: leave,
+      hasLeftEarly = false
+      touch(reader, start)
+      return createListenerStream({
+        start,
+        end,
+        async next(at) {
+          touch(reader, at)
+          await waitFor(reader, at)
+          if (!readers.has(reader)) return undefined
+          const stop = Math.min(units.readyUntil(at), end, at + READ_BYTES)
+          const buffer = new Uint8Array(stop - at)
+          const { bytesRead } = await handle.read(buffer, 0, stop - at, at)
+          if (!readers.has(reader)) return undefined
+          if (bytesRead === 0) throw new Error('Stored file is truncated')
+          return buffer.subarray(0, bytesRead)
         },
-        { highWaterMark: 0 }
-      )
+        onLeave(isEarly) {
+          if (!readers.delete(reader)) return
+          hasLeftEarly = isEarly
+          readAt = Date.now()
+          wake()
+          options.onLeave()
+        },
+      })
     },
     async close() {
       downloads.abortAll()

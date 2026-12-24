@@ -3,7 +3,10 @@
  *
  * @module domains/media/__tests__/mappers/raw-media-head
  */
-import { toRawMediaHeadResponse } from '@media/mappers/raw-media-response'
+import {
+  toRawMediaHeadResponse,
+  toRawMediaResponse,
+} from '@media/mappers/raw-media-response'
 import { describe, expect, it } from 'vitest'
 
 describe('toRawMediaHeadResponse', () => {
@@ -21,5 +24,19 @@ describe('toRawMediaHeadResponse', () => {
     expect(response.headers.get('accept-ranges')).toBe('bytes')
     expect(response.headers.get('content-type')).toBe('video/mp4')
     expect(response.body).toBeNull()
+  })
+
+  it('tells the browser not to store what is not to be kept', () => {
+    const media = {
+      stream: new ReadableStream<Uint8Array>(),
+      mimeType: 'video/webm',
+      status: 206,
+      contentRange: 'bytes 0-1/9',
+      contentLength: '2',
+      src: 'https://cdn.example/a.webm',
+    }
+    const header = (response: Response) => response.headers.get('cache-control')
+    expect(header(toRawMediaResponse(media, false))).toBe('private, no-store')
+    expect(header(toRawMediaResponse(media))).toContain('public')
   })
 })

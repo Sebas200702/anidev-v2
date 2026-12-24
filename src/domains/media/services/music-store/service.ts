@@ -15,7 +15,7 @@ import type { FetchedMediaStream } from '@media/services/media-fetch'
 import { DomainError } from '@shared/errors/app-error'
 import { ErrorCodes } from '@shared/errors/codes'
 import { logger } from '@utils/logger-util'
-import { lanes, openEntry } from './open-entry'
+import { lanes, openEntry, openFromDisk } from './open-entry'
 import { type MusicEntry, musicRegistry } from './registry'
 
 const SINGLE_RANGE = /^bytes=(\d+)-(\d*)$/
@@ -34,12 +34,15 @@ const getEntry = async (
   return pending
 }
 
+/** The file when it is open or on disk already. */
+const getHere = async (url: string) =>
+  musicRegistry.find(url) ?? (await openFromDisk(url))
+
 /** First and last byte asked for; `undefined` for a range not served here. */
 const parseRange = (range: string | undefined) => {
   if (range === undefined) return { start: 0, last: Infinity }
   const match = SINGLE_RANGE.exec(range)
-  // A one-byte probe (HEAD) must not start a download.
-  if (!match || range === 'bytes=0-0') return undefined
+  if (!match) return undefined
   return {
     start: Number(match[1]),
     last: match[2] === '' ? Infinity : Number(match[2]),
@@ -65,7 +68,8 @@ export const openMusicRange = async (
   const { start } = asked
   let entry: MusicEntry | undefined
   try {
-    entry = await getEntry(url, start)
+    // A one-byte probe (HEAD) must not start a download.
+    entry = await (range === 'bytes=0-0' ? getHere(url) : getEntry(url, start))
   } catch (error) {
     // Asking again right away would only be refused again.
     if (error instanceof UpstreamThrottledError) throw error

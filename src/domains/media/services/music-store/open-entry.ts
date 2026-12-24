@@ -8,7 +8,13 @@ import { fetchMediaStream } from '@media/services/media-fetch'
 import { logger } from '@utils/logger-util'
 import { createPartial, openStored } from './disk'
 import { createLanes, type FetchRun } from './lanes'
-import { MAX_RUN_BYTES, OPEN_ATTEMPTS, PACE_MS, UNIT_BYTES } from './limits'
+import {
+  MAX_RUN_BYTES,
+  OPEN_ATTEMPTS,
+  PACE_MS,
+  TAIL_BYTES,
+  UNIT_BYTES,
+} from './limits'
 import { createMusicFile } from './music-file'
 import { type MusicEntry, musicRegistry } from './registry'
 
@@ -24,6 +30,19 @@ const ask = (url: string, start: number, end: number, signal?: AbortSignal) => {
     maxBytes: MAX_RUN_BYTES,
   })
 }
+
+/** Asks for the end of the file, unless the host would refuse. */
+const askTail = (url: string) => {
+  if (lanes.pace.waitMs() > 0) return undefined
+  lanes.pace.take()
+  const answer = fetchMediaStream(url, { range: `bytes=-${TAIL_BYTES}` })
+  const stream = answer.then((it) => it.stream)
+  stream.catch(() => {})
+  return stream
+}
+
+const drop = (stream: Promise<ReadableStream<Uint8Array>> | undefined) =>
+  void stream?.then((it) => it.cancel()).catch(() => {})
 
 /** Asks for the first stretch, waiting while the host refuses. */
 const askFirst = async (url: string, start: number) => {
@@ -58,7 +77,10 @@ const createFetcher = (
   return { fetchRun, isOnItsWay: () => opened !== undefined }
 }
 
-const openFromDisk = async (url: string): Promise<MusicEntry | undefined> => {
+/** Opens a finished file; `undefined` when it is not on disk. */
+export const openFromDisk = async (
+  url: string
+): Promise<MusicEntry | undefined> => {
   const stored = await openStored(url)
   if (!stored) return undefined
   return musicRegistry.add(url, {
@@ -87,7 +109,12 @@ export const openEntry = async (
   const stored = await openFromDisk(url)
   if (stored) return stored
   const start = from - (from % UNIT_BYTES)
-  const answer = await askFirst(url, start)
+  const first = askFirst(url, start)
+  const tail = askTail(url)
+  const answer = await first.catch((error) => {
+    drop(tail)
+    throw error
+  })
   const { mimeType, stream } = answer
   const total = Number(TOTAL.exec(answer.contentRange ?? '')?.[1])
   const partial =
@@ -95,10 +122,11 @@ export const openEntry = async (
       ? await createPartial(url).catch(() => undefined)
       : undefined
   if (!partial) {
+    drop(tail)
     await stream.cancel().catch(() => {})
     return undefined
   }
-  return musicRegistry.add(url, {
+  const entry = musicRegistry.add(url, {
     file: createMusicFile({
       handle: partial.handle,
       total,
@@ -114,4 +142,7 @@ export const openEntry = async (
     ...createFetcher(url, { start, stream }),
     discard: partial.discard,
   })
+  if (tail && total > TAIL_BYTES) void entry.file.fillTail(tail)
+  else drop(tail)
+  return entry
 }

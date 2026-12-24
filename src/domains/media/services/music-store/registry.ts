@@ -52,6 +52,12 @@ export const musicRegistry = {
   },
   add(url: string, entry: MusicEntry): MusicEntry {
     sweep()
+    const there = entries.get(url)
+    if (there && !there.file.hasFailed()) {
+      // Two requests opened it at the same time: one copy is enough.
+      void entry.file.close().then(entry.discard)
+      return there
+    }
     entries.set(url, entry)
     sweepIn(LINGER_MS)
     return entry

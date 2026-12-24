@@ -36,9 +36,10 @@ export const serveStreamedMedia = async (
     signal: request.signal,
   })
 
+  const isKept = String(parsed.entityType) !== 'music'
   return isHead
-    ? toRawMediaHeadResponse(rawMedia)
-    : toRawMediaResponse(rawMedia)
+    ? toRawMediaHeadResponse(rawMedia, isKept)
+    : toRawMediaResponse(rawMedia, isKept)
 }
 
 /** Cache-Control of an optimized image: degraded beats placeholder beats normal. */

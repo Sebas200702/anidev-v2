@@ -42,8 +42,12 @@ export interface MusicFile {
   claim(): DownloadRun | undefined
   /** Writes the bytes of a download as they come. */
   fill(download: DownloadRun, stream: ReadableStream<Uint8Array>): Promise<void>
+  /** Writes the end of the file, asked for apart from the rest. */
+  fillTail(stream: Promise<ReadableStream<Uint8Array>>): Promise<void>
   /** Closes a download, whether it worked or not. */
   end(download: DownloadRun, error?: unknown): Promise<void>
+  /** Its last listener left halfway, unlike one that only got it ready. */
+  isAbandoned(): boolean
   /** Stops its downloads: another file needs the line. */
   yieldLanes(): void
   /** Bytes `[start, end)`, waiting for those still to come. */
