@@ -43,12 +43,12 @@ The `/media/[...path]` endpoint MUST stream episode and music assets using a `Re
 
 ### Requirement: Music files are kept by the CDN only
 
-The server MUST NOT store music audio or video, and browsers MUST be told not to (`Cache-Control: private, no-store`). A first play MUST be streamed with its ranges while the CDN is asked for the whole file (`/full`), and a play MUST be sent to that copy only after the CDN answered from it.
+The server MUST NOT store music audio or video, and browsers MUST be told not to (`Cache-Control: private, no-store`). A first play MUST be streamed with its ranges while the CDN is asked for the whole file (`/file`), and a play MUST be sent to that copy only after the CDN answered a range from it. The whole file MUST carry its `Content-Length`, without which the CDN cannot cut ranges.
 
 #### Scenario: A song played before
 
 - **WHEN** a listener starts a file the CDN holds
-- **THEN** the server answers `302` to its `/full` path and does not ask the upstream host
+- **THEN** the server answers `302` to its `/file` path and does not ask the upstream host
 
 #### Scenario: The CDN does not keep the file
 

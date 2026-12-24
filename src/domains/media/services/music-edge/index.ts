@@ -4,3 +4,4 @@
  * @module domains/media/services/music-edge
  */
 export * from './service'
+export { readWholeFile } from './whole-file'

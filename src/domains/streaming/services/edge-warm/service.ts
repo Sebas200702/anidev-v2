@@ -45,14 +45,16 @@ const isCompleteBody = (response: Response, bytes: number): boolean => {
   return declared === null || Number(declared) === bytes
 }
 
-/** Whether the CDN answers `url` from its own copy. */
+/** Whether the CDN cuts ranges of `url` out of its own copy. */
 const isAtEdge = async (url: URL): Promise<boolean> => {
   const response = await fetch(url, {
     headers: { Range: 'bytes=0-0' },
     signal: AbortSignal.timeout(EDGE_CHECK_TIMEOUT_MS),
   })
   await response.body?.cancel().catch(() => {})
-  return response.headers.get('cf-cache-status') === 'HIT'
+  return (
+    response.status === 206 && response.headers.get('cf-cache-status') === 'HIT'
+  )
 }
 
 /** Seconds the flag may live: until the URL expires, never past the edge TTL. */
@@ -79,8 +81,11 @@ const warmOnce = async (request: EdgeWarmRequest): Promise<void> => {
     )
     return
   }
-  if (request.mustBeCached && !(await isAtEdge(url))) {
-    logger.warn({ sourceId }, 'Edge did not keep the file; not marked')
+  if (!(await isAtEdge(url))) {
+    logger.warn(
+      { sourceId },
+      'Edge does not serve ranges of the file; not marked'
+    )
     return
   }
   await markEdgeWarm(sourceId, expiry, ttl)

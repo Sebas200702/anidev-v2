@@ -38,11 +38,14 @@ beforeEach(() => {
 })
 afterEach(() => vi.unstubAllGlobals())
 
+const whole = () =>
+  new Response('12345', { headers: { 'Content-Length': '5' } })
+const probe = (status = 206, cache = 'HIT') =>
+  new Response('1', { status, headers: { 'cf-cache-status': cache } })
+
 describe('edgeWarmService.startWarm', () => {
   it('fetches the full URL through the public origin and marks warm on a complete 200', async () => {
-    fetchMock.mockResolvedValue(
-      new Response('12345', { status: 200, headers: { 'Content-Length': '5' } })
-    )
+    fetchMock.mockResolvedValueOnce(whole()).mockResolvedValueOnce(probe())
     const req = request()
     edgeWarmService.startWarm(req)
     await flush()
@@ -54,23 +57,21 @@ describe('edgeWarmService.startWarm', () => {
     expect(ttl).toBeLessThanOrEqual(82_800)
   })
 
-  it('marks a file that must be cached only when the CDN proves it', async () => {
-    const whole = () =>
-      new Response('12345', { headers: { 'Content-Length': '5' } })
-    const probe = (status: string) =>
-      new Response('1', { headers: { 'cf-cache-status': status } })
-    for (const [status, writes] of [
-      ['BYPASS', 0],
-      ['HIT', 1],
-    ] as const) {
+  it.each([
+    [206, 'BYPASS', 0],
+    [200, 'HIT', 0],
+    [206, 'HIT', 1],
+  ])(
+    'marks it only if the CDN cuts ranges of its copy: %i %s',
+    async (status, cache, writes) => {
       fetchMock
         .mockResolvedValueOnce(whole())
-        .mockResolvedValueOnce(probe(status))
-      edgeWarmService.startWarm({ ...request(status), mustBeCached: true })
+        .mockResolvedValueOnce(probe(status, cache))
+      edgeWarmService.startWarm(request())
       await flush()
       expect(flagWrites()).toHaveLength(writes)
     }
-  })
+  )
 
   it('does not mark warm on a truncated body', async () => {
     fetchMock.mockResolvedValue(
