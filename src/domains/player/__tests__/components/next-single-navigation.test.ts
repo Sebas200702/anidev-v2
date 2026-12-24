@@ -5,7 +5,10 @@
  * @module domains/player/__tests__/components/next-single-navigation
  */
 import { dispatch } from '@player/commands'
-import { playNextEpisode } from '@player/components/EpisodeDockBar/next-episode'
+import {
+  playNextEpisode,
+  playPreviousEpisode,
+} from '@player/components/EpisodeDockBar/next-episode'
 import { startQueueFollow } from '@player/components/MediaShell/use-queue-follow'
 import { createInitialState } from '@player/stores/use-player-store/initial'
 import { playerStore } from '@player/stores/use-player-store/store'
@@ -63,5 +66,38 @@ describe('playNextEpisode', () => {
     playNextEpisode(links)
     await flush()
     expect(navigateTo).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('episode bars and the queue', () => {
+  const song = {
+    uid: 'song',
+    kind: 'music' as const,
+    resourceId: 'music:4',
+    title: 'Song',
+    transition: { crossfadeSeconds: 0, autoAdvance: true },
+    payload: { musicId: 4, mode: 'audio' as const },
+  }
+  const currentUid = () => {
+    const { queue } = playerStore.getState()
+    return queue.playOrder[queue.cursor]
+  }
+
+  it('plays what waits in the queue, not the episode of the page', () => {
+    dispatch({ type: 'playNext', item: song })
+    playNextEpisode(links)
+    expect(currentUid()).toBe('song')
+    expect(navigateTo).not.toHaveBeenCalledWith(links.nextHref)
+  })
+
+  it('goes back to the last item played, else to the episode before', () => {
+    const before = { previousHref: '/anime/7/episode/1' }
+    playPreviousEpisode(before)
+    expect(navigateTo).toHaveBeenCalledWith(before.previousHref)
+    dispatch({ type: 'next', reason: 'user' })
+    navigateTo.mockClear()
+    playPreviousEpisode(before)
+    expect(currentUid()).toBe('ep:7:2')
+    expect(navigateTo).not.toHaveBeenCalled()
   })
 })

@@ -54,6 +54,7 @@ vi.mock('@player/stores/use-player-store/store', () => ({
     getState: () => ({
       playback: { rate: 1.5, durationSeconds: 1400 },
       prefs: { volume: 0.7, isMuted: false },
+      queue: { items: {}, playOrder: [], cursor: -1, history: [] },
     }),
     setState: m.setState,
   },

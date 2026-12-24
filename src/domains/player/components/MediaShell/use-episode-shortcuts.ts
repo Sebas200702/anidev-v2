@@ -25,7 +25,11 @@ import { playerStore } from '@player/stores/use-player-store/store'
 import { readDockLinks } from '@player/utils/dock-links'
 import { getPositionAt } from '@player/utils/playback-position'
 import { useEffect } from 'react'
-import { navigateTo, toggleFullscreen } from './browser'
+import {
+  playNextEpisode,
+  playPreviousEpisode,
+} from '@player/components/EpisodeDockBar/next-episode'
+import { toggleFullscreen } from './browser'
 
 const buildContext = (): ShortcutContext => {
   const { playback, prefs } = playerStore.getState()
@@ -35,7 +39,6 @@ const buildContext = (): ShortcutContext => {
   const links = readDockLinks(
     document.querySelector<HTMLElement>('[data-player-dock]')?.dataset
   )
-  const go = (href?: string) => href && navigateTo(href)
   return {
     position,
     duration,
@@ -62,11 +65,11 @@ const buildContext = (): ShortcutContext => {
     goNext: () =>
       isInRoom()
         ? dispatch({ type: 'next', reason: 'user' })
-        : go(links.nextHref),
+        : playNextEpisode(links),
     goPrevious: () =>
       isInRoom()
         ? dispatch({ type: 'previous', positionSeconds: position })
-        : go(links.previousHref),
+        : playPreviousEpisode(links),
   }
 }
 
