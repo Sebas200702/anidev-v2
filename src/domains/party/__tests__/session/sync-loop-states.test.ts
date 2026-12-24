@@ -81,6 +81,15 @@ describe('startSyncLoop states', () => {
     expect(m.seek).not.toHaveBeenCalled()
   })
 
+  it('shows catching up when the media stops reporting its second', () => {
+    tick()
+    expect(partySessionStore.getState().isCatchingUp).toBe(false)
+    clock += 6000
+    m.position = 16
+    tick()
+    expect(partySessionStore.getState().isCatchingUp).toBe(true)
+  })
+
   it('shows catching up while this device loads', () => {
     setLocal({ status: 'loading' })
     tick()

@@ -13,5 +13,7 @@ export const readStatus = (
   if (state.ending) return undefined
   if (state.connection === 'reconnecting') return 'reconnecting'
   if (state.connection !== 'live') return 'connecting'
+  // This device stopped while the room plays on.
+  if (state.isHeld) return 'held'
   return state.isCatchingUp ? 'catching' : 'synced'
 }

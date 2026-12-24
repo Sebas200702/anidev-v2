@@ -55,11 +55,13 @@ export const roomPartEntries: readonly ShowcaseEntry[] = [
         'connecting',
         'synced',
         'catching',
+        'held',
         'reconnecting',
       ]),
     ],
     presets: [
       { label: 'Catching up', values: { status: 'catching' } },
+      { label: 'Paused here', values: { status: 'held' } },
       { label: 'Reconnecting', values: { status: 'reconnecting' } },
     ],
   },
