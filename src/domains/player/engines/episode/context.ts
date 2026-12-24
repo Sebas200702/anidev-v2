@@ -66,6 +66,8 @@ export interface EpisodeContext {
   sceneHook?: SceneHook
   /** Seconds each source lasts; only filled in a room or once opened. */
   durations?: Record<string, number>
+  /** Servers that failed in this load, by source id. */
+  deadSources?: ReadonlySet<string>
   /** Nothing here has the room's cut, so any source may play. */
   isApart?: boolean
   /** Matches the room's version again (it is known, or it changed). */

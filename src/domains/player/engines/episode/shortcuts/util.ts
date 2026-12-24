@@ -4,7 +4,8 @@
  * @module domains/player/engines/episode/shortcuts/util
  * @remarks
  * Pure: maps a key event to an action. Shortcuts only apply while the player
- * or the shell has focus and never inside text inputs; a control that owns a
+ * or the shell has focus, or nothing has on a player page, and never inside
+ * text inputs; a control that owns a
  * key (the Space of a focused button, the arrows of a slider) keeps it.
  */
 import { SEEK_SHORT_SECONDS, VOLUME_STEP } from '@player/constants'
@@ -43,6 +44,8 @@ interface TargetLike {
   isContentEditable?: boolean
   getAttribute?: (name: string) => string | null
   closest?: (selector: string) => unknown
+  querySelector?: (selector: string) => unknown
+  ownerDocument?: { fullscreenElement?: unknown } | null
 }
 
 const EDITABLE = new Set(['INPUT', 'TEXTAREA', 'SELECT'])
@@ -67,9 +70,26 @@ const isEditableTarget = (target: unknown): boolean => {
   )
 }
 
-/** Whether the event happened inside the player or the shell. */
-const isInPlayerRegion = (target: unknown): boolean =>
-  Boolean((target as TargetLike | null)?.closest?.(PLAYER_REGION_SELECTOR))
+/** Keys that scroll the page while nothing has the focus. */
+const SCROLL_KEYS = new Set(['ArrowUp', 'ArrowDown'])
+
+/**
+ * Nothing has the focus on a page made of a player (just opened, or back from
+ * fullscreen): its keys work there too, but the arrows that scroll the page.
+ */
+const isIdleOnPlayerPage = (target: TargetLike | null, key: string) =>
+  target?.tagName === 'BODY' &&
+  Boolean(target.querySelector?.('[data-player-dock]')) &&
+  (!SCROLL_KEYS.has(key) || Boolean(target.ownerDocument?.fullscreenElement))
+
+/** Whether the key is meant for the player. */
+const isForPlayer = (target: unknown, key: string): boolean => {
+  const element = target as TargetLike | null
+  return (
+    Boolean(element?.closest?.(PLAYER_REGION_SELECTOR)) ||
+    isIdleOnPlayerPage(element, key)
+  )
+}
 
 const ownsSpace = (target: unknown): boolean => {
   const element = target as TargetLike | null
@@ -91,7 +111,7 @@ export const resolveShortcut = (
   if (!controls.hasShortcuts) return undefined
   if (event.ctrlKey || event.altKey || event.metaKey || event.defaultPrevented)
     return undefined
-  if (isEditableTarget(event.target) || !isInPlayerRegion(event.target))
+  if (isEditableTarget(event.target) || !isForPlayer(event.target, event.key))
     return undefined
   if (event.key === ' ')
     return ownsSpace(event.target) ? undefined : { type: 'toggle' }

@@ -39,6 +39,7 @@ export const loadEpisode = async (
   ctx.option = undefined
   ctx.playing = undefined
   ctx.durations = undefined
+  ctx.deadSources = undefined
   ctx.isApart = false
   ctx.isLoading = true
   try {

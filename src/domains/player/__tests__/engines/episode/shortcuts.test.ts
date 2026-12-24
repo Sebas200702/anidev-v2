@@ -34,6 +34,20 @@ describe('episode shortcuts', () => {
     for (const key of ['m', 'f', 'p', 'c']) expect(press(key)).toBeDefined()
   })
 
+  it('works on a player page with nothing focused, but leaves it scroll', () => {
+    const body = (fullscreenElement: unknown) => ({
+      tagName: 'BODY',
+      closest: () => null,
+      querySelector: () => ({}),
+      ownerDocument: { fullscreenElement },
+    })
+    expect(press(' ', { target: body(null) })).toEqual({ type: 'toggle' })
+    expect(press('ArrowDown', { target: body(null) })).toBeUndefined()
+    expect(press('ArrowDown', { target: body({}) })).toBeDefined()
+    const elsewhere = { ...body(null), querySelector: () => null }
+    expect(press(' ', { target: elsewhere })).toBeUndefined()
+  })
+
   it('never fires inside inputs or outside the player', () => {
     const input = { tagName: 'INPUT', closest: () => ({}) }
     const editable = { isContentEditable: true, closest: () => ({}) }

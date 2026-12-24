@@ -20,7 +20,11 @@ import {
   shouldAskStillThere,
 } from '@player/utils/episode-chain'
 import type { PlaybackStatus } from '@player/types'
-import { isNextCardDue, nextCardCountdown } from '@player/utils/next-card'
+import {
+  isNextCardDue,
+  NEXT_CARD_LEAD_S,
+  nextCardCountdown,
+} from '@player/utils/next-card'
 import { useEffect, useMemo, useRef, useState } from 'react'
 
 /** Playback snapshot the card reads. */
@@ -57,12 +61,12 @@ export const useNextCard = ({
   const isStaleEnd = useRef(status === 'ended')
   if (status !== 'ended') isStaleEnd.current = false
   const hasNextCard = isNextDue && !isNextDismissed && !isStaleEnd.current
-  const next = nextCardCountdown(position, duration)
   const isEnded = status === 'ended'
   const isAutoNext = usePlayerStore((state) =>
     state.prefs.queue.autoNext.includes('episode')
   )
   const waitSeconds = usePlayerStore((state) => state.prefs.queue.waitSeconds)
+  const next = nextCardCountdown(position, duration, waitSeconds)
   const askAfter = usePlayerStore((state) => state.prefs.queue.stillThereAfter)
   const uid = useCurrentItem()?.uid ?? ''
   const chain = useMemo(() => enterEpisode(uid), [uid])
@@ -108,7 +112,7 @@ export const useNextCard = ({
       ? next
       : {
           seconds: Math.ceil(waitLeft),
-          remaining: Math.min(waitLeft / Math.max(waitSeconds, 1), 1),
+          remaining: waitLeft / (NEXT_CARD_LEAD_S + waitSeconds),
         }
   return {
     hasNextCard,

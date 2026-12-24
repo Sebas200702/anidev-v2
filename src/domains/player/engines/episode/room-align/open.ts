@@ -5,9 +5,11 @@
  * @remarks
  * Failover walks the servers of one language. In a room a language may run out
  * of servers with the right cut, so the other languages that have it follow;
- * only when none plays does this device leave the room's cut.
+ * only when none plays does this device leave the room's cut. Alone, any
+ * other language that plays follows (see `other-language`).
  */
 import type { EpisodeContext } from '@player/engines/episode/context'
+import { openOtherLanguage } from '@player/engines/episode/other-language'
 import {
   optionsForRoom,
   roomVersionOf,
@@ -23,7 +25,8 @@ const rescue = async (
   position: number,
   error: unknown
 ): Promise<EpisodePlaybackSource> => {
-  if (isAbort(error) || !roomVersionOf(ctx)) throw error
+  if (isAbort(error)) throw error
+  if (!roomVersionOf(ctx)) return openOtherLanguage(ctx, position, error)
   const own = ctx.option
   for (const option of optionsForRoom(ctx)) {
     if (option === own) continue

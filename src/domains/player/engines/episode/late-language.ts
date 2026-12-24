@@ -22,6 +22,7 @@ import {
   preferredLanguages,
   type PlaybackLanguageOption,
 } from './languages'
+import { isOptionAlive } from './other-language'
 import { isOptionOn } from './room-version'
 import { episodeSessionStore } from './session'
 
@@ -35,7 +36,9 @@ const betterOption = (
   const { preferred, fallback, audio } = readPrefs().language
   const tags = preferredLanguages([episodeLanguageTag(preferred), fallback])
   const best = chooseInitialLanguage(
-    data.languages.filter((language) => isOptionOn(ctx, language)),
+    data.languages.filter(
+      (language) => isOptionOn(ctx, language) && isOptionAlive(ctx, language)
+    ),
     tags,
     audio
   )

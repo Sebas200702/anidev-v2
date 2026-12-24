@@ -43,6 +43,14 @@ describe('nextCardCountdown', () => {
     expect(countdown.remaining).toBeCloseTo(4.8 / NEXT_CARD_LEAD_S)
   })
 
+  it('counts the pause after the end from the start, never back up', () => {
+    const left = [1435, 1439, 1440].map(
+      (position) => nextCardCountdown(position, 1440, 5).seconds
+    )
+    expect(left).toEqual([10, 6, 5])
+    expect(nextCardCountdown(1430, 1440, 5).remaining).toBe(1)
+  })
+
   it('is at zero once the end is reached', () => {
     expect(nextCardCountdown(1440, 1440)).toEqual({ seconds: 0, remaining: 0 })
   })
