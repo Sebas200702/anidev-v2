@@ -96,6 +96,20 @@ describe('partyReadyService', () => {
     expect(mocks.add).not.toHaveBeenCalled()
   })
 
+  it('asks again once the room has a version', async () => {
+    mocks.playback.get.mockResolvedValue({
+      ...waiting,
+      version: { key: 'sub:en', seconds: 1402 },
+    })
+    await ready()
+    expect(mocks.add).toHaveBeenCalledWith(
+      'CODE',
+      `${NOW - 9000}:1402`,
+      'noa',
+      NOW
+    )
+  })
+
   it('does not start what was changed meanwhile', async () => {
     mocks.playback.get
       .mockResolvedValueOnce(waiting)

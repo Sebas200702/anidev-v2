@@ -11,6 +11,7 @@ export {
 export {
   partyPlaybackStateSchema,
   type PartyPlaybackState,
+  type PartyVersion,
 } from './playback-state-schema'
 export {
   createPartyRoomRequestSchema,
@@ -21,7 +22,9 @@ export {
 export {
   type OpenPartyPageBody,
   openPartyPageRequestSchema,
+  type PartyVersionBody,
   readyRequestSchema,
+  versionRequestSchema,
 } from './open-request-schema'
 export {
   partyMemberRequestSchema,

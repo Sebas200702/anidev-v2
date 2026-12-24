@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import type { PartyPlaybackState } from '@party/schemas'
-import { applyPlaybackCommand } from '@party/utils/apply-playback'
+import {
+  applyPlaybackCommand,
+  switchCurrent,
+} from '@party/utils/apply-playback'
 
 const NOW = 2_000_000
 const playing: PartyPlaybackState = {
@@ -93,5 +96,34 @@ describe('applyPlaybackCommand', () => {
     const copy = structuredClone(playing)
     apply(playing, 'seek', { position: 1 })
     expect(playing).toEqual(copy)
+  })
+})
+
+describe('version of the room', () => {
+  const version = { key: 'sub:en', seconds: 1400 }
+  const on = {
+    uid: 'a',
+    status: 'playing',
+    positionAt: { position: 0, wallClock: 0 },
+    rate: 1,
+    version,
+  }
+
+  it('stays through pauses and jumps', () => {
+    expect(
+      applyPlaybackCommand(on, { type: 'pause' } as never, 1).version
+    ).toBe(version)
+    expect(switchCurrent(on, 'a', 1).version).toBe(version)
+  })
+
+  it('goes away with the item', () => {
+    expect(switchCurrent(on, 'b', 1).version).toBeUndefined()
+    expect(
+      applyPlaybackCommand(
+        on,
+        { type: 'setCurrent', payload: { uid: 'b' } } as never,
+        1
+      ).version
+    ).toBeUndefined()
   })
 })
