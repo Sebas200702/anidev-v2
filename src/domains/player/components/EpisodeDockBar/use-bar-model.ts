@@ -4,13 +4,11 @@
  * @module domains/player/components/EpisodeDockBar/use-bar-model
  * @remarks
  * One model feeds both the docked bar and the fullscreen bar, so they never
- * disagree. Previous and next are page links the dock provides.
+ * disagree. Previous and next follow the queue; the page links are used where it
+ * holds nothing.
  */
 import { useEnhanceTicket } from '@player/components/enhance-ticket'
-import {
-  navigateTo,
-  toggleFullscreen,
-} from '@player/components/MediaShell/browser'
+import { toggleFullscreen } from '@player/components/MediaShell/browser'
 import { languageKey } from '@player/engines/episode/languages'
 import { hasDocumentPip } from '@player/engines/episode/pip'
 import {
@@ -40,9 +38,10 @@ import {
 } from '@player/utils/episode-bar'
 import type { DockLinks } from '@player/utils/dock-links'
 import { formatClock, formatDuration } from '@player/utils/format-time'
+import { getQueueNeighbours } from '@player/utils/queue-neighbours'
 import type { EpisodeDockBarViewProps } from './EpisodeDockBarView'
 import { renderEpisodePreview } from './EpisodePreview'
-import { playNextEpisode } from './next-episode'
+import { playNextEpisode, playPreviousEpisode } from './next-episode'
 import { buildTickets } from './build-tickets'
 
 /** Links the page's dock provides. */
@@ -64,6 +63,12 @@ export const useBarModel = (
   const locked = useRoomSession((state) => state.locked)
   const isRoom = useRoomSession((state) => state.room !== null)
   const canNextInRoom = usePlayerStore(selectCanNext)
+  const hasPrevious = usePlayerStore(
+    (state) => getQueueNeighbours(state.queue).previous !== undefined
+  )
+  const hasNext = usePlayerStore(
+    (state) => getQueueNeighbours(state.queue).next !== undefined
+  )
   const enhance = useEnhanceTicket(session.activeHeight ?? 0)
   if (!item) return null
 
@@ -76,7 +81,6 @@ export const useBarModel = (
   const selected = session.languages.find(
     (option) => languageKey(option) === session.selectedKey
   )
-  const go = (href?: string) => href && navigateTo(href)
   const number = item.kind === 'episode' ? item.payload.number : 0
 
   // In a room the shared queue decides what comes before and after.
@@ -88,9 +92,9 @@ export const useBarModel = (
         onNext: () => dispatch({ type: 'next', reason: 'user' }),
       }
     : {
-        canPrevious: links.previousHref !== undefined,
-        canNext: links.nextHref !== undefined,
-        onPrevious: () => go(links.previousHref),
+        canPrevious: hasPrevious || links.previousHref !== undefined,
+        canNext: hasNext || links.nextHref !== undefined,
+        onPrevious: () => playPreviousEpisode(links),
         onNext: () => playNextEpisode(links),
       }
 
