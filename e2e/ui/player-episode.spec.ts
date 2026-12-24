@@ -105,7 +105,9 @@ test.describe('episode in the persistent shell', () => {
     await expect(page.locator(VIDEO)).toHaveCount(1)
   })
 
-  test('keyboard shortcuts work in the player or with nothing focused', async ({ page }) => {
+  test('keyboard shortcuts work in the player or with nothing focused', async ({
+    page,
+  }) => {
     await page.goto(episodeUrl(1))
     await dockPlay(page).click()
     await expect.poll(() => isPlaying(page)).toBe(true)
