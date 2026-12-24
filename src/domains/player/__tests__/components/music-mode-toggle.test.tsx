@@ -105,7 +105,7 @@ describe('the video gets ready when a click is likely', () => {
     onIntent()
     expect(fetcher).toHaveBeenCalledTimes(1)
     expect(fetcher).toHaveBeenCalledWith('/media/music/77/video', {
-      headers: { Range: 'bytes=0-1' },
+      headers: { 'x-music-warm': '1' },
     })
     root.unmount()
     vi.unstubAllGlobals()

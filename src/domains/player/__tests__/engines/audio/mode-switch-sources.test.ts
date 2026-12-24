@@ -48,7 +48,7 @@ describe('video choice before the sources answer', () => {
 })
 
 describe('getting the next file ready', () => {
-  it('asks the server for two bytes, not for the file', async () => {
+  it('asks the server to get it ready, not for the file', async () => {
     const fetcher = vi.fn(async () => new Response('ab', { status: 206 }))
     vi.stubGlobal('fetch', fetcher)
     const { engine } = createMusicRig()
@@ -61,7 +61,7 @@ describe('getting the next file ready', () => {
       payload: { musicId: 8, mode: 'audio' },
     })
     expect(fetcher).toHaveBeenCalledWith('/media/music/8/audio', {
-      headers: { Range: 'bytes=0-1' },
+      headers: { 'x-music-warm': '1' },
     })
   })
 
