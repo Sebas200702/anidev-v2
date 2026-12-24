@@ -318,7 +318,9 @@ describe('GET /media/music/:id/video, kept by the CDN only', () => {
     vi.clearAllMocks()
     mediaServiceMock.parsePath.mockReturnValue(parsed)
     mediaServiceMock.fetchRawMedia.mockImplementation(async (_path, options) =>
-      streamResult('video/webm', options.isWhole ? 200 : 206)
+      options.isWhole
+        ? { ...streamResult('video/webm'), contentLength: '3' }
+        : streamResult('video/webm', 206)
     )
   })
 
@@ -329,8 +331,7 @@ describe('GET /media/music/:id/video, kept by the CDN only', () => {
     expect(response.headers.get('cache-control')).toBe('private, no-store')
     expect(edge.startWarm).toHaveBeenCalledWith(
       expect.objectContaining({
-        path: '/media/music/7/video/full',
-        mustBeCached: true,
+        path: '/media/music/7/video/file',
       })
     )
   })
@@ -339,7 +340,7 @@ describe('GET /media/music/:id/video, kept by the CDN only', () => {
     edge.isWarm.mockResolvedValue(true)
     const response = await GET(createContext(VIDEO, viaEdge()))
     expect(response.status).toBe(302)
-    expect(response.headers.get('location')).toBe('/media/music/7/video/full')
+    expect(response.headers.get('location')).toBe('/media/music/7/video/file')
     expect(response.headers.get('cache-control')).toBe('private, no-store')
     expect(mediaServiceMock.fetchRawMedia).not.toHaveBeenCalled()
   })
@@ -368,7 +369,7 @@ describe('GET /media/music/:id/video, kept by the CDN only', () => {
 
   it('answers the copy whole: the CDN keeps it, the browser does not', async () => {
     const response = await GET(
-      createContext(`${VIDEO}/full`, viaEdge({ range: 'bytes=5-9' }))
+      createContext(`${VIDEO}/file`, viaEdge({ range: 'bytes=5-9' }))
     )
     expect(mediaServiceMock.parsePath).toHaveBeenCalledWith(VIDEO)
     expect(mediaServiceMock.fetchRawMedia).toHaveBeenCalledWith(
@@ -380,5 +381,30 @@ describe('GET /media/music/:id/video, kept by the CDN only', () => {
     expect(response.headers.get('cloudflare-cdn-cache-control')).toContain(
       'max-age=2592000'
     )
+    // Without a length the CDN cannot cut ranges.
+    expect(response.headers.get('content-length')).toBe('3')
+    expect((await response.arrayBuffer()).byteLength).toBe(3)
+  })
+
+  it.each([
+    ['of unknown length', null],
+    ['too large', String(200 * 1024 * 1024)],
+  ])('does not have the CDN keep a file %s', async (_, contentLength) => {
+    mediaServiceMock.fetchRawMedia.mockResolvedValue({
+      ...streamResult('video/webm'),
+      contentLength,
+    })
+    const response = await GET(createContext(`${VIDEO}/file`, viaEdge()))
+    expect(response.status).toBe(200)
+    expect(response.headers.get('cloudflare-cdn-cache-control')).toBeNull()
+  })
+
+  it('does not hand over a file that came cut', async () => {
+    mediaServiceMock.fetchRawMedia.mockResolvedValue({
+      ...streamResult('video/webm'),
+      contentLength: '9',
+    })
+    const response = await GET(createContext(`${VIDEO}/file`, viaEdge()))
+    expect(response.status).toBeGreaterThanOrEqual(500)
   })
 })

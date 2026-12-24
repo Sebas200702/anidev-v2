@@ -16,7 +16,11 @@ import {
 } from '@media/mappers/raw-media-response'
 import { mediaService } from '@media/services/media'
 import { isStreamStart } from '@media/services/media-fetch'
-import { findEdgeCopy, WARM_HEADER } from '@media/services/music-edge'
+import {
+  findEdgeCopy,
+  readWholeFile,
+  WARM_HEADER,
+} from '@media/services/music-edge'
 
 const NOT_KEPT = { 'Cache-Control': 'private, no-store' }
 
@@ -52,8 +56,10 @@ export const serveStreamedMedia = async (
     signal: request.signal,
   })
 
-  if (isFull && !isHead && rawMedia.status === 200)
-    return toEdgeMediaResponse(rawMedia)
+  if (isFull && !isHead && rawMedia.status === 200) {
+    const file = await readWholeFile(rawMedia)
+    if (file) return toEdgeMediaResponse(rawMedia, file)
+  }
   const isKept = !isMusic
   return isHead
     ? toRawMediaHeadResponse(rawMedia, isKept)

@@ -137,9 +137,10 @@ it writable by the non-root user. Set `MEDIA_CACHE_DIR` / `MEDIA_CACHE_BUDGET_MB
 
 Music audio and video are never kept on the server: only Cloudflare keeps them
 (`@media/services/music-edge`). `/media/music/:id/(audio|video)` answers ranges
-and is never cached; `…/full` answers the whole file with
-`Cloudflare-CDN-Cache-Control`. The first play streams from the first path while
-the server has Cloudflare fetch `/full`; later plays get a `302` to it.
+and is never cached; `…/file` answers the whole file with
+`Cloudflare-CDN-Cache-Control` and its length, read into memory first: Bun sends
+streams without `Content-Length`, and Cloudflare cannot cut ranges without it. The first play streams from the first path while
+the server has Cloudflare fetch `/file`; later plays get a `302` to it.
 Cloudflare drops `Range` on cacheable paths, so it needs a last Cache Rule
 "Bypass cache" for `/media/music/*` paths ending in `/audio` or `/video`.
 A request with `x-music-warm` only gets the file ready (`warmMusicFile`): the

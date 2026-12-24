@@ -45,8 +45,20 @@ export const toRawMediaResponse = (
   })
 
 /** Whole file the CDN keeps for a month and the viewer's browser does not. */
-export const toEdgeMediaResponse = (rawMedia: RawMediaStream): Response => {
-  const response = toRawMediaResponse(rawMedia, false)
+export const toEdgeMediaResponse = (
+  { mimeType }: RawMediaStream,
+  file: Uint8Array<ArrayBuffer>
+): Response => {
+  const response = new Response(file, {
+    headers: {
+      'Content-Type': mimeType,
+      'Content-Length': String(file.byteLength),
+      'Cache-Control': NOT_KEPT,
+      'X-Content-Type-Options': 'nosniff',
+      'Content-Disposition': 'inline',
+      'Accept-Ranges': 'bytes',
+    },
+  })
   response.headers.set(
     'Cloudflare-CDN-Cache-Control',
     'public, max-age=2592000'
