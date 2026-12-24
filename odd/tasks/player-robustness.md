@@ -11,6 +11,7 @@ Findings first, then the fixes.
 - S3. "anota todos los hayasgos y corrigelos despues"
 - S4. "provastes la reproducion de musica es la que mas me preocupa no cargan los video el crosfade no funciona y al pazar a la siguiente el video no carga"
 - S5. "te dije que probaras todas las funciones de todos los reproductores, todas absolutamente todas"
+- S6. "esto no me gusta la idea es que se mantenga el video, y hay que optimixar las fuentes para que sean lo mas rapido posibles"
 
 ## Findings
 
@@ -50,6 +51,7 @@ Findings first, then the fixes.
 - T4 (S3, F14, F17, F18): party, true state of this device.
 - T5 (S3, F6): account notice removed.
 - T6 (S4, F20-F22, F24): music video, dead bodies, what the menu says.
+- T8 (S6, F21): a slow video is waited for, never swapped for its audio; music files are downloaded once and served from disk.
 - T7 (S3, F25): fast drag of the mini player.
 
 ## Checklist (2026-12-24, Chromium, dev server, source at 0.2-0.4 MB/s)
@@ -58,7 +60,7 @@ Findings first, then the fixes.
 | ---------- | --------------------------------------------------------------------------------- | ---------------------------------------------------------- |
 | Music      | Play, pause, seek, mute, Next, Previous, 6 and 9 fast clicks                      | ok                                                         |
 | Music      | Audio to video, 9 fast switches                                                   | ok                                                         |
-| Music      | Video on a slow source                                                            | falls to audio within about 20-30 s (F21)                  |
+| Music      | Video on a slow source                                                            | stays on video and waits (S6); from disk, no stops         |
 | Music      | Next song with video, by Next and by itself                                       | ok                                                         |
 | Music      | Crossfade 6 and 8 s, audio to audio; audio to video                               | ok                                                         |
 | Music      | Crossfade with two videos playing at once                                         | not seen: the source is too slow for the first one to last |
@@ -86,6 +88,8 @@ Findings first, then the fixes.
 
 ## Log
 
+- L8 (2026-12-24) evidence, first 8 MiB of 5 videos: production gives 13-20 Mbit/s after 1.5-2.8 s of wait per request; this development line gives 1.7 Mbit/s with one connection or with three (an earlier 8.6 with three was not repeatable). The host answers 503 to all but one request every 4-5 s after a few. From disk: starts at once, jumps in 0.2 s, no stops. First play on the slow line still stops: 35 s in 74.
+- L7 (2026-12-24) user: S6. It replaces the fall to audio of F21.
 - L6 (2026-12-24) decision to confirm, on F7: with nothing focused on a player page, the shortcuts now reach the player (Space no longer scrolls there). The E2E spec that asked for the opposite was changed; focus on any other control still keeps its keys.
 - L5 (2026-12-24) evidence: the test Chromium (159) closed its tab four times with 0xC0000005, an internal fault of the browser and not lack of memory, in sessions of about a minute with the manga mini player on the search page. Same steps in 40 s, and the page left alone for 80 s, never did. No other browser was at hand to compare.
 - L4 (2026-12-24) evidence: the music videos are 1080p (3-5 Mbit/s) and their host gives 1.2-3.2 Mbit/s here, so they cannot play without stops on this connection; the player now goes on with the audio. Pausing while switching to video stays, as decided on 2026-12-20.
