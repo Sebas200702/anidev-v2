@@ -10,7 +10,6 @@ import type { EngineEvent } from '@player/types'
 import {
   createRecovery,
   VIDEO_RETRY_DELAYS_MS,
-  VIDEO_STALL_GIVE_UP_MS,
   type MediaRecovery,
 } from './recovery'
 
@@ -77,7 +76,6 @@ export const createEventHub = (
             : forward({ type: 'error', message: 'audio-error', fatal: true }),
         ...(isVideo && {
           delays: VIDEO_RETRY_DELAYS_MS,
-          stallGiveUpMs: VIDEO_STALL_GIVE_UP_MS,
         }),
       })
       recoveries.add(recovery)
