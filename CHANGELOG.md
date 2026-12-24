@@ -3,6 +3,24 @@
 Updated automatically on every release by `.github/workflows/deploy.yml`
 (`chore(release): vX.Y.Z` commit on `master`). Do not edit by hand.
 
+## [0.75.1](https://github.com/Sebas200702/anidev-v2/compare/v0.75.0...v0.75.1) (2026-12-24)
+
+### Bug Fixes
+
+- **media:** let Cloudflare cut ranges of the music it keeps ([13799b2](https://github.com/Sebas200702/anidev-v2/commit/13799b2d6a752165e7f12497fca14d4d955ef634))
+- **player:** level songs, episodes and films by measured loudness ([2758f97](https://github.com/Sebas200702/anidev-v2/commit/2758f97d0c83b869ff944d943117d7ed7a996c6d))
+- **player:** previous and next follow the queue ([a986d3f](https://github.com/Sebas200702/anidev-v2/commit/a986d3f649fcd4f4df34b7ede6b05419c1e4f9e8))
+
+### Code Refactoring
+
+- **player:** address the SonarQube remark in the loudness meter ([051817e](https://github.com/Sebas200702/anidev-v2/commit/051817e182411777085a95cab1198038c60f7858))
+
+### Documentation
+
+- **odd:** place the log entry apart from the one of [#322](https://github.com/Sebas200702/anidev-v2/issues/322) ([2affd51](https://github.com/Sebas200702/anidev-v2/commit/2affd51a90724c894821e48ce356995dfd7d4e1b))
+- **odd:** record that previous and next follow the queue ([2bb2e6d](https://github.com/Sebas200702/anidev-v2/commit/2bb2e6d57e350aeafec33455f6fbfb1191a29bd5))
+- **odd:** record why the copies at Cloudflare could not be seeked ([0ef60a7](https://github.com/Sebas200702/anidev-v2/commit/0ef60a7086e9239e38aae2c5235347e2dc2f6e31))
+
 ## [0.75.0](https://github.com/Sebas200702/anidev-v2/compare/v0.74.0...v0.75.0) (2026-12-24)
 
 ### Features
