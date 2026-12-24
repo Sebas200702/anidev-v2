@@ -4,6 +4,7 @@
  *
  * @module domains/streaming/services/streaming/shape-response
  */
+import { withIdleTimeout } from '@http/idle-timeout'
 import { STREAM_MAX_MANIFEST_BYTES } from '@streaming/constants'
 import { normalizeToWebVtt, rewritePlaylist } from '@streaming/playlist'
 import type {
@@ -87,15 +88,16 @@ export const shapeResponse = async (
 
   const contentRange = response.headers.get('content-range')
   const contentLength = response.headers.get('content-length')
+  const body = response.body && withIdleTimeout(response.body)
   // Upstream CDNs disguise MPEG-TS as image/text; Shaka (Chromecast) trusts
   // the type, so segments get the real container type from their bytes.
   const segment =
     kind === 'seg'
-      ? await peekSegmentType(response.body, mimeType, {
+      ? await peekSegmentType(body, mimeType, {
           status: response.status,
           contentRange,
         })
-      : { mimeType, body: response.body }
+      : { mimeType, body }
   return new Response(segment.body, {
     status: response.status,
     headers: {

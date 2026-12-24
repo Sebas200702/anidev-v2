@@ -4,6 +4,7 @@
  * ({@link upstreamHeaders}) for upstream CDN compatibility. Used by {@link mediaService.fetchImageBuffer} in the optimization pipeline.
  */
 import { UpstreamThrottledError } from '@media/errors'
+import { withIdleTimeout } from '@http/idle-timeout'
 import { DomainError, InfraError } from '@shared/errors/app-error'
 import { ErrorCodes } from '@shared/errors/codes'
 import { assertValidRangeHeader } from './assert-range'
@@ -112,7 +113,7 @@ export const fetchMediaStream = async (
 
     return {
       stream: withByteBudget(
-        response.body as ReadableStream<Uint8Array>,
+        withIdleTimeout(response.body as ReadableStream<Uint8Array>),
         MAX_RAW_MEDIA_BYTES,
         mediaUrl
       ),
