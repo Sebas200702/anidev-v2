@@ -3,6 +3,21 @@
 Updated automatically on every release by `.github/workflows/deploy.yml`
 (`chore(release): vX.Y.Z` commit on `master`). Do not edit by hand.
 
+## [0.79.0](https://github.com/Sebas200702/anidev-v2/compare/v0.78.0...v0.79.0) (2026-12-25)
+
+### Features
+
+- **seo:** identify the site brand in the home structured data ([c54dae5](https://github.com/Sebas200702/anidev-v2/commit/c54dae5bee3805000e3fd52676c298c011205e48))
+- **seo:** submit only popular entity pages in the sitemap ([ba4f65e](https://github.com/Sebas200702/anidev-v2/commit/ba4f65e9738f1009cf293daa721871aad0579302))
+
+### Bug Fixes
+
+- **footer:** use the official Discord invite and drop the wrong YouTube link ([4daef02](https://github.com/Sebas200702/anidev-v2/commit/4daef023465720201745f908a7f8755b2de5bc9b))
+
+### Documentation
+
+- **readme:** link the live site ([a54836e](https://github.com/Sebas200702/anidev-v2/commit/a54836ed19af7297700f847ab2609f6830f5c63e))
+
 ## [0.78.0](https://github.com/Sebas200702/anidev-v2/compare/v0.77.0...v0.78.0) (2026-12-25)
 
 ### Features
