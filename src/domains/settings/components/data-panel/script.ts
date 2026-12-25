@@ -3,71 +3,59 @@
  *
  * @module domains/settings/components/data-panel/script
  */
-import { announce } from '@settings/components/settings-page/script'
-import {
-  SETTINGS_GROUPS,
-  SETTINGS_KEYS,
-  SYNC_MODE_KEY,
-} from '@settings/constants'
-import { MAX_SETTINGS_BYTES } from '@shared/schemas/constants'
+import { confirmAction } from '@components/confirm'
+import { SYNC_MODE_KEY } from '@settings/constants'
 import { takeSnapshot } from '@settings/utils/account-sync'
-import { confirmPress } from '@settings/utils/confirm-button'
-import { isRecord } from '@settings/utils/settings-store'
-import { removeStored } from '@settings/utils/stored-keys'
+import { toastChange, toastFailure } from '@settings/utils/change-toast'
+import { askAndReset } from './reset'
+import { readFile, tellGroups, writeGroups } from './storage'
 
 const FILE_NAME = 'anidev-preferences.json'
-/** Language chosen in one anime or one manga. */
-const TITLE_PREFIXES = [
-  'anidev:player:episode-language:',
-  'anidev:manga:language:',
-]
-
-const tellGroups = () => {
-  for (const key of Object.values(SETTINGS_KEYS)) {
-    window.dispatchEvent(new StorageEvent('storage', { key }))
-  }
-}
 
 const exportFile = () => {
-  const url = URL.createObjectURL(
-    new Blob([takeSnapshot()], { type: 'application/json' })
-  )
-  const link = document.createElement('a')
-  link.href = url
-  link.download = FILE_NAME
-  link.click()
-  URL.revokeObjectURL(url)
-}
-
-const importFile = async (file: File): Promise<boolean> => {
-  if (file.size > MAX_SETTINGS_BYTES) return false
   try {
-    const settings: unknown = JSON.parse(await file.text())
-    if (!isRecord(settings)) return false
-    const groups = SETTINGS_GROUPS.filter((group) => isRecord(settings[group]))
-    for (const group of groups) {
-      localStorage.setItem(
-        SETTINGS_KEYS[group],
-        JSON.stringify(settings[group])
-      )
-    }
-    tellGroups()
-    return groups.length > 0
+    const url = URL.createObjectURL(
+      new Blob([takeSnapshot()], { type: 'application/json' })
+    )
+    const link = document.createElement('a')
+    link.href = url
+    link.download = FILE_NAME
+    link.click()
+    URL.revokeObjectURL(url)
+    toastChange({ id: 'export', title: 'Preferences exported' })
   } catch {
-    return false
+    toastFailure('export', 'Could not export your preferences')
   }
 }
 
-const reset = (what: string | undefined) => {
-  if (what === 'titles') {
-    removeStored((key) =>
-      TITLE_PREFIXES.some((prefix) => key.startsWith(prefix))
-    )
-    return
+const importFile = async (file: File, anchor: HTMLElement) => {
+  const groups = await readFile(file)
+  if (groups.length === 0) {
+    return toastFailure('import', 'That file does not work')
   }
-  // Empty and not missing: an account has to learn about it too.
-  for (const key of Object.values(SETTINGS_KEYS))
-    localStorage.setItem(key, '{}')
+  const answer = await confirmAction({
+    anchor,
+    title: 'Import preferences?',
+    body: 'The settings in this file replace the ones you have now.',
+    confirmLabel: 'Import',
+    tone: 'default',
+  })
+  if (!answer) return
+  try {
+    const undo = writeGroups(groups)
+    toastChange({ id: 'import', title: 'Preferences imported', undo })
+  } catch {
+    toastFailure('import', 'Could not import your preferences')
+  }
+}
+
+const setSync = (isOn: boolean) => {
+  if (isOn) localStorage.removeItem(SYNC_MODE_KEY)
+  else localStorage.setItem(SYNC_MODE_KEY, 'off')
+  const input = document.querySelector<HTMLInputElement>(
+    '[data-data-panel] [name=sync]'
+  )
+  if (input) input.checked = isOn
   tellGroups()
 }
 
@@ -87,29 +75,26 @@ export const initDataPanel = (): (() => void) | undefined => {
   const onChange = async (event: Event) => {
     const input = event.target as HTMLInputElement
     if (input === sync) {
-      if (sync.checked) localStorage.removeItem(SYNC_MODE_KEY)
-      else localStorage.setItem(SYNC_MODE_KEY, 'off')
-      tellGroups()
-      announce('Saved')
+      const wasOn = localStorage.getItem(SYNC_MODE_KEY) !== 'off'
+      setSync(sync.checked)
+      toastChange({
+        id: 'setting:sync',
+        title: 'Saved',
+        detail: 'The same on all my devices',
+        undo: () => setSync(wasOn),
+      })
       return
     }
     const file = input.files?.[0]
     input.value = ''
-    if (!file) return
-    announce(
-      (await importFile(file))
-        ? 'Preferences imported'
-        : 'That file does not work'
-    )
+    if (file) await importFile(file, input.closest('label') ?? input)
   }
 
   const onClick = (event: MouseEvent) => {
     const target = event.target as Element
     if (target.closest('[data-data-export]')) exportFile()
     const button = target.closest<HTMLButtonElement>('[data-data-reset]')
-    if (!button || !confirmPress(button)) return
-    reset(button.dataset.dataReset)
-    announce('Back to default')
+    if (button) void askAndReset(button)
   }
 
   root.addEventListener('change', (event) => void onChange(event), { signal })

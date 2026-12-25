@@ -6,7 +6,10 @@ import { asHost, button, queue } from './room-queue-support'
 import { render, setLiveRoom } from './room-test-support'
 
 const act_ = vi.hoisted(() => vi.fn())
-const takeOut = vi.hoisted(() => vi.fn())
+const { removeRoomItem, clearRoomQueue } = vi.hoisted(() => ({
+  removeRoomItem: vi.fn(),
+  clearRoomQueue: vi.fn(),
+}))
 
 vi.mock('@player/components/MediaShell/browser', () => ({
   navigateTo: vi.fn(),
@@ -15,14 +18,15 @@ vi.mock('@party/session/request', async (orig) => ({
   ...(await orig<object>()),
   act: act_,
 }))
-vi.mock('@party/session/actions', async (orig) => ({
-  ...(await orig<object>()),
-  takeOut,
+vi.mock('@party/session/room-removal', () => ({
+  removeRoomItem,
+  clearRoomQueue,
 }))
 
 beforeEach(() => {
   act_.mockReset()
-  takeOut.mockReset()
+  removeRoomItem.mockReset()
+  clearRoomQueue.mockReset()
 })
 
 describe('RoomQueue editing', () => {
@@ -33,9 +37,10 @@ describe('RoomQueue editing', () => {
       (b) => b.textContent === 'Clear'
     )
     act(() => clear?.click())
-    expect(act_).toHaveBeenCalledWith('remove', { type: 'clear' })
-    act(() => button(host, 'Remove Title c from queue')?.click())
-    expect(takeOut).toHaveBeenCalledWith('c')
+    expect(clearRoomQueue).toHaveBeenCalledWith(clear)
+    const cross = button(host, 'Remove Title c from queue')
+    act(() => cross?.click())
+    expect(removeRoomItem).toHaveBeenCalledWith('c', cross)
     const grip = button(host, 'Reorder Title c')
     act(() => {
       grip?.dispatchEvent(
@@ -59,6 +64,6 @@ describe('RoomQueue editing', () => {
         })
       )
     })
-    expect(act_).toHaveBeenCalledTimes(2) // clear + move; the last row cannot go lower
+    expect(act_).toHaveBeenCalledTimes(1) // the last row cannot go lower
   })
 })

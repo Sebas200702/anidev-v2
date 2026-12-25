@@ -1,0 +1,103 @@
+---
+/**
+ * ToastPreview — one toast drawn on the server for `/showcase`, with a button
+ * that sends the real one. Nothing runs until it is pressed.
+ *
+ * @module shared/components/toaster/toast-preview
+ */
+import { Icon } from '@components/icon'
+import PictureImage from '@components/picture/picture.astro'
+import {
+  IconAlertCircle,
+  IconAlertTriangle,
+  IconCheck,
+  IconDownload,
+  IconLink,
+  IconLoader2,
+  IconPlaylistAdd,
+  IconTrash,
+  IconX,
+} from '@components/icon/icons'
+import { KIND_ICONS } from './constants'
+import * as css from './styles'
+import type { ToastIcon, ToastKind } from './types'
+
+interface Props {
+  kind: ToastKind
+  title: string
+  detail?: string
+  image?: string
+  icon?: ToastIcon | ''
+  actionLabel?: string
+}
+
+const { kind, title, detail, image, icon, actionLabel } = Astro.props as Props
+const ICONS = {
+  check: IconCheck,
+  trash: IconTrash,
+  add: IconPlaylistAdd,
+  info: IconAlertCircle,
+  alert: IconAlertTriangle,
+  spinner: IconLoader2,
+  link: IconLink,
+  download: IconDownload,
+}
+---
+
+<div class="flex w-full max-w-110 flex-col items-start gap-6">
+  <div class={css.CARD} data-kind={kind}>
+    <div class:list={[css.SLOT, css.SLOT_INK[kind]]}>
+      {
+        image ? (
+          <PictureImage imageUrl={image} alt="" optimize={false} imageStyles={css.IMAGE} />
+        ) : (
+          <Icon icon={ICONS[icon || KIND_ICONS[kind]]} class="size-6" aria-hidden="true" />
+        )
+      }
+    </div>
+    <div class={css.BODY}>
+      <p class={css.TITLE}>{title}</p>
+      {detail && <p class={css.DETAIL}>{detail}</p>}
+    </div>
+    <span class={css.CLOSE} aria-hidden="true">
+      <Icon icon={IconX} class="size-4" />
+    </span>
+    {actionLabel && <span class={css.ACTION + ' grid place-items-center'}>{actionLabel}</span>}
+    {actionLabel && kind !== 'error' && kind !== 'working' && (
+      <span class={css.COUNTDOWN} aria-hidden="true" />
+    )}
+  </div>
+  <button
+    type="button"
+    class="button-secondary min-h-11"
+    data-toast-try
+    data-kind={kind}
+    data-title={title}
+    data-detail={detail}
+    data-image={image}
+    data-icon={icon}
+    data-action={actionLabel}
+  >
+    Send it
+  </button>
+</div>
+
+<script>
+  import { toast, type ToastIcon, type ToastKind } from '@components/toaster'
+
+  document.addEventListener('click', (event) => {
+    const button = (event.target as Element | null)?.closest<HTMLElement>('[data-toast-try]')
+    if (!button) return
+    const { kind, title = '', detail, image, icon, action } = button.dataset
+    toast({
+      kind: kind as ToastKind,
+      title,
+      detail: detail || undefined,
+      image: image || undefined,
+      icon: (icon || undefined) as ToastIcon | undefined,
+      action: action
+        ? { label: action, run: () => toast({ kind: 'success', title: `${action} done` }) }
+        : undefined,
+    })
+  })
+</script>

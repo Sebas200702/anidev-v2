@@ -6,6 +6,7 @@ Code: `src/domains/player/cast/**`.
 ## Requirements
 
 - Dismissing the Google Cast device picker is a quiet disconnect; it never marks Google Cast unavailable. Only an SDK load failure does.
+- When no backend can start and at least one failed, a toast says "Could not connect to the TV" with Retry, which tries the same backends again.
 - Google Cast is offered only when the page origin is reachable by a receiver (public HTTPS host).
 - When a page-driven session starts, the local video pauses.
 - The cast button never refreshes availability itself; the cast engine decorator does after each load and on destroy.

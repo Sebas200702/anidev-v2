@@ -8,6 +8,7 @@
  * parameter validation, same-origin GET execution with in-flight abort,
  * syntax-colored JSON response rendering and copy-as-curl.
  */
+import { toast } from '@components/toaster'
 import {
   COPY_SELECTOR,
   FORM_SELECTOR,
@@ -18,8 +19,6 @@ import {
 import { paintForm } from './paint-form'
 import { renderResult } from './render-result'
 import { sendRequest } from './send-request'
-
-const COPY_RESET_MS = 1800
 
 let disposeCurrent: (() => void) | undefined
 
@@ -33,7 +32,6 @@ export const initTryIt = (): (() => void) => {
   disposeCurrent?.()
 
   const controllers = new Map<HTMLFormElement, AbortController>()
-  const copyTimers = new Map<HTMLButtonElement, ReturnType<typeof setTimeout>>()
 
   const syncForm = (form: HTMLFormElement): FormState => {
     const state = readFormState(form)
@@ -93,21 +91,11 @@ export const initTryIt = (): (() => void) => {
     if (!form) return
 
     const { curl } = readFormState(form)
-    const previousTimer = copyTimers.get(button)
-    if (previousTimer) clearTimeout(previousTimer)
-
     try {
       await navigator.clipboard.writeText(curl)
-      button.textContent = 'Copied'
-      copyTimers.set(
-        button,
-        setTimeout(() => {
-          button.textContent = 'Copy as curl'
-          copyTimers.delete(button)
-        }, COPY_RESET_MS)
-      )
+      toast({ id: 'curl', kind: 'success', title: 'Copied' })
     } catch {
-      button.textContent = 'Copy as curl'
+      toast({ id: 'curl', kind: 'error', title: 'Could not copy' })
     }
   }
 
@@ -122,8 +110,6 @@ export const initTryIt = (): (() => void) => {
   const dispose = () => {
     for (const controller of controllers.values()) controller.abort()
     controllers.clear()
-    for (const timer of copyTimers.values()) clearTimeout(timer)
-    copyTimers.clear()
     document.removeEventListener('input', onFieldChange)
     document.removeEventListener('change', onFieldChange)
     document.removeEventListener('submit', onSubmit, { capture: true })

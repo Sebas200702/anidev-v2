@@ -5,14 +5,16 @@
  *
  * `meta.dismissed` lists the titles removed from the list, and
  * `DELETE /api/user/continue?kind=anime|manga&id=` removes one (progress is
- * kept; newer progress brings it back).
+ * kept; newer progress brings it back). It answers `previousAt`, the removal
+ * date it replaced; `PUT /api/user/continue?kind=&id=[&at=previousAt]` undoes
+ * the removal, leaving that date (or none) in place.
  *
  * @module pages/api/user/continue
  *
  * | Status | When |
  * |--------|------|
- * | 200 | `{ data: ContinueItem[] }`, or `{ data: { removed: true } }` |
- * | 400 | Invalid `kind` or `id` on `DELETE` |
+ * | 200 | `{ data: ContinueItem[] }`, `{ data: { removed: true, previousAt } }` or `{ data: { restored: true } }` |
+ * | 400 | Invalid `kind`, `id` or `at` on `DELETE` / `PUT` |
  * | 401 | No session |
  */
 import type { APIContext, APIRoute } from 'astro'
@@ -22,8 +24,10 @@ import { requireAuthSession } from '@auth/utils'
 import {
   continueDismissResponseSchema,
   continueResponseSchema,
+  continueRestoreResponseSchema,
   deleteContinueRequestSchema,
   getContinueRequestSchema,
+  putContinueRequestSchema,
 } from '@user/schemas'
 import { continueService } from '@user/services/continue'
 
@@ -56,14 +60,38 @@ export const DELETE: APIRoute = withZodValidation(deleteContinueRequestSchema)(
     }) => {
       const userId = requireAuthSession(locals)
       const { kind, id } = validated.query
-      await continueService.dismiss(userId, kind, id)
+      const previousAt = await continueService.dismiss(userId, kind, id)
       return {
-        data: { removed: true as const },
+        data: { removed: true as const, previousAt: previousAt ?? null },
         status: 200,
         meta: {},
         headers: new Headers({ 'Cache-Control': 'private, no-store' }),
       }
     },
     { responseSchema: continueDismissResponseSchema }
+  )
+)
+
+export const PUT: APIRoute = withZodValidation(putContinueRequestSchema)(
+  withErrorHandling(
+    async ({
+      locals,
+      validated,
+    }: APIContext & {
+      validated: {
+        query: { kind: 'anime' | 'manga'; id: number; at?: string }
+      }
+    }) => {
+      const userId = requireAuthSession(locals)
+      const { kind, id, at } = validated.query
+      await continueService.restore(userId, kind, id, at)
+      return {
+        data: { restored: true as const },
+        status: 200,
+        meta: {},
+        headers: new Headers({ 'Cache-Control': 'private, no-store' }),
+      }
+    },
+    { responseSchema: continueRestoreResponseSchema }
   )
 )

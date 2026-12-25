@@ -10,6 +10,7 @@ import { enterRoom, leaveRoom } from '@player/services/room-session'
 import { ensureSession } from '@utils/ensure-session'
 
 import { callParty, type PartyAnswer } from './api'
+import { askToLeave } from './ask-leave'
 import { syncClock } from './clock'
 import { feedEvent } from './feed'
 import { forgetRoom, rememberRoom } from './memory'
@@ -121,7 +122,10 @@ export const joinParty = async (
     connection: 'connecting',
   })
   rememberRoom(code)
-  enterRoom({ ...createPlayerRoom(code), leave: leaveParty })
+  enterRoom({
+    ...createPlayerRoom(code),
+    leave: (anchor) => askToLeave(leaveParty, anchor),
+  })
   stops = startTimers(code)
   // The first position already needs the server's clock.
   await syncClock()

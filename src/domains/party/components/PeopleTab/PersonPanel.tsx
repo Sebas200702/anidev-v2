@@ -3,18 +3,17 @@
  *
  * @module domains/party/components/PeopleTab/PersonPanel
  */
-import { ConfirmButton } from '@party/components/ConfirmButton'
 import { PartyAvatar } from '@party/components/PartyAvatar'
 import { PartySwitch } from '@party/components/PartySwitch'
 import { canWrite } from '@party/policies/chat'
 import { changedPermissions } from '@party/policies/permissions'
 import {
   type PartyMember,
-  makeHost,
-  removeMember,
-  resetMemberLevels,
+  changeMemberRole,
+  handOverRoom,
+  resetPermissions,
   setMemberChat,
-  setMemberRole,
+  takeOutMember,
   usePartySession,
 } from '@party/session'
 import {
@@ -70,7 +69,7 @@ export function PersonPanel({
           <button
             type="button"
             aria-label={`Undo the changes of ${name}`}
-            onClick={() => void resetMemberLevels(userId)}
+            onClick={() => void resetPermissions(userId)}
             className={`${FOCUS} text-on-surface-muted hover:text-on-surface grid size-11 place-items-center`}
           >
             <IconRestore aria-hidden="true" className="size-5" />
@@ -81,7 +80,7 @@ export function PersonPanel({
         name="person-role"
         person={name}
         role={role}
-        onChange={(next) => void setMemberRole(userId, next)}
+        onChange={(next) => void changeMemberRole(userId, next)}
       />
       <PersonLevels member={member} changed={changed} />
       <div className="border-border/60 -mt-2.5 flex min-h-11 shrink-0 items-center gap-2.5 border-b">
@@ -108,20 +107,22 @@ export function PersonPanel({
         Pick a role, then fine-tune it. Only {name} is affected.
       </p>
       <div className="flex shrink-0 gap-2.5 md:flex-col">
-        <ConfirmButton
-          look="secondary"
-          icon={<IconCrown aria-hidden="true" className="size-4" />}
-          label="Make host"
-          question={`Hand the room to ${name}?`}
-          onConfirm={() => void makeHost(userId)}
-        />
-        <ConfirmButton
-          look="danger"
-          icon={<IconUserX aria-hidden="true" className="size-4" />}
-          label="Remove from room"
-          question={`Remove ${name} for good?`}
-          onConfirm={() => void removeMember(userId)}
-        />
+        <button
+          type="button"
+          onClick={(event) => void handOverRoom(userId, event.currentTarget)}
+          className="button-secondary min-h-11 min-w-0 flex-1 max-md:px-2 md:flex-none"
+        >
+          <IconCrown aria-hidden="true" className="size-4" />
+          Make host
+        </button>
+        <button
+          type="button"
+          onClick={(event) => void takeOutMember(userId, event.currentTarget)}
+          className="button-ghost border-danger! text-danger-soft! hover:text-on-surface! min-h-11 min-w-0 flex-1 max-md:px-2 md:flex-none"
+        >
+          <IconUserX aria-hidden="true" className="size-4" />
+          Remove from room
+        </button>
       </div>
     </div>
   )

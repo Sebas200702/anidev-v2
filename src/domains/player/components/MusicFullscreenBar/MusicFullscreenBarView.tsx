@@ -6,7 +6,7 @@
  * The fullscreen variant of the docked music bar (same overlay pattern as the
  * episode bar, music.html FIG. 03 and 05): timeline over a bottom scrim, then
  * play, previous, next, volume, the time │ lyrics, audio/video, queue, the settings gear,
- * cast and exit — the docked bar's order. Hidden by the container after 3 s without movement.
+ * cast and exit — the docked bar's order; hidden after 3 s without movement.
  */
 import {
   MusicModeButton,
@@ -28,7 +28,6 @@ import { FullscreenVolume } from './FullscreenVolume'
 import type { MusicFullscreenBarViewProps } from './view-types'
 
 export type { MusicFullscreenBarViewProps } from './view-types'
-
 const ICON = { className: 'size-5', strokeWidth: 1.75, 'aria-hidden': true }
 
 /** Fullscreen control row. */
@@ -51,6 +50,7 @@ export function MusicFullscreenBarView(
       <div
         data-player-region
         data-music-fullscreen-bar
+        data-fullscreen-bar
         data-hidden={props.isHidden}
         className="from-shade/85 pointer-events-auto absolute inset-x-0 bottom-0 z-10 flex flex-col gap-1 bg-linear-to-t to-transparent px-4 pt-10 pb-2 transition-opacity duration-150 data-[hidden=true]:pointer-events-none data-[hidden=true]:opacity-0 max-sm:px-3 motion-reduce:transition-none"
       >

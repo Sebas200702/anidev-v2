@@ -65,13 +65,14 @@ export const sessionMock = async () => {
   const { vi } = await import('vitest')
   const actions = Object.fromEntries(
     [
-      'closeRoom',
-      'makeHost',
-      'removeMember',
-      'resetMemberLevels',
+      'applyListenerPreset',
+      'changeMemberRole',
+      'closeForEveryone',
+      'handOverRoom',
+      'resetPermissions',
+      'takeOutMember',
       'setChatMode',
       'setMemberChat',
-      'setMemberRole',
       'setRoleLevels',
       'sayInRoom',
       'setChatOpen',

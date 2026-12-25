@@ -45,7 +45,6 @@ export function useMangaBarProps(): MangaDockBarViewProps | null {
       fit: state.fit,
       zoom: state.zoom,
     }),
-    notice: state.languageNotice ?? undefined,
     isTrayOpen: state.isTrayOpen,
     isImmersive: state.isImmersive,
     isSettingsOpen,

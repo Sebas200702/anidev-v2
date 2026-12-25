@@ -191,6 +191,32 @@ only). Closing SHALL drop the live playback state and announce `closed`.
 - **WHEN** the only member leaves
 - **THEN** the room is closed
 
+### Requirement: Room feedback
+
+The client SHALL tell the outcome of an action in the shared toaster and ask
+in the shared confirmation. Failures (a command that did not reach the room, a
+change of role, level or rules, an ask) SHALL offer `Retry`, except where it
+would replay a stale position. What others do SHALL update one toast that
+never pushes out an `Undo` or an error; one's own actions SHALL NOT be told
+back. Removing one's own queue item SHALL offer `Undo`; removing somebody
+else's or clearing the queue SHALL ask first. `Undo` adds the items again with
+the room's commands, so they count as added by whoever pressed it, and SHALL
+be left out when their places cannot be restored. Making someone host,
+removing them and closing the room SHALL ask first; a change of role, a reset
+or a listener preset SHALL ask only when custom permissions would be lost.
+
+#### Scenario: The host leaves from the player
+
+- **WHEN** the host closes the floating player or swipes the mobile bar away
+- **THEN** they get the same question as from the room's header
+- **AND WHEN** they cancel
+- **THEN** the player and the room stay as they were
+
+#### Scenario: A guest leaves
+
+- **WHEN** a member who is not the host leaves
+- **THEN** they leave without a question and may join again
+
 ### Requirement: Idle closing
 
 A room with no activity for more than 5 minutes SHALL be closed, its playback

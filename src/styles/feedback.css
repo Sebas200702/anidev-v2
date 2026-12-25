@@ -1,0 +1,25 @@
+/* Shared feedback: the toast countdown line and the page lock behind the
+   confirmation. Imported by global.css. */
+
+@keyframes toast-count {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
+[data-toast-countdown] {
+  animation-name: toast-count;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+
+[data-paused] [data-toast-countdown] {
+  animation-play-state: paused;
+}
+
+html:has(dialog[data-confirm-dialog][open]) {
+  overflow: hidden;
+}

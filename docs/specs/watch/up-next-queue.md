@@ -21,3 +21,18 @@ drops them).
   card. No playlist page exists yet, so no other surface calls it.
 - **Queue UI:** the heading shows `N items`; when more remain it adds
   "Loading more as you watch · N more episodes/chapters/songs".
+
+## Adding, removing and closing (own queue)
+
+- **Add:** a toast names what was added ("12 songs added to the queue") with
+  Undo, which removes exactly those entries and never the one playing. Inside a
+  room the line has no Undo.
+- **Remove a row:** at once, with Undo to the same position.
+- **Clear "Up next" or History:** asks by the button, then offers Undo. Undo
+  restores order, position and the automatic top-up, and keeps what was added
+  since.
+- **Close the player:** asks only when something besides the current item would
+  be lost. "Player closed" offers Undo: queue, history, item and position,
+  paused.
+- **Undo that cannot apply** (a room joined, or another kind playing with
+  separate queues) says "Could not restore the queue".

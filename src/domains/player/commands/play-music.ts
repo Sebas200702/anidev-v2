@@ -25,6 +25,11 @@ import { prepareToPlay } from './prepare-to-play'
 export interface PlayMusicOptions {
   /** Add to the end of the queue instead of playing now. */
   isEnqueue?: boolean
+  /**
+   * Wraps the start of a play, which waits while the viewer is asked about
+   * the queue and never runs when the question is dismissed.
+   */
+  around?: (start: () => void) => void
 }
 
 /**
@@ -34,7 +39,7 @@ export interface PlayMusicOptions {
  */
 export const playMusic = (
   input: MusicItemInput,
-  { isEnqueue = false }: PlayMusicOptions = {}
+  { isEnqueue = false, around = (start) => start() }: PlayMusicOptions = {}
 ): boolean => {
   const musicId = parseMusicId(input.audioUrl)
   if (musicId === undefined) return false
@@ -49,7 +54,7 @@ export const playMusic = (
     current?.kind === 'music' &&
     current.payload.musicId === musicId
   ) {
-    playbackControls.toggle()
+    around(() => playbackControls.toggle())
     return true
   }
   const item = createMusicItem(input)
@@ -57,6 +62,6 @@ export const playMusic = (
   const start = () =>
     dispatch({ type: isEnqueue ? 'enqueue' : 'playNow', item })
   if (isEnqueue) start()
-  else void prepareToPlay(item, start)
+  else void prepareToPlay(item, () => around(start))
   return true
 }

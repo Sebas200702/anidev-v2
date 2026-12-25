@@ -102,17 +102,15 @@ export const useBarModel = (
     locked,
     ...skip,
     headline: buildHeadline(number, item.title, item.subtitle),
-    detail:
-      session.notice ??
-      buildDetail({
-        isBuffering: session.isBuffering,
-        height: session.activeHeight,
-        status: status === 'paused' ? 'playing' : status,
-        segment: bar.segment && {
-          title: bar.segment.title,
-          end: bar.segment.end,
-        },
-      }),
+    detail: buildDetail({
+      isBuffering: session.isBuffering,
+      height: session.activeHeight,
+      status: status === 'paused' ? 'playing' : status,
+      segment: bar.segment && {
+        title: bar.segment.title,
+        end: bar.segment.end,
+      },
+    }),
     summary: buildEpisodeSummary({
       option: selected,
       isSubtitleOff: session.isSubtitleOff,

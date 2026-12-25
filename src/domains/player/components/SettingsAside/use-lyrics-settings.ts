@@ -5,7 +5,11 @@
  * @module domains/player/components/SettingsAside/use-lyrics-settings
  */
 import { useCurrentLyrics } from '@player/components/LyricsStage/use-current-lyrics'
-import { lyricsPrefsStore, useLyricsPrefs } from '@player/services/lyrics'
+import {
+  lyricsPrefsStore,
+  resetLyricsStyle,
+  useLyricsPrefs,
+} from '@player/services/lyrics'
 import { getLayerOptions } from '@player/utils/lyric-timing'
 import type { LyricsSettingsInput } from './trees/music-types'
 
@@ -31,6 +35,6 @@ export const useLyricsSettings = (
     onOffset: (target) => prefs.nudgeOffset(target - offsetMs),
     style,
     onStyle: prefs.setStyle,
-    onStyleReset: prefs.resetStyle,
+    onStyleReset: resetLyricsStyle,
   }
 }

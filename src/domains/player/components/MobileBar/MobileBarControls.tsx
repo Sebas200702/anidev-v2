@@ -95,7 +95,7 @@ export function MobileBarControls(props: Readonly<Props>) {
           type="button"
           aria-label={props.closeLabel ?? 'Close player'}
           className={BUTTON}
-          onClick={props.onClose}
+          onClick={(event) => props.onClose?.(event.currentTarget)}
         >
           <IconX aria-hidden="true" className="size-5" strokeWidth={2} />
         </button>

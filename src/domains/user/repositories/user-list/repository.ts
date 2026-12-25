@@ -76,6 +76,10 @@ export const userListRepository = {
     userId: string,
     entry: UserListEntry
   ): Promise<UserListRow> {
+    const dates = {
+      ...(entry.addedAt && { addedAt: new Date(entry.addedAt) }),
+      ...(entry.updatedAt && { updatedAt: new Date(entry.updatedAt) }),
+    }
     try {
       const rows = await db
         .insert(userAnimeList)
@@ -86,6 +90,7 @@ export const userListRepository = {
           isFavorite: entry.isFavorite ?? false,
           score: entry.score ?? null,
           episodesWatched: entry.episodesWatched ?? null,
+          ...dates,
         })
         .onConflictDoUpdate({
           target: [userAnimeList.userId, userAnimeList.animeId],
@@ -102,6 +107,7 @@ export const userListRepository = {
             ...(entry.episodesWatched !== undefined && {
               episodesWatched: entry.episodesWatched,
             }),
+            ...dates,
           },
         })
         .returning()

@@ -3,6 +3,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { installMemoryStorage } from '@settings/__tests__/support/memory-storage'
 
 vi.mock('@config/env')
+const f = await vi.hoisted(async () =>
+  (
+    await import('@settings/__tests__/support/feedback-mocks')
+  ).createFeedbackMocks()
+)
+vi.mock('@components/toaster', () => f)
+vi.mock('@components/confirm', () => f)
 const m = vi.hoisted(() => ({
   pickers: [] as {
     kind: string
@@ -33,13 +40,22 @@ vi.mock('@user/components/onboarding-profile/requests', () => ({
   saveProfile: m.saveProfile,
 }))
 
+import { dismissChangeToasts } from '@settings/utils/change-toast'
+import {
+  lastToast,
+  pressToast,
+} from '@settings/__tests__/support/feedback-mocks'
 import { initProfilePanel } from '@settings/components/profile-panel/script'
 import { readSetting, writeSetting } from '@settings/utils/settings-store'
 
 let dispose: (() => void) | undefined
 const flush = () => new Promise((resolve) => setTimeout(resolve, 0))
-const text = () =>
-  document.querySelector('[data-settings-saved-text]')?.textContent
+const text = () => {
+  const toast = f.toast.mock.calls.at(-1)?.[0]
+  if (!toast) return ''
+  const hasReason = toast.kind === 'error' && toast.detail
+  return hasReason ? toast.detail : toast.title
+}
 const picker = (kind: string) => {
   const found = m.pickers.find((item) => item.kind === kind)
   if (!found) throw new Error(kind)
@@ -57,12 +73,12 @@ const render = (userId?: string, birthday = '2001-05-14') => {
       <input name="name" value="Aoi" />
       <input name="birthday" type="date" value="${birthday}" />
       <input type="radio" name="gender" value="male" checked />
-    </div>
-    <p data-settings-saved><span data-settings-saved-text></span></p>`
+    </div>`
   dispose = initProfilePanel()
 }
 
 beforeEach(() => {
+  dismissChangeToasts()
   vi.clearAllMocks()
   m.pickers.length = 0
   m.saveProfile.mockResolvedValue(undefined)
@@ -109,7 +125,7 @@ describe('profile pictures', () => {
       src: '/new.webp',
       key: 'k1',
     })
-    expect(text()).toBe('Saved')
+    expect(text()).toBe('Profile saved')
   })
 
   it('shows the picture a visitor chose before', () => {
@@ -135,7 +151,7 @@ describe('profile pictures', () => {
       identity: { name: 'Aoi', birthday: '2001-05-14', gender: 'male' },
       picks: { avatar: pick },
     })
-    expect(text()).toBe('Saved')
+    expect(text()).toBe('Profile saved')
   })
 
   it('refuses a picture while the profile is not whole', async () => {
@@ -175,5 +191,51 @@ describe('profile pictures', () => {
     const input = document.querySelector('[name=birthday]') as HTMLInputElement
     input.dispatchEvent(new Event('change', { bubbles: true }))
     expect(readSetting('site.profile.birthday')).toBeUndefined()
+  })
+
+  const src = () =>
+    document.querySelector('[data-profile-image=avatar]')?.getAttribute('src')
+
+  it('goes back to the earlier picture when the account refuses', async () => {
+    m.saveProfile.mockResolvedValue('Too big')
+    render('u1')
+    picker('avatar').options.onSave({ src: '/x.webp' })
+    await flush()
+    expect(src()).toBe('/a.webp')
+    expect(lastToast(f).kind).toBe('error')
+  })
+
+  it('offers no Undo after an upload of an account', async () => {
+    render('u1')
+    picker('avatar').options.onSave({ src: 'blob:x', file: new File([], 'a') })
+    await flush()
+    expect(lastToast(f).action).toBeUndefined()
+  })
+
+  it('sends the earlier gallery picture again with Undo', async () => {
+    render('u1')
+    document
+      .querySelector('[data-image-picker=avatar]')
+      ?.insertAdjacentHTML(
+        'beforeend',
+        '<button data-picker-option="character:7" data-src="/a.webp"></button>'
+      )
+    picker('avatar').options.onSave({ src: '/new.webp', key: 'character:8' })
+    await flush()
+    await pressToast(f)
+    expect(m.saveProfile).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        picks: { avatar: { src: '/a.webp', key: 'character:7' } },
+      })
+    )
+    expect(src()).toBe('/a.webp')
+  })
+
+  it('brings back the picture of a visitor with Undo', async () => {
+    render()
+    picker('avatar').options.onSave({ src: '/new.webp', key: 'k1' })
+    await pressToast(f)
+    expect(src()).toBe('/a.webp')
+    expect(readSetting('site.profile.avatar')).toBeUndefined()
   })
 })

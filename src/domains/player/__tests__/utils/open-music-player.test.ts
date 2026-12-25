@@ -3,6 +3,7 @@
  *
  * @module domains/player/__tests__/utils/open-music-player
  */
+import { confirmAction } from '@components/confirm'
 import { previewSlot } from '@player/services/preview'
 import { getCurrentUid } from '@player/services/queue'
 import { createInitialState } from '@player/stores/use-player-store/initial'
@@ -15,6 +16,8 @@ import {
 } from '@player/utils/dock-handoff'
 import { openMusicPlayer } from '@player/utils/open-music-player'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+
+vi.mock('@components/confirm', () => ({ confirmAction: vi.fn() }))
 
 const state = () => playerStore.getState()
 const current = () => state().queue.items[getCurrentUid(state().queue) ?? '']
@@ -78,5 +81,40 @@ describe('music item page route', () => {
   it('points the mini-player expand button at /music/<id>', () => {
     const item = createMusicItem(song)
     expect(item && getItemRoute(item)).toBe('/music/7/yuusha')
+  })
+})
+
+describe('with a queue and "Asks me"', () => {
+  const ask = (answer: string | null) => {
+    openMusicPlayer(song, at('/music/7/yuusha'))
+    const { prefs } = state()
+    playerStore.setState({
+      prefs: { ...prefs, queue: { ...prefs.queue, onPlay: 'ask' } },
+    })
+    let reply: (value: string | null) => void = () => {}
+    vi.mocked(confirmAction).mockReturnValue(
+      new Promise((resolve) => (reply = resolve))
+    )
+    openMusicPlayer(
+      { audioUrl: '/media/music/8/audio', title: 'Idol' },
+      at('/')
+    )
+    return async () => {
+      reply(answer)
+      await new Promise((resolve) => setTimeout(resolve))
+    }
+  }
+
+  it('stays on the page while asking, so the question is not lost', async () => {
+    const answer = ask('keep')
+    expect(navigate).not.toHaveBeenCalled()
+    await answer()
+    expect(navigate).toHaveBeenCalledWith('/music/8/idol')
+  })
+
+  it('goes nowhere when the question is dismissed', async () => {
+    await ask(null)()
+    expect(navigate).not.toHaveBeenCalled()
+    expect(isDockHandoffPending()).toBe(false)
   })
 })

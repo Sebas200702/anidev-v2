@@ -1,10 +1,10 @@
 /**
- * Wording and retry of the music mode-change notices.
+ * What stays on the music frame: ongoing state. Mode-change failures are
+ * toasts (see `services/notice-toasts`).
  *
  * @module domains/player/__tests__/components/music-notice
  */
 import { AudioDockBarView } from '@player/components/AudioDockBar'
-import { getMusicNotice } from '@player/components/AudioDockBar/use-music-bar'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
 
@@ -28,24 +28,16 @@ const props = {
   onQueue: noop,
 }
 
-describe('music notices', () => {
-  it('says "No video for this song" only for a track without video', () => {
-    expect(getMusicNotice('no-video')).toBe('No video for this song')
-  })
-
-  it('says "Could not load video" for a transient failure', () => {
-    expect(getMusicNotice('video-failed')).toBe('Could not load video')
-  })
-
-  it('announces the notice on the frame, not in the meta line', () => {
+describe('music frame line', () => {
+  it('announces ongoing state on the frame, not in the meta line', () => {
     const html = renderToStaticMarkup(
       <AudioDockBarView
         {...props}
-        detail="Could not load video"
+        detail="Pausing in 8 s"
         summary="OP · Frieren"
       />
     )
-    expect(html).toMatch(/<output[^>]*>Could not load video/)
+    expect(html).toMatch(/<output[^>]*>Pausing in 8 s/)
     expect(html).toContain('OP · Frieren')
   })
 })

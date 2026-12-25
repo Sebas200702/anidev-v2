@@ -13,9 +13,29 @@ import {
 import { continueRepository } from '@user/repositories/continue'
 
 export const continueService = {
-  /** Takes a title off the list, keeping its progress. */
-  dismiss: (userId: string, kind: 'anime' | 'manga', mediaId: number) =>
-    continueRepository.dismiss(userId, kind, mediaId),
+  /**
+   * Takes a title off the list, keeping its progress.
+   *
+   * @returns The removal date it replaced, or `null`
+   */
+  async dismiss(userId: string, kind: 'anime' | 'manga', mediaId: number) {
+    const previous = await continueRepository.dismiss(userId, kind, mediaId)
+    return previous?.toISOString() ?? null
+  },
+
+  /** Undoes a removal, keeping the one that was there before (`previousAt`). */
+  restore: (
+    userId: string,
+    kind: 'anime' | 'manga',
+    mediaId: number,
+    previousAt?: string
+  ) =>
+    continueRepository.restore(
+      userId,
+      kind,
+      mediaId,
+      previousAt ? new Date(previousAt) : null
+    ),
 
   /** Removals of the account, so a device can apply them to its own entries. */
   async dismissed(userId: string) {

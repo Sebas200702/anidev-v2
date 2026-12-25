@@ -44,3 +44,21 @@ describe('upsertUserList', () => {
     expect(set).toEqual({ animeId: 5, score: 7 })
   })
 })
+
+describe('upsertUserList when a removal is undone', () => {
+  it('keeps the dates of the removed entry, new row or not', async () => {
+    const addedAt = '2026-01-02T00:00:00.000Z'
+    const updatedAt = '2026-02-03T00:00:00.000Z'
+    await userListRepository.upsertUserList('u1', {
+      animeId: 5,
+      addedAt,
+      updatedAt,
+    })
+    const dates = {
+      addedAt: new Date(addedAt),
+      updatedAt: new Date(updatedAt),
+    }
+    expect(chain.values.mock.calls[0][0]).toMatchObject(dates)
+    expect(chain.onConflictDoUpdate.mock.calls[0][0].set).toMatchObject(dates)
+  })
+})

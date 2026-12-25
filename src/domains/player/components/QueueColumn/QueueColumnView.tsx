@@ -24,8 +24,9 @@ export interface QueueActions {
   /** Moves a row to an index among the upcoming rows. */
   onMove: (uid: string, upcomingIndex: number) => void
   onKeyMove: (uid: string, key: 'ArrowUp' | 'ArrowDown') => void
-  onClear: () => void
-  onClearHistory: () => void
+  /** `anchor`: the button the question points at. */
+  onClear: (anchor?: HTMLElement) => void
+  onClearHistory: (anchor?: HTMLElement) => void
   onShuffle: () => void
   onRepeat: () => void
   onCrossfade: (seconds: number) => void

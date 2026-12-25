@@ -56,3 +56,20 @@ export const haltAutoQueue = (uid: string): void =>
 /** Whether the queue behind `uid` was cleared by the viewer. */
 export const isAutoQueueHalted = (uid: string | undefined): boolean =>
   uid !== undefined && read().haltedAt === uid
+
+/** The viewer took a removal back: it may queue itself again. */
+export const unskipInAutoQueue = (
+  item: Pick<MediaItem, 'uid' | 'resourceId'>
+): void => {
+  const skips = read()
+  const ids = skips.ids.filter(
+    (id) => id !== item.uid && id !== item.resourceId
+  )
+  write({ ...skips, ids })
+}
+
+/** What {@link haltAutoQueue} last recorded, to put it back on Undo. */
+export const readAutoQueueHalt = (): string | undefined => read().haltedAt
+
+export const restoreAutoQueueHalt = (uid: string | undefined): void =>
+  write({ ...read(), haltedAt: uid })

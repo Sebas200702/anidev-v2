@@ -3,23 +3,48 @@
  *
  * @module domains/party/session/start
  */
+import { toast } from '@components/toaster'
 import type { MediaItem } from '@player/types'
 import { sendCommand } from './commands'
 import { joinParty } from './runtime'
+import { partySessionStore } from './store'
 import { toPartyItem } from '@party/utils/to-party-item'
+
+interface Carried {
+  items: readonly MediaItem[]
+  position: number
+}
+
+/** The first item of an empty room starts on its own. */
+const bring = async (code: string, carried: Carried): Promise<void> => {
+  const { items, position } = carried
+  const { isOk } = await sendCommand({
+    type: 'enqueue',
+    payload: { items: items.map(toPartyItem) },
+  })
+  if (!isOk) {
+    const retry = () => {
+      if (partySessionStore.getState().code === code)
+        return bring(code, carried)
+    }
+    toast({
+      id: 'party-queue',
+      kind: 'error',
+      title: 'Your queue did not come along',
+      action: { label: 'Retry', run: retry },
+    })
+    return
+  }
+  if (items[0]?.kind !== 'manga' && position > 1)
+    await sendCommand({ type: 'seek', payload: { position } })
+}
 
 /** Enters `code` and lines up `items`, the first one at `position`. */
 export const startParty = async (
   code: string,
-  { items, position }: { items: readonly MediaItem[]; position: number }
+  carried: Carried
 ): Promise<void> => {
   const { isOk } = await joinParty(code)
-  if (!isOk || items.length === 0) return
-  // The first item of an empty room starts on its own.
-  await sendCommand({
-    type: 'enqueue',
-    payload: { items: items.map(toPartyItem) },
-  })
-  if (items[0].kind !== 'manga' && position > 1)
-    await sendCommand({ type: 'seek', payload: { position } })
+  if (!isOk || carried.items.length === 0) return
+  await bring(code, carried)
 }

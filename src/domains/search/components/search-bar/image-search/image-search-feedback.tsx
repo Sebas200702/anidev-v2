@@ -7,50 +7,30 @@
  * Keyed by the token in the modal, so a new search starts from a clean state.
  */
 import { useState } from 'react'
-import { DEFAULT_FAILURE, FAILURE_MESSAGES } from './constants'
+import { sendFeedback } from './send-feedback'
 
 type Verdict = 'confirm' | 'reject'
-type FeedbackState = {
-  status: 'idle' | 'sending' | 'done'
-  message: string | null
-}
 
-/** Two small buttons ("Correct" / "Not this anime") and a status line. */
+/** Two small buttons ("Correct" / "Not this anime"), then a lasting note. */
 export function ImageSearchFeedback({ token }: { token: string }) {
-  const [state, setState] = useState<FeedbackState>({
-    status: 'idle',
-    message: null,
-  })
+  const [status, setStatus] = useState<'idle' | 'sending' | 'done'>('idle')
 
   const send = async (verdict: Verdict) => {
-    setState({ status: 'sending', message: null })
-    try {
-      const response = await fetch('/api/search/image/feedback', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ token, verdict }),
-      })
-      setState(
-        response.ok
-          ? { status: 'done', message: 'Thanks for the feedback.' }
-          : {
-              status: 'idle',
-              message: FAILURE_MESSAGES[response.status] ?? DEFAULT_FAILURE,
-            }
-      )
-    } catch {
-      setState({ status: 'idle', message: DEFAULT_FAILURE })
-    }
+    setStatus('sending')
+    const isSent = await sendFeedback({ token, verdict })
+    setStatus(isSent ? 'done' : 'idle')
   }
 
   return (
     <div className="text-on-surface-muted flex flex-wrap items-center gap-2 px-3 text-xs">
-      {state.status === 'done' ? null : (
+      {status === 'done' ? (
+        <span>Feedback sent.</span>
+      ) : (
         <>
           <button
             type="button"
             className="button-ghost px-3! py-1.5!"
-            disabled={state.status === 'sending'}
+            disabled={status === 'sending'}
             onClick={() => send('confirm')}
           >
             Correct
@@ -58,14 +38,13 @@ export function ImageSearchFeedback({ token }: { token: string }) {
           <button
             type="button"
             className="button-ghost px-3! py-1.5!"
-            disabled={state.status === 'sending'}
+            disabled={status === 'sending'}
             onClick={() => send('reject')}
           >
             Not this anime
           </button>
         </>
       )}
-      {state.message ? <span role="status">{state.message}</span> : null}
     </div>
   )
 }

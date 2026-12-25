@@ -8,7 +8,7 @@
  */
 import type { PartyFace } from '@party/components/PartyAvatar'
 import { goToLobby } from '@party/components/leave-room'
-import { selectMe, usePartySession } from '@party/session'
+import { askToLeave, usePartySession } from '@party/session'
 import { readStatus } from './read-status'
 import { RoomHeaderView } from './RoomHeaderView'
 
@@ -27,7 +27,6 @@ export function RoomHeader({
 }: Readonly<RoomHeaderProps>) {
   const members = usePartySession((state) => state.members)
   const status = usePartySession(readStatus)
-  const isHost = usePartySession((state) => selectMe(state)?.role === 'host')
   const isKnown = members.length > 0
   return (
     <RoomHeaderView
@@ -36,8 +35,7 @@ export function RoomHeader({
       people={isKnown ? members : people}
       total={isKnown ? members.length : total}
       status={status}
-      isAskingFirst={isHost}
-      onLeave={goToLobby}
+      onLeave={(anchor) => void askToLeave(goToLobby, anchor)}
     />
   )
 }

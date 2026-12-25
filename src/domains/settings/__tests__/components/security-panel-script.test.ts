@@ -2,8 +2,14 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 vi.mock('@config/env')
+const f = await vi.hoisted(async () =>
+  (
+    await import('@settings/__tests__/support/feedback-mocks')
+  ).createFeedbackMocks()
+)
+vi.mock('@components/toaster', () => f)
+vi.mock('@components/confirm', () => f)
 const m = vi.hoisted(() => ({
-  announce: vi.fn(),
   setFormAlert: vi.fn(),
   setFormPending: vi.fn(),
   isFormPending: vi.fn(() => false),
@@ -11,9 +17,6 @@ const m = vi.hoisted(() => ({
   clearFieldState: vi.fn(),
   initPasswordToggles: vi.fn(),
   updateMeter: vi.fn(),
-}))
-vi.mock('@settings/components/settings-page/script', () => ({
-  announce: m.announce,
 }))
 vi.mock('@auth/components/auth-form/meter', () => ({
   createMeter: () => m.updateMeter,
@@ -31,13 +34,15 @@ vi.mock('@components/text-field/script', () => ({
   initPasswordToggles: m.initPasswordToggles,
 }))
 
+import { lastToast } from '@settings/__tests__/support/feedback-mocks'
 import { initSecurityPanel } from '@settings/components/security-panel/script'
 
 const fetchMock = vi.fn()
 const flush = () => new Promise((resolve) => setTimeout(resolve, 0))
 let dispose: (() => void) | undefined
 
-const form = () => document.querySelector('form') as HTMLFormElement
+const form = () =>
+  document.querySelector('[data-password-form]') as HTMLFormElement
 const field = (name: string) =>
   document.querySelector(`[name=${name}]`) as HTMLInputElement
 const submit = async () => {
@@ -46,7 +51,10 @@ const submit = async () => {
 }
 const setup = (withCurrent: boolean) => {
   document.body.innerHTML = `<div data-security-panel>
-    <button data-security-action="/api/sessions/1">Close</button>
+    <button data-security-action="/api/auth/sessions/1" data-security-name="Firefox">Close</button>
+    <button data-security-action="/api/auth/sessions">All</button>
+    <button data-security-action="/api/auth/link/google" data-security-name="Google">Unlink</button>
+    <form data-security-link="Google"></form>
     <details open><form data-password-form>
       ${withCurrent ? '<input name="currentPassword" />' : ''}
       <input name="password" /><input name="confirmPassword" />
@@ -72,53 +80,120 @@ describe('initSecurityPanel', () => {
     expect(initSecurityPanel()).toBeUndefined()
   })
 
-  it('closes a session and reloads on success', async () => {
-    const reload = vi.fn()
-    vi.stubGlobal('location', { reload })
-    fetchMock.mockResolvedValue({ ok: true })
-    setup(true)
-    ;(document.querySelector('[data-security-action]') as HTMLElement).click()
+  const press = async (url: string) => {
+    ;(
+      document.querySelector(`[data-security-action="${url}"]`) as HTMLElement
+    ).click()
     await flush()
-    expect(fetchMock).toHaveBeenCalledWith('/api/sessions/1', {
-      method: 'DELETE',
-    })
-    expect(reload).toHaveBeenCalled()
+  }
+
+  it.each([
+    [
+      '/api/auth/sessions/1',
+      'Sign out of this device?',
+      'danger',
+      'Signed out of that device',
+    ],
+    [
+      '/api/auth/sessions',
+      'Sign out everywhere else?',
+      'danger',
+      'Signed out of the other devices',
+    ],
+    ['/api/auth/link/google', 'Unlink Google?', 'default', 'Google unlinked'],
+  ])(
+    'asks, acts and says so after the reload (%s)',
+    async (url, title, tone, done) => {
+      const reload = vi.fn()
+      vi.stubGlobal('location', { reload, search: '' })
+      fetchMock.mockResolvedValue({ ok: true })
+      setup(true)
+      await press(url)
+      expect(f.confirmAction).toHaveBeenCalledWith(
+        expect.objectContaining({ title, tone })
+      )
+      expect(fetchMock).toHaveBeenCalledWith(url, { method: 'DELETE' })
+      expect(f.toastAfterReload).toHaveBeenCalledWith(
+        expect.objectContaining({ kind: 'success', title: done })
+      )
+      expect(reload).toHaveBeenCalled()
+    }
+  )
+
+  it('does nothing when the question is cancelled', async () => {
+    f.confirmAction.mockResolvedValueOnce(null)
+    setup(true)
+    await press('/api/auth/sessions')
+    expect(fetchMock).not.toHaveBeenCalled()
   })
 
   it.each([
     ['SESSION_NOT_FRESH', 'Sign in again to do this'],
     ['OTHER', 'It did not work. Try again'],
-  ])('announces %s', async (code, text) => {
+  ])('says %s', async (code, detail) => {
     fetchMock.mockResolvedValue({ ok: false, json: async () => ({ code }) })
     setup(true)
-    const button = document.querySelector(
-      '[data-security-action]'
-    ) as HTMLButtonElement
-    button.click()
-    await flush()
-    expect(m.announce).toHaveBeenCalledWith(text)
-    expect(button.disabled).toBe(false)
-  })
-
-  it('announces a body that is not JSON as a plain failure', async () => {
-    fetchMock.mockResolvedValue({
-      ok: false,
-      json: async () => {
-        throw new Error('no')
-      },
+    await press('/api/auth/link/google')
+    expect(lastToast(f)).toMatchObject({
+      kind: 'error',
+      title: 'Could not unlink Google',
+      detail,
     })
-    setup(true)
-    ;(document.querySelector('[data-security-action]') as HTMLElement).click()
-    await flush()
-    expect(m.announce).toHaveBeenCalledWith('It did not work. Try again')
+    expect(
+      (
+        document.querySelector(
+          '[data-security-action="/api/auth/link/google"]'
+        ) as HTMLButtonElement
+      ).disabled
+    ).toBe(false)
   })
 
-  it('announces being offline', async () => {
+  it('says being offline', async () => {
     fetchMock.mockRejectedValue(new Error('net'))
     setup(true)
-    ;(document.querySelector('[data-security-action]') as HTMLElement).click()
-    await flush()
-    expect(m.announce).toHaveBeenCalledWith('You seem to be offline')
+    await press('/api/auth/sessions/1')
+    expect(lastToast(f)).toMatchObject({
+      title: 'Could not sign out',
+      detail: 'You seem to be offline',
+    })
+  })
+})
+
+describe('a link that came back with an error', () => {
+  afterEach(() => {
+    window.history.replaceState(null, '', '/')
+    sessionStorage.clear()
+  })
+
+  it('says it once and cleans the address', () => {
+    window.history.replaceState(
+      null,
+      '',
+      '/preferences/security?error=ACCOUNT_EXISTS_USE_PASSWORD&a=1'
+    )
+    setup(true)
+    expect(lastToast(f)).toMatchObject({
+      kind: 'error',
+      title: 'Could not link your account',
+      detail:
+        'This email already has an account. Sign in the way you did before.',
+    })
+    expect(window.location.search).toBe('?a=1')
+    f.toast.mockClear()
+    dispose?.()
+    setup(true)
+    expect(f.toast).not.toHaveBeenCalled()
+  })
+
+  it('names the provider that was asked for', () => {
+    setup(true)
+    document
+      .querySelector('[data-security-link]')
+      ?.dispatchEvent(new Event('submit', { bubbles: true }))
+    dispose?.()
+    window.history.replaceState(null, '', '/preferences/security?error=x')
+    setup(true)
+    expect(lastToast(f).title).toBe('Could not link Google')
   })
 })
 
@@ -178,7 +253,8 @@ describe('password form', () => {
       newPassword: 'new',
       currentPassword: 'old',
     })
-    expect(m.announce).toHaveBeenCalledWith('Password saved')
+    expect(lastToast(f)).toMatchObject({ title: 'Password saved' })
+    expect(lastToast(f).action).toBeUndefined()
     expect(document.querySelector('details')?.hasAttribute('open')).toBe(false)
   })
 

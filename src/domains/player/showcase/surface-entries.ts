@@ -23,7 +23,7 @@ export const surfaceShowcaseEntries: readonly ShowcaseEntry[] = [
     title: 'QueueAddPicker',
     owner: 'player',
     summary:
-      'Asks which episodes or chapters of an anime or manga to queue: all, unwatched (locked until there is a watch history) or a checklist with shift-click ranges. A modal dialog from md up, a bottom sheet below; the toast confirms each add.',
+      'Asks which episodes or chapters of an anime or manga to queue: all, unwatched (locked until there is a watch history) or a checklist with shift-click ranges. A modal dialog from md up, a bottom sheet below; the shared toaster confirms each add.',
     component: QueueAddPickerShowcase,
     fixture: {
       title: 'Sousou no Frieren',
@@ -32,7 +32,6 @@ export const surfaceShowcaseEntries: readonly ShowcaseEntry[] = [
       count: 28,
       total: 28,
       chosen: 3,
-      toast: 'Added 28 episodes to queue',
     },
     controls: [
       textControl('title', 'Title'),
@@ -41,7 +40,6 @@ export const surfaceShowcaseEntries: readonly ShowcaseEntry[] = [
       numberControl('count', 'Episodes listed'),
       numberControl('total', 'Episodes in series'),
       numberControl('chosen', 'Chosen'),
-      textControl('toast', 'Toast'),
     ],
     presets: [
       { label: 'checklist', values: { view: 'choose' } },

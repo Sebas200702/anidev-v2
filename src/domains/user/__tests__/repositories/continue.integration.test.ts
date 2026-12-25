@@ -152,6 +152,28 @@ describe.skipIf(!enabled)('continue repositories', () => {
     expect(await listed()).toContain(A1)
   })
 
+  it('restores the removal there was before, or none', async () => {
+    const older = new Date('2020-01-01T00:00:00.000Z')
+    const of = async () =>
+      (await continueRepository.findDismissed(userId)).find(
+        (row) => row.mediaId === A3
+      )?.dismissedAt
+    const listed = async () =>
+      (await continueRepository.findAnime(userId, 20)).map((r) => r.animeId)
+
+    expect(await continueRepository.dismiss(userId, 'anime', A3)).toBeNull()
+    await continueRepository.restore(userId, 'anime', A3, null)
+    expect(await of()).toBeUndefined()
+    expect(await listed()).toContain(A3)
+
+    await continueRepository.restore(userId, 'anime', A3, older)
+    expect(await continueRepository.dismiss(userId, 'anime', A3)).toEqual(older)
+    await continueRepository.restore(userId, 'anime', A3, older)
+    expect(await of()).toEqual(older)
+    expect(await listed()).toContain(A3)
+    await continueRepository.restore(userId, 'anime', A3, null)
+  })
+
   it('removes a manga the same way', async () => {
     await mangaProgressRepository.upsert(userId, {
       mangaId: M2,

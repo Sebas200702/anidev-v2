@@ -30,6 +30,16 @@ The system MUST allow an authenticated user to add, update, or remove an anime e
 - **WHEN** the `animeId` does not exist in `anime`
 - **THEN** the system responds `404 ANIME_NOT_FOUND`
 
+#### Scenario: Undo a removal
+
+- **WHEN** an authenticated user sends `PUT /api/user/lists` with the removed `entry`, including its optional `addedAt` and `updatedAt` (ISO 8601)
+- **THEN** the entry is restored with the same status, score, favorite mark, episode count and dates
+
+#### Scenario: The list control offers the way back
+
+- **WHEN** the user changes a status from the list control
+- **THEN** a toast says it ("Moved to Completed") with Undo to the earlier status, or to not listed when the title was new; a removal is confirmed first and its toast offers Undo; a refused change rolls back with an error toast
+
 #### Scenario: Unauthenticated list mutation is rejected
 
 - **WHEN** an anonymous client sends `PUT /api/user/lists` or `DELETE /api/user/lists`

@@ -14,13 +14,17 @@ import {
   SETTINGS_KEYS,
   SYNCED_KEY,
 } from '@settings/constants'
+import { dismissToast } from '@components/toaster'
 import type { AccountSettings } from '@settings/schemas'
+import { dismissChangeToasts, toastFailure } from '@settings/utils/change-toast'
 import { readGroup } from '@settings/utils/settings-store'
 import { readCachedShell } from '@utils/client-session'
 import { isRealUser } from '@utils/client-session/real-user'
 import { isAccountSyncOn } from '@settings/utils/sync-mode'
 
 const DEBOUNCE_MS = 1500
+/** One toast, however many calls fail. */
+const FAILURE_ID = 'settings-sync'
 
 interface Account {
   userId: string
@@ -56,13 +60,38 @@ const patch = (userId: string, body: string) =>
     keepalive: true,
   })
 
+/** What was said to be saved only reached this device. */
+const warnUnsynced = () => {
+  dismissChangeToasts()
+  toastFailure(FAILURE_ID, 'Saved on this device only', {
+    detail: 'Your account did not get the change',
+    retry: () => syncAccountNow(),
+  })
+}
+
+/** An account that has not filled its profile in. */
+const hasNoProfile = async (response: Response | undefined) =>
+  response?.status === 404 &&
+  (await response.json().catch(() => null))?.code === 'USER_NOT_FOUND'
+
+/** @returns Whether the account took it */
+const push = async (userId: string, body: string): Promise<boolean> => {
+  const response = await patch(userId, body).catch(() => undefined)
+  if (response?.ok) return true
+  // No profile yet: nothing to sync to, and the change stays pending.
+  if (await hasNoProfile(response)) dismissToast(FAILURE_ID)
+  else warnUnsynced()
+  return false
+}
+
 const send = async () => {
   const account = getAccount()
   if (!account || !isAccountSyncOn()) return
   const snapshot = takeSnapshot()
   if (snapshot === (localStorage.getItem(SYNCED_KEY) ?? '{}')) return
-  const response = await patch(account.userId, `{"settings":${snapshot}}`)
-  if (response.ok) localStorage.setItem(SYNCED_KEY, snapshot)
+  if (!(await push(account.userId, `{"settings":${snapshot}}`))) return
+  localStorage.setItem(SYNCED_KEY, snapshot)
+  dismissToast(FAILURE_ID)
 }
 
 /** A look chosen before signing up goes to an account that has none. */
@@ -71,11 +100,11 @@ const sendLook = async () => {
   const look = localStorage.getItem(APPEARANCE_KEY)
   if (!account || account.hasLook || !look) return
   // It also stays here, for when the visitor signs out.
-  await patch(account.userId, `{"appearance":${look}}`)
+  await push(account.userId, `{"appearance":${look}}`)
 }
 
 const attempt = (task: () => Promise<void>) =>
-  // Offline or blocked storage: the next change tries again.
+  // Blocked storage: the next change tries again.
   void task().catch(() => {})
 
 /** Sends what is pending now; for an account that arrived after the page. */

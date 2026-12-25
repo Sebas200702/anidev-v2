@@ -57,21 +57,28 @@ const fill = (card: HTMLElement, view: ContinueCardView): void => {
   if (barFill) barFill.style.width = `${percent}%`
 }
 
+let renders = 0
+
 const cardOf = (
   root: HTMLElement,
-  view: ContinueCardView
+  item: ContinueItem,
+  order: number
 ): HTMLLIElement | null => {
+  const view = toCardView(item)
   const template = root.querySelector<HTMLTemplateElement>(
     `template[data-continue-template="${view.kind}"]`
   )
   const card = template?.content.firstElementChild?.cloneNode(true)
   if (!(card instanceof HTMLElement)) return null
   fill(card, view)
-  const item = document.createElement('li')
-  item.className = 'flex min-w-0 snap-start'
-  item.dataset.continueItem = ''
-  item.append(card)
-  return item
+  card.dataset.continueUpdated = item.updatedAt
+  const slot = document.createElement('li')
+  slot.className = 'flex min-w-0 snap-start'
+  slot.dataset.continueItem = ''
+  // Where an undo puts it back, however many neighbours are out.
+  slot.dataset.continueOrder = String(order)
+  slot.append(card)
+  return slot
 }
 
 /**
@@ -86,6 +93,8 @@ export const renderContinue = (
   rails: readonly ContinueRail[]
 ): boolean => {
   let shown = false
+  renders += 1
+  root.dataset.continueRender = String(renders)
   for (const rail of root.querySelectorAll<HTMLElement>(
     '[data-continue-rail]'
   )) {
@@ -94,7 +103,7 @@ export const renderContinue = (
       ? items
           .filter(({ kind }) => spec.kinds.includes(kind))
           .slice(0, CONTINUE_LIMIT)
-          .map((item) => cardOf(root, toCardView(item)))
+          .map((item, order) => cardOf(root, item, order))
           .filter((card): card is HTMLLIElement => card !== null)
       : []
     rail.querySelector('[data-rail-track]')?.replaceChildren(...cards)
@@ -104,30 +113,4 @@ export const renderContinue = (
   root.hidden = !shown
   applyCardTitles(root)
   return shown
-}
-
-/**
- * Takes a title's card out of the rails, moving focus to a neighbour and
- * hiding what is left empty.
- */
-export const removeCard = (
-  root: HTMLElement,
-  kind: 'anime' | 'manga',
-  id: number
-): void => {
-  for (const card of root.querySelectorAll<HTMLElement>(
-    `[data-continue-card="${kind}"][data-continue-id="${id}"]`
-  )) {
-    const item = card.closest<HTMLElement>('[data-continue-item]')
-    const rail = card.closest<HTMLElement>('[data-continue-rail]')
-    if (!item || !rail) continue
-    const neighbour = item.nextElementSibling ?? item.previousElementSibling
-    const hadFocus = item.contains(document.activeElement)
-    item.remove()
-    if (hadFocus) {
-      neighbour?.querySelector<HTMLElement>('[data-continue-link]')?.focus()
-    }
-    rail.hidden = !rail.querySelector('[data-continue-item]')
-  }
-  root.hidden = !root.querySelector('[data-continue-rail]:not([hidden])')
 }

@@ -6,6 +6,7 @@
 export { isInRoom, NO_ROOM, roomSessionStore } from './store'
 export type {
   PlayerRoom,
+  RoomAddResult,
   RoomAction,
   RoomControls,
   RoomPerson,

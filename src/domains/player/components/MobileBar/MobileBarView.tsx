@@ -36,7 +36,8 @@ export interface MobileBarViewProps {
   /** Previous page; the reader variant only. */
   onPrevious?: () => void
   onQueue: () => void
-  onClose?: () => void
+  /** `anchor`: the button pressed. */
+  onClose?: (anchor: HTMLElement) => void
   /** What closing does, when it does more than that. */
   closeLabel?: string
   /** Band above the bar: the room the player belongs to. */

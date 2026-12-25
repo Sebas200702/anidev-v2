@@ -1,6 +1,7 @@
 /**
  * @module domains/party/__tests__/session/actions.test
  */
+import { toast } from '@components/toaster'
 import { partyCommandSchema } from '@party/schemas'
 import { roomControls, roomTransport, takeOut } from '@party/session/actions'
 import { markSent } from '@party/session/recent'
@@ -11,6 +12,11 @@ import type { PartyPermissionLevels } from '@party/types'
 import type { MediaItem } from '@player/types'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createItem, createMember, createRoom } from './support'
+
+vi.mock('@components/toaster', () => ({
+  toast: vi.fn(() => 'id'),
+  dismissToast: vi.fn(),
+}))
 
 const episode: MediaItem = {
   uid: 'ep',
@@ -214,9 +220,12 @@ describe('playing something else in a room', () => {
     await settle()
     expect(fetchMock.mock.calls[0][0]).toMatch(/commands$/)
     expect(bodies()[0].payload.position).toBeUndefined()
-    const { notices, denied } = partySessionStore.getState()
-    expect(denied).toBeNull()
-    expect(notices.at(-1)?.text).toMatch(/Added to the queue/)
+    expect(partySessionStore.getState().denied).toBeNull()
+    expect(toast).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        title: 'Added to the queue. Someone else picks what plays.',
+      })
+    )
   })
 
   it('asks when picking needs a yes', async () => {

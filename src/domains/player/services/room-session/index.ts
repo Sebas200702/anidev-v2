@@ -12,6 +12,7 @@ export {
 } from '@player/services/room-state'
 export type {
   PlayerRoom,
+  RoomAddResult,
   RoomAction,
   RoomControls,
   RoomPerson,

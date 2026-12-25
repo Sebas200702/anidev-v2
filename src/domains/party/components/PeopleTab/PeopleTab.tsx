@@ -4,9 +4,8 @@
  * @module domains/party/components/PeopleTab/PeopleTab
  */
 import { RulesButton } from '@party/components/RulesButton'
-import { ConfirmButton } from '@party/components/ConfirmButton'
 import {
-  closeRoom,
+  closeForEveryone,
   selectHeir,
   selectMe,
   usePartySession,
@@ -53,12 +52,14 @@ export function PeopleTab({
           </RulesButton>
           <CopyInvite />
           <span aria-hidden="true" className="bg-border h-px shrink-0" />
-          <ConfirmButton
-            icon={<IconX aria-hidden="true" className="size-4" />}
-            label="Close room for everyone"
-            question="Press again to close it"
-            onConfirm={closeRoom}
-          />
+          <button
+            type="button"
+            onClick={(event) => void closeForEveryone(event.currentTarget)}
+            className="button-ghost min-h-11 w-full shrink-0 max-md:px-2"
+          >
+            <IconX aria-hidden="true" className="size-4" />
+            Close room for everyone
+          </button>
         </>
       ) : null}
     </div>

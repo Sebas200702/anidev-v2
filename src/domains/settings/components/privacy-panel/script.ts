@@ -13,9 +13,10 @@ import {
   isLegacyKey,
   scopedKeyPrefix,
 } from '@player/utils/storage-scope'
-import { announce } from '@settings/components/settings-page/script'
+import { confirmAction } from '@components/confirm'
+import { toast } from '@components/toaster'
 import { ACCOUNT_ELEMENT_ID } from '@settings/constants'
-import { confirmPress } from '@settings/utils/confirm-button'
+import { toastFailure } from '@settings/utils/change-toast'
 import { removeStored } from '@settings/utils/stored-keys'
 import { readCachedShell } from '@utils/client-session'
 
@@ -24,12 +25,13 @@ const clearStored = async (url: string) => {
   if (!response.ok) throw new Error('Not cleared')
 }
 
+// A guest session keeps its progress on the server too.
+const hasServerSession = () =>
+  document.getElementById(ACCOUNT_ELEMENT_ID) !== null ||
+  readCachedShell()?.user != null
+
 const clearEpisodes = async () => {
-  // A guest session keeps its progress on the server too.
-  const hasServerSession =
-    document.getElementById(ACCOUNT_ELEMENT_ID) !== null ||
-    readCachedShell()?.user != null
-  if (hasServerSession) await clearStored('/api/user/watch-progress')
+  if (hasServerSession()) await clearStored('/api/user/watch-progress')
   // Only this account's history (and the unowned legacy copy), never another's.
   localStorage.removeItem(currentScopedKey(LOCAL_PROGRESS_KEY))
   localStorage.removeItem(LOCAL_PROGRESS_KEY)
@@ -40,10 +42,68 @@ const isOwnChapterKey = (key: string): boolean =>
     (base) => key.startsWith(scopedKeyPrefix(base)) || isLegacyKey(key, base)
   )
 
-const CLEAR: Record<string, () => void | Promise<void>> = {
-  episodes: clearEpisodes,
-  chapters: () => removeStored(isOwnChapterKey),
-  searches: () => clearStored('/api/search-history'),
+const KINDS = {
+  episodes: {
+    clear: clearEpisodes,
+    done: 'Episode progress cleared',
+    ask: () => ({
+      title: 'Clear episode progress?',
+      body: hasServerSession()
+        ? 'Where you stopped in every episode is removed from this device and your account. This cannot be undone.'
+        : 'Where you stopped in every episode is removed from this browser. This cannot be undone.',
+      tone: 'danger' as const,
+    }),
+  },
+  chapters: {
+    clear: () => removeStored(isOwnChapterKey),
+    done: 'Chapter progress cleared',
+    // Only this browser is cleared; an account keeps its own copy.
+    ask: () =>
+      hasServerSession()
+        ? {
+            title: 'Clear chapter progress?',
+            body: 'Where you stopped in each chapter is removed from this browser. Progress saved in your account stays.',
+            tone: 'default' as const,
+          }
+        : {
+            title: 'Clear chapter progress?',
+            body: 'Where you stopped in each chapter is removed from this browser. This cannot be undone.',
+            tone: 'danger' as const,
+          },
+  },
+  searches: {
+    clear: () => clearStored('/api/search-history'),
+    done: 'Searches cleared',
+    ask: () => ({
+      title: 'Clear your searches?',
+      body: 'Your recent searches are removed from your account. This cannot be undone.',
+      tone: 'danger' as const,
+    }),
+  },
+}
+
+const clear = async (button: HTMLButtonElement) => {
+  const id = button.dataset.privacyClear as keyof typeof KINDS
+  button.disabled = true
+  try {
+    await KINDS[id].clear()
+    toast({ id: `clear:${id}`, kind: 'success', title: KINDS[id].done })
+  } catch {
+    button.disabled = false
+    toastFailure(`clear:${id}`, 'Could not clear it', {
+      retry: () => clear(button),
+    })
+  }
+}
+
+const askAndClear = async (button: HTMLButtonElement) => {
+  const id = button.dataset.privacyClear as keyof typeof KINDS
+  const answer = await confirmAction({
+    ...KINDS[id].ask(),
+    anchor: button,
+    confirmLabel: 'Clear',
+  })
+  if (answer) await clear(button)
 }
 
 /**
@@ -56,23 +116,13 @@ export const initPrivacyPanel = (): (() => void) | undefined => {
   if (!root) return
   const controller = new AbortController()
 
-  const onClick = async (event: MouseEvent) => {
+  const onClick = (event: MouseEvent) => {
     const button = (event.target as Element).closest<HTMLButtonElement>(
       '[data-privacy-clear]'
     )
-    if (!button || !confirmPress(button)) return
-    button.disabled = true
-    try {
-      await CLEAR[button.dataset.privacyClear ?? '']?.()
-      announce('Cleared')
-    } catch {
-      button.disabled = false
-      announce('Could not clear it. Try again')
-    }
+    if (button) void askAndClear(button)
   }
 
-  root.addEventListener('click', (event) => void onClick(event), {
-    signal: controller.signal,
-  })
+  root.addEventListener('click', onClick, { signal: controller.signal })
   return () => controller.abort()
 }

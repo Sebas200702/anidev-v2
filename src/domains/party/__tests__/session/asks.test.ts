@@ -1,11 +1,17 @@
 /**
  * @module domains/party/__tests__/session/asks.test
  */
+import { toast } from '@components/toaster'
 import { answerAsk, askRoom, feedAsk } from '@party/session/asks'
 import { NO_SESSION, partySessionStore } from '@party/session/store'
 import type { PartyPermission } from '@party/types'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createMember, createRoom } from './support'
+
+vi.mock('@components/toaster', () => ({
+  toast: vi.fn(() => 'id'),
+  dismissToast: vi.fn(),
+}))
 
 const fetchMock = vi.fn()
 const state = () => partySessionStore.getState()
@@ -54,7 +60,7 @@ describe('an ask from somebody else', () => {
     answered('1', 'declined')
     await answerAsk('2', true)
     expect(state().asks.map(({ id }) => id)).toEqual(['3'])
-    expect(state().notices).toEqual([])
+    expect(toast).not.toHaveBeenCalled()
     vi.advanceTimersByTime(60_000)
     expect(state().asks).toEqual([])
   })
@@ -68,7 +74,9 @@ describe('my own ask', () => {
     expect(state().asks).toEqual([])
     answered('1', 'accepted')
     expect(state().asked).toEqual([])
-    expect(state().notices.at(-1)?.text).toBe('NOA said yes')
+    expect(toast).toHaveBeenLastCalledWith(
+      expect.objectContaining({ title: 'NOA said yes' })
+    )
   })
 
   it('is not sent twice while it waits', async () => {

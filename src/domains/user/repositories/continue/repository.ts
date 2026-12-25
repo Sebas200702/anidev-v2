@@ -17,12 +17,13 @@
  * A title the user removed stays off until it has newer progress.
  */
 import { findAnime } from './anime'
-import { dismiss, findDismissed } from './dismissal'
+import { dismiss, findDismissed, restore } from './dismissal'
 import { findManga } from './manga'
 
 export const continueRepository = {
   findAnime,
   findManga,
   dismiss,
+  restore,
   findDismissed,
 }

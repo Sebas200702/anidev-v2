@@ -8,7 +8,7 @@
  * `close` event (ESC, close button, backdrop, or a page swap).
  */
 import { SCROLL_LOCK_CLASS, VIEWER_MESSAGES } from './constants'
-import { downloadItem } from './download'
+import { saveImage } from './save-image'
 import { bindGestures } from './gestures'
 import {
   formatCounter,
@@ -90,7 +90,7 @@ export const openViewer = (options: OpenViewerOptions): void => {
     close,
     download: () => {
       const item = items[current]
-      if (item) void downloadItem(item)
+      if (item) void saveImage(item)
     },
     prev: () => step(-1),
     next: () => step(1),

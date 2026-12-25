@@ -8,6 +8,7 @@
  * debounced; {@link search} aborts the previous one.
  */
 import { openModal } from '@components/modal/script'
+import { clearHistory } from './idle/clear-history'
 import { toggleAudio } from './render'
 import { QUICK_SEARCH_DEBOUNCE_MS } from './constants'
 import { getParts, type QuickSearchParts } from './dom'
@@ -99,11 +100,8 @@ const onClick = (event: MouseEvent) => {
   if (tab) selectTab(parts, tab)
   const trend = target.closest<HTMLElement>('[data-qs-trend]')
   if (trend) runTrend(parts, trend)
-  if (target.closest('[data-qs-clear]')) {
-    void fetch('/api/search-history', { method: 'DELETE' }).then(() =>
-      loadHistory(parts)
-    )
-  }
+  const clear = target.closest<HTMLElement>('[data-qs-clear]')
+  if (clear) void clearHistory(parts, clear)
 }
 
 const onInput = (event: Event) => {

@@ -17,8 +17,16 @@ import { dispatch } from './dispatch'
 
 type Ask = () => Promise<string | null>
 
+/** The element just pressed, for the question to point at. */
+const getPressed = (): HTMLElement | null => {
+  const active = globalThis.document?.activeElement
+  if (!active || active === document.body) return null
+  return active as HTMLElement
+}
+
 const askInApp: Ask = () =>
   askChoice({
+    anchor: getPressed(),
     title: 'Replace your queue with this?',
     description: 'Something is already in your queue.',
     choices: [
@@ -26,6 +34,18 @@ const askInApp: Ask = () =>
       { id: 'keep', label: 'Keep queue' },
     ],
   })
+
+/** What waits for the open question to be answered with a yes. */
+let held: (() => void)[] | undefined
+
+/**
+ * Runs `run` now or, while the viewer is being asked about the queue, after a
+ * positive answer. For what comes along with a play, such as the next songs.
+ */
+export const afterQueueAnswer = (run: () => void): void => {
+  if (held) held.push(run)
+  else run()
+}
 
 /**
  * Settles the queue for a `playNow` of `item`, then runs `play`.
@@ -47,10 +67,16 @@ export const prepareToPlay = async (
   )
   if (onPlay === 'keep' || queue.order.length === 0 || isQueued) return play()
   if (onPlay === 'ask') {
+    const waiting: (() => void)[] = []
+    held = waiting
     const answer = await ask()
+    // A newer question holds its own.
+    if (held === waiting) held = undefined
     if (answer === null) return
     if (answer === 'replace') dispatch({ type: 'clear' })
-    return play()
+    play()
+    for (const run of waiting) run()
+    return
   }
   dispatch({ type: 'clear' })
   play()

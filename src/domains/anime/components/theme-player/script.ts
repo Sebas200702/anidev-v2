@@ -98,12 +98,14 @@ let disposeCurrent: (() => void) | undefined
  */
 export const initThemePlayer = (): (() => void) => {
   disposeCurrent?.()
-  document.addEventListener('click', onClick)
+  // Capture: the client router also listens on the document and would follow
+  // the link first, taking the page from under a question about the queue.
+  document.addEventListener('click', onClick, true)
   const unsubscribe = playerStore.subscribe(render)
   render()
   const dispose = () => {
     unsubscribe()
-    document.removeEventListener('click', onClick)
+    document.removeEventListener('click', onClick, true)
   }
   disposeCurrent = dispose
   return dispose

@@ -7,13 +7,16 @@
  * written to the store. Handlers read the store when they run, so they are
  * never stale and keep a stable identity.
  */
-import { dispatch } from '@player/commands'
+import {
+  clearHistory,
+  clearUpNext,
+  dispatch,
+  removeFromQueue,
+} from '@player/commands'
 import { playerStore } from '@player/stores/use-player-store/store'
 import type { RepeatMode } from '@player/types'
-import { skipInAutoQueue } from '@player/utils/auto-queue-skips'
 import { getKeyboardTarget } from '@player/utils/queue-reorder'
 import { useMemo, useState } from 'react'
-import { clearUpcoming } from './clear-upcoming'
 import { toQueueIndex } from './helpers'
 import type { QueueActions } from './QueueColumnView'
 
@@ -43,11 +46,7 @@ export const useQueueActions = () => {
         dispatch({ type: 'jumpTo', uid })
         void import('./follow-item').then((m) => m.followItem(uid))
       },
-      onRemove(uid) {
-        const item = playerStore.getState().queue.items[uid]
-        if (item) skipInAutoQueue(item)
-        dispatch({ type: 'remove', uid })
-      },
+      onRemove: removeFromQueue,
       onPlayNext: (uid) => move(uid, 0),
       onMove: move,
       onKeyMove(uid, key) {
@@ -64,8 +63,8 @@ export const useQueueActions = () => {
           `${title} moved to position ${target + 1} of ${upcoming.length}`
         )
       },
-      onClear: clearUpcoming,
-      onClearHistory: () => dispatch({ type: 'restoreHistory', entries: [] }),
+      onClear: (anchor) => void clearUpNext(anchor),
+      onClearHistory: (anchor) => void clearHistory(anchor),
       onShuffle: () =>
         dispatch({
           type: 'setShuffle',

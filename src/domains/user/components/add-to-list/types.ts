@@ -39,10 +39,23 @@ export interface ListRequest {
   init: RequestInit
 }
 
+/** Everything a removal erases, as the API answers it. */
+export interface ListEntry {
+  animeId: number
+  status: UserListStatus
+  isFavorite: boolean
+  score: number | null
+  episodesWatched: number | null
+  addedAt: string
+  updatedAt: string
+}
+
 /** What the UI needs to know after a mutation settles. */
 export interface ListResult {
   ok: boolean
   message: string
+  /** The removed row, to put it back. */
+  entry?: ListEntry
 }
 
 /** Minimal `fetch` signature, injectable for tests. */

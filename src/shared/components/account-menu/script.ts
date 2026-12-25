@@ -7,9 +7,9 @@
  * replaces the header. Only emitted for signed-in users (or hydrated by
  * `client-session/runtime.ts`); anonymous visitors load zero JS for this menu.
  */
+import { toast } from '@components/toaster'
 import { clearCachedShell } from '@utils/client-session/storage'
 
-const FAILED = 'Could not sign out. Try again'
 const HTTP_UNAUTHORIZED = 401
 
 const signOut = async (button: HTMLButtonElement) => {
@@ -26,8 +26,12 @@ const signOut = async (button: HTMLButtonElement) => {
     // Same message as a rejected request.
   }
   button.disabled = false
-  const label = button.querySelector('[data-sign-out-label]')
-  if (label) label.textContent = FAILED
+  toast({
+    id: 'sign-out',
+    kind: 'error',
+    title: 'Could not sign out',
+    action: { label: 'Retry', run: () => signOut(button) },
+  })
 }
 
 const onClick = (event: MouseEvent) => {

@@ -56,7 +56,7 @@ export function OwnQueue() {
       {...rows}
       moreLabel={moreLabel}
       crossfadeSeconds={crossfadeSeconds}
-      announcement={announcement || playlist.message}
+      announcement={announcement}
       playlist={playlist}
       actions={actions}
     />

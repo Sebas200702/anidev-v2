@@ -57,6 +57,29 @@ export const removeTheme = (
   customThemes: appearance.customThemes.filter((theme) => theme.id !== id),
 })
 
+/**
+ * Puts a removed theme back where it was, active again when it was and
+ * nothing else was chosen since.
+ */
+export const restoreTheme = (
+  current: Appearance,
+  before: Appearance,
+  id: string
+): Appearance => {
+  const index = before.customThemes.findIndex((theme) => theme.id === id)
+  const theme = before.customThemes[index]
+  if (!theme || current.customThemes.some((item) => item.id === id)) {
+    return current
+  }
+  const customThemes = [...current.customThemes]
+  customThemes.splice(index, 0, theme)
+  const next = { ...current, customThemes }
+  const isUntouched = current.themeId === DEFAULT_THEME.id && !current.accent
+  if (before.themeId !== id || !isUntouched) return next
+  const active = pickTheme(next, id)
+  return before.accent ? pickAccent(active, before.accent) : active
+}
+
 /** Half background, half accent. */
 export const getThemeSwatch = (
   colors: ThemeColors,

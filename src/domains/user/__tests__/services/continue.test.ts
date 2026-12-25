@@ -13,6 +13,7 @@ const repo = vi.hoisted(() => ({
   findManga: vi.fn(),
   dismiss: vi.fn(),
   findDismissed: vi.fn(),
+  restore: vi.fn(),
   upsert: vi.fn(),
 }))
 vi.mock('@user/repositories/continue', () => ({ continueRepository: repo }))
@@ -82,6 +83,23 @@ describe('continueService removals', () => {
     await expect(continueService.dismissed('u1')).resolves.toEqual([
       { kind: 'manga', id: 13, at: '1970-01-01T00:00:00.000Z' },
     ])
+  })
+})
+
+describe('continueService restore', () => {
+  it('answers the removal date that dismissing replaced', async () => {
+    repo.dismiss.mockResolvedValueOnce(new Date(0)).mockResolvedValueOnce(null)
+    await expect(continueService.dismiss('u1', 'anime', 20)).resolves.toBe(
+      '1970-01-01T00:00:00.000Z'
+    )
+    await expect(continueService.dismiss('u1', 'anime', 20)).resolves.toBeNull()
+  })
+
+  it('puts the previous removal back, or none', async () => {
+    await continueService.restore('u1', 'manga', 13, new Date(0).toISOString())
+    expect(repo.restore).toHaveBeenCalledWith('u1', 'manga', 13, new Date(0))
+    await continueService.restore('u1', 'manga', 13)
+    expect(repo.restore).toHaveBeenLastCalledWith('u1', 'manga', 13, null)
   })
 })
 

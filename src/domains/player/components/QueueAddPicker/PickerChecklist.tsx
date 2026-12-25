@@ -10,7 +10,7 @@
  */
 import type { PickerEntry } from '@player/utils/queue-add'
 import { IconCheck } from '@tabler/icons-react'
-import { countNoun } from './direct-add'
+import { countNoun } from '@player/utils/media-noun'
 import { isShiftHeld, trackShiftKey } from './shift-key'
 import type { PickerNoun } from './types'
 

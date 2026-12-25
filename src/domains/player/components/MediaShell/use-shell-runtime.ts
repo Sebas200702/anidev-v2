@@ -14,6 +14,7 @@ import {
 } from '@player/services/coordinator'
 import { createEngineRegistry } from '@player/services/engine-registry'
 import { createMediaSession } from '@player/services/media-session'
+import { startNoticeToasts } from '@player/services/notice-toasts'
 import { initPreviewLifecycle } from '@player/services/preview'
 import { setActiveExtrasControls } from '@player/services/music-extras'
 import { logMusicPlay } from '@player/services/play-log'
@@ -39,8 +40,10 @@ export const useShellRuntime = (
     const stopPersistence = startPlayerPersistence()
     const stopAudio = startAudioBridge()
     const stopSession = createMediaSession({ controls: playbackControls })
+    const stopNotices = startNoticeToasts()
     return () => {
       stopSession()
+      stopNotices()
       stopPreview()
       stopAudio()
       stopPersistence()

@@ -1,6 +1,7 @@
 import { fileURLToPath, URL } from 'node:url'
 import { readFileSync } from 'node:fs'
 import { defineConfig } from 'vitest/config'
+import { anime4kNotice } from './scripts/client-build/anime4k-notice.mjs'
 
 const { version: appVersion } = JSON.parse(
   readFileSync(new URL('./package.json', import.meta.url), 'utf8')
@@ -12,6 +13,8 @@ export default defineConfig({
   define: {
     __APP_VERSION__: JSON.stringify(appVersion),
   },
+  // The shader loader is tested through the same transform the build applies.
+  plugins: [anime4kNotice()],
   resolve: {
     alias: {
       '@': alias('./src'),
@@ -59,6 +62,7 @@ export default defineConfig({
       'server/**/__tests__/**/*.test.ts',
       'scripts/perf/__tests__/**/*.test.ts',
       'scripts/check-conventions/__tests__/**/*.test.ts',
+      'scripts/client-build/__tests__/**/*.test.ts',
     ],
     coverage: {
       provider: 'v8',

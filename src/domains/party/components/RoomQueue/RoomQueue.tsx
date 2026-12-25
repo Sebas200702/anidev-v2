@@ -9,10 +9,11 @@
 import { RulesButton } from '@party/components/RulesButton'
 import {
   act,
+  clearRoomQueue,
   levelOf,
   permissionsOf,
+  removeRoomItem,
   selectMe,
-  takeOut,
   usePartySession,
 } from '@party/session'
 import { describeRules } from '@party/utils/describe-rules'
@@ -55,7 +56,7 @@ export function RoomQueue() {
   const { drag, onGripDown } = useQueueDrag(listRef, move)
   const editing = (index: number): QueueRowEditing => ({
     ...((canRemove || items[upcoming[index].uid]?.addedBy === me?.userId) && {
-      onRemove: takeOut,
+      onRemove: removeRoomItem,
     }),
     ...(canOrder && {
       onGripDown,
@@ -101,7 +102,7 @@ export function RoomQueue() {
           canRemove
             ? {
                 label: 'Clear',
-                onClick: () => act('remove', { type: 'clear' }),
+                onClick: (anchor: HTMLElement) => void clearRoomQueue(anchor),
               }
             : undefined
         }

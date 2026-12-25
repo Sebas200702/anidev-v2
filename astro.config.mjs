@@ -7,6 +7,12 @@ import node from '@astrojs/node'
 import tailwindcss from '@tailwindcss/vite'
 
 import sentryAstro from '@sentry/astro'
+import { anime4kNotice } from './scripts/client-build/anime4k-notice.mjs'
+import {
+  CHUNK_GROUPS,
+  CLIENT_CHUNK_GROUPS,
+} from './scripts/client-build/chunk-groups.mjs'
+import { clientOnly } from './scripts/client-build/client-only.mjs'
 import { readFileSync } from 'node:fs'
 
 const { version: appVersion } = JSON.parse(
@@ -142,7 +148,16 @@ export default defineConfig({
   // budgets). Revisit only with an explicit allowlist + e2e coverage.
 
   vite: {
-    plugins: [tailwindcss()],
+    plugins: [tailwindcss(), clientOnly(anime4kNotice())],
+    environments: {
+      client: {
+        build: {
+          rolldownOptions: {
+            output: { codeSplitting: { groups: CLIENT_CHUNK_GROUPS } },
+          },
+        },
+      },
+    },
     build: {
       // hls.js full build (~578 kB raw / 178 kB gzip) exceeds Vite's 500 kB
       // default; the gzip budget is enforced by scripts/client-budget.mjs.
@@ -157,30 +172,7 @@ export default defineConfig({
         filePath.endsWith('.js') ? false : undefined,
       rolldownOptions: {
         output: {
-          // One shared React runtime chunk (react + react-dom + scheduler) so
-          // every island reuses it; zustand and the Tabler icon factory get
-          // their own names: their `react.mjs` / `createReactComponent` files
-          // would otherwise yield extra `*react*` chunks that the client budget
-          // counts as duplicate runtimes.
-          codeSplitting: {
-            groups: [
-              {
-                name: 'react-runtime',
-                test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/,
-                priority: 20,
-              },
-              {
-                name: 'zustand-store',
-                test: /node_modules[\\/]zustand[\\/]/,
-                priority: 10,
-              },
-              {
-                name: 'tabler-icon-base',
-                test: /node_modules[\\/]@tabler[\\/]icons-react[\\/].*createReactComponent/,
-                priority: 10,
-              },
-            ],
-          },
+          codeSplitting: { groups: CHUNK_GROUPS },
         },
       },
     },

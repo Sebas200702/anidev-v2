@@ -1,6 +1,7 @@
 /**
  * @module domains/party/__tests__/session/manage.test
  */
+import { toast } from '@components/toaster'
 import {
   setMemberLevel,
   setMemberRole,
@@ -9,6 +10,11 @@ import {
 import { NO_SESSION, partySessionStore } from '@party/session/store'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { createMember, createRoom } from './support'
+
+vi.mock('@components/toaster', () => ({
+  toast: vi.fn(() => 'id'),
+  dismissToast: vi.fn(),
+}))
 
 const fetchMock = vi.fn()
 const state = () => partySessionStore.getState()
@@ -24,6 +30,7 @@ const lastBody = () => JSON.parse(fetchMock.mock.lastCall?.[1].body)
 beforeEach(() => {
   vi.stubGlobal('fetch', fetchMock)
   fetchMock.mockReset()
+  vi.mocked(toast).mockClear()
   partySessionStore.setState(
     createRoom({
       members: [createMember('me', { role: 'host' }), createMember('noa')],
@@ -51,7 +58,10 @@ it('puts things back when the server refuses', async () => {
   const before = state().rolePermissions
   await setRoleLevels({ listener: { rate: 'allow' } })
   expect(state().rolePermissions).toEqual(before)
-  expect(state().notices).toHaveLength(2)
+  expect(vi.mocked(toast).mock.calls.map(([input]) => input.kind)).toEqual([
+    'error',
+    'error',
+  ])
 })
 
 it('sends only what changed of the roles', async () => {

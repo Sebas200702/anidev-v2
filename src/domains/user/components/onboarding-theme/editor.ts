@@ -11,7 +11,8 @@ interface EditorOptions {
   /** Runs while the draft changes, to show it on the page. */
   onDraft: (draft: Theme, mode: ThemeMode) => void
   onSave: (draft: Theme) => void
-  onDelete: (id: string) => void
+  /** Asks first; the editor stays open when it resolves `false`. */
+  onDelete: (id: string, button: HTMLElement) => Promise<boolean>
   /** Runs after it closes, whatever was decided. */
   onClose: () => void
 }
@@ -89,9 +90,8 @@ export const createEditor = ({
   find('[data-editor-save]')?.addEventListener('click', save, { signal })
   remove?.addEventListener(
     'click',
-    () => {
-      onDelete(id)
-      close()
+    async () => {
+      if (await onDelete(id, remove)) close()
     },
     { signal }
   )

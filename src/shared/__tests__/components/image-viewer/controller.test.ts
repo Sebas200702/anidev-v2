@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { SCROLL_LOCK_CLASS } from '@components/image-viewer/constants'
 import { openViewer } from '@components/image-viewer/controller'
+import { lastToast } from '@settings/__tests__/support/feedback-mocks'
 import { downloadItem } from '@components/image-viewer/download'
 import { bindGestures } from '@components/image-viewer/gestures'
 import { getViewerRefs } from '@components/image-viewer/refs'
@@ -18,6 +19,13 @@ vi.mock('@components/image-viewer/slider', () => ({
 vi.mock('@components/image-viewer/refs', () => ({
   getViewerRefs: vi.fn(),
 }))
+
+const m = await vi.hoisted(async () =>
+  (
+    await import('@settings/__tests__/support/feedback-mocks')
+  ).createFeedbackMocks()
+)
+vi.mock('@components/toaster', () => m)
 
 type Listener = (event: unknown) => void
 
@@ -127,6 +135,30 @@ afterEach(() => {
   win.listeners.clear()
   vi.clearAllMocks()
   vi.unstubAllGlobals()
+})
+
+describe('openViewer download', () => {
+  const download = async (saved: boolean) => {
+    vi.mocked(downloadItem).mockResolvedValue(saved)
+    setup().press('download')
+    await vi.waitFor(() => expect(m.toast).toHaveBeenCalled())
+    return lastToast(m)
+  }
+
+  it('says the image was saved', async () => {
+    expect(await download(true)).toMatchObject({
+      kind: 'success',
+      title: 'Image saved',
+    })
+  })
+
+  it('does not claim it was saved when it only opened', async () => {
+    expect(await download(false)).toMatchObject({
+      kind: 'info',
+      title: 'Image opened in a new tab',
+      detail: 'Save it from there',
+    })
+  })
 })
 
 describe('openViewer lifecycle', () => {

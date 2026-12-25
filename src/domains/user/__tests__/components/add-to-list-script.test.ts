@@ -5,6 +5,15 @@ vi.mock('@utils/ensure-session', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@utils/ensure-session')>()),
   ensureSession,
 }))
+const m = await vi.hoisted(async () =>
+  (
+    await import('@settings/__tests__/support/feedback-mocks')
+  ).createFeedbackMocks()
+)
+vi.mock('@components/toaster', () => m)
+vi.mock('@components/confirm', () => m)
+
+import { lastToast } from '@settings/__tests__/support/feedback-mocks'
 import { SUBMIT_LABELS } from '@user/components/add-to-list/constants'
 import { initAddToList } from '@user/components/add-to-list/script'
 import { clearCachedShell } from '@utils/client-session'
@@ -43,7 +52,6 @@ const createFormRoot = (dataset: Record<string, string>, omit?: string) => {
     '[data-list-select]': createControl(),
     '[data-list-submit]': createControl(),
     '[data-list-remove]': createControl(),
-    '[data-list-message]': createControl(),
   }
   const root = {
     dataset,
@@ -60,7 +68,6 @@ const createFormRoot = (dataset: Record<string, string>, omit?: string) => {
     select: parts['[data-list-select]'],
     submit: parts['[data-list-submit]'],
     remove: parts['[data-list-remove]'],
-    status: parts['[data-list-message]'],
   }
 }
 
@@ -81,8 +88,17 @@ const jsonResponse = (status: number, body: unknown) =>
 const flush = () => new Promise((resolve) => setTimeout(resolve, 0))
 
 afterEach(() => {
+  for (const dispose of disposers.splice(0)) dispose()
   vi.unstubAllGlobals()
+  vi.clearAllMocks()
 })
+
+const disposers: (() => void)[] = []
+const boot = () => {
+  const dispose = initAddToList()
+  disposers.push(dispose)
+  return dispose
+}
 
 const authDataset = (hasEntry: string) => ({
   addToList: 'authenticated',
@@ -105,7 +121,7 @@ describe('initAddToList (authenticated form)', () => {
     ui.select.value = 'plan_to_watch'
     stubDocument([ui.root])
 
-    initAddToList()
+    boot()
     expect(ui.select.value).toBe('')
     expect(ui.submit.disabled).toBe(true)
     ui.form.listeners.get('submit')?.({ preventDefault: vi.fn() })
@@ -127,7 +143,7 @@ describe('initAddToList (authenticated form)', () => {
     const ui = createFormRoot(authDataset('true'))
     ui.select.value = 'dropped'
     stubDocument([ui.root])
-    initAddToList()
+    boot()
     expect(ui.select.value).toBe('dropped')
     expect(ui.submit.disabled).toBe(false)
   })
@@ -140,11 +156,10 @@ describe('initAddToList (authenticated form)', () => {
     stubDocument([ui.root])
     const preventDefault = vi.fn()
 
-    initAddToList()
+    boot()
     ui.form.listeners.get('submit')?.({ preventDefault })
 
     expect(preventDefault).toHaveBeenCalled()
-    expect(ui.status.textContent).toBe('Saving…')
     expect(ui.submit.disabled).toBe(true)
     expect(ui.select.disabled).toBe(true)
     expect(ui.remove.disabled).toBe(true)
@@ -160,7 +175,11 @@ describe('initAddToList (authenticated form)', () => {
     expect(ui.root.dataset).toMatchObject({ hasEntry: 'true' })
     expect(ui.submit.textContent).toBe(SUBMIT_LABELS.update)
     expect(ui.remove.hidden).toBe(false)
-    expect(ui.status.textContent).toBe('Saved to your list.')
+    expect(lastToast(m)).toMatchObject({
+      kind: 'success',
+      title: 'Moved to Watching',
+      action: { label: 'Undo' },
+    })
   })
 
   it('falls back to the default status for an unknown select value', async () => {
@@ -170,7 +189,7 @@ describe('initAddToList (authenticated form)', () => {
     ui.select.value = 'hacked'
     stubDocument([ui.root])
 
-    initAddToList()
+    boot()
     ui.form.listeners.get('submit')?.({ preventDefault: vi.fn() })
     await flush()
 
@@ -187,14 +206,17 @@ describe('initAddToList (authenticated form)', () => {
     const ui = createFormRoot(authDataset('false'))
     stubDocument([ui.root])
 
-    initAddToList()
+    boot()
     ui.form.listeners.get('submit')?.({ preventDefault: vi.fn() })
     await flush()
 
     expect(ui.root.dataset).toMatchObject({ hasEntry: 'false' })
     expect(ui.submit.textContent).toBe(SUBMIT_LABELS.add)
     expect(ui.remove.hidden).toBe(true)
-    expect(ui.status.textContent).toBe('Bad status')
+    expect(lastToast(m)).toMatchObject({
+      kind: 'error',
+      title: 'Bad status',
+    })
     expect(ui.submit.disabled).toBe(false)
   })
 
@@ -203,11 +225,11 @@ describe('initAddToList (authenticated form)', () => {
     const ui = createFormRoot(authDataset('true'))
     stubDocument([ui.root])
 
-    initAddToList()
+    boot()
     ui.form.listeners.get('submit')?.({ preventDefault: vi.fn() })
     await flush()
 
-    expect(ui.status.textContent).toBe('Your session expired. Sign in again.')
+    expect(lastToast(m).title).toBe('Your session expired. Sign in again.')
     expect(ui.root.dataset).toMatchObject({ hasEntry: 'true' })
     expect(ui.submit.textContent).toBe(SUBMIT_LABELS.update)
   })
@@ -218,10 +240,17 @@ describe('initAddToList (authenticated form)', () => {
     const ui = createFormRoot(authDataset('true'))
     stubDocument([ui.root], ui.remove)
 
-    initAddToList()
+    boot()
     ui.remove.listeners.get('click')?.()
-    expect(ui.submit.focus).toHaveBeenCalledOnce()
     await flush()
+    expect(ui.submit.focus).toHaveBeenCalledOnce()
+    expect(m.confirmAction).toHaveBeenCalledWith(
+      expect.objectContaining({
+        anchor: ui.remove,
+        title: 'Remove from your list?',
+        tone: 'default',
+      })
+    )
 
     const [, init] = fetchMock.mock.calls[0]
     expect(init.method).toBe('DELETE')
@@ -229,7 +258,10 @@ describe('initAddToList (authenticated form)', () => {
     expect(ui.root.dataset).toMatchObject({ hasEntry: 'false' })
     expect(ui.remove.hidden).toBe(true)
     expect(ui.submit.textContent).toBe(SUBMIT_LABELS.add)
-    expect(ui.status.textContent).toBe('Removed from your list.')
+    expect(lastToast(m)).toMatchObject({
+      kind: 'removed',
+      title: 'Removed from your list',
+    })
   })
 
   it('keeps focus untouched when remove is not the focused control', async () => {
@@ -237,7 +269,7 @@ describe('initAddToList (authenticated form)', () => {
     const ui = createFormRoot(authDataset('true'))
     stubDocument([ui.root], null)
 
-    initAddToList()
+    boot()
     ui.remove.listeners.get('click')?.()
     await flush()
 
@@ -249,11 +281,11 @@ describe('initAddToList (authenticated form)', () => {
     const ui = createFormRoot(authDataset('true'))
     stubDocument([ui.root])
 
-    initAddToList()
+    boot()
     ui.remove.listeners.get('click')?.()
     await flush()
 
-    expect(ui.status.textContent).toBe('Could not update your list. Try again.')
+    expect(lastToast(m).title).toBe('Could not update your list. Try again.')
     expect(ui.root.dataset).toMatchObject({ hasEntry: 'true' })
     expect(ui.remove.hidden).toBe(false)
   })
@@ -263,12 +295,11 @@ describe('initAddToList (authenticated form)', () => {
     ['select', '[data-list-select]'],
     ['submit', '[data-list-submit]'],
     ['remove', '[data-list-remove]'],
-    ['status', '[data-list-message]'],
   ])('binds nothing when the %s element is missing', (_name, selector) => {
     const ui = createFormRoot(authDataset('false'), selector)
     stubDocument([ui.root])
 
-    const dispose = initAddToList()
+    const dispose = boot()
 
     expect(ui.form.listeners.size).toBe(0)
     expect(ui.remove.listeners.size).toBe(0)
@@ -279,7 +310,7 @@ describe('initAddToList (authenticated form)', () => {
     const ui = createFormRoot({ addToList: 'authenticated', malId: 'abc' })
     stubDocument([ui.root])
 
-    initAddToList()
+    boot()
 
     expect(ui.form.listeners.size).toBe(0)
   })
@@ -288,13 +319,108 @@ describe('initAddToList (authenticated form)', () => {
     const ui = createFormRoot(authDataset('false'))
     stubDocument([ui.root])
 
-    const dispose = initAddToList()
+    const dispose = boot()
     expect(ui.form.listeners.size).toBe(1)
     expect(ui.remove.listeners.size).toBe(1)
     dispose()
 
     expect(ui.form.listeners.size).toBe(0)
     expect(ui.remove.listeners.size).toBe(0)
+  })
+})
+
+describe('initAddToList undo', () => {
+  const entry = {
+    animeId: 21,
+    status: 'dropped',
+    isFavorite: true,
+    score: 8,
+    episodesWatched: 5,
+    addedAt: '2026-01-02T00:00:00.000Z',
+    updatedAt: '2026-02-03T00:00:00.000Z',
+  }
+  const bodies = (fetchMock: ReturnType<typeof vi.fn>) =>
+    fetchMock.mock.calls.map(([, init]) => [init.method, JSON.parse(init.body)])
+  const start = (status: string, hasEntry: string, ...replies: unknown[]) => {
+    const fetchMock = vi.fn()
+    for (const reply of replies) fetchMock.mockResolvedValueOnce(reply)
+    fetchMock.mockResolvedValue(jsonResponse(200, {}))
+    vi.stubGlobal('fetch', fetchMock)
+    const ui = createFormRoot(authDataset(hasEntry))
+    ui.select.value = status
+    stubDocument([ui.root])
+    boot()
+    return { ui, fetchMock }
+  }
+  const save = async (ui: ReturnType<typeof createFormRoot>, next: string) => {
+    ui.select.value = next
+    ui.form.listeners.get('submit')?.({ preventDefault: vi.fn() })
+    await flush()
+  }
+  const undo = async () => {
+    await lastToast(m).action?.run()
+    await flush()
+  }
+
+  it('goes back to the earlier status', async () => {
+    const { ui, fetchMock } = start('watching', 'true')
+    await save(ui, 'completed')
+    expect(lastToast(m).title).toBe('Moved to Completed')
+    await undo()
+    expect(bodies(fetchMock)[1]).toEqual([
+      'PUT',
+      { animeId: 21, status: 'watching' },
+    ])
+    expect(ui.select.value).toBe('watching')
+  })
+
+  it('takes a new title off the list again', async () => {
+    const { ui, fetchMock } = start('plan_to_watch', 'false')
+    await save(ui, 'watching')
+    await undo()
+    expect(bodies(fetchMock)[1]).toEqual(['DELETE', { animeId: 21 }])
+    expect(ui.root.dataset.hasEntry).toBe('false')
+    expect(ui.remove.hidden).toBe(true)
+  })
+
+  it('restores all of what a removal erased', async () => {
+    const { ui, fetchMock } = start(
+      'dropped',
+      'true',
+      jsonResponse(200, { data: { removed: true, entry } })
+    )
+    ui.remove.listeners.get('click')?.()
+    await flush()
+    await undo()
+    expect(bodies(fetchMock)[1]).toEqual(['PUT', entry])
+    expect(ui.root.dataset.hasEntry).toBe('true')
+    expect(ui.select.value).toBe('dropped')
+  })
+
+  it('removes nothing when the question is cancelled', async () => {
+    m.confirmAction.mockResolvedValueOnce(null)
+    const { ui, fetchMock } = start('dropped', 'true')
+    ui.remove.listeners.get('click')?.()
+    await flush()
+    expect(fetchMock).not.toHaveBeenCalled()
+    expect(ui.root.dataset.hasEntry).toBe('true')
+  })
+
+  it('says when the undo fails and keeps the title removed', async () => {
+    const { ui } = start(
+      'dropped',
+      'true',
+      jsonResponse(200, { data: { removed: true, entry } }),
+      jsonResponse(500, {})
+    )
+    ui.remove.listeners.get('click')?.()
+    await flush()
+    await undo()
+    expect(ui.root.dataset.hasEntry).toBe('false')
+    expect(lastToast(m)).toMatchObject({
+      kind: 'error',
+      action: { label: 'Retry' },
+    })
   })
 })
 
@@ -313,7 +439,7 @@ describe('initAddToList lazy session', () => {
     const ui = createFormRoot(authDataset('false'))
     ui.select.value = 'watching'
     stubDocument([ui.root])
-    initAddToList()
+    boot()
     ui.form.listeners.get('submit')?.({ preventDefault: vi.fn() })
     await flush()
     expect(order).toEqual(['ensure', 'put'])
@@ -326,11 +452,11 @@ describe('initAddToList lazy session', () => {
     const ui = createFormRoot(authDataset('false'))
     ui.select.value = 'watching'
     stubDocument([ui.root])
-    initAddToList()
+    boot()
     ui.form.listeners.get('submit')?.({ preventDefault: vi.fn() })
     await flush()
     expect(fetchMock).not.toHaveBeenCalled()
-    expect(ui.status.textContent).toBe('Could not update your list. Try again.')
+    expect(lastToast(m).title).toBe('Could not update your list. Try again.')
     expect(ui.root.dataset.hasEntry).toBe('false')
     expect(ui.submit.disabled).toBe(false)
   })
@@ -370,7 +496,7 @@ describe('initAddToList (session recovery on a 401)', () => {
   const submit = async (action: 'submit' | 'remove') => {
     const ui = createFormRoot(authDataset('true'))
     stubDocument([ui.root])
-    initAddToList()
+    boot()
     if (action === 'submit')
       ui.form.listeners.get('submit')?.({ preventDefault: vi.fn() })
     else ui.remove.listeners.get('click')?.()
@@ -413,5 +539,62 @@ describe('initAddToList (session recovery on a 401)', () => {
     await submit('submit')
     expect(creation).not.toHaveBeenCalled()
     expect(writes).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('initAddToList stale undo', () => {
+  const setup = () => {
+    const ui = createFormRoot(authDataset('true'))
+    ui.select.value = 'watching'
+    stubDocument([ui.root])
+    boot()
+    const save = async (next: string) => {
+      ui.select.value = next
+      ui.form.listeners.get('submit')?.({ preventDefault: vi.fn() })
+      await flush()
+    }
+    return { ui, save }
+  }
+
+  it('locks the form while the Undo is on its way', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(jsonResponse(200, {}))
+    vi.stubGlobal('fetch', fetchMock)
+    const { ui, save } = setup()
+    await save('completed')
+    let answer = (_: Response) => {}
+    fetchMock.mockImplementation(
+      () =>
+        new Promise<Response>((resolve) => {
+          answer = resolve
+        })
+    )
+    const undone = lastToast(m).action?.run()
+    await flush()
+    expect(ui.submit.disabled).toBe(true)
+    expect(ui.select.disabled).toBe(true)
+    expect(ui.remove.disabled).toBe(true)
+    answer(jsonResponse(200, {}))
+    await undone
+    await flush()
+    expect(ui.submit.disabled).toBe(false)
+  })
+
+  it('leaves a newer status alone, on Undo and on Retry', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(jsonResponse(200, {}))
+    vi.stubGlobal('fetch', fetchMock)
+    const { ui, save } = setup()
+    await save('completed')
+    const oldUndo = lastToast(m).action
+    fetchMock.mockResolvedValueOnce(jsonResponse(500, {}))
+    await oldUndo?.run()
+    await flush()
+    const oldRetry = lastToast(m).action
+    await save('dropped')
+    fetchMock.mockClear()
+    await oldUndo?.run()
+    await oldRetry?.run()
+    await flush()
+    expect(fetchMock).not.toHaveBeenCalled()
+    expect(ui.select.value).toBe('dropped')
   })
 })

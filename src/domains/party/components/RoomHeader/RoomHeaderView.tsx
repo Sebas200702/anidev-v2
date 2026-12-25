@@ -6,7 +6,6 @@
 import { AvatarStack, type PartyFace } from '@party/components/PartyAvatar'
 import { SyncGauge, type SyncStatus } from '@party/components/SyncGauge'
 import { IconChevronDown, IconDoorExit } from '@tabler/icons-react'
-import { LEAVE_MODAL_ID } from './constants'
 import { ShareRoom } from './ShareRoom'
 
 /** Icons of the bar a phone has instead of the site's header. */
@@ -20,9 +19,8 @@ export interface RoomHeaderViewProps {
   total: number
   /** Nothing to say once the room is over. */
   status?: SyncStatus
-  /** Leaving asks first: the room goes to someone else, or closes. */
-  isAskingFirst: boolean
-  onLeave: () => void
+  /** The pressed button, for a question to point at. */
+  onLeave: (anchor: HTMLElement) => void
 }
 
 export function RoomHeaderView({
@@ -31,7 +29,6 @@ export function RoomHeaderView({
   people,
   total,
   status,
-  isAskingFirst,
   onLeave,
 }: Readonly<RoomHeaderViewProps>) {
   return (
@@ -80,9 +77,7 @@ export function RoomHeaderView({
       <button
         type="button"
         className="button-ghost min-h-11 max-md:size-11 max-md:border-0! max-md:p-0!"
-        {...(isAskingFirst
-          ? { 'data-modal-open': LEAVE_MODAL_ID }
-          : { onClick: onLeave })}
+        onClick={(event) => onLeave(event.currentTarget)}
       >
         <IconDoorExit aria-hidden="true" className="size-5 md:size-4" />
         <span className="max-md:sr-only">Leave</span>

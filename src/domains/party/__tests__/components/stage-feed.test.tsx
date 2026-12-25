@@ -40,36 +40,21 @@ beforeEach(() => {
 const corner = (host: HTMLElement) => host.querySelector('[aria-live]')
 
 describe('StageFeed', () => {
-  it('shows a plain notice and a written message', () => {
-    setLiveRoom({
-      notices: [
-        { id: 'n1', text: 'Noa added a song', actorId: 'noa' },
-        { id: 'n2', text: 'hello there', actorId: 'noa', message },
-      ],
-    })
-    const host = render(<StageFeed />)
-    expect(textOf(host)).toContain('Noa added a song')
-    expect(textOf(host)).toContain('hello there')
+  it('shows a written message', () => {
+    setLiveRoom({ notices: [{ id: 'n2', message }] })
+    expect(textOf(render(<StageFeed />))).toContain('hello there')
   })
 
-  it('skips messages while the chat is in view, but not notices', () => {
-    setLiveRoom({
-      isChatOpen: true,
-      notices: [
-        { id: 'n1', text: 'Noa added a song', actorId: 'noa' },
-        { id: 'n2', text: 'hello there', actorId: 'noa', message },
-      ],
-    })
-    const host = render(<StageFeed />)
-    expect(textOf(host)).toContain('Noa added a song')
-    expect(textOf(host)).not.toContain('hello there')
+  it('skips messages while the chat is in view', () => {
+    setLiveRoom({ isChatOpen: true, notices: [{ id: 'n2', message }] })
+    expect(textOf(render(<StageFeed />))).not.toContain('hello there')
   })
 
   it('still shows messages in fullscreen with the chat open', () => {
     fullscreen.value = true
     setLiveRoom({
       isChatOpen: true,
-      notices: [{ id: 'n2', text: 'hello there', message }],
+      notices: [{ id: 'n2', message }],
     })
     expect(textOf(render(<StageFeed />))).toContain('hello there')
   })

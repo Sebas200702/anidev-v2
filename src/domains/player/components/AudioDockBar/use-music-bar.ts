@@ -1,6 +1,6 @@
 /**
- * Music state the bar shows: the frame notice (a failure or the sleep
- * warning), the right side of the meta line and the lyrics toggle.
+ * Music state the bar shows: the frame notice (the sleep warning), the right
+ * side of the meta line and the lyrics toggle. A failed change is a toast.
  *
  * @module domains/player/components/AudioDockBar/use-music-bar
  */
@@ -14,13 +14,6 @@ import {
 } from '@player/stores/use-player-store'
 import { buildMusicSummary } from '@player/utils/music-summary'
 import { SLEEP_WARNING_MS } from '@player/utils/sleep-timer'
-
-/** Frame notice for a music session notice code. */
-export const getMusicNotice = (notice?: string): string | undefined => {
-  if (notice === 'no-video') return 'No video for this song'
-  if (notice === 'video-failed') return 'Could not load video'
-  return notice ? "Couldn't switch" : undefined
-}
 
 const toggleLyrics = () => lyricsPrefsStore.getState().toggleVisible()
 
@@ -50,7 +43,7 @@ export const useMusicBar = () => {
   const payload = item?.kind === 'music' ? item.payload : undefined
   return {
     isVideo,
-    notice: getMusicNotice(session.notice) ?? sleepWarning,
+    notice: sleepWarning,
     summary: buildMusicSummary({
       mode: session.mode,
       themeLabel: payload?.themeLabel,

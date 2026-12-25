@@ -12,6 +12,9 @@ import { renderHook } from '@player/__tests__/helpers/render-hook'
 const m = vi.hoisted(() => ({
   dispatch: vi.fn(),
   followItem: vi.fn(),
+  removeFromQueue: vi.fn(),
+  clearUpNext: vi.fn(),
+  clearHistory: vi.fn(),
   state: {
     queue: {
       cursor: 0,
@@ -27,7 +30,12 @@ const m = vi.hoisted(() => ({
   },
   setState: vi.fn(),
 }))
-vi.mock('@player/commands', () => ({ dispatch: m.dispatch }))
+vi.mock('@player/commands', () => ({
+  dispatch: m.dispatch,
+  removeFromQueue: m.removeFromQueue,
+  clearUpNext: m.clearUpNext,
+  clearHistory: m.clearHistory,
+}))
 vi.mock('@player/components/QueueColumn/follow-item', () => ({
   followItem: m.followItem,
 }))
@@ -60,7 +68,7 @@ describe('useQueueActions', () => {
   it('removes, and plays next at the head of the upcoming list', () => {
     const { result } = setup()
     act(() => result.current.actions.onRemove('b'))
-    expect(m.dispatch).toHaveBeenCalledWith({ type: 'remove', uid: 'b' })
+    expect(m.removeFromQueue).toHaveBeenCalledWith('b')
     act(() => result.current.actions.onPlayNext('c'))
     expect(m.dispatch).toHaveBeenCalledWith({
       type: 'move',
@@ -98,16 +106,13 @@ describe('useQueueActions', () => {
     expect(result.current.announcement).toBe('')
   })
 
-  it('removes every upcoming item on clear, history on clear history', () => {
+  it('asks to clear by the button that was pressed', () => {
     const { result } = setup()
-    act(() => result.current.actions.onClear())
-    expect(m.dispatch.mock.calls.map(([c]) => c.uid)).toEqual(['a', 'b', 'c'])
-    m.dispatch.mockClear()
-    act(() => result.current.actions.onClearHistory())
-    expect(m.dispatch).toHaveBeenCalledWith({
-      type: 'restoreHistory',
-      entries: [],
-    })
+    const anchor = document.createElement('button')
+    act(() => result.current.actions.onClear(anchor))
+    expect(m.clearUpNext).toHaveBeenCalledWith(anchor)
+    act(() => result.current.actions.onClearHistory(anchor))
+    expect(m.clearHistory).toHaveBeenCalledWith(anchor)
   })
 
   it('toggles shuffle', () => {

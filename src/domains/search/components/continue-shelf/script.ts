@@ -11,14 +11,15 @@
  */
 import { isAccountSyncOn } from '@settings/utils/sync-mode'
 import { loadClientShell } from '@utils/client-session'
-import { type ContinueFetch, fetchAccount, resetAccountCache } from './account'
+import { type ContinueFetch, fetchAccount } from './account'
 import { CONTINUE_LIMIT, CONTINUE_ROOT_SELECTOR } from './constants'
-import { dismissTitle, isDismissed, readDismissed } from './dismissed'
+import { isDismissed, readDismissed } from './dismissed'
 import { readLocalAnime, readLocalManga, seedLocalManga } from './local'
 import { mergeContinueItems } from './merge'
 import { getContinueRails, readContinueMode } from './mode'
 import { isParentalFilterOn } from './parental'
-import { removeCard, renderContinue } from './render'
+import { askRemoval } from './removal'
+import { renderContinue } from './render'
 import { resolveLocalItems } from './resolve'
 import type { ContinueItem } from './types'
 
@@ -30,22 +31,21 @@ const keyOf = (item: ContinueItem): string =>
 const idOf = (item: ContinueItem): number =>
   item.kind === 'anime' ? item.animeId : item.mangaId
 
-type Remove = (kind: 'anime' | 'manga', id: number) => void
+/** What the last hydration of each section does with its remove buttons. */
+const onRemove = new WeakMap<HTMLElement, (button: HTMLElement) => void>()
 
-/** What the last hydration of each section does with a removal. */
-const onRemove = new WeakMap<HTMLElement, Remove>()
+/** Hydrations started per section; only the last one draws. */
+const hydrations = new WeakMap<HTMLElement, number>()
 
 /** One delegated click listener per section, however often it hydrates. */
 const listenForRemovals = (root: HTMLElement): void => {
   if (root.dataset.continueListening !== undefined) return
   root.dataset.continueListening = ''
   root.addEventListener('click', (event) => {
-    const button = (event.target as Element).closest('[data-continue-dismiss]')
-    const card = button?.closest<HTMLElement>('[data-continue-card]')
-    const kind = card?.dataset.continueCard
-    const id = Number(card?.dataset.continueId)
-    if ((kind !== 'anime' && kind !== 'manga') || !id) return
-    onRemove.get(root)?.(kind, id)
+    const button = (event.target as Element).closest<HTMLElement>(
+      '[data-continue-dismiss]'
+    )
+    if (button) onRemove.get(root)?.(button)
   })
 }
 
@@ -59,6 +59,8 @@ export const hydrateContinue = async (
   const rails = getContinueRails(mode)
   if (rails.length === 0) return false
   const kinds = new Set(rails.flatMap((rail) => rail.kinds))
+  const turn = (hydrations.get(root) ?? 0) + 1
+  hydrations.set(root, turn)
 
   // The shell first: the device entries belong to the account it names.
   const shell = await loadClientShell().catch(() => null)
@@ -99,13 +101,17 @@ export const hydrateContinue = async (
     [...account, ...resolved],
     CONTINUE_LIMIT * kinds.size
   )
+  // A later hydration (an undo, a page load) knows better than this one.
+  if (hydrations.get(root) !== turn) return !root.hidden
   for (const item of items) {
     if (item.kind === 'manga' && account.includes(item)) seedLocalManga(item)
   }
-  onRemove.set(root, (kind, id) => {
-    removeCard(root, kind, id)
-    resetAccountCache()
-    void dismissTitle(kind, id, { sync: synced, fetchImpl })
+  onRemove.set(root, (button) => {
+    void askRemoval(button, {
+      sync: synced,
+      fetchImpl,
+      rehydrate: () => hydrateContinue(fetchImpl),
+    })
   })
   listenForRemovals(root)
   return renderContinue(root, items, rails)

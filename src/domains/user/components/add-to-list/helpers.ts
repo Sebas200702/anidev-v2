@@ -12,12 +12,18 @@ import {
   DEFAULT_LIST_STATUS,
   DEFAULT_STATUS_SETTING,
   HTTP_UNAUTHORIZED,
-  LIST_ENDPOINT,
   LIST_MESSAGES,
   LIST_STATUS_OPTIONS,
   SUBMIT_LABELS,
 } from './constants'
-import type { ListAction, ListFetcher, ListRequest, ListResult } from './types'
+import type {
+  ListAction,
+  ListEntry,
+  ListFetcher,
+  ListRequest,
+  ListResult,
+} from './types'
+import { buildListRequest } from './requests'
 
 /**
  * Copy for the primary button.
@@ -60,34 +66,11 @@ export const readDefaultListStatus = (
   read: (path: string) => unknown = readSetting
 ): UserListStatus => readChosenListStatus(read) ?? DEFAULT_LIST_STATUS
 
-/**
- * Builds the `fetch` call for a list mutation.
- *
- * @remarks
- * `save` upserts (`PUT`) the status; `remove` (`DELETE`) sends only the id,
- * matching `userListDeleteRequestSchema`.
- *
- * @example
- * ```ts
- * const { url, init } = buildListRequest('save', 1, 'watching')
- * await fetch(url, init)
- * ```
- */
-export const buildListRequest = (
-  action: ListAction,
-  malId: number,
-  status: UserListStatus
-): ListRequest => {
-  const isSave = action === 'save'
-  const body = isSave ? { animeId: malId, status } : { animeId: malId }
-  return {
-    url: LIST_ENDPOINT,
-    init: {
-      method: isSave ? 'PUT' : 'DELETE',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body),
-    },
-  }
+export { buildListRequest, buildRestoreRequest } from './requests'
+
+const readRemoved = (body: unknown): ListEntry | undefined => {
+  const entry = (body as { data?: { entry?: ListEntry | null } })?.data?.entry
+  return entry ?? undefined
 }
 
 const readEnvelopeError = (body: unknown): string | undefined => {
@@ -114,7 +97,8 @@ export const parseListResponse = (
   if (isSuccess) {
     const message =
       action === 'save' ? LIST_MESSAGES.saved : LIST_MESSAGES.removed
-    return { ok: true, message }
+    const entry = action === 'remove' ? readRemoved(body) : undefined
+    return { ok: true, message, ...(entry && { entry }) }
   }
   if (httpStatus === HTTP_UNAUTHORIZED) {
     return { ok: false, message: LIST_MESSAGES.sessionExpired }
@@ -122,18 +106,12 @@ export const parseListResponse = (
   return { ok: false, message: error ?? LIST_MESSAGES.failed }
 }
 
-/**
- * Sends a list mutation and never throws.
- *
- * @param fetcher - `fetch`, injected so tests need no network
- */
-export const submitListChange = async (
+/** Sends a built request and never throws. */
+export const sendListRequest = async (
   fetcher: ListFetcher,
   action: ListAction,
-  malId: number,
-  status: UserListStatus
+  { url, init }: ListRequest
 ): Promise<ListResult> => {
-  const { url, init } = buildListRequest(action, malId, status)
   try {
     const response = await fetcher(url, init)
     const body: unknown = await response.json().catch(() => undefined)
@@ -142,3 +120,16 @@ export const submitListChange = async (
     return { ok: false, message: LIST_MESSAGES.failed }
   }
 }
+
+/**
+ * Sends a list mutation and never throws.
+ *
+ * @param fetcher - `fetch`, injected so tests need no network
+ */
+export const submitListChange = (
+  fetcher: ListFetcher,
+  action: ListAction,
+  malId: number,
+  status: UserListStatus
+): Promise<ListResult> =>
+  sendListRequest(fetcher, action, buildListRequest(action, malId, status))

@@ -63,6 +63,7 @@ const usedAt = new Intl.DateTimeFormat('en-US', { dateStyle: 'long' })
               <button
                 type="button"
                 data-security-action={`/api/auth/link/${id}`}
+                data-security-name={label}
                 disabled={!canUnlink}
                 title={canUnlink ? undefined : 'It is your only way to sign in'}
                 class="button-secondary min-h-11"
@@ -71,7 +72,7 @@ const usedAt = new Intl.DateTimeFormat('en-US', { dateStyle: 'long' })
                 Unlink
               </button>
             ) : (
-              <form method="post" action={`/api/auth/link/${id}?callbackURL=${RETURN}`} data-astro-reload>
+              <form method="post" action={`/api/auth/link/${id}?callbackURL=${RETURN}`} data-security-link={label} data-astro-reload>
                 <button type="submit" class="button-secondary min-h-11">
                   <Icon icon={IconLink} aria-hidden="true" class="size-4.5" />
                   Link
@@ -98,7 +99,7 @@ const usedAt = new Intl.DateTimeFormat('en-US', { dateStyle: 'long' })
             Active now
           </span>
         ) : (
-          <button type="button" data-security-action={`/api/auth/sessions/${id}`} class="button-secondary min-h-11">
+          <button type="button" data-security-action={`/api/auth/sessions/${id}`} data-security-name={name} class="button-secondary min-h-11">
             <Icon icon={IconLogout} aria-hidden="true" class="size-4.5" />
             Sign out
           </button>

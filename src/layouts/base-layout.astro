@@ -2,8 +2,8 @@
 /**
  * BaseLayout — the document shell of every page: head metadata (SEO, Open
  * Graph, canonical, robots), fonts, header, footer, the mobile tab bar, the
- * scroll-top button and the navigation progress bar, and the persistent media
- * shell (outside `<main>`).
+ * scroll-top button and the navigation progress bar, the persistent media
+ * shell (outside `<main>`), and the toaster and confirmation every page uses.
  *
  * @module layouts/base-layout
  * @remarks
@@ -15,6 +15,8 @@ import { Font } from 'astro:assets'
 import { ClientRouter } from 'astro:transitions'
 import { IconSprite } from '@components/icon'
 import { BottomNav } from '@components/bottom-nav'
+import Confirm from '@components/confirm/confirm.astro'
+import Toaster from '@components/toaster/toaster.astro'
 import { Footer } from '@components/index'
 import { DocumentHead, type DocumentHeadProps } from '@layouts/components/document-head'
 import { Header } from '@layouts/components/header'
@@ -110,6 +112,8 @@ const { isBare = false, jsonLd, ...head } = Astro.props
       {!isBare && <Footer />}
     </div>
     {!isBare && <MediaShell client:idle transition:persist="media-shell" />}
+    <Toaster />
+    <Confirm />
     <ShellScript />
   </body>
 </html>

@@ -3,17 +3,22 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { installMemoryStorage } from '@settings/__tests__/support/memory-storage'
 
 vi.mock('@config/env')
+const m = await vi.hoisted(async () =>
+  (
+    await import('@settings/__tests__/support/feedback-mocks')
+  ).createFeedbackMocks()
+)
+vi.mock('@components/toaster', () => m)
+vi.mock('@components/confirm', () => m)
 
-import {
-  announce,
-  initSettingsPage,
-} from '@settings/components/settings-page/script'
+import { initSettingsPage } from '@settings/components/settings-page/script'
+import { dismissChangeToasts } from '@settings/utils/change-toast'
+import { lastToast } from '@settings/__tests__/support/feedback-mocks'
 import { readSetting, writeSetting } from '@settings/utils/settings-store'
 
 let dispose: (() => void) | undefined
 
 const page = `<main data-settings-page>
-  <p data-settings-saved><span data-settings-saved-text></span></p>
   <div data-setting="site.motion" data-kind="switch" data-fallback="false">
     <input type="checkbox" id="sw" />
     <button data-setting-reset hidden>Reset</button>
@@ -36,6 +41,8 @@ const page = `<main data-settings-page>
 </main>`
 
 beforeEach(() => {
+  dismissChangeToasts()
+  vi.clearAllMocks()
   installMemoryStorage()
   vi.useFakeTimers()
   document.body.innerHTML = page
@@ -47,23 +54,14 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
-const status = () =>
-  document.querySelector('[data-settings-saved]') as HTMLElement
-
-describe('announce', () => {
-  it('shows the text and hides it after a moment', () => {
-    announce('Saved')
-    expect(status().textContent).toBe('Saved')
-    expect(status().dataset.on).toBe('')
-    vi.advanceTimersByTime(1400)
-    expect(status().dataset.on).toBeUndefined()
-  })
-
-  it('does nothing without a status element', () => {
-    document.body.innerHTML = ''
-    expect(() => announce('x')).not.toThrow()
-  })
-})
+const title = () => lastToast(m).title
+const change = (checked: boolean) => {
+  const input = document.getElementById('sw') as HTMLInputElement
+  input.checked = checked
+  input.dispatchEvent(new Event('input', { bubbles: true }))
+  input.dispatchEvent(new Event('change', { bubbles: true }))
+  return input
+}
 
 describe('initSettingsPage', () => {
   it('does nothing on another page', () => {
@@ -95,7 +93,7 @@ describe('initSettingsPage', () => {
         ?.hasAttribute('hidden')
     ).toBe(false)
     input.dispatchEvent(new Event('change', { bubbles: true }))
-    expect(status().textContent).toBe('Saved')
+    expect(title()).toBe('Saved')
   })
 
   it('ignores input outside a row', () => {
@@ -106,7 +104,7 @@ describe('initSettingsPage', () => {
     document
       .querySelector('main')
       ?.dispatchEvent(new Event('change', { bubbles: true }))
-    expect(status().dataset.on).toBeUndefined()
+    expect(m.toast).not.toHaveBeenCalled()
   })
 
   it('steps a range up', () => {
@@ -120,7 +118,7 @@ describe('initSettingsPage', () => {
     dispose = initSettingsPage()
     ;(document.getElementById('up') as HTMLElement).click()
     expect(readSetting('player.crossfadeSeconds')).toBe(4)
-    expect(status().textContent).toBe('Saved')
+    expect(title()).toBe('Saved')
   })
 
   it('resets a row to its default and focuses its control', () => {
@@ -132,7 +130,7 @@ describe('initSettingsPage', () => {
       ) as HTMLElement
     ).click()
     expect(readSetting('site.motion')).toBe(false)
-    expect(status().textContent).toBe('Back to default')
+    expect(title()).toBe('Back to default')
   })
 
   it('moves an item of an ordered list and keeps focus on a free button', () => {
@@ -142,7 +140,7 @@ describe('initSettingsPage', () => {
       { key: 'b', on: true },
       { key: 'a', on: true },
     ])
-    expect(status().textContent).toBe('Saved')
+    expect(title()).toBe('Saved')
     // `a` is now last: its "down" button is disabled so focus goes to "up".
     expect(document.activeElement?.id).toBe('a-up')
   })
@@ -176,7 +174,7 @@ describe('initSettingsPage', () => {
   it('ignores a click outside the rows', () => {
     dispose = initSettingsPage()
     document.querySelector('main')?.click()
-    expect(status().dataset.on).toBeUndefined()
+    expect(m.toast).not.toHaveBeenCalled()
   })
 
   it('stops listening after dispose', () => {
@@ -186,5 +184,51 @@ describe('initSettingsPage', () => {
     input.checked = true
     input.dispatchEvent(new Event('input', { bubbles: true }))
     expect(readSetting('site.motion')).toBeUndefined()
+  })
+
+  it('offers the value from before a burst and puts it back on screen', async () => {
+    const apply = vi.fn()
+    window.applySettings = apply
+    dispose = initSettingsPage()
+    vi.advanceTimersByTime(5000)
+    const input = change(true)
+    vi.advanceTimersByTime(300)
+    change(false)
+    change(true)
+    expect(lastToast(m)).toMatchObject({
+      id: 'setting:site.motion',
+      action: { label: 'Undo' },
+    })
+    apply.mockClear()
+    await lastToast(m).action?.run()
+    expect(readSetting('site.motion')).toBeUndefined()
+    expect(input.checked).toBe(false)
+    expect(apply).toHaveBeenCalled()
+  })
+
+  it('takes a new starting value once the burst is over', async () => {
+    dispose = initSettingsPage()
+    vi.advanceTimersByTime(5000)
+    change(true)
+    vi.advanceTimersByTime(3000)
+    change(false)
+    await lastToast(m).action?.run()
+    expect(readSetting('site.motion')).toBe(true)
+  })
+
+  it('offers to undo going back to the default', async () => {
+    writeSetting('site.motion', true)
+    dispose = initSettingsPage()
+    vi.advanceTimersByTime(5000)
+    ;(
+      document.querySelector(
+        '[data-setting="site.motion"] [data-setting-reset]'
+      ) as HTMLElement
+    ).click()
+    await lastToast(m).action?.run()
+    expect(readSetting('site.motion')).toBe(true)
+    expect((document.getElementById('sw') as HTMLInputElement).checked).toBe(
+      true
+    )
   })
 })

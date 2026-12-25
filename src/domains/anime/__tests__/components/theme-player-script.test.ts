@@ -151,3 +151,19 @@ describe('initThemePlayer', () => {
     expect(state().queue.order).toHaveLength(1)
   })
 })
+
+describe('a play link under the client router', () => {
+  it('cancels the click before a router already listening sees it', () => {
+    dispose()
+    let isLeftToRouter: boolean | undefined
+    const router = (event: Event) => {
+      isLeftToRouter = !event.defaultPrevented
+    }
+    // The router subscribes first, as it does in the built page.
+    document.addEventListener('click', router)
+    dispose = initThemePlayer()
+    click(card('icon'), { cancelable: true })
+    document.removeEventListener('click', router)
+    expect(isLeftToRouter).toBe(false)
+  })
+})

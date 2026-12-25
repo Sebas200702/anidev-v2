@@ -1,6 +1,6 @@
 /**
- * StageFeed — over the picture: who did what, what people write, who asks for
- * something and what concerns oneself.
+ * StageFeed — over the picture: what people write, who asks for something and
+ * what concerns oneself.
  *
  * @module domains/party/components/RoomStage/StageFeed
  * @remarks
@@ -12,7 +12,6 @@ import { usePlaybackStatus } from '@player/stores/use-player-store'
 import { useIsFullscreen } from '@player/components/MediaShell/use-fullscreen'
 import { AskCard } from './AskCard'
 import { MessageChip } from './MessageChip'
-import { NoticeChip } from './NoticeChip'
 import { StageCards } from './StageCards'
 
 export function StageFeed() {
@@ -36,17 +35,15 @@ export function StageFeed() {
         aria-live="polite"
         className={`absolute left-3 flex max-w-[calc(100%-1.5rem)] flex-col items-start gap-2 sm:left-4.5 sm:max-w-1/2 ${isCornerTaken ? 'top-16' : 'top-3 group-has-[[data-frame-notice]]/dock:top-16 sm:top-4.5'}`}
       >
-        {notices.map(({ id, text, actorId, message }) => {
-          if (!message)
-            return <NoticeChip key={id} text={text} person={find(actorId)} />
-          return isChatOpen && !isFullscreen ? null : (
-            <MessageChip
-              key={id}
-              message={message}
-              tone={find(message.userId)?.tone}
-            />
-          )
-        })}
+        {isChatOpen && !isFullscreen
+          ? null
+          : notices.map(({ id, message }) => (
+              <MessageChip
+                key={id}
+                message={message}
+                tone={find(message.userId)?.tone}
+              />
+            ))}
       </div>
       <div
         className={`absolute inset-x-3 flex flex-col items-end gap-2 sm:right-4.5 sm:left-auto ${isFullscreen ? 'top-16' : 'top-3 sm:top-4.5'}`}
