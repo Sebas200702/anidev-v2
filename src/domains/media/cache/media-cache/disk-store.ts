@@ -16,6 +16,7 @@ import { mkdir, readFile, rename, unlink, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { env } from '@config/env'
+import { FALLBACK_TTL_SECONDS } from '@media/constants'
 import { logger } from '@utils/logger-util'
 import { ensureDiskTotal, trackDiskWrite } from './disk-budget'
 import { META_SUFFIX, TEMP_SUFFIX } from './disk-evict'
@@ -83,12 +84,22 @@ export const readOptimizedDisk = async (
     if (metaResult.status === 'rejected') {
       throw metaResult.reason
     }
-    const meta = JSON.parse(metaResult.value) as { mimeType?: unknown }
+    const meta = JSON.parse(metaResult.value) as {
+      mimeType?: unknown
+      expiresAt?: unknown
+    }
     if (typeof meta.mimeType !== 'string' || meta.mimeType === '') {
       throw new Error('invalid metadata')
     }
+    const media = { buffer: fileResult.value, mimeType: meta.mimeType }
+    if (typeof meta.expiresAt !== 'number') {
+      scheduleTouch(file)
+      return media
+    }
+    // An expired stand-in is a miss; the recompute overwrites it.
+    if (meta.expiresAt <= Date.now()) return null
     scheduleTouch(file)
-    return { buffer: fileResult.value, mimeType: meta.mimeType }
+    return { ...media, isFallback: true }
   } catch {
     await Promise.all([
       unlink(file).catch(() => {}),
@@ -115,7 +126,12 @@ export const writeOptimizedDisk = async (
     await mkdir(dir, { recursive: true })
     await ensureDiskTotal(dir)
     const file = fileFor(dir, cacheKey)
-    const meta = JSON.stringify({ mimeType: image.mimeType })
+    const meta = JSON.stringify({
+      mimeType: image.mimeType,
+      ...(image.isFallback && {
+        expiresAt: Date.now() + FALLBACK_TTL_SECONDS * 1000,
+      }),
+    })
     // Sidecar first: a reader that finds the bytes is guaranteed its metadata.
     await writeAtomic(`${file}${META_SUFFIX}`, meta)
     await writeAtomic(file, image.buffer)

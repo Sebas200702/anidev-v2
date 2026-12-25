@@ -16,6 +16,9 @@ import {
   type SemanticMediaPath,
 } from '@media/types'
 
+vi.mock('@media/repositories/episode-media', () => ({
+  episodeMediaRepository: { findAnimeId: vi.fn() },
+}))
 vi.mock('@utils/logger-util', () => ({
   logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn(), debug: vi.fn() },
 }))
@@ -86,6 +89,26 @@ const upstreamError = (status: number) =>
   })
 
 describe('optimizeMedia', () => {
+  it('flags and caches a stand-in when the slot has no artwork', async () => {
+    resolveMediaCandidates.mockImplementation(async ({ mediaType }) => [
+      {
+        src:
+          mediaType === 'background'
+            ? 'https://cdn/bg.jpg'
+            : '/placeholders/anime-poster.svg',
+      },
+    ])
+    fetchImageBuffer.mockResolvedValue(Buffer.from('x'))
+    optimize.mockResolvedValue({ buffer: Buffer.from('y'), mimeType: 'a' })
+
+    const result = await optimizeMedia(path)
+
+    expect(result.isFallback).toBe(true)
+    expect(result.isPlaceholder).toBeUndefined()
+    expect(fetchImageBuffer).toHaveBeenCalledWith('https://cdn/bg.jpg')
+    expect(shouldCacheSpy).toHaveBeenCalledWith(true)
+  })
+
   it('throws a DomainError (400) for a null path', async () => {
     await expect(optimizeMedia(null)).rejects.toMatchObject({
       code: 'INVALID_IMAGE_PATH',
@@ -150,7 +173,9 @@ describe('optimizeMedia', () => {
   )
 
   it('serves the placeholder, uncached, when every upstream is gone', async () => {
-    resolveMediaCandidates.mockResolvedValue([{ src: 'https://cdn/gone.jpg' }])
+    resolveMediaCandidates
+      .mockResolvedValue([{ src: '/placeholders/anime-banner.svg' }])
+      .mockResolvedValueOnce([{ src: 'https://cdn/gone.jpg' }])
     fetchImageBuffer
       .mockRejectedValueOnce(upstreamError(410))
       .mockResolvedValueOnce(Buffer.from('placeholder'))

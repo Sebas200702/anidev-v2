@@ -237,3 +237,16 @@ describe('disk-store accounting and background eviction', () => {
     expect(await readdir(dir)).toHaveLength(4)
   })
 })
+
+describe('disk-store stand-ins', () => {
+  it('serves a stand-in only until it expires', async () => {
+    const stored = { buffer: Buffer.from('s'), mimeType: 'image/webp' }
+    await writeOptimizedDisk('f1', { ...stored, isFallback: true }, dir)
+    expect((await readOptimizedDisk('f1', dir))?.isFallback).toBe(true)
+
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(Date.now() + 2 * 60 * 60 * 1000)
+    await expect(readOptimizedDisk('f1', dir)).resolves.toBeNull()
+    vi.useRealTimers()
+  })
+})

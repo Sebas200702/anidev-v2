@@ -11,13 +11,14 @@
  */
 import { isAccountSyncOn } from '@settings/utils/sync-mode'
 import { loadClientShell } from '@utils/client-session'
-import { type ContinueFetch, fetchAccountItems } from './account'
+import { type ContinueFetch, fetchAccount, resetAccountCache } from './account'
 import { CONTINUE_LIMIT, CONTINUE_ROOT_SELECTOR } from './constants'
+import { dismissTitle, isDismissed, readDismissed } from './dismissed'
 import { readLocalAnime, readLocalManga, seedLocalManga } from './local'
 import { mergeContinueItems } from './merge'
 import { getContinueRails, readContinueMode } from './mode'
 import { isParentalFilterOn } from './parental'
-import { renderContinue } from './render'
+import { removeCard, renderContinue } from './render'
 import { resolveLocalItems } from './resolve'
 import type { ContinueItem } from './types'
 
@@ -25,6 +26,28 @@ const timeOf = (item: ContinueItem): number => Date.parse(item.updatedAt) || 0
 
 const keyOf = (item: ContinueItem): string =>
   item.kind === 'anime' ? `a${item.animeId}` : `m${item.mangaId}`
+
+const idOf = (item: ContinueItem): number =>
+  item.kind === 'anime' ? item.animeId : item.mangaId
+
+type Remove = (kind: 'anime' | 'manga', id: number) => void
+
+/** What the last hydration of each section does with a removal. */
+const onRemove = new WeakMap<HTMLElement, Remove>()
+
+/** One delegated click listener per section, however often it hydrates. */
+const listenForRemovals = (root: HTMLElement): void => {
+  if (root.dataset.continueListening !== undefined) return
+  root.dataset.continueListening = ''
+  root.addEventListener('click', (event) => {
+    const button = (event.target as Element).closest('[data-continue-dismiss]')
+    const card = button?.closest<HTMLElement>('[data-continue-card]')
+    const kind = card?.dataset.continueCard
+    const id = Number(card?.dataset.continueId)
+    if ((kind !== 'anime' && kind !== 'manga') || !id) return
+    onRemove.get(root)?.(kind, id)
+  })
+}
 
 /** Fills the section once; resolves to whether it is visible. */
 export const hydrateContinue = async (
@@ -43,23 +66,30 @@ export const hydrateContinue = async (
     anime: kinds.has('anime') ? readLocalAnime(CONTINUE_LIMIT) : [],
     manga: kinds.has('manga') ? readLocalManga(CONTINUE_LIMIT) : [],
   }
-  const account =
-    shell?.user && isAccountSyncOn()
-      ? (await fetchAccountItems(fetchImpl)).filter(({ kind }) =>
-          kinds.has(kind)
-        )
-      : []
+  const synced = Boolean(shell?.user) && isAccountSyncOn()
+  const fromAccount = synced
+    ? await fetchAccount(fetchImpl)
+    : { items: [], dismissed: [] }
+  const dismissed = readDismissed(fromAccount.dismissed)
+  const account = fromAccount.items.filter(
+    (item) =>
+      kinds.has(item.kind) &&
+      !isDismissed(dismissed, item.kind, idOf(item), timeOf(item))
+  )
 
   // Titles and art are only fetched for entries the account does not beat.
   const covered = new Map(account.map((item) => [keyOf(item), timeOf(item)]))
   const resolved = await resolveLocalItems(
     {
       anime: local.anime.filter(
-        ({ malId, updatedAt }) => (covered.get(`a${malId}`) ?? -1) < updatedAt
+        ({ malId, updatedAt }) =>
+          (covered.get(`a${malId}`) ?? -1) < updatedAt &&
+          !isDismissed(dismissed, 'anime', malId, updatedAt)
       ),
       manga: local.manga.filter(
         ({ mangaId, updatedAt }) =>
-          (covered.get(`m${mangaId}`) ?? -1) < updatedAt
+          (covered.get(`m${mangaId}`) ?? -1) < updatedAt &&
+          !isDismissed(dismissed, 'manga', mangaId, updatedAt)
       ),
     },
     fetchImpl,
@@ -72,6 +102,12 @@ export const hydrateContinue = async (
   for (const item of items) {
     if (item.kind === 'manga' && account.includes(item)) seedLocalManga(item)
   }
+  onRemove.set(root, (kind, id) => {
+    removeCard(root, kind, id)
+    resetAccountCache()
+    void dismissTitle(kind, id, { sync: synced, fetchImpl })
+  })
+  listenForRemovals(root)
   return renderContinue(root, items, rails)
 }
 

@@ -62,6 +62,7 @@ describe('toCardView', () => {
   it('prints an anime episode with the time left', () => {
     expect(toCardView(anime(1))).toEqual({
       kind: 'anime',
+      id: 1,
       href: '/anime/1/episode/4',
       title: 'Anime 1',
       titleEnglish: null,
@@ -94,6 +95,7 @@ describe('toCardView', () => {
   it('prints a manga chapter with its page', () => {
     expect(toCardView(manga(2))).toEqual({
       kind: 'manga',
+      id: 2,
       href: '/manga/2/chapter/42',
       title: 'Manga 2',
       titleEnglish: null,

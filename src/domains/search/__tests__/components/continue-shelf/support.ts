@@ -48,6 +48,7 @@ export const manga = (
 
 const card = (kind: string) => `<template data-continue-template="${kind}">
   <article data-continue-card="${kind}">
+    <button data-continue-dismiss></button>
     <a data-continue-link href="/"><img data-continue-image hidden alt="" />
       <div role="progressbar" data-progress-bar aria-valuenow="0"><span data-progress-fill></span></div>
       <h3 data-continue-title></h3><p data-continue-meta></p></a>

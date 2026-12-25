@@ -12,6 +12,7 @@ import { alias } from 'drizzle-orm/pg-core'
 import { wrapDb } from '@shared/errors/db-errors'
 import type { ContinueMangaRow } from '@user/types/continue-repository-types'
 import { FINISHED_PERCENT } from './constants'
+import { notDismissed } from './dismissal'
 
 export async function findManga(
   userId: string,
@@ -67,7 +68,13 @@ export async function findManga(
         and(
           eq(mangaProgress.userId, userId),
           includeAdult ? undefined : eq(manga.isAdult, false),
-          or(sql`NOT ${finished}`, isNotNull(next.id))
+          or(sql`NOT ${finished}`, isNotNull(next.id)),
+          notDismissed(
+            userId,
+            'manga',
+            mangaProgress.mangaId,
+            mangaProgress.updatedAt
+          )
         )
       )
       .orderBy(desc(mangaProgress.updatedAt))

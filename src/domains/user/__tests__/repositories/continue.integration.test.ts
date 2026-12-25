@@ -129,6 +129,45 @@ describe.skipIf(!enabled)('continue repositories', () => {
     })
   })
 
+  it('keeps a removed title off the list until it has newer progress', async () => {
+    const { watchProgress } = await import('@db/schemas/user-media')
+    const { and, eq } = await import('drizzle-orm')
+    const listed = async () =>
+      (await continueRepository.findAnime(userId, 20)).map((r) => r.animeId)
+    expect(await listed()).toContain(A1)
+
+    await continueRepository.dismiss(userId, 'anime', A1)
+    await continueRepository.dismiss(userId, 'anime', A1)
+    expect(await listed()).not.toContain(A1)
+    expect(await continueRepository.findDismissed(userId)).toEqual([
+      { kind: 'anime', mediaId: A1, dismissedAt: expect.any(Date) },
+    ])
+
+    await db
+      .update(watchProgress)
+      .set({ updatedAt: new Date(Date.now() + 1000) })
+      .where(
+        and(eq(watchProgress.userId, userId), eq(watchProgress.animeId, A1))
+      )
+    expect(await listed()).toContain(A1)
+  })
+
+  it('removes a manga the same way', async () => {
+    await mangaProgressRepository.upsert(userId, {
+      mangaId: M2,
+      source: 'mangadex',
+      chapterId: '5',
+      chapterNumber: 5,
+      page: 1,
+      pageCount: 9,
+    })
+    const [first] = await continueRepository.findManga(userId, 20)
+    if (!first) throw new Error('no manga listed')
+    await continueRepository.dismiss(userId, 'manga', first.mangaId)
+    const rows = await continueRepository.findManga(userId, 20)
+    expect(rows.map((r) => r.mangaId)).not.toContain(first.mangaId)
+  })
+
   it('hides adult titles with the filter on, keeps their rows, lists them again with it off', async () => {
     await mangaProgressRepository.upsert(userId, {
       mangaId: M3,

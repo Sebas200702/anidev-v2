@@ -3,7 +3,8 @@
  * @remarks Resolves and optimizes media for a semantic path with read-through caching.
  * Full pipeline: resolve candidates → fetch the first live one → optimize → cache.
  * An upstream that answers 403/404/410 falls through to the next candidate, then to
- * the entity's own placeholder (never cached). The preferred title logo is
+ * a stand-in artwork (cached for a while), then to the entity's own placeholder
+ * (never cached). The preferred title logo is
  * swapped for a lighter variant when it would vanish on a dark surface, and
  * the preferred background for its highest-resolution variant; both picks
  * are cached per slot, so every other width fetches a single image.
@@ -21,12 +22,13 @@ import { mediaCache } from '@media/cache/media-cache'
 import { optimizeMediaImageBuffer } from '@media/services/image-optimizer'
 import { resolveMediaCandidates } from '@media/services/resolve-media'
 import { fetchImageBuffer } from '@media/services/fetch-image-buffer'
-import { isMediaPlaceholderUrl } from '@utils/media-placeholder'
+import { fetchFirstAvailable } from '@media/utils/media-candidates'
 import type {
   OptimizedMedia,
   SemanticMediaPath,
 } from '@media/types/media-types'
 import type { OptimizeMediaHooks } from './types'
+import { fetchFallback, isArtwork } from './fallback'
 import { fetchPreferred } from './pick'
 import { degradeIfQueueFull, isUncacheable, writeInBackground } from './degrade'
 
@@ -106,22 +108,39 @@ export const optimizeMedia = async (
           normalizedOptions.width
         )
         const placeholderUrl = mediaServiceConfig.defaultPlaceholderUrl
-        const fetched = await fetchPreferred(
-          resolvedParams,
-          normalizedOptions,
-          candidates,
-          fetchImageBuffer
+        const hasArtwork = candidates.some((asset) =>
+          isArtwork(asset, placeholderUrl)
         )
+        const own = hasArtwork
+          ? await fetchPreferred(
+              resolvedParams,
+              normalizedOptions,
+              candidates,
+              fetchImageBuffer
+            )
+          : undefined
+        const fallback =
+          own ??
+          (await fetchFallback(
+            resolvedParams,
+            placeholderUrl,
+            fetchImageBuffer
+          ))
+        // No stand-in either: the slot's own placeholder, when it has one.
+        const fetched =
+          fallback ??
+          (hasArtwork
+            ? undefined
+            : await fetchFirstAvailable(candidates, fetchImageBuffer))
         const buffer =
           fetched?.buffer ?? (await fetchImageBuffer(placeholderUrl))
         const isPlaceholder =
-          !fetched ||
-          fetched.asset.src === placeholderUrl ||
-          isMediaPlaceholderUrl(fetched.asset.src)
+          !fetched || !isArtwork(fetched.asset, placeholderUrl)
         const media =
           degradeIfQueueFull(buffer, normalizedOptions.width) ??
           (await optimizeMediaImageBuffer(buffer, normalizedOptions))
-        return isPlaceholder ? { ...media, isPlaceholder } : media
+        if (isPlaceholder) return { ...media, isPlaceholder }
+        return !own && fallback ? { ...media, isFallback: true } : media
       },
       shouldCache: (value) => !isUncacheable(value),
     })

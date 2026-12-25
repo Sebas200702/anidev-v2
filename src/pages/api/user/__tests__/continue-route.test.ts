@@ -1,5 +1,5 @@
 /**
- * Route tests for `GET /api/user/continue`.
+ * Route tests for `/api/user/continue`.
  *
  * @module pages/api/user/__tests__/continue-route
  * @remarks Real validation, auth gate, error handling and response schema; only the service is mocked.
@@ -11,10 +11,16 @@ vi.mock('@config/env', async () => ({
   env: (await import('@shared/__tests__/helpers/test-env')).TEST_ENV,
 }))
 
-const { list } = vi.hoisted(() => ({ list: vi.fn() }))
-vi.mock('@user/services/continue', () => ({ continueService: { list } }))
+const { list, dismissed, dismiss } = vi.hoisted(() => ({
+  list: vi.fn(),
+  dismissed: vi.fn(),
+  dismiss: vi.fn(),
+}))
+vi.mock('@user/services/continue', () => ({
+  continueService: { list, dismissed, dismiss },
+}))
 
-const { GET } = await import('@/pages/api/user/continue')
+const { GET, DELETE } = await import('@/pages/api/user/continue')
 const call = createUserRouteCaller('/api/user/continue')
 
 const anime = {
@@ -46,7 +52,10 @@ const manga = {
   updatedAt: '2026-12-02T00:00:00.000Z',
 }
 
-beforeEach(() => vi.clearAllMocks())
+beforeEach(() => {
+  vi.clearAllMocks()
+  dismissed.mockResolvedValue([])
+})
 
 describe('GET /api/user/continue', () => {
   it('needs a session', async () => {
@@ -71,5 +80,26 @@ describe('GET /api/user/continue', () => {
   it('maps a service failure to its error response', async () => {
     list.mockRejectedValue(new Error('boom'))
     expect((await call(GET)).status).toBe(500)
+  })
+})
+
+describe('DELETE /api/user/continue', () => {
+  const remove = createUserRouteCaller('/api/user/continue?kind=manga&id=13')
+
+  it('needs a session', async () => {
+    expect((await remove(DELETE, { locals: {} })).status).toBe(401)
+    expect(dismiss).not.toHaveBeenCalled()
+  })
+
+  it('removes the title for the session user', async () => {
+    const response = await remove(DELETE)
+    expect(response.status).toBe(200)
+    expect(dismiss).toHaveBeenCalledWith('u1', 'manga', 13)
+  })
+
+  it('rejects an unknown kind', async () => {
+    const bad = createUserRouteCaller('/api/user/continue?kind=music&id=1')
+    expect((await bad(DELETE)).status).toBe(400)
+    expect(dismiss).not.toHaveBeenCalled()
   })
 })

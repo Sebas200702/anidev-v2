@@ -20,3 +20,7 @@ The "Continue where you left off" list of an account: the latest unfinished epis
 ### Requirement: The page thumbnail is signed fresh on every load
 
 `GET /api/manga/:malId/page-thumb?source=&chapter=&page=` (public, no user data) MUST answer `302` to the page signed at `size=light` (`/api/manga/image/:token?size=light`), or to the manga cover when the chapter has no stored source, the page is not in the list or resolving fails, with `Cache-Control: private, max-age=300`. The `Location` is always under `/api/manga/image/` or `/media/manga/`. Malformed params are a `400`. The upstream page list of a chapter is cached in Dragonfly for 10 minutes (`manga:pages:v1:<malId>:<chapterId>`, never the signed token), so cards do not call a provider per request. It has its own rate-limit bucket, `rl:manga-thumb:<ip>` (120/min).
+
+### Requirement: A title can be removed from the list, keeping its progress
+
+Every card MUST offer a remove button. `DELETE /api/user/continue?kind=anime|manga&id=` (session user only, `private, no-store`) MUST upsert one `continue_dismissal` row per `(user_id, kind, media_id)`. A removed title stays off the list while its progress is not newer than the removal, so watching or reading it again brings it back. No progress is deleted. `GET` answers the removals in `meta.dismissed` (`{ kind, id, at }`) so a device can apply them to its own entries. The device also records its removals in `localStorage` (guests, sync off). Removals cascade with the user and move with an anonymous account's data.

@@ -4,6 +4,7 @@
  * @module domains/media/repositories/episode-media/repository
  */
 import { db } from '@db/client'
+import { episode } from '@db/schemas/episode'
 import { episodeMedia } from '@db/schemas/episode-media'
 import { wrapDb } from '@shared/errors/db-errors'
 import type { MediaAsset } from '@media/types/media-types'
@@ -27,6 +28,18 @@ import type { GetEpisodeMediaByTypeParams } from './types'
  * @throws {DbError} When the database query fails
  */
 export const episodeMediaRepository = {
+  /** The anime an episode belongs to, to borrow its artwork. */
+  async findAnimeId(episodeId: number): Promise<number | undefined> {
+    return wrapDb('[GET_ANIME_ID_BY_EPISODE]', { episodeId }, async () => {
+      const rows = await db
+        .select({ animeId: episode.animeId })
+        .from(episode)
+        .where(eq(episode.id, episodeId))
+        .limit(1)
+      return rows[0]?.animeId
+    })
+  },
+
   async getMediaByEntityAndType({
     mediaType,
     episodeId,

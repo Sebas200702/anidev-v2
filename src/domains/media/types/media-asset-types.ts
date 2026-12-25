@@ -34,6 +34,11 @@ export interface OptimizedMedia {
    * optimization queue was full (never cached, short Cache-Control).
    */
   isDegraded?: boolean
+  /**
+   * `true` when another artwork stands in because the slot has none of its
+   * own: cached for a while only, so the real image shows once it exists.
+   */
+  isFallback?: boolean
 }
 
 /**

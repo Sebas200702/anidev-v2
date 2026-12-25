@@ -9,6 +9,7 @@
  */
 import { getTableName, sql, type SQL } from 'drizzle-orm'
 import { db } from '@db/client'
+import { continueDismissal } from '@db/schemas/continue-dismissal'
 import { user } from '@db/schemas/auth-schema'
 import { imageSearchLearnedHash } from '@db/schemas/image-search-learned-hash'
 import { mangaProgress } from '@db/schemas/manga-progress'
@@ -46,6 +47,12 @@ const NEWEST_WINS: NewestWinsTable[] = [
     userId: mangaProgress.userId,
     keys: [mangaProgress.mangaId],
     updatedAt: mangaProgress.updatedAt,
+  },
+  {
+    table: continueDismissal,
+    userId: continueDismissal.userId,
+    keys: [continueDismissal.kind, continueDismissal.mediaId],
+    updatedAt: continueDismissal.dismissedAt,
   },
   {
     table: userQueue,
