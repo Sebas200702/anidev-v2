@@ -7,7 +7,7 @@
  * blocked press never leaves the device. Only presses come through here: what
  * the room does by itself calls `sendCommand` and stays quiet.
  */
-import { toast } from '@components/toaster'
+import { dismissToast, toast } from '@components/toaster'
 import type { PartyPermission } from '@party/types'
 import type { PartyAnswer } from './api'
 import { askRoom } from './asks'
@@ -30,38 +30,90 @@ const isUnreached = ({ status, code }: PartyAnswer) =>
   code === 'PARTY_STALE_REVISION' ||
   code === 'PARTY_COMMAND_IN_PROGRESS'
 
-let lastSeek = 0
+const REACH_ID = 'party-reach'
+
+/**
+ * Which earlier press a new one replaces. Things added never replace each
+ * other; something put on now does replace what was picked before.
+ */
+const kindOf = (body: PartyCommandBody): string | undefined => {
+  switch (body.type) {
+    case 'play':
+    case 'pause':
+      return 'play'
+    case 'next':
+    case 'previous':
+    case 'setCurrent':
+      return 'current'
+    case 'enqueue':
+      return body.payload.position === 'now' ? 'current' : undefined
+    case 'remove':
+    case 'move':
+      return `${body.type}:${body.payload.uid}`
+    default:
+      return body.type
+  }
+}
+
+/** Reads what a Retry would act on, to tell whether the room moved since. */
+const watch = (body: PartyCommandBody): (() => boolean) => {
+  const read = () => {
+    const { code, playback, order } = partySessionStore.getState()
+    const uid = playback?.uid
+    const seen: Partial<Record<PartyCommandBody['type'], unknown>> = {
+      play: [uid, playback?.status],
+      pause: [uid, playback?.status],
+      rate: [uid, playback?.rate],
+      next: uid,
+      previous: uid,
+      setCurrent: uid,
+      remove: body.type === 'remove' && order.includes(body.payload.uid),
+    }
+    return JSON.stringify([code, seen[body.type]])
+  }
+  const before = read()
+  return () => read() !== before
+}
+
+/** The newest press of each kind. */
+const latest = new Map<string, symbol>()
+/** The kind the error on screen is about. */
+let shown: string | undefined
 
 const send = async (
   permissions: readonly PartyPermission[],
   body: PartyCommandBody,
   { isQuiet }: RequestOptions
 ): Promise<RequestOutcome> => {
-  const { code, playback } = partySessionStore.getState()
-  const seek = body.type === 'seek' ? ++lastSeek : 0
+  const kind = kindOf(body)
+  const mine = Symbol(body.type)
+  if (kind) {
+    latest.set(kind, mine)
+    if (shown === kind) dismissToast(REACH_ID)
+  }
+  const isSuperseded = () => kind !== undefined && latest.get(kind) !== mine
+  const hasMovedOn = watch(body)
   const answer = await sendCommand(body)
   if (answer.isOk) return 'done'
   if (answer.status === 403 && answer.details?.permission) return 'blocked'
-  const hasMovedOn = () =>
-    partySessionStore.getState().code !== code ||
-    ((body.type === 'next' || body.type === 'previous') &&
-      partySessionStore.getState().playback?.uid !== playback?.uid)
-  const isSuperseded = seek !== 0 && seek !== lastSeek
-  if (isQuiet || !isUnreached(answer) || isSuperseded || hasMovedOn())
+  if (isQuiet || !isUnreached(answer) || isSuperseded() || hasMovedOn())
     return 'failed'
+  shown = kind
+  // A position goes stale, and a clear needs to be asked about again.
+  const isOnce = body.type === 'seek' || body.type === 'clear'
   toast({
-    id: 'party-reach',
+    id: REACH_ID,
     kind: 'error',
     title: 'Could not reach the room',
-    action:
-      body.type === 'seek'
-        ? undefined
-        : {
-            label: 'Retry',
-            run: () => {
-              if (!hasMovedOn()) return request(permissions, body)
-            },
+    action: isOnce
+      ? undefined
+      : {
+          label: 'Retry',
+          run: () => {
+            if (!isSuperseded() && !hasMovedOn())
+              return request(permissions, body)
           },
+        },
   })
   return 'failed'
 }

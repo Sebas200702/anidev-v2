@@ -12,7 +12,7 @@ import {
   toasts,
 } from '@player/__tests__/helpers/feedback'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { reply, settle } from './feedback-support'
+import { refuse, reply, settle } from './feedback-support'
 import { createItem, createMember, createRoom } from './support'
 
 const m = vi.hoisted(() => ({ callParty: vi.fn() }))
@@ -161,5 +161,57 @@ describe('clearing', () => {
     }))
     await clearRoomQueue()
     expect(lastToast().action).toBeUndefined()
+  })
+})
+
+describe('an Undo the room refuses', () => {
+  const failed = (from: number) => toasts().slice(from)
+  const run = async () => {
+    const count = toasts().length
+    await pressAction()
+    await settle()
+    return failed(count)
+  }
+
+  it.each([400, 500, 403])('says so once on %s', async (status) => {
+    await removeRoomItem('c')
+    gone('c')
+    m.callParty.mockResolvedValue(refuse(status))
+    expect(await run()).toEqual([
+      expect.objectContaining({
+        kind: 'error',
+        title: 'Could not undo that',
+      }),
+    ])
+  })
+
+  it('says so when the permission to add is gone', async () => {
+    open('listener')
+    partySessionStore.setState({ order: ['a', 'b', 'c', 'd'] })
+    await removeRoomItem('d')
+    gone('d')
+    partySessionStore.setState((s) => ({
+      rolePermissions: {
+        ...s.rolePermissions,
+        listener: { ...s.rolePermissions.listener, add: 'block' },
+      },
+    }))
+    m.callParty.mockClear()
+    expect(await run()).toEqual([
+      expect.objectContaining({ title: 'Could not undo that' }),
+    ])
+    expect(m.callParty).not.toHaveBeenCalled()
+  })
+
+  it('says the order was lost when only a move fails', async () => {
+    await clearRoomQueue()
+    gone('a', 'c', 'd')
+    m.callParty.mockResolvedValueOnce(reply()).mockResolvedValue(refuse(400))
+    expect(await run()).toEqual([
+      expect.objectContaining({
+        kind: 'error',
+        title: 'Could not restore the order',
+      }),
+    ])
   })
 })

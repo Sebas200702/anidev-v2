@@ -4,6 +4,7 @@
  * @module shared/components/toaster/script
  */
 import { announceToasts } from './announce'
+import { holdFocus } from './focus'
 import { bindHold, releaseHolds } from './hold'
 import { toastStore } from './instance'
 import { dockToaster, placeToaster, type ToasterParts } from './layer'
@@ -53,12 +54,14 @@ const draw = (shouldRaise: boolean) => {
   if (!current) return
   const { root, host, list } = current
   bindHold(list, toastStore)
+  const moveFocus = holdFocus(list)
   const removed = renderToasts(root, list, toastStore)
   list.toggleAttribute('data-paused', toastStore.isPaused())
   const isEmpty = toastStore.items().length === 0
   if (dockToaster(current, isEmpty, shouldRaise)) {
     restartCountdowns(list, toastStore)
   }
+  moveFocus()
   announceToasts(host, toastStore.items())
   watch(current, !isEmpty)
   if (removed) releaseHolds(list, toastStore)

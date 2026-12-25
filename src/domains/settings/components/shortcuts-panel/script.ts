@@ -5,13 +5,12 @@
  */
 import { readPrefs } from '@player/services/persistence'
 import { formatKey } from '@player/utils/prefs-sections'
-import { toastChange } from '@settings/utils/change-toast'
+import { toastChange, toastFailure } from '@settings/utils/change-toast'
 import { readSetting, writeSetting } from '@settings/utils/settings-store'
+import { isSameKeys, type Keys, restoreKeys } from './restore-keys'
 import { PANEL_DEFAULT_KEYS, type PanelAction } from './rows'
 
 const KEYS_PATH = 'player.controls.keys'
-
-type Keys = Partial<Record<PanelAction, string>>
 
 /** Keys with a fixed meaning, or that only change the next one. */
 const RESERVED =
@@ -78,15 +77,23 @@ export const initShortcutsPanel = (): (() => void) | undefined => {
     if (key === 'Escape') return draw()
     if (event.ctrlKey || event.metaKey || RESERVED.test(key)) return
     const action = listening.dataset.shortcut as PanelAction
-    const before = readSetting(KEYS_PATH)
-    writeSetting(KEYS_PATH, assignKey(readPrefs().controls.keys, action, key))
+    const before = readPrefs().controls.keys
+    const wasStored = readSetting(KEYS_PATH)
+    const after = assignKey(before, action, key)
+    writeSetting(KEYS_PATH, after)
     draw()
     toastChange({
       id: `shortcut:${action}`,
       title: 'Saved',
       detail: 'Keyboard shortcut',
       // The storage event of this write redraws the keys.
-      undo: () => writeSetting(KEYS_PATH, before),
+      undo: () => {
+        const now = readPrefs().controls.keys
+        const restored = restoreKeys(now, before, after)
+        if (!restored) return toastFailure('shortcut', 'Could not undo that')
+        const isAsBefore = isSameKeys(restored, before)
+        writeSetting(KEYS_PATH, isAsBefore ? wasStored : restored)
+      },
     })
   }
 

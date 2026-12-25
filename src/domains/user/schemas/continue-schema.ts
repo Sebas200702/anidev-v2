@@ -5,6 +5,7 @@
  */
 import { z } from 'zod'
 import { createApiResponseSchema } from '@shared/schemas/api-schema'
+import { pastDateField } from '@user/schemas/past-date'
 
 const noInput = z.object({}).optional().default({})
 
@@ -28,7 +29,7 @@ export const deleteContinueRequestSchema = z.object({
 /** Undo of a removal; `at` is the removal date there was before it. */
 export const putContinueRequestSchema = z.object({
   params: noInput,
-  query: titleQuery.extend({ at: z.iso.datetime().optional() }),
+  query: titleQuery.extend({ at: pastDateField.optional() }),
   body: z.unknown().optional(),
 })
 

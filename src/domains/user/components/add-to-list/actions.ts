@@ -10,7 +10,7 @@ import { toast } from '@components/toaster'
 import type { UserListStatus } from '@user/schemas/user-list-schema'
 import { LIST_STATUS_OPTIONS } from './constants'
 import { buildListRequest, buildRestoreRequest } from './helpers'
-import { publishListStatus } from './list-events'
+import { publishListPending, publishListStatus } from './list-events'
 import type { ListEntry, ListRequest } from './types'
 import { writeList } from './write'
 
@@ -30,20 +30,40 @@ const fail = (malId: number, title: string, retry?: () => unknown) =>
     ...(retry && { action: { label: 'Retry', run: retry } }),
   })
 
+/** How many changes each title had: a toast of an older one is spent. */
+const changes = new Map<number, number>()
+
+/** Runs `run` only while no other change of the title came after. */
+const whileCurrent = (malId: number, run: () => unknown) => {
+  const at = changes.get(malId)
+  return () => {
+    if (changes.get(malId) === at) return run()
+  }
+}
+
 /** Shows `change.status`, sends it and goes back when it is refused. */
 const apply = async (change: Change, request: ListRequest) => {
   const { malId, status, before } = change
+  const at = (changes.get(malId) ?? 0) + 1
+  changes.set(malId, at)
   publishListStatus(malId, status)
   const action = status === undefined ? 'remove' : 'save'
   const result = await writeList(action, request)
-  if (!result.ok) publishListStatus(malId, before)
+  if (!result.ok && changes.get(malId) === at) {
+    publishListStatus(malId, before)
+  }
   return result
 }
 
 const undo = async (change: Change, request: ListRequest): Promise<void> => {
-  const result = await apply(change, request)
-  if (!result.ok) {
-    fail(change.malId, result.message, () => undo(change, request))
+  publishListPending(change.malId, true)
+  try {
+    const result = await apply(change, request)
+    if (result.ok) return
+    const retry = whileCurrent(change.malId, () => undo(change, request))
+    fail(change.malId, result.message, retry)
+  } finally {
+    publishListPending(change.malId, false)
   }
 }
 
@@ -68,7 +88,10 @@ export const saveStatus = async (
     title:
       before === status ? 'Saved to your list' : `Moved to ${label ?? status}`,
     ...(before !== status && {
-      action: { label: 'Undo', run: () => undo(back, backRequest) },
+      action: {
+        label: 'Undo',
+        run: whileCurrent(malId, () => undo(back, backRequest)),
+      },
     }),
   })
 }
@@ -93,7 +116,7 @@ export const removeEntry = async (
     ...(restore && {
       action: {
         label: 'Undo',
-        run: () => undo(restore.change, restore.request),
+        run: whileCurrent(malId, () => undo(restore.change, restore.request)),
       },
     }),
   })

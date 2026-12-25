@@ -26,7 +26,8 @@ vi.mock('@utils/client-session', () => ({
   updateCachedAppearance: m.updateCachedAppearance,
   invalidateCachedShell: m.invalidateCachedShell,
 }))
-vi.mock('@utils/theme', () => ({
+vi.mock('@utils/theme', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@utils/theme')>()),
   buildAppearanceCss: (a: { mode: string }) => `css:${a.mode}`,
 }))
 
@@ -34,6 +35,7 @@ import { dismissChangeToasts } from '@settings/utils/change-toast'
 import { lastToast } from '@settings/__tests__/support/feedback-mocks'
 import { initThemePanel } from '@settings/components/theme-panel/script'
 import { APPEARANCE_KEY, THEME_CSS_KEY } from '@settings/constants'
+import { DEFAULT_THEME } from '@utils/theme'
 
 let storage: Storage
 let dispose: (() => void) | undefined
@@ -181,5 +183,41 @@ describe('initThemePanel', () => {
     await vi.advanceTimersByTimeAsync(500)
     expect(storage.getItem(APPEARANCE_KEY)).toBe('{"mode":"dark"}')
     expect(f.toast).not.toHaveBeenCalled()
+  })
+})
+
+describe('a theme whose deletion cannot be saved', () => {
+  const theme = { id: 'c1', name: 'Mine' }
+  const kept = { mode: 'dark', themeId: 'c1', customThemes: [theme] }
+
+  it('returns, active again, with only the error and its Retry', async () => {
+    let current: unknown = kept
+    m.apply.mockImplementation((next: unknown) => {
+      current = next
+    })
+    m.bindThemeControls.mockReturnValue(
+      Object.assign(() => current, { apply: m.apply })
+    )
+    m.savePreferences.mockResolvedValue(false)
+    document.body.innerHTML = '<form data-theme-panel data-user-id="u1"></form>'
+    dispose = initThemePanel()
+    current = { mode: 'dark', themeId: DEFAULT_THEME.id, customThemes: [] }
+    options().onChange(current, { isSilent: true })
+    await vi.advanceTimersByTimeAsync(500)
+    expect(current).toEqual(kept)
+    expect(f.dismissToast).toHaveBeenCalledWith('theme-deleted')
+    expect(lastToast(f)).toMatchObject({
+      kind: 'error',
+      action: { label: 'Retry' },
+    })
+    m.savePreferences.mockResolvedValue(true)
+    await lastToast(f).action?.run()
+    expect(current).toMatchObject({
+      themeId: DEFAULT_THEME.id,
+      customThemes: [],
+    })
+    expect(m.savePreferences).toHaveBeenLastCalledWith('u1', {
+      appearance: current,
+    })
   })
 })

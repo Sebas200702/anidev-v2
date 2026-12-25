@@ -541,3 +541,60 @@ describe('initAddToList (session recovery on a 401)', () => {
     expect(writes).toHaveBeenCalledTimes(1)
   })
 })
+
+describe('initAddToList stale undo', () => {
+  const setup = () => {
+    const ui = createFormRoot(authDataset('true'))
+    ui.select.value = 'watching'
+    stubDocument([ui.root])
+    boot()
+    const save = async (next: string) => {
+      ui.select.value = next
+      ui.form.listeners.get('submit')?.({ preventDefault: vi.fn() })
+      await flush()
+    }
+    return { ui, save }
+  }
+
+  it('locks the form while the Undo is on its way', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(jsonResponse(200, {}))
+    vi.stubGlobal('fetch', fetchMock)
+    const { ui, save } = setup()
+    await save('completed')
+    let answer = (_: Response) => {}
+    fetchMock.mockImplementation(
+      () =>
+        new Promise<Response>((resolve) => {
+          answer = resolve
+        })
+    )
+    const undone = lastToast(m).action?.run()
+    await flush()
+    expect(ui.submit.disabled).toBe(true)
+    expect(ui.select.disabled).toBe(true)
+    expect(ui.remove.disabled).toBe(true)
+    answer(jsonResponse(200, {}))
+    await undone
+    await flush()
+    expect(ui.submit.disabled).toBe(false)
+  })
+
+  it('leaves a newer status alone, on Undo and on Retry', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(jsonResponse(200, {}))
+    vi.stubGlobal('fetch', fetchMock)
+    const { ui, save } = setup()
+    await save('completed')
+    const oldUndo = lastToast(m).action
+    fetchMock.mockResolvedValueOnce(jsonResponse(500, {}))
+    await oldUndo?.run()
+    await flush()
+    const oldRetry = lastToast(m).action
+    await save('dropped')
+    fetchMock.mockClear()
+    await oldUndo?.run()
+    await oldRetry?.run()
+    await flush()
+    expect(fetchMock).not.toHaveBeenCalled()
+    expect(ui.select.value).toBe('dropped')
+  })
+})

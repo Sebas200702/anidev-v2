@@ -9,6 +9,10 @@ import { toastChange, toastFailure } from '@settings/utils/change-toast'
 import { savePreferences } from '@user/components/onboarding-step/script'
 import { bindThemeControls } from '@user/components/onboarding-theme/controls'
 import {
+  removeTheme,
+  restoreTheme,
+} from '@user/components/onboarding-theme/helpers'
+import {
   invalidateCachedShell,
   updateCachedAppearance,
 } from '@utils/client-session'
@@ -35,6 +39,21 @@ const saveVisitor = (appearance: Appearance): boolean => {
   }
 }
 
+/** Themes of `before` that `after` no longer has. */
+const findDeleted = (before: Appearance | undefined, after: Appearance) =>
+  (before?.customThemes ?? [])
+    .filter(({ id }) => !after.customThemes?.some((item) => item.id === id))
+    .map(({ id }) => id)
+
+/** Removes it, without undoing another theme chosen meanwhile. */
+const dropTheme = (look: Appearance, id: string): Appearance =>
+  look.themeId === id
+    ? removeTheme(look, id)
+    : {
+        ...look,
+        customThemes: look.customThemes.filter((theme) => theme.id !== id),
+      }
+
 /**
  * Wires the panel.
  *
@@ -56,9 +75,11 @@ export const initThemePanel = (): (() => void) | undefined => {
       ? await savePreferences(userId, { appearance })
       : saveVisitor(appearance)
     if (!isSaved) {
-      toastFailure('theme:failed', 'Could not save your theme', {
-        retry: () => save(appearance, isSilent),
-      })
+      const deleted = controls ? findDeleted(before, appearance) : []
+      const redo = deleted.length
+        ? rollBackDeletion(deleted, before as Appearance)
+        : () => save(appearance, isSilent)
+      toastFailure('theme:failed', 'Could not save your theme', { retry: redo })
       return
     }
     kept = appearance
@@ -77,6 +98,20 @@ export const initThemePanel = (): (() => void) | undefined => {
       title: 'Theme saved',
       undo: before && (() => goBack(before)),
     })
+  }
+
+  /** Brings the themes back on screen; returns the way to delete them again. */
+  const rollBackDeletion = (ids: string[], before: Appearance) => {
+    if (!controls) return
+    dismissToast('theme-deleted')
+    controls.apply(
+      ids.reduce((look, id) => restoreTheme(look, before, id), controls())
+    )
+    return () => {
+      const next = ids.reduce(dropTheme, controls())
+      controls.apply(next)
+      return save(next, false)
+    }
   }
 
   const goBack = (appearance: Appearance) => {

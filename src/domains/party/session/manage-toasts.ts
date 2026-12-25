@@ -6,6 +6,9 @@
 import { toast } from '@components/toaster'
 import { partySessionStore } from './store'
 
+/** One error toast for all of them. */
+export const FAILED_ID = 'party-manage'
+
 /** Runs `run` only while the same room is open. */
 export const inSameRoom = (run: () => unknown): (() => unknown) => {
   const { code } = partySessionStore.getState()
@@ -16,7 +19,7 @@ export const inSameRoom = (run: () => unknown): (() => unknown) => {
 
 export const sayFailed = (retry: () => unknown): void => {
   toast({
-    id: 'party-manage',
+    id: FAILED_ID,
     kind: 'error',
     title: 'That did not go through',
     action: { label: 'Retry', run: retry },

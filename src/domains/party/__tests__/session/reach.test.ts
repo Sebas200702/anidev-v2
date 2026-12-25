@@ -3,6 +3,7 @@
  *
  * @module domains/party/__tests__/session/reach.test
  */
+import { dismissToast } from '@components/toaster'
 import { act as press, request } from '@party/session/request'
 import { NO_SESSION, partySessionStore } from '@party/session/store'
 import {
@@ -85,5 +86,50 @@ describe('an action the room never heard', () => {
     await expect(request(['play'], { type: 'play' })).resolves.toBe('blocked')
     expect(partySessionStore.getState().denied).toBe('play')
     expect(toasts()).toEqual([])
+  })
+})
+
+describe('a Retry that went stale', () => {
+  const failThen = async (run: () => unknown) => {
+    m.callParty.mockResolvedValueOnce(refuse())
+    run()
+    await settle()
+    return lastToast().action
+  }
+  const retryOf = async (action: ReturnType<typeof lastToast>['action']) => {
+    m.callParty.mockClear()
+    await action?.run()
+    await settle()
+    return sent().map((body) => body.type)
+  }
+
+  it('drops a failed pause after a later play', async () => {
+    const stale = await failThen(() => press('play', { type: 'pause' }))
+    press('play', { type: 'play' })
+    await settle()
+    expect(dismissToast).toHaveBeenCalledWith('party-reach')
+    expect(await retryOf(stale)).toEqual([])
+  })
+
+  it('does not pause what somebody else paused and played', async () => {
+    const stale = await failThen(() => press('play', { type: 'pause' }))
+    partySessionStore.setState(({ playback }) => ({
+      playback: playback && { ...playback, status: 'paused' },
+    }))
+    expect(await retryOf(stale)).toEqual([])
+  })
+
+  it('offers no Retry for a clear, which needs a new question', async () => {
+    await failThen(() => press('remove', { type: 'clear' }))
+    expect(lastToast().action).toBeUndefined()
+  })
+
+  it('keeps the Retry of an enqueue after other commands', async () => {
+    const retry = await failThen(() =>
+      press('add', { type: 'enqueue', payload: { items: [] } })
+    )
+    press('play', { type: 'play' })
+    await settle()
+    expect(await retryOf(retry)).toEqual(['enqueue'])
   })
 })

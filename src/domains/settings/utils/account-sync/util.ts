@@ -69,11 +69,18 @@ const warnUnsynced = () => {
   })
 }
 
+/** An account that has not filled its profile in. */
+const hasNoProfile = async (response: Response | undefined) =>
+  response?.status === 404 &&
+  (await response.json().catch(() => null))?.code === 'USER_NOT_FOUND'
+
 /** @returns Whether the account took it */
 const push = async (userId: string, body: string): Promise<boolean> => {
   const response = await patch(userId, body).catch(() => undefined)
   if (response?.ok) return true
-  warnUnsynced()
+  // No profile yet: nothing to sync to, and the change stays pending.
+  if (await hasNoProfile(response)) dismissToast(FAILURE_ID)
+  else warnUnsynced()
   return false
 }
 

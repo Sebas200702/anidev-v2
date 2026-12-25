@@ -138,3 +138,37 @@ describe('initShortcutsPanel', () => {
     expect(button('mute').textContent).toBe('M')
   })
 })
+
+describe('Undo after later changes', () => {
+  const change = (action: string, key: string) => {
+    button(action).click()
+    press({ key })
+    return lastToast(m).action
+  }
+
+  it('leaves the shortcuts it did not touch', async () => {
+    const first = change('mute', 'x')
+    change('fullscreen', 'y')
+    await first?.run()
+    expect(stored()).toEqual({ fullscreen: 'y' })
+  })
+
+  it('leaves a shortcut changed again, restoring the rest of a swap', async () => {
+    const swap = change('mute', 'f')
+    change('fullscreen', 'y')
+    await swap?.run()
+    expect(stored()).toEqual({ fullscreen: 'y' })
+    expect(button('mute').textContent).toBe('M')
+  })
+
+  it('does not duplicate a key given away since', async () => {
+    const first = change('mute', 'x')
+    change('fullscreen', 'm')
+    await first?.run()
+    expect(stored()).toEqual({ mute: 'x', fullscreen: 'm' })
+    expect(lastToast(m)).toMatchObject({
+      kind: 'error',
+      title: 'Could not undo that',
+    })
+  })
+})

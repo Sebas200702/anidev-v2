@@ -4,6 +4,7 @@
  * @module domains/party/__tests__/session/manage-feedback.test
  */
 import { confirmAction } from '@components/confirm'
+import { dismissToast } from '@components/toaster'
 import {
   resetMemberLevels,
   setMemberLevel,
@@ -214,4 +215,67 @@ it('does not retry in another room', async () => {
   m.callParty.mockClear()
   await pressAction()
   expect(m.callParty).not.toHaveBeenCalled()
+})
+
+describe('what changed later', () => {
+  const undoOf = () => {
+    const { action } = lastToast()
+    return async () => {
+      await action?.run()
+      await settle()
+    }
+  }
+
+  it('keeps a role given after a permission change', async () => {
+    await setMemberLevel(noa(), 'skip', 'allow')
+    const undo = undoOf()
+    await setMemberRole('noa', 'dj')
+    m.callParty.mockClear()
+    await undo()
+    expect(noa().role).toBe('dj')
+    expect(m.callParty).not.toHaveBeenCalled()
+  })
+
+  it('undoes only the overrides it changed', async () => {
+    await setMemberLevel(noa(), 'skip', 'allow')
+    const undo = undoOf()
+    partySessionStore.setState(({ members }) => ({
+      members: members.map((one) =>
+        one.userId === 'noa'
+          ? { ...one, overrides: { ...one.overrides, rate: 'allow' } }
+          : one
+      ),
+    }))
+    await undo()
+    expect(noa().overrides).toEqual({ rate: 'allow' })
+  })
+
+  it('keeps a newer role', async () => {
+    await setMemberRole('noa', 'dj')
+    const undo = undoOf()
+    partySessionStore.setState(({ members }) => ({
+      members: members.map((one) =>
+        one.userId === 'noa' ? { ...one, role: 'listener' as const } : one
+      ),
+    }))
+    m.callParty.mockClear()
+    await undo()
+    expect(m.callParty).not.toHaveBeenCalled()
+  })
+
+  it.each([
+    ['succeeds', reply()],
+    ['is refused too', refuse()],
+  ])('drops a Retry once a newer change %s', async (_name, answer) => {
+    m.callParty.mockResolvedValueOnce(refuse())
+    await setMemberRole('noa', 'dj')
+    const stale = lastToast().action
+    m.callParty.mockResolvedValue(answer)
+    await setMemberLevel(noa(), 'skip', 'allow')
+    expect(dismissToast).toHaveBeenCalledWith('party-manage')
+    m.callParty.mockClear()
+    await stale?.run()
+    await settle()
+    expect(m.callParty).not.toHaveBeenCalled()
+  })
 })

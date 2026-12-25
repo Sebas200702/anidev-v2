@@ -11,6 +11,7 @@ import {
 import { MAX_SETTINGS_BYTES } from '@shared/schemas/constants'
 import { isRecord } from '@settings/utils/settings-store'
 import { removeStored } from '@settings/utils/stored-keys'
+import { mergeBack, parse } from './merge-back'
 
 /** Language chosen in one anime or one manga. */
 const TITLE_PREFIXES = [
@@ -46,20 +47,34 @@ export const readFile = async (file: File): Promise<Imported> => {
 const takeStored = (keys: readonly string[]): Stored =>
   keys.map((key) => [key, localStorage.getItem(key)])
 
-/** Puts back groups; an empty one is stored so the account learns of it. */
-const restoreGroups = (stored: Stored) => {
-  for (const [key, value] of stored) localStorage.setItem(key, value ?? '{}')
+/**
+ * Puts back groups, keeping what was edited after the change; an empty one is
+ * stored so the account learns of it.
+ */
+const restoreGroups = (before: Stored, left: Stored) => {
+  for (const [index, [key, value]] of before.entries()) {
+    const current = localStorage.getItem(key)
+    const merged = mergeBack(
+      parse(current),
+      parse(value),
+      parse(left[index]?.[1] ?? null)
+    )
+    localStorage.setItem(key, JSON.stringify(merged ?? {}))
+  }
   tellGroups()
 }
 
 /** @returns The way back */
 export const writeGroups = (groups: Imported): (() => void) => {
-  const before = takeStored(groups.map(([group]) => SETTINGS_KEYS[group]))
+  const keys = groups.map(([group]) => SETTINGS_KEYS[group])
+  const before = takeStored(keys)
   for (const [group, value] of groups) {
     localStorage.setItem(SETTINGS_KEYS[group], JSON.stringify(value))
   }
   tellGroups()
-  return () => restoreGroups(before)
+  // Read after telling: whoever reads a group may store it back in full.
+  const left = takeStored(keys)
+  return () => restoreGroups(before, left)
 }
 
 /** @returns The way back */
@@ -74,7 +89,10 @@ export const resetTitles = (): (() => void) => {
   removeStored(isTitle)
   return () => {
     for (const [key, value] of before) {
-      if (value !== null) localStorage.setItem(key, value)
+      // A language chosen again since the reset stays.
+      if (value !== null && localStorage.getItem(key) === null) {
+        localStorage.setItem(key, value)
+      }
     }
   }
 }

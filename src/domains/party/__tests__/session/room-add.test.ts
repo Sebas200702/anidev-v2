@@ -65,3 +65,18 @@ describe('roomAdd', () => {
     }
   )
 })
+
+describe('a take-back the room refuses', () => {
+  it('says so once', async () => {
+    const result = await roomAdd(items, false)
+    m.callParty.mockResolvedValue(refuse(400))
+    await result.undo?.()
+    await settle()
+    expect(toasts()).toEqual([
+      expect.objectContaining({
+        kind: 'error',
+        title: 'Could not undo that',
+      }),
+    ])
+  })
+})

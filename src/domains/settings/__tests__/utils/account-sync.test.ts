@@ -121,6 +121,36 @@ describe('syncAccountNow when the account call fails', () => {
     expect(store.get('anidev:settings-synced')).toBe('{"site":{"a":1}}')
   })
 
+  it('stays quiet and keeps the change while there is no profile', async () => {
+    store.set('anidev:settings', '{"a":1}')
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: false,
+      status: 404,
+      json: async () => ({ code: 'USER_NOT_FOUND' }),
+    })
+    vi.stubGlobal('fetch', fetchMock)
+    await run()
+    expect(m.toast).not.toHaveBeenCalled()
+    expect(store.get('anidev:settings-synced')).toBeUndefined()
+    fetchMock.mockResolvedValue({ ok: true })
+    await run()
+    expect(store.get('anidev:settings-synced')).toBe('{"site":{"a":1}}')
+  })
+
+  it('says so on any other 404', async () => {
+    store.set('anidev:settings', '{"a":1}')
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({
+        ok: false,
+        status: 404,
+        json: async () => ({}),
+      })
+    )
+    await run()
+    expect(lastToast(m).title).toBe('Saved on this device only')
+  })
+
   it('stays silent for a visitor and with sync off', async () => {
     const fetchMock = vi.fn().mockResolvedValue({ ok: false })
     vi.stubGlobal('fetch', fetchMock)

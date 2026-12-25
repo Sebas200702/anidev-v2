@@ -7,6 +7,7 @@ import { z } from 'zod'
 import { createApiResponseSchema } from '@shared/schemas/api-schema'
 import { queryBoolean } from '@shared/schemas/query-schema'
 import { countField, idField } from '@shared/schemas/text-fields'
+import { pastDateField } from '@user/schemas/past-date'
 
 export const userListStatusSchema = z.enum([
   'watching',
@@ -25,8 +26,8 @@ export const userListEntrySchema = z.object({
   score: z.number().min(1).max(10).nullable().optional(),
   episodesWatched: countField.nullable().optional(),
   // Sent when a removal is undone, so the entry keeps its place.
-  addedAt: z.iso.datetime().optional(),
-  updatedAt: z.iso.datetime().optional(),
+  addedAt: pastDateField.optional(),
+  updatedAt: pastDateField.optional(),
 })
 
 const userListApiEntrySchema = z.object({

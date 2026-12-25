@@ -6,70 +6,34 @@
  * Every change shows at once, is undone on screen when the server refuses it,
  * and can be undone by hand once it went through.
  */
+import { dismissToast } from '@components/toaster'
 import type {
-  PartyMemberRole,
   PartyPermission,
   PartyPermissionLevel,
   PartyPermissionOverrides,
 } from '@party/types'
+import {
+  editMember,
+  findMember,
+  putOverrides,
+  putRole,
+  type Role,
+} from './manage-put'
 import { sayDone } from './manage-toasts'
-import { send } from './manage-send'
 import { nameOf } from './selectors'
 import { partySessionStore } from './store'
 import type { PartyMember } from './types'
 
-type Role = Exclude<PartyMemberRole, 'host'>
-
-const findMember = (userId: string) =>
-  partySessionStore.getState().members.find((one) => one.userId === userId)
-
-const editMember = async (
+/** Gives back the role and the own permissions of before the role change. */
+const restoreRole = async (
   userId: string,
-  change: Partial<PartyMember>,
-  body: unknown,
-  retry: () => unknown
-): Promise<boolean> => {
-  const before = partySessionStore.getState().members
-  const swap = (member: PartyMember) =>
-    member.userId === userId ? { ...member, ...change } : member
-  const after = before.map(swap)
-  partySessionStore.setState({ members: after })
-  const isOk = await send(
-    'PATCH',
-    `/members/${encodeURIComponent(userId)}`,
-    body,
-    retry
-  )
-  // Someone else's news may have arrived meanwhile; only undo our own.
-  if (!isOk && partySessionStore.getState().members === after)
-    partySessionStore.setState({ members: before })
-  return isOk
-}
-
-const putRole = (userId: string, role: Role): Promise<boolean> =>
-  editMember(userId, { role, overrides: {} }, { role }, () =>
-    putRole(userId, role)
-  )
-
-const putOverrides = (
-  userId: string,
-  overrides: PartyPermissionOverrides
-): Promise<boolean> =>
-  editMember(userId, { overrides }, { overrides }, () =>
-    putOverrides(userId, overrides)
-  )
-
-/** Gives back the role and the own permissions of before. */
-const restore = async (
-  userId: string,
-  { role, overrides }: Pick<PartyMember, 'role' | 'overrides'>
+  { role, overrides }: Pick<PartyMember, 'role' | 'overrides'>,
+  given: Role
 ): Promise<void> => {
-  if (role === 'host') return
-  if (findMember(userId)?.role !== role) {
-    if (!(await putRole(userId, role))) return
-    if (Object.keys(overrides).length === 0) return
-  }
-  await putOverrides(userId, overrides)
+  // A role given since then stays.
+  if (role === 'host' || findMember(userId)?.role !== given) return
+  if (!(await putRole(userId, role))) return
+  if (Object.keys(overrides).length > 0) await putOverrides(userId, overrides)
 }
 
 /** Makes someone a DJ or a listener; their own changes go away. */
@@ -80,11 +44,34 @@ export const setMemberRole = async (
   const before = findMember(userId)
   if (!before || before.role === role) return
   if (!(await putRole(userId, role))) return
+  // A role change drops the own permissions: their Undo is over.
+  dismissToast(`party-levels-${userId}`)
   sayDone(
     `party-role-${userId}`,
     `${before.name} is ${role === 'dj' ? 'a DJ' : 'a listener'} now`,
-    () => restore(userId, before)
+    () => restoreRole(userId, before, role)
   )
+}
+
+/** Puts back what a change touched, where nothing newer replaced it. */
+const restoreOverrides = async (
+  userId: string,
+  before: Pick<PartyMember, 'role' | 'overrides'>,
+  after: PartyPermissionOverrides
+): Promise<void> => {
+  const member = findMember(userId)
+  if (!member || member.role !== before.role) return
+  const next: PartyPermissionOverrides = { ...member.overrides }
+  const names = Object.keys({ ...before.overrides, ...after })
+  let hasChange = false
+  for (const name of names as PartyPermission[]) {
+    const old = before.overrides[name]
+    if (old === after[name] || next[name] !== after[name]) continue
+    if (old === undefined) delete next[name]
+    else next[name] = old
+    hasChange = true
+  }
+  if (hasChange) await putOverrides(userId, next)
 }
 
 const changeOverrides = async (
@@ -96,7 +83,9 @@ const changeOverrides = async (
   if (!before) return
   if (!(await putOverrides(userId, overrides))) return
   const name = nameOf(partySessionStore.getState(), userId)
-  sayDone(`party-levels-${userId}`, title(name), () => restore(userId, before))
+  sayDone(`party-levels-${userId}`, title(name), () =>
+    restoreOverrides(userId, before, overrides)
+  )
 }
 
 /** Changes one permission of one person. */
@@ -131,7 +120,7 @@ export const setMemberChat = async (
   userId: string,
   canChat: boolean
 ): Promise<void> => {
-  await editMember(userId, { canChat }, { canChat }, () =>
+  await editMember(`chat:${userId}`, userId, { canChat }, { canChat }, () =>
     setMemberChat(userId, canChat)
   )
 }

@@ -17,6 +17,7 @@ import { QUEUE_LOW_WATER, QUEUE_PAGE_SIZE } from '@player/utils/queue-window'
 import type { MediaItem, QueueState } from '@player/types'
 import { dispatch } from './dispatch'
 import { playMusic } from './play-music'
+import { afterQueueAnswer } from './prepare-to-play'
 
 let waiting: MediaItem[] = []
 let unsubscribe: (() => void) | undefined
@@ -57,9 +58,7 @@ const topUp = (state: { queue: QueueState }): void => {
  * @remarks Songs already queued are skipped; one page is queued now and the
  * rest as the queue drains.
  */
-export const queueMusicFollowing = (
-  inputs: readonly MusicItemInput[]
-): void => {
+const queueNow = (inputs: readonly MusicItemInput[]): void => {
   unsubscribe?.()
   waiting = []
   const { items, order } = playerStore.getState().queue
@@ -76,6 +75,10 @@ export const queueMusicFollowing = (
   waiting = following.slice(QUEUE_PAGE_SIZE)
   if (waiting.length > 0) unsubscribe = playerStore.subscribe(topUp)
 }
+
+/** As {@link queueNow}, once a question about the queue got its yes. */
+export const queueMusicFollowing = (inputs: readonly MusicItemInput[]): void =>
+  afterQueueAnswer(() => queueNow(inputs))
 
 /**
  * Plays `inputs[startIndex]` and queues the songs after it.

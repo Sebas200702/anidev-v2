@@ -28,12 +28,13 @@ export {
 
 /** Hands the room over. */
 export const makeHost = (userId: string): Promise<boolean> =>
-  send('POST', '/host', { userId }, () => makeHost(userId))
+  send('host', 'POST', '/host', { userId }, () => makeHost(userId))
 
 /** Takes someone out for good. */
 export const removeMember = async (userId: string): Promise<boolean> => {
   const name = nameOf(partySessionStore.getState(), userId)
   const isOk = await send(
+    `member:${userId}`,
     'DELETE',
     `/members/${encodeURIComponent(userId)}`,
     undefined,
@@ -45,16 +46,17 @@ export const removeMember = async (userId: string): Promise<boolean> => {
 
 /** Ends the room for everybody. */
 export const closeRoom = (): Promise<boolean> =>
-  send('POST', '/close', undefined, closeRoom)
+  send('close', 'POST', '/close', undefined, closeRoom)
 
 const editRoom = async (
+  subject: 'rules' | 'chat-mode',
   change: Partial<Pick<PartySessionState, 'rolePermissions' | 'chatMode'>>,
   body: unknown,
   retry: () => unknown
 ): Promise<boolean> => {
   const { rolePermissions, chatMode } = partySessionStore.getState()
   partySessionStore.setState(change)
-  const isOk = await send('PATCH', '', body, retry)
+  const isOk = await send(subject, 'PATCH', '', body, retry)
   if (!isOk) partySessionStore.setState({ rolePermissions, chatMode })
   return isOk
 }
@@ -67,7 +69,8 @@ const putRoleLevels = (
     dj: { ...dj, ...change.dj },
     listener: { ...listener, ...change.listener },
   }
-  return editRoom({ rolePermissions }, { rolePermissions: change }, () =>
+  const body = { rolePermissions: change }
+  return editRoom('rules', { rolePermissions }, body, () =>
     putRoleLevels(change)
   )
 }
@@ -100,5 +103,7 @@ export const setRoleLevels = async (
 
 /** Decides who may write in the chat. */
 export const setChatMode = async (chatMode: PartyChatMode): Promise<void> => {
-  await editRoom({ chatMode }, { chatMode }, () => setChatMode(chatMode))
+  await editRoom('chat-mode', { chatMode }, { chatMode }, () =>
+    setChatMode(chatMode)
+  )
 }

@@ -217,3 +217,35 @@ describe('initDataPanel', () => {
     expect(localStorage.getItem('anidev:manga:language:2')).toBe('y')
   })
 })
+
+describe('Undo keeps what was edited after', () => {
+  const read = (group: keyof typeof SETTINGS_KEYS) =>
+    JSON.parse(localStorage.getItem(SETTINGS_KEYS[group]) ?? '{}')
+
+  it('after a reset of everything', async () => {
+    localStorage.setItem(SETTINGS_KEYS.site, '{"a":1,"b":{"c":2}}')
+    dispose = initDataPanel()
+    await click('[data-data-reset=all]')
+    localStorage.setItem(SETTINGS_KEYS.site, '{"b":{"d":3}}')
+    await pressToast(m)
+    expect(read('site')).toEqual({ a: 1, b: { c: 2, d: 3 } })
+  })
+
+  it('after an import', async () => {
+    localStorage.setItem(SETTINGS_KEYS.site, '{"a":0,"b":0}')
+    dispose = initDataPanel()
+    await pick(new File(['{"site":{"a":1,"b":1}}'], 'p.json'))
+    localStorage.setItem(SETTINGS_KEYS.site, '{"a":1,"b":7}')
+    await pressToast(m)
+    expect(read('site')).toEqual({ a: 0, b: 7 })
+  })
+
+  it('after a reset of the choices per title', async () => {
+    localStorage.setItem('anidev:manga:language:2', 'y')
+    dispose = initDataPanel()
+    await click('[data-data-reset=titles]')
+    localStorage.setItem('anidev:manga:language:2', 'z')
+    await pressToast(m)
+    expect(localStorage.getItem('anidev:manga:language:2')).toBe('z')
+  })
+})

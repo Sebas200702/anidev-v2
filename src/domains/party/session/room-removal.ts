@@ -16,6 +16,7 @@ import { takeOut } from './actions'
 import { act, request } from './request'
 import { can, nameOf } from './selectors'
 import { partySessionStore } from './store'
+import { sayUndoFailed } from './undo-failed'
 
 /** Most items one command may carry. */
 const BATCH = 100
@@ -37,23 +38,34 @@ const planUndo = (taken: readonly Taken[], moves: readonly Taken[]) => {
   const { code } = state
   return async () => {
     if (partySessionStore.getState().code !== code) return
-    for (let start = 0; start < taken.length; start += BATCH) {
-      const items = taken
-        .slice(start, start + BATCH)
-        .map(({ item }) => toPartyItem(toPlayerItem(item)))
-      const sent = await request(['add'], {
-        type: 'enqueue',
-        payload: { items },
-      })
-      if (sent !== 'done') return
-    }
-    for (const { item, index } of moves) {
-      await request(['order'], {
-        type: 'move',
-        payload: { uid: item.uid, toIndex: index },
-      })
-    }
+    if (!(await addBack(taken))) sayUndoFailed()
+    else if (!(await moveBack(moves))) sayUndoFailed('order')
   }
+}
+
+/** Sent only with the permission, so an Undo never turns into an ask. */
+const addBack = async (taken: readonly Taken[]): Promise<boolean> => {
+  for (let start = 0; start < taken.length; start += BATCH) {
+    const items = taken
+      .slice(start, start + BATCH)
+      .map(({ item }) => toPartyItem(toPlayerItem(item)))
+    if (!can(partySessionStore.getState(), 'add')) return false
+    const body = { type: 'enqueue' as const, payload: { items } }
+    const sent = await request(['add'], body, { isQuiet: true })
+    if (sent !== 'done') return false
+  }
+  return true
+}
+
+const moveBack = async (moves: readonly Taken[]): Promise<boolean> => {
+  for (const { item, index } of moves) {
+    if (!can(partySessionStore.getState(), 'order')) return false
+    const payload = { uid: item.uid, toIndex: index }
+    const body = { type: 'move' as const, payload }
+    const sent = await request(['order'], body, { isQuiet: true })
+    if (sent !== 'done') return false
+  }
+  return true
 }
 
 const sayRemoved = (title: string, undo?: () => unknown, detail?: string) =>

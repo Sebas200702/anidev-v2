@@ -4,6 +4,7 @@
  *
  * @module shared/components/toaster/hold
  */
+import { rememberOrigin } from './focus'
 import type { ToastStore } from './store'
 
 const bound = new WeakSet<HTMLElement>()
@@ -16,7 +17,10 @@ export const bindHold = (list: HTMLElement, store: ToastStore) => {
   }
   list.addEventListener('pointerenter', () => store.pause('hover'))
   list.addEventListener('pointerleave', () => store.resume('hover'))
-  list.addEventListener('focusin', () => store.pause('focus'))
+  list.addEventListener('focusin', (event) => {
+    rememberOrigin(list, event.relatedTarget as Node | null)
+    store.pause('focus')
+  })
   list.addEventListener('focusout', (event) => {
     if (list.contains(event.relatedTarget as Node | null)) return
     store.resume('focus')

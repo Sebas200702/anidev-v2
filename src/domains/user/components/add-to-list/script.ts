@@ -17,7 +17,7 @@ import {
   toListStatus,
 } from './helpers'
 import { hydrateAddToListRoots } from './hydrate'
-import { onListStatus } from './list-events'
+import { onListPending, onListStatus } from './list-events'
 
 const bindForm = (root: HTMLElement): (() => void) | undefined => {
   const form = root.querySelector<HTMLFormElement>('[data-list-form]')
@@ -63,6 +63,8 @@ const bindForm = (root: HTMLElement): (() => void) | undefined => {
     render(hasEntry)
   })
 
+  const stopWaiting = onListPending(malId, setPending)
+
   const run = async (change: () => Promise<unknown>) => {
     setPending(true)
     try {
@@ -99,6 +101,7 @@ const bindForm = (root: HTMLElement): (() => void) | undefined => {
   remove.addEventListener('click', onRemove)
   return () => {
     stopListening()
+    stopWaiting()
     form.removeEventListener('submit', onSubmit)
     select.removeEventListener('change', onChoose)
     remove.removeEventListener('click', onRemove)
