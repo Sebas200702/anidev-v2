@@ -32,6 +32,7 @@ export const CacheKeyPrefix = {
   /** Featured home carousel slides. Value: `'anime:carousel'`. */
   AnimeCarousel: 'anime:carousel',
 
+  AuthArtwork: 'auth:artwork', // sign-in page backgrounds
   /** Core anime detail record without heavy joins. Value: `'anime:details'`. */
   AnimeDetails: `anime:details:v${CACHE_VERSIONS.animeDetails}`,
 
