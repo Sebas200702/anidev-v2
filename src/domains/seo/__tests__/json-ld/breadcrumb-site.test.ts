@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   buildBreadcrumbJsonLd,
   buildEntityBreadcrumb,
+  buildSiteJsonLd,
   buildWebSiteJsonLd,
 } from '@seo/utils/json-ld'
 
@@ -90,6 +91,28 @@ describe('buildWebSiteJsonLd', () => {
         },
         'query-input': 'required name=search_term_string',
       },
+    })
+  })
+})
+
+describe('buildSiteJsonLd', () => {
+  const [site, organization] = buildSiteJsonLd('https://anidev.app')
+
+  it('adds the brand aliases to the WebSite node', () => {
+    expect(site).toEqual({
+      ...buildWebSiteJsonLd({ baseUrl: 'https://anidev.app', name: 'AniDev' }),
+      alternateName: ['AniDev App', 'anidev.app'],
+    })
+  })
+
+  it('declares the site Organization', () => {
+    expect(organization).toEqual({
+      '@type': 'Organization',
+      name: 'AniDev',
+      alternateName: ['AniDev App', 'anidev.app'],
+      url: 'https://anidev.app/',
+      logo: 'https://anidev.app/favicon.svg',
+      sameAs: ['https://github.com/Sebas200702/anidev-v2'],
     })
   })
 })
