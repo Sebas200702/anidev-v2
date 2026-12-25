@@ -19,6 +19,7 @@ import type {
   MediaEngine,
 } from '@player/types'
 import { createCueWatcher } from './captions'
+import { fetchSkipSegments } from './chapters'
 import { createEpisodePip } from './pip'
 import { createPreviewRefresh, watchDataSaver } from './previews'
 import { CAPABILITIES } from './capabilities'
@@ -62,7 +63,12 @@ export const createEpisodeEngine = (
     createTrack: deps.createTrack,
   }
   let recover: (() => Promise<void>) | undefined
-  ctx.failover = createEngineFailover(ctx, () => void recover?.(), report)
+  ctx.failover = createEngineFailover(
+    ctx,
+    () => void recover?.(),
+    report,
+    deps.fetchSegments ?? fetchSkipSegments
+  )
   ctx.sceneHook = createSceneHook(ctx, deps.sceneContribute)
   const cueWatcher = createCueWatcher(video, (cues) => patchSession({ cues }))
   ctx.watchCues = cueWatcher.watch

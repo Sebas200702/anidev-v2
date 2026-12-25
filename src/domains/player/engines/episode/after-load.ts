@@ -64,7 +64,14 @@ export const applyQuality = (
   return {}
 }
 
-/** Loads the skip segments and publishes them as chapters. */
+/**
+ * Loads the skip segments and publishes them as chapters.
+ *
+ * @remarks
+ * Runs after every source open (first load, failover, language, quality or
+ * room-version switch), since each source has its own duration. A stale
+ * answer never patches a newer source.
+ */
 export const loadChapters = async (
   ctx: EpisodeContext,
   duration: number,
@@ -76,14 +83,17 @@ export const loadChapters = async (
   ) => Promise<readonly SkipSegment[]>
 ): Promise<void> => {
   const payload = ctx.item?.payload
+  // Read before the await: both belong to the source being loaded.
+  const { signal } = ctx.controller
+  const source = ctx.playing
   // `NaN` until the media says how long it lasts.
   if (!payload || Number.isNaN(duration) || duration <= 0) return
   const segments = await fetchSegments(
     payload.malId,
     payload.number,
     duration,
-    ctx.controller.signal
+    signal
   )
-  if (ctx.controller.signal.aborted) return
+  if (signal.aborted || ctx.playing !== source) return
   patchSession({ chapters: buildChapterCues(segments, duration) })
 }
