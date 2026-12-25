@@ -17,13 +17,14 @@ vi.mock('@config/env', () => ({
   env: { NODE_ENV: 'test', LOG_LEVEL: 'silent' },
 }))
 
-const { select, selectDistinctOn, insert } = vi.hoisted(() => ({
+const { select, selectDistinctOn, insert, remove } = vi.hoisted(() => ({
   select: vi.fn(),
   selectDistinctOn: vi.fn(),
   insert: vi.fn(),
+  remove: vi.fn(),
 }))
 vi.mock('@db/client', () => ({
-  db: { select, selectDistinctOn, insert },
+  db: { select, selectDistinctOn, insert, delete: remove },
 }))
 
 const { continueRepository } = await import('@user/repositories/continue')
@@ -80,6 +81,46 @@ describe('continueRepository', () => {
     await expect(continueRepository.findManga('u1', 20)).rejects.toBeInstanceOf(
       InfraError
     )
+  })
+})
+
+describe('continueRepository removals', () => {
+  const at = new Date(0)
+
+  it('dismiss answers the date it replaced, or null', async () => {
+    const { chain, calls } = chainRecording(undefined)
+    insert.mockReturnValue(chain)
+    select.mockReturnValue(chainResolving([{ dismissedAt: at }]))
+    await expect(continueRepository.dismiss('u1', 'anime', 1)).resolves.toBe(at)
+    expect(calls.values?.[0]).toMatchObject({ kind: 'anime', mediaId: 1 })
+    select.mockReturnValue(chainResolving([]))
+    await expect(
+      continueRepository.dismiss('u1', 'anime', 1)
+    ).resolves.toBeNull()
+  })
+
+  it('restore without a date deletes the removal', async () => {
+    const { chain, calls } = chainRecording(undefined)
+    remove.mockReturnValue(chain)
+    await continueRepository.restore('u1', 'anime', 1, null)
+    expect(calls.where).toBeDefined()
+    expect(insert).not.toHaveBeenCalled()
+  })
+
+  it('restore with a date writes that date back', async () => {
+    const { chain, calls } = chainRecording(undefined)
+    insert.mockReturnValue(chain)
+    await continueRepository.restore('u1', 'manga', 2, at)
+    expect(calls.values?.[0]).toMatchObject({
+      userId: 'u1',
+      kind: 'manga',
+      mediaId: 2,
+      dismissedAt: at,
+    })
+    expect(calls.onConflictDoUpdate?.[0]).toMatchObject({
+      set: { dismissedAt: at },
+    })
+    expect(remove).not.toHaveBeenCalled()
   })
 })
 

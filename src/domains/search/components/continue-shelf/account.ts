@@ -41,9 +41,12 @@ const isDismissal = (value: unknown): value is ContinueDismissal => {
 
 let cachedAccount: (AccountContinue & { expiresAt: number }) | null = null
 
-/** Clears the in-memory account continue cache (tests / sign-out). */
+let generation = 0
+
+/** Clears the in-memory account continue cache (writes / tests / sign-out). */
 export const resetAccountCache = (): void => {
   cachedAccount = null
+  generation += 1
 }
 
 /** `GET /api/user/continue`; any failure is an empty list. */
@@ -54,6 +57,7 @@ export const fetchAccount = async (
   if (cachedAccount && Date.now() < cachedAccount.expiresAt) {
     return cachedAccount
   }
+  const asked = generation
   try {
     const response = await fetchImpl(CONTINUE_ENDPOINT, {
       credentials: 'same-origin',
@@ -65,12 +69,14 @@ export const fetchAccount = async (
     }
     if (!Array.isArray(body.data)) return empty
     const dismissed = body.meta?.dismissed
-    cachedAccount = {
+    const answer = {
       items: body.data.filter(isItem),
       dismissed: Array.isArray(dismissed) ? dismissed.filter(isDismissal) : [],
       expiresAt: Date.now() + ACCOUNT_CACHE_TTL_MS,
     }
-    return cachedAccount
+    // A write since the request went out makes this answer too old to keep.
+    if (asked === generation) cachedAccount = answer
+    return answer
   } catch {
     return empty
   }

@@ -3,6 +3,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { installEnumerableStorage } from '@settings/__tests__/support/enumerable-storage'
 
 vi.mock('@config/env')
+vi.mock('@components/confirm', () => ({
+  confirmAction: () => Promise.resolve('confirm'),
+}))
+vi.mock('@components/toaster', () => ({ toast: vi.fn() }))
 const shell = vi.hoisted(() => ({ value: null as unknown }))
 vi.mock('@utils/client-session', () => ({
   loadClientShell: () => Promise.resolve(shell.value),
@@ -47,6 +51,8 @@ const json = (body: unknown, status = 200) =>
 const server = (account: unknown[] = []) =>
   vi.fn((url: string) => {
     if (url === '/api/user/continue') return json({ data: account })
+    // The removal of a title (and its undo) is accepted.
+    if (url.startsWith('/api/user/continue?')) return json({ data: {} })
     if (/\/episodes\?/.test(url)) return json({ data: [] })
     const [, kind, id] = /\/api\/(anime|manga)\/(\d+)$/.exec(url) ?? []
     return kind
@@ -647,11 +653,14 @@ describe('removing a title', () => {
         .find((card) => card.textContent?.includes(title))
         ?.querySelector<HTMLButtonElement>('[data-continue-dismiss]')
     ).click()
+  const emptied = () =>
+    vi.waitFor(() => expect(root().textContent).not.toContain('anime 1'))
 
   it('keeps a guest removal until there is newer progress', async () => {
     writeLocal()
     await hydrateContinue(server())
     remove('anime 1')
+    await emptied()
     expect(titles('all')).toEqual(['manga 7'])
 
     document.body.innerHTML = SECTION_HTML
@@ -672,10 +681,12 @@ describe('removing a title', () => {
     const fetchImpl = server([anime(1, { title: 'Only' })])
     await hydrateContinue(fetchImpl)
     remove('Only')
-    expect(root().hidden).toBe(true)
-    expect(fetchImpl).toHaveBeenCalledWith(
-      '/api/user/continue?kind=anime&id=1',
-      expect.objectContaining({ method: 'DELETE' })
+    await vi.waitFor(() => expect(root().hidden).toBe(true))
+    await vi.waitFor(() =>
+      expect(fetchImpl).toHaveBeenCalledWith(
+        '/api/user/continue?kind=anime&id=1',
+        expect.objectContaining({ method: 'DELETE' })
+      )
     )
   })
 

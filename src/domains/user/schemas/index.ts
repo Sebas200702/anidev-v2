@@ -95,9 +95,11 @@ export {
 } from './user-queue-schema'
 export {
   getContinueRequestSchema,
+  putContinueRequestSchema,
   continueResponseSchema,
   deleteContinueRequestSchema,
   continueDismissResponseSchema,
+  continueRestoreResponseSchema,
 } from './continue-schema'
 export type { ContinueItem } from './continue-schema'
 export { putMangaProgressRequestSchema } from './manga-progress-schema'

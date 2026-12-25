@@ -14,17 +14,30 @@ export const getContinueRequestSchema = z.object({
   body: z.unknown().optional(),
 })
 
+const titleQuery = z.object({
+  kind: z.enum(['anime', 'manga']),
+  id: z.coerce.number().int().positive().max(2_147_483_647),
+})
+
 export const deleteContinueRequestSchema = z.object({
   params: noInput,
-  query: z.object({
-    kind: z.enum(['anime', 'manga']),
-    id: z.coerce.number().int().positive().max(2_147_483_647),
-  }),
+  query: titleQuery,
+  body: z.unknown().optional(),
+})
+
+/** Undo of a removal; `at` is the removal date there was before it. */
+export const putContinueRequestSchema = z.object({
+  params: noInput,
+  query: titleQuery.extend({ at: z.iso.datetime().optional() }),
   body: z.unknown().optional(),
 })
 
 export const continueDismissResponseSchema = createApiResponseSchema(
-  z.object({ removed: z.literal(true) })
+  z.object({ removed: z.literal(true), previousAt: z.string().nullable() })
+)
+
+export const continueRestoreResponseSchema = createApiResponseSchema(
+  z.object({ restored: z.literal(true) })
 )
 
 const animeItemSchema = z.object({

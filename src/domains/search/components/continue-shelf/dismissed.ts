@@ -8,8 +8,7 @@
  * removal shows again.
  */
 import { currentUserId, scopedStorageKey } from '@player/utils/storage-scope'
-import type { ContinueFetch } from './account'
-import { CONTINUE_ENDPOINT, DISMISSED_STORAGE_KEY } from './constants'
+import { DISMISSED_STORAGE_KEY } from './constants'
 import type { ContinueDismissal } from './types'
 
 /** Removal time (epoch ms) per title key. */
@@ -55,23 +54,19 @@ export const isDismissed = (
   updatedAt: number
 ): boolean => updatedAt <= (dismissed.get(titleKey(kind, id)) ?? -1)
 
-/** Removes a title on this device and, when asked, in the account. */
-export const dismissTitle = async (
-  kind: 'anime' | 'manga',
-  id: number,
-  { sync, fetchImpl }: { sync: boolean; fetchImpl: ContinueFetch }
-): Promise<void> => {
+/** When this device removed the title, if it did. */
+export const readRemoval = (key: string): number | undefined =>
+  readStored()[key]
+
+/** Writes this device's removal of a title; `undefined` forgets it. */
+export const writeRemoval = (key: string, at: number | undefined): void => {
   try {
+    const { [key]: _old, ...rest } = readStored()
     localStorage.setItem(
       storageKey(),
-      JSON.stringify({ ...readStored(), [titleKey(kind, id)]: Date.now() })
+      JSON.stringify(at === undefined ? rest : { ...rest, [key]: at })
     )
   } catch {
     // Without storage the removal lasts as long as the page.
   }
-  if (!sync) return
-  await fetchImpl(`${CONTINUE_ENDPOINT}?kind=${kind}&id=${id}`, {
-    method: 'DELETE',
-    credentials: 'same-origin',
-  }).catch(() => {})
 }

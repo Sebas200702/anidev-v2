@@ -3,6 +3,7 @@
  *
  * @module domains/search/components/continue-shelf/types
  */
+import type { ContinueFetch } from './account'
 
 /** What the `site.home.continue` setting offers. */
 export type ContinueMode = 'together' | 'separately' | 'anime' | 'manga' | 'off'
@@ -99,4 +100,22 @@ export interface LocalMangaEntry {
 export interface ContinueRail {
   id: 'all' | 'anime' | 'manga'
   kinds: readonly ('anime' | 'manga')[]
+}
+
+/** The title of a card, as it is on screen. */
+export interface RemovalTarget {
+  kind: 'anime' | 'manga'
+  id: number
+  title: string
+  image?: string
+  /** Progress date of the entry. */
+  updatedAt: string
+}
+
+export interface RemovalContext {
+  /** Whether the account is told too. */
+  sync: boolean
+  fetchImpl: ContinueFetch
+  /** Draws the section now on the page again. */
+  rehydrate: () => Promise<unknown>
 }

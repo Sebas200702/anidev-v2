@@ -30,7 +30,7 @@ Design source: canvas https://claude.ai/artifact/EYt8wwKwDRn8kdE5SkGooY. User's 
 ## Tasks
 
 - [x] T1 Toaster + confirmation foundation, mounted in the shell, with showcase entries and tests. S1, S2, S3. Delegated. Commit `feat(feedback): add the shared toaster and confirmation`; RED 7 files, GREEN 1245 tests.
-- [ ] T2 Continue shelf end to end: confirm, toast, undo endpoint, failure rollback. S4, S5, T23, C9. Delegated.
+- [x] T2 Continue shelf end to end: confirm, toast, undo endpoint, failure rollback. S4, S5, T23, C9. Delegated. Commit `feat(continue): confirm a removal and offer undo`; RED 29 failed, GREEN 1897. Pending in T6: `continue.integration.test.ts` against a migrated Postgres.
 - [ ] T3 Own queue, player and manga reader. S4, S5, S8, S10. Delegated.
 - [ ] T4 Settings, account, my list, theme, search, share, downloads. S4, S5, S8, S10. Delegated.
 - [ ] T5 AniParty. S4, S5, S8, S10. Delegated, after T3 (shares the queue add path and `closePlayer`).
