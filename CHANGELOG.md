@@ -3,6 +3,18 @@
 Updated automatically on every release by `.github/workflows/deploy.yml`
 (`chore(release): vX.Y.Z` commit on `master`). Do not edit by hand.
 
+## [0.76.1](https://github.com/Sebas200702/anidev-v2/compare/v0.76.0...v0.76.1) (2026-12-25)
+
+### Bug Fixes
+
+- **party:** converge a late joiner whose seeks cost buffering ([a0e4fd6](https://github.com/Sebas200702/anidev-v2/commit/a0e4fd60f59f5167a8277842b910f570d8b50e5a))
+- **party:** report an ended episode only when the room is at its end ([dc5e338](https://github.com/Sebas200702/anidev-v2/commit/dc5e338288d1c86f5935046b23b6a8caed4fb446))
+- **player:** reload skip chapters after every source open ([0b31449](https://github.com/Sebas200702/anidev-v2/commit/0b31449a0458ae61739fc0b76f3a19d0e76b5437))
+
+### Tests
+
+- **e2e:** cover a late joiner with slow media in a party room ([1651569](https://github.com/Sebas200702/anidev-v2/commit/1651569b141f76c271e43f0f8c3366248654f54a))
+
 ## [0.76.0](https://github.com/Sebas200702/anidev-v2/compare/v0.75.1...v0.76.0) (2026-12-25)
 
 ### Features
