@@ -3,7 +3,6 @@
  *
  * @module domains/party/__tests__/session/room-toasts.test
  */
-import { toastStore } from '@components/toaster/instance'
 import { feedAsk } from '@party/session/asks'
 import { feedEvent } from '@party/session/feed'
 import { startParty } from '@party/session/start'
@@ -49,7 +48,6 @@ const command = (actorId: string, revision: number) =>
 beforeEach(() => {
   vi.clearAllMocks()
   m.callParty.mockResolvedValue(reply())
-  for (const { id } of toastStore.items()) toastStore.dismiss(id)
   open()
 })
 
@@ -74,12 +72,9 @@ describe('what others do', () => {
     expect(toasts()).toEqual([])
   })
 
-  it('never pushes out a toast with Undo or an error', () => {
-    toastStore.show({ kind: 'error', title: 'one' })
-    toastStore.show({ kind: 'info', title: 'two' })
-    toastStore.show({ kind: 'info', title: 'three' })
+  it('gives way to a toast with Undo or an error', () => {
     command('noa', 6)
-    expect(toasts()).toEqual([])
+    expect(lastToast()).toMatchObject({ isOptional: true })
   })
 })
 

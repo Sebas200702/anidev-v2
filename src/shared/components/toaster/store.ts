@@ -34,9 +34,17 @@ export const createToastStore = () => {
     notify()
   }
 
+  /** Whether one more would take away an action or an error. */
+  const wouldPushOut = (): boolean => {
+    if (entries.length < MAX_TOASTS) return false
+    const [oldest] = entries
+    return Boolean(oldest?.action) || oldest?.kind === 'error'
+  }
+
   const show = (input: ToastInput): string => {
     sequence += 1
     const id = input.id ?? `toast-${sequence}`
+    if (input.isOptional && !find(id) && wouldPushOut()) return id
     const duration = getDuration(input)
     const entry: ToastEntry = { ...input, id, duration, revision: sequence }
     const next = find(id)

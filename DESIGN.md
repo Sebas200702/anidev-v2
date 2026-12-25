@@ -181,6 +181,14 @@ lenguaje debe permanecer accesible, evitando siluetas excesivamente rígidas.
 - **Shadow Strategy:** profundidad tonal; sombra solo para estados.
 - **Internal Padding:** compacto por defecto y ampliado en breakpoints grandes.
 
+### Feedback
+
+- **Toast:** ticket con arte o icono, título, detalle y talón punteado con
+  `Undo` o `Retry`; abajo a la derecha, y a todo el ancho sobre las barras en
+  móvil (`@components/toaster`).
+- **Confirmation:** popover junto a su disparador, hoja inferior en móvil,
+  centrada sin disparador; tonos `danger` y brand (`@components/confirm`).
+
 ## Landing editorial (misma paleta dark + brand)
 
 La landing copia el lenguaje de las refs sin importar sus colores: fondo

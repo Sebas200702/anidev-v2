@@ -35,7 +35,7 @@ export function QueueRowActions({
         type="button"
         aria-label={`Remove ${title} from queue`}
         className={ICON_BUTTON}
-        onClick={() => editing.onRemove?.(uid)}
+        onClick={(event) => editing.onRemove?.(uid, event.currentTarget)}
       >
         <IconX aria-hidden="true" className="size-4" />
       </button>

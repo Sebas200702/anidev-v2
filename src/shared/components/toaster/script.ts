@@ -23,7 +23,32 @@ const getParts = () => {
   return parts
 }
 
+let isDrawing = false
+let isStale = false
+
+/**
+ * Removing a focused card fires `focusout` right there, which changes the
+ * queue in the middle of a draw: that change is drawn afterwards.
+ */
 const sync = (shouldRaise = false) => {
+  if (isDrawing) {
+    isStale = true
+    return
+  }
+  isDrawing = true
+  try {
+    draw(shouldRaise)
+    while (isStale) {
+      isStale = false
+      draw(false)
+    }
+  } finally {
+    isDrawing = false
+    isStale = false
+  }
+}
+
+const draw = (shouldRaise: boolean) => {
   const current = getParts()
   if (!current) return
   const { root, host, list } = current

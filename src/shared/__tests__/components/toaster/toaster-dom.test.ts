@@ -198,3 +198,59 @@ describe('top layer', () => {
     expect(find('[data-toaster]')?.contains(list())).toBe(true)
   })
 })
+
+describe('removing the card that has the focus', () => {
+  /**
+   * Chromium fires `focusout` from inside `remove()` and throws when a handler
+   * has already taken the node out. happy-dom does neither.
+   */
+  const removeLikeChromium = (card: HTMLElement) => {
+    const remove = card.remove.bind(card)
+    let isRemoving = false
+    card.remove = () => {
+      if (!isRemoving) {
+        isRemoving = true
+        fire(card, 'focusout')
+        if (!card.isConnected) throw new DOMException('no longer a child')
+      }
+      remove()
+    }
+  }
+
+  it('still runs its action while other toasts stay', () => {
+    const run = vi.fn()
+    show({ kind: 'info', title: 'other' })
+    show({ kind: 'removed', title: 'mine', action: { label: 'Undo', run } })
+    const card = rows()[1] as HTMLElement
+    const undo = card.querySelector('button[data-toast-action]') as HTMLElement
+    removeLikeChromium(card)
+    fire(undo, 'focusin')
+    undo.click()
+    expect(run).toHaveBeenCalledOnce()
+    expect(rows().map((row) => row.textContent)).toEqual([
+      expect.stringContaining('other'),
+    ])
+  })
+})
+
+describe('in fullscreen', () => {
+  afterEach(() => {
+    Reflect.deleteProperty(document, 'fullscreenElement')
+  })
+
+  it('sits above the control bar, not on its buttons', () => {
+    const player = document.createElement('div')
+    player.innerHTML = '<div data-fullscreen-bar></div>'
+    document.body.append(player)
+    const bar = player.firstElementChild as HTMLElement
+    const top = window.innerHeight - 120
+    bar.getBoundingClientRect = () =>
+      new DOMRect(0, top, window.innerWidth, 120)
+    Object.defineProperty(document, 'fullscreenElement', {
+      configurable: true,
+      get: () => player,
+    })
+    show({ kind: 'info', title: 'a' })
+    expect(list().style.bottom).toBe('128px')
+  })
+})

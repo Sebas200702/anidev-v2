@@ -164,3 +164,43 @@ describe('action', () => {
     vi.unstubAllGlobals()
   })
 })
+
+describe('optional toasts', () => {
+  const action = { label: 'Undo', run: vi.fn() }
+  const fill = (first: 'action' | 'error' | 'plain') => {
+    const store = createToastStore()
+    store.show({
+      kind: first === 'error' ? 'error' : 'info',
+      title: 'one',
+      action: first === 'action' ? action : undefined,
+    })
+    store.show({ kind: 'info', title: 'two' })
+    store.show({ kind: 'info', title: 'three' })
+    return store
+  }
+  const news = { kind: 'info', title: 'news', isOptional: true } as const
+
+  it.each(['action', 'error'] as const)(
+    'is left out when it would push out an %s',
+    (first) => {
+      const store = fill(first)
+      store.show(news)
+      expect(titles(store)).toEqual(['one', 'two', 'three'])
+    }
+  )
+
+  it('pushes out a plain toast', () => {
+    const store = fill('plain')
+    store.show(news)
+    expect(titles(store)).toEqual(['two', 'three', 'news'])
+  })
+
+  it('updates itself in place when it is already shown', () => {
+    const store = createToastStore()
+    store.show({ kind: 'error', title: 'one' })
+    store.show({ ...news, id: 'a' })
+    store.show({ kind: 'info', title: 'two' })
+    store.show({ ...news, id: 'a', title: 'newer' })
+    expect(titles(store)).toEqual(['one', 'newer', 'two'])
+  })
+})

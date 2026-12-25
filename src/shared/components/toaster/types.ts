@@ -30,6 +30,8 @@ export interface ToastInput {
   action?: ToastAction
   /** Milliseconds; overrides the duration of the kind. */
   duration?: number
+  /** Passing news: left out when it would push out an action or an error. */
+  isOptional?: boolean
 }
 
 /** A toast on screen. */

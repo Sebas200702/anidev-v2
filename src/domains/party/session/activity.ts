@@ -4,22 +4,11 @@
  * @module domains/party/session/activity
  */
 import { toast } from '@components/toaster'
-import { toastStore } from '@components/toaster/instance'
-import { MAX_TOASTS } from '@components/toaster/constants'
 import type { RoomEvent } from './event-types'
 import { selectMe } from './selectors'
 import type { PartySessionState } from './types'
 
 const ID = 'party-activity'
-
-/** Whether showing it would push out an Undo or an error. */
-const isInTheWay = (): boolean => {
-  const shown = toastStore.items()
-  if (shown.length < MAX_TOASTS || shown.some(({ id }) => id === ID))
-    return false
-  const [oldest] = shown
-  return Boolean(oldest?.action) || oldest?.kind === 'error'
-}
 
 /** Only the host does these, so as host they are one's own. */
 export const isOwnDoing = (
@@ -37,6 +26,11 @@ export const isOwnDoing = (
 }
 
 export const showActivity = (title: string, image?: string | null): void => {
-  if (isInTheWay()) return
-  toast({ id: ID, kind: 'info', title, image: image ?? undefined })
+  toast({
+    id: ID,
+    kind: 'info',
+    title,
+    image: image ?? undefined,
+    isOptional: true,
+  })
 }

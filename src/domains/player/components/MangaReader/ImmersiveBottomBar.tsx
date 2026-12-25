@@ -71,7 +71,11 @@ export function ImmersiveBottomBar(props: Readonly<ImmersiveBottomBarProps>) {
     </button>
   )
   return (
-    <div data-manga-immersive-bottom className={BOTTOM_SCRIM}>
+    <div
+      data-manga-immersive-bottom
+      data-fullscreen-bar
+      className={BOTTOM_SCRIM}
+    >
       {props.tray}
       <ImmersiveSlider
         position={props.position}

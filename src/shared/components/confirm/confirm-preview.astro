@@ -14,6 +14,7 @@ interface Props {
   confirmLabel: string
   cancelLabel?: string
   tone?: ConfirmTone
+  /** Middle actions, separated by `|`. */
   alternativeLabel?: string
   layout?: 'anchored' | 'sheet' | 'center'
 }
@@ -27,6 +28,7 @@ const {
   alternativeLabel,
   layout = 'anchored',
 } = Astro.props as Props
+const others = (alternativeLabel ?? '').split('|').filter(Boolean)
 ---
 
 <div class="flex w-full flex-col items-end gap-4">
@@ -47,7 +49,8 @@ const {
     class="group relative w-80 max-w-full data-[layout=sheet]:w-full"
     data-layout={layout}
     data-side="below"
-    data-alternative={alternativeLabel ? '' : undefined}
+    data-alternative={others.length === 1 ? '' : undefined}
+    data-many={others.length > 1 ? '' : undefined}
   >
     <span aria-hidden="true" class:list={[css.CARET, 'right-8']}></span>
     <div class={css.PANEL}>
@@ -57,7 +60,9 @@ const {
       </div>
       <div class={css.ACTIONS} aria-hidden="true">
         <span class:list={[css.CANCEL, 'cursor-default']}>{cancelLabel}</span>
-        {alternativeLabel && <span class={css.ALTERNATIVE}>{alternativeLabel}</span>}
+        <div class={css.ALTERNATIVES}>
+          {others.map((label) => <span class={css.ALTERNATIVE}>{label}</span>)}
+        </div>
         <span class={css.ACCEPT[tone]}>{confirmLabel}</span>
       </div>
     </div>
@@ -79,7 +84,10 @@ const {
       confirmLabel: confirm,
       cancelLabel: cancel,
       tone: tone as ConfirmTone,
-      alternatives: alternative ? [{ id: 'alternative', label: alternative }] : undefined,
+      alternatives: alternative
+        ?.split('|')
+        .filter(Boolean)
+        .map((label) => ({ id: label, label })),
     })
     toast({ id: 'confirm-try', kind: 'info', title: `Answer: ${answer ?? 'cancelled'}` })
   })

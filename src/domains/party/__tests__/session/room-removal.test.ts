@@ -111,6 +111,14 @@ describe('one row', () => {
     expect(toasts()).toEqual([])
   })
 
+  it('points the question at the pressed cross', async () => {
+    const anchor = {} as HTMLElement
+    await removeRoomItem('c', anchor)
+    expect(confirmAction).toHaveBeenCalledWith(
+      expect.objectContaining({ anchor })
+    )
+  })
+
   it('leaves out Undo when the place cannot be restored', async () => {
     open('listener')
     partySessionStore.setState({ order: ['a', 'b', 'd', 'c'] })

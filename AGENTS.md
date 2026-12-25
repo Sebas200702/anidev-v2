@@ -402,6 +402,35 @@ flujo completo está en la skill `frontend`; aquí están las reglas vinculantes
   diseño, layout, tipografía y motion. Design tokens en `global.css` son la
   única fuente de color/tipografía.
 
+### Feedback: toaster y confirmación
+
+Hay un solo toaster y una sola confirmación, en `src/shared/components/`,
+TypeScript plano (sirven en scripts `.astro` y en islands), montados por
+`base-layout.astro` y dibujados en la top layer (sobre el player en fullscreen).
+
+- **Notificar:** `toast()`, `dismissToast()` y `toastAfterReload()` desde
+  `@components/toaster`. Kinds: `success`, `removed`, `added`, `info`, `error`,
+  `working`. 4 s, 8 s con acción; `error` y `working` se quedan; máximo 3; el
+  mismo `id` reemplaza en su sitio. `isOptional` es para noticias de paso: no
+  se muestra si desplazaría un `Undo` o un error.
+- **Preguntar:** `await confirmAction({ anchor, title, body, confirmLabel })`
+  desde `@components/confirm`; devuelve `'confirm'`, el id de una alternativa o
+  `null`. Pasa siempre el botón pulsado como `anchor`. Tonos `danger`
+  (por defecto) y `default`.
+- **Regla:** pequeño y reversible, solo toast con `Undo`; reversible pero
+  costoso, confirmación y `Undo`; irreversible o que afecta a otros,
+  confirmación sin `Undo`.
+- **Undo real:** restaura exactamente lo quitado (orden, posición, puntajes,
+  favoritos) y avisa su propio fallo. El éxito se dice cuando el servidor
+  aceptó (revisa `response.ok`); un cambio optimista se revierte con un toast de
+  error.
+- **Se queda inline:** errores de campo, `FormAlert`, errores del input de chat
+  y de un picker dentro de un diálogo abierto, loading, buffering, estados
+  vacíos, stage cards, tarjetas de reanudar y siguiente episodio, avisos de
+  crash y de enhancement, `DirectionToast`.
+- No crees avisos, píldoras, diálogos de confirmación ni botones de doble
+  pulsación propios.
+
 ### Living documentation — component showcase (`/showcase`)
 
 Cada componente presentacional es **visible y manipulable**, no solo documentado

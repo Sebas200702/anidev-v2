@@ -110,7 +110,7 @@ export function PersonPanel({
         <button
           type="button"
           onClick={(event) => void handOverRoom(userId, event.currentTarget)}
-          className="button-secondary min-h-11 w-full shrink-0 max-md:px-2"
+          className="button-secondary min-h-11 min-w-0 flex-1 max-md:px-2 md:flex-none"
         >
           <IconCrown aria-hidden="true" className="size-4" />
           Make host
@@ -118,7 +118,7 @@ export function PersonPanel({
         <button
           type="button"
           onClick={(event) => void takeOutMember(userId, event.currentTarget)}
-          className="button-ghost border-danger! text-danger-soft! hover:text-on-surface! min-h-11 w-full shrink-0 max-md:px-2"
+          className="button-ghost border-danger! text-danger-soft! hover:text-on-surface! min-h-11 min-w-0 flex-1 max-md:px-2 md:flex-none"
         >
           <IconUserX aria-hidden="true" className="size-4" />
           Remove from room

@@ -39,7 +39,7 @@ export interface QueueRowData {
 /** Editing hooks a row receives when it belongs to the upcoming group. */
 export interface QueueRowEditing {
   /** Absent when this person may not take it out. */
-  onRemove?: (uid: string) => void
+  onRemove?: (uid: string, anchor?: HTMLElement) => void
   /** Absent when the row is already the next one. */
   onPlayNext?: (uid: string) => void
   onKeyMove?: (uid: string, key: 'ArrowUp' | 'ArrowDown') => void

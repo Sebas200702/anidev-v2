@@ -65,12 +65,16 @@ const sayRemoved = (title: string, undo?: () => unknown, detail?: string) =>
   })
 
 /** The cross of a row: one's own goes at once. */
-export const removeRoomItem = async (uid: string): Promise<void> => {
+export const removeRoomItem = async (
+  uid: string,
+  anchor?: HTMLElement
+): Promise<void> => {
   const state = partySessionStore.getState()
   const item = state.items[uid]
   if (!item) return
   if (item.addedBy !== state.userId) {
     const answer = await confirmAction({
+      anchor,
       title: `Take out ${item.title}?`,
       body: `${nameOf(state, item.addedBy ?? '')} added it.`,
       confirmLabel: 'Take out',

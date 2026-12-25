@@ -38,8 +38,9 @@ describe('RoomQueue editing', () => {
     )
     act(() => clear?.click())
     expect(clearRoomQueue).toHaveBeenCalledWith(clear)
-    act(() => button(host, 'Remove Title c from queue')?.click())
-    expect(removeRoomItem).toHaveBeenCalledWith('c')
+    const cross = button(host, 'Remove Title c from queue')
+    act(() => cross?.click())
+    expect(removeRoomItem).toHaveBeenCalledWith('c', cross)
     const grip = button(host, 'Reorder Title c')
     act(() => {
       grip?.dispatchEvent(

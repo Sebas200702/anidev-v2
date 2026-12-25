@@ -1,7 +1,7 @@
 /**
  * Keeps the toaster on top and usable: in the top layer, inside the open modal
  * or the fullscreen element (the browser makes the rest of the page inert) and
- * clear of the mini player and the confirmation.
+ * clear of the player's controls and the confirmation.
  *
  * @module shared/components/toaster/layer
  */
@@ -45,12 +45,17 @@ const show = (list: HTMLElement) => {
   list.showPopover?.()
 }
 
-/** What the toasts must not cover: the open confirmation, else the mini. */
+/** The control bar of a fullscreen player, else the mini player. */
+const playerBar = () =>
+  document.fullscreenElement?.querySelector('[data-fullscreen-bar]') ??
+  document.querySelector('[data-mini-player]')
+
+/** What the toasts must not cover: the open confirmation, else the player. */
 const obstacle = (host: HTMLElement) => {
   const confirm = host.closest('[data-confirm-dialog]')
   if (confirm) return confirm.getBoundingClientRect()
   if (window.matchMedia(PHONE).matches) return
-  return document.querySelector('[data-mini-player]')?.getBoundingClientRect()
+  return playerBar()?.getBoundingClientRect()
 }
 
 export const placeToaster = ({ host, list }: ToasterParts) => {
