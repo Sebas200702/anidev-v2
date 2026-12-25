@@ -12,6 +12,7 @@ import {
   animeStaffFixture,
   animeTimelineFixture,
 } from '@anime/fixtures'
+import type { AuthArtworkSlide } from '@auth/mappers/auth-artwork'
 import {
   mangaCardFixture,
   mangaDetailsFixture,
@@ -24,6 +25,18 @@ import { mangaHeroFixture } from '@manga/showcase/fixtures'
 import { searchAllGroupsFixture } from '@search/fixtures'
 import type { CacheVersionName } from '@lib/cache/versions'
 
+/** Every optional field set, so the guard sees the whole shape. */
+const authArtworkSlide: Required<AuthArtworkSlide> = {
+  title: 'Shingeki no Kyojin',
+  titleEnglish: 'Attack on Titan',
+  titleJapanese: '進撃の巨人',
+  href: '/anime/16498/shingeki-no-kyojin',
+  bannerUrl: '/media/anime/16498/banner/large/1',
+  posterUrl: '/media/anime/16498/poster/small?w=152',
+  score: '8.55',
+  season: 'Spring 2013',
+}
+
 /** Payload per versioned cache that has a committed fixture. */
 export const GUARDED_PAYLOADS: Partial<Record<CacheVersionName, unknown>> = {
   animeFull: animeFullFixture,
@@ -32,6 +45,7 @@ export const GUARDED_PAYLOADS: Partial<Record<CacheVersionName, unknown>> = {
   animeList: animeCardFixture,
   animeDetails: animeDetailsFixture,
   animeTimeline: animeTimelineFixture,
+  authArtwork: [authArtworkSlide],
   animeFeature: animeFeatureFixture,
   musicList: musicCardFixture,
   musicDetails: musicDetailsFixture,
