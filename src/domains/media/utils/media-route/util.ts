@@ -6,6 +6,7 @@
  */
 import {
   DEGRADED_CACHE_CONTROL,
+  FALLBACK_CACHE_CONTROL,
   OPTIMIZED_IMAGE_CACHE_CONTROL,
   PLACEHOLDER_CACHE_CONTROL,
 } from '@media/constants'
@@ -70,11 +71,14 @@ export const serveStreamedMedia = async (
 export const cacheControlFor = ({
   isDegraded,
   isPlaceholder,
+  isFallback,
 }: {
   isDegraded?: boolean
   isPlaceholder?: boolean
+  isFallback?: boolean
 }): string => {
   if (isDegraded) return DEGRADED_CACHE_CONTROL
   if (isPlaceholder) return PLACEHOLDER_CACHE_CONTROL
+  if (isFallback) return FALLBACK_CACHE_CONTROL
   return OPTIMIZED_IMAGE_CACHE_CONTROL
 }

@@ -81,6 +81,7 @@ export const MEDIA_SIZES: ReadonlySet<MediaSize> = new Set([
  */
 export const MEDIA_LANGUAGE_PREFERENCE = ['eng', 'jpn'] as const
 
+export * from './fallbacks'
 export * from './image-picks'
 
 /**

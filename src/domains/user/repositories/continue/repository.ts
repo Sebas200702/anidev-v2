@@ -14,8 +14,15 @@
  * Both apply the parental `safe` floor unless `includeAdult` is set (the same
  * predicates the catalog lists use). The floor only hides: progress rows are
  * never deleted, so lifting the filter lists those titles again.
+ * A title the user removed stays off until it has newer progress.
  */
 import { findAnime } from './anime'
+import { dismiss, findDismissed } from './dismissal'
 import { findManga } from './manga'
 
-export const continueRepository = { findAnime, findManga }
+export const continueRepository = {
+  findAnime,
+  findManga,
+  dismiss,
+  findDismissed,
+}

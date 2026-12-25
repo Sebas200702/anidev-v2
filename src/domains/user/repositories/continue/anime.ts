@@ -13,6 +13,7 @@ import { alias } from 'drizzle-orm/pg-core'
 import { wrapDb } from '@shared/errors/db-errors'
 import type { ContinueAnimeRow } from '@user/types/continue-repository-types'
 import { FINISHED_PERCENT } from './constants'
+import { notDismissed } from './dismissal'
 
 export async function findAnime(
   userId: string,
@@ -58,7 +59,8 @@ export async function findAnime(
       .where(
         and(
           includeAdult ? undefined : safeAnimeFloor(anime.malId, anime.rating),
-          or(sql`NOT ${finished}`, isNotNull(next.id))
+          or(sql`NOT ${finished}`, isNotNull(next.id)),
+          notDismissed(userId, 'anime', latest.animeId, latest.updatedAt)
         )
       )
       .orderBy(desc(latest.updatedAt))

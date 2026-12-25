@@ -16,6 +16,10 @@ import { toCardView } from './view-model'
 import type { ContinueCardView, ContinueItem, ContinueRail } from './types'
 
 const fill = (card: HTMLElement, view: ContinueCardView): void => {
+  card.dataset.continueId = String(view.id)
+  card
+    .querySelector('[data-continue-dismiss]')
+    ?.setAttribute('aria-label', `Remove ${view.title} from the list`)
   const link = card.querySelector<HTMLAnchorElement>('[data-continue-link]')
   if (link) link.href = view.href
   const title = card.querySelector<HTMLElement>('[data-continue-title]')
@@ -100,4 +104,30 @@ export const renderContinue = (
   root.hidden = !shown
   applyCardTitles(root)
   return shown
+}
+
+/**
+ * Takes a title's card out of the rails, moving focus to a neighbour and
+ * hiding what is left empty.
+ */
+export const removeCard = (
+  root: HTMLElement,
+  kind: 'anime' | 'manga',
+  id: number
+): void => {
+  for (const card of root.querySelectorAll<HTMLElement>(
+    `[data-continue-card="${kind}"][data-continue-id="${id}"]`
+  )) {
+    const item = card.closest<HTMLElement>('[data-continue-item]')
+    const rail = card.closest<HTMLElement>('[data-continue-rail]')
+    if (!item || !rail) continue
+    const neighbour = item.nextElementSibling ?? item.previousElementSibling
+    const hadFocus = item.contains(document.activeElement)
+    item.remove()
+    if (hadFocus) {
+      neighbour?.querySelector<HTMLElement>('[data-continue-link]')?.focus()
+    }
+    rail.hidden = !rail.querySelector('[data-continue-item]')
+  }
+  root.hidden = !root.querySelector('[data-continue-rail]:not([hidden])')
 }

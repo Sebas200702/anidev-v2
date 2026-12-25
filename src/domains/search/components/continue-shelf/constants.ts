@@ -29,5 +29,8 @@ export const FINISHED_SHARE = 0.95
 /** Account list of recent progress. */
 export const CONTINUE_ENDPOINT = '/api/user/continue'
 
+/** Device record of the titles removed from the list, per account scope. */
+export const DISMISSED_STORAGE_KEY = 'anidev:continue:dismissed'
+
 /** Marker of the section root, shared with the home's order/visibility marks. */
 export const CONTINUE_ROOT_SELECTOR = '[data-home-section="continue"]'

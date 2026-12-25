@@ -16,6 +16,9 @@ import {
   type SemanticMediaPath,
 } from '@media/types'
 
+vi.mock('@media/repositories/episode-media', () => ({
+  episodeMediaRepository: { findAnimeId: vi.fn() },
+}))
 vi.mock('@utils/logger-util', async () =>
   (await import('@/test-utils/optimize-media-mocks')).loggerMock()
 )

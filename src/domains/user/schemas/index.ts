@@ -96,6 +96,8 @@ export {
 export {
   getContinueRequestSchema,
   continueResponseSchema,
+  deleteContinueRequestSchema,
+  continueDismissResponseSchema,
 } from './continue-schema'
 export type { ContinueItem } from './continue-schema'
 export { putMangaProgressRequestSchema } from './manga-progress-schema'

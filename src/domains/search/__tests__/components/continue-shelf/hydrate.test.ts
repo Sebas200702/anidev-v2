@@ -639,3 +639,62 @@ describe('parental floor on device entries', () => {
     expect(isParentalFilterOn()).toBe(true)
   })
 })
+
+describe('removing a title', () => {
+  const remove = (title: string) =>
+    must(
+      [...root().querySelectorAll<HTMLElement>('[data-continue-card]')]
+        .find((card) => card.textContent?.includes(title))
+        ?.querySelector<HTMLButtonElement>('[data-continue-dismiss]')
+    ).click()
+
+  it('keeps a guest removal until there is newer progress', async () => {
+    writeLocal()
+    await hydrateContinue(server())
+    remove('anime 1')
+    expect(titles('all')).toEqual(['manga 7'])
+
+    document.body.innerHTML = SECTION_HTML
+    await hydrateContinue(server())
+    expect(titles('all')).toEqual(['manga 7'])
+
+    storage.setItem(
+      'anidev:player:progress:guest',
+      JSON.stringify(localAnime(1, 400, Date.now() + 1000))
+    )
+    document.body.innerHTML = SECTION_HTML
+    await hydrateContinue(server())
+    expect(titles('all')).toContain('anime 1')
+  })
+
+  it('tells the account and hides the section once empty', async () => {
+    shell.value = { user: { id: 'u' } }
+    const fetchImpl = server([anime(1, { title: 'Only' })])
+    await hydrateContinue(fetchImpl)
+    remove('Only')
+    expect(root().hidden).toBe(true)
+    expect(fetchImpl).toHaveBeenCalledWith(
+      '/api/user/continue?kind=anime&id=1',
+      expect.objectContaining({ method: 'DELETE' })
+    )
+  })
+
+  it('applies the account removals to the entries of this device', async () => {
+    writeLocal('u')
+    shell.value = { user: { id: 'u' } }
+    const fetchImpl = vi.fn((url: string) =>
+      url === '/api/user/continue'
+        ? json({
+            data: [],
+            meta: {
+              dismissed: [
+                { kind: 'anime', id: 1, at: new Date(NOW + 1).toISOString() },
+              ],
+            },
+          })
+        : server()(url)
+    )
+    await hydrateContinue(fetchImpl)
+    expect(titles('all')).toEqual(['manga 7'])
+  })
+})

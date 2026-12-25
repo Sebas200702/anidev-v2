@@ -26,6 +26,7 @@ export const toCardView = (item: ContinueItem): ContinueCardView => {
   if (item.kind === 'anime') {
     return {
       kind: 'anime',
+      id: item.animeId,
       href: item.href,
       title: item.title,
       titleEnglish: item.titleEnglish ?? null,
@@ -40,6 +41,7 @@ export const toCardView = (item: ContinueItem): ContinueCardView => {
   const cover = item.coverUrl ?? getMangaCoverUrl(item.mangaId)
   return {
     kind: 'manga',
+    id: item.mangaId,
     href: item.href,
     title: item.title,
     titleEnglish: item.titleEnglish ?? null,

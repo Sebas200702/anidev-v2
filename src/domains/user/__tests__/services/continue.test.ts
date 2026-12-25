@@ -11,6 +11,8 @@ vi.mock('@config/env', () => ({
 const repo = vi.hoisted(() => ({
   findAnime: vi.fn(),
   findManga: vi.fn(),
+  dismiss: vi.fn(),
+  findDismissed: vi.fn(),
   upsert: vi.fn(),
 }))
 vi.mock('@user/repositories/continue', () => ({ continueRepository: repo }))
@@ -67,6 +69,19 @@ describe('continueService', () => {
     repo.findAnime.mockResolvedValue([])
     repo.findManga.mockResolvedValue([])
     await expect(continueService.list('u1')).resolves.toEqual([])
+  })
+})
+
+describe('continueService removals', () => {
+  it('removes one title and lists what was removed', async () => {
+    await continueService.dismiss('u1', 'anime', 20)
+    expect(repo.dismiss).toHaveBeenCalledWith('u1', 'anime', 20)
+    repo.findDismissed.mockResolvedValue([
+      { kind: 'manga', mediaId: 13, dismissedAt: new Date(0) },
+    ])
+    await expect(continueService.dismissed('u1')).resolves.toEqual([
+      { kind: 'manga', id: 13, at: '1970-01-01T00:00:00.000Z' },
+    ])
   })
 })
 

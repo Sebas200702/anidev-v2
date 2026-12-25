@@ -14,6 +14,19 @@ export const getContinueRequestSchema = z.object({
   body: z.unknown().optional(),
 })
 
+export const deleteContinueRequestSchema = z.object({
+  params: noInput,
+  query: z.object({
+    kind: z.enum(['anime', 'manga']),
+    id: z.coerce.number().int().positive().max(2_147_483_647),
+  }),
+  body: z.unknown().optional(),
+})
+
+export const continueDismissResponseSchema = createApiResponseSchema(
+  z.object({ removed: z.literal(true) })
+)
+
 const animeItemSchema = z.object({
   kind: z.literal('anime'),
   animeId: z.number(),

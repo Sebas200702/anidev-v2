@@ -46,12 +46,22 @@ export interface ContinueMangaItem {
   updatedAt: string
 }
 
+/** A removal the account remembers. */
+export interface ContinueDismissal {
+  kind: 'anime' | 'manga'
+  id: number
+  /** ISO timestamp. */
+  at: string
+}
+
 /** One title to continue. */
 export type ContinueItem = ContinueAnimeItem | ContinueMangaItem
 
 /** What the card shows, ready to print. */
 export interface ContinueCardView {
   kind: 'anime' | 'manga'
+  /** MAL id of the anime or manga. */
+  id: number
   href: string
   title: string
   titleEnglish?: string | null

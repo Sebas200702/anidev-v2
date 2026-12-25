@@ -63,6 +63,10 @@ The middleware MUST apply only a loose per-IP ceiling (`rl:media-hit:<ip>`, 3000
 - **WHEN** a request misses the media cache after its IP exhausted the strict budget
 - **THEN** the route answers `429` with `Retry-After` and no upstream fetch or `sharp` work runs
 
+### Requirement: A slot without artwork borrows another before the placeholder
+
+When a slot has no artwork, or all of it is gone upstream, `/media` MUST try the stand-ins of `MEDIA_FALLBACKS` in order: episode thumbnail → anime background, banner, poster; anime banner → background, poster; anime background → banner, poster; anime poster → banner, background; manga banner → cover; manga cover → banner. Logos and clear art have none. A stand-in MUST be cached for one hour only (disk and `Cache-Control: public, max-age=3600`), so the real image shows once it exists. An upstream outage of the slot's own artwork is still an error, as before.
+
 ### Requirement: Missing images resolve to entity-specific placeholders
 
 When no real asset matches a `/media` request, the proxy MUST serve the
