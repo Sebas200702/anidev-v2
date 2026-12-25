@@ -63,6 +63,7 @@ export default defineConfig({
       'scripts/perf/__tests__/**/*.test.ts',
       'scripts/check-conventions/__tests__/**/*.test.ts',
       'scripts/client-build/__tests__/**/*.test.ts',
+      'scripts/release/__tests__/**/*.test.ts',
     ],
     coverage: {
       provider: 'v8',
