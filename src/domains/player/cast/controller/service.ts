@@ -26,6 +26,7 @@ import type {
 } from '@player/cast/types'
 import { defaultBackends } from './default-backends'
 import { observeControl } from './last-seen'
+import { startFirst } from './start'
 import type {
   CastController,
   CastControllerEvent,
@@ -129,18 +130,16 @@ export const createCastController = (
       const target = currentTarget()
       const { session } = store.getState()
       const ids = session ? [session.backend] : listBackends(store.getState())
-      for (const id of ids) {
-        const backend = backends.find((entry) => entry.id === id)
-        if (!target || !backend) continue
-        try {
-          const next = await backend.start(target, hooksFor(id))
-          if (next) adopt(next)
-          return
-        } catch {
-          send({ type: 'availability', backend: id, value: 'no' })
-        }
-      }
-      send({ type: 'disconnected' })
+      const isStarted = await startFirst(ids, {
+        backends,
+        target,
+        store,
+        send,
+        hooksFor,
+        adopt,
+        retry: () => this.toggle(),
+      })
+      if (!isStarted) send({ type: 'disconnected' })
     },
     subscribe(listener) {
       listeners.add(listener)

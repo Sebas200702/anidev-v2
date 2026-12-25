@@ -9,14 +9,14 @@ import { MINI_BUTTON } from './MiniTransport'
 export function MiniCloseButton({
   onClose,
   label = 'Close player',
-}: Readonly<{ onClose: () => void; label?: string }>) {
+}: Readonly<{ onClose: (anchor: HTMLElement) => void; label?: string }>) {
   return (
     <button
       type="button"
       aria-label={label}
       title={label}
       className={MINI_BUTTON}
-      onClick={onClose}
+      onClick={(event) => onClose(event.currentTarget)}
     >
       <IconX aria-hidden="true" className="size-5" strokeWidth={2} />
     </button>

@@ -52,7 +52,8 @@ export interface MiniPlayerViewProps {
   onNext: () => void
   /** Something follows the current item (default `true`). */
   canNext?: boolean
-  onClose?: () => void
+  /** `anchor`: the button pressed. */
+  onClose?: (anchor: HTMLElement) => void
   /** What closing does, when it does more than that. */
   closeLabel?: string
   /** Present when the item has a page to go back to. */

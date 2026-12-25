@@ -10,10 +10,11 @@ import { createPlaylist } from '@settings/utils/new-playlist'
 import type { MediaItem } from '@player/types'
 
 const MAX_SONGS = 200
-const NO_SONGS = 'There are no songs in the queue to save.'
-const PARTIAL = 'The playlist was created, but some songs could not be added.'
+export const NO_SONGS = 'There are no songs in the queue to save.'
+export const PARTIAL =
+  'The playlist was created, but some songs could not be added.'
 
-type Fetcher = (url: string, init: RequestInit) => Promise<Response>
+export type Fetcher = (url: string, init: RequestInit) => Promise<Response>
 
 export type SaveResult =
   { ok: true; id: number } | { ok: false; message: string }

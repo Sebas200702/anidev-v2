@@ -6,14 +6,14 @@
  * @remarks
  * Container: loads the list, keeps the view (root or checklist) and the
  * selection, and queues through `addToQueue`. "All" adds at once; the
- * checklist adds the chosen rows in list order. `onDone` receives the toast
- * line.
+ * checklist adds the chosen rows in list order. Either way the picker closes
+ * and the toast says what was added.
  */
 import type {
   AnimeQueueAdd,
   MangaQueueAdd,
 } from '@components/queue-add-button/request'
-import { addToQueue } from '@player/commands/add-to-queue'
+import { addWithFeedback } from '@player/commands/add-with-feedback'
 import { toggleSelection } from '@player/utils/queue-add'
 import { useRef, useState } from 'react'
 import { formatAddedMessage } from './direct-add'
@@ -26,14 +26,11 @@ import { usePickerEntries } from './use-picker-entries'
 export interface QueueAddPickerProps {
   request: AnimeQueueAdd | MangaQueueAdd
   onClose: () => void
-  /** Called with the toast line after adding. */
-  onDone: (message: string) => void
 }
 
 export function QueueAddPicker({
   request,
   onClose,
-  onDone,
 }: Readonly<QueueAddPickerProps>) {
   const noun = request.kind === 'anime' ? 'episode' : 'chapter'
   const list = usePickerEntries(request)
@@ -42,8 +39,11 @@ export function QueueAddPicker({
   const anchor = useRef<string | undefined>(undefined)
   const keys = list.entries.map((entry) => entry.key)
   const add = (entries: typeof list.entries) => {
-    const count = addToQueue(entries.map((entry) => entry.item))
-    onDone(formatAddedMessage(count, noun))
+    addWithFeedback(
+      entries.map((entry) => entry.item),
+      { roomText: (count) => formatAddedMessage(count, noun) }
+    )
+    onClose()
   }
   return (
     <PickerFrame

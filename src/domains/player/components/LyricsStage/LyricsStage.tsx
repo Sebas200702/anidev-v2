@@ -8,7 +8,11 @@
  * itself, so the stage steps aside.
  */
 import { playbackControls } from '@player/services/coordinator'
-import { lyricsPrefsStore, useLyricsPrefs } from '@player/services/lyrics'
+import {
+  lyricsPrefsStore,
+  resetLyricsStyle,
+  useLyricsPrefs,
+} from '@player/services/lyrics'
 import {
   usePlaybackDuration,
   usePlaybackPosition,
@@ -92,7 +96,7 @@ export function LyricsStage({
         onSyncChange={prefs.setSync}
         lyricsStyle={style}
         onStyleChange={prefs.setStyle}
-        onStyleReset={prefs.resetStyle}
+        onStyleReset={resetLyricsStyle}
         activeIndex={activeIndex}
         layers={layers}
         offsetMs={offsetMs}

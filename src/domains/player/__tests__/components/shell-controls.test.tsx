@@ -5,7 +5,7 @@
  * @module domains/player/__tests__/components/shell-controls
  */
 import { dispatch, resetTransport } from '@player/commands'
-import { clearUpcoming } from '@player/components/QueueColumn/clear-upcoming'
+import { clearUpNext } from '@player/commands/clear-queue'
 import { QueueCrossfade } from '@player/components/QueueColumn/QueueControls'
 import { MiniPlayerView } from '@player/components/MiniPlayer/MiniPlayerView'
 import { createInitialState } from '@player/stores/use-player-store/initial'
@@ -15,6 +15,11 @@ import { createRoot, type Root } from 'react-dom/client'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { makeItem } from '@player/__tests__/helpers/queue'
+
+vi.mock('@components/confirm', () => ({
+  confirmAction: vi.fn(async () => 'confirm'),
+}))
+vi.mock('@components/toaster', () => ({ toast: vi.fn() }))
 
 ;(
   globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }
@@ -42,11 +47,11 @@ afterEach(() => {
 })
 
 describe('queue "Up next" clear', () => {
-  it('removes only the upcoming rows and keeps the current item and history', () => {
+  it('removes only the upcoming rows and keeps the current item and history', async () => {
     for (const uid of ['a', 'b', 'c', 'd'])
       dispatch({ type: 'enqueue', item: makeItem(uid) })
     dispatch({ type: 'next', reason: 'user' })
-    clearUpcoming()
+    await clearUpNext()
     const { queue } = playerStore.getState()
     expect(queue.playOrder).toEqual(['a', 'b'])
     expect(queue.cursor).toBe(1)

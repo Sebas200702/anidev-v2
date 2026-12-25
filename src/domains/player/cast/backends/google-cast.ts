@@ -81,7 +81,11 @@ export const createGoogleCastBackend = (
       if (!media) throw new Error('The receiver cannot reach this origin')
       hooks.onConnecting()
       try {
-        ready ??= connect(hooks)
+        // A failed connection is not kept: Retry starts over.
+        ready ??= connect(hooks).catch((error) => {
+          ready = undefined
+          throw error
+        })
         const { globals, context } = await ready
         // The SDK rejects with an error code when the picker is dismissed.
         const isOpen = await context.requestSession().then(

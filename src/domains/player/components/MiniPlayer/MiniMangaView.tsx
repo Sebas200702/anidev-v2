@@ -36,7 +36,8 @@ export interface MiniMangaViewProps {
   cardRef?: Ref<HTMLDivElement>
   onPreviousPage: () => void
   onNextPage: () => void
-  onClose?: () => void
+  /** `anchor`: the button pressed. */
+  onClose?: (anchor: HTMLElement) => void
   /** What closing does, when it does more than that. */
   closeLabel?: string
   /** Present when the chapter has a page to go back to. */

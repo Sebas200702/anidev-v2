@@ -21,7 +21,7 @@ export interface QueueGroupProps {
   drag?: DragState
   listRef?: Ref<HTMLUListElement>
   /** Text button at the right of the heading, for example "Clear". */
-  action?: { label: string; onClick: () => void }
+  action?: { label: string; onClick: (anchor: HTMLElement) => void }
   /** Classes of the section, e.g. its share of the column. */
   className?: string
   /** Classes of the box around the rows, e.g. its own scroll. */
@@ -74,7 +74,7 @@ export function QueueGroup({
         {action && !isEmpty ? (
           <button
             type="button"
-            onClick={action.onClick}
+            onClick={(event) => action.onClick(event.currentTarget)}
             className="focus-visible:outline-focus font-label tap-target cursor-pointer rounded-editorial px-1.5 py-1 text-10 tracking-[0.06em] text-neutral-300 underline-offset-4 hover:text-neutral-50 hover:underline focus-visible:outline-2"
           >
             {action.label}

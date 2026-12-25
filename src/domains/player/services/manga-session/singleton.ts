@@ -11,6 +11,7 @@ import { willQueueFollow } from '@player/components/MediaShell/use-queue-follow'
 import { ApiMangaSource } from '@player/manga-sources'
 import { selectCurrentItem } from '@player/stores/use-player-store/selectors'
 import { isInRoom } from '@player/services/room-state'
+import { watchChapterNotice } from '@player/services/notice-toasts'
 import { playerStore } from '@player/stores/use-player-store/store'
 import { getChapterHref } from '@player/utils/manga-item'
 import { createMangaSession, type MangaSession } from './service'
@@ -58,11 +59,13 @@ export const openChapter: Parameters<
 
 /** The one session of this page lifetime. */
 export const getMangaSession = (): MangaSession => {
-  session ??= createMangaSession({
+  if (session) return session
+  session = createMangaSession({
     source: mangaSource,
     storage: getStorage(),
     openChapter,
     syncUrl: (ref) => replaceChapterUrl(ref),
   })
+  watchChapterNotice(session.store)
   return session
 }

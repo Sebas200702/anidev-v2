@@ -5,7 +5,7 @@
  */
 import {
   queueMusicIds,
-  saveQueueAsPlaylist,
+  saveQueueWithFeedback,
 } from '@player/services/queue-playlist'
 import { usePlayerStore } from '@player/stores/use-player-store'
 import { useCallback, useMemo, useState } from 'react'
@@ -19,25 +19,21 @@ export interface SaveAsPlaylist {
   /** The queue has songs to save. */
   canSave: boolean
   status: Status
-  /** Live-region text for the result; empty while idle. */
-  message: string
   onSave: () => void
 }
 
 export const useSaveAsPlaylist = (): SaveAsPlaylist => {
   const queue = usePlayerStore((state) => state.queue)
   const [status, setStatus] = useState<Status>('idle')
-  const [message, setMessage] = useState('')
   const ids = useMemo(
     () => queueMusicIds(queue.items, queue.playOrder),
     [queue.items, queue.playOrder]
   )
   const onSave = useCallback(() => {
     setStatus('saving')
-    void saveQueueAsPlaylist(nameOf(), ids).then((result) => {
-      setStatus(result.ok ? 'saved' : 'failed')
-      setMessage(result.ok ? 'Saved as a playlist.' : result.message)
-    })
+    void saveQueueWithFeedback(nameOf(), ids).then((isSaved) =>
+      setStatus(isSaved ? 'saved' : 'failed')
+    )
   }, [ids])
-  return { canSave: ids.length > 0, status, message, onSave }
+  return { canSave: ids.length > 0, status, onSave }
 }

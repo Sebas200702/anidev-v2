@@ -8,6 +8,7 @@ import type { playerStore } from '@player/stores/use-player-store/store'
 import type { EngineEvent } from '@player/types'
 import type { EpisodeContext } from './context'
 import { finishOpen } from './finish-open'
+import { offerWayBack } from './start-over'
 import { createQualityPick } from './quality-pick'
 import { writeTitlePref } from './title-pref'
 import { serversOf, subtitlesOf } from './selection'
@@ -125,8 +126,11 @@ export const createEpisodeControls = (
       },
       restartFromStart() {
         if (roomSessionStore.getState().room) return answerResume()
+        const { savedAt } = episodeSessionStore.getState().resume
+        const earlier = video.currentTime || savedAt
         video.currentTime = 0
         answerResume()
+        if (earlier >= 1) offerWayBack(ctx, earlier)
       },
       dismissResume: answerResume,
       togglePip() {

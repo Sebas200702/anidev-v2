@@ -62,7 +62,7 @@ export function MiniPlayer() {
   if (!isVisible || !item) return null
 
   const route = roomHref ?? getItemRoute(item)
-  const onClose = closePlayer
+  const onClose = (anchor: HTMLElement) => void closePlayer(anchor)
   const closeLabel = roomHref ? 'Leave the party' : undefined
   const onExpand = route ? () => void goToRoute(route) : undefined
   if (item.kind === 'manga') {

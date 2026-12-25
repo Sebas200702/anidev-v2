@@ -6,15 +6,46 @@ import {
   askChoice,
   getPendingChoice,
 } from '@player/services/ask-choice'
-import { afterEach, describe, expect, it } from 'vitest'
+import { confirmAction } from '@components/confirm'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+
+vi.mock('@components/confirm', () => ({ confirmAction: vi.fn() }))
 
 const request = {
   title: 'Replace your queue?',
   choices: [
     { id: 'replace', label: 'Replace queue' },
     { id: 'keep', label: 'Keep queue' },
+    { id: 'later', label: 'Later' },
   ],
 }
+
+const two = { ...request, choices: request.choices.slice(0, 2) }
+
+describe('a question with two ways', () => {
+  it('runs on the confirmation, the main choice confirming', async () => {
+    vi.mocked(confirmAction).mockResolvedValue('confirm')
+    const anchor = {} as HTMLElement
+    await expect(
+      askChoice({ ...two, description: 'Why.', anchor })
+    ).resolves.toBe('replace')
+    expect(confirmAction).toHaveBeenCalledWith({
+      anchor,
+      title: 'Replace your queue?',
+      body: 'Why.',
+      confirmLabel: 'Replace queue',
+      alternative: { id: 'keep', label: 'Keep queue' },
+      tone: 'default',
+    })
+  })
+
+  it('answers with the middle id, or null when cancelled', async () => {
+    vi.mocked(confirmAction).mockResolvedValueOnce('keep')
+    await expect(askChoice(two)).resolves.toBe('keep')
+    vi.mocked(confirmAction).mockResolvedValueOnce(null)
+    await expect(askChoice(two)).resolves.toBeNull()
+  })
+})
 
 describe('askChoice', () => {
   afterEach(() => answerChoice(null))

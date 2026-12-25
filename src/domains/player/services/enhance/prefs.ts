@@ -3,6 +3,8 @@
  *
  * @module domains/player/services/enhance/prefs
  */
+import { toast } from '@components/toaster'
+import { DEFAULT_FILTER_SETTINGS } from '@player/filters/constants'
 import { playerStore } from '@player/stores/use-player-store/store'
 import type { FilterSettings } from '@player/filters/types'
 
@@ -17,3 +19,19 @@ export const updateEnhanceSettings = (
 /** Turns the filters off and keeps every tuned option. */
 export const turnOffEnhance = (): void =>
   updateEnhanceSettings((settings) => ({ ...settings, enabled: false }))
+
+/** Back to the built-in image settings; the toast brings the tuned ones back. */
+export const resetImageSettings = (): void => {
+  const previous = playerStore.getState().prefs.enhance
+  updateEnhanceSettings(() => DEFAULT_FILTER_SETTINGS)
+  toast({
+    id: 'image-reset',
+    kind: 'success',
+    title: 'Back to default',
+    detail: 'Image settings',
+    action: {
+      label: 'Undo',
+      run: () => updateEnhanceSettings(() => previous),
+    },
+  })
+}

@@ -39,6 +39,8 @@ const ask = async (description?: string) => {
       choices: [
         { id: 'stay', label: 'Stay', isPrimary: true },
         { id: 'go', label: 'Go' },
+        // Three ways: two fit the shared confirmation instead.
+        { id: 'later', label: 'Later' },
       ],
     })
   })

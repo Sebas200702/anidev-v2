@@ -35,8 +35,6 @@ export interface MangaDockBarViewProps {
   item: string
   /** What the settings aside has chosen (`ES / Double page / …`). */
   summary?: string
-  /** Passing notice on the frame (why the chapter is in another language). */
-  notice?: string
   isTrayOpen: boolean
   isImmersive: boolean
   onNextPage: () => void
@@ -120,7 +118,6 @@ export function MangaDockBarView(props: Readonly<MangaDockBarViewProps>) {
           <span className="max-sm:hidden">{props.cast}</span>
         ) : undefined
       }
-      notice={props.notice}
       onSettings={props.onSettings ?? toggleSettings}
       isSettingsOpen={props.isSettingsOpen}
       onFullscreen={props.onFullscreen}

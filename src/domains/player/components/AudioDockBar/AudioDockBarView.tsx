@@ -35,7 +35,7 @@ export interface AudioDockBarViewProps {
   duration: number
   positionLabel: string
   durationLabel: string
-  /** Passing notice, shown on the frame (a failure, the sleep warning). */
+  /** What is going on, shown on the frame (a failure, the sleep warning). */
   detail?: string
   /** Right side of the meta line (`OP · Series / Next · Title`). */
   summary?: string

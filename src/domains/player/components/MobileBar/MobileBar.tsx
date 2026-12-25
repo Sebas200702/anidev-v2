@@ -86,7 +86,7 @@ export function MobileBar() {
       event.clientX - origin.x,
       event.clientY - origin.y
     )
-    if (action === 'close') closePlayer()
+    if (action === 'close') void closePlayer()
     else if (action === 'expand') expand?.()
   }
   return (
@@ -107,7 +107,7 @@ export function MobileBar() {
         isReader ? stepPage(1) : dispatch({ type: 'next', reason: 'user' })
       }
       onQueue={openQueue}
-      onClose={closePlayer}
+      onClose={(anchor) => void closePlayer(anchor)}
       closeLabel={roomHref ? 'Leave the party' : undefined}
       onExpand={expand}
       onPointerDown={onPointerDown}

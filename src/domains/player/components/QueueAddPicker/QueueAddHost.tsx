@@ -4,10 +4,9 @@
  * @module domains/player/components/QueueAddPicker/QueueAddHost
  * @remarks
  * Mounted once by `MediaShell`. The picker loads lazily on the first anime
- * or manga add; the toast region is always present for screen readers.
+ * or manga add.
  */
 import { lazy, Suspense } from 'react'
-import { QueueAddToast } from './QueueAddToast'
 import { useQueueAdd } from './use-queue-add'
 
 const QueueAddPicker = lazy(() =>
@@ -15,23 +14,15 @@ const QueueAddPicker = lazy(() =>
 )
 
 export function QueueAddHost() {
-  const { request, toast, closePicker, showToast } = useQueueAdd()
+  const { request, closePicker } = useQueueAdd()
+  if (!request) return null
   return (
-    <>
-      {request ? (
-        <Suspense fallback={null}>
-          <QueueAddPicker
-            key={`${request.kind}:${request.malId}`}
-            request={request}
-            onClose={closePicker}
-            onDone={(message) => {
-              closePicker()
-              showToast(message)
-            }}
-          />
-        </Suspense>
-      ) : null}
-      <QueueAddToast id={toast.id} message={toast.message} />
-    </>
+    <Suspense fallback={null}>
+      <QueueAddPicker
+        key={`${request.kind}:${request.malId}`}
+        request={request}
+        onClose={closePicker}
+      />
+    </Suspense>
   )
 }

@@ -37,7 +37,7 @@ import {
 } from '@player/components/music-mode-toggle'
 import { useMusicBar } from './use-music-bar'
 
-/** Frame notice when playback failed. */
+/** Frame line when playback failed. */
 const getDetail = (status: string) =>
   status === 'error' ? "Couldn't play" : undefined
 

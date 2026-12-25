@@ -4,9 +4,9 @@
  * @module domains/player/components/SettingsAside/views/EnhanceTune
  * @remarks Checks the device's capabilities when it opens.
  */
-import { DEFAULT_FILTER_SETTINGS } from '@player/filters/constants'
 import {
   loadCapabilities,
+  resetImageSettings,
   updateEnhanceSettings,
   useEnhanceCaps,
 } from '@player/services/enhance'
@@ -38,7 +38,7 @@ export function EnhanceTune() {
         updateEnhanceSettings((current) => ({ ...current, ...change }))
       }
       onRecheck={() => void loadCapabilities(true)}
-      onReset={() => updateEnhanceSettings(() => DEFAULT_FILTER_SETTINGS)}
+      onReset={resetImageSettings}
     />
   )
 }

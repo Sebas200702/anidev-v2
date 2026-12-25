@@ -17,8 +17,16 @@ import { dispatch } from './dispatch'
 
 type Ask = () => Promise<string | null>
 
+/** The element just pressed, for the question to point at. */
+const getPressed = (): HTMLElement | null => {
+  const active = globalThis.document?.activeElement
+  if (!active || active === document.body) return null
+  return active as HTMLElement
+}
+
 const askInApp: Ask = () =>
   askChoice({
+    anchor: getPressed(),
     title: 'Replace your queue with this?',
     description: 'Something is already in your queue.',
     choices: [

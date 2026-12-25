@@ -1,5 +1,5 @@
 /**
- * Add-to-queue picker, toast and the shell host that answers the buttons.
+ * Add-to-queue picker and the shell host that answers the buttons.
  *
  * @module domains/player/components/QueueAddPicker
  */
@@ -11,6 +11,4 @@ export type { PickerFrameProps } from './PickerFrame'
 export { PickerRoot } from './PickerRoot'
 export type { PickerRootProps } from './PickerRoot'
 export { QueueAddHost } from './QueueAddHost'
-export { QueueAddToast } from './QueueAddToast'
-export type { QueueAddToastProps } from './QueueAddToast'
 export type * from './types'
