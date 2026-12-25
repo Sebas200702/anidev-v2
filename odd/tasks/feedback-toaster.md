@@ -34,7 +34,7 @@ Design source: canvas https://claude.ai/artifact/EYt8wwKwDRn8kdE5SkGooY. User's 
 - [x] T3 Own queue, player and manga reader. S4, S5, S8, S10. Delegated. Commit `feat(player): report queue and player actions in the toaster`; RED 16 failed, GREEN 4728. `ChoiceDialog` (3+ options) moves to T5. T28 needs nothing: a local reorder cannot fail.
 - [x] T4 Settings, account, my list, theme, search, share, downloads. S4, S5, S8, S10. Delegated. Commit `feat(settings): report account and settings actions in the toaster`; GREEN 3964 tests. `PUT /api/user/lists` takes optional `addedAt`/`updatedAt` for undo.
 - [x] T5 AniParty, and `ChoiceDialog` replaced by several alternatives in the confirmation. S4, S5, S8, S10. Delegated, after T3 (shares the queue add path and `closePlayer`). Commit `feat(party): ask and report through the shared feedback`; RED 27 failed, GREEN 3576.
-- [ ] T6 Cleanup of leftovers, docs, full gate, integration and e2e, independent verification. S10. Delegated.
+- [x] T6 Cleanup of leftovers, docs, full gate, integration and e2e, independent verification. S10. Delegated. Commits bb66fcb4, 692c186a, 809f87ee.
 
 Order: T1, then T2 with T3, then T4, then T5, then T6. At most two writers at once (machine memory); heavy suites run once, in one worker.
 
@@ -151,3 +151,6 @@ Order: T1, then T2 with T3, then T4, then T5, then T6. At most two writers at on
 - L2 (2026-12-25, user, verbatim): "toast b y confirmation c"
 - L3 (2026-12-25, user, verbatim): "si, arranca con la implementacion" (to the six-step plan and the lists of the canvas).
 - L4 Decision: no React in the foundation, because half of the callers are plain `.astro` scripts. A `popover="manual"` container and a modal `<dialog>` live in the top layer, so both show above a fullscreen element.
+- L5 Verification (2026-12-25): at 809f87ee the unit suite (12146 passed, 397 skipped), `check`, `check:types` and `build` pass, and 25 e2e of party, continue, player, reader and profile pass. The full integration (390 passed, 1 failed) and e2e (142 passed, 2 failed) runs were on 692c186a; the 3 failures are image storage with MinIO off.
+- L6 Independent verification: 9 findings, then 3 regressions of their fixes, all corrected and rechecked. Not seen on screen: the language question, the manga reader and casting.
+- L7 Limits accepted: a room undo re-adds items as added by whoever pressed it (no protocol change); without a profile, settings stay pending on the device and a theme cannot be saved.
