@@ -3,6 +3,12 @@
 Updated automatically on every release by `.github/workflows/deploy.yml`
 (`chore(release): vX.Y.Z` commit on `master`). Do not edit by hand.
 
+## [0.78.0](https://github.com/Sebas200702/anidev-v2/compare/v0.77.0...v0.78.0) (2026-12-25)
+
+### Features
+
+- **auth:** keep the sign-in artwork set for a day ([17ae317](https://github.com/Sebas200702/anidev-v2/commit/17ae3175bd6b1e1d5f52d4223d4035f9c82f00ed))
+
 ## [0.77.0](https://github.com/Sebas200702/anidev-v2/compare/v0.76.1...v0.77.0) (2026-12-25)
 
 ### Features
