@@ -4,9 +4,14 @@
  * @module domains/party/session/enqueue
  */
 import type { MediaItem } from '@player/types'
-import { tell } from './notices'
+import { sayLinedUp } from './picks'
 import { markSent, wasJustSent } from './recent'
-import { act, request } from './request'
+import {
+  act,
+  request,
+  type RequestOptions,
+  type RequestOutcome,
+} from './request'
 import { can, levelOf } from './selectors'
 import { settleQueue } from './settle-queue'
 import { partySessionStore } from './store'
@@ -15,7 +20,14 @@ import { toPartyItem } from '@party/utils/to-party-item'
 /** Most items one command may carry. */
 const BATCH = 100
 
-export const enqueue = (items: readonly MediaItem[], isNext = false): void => {
+/** The worst of what the batches got back. */
+const BY_WEIGHT = ['failed', 'blocked', 'asked', 'done'] as const
+
+export const enqueue = async (
+  items: readonly MediaItem[],
+  isNext = false,
+  options?: RequestOptions
+): Promise<RequestOutcome> => {
   const state = partySessionStore.getState()
   // What comes along by itself (the rest of a playlist) is never asked for.
   const wanted =
@@ -23,15 +35,24 @@ export const enqueue = (items: readonly MediaItem[], isNext = false): void => {
       ? items
       : items.filter((item) => item.origin !== 'auto')
   const mayPlaceNext = isNext && can(state, 'order')
+  const sent: Promise<RequestOutcome>[] = []
   for (let start = 0; start < wanted.length; start += BATCH) {
-    act('add', {
-      type: 'enqueue',
-      payload: {
-        items: wanted.slice(start, start + BATCH).map(toPartyItem),
-        ...(mayPlaceNext && { position: 'next' as const }),
-      },
-    })
+    sent.push(
+      act(
+        'add',
+        {
+          type: 'enqueue',
+          payload: {
+            items: wanted.slice(start, start + BATCH).map(toPartyItem),
+            ...(mayPlaceNext && { position: 'next' as const }),
+          },
+        },
+        options
+      )
+    )
   }
+  const outcomes = await Promise.all(sent)
+  return BY_WEIGHT.find((outcome) => outcomes.includes(outcome)) ?? 'blocked'
 }
 
 const place = (item: MediaItem): void => {
@@ -42,13 +63,14 @@ const place = (item: MediaItem): void => {
   if (queued !== undefined) {
     act('pick', { type: 'setCurrent', payload: { uid: queued } })
   } else if (!state.playback?.uid) {
-    enqueue([item])
+    void enqueue([item])
   } else if (
     levelOf(state, 'pick') === 'block' &&
     levelOf(state, 'add') !== 'block'
   ) {
-    enqueue([item])
-    tell('Added to the queue. Someone else picks what plays.')
+    void enqueue([item]).then((outcome) => {
+      if (outcome === 'done') sayLinedUp()
+    })
   } else {
     request(['add', 'pick'], {
       type: 'enqueue',

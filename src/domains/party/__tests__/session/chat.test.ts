@@ -88,7 +88,7 @@ describe('a message as a passing line', () => {
     feedEvent(event)
     feedEvent(event)
     expect(partySessionStore.getState().notices).toMatchObject([
-      { text: 'wait, look', message: { name: 'noa' } },
+      { message: { text: 'wait, look', name: 'noa' } },
     ])
   })
 

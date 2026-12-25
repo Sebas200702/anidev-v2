@@ -6,9 +6,12 @@ vi.mock('@components/share-button/helpers', () => ({ shareLink: m.shareLink }))
 
 import { initRoomTicket } from '@party/components/room-ticket/script'
 
+const toastInvite = vi.hoisted(() => vi.fn())
+vi.mock('@party/utils/toast-invite', () => ({ toastInvite }))
+
 const mount = () => {
   document.body.innerHTML = `<div data-room-ticket data-code="XYZ" data-name="Club">
-    <button data-ticket-copy><span data-ticket-text>Copy link</span></button>
+    <button data-ticket-copy><span>Copy link</span></button>
     <button data-ticket-share>Share</button></div>`
 }
 const q = (selector: string) => document.querySelector<HTMLElement>(selector)
@@ -27,32 +30,22 @@ describe('initRoomTicket', () => {
     expect(initRoomTicket()).toBeUndefined()
   })
 
-  it('copies the room link, says so, then goes back to its label', async () => {
-    mount()
-    initRoomTicket()
-    m.shareLink.mockResolvedValue('copied')
-    q('[data-ticket-copy]')?.click()
-    await vi.advanceTimersByTimeAsync(0)
-    expect(m.shareLink.mock.calls[0]?.[0]).toEqual({
-      title: 'Club - AniParty',
-      url: `${location.origin}/party/XYZ`,
-    })
-    expect(m.shareLink.mock.calls[0]?.[1]).toEqual({
-      clipboard: navigator.clipboard,
-    })
-    expect(q('[data-ticket-text]')?.textContent).toBe('Copied')
-    await vi.advanceTimersByTimeAsync(2000)
-    expect(q('[data-ticket-text]')?.textContent).toBe('Copy link')
-  })
-
-  it('says when the copy failed', async () => {
-    mount()
-    initRoomTicket()
-    m.shareLink.mockResolvedValue('failed')
-    q('[data-ticket-copy]')?.click()
-    await vi.advanceTimersByTimeAsync(0)
-    expect(q('[data-ticket-text]')?.textContent).toBe('Not copied')
-  })
+  it.each(['copied', 'failed'])(
+    'copies the room link and says it %s, keeping its label',
+    async (outcome) => {
+      mount()
+      initRoomTicket()
+      m.shareLink.mockResolvedValue(outcome)
+      q('[data-ticket-copy]')?.click()
+      await vi.advanceTimersByTimeAsync(0)
+      expect(m.shareLink.mock.calls[0]).toEqual([
+        { title: 'Club - AniParty', url: `${location.origin}/party/XYZ` },
+        { clipboard: navigator.clipboard },
+      ])
+      expect(toastInvite).toHaveBeenCalledWith(outcome)
+      expect(q('[data-ticket-copy]')?.textContent).toBe('Copy link')
+    }
+  )
 
   it('shows the share button only where the native sheet exists', () => {
     mount()

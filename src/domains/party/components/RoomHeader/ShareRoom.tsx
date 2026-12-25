@@ -4,10 +4,8 @@
  * @module domains/party/components/RoomHeader/ShareRoom
  */
 import { shareLink } from '@components/share-button/helpers'
-import { IconCheck, IconUpload } from '@tabler/icons-react'
-import { useEffect, useState } from 'react'
-
-const SAID_MS = 2000
+import { toastInvite } from '@party/utils/toast-invite'
+import { IconUpload } from '@tabler/icons-react'
 
 export interface ShareRoomProps {
   code: string
@@ -16,29 +14,20 @@ export interface ShareRoomProps {
 }
 
 export function ShareRoom({ code, name, className }: Readonly<ShareRoomProps>) {
-  const [isCopied, setIsCopied] = useState(false)
-  useEffect(() => {
-    if (!isCopied) return
-    const timer = setTimeout(() => setIsCopied(false), SAID_MS)
-    return () => clearTimeout(timer)
-  }, [isCopied])
   const share = async () => {
     const url = `${location.origin}/party/${code}`
-    const outcome = await shareLink(
-      { title: `${name} - AniParty`, url },
-      navigator
+    toastInvite(
+      await shareLink({ title: `${name} - AniParty`, url }, navigator)
     )
-    setIsCopied(outcome === 'copied')
   }
-  const ShareIcon = isCopied ? IconCheck : IconUpload
   return (
     <button
       type="button"
       onClick={() => void share()}
-      aria-label={isCopied ? 'Link copied' : 'Share the room'}
+      aria-label="Share the room"
       className={className}
     >
-      <ShareIcon aria-hidden="true" className="size-5" />
+      <IconUpload aria-hidden="true" className="size-5" />
     </button>
   )
 }

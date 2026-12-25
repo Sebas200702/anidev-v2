@@ -1,0 +1,121 @@
+/**
+ * Taking things out of the room's queue from its list, with Undo.
+ *
+ * @module domains/party/session/room-removal
+ * @remarks
+ * Somebody else's item and the whole queue are asked about first. Undo adds
+ * the items again and moves them back with the room's own commands, so it is
+ * offered only to who may add and, when the place needs it, reorder; the room
+ * then counts them as added by whoever pressed Undo.
+ */
+import { confirmAction } from '@components/confirm'
+import { toast } from '@components/toaster'
+import type { PartyQueueItem } from '@party/schemas'
+import { toPartyItem, toPlayerItem } from '@party/utils/to-party-item'
+import { takeOut } from './actions'
+import { act, request } from './request'
+import { can, nameOf } from './selectors'
+import { partySessionStore } from './store'
+
+/** Most items one command may carry. */
+const BATCH = 100
+
+interface Taken {
+  item: PartyQueueItem
+  index: number
+}
+
+/**
+ * `moves` are those adding alone would leave out of place.
+ *
+ * @returns `undefined` when they could not go back
+ */
+const planUndo = (taken: readonly Taken[], moves: readonly Taken[]) => {
+  const state = partySessionStore.getState()
+  if (!can(state, 'add') || taken.length === 0) return
+  if (moves.length > 0 && !can(state, 'order')) return
+  const { code } = state
+  return async () => {
+    if (partySessionStore.getState().code !== code) return
+    for (let start = 0; start < taken.length; start += BATCH) {
+      const items = taken
+        .slice(start, start + BATCH)
+        .map(({ item }) => toPartyItem(toPlayerItem(item)))
+      const sent = await request(['add'], {
+        type: 'enqueue',
+        payload: { items },
+      })
+      if (sent !== 'done') return
+    }
+    for (const { item, index } of moves) {
+      await request(['order'], {
+        type: 'move',
+        payload: { uid: item.uid, toIndex: index },
+      })
+    }
+  }
+}
+
+const sayRemoved = (title: string, undo?: () => unknown, detail?: string) =>
+  toast({
+    kind: 'removed',
+    title,
+    detail,
+    action: undo && { label: 'Undo', run: undo },
+  })
+
+/** The cross of a row: one's own goes at once. */
+export const removeRoomItem = async (uid: string): Promise<void> => {
+  const state = partySessionStore.getState()
+  const item = state.items[uid]
+  if (!item) return
+  if (item.addedBy !== state.userId) {
+    const answer = await confirmAction({
+      title: `Take out ${item.title}?`,
+      body: `${nameOf(state, item.addedBy ?? '')} added it.`,
+      confirmLabel: 'Take out',
+    })
+    if (!answer || partySessionStore.getState().code !== state.code) return
+  }
+  const { order, playback } = partySessionStore.getState()
+  const index = order.indexOf(uid)
+  if (index === -1) return
+  // What is on cannot come back to the second it was at.
+  const undo =
+    playback?.uid === uid
+      ? undefined
+      : planUndo(
+          [{ item, index }],
+          index === order.length - 1 ? [] : [{ item, index }]
+        )
+  if ((await takeOut(uid)) === 'done')
+    sayRemoved('Removed from the queue', undo, item.title)
+}
+
+/** The "Clear" of the list: everything but what is on. */
+export const clearRoomQueue = async (anchor?: HTMLElement): Promise<void> => {
+  const { code, order, playback } = partySessionStore.getState()
+  const total = order.filter((uid) => uid !== playback?.uid).length
+  if (total === 0) return
+  const answer = await confirmAction({
+    anchor,
+    title: "Clear the room's queue?",
+    body: `${total} ${total === 1 ? 'thing goes' : 'things go'}, for everyone.`,
+    confirmLabel: 'Clear',
+  })
+  const now = partySessionStore.getState()
+  if (!answer || now.code !== code) return
+  const current = now.playback?.uid
+  const at = now.order.indexOf(current ?? '')
+  const taken = now.order.flatMap((uid, index) => {
+    const item = now.items[uid]
+    return item && uid !== current ? [{ item, index }] : []
+  })
+  // What came before the current item has to be moved back in front of it.
+  const undo = planUndo(
+    taken,
+    taken.filter(({ index }) => index < at)
+  )
+  if ((await act('remove', { type: 'clear' })) === 'done')
+    sayRemoved('Room queue cleared', undo)
+}

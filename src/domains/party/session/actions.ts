@@ -37,7 +37,7 @@ export const roomControls: RoomControls = {
 }
 
 /** Takes something out: always one's own, with permission anybody's. */
-export const takeOut = (uid: string): void => {
+export const takeOut = (uid: string) => {
   const state = partySessionStore.getState()
   const isOwn = state.items[uid]?.addedBy === state.userId
   const isCurrent = state.playback?.uid === uid
@@ -45,7 +45,7 @@ export const takeOut = (uid: string): void => {
     ...(isOwn ? [] : (['remove'] as const)),
     ...(isCurrent ? (['skip'] as const) : []),
   ]
-  request(needed, { type: 'remove', payload: { uid } })
+  return request(needed, { type: 'remove', payload: { uid } })
 }
 
 /** Whoever plays something sees it where everybody does. */
@@ -71,8 +71,8 @@ const play = (item: MediaItem): void => {
 
 /** Adds the rest of a playlist once its first song is on. */
 const followUp = (items: readonly MediaItem[]): void => {
-  if (!placing) enqueue(items)
-  else void placing.then((isOn) => isOn && enqueue(items))
+  if (!placing) void enqueue(items)
+  else void placing.then((isOn) => (isOn ? enqueue(items) : undefined))
 }
 
 const send = (command: PlayerCommand): void => {
@@ -85,13 +85,13 @@ const send = (command: PlayerCommand): void => {
       play(command.item)
       break
     case 'enqueue':
-      enqueue([command.item])
+      void enqueue([command.item])
       break
     case 'enqueueMany':
       followUp(command.items)
       break
     case 'playNext':
-      enqueue([command.item], true)
+      void enqueue([command.item], true)
       break
     case 'jumpTo':
       act('pick', { type: 'setCurrent', payload: { uid: command.uid } })

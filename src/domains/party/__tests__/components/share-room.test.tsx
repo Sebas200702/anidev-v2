@@ -1,9 +1,11 @@
 // @vitest-environment happy-dom
 import { ShareRoom } from '@party/components/RoomHeader/ShareRoom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { advance, mount, press, unmountAll } from './ui-support'
+import { mount, press, unmountAll } from './ui-support'
 
 vi.mock('@config/env')
+const toastInvite = vi.hoisted(() => vi.fn())
+vi.mock('@party/utils/toast-invite', () => ({ toastInvite }))
 
 const share = vi.fn()
 const writeText = vi.fn()
@@ -19,10 +21,8 @@ const stub = (nav: Record<string, unknown>) => {
 
 beforeEach(() => {
   vi.clearAllMocks()
-  vi.useFakeTimers()
 })
 afterEach(async () => {
-  vi.useRealTimers()
   await unmountAll()
 })
 
@@ -43,15 +43,14 @@ describe('ShareRoom', () => {
     expect(button?.getAttribute('aria-label')).toBe('Share the room')
   })
 
-  it('copies the link when there is no sheet, then goes back', async () => {
+  it('copies the link when there is no sheet and says so', async () => {
     writeText.mockResolvedValue(undefined)
     stub({ clipboard: { writeText } })
     const host = await render()
     const button = host.querySelector('button')
     await press(button)
     expect(writeText).toHaveBeenCalledWith(`${location.origin}/party/ABC`)
-    expect(button?.getAttribute('aria-label')).toBe('Link copied')
-    await advance(2100)
+    expect(toastInvite).toHaveBeenCalledWith('copied')
     expect(button?.getAttribute('aria-label')).toBe('Share the room')
   })
 
@@ -59,8 +58,6 @@ describe('ShareRoom', () => {
     stub({})
     const host = await render()
     await press(host.querySelector('button'))
-    expect(host.querySelector('button')?.getAttribute('aria-label')).toBe(
-      'Share the room'
-    )
+    expect(toastInvite).toHaveBeenCalledWith('failed')
   })
 })

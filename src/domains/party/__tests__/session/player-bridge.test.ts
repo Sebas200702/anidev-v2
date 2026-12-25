@@ -19,6 +19,11 @@ import { playerStore } from '@player/stores/use-player-store/store'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createItem, createMember } from './support'
 
+vi.mock('@components/toaster', () => ({
+  toast: vi.fn(() => 'id'),
+  dismissToast: vi.fn(),
+}))
+
 const local = {
   play: vi.fn(),
   pause: vi.fn(),
@@ -48,6 +53,7 @@ describe('the room in the player', () => {
       controls: roomControls,
       transport: roomTransport,
       onItemEnded: vi.fn(),
+      add: vi.fn(),
       setAway,
     })
     feedEvent({

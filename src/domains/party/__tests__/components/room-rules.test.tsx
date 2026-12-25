@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { RoomRules } from '@party/components/RoomRules/RoomRules'
-import { setRoleLevels } from '@party/session'
+import { applyListenerPreset, setRoleLevels } from '@party/session'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { mount, press, unmountAll } from './ui-support'
 
@@ -77,9 +77,7 @@ describe('RoomRules', () => {
     const host = await mount(<RoomRules />)
     expect(host.querySelector('[data-role-levels]')).toBeNull()
     await press(host.querySelector('[data-presets]'))
-    expect(setRoleLevels).toHaveBeenCalledWith({
-      listener: expect.objectContaining({ add: expect.any(String) }),
-    })
+    expect(applyListenerPreset).toHaveBeenCalledWith(expect.any(String))
     expect(host.textContent).toContain('Applies right away.')
   })
 

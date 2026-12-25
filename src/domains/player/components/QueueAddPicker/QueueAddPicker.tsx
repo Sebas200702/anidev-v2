@@ -16,7 +16,6 @@ import type {
 import { addWithFeedback } from '@player/commands/add-with-feedback'
 import { toggleSelection } from '@player/utils/queue-add'
 import { useRef, useState } from 'react'
-import { formatAddedMessage } from './direct-add'
 import { PickerChecklist } from './PickerChecklist'
 import { PickerFrame } from './PickerFrame'
 import { PickerRoot } from './PickerRoot'
@@ -39,10 +38,7 @@ export function QueueAddPicker({
   const anchor = useRef<string | undefined>(undefined)
   const keys = list.entries.map((entry) => entry.key)
   const add = (entries: typeof list.entries) => {
-    addWithFeedback(
-      entries.map((entry) => entry.item),
-      { roomText: (count) => formatAddedMessage(count, noun) }
-    )
+    addWithFeedback(entries.map((entry) => entry.item))
     onClose()
   }
   return (

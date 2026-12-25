@@ -43,6 +43,7 @@ const createRoom = (): PlayerRoom => ({
   controls: createControls(),
   transport: { send: vi.fn(), onRemote: () => () => {} },
   onItemEnded: vi.fn(),
+  add: vi.fn(),
 })
 
 describe('room session', () => {

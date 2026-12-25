@@ -27,12 +27,30 @@ const own = () =>
 afterEach(() => roomSessionStore.setState(NO_ROOM))
 
 describe('closePlayer', () => {
-  it('leaves the room and keeps the queue they had, out of sight', () => {
+  it('keeps player and room when the way out is cancelled', async () => {
+    own()
+    roomSessionStore.setState({
+      room: { leave: vi.fn(async () => false) } as never,
+    })
+    const before = playerStore.getState().ui
+    await closePlayer()
+    expect(playerStore.getState().ui).toBe(before)
+  })
+
+  it('hands the pressed button to the way out', async () => {
+    const leave = vi.fn(async () => true)
+    roomSessionStore.setState({ room: { leave } as never })
+    const anchor = {} as HTMLElement
+    await closePlayer(anchor)
+    expect(leave).toHaveBeenCalledWith(anchor)
+  })
+
+  it('leaves the room and keeps the queue they had, out of sight', async () => {
     const leave = vi.fn(own)
     roomSessionStore.setState({
       room: { href: '/party/A', leave } as never,
     })
-    closePlayer()
+    await closePlayer()
     expect(leave).toHaveBeenCalledOnce()
     const { queue, ui } = playerStore.getState()
     expect(queue.order).toEqual(['mine'])

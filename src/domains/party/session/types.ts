@@ -37,14 +37,10 @@ export type PartyConnection = 'off' | 'connecting' | 'live' | 'reconnecting'
 /** Why the room is over for this person. */
 export type PartyEnding = 'host' | 'empty' | 'idle' | 'removed' | 'left'
 
-/** A passing line about something someone did. */
+/** Something written in the chat, shown over the picture for a moment. */
 export interface PartyNotice {
   id: string
-  /** Who it is about, if anybody. */
-  actorId?: string
-  text: string
-  /** Set for something written in the chat. */
-  message?: PartyChatMessage
+  message: PartyChatMessage
 }
 
 /** Something that happened, told between the messages of the chat. */

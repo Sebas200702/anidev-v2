@@ -1,13 +1,11 @@
 /**
- * Passing lines over the picture.
+ * Passing lines over the picture and between the chat messages.
  *
  * @module domains/party/session/notices
  */
 import type { PartyChatMessage } from '@party/schemas'
 import { partySessionStore } from './store'
-import type { PartyNotice } from './types'
 
-const NOTICE_MS = 4500
 /** Long enough to read a message without looking for it. */
 const MESSAGE_MS = 8000
 const MAX_NOTICES = 3
@@ -25,23 +23,14 @@ export const dropLater = (
   }, ms)
 }
 
-const show = (notice: PartyNotice, ms: number) => {
+/** Shows what someone wrote, for whoever is not looking at the chat. */
+export const tellMessage = (message: PartyChatMessage): void => {
+  const notice = { id: message.id, message }
   partySessionStore.setState((state) => ({
     notices: [...state.notices, notice].slice(-MAX_NOTICES),
   }))
-  dropLater('notices', notice.id, ms)
+  dropLater('notices', notice.id, MESSAGE_MS)
 }
-
-/** Shows `text` for a moment, next to the picture of who it is about. */
-export const tell = (text: string, actorId?: string): void =>
-  show({ id: crypto.randomUUID(), actorId, text }, NOTICE_MS)
-
-/** Shows what someone wrote, for whoever is not looking at the chat. */
-export const tellMessage = (message: PartyChatMessage): void =>
-  show(
-    { id: message.id, actorId: message.userId, text: message.text, message },
-    MESSAGE_MS
-  )
 
 const MAX_MOMENTS = 50
 

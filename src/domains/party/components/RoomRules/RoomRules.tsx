@@ -11,8 +11,12 @@ import { LevelLegend } from '@party/components/LevelPicker'
 import { PermissionTable, RoleLevels } from '@party/components/PermissionTable'
 import { RULES_HASH, RULES_MODAL_ID } from '@party/components/RoomHeader'
 import { Segmented } from '@party/components/Segmented'
-import { LISTENER_PRESETS, matchPreset } from '@party/policies/presets'
-import { setRoleLevels, usePartySession } from '@party/session'
+import { matchPreset } from '@party/policies/presets'
+import {
+  applyListenerPreset,
+  setRoleLevels,
+  usePartySession,
+} from '@party/session'
 import { IconX } from '@tabler/icons-react'
 import { useEffect, useState } from 'react'
 import { PresetCards } from './PresetCards'
@@ -75,12 +79,7 @@ export function RoomRules() {
         <>
           <PresetCards
             current={matchPreset(levels.listener)}
-            onChange={(id) =>
-              void setRoleLevels({
-                listener: LISTENER_PRESETS.find((entry) => entry.id === id)
-                  ?.levels,
-              })
-            }
+            onChange={(id) => void applyListenerPreset(id)}
           />
           <div className="mt-3.5">
             <LevelLegend />

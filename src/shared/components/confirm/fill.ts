@@ -3,7 +3,7 @@
  *
  * @module shared/components/confirm/fill
  */
-import { ACCEPT } from './styles'
+import { ACCEPT, ALTERNATIVE } from './styles'
 import type { ConfirmOptions } from './types'
 
 export const confirmPart = <T extends HTMLElement = HTMLButtonElement>(
@@ -15,7 +15,7 @@ export const fillConfirm = (
   dialog: HTMLDialogElement,
   options: ConfirmOptions
 ) => {
-  const { title, body, confirmLabel, alternative } = options
+  const { title, body, confirmLabel, alternatives = [] } = options
   confirmPart(dialog, 'title').textContent = title
   const text = confirmPart(dialog, 'body')
   text.textContent = body ?? ''
@@ -27,8 +27,16 @@ export const fillConfirm = (
   const accept = confirmPart(dialog, 'accept')
   accept.textContent = confirmLabel
   accept.className = ACCEPT[options.tone ?? 'danger']
-  const middle = confirmPart(dialog, 'alternative')
-  middle.textContent = alternative?.label ?? ''
-  middle.hidden = !alternative
-  dialog.toggleAttribute('data-alternative', Boolean(alternative))
+  confirmPart<HTMLElement>(dialog, 'alternatives').replaceChildren(
+    ...alternatives.map(({ id, label }) => {
+      const button = document.createElement('button')
+      button.type = 'button'
+      button.dataset.confirmAlternative = id
+      button.className = ALTERNATIVE
+      button.textContent = label
+      return button
+    })
+  )
+  dialog.toggleAttribute('data-alternative', alternatives.length === 1)
+  dialog.toggleAttribute('data-many', alternatives.length > 1)
 }

@@ -10,7 +10,6 @@
  * page's dock provides. Episode and manga surfaces load lazily (see
  * `lazy-surfaces.ts`): a page with music never fetches them.
  */
-import { ChoiceDialog } from '@player/components/ChoiceDialog'
 import { MiniPlayer } from '@player/components/MiniPlayer'
 import { MobileBar } from '@player/components/MobileBar'
 import { QueueAddHost } from '@player/components/QueueAddPicker/QueueAddHost'
@@ -105,7 +104,6 @@ export function MediaShell() {
         </Suspense>
       ) : null}
       <QueueAddHost />
-      <ChoiceDialog />
       <StaticDockBars dock={dock} isDocked={isDocked} />
       <Suspense fallback={null}>
         <MusicPortals {...portalProps} isKaraokeOpen={isKaraokeOpen} />

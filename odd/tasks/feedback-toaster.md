@@ -33,7 +33,7 @@ Design source: canvas https://claude.ai/artifact/EYt8wwKwDRn8kdE5SkGooY. User's 
 - [x] T2 Continue shelf end to end: confirm, toast, undo endpoint, failure rollback. S4, S5, T23, C9. Delegated. Commit `feat(continue): confirm a removal and offer undo`; RED 29 failed, GREEN 1897. Pending in T6: `continue.integration.test.ts` against a migrated Postgres.
 - [x] T3 Own queue, player and manga reader. S4, S5, S8, S10. Delegated. Commit `feat(player): report queue and player actions in the toaster`; RED 16 failed, GREEN 4728. `ChoiceDialog` (3+ options) moves to T5. T28 needs nothing: a local reorder cannot fail.
 - [x] T4 Settings, account, my list, theme, search, share, downloads. S4, S5, S8, S10. Delegated. Commit `feat(settings): report account and settings actions in the toaster`; GREEN 3964 tests. `PUT /api/user/lists` takes optional `addedAt`/`updatedAt` for undo.
-- [ ] T5 AniParty. S4, S5, S8, S10. Delegated, after T3 (shares the queue add path and `closePlayer`).
+- [x] T5 AniParty, and `ChoiceDialog` replaced by several alternatives in the confirmation. S4, S5, S8, S10. Delegated, after T3 (shares the queue add path and `closePlayer`). Commit `feat(party): ask and report through the shared feedback`; RED 27 failed, GREEN 3576.
 - [ ] T6 Cleanup of leftovers, docs, full gate, integration and e2e, independent verification. S10. Delegated.
 
 Order: T1, then T2 with T3, then T4, then T5, then T6. At most two writers at once (machine memory); heavy suites run once, in one worker.

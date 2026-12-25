@@ -3,11 +3,12 @@
  *
  * @module domains/party/session/open-page
  */
+import { toast } from '@components/toaster'
 import type { PartyPermission } from '@party/types'
 import { parsePlayerPage } from '@party/utils/parse-player-page'
 import { callParty, type PartyAnswer } from './api'
 import { forgetRoom } from './memory'
-import { tell } from './notices'
+import { sayLinedUp } from './picks'
 import { markSent, wasJustSent } from './recent'
 import { settleQueue } from './settle-queue'
 import { partySessionStore } from './store'
@@ -46,8 +47,7 @@ const send = async (
 const explain = ({ outcome, permission }: Opened): void => {
   if (outcome === 'blocked')
     partySessionStore.setState({ denied: permission ?? null })
-  else if (outcome === 'queued')
-    tell('Added to the queue. Someone else picks what plays.')
+  else if (outcome === 'queued') sayLinedUp()
 }
 
 /** Puts what `path` plays on in the room `code`. */
@@ -67,6 +67,12 @@ export const openPage = async (
     if (partySessionStore.getState().code !== code) forgetRoom()
     return 'page'
   } else if (answer.code === 'PARTY_NOTHING_TO_PLAY') return 'page'
-  else tell('That did not go through. Try again.')
+  else
+    toast({
+      id: 'party-manage',
+      kind: 'error',
+      title: 'That did not go through',
+      action: { label: 'Retry', run: () => openPage(code, path) },
+    })
   return 'room'
 }

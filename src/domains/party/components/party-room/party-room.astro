@@ -10,8 +10,7 @@
  */
 import { MediaPlaceholder } from '@components/media-placeholder'
 import { Modal } from '@components/modal'
-import { LEAVE_MODAL_ID, RoomHeader, RoomPulse, RULES_MODAL_ID } from '@party/components/RoomHeader'
-import { LeaveRoom } from '@party/components/leave-room'
+import { RoomHeader, RoomPulse, RULES_MODAL_ID } from '@party/components/RoomHeader'
 import { RoomNow } from '@party/components/RoomNow'
 import { RoomPanel } from '@party/components/RoomPanel'
 import { RoomRules } from '@party/components/RoomRules'
@@ -62,7 +61,4 @@ const { code, name, people, memberCount, accessType } = Astro.props.room
 </div>
 <Modal id={RULES_MODAL_ID} label="Room permissions" class="w-[min(94vw,54rem)]! max-md:mx-0! max-md:mb-0! max-md:w-full! max-md:max-w-none!">
   <RoomRules client:idle />
-</Modal>
-<Modal id={LEAVE_MODAL_ID} label="Leave the room" class="w-[min(92vw,23rem)]!">
-  <LeaveRoom client:idle />
 </Modal>

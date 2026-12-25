@@ -52,7 +52,7 @@ describe('content', () => {
     expect(part('cancel').textContent).toBe('Cancel')
     expect(part('accept').textContent).toBe('Remove')
     expect(part('accept').className).toContain('button-destructive')
-    expect(part('alternative').hidden).toBe(true)
+    expect(document.querySelector('[data-confirm-alternative]')).toBeNull()
     expect(dialog().getAttribute('aria-labelledby')).toBe('confirm-title')
     expect(dialog().getAttribute('aria-describedby')).toBe('confirm-body')
     part('cancel').click()
@@ -80,7 +80,7 @@ describe('answers', () => {
   })
 
   it('resolves the middle action with its id', async () => {
-    const answer = ask({ alternative: { id: 'keep', label: 'Keep queue' } })
+    const answer = ask({ alternatives: [{ id: 'keep', label: 'Keep queue' }] })
     expect(part('alternative').textContent).toBe('Keep queue')
     part('alternative').click()
     await expect(answer).resolves.toBe('keep')
@@ -180,5 +180,35 @@ describe('focus and placement', () => {
     expect(dialog().style.top).toBe('')
     part('cancel').click()
     await answer
+  })
+})
+
+describe('several other ways', () => {
+  const alternatives = [
+    { id: 'b', label: 'Second' },
+    { id: 'c', label: 'Third' },
+  ]
+  const buttons = () => [
+    ...document.querySelectorAll<HTMLButtonElement>(
+      '[data-confirm-alternatives] button'
+    ),
+  ]
+
+  it('draws them in order and resolves with the pressed id', async () => {
+    const answer = ask({ alternatives })
+    expect(buttons().map((b) => b.textContent)).toEqual(['Second', 'Third'])
+    expect(dialog().hasAttribute('data-many')).toBe(true)
+    buttons()[1]?.click()
+    await expect(answer).resolves.toBe('c')
+  })
+
+  it('forgets the buttons of the question before', async () => {
+    const first = ask({ alternatives })
+    const second = ask()
+    expect(buttons()).toEqual([])
+    expect(dialog().hasAttribute('data-many')).toBe(false)
+    part('accept').click()
+    await expect(first).resolves.toBeNull()
+    await second
   })
 })

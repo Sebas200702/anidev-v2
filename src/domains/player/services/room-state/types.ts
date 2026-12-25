@@ -8,6 +8,7 @@
  */
 import type { PlaybackControls } from '@player/services/coordinator'
 import type { QueueTransport } from '@player/services/transport'
+import type { MediaItem } from '@player/types'
 import type { ComponentType } from 'react'
 import type { RoomVersion } from './version'
 
@@ -19,6 +20,14 @@ export type RoomControls = Pick<
   PlaybackControls,
   'play' | 'pause' | 'toggle' | 'seek' | 'setRate'
 >
+
+/** What became of an add to the room's queue. */
+export interface RoomAddResult {
+  /** `asked`: somebody has to say yes first. */
+  outcome: 'added' | 'asked' | 'blocked' | 'failed'
+  /** Takes out what was just added; only for `added`. */
+  undo?: () => void
+}
 
 /** Someone shown on the strip of the floating player. */
 export interface RoomPerson {
@@ -33,6 +42,8 @@ export interface PlayerRoom {
   href: string
   controls: RoomControls
   transport: QueueTransport
+  /** Adds to the queue of the room and says what happened. */
+  add: (items: readonly MediaItem[], isNext: boolean) => Promise<RoomAddResult>
   /** The current item reached its end on this device. */
   onItemEnded: (uid: string) => void
   /**
@@ -40,8 +51,11 @@ export interface PlayerRoom {
    * this device only, so two players never meet.
    */
   setAway?: (isAway: boolean) => void
-  /** Leaves the room; closing the floating player does it. */
-  leave?: () => void
+  /**
+   * Leaves the room; closing the floating player does it. Asks first when it
+   * has to and resolves `false` when the viewer stayed.
+   */
+  leave?: (anchor?: HTMLElement) => Promise<boolean>
   /** Takes the place of the queue wherever the player shows it. */
   Panel?: ComponentType
   /** Goes over the picture in fullscreen and outside the room's page. */

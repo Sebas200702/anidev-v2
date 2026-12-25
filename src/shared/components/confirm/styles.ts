@@ -1,7 +1,7 @@
 /**
  * Classes of the confirmation, shared by the dialog and the showcase render.
- * The wrapper is a `group` with `data-layout`, `data-side` and
- * `data-alternative`.
+ * The wrapper is a `group` with `data-layout`, `data-side`,
+ * `data-alternative` (one other way) and `data-many` (two or more).
  *
  * @module shared/components/confirm/styles
  */
@@ -14,7 +14,11 @@ export const CARET =
 export const TITLE =
   'font-label text-base leading-snug font-bold text-balance wrap-anywhere group-data-[layout=sheet]:text-lg'
 export const TEXT = 'text-on-surface-muted text-sm leading-normal wrap-anywhere'
-export const ACTIONS = 'flex flex-col-reverse gap-3 md:grid md:grid-cols-2'
+export const ACTIONS =
+  'flex flex-col-reverse gap-3 md:grid md:grid-cols-2 md:group-data-many:flex'
+/** One other way is a cell of the grid; more are a column of their own. */
+export const ALTERNATIVES =
+  'contents group-data-many:flex group-data-many:flex-col group-data-many:gap-3'
 const BUTTON = 'min-h-11 !px-2'
 export const CANCEL = `button-ghost ${BUTTON} md:group-data-alternative:order-last md:group-data-alternative:col-span-2`
 export const ALTERNATIVE = `button-secondary ${BUTTON}`

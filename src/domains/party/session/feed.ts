@@ -1,14 +1,15 @@
 /**
- * Takes every event of the stream into the room state, the player and the
- * passing lines.
+ * Takes every event of the stream into the room state, the player, the chat
+ * and the toaster.
  *
  * @module domains/party/session/feed
  */
 import { type RoomAction, updateRoom } from '@player/services/room-session'
+import { isOwnDoing, showActivity } from './activity'
 import { feedAsk } from './asks'
 import { describeEvent } from './describe'
 import type { RoomEvent } from './event-types'
-import { keepMoment, tell, tellMessage } from './notices'
+import { keepMoment, tellMessage } from './notices'
 import { applyToPlayer } from './player-bridge'
 import { endedLast, goOnAfter } from './queue-end'
 import { reduceEvent } from './reduce'
@@ -88,7 +89,10 @@ export const feedEvent = (event: RoomEvent): void => {
     tellMessage(event.data.message)
   const notice = describeEvent(before, event)
   if (!notice) return
-  tell(notice.text, notice.actorId)
+  if (!isOwnDoing(before, event)) {
+    const actor = before.members.find(({ userId }) => userId === notice.actorId)
+    showActivity(notice.text, actor?.avatar)
+  }
   if (isWorthKeeping(event)) keepMoment(notice.text)
 }
 

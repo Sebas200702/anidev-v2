@@ -3,22 +3,26 @@
  *
  * @module domains/party/session
  */
-export { takeOut } from './actions'
 export { callParty, type PartyAnswer } from './api'
 export { answerAsk } from './asks'
 export { sayInRoom, setChatOpen } from './chat'
 export { useCan, usePartySession } from './hooks'
 export {
-  closeRoom,
-  makeHost,
-  removeMember,
-  resetMemberLevels,
   setChatMode,
   setMemberChat,
   setMemberLevel,
-  setMemberRole,
   setRoleLevels,
 } from './manage'
+export {
+  applyListenerPreset,
+  changeMemberRole,
+  closeForEveryone,
+  handOverRoom,
+  resetPermissions,
+  takeOutMember,
+} from './manage-ask'
+export { askToLeave } from './ask-leave'
+export { clearRoomQueue, removeRoomItem } from './room-removal'
 export { resumeHere } from './player-bridge'
 export { closeStageCards, dismissEnding } from './dismiss'
 export { joinParty, leaveParty } from './runtime'

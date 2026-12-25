@@ -15,8 +15,11 @@ export interface ConfirmOptions {
   confirmLabel: string
   cancelLabel?: string
   tone?: ConfirmTone
-  /** A second way forward, between cancel and confirm. */
-  alternative?: { id: string; label: string }
+  /**
+   * Other ways forward, between cancel and confirm. Two or more stack at full
+   * width in the order given, cancel last.
+   */
+  alternatives?: readonly { id: string; label: string }[]
 }
 
 /** `'confirm'`, the alternative's id, or `null` when cancelled. */

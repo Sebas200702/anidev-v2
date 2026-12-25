@@ -5,14 +5,15 @@
  * @remarks
  * On one's own it empties the queue, asking first when something besides the
  * current item would be lost, and the toast brings it all back. In a room the
- * player *is* the room, so closing it leaves: one's own queue comes back,
- * paused and out of sight.
+ * player *is* the room, so closing it leaves through the room's own way out
+ * (which asks a host first): one's own queue comes back, paused and out of
+ * sight.
  */
 import { confirmAction } from '@components/confirm'
 import { toast } from '@components/toaster'
 import { getCurrentUid } from '@player/services/queue'
 import { captureEntries } from '@player/services/queue-restore'
-import { roomSessionStore } from '@player/services/room-state'
+import { type PlayerRoom, roomSessionStore } from '@player/services/room-state'
 import { createPlayback } from '@player/stores/use-player-store/initial'
 import { selectCurrentItem } from '@player/stores/use-player-store/selectors'
 import { playerStore } from '@player/stores/use-player-store/store'
@@ -22,8 +23,11 @@ import { getPositionAt } from '@player/utils/playback-position'
 import { dispatch } from './dispatch'
 import { canRestore, restoreRemoved } from './restore-queue'
 
-const leaveRoom = (leave: () => void) => {
-  leave()
+const leaveRoom = async (
+  leave: NonNullable<PlayerRoom['leave']>,
+  anchor?: HTMLElement
+) => {
+  if ((await leave(anchor)) === false) return
   const own = selectCurrentItem(playerStore.getState())
   playerStore.setState(({ ui }) => ({
     ui: { ...ui, layerMode: 'hidden', dismissedUid: own?.uid },
@@ -79,7 +83,7 @@ const reopen = (snapshot: QueueState, position: number, rate: number) => {
 /** @param anchor - The button pressed; a swipe has none */
 export const closePlayer = async (anchor?: HTMLElement): Promise<void> => {
   const { room } = roomSessionStore.getState()
-  if (room?.leave) return leaveRoom(room.leave)
+  if (room?.leave) return leaveRoom(room.leave, anchor)
   const { queue } = playerStore.getState()
   const isEmpty = queue.order.length === 0 && queue.history.length === 0
   if (room || isEmpty) {

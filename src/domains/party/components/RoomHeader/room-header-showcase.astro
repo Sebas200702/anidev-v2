@@ -6,11 +6,11 @@
  */
 import { RoomHeaderView, type RoomHeaderViewProps } from './RoomHeaderView'
 
-type Props = Omit<RoomHeaderViewProps, 'onLeave' | 'isAskingFirst'>
+type Props = Omit<RoomHeaderViewProps, 'onLeave'>
 
 const props = Astro.props as Props
 const noop = () => {}
 
 ---
 
-<RoomHeaderView {...props} isAskingFirst={false} onLeave={noop} />
+<RoomHeaderView {...props} onLeave={noop} />

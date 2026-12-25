@@ -3,7 +3,7 @@
  *
  * @module domains/player/components/QueueAddPicker
  */
-export { addRequestNow, formatAddedMessage } from './direct-add'
+export { addRequestNow } from './direct-add'
 export { PickerChecklist } from './PickerChecklist'
 export type { PickerChecklistProps } from './PickerChecklist'
 export { PickerFrame } from './PickerFrame'

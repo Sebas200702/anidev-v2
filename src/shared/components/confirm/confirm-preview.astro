@@ -79,7 +79,7 @@ const {
       confirmLabel: confirm,
       cancelLabel: cancel,
       tone: tone as ConfirmTone,
-      alternative: alternative ? { id: 'alternative', label: alternative } : undefined,
+      alternatives: alternative ? [{ id: 'alternative', label: alternative }] : undefined,
     })
     toast({ id: 'confirm-try', kind: 'info', title: `Answer: ${answer ?? 'cancelled'}` })
   })

@@ -1,11 +1,11 @@
 // @vitest-environment happy-dom
 import { PersonPanel } from '@party/components/PeopleTab/PersonPanel'
 import {
-  makeHost,
-  removeMember,
-  resetMemberLevels,
+  changeMemberRole,
+  handOverRoom,
+  resetPermissions,
   setMemberChat,
-  setMemberRole,
+  takeOutMember,
 } from '@party/session'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { makeMember, mount, press, setRoom, unmountAll } from './ui-support'
@@ -50,7 +50,7 @@ describe('PersonPanel', () => {
     )
     expect(host.textContent).toContain('2 changes from the role')
     await press(byLabel(host, 'Undo the changes of Mika'))
-    expect(resetMemberLevels).toHaveBeenCalledWith('u1')
+    expect(resetPermissions).toHaveBeenCalledWith('u1')
   })
 
   it('uses the singular for one change', async () => {
@@ -71,7 +71,7 @@ describe('PersonPanel', () => {
     await press(host.querySelector('button'))
     expect(onBack).toHaveBeenCalled()
     await press(host.querySelector('input[value="dj"]'))
-    expect(setMemberRole).toHaveBeenCalledWith('u1', 'dj')
+    expect(changeMemberRole).toHaveBeenCalledWith('u1', 'dj')
   })
 
   it('toggles who writes in the chat', async () => {
@@ -95,7 +95,7 @@ describe('PersonPanel', () => {
     ).toBe(true)
   })
 
-  it('asks twice before handing the room over or removing', async () => {
+  it('hands the room over or removes through the question', async () => {
     const host = await mount(
       <PersonPanel member={makeMember()} onBack={vi.fn()} />
     )
@@ -103,12 +103,8 @@ describe('PersonPanel', () => {
     const hand = buttons.find((b) => b.textContent === 'Make host')
     const remove = buttons.find((b) => b.textContent === 'Remove from room')
     await press(hand)
-    expect(hand?.textContent).toBe('Hand the room to Mika?')
-    expect(makeHost).not.toHaveBeenCalled()
-    await press(hand)
-    expect(makeHost).toHaveBeenCalledWith('u1')
+    expect(handOverRoom).toHaveBeenCalledWith('u1', hand)
     await press(remove)
-    await press(remove)
-    expect(removeMember).toHaveBeenCalledWith('u1')
+    expect(takeOutMember).toHaveBeenCalledWith('u1', remove)
   })
 })

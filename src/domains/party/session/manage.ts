@@ -1,116 +1,104 @@
 /**
- * What the host decides about the room and the people in it.
+ * What the host decides about the room, and who is in it.
  *
  * @module domains/party/session/manage
  * @remarks
- * Every change shows at once and is undone when the server refuses it; the
- * room's own event then confirms it for everybody.
+ * The room's own event confirms every change for everybody. Changes of one
+ * person live in `manage-member.ts`, the questions before them in
+ * `manage-ask.ts`.
  */
+import { toast } from '@components/toaster'
 import type {
   PartyChatMode,
-  PartyMemberRole,
-  PartyPermission,
-  PartyPermissionLevel,
   PartyRolePermissions,
   PartyRolePermissionsChange,
 } from '@party/types'
-import { callParty } from './api'
-import { tell } from './notices'
+import { send } from './manage-send'
+import { sayDone } from './manage-toasts'
+import { nameOf } from './selectors'
 import { partySessionStore } from './store'
-import type { PartyMember, PartySessionState } from './types'
+import type { PartySessionState } from './types'
 
-type Method = 'POST' | 'PATCH' | 'DELETE'
+export {
+  resetMemberLevels,
+  setMemberChat,
+  setMemberLevel,
+  setMemberRole,
+} from './manage-member'
 
-/** Sends a change of the open room; says so when it did not go through. */
-const send = async (
-  method: Method,
-  path: string,
-  body?: unknown
-): Promise<boolean> => {
-  const { code } = partySessionStore.getState()
-  const { isOk } = await callParty(method, `/${code}${path}`, body)
-  if (!isOk) tell('That did not go through. Try again.')
+/** Hands the room over. */
+export const makeHost = (userId: string): Promise<boolean> =>
+  send('POST', '/host', { userId }, () => makeHost(userId))
+
+/** Takes someone out for good. */
+export const removeMember = async (userId: string): Promise<boolean> => {
+  const name = nameOf(partySessionStore.getState(), userId)
+  const isOk = await send(
+    'DELETE',
+    `/members/${encodeURIComponent(userId)}`,
+    undefined,
+    () => removeMember(userId)
+  )
+  if (isOk) toast({ kind: 'removed', title: `${name} was removed` })
   return isOk
 }
 
-const editMember = async (
-  userId: string,
-  change: Partial<PartyMember>,
-  body: unknown
-): Promise<void> => {
-  const before = partySessionStore.getState().members
-  const swap = (member: PartyMember) =>
-    member.userId === userId ? { ...member, ...change } : member
-  const after = before.map(swap)
-  partySessionStore.setState({ members: after })
-  const isOk = await send(
-    'PATCH',
-    `/members/${encodeURIComponent(userId)}`,
-    body
-  )
-  // Someone else's news may have arrived meanwhile; only undo our own.
-  if (!isOk && partySessionStore.getState().members === after)
-    partySessionStore.setState({ members: before })
-}
-
-/** Makes someone a DJ or a listener; their own changes go away. */
-export const setMemberRole = (
-  userId: string,
-  role: Exclude<PartyMemberRole, 'host'>
-) => editMember(userId, { role, overrides: {} }, { role })
-
-/** Changes one permission of one person. */
-export const setMemberLevel = (
-  member: PartyMember,
-  permission: PartyPermission,
-  level: PartyPermissionLevel
-) => {
-  const { rolePermissions } = partySessionStore.getState()
-  const { [permission]: _previous, ...others } = member.overrides
-  const isLikeRole =
-    member.role !== 'host' && rolePermissions[member.role][permission] === level
-  const overrides = isLikeRole ? others : { ...others, [permission]: level }
-  return editMember(member.userId, { overrides }, { overrides })
-}
-
-/** Leaves someone with exactly what their role has. */
-export const resetMemberLevels = (userId: string) =>
-  editMember(userId, { overrides: {} }, { overrides: {} })
-
-/** Lets someone write in the chat, or mutes them. */
-export const setMemberChat = (userId: string, canChat: boolean) =>
-  editMember(userId, { canChat }, { canChat })
-
-/** Hands the room over. */
-export const makeHost = (userId: string) => send('POST', '/host', { userId })
-
-/** Takes someone out for good. */
-export const removeMember = (userId: string) =>
-  send('DELETE', `/members/${encodeURIComponent(userId)}`)
-
 /** Ends the room for everybody. */
-export const closeRoom = () => send('POST', '/close')
+export const closeRoom = (): Promise<boolean> =>
+  send('POST', '/close', undefined, closeRoom)
 
 const editRoom = async (
   change: Partial<Pick<PartySessionState, 'rolePermissions' | 'chatMode'>>,
-  body: unknown
-): Promise<void> => {
+  body: unknown,
+  retry: () => unknown
+): Promise<boolean> => {
   const { rolePermissions, chatMode } = partySessionStore.getState()
   partySessionStore.setState(change)
-  if (!(await send('PATCH', '', body)))
-    partySessionStore.setState({ rolePermissions, chatMode })
+  const isOk = await send('PATCH', '', body, retry)
+  if (!isOk) partySessionStore.setState({ rolePermissions, chatMode })
+  return isOk
 }
 
-/** Changes what the roles may do; what `change` leaves out stays. */
-export const setRoleLevels = (change: PartyRolePermissionsChange) => {
+const putRoleLevels = (
+  change: PartyRolePermissionsChange
+): Promise<boolean> => {
   const { dj, listener } = partySessionStore.getState().rolePermissions
   const rolePermissions: PartyRolePermissions = {
     dj: { ...dj, ...change.dj },
     listener: { ...listener, ...change.listener },
   }
-  return editRoom({ rolePermissions }, { rolePermissions: change })
+  return editRoom({ rolePermissions }, { rolePermissions: change }, () =>
+    putRoleLevels(change)
+  )
+}
+
+/** The levels `change` is about to overwrite. */
+const earlier = (
+  change: PartyRolePermissionsChange
+): PartyRolePermissionsChange => {
+  const { rolePermissions } = partySessionStore.getState()
+  return Object.fromEntries(
+    (['dj', 'listener'] as const).flatMap((role) => {
+      const names = Object.keys(change[role] ?? {})
+      const levels = Object.entries(rolePermissions[role])
+      const kept = levels.filter(([name]) => names.includes(name))
+      return names.length ? [[role, Object.fromEntries(kept)]] : []
+    })
+  )
+}
+
+/** Changes what the roles may do; what `change` leaves out stays. */
+export const setRoleLevels = async (
+  change: PartyRolePermissionsChange
+): Promise<void> => {
+  const before = earlier(change)
+  if (await putRoleLevels(change))
+    sayDone('party-rules', 'Room permissions changed', () =>
+      putRoleLevels(before)
+    )
 }
 
 /** Decides who may write in the chat. */
-export const setChatMode = (chatMode: PartyChatMode) =>
-  editRoom({ chatMode }, { chatMode })
+export const setChatMode = async (chatMode: PartyChatMode): Promise<void> => {
+  await editRoom({ chatMode }, { chatMode }, () => setChatMode(chatMode))
+}

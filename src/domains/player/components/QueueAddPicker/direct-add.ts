@@ -15,7 +15,6 @@ import {
   createChapterQueueItem,
   createEpisodeQueueItem,
 } from '@player/utils/queue-add'
-import { countNoun } from '@player/utils/media-noun'
 
 const toItem = (
   request: QueueAddRequest
@@ -55,18 +54,5 @@ export const addRequestNow = (request: QueueAddRequest): void => {
   // Like the shift-click enqueue: a running 30 s preview hands the player back.
   if (request.kind === 'music') previewSlot.stop()
   const { item, label } = entry
-  addWithFeedback([item], {
-    label,
-    roomText: (count) =>
-      `${count > 0 ? 'Added to queue' : 'Already in queue'}: ${label}`,
-  })
+  addWithFeedback([item], { label })
 }
-
-/** The line a room shows after the picker added episodes or chapters. */
-export const formatAddedMessage = (
-  count: number,
-  noun: 'episode' | 'chapter'
-): string =>
-  count > 0
-    ? `Added ${countNoun(count, noun)} to queue`
-    : `Those ${noun}s are already in the queue`

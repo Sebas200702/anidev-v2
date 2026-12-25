@@ -3,10 +3,7 @@
  *
  * @module domains/player/__tests__/components/queue-add-direct
  */
-import {
-  addRequestNow,
-  formatAddedMessage,
-} from '@player/components/QueueAddPicker/direct-add'
+import { addRequestNow } from '@player/components/QueueAddPicker/direct-add'
 import { resetTransport } from '@player/commands'
 import { createInitialState } from '@player/stores/use-player-store/initial'
 import { playerStore } from '@player/stores/use-player-store/store'
@@ -63,15 +60,5 @@ describe('addRequestNow', () => {
   it('leaves anime and manga to the picker', () => {
     addRequestNow({ kind: 'anime', malId: 1, title: 'X' })
     expect(queued()).toEqual([])
-  })
-})
-
-describe('formatAddedMessage, the room line', () => {
-  it('counts episodes and chapters', () => {
-    expect(formatAddedMessage(1, 'episode')).toBe('Added 1 episode to queue')
-    expect(formatAddedMessage(12, 'chapter')).toBe('Added 12 chapters to queue')
-    expect(formatAddedMessage(0, 'episode')).toBe(
-      'Those episodes are already in the queue'
-    )
   })
 })

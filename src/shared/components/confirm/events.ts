@@ -33,9 +33,10 @@ export const bindConfirm = (
   })
   on(confirmPart(dialog, 'cancel'), 'click', () => finish(null))
   on(confirmPart(dialog, 'accept'), 'click', () => finish('confirm'))
-  on(confirmPart(dialog, 'alternative'), 'click', () =>
-    finish(options.alternative?.id ?? null)
-  )
+  for (const { id } of options.alternatives ?? []) {
+    const button = dialog.querySelector(`[data-confirm-alternative="${id}"]`)
+    if (button) on(button, 'click', () => finish(id))
+  }
   on(dialog, 'cancel', (event) => {
     event.preventDefault()
     finish(null)

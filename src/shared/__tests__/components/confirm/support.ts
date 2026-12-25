@@ -10,6 +10,6 @@ export const markup = `
     <h2 id="confirm-title" data-confirm-title></h2>
     <p id="confirm-body" data-confirm-body></p>
     <button data-confirm-cancel></button>
-    <button data-confirm-alternative hidden></button>
+    <div data-confirm-alternatives></div>
     <button data-confirm-accept></button>
   </dialog>`

@@ -1,18 +1,13 @@
 // @vitest-environment happy-dom
 import { CopyInvite } from '@party/components/PeopleTab/CopyInvite'
 import { PeopleTab } from '@party/components/PeopleTab/PeopleTab'
-import { closeRoom } from '@party/session'
+import { closeForEveryone } from '@party/session'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import {
-  advance,
-  makeMember,
-  mount,
-  press,
-  setRoom,
-  unmountAll,
-} from './ui-support'
+import { makeMember, mount, press, setRoom, unmountAll } from './ui-support'
 
 vi.mock('@config/env')
+const toastInvite = vi.hoisted(() => vi.fn())
+vi.mock('@party/utils/toast-invite', () => ({ toastInvite }))
 vi.mock('@party/session', async () =>
   (await import('./ui-support')).sessionMock()
 )
@@ -27,14 +22,12 @@ const writeText = vi.fn()
 
 beforeEach(() => {
   vi.clearAllMocks()
-  vi.useFakeTimers()
   Object.defineProperty(navigator, 'clipboard', {
     value: { writeText },
     configurable: true,
   })
 })
 afterEach(async () => {
-  vi.useRealTimers()
   await unmountAll()
 })
 
@@ -50,24 +43,21 @@ const room = (myRole: 'host' | 'listener') =>
   })
 
 describe('CopyInvite', () => {
-  it('copies the room link, says so, and goes back to normal', async () => {
-    writeText.mockResolvedValue(undefined)
+  it.each([
+    ['copies the room link and says so', () => Promise.resolve(), 'copied'],
+    [
+      'says when it could not copy',
+      () => Promise.reject(new Error('no')),
+      'failed',
+    ],
+  ])('%s, keeping its label', async (_name, result, outcome) => {
+    writeText.mockImplementation(result)
     room('host')
     const host = await mount(<CopyInvite />)
-    expect(host.textContent).toBe('Copy invite link')
     await press(host.querySelector('button'))
     expect(writeText).toHaveBeenCalledWith(`${location.origin}/party/ABC`)
-    expect(host.textContent).toBe('Copied')
-    await advance(2100)
+    expect(toastInvite).toHaveBeenCalledWith(outcome)
     expect(host.textContent).toBe('Copy invite link')
-  })
-
-  it('says when it could not copy', async () => {
-    writeText.mockRejectedValue(new Error('denied'))
-    room('host')
-    const host = await mount(<CopyInvite />)
-    await press(host.querySelector('button'))
-    expect(host.textContent).toBe('Not copied')
   })
 })
 
@@ -104,9 +94,7 @@ describe('PeopleTab', () => {
       (b) => b.textContent === 'Close room for everyone'
     )
     await press(close)
-    expect(closeRoom).not.toHaveBeenCalled()
-    await press(close)
-    expect(closeRoom).toHaveBeenCalledTimes(1)
+    expect(closeForEveryone).toHaveBeenCalledWith(close)
   })
 
   it('has no heir line when the host is alone', async () => {

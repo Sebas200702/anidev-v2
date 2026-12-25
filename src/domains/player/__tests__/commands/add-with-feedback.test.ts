@@ -9,7 +9,11 @@ import { NO_ROOM, roomSessionStore } from '@player/services/room-state'
 import { createInitialState } from '@player/stores/use-player-store/initial'
 import { playerStore } from '@player/stores/use-player-store/store'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { lastToast, pressAction } from '@player/__tests__/helpers/feedback'
+import {
+  lastToast,
+  pressAction,
+  toasts,
+} from '@player/__tests__/helpers/feedback'
 import { makeItem } from '@player/__tests__/helpers/queue'
 
 vi.mock('@config/env')
@@ -19,8 +23,7 @@ vi.mock('@components/toaster', () => ({
 }))
 
 const order = () => playerStore.getState().queue.order
-const add = (...uids: string[]) =>
-  addWithFeedback(uids.map(makeItem), { roomText: (n) => `Added ${n}` })
+const add = (...uids: string[]) => addWithFeedback(uids.map(makeItem))
 
 beforeEach(() => {
   vi.clearAllMocks()
@@ -32,9 +35,7 @@ afterEach(() => roomSessionStore.setState(NO_ROOM))
 
 describe('addWithFeedback', () => {
   it('names a single item, with artwork and Undo', () => {
-    addWithFeedback([{ ...makeItem('a'), artworkUrl: '/a.webp' }], {
-      roomText: () => '',
-    })
+    addWithFeedback([{ ...makeItem('a'), artworkUrl: '/a.webp' }])
     expect(lastToast()).toMatchObject({
       kind: 'added',
       title: 'a added to the queue',
@@ -71,11 +72,53 @@ describe('addWithFeedback', () => {
     })
     expect(lastToast().action).toBeUndefined()
   })
+})
 
-  it('keeps the caller text and offers no Undo inside a room', () => {
-    roomSessionStore.setState({ room: { href: '/party/A' } as never })
+describe('addWithFeedback in a room', () => {
+  const undo = vi.fn()
+  const roomAdd = vi.fn()
+  const enter = (result: object) => {
+    roomAdd.mockResolvedValue(result)
+    roomSessionStore.setState({ room: { add: roomAdd } as never })
+  }
+
+  it('says added once the room has it, with its Undo', async () => {
+    enter({ outcome: 'added', undo })
+    add('a', 'b')
+    expect(toasts()).toEqual([])
+    await vi.waitFor(() => expect(toasts()).toHaveLength(1))
+    expect(lastToast()).toMatchObject({
+      kind: 'added',
+      title: '2 songs added to the queue',
+    })
+    await pressAction()
+    expect(undo).toHaveBeenCalledOnce()
+    expect(order()).toEqual(['now'])
+  })
+
+  it.each([
+    ['asked', 'info', 'Asked to add a'],
+    ['blocked', 'info', 'You cannot add to this room’s queue'],
+    ['failed', 'error', 'Could not reach the room'],
+  ])('says %s', async (outcome, kind, title) => {
+    enter({ outcome })
     add('a')
-    expect(lastToast()).toMatchObject({ title: 'Added 1' })
-    expect(lastToast().action).toBeUndefined()
+    await vi.waitFor(() => expect(toasts()).toHaveLength(1))
+    expect(lastToast()).toMatchObject({ kind, title })
+  })
+
+  it('retries a failed add', async () => {
+    enter({ outcome: 'failed' })
+    add('a')
+    await vi.waitFor(() => expect(toasts()).toHaveLength(1))
+    await pressAction()
+    expect(roomAdd).toHaveBeenCalledTimes(2)
+  })
+
+  it('does not send what the room already has', () => {
+    enter({ outcome: 'added' })
+    add('now')
+    expect(roomAdd).not.toHaveBeenCalled()
+    expect(lastToast()).toMatchObject({ title: 'Already in the queue' })
   })
 })
