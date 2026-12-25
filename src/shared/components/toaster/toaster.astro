@@ -1,0 +1,64 @@
+---
+/**
+ * Toaster — the container every notification is drawn in.
+ *
+ * @module shared/components/toaster/toaster
+ * @remarks
+ * Mounted once by the base layout and kept across view transitions. The list
+ * is a manual popover (top layer, so it shows over a fullscreen player) and
+ * stays closed while empty. The script moves the host into an open modal.
+ */
+import { Icon } from '@components/icon'
+import {
+  IconAlertCircle,
+  IconAlertTriangle,
+  IconCheck,
+  IconDownload,
+  IconLink,
+  IconLoader2,
+  IconPlaylistAdd,
+  IconTrash,
+  IconX,
+} from '@components/icon/icons'
+
+const icons = [
+  ['check', IconCheck],
+  ['trash', IconTrash],
+  ['add', IconPlaylistAdd],
+  ['info', IconAlertCircle],
+  ['alert', IconAlertTriangle],
+  ['spinner', IconLoader2],
+  ['link', IconLink],
+  ['download', IconDownload],
+  ['close', IconX],
+] as const
+---
+
+<div data-toaster transition:persist="toaster">
+  <div data-toaster-host>
+    <p class="sr-only" aria-live="polite" aria-atomic="true" data-toaster-polite></p>
+    <p class="sr-only" aria-live="assertive" aria-atomic="true" data-toaster-assertive></p>
+    <div
+      data-toaster-list
+      popover="manual"
+      class="pointer-events-none fixed top-auto right-4 bottom-4 left-auto z-50 m-0 hidden w-110 max-w-[calc(100vw-2rem)] flex-col gap-2.5 overflow-visible border-0 bg-transparent p-0 data-open:flex max-md:right-3 max-md:bottom-[calc(var(--fab-bottom,1rem)-0.5rem)] max-md:left-3 max-md:w-auto max-md:max-w-none"
+    >
+    </div>
+  </div>
+  {
+    icons.map(([name, icon]) => (
+      <template data-toast-icon={name}>
+        <Icon icon={icon} class={name === 'close' ? 'size-4' : 'size-6'} aria-hidden="true" />
+      </template>
+    ))
+  }
+</div>
+
+<script>
+  import { toast } from '@components/toaster'
+  import { flushAfterReload } from '@components/toaster/after-reload'
+  import { mountToaster } from '@components/toaster/script'
+
+  mountToaster()
+  flushAfterReload(toast)
+</script>

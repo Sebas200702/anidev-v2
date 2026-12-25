@@ -1,0 +1,27 @@
+---
+/**
+ * Confirm — the dialog {@link confirmAction} fills and opens.
+ *
+ * @module shared/components/confirm/confirm
+ */
+import * as css from './styles'
+---
+
+<dialog
+  data-confirm-dialog
+  aria-labelledby="confirm-title"
+  class="group data-[layout=anchored]:backdrop:bg-scrim/30 backdrop:bg-scrim/70 fixed m-auto w-80 max-w-[calc(100vw-1rem)] overflow-visible border-0 bg-transparent p-0 data-[layout=anchored]:m-0 data-[layout=sheet]:mb-0 data-[layout=sheet]:w-full data-[layout=sheet]:max-w-none"
+>
+  <span data-confirm-caret aria-hidden="true" class={css.CARET}></span>
+  <div class={css.PANEL}>
+    <div class="flex flex-col gap-1.5">
+      <h2 id="confirm-title" data-confirm-title class={css.TITLE}></h2>
+      <p id="confirm-body" data-confirm-body class={css.TEXT}></p>
+    </div>
+    <div class={css.ACTIONS}>
+      <button type="button" data-confirm-cancel class={css.CANCEL} autofocus></button>
+      <button type="button" data-confirm-alternative class={css.ALTERNATIVE} hidden></button>
+      <button type="button" data-confirm-accept class={css.ACCEPT.danger}></button>
+    </div>
+  </div>
+</dialog>

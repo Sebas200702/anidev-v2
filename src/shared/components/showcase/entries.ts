@@ -8,6 +8,7 @@ import { apiDocsShowcaseEntries } from './entries-api-docs'
 import { contentShowcaseEntries } from './entries-content'
 import { continueShowcaseEntries } from './entries-continue'
 import { designSystemShowcaseEntries } from './entries-design-system'
+import { feedbackShowcaseEntries } from './entries-feedback'
 import { genreShowcaseEntries } from './entries-genre'
 import { headingShowcaseEntries } from './entries-heading'
 import { iconShowcaseEntries } from './entries-icons'
@@ -53,4 +54,5 @@ export const sharedShowcaseEntries: readonly ShowcaseEntry[] = [
   ...shelfShowcaseEntries,
   ...continueShowcaseEntries,
   ...shellShowcaseEntries,
+  ...feedbackShowcaseEntries,
 ]

@@ -1,0 +1,86 @@
+---
+/**
+ * ConfirmPreview — the confirmation drawn in place for `/showcase` (not a
+ * dialog), with a button that asks the real one.
+ *
+ * @module shared/components/confirm/confirm-preview
+ */
+import * as css from './styles'
+import type { ConfirmTone } from './types'
+
+interface Props {
+  title: string
+  body?: string
+  confirmLabel: string
+  cancelLabel?: string
+  tone?: ConfirmTone
+  alternativeLabel?: string
+  layout?: 'anchored' | 'sheet' | 'center'
+}
+
+const {
+  title,
+  body,
+  confirmLabel,
+  cancelLabel = 'Cancel',
+  tone = 'danger',
+  alternativeLabel,
+  layout = 'anchored',
+} = Astro.props as Props
+---
+
+<div class="flex w-full flex-col items-end gap-4">
+  <button
+    type="button"
+    class="button-ghost min-h-11"
+    data-confirm-try
+    data-title={title}
+    data-body={body}
+    data-confirm={confirmLabel}
+    data-cancel={cancelLabel}
+    data-tone={tone}
+    data-alternative={alternativeLabel}
+  >
+    Ask it
+  </button>
+  <div
+    class="group relative w-80 max-w-full data-[layout=sheet]:w-full"
+    data-layout={layout}
+    data-side="below"
+    data-alternative={alternativeLabel ? '' : undefined}
+  >
+    <span aria-hidden="true" class:list={[css.CARET, 'right-8']}></span>
+    <div class={css.PANEL}>
+      <div class="flex flex-col gap-1.5">
+        <p class={css.TITLE}>{title}</p>
+        {body && <p class={css.TEXT}>{body}</p>}
+      </div>
+      <div class={css.ACTIONS} aria-hidden="true">
+        <span class:list={[css.CANCEL, 'cursor-default']}>{cancelLabel}</span>
+        {alternativeLabel && <span class={css.ALTERNATIVE}>{alternativeLabel}</span>}
+        <span class={css.ACCEPT[tone]}>{confirmLabel}</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  import { confirmAction, type ConfirmTone } from '@components/confirm'
+  import { toast } from '@components/toaster'
+
+  document.addEventListener('click', async (event) => {
+    const button = (event.target as Element | null)?.closest<HTMLElement>('[data-confirm-try]')
+    if (!button) return
+    const { title = '', body, confirm = '', cancel, tone, alternative } = button.dataset
+    const answer = await confirmAction({
+      anchor: button,
+      title,
+      body,
+      confirmLabel: confirm,
+      cancelLabel: cancel,
+      tone: tone as ConfirmTone,
+      alternative: alternative ? { id: 'alternative', label: alternative } : undefined,
+    })
+    toast({ id: 'confirm-try', kind: 'info', title: `Answer: ${answer ?? 'cancelled'}` })
+  })
+</script>
