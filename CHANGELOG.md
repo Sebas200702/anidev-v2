@@ -3,6 +3,36 @@
 Updated automatically on every release by `.github/workflows/deploy.yml`
 (`chore(release): vX.Y.Z` commit on `master`). Do not edit by hand.
 
+## [0.77.0](https://github.com/Sebas200702/anidev-v2/compare/v0.76.1...v0.77.0) (2026-12-25)
+
+### Features
+
+- **continue:** confirm a removal and offer undo ([d9fd2b7](https://github.com/Sebas200702/anidev-v2/commit/d9fd2b77cb5b60dbfd2aca29fa8bdb839d59ea3a))
+- **feedback:** add the shared toaster and confirmation ([848d06b](https://github.com/Sebas200702/anidev-v2/commit/848d06bfd27dab7047bfd76b31eaef1fee617ebd))
+- **party:** ask and report through the shared feedback ([fb9aab1](https://github.com/Sebas200702/anidev-v2/commit/fb9aab1aa04037042be16a4d7329d9ec6ca2a5bd))
+- **player:** report queue and player actions in the toaster ([423c6cb](https://github.com/Sebas200702/anidev-v2/commit/423c6cbc8a136ed9d66af7f9021361236b8a901a))
+- **settings:** report account and settings actions in the toaster ([486758f](https://github.com/Sebas200702/anidev-v2/commit/486758f316d2be998cb1ed1afdd42ac4992c6c25))
+
+### Bug Fixes
+
+- **feedback:** close the gaps found on the running app ([bb66fcb](https://github.com/Sebas200702/anidev-v2/commit/bb66fcb408354855a54d0e510697e64de99ffbf1))
+- **feedback:** keep undo and retry from overriding later changes ([692c186](https://github.com/Sebas200702/anidev-v2/commit/692c186a82f12dc717b0343cd1326879107b851a))
+- **feedback:** settle refused changes per field ([809f87e](https://github.com/Sebas200702/anidev-v2/commit/809f87eebb8696e8f28afad6e7004105816c60ec))
+- **party:** mark the room calls that report their own failures ([13d92b6](https://github.com/Sebas200702/anidev-v2/commit/13d92b6a2bfe5531b783523ab46e1dcd42a9940c))
+- **picture:** keep absolute figures out of the document flow ([8be0cdc](https://github.com/Sebas200702/anidev-v2/commit/8be0cdca47acc43ca215f508b03d02d15392d919))
+
+### Performance Improvements
+
+- **build:** merge widely shared client modules ([2c34c8b](https://github.com/Sebas200702/anidev-v2/commit/2c34c8b05e46d63ae6a1ed3121512d7b0b633788))
+
+### Tests
+
+- **e2e:** give the registration journey its own rate limit ([b8255e0](https://github.com/Sebas200702/anidev-v2/commit/b8255e0caba0852dc58cb9fc7079d70cb0cae13c))
+
+### Documentation
+
+- **feedback:** record the verification of the shared feedback ([859ec99](https://github.com/Sebas200702/anidev-v2/commit/859ec9900a9e4a11ffb397b007cb05bd1ad37fe1))
+
 ## [0.76.1](https://github.com/Sebas200702/anidev-v2/compare/v0.76.0...v0.76.1) (2026-12-25)
 
 ### Bug Fixes
