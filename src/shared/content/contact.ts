@@ -19,7 +19,6 @@ import { CONTACT_EMAIL, ISSUES_URL, REPO_URL } from './constants'
 const COMMUNITY_DESCRIPTIONS: Record<string, string> = {
   Discord: 'Chat with the community and the team.',
   X: 'News and updates.',
-  YouTube: 'Videos from the project.',
 }
 
 const communityCards: ContactCardProps[] = FOOTER_SOCIAL_LINKS.filter(

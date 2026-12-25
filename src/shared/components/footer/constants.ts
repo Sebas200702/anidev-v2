@@ -7,7 +7,6 @@ import {
   IconBrandDiscord,
   IconBrandGithub,
   IconBrandX,
-  IconBrandYoutube,
   IconMail,
 } from '@tabler/icons-react'
 
@@ -21,13 +20,8 @@ export const FOOTER_SOCIAL_LINKS = [
   { name: 'X', href: 'https://x.com/anidev', icon: IconBrandX },
   {
     name: 'Discord',
-    href: 'https://discord.gg/anidev',
+    href: 'https://discord.gg/qYU5R3Rw2W',
     icon: IconBrandDiscord,
-  },
-  {
-    name: 'YouTube',
-    href: 'https://youtube.com/@anidev',
-    icon: IconBrandYoutube,
   },
   { name: 'Email', href: 'mailto:contact@anidev.app', icon: IconMail },
 ] as const

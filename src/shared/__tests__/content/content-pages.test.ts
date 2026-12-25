@@ -141,8 +141,9 @@ describe('page structure', () => {
   it('contact has channel cards with icons and a checklist', () => {
     const blocks = CONTACT_SECTIONS.flatMap((s) => s.blocks)
     const cards = blocks.flatMap((b) => (b.type === 'cards' ? b.items : []))
-    expect(cards.length).toBeGreaterThanOrEqual(6)
+    expect(cards.length).toBeGreaterThanOrEqual(5)
     expect(cards.every((card) => card.icon)).toBe(true)
+    expect(JSON.stringify(cards)).not.toContain('youtube.com')
     expect(blocks.some((b) => b.type === 'checklist')).toBe(true)
   })
 })
