@@ -10,6 +10,10 @@
   <img alt="PostgreSQL" src="https://img.shields.io/badge/PostgreSQL-database-4a89ff?style=flat-square&labelColor=121212">
 </p>
 
+<p align="center">
+  <a href="https://anidev.app"><b>Live site: anidev.app</b></a>
+</p>
+
 AniDev is an open **catalog to discover anime, manga and anime music**, with a
 built-in player: search, entity pages, lists, watch progress, onboarding and
 preferences, and optimized streaming, served by a fast SSR backend. It is free, ad-free and open
