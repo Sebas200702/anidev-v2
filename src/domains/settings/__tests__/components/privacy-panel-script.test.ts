@@ -3,13 +3,22 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { installEnumerableStorage } from '@settings/__tests__/support/enumerable-storage'
 
 vi.mock('@config/env')
-const announce = vi.hoisted(() => vi.fn())
-vi.mock('@settings/components/settings-page/script', () => ({ announce }))
+const m = await vi.hoisted(async () =>
+  (
+    await import('@settings/__tests__/support/feedback-mocks')
+  ).createFeedbackMocks()
+)
+vi.mock('@components/toaster', () => m)
+vi.mock('@components/confirm', () => m)
 const shell = vi.hoisted(() => ({ id: null as string | null }))
 vi.mock('@utils/client-session', () => ({
   readCachedShell: () => (shell.id ? { user: { id: shell.id } } : null),
 }))
 
+import {
+  lastToast,
+  pressToast,
+} from '@settings/__tests__/support/feedback-mocks'
 import { LOCAL_PROGRESS_KEY } from '@player/constants'
 import { PROGRESS_STORAGE_PREFIX } from '@player/engines/manga/constants'
 import { initPrivacyPanel } from '@settings/components/privacy-panel/script'
@@ -20,7 +29,6 @@ const press = (kind: string) => {
   const button = document.querySelector(
     `[data-privacy-clear=${kind}]`
   ) as HTMLButtonElement
-  button.click()
   button.click()
   return button
 }
@@ -63,15 +71,35 @@ describe('initPrivacyPanel', () => {
     expect(initPrivacyPanel()).toBeUndefined()
   })
 
-  it('needs a second press before clearing', async () => {
+  it.each([
+    ['episodes', 'Clear episode progress?'],
+    ['chapters', 'Clear chapter progress?'],
+    ['searches', 'Clear your searches?'],
+  ])('asks before clearing %s', async (kind, title) => {
+    m.confirmAction.mockResolvedValueOnce(null)
     dispose = initPrivacyPanel()
     localStorage.setItem(LOCAL_PROGRESS_KEY, '1')
-    ;(
-      document.querySelector('[data-privacy-clear=episodes]') as HTMLElement
-    ).click()
+    const button = press(kind)
     await flush()
+    expect(m.confirmAction).toHaveBeenCalledWith(
+      expect.objectContaining({ anchor: button, title, tone: 'danger' })
+    )
     expect(localStorage.getItem(LOCAL_PROGRESS_KEY)).toBe('1')
-    expect(announce).not.toHaveBeenCalled()
+    expect(fetchMock).not.toHaveBeenCalled()
+    expect(m.toast).not.toHaveBeenCalled()
+  })
+
+  it('says that account chapters stay when there is a session', async () => {
+    shell.id = 'a'
+    dispose = initPrivacyPanel()
+    press('chapters')
+    await flush()
+    expect(m.confirmAction).toHaveBeenCalledWith(
+      expect.objectContaining({
+        body: expect.stringContaining('Progress saved in your account stays'),
+        tone: 'default',
+      })
+    )
   })
 
   it('clears local episode progress for a visitor', async () => {
@@ -83,7 +111,8 @@ describe('initPrivacyPanel', () => {
     expect(localStorage.getItem(`${LOCAL_PROGRESS_KEY}:guest`)).toBeNull()
     expect(localStorage.getItem(LOCAL_PROGRESS_KEY)).toBeNull()
     expect(fetchMock).not.toHaveBeenCalled()
-    expect(announce).toHaveBeenCalledWith('Cleared')
+    expect(lastToast(m).title).toBe('Episode progress cleared')
+    expect(lastToast(m).action).toBeUndefined()
   })
 
   it('also clears the account progress when signed in', async () => {
@@ -126,6 +155,7 @@ describe('initPrivacyPanel', () => {
     ]
     for (const key of keys) localStorage.setItem(key, '1')
     press('episodes')
+    await flush()
     press('chapters')
     await flush()
     expect(keys.map((key) => localStorage.getItem(key))).toEqual([
@@ -143,7 +173,7 @@ describe('initPrivacyPanel', () => {
     expect(fetchMock).toHaveBeenCalledWith('/api/search-history', {
       method: 'DELETE',
     })
-    expect(announce).toHaveBeenCalledWith('Cleared')
+    expect(lastToast(m).title).toBe('Searches cleared')
   })
 
   it('reports a failure and lets the user try again', async () => {
@@ -151,8 +181,16 @@ describe('initPrivacyPanel', () => {
     dispose = initPrivacyPanel()
     const button = press('searches')
     await flush()
-    expect(announce).toHaveBeenCalledWith('Could not clear it. Try again')
     expect(button.disabled).toBe(false)
+    expect(lastToast(m)).toMatchObject({
+      kind: 'error',
+      title: 'Could not clear it',
+      action: { label: 'Retry' },
+    })
+    fetchMock.mockResolvedValue({ ok: true })
+    await pressToast(m)
+    expect(lastToast(m).title).toBe('Searches cleared')
+    expect(button.disabled).toBe(true)
   })
 
   it('ignores clicks outside the buttons and stops after dispose', async () => {

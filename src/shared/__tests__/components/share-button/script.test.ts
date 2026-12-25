@@ -1,29 +1,27 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { lastToast } from '@settings/__tests__/support/feedback-mocks'
 import { initShareButtons } from '@components/share-button/script'
+
+const m = await vi.hoisted(async () =>
+  (
+    await import('@settings/__tests__/support/feedback-mocks')
+  ).createFeedbackMocks()
+)
+vi.mock('@components/toaster', () => m)
 
 type Listener = () => unknown
 
-const createButton = (dataset: Record<string, string>, withStatus = true) => {
+const createButton = (dataset: Record<string, string>) => {
   const listeners = new Map<string, Listener>()
-  const status = { textContent: 'stale' }
-  const writes: string[] = []
-  Object.defineProperty(status, 'textContent', {
-    get: () => writes[writes.length - 1] ?? 'stale',
-    set: (value: string) => void writes.push(value),
-  })
   const button = {
     dataset,
-    parentElement: {
-      querySelector: (selector: string) =>
-        withStatus && selector === '[data-share-status]' ? status : null,
-    },
     addEventListener: (type: string, listener: Listener) =>
       void listeners.set(type, listener),
     removeEventListener: (type: string, listener: Listener) => {
       if (listeners.get(type) === listener) listeners.delete(type)
     },
   }
-  return { button, listeners, writes }
+  return { button, listeners }
 }
 
 const stubDocument = (buttons: unknown[]) =>
@@ -34,13 +32,14 @@ const stubDocument = (buttons: unknown[]) =>
 
 afterEach(() => {
   vi.unstubAllGlobals()
+  vi.clearAllMocks()
 })
 
 describe('initShareButtons', () => {
   it('shares the data attributes through navigator.share and stays silent', async () => {
     const share = vi.fn().mockResolvedValue(undefined)
     vi.stubGlobal('navigator', { share, clipboard: undefined })
-    const { button, listeners, writes } = createButton({
+    const { button, listeners } = createButton({
       url: 'https://example.com/a',
       title: 'Anime',
       text: 'Watch it',
@@ -55,13 +54,13 @@ describe('initShareButtons', () => {
       title: 'Anime',
       text: 'Watch it',
     })
-    expect(writes).toEqual(['', ''])
+    expect(m.toast).not.toHaveBeenCalled()
   })
 
-  it('copies the link when navigator.share is missing and announces it', async () => {
+  it('copies the link when navigator.share is missing and says so', async () => {
     const writeText = vi.fn().mockResolvedValue(undefined)
     vi.stubGlobal('navigator', { clipboard: { writeText } })
-    const { button, listeners, writes } = createButton({
+    const { button, listeners } = createButton({
       url: 'https://example.com/b',
     })
     stubDocument([button])
@@ -70,34 +69,24 @@ describe('initShareButtons', () => {
     await listeners.get('click')?.()
 
     expect(writeText).toHaveBeenCalledWith('https://example.com/b')
-    expect(writes).toEqual(['', 'Link copied'])
+    expect(lastToast(m)).toMatchObject({
+      kind: 'success',
+      title: 'Link copied',
+    })
   })
 
-  it('announces a failure when neither share nor clipboard exist', async () => {
+  it('says it failed when neither share nor clipboard exist', async () => {
     vi.stubGlobal('navigator', {})
-    const { button, listeners, writes } = createButton({})
+    const { button, listeners } = createButton({})
     stubDocument([button])
 
     initShareButtons()
     await listeners.get('click')?.()
 
-    expect(writes).toEqual(['', 'Could not share this link'])
-  })
-
-  it('does not throw when the status region is absent', async () => {
-    const writeText = vi.fn().mockResolvedValue(undefined)
-    vi.stubGlobal('navigator', { clipboard: { writeText } })
-    const { button, listeners, writes } = createButton(
-      { url: 'https://example.com/c' },
-      false
-    )
-    stubDocument([button])
-
-    initShareButtons()
-    await listeners.get('click')?.()
-
-    expect(writeText).toHaveBeenCalledOnce()
-    expect(writes).toEqual([])
+    expect(lastToast(m)).toMatchObject({
+      kind: 'error',
+      title: 'Could not share this link',
+    })
   })
 
   it('removes every listener when the disposer runs', () => {

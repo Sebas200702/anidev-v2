@@ -13,9 +13,18 @@ import {
   stubFetch,
   stubNavigation,
 } from '@shared/__tests__/support/form-page'
+import { lastToast } from '@settings/__tests__/support/feedback-mocks'
 import { initOnboardingTheme } from '@user/components/onboarding-theme/script'
 import { DEFAULT_APPEARANCE, THEME_PRESETS } from '@utils/theme'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+
+const m = await vi.hoisted(async () =>
+  (
+    await import('@settings/__tests__/support/feedback-mocks')
+  ).createFeedbackMocks()
+)
+vi.mock('@components/toaster', () => m)
+vi.mock('@components/confirm', () => m)
 
 const option = (id = '') => `<label data-theme-option="${id}">
   <input type="radio" name="theme" value="${id}" />
@@ -104,9 +113,34 @@ it('creates, edits and deletes a theme', async () => {
   expect(document.body.textContent).toContain('Reef')
 
   get('[data-theme-edit]').click()
+  m.confirmAction.mockResolvedValueOnce(null)
   get('[data-editor-delete]').click()
+  await settle()
+  expect(get('[data-theme-editor]').hidden).toBe(false)
+  expect(getTheme()).toBe(created)
+
+  get('[data-editor-delete]').click()
+  await settle()
+  expect(m.confirmAction).toHaveBeenLastCalledWith(
+    expect.objectContaining({
+      anchor: get('[data-editor-delete]'),
+      title: 'Delete theme?',
+      tone: 'default',
+    })
+  )
+  expect(get('[data-theme-editor]').hidden).toBe(true)
   expect(getTheme()).toBe('anidev')
-  expect((await save()).customThemes).toEqual([])
+  expect(lastToast(m)).toMatchObject({
+    kind: 'removed',
+    title: 'Theme deleted',
+    detail: 'Reef',
+    action: { label: 'Undo' },
+  })
+  await lastToast(m).action?.run()
+  expect(getTheme()).toBe(created)
+  expect((await save()).customThemes).toMatchObject([
+    { id: created, name: 'Reef', hue: 190 },
+  ])
 })
 
 it('forgets a draft that was cancelled, and takes any accent', async () => {

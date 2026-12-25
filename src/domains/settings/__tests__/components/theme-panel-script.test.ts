@@ -3,15 +3,18 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { installMemoryStorage } from '@settings/__tests__/support/memory-storage'
 
 vi.mock('@config/env')
+const f = await vi.hoisted(async () =>
+  (
+    await import('@settings/__tests__/support/feedback-mocks')
+  ).createFeedbackMocks()
+)
+vi.mock('@components/toaster', () => f)
 const m = vi.hoisted(() => ({
-  announce: vi.fn(),
+  apply: vi.fn(),
   savePreferences: vi.fn(),
   bindThemeControls: vi.fn(),
   updateCachedAppearance: vi.fn(),
   invalidateCachedShell: vi.fn(),
-}))
-vi.mock('@settings/components/settings-page/script', () => ({
-  announce: m.announce,
 }))
 vi.mock('@user/components/onboarding-step/script', () => ({
   savePreferences: m.savePreferences,
@@ -27,6 +30,8 @@ vi.mock('@utils/theme', () => ({
   buildAppearanceCss: (a: { mode: string }) => `css:${a.mode}`,
 }))
 
+import { dismissChangeToasts } from '@settings/utils/change-toast'
+import { lastToast } from '@settings/__tests__/support/feedback-mocks'
 import { initThemePanel } from '@settings/components/theme-panel/script'
 import { APPEARANCE_KEY, THEME_CSS_KEY } from '@settings/constants'
 
@@ -38,12 +43,17 @@ const options = () =>
   m.bindThemeControls.mock.calls[0]?.[0] as {
     kept: unknown
     signal: AbortSignal
-    onChange: (a: unknown) => void
+    onChange: (a: unknown, options?: { isSilent: boolean }) => void
   }
 
 beforeEach(() => {
+  dismissChangeToasts()
   vi.clearAllMocks()
   vi.useFakeTimers()
+  vi.advanceTimersByTime(60_000)
+  m.bindThemeControls.mockReturnValue(
+    Object.assign(() => ({ mode: 'system' }), { apply: m.apply })
+  )
   storage = installMemoryStorage()
 })
 afterEach(() => {
@@ -74,7 +84,7 @@ describe('initThemePanel', () => {
     await vi.advanceTimersByTimeAsync(500)
     expect(storage.getItem(APPEARANCE_KEY)).toBe('{"mode":"dark"}')
     expect(storage.getItem(THEME_CSS_KEY)).toBe('css:dark')
-    expect(m.announce).toHaveBeenCalledWith('Saved')
+    expect(lastToast(f).title).toBe('Theme saved')
     expect(m.savePreferences).not.toHaveBeenCalled()
     expect(m.invalidateCachedShell).not.toHaveBeenCalled()
   })
@@ -87,7 +97,7 @@ describe('initThemePanel', () => {
     options().onChange(appearance)
     await vi.advanceTimersByTimeAsync(500)
     expect(storage.getItem(APPEARANCE_KEY)).toBe('{"mode":"dark"}')
-    expect(m.announce).toHaveBeenCalledTimes(1)
+    expect(f.toast).toHaveBeenCalledTimes(1)
   })
 
   it('hands a visitor look back to the controls', () => {
@@ -117,7 +127,7 @@ describe('initThemePanel', () => {
       themeMode: 'dark',
     })
     expect(m.invalidateCachedShell).toHaveBeenCalled()
-    expect(m.announce).toHaveBeenCalledWith('Saved')
+    expect(lastToast(f).title).toBe('Theme saved')
   })
 
   it('says so when the account could not be saved', async () => {
@@ -127,7 +137,11 @@ describe('initThemePanel', () => {
     options().onChange(appearance)
     await vi.advanceTimersByTimeAsync(500)
     expect(m.updateCachedAppearance).not.toHaveBeenCalled()
-    expect(m.announce).toHaveBeenCalledWith('Could not save it')
+    expect(lastToast(f)).toMatchObject({
+      kind: 'error',
+      title: 'Could not save your theme',
+      action: { label: 'Retry' },
+    })
   })
 
   it('says so when the browser storage is blocked', async () => {
@@ -138,6 +152,34 @@ describe('initThemePanel', () => {
     dispose = initThemePanel()
     options().onChange(appearance)
     await vi.advanceTimersByTimeAsync(500)
-    expect(m.announce).toHaveBeenCalledWith('Could not save it')
+    expect(lastToast(f)).toMatchObject({
+      kind: 'error',
+      title: 'Could not save your theme',
+      action: { label: 'Retry' },
+    })
+  })
+
+  it('goes back to the look from before with Undo', async () => {
+    document.body.innerHTML = '<form data-theme-panel></form>'
+    dispose = initThemePanel()
+    options().onChange({ mode: 'light' })
+    await vi.advanceTimersByTimeAsync(500)
+    options().onChange(appearance)
+    await vi.advanceTimersByTimeAsync(500)
+    await lastToast(f).action?.run()
+    expect(m.apply).toHaveBeenCalledWith({ mode: 'system' })
+    expect(storage.getItem(APPEARANCE_KEY)).toBe('{"mode":"system"}')
+    expect(storage.getItem(THEME_CSS_KEY)).toBe('css:system')
+  })
+
+  it('saves in silence what says so itself, and nothing unchanged', async () => {
+    document.body.innerHTML = '<form data-theme-panel></form>'
+    dispose = initThemePanel()
+    options().onChange({ mode: 'system' })
+    await vi.advanceTimersByTimeAsync(500)
+    options().onChange(appearance, { isSilent: true })
+    await vi.advanceTimersByTimeAsync(500)
+    expect(storage.getItem(APPEARANCE_KEY)).toBe('{"mode":"dark"}')
+    expect(f.toast).not.toHaveBeenCalled()
   })
 })

@@ -24,6 +24,9 @@ export const userListEntrySchema = z.object({
   isFavorite: z.boolean().optional(),
   score: z.number().min(1).max(10).nullable().optional(),
   episodesWatched: countField.nullable().optional(),
+  // Sent when a removal is undone, so the entry keeps its place.
+  addedAt: z.iso.datetime().optional(),
+  updatedAt: z.iso.datetime().optional(),
 })
 
 const userListApiEntrySchema = z.object({

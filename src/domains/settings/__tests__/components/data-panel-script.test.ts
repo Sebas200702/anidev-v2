@@ -3,9 +3,19 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { installEnumerableStorage } from '@settings/__tests__/support/enumerable-storage'
 
 vi.mock('@config/env')
-const announce = vi.hoisted(() => vi.fn())
-vi.mock('@settings/components/settings-page/script', () => ({ announce }))
+const m = await vi.hoisted(async () =>
+  (
+    await import('@settings/__tests__/support/feedback-mocks')
+  ).createFeedbackMocks()
+)
+vi.mock('@components/toaster', () => m)
+vi.mock('@components/confirm', () => m)
 
+import { dismissChangeToasts } from '@settings/utils/change-toast'
+import {
+  lastToast,
+  pressToast,
+} from '@settings/__tests__/support/feedback-mocks'
 import { SETTINGS_KEYS, SYNC_MODE_KEY } from '@settings/constants'
 import { initDataPanel } from '@settings/components/data-panel/script'
 
@@ -16,24 +26,25 @@ let listener: AbortController
 
 const html = `<div data-data-panel>
   <input type="checkbox" name="sync" />
-  <input type="file" name="file" />
+  <label><input type="file" name="file" /></label>
   <button data-data-export>Export</button>
   <button data-data-reset="all">Reset</button>
   <button data-data-reset="titles">Titles</button>
 </div>`
-const click = (selector: string) => {
-  const button = document.querySelector(selector) as HTMLElement
-  button.click()
-  button.click()
+const click = async (selector: string) => {
+  ;(document.querySelector(selector) as HTMLElement).click()
+  await flush()
 }
 const pick = async (file: File) => {
   const input = document.querySelector('[name=file]') as HTMLInputElement
   Object.defineProperty(input, 'files', { value: [file], configurable: true })
   input.dispatchEvent(new Event('change', { bubbles: true }))
   await flush()
+  await flush()
 }
 
 beforeEach(() => {
+  dismissChangeToasts()
   installEnumerableStorage()
   vi.clearAllMocks()
   document.body.innerHTML = html
@@ -67,7 +78,7 @@ describe('initDataPanel', () => {
     expect(sync.checked).toBe(false)
   })
 
-  it('stores the sync choice and tells the groups', () => {
+  it('stores the sync choice and tells the groups', async () => {
     dispose = initDataPanel()
     const sync = document.querySelector('[name=sync]') as HTMLInputElement
     sync.checked = false
@@ -77,7 +88,10 @@ describe('initDataPanel', () => {
     sync.checked = true
     sync.dispatchEvent(new Event('change', { bubbles: true }))
     expect(localStorage.getItem(SYNC_MODE_KEY)).toBeNull()
-    expect(announce).toHaveBeenCalledWith('Saved')
+    expect(lastToast(m).title).toBe('Saved')
+    await pressToast(m)
+    expect(localStorage.getItem(SYNC_MODE_KEY)).toBeNull()
+    expect(sync.checked).toBe(true)
   })
 
   it('exports the snapshot as a file', () => {
@@ -91,16 +105,37 @@ describe('initDataPanel', () => {
     ;(document.querySelector('[data-data-export]') as HTMLElement).click()
     expect(create).toHaveBeenCalledOnce()
     expect(click).toHaveBeenCalledOnce()
+    expect(lastToast(m).title).toBe('Preferences exported')
     expect(revoke).toHaveBeenCalledWith('blob:x')
   })
 
-  it('imports the known groups of a file', async () => {
+  it('asks before importing, then offers to undo', async () => {
+    localStorage.setItem(SETTINGS_KEYS.site, '{"a":0}')
     dispose = initDataPanel()
     await pick(
       new File([JSON.stringify({ site: { a: 1 }, nope: { b: 2 } })], 'p.json')
     )
+    expect(m.confirmAction).toHaveBeenCalledWith(
+      expect.objectContaining({
+        anchor: document.querySelector('label'),
+        title: 'Import preferences?',
+        tone: 'default',
+      })
+    )
     expect(localStorage.getItem(SETTINGS_KEYS.site)).toBe('{"a":1}')
-    expect(announce).toHaveBeenCalledWith('Preferences imported')
+    expect(lastToast(m).title).toBe('Preferences imported')
+    events = []
+    await pressToast(m)
+    expect(localStorage.getItem(SETTINGS_KEYS.site)).toBe('{"a":0}')
+    expect(events).toContain(SETTINGS_KEYS.site)
+  })
+
+  it('imports nothing when the question is cancelled', async () => {
+    m.confirmAction.mockResolvedValueOnce(null)
+    dispose = initDataPanel()
+    await pick(new File(['{"site":{"a":1}}'], 'p.json'))
+    expect(localStorage.getItem(SETTINGS_KEYS.site)).toBeNull()
+    expect(m.toast).not.toHaveBeenCalled()
   })
 
   it.each([
@@ -110,13 +145,21 @@ describe('initDataPanel', () => {
   ])('rejects a file with %s', async (_name, body) => {
     dispose = initDataPanel()
     await pick(new File([body], 'p.json'))
-    expect(announce).toHaveBeenCalledWith('That file does not work')
+    expect(lastToast(m)).toMatchObject({
+      kind: 'error',
+      title: 'That file does not work',
+    })
+    expect(m.confirmAction).not.toHaveBeenCalled()
   })
 
   it('rejects a file that is too large', async () => {
     dispose = initDataPanel()
     await pick(new File(['x'.repeat(20_000)], 'p.json'))
-    expect(announce).toHaveBeenCalledWith('That file does not work')
+    expect(lastToast(m)).toMatchObject({
+      kind: 'error',
+      title: 'That file does not work',
+    })
+    expect(m.confirmAction).not.toHaveBeenCalled()
   })
 
   it('ignores a change without a file', async () => {
@@ -124,27 +167,53 @@ describe('initDataPanel', () => {
     const input = document.querySelector('[name=file]') as HTMLInputElement
     input.dispatchEvent(new Event('change', { bubbles: true }))
     await flush()
-    expect(announce).not.toHaveBeenCalled()
+    expect(m.toast).not.toHaveBeenCalled()
   })
 
-  it('resets every group to empty after a confirmed press', () => {
+  it('asks before resetting all, then offers to undo', async () => {
     localStorage.setItem(SETTINGS_KEYS.site, '{"a":1}')
+    m.confirmAction.mockResolvedValueOnce(null)
     dispose = initDataPanel()
-    ;(document.querySelector('[data-data-reset=all]') as HTMLElement).click()
+    await click('[data-data-reset=all]')
     expect(localStorage.getItem(SETTINGS_KEYS.site)).toBe('{"a":1}')
-    click('[data-data-reset=all]')
+    expect(m.toast).not.toHaveBeenCalled()
+    await click('[data-data-reset=all]')
+    expect(m.confirmAction).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        anchor: document.querySelector('[data-data-reset=all]'),
+        title: 'Reset all preferences?',
+        tone: 'default',
+      })
+    )
     expect(localStorage.getItem(SETTINGS_KEYS.site)).toBe('{}')
-    expect(announce).toHaveBeenCalledWith('Back to default')
+    expect(lastToast(m).title).toBe('Settings reset')
+    await pressToast(m)
+    expect(localStorage.getItem(SETTINGS_KEYS.site)).toBe('{"a":1}')
   })
 
-  it('forgets per-title languages only', () => {
+  it('says that a visitor loses the name and picture too', async () => {
+    localStorage.setItem(SETTINGS_KEYS.site, '{"profile":{"name":"Aoi"}}')
+    dispose = initDataPanel()
+    await click('[data-data-reset=all]')
+    expect(m.confirmAction).toHaveBeenCalledWith(
+      expect.objectContaining({
+        body: expect.stringContaining('name and picture'),
+      })
+    )
+  })
+
+  it('forgets per-title languages only and brings them back', async () => {
     localStorage.setItem('anidev:player:episode-language:1', 'x')
     localStorage.setItem('anidev:manga:language:2', 'y')
     localStorage.setItem(SETTINGS_KEYS.site, '{"a":1}')
     dispose = initDataPanel()
-    click('[data-data-reset=titles]')
+    await click('[data-data-reset=titles]')
     expect(localStorage.getItem('anidev:player:episode-language:1')).toBeNull()
     expect(localStorage.getItem('anidev:manga:language:2')).toBeNull()
     expect(localStorage.getItem(SETTINGS_KEYS.site)).toBe('{"a":1}')
+    expect(lastToast(m).title).toBe('Settings reset')
+    await pressToast(m)
+    expect(localStorage.getItem('anidev:player:episode-language:1')).toBe('x')
+    expect(localStorage.getItem('anidev:manga:language:2')).toBe('y')
   })
 })

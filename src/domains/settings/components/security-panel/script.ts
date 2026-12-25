@@ -3,7 +3,11 @@
  *
  * @module domains/settings/components/security-panel/script
  */
-import { announce } from '@settings/components/settings-page/script'
+import { confirmAction } from '@components/confirm'
+import { toastAfterReload } from '@components/toaster'
+import { toastFailure } from '@settings/utils/change-toast'
+import { describeAction } from './actions'
+import { bindLinkResult } from './link-result'
 import { bindPasswordForm } from './password'
 
 const FRESH_HINT = 'Sign in again to do this'
@@ -18,18 +22,20 @@ const describeFailure = async (response: Response): Promise<string> => {
 
 /** Closes a session or unlinks an account, then shows the page as it is. */
 const act = async (button: HTMLButtonElement) => {
+  const { ask, done, failed } = describeAction(button)
+  if (!(await confirmAction({ ...ask, anchor: button }))) return
+  const url = button.dataset.securityAction ?? ''
   button.disabled = true
   try {
-    const response = await fetch(button.dataset.securityAction ?? '', {
-      method: 'DELETE',
-    })
+    const response = await fetch(url, { method: 'DELETE' })
     if (response.ok) {
+      toastAfterReload({ kind: 'success', title: done })
       window.location.reload()
       return
     }
-    announce(await describeFailure(response))
+    toastFailure(url, failed, { detail: await describeFailure(response) })
   } catch {
-    announce('You seem to be offline')
+    toastFailure(url, failed, { detail: 'You seem to be offline' })
   }
   button.disabled = false
 }
@@ -54,6 +60,7 @@ export const initSecurityPanel = (): (() => void) | undefined => {
     },
     { signal }
   )
+  bindLinkResult(root, signal)
   bindPasswordForm(root, signal)
   return () => controller.abort()
 }

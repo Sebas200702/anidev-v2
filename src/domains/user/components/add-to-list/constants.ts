@@ -33,11 +33,10 @@ export const SUBMIT_LABELS = {
   update: 'Update list',
 } as const
 
-/** Outcome copy announced in the live region. */
+/** Outcome copy of the toasts. */
 export const LIST_MESSAGES = {
   saved: 'Saved to your list.',
   removed: 'Removed from your list.',
-  pending: 'Saving…',
   sessionExpired: 'Your session expired. Sign in again.',
   failed: 'Could not update your list. Try again.',
 } as const

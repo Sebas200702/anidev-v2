@@ -3,8 +3,9 @@
  *
  * @module domains/settings/components/theme-panel/script
  */
-import { announce } from '@settings/components/settings-page/script'
+import { dismissToast } from '@components/toaster'
 import { APPEARANCE_KEY, THEME_CSS_KEY } from '@settings/constants'
+import { toastChange, toastFailure } from '@settings/utils/change-toast'
 import { savePreferences } from '@user/components/onboarding-step/script'
 import { bindThemeControls } from '@user/components/onboarding-theme/controls'
 import {
@@ -46,32 +47,60 @@ export const initThemePanel = (): (() => void) | undefined => {
   const { userId } = form.dataset
   let timer: number | undefined
 
-  const save = async (appearance: Appearance) => {
+  // The last look that was kept, to go back to.
+  let kept: Appearance | undefined
+
+  const save = async (appearance: Appearance, isSilent: boolean) => {
+    const before = kept
     const isSaved = userId
       ? await savePreferences(userId, { appearance })
       : saveVisitor(appearance)
+    if (!isSaved) {
+      toastFailure('theme:failed', 'Could not save your theme', {
+        retry: () => save(appearance, isSilent),
+      })
+      return
+    }
+    kept = appearance
+    dismissToast('theme:failed')
     // Cached pages take the look of the signed-in user from the shell.
-    if (userId && isSaved) {
+    if (userId) {
       updateCachedAppearance({
         themeCss: buildAppearanceCss(appearance),
         themeMode: appearance.mode,
       })
       invalidateCachedShell()
     }
-    announce(isSaved ? 'Saved' : 'Could not save it')
+    if (isSilent) return
+    toastChange({
+      id: 'theme',
+      title: 'Theme saved',
+      undo: before && (() => goBack(before)),
+    })
+  }
+
+  const goBack = (appearance: Appearance) => {
+    window.clearTimeout(timer)
+    controls?.apply(appearance)
+    return save(appearance, true)
   }
 
   form.addEventListener('submit', (event) => event.preventDefault(), {
     signal: controller.signal,
   })
-  bindThemeControls({
+  const controls = bindThemeControls({
     form,
     signal: controller.signal,
     kept: userId ? undefined : readVisitor(),
-    onChange: (appearance) => {
+    onChange: (appearance, options) => {
       window.clearTimeout(timer)
-      timer = window.setTimeout(() => void save(appearance), SAVE_DELAY_MS)
+      if (JSON.stringify(appearance) === JSON.stringify(kept)) return
+      timer = window.setTimeout(
+        () => void save(appearance, options?.isSilent === true),
+        SAVE_DELAY_MS
+      )
     },
   })
+  kept = controls?.()
   return () => controller.abort()
 }

@@ -29,6 +29,7 @@ const createQuickSearchMocks = () => ({
   navigate: vi.fn(),
   search: vi.fn(),
   loadHistory: vi.fn(),
+  invalidateHistory: vi.fn(),
   runTrend: vi.fn(),
   toggleAudio: vi.fn(),
   syncAudioButtons: vi.fn(),
@@ -40,7 +41,10 @@ const quickSearchFactories = (mocks: QuickSearchMocks) => ({
   modal: () => ({ openModal: mocks.openModal }),
   transitions: () => ({ navigate: mocks.navigate }),
   searchFlow: () => ({ search: mocks.search }),
-  history: () => ({ loadHistory: mocks.loadHistory }),
+  history: () => ({
+    loadHistory: mocks.loadHistory,
+    invalidateHistoryCache: mocks.invalidateHistory,
+  }),
   trending: () => ({ loadTrending: vi.fn(), runTrend: mocks.runTrend }),
   audio: () => ({
     toggleAudio: mocks.toggleAudio,

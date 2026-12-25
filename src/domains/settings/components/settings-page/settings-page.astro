@@ -14,7 +14,7 @@ import { isRealUser } from '@utils/client-session/real-user'
 import { SettingRow } from '@settings/components/setting-row'
 import { SettingsNav } from '@settings/components/settings-nav'
 import { SettingsPreview } from '@settings/components/settings-preview'
-import { IconArrowLeft, IconCheck, IconLock, IconUserPlus } from '@components/icon/icons'
+import { IconArrowLeft, IconLock, IconUserPlus } from '@components/icon/icons'
 import { Icon } from '@components/icon'
 interface Props {
   page: SettingsPage
@@ -90,14 +90,6 @@ const registerHref = `/register?callbackURL=${encodeURIComponent(getSettingsHref
       )
     }
   </div>
-  <p
-    role="status"
-    data-settings-saved
-    class="font-label bg-on-surface text-surface rounded-editorial shadow-hard pointer-events-none fixed bottom-[calc(var(--fab-bottom,1.5rem))] left-1/2 z-30 flex -translate-x-1/2 translate-y-40 items-center gap-2.5 px-5 py-3 text-sm font-semibold opacity-0 transition-[translate,opacity] duration-200 data-on:translate-y-0 data-on:opacity-100"
-  >
-    <Icon icon={IconCheck} aria-hidden="true" class="size-4.5" />
-    <span data-settings-saved-text></span>
-  </p>
 </div>
 
 <script>

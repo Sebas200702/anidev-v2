@@ -5,31 +5,27 @@
  * @remarks
  * Plain script, no framework. The label flips optimistically, controls are
  * disabled while the request is in flight, and a failure restores the
- * previous state and announces the API's message in the live region.
+ * previous state and shows the API's message in a toast.
  */
-import { ensureSession, withSessionRecovery } from '@utils/ensure-session'
-import { LIST_MESSAGES } from './constants'
+import { confirmAction } from '@components/confirm'
+import type { UserListStatus } from '@user/schemas/user-list-schema'
+import { removeEntry, saveStatus } from './actions'
 import {
   getSubmitLabel,
   isAskingListStatus,
   readChosenListStatus,
-  submitListChange,
   toListStatus,
 } from './helpers'
-import { hydrateAddToListRoots, invalidateUserListsCache } from './hydrate'
-import type { ListAction, ListFetcher } from './types'
-
-const browserFetch: ListFetcher = (url, init) =>
-  withSessionRecovery(() => fetch(url, init))
+import { hydrateAddToListRoots } from './hydrate'
+import { onListStatus } from './list-events'
 
 const bindForm = (root: HTMLElement): (() => void) | undefined => {
   const form = root.querySelector<HTMLFormElement>('[data-list-form]')
   const select = root.querySelector<HTMLSelectElement>('[data-list-select]')
   const submit = root.querySelector<HTMLButtonElement>('[data-list-submit]')
   const remove = root.querySelector<HTMLButtonElement>('[data-list-remove]')
-  const status = root.querySelector<HTMLElement>('[data-list-message]')
   const malId = Number(root.dataset.malId)
-  if (!form || !select || !submit || !remove || !status) return
+  if (!form || !select || !submit || !remove) return
   if (!Number.isInteger(malId)) return
 
   let hasEntry = root.dataset.hasEntry === 'true'
@@ -40,6 +36,9 @@ const bindForm = (root: HTMLElement): (() => void) | undefined => {
     select.value = ''
     submit.disabled = true
   } else if (!hasEntry) select.value = readChosenListStatus() ?? select.value
+  let saved: UserListStatus | undefined = hasEntry
+    ? toListStatus(select.value)
+    : undefined
 
   const render = (isInList: boolean) => {
     submit.toggleAttribute('data-in-list', isInList)
@@ -56,45 +55,50 @@ const bindForm = (root: HTMLElement): (() => void) | undefined => {
     root.setAttribute('aria-busy', String(isPending))
   }
 
-  const run = async (action: ListAction) => {
-    const previous = hasEntry
-    const optimistic = action === 'save'
-    render(optimistic)
-    status.textContent = LIST_MESSAGES.pending
-    setPending(true)
-    // A visitor's first save creates their guest session; a refusal keeps
-    // the previous state and says it failed.
-    const result = (await ensureSession())
-      ? await submitListChange(
-          browserFetch,
-          action,
-          malId,
-          toListStatus(select.value)
-        )
-      : { ok: false as const, message: LIST_MESSAGES.failed }
-    setPending(false)
-    if (result.ok) invalidateUserListsCache()
-    hasEntry = result.ok ? optimistic : previous
+  const stopListening = onListStatus(malId, (status) => {
+    saved = status
+    hasEntry = status !== undefined
+    if (status) select.value = status
     root.dataset.hasEntry = String(hasEntry)
     render(hasEntry)
-    status.textContent = result.message
+  })
+
+  const run = async (change: () => Promise<unknown>) => {
+    setPending(true)
+    try {
+      await change()
+    } finally {
+      setPending(false)
+    }
   }
 
   const onSubmit = (event: SubmitEvent) => {
     event.preventDefault()
-    if (!mustChoose) void run('save')
+    if (mustChoose) return
+    const next = toListStatus(select.value)
+    void run(() => saveStatus(malId, next, saved))
   }
   const onChoose = () => {
     if (select.value === '') return
     mustChoose = false
     submit.disabled = false
   }
-  const onRemove = () => void run('remove')
+  const onRemove = async () => {
+    const answer = await confirmAction({
+      anchor: remove,
+      title: 'Remove from your list?',
+      body: 'Its status, score, favorite mark and episode count are removed.',
+      confirmLabel: 'Remove',
+      tone: 'default',
+    })
+    if (answer) await run(() => removeEntry(malId, saved))
+  }
 
   form.addEventListener('submit', onSubmit)
   select.addEventListener('change', onChoose)
   remove.addEventListener('click', onRemove)
   return () => {
+    stopListening()
     form.removeEventListener('submit', onSubmit)
     select.removeEventListener('change', onChoose)
     remove.removeEventListener('click', onRemove)

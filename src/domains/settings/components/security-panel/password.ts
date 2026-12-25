@@ -11,7 +11,7 @@ import {
   initPasswordToggles,
   setFieldError,
 } from '@components/text-field/script'
-import { announce } from '@settings/components/settings-page/script'
+import { toast } from '@components/toaster'
 
 const ERRORS: Record<string, readonly [field: string, message: string]> = {
   PASSWORD_INCORRECT: ['currentPassword', 'That is not your password.'],
@@ -94,7 +94,7 @@ export const bindPasswordForm = (root: HTMLElement, signal: AbortSignal) => {
     if (code === 'OK') {
       form.reset()
       form.closest('details')?.removeAttribute('open')
-      announce('Password saved')
+      toast({ id: 'password', kind: 'success', title: 'Password saved' })
       return
     }
     const known = ERRORS[code]

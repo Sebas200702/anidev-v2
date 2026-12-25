@@ -23,7 +23,7 @@ type Props = {
 /** Franchise groups of candidate anime with a "This one" pick button. */
 export function ImageSearchCandidates({ groups, token }: Props) {
   const headingId = useId()
-  const { picked, message, sending, pick } = useImagePick(token)
+  const { picked, sending, pick } = useImagePick(token)
 
   return (
     <section aria-labelledby={headingId}>
@@ -59,11 +59,6 @@ export function ImageSearchCandidates({ groups, token }: Props) {
           </ul>
         </section>
       ))}
-      {message ? (
-        <p role="status" className="text-on-surface-muted px-3 pt-3 text-xs">
-          {message}
-        </p>
-      ) : null}
     </section>
   )
 }

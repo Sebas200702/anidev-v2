@@ -4,8 +4,9 @@
  * @module domains/user/components/onboarding-theme/controls
  */
 import { type Appearance, resolveTheme, type ThemeMode } from '@utils/theme'
+import { deleteTheme } from './delete-theme'
 import { createEditor } from './editor'
-import { pickAccent, pickTheme, removeTheme, saveTheme } from './helpers'
+import { pickAccent, pickTheme, saveTheme } from './helpers'
 import { paintControls, paintPage } from './paint'
 
 /** A new theme starts from the current one, with some colour to see. */
@@ -29,20 +30,26 @@ interface ThemeControlsOptions {
   signal: AbortSignal
   /** Look to start from in place of the one in the markup. */
   kept?: Appearance
-  onChange: (appearance: Appearance) => void
+  /** `isSilent`: a toast already told this change. */
+  onChange: (appearance: Appearance, options: { isSilent: boolean }) => void
+}
+
+/** The look chosen so far; `apply` puts another one on the controls. */
+export type ThemeControls = (() => Appearance) & {
+  apply: (appearance: Appearance) => void
 }
 
 /**
  * Wires the controls; the page takes the colours as they are chosen.
  *
- * @returns A function that gives the look chosen so far
+ * @returns The chosen look, or `undefined` when there are no controls
  */
 export const bindThemeControls = ({
   form,
   signal,
   kept,
   onChange,
-}: ThemeControlsOptions): (() => Appearance) | undefined => {
+}: ThemeControlsOptions): ThemeControls | undefined => {
   const stored = form.querySelector<HTMLElement>('[data-appearance]')
   if (!stored) return
   let appearance: Appearance =
@@ -54,8 +61,8 @@ export const bindThemeControls = ({
     paintControls(form, appearance)
   }
 
-  const change = (next: Appearance) => {
-    onChange(next)
+  const change = (next: Appearance, isSilent = false) => {
+    onChange(next, { isSilent })
     set(next)
   }
 
@@ -64,6 +71,7 @@ export const bindThemeControls = ({
   const create = find('create')
   const edit = find('edit')
   let opener: HTMLElement | null = null
+  let isDeleting = false
   const openEditor = createEditor({
     form,
     signal,
@@ -71,11 +79,21 @@ export const bindThemeControls = ({
     onSave: (draft) => {
       appearance = saveTheme(appearance, draft, `c${Date.now().toString(36)}`)
     },
-    onDelete: (id) => {
-      appearance = removeTheme(appearance, id)
+    onDelete: async (id, button) => {
+      isDeleting = await deleteTheme({
+        id,
+        button,
+        get: () => appearance,
+        set: (next) => {
+          appearance = next
+        },
+        restore: (next) => change(next, true),
+      })
+      return isDeleting
     },
     onClose: () => {
-      change(appearance)
+      change(appearance, isDeleting)
+      isDeleting = false
       const target = opener?.hidden ? create : opener
       target?.focus({ preventScroll: true })
     },
@@ -112,5 +130,5 @@ export const bindThemeControls = ({
   )
   // Something may have been chosen before this script was ready.
   set(kept ?? readChoices(form, appearance))
-  return () => appearance
+  return Object.assign(() => appearance, { apply: set })
 }

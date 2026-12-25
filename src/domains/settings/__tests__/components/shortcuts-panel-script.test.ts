@@ -3,9 +3,16 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { installMemoryStorage } from '@settings/__tests__/support/memory-storage'
 
 vi.mock('@config/env')
-const announce = vi.hoisted(() => vi.fn())
-vi.mock('@settings/components/settings-page/script', () => ({ announce }))
+const m = await vi.hoisted(async () =>
+  (
+    await import('@settings/__tests__/support/feedback-mocks')
+  ).createFeedbackMocks()
+)
+vi.mock('@components/toaster', () => m)
+vi.mock('@components/confirm', () => m)
 
+import { dismissChangeToasts } from '@settings/utils/change-toast'
+import { lastToast } from '@settings/__tests__/support/feedback-mocks'
 import { initShortcutsPanel } from '@settings/components/shortcuts-panel/script'
 
 let dispose: (() => void) | undefined
@@ -25,6 +32,7 @@ const stored = () =>
   JSON.parse(storage.getItem('anidev:player:prefs') ?? '{}').controls?.keys
 
 beforeEach(() => {
+  dismissChangeToasts()
   vi.clearAllMocks()
   storage = installMemoryStorage()
   document.body.innerHTML = `<div data-shortcuts-panel>
@@ -72,7 +80,18 @@ describe('initShortcutsPanel', () => {
     expect(event.defaultPrevented).toBe(true)
     expect(stored()).toMatchObject({ mute: 'x' })
     expect(button('mute').textContent).toBe('X')
-    expect(announce).toHaveBeenCalledWith('Saved')
+    expect(lastToast(m)).toMatchObject({
+      title: 'Saved',
+      action: { label: 'Undo' },
+    })
+  })
+
+  it('puts the keys back with Undo', async () => {
+    button('mute').click()
+    press({ key: 'x' })
+    await lastToast(m).action?.run()
+    expect(stored()).toBeUndefined()
+    expect(button('mute').textContent).toBe('M')
   })
 
   it('swaps keys with the action that owned it', () => {
@@ -86,7 +105,7 @@ describe('initShortcutsPanel', () => {
     button('mute').click()
     press({ key: 'Escape' })
     expect(button('mute').textContent).toBe('M')
-    expect(announce).not.toHaveBeenCalled()
+    expect(m.toast).not.toHaveBeenCalled()
   })
 
   it('lets Tab move the focus and cancels', () => {

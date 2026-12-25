@@ -15,6 +15,13 @@ const { win, mocks, factories } = await vi.hoisted(async () =>
   (await import('./helpers/quick-search-script-env')).createQuickSearchKit()
 )
 
+const m = await vi.hoisted(async () =>
+  (
+    await import('@settings/__tests__/support/feedback-mocks')
+  ).createFeedbackMocks()
+)
+vi.mock('@components/toaster', () => m)
+vi.mock('@components/confirm', () => m)
 vi.mock('@components/modal/script', factories.modal)
 vi.mock('astro:transitions/client', factories.transitions)
 vi.mock(
@@ -59,14 +66,60 @@ describe('quick-search clicks', () => {
     expect(mocks.runTrend).toHaveBeenCalledOnce()
   })
 
-  it('clears the history, then reloads it', async () => {
-    const fetchMock = vi.fn(async () => ({ ok: true }))
+  const clear = async (response: { ok: boolean } | Error) => {
+    const fetchMock = vi.fn(async () => {
+      if (response instanceof Error) throw response
+      return response
+    })
     vi.stubGlobal('fetch', fetchMock)
     const { get } = mount()
+    get('[data-qs-clear]').insertAdjacentHTML(
+      'beforebegin',
+      '<div data-qs-history><ul data-qs-history-list><li>x</li></ul></div>'
+    )
     click(get('[data-qs-clear]'))
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    return { get, fetchMock }
+  }
+
+  it('asks, then empties the history at once', async () => {
+    const { get, fetchMock } = await clear({ ok: true })
+    expect(m.confirmAction).toHaveBeenCalledWith(
+      expect.objectContaining({
+        anchor: get('[data-qs-clear]'),
+        title: 'Clear recent searches?',
+        tone: 'danger',
+      })
+    )
     expect(fetchMock).toHaveBeenCalledWith('/api/search-history', {
       method: 'DELETE',
     })
-    await vi.waitFor(() => expect(mocks.loadHistory).toHaveBeenCalled())
+    expect(mocks.invalidateHistory).toHaveBeenCalled()
+    expect(get('[data-qs-history-list]').children).toHaveLength(0)
+    expect((get('[data-qs-history]') as HTMLElement).hidden).toBe(true)
+    expect(m.toast).toHaveBeenCalledWith(
+      expect.objectContaining({ title: 'Recent searches cleared' })
+    )
   })
+
+  it('keeps the searches when the question is cancelled', async () => {
+    m.confirmAction.mockResolvedValueOnce(null)
+    const { fetchMock } = await clear({ ok: true })
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
+
+  it.each([{ ok: false }, new Error('offline')])(
+    'keeps the list and says so when it fails',
+    async (response) => {
+      const { get } = await clear(response)
+      expect(get('[data-qs-history-list]').children).toHaveLength(1)
+      expect(mocks.invalidateHistory).not.toHaveBeenCalled()
+      expect(m.toast).toHaveBeenCalledWith(
+        expect.objectContaining({
+          kind: 'error',
+          title: 'Could not clear your searches',
+        })
+      )
+    }
+  )
 })

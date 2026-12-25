@@ -5,8 +5,7 @@
  * @module shared/components/share-button
  * @remarks
  * Opens the native share sheet (`navigator.share`) where available and
- * otherwise copies the URL, announcing "Link copied" in a visually hidden
- * live region. A dismissed share sheet (`AbortError`) is silent.
+ * otherwise copies the URL, saying "Link copied" in a toast. A dismissed share sheet (`AbortError`) is silent.
  *
  * Without JS the button renders but does nothing; the URL is the page itself.
  *
@@ -63,6 +62,4 @@ const { url, title, text } = Astro.props as Props
       <path d="M8.7 13.3l6.6 3.4"></path>
     </svg>
   </button>
-  <span class="sr-only" role="status" aria-live="polite" data-share-status
-  ></span>
 </span>

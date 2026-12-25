@@ -5,9 +5,11 @@
  */
 import { readPrefs } from '@player/services/persistence'
 import { formatKey } from '@player/utils/prefs-sections'
-import { announce } from '@settings/components/settings-page/script'
-import { writeSetting } from '@settings/utils/settings-store'
+import { toastChange } from '@settings/utils/change-toast'
+import { readSetting, writeSetting } from '@settings/utils/settings-store'
 import { PANEL_DEFAULT_KEYS, type PanelAction } from './rows'
+
+const KEYS_PATH = 'player.controls.keys'
 
 type Keys = Partial<Record<PanelAction, string>>
 
@@ -75,16 +77,17 @@ export const initShortcutsPanel = (): (() => void) | undefined => {
     event.stopPropagation()
     if (key === 'Escape') return draw()
     if (event.ctrlKey || event.metaKey || RESERVED.test(key)) return
-    writeSetting(
-      'player.controls.keys',
-      assignKey(
-        readPrefs().controls.keys,
-        listening.dataset.shortcut as PanelAction,
-        key
-      )
-    )
+    const action = listening.dataset.shortcut as PanelAction
+    const before = readSetting(KEYS_PATH)
+    writeSetting(KEYS_PATH, assignKey(readPrefs().controls.keys, action, key))
     draw()
-    announce('Saved')
+    toastChange({
+      id: `shortcut:${action}`,
+      title: 'Saved',
+      detail: 'Keyboard shortcut',
+      // The storage event of this write redraws the keys.
+      undo: () => writeSetting(KEYS_PATH, before),
+    })
   }
 
   document.addEventListener('click', onClick, { signal })

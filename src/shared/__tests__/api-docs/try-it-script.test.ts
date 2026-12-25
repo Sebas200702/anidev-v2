@@ -4,8 +4,16 @@
  *
  * @module shared/__tests__/api-docs/try-it-script
  */
+import { lastToast } from '@settings/__tests__/support/feedback-mocks'
 import { initTryIt } from '@components/api-docs/try-it/script'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+const m = await vi.hoisted(async () =>
+  (
+    await import('@settings/__tests__/support/feedback-mocks')
+  ).createFeedbackMocks()
+)
+vi.mock('@components/toaster', () => m)
 
 let host: HTMLElement
 let dispose: () => void
@@ -53,7 +61,7 @@ afterEach(() => {
   dispose()
   host.remove()
   vi.unstubAllGlobals()
-  vi.useRealTimers()
+  vi.clearAllMocks()
   vi.restoreAllMocks()
 })
 
@@ -204,8 +212,7 @@ describe('initTryIt', () => {
     })
   })
 
-  it('copies the current curl command and resets button text after timeout', async () => {
-    vi.useFakeTimers()
+  it('copies the current curl command and says so', async () => {
     const writeText = vi.fn().mockResolvedValue(undefined)
     Object.defineProperty(navigator, 'clipboard', {
       value: { writeText },
@@ -218,13 +225,28 @@ describe('initTryIt', () => {
     copyBtn().click()
 
     await vi.waitFor(() => {
-      expect(writeText).toHaveBeenCalledWith(
-        'curl "https://anidev.app/api/anime/1?q=eva"'
-      )
+      expect(lastToast(m)).toMatchObject({ kind: 'success', title: 'Copied' })
     })
-    expect(copyBtn().textContent).toBe('Copied')
-
-    vi.advanceTimersByTime(1800)
+    expect(writeText).toHaveBeenCalledWith(
+      'curl "https://anidev.app/api/anime/1?q=eva"'
+    )
     expect(copyBtn().textContent).toBe('Copy as curl')
+  })
+
+  it('says when the command cannot be copied', async () => {
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText: vi.fn().mockRejectedValue(new Error('denied')) },
+      configurable: true,
+    })
+
+    mountForm()
+    copyBtn().click()
+
+    await vi.waitFor(() => {
+      expect(lastToast(m)).toMatchObject({
+        kind: 'error',
+        title: 'Could not copy',
+      })
+    })
   })
 })
