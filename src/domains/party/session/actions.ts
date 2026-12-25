@@ -20,7 +20,7 @@ export const roomControls: RoomControls = {
     const { isHeld, isAway } = partySessionStore.getState()
     if (isAway) return
     if (isHeld) resumeHere()
-    else act('play', { type: 'play' })
+    else void act('play', { type: 'play' })
   },
   pause: () => act('play', { type: 'pause' }),
   toggle() {
@@ -79,7 +79,7 @@ const send = (command: PlayerCommand): void => {
   switch (command.type) {
     case 'next':
     case 'previous':
-      act('skip', { type: command.type })
+      void act('skip', { type: command.type })
       break
     case 'playNow':
       play(command.item)
@@ -94,13 +94,13 @@ const send = (command: PlayerCommand): void => {
       void enqueue([command.item], true)
       break
     case 'jumpTo':
-      act('pick', { type: 'setCurrent', payload: { uid: command.uid } })
+      void act('pick', { type: 'setCurrent', payload: { uid: command.uid } })
       break
     case 'remove':
-      takeOut(command.uid)
+      void takeOut(command.uid)
       break
     case 'move':
-      act('order', {
+      void act('order', {
         type: 'move',
         payload: { uid: command.uid, toIndex: command.toIndex },
       })

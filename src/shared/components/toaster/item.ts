@@ -31,8 +31,8 @@ const icon = (root: HTMLElement, name: ToastIcon | 'close') => {
     `template[data-toast-icon="${name}"]`
   )
   const svg = template?.content.firstElementChild?.cloneNode(true)
-  if (!(svg instanceof Element)) return ''
-  svg.setAttribute('data-icon', name)
+  if (!(svg instanceof SVGElement)) return ''
+  svg.dataset.icon = name
   return svg
 }
 

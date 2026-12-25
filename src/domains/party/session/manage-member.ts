@@ -59,7 +59,7 @@ const restoreOverrides = async (
   after: PartyPermissionOverrides
 ): Promise<void> => {
   const member = findMember(userId)
-  if (!member || member.role !== before.role) return
+  if (member?.role !== before.role) return
   const next: PartyPermissionOverrides = { ...member.overrides }
   const names = Object.keys({ ...before.overrides, ...after })
   let hasChange = false

@@ -20,12 +20,14 @@ const patchMember = (
 
 type Intent = Pick<Field, 'isAsked' | 'isMark'>
 
+const ASKED: Intent = { isAsked: true, isMark: true }
+
 /** Their role or their chat. */
 export const memberField = (
   userId: string,
   name: 'role' | 'canChat',
   value: unknown,
-  intent: Intent = { isAsked: true, isMark: true }
+  intent: Intent = ASKED
 ): Field => ({
   key: `${name}:${userId}`,
   value,

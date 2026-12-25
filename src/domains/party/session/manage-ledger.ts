@@ -61,7 +61,7 @@ const hold = (key: string, { value, read, write }: Field) => {
     mine.isPending = false
     mine.isRefused = !isOk
     if (read() === entry.shown) {
-      const last = entry.writes.filter((one) => !one.isRefused).at(-1)
+      const last = entry.writes.findLast((one) => !one.isRefused)
       const next = last ? last.value : entry.base
       if (next !== entry.shown) write(next)
       entry.shown = next

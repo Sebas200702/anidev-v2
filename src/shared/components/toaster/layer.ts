@@ -22,8 +22,7 @@ const topModal = () => {
   ].filter((dialog) => dialog.matches(':modal'))
   // A confirmation is always asked on top of whatever is open.
   return (
-    modals.find((dialog) => dialog.hasAttribute('data-confirm-dialog')) ??
-    modals.at(-1)
+    modals.find((dialog) => 'confirmDialog' in dialog.dataset) ?? modals.at(-1)
   )
 }
 
@@ -35,13 +34,13 @@ const fullscreenBox = (root: HTMLElement) => {
 }
 
 const hide = (list: HTMLElement) => {
-  if (!list.hasAttribute('data-open')) return
-  list.removeAttribute('data-open')
+  if (!('open' in list.dataset)) return
+  delete list.dataset.open
   list.hidePopover?.()
 }
 
 const show = (list: HTMLElement) => {
-  list.setAttribute('data-open', '')
+  list.dataset.open = ''
   list.showPopover?.()
 }
 
@@ -87,7 +86,7 @@ export const dockToaster = (
     return false
   }
   const reshow = shouldRaise || moved
-  const wasOpen = list.hasAttribute('data-open')
+  const wasOpen = 'open' in list.dataset
   if (reshow) hide(list)
   if (reshow || !wasOpen) show(list)
   placeToaster(parts)

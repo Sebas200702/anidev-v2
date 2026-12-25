@@ -61,7 +61,7 @@ const place = (item: MediaItem): void => {
     (uid) => state.items[uid]?.resourceId === item.resourceId
   )
   if (queued !== undefined) {
-    act('pick', { type: 'setCurrent', payload: { uid: queued } })
+    void act('pick', { type: 'setCurrent', payload: { uid: queued } })
   } else if (!state.playback?.uid) {
     void enqueue([item])
   } else if (
@@ -72,7 +72,7 @@ const place = (item: MediaItem): void => {
       if (outcome === 'done') sayLinedUp()
     })
   } else {
-    request(['add', 'pick'], {
+    void request(['add', 'pick'], {
       type: 'enqueue',
       payload: { items: [toPartyItem(item)], position: 'now' },
     })
@@ -94,7 +94,7 @@ export const putOn = async (item: MediaItem): Promise<boolean> => {
   markSent(resourceId)
   const isReplacing = await settleQueue(resourceId)
   if (isReplacing === null) return false
-  if (isReplacing) act('remove', { type: 'clear' })
+  if (isReplacing) void act('remove', { type: 'clear' })
   place(item)
   return true
 }

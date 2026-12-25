@@ -96,14 +96,11 @@ export const removeRoomItem = async (
   const { order, playback } = partySessionStore.getState()
   const index = order.indexOf(uid)
   if (index === -1) return
+  // The last one comes back to the end by itself; the others are moved.
+  const moved = index === order.length - 1 ? [] : [{ item, index }]
   // What is on cannot come back to the second it was at.
   const undo =
-    playback?.uid === uid
-      ? undefined
-      : planUndo(
-          [{ item, index }],
-          index === order.length - 1 ? [] : [{ item, index }]
-        )
+    playback?.uid === uid ? undefined : planUndo([{ item, index }], moved)
   if ((await takeOut(uid)) === 'done')
     sayRemoved('Removed from the queue', undo, item.title)
 }

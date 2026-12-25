@@ -108,7 +108,7 @@ export const initThemePanel = (): (() => void) | undefined => {
       ids.reduce((look, id) => restoreTheme(look, before, id), controls())
     )
     return () => {
-      const next = ids.reduce(dropTheme, controls())
+      const next = ids.reduce((look, id) => dropTheme(look, id), controls())
       controls.apply(next)
       return save(next, false)
     }
