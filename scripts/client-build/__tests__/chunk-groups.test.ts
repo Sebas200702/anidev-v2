@@ -1,0 +1,62 @@
+import {
+  CHUNK_GROUPS,
+  CLIENT_CHUNK_GROUPS,
+} from '@scripts/client-build/chunk-groups.mjs'
+import { describe, expect, it } from 'vitest'
+
+const ALL = [...CHUNK_GROUPS, ...CLIENT_CHUNK_GROUPS]
+
+/** The group a module lands in: highest priority among the matching ones. */
+const groupOf = (id: string) =>
+  ALL.filter((group) => group.test.test(id)).sort(
+    (a, b) => b.priority - a.priority
+  )[0]?.name
+
+describe('chunk groups', () => {
+  it('leaves the merging groups out of the server build', () => {
+    expect(CHUNK_GROUPS.map((group) => group.name)).toEqual([
+      'react-runtime',
+      'zustand-store',
+      'tabler-icon-base',
+    ])
+    expect(CLIENT_CHUNK_GROUPS.map((group) => group.name)).toEqual([
+      'preload-helper',
+      'shell',
+      'shared',
+    ])
+  })
+
+  it.each([
+    ['/app/node_modules/react-dom/client.js', 'react-runtime'],
+    ['/app/node_modules/zustand/esm/react.mjs', 'zustand-store'],
+    [
+      '/app/node_modules/@tabler/icons-react/dist/esm/createReactComponent.mjs',
+      'tabler-icon-base',
+    ],
+    [
+      '/app/node_modules/@tabler/icons-react/dist/esm/icons/IconX.mjs',
+      'shared',
+    ],
+    ['\0vite/preload-helper.js', 'preload-helper'],
+    ['/app/src/shared/components/toaster/store.ts', 'shell'],
+    ['/app/src/domains/settings/utils/sync-mode/util.ts', 'shell'],
+    ['/app/src/shared/components/picture/Picture.tsx', 'shared'],
+    ['/app/src/shared/hooks/use-media-query.ts', 'shared'],
+    ['/app/src/domains/player/services/queue/service.ts', 'shared'],
+  ])('puts %s in %s', (id, name) => {
+    expect(groupOf(id)).toBe(name)
+  })
+
+  it('leaves other dependencies to the default splitting', () => {
+    expect(groupOf('/app/node_modules/hls.js/dist/hls.mjs')).toBeUndefined()
+  })
+
+  it('only merges modules that many entries already import', () => {
+    const merged = ALL.filter((group) => 'minShareCount' in group)
+
+    expect(merged.map((group) => [group.name, group.minShareCount])).toEqual([
+      ['shell', 8],
+      ['shared', 8],
+    ])
+  })
+})
