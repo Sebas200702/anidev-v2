@@ -250,6 +250,21 @@ describe('what changed later', () => {
     expect(noa().overrides).toEqual({ rate: 'allow' })
   })
 
+  it('keeps overrides set after the role on its Undo', async () => {
+    open({ overrides: { rate: 'allow' } })
+    await setMemberRole('noa', 'dj')
+    const undo = undoOf()
+    await setMemberLevel(noa(), 'skip', 'block')
+    await undo()
+    expect(noa()).toMatchObject({
+      role: 'listener',
+      overrides: { rate: 'allow', skip: 'block' },
+    })
+    expect(bodies().at(-1)).toEqual({
+      overrides: { rate: 'allow', skip: 'block' },
+    })
+  })
+
   it('keeps a newer role', async () => {
     await setMemberRole('noa', 'dj')
     const undo = undoOf()
@@ -268,14 +283,92 @@ describe('what changed later', () => {
     ['is refused too', refuse()],
   ])('drops a Retry once a newer change %s', async (_name, answer) => {
     m.callParty.mockResolvedValueOnce(refuse())
-    await setMemberRole('noa', 'dj')
+    await setMemberLevel(noa(), 'skip', 'allow')
     const stale = lastToast().action
     m.callParty.mockResolvedValue(answer)
-    await setMemberLevel(noa(), 'skip', 'allow')
+    await setMemberLevel(noa(), 'skip', 'ask')
     expect(dismissToast).toHaveBeenCalledWith('party-manage')
     m.callParty.mockClear()
     await stale?.run()
     await settle()
     expect(m.callParty).not.toHaveBeenCalled()
+  })
+})
+
+describe('a refused change beside an accepted one', () => {
+  const errors = () => toasts().filter(({ kind }) => kind === 'error')
+  const refuseFirst = () => m.callParty.mockResolvedValueOnce(refuse())
+
+  it('reverts a role and keeps the later permission', async () => {
+    refuseFirst()
+    await Promise.all([
+      setMemberRole('noa', 'dj'),
+      setMemberLevel(noa(), 'skip', 'block'),
+    ])
+    expect(noa()).toMatchObject({
+      role: 'listener',
+      overrides: { skip: 'block' },
+    })
+    expect(errors()).toHaveLength(1)
+    m.callParty.mockClear()
+    await errors()[0]?.action?.run()
+    await settle()
+    expect(bodies()).toEqual([{ role: 'dj' }])
+  })
+
+  it('reverts one rule and keeps the other', async () => {
+    const { rate } = state().rolePermissions.listener
+    refuseFirst()
+    await Promise.all([
+      setRoleLevels({ listener: { rate: 'allow' } }),
+      setRoleLevels({ listener: { skip: 'allow' } }),
+    ])
+    expect(state().rolePermissions.listener).toMatchObject({
+      rate,
+      skip: 'allow',
+    })
+    expect(errors()).toHaveLength(1)
+  })
+
+  it('says nothing of a rule a newer change replaced', async () => {
+    refuseFirst()
+    await Promise.all([
+      setRoleLevels({ listener: { rate: 'allow' } }),
+      setRoleLevels({ listener: { rate: 'ask' } }),
+    ])
+    expect(state().rolePermissions.listener.rate).toBe('ask')
+    expect(errors()).toEqual([])
+  })
+
+  it('goes back to what was accepted when both are refused', async () => {
+    const { rate } = state().rolePermissions.listener
+    m.callParty.mockResolvedValue(refuse())
+    await Promise.all([
+      setRoleLevels({ listener: { rate: 'allow' } }),
+      setRoleLevels({ listener: { rate: 'block' } }),
+    ])
+    expect(state().rolePermissions.listener.rate).toBe(rate)
+  })
+
+  it('keeps the accepted one when the newer is refused', async () => {
+    m.callParty.mockResolvedValueOnce(reply()).mockResolvedValue(refuse())
+    await Promise.all([
+      setMemberLevel(noa(), 'skip', 'allow'),
+      setMemberLevel(noa(), 'skip', 'block'),
+    ])
+    expect(noa().overrides).toEqual({ skip: 'allow' })
+    expect(errors()).toHaveLength(1)
+  })
+
+  it('retries only the permission nothing replaced', async () => {
+    refuseFirst()
+    await setMemberLevel(noa(), 'skip', 'allow')
+    const retry = lastToast().action
+    await setMemberLevel(noa(), 'rate', 'allow')
+    m.callParty.mockClear()
+    await retry?.run()
+    await settle()
+    // The newer permission stays.
+    expect(bodies()).toEqual([{ overrides: { skip: 'allow', rate: 'allow' } }])
   })
 })

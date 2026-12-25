@@ -3,54 +3,82 @@
  *
  * @module domains/party/session/manage-put
  */
-import type { PartyMemberRole, PartyPermissionOverrides } from '@party/types'
+import { PARTY_PERMISSIONS } from '@party/constants'
+import type {
+  PartyMemberRole,
+  PartyPermission,
+  PartyPermissionOverrides,
+} from '@party/types'
+import {
+  findMember,
+  memberField,
+  permissionField,
+  permissionKey,
+} from './manage-fields'
+import { acceptedValue } from './manage-ledger'
 import { send } from './manage-send'
 import { partySessionStore } from './store'
-import type { PartyMember } from './types'
 
 export type Role = Exclude<PartyMemberRole, 'host'>
 
-export const findMember = (userId: string) =>
-  partySessionStore.getState().members.find((one) => one.userId === userId)
+const pathOf = (userId: string) => `/members/${encodeURIComponent(userId)}`
 
-export const editMember = async (
-  subject: string,
-  userId: string,
-  change: Partial<PartyMember>,
-  body: unknown,
-  retry: () => unknown
-): Promise<boolean> => {
-  const before = partySessionStore.getState().members
-  const swap = (member: PartyMember) =>
-    member.userId === userId ? { ...member, ...change } : member
-  const after = before.map(swap)
-  partySessionStore.setState({ members: after })
-  const isOk = await send(
-    subject,
-    'PATCH',
-    `/members/${encodeURIComponent(userId)}`,
-    body,
-    retry
+/** A role change also drops their own permissions. */
+export const putRole = (userId: string, role: Role): Promise<boolean> => {
+  const own = findMember(userId)?.overrides ?? {}
+  const dropped = PARTY_PERMISSIONS.map((name) =>
+    permissionField(userId, name, undefined, {
+      isAsked: false,
+      isMark: own[name] !== undefined,
+    })
   )
-  // Someone else's news may have arrived meanwhile; only undo our own.
-  if (!isOk && partySessionStore.getState().members === after)
-    partySessionStore.setState({ members: before })
-  return isOk
-}
-
-export const putRole = (userId: string, role: Role): Promise<boolean> =>
-  editMember(
-    `member:${userId}`,
-    userId,
-    { role, overrides: {} },
+  return send(
+    [memberField(userId, 'role', role), ...dropped],
+    'PATCH',
+    pathOf(userId),
     { role },
     () => putRole(userId, role)
   )
+}
 
+/**
+ * Sends the whole set of their own permissions.
+ *
+ * @param named - Those the change is about, besides whatever differs
+ */
 export const putOverrides = (
   userId: string,
-  overrides: PartyPermissionOverrides
-): Promise<boolean> =>
-  editMember(`member:${userId}`, userId, { overrides }, { overrides }, () =>
-    putOverrides(userId, overrides)
+  overrides: PartyPermissionOverrides,
+  named: readonly PartyPermission[] = []
+): Promise<boolean> => {
+  const { code } = partySessionStore.getState()
+  const own = findMember(userId)?.overrides ?? {}
+  const fields = PARTY_PERMISSIONS.map((name) => {
+    const value = overrides[name]
+    const key = `${code}:${permissionKey(userId, name)}`
+    const isAsked =
+      named.includes(name) || value !== acceptedValue(key, own[name])
+    return permissionField(userId, name, value, { isAsked, isMark: isAsked })
+  })
+  return send(fields, 'PATCH', pathOf(userId), { overrides }, (keys) => {
+    const next = { ...findMember(userId)?.overrides }
+    const again = PARTY_PERMISSIONS.filter((name) =>
+      keys.has(permissionKey(userId, name))
+    )
+    for (const name of again) {
+      const value = overrides[name]
+      if (value === undefined) delete next[name]
+      else next[name] = value
+    }
+    return putOverrides(userId, next, again)
+  })
+}
+
+export const putChat = (userId: string, canChat: boolean): Promise<boolean> =>
+  send(
+    [memberField(userId, 'canChat', canChat)],
+    'PATCH',
+    pathOf(userId),
+    { canChat },
+    () => putChat(userId, canChat)
   )

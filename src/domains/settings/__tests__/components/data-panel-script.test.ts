@@ -18,6 +18,7 @@ import {
 } from '@settings/__tests__/support/feedback-mocks'
 import { SETTINGS_KEYS, SYNC_MODE_KEY } from '@settings/constants'
 import { initDataPanel } from '@settings/components/data-panel/script'
+import { sanitizePrefs } from '@player/services/persistence/prefs'
 
 const flush = () => new Promise((resolve) => setTimeout(resolve, 0))
 let dispose: (() => void) | undefined
@@ -247,5 +248,38 @@ describe('Undo keeps what was edited after', () => {
     localStorage.setItem('anidev:manga:language:2', 'z')
     await pressToast(m)
     expect(localStorage.getItem('anidev:manga:language:2')).toBe('z')
+  })
+})
+
+describe('Undo after the player stored its defaults', () => {
+  /** What the player writes on any change: every field. */
+  const playerSaves = (change: object) => {
+    const now = JSON.parse(localStorage.getItem(SETTINGS_KEYS.player) ?? '{}')
+    localStorage.setItem(
+      SETTINGS_KEYS.player,
+      JSON.stringify(sanitizePrefs({ ...now, ...change }))
+    )
+  }
+  const stored = () =>
+    JSON.parse(localStorage.getItem(SETTINGS_KEYS.player) ?? '{}')
+  const chosen = { controls: { rate: 1.5 }, video: { resume: 'ask' } }
+
+  it('brings a reset value back and keeps the new one', async () => {
+    localStorage.setItem(SETTINGS_KEYS.player, JSON.stringify(chosen))
+    dispose = initDataPanel()
+    await click('[data-data-reset=all]')
+    playerSaves({ volume: 0.3 })
+    await pressToast(m)
+    expect(stored()).toMatchObject({ ...chosen, volume: 0.3 })
+  })
+
+  it('does the same after an import', async () => {
+    localStorage.setItem(SETTINGS_KEYS.player, JSON.stringify(chosen))
+    dispose = initDataPanel()
+    await pick(new File(['{"player":{"isMuted":true}}'], 'p.json'))
+    playerSaves({ volume: 0.3 })
+    await pressToast(m)
+    expect(stored()).toMatchObject({ ...chosen, volume: 0.3 })
+    expect(stored().isMuted ?? false).toBe(false)
   })
 })

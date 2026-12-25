@@ -11,6 +11,7 @@ import {
 import { MAX_SETTINGS_BYTES } from '@shared/schemas/constants'
 import { isRecord } from '@settings/utils/settings-store'
 import { removeStored } from '@settings/utils/stored-keys'
+import { defaultsOf } from './defaults'
 import { mergeBack, parse } from './merge-back'
 
 /** Language chosen in one anime or one manga. */
@@ -57,7 +58,8 @@ const restoreGroups = (before: Stored, left: Stored) => {
     const merged = mergeBack(
       parse(current),
       parse(value),
-      parse(left[index]?.[1] ?? null)
+      parse(left[index]?.[1] ?? null),
+      defaultsOf(key)
     )
     localStorage.setItem(key, JSON.stringify(merged ?? {}))
   }

@@ -7,18 +7,14 @@
  * and can be undone by hand once it went through.
  */
 import { dismissToast } from '@components/toaster'
+import { PARTY_PERMISSIONS } from '@party/constants'
 import type {
   PartyPermission,
   PartyPermissionLevel,
   PartyPermissionOverrides,
 } from '@party/types'
-import {
-  editMember,
-  findMember,
-  putOverrides,
-  putRole,
-  type Role,
-} from './manage-put'
+import { findMember } from './manage-fields'
+import { putChat, putOverrides, putRole, type Role } from './manage-put'
 import { sayDone } from './manage-toasts'
 import { nameOf } from './selectors'
 import { partySessionStore } from './store'
@@ -30,10 +26,13 @@ const restoreRole = async (
   { role, overrides }: Pick<PartyMember, 'role' | 'overrides'>,
   given: Role
 ): Promise<void> => {
+  const member = findMember(userId)
   // A role given since then stays.
-  if (role === 'host' || findMember(userId)?.role !== given) return
+  if (role === 'host' || member?.role !== given) return
   if (!(await putRole(userId, role))) return
-  if (Object.keys(overrides).length > 0) await putOverrides(userId, overrides)
+  // Those set after the role change stay too.
+  const next = { ...overrides, ...member.overrides }
+  if (Object.keys(next).length > 0) await putOverrides(userId, next)
 }
 
 /** Makes someone a DJ or a listener; their own changes go away. */
@@ -77,11 +76,12 @@ const restoreOverrides = async (
 const changeOverrides = async (
   userId: string,
   overrides: PartyPermissionOverrides,
-  title: (name: string) => string
+  title: (name: string) => string,
+  named: readonly PartyPermission[]
 ): Promise<void> => {
   const before = findMember(userId)
   if (!before) return
-  if (!(await putOverrides(userId, overrides))) return
+  if (!(await putOverrides(userId, overrides, named))) return
   const name = nameOf(partySessionStore.getState(), userId)
   sayDone(`party-levels-${userId}`, title(name), () =>
     restoreOverrides(userId, before, overrides)
@@ -103,7 +103,8 @@ export const setMemberLevel = (
   return changeOverrides(
     member.userId,
     isLikeRole ? others : { ...others, [permission]: level },
-    (name) => `${name}'s permissions changed`
+    (name) => `${name}'s permissions changed`,
+    [permission]
   )
 }
 
@@ -112,7 +113,8 @@ export const resetMemberLevels = (userId: string) =>
   changeOverrides(
     userId,
     {},
-    (name) => `${name} has the role's permissions again`
+    (name) => `${name} has the role's permissions again`,
+    PARTY_PERMISSIONS
   )
 
 /** Lets someone write in the chat, or mutes them. */
@@ -120,7 +122,5 @@ export const setMemberChat = async (
   userId: string,
   canChat: boolean
 ): Promise<void> => {
-  await editMember(`chat:${userId}`, userId, { canChat }, { canChat }, () =>
-    setMemberChat(userId, canChat)
-  )
+  await putChat(userId, canChat)
 }

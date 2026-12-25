@@ -221,3 +221,40 @@ describe('a theme whose deletion cannot be saved', () => {
     })
   })
 })
+
+describe('Undo while the deletion is still being saved', () => {
+  const theme = { id: 'c1', name: 'Mine' }
+  const kept = { mode: 'dark', themeId: 'c1', customThemes: [theme] }
+
+  it.each([true, false])('leaves no error (first save %s)', async (isSaved) => {
+    let current: unknown = kept
+    m.apply.mockImplementation((next: unknown) => {
+      current = next
+    })
+    m.bindThemeControls.mockReturnValue(
+      Object.assign(() => current, { apply: m.apply })
+    )
+    let answer = (_: boolean) => {}
+    m.savePreferences.mockReset()
+    m.savePreferences.mockResolvedValue(true).mockImplementationOnce(
+      () =>
+        new Promise<boolean>((resolve) => {
+          answer = resolve
+        })
+    )
+    document.body.innerHTML = '<form data-theme-panel data-user-id="u1"></form>'
+    dispose = initThemePanel()
+    current = { mode: 'dark', themeId: DEFAULT_THEME.id, customThemes: [] }
+    options().onChange(current, { isSilent: true })
+    await vi.advanceTimersByTimeAsync(500)
+    current = kept
+    options().onChange(kept, { isSilent: true })
+    answer(isSaved)
+    await vi.advanceTimersByTimeAsync(500)
+    expect(f.toast).not.toHaveBeenCalled()
+    expect(current).toEqual(kept)
+    expect(m.savePreferences).toHaveBeenLastCalledWith('u1', {
+      appearance: kept,
+    })
+  })
+})
