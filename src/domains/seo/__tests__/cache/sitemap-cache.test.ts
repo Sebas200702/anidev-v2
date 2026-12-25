@@ -5,6 +5,7 @@
  */
 import { describe, expect, it, vi } from 'vitest'
 import { CacheTtl } from '@lib/cache/ttl'
+import { CACHE_VERSIONS } from '@lib/cache/versions'
 
 vi.mock('@lib/cache/cache-primitives', () => ({
   cacheGet: vi.fn(),
@@ -18,20 +19,25 @@ const { cacheSet } = await import('@lib/cache/cache-primitives')
 
 describe('sitemap caches', () => {
   it('keys the XML documents by name', () => {
-    expect(sitemapXmlCache.key('index')).toBe('seo:sitemap:index')
-    expect(sitemapXmlCache.key('anime-3')).toBe('seo:sitemap:anime-3')
-    expect(sitemapXmlCache.staleKey('index')).toBe('seo:sitemap:index:stale')
+    expect(CACHE_VERSIONS.sitemap).toBe(2)
+    expect(sitemapXmlCache.key('index')).toBe('seo:sitemap:v2:index')
+    expect(sitemapXmlCache.key('anime-3')).toBe('seo:sitemap:v2:anime-3')
+    expect(sitemapXmlCache.staleKey('index')).toBe('seo:sitemap:v2:index:stale')
   })
 
   it('keys the layouts and row lists by segment', () => {
-    expect(sitemapLayoutCache.key('manga')).toBe('seo:sitemap:layout:manga')
-    expect(sitemapRowsCache.key('studio')).toBe('seo:sitemap:rows:studio')
+    expect(sitemapLayoutCache.key('manga')).toBe('seo:sitemap:v2:layout:manga')
+    expect(sitemapRowsCache.key('studio')).toBe('seo:sitemap:v2:rows:studio')
   })
 
   it('stores every sitemap payload for a day', async () => {
     await sitemapXmlCache.set('index', '<xml/>')
-    expect(cacheSet).toHaveBeenLastCalledWith('seo:sitemap:index', '<xml/>', {
-      ttlSeconds: CacheTtl.Long,
-    })
+    expect(cacheSet).toHaveBeenLastCalledWith(
+      'seo:sitemap:v2:index',
+      '<xml/>',
+      {
+        ttlSeconds: CacheTtl.Long,
+      }
+    )
   })
 })

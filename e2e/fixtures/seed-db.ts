@@ -47,12 +47,12 @@ export async function seedE2eDatabase(): Promise<void> {
     await Promise.all(
       SEED_ANIME.map((anime) =>
         pool.query(
-          `INSERT INTO anime (mal_id, title, type, status, score, year, season, rating)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+          `INSERT INTO anime (mal_id, title, type, status, score, year, season, rating, members)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
          ON CONFLICT (mal_id) DO UPDATE SET
            title = EXCLUDED.title, type = EXCLUDED.type, status = EXCLUDED.status,
            score = EXCLUDED.score, year = EXCLUDED.year, season = EXCLUDED.season,
-           rating = EXCLUDED.rating`,
+           rating = EXCLUDED.rating, members = EXCLUDED.members`,
           [
             anime.malId,
             anime.title,
@@ -62,6 +62,7 @@ export async function seedE2eDatabase(): Promise<void> {
             anime.year,
             anime.season,
             anime.rating,
+            anime.members ?? null,
           ]
         )
       )

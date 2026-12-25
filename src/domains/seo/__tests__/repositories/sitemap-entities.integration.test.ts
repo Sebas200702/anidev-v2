@@ -11,7 +11,6 @@ const enabled = !!process.env.RUN_DB_TESTS
 const PATTERNS: Record<string, RegExp> = {
   manga: /^\/manga\/\d+(\/[^/?#\s]+)?$/,
   character: /^\/character\/\d+\/[^/?#\s]+$/,
-  staff: /^\/staff\/\d+\/[^/?#\s]+$/,
   studio: /^\/studio\/\d+\/[^/?#\s]+$/,
   magazine: /^\/magazine\/\d+\/[^/?#\s]+$/,
   artist: /^\/artist\/\d+\/[^/?#\s]+$/,

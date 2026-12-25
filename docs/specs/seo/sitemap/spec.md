@@ -21,6 +21,33 @@ absolute URLs built from `APP_BASE_URL`.
 - **AND** it lists `/sitemaps/static-1.xml`, `/sitemaps/genres-1.xml` and one
   `/sitemaps/anime-<n>.xml` entry per page of the anime segment
 
+### Requirement: Only pages worth indexing are submitted
+
+The system SHALL list, on top of the parental floor:
+
+| Segment                                                     | Listed when                                       |
+| ----------------------------------------------------------- | ------------------------------------------------- |
+| `anime`                                                     | `members >= 1000`                                 |
+| `manga`                                                     | `members >= 1000`                                 |
+| `character`                                                 | `favorites >= 50` and the name is not provisional |
+| `static`, `genres`, `studio`, `magazine`, `artist`, `music` | no popularity floor                               |
+
+There SHALL be no staff segment: `staff.favorites` is null on every row, so
+nothing tells which staff pages are worth indexing. Pages left out stay public,
+crawlable and indexable (no `noindex`). Entries carry no `<lastmod>`, because no
+core table has an update timestamp.
+
+#### Scenario: Unpopular entity
+
+- **WHEN** an anime has fewer than 1000 members
+- **THEN** it does not appear in any sitemap page
+- **AND** its detail page is still served and indexable
+
+#### Scenario: Staff segment
+
+- **WHEN** a crawler requests `/sitemaps/staff-1.xml`
+- **THEN** the response is `404`
+
 ### Requirement: Paged URL sets
 
 The system SHALL serve `GET /sitemaps/<segment>-<n>.xml` as a sitemaps.org

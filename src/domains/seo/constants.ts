@@ -3,12 +3,27 @@
  *
  * @module domains/seo/constants
  */
+import { CACHE_VERSIONS } from '@lib/cache/versions'
 
 /** Maximum URLs per sitemap page (the protocol allows 50,000). */
 export const SITEMAP_PAGE_SIZE = 10_000
 
-/** Cache key prefix of the rendered sitemap documents. */
-export const SITEMAP_CACHE_PREFIX = 'seo:sitemap'
+/** Cache key prefix of the sitemap documents, layouts and row lists. */
+export const SITEMAP_CACHE_PREFIX = `seo:sitemap:v${CACHE_VERSIONS.sitemap}`
+
+/*
+ * Popularity floors of the sitemap: only pages worth indexing are submitted.
+ * Pages below them stay public, crawlable and indexable.
+ */
+
+/** Minimum `anime.members` for an anime page to be submitted. */
+export const SITEMAP_ANIME_MIN_MEMBERS = 1000
+
+/** Minimum `manga.members` for a manga page to be submitted. */
+export const SITEMAP_MANGA_MIN_MEMBERS = 1000
+
+/** Minimum `character.favorites` for a character page to be submitted. */
+export const SITEMAP_CHARACTER_MIN_FAVORITES = 50
 
 /** Paths crawlers must skip (`Disallow:` lines of `robots.txt`). */
 export const ROBOTS_DISALLOWED_PATHS = [

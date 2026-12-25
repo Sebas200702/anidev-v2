@@ -4,7 +4,8 @@
  * @module domains/seo/repositories/sitemap/repository
  * @remarks
  * Only content that passes the default (`safe`) parental floor is listed:
- * anime with an adult rating and adult genres never reach a sitemap.
+ * anime with an adult rating and adult genres never reach a sitemap. Anime
+ * pages also need {@link SITEMAP_ANIME_MIN_MEMBERS}; genre pages do not.
  */
 import { db } from '@db/client'
 import { anime } from '@db/schemas/anime'
@@ -12,18 +13,25 @@ import { animeGenre } from '@db/schemas/anime-taxonomy-relations'
 import { genre } from '@db/schemas/anime-taxonomy'
 import { safeAnimeFloor } from '@anime/repositories/parental-floor'
 import { ADULT_MANGA_GENRES } from '@manga/constants'
+import { SITEMAP_ANIME_MIN_MEMBERS } from '@seo/constants'
 import { wrapDb } from '@shared/errors/db-errors'
-import { and, asc, count, eq, notInArray } from 'drizzle-orm'
+import { and, asc, count, eq, gte, notInArray } from 'drizzle-orm'
 import type { SitemapAnimeRow } from './types'
 
 const safeAnime = safeAnimeFloor(anime.malId, anime.rating)
+
+/** One predicate for the count and the pages, so they never disagree. */
+const listedAnime = and(
+  safeAnime,
+  gte(anime.members, SITEMAP_ANIME_MIN_MEMBERS)
+)
 
 /** Repository of the rows behind each sitemap segment. */
 export const sitemapRepository = {
   /**
    * Counts the anime eligible for the sitemap.
    *
-   * @returns Number of `safe` anime
+   * @returns Number of listed anime
    * @throws {InfraError} On database failure
    */
   async countAnime(): Promise<number> {
@@ -31,7 +39,7 @@ export const sitemapRepository = {
       const rows = await db
         .select({ value: count() })
         .from(anime)
-        .where(safeAnime)
+        .where(listedAnime)
       return rows[0]?.value ?? 0
     })
   },
@@ -52,7 +60,7 @@ export const sitemapRepository = {
       return await db
         .select({ malId: anime.malId, title: anime.title })
         .from(anime)
-        .where(safeAnime)
+        .where(listedAnime)
         .orderBy(asc(anime.malId))
         .limit(limit)
         .offset(offset)

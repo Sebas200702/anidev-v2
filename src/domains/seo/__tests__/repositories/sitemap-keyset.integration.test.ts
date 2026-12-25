@@ -11,7 +11,7 @@ import { beforeAll, describe, expect, it } from 'vitest'
 
 const enabled = !!process.env.RUN_DB_TESTS
 
-const FAMILIES = ['manga', 'character', 'staff', 'music'] as const
+const FAMILIES = ['manga', 'character', 'music'] as const
 const PAGE = 500
 
 describe.skipIf(!enabled)(
@@ -72,8 +72,8 @@ describe.skipIf(!enabled)(
       const all = [...fixture]
       try {
         await pool.query(
-          `INSERT INTO character (mal_id, name)
-           SELECT unnest($1::int[]), 'Qkeyset'`,
+          `INSERT INTO character (mal_id, name, favorites)
+           SELECT unnest($1::int[]), 'Qkeyset', 50`,
           [fixture]
         )
         const layout = await source.layout(3)
@@ -83,7 +83,8 @@ describe.skipIf(!enabled)(
         const id = (first as number) - 1
         all.push(id)
         await pool.query(
-          `INSERT INTO character (mal_id, name) VALUES ($1, 'Qkeyset')`,
+          `INSERT INTO character (mal_id, name, favorites)
+           VALUES ($1, 'Qkeyset', 50)`,
           [id]
         )
         const read = async (n: number) =>
@@ -106,7 +107,7 @@ describe.skipIf(!enabled)(
         const upper = paging.untilIdOf(layout, page + 1) ?? 2_147_483_647
         const expected = await pool.query<{ id: number }>(
           `SELECT mal_id AS id FROM character
-           WHERE is_safe AND mal_id > $1 AND mal_id <= $2 ORDER BY mal_id`,
+           WHERE is_safe AND favorites >= 50 AND mal_id > $1 AND mal_id <= $2 ORDER BY mal_id`,
           [lower, upper]
         )
         expect(ids).toEqual(expected.rows.map((row) => row.id))
