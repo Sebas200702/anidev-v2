@@ -3,6 +3,16 @@
 Updated automatically on every release by `.github/workflows/deploy.yml`
 (`chore(release): vX.Y.Z` commit on `master`). Do not edit by hand.
 
+## [0.76.0](https://github.com/Sebas200702/anidev-v2/compare/v0.75.1...v0.76.0) (2026-12-25)
+
+### Features
+
+- **continue:** remove titles from the list and fall back to other artwork ([e50e00c](https://github.com/Sebas200702/anidev-v2/commit/e50e00c29f578e3c5266024f5651fa0eaf811ba2))
+
+### Documentation
+
+- **monitoring:** explain Cloudflare's connect-src 'none' CSP warnings ([c3fb2d4](https://github.com/Sebas200702/anidev-v2/commit/c3fb2d4c57a6b292e8d81b0f2e77d3bd34ea81de))
+
 ## [0.75.1](https://github.com/Sebas200702/anidev-v2/compare/v0.75.0...v0.75.1) (2026-12-24)
 
 ### Bug Fixes
