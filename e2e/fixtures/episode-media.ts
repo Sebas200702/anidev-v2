@@ -18,10 +18,10 @@ export const sourceRef = (id: number, audio: 'sub' | 'dub' = 'sub') =>
 export const signedUrl = (id: number, audio: 'sub' | 'dub' = 'sub') =>
   `/api/stream/${sourceRef(id, audio)}/9999999999/${'a'.repeat(64)}`
 
-/** One minute of 8-bit mono silence. */
-export const silentWav = () => {
+/** 8-bit mono silence (one minute unless told otherwise). */
+export const silentWav = (seconds = 60) => {
   const rate = 4000
-  const data = Buffer.alloc(rate * 60, 128)
+  const data = Buffer.alloc(rate * seconds, 128)
   const header = Buffer.alloc(44)
   header.write('RIFF', 0)
   header.writeUInt32LE(36 + data.length, 4)
@@ -105,9 +105,26 @@ export const multiLanguagePlayback = {
   },
 }
 
+/** Tweaks of the mocked media server. */
+export interface MockMediaOptions {
+  /** Waits this long before answering each stream request. */
+  delayMs?: number
+  /** Length of the silent file. */
+  seconds?: number
+  /**
+   * Largest range answered at once. Small chunks keep the browser from
+   * buffering the whole file, so a seek past what it holds has to wait.
+   */
+  chunkBytes?: number
+}
+
 /** Answers the playback, skip-times and stream routes of the episode page. */
-export const mockEpisodeApi = async (page: Page, playback: object) => {
-  const wav = silentWav()
+export const mockEpisodeApi = async (
+  page: Page,
+  playback: object,
+  { delayMs = 0, seconds, chunkBytes }: MockMediaOptions = {}
+) => {
+  const wav = silentWav(seconds)
   await page.route('**/api/anime/*/episodes/*/playback', (route) =>
     route.fulfill({ json: playback })
   )
@@ -115,12 +132,16 @@ export const mockEpisodeApi = async (page: Page, playback: object) => {
     route.fulfill({ json: { data: { segments: [] } } })
   )
   // Like a real media server: ranges are honoured, so seeking works.
-  await page.route('**/api/stream/**', (route) => {
+  await page.route('**/api/stream/**', async (route) => {
+    if (delayMs) await new Promise((resolve) => setTimeout(resolve, delayMs))
     const range = /bytes=(\d+)-(\d*)/.exec(
       route.request().headers().range ?? ''
     )
     const start = range ? Number(range[1]) : 0
-    const end = range?.[2] ? Number(range[2]) : wav.length - 1
+    const asked = range?.[2] ? Number(range[2]) : wav.length - 1
+    const end = chunkBytes
+      ? Math.min(asked, start + chunkBytes - 1, wav.length - 1)
+      : asked
     return route.fulfill({
       status: range ? 206 : 200,
       contentType: 'audio/wav',

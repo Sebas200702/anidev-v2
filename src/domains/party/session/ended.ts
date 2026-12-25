@@ -7,6 +7,7 @@
  * first: the server believes them even when it does not know the length.
  */
 import { sendCommand } from './commands'
+import { isRoomAtEnd } from './room-at-end'
 import { can } from './selectors'
 import { partySessionStore } from './store'
 
@@ -17,7 +18,9 @@ export const reportEnded = (uid: string): void => {
   if (state.items[uid]?.kind === 'manga') return
   const report = () => {
     const { playback, code } = partySessionStore.getState()
-    if (code && playback?.uid === uid)
+    // A device that ended early must not skip the episode for the room: the
+    // sync loop brings it back instead.
+    if (code && playback?.uid === uid && isRoomAtEnd(playback))
       void sendCommand({ type: 'next', payload: { endedUid: uid } })
   }
   if (can(state, 'skip')) report()

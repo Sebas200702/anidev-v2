@@ -87,6 +87,7 @@ describe('startSyncLoop', () => {
     tick()
     expect(m.seek).toHaveBeenCalledTimes(1)
     clock += 4000
+    setLocal() // the media keeps reporting, so it is not stalled
     tick()
     expect(m.seek).toHaveBeenCalledTimes(2)
   })
