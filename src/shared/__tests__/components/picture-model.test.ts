@@ -56,6 +56,26 @@ describe('resolvePicture', () => {
     expect(view.imgClass).not.toContain('w-full')
   })
 
+  it('leaves `relative` out when the caller positions the figure absolute', () => {
+    const view = resolvePicture({ ...base, imageStyles: 'absolute inset-0' })
+    const tokens = view.figureClass.split(' ')
+
+    expect(tokens).toContain('absolute')
+    expect(tokens).toContain('overflow-hidden')
+    expect(tokens).not.toContain('relative')
+  })
+
+  it.each([undefined, 'size-full'])(
+    'keeps the figure relative with imageStyles %s',
+    (imageStyles) => {
+      const view = resolvePicture({ ...base, imageStyles })
+      const tokens = view.figureClass.split(' ')
+
+      expect(tokens).toContain('relative')
+      expect(tokens).toContain('overflow-hidden')
+    }
+  )
+
   it('appends imgStyles and passes referrerPolicy through', () => {
     const view = resolvePicture({
       ...base,
