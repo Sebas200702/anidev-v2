@@ -1,5 +1,5 @@
 /**
- * schema.org `Organization` node of a studio or magazine.
+ * schema.org `Organization` node of a studio, a magazine or the site itself.
  *
  * @module domains/seo/utils/json-ld/organization/util
  */
@@ -20,6 +20,8 @@ export interface OrganizationJsonLdInput {
   description?: string
   logoPath?: string | null
   foundingDate?: string | null
+  /** Absolute URLs of profiles of the same organization. */
+  sameAs?: readonly string[]
 }
 
 /** `Organization` node; empty fields are omitted. */
@@ -34,4 +36,5 @@ export const buildOrganizationJsonLd = (
     url: absoluteUrl(input.baseUrl, input.url),
     logo: absoluteUrl(input.baseUrl, input.logoPath),
     foundingDate: toIsoDate(input.foundingDate),
+    sameAs: input.sameAs,
   })

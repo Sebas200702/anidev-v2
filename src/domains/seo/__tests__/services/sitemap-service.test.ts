@@ -35,7 +35,6 @@ vi.mock('@seo/repositories/sitemap-entities', () => {
     sitemapEntitiesRepository: {
       manga: source(),
       character: source(),
-      staff: source(),
       studio: source(),
       magazine: source(),
       artist: source(),
@@ -75,7 +74,6 @@ describe('sitemapService', () => {
     for (const name of [
       'manga',
       'character',
-      'staff',
       'studio',
       'magazine',
       'artist',
@@ -83,6 +81,7 @@ describe('sitemapService', () => {
     ]) {
       expect(index).toContain(`/sitemaps/${name}-1.xml`)
     }
+    expect(index).not.toContain('staff-')
     const { value } = await sitemapService.getPage('manga', 1)
     expect(value).toContain('<loc>https://anidev.example/manga/7/berserk</loc>')
   })

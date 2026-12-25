@@ -6,13 +6,16 @@
  * Hrefs come from the same builders the pages and links use. No entity table
  * has an update timestamp, so entries carry no `<lastmod>`.
  *
- * Large families (manga, character, staff, music) page by id range: the
+ * Large families (manga, character, music) page by id range: the
  * layout (which id closes each page) is computed once per cache window and
  * every page is an index range scan. Small families (studio, magazine,
  * artist) cache their whole list, so the expensive floor query runs once per
  * window, not once per count and per page.
+ *
+ * Staff pages are not submitted: `staff.favorites` is null on every row, so
+ * nothing tells which ones are worth indexing.
  */
-import { buildCharacterHref, buildPersonHref } from '@people/utils/people-href'
+import { buildCharacterHref } from '@people/utils/people-href'
 import {
   buildArtistSlug,
   buildArtistTabHref,
@@ -81,16 +84,13 @@ const listSegment = (
   }
 }
 
-/** Segments for manga, characters, staff, studios, magazines, artists, music. */
+/** Segments for manga, characters, studios, magazines, artists, music. */
 export const ENTITY_SEGMENTS: SitemapSegment[] = [
   keysetSegment('manga', repo.manga, ({ id, name }) =>
     buildCatalogHref('manga', id, name)
   ),
   keysetSegment('character', repo.character, ({ id, name }) =>
     buildCharacterHref({ malId: id, name: name ?? '' })
-  ),
-  keysetSegment('staff', repo.staff, ({ id, name }) =>
-    buildPersonHref({ malId: id, name: name ?? '' })
   ),
   listSegment('studio', repo.studio, ({ id, name }) =>
     buildNamedEntityHref('studio', id, name ?? '')

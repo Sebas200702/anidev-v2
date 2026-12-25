@@ -36,7 +36,7 @@ describe('keyset sources', () => {
     execute.mockResolvedValue({
       rows: [{ boundaries: null, has_tail: false }],
     })
-    expect(await repo.staff.layout(10)).toEqual({
+    expect(await repo.character.layout(10)).toEqual({
       boundaries: [],
       hasTail: false,
     })
@@ -93,10 +93,16 @@ describe('keyset sources', () => {
     expect(params).toContain('Personaje %')
   })
 
+  it('has no staff source', () => {
+    expect(repo).not.toHaveProperty('staff')
+  })
+
   it('wraps database failures in InfraError', async () => {
     execute.mockRejectedValue(new Error('boom'))
-    await expect(repo.staff.layout(10)).rejects.toBeInstanceOf(InfraError)
-    await expect(repo.staff.after(null, 10)).rejects.toBeInstanceOf(InfraError)
+    await expect(repo.character.layout(10)).rejects.toBeInstanceOf(InfraError)
+    await expect(repo.character.after(null, 10)).rejects.toBeInstanceOf(
+      InfraError
+    )
   })
 })
 

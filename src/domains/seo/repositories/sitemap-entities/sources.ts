@@ -6,7 +6,7 @@
  * Large families are keyset definitions over an indexed table; small ones
  * (studio, magazine, artist) are `FROM` fragments exposing `e.id` and `e.name`.
  * A row is listed only when the page it links to renders (no 404, no empty
- * page).
+ * page). Manga and characters also need a popularity floor.
  */
 import {
   PROVISIONAL_NAME_PATTERN,
@@ -14,6 +14,10 @@ import {
   safeAnimeSql,
   safeMangaSql,
 } from '@people/repositories/shared'
+import {
+  SITEMAP_CHARACTER_MIN_FAVORITES,
+  SITEMAP_MANGA_MIN_MEMBERS,
+} from '@seo/constants'
 import { MAGAZINE_PAGE_ROLE, STUDIO_PAGE_ROLE } from '@producer/constants'
 import {
   animeCompanyTitlesSql,
@@ -22,31 +26,29 @@ import {
 import { sql, type SQL } from 'drizzle-orm'
 import type { KeysetDefinition } from './source'
 
-/** Manga: stored adult flag (`manga.is_adult`; partial index `manga_safe_mal_id_idx`). */
+/**
+ * Manga: stored adult flag (`manga.is_adult`; partial index
+ * `manga_safe_mal_id_idx`) and at least {@link SITEMAP_MANGA_MIN_MEMBERS}.
+ */
 export const mangaKeyset: KeysetDefinition = {
   table: sql`manga`,
   id: sql`mal_id`,
   name: sql`title`,
-  where: safeMangaSql(alias('manga')),
+  where: sql`${safeMangaSql(alias('manga'))}
+    AND members >= ${SITEMAP_MANGA_MIN_MEMBERS}`,
 }
 
 /**
  * Characters: stored `character.is_safe` (not only adult appearances) and no
- * provisional name; both match the partial index `character_safe_mal_id_idx`.
+ * provisional name (both match the partial index `character_safe_mal_id_idx`),
+ * with at least {@link SITEMAP_CHARACTER_MIN_FAVORITES}.
  */
 export const characterKeyset: KeysetDefinition = {
   table: sql`character`,
   id: sql`mal_id`,
   name: sql`name`,
-  where: sql`is_safe AND name NOT LIKE ${PROVISIONAL_NAME_PATTERN}`,
-}
-
-/** Staff and voice actors: every row has a page. */
-export const staffKeyset: KeysetDefinition = {
-  table: sql`staff`,
-  id: sql`mal_id`,
-  name: sql`name`,
-  where: sql`true`,
+  where: sql`is_safe AND name NOT LIKE ${PROVISIONAL_NAME_PATTERN}
+    AND favorites >= ${SITEMAP_CHARACTER_MIN_FAVORITES}`,
 }
 
 /** Themes: stored `music.is_safe` flag. */

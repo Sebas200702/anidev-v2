@@ -19,6 +19,8 @@ export interface SeedAnime {
   year: number
   season: string | null
   rating: string | null
+  /** MAL members; the anime sitemap lists only popular enough titles. */
+  members?: number
 }
 
 /** Distinctive substring both seeded anime share — used as the search `query`. */
@@ -41,6 +43,9 @@ export const SEED_ANIME: SeedAnime[] = [
     year: 2020,
     season: 'spring',
     rating: null,
+    // Above the sitemap floor (`SITEMAP_ANIME_MIN_MEMBERS`), so
+    // `e2e/api/seo.spec.ts` finds this anime in an `anime-*.xml` page.
+    members: 1000,
   },
   {
     malId: 999_000_002,

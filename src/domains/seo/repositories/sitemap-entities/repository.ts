@@ -10,7 +10,6 @@ import {
   magazineFrom,
   mangaKeyset,
   musicKeyset,
-  staffKeyset,
   studioFrom,
 } from './sources'
 
@@ -18,7 +17,6 @@ import {
 export const sitemapEntitiesRepository = {
   manga: createKeysetSource('MANGA', mangaKeyset),
   character: createKeysetSource('CHARACTER', characterKeyset),
-  staff: createKeysetSource('STAFF', staffKeyset),
   music: createKeysetSource('MUSIC', musicKeyset),
   studio: createListSource('STUDIO', studioFrom()),
   magazine: createListSource('MAGAZINE', magazineFrom()),

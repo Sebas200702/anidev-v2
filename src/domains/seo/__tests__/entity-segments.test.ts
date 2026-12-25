@@ -16,7 +16,6 @@ const m = vi.hoisted(() => {
   return {
     manga: keyset(),
     character: keyset(),
-    staff: keyset(),
     music: keyset(),
     studio: list(),
     magazine: list(),
@@ -42,14 +41,13 @@ const segment = (name: string) =>
 const CASES: [keyof typeof m, { id: number; name: string | null }, string][] = [
   ['manga', { id: 2, name: 'Berserk' }, '/manga/2/berserk'],
   ['character', { id: 422, name: 'Guts' }, '/character/422/guts'],
-  ['staff', { id: 65, name: 'Miyano, Mamoru' }, '/staff/65/mamoru-miyano'],
   ['studio', { id: 2, name: 'Kyoto Animation' }, '/studio/2/kyoto-animation'],
   ['magazine', { id: 2, name: 'Young Animal' }, '/magazine/2/young-animal'],
   ['artist', { id: 4214, name: 'Nana Mizuki' }, '/artist/4214/nana-mizuki'],
   ['music', { id: 9, name: 'Tank!' }, '/music/9/tank'],
 ]
 
-const KEYSET = ['manga', 'character', 'staff', 'music'] as const
+const KEYSET = ['manga', 'character', 'music'] as const
 const LISTS = ['studio', 'magazine', 'artist'] as const
 
 describe('entity sitemap segments', () => {
@@ -86,16 +84,16 @@ describe('entity sitemap segments', () => {
   })
 
   it('lists nothing for a page past the layout', async () => {
-    m.staff.layout.mockResolvedValue({ boundaries: [100], hasTail: false })
-    expect(await segment('staff')?.getPage(3)).toEqual([])
-    expect(m.staff.after).not.toHaveBeenCalled()
+    m.character.layout.mockResolvedValue({ boundaries: [100], hasTail: false })
+    expect(await segment('character')?.getPage(3)).toEqual([])
+    expect(m.character.after).not.toHaveBeenCalled()
   })
 
   it('counts pages from the layout, with at least one', async () => {
-    m.staff.layout.mockResolvedValue({ boundaries: [1, 2], hasTail: true })
-    expect(await segment('staff')?.countPages()).toBe(3)
-    m.staff.layout.mockResolvedValue({ boundaries: [], hasTail: false })
-    expect(await segment('staff')?.countPages()).toBe(1)
+    m.character.layout.mockResolvedValue({ boundaries: [1, 2], hasTail: true })
+    expect(await segment('character')?.countPages()).toBe(3)
+    m.character.layout.mockResolvedValue({ boundaries: [], hasTail: false })
+    expect(await segment('character')?.countPages()).toBe(1)
   })
 
   it('slices a small family from one cached list', async () => {
@@ -111,6 +109,10 @@ describe('entity sitemap segments', () => {
 
   it('has one page when a small family is empty', async () => {
     expect(await segment('studio')?.countPages()).toBe(1)
+  })
+
+  it('has no staff segment: nothing ranks staff pages', () => {
+    expect(segment('staff')).toBeUndefined()
   })
 
   it('falls back to the bare id when the music title is missing', async () => {

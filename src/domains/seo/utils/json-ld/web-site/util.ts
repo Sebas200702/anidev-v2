@@ -4,12 +4,18 @@
  * @module domains/seo/utils/json-ld/web-site/util
  */
 import { buildSearchPath } from '@search/utils/search-url'
-import { absoluteUrl, type JsonLdNode } from '@seo/utils/json-ld/shared'
+import {
+  absoluteUrl,
+  type JsonLdNode,
+  pruneJsonLd,
+  uniqueNames,
+} from '@seo/utils/json-ld/shared'
 
 /** Input of {@link buildWebSiteJsonLd}. */
 export interface WebSiteJsonLdInput {
   baseUrl: string
   name: string
+  alternateNames?: readonly string[]
 }
 
 const PLACEHOLDER = 'searchtermstring'
@@ -18,6 +24,7 @@ const PLACEHOLDER = 'searchtermstring'
 export const buildWebSiteJsonLd = ({
   baseUrl,
   name,
+  alternateNames,
 }: WebSiteJsonLdInput): JsonLdNode => {
   const path = buildSearchPath({
     type: 'all',
@@ -27,9 +34,10 @@ export const buildWebSiteJsonLd = ({
     format: [],
     page: 1,
   }).replace(PLACEHOLDER, '{search_term_string}')
-  return {
+  return pruneJsonLd({
     '@type': 'WebSite',
     name,
+    alternateName: uniqueNames(name, alternateNames),
     url: absoluteUrl(baseUrl, '/'),
     potentialAction: {
       '@type': 'SearchAction',
@@ -39,5 +47,5 @@ export const buildWebSiteJsonLd = ({
       },
       'query-input': 'required name=search_term_string',
     },
-  }
+  })
 }

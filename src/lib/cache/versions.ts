@@ -70,6 +70,7 @@ export const CACHE_VERSIONS = {
   sceneCrowdUsed: 1,
   sceneCrowdPending: 1,
   sceneCrowdIpq: 1,
+  sitemap: 2,
 } as const
 
 /** Name of a versioned cache payload. */
