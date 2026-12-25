@@ -12,13 +12,13 @@ test('a visitor registers, completes the onboarding and returns to the page', as
   page,
   authedUser,
 }) => {
-  // Own rate-limit bucket: the whole suite shares one address (10/min).
-  await page.route('**/api/auth/register', (route) =>
+  // Own rate-limit bucket: the whole suite shares one address, and its
+  // general budget (60/min) can be spent when the journey gets to Finish,
+  // which then answers 429 and keeps the page on the step.
+  const address = `10.77.${Date.now() % 250}.${process.pid % 250}`
+  await page.route('**/api/**', (route) =>
     route.continue({
-      headers: {
-        ...route.request().headers(),
-        'x-forwarded-for': `10.77.${Date.now() % 250}.${process.pid % 250}`,
-      },
+      headers: { ...route.request().headers(), 'x-forwarded-for': address },
     })
   )
   await page.goto('/search/anime')
