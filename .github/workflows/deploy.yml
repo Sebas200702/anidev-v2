@@ -27,8 +27,17 @@ name: Deploy & Release
 #        `RELEASE_DEPLOY_KEY` deploy key (the master ruleset's only bypass
 #        actor: deploy keys).
 #
-# Every step is idempotent: when the tag already points at this commit it is
-# reused, so "Re-run failed jobs" finishes a half-done release.
+# - `announce` runs last, after `release` and `deploy`, only when a tag was
+#   resolved and production was seen serving the built version. It posts the
+#   release (banner, notes, link buttons) to Discord through the secret
+#   `DISCORD_RELEASE_WEBHOOK_URL` (`scripts/release/discord`; unset → skipped,
+#   no features or breaking changes → skipped). Nothing needs it, so its
+#   failure cannot affect the deploy or the release; it has no
+#   `continue-on-error`, so a failure stays visible as a red job.
+#
+# Every step is idempotent, except `announce` (running it again posts again):
+# when the tag already points at this commit it is reused, so "Re-run failed
+# jobs" finishes a half-done release.
 #
 # Tags created with GITHUB_TOKEN do not trigger workflows, so release.yml is
 # not triggered — it stays as the path for a tag pushed manually. The
@@ -187,6 +196,10 @@ jobs:
       group: deploy-dokploy
       cancel-in-progress: false
     permissions: {}
+    outputs:
+      # `true` only when production was seen serving the built version (the
+      # wait step is `continue-on-error`, so the job result alone does not say).
+      live: ${{ steps.wait-live.outcome == 'success' }}
 
     steps:
       # Dokploy is only reachable through the tailnet: join it as an
@@ -228,6 +241,7 @@ jobs:
           api application.deploy "{\"applicationId\": \"${DOKPLOY_APPLICATION_ID}\", \"title\": \"Deploy ${BUILD_SHA:0:9}\"}"
 
       - name: Wait for production to serve the new release
+        id: wait-live
         # Purging before the new container serves would re-cache the old HTML.
         # Failure is visible but never blocks anything else.
         continue-on-error: true
@@ -288,6 +302,9 @@ jobs:
     permissions:
       contents: write
       packages: write
+    outputs:
+      # Empty when nothing was released.
+      tag: ${{ steps.resolve.outputs.tag }}
 
     steps:
       - name: Checkout repository (full history and tags)
@@ -568,3 +585,44 @@ jobs:
           done
           echo "::error::Could not push chore(release): $TAG to master"
           exit 1
+
+  announce:
+    # Last and independent: nothing needs this job.
+    needs: [release, deploy]
+    if: needs.release.outputs.tag != '' && needs.deploy.outputs.live == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout the release tag
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          # The tag was created by this run's `release` job.
+          ref: refs/tags/${{ needs.release.outputs.tag }}
+          persist-credentials: false
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
+        with:
+          bun-version: 1.5.0
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile --ignore-scripts
+
+      - name: Read the GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ needs.release.outputs.tag }}
+        run: |
+          set -euo pipefail
+          gh release view "$TAG" --json tagName,body,url,publishedAt \
+            > "$RUNNER_TEMP/release.json"
+
+      - name: Announce on Discord
+        env:
+          # A credential: exposed to this step only.
+          DISCORD_RELEASE_WEBHOOK_URL: ${{ secrets.DISCORD_RELEASE_WEBHOOK_URL }}
+        run: bun scripts/release/discord/index.ts --release "$RUNNER_TEMP/release.json"
