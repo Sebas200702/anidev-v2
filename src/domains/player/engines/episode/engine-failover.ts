@@ -5,7 +5,9 @@
  * @module domains/player/engines/episode/engine-failover
  */
 import { sourcesExhausted } from '@player/errors'
+import { loadChapters } from './after-load'
 import type { EpisodeContext } from './context'
+import type { EpisodeEngineDeps } from './deps'
 import { createFailover, type FailoverDeps } from './failover'
 import { fitsRoom, noteCut } from './room-version'
 import { candidatesOf } from './selection'
@@ -14,11 +16,13 @@ import { patchSession } from './session'
 /**
  * @param onFatal - The source playing died
  * @param report - Tells the server about a broken source
+ * @param fetchSegments - Reads the skip segments of each opened source
  */
 export const createEngineFailover = (
   ctx: EpisodeContext,
   onFatal: () => void,
-  report: FailoverDeps['report']
+  report: FailoverDeps['report'],
+  fetchSegments: NonNullable<EpisodeEngineDeps['fetchSegments']>
 ) =>
   createFailover({
     getCandidates: () => candidatesOf(ctx),
@@ -32,6 +36,7 @@ export const createEngineFailover = (
       noteCut(ctx, source.id)
       ctx.heights = result.heights
       ctx.playing = source
+      void loadChapters(ctx, ctx.video.duration, fetchSegments)
       ctx.sceneHook?.onSource()
     },
     // Another cut than the room's is not a broken source.

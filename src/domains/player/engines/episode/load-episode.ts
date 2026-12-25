@@ -1,12 +1,10 @@
 /**
  * Opening an episode in the engine: abort the previous load, reset the
- * session, open playback and load the skip segments.
+ * session and open playback.
  *
  * @module domains/player/engines/episode/load-episode
  */
 import type { EngineEvent, EngineLoadOptions, EpisodeItem } from '@player/types'
-import { loadChapters } from './after-load'
-import { fetchSkipSegments } from './chapters'
 import type { EpisodeContext } from './context'
 import type { EpisodeEngineDeps } from './deps'
 import { openPlayback } from './open-playback'
@@ -49,9 +47,4 @@ export const loadEpisode = async (
     if (ctx.controller === controller) ctx.isLoading = false
   }
   emit({ type: 'ready' })
-  void loadChapters(
-    ctx,
-    video.duration,
-    deps.fetchSegments ?? fetchSkipSegments
-  )
 }
