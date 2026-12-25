@@ -57,12 +57,11 @@ const logoAttrs = (props: PictureProps): PictureImgAttrs => {
   if (!props.isTitleLogo) return {}
   const dark = props.imageUrl
   const light = toLightSurfaceUrl(dark)
-  const responsive = props.sizes !== undefined
   return {
     'data-title-logo': '',
     'data-dark-src': dark,
     'data-light-src': light,
-    ...(responsive && {
+    ...(props.sizes !== undefined && {
       'data-dark-srcset': toMediaSrcSet(dark, props.widths),
       'data-light-srcset': toMediaSrcSet(light, props.widths),
     }),
@@ -119,16 +118,13 @@ export const resolvePicture = (
     plate && `--plate: url('${plate}')`,
   ].filter(Boolean)
   const srcset = optimize && sizes ? toMediaSrcSet(url, widths) : undefined
-  const lightSrcset = lightSrcsetOf(
-    props,
-    url,
-    optimize && themeMode === 'system'
-  )
 
   return {
     figureClass: [
       props.imageStyles,
-      'relative overflow-hidden',
+      // `.relative` wins over `.absolute` in the CSS; absolute also contains.
+      !props.imageStyles?.split(/\s+/).includes('absolute') && 'relative',
+      'overflow-hidden',
       plate && 'media-plate',
     ]
       .filter(Boolean)
@@ -140,7 +136,7 @@ export const resolvePicture = (
     sizes: srcset ? sizes : undefined,
     ...bannerDefaults(props),
     referrerPolicy: props.referrerPolicy,
-    lightSrcset,
+    lightSrcset: lightSrcsetOf(props, url, optimize && themeMode === 'system'),
     attrs: {
       ...(optimize ? normalize(logoAttrs(props)) : {}),
       ...normalize(props.imgAttrs),
