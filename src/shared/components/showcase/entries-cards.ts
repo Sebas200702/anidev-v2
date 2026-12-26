@@ -43,6 +43,7 @@ export const cardShowcaseEntries: readonly ShowcaseEntry[] = [
       { name: 'imageUrl', label: 'Image URL', kind: 'text' },
       { name: 'footerLabel', label: 'Footer label', kind: 'text' },
       { name: 'footerText', label: 'Footer text', kind: 'text' },
+      { name: 'cornerImageUrl', label: 'Corner portrait URL', kind: 'text' },
     ],
     presets: [{ label: 'no image', values: { imageUrl: '' } }],
     stageClass: 'mx-auto flex w-44',

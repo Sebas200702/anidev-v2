@@ -5,17 +5,20 @@
  * @module domains/search/components/search-all-sections
  * @remarks
  * Pure view of the `all` page groups: catalogs with matches get a section
- * (label, total, "See all" link to that catalog's page, then its grid or
- * rows); catalogs without matches — or that failed — are listed in one line
+ * (the shared section heading with its total and a link to that catalog's
+ * page, then its grid or rows); catalogs without matches — or that failed — are listed in one line
  * at the end, so the page never leaves gaps.
  */
 import { SEARCH_TYPE_LABELS } from '@search/constants'
 import type { CatalogSearchAllGroup } from '@search/schemas'
 import { buildSearchPath } from '@search/utils/search-url'
-import { IconArrowRight, IconSearch } from '@components/icon/icons'
+import { IconSearch } from '@components/icon/icons'
 import { SearchEmpty } from '@search/components/search-empty'
 import { SearchResults, splitResults } from '@search/components/search-results'
 import { Icon } from '@components/icon'
+import { SectionHeading } from '@components/section-heading'
+import { SectionViewAll } from '@components/section-view-all'
+import { GROUP_KANJI } from './constants'
 
 interface Props {
   q: string
@@ -41,25 +44,15 @@ const buildCatalogPath = (type: CatalogSearchAllGroup['type']) =>
   {
     filled.map((group) => {
       const label = SEARCH_TYPE_LABELS[group.type]
+      const heading = {
+        href: buildCatalogPath(group.type),
+        label: `All ${group.total.toLocaleString('en-US')} ${label.toLowerCase()}`,
+      }
       return (
         <section aria-labelledby={`all-${group.type}`} class="flex flex-col gap-3.5">
-          <header class="flex items-center gap-3">
-            <h2 id={`all-${group.type}`} class="font-label text-11 tracking-[0.2em] text-neutral-400 uppercase">
-              {label}
-            </h2>
-            <span class="font-label text-11 tracking-[0.2em] text-neutral-300">
-              {String(group.total).padStart(2, '0')}
-            </span>
-            <span aria-hidden="true" class="h-px flex-1 bg-neutral-800" />
-            <a
-              href={buildCatalogPath(group.type)}
-              class="font-label text-editorial-ink hover:text-on-surface focus-visible:outline-focus inline-flex items-center gap-1.5 text-11 tracking-[0.16em] whitespace-nowrap uppercase focus-visible:outline-2"
-            >
-              All {group.total.toLocaleString('en-US')} {label.toLowerCase()}
-              <Icon icon={IconArrowRight} aria-hidden="true" class="size-3.5" />
-            </a>
-          </header>
+          <SectionHeading headingId={`all-${group.type}`} title={label} kanji={GROUP_KANJI[group.type]} count={String(group.total)} viewAllHref={heading.href} viewAllLabel={heading.label} />
           <SearchResults heading={`${label} results for “${q}”`} {...splitResults(group)} canList />
+          <SectionViewAll title={label} {...heading} placement="below" />
         </section>
       )
     })

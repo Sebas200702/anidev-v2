@@ -1,0 +1,41 @@
+---
+/**
+ * LandingGenres — the most common anime genres, each with a poster.
+ *
+ * @module domains/search/components/search-landing/landing-genres
+ */
+import Picture from '@components/picture/picture.astro'
+import { SectionHeading } from '@components/section-heading'
+import { SectionViewAll } from '@components/section-view-all'
+import type { LandingLink } from './types'
+
+interface Props {
+  genres: LandingLink[]
+}
+
+const { genres } = Astro.props as Props
+const all = { href: '/search/anime', label: 'All genres' }
+const title = 'Popular anime genres'
+---
+
+<section aria-labelledby="search-genres" class="flex flex-col gap-4">
+  <SectionHeading headingId="search-genres" title={title} kanji="ジャンル" viewAllHref={all.href} viewAllLabel={all.label} />
+  <ul class="grid grid-cols-2 gap-3 md:grid-cols-4">
+    {genres.map(({ label, href, count, imageUrl }) => (
+      <li class="min-w-0">
+        <a href={href} class="border-border bg-surface-raised hover:border-brand-700 focus-visible:outline-focus rounded-editorial flex h-20 items-stretch justify-between gap-1 overflow-hidden border p-1.5 transition-colors focus-visible:outline-2 md:gap-2 md:p-2">
+          <span class="flex min-w-0 flex-col justify-center gap-1 md:pl-1.5">
+            <span class="font-label truncate text-11 text-neutral-50 md:text-sm">#{label}</span>
+            <span class="font-label text-10 tracking-[0.14em] text-neutral-400">{count}</span>
+          </span>
+          {imageUrl && (
+            <span class="relative w-7.5 shrink-0 overflow-hidden md:w-11">
+              <Picture imageStyles="size-full" imageUrl={imageUrl} smallImageUrl={imageUrl} width={44} height={62} alt="" />
+            </span>
+          )}
+        </a>
+      </li>
+    ))}
+  </ul>
+  <SectionViewAll title={title} {...all} placement="below" />
+</section>

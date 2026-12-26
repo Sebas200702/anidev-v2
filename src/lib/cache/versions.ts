@@ -37,7 +37,7 @@ export const CACHE_VERSIONS = {
   producerStudioPage: 3,
   producerMagazinePage: 2,
   richTextLinks: 1,
-  searchAll: 4,
+  searchAll: 5,
   searchTrending: 1,
   searchPreview: 3,
   homeTrending: 4,

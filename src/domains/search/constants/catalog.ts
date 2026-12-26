@@ -131,6 +131,9 @@ export const SEARCH_ALL_PAGE_LIMIT = 6
 /** Trending and recent searches shown on the `/search` landing. */
 export const SEARCH_LANDING_LIST_LIMIT = 8
 
+/** Top rated anime on the landing. */
+export const SEARCH_LANDING_TOP_LIMIT = 6
+
 /** Adult genres: never offered as browse links or filter options. */
 export const SEARCH_HIDDEN_GENRES: readonly string[] = ADULT_MANGA_GENRES
 

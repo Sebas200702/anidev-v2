@@ -13,6 +13,8 @@ const mocks = await vi.hoisted(async () =>
   ).createSearchPageMocks()
 )
 const {
+  resolve,
+  searchRequest,
   listPopularGenres,
   fetchCatalogRequest,
   searchAll,
@@ -41,7 +43,10 @@ describe('searchPageService.loadLanding', () => {
   beforeEach(() => vi.clearAllMocks())
 
   it('lists the recents of a signed-in user, skipping blank queries', async () => {
-    listTrending.mockResolvedValue({ value: [{ q: 'frieren' }] })
+    listTrending.mockResolvedValue({
+      value: [{ query: 'frieren', type: 'all', href: '/search/all/frieren' }],
+    })
+    searchRequest.mockResolvedValue({ value: { list: [] } })
     listHistory.mockResolvedValue([
       { scope: 'anime', query: 'frieren' },
       { scope: 'all', query: null },
@@ -52,7 +57,7 @@ describe('searchPageService.loadLanding', () => {
     const view = await searchPageService.loadLanding('user-1')
 
     expect(listHistory).toHaveBeenCalledWith('user-1', 8)
-    expect(view.trending).toEqual([{ q: 'frieren' }])
+    expect(view.trending).toMatchObject([{ query: 'frieren' }])
     expect(view.recents).toEqual([{ scope: 'anime', query: 'frieren' }])
   })
 
@@ -61,13 +66,49 @@ describe('searchPageService.loadLanding', () => {
     listHistory.mockRejectedValue(new Error('down'))
     listPopularGenres.mockRejectedValue(new Error('down'))
     fetchCatalogRequest.mockRejectedValue(new Error('down'))
+    searchRequest.mockRejectedValue(new Error('down'))
 
     const view = await searchPageService.loadLanding('user-1')
 
     expect(view.recents).toEqual([])
     expect(view.genres).toEqual([])
+    expect(view.topAnime).toEqual([])
+    expect(view.counts.every(({ art }) => art.length === 0)).toBe(true)
     expect(view.counts.length).toBeGreaterThan(0)
     expect(view.counts.every(({ total }) => total === null)).toBe(true)
+  })
+})
+
+describe('searchPageService.loadLanding artwork', () => {
+  beforeEach(() => vi.clearAllMocks())
+
+  it('takes each image from the catalog it shows', async () => {
+    listTrending.mockResolvedValue({
+      value: [{ query: 'frieren', type: 'all', href: '/search/all/frieren' }],
+    })
+    listPopularGenres.mockResolvedValue([
+      { name: 'Action', count: 9 },
+      { name: 'Drama', count: 5 },
+    ])
+    resolve.mockResolvedValue({ ok: true, filters: {} })
+    fetchCatalogRequest.mockResolvedValue({
+      value: {
+        total: 2,
+        list: [{ imageUrl: '/a.webp' }, { imageUrl: null, coverUrl: '/b' }],
+      },
+    })
+    searchRequest.mockResolvedValue({ value: { list: [{ malId: 1 }] } })
+
+    const view = await searchPageService.loadLanding()
+
+    expect(view.trending[0]?.imageUrl).toBe('/a.webp')
+    expect(view.counts[0]?.art).toEqual(['/a.webp', '/b'])
+    // Two genres never repeat one poster while another is available.
+    expect(view.genres.map((genre) => genre.imageUrl)).toEqual([
+      '/a.webp',
+      '/b',
+    ])
+    expect(view.topAnime).toEqual([{ malId: 1 }])
   })
 })
 

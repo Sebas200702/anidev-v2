@@ -120,6 +120,6 @@ describe('searchPageService', () => {
     expect(view.recents).toEqual([])
     expect(view.genres).toEqual([{ name: 'Action', count: 5 }])
     expect(listPopularGenres).toHaveBeenCalledWith(8)
-    expect(view.counts[0]).toEqual({ type: 'anime', total: 30561 })
+    expect(view.counts[0]).toMatchObject({ type: 'anime', total: 30561 })
   })
 })

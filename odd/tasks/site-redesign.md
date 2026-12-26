@@ -30,7 +30,7 @@ owner decision is written in the PR and skipped.
 - [x] T7 (S7) manga detail, volumes, adaptation, reading order
 - [x] T8 (S7) "Continue" in the hero button
 - [x] T9 (S8) queue, "This…", "From the…", song page
-- [ ] T10 (S9) search and its landing
+- [x] T10 (S9) search and its landing
 - [ ] T11 (S10) characters, staff, artists, studios, magazines
 - [ ] T12 (S11) information, access, onboarding, preferences
 - [ ] T13 (S12) AniParty room and landing
@@ -103,3 +103,9 @@ owner decision is written in the PR and skipped.
   drawer, party). The episode anime card follows the approved `Episode-player`
   board (chips, sentence-case title); manga and artist cards keep the row.
   Neighbour cards from the live queue keep their queue labels ("Chapter").
+- L13, T10: the landing takes its artwork from the first results of the
+  matching catalog search (cached, same safety floor); the sample frame of
+  "Search by image" is the banner of the best scored anime. The "All" groups
+  use `SectionHeading`; character cards pin the voice actor (`searchAll:v5`).
+  Both empty states use the pixel scene. The catalog result pages already
+  matched their boards and were left alone.

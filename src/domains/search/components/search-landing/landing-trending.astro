@@ -1,0 +1,38 @@
+---
+/**
+ * LandingTrending — the numbered searches of the week, with their artwork.
+ *
+ * @module domains/search/components/search-landing/landing-trending
+ * @remarks Two columns read top to bottom from `lg`, one list below.
+ */
+import Picture from '@components/picture/picture.astro'
+import { SectionHeading } from '@components/section-heading'
+import { SEARCH_TYPE_LABELS } from '@search/constants'
+import type { LandingView } from '@search/services/search-page'
+
+interface Props {
+  trending: LandingView['trending']
+}
+
+const { trending } = Astro.props as Props
+---
+
+<section aria-labelledby="search-trending" class="flex flex-col gap-4">
+  <SectionHeading headingId="search-trending" title="Trending this week" kanji="急上昇" />
+  <ol class="grid gap-2 lg:grid-flow-col lg:grid-cols-2 lg:grid-rows-[repeat(var(--rows),auto)] lg:gap-x-6" style={`--rows:${Math.ceil(trending.length / 2)}`}>
+    {trending.map(({ query, type, href, imageUrl }, index) => (
+      <li class="min-w-0">
+        <a href={href} class="group/trend focus-visible:outline-focus flex min-h-16 items-center gap-3 focus-visible:outline-2 focus-visible:outline-offset-2">
+          <span class="font-display text-editorial-ink w-11 shrink-0 text-right text-28 leading-none font-bold">{String(index + 1).padStart(2, '0')}</span>
+          <span class="bg-surface-raised relative h-16.5 w-11 shrink-0 overflow-hidden">
+            {imageUrl && <Picture imageStyles="size-full" imageUrl={imageUrl} smallImageUrl={imageUrl} width={44} height={66} alt="" fit="object-cover object-top" />}
+          </span>
+          <span class="flex min-w-0 flex-col gap-0.5">
+            <span class="group-hover/trend:text-editorial-ink truncate text-15 font-semibold text-neutral-50">{query}</span>
+            <span class="font-label text-10 tracking-[0.14em] text-neutral-400 uppercase">{SEARCH_TYPE_LABELS[type]}</span>
+          </span>
+        </a>
+      </li>
+    ))}
+  </ol>
+</section>

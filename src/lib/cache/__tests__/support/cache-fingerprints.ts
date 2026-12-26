@@ -20,6 +20,6 @@ export const CACHE_FINGERPRINTS: Record<string, FingerprintEntry> = {
   mangaList: { version: 5, fingerprint: '26bde645d03e' },
   musicDetails: { version: 2, fingerprint: '30700b6f4f44' },
   musicList: { version: 6, fingerprint: '7ff975d3afcc' },
-  searchAll: { version: 4, fingerprint: 'cd1c1e7d4aa5' },
+  searchAll: { version: 5, fingerprint: 'cd1c1e7d4aa5' },
   sitemap: { version: 2, fingerprint: '6b475a19e051' },
 }

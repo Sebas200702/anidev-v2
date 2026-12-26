@@ -1,0 +1,32 @@
+---
+/**
+ * LandingRecents — the signed-in user's last searches.
+ *
+ * @module domains/search/components/search-landing/landing-recents
+ */
+import { Icon } from '@components/icon'
+import { IconClockHour4 } from '@components/icon/icons'
+import { SectionHeading } from '@components/section-heading'
+import type { LandingLink } from './types'
+
+interface Props {
+  recents: LandingLink[]
+}
+
+const { recents } = Astro.props as Props
+---
+
+<section aria-labelledby="search-recents" class="flex flex-col gap-4">
+  <SectionHeading headingId="search-recents" title="Your recent searches" kanji="履歴" />
+  <ul class="flex flex-col">
+    {recents.map(({ label, href, scope }) => (
+      <li>
+        <a href={href} class="hover:text-editorial-ink focus-visible:outline-focus text-13 flex min-h-11 items-center gap-3 text-neutral-50 focus-visible:outline-2">
+          <Icon icon={IconClockHour4} aria-hidden="true" class="size-4 shrink-0 text-neutral-500" />
+          <span class="min-w-0 flex-1 truncate">{label}</span>
+          <span class="font-label text-10 tracking-[0.14em] text-neutral-400 uppercase">{scope}</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</section>
