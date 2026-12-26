@@ -64,6 +64,16 @@ export const ENTITY_IMAGE_SHAPES: Record<
   },
 }
 
+/**
+ * Poster and portrait card grid of an entity page: two per row on phones,
+ * five on desktop. The parent is an `@container`.
+ */
+export const ENTITY_CARD_GRID =
+  'grid grid-cols-2 gap-x-4 gap-y-6 @md:grid-cols-3 @2xl:grid-cols-5'
+
+/** Row list of an entity page, the list view of a card grid. */
+export const ENTITY_ROW_LIST = 'divide-border flex flex-col divide-y'
+
 /** Slot of the banner: full viewport width. */
 export const ENTITY_BANNER_SIZES = '100vw'
 

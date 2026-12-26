@@ -1,0 +1,53 @@
+---
+/**
+ * MediaRow — the list view of a portrait or poster card.
+ *
+ * @module shared/components/media-row
+ * @remarks
+ * A portrait thumbnail, an optional accent badge, the title and a mono line.
+ * The thumbnail, badge and title are one link; the default slot holds an
+ * action beside it (the add-to-queue button). The title is never cut.
+ *
+ * @example
+ * ```astro
+ * <MediaRow title="Edward Elric" href="/character/11/edward-elric"
+ *   badge="Main" meta="Japanese · Romi Park" />
+ * ```
+ */
+import { MediaPlaceholder } from '@components/media-placeholder'
+import Picture from '@components/picture/picture.astro'
+import { MEDIA_THUMB_WIDTHS, toLqipUrl } from '@utils/media-variant'
+import type { MediaRowProps } from './types'
+
+const { title, titleEnglish, titleJapanese, href, imageUrl, placeholder = 'character-portrait', badge, meta, spine } =
+  Astro.props as MediaRowProps
+---
+
+<div class="flex min-w-0 items-center gap-1">
+  <a
+    href={href}
+    class="group/row focus-visible:outline-focus hover:bg-surface-raised/60 rounded-editorial flex min-w-0 flex-1 items-center gap-3 py-2.5 focus-visible:outline-2 focus-visible:-outline-offset-2"
+  >
+    <span class:list={['border-border rounded-editorial relative h-16 w-12 shrink-0 overflow-hidden border', spine && 'manga-spine']}>
+      {
+        imageUrl ? (
+          <Picture imageUrl={imageUrl} smallImageUrl={toLqipUrl(imageUrl)} sizes="48px" widths={MEDIA_THUMB_WIDTHS} imageStyles="size-full" fit="portrait-crop" width={48} height={64} alt="" />
+        ) : (
+          <MediaPlaceholder kind={placeholder} tier="small" />
+        )
+      }
+    </span>
+    <span class="flex min-w-0 flex-1 flex-col items-start gap-1">
+      {badge && <span class="font-label bg-editorial-accent text-on-brand rounded-sm px-1.5 py-0.5 text-10 font-bold tracking-[0.2em] uppercase">{badge}</span>}
+      <span
+        data-title-en={titleEnglish || undefined}
+        data-title-ja={titleJapanese || undefined}
+        class="font-heading text-on-surface group-hover/row:text-editorial-ink text-sm font-bold wrap-anywhere"
+      >
+        {title}
+      </span>
+      {meta && <span class="plate-label wrap-anywhere">{meta}</span>}
+    </span>
+  </a>
+  <slot />
+</div>

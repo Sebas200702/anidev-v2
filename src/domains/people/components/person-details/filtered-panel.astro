@@ -10,7 +10,7 @@
  */
 import { EntitySection } from '@components/entity-page'
 import { CreditFilterBar } from '@people/components/credit-filter-bar'
-import { CreditRow } from '@people/components/credit-row'
+import { CreditList } from '@people/components/credit-list'
 import { PageNav } from '@people/components/page-nav'
 import { PEOPLE_PAGE_SIZE } from '@people/constants'
 import type { PersonProfile } from '@people/types'
@@ -38,6 +38,7 @@ const { filter, list, total } = filtered
   id="filtered"
   title={tab === 'roles' ? 'Voiced anime' : 'Credits'}
   kanji={tab === 'roles' ? '出演' : '作品'}
+  view="list"
 >
 <div class="flex flex-col gap-6">
   <CreditFilterBar
@@ -48,11 +49,7 @@ const { filter, list, total } = filtered
   />
   {
     list.length > 0 ? (
-      <ul class="grid grid-cols-[minmax(0,1fr)] gap-x-10 xl:grid-cols-2">
-        {list.map((credit) => (
-          <CreditRow credit={credit} />
-        ))}
-      </ul>
+      <CreditList credits={list} />
     ) : (
       <p class="text-on-surface-muted text-sm">Nothing credited here.</p>
     )

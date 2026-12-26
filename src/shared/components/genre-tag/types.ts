@@ -9,4 +9,6 @@ export interface GenreTagProps {
   name: string
   /** Destination; defaults to the composed anime genre search. */
   href?: string
+  /** Works under the genre, drawn at the end of the tile. */
+  count?: number
 }

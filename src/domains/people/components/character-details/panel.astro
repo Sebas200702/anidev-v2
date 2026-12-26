@@ -6,14 +6,16 @@
  * @remarks
  * Overview is a summary: the profile prose plus the head of the
  * appearances and the Japanese voice actors, each with a "View all" link to
- * its tab. The other tabs render their section complete; Appearances is paged
- * (`?page=N`). A section without data renders nothing.
+ * its tab. The other tabs render their section complete with the Grid/List
+ * switch; Appearances is paged (`?page=N`). A section without data renders nothing.
  */
 import { AboutText } from '@people/components/about-text'
 import { PageNav } from '@people/components/page-nav'
 import { VoiceActors } from '@people/components/voice-actors'
-import { WorkCard } from '@people/components/work-card'
-import { EntitySection } from '@components/entity-page'
+import { getWorkHref, getWorkMeta, WorkCard } from '@people/components/work-card'
+import { ENTITY_CARD_GRID, ENTITY_ROW_LIST, EntitySection } from '@components/entity-page'
+import { MediaRow } from '@components/media-row'
+import { QueueAddButton } from '@components/queue-add-button'
 import { PEOPLE_OVERVIEW_LIMITS, PEOPLE_PAGE_SIZE } from '@people/constants'
 import { buildCharacterHref } from '@people/utils/people-href'
 import type { ResolvedLinks } from '@utils/rich-text'
@@ -33,9 +35,6 @@ const { tab, profile, sections, prose, links } = Astro.props as Props
 const isOverview = tab === 'overview'
 const { appearances, total, page } = sections
 const appearancesPath = buildCharacterHref(profile, 'appearances')
-const gridClass = isOverview
-  ? 'grid-cols-2 @lg:grid-cols-3 @4xl:grid-cols-6'
-  : 'grid-cols-[repeat(auto-fill,minmax(9.5rem,1fr))]'
 ---
 
 {
@@ -51,14 +50,37 @@ const gridClass = isOverview
       id="appearances"
       title="Appearances"
       kanji="出演"
+      emblem={isOverview ? undefined : 'star'}
+      view={isOverview ? undefined : 'grid'}
       viewAllHref={isOverview && total > PEOPLE_OVERVIEW_LIMITS.appearances ? appearancesPath : undefined}
       viewAllLabel={`View all ${total}`}
     >
       {!isOverview && <p slot="meta" class="plate-label">{total} works</p>}
       <div class="@container flex flex-col gap-8">
-        <ul class:list={['grid gap-x-4 gap-y-6', gridClass]}>
+        <ul data-view="grid" class={ENTITY_CARD_GRID}>
           {appearances.map((work) => <WorkCard work={work} />)}
         </ul>
+        {!isOverview && (
+          <ul data-view="list" class={ENTITY_ROW_LIST}>
+            {appearances.map((work) => (
+              <li class="min-w-0">
+                <MediaRow
+                  title={work.title}
+                  titleEnglish={work.titleEnglish}
+                  titleJapanese={work.titleJapanese}
+                  href={getWorkHref(work)}
+                  imageUrl={work.imageUrl}
+                  placeholder={work.medium === 'manga' ? 'manga-cover' : undefined}
+                  spine={work.medium === 'manga'}
+                  badge={work.role}
+                  meta={getWorkMeta(work)}
+                >
+                  <QueueAddButton request={{ kind: work.medium, malId: work.malId, title: work.title, artworkUrl: work.imageUrl || undefined }} />
+                </MediaRow>
+              </li>
+            ))}
+          </ul>
+        )}
         {!isOverview && (
           <PageNav path={appearancesPath} page={page} total={total} pageSize={PEOPLE_PAGE_SIZE} />
         )}

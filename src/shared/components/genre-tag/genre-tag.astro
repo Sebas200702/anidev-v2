@@ -18,7 +18,7 @@ import { IconTag } from '@components/icon/icons'
 import { getGenreHref } from './helpers'
 import type { GenreTagProps } from './types'
 
-const { name, href } = Astro.props as GenreTagProps
+const { name, href, count } = Astro.props as GenreTagProps
 ---
 
 <a
@@ -29,4 +29,5 @@ const { name, href } = Astro.props as GenreTagProps
   <span class="font-label text-on-surface line-clamp-2 min-w-0 text-xs leading-tight tracking-[0.08em] uppercase">
     {name}
   </span>
+  {count ? <span class="font-label text-on-surface-subtle text-10 ml-auto tabular-nums">{count.toLocaleString('en-US')}</span> : null}
 </a>

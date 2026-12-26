@@ -61,6 +61,9 @@ const loadMagazinePage = async (malId: number): Promise<MagazinePage> => {
     malId,
     name: magazine[0],
     slug: buildEntitySlug(magazine[0]),
+    nativeName: isAmbiguous
+      ? null
+      : (names.find(({ type }) => type === 'Japanese')?.title ?? null),
     isAmbiguous,
     established: isAmbiguous ? null : formatEstablished(producer.established),
     logoUrl: hasLogo

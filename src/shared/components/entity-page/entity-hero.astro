@@ -34,6 +34,7 @@ import {
   ENTITY_IMAGE_WIDTHS,
 } from './constants'
 import EntityHeroBanner from './entity-hero-banner.astro'
+import EntityHeroPlate from './entity-hero-plate.astro'
 import EntityHeroStat from './entity-hero-stat.astro'
 import type { EntityHeroProps as Props } from './types'
 
@@ -48,6 +49,7 @@ const {
   smallImageUrl,
   imageAlt = title,
   imageShape = 'poster',
+  plate,
   backdropUrl,
   stat,
 } = Astro.props as Props
@@ -80,6 +82,8 @@ const isJapaneseSubtitle = subtitleLang === 'ja' && Boolean(titleJapanese)
           alt={imageAlt}
         />
         </div>
+      ) : plate ? (
+        <EntityHeroPlate {...plate} />
       ) : (
         <div
           aria-hidden="true"

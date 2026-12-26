@@ -34,7 +34,7 @@ const { links } = artist
 }
 {
   links.length > 0 && (
-    <EntitySection id="links" title="Links" kanji="リンク">
+    <EntitySection id="links" title="Links" kanji="リンク" emblem="star">
       <p slot="meta" class="plate-label">{links.length}</p>
       <ul class="flex flex-col gap-2">
         {links.map(({ label, handle, href }) => (

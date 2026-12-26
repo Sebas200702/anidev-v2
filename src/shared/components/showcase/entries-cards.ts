@@ -3,6 +3,7 @@
  *
  * @module shared/components/showcase/entries-cards
  */
+import { MediaRow } from '@components/media-row'
 import { PortraitCard } from '@components/portrait-card'
 import { ScoreCorner } from '@components/score-corner'
 import type { ShowcaseEntry } from './types'
@@ -47,5 +48,28 @@ export const cardShowcaseEntries: readonly ShowcaseEntry[] = [
     ],
     presets: [{ label: 'no image', values: { imageUrl: '' } }],
     stageClass: 'mx-auto flex w-44',
+  },
+  {
+    slug: 'media-row',
+    title: 'MediaRow',
+    owner: 'shared',
+    summary: 'The list view of a portrait or poster card.',
+    component: MediaRow,
+    fixture: {
+      title: 'Edward Elric',
+      href: '/search/characters',
+      badge: 'Main',
+      meta: 'Fullmetal Alchemist: Brotherhood',
+      imageUrl: '/placeholder.webp',
+    },
+    controls: [
+      { name: 'title', label: 'Title', kind: 'text' },
+      { name: 'badge', label: 'Badge', kind: 'text' },
+      { name: 'meta', label: 'Meta', kind: 'text' },
+      { name: 'imageUrl', label: 'Image URL', kind: 'text' },
+      { name: 'spine', label: 'Manga spine', kind: 'boolean' },
+    ],
+    presets: [{ label: 'no image', values: { imageUrl: '' } }],
+    stageClass: 'max-w-xl',
   },
 ]
