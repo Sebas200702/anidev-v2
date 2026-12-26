@@ -124,6 +124,18 @@
     pointer-events: none;
   }
 
+  /* Home and player sections draw the word larger. */
+  .section-lg .section-ja {
+    left: -45px;
+    width: 26px;
+    font-size: 26px;
+    line-height: 26px;
+  }
+
+  .section-lg ~ .section-spine {
+    top: calc(78px + var(--n) * 29.64px);
+  }
+
   /* Narrow side column: all on one row, nothing in the margin. */
   aside .section-title {
     flex-wrap: wrap;

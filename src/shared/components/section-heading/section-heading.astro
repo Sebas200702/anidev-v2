@@ -32,7 +32,7 @@ const { headingId, title, kanji, emblem, note, size = 'md', viewAllHref, viewAll
 const hasMeta = Astro.slots.has('meta')
 ---
 
-<div class="section-heading flex flex-wrap items-end justify-between gap-x-3 gap-y-1 pt-4 pb-3">
+<div class:list={['section-heading', size === 'lg' && 'section-lg', 'flex flex-wrap items-end justify-between gap-x-3 gap-y-1 pt-4 pb-3']}>
   <div class="section-lead flex min-w-0 items-center gap-4" style={`--n:${kanji?.length ?? 0}`}>
     <h2
       id={headingId}

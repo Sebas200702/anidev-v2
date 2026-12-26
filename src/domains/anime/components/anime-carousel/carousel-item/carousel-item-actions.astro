@@ -8,7 +8,7 @@
  * file-size rule. Presentational only. Both are real links (siblings, never
  * nested): Watch Now opens the episode player on episode 1
  * (`/anime/:malId/episode/1`) and More info the anime page (canonical slug
- * URL). On mobile they split the width;
+ * URL). On mobile they split the width evenly;
  * labels never break, so in a narrow box (the feature banner) the second
  * one wraps to its own row.
  */
@@ -24,19 +24,19 @@ const { item } = Astro.props as Props
   class="mt-1 flex w-full flex-wrap items-center gap-3 sm:w-auto"
   aria-label="Actions"
 >
-  <li class="flex flex-auto sm:flex-none">
+  <li class="flex flex-[1_1_9rem] sm:flex-none">
     <a
       href={`/anime/${item.malId}/episode/1`}
-      class="button-primary flex-1 whitespace-nowrap sm:flex-none"
+      class="button-primary flex-1 whitespace-nowrap sm:min-w-39 sm:flex-none"
     >
       <Icon icon={IconPlayerPlay} class="size-5" strokeWidth={2} aria-hidden="true" />
       <span>Watch Now</span>
     </a>
   </li>
-  <li class="flex flex-auto sm:flex-none">
+  <li class="flex flex-[1_1_9rem] sm:flex-none">
     <a
       href={buildCatalogHref('anime', item.malId, item.title)}
-      class="button-secondary flex-1 whitespace-nowrap sm:flex-none"
+      class="button-secondary flex-1 whitespace-nowrap sm:min-w-39 sm:flex-none"
     >
       <Icon icon={IconListDetails} class="size-5" strokeWidth={2} aria-hidden="true" />
       <span>More info</span>

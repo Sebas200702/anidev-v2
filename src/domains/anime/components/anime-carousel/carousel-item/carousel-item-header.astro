@@ -17,28 +17,17 @@ import { Icon } from '@components/icon'
 import Picture from '@components/picture/picture.astro'
 import { IconStarFilled } from '@components/icon/icons'
 import { toNavigableUrl } from '@utils/navigable-url'
-import { formatThemeKicker } from './theme-kicker'
+import CarouselKicker from './carousel-kicker.astro'
 import { CAROUSEL_LOGO_SIZES, CAROUSEL_LOGO_WIDTHS } from '@anime/components/anime-carousel/consts'
 import type { CarouselItemProps as Props } from './types'
 
 const { item, theme = {}, priority = true } = Astro.props as Props
-const kicker = formatThemeKicker(theme)
 const season = item.season.charAt(0).toUpperCase() + item.season.slice(1)
 const genres = Array.isArray(item.genres) ? item.genres : []
 ---
 
 <header class="flex w-full flex-col items-start gap-3">
-  <p class="kicker">
-    {kicker.label}
-    {
-      kicker.detail && (
-        <>
-          <span aria-hidden="true">·</span>
-          <span class="text-on-surface">{kicker.detail}</span>
-        </>
-      )
-    }
-  </p>
+  <CarouselKicker theme={theme} />
 
   {
     genres.length > 0 && (
@@ -77,7 +66,7 @@ const genres = Array.isArray(item.genres) ? item.genres : []
     data-title-text
     data-title-en={item.titleEnglish || undefined}
     data-title-ja={item.titleJapanese || undefined}
-    class="font-heading text-base font-bold md:text-lg"
+    class="font-heading text-22 leading-tight font-bold md:text-lg"
   >
     {item.title}
   </h4>
@@ -88,9 +77,9 @@ const genres = Array.isArray(item.genres) ? item.genres : []
       <Icon icon={IconStarFilled} class="size-3.5" aria-hidden="true" />
       <span>{item.score.toFixed(1)}</span>
     </span>
-    <span aria-hidden="true">·</span>
+    <span aria-hidden="true" class="max-md:hidden">·</span>
     <time datetime={String(item.year)}>{item.year}</time>
-    <span aria-hidden="true">·</span>
+    <span aria-hidden="true" class="max-md:hidden">·</span>
     <span>{season}</span>
   </div>
 </header>

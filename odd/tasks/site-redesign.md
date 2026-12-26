@@ -25,7 +25,7 @@ owner decision is written in the PR and skipped.
 - [x] T2 (S3, S4) section header and slider
 - [x] T3 (S5) score corner, record arc, spines, radius, portrait people
 - [x] T4 (S5) new song row in every view
-- [ ] T5 (S6) home
+- [x] T5 (S6) home
 - [ ] T6 (S7) anime detail and tabs, watch order, Grid/List
 - [ ] T7 (S7) manga detail, volumes, adaptation, reading order
 - [ ] T8 (S7) "Continue" in the hero button
@@ -70,3 +70,10 @@ owner decision is written in the PR and skipped.
   no theme number or range). The search list view is one column, as boards
   draw it. A local Redis snapshot
   (`dump.rdb`) was committed from T1 on; T3 untracks it.
+- L8, T5: home boards also draw a margin emblem and vertical word on the hero,
+  a new hero rail (pause, previous, segments, next, "Next" preview), a brand
+  search plane, plate captions and `band.css` (`data-band`, reusable by the
+  player pages). Bands follow the on-screen order (every other section, the
+  "continue" row excluded) because sections are shuffled and reorderable. The
+  desktop boards omit the header's utility strip; the header was left alone
+  (T16).

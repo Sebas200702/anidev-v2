@@ -12,13 +12,15 @@
  * banner, no repeated title behind it). Right, compact: season kicker,
  * title (two lines max), English title, a three-line synopsis,
  * a spec list with icons and the Watch / More info actions shared with the
- * carousel. Stacks on mobile with a shorter figure.
+ * carousel. Stacks on mobile with a shorter, boxed figure. A plate names
+ * the anime below.
  *
  * @see {@link animeFeatureService}
  */
 import { Icon } from '@components/icon'
 import { CarouselItemActions } from '@anime/components/anime-carousel/carousel-item'
 import { buildAnimeFeatureView } from '@anime/utils/anime-feature-view'
+import { PlateCaption } from '@components/plate-caption'
 import { SectionHeading } from '@components/section-heading'
 import Picture from '@components/picture/picture.astro'
 import { mediaWidthsUpTo } from '@utils/media-variant'
@@ -35,7 +37,7 @@ const termIcon = 'text-brand-300 size-4'
 <section aria-labelledby={headingId} class="flex flex-col gap-5">
   <SectionHeading headingId={headingId} {...SPOTLIGHT_HEADING} size="lg" />
   <div class="grid items-center gap-6 md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] md:gap-8">
-    <div class="relative flex h-72 items-end justify-center overflow-x-clip md:h-104">
+    <div class="max-md:bg-surface relative flex h-46 items-end justify-center overflow-x-clip md:h-104">
       <span aria-hidden="true" class="absolute inset-x-0 bottom-0 h-[85%] bg-[radial-gradient(closest-side,color-mix(in_oklab,var(--color-brand-500)_55%,transparent),transparent)]"></span>
       <span aria-hidden="true" class="bg-brand-500/30 absolute inset-x-[15%] bottom-0 h-6 rounded-[50%] blur-xl"></span>
       <Picture
@@ -88,4 +90,5 @@ const termIcon = 'text-brand-300 size-4'
       <CarouselItemActions item={feature} />
     </div>
   </div>
+  <PlateCaption items={[feature.title, view.seasonLabel]} />
 </section>

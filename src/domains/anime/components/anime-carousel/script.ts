@@ -4,7 +4,7 @@
  * @module domains/anime/components/anime-carousel/script
  * @remarks
  * Slides are all rendered server-side; this swaps their visibility, keeps the
- * rail (tabs, done marks, counter) in sync, autoplays with a pausable timer
+ * rail (tabs, done marks, next preview) in sync, autoplays with a pausable timer
  * (the pause button and {@link bindPauseSources} hold it; never under
  * `prefers-reduced-motion`) and turns touch swipes into prev/next.
  */
@@ -12,13 +12,13 @@ import { createAutoplay } from './autoplay'
 import { bindPauseSources } from './pause-sources'
 import {
   AUTOPLAY_INTERVAL_MS,
-  getCounter,
   getNextButton,
   getPauseButton,
   getPrevButton,
   getRoot,
   getSlides,
   getTabs,
+  getUpNext,
   SWIPE_THRESHOLD_PX,
 } from './consts'
 import { paintSlides } from './paint-slides'
@@ -47,7 +47,7 @@ export const initCarousel = (): CarouselControls | undefined => {
   if (!root || !total || slides.length === 0) return
 
   const tabs = getTabs()
-  const counter = getCounter()
+  const upNext = getUpNext()
   const pauseButton = getPauseButton()
   const canAutoplay = total > 1 && !isMotionReduced()
   let current = 0
@@ -62,7 +62,7 @@ export const initCarousel = (): CarouselControls | undefined => {
     }
   )
 
-  const render = () => paintSlides({ slides, tabs, counter, current, total })
+  const render = () => paintSlides({ slides, tabs, upNext, current, total })
 
   function goToSlide(index: number) {
     current = ((index % total) + total) % total

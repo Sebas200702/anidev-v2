@@ -1,0 +1,65 @@
+/* Home hero kicker: a section header on phones, the hairline kicker from
+   768px, with the emblem, word and spine in the margin from 1100px. */
+.hero-kicker {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 8px;
+  align-items: center;
+}
+
+.hero-kicker-text {
+  display: flex;
+  grid-area: 1 / 2;
+  flex-wrap: wrap;
+  gap: 8px;
+  font: 700 18px / 24px var(--font-label);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.hero-spine {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .hero-kicker-text {
+    align-items: center;
+    font-size: 12px;
+    line-height: 16px;
+    letter-spacing: 0.2em;
+    color: var(--color-editorial-ink);
+
+    &::before {
+      content: "";
+      width: 24px;
+      height: 2px;
+      background: currentColor;
+    }
+  }
+}
+
+@media (min-width: 1100px) {
+  .hero-kicker {
+    display: block;
+    position: relative;
+
+    .section-emblem {
+      top: -4px;
+    }
+
+    .section-ja {
+      top: 28px;
+    }
+  }
+
+  .hero-spine {
+    display: block;
+    position: absolute;
+    top: calc(61px + var(--n) * 29.64px);
+    left: -32px;
+    width: 1px;
+    height: calc(489px - var(--n) * 29.64px);
+    background: var(--color-neutral-600);
+    pointer-events: none;
+  }
+}

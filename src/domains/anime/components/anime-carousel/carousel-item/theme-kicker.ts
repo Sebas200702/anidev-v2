@@ -10,6 +10,7 @@
  * @see {@link CarouselTheme}
  */
 import type { CarouselTheme } from '@anime/types'
+import { HOME_SHELF_KANJI } from '@utils/home-shelf'
 
 /** Kicker parts: the lead label and an optional highlighted detail. */
 export interface ThemeKicker {
@@ -34,3 +35,7 @@ export const formatThemeKicker = ({
 
   return { label, detail: `${years.from}–${years.to ?? 'Now'}` }
 }
+
+/** Japanese word beside the kicker: the genre drawn, or "popular". */
+export const getThemeKanji = ({ genre }: CarouselTheme): string =>
+  (genre && HOME_SHELF_KANJI[genre]) || '人気'

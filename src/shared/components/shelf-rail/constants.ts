@@ -11,22 +11,23 @@
 export const SHELF_RAIL_SCROLL_RATIO = 1
 
 /**
- * Whole cards per page by breakpoint, per card shape. The track splits its
- * width into exactly that many columns, so no card is ever cut at the edge.
+ * Whole cards per page by breakpoint, per card shape: from 640px the track
+ * splits its width into exactly that many columns. Phones show part of the
+ * next card instead (`max-sm:auto-cols-*`).
  */
 export const SHELF_RAIL_COLUMNS = {
   poster:
-    '[--rail-cols:2] sm:[--rail-cols:3] md:[--rail-cols:4] lg:[--rail-cols:5] xl:[--rail-cols:6] 2xl:[--rail-cols:7]',
-  wide: '[--rail-cols:2] md:[--rail-cols:3] xl:[--rail-cols:4] 2xl:[--rail-cols:5]',
+    'max-sm:auto-cols-[42%] sm:[--rail-cols:3] md:[--rail-cols:4] lg:[--rail-cols:5] xl:[--rail-cols:6] 2xl:[--rail-cols:7]',
+  wide: 'max-sm:auto-cols-[42%] sm:[--rail-cols:2] md:[--rail-cols:3] xl:[--rail-cols:4] 2xl:[--rail-cols:5]',
   square:
-    '[--rail-cols:2] md:[--rail-cols:3] lg:[--rail-cols:4] xl:[--rail-cols:5] 2xl:[--rail-cols:6]',
+    'max-sm:auto-cols-[66%] sm:[--rail-cols:2] md:[--rail-cols:3] lg:[--rail-cols:4] xl:[--rail-cols:5] 2xl:[--rail-cols:6]',
 } as const
 
 /**
  * `<img sizes>` of one card per shape, mirroring {@link SHELF_RAIL_COLUMNS}:
  * the viewport minus the `page-gutter` of both sides (16 / 24 / 40 / 64 / 80 /
  * 128 px; past 1920px the content is a fixed 1600px) and the rail gaps
- * (`gap-4` / `md:gap-5`), split by columns.
+ * (`gap-3.5` / `md:gap-5`), split by columns.
  */
 export const SHELF_RAIL_SIZES = {
   poster: [
@@ -36,14 +37,15 @@ export const SHELF_RAIL_SIZES = {
     '(min-width: 1024px) calc((100vw - 208px) / 5)',
     '(min-width: 768px) calc((100vw - 140px) / 4)',
     '(min-width: 640px) calc((100vw - 80px) / 3)',
-    'calc((100vw - 48px) / 2)',
+    '42vw',
   ].join(', '),
   wide: [
     '(min-width: 1920px) calc((1600px - 80px) / 5)',
     '(min-width: 1536px) calc((100vw - 296px) / 5)',
     '(min-width: 1280px) calc((100vw - 200px) / 4)',
     '(min-width: 768px) calc((100vw - 140px) / 3)',
-    'calc((100vw - 48px) / 2)',
+    '(min-width: 640px) calc((100vw - 64px) / 2)',
+    '42vw',
   ].join(', '),
   square: [
     '(min-width: 1920px) calc((1600px - 100px) / 6)',
@@ -51,7 +53,8 @@ export const SHELF_RAIL_SIZES = {
     '(min-width: 1280px) calc((100vw - 240px) / 5)',
     '(min-width: 1024px) calc((100vw - 188px) / 4)',
     '(min-width: 768px) calc((100vw - 120px) / 3)',
-    'calc((100vw - 48px) / 2)',
+    '(min-width: 640px) calc((100vw - 64px) / 2)',
+    '66vw',
   ].join(', '),
 } as const
 

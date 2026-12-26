@@ -1,10 +1,8 @@
 /**
- * Paints the active slide, its rail tabs and the counter.
+ * Paints the active slide, its rail tabs and the "Next" preview.
  *
  * @module domains/anime/components/anime-carousel/paint-slides
  */
-
-const pad = (value: number) => String(value).padStart(2, '0')
 
 /** Starts loading the images of the slide that will show next. */
 const warmSlide = (
@@ -26,7 +24,7 @@ const warmSlide = (
 export interface SlideState {
   slides: NodeListOf<HTMLElement>
   tabs: NodeListOf<HTMLElement>
-  counter: HTMLElement | null | undefined
+  upNext: HTMLElement | null | undefined
   current: number
   total: number
 }
@@ -35,7 +33,7 @@ export interface SlideState {
 export const paintSlides = ({
   slides,
   tabs,
-  counter,
+  upNext,
   current,
   total,
 }: SlideState): void => {
@@ -53,5 +51,9 @@ export const paintSlides = ({
     tab.setAttribute('aria-selected', String(index === current))
     tab.toggleAttribute('data-done', index < current)
   })
-  if (counter) counter.textContent = `${pad(current + 1)} / ${pad(total)}`
+  if (upNext) {
+    const title =
+      slides[(current + 1) % total]?.querySelector('[data-title-text]')
+    upNext.textContent = title?.textContent?.trim() ?? ''
+  }
 }

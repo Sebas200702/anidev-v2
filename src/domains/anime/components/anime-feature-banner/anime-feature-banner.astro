@@ -4,18 +4,19 @@
  *
  * @module domains/anime/components/anime-feature-banner
  * @remarks
- * Presentational. Left: the banner under a left-to-right gradient with the
- * English clear logo at its foot (the logo is the title and links to the
- * anime). Right: a perforated edge like a cinema
- * ticket, a plate with the genres, facts with icons, the synopsis and the
- * Watch / More info actions shared with the carousel. Stacks on mobile
- * (perforation hidden).
+ * Presentational. One bordered card: the banner with the English clear logo
+ * centred on it (the logo is the title and links to the anime) fading into
+ * the copy, a chip with the genres, facts with icons, the synopsis and the
+ * Watch / More info actions shared with the carousel. On phones it stacks
+ * with no border: art, genre kicker, title and copy. A plate names the anime
+ * below.
  *
  * @see {@link animeFeatureService}
  */
 import { Icon } from '@components/icon'
 import { CarouselItemActions } from '@anime/components/anime-carousel/carousel-item'
 import { buildAnimeFeatureView } from '@anime/utils/anime-feature-view'
+import { PlateCaption } from '@components/plate-caption'
 import { SectionHeading } from '@components/section-heading'
 import Picture from '@components/picture/picture.astro'
 import { mediaWidthsUpTo, toLqipUrl } from '@utils/media-variant'
@@ -35,23 +36,26 @@ const facts = [
 
 <section aria-labelledby={headingId} class="flex flex-col gap-5">
   <SectionHeading headingId={headingId} {...FEATURE_BANNER_HEADING} size="lg" />
-  <div class="border-border rounded-editorial relative grid overflow-hidden border md:min-h-65 md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
-    <div class="on-media relative h-50 overflow-hidden md:h-auto">
+  <div class="border-border rounded-editorial md:bg-surface relative grid gap-3.5 md:min-h-68.5 md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] md:gap-0 md:overflow-hidden md:border">
+    <div class="on-media rounded-editorial relative h-50 overflow-hidden md:h-auto md:rounded-none">
       <div class="absolute inset-0">
         <Picture imageUrl={feature.bannerImage} smallImageUrl={toLqipUrl(feature.bannerImage)} alt="" imageStyles="size-full" sizes="(min-width: 768px) 48vw, 100vw" />
       </div>
-      <span aria-hidden="true" class="absolute inset-0 bg-(image:--fade-ticket)"></span>
-      <a href={feature.href} class="focus-visible:outline-focus absolute bottom-6 left-7 z-1 block h-[55%] w-[75%] focus-visible:outline-2">
-        <span data-title-logo class="contents"><Picture imageUrl={feature.clearLogo} smallImageUrl={feature.clearLogo} alt={feature.title} imageStyles="logo-outline size-full drop-shadow-logo" fit="object-contain object-left-bottom" sizes="(min-width: 768px) 36vw, 75vw" widths={mediaWidthsUpTo(960)} hideOnError /></span>
-        <span data-title-fallback data-title-en={feature.titleEnglish || undefined} data-title-ja={feature.titleJapanese || undefined} class="font-heading text-on-surface size-full items-end text-2xl leading-tight font-bold drop-shadow-logo">{feature.title}</span>
+      <span aria-hidden="true" class="from-surface absolute inset-y-0 right-0 hidden w-15 bg-linear-to-l to-transparent md:block"></span>
+      <a href={feature.href} class="focus-visible:outline-focus absolute inset-0 z-1 m-auto block h-[55%] w-[75%] focus-visible:outline-2">
+        <span data-title-logo class="contents"><Picture imageUrl={feature.clearLogo} smallImageUrl={feature.clearLogo} alt={feature.title} imageStyles="logo-outline size-full drop-shadow-logo" fit="object-contain object-center" sizes="(min-width: 768px) 36vw, 75vw" widths={mediaWidthsUpTo(960)} hideOnError /></span>
+        <span data-title-fallback data-title-en={feature.titleEnglish || undefined} data-title-ja={feature.titleJapanese || undefined} class="font-heading text-on-surface size-full items-center justify-center text-center text-2xl leading-tight font-bold drop-shadow-logo">{feature.title}</span>
       </a>
     </div>
-    <div class="relative grid content-center gap-3 p-5 md:py-7 md:pr-8 md:pl-3">
-      <span aria-hidden="true" class="absolute inset-y-0 -left-2.25 hidden w-4.5 bg-[radial-gradient(circle_at_9px_9px,var(--color-surface)_5px,transparent_5.5px)] bg-size-[18px_18px] bg-repeat-y md:block"></span>
-      <span class="font-label border-border text-on-surface-muted rounded-editorial inline-flex w-fit items-center gap-2 border px-2.5 py-1 text-11 tracking-[0.14em] uppercase">
+    <div class="relative grid content-center gap-3 md:content-start md:pt-7 md:pr-6 md:pb-5 md:pl-5">
+      {view.genreLabel && <p class="font-label text-editorial-ink before:bg-current flex items-center gap-2 text-xs font-bold tracking-[0.2em] uppercase before:h-px before:w-6 md:hidden">{view.genreLabel}</p>}
+      <span class="font-label border-border text-on-surface-muted rounded-editorial inline-flex w-fit items-center gap-2 border px-2.5 py-1 text-11 tracking-[0.14em] uppercase max-md:hidden">
         <Icon icon={IconBookmark} aria-hidden="true" class="text-brand-300 size-4" />
         <span>Recommended{view.genreLabel && ` · ${view.genreLabel}`}</span>
       </span>
+      <h3 class="font-heading text-on-surface text-22 leading-tight font-bold md:hidden">
+        <a href={feature.href} data-title-en={feature.titleEnglish || undefined} data-title-ja={feature.titleJapanese || undefined} class="focus-visible:outline-focus focus-visible:outline-2">{feature.title}</a>
+      </h3>
       <ul class="font-label text-on-surface-muted flex flex-wrap gap-x-4.5 gap-y-2 text-xs tracking-[0.12em] uppercase" aria-label="Facts">
         {facts.map(({ icon: ItemIcon, label, tone }) => (
           <li class="inline-flex items-center gap-1.5"><Icon icon={ItemIcon} aria-hidden="true" class={`size-4 ${tone}`} />{label}</li>
@@ -61,4 +65,5 @@ const facts = [
       <CarouselItemActions item={feature} />
     </div>
   </div>
+  <PlateCaption items={[feature.title, view.seasonLabel]} />
 </section>

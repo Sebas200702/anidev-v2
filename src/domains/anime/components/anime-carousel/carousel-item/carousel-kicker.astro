@@ -1,0 +1,39 @@
+---
+/**
+ * CarouselKicker — what the drawn slides share, styled as a section header.
+ *
+ * @module domains/anime/components/anime-carousel/carousel-item/carousel-kicker
+ * @remarks
+ * A pixel emblem, the theme ({@link formatThemeKicker}) and its Japanese
+ * word. From 1100px the emblem and the vertical word sit in the left margin
+ * with a hairline down the hero (`.hero-kicker` in `section-heading.css`);
+ * below that they stay on the row, the word under the title.
+ */
+import { PixelEmblem } from '@components/pixel-emblem'
+import { getSectionEmblem } from '@components/section-heading'
+import type { CarouselTheme } from '@anime/types'
+import { formatThemeKicker, getThemeKanji } from './theme-kicker'
+
+interface Props {
+  theme: CarouselTheme
+}
+
+const { theme } = Astro.props as Props
+const kicker = formatThemeKicker(theme)
+const kanji = getThemeKanji(theme)
+---
+
+<div class="hero-kicker section-lg" style={`--n:${kanji.length}`}>
+  <PixelEmblem name={getSectionEmblem(kanji)} class="section-emblem size-4" />
+  <p class="hero-kicker-text">
+    {kicker.label}
+    {kicker.detail && (
+      <>
+        <span aria-hidden="true">·</span>
+        <span class="text-on-surface">{kicker.detail}</span>
+      </>
+    )}
+  </p>
+  <span lang="ja" aria-hidden="true" class="section-ja">{kanji}</span>
+  <i aria-hidden="true" class="hero-spine"></i>
+</div>

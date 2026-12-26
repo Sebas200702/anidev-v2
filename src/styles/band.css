@@ -1,0 +1,132 @@
+/* Raised bands with dithered pixel edges, and the pixel tone in the margin
+   from 1440px. A band paints inside its own box (16px of dither above and
+   below the fill), so `content-visibility` never clips it. Set `data-band`
+   on a block that sits in a `.page-gutter` column; `tr` or `br` also shows
+   its `.band-tone` child. */
+[data-band] {
+  --band-bleed: max(var(--page-gutter), calc((100vw - 120rem) / 2));
+  position: relative;
+  margin-inline: calc(-1 * var(--band-bleed));
+  padding: 44px var(--band-bleed);
+  background:
+    linear-gradient(var(--color-surface-raised), var(--color-surface-raised))
+    center / 100% calc(100% - 32px) no-repeat;
+
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    left: 0;
+    height: 16px;
+    background: var(--color-surface-raised);
+    pointer-events: none;
+  }
+
+  &::before {
+    top: 0;
+    mask: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2716%27 height=%2716%27 shape-rendering=%27crispEdges%27%3E%3Cpath d=%27M0 0h4v4h-4zM4 4h4v4h-4zM0 8h4v4h-4zM8 8h4v4h-4zM4 12h4v4h-4zM12 12h4v4h-4z%27/%3E%3C/svg%3E");
+  }
+
+  &::after {
+    bottom: 0;
+    mask: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2716%27 height=%2716%27 shape-rendering=%27crispEdges%27%3E%3Cpath d=%27M0 0h4v4h-4zM4 4h4v4h-4zM0 8h4v4h-4zM8 8h4v4h-4zM4 12h4v4h-4zM12 12h4v4h-4z%27/%3E%3C/svg%3E");
+  }
+}
+
+.band-tone {
+  display: none;
+}
+
+@media (min-width: 1100px) {
+  [data-band] {
+    margin-block: -44px;
+  }
+}
+
+@media (min-width: 1440px) {
+  [data-band="tr"],
+  [data-band="br"] {
+    > .band-tone {
+      display: block;
+      position: absolute;
+      top: 16px;
+      right: 0;
+      bottom: 16px;
+      width: 72px;
+      background: color-mix(in srgb, var(--color-brand-300) 14%, transparent);
+      pointer-events: none;
+    }
+  }
+
+  [data-band="tr"] > .band-tone {
+    mask: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2756%27 height=%27128%27 shape-rendering=%27crispEdges%27%3E%3Cpath d=%27M0 0h4v4h-4zM8 0h4v4h-4zM16 0h4v4h-4zM24 0h4v4h-4zM32 0h4v4h-4zM36 0h4v4h-4zM40 0h4v4h-4zM44 0h4v4h-4zM48 0h4v4h-4zM52 0h4v4h-4zM20 4h4v4h-4zM28 4h4v4h-4zM36 4h4v4h-4zM44 4h4v4h-4zM52 4h4v4h-4zM8 8h4v4h-4zM16 8h4v4h-4zM24 8h4v4h-4zM32 8h4v4h-4zM40 8h4v4h-4zM44 8h4v4h-4zM48 8h4v4h-4zM52 8h4v4h-4zM28 12h4v4h-4zM36 12h4v4h-4zM44 12h4v4h-4zM52 12h4v4h-4zM0 16h4v4h-4zM8 16h4v4h-4zM16 16h4v4h-4zM24 16h4v4h-4zM32 16h4v4h-4zM36 16h4v4h-4zM40 16h4v4h-4zM48 16h4v4h-4zM52 16h4v4h-4zM20 20h4v4h-4zM28 20h4v4h-4zM36 20h4v4h-4zM44 20h4v4h-4zM52 20h4v4h-4zM8 24h4v4h-4zM16 24h4v4h-4zM24 24h4v4h-4zM32 24h4v4h-4zM40 24h4v4h-4zM44 24h4v4h-4zM48 24h4v4h-4zM28 28h4v4h-4zM36 28h4v4h-4zM44 28h4v4h-4zM52 28h4v4h-4zM0 32h4v4h-4zM8 32h4v4h-4zM16 32h4v4h-4zM24 32h4v4h-4zM32 32h4v4h-4zM40 32h4v4h-4zM48 32h4v4h-4zM52 32h4v4h-4zM20 36h4v4h-4zM36 36h4v4h-4zM44 36h4v4h-4zM52 36h4v4h-4zM8 40h4v4h-4zM16 40h4v4h-4zM24 40h4v4h-4zM32 40h4v4h-4zM40 40h4v4h-4zM48 40h4v4h-4zM28 44h4v4h-4zM44 44h4v4h-4zM52 44h4v4h-4zM16 48h4v4h-4zM24 48h4v4h-4zM32 48h4v4h-4zM40 48h4v4h-4zM48 48h4v4h-4zM36 52h4v4h-4zM44 52h4v4h-4zM52 52h4v4h-4zM8 56h4v4h-4zM24 56h4v4h-4zM32 56h4v4h-4zM40 56h4v4h-4zM48 56h4v4h-4zM44 60h4v4h-4zM16 64h4v4h-4zM24 64h4v4h-4zM32 64h4v4h-4zM40 64h4v4h-4zM48 64h4v4h-4zM36 68h4v4h-4zM52 68h4v4h-4zM24 72h4v4h-4zM32 72h4v4h-4zM40 72h4v4h-4zM48 72h4v4h-4zM16 80h4v4h-4zM24 80h4v4h-4zM32 80h4v4h-4zM40 80h4v4h-4zM48 80h4v4h-4zM52 84h4v4h-4zM24 88h4v4h-4zM40 88h4v4h-4zM48 88h4v4h-4zM16 96h4v4h-4zM32 96h4v4h-4zM40 96h4v4h-4zM48 96h4v4h-4zM40 104h4v4h-4zM32 112h4v4h-4zM48 112h4v4h-4z%27/%3E%3C/svg%3E")
+      right top no-repeat;
+  }
+
+  [data-band="br"] > .band-tone {
+    mask: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2756%27 height=%27144%27 shape-rendering=%27crispEdges%27%3E%3Cpath d=%27M48 0h4v4h-4zM32 16h4v4h-4zM48 16h4v4h-4zM40 24h4v4h-4zM16 32h4v4h-4zM32 32h4v4h-4zM40 32h4v4h-4zM48 32h4v4h-4zM24 40h4v4h-4zM40 40h4v4h-4zM48 40h4v4h-4zM16 48h4v4h-4zM24 48h4v4h-4zM32 48h4v4h-4zM40 48h4v4h-4zM48 48h4v4h-4zM52 52h4v4h-4zM24 56h4v4h-4zM32 56h4v4h-4zM40 56h4v4h-4zM48 56h4v4h-4zM44 60h4v4h-4zM16 64h4v4h-4zM24 64h4v4h-4zM32 64h4v4h-4zM40 64h4v4h-4zM48 64h4v4h-4zM36 68h4v4h-4zM52 68h4v4h-4zM24 72h4v4h-4zM32 72h4v4h-4zM40 72h4v4h-4zM48 72h4v4h-4zM44 76h4v4h-4zM16 80h4v4h-4zM24 80h4v4h-4zM32 80h4v4h-4zM40 80h4v4h-4zM48 80h4v4h-4zM36 84h4v4h-4zM44 84h4v4h-4zM52 84h4v4h-4zM8 88h4v4h-4zM16 88h4v4h-4zM24 88h4v4h-4zM32 88h4v4h-4zM40 88h4v4h-4zM48 88h4v4h-4zM28 92h4v4h-4zM44 92h4v4h-4zM52 92h4v4h-4zM0 96h4v4h-4zM16 96h4v4h-4zM24 96h4v4h-4zM32 96h4v4h-4zM40 96h4v4h-4zM48 96h4v4h-4zM52 96h4v4h-4zM20 100h4v4h-4zM36 100h4v4h-4zM44 100h4v4h-4zM52 100h4v4h-4zM8 104h4v4h-4zM16 104h4v4h-4zM24 104h4v4h-4zM32 104h4v4h-4zM40 104h4v4h-4zM48 104h4v4h-4zM28 108h4v4h-4zM36 108h4v4h-4zM44 108h4v4h-4zM52 108h4v4h-4zM0 112h4v4h-4zM8 112h4v4h-4zM16 112h4v4h-4zM24 112h4v4h-4zM32 112h4v4h-4zM40 112h4v4h-4zM48 112h4v4h-4zM52 112h4v4h-4zM20 116h4v4h-4zM28 116h4v4h-4zM36 116h4v4h-4zM44 116h4v4h-4zM52 116h4v4h-4zM8 120h4v4h-4zM16 120h4v4h-4zM24 120h4v4h-4zM32 120h4v4h-4zM40 120h4v4h-4zM44 120h4v4h-4zM48 120h4v4h-4zM28 124h4v4h-4zM36 124h4v4h-4zM44 124h4v4h-4zM52 124h4v4h-4zM0 128h4v4h-4zM8 128h4v4h-4zM16 128h4v4h-4zM24 128h4v4h-4zM32 128h4v4h-4zM36 128h4v4h-4zM40 128h4v4h-4zM44 128h4v4h-4zM48 128h4v4h-4zM52 128h4v4h-4zM20 132h4v4h-4zM28 132h4v4h-4zM36 132h4v4h-4zM44 132h4v4h-4zM52 132h4v4h-4zM8 136h4v4h-4zM16 136h4v4h-4zM24 136h4v4h-4zM32 136h4v4h-4zM40 136h4v4h-4zM44 136h4v4h-4zM48 136h4v4h-4zM52 136h4v4h-4zM28 140h4v4h-4zM36 140h4v4h-4zM44 140h4v4h-4zM52 140h4v4h-4z%27/%3E%3C/svg%3E")
+      right bottom no-repeat;
+  }
+}
+
+/* The home's closing search plane: full bleed brand ground that meets the
+   footer, with a grid and the catalog wall on a second ground from 1024px. */
+.search-plane {
+  --band-bleed: max(var(--page-gutter), calc((100vw - 120rem) / 2));
+  position: relative;
+  overflow: hidden;
+  margin-inline: calc(-1 * var(--band-bleed));
+  margin-bottom: -3rem;
+  padding: 40px var(--band-bleed);
+  background: var(--color-brand-700);
+  color: var(--color-on-brand);
+
+  &::before {
+    content: "検索";
+    position: absolute;
+    top: 8px;
+    right: -6px;
+    width: 1em;
+    font: 900 104px / 1.05 var(--font-label);
+    color: color-mix(in srgb, var(--color-neutral-50) 13%, transparent);
+    pointer-events: none;
+  }
+}
+
+@media (min-width: 48rem) {
+  .search-plane {
+    margin-bottom: -4rem;
+  }
+}
+
+@media (min-width: 64rem) {
+  .search-plane {
+    padding-block: 48px;
+    background:
+      linear-gradient(
+        color-mix(in srgb, var(--color-brand-950) 42%, transparent) 1px,
+        transparent 1px
+      )
+      0 0 / 40px 40px,
+      linear-gradient(
+        90deg,
+        color-mix(in srgb, var(--color-brand-950) 42%, transparent) 1px,
+        transparent 1px
+      )
+      0 0 / 40px 40px,
+      linear-gradient(
+        90deg,
+        var(--color-brand-700) 53.333%,
+        var(--color-surface-raised) 53.333%
+      );
+
+    &::before {
+      top: 0;
+      right: auto;
+      left: 43.2%;
+      font-size: 150px;
+      line-height: 1;
+    }
+  }
+}
