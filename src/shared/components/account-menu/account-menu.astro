@@ -18,7 +18,7 @@ import {
   guestAuthEntries,
   guestMenuEntries,
 } from './entries'
-import { IconAdjustments, IconChevronDown, IconLogin2, IconLogout2, IconMailCheck, IconPalette, IconUserEdit, IconUserPlus } from '@components/icon/icons'
+import { IconAdjustments, IconChevronDown, IconLogin2, IconLogout2, IconMailCheck, IconPalette, IconTicket, IconUserEdit, IconUserPlus } from '@components/icon/icons'
 interface Props {
   /** Local profile of a visitor: no account, nothing to sign out of. */
   guest?: boolean
@@ -44,6 +44,7 @@ const ICONS = {
   userEdit: IconUserEdit,
   palette: IconPalette,
   adjustments: IconAdjustments,
+  ticket: IconTicket,
   mailCheck: IconMailCheck,
   login2: IconLogin2,
   userPlus: IconUserPlus,
@@ -83,8 +84,8 @@ const ITEM =
     </div>
     <ul class="py-1">
       {
-        LINKS.map(({ label, href, icon: LinkIcon }) => (
-          <li>
+        LINKS.map(({ label, href, icon: LinkIcon, phoneOnly }) => (
+          <li class:list={[phoneOnly && 'md:hidden']}>
             <a href={href} class={ITEM}>
               <LinkIcon aria-hidden="true" className="text-on-surface-muted size-4.5" />
               {label}

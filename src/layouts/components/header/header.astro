@@ -18,6 +18,7 @@
  */
 import { isRealUser } from '@auth/utils/is-real-user'
 import { AccountMenu } from '@components/account-menu'
+import { isNavTabActive } from '@components/bottom-nav/state'
 import { Isotipo } from '@components/logos'
 import { NavIcon } from '@components/nav-icon'
 import { QuickSearch } from '@search/components/quick-search'
@@ -88,7 +89,7 @@ const currentPath = pathname + Astro.url.search
             <li>
               <a
                 href={item.href}
-                aria-current={pathname.startsWith(item.href) ? 'page' : undefined}
+                aria-current={isNavTabActive(pathname, item.match) ? 'page' : undefined}
                 class:list={[
                   'text-on-surface hover:text-focus aria-[current=page]:text-editorial-ink inline-flex items-center gap-2 transition-colors',
                   HEADER_FOCUS_RING,
