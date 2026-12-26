@@ -113,10 +113,10 @@ const topView = featured && buildTopResultView(featured, state?.type === 'all' ?
     ) : (
       <div class="page-gutter flex w-full flex-col gap-6 pt-10 pb-14">
         <SearchHeader eyebrow={eyebrow} heading={landing ? 'Find anything in AniDev' : meta.heading} summary={state ? summary : undefined} isCentered={!state} />
-        <div class:list={[!state && 'mx-auto flex w-full max-w-170 flex-col gap-3']}>
-          {!state && <PixelScene name="search" class="mx-auto -mt-3 -mb-4 w-full max-w-160" />}
+        <div class:list={[!state && 'mx-auto flex w-full max-w-170 flex-col']}>
+          {!state && <PixelScene name="search" class="mx-auto w-full max-w-160" />}
           <SearchBar formId="search-form" type={state?.type ?? 'all'} q={state?.q} img={state?.img} />
-          {!state && summary && <p class="font-label text-center text-xs tracking-[0.1em] text-neutral-300 uppercase">{summary}</p>}
+          {!state && summary && <p class="font-label mt-3 text-center text-xs tracking-[0.1em] text-neutral-300 uppercase">{summary}</p>}
         </div>
         {state && <SearchTabs state={state} counts={tabCounts} disabled={isImage ? imageDisabledTabs() : undefined} />}
         {landing && <SearchLanding view={landing} />}
@@ -124,7 +124,7 @@ const topView = featured && buildTopResultView(featured, state?.type === 'all' ?
           <div class="flex flex-col gap-6 md:flex-row md:items-start md:gap-8">
             <SearchFilters state={state} vocabulary={vocabulary} labels={labels} formId="search-form" activeCount={chips.length} />
             <section aria-label="Results" class="group/results flex min-w-0 flex-1 flex-col gap-5">
-              {result && total > 0 && <SearchToolbar state={state} total={total} pageSize={SEARCH_PAGE_SIZE} canToggleView={canList} />}
+              {result && total > 0 && <SearchToolbar state={state} total={total} pageSize={SEARCH_PAGE_SIZE} canToggleView={canList} defaultView={state.type === 'music' ? 'list' : 'grid'} />}
               <SearchChips state={state} labels={labels} />
               {imageFact && total > 0 && <SearchImageFact fact={imageFact} />}
               {topView && <div class="max-md:hidden"><SearchTopResult view={topView} /></div>}

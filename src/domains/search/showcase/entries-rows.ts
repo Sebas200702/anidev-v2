@@ -114,6 +114,12 @@ export const searchRowShowcaseEntries: readonly ShowcaseEntry[] = [
       { name: 'total', label: 'Total', kind: 'number' },
       { name: 'state.page', label: 'Page', kind: 'number' },
       { name: 'canToggleView', label: 'View switch', kind: 'boolean' },
+      {
+        name: 'defaultView',
+        label: 'Default view',
+        kind: 'select',
+        options: ['grid', 'list'],
+      },
     ],
     stageClass: 'max-w-4xl',
   },

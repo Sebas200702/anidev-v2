@@ -20,9 +20,11 @@ interface Props {
   pageSize: number
   /** Offer the grid/list switch (catalogs with poster grids). */
   canToggleView?: boolean
+  /** View the page opens in; a chosen preference still wins. */
+  defaultView?: 'grid' | 'list'
 }
 
-const { state, total, pageSize, canToggleView = false } = Astro.props as Props
+const { state, total, pageSize, canToggleView = false, defaultView = 'grid' } = Astro.props as Props
 const { range, sorts } = buildToolbarView(state, total, pageSize)
 ---
 
@@ -44,7 +46,7 @@ const { range, sorts } = buildToolbarView(state, total, pageSize)
       data: { 'data-sort-key': sort.key },
     }))}
   />
-  {canToggleView && <ViewSwitch name="search-view" class="max-md:hidden" />}
+  {canToggleView && <ViewSwitch name="search-view" checked={defaultView} class="max-md:hidden" />}
 </div>
 
 <script>
