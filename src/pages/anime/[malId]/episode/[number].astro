@@ -18,18 +18,15 @@ import { AnimePlayerOrder } from '@anime/components/anime-player-order'
 import { animeWatchOrderService } from '@anime/services/anime-watch-order'
 import { ComingSoon } from '@anime/components/coming-soon'
 import { IconClock } from '@components/icon/icons'
-import { releaseCacheControl } from '@anime/utils/episode-release'
 import { mapAiredWindow } from '@anime/mappers/aired-window'
-import { HTML_CACHE_TAG } from '@middleware/html-cache'
-import { hasAuthCookie } from '@middleware/session-cookies'
+import { buildEpisodePageMeta } from '@anime/utils/page-meta'
+import { applyReleaseCache } from '@/pages/anime/[malId]/_release-cache'
 import { ItemContext } from '@player/components/item-context'
 import { ParentEntityCard } from '@player/components/parent-entity-card'
 import { PlayerPageLayout } from '@player/components/player-page-layout'
 import { SpoilerCover } from '@settings/components/spoiler-cover'
 import Base from '@layouts/base-layout.astro'
-import { buildMetaDescription } from '@seo/utils/meta-description'
 import { buildOgImageUrl } from '@seo/utils/og-image/build-url'
-import { buildCatalogHref } from '@utils/entity-route'
 
 const malIdRaw = Astro.params.malId
 const numberRaw = Astro.params.number
@@ -65,15 +62,12 @@ const { isLocked, nextEpisode, nextEpisodeHref, upcoming } = mapAiredWindow({
   now,
   hrefFor: episodeHref,
 })
-const cacheControl = releaseCacheControl(
+applyReleaseCache(
   [episode, ...episodeWindow.list].map(({ release }) => release),
-  now,
-  hasAuthCookie(Astro.request.headers.get('cookie'))
+  Astro.request.headers,
+  Astro.response.headers,
+  now
 )
-if (cacheControl) {
-  Astro.response.headers.set('Cache-Control', cacheControl)
-  Astro.response.headers.set('Cache-Tag', HTML_CACHE_TAG)
-}
 const playerItem = mapEpisodeToMediaItem({
   malId,
   animeTitle: anime.title,
@@ -91,38 +85,24 @@ const { context, entity } = mapEpisodePageBlocks({
   neighbours: { previous: previousEpisode, next: nextEpisode },
   hrefFor: episodeHref,
 })
-const crumbs = [
-  { label: 'Anime', href: '/search/anime' },
-  {
-    label: anime.title,
-    href: buildCatalogHref('anime', malId, anime.title),
-    titleEnglish: entity.titleEnglish,
-    titleJapanese: entity.titleJapanese,
-  },
-  { label: `Episode ${episode.number}` },
-]
-
-const pageTitle = episode.title
-  ? `${anime.title} Episode ${episode.number}: ${episode.title} - AniDev`
-  : `${anime.title} Episode ${episode.number} - AniDev`
-const pageDescription = buildMetaDescription(
-  episode.synopsis,
-  isLocked
-    ? `${anime.title} episode ${episode.number} is coming soon to AniDev.`
-    : `Watch ${anime.title} episode ${episode.number} online on AniDev.`
-)
+const meta = buildEpisodePageMeta({
+  anime: { malId, title: anime.title },
+  episode,
+  entity,
+  isLocked,
+})
 ---
 
 <Base
-  title={pageTitle}
-  description={pageDescription}
+  title={meta.title}
+  description={meta.description}
   imageUrl={buildOgImageUrl('anime', malId)}
   imageAlt={`${anime.title} - Anime on AniDev`}
   ogType="video.episode"
   url={episodeHref(episodeNumber)}
 >
   <PlayerPageLayout
-    crumbs={crumbs}
+    crumbs={meta.crumbs}
     item={playerItem}
     previousHref={previousEpisodeHref}
     upcoming={upcoming}

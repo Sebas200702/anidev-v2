@@ -1,0 +1,37 @@
+/**
+ * SSR loader of the anime detail page: resolution plus its sections.
+ *
+ * @module domains/anime/utils/load-anime-detail-page/util
+ */
+import { parseAnimeTimelineOrder } from '@anime/utils/anime-timeline-order'
+import { loadAnimeDetailSections } from '@anime/utils/load-anime-detail-sections'
+import { resolveAnimePage } from '@anime/utils/resolve-anime-page'
+
+/**
+ * Resolves the route, then loads the sections of a page that renders.
+ *
+ * @param params - Raw route params (`malId`, `slug`, `tab`)
+ * @param order - Raw `?order=` value of the timeline
+ * @returns The resolution and the sections (`null` unless it is `ok`)
+ *
+ * @remarks
+ * The full aggregate carries the page metadata: without it, degrade to 503.
+ */
+export const loadAnimeDetailPage = async (
+  params: Parameters<typeof resolveAnimePage>[0],
+  order: string | null
+) => {
+  const resolved = await resolveAnimePage(params)
+  const sections =
+    resolved.kind === 'ok'
+      ? await loadAnimeDetailSections(
+          resolved.anime.malId,
+          parseAnimeTimelineOrder(order)
+        )
+      : null
+  const resolution =
+    resolved.kind === 'ok' && !sections
+      ? { kind: 'degraded' as const }
+      : resolved
+  return { resolution, sections }
+}

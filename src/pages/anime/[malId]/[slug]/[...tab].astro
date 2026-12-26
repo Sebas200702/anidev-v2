@@ -20,33 +20,22 @@ import {
   getAvailableTabs,
   isAnimeTabAvailable,
 } from '@anime/utils/anime-detail-tab'
-import { loadAnimeDetailSections } from '@anime/utils/load-anime-detail-sections'
-import { parseAnimeTimelineOrder } from '@anime/utils/anime-timeline-order'
+import { loadAnimeDetailPage } from '@anime/utils/load-anime-detail-page'
 import { buildAnimePageJsonLd, buildAnimePageMeta } from '@anime/utils/page-meta'
-import { resolveAnimePage } from '@anime/utils/resolve-anime-page'
-import { releaseCacheControl } from '@anime/utils/episode-release'
-import { HTML_CACHE_TAG } from '@middleware/html-cache'
-import { hasAuthCookie } from '@middleware/session-cookies'
 import { ShareButton } from '@shared/components'
 import { AddToList } from '@user/components'
 import { AddToMenu } from '@components/add-to-menu'
 import { buildCatalogHref, withRequestSearch } from '@utils/entity-route'
+import { applyReleaseCache } from '@/pages/anime/[malId]/_release-cache'
 
-const resolved = await resolveAnimePage({
-  malId: Astro.params.malId,
-  slug: Astro.params.slug,
-  tab: Astro.params.tab,
-})
-const sections =
-  resolved.kind === 'ok'
-    ? await loadAnimeDetailSections(
-        resolved.anime.malId,
-        parseAnimeTimelineOrder(Astro.url.searchParams.get('order'))
-      )
-    : null
-// The full aggregate carries the page metadata: without it, degrade to 503.
-const resolution =
-  resolved.kind === 'ok' && !sections ? { kind: 'degraded' as const } : resolved
+const { resolution, sections } = await loadAnimeDetailPage(
+  {
+    malId: Astro.params.malId,
+    slug: Astro.params.slug,
+    tab: Astro.params.tab,
+  },
+  Astro.url.searchParams.get('order')
+)
 
 if (resolution.kind === 'not-found') {
   return Astro.rewrite('/404')
@@ -65,17 +54,12 @@ if (
   const { malId, slug } = resolution.anime
   return Astro.redirect(buildAnimeTabHref({ malId, slug, tab: 'overview' }), 302)
 }
-const cacheControl =
-  resolution.kind === 'ok'
-    ? releaseCacheControl(
-        sections?.episodes?.list.map(({ release }) => release) ?? [],
-        Date.now(),
-        hasAuthCookie(Astro.request.headers.get('cookie'))
-      )
-    : undefined
-if (cacheControl) {
-  Astro.response.headers.set('Cache-Control', cacheControl)
-  Astro.response.headers.set('Cache-Tag', HTML_CACHE_TAG)
+if (resolution.kind === 'ok') {
+  applyReleaseCache(
+    sections?.episodes?.list.map(({ release }) => release) ?? [],
+    Astro.request.headers,
+    Astro.response.headers
+  )
 }
 ---
 

@@ -3,7 +3,7 @@
  *
  * @module domains/user/services/continue/aired
  */
-import { loadReleaseContexts } from '@anime/services/anime-episodes/release-context'
+import { loadReleaseContexts } from '@anime/services/anime-episodes'
 import { isReleased, resolveEpisodeRelease } from '@anime/utils/episode-release'
 import type { ContinueAnimeRow } from '@user/types'
 

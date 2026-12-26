@@ -10,7 +10,7 @@ vi.mock('@config/env', () => ({
 }))
 const repo = vi.hoisted(() => ({ findAnime: vi.fn(), findManga: vi.fn() }))
 const contexts = vi.hoisted(() => vi.fn())
-vi.mock('@anime/services/anime-episodes/release-context', () => ({
+vi.mock('@anime/services/anime-episodes', () => ({
   loadReleaseContexts: contexts,
 }))
 vi.mock('@user/repositories/continue', () => ({ continueRepository: repo }))

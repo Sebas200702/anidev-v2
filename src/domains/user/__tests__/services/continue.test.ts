@@ -16,6 +16,9 @@ const repo = vi.hoisted(() => ({
   restore: vi.fn(),
   upsert: vi.fn(),
 }))
+vi.mock('@anime/services/anime-episodes', () => ({
+  loadReleaseContexts: vi.fn(async () => new Map()),
+}))
 vi.mock('@user/repositories/continue', () => ({ continueRepository: repo }))
 vi.mock('@user/repositories/manga-progress', () => ({
   mangaProgressRepository: repo,

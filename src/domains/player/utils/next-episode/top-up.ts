@@ -7,8 +7,7 @@
  * rest of the series is read from the paginated episodes API when the queue
  * runs low, so a series of 1500 episodes never travels in the HTML.
  */
-import { isReleased } from '@anime/utils/episode-release'
-import type { EpisodeRelease } from '@anime/utils/episode-release'
+import { type EpisodeRelease, isReleased } from '@anime/utils/episode-release'
 import type { MediaItem } from '@player/types'
 import { EPISODES_API_PAGE_SIZE } from './constants'
 import type { UpcomingEpisode } from './upcoming'

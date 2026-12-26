@@ -7,8 +7,7 @@
  * Never throws: a failed first request is `undefined`, which the picker
  * shows as an error.
  */
-import { isReleased } from '@anime/utils/episode-release'
-import type { EpisodeRelease } from '@anime/utils/episode-release'
+import { type EpisodeRelease, isReleased } from '@anime/utils/episode-release'
 import { QUEUE_ADD_LIMIT } from './constants'
 import type { PickerChapter, PickerEpisode } from './types'
 

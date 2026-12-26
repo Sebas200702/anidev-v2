@@ -5,3 +5,4 @@
  */
 export * from './util'
 export * from './json-ld'
+export * from './episode'
