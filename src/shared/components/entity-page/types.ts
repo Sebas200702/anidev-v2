@@ -37,7 +37,7 @@ export interface EntityInfoRow {
   href?: string
 }
 
-/** One linked tag of {@link EntityTags}. */
+/** One linked tag of a taxonomy group. */
 export interface EntityTagItem {
   name: string
   href?: string

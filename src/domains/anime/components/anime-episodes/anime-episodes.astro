@@ -6,7 +6,7 @@
  * @remarks
  * One card per episode: thumbnail, number, title, air date and length, each
  * linking to the watch page. Lives only in the Episodes tab and lists the
- * whole loaded catalog page. Thumbnails go through `Picture`, so the episode placeholder
+ * whole loaded catalog page. The Grid/List switch turns the cards into rows. Thumbnails go through `Picture`, so the episode placeholder
  * shows while they load or when the pipeline has none. The thumbnail's
  * top-right corner holds a button that adds that one episode to the queue.
  * The thumbnail and the title are marked `data-spoiler`, so the preferences can
@@ -37,20 +37,19 @@ const { malId, animeTitle, episodes, total } = Astro.props as Props
 const hasMore = episodes.length < total
 ---
 
-<DetailSection id="episodes" title="Episodes">
+<DetailSection id="episodes" title="Episodes" count={`${total} episodes`} view="grid">
   <SpoilerCover />
-  <p slot="meta" class="plate-label">{total} episodes</p>
   <ol
-    class="grid grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] gap-x-5 gap-y-6"
+    class="list-view:grid-cols-1 list-view:gap-0 list-view:divide-y list-view:divide-border grid grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] gap-x-5 gap-y-6"
   >
     {
       episodes.map((episode) => (
-        <li class="group/queue relative min-w-0">
+        <li class="group/queue list-view:py-3 relative min-w-0">
           <a
             href={`/anime/${malId}/episode/${episode.number}`}
-            class="group flex flex-col gap-2.5"
+            class="group list-view:flex-row list-view:items-center list-view:gap-4 list-view:pr-14 flex flex-col gap-2.5"
           >
-            <div data-spoiler="thumb" class="relative aspect-video w-full overflow-hidden rounded-[2px] bg-neutral-900">
+            <div data-spoiler="thumb" class="list-view:w-28 list-view:shrink-0 list-view:md:w-44 relative aspect-video w-full overflow-hidden rounded-[2px] bg-neutral-900">
               <Picture
                 imageUrl={episode.imageUrl}
                 smallImageUrl={toLqipUrl(episode.imageUrl)}
@@ -60,22 +59,27 @@ const hasMore = episodes.length < total
                 imageStyles="size-full transition-opacity group-hover:opacity-80"
               />
               {episode.duration && (
-                <span class="font-label absolute bottom-2 left-2 bg-shade/75 px-1.5 py-0.5 text-11 text-neutral-50">
+                <span class="font-label list-view:hidden absolute bottom-2 left-2 bg-shade/75 px-1.5 py-0.5 text-11 text-neutral-50">
                   {episode.duration}
                 </span>
               )}
             </div>
+            <span class="list-view:gap-1.5 flex min-w-0 flex-col gap-2.5">
             <span class="font-label text-brand-300 text-11 tracking-[0.18em]">
               EP {episode.number}
               {episode.aired && (
                 <span class="text-on-surface-muted"> · {episode.aired}</span>
               )}
+              {episode.duration && (
+                <span class="text-on-surface-muted list-view:inline hidden"> · {episode.duration}</span>
+              )}
             </span>
             <span data-spoiler="title" class="group-hover:text-brand-300 line-clamp-2 text-15 leading-snug font-semibold text-neutral-50">
               {episode.title || `Episode ${episode.number}`}
             </span>
+            </span>
           </a>
-          <div class="pointer-events-none absolute inset-x-0 top-0 aspect-video">
+          <div class="list-view:bottom-0 list-view:left-auto list-view:flex list-view:aspect-auto list-view:items-center pointer-events-none absolute inset-x-0 top-0 aspect-video">
             <QueueAddButton
               request={{
                 kind: 'episode',
@@ -86,7 +90,7 @@ const hasMore = episodes.length < total
                 artworkUrl: episode.imageUrl || undefined,
               }}
               variant="overlay"
-              class="pointer-events-auto absolute top-2 right-2"
+              class="list-view:static pointer-events-auto absolute top-2 right-2"
             />
           </div>
         </li>

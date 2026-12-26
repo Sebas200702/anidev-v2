@@ -26,7 +26,7 @@ owner decision is written in the PR and skipped.
 - [x] T3 (S5) score corner, record arc, spines, radius, portrait people
 - [x] T4 (S5) new song row in every view
 - [x] T5 (S6) home
-- [ ] T6 (S7) anime detail and tabs, watch order, Grid/List
+- [x] T6 (S7) anime detail and tabs, watch order, Grid/List
 - [ ] T7 (S7) manga detail, volumes, adaptation, reading order
 - [ ] T8 (S7) "Continue" in the hero button
 - [ ] T9 (S8) queue, "This…", "From the…", song page
@@ -77,3 +77,9 @@ owner decision is written in the PR and skipped.
   "continue" row excluded) because sections are shuffled and reorderable. The
   desktop boards omit the header's utility strip; the header was left alone
   (T16).
+- L9, T6: every taxonomy (also dubbed-in, language and manga genres) is now a
+  `TagGroup` with one tag glyph; `EntityTags` and the per-genre glyph map are
+  gone. The Grid/List switch is `@components/view-switch` (search uses it too);
+  complete tabs open on the layout the boards check (episodes, characters and
+  related on grid; staff and music on list). The default layout comes first in
+  the DOM. "Watch order" in the player is left to T9.

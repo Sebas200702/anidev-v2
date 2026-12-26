@@ -22,19 +22,12 @@ const isSide = branch.kind === 'side-story'
   href={branch.href}
   title={branch.titleEnglish ?? undefined}
   class:list={[
-    'focus-visible:outline-focus flex items-center gap-2.5 border p-2 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 motion-reduce:transition-none',
+    'focus-visible:outline-focus rounded-editorial flex h-full items-center gap-2.5 border p-2 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 motion-reduce:transition-none',
     isSide
       ? 'border-warning/40 bg-warning/5 hover:bg-warning/10'
       : 'border-border-strong hover:bg-surface-raised border-dashed',
   ]}
 >
-  <span
-    aria-hidden="true"
-    class:list={[
-      'w-4 shrink-0 border-t-2',
-      isSide ? 'border-warning' : 'border-border-strong border-dashed',
-    ]}
-  />
   <span class="bg-surface relative aspect-[2/3] w-[2.125rem] shrink-0 overflow-hidden rounded-[2px]">
     <Picture
       imageUrl={branch.smallImageUrl}

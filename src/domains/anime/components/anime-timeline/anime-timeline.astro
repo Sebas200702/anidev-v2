@@ -4,10 +4,12 @@
  *
  * @module domains/anime/components/anime-timeline
  * @remarks
- * Every main-path title sits on a vertical rail (one dot each, in airing
- * order); the side stories and alternative versions of a title hang to its
- * right, solid gold for side stories and dashed neutral for alternatives
- * ({@link groupTimelineByAnchor}). The current title carries "Now viewing".
+ * Every main-path title sits on a vertical rail ({@link TimelineRail}, one
+ * numbered square each, in airing order); the side stories and alternative
+ * versions of a title hang under it on elbow connectors, solid gold for side
+ * stories and dashed neutral for alternatives
+ * ({@link groupTimelineByAnchor}); on phones they scroll sideways. The
+ * current title carries "Now viewing".
  * The main path follows `timeline.order.active` (release or story); the
  * "Release / Story" toggle renders only when the two differ. Fetches nothing: the page route passes the
  * timeline from `animeTimelineService`.
@@ -23,6 +25,7 @@ import { groupTimelineByAnchor } from './helpers'
 import TimelineOrderToggle from './order-toggle.astro'
 import TimelineBranch from './timeline-branch.astro'
 import TimelineMainEntry from './timeline-main-entry.astro'
+import TimelineRail from './timeline-rail.astro'
 
 interface Props {
   timeline: AnimeTimeline
@@ -49,41 +52,25 @@ const isStory = timeline.order.active === 'story'
           {total} titles, in {isStory ? 'story' : 'airing'} order
         </p>
       </div>
-      <div class="@container">
       <ol class="flex flex-col">
         {groups.map(({ entry, branches }) => (
-          <li class="grid grid-cols-[1.25rem_minmax(0,1fr)] gap-x-4 @3xl:grid-cols-[1.25rem_minmax(0,1fr)_minmax(0,22rem)]">
-            <div
-              aria-hidden="true"
-              class="flex flex-col items-center @max-3xl:row-span-2"
-            >
-              <span class="bg-border-strong h-5 w-0.5" />
-              <span
-                class:list={[
-                  'size-4 shrink-0 rounded-full border-2',
-                  entry.isCurrent
-                    ? 'border-editorial-ink bg-editorial-accent'
-                    : 'border-border-strong bg-surface',
-                ]}
-              />
-              <span class="bg-border-strong w-0.5 flex-1" />
+          <li class="grid grid-cols-[2.5rem_minmax(0,1fr)] gap-x-3 md:grid-cols-[3rem_minmax(0,1fr)] md:gap-x-4">
+            <TimelineRail entry={entry} total={timeline.main.length} />
+            <div class="flex min-w-0 flex-col gap-3 pb-6">
+              <TimelineMainEntry entry={entry} />
+              {branches.length > 0 && (
+                <ul class="flex gap-4 overflow-x-auto pt-1 pl-3 md:grid md:grid-cols-2 md:gap-x-6 md:overflow-visible">
+                  {branches.map((branch) => (
+                    <li class="before:border-border-strong relative w-60 shrink-0 before:absolute before:-top-4 before:-left-3 before:h-[calc(50%+1rem)] before:w-3 before:border-b before:border-l md:w-auto">
+                      <TimelineBranch branch={branch} />
+                    </li>
+                  ))}
+                </ul>
+              )}
             </div>
-            <div class="pt-3 pb-6">
-              <TimelineMainEntry entry={entry} total={timeline.main.length} />
-            </div>
-            {branches.length > 0 && (
-              <ul class="col-start-2 flex flex-col gap-2 pb-6 @3xl:col-start-3 @3xl:pt-[3.1rem]">
-                {branches.map((branch) => (
-                  <li>
-                    <TimelineBranch branch={branch} />
-                  </li>
-                ))}
-              </ul>
-            )}
           </li>
         ))}
       </ol>
-      </div>
     </DetailSection>
   )
 }

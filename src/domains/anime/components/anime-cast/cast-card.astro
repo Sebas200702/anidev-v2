@@ -13,10 +13,10 @@
  * `data-spoiler="cast"` so the preferences can cover who is who.
  */
 import { formatPersonName } from '@utils/person-name'
-import { buildCharacterHref, buildPersonHref } from '@people/utils/people-href'
+import { buildCharacterHref } from '@people/utils/people-href'
 import type { AnimeCharacter } from '@anime/types'
 import CastPortrait from './cast-portrait.astro'
-import { pickVoiceActor } from './helpers'
+import { buildCastVoices } from './helpers'
 import type { CastLanguage } from './types'
 
 interface Props {
@@ -28,15 +28,7 @@ const { character, languages } = Astro.props as Props
 const { malId, name, role, imageUrl, voiceActors } = character
 const characterName = name ? formatPersonName(name) : 'Unknown character'
 const characterHref = name ? buildCharacterHref({ malId, name }) : undefined
-const voices = languages.map((language) => {
-  const actor = pickVoiceActor(voiceActors, language.id)
-  return {
-    ...language,
-    actor,
-    actorName: actor && formatPersonName(actor.name),
-    actorHref: actor && buildPersonHref(actor),
-  }
-})
+const voices = buildCastVoices(character, languages)
 ---
 
 <li

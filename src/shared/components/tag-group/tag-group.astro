@@ -1,0 +1,44 @@
+---
+/**
+ * TagGroup — one titled taxonomy of an entity page: title, Japanese word,
+ * count and a two-column grid of {@link GenreTag} tiles.
+ *
+ * @module shared/components/tag-group
+ * @remarks
+ * Presentational. Genres, themes, demographics, languages and dubs all use
+ * it. A small heading without the section title line: it sits under the
+ * "Information" list. Renders nothing without tags.
+ *
+ * @example
+ * ```astro
+ * <TagGroup id="genres" title="Genres" kanji="ジャンル"
+ *   tags={[{ name: 'Action', href: '/search/anime/genre-action' }]} />
+ * ```
+ */
+import { GenreTag } from '@components/genre-tag'
+import type { TagGroupProps as Props } from './types'
+
+const { id, title, kanji, tags } = Astro.props as Props
+const headingId = `${id}-heading`
+---
+
+{
+  tags.length > 0 && (
+    <section id={id} aria-labelledby={headingId} class="flex scroll-mt-36 flex-col gap-2.5">
+      <div class="font-label flex items-baseline gap-2.5">
+        <h2 id={headingId} class="text-on-surface text-xs font-bold tracking-[0.18em] uppercase">
+          {title}
+        </h2>
+        {kanji && <span lang="ja" aria-hidden="true" class="text-brand-300 text-xs font-bold">{kanji}</span>}
+        <p class="text-on-surface-subtle text-11 ml-auto">{tags.length}</p>
+      </div>
+      <ul class="grid grid-cols-2 gap-2">
+        {tags.map(({ name, href }) => (
+          <li class="min-w-0">
+            <GenreTag name={name} href={href} />
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}

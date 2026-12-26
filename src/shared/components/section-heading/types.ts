@@ -16,6 +16,8 @@ export interface SectionHeadingProps {
   emblem?: PixelEmblemName
   /** Short note beside the title (an era, `2013–2019`). */
   note?: string
+  /** Plain tally beside the title (`64 episodes`). */
+  count?: string
   /** `lg` for the home and player sections (26px from 1100px). */
   size?: 'md' | 'lg'
   /** Destination with the complete content; renders the "View all" link. */

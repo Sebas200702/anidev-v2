@@ -2,12 +2,10 @@ import { describe, expect, it } from 'vitest'
 import {
   buildInfoRows,
   formatAiredRange,
-  getGenreIcon,
   getTagLinks,
   getStudioLinks,
 } from '@anime/components/anime-info-aside/helpers'
 import { animeFullFixture } from '@anime/fixtures'
-import { IconSwords, IconTag, IconWand } from '@tabler/icons-react'
 
 describe('formatAiredRange', () => {
   it('formats both ends as Mon YYYY', () => {
@@ -125,16 +123,5 @@ describe('getTagLinks', () => {
     expect(getTagLinks([seinen, seinen], 'demo')).toEqual([
       { name: 'Seinen', href: '/search/anime/demo-seinen' },
     ])
-  })
-})
-
-describe('getGenreIcon', () => {
-  it('picks the glyph of a known genre or theme', () => {
-    expect(getGenreIcon('Action')).toBe(IconSwords)
-    expect(getGenreIcon('Fantasy')).toBe(IconWand)
-  })
-
-  it('falls back to a tag for names without a glyph', () => {
-    expect(getGenreIcon('Avant Garde')).toBe(IconTag)
   })
 })

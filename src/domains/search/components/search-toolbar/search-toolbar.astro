@@ -10,9 +10,10 @@
  * The switch is local to the page and never reaches the URL.
  */
 import type { SearchUrlState } from '@search/utils/search-url'
-import { IconChevronDown, IconLayoutGrid, IconLayoutList } from '@components/icon/icons'
+import { IconChevronDown } from '@components/icon/icons'
 import { buildToolbarView } from './view'
 import { Icon } from '@components/icon'
+import { ViewSwitch } from '@components/view-switch'
 
 interface Props {
   state: SearchUrlState
@@ -24,10 +25,6 @@ interface Props {
 
 const { state, total, pageSize, canToggleView = false } = Astro.props as Props
 const { range, current, sorts } = buildToolbarView(state, total, pageSize)
-const views = [
-  { id: 'search-view-grid', label: 'Grid', icon: IconLayoutGrid, isChecked: true },
-  { id: 'search-view-list', label: 'List', icon: IconLayoutList, isChecked: false },
-]
 ---
 
 <div
@@ -65,21 +62,7 @@ const views = [
       }
     </ul>
   </details>
-  {
-    canToggleView && (
-      <div role="radiogroup" aria-label="View" class="border-border-strong flex overflow-hidden rounded-editorial border max-md:hidden">
-        {views.map(({ id, label, icon: Icon, isChecked }) => (
-          <label class="border-border-strong relative border-l first:border-l-0">
-            <input type="radio" name="search-view" id={id} checked={isChecked} class="peer sr-only" />
-            <span class="text-on-surface-muted hover:text-on-surface peer-checked:bg-brand-700 peer-checked:text-on-brand peer-focus-visible:outline-focus grid cursor-pointer place-items-center px-2.5 py-2 peer-focus-visible:outline-2 peer-focus-visible:-outline-offset-2">
-              <Icon aria-hidden="true" className="size-4" />
-            </span>
-            <span class="sr-only">{label}</span>
-          </label>
-        ))}
-      </div>
-    )
-  }
+  {canToggleView && <ViewSwitch name="search-view" class="max-md:hidden" />}
 </div>
 
 <script>

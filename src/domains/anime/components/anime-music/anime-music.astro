@@ -8,7 +8,7 @@
  * preview, theme number and range, waveform and store menu, so a theme looks and
  * plays the same here as in the search. Overview passes `limit` +
  * `viewAllHref`: the first rows plus a "View all N" link to the Music tab,
- * which omits `limit` and lists every theme.
+ * which omits `limit`, lists every theme and offers the grid of song tiles.
  *
  * @example
  * ```astro
@@ -20,6 +20,7 @@ import { DetailSection } from '@anime/components/detail-section'
 import { summarizeItems } from '@anime/utils/anime-detail-tab'
 import type { AnimeFullDetails } from '@anime/types'
 import { SearchSongCard } from '@search/components/search-song-card'
+import { SearchSongTile } from '@search/components/search-song-tile'
 import { buildMusicRows } from './helpers'
 
 interface Props {
@@ -32,6 +33,7 @@ interface Props {
 
 const { music, limit, viewAllHref } = Astro.props as Props
 const { shown, total, hasMore } = summarizeItems(buildMusicRows(music), limit)
+const isFull = limit === undefined
 ---
 
 <DetailSection
@@ -39,15 +41,10 @@ const { shown, total, hasMore } = summarizeItems(buildMusicRows(music), limit)
   title="Openings & endings"
   viewAllHref={hasMore ? viewAllHref : undefined}
   viewAllLabel={`View all ${total}`}
+  count={isFull ? `${music.openings.length} OP · ${music.endings.length} ED` : undefined}
+  view={isFull ? 'list' : undefined}
 >
-  {
-    limit === undefined && (
-      <p slot="meta" class="plate-label">
-        {music.openings.length} OP · {music.endings.length} ED
-      </p>
-    )
-  }
-  <ul class="divide-y divide-neutral-800">
+  <ul data-view="list" class="divide-y divide-neutral-800">
     {
       shown.map((row) => (
         <li class="min-w-0">
@@ -56,4 +53,13 @@ const { shown, total, hasMore } = summarizeItems(buildMusicRows(music), limit)
       ))
     }
   </ul>
+  {isFull && (
+    <ul data-view="grid" class="grid grid-cols-2 gap-4 md:grid-cols-[repeat(auto-fill,minmax(12.5rem,1fr))]">
+      {shown.map((row) => (
+        <li class="min-w-0">
+          <SearchSongTile row={row} sizes="(min-width: 768px) 220px, 48vw" />
+        </li>
+      ))}
+    </ul>
+  )}
 </DetailSection>

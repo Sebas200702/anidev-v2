@@ -1,0 +1,42 @@
+---
+/**
+ * ViewSwitch — the Grid/List switch of a catalog.
+ *
+ * @module shared/components/view-switch
+ * @remarks
+ * Two radios, no script. The container that holds both layouts reads the
+ * choice with `:has()`: mark it `data-view-root` and each layout
+ * `data-view="grid"` / `data-view="list"` (`styles/view-switch.css`), or use
+ * the `list-view:` variant to restyle one layout. The choice is local to the
+ * page. Each switch needs its own `name`.
+ *
+ * @example
+ * ```astro
+ * <ViewSwitch name="episodes-view" />
+ * ```
+ */
+import { IconLayoutGrid, IconLayoutList } from '@components/icon/icons'
+import type { ViewSwitchProps as Props } from './types'
+
+const { name, checked = 'grid', class: className } = Astro.props as Props
+const views = [
+  { value: 'grid', label: 'Grid', icon: IconLayoutGrid },
+  { value: 'list', label: 'List', icon: IconLayoutList },
+]
+---
+
+<div
+  role="radiogroup"
+  aria-label="View"
+  class:list={['border-border-strong rounded-editorial flex shrink-0 overflow-hidden border', className]}
+>
+  {views.map(({ value, label, icon: Glyph }) => (
+    <label class="border-border-strong relative flex border-l first:border-l-0">
+      <input type="radio" name={name} id={`${name}-${value}`} value={value} checked={checked === value} class="peer sr-only" />
+      <span class="text-on-surface-muted hover:text-on-surface peer-checked:bg-brand-700 peer-checked:text-on-brand peer-focus-visible:outline-focus grid min-h-11 min-w-11 cursor-pointer place-items-center peer-focus-visible:outline-2 peer-focus-visible:-outline-offset-2 md:min-h-8.5 md:min-w-9">
+        <Glyph aria-hidden="true" className="size-4" />
+      </span>
+      <span class="sr-only">{label}</span>
+    </label>
+  ))}
+</div>

@@ -10,7 +10,8 @@
  * and the word (vertical) move to the left margin, with a hairline down to
  * the end of the section; inside an `aside` everything stays on the row. The
  * line also shows a slider's progress through `--p` (0 to 1) on the section.
- * The `meta` slot holds counts and filters (under the title on phones), the
+ * `count` is a tally beside the title, `tools` a switch at the right end, the
+ * `meta` slot holds filters (under the title on phones) and the
  * `controls` slot desktop-only slider arrows.
  *
  * @see {@link module:shared/components/section-view-all} for the phone link
@@ -27,9 +28,12 @@ import { SectionViewAll } from '@components/section-view-all'
 import type { SectionHeadingProps as Props } from './types'
 import { getSectionEmblem } from './util'
 
-const { headingId, title, kanji, emblem, note, size = 'md', viewAllHref, viewAllLabel } =
+const { headingId, title, kanji, emblem, note, count, size = 'md', viewAllHref, viewAllLabel } =
   Astro.props as Props
-const hasMeta = Astro.slots.has('meta')
+// Rendered first: a forwarded slot exists even when it prints nothing.
+const meta = Astro.slots.has('meta') ? (await Astro.slots.render('meta')).trim() : ''
+const hasMeta = meta !== ''
+const hasTools = Astro.slots.has('tools')
 ---
 
 <div class:list={['section-heading', size === 'lg' && 'section-lg', 'flex flex-wrap items-end justify-between gap-x-3 gap-y-1 pt-4 pb-3']}>
@@ -45,6 +49,7 @@ const hasMeta = Astro.slots.has('meta')
       <span class="section-text min-w-0">{title}</span>
       {kanji && <span lang="ja" aria-hidden="true" class="section-ja">{kanji}</span>}
     </h2>
+    {count && <p class="section-note font-label text-on-surface-muted text-11 tracking-[0.12em] uppercase">{count}</p>}
     {
       note && (
         <p class="section-note font-label text-on-surface-muted text-11 inline-flex items-center gap-1.5 tracking-[0.12em] uppercase">
@@ -54,8 +59,9 @@ const hasMeta = Astro.slots.has('meta')
       )
     }
   </div>
-  <div class:list={['flex flex-wrap items-center gap-3', hasMeta ? 'max-md:w-full max-md:pl-6' : 'max-md:hidden']}>
-    <slot name="meta" />
+  <div class:list={['flex flex-wrap items-center gap-3', hasMeta && 'max-md:w-full max-md:pl-6', !hasMeta && (hasTools ? 'ml-auto' : 'max-md:hidden')]}>
+    {hasMeta && <Fragment set:html={meta} />}
+    <slot name="tools" />
     <span class="flex gap-2 max-md:hidden">
       <slot name="controls" />
     </span>
