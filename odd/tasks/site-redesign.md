@@ -32,7 +32,7 @@ owner decision is written in the PR and skipped.
 - [x] T9 (S8) queue, "This…", "From the…", song page
 - [x] T10 (S9) search and its landing
 - [x] T11 (S10) characters, staff, artists, studios, magazines
-- [ ] T12 (S11) information, access, onboarding, preferences
+- [x] T12 (S11) information, access, onboarding, preferences
 - [ ] T13 (S12) AniParty room and landing
 - [ ] T14 (S13) anime, manga and music landings
 - [ ] T15 (S14) calendar
@@ -115,3 +115,8 @@ owner decision is written in the PR and skipped.
   genres use the tag group with counts (`BarList` removed). A magazine without
   a logo writes its names on the hero instead of a series cover
   (`producerMagazinePage:v3`).
+- L15, T12: pixel scenes replace the line drawings, the About poster wall and
+  the no-results plate; login, register and onboarding done have their own.
+  Preference pages carry the pixel section heading per page (and the disks and
+  keys scenes). Onboarding steps need no change. The Docs, Privacy and Terms
+  boards still draw older headings; the T2 headings stay.
