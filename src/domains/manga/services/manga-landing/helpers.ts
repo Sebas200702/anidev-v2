@@ -3,8 +3,7 @@
  *
  * @module domains/manga/services/manga-landing/helpers
  */
-import type { RankedRow } from '@manga/repositories/manga-landing'
-import type { GroupRow } from '@manga/repositories/manga-landing'
+import type { GroupRow, RankedRow } from '@manga/repositories/manga-landing'
 import type { MangaGroup, RankedManga } from '@manga/types'
 import { buildMediaUrl } from '@media/mappers/media-url'
 
