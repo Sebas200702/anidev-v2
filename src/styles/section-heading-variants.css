@@ -83,3 +83,28 @@
     display: none !important;
   }
 }
+
+/* Episode player: the watch order tally in sentence case and its link unruled. */
+.section-player .section-tally {
+  letter-spacing: 0.14em;
+  color: var(--color-neutral-300);
+  text-transform: none;
+}
+
+@media (width >= 768px) {
+  .section-player .section-tally {
+    letter-spacing: 0.2em;
+  }
+}
+
+.section-player .button-rule {
+  border-bottom-width: 0;
+}
+
+/* The phone board puts the link on its own line, at the right. */
+@media (max-width: 767.98px) {
+  .section-player > .section-lead + div {
+    width: 100%;
+    justify-content: flex-end;
+  }
+}

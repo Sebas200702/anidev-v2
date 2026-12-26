@@ -24,9 +24,10 @@ export interface SectionHeadingProps {
   /**
    * Header of the boards that drop the top padding: `flush` (contact, FAQ),
    * `lobby` (AniParty, 22px, notes hidden on phones), `showcase` (22px) and
-   * `specimen` (design system, 20px).
+   * `specimen` (design system, 20px), `player` (episode player: sentence
+   * case tally, unruled link).
    */
-  variant?: 'flush' | 'lobby' | 'showcase' | 'specimen'
+  variant?: 'flush' | 'lobby' | 'showcase' | 'specimen' | 'player'
   /** `lg` for the home and player sections (26px from 1100px). */
   size?: 'md' | 'lg'
   /** Destination with the complete content; renders the "View all" link. */

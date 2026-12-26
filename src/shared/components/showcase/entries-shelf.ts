@@ -100,6 +100,12 @@ export const shelfShowcaseEntries: readonly ShowcaseEntry[] = [
         kind: 'select',
         options: ['tools', 'title'],
       },
+      {
+        name: 'appearance',
+        label: 'Appearance',
+        kind: 'select',
+        options: ['', 'player'],
+      },
       { name: 'entries', label: 'Entries (JSON)', kind: 'json' },
     ],
     presets: [

@@ -31,6 +31,7 @@ const { entries, malId, slug } = Astro.props as Props
   notePlacement="title"
   nowLabel="Now watching"
   size="lg"
+  appearance="player"
   viewAllHref={buildAnimeTabHref({ malId, slug, tab: 'timeline' })}
   viewAllLabel="Full timeline"
   entries={toWatchPathEntries(entries)}
