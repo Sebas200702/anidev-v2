@@ -1,0 +1,31 @@
+---
+/**
+ * PlateCaption — the mono caption under an editorial block.
+ *
+ * @module shared/components/plate-caption
+ * @remarks
+ * A brand hairline, then the parts: the title in the brighter tone and the
+ * facts after it, split by a slash on phones and by a thin bar from 768px.
+ * Presentational; nothing renders when every part is empty.
+ *
+ * @example
+ * ```astro
+ * <PlateCaption items={['One Piece', 'Fall 1999', 'Toei Animation']} />
+ * ```
+ */
+import type { PlateCaptionProps as Props } from './types'
+
+const parts = (Astro.props as Props).items.filter(Boolean)
+---
+
+{
+  parts.length > 0 && (
+    <p class="font-label text-on-surface-muted text-11 before:bg-brand-600 flex flex-wrap items-center gap-2 tracking-[0.16em] uppercase before:h-0.5 before:w-5 md:gap-0 md:before:mr-3 md:before:h-px md:before:w-7">
+      {parts.map((part) => (
+        <span class="not-first:before:text-brand-400 first:text-neutral-100 not-first:before:mr-2 not-first:before:content-['/'] md:not-first:before:mx-3 md:not-first:before:inline-block md:not-first:before:h-2.5 md:not-first:before:w-px md:not-first:before:bg-neutral-500 md:not-first:before:align-[-1px] md:not-first:before:content-['']">
+          {part}
+        </span>
+      ))}
+    </p>
+  )
+}

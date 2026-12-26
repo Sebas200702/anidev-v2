@@ -19,7 +19,8 @@
  * can hide or reorder it in the browser while the cached HTML stays the same.
  * The "continue" section sits right after the first block: the client fills it
  * in later, so it must not push the first screen down (the browser keeps the
- * scroll position when it appears above what is being read).
+ * scroll position when it appears above what is being read). Every other
+ * section is a raised dithered band ({@link getBand}).
  *
  * @see {@link animeCarouselService}
  * @see {@link homeSectionsService}
@@ -33,6 +34,7 @@ import { animeCarouselService } from '@anime/services/anime-carousel'
 import { AnimeFeatureBanner } from '@anime/components/anime-feature-banner'
 import { AnimeSpotlight } from '@anime/components/anime-spotlight'
 import { ContinueShelf } from '@search/components/continue-shelf'
+import { getBand } from '@search/components/home-bands'
 import { HomeDossier } from '@search/components/home-dossier'
 import {
   HOME_SEARCH_CTA_POSTERS,
@@ -94,6 +96,11 @@ const posterWall = pickHomePosterWall(sections, HOME_SEARCH_CTA_POSTERS)
   {...metadata}
   jsonLd={buildJsonLdGraph(buildSiteJsonLd(config.baseUrl))}
 >
+  <script>
+    import { paintHomeBands } from '@search/components/home-bands'
+
+    document.addEventListener('astro:page-load', () => paintHomeBands())
+  </script>
   {
     heroSlide && (
       <HeroPreload slot="head" bannerImage={heroSlide.bannerImage} logo={heroLogo} />
@@ -117,7 +124,8 @@ const posterWall = pickHomePosterWall(sections, HOME_SEARCH_CTA_POSTERS)
             const headingId = `home-section-${index}-heading`
             return (
               <Fragment>
-              <div data-home-section={section.key}>
+              <div data-home-section={section.key} data-band={getBand(index)}>
+                <span aria-hidden="true" class="band-tone"></span>
                 {section.group === 'shelf' && <HomeShelf shelf={section.shelf} index={index} />}
                 {section.group === 'dossier' && <HomeDossier entries={section.entries} headingId={headingId} />}
                 {section.group === 'spotlight' && <AnimeSpotlight feature={section.feature} headingId={headingId} />}
@@ -128,7 +136,7 @@ const posterWall = pickHomePosterWall(sections, HOME_SEARCH_CTA_POSTERS)
             )
           })}
           {sections.length === 0 && <ContinueShelf />}
-          <div data-home-section="search-cta">
+          <div data-home-section="search-cta" class="search-plane">
             <HomeSearchCta headingId="home-search-cta-heading" posters={posterWall} />
           </div>
         </div>

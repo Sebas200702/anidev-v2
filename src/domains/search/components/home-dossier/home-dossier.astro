@@ -10,16 +10,19 @@
  * `/partials/home/dossier/:kind` the first time their tab is chosen. Native
  * radio inputs and CSS `:has()` switch the visible panel and active tab style
  * (click or arrow keys work natively). The switcher is a side column on
- * desktop and a grid of tiles below on smaller screens; studios show their
- * logo, people a portrait.
+ * desktop, a grid of tiles on tablets and a scrolling strip on phones;
+ * studios show their logo, people a portrait. A plate under the card names
+ * the chosen entry.
  */
 import { Icon } from '@components/icon'
 import { SectionHeading } from '@components/section-heading'
 import Picture from '@components/picture/picture.astro'
 import { toLqipUrl } from '@utils/media-variant'
 import { IconChevronRight } from '@components/icon/icons'
+import { PlateCaption } from '@components/plate-caption'
 import { DOSSIER_HEADING, DOSSIER_KINDS } from './constants'
 import DossierPanel from './dossier-panel.astro'
+import { getDossierPlate } from './helpers'
 import type { HomeDossierProps as Props } from './types'
 
 const { entries, headingId } = Astro.props as Props
@@ -31,7 +34,8 @@ const thumbShape = (kind: string) =>
 
 <section aria-labelledby={headingId} class="flex flex-col gap-5">
   <SectionHeading headingId={headingId} {...DOSSIER_HEADING} size="lg" />
-  <article data-dossier class="border-border rounded-editorial relative grid overflow-hidden border lg:min-h-140 lg:grid-cols-[minmax(0,1fr)_270px]">
+  <div data-dossier class="flex flex-col gap-4">
+  <article class="border-border rounded-editorial relative grid min-w-0 max-md:gap-4 md:overflow-hidden md:border lg:min-h-140 lg:grid-cols-[minmax(0,1fr)_270px]">
     {entries.map((_, index) => (
       <input
         type="radio"
@@ -54,7 +58,7 @@ const thumbShape = (kind: string) =>
         </div>
       ))}
     </div>
-    <div role="radiogroup" aria-label="Catalog" class="border-border grid grid-cols-2 border-t bg-neutral-950/60 sm:grid-cols-4 lg:grid-cols-1 lg:border-t-0 lg:border-l">
+    <div role="radiogroup" aria-label="Catalog" class="border-border flex min-w-0 gap-2 overflow-x-auto [scrollbar-width:none] md:grid md:grid-cols-4 md:gap-0 md:border-t md:bg-neutral-950/60 lg:grid-cols-1 lg:border-t-0 lg:border-l">
       {entries.map((entry, index) => {
         const { label, icon: KindIcon } = DOSSIER_KINDS[entry.kind]
         const thumb = thumbOf(entry)
@@ -62,9 +66,9 @@ const thumbShape = (kind: string) =>
           <label
             for={`${headingId}-tab-${index}`}
             data-dossier-tab={index}
-            class="border-border text-on-surface-muted hover:text-on-surface grid cursor-pointer grid-cols-[40px_minmax(0,1fr)] items-center gap-3 border-t-3 border-b border-t-transparent px-3.5 py-2.5 text-left lg:grid-cols-[40px_minmax(0,1fr)_auto] lg:border-t-0 lg:border-l-3 lg:border-l-transparent lg:last:border-b-0"
+            class="border-border text-on-surface-muted hover:text-on-surface grid max-w-48 shrink-0 cursor-pointer grid-cols-[34px_minmax(0,1fr)] items-center gap-2.5 border-t-3 border-t-transparent p-1 pr-3 text-left md:max-w-none md:grid-cols-[40px_minmax(0,1fr)] md:gap-3 md:border-b md:px-3.5 md:py-2.5 lg:grid-cols-[40px_minmax(0,1fr)_auto] lg:border-t-0 lg:border-l-3 lg:border-l-transparent lg:last:border-b-0"
           >
-            <span class:list={['border-border rounded-editorial size-10 overflow-hidden border', thumbShape(entry.kind)]}>
+            <span class:list={['border-border rounded-editorial h-11 w-8.5 overflow-hidden border md:size-10', thumbShape(entry.kind)]}>
               {thumb && <Picture imageUrl={thumb} smallImageUrl={toLqipUrl(thumb)} alt="" imageStyles="size-full" fit={entry.kind === 'studio' ? 'object-contain object-center' : (['character', 'artist', 'staff'].includes(entry.kind) ? 'portrait-crop' : 'object-cover object-top')} sizes="40px" widths={[96]} />}
             </span>
             <span class="min-w-0">
@@ -81,6 +85,12 @@ const thumbShape = (kind: string) =>
       })}
     </div>
   </article>
+  {entries.map((entry, index) => (
+    <div data-dossier-plate={index} class="hidden">
+      <PlateCaption items={getDossierPlate(entry)} />
+    </div>
+  ))}
+  </div>
 </section>
 
 <script>

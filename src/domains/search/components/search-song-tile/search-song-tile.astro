@@ -5,8 +5,9 @@
  * @module domains/search/components/search-song-tile
  * @remarks
  * The grid view of the music catalog and the card of the home music shelves
- * (the list view is `SearchSongCard`). The square cover carries the title and
- * artist over a dark gradient, with a record arc behind the tile, the OP/ED chip and, on shelves, an outlined
+ * (the list view is `SearchSongCard`). From 768px the square cover carries
+ * the title and artist over a dark gradient; on phones they sit under it.
+ * With a record arc behind the tile, the OP/ED chip and, on shelves, an outlined
  * rank. The foot holds the 30 s preview button, the anime, an equalizer that
  * bounces on hover, the add-to-queue icon (queues the song at once) and the
  * ⋮ store menu. Clicking the tile plays the song and
@@ -52,36 +53,38 @@ const queueRequest = getRowQueueRequest(row)
   class="group/song relative z-0 border-border bg-surface-raised rounded-editorial hover:border-brand-400 hover:shadow-hard focus-within:border-brand-400 focus-within:shadow-hard has-[[data-theme-play][aria-pressed=true]]:border-editorial-accent has-[[data-theme-play][aria-pressed=true]]:shadow-hard flex min-w-0 flex-1 flex-col border transition hover:-translate-x-0.5 hover:-translate-y-0.5 focus-within:-translate-x-0.5 focus-within:-translate-y-0.5 motion-reduce:transform-none"
 >
   <span aria-hidden="true" class="record-arc"></span>
-  <div class="on-media bg-surface-raised relative aspect-square overflow-hidden">
+  <div class="on-media bg-surface-raised relative overflow-hidden">
+    <div class="relative aspect-square overflow-hidden">
     <span class="block size-full transition-transform duration-300 group-hover/song:scale-[1.04] motion-reduce:transform-none">
       <SongArt imageUrl={row.imageUrl} size={240} sizes={sizes} />
     </span>
-    <span aria-hidden="true" class="absolute inset-0 bg-linear-to-t from-neutral-950/95 via-neutral-950/40 via-40% to-transparent to-60%"></span>
+    <span aria-hidden="true" class="absolute inset-0 bg-linear-to-t from-neutral-950/95 via-neutral-950/40 via-40% to-transparent to-60% max-md:hidden"></span>
     {row.badge && <SongBadge badge={row.badge} class:list={['absolute top-2 left-2', 'group-has-[[data-theme-play][aria-pressed=true]]/song:hidden']} />}
     <SongNowPlaying class="bg-brand-950 border-editorial-accent rounded-editorial absolute top-2 left-2 border px-2 py-1">
       <span data-theme-time="0:00">0:00</span>
     </SongNowPlaying>
     {row.isPlayable === false && <SongNoAudio class="absolute top-2 right-2" />}
-    {rank && <span aria-hidden="true" class="font-label absolute top-1.5 right-2.5 text-3xl leading-none font-bold text-transparent [-webkit-text-stroke:1px_color-mix(in_oklab,var(--color-neutral-50)_70%,transparent)]">{String(rank).padStart(2, '0')}</span>}
-    <div class="absolute inset-x-3 bottom-2.5 grid gap-0.5">
-      <Title href={row.href} class="relative z-1 font-heading text-on-surface group-hover/song:text-brand-400 focus-visible:outline-focus line-clamp-2 text-15 leading-snug font-bold transition-colors focus-visible:outline-2">
+    {rank && <span aria-hidden="true" class="font-label text-on-surface bg-surface ring-surface shadow-[inset_0_0_0_1px_var(--color-neutral-400),inset_0_-4px_0_var(--color-brand-600)] absolute top-1.5 right-2.25 px-2 pt-1.5 pb-1.75 text-lg leading-none font-bold ring-1">{String(rank).padStart(2, '0')}</span>}
+    <span aria-hidden="true" class:list={['bg-surface/80 absolute inset-x-0 bottom-0 hidden h-1', 'group-has-[[data-theme-play][aria-pressed=true]]/song:block']}>
+      <span class="bg-brand-400 block h-full w-[var(--theme-progress,0%)]"></span>
+    </span>
+    </div>
+    <div class="min-w-0 max-md:px-2.5 max-md:pt-2.5 md:absolute md:inset-x-3 md:bottom-2.5 md:z-1 md:grid md:gap-0.5">
+      <Title href={row.href} class="relative z-1 font-heading text-on-surface group-hover/song:text-brand-400 focus-visible:outline-focus line-clamp-1 text-sm leading-snug font-bold transition-colors focus-visible:outline-2 md:line-clamp-2 md:text-15">
         {row.title}
       </Title>
       {row.subtitle && (
-        <span class="text-on-surface-muted flex items-center gap-1.5 truncate text-13 font-semibold">
-          <Icon icon={IconMicrophone} aria-hidden="true" class="text-on-surface-subtle size-3.5 shrink-0" />
+        <span class="text-on-surface-muted flex items-center gap-1.5 truncate text-sm md:text-13 md:font-semibold">
+          <Icon icon={IconMicrophone} aria-hidden="true" class="text-on-surface-subtle size-3.5 shrink-0 max-md:hidden" />
           <span class="truncate">{row.subtitle}</span>
         </span>
       )}
     </div>
-    <span aria-hidden="true" class:list={['bg-surface/80 absolute inset-x-0 bottom-0 hidden h-1', 'group-has-[[data-theme-play][aria-pressed=true]]/song:block']}>
-      <span class="bg-brand-400 block h-full w-[var(--theme-progress,0%)]"></span>
-    </span>
   </div>
-  <div class="border-border grid grid-cols-[auto_minmax(0,1fr)_auto_auto_auto] items-center gap-2.5 border-t px-3 py-2.5">
-    {row.audioUrl && musicId !== undefined ? <PreviewButton musicId={musicId} audioUrl={row.audioUrl} class="relative z-1 size-8" /> : <span class="size-8" />}
-    <p class="font-label text-on-surface-subtle truncate text-11 tracking-[0.08em] uppercase">{row.meta}</p>
-    <span aria-hidden="true" class="eq-bars eq-bars--song"></span>
+  <div class="border-border flex items-center justify-between gap-2.5 px-2.5 py-2.5 md:grid md:grid-cols-[auto_minmax(0,1fr)_auto_auto_auto] md:border-t md:px-3">
+    {row.audioUrl && musicId !== undefined ? <PreviewButton musicId={musicId} audioUrl={row.audioUrl} class="relative z-1 size-8 max-md:size-11" /> : <span class="size-8" />}
+    <p class="font-label text-on-surface-subtle truncate text-11 tracking-[0.08em] uppercase max-md:hidden">{row.meta}</p>
+    <span aria-hidden="true" class="eq-bars eq-bars--song max-md:hidden!"></span>
     {queueRequest ? <QueueAddButton request={queueRequest} class="relative z-1" /> : <span />}
     <SongStoresMenu stores={stores} title={row.title} class="relative z-1" />
   </div>

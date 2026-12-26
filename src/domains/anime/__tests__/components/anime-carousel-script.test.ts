@@ -26,14 +26,21 @@ describe('initCarousel', () => {
   })
 
   it('shows only the first slide with matching a11y state', () => {
-    const { slides, tabs, counter } = mount()
+    const { slides, tabs, upNext } = mount()
     initCarousel()
     expect(slides.map((s) => s.style.opacity)).toEqual(['1', '0', '0'])
     expect(slides[1].attrs.get('aria-hidden')).toBe('true')
     expect(slides[1].attrs.has('inert')).toBe(true)
     expect(tabs[0].attrs.get('aria-selected')).toBe('true')
     expect(tabs[1].attrs.get('aria-selected')).toBe('false')
-    expect(counter.textContent).toBe('01 / 03')
+    expect(upNext.textContent).toBe('Title 2')
+  })
+
+  it('names the slide that follows, wrapping to the first', () => {
+    const { upNext } = mount()
+    const controls = initCarousel()
+    controls?.goToSlide(2)
+    expect(upNext.textContent).toBe('Title 1')
   })
 
   it('marks the tabs before the current one as done', () => {

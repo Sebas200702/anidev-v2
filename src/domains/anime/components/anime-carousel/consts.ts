@@ -20,8 +20,8 @@ export const getTabs = () =>
 export const getSlides = () =>
   document.querySelectorAll<HTMLElement>('[data-carousel-slide]')
 
-export const getCounter = () =>
-  document.querySelector<HTMLElement>('[data-carousel-count]')
+export const getUpNext = () =>
+  document.querySelector<HTMLElement>('[data-carousel-up-next]')
 
 export const getPrevButton = () => document.getElementById(PREV_ID)
 

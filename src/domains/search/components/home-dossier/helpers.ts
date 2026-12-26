@@ -41,3 +41,17 @@ export const getDossierField = (
   entry: TrendingEntry,
   key: string
 ): string | undefined => entry.fields.find((field) => field.key === key)?.value
+
+/**
+ * Parts of the plate under the dossier: the title, then its season and studio,
+ * or the first two facts of a catalog without them.
+ */
+export const getDossierPlate = (entry: TrendingEntry): string[] => {
+  const named = ['Season', 'Studio']
+    .map((key) => getDossierField(entry, key))
+    .filter((value): value is string => Boolean(value))
+  const facts = named.length
+    ? named
+    : entry.fields.slice(0, 2).map(({ value }) => String(value))
+  return [entry.title, ...facts]
+}

@@ -4,15 +4,14 @@
  *
  * @module domains/anime/components/anime-carousel/carousel-rail
  * @remarks
- * One `tablist`, two layouts. Desktop: raised above the banner's foot (the
- * first home section overlaps that foot), short pill segments where the
- * current one stretches and fills, the `01 / 05` counter, pause (secondary)
- * and the prev/next pair. Mobile: story-style bars below the slide, closing
- * the carousel, with the counter and the pause button. The fill is a CSS animation timed by
- * `--carousel-interval`; it freezes with the timer through `data-paused`.
+ * Pause, previous, one segment per slide (the current one stretches and
+ * fills), next and a preview of the slide that follows. Desktop: raised above
+ * the banner's foot (the first home section overlaps that foot). Phones keep
+ * pause, the segments and the preview, closing the carousel. The fill is a CSS
+ * animation timed by `--carousel-interval`; it freezes with the timer through
+ * `data-paused`.
  * Presentational; {@link initCarousel} drives the state.
  */
-import { Button } from '@components/button'
 import type { CarouselItem as CarouselItemData } from '@anime/types'
 import { IconChevronLeft, IconChevronRight, IconPlayerPauseFilled, IconPlayerPlayFilled } from '@components/icon/icons'
 import { NEXT_ID, PAUSE_ID, PREV_ID } from './consts'
@@ -24,18 +23,29 @@ interface Props {
 
 const { items } = Astro.props as Props
 const pad = (value: number) => String(value).padStart(2, '0')
+const control = 'button-secondary button-icon size-10! bg-surface/60! backdrop-blur-sm'
 ---
 
 <div
   class="relative z-20 flex items-center page-gutter gap-3 pb-5 md:absolute md:inset-x-0 md:bottom-56 md:gap-5 md:pb-0"
 >
-  <div
-    class="flex min-w-0 flex-1 gap-1 md:flex-none md:gap-2"
-    role="tablist"
-    aria-label="Featured slides"
-  >
-    {
-      items.map((item, index) => (
+  <div class="contents md:flex md:items-center md:gap-2">
+    <button
+      id={PAUSE_ID}
+      type="button"
+      aria-pressed="false"
+      aria-label="Pause autoplay"
+      title="Pause autoplay"
+      class:list={['group/pause in-data-[autoplay=off]:hidden!', control]}
+    >
+      <Icon icon={IconPlayerPauseFilled} class="size-4 group-aria-pressed/pause:hidden" aria-hidden="true" />
+      <Icon icon={IconPlayerPlayFilled} class="hidden size-4 group-aria-pressed/pause:block" aria-hidden="true" />
+    </button>
+    <button id={PREV_ID} type="button" aria-label="Previous slide" class:list={[control, 'max-md:hidden!']}>
+      <Icon icon={IconChevronLeft} class="size-4.5" aria-hidden="true" />
+    </button>
+    <div class="flex min-w-0 flex-1 gap-1.5 md:flex-none md:px-1.5" role="tablist" aria-label="Featured slides">
+      {items.map((item, index) => (
         <button
           type="button"
           role="tab"
@@ -43,53 +53,20 @@ const pad = (value: number) => String(value).padStart(2, '0')
           data-index={index}
           aria-selected={index === 0 ? 'true' : 'false'}
           aria-label={`${pad(index + 1)} — ${item.title}`}
-          class="group focus-visible:outline-focus relative flex h-6 min-w-0 flex-1 cursor-pointer items-center transition-[width] duration-300 focus-visible:outline-2 md:w-8 md:flex-none md:aria-selected:w-16 motion-reduce:transition-none"
+          class="group focus-visible:outline-focus relative flex h-6 min-w-0 flex-1 cursor-pointer items-center transition-[width] duration-300 focus-visible:outline-2 md:w-8.5 md:flex-none md:aria-selected:w-16.5 motion-reduce:transition-none"
         >
-          <span class="bg-on-surface/30 group-hover:bg-on-surface/50 absolute inset-x-0 top-1/2 h-[3px] -translate-y-1/2 overflow-hidden rounded-full transition-colors md:h-1">
-            <i class="bg-brand-500 block h-full w-full origin-left scale-x-0 group-aria-selected:scale-x-100 group-aria-selected:in-data-[autoplay=on]:animate-[carousel-progress_var(--carousel-interval)_linear_both] group-data-done:scale-x-100 in-data-[paused=true]:[animation-play-state:paused]"
-            ></i>
+          <span class="bg-on-surface/30 group-hover:bg-on-surface/50 absolute inset-x-0 top-1/2 h-1 -translate-y-1/2 overflow-hidden transition-colors md:h-2">
+            <i class="bg-brand-500 block h-full w-full origin-left scale-x-0 group-aria-selected:scale-x-100 group-aria-selected:in-data-[autoplay=on]:animate-[carousel-progress_var(--carousel-interval)_linear_both] group-data-done:scale-x-100 in-data-[paused=true]:[animation-play-state:paused]" />
           </span>
         </button>
-      ))
-    }
-  </div>
-
-  <div class="flex items-center gap-2">
-    <span
-      data-carousel-count
-      class="font-heading text-on-surface text-11 tracking-[0.2em] md:mr-2"
-      aria-hidden="true">01 / {pad(items.length)}</span
-    >
-    <button
-      id={PAUSE_ID}
-      type="button"
-      aria-pressed="false"
-      aria-label="Pause autoplay"
-      title="Pause autoplay"
-      class="group/pause button-secondary bg-surface/60! in-data-[autoplay=off]:hidden! p-2! backdrop-blur-sm md:mr-2"
-    >
-      <Icon icon={IconPlayerPauseFilled}
-        class="size-4 group-aria-pressed/pause:hidden"
-        aria-hidden="true"
-      />
-      <Icon icon={IconPlayerPlayFilled}
-        class="hidden size-4 group-aria-pressed/pause:block"
-        aria-hidden="true"
-      />
+      ))}
+    </div>
+    <button id={NEXT_ID} type="button" aria-label="Next slide" class:list={[control, 'max-md:hidden!']}>
+      <Icon icon={IconChevronRight} class="size-4.5" aria-hidden="true" />
     </button>
-    <Button
-      id={PREV_ID}
-      variant="button-tertiary"
-      ariaLabel="Previous slide"
-      Icon={IconChevronLeft}
-      className="hidden! p-2! md:flex!"
-    />
-    <Button
-      id={NEXT_ID}
-      variant="button-tertiary"
-      ariaLabel="Next slide"
-      Icon={IconChevronRight}
-      className="hidden! p-2! md:flex!"
-    />
   </div>
+  <p class="font-heading text-on-surface w-32 min-w-0 shrink-0 text-13 leading-tight font-bold md:w-56" aria-hidden="true">
+    <span class="font-label text-on-surface-muted block text-11 font-normal tracking-[0.2em] uppercase">Next</span>
+    <span data-carousel-up-next class="block truncate">{items[1]?.title}</span>
+  </p>
 </div>
