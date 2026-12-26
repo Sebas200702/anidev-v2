@@ -4,7 +4,8 @@
  * @module domains/search/components/search-bar/image-search/image-search-panel-preview
  */
 import { createRef } from 'react'
-import { ImageSearchPanel, type PanelSearch } from './image-search-panel'
+import { ImageSearchPanel } from './image-search-panel'
+import type { PanelSearch } from './types'
 
 /** States the showcase can force. */
 export type PanelPreviewState = 'open' | 'dragging' | 'error'
