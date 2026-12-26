@@ -39,3 +39,19 @@ test.describe('component showcase', () => {
     ).toBeVisible()
   })
 })
+
+test.describe('design system', () => {
+  test('repaints with the accent you pick', async ({ page }) => {
+    await page.goto('/design-system')
+    const watch = page.locator('#buttons .button-primary').first()
+    const before = await watch.evaluate(
+      (node) => getComputedStyle(node).backgroundColor
+    )
+    await page.getByTitle('Green').click()
+    await expect
+      .poll(() =>
+        watch.evaluate((node) => getComputedStyle(node).backgroundColor)
+      )
+      .not.toBe(before)
+  })
+})

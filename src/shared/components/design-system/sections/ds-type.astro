@@ -1,53 +1,53 @@
 ---
 /**
- * Type specimens: Kode Mono over the Nunito Sans body.
+ * DsType — the two families, the size classes and the Japanese word style.
  *
  * @module shared/components/design-system/sections/ds-type
- * @remarks
- * Private section of {@link DesignSystem}. Kode Mono owns display, headings
- * and every label (700 shouts, 400 labels); body stays Nunito Sans. Accent
- * lines go in brand-300 — mono has no italics.
  */
-import SectionShell from '@components/design-system/section-shell.astro'
+const faces = [
+  { name: 'Aa Kode Mono', family: 'font-heading', title: 'Kode Mono', job: 'Titles, labels, buttons and numbers.' },
+  { name: 'Nunito Sans', family: 'font-body', title: 'Nunito Sans', job: 'Synopses, descriptions and settings.' },
+]
+const scale = [
+  { cls: 'title', size: '32 · 50 from 1280', sample: 'Fullmetal Alchemist: Brotherhood' },
+  { cls: 'subtitle', size: '24 · 32 from 768', sample: 'Frieren: Beyond Journey’s End' },
+  { cls: 'text-l', size: '16 · 20 from 1280', sample: 'Violet Evergarden' },
+  { cls: 'text-m', size: '14 · 16 from 1280', sample: 'Cowboy Bebop. TV, 26 episodes, Spring 1998' },
+  { cls: 'text-s', size: '12 · 14 from 1280', sample: 'Berserk. Manga, 1989' },
+  { cls: 'text-sx', size: '10 · 12 from 1280', sample: 'Attack on Titan · Episode 4' },
+  { cls: 'plate-label', size: '11, mono, tracked', sample: 'TV · Fall 2023 · 28 ep' },
+]
 ---
 
-<SectionShell
-  index="01"
-  title="Type"
-  blurb="Two families. Mono shouts and labels, Nunito Sans reads."
-/>
+<div class="grid gap-6 md:grid-cols-2">
+  {faces.map((face) => (
+    <div class={`${face.family} min-w-0`}>
+      <p aria-hidden="true" class="text-6xl leading-none font-bold">Aa</p>
+      <p class="mt-2 mb-1 text-lg font-bold">{face.title}</p>
+      <p class="[overflow-wrap:anywhere]">ABCDEFGHIJKLM abcdefghijklm 0123456789</p>
+      <p class="font-body text-on-surface-muted mt-1">{face.job}</p>
+    </div>
+  ))}
+</div>
 
-<div class="flex flex-col gap-8">
-  <div class="flex flex-col gap-2">
-    <p class="plate-label">
-      Display / Kode Mono 700
-    </p>
-    <p class="font-display text-on-surface text-4xl leading-none font-bold tracking-tight uppercase md:text-6xl">
-      Libertad de exploración
-    </p>
-    <p class="font-display text-brand-300 text-2xl leading-none font-bold tracking-tight uppercase md:text-4xl">
-      Tokyo 2042
-    </p>
-  </div>
+<ul>
+  {scale.map((row) => (
+    <li class="border-border grid gap-1 border-b py-3 md:grid-cols-[9rem_minmax(0,1fr)] md:items-baseline md:gap-4">
+      <span class="font-label text-brand-300 text-xs">
+        .{row.cls}
+        <small class="text-on-surface-subtle text-11 block">{row.size}</small>
+      </span>
+      <span class={`${row.cls} min-w-0 [overflow-wrap:anywhere]`}>{row.sample}</span>
+    </li>
+  ))}
+</ul>
 
-  <div class="flex flex-col gap-2">
-    <p class="plate-label">
-      Labels / Kode Mono 400
-    </p>
-    <p class="font-label text-on-surface text-sm tracking-[0.18em] uppercase">
-      Fig. 01 — Get tickets · May 20–22
-    </p>
-  </div>
-
-  <div class="flex flex-col gap-3">
-    <p class="plate-label">
-      Catalog scale
-    </p>
-    <p class="title text-on-surface">Title — consulta del catálogo</p>
-    <p class="subtitle text-on-surface">Subtitle — sección o grupo</p>
-    <p class="text-l text-on-surface">Text-l — información destacada</p>
-    <p class="text-m text-on-surface-muted">Text-m — cuerpo de catálogo</p>
-    <p class="text-s text-on-surface-muted">Text-s — metadatos</p>
-    <p class="text-sx text-on-surface-subtle">Text-sx — controles densos</p>
-  </div>
+<div class="flex items-center gap-6">
+  <span lang="ja" aria-hidden="true" class="font-label text-brand-300 text-18 font-bold tracking-[0.14em] [writing-mode:vertical-rl]">作品</span>
+  <p class="text-on-surface-muted text-sm">
+    <b class="text-on-surface block">Japanese word style</b>
+    Kode Mono 700, 18px, tracking 0.14em, brand-300. Vertical beside a header
+    from 1100px, small under the title below that. Decorative: always
+    aria-hidden.
+  </p>
 </div>

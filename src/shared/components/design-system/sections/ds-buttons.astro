@@ -1,48 +1,46 @@
 ---
 /**
- * Button variants: the five hard roles plus three situational extras.
+ * DsButtons — the eight classes of the catalogue in their five states.
  *
  * @module shared/components/design-system/sections/ds-buttons
- * @remarks
- * Private section of {@link DesignSystem}. Reuses the shared {@link Button}.
- * The five roles wear the hard language; terminal, rule and manifesto cover
- * one-off editorial moments.
+ * @remarks Hover and focus are forced by `styles/design-system.css`.
  */
-import Button from '@components/button/button.astro'
-import SectionShell from '@components/design-system/section-shell.astro'
+const rows = [
+  { cls: 'button-primary', role: 'The one main action of a view.', label: 'Watch' },
+  { cls: 'button-secondary', role: 'Actions next to the primary.', label: 'My list' },
+  { cls: 'button-tertiary', role: 'Solid light button over art.', label: 'Edit banner' },
+  { cls: 'button-ghost', role: 'Optional or empty-slot actions.', label: 'Add new' },
+  { cls: 'button-destructive', role: 'Deletes or resets something.', label: 'Reset all' },
+  { cls: 'button-terminal', role: 'Utility actions around code.', label: 'Copy' },
+  { cls: 'button-rule', role: 'Links in a section header.', label: 'View all' },
+  { cls: 'button-manifesto', role: 'Landing calls to action.', label: 'Start browsing' },
+]
+const states = ['Default', 'Hover', 'Focus', 'Disabled', 'Loading']
 ---
 
-<SectionShell
-  index="03"
-  title="Buttons"
-  blurb="Hard language in the five roles, plus three situational extras."
-/>
-
-<div class="flex flex-col gap-6">
-  <div class="flex flex-col gap-2">
-    <p class="plate-label">
-      System / hard
-    </p>
-    <div class="flex flex-wrap items-center gap-3">
-      <Button title="Primary" variant="button-primary" />
-      <Button title="Secondary" variant="button-secondary" />
-      <Button title="Tertiary" variant="button-tertiary" />
-      <Button title="Ghost" variant="button-ghost" />
-      <Button title="Destructive" variant="button-destructive" />
-    </div>
-  </div>
-  <div class="flex flex-col gap-2">
-    <p class="plate-label">
-      Extras / situational
-    </p>
-    <div class="flex flex-wrap items-center gap-3">
-      <Button title="Terminal" variant="button-terminal" />
-      <Button title="Rule" variant="button-rule" />
-      <Button title="Manifesto" variant="button-manifesto" />
-    </div>
-  </div>
-  <div class="flex flex-wrap items-center gap-3">
-    <Button title="Disabled" variant="button-primary" disabled />
-    <Button title="Loading" variant="button-secondary" isLoading />
-  </div>
-</div>
+<ul>
+  {rows.map((row) => (
+    <li class="border-border border-b py-3.5">
+      <p class="text-on-surface-muted text-13 mb-2.5">
+        <b class="font-label text-on-surface mr-2">.{row.cls}</b>
+        {row.role}
+      </p>
+      <div class="grid grid-cols-2 gap-x-2 gap-y-3 md:grid-cols-5">
+        {states.map((state) => (
+          <div class="flex min-w-0 flex-col items-start gap-1">
+            <small class="plate-label">{state}</small>
+            <button
+              type="button"
+              tabindex="-1"
+              disabled={state === 'Disabled'}
+              aria-busy={state === 'Loading' ? 'true' : undefined}
+              class:list={[row.cls, 'max-w-full whitespace-nowrap', state === 'Hover' && 'ds-hover', state === 'Focus' && 'outline-focus outline-2 outline-offset-2', (state === 'Loading' || state === 'Disabled') && 'opacity-50']}
+            >
+              {row.label}
+            </button>
+          </div>
+        ))}
+      </div>
+    </li>
+  ))}
+</ul>

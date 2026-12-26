@@ -37,7 +37,7 @@ owner decision is written in the PR and skipped.
 - [x] T14 (S13) anime, manga and music landings
 - [x] T15 (S14) calendar
 - [x] T16 (S13) navigation links (merge only after T14 and T15)
-- [ ] T17 (S15) showcase and design system
+- [x] T17 (S15) showcase and design system
 
 ## Log
 
@@ -148,3 +148,13 @@ owner decision is written in the PR and skipped.
   already links it). The utility strip matches the boards, so it was not
   touched. Breadcrumbs and "Browse" buttons still go to the catalog search (not
   in the spec's file list).
+- L20 (T17): `/showcase` loses its sidebar (chips by owner, finder, drawn
+  previews) and the component page and `/design-system` follow their boards.
+  Previews are drawn only for the components the board draws
+  (`showcase/previews.ts`); every other entry is a text card.
+- L21 (T17) pending, no finished board: previews of the other components; no
+  entry for `search/continue-shelf`, `settings/profile-panel`,
+  `user/onboarding-closing`, `user/onboarding-done`,
+  `user/onboarding-verify-email` (and the page composites listed in
+  `showcase/excluded.ts`). Design-system specimens use the registry fixtures,
+  so they show placeholder art instead of the board's covers.

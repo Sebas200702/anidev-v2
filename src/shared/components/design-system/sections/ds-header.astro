@@ -1,0 +1,75 @@
+---
+/**
+ * DsHeader — the section header taken apart: desktop and phone anatomy.
+ *
+ * @module shared/components/design-system/sections/ds-header
+ */
+import { MediaPlaceholder } from '@components/media-placeholder'
+import { PixelEmblem } from '@components/pixel-emblem'
+
+const legend = [
+  'Emblem, 24px (16px on phones): picks the section, no tile behind it.',
+  'Japanese word: vertical with a diamond; under the title on phones.',
+  'Stepped block: brand-600, 44 to 56px, 6/4/2px tall.',
+  'Title line: 2px block fused into a 1px border-strong line.',
+  'View all: .button-rule, underline on the line. Phones: below the cards, right aligned.',
+]
+const mark = 'bg-on-surface text-surface font-label text-11 rounded-editorial inline-grid size-4.5 flex-none place-items-center font-bold not-italic [writing-mode:horizontal-tb]'
+const title = 'font-heading font-bold tracking-[0.12em] uppercase'
+const word = 'font-label text-brand-300 font-bold tracking-[0.14em]'
+const step = 'bg-brand-600 absolute bottom-0 left-0 h-1.5 w-14'
+---
+
+<div class="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]" aria-hidden="true">
+  <div class="max-md:hidden">
+    <p class="plate-label mb-2">From 1100px</p>
+    <div class="relative pt-2 pl-16">
+      <span class="absolute top-3 left-5"><PixelEmblem name="bookmark" class="size-6" /></span>
+      <i class={`${mark} absolute top-4 left-0`}>1</i>
+      <span lang="ja" class={`${word} text-18 absolute top-13 left-6 [writing-mode:vertical-rl]`}>おすすめ ◇</span>
+      <i class={`${mark} absolute top-19 left-0`}>2</i>
+      <div class="border-border-strong relative flex items-end justify-between border-b pb-3">
+        <p class={`${title} text-22`}>Recommended</p>
+        <span class="flex items-center gap-2">
+          <i class={mark}>5</i>
+          <span class="button-rule -mb-3.5">View all</span>
+        </span>
+        <span class={step}></span>
+      </div>
+      <div class="mt-2 flex gap-24"><i class={mark}>3</i><i class={mark}>4</i></div>
+      <div class="mt-4 grid grid-cols-4 gap-4">
+        {[1, 2, 3, 4].map(() => (
+          <div class="border-border relative aspect-2/3 overflow-hidden rounded-lg border">
+            <MediaPlaceholder kind="anime-poster" />
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
+  <div class="max-w-90">
+    <p class="plate-label mb-2">Phones</p>
+    <div class="border-border-strong relative grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-2 border-b pb-3">
+      <PixelEmblem name="bookmark" class="size-4" />
+      <p class={`${title} text-18`}>Recommended</p>
+      <span lang="ja" class={`${word} col-start-2 text-xs`}>おすすめ</span>
+      <span class={step}></span>
+    </div>
+    <div class="mt-4 grid grid-cols-3 gap-2.5">
+      {[1, 2, 3].map(() => (
+        <div class="border-border relative aspect-2/3 overflow-hidden rounded-lg border">
+          <MediaPlaceholder kind="anime-poster" />
+        </div>
+      ))}
+    </div>
+    <p class="mt-2 flex justify-end"><span class="button-rule">View all</span></p>
+  </div>
+</div>
+
+<ol class="grid gap-x-6 md:grid-cols-2">
+  {legend.map((text, index) => (
+    <li class="text-on-surface-muted text-13 flex gap-2.5 py-1">
+      <span class={mark} aria-hidden="true">{index + 1}</span>
+      {text}
+    </li>
+  ))}
+</ol>
