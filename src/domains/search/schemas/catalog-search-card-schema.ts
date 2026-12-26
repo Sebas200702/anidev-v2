@@ -38,6 +38,7 @@ export const mangaSearchCardSchema = mangaCardSchema.extend({
 export const searchVoiceActorSchema = z.object({
   name: z.string(),
   language: z.string(),
+  imageUrl: z.string().optional(),
 })
 
 /** Character card plus role, best-known anime and voice actors. */

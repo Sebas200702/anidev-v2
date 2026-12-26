@@ -1,0 +1,51 @@
+---
+/**
+ * LandingCatalogs — one tile per catalog: glyph, name, size and artwork.
+ *
+ * @module domains/search/components/search-landing/landing-catalogs
+ * @remarks
+ * The artwork fades in from the right behind the text. Studio logos are
+ * shown whole; every other image fills its slice.
+ */
+import { Icon } from '@components/icon'
+import { IconArrowRight } from '@components/icon/icons'
+import Picture from '@components/picture/picture.astro'
+import { SectionHeading } from '@components/section-heading'
+import { QUICK_SEARCH_TAB_ICONS } from '@search/utils/search-tab-icons'
+import type { LandingLink } from './types'
+
+interface Props {
+  tiles: LandingLink[]
+}
+
+const { tiles } = Astro.props as Props
+const shadow = 'text-shadow-[0_1px_2px_var(--color-surface)]'
+---
+
+<section aria-labelledby="search-catalogs" class="flex flex-col gap-4">
+  <SectionHeading headingId="search-catalogs" title="Browse a catalog" kanji="カタログ" />
+  <ul class="grid grid-cols-2 gap-3 md:grid-cols-4">
+    {
+      tiles.map(({ label, href, count, type, art = [] }) => {
+        const Glyph = type ? QUICK_SEARCH_TAB_ICONS[type] : IconArrowRight
+        const isLogo = type === 'studios'
+        return (
+          <li>
+            <a href={href} class="border-border bg-surface-raised hover:border-brand-700 hover:shadow-hard focus-visible:outline-focus rounded-editorial relative isolate flex h-full min-h-29 flex-col gap-1 overflow-hidden border p-3.5 transition-[border-color,box-shadow] focus-visible:outline-2 md:min-h-35">
+              <span aria-hidden="true" class:list={['absolute inset-y-0 right-0 -z-10 flex w-[70%] mask-l-from-25%', isLogo ? 'gap-2 p-3 opacity-55' : 'opacity-45']}>
+                {art.map((src) => (
+                  <span class="relative min-w-0 flex-1">
+                    <Picture imageStyles="size-full" imageUrl={src} smallImageUrl={src} width={90} height={135} alt="" placeholder={false} fit={isLogo ? 'object-contain' : 'object-cover object-top'} />
+                  </span>
+                ))}
+              </span>
+              <Icon icon={Glyph} aria-hidden="true" class="text-editorial-ink mb-auto size-5" strokeWidth={1.75} />
+              <span class:list={['font-label text-15 font-bold tracking-[0.04em] text-neutral-50 uppercase', shadow]}>{label}</span>
+              <span class:list={['font-label text-10 tracking-[0.06em] text-neutral-200 uppercase', shadow]}>{count ?? 'Browse'}</span>
+            </a>
+          </li>
+        )
+      })
+    }
+  </ul>
+</section>

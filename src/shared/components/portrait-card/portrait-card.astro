@@ -20,7 +20,7 @@ import Picture from '@components/picture/picture.astro'
 import { MEDIA_CARD_SIZES, MEDIA_CARD_WIDTHS, toLqipUrl } from '@utils/media-variant'
 import type { PortraitCardProps } from './types'
 
-const { name, href, label, imageUrl, placeholder = 'character-portrait', badge, footerLabel, footerText } =
+const { name, href, label, imageUrl, placeholder = 'character-portrait', badge, footerLabel, footerText, cornerImageUrl } =
   Astro.props as PortraitCardProps
 const Tag = href ? 'a' : 'div'
 const hasFooter = Boolean(footerLabel || footerText)
@@ -43,16 +43,23 @@ const hasFooter = Boolean(footerLabel || footerText)
         )
       }
       <span aria-hidden="true" class="from-shade via-shade/75 absolute inset-x-0 bottom-0 h-3/4 bg-linear-to-t via-35% to-transparent"></span>
-      <span class="absolute inset-x-3 bottom-3 flex flex-col gap-1.5">
+      <span class:list={['absolute bottom-3 left-3 flex flex-col gap-1.5', cornerImageUrl && hasFooter ? 'right-16' : 'right-3']}>
         {badge && <span class="font-label bg-editorial-accent text-on-brand self-start rounded-sm px-1.5 py-0.5 text-10 font-bold tracking-[0.2em] uppercase">{badge}</span>}
         <span class="font-heading text-veil text-sm font-bold wrap-anywhere md:text-base">{name}</span>
       </span>
     </span>
     {
       hasFooter && (
-        <span class="flex flex-col gap-0.5 px-3 pt-2.5 pb-3">
-          {footerLabel && <span class="plate-label">{footerLabel}</span>}
-          {footerText && <span class="text-on-surface text-sm wrap-anywhere">{footerText}</span>}
+        <span class="flex items-start gap-3 px-3 pb-3">
+          <span class="flex min-w-0 flex-1 flex-col gap-0.5 pt-2.5">
+            {footerLabel && <span class="plate-label">{footerLabel}</span>}
+            {footerText && <span class="text-on-surface text-sm wrap-anywhere">{footerText}</span>}
+          </span>
+          {cornerImageUrl && (
+            <span class="border-editorial-accent ring-surface-raised rounded-editorial relative -mt-7 h-14 w-10 shrink-0 overflow-hidden border-2 ring-[3px]">
+              <Picture imageStyles="size-full" imageUrl={cornerImageUrl} smallImageUrl={cornerImageUrl} width={40} height={56} alt="" placeholder="staff-photo" fit="object-cover object-top" />
+            </span>
+          )}
         </span>
       )
     }

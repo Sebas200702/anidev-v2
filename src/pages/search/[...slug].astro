@@ -48,6 +48,7 @@ import {
   mergeQueryIntoSearchState,
   parseSearchPath,
 } from '@search/utils/search-url'
+import { PixelScene } from '@components/pixel-scene'
 import { ServiceUnavailable } from '@shared/components/service-unavailable'
 import { InfraError } from '@shared/errors/app-error'
 import Base from '@layouts/base-layout.astro'
@@ -111,8 +112,12 @@ const topView = featured && buildTopResultView(featured, state?.type === 'all' ?
       <ServiceUnavailable title="We could not search right now" message="Something went wrong on our side. Please retry in a moment." retryHref={canonicalPath} />
     ) : (
       <div class="page-gutter flex w-full flex-col gap-6 pt-10 pb-14">
-        <SearchHeader eyebrow={eyebrow} heading={landing ? 'Find anything in AniDev' : meta.heading} summary={summary} isCentered={!state} />
-        <div class:list={[!state && 'mx-auto w-full max-w-170']}><SearchBar formId="search-form" type={state?.type ?? 'all'} q={state?.q} img={state?.img} /></div>
+        <SearchHeader eyebrow={eyebrow} heading={landing ? 'Find anything in AniDev' : meta.heading} summary={state ? summary : undefined} isCentered={!state} />
+        <div class:list={[!state && 'mx-auto flex w-full max-w-170 flex-col gap-3']}>
+          {!state && <PixelScene name="search" class="mx-auto -mt-3 -mb-4 w-full max-w-160" />}
+          <SearchBar formId="search-form" type={state?.type ?? 'all'} q={state?.q} img={state?.img} />
+          {!state && summary && <p class="font-label text-center text-xs tracking-[0.1em] text-neutral-300 uppercase">{summary}</p>}
+        </div>
         {state && <SearchTabs state={state} counts={tabCounts} disabled={isImage ? imageDisabledTabs() : undefined} />}
         {landing && <SearchLanding view={landing} />}
         {state && (

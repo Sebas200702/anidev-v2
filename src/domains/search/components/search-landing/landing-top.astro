@@ -1,0 +1,32 @@
+---
+/**
+ * LandingTop — the best scored anime: a scroller on phones, six columns
+ * from `md`.
+ *
+ * @module domains/search/components/search-landing/landing-top
+ */
+import { AnimeCard } from '@anime/components/anime-card'
+import type { AnimeCard as AnimeCardData } from '@anime/types'
+import { SectionHeading } from '@components/section-heading'
+import { SectionViewAll } from '@components/section-view-all'
+
+interface Props {
+  anime: AnimeCardData[]
+}
+
+const { anime } = Astro.props as Props
+const all = { href: '/search/anime', label: 'View all' }
+const title = 'Top rated anime'
+---
+
+<section aria-labelledby="search-top" class="flex min-w-0 flex-col gap-4">
+  <SectionHeading headingId="search-top" title={title} kanji="高評価" viewAllHref={all.href} viewAllLabel={all.label} />
+  <ul aria-label={title} class="flex gap-4 overflow-x-auto p-1 md:grid md:grid-cols-6 md:overflow-visible">
+    {anime.map((card) => (
+      <li class="flex min-w-0 shrink-0 basis-39">
+        <AnimeCard anime={card} />
+      </li>
+    ))}
+  </ul>
+  <SectionViewAll title={title} {...all} placement="below" />
+</section>

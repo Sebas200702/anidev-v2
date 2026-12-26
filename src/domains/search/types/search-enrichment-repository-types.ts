@@ -25,7 +25,11 @@ export type MangaEnrichmentRow = {
 }
 
 /** A dub credit of a character (top staff per language). */
-export type VoiceActorRow = { name: string; language: string }
+export type VoiceActorRow = {
+  name: string
+  language: string
+  staffId?: number
+}
 
 /** Search-only character aggregates, keyed by `malId`. */
 export type CharacterEnrichmentRow = {

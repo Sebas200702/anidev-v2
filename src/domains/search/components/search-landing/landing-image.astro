@@ -1,0 +1,35 @@
+---
+/**
+ * LandingImage — search by image, in place: drop zone, image link and a
+ * sample frame.
+ *
+ * @module domains/search/components/search-landing/landing-image
+ */
+import Picture from '@components/picture/picture.astro'
+import { SectionHeading } from '@components/section-heading'
+import { ImageSearchInline } from '@search/components/search-bar/image-search'
+import { buildMediaUrl } from '@media/mappers/media-url'
+
+interface Props {
+  /** Anime whose banner is the sample frame. */
+  sampleId?: number
+}
+
+const { sampleId } = Astro.props as Props
+const still = sampleId ? buildMediaUrl({ entity: 'anime', entity_id: sampleId, type: 'banner' }) : undefined
+---
+
+<section aria-labelledby="search-image" class="flex flex-col gap-4">
+  <SectionHeading headingId="search-image" title="Search by image" kanji="画像検索" />
+  <div class="border-border bg-surface-raised rounded-editorial grid gap-3 border p-3 md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] md:grid-rows-[auto_1fr] md:gap-4 md:p-4">
+    <p class="text-sm text-neutral-200">Upload an anime screenshot or a character image to find the anime it comes from.</p>
+    <div class="md:col-start-1 md:row-start-2">
+      <ImageSearchInline client:visible />
+    </div>
+    {still && (
+      <span class="rounded-editorial relative aspect-video w-full overflow-hidden md:col-start-2 md:row-span-2 md:row-start-1 md:aspect-auto md:h-full md:max-h-75 md:min-h-0">
+        <Picture imageStyles="size-full" imageUrl={still} smallImageUrl={still} width={640} height={360} alt="" />
+      </span>
+    )}
+  </div>
+</section>

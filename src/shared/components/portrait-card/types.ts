@@ -19,4 +19,6 @@ export interface PortraitCardProps {
   footerLabel?: string
   /** Footer line (voice actor, or one fact). */
   footerText?: string | null
+  /** Portrait pinned over the footer (the voice actor). */
+  cornerImageUrl?: string | null
 }
