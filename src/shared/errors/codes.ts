@@ -14,11 +14,18 @@
 import { CORE_ERROR_CODES } from './codes-core'
 import { FEATURE_ERROR_CODES } from './codes-features'
 
-/** Stable string identifiers for application errors. */
-export const ErrorCodes = {
-  ...CORE_ERROR_CODES,
-  ...FEATURE_ERROR_CODES,
-} as const
+/**
+ * Stable string identifiers for application errors.
+ *
+ * @remarks
+ * A pure call, not a spread: the bundler keeps a module-level spread, which
+ * shipped both tables to every page even with no client code reading them.
+ */
+export const ErrorCodes = /* @__PURE__ */ Object.assign(
+  {},
+  CORE_ERROR_CODES,
+  FEATURE_ERROR_CODES
+)
 
 /**
  * Union of all string literal values in {@link ErrorCodes}.

@@ -2,8 +2,12 @@
  * Search card enrichment, preview and All-tab constants.
  *
  * @module domains/search/constants/cards
+ * @remarks
+ * Client scripts import this barrel, so nothing here may keep a server table
+ * alive: a value read at module level (`ErrorCodes.X`, `CACHE_VERSIONS.x`)
+ * ships the whole table even when the constant is unused.
  */
-import { type ErrorCode, ErrorCodes } from '@shared/errors/codes'
+import type { ErrorCode } from '@shared/errors/codes'
 import type { CATALOG_SEARCH_API_TYPES } from './catalog'
 import { CACHE_VERSIONS } from '@lib/cache/versions'
 
@@ -28,7 +32,8 @@ export const SEARCH_STAFF_KINDS = ['voice-actor', 'staff'] as const
  * Bump it whenever the result order or shape changes (`v2`: ranked by match
  * closeness; `v3`: cards carry `imageUrl`).
  */
-export const SEARCH_PRODUCERS_CACHE_SCOPE = `search:v${CACHE_VERSIONS.searchProducers}`
+export const SEARCH_PRODUCERS_CACHE_SCOPE = /* @__PURE__ */ (() =>
+  `search:v${CACHE_VERSIONS.searchProducers}`)()
 
 /** Items of a quick-search preview strip (appearances, top songs, works…). */
 export const SEARCH_PREVIEW_LIST_LIMIT = 3
@@ -86,14 +91,14 @@ export const SEARCH_CARD_ISO_DATE_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/
 export const SEARCH_PREVIEW_NOT_FOUND_CODES: Readonly<
   Record<(typeof CATALOG_SEARCH_API_TYPES)[number], ErrorCode>
 > = {
-  anime: ErrorCodes.ANIME_NOT_FOUND,
-  manga: ErrorCodes.MANGA_NOT_FOUND,
-  music: ErrorCodes.MUSIC_NOT_FOUND,
-  characters: ErrorCodes.CHARACTER_NOT_FOUND,
-  artists: ErrorCodes.MUSIC_NOT_FOUND,
-  staff: ErrorCodes.PERSON_NOT_FOUND,
-  studios: ErrorCodes.PRODUCER_NOT_FOUND,
-  magazines: ErrorCodes.PRODUCER_NOT_FOUND,
+  anime: 'ANIME_NOT_FOUND',
+  manga: 'MANGA_NOT_FOUND',
+  music: 'MUSIC_NOT_FOUND',
+  characters: 'CHARACTER_NOT_FOUND',
+  artists: 'MUSIC_NOT_FOUND',
+  staff: 'PERSON_NOT_FOUND',
+  studios: 'PRODUCER_NOT_FOUND',
+  magazines: 'PRODUCER_NOT_FOUND',
 }
 
 /**
