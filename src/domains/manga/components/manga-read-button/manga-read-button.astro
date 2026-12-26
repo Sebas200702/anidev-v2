@@ -21,6 +21,7 @@ import { IconBook2, IconLoader2 } from '@components/icon/icons'
 import type { MangaChaptersState } from '@manga/services/manga-chapters'
 import { resolveReadState } from '@manga/utils/manga-read-state'
 import { Icon } from '@components/icon'
+import ContinueBar from '@components/continue-bar/continue-bar.astro'
 
 interface Props {
   malId: number
@@ -87,7 +88,7 @@ const label = read.kind === 'ready' ? read.label : 'Start reading'
           data-chapter-number={
             read.kind === 'ready' ? read.chapterNumber : undefined
           }
-          class="button-primary justify-center max-md:min-h-12"
+          class="button-primary relative justify-center max-md:min-h-12 md:min-w-64"
         >
           <Icon icon={IconBook2}
             class="size-5"
@@ -102,6 +103,7 @@ const label = read.kind === 'ready' ? read.label : 'Start reading'
             data-manga-read-spinner
           />
           <span data-manga-read-label class="text-sm font-medium">{label}</span>
+          <ContinueBar />
         </a>
         <div data-manga-read-error role="alert" hidden class="flex items-center gap-2 text-13">
           <span data-manga-read-error-message class="text-error">Could not load the chapters.</span>

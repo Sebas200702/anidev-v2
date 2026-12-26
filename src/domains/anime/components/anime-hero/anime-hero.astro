@@ -20,9 +20,11 @@
  * </AnimeHero>
  * ```
  */
+import AnimeHeroScore from './anime-hero-score.astro'
+import ContinueBar from '@components/continue-bar/continue-bar.astro'
 import Picture from '@components/picture/picture.astro'
 import { mediaWidthsUpTo, toLqipUrl, toMediaSrcSet } from '@utils/media-variant'
-import { IconPlayerPlay, IconStarFilled } from '@components/icon/icons'
+import { IconPlayerPlay } from '@components/icon/icons'
 import type { AnimeDetails, AnimeFullDetails } from '@anime/types'
 import {
   buildHeroMeta,
@@ -110,33 +112,26 @@ const score = formatScore(full.score)
       >
         <a
           href={buildWatchHref(details)}
-          class="button-primary col-span-full justify-center"
+          data-hero-continue
+          data-mal-id={details.malId}
+          class="button-primary relative col-span-full justify-center md:min-w-64"
         >
           <Icon icon={IconPlayerPlay} class="size-5" strokeWidth={2} aria-hidden="true" />
-          <span class="text-sm font-medium">Watch Now</span>
+          <span data-hero-continue-label class="text-sm font-medium">Watch Now</span>
+          <ContinueBar />
         </a>
         <slot name="shortcut" />
         <slot name="actions" />
       </div>
     </div>
-    {
-      score && (
-        <div class="border-border-strong bg-surface-raised shadow-hard-sm rounded-editorial flex shrink-0 flex-col items-end gap-1 border-2 px-4 py-2.5 max-md:absolute max-md:top-54 max-md:right-4 max-md:-translate-y-full md:self-end md:px-5 md:py-3">
-          <p class="plate-label">Score</p>
-          <p class="font-heading text-on-surface flex items-center gap-2 text-3xl leading-none md:text-4xl font-bold">
-            <Icon icon={IconStarFilled}
-              aria-hidden="true"
-              class="text-warning size-7 shrink-0"
-            />
-            {score}
-          </p>
-          {full.rank != null && full.rank > 0 && (
-            <p class="font-label text-editorial-ink text-xs font-bold tracking-[0.2em]">
-              RANK #{full.rank}
-            </p>
-          )}
-        </div>
-      )
-    }
+    {score && <AnimeHeroScore score={score} rank={full.rank} />}
   </div>
 </header>
+
+<script>
+  import { hydrateHeroContinue } from './continue'
+
+  document.addEventListener('astro:page-load', () => {
+    void hydrateHeroContinue().catch(() => {})
+  })
+</script>

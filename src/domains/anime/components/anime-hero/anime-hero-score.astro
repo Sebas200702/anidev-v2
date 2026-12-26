@@ -1,0 +1,33 @@
+---
+/**
+ * AnimeHeroScore — the score box of the anime hero, with the MAL rank.
+ *
+ * @module domains/anime/components/anime-hero/anime-hero-score
+ */
+import { IconStarFilled } from '@components/icon/icons'
+import { Icon } from '@components/icon'
+
+interface Props {
+  /** Formatted score. */
+  score: string
+  rank?: number | null
+}
+
+const { score, rank } = Astro.props as Props
+---
+
+<div class="border-border-strong bg-surface-raised shadow-hard-sm rounded-editorial flex shrink-0 flex-col items-end gap-1 border-2 px-4 py-2.5 max-md:absolute max-md:top-54 max-md:right-4 max-md:-translate-y-full md:self-end md:px-5 md:py-3">
+    <p class="plate-label">Score</p>
+    <p class="font-heading text-on-surface flex items-center gap-2 text-3xl leading-none md:text-4xl font-bold">
+      <Icon icon={IconStarFilled}
+        aria-hidden="true"
+        class="text-warning size-7 shrink-0"
+      />
+      {score}
+    </p>
+    {rank != null && rank > 0 && (
+      <p class="font-label text-editorial-ink text-xs font-bold tracking-[0.2em]">
+        RANK #{rank}
+      </p>
+    )}
+  </div>

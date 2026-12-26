@@ -10,11 +10,17 @@
  */
 import { syncReadButton } from './controller'
 import { handleReadClick, handleReadKey } from './launch'
+import { resumeReadButton } from './resume'
+
+const sync = (): void => {
+  syncReadButton()
+  void resumeReadButton().catch(() => {})
+}
 
 // Capture phase: Astro's router handles link clicks in the bubble phase and
 // would navigate to the href before an `unknown` click could preventDefault.
 document.addEventListener('click', handleReadClick, true)
 document.addEventListener('keydown', handleReadKey)
-document.addEventListener('astro:page-load', syncReadButton)
-window.addEventListener('pageshow', syncReadButton)
-syncReadButton()
+document.addEventListener('astro:page-load', sync)
+window.addEventListener('pageshow', sync)
+sync()
