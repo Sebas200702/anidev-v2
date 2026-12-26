@@ -1,0 +1,115 @@
+---
+/**
+ * Release calendar (`/calendar`): a week of episodes and chapters, or a
+ * season of premieres (`?view=season`).
+ *
+ * @module pages/calendar/index
+ * @remarks Japan data is rendered here; "today", "Now", the countdown and the
+ * local hours are computed in the browser. Edge cached for a short window
+ * (see `@middleware/html-cache`).
+ */
+import { CalendarHero, CalendarViews } from '@anime/components/calendar-hero'
+import { CalendarSeason } from '@anime/components/calendar-season'
+import { buildWeekView, CalendarWeek } from '@anime/components/calendar-week'
+import { calendarService } from '@anime/services/calendar'
+import type { CalendarEpisode } from '@anime/types'
+import { nextOnAir } from '@anime/utils/calendar-agenda'
+import { addDays } from '@anime/utils/calendar-time'
+import {
+  parseSeasonPage,
+  parseWeekParams,
+  seasonHref,
+} from '@anime/utils/calendar-url'
+import { config } from '@config/index'
+import Base from '@layouts/base-layout.astro'
+import { mangaCalendarService } from '@manga/services/manga-calendar'
+import type { CalendarChapter } from '@manga/types'
+import { getLandingMetadata } from '@seo/utils/landing-metadata'
+import { ServiceUnavailable } from '@shared/components/service-unavailable'
+import { InfraError } from '@shared/errors/app-error'
+import { buildCatalogHref } from '@utils/entity-route'
+
+const now = Date.now()
+const view = Astro.url.searchParams.get('view') === 'season' ? 'season' : 'week'
+const week = parseWeekParams(Astro.url.searchParams, now)
+const season = parseSeasonPage(Astro.url.searchParams, now)
+
+const loadWeek = async () => {
+  const [episodes, chapters] = await Promise.all([
+    calendarService.getWeek(week.monday),
+    mangaCalendarService.getChapters(week.monday, addDays(week.monday, 6)),
+  ])
+  return { episodes, chapters }
+}
+const loadSeason = async () => {
+  const [items, counts] = await Promise.all([
+    calendarService.getSeason(season.season, season.year),
+    calendarService.getSeasonCounts(season.year),
+  ])
+  return { items, counts }
+}
+
+let data: { episodes: CalendarEpisode[]; chapters: CalendarChapter[] } | undefined
+let seasonData: Awaited<ReturnType<typeof loadSeason>> | undefined
+try {
+  if (view === 'season') seasonData = await loadSeason()
+  else data = await loadWeek()
+} catch (error) {
+  if (!(error instanceof InfraError)) throw error
+  Astro.response.status = 503
+}
+
+const agenda = data ? buildWeekView(data.episodes, data.chapters, week.monday, week.day) : null
+const upcoming = agenda ? nextOnAir(agenda.anime, now) : undefined
+const next =
+  upcoming && upcoming.at !== null
+    ? {
+        title: upcoming.title,
+        href: buildCatalogHref('anime', upcoming.malId, upcoming.title),
+        posterUrl: upcoming.posterUrl,
+        artUrl: upcoming.artUrl,
+        at: upcoming.at,
+      }
+    : null
+const metadata = getLandingMetadata('/calendar', config.baseUrl)
+// Each season is its own page; filters and pages are not.
+const canonical =
+  view === 'season'
+    ? new URL(
+        seasonHref(season, {
+          format: null,
+          genre: null,
+          weekday: null,
+          sort: 'popularity',
+        }),
+        config.baseUrl
+      ).href
+    : metadata.url
+const title =
+  view === 'season'
+    ? `${season.season[0].toUpperCase()}${season.season.slice(1)} ${season.year} anime season - AniDev`
+    : metadata.title
+---
+
+<Base {...metadata} title={title} url={canonical} imageUrl={config.baseImage}>
+  {
+    data || seasonData ? (
+      <div class="page-gutter flex flex-col gap-8 py-8 lg:gap-2">
+        <CalendarHero today={week.today} now={now} view={view} next={next} />
+        <div class:list={[view === 'season' && 'lg:mt-5']}>
+          <CalendarViews view={view} />
+        </div>
+        <div class="lg:mt-3">
+          {data && <CalendarWeek {...data} {...week} />}
+          {seasonData && <CalendarSeason state={season} {...seasonData} />}
+        </div>
+      </div>
+    ) : (
+      <ServiceUnavailable
+        title="We could not load the calendar right now"
+        message="Something went wrong on our side. Please retry in a moment."
+        retryHref={Astro.url.pathname}
+      />
+    )
+  }
+</Base>

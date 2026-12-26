@@ -9,12 +9,16 @@ import {
   animeDetailsFixture,
   animeFeatureFixture,
   animeLandingFixture,
+  calendarCountsFixture,
+  calendarSeasonFixture,
+  calendarWeekFixture,
   animeFullFixture,
   animeStaffFixture,
   animeTimelineFixture,
 } from '@anime/fixtures'
 import { musicLandingFixture } from '@music/fixtures/music-landing'
 import { mangaLandingFixture } from '@manga/fixtures/manga-landing'
+import { mangaCalendarFixture } from '@manga/fixtures/manga-calendar'
 import type { AuthArtworkSlide } from '@auth/mappers/auth-artwork'
 import {
   mangaCardFixture,
@@ -56,6 +60,12 @@ export const GUARDED_PAYLOADS: Partial<Record<CacheVersionName, unknown>> = {
   animeFeature: animeFeatureFixture,
   musicLanding: musicLandingFixture,
   mangaLanding: mangaLandingFixture,
+  animeCalendar: {
+    week: calendarWeekFixture,
+    season: calendarSeasonFixture,
+    counts: calendarCountsFixture,
+  },
+  mangaCalendar: mangaCalendarFixture,
   animeLanding: {
     landing: animeLandingFixture,
     feature: {

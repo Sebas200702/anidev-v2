@@ -1,0 +1,94 @@
+/**
+ * The selected day's list: hours, order, past entries, "Now" and the next
+ * one.
+ *
+ * @module domains/anime/components/calendar-week/client/agenda
+ */
+import {
+  compareEntries,
+  entryDate,
+  type AgendaDay,
+} from '@anime/utils/calendar-agenda'
+import {
+  dayTitle,
+  formatClock,
+  weekdayName,
+  zonedParts,
+} from '@anime/utils/calendar-time'
+import { setText, type PageEntry } from './read'
+
+export interface AgendaState {
+  day: string
+  today: string
+  now: number
+  zone: string
+}
+
+const paintEntry = (
+  entry: PageEntry,
+  { day, today, now, zone }: AgendaState
+) => {
+  const { element, at } = entry
+  element.hidden = entryDate(entry, zone) !== day
+  if (entry.kind === 'manga') return
+  if (at !== null) {
+    const { minutes } = zonedParts(at, zone)
+    setText(element, '[data-local-time]', formatClock(minutes))
+  }
+  const past = at === null ? day < today : at < now
+  element.classList.toggle('cal-past', past)
+}
+
+export const paintAgenda = (
+  root: HTMLElement,
+  entries: PageEntry[],
+  summary: AgendaDay,
+  state: AgendaState
+): void => {
+  const { day, today, now, zone } = state
+  const lists = {
+    manga: root.querySelector('[data-chapters]'),
+    anime: root.querySelector('[data-episodes]'),
+  }
+  const sorted = [...entries].sort(compareEntries)
+  for (const entry of sorted) {
+    paintEntry(entry, state)
+    lists[entry.kind]?.append(entry.element)
+  }
+  const shown = sorted.filter((entry) => !entry.element.hidden)
+  const chapters = shown.filter((entry) => entry.kind === 'manga')
+  const title = day === today ? 'Today' : weekdayName(day).slice(0, 3)
+  chapters.forEach(({ element }, index) => {
+    const label = element.querySelector('[data-manga-label]')
+    label?.classList.toggle('invisible', index > 0)
+    label?.classList.toggle('max-md:hidden', index > 0)
+    setText(element, '[data-manga-title]', title)
+  })
+
+  const episodes = shown.filter((entry) => entry.kind === 'anime')
+  const next = episodes.find(({ at }) => at !== null && at >= now)
+  for (const entry of entries) {
+    entry.element
+      .querySelector('[data-card]')
+      ?.classList.toggle('cal-next', entry === next && day === today)
+  }
+  const line = root.querySelector<HTMLElement>('[data-now-line]')
+  const jump = root.querySelector<HTMLElement>('[data-jump-now]')
+  const split = day === today && episodes.length > 0
+  if (jump) jump.hidden = !split
+  if (line) {
+    line.hidden = !split
+    const before = next?.element ?? null
+    lists.anime?.insertBefore(line, before)
+    setText(line, '[data-now-time]', formatClock(zonedParts(now, zone).minutes))
+  }
+
+  setText(root, '[data-day-title]', dayTitle(day))
+  setText(
+    root,
+    '[data-day-count]',
+    `${summary.episodes} episodes · ${summary.chapters} chapters`
+  )
+  const empty = root.querySelector<HTMLElement>('[data-day-empty]')
+  if (empty) empty.hidden = summary.episodes + summary.chapters > 0
+}

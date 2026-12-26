@@ -1,0 +1,58 @@
+---
+/**
+ * EpisodeEntry — one slot: the viewer's hour, Japan's, and the card.
+ *
+ * @module domains/anime/components/calendar-week/episode-entry
+ * @remarks A title without an hour reads "TBA"; none is invented.
+ */
+import { CalendarCard } from '@anime/components/calendar-card'
+import { formatClock, jstLabel } from '@anime/utils/calendar-time'
+import { buildCatalogHref } from '@utils/entity-route'
+import type { toEpisodeEntry } from './helpers'
+
+interface Props {
+  entry: ReturnType<typeof toEpisodeEntry> & { isShown: boolean }
+}
+
+const { entry } = Astro.props as Props
+const { episode, episodes } = entry
+const total = episode !== null && episodes !== null && episodes >= episode ? episodes : null
+---
+
+<li
+  data-entry
+  data-kind="anime"
+  data-date={entry.date}
+  data-at={entry.at ?? ''}
+  data-cover={entry.cover}
+  data-art={entry.artUrl}
+  data-title={entry.title}
+  hidden={!entry.isShown}
+  class="flex min-w-0 flex-col gap-1.5 md:flex-row md:gap-4"
+>
+  <span class="cal-rail flex items-baseline gap-3 md:w-24 md:flex-none md:flex-col md:items-start md:gap-1.5 md:pt-1">
+    <time data-local-time class="font-heading text-on-surface text-2xl leading-none font-bold md:text-3xl">{entry.minutes === null ? 'TBA' : formatClock(entry.minutes)}</time>
+    <small class="font-label text-11 text-on-surface-muted tracking-[0.08em] whitespace-nowrap">{jstLabel(entry.date, entry.minutes)}</small>
+  </span>
+  <div class="flex min-w-0 flex-1 flex-col *:flex-1" data-card>
+    <CalendarCard
+      href={buildCatalogHref('anime', entry.malId, entry.title)}
+      title={entry.title}
+      posterUrl={entry.posterUrl}
+      artUrl={entry.artUrl}
+      score={entry.score}
+      genres={entry.genres}
+      kind="anime"
+    >
+      {entry.studio && <span class="text-on-surface-muted text-13">{entry.studio}</span>}
+      {
+        episode !== null && (
+          <span slot="foot" class="mt-auto flex flex-col gap-1">
+            {total && <i aria-hidden="true" class="cal-progress" style={`--at:${(episode / total) * 100}%`} />}
+            <span class="text-on-surface-muted text-11">Episode {episode}{total && ` of ${total}`}</span>
+          </span>
+        )
+      }
+    </CalendarCard>
+  </div>
+</li>

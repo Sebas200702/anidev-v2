@@ -1,0 +1,28 @@
+---
+/**
+ * PremiereDate — the large premiere date of a card; "TBA" when undated.
+ *
+ * @module domains/anime/components/calendar-season/premiere-date
+ */
+import { premiereDate } from './helpers'
+
+interface Props {
+  airedFrom: string | null
+}
+
+const { airedFrom } = Astro.props as Props
+const date = premiereDate(airedFrom)
+---
+
+{
+  date ? (
+    <span class="text-brand-300 flex items-end gap-2">
+      <b class="font-heading text-44 leading-[0.9] font-bold">{date.day}</b>
+      <span class="font-label text-xs leading-tight font-bold tracking-[0.16em] uppercase">
+        {date.month}<br />{date.year}
+      </span>
+    </span>
+  ) : (
+    <span class="font-heading text-on-surface-muted text-3xl leading-none font-bold">TBA</span>
+  )
+}

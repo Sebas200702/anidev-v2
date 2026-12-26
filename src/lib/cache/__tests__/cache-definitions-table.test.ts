@@ -141,6 +141,34 @@ const ROWS: Row[] = (
       86400,
     ],
     [
+      'calendarWeekCache',
+      '@anime/cache/calendar/cache',
+      ['2026-12-21'],
+      'anime:calendar:week:v1:2026-12-21',
+      3600,
+    ],
+    [
+      'calendarSeasonCache',
+      '@anime/cache/calendar/cache',
+      ['fall-2026'],
+      'anime:calendar:season:v1:fall-2026',
+      3600,
+    ],
+    [
+      'calendarCountsCache',
+      '@anime/cache/calendar/cache',
+      ['2026'],
+      'anime:calendar:counts:v1:2026',
+      3600,
+    ],
+    [
+      'mangaCalendarCache',
+      '@manga/cache/manga-calendar/cache',
+      ['week'],
+      'manga:calendar:v1:week',
+      3600,
+    ],
+    [
       'mangaLandingCache',
       '@manga/cache/manga-landing/cache',
       ['all'],
@@ -446,7 +474,7 @@ beforeEach(() => {
 
 describe('defineCache definitions', () => {
   it('covers every definition', () => {
-    expect(ROWS).toHaveLength(54)
+    expect(ROWS).toHaveLength(58)
   })
 
   it.each(ROWS)('$name keeps key, stale key and TTLs', async (row) => {

@@ -11,9 +11,10 @@ describe('getLandingMetadata', () => {
       'https://anidev.app/anime',
       'https://anidev.app/manga',
       'https://anidev.app/music',
+      'https://anidev.app/calendar',
     ])
-    expect(new Set(all.map((meta) => meta.title)).size).toBe(3)
-    expect(new Set(all.map((meta) => meta.description)).size).toBe(3)
+    expect(new Set(all.map((meta) => meta.title)).size).toBe(4)
+    expect(new Set(all.map((meta) => meta.description)).size).toBe(4)
     for (const meta of all) expect(meta.title).toMatch(/AniDev$/)
   })
 

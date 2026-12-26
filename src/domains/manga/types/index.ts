@@ -50,3 +50,4 @@ export type {
   RankedManga,
   ReadableManga,
 } from './manga-landing.d-types'
+export type * from './manga-calendar.d-types'

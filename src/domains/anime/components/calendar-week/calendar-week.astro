@@ -1,0 +1,60 @@
+---
+/**
+ * CalendarWeek — everything that comes out on the selected day of a week.
+ *
+ * @module domains/anime/components/calendar-week
+ * @remarks The server writes Japan time; `client` moves every entry to the
+ * viewer's zone, switches day and kind, and keeps "Now" and the countdown.
+ */
+import { CalendarZone } from '@anime/components/calendar-zone'
+import { dayTitle } from '@anime/utils/calendar-time'
+import ChapterEntry from './chapter-entry.astro'
+import DayTabs from './day-tabs.astro'
+import EpisodeEntry from './episode-entry.astro'
+import { buildWeekView } from './helpers'
+import type { CalendarWeekProps as Props } from './types'
+import WeekBar from './week-bar.astro'
+
+const { episodes, chapters, monday, day, today, kind, isPinned } = Astro.props as Props
+const view = buildWeekView(episodes, chapters, monday, day)
+const firstChapter = view.manga.findIndex((entry) => entry.isShown)
+const { selected } = view
+---
+
+<div
+  data-calendar-week
+  data-monday={monday}
+  data-day={day}
+  data-kind={kind}
+  data-pinned={isPinned ? '' : undefined}
+  class="group/week flex flex-col gap-5"
+>
+  <WeekBar monday={monday} day={day} kind={kind} episodes={selected.episodes} chapters={selected.chapters} />
+  <CalendarZone />
+  <DayTabs days={view.days} monday={monday} day={day} today={today} />
+  <div class="mt-1 flex flex-col gap-5">
+    <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+      <h2 data-day-title class="font-heading text-on-surface text-22 leading-tight font-bold uppercase">{dayTitle(day)}</h2>
+      <span data-day-count class="plate-label">{selected.episodes} episodes · {selected.chapters} chapters</span>
+      <button type="button" data-jump-now hidden class="button-rule ml-auto min-h-11">Jump to now</button>
+    </div>
+    <ul data-chapters aria-label="Manga chapters" class="grid gap-2.5 group-data-[kind=anime]/week:hidden lg:grid-cols-2 lg:gap-x-8 lg:gap-y-4">
+      {view.manga.map((entry, index) => <ChapterEntry entry={entry} isFirst={index === firstChapter} />)}
+    </ul>
+    <ol data-episodes aria-label="Anime episodes" class="grid gap-2.5 group-data-[kind=manga]/week:hidden lg:grid-cols-2 lg:gap-x-8 lg:gap-y-4">
+      {view.anime.map((entry) => <EpisodeEntry entry={entry} />)}
+      <li data-now-line hidden class="font-label text-brand-300 after:bg-brand-300 col-span-full flex items-center gap-3 text-xs font-bold tracking-[0.14em] uppercase after:h-0.75 after:flex-1">
+        Now <span data-now-time></span>
+      </li>
+    </ol>
+    <p data-day-empty hidden={selected.episodes + selected.chapters > 0} class="text-on-surface-muted text-sm">
+      Nothing is scheduled for this day.
+    </p>
+  </div>
+</div>
+
+<script>
+  import { initCalendarWeek } from './client'
+
+  initCalendarWeek()
+</script>

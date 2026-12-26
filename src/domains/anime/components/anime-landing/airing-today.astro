@@ -10,6 +10,7 @@
 import Picture from '@components/picture/picture.astro'
 import { PixelScene } from '@components/pixel-scene'
 import { SectionHeading } from '@components/section-heading'
+import { SectionViewAll } from '@components/section-view-all'
 import { buildCatalogHref } from '@utils/entity-route'
 import { toLqipUrl } from '@utils/media-variant'
 import type { AiringTodayProps as Props } from './types'
@@ -18,7 +19,7 @@ const { days } = Astro.props as Props
 ---
 
 <section aria-labelledby="airing-today" class="flex min-w-0 flex-col gap-4">
-  <SectionHeading headingId="airing-today" title="Airing today" kanji="放送" />
+  <SectionHeading headingId="airing-today" title="Airing today" kanji="放送" viewAllHref="/calendar" viewAllLabel="Full calendar" />
   <div class="grid items-center gap-4 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-10">
     <div class="min-w-0">
       {
@@ -54,6 +55,7 @@ const { days } = Astro.props as Props
     </div>
     <PixelScene name="anime-landing" class="w-62 justify-self-center max-lg:order-first sm:w-93" />
   </div>
+  <SectionViewAll title="Airing today" href="/calendar" label="Full calendar" placement="below" />
 </section>
 
 <script>

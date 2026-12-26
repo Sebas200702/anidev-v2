@@ -1,0 +1,36 @@
+---
+/**
+ * CalendarViews — the Week and Season tabs, drawn like the detail-page tabs.
+ *
+ * @module domains/anime/components/calendar-hero/calendar-views
+ */
+import { Icon } from '@components/icon'
+import { IconCalendarEvent, IconLayoutGrid } from '@components/icon/icons'
+import { calendarHref } from '@anime/utils/calendar-url'
+import type { CalendarViewsProps as Props } from './types'
+
+const { view } = Astro.props as Props
+const tabs = [
+  { id: 'week', label: 'Week', href: calendarHref(), icon: IconCalendarEvent },
+  { id: 'season', label: 'Season', href: calendarHref({ view: 'season' }), icon: IconLayoutGrid },
+]
+---
+
+<nav aria-label="Calendar view" class="border-border border-b">
+  <ul class="-mb-px flex gap-1">
+    {
+      tabs.map((tab) => (
+        <li class="flex-1">
+          <a
+            href={tab.href}
+            aria-current={tab.id === view ? 'page' : undefined}
+            class="font-label text-on-surface-muted not-aria-[current=page]:hover:text-on-surface not-aria-[current=page]:hover:border-border-strong aria-[current=page]:text-on-surface aria-[current=page]:border-editorial-accent focus-visible:outline-focus flex min-h-14 items-center justify-center gap-2 border-b-2 border-transparent px-3 text-15 font-bold tracking-[0.18em] uppercase transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2"
+          >
+            <Icon icon={tab.icon} aria-hidden="true" class="size-4" />
+            {tab.label}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</nav>

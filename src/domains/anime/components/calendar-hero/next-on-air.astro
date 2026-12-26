@@ -1,0 +1,49 @@
+---
+/**
+ * NextOnAir — the next episode with its countdown.
+ *
+ * @module domains/anime/components/calendar-hero/next-on-air
+ * @remarks The browser refreshes it from the week on screen and counts down
+ * (`calendar-week/client`); without an upcoming slot it stays hidden.
+ */
+import Picture from '@components/picture/picture.astro'
+import {
+  countdownLabel,
+  formatClock,
+  jstLabelAt,
+  JST_ZONE,
+  weekdayName,
+  zonedParts,
+} from '@anime/utils/calendar-time'
+import type { NextOnAir } from './types'
+
+interface Props {
+  next: NextOnAir | null
+  now: number
+}
+
+const { next, now } = Astro.props as Props
+const local = next ? zonedParts(next.at, JST_ZONE) : null
+---
+
+<a
+  href={next?.href ?? '/calendar'}
+  data-next-on-air
+  data-at={next?.at}
+  hidden={!next}
+  class="border-border-strong rounded-editorial focus-visible:outline-focus relative isolate flex min-h-50 items-end gap-4 overflow-hidden border p-4.5 shadow-[8px_8px_0_var(--color-brand-800)] focus-visible:outline-2 focus-visible:outline-offset-4"
+>
+  <Picture imageUrl={next?.artUrl ?? ''} alt="" imageStyles="absolute inset-0 -z-2 size-full" imgStyles="size-full object-cover" sizes="(min-width: 1024px) 50vw, 100vw" placeholder={false} imgAttrs={{ 'data-next-art': true }} />
+  <span aria-hidden="true" class="from-surface/95 via-surface/75 to-surface/25 absolute inset-0 -z-1 bg-linear-to-r via-60%"></span>
+  <span class="rounded-editorial h-36 w-24 shrink-0 overflow-hidden">
+    <Picture imageUrl={next?.posterUrl ?? ''} alt="" imageStyles="size-full" imgStyles="size-full object-cover" width={96} height={144} imgAttrs={{ 'data-next-poster': true }} />
+  </span>
+  <span class="flex min-w-0 flex-col gap-1.5">
+    <span class="plate-label">Next on air</span>
+    <b data-next-title class="font-heading text-on-surface line-clamp-3 text-xl leading-tight">{next?.title}</b>
+    <span data-next-countdown class="font-heading text-brand-300 text-22 font-bold">{next && countdownLabel(next.at - now)}</span>
+    <span data-next-when class="text-on-surface-muted text-13">
+      {next && local && `${weekdayName(local.date)} ${formatClock(local.minutes)} · ${jstLabelAt(next.at)}`}
+    </span>
+  </span>
+</a>

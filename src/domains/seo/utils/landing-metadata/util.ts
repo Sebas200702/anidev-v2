@@ -4,7 +4,12 @@
  * @module domains/seo/utils/landing-metadata/util
  */
 
-export const LANDING_PATHS = ['/anime', '/manga', '/music'] as const
+export const LANDING_PATHS = [
+  '/anime',
+  '/manga',
+  '/music',
+  '/calendar',
+] as const
 
 export type LandingPath = (typeof LANDING_PATHS)[number]
 
@@ -23,6 +28,11 @@ const COPY: Record<LandingPath, { title: string; description: string }> = {
     title: 'Anime music: openings and endings - AniDev',
     description:
       'Listen to anime openings and endings: the most popular themes, this season, artists, themes by anime and by year.',
+  },
+  '/calendar': {
+    title: 'Anime and manga release calendar - AniDev',
+    description:
+      'When the next anime episodes and manga chapters come out, day by day in your time zone, and every premiere of each season.',
   },
 }
 

@@ -1,0 +1,56 @@
+---
+/**
+ * DayTabs — the seven days of the week with their counts and covers.
+ *
+ * @module domains/anime/components/calendar-week/day-tabs
+ * @remarks Links, so a day can be opened without scripts.
+ */
+import Picture from '@components/picture/picture.astro'
+import type { AgendaDay } from '@anime/utils/calendar-agenda'
+import { weekdayName } from '@anime/utils/calendar-time'
+import { calendarHref } from '@anime/utils/calendar-url'
+
+interface Props {
+  days: AgendaDay[]
+  monday: string
+  day: string
+  today: string
+}
+
+const { days, monday, day, today } = Astro.props as Props
+const plural = (count: number, word: string) =>
+  count === 0 ? ' ' : `${count} ${word}${count === 1 ? '' : 's'}`
+---
+
+<nav aria-label="Day" data-day-strip class="no-scrollbar -mt-3 overflow-x-auto pt-1 pr-2 pb-2 lg:overflow-visible">
+  <ul class="flex gap-2 lg:grid lg:grid-cols-7 lg:gap-3">
+    {
+      days.map((entry) => (
+        <li class="flex w-21.5 flex-none lg:w-auto">
+          <a
+            href={calendarHref({ week: monday, day: entry.date })}
+            data-day-tab={entry.date}
+            data-past={entry.date < today ? '' : undefined}
+            aria-current={entry.date === day ? 'date' : undefined}
+            class="group/day border-border bg-surface-raised hover:border-focus focus-visible:outline-focus rounded-editorial aria-[current=date]:bg-brand-700 aria-[current=date]:border-brand-300 aria-[current=date]:shadow-[6px_6px_0_var(--color-brand-900)] flex w-full flex-col items-center gap-1.5 border px-1 py-2.5 aria-[current=date]:text-neutral-50 focus-visible:outline-2 focus-visible:outline-offset-4 lg:gap-2 lg:px-2 lg:py-3 data-past:not-aria-[current=date]:*:opacity-55"
+          >
+            <small class="font-label text-11 font-bold tracking-[0.14em] uppercase">
+              {weekdayName(entry.date).slice(0, 3)}<span data-day-now hidden={entry.date !== today}> · now</span>
+            </small>
+            <b class="font-heading text-34 leading-none lg:text-44">{Number(entry.date.slice(8))}</b>
+            <em data-day-episodes class="text-11 text-on-surface-muted -mb-0.5 leading-3.5 whitespace-nowrap not-italic group-aria-[current=date]/day:text-neutral-50 lg:text-xs">{plural(entry.episodes, 'episode')}</em>
+            <em data-day-chapters class="text-11 text-on-surface-muted -mb-0.5 leading-3.5 whitespace-nowrap not-italic group-aria-[current=date]/day:text-neutral-50 lg:text-xs">{plural(entry.chapters, 'chapter')}</em>
+            <span class="flex h-9 pl-2.5 lg:h-10.5">
+              {[0, 1, 2].map((index) => (
+                <span data-day-cover hidden={!entry.covers[index]} class="border-surface rounded-editorial -ml-2.5 h-9 w-6.5 overflow-hidden border lg:h-10.5 lg:w-7.5">
+                  <Picture imageUrl={entry.covers[index] ?? ''} alt="" imageStyles="size-full" imgStyles="size-full object-cover" width={30} height={42} />
+                </span>
+              ))}
+            </span>
+            <i aria-hidden="true" class="cal-step group-aria-[current=date]/day:bg-neutral-50"></i>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</nav>

@@ -35,7 +35,7 @@ owner decision is written in the PR and skipped.
 - [x] T12 (S11) information, access, onboarding, preferences
 - [x] T13 (S12) AniParty room and landing
 - [x] T14 (S13) anime, manga and music landings
-- [ ] T15 (S14) calendar
+- [x] T15 (S14) calendar
 - [ ] T16 (S13) navigation links
 - [ ] T17 (S15) showcase and design system
 
@@ -134,3 +134,11 @@ owner decision is written in the PR and skipped.
   "Open a room" button, the landing boards draw none. "All readable" goes to
   `/search/manga` (no readable filter). Manga to anime pairs are matched by
   title. Menu links are T16.
+- L18, T15: `/calendar` with week and season views; "Full calendar" added to
+  Airing today. Decisions: "Episode N of M" only when an episode row aired that
+  date; titles without a weekday are not in the week, without an hour they read
+  "TBA"; manga dates are not shifted by zone and have no hour; weeks more than
+  a year away are not listed; an unpinned week follows the viewer's local week
+  in the browser; the chosen zone is kept in localStorage; the season weekday
+  filter carries the viewer's offset as `tz`; `/calendar` and its season partial
+  use the short HTML cache profile; the header menu link is T16.

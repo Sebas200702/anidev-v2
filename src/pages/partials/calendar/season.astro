@@ -1,0 +1,30 @@
+---
+/**
+ * Partial: the next page of the season list.
+ *
+ * @module pages/partials/calendar/season
+ * @remarks Takes the same query as `/calendar?view=season`. The payload holds
+ * no per-user data, so it is edge cached like the page.
+ */
+import { SeasonCards, SeasonMore } from '@anime/components/calendar-season'
+import { calendarService } from '@anime/services/calendar'
+import { selectSeason } from '@anime/utils/calendar-season'
+import { parseSeasonPage } from '@anime/utils/calendar-url'
+import { InfraError } from '@shared/errors/app-error'
+
+export const partial = true
+
+const state = parseSeasonPage(Astro.url.searchParams, Date.now())
+let selection: ReturnType<typeof selectSeason> | undefined
+try {
+  selection = selectSeason(await calendarService.getSeason(state.season, state.year), state.filters)
+} catch (error) {
+  if (!(error instanceof InfraError)) throw error
+  return new Response(null, { status: 503 })
+}
+---
+
+<ul data-season-page>
+  <SeasonCards items={selection.pageItems} />
+</ul>
+<SeasonMore state={state} count={selection.count} total={selection.total} hasMore={selection.hasMore} />

@@ -90,3 +90,4 @@ export type {
   LandingStudio,
   SeasonFeature,
 } from './anime-landing.d-types'
+export type * from './calendar.d-types'
