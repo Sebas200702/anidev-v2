@@ -1,6 +1,6 @@
 /**
- * SQL-generation tests of the advanced music list filters (`year`,
- * `provider`) and sorts (`relevance`, `year`, `title`).
+ * SQL-generation tests of the advanced music list filters (`provider`)
+ * and sorts (`relevance`, `title`); years live in `music-theme-year`.
  *
  * @module domains/music/__tests__/repositories/music-list-advanced-filters
  * @remarks Rendered offline with the Drizzle query builder (no DB connection).
@@ -33,16 +33,6 @@ const orderSql = (filters: Parameters<typeof buildMusicListSort>[0]) =>
     .from(music)
     .orderBy(...buildMusicListSort(filters))
     .toSQL().sql
-
-describe('buildMusicListFilters — year', () => {
-  it('bounds release_date to the year (index-friendly range)', () => {
-    const { sql, params } = whereSql({ year: 2019 })
-    expect(sql).toMatch(/"music"\."release_date" >= \$\d+/)
-    expect(sql).toMatch(/"music"\."release_date" < \$\d+/)
-    expect(params).toContain('2019-01-01')
-    expect(params).toContain('2020-01-01')
-  })
-})
 
 describe('buildMusicListFilters — provider', () => {
   it('keeps themes with a link on any given provider', () => {
@@ -78,12 +68,6 @@ describe('buildMusicListSort — sort', () => {
     const ranked = /order by \(case when [\s\S]* else 4 end\) asc/i
     expect(orderSql({ query: 'Yuusha' })).toMatch(ranked)
     expect(orderSql({ query: 'Yuusha', sort: 'relevance' })).toMatch(ranked)
-  })
-
-  it('orders by newest release first, undated last', () => {
-    expect(orderSql({ sort: 'year', query: 'Yuusha' })).toMatch(
-      /order by "music"\."release_date" desc nulls last, "music"\."id" asc$/
-    )
   })
 
   it('orders by title alphabetically, blank or untitled last', () => {

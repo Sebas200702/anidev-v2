@@ -78,7 +78,7 @@ describe('versioned cache keys are byte-identical to the legacy literals', () =>
     expect(animeMusicCache.key(1)).toBe('music:anime:v3:1')
     expect(musicCache.key(1)).toBe('music:details:v2:1')
     expect(musicListCache.key({ page: 1 } as never)).toMatch(
-      /^music:list:v6:\{/
+      /^music:list:v7:\{/
     )
   })
 
@@ -102,7 +102,7 @@ describe('versioned cache keys are byte-identical to the legacy literals', () =>
     expect(CacheKeyPrefix.AnimeDetails).toBe('anime:details:v2')
     expect(CacheKeyPrefix.AnimeTimeline).toBe('anime:timeline:v1')
     expect(CacheKeyPrefix.MusicDetails).toBe('music:details:v2')
-    expect(CacheKeyPrefix.MusicList).toBe('music:list:v6')
+    expect(CacheKeyPrefix.MusicList).toBe('music:list:v7')
     expect(CacheKeyPrefix.MusicArtistSearch).toBe('music:artist-search:v3')
     expect(CacheKeyPrefix.RichTextLinks).toBe('rich-text:links:v1')
     expect(CacheKeyPrefix.SearchAll).toBe('search:all:v5')
@@ -127,7 +127,7 @@ describe('literal-suffix caches keep their legacy version', () => {
       personCredits: 3,
       personDecadeAnime: 3,
       personPositionCredits: 3,
-      artistDetail: 4,
+      artistDetail: 5,
     })
     const people = await import('@people/constants')
     expect(people.CHARACTER_SEARCH_CACHE_VIEW).toBe('search:v4')

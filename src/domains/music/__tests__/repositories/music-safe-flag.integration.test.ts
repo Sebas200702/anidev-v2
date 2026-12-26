@@ -26,7 +26,9 @@ const COMBOS = [
   { label: 'ED only', where: `mu.type = 'ED'`, filters: { type: 'ED' } },
   {
     label: 'OP in an era',
-    where: `mu.type = 'OP' AND extract(year FROM mu.release_date) BETWEEN 2005 AND 2020`,
+    where: `mu.type = 'OP' AND EXISTS (SELECT 1 FROM anime_music am
+      JOIN anime a ON a.mal_id = am.anime_id
+      WHERE am.music_id = mu.id AND a.year BETWEEN 2005 AND 2020)`,
     filters: { type: 'OP', yearFrom: 2005, yearTo: 2020 },
   },
 ] as const

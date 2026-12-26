@@ -9,6 +9,7 @@ import { music } from '@db/schemas/music'
 import { musicArtist } from '@db/schemas/music-relations'
 import { staff } from '@db/schemas/staff'
 import { safeMusicFilter } from '@music/repositories/safe-music'
+import { themeYearSql } from '@music/repositories/theme-year'
 import type {
   ArtistDetailRow,
   ArtistThemeStatsRow,
@@ -83,24 +84,21 @@ export const artistDetailRepository = {
   },
 
   /**
-   * Counts the visible themes per release year (`null` = undated).
+   * Counts the visible themes per anime year (`null` = undated).
    *
    * @param id - Internal artist id
    * @returns One row per year, oldest first, undated last
    * @throws {InfraError} On database failure
    */
   async getThemeYears(id: number): Promise<ArtistYearRow[]> {
-    const year = sql<
-      number | null
-    >`extract(year from ${music.releaseDate})::int`
     return wrapDb('[GET_ARTIST_THEME_YEARS]', { id }, async () => {
       return await db
-        .select({ year, themes: countDistinct(music.id) })
+        .select({ year: themeYearSql(), themes: countDistinct(music.id) })
         .from(musicArtist)
         .innerJoin(music, visibleThemesJoin())
         .where(eq(musicArtist.artistId, id))
-        .groupBy(year)
-        .orderBy(sql`${year} asc nulls last`)
+        .groupBy(sql`1`)
+        .orderBy(sql`1 asc nulls last`)
     })
   },
 }

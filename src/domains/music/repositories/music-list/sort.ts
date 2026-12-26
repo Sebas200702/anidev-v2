@@ -10,6 +10,7 @@ import {
   textMatchTierSql,
   textSimilaritySql,
 } from '@lib/db/text-rank'
+import { themeYearSql } from '@music/repositories/theme-year'
 import type { MusicListFilters } from '@music/types'
 import { asc, sql, type SQL } from 'drizzle-orm'
 import { musicTitleMatchSql } from './filters'
@@ -45,7 +46,7 @@ const relevanceSql = (term: string): SQL[] | undefined => {
  * @remarks
  * | `sort` | Order |
  * |--------|-------|
- * | `year` | newest `release_date` first, undated themes last |
+ * | `year` | newest anime year first, themes without one last |
  * | `title` | alphabetical title, blank or untitled themes last |
  * | `popularity` | members of the theme's most popular anime, unknown last |
  * | `relevance` / absent | search ranking with a query, else stable `id` |
@@ -61,7 +62,7 @@ export const buildMusicListSort = ({
   sort,
 }: Pick<MusicListFilters, 'query' | 'sort'>): SQL[] => {
   if (sort === 'year') {
-    return [sql`${music.releaseDate} desc nulls last`, asc(music.id)]
+    return [sql`${themeYearSql()} desc nulls last`, asc(music.id)]
   }
   if (sort === 'popularity') {
     return [sql`${themePopularitySql()} desc nulls last`, asc(music.id)]

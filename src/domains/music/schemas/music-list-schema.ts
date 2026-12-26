@@ -32,7 +32,7 @@ const providerParamSchema = z
     { message: `provider must be one of ${MUSIC_STREAM_PROVIDERS.join(', ')}` }
   )
 
-/** Release year accepted by `year`, `yearFrom` and `yearTo`. */
+/** Anime year accepted by `year`, `yearFrom` and `yearTo`. */
 const releaseYearSchema = z.coerce
   .number()
   .int()
@@ -49,7 +49,7 @@ const releaseYearSchema = z.coerce
  * | `limit` | `z.coerce.number().int().min(1).max(100).default(10)` |
  * | `type` | optional — `OP`, `ED`, `UNK`, or labels `opening` / `ending` / `unknown` (case-insensitive; any other value is a `400`; normalized in mapper) |
  * | `query` | optional search string (theme title or title of its anime); absent = browse |
- * | `year` | optional release year (`music.release_date`), blank = missing |
+ * | `year` | optional year of the theme's anime (`anime.year`), blank = missing |
  * | `yearFrom` / `yearTo` | optional inclusive era range; `yearFrom` ≤ `yearTo` (request edge) |
  * | `provider` | optional csv / repeated store slugs ({@link MUSIC_STREAM_PROVIDERS}) |
  * | `sort` | optional `relevance` / `year` / `title` / `popularity` |

@@ -256,7 +256,7 @@ const ROWS: Row[] = (
       'artistDetailCache',
       '@music/cache/artist-detail/cache',
       [5],
-      'music:artist-detail:detail:v4:5',
+      'music:artist-detail:detail:v5:5',
       3600,
     ],
     [
@@ -277,14 +277,14 @@ const ROWS: Row[] = (
       'musicListCache',
       '@music/cache/music-list/cache',
       [{ q: 'a' }],
-      'music:list:v6:{"q":"a"}',
+      'music:list:v7:{"q":"a"}',
       3600,
     ],
     [
       'musicListItemsCache',
       '@music/cache/music-list/cache',
       [{ q: 'a' }],
-      'music:list:v6:{"q":"a"}:items',
+      'music:list:v7:{"q":"a"}:items',
       86400,
     ],
     [

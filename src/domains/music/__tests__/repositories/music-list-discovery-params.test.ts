@@ -15,11 +15,9 @@ vi.mock('@config/env', () => ({
   },
 }))
 
-const { and } = await import('drizzle-orm')
 const { db } = await import('@db/client')
 const { music } = await import('@db/schemas/music')
 const { buildMusicListSort } = await import('@music/repositories/music-list')
-const { buildMusicListFilters } = await import('@music/repositories/music-list')
 const { mapMusicListFilters } = await import('@music/mappers/music-filters')
 const { musicListRequestSchema } = await import(
   '@music/schemas/music-list-schema'
@@ -33,15 +31,6 @@ const orderSql = (filters: Parameters<typeof buildMusicListSort>[0]) =>
     .toSQL()
     .sql.toLowerCase()
 
-const whereSql = (filters: Parameters<typeof buildMusicListFilters>[0]) => {
-  const { sql, params } = db
-    .select()
-    .from(music)
-    .where(and(...buildMusicListFilters(filters)))
-    .toSQL()
-  return { sql: sql.slice(sql.indexOf(' where ')), params }
-}
-
 describe('music list — popularity sort', () => {
   it('orders by the members of the theme anime, unknown last', () => {
     expect(orderSql({ sort: 'popularity' })).toMatch(
@@ -51,14 +40,6 @@ describe('music list — popularity sort', () => {
 })
 
 describe('music list — year range', () => {
-  it('bounds the release date as a half-open era range', () => {
-    const { sql, params } = whereSql({ yearFrom: 2000, yearTo: 2012 })
-
-    expect(sql).toMatch(/"release_date" >= \$\d+/)
-    expect(sql).toMatch(/"release_date" < \$\d+/)
-    expect(params).toEqual(expect.arrayContaining(['2000-01-01', '2013-01-01']))
-  })
-
   it('passes the range through the filter mapper', () => {
     const filters = mapMusicListFilters({
       page: 1,

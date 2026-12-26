@@ -11,8 +11,9 @@ import { musicStream } from '@db/schemas/music-stream'
 import { safeAnimeIdsByTitle } from '@anime/repositories/anime-title-match'
 import { safeMusicFilter } from '@music/repositories/safe-music'
 import { playableTrackFilter } from '@music/repositories/system-playlist-tracks'
+import { themeInYearsSql } from '@music/repositories/theme-year'
 import { compactFoldedContainsSql } from '@lib/db/text-rank'
-import { eq, gte, inArray, lt, sql, type SQL } from 'drizzle-orm'
+import { eq, inArray, sql, type SQL } from 'drizzle-orm'
 import type { MusicListFilterParams } from './types'
 
 /**
@@ -39,21 +40,6 @@ export const musicIdsOnProvidersSql = (providers: readonly string[]) =>
     .where(inArray(musicStream.provider, [...providers]))
 
 /**
- * Themes released in `year`, as a half-open `release_date` range rather than
- * `EXTRACT(year …)`, so the predicate stays sargable.
- */
-const releaseYearSql = (year: number): SQL[] => releaseEraSql(year, year)
-
-/**
- * Themes released between `from` and `to` (inclusive years, either open), as
- * a half-open `release_date` range.
- */
-const releaseEraSql = (from?: number, to?: number): SQL[] => [
-  ...(from ? [gte(music.releaseDate, `${from}-01-01`)] : []),
-  ...(to ? [lt(music.releaseDate, `${to + 1}-01-01`)] : []),
-]
-
-/**
  * Builds SQL filter clauses for music list queries.
  *
  * @param filterParams - Normalized filter values excluding `page` / `limit`
@@ -65,8 +51,8 @@ const releaseEraSql = (from?: number, to?: number): SQL[] => [
  * | `type` | `music.type` | equality (`OP`, `ED`, `UNK`) |
  * | `query` | `music.title` | folded `LIKE` on both sides (`search_fold()`, spaces stripped, wildcards escaped), or the title of a (non-adult) anime of the theme; a term with nothing searchable left matches nothing |
  * | `artistIds` | `music_artist.artist_id` | `IN` subquery; `[]` matches nothing |
- * | `year` | `music.release_date` | `[year-01-01, year+1-01-01)` range; undated themes never match |
- * | `yearFrom` / `yearTo` | `music.release_date` | `[from-01-01, to+1-01-01)` era range, either end open |
+ * | `year` | `anime_music` → `anime.year` | `IN` subquery; themes without a dated anime never match |
+ * | `yearFrom` / `yearTo` | `anime_music` → `anime.year` | inclusive, either end open; all year bounds hold for one anime |
  * | `provider` | `music_stream.provider` | `IN` subquery: a link on **any** given store; `[]` is ignored |
  * | parental floor | `anime_music` → `anime.rating` | always on: excludes themes whose anime are all adult |
  * | playable floor | `music_version` | `EXISTS`, unless scoped to `artistIds`: search and shelves list only songs that can play; the artist page keeps every song |
@@ -107,11 +93,8 @@ export const buildMusicListFilters = ({
     filters.push(eq(music.type, type))
   }
 
-  if (year != null) {
-    filters.push(...releaseYearSql(year))
-  }
-
-  filters.push(...releaseEraSql(yearFrom, yearTo))
+  const inYears = themeInYearsSql({ year, yearFrom, yearTo })
+  if (inYears) filters.push(inYears)
 
   if (provider?.length) {
     filters.push(inArray(music.id, musicIdsOnProvidersSql(provider)))
