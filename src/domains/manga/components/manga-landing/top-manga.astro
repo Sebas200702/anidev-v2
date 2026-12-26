@@ -30,7 +30,7 @@ const { items, viewAllHref } = Astro.props as Props
             </span>
             <span class="flex min-w-0 flex-1 flex-col gap-1">
               <b class="font-heading text-sm leading-snug">{work.title}</b>
-              <small class="font-label text-on-surface-muted text-11">{rankFacts(work)}</small>
+              <small class="font-label text-on-surface-muted text-11 tracking-[0.1em] uppercase">{rankFacts(work)}</small>
             </span>
             {work.score != null && (
               <span class="font-label flex shrink-0 items-center gap-1 text-sm font-bold">

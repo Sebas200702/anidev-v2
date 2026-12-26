@@ -13,7 +13,7 @@ const { decades } = Astro.props as Props
 ---
 
 <section aria-labelledby="anime-decades" class="flex min-w-0 flex-col gap-4">
-  <SectionHeading headingId="anime-decades" title="Browse by decade" kanji="年代" />
+  <SectionHeading headingId="anime-decades" title="Browse by decade" kanji="年代" emblem="bookmark" />
   <ul class="grid grid-cols-2 gap-x-3 gap-y-5 lg:grid-cols-4">
     {
       decades.map(({ label, href, anime }) => (
