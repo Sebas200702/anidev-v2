@@ -16,6 +16,7 @@
  */
 import { PortraitCard } from '@components/portrait-card'
 import { UNKNOWN_CHARACTER_ROLE } from '@search/utils/search-rows'
+import { formatPersonName } from '@utils/person-name'
 import type { CharacterSearchCard } from '@search/services/catalog-search'
 import { getCharacterCardHref, getCharacterVoice } from './helpers'
 
@@ -30,7 +31,7 @@ const label = anime ? `${name}, ${role ?? 'character'} in ${anime.title}` : name
 ---
 
 <PortraitCard
-  name={name}
+  name={formatPersonName(name)}
   href={getCharacterCardHref(character)}
   label={label}
   imageUrl={imageUrl}

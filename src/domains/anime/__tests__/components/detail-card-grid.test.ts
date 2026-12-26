@@ -22,7 +22,7 @@ describe('getDetailCardGrid', () => {
 
   it('auto-fills the full cast tab with columns of at least 11rem', () => {
     expect(getDetailCardGrid('cast', true)).toBe(
-      'grid-cols-[repeat(auto-fill,minmax(11rem,1fr))]'
+      'grid-cols-2 @md:grid-cols-[repeat(auto-fill,minmax(11rem,1fr))]'
     )
   })
 })
