@@ -1,5 +1,6 @@
 /* Home hero kicker: a section header on phones, the hairline kicker from
-   768px, with the emblem, word and spine in the margin from 1100px. */
+   768px, with the emblem and word in the margin from 1100px, plus a spine
+   from under the word to the rail's foot, placed against the slide copy. */
 .hero-kicker {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
@@ -42,6 +43,9 @@
   .hero-kicker {
     display: block;
     position: relative;
+    /* The spine has its own box, so drop the `.section-lg` room below. */
+    min-height: 0;
+    padding-bottom: 0;
 
     .section-emblem {
       top: -4px;
@@ -57,8 +61,9 @@
     position: absolute;
     top: calc(61px + var(--n) * 29.64px);
     left: -32px;
+    /* 64px under the copy: the foot of the carousel rail. */
+    bottom: -64px;
     width: 1px;
-    height: calc(489px - var(--n) * 29.64px);
     background: var(--color-neutral-600);
     pointer-events: none;
   }

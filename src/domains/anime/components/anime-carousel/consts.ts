@@ -50,3 +50,6 @@ export const CAROUSEL_LOGO_SIZES =
 
 /** Clear logo candidates (fanart.tv logos are 800px wide). */
 export const CAROUSEL_LOGO_WIDTHS = [320, 480, 640, 960] as const
+
+/** Genre tags a slide shows at most, so they never push the hero copy. */
+export const MAX_HERO_GENRES = 4

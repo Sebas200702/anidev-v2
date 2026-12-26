@@ -6,8 +6,9 @@
  * @remarks
  * A pixel emblem, the theme ({@link formatThemeKicker}) and its Japanese
  * word. From 1100px the emblem and the vertical word sit in the left margin
- * with a hairline down the hero (`.hero-kicker` in `section-heading.css`);
- * below that they stay on the row, the word under the title.
+ * (`.hero-kicker` in `hero-kicker.css`; {@link CarouselItem} draws the
+ * hairline below them); under that width they stay on the row, the word
+ * under the title.
  */
 import { PixelEmblem } from '@components/pixel-emblem'
 import { getSectionEmblem } from '@components/section-heading'
@@ -35,5 +36,4 @@ const kanji = getThemeKanji(theme)
     )}
   </p>
   <span lang="ja" aria-hidden="true" class="section-ja">{kanji}</span>
-  <i aria-hidden="true" class="hero-spine"></i>
 </div>

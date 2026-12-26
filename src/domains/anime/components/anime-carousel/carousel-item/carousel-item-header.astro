@@ -7,7 +7,8 @@
  * Extracted from {@link CarouselItem} so the slide shell stays under the
  * file-size rule. Presentational only. The kicker names what the drawn
  * slides share ({@link formatThemeKicker}: `Popular Romance · 2013–2019`),
- * and the facts row only prints data the item carries (score, year,
+ * genre tags are capped ({@link pickHeroGenres}), and the facts row only
+ * prints data the item carries (score, year,
  * season). The clear logo loads eagerly; `priority` lifts the first slide's
  * logo to high fetch priority. A logo that fails collapses, leaving the
  * title below it. With "Anime titles as: Text" (`data-anime-title="text"` on
@@ -18,12 +19,13 @@ import Picture from '@components/picture/picture.astro'
 import { IconStarFilled } from '@components/icon/icons'
 import { toNavigableUrl } from '@utils/navigable-url'
 import CarouselKicker from './carousel-kicker.astro'
+import { pickHeroGenres } from './hero-genres'
 import { CAROUSEL_LOGO_SIZES, CAROUSEL_LOGO_WIDTHS } from '@anime/components/anime-carousel/consts'
 import type { CarouselItemProps as Props } from './types'
 
 const { item, theme = {}, priority = true } = Astro.props as Props
 const season = item.season.charAt(0).toUpperCase() + item.season.slice(1)
-const genres = Array.isArray(item.genres) ? item.genres : []
+const genres = pickHeroGenres(item.genres)
 ---
 
 <header class="flex w-full flex-col items-start gap-3">
