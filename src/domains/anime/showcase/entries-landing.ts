@@ -1,0 +1,113 @@
+/**
+ * Showcase entries of the anime landing sections.
+ *
+ * @module domains/anime/showcase/entries-landing
+ */
+import {
+  AiringToday,
+  AnimeDecades,
+  AnimeGenres,
+  AnimeLandingHero,
+  AnimeStudios,
+  SeasonShelf,
+  TopAnime,
+} from '@anime/components/anime-landing'
+import { animeCardFixture } from '@anime/fixtures'
+import { animeLandingFixture as landing } from '@anime/fixtures/anime-landing'
+import type { ShowcaseEntry } from '@components/showcase'
+
+const cards = [animeCardFixture]
+
+export const animeLandingEntries: readonly ShowcaseEntry[] = [
+  {
+    slug: 'anime-landing-hero',
+    title: 'AnimeLandingHero',
+    owner: 'anime',
+    summary: 'Season opener of /anime with its leaders.',
+    component: AnimeLandingHero,
+    fixture: {
+      season: 'Fall',
+      year: 2026,
+      week: 13,
+      totalWeeks: 13,
+      seasonCount: 64,
+      totalCount: 28000,
+      feature: null,
+      leaders: cards,
+      searchHref: '/search/anime',
+    },
+    controls: [{ name: 'week', label: 'Week', kind: 'number' }],
+  },
+  {
+    slug: 'anime-airing-today',
+    title: 'AiringToday',
+    owner: 'anime',
+    summary: 'Weekly slots of today and tomorrow, Japan time.',
+    component: AiringToday,
+    fixture: { days: [{ day: 5, label: 'Friday', slots: landing.airing }] },
+    controls: [{ name: 'days', label: 'Days', kind: 'json' }],
+  },
+  {
+    slug: 'anime-season-shelf',
+    title: 'SeasonShelf',
+    owner: 'anime',
+    summary: 'Season tabs over a shelf of cards.',
+    component: SeasonShelf,
+    fixture: {
+      tabs: [{ label: 'Fall 2026', href: '/search/anime', selected: true }],
+      items: cards,
+      viewAllHref: '/search/anime',
+    },
+    controls: [{ name: 'tabs', label: 'Tabs', kind: 'json' }],
+  },
+  {
+    slug: 'anime-top-rated',
+    title: 'TopAnime',
+    owner: 'anime',
+    summary: 'Best rated, the first one featured.',
+    component: TopAnime,
+    fixture: { items: cards, lead: null, viewAllHref: '/search/anime' },
+    controls: [{ name: 'items', label: 'Items', kind: 'json' }],
+  },
+  {
+    slug: 'anime-genres',
+    title: 'AnimeGenres',
+    owner: 'anime',
+    summary: 'Genre tiles and format buttons.',
+    component: AnimeGenres,
+    fixture: {
+      genres: landing.genres.map((genre) => ({
+        ...genre,
+        href: '/search/anime',
+      })),
+      formats: landing.formats.map((format) => ({
+        ...format,
+        href: '/search/anime',
+      })),
+      allHref: '/search/anime',
+    },
+    controls: [{ name: 'genres', label: 'Genres', kind: 'json' }],
+  },
+  {
+    slug: 'anime-studios',
+    title: 'AnimeStudios',
+    owner: 'anime',
+    summary: 'Studio logos.',
+    component: AnimeStudios,
+    fixture: { studios: landing.studios, allHref: '/search/studios' },
+    controls: [{ name: 'studios', label: 'Studios', kind: 'json' }],
+  },
+  {
+    slug: 'anime-decades',
+    title: 'AnimeDecades',
+    owner: 'anime',
+    summary: 'One title per decade.',
+    component: AnimeDecades,
+    fixture: {
+      decades: [
+        { label: '90s', href: '/search/anime', anime: animeCardFixture },
+      ],
+    },
+    controls: [{ name: 'decades', label: 'Decades', kind: 'json' }],
+  },
+]

@@ -19,12 +19,11 @@ export const shelfFacts = (work: RankedManga): string =>
     .filter(Boolean)
     .join(' · ')
 
-/** `Manga · 24 volumes`, else chapters, else the year. */
-export const rankFacts = (work: RankedManga): string => {
-  const size = work.volumes
-    ? `${work.volumes} volumes`
-    : work.chapters
-      ? `${work.chapters} chapters`
-      : work.year
-  return [formatOf(work.type), size].filter(Boolean).join(' · ')
+const sizeOf = ({ volumes, chapters, year }: RankedManga) => {
+  if (volumes) return `${volumes} volumes`
+  return chapters ? `${chapters} chapters` : year
 }
+
+/** `Manga · 24 volumes`, else chapters, else the year. */
+export const rankFacts = (work: RankedManga): string =>
+  [formatOf(work.type), sizeOf(work)].filter(Boolean).join(' · ')

@@ -34,7 +34,7 @@ owner decision is written in the PR and skipped.
 - [x] T11 (S10) characters, staff, artists, studios, magazines
 - [x] T12 (S11) information, access, onboarding, preferences
 - [x] T13 (S12) AniParty room and landing
-- [ ] T14 (S13) anime, manga and music landings
+- [x] T14 (S13) anime, manga and music landings
 - [ ] T15 (S14) calendar
 - [ ] T16 (S13) navigation links
 - [ ] T17 (S15) showcase and design system
@@ -127,3 +127,10 @@ owner decision is written in the PR and skipped.
   queue. The lobby gained "Start with something" (every card opens the create
   dialog; it does not preselect a title), the three steps, roles with action
   icons and four questions. The door ticket has no board and was left as is.
+- L17, T14: `/anime`, `/manga` and `/music` landings, each with its queries,
+  cache versions, showcase entries and e2e. Edge cache: `/anime` 1 h (season
+  and airing change), `/manga` and `/music` the catalog profile. Left out:
+  "Full calendar" on Airing today (`/calendar` is T15, which must add it); no
+  "Open a room" button, the landing boards draw none. "All readable" goes to
+  `/search/manga` (no readable filter). Manga to anime pairs are matched by
+  title. Menu links are T16.
