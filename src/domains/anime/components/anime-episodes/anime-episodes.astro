@@ -44,10 +44,10 @@ const hasMore = episodes.length < total
   >
     {
       episodes.map((episode) => (
-        <li class="group/queue list-view:py-3 relative min-w-0">
+        <li class="group/queue list-view:py-2.5 relative min-w-0">
           <a
             href={`/anime/${malId}/episode/${episode.number}`}
-            class="group list-view:flex-row list-view:items-center list-view:gap-4 list-view:pr-14 flex flex-col gap-2.5"
+            class="group list-view:flex-row list-view:items-center list-view:gap-3 list-view:pr-14 flex flex-col gap-2.5"
           >
             <div data-spoiler="thumb" class="list-view:w-28 list-view:shrink-0 list-view:md:w-44 relative aspect-video w-full overflow-hidden rounded-[2px] bg-neutral-900">
               <Picture
@@ -65,7 +65,7 @@ const hasMore = episodes.length < total
               )}
             </div>
             <span class="list-view:gap-1.5 flex min-w-0 flex-col gap-2.5">
-            <span class="font-label text-brand-300 text-11 tracking-[0.18em]">
+            <span class="font-label text-brand-300 text-11 list-view:text-on-surface-muted list-view:tracking-[0.1em] list-view:uppercase tracking-[0.18em]">
               EP {episode.number}
               {episode.aired && (
                 <span class="text-on-surface-muted"> · {episode.aired}</span>
@@ -74,7 +74,7 @@ const hasMore = episodes.length < total
                 <span class="text-on-surface-muted list-view:inline hidden"> · {episode.duration}</span>
               )}
             </span>
-            <span data-spoiler="title" class="group-hover:text-brand-300 line-clamp-2 text-15 leading-snug font-semibold text-neutral-50">
+            <span data-spoiler="title" class="group-hover:text-brand-300 list-view:font-heading list-view:text-sm list-view:font-bold line-clamp-2 text-15 leading-snug font-semibold text-neutral-50">
               {episode.title || `Episode ${episode.number}`}
             </span>
             </span>
@@ -90,7 +90,7 @@ const hasMore = episodes.length < total
                 artworkUrl: episode.imageUrl || undefined,
               }}
               variant="overlay"
-              class="list-view:static pointer-events-auto absolute top-2 right-2"
+              class="list-view:static list-view:size-11 list-view:border-transparent list-view:bg-transparent list-view:text-on-surface-muted list-view:pointer-fine:opacity-100 pointer-events-auto absolute top-2 right-2"
             />
           </div>
         </li>
