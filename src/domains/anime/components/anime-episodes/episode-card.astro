@@ -1,0 +1,75 @@
+---
+/**
+ * EpisodeCard — one episode of the Episodes tab: a card, or a row in the list
+ * view. The progress line ships hidden; `progress.ts` reveals it.
+ *
+ * @module domains/anime/components/anime-episodes/episode-card
+ */
+import type { AnimeEpisodeItem } from '@anime/types'
+import Picture from '@components/picture/picture.astro'
+import { QueueAddButton } from '@components/queue-add-button'
+import { toLqipUrl } from '@utils/media-variant'
+
+interface Props {
+  malId: number
+  animeTitle: string
+  episode: AnimeEpisodeItem
+}
+
+const { malId, animeTitle, episode } = Astro.props as Props
+---
+
+<li class="group/queue list-view:py-2.5 relative min-w-0">
+  <a
+    href={`/anime/${malId}/episode/${episode.number}`}
+    data-episode={episode.number}
+    class="group list-view:flex-row list-view:items-center list-view:gap-3 list-view:pr-14 flex flex-col gap-2.5"
+  >
+    <div data-spoiler="thumb" class="list-view:w-28 list-view:shrink-0 list-view:md:w-44 relative aspect-video w-full overflow-hidden rounded-[2px] bg-neutral-900 group-aria-[current=true]:shadow-[0_0_0_2px_var(--color-editorial-accent)]">
+      <Picture
+        imageUrl={episode.imageUrl}
+        smallImageUrl={toLqipUrl(episode.imageUrl)}
+        sizes="(min-width: 768px) 320px, 100vw"
+        widths={[320, 480, 640, 960]}
+        alt={episode.altImageText}
+        imageStyles="size-full transition-opacity group-hover:opacity-80"
+      />
+      {episode.duration && (
+        <span class="font-label list-view:hidden absolute bottom-2 left-2 bg-shade/75 px-1.5 py-0.5 text-11 text-neutral-50">
+          {episode.duration}
+        </span>
+      )}
+      <span data-continue-bar hidden aria-hidden="true" class="absolute inset-x-0 bottom-0 h-0.5 bg-neutral-50/25">
+        <span data-continue-fill class="bg-editorial-accent block h-full"></span>
+      </span>
+    </div>
+    <span class="list-view:gap-1.5 flex min-w-0 flex-col gap-2.5">
+    <span class="font-label text-brand-300 text-11 list-view:text-on-surface-muted list-view:tracking-[0.1em] list-view:uppercase tracking-[0.18em]">
+      EP {episode.number}
+      {episode.aired && (
+        <span class="text-on-surface-muted"> · {episode.aired}</span>
+      )}
+      {episode.duration && (
+        <span class="text-on-surface-muted list-view:inline hidden"> · {episode.duration}</span>
+      )}
+    </span>
+    <span data-spoiler="title" class="group-hover:text-brand-300 list-view:font-heading list-view:text-sm list-view:font-bold line-clamp-2 text-15 leading-snug font-semibold text-neutral-50">
+      {episode.title || `Episode ${episode.number}`}
+    </span>
+    </span>
+  </a>
+  <div class="list-view:bottom-0 list-view:left-auto list-view:flex list-view:aspect-auto list-view:items-center pointer-events-none absolute inset-x-0 top-0 aspect-video">
+    <QueueAddButton
+      request={{
+        kind: 'episode',
+        malId,
+        number: episode.number,
+        title: episode.title || undefined,
+        animeTitle,
+        artworkUrl: episode.imageUrl || undefined,
+      }}
+      variant="overlay"
+      class="list-view:static list-view:size-11 list-view:border-transparent list-view:bg-transparent list-view:text-on-surface-muted list-view:pointer-fine:opacity-100 pointer-events-auto absolute top-2 right-2"
+    />
+  </div>
+</li>
