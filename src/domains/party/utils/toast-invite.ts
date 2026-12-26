@@ -22,3 +22,13 @@ export const toastInvite = (outcome: ShareOutcome): void => {
       title: 'Could not copy the link',
     })
 }
+
+/** "Copied", or why the code of a room was not. */
+export const toastCode = (isCopied: boolean): void => {
+  toast({
+    id: 'party-invite',
+    ...(isCopied
+      ? { kind: 'info', icon: 'link', title: 'Copied' }
+      : { kind: 'error', title: 'Could not copy the code' }),
+  })
+}

@@ -1,6 +1,6 @@
 ---
 /**
- * OpenRooms — the public rooms, newest first; the first one larger.
+ * OpenRooms — the public rooms, newest first.
  *
  * @module domains/party/components/open-rooms
  * @remarks
@@ -8,7 +8,7 @@
  * means the rooms could not be read.
  */
 import { SectionHeading } from '@components/section-heading'
-import { RoomCard, RoomFeature, RoomLine } from '@party/components/room-card'
+import { RoomCard } from '@party/components/room-card'
 import type { PartyRoomPreview } from '@party/services/preview'
 
 interface Props {
@@ -20,36 +20,22 @@ interface Props {
 
 const { isGuest = false } = Astro.props
 const rooms = await Astro.props.rooms
-const [newest, ...others] = rooms ?? []
+const count = rooms?.length ?? 0
 ---
 
 <section id="rooms" aria-labelledby="party-rooms" class="scroll-mt-24">
   <SectionHeading headingId="party-rooms" title="Open rooms" kanji="公開">
-    {newest && <span slot="meta" class="plate-label">Newest first</span>}
+    {count > 0 && <span slot="meta" class="plate-label">{count} live</span>}
   </SectionHeading>
   {
-    newest ? (
-      <div class="mt-4 flex flex-col gap-5 sm:mt-6">
-        <div class="max-sm:hidden">
-          <RoomFeature room={newest} isGuest={isGuest} />
-        </div>
-        <ul class="flex flex-col gap-2.5 sm:hidden">
-          {rooms?.map((room) => (
-            <li>
-              <RoomLine room={room} isGuest={isGuest} />
-            </li>
-          ))}
-        </ul>
-        {others.length > 0 && (
-          <ul class="hidden gap-5 sm:grid sm:grid-cols-[repeat(auto-fill,minmax(min(20rem,100%),1fr))]">
-            {others.map((room) => (
-              <li class="flex min-w-0">
-                <RoomCard room={room} isGuest={isGuest} />
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
+    rooms && count > 0 ? (
+      <ul class="grid grid-cols-[minmax(0,1fr)] gap-4 pt-5 md:grid-cols-3">
+        {rooms.map((room) => (
+          <li class="flex min-w-0">
+            <RoomCard room={room} isGuest={isGuest} />
+          </li>
+        ))}
+      </ul>
     ) : (
       <div class="border-border rounded-editorial mt-6 flex flex-col items-start gap-4 border border-dashed p-8">
         <p class="font-heading text-lg font-bold">

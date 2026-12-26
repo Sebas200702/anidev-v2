@@ -1,0 +1,51 @@
+/**
+ * Copies the link or the code of a room and keeps the head count current.
+ *
+ * @module domains/party/components/invite-friends/script
+ */
+import { shareLink } from '@components/share-button/helpers'
+import { partySessionStore } from '@party/session/store'
+import { toastCode, toastInvite } from '@party/utils/toast-invite'
+
+const copyLink = async ({ code, name }: DOMStringMap) =>
+  toastInvite(
+    await shareLink(
+      { title: `${name} - AniParty`, url: `${location.origin}/party/${code}` },
+      // Without the native sheet `shareLink` copies.
+      { clipboard: navigator.clipboard }
+    )
+  )
+
+const copyCode = async ({ code = '' }: DOMStringMap) => {
+  try {
+    await navigator.clipboard.writeText(code)
+    toastCode(true)
+  } catch {
+    toastCode(false)
+  }
+}
+
+export const initInvite = (): (() => void) | undefined => {
+  const cards = [...document.querySelectorAll<HTMLElement>('[data-invite]')]
+  if (cards.length === 0) return undefined
+  const controller = new AbortController()
+  const { signal } = controller
+  for (const card of cards) {
+    card
+      .querySelector('[data-invite-link]')
+      ?.addEventListener('click', () => void copyLink(card.dataset), { signal })
+    card
+      .querySelector('[data-invite-code]')
+      ?.addEventListener('click', () => void copyCode(card.dataset), { signal })
+  }
+  const counts = document.querySelectorAll('[data-invite-count]')
+  const stop = partySessionStore.subscribe(({ members }) => {
+    if (members.length === 0) return
+    for (const count of counts)
+      count.textContent = `${members.length} in the room`
+  })
+  return () => {
+    controller.abort()
+    stop()
+  }
+}

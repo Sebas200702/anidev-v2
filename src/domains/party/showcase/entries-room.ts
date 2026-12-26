@@ -12,7 +12,9 @@ import {
 import PermissionTableShowcase from '@party/components/PermissionTable/permission-table-showcase.astro'
 import RoomHeaderShowcase from '@party/components/RoomHeader/room-header-showcase.astro'
 import RoomQueueShowcase from '@party/components/RoomQueue/room-queue-showcase.astro'
-import RoomTicket from '@party/components/room-ticket/room-ticket.astro'
+import InviteCard from '@party/components/invite-friends/invite-card.astro'
+import CodeCells from '@party/components/code-cells/code-cells.astro'
+import CodeInput from '@party/components/code-input/code-input.astro'
 import {
   DEFAULT_ROLE_PERMISSIONS,
   PARTY_PERMISSIONS,
@@ -32,7 +34,7 @@ const levelControls = (path: string) =>
     )
   )
 
-/** Header, permissions, what you can do and the ticket. */
+/** Header, permissions, what you can do and the invitation. */
 export const roomPartEntries: readonly ShowcaseEntry[] = [
   {
     slug: 'room-header',
@@ -87,17 +89,42 @@ export const roomPartEntries: readonly ShowcaseEntry[] = [
     stageClass: 'max-w-sm',
   },
   {
-    slug: 'room-ticket',
-    title: 'RoomTicket',
+    slug: 'invite-card',
+    title: 'InviteCard',
     owner: 'party',
-    summary: 'The code of the room, ready to copy or share.',
-    component: RoomTicket,
-    fixture: { code, name, accessType },
+    summary: 'The code of the room, ready to copy.',
+    component: InviteCard,
+    fixture: { code, name, accessType, memberCount },
     controls: [
       textControl('code', 'Code'),
       textControl('name', 'Name'),
+      numberControl('memberCount', 'People'),
       selectControl('accessType', 'Access', ['public', 'private', 'password']),
+      selectControl('layout', 'Layout', ['row', 'sheet']),
     ],
-    stageClass: 'max-w-2xl',
+    stageClass: 'max-w-3xl',
+  },
+  {
+    slug: 'code-cells',
+    title: 'CodeCells',
+    owner: 'party',
+    summary: 'A room code, one cell per character.',
+    component: CodeCells,
+    fixture: { code },
+    controls: [
+      textControl('code', 'Code'),
+      selectControl('size', 'Size', ['md', 'lg']),
+    ],
+    stageClass: 'max-w-md',
+  },
+  {
+    slug: 'code-input',
+    title: 'CodeInput',
+    owner: 'party',
+    summary: 'The code field of the lobby, drawn as cells.',
+    component: CodeInput,
+    fixture: { id: 'showcase-code' },
+    controls: [textControl('value', 'Typed')],
+    stageClass: 'max-w-md',
   },
 ]

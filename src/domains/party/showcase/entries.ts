@@ -10,6 +10,9 @@ import {
   selectControl,
   textControl,
 } from '@components/showcase/controls'
+import HowItWorks from '@party/components/how-it-works/how-it-works.astro'
+import PartyFaq from '@party/components/party-faq/party-faq.astro'
+import StartKinds from '@party/components/start-kinds/start-kinds.astro'
 import OpenRooms from '@party/components/open-rooms/open-rooms.astro'
 import PartyHero from '@party/components/party-hero/party-hero.astro'
 import RoleGuide from '@party/components/role-guide/role-guide.astro'
@@ -101,6 +104,33 @@ export const partyShowcaseEntries: readonly ShowcaseEntry[] = [
     owner: 'party',
     summary: 'What hosts, DJs and listeners do.',
     component: RoleGuide,
+    fixture: {},
+    controls: [],
+  },
+  {
+    slug: 'start-kinds',
+    title: 'StartKinds',
+    owner: 'party',
+    summary: 'Anime, music or manga: what a room can start with.',
+    component: StartKinds,
+    fixture: { createModalId: 'create-party-room' },
+    controls: [],
+  },
+  {
+    slug: 'how-it-works',
+    title: 'HowItWorks',
+    owner: 'party',
+    summary: 'Create, share, play.',
+    component: HowItWorks,
+    fixture: {},
+    controls: [],
+  },
+  {
+    slug: 'party-faq',
+    title: 'PartyFaq',
+    owner: 'party',
+    summary: 'Questions before the first room.',
+    component: PartyFaq,
     fixture: {},
     controls: [],
   },

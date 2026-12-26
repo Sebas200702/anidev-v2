@@ -1,0 +1,38 @@
+---
+/**
+ * CodeCells — a room code, one cell per character in two groups of four.
+ *
+ * @module domains/party/components/code-cells
+ * @remarks Presentational. The cells are hidden from screen readers, which get
+ * the code as one label.
+ */
+interface Props {
+  code: string
+  /** `md` for a row of a card, `lg` for a sheet. */
+  size?: 'md' | 'lg'
+  class?: string
+}
+
+const { code, size = 'md', class: className } = Astro.props as Props
+const groups = [code.slice(0, 4), code.slice(4)]
+const cell = size === 'lg' ? 'h-14 w-11 text-28' : 'h-12.5 w-9 text-24'
+---
+
+<span role="img" aria-label={`Room code ${groups.join(' ')}`} class:list={['flex flex-wrap gap-x-3.5 gap-y-2', className]}>
+  {
+    groups.map((group) => (
+      <span aria-hidden="true" class="flex gap-1.5">
+        {[...group].map((character) => (
+          <span
+            class:list={[
+              'border-neutral-600 bg-surface rounded-editorial font-label text-brand-300 grid flex-none place-items-center border leading-none font-bold uppercase',
+              cell,
+            ]}
+          >
+            {character}
+          </span>
+        ))}
+      </span>
+    ))
+  }
+</span>

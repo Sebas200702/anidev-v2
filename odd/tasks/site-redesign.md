@@ -33,7 +33,7 @@ owner decision is written in the PR and skipped.
 - [x] T10 (S9) search and its landing
 - [x] T11 (S10) characters, staff, artists, studios, magazines
 - [x] T12 (S11) information, access, onboarding, preferences
-- [ ] T13 (S12) AniParty room and landing
+- [x] T13 (S12) AniParty room and landing
 - [ ] T14 (S13) anime, manga and music landings
 - [ ] T15 (S14) calendar
 - [ ] T16 (S13) navigation links
@@ -120,3 +120,10 @@ owner decision is written in the PR and skipped.
   Preference pages carry the pixel section heading per page (and the disks and
   keys scenes). Onboarding steps need no change. The Docs, Privacy and Terms
   boards still draw older headings; the T2 headings stay.
+- L16, T13: the white room-code ticket under the room is gone; the invitation
+  (code cells, ticket machine, Copy link, Copy code) sits under the player and
+  opens as a bottom sheet from the phone's header. The room's "This episode"
+  and "From the anime" follow the player pages; neighbour cards pick from the
+  queue. The lobby gained "Start with something" (every card opens the create
+  dialog; it does not preselect a title), the three steps, roles with action
+  icons and four questions. The door ticket has no board and was left as is.

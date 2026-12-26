@@ -13,6 +13,10 @@ import { animeCarouselService } from '@anime/services/anime-carousel'
 import { isRealUser } from '@auth/utils/is-real-user'
 import Base from '@layouts/base-layout.astro'
 import { CreateRoom, CREATE_ROOM_MODAL_ID } from '@party/components/create-room'
+import { HowItWorks } from '@party/components/how-it-works'
+import { PartyFaq } from '@party/components/party-faq'
+import { StartKinds } from '@party/components/start-kinds'
+import { loadLobbyArt } from '@party/services/lobby-art'
 import { OpenRooms } from '@party/components/open-rooms'
 import { PartyHero } from '@party/components/party-hero'
 import { RoleGuide } from '@party/components/role-guide'
@@ -38,7 +42,10 @@ const rooms = partyRoomService.list(DEFAULT_ROOM_LIST_LIMIT).catch((error) => {
   logger.warn({ err: error }, '[PARTY] open rooms unavailable')
   return null
 })
-const wall = await animeCarouselService.getCarousel().catch(() => null)
+const [wall, art] = await Promise.all([
+  animeCarouselService.getCarousel().catch(() => null),
+  loadLobbyArt(),
+])
 
 const metadata = {
   title: 'AniParty: watch anime together - AniDev',
@@ -50,15 +57,18 @@ const metadata = {
 ---
 
 <Base {...metadata}>
-  <div class="page-gutter flex flex-col gap-8 pt-3.5 pb-10 sm:gap-20 sm:pt-14 sm:pb-16">
+  <div class="page-gutter flex flex-col gap-14 pt-8 pb-10 md:gap-20 md:pt-14 md:pb-16">
     <PartyHero
       imageUrl={wall?.items[0]?.bannerImage}
       code={code}
       codeError={codeError}
       createModalId={CREATE_ROOM_MODAL_ID}
     />
+    <StartKinds art={art} createModalId={CREATE_ROOM_MODAL_ID} />
+    <HowItWorks />
     <OpenRooms rooms={rooms} createModalId={CREATE_ROOM_MODAL_ID} isGuest={isGuest} />
     <RoleGuide />
+    <PartyFaq />
   </div>
   <CreateRoom isGuest={isGuest} />
 </Base>

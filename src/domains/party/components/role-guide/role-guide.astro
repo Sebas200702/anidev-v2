@@ -1,44 +1,65 @@
 ---
 /**
- * RoleGuide — the three roles of a room, in one line each.
+ * RoleGuide — the three roles of a room and what each may do.
  *
  * @module domains/party/components/role-guide
- * @remarks Presentational and static.
+ * @remarks Presentational and static. A dashed action asks first.
  */
-import { Icon } from '@components/icon'
-import { IconCrown, IconHeadphones, IconUser } from '@components/icon/icons'
+import { Icon, type IconComponent } from '@components/icon'
+import { IconArrowRight, IconListDetails, IconPlayerPlay, IconPlaylistAdd, IconSettings, IconTrash } from '@components/icon/icons'
+import { PixelScene } from '@components/pixel-scene'
 import { SectionHeading } from '@components/section-heading'
 
-const roles = [
-  {
-    icon: IconCrown,
-    name: 'Host',
-    text: 'Opened the room. Decides who can add, skip, pause or reorder, for everyone or person by person.',
-  },
-  {
-    icon: IconHeadphones,
-    name: 'DJ',
-    text: 'Runs playback and the queue. The host can switch off any part of it.',
-  },
-  {
-    icon: IconUser,
-    name: 'Listener',
-    text: 'Follows along, plus whatever the host switches on. Volume and subtitles are always yours.',
-  },
+const actions = {
+  add: { icon: IconPlaylistAdd, label: 'Add to the queue' },
+  play: { icon: IconPlayerPlay, label: 'Play and pause' },
+  skip: { icon: IconArrowRight, label: 'Skip' },
+  order: { icon: IconListDetails, label: 'Reorder' },
+  remove: { icon: IconTrash, label: 'Remove' },
+  roles: { icon: IconSettings, label: 'Set roles' },
+} satisfies Record<string, { icon: IconComponent; label: string }>
+
+type Action = keyof typeof actions
+
+const roles: { name: string; text: string; can: Action[]; asks?: Action[] }[] = [
+  { name: 'Host', text: 'Opened the room. Decides who can add, skip, pause or reorder.', can: ['add', 'play', 'skip', 'order', 'remove', 'roles'] },
+  { name: 'DJ', text: 'Runs playback and the queue. The host can switch off any part of it.', can: ['add', 'play', 'skip', 'order', 'remove'] },
+  { name: 'Listener', text: 'Follows along, can add to the queue and ask for play or skip.', can: ['add'], asks: ['play', 'skip'] },
 ]
 ---
 
 <section aria-labelledby="party-roles">
-  <SectionHeading headingId="party-roles" title="Who does what" kanji="役割" />
-  <ul class="border-border bg-surface-raised rounded-editorial divide-border mt-6 grid divide-y border md:grid-cols-3 md:divide-x md:divide-y-0">
-    {
-      roles.map(({ icon, name, text }) => (
-        <li class="flex flex-col gap-2 p-6">
-          <Icon icon={icon} class="text-editorial-ink size-6" aria-hidden="true" />
-          <h3 class="font-heading text-lg font-bold">{name}</h3>
-          <p class="text-on-surface-muted text-sm leading-relaxed">{text}</p>
-        </li>
-      ))
-    }
-  </ul>
+  <SectionHeading headingId="party-roles" title="Who does what" kanji="役割">
+    <span slot="meta" class="plate-label">Set by the host</span>
+  </SectionHeading>
+  <div class="grid grid-cols-[minmax(0,1fr)] items-center gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-14">
+    <div>
+      <ul class="flex flex-col">
+        {roles.map(({ name, text, can, asks = [] }) => (
+          <li class="border-border grid grid-cols-[minmax(0,1fr)] gap-2 border-b py-3.5 md:grid-cols-[6.875rem_minmax(0,1fr)_13.875rem] md:items-center md:gap-5">
+            <h3 class="font-heading text-18 font-bold">{name}</h3>
+            <p class="text-on-surface-muted text-sm">{text}</p>
+            <div class="flex flex-wrap gap-1.5">
+              {[...can, ...asks].map((key) => {
+                const isAsked = asks.includes(key)
+                const { icon, label } = actions[key]
+                return (
+                  <span
+                    role="img"
+                    aria-label={isAsked ? `${label} (asks first)` : label}
+                    title={label}
+                    class:list={['border-neutral-600 rounded-editorial grid size-8 place-items-center border', isAsked && 'border-dashed']}
+                  >
+                    <Icon icon={icon} class="size-4" aria-hidden="true" />
+                  </span>
+                )
+              })}
+            </div>
+          </li>
+        ))}
+      </ul>
+      <p class="plate-label pt-3">Dashed: asks first</p>
+    </div>
+    <PixelScene name="sofa" class="mx-auto w-full max-w-80" />
+  </div>
 </section>

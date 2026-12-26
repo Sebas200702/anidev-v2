@@ -1,30 +1,17 @@
 /**
- * ShareRoom — shares the link of the room, or copies it.
+ * ShareRoom — opens the invite sheet of the room, on a phone.
  *
  * @module domains/party/components/RoomHeader/ShareRoom
  */
-import { shareLink } from '@components/share-button/helpers'
-import { toastInvite } from '@party/utils/toast-invite'
+import { INVITE_MODAL_ID } from '@party/components/invite-friends/constants'
 import { IconUpload } from '@tabler/icons-react'
 
-export interface ShareRoomProps {
-  code: string
-  name: string
-  className: string
-}
-
-export function ShareRoom({ code, name, className }: Readonly<ShareRoomProps>) {
-  const share = async () => {
-    const url = `${location.origin}/party/${code}`
-    toastInvite(
-      await shareLink({ title: `${name} - AniParty`, url }, navigator)
-    )
-  }
+export function ShareRoom({ className }: Readonly<{ className: string }>) {
   return (
     <button
       type="button"
-      onClick={() => void share()}
-      aria-label="Share the room"
+      data-modal-open={INVITE_MODAL_ID}
+      aria-label="Invite friends"
       className={className}
     >
       <IconUpload aria-hidden="true" className="size-5" />

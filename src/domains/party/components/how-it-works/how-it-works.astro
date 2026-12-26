@@ -1,0 +1,40 @@
+---
+/**
+ * HowItWorks — create, share, play.
+ *
+ * @module domains/party/components/how-it-works
+ * @remarks Presentational and static.
+ */
+import { PixelScene, type PixelSceneName } from '@components/pixel-scene'
+import { SectionHeading } from '@components/section-heading'
+
+const steps: { scene: PixelSceneName; title: string; text: string }[] = [
+  { scene: 'step-create', title: 'Create the room', text: 'Name it and choose who finds it: public, invite or password.' },
+  { scene: 'step-share', title: 'Share the code', text: 'Eight characters. Friends type them or open your link.' },
+  { scene: 'step-play', title: 'Press play', text: 'One play button and one queue. Late friends land on the right second.' },
+]
+---
+
+<section aria-labelledby="party-steps">
+  <SectionHeading headingId="party-steps" title="How it works" kanji="使い方">
+    <span slot="meta" class="plate-label">Three steps</span>
+  </SectionHeading>
+  <ol class="grid grid-cols-[minmax(0,1fr)] gap-9 pt-7 md:grid-cols-3 md:gap-0">
+    {steps.map(({ scene, title, text }, index) => (
+      <li
+        class:list={[
+          'relative flex flex-col items-center gap-2 text-center',
+          index > 0 &&
+            'before:border-brand-600 before:absolute before:-top-8 before:left-1/2 before:h-7 before:border-l-4 before:border-dotted md:before:top-11.5 md:before:right-1/2 md:before:-left-1/2 md:before:h-0 md:before:border-t-4 md:before:border-l-0',
+        ]}
+      >
+        <div class="bg-surface relative z-1 grid h-24 w-47 place-items-center">
+          <PixelScene name={scene} class="w-41" />
+        </div>
+        <p aria-hidden="true" class="font-heading text-brand-300 text-56 leading-none font-bold">{index + 1}</p>
+        <h3 class="font-heading text-18 font-bold">{title}</h3>
+        <p class="text-on-surface-muted max-w-[32ch] text-sm">{text}</p>
+      </li>
+    ))}
+  </ol>
+</section>
