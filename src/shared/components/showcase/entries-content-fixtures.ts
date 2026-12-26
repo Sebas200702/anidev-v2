@@ -5,7 +5,7 @@
  */
 import type { ContentSection } from '@components/prose/types'
 import { textControl } from './controls'
-import type { ShowcaseControl, ShowcaseEntry } from './types'
+import type { ShowcaseControl } from './types'
 
 export const SECTIONS: readonly ContentSection[] = [
   {
@@ -42,20 +42,3 @@ export const HERO_TEXT_CONTROLS: readonly ShowcaseControl[] = [
   textControl('lede', 'Lede'),
   textControl('kanji', 'Japanese backdrop'),
 ]
-
-/** A decorative illustration entry: one `class` prop and a small preset. */
-export const artEntry = (
-  slug: string,
-  title: string,
-  summary: string,
-  component: ShowcaseEntry['component']
-): ShowcaseEntry => ({
-  slug,
-  title,
-  owner: 'shared',
-  summary,
-  component,
-  fixture: { class: 'w-full max-w-md' },
-  controls: [textControl('class', 'Classes')],
-  presets: [{ label: 'small', values: { class: 'w-40' } }],
-})

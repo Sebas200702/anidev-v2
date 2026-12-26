@@ -12,7 +12,6 @@ import {
   EndpointPath,
   JsonView,
   ParamsTable,
-  TerminalArt,
 } from '@components/api-docs'
 import {
   EXAMPLE_BODY,
@@ -42,16 +41,6 @@ export const apiDocsShowcaseEntries: readonly ShowcaseEntry[] = [
       { name: 'endpointCount', label: 'Endpoints', kind: 'number' },
       { name: 'updated', label: 'Last updated', kind: 'text' },
     ],
-  },
-  {
-    slug: 'api-docs-terminal-art',
-    title: 'TerminalArt',
-    owner: 'shared',
-    summary:
-      'Hero illustration: a request and its JSON answer on retro terminal plates.',
-    component: TerminalArt,
-    fixture: {},
-    controls: [],
   },
   {
     slug: 'api-docs-intro',
