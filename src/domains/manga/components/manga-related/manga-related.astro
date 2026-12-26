@@ -52,7 +52,7 @@ const isFull = limit === undefined
   title="Related"
   viewAllHref={hasMore ? viewAllHref : undefined}
   viewAllLabel={`View all ${total}`}
-  count={isFull ? `${total} titles` : undefined}
+  count={isFull ? `${total} ${total === 1 ? 'title' : 'titles'}` : undefined}
   view={isFull ? 'grid' : undefined}
 >
   <div data-view="grid" class="@container">
