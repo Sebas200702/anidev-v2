@@ -18,7 +18,7 @@ interface Props {
 const { total } = Astro.props as Props
 ---
 
-<header class="grid items-center gap-7 md:grid-cols-[minmax(0,1fr)_auto]">
+<header class="grid items-center gap-9 md:grid-cols-[minmax(0,1fr)_auto]">
   <div class="flex min-w-0 flex-col gap-4">
     <p class="kicker">Living documentation</p>
     <h1 class="font-heading text-on-surface text-[clamp(34px,5vw,64px)] leading-[0.95] font-bold text-balance">
@@ -28,7 +28,7 @@ const { total } = Astro.props as Props
       Every presentational component, rendered by the server and driven by its
       own props.
     </p>
-    <div class="max-w-130" data-showcase-filter hidden>
+    <div data-showcase-filter hidden>
       <TextField
         id="showcase-filter"
         name="filter"

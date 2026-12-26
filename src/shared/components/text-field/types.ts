@@ -9,7 +9,7 @@ export interface TextFieldProps {
   name: string
   label: string
   /** Leading icon; says what the field is for at a glance. */
-  icon: IconComponent
+  icon?: IconComponent
   type?: 'text' | 'email' | 'password' | 'date' | 'search'
   value?: string
   placeholder?: string

@@ -11,7 +11,8 @@
  * takes the last one.
  */
 import { TextField } from '@components/text-field'
-import { IconTypography } from '@components/icon/icons'
+import { Icon } from '@components/icon'
+import { IconChevronDown } from '@components/icon/icons'
 import type { ShowcaseControl } from './types'
 
 interface Props {
@@ -54,7 +55,6 @@ const box =
       id={id}
       name={control.name}
       label={control.label}
-      icon={IconTypography}
       value={value}
       placeholder={control.placeholder}
       autocomplete="off"
@@ -80,7 +80,8 @@ const box =
         {control.label}
       </label>
       {control.kind === 'select' ? (
-        <select id={id} name={control.name} class={`${box} h-12`}>
+        <div class="relative">
+        <select id={id} name={control.name} class={`${box} h-12 appearance-none pr-10`}>
           <option value="">Unset</option>
           {control.options.map((option) => (
             <option value={option} selected={value === option}>
@@ -88,6 +89,8 @@ const box =
             </option>
           ))}
         </select>
+        <Icon icon={IconChevronDown} aria-hidden="true" class="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2" />
+        </div>
       ) : control.kind === 'json' ? (
         <textarea
           id={id}

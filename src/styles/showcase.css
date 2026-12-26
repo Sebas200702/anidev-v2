@@ -36,6 +36,10 @@
     --k: 0.72;
   }
 
+  .sc-scaled[data-slug="button"] {
+    --k: 0.52;
+  }
+
   [data-catalog]:not([data-searching]) [data-desktop-only] {
     display: none;
   }
@@ -51,4 +55,38 @@
   height: 420px;
   min-height: 0;
   aspect-ratio: auto;
+}
+
+/* A component taller than the canvas is read from its top. */
+.sc-scaled[data-top] {
+  top: 12px;
+  transform-origin: top center;
+  translate: -50% 0;
+  transform: scale(
+    min(var(--s) * var(--k, 1), tan(atan2(100cqw - 16px, var(--w) * 1px)))
+  );
+}
+
+/* Two blocks that fill the viewport on their own pages, drawn at card size. */
+.sc-scaled[data-slug="auth-artwork"] > div > * {
+  position: relative;
+  inset: auto;
+  height: 250px;
+}
+
+.sc-scaled[data-slug="profile-card"] section {
+  height: auto;
+  min-height: 0;
+}
+
+.sc-scaled[data-slug="profile-card"] section > div:first-child {
+  position: relative;
+  height: 180px;
+}
+
+.sc-scaled[data-slug="profile-card"] section > div:nth-child(2) {
+  position: relative;
+  inset: auto;
+  margin-top: -64px;
+  padding-inline: 24px;
 }

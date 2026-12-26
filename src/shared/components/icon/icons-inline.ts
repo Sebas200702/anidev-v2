@@ -37,6 +37,7 @@ export {
   IconLayoutList,
   IconLetterCase,
   IconLink,
+  IconShare2,
   IconListNumbers,
   IconLogout,
   IconLogout2,

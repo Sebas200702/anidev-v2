@@ -1,6 +1,6 @@
 ---
 /**
- * TextField — one labelled input with a leading icon and its states.
+ * TextField — one labelled input, with an optional leading icon, and its states.
  *
  * @module shared/components/text-field
  * @remarks
@@ -47,11 +47,13 @@ const errorId = `${id}-error`
   <div
     class="rounded-editorial bg-surface-raised border-border-strong focus-within:border-brand-700! focus-within:shadow-hard group-data-[state=error]/field:border-danger! group-data-[state=error]/field:focus-within:shadow-hard-danger flex h-12 items-center border-2 transition-[border-color,box-shadow] duration-200 hover:border-neutral-500 motion-reduce:transition-none"
   >
-    <Icon
-      icon={LeadingIcon}
-      aria-hidden="true"
-      class="text-on-surface-muted group-focus-within/field:text-editorial-ink group-data-[state=error]/field:text-danger ml-3.5 size-5 shrink-0 transition-colors"
-    />
+    {LeadingIcon && (
+      <Icon
+        icon={LeadingIcon}
+        aria-hidden="true"
+        class="text-on-surface-muted group-focus-within/field:text-editorial-ink group-data-[state=error]/field:text-danger ml-3.5 size-5 shrink-0 transition-colors"
+      />
+    )}
     <input
       id={id}
       name={name}
