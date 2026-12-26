@@ -8,7 +8,8 @@
  * openings and endings (`shape="disc"`). Numbered nodes on one rail (accent up
  * to the current title), covers below; the track scrolls like a shelf rail
  * (same delegated arrows and progress line) and `script.ts` brings the current
- * title into view. The `lead` slot sits between the header and the path.
+ * title into view. The `lead` slot sits between the header and the path,
+ * `tail` under it.
  * Renders nothing for fewer than two entries.
  *
  * @example
@@ -59,10 +60,12 @@ const control = 'button-secondary button-icon button-icon-sm'
         {!isBeside && <p slot="meta" class="plate-label">{note}</p>}
         {
           isBeside && viewAllHref && (
-            <a slot="meta" href={viewAllHref} class="button-rule ml-auto min-h-11 font-bold md:hidden">
-              {viewAllLabel ?? 'View all'}
-              <Icon icon={IconArrowRight} aria-hidden="true" class="size-4" />
-            </a>
+            <span slot="meta" class="ml-auto md:hidden">
+              <a href={viewAllHref} class="button-rule min-h-11 font-bold">
+                {viewAllLabel ?? 'View all'}
+                <Icon icon={IconArrowRight} aria-hidden="true" class="size-4" />
+              </a>
+            </span>
           )
         }
         <Fragment slot="controls">
@@ -85,6 +88,7 @@ const control = 'button-secondary button-icon button-icon-sm'
           />
         ))}
       </ol>
+      <slot name="tail" />
     </section>
   )
 }
