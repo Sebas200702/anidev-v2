@@ -86,3 +86,24 @@ describe('fetchAnimeEpisodes', () => {
     expect(await fetchAnimeEpisodes(21, fetcher)).toBeUndefined()
   })
 })
+
+describe('fetchAnimeEpisodes with unreleased episodes', () => {
+  it('leaves them out of the picker', async () => {
+    const release = (airsAt: string | null) => ({
+      airsAt,
+      isEstimated: false,
+      isDayKnown: true,
+    })
+    const data = [
+      { number: 1, release: null },
+      { number: 2, release: release('2020-01-01T00:00:00Z') },
+      { number: 3, release: release(null) },
+    ]
+    const found = await fetchAnimeEpisodes(1, async () => ({
+      ok: true,
+      json: async () => ({ data, meta: { total: 3 } }),
+    }))
+    expect(found?.episodes.map(({ number }) => number)).toEqual([1, 2])
+    expect(found?.total).toBe(2)
+  })
+})

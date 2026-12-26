@@ -46,7 +46,7 @@ const ROWS: Row[] = (
       'animeCarouselCache',
       '@anime/cache/anime-carousel/cache',
       [{ genreId: 7, years: { from: 2000, to: 2010 } }],
-      'anime:carousel:pool:v3:g7:y2000-2010',
+      'anime:carousel:pool:v4:g7:y2000-2010',
       86400,
     ],
     [
@@ -74,7 +74,7 @@ const ROWS: Row[] = (
       'animeFeatureCache',
       '@anime/cache/anime-feature/cache',
       ['trending', { genreId: 7 }],
-      'anime:carousel:feature:v4:trending:g7:yany-now',
+      'anime:carousel:feature:v5:trending:g7:yany-now',
       86400,
     ],
     [

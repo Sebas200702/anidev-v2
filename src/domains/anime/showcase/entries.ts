@@ -17,6 +17,7 @@ import CarouselItem from '@anime/components/anime-carousel/carousel-item/carouse
 import { animeCardFixture, carouselItemFixture } from '@anime/fixtures'
 import { animeScoreControl, animeStatusControl } from './controls'
 import type { ShowcaseEntry } from '@components/showcase'
+import { comingSoonEntries } from './entries-coming-soon'
 import { animeDetailEntries } from './entries-details'
 import { animeCalendarEntries } from './entries-calendar'
 import { animeLandingEntries } from './entries-landing'
@@ -131,4 +132,5 @@ export const animeShowcaseEntries: readonly ShowcaseEntry[] = [
   ...animeLandingEntries,
   ...animeCalendarEntries,
   ...animeDetailEntries,
+  ...comingSoonEntries,
 ]

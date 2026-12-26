@@ -8,7 +8,8 @@
  * tabs (timeline, characters, staff, music, media, related). One rest route serves both
  * so the container logic lives once. A stale slug 301s to the canonical slug
  * keeping the tab, `/overview` 301s to the bare URL, an unknown tab is a 404,
- * and a known tab with no data 302s to Overview (the data may come back).
+ * and a known tab with no data 302s to Overview (the data may come back). The
+ * cache is cut short when a listed episode is about to air.
  */
 import { AnimeDetails } from '@anime/components/anime-details'
 import ServiceUnavailable from '@components/service-unavailable/service-unavailable.astro'
@@ -23,6 +24,9 @@ import { loadAnimeDetailSections } from '@anime/utils/load-anime-detail-sections
 import { parseAnimeTimelineOrder } from '@anime/utils/anime-timeline-order'
 import { buildAnimePageJsonLd, buildAnimePageMeta } from '@anime/utils/page-meta'
 import { resolveAnimePage } from '@anime/utils/resolve-anime-page'
+import { releaseCacheControl } from '@anime/utils/episode-release'
+import { HTML_CACHE_TAG } from '@middleware/html-cache'
+import { hasAuthCookie } from '@middleware/session-cookies'
 import { ShareButton } from '@shared/components'
 import { AddToList } from '@user/components'
 import { AddToMenu } from '@components/add-to-menu'
@@ -60,6 +64,18 @@ if (
 ) {
   const { malId, slug } = resolution.anime
   return Astro.redirect(buildAnimeTabHref({ malId, slug, tab: 'overview' }), 302)
+}
+const cacheControl =
+  resolution.kind === 'ok'
+    ? releaseCacheControl(
+        sections?.episodes?.list.map(({ release }) => release) ?? [],
+        Date.now(),
+        hasAuthCookie(Astro.request.headers.get('cookie'))
+      )
+    : undefined
+if (cacheControl) {
+  Astro.response.headers.set('Cache-Control', cacheControl)
+  Astro.response.headers.set('Cache-Tag', HTML_CACHE_TAG)
 }
 ---
 

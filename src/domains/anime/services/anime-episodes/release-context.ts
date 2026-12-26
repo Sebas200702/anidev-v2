@@ -8,3 +8,7 @@ import { jstDateOf } from '@anime/utils/calendar-time'
 
 export const loadReleaseContext = (malId: number) =>
   animeEpisodesRepository.getReleaseContext(malId, jstDateOf(Date.now()))
+
+/** The same for several anime at once. */
+export const loadReleaseContexts = (malIds: readonly number[]) =>
+  animeEpisodesRepository.getReleaseContexts(malIds, jstDateOf(Date.now()))

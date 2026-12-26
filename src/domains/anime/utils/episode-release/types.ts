@@ -12,6 +12,8 @@ export interface EpisodeRelease {
   isEstimated: boolean
   /** `false` when only the month or year of `airsAt` means anything. */
   isDayKnown: boolean
+  /** `false` when the hour of `airsAt` is only Japan's midnight. */
+  isTimeKnown: boolean
 }
 
 /** What the rule needs to know about the anime. Dates are `YYYY-MM-DD`. */
@@ -22,6 +24,8 @@ export interface EpisodeReleaseFacts {
   broadcastTime: string | null
   airedFrom: string | null
   airedTo: string | null
+  /** Announced episode total; missing or 0 when unknown. */
+  episodes?: number | null
 }
 
 /** An episode with the air date stored on it, if any. */

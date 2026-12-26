@@ -9,6 +9,7 @@ import {
   type EpisodeReleaseFacts,
   isReleased,
   resolveEpisodeRelease,
+  resolvePremiere,
 } from '@anime/utils/episode-release'
 
 const airing: EpisodeReleaseFacts = {
@@ -30,11 +31,12 @@ const resolve = (
   dated: DatedEpisode[] = []
 ) => resolveEpisodeRelease(facts, dated, { number, aired })
 
-const at = (airsAt: string, isEstimated = false, isDayKnown = true) => ({
-  airsAt,
-  isEstimated,
-  isDayKnown,
-})
+const at = (
+  airsAt: string,
+  isEstimated = false,
+  isDayKnown = true,
+  isTimeKnown = true
+) => ({ airsAt, isEstimated, isDayKnown, isTimeKnown })
 
 describe('resolveEpisodeRelease: own date', () => {
   it('uses the broadcast hour in Japan', () => {
@@ -44,7 +46,7 @@ describe('resolveEpisodeRelease: own date', () => {
   it('uses 00:00 JST when the hour is unknown', () => {
     const facts = { ...airing, broadcastTime: null }
     expect(resolve(12, '2026-12-27', facts)).toEqual(
-      at('2026-12-26T15:00:00.000Z')
+      at('2026-12-26T15:00:00.000Z', false, true, false)
     )
   })
 
@@ -66,8 +68,21 @@ describe('resolveEpisodeRelease: own date', () => {
 })
 
 describe('resolveEpisodeRelease: not started', () => {
-  it('dates every episode at the premiere', () => {
-    expect(resolve(3, null, upcoming)).toEqual(at('2027-04-04T07:30:00.000Z'))
+  it('dates episode 1 at the premiere', () => {
+    expect(resolve(1, null, upcoming)).toEqual(at('2027-04-04T07:30:00.000Z'))
+  })
+
+  it('estimates later episodes weekly from a confirmed premiere', () => {
+    expect(resolve(3, null, upcoming)).toEqual(
+      at('2027-04-18T07:30:00.000Z', true)
+    )
+  })
+
+  it.each([
+    ['no broadcast day', { ...upcoming, broadcastDay: null }],
+    ['no premiere', { ...upcoming, airedFrom: null }],
+  ])('leaves a later episode undated with %s', (_name, facts) => {
+    expect(resolve(2, null, facts)?.airsAt).toBeNull()
   })
 
   it('is unreleased without a date when there is no premiere', () => {
@@ -76,6 +91,7 @@ describe('resolveEpisodeRelease: not started', () => {
       airsAt: null,
       isEstimated: false,
       isDayKnown: false,
+      isTimeKnown: false,
     })
     expect(isReleased(release, Date.parse('2099-01-01'))).toBe(false)
   })
@@ -147,7 +163,51 @@ describe('isReleased', () => {
     expect(isReleased(release, instant)).toBe(true)
   })
 
+  it('stays locked while the day is unconfirmed', () => {
+    const unconfirmed = at('2026-11-30T15:00:00.000Z', false, false, false)
+    expect(isReleased(unconfirmed, Date.parse('2099-01-01'))).toBe(false)
+  })
+
   it('has no restriction without a release', () => {
     expect(isReleased(null, 0)).toBe(true)
+  })
+})
+
+describe('resolvePremiere', () => {
+  it('dates episode 1 of an unaired anime only', () => {
+    expect(resolvePremiere(upcoming)).toEqual(at('2027-04-04T07:30:00.000Z'))
+    expect(resolvePremiere(airing)).toBeNull()
+  })
+})
+
+describe('resolveEpisodeRelease: above the announced total', () => {
+  const blocked = {
+    airsAt: null,
+    isEstimated: false,
+    isDayKnown: false,
+    isTimeKnown: false,
+  }
+  const twelve = { ...airing, episodes: 12 }
+
+  it.each([
+    ['airing', twelve],
+    ['not started', { ...upcoming, episodes: 12 }],
+  ])('invents no date while %s', (_name, facts) => {
+    expect(resolve(13, null, facts)).toEqual(blocked)
+    expect(resolve(12, null, facts)?.airsAt).not.toBeNull()
+  })
+
+  it('keeps estimating when a dated episode proves the total stale', () => {
+    const dated = [{ number: 13, aired: '2026-12-20' }]
+    expect(resolve(14, null, twelve, dated)?.airsAt).not.toBeNull()
+  })
+
+  it('leaves a finished anime released', () => {
+    const facts = { ...twelve, status: 'Finished Airing' }
+    expect(resolve(13, null, facts)).toBeNull()
+  })
+
+  it('ignores a total of zero', () => {
+    expect(resolve(13, null, { ...airing, episodes: 0 })?.airsAt).not.toBeNull()
   })
 })

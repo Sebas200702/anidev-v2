@@ -70,6 +70,8 @@ export interface EpisodeSession {
   isBuffering: boolean
   /** A source change is loading (the poster and spinner cover the frame). */
   isSwitching: boolean
+  /** The episode was refused because it has not aired yet. */
+  isNotAired: boolean
   /** Why the last source change was reverted, shown on the bar. */
   notice?: string
 }
@@ -95,6 +97,7 @@ const createEmptySession = (): EpisodeSession => ({
   resume: { prompt: 'none', savedAt: 0 },
   isBuffering: false,
   isSwitching: false,
+  isNotAired: false,
   notice: undefined,
 })
 

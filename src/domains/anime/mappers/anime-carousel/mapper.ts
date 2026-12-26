@@ -16,6 +16,7 @@ import { buildMediaUrl } from '@media/mappers/media-url'
 import type { MediaAsset } from '@media/types'
 import { slugify } from '@utils/string'
 import { listArtworkCandidates } from './artwork'
+import { premiereOf } from './premiere'
 import type { MapCarouselItemInput } from './types'
 
 type MediaSize = (typeof CAROUSEL_MEDIA_SIZES)[number]
@@ -147,4 +148,5 @@ export const mapCarouselItem = ({
   score: anime.score ?? 0,
   year: anime.year ?? 0,
   season: anime.season ?? 'Unknown',
+  ...premiereOf(anime),
 })

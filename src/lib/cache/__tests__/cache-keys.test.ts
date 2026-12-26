@@ -67,10 +67,10 @@ describe('versioned cache keys are byte-identical to the legacy literals', () =>
       /^anime:list:v5:\{.*\}:items$/
     )
     expect(animeCarouselCache.key({})).toBe(
-      'anime:carousel:pool:v3:gany:yany-now'
+      'anime:carousel:pool:v4:gany:yany-now'
     )
     expect(animeFeatureCache.key('banner', {})).toMatch(
-      /^anime:carousel:feature:v4:banner:/
+      /^anime:carousel:feature:v5:banner:/
     )
   })
 

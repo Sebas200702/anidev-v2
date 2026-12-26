@@ -128,3 +128,22 @@ describe('loadMangaResume', () => {
     expect(await loadMangaResume(3, rows())).toBeNull()
   })
 })
+
+describe('loadAnimeResume before the next episode airs', () => {
+  const release = (airsAt: string) => ({
+    id: 6,
+    release: { airsAt, isEstimated: true, isDayKnown: true },
+  })
+
+  it('has nothing to continue until it airs', async () => {
+    readLocalAnime.mockReturnValue([local(5, 100, 10)])
+    fetchEpisodeStill.mockResolvedValueOnce(release('2999-01-01T00:00:00Z'))
+    expect(await loadAnimeResume(1, rows())).toBeNull()
+  })
+
+  it('continues with it once aired', async () => {
+    readLocalAnime.mockReturnValue([local(5, 100, 10)])
+    fetchEpisodeStill.mockResolvedValueOnce(release('2020-01-01T00:00:00Z'))
+    expect(await loadAnimeResume(1, rows())).toEqual({ number: 6, share: 0 })
+  })
+})

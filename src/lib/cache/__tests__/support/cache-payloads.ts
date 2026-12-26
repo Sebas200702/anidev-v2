@@ -49,6 +49,7 @@ const episodeRelease = {
   airsAt: '1998-10-23T09:00:00.000Z',
   isEstimated: false,
   isDayKnown: true,
+  isTimeKnown: true,
 }
 
 /** Payload per versioned cache that has a committed fixture. */
@@ -75,7 +76,7 @@ export const GUARDED_PAYLOADS: Partial<Record<CacheVersionName, unknown>> = {
   },
   animeTimeline: animeTimelineFixture,
   authArtwork: [authArtworkSlide],
-  animeFeature: animeFeatureFixture,
+  animeFeature: { ...animeFeatureFixture, release: episodeRelease },
   musicLanding: musicLandingFixture,
   mangaLanding: mangaLandingFixture,
   animeCalendar: {

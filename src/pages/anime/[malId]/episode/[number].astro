@@ -8,18 +8,24 @@
  * episode window, then renders `PlayerPageLayout` with the episode as the
  * item context and the anime as the parent entity, with the franchise watch
  * order path between them. The upcoming episodes go to the shell as the queue
- * seed; the title lives in the dock meta line.
+ * seed; the title lives in the dock meta line. An episode that has not aired
+ * gets the unavailable frame, and unaired ones are left out of next and queue.
  */
 import { mapEpisodeToMediaItem } from '@anime/mappers/episode-media-item'
 import { mapEpisodePageBlocks } from '@anime/mappers/episode-page-blocks'
 import { loadEpisodePage } from '@anime/services/anime-episodes/page-loader'
 import { AnimePlayerOrder } from '@anime/components/anime-player-order'
 import { animeWatchOrderService } from '@anime/services/anime-watch-order'
+import { ComingSoon } from '@anime/components/coming-soon'
+import { IconClock } from '@components/icon/icons'
+import { releaseCacheControl } from '@anime/utils/episode-release'
+import { mapAiredWindow } from '@anime/mappers/aired-window'
+import { HTML_CACHE_TAG } from '@middleware/html-cache'
+import { hasAuthCookie } from '@middleware/session-cookies'
 import { ItemContext } from '@player/components/item-context'
 import { ParentEntityCard } from '@player/components/parent-entity-card'
 import { PlayerPageLayout } from '@player/components/player-page-layout'
 import { SpoilerCover } from '@settings/components/spoiler-cover'
-import { UPCOMING_EPISODES_LIMIT } from '@player/utils/next-episode'
 import Base from '@layouts/base-layout.astro'
 import { buildMetaDescription } from '@seo/utils/meta-description'
 import { buildOgImageUrl } from '@seo/utils/og-image/build-url'
@@ -52,24 +58,22 @@ const { episode, anime, full, episodeWindow } = loaded
 const episodeHref = (number: number) => `/anime/${malId}/episode/${number}`
 const previousEpisodeHref =
   episodeNumber > 1 ? episodeHref(episodeNumber - 1) : undefined
-const nextEpisodeHref =
-  episodeNumber < episodeWindow.total
-    ? episodeHref(episodeNumber + 1)
-    : undefined
-
-const nextEpisode = episodeWindow.list.find(
-  ({ number }) => number === episodeNumber + 1
+const now = Date.now()
+const { isLocked, nextEpisode, nextEpisodeHref, upcoming } = mapAiredWindow({
+  episode,
+  window: episodeWindow,
+  now,
+  hrefFor: episodeHref,
+})
+const cacheControl = releaseCacheControl(
+  [episode, ...episodeWindow.list].map(({ release }) => release),
+  now,
+  hasAuthCookie(Astro.request.headers.get('cookie'))
 )
-const upcoming = JSON.stringify(
-  episodeWindow.list
-    .filter(({ number }) => number > episodeNumber)
-    .slice(0, UPCOMING_EPISODES_LIMIT)
-    .map(({ number, title, imageUrl }) => ({
-      n: number,
-      t: title || `Episode ${number}`,
-      i: imageUrl || undefined,
-    }))
-)
+if (cacheControl) {
+  Astro.response.headers.set('Cache-Control', cacheControl)
+  Astro.response.headers.set('Cache-Tag', HTML_CACHE_TAG)
+}
 const playerItem = mapEpisodeToMediaItem({
   malId,
   animeTitle: anime.title,
@@ -103,7 +107,9 @@ const pageTitle = episode.title
   : `${anime.title} Episode ${episode.number} - AniDev`
 const pageDescription = buildMetaDescription(
   episode.synopsis,
-  `Watch ${anime.title} episode ${episode.number} online on AniDev.`
+  isLocked
+    ? `${anime.title} episode ${episode.number} is coming soon to AniDev.`
+    : `Watch ${anime.title} episode ${episode.number} online on AniDev.`
 )
 ---
 
@@ -120,6 +126,8 @@ const pageDescription = buildMetaDescription(
     item={playerItem}
     previousHref={previousEpisodeHref}
     upcoming={upcoming}
+    isUnavailable={isLocked}
+    unavailableMessage={isLocked ? { title: 'Coming soon', icon: IconClock } : undefined}
     next={
       nextEpisodeHref
         ? {
@@ -131,6 +139,13 @@ const pageDescription = buildMetaDescription(
         : undefined
     }
   >
+    {isLocked && (
+      <ComingSoon
+        slot="unavailable-detail"
+        release={episode.release}
+        countdown
+      />
+    )}
     <SpoilerCover />
     <ItemContext
       {...context}

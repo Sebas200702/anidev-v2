@@ -7,6 +7,8 @@
  * Never throws: a failed first request is `undefined`, which the picker
  * shows as an error.
  */
+import { isReleased } from '@anime/utils/episode-release'
+import type { EpisodeRelease } from '@anime/utils/episode-release'
 import { QUEUE_ADD_LIMIT } from './constants'
 import type { PickerChapter, PickerEpisode } from './types'
 
@@ -30,7 +32,12 @@ const readJson = async <T>(
 }
 
 interface EpisodesPage {
-  data?: { number?: unknown; title?: unknown; imageUrl?: unknown }[]
+  data?: {
+    number?: unknown
+    title?: unknown
+    imageUrl?: unknown
+    release?: EpisodeRelease | null
+  }[]
   meta?: { total?: number; hasNext?: boolean }
 }
 
@@ -47,9 +54,12 @@ const toEpisode = (
   }
 }
 
-/** The episodes of one page, in order. */
+const hasAired = ({ release }: NonNullable<EpisodesPage['data']>[number]) =>
+  isReleased(release ?? null, Date.now())
+
+/** The aired episodes of one page, in order. */
 const toEpisodes = (body: EpisodesPage | undefined): PickerEpisode[] =>
-  (body?.data ?? []).flatMap((row) => {
+  (body?.data ?? []).filter(hasAired).flatMap((row) => {
     const episode = toEpisode(row)
     return episode ? [episode] : []
   })
@@ -60,7 +70,8 @@ const toEpisodes = (body: EpisodesPage | undefined): PickerEpisode[] =>
  *
  * @remarks Page 1 gives the total; the remaining pages (up to the limit) are
  * then asked for together. A later page that fails is left out. Without a
- * total the pages are read one by one while `hasNext` holds.
+ * total the pages are read one by one while `hasNext` holds. Unreleased
+ * episodes are neither listed nor counted.
  * @returns The episodes and the anime's episode count, or `undefined` when
  * the first page failed
  */
@@ -77,21 +88,27 @@ export const fetchAnimeEpisodes = async (
   if (!first) return undefined
   const total = first.meta?.total
   const maxPages = Math.ceil(QUEUE_ADD_LIMIT / EPISODE_PAGE_SIZE)
-  const episodes = toEpisodes(first)
+  const bodies: (EpisodesPage | undefined)[] = [first]
   if (typeof total === 'number') {
     const pages = Math.min(Math.ceil(total / EPISODE_PAGE_SIZE), maxPages)
     const rest = await Promise.all(
       Array.from({ length: Math.max(pages - 1, 0) }, (_, i) => readPage(i + 2))
     )
-    for (const body of rest) episodes.push(...toEpisodes(body))
+    bodies.push(...rest)
   } else {
     let body: EpisodesPage | undefined = first
     for (let page = 2; body?.meta?.hasNext && page <= maxPages; page++) {
       body = await readPage(page)
-      episodes.push(...toEpisodes(body))
+      bodies.push(body)
     }
   }
-  return { episodes: episodes.slice(0, QUEUE_ADD_LIMIT), total: total ?? 0 }
+  const unaired = bodies
+    .flatMap((body) => body?.data ?? [])
+    .filter((row) => !hasAired(row)).length
+  return {
+    episodes: bodies.flatMap(toEpisodes).slice(0, QUEUE_ADD_LIMIT),
+    total: total === undefined ? 0 : total - unaired,
+  }
 }
 
 interface ChaptersBody {

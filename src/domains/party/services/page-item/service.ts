@@ -4,11 +4,14 @@
  * @module domains/party/services/page-item/service
  * @remarks
  * Reads the same records as the page, so a room gets the item without anybody
- * loading that page. `undefined` when there is nothing to play there.
+ * loading that page. `undefined` when there is nothing to play there, an
+ * episode that has not aired included: the room refuses it and the person lands
+ * on its page.
  */
 import { mapEpisodeToMediaItem } from '@anime/mappers/episode-media-item'
 import { animeService } from '@anime/services/anime'
 import { animeEpisodesService } from '@anime/services/anime-episodes'
+import { isReleased } from '@anime/utils/episode-release'
 import { mangaChaptersService } from '@manga/services/manga-chapters'
 import { mangaFullService } from '@manga/services/manga-full'
 import { parseChapterId } from '@manga/utils/manga-chapter-id'
@@ -32,6 +35,7 @@ const loadEpisode = async ({ malId, number }: PageOf<'episode'>) => {
     animeEpisodesService.getEpisodeForPage(malId, number),
     animeService.getAnimeDetails(malId),
   ])
+  if (!isReleased(episode.release ?? null, Date.now())) return undefined
   return mapEpisodeToMediaItem({
     malId,
     animeTitle: anime.title,

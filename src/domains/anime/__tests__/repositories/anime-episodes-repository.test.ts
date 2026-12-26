@@ -76,3 +76,54 @@ describe('animeEpisodesRepository', () => {
     ).rejects.toBeInstanceOf(InfraError)
   })
 })
+
+describe('animeEpisodesRepository.getReleaseContexts', () => {
+  const row = (malId: number) => ({
+    malId,
+    status: 'Currently Airing',
+    broadcastDay: 'Saturdays',
+    broadcastTime: null,
+    airedFrom: new Date('2026-01-03T00:00:00Z'),
+    airedTo: null,
+    episodes: 12,
+    dated: [{ number: 1, aired: '2026-01-03' }],
+  })
+
+  it('maps every anime from one query', async () => {
+    select.mockReturnValue(chainResolving([row(1), row(2)]))
+    const found = await animeEpisodesRepository.getReleaseContexts(
+      [1, 2],
+      '2026-02-01'
+    )
+    expect(select).toHaveBeenCalledTimes(1)
+    expect(found.get(2)).toEqual({
+      facts: {
+        status: 'Currently Airing',
+        broadcastDay: 'Saturdays',
+        broadcastTime: null,
+        airedFrom: '2026-01-03',
+        airedTo: null,
+        episodes: 12,
+      },
+      dated: [{ number: 1, aired: '2026-01-03' }],
+    })
+  })
+
+  it('asks nothing for no anime', async () => {
+    const found = await animeEpisodesRepository.getReleaseContexts(
+      [],
+      '2026-02-01'
+    )
+    expect(found.size).toBe(0)
+    expect(select).not.toHaveBeenCalled()
+  })
+
+  it('still answers one anime', async () => {
+    select.mockReturnValue(chainResolving([row(7)]))
+    const context = await animeEpisodesRepository.getReleaseContext(
+      7,
+      '2026-02-01'
+    )
+    expect(context?.dated).toHaveLength(1)
+  })
+})

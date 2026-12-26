@@ -9,6 +9,7 @@
  * @see {@link animeEpisodesService}
  */
 import { z } from 'zod'
+import { episodeReleaseSchema } from './episode-release-schema'
 import {
   EPISODE_MAX_PAGE,
   EPISODE_PAGE_DEFAULT_LIMIT,
@@ -41,14 +42,7 @@ export const animeEpisodeItemSchema = z.object({
   aired: z.string().nullable(),
   imageUrl: mediaUrlSchema,
   altImageText: z.string(),
-  /** `null` = no restriction; compare `airsAt` with now, never cached flags. */
-  release: z
-    .object({
-      airsAt: z.string().nullable(),
-      isEstimated: z.boolean(),
-      isDayKnown: z.boolean(),
-    })
-    .nullable(),
+  release: episodeReleaseSchema,
 })
 
 /**

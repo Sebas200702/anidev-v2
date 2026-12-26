@@ -104,3 +104,23 @@ describe('fetchEpisodesAfter', () => {
     })
   })
 })
+
+describe('fetchEpisodesAfter with unreleased episodes', () => {
+  it('neither offers nor counts them', async () => {
+    const release = (airsAt: string) => ({
+      airsAt,
+      isEstimated: false,
+      isDayKnown: true,
+    })
+    const data = [
+      { number: 2, release: release('2020-01-01T00:00:00Z') },
+      { number: 3, release: release('2999-01-01T00:00:00Z') },
+    ]
+    const { episodes, total } = await fetchEpisodesAfter(1, 1, async () => ({
+      ok: true,
+      json: async () => ({ data, meta: { total: 3 } }),
+    }))
+    expect(episodes.map(({ number }) => number)).toEqual([2])
+    expect(total).toBe(2)
+  })
+})

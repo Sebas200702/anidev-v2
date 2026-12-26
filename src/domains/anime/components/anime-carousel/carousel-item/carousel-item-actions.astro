@@ -10,14 +10,19 @@
  * (`/anime/:malId/episode/1`) and More info the anime page (canonical slug
  * URL). On mobile they split the width evenly;
  * labels never break, so in a narrow box (the feature banner) the second
- * one wraps to its own row.
+ * one wraps to its own row. An anime whose episode 1 has not aired shows
+ * "Coming soon" with the date instead of Watch Now.
  */
+import { ComingSoon } from '@anime/components/coming-soon'
+import { isReleased } from '@anime/utils/episode-release'
 import { Icon } from '@components/icon'
 import { buildCatalogHref } from '@utils/entity-route'
 import { IconListDetails, IconPlayerPlay } from '@components/icon/icons'
 import type { CarouselItemProps as Props } from './types'
 
 const { item } = Astro.props as Props
+const release = item.release ?? null
+const isLocked = !isReleased(release, Date.now())
 ---
 
 <ul
@@ -25,13 +30,17 @@ const { item } = Astro.props as Props
   aria-label="Actions"
 >
   <li class="flex flex-[1_1_9rem] sm:flex-none">
-    <a
-      href={`/anime/${item.malId}/episode/1`}
-      class="button-primary flex-1 whitespace-nowrap sm:min-w-39 sm:flex-none"
-    >
-      <Icon icon={IconPlayerPlay} class="size-5" strokeWidth={2} aria-hidden="true" />
-      <span>Watch Now</span>
-    </a>
+    {isLocked ? (
+      <ComingSoon release={release} class="min-h-11" />
+    ) : (
+      <a
+        href={`/anime/${item.malId}/episode/1`}
+        class="button-primary flex-1 whitespace-nowrap sm:min-w-39 sm:flex-none"
+      >
+        <Icon icon={IconPlayerPlay} class="size-5" strokeWidth={2} aria-hidden="true" />
+        <span>Watch Now</span>
+      </a>
+    )}
   </li>
   <li class="flex flex-[1_1_9rem] sm:flex-none">
     <a

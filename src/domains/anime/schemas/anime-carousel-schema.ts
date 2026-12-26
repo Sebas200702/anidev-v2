@@ -8,6 +8,7 @@
  */
 import { createApiResponseSchema } from '@shared/schemas/api-schema'
 import { z } from 'zod'
+import { episodeReleaseSchema } from './episode-release-schema'
 
 /** Validates a genre chip rendered on a slide. */
 export const carouselGenreSchema = z.object({
@@ -37,6 +38,8 @@ export const carouselItemSchema = z.object({
   score: z.number(),
   year: z.number(),
   season: z.string(),
+  /** Episode 1's release; absent once the anime has started. */
+  release: episodeReleaseSchema.optional(),
 })
 
 /** **Response envelope** — `{ data: CarouselItem[] }`. */

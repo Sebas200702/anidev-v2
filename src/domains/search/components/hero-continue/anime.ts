@@ -7,6 +7,7 @@
  * episode hands over to the next one, and after the last one there is nothing
  * to continue.
  */
+import { isReleased } from '@anime/utils/episode-release'
 import type { ContinueFetch } from '@search/components/continue-shelf/account'
 import { fetchEpisodeStill } from '@search/components/continue-shelf/episode-still'
 import { isFinishedPosition } from '@search/components/continue-shelf/finished'
@@ -80,7 +81,9 @@ export const loadAnimeResume = async (
   const { number, seconds, duration, completed } = latest
   if (completed || isFinishedPosition(seconds, duration)) {
     const next = await fetchEpisodeStill(fetchImpl, malId, number + 1)
-    return next ? { number: number + 1, share: 0 } : null
+    return next && isReleased(next.release ?? null, Date.now())
+      ? { number: number + 1, share: 0 }
+      : null
   }
   return { number, share: duration > 0 ? seconds / duration : 0 }
 }

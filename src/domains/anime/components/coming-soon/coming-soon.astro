@@ -1,0 +1,69 @@
+---
+/**
+ * ComingSoon — tag, date and optional countdown of an unreleased episode.
+ *
+ * @module domains/anime/components/coming-soon
+ * @remarks
+ * The server writes Japan's time, since the page is shared by every viewer;
+ * `client.ts` rewrites it in the viewer's zone and keeps the countdown. The
+ * countdown shows only under 7 days of a confirmed hour.
+ *
+ * @example
+ * ```astro
+ * <ComingSoon release={episode.release} countdown />
+ * ```
+ */
+import {
+  type EpisodeRelease,
+  RELEASE_HOME_ZONE,
+  comingSoonLabel,
+} from '@anime/utils/episode-release'
+
+interface Props {
+  release: EpisodeRelease | null
+  countdown?: boolean
+  class?: string
+}
+
+const { release, countdown = false, class: className } = Astro.props as Props
+const { status, date } = comingSoonLabel(release, {
+  timeZone: RELEASE_HOME_ZONE,
+  now: Date.now(),
+})
+const isHourShown =
+  !!release?.isTimeKnown && release.isDayKnown && !release.isEstimated
+---
+
+<span
+  data-coming-soon
+  class:list={['flex flex-wrap items-center gap-x-2 gap-y-1', className]}
+>
+  <span class="font-label rounded-editorial border-border-strong bg-surface-raised text-on-surface border px-1.5 py-0.5 text-11 tracking-[0.14em] uppercase">
+    {status}
+  </span>
+  {date && (
+    <time
+      datetime={release?.airsAt}
+      data-release={JSON.stringify(release)}
+      class="text-on-surface text-sm"
+    >
+      {isHourShown ? `${date} JST` : date}
+    </time>
+  )}
+  {countdown && isHourShown && (
+    <span
+      hidden
+      data-release-countdown={release?.airsAt}
+      class="text-on-surface-muted text-sm"
+    />
+  )}
+</span>
+
+<script>
+  import { ANIME_TAB_SWAPPED_EVENT } from '@anime/utils/anime-detail-tab'
+  import { mountOnPage } from '@utils/mount-on-page'
+  import { initComingSoon, paintComingSoon } from './client'
+
+  mountOnPage('[data-coming-soon]', initComingSoon)
+  document.addEventListener(ANIME_TAB_SWAPPED_EVENT, () => paintComingSoon())
+</script>

@@ -79,3 +79,24 @@ describe('continue shelf after an episode is finished', () => {
     expect(await shelf(1000, [])).toEqual([])
   })
 })
+
+describe('continue shelf with an unreleased next episode', () => {
+  const airing = (airsAt: string) =>
+    EPISODES.map((episode) =>
+      episode.number === 4
+        ? {
+            ...episode,
+            release: { airsAt, isEstimated: false, isDayKnown: true },
+          }
+        : episode
+    )
+
+  it('leaves the title out, like after the last episode', async () => {
+    expect(await shelf(1000, airing('2999-01-01T00:00:00.000Z'))).toEqual([])
+  })
+
+  it('offers it once it has aired', async () => {
+    const [item] = await shelf(1000, airing('2020-01-01T00:00:00.000Z'))
+    expect(item).toMatchObject({ episodeNumber: 4 })
+  })
+})

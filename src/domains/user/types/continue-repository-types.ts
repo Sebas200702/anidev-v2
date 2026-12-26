@@ -20,6 +20,8 @@ export interface ContinueAnimeRow {
   nextEpisodeId: number | null
   nextEpisodeNumber: number | null
   nextEpisodeTitle: string | null
+  /** Air date stored on the next episode, if any. */
+  nextEpisodeAired?: string | null
   updatedAt: Date
 }
 

@@ -9,7 +9,7 @@ import type { EpisodeContext } from './context'
 import type { EpisodeEngineDeps } from './deps'
 import { finishOpen } from './finish-open'
 import { handleLateLanguage } from './late-language'
-import { getPlaybackUrl, pollPlayback } from './playback'
+import { getPlaybackUrl, NOT_AIRED, pollPlayback } from './playback'
 import { createProgressRecorder, loadSavedProgress } from './progress'
 import { openForRoom } from './room-align'
 import { loadDurations, roomVersionOf } from './room-version'
@@ -22,6 +22,11 @@ import type { PlaybackData } from './types'
 
 const hasSources = ({ sources }: PlaybackData) =>
   sources.sub.length + sources.dub.length > 0
+
+/** Tells the player why nothing will play, unless the load was replaced. */
+const noteRefusal = (outcome: unknown, isCurrent: boolean) => {
+  if (isCurrent && outcome === NOT_AIRED) patchSession({ isNotAired: true })
+}
 
 /** Waits for the first playback that has a source; later answers refresh. */
 const waitForSources = (
@@ -49,7 +54,7 @@ const waitForSources = (
         ctx.isPlaybackPending = true
         resolve()
       },
-    }).then(() => {
+    }).then((outcome) => {
       // A replaced load must not touch the state of the one that follows.
       const isCurrent = ctx.controller.signal === signal && !signal.aborted
       if (isCurrent) ctx.isPlaybackPending = false
@@ -60,6 +65,7 @@ const waitForSources = (
         return
       }
       isSettled = true
+      noteRefusal(outcome, isCurrent)
       reject(
         signal.aborted
           ? new DOMException('Load aborted', 'AbortError')

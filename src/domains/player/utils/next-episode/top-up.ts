@@ -7,6 +7,8 @@
  * rest of the series is read from the paginated episodes API when the queue
  * runs low, so a series of 1500 episodes never travels in the HTML.
  */
+import { isReleased } from '@anime/utils/episode-release'
+import type { EpisodeRelease } from '@anime/utils/episode-release'
 import type { MediaItem } from '@player/types'
 import { EPISODES_API_PAGE_SIZE } from './constants'
 import type { UpcomingEpisode } from './upcoming'
@@ -25,6 +27,7 @@ interface EpisodeRow {
   number?: unknown
   title?: unknown
   imageUrl?: unknown
+  release?: EpisodeRelease | null
 }
 
 /**
@@ -61,7 +64,8 @@ const readRows = async (fetcher: Fetcher, url: string) => {
  * @remarks
  * Fetches the API page that holds the number and the one before it: rows
  * are paged by position, so gaps in the numbering shift them to an earlier
- * page. Never throws; a failure is an empty answer.
+ * page. Unreleased episodes are neither returned nor counted. Never throws; a
+ * failure is an empty answer.
  */
 export const fetchEpisodesAfter = async (
   malId: number,
@@ -82,7 +86,12 @@ export const fetchEpisodesAfter = async (
   const total = results.find((result) => result?.meta?.total !== undefined)
     ?.meta?.total
   const byNumber = new Map<number, UpcomingEpisode>()
+  const unaired = new Set<unknown>()
   for (const row of rows) {
+    if (!isReleased(row.release ?? null, Date.now())) {
+      unaired.add(row.number)
+      continue
+    }
     if (!Number.isInteger(row.number) || (row.number as number) <= afterNumber)
       continue
     const number = row.number as number
@@ -94,6 +103,6 @@ export const fetchEpisodesAfter = async (
   }
   return {
     episodes: [...byNumber.values()].sort((a, b) => a.number - b.number),
-    total,
+    total: total === undefined ? undefined : total - unaired.size,
   }
 }

@@ -68,3 +68,24 @@ describe('pollPlayback', () => {
     expect(onData).toHaveBeenCalledTimes(1)
   })
 })
+
+describe('pollPlayback of an unreleased episode', () => {
+  const refusal = () => reply({ code: 'EPISODE_NOT_AIRED' }, 403)
+
+  it('stops at once and says so', async () => {
+    const { fetchImpl, onData, sleep, done } = run([refusal])
+    await expect(done).resolves.toBe('not-aired')
+    expect(fetchImpl).toHaveBeenCalledTimes(1)
+    expect(sleep).not.toHaveBeenCalled()
+    expect(onData).not.toHaveBeenCalled()
+  })
+
+  it('keeps polling after any other 403', async () => {
+    const { fetchImpl, done } = run([
+      () => reply({ code: 'FORBIDDEN' }, 403),
+      () => reply(envelope(false)),
+    ])
+    await expect(done).resolves.toBeUndefined()
+    expect(fetchImpl).toHaveBeenCalledTimes(2)
+  })
+})

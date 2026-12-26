@@ -104,6 +104,7 @@ export const useBarModel = (
     headline: buildHeadline(number, item.title, item.subtitle),
     detail: buildDetail({
       isBuffering: session.isBuffering,
+      isNotAired: session.isNotAired,
       height: session.activeHeight,
       status: status === 'paused' ? 'playing' : status,
       segment: bar.segment && {

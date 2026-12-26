@@ -3,5 +3,7 @@
  *
  * @module domains/anime/utils/episode-release
  */
+export * from './cache'
+export * from './label'
 export * from './util'
 export type * from './types'

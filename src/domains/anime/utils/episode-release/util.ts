@@ -32,17 +32,30 @@ const releaseOn = (
   isEstimated = false,
   isDayKnown = true
 ): EpisodeRelease => {
-  const minutes = parseBroadcastTime(facts.broadcastTime) ?? 0
-  const airsAt = new Date(broadcastInstant(date, minutes)).toISOString()
-  return { airsAt, isEstimated, isDayKnown }
+  const minutes = parseBroadcastTime(facts.broadcastTime)
+  const instant = broadcastInstant(date, minutes ?? 0)
+  const airsAt = new Date(instant).toISOString()
+  return { airsAt, isEstimated, isDayKnown, isTimeKnown: minutes !== null }
 }
 
-const premiere = (facts: EpisodeReleaseFacts): EpisodeRelease => {
-  if (!facts.airedFrom) {
-    return { airsAt: null, isEstimated: false, isDayKnown: false }
-  }
+const UNDATED: EpisodeRelease = {
+  airsAt: null,
+  isEstimated: false,
+  isDayKnown: false,
+  isTimeKnown: false,
+}
+
+/** A later episode needs a confirmed premiere day and a weekly slot. */
+const premiere = (
+  facts: EpisodeReleaseFacts,
+  number: number
+): EpisodeRelease => {
+  const { airedFrom } = facts
+  if (!airedFrom) return UNDATED
   const isDayKnown = premierePrecision(facts) === 'day'
-  return releaseOn(facts.airedFrom, facts, false, isDayKnown)
+  if (number <= 1) return releaseOn(airedFrom, facts, false, isDayKnown)
+  if (!isDayKnown || toWeekday(facts.broadcastDay) === null) return UNDATED
+  return releaseOn(addDays(airedFrom, 7 * (number - 1)), facts, true)
 }
 
 /** Weekly slot after the closest dated episode, never past a higher date. */
@@ -65,6 +78,19 @@ const estimate = (
 }
 
 /**
+ * Rows past the announced total have no slot to count from. A dated episode
+ * above the total proves the total stale.
+ */
+const isPastTotal = (
+  { episodes }: EpisodeReleaseFacts,
+  dated: readonly DatedEpisode[],
+  number: number
+): boolean =>
+  !!episodes &&
+  number > episodes &&
+  !dated.some((other) => other.number > episodes)
+
+/**
  * @param facts - The anime's status, slot and premiere dates
  * @param dated - Episodes of that anime with their own date
  * @param episode - The episode asked about
@@ -82,21 +108,36 @@ export const resolveEpisodeRelease = (
       aired > addDays(facts.airedTo, WRONG_DATE_DAYS)
     return isWrong ? null : releaseOn(aired, facts)
   }
-  if (facts.status === 'Not yet aired') return premiere(facts)
+  const isUnplanned = isPastTotal(facts, dated, number)
+  if (facts.status === 'Not yet aired') {
+    return isUnplanned ? UNDATED : premiere(facts, number)
+  }
   if (
     facts.status !== 'Currently Airing' ||
     toWeekday(facts.broadcastDay) === null
   ) {
     return null
   }
+  if (isUnplanned) return UNDATED
   return estimate(facts, dated.filter(hasDate), number)
 }
 
 const hasDate = ({ aired }: DatedEpisode): boolean => isCalendarDate(aired)
+
+/**
+ * Episode 1 of an anime that has not started, from the anime record alone.
+ *
+ * @returns `null` for anything already airing or finished
+ */
+export const resolvePremiere = (
+  facts: EpisodeReleaseFacts
+): EpisodeRelease | null =>
+  facts.status === 'Not yet aired' ? premiere(facts, 1) : null
 
 /** @returns Whether the episode can be played at `now` (epoch ms) */
 export const isReleased = (
   release: EpisodeRelease | null,
   now: number
 ): boolean =>
-  !release || (!!release.airsAt && Date.parse(release.airsAt) <= now)
+  !release ||
+  (release.isDayKnown && !!release.airsAt && Date.parse(release.airsAt) <= now)
