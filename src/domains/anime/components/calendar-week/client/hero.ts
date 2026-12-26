@@ -50,8 +50,8 @@ export const paintNextOnAir = (
   const next = nextOnAir(entries, now)
   card.hidden = !next
   if (!next || next.at === null) return
-  const { title = '', art = '' } = next.element.dataset
-  card.href = next.element.querySelector('a')?.getAttribute('href') ?? ''
+  const { title = '', art = '', href = '' } = next.element.dataset
+  card.href = href
   swap(card, '[data-next-art]', art, toMediaSrcSet(art, NEXT_ART_WIDTHS))
   swap(card, '[data-next-poster]', nextPosterUrl(next.cover))
   const { date, minutes } = zonedParts(next.at, zone)

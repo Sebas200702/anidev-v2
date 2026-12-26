@@ -16,6 +16,7 @@ import {
   zonedParts,
 } from '@anime/utils/calendar-time'
 import { setText, type PageEntry } from './read'
+import { revealEntry } from './reveal'
 
 export interface AgendaState {
   day: string
@@ -24,14 +25,23 @@ export interface AgendaState {
   zone: string
 }
 
+/** Moves only the nodes out of place: this runs on every tick. */
+const arrange = (list: Element | null, nodes: readonly Element[]) => {
+  nodes.forEach((node, index) => {
+    const current = list?.children[index] ?? null
+    if (current !== node) list?.insertBefore(node, current)
+  })
+}
+
 const paintEntry = (
   entry: PageEntry,
   { day, today, now, zone }: AgendaState
 ) => {
   const { element, at } = entry
   element.hidden = entryDate(entry, zone) !== day
+  if (!element.hidden) revealEntry(element)
   if (entry.kind === 'manga') return
-  if (at !== null) {
+  if (at !== null && !element.hidden) {
     const { minutes } = zonedParts(at, zone)
     setText(element, '[data-local-time]', formatClock(minutes))
   }
@@ -51,10 +61,10 @@ export const paintAgenda = (
     anime: root.querySelector('[data-episodes]'),
   }
   const sorted = [...entries].sort(compareEntries)
-  for (const entry of sorted) {
-    paintEntry(entry, state)
-    lists[entry.kind]?.append(entry.element)
-  }
+  for (const entry of sorted) paintEntry(entry, state)
+  const elements = (kind: PageEntry['kind']) =>
+    sorted.filter((entry) => entry.kind === kind).map((entry) => entry.element)
+  arrange(lists.manga, elements('manga'))
   const shown = sorted.filter((entry) => !entry.element.hidden)
   const chapters = shown.filter((entry) => entry.kind === 'manga')
   const title = day === today ? 'Today' : weekdayName(day).slice(0, 3)
@@ -76,10 +86,14 @@ export const paintAgenda = (
   const jump = root.querySelector<HTMLElement>('[data-jump-now]')
   const split = day === today && episodes.length > 0
   if (jump) jump.hidden = !split
+  const ordered: Element[] = elements('anime')
+  if (line) {
+    const index = next ? ordered.indexOf(next.element) : ordered.length
+    ordered.splice(index, 0, line)
+  }
+  arrange(lists.anime, ordered)
   if (line) {
     line.hidden = !split
-    const before = next?.element ?? null
-    lists.anime?.insertBefore(line, before)
     setText(line, '[data-now-time]', formatClock(zonedParts(now, zone).minutes))
   }
 
