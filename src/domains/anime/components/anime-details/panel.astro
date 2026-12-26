@@ -33,6 +33,7 @@ import {
   type AnimeDetailTab,
   buildAnimeTabHref,
   hasAnimeTimeline,
+  OVERVIEW_PHONE_LIMITS,
   OVERVIEW_SUMMARY_LIMITS,
 } from '@anime/utils/anime-detail-tab'
 import { filterOverviewRelated } from './overview-related'
@@ -55,6 +56,8 @@ const isOverview = tab === 'overview'
 const shows = (section: AnimeDetailTab) => isOverview || tab === section
 const limitOf = (section: keyof typeof OVERVIEW_SUMMARY_LIMITS) =>
   isOverview ? OVERVIEW_SUMMARY_LIMITS[section] : undefined
+const phoneOf = <S extends keyof typeof OVERVIEW_PHONE_LIMITS>(section: S) =>
+  isOverview ? OVERVIEW_PHONE_LIMITS[section] : undefined
 const hrefOf = (section: AnimeDetailTab) =>
   isOverview
     ? buildAnimeTabHref({ malId: details.malId, slug: details.slug, tab: section })
@@ -105,6 +108,7 @@ const hasMusic = full.music.openings.length + full.music.endings.length > 0
     <AnimeCast
       characters={characters}
       limit={limitOf('characters')}
+      phoneLimit={phoneOf('characters')}
       viewAllHref={hrefOf('characters')}
     />
   ) : null}
@@ -112,6 +116,7 @@ const hasMusic = full.music.openings.length + full.music.endings.length > 0
     <AnimeRelated
       related={relatedShown}
       limit={limitOf('related')}
+      phoneLimit={phoneOf('related')}
       viewAllHref={hrefOf('related')}
       compact={relatedCompact}
     />
@@ -120,6 +125,7 @@ const hasMusic = full.music.openings.length + full.music.endings.length > 0
     <AnimeStaffList
       staff={staff}
       limit={limitOf('staff')}
+      phoneLimit={phoneOf('staff')}
       viewAllHref={hrefOf('staff')}
     />
   ) : null}
@@ -130,6 +136,7 @@ const hasMusic = full.music.openings.length + full.music.endings.length > 0
       backdropUrl={details.bannerImageUrl}
       trailerYoutubeId={full.trailerYoutubeId}
       limit={limitOf('media')}
+      phoneLimit={phoneOf('media')}
       viewAllHref={hrefOf('media')}
     />
   ) : null}

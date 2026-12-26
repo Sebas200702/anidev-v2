@@ -24,6 +24,7 @@
 import AnimeCard from '@anime/components/anime-card/anime-card.astro'
 import {
   getDetailCardGrid,
+  getPhoneHideClass,
   summarizeItems,
 } from '@anime/utils/anime-detail-tab'
 import RelatedCompact from './related-compact.astro'
@@ -35,14 +36,16 @@ interface Props {
   related: AnimeRelatedCard[]
   /** Cards to show; omit to show every related work (the full tab). */
   limit?: number
+  /** Cards phones keep of the summary. */
+  phoneLimit?: 2 | 4
   /** Related tab URL; shown as "View all N" when cards are cut. */
   viewAllHref?: string
   /** Overview only: one small row instead of poster cards. */
   compact?: boolean
 }
 
-const { related, limit, viewAllHref, compact = false } = Astro.props as Props
-const { shown, total, hasMore } = summarizeItems(related, limit)
+const { related, limit, phoneLimit, viewAllHref, compact = false } = Astro.props as Props
+const { shown, total, hasMore } = summarizeItems(related, limit, compact ? undefined : phoneLimit)
 const isFull = limit === undefined
 ---
 
@@ -56,7 +59,7 @@ const isFull = limit === undefined
 >
   {compact ? <RelatedCompact related={related} /> : (
   <div data-view="grid" class="@container">
-    <ul class:list={['grid gap-x-4 gap-y-8', getDetailCardGrid('poster', isFull)]}>
+    <ul class:list={['grid gap-x-4 gap-y-8', getDetailCardGrid('poster', isFull), getPhoneHideClass(phoneLimit)]}>
       {
         shown.map(({ relation, anime }) => (
           <li class="row-span-2 grid min-w-0 grid-rows-subgrid gap-y-2 [&>.anime-card]:max-w-none">

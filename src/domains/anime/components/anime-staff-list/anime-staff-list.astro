@@ -17,7 +17,7 @@
  */
 import { buildPersonHref } from '@people/utils/people-href'
 import { formatPersonName } from '@utils/person-name'
-import { summarizeItems } from '@anime/utils/anime-detail-tab'
+import { getPhoneHideClass, summarizeItems } from '@anime/utils/anime-detail-tab'
 import { DetailSection } from '@anime/components/detail-section'
 import { PersonAvatar } from '@anime/components/person-avatar'
 import StaffGrid from './staff-grid.astro'
@@ -27,12 +27,14 @@ interface Props {
   staff: AnimeStaff[]
   /** Rows to show; omit to list everyone (the full tab). */
   limit?: number
+  /** Rows phones keep of the summary. */
+  phoneLimit?: 2 | 4
   /** Staff tab URL; shown as "View all N" when rows are cut. */
   viewAllHref?: string
 }
 
-const { staff, limit, viewAllHref } = Astro.props as Props
-const { shown, total, hasMore } = summarizeItems(staff, limit)
+const { staff, limit, phoneLimit, viewAllHref } = Astro.props as Props
+const { shown, total, hasMore } = summarizeItems(staff, limit, phoneLimit)
 const isFull = limit === undefined
 ---
 
@@ -49,6 +51,7 @@ const isFull = limit === undefined
     class:list={[
       'grid grid-cols-[minmax(0,1fr)] gap-x-6 gap-y-5 md:grid-cols-2',
       isFull && 'xl:grid-cols-3',
+      getPhoneHideClass(phoneLimit),
     ]}
   >
     {
