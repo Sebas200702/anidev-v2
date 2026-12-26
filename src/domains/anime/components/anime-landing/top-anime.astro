@@ -29,7 +29,7 @@ const facts = first
           <b class="font-heading text-brand-300 text-72 leading-none tabular-nums sm:text-80">1</b>
           <ul class="max-sm:max-w-55 sm:mt-8">
             <li class="flex min-w-0 [&_a>div+div]:hidden">
-              <AnimeCard anime={first} />
+              <AnimeCard anime={first} sizes="(min-width: 640px) 240px, 220px" />
             </li>
           </ul>
           <div class="col-span-full flex min-w-0 flex-col items-start gap-2.5 sm:col-span-1 sm:pt-8">
@@ -56,7 +56,7 @@ const facts = first
           {rest.slice(0, 4).map((anime, index) => (
             <li class:list={['flex min-w-0 flex-col gap-1.5', index > 2 && 'lg:hidden']}>
               <b class="font-heading text-brand-300 text-28 leading-none tabular-nums">{index + 2}</b>
-              <AnimeCard anime={anime} />
+              <AnimeCard anime={anime} sizes="(min-width: 1024px) min(16vw, 240px), min(45vw, 240px)" />
             </li>
           ))}
         </ol>

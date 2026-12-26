@@ -10,7 +10,11 @@ import { Icon } from '@components/icon'
 import { IconPlayerPlay, IconSearch, IconStarFilled } from '@components/icon/icons'
 import Picture from '@components/picture/picture.astro'
 import { buildCatalogHref } from '@utils/entity-route'
-import { toLqipUrl } from '@utils/media-variant'
+import {
+  MEDIA_THUMB_WIDTHS,
+  toLqipUrl,
+  toSizedMediaUrl,
+} from '@utils/media-variant'
 import type { AnimeLandingHeroProps as Props } from './types'
 
 const { season, year, week, totalWeeks, seasonCount, totalCount, feature, leaders, searchHref } =
@@ -64,7 +68,7 @@ const facts = feature
             <a href={buildCatalogHref('anime', anime.malId, anime.title)} class="hover:text-focus flex items-center gap-3 py-2 transition-colors">
               <b class="font-heading text-brand-300 w-6 shrink-0 text-center text-2xl">{index + 1}</b>
               <span class="rounded-editorial h-14 w-10 shrink-0 overflow-hidden">
-                <Picture imageUrl={anime.smallImageUrl} smallImageUrl={toLqipUrl(anime.smallImageUrl)} alt="" imageStyles="size-full object-cover" width={40} height={56} />
+                <Picture imageUrl={toSizedMediaUrl(anime.smallImageUrl, MEDIA_THUMB_WIDTHS[0])} smallImageUrl={toLqipUrl(anime.smallImageUrl)} alt="" imageStyles="size-full object-cover" width={40} height={56} sizes="40px" widths={MEDIA_THUMB_WIDTHS} />
               </span>
               <span class="font-heading min-w-0 text-sm leading-snug font-bold">
                 {anime.title}
