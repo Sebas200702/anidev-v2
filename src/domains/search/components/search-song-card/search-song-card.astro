@@ -13,6 +13,7 @@
  * 600px the anime is a column; from 900px a waveform column counts the time.
  * Store links sit in the ⋮ menu.
  */
+import type { PicturePriority } from '@components/picture/priority'
 import { PreviewButton } from '@player/components/PreviewButton'
 import { QueueAddButton } from '@components/queue-add-button'
 import { getRowQueueRequest } from '@search/utils/row-queue-request'
@@ -36,9 +37,11 @@ interface Props {
   row: SearchResultRow
   /** Phone line under the artist; defaults to the meta lines joined. */
   under?: string
+  /** Lifts a cover the first viewport shows. */
+  priority?: PicturePriority
 }
 
-const { row, under } = Astro.props as Props
+const { row, under, priority } = Astro.props as Props
 const stores = getSongStores(row.streams)
 const musicId = row.audioUrl ? parseMusicId(row.audioUrl) : undefined
 const hasPreview = Boolean(row.audioUrl) && musicId !== undefined
@@ -53,7 +56,7 @@ const underLine = under ?? lines.join(' · ')
     <span class="sr-cover">
       <span class="sr-disc" aria-hidden="true"></span>
       <span class:list={['sr-art', hasPreview && 'sr-veil']}>
-        <SongArt imageUrl={row.imageUrl} size={64} />
+        <SongArt imageUrl={row.imageUrl} size={64} priority={priority} />
       </span>
       {hasPreview && <PreviewButton musicId={musicId!} audioUrl={row.audioUrl!} />}
     </span>

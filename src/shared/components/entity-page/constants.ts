@@ -74,9 +74,6 @@ export const ENTITY_CARD_GRID =
 /** Row list of an entity page, the list view of a card grid. */
 export const ENTITY_ROW_LIST = 'divide-border flex flex-col divide-y'
 
-/** Slot of the banner: full viewport width. */
-export const ENTITY_BANNER_SIZES = '100vw'
-
 /** Banner candidates; blurred cover art needs no more than 1280 px. */
 export const ENTITY_BANNER_WIDTHS = mediaWidthsUpTo(1920)
 export const ENTITY_BANNER_ART_WIDTHS = mediaWidthsUpTo(1280)

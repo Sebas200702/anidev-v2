@@ -9,6 +9,7 @@
 import { Icon } from '@components/icon'
 import { IconPlayerPlay, IconSearch, IconStarFilled } from '@components/icon/icons'
 import Picture from '@components/picture/picture.astro'
+import { picturePriority } from '@components/picture/priority'
 import { buildCatalogHref } from '@utils/entity-route'
 import {
   MEDIA_THUMB_WIDTHS,
@@ -35,7 +36,7 @@ const facts = feature
     <div class="on-media relative h-56 overflow-hidden lg:h-135">
       {
         feature && (
-          <Picture imageUrl={feature.bannerUrl} smallImageUrl={toLqipUrl(feature.bannerUrl)} alt="" imageStyles="size-full object-cover" sizes="(min-width: 1024px) 75vw, 100vw" widths={[640, 960, 1280, 1920]} />
+          <Picture imageUrl={feature.bannerUrl} smallImageUrl={toLqipUrl(feature.bannerUrl)} alt="" imageStyles="size-full object-cover" sizes="(min-width: 1024px) max(75vw, 2565px), max(100vw, 1064px)" widths={[640, 960, 1280, 1920]} loading="eager" fetchPriority="high" />
         )
       }
       <span aria-hidden="true" class="from-surface absolute inset-0 bg-linear-to-t to-transparent to-65%"></span>
@@ -68,7 +69,7 @@ const facts = feature
             <a href={buildCatalogHref('anime', anime.malId, anime.title)} class="hover:text-focus flex items-center gap-3 py-2 transition-colors">
               <b class="font-heading text-brand-300 w-6 shrink-0 text-center text-2xl">{index + 1}</b>
               <span class="rounded-editorial h-14 w-10 shrink-0 overflow-hidden">
-                <Picture imageUrl={toSizedMediaUrl(anime.smallImageUrl, MEDIA_THUMB_WIDTHS[0])} smallImageUrl={toLqipUrl(anime.smallImageUrl)} alt="" imageStyles="size-full object-cover" width={40} height={56} sizes="40px" widths={MEDIA_THUMB_WIDTHS} />
+                <Picture imageUrl={toSizedMediaUrl(anime.smallImageUrl, MEDIA_THUMB_WIDTHS[0])} smallImageUrl={toLqipUrl(anime.smallImageUrl)} alt="" imageStyles="size-full object-cover" width={40} height={56} sizes="40px" widths={MEDIA_THUMB_WIDTHS} {...picturePriority(index, 5)} />
               </span>
               <span class="font-heading min-w-0 text-sm leading-snug font-bold">
                 {anime.title}

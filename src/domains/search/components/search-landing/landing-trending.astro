@@ -6,6 +6,8 @@
  * @remarks Two columns read top to bottom from `lg`, one list below.
  */
 import Picture from '@components/picture/picture.astro'
+import { picturePriority } from '@components/picture/priority'
+import { MEDIA_THUMB_WIDTHS, toSizedMediaUrl } from '@utils/media-variant'
 import { SectionHeading } from '@components/section-heading'
 import { SEARCH_TYPE_LABELS } from '@search/constants'
 import type { LandingView } from '@search/services/search-page'
@@ -25,7 +27,7 @@ const { trending } = Astro.props as Props
         <a href={href} class="group/trend focus-visible:outline-focus flex min-h-16 items-center gap-3 focus-visible:outline-2 focus-visible:outline-offset-2">
           <span class="font-display text-editorial-ink w-11 shrink-0 text-right text-28 leading-none font-bold">{String(index + 1).padStart(2, '0')}</span>
           <span class="bg-surface-raised rounded-editorial relative h-16.5 w-11 shrink-0 overflow-hidden">
-            {imageUrl && <Picture imageStyles="size-full" imageUrl={imageUrl} smallImageUrl={imageUrl} width={44} height={66} alt="" fit="object-cover object-top" />}
+            {imageUrl && <Picture imageStyles="size-full" imageUrl={toSizedMediaUrl(imageUrl, MEDIA_THUMB_WIDTHS[0])} smallImageUrl={imageUrl} width={44} height={66} sizes="44px" widths={MEDIA_THUMB_WIDTHS} {...picturePriority(index, 6)} alt="" fit="object-cover object-top" />}
           </span>
           <span class="flex min-w-0 flex-col gap-0.5">
             <span class="group-hover/trend:text-editorial-ink truncate text-15 font-semibold text-neutral-50">{query}</span>

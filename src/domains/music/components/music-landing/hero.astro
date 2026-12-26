@@ -27,7 +27,7 @@ const artists = song?.artists.map((artist) => artist.name).join(', ')
         <span class="relative isolate block w-[78%] max-w-110 shrink-0 min-[68.75rem]:mr-10 min-[68.75rem]:w-80 xl:mr-26 xl:w-110">
           <span aria-hidden="true" class="record-disc" />
           <span class="rounded-editorial block aspect-square overflow-hidden shadow-[8px_8px_0_var(--color-brand-800)]">
-            <SongArt imageUrl={song.coverUrl} size={440} />
+            <SongArt imageUrl={song.coverUrl} size={440} sizes="(min-width: 1280px) 440px, (min-width: 1100px) 320px, min(78vw, 440px)" priority={{ loading: 'eager', fetchPriority: 'high' }} />
           </span>
         </span>
       )

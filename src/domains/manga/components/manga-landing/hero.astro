@@ -8,6 +8,7 @@
 import { Icon } from '@components/icon'
 import { IconBook, IconSearch, IconStarFilled } from '@components/icon/icons'
 import Picture from '@components/picture/picture.astro'
+import { picturePriority } from '@components/picture/priority'
 import { buildCatalogHref } from '@utils/entity-route'
 import { toLqipUrl } from '@utils/media-variant'
 import { formatPersonName } from '@utils/person-name'
@@ -59,19 +60,19 @@ const shelves = [covers.slice(0, 5), covers.slice(5, 10)]
       featured && (
         <a href={href} tabindex="-1" aria-hidden="true" class="border-surface-overlay shrink-0 lg:w-[calc(28.5%+1.125rem)] lg:border-b-8 lg:pr-1 lg:pl-3.5">
           <span class="manga-spine-pulled mb-3 block aspect-2/3 w-46 overflow-hidden lg:w-full">
-            <Picture imageUrl={featured.imageUrl} smallImageUrl={toLqipUrl(featured.imageUrl)} alt="" imageStyles="size-full object-cover" sizes="(min-width: 1536px) 19rem, (min-width: 1024px) 18vw, 11.5rem" widths={[192, 320, 480, 640]} />
+            <Picture imageUrl={featured.imageUrl} smallImageUrl={toLqipUrl(featured.imageUrl)} alt="" imageStyles="size-full object-cover" sizes="(min-width: 1536px) 19rem, (min-width: 1024px) 18vw, 11.5rem" widths={[192, 320, 480, 640]} loading="eager" fetchPriority="high" />
           </span>
         </a>
       )
     }
     <div class="flex shrink-0 gap-3.5 lg:min-w-0 lg:flex-1 lg:flex-col lg:gap-3">
       {
-        shelves.map((shelf) => (
+        shelves.map((shelf, row) => (
           <ul class="border-surface-overlay flex items-end gap-3.5 lg:grid lg:grid-cols-5 lg:gap-3 lg:border-b-8 lg:pt-1 lg:pl-1.5">
-            {shelf.map((work) => (
+            {shelf.map((work, index) => (
               <li class="w-26 shrink-0 lg:w-auto lg:min-w-0">
                 <a href={buildCatalogHref('manga', work.malId, work.title)} aria-label={work.title} class="manga-spine hover:outline-focus bg-surface-raised block aspect-2/3 overflow-hidden transition-transform hover:-translate-y-1 hover:outline motion-reduce:transform-none">
-                  <Picture imageUrl={work.imageUrl} smallImageUrl={toLqipUrl(work.imageUrl)} alt="" imageStyles="size-full object-cover" sizes="(min-width: 1536px) 8.25rem, (min-width: 1024px) 8vw, 6.5rem" widths={[160, 320]} />
+                  <Picture imageUrl={work.imageUrl} smallImageUrl={toLqipUrl(work.imageUrl)} alt="" imageStyles="size-full object-cover" sizes="(min-width: 1536px) 8.25rem, (min-width: 1024px) 8vw, 6.5rem" widths={[160, 320]} {...picturePriority(index, row === 0 ? 5 : 0)} />
                 </a>
               </li>
             ))}
