@@ -1,0 +1,49 @@
+# Site redesign
+
+Bring the approved mockups into the code (enhanced, not replaced). Spec and
+boards live outside the repository, in the handoff archive
+`anidev-redesign.zip` (`site-redesign.md`, `boards/`, `illustrations/`,
+`kit/`); unpack it and call the folder `$PACK`. Another session continues from
+the first unchecked task below.
+
+## Specs
+
+`$PACK/site-redesign.md` S1-S15 is authoritative (then the board, then
+`kit/overlay.css`, then `kit/KIT.md`). It is not copied here.
+
+## Delivery
+
+One `feat/redesign-tNN-*` branch and one DRAFT pull request per task, each
+stacked on the previous one; T1 starts from `master` v0.79.0. Never merge,
+never push `master`, never deploy. Commit and push after every work unit.
+Commit messages carry no AI attribution (spec, "Tasks"). A part that needs an
+owner decision is written in the PR and skipped.
+
+## Tasks
+
+- [ ] T1 (S2) emblem and scene components, colour mapping, square icons, `/about` credit
+- [ ] T2 (S3, S4) section header and slider
+- [ ] T3 (S5) score corner, record arc, spines, radius, portrait people
+- [ ] T4 (S5) new song row in every view
+- [ ] T5 (S6) home
+- [ ] T6 (S7) anime detail and tabs, watch order, Grid/List
+- [ ] T7 (S7) manga detail, volumes, adaptation, reading order
+- [ ] T8 (S7) "Continue" in the hero button
+- [ ] T9 (S8) queue, "This…", "From the…", song page
+- [ ] T10 (S9) search and its landing
+- [ ] T11 (S10) characters, staff, artists, studios, magazines
+- [ ] T12 (S11) information, access, onboarding, preferences
+- [ ] T13 (S12) AniParty room and landing
+- [ ] T14 (S13) anime, manga and music landings
+- [ ] T15 (S14) calendar
+- [ ] T16 (S13) navigation links
+- [ ] T17 (S15) showcase and design system
+
+## Log
+
+- L1, user request verbatim: "necesito que implementes este rediseño al completo
+  todas las vistass con todos los componentos que cambias, el mokup es la fuente
+  de la verda si algo en el mokup es diferente cambialo, no te bloquees no
+  preguntes solo sigue el mokup hasta terminar. [...] Implement the COMPLETE
+  redesign: T1 to T17, in the document's order. I will be asleep, so do not wait
+  for me and do not stop between tasks."
