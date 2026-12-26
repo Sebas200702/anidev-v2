@@ -6,7 +6,7 @@
 import type { TablerIcon } from '@tabler/icons-react'
 
 /** Shape of the hero image: cover art, portrait, round avatar or logo. */
-export type EntityImageShape = 'poster' | 'portrait' | 'round' | 'logo'
+export type EntityImageShape = 'poster' | 'portrait' | 'logo'
 
 /** Headline figure shown in the hero's corner box. */
 export interface EntityStat {
@@ -37,13 +37,15 @@ export interface EntityInfoRow {
   href?: string
 }
 
-/** One linked tag of {@link EntityTags}. */
+/** One linked tag of a taxonomy group. */
 export interface EntityTagItem {
   name: string
   href?: string
+  /** Works under the tag, drawn at its end. */
+  count?: number
 }
 
-/** One bar of {@link BarList} or {@link ColumnChart}. */
+/** One bar of {@link ColumnChart}. */
 export interface EntityBar {
   label: string
   value: number
@@ -68,6 +70,8 @@ export interface EntityHeroProps {
   /** Alt text of the hero image; defaults to `title`. Pass `""` only for a purely decorative image. */
   imageAlt?: string
   imageShape?: EntityImageShape
+  /** Text plate drawn instead of the hero image (a magazine without logo). */
+  plate?: { native?: string | null; name: string }
   /** Banner behind the hero; a brand-tinted plate without it. Only pass a URL of an image that exists. */
   backdropUrl?: string
   stat?: EntityStat

@@ -13,23 +13,37 @@ import type {
 /** Rendered artwork box per aspect: 16:9 thumbnail, square cover, portrait page. */
 export const ARTWORK_FRAMES: Record<ArtworkAspect, ArtworkFrame> = {
   video: {
-    width: 192,
-    height: 108,
-    sizeClass: 'aspect-video w-28 sm:w-48',
+    width: 240,
+    height: 135,
+    sizeClass: 'aspect-video w-28 sm:w-60',
     placeholder: 'episode-thumbnail',
   },
   square: {
-    width: 108,
-    height: 108,
-    sizeClass: 'aspect-square w-20 sm:w-27',
+    width: 136,
+    height: 136,
+    sizeClass: 'aspect-square w-[clamp(6rem,11vw,8.5rem)]',
     placeholder: 'music-cover',
   },
   page: {
-    width: 76,
-    height: 108,
-    sizeClass: 'aspect-[19/27] w-14 sm:w-19',
+    width: 136,
+    height: 193,
+    sizeClass: 'aspect-[19/27] w-[clamp(6rem,11vw,8.5rem)]',
     placeholder: 'manga-cover',
   },
+}
+
+/** Heading of the block per kind: title, Japanese word and pixel emblem. */
+export const ITEM_HEADINGS = {
+  episode: { title: 'This episode', kanji: '今回', emblem: 'tv' },
+  song: { title: 'This song', kanji: '今回', emblem: 'bookmark' },
+  chapter: { title: 'This chapter', kanji: '今回', emblem: 'bookmark' },
+} as const
+
+/** Grid of the previous / next cards under the item, per aspect. */
+export const NAV_LAYOUT_CLASSES: Record<ArtworkAspect, string> = {
+  video: 'grid max-w-180 gap-2.5 sm:grid-cols-2',
+  square: 'grid gap-3 sm:grid-cols-2',
+  page: 'grid grid-cols-2 gap-3',
 }
 
 /** Noun used by the empty-description copy. */
@@ -55,9 +69,9 @@ export const NAV_FALLBACKS: Record<ContextItemKind, Record<NavSide, string>> = {
   },
 }
 
-/** Thumbnail size of a navigation card per aspect (32px tall). */
+/** Thumbnail size of a navigation card per aspect. */
 export const NAV_THUMB_CLASSES: Record<ArtworkAspect, string> = {
   video: 'h-8 w-14',
-  square: 'size-8',
-  page: 'h-8 w-6',
+  square: 'size-12',
+  page: 'h-12 w-9',
 }

@@ -8,7 +8,7 @@
  * characters, people, artists, studios, magazines). The content row overlaps
  * the banner; the banner is the LCP image and decorative (`alt=""`) because
  * the title is the page's only `h1`. `imageShape` picks the crop: `poster`
- * (2:3 covers), `portrait` (3:4), `square` (song art), `round` (avatars) or `logo` (contained on a
+ * (2:3 covers), `portrait` (3:4), `square` (song art), or `logo` (contained on a
  * plate). The `actions` slot holds the buttons; the stat box hides without a
  * `stat`. Without a `backdropUrl` (callers pass a URL only for an image that
  * exists) the entity's own `imageUrl` is enlarged, cropped to the top and
@@ -34,6 +34,7 @@ import {
   ENTITY_IMAGE_WIDTHS,
 } from './constants'
 import EntityHeroBanner from './entity-hero-banner.astro'
+import EntityHeroPlate from './entity-hero-plate.astro'
 import EntityHeroStat from './entity-hero-stat.astro'
 import type { EntityHeroProps as Props } from './types'
 
@@ -48,6 +49,7 @@ const {
   smallImageUrl,
   imageAlt = title,
   imageShape = 'poster',
+  plate,
   backdropUrl,
   stat,
 } = Astro.props as Props
@@ -60,7 +62,7 @@ const isJapaneseSubtitle = subtitleLang === 'ja' && Boolean(titleJapanese)
 <header class="relative">
   <EntityHeroBanner bannerUrl={bannerUrl} isBackdropArt={isBackdropArt} isTintSource={!imageUrl} />
   <div
-    class="page-gutter relative -mt-10 flex flex-col gap-6 md:-mt-40 md:flex-row md:items-end"
+    class="page-gutter relative -mt-10 flex flex-col gap-6 md:-mt-40 md:flex-row md:flex-wrap md:items-end"
   >
     {
       imageUrl ? (
@@ -80,6 +82,8 @@ const isJapaneseSubtitle = subtitleLang === 'ja' && Boolean(titleJapanese)
           alt={imageAlt}
         />
         </div>
+      ) : plate ? (
+        <EntityHeroPlate {...plate} />
       ) : (
         <div
           aria-hidden="true"
@@ -88,7 +92,7 @@ const isJapaneseSubtitle = subtitleLang === 'ja' && Boolean(titleJapanese)
         />
       )
     }
-    <div class="flex min-w-0 flex-1 flex-col gap-3">
+    <div class="flex min-w-0 flex-1 flex-col gap-3 md:basis-60">
       {kicker && <p class="kicker">{kicker}</p>}
       <h1
         data-title-en={titleEnglish || undefined}

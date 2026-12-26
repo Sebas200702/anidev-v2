@@ -9,6 +9,7 @@ import {
   getWatchOrderMeta,
   getWatchOrderProgress,
   getWatchOrderShortLabel,
+  toWatchPathEntries,
 } from '@anime/components/anime-watch-order/helpers'
 import type { AnimeWatchOrderEntry } from '@anime/types'
 
@@ -71,5 +72,19 @@ describe('getWatchOrderShortLabel', () => {
 
   it('is undefined when no entry is current', () => {
     expect(getWatchOrderShortLabel([entry(1), entry(2)])).toBeUndefined()
+  })
+})
+
+describe('toWatchPathEntries', () => {
+  it('pads the node and keeps the current title', () => {
+    const [first, second] = toWatchPathEntries([entry(1), entry(2, true)])
+    expect(first).toMatchObject({
+      position: 1,
+      label: '01',
+      meta: 'TV · Fall 2020 · 12 EP',
+      isCurrent: false,
+    })
+    expect(first.imageUrl).toContain('/media/anime/1/poster')
+    expect(second.isCurrent).toBe(true)
   })
 })

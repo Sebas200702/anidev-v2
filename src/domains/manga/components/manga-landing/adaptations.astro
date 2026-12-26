@@ -1,0 +1,40 @@
+---
+/**
+ * Adaptations — manga next to the anime made from them.
+ *
+ * @module domains/manga/components/manga-landing/adaptations
+ */
+import { Icon } from '@components/icon'
+import { IconArrowRight } from '@components/icon/icons'
+import Picture from '@components/picture/picture.astro'
+import { SectionHeading } from '@components/section-heading'
+import { buildCatalogHref } from '@utils/entity-route'
+import { toLqipUrl } from '@utils/media-variant'
+import type { MangaPairsProps as Props } from './types'
+
+const { pairs } = Astro.props as Props
+---
+
+{
+  pairs.length > 0 && (
+    <section aria-labelledby="manga-adaptations" class="flex min-w-0 flex-col gap-4">
+      <SectionHeading headingId="manga-adaptations" title="From manga to anime" kanji="原作" />
+      <ul class="grid grid-cols-2 gap-x-4 gap-y-5 md:grid-cols-3 xl:grid-cols-6">
+        {pairs.map((pair) => (
+          <li class="flex min-w-0 flex-col gap-2">
+            <div class="flex items-center gap-1.5">
+              <a href={buildCatalogHref('manga', pair.mangaId, pair.mangaTitle)} aria-label={`${pair.mangaTitle}, manga`} class="border-border hover:border-focus block aspect-2/3 min-w-0 flex-1 overflow-hidden border">
+                <Picture imageUrl={pair.mangaImageUrl} smallImageUrl={toLqipUrl(pair.mangaImageUrl)} alt="" imageStyles="size-full object-cover" sizes="8rem" widths={[160, 320]} />
+              </a>
+              <Icon icon={IconArrowRight} aria-hidden="true" class="text-brand-300 size-4 shrink-0" />
+              <a href={buildCatalogHref('anime', pair.animeId, pair.animeTitle)} aria-label={`${pair.animeTitle}, anime`} class="border-border hover:border-focus block aspect-2/3 min-w-0 flex-1 overflow-hidden border">
+                <Picture imageUrl={pair.animeImageUrl} smallImageUrl={toLqipUrl(pair.animeImageUrl)} alt="" imageStyles="size-full object-cover" sizes="8rem" widths={[160, 320]} />
+              </a>
+            </div>
+            <b class="font-heading text-13 leading-snug uppercase">{pair.animeTitle}</b>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}

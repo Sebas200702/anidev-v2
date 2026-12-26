@@ -7,7 +7,10 @@ import type { CatalogRequestType } from '@search/mappers/catalog-request'
 import type { CatalogSearchAllGroup, TrendingSearch } from '@search/schemas'
 import type { SearchPreview } from '@search/schemas/search-preview-schema'
 import type { ImageSearchResult } from '@search/schemas/image-search-schema'
-import type { CatalogSearchResult } from '@search/services/catalog-search'
+import type {
+  AnimeSearchCard,
+  CatalogSearchResult,
+} from '@search/services/catalog-search'
 import type { ResolvedFacets } from '@search/services/search-facets'
 
 /** First result of a page with its preview extras (none when unavailable). */
@@ -42,6 +45,8 @@ export interface AllPageView {
 export interface CatalogCount {
   type: CatalogRequestType
   total: number | null
+  /** Images of its first results, for the tile. */
+  art: string[]
 }
 
 /** A recent search of the signed-in user. */
@@ -52,9 +57,10 @@ export interface RecentSearch {
 
 /** The `/search` landing. */
 export interface LandingView {
-  trending: TrendingSearch[]
+  trending: (TrendingSearch & { imageUrl?: string })[]
   recents: RecentSearch[]
   counts: CatalogCount[]
   /** The most common anime genres with their title counts. */
-  genres: { name: string; count: number }[]
+  genres: { name: string; count: number; imageUrl?: string }[]
+  topAnime: AnimeSearchCard[]
 }

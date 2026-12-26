@@ -38,7 +38,7 @@ export const characterEnrichmentSql = (ids: number[]): SQL => {
     ORDER BY character_id, members DESC NULLS LAST, mal_id
   ), va AS (
     SELECT DISTINCT ON (cva.character_id, cva.language)
-      cva.character_id, cva.language, s.name
+      cva.character_id, cva.language, s.name, s.mal_id AS staff_id
     FROM character_voice_actor cva JOIN staff s ON s.mal_id = cva.staff_id
     WHERE ${inArray(sql`cva.character_id`, ids)}
       AND ${inArray(sql`cva.language`, [...SEARCH_CARD_VOICE_LANGUAGES])}
@@ -49,7 +49,7 @@ export const characterEnrichmentSql = (ids: number[]): SQL => {
     COALESCE(r.total, 0) AS "animeCount",
     t.mal_id AS "animeMalId", t.title AS "animeTitle",
     COALESCE((SELECT json_agg(json_build_object(
-        'name', v.name, 'language', v.language))
+        'name', v.name, 'language', v.language, 'staffId', v.staff_id))
       FROM va v WHERE v.character_id = c.mal_id), '[]') AS "voiceActors"
   FROM character c
   LEFT JOIN roles r ON r.character_id = c.mal_id

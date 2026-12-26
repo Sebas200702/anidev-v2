@@ -16,7 +16,7 @@ const THUMB_WIDTH = 96
 /** Poster frame (`h-14 w-10`) that blurs up to `src`. */
 export function ImageSearchThumb({ src }: { src?: string }) {
   return (
-    <span className="border-border-strong bg-surface relative block h-14 w-10 shrink-0 overflow-hidden rounded-lg border">
+    <span className="border-border-strong bg-surface relative block h-14 w-10 shrink-0 overflow-hidden rounded-editorial border">
       {src ? (
         <Picture
           imageUrl={toSizedMediaUrl(src, THUMB_WIDTH)}

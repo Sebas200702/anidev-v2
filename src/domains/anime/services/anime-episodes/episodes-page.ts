@@ -17,6 +17,7 @@ import {
   assertAnimeExists,
 } from '@anime/utils/anime-known'
 import type { StaleResult } from '@lib/cache/cache-store-types'
+import { loadReleaseContext } from './release-context'
 
 export const loadEpisodesPage = async (
   input: EpisodesPageInput & AnimeKnownOptions
@@ -24,10 +25,11 @@ export const loadEpisodesPage = async (
   const { malId, page, limit, animeKnown } = input
   return animeEpisodesCache.page.wrapStale(malId, page, limit, async () => {
     if (!animeKnown) await assertAnimeExists(malId)
-    const [rows, total] = await Promise.all([
+    const [rows, total, release] = await Promise.all([
       animeEpisodesRepository.getEpisodesPage({ malId, page, limit }),
       animeEpisodesRepository.countEpisodes(malId),
+      loadReleaseContext(malId),
     ])
-    return { list: mapAnimeEpisodeItems(rows), total }
+    return { list: mapAnimeEpisodeItems(rows, release), total }
   })
 }

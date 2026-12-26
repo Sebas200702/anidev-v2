@@ -6,24 +6,27 @@
 import { describe, expect, it } from 'vitest'
 import {
   getCharacterCardHref,
-  getCharacterVoiceLine,
+  getCharacterVoice,
 } from '@search/components/search-character-card/helpers'
 
-describe('getCharacterVoiceLine', () => {
-  it('names the Japanese voice actor first, in reading order', () => {
+describe('getCharacterVoice', () => {
+  it('prefers the Japanese actor, in reading order', () => {
     expect(
-      getCharacterVoiceLine([
+      getCharacterVoice([
         { name: 'Rodak, Mallorie', language: 'English' },
         { name: 'Tanezaki, Atsumi', language: 'Japanese' },
       ])
-    ).toBe('CV Atsumi Tanezaki')
+    ).toEqual({ name: 'Atsumi Tanezaki', language: 'Japanese' })
   })
 
-  it('falls back to any voice actor, then to nothing', () => {
+  it('falls back to the first actor', () => {
     expect(
-      getCharacterVoiceLine([{ name: 'Rodak, Mallorie', language: 'English' }])
-    ).toBe('CV Mallorie Rodak')
-    expect(getCharacterVoiceLine([])).toBeUndefined()
+      getCharacterVoice([{ name: 'Rodak, Mallorie', language: 'English' }])
+    ).toEqual({ name: 'Mallorie Rodak', language: 'English' })
+  })
+
+  it('is undefined without a cast', () => {
+    expect(getCharacterVoice([])).toBeUndefined()
   })
 })
 

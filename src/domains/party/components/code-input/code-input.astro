@@ -1,0 +1,62 @@
+---
+/**
+ * CodeInput — the room code field of the lobby, drawn as code cells.
+ *
+ * @module domains/party/components/code-input
+ * @remarks
+ * One real input lies over the cells; `script.ts` writes what is typed into
+ * them, and untyped cells keep a faded sample. Without scripting the input
+ * shows its own text and the cells are gone.
+ */
+import { ROOM_CODE_LENGTH } from '@party/constants'
+
+interface Props {
+  id: string
+  value?: string
+  describedBy?: string
+}
+
+const { id, value = '', describedBy } = Astro.props as Props
+const sample = 'K7MX4QPT'
+const groups = [sample.slice(0, 4), sample.slice(4)]
+---
+
+<div data-code-input class="relative w-fit max-w-full">
+  <span aria-hidden="true" class="flex gap-2 noscript:hidden sm:gap-4">
+    {
+      groups.map((group) => (
+        <span class="flex gap-[5px]">
+          {[...group].map((character) => (
+            <span
+              data-code-cell={character}
+              class="border-neutral-600 bg-surface rounded-editorial font-label text-brand-300/45 data-typed:text-brand-300 grid h-11 w-7.5 place-items-center border text-xl leading-none font-bold uppercase"
+            >
+              {character}
+            </span>
+          ))}
+        </span>
+      ))
+    }
+  </span>
+  <input
+    id={id}
+    name="code"
+    value={value}
+    maxlength={ROOM_CODE_LENGTH}
+    minlength={ROOM_CODE_LENGTH}
+    required
+    autocomplete="off"
+    autocapitalize="characters"
+    spellcheck="false"
+    aria-invalid={describedBy ? 'true' : undefined}
+    aria-describedby={describedBy}
+    class="font-label rounded-editorial focus-visible:outline-focus absolute inset-0 w-full cursor-text bg-transparent text-transparent uppercase caret-transparent focus-visible:outline-2 focus-visible:outline-offset-4 noscript:static noscript:h-11 noscript:border noscript:border-neutral-600 noscript:px-3 noscript:text-on-surface noscript:caret-auto"
+  />
+</div>
+
+<script>
+  import { mountOnPage } from '@utils/mount-on-page'
+  import { initCodeInput } from './script'
+
+  mountOnPage('[data-code-input]', initCodeInput)
+</script>

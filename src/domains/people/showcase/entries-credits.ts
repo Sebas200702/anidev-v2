@@ -6,6 +6,8 @@
  */
 import type { ShowcaseEntry } from '@components/showcase'
 import { AboutText } from '@people/components/about-text'
+import { CreditCard } from '@people/components/credit-card'
+import { CreditList } from '@people/components/credit-list'
 import { CreditRow } from '@people/components/credit-row'
 import { PageNav } from '@people/components/page-nav'
 import { CREDIT_FIXTURE, LONG_ABOUT } from './fixtures-credits'
@@ -54,6 +56,38 @@ export const peopleCreditShowcaseEntries: readonly ShowcaseEntry[] = [
     presets: [
       { label: 'manga', values: { 'credit.medium': 'manga' } },
       { label: 'one position', values: { 'credit.positions': '["Director"]' } },
+    ],
+    stageClass: 'max-w-3xl',
+  },
+  {
+    slug: 'credit-card',
+    title: 'CreditCard',
+    owner: 'people',
+    summary: 'The grid view of a credit: poster, positions and year.',
+    component: CreditCard,
+    fixture: { credit: CREDIT_FIXTURE },
+    controls: [
+      { name: 'credit.title', label: 'Title', kind: 'text' },
+      { name: 'credit.year', label: 'Year', kind: 'number' },
+      { name: 'credit.score', label: 'Score', kind: 'number' },
+    ],
+    presets: [{ label: 'manga', values: { 'credit.medium': 'manga' } }],
+    stageClass: 'mx-auto w-44',
+  },
+  {
+    slug: 'credit-list',
+    title: 'CreditList',
+    owner: 'people',
+    summary: 'Credits in both layouts of the Grid/List switch.',
+    component: CreditList,
+    fixture: { credits: [CREDIT_FIXTURE] },
+    controls: [
+      {
+        name: 'credits',
+        label: 'Credits (JSON)',
+        kind: 'json',
+        placeholder: json([CREDIT_FIXTURE]),
+      },
     ],
     stageClass: 'max-w-3xl',
   },

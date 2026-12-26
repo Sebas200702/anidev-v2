@@ -14,15 +14,15 @@ import { describe, expect, it } from 'vitest'
 
 describe('getArtworkFrame', () => {
   it('draws episodes and trailers 16:9', () => {
-    expect(getArtworkFrame('video')).toMatchObject({ width: 192, height: 108 })
+    expect(getArtworkFrame('video')).toMatchObject({ width: 240, height: 135 })
   })
 
   it('draws songs square', () => {
-    expect(getArtworkFrame('square')).toMatchObject({ width: 108, height: 108 })
+    expect(getArtworkFrame('square')).toMatchObject({ width: 136, height: 136 })
   })
 
   it('draws manga pages portrait', () => {
-    expect(getArtworkFrame('page')).toMatchObject({ width: 76, height: 108 })
+    expect(getArtworkFrame('page')).toMatchObject({ width: 136, height: 193 })
   })
 })
 

@@ -42,13 +42,14 @@ const markAudio = (page: Page) =>
   )
 
 /** Client-side navigation to a showcase playground through the index. */
-const openPlayground = async (page: Page, slug: string) => {
-  await page.getByRole('link', { name: /All components/ }).click()
-  // The nav renders twice (phone menu, sticky rail); the rail is the visible one.
+const openPlayground = async (page: Page, slug: string, title: string) => {
   await page
-    .locator(`[data-nav-primary] a[href*="component=${slug}"]`)
-    .first()
+    .getByRole('navigation', { name: 'Breadcrumb' })
+    .getByRole('link', { name: 'Showcase' })
     .click()
+  // The finder reaches every entry, drawn in the catalog or not.
+  await page.getByLabel('Find a component').fill(title)
+  await page.locator(`[data-catalog] a[href$="component=${slug}"]`).click()
   await expect(page).toHaveURL(new RegExp(`component=${slug}`))
 }
 
@@ -120,7 +121,7 @@ test.describe('persistent media shell', () => {
     await expect.poll(() => isAudioPlaying(page)).toBe(true)
     await markAudio(page)
 
-    await openPlayground(page, 'queue-column')
+    await openPlayground(page, 'queue-column', 'QueueColumn')
     await expect(page.locator(MINI)).toBeVisible()
     await expect.poll(() => isAudioPlaying(page, true)).toBe(true)
 

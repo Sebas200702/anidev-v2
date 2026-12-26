@@ -79,12 +79,9 @@ it('asks for no songs when none is picked', async () => {
   expect(getMusic).not.toHaveBeenCalled()
 })
 
-it('adds shelves of the liked genres and survives a failed one', async () => {
-  getAnimeListItems
-    .mockResolvedValueOnce({ value: [card(1)] })
-    .mockResolvedValueOnce({ value: [card(1), card(5)] })
+it('offers one popular shelf of titles and survives a failed one', async () => {
   getMangaListItems.mockRejectedValueOnce(new Error('down'))
-  const { anime, manga } = await favoritesService.getSuggestions(['Drama'])
-  expect(anime.map(({ items }) => items.length)).toEqual([1, 1])
-  expect(manga.map(({ title }) => title)).toEqual(['Drama'])
+  const { anime, manga } = await favoritesService.getSuggestions()
+  expect(anime.map(({ title }) => title)).toEqual(['Popular'])
+  expect(manga).toEqual([])
 })

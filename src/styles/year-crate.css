@@ -1,0 +1,61 @@
+/* Record crate of /music "By year" (md and up). One sleeve is pulled out: the
+   first, or the one hovered or keyboard-focused. Sleeves touch (their gap is
+   padding), so the pointer never falls between two and reopens the first. */
+
+@media (min-width: 768px) {
+  .year-sleeve {
+    flex: 1 1 0;
+    padding-bottom: 6px;
+  }
+
+  .year-sleeve-link {
+    height: calc(100% - 1rem);
+    translate: 0 1rem;
+  }
+
+  .year-sleeve-fade,
+  .year-sleeve-notes {
+    opacity: 0;
+  }
+
+  .year-sleeve:hover,
+  .year-sleeve:has(:focus-visible),
+  .year-crate:not(:has(.year-sleeve:hover, :focus-visible))
+    > .year-sleeve:first-child {
+    flex-grow: 5;
+
+    .year-sleeve-link {
+      translate: 0 0;
+      border-color: var(--color-brand-600);
+    }
+
+    .year-sleeve-shade,
+    .year-sleeve-spine {
+      opacity: 0;
+    }
+
+    .year-sleeve-fade,
+    .year-sleeve-notes {
+      opacity: 1;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .year-sleeve {
+    transition: flex-grow 0.35s ease;
+  }
+
+  .year-sleeve-link {
+    transition:
+      translate 0.35s ease,
+      border-color 0.35s ease;
+  }
+
+  .year-sleeve-fade,
+  .year-sleeve-shade,
+  .year-sleeve-spine,
+  .year-sleeve-notes {
+    transition: opacity 0.25s ease;
+  }
+}

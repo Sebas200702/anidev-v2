@@ -5,8 +5,8 @@
  * @module domains/search/components/home-dossier/illustrations/fan
  * @remarks
  * Their three best-known works fanned out over slow orbits (magazines spread
- * like issues on a table), crowned by the entry's badge: a round portrait
- * (artist, staff), the real company logo on a white tile (studio) or the
+ * like issues on a table), crowned by the entry's badge: a portrait
+ * (artist, staff), the real company logo (studio) or the
  * magazine name as a wordmark (magazine logos are not stored). Up to two
  * tags print a fact of the entry.
  */
@@ -50,11 +50,11 @@ const BadgeIcon = kind === 'studio' ? IconBuilding : kind === 'staff' ? IconBrus
         {entry.title}
       </span>
     ) : kind === 'studio' && entry.logoUrl ? (
-      <span class="border-border-strong shadow-hard-sm absolute -top-4.5 left-1/2 z-4 grid size-33 -translate-x-1/2 place-items-center rounded-lg border-2 bg-logo-plate p-2.5">
+      <span class="absolute -top-4.5 left-1/2 z-4 grid size-33 -translate-x-1/2 place-items-center">
         <Picture imageUrl={entry.logoUrl} smallImageUrl={toLqipUrl(entry.logoUrl)} alt={`${entry.title} logo`} imageStyles="size-full" fit="object-contain object-center" sizes="112px" widths={[160, 240]} />
       </span>
     ) : (
-      <span class="border-border-strong bg-surface text-brand-300 shadow-hard-sm absolute top-0 left-1/2 z-4 grid size-21 -translate-x-1/2 place-items-center overflow-hidden rounded-full border-2">
+      <span class="border-border-strong bg-surface text-brand-300 shadow-hard-sm absolute top-0 left-1/2 z-4 grid h-28 w-21 -translate-x-1/2 place-items-center overflow-hidden rounded-editorial border-2">
         <Icon icon={BadgeIcon} aria-hidden="true" class="size-9" />
         {entry.imageUrl && (
           <span class="absolute inset-0">

@@ -15,13 +15,13 @@
 import { config } from '@config/index'
 import {
   DocsHeader,
+  DocsHeading,
   DocsIntro,
   DocsNav,
   EndpointCard,
 } from '@components/api-docs'
 import { groupIcon } from '@components/api-docs/doc-icons'
 import { Icon } from '@components/icon'
-import { SectionHeading } from '@components/section-heading'
 import { LAST_UPDATED } from '@shared/content/constants'
 import { DOCS_BASE_URL } from '@shared/content/api-docs/conventions'
 import Base from '@layouts/base-layout.astro'
@@ -74,9 +74,9 @@ const nav = groups.map((group) => ({
         {
           groups.map((group) => (
             <section id={group.id} aria-labelledby={`${group.id}-heading`} class="scroll-mt-28">
-              <SectionHeading headingId={`${group.id}-heading`} title={group.name} kanji={KANJI[group.name]}>
+              <DocsHeading headingId={`${group.id}-heading`} title={group.name} kanji={KANJI[group.name]}>
                 <span slot="meta" class="text-on-surface-subtle font-label flex items-center gap-2 text-xs tracking-[0.14em] uppercase"><Icon icon={groupIcon(group.name)} aria-hidden="true" class="text-editorial-ink size-5" />{group.entries.length} {group.entries.length === 1 ? 'endpoint' : 'endpoints'}</span>
-              </SectionHeading>
+              </DocsHeading>
               <div class="flex flex-col gap-8 pt-6">
                 {group.entries.map(({ doc, example }) => (
                   <EndpointCard endpoint={doc} example={example} baseUrl={DOCS_BASE_URL} />

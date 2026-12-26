@@ -5,15 +5,18 @@
  * @module shared/components/about/about-section-title
  * @remarks Presentational; wraps {@link SectionHeading} so every About section shares the home's heading.
  */
+import type { PixelEmblemName } from '@components/pixel-emblem'
 import { SectionHeading } from '@components/section-heading'
 
 interface Props {
   headingId: string
   title: string
   kanji: string
+  /** Emblem, where the board draws another than the word's. */
+  emblem?: PixelEmblemName
 }
 
-const { headingId, title, kanji } = Astro.props as Props
+const { headingId, title, kanji, emblem } = Astro.props as Props
 ---
 
-<SectionHeading headingId={headingId} title={title} kanji={kanji} />
+<SectionHeading headingId={headingId} title={title} kanji={kanji} emblem={emblem} />

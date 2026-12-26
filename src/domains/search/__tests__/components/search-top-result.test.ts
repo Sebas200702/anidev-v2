@@ -38,6 +38,7 @@ describe('buildTopResultView', () => {
           duration: '24 min per ep',
           airedFrom: '2023-09-29',
           airedTo: '2024-03-22',
+          broadcastDay: null,
           source: 'Manga',
           rating: 'PG-13',
           scoredBy: 952000,

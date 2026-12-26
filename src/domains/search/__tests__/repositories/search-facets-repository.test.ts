@@ -152,3 +152,32 @@ describe('countTitleFacets restricted to candidates (S27)', () => {
     expect(lastQuery().params).toEqual([])
   })
 })
+
+describe('countTitleFacets reader groups', () => {
+  it('counts manga demographics from links or genres', async () => {
+    execute.mockResolvedValueOnce({ rows: [] })
+    await repo.countTitleFacets('manga')
+    const { sql } = lastQuery()
+    expect(sql).toContain('FROM manga_demographic')
+    expect(sql).toMatch(
+      /UNION\s+SELECT \w+\.manga_id, \w+\.name\s+FROM manga_genre/
+    )
+  })
+
+  it('keeps the anime facet SQL unchanged', async () => {
+    execute.mockResolvedValueOnce({ rows: [] })
+    await repo.countTitleFacets('anime')
+    expect(lastQuery().sql.replace(/\s+/g, ' ')).toBe(
+      "SELECT 'format' AS f, type AS v, count(*) AS n FROM anime " +
+        'WHERE type IS NOT NULL GROUP BY type ' +
+        "UNION ALL SELECT 'status', status, count(*) FROM anime " +
+        'WHERE status IS NOT NULL GROUP BY status ' +
+        "UNION ALL SELECT 'genre', g.name, count(DISTINCT x.anime_id) " +
+        'FROM anime_genre x JOIN genre g ON g.mal_id = x.genre_id ' +
+        'GROUP BY g.name ' +
+        "UNION ALL SELECT 'demo', d.name, count(DISTINCT x.anime_id) " +
+        'FROM anime_demographic x JOIN demographic d ' +
+        'ON d.mal_id = x.demographic_id GROUP BY d.name'
+    )
+  })
+})

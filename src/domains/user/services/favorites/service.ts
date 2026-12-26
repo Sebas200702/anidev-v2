@@ -26,10 +26,9 @@ import {
 } from '@user/mappers/favorite-item'
 import { favoritesRepository } from '@user/repositories/favorites'
 
-/** Read per group: some repeat in an earlier one and are dropped. */
+/** Read per group: repeats are dropped before the cut. */
 const POOL = 24
 const PER_GROUP = 12
-const MAX_GENRE_GROUPS = 3
 
 export type FavoriteIds = Record<FavoriteType, number[]>
 
@@ -49,18 +48,18 @@ const getSongs = async (ids: number[]): Promise<FavoriteItem[]> => {
 
 const popular = { page: 1, limit: POOL, sort: 'popularity' } as const
 
-const animeGroup = async (title: string, genre?: string) => ({
+const animeGroup = async (title: string) => ({
   title,
-  items: (
-    await animeListService.getAnimeListItems({ ...popular, genre })
-  ).value.map(toAnimeFavorite),
+  items: (await animeListService.getAnimeListItems(popular)).value.map(
+    toAnimeFavorite
+  ),
 })
 
-const mangaGroup = async (title: string, genre?: string) => ({
+const mangaGroup = async (title: string) => ({
   title,
-  items: (
-    await mangaListService.getMangaListItems({ ...popular, genre })
-  ).value.map(toMangaFavorite),
+  items: (await mangaListService.getMangaListItems(popular)).value.map(
+    toMangaFavorite
+  ),
 })
 
 const musicGroup = async (title: string, type: 'OP' | 'ED') => ({
@@ -107,23 +106,11 @@ export const favoritesService = {
     }
   },
 
-  /**
-   * Loads the shelves of each tab: the most popular, then the ones of the
-   * genres the user likes.
-   */
-  async getSuggestions(
-    genres: string[]
-  ): Promise<Record<FavoriteType, FavoriteGroup[]>> {
-    const liked = genres.slice(0, MAX_GENRE_GROUPS)
+  /** Loads the shelves of each tab: the most popular titles and songs. */
+  async getSuggestions(): Promise<Record<FavoriteType, FavoriteGroup[]>> {
     const [anime, manga, music] = await Promise.all([
-      loadGroups([
-        animeGroup('Most popular'),
-        ...liked.map((genre) => animeGroup(genre, genre)),
-      ]),
-      loadGroups([
-        mangaGroup('Most popular'),
-        ...liked.map((genre) => mangaGroup(genre, genre)),
-      ]),
+      loadGroups([animeGroup('Popular')]),
+      loadGroups([mangaGroup('Popular')]),
       loadGroups([
         musicGroup('Openings everyone knows', 'OP'),
         musicGroup('Endings everyone knows', 'ED'),

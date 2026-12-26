@@ -7,6 +7,7 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import {
   getDossierFieldIcon,
+  getDossierPlate,
   getDossierTopHref,
 } from '@search/components/home-dossier/helpers'
 import { IconHash, IconStarFilled } from '@tabler/icons-react'
@@ -23,6 +24,37 @@ describe('home dossier helpers', () => {
   it('falls back to a hash glyph for unknown fields', () => {
     expect(getDossierFieldIcon('Score')).toBe(IconStarFilled)
     expect(getDossierFieldIcon('Whatever')).toBe(IconHash)
+  })
+})
+
+describe('getDossierPlate', () => {
+  const entry = (fields: { key: string; value: string }[]) =>
+    ({ title: 'One Piece', fields }) as unknown as Parameters<
+      typeof getDossierPlate
+    >[0]
+
+  it('names the season and studio after the title', () => {
+    expect(
+      getDossierPlate(
+        entry([
+          { key: 'Type', value: 'TV' },
+          { key: 'Season', value: 'Fall 1999' },
+          { key: 'Studio', value: 'Toei Animation' },
+        ])
+      )
+    ).toEqual(['One Piece', 'Fall 1999', 'Toei Animation'])
+  })
+
+  it('falls back to the first two facts of other catalogs', () => {
+    expect(
+      getDossierPlate(
+        entry([
+          { key: 'Role', value: 'Main' },
+          { key: 'Appears in', value: '3' },
+          { key: 'Favorites', value: '9' },
+        ])
+      )
+    ).toEqual(['One Piece', 'Main', '3'])
   })
 })
 

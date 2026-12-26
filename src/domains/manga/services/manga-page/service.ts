@@ -14,8 +14,10 @@ import {
   type MangaGalleryItem,
 } from '@manga/mappers/manga-gallery'
 import { classifyMangaRelations } from '@manga/mappers/manga-related'
+import { mapReadingOrder } from '@manga/mappers/reading-order'
 import { mapMangaCharacters, mapMangaStaff } from '@manga/mappers/manga-page'
 import { mangaCatalogRepository } from '@manga/repositories/manga-catalog'
+import { mangaChainRepository } from '@manga/repositories/manga-chain'
 import { mangaRelatedRepository } from '@manga/repositories/manga-related'
 import { mangaBackdropService } from '@manga/services/manga-backdrop'
 import { mangaFullService } from '@manga/services/manga-full'
@@ -23,7 +25,11 @@ import { mangaMediaRepository } from '@media/repositories/manga-media'
 import type { MangaFullDetails } from '@manga/types'
 import type { MangaPage } from './types'
 
-const NO_RELATED: MangaRelatedSection = { relatedAnime: [], relatedWorks: [] }
+const NO_RELATED: MangaRelatedSection = {
+  relatedAnime: [],
+  relatedWorks: [],
+  readingOrder: [],
+}
 
 const loadMedia = async (malId: number): Promise<MangaGalleryItem[]> => {
   const [volumes, assets] = await Promise.all([
@@ -36,7 +42,10 @@ const loadMedia = async (malId: number): Promise<MangaGalleryItem[]> => {
 const loadRelated = async (
   full: MangaFullDetails
 ): Promise<MangaRelatedSection> => {
-  const rows = await mangaRelatedRepository.getRelationRows(full.malId)
+  const [rows, chain] = await Promise.all([
+    mangaRelatedRepository.getRelationRows(full.malId),
+    mangaChainRepository.getChain(full.malId),
+  ])
   const { animeIds, works } = classifyMangaRelations(
     full.titles.map(({ title }) => title),
     rows
@@ -44,8 +53,15 @@ const loadRelated = async (
   return {
     relatedAnime: await animeRelatedService.getRelatedCards(animeIds),
     relatedWorks: works,
+    readingOrder: mapReadingOrder(full.malId, chain.nodes, chain.links),
   }
 }
+
+/** The cached related section; a failure leaves it empty, not the page. */
+const cachedRelated = (full: MangaFullDetails) =>
+  mangaRelatedCache
+    .wrapStale(full.malId, () => loadRelated(full))
+    .catch(() => ({ value: NO_RELATED }))
 
 /** Composes the printed-media page from the cached full payload. */
 export const mangaPageService = {
@@ -62,10 +78,7 @@ export const mangaPageService = {
       await mangaFullService.getMangaFullByMalId(mangaId)
     // Publication and media do not depend on the relations: all three start
     // together, and only the backdrop waits for the related anime ids.
-    const relatedRequest = mangaRelatedCache
-      .wrapStale(mangaId, () => loadRelated(full))
-      // Relations are secondary: a failure hides the section, not the page.
-      .catch(() => ({ value: NO_RELATED }))
+    const relatedRequest = cachedRelated(full)
     const [{ value: related }, backdropUrl, publication, media] =
       await Promise.all([
         relatedRequest,
@@ -91,5 +104,18 @@ export const mangaPageService = {
       },
       isStale,
     }
+  },
+
+  /**
+   * The reading order of a work, for the chapter reader.
+   *
+   * @param full - The work, already loaded by the page
+   * @returns Its sequels and prequels in publication order, or `[]`
+   */
+  async getReadingOrder(
+    full: MangaFullDetails
+  ): Promise<MangaRelatedSection['readingOrder']> {
+    const { value } = await cachedRelated(full)
+    return value.readingOrder
   },
 }

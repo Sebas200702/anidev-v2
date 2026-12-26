@@ -32,11 +32,18 @@ describe('PARTS_COMPANIES', () => {
   it('magazines: first year, top manga and the browse link', () => {
     const parts = PARTS_COMPANIES.magazines(
       row(),
-      p({ firstYear: 1990, topManga: [work], works: 12 }),
+      p({
+        firstYear: 1990,
+        topManga: [work, { ...work, malId: 2, title: 'B' }],
+        works: 12,
+      }),
       {}
     )
     expect(parts.metric).toEqual({ value: '1990', label: 'Since' })
-    expect(parts.context?.items).toEqual([{ title: 'A', imageUrl: '/a.webp' }])
+    expect(parts.context?.items.map(({ href }) => href)).toEqual([
+      '/manga/1/a',
+      '/manga/2/b',
+    ])
     expect(parts.actions?.[0]).toEqual({
       label: 'Browse 12 manga',
       href: '/search/manga/magazine-11',

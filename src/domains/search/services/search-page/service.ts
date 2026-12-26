@@ -7,58 +7,18 @@
  * view, this service gathers the data. Each catalog is still searched by its
  * own cached service ({@link catalogSearchService}); this only composes them.
  */
-import {
-  CATALOG_SEARCH_TYPES,
-  SEARCH_ALL_PAGE_LIMIT,
-  SEARCH_LANDING_LIST_LIMIT,
-  SEARCH_PAGE_SIZE,
-  SEARCH_UNFILTERED_FACETS,
-} from '@search/constants'
+import { SEARCH_ALL_PAGE_LIMIT, SEARCH_PAGE_SIZE } from '@search/constants'
 import {
   type CatalogState,
   mapCatalogRequest,
 } from '@search/mappers/catalog-request'
-import {
-  catalogSearchService,
-  fetchCatalogRequest,
-} from '@search/services/catalog-search'
+import { catalogSearchService } from '@search/services/catalog-search'
 import { catalogSearchAllService } from '@search/services/catalog-search-all'
 import { searchFacetsService } from '@search/services/search-facets'
-import { searchHistoryService } from '@search/services/search-history'
-import { searchTrendingService } from '@search/services/search-trending'
 import { getFeaturedResult } from './featured'
+import { loadLanding } from './landing'
 import { rankAllGroups } from './rank'
-import type {
-  AllPageView,
-  CatalogCount,
-  CatalogPageView,
-  LandingView,
-  RecentSearch,
-} from './types'
-
-/** Visible records per catalog: the total of a one-card browse page. */
-const countCatalogs = (): Promise<CatalogCount[]> =>
-  Promise.all(
-    CATALOG_SEARCH_TYPES.map(async (type) => {
-      try {
-        const { value } = await fetchCatalogRequest(
-          mapCatalogRequest({ ...SEARCH_UNFILTERED_FACETS, type }, {}, 1)
-        )
-        return { type, total: value.total }
-      } catch {
-        return { type, total: null }
-      }
-    })
-  )
-
-const listRecents = async (userId?: string): Promise<RecentSearch[]> => {
-  if (!userId) return []
-  const rows = await searchHistoryService.list(
-    userId,
-    SEARCH_LANDING_LIST_LIMIT
-  )
-  return rows.flatMap(({ scope, query }) => (query ? [{ scope, query }] : []))
-}
+import type { AllPageView, CatalogPageView } from './types'
 
 /**
  * Data of the landing, the All page and a single-catalog page.
@@ -118,22 +78,6 @@ export const searchPageService = {
     return { groups, isStale, featured }
   },
 
-  /**
-   * The landing: trending and recent searches, catalog sizes, genres.
-   * Every part is best effort — a failing one renders empty.
-   */
-  async loadLanding(userId?: string): Promise<LandingView> {
-    const [trending, recents, counts, genres] = await Promise.all([
-      searchTrendingService
-        .list(SEARCH_LANDING_LIST_LIMIT)
-        .then(({ value }) => value)
-        .catch(() => []),
-      listRecents(userId).catch(() => []),
-      countCatalogs(),
-      searchFacetsService
-        .listPopularGenres(SEARCH_LANDING_LIST_LIMIT)
-        .catch(() => []),
-    ])
-    return { trending, recents, counts, genres }
-  },
+  /** The landing ({@link loadLanding}). */
+  loadLanding,
 }

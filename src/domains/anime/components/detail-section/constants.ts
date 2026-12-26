@@ -9,6 +9,7 @@ import type { AnimeDetailTab } from '@anime/utils/anime-detail-tab'
 export type DetailSectionKey =
   | AnimeDetailTab
   | 'trailer'
+  | 'adaptation'
   | 'information'
   | 'genres'
   | 'themes'
@@ -18,6 +19,7 @@ export type DetailSectionKey =
 export const DETAIL_SECTION_JAPANESE: Readonly<
   Record<DetailSectionKey, string>
 > = {
+  adaptation: 'アニメ化',
   overview: 'あらすじ',
   timeline: '年表',
   trailer: '予告編',

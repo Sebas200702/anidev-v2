@@ -73,7 +73,7 @@ export function RoomHeaderView({
       >
         <AvatarStack people={people} total={total} />
       </span>
-      <ShareRoom code={code} name={name} className={ICON_BUTTON} />
+      <ShareRoom className={ICON_BUTTON} />
       <button
         type="button"
         className="button-ghost min-h-11 max-md:size-11 max-md:border-0! max-md:p-0!"

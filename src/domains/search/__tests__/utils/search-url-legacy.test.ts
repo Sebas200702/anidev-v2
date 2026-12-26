@@ -57,11 +57,27 @@ describe('legacyQueryToSearchState', () => {
   })
 })
 
+describe('legacyQueryToSearchState without a search', () => {
+  it.each(['utm_source=x', 'lang=es', 'q='])(
+    'points ?%s at the landing',
+    (query) => {
+      const state = legacyQueryToSearchState(new URLSearchParams(query))
+      expect(state).toMatchObject({ type: 'all', page: 1 })
+      expect(state.q).toBeUndefined()
+    }
+  )
+
+  it.each(['q=naruto', 'genre=Action', 'type=anime', 'type=TV'])(
+    'keeps ?%s in the anime catalog',
+    (query) => {
+      const state = legacyQueryToSearchState(new URLSearchParams(query))
+      expect(state.type).toBe('anime')
+    }
+  )
+})
+
 describe('legacyQueryToSearchState (filter form)', () => {
-  it('reads every catalog key from the GET form', async () => {
-    const { legacyQueryToSearchState } = await import(
-      '@search/utils/search-url'
-    )
+  it('reads every catalog key from the GET form', () => {
     const state = legacyQueryToSearchState(
       new URLSearchParams(
         'type=staff&q=tanezaki&kind=voice-actor&lang=Japanese&lang=Portuguese (BR)&decade=1990&sort=favorites'
@@ -77,10 +93,7 @@ describe('legacyQueryToSearchState (filter form)', () => {
     })
   })
 
-  it('drops keys the catalog does not take and blank fields', async () => {
-    const { legacyQueryToSearchState } = await import(
-      '@search/utils/search-url'
-    )
+  it('drops keys the catalog does not take and blank fields', () => {
     const state = legacyQueryToSearchState(
       new URLSearchParams('type=magazines&genre=Drama&min=&status=publishing')
     )
@@ -89,10 +102,7 @@ describe('legacyQueryToSearchState (filter form)', () => {
     expect(state.min).toBeUndefined()
   })
 
-  it('keeps the all page for a query', async () => {
-    const { legacyQueryToSearchState } = await import(
-      '@search/utils/search-url'
-    )
+  it('keeps the all page for a query', () => {
     expect(
       legacyQueryToSearchState(new URLSearchParams('type=all&q=frieren'))
     ).toMatchObject({ type: 'all', q: 'frieren' })
@@ -100,10 +110,7 @@ describe('legacyQueryToSearchState (filter form)', () => {
 })
 
 describe('legacyQueryToSearchState — score slider', () => {
-  it('reads a slider left at 0 as any score', async () => {
-    const { legacyQueryToSearchState } = await import(
-      '@search/utils/search-url'
-    )
+  it('reads a slider left at 0 as any score', () => {
     const state = legacyQueryToSearchState(
       new URLSearchParams('type=anime&score=0&format=tv')
     )

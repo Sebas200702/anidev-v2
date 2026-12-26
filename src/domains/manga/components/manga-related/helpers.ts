@@ -7,6 +7,7 @@ import type { AnimeCard } from '@anime/types'
 import type { MangaRelatedWork } from '@manga/mappers/manga-related'
 import {
   mapMangaListRows,
+  mapAnimeListRows,
   type SearchResultRow,
 } from '@search/mappers/search-result-row'
 
@@ -43,3 +44,10 @@ export const buildRelatedItems = (
     })),
   ]
 }
+
+/** The same items as catalog list rows, with the relation under the title. */
+export const toRelatedRows = (items: RelatedItem[]): SearchResultRow[] =>
+  items.map(({ label, anime, row }) => ({
+    ...(anime ? mapAnimeListRows([anime])[0] : row),
+    subtitle: label,
+  }))

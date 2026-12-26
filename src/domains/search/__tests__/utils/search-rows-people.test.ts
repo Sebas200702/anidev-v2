@@ -91,7 +91,7 @@ describe('toQuickRows — artists, staff, studios', () => {
     expect(row).toMatchObject({
       title: 'Atsumi Tanezaki',
       tag: 'VOICE ACTOR',
-      meta: '182 ROLES · B. 1990-09-27',
+      meta: '182 roles · b. 1990-09-27',
     })
   })
 
@@ -99,7 +99,23 @@ describe('toQuickRows — artists, staff, studios', () => {
     const [row] = toQuickRows('staff', [
       { malId: 1, name: 'Saitou, Keiichirou', kind: 'staff', credits: 8 },
     ])
-    expect(row).toMatchObject({ tag: 'STAFF', meta: '8 CREDITS' })
+    expect(row).toMatchObject({ tag: 'STAFF', meta: '8 credits' })
+  })
+
+  it('leaves favorites out of the staff facts', () => {
+    const [row] = toQuickRows('staff', [
+      { malId: 1, name: 'A', kind: 'staff', credits: 8, favorites: 900 },
+    ])
+    expect(row.meta).toBe('8 credits')
+  })
+
+  it('keeps the founding date as stored and hides an unknown one', () => {
+    const [iso, unknown] = toQuickRows('studios', [
+      { malId: 1, name: 'A', established: '1998-10-01' },
+      { malId: 2, name: 'B', established: 'Unknown' },
+    ])
+    expect(iso.meta).toBe('EST. 1998-10-01')
+    expect(unknown.meta).toBe('')
   })
 
   it('maps studios with founding date and work count', () => {

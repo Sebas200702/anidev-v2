@@ -8,6 +8,8 @@ import { db } from '@db/client'
 import { episode } from '@db/schemas/episode'
 import type { EpisodeDB } from '@anime/types'
 import { wrapDb } from '@shared/errors/db-errors'
+import type { EpisodeReleaseContext } from '@anime/utils/episode-release'
+import { getReleaseContexts } from './release-contexts'
 import type { EpisodesPageInput } from './types'
 
 /**
@@ -84,5 +86,23 @@ export const animeEpisodesRepository = {
         .limit(1)
       return row
     })
+  },
+
+  getReleaseContexts,
+
+  /**
+   * Loads what dates one anime's episodes.
+   *
+   * @returns Its {@link getReleaseContexts} entry, or `undefined` when the
+   * anime is missing
+   *
+   * @throws {InfraError} On database failure (`[GET_EPISODE_RELEASE]`)
+   */
+  async getReleaseContext(
+    malId: number,
+    today: string
+  ): Promise<EpisodeReleaseContext | undefined> {
+    const contexts = await getReleaseContexts([malId], today)
+    return contexts.values().next().value
   },
 }

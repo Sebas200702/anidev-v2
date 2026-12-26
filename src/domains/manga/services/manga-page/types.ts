@@ -6,6 +6,7 @@
 import type { AnimeCard, AnimeCharacter, AnimeStaff } from '@anime/types'
 import type { MangaGalleryItem } from '@manga/mappers/manga-gallery'
 import type { MangaRelatedWork } from '@manga/mappers/manga-related'
+import type { ReadingOrderEntry } from '@manga/mappers/reading-order'
 import type { MangaPublicationRow } from '@manga/repositories/manga-catalog'
 import type { MangaFullDetails } from '@manga/types'
 
@@ -20,6 +21,8 @@ export interface MangaPage {
   relatedAnime: AnimeCard[]
   /** Related printed works, closest relation first. */
   relatedWorks: MangaRelatedWork[]
+  /** Sequel / prequel chain in publication order; `[]` for a single title. */
+  readingOrder: ReadingOrderEntry[]
   /** Batch-ingested publication facts; absent until the work is ingested. */
   publication?: MangaPublicationRow
   /** Banners, volume covers and other images of the Media tab. */

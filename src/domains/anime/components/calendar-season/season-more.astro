@@ -1,0 +1,31 @@
+---
+/**
+ * SeasonMore — "31 of 163" and the "Load more" link.
+ *
+ * @module domains/anime/components/calendar-season/season-more
+ * @remarks The link opens the next page without scripts; `client` loads it in
+ * place when it scrolls into view or is pressed.
+ */
+import { seasonHref, type SeasonPageState } from '@anime/utils/calendar-url'
+
+interface Props {
+  state: SeasonPageState
+  count: number
+  total: number
+  hasMore: boolean
+}
+
+const { state, count, total, hasMore } = Astro.props as Props
+const change = { page: state.filters.page + 1 }
+---
+
+<div data-season-more data-next={hasMore ? seasonHref(state, change, '/partials/calendar/season') : ''} class="flex flex-col items-center gap-3 pt-4">
+  <p role="status" class="plate-label">{count.toLocaleString('en-US')} of {total.toLocaleString('en-US')}</p>
+  {
+    hasMore && (
+      <a href={seasonHref(state, change)} data-load-more data-astro-prefetch="false" class="button-secondary min-h-11">
+        Load more
+      </a>
+    )
+  }
+</div>

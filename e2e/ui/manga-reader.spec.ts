@@ -143,7 +143,10 @@ test.describe('manga reader in the shell', () => {
     await page.getByRole('button', { name: 'Next page' }).click()
     await expect(counter(page)).toHaveAttribute('aria-valuenow', '2')
 
-    await page.getByRole('link', { name: /All components/ }).click()
+    await page
+      .getByRole('navigation', { name: 'Breadcrumb' })
+      .getByRole('link', { name: 'Showcase' })
+      .click()
     await expect(page.locator('[data-mini-player]')).toBeVisible()
     await expect(
       page.locator(

@@ -7,7 +7,15 @@
 [data-dossier]:has([data-dossier-radio="4"]:checked) [data-dossier-panel="4"],
 [data-dossier]:has([data-dossier-radio="5"]:checked) [data-dossier-panel="5"],
 [data-dossier]:has([data-dossier-radio="6"]:checked) [data-dossier-panel="6"],
-[data-dossier]:has([data-dossier-radio="7"]:checked) [data-dossier-panel="7"] {
+[data-dossier]:has([data-dossier-radio="7"]:checked) [data-dossier-panel="7"],
+[data-dossier]:has([data-dossier-radio="0"]:checked) [data-dossier-plate="0"],
+[data-dossier]:has([data-dossier-radio="1"]:checked) [data-dossier-plate="1"],
+[data-dossier]:has([data-dossier-radio="2"]:checked) [data-dossier-plate="2"],
+[data-dossier]:has([data-dossier-radio="3"]:checked) [data-dossier-plate="3"],
+[data-dossier]:has([data-dossier-radio="4"]:checked) [data-dossier-plate="4"],
+[data-dossier]:has([data-dossier-radio="5"]:checked) [data-dossier-plate="5"],
+[data-dossier]:has([data-dossier-radio="6"]:checked) [data-dossier-plate="6"],
+[data-dossier]:has([data-dossier-radio="7"]:checked) [data-dossier-plate="7"] {
   display: block;
 }
 

@@ -375,6 +375,7 @@ describe('syncHeaderAuth and syncPlayerDock', () => {
       '/preferences/profile',
       '/preferences/theme',
       '/preferences',
+      '/party',
       '/onboarding/verify-email?callbackURL=%2Fanime%2Fcowboy-bebop%3Ftab%3Depisodes',
     ])
     expect(menu?.querySelector('[data-sign-out]')).not.toBeNull()
@@ -389,12 +390,12 @@ describe('syncHeaderAuth and syncPlayerDock', () => {
 
     document.body.innerHTML = '<div data-auth-slot></div>'
 
-    // Null avatar -> initials, canVerifyEmail: false -> 2 links
+    // Null avatar -> initials, canVerifyEmail: false -> 4 links
     syncHeaderAuth(document, { ...SAMPLE_SHELL.user, avatar: null })
     const initialMenu = document.querySelector<HTMLDetailsElement>(
       'details[data-account-menu]'
     )
-    expect(initialMenu?.querySelectorAll('a')).toHaveLength(3)
+    expect(initialMenu?.querySelectorAll('a')).toHaveLength(4)
     expect(initialMenu?.querySelector('summary')?.textContent).toBe('HS')
 
     // Re-syncing identical user is a no-op (keeps exact node)
@@ -452,6 +453,7 @@ describe('syncHeaderAuth and syncPlayerDock', () => {
       '/preferences/profile',
       '/preferences/theme',
       '/preferences',
+      '/party',
       '/login?callbackURL=%2Fsearch%3Fq%3Deva',
       '/register?callbackURL=%2Fsearch%3Fq%3Deva',
     ])
@@ -486,7 +488,7 @@ describe('syncHeaderAuth and syncPlayerDock', () => {
     )
     expect(
       [...(menu?.querySelectorAll('a') ?? [])]
-        .slice(3)
+        .slice(4)
         .map((a) => a.getAttribute('href'))
     ).toEqual(['/login', '/register'])
     localStorage.clear()

@@ -6,6 +6,7 @@
 import { buildSearchPath } from '@search/utils/search-url'
 import { buildCatalogHref, type CatalogSection } from '@utils/entity-route'
 import type { QuickSearchRow } from '@search/utils/search-rows'
+import type { PreviewSong } from '@search/utils/preview-facts'
 import type { TopResultItem, TopResultWork } from './types'
 
 /**
@@ -24,6 +25,17 @@ export const mapWorks = (
     title,
     imageUrl,
     href: buildCatalogHref(section, malId, title),
+  }))
+
+/**
+ * Context-strip items of songs, labelled `title · anime` and linked to the
+ * song page (slug from the plain title).
+ */
+export const mapSongs = (list: readonly PreviewSong[]): TopResultItem[] =>
+  list.map(({ id, title, coverUrl, animeTitle }) => ({
+    title: animeTitle ? `${title} · ${animeTitle}` : title,
+    imageUrl: coverUrl,
+    href: buildCatalogHref('music', id, title),
   }))
 
 /**

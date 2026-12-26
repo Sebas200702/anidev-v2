@@ -5,5 +5,5 @@
  */
 
 export { default as GenreTag } from './genre-tag.astro'
-export { getGenreHref, getGenreIcon } from './helpers'
+export { getGenreHref } from './helpers'
 export type { GenreTagProps } from './types'

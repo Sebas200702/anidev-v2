@@ -5,19 +5,15 @@
  */
 import { db } from '@db/client'
 import { manga, mangaTitleSynonym } from '@db/schemas/manga'
+import { mangaGenre, mangaTheme } from '@db/schemas/manga-relations'
 import {
-  mangaGenre,
-  mangaTheme,
-  mangaDemographic,
-} from '@db/schemas/manga-relations'
-import {
-  demographic as demographicTable,
   genre as genreTable,
   theme as themeTable,
 } from '@db/schemas/anime-taxonomy'
 import { searchContainsSql } from '@lib/db/text-rank'
 import { eq, gte, inArray, lte, sql, type SQL } from 'drizzle-orm'
 import type { MangaFilters } from '@manga/types'
+import { mangaDemographicLinksSql } from '@manga/repositories/shared'
 import { buildMangaProducerConditions } from './producer-scope'
 
 /**
@@ -69,18 +65,13 @@ export const buildMangaListConditions = (
     )
   }
   if (filters.demographic?.length) {
+    const names = sql.join(
+      filters.demographic.map((value) => sql`${value}`),
+      sql`, `
+    )
+    const links = mangaDemographicLinksSql((name) => sql`${name} IN (${names})`)
     conditions.push(
-      inArray(
-        manga.malId,
-        db
-          .select({ id: mangaDemographic.mangaId })
-          .from(mangaDemographic)
-          .innerJoin(
-            demographicTable,
-            eq(demographicTable.malId, mangaDemographic.demographicId)
-          )
-          .where(inArray(demographicTable.name, filters.demographic))
-      )
+      sql`${manga.malId} IN (SELECT manga_id FROM (${links}) reader)`
     )
   }
   if (filters.status?.length) {

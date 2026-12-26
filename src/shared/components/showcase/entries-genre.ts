@@ -6,14 +6,14 @@
 import { GenreTag } from '@components/genre-tag'
 import type { ShowcaseEntry } from './types'
 
-/** The linked genre/theme tile with its glyph. */
+/** The linked genre/theme tile with the tag glyph. */
 export const genreShowcaseEntries: readonly ShowcaseEntry[] = [
   {
     slug: 'genre-tag',
     title: 'GenreTag',
     owner: 'shared',
     summary:
-      'Linked genre or theme tile; the name picks the glyph and the default search link.',
+      'Linked genre or theme tile; the name picks the default search link.',
     component: GenreTag,
     fixture: { name: 'Action' },
     controls: [
@@ -27,7 +27,7 @@ export const genreShowcaseEntries: readonly ShowcaseEntry[] = [
     presets: [
       { label: 'genre', values: { name: 'Action' } },
       { label: 'theme', values: { name: 'Time Travel' } },
-      { label: 'unknown (tag glyph)', values: { name: 'Something Else' } },
+      { label: 'long name', values: { name: 'Reincarnated as a Villainess' } },
     ],
     stageClass: 'max-w-xs',
   },

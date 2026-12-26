@@ -4,12 +4,14 @@
  * @module domains/search/components/search-bar/image-search/submit-image-search
  * @remarks
  * Sends an uploaded file as `FormData` or an image URL as JSON to
- * `POST /api/search/image` and folds every failure into one message.
+ * `POST /api/search/image` and folds every failure into one message. Files
+ * over the server cap are shrunk first ({@link shrinkImage}).
  */
 import type {
   ImageSearchResponse,
   ImageSearchResult,
 } from '@search/schemas/image-search-schema'
+import { shrinkImage, TOO_LARGE_MESSAGE } from './shrink-image'
 
 /** Outcome of one search: the payload, or a user-facing message. */
 export type SubmitOutcome =
@@ -33,8 +35,10 @@ export async function submitImageSearch(input: {
   try {
     let response: Response
     if (input.file) {
+      const file = await shrinkImage(input.file)
+      if (!file) return { error: TOO_LARGE_MESSAGE }
       const formData = new FormData()
-      formData.append('image', input.file)
+      formData.append('image', file)
       response = await fetch('/api/search/image', {
         method: 'POST',
         body: formData,
@@ -46,6 +50,8 @@ export async function submitImageSearch(input: {
         body: JSON.stringify({ url: input.url }),
       })
     }
+
+    if (response.status === 413) return { error: TOO_LARGE_MESSAGE }
 
     const payload = (await response.json().catch(() => null)) as
       | ImageSearchResponse

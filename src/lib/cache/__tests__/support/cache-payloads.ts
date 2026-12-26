@@ -7,11 +7,19 @@ import {
   animeCardFixture,
   animeCharactersFixture,
   animeDetailsFixture,
+  animeEpisodesFixture,
   animeFeatureFixture,
+  animeLandingFixture,
+  calendarCountsFixture,
+  calendarSeasonFixture,
+  calendarWeekFixture,
   animeFullFixture,
   animeStaffFixture,
   animeTimelineFixture,
 } from '@anime/fixtures'
+import { musicLandingFixture } from '@music/fixtures/music-landing'
+import { mangaLandingFixture } from '@manga/fixtures/manga-landing'
+import { mangaCalendarFixture } from '@manga/fixtures/manga-calendar'
 import type { AuthArtworkSlide } from '@auth/mappers/auth-artwork'
 import {
   mangaCardFixture,
@@ -37,6 +45,13 @@ const authArtworkSlide: Required<AuthArtworkSlide> = {
   season: 'Spring 2013',
 }
 
+const episodeRelease = {
+  airsAt: '1998-10-23T09:00:00.000Z',
+  isEstimated: false,
+  isDayKnown: true,
+  isTimeKnown: true,
+}
+
 /** Payload per versioned cache that has a committed fixture. */
 export const GUARDED_PAYLOADS: Partial<Record<CacheVersionName, unknown>> = {
   sitemap: {
@@ -48,9 +63,43 @@ export const GUARDED_PAYLOADS: Partial<Record<CacheVersionName, unknown>> = {
   animeStaff: animeStaffFixture,
   animeList: animeCardFixture,
   animeDetails: animeDetailsFixture,
+  animeEpisodes: {
+    list: [{ ...animeEpisodesFixture.list[0], release: episodeRelease }],
+    total: 1,
+  },
+  animeEpisode: {
+    ...animeEpisodesFixture.list[0],
+    release: episodeRelease,
+    synopsis: 'Tijuana.',
+    playback: { sub: [], dub: [], subtitles: [], languages: [] },
+    playbackPending: false,
+  },
   animeTimeline: animeTimelineFixture,
   authArtwork: [authArtworkSlide],
-  animeFeature: animeFeatureFixture,
+  animeFeature: { ...animeFeatureFixture, release: episodeRelease },
+  musicLanding: musicLandingFixture,
+  mangaLanding: mangaLandingFixture,
+  animeCalendar: {
+    week: calendarWeekFixture,
+    season: calendarSeasonFixture,
+    counts: calendarCountsFixture,
+  },
+  mangaCalendar: mangaCalendarFixture,
+  animeLanding: {
+    landing: animeLandingFixture,
+    feature: {
+      feature: {
+        malId: 1,
+        title: 'Cowboy Bebop',
+        type: 'TV',
+        episodes: 26,
+        studio: 'Sunrise',
+        day: 5,
+        bannerUrl: '/media/anime/1/banner',
+      },
+    },
+    studio: { studio: 'Sunrise' },
+  },
   musicList: musicCardFixture,
   musicDetails: musicDetailsFixture,
   mangaDetail: mangaDetailsFixture,

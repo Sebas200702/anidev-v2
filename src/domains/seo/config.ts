@@ -7,6 +7,7 @@
  * producers) is one entry here; the index, the paging and the routes pick it
  * up. Entity segments live in `services/sitemap-segments`. Only list pages that render: a sitemap URL that 404s hurts crawling.
  */
+import { LANDING_PATHS } from '@seo/utils/landing-metadata'
 import { buildCatalogHref } from '@utils/entity-route'
 import { slugify } from '@utils/string'
 import { buildSearchPath } from '@search/utils/search-url'
@@ -19,6 +20,7 @@ export type { SitemapSegment } from '@seo/types'
 
 const STATIC_PATHS = [
   '/',
+  ...LANDING_PATHS,
   '/search/anime',
   '/about',
   '/party',

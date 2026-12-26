@@ -1,0 +1,96 @@
+/* Section header: emblem, title, Japanese word, and one title line that
+   starts as a stepped accent block. `--p` (0 to 1) on the section grows the
+   2px accent along the line with a slider's scroll. */
+.section-heading {
+  position: relative;
+  border-bottom: 1px solid var(--color-border-strong);
+}
+
+.section-heading::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: -1px;
+  left: 0;
+  height: 6px;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, var(--color-brand-600) 44px, transparent 0) 0 100% /
+    100% 6px no-repeat,
+    linear-gradient(90deg, var(--color-brand-600) 50px, transparent 0) 0 100% /
+    100% 4px no-repeat,
+    linear-gradient(
+      90deg,
+      var(--color-brand-600) calc(56px + var(--p, 0) * (100% - 56px)),
+      transparent 0
+    )
+    0 100% / 100% 2px no-repeat;
+}
+
+/* The spine takes its height from its section. */
+@layer base {
+  :where(:has(> .section-heading)) {
+    position: relative;
+  }
+}
+
+.section-title {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 12px 8px;
+  align-items: center;
+}
+
+/* Preference page titles: the Prefs boards set the word right under them. */
+h1.section-title {
+  row-gap: 0;
+}
+
+.section-emblem {
+  grid-area: 1 / 1;
+}
+
+.section-text {
+  grid-area: 1 / 2;
+}
+
+.section-ja {
+  grid-area: 2 / 2;
+  font: 700 12px / 16px var(--font-label);
+  letter-spacing: 0.1em;
+  color: var(--color-brand-300);
+  text-transform: none;
+}
+
+.section-spine {
+  display: none;
+}
+
+/* Narrow side column: all on one row, at every width. */
+aside .section-title {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+aside .section-emblem {
+  position: static;
+  width: 16px;
+  height: 16px;
+}
+
+aside .section-ja {
+  position: static;
+  width: auto;
+  font-size: 12px;
+  line-height: 16px;
+  writing-mode: horizontal-tb;
+
+  &::after {
+    content: none;
+  }
+}
+
+aside .section-spine {
+  display: none;
+}

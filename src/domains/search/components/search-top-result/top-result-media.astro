@@ -4,8 +4,8 @@
  *
  * @module domains/search/components/search-top-result/top-result-media
  * @remarks
- * Poster (anime), book with a spine (manga), square cover (music), round
- * portrait (people), logo plate (studios); a record with no image (most
+ * Poster (anime), book with a spine (manga), square cover (music), portrait
+ * rectangle (people), logo (studios); a record with no image (most
  * magazines) shows its name as a wordmark instead.
  */
 import Picture from '@components/picture/picture.astro'
@@ -19,11 +19,11 @@ interface Props {
 const { view } = Astro.props as Props
 const { imageUrl, shape, title } = view
 const frame = {
-  poster: 'aspect-2/3 w-24 @3xl:w-36 rounded-lg',
-  book: 'aspect-2/3 w-24 @3xl:w-36 rounded-lg border-l-[5px] border-l-neutral-600',
-  square: 'aspect-square w-24 @3xl:w-44 rounded-lg',
-  round: 'aspect-square w-24 @3xl:w-40 rounded-full border-[3px]',
-  logo: 'aspect-square w-24 @3xl:w-40 rounded-editorial bg-logo-plate',
+  poster: 'aspect-2/3 w-24 @3xl:w-36',
+  book: 'manga-spine aspect-2/3 w-24 @3xl:w-36',
+  square: 'aspect-square w-24 @3xl:w-44',
+  round: 'aspect-2/3 w-24 @3xl:w-36',
+  logo: 'aspect-square w-24 @3xl:w-40',
 }[shape]
 const wordmark = title.length > 8 ? title.slice(0, 8) : title
 ---
@@ -32,7 +32,7 @@ const wordmark = title.length > 8 ? title.slice(0, 8) : title
   imageUrl ? (
     <span
       class:list={[
-        'border-border-strong relative block shrink-0 overflow-hidden border',
+        'border-border-strong rounded-editorial relative block shrink-0 overflow-hidden border',
         frame,
       ]}
     >

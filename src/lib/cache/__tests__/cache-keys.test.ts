@@ -67,10 +67,10 @@ describe('versioned cache keys are byte-identical to the legacy literals', () =>
       /^anime:list:v5:\{.*\}:items$/
     )
     expect(animeCarouselCache.key({})).toBe(
-      'anime:carousel:pool:v3:gany:yany-now'
+      'anime:carousel:pool:v4:gany:yany-now'
     )
     expect(animeFeatureCache.key('banner', {})).toMatch(
-      /^anime:carousel:feature:v4:banner:/
+      /^anime:carousel:feature:v5:banner:/
     )
   })
 
@@ -78,22 +78,22 @@ describe('versioned cache keys are byte-identical to the legacy literals', () =>
     expect(animeMusicCache.key(1)).toBe('music:anime:v3:1')
     expect(musicCache.key(1)).toBe('music:details:v2:1')
     expect(musicListCache.key({ page: 1 } as never)).toMatch(
-      /^music:list:v6:\{/
+      /^music:list:v7:\{/
     )
   })
 
   it('manga and producer payload keys', () => {
     expect(mangaDetailCache.key(1)).toBe('manga:detail:v2:1')
     expect(mangaFullCache.key(1)).toBe('manga:full:v2:1')
-    expect(mangaRelatedCache.key(1)).toBe('manga:related:v3:1')
+    expect(mangaRelatedCache.key(1)).toBe('manga:related:v4:1')
     expect(mangaListCache.key({ page: 1 } as never)).toMatch(
-      /^manga:list:v5:\{/
+      /^manga:list:v6:\{/
     )
     expect(producerCacheKeys.studioPage(1)).toBe(
       'producer:details:studio-page:v3:1'
     )
     expect(producerCacheKeys.magazinePage(1)).toBe(
-      'producer:details:magazine-page:v2:1'
+      'producer:details:magazine-page:v3:1'
     )
   })
 
@@ -102,12 +102,12 @@ describe('versioned cache keys are byte-identical to the legacy literals', () =>
     expect(CacheKeyPrefix.AnimeDetails).toBe('anime:details:v2')
     expect(CacheKeyPrefix.AnimeTimeline).toBe('anime:timeline:v1')
     expect(CacheKeyPrefix.MusicDetails).toBe('music:details:v2')
-    expect(CacheKeyPrefix.MusicList).toBe('music:list:v6')
+    expect(CacheKeyPrefix.MusicList).toBe('music:list:v7')
     expect(CacheKeyPrefix.MusicArtistSearch).toBe('music:artist-search:v3')
     expect(CacheKeyPrefix.RichTextLinks).toBe('rich-text:links:v1')
-    expect(CacheKeyPrefix.SearchAll).toBe('search:all:v4')
+    expect(CacheKeyPrefix.SearchAll).toBe('search:all:v5')
     expect(CacheKeyPrefix.SearchTrending).toBe('search:trending:v1')
-    expect(CacheKeyPrefix.SearchPreview).toBe('search:preview:v3')
+    expect(CacheKeyPrefix.SearchPreview).toBe('search:preview:v4')
     expect(CacheKeyPrefix.HomeTrending).toBe('search:home-trending:v4')
   })
 })
@@ -116,7 +116,7 @@ describe('literal-suffix caches keep their legacy version', () => {
   it('pins the remaining versions and the exported view constants', async () => {
     const { CACHE_VERSIONS } = await import('@lib/cache/versions')
     expect(CACHE_VERSIONS).toMatchObject({
-      searchFacetCounts: 1,
+      searchFacetCounts: 2,
       searchProducers: 4,
       characterSearch: 4,
       characterBrowseCount: 2,
@@ -127,7 +127,7 @@ describe('literal-suffix caches keep their legacy version', () => {
       personCredits: 3,
       personDecadeAnime: 3,
       personPositionCredits: 3,
-      artistDetail: 4,
+      artistDetail: 5,
     })
     const people = await import('@people/constants')
     expect(people.CHARACTER_SEARCH_CACHE_VIEW).toBe('search:v4')
@@ -141,13 +141,13 @@ describe('literal-suffix caches keep their legacy version', () => {
 describe('search and user cache keys are byte-identical to the legacy literals', () => {
   it('search payload keys', () => {
     expect(catalogSearchAllCache.key({ q: 'frieren', limit: 2 })).toBe(
-      'search:all:v4:{"limit":2,"q":"frieren"}'
+      'search:all:v5:{"limit":2,"q":"frieren"}'
     )
     expect(catalogSearchAllCache.staleKey({ q: 'frieren', limit: 2 })).toBe(
-      'search:all:v4:{"limit":2,"q":"frieren"}:stale'
+      'search:all:v5:{"limit":2,"q":"frieren"}:stale'
     )
     expect(searchPreviewCache.key({ type: 'anime', id: 52991 })).toBe(
-      'search:preview:v3:anime:52991'
+      'search:preview:v4:anime:52991'
     )
     expect(searchTrendingCache.key(8)).toBe('search:trending:v1:8')
     expect(homeTrendingCache.key()).toBe('search:home-trending:v4')

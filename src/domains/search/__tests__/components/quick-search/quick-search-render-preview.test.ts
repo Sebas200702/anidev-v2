@@ -40,6 +40,7 @@ const preview: AnimePreview = {
   duration: '24 min per ep',
   airedFrom: '1998-04-03',
   airedTo: '1999-04-24',
+  broadcastDay: null,
   source: 'Original',
   rating: null,
   scoredBy: 1000,

@@ -1,0 +1,18 @@
+---
+/**
+ * SeasonCards — the cards of one page plus where the next one comes from. The
+ * page and the partial render the same list.
+ *
+ * @module domains/anime/components/calendar-season/season-cards
+ */
+import type { CalendarSeasonAnime } from '@anime/types'
+import SeasonCard from './season-card.astro'
+
+interface Props {
+  items: CalendarSeasonAnime[]
+}
+
+const { items } = Astro.props as Props
+---
+
+{items.map((anime) => <SeasonCard anime={anime} />)}

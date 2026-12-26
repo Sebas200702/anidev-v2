@@ -64,13 +64,19 @@ const paintCard = (
 /** One side: paints queue cards and puts the page's own card back. */
 const createSide = (slot: HTMLElement, side: NavSide) => {
   const original = [...slot.childNodes].map((node) => node.cloneNode(true))
+  const pageHref = slot.querySelector('a')?.getAttribute('href')
   let shown = 'page'
   return (card: QueueNavSide) => {
     const key = typeof card === 'string' ? card : JSON.stringify(card)
     if (key === shown) return
     shown = key
     slot.toggleAttribute('data-from-queue', typeof card !== 'string')
-    if (card === 'page')
+    // The page knows its chapter's title and cover; the queue does not.
+    const isPageChapter =
+      typeof card !== 'string' &&
+      card.aspect === 'page' &&
+      card.href === pageHref
+    if (card === 'page' || isPageChapter)
       return slot.replaceChildren(...original.map((n) => n.cloneNode(true)))
     const link = slot.querySelector<HTMLAnchorElement>('a')
     const empty = slot.querySelector<HTMLElement>('[data-nav-empty]')

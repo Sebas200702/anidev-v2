@@ -6,6 +6,8 @@
  */
 import type { ShowcaseEntry } from '@components/showcase'
 import { animeCardFixture } from '@anime/fixtures'
+import MangaAdaptation from '@manga/components/manga-adaptation/manga-adaptation.astro'
+import { mapMangaAdaptation } from '@manga/mappers/manga-adaptation'
 import { MangaPageActions } from '@manga/components/manga-page-actions'
 import { MangaRelated } from '@manga/components/manga-related'
 import type { MangaCard } from '@manga/types'
@@ -70,5 +72,28 @@ export const mangaPageEntries: readonly ShowcaseEntry[] = [
       { label: 'full tab', values: {} },
       { label: 'summary', values: { limit: '1' } },
     ],
+  },
+  {
+    slug: 'manga-adaptation',
+    title: 'MangaAdaptation',
+    owner: 'manga',
+    summary: 'The volumes each anime adaptation covers.',
+    component: MangaAdaptation,
+    fixture: {
+      view: mapMangaAdaptation(
+        'Vol 1, Chap 0-1 (1997)\nVol 16, Chap 119 (2016)',
+        'Vol 13, Chap 91 (1997)\nVol 29, Chap 249 (2017)'
+      ),
+    },
+    controls: [{ name: 'view', label: 'View (JSON)', kind: 'json' }],
+    presets: [
+      {
+        label: 'as published',
+        values: {
+          view: '{"kind":"raw","starts":["Vol 1, Chap 1"],"ends":["Vol 7, Chap 33 (As of 3rd Stage)"]}',
+        },
+      },
+    ],
+    stageClass: 'max-w-4xl',
   },
 ]

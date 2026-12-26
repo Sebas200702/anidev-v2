@@ -42,7 +42,8 @@ export const toRecentLinks = (
 export const toCatalogTiles = (
   counts: readonly CatalogCount[]
 ): LandingLink[] =>
-  counts.map(({ type, total }) => ({
+  counts.map(({ type, total, art }) => ({
+    art,
     type,
     label: SEARCH_TYPE_LABELS[type],
     href: buildSearchPath(buildBaseState(type)),
@@ -54,9 +55,10 @@ export const toCatalogTiles = (
 
 /** Anime genre pages, with their title counts. */
 export const toGenreLinks = (
-  genres: readonly { name: string; count: number }[]
+  genres: readonly { name: string; count: number; imageUrl?: string }[]
 ): LandingLink[] =>
-  genres.map(({ name, count }) => ({
+  genres.map(({ name, count, imageUrl }) => ({
+    imageUrl,
     label: name,
     count: count.toLocaleString('en-US'),
     href: buildSearchPath({

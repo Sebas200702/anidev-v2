@@ -83,7 +83,11 @@ const linkProps = trailerRef
   <Tag
     href={trailerRef ? undefined : item.url}
     {...linkProps}
-    class="group border-border hover:border-border-strong focus-visible:outline-focus bg-surface-raised relative block h-full w-full cursor-pointer overflow-hidden rounded-lg border text-left focus-visible:outline-2 focus-visible:outline-offset-2"
+    class:list={[
+      'group border-border hover:border-border-strong focus-visible:outline-focus bg-surface-raised relative block h-full w-full cursor-pointer overflow-hidden rounded-lg border text-left focus-visible:outline-2 focus-visible:outline-offset-2',
+      // Manga volume covers stand like books, with their spines.
+      item.mediaType.toLowerCase() === 'volume' && 'manga-spine',
+    ]}
   >
     <Picture
       imageUrl={imageUrl}

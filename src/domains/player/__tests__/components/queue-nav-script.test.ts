@@ -9,6 +9,7 @@ import { initQueueNav } from '@player/components/item-context/queue-nav-script'
 import { createInitialState } from '@player/stores/use-player-store/initial'
 import { playerStore } from '@player/stores/use-player-store/store'
 import { serializeDockItem } from '@player/utils/dock-item'
+import { createMangaItem } from '@player/utils/manga-item'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
 const song = (musicId: number) => ({
@@ -78,5 +79,41 @@ describe('initQueueNav', () => {
     const event = new MouseEvent('click', { bubbles: true, cancelable: true })
     find('next', '[data-nav-title]').dispatchEvent(event)
     expect(event.defaultPrevented).toBe(false)
+  })
+})
+
+describe('manga chapter cards', () => {
+  const chapter = (chapterNumber: number) =>
+    createMangaItem({
+      malId: 2,
+      chapterId: String(chapterNumber),
+      chapterNumber,
+      language: 'en',
+      title: 'Berserk',
+    })
+
+  beforeEach(() => {
+    stop?.()
+    const next = slot('next').replace('/music/99/catalog', '/manga/2/chapter/2')
+    document.body.innerHTML = `<div data-player-dock></div>
+      <nav data-queue-nav>${slot('previous')}${next}</nav>`
+    const dock = document.querySelector<HTMLElement>('[data-player-dock]')
+    if (dock) dock.dataset.item = serializeDockItem(chapter(1))
+    stop = initQueueNav()
+    dispatch({ type: 'playNow', item: chapter(1) })
+  })
+
+  it('keeps the card of the page for the same chapter', () => {
+    dispatch({ type: 'enqueueMany', items: [chapter(2)] })
+    expect(title('next')).toBe('Catalog')
+    expect(
+      find('next', '[data-nav-title]').closest('[data-from-queue]')
+    ).not.toBeNull()
+  })
+
+  it('numbers another chapter and names its manga', () => {
+    dispatch({ type: 'enqueueMany', items: [chapter(3)] })
+    expect(find('next', '[data-nav-label]').textContent).toBe('Ch. 3 · Next')
+    expect(title('next')).toBe('Berserk')
   })
 })

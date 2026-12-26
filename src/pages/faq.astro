@@ -12,7 +12,7 @@
 import { config } from '@config/index'
 import { CategoryNav, HelpCard } from '@components/content-blocks'
 import { ContentPage } from '@components/content-page'
-import { FaqArt, HelpArt } from '@components/illustrations'
+import { PixelScene } from '@components/pixel-scene'
 import { buildFaqJsonLd } from '@components/faq-list'
 import { FAQ_SECTIONS, ISSUES_URL } from '@shared/content'
 import Base from '@layouts/base-layout.astro'
@@ -53,7 +53,7 @@ const jsonLd = JSON.stringify(buildFaqJsonLd(FAQ_SECTIONS)).replace(
     related="/faq"
     sections={FAQ_SECTIONS}
   >
-    <FaqArt slot="art" class="w-full max-w-md" />
+    <div slot="art" class="w-56 lg:w-84 max-w-full"><PixelScene name="faq" /></div>
     <CategoryNav slot="hero" label="Question topics" noun="question" items={categories} />
     <HelpCard
       slot="outro"
@@ -62,7 +62,7 @@ const jsonLd = JSON.stringify(buildFaqJsonLd(FAQ_SECTIONS)).replace(
       primary={{ label: 'Contact us', href: '/contact' }}
       secondary={{ label: 'GitHub issues', href: ISSUES_URL, external: true }}
     >
-      <HelpArt slot="art" class="w-56" />
+      <div slot="art" class="w-33"><PixelScene name="help" /></div>
     </HelpCard>
   </ContentPage>
 </Base>

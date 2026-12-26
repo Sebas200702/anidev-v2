@@ -45,11 +45,12 @@ export const searchLandingFixture: LandingView = {
     { type: 'music', query: 'yoasobi', href: '/search/music/q-yoasobi' },
   ],
   recents: [{ scope: 'staff', query: 'tanezaki' }],
+  topAnime: [],
   counts: [
-    { type: 'anime', total: 30561 },
-    { type: 'manga', total: 70858 },
-    { type: 'music', total: 29037 },
-    { type: 'characters', total: null },
+    { type: 'anime', total: 30561, art: [] },
+    { type: 'manga', total: 70858, art: [] },
+    { type: 'music', total: 29037, art: [] },
+    { type: 'characters', total: null, art: [] },
   ],
   genres: [
     { name: 'Comedy', count: 8114 },

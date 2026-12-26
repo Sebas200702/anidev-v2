@@ -44,6 +44,7 @@ export async function findAnime(
         nextEpisodeId: next.id,
         nextEpisodeNumber: next.number,
         nextEpisodeTitle: next.title,
+        nextEpisodeAired: next.aired,
         updatedAt: latest.updatedAt,
       })
       .from(latest)

@@ -27,19 +27,27 @@ const { context } = Astro.props as Props
           <li class="min-w-0">
             <Tag
               href={href}
-              class="text-on-surface-muted hover:text-on-surface focus-visible:outline-focus flex max-w-56 min-w-0 items-center gap-2 text-xs transition-colors focus-visible:outline-2"
+              class="group/item text-on-surface-muted hover:text-on-surface focus-visible:outline-focus flex max-w-56 min-w-0 items-center gap-2 text-xs transition-colors focus-visible:outline-2"
             >
               {imageUrl && (
                 <span
                   class:list={[
                     'border-border-strong block shrink-0 overflow-hidden border',
-                    isRound ? 'size-9 rounded-full' : 'h-11 w-8 rounded-lg',
+                    'rounded-editorial h-11 w-8',
                   ]}
                 >
                   <Picture imageUrl={imageUrl} smallImageUrl={toLqipUrl(imageUrl)} alt="" imageStyles="size-full" fit={isRound ? 'portrait-crop' : undefined} sizes="36px" widths={mediaWidthsUpTo(160)} width={36} height={44} />
                 </span>
               )}
-              <span class="truncate">{title}</span>
+              <span
+                class:list={[
+                  'truncate',
+                  href &&
+                    'group-hover/item:underline group-focus-visible/item:underline',
+                ]}
+              >
+                {title}
+              </span>
             </Tag>
           </li>
         )

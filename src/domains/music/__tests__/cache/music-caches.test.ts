@@ -63,7 +63,7 @@ describe('musicListCache', () => {
 
   it('keeps the literal key of a filter set', () => {
     expect(musicListCache.key(filters)).toBe(
-      'music:list:v6:{"limit":10,"page":1}'
+      'music:list:v7:{"limit":10,"page":1}'
     )
   })
 
@@ -102,15 +102,15 @@ describe('musicListItemsCache', () => {
   it('appends `:items` to the list key and keeps shelf pools Long', async () => {
     const filters = { page: 1, limit: 10 } as MusicListFilters
     expect(musicListItemsCache.key(filters)).toBe(
-      'music:list:v6:{"limit":10,"page":1}:items'
+      'music:list:v7:{"limit":10,"page":1}:items'
     )
     expect(musicListItemsCache.staleKey(filters)).toBe(
-      'music:list:v6:{"limit":10,"page":1}:items:stale'
+      'music:list:v7:{"limit":10,"page":1}:items:stale'
     )
 
     await musicListItemsCache.set(filters, [])
     expect(cacheSet).toHaveBeenCalledWith(
-      'music:list:v6:{"limit":10,"page":1}:items',
+      'music:list:v7:{"limit":10,"page":1}:items',
       [],
       { ttlSeconds: CacheTtl.Long }
     )

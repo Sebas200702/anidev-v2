@@ -42,6 +42,15 @@ export const NOT_FOUND_DOMAIN_CODES = new Set<ErrorCode>([
 ])
 
 /**
+ * Domain error codes that map to **403 Forbidden**.
+ *
+ * @internal
+ */
+export const FORBIDDEN_DOMAIN_CODES = new Set<ErrorCode>([
+  ErrorCodes.EPISODE_NOT_AIRED,
+])
+
+/**
  * Domain error codes that map to **401 Unauthorized**.
  *
  * @remarks

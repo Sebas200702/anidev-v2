@@ -9,7 +9,7 @@
  */
 import { config } from '@config/index'
 import { ContentPage } from '@components/content-page'
-import { ContactArt } from '@components/illustrations'
+import { PixelScene } from '@components/pixel-scene'
 import { CONTACT_SECTIONS } from '@shared/content'
 import Base from '@layouts/base-layout.astro'
 
@@ -33,6 +33,6 @@ const metadata = {
     related="/contact"
     sections={CONTACT_SECTIONS}
   >
-    <ContactArt slot="art" class="w-full max-w-md" />
+    <div slot="art" class="w-74 lg:w-111 max-w-full"><PixelScene name="contact" /></div>
   </ContentPage>
 </Base>

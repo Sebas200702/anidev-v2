@@ -1,0 +1,25 @@
+---
+/**
+ * RelatedRows — the list view of the related works: the catalog's list row,
+ * with the relation under the title.
+ *
+ * @module domains/anime/components/anime-related/related-rows
+ */
+import type { AnimeRelatedCard } from '@anime/types'
+import { SearchListRow } from '@search/components/search-list-row'
+import { mapAnimeListRows } from '@search/mappers/search-result-row'
+
+interface Props {
+  related: AnimeRelatedCard[]
+}
+
+const { related } = Astro.props as Props
+const rows = mapAnimeListRows(related.map(({ anime }) => anime)).map((row, index) => ({
+  ...row,
+  subtitle: related[index].relation,
+}))
+---
+
+<ul data-view="list" class="divide-border flex flex-col divide-y">
+  {rows.map((row) => <li class="min-w-0"><SearchListRow row={row} /></li>)}
+</ul>

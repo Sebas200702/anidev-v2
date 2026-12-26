@@ -1,0 +1,77 @@
+// @vitest-environment happy-dom
+/**
+ * Unit tests for the calendar entries that stay inert until first shown.
+ *
+ * @module domains/anime/__tests__/components/calendar-week-reveal
+ */
+import { paintAgenda } from '@anime/components/calendar-week/client/agenda'
+import { paintNextOnAir } from '@anime/components/calendar-week/client/hero'
+import { readEntries } from '@anime/components/calendar-week/client/read'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+
+// 2026-01-05 12:00 and 2026-01-06 12:00, UTC.
+const MONDAY_AT = Date.UTC(2026, 0, 5, 12)
+const TUESDAY_AT = Date.UTC(2026, 0, 6, 12)
+
+const entry = (date: string, at: number, id: number) => `
+  <li data-entry data-kind="anime" data-date="${date}" data-at="${at}"
+    data-href="/anime/${id}/x" hidden>
+    <template><time data-local-time>21:00</time><div data-card></div></template>
+  </li>`
+
+const root = () => document.body
+const items = () => [...root().querySelectorAll<HTMLElement>('[data-entry]')]
+const paint = (day: string, zone = 'UTC') =>
+  paintAgenda(
+    root(),
+    readEntries(root()),
+    { date: day, episodes: 1, chapters: 0, covers: [] },
+    { day, today: '2026-01-05', now: MONDAY_AT - 1000, zone }
+  )
+
+describe('calendar entries revealed on first show', () => {
+  beforeEach(() => {
+    document.body.innerHTML = `<ol data-episodes>
+      ${entry('2026-01-05', MONDAY_AT, 1)}
+      ${entry('2026-01-06', TUESDAY_AT, 2)}
+      <li data-now-line hidden><span data-now-time></span></li>
+    </ol><a data-next-on-air></a>`
+  })
+
+  it('reveals only the selected day, with the viewer hour', () => {
+    paint('2026-01-06', 'America/Bogota')
+    const [monday, tuesday] = items()
+    expect(tuesday.querySelector('template')).toBeNull()
+    expect(tuesday.querySelector('[data-local-time]')?.textContent).toBe(
+      '07:00'
+    )
+    expect(monday.querySelector('template')).not.toBeNull()
+    expect(monday.querySelector('[data-card]')).toBeNull()
+  })
+
+  it('does not duplicate an entry shown twice', () => {
+    paint('2026-01-05')
+    paint('2026-01-06')
+    paint('2026-01-05')
+    expect(items()[0].querySelectorAll('[data-card]')).toHaveLength(1)
+    expect(
+      items()[0].querySelector('[data-card]')?.classList.contains('cal-next')
+    ).toBe(true)
+  })
+
+  it('links the next on air while its entry is still inert', () => {
+    paintNextOnAir(readEntries(root()), TUESDAY_AT - 1000, 'UTC')
+    const card = root().querySelector('[data-next-on-air]')
+    expect(card?.getAttribute('href')).toBe('/anime/2/x')
+  })
+
+  it('moves no node when the order is unchanged', () => {
+    paint('2026-01-05')
+    const list = root().querySelector('ol') as HTMLElement
+    const append = vi.spyOn(list, 'append')
+    const insert = vi.spyOn(list, 'insertBefore')
+    paint('2026-01-05')
+    expect(append).not.toHaveBeenCalled()
+    expect(insert).not.toHaveBeenCalled()
+  })
+})

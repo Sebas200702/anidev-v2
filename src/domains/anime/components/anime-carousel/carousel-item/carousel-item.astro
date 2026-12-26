@@ -6,12 +6,15 @@
  * @remarks
  * Presentational shell: the banner sits behind three token-driven
  * {@link Overlay} scrims (top, bottom and a wide right-to-left wash) so the
- * copy stays readable over any artwork. On mobile the banner is a 16:10
+ * copy stays readable over any artwork. On mobile the banner is a 300px
  * block on top, masked so it dissolves into the page with no visible edge
  * (banners are wide, so a full-height crop would hide most of them); the
  * copy follows below, overlapping the fade. From `md` the banner fills the
- * slide and the copy is centred on the left. Copy blocks live in
- * `carousel-item-header.astro` and `carousel-item-actions.astro`.
+ * slide and the copy is anchored to the bottom left, so the actions stay
+ * just above the rail and extra content grows upward. From 1100px the copy
+ * also carries the kicker's margin hairline, which runs down to the rail's
+ * foot. Copy blocks live in `carousel-item-header.astro` and
+ * `carousel-item-actions.astro`.
  *
  * @see {@link CarouselItemProps}
  * @see {@link animeCarouselService}
@@ -22,6 +25,7 @@ import { CAROUSEL_BANNER_SIZES } from '@anime/components/anime-carousel/consts'
 import type { CarouselItemProps as Props } from './types'
 import CarouselItemActions from './carousel-item-actions.astro'
 import CarouselItemHeader from './carousel-item-header.astro'
+import { getThemeKanji } from './theme-kicker'
 
 const { item, theme = {}, priority = true } = Astro.props as Props
 const fade = 'pointer-events-none absolute inset-0 z-10'
@@ -31,7 +35,7 @@ const fade = 'pointer-events-none absolute inset-0 z-10'
   class="relative flex h-full w-full flex-col overflow-hidden md:flex-row md:items-center"
 >
   <div
-    class="relative aspect-[16/10] w-full shrink-0 mask-t-from-85% mask-b-from-45% md:absolute md:inset-0 md:aspect-auto md:mask-none"
+    class="relative h-75 w-full shrink-0 mask-t-from-85% mask-b-from-45% md:absolute md:inset-0 md:h-auto md:mask-none"
   >
     <span aria-hidden="true" class:list={[fade, 'bg-(image:--fade-slide-bottom)']}></span>
     <span aria-hidden="true" class:list={[fade, 'bg-(image:--fade-slide-top)']}></span>
@@ -42,7 +46,7 @@ const fade = 'pointer-events-none absolute inset-0 z-10'
         imageUrl={item.bannerImage}
         smallImageUrl={toLqipUrl(item.bannerImage)}
         alt={`Banner image of ${item.title}`}
-        imageStyles="w-full h-full object-cover object-center"
+        imageStyles="w-full h-full object-cover object-center max-md:object-[68%_center]"
         isBanner
         sizes={CAROUSEL_BANNER_SIZES}
         fetchPriority={priority ? 'high' : 'low'}
@@ -52,18 +56,23 @@ const fade = 'pointer-events-none absolute inset-0 z-10'
   </div>
 
   <article
-    class="relative z-10 -mt-10 page-gutter flex w-full flex-col pb-6 md:mt-0 md:h-full md:justify-center md:pt-8 md:pb-76"
+    class="relative z-10 -mt-21 page-gutter flex w-full flex-col pb-6 md:mt-0 md:h-full md:justify-end md:pt-8 md:pb-72"
   >
-    <div class="flex max-w-xl flex-col items-start gap-3 text-left md:gap-4">
+    <div class="relative flex max-w-xl flex-col items-start gap-3 text-left md:gap-4">
       <CarouselItemHeader item={item} theme={theme} priority={priority} />
 
       <p
-        class="text-on-surface-muted font-body line-clamp-2 text-sm leading-relaxed font-light text-pretty md:line-clamp-3"
+        class="text-on-surface-muted font-body text-15 line-clamp-2 leading-relaxed md:text-sm font-light text-pretty md:line-clamp-3"
       >
         {item.description}
       </p>
 
       <CarouselItemActions item={item} />
+
+      <i
+        aria-hidden="true"
+        class="hero-spine"
+        style={`--n:${getThemeKanji(theme).length}`}></i>
     </div>
   </article>
 </section>

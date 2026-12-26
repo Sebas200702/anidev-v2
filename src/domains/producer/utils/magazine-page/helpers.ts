@@ -9,11 +9,9 @@ import type {
   EntityInfoRow,
   EntityStat,
 } from '@components/entity-page'
-import {
-  buildHeroImage,
-  type StatusSegment,
-} from '@producer/mappers/producer-page'
+import type { StatusSegment } from '@producer/mappers/producer-page'
 import type { MagazinePage } from '@producer/services/producer-magazine'
+import { getMagazineLogo } from '@producer/utils/magazine-logo'
 import { buildCatalogHref, type EntityTabInput } from '@utils/entity-route'
 
 /** Status rows of the panel: what is running first, then how it ended. */
@@ -55,13 +53,30 @@ export const buildMagazineStat = (page: MagazinePage): EntityStat => ({
   note: formatPublishingNow(page) || undefined,
 })
 
-/** Logo (only when the id is not shared) or top-series cover, and banner. */
-export const buildMagazineHeroImage = (
-  page: MagazinePage
-): Pick<
+/**
+ * The magazine's own logo (by name, shared id or not), else its stored logo
+ * (only set when the id is not shared), else a text plate with its names,
+ * over the banner.
+ */
+export const buildMagazineHeroImage = ({
+  name,
+  nativeName,
+  logoUrl,
+  backdropUrl,
+}: MagazinePage): Pick<
   EntityHeroProps,
-  'imageUrl' | 'smallImageUrl' | 'imageAlt' | 'imageShape' | 'backdropUrl'
-> => buildHeroImage({ ...page, topWork: page.popular[0] })
+  'imageUrl' | 'imageAlt' | 'imageShape' | 'backdropUrl' | 'plate'
+> => {
+  const imageUrl = getMagazineLogo(name)?.src ?? logoUrl
+  return imageUrl
+    ? {
+        imageUrl,
+        imageAlt: `${name} logo`,
+        imageShape: 'logo',
+        backdropUrl,
+      }
+    : { plate: { native: nativeName, name }, backdropUrl }
+}
 
 /** Rows of the Information panel; empty values are dropped by `EntityInfo`. */
 export const buildMagazineInfoRows = (page: MagazinePage): EntityInfoRow[] => {

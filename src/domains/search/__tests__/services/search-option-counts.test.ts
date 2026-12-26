@@ -46,10 +46,10 @@ describe('countFilterOptions', () => {
     await countFilterOptions('anime')
 
     expect(cache.withStaleCache.mock.calls[0][0].key).toBe(
-      'search:facet-counts:v1:anime'
+      'search:facet-counts:v2:anime'
     )
     expect(cache.cacheSet).toHaveBeenCalledWith(
-      'search:facet-counts:v1:anime',
+      'search:facet-counts:v2:anime',
       { format: { TV: 1 } },
       { ttlSeconds: 86400 }
     )

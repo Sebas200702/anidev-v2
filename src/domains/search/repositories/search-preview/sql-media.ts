@@ -28,7 +28,8 @@ export const animePreviewSql = (id: number): SQL => sql`
     a.title_japanese AS "titleJapanese", a.duration, a.source, a.rating,
     a.scored_by AS "scoredBy",
     ${isoDateSql(sql`a.aired_from`)} AS "airedFrom",
-    ${isoDateSql(sql`a.aired_to`)} AS "airedTo"
+    ${isoDateSql(sql`a.aired_to`)} AS "airedTo",
+    a.broadcast_day AS "broadcastDay"
   FROM anime a
   WHERE a.mal_id = ${id} AND ${safeAnimeSql(a)}`
 

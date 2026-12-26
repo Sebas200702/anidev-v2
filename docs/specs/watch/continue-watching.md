@@ -14,7 +14,7 @@ The "Continue where you left off" list of an account: the latest unfinished epis
 
 `GET /api/user/continue` (session user only, `private, no-store`) MUST answer `{ data: ContinueItem[] }`, newest `updatedAt` first, at most 20.
 
-- Anime: the latest `watch_progress` row per anime. It is dropped when that row is `completed` or its progress is at least 95 % of a known duration. `thumbnailUrl` is `/media/episode/{episodeId}/thumbnail`; `href` is `/anime/{animeId}/episode/{episodeNumber}` (the player resumes at the saved second).
+- Anime: the latest `watch_progress` row per anime. A row that is `completed`, or whose progress is at least 95 % of a known duration, hands over to the next episode from its start; without a next episode, or while that episode has not aired, the title is left out until it airs. The device's own entries and the hero's "Continue ep. N" follow the same rule. `thumbnailUrl` is `/media/episode/{episodeId}/thumbnail`; `href` is `/anime/{animeId}/episode/{episodeNumber}` (the player resumes at the saved second).
 - Manga: the `manga_progress` rows, dropped when `page >= pageCount - 1` (the last page was reached). An unknown `pageCount` (`0`) stays listed. `href` is `/manga/{mangaId}/chapter/{chapterId}`; `pageImageUrl` is `/api/manga/{mangaId}/page-thumb?source=&chapter=&page=`.
 
 ### Requirement: The page thumbnail is signed fresh on every load

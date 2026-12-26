@@ -70,18 +70,18 @@ describe('makeHero (image)', () => {
       'https://x.test/s.jpg',
       'https://x.test/large.jpg',
     ])
-    expect(hero.innerHTML).toContain('border-l-4')
+    expect(hero.innerHTML).toContain('manga-spine')
     expect(hero.textContent).toContain('Popularity #12')
     expect(hero.textContent).toContain('25K members')
   })
 
-  it('falls back to the large image as a disc for round thumbs', () => {
+  it('falls back to the large image as a portrait rectangle for people', () => {
     const hero = makeHero(
       row({ type: 'characters', thumb: 'round', meta: 'A · B +3' }),
       { ...manga, type: 'characters', voiceCast: [], appearances: [] } as never
     )
     expect(images(hero)).toHaveLength(2)
-    expect(hero.innerHTML).toContain('rounded-full')
+    expect(hero.innerHTML).not.toContain('rounded-full')
     expect(hero.textContent).toContain('4 anime')
   })
 

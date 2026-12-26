@@ -41,6 +41,8 @@ export interface DetailInput {
   /** Skippable chapter the playhead is inside, with its end time. */
   segment?: { title: string; end: number }
   nextTitle?: string
+  /** The server refused it: an error that is not a failure. */
+  isNotAired?: boolean
 }
 
 /**
@@ -52,7 +54,8 @@ export interface DetailInput {
  */
 export const buildDetail = (input: DetailInput): string | undefined => {
   const { status, isBuffering, height, segment, nextTitle } = input
-  if (status === 'error') return "Couldn't play"
+  if (status === 'error')
+    return input.isNotAired ? 'Not aired yet' : "Couldn't play"
   if (status === 'loading' || isBuffering)
     return `Loading… · ${qualityLabel(height)}`
   if (status === 'paused') return 'Paused'

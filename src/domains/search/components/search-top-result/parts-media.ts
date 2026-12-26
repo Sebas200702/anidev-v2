@@ -4,7 +4,12 @@
  * @module domains/search/components/search-top-result/parts-media
  */
 import { buildCatalogHref } from '@utils/entity-route'
-import { mapWorks, buildSearchHref, getScoreMetric } from './parts-helpers'
+import {
+  mapSongs,
+  mapWorks,
+  buildSearchHref,
+  getScoreMetric,
+} from './parts-helpers'
 import type { PartsOf } from './types'
 
 /** Top result parts of anime, manga, music. */
@@ -42,12 +47,7 @@ export const PARTS_MEDIA: Pick<PartsOf, 'anime' | 'manga' | 'music'> = {
     context: preview?.moreByArtist.length
       ? {
           label: `More by ${preview.artist?.name ?? 'the artist'}`,
-          items: preview.moreByArtist.map(
-            ({ title, coverUrl, animeTitle }) => ({
-              title: animeTitle ? `${title} · ${animeTitle}` : title,
-              imageUrl: coverUrl,
-            })
-          ),
+          items: mapSongs(preview.moreByArtist),
         }
       : undefined,
     actions: preview?.streams[0]

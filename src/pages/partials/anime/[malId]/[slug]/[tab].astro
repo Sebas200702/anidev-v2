@@ -9,7 +9,8 @@
  * is a valid segment here. Anything but a renderable tab answers an empty
  * 404 (stale slug, unknown tab, tab without data) or 503, and the client
  * falls back to a normal navigation, which owns redirects and error pages.
- * The panel carries no per-user data, so it is safe to cache. The tab bar is
+ * The panel carries no per-user data, so it is safe to cache; like the page,
+ * the cache is cut short when a listed episode is about to air. The tab bar is
  * not rendered here, so only the sections the requested tab renders are loaded
  * (the tab check reads just that tab's source).
  */
@@ -22,6 +23,9 @@ import {
 import { loadAnimeDetailSections } from '@anime/utils/load-anime-detail-sections'
 import { parseAnimeTimelineOrder } from '@anime/utils/anime-timeline-order'
 import { resolveAnimePage } from '@anime/utils/resolve-anime-page'
+import { releaseCacheControl } from '@anime/utils/episode-release'
+import { HTML_CACHE_TAG } from '@middleware/html-cache'
+import { hasAuthCookie } from '@middleware/session-cookies'
 
 export const partial = true
 
@@ -52,6 +56,16 @@ if (!panel) {
   const isDegraded =
     resolution.kind === 'degraded' || (resolution.kind === 'ok' && !sections)
   return new Response(null, { status: isDegraded ? 503 : 404 })
+}
+
+const cacheControl = releaseCacheControl(
+  panel.sections.episodes?.list.map(({ release }) => release) ?? [],
+  Date.now(),
+  hasAuthCookie(Astro.request.headers.get('cookie'))
+)
+if (cacheControl) {
+  Astro.response.headers.set('Cache-Control', cacheControl)
+  Astro.response.headers.set('Cache-Tag', HTML_CACHE_TAG)
 }
 ---
 

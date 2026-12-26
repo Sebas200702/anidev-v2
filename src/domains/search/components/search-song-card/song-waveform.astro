@@ -7,8 +7,8 @@
  * @remarks
  * One inline `<svg>` per copy, each a single `<path>` of all the bars (a
  * song used to emit ~112 `<i>` nodes). Two copies of the same shape: the
- * grey base, and a brand copy clipped to `--theme-progress`, which the theme
- * player sets on the `data-theme-card` ancestor while the song plays. The
+ * grey base, and a brand copy inside a box `--theme-progress` wide, which
+ * the theme player sets on the `data-theme-card` ancestor. The
  * shape pulses (`song-wave.css`) only while a button of the card is
  * pressed, full playback or preview.
  */
@@ -26,11 +26,13 @@ const lane = 'song-wave-bar block h-5 max-w-none shrink-0 origin-center'
 import '@styles/song-wave.css'
 ---
 
-<span aria-hidden="true" class="relative min-w-0 flex-1 overflow-hidden">
+<span aria-hidden="true" class="relative block h-5 min-w-0 flex-1 overflow-hidden">
   <svg class:list={[lane, 'fill-border-strong']} width={width} height={height} viewBox={`0 0 ${width} ${height}`} style="--wave-index:0">
     <path d={path}></path>
   </svg>
-  <svg class:list={[lane, 'fill-brand-400 absolute inset-0 [clip-path:inset(0_calc(100%-var(--theme-progress,0%))_0_0)]']} width={width} height={height} viewBox={`0 0 ${width} ${height}`} style="--wave-index:0">
-    <path d={path}></path>
-  </svg>
+  <span class="absolute inset-y-0 left-0 w-[var(--theme-progress,0%)] overflow-hidden">
+    <svg class:list={[lane, 'fill-brand-300']} width={width} height={height} viewBox={`0 0 ${width} ${height}`} style="--wave-index:0">
+      <path d={path}></path>
+    </svg>
+  </span>
 </span>

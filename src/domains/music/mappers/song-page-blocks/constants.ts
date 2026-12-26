@@ -9,6 +9,3 @@ export const THEME_TYPE_ORDER = { OP: 0, ED: 1 } as const
 
 /** Most songs of the artist shown as thumbnails. */
 export const ARTIST_THUMB_LIMIT = 4
-
-/** Display label of a theme type code. */
-export const THEME_TYPE_LABELS = { OP: 'Opening', ED: 'Ending' } as const

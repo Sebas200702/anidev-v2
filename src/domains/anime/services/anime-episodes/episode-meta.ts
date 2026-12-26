@@ -13,6 +13,7 @@ import { animeEpisodesRepository } from '@anime/repositories/anime-episodes'
 import type { AnimeEpisodeDetail } from '@anime/types'
 import type { StaleResult } from '@lib/cache/cache-store-types'
 import { assertAnimeExists } from '@anime/utils/anime-known'
+import { loadReleaseContext } from './release-context'
 
 /**
  * @param malId - Parent anime MAL ID
@@ -26,8 +27,11 @@ export const loadEpisodeMeta = (
 ): Promise<StaleResult<AnimeEpisodeDetail>> => {
   return animeEpisodesCache.episode.wrapStale(malId, number, async () => {
     await assertAnimeExists(malId)
-    const row = await animeEpisodesRepository.getEpisodeByNumber(malId, number)
-    if (row) return mapAnimeEpisodeDetail(row)
+    const [row, release] = await Promise.all([
+      animeEpisodesRepository.getEpisodeByNumber(malId, number),
+      loadReleaseContext(malId),
+    ])
+    if (row) return mapAnimeEpisodeDetail(row, release)
     throw episodeNotFound(malId, number)
   })
 }

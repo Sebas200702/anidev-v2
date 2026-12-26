@@ -6,7 +6,7 @@
  * @remarks
  * Opt-in (`RUN_DB_TESTS`). Self-seeding in a reserved id range (`999_012_xxx`);
  * fixtures are removed in `afterAll`. Proves the real SQL of `year`
- * (`release_date` range), `provider` (`music_stream` subquery), the artist
+ * (anime year), `provider` (`music_stream` subquery), the artist
  * `HAVING` filters and that list and count agree.
  *
  * Run locally: `RUN_DB_TESTS=1 bun run vitest run music-advanced-filters.integration`
@@ -34,12 +34,12 @@ describe.skipIf(!enabled)('music advanced filters (integration)', () => {
     pool = new Pool({ connectionString: process.env.DATABASE_URL })
 
     await pool.query(
-      `INSERT INTO anime (mal_id, title, type) VALUES ($1,'E2E Advanced Anime','TV') ON CONFLICT (mal_id) DO NOTHING`,
+      `INSERT INTO anime (mal_id, title, type, year) VALUES ($1,'E2E Advanced Anime','TV',2001) ON CONFLICT (mal_id) DO NOTHING`,
       [ANIME]
     )
     await pool.query(
-      `INSERT INTO music (id, title, type, release_date) VALUES
-       ($1,$3,'OP','2001-04-01'), ($2,'E2E Advanced Ending','ED',NULL)
+      `INSERT INTO music (id, title, type) VALUES
+       ($1,$3,'OP'), ($2,'E2E Advanced Ending','ED')
        ON CONFLICT (id) DO NOTHING`,
       [OPENING, ENDING, OPENING_TITLE]
     )
@@ -98,7 +98,7 @@ describe.skipIf(!enabled)('music advanced filters (integration)', () => {
       })
     ).map((row) => row.id)
 
-  it('filters the music list by release year', async () => {
+  it('filters the music list by anime year', async () => {
     expect(await listIds({ year: 2001 })).toContain(OPENING)
     expect(await listIds({ year: 2002 })).not.toContain(OPENING)
     expect(
@@ -121,7 +121,7 @@ describe.skipIf(!enabled)('music advanced filters (integration)', () => {
       sort: 'title',
     })
     expect(rows.length).toBeGreaterThan(0)
-    expect(rows.every((row) => row.releaseDate?.startsWith('2001'))).toBe(true)
+    expect(rows.map((row) => row.id)).toContain(OPENING)
   })
 
   it('keeps the whole song count while filtering artists', async () => {

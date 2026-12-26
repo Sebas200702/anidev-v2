@@ -1,0 +1,70 @@
+/* Home hero kicker: a section header on phones, the hairline kicker from
+   768px, with the emblem and word in the margin from 1100px, plus a spine
+   from under the word to the rail's foot, placed against the slide copy. */
+.hero-kicker {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 8px;
+  align-items: center;
+}
+
+.hero-kicker-text {
+  display: flex;
+  grid-area: 1 / 2;
+  flex-wrap: wrap;
+  gap: 8px;
+  font: 700 19px / 24px var(--font-label);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.hero-spine {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .hero-kicker-text {
+    align-items: center;
+    font-size: 12px;
+    line-height: 16px;
+    letter-spacing: 0.2em;
+    color: var(--color-editorial-ink);
+
+    &::before {
+      content: "";
+      width: 24px;
+      height: 2px;
+      background: currentColor;
+    }
+  }
+}
+
+@media (min-width: 1100px) {
+  .hero-kicker {
+    display: block;
+    position: relative;
+    /* The spine has its own box, so drop the `.section-lg` room below. */
+    min-height: 0;
+    padding-bottom: 0;
+
+    .section-emblem {
+      top: -4px;
+    }
+
+    .section-ja {
+      top: 28px;
+    }
+  }
+
+  .hero-spine {
+    display: block;
+    position: absolute;
+    top: calc(61px + var(--n) * 29.64px);
+    left: -36px;
+    /* 64px under the copy: the foot of the carousel rail. */
+    bottom: -64px;
+    width: 1px;
+    background: var(--color-neutral-600);
+    pointer-events: none;
+  }
+}

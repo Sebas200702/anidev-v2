@@ -1,0 +1,23 @@
+---
+/**
+ * DsSpecimen — a control with its name and when to use it.
+ *
+ * @module shared/components/design-system/sections/ds-specimen
+ */
+interface Props {
+  name: string
+  note: string
+  /** Id the control's inputs point at with `aria-labelledby`. */
+  labelId?: string
+}
+
+const { name, note, labelId } = Astro.props as Props
+---
+
+<div class="border-border flex min-w-0 flex-col items-start gap-2.5 border-b pb-5">
+  <p class="text-on-surface-muted text-13">
+    <b id={labelId} class="text-on-surface text-15 mr-2">{name}</b>
+    {note}
+  </p>
+  <slot />
+</div>

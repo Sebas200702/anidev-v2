@@ -6,6 +6,7 @@
 import AnimeMusic from '@anime/components/anime-music/anime-music.astro'
 import AnimeTimeline from '@anime/components/anime-timeline/anime-timeline.astro'
 import AnimeTimelineSummary from '@anime/components/anime-timeline-summary/anime-timeline-summary.astro'
+import AnimePlayerOrder from '@anime/components/anime-player-order/anime-player-order.astro'
 import AnimeWatchOrder from '@anime/components/anime-watch-order/anime-watch-order.astro'
 import { buildAnimeTabHref } from '@anime/utils/anime-detail-tab'
 import {
@@ -42,22 +43,22 @@ export const detailTimelineEntries: readonly ShowcaseEntry[] = [
     title: 'AnimeWatchOrder',
     owner: 'anime',
     summary:
-      'Franchise seasons/parts/movies in airing order, labeled by premiere; compact disclosure on the watch page (the detail page uses the timeline).',
+      'Franchise seasons/parts/movies in airing order, labeled by premiere; the watch page draws them as an OrderPath.',
     component: AnimeWatchOrder,
     fixture: { entries: animeWatchOrderFixture },
-    controls: [
-      {
-        name: 'variant',
-        label: 'Variant',
-        kind: 'select',
-        options: ['section', 'compact'],
-      },
-      { name: 'open', label: 'Open (compact)', kind: 'boolean' },
-      { name: 'entries', label: 'Entries (JSON)', kind: 'json' },
-    ],
-    presets: [
-      { label: 'watch page', values: { variant: 'compact', open: 'true' } },
-    ],
+    controls: [{ name: 'entries', label: 'Entries (JSON)', kind: 'json' }],
+    presets: [],
+  },
+  {
+    slug: 'anime-player-order',
+    title: 'AnimePlayerOrder',
+    owner: 'anime',
+    summary:
+      'Watch order under the episode player: numbered posters, Now watching and Full timeline.',
+    component: AnimePlayerOrder,
+    fixture: { entries: animeWatchOrderFixture, malId, slug },
+    controls: [{ name: 'entries', label: 'Entries (JSON)', kind: 'json' }],
+    presets: [],
   },
   {
     slug: 'anime-timeline-summary',

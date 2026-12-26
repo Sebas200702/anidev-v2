@@ -111,6 +111,7 @@ describe('episode payload schemas', () => {
     aired: '1998-10-23',
     imageUrl: 'http://localhost:4321/media/episode/10/thumbnail',
     altImageText: 'Image for Episode 1: Asteroid Blues',
+    release: null,
   }
 
   const emptyPlayback = { sub: [], dub: [], subtitles: [], languages: [] }

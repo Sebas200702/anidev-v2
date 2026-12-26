@@ -20,15 +20,16 @@ import {
   applyChapters,
   findRoot,
 } from '@manga/components/manga-read-button/controller'
-import { syncReading } from './reading'
+import { markReading } from './reading'
+import { refreshSection } from './refresh'
 import { startPolling } from './polling'
-import { renderPage, type ChapterRow } from './rows'
+import type { ListedChapter } from './types'
 
 const POLL_INTERVAL_MS = 3000
 const MAX_POLLS = 10
 
 const hydrate = async (root: HTMLElement): Promise<boolean> => {
-  const { malId = '', language = '', page = '1' } = root.dataset
+  const { malId = '', language = '' } = root.dataset
   const query = language ? `?lang=${encodeURIComponent(language)}` : ''
   try {
     const response = await fetch(`/api/manga/${malId}/chapters${query}`, {
@@ -36,17 +37,12 @@ const hydrate = async (root: HTMLElement): Promise<boolean> => {
     })
     if (!response.ok) return true
     const { data } = (await response.json()) as {
-      data: { chapters: ChapterRow[]; pending: boolean }
+      data: { chapters: ListedChapter[]; pending: boolean }
     }
-    renderPage(root, data.chapters, Number(page))
-    syncReading(
-      root,
-      data.chapters.map(({ id, number, pageCount }) => [
-        id,
-        number,
-        pageCount ?? 0,
-      ])
-    )
+    const signature = `${data.chapters.length}:${data.chapters[0]?.id ?? ''}`
+    if (data.chapters.length > 0 && signature !== root.dataset.signature) {
+      if (await refreshSection(root)) markReading(root)
+    }
     const hero = findRoot()
     if (hero) applyChapters(hero, data.chapters, data.pending)
     return data.pending || data.chapters.length === 0
@@ -82,21 +78,27 @@ const launch = (event: MouseEvent, root: HTMLElement): void => {
   })
 }
 
+/** Remembers the picked language, then lets the link navigate. */
+const rememberLanguage = (event: MouseEvent): void => {
+  const link = (event.target as Element).closest<HTMLElement>(
+    'a[data-manga-lang]'
+  )
+  const language = link?.dataset.mangaLang
+  if (!language) return
+  // biome-ignore lint/suspicious/noDocumentCookie: Cookie Store API is not Baseline in every target browser
+  document.cookie = `${MANGA_LANGUAGE_COOKIE}=${encodeURIComponent(language)}; path=/; max-age=${MANGA_LANGUAGE_COOKIE_MAX_AGE}; samesite=lax`
+}
+
 const init = (): void => {
   for (const root of document.querySelectorAll<HTMLElement>(
     '[data-manga-chapters]'
   )) {
     start(root)
-    syncReading(root)
-    root.addEventListener('click', (event) => launch(event, root))
-    root
-      .querySelector<HTMLSelectElement>('[data-manga-language]')
-      ?.addEventListener('change', (event) => {
-        const lang = (event.target as HTMLSelectElement).value
-        // biome-ignore lint/suspicious/noDocumentCookie: Cookie Store API is not Baseline in every target browser
-        document.cookie = `${MANGA_LANGUAGE_COOKIE}=${encodeURIComponent(lang)}; path=/; max-age=${MANGA_LANGUAGE_COOKIE_MAX_AGE}; samesite=lax`
-        window.location.assign(`?lang=${encodeURIComponent(lang)}#chapters`)
-      })
+    markReading(root)
+    root.addEventListener('click', (event) => {
+      rememberLanguage(event)
+      launch(event, root)
+    })
   }
 }
 

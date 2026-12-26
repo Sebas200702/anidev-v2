@@ -13,12 +13,6 @@ export interface AboutStat {
   href: string
 }
 
-/** A poster of the hero collage. */
-export interface AboutPoster {
-  imageUrl: string
-  smallImageUrl: string
-}
-
 /** Catalog sizes the stats are built from. */
 export interface AboutCounts {
   anime: number
@@ -52,7 +46,6 @@ export interface AboutCreator {
 /** Props of {@link AboutHero}. */
 export interface AboutHeroProps {
   stats: readonly AboutStat[]
-  posters: readonly AboutPoster[]
 }
 
 /** Props of {@link AboutFeature}. */

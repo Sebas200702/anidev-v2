@@ -69,9 +69,7 @@ beforeEach(() => {
     music: [],
   })
   getSuggestions.mockResolvedValue({
-    anime: [
-      { title: 'Most popular', items: [item('anime:2'), item('anime:3')] },
-    ],
+    anime: [{ title: 'Popular', items: [item('anime:2'), item('anime:3')] }],
     manga: [],
     music: [{ title: 'Openings', items: [item('music:9')] }],
   })
@@ -95,7 +93,7 @@ describe('steps after the profile', () => {
     expect(taste?.genres.length).toBeGreaterThan(0)
 
     expect((await loadFavoritesStep('u1'))?.picked).toHaveLength(2)
-    expect(getSuggestions).toHaveBeenCalledWith(['Genre 1'])
+    expect(getSuggestions).toHaveBeenCalled()
 
     const habits = await loadHabitsStep('u1')
     expect(habits?.profile).toMatchObject({

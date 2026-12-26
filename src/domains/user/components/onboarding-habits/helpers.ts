@@ -4,20 +4,20 @@
 import type { Habits } from './types'
 
 const FAN_LEVELS: Record<NonNullable<Habits['fanaticLevel']>, string> = {
-  low: 'Casual fan',
-  medium: 'Regular fan',
+  low: 'Casual',
+  medium: 'Regular',
   high: 'Superfan',
 }
 const FORMATS: Record<NonNullable<Habits['preferredFormat']>, string> = {
-  tv: 'TV series',
+  tv: 'TV',
   movie: 'Movies',
   ova: 'OVA',
-  ona: 'Web series',
+  ona: 'Web',
   special: 'Specials',
-  music: 'Music videos',
+  music: 'Music',
 }
 
-/** Line under the name: `Watches weekly · Superfan · TV series`. */
+/** Line under the name: `Watches weekly · Superfan · TV`. */
 export const describeHabits = ({
   frequency,
   fanaticLevel,

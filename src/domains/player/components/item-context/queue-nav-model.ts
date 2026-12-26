@@ -30,13 +30,13 @@ const toLabel = (item: MediaItem): string => {
   if (item.kind === 'episode')
     return `E${String(item.payload.number).padStart(2, '0')}`
   if (item.kind === 'music') return item.payload.themeLabel ?? 'Song'
-  return item.kind === 'manga' ? 'Chapter' : 'Trailer'
+  return item.kind === 'manga' ? (item.subtitle ?? 'Chapter') : 'Trailer'
 }
 
 const toTitle = (item: MediaItem, current: MediaItem): string => {
-  if (!item.subtitle) return item.title
+  // A chapter's number is already its label.
+  if (!item.subtitle || item.kind === 'manga') return item.title
   if (item.kind === 'music') return `${item.title} — ${item.subtitle}`
-  if (item.kind === 'manga') return `${item.title} · ${item.subtitle}`
   // The anime only matters when it is not the one of this page.
   return item.subtitle === current.subtitle
     ? item.title

@@ -96,7 +96,7 @@ describe('episode engine load switching', () => {
 
   it('never routes the next episode events to the previous recorder', async () => {
     const waiting: Poll = ({ signal }) =>
-      new Promise((resolve) =>
+      new Promise<void>((resolve) =>
         signal.addEventListener('abort', () => resolve(), { once: true })
       )
     let turn = 0

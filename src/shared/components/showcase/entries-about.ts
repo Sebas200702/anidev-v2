@@ -15,14 +15,9 @@ import {
   buildAboutStats,
 } from '@components/about'
 import AboutFeatureDemo from '@components/about/showcase-demo.astro'
-import { SHOWCASE_SAMPLE_IMAGE } from './constants'
 import { aboutMockShowcaseEntries } from './entries-about-mocks'
 import type { ShowcaseEntry } from './types'
 
-const poster = {
-  imageUrl: SHOWCASE_SAMPLE_IMAGE,
-  smallImageUrl: SHOWCASE_SAMPLE_IMAGE,
-}
 const json = (name: string, label: string) =>
   ({ name, label, kind: 'json' }) as const
 
@@ -33,7 +28,7 @@ export const aboutShowcaseEntries: readonly ShowcaseEntry[] = [
     title: 'AboutHero',
     owner: 'shared',
     summary:
-      'Opening of /about: statement, live catalog numbers and a poster wall.',
+      'Opening of /about: statement, live catalog numbers and its pixel scene.',
     component: AboutHero,
     fixture: {
       stats: buildAboutStats({
@@ -42,10 +37,8 @@ export const aboutShowcaseEntries: readonly ShowcaseEntry[] = [
         music: 29000,
         character: 311000,
       }),
-      posters: Array.from({ length: 8 }, () => poster),
     },
-    controls: [json('stats', 'Stats'), json('posters', 'Posters')],
-    presets: [{ label: 'no posters', values: { posters: '[]' } }],
+    controls: [json('stats', 'Stats')],
   },
   {
     slug: 'about-feature',

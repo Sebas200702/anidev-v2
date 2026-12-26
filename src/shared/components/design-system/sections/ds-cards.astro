@@ -1,0 +1,31 @@
+---
+/**
+ * DsCards — which card for which thing. The cards are the domains' own,
+ * passed in by the route.
+ *
+ * @module shared/components/design-system/sections/ds-cards
+ */
+const notes = [
+  { name: 'Anime card.', text: 'Catalog grids and shelves; the score sits in the stepped corner.' },
+  { name: 'Manga card.', text: 'Same card, spines on the left edge say it is a book.' },
+  { name: 'Song card.', text: 'Music grids; the disc peeks out of the sleeve.' },
+  { name: 'Person portrait.', text: 'Characters, staff and voice actors: always a rectangle.' },
+]
+const note = 'text-on-surface-muted text-13'
+---
+
+<div class="grid grid-cols-2 items-start gap-4 md:grid-cols-4" inert>
+  <slot />
+</div>
+<ul class="grid grid-cols-2 gap-4 md:grid-cols-4">
+  {notes.map((item) => (
+    <li class={note}><b class="text-on-surface">{item.name}</b> {item.text}</li>
+  ))}
+</ul>
+<div class="grid gap-6 pt-4 md:grid-cols-2 md:items-start">
+  <slot name="rows" />
+</div>
+<div class="grid gap-6 md:grid-cols-2">
+  <p class={note}><b class="text-on-surface">Horizontal card.</b> Search results as a list.</p>
+  <p class={note}><b class="text-on-surface">Song row.</b> Track lists on anime, artist and search pages; second row playing.</p>
+</div>

@@ -21,14 +21,34 @@ export interface ShowcaseGroup {
   items: readonly ShowcaseEntry[]
 }
 
-/** Controls sharing a dot-path prefix (`anime.status` → `anime`). */
+/** Controls of one kind, under the heading the board gives them. */
 export interface ShowcaseControlGroup {
   label: string
   controls: readonly ShowcaseControl[]
 }
 
+const MEDIA_NAME = /(url|image|poster|banner|cover|src)$/i
+const TITLE_NAME = /(title|name)$/i
+
 const capitalize = (value: string) =>
   value.charAt(0).toUpperCase() + value.slice(1)
+
+/** Label, Japanese word and emblem of an owner, known or not. */
+export const ownerOf = (id: string) =>
+  SHOWCASE_OWNERS.find((owner) => owner.id === id) ?? {
+    id,
+    label: capitalize(id),
+    kanji: undefined,
+    emblem: undefined,
+  }
+
+/** The entries before and after `slug` in registry order, wrapping around. */
+export const neighbours = (entries: readonly ShowcaseEntry[], slug: string) => {
+  const index = entries.findIndex((entry) => entry.slug === slug)
+  const at = (offset: number) =>
+    entries[(index + offset + entries.length) % entries.length] as ShowcaseEntry
+  return { previous: at(-1), next: at(1) }
+}
 
 /**
  * Groups entries by owner in {@link SHOWCASE_OWNERS} order.
@@ -45,46 +65,40 @@ const capitalize = (value: string) =>
 export const groupEntries = (
   entries: readonly ShowcaseEntry[]
 ): ShowcaseGroup[] => {
-  const known = new Set<string>(SHOWCASE_OWNERS.map((owner) => owner.id))
-  const unknown = [
-    ...new Set(
-      entries.map((entry) => entry.owner).filter((id) => !known.has(id))
-    ),
-  ]
-  const owners = [
-    ...SHOWCASE_OWNERS.map(({ id, label }) => ({ id: id as string, label })),
-    ...unknown.map((id) => ({ id, label: capitalize(id) })),
-  ]
-  return owners
-    .map((owner) => ({
-      ...owner,
-      items: entries.filter((entry) => entry.owner === owner.id),
+  const known = SHOWCASE_OWNERS.map((owner) => owner.id as string)
+  const ids = new Set([...known, ...entries.map((entry) => entry.owner)])
+  return [...ids]
+    .map((id) => ({
+      id,
+      label: ownerOf(id).label,
+      items: entries.filter((entry) => entry.owner === id),
     }))
     .filter((group) => group.items.length > 0)
 }
 
 /**
- * Splits controls into the plain props and one group per dot-path prefix.
+ * Splits controls into the words of the component, its numbers and its media.
  *
  * @remarks
- * Plain props come first under "Props"; groups keep first-seen order.
+ * The first group is "Title" when a title or name is among them, else "Props".
+ * Empty groups are dropped and each keeps the declaration order.
  */
 export const groupControls = (
   controls: readonly ShowcaseControl[]
 ): ShowcaseControlGroup[] => {
-  const groups = new Map<string, ShowcaseControl[]>()
-  for (const control of controls) {
-    const dot = control.name.indexOf('.')
-    const label = dot === -1 ? 'Props' : control.name.slice(0, dot)
-    groups.set(label, [...(groups.get(label) ?? []), control])
-  }
-  const result = [...groups].map(([label, items]) => ({
-    label,
-    controls: items,
-  }))
-  return result.sort(
-    (a, b) => Number(b.label === 'Props') - Number(a.label === 'Props')
+  const media = controls.filter(
+    (item) => item.kind !== 'number' && MEDIA_NAME.test(item.name)
   )
+  const numbers = controls.filter((item) => item.kind === 'number')
+  const words = controls.filter(
+    (item) => !media.includes(item) && !numbers.includes(item)
+  )
+  const lead = words.some((item) => TITLE_NAME.test(item.name))
+  return [
+    { label: lead ? 'Title' : 'Props', controls: words },
+    { label: 'Numbers', controls: numbers },
+    { label: 'Media', controls: media },
+  ].filter((group) => group.controls.length > 0)
 }
 
 /** The stage width preset in the URL, `desktop` when absent or unknown. */

@@ -1,0 +1,40 @@
+/* Pixel illustrations: the ten tones of the scenes, mapped to the brand and
+   neutral tokens so a user accent recolours the art. */
+.pixel-scene > svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.pixel-scene {
+  .c-o {
+    fill: color-mix(in srgb, var(--brand-950) 70%, var(--color-vinyl));
+  }
+  .c-d {
+    fill: var(--brand-900);
+  }
+  .c-m {
+    fill: var(--brand-800);
+  }
+  .c-b {
+    fill: var(--brand-600);
+  }
+  .c-s {
+    fill: var(--brand-700);
+  }
+  .c-t {
+    fill: var(--brand-400);
+  }
+  .c-l {
+    fill: var(--brand-300);
+  }
+  .c-w {
+    fill: var(--color-neutral-50);
+  }
+  .c-sky {
+    fill: var(--brand-950);
+  }
+  .c-n {
+    fill: color-mix(in srgb, var(--brand-900) 60%, var(--color-surface));
+  }
+}

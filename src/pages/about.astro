@@ -20,8 +20,6 @@ import { musicListService } from '@music/services/music-list'
 import {
   ABOUT_CREATORS,
   ABOUT_PRINCIPLES,
-  ABOUT_POSTER_COUNT,
-  ABOUT_POSTER_WIDTH,
   ABOUT_SOURCES,
   AboutCreators,
   AboutFeature,
@@ -68,10 +66,6 @@ const stats = buildAboutStats(ok(counts, 'stats') ?? { anime: 0, manga: 0, music
 const animeCards = ok(anime, 'anime')?.value ?? []
 const mangaRows = mapMangaListRows((ok(manga, 'manga')?.value ?? []).slice(0, 3))
 const songRows = mapSearchResultRows({ type: 'music', list: (ok(music, 'music')?.value ?? []).slice(0, 3), total: 3 })
-const posters = animeCards.slice(0, ABOUT_POSTER_COUNT).map((card) => ({
-  imageUrl: toSizedMediaUrl(card.imageUrl, ABOUT_POSTER_WIDTH),
-  smallImageUrl: toLqipUrl(card.imageUrl),
-}))
 const toMock = (card: (typeof animeCards)[number]) => ({
   title: card.title,
   imageUrl: toSizedMediaUrl(card.imageUrl, 480),
@@ -86,13 +80,8 @@ const cardSizes = '(min-width: 1024px) 14vw, (min-width: 640px) 22vw, 44vw'
 ---
 
 <Base {...metadata}>
-  {posters[0] && (
-    <Fragment slot="head">
-      <link rel="preload" as="image" href={posters[0].imageUrl} fetchpriority="high" />
-    </Fragment>
-  )}
-  <div class="page-gutter flex flex-col pb-10 *:[contain-intrinsic-size:auto_520px]">
-    <AboutHero stats={stats} posters={posters} />
+  <div class="page-gutter flex flex-col pb-10 *:[contain-intrinsic-size:auto_520px] [&>.py-8]:[--spine-bottom:32px] [&>.py-8]:[--spine-top:32px]">
+    <AboutHero stats={stats} />
 
     {catalogCards.length > 0 && (
       <AboutFeature headingId="about-catalog-heading" kicker="Catalog and search" kanji="探索" title="Find your next favorite" text="Browse by genre, season, studio or score, or search across anime, manga, music and people at once." points={['Filters and a relevance-ranked search', 'Characters, staff and studios have their own pages']} href="/search/anime" cta="Browse anime">
@@ -119,7 +108,7 @@ const cardSizes = '(min-width: 1024px) 14vw, (min-width: 640px) 22vw, 44vw'
     {songRows.length > 0 && (
       <AboutFeature reverse headingId="about-music-heading" kicker="Music" kanji="音楽" title="Every opening and ending" text="Play anime themes with a 30 second preview, queue them and build playlists. Synced lyrics where available." points={['Openings and endings of every anime', 'Playlists and a queue that follows you']} href="/search/music" cta="Browse music">
         <ul class="grid grid-cols-2 gap-3 sm:grid-cols-3">
-          {songRows.map((row, rank) => <li class="flex min-w-0 max-sm:last:hidden"><SearchSongTile row={row} rank={rank + 1} sizes={cardSizes} /></li>)}
+          {songRows.map((row, rank) => <li class="flex min-w-0 max-sm:last:hidden"><SearchSongTile row={row} rank={rank + 1} sizes={cardSizes} isCovered isRankOutlined /></li>)}
         </ul>
       </AboutFeature>
     )}

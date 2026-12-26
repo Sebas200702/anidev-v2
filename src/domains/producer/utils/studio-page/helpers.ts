@@ -5,11 +5,12 @@
  * @remarks Unknown values (`0`, blanks, `Unknown`) are left out, never printed.
  */
 import type {
-  EntityBar,
   EntityHeroProps,
   EntityInfoRow,
   EntityStat,
+  EntityTagItem,
 } from '@components/entity-page'
+import { getGenreHref } from '@components/genre-tag/helpers'
 import {
   buildHeroImage,
   formatYearRange,
@@ -82,8 +83,13 @@ export const buildStudioInfoRows = ({
   { label: 'Also', value: aliases.join(', ') },
 ]
 
-/** Top genres as bars. */
-export const buildGenreBars = (
-  genres: { name: string; count: number }[]
-): EntityBar[] =>
-  genres.map(({ name, count }) => ({ label: name, value: count }))
+/** Top genres as tags linking to that genre in a catalog. */
+export const buildGenreTags = (
+  genres: { name: string; count: number }[],
+  scope: 'anime' | 'manga'
+): EntityTagItem[] =>
+  genres.map(({ name, count }) => ({
+    name,
+    count,
+    href: getGenreHref(name, scope),
+  }))

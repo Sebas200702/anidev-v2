@@ -51,7 +51,14 @@ export const mount = (
   } = {}
 ) => {
   const { total = 3, reduced = false, buttons = true, hidden = false } = options
-  const slides = Array.from({ length: total }, makeEl)
+  const slides = Array.from({ length: total }, (_, index) =>
+    Object.assign(makeEl(), {
+      querySelector: (selector: string) =>
+        selector.includes('title')
+          ? { textContent: ` Title ${index + 1} ` }
+          : null,
+    })
+  )
   const tabs = Array.from({ length: total }, makeEl)
   const root = Object.assign(makeEl(), {
     dataset: { total: String(total) } as Record<string, string>,
@@ -60,7 +67,7 @@ export const mount = (
   const prev = makeEl()
   const next = makeEl()
   const pause = makeEl()
-  const counter = makeEl()
+  const upNext = makeEl()
   const byId: Record<string, unknown> = { 'shared-carousel': root }
   if (buttons) {
     byId['shared-carousel-prev'] = prev
@@ -71,13 +78,13 @@ export const mount = (
     hidden,
     getElementById: (id: string) => byId[id] ?? null,
     querySelector: (selector: string) =>
-      selector.includes('count') ? counter : null,
+      selector.includes('up-next') ? upNext : null,
     querySelectorAll: (selector: string) =>
       selector.includes('tab') ? tabs : slides,
   })
   vi.stubGlobal('document', doc)
   vi.stubGlobal('window', { matchMedia: () => ({ matches: reduced }) })
-  return { root, slides, tabs, prev, next, pause, counter, doc }
+  return { root, slides, tabs, prev, next, pause, upNext, doc }
 }
 
 export const activeIndex = (slides: El[]) =>

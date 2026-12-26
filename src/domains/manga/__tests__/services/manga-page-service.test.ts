@@ -19,8 +19,16 @@ const m = vi.hoisted(() => ({
   getVolumeCovers: vi.fn(),
   getPublication: vi.fn(),
   getMedia: vi.fn(),
+  getChain: vi.fn(),
+  readingOrder: vi.fn(),
 }))
 
+vi.mock('@manga/repositories/manga-chain', () => ({
+  mangaChainRepository: { getChain: m.getChain },
+}))
+vi.mock('@manga/mappers/reading-order', () => ({
+  mapReadingOrder: m.readingOrder,
+}))
 vi.mock('@manga/repositories/manga-catalog', () => ({
   mangaCatalogRepository: {
     getVolumeCovers: m.getVolumeCovers,
@@ -101,6 +109,8 @@ describe('mangaPageService.getMangaPage', () => {
       })
     )
     m.getRelationRows.mockResolvedValue(['row'])
+    m.getChain.mockResolvedValue({ nodes: ['node'], links: ['link'] })
+    m.readingOrder.mockReturnValue(['step'])
     m.classify.mockReturnValue({ animeIds: [1, 2], works: ['work'] })
     m.getRelatedCards.mockResolvedValue([{ malId: 1 }, { malId: 2 }])
 
@@ -110,6 +120,8 @@ describe('mangaPageService.getMangaPage', () => {
     expect(m.classify).toHaveBeenCalledWith(['Berserk', 'Berserk JP'], ['row'])
     expect(m.getRelatedCards).toHaveBeenCalledWith([1, 2])
     expect(value.relatedWorks).toEqual(['work'])
+    expect(m.readingOrder).toHaveBeenCalledWith(9, ['node'], ['link'])
+    expect(value.readingOrder).toEqual(['step'])
     expect(value.relatedAnime).toEqual([{ malId: 1 }, { malId: 2 }])
   })
 
@@ -145,5 +157,24 @@ describe('mangaPageService.getMangaPage', () => {
   it('propagates a failure of the main payload', async () => {
     m.getMangaFullByMalId.mockRejectedValue(new Error('not found'))
     await expect(mangaPageService.getMangaPage(9)).rejects.toThrow('not found')
+  })
+})
+
+describe('mangaPageService.getReadingOrder', () => {
+  it('reads it from the cached relations', async () => {
+    m.wrapStale.mockResolvedValue({ value: { readingOrder: ['step'] } })
+
+    await expect(
+      mangaPageService.getReadingOrder(full as never)
+    ).resolves.toEqual(['step'])
+    expect(m.wrapStale.mock.calls[0][0]).toBe(9)
+  })
+
+  it('is empty when the relations fail', async () => {
+    m.wrapStale.mockRejectedValue(new Error('db down'))
+
+    await expect(
+      mangaPageService.getReadingOrder(full as never)
+    ).resolves.toEqual([])
   })
 })

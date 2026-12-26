@@ -35,3 +35,12 @@ export interface JsonViewProps {
   text: string
   label: string
 }
+
+/** Props of {@link DocsHeading}. */
+export interface DocsHeadingProps {
+  /** Id of the `<h2>`, referenced by the section's `aria-labelledby`. */
+  headingId: string
+  title: string
+  /** Faded Japanese word behind the title. */
+  kanji?: string
+}

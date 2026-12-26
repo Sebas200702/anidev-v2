@@ -1,0 +1,22 @@
+---
+/**
+ * Specimen — a control with its name and when to use it.
+ *
+ * @module domains/settings/components/control-specimens/specimen
+ */
+interface Props {
+  id: string
+  name: string
+  note: string
+}
+
+const { id, name, note } = Astro.props as Props
+---
+
+<div class="border-border flex min-w-0 flex-col items-start gap-2.5 border-b pb-5">
+  <p class="text-on-surface-muted text-13">
+    <b id={id} class="text-on-surface text-15 mr-2">{name}</b>
+    {note}
+  </p>
+  <slot />
+</div>

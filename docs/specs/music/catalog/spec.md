@@ -42,15 +42,17 @@ Documents the shipped music catalog read surface (public list and detail endpoin
 `GET /api/music` SHALL accept `sort=popularity` next to `relevance`, `year` and
 `title`, ordering themes by the `members` of their most popular anime (unknown
 last, ties broken by `id`), and an inclusive release-year range `yearFrom` /
-`yearTo` applied to `release_date` as `[yearFrom-01-01, (yearTo + 1)-01-01)`,
-either end optional. `yearFrom` greater than `yearTo` SHALL be rejected with
+`yearTo` applied to the year of the theme's anime (`anime_music` →
+`anime.year`; `music.release_date` is not used), either end optional. `year`,
+`sort=year` (newest first, themes without a dated anime last) and the artist
+page's themes by year use the same anime year. `yearFrom` greater than `yearTo` SHALL be rejected with
 `400 VALIDATION_ERROR`. Requests without these parameters SHALL behave exactly
 as before.
 
 #### Scenario: Most popular openings of an era
 
 - **WHEN** a client requests `GET /api/music?type=OP&sort=popularity&yearFrom=2020`
-- **THEN** only openings released from 2020 on are returned, those of the most
+- **THEN** only openings of anime from 2020 on are returned, those of the most
   popular anime first
 
 #### Scenario: Inverted year range

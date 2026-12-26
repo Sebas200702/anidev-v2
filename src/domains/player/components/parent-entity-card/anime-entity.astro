@@ -1,0 +1,61 @@
+---
+/**
+ * AnimeEntity — "From the anime" panel: poster, title, facts, genre chips,
+ * synopsis and "View anime" (a third column from `sm`, full width below).
+ *
+ * @module domains/player/components/parent-entity-card/anime-entity
+ */
+import Icon from '@components/icon/icon.astro'
+import { IconArrowRight, IconStarFilled } from '@components/icon/icons'
+import type { MetaItem } from '@player/components/meta-list'
+import EntityPoster from './entity-poster.astro'
+import EntityTitle from './entity-title.astro'
+import type { EntityContent } from './types'
+
+type Props = EntityContent & { cta: string; meta: readonly MetaItem[] }
+
+const {
+  title,
+  titleEnglish,
+  titleJapanese,
+  href,
+  imageUrl,
+  meta,
+  genres,
+  synopsis,
+  cta,
+} = Astro.props as Props
+---
+
+<div class="border-border bg-surface-raised rounded-editorial grid grid-cols-[5.75rem_minmax(0,1fr)] items-start gap-3.5 border p-4 sm:grid-cols-[6.5rem_minmax(0,1fr)_auto]">
+  <EntityPoster imageUrl={imageUrl} placeholder="anime-poster" class="aspect-2/3 w-full sm:row-span-3" />
+  <div class="flex min-w-0 flex-col gap-2">
+    <h3 class="font-heading text-on-surface text-xl leading-snug font-bold">
+      <EntityTitle title={title} titleEnglish={titleEnglish} titleJapanese={titleJapanese} class="" />
+    </h3>
+    <p class="font-label text-on-surface-muted flex flex-wrap items-center gap-x-3 gap-y-1 text-xs tracking-[0.14em] uppercase">
+      {meta.map((item) => (
+        <span class:list={['inline-flex items-center gap-1.5', item.icon === 'star' && 'text-warning font-bold']}>
+          {item.icon === 'star' && <Icon icon={IconStarFilled} aria-hidden="true" class="size-3.5" />}
+          {item.label}
+        </span>
+      ))}
+    </p>
+  </div>
+  {
+    genres.length > 0 && (
+      <ul class="col-span-2 flex flex-wrap gap-1.5 sm:col-span-1 sm:col-start-2">
+        {genres.map((genre) => (
+          <li class="font-label border-border-strong bg-surface/50 rounded-editorial border px-2 text-11 leading-5 tracking-[0.06em] text-neutral-300">
+            {genre}
+          </li>
+        ))}
+      </ul>
+    )
+  }
+  {synopsis && <p class="col-span-2 line-clamp-3 text-sm leading-relaxed text-neutral-300 sm:col-span-1 sm:col-start-2">{synopsis}</p>}
+  <a href={href} class="button-tertiary col-span-2 sm:col-span-1 sm:col-start-3 sm:row-span-3 sm:row-start-1 sm:self-center">
+    {cta}
+    <Icon icon={IconArrowRight} class="size-4" aria-hidden="true" />
+  </a>
+</div>

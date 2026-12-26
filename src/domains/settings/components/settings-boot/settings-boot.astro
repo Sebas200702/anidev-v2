@@ -94,7 +94,7 @@ const json = JSON.stringify(account ?? null).replaceAll('<', '\\u003c')
       setData('cardSize', cards.size === 'small' || cards.size === 'large' ? cards.size : '')
       const shown = Array.isArray(cards.show) ? cards.show : CARD_PARTS
       setData('cardHide', CARD_PARTS.filter((part) => !shown.includes(part)).join(' '))
-      setData('searchView', search.view === 'list' ? 'list' : '')
+      setData('searchView', search.view === 'list' || search.view === 'grid' ? search.view : '')
       setData('searchSort', SORTS.includes(search.sort) ? search.sort : '')
       document.dispatchEvent(new CustomEvent('settings:applied'))
     }

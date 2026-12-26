@@ -1,0 +1,47 @@
+---
+/**
+ * StaffGrid — the grid view of the staff: a portrait card per person.
+ *
+ * @module domains/anime/components/anime-staff-list/staff-grid
+ */
+import { MediaPlaceholder } from '@components/media-placeholder'
+import Picture from '@components/picture/picture.astro'
+import { buildPersonHref } from '@people/utils/people-href'
+import { MEDIA_CARD_SIZES, MEDIA_CARD_WIDTHS, toLqipUrl } from '@utils/media-variant'
+import { formatPersonName } from '@utils/person-name'
+import type { AnimeStaff } from '@anime/types'
+
+interface Props {
+  staff: AnimeStaff[]
+}
+
+const { staff } = Astro.props as Props
+---
+
+<ul data-view="grid" class="grid grid-cols-2 gap-x-4 gap-y-6 md:grid-cols-[repeat(auto-fill,minmax(9.5rem,1fr))]">
+  {staff.map(({ person, positions }) => (
+    <li class="min-w-0">
+      <a href={buildPersonHref(person)} class="group focus-visible:outline-focus flex flex-col gap-2 rounded-md focus-visible:outline-2 focus-visible:outline-offset-4">
+        <span class="border-border group-hover:border-focus relative aspect-3/4 overflow-hidden rounded-lg border">
+          {person.imageUrl ? (
+            <Picture
+              imageUrl={person.imageUrl}
+              smallImageUrl={toLqipUrl(person.imageUrl)}
+              sizes={MEDIA_CARD_SIZES}
+              widths={MEDIA_CARD_WIDTHS}
+              imageStyles="size-full"
+              fit="portrait-crop-tall"
+              width={240}
+              height={320}
+              alt=""
+            />
+          ) : (
+            <MediaPlaceholder kind="staff-photo" />
+          )}
+        </span>
+        <span class="font-heading text-on-surface text-sm font-bold wrap-anywhere">{formatPersonName(person.name)}</span>
+        <span class="text-on-surface-muted text-xs">{positions.join(', ')}</span>
+      </a>
+    </li>
+  ))}
+</ul>

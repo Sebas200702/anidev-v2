@@ -1,0 +1,56 @@
+---
+/**
+ * MangaAdaptation — what part of the manga the anime covers.
+ *
+ * @module domains/manga/components/manga-adaptation
+ * @remarks
+ * Several adaptations draw as ranges over the volumes; a single or unclear one
+ * shows the published lines under Starts and Ends. The page route maps the
+ * publication texts with `mapMangaAdaptation`.
+ *
+ * @example
+ * ```astro
+ * <MangaAdaptation view={mapMangaAdaptation(start, end)!} />
+ * ```
+ */
+import { DetailSection } from '@anime/components/detail-section'
+import type { MangaAdaptationView } from '@manga/mappers/manga-adaptation'
+import AdaptationRow from './adaptation-row.astro'
+
+interface Props {
+  view: MangaAdaptationView
+}
+
+const { view } = Astro.props as Props
+const count = view.kind === 'ranges' ? `${view.ranges.length} adaptations` : ''
+---
+
+<DetailSection id="adaptation" title="Anime adaptation">
+  {count && <p slot="meta" class="plate-label">{count}</p>}
+  {
+    view.kind === 'ranges' ? (
+      <div>
+        <ol class="flex flex-col">
+          {view.ranges.map((range) => <AdaptationRow range={range} volumes={view.volumes} />)}
+        </ol>
+        {view.footnote && (
+          <p class="font-label text-on-surface-muted pt-2.5 text-xs tracking-[0.06em]">{view.footnote}</p>
+        )}
+      </div>
+    ) : (
+      <div class="grid gap-4 sm:grid-cols-2">
+        {[
+          { label: 'Starts', lines: view.starts },
+          { label: 'Ends', lines: view.ends },
+        ].map(({ label, lines }) => (
+          <div>
+            <p class="plate-label">{label}</p>
+            <ul class="text-on-surface mt-2 flex flex-col gap-1.5 text-sm">
+              {lines.map((line) => <li>{line}</li>)}
+            </ul>
+          </div>
+        ))}
+      </div>
+    )
+  }
+</DetailSection>

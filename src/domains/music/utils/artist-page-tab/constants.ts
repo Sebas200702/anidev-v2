@@ -29,7 +29,7 @@ export const ARTIST_PAGE_SIZES = {
 export const ARTIST_OVERVIEW_LIMITS = {
   songs: 6,
   anime: 6,
-  voices: 8,
+  voices: 5,
 } as const
 
 /** Pages past this are a 404; keeps `?page=` from paging into thin air. */

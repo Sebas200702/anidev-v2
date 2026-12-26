@@ -2,12 +2,10 @@ import { describe, expect, it } from 'vitest'
 import {
   buildInfoRows,
   formatAiredRange,
-  getGenreIcon,
   getTagLinks,
   getStudioLinks,
 } from '@anime/components/anime-info-aside/helpers'
 import { animeFullFixture } from '@anime/fixtures'
-import { IconSwords, IconTag, IconWand } from '@tabler/icons-react'
 
 describe('formatAiredRange', () => {
   it('formats both ends as Mon YYYY', () => {
@@ -128,13 +126,20 @@ describe('getTagLinks', () => {
   })
 })
 
-describe('getGenreIcon', () => {
-  it('picks the glyph of a known genre or theme', () => {
-    expect(getGenreIcon('Action')).toBe(IconSwords)
-    expect(getGenreIcon('Fantasy')).toBe(IconWand)
+describe('formatAiredRange of an unconfirmed premiere', () => {
+  const jan = '2027-01-01T00:00:00.000Z'
+  const oct = '2026-10-01T00:00:00.000Z'
+
+  it('says the date or the day is still to be announced', () => {
+    expect(formatAiredRange(jan, null, 'Not yet aired')).toBe('2027 (date TBA)')
+    expect(formatAiredRange(oct, null, 'Not yet aired')).toBe(
+      'Oct 2026 (day TBA)'
+    )
   })
 
-  it('falls back to a tag for names without a glyph', () => {
-    expect(getGenreIcon('Avant Garde')).toBe(IconTag)
+  it('prints a movie that ends the day it starts once', () => {
+    expect(formatAiredRange(oct, oct, 'Not yet aired')).toBe(
+      'Oct 2026 (day TBA)'
+    )
   })
 })

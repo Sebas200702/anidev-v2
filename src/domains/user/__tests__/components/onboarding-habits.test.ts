@@ -10,5 +10,5 @@ it('sums up the habits that are answered', () => {
       fanaticLevel: 'low',
       preferredFormat: 'tv',
     })
-  ).toBe('Watches weekly · Casual fan · TV series')
+  ).toBe('Watches weekly · Casual · TV')
 })

@@ -15,7 +15,13 @@ describe('accountMenuEntries', () => {
       { label: 'Edit profile', href: '/preferences/profile', icon: 'userEdit' },
       { label: 'Change theme', href: '/preferences/theme', icon: 'palette' },
       { label: 'Preferences', href: '/preferences', icon: 'adjustments' },
+      { label: 'AniParty', href: '/party', icon: 'ticket' },
     ])
+  })
+
+  it('offers AniParty only where the header has no catalog nav', () => {
+    const party = guestMenuEntries().find((entry) => entry.href === '/party')
+    expect(party?.phoneOnly).toBe(true)
   })
 
   it('adds verify email with the return query when allowed', () => {
@@ -34,6 +40,7 @@ describe('guest entries', () => {
       '/preferences/profile',
       '/preferences/theme',
       '/preferences',
+      '/party',
     ])
     expect(summary(guestAuthEntries('/a b'))).toEqual([
       { label: 'Sign in', href: '/login?callbackURL=%2Fa%20b', icon: 'login2' },

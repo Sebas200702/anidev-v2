@@ -4,6 +4,7 @@
  * @module domains/anime/services/anime-episodes/episode-detail
  */
 import { PRIMARY_SOURCE_WAIT_MS } from '@anime/constants'
+import { episodeNotAired } from '@anime/errors'
 import type { AnimeEpisodeDetail } from '@anime/types'
 import type { StaleResult } from '@lib/cache/cache-store-types'
 import {
@@ -12,6 +13,7 @@ import {
 } from '@streaming/services/source-refresh'
 import { streamingService } from '@streaming/services/streaming'
 import { waitWithin } from '@anime/utils/anime-known'
+import { isReleased } from '@anime/utils/episode-release'
 import { loadEpisodeMeta } from './episode-meta'
 import { buildPlaybackLanguages } from './playback-languages'
 
@@ -21,6 +23,9 @@ export const loadEpisodeDetail = async (
   options?: { refresh?: boolean }
 ): Promise<StaleResult<AnimeEpisodeDetail>> => {
   const { value: episode, isStale } = await loadEpisodeMeta(malId, number)
+  if (!isReleased(episode.release, Date.now())) {
+    throw episodeNotAired(malId, number)
+  }
 
   let playback = await streamingService.getEpisodePlayback(episode.id)
   const hasSources = playback.sub.length > 0 || playback.dub.length > 0
@@ -66,6 +71,7 @@ export const loadEpisodeForPage = async (
   number: number
 ): Promise<StaleResult<AnimeEpisodeDetail>> => {
   const result = await loadEpisodeMeta(malId, number)
+  if (!isReleased(result.value.release, Date.now())) return result
   const target = { malId, episodeNumber: number, episodeId: result.value.id }
   const hasSources = await streamingService.hasEpisodeSources(result.value.id)
   void (hasSources

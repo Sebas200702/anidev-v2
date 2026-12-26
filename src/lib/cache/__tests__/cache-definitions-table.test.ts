@@ -46,7 +46,7 @@ const ROWS: Row[] = (
       'animeCarouselCache',
       '@anime/cache/anime-carousel/cache',
       [{ genreId: 7, years: { from: 2000, to: 2010 } }],
-      'anime:carousel:pool:v3:g7:y2000-2010',
+      'anime:carousel:pool:v4:g7:y2000-2010',
       86400,
     ],
     [
@@ -60,21 +60,21 @@ const ROWS: Row[] = (
       'animeEpisodesCache.page',
       '@anime/cache/anime-episodes/cache',
       [42, 1, 10],
-      'anime:episodes:42:1:10',
+      'anime:episodes:v2:42:1:10',
       86400,
     ],
     [
       'animeEpisodesCache.episode',
       '@anime/cache/anime-episodes/cache',
       [42, 3],
-      'anime:episode:42:3',
+      'anime:episode:v2:42:3',
       86400,
     ],
     [
       'animeFeatureCache',
       '@anime/cache/anime-feature/cache',
       ['trending', { genreId: 7 }],
-      'anime:carousel:feature:v4:trending:g7:yany-now',
+      'anime:carousel:feature:v5:trending:g7:yany-now',
       86400,
     ],
     [
@@ -118,6 +118,69 @@ const ROWS: Row[] = (
       [5],
       'anime:related:5',
       3600,
+    ],
+    [
+      'animeLandingCache',
+      '@anime/cache/anime-landing/cache',
+      ['all'],
+      'anime:landing:v1:all',
+      3600,
+    ],
+    [
+      'animeSeasonFeatureCache',
+      '@anime/cache/anime-landing/cache',
+      ['fall-2026'],
+      'anime:landing:feature:v1:fall-2026',
+      3600,
+    ],
+    [
+      'animeStudioNameCache',
+      '@anime/cache/anime-landing/cache',
+      [5],
+      'anime:landing:studio:v1:5',
+      86400,
+    ],
+    [
+      'calendarWeekCache',
+      '@anime/cache/calendar/cache',
+      ['2026-12-21'],
+      'anime:calendar:week:v1:2026-12-21',
+      3600,
+    ],
+    [
+      'calendarSeasonCache',
+      '@anime/cache/calendar/cache',
+      ['fall-2026'],
+      'anime:calendar:season:v1:fall-2026',
+      3600,
+    ],
+    [
+      'calendarCountsCache',
+      '@anime/cache/calendar/cache',
+      ['2026'],
+      'anime:calendar:counts:v1:2026',
+      3600,
+    ],
+    [
+      'mangaCalendarCache',
+      '@manga/cache/manga-calendar/cache',
+      ['week'],
+      'manga:calendar:v1:week',
+      3600,
+    ],
+    [
+      'mangaLandingCache',
+      '@manga/cache/manga-landing/cache',
+      ['all'],
+      'manga:landing:v1:all',
+      86400,
+    ],
+    [
+      'musicLandingCache',
+      '@music/cache/music-landing/cache',
+      ['fall-2026'],
+      'music:landing:v1:fall-2026',
+      86400,
     ],
     [
       'animeSourceMangaCache',
@@ -165,21 +228,21 @@ const ROWS: Row[] = (
       'mangaRelatedCache',
       '@manga/cache/manga-detail/cache',
       [5],
-      'manga:related:v3:5',
+      'manga:related:v4:5',
       3600,
     ],
     [
       'mangaListCache',
       '@manga/cache/manga-list/cache',
       [{ page: 2 }],
-      'manga:list:v5:{"page":2}',
+      'manga:list:v6:{"page":2}',
       3600,
     ],
     [
       'mangaListItemsCache',
       '@manga/cache/manga-list/cache',
       [{ page: 2 }],
-      'manga:list:v5:{"page":2}:items',
+      'manga:list:v6:{"page":2}:items',
       86400,
     ],
     [
@@ -193,7 +256,7 @@ const ROWS: Row[] = (
       'artistDetailCache',
       '@music/cache/artist-detail/cache',
       [5],
-      'music:artist-detail:detail:v4:5',
+      'music:artist-detail:detail:v5:5',
       3600,
     ],
     [
@@ -214,14 +277,14 @@ const ROWS: Row[] = (
       'musicListCache',
       '@music/cache/music-list/cache',
       [{ q: 'a' }],
-      'music:list:v6:{"q":"a"}',
+      'music:list:v7:{"q":"a"}',
       3600,
     ],
     [
       'musicListItemsCache',
       '@music/cache/music-list/cache',
       [{ q: 'a' }],
-      'music:list:v6:{"q":"a"}:items',
+      'music:list:v7:{"q":"a"}:items',
       86400,
     ],
     [
@@ -264,7 +327,7 @@ const ROWS: Row[] = (
       'producerMagazinePageCache',
       '@producer/cache/producer-cache/cache',
       [5],
-      'producer:details:magazine-page:v2:5',
+      'producer:details:magazine-page:v3:5',
       86400,
     ],
     [
@@ -285,14 +348,14 @@ const ROWS: Row[] = (
       'catalogSearchAllCache',
       '@search/cache/search-all/cache',
       [{ q: 'a' }],
-      'search:all:v4:{"q":"a"}',
+      'search:all:v5:{"q":"a"}',
       3600,
     ],
     [
       'facetCountsCache',
       '@search/cache/search-facets/cache',
       ['anime'],
-      'search:facet-counts:v1:anime',
+      'search:facet-counts:v2:anime',
       86400,
     ],
     [
@@ -306,7 +369,7 @@ const ROWS: Row[] = (
       'searchPreviewCache',
       '@search/cache/search-preview/cache',
       [{ type: 'anime', id: 5 }],
-      'search:preview:v3:anime:5',
+      'search:preview:v4:anime:5',
       86400,
     ],
     [
@@ -411,7 +474,7 @@ beforeEach(() => {
 
 describe('defineCache definitions', () => {
   it('covers every definition', () => {
-    expect(ROWS).toHaveLength(49)
+    expect(ROWS).toHaveLength(58)
   })
 
   it.each(ROWS)('$name keeps key, stale key and TTLs', async (row) => {

@@ -1,0 +1,29 @@
+---
+/**
+ * ContinueBar — the 2px line inside a primary button that shows how far
+ * into the episode or chapter it continues.
+ *
+ * @module shared/components/continue-bar
+ * @remarks The parent button is `relative`. Catalog HTML is the same for
+ * everyone, so the bar ships hidden and `showContinueBar` reveals it.
+ */
+interface Props {
+  /** Share already seen or read, 0 to 1; omit to ship it hidden. */
+  share?: number
+}
+
+const { share } = Astro.props as Props
+---
+
+<span
+  data-continue-bar
+  hidden={share === undefined}
+  class="bg-on-brand/25 pointer-events-none absolute inset-x-1.5 bottom-[3px] h-0.5"
+  aria-hidden="true"
+>
+  <span
+    data-continue-fill
+    class="bg-on-brand block h-full"
+    style={`width:${Math.round((share ?? 0) * 100)}%`}
+  ></span>
+</span>

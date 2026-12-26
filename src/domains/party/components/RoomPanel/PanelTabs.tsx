@@ -3,15 +3,31 @@
  *
  * @module domains/party/components/RoomPanel/PanelTabs
  */
-import { IconMessage, IconPlaylist, IconUsers } from '@tabler/icons-react'
+import { IconPlaylistAdd, IconUsers } from '@tabler/icons-react'
 import type { KeyboardEvent } from 'react'
 
 export type PanelTab = 'queue' | 'people' | 'chat'
 
+/** The square speech bubble of the room board; Tabler has no plain one. */
+function ChatBubble({ className }: Readonly<{ className?: string }>) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      aria-hidden="true"
+      className={className}
+    >
+      <path d="M4 4h16v12H10l-6 5z" />
+    </svg>
+  )
+}
+
 const TABS = [
-  { id: 'queue', label: 'Queue', Icon: IconPlaylist },
+  { id: 'queue', label: 'Queue', Icon: IconPlaylistAdd },
   { id: 'people', label: 'People', Icon: IconUsers },
-  { id: 'chat', label: 'Chat', Icon: IconMessage },
+  { id: 'chat', label: 'Chat', Icon: ChatBubble },
 ] as const
 
 export interface PanelTabsProps {
@@ -58,7 +74,7 @@ export function PanelTabs({
           onKeyDown={onKeyDown}
           className="focus-visible:outline-focus font-label text-on-surface-muted hover:text-on-surface aria-selected:text-editorial-ink aria-selected:border-brand-500 -mb-px flex h-12 cursor-pointer items-center justify-center gap-1.5 border-b-2 border-transparent text-xs font-bold tracking-[0.08em] uppercase focus-visible:outline-2 focus-visible:-outline-offset-2"
         >
-          <Icon aria-hidden="true" className="size-4" />
+          <Icon className="size-4" aria-hidden="true" />
           {label}
           {counts[id] ? (
             <span className="text-11 font-normal">

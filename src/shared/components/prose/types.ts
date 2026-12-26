@@ -7,6 +7,7 @@
  * `[label](href)`, `` `code` `` and `**bold**`. Nothing else is interpreted, so
  * content modules stay plain, typed data.
  */
+import type { PixelEmblemName } from '@components/pixel-emblem'
 import type { IconComponent } from '@components/icon'
 
 /** A question with its answer (inline markup allowed in both). */
@@ -77,5 +78,7 @@ export interface ContentSection {
   kanji?: string
   /** Icon shown on the FAQ category navigation. */
   icon?: IconComponent
+  /** Draws the pixel heading with this emblem instead of the icon tile. */
+  emblem?: PixelEmblemName
   blocks: readonly ContentBlock[]
 }

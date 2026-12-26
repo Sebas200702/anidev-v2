@@ -14,7 +14,7 @@ vi.mock('@producer/mappers/producer-page', async (importOriginal) => ({
 vi.mock('@media/mappers/media-url', () => ({ buildMediaUrl: () => '/x' }))
 
 const {
-  buildGenreBars,
+  buildGenreTags,
   buildStudioHeroImage,
   buildStudioInfoRows,
   getStudioTabs,
@@ -80,16 +80,10 @@ describe('buildStudioHeroImage', () => {
   })
 })
 
-describe('buildGenreBars', () => {
-  it('maps genres to labelled bars in order', () => {
-    expect(
-      buildGenreBars([
-        { name: 'Drama', count: 9 },
-        { name: 'Comedy', count: 4 },
-      ])
-    ).toEqual([
-      { label: 'Drama', value: 9 },
-      { label: 'Comedy', value: 4 },
+describe('buildGenreTags', () => {
+  it('links each genre to its catalog with the count', () => {
+    expect(buildGenreTags([{ name: 'Sci-Fi', count: 49 }], 'manga')).toEqual([
+      { name: 'Sci-Fi', count: 49, href: '/search/manga/genre-sci-fi' },
     ])
   })
 })

@@ -59,6 +59,15 @@
   stroke-width: 1.5;
 }
 
+/* Square-cut icons, on the pixel grid of the illustrations. `symbol *` reaches
+   the shapes of the sprite, which carry their own round caps. */
+.tabler-icon,
+.tabler-icon *,
+symbol * {
+  stroke-linecap: square;
+  stroke-linejoin: miter;
+}
+
 /* ── App shell grid ─────────────────────────────────────────────────────── */
 #app {
   display: grid;

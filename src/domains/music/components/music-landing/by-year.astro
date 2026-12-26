@@ -1,0 +1,25 @@
+---
+/**
+ * ByYear — a crate of records, one sleeve per anime year. The newest is
+ * pulled out; hovering or focusing another pulls that one instead (CSS only,
+ * `@styles/year-crate.css`). Phones stack every sleeve as an open band.
+ *
+ * @module domains/music/components/music-landing/by-year
+ */
+import { SectionHeading } from '@components/section-heading'
+import type { ByYearProps as Props } from './types'
+import YearSleeve from './year-sleeve.astro'
+
+const { years } = Astro.props as Props
+---
+
+{
+  years.length > 0 && (
+    <section aria-labelledby="music-by-year" class="flex min-w-0 flex-col gap-4">
+      <SectionHeading headingId="music-by-year" title="By year" kanji="年代" />
+      <ul class="year-crate md:border-brand-700 flex flex-col gap-2 md:-mx-0.75 md:h-92 md:flex-row md:gap-0 md:border-b-4">
+        {years.map((year) => <YearSleeve {...year} />)}
+      </ul>
+    </section>
+  )
+}

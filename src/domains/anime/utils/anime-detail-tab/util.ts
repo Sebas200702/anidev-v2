@@ -12,6 +12,7 @@ import {
   ANIME_TAB_PARTIAL_PREFIX,
   DEFAULT_ANIME_DETAIL_TAB,
   DETAIL_CARD_GRID,
+  PHONE_HIDE_CLASSES,
 } from './constants'
 import type { AnimeDetailTab, AnimeTabTarget, ItemSummary } from './types'
 
@@ -88,14 +89,22 @@ export const matchAnimeTabHref = (
  * First `limit` items plus the total, for summary sections.
  *
  * @param limit - Items to keep; `undefined` keeps them all
+ * @param phoneLimit - Items phones keep; cutting there also counts as more
  */
 export const summarizeItems = <T>(
   items: T[],
-  limit: number | undefined
+  limit: number | undefined,
+  phoneLimit?: number
 ): ItemSummary<T> => {
   const shown = limit === undefined ? items : items.slice(0, limit)
-  return { shown, total: items.length, hasMore: items.length > shown.length }
+  const visible = Math.min(shown.length, phoneLimit ?? shown.length)
+  return { shown, total: items.length, hasMore: items.length > visible }
 }
+
+/** Classes that hide, on phones, the list items past `limit`. */
+export const getPhoneHideClass = (
+  limit: keyof typeof PHONE_HIDE_CLASSES | undefined
+): string => (limit ? PHONE_HIDE_CLASSES[limit] : '')
 
 /**
  * Grid column classes for a card section; needs an `@container` ancestor.

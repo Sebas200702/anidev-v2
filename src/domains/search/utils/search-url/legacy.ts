@@ -66,7 +66,8 @@ export const buildSegment = (key: SearchUrlKey, list: readonly string[]) => {
  * Reads a search state from query parameters, dropping invalid values.
  *
  * @param params - `?type=&q=&genre=…` (repeated or comma-separated values)
- * @returns A valid state; the anime catalog when `type` is not a page type
+ * @returns A valid state. When `type` is not a page type: the anime catalog,
+ * or `all` (the `/search` landing) if no parameter is a valid search value
  */
 export const legacyQueryToSearchState = (
   params: URLSearchParams
@@ -89,6 +90,10 @@ export const legacyQueryToSearchState = (
   const valid = segments.filter(
     (segment) => parseSearchPath([type, ...new Set([...query, segment])]).ok
   )
+  // Tracking or blank params are not a search: the route sends them to /search.
+  if (!isPageType && !valid.length) {
+    return { type: 'all', genre: [], status: [], format: [], page: 1 }
+  }
   const result = parseSearchPath([type, ...new Set([...query, ...valid])])
   if (result.ok) return result.state
   return { type, genre: [], status: [], format: [], page: 1 }

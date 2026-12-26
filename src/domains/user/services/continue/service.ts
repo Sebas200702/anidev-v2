@@ -11,6 +11,7 @@ import {
   mergeContinue,
 } from '@user/mappers/continue'
 import { continueRepository } from '@user/repositories/continue'
+import { keepAired } from './aired'
 
 export const continueService = {
   /**
@@ -54,7 +55,7 @@ export const continueService = {
       continueRepository.findManga(userId, CONTINUE_LIMIT, includeAdult),
     ])
     return mergeContinue(
-      anime.map(mapContinueAnime),
+      (await keepAired(anime)).map(mapContinueAnime),
       manga.map(mapContinueManga)
     )
   },

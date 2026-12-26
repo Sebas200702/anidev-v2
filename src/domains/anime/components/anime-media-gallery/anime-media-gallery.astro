@@ -22,6 +22,7 @@
  */
 import ImageViewer from '@components/image-viewer/image-viewer.astro'
 import { DetailSection } from '@anime/components/detail-section'
+import { getPhoneHideClass } from '@anime/utils/anime-detail-tab'
 import { buildBentoTiles } from './bento'
 import { getGalleryFilters } from './helpers'
 import MediaTile from './media-tile.astro'
@@ -36,13 +37,15 @@ interface Props {
   backdropUrl: string
   /** Render only the first `limit` tiles in bento order. */
   limit?: number
+  /** Tiles phones keep of the summary. */
+  phoneLimit?: 2 | 4
   /** When set, a "View all N" link to the full gallery is shown. */
   viewAllHref?: string
   /** The anime's catalog trailer id, to launch the trailer tile in the player. */
   trailerYoutubeId?: string | null
 }
 
-const { media, title, backdropUrl, limit, viewAllHref, trailerYoutubeId } =
+const { media, title, backdropUrl, limit, phoneLimit, viewAllHref, trailerYoutubeId } =
   Astro.props as Props
 const tiles = buildBentoTiles(media, limit)
 // A summary (`limit`) is too short to filter: chips belong to the full gallery.
@@ -93,7 +96,7 @@ const filters = limit ? [] : getGalleryFilters(tiles.map(({ item }) => item))
       }
     </div>
     <ul
-      class="grid auto-rows-[7.5rem] grid-flow-dense grid-cols-2 gap-3 md:auto-rows-[8.5rem] md:grid-cols-4 2xl:auto-rows-[10rem]"
+      class:list={[getPhoneHideClass(phoneLimit), "grid auto-rows-[7.5rem] grid-flow-dense grid-cols-2 gap-3 md:auto-rows-[8.5rem] md:grid-cols-4 2xl:auto-rows-[10rem]"]}
     >
       {
         tiles.map(({ item, shape }, index) => (

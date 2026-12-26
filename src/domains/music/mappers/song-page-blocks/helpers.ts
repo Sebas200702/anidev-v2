@@ -11,7 +11,7 @@ import type {
 } from '@player/components/item-context/types'
 import type { MetaItem } from '@player/components/meta-list/types'
 import type { ArtistDetail } from '@music/types'
-import { THEME_TYPE_LABELS, THEME_TYPE_ORDER } from './constants'
+import { THEME_TYPE_ORDER } from './constants'
 
 const typeRank = ({ type }: AnimeThemeWithCredits) =>
   THEME_TYPE_ORDER[type as keyof typeof THEME_TYPE_ORDER] ?? 2
@@ -27,12 +27,19 @@ export const orderThemes = (
     )
     .map(({ theme }) => theme)
 
+/** `OP 2`, or just the type for a theme without a number. */
+export const themeCode = ({
+  type,
+  sequence,
+}: Pick<AnimeThemeWithCredits, 'type' | 'sequence'>): string =>
+  sequence ? `${type} ${sequence}` : type
+
 const toCard = (
   theme: AnimeThemeWithCredits,
   coverFor: (musicId: number) => string,
   isNext: boolean
 ): ItemNavCard => {
-  const code = theme.sequence ? `${theme.type} ${theme.sequence}` : theme.type
+  const code = themeCode(theme)
   const artists = theme.artists.map(({ name }) => name).join(', ')
   const title = theme.title?.trim() || 'Untitled'
   return {
@@ -71,18 +78,3 @@ export const buildArtistMeta = ({
     { icon: 'music', label: themes > 0 ? `${themes} songs` : '' },
     { icon: 'tv', label: anime > 0 ? `${anime} anime` : '' },
   ].filter(({ label }) => label !== '') as MetaItem[]
-
-/**
- * Label of a theme type, with the anime when given.
- *
- * @example
- * buildSongEyebrow('OP', 'Sousou no Frieren') // 'Opening · Sousou no Frieren'
- */
-export const buildSongEyebrow = (
-  typeCode: string,
-  animeTitle?: string
-): string => {
-  const label =
-    THEME_TYPE_LABELS[typeCode as keyof typeof THEME_TYPE_LABELS] ?? 'Song'
-  return animeTitle ? `${label} · ${animeTitle}` : label
-}

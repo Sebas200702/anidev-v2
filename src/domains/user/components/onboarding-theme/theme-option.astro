@@ -13,9 +13,16 @@ interface Props {
   theme?: Theme
   scheme?: ColorScheme
   isChecked?: boolean
+  /** Swatch of the accent alone, as the onboarding board draws it. */
+  isSolid?: boolean
 }
 
-const { theme, scheme = 'dark', isChecked = false } = Astro.props
+const {
+  theme,
+  scheme = 'dark',
+  isChecked = false,
+  isSolid = false,
+} = Astro.props
 ---
 
 <label
@@ -26,8 +33,11 @@ const { theme, scheme = 'dark', isChecked = false } = Astro.props
   <span
     aria-hidden="true"
     data-theme-swatch
+    data-solid={isSolid || undefined}
     class="size-4 sm:size-5 shrink-0 rounded-full border border-neutral-500"
-    style={theme && { background: getThemeSwatch(theme, scheme) }}
+    style={theme && {
+      background: isSolid ? theme.accent : getThemeSwatch(theme, scheme),
+    }}
   ></span>
   <span class="truncate" data-theme-name set:text={theme?.name ?? ''} />
 </label>

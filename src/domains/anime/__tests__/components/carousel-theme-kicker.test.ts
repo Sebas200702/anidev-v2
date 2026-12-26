@@ -3,7 +3,10 @@
  *
  * @module domains/anime/__tests__/components/carousel-theme-kicker
  */
-import { formatThemeKicker } from '@anime/components/anime-carousel/carousel-item/theme-kicker'
+import {
+  formatThemeKicker,
+  getThemeKanji,
+} from '@anime/components/anime-carousel/carousel-item/theme-kicker'
 import { describe, expect, it } from 'vitest'
 
 describe('formatThemeKicker', () => {
@@ -34,5 +37,16 @@ describe('formatThemeKicker', () => {
       label: 'Popular',
       detail: '2000–2012',
     })
+  })
+})
+
+describe('getThemeKanji', () => {
+  it('names the drawn genre in Japanese', () => {
+    expect(getThemeKanji({ genre: 'Action' })).toBe('アクション')
+  })
+
+  it('says "popular" without a genre or a known one', () => {
+    expect(getThemeKanji({})).toBe('人気')
+    expect(getThemeKanji({ genre: 'Unlisted' })).toBe('人気')
   })
 })

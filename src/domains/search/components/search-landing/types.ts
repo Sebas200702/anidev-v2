@@ -15,4 +15,8 @@ export interface LandingLink {
   count?: string
   /** Catalog of the link (tiles pick their glyph from it). */
   type?: SearchType
+  /** Thumbnail of the link. */
+  imageUrl?: string
+  /** Artwork of a catalog tile. */
+  art?: string[]
 }

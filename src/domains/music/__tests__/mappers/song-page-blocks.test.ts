@@ -61,7 +61,7 @@ describe('mapSongPageBlocks', () => {
     expect(context).toMatchObject({
       kind: 'song',
       aspect: 'square',
-      kicker: 'This song · Opening',
+      code: 'OP 1',
       title: 'Yuusha',
       imageUrl: '/media/music/1/cover',
       description: null,
@@ -101,6 +101,57 @@ describe('mapSongPageBlocks', () => {
       { icon: 'music', label: '20 songs' },
       { icon: 'tv', label: '11 anime' },
     ])
+  })
+
+  it('draws the anime themes as a path, openings first', () => {
+    const themes = [
+      { ...theme(3, 'ED', 1, 'Anytime Anywhere'), episodes: 'eps 1-28' },
+      { ...theme(1, 'OP', 1, 'Yuusha'), episodes: '1-16' },
+      theme(2, 'OP', 2, 'Haru'),
+    ]
+    const { themePath } = mapSongPageBlocks({
+      ...base,
+      musicId: 2,
+      themes,
+      anime: { ...base.anime, imageUrl: '/poster' },
+    })
+    expect(themePath?.anime).toEqual({
+      title: 'Sousou no Frieren',
+      href: '/anime/52991/sousou-no-frieren',
+      imageUrl: '/poster',
+      summary: '2 openings · 1 ending',
+    })
+    expect(themePath?.note).toBe("You're on 2 of 3, openings first")
+    expect(
+      themePath?.entries.map(({ position, title, meta, isCurrent }) => ({
+        position,
+        title,
+        meta,
+        isCurrent,
+      }))
+    ).toEqual([
+      {
+        position: 1,
+        title: 'Yuusha',
+        meta: 'OP 1 · Eps 1-16',
+        isCurrent: false,
+      },
+      { position: 2, title: 'Haru', meta: 'OP 2', isCurrent: true },
+      {
+        position: 3,
+        title: 'Anytime Anywhere',
+        meta: 'ED 1 · Eps 1-28',
+        isCurrent: false,
+      },
+    ])
+  })
+
+  it('has no theme path for a single theme or a song outside the list', () => {
+    const only = mapSongPageBlocks({ ...base, themes: base.themes.slice(1, 2) })
+    expect(only.themePath).toBeUndefined()
+    expect(
+      mapSongPageBlocks({ ...base, musicId: 99 }).themePath
+    ).toBeUndefined()
   })
 
   it('has no entity card without an artist record', () => {

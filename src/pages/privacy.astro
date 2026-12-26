@@ -9,7 +9,7 @@
  */
 import { config } from '@config/index'
 import { ContentPage } from '@components/content-page'
-import { PrivacyArt } from '@components/illustrations'
+import { PixelScene } from '@components/pixel-scene'
 import { PRIVACY_SECTIONS, LAST_UPDATED, LEGAL_FOOTNOTE } from '@shared/content'
 import Base from '@layouts/base-layout.astro'
 
@@ -35,6 +35,6 @@ const metadata = {
     related="/privacy"
     sections={PRIVACY_SECTIONS}
   >
-    <PrivacyArt slot="art" class="w-full max-w-md" />
+    <div slot="art" class="w-60 lg:w-90 max-w-full"><PixelScene name="privacy" /></div>
   </ContentPage>
 </Base>

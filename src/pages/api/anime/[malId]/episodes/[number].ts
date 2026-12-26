@@ -8,7 +8,8 @@
  * **Authentication:** Public — nested under the `/api/anime` public prefix.
  *
  * Returns one episode, including its synopsis and per-request signed playback
- * sources (`sub`/`dub`) and subtitles. When `STREAM_SIGNING_SECRET` is unset,
+ * sources (`sub`/`dub`) and subtitles. An unreleased episode is refused with
+ * `403` before any source is searched. When `STREAM_SIGNING_SECRET` is unset,
  * `playback` returns empty arrays instead of failing the request.
  *
  * **Caching:** never public (`Cache-Control: no-store`). The body carries signed
@@ -50,6 +51,7 @@ type EpisodeContext = APIContext & {
  * | Status | Code | When |
  * |--------|------|------|
  * | 400 | `VALIDATION_ERROR` | `malId` or `number` not an integer |
+ * | 403 | `EPISODE_NOT_AIRED` | The episode has not aired yet |
  * | 404 | `ANIME_NOT_FOUND` | No anime exists for `malId` |
  * | 404 | `EPISODE_NOT_FOUND` | The anime has no episode with that number |
  * | 503 | `DB_ERROR` | Database down and no stale copy |

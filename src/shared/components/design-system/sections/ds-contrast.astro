@@ -1,0 +1,62 @@
+---
+/**
+ * DsContrast — text tokens on each surface, measured from the token sheet.
+ *
+ * @module shared/components/design-system/sections/ds-contrast
+ */
+import tokens from '@styles/tokens.css?raw'
+import { contrast, readToken } from '@components/design-system/tokens'
+
+const hex = (name: string) => readToken(tokens, name)
+const surfaces = [
+  { label: 'surface', hex: hex('color-neutral-950'), bg: 'bg-surface' },
+  { label: 'raised', hex: hex('color-complementary'), bg: 'bg-surface-raised' },
+  { label: 'overlay', hex: hex('color-surface-overlay'), bg: 'bg-surface-overlay' },
+]
+const texts = [
+  { label: 'on-surface', hex: hex('color-neutral-50'), color: 'text-on-surface' },
+  { label: 'on-surface-muted', hex: hex('color-neutral-300'), color: 'text-on-surface-muted' },
+  { label: 'on-surface-subtle', hex: hex('color-neutral-400'), color: 'text-on-surface-subtle' },
+]
+const pairs = [
+  { text: 'on-brand on brand-700 (primary button)', ratio: contrast(readToken(tokens, 'color-on-danger'), hex('brand-700')), sample: 'bg-brand-700 text-on-brand' },
+  { text: 'brand-300 on surface (links, Japanese word)', ratio: contrast(hex('brand-300'), hex('color-neutral-950')), sample: 'bg-surface text-brand-300' },
+]
+---
+
+<div class="min-w-0">
+  <table class="font-label w-full table-fixed border-collapse text-xs">
+    <caption class="font-body text-on-surface-muted text-13 pb-2 text-left">
+      Measured contrast, text on surface (WCAG AA body text: 4.5)
+    </caption>
+    <thead>
+      <tr>
+        <td></td>
+        {surfaces.map((surface) => (
+          <th scope="col" class="text-on-surface-muted text-11 px-1 py-1.5 text-left font-normal">{surface.label}</th>
+        ))}
+      </tr>
+    </thead>
+    <tbody>
+      {texts.map((text) => (
+        <tr>
+          <th scope="row" class="text-on-surface-muted text-11 px-1 py-1.5 text-left font-normal [overflow-wrap:anywhere]">{text.label}</th>
+          {surfaces.map((surface) => (
+            <td class:list={['border-border border-b px-2 py-2.5', surface.bg, text.color]}>
+              <b class="font-body mr-1 text-lg">Aa</b>
+              {contrast(text.hex, surface.hex)}
+            </td>
+          ))}
+        </tr>
+      ))}
+    </tbody>
+  </table>
+  <ul class="text-13 mt-3 flex flex-col gap-2">
+    {pairs.map((pair) => (
+      <li class="flex items-center gap-2.5">
+        <span class:list={['rounded-editorial px-2.5 py-1 font-bold', pair.sample]} aria-hidden="true">Aa</span>
+        <span>{pair.text}: <b>{pair.ratio}</b></span>
+      </li>
+    ))}
+  </ul>
+</div>

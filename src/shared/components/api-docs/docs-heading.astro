@@ -1,0 +1,23 @@
+---
+/**
+ * DocsHeading — section header of /docs as its board draws it: accent bar,
+ * title, a faded Japanese word behind them and the line under the row.
+ *
+ * @module shared/components/api-docs/docs-heading
+ * @remarks
+ * Only the docs page uses it; every other page takes `SectionHeading`. The
+ * `meta` slot sits at the right end.
+ */
+import type { DocsHeadingProps as Props } from './types'
+
+const { headingId, title, kanji } = Astro.props as Props
+---
+
+<div class="border-border flex flex-wrap items-end justify-between gap-3 border-b pt-4 pb-3">
+  <h2 id={headingId} class="font-heading text-on-surface relative isolate flex items-center gap-3 text-lg font-bold tracking-[0.12em] uppercase md:text-xl">
+    {kanji && <span aria-hidden="true" lang="ja" class="text-editorial-accent pointer-events-none absolute top-1/2 -left-1 -z-10 -translate-y-[55%] text-4xl font-black tracking-normal whitespace-nowrap opacity-[0.14] select-none md:text-5xl">{kanji}</span>}
+    <span aria-hidden="true" class="bg-editorial-accent block h-4 w-1"></span>
+    {title}
+  </h2>
+  <slot name="meta" />
+</div>

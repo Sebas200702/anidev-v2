@@ -8,6 +8,7 @@
  * Local stores keep ids, not titles: only entries the account does not cover
  * are asked for; a title that cannot be resolved is left out.
  */
+import { isReleased } from '@anime/utils/episode-release'
 import type { ContinueFetch } from './account'
 import { fetchEpisodeStill } from './episode-still'
 import { isFinishedPage, isFinishedPosition } from './finished'
@@ -31,7 +32,7 @@ const resolveAnime = async (
   { hideAdult }: ResolveOptions
 ): Promise<ContinueItem | null> => {
   const finished = isFinishedPosition(entry.seconds, entry.duration)
-  const [basics, still, next] = await Promise.all([
+  const [basics, still, following] = await Promise.all([
     fetchBasics(fetchImpl, `/api/anime/${entry.malId}`),
     fetchEpisodeStill(fetchImpl, entry.malId, entry.number),
     finished
@@ -41,6 +42,10 @@ const resolveAnime = async (
   if (!basics || (hideAdult && hasAdultGenre('anime', basics.genres))) {
     return null
   }
+  const next =
+    following && isReleased(following.release ?? null, Date.now())
+      ? following
+      : null
   // A finished episode hands the title over to the next one, from its start.
   const number = next ? entry.number + 1 : entry.number
   const shown = next ?? still

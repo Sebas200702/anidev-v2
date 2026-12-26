@@ -24,9 +24,7 @@
 import { AnimeCast } from '@anime/components/anime-cast'
 import { AnimeMediaGallery } from '@anime/components/anime-media-gallery'
 import { AnimeStaffList } from '@anime/components/anime-staff-list'
-import { AnimeSynopsis } from '@anime/components/anime-synopsis'
 import { EntityPage } from '@components/entity-page'
-import { MANGA_NO_SYNOPSIS } from '@manga/constants'
 import { MangaChapterList } from '@manga/components/manga-chapter-list'
 import { MangaRelated } from '@manga/components/manga-related'
 import {
@@ -38,11 +36,20 @@ import {
 } from '@manga/utils/manga-page'
 import { buildEntityHref } from '@utils/entity-route'
 import MangaAside from './manga-aside.astro'
+import MangaOverviewLead from './manga-overview-lead.astro'
 import { MANGA_TAB_ICONS } from './tab-icons'
 import type { MangaPageProps as Props } from './types'
 
-const { page, tab, tabs, chapters, language, chapterPage, chapterBasePath } =
-  Astro.props as Props
+const {
+  page,
+  tab,
+  tabs,
+  chapters,
+  language,
+  chapterPage,
+  chapterOrder,
+  chapterBasePath,
+} = Astro.props as Props
 const { full, characters, staff, relatedAnime, relatedWorks } = page
 const target = {
   section: MANGA_PAGE_SECTION,
@@ -55,8 +62,6 @@ const limitOf = (section: keyof typeof MANGA_OVERVIEW_LIMITS) =>
   isOverview ? MANGA_OVERVIEW_LIMITS[section] : undefined
 const hrefOf = (section: typeof tab) =>
   isOverview ? buildEntityHref(target, section) : undefined
-const hasSynopsis =
-  full.synopsis.trim() !== '' && full.synopsis !== MANGA_NO_SYNOPSIS
 const hasRelated = relatedAnime.length + relatedWorks.length > 0
 ---
 
@@ -78,7 +83,15 @@ const hasRelated = relatedAnime.length + relatedWorks.length > 0
 >
   <slot name="actions" slot="actions" />
   <MangaAside slot="aside" page={page} />
-  {isOverview && hasSynopsis && <AnimeSynopsis synopsis={full.synopsis} />}
+  {
+    isOverview && (
+      <MangaOverviewLead
+        synopsis={full.synopsis}
+        publication={page.publication}
+        readingOrder={page.readingOrder}
+      />
+    )
+  }
   {
     tab === 'chapters' && (
       <MangaChapterList
@@ -86,6 +99,7 @@ const hasRelated = relatedAnime.length + relatedWorks.length > 0
         state={chapters}
         language={language}
         page={chapterPage}
+        order={chapterOrder}
         basePath={chapterBasePath}
         {...buildReaderProps(full)}
       />

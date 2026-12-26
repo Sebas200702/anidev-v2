@@ -25,15 +25,11 @@ const base = {
 }
 
 describe('buildPublicationRows', () => {
-  it('renders latest chapter, publishers and the anime range', () => {
+  it('renders latest chapter and publishers', () => {
     expect(buildPublicationRows(base)).toEqual([
       { label: 'Latest chapter', value: 'Ch. 232 · Mar 24, 2026' },
       { label: 'Publisher', value: 'Shueisha' },
       { label: 'English', value: 'Viz, MANGA Plus' },
-      {
-        label: 'Anime covers',
-        value: 'Vol 1, Chap 1 (S1) → Vol 5, Chap 38 (S1)',
-      },
     ])
   })
 

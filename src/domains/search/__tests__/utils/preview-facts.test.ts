@@ -36,6 +36,7 @@ const animePreview: AnimePreview = {
   duration: '25 min per ep',
   airedFrom: '2023-09-29',
   airedTo: '2024-03-22',
+  broadcastDay: null,
   source: 'Manga',
   rating: null,
   scoredBy: 951697,
@@ -70,6 +71,29 @@ describe('getPreviewFacts', () => {
       ['Studio', 'MADHOUSE'],
       ['Aired', 'Sep ’23 → Mar ’24'],
     ])
+  })
+})
+
+describe('getPreviewFacts of an unconfirmed premiere', () => {
+  const aired = (
+    status: string,
+    airedFrom: string,
+    airedTo: string | null = null
+  ) =>
+    getPreviewFacts(
+      { ...anime, status },
+      { ...animePreview, airedFrom, airedTo }
+    ).find(([label]) => label === 'Aired')?.[1]
+
+  it('says the date or the day is still to be announced', () => {
+    expect(aired('Not yet aired', '2027-01-01')).toBe('2027 (date TBA)')
+    expect(aired('Not yet aired', '2026-10-01', '2026-10-01')).toBe(
+      'Oct 2026 (day TBA)'
+    )
+  })
+
+  it('prints a movie that ends the day it starts once', () => {
+    expect(aired('Not yet aired', '2026-10-10', '2026-10-10')).toBe('Oct ’26')
   })
 })
 

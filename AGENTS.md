@@ -465,7 +465,7 @@ los props vive en la URL** — cada combinación es un link compartible y el bot
   (header/footer/toolbar) se declaran `renderedByShell` — una segunda instancia
   duplicaría un landmark del documento.
 - La ruta es pública (revisable desde un deploy preview) y `noindex`.
-- `/showcase` está enlazado desde `/docs` (nav Related) y `/design-system`. Tiene sidebar agrupado por dueño con filtro, presets de ancho (`?width=mobile|tablet|desktop`) y un panel de props con badge `live`/`fixture` y botón copy-link.
+- `/showcase` está enlazado desde `/docs` (nav Related) y `/design-system`. El catálogo agrupa por dueño (chips `?owner=`) con un buscador; las tarjetas con vista previa se declaran en `showcase/previews.ts` (solo lo que dibuja un mockup). La página de componente tiene presets de ancho (`?width=mobile|tablet|desktop`), controles con el valor cargado, badge `live`/`fixture`, botón copy-link, tabla de props y anterior/siguiente.
 - JSDoc: `@module` por archivo, `@remarks`/`@see`/`@example` en miembros
   públicos, e `interface Props` tipada que auto-documenta la API.
 

@@ -17,7 +17,7 @@ describe('getEntityCopy', () => {
     ['manga', 'From the manga', 'View manga', 'manga-cover'],
     ['artist', 'From the artist', 'View artist', 'staff-photo'],
   ] as const)('%s reads "%s" / "%s"', (kind, kicker, cta, placeholder) => {
-    expect(getEntityCopy(kind)).toEqual({ kicker, cta, placeholder })
+    expect(getEntityCopy(kind)).toMatchObject({ kicker, cta, placeholder })
   })
 })
 
@@ -39,7 +39,7 @@ describe('ParentEntityCard title language hooks', () => {
     const source = readFileSync(
       resolve(
         process.cwd(),
-        'src/domains/player/components/parent-entity-card/parent-entity-card.astro'
+        'src/domains/player/components/parent-entity-card/entity-title.astro'
       ),
       'utf8'
     )

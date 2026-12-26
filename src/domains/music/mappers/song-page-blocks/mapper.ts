@@ -5,13 +5,14 @@
  */
 import { buildCatalogHref } from '@utils/entity-route'
 import { ARTIST_THUMB_LIMIT } from './constants'
-import { buildArtistMeta, buildSongEyebrow, buildThemeNav } from './helpers'
+import { buildArtistMeta, buildThemeNav, themeCode } from './helpers'
+import { buildThemePath } from './theme-path'
 import type { SongPageBlocks, SongPageBlocksInput } from './types'
 
 /**
  * Builds the props of the song `ItemContext` and the artist `ParentEntityCard`.
  *
- * @remarks Pure. Neighbours walk the anime's themes (openings first); the
+ * @remarks Pure. Neighbours and the theme path walk the anime's themes (openings first); the
  * artist card comes from the staff-backed artist record and lists other
  * songs of the artist as thumbnails. Songs have no description yet.
  * @example
@@ -21,11 +22,13 @@ export const mapSongPageBlocks = (
   input: SongPageBlocksInput
 ): SongPageBlocks => {
   const { musicId, artist, artistHref } = input
+  const current = input.themes.find(({ id }) => id === musicId)
   return {
+    themePath: buildThemePath(musicId, input),
     context: {
       kind: 'song',
       aspect: 'square',
-      kicker: `This song · ${buildSongEyebrow(input.typeCode)}`,
+      code: current ? themeCode(current) : input.typeCode,
       title: input.title,
       imageUrl: input.coverUrl,
       meta: [

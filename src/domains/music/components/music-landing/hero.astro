@@ -1,0 +1,70 @@
+---
+/**
+ * MusicLandingHero — the most popular opening, ready to play.
+ *
+ * @module domains/music/components/music-landing/hero
+ */
+import { Icon } from '@components/icon'
+import { IconPlayerPlay, IconSearch } from '@components/icon/icons'
+import { PixelScene } from '@components/pixel-scene'
+import { QueueAddButton } from '@components/queue-add-button'
+import { getMusicRoute } from '@player/utils/music-item'
+import { SongArt } from '@search/components/song-parts'
+import { getRowQueueRequest } from '@search/utils/row-queue-request'
+import { toSongRows } from './rows'
+import type { MusicLandingHeroProps as Props } from './types'
+
+const { song, total, searchHref } = Astro.props as Props
+const row = song ? toSongRows([song])[0] : undefined
+const queue = row ? getRowQueueRequest(row) : undefined
+const artists = song?.artists.map((artist) => artist.name).join(', ')
+---
+
+<header class="min-w-0 min-[68.75rem]:pt-8">
+  <div class="flex min-w-0 flex-col gap-6 min-[68.75rem]:flex-row min-[68.75rem]:items-center min-[68.75rem]:gap-10">
+    {
+      song && (
+        <span class="relative isolate block w-[78%] max-w-110 shrink-0 min-[68.75rem]:mr-10 min-[68.75rem]:w-80 xl:mr-26 xl:w-110">
+          <span aria-hidden="true" class="record-disc" />
+          <span class="rounded-editorial block aspect-square overflow-hidden shadow-[8px_8px_0_var(--color-brand-800)]">
+            <SongArt imageUrl={song.coverUrl} size={440} />
+          </span>
+        </span>
+      )
+    }
+    <div class="flex min-w-0 flex-col gap-3 min-[68.75rem]:flex-1 min-[68.75rem]:gap-4">
+      <p class="kicker">{song ? 'Opening 1 · featured song' : 'Openings and endings'}</p>
+      <h1 class="font-heading text-on-surface text-[clamp(56px,10vw,144px)] leading-[0.95] font-bold tracking-[-0.03em] wrap-anywhere uppercase min-[68.75rem]:text-96 xl:text-128">
+        {song ? song.title : 'Music'}
+      </h1>
+      {
+        song && (
+          <>
+            <p class="font-heading text-on-surface text-2xl font-bold">{artists}</p>
+            {song.anime && <p class="text-on-surface-muted text-sm">From {song.anime.title}</p>}
+            <div class="flex flex-col gap-3 pt-1 sm:flex-row">
+              <a
+                href={getMusicRoute(song.id, song.title)}
+                data-theme-play={song.audioUrl}
+                data-theme-title={song.title}
+                data-theme-artist={artists}
+                data-theme-cover={song.coverUrl}
+                aria-pressed="false"
+                class="button-primary gap-2"
+              >
+                <Icon icon={IconPlayerPlay} aria-hidden="true" class="size-4" />
+                Play
+              </a>
+              {queue && <QueueAddButton request={queue} variant="hero" />}
+            </div>
+          </>
+        )
+      }
+      <a href={searchHref} class="button-rule min-h-11 gap-2 self-start">
+        <Icon icon={IconSearch} aria-hidden="true" class="size-4" />
+        Search {total.toLocaleString('en-US')} songs
+      </a>
+    </div>
+    <PixelScene name="music-landing" class="w-62 shrink-0 self-center min-[68.75rem]:ml-auto min-[68.75rem]:hidden xl:block" />
+  </div>
+</header>

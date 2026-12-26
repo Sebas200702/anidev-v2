@@ -34,13 +34,13 @@ describe('relevance-ranked search cache keys', () => {
 
   it('versions the manga list', () => {
     expect(mangaListCache.key({ ...page, query: 'berserk' })).toMatch(
-      /^manga:list:v5:/
+      /^manga:list:v6:/
     )
   })
 
   it('versions the music list', () => {
     expect(musicListCache.key({ ...page, query: 'yuusha' })).toMatch(
-      /^music:list:v6:/
+      /^music:list:v7:/
     )
   })
 

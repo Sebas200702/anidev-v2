@@ -18,7 +18,8 @@
  * </CharacterDetails>
  * ```
  */
-import { EntityInfo, EntityPage, EntitySection, EntityTags } from '@components/entity-page'
+import { EntityInfo, EntityPage, EntitySection } from '@components/entity-page'
+import { TagGroup } from '@components/tag-group'
 import { getVoiceLanguages } from '@people/components/voice-actors/helpers'
 import { buildSearchPath } from '@search/utils/search-url'
 import { formatPersonName } from '@utils/person-name'
@@ -73,14 +74,7 @@ const languages = getVoiceLanguages(profile.voiceActors).map(({ label }) => ({
         </EntitySection>
       )
     }
-    {
-      languages.length > 0 && (
-        <EntitySection id="dubbed-in" title="Dubbed in" kanji="言語">
-          <p slot="meta" class="plate-label">{languages.length}</p>
-          <EntityTags tags={languages} />
-        </EntitySection>
-      )
-    }
+    <TagGroup id="dubbed-in" title="Dubbed in" kanji="言語" tags={languages} />
   </Fragment>
   <CharacterPanel tab={tab} profile={profile} sections={sections} prose={prose} links={descriptionLinks} />
 </EntityPage>

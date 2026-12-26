@@ -1,0 +1,52 @@
+---
+/**
+ * CastRow — the list view of a {@link module:domains/anime/components/anime-cast/cast-card}.
+ *
+ * @module domains/anime/components/anime-cast/cast-row
+ * @remarks
+ * Portrait, role, name and the voice of the chosen language, with the voice
+ * actor's photo at the right. Same `data-cast-voice` blocks as the card, so
+ * the language picker drives both.
+ */
+import { buildCharacterHref } from '@people/utils/people-href'
+import { formatPersonName } from '@utils/person-name'
+import type { AnimeCharacter } from '@anime/types'
+import CastPortrait from './cast-portrait.astro'
+import { buildCastVoices } from './helpers'
+import type { CastLanguage } from './types'
+
+interface Props {
+  character: AnimeCharacter
+  languages: CastLanguage[]
+}
+
+const { character, languages } = Astro.props as Props
+const { malId, name, role, imageUrl } = character
+const characterName = name ? formatPersonName(name) : 'Unknown character'
+const characterHref = name ? buildCharacterHref({ malId, name }) : undefined
+const voices = buildCastVoices(character, languages)
+const linkClass =
+  'hover:text-editorial-ink focus-visible:outline-focus focus-visible:outline-2 focus-visible:outline-offset-2'
+---
+
+<li class="group/cast flex min-w-0 items-center gap-3 py-2.5">
+  <span data-spoiler="cast" class="rounded-editorial border-border relative h-16 w-12 shrink-0 overflow-hidden border">
+    <CastPortrait imageUrl={imageUrl} width={48} height={64} />
+  </span>
+  <div class="flex min-w-0 flex-1 flex-col items-start gap-1">
+    {role && <p class="font-label bg-editorial-accent text-on-brand rounded-sm px-1.5 py-0.5 text-10 font-bold tracking-[0.2em] uppercase">{role}</p>}
+    <p class="font-heading text-on-surface text-sm font-bold wrap-anywhere">
+      {characterHref ? <a href={characterHref} class={linkClass}>{characterName}</a> : characterName}
+    </p>
+    {voices.map(({ id, label, actorName, actorHref }) => (
+      <p data-cast-voice={id} class="plate-label wrap-anywhere">
+        {label} · {actorHref ? <a href={actorHref} class={linkClass}>{actorName}</a> : 'Unknown'}
+      </p>
+    ))}
+  </div>
+  {voices.map(({ id, actor }) => (
+    <span data-cast-voice={id} class="border-editorial-accent rounded-editorial relative h-14 w-10 shrink-0 overflow-hidden border-2">
+      <CastPortrait imageUrl={actor?.imageUrl} width={40} height={56} placeholder="staff-photo" />
+    </span>
+  ))}
+</li>

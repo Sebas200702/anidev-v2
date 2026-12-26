@@ -45,6 +45,7 @@ describe('mapAnimeEpisodeItems', () => {
         aired: '1998-10-23',
         imageUrl: '/media/episode/10/thumbnail',
         altImageText: 'Image for Episode 1: Asteroid Blues',
+        release: null,
       },
     ])
   })
@@ -95,7 +96,7 @@ describe('mapAnimeEpisodeDetail', () => {
       subtitles: [],
       languages: [],
     }
-    const detail = mapAnimeEpisodeDetail(row(), playback)
+    const detail = mapAnimeEpisodeDetail(row(), undefined, playback)
     expect(detail.playback).toEqual(playback)
   })
 })

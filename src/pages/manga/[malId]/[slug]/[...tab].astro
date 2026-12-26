@@ -109,6 +109,9 @@ const target = page && {
         chapterPage={parseChapterPage(
           Astro.url.searchParams.get(CHAPTER_PAGE_PARAM)
         )}
+        chapterOrder={
+          Astro.url.searchParams.get('order') === 'oldest' ? 'oldest' : 'newest'
+        }
         chapterBasePath={buildEntityHref(target, 'chapters')}
       >
         <Fragment slot="actions">

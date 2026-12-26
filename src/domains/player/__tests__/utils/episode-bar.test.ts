@@ -38,6 +38,11 @@ describe('episode bar text', () => {
     expect(buildDetail({ ...base, nextTitle: 'Ep. 4' })).toBe('Next · Ep. 4')
     expect(buildDetail(base)).toBeUndefined()
   })
+
+  it('says an unaired episode has not aired instead of failing', () => {
+    const base = { isBuffering: false, height: null, isNotAired: true }
+    expect(buildDetail({ ...base, status: 'error' })).toBe('Not aired yet')
+  })
 })
 
 describe('buildSections', () => {

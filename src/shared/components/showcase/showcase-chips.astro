@@ -1,0 +1,46 @@
+---
+/**
+ * ShowcaseChips — the owner filter: one link per owner with its count.
+ *
+ * @module shared/components/showcase/showcase-chips
+ */
+import { SHOWCASE_PATH } from './constants'
+import type { ShowcaseGroup } from './group-entries'
+
+interface Props {
+  groups: readonly ShowcaseGroup[]
+  total: number
+  active?: string
+}
+
+const { groups, total, active } = Astro.props as Props
+const chips = [
+  { id: undefined, label: 'All', count: total, href: SHOWCASE_PATH },
+  ...groups.map((group) => ({
+    id: group.id,
+    label: group.label,
+    count: group.items.length,
+    href: `${SHOWCASE_PATH}?owner=${group.id}`,
+  })),
+]
+const current = groups.some((group) => group.id === active) ? active : undefined
+---
+
+<nav aria-label="Owner" class="border-border bg-surface sticky top-16 z-20 border-y">
+  <ul class="scrollbar-none flex gap-2 overflow-x-auto py-3 md:flex-wrap">
+    {
+      chips.map((chip) => (
+        <li class="flex-none">
+          <a
+            href={chip.href}
+            aria-current={chip.id === current ? 'true' : undefined}
+            class="font-label rounded-editorial border-border-strong bg-surface-raised aria-[current=true]:border-brand-300 aria-[current=true]:bg-brand-700 aria-[current=true]:text-on-brand focus-visible:outline-focus flex min-h-11 items-center gap-2 border-2 px-3.5 text-sm focus-visible:outline-2 focus-visible:-outline-offset-4"
+          >
+            {chip.label}
+            <span class="text-11">{chip.count}</span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</nav>

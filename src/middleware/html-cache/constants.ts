@@ -30,6 +30,7 @@ export const STATIC_PAGE_PATHS = [
   '/contact',
   '/privacy',
   '/terms',
+  '/manga',
 ] as const
 
 /** The home page path, matched exactly. */
@@ -57,6 +58,29 @@ export const CATALOG_HTML_CACHE_PROFILE: PublicCacheProfile = {
   edge: 3600,
   swr: 86400,
 }
+
+/** The anime landing, matched exactly. */
+export const ANIME_LANDING_PATH = '/anime'
+
+/**
+ * The anime landing lists what airs today in Japan: the page carries today and
+ * tomorrow, so the edge may not keep a copy past a short stale window.
+ */
+export const ANIME_LANDING_CACHE_PROFILE: PublicCacheProfile = {
+  browser: 60,
+  edge: 3600,
+  swr: 300,
+}
+
+/**
+ * The calendar and the partial its season list loads. "Today", "Now" and the
+ * countdown are computed in the browser from Japan data, so it takes the same
+ * short window as the anime landing.
+ */
+export const CALENDAR_PATHS = [
+  '/calendar',
+  '/partials/calendar/season',
+] as const
 
 /**
  * `Cache-Control` for non-sensitive authenticated HTML responses.

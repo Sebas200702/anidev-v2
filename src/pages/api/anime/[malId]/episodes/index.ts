@@ -8,7 +8,8 @@
  * **Authentication:** Public — nested under the `/api/anime` public prefix.
  *
  * Returns one page of an anime's episodes ordered by number. Items omit the
- * synopsis; fetch `/episodes/:number` for it.
+ * synopsis; fetch `/episodes/:number` for it. `release` says when an episode
+ * can be played (`null` = no restriction); compare `airsAt` with now.
  *
  * @see {@link getAnimeEpisodesSchema} — request validation schema
  * @see {@link animeEpisodesResponseSchema} — response validation schema

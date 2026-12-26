@@ -13,7 +13,7 @@ export const NAV_ICON_NAMES = [
   'anime',
   'manga',
   'music',
-  'characters',
+  'calendar',
   'party',
   'search',
 ] as const

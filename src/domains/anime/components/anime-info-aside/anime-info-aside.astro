@@ -5,9 +5,9 @@
  * @module domains/anime/components/anime-info-aside
  * @remarks
  * Renders only rows with a known value (no `Unknown`, `0` or blanks). Studios
- * link to the producer search; genres and themes render as two-column tiles
- * via the shared `GenreTag` linking to the genre search. The
- * panels are open `DetailSection`s (same titled heading as the page body, no
+ * link to the producer search; genres, themes and demographics are
+ * `TagGroup`s linking to the genre search. The information panel is an open
+ * `DetailSection` (same titled heading as the page body, no
  * card background); the composer draws the vertical divider. The
  * sticky positioning belongs to the composer's `<aside>`, not to this panel.
  *
@@ -18,8 +18,9 @@
  */
 import type { AnimeFullDetails } from '@anime/types'
 import { DetailSection } from '@anime/components/detail-section'
+import { getDetailSectionJapanese } from '@anime/components/detail-section/helpers'
 import { INFO_ROW_ICONS } from './constants'
-import { GenreTag } from '@components/genre-tag'
+import { TagGroup } from '@components/tag-group'
 import { buildInfoRows, getTagLinks } from './helpers'
 
 interface Props {
@@ -34,11 +35,12 @@ const rows = buildInfoRows(full, { sourceMangaHref }).map((row) => ({
   RowIcon: INFO_ROW_ICONS[row.label],
 }))
 const taxonomy = [
-  { id: 'genres', title: 'Genres', tags: getTagLinks(full.genres, 'genre') },
-  { id: 'themes', title: 'Themes', tags: getTagLinks(full.themes, 'genre') },
+  { id: 'genres', title: 'Genres', kanji: getDetailSectionJapanese('genres'), tags: getTagLinks(full.genres, 'genre') },
+  { id: 'themes', title: 'Themes', kanji: getDetailSectionJapanese('themes'), tags: getTagLinks(full.themes, 'genre') },
   {
     id: 'demographics',
     title: 'Demographics',
+    kanji: getDetailSectionJapanese('demographics'),
     tags: getTagLinks(full.demographics, 'demo'),
   },
 ].filter(({ tags }) => tags.length > 0)
@@ -80,19 +82,4 @@ const linkClass =
     </DetailSection>
   )
 }
-{
-  taxonomy.map(({ id, title, tags }) => (
-    <DetailSection id={id} title={title}>
-      <p slot="meta" class="plate-label">
-        {tags.length}
-      </p>
-      <ul class="grid grid-cols-2 gap-2">
-        {tags.map(({ name, href }) => (
-          <li class="min-w-0">
-            <GenreTag name={name} href={href} />
-          </li>
-        ))}
-      </ul>
-    </DetailSection>
-  ))
-}
+{taxonomy.map((group) => <TagGroup {...group} />)}

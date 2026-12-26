@@ -1,0 +1,28 @@
+---
+/**
+ * ScoreCorner — the stepped corner with a star at the bottom right of a cover.
+ *
+ * @module shared/components/score-corner
+ * @remarks
+ * The parent must be a positioned box. The corner takes the colour of the
+ * surface behind the card (`cards.css`). `data-card-part="score"` lets the
+ * card preferences hide it. `class` replaces the default display utility, for
+ * covers that only show the score from a breakpoint up.
+ *
+ * @example
+ * ```astro
+ * <ScoreCorner score={9.24} />
+ * ```
+ */
+import { Icon } from '@components/icon'
+import { IconStarFilled } from '@components/icon/icons'
+import type { ScoreCornerProps } from './types'
+
+const { score, size = 'lg', class: className, ...rest } = Astro.props as ScoreCornerProps
+---
+
+<span {...rest} data-card-part="score" data-size={size} class:list={['score-corner', className ?? 'inline-flex']}>
+  <Icon icon={IconStarFilled} aria-hidden="true" />
+  <span class="sr-only">Score </span>
+  <span data-card-score>{score}</span>
+</span>

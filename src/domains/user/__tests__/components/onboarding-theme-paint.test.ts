@@ -99,6 +99,18 @@ describe('paintControls', () => {
     ).toContain('linear-gradient')
   })
 
+  it('paints a solid swatch with the accent alone', () => {
+    const template = q('[data-theme-template]') as HTMLTemplateElement
+    const swatch = template.content.querySelector('[data-theme-swatch]')
+    swatch?.setAttribute('data-solid', '')
+    paintControls(form(), look())
+    const background = options()[0]?.querySelector<HTMLElement>(
+      '[data-theme-swatch]'
+    )?.style.background
+    expect(background).not.toContain('linear-gradient')
+    expect(background).toBeTruthy()
+  })
+
   it('reuses existing options and drops the ones that no longer exist', () => {
     paintControls(form(), look({ customThemes: [custom('mine')] }))
     const kept = options()[0]

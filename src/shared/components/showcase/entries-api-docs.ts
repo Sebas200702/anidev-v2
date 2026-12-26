@@ -6,13 +6,13 @@
 import {
   CodeTabs,
   DocsHeader,
+  DocsHeading,
   DocsIntro,
   DocsNav,
   EndpointCard,
   EndpointPath,
   JsonView,
   ParamsTable,
-  TerminalArt,
 } from '@components/api-docs'
 import {
   EXAMPLE_BODY,
@@ -44,14 +44,16 @@ export const apiDocsShowcaseEntries: readonly ShowcaseEntry[] = [
     ],
   },
   {
-    slug: 'api-docs-terminal-art',
-    title: 'TerminalArt',
+    slug: 'api-docs-heading',
+    title: 'DocsHeading',
     owner: 'shared',
-    summary:
-      'Hero illustration: a request and its JSON answer on retro terminal plates.',
-    component: TerminalArt,
-    fixture: {},
-    controls: [],
+    summary: 'Section header of /docs: accent bar, title and faded word.',
+    component: DocsHeading,
+    fixture: { headingId: 'showcase-docs', title: 'Anime', kanji: 'アニメ' },
+    controls: [
+      { name: 'title', label: 'Title', kind: 'text' },
+      { name: 'kanji', label: 'Japanese word', kind: 'text' },
+    ],
   },
   {
     slug: 'api-docs-intro',

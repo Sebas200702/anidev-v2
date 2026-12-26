@@ -40,7 +40,12 @@ export const mangaChapterEntries: readonly ShowcaseEntry[] = [
       { name: 'state.chapters', label: 'Chapters (JSON)', kind: 'json' },
       { name: 'state.catalog', label: 'Catalog (JSON)', kind: 'json' },
       { name: 'page', label: 'Page', kind: 'number' },
-      { name: 'volumes', label: 'Volumes', kind: 'number' },
+      {
+        name: 'order',
+        label: 'Order',
+        kind: 'select',
+        options: ['newest', 'oldest'],
+      },
     ],
     presets: [
       { label: 'spanish', values: { language: 'es-419' } },

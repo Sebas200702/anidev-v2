@@ -7,23 +7,26 @@
  * Container: loads the episode, the anime (light and full records) and the
  * episode window, then renders `PlayerPageLayout` with the episode as the
  * item context and the anime as the parent entity, with the franchise watch
- * order under the context. The upcoming episodes go to the shell as the queue
- * seed; the title lives in the dock meta line.
+ * order path between them. The upcoming episodes go to the shell as the queue
+ * seed; the title lives in the dock meta line. An episode that has not aired
+ * gets the unavailable frame, and unaired ones are left out of next and queue.
  */
 import { mapEpisodeToMediaItem } from '@anime/mappers/episode-media-item'
 import { mapEpisodePageBlocks } from '@anime/mappers/episode-page-blocks'
 import { loadEpisodePage } from '@anime/services/anime-episodes/page-loader'
-import { AnimeWatchOrder } from '@anime/components/anime-watch-order'
+import { AnimePlayerOrder } from '@anime/components/anime-player-order'
 import { animeWatchOrderService } from '@anime/services/anime-watch-order'
+import { ComingSoon } from '@anime/components/coming-soon'
+import { IconClock } from '@components/icon/icons'
+import { mapAiredWindow } from '@anime/mappers/aired-window'
+import { buildEpisodePageMeta } from '@anime/utils/page-meta'
+import { applyReleaseCache } from '@/pages/anime/[malId]/_release-cache'
 import { ItemContext } from '@player/components/item-context'
 import { ParentEntityCard } from '@player/components/parent-entity-card'
 import { PlayerPageLayout } from '@player/components/player-page-layout'
 import { SpoilerCover } from '@settings/components/spoiler-cover'
-import { UPCOMING_EPISODES_LIMIT } from '@player/utils/next-episode'
 import Base from '@layouts/base-layout.astro'
-import { buildMetaDescription } from '@seo/utils/meta-description'
 import { buildOgImageUrl } from '@seo/utils/og-image/build-url'
-import { buildCatalogHref } from '@utils/entity-route'
 
 const malIdRaw = Astro.params.malId
 const numberRaw = Astro.params.number
@@ -52,23 +55,18 @@ const { episode, anime, full, episodeWindow } = loaded
 const episodeHref = (number: number) => `/anime/${malId}/episode/${number}`
 const previousEpisodeHref =
   episodeNumber > 1 ? episodeHref(episodeNumber - 1) : undefined
-const nextEpisodeHref =
-  episodeNumber < episodeWindow.total
-    ? episodeHref(episodeNumber + 1)
-    : undefined
-
-const nextEpisode = episodeWindow.list.find(
-  ({ number }) => number === episodeNumber + 1
-)
-const upcoming = JSON.stringify(
-  episodeWindow.list
-    .filter(({ number }) => number > episodeNumber)
-    .slice(0, UPCOMING_EPISODES_LIMIT)
-    .map(({ number, title, imageUrl }) => ({
-      n: number,
-      t: title || `Episode ${number}`,
-      i: imageUrl || undefined,
-    }))
+const now = Date.now()
+const { isLocked, nextEpisode, nextEpisodeHref, upcoming } = mapAiredWindow({
+  episode,
+  window: episodeWindow,
+  now,
+  hrefFor: episodeHref,
+})
+applyReleaseCache(
+  [episode, ...episodeWindow.list].map(({ release }) => release),
+  Astro.request.headers,
+  Astro.response.headers,
+  now
 )
 const playerItem = mapEpisodeToMediaItem({
   malId,
@@ -87,39 +85,29 @@ const { context, entity } = mapEpisodePageBlocks({
   neighbours: { previous: previousEpisode, next: nextEpisode },
   hrefFor: episodeHref,
 })
-const crumbs = [
-  { label: 'Anime', href: '/search/anime' },
-  {
-    label: anime.title,
-    href: buildCatalogHref('anime', malId, anime.title),
-    titleEnglish: entity.titleEnglish,
-    titleJapanese: entity.titleJapanese,
-  },
-  { label: `Episode ${episode.number}` },
-]
-
-const pageTitle = episode.title
-  ? `${anime.title} Episode ${episode.number}: ${episode.title} - AniDev`
-  : `${anime.title} Episode ${episode.number} - AniDev`
-const pageDescription = buildMetaDescription(
-  episode.synopsis,
-  `Watch ${anime.title} episode ${episode.number} online on AniDev.`
-)
+const meta = buildEpisodePageMeta({
+  anime: { malId, title: anime.title },
+  episode,
+  entity,
+  isLocked,
+})
 ---
 
 <Base
-  title={pageTitle}
-  description={pageDescription}
+  title={meta.title}
+  description={meta.description}
   imageUrl={buildOgImageUrl('anime', malId)}
   imageAlt={`${anime.title} - Anime on AniDev`}
   ogType="video.episode"
   url={episodeHref(episodeNumber)}
 >
   <PlayerPageLayout
-    crumbs={crumbs}
+    crumbs={meta.crumbs}
     item={playerItem}
     previousHref={previousEpisodeHref}
     upcoming={upcoming}
+    isUnavailable={isLocked}
+    unavailableMessage={isLocked ? { title: 'Coming soon', icon: IconClock } : undefined}
     next={
       nextEpisodeHref
         ? {
@@ -131,14 +119,21 @@ const pageDescription = buildMetaDescription(
         : undefined
     }
   >
-    <SpoilerCover button />
+    {isLocked && (
+      <ComingSoon
+        slot="unavailable-detail"
+        release={episode.release}
+        countdown
+      />
+    )}
+    <SpoilerCover />
     <ItemContext
       {...context}
       malId={malId}
       episodeId={episode.id}
       spoilers
     />
-    <AnimeWatchOrder entries={watchOrder} variant="compact" />
+    <AnimePlayerOrder entries={watchOrder} malId={malId} slug={anime.slug} />
     <ParentEntityCard slot="entity" {...entity} />
   </PlayerPageLayout>
 </Base>

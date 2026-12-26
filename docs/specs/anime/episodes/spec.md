@@ -50,6 +50,30 @@ episode with `id`, `number`, `title`, `synopsis`, `duration`, `aired`,
 - **WHEN** the anime exists but has no episode with that number
 - **THEN** the response is `404 EPISODE_NOT_FOUND`
 
+### Requirement: Unreleased episodes cannot be played
+
+List items and the episode detail SHALL carry `release`:
+`{ airsAt, isEstimated, isDayKnown }`, or `null` when nothing holds the episode
+back. It is data, never a "released now" flag: clients compare `airsAt` with
+now (`null` `airsAt` = unreleased without a date). In order:
+
+1. Own date: that day at the broadcast hour in Japan, 00:00 JST without one. A
+   `Finished Airing` anime dated more than 60 days after its end is released.
+2. `Not yet aired`: the premiere; `isDayKnown: false` when only its month or
+   year is confirmed.
+3. `Currently Airing` with a known broadcast day: weekly after the closest
+   dated episode below it (else after the premiere), never later than a higher
+   dated one; `isEstimated: true`.
+4. Anything else is released.
+
+The detail and playback endpoints SHALL answer `403 EPISODE_NOT_AIRED` for an
+unreleased episode and start no source search.
+
+#### Scenario: Episode dated tomorrow
+
+- **WHEN** a client requests the playback of an episode that airs tomorrow
+- **THEN** the response is `403 EPISODE_NOT_AIRED`
+
 ### Requirement: Primary-first source hydration
 
 The episode detail SHALL carry `playbackPending`. When the episode has no

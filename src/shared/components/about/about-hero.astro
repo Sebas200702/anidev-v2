@@ -1,26 +1,21 @@
 ---
 /**
- * AboutHero — the About page's opening: statement, live catalog numbers and a
- * wall of real posters.
+ * AboutHero — the About page's opening: statement, live catalog numbers and
+ * its pixel scene.
  *
  * @module shared/components/about/about-hero
  * @remarks
  * Presentational. Left: kicker, the only `<h1>`, lede, the stats (each links
- * to its catalog) and two actions. Right: the posters the page route fetched,
- * tilted on desktop with every other one dropped a step; on a phone only the
- * first four show, flat. The first poster loads eagerly (the page preloads it
- * from `<head>`); the rest are lazy. Empty slots keep the grid, so there is no
- * layout shift. Static: no animation.
+ * to its catalog) and two actions. Right (under them on a phone): the scene.
+ * Static: no animation.
  */
 import { Icon } from '@components/icon'
-import Picture from '@components/picture/picture.astro'
-import { mediaWidthsUpTo } from '@utils/media-variant'
+import { PixelScene } from '@components/pixel-scene'
 import { IconArrowRight, IconBrandGithub } from '@components/icon/icons'
-import { ABOUT_POSTER_COUNT, ABOUT_REPO_URL } from './constants'
+import { ABOUT_REPO_URL } from './constants'
 import type { AboutHeroProps as Props } from './types'
 
-const { stats, posters } = Astro.props as Props
-const slots = Array.from({ length: ABOUT_POSTER_COUNT }, (_, i) => posters[i])
+const { stats } = Astro.props as Props
 ---
 
 <section aria-labelledby="about-hero-heading" class="relative isolate grid items-center gap-10 overflow-x-clip py-10 md:py-16 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-14">
@@ -51,13 +46,7 @@ const slots = Array.from({ length: ABOUT_POSTER_COUNT }, (_, i) => posters[i])
       <a href={ABOUT_REPO_URL} rel="noopener noreferrer" class="button-secondary"><Icon icon={IconBrandGithub} aria-hidden="true" class="size-4.5" />View the code</a>
     </div>
   </div>
-  {posters.length > 0 && <div aria-hidden="true" class="grid grid-cols-4 gap-2 sm:gap-3 lg:-rotate-4">
-    {slots.map((poster, index) => (
-      <div class:list={['border-border bg-surface-raised relative aspect-2/3 overflow-hidden rounded-lg border', index >= 4 && 'max-lg:hidden', index % 2 === 1 && 'translate-y-4 lg:translate-y-6']}>
-        {poster && (
-          <Picture imageUrl={poster.imageUrl} smallImageUrl={poster.smallImageUrl} alt="" imageStyles="size-full" width={240} height={360} sizes="(min-width: 1024px) 160px, 22vw" widths={mediaWidthsUpTo(480)} loading={index === 0 ? 'eager' : 'lazy'} fetchPriority={index === 0 ? 'high' : 'auto'} />
-        )}
-      </div>
-    ))}
-  </div>}
+  <div class="flex justify-center">
+    <PixelScene name="about" class="w-64 max-w-full lg:w-96" />
+  </div>
 </section>

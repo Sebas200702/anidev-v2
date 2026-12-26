@@ -115,6 +115,7 @@ export const onboardingShowcaseEntries: readonly ShowcaseEntry[] = [
       { name: 'theme.hue', label: 'Hue', kind: 'number' },
       { name: 'theme.intensity', label: 'Intensity', kind: 'number' },
       { name: 'theme.accent', label: 'Accent', kind: 'color' },
+      booleanControl('isSolid', 'Accent only'),
       { name: 'isChecked', label: 'Chosen', kind: 'boolean' },
     ],
     presets: [{ label: 'chosen', values: { isChecked: 'true' } }],

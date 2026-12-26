@@ -6,7 +6,13 @@
     "useIgnoreFile": true
   },
   "files": {
-    "includes": ["**", "!**/*.astro", "!drizzle", "!docs/mockups"]
+    "includes": [
+      "**",
+      "!**/*.astro",
+      "!drizzle",
+      "!docs/mockups",
+      "!public/magazines/*.svg"
+    ]
   },
   "formatter": {
     "indentStyle": "space",

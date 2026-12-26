@@ -10,7 +10,7 @@
  */
 import { Icon } from '@components/icon'
 import { IconArrowRight } from '@components/icon/icons'
-import { NoResultsIllustration } from '@components/no-results-illustration'
+import { PixelScene } from '@components/pixel-scene'
 import type { SearchUrlState } from '@search/utils/search-url'
 import { buildImageEmptyView } from './view'
 
@@ -30,7 +30,7 @@ const { title, text, actions } = buildImageEmptyView(state, filterCount, isExpir
   role="status"
   class="rounded-editorial flex flex-col items-center gap-3 border border-dashed border-neutral-800 px-6 py-12 text-center"
 >
-  <NoResultsIllustration patternId="search-empty-hatch" />
+  <PixelScene name="no-results" class="w-full max-w-126" />
   <h2
     class="font-display mt-2 max-w-full text-xl tracking-[0.04em] break-words text-neutral-50 uppercase"
   >

@@ -18,7 +18,7 @@ const buildThemeProps = async (
 ): Promise<OnboardingThemeProps> => {
   const [favorites, suggestions, media] = await Promise.all([
     profile && getFavorites(profile),
-    favoritesService.getSuggestions([]),
+    favoritesService.getSuggestions(),
     getAnimeMediaByIds([PREVIEW_HERO.animeId], ['background']),
   ])
   const suggest = (type: 'anime' | 'music') =>

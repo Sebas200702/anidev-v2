@@ -7,12 +7,14 @@
  * Over a blurred, darkened backdrop of the entry's own art: its animated
  * illustration, then the `#1 Kind` badge, title, alternate title, headline
  * metric, synopsis, an icon-led spec list and two actions (the entry, and
- * the catalog's top list).
+ * the catalog's top list). On phones it fits about one screen: a small
+ * poster beside the badge, title and metric, a two-line synopsis, the first
+ * four facts and the actions, with no backdrop.
  */
 import { Icon } from '@components/icon'
 import Picture from '@components/picture/picture.astro'
 import { toLqipUrl } from '@utils/media-variant'
-import { IconLanguage, IconListDetails, IconTrophy } from '@components/icon/icons'
+import { IconLanguage, IconListDetails, IconStarFilled, IconTrophy } from '@components/icon/icons'
 import { DOSSIER_KINDS, DOSSIER_MAX_FIELDS } from './constants'
 import DossierIllustration from './dossier-illustration.astro'
 import { getDossierFieldIcon, getDossierTopHref } from './helpers'
@@ -22,55 +24,68 @@ const { entry } = Astro.props as Props
 const { label, icon: KindIcon } = DOSSIER_KINDS[entry.kind]
 const MetricIcon = getDossierFieldIcon(entry.metric.label)
 const backdrop = entry.backdropUrl ?? entry.imageUrl ?? entry.workUrls[0]
+const poster =
+  entry.kind === 'studio' && entry.logoUrl ? entry.logoUrl : (entry.imageUrl ?? entry.workUrls[0])
+const score = entry.fields.find(({ isScore }) => isScore)
 ---
 
 <div class="relative isolate h-full overflow-hidden">
   {backdrop && (
-    <div aria-hidden="true" class="absolute -inset-10 -z-2 opacity-50 blur-[30px] saturate-125">
+    <div aria-hidden="true" class="absolute -inset-10 -z-2 opacity-50 blur-[30px] saturate-125 max-md:hidden">
       <Picture imageUrl={toLqipUrl(backdrop)} smallImageUrl={toLqipUrl(backdrop)} alt="" imageStyles="size-full" />
     </div>
   )}
-  <span aria-hidden="true" class="absolute inset-0 -z-1 bg-linear-to-r from-neutral-950/80 via-neutral-950/65 via-55% to-neutral-950/95"></span>
-  <div class="grid items-center gap-3 p-5 md:grid-cols-[300px_minmax(0,1fr)] md:gap-9 md:p-9">
-    <DossierIllustration entry={entry} />
-    <div class="grid min-w-0 gap-3.5">
-      <span class="font-label bg-brand-700 rounded-editorial shadow-hard-sm inline-flex items-center gap-2 justify-self-start px-2.5 py-1 text-11 tracking-[0.2em] text-on-brand uppercase">
-        <Icon icon={KindIcon} aria-hidden="true" class="size-4" />#1 {label}
+  <span aria-hidden="true" class="absolute inset-0 -z-1 bg-linear-to-r from-neutral-950/80 via-neutral-950/65 via-55% to-neutral-950/95 max-md:hidden"></span>
+  <div class="grid items-center gap-3.5 max-md:grid-cols-[120px_minmax(0,1fr)] max-md:grid-rows-[auto_auto_1fr] max-md:items-start max-md:gap-y-1 md:grid-cols-[300px_minmax(0,1fr)] md:gap-9 md:p-9">
+    <span class="border-border rounded-editorial shadow-[4px_4px_0_0_var(--color-brand-700)] row-span-3 h-42.5 overflow-hidden border md:hidden">
+      {poster && <Picture imageUrl={poster} smallImageUrl={toLqipUrl(poster)} alt="" imageStyles="size-full" fit={entry.kind === 'studio' ? 'object-contain object-center' : 'object-cover object-top'} sizes="120px" widths={[240]} />}
+    </span>
+    <div class="max-md:hidden">
+      <DossierIllustration entry={entry} />
+    </div>
+    <div class="grid min-w-0 gap-3.5 max-md:contents">
+      <span class="font-label bg-brand-700 rounded-editorial shadow-hard-sm max-md:text-editorial-ink max-md:before:bg-current inline-flex items-center gap-2 justify-self-start px-2.5 py-1 text-11 tracking-[0.2em] text-on-brand uppercase max-md:bg-transparent max-md:p-0 max-md:font-bold max-md:shadow-none max-md:before:h-px max-md:before:w-6">
+        <Icon icon={KindIcon} aria-hidden="true" class="size-4 max-md:hidden" />#1 {label}
       </span>
-      <h3 class="font-heading text-on-surface text-[clamp(26px,3.2vw,40px)] leading-[1.05] font-bold">
+      <h3 class="font-heading text-on-surface text-[clamp(22px,3.2vw,40px)] leading-[1.05] font-bold">
         <a href={entry.href} data-title-en={entry.titleEnglish || undefined} data-title-ja={entry.titleJapanese || undefined} class="hover:text-brand-300 focus-visible:outline-focus transition-colors focus-visible:outline-2">{entry.title}</a>
       </h3>
       {entry.altTitle && (
-        <p class="text-on-surface-muted -mt-2 inline-flex items-center gap-1.5 text-sm">
+        <p class="text-on-surface-muted -mt-2 inline-flex items-center gap-1.5 text-sm max-md:hidden">
           <Icon icon={IconLanguage} aria-hidden="true" class="text-on-surface-subtle size-4" />{entry.altTitle}
         </p>
       )}
-      <div class="flex items-center gap-3.5">
-        <span aria-hidden="true" class="border-border-strong text-brand-300 rounded-editorial grid size-13 place-items-center border-2 bg-neutral-950/60">
+      <div class="flex items-center gap-3.5 max-md:mt-1.5 max-md:flex-wrap">
+        <span aria-hidden="true" class="border-border-strong text-brand-300 rounded-editorial grid size-13 place-items-center border-2 bg-neutral-950/60 max-md:hidden">
           <Icon icon={MetricIcon} class="size-6.5" />
         </span>
         <span>
-          <b class="font-label text-on-surface block text-4xl leading-none tabular-nums">{entry.metric.value}</b>
+          <b class="font-label text-on-surface block text-4xl leading-none tabular-nums max-md:text-2xl">{entry.metric.value}</b>
           <span class="font-label text-on-surface-subtle text-11 tracking-[0.2em] uppercase">{entry.metric.label}</span>
         </span>
+        {score && (
+          <span class="font-heading text-warning inline-flex items-center gap-1.5 text-xl font-bold md:hidden">
+            <Icon icon={IconStarFilled} aria-hidden="true" class="size-4" />{score.value}
+          </span>
+        )}
       </div>
-      {entry.synopsis && <p class="text-on-surface-muted font-body line-clamp-3 max-w-[62ch] text-sm leading-relaxed">{entry.synopsis}</p>}
-      <dl class="grid grid-cols-[max-content_minmax(0,1fr)] items-center gap-x-4.5 gap-y-2.5 text-sm lg:grid-cols-[max-content_minmax(0,1fr)_max-content_minmax(0,1fr)]">
+      {entry.synopsis && <p class="text-on-surface-muted font-body line-clamp-3 max-w-[62ch] text-sm leading-relaxed max-md:col-span-2 max-md:mt-2.5 max-md:line-clamp-2">{entry.synopsis}</p>}
+      <dl class="grid grid-cols-[max-content_minmax(0,1fr)] items-center gap-x-4.5 gap-y-2.5 text-sm max-md:col-span-2 max-md:mt-2.5 max-md:grid-cols-2 max-md:gap-x-3.5 max-md:gap-y-2 lg:grid-cols-[max-content_minmax(0,1fr)_max-content_minmax(0,1fr)]">
         {entry.fields.slice(0, DOSSIER_MAX_FIELDS).map(({ key, value, isScore }) => {
           const FieldIcon = getDossierFieldIcon(key)
           return (
-            <>
+            <div class="max-md:min-w-0 max-md:nth-[n+5]:hidden md:contents">
               <dt class="font-label text-on-surface-subtle inline-flex items-center gap-2 text-11 tracking-[0.16em] uppercase">
                 <Icon icon={FieldIcon} aria-hidden="true" class="text-brand-300 size-4" />{key}
               </dt>
               <dd class:list={['truncate', isScore ? 'text-warning font-bold' : 'text-on-surface']}>{value}</dd>
-            </>
+            </div>
           )
         })}
       </dl>
-      <ul class="mt-1 flex flex-wrap gap-3" aria-label="Actions">
-        <li><a href={entry.href} class="button-primary"><Icon icon={IconListDetails} aria-hidden="true" class="size-5" />View details</a></li>
-        <li><a href={getDossierTopHref(entry.kind)} class="button-secondary"><Icon icon={IconTrophy} aria-hidden="true" class="size-5" />Top {label.toLowerCase()}</a></li>
+      <ul class="mt-1 flex flex-wrap gap-3 max-md:col-span-2 max-md:mt-2.5 max-md:flex-nowrap" aria-label="Actions">
+        <li class="max-md:flex-1"><a href={entry.href} class="button-primary max-md:w-full max-md:justify-center"><Icon icon={IconListDetails} aria-hidden="true" class="size-5" />View details</a></li>
+        <li><a href={getDossierTopHref(entry.kind)} class="button-secondary max-md:button-icon" title={`Top ${label.toLowerCase()}`}><Icon icon={IconTrophy} aria-hidden="true" class="size-5" /><span class="max-md:sr-only">Top {label.toLowerCase()}</span></a></li>
       </ul>
     </div>
   </div>

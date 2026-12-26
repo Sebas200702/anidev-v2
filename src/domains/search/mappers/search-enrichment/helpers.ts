@@ -3,7 +3,8 @@
  *
  * @module domains/search/mappers/search-enrichment/helpers
  */
-import type { VoiceActorRow } from '@search/types'
+import { buildMediaUrl } from '@media/mappers/media-url'
+import type { SearchVoiceActor, VoiceActorRow } from '@search/types'
 import {
   SEARCH_CARD_CAST_ROLES,
   SEARCH_CARD_ISO_DATE_PATTERN,
@@ -28,7 +29,7 @@ export const toCastRoleLabel = (rank: number | null): CastRoleLabel | null =>
  * Orders dub credits Japanese first, then English, drops other languages,
  * keeps one entry per name and caps the list.
  */
-export const pickVoiceActors = (rows: VoiceActorRow[]): VoiceActorRow[] => {
+export const pickVoiceActors = (rows: VoiceActorRow[]): SearchVoiceActor[] => {
   const languages: readonly string[] = SEARCH_CARD_VOICE_LANGUAGES
   const seen = new Set<string>()
   return rows
@@ -38,8 +39,21 @@ export const pickVoiceActors = (rows: VoiceActorRow[]): VoiceActorRow[] => {
     )
     .filter(({ name }) => !seen.has(name) && seen.add(name))
     .slice(0, SEARCH_CARD_VOICE_ACTOR_LIMIT)
-    .map(({ name, language }) => ({ name, language }))
+    .map(({ name, language, staffId }) =>
+      staffId
+        ? { name, language, imageUrl: getStaffImage(staffId) }
+        : { name, language }
+    )
 }
+
+const getStaffImage = (staffId: number): string =>
+  buildMediaUrl({
+    entity: 'staff',
+    entity_id: staffId,
+    type: 'poster',
+    size: 'small',
+    source: 'myanimelist',
+  })
 
 /**
  * Keeps a birthday only when it is a real calendar date (`YYYY-MM-DD`);

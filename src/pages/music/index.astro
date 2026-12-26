@@ -1,0 +1,51 @@
+---
+/**
+ * Music landing (`/music`): a featured opening and ways into the themes.
+ *
+ * @module pages/music/index
+ */
+import { config } from '@config/index'
+import Base from '@layouts/base-layout.astro'
+import { getAnimeSeason } from '@layouts/components/header/season'
+import {
+  ByAnime,
+  ByYear,
+  LandingArtists,
+  MusicLandingHero,
+  SeasonThemes,
+  Versus,
+} from '@music/components/music-landing'
+import { loadMusicLanding } from '@music/services/music-landing-page'
+import { getLandingMetadata } from '@seo/utils/landing-metadata'
+import { ServiceUnavailable } from '@shared/components/service-unavailable'
+import { InfraError } from '@shared/errors/app-error'
+
+let data: Awaited<ReturnType<typeof loadMusicLanding>> | undefined
+try {
+  data = await loadMusicLanding(getAnimeSeason(new Date()))
+} catch (error) {
+  if (!(error instanceof InfraError)) throw error
+  Astro.response.status = 503
+}
+---
+
+<Base {...getLandingMetadata('/music', config.baseUrl)} imageUrl={config.baseImage}>
+  {
+    data ? (
+      <div class="page-gutter flex flex-col gap-14 py-6 pb-14 min-[1100px]:*:-ml-12 min-[1100px]:*:pl-12">
+        <MusicLandingHero {...data.hero} />
+        <Versus {...data.versus} />
+        <SeasonThemes {...data.season} />
+        <LandingArtists {...data.artists} />
+        <ByAnime sets={data.anime} />
+        <ByYear years={data.years} />
+      </div>
+    ) : (
+      <ServiceUnavailable
+        title="We could not load music right now"
+        message="Something went wrong on our side. Please retry in a moment."
+        retryHref={Astro.url.pathname}
+      />
+    )
+  }
+</Base>

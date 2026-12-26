@@ -48,7 +48,8 @@ export interface ItemNav {
 export interface ItemContextProps {
   kind: ContextItemKind
   aspect: ArtworkAspect
-  kicker: string
+  /** Short mono code of the item beside the heading: `E02`, `Ch. 2`, `OP 2`. */
+  code?: string
   title: string
   imageUrl?: string
   /** Short label over a borrowed image, e.g. "From the anime". */

@@ -129,6 +129,27 @@ describe('buildMangaListConditions', () => {
     expect(params).toContain(2002)
   })
 
+  it('reads reader groups from demographic links or genres, by name', () => {
+    const { sql, params } = db
+      .select()
+      .from(manga)
+      .where(
+        and(
+          ...buildMangaListConditions({
+            demographic: ['Josei'],
+            parentalVariant: 'full',
+          } as MangaFilters)
+        )
+      )
+      .toSQL()
+    expect(sql).toMatch(/"manga"\."mal_id" IN \(\s*SELECT/)
+    expect(sql).toContain('FROM manga_demographic')
+    expect(sql).toContain('UNION')
+    expect(sql).toContain('FROM manga_genre')
+    // Once per branch, so each keeps its own index.
+    expect(params.filter((p) => p === 'Josei')).toHaveLength(2)
+  })
+
   it('full variant does not add parental floor', () => {
     const safe = buildMangaListConditions({
       parentalVariant: 'safe',

@@ -31,10 +31,10 @@ export const FOOTER_COLUMNS = [
   {
     title: 'Browse',
     links: [
-      { label: 'Anime', href: '/search/anime' },
-      { label: 'Manga', href: '/search/manga' },
-      { label: 'Music', href: '/search/music' },
-      { label: 'Characters', href: '/search/characters' },
+      { label: 'Anime', href: '/anime' },
+      { label: 'Manga', href: '/manga' },
+      { label: 'Music', href: '/music' },
+      { label: 'Calendar', href: '/calendar' },
     ],
   },
   {

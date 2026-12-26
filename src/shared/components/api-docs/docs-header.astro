@@ -6,7 +6,7 @@
  * @module shared/components/api-docs/docs-header
  * @remarks Presentational and static.
  */
-import { TerminalArt } from './terminal-art'
+import { PixelScene } from '@components/pixel-scene'
 
 interface Props {
   baseUrl: string
@@ -33,5 +33,5 @@ const { baseUrl, endpointCount, updated } = Astro.props as Props
     <p class="plate-label">{endpointCount} endpoints · Last updated {updated}</p>
   </div>
   </div>
-  <div class="hidden justify-center sm:flex lg:justify-end"><TerminalArt /></div>
+  <div class="flex justify-center lg:justify-end"><PixelScene name="docs" class="w-68 max-w-full lg:w-102" /></div>
 </header>

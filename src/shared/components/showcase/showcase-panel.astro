@@ -1,37 +1,21 @@
 ---
 /**
- * ShowcasePanel — the props column: controls card plus resolved props.
+ * ShowcasePanel — the controls column of a playground.
  *
  * @module shared/components/showcase/showcase-panel
- * @remarks
- * Presentational composition of {@link ShowcaseControls} and
- * {@link ShowcasePropsPanel}; the route supplies everything.
  */
 import ShowcaseControls from './showcase-controls.astro'
-import ShowcasePropsPanel from './showcase-props.astro'
-import type { ShowcaseEntry, ShowcaseProps, ShowcaseSource } from './types'
+import type { ShowcaseEntry, ShowcaseProps } from './types'
 
 interface Props {
   entry: ShowcaseEntry
   props: ShowcaseProps
-  source: ShowcaseSource
   params: URLSearchParams
 }
 
-const { entry, props, source, params } = Astro.props as Props
+const { entry, props, params } = Astro.props as Props
 ---
 
-<div class="flex flex-col gap-6">
-  <section
-    class="border-border bg-surface-raised rounded-editorial flex flex-col gap-4 border p-5"
-    aria-labelledby="showcase-controls-heading"
-  >
-    <h2 id="showcase-controls-heading" class="plate-label">Controls</h2>
-    <ShowcaseControls
-      slug={entry.slug}
-      controls={entry.controls}
-      params={params}
-    />
-  </section>
-  <ShowcasePropsPanel props={props} source={source} />
-</div>
+<aside class="border-border bg-surface-raised rounded-editorial flex min-w-0 flex-col gap-6 border p-4" aria-label="Controls">
+  <ShowcaseControls slug={entry.slug} controls={entry.controls} params={params} props={props} />
+</aside>

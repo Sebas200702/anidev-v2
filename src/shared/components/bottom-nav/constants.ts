@@ -39,25 +39,25 @@ export const BOTTOM_NAV_ITEMS: readonly BottomNavItem[] = [
   {
     label: 'Anime',
     icon: 'anime',
-    href: '/search/anime',
+    href: '/anime',
     match: ['/search/anime', '/anime'],
   },
   {
     label: 'Manga',
     icon: 'manga',
-    href: '/search/manga',
+    href: '/manga',
     match: ['/search/manga', '/manga'],
   },
   {
     label: 'Music',
     icon: 'music',
-    href: '/search/music',
+    href: '/music',
     match: ['/search/music', '/music', '/artist'],
   },
   {
-    label: 'Party',
-    icon: 'party',
-    href: '/party',
-    match: ['/party'],
+    label: 'Calendar',
+    icon: 'calendar',
+    href: '/calendar',
+    match: ['/calendar'],
   },
 ]

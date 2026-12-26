@@ -9,8 +9,8 @@
  * its meta line, sticky full-height queue column), then under the bar the
  * item block (default slot, usually `ItemContext`) and the parent entity
  * (`entity` slot, usually `ParentEntityCard`). With `isUnavailable` (a song
- * with no audio) the dock becomes `UnavailableDock`: same frame, nothing
- * loaded into the player. The page stays the container:
+ * with no audio, an unaired episode) the dock becomes `UnavailableDock`: same
+ * frame, nothing loaded into the player. The page stays the container:
  * it fetches and passes data; this layout only arranges.
  *
  * @example
@@ -24,6 +24,7 @@
 import PlayerDock from '@player/components/player-dock/player-dock.astro'
 import UnavailableDock from '@player/components/player-dock/unavailable-dock.astro'
 import type { MediaItem } from '@player/types'
+import type { ComponentProps } from 'astro/types'
 import PageBreadcrumb from './page-breadcrumb.astro'
 import type { Crumb } from './types'
 
@@ -45,6 +46,8 @@ interface Props {
   upcomingItems?: MediaItem[]
   /** The item cannot play: show it without loading it into the player. */
   isUnavailable?: boolean
+  /** Rewords the unavailable frame; the `unavailable-detail` slot adds to it. */
+  unavailableMessage?: ComponentProps<typeof UnavailableDock>['message']
 }
 
 const {
@@ -55,6 +58,7 @@ const {
   upcoming,
   upcomingItems,
   isUnavailable = false,
+  unavailableMessage,
 } = Astro.props as Props
 ---
 
@@ -62,7 +66,12 @@ const {
   <PageBreadcrumb crumbs={crumbs} />
   {
     isUnavailable ? (
-      <UnavailableDock item={item}>
+      <UnavailableDock item={item} message={unavailableMessage}>
+        {Astro.slots.has('unavailable-detail') && (
+          <Fragment slot="detail">
+            <slot name="unavailable-detail" />
+          </Fragment>
+        )}
         <div class="flex flex-col gap-5 border-t border-neutral-800 pt-5">
           <slot />
           <slot name="entity" />

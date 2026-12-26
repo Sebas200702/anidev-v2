@@ -18,6 +18,7 @@ const PREFERENCE_ENTRIES: readonly AccountMenuEntry[] = [
   { label: 'Edit profile', href: '/preferences/profile', icon: 'userEdit' },
   { label: 'Change theme', href: '/preferences/theme', icon: 'palette' },
   { label: 'Preferences', href: '/preferences', icon: 'adjustments' },
+  { label: 'AniParty', href: '/party', icon: 'ticket', phoneOnly: true },
 ]
 
 /**

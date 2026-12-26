@@ -1,13 +1,14 @@
 ---
 /**
- * UnavailableDock — the player frame of a song that cannot play.
+ * UnavailableDock — the player frame of an item that cannot play.
  *
  * @module domains/player/components/player-dock/unavailable-dock
  * @remarks
  * Same frame and meta line as {@link PlayerDock}, but with no
  * `data-player-dock`: the shell never finds the item, so nothing is loaded
  * into the player or the queue. The artwork stays, dimmed under a disabled
- * "Audio not available" button. Used for songs with no theme version.
+ * "Audio not available" button. Used for songs with no theme version; `message`
+ * and the `detail` slot reword it (an episode that has not aired).
  */
 import { Icon } from '@components/icon'
 import { IconVolumeOff } from '@components/icon/icons'
@@ -18,10 +19,18 @@ import { toLqipUrl } from '@utils/media-variant'
 
 interface Props {
   item: MediaItem
+  message?: { title: string; detail?: string; icon?: typeof IconVolumeOff }
   class?: string
 }
 
-const { item, class: className } = Astro.props as Props
+const {
+  item,
+  message = {
+    title: 'Audio not available',
+    detail: 'This song has no audio in the catalog yet',
+  },
+  class: className,
+} = Astro.props as Props
 ---
 
 <section
@@ -49,17 +58,19 @@ const { item, class: className } = Astro.props as Props
         disabled
         class="font-label rounded-editorial inline-flex h-9 cursor-not-allowed items-center gap-2 border-2 border-neutral-50/60 bg-neutral-50/60 px-4 text-11 tracking-[0.16em] text-surface uppercase"
       >
-        <Icon icon={IconVolumeOff} aria-hidden="true" class="size-4" />
-        Audio not available
+        <Icon icon={message.icon ?? IconVolumeOff} aria-hidden="true" class="size-4" />
+        {message.title}
       </button>
     </div>
   </div>
   <div class="border-border rounded-editorial flex min-h-[5.25rem] flex-col justify-center gap-1 border px-4 py-3">
     <p class="font-heading text-on-surface truncate text-base font-bold">{item.title}</p>
     {item.subtitle && <p class="text-on-surface-muted truncate text-sm">{item.subtitle}</p>}
-    <p class="font-label text-on-surface-subtle text-11 tracking-[0.14em] uppercase">
-      This song has no audio in the catalog yet
-    </p>
+    <slot name="detail">
+      <p class="font-label text-on-surface-subtle text-11 tracking-[0.14em] uppercase">
+        {message.detail}
+      </p>
+    </slot>
   </div>
   <slot />
 </section>

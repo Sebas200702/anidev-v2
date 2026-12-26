@@ -9,8 +9,13 @@ import {
   QUICK_SEARCH_PREVIEW_SONG_TYPES,
 } from './constants'
 import {
+  premierePrecision,
+  unconfirmedPremiereLabel,
+} from '@utils/premiere-date'
+import {
   findMeta,
   formatDuration,
+  formatMonthYear,
   formatRange,
   formatSpan,
   getMetaParts,
@@ -32,6 +37,24 @@ export type Facts<Type extends QuickSearchType> = (
 const rangeOf = (row: QuickSearchRow) =>
   /finish|discontinu|cancel/i.test(row.status ?? '') ? formatSpan : formatRange
 
+/** The airing run, without a day or month nobody has confirmed. */
+const airedOf = (row: QuickSearchRow, preview?: PreviewOf<'anime'>) => {
+  const { airedFrom, airedTo, broadcastDay } = preview ?? {}
+  const precision = premierePrecision({
+    airedFrom: airedFrom ?? null,
+    status: row.status,
+    broadcastDay,
+  })
+  const start = unconfirmedPremiereLabel(airedFrom, precision)
+  // A run that ends the day it starts (a movie) is printed once.
+  if (start) {
+    const end = airedTo === airedFrom ? undefined : formatMonthYear(airedTo)
+    return end ? `${start} → ${end}` : start
+  }
+  if (airedFrom && airedFrom === airedTo) return formatMonthYear(airedFrom)
+  return rangeOf(row)(airedFrom, airedTo)
+}
+
 export const animeFacts: Facts<'anime'> = (row, preview) => {
   const [format, ...rest] = getMetaParts(row)
   const season = rest.find((part) => QUICK_SEARCH_PREVIEW_SEASON.test(part))
@@ -48,7 +71,7 @@ export const animeFacts: Facts<'anime'> = (row, preview) => {
     season ? ['Season', toSentenceCase(season)] : ['Format', format],
     ['Episodes', episodes && duration ? `${episodes} × ${duration}` : episodes],
     ['Studio', studio],
-    ['Aired', rangeOf(row)(preview?.airedFrom, preview?.airedTo)],
+    ['Aired', airedOf(row, preview)],
   ]
 }
 

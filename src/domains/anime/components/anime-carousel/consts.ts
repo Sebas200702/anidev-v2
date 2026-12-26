@@ -20,8 +20,8 @@ export const getTabs = () =>
 export const getSlides = () =>
   document.querySelectorAll<HTMLElement>('[data-carousel-slide]')
 
-export const getCounter = () =>
-  document.querySelector<HTMLElement>('[data-carousel-count]')
+export const getUpNext = () =>
+  document.querySelector<HTMLElement>('[data-carousel-up-next]')
 
 export const getPrevButton = () => document.getElementById(PREV_ID)
 
@@ -50,3 +50,6 @@ export const CAROUSEL_LOGO_SIZES =
 
 /** Clear logo candidates (fanart.tv logos are 800px wide). */
 export const CAROUSEL_LOGO_WIDTHS = [320, 480, 640, 960] as const
+
+/** Genre tags a slide shows at most, so they never push the hero copy. */
+export const MAX_HERO_GENRES = 4

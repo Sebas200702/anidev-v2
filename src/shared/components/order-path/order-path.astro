@@ -1,0 +1,103 @@
+---
+/**
+ * OrderPath — titles of a franchise as a numbered horizontal poster path.
+ *
+ * @module shared/components/order-path
+ * @remarks
+ * Manga reading order, the anime watch order under the player and a song's
+ * openings and endings (`shape="disc"`). Numbered nodes on one rail (accent up
+ * to the current title), covers below; the track scrolls like a shelf rail
+ * (same delegated arrows and progress line) and `script.ts` brings the current
+ * title into view. The `lead` slot sits between the header and the path,
+ * `tail` under it.
+ * Renders nothing for fewer than two entries.
+ *
+ * @example
+ * ```astro
+ * <OrderPath headingId="order-heading" title="Reading order" kanji="読む順"
+ *   orderName="publication order" nowLabel="Now viewing" entries={entries} />
+ * ```
+ */
+import { Icon } from '@components/icon'
+import { IconArrowRight, IconChevronLeft, IconChevronRight } from '@components/icon/icons'
+import { SectionHeading } from '@components/section-heading'
+import { getOrderPathNote } from './helpers'
+import OrderStep from './order-step.astro'
+import type { OrderPathProps as Props } from './types'
+
+const {
+  headingId,
+  title,
+  kanji,
+  orderName,
+  note: customNote,
+  notePlacement = 'tools',
+  nowLabel = 'Now viewing',
+  shape = 'poster',
+  size = 'md',
+  appearance,
+  viewAllHref,
+  viewAllLabel,
+  entries,
+} = Astro.props as Props
+const current = entries.find(({ isCurrent }) => isCurrent)?.position ?? 0
+const note = customNote ?? getOrderPathNote(entries, orderName)
+const isBeside = notePlacement === 'title'
+const control = ['button-secondary button-icon', !appearance && 'button-icon-sm']
+---
+
+{
+  entries.length >= 2 && (
+    <section aria-labelledby={headingId} data-shelf-rail data-order-path class="flex min-w-0 flex-col gap-4">
+      <SectionHeading
+        headingId={headingId}
+        title={title}
+        kanji={kanji}
+        size={size}
+        variant={appearance}
+        count={isBeside ? note : undefined}
+        viewAllHref={viewAllHref}
+        viewAllLabel={viewAllLabel}
+      >
+        {!isBeside && <p slot="meta" class="plate-label">{note}</p>}
+        {
+          isBeside && viewAllHref && (
+            <span slot="meta" class="ml-auto md:hidden">
+              <a href={viewAllHref} class="button-rule min-h-11">
+                {viewAllLabel ?? 'View all'}
+                <Icon icon={IconArrowRight} aria-hidden="true" class="size-4" />
+              </a>
+            </span>
+          )
+        }
+        <Fragment slot="controls">
+          <button type="button" data-rail-scroll="prev" aria-label={`Previous: ${title}`} class:list={control}>
+            <Icon icon={IconChevronLeft} aria-hidden="true" class="size-4.5" />
+          </button>
+          <button type="button" data-rail-scroll="next" aria-label={`Next: ${title}`} class:list={control}>
+            <Icon icon={IconChevronRight} aria-hidden="true" class="size-4.5" />
+          </button>
+        </Fragment>
+      </SectionHeading>
+      <slot name="lead" />
+      <ol data-rail-track class="flex overflow-x-auto overscroll-x-contain pb-2 [scrollbar-width:none]">
+        {entries.map((entry) => (
+          <OrderStep
+            entry={entry}
+            isPast={entry.position < current}
+            nowLabel={nowLabel}
+            shape={shape}
+          />
+        ))}
+      </ol>
+      <slot name="tail" />
+    </section>
+  )
+}
+
+<script>
+  import '@components/shelf-rail/client'
+  import { showCurrentStep } from './script'
+
+  document.addEventListener('astro:page-load', () => showCurrentStep())
+</script>

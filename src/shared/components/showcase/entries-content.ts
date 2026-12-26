@@ -3,61 +3,16 @@
  *
  * @module shared/components/showcase/entries-content
  */
-import {
-  ContactArt,
-  ExpectArt,
-  FaqArt,
-  HelpArt,
-  PrivacyArt,
-  TermsArt,
-} from '@components/illustrations'
 import { RelatedPages, SectionTitle } from '@components/content-blocks'
 import { IconDatabase } from '@tabler/icons-react'
 import { textControl } from './controls'
 import type { ShowcaseEntry } from './types'
-import { artEntry } from './entries-content-fixtures'
 import { contentBlockShowcaseEntries } from './entries-content-blocks'
 import { contentPageShowcaseEntries } from './entries-content-pages'
 
 export const contentShowcaseEntries: readonly ShowcaseEntry[] = [
   ...contentPageShowcaseEntries,
   ...contentBlockShowcaseEntries,
-  artEntry(
-    'faq-art',
-    'FaqArt',
-    'Hero illustration: question and answer bubbles with sparks.',
-    FaqArt
-  ),
-  artEntry(
-    'contact-art',
-    'ContactArt',
-    'Hero illustration: envelope with signal arcs.',
-    ContactArt
-  ),
-  artEntry(
-    'privacy-art',
-    'PrivacyArt',
-    'Hero illustration: shield and lock between two data cards.',
-    PrivacyArt
-  ),
-  artEntry(
-    'terms-art',
-    'TermsArt',
-    'Hero illustration: document with checkmarks and a seal.',
-    TermsArt
-  ),
-  artEntry(
-    'help-art',
-    'HelpArt',
-    'Small illustration: lifebuoy, for the help card.',
-    HelpArt
-  ),
-  artEntry(
-    'expect-art',
-    'ExpectArt',
-    'Small illustration: clock and envelope.',
-    ExpectArt
-  ),
   {
     slug: 'section-title',
     title: 'SectionTitle',

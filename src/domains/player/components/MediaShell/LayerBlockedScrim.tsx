@@ -3,6 +3,7 @@
  *
  * @module domains/player/components/MediaShell/LayerBlockedScrim
  */
+import { useEpisodeSession } from '@player/engines/episode/session'
 import { playbackControls } from '@player/services/coordinator'
 import { LoadingSpinner } from './LoadingSpinner'
 
@@ -12,18 +13,25 @@ export interface LayerBlockedScrimProps {
   status: 'loading' | 'error'
 }
 
-/** Loading spinner or error message with a retry button. */
+/**
+ * Loading spinner or error message with a retry button. An episode that has
+ * not aired says so and offers none: retrying cannot change it.
+ */
 export function LayerBlockedScrim({
   status,
 }: Readonly<LayerBlockedScrimProps>) {
+  const isNotAired = useEpisodeSession((state) => state.isNotAired)
+  const message = isNotAired
+    ? 'This episode has not aired yet'
+    : "Couldn't play"
   return (
     <div className="bg-surface/70 absolute inset-0 grid place-items-center backdrop-blur-sm">
       <div className="flex flex-col items-center gap-3">
         {status === 'loading' ? <LoadingSpinner /> : null}
         <output className="block font-label text-xs tracking-[0.16em] text-neutral-50 uppercase">
-          {status === 'loading' ? 'Loading…' : "Couldn't play"}
+          {status === 'loading' ? 'Loading…' : message}
         </output>
-        {status === 'error' ? (
+        {status === 'error' && !isNotAired ? (
           <button
             type="button"
             onClick={playbackControls.retry}

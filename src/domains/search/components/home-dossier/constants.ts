@@ -36,7 +36,7 @@ import {
 } from '@tabler/icons-react'
 
 /** Heading copy of the block. */
-export const DOSSIER_HEADING = { title: 'Trending now', kanji: '人気' } as const
+export const DOSSIER_HEADING = { title: 'Trending now', kanji: '話題' } as const
 
 /** Label and glyph of each catalog. */
 export const DOSSIER_KINDS: Readonly<
@@ -46,7 +46,7 @@ export const DOSSIER_KINDS: Readonly<
   manga: { label: 'Manga', icon: IconBook },
   character: { label: 'Character', icon: IconUserStar },
   music: { label: 'Music', icon: IconMusic },
-  artist: { label: 'Artist', icon: IconMicrophone2 },
+  artist: { label: 'Artist', icon: IconMicrophone },
   studio: { label: 'Studio', icon: IconBuilding },
   magazine: { label: 'Magazine', icon: IconNews },
   staff: { label: 'Staff', icon: IconBrush },

@@ -21,9 +21,11 @@ interface Props {
   order: AnimeTimeline['order']
   /** Tab URL without a query string. */
   baseHref: string
+  /** `lg` draws the 44px links of the Timeline tab. */
+  size?: 'md' | 'lg'
 }
 
-const { order, baseHref } = Astro.props as Props
+const { order, baseHref, size = 'md' } = Astro.props as Props
 const options = [
   { id: 'release', label: 'Release' },
   { id: 'story', label: 'Story' },
@@ -41,7 +43,8 @@ const options = [
           href={withTimelineOrder(baseHref, id)}
           aria-current={order.active === id ? 'true' : undefined}
           class:list={[
-            'focus-visible:outline-focus border px-2.5 py-1 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 motion-reduce:transition-none',
+            size === 'lg' ? 'inline-flex min-h-11 items-center px-3' : 'px-2.5 py-1',
+            'focus-visible:outline-focus border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 motion-reduce:transition-none',
             order.active === id
               ? 'border-editorial-ink bg-editorial-ink text-surface'
               : 'border-border text-on-surface-subtle hover:bg-surface-raised',

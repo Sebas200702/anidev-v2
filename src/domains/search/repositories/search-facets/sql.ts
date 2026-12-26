@@ -3,6 +3,7 @@
  *
  * @module domains/search/repositories/search-facets/sql
  */
+import { mangaDemographicLinksSql } from '@manga/repositories/shared'
 import {
   animeCompanyTitlesSql,
   magazineTitlesSql,
@@ -51,7 +52,6 @@ export const titleFacetCountsSql = (
 ): SQL => {
   const table = sql.raw(catalog)
   const genres = sql.raw(`${catalog}_genre`)
-  const demographics = sql.raw(`${catalog}_demographic`)
   const id = sql.raw(`${catalog}_id`)
   // Image search (S27): only the safe candidates of one anime result count.
   const inCandidates = (column: SQL): SQL | undefined =>
@@ -69,13 +69,21 @@ export const titleFacetCountsSql = (
     const filter = inCandidates(column)
     return filter ? sql` WHERE ${filter}` : sql``
   }
+  // Manga reader groups also live in its genres; anime keeps its links.
+  const demographicCounts =
+    catalog === 'manga'
+      ? sql`SELECT 'demo', x.name, count(*)
+            FROM (${mangaDemographicLinksSql(
+              (name) => sql`${name} IN (SELECT name FROM demographic)`
+            )}) x${where(sql`x.manga_id`)} GROUP BY x.name`
+      : sql`SELECT 'demo', d.name, count(DISTINCT x.${id})
+            FROM anime_demographic x JOIN demographic d
+            ON d.mal_id = x.demographic_id${where(sql`x.${id}`)} GROUP BY d.name`
   return sql`SELECT 'format' AS f, type AS v, count(*) AS n FROM ${table}
             WHERE type IS NOT NULL${and(sql`mal_id`)} GROUP BY type
           UNION ALL SELECT 'status', status, count(*) FROM ${table}
             WHERE status IS NOT NULL${and(sql`mal_id`)} GROUP BY status
           UNION ALL SELECT 'genre', g.name, count(DISTINCT x.${id})
             FROM ${genres} x JOIN genre g ON g.mal_id = x.genre_id${where(sql`x.${id}`)} GROUP BY g.name
-          UNION ALL SELECT 'demo', d.name, count(DISTINCT x.${id})
-            FROM ${demographics} x JOIN demographic d
-            ON d.mal_id = x.demographic_id${where(sql`x.${id}`)} GROUP BY d.name`
+          UNION ALL ${demographicCounts}`
 }

@@ -1,7 +1,8 @@
 ---
 /**
  * AuthScreen — full-screen sign-in or registration: form on the left, artwork
- * to the edges on the right (above the form on phones).
+ * to the edges on the right (above the form on phones). Each mode has its own
+ * pixel scene over the logo; short laptop screens leave it out.
  *
  * @module domains/auth/components/auth-screen
  */
@@ -14,6 +15,7 @@ import {
 import type { AuthArtworkSlide } from '@auth/mappers/auth-artwork'
 import { buildAuthHref } from '@auth/utils/auth-href'
 import { Isotipo } from '@components/logos'
+import { PixelScene } from '@components/pixel-scene'
 
 interface Props {
   mode: AuthMode
@@ -40,6 +42,9 @@ const isCompact = mode === 'register'
   <div
     class="relative z-1 mx-auto -mt-24 w-full max-w-118 px-5 pb-10 md:-mt-30 lg:mx-0 lg:mt-0 lg:flex lg:min-h-dvh lg:w-[max(40vw,440px)] lg:max-w-none lg:flex-col lg:justify-center lg:px-6 lg:py-10 lg:[@media(max-height:800px)]:py-4 lg:*:mx-auto lg:*:w-full lg:*:max-w-98"
   >
+    <div class:list={['flex justify-center lg:[@media(max-height:800px)]:hidden', isCompact ? 'mb-1.5' : 'mb-2.5']}>
+      <PixelScene name={isCompact ? 'passport' : 'booth'} class={isCompact ? 'w-36' : 'w-48'} />
+    </div>
     <h1 class="flex justify-center">
       <a
         href="/"

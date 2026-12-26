@@ -72,6 +72,15 @@ describe('loadPageItem episode', () => {
     })
   })
 
+  it('is undefined for an episode that has not aired', async () => {
+    const release = { airsAt: '2999-01-01T00:00:00Z', isEstimated: false }
+    m.episode.mockResolvedValue({ value: { release } })
+    m.details.mockResolvedValue({ value: { title: 'Frieren' } })
+    const page = { kind: 'episode', malId: 9, number: 3 } as never
+    expect(await loadPageItem(page)).toBeUndefined()
+    expect(m.mapEpisode).not.toHaveBeenCalled()
+  })
+
   it('is undefined for a missing record but rethrows infra failures', async () => {
     const page = { kind: 'episode', malId: 9, number: 3 } as never
     m.episode.mockRejectedValue(new Error('not found'))

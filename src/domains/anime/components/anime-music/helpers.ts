@@ -15,6 +15,26 @@ const THEME_BADGE: Record<AnimeMusic['type'], string> = {
   unknown: 'UNK',
 }
 
+const THEME_NAME: Record<AnimeMusic['type'], string> = {
+  opening: 'Opening',
+  ending: 'Ending',
+  unknown: 'Theme',
+}
+
+/** MAL ranges may carry their own `eps` word; the row writes it once. */
+const EPISODES_PREFIX = /^eps?\b\.?\s*/i
+
+/** "Opening 1" and, when known, "Eps 1-14". */
+const getThemeLines = (
+  type: AnimeMusic['type'],
+  order: number,
+  episodes: string | null
+): string[] => {
+  const range = episodes?.trim().replace(EPISODES_PREFIX, '')
+  const name = `${THEME_NAME[type]} ${order}`
+  return range ? [name, `Eps ${range}`] : [name]
+}
+
 /** The song's player page: from the track id, else the theme's page URL. */
 const toHref = (
   musicId: number | undefined,
@@ -42,7 +62,7 @@ const toRow = ({
   const titleArtist = hasTitleArtist
     ? title.slice(separatorIndex + ARTIST_SEPARATOR.length)
     : undefined
-  const range = episodes?.trim()
+  const lines = getThemeLines(type, order, episodes)
   const artistNames = artists.map(({ name }) => name).join(', ')
   const id = `anime-music-${type}-${order}`
   const musicId = audioUrl ? parseMusicId(audioUrl) : undefined
@@ -53,7 +73,8 @@ const toRow = ({
     type: 'music',
     title: songTitle,
     subtitle: artistNames || titleArtist,
-    meta: range ? `No. ${order} · Eps ${range}` : `No. ${order}`,
+    meta: lines.join(' · '),
+    metaLines: lines,
     badge: THEME_BADGE[type],
     imageUrl: coverUrl,
     thumb: 'square',

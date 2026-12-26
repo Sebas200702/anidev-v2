@@ -5,3 +5,4 @@
  */
 export * from './service'
 export * from './helpers'
+export { toCards } from './to-cards'

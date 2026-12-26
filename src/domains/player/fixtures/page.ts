@@ -10,7 +10,7 @@
 export const itemContextFixture = {
   kind: 'episode',
   aspect: 'video',
-  kicker: 'This episode · E07',
+  code: 'E07',
   title: 'Like a Fairy Tale',
   imageUrl: '',
   progress: 0.53,

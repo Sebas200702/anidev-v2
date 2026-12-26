@@ -1,0 +1,50 @@
+---
+/**
+ * YearSleeve — one year of the record crate: a slice of its best-known
+ * opening's cover, and the sleeve's notes once pulled out.
+ *
+ * @module domains/music/components/music-landing/year-sleeve
+ */
+import { MediaPlaceholder } from '@components/media-placeholder'
+import Picture from '@components/picture/picture.astro'
+import { mediaWidthsUpTo } from '@utils/media-variant'
+import { describeSleeve } from './helpers'
+import type { ByYearProps } from './types'
+import '@styles/year-crate.css'
+
+type Props = ByYearProps['years'][number]
+
+const sleeve = Astro.props as Props
+const { year, href, lead } = sleeve
+const { label, count, title, artists, anime } = describeSleeve(sleeve)
+/** Song covers are 600-640px squares. */
+const widths = mediaWidthsUpTo(640)
+---
+
+<li class="year-sleeve min-w-0 md:px-0.75">
+  <a href={href} aria-label={label} class="year-sleeve-link bg-surface-raised border-border-strong focus-visible:outline-focus rounded-editorial relative flex h-22 overflow-hidden border focus-visible:outline-2 focus-visible:outline-offset-2">
+    <span aria-hidden="true" class="relative block w-22 shrink-0 md:absolute md:inset-0 md:w-auto">
+      {
+        lead?.coverUrl ? (
+          <Picture imageUrl={lead.coverUrl} alt="" imageStyles="absolute inset-0" width={640} height={640} sizes="(min-width: 768px) 28rem, 5.5rem" widths={widths} />
+        ) : (
+          <MediaPlaceholder kind="music-cover" />
+        )
+      }
+    </span>
+    <span aria-hidden="true" class="year-sleeve-fade from-scrim/95 via-scrim/75 absolute inset-0 hidden bg-linear-to-t via-65% to-transparent md:block" />
+    <span aria-hidden="true" class="year-sleeve-shade bg-scrim/60 absolute inset-0 hidden md:block" />
+    <span aria-hidden="true" class="year-sleeve-spine font-heading text-veil absolute inset-0 hidden items-center justify-center text-3xl font-bold md:flex">
+      <b class="rotate-180 [writing-mode:vertical-rl]">{year}</b>
+    </span>
+    <span aria-hidden="true" class="year-sleeve-notes md:text-veil flex min-w-0 flex-1 items-center gap-3 px-3 md:absolute md:bottom-0 md:left-0 md:w-60 xl:w-96 md:flex-col md:items-start md:gap-1 md:p-4">
+      <b class="font-heading text-3xl leading-none md:text-7xl">{year}</b>
+      <span class="flex min-w-0 flex-col md:w-full md:gap-1">
+        {title && <b class="font-heading truncate text-sm leading-snug md:line-clamp-2 md:text-lg md:whitespace-normal">{title}</b>}
+        {artists && <span class="truncate text-xs md:text-sm">{artists}</span>}
+        {anime && <span class="font-label text-on-surface-muted md:text-veil/85 truncate text-11 uppercase">{anime}</span>}
+        <span class="font-label text-brand-300 md:text-veil text-11 font-bold tracking-[0.1em] uppercase">{count}</span>
+      </span>
+    </span>
+  </a>
+</li>

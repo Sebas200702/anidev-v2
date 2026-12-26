@@ -59,7 +59,12 @@ const scheme = mode === 'light' ? 'light' : 'dark'
       <div class="grid grid-cols-3 gap-2.5" data-theme-list>
         {
           [...THEME_PRESETS, ...customThemes].map((item) => (
-            <ThemeOption theme={item} scheme={scheme} isChecked={item.id === theme.id} />
+            <ThemeOption
+              theme={item}
+              scheme={scheme}
+              isChecked={item.id === theme.id}
+              isSolid
+            />
           ))
         }
       </div>
@@ -74,7 +79,7 @@ const scheme = mode === 'light' ? 'light' : 'dark'
       </button>
     </fieldset>
     <AccentPicker accent={theme.accent} />
-    <template data-theme-template><ThemeOption /></template>
+    <template data-theme-template><ThemeOption isSolid /></template>
   </div>
   <ThemeEditor />
   <ThemePreview slot="panel" {...preview} />

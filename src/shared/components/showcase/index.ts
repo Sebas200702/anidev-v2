@@ -15,6 +15,8 @@ export { sharedShowcaseEntries } from './entries'
 export {
   groupControls,
   groupEntries,
+  neighbours,
+  ownerOf,
   parseWidth,
   showcaseHref,
 } from './group-entries'
@@ -32,8 +34,10 @@ export { default as ShowcaseControls } from './showcase-controls.astro'
 export { default as ShowcasePanel } from './showcase-panel.astro'
 export { default as ShowcaseHeader } from './showcase-header.astro'
 export { default as ShowcaseIndex } from './showcase-index.astro'
-export { default as ShowcaseNav } from './showcase-nav.astro'
-export { default as ShowcasePresets } from './showcase-presets.astro'
+export { catalogGroups } from './catalog'
+export { default as ShowcaseBrowse } from './showcase-browse.astro'
+export { default as ShowcaseChips } from './showcase-chips.astro'
+export { default as ShowcaseHero } from './showcase-hero.astro'
 export { default as ShowcasePropsPanel } from './showcase-props.astro'
 export { default as ShowcaseStage } from './showcase-stage.astro'
 export type {

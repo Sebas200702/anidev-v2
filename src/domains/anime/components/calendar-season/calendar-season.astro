@@ -1,0 +1,50 @@
+---
+/**
+ * CalendarSeason — the premieres of one season.
+ *
+ * @module domains/anime/components/calendar-season
+ * @remarks Filters are links, so they work without scripts; `client` writes
+ * the viewer's hours and loads the next page on scroll.
+ */
+import { CalendarZone } from '@anime/components/calendar-zone'
+import { selectSeason } from '@anime/utils/calendar-season'
+import { SectionHeading } from '@components/section-heading'
+import { buildFilterMenus } from './filter-menus'
+import { SEASON_TILES } from './helpers'
+import Premiere from './premiere.astro'
+import SeasonCards from './season-cards.astro'
+import SeasonFilters from './season-filters.astro'
+import SeasonMore from './season-more.astro'
+import Skeletons from './skeletons.astro'
+import type { CalendarSeasonProps as Props } from './types'
+import YearTiles from './year-tiles.astro'
+
+const { state, counts, items } = Astro.props as Props
+const { lead, shown, count, total, hasMore } = selectSeason(items, state.filters)
+const tile = SEASON_TILES.find(({ id }) => id === state.season) ?? SEASON_TILES[0]
+---
+
+<div data-calendar-season class="flex flex-col gap-5">
+  <YearTiles state={state} counts={counts} />
+  <CalendarZone />
+  <section aria-labelledby="season-titles" class="mt-4 flex min-w-0 flex-col">
+    <SectionHeading headingId="season-titles" title={`${tile.label} ${state.year}`} kanji={tile.kanji}>
+      <span slot="meta" class="plate-label">{total.toLocaleString('en-US')} anime</span>
+    </SectionHeading>
+    <SeasonFilters menus={buildFilterMenus(state, items)} />
+    <div class="flex flex-col gap-6 pt-6">
+      {lead ? <Premiere anime={lead} /> : <p class="text-on-surface-muted text-sm">No title of this season matches these filters.</p>}
+      <ul data-season-list class="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+        <SeasonCards items={shown} />
+      </ul>
+      {lead && <SeasonMore state={state} count={count} total={total} hasMore={hasMore} />}
+    </div>
+    <Skeletons />
+  </section>
+</div>
+
+<script>
+  import { initCalendarSeason } from './client'
+
+  initCalendarSeason()
+</script>
