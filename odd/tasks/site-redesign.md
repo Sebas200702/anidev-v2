@@ -21,7 +21,7 @@ owner decision is written in the PR and skipped.
 
 ## Tasks
 
-- [ ] T1 (S2) emblem and scene components, colour mapping, square icons, `/about` credit
+- [x] T1 (S2) emblem and scene components, colour mapping, square icons, `/about` credit (PR #334)
 - [ ] T2 (S3, S4) section header and slider
 - [ ] T3 (S5) score corner, record arc, spines, radius, portrait people
 - [ ] T4 (S5) new song row in every view
@@ -47,3 +47,11 @@ owner decision is written in the PR and skipped.
   preguntes solo sigue el mokup hasta terminar. [...] Implement the COMPLETE
   redesign: T1 to T17, in the document's order. I will be asleep, so do not wait
   for me and do not stop between tasks."
+- L2, later messages from the user, verbatim: "listo ya sabes cualquier desicion
+  la ekipeas o sigues los mukops ellos tiene la razon, hasta mañana".
+- L3, environment: `pinned-fetch-families.test.ts` (IPv6) fails on untouched
+  `master` in the cloud sandbox, which has no IPv6. Fonts from
+  `fonts.google.com` are blocked there, so local screenshots inject the same
+  families from `@fontsource-variable`.
+- L4, T1: the page-local emblems (team, link, image, route, pages, invite,
+  film) were taken from the boards, since the pack sprite does not hold them.

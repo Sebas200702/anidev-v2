@@ -9,13 +9,15 @@
    - motion.css     animation tokens + keyframes, loading bar, reduced motion
    - base.css       scrollbars, scroll helpers, icon stroke, app shell grid
    - utilities.css  shared @apply classes: motifs, buttons, type scale
-   - media.css      logo outline and the hatch placeholder plate */
+   - media.css      logo outline and the hatch placeholder plate
+   - pixel-art.css  the colour mapping of the pixel illustrations */
 @import "./tokens.css";
 @import "./type-scale.css";
 @import "./motion.css";
 @import "./base.css";
 @import "./utilities.css";
 @import "./media.css";
+@import "./pixel-art.css";
 @import "./lyrics.css";
 @import "./skeleton.css";
 @import "./settings.css";

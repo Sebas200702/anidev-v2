@@ -1,0 +1,40 @@
+/**
+ * Names of the pixel emblems in `sprite.svg`.
+ *
+ * @module shared/components/pixel-emblem/constants
+ */
+export const PIXEL_EMBLEMS = [
+  'sword',
+  'cassette',
+  'bookmark',
+  'tv',
+  'bars',
+  'screen',
+  'star',
+  'book',
+  'heart',
+  'person',
+  'mic',
+  'building',
+  'magazine',
+  'magnifier',
+  'gear',
+  'ticket',
+  'chat',
+  'key',
+  'lock',
+  'envelope',
+  'question',
+  'shield',
+  'document',
+  'lyrics',
+  'clock',
+  'list',
+  'team',
+  'link',
+  'image',
+  'route',
+  'pages',
+  'invite',
+  'film',
+] as const

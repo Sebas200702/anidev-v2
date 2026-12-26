@@ -1,0 +1,22 @@
+---
+/**
+ * PixelScene — one of the site's pixel illustrations, inlined so its colours
+ * follow the page tokens.
+ *
+ * @module shared/components/pixel-scene
+ * @remarks Decorative (the SVG carries `aria-hidden`). It fills the width of
+ * its box; give it one with `class`. Inline a scene only on the page that
+ * shows it, they weigh 3 to 40 KB.
+ *
+ * @example
+ * ```astro
+ * <PixelScene name="faq" class="w-64" />
+ * ```
+ */
+import { PIXEL_SCENES } from './constants'
+import type { PixelSceneProps as Props } from './types'
+
+const { name, class: className } = Astro.props as Props
+---
+
+<span class:list={['pixel-scene block', className]} set:html={PIXEL_SCENES[name]} />
