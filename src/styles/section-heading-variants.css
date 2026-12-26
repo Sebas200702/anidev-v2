@@ -66,6 +66,13 @@
   line-height: 1.3;
 }
 
+/* The lobby and showcase boards end the spine with the header: only the
+   diamond under the Japanese word shows. */
+.section-lobby ~ .section-spine,
+.section-showcase ~ .section-spine {
+  visibility: hidden;
+}
+
 @media (max-width: 1099.98px) {
   .section-flush .section-title {
     row-gap: 16px;

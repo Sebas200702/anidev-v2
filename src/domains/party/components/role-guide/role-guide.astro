@@ -48,7 +48,7 @@ const roles: { name: string; text: string; can: Action[]; asks?: Action[] }[] = 
                     role="img"
                     aria-label={isAsked ? `${label} (asks first)` : label}
                     title={label}
-                    class:list={['border-neutral-600 rounded-editorial grid size-8 place-items-center border', isAsked && 'border-dashed']}
+                    class:list={['border-border-strong rounded-editorial grid size-8 place-items-center border', isAsked ? 'text-on-surface-muted border-dashed' : 'text-brand-300']}
                   >
                     <Icon icon={icon} class="size-4" aria-hidden="true" />
                   </span>
