@@ -126,7 +126,7 @@ const positions = (stats?.positions ?? []).slice(0, PEOPLE_OVERVIEW_LIMITS.posit
       ]
         .filter(({ data }) => data.list.length > 0)
         .map(({ id, title, kanji, data }, index) => (
-          <EntitySection id={`credits-${id}`} title={title} kanji={kanji}>
+          <EntitySection id={`credits-${id}`} title={title} kanji={kanji} emblemPhone={id === 'anime' ? 'screen' : undefined}>
             <p slot="meta" class="plate-label">{data.total} works</p>
             {index === 0 && <ViewSwitch slot="meta" name="credits-view" checked="list" />}
             <CreditList credits={data.list} />

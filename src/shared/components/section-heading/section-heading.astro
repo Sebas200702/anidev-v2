@@ -29,7 +29,7 @@ import { SectionViewAll } from '@components/section-view-all'
 import type { SectionHeadingProps as Props } from './types'
 import { getSectionEmblem } from './util'
 
-const { headingId, title, kanji, emblem, note, count, tally, size = 'md', variant, viewAllHref, viewAllLabel, viewAllVariant } =
+const { headingId, title, kanji, emblem, emblemPhone, note, count, tally, size = 'md', variant, viewAllHref, viewAllLabel, viewAllVariant } =
   Astro.props as Props
 // Rendered first: a forwarded slot exists even when it prints nothing.
 const meta = Astro.slots.has('meta') ? (await Astro.slots.render('meta')).trim() : ''
@@ -46,7 +46,8 @@ const isViewAllFirst = viewAllVariant === 'text'
       id={headingId}
       class="section-title font-heading text-on-surface text-lg font-bold tracking-[0.12em] uppercase md:text-xl"
     >
-      <PixelEmblem name={emblem ?? getSectionEmblem(kanji)} class="section-emblem size-4" />
+      <PixelEmblem name={emblem ?? getSectionEmblem(kanji)} class:list={['section-emblem size-4', emblemPhone && 'max-md:hidden']} />
+      {emblemPhone && <PixelEmblem name={emblemPhone} class="section-emblem size-4 md:hidden" />}
       <span class="section-text min-w-0">
         {title}
         {tally && <small class="font-label text-on-surface-muted ml-1 text-xs font-bold tracking-[0.08em]">{tally}</small>}
