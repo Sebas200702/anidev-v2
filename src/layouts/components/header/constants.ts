@@ -30,13 +30,36 @@ export const HEADER_MIN_SCROLL_RANGE = 160
  */
 export const HEADER_MAX_SHRINK = 96
 
-/** Catalog links in the main bar, in display order. */
+/**
+ * Catalog links in the main bar, in display order. `match` lists the path
+ * prefixes under which a link reads as current.
+ */
 export const HEADER_NAV = [
-  { label: 'Anime', href: '/search/anime', icon: 'anime' },
-  { label: 'Manga', href: '/search/manga', icon: 'manga' },
-  { label: 'Music', href: '/search/music', icon: 'music' },
-  { label: 'Characters', href: '/search/characters', icon: 'characters' },
-  { label: 'AniParty', href: '/party', icon: 'party' },
+  {
+    label: 'Anime',
+    href: '/anime',
+    icon: 'anime',
+    match: ['/anime', '/search/anime'],
+  },
+  {
+    label: 'Manga',
+    href: '/manga',
+    icon: 'manga',
+    match: ['/manga', '/search/manga'],
+  },
+  {
+    label: 'Music',
+    href: '/music',
+    icon: 'music',
+    match: ['/music', '/search/music', '/artist'],
+  },
+  {
+    label: 'Calendar',
+    href: '/calendar',
+    icon: 'calendar',
+    match: ['/calendar'],
+  },
+  { label: 'AniParty', href: '/party', icon: 'party', match: ['/party'] },
 ] as const
 
 /** Keyboard focus ring shared by the header's links and account button. */

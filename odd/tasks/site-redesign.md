@@ -36,7 +36,7 @@ owner decision is written in the PR and skipped.
 - [x] T13 (S12) AniParty room and landing
 - [x] T14 (S13) anime, manga and music landings
 - [x] T15 (S14) calendar
-- [ ] T16 (S13) navigation links
+- [x] T16 (S13) navigation links (merge only after T14 and T15)
 - [ ] T17 (S15) showcase and design system
 
 ## Log
@@ -142,3 +142,9 @@ owner decision is written in the PR and skipped.
   in the browser; the chosen zone is kept in localStorage; the season weekday
   filter carries the viewer's offset as `tz`; `/calendar` and its season partial
   use the short HTML cache profile; the header menu link is T16.
+- L19, T16: menu, footer and tab bar point to `/anime`, `/manga`, `/music` and
+  `/calendar`; search pages of each catalog still mark their section current.
+  AniParty is a profile-menu entry shown below `md` only (the desktop header
+  already links it). The utility strip matches the boards, so it was not
+  touched. Breadcrumbs and "Browse" buttons still go to the catalog search (not
+  in the spec's file list).

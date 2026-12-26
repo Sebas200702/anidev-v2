@@ -99,6 +99,7 @@ export const buildMenu = (
   list.className = 'py-1'
   for (const entry of view.entries) {
     const li = doc.createElement('li')
+    if (entry.phoneOnly) li.className = 'md:hidden'
     li.append(buildEntryAnchor(doc, entry))
     list.append(li)
   }
