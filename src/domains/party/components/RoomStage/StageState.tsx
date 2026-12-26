@@ -10,6 +10,7 @@ import {
   useCan,
   usePartySession,
 } from '@party/session'
+import { usePlaybackStatus } from '@player/stores/use-player-store'
 import {
   IconDoor,
   IconPlaylistAdd,
@@ -19,6 +20,7 @@ import {
   IconVolume,
 } from '@tabler/icons-react'
 import { StageMessage } from './StageMessage'
+import { visibleKind } from './veil'
 
 const ICON = 'size-10'
 
@@ -93,7 +95,8 @@ export function StageRetry({ onRetry }: Readonly<{ onRetry: () => void }>) {
 }
 
 export function StageState() {
-  const kind = usePartySession(readKind)
+  const localStatus = usePlaybackStatus()
+  const kind = visibleKind(usePartySession(readKind), localStatus)
   const ending = usePartySession((state) => state.ending)
   if (ending)
     return (
