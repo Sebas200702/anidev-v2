@@ -1,17 +1,17 @@
 ---
 /**
- * SearchSongCard — a music hit as a list row whose waveform is its player.
+ * SearchSongCard — a music hit as a plain list row.
  *
  * @module domains/search/components/search-song-card
  * @remarks
- * The list view of the music catalog (the grid view is `SearchSongTile`).
- * Clicking the row plays the song and opens the player (`SongPlay`, a button
- * stretched over the row); the small button on the cover's corner is the 30 s
- * preview. The waveform lane fills with the playback's progress and the clock
- * counts it. Store links form one joined icon bar; on phones they fold into a
- * "⋮" bottom sheet. Hover, focus and playback lift the row onto the hard
- * offset shadow. The title links to the song page. The
- * add-to-queue icon before the store links queues the song at once.
+ * Every song list uses it (music search list view, anime openings and
+ * endings, artist songs); the grid view is `SearchSongTile`. Clicking the row
+ * plays the song and opens the player (`SongPlay`, a link stretched over the
+ * row); the button on the cover is the 30 s preview and the title links to
+ * the song page. The row's own width picks the layout (`song-row.css`):
+ * phones stack the anime under the artist and draw progress as a line; from
+ * 600px the anime is a column; from 900px a waveform column counts the time.
+ * Store links sit in the ⋮ menu.
  */
 import { PreviewButton } from '@player/components/PreviewButton'
 import { QueueAddButton } from '@components/queue-add-button'
@@ -25,12 +25,12 @@ import {
   SongNoAudio,
   SongNowPlaying,
   SongPlay,
-  SongStores,
+  SongStoresMenu,
   THEME_CARD_ATTRIBUTE,
 } from '@search/components/song-parts'
 import { WAVEFORM_BARS } from './constants'
-import SongStoresSheet from './song-stores-sheet.astro'
 import SongWaveform from './song-waveform.astro'
+import '@styles/song-row.css'
 
 interface Props {
   row: SearchResultRow
@@ -39,49 +39,49 @@ interface Props {
 const { row } = Astro.props as Props
 const stores = getSongStores(row.streams)
 const musicId = row.audioUrl ? parseMusicId(row.audioUrl) : undefined
+const hasPreview = Boolean(row.audioUrl) && musicId !== undefined
 const Title = row.href ? 'a' : 'span'
 const queueRequest = getRowQueueRequest(row)
+const lines = row.metaLines ?? (row.meta ? [row.meta] : [])
 ---
 
-<article
-  {...{ [THEME_CARD_ATTRIBUTE]: '' }}
-  data-preview-card={row.audioUrl ? '' : undefined}
-  class="group/song relative border-border bg-surface-raised/40 rounded-editorial hover:border-border-strong hover:bg-surface-raised hover:shadow-hard focus-within:border-border-strong focus-within:shadow-hard has-[[data-theme-play][aria-pressed=true]]:border-editorial-accent has-[[data-theme-play][aria-pressed=true]]:bg-editorial-accent/10 has-[[data-theme-play][aria-pressed=true]]:shadow-hard grid min-w-0 grid-cols-[3.5rem_minmax(0,1fr)_auto] items-center gap-3.5 border p-3 transition hover:-translate-x-0.5 hover:-translate-y-0.5 focus-within:-translate-x-0.5 focus-within:-translate-y-0.5 has-[[data-theme-play][aria-pressed=true]]:-translate-x-0.5 has-[[data-theme-play][aria-pressed=true]]:-translate-y-0.5 motion-reduce:transform-none sm:grid-cols-[4.75rem_minmax(0,1fr)_auto] sm:gap-4"
->
-  <span class="relative size-14 sm:size-19">
-    <span class="border-border-strong rounded-editorial block size-full overflow-hidden border">
-      <SongArt imageUrl={row.imageUrl} size={76} />
+<div class="sr-box">
+  <article {...{ [THEME_CARD_ATTRIBUTE]: '' }} data-preview-card={row.audioUrl ? '' : undefined} class="sr group/song">
+    <span class="sr-cover">
+      <span class="sr-disc" aria-hidden="true"></span>
+      <span class:list={['sr-art', hasPreview && 'sr-veil']}>
+        <SongArt imageUrl={row.imageUrl} size={64} />
+      </span>
+      {hasPreview && <PreviewButton musicId={musicId!} audioUrl={row.audioUrl!} />}
     </span>
-    {row.audioUrl && musicId !== undefined && <PreviewButton musicId={musicId} audioUrl={row.audioUrl} class="absolute -right-1.5 -bottom-1.5 z-1 size-8 sm:-right-2 sm:-bottom-2 sm:size-9" />}
-  </span>
-  <div class="flex min-w-0 flex-col gap-1">
-    <p class="flex min-w-0 items-center gap-2">
-      {row.badge && <SongBadge badge={row.badge} />}
-      {row.isPlayable === false && <SongNoAudio />}
-      <Title href={row.href} class="font-heading text-on-surface relative z-1 hover:text-focus focus-visible:outline-focus truncate text-sm font-bold focus-visible:outline-2 sm:text-15">
-        {row.title}
-      </Title>
-      <SongNowPlaying class="ml-auto max-sm:hidden!" />
-    </p>
-    <p class="flex min-w-0 items-baseline gap-2 whitespace-nowrap">
-      {row.subtitle && <span class="text-on-surface-muted truncate text-sm font-semibold">{row.subtitle}</span>}
-      {row.meta && <span class="font-label text-on-surface-subtle truncate text-11 tracking-[0.14em] uppercase max-sm:group-has-[[data-theme-play][aria-pressed=true]]/song:hidden">{row.meta}</span>}
-    </p>
-    {
-      row.audioUrl && (
-        <span class="flex h-5 items-center gap-2.5 max-sm:hidden max-sm:group-has-[[data-theme-play][aria-pressed=true]]/song:flex">
-          <SongWaveform seed={row.key} bars={WAVEFORM_BARS} />
-          <span data-theme-time="Preview" class="font-label text-on-surface-subtle group-has-[[data-theme-play][aria-pressed=true]]/song:text-editorial-ink shrink-0 text-11 tabular-nums">
-            Preview
-          </span>
-        </span>
-      )
-    }
-  </div>
-  <span class="relative z-1 flex items-center">
-    {queueRequest && <QueueAddButton request={queueRequest} />}
-    <SongStores stores={stores} title={row.title} class="max-sm:hidden!" />
-    <SongStoresSheet id={`song-stores-${row.key}`} title={row.title} artist={row.subtitle} stores={stores} />
-  </span>
-  {row.audioUrl && <SongPlay audioUrl={row.audioUrl} title={row.title} artist={row.subtitle} coverUrl={row.imageUrl} />}
-</article>
+    <span class="sr-main">
+      <span class="sr-line">
+        {row.badge && <SongBadge badge={row.badge} />}
+        {row.isPlayable === false && <SongNoAudio class="sr-chip" />}
+        <Title href={row.href} class="sr-title">{row.title}</Title>
+        <SongNowPlaying class="sr-now" />
+      </span>
+      {row.subtitle && <span class="sr-artist">{row.subtitle}</span>}
+      {lines.length > 0 && <span class="sr-under">{lines.join(' · ')}</span>}
+    </span>
+    <span class="sr-anime">
+      {lines.map((line) => <span>{line}</span>)}
+    </span>
+    <span class="sr-wave">
+      {
+        row.audioUrl && (
+          <>
+            <SongWaveform seed={row.key} bars={WAVEFORM_BARS} />
+            <span data-theme-time="0:00" class="sr-clock">0:00</span>
+          </>
+        )
+      }
+    </span>
+    <span class="sr-queue">{queueRequest && <QueueAddButton request={queueRequest} />}</span>
+    <span class="sr-menu">
+      {stores.length > 0 && <SongStoresMenu stores={stores} title={row.title} />}
+    </span>
+    {row.audioUrl && <span class="sr-progress" aria-hidden="true"></span>}
+    {row.audioUrl && <SongPlay audioUrl={row.audioUrl} title={row.title} artist={row.subtitle} coverUrl={row.imageUrl} />}
+  </article>
+</div>

@@ -68,7 +68,8 @@ describe('buildMusicRows', () => {
       badge: 'OP',
       title: '"Tank!"',
       subtitle: 'The Seatbelts',
-      meta: 'No. 1 · Eps 1-25',
+      meta: 'Opening 1 · Eps 1-25',
+      metaLines: ['Opening 1', 'Eps 1-25'],
       audioUrl: '/media/music/1/audio',
       imageUrl: '/media/music/1/cover?w=160',
       href: '/music/1/tank',
@@ -103,8 +104,21 @@ describe('buildMusicRows', () => {
     expect(row).toMatchObject({
       title: 'again',
       subtitle: 'SID, Yui',
-      meta: 'No. 1',
+      meta: 'Opening 1',
+      metaLines: ['Opening 1'],
     })
+  })
+
+  it.each([
+    ['eps 1-14', 'Eps 1-14'],
+    ['Ep. 63', 'Eps 63'],
+    [' 27-38 ', 'Eps 27-38'],
+  ])('writes the range %j once as %j', (episodes, range) => {
+    const [row] = buildMusicRows({
+      openings: [],
+      endings: [theme({ type: 'ending', order: 6, episodes })],
+    })
+    expect(row?.metaLines).toEqual(['Ending 6', range])
   })
 
   it('carries the store links', () => {

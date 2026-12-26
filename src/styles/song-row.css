@@ -1,0 +1,311 @@
+/* Song row (board Song-row): no box, stores behind the ⋮ menu. Every song
+   list uses it through SearchSongCard, which imports this sheet. The layout
+   follows the row's own width: phones, from 600px an anime column, from
+   900px a waveform column. */
+
+.sr-box {
+  container-type: inline-size;
+}
+
+.sr-box:has(details[open]) {
+  position: relative;
+  z-index: 5;
+}
+
+.sr {
+  position: relative;
+  display: grid;
+  grid-template-columns: 66px minmax(0, 1fr) 44px 44px;
+  grid-template-areas: "cover main queue menu";
+  column-gap: 8px;
+  align-items: center;
+  padding: 12px 4px;
+  border-radius: var(--radius-editorial);
+}
+
+.sr:hover {
+  background: color-mix(in srgb, var(--color-surface-raised) 60%, transparent);
+}
+
+.sr:hover .sr-title {
+  color: var(--color-focus);
+}
+
+.sr:has([data-theme-play][aria-pressed="true"]) {
+  background: color-mix(in srgb, var(--color-brand-600) 10%, transparent);
+}
+
+.sr-cover {
+  grid-area: cover;
+  position: relative;
+  isolation: isolate;
+  width: 56px;
+  height: 56px;
+}
+
+/* The record behind the cover, sliding out to the right. */
+.sr-disc {
+  position: absolute;
+  z-index: -1;
+  top: 3px;
+  right: -10px;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background:
+    radial-gradient(
+      closest-side,
+      transparent calc(100% - 7px),
+      color-mix(in srgb, var(--color-neutral-50) 18%, transparent)
+        calc(100% - 6px),
+      transparent calc(100% - 5px),
+      transparent calc(100% - 3px),
+      color-mix(in srgb, var(--color-neutral-50) 14%, transparent)
+        calc(100% - 2px),
+      transparent calc(100% - 1px)
+    ),
+    var(--color-neutral-950);
+  box-shadow: inset 0 0 0 1px var(--color-neutral-600);
+}
+
+.sr-art {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: var(--radius-editorial);
+  background: var(--color-surface-raised);
+}
+
+.sr-veil::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--color-neutral-950) 35%, transparent);
+}
+
+.sr-cover [data-preview-btn] {
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  left: 50%;
+  width: 32px;
+  height: 32px;
+  transform: translate(-50%, -50%);
+}
+
+.sr-main {
+  grid-area: main;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  padding-left: 4px;
+}
+
+.sr-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.sr-title {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 700 14px / 1.35 var(--font-heading);
+  color: var(--color-on-surface);
+}
+
+.sr-title:focus-visible {
+  outline: 2px solid var(--color-focus);
+}
+
+.sr:has([data-theme-play][aria-pressed="true"]) .sr-title {
+  color: var(--color-brand-300);
+}
+
+.sr-artist {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 600 13px / 1.35 var(--font-body);
+  color: var(--color-on-surface-muted);
+}
+
+.sr-under,
+.sr-anime span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 400 11px / 1.4 var(--font-label);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-on-surface-subtle);
+}
+
+.sr-anime span:first-child {
+  color: var(--color-on-surface-muted);
+}
+
+.sr-anime {
+  grid-area: anime;
+  display: none;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.sr-wave {
+  grid-area: wave;
+  display: none;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.sr-clock {
+  flex: none;
+  width: 34px;
+  visibility: hidden;
+  font: 400 11px var(--font-label);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-brand-300);
+}
+
+.sr:has([data-theme-play][aria-pressed="true"]) .sr-clock {
+  visibility: visible;
+}
+
+.sr-queue,
+.sr-menu {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+}
+
+.sr-queue {
+  grid-area: queue;
+}
+
+.sr-menu {
+  grid-area: menu;
+}
+
+.sr-menu:has(details[open]) {
+  z-index: 5;
+}
+
+.sr-queue button,
+.sr-menu summary {
+  width: 44px;
+  height: 44px;
+}
+
+.sr-progress {
+  position: absolute;
+  right: 4px;
+  bottom: 0;
+  left: 4px;
+  display: none;
+  height: 2px;
+  background: var(--color-border-strong);
+}
+
+.sr-progress::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--theme-progress, 0%);
+  background: var(--color-brand-300);
+}
+
+.sr:has([data-theme-play][aria-pressed="true"]) .sr-progress {
+  display: block;
+}
+
+/* Phones: titles wrap to two lines instead of being cut; beside "No audio"
+   the title takes its own line. */
+@container (max-width: 599.98px) {
+  .sr-title {
+    display: -webkit-box;
+    overflow-wrap: anywhere;
+    white-space: normal;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  .sr-line:has(.sr-chip) {
+    flex-wrap: wrap;
+    row-gap: 4px;
+  }
+
+  .sr-line:has(.sr-chip) .sr-title {
+    flex-basis: 100%;
+  }
+
+  .sr-now {
+    display: none;
+  }
+}
+
+@container (min-width: 600px) {
+  .sr {
+    grid-template-columns: 74px minmax(0, 1fr) minmax(0, 0.9fr) 44px 44px;
+    grid-template-areas: "cover main anime queue menu";
+    column-gap: 14px;
+    padding: 10px 8px;
+  }
+
+  .sr-cover {
+    width: 64px;
+    height: 64px;
+  }
+
+  .sr-disc {
+    width: 58px;
+    height: 58px;
+  }
+
+  .sr-title {
+    font-size: 15px;
+  }
+
+  .sr-anime {
+    display: flex;
+  }
+
+  .sr-under {
+    display: none;
+  }
+
+  .sr-now {
+    margin-left: auto;
+  }
+}
+
+@container (min-width: 900px) {
+  .sr {
+    grid-template-columns:
+      74px minmax(0, 1.1fr) minmax(0, 0.8fr) minmax(0, 1fr)
+      44px 44px;
+    grid-template-areas: "cover main anime wave queue menu";
+    column-gap: 20px;
+  }
+
+  .sr-wave {
+    display: flex;
+  }
+
+  .sr:has([data-theme-play][aria-pressed="true"]) .sr-progress {
+    display: none;
+  }
+}

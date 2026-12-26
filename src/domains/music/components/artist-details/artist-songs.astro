@@ -35,7 +35,7 @@ const hasMore = total > rows.length
   viewAllHref={tabHref && hasMore ? tabHref : undefined}
   viewAllLabel={`View all ${total.toLocaleString('en-US')}`}
 >
-  <ul class="flex flex-col gap-3">
+  <ul class="divide-y divide-neutral-800">
     {
       rows.map((row) => (
         <li class="min-w-0">
