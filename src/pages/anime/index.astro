@@ -1,0 +1,63 @@
+---
+/**
+ * Anime landing (`/anime`): the season, today's slots and ways into the
+ * catalog.
+ *
+ * @module pages/anime/index
+ * @remarks Edge cached for a short window (see `@middleware/html-cache`): it
+ * carries today and tomorrow in Japan and the browser shows the current one.
+ */
+import {
+  AiringToday,
+  AnimeDecades,
+  AnimeGenres,
+  AnimeLandingHero,
+  AnimeStudios,
+  SeasonShelf,
+  TopAnime,
+} from '@anime/components/anime-landing'
+import { loadAnimeLanding } from '@anime/services/anime-landing-page'
+import { config } from '@config/index'
+import Base from '@layouts/base-layout.astro'
+import { getAnimeSeason } from '@layouts/components/header/season'
+import { getLandingMetadata } from '@seo/utils/landing-metadata'
+import { ServiceUnavailable } from '@shared/components/service-unavailable'
+import { InfraError } from '@shared/errors/app-error'
+
+const now = new Date()
+let data: Awaited<ReturnType<typeof loadAnimeLanding>> | undefined
+try {
+  data = await loadAnimeLanding({
+    now,
+    season: getAnimeSeason(now),
+    seasonParam: Astro.url.searchParams.get('season'),
+  })
+} catch (error) {
+  if (!(error instanceof InfraError)) throw error
+  Astro.response.status = 503
+}
+---
+
+<Base {...getLandingMetadata('/anime', config.baseUrl)} imageUrl={config.baseImage}>
+  {
+    data ? (
+      <div class="flex flex-col gap-14 pb-14">
+        <AnimeLandingHero {...data.hero} />
+        <div class="page-gutter flex flex-col gap-14 min-[1100px]:*:-ml-12 min-[1100px]:*:pl-12">
+          <AiringToday days={data.days} />
+          <SeasonShelf {...data.shelf} />
+          <TopAnime {...data.top} />
+          <AnimeGenres {...data.browse} />
+          <AnimeStudios {...data.studios} />
+          <AnimeDecades decades={data.decades} />
+        </div>
+      </div>
+    ) : (
+      <ServiceUnavailable
+        title="We could not load anime right now"
+        message="Something went wrong on our side. Please retry in a moment."
+        retryHref={Astro.url.pathname}
+      />
+    )
+  }
+</Base>

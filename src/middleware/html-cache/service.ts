@@ -16,6 +16,8 @@
 import { applyPublicCache, type PublicCacheProfile } from '@http/public-cache'
 import { hasAuthCookie as hasAuthSessionCookie } from '@middleware/session-cookies'
 import {
+  ANIME_LANDING_CACHE_PROFILE,
+  ANIME_LANDING_PATH,
   CATALOG_HTML_CACHE_PROFILE,
   CATALOG_HTML_ROOTS,
   HTML_CACHE_TAG,
@@ -77,12 +79,11 @@ export const resolveHtmlCacheProfile = (
   pathname: string
 ): PublicCacheProfile | undefined => {
   if (pathname === HOME_PATH) return HOME_HTML_CACHE_PROFILE
+  if (pathname === ANIME_LANDING_PATH) return ANIME_LANDING_CACHE_PROFILE
   if ((STATIC_PAGE_PATHS as readonly string[]).includes(pathname)) {
     return CATALOG_HTML_CACHE_PROFILE
   }
-  if (isCatalogPath(pathname)) {
-    return CATALOG_HTML_CACHE_PROFILE
-  }
+  if (isCatalogPath(pathname)) return CATALOG_HTML_CACHE_PROFILE
   if (MANGA_DETAIL_PATH.test(pathname)) {
     return CATALOG_HTML_CACHE_PROFILE
   }

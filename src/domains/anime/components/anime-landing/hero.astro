@@ -1,0 +1,86 @@
+---
+/**
+ * AnimeLandingHero — the season on air: its best-known title and leaders.
+ *
+ * @module domains/anime/components/anime-landing/hero
+ */
+import { Icon } from '@components/icon'
+import { IconPlayerPlayFilled, IconSearch, IconStarFilled } from '@components/icon/icons'
+import Picture from '@components/picture/picture.astro'
+import { buildCatalogHref } from '@utils/entity-route'
+import { toLqipUrl } from '@utils/media-variant'
+import type { AnimeLandingHeroProps as Props } from './types'
+
+const { season, year, week, totalWeeks, seasonCount, totalCount, feature, leaders, searchHref } =
+  Astro.props as Props
+const href = feature ? buildCatalogHref('anime', feature.malId, feature.title) : undefined
+const facts = feature
+  ? [
+      feature.type,
+      feature.episodes ? `${feature.episodes} episodes` : null,
+      feature.studio,
+      feature.day === null ? null : `${['Sundays', 'Mondays', 'Tuesdays', 'Wednesdays', 'Thursdays', 'Fridays', 'Saturdays'][feature.day]}`,
+    ].filter(Boolean)
+  : []
+---
+
+<header class="grid min-w-0 gap-5 lg:grid-cols-[minmax(0,1fr)_22.5rem] lg:gap-0 xl:grid-cols-[minmax(0,1fr)_26rem]">
+  <div class="relative min-w-0">
+    <div class="on-media relative h-56 overflow-hidden lg:h-135">
+      {
+        feature && (
+          <Picture imageUrl={feature.bannerUrl} smallImageUrl={toLqipUrl(feature.bannerUrl)} alt="" imageStyles="size-full object-cover" sizes="(min-width: 1024px) 75vw, 100vw" widths={[640, 960, 1280, 1920]} />
+        )
+      }
+      <span aria-hidden="true" class="from-surface absolute inset-0 bg-linear-to-t to-transparent to-65%"></span>
+      <span aria-hidden="true" class="from-surface/80 absolute inset-0 bg-linear-to-r to-transparent to-60% max-lg:hidden"></span>
+    </div>
+    <div class="page-gutter relative z-1 -mt-14 flex min-w-0 flex-col gap-2.5 lg:absolute lg:bottom-6 lg:left-0 lg:mt-0 lg:max-w-2xl">
+      <p class="kicker">Week {week} of {totalWeeks} · {seasonCount.toLocaleString('en-US')} anime</p>
+      <h1 class="font-heading text-on-surface text-44 leading-none font-bold uppercase md:text-64">{season} {year}</h1>
+      {feature && <p class="font-heading text-on-surface text-2xl font-bold">{feature.title}</p>}
+      {facts.length > 0 && <p class="plate-label">{facts.join(' · ')}</p>}
+      {
+        href && (
+          <div class="flex flex-col gap-3 pt-1 sm:flex-row">
+            <a href={`${href}/episodes`} class="button-primary gap-2">
+              <Icon icon={IconPlayerPlayFilled} aria-hidden="true" class="size-4" />
+              Watch
+            </a>
+            <a href={href} class="button-secondary">Details</a>
+          </div>
+        )
+      }
+    </div>
+  </div>
+  <aside aria-labelledby="season-leaders" class="page-gutter flex min-w-0 flex-col lg:pt-8 lg:pl-6">
+    <h2 id="season-leaders" class="plate-label mb-2">Season leaders</h2>
+    <ol>
+      {
+        leaders.map((anime, index) => (
+          <li class="border-border border-b last:border-b-0">
+            <a href={buildCatalogHref('anime', anime.malId, anime.title)} class="hover:text-focus flex items-center gap-3 py-2 transition-colors">
+              <b class="font-heading text-brand-300 w-6 shrink-0 text-center text-2xl">{index + 1}</b>
+              <span class="rounded-editorial h-14 w-10 shrink-0 overflow-hidden">
+                <Picture imageUrl={anime.smallImageUrl} smallImageUrl={toLqipUrl(anime.smallImageUrl)} alt="" imageStyles="size-full object-cover" width={40} height={56} />
+              </span>
+              <span class="font-heading min-w-0 text-sm leading-snug font-bold">
+                {anime.title}
+                {anime.score != null && (
+                  <small class="font-label text-on-surface-muted mt-1 flex items-center gap-1 text-11">
+                    <Icon icon={IconStarFilled} aria-hidden="true" class="size-3" />
+                    {anime.score.toFixed(2)}
+                  </small>
+                )}
+              </span>
+            </a>
+          </li>
+        ))
+      }
+    </ol>
+    <a href={searchHref} class="button-rule mt-2 min-h-11 gap-2 self-start">
+      <Icon icon={IconSearch} aria-hidden="true" class="size-4" />
+      Search {totalCount.toLocaleString('en-US')} anime
+    </a>
+  </aside>
+</header>

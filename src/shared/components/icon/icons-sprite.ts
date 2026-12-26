@@ -25,6 +25,7 @@ export {
   IconChevronRight,
   IconChevronUp,
   IconDeviceTv,
+  IconDisc,
   IconDotsVertical,
   IconExternalLink,
   IconEye,

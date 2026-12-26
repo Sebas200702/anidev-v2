@@ -120,6 +120,27 @@ const ROWS: Row[] = (
       3600,
     ],
     [
+      'animeLandingCache',
+      '@anime/cache/anime-landing/cache',
+      ['all'],
+      'anime:landing:v1:all',
+      3600,
+    ],
+    [
+      'animeSeasonFeatureCache',
+      '@anime/cache/anime-landing/cache',
+      ['fall-2026'],
+      'anime:landing:feature:v1:fall-2026',
+      3600,
+    ],
+    [
+      'animeStudioNameCache',
+      '@anime/cache/anime-landing/cache',
+      [5],
+      'anime:landing:studio:v1:5',
+      86400,
+    ],
+    [
       'animeSourceMangaCache',
       '@anime/cache/anime-source-manga/cache',
       [5],
@@ -411,7 +432,7 @@ beforeEach(() => {
 
 describe('defineCache definitions', () => {
   it('covers every definition', () => {
-    expect(ROWS).toHaveLength(49)
+    expect(ROWS).toHaveLength(52)
   })
 
   it.each(ROWS)('$name keeps key, stale key and TTLs', async (row) => {

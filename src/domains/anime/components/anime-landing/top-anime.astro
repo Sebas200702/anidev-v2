@@ -1,0 +1,67 @@
+---
+/**
+ * TopAnime — the best-rated titles: the first at length, the rest ranked.
+ *
+ * @module domains/anime/components/anime-landing/top-anime
+ */
+import { AnimeCard } from '@anime/components/anime-card'
+import { Icon } from '@components/icon'
+import { IconPlayerPlayFilled } from '@components/icon/icons'
+import { SectionHeading } from '@components/section-heading'
+import { SectionViewAll } from '@components/section-view-all'
+import { buildCatalogHref } from '@utils/entity-route'
+import type { TopAnimeProps as Props } from './types'
+
+const { items, lead, viewAllHref } = Astro.props as Props
+const [first, ...rest] = items
+const href = first ? buildCatalogHref('anime', first.malId, first.title) : undefined
+const facts = first
+  ? [first.type, `${first.season ? `${first.season[0].toUpperCase()}${first.season.slice(1)} ` : ''}${first.year || ''}`.trim(), first.episodes ? `${first.episodes} episodes` : null, lead?.studio].filter(Boolean)
+  : []
+---
+
+{
+  first && (
+    <section aria-labelledby="top-anime" class="flex min-w-0 flex-col gap-5">
+      <SectionHeading headingId="top-anime" title="Top rated of all time" kanji="名作" viewAllHref={viewAllHref} />
+      <div class="grid gap-8 lg:grid-cols-2 lg:gap-6">
+        <div class="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-start gap-3 sm:grid-cols-[auto_15rem_minmax(0,1fr)] sm:gap-4">
+          <b class="font-heading text-brand-300 text-64 leading-none tabular-nums">1</b>
+          <ul class="max-sm:max-w-55 sm:mt-8">
+            <li class="flex min-w-0">
+              <AnimeCard anime={first} />
+            </li>
+          </ul>
+          <div class="col-span-full flex min-w-0 flex-col items-start gap-2.5 sm:col-span-1 sm:pt-8">
+            <p class="font-heading text-on-surface text-2xl font-bold">{first.title}</p>
+            <p class="plate-label">{facts.join(' · ')}</p>
+            {lead && lead.genres.length > 0 && (
+              <ul class="flex flex-wrap gap-2">
+                {lead.genres.slice(0, 3).map((genre) => (
+                  <li class="font-label text-on-surface-muted border-border-strong rounded-editorial border px-2 py-1 text-10 font-bold tracking-[0.14em] uppercase">{genre}</li>
+                ))}
+              </ul>
+            )}
+            {lead?.synopsis && <p class="text-on-surface-muted line-clamp-6 max-w-[46ch] text-15">{lead.synopsis}</p>}
+            <div class="flex flex-wrap gap-3 pt-1">
+              <a href={`${href}/episodes`} class="button-primary gap-2">
+                <Icon icon={IconPlayerPlayFilled} aria-hidden="true" class="size-4" />
+                Watch
+              </a>
+              <a href={href} class="button-secondary">Details</a>
+            </div>
+          </div>
+        </div>
+        <ol start="2" class="grid min-w-0 grid-cols-2 content-start gap-x-3 gap-y-5 lg:grid-cols-3 lg:gap-4">
+          {rest.slice(0, 4).map((anime, index) => (
+            <li class:list={['flex min-w-0 flex-col gap-1.5', index > 2 && 'lg:hidden']}>
+              <b class="font-heading text-brand-300 text-28 leading-none tabular-nums">{index + 2}</b>
+              <AnimeCard anime={anime} />
+            </li>
+          ))}
+        </ol>
+      </div>
+      <SectionViewAll title="Top rated of all time" href={viewAllHref} placement="below" />
+    </section>
+  )
+}

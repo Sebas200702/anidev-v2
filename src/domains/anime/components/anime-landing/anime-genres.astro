@@ -1,0 +1,54 @@
+---
+/**
+ * AnimeGenres — genre tiles and the formats, each a filtered search.
+ *
+ * @module domains/anime/components/anime-landing/anime-genres
+ */
+import { Icon } from '@components/icon'
+import Picture from '@components/picture/picture.astro'
+import { SectionHeading } from '@components/section-heading'
+import { SectionViewAll } from '@components/section-view-all'
+import { toLqipUrl } from '@utils/media-variant'
+import { FORMAT_ICONS } from './constants'
+import type { AnimeGenresProps as Props } from './types'
+
+const { genres, formats, allHref } = Astro.props as Props
+---
+
+<section aria-labelledby="anime-genres" class="flex min-w-0 flex-col gap-4">
+  <SectionHeading headingId="anime-genres" title="By genre" kanji="ジャンル" viewAllHref={allHref} viewAllLabel="All genres" />
+  <ul class="grid grid-cols-2 gap-2 md:grid-cols-4 lg:auto-rows-[8.5rem] lg:grid-cols-6">
+    {
+      genres.map((genre, index) => (
+        <li class:list={['min-w-0 md:col-span-2', index < 2 && 'lg:col-span-3']}>
+          <a href={genre.href} class="group on-media rounded-editorial focus-visible:outline-focus relative block h-23 overflow-hidden focus-visible:outline-2 focus-visible:outline-offset-2 lg:h-full">
+            {genre.artUrl && (
+              <span class="absolute inset-0 transition-transform duration-300 group-hover:scale-105 motion-reduce:transform-none">
+                <Picture imageUrl={genre.artUrl} smallImageUrl={toLqipUrl(genre.artUrl)} alt="" imageStyles="size-full object-cover" sizes="(min-width: 1024px) 40vw, 50vw" widths={[320, 640, 960]} />
+              </span>
+            )}
+            <span class="from-shade/95 to-shade/10 absolute inset-0 flex flex-col justify-end bg-linear-to-t px-2.5 py-2">
+              <b class="font-heading text-veil text-base tracking-[0.08em] uppercase">{genre.name}</b>
+              <small class="font-label text-veil/80 text-11">{genre.count.toLocaleString('en-US')}</small>
+            </span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+  <h3 class="plate-label mt-2">By format</h3>
+  <ul class="grid grid-cols-3 gap-2 lg:grid-cols-6">
+    {
+      formats.map((format) => (
+        <li>
+          <a href={format.href} class="border-border-strong rounded-editorial hover:border-focus flex flex-col items-start gap-1 border p-3 transition-colors">
+            <Icon icon={FORMAT_ICONS[format.name]} aria-hidden="true" class="text-brand-300 size-5" />
+            <b class="font-heading text-sm uppercase">{format.name}</b>
+            <small class="font-label text-on-surface-muted text-11">{format.count.toLocaleString('en-US')}</small>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+  <SectionViewAll title="Genres" href={allHref} label="All genres" placement="below" />
+</section>

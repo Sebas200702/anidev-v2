@@ -82,3 +82,11 @@ export type {
 } from './anime-timeline.d-types'
 export type * from './anime-timeline-repository-types'
 export type * from './anime-watch-order-repository-types'
+export type {
+  AiringSlot,
+  AnimeLanding,
+  LandingFormat,
+  LandingGenre,
+  LandingStudio,
+  SeasonFeature,
+} from './anime-landing.d-types'
