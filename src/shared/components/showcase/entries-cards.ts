@@ -41,6 +41,12 @@ export const cardShowcaseEntries: readonly ShowcaseEntry[] = [
     controls: [
       { name: 'name', label: 'Name', kind: 'text' },
       { name: 'badge', label: 'Badge', kind: 'text' },
+      {
+        name: 'nameSize',
+        label: 'Name size',
+        kind: 'select',
+        options: ['md', 'sm'],
+      },
       { name: 'imageUrl', label: 'Image URL', kind: 'text' },
       { name: 'footerLabel', label: 'Footer label', kind: 'text' },
       { name: 'footerText', label: 'Footer text', kind: 'text' },

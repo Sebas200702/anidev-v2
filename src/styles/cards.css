@@ -97,3 +97,11 @@
 .group:is(:hover, :focus-visible) .manga-spine {
   box-shadow: var(--spine), var(--shadow-hard);
 }
+
+/* Phones: the home shelves wrap the card's meta line instead of cutting it. */
+@media (max-width: 767.98px) {
+  [data-home-section] [data-card-part="meta"] {
+    white-space: normal;
+    text-wrap: balance;
+  }
+}

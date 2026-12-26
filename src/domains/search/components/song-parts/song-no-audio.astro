@@ -6,8 +6,6 @@
  *
  * @module domains/search/components/song-parts/song-no-audio
  */
-import { Icon } from '@components/icon'
-import { IconVolumeOff } from '@components/icon/icons'
 interface Props {
   class?: string
 }
@@ -16,6 +14,5 @@ const { class: className } = Astro.props as Props
 ---
 
 <span class:list={['font-label border-border-strong bg-surface text-on-surface-muted rounded-editorial inline-flex shrink-0 items-center gap-1 border px-1.5 py-0.5 text-10 leading-none font-bold tracking-[0.16em] whitespace-nowrap uppercase', className]}>
-  <Icon icon={IconVolumeOff} aria-hidden="true" class="size-3" />
   No audio
 </span>
