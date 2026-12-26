@@ -9,8 +9,10 @@
  * tab bar, the active tab and the aside (Information, top genres), which
  * stays on every tab. Overview: publication status bar and the most popular
  * series. The Series tab is the full list, paged server-side. A magazine
- * whose id is shared with an anime studio shows no founding date or logo:
- * they belong to the studio (see the magazine service).
+ * whose id is shared with an anime studio shows no founding date and never
+ * the stored logo: they belong to the studio (see the magazine service). The
+ * hero draws the magazine's own logo, looked up by name, when there is one;
+ * a dark one is lifted by the wrapper's classes.
  *
  * Slot: `actions` (hero action row).
  *
@@ -28,6 +30,10 @@ import {
 import { TagGroup } from '@components/tag-group'
 import { ProducerWorks } from '@producer/components/producer-works'
 import { StatusStack } from '@producer/components/status-stack'
+import {
+  getMagazineLogo,
+  MAGAZINE_LOGO_HERO_CLASS,
+} from '@producer/utils/magazine-logo'
 import {
   buildMagazineHeroImage,
   buildMagazineInfoRows,
@@ -51,71 +57,74 @@ const seriesPath = buildEntityHref(target, 'series')
 const popularRows = mapMangaListRows(page.popular)
 const infoRows = buildMagazineInfoRows(page)
 const genreTags = buildGenreTags(page.topGenres, 'manga')
+const treatment = getMagazineLogo(page.name)?.treatment
 ---
 
-<EntityPage
-  title={page.name}
-  kicker="Magazine · Manga serialization"
-  subtitle={buildMagazineSubtitle(page)}
-  stat={buildMagazineStat(page)}
-  tabs={tabs}
-  activeTab={tab}
-  label="Magazine"
-  {...buildMagazineHeroImage(page)}
->
-  <slot name="actions" slot="actions" />
-  <Fragment slot="aside">
+<div class:list={['contents', treatment && MAGAZINE_LOGO_HERO_CLASS[treatment]]}>
+  <EntityPage
+    title={page.name}
+    kicker="Magazine · Manga serialization"
+    subtitle={buildMagazineSubtitle(page)}
+    stat={buildMagazineStat(page)}
+    tabs={tabs}
+    activeTab={tab}
+    label="Magazine"
+    {...buildMagazineHeroImage(page)}
+  >
+    <slot name="actions" slot="actions" />
+    <Fragment slot="aside">
+      {
+        infoRows.some(({ value }) => value !== '') && (
+          <EntitySection id="information" title="Information" kanji="情報">
+            <EntityInfo rows={infoRows} />
+          </EntitySection>
+        )
+      }
+      <TagGroup id="genres" title="Genres" kanji="ジャンル" tags={genreTags} />
+    </Fragment>
     {
-      infoRows.some(({ value }) => value !== '') && (
-        <EntitySection id="information" title="Information" kanji="情報">
-          <EntityInfo rows={infoRows} />
+      tab === 'overview' && (
+        <EntitySection id="status" title="Publication status" kanji="連載状況">
+          <p slot="meta" class="plate-label">
+            {page.series.toLocaleString('en-US')} series
+          </p>
+          <StatusStack segments={page.segments} />
         </EntitySection>
       )
     }
-    <TagGroup id="genres" title="Genres" kanji="ジャンル" tags={genreTags} />
-  </Fragment>
-  {
-    tab === 'overview' && (
-      <EntitySection id="status" title="Publication status" kanji="連載状況">
-        <p slot="meta" class="plate-label">
-          {page.series.toLocaleString('en-US')} series
-        </p>
-        <StatusStack segments={page.segments} />
-      </EntitySection>
-    )
-  }
-  {
-    tab === 'overview' && popularRows.length > 0 && (
-      <EntitySection
-        id="popular"
-        title="Most popular series"
-        kanji="人気作品"
-        viewAllHref={page.series > popularRows.length ? seriesPath : undefined}
-        viewAllLabel={`View all ${page.series.toLocaleString('en-US')}`}
-      >
-        <div class="@container">
-          <ul class={ENTITY_CARD_GRID}>
-            {popularRows.map((row) => (
-              <li class="min-w-0 [&>article]:max-w-none">
-                <SearchBookCard row={row} />
-              </li>
-            ))}
-          </ul>
-        </div>
-      </EntitySection>
-    )
-  }
-  {
-    tab === 'series' && seriesPage && (
-      <ProducerWorks
-        title="Series"
-        kind="manga"
-        manga={seriesPage.list}
-        page={seriesPage.page}
-        pageCount={seriesPage.pageCount}
-        total={seriesPage.total}
-        path={seriesPath}
-      />
-    )
-  }
-</EntityPage>
+    {
+      tab === 'overview' && popularRows.length > 0 && (
+        <EntitySection
+          id="popular"
+          title="Most popular series"
+          kanji="人気作品"
+          viewAllHref={page.series > popularRows.length ? seriesPath : undefined}
+          viewAllLabel={`View all ${page.series.toLocaleString('en-US')}`}
+        >
+          <div class="@container">
+            <ul class={ENTITY_CARD_GRID}>
+              {popularRows.map((row) => (
+                <li class="min-w-0 [&>article]:max-w-none">
+                  <SearchBookCard row={row} />
+                </li>
+              ))}
+            </ul>
+          </div>
+        </EntitySection>
+      )
+    }
+    {
+      tab === 'series' && seriesPage && (
+        <ProducerWorks
+          title="Series"
+          kind="manga"
+          manga={seriesPage.list}
+          page={seriesPage.page}
+          pageCount={seriesPage.pageCount}
+          total={seriesPage.total}
+          path={seriesPath}
+        />
+      )
+    }
+  </EntityPage>
+</div>

@@ -3,13 +3,23 @@
  * Magazines — where the most read series are serialized.
  *
  * @module domains/manga/components/manga-landing/magazines
+ * @remarks Each cell heads with a fixed-height logo box, left empty when the
+ * magazine has no logo, so names and counts line up across the row.
  */
 import { SectionHeading } from '@components/section-heading'
 import { SectionViewAll } from '@components/section-view-all'
+import {
+  getMagazineLogo,
+  MAGAZINE_LOGO_CARD_CLASS,
+} from '@producer/utils/magazine-logo'
 import { buildNamedEntityHref } from '@utils/entity-route'
 import type { MangaMagazinesProps as Props } from './types'
 
 const { items, allHref } = Astro.props as Props
+const cells = items.map((magazine) => ({
+  ...magazine,
+  logo: getMagazineLogo(magazine.name),
+}))
 ---
 
 {
@@ -17,9 +27,12 @@ const { items, allHref } = Astro.props as Props
     <section aria-labelledby="manga-magazines" class="flex min-w-0 flex-col gap-4">
       <SectionHeading headingId="manga-magazines" title="Magazines" kanji="雑誌" viewAllHref={allHref} viewAllVariant="text" viewAllLabel="All magazines" />
       <ul class="grid grid-cols-2 gap-x-4 lg:grid-cols-5">
-        {items.map((magazine) => (
+        {cells.map(({ logo, ...magazine }) => (
           <li class="border-border min-w-0 border-b">
             <a href={buildNamedEntityHref('magazine', magazine.malId, magazine.name)} class="hover:text-focus block py-3">
+              <span aria-hidden="true" class="mb-1.5 flex h-12 items-center">
+                {logo && <img src={logo.src} width={logo.width} height={logo.height} alt="" loading="lazy" decoding="async" class:list={['h-full w-auto max-w-full object-contain object-left', logo.treatment && MAGAZINE_LOGO_CARD_CLASS[logo.treatment]]} />}
+              </span>
               <b class="font-heading block text-base leading-snug">{magazine.name}</b>
               <small class="font-label text-on-surface-muted text-11 tracking-[0.1em] uppercase">
                 {magazine.count.toLocaleString('en-US')} {magazine.count === 1 ? 'title' : 'titles'}

@@ -111,6 +111,22 @@ describe('producer pagination', () => {
 describe('buildMagazineHeroImage', () => {
   const page = { ...magazine(), name: 'Young Animal', backdropUrl: '/b' }
 
+  it('draws its own logo even when the id is shared with a studio', () => {
+    expect(
+      buildMagazineHeroImage({
+        ...page,
+        name: 'Afternoon',
+        isAmbiguous: true,
+        logoUrl: null,
+      })
+    ).toEqual({
+      imageUrl: '/magazines/afternoon.png',
+      imageAlt: 'Afternoon logo',
+      imageShape: 'logo',
+      backdropUrl: '/b',
+    })
+  })
+
   it('draws the logo when the magazine has one', () => {
     expect(buildMagazineHeroImage({ ...page, logoUrl: '/logo' })).toEqual({
       imageUrl: '/logo',
@@ -124,6 +140,7 @@ describe('buildMagazineHeroImage', () => {
     expect(
       buildMagazineHeroImage({
         ...page,
+        isAmbiguous: true,
         logoUrl: null,
         nativeName: 'ヤングアニマル',
       })
