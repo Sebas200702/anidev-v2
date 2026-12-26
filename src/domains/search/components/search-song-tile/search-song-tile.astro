@@ -6,7 +6,8 @@
  * @remarks
  * The grid view of the music catalog and the card of the home music shelves
  * (the list view is `SearchSongCard`). From 768px the square cover carries
- * the title and artist over a dark gradient; on phones they sit under it.
+ * the title and artist over a dark gradient; on phones they sit under it,
+ * unless `isCovered` (the boards of about, search and the music landing).
  * With a record arc behind the tile, the OP/ED chip and, on shelves, an outlined
  * rank. The foot holds the 30 s preview button, the anime, an equalizer that
  * bounces on hover, the add-to-queue icon (queues the song at once) and the
@@ -39,13 +40,27 @@ interface Props {
   /** Rendered cover width (`<img sizes>`); makes the cover responsive. */
   sizes?: string
   /**
-   * Phones keep the wide layout (music landing): the copy over the cover with
-   * the anime under it, and the equalizer in the foot.
+   * Phones keep the wide layout: the copy over the cover and the equalizer in
+   * the foot.
    */
   isCovered?: boolean
+  /** With `isCovered`, phones also print the anime under the artist. */
+  hasPhoneAnime?: boolean
+  /** The rank as bare outlined figures (about) instead of the boxed plate. */
+  isRankOutlined?: boolean
 }
 
-const { row, rank, sizes, isCovered = false } = Astro.props as Props
+const {
+  row,
+  rank,
+  sizes,
+  isCovered = false,
+  hasPhoneAnime = false,
+  isRankOutlined = false,
+} = Astro.props as Props
+const rankClass = isRankOutlined
+  ? 'top-1.5 right-2.5 text-3xl text-transparent [-webkit-text-stroke:1px_color-mix(in_oklab,var(--color-neutral-50)_70%,transparent)]'
+  : 'text-on-surface bg-surface ring-surface shadow-[inset_0_0_0_1px_var(--color-neutral-400),inset_0_-4px_0_var(--color-brand-600)] top-1.5 right-2.25 px-2 pt-1.5 pb-1.75 text-lg ring-1'
 const wideOnly = !isCovered && 'max-md:hidden'
 const stores = getSongStores(row.streams)
 const musicId = row.audioUrl ? parseMusicId(row.audioUrl) : undefined
@@ -70,7 +85,7 @@ const queueRequest = getRowQueueRequest(row)
       <span data-theme-time="0:00">0:00</span>
     </SongNowPlaying>
     {row.isPlayable === false && <SongNoAudio class="absolute top-2 right-2" />}
-    {rank && <span aria-hidden="true" class="font-label text-on-surface bg-surface ring-surface shadow-[inset_0_0_0_1px_var(--color-neutral-400),inset_0_-4px_0_var(--color-brand-600)] absolute top-1.5 right-2.25 px-2 pt-1.5 pb-1.75 text-lg leading-none font-bold ring-1">{String(rank).padStart(2, '0')}</span>}
+    {rank && <span aria-hidden="true" class:list={['font-label absolute leading-none font-bold', rankClass]}>{String(rank).padStart(2, '0')}</span>}
     <span aria-hidden="true" class:list={['bg-surface/80 absolute inset-x-0 bottom-0 hidden h-1', 'group-has-[[data-theme-play][aria-pressed=true]]/song:block']}>
       <span class="bg-brand-400 block h-full w-[var(--theme-progress,0%)]"></span>
     </span>
@@ -85,7 +100,7 @@ const queueRequest = getRowQueueRequest(row)
           <span class="truncate">{row.subtitle}</span>
         </span>
       )}
-      {isCovered && row.meta && <span class="font-label text-neutral-300 line-clamp-2 text-10 font-bold tracking-[0.1em] uppercase md:hidden">{row.meta}</span>}
+      {isCovered && hasPhoneAnime && row.meta && <span class="font-label text-neutral-300 line-clamp-2 text-10 font-bold tracking-[0.1em] uppercase md:hidden">{row.meta}</span>}
     </div>
   </div>
   <div class:list={['border-border items-center py-2.5 md:grid md:grid-cols-[auto_minmax(0,1fr)_auto_auto_auto] md:gap-2.5 md:border-t md:px-3', isCovered ? 'grid grid-cols-[auto_minmax(0,1fr)_auto_auto_auto] gap-1 border-t px-1.5' : 'flex justify-between gap-2.5 px-2.5']}>

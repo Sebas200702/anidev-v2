@@ -35,6 +35,10 @@ const isSignedIn = Astro.props.isSignedIn && isRealUser(Astro.locals.user)
 const isLocked = page.needsAccount === true && !isSignedIn
 const heading = SETTINGS_HEADINGS[page.slug]
 const kanji = heading?.kanji ?? ''
+// Nothing between the description and the first section: its margin alone
+// spaces them, as the header wrapper keeps the two margins from collapsing.
+const isBare =
+  !isLocked && !page.preview && !heading?.scene && !page.isPanelFirst
 const registerHref = `/register?callbackURL=${encodeURIComponent(getSettingsHref(page.slug))}`
 ---
 
@@ -68,14 +72,16 @@ const registerHref = `/register?callbackURL=${encodeURIComponent(getSettingsHref
     <div class="flex flex-wrap items-end justify-between gap-x-6">
       <div class="min-w-0 flex-[1_1_16rem]">
         <p class="text-on-surface-muted text-15 font-semibold">{category}</p>
-        <div class="section-heading mt-1 pt-1 pb-2">
+        <div class="section-heading mt-1 mb-4 pt-1 pb-2">
           <h1 class="section-title font-heading text-32 leading-tight font-bold tracking-tight">
             {heading && <PixelEmblem name={heading.emblem} class="section-emblem size-4" />}
             <span class="section-text min-w-0">{page.title}</span>
             {kanji && <span lang="ja" aria-hidden="true" class="section-ja">{kanji}</span>}
           </h1>
         </div>
-        <p class="text-on-surface-muted mt-1.5 mb-6">{page.description}</p>
+        <p class:list={['text-on-surface-muted mt-1.5', !isBare && 'mb-6']}>
+          {page.description}
+        </p>
       </div>
       {heading?.scene && <PixelScene name={heading.scene} class={`mx-auto mb-6 ${heading.sceneClass}`} />}
     </div>

@@ -108,7 +108,7 @@ const cardSizes = '(min-width: 1024px) 14vw, (min-width: 640px) 22vw, 44vw'
     {songRows.length > 0 && (
       <AboutFeature reverse headingId="about-music-heading" kicker="Music" kanji="音楽" title="Every opening and ending" text="Play anime themes with a 30 second preview, queue them and build playlists. Synced lyrics where available." points={['Openings and endings of every anime', 'Playlists and a queue that follows you']} href="/search/music" cta="Browse music">
         <ul class="grid grid-cols-2 gap-3 sm:grid-cols-3">
-          {songRows.map((row, rank) => <li class="flex min-w-0 max-sm:last:hidden"><SearchSongTile row={row} rank={rank + 1} sizes={cardSizes} /></li>)}
+          {songRows.map((row, rank) => <li class="flex min-w-0 max-sm:last:hidden"><SearchSongTile row={row} rank={rank + 1} sizes={cardSizes} isCovered isRankOutlined /></li>)}
         </ul>
       </AboutFeature>
     )}

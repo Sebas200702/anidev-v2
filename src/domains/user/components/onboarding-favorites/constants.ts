@@ -4,7 +4,7 @@
 import type { FavoriteType } from '@user/mappers/favorite-item'
 
 /** Favourites drawn in the tray; the rest are counted. */
-export const TRAY_SLOTS = 10
+export const TRAY_SLOTS = 5
 
 export const FAVORITE_TABS: readonly {
   type: FavoriteType

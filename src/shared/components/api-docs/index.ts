@@ -5,6 +5,7 @@
  */
 export { default as CodeTabs } from './code-tabs.astro'
 export { default as DocsHeader } from './docs-header.astro'
+export { default as DocsHeading } from './docs-heading.astro'
 export { default as DocsIntro } from './docs-intro.astro'
 export { default as DocsNav } from './docs-nav.astro'
 export { default as EndpointCard } from './endpoint-card.astro'

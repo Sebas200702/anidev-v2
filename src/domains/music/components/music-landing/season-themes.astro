@@ -16,7 +16,7 @@ const { songs, label, viewAllHref } = Astro.props as Props
   songs.length > 0 && (
     <ShelfRail headingId="music-season" title="This season’s themes" kanji="今期" viewAllHref={viewAllHref} viewAllVariant="text" shape="quad">
       <p slot="lead" class="plate-label">{label} · openings and endings</p>
-      {toSongRows(songs).map((row) => <li class="flex min-w-0 snap-start"><SearchSongTile row={row} sizes="(min-width: 1100px) 18.5rem, (min-width: 768px) 30vw, 45vw" isCovered /></li>)}
+      {toSongRows(songs).map((row) => <li class="flex min-w-0 snap-start"><SearchSongTile row={row} sizes="(min-width: 1100px) 18.5rem, (min-width: 768px) 30vw, 45vw" isCovered hasPhoneAnime /></li>)}
     </ShelfRail>
   )
 }

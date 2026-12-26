@@ -68,7 +68,7 @@ export const loadFavoritesStep = async (
   const genres = await getGenreNames(profile.preferences?.favoriteGenres)
   const [{ anime, manga, music }, groups] = await Promise.all([
     getFavorites(profile),
-    favoritesService.getSuggestions(genres),
+    favoritesService.getSuggestions(),
   ])
   return {
     picked: [...anime, ...manga, ...music],

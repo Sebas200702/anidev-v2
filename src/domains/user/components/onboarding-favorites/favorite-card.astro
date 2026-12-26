@@ -8,7 +8,6 @@
  * Without an `item` it is the blank copy the script fills with search results.
  */
 import { Icon } from '@components/icon'
-import { ScoreCorner } from '@components/score-corner'
 import { IconCheck } from '@components/icon/icons'
 import type { FavoriteItem } from '@user/mappers/favorite-item'
 
@@ -42,7 +41,6 @@ import Picture from '@components/picture/picture.astro'
     >
       <Icon icon={IconCheck} class="size-5" strokeWidth={2.5} />
     </span>
-    <ScoreCorner score={item?.score ?? ''} class="hidden md:inline-flex [[hidden]]:hidden" hidden={!item?.score} data-card-score-box />
   </span>
   <span
     data-card-title
@@ -55,10 +53,5 @@ import Picture from '@components/picture/picture.astro'
     data-card-artist
     class="text-on-surface-muted mt-1 block truncate text-13 empty:hidden md:text-sm"
     set:text={item?.artist ?? ''}
-  />
-  <span
-    data-card-meta
-    class="font-label text-on-surface-muted mt-1 hidden truncate text-11 tracking-wider uppercase md:block"
-    set:text={item?.meta ?? ''}
   />
 </button>

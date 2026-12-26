@@ -83,6 +83,8 @@ const ROW_CARDS = {
 const RowCard = ROW_CARDS[layout]
 const coverSizes = COVER_SIZES[layout]
 const isSongs = layout === 'songs'
+// The search boards keep the song copy over the cover on phones.
+const rowCardProps = isSongs ? { isCovered: true } : {}
 const ListCard = isSongs ? SearchSongCard : SearchListRow
 ---
 
@@ -113,7 +115,7 @@ const ListCard = isSongs ? SearchSongCard : SearchListRow
     <ul aria-label={heading} class:list={[ROW_GRIDS[layout], listRows.length > 0 && gridToggle]}>
       {rows.map((row) => (
         <li class="flex min-w-0 flex-col">
-          <RowCard row={row} sizes={coverSizes} />
+          <RowCard row={row} sizes={coverSizes} {...rowCardProps} />
         </li>
       ))}
     </ul>

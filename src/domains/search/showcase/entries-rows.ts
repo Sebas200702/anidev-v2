@@ -71,6 +71,8 @@ export const searchRowShowcaseEntries: readonly ShowcaseEntry[] = [
       ...songControls,
       { name: 'rank', label: 'Shelf rank', kind: 'number' },
       { name: 'isCovered', label: 'Covered on phones', kind: 'boolean' },
+      { name: 'hasPhoneAnime', label: 'Anime on phones', kind: 'boolean' },
+      { name: 'isRankOutlined', label: 'Outlined rank', kind: 'boolean' },
     ],
     stageClass: 'max-w-60',
   }),
