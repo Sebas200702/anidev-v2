@@ -1,0 +1,54 @@
+---
+/**
+ * SongThemesLead — names the anime whose openings and endings a song page
+ * lists: poster, title, theme counts and "View anime" (beside the title from
+ * `md`, under it on phones).
+ *
+ * @module domains/music/components/song-themes-lead
+ * @remarks Presentational. Goes in the `lead` slot of `OrderPath`.
+ * @example
+ * ```astro
+ * <SongThemesLead title="Frieren" href="/anime/1/frieren"
+ *   imageUrl="/media/anime/1/poster" summary="1 opening · 1 ending" />
+ * ```
+ */
+import { Icon } from '@components/icon'
+import { IconArrowRight } from '@components/icon/icons'
+import { MediaPlaceholder } from '@components/media-placeholder'
+import Picture from '@components/picture/picture.astro'
+
+interface Props {
+  title: string
+  href: string
+  imageUrl?: string
+  /** `5 openings · 8 endings`. */
+  summary: string
+}
+
+const { title, href, imageUrl, summary } = Astro.props as Props
+---
+
+<div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+  <a href={href} class="focus-visible:outline-focus flex min-w-0 items-center gap-3.5 focus-visible:outline-2 focus-visible:outline-offset-2">
+    <span class="bg-surface-raised rounded-editorial relative block h-18 w-12 flex-none overflow-hidden">
+      {
+        imageUrl ? (
+          <Picture imageUrl={imageUrl} alt="" width={48} height={72} imageStyles="size-full object-cover" />
+        ) : (
+          <MediaPlaceholder kind="anime-poster" tier="small" />
+        )
+      }
+    </span>
+    <span class="flex min-w-0 flex-col gap-1">
+      <span class="plate-label">From the anime</span>
+      <span class="font-heading text-on-surface text-lg leading-tight font-bold md:text-xl">
+        {title}
+      </span>
+      <span class="plate-label">{summary}</span>
+    </span>
+  </a>
+  <a href={href} class="button-rule min-h-11 font-bold max-md:ml-auto" aria-label={`View anime: ${title}`}>
+    View anime
+    <Icon icon={IconArrowRight} aria-hidden="true" class="size-4" />
+  </a>
+</div>

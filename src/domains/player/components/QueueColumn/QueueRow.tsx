@@ -110,13 +110,13 @@ export function QueueRow({
           <QueueThumb kind={kind} artworkUrl={artworkUrl} />
           <span className="flex min-w-0 flex-col gap-0.5">
             <span
-              className={`font-label truncate text-10 tracking-[0.06em] ${
+              className={`font-label truncate text-11 tracking-[0.06em] ${
                 isCurrent ? 'text-brand-300' : 'text-neutral-400'
               }`}
             >
               {label}
             </span>
-            <span className="truncate text-13 leading-tight text-neutral-50">
+            <span className="truncate text-sm leading-tight text-neutral-50">
               {title}
             </span>
           </span>

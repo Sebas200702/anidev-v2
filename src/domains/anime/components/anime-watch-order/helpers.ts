@@ -4,6 +4,8 @@
  * @module domains/anime/components/anime-watch-order/helpers
  */
 import type { AnimeWatchOrderEntry } from '@anime/types'
+import type { OrderPathEntry } from '@components/order-path'
+import { buildMediaUrl } from '@media/mappers/media-url'
 
 /**
  * Meta line of an entry: `TV · Spring 2014 · 24 EP`, skipping unknown parts.
@@ -48,3 +50,29 @@ export const getWatchOrderShortLabel = (
   const current = entries.find((entry) => entry.isCurrent)
   return current ? `${current.position}/${entries.length}` : undefined
 }
+
+/** Width of the path posters. */
+const PATH_POSTER_WIDTH = 320
+
+/** The watch order as the poster path under the player draws it. */
+export const toWatchPathEntries = (
+  entries: readonly AnimeWatchOrderEntry[]
+): OrderPathEntry[] =>
+  entries.map((entry) => ({
+    position: entry.position,
+    label: formatWatchOrderPosition(entry.position, entries.length),
+    href: entry.href,
+    title: entry.title,
+    titleEnglish: entry.titleEnglish,
+    titleJapanese: entry.titleJapanese,
+    imageUrl: buildMediaUrl({
+      entity: 'anime',
+      entity_id: entry.malId,
+      type: 'poster',
+      size: 'large',
+      source: 'myanimelist',
+      width: PATH_POSTER_WIDTH,
+    }),
+    meta: getWatchOrderMeta(entry),
+    isCurrent: entry.isCurrent,
+  }))

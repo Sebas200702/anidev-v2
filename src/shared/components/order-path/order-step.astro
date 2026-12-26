@@ -1,0 +1,85 @@
+---
+/**
+ * OrderStep — one numbered title of {@link OrderPath}.
+ *
+ * @module shared/components/order-path/order-step
+ */
+import Picture from '@components/picture/picture.astro'
+import { MEDIA_THUMB_WIDTHS, toLqipUrl } from '@utils/media-variant'
+import type { OrderPathEntry, OrderPathShape } from './types'
+
+interface Props {
+  entry: OrderPathEntry
+  isPast: boolean
+  nowLabel: string
+  shape: OrderPathShape
+}
+
+const { entry, isPast, nowLabel, shape } = Astro.props as Props
+const isDisc = shape === 'disc'
+---
+
+<li class="group/step relative w-[118px] shrink-0 pr-3 md:w-40 md:pr-4" data-current={entry.isCurrent ? '' : undefined}>
+  <span aria-hidden="true" class="relative mb-2 flex h-8 items-center">
+    <span
+      class:list={[
+        'absolute top-[15px] -right-3 left-0 h-0.5 group-last/step:right-auto group-last/step:w-4 md:-right-4',
+        isPast ? 'bg-editorial-accent' : 'bg-neutral-700',
+        entry.isCurrent && 'bg-linear-to-r from-editorial-accent from-[16px] to-neutral-700 to-[16px]',
+      ]}
+    />
+    <b
+      class:list={[
+        'font-label relative grid h-7 w-8 place-items-center border-2 text-xs font-bold',
+        entry.isCurrent && 'border-editorial-accent bg-editorial-accent text-on-brand',
+        !entry.isCurrent && 'bg-surface',
+        !entry.isCurrent && (isPast ? 'border-editorial-accent text-on-surface' : 'border-neutral-600 text-on-surface-muted'),
+      ]}
+    >
+      {entry.label ?? entry.position}
+    </b>
+  </span>
+  <a
+    href={entry.href}
+    title={entry.titleEnglish ?? undefined}
+    aria-current={entry.isCurrent ? 'page' : undefined}
+    class="focus-visible:outline-focus flex min-w-0 flex-col gap-1.5 focus-visible:outline-2 focus-visible:outline-offset-2"
+  >
+    <span class:list={['relative isolate block', isDisc && 'mr-3']}>
+      {isDisc && <span aria-hidden="true" class="record-arc" />}
+      <span
+        class:list={[
+          'bg-surface-raised rounded-editorial relative block w-full overflow-hidden border-2',
+          isDisc ? 'aspect-square' : 'aspect-2/3',
+          entry.isCurrent ? 'border-editorial-accent shadow-hard-sm' : 'border-border',
+        ]}
+      >
+        <Picture
+          imageUrl={entry.imageUrl}
+          smallImageUrl={toLqipUrl(entry.imageUrl)}
+          sizes="160px"
+          widths={MEDIA_THUMB_WIDTHS}
+          imageStyles="size-full object-cover"
+          width={160}
+          height={isDisc ? 160 : 240}
+          alt=""
+        />
+      </span>
+    </span>
+    {entry.isCurrent && (
+      <span class="font-label text-editorial-ink text-11 font-bold tracking-[0.14em] uppercase">
+        {nowLabel}
+      </span>
+    )}
+    <span
+      data-title-en={entry.titleEnglish || undefined}
+      data-title-ja={entry.titleJapanese || undefined}
+      class="font-heading text-on-surface line-clamp-5 text-13 font-bold md:line-clamp-3"
+    >
+      {entry.title}
+    </span>
+    <span class="font-label text-on-surface-muted text-11 tracking-[0.08em] uppercase">
+      {entry.meta}
+    </span>
+  </a>
+</li>

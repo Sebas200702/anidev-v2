@@ -1,0 +1,37 @@
+---
+/**
+ * AnimePlayerOrder — the franchise watch order under the episode player: the
+ * numbered poster path with "Now watching" and a link to the Timeline tab.
+ *
+ * @module domains/anime/components/anime-player-order
+ * @example
+ * ```astro
+ * <AnimePlayerOrder entries={watchOrder} malId={1} slug="cowboy-bebop" />
+ * ```
+ */
+import { toWatchPathEntries } from '@anime/components/anime-watch-order'
+import type { AnimeWatchOrderEntry } from '@anime/types'
+import { buildAnimeTabHref } from '@anime/utils/anime-detail-tab'
+import { OrderPath } from '@components/order-path'
+
+interface Props {
+  entries: AnimeWatchOrderEntry[]
+  malId: number
+  slug: string
+}
+
+const { entries, malId, slug } = Astro.props as Props
+---
+
+<OrderPath
+  headingId="watch-order-heading"
+  title="Watch order"
+  kanji="視聴順"
+  orderName="airing order"
+  notePlacement="title"
+  nowLabel="Now watching"
+  size="lg"
+  viewAllHref={buildAnimeTabHref({ malId, slug, tab: 'timeline' })}
+  viewAllLabel="Full timeline"
+  entries={toWatchPathEntries(entries)}
+/>

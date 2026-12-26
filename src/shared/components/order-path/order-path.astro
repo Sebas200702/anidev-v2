@@ -4,10 +4,12 @@
  *
  * @module shared/components/order-path
  * @remarks
- * Manga reading order. Numbered nodes on one rail (accent up to the current
- * title), posters below; the track scrolls like a shelf rail (same delegated
- * arrows and progress line) and `script.ts` brings the current title into
- * view. Renders nothing for fewer than two entries.
+ * Manga reading order, the anime watch order under the player and a song's
+ * openings and endings (`shape="disc"`). Numbered nodes on one rail (accent up
+ * to the current title), covers below; the track scrolls like a shelf rail
+ * (same delegated arrows and progress line) and `script.ts` brings the current
+ * title into view. The `lead` slot sits between the header and the path.
+ * Renders nothing for fewer than two entries.
  *
  * @example
  * ```astro
@@ -16,37 +18,53 @@
  * ```
  */
 import { Icon } from '@components/icon'
-import { IconChevronLeft, IconChevronRight } from '@components/icon/icons'
-import Picture from '@components/picture/picture.astro'
+import { IconArrowRight, IconChevronLeft, IconChevronRight } from '@components/icon/icons'
 import { SectionHeading } from '@components/section-heading'
-import { MEDIA_THUMB_WIDTHS, toLqipUrl } from '@utils/media-variant'
-import type { OrderPathEntry } from './types'
+import { getOrderPathNote } from './helpers'
+import OrderStep from './order-step.astro'
+import type { OrderPathProps as Props } from './types'
 
-interface Props {
-  headingId: string
-  title: string
-  kanji: string
-  /** Order named beside the position, e.g. `publication order`. */
-  orderName: string
-  /** Tag of the current title. */
-  nowLabel?: string
-  entries: OrderPathEntry[]
-}
-
-const { headingId, title, kanji, orderName, nowLabel = 'Now viewing', entries } =
-  Astro.props as Props
+const {
+  headingId,
+  title,
+  kanji,
+  orderName,
+  note: customNote,
+  notePlacement = 'tools',
+  nowLabel = 'Now viewing',
+  shape = 'poster',
+  size = 'md',
+  viewAllHref,
+  viewAllLabel,
+  entries,
+} = Astro.props as Props
 const current = entries.find(({ isCurrent }) => isCurrent)?.position ?? 0
-const note = current
-  ? `You're on ${current} of ${entries.length}, in ${orderName}`
-  : `${entries.length} titles, in ${orderName}`
+const note = customNote ?? getOrderPathNote(entries, orderName)
+const isBeside = notePlacement === 'title'
 const control = 'button-secondary button-icon button-icon-sm'
 ---
 
 {
   entries.length >= 2 && (
     <section aria-labelledby={headingId} data-shelf-rail data-order-path class="flex min-w-0 flex-col gap-4">
-      <SectionHeading headingId={headingId} title={title} kanji={kanji}>
-        <p slot="meta" class="plate-label">{note}</p>
+      <SectionHeading
+        headingId={headingId}
+        title={title}
+        kanji={kanji}
+        size={size}
+        count={isBeside ? note : undefined}
+        viewAllHref={viewAllHref}
+        viewAllLabel={viewAllLabel}
+      >
+        {!isBeside && <p slot="meta" class="plate-label">{note}</p>}
+        {
+          isBeside && viewAllHref && (
+            <a slot="meta" href={viewAllHref} class="button-rule ml-auto min-h-11 font-bold md:hidden">
+              {viewAllLabel ?? 'View all'}
+              <Icon icon={IconArrowRight} aria-hidden="true" class="size-4" />
+            </a>
+          )
+        }
         <Fragment slot="controls">
           <button type="button" data-rail-scroll="prev" aria-label={`Previous: ${title}`} class={control}>
             <Icon icon={IconChevronLeft} aria-hidden="true" class="size-4.5" />
@@ -56,72 +74,16 @@ const control = 'button-secondary button-icon button-icon-sm'
           </button>
         </Fragment>
       </SectionHeading>
+      <slot name="lead" />
       <ol data-rail-track class="flex overflow-x-auto overscroll-x-contain pb-2 [scrollbar-width:none]">
-        {entries.map((entry) => {
-          const isPast = entry.position < current
-          return (
-            <li class="group/step relative w-[118px] shrink-0 pr-3 md:w-40 md:pr-4" data-current={entry.isCurrent ? '' : undefined}>
-              <span aria-hidden="true" class="relative mb-2 flex h-8 items-center">
-                <span
-                  class:list={[
-                    'absolute top-[15px] -right-3 left-0 h-0.5 group-last/step:right-auto group-last/step:w-4 md:-right-4',
-                    isPast ? 'bg-editorial-accent' : 'bg-neutral-700',
-                    entry.isCurrent && 'bg-linear-to-r from-editorial-accent from-[16px] to-neutral-700 to-[16px]',
-                  ]}
-                />
-                <b
-                  class:list={[
-                    'font-label relative grid h-7 w-8 place-items-center border-2 text-xs font-bold',
-                    entry.isCurrent && 'border-editorial-accent bg-editorial-accent text-on-brand',
-                    !entry.isCurrent && 'bg-surface',
-                    !entry.isCurrent && (isPast ? 'border-editorial-accent text-on-surface' : 'border-neutral-600 text-on-surface-muted'),
-                  ]}
-                >
-                  {entry.position}
-                </b>
-              </span>
-              <a
-                href={entry.href}
-                title={entry.titleEnglish ?? undefined}
-                aria-current={entry.isCurrent ? 'page' : undefined}
-                class="focus-visible:outline-focus flex min-w-0 flex-col gap-1.5 focus-visible:outline-2 focus-visible:outline-offset-2"
-              >
-                <span
-                  class:list={[
-                    'bg-surface-raised rounded-editorial relative block aspect-2/3 w-full overflow-hidden border-2',
-                    entry.isCurrent ? 'border-editorial-accent shadow-hard-sm' : 'border-border',
-                  ]}
-                >
-                  <Picture
-                    imageUrl={entry.imageUrl}
-                    smallImageUrl={toLqipUrl(entry.imageUrl)}
-                    sizes="160px"
-                    widths={MEDIA_THUMB_WIDTHS}
-                    imageStyles="size-full object-cover"
-                    width={160}
-                    height={240}
-                    alt=""
-                  />
-                </span>
-                {entry.isCurrent && (
-                  <span class="font-label text-editorial-ink text-11 font-bold tracking-[0.14em] uppercase">
-                    {nowLabel}
-                  </span>
-                )}
-                <span
-                  data-title-en={entry.titleEnglish || undefined}
-                  data-title-ja={entry.titleJapanese || undefined}
-                  class="font-heading text-on-surface line-clamp-5 text-13 font-bold md:line-clamp-3"
-                >
-                  {entry.title}
-                </span>
-                <span class="font-label text-on-surface-muted text-11 tracking-[0.08em] uppercase">
-                  {entry.meta}
-                </span>
-              </a>
-            </li>
-          )
-        })}
+        {entries.map((entry) => (
+          <OrderStep
+            entry={entry}
+            isPast={entry.position < current}
+            nowLabel={nowLabel}
+            shape={shape}
+          />
+        ))}
       </ol>
     </section>
   )

@@ -1,0 +1,29 @@
+---
+/**
+ * MangaReaderOrder — the reading order under the chapter reader, the current
+ * work tagged "Now reading".
+ *
+ * @module domains/manga/components/manga-reader-order
+ * @example
+ * ```astro
+ * <MangaReaderOrder entries={readingOrder} />
+ * ```
+ */
+import { OrderPath, type OrderPathEntry } from '@components/order-path'
+
+interface Props {
+  entries: OrderPathEntry[]
+}
+
+const { entries } = Astro.props as Props
+---
+
+<OrderPath
+  headingId="reading-order-heading"
+  title="Reading order"
+  kanji="読む順"
+  orderName="publication order"
+  nowLabel="Now reading"
+  size="lg"
+  entries={entries}
+/>

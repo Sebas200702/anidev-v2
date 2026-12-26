@@ -1,0 +1,38 @@
+---
+/**
+ * EntityPoster — portrait artwork of the linked entity, or its placeholder.
+ *
+ * @module domains/player/components/parent-entity-card/entity-poster
+ */
+import { MediaPlaceholder } from '@components/media-placeholder'
+import Picture from '@components/picture/picture.astro'
+import type { MediaPlaceholderKind } from '@utils/media-placeholder'
+import { mediaWidthsUpTo, toLqipUrl } from '@utils/media-variant'
+
+interface Props {
+  imageUrl?: string
+  placeholder: MediaPlaceholderKind
+  class: string
+}
+
+const { imageUrl, placeholder, class: className } = Astro.props as Props
+---
+
+<span class:list={['bg-surface relative block flex-none overflow-hidden rounded-editorial', className]}>
+  {
+    imageUrl ? (
+      <Picture
+        imageUrl={imageUrl}
+        smallImageUrl={toLqipUrl(imageUrl)}
+        imageStyles="size-full object-cover"
+        width={104}
+        height={156}
+        sizes="104px"
+        widths={mediaWidthsUpTo(320)}
+        alt=""
+      />
+    ) : (
+      <MediaPlaceholder kind={placeholder} tier="small" />
+    )
+  }
+</span>

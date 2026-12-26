@@ -29,7 +29,7 @@ describe('mapEpisodePageBlocks', () => {
     expect(context).toMatchObject({
       kind: 'episode',
       aspect: 'video',
-      kicker: 'This episode · E07',
+      code: 'E07',
       title: 'Like a Fairy Tale',
       imageUrl: '/media/episode/7/thumbnail',
       description: 'Frieren unexpectedly runs into a sworn enemy.',

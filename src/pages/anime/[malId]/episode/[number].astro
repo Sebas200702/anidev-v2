@@ -7,13 +7,13 @@
  * Container: loads the episode, the anime (light and full records) and the
  * episode window, then renders `PlayerPageLayout` with the episode as the
  * item context and the anime as the parent entity, with the franchise watch
- * order under the context. The upcoming episodes go to the shell as the queue
+ * order path between them. The upcoming episodes go to the shell as the queue
  * seed; the title lives in the dock meta line.
  */
 import { mapEpisodeToMediaItem } from '@anime/mappers/episode-media-item'
 import { mapEpisodePageBlocks } from '@anime/mappers/episode-page-blocks'
 import { loadEpisodePage } from '@anime/services/anime-episodes/page-loader'
-import { AnimeWatchOrder } from '@anime/components/anime-watch-order'
+import { AnimePlayerOrder } from '@anime/components/anime-player-order'
 import { animeWatchOrderService } from '@anime/services/anime-watch-order'
 import { ItemContext } from '@player/components/item-context'
 import { ParentEntityCard } from '@player/components/parent-entity-card'
@@ -131,14 +131,14 @@ const pageDescription = buildMetaDescription(
         : undefined
     }
   >
-    <SpoilerCover button />
+    <SpoilerCover />
     <ItemContext
       {...context}
       malId={malId}
       episodeId={episode.id}
       spoilers
     />
-    <AnimeWatchOrder entries={watchOrder} variant="compact" />
+    <AnimePlayerOrder entries={watchOrder} malId={malId} slug={anime.slug} />
     <ParentEntityCard slot="entity" {...entity} />
   </PlayerPageLayout>
 </Base>

@@ -7,6 +7,7 @@ import type { ArtistDetail } from '@music/types'
 import type { AnimeThemeWithCredits } from '@music/types/music-db-types'
 import type { ItemNav } from '@player/components/item-context/types'
 import type { MetaItem } from '@player/components/meta-list/types'
+import type { OrderPathEntry } from '@components/order-path'
 import type { EntityThumb } from '@player/components/parent-entity-card/types'
 
 /** Another song of the artist, as the songs list returns it. */
@@ -26,7 +27,7 @@ export interface SongPageBlocksInput {
   artistNames: string
   coverUrl?: string
   versions: number
-  anime?: { title: string; href: string }
+  anime?: { title: string; href: string; imageUrl?: string }
   /** Themes of the song's anime, for the neighbour cards. */
   themes: readonly AnimeThemeWithCredits[]
   /** Small cover URL of a song id. */
@@ -40,7 +41,7 @@ export interface SongPageBlocksInput {
 export interface SongContextBlock {
   kind: 'song'
   aspect: 'square'
-  kicker: string
+  code: string
   title: string
   imageUrl?: string
   meta: MetaItem[]
@@ -59,8 +60,17 @@ export interface ArtistEntityBlock {
   thumbs: EntityThumb[]
 }
 
-/** Both blocks of the song page; no entity without an artist record. */
+/** The themes of the song's anime as a numbered path. */
+export interface SongThemePath {
+  anime: { title: string; href: string; imageUrl: string; summary: string }
+  /** `You're on 2 of 13, openings first`. */
+  note: string
+  entries: OrderPathEntry[]
+}
+
+/** Blocks of the song page; no entity without an artist record. */
 export interface SongPageBlocks {
   context: SongContextBlock
+  themePath?: SongThemePath
   entity?: ArtistEntityBlock
 }

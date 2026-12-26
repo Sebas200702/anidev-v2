@@ -11,4 +11,5 @@ export {
   getWatchOrderMeta,
   getWatchOrderProgress,
   getWatchOrderShortLabel,
+  toWatchPathEntries,
 } from './helpers'

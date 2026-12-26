@@ -57,6 +57,12 @@ const loadRelated = async (
   }
 }
 
+/** The cached related section; a failure leaves it empty, not the page. */
+const cachedRelated = (full: MangaFullDetails) =>
+  mangaRelatedCache
+    .wrapStale(full.malId, () => loadRelated(full))
+    .catch(() => ({ value: NO_RELATED }))
+
 /** Composes the printed-media page from the cached full payload. */
 export const mangaPageService = {
   /**
@@ -72,10 +78,7 @@ export const mangaPageService = {
       await mangaFullService.getMangaFullByMalId(mangaId)
     // Publication and media do not depend on the relations: all three start
     // together, and only the backdrop waits for the related anime ids.
-    const relatedRequest = mangaRelatedCache
-      .wrapStale(mangaId, () => loadRelated(full))
-      // Relations are secondary: a failure hides the section, not the page.
-      .catch(() => ({ value: NO_RELATED }))
+    const relatedRequest = cachedRelated(full)
     const [{ value: related }, backdropUrl, publication, media] =
       await Promise.all([
         relatedRequest,
@@ -101,5 +104,18 @@ export const mangaPageService = {
       },
       isStale,
     }
+  },
+
+  /**
+   * The reading order of a work, for the chapter reader.
+   *
+   * @param full - The work, already loaded by the page
+   * @returns Its sequels and prequels in publication order, or `[]`
+   */
+  async getReadingOrder(
+    full: MangaFullDetails
+  ): Promise<MangaRelatedSection['readingOrder']> {
+    const { value } = await cachedRelated(full)
+    return value.readingOrder
   },
 }

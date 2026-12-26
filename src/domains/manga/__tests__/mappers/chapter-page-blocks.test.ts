@@ -66,7 +66,7 @@ describe('mapChapterPageBlocks', () => {
     expect(context).toMatchObject({
       kind: 'chapter',
       aspect: 'page',
-      kicker: 'This chapter · Ch. 118',
+      code: 'Ch. 118',
       title: 'Inhumane',
       description: null,
     })

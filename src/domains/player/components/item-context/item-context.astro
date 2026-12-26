@@ -4,20 +4,21 @@
  *
  * @module domains/player/components/item-context/item-context
  * @remarks
- * Presentational: artwork (16:9 thumbnail, square cover or portrait first
- * page), kicker, the item title (the page `h1`), an icon meta row and a
- * two-line description. A missing description reads "This … has no
- * description yet." instead of leaving a gap; `progress` (0–1) draws the
- * watched bar on the artwork; `artworkBadge` labels a borrowed image (a song
- * shown with its anime poster). `nav` adds the previous / next cards: a
- * column on the right where the block has room, a two-card row under the text
- * where it does not; a
- * missing neighbour shows a disabled card. While the item plays, the cards
- * follow the queue (`queue-nav-script`). With `spoilers` the artwork, title and
- * description carry `data-spoiler` (`thumb`, `title`, `synopsis`). A chapter's frame is the
- * `[data-item-artwork]` slot the shell fills with the reader's second page (the first is usually credits).
+ * Presentational: a section header ("This episode", with the item code), then
+ * artwork (16:9 thumbnail, square cover or portrait first page), the item
+ * title (the page `h1`), an icon meta row and the description. A missing
+ * description reads "This … has no description yet." (nothing for songs, which
+ * have none). `progress` (0–1) draws the watched bar on the artwork;
+ * `artworkBadge` labels a borrowed image. `nav` adds the previous / next cards
+ * in a row under the text; a missing neighbour shows a disabled card. While
+ * the item plays, the cards follow the queue (`queue-nav-script`). With
+ * `spoilers` the artwork, title and description carry `data-spoiler`. A
+ * chapter's frame is the `[data-item-artwork]` slot the shell fills with the
+ * reader's second page (the first is usually credits).
  */
+import { SectionHeading } from '@components/section-heading'
 import { MetaList } from '@player/components/meta-list'
+import { ITEM_HEADINGS, NAV_LAYOUT_CLASSES } from './constants'
 import { getArtworkFrame, getItemDescription, getNavFallback } from './helpers'
 import ItemArtwork from './item-artwork.astro'
 import NavCard from './nav-card.astro'
@@ -26,7 +27,7 @@ import type { ItemContextProps as Props } from './types'
 const {
   kind,
   aspect,
-  kicker,
+  code,
   title,
   imageUrl,
   artworkBadge,
@@ -46,72 +47,97 @@ const watched =
     ? Math.min(Math.max(progress, 0), 1)
     : undefined
 const canHydrateProgress = malId !== undefined && episodeId !== undefined
+const heading = ITEM_HEADINGS[kind]
+const isVideo = aspect === 'video'
+const tone = body.isEmpty ? 'text-neutral-400' : 'text-neutral-300'
+// A song has no description yet, so its block says nothing about it.
+const showDescription = !(kind === 'song' && body.isEmpty)
 ---
 
-<section
-  aria-labelledby={headingId}
-  class="@container"
->
-  <div class="flex flex-col gap-4 @2xl:flex-row @2xl:items-start @2xl:gap-5">
-  <div class="flex min-w-0 flex-1 items-start gap-4 sm:gap-5">
-    <ItemArtwork
-      kind={kind}
-      frame={frame}
-      imageUrl={imageUrl}
-      artworkBadge={artworkBadge}
-      watched={watched}
-      malId={malId}
-      episodeId={episodeId}
-      spoilers={spoilers}
-      canHydrateProgress={canHydrateProgress}
-    />
-  <div class="flex min-w-0 flex-1 flex-col gap-2">
-    <p class="kicker">{kicker}</p>
-    <h1
-      id={headingId}
-      data-spoiler={spoilers ? 'title' : undefined}
-      class="font-label text-on-surface text-lg leading-tight font-bold uppercase sm:text-22"
-    >
-      {title}
-    </h1>
-    <MetaList items={meta} />
-    <p
-      data-spoiler={spoilers ? 'synopsis' : undefined}
-      class:list={[
-        'line-clamp-3 max-w-2xl text-sm leading-relaxed sm:line-clamp-2',
-        body.isEmpty ? 'text-neutral-400' : 'text-neutral-300',
-      ]}
-    >
-      {body.text}
-    </p>
-  </div>
-  </div>
-  {
-    nav && (
-      <nav
-        aria-label="Neighbour items"
-        data-queue-nav
-        class="grid grid-cols-2 gap-2 @2xl:w-64 @2xl:flex-none @2xl:grid-cols-1"
-      >
-        <NavCard
-          side="previous"
-          aspect={aspect}
-          card={nav.previous}
-          fallback={getNavFallback(kind, 'previous')}
+<div class="flex min-w-0 flex-col gap-4">
+  <SectionHeading
+    headingId={`${headingId}-section`}
+    title={heading.title}
+    kanji={heading.kanji}
+    emblem={heading.emblem}
+    size="lg"
+    count={kind === 'episode' ? code : undefined}
+  >
+    {
+      kind !== 'episode' && code && (
+        <p slot="tools" class="plate-label">
+          {code}
+        </p>
+      )
+    }
+  </SectionHeading>
+  <section aria-labelledby={headingId} class="flex min-w-0 flex-col gap-4">
+    <div class="grid grid-cols-[auto_minmax(0,1fr)] content-start items-start gap-x-3.5 gap-y-3 sm:gap-x-5">
+      <div class:list={[isVideo && 'sm:row-span-2']}>
+        <ItemArtwork
+          kind={kind}
+          frame={frame}
+          imageUrl={imageUrl}
+          artworkBadge={artworkBadge}
+          watched={watched}
+          malId={malId}
+          episodeId={episodeId}
           spoilers={spoilers}
+          canHydrateProgress={canHydrateProgress}
         />
-        <NavCard
-          side="next"
-          aspect={aspect}
-          card={nav.next}
-          fallback={getNavFallback(kind, 'next')}
-          spoilers={spoilers}
-        />
-      </nav>
-    )
-  }
-  </div>
-</section>
+      </div>
+      <div class="flex min-w-0 flex-col gap-2">
+        <h1
+          id={headingId}
+          data-spoiler={spoilers ? 'title' : undefined}
+          class:list={[
+            'text-on-surface text-lg leading-tight font-bold uppercase',
+            isVideo ? 'font-heading sm:text-xl' : 'font-label sm:text-22',
+          ]}
+        >
+          {title}
+        </h1>
+        <MetaList items={meta} />
+        {showDescription && !isVideo && (
+          <p
+            data-spoiler={spoilers ? 'synopsis' : undefined}
+            class:list={['line-clamp-3 max-w-2xl text-sm leading-relaxed sm:line-clamp-2', tone]}
+          >
+            {body.text}
+          </p>
+        )}
+      </div>
+      {isVideo && (
+        <p
+          data-spoiler={spoilers ? 'synopsis' : undefined}
+          class:list={['col-span-2 max-w-[70ch] text-sm leading-relaxed sm:col-span-1 sm:col-start-2', tone]}
+        >
+          {body.text}
+        </p>
+      )}
+    </div>
+    {
+      nav && (
+        <nav aria-label="Neighbour items" data-queue-nav class={NAV_LAYOUT_CLASSES[aspect]}>
+          <NavCard
+            side="previous"
+            aspect={aspect}
+            card={nav.previous}
+            fallback={getNavFallback(kind, 'previous')}
+            spoilers={spoilers}
+          />
+          <NavCard
+            side="next"
+            aspect={aspect}
+            card={nav.next}
+            fallback={getNavFallback(kind, 'next')}
+            spoilers={spoilers}
+          />
+        </nav>
+      )
+    }
+  </section>
+</div>
 
 <script>
   import { mountOnPage } from '@utils/mount-on-page'

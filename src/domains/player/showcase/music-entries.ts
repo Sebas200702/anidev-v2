@@ -3,6 +3,7 @@
  *
  * @module domains/player/showcase/music-entries
  */
+import SongThemesLead from '@music/components/song-themes-lead/song-themes-lead.astro'
 import KaraokeSheetShowcase from '@player/components/KaraokeSheet/karaoke-sheet-showcase.astro'
 import MusicFullscreenBarShowcase from '@player/components/MusicFullscreenBar/music-fullscreen-bar-showcase.astro'
 import PreviewRingShowcase from '@player/components/PreviewButton/preview-ring-showcase.astro'
@@ -23,6 +24,26 @@ import {
 /** Lyric view and music tickets. */
 export const musicShowcaseEntries: readonly ShowcaseEntry[] = [
   lyricsStageEntry,
+  {
+    slug: 'song-themes-lead',
+    title: 'SongThemesLead',
+    owner: 'music',
+    summary:
+      "Names the anime of a song page's openings and endings, with its poster and View anime.",
+    component: SongThemesLead,
+    fixture: {
+      title: 'Sousou no Frieren',
+      href: '/anime/52991/sousou-no-frieren',
+      imageUrl: '/media/anime/52991/poster?size=small',
+      summary: '2 openings · 2 endings',
+    },
+    controls: [
+      textControl('title', 'Anime title'),
+      textControl('imageUrl', 'Poster URL'),
+      textControl('summary', 'Summary'),
+    ],
+    stageClass: 'max-w-3xl',
+  },
   {
     slug: 'karaoke-sheet',
     title: 'KaraokeSheet',

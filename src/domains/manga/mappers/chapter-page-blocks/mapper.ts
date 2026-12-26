@@ -33,7 +33,7 @@ export const mapChapterPageBlocks = ({
     context: {
       kind: 'chapter',
       aspect: 'page',
-      kicker: `This chapter · Ch. ${number}`,
+      code: `Ch. ${number}`,
       title: chapterTitle(number, current?.title),
       meta: [
         { icon: 'language' as const, label: language.toUpperCase() },

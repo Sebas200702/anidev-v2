@@ -31,7 +31,7 @@ export interface ChapterPageBlocksInput {
 export interface ChapterContextBlock {
   kind: 'chapter'
   aspect: 'page'
-  kicker: string
+  code: string
   title: string
   imageUrl?: string
   meta: MetaItem[]

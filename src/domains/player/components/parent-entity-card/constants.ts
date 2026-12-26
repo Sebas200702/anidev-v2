@@ -11,16 +11,22 @@ export const ENTITY_COPY: Record<ParentEntityKind, EntityCopy> = {
     kicker: 'From the anime',
     cta: 'View anime',
     placeholder: 'anime-poster',
+    kanji: '作品',
+    emblem: 'screen',
   },
   manga: {
     kicker: 'From the manga',
     cta: 'View manga',
     placeholder: 'manga-cover',
+    kanji: '作品',
+    emblem: 'book',
   },
   artist: {
     kicker: 'From the artist',
     cta: 'View artist',
     placeholder: 'staff-photo',
+    kanji: 'アーティスト',
+    emblem: 'mic',
   },
 }
 

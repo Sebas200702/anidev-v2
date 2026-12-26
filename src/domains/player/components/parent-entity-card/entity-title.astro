@@ -1,0 +1,24 @@
+---
+/**
+ * EntityTitle — the linked entity's name with its title-language hooks.
+ *
+ * @module domains/player/components/parent-entity-card/entity-title
+ */
+interface Props {
+  title: string
+  titleEnglish?: string | null
+  titleJapanese?: string | null
+  class: string
+}
+
+const { title, titleEnglish, titleJapanese, class: className } =
+  Astro.props as Props
+---
+
+<span
+  data-title-en={titleEnglish || undefined}
+  data-title-ja={titleJapanese || undefined}
+  class={className}
+>
+  {title}
+</span>
