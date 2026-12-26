@@ -4,69 +4,57 @@
  *
  * @module shared/components/showcase/showcase-index
  * @remarks
- * Renders whatever the registry holds: adding a component is one entry, never an
- * edit here. Group headings reuse `SectionHeading`, as `/docs` does.
+ * Renders whatever the registry holds: adding a component is one entry, never
+ * an edit here. Cards the filter has not asked for are rendered hidden, so it
+ * searches the whole registry without a request.
  *
- * @see {@link groupEntries}
+ * @see {@link catalogGroups}
  */
 import { SectionHeading } from '@components/section-heading'
+import type { catalogGroups } from './catalog'
 import { SHOWCASE_PATH } from './constants'
-import type { ShowcaseGroup } from './group-entries'
+import ShowcaseCard from './showcase-card.astro'
 
 interface Props {
-  groups: readonly ShowcaseGroup[]
+  groups: ReturnType<typeof catalogGroups>
 }
 
 const { groups } = Astro.props as Props
 ---
 
-<div class="flex min-w-0 flex-col gap-14">
+<div class="flex min-w-0 flex-col gap-7 md:gap-14" data-catalog>
   {
     groups.map((group) => (
       <section
         id={`group-${group.id}`}
         aria-labelledby={`group-${group.id}-heading`}
-        class="scroll-mt-28"
+        class="scroll-mt-32"
         data-filter-group
       >
         <SectionHeading
           headingId={`group-${group.id}-heading`}
           title={group.label}
+          kanji={group.kanji}
+          emblem={group.emblem}
         >
-          <span slot="meta" class="plate-label">
-            {group.items.length}{' '}
-            {group.items.length === 1 ? 'component' : 'components'}
+          <span slot="tools" class="plate-label">
+            {group.total} {group.total === 1 ? 'component' : 'components'}
           </span>
         </SectionHeading>
 
-        <ul class="grid grid-cols-1 gap-4 pt-6 md:grid-cols-2 2xl:grid-cols-3">
-          {group.items.map((entry) => (
-            <li
-              data-filter-text={`${entry.title} ${entry.owner} ${entry.summary}`}
-            >
-              <a
-                href={`${SHOWCASE_PATH}?component=${entry.slug}`}
-                class="border-border bg-surface-raised rounded-editorial hover:border-border-strong hover:shadow-hard-sm focus-visible:outline-focus flex h-full flex-col gap-2 border p-5 transition-[border-color,box-shadow] focus-visible:outline-2 focus-visible:outline-offset-2 motion-reduce:transition-none"
-              >
-                <span class="flex items-center justify-between gap-2">
-                  <span class="font-heading text-on-surface text-base font-semibold">
-                    {entry.title}
-                  </span>
-                  {entry.renderedByShell && (
-                    <span class="plate-label">In shell</span>
-                  )}
-                </span>
-                <span class="text-on-surface-muted text-sm">
-                  {entry.summary}
-                </span>
-                <span class="plate-label mt-auto pt-2">
-                  {entry.controls.length} props · {entry.presets?.length ?? 0}{' '}
-                  presets
-                </span>
-              </a>
-            </li>
+        <div class="grid grid-flow-row-dense grid-cols-2 gap-3 pt-5 md:grid-cols-4 md:gap-4">
+          {group.cards.map(({ entry, extra }) => (
+            <ShowcaseCard entry={entry} extra={extra} />
           ))}
-        </ul>
+        </div>
+
+        {group.hasMore && (
+          <p class="flex justify-end pt-4">
+            <a href={`${SHOWCASE_PATH}?owner=${group.id}`} class="button-rule min-h-11">
+              View all {group.total}
+            </a>
+          </p>
+        )}
       </section>
     ))
   }

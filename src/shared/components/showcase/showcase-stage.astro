@@ -1,18 +1,18 @@
 ---
 /**
- * ShowcaseStage — the isolated render surface for one component.
+ * ShowcaseStage — the card of one component: width switch, presets and the
+ * dotted canvas it is rendered on.
  *
  * @module shared/components/showcase/showcase-stage
  * @remarks
- * Renders the entry's component with the resolved props on a neutral surface,
- * capped to the chosen width preset. For a component the shell already renders
- * (header, footer) it renders nothing: a second instance would put two `banner`
- * or two `contentinfo` landmarks in one document, which is the kind of defect
- * this page exists to catch.
+ * For a component the shell already renders (header, footer) it renders
+ * nothing: a second instance would put two `banner` or two `contentinfo`
+ * landmarks in one document.
  *
  * @see {@link ShowcaseEntry}
  */
 import { SHOWCASE_WIDTHS } from './constants'
+import ShowcasePresets from './showcase-presets.astro'
 import ShowcaseToolbar from './showcase-toolbar.astro'
 import type { ShowcaseEntry, ShowcaseProps } from './types'
 
@@ -26,36 +26,32 @@ interface Props {
 const { entry, props, params, width } = Astro.props as Props
 const Component = entry.component
 const cap = SHOWCASE_WIDTHS.find((item) => item.id === width)?.capClass
+const live = !entry.renderedByShell && Component
 ---
 
-<section class="flex min-w-0 flex-col gap-3" aria-label={`${entry.title} preview`}>
-  <div class="flex flex-wrap items-center justify-between gap-3">
-    <h2 class="plate-label">Preview</h2>
-    {!entry.renderedByShell && Component && (
-      <ShowcaseToolbar params={params} activeWidth={width} />
-    )}
-  </div>
-
-  <div
-    class="corner-ticks border-border bg-surface rounded-editorial flex min-h-80 flex-col overflow-x-auto border p-6"
-  >
+<section class="border-border bg-surface-raised rounded-editorial flex min-w-0 flex-col overflow-hidden border" aria-label={`${entry.title} preview`}>
+  {
+    live && (
+      <div class="border-border flex flex-col gap-3 border-b p-3">
+        <ShowcaseToolbar params={params} activeWidth={width} />
+        {entry.presets && entry.presets.length > 0 && (
+          <ShowcasePresets slug={entry.slug} presets={entry.presets} params={params} />
+        )}
+      </div>
+    )
+  }
+  <div class="sc-canvas flex min-h-105 flex-1 flex-col overflow-x-auto px-4 py-7">
     {
-      entry.renderedByShell || !Component ? (
+      live ? (
+        <div class:list={['m-auto w-full transition-[max-width] motion-reduce:transition-none [&>*]:mx-auto', cap, entry.stageClass]}>
+          <Component {...props} />
+        </div>
+      ) : (
         <p class="text-on-surface-muted m-auto max-w-prose text-center text-sm">
           This component is part of the app shell, so the live instance is this
           page's own chrome — scroll up or down to see it. Rendering a second
           one here would duplicate a document landmark.
         </p>
-      ) : (
-        <div
-          class:list={[
-            'm-auto w-full transition-[max-width] motion-reduce:transition-none',
-            cap,
-            entry.stageClass,
-          ]}
-        >
-          <Component {...props} />
-        </div>
       )
     }
   </div>

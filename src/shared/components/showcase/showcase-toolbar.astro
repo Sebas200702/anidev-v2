@@ -4,10 +4,9 @@
  *
  * @module shared/components/showcase/showcase-toolbar
  * @remarks
- * Plain links to the same playground with `?width=`: no JavaScript, and the
- * width is part of the shareable URL. The cap only narrows the stage box; it
- * does not change the viewport, so media queries inside the component still
- * follow the window.
+ * A segmented row of plain links to the same playground with `?width=`: no
+ * JavaScript, and the width is part of the shareable URL. The cap only narrows
+ * the stage box; media queries inside the component still follow the window.
  */
 import { SHOWCASE_WIDTHS } from './constants'
 import { showcaseHref } from './group-entries'
@@ -20,19 +19,16 @@ interface Props {
 const { params, activeWidth } = Astro.props as Props
 ---
 
-<nav aria-label="Stage width" class="flex items-center gap-3">
-  <p class="plate-label">Width</p>
-  <ul class="flex gap-1">
+<nav aria-label="Stage width">
+  <ul class="border-border-strong bg-surface-raised rounded-editorial flex overflow-hidden border-2">
     {
       SHOWCASE_WIDTHS.map((width) => (
-        <li>
+        <li class="border-border-strong flex-auto border-r-2 last:border-r-0">
           <a
-            href={showcaseHref(params, {
-              width: width.id === 'desktop' ? null : width.id,
-            })}
+            href={showcaseHref(params, { width: width.id === 'desktop' ? null : width.id })}
             aria-current={width.id === activeWidth ? 'true' : undefined}
             title={width.hint}
-            class="font-label text-on-surface-muted hover:text-on-surface aria-[current=true]:border-editorial-accent aria-[current=true]:text-on-surface focus-visible:outline-focus rounded-editorial inline-flex min-h-8 items-center border-b-2 border-transparent px-2.5 text-xs tracking-[0.14em] uppercase transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
+            class="text-on-surface-muted hover:text-on-surface aria-[current=true]:bg-brand-700 aria-[current=true]:text-on-brand focus-visible:outline-focus text-15 flex min-h-11 items-center justify-center px-4 focus-visible:outline-2 focus-visible:-outline-offset-4"
           >
             {width.label}
           </a>

@@ -37,8 +37,7 @@ const isActive = (preset: ShowcasePreset) =>
   )
 ---
 
-<nav aria-label="Presets" class="flex flex-wrap items-center gap-3">
-  <p class="plate-label">Presets</p>
+<nav aria-label="Presets">
   <ul class="flex flex-wrap gap-2">
     {
       presets.map((preset) => (
@@ -46,7 +45,7 @@ const isActive = (preset: ShowcasePreset) =>
           <a
             href={hrefFor(preset)}
             aria-current={isActive(preset) ? 'true' : undefined}
-            class="font-label border-border-strong text-on-surface-muted hover:border-on-surface hover:text-on-surface aria-[current=true]:bg-editorial-accent aria-[current=true]:border-border-strong aria-[current=true]:text-on-brand focus-visible:outline-focus rounded-editorial inline-flex min-h-9 items-center border px-3 text-xs tracking-[0.14em] uppercase transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
+            class="font-label rounded-editorial border-border-strong bg-surface-raised aria-[current=true]:border-brand-300 aria-[current=true]:bg-brand-700 aria-[current=true]:text-on-brand focus-visible:outline-focus inline-flex min-h-11 items-center border-2 px-3.5 text-sm focus-visible:outline-2 focus-visible:-outline-offset-4"
           >
             {preset.label}
           </a>

@@ -1,0 +1,36 @@
+---
+/**
+ * ShowcaseMock — still drawings of the two cards whose preview is not one
+ * instance of the component: the shell's header and the button variants.
+ *
+ * @module shared/components/showcase/showcase-mock
+ */
+import { Isotipo } from '@components/logos'
+
+interface Props {
+  slug: 'header' | 'button'
+}
+
+const { slug } = Astro.props as Props
+const links = ['Anime', 'Manga', 'Music', 'Calendar', 'AniParty']
+---
+
+{
+  slug === 'header' ? (
+    <div class="font-heading bg-surface flex items-center justify-between gap-6 px-4 py-3">
+      <span class="flex items-center gap-3">
+        <Isotipo className="h-9 w-auto" />
+        <span class="text-22 leading-none font-bold tracking-tight">AniDev</span>
+      </span>
+      <span class="flex items-center gap-7 text-sm font-semibold">
+        {links.map((label) => <span>{label}</span>)}
+      </span>
+    </div>
+  ) : (
+    <div class="flex flex-col items-center gap-2">
+      <span class="button-primary min-h-11">Watch now</span>
+      <span class="button-secondary min-h-11">More info</span>
+      <span class="button-rule min-h-11">View all</span>
+    </div>
+  )
+}

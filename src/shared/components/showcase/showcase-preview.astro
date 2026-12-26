@@ -1,0 +1,44 @@
+---
+/**
+ * ShowcasePreview — a component drawn small and still on a catalog card.
+ *
+ * @module shared/components/showcase/showcase-preview
+ * @remarks
+ * Rendered by the server from the entry's fixture, then neutralised: `inert`,
+ * hidden from assistive tech and with its islands left unhydrated
+ * ({@link staticMarkup}). A component that cannot render leaves the canvas
+ * empty rather than breaking the catalog.
+ */
+import type { ShowcasePreviewSpec } from './previews'
+import ShowcaseMock from './showcase-mock.astro'
+import { staticMarkup } from './static-markup'
+import type { ShowcaseEntry } from './types'
+
+interface Props {
+  entry: ShowcaseEntry
+  spec: ShowcasePreviewSpec
+  /** Height utilities of the canvas. */
+  class?: string
+}
+
+const { entry, spec, class: className } = Astro.props as Props
+const isMock = entry.slug === 'header' || entry.slug === 'button'
+let html = ''
+try {
+  html = staticMarkup(await Astro.slots.render('default'))
+} catch {
+  html = ''
+}
+---
+
+<div class:list={['sc-preview sc-canvas border-border border-b', className]} aria-hidden="true" inert>
+  <div class="sc-scaled" data-slug={entry.slug} style={`--w:${spec.width};--s:${spec.scale}`}>
+    {
+      isMock ? (
+        <ShowcaseMock slug={entry.slug as 'header' | 'button'} />
+      ) : html ? (
+        <div class:list={[entry.stageClass]} set:html={html} />
+      ) : null
+    }
+  </div>
+</div>

@@ -1,69 +1,50 @@
 ---
 /**
- * ShowcaseProps panel — what the component was actually rendered with.
+ * ShowcaseProps — what the component was actually rendered with: one row per
+ * prop and the resolved object.
  *
  * @module shared/components/showcase/showcase-props
- * @remarks
- * Prints the resolved props, a badge saying whether the base record came from a
- * live service or from the domain fixture, and a copy-link button (revealed by
- * {@link initCopyLink}; the URL is the state). A playground silently showing a
- * fixture would be worse than none.
  */
-import { Icon } from '@components/icon'
-import { IconLink } from '@components/icon/icons'
-import type { ShowcaseProps, ShowcaseSource } from './types'
+import { SectionHeading } from '@components/section-heading'
+import { flattenProps } from './flatten-props'
+import type { ShowcaseProps } from './types'
 
 interface Props {
   props: ShowcaseProps
-  source: ShowcaseSource
 }
 
-const { props, source } = Astro.props as Props
-const isLive = source === 'live'
+const { props } = Astro.props as Props
+const rows = flattenProps(props)
+const head = 'font-label text-on-surface-muted text-11 py-2.5 pr-3 text-left leading-tight tracking-[0.18em] uppercase'
+const cell = 'border-border border-t py-2.5 pr-3 align-top [overflow-wrap:anywhere]'
 ---
 
-<section
-  class="border-border bg-surface-raised rounded-editorial flex flex-col gap-4 border p-5"
-  aria-labelledby="showcase-resolved-heading"
->
-  <div class="flex flex-wrap items-center justify-between gap-3">
-    <h2 id="showcase-resolved-heading" class="plate-label">Resolved props</h2>
-    <span
-      class="font-label text-on-surface-muted inline-flex items-center gap-1.5 text-11 tracking-[0.18em] uppercase"
-    >
-      <span
-        aria-hidden="true"
-        class:list={[
-          'size-1.5 rounded-full',
-          isLive ? 'bg-success' : 'bg-warning',
-        ]}></span>
-      {isLive ? 'Live data' : 'Fixture'}
-    </span>
+<section aria-labelledby="showcase-props-heading">
+  <SectionHeading headingId="showcase-props-heading" title="Props" kanji="属性" emblem="document">
+    <span slot="tools" class="plate-label">{rows.length} fields</span>
+  </SectionHeading>
+  <table class="mt-5 w-full table-fixed border-collapse">
+    <thead>
+      <tr>
+        <th scope="col" class={head}>Name</th>
+        <th scope="col" class={`${head} w-[22%]`}>Type</th>
+        <th scope="col" class={`${head} w-[46%]`}>Value</th>
+      </tr>
+    </thead>
+    <tbody>
+      {
+        rows.map((row) => (
+          <tr>
+            <td class={`${cell} font-label text-sm`}>{row.name}</td>
+            <td class={`${cell} plate-label`}>{row.type}</td>
+            <td class={`${cell} text-on-surface-muted text-sm`}>{row.value}</td>
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+  <div class="border-border bg-surface-raised rounded-editorial mt-6 border p-4">
+    <h3 class="font-label text-on-surface-muted text-11 mb-3 leading-tight tracking-[0.18em] uppercase">Resolved props</h3>
+    <pre tabindex="0" class="text-on-surface-muted font-label focus-visible:outline-focus max-h-96 overflow-auto text-xs leading-relaxed [overflow-wrap:anywhere] whitespace-pre-wrap focus-visible:outline-2">{JSON.stringify(props, null, 2)}</pre>
   </div>
-
-  <pre
-    tabindex="0"
-    class="text-on-surface-muted focus-visible:outline-focus font-label max-h-96 overflow-auto text-xs leading-relaxed focus-visible:outline-2">{
-      JSON.stringify(props, null, 2)
-    }</pre>
-
-  <button
-    type="button"
-    data-copy-link
-    hidden
-    class="button-secondary self-start"
-  >
-    <Icon icon={IconLink} aria-hidden="true" class="size-4" />
-    <span data-copy-label>Copy link</span>
-  </button>
 </section>
-
-<script>
-  import { initCopyLink } from './copy-link'
-
-  let handle = initCopyLink()
-  document.addEventListener('astro:page-load', () => {
-    handle?.destroy()
-    handle = initCopyLink()
-  })
-</script>

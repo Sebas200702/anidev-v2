@@ -27,8 +27,8 @@ describe('groupEntries', () => {
   })
 
   it('appends an unregistered owner instead of hiding it', () => {
-    const groups = groupEntries([entry('a', 'shared'), entry('b', 'party')])
-    expect(groups.at(-1)).toMatchObject({ id: 'party', label: 'Party' })
+    const groups = groupEntries([entry('a', 'shared'), entry('b', 'labs')])
+    expect(groups.at(-1)).toMatchObject({ id: 'labs', label: 'Labs' })
     expect(groups.at(-1)?.items).toHaveLength(1)
   })
 })

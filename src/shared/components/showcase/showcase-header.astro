@@ -1,60 +1,62 @@
 ---
 /**
- * ShowcaseHeader — opening band: kicker, the only `<h1>`, lede and doc links.
+ * ShowcaseHeader — opening of a playground: breadcrumb, name, summary, where
+ * its data comes from, its tallies and the copy-link button.
  *
  * @module shared/components/showcase/showcase-header
- * @remarks
- * Sibling of `DocsHeader`: kicker, display title, lede and a plate label. For a
- * playground the kicker is the owner and the title the component.
  */
-import { SHOWCASE_OWNERS } from './constants'
-import type { ShowcaseEntry } from './types'
+import { Icon } from '@components/icon'
+import { IconLink } from '@components/icon/icons'
+import { SHOWCASE_PATH } from './constants'
+import { ownerOf } from './group-entries'
+import type { ShowcaseEntry, ShowcaseSource } from './types'
 
 interface Props {
-  entry?: ShowcaseEntry
-  total: number
+  entry: ShowcaseEntry
+  source: ShowcaseSource
 }
 
-const { entry, total } = Astro.props as Props
-
-const owner = entry
-  ? (SHOWCASE_OWNERS.find((item) => item.id === entry.owner)?.label ??
-    entry.owner)
-  : undefined
-const lede = entry
-  ? entry.summary
-  : 'Every presentational component, rendered by the server against real data and drivable prop by prop. Every state is a URL.'
+const { entry, source } = Astro.props as Props
+const owner = ownerOf(entry.owner)
+const isLive = source === 'live'
 ---
 
-<header class="border-border relative isolate border-b pb-10">
-  <span
-    aria-hidden="true"
-    lang="ja"
-    class="text-editorial-accent pointer-events-none absolute -top-2 -left-2 -z-10 text-[clamp(120px,22vw,300px)] leading-none font-black whitespace-nowrap opacity-[0.06] select-none"
-    >見本</span
-  >
-  <div class="flex min-w-0 flex-col gap-5">
-    <p class="kicker">{owner ?? 'Living documentation'}</p>
-    <h1
-      class="font-heading text-on-surface text-[clamp(34px,5vw,64px)] leading-[1.04] font-bold tracking-tight text-balance"
-    >
-      {entry ? entry.title : 'Component showcase'}
-    </h1>
-    <p class="text-on-surface-muted max-w-[60ch] text-lg leading-relaxed text-pretty">
-      {lede}
-    </p>
-    <p class="plate-label flex flex-wrap items-center gap-x-4 gap-y-1">
-      <span>{total} components</span>
-      <a
-        href="/design-system"
-        class="hover:text-on-surface focus-visible:outline-focus underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2"
-        >Design system</a
-      >
-      <a
-        href="/docs"
-        class="hover:text-on-surface focus-visible:outline-focus underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2"
-        >API docs</a
-      >
-    </p>
+<header class="border-border flex flex-col gap-3 border-b pb-6">
+  <nav aria-label="Breadcrumb" class="font-label text-on-surface-muted text-11 flex flex-wrap gap-2 tracking-[0.18em] uppercase">
+    <a href={SHOWCASE_PATH} class="hover:text-on-surface focus-visible:outline-focus focus-visible:outline-2">Showcase</a>
+    <span aria-hidden="true">/</span>
+    <a href={`${SHOWCASE_PATH}?owner=${owner.id}`} class="hover:text-on-surface focus-visible:outline-focus focus-visible:outline-2">{owner.label}</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page" class="text-on-surface">{entry.title}</span>
+  </nav>
+  <div class="flex flex-wrap items-end justify-between gap-4">
+    <div class="flex min-w-0 flex-col gap-2">
+      <h1 class="font-heading text-on-surface text-[clamp(32px,4vw,52px)] leading-none font-bold break-words uppercase">
+        {entry.title}
+      </h1>
+      <p class="text-on-surface-muted max-w-[60ch] text-lg">{entry.summary}</p>
+    </div>
+    <div class="flex flex-wrap items-center gap-3">
+      <span class:list={['font-label rounded-editorial text-11 inline-flex min-h-8 items-center border px-3 tracking-[0.18em] uppercase', isLive ? 'border-brand-700 text-brand-300' : 'border-border-strong text-on-surface-muted']}>
+        {isLive ? 'Live data' : 'Fixture'}
+      </span>
+      <span class="plate-label">
+        {owner.label} · {entry.controls.length} props · {entry.presets?.length ?? 0} presets
+      </span>
+      <button type="button" data-copy-link hidden class="button-secondary min-h-11">
+        <Icon icon={IconLink} aria-hidden="true" class="size-4" />
+        <span data-copy-label>Copy link</span>
+      </button>
+    </div>
   </div>
 </header>
+
+<script>
+  import { initCopyLink } from './copy-link'
+
+  let handle = initCopyLink()
+  document.addEventListener('astro:page-load', () => {
+    handle?.destroy()
+    handle = initCopyLink()
+  })
+</script>

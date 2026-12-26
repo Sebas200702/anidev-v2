@@ -1,0 +1,70 @@
+---
+/**
+ * ShowcaseCard — one component of the catalog: its preview when the board
+ * draws one, name, summary and tallies. The name's link covers the card.
+ *
+ * @module shared/components/showcase/showcase-card
+ */
+import { SHOWCASE_PATH } from './constants'
+import { SHOWCASE_PREVIEWS } from './previews'
+import ShowcasePreview from './showcase-preview.astro'
+import type { ShowcaseEntry } from './types'
+
+interface Props {
+  entry: ShowcaseEntry
+  /** Outside the drawn set: shown only once searched. */
+  extra?: boolean
+  /** Compact card of the previous/next pair. */
+  compact?: boolean
+}
+
+const { entry, extra = false, compact = false } = Astro.props as Props
+// The previous/next pair is drawn with a preview whatever the component is.
+const spec =
+  SHOWCASE_PREVIEWS[entry.slug] ??
+  (compact ? { width: 380, scale: 0.75 } : undefined)
+const Component = entry.component
+const presets = entry.presets?.length ?? 0
+const count = (value: number, noun: string) =>
+  `${value || 'No'} ${value === 1 ? noun : `${noun}s`}`
+const tally = `${count(entry.controls.length, 'prop')} · ${count(presets, 'preset')}`
+---
+
+<article
+  class:list={[
+    'border-border bg-surface-raised rounded-editorial hover:border-border-strong has-focus-visible:outline-focus relative flex min-w-0 flex-col overflow-hidden border transition-colors has-focus-visible:outline-2 has-focus-visible:outline-offset-2',
+    !compact && spec?.wide && 'col-span-2',
+  ]}
+  data-filter-text={compact ? undefined : `${entry.title} ${entry.owner} ${entry.summary}`}
+  data-filter-extra={extra ? 'true' : undefined}
+  data-desktop-only={!compact && spec?.desktopOnly ? '' : undefined}
+  hidden={extra}
+>
+  {
+    spec && !extra && (
+      <ShowcasePreview
+        entry={entry}
+        spec={compact ? { ...spec, scale: spec.scale * 0.6 } : spec}
+        class={compact ? 'h-28' : spec.wide ? 'h-36.5 md:h-50' : 'h-29.5 md:h-50'}
+      >
+        {Component && <Component {...entry.fixture} />}
+      </ShowcasePreview>
+    )
+  }
+  <div class="flex min-w-0 flex-1 flex-col gap-1 p-3">
+    <h3 class="font-heading text-15 truncate font-bold">
+      <a href={`${SHOWCASE_PATH}?component=${entry.slug}`} class="after:absolute after:inset-0 focus-visible:outline-none">
+        {entry.title}
+      </a>
+    </h3>
+    {!compact && <p class="text-on-surface-muted text-13 line-clamp-1 max-md:hidden">{entry.summary}</p>}
+    <div class="mt-auto flex flex-wrap items-center justify-between gap-2">
+      {!entry.renderedByShell && <p class="plate-label">{tally}</p>}
+      {
+        entry.renderedByShell && (
+          <span class="font-label border-border-strong text-on-surface-muted rounded-editorial text-10 ml-auto border px-1.5 py-1 leading-none tracking-[0.14em] uppercase">In shell</span>
+        )
+      }
+    </div>
+  </div>
+</article>
