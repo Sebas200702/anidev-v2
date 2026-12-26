@@ -17,8 +17,8 @@ const { native, name } = Astro.props as Props
 
 <div
   aria-hidden="true"
-  class="border-border-strong bg-surface-raised shadow-hard flex aspect-square w-36 shrink-0 flex-col items-center justify-center gap-3 rounded-lg border-2 p-4 text-center md:w-[210px]"
+  class="border-border-strong bg-surface-raised shadow-hard flex aspect-square w-36 shrink-0 flex-col items-center justify-center gap-2.5 rounded-lg border-2 p-3 text-center md:w-[210px]"
 >
-  {native && <span lang="ja" class="font-heading text-on-surface text-sm leading-snug break-all md:text-xl">{native}</span>}
-  <span class={native ? 'plate-label' : 'font-heading text-on-surface text-lg font-bold uppercase md:text-2xl'}>{name}</span>
+  {native && <span lang="ja" class="font-heading text-on-surface text-xl leading-tight font-bold text-balance break-all md:text-30">{native}</span>}
+  <span class={native ? 'font-heading text-on-surface-muted text-9 font-bold tracking-[0.24em] uppercase md:text-xs' : 'font-heading text-on-surface text-lg font-bold uppercase md:text-2xl'}>{name}</span>
 </div>

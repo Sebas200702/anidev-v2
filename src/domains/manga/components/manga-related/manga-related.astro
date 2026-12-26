@@ -10,7 +10,7 @@
  * The page route resolves the data; titles missing from the catalog, under
  * the parental floor or whose relation points at the wrong entity never reach
  * this component. Overview passes `limit` + `viewAllHref`; the Related tab
- * omits `limit` and auto-fills columns.
+ * omits `limit`, auto-fills columns and offers the list view.
  *
  * @example
  * ```astro
@@ -28,6 +28,7 @@ import type { AnimeCard as AnimeCardData } from '@anime/types'
 import type { MangaRelatedWork } from '@manga/mappers/manga-related'
 import { SearchBookCard } from '@search/components/search-book-card'
 import { buildRelatedItems } from './helpers'
+import MangaRelatedRows from './related-rows.astro'
 
 interface Props {
   anime: AnimeCardData[]
@@ -51,9 +52,10 @@ const isFull = limit === undefined
   title="Related"
   viewAllHref={hasMore ? viewAllHref : undefined}
   viewAllLabel={`View all ${total}`}
+  count={isFull ? `${total} titles` : undefined}
+  view={isFull ? 'grid' : undefined}
 >
-  {isFull && <p slot="meta" class="plate-label">{total} titles</p>}
-  <div class="@container">
+  <div data-view="grid" class="@container">
     <ul class:list={['grid gap-x-4 gap-y-8', getDetailCardGrid('poster', isFull)]}>
       {
         shown.map(({ key, label, anime: card, row }) => (
@@ -65,4 +67,5 @@ const isFull = limit === undefined
       }
     </ul>
   </div>
+  {isFull && <MangaRelatedRows items={shown} />}
 </DetailSection>
