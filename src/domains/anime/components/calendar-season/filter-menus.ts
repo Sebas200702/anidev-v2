@@ -26,7 +26,9 @@ export const buildFilterMenus = (
     isCurrent: boolean,
     data?: Record<string, string>
   ) => ({ label, href: seasonHref(state, change), isCurrent, data })
-  const genres = [...new Set(items.flatMap((anime) => anime.genres))].sort()
+  const genres = [...new Set(items.flatMap((anime) => anime.genres))].sort(
+    (a, b) => a.localeCompare(b)
+  )
   return [
     {
       label: 'Format',
