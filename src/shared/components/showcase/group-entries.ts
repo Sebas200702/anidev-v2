@@ -30,6 +30,23 @@ export interface ShowcaseControlGroup {
 const capitalize = (value: string) =>
   value.charAt(0).toUpperCase() + value.slice(1)
 
+/** Label, Japanese word and emblem of an owner, known or not. */
+export const ownerOf = (id: string) =>
+  SHOWCASE_OWNERS.find((owner) => owner.id === id) ?? {
+    id,
+    label: capitalize(id),
+    kanji: undefined,
+    emblem: undefined,
+  }
+
+/** The entries before and after `slug` in registry order, wrapping around. */
+export const neighbours = (entries: readonly ShowcaseEntry[], slug: string) => {
+  const index = entries.findIndex((entry) => entry.slug === slug)
+  const at = (offset: number) =>
+    entries[(index + offset + entries.length) % entries.length] as ShowcaseEntry
+  return { previous: at(-1), next: at(1) }
+}
+
 /**
  * Groups entries by owner in {@link SHOWCASE_OWNERS} order.
  *
@@ -45,20 +62,13 @@ const capitalize = (value: string) =>
 export const groupEntries = (
   entries: readonly ShowcaseEntry[]
 ): ShowcaseGroup[] => {
-  const known = new Set<string>(SHOWCASE_OWNERS.map((owner) => owner.id))
-  const unknown = [
-    ...new Set(
-      entries.map((entry) => entry.owner).filter((id) => !known.has(id))
-    ),
-  ]
-  const owners = [
-    ...SHOWCASE_OWNERS.map(({ id, label }) => ({ id: id as string, label })),
-    ...unknown.map((id) => ({ id, label: capitalize(id) })),
-  ]
-  return owners
-    .map((owner) => ({
-      ...owner,
-      items: entries.filter((entry) => entry.owner === owner.id),
+  const known = SHOWCASE_OWNERS.map((owner) => owner.id as string)
+  const ids = new Set([...known, ...entries.map((entry) => entry.owner)])
+  return [...ids]
+    .map((id) => ({
+      id,
+      label: ownerOf(id).label,
+      items: entries.filter((entry) => entry.owner === id),
     }))
     .filter((group) => group.items.length > 0)
 }

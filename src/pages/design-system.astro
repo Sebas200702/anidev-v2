@@ -11,13 +11,25 @@
  * @see {@link DesignSystem}
  */
 import { DesignSystem } from '@components/design-system'
+import { MediaRow } from '@components/media-row'
 import Base from '@layouts/base-layout.astro'
+import { ControlSpecimens } from '@settings/components/control-specimens'
+import { showcaseEntries } from '@/pages/_showcase-entries'
+
+/** The registry entry of a slug: its component with its fixture. */
+const specimen = (slug: string) => {
+  const entry = showcaseEntries.find((item) => item.slug === slug)
+  return { Component: entry?.component, props: entry?.fixture ?? {} }
+}
+
+const cards = ['anime-card', 'search-book-card', 'search-song-tile', 'search-character-card'].map(specimen)
+const song = specimen('search-song-card')
+const row = specimen('media-row')
 
 const metadata = {
   title: 'Design system - AniDev',
-  description: 'Dark editorial tokens: type, color, buttons, surfaces and rules.',
+  description: 'The tokens, type and pieces AniDev is built with.',
   imageUrl: '',
-  url: '/design-system',
 }
 ---
 
@@ -28,7 +40,26 @@ const metadata = {
   url={Astro.url.pathname}
   noIndex
 >
-  <div class="mx-auto flex w-full max-w-6xl flex-col gap-10 px-4 py-12 md:px-8 md:py-16">
-    <DesignSystem />
+  <div class="page-gutter py-8 md:py-12">
+    <DesignSystem>
+      <div slot="song" inert>{song.Component && <song.Component {...song.props} />}</div>
+      <Fragment slot="cards">
+        {cards.map(({ Component, props }) => (
+          <div class="min-w-0">{Component && <Component {...props} />}</div>
+        ))}
+      </Fragment>
+      <Fragment slot="rows">
+        <div inert><MediaRow {...(row.props as { title: string; href: string })} /></div>
+        <div class="flex min-w-0 flex-col gap-2" inert>
+          {song.Component && <song.Component {...song.props} />}
+          {song.Component && <song.Component {...song.props} />}
+        </div>
+      </Fragment>
+      <Fragment slot="band">
+        <div inert>{song.Component && <song.Component {...song.props} />}</div>
+        <div inert>{song.Component && <song.Component {...song.props} />}</div>
+      </Fragment>
+      <ControlSpecimens slot="controls" />
+    </DesignSystem>
   </div>
 </Base>

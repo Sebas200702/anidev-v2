@@ -1,0 +1,51 @@
+---
+/**
+ * DsPixel — section emblems, page scenes and the rules of the pixel art.
+ *
+ * @module shared/components/design-system/sections/ds-pixel
+ */
+import { PixelEmblem } from '@components/pixel-emblem'
+import { PixelScene } from '@components/pixel-scene'
+
+const emblems = [
+  ['color', 'star'], ['manga', 'book'], ['picks', 'bookmark'], ['anime', 'tv'],
+  ['music', 'cassette'], ['episodes', 'list'], ['characters', 'team'], ['timeline', 'route'],
+  ['search', 'magnifier'], ['favorites', 'heart'], ['artists', 'mic'], ['gallery', 'image'],
+] as const
+const scenes = [
+  { name: 'about', label: 'About: the room' },
+  { name: 'faq', label: 'FAQ: the owl' },
+  { name: 'privacy', label: 'Privacy: the safe' },
+] as const
+const rules = [
+  'One subject per page, never the same one twice.',
+  'Every blue follows the accent.',
+  'No tile or frame behind it.',
+  'People are always portraits; site users are round.',
+]
+---
+
+<ul class="grid grid-cols-4 gap-4 md:grid-cols-6">
+  {emblems.map(([label, name]) => (
+    <li class="flex flex-col items-center gap-1.5">
+      <span class="flex items-end gap-2">
+        <PixelEmblem name={name} class="size-6" />
+        <PixelEmblem name={name} class="size-4" />
+      </span>
+      <span class="plate-label">{label}</span>
+    </li>
+  ))}
+</ul>
+<ul class="grid gap-4 md:grid-cols-3">
+  {scenes.map((scene) => (
+    <li class="flex flex-col items-center gap-2">
+      <PixelScene name={scene.name} class="w-44" />
+      <span class="text-on-surface-muted text-13">{scene.label}</span>
+    </li>
+  ))}
+</ul>
+<ul class="grid gap-x-6 gap-y-2 md:grid-cols-2">
+  {rules.map((rule) => (
+    <li class="border-brand-600 text-on-surface-muted text-13 border-l-2 pl-3">{rule}</li>
+  ))}
+</ul>

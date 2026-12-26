@@ -1,0 +1,41 @@
+---
+/**
+ * ShowcaseBrowse — the previous and next components of the registry.
+ *
+ * @module shared/components/showcase/showcase-browse
+ */
+import { Icon } from '@components/icon'
+import { IconChevronLeft, IconChevronRight } from '@components/icon/icons'
+import { SectionHeading } from '@components/section-heading'
+import { SHOWCASE_PATH } from './constants'
+import ShowcaseCard from './showcase-card.astro'
+import type { ShowcaseEntry } from './types'
+
+interface Props {
+  previous: ShowcaseEntry
+  next: ShowcaseEntry
+}
+
+const { previous, next } = Astro.props as Props
+const link = 'font-label text-brand-300 focus-visible:outline-focus text-11 flex min-h-11 items-center gap-2 tracking-[0.18em] uppercase focus-visible:outline-2'
+---
+
+<section aria-labelledby="showcase-browse-heading">
+  <SectionHeading headingId="showcase-browse-heading" title="Keep browsing" kanji="続き" emblem="bars">
+    <span slot="tools" class="plate-label">Registry order</span>
+  </SectionHeading>
+  <div class="grid grid-cols-2 gap-3 pt-5 md:gap-6">
+    <div class="flex min-w-0 flex-col gap-2">
+      <a href={`${SHOWCASE_PATH}?component=${previous.slug}`} class={link}>
+        <Icon icon={IconChevronLeft} aria-hidden="true" class="size-4 shrink-0" />Previous component
+      </a>
+      <ShowcaseCard entry={previous} compact />
+    </div>
+    <div class="flex min-w-0 flex-col gap-2">
+      <a href={`${SHOWCASE_PATH}?component=${next.slug}`} class={`${link} justify-end text-right`}>
+        Next component<Icon icon={IconChevronRight} aria-hidden="true" class="size-4 shrink-0" />
+      </a>
+      <ShowcaseCard entry={next} compact />
+    </div>
+  </div>
+</section>

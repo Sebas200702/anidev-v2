@@ -1,54 +1,70 @@
 ---
 /**
- * DesignSystem — the token docs, rendered as a page.
+ * DesignSystem — the tokens, type and pieces of the app, as a page.
  *
  * @module shared/components/design-system
  * @remarks
- * Presentational assembly of the private `sections/`. Zero data-fetching:
- * every specimen is static markup over `@theme` tokens, so the page doubles
- * as the visual contract for the landing work ahead.
+ * Presentational assembly with zero data-fetching. `shared/` cannot import
+ * the domains, so their cards and controls arrive as slots from the route:
+ * `song`, `cards`, `rows` and `controls`.
  *
  * @example
  * ```astro
  * import { DesignSystem } from '@components/design-system'
- * <DesignSystem />
+ * <DesignSystem><AnimeCard slot="cards" anime={anime} /></DesignSystem>
  * ```
  *
  * @see {@link module:pages/design-system}
  */
+import DsFollow from './ds-follow.astro'
+import DsHero from './ds-hero.astro'
+import DsSection from './ds-section.astro'
+import DsToc from './ds-toc.astro'
 import DsButtons from './sections/ds-buttons.astro'
+import DsCards from './sections/ds-cards.astro'
 import DsColors from './sections/ds-colors.astro'
+import DsControls from './sections/ds-controls.astro'
+import DsHeader from './sections/ds-header.astro'
+import DsPixel from './sections/ds-pixel.astro'
 import DsRules from './sections/ds-rules.astro'
 import DsSurfaces from './sections/ds-surfaces.astro'
 import DsType from './sections/ds-type.astro'
+import '@styles/design-system.css'
 ---
 
-<div class="flex flex-col gap-16">
-  <header class="flex flex-col gap-4">
-    <p class="font-label text-focus text-11 tracking-[0.2em] uppercase">
-      DS · Vol.01 — AniDev
-    </p>
-    <h1 class="font-display text-on-surface text-5xl leading-[0.95] font-black tracking-tight uppercase md:text-8xl">
-      Dark
-      <span class="text-brand-300">Editorial</span>
-    </h1>
-    <p class="text-m text-on-surface-muted max-w-prose">
-      Misma paleta dark + brand, lenguaje de las refs: display condensado,
-      Space Mono protagonista, hairlines, sombra dura y manifiesto.
-    </p>
-    <p class="plate-label">
-      Components in use:
-      <a
-        href="/showcase"
-        class="text-editorial-ink focus-visible:outline-focus underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2"
-        >Component showcase</a
-      >
-    </p>
-  </header>
+<div class="flex min-w-0 flex-col gap-10">
+  <DsHero />
+  <DsFollow><slot name="song" /></DsFollow>
 
-  <DsType />
-  <DsColors />
-  <DsButtons />
-  <DsSurfaces />
-  <DsRules />
+  <div class="grid min-w-0 gap-8 min-[1100px]:grid-cols-[180px_minmax(0,1fr)]">
+    <DsToc />
+    <div class="flex min-w-0 flex-col gap-14">
+      <DsSection id="color"><DsColors /></DsSection>
+      <DsSection id="type"><DsType /></DsSection>
+      <DsSection id="header"><DsHeader /></DsSection>
+      <DsSection id="buttons"><DsButtons /></DsSection>
+      <DsSection id="cards">
+        <DsCards>
+          <slot name="cards" />
+          <slot name="rows" slot="rows" />
+        </DsCards>
+      </DsSection>
+      <DsSection id="controls">
+        <DsControls><slot name="controls" /></DsControls>
+      </DsSection>
+      <DsSection id="pixel"><DsPixel /></DsSection>
+      <DsSection id="shape">
+        <DsSurfaces><slot name="band" /></DsSurfaces>
+      </DsSection>
+      <DsSection id="rules"><DsRules /></DsSection>
+
+      <div class="border-border-strong shadow-hard rounded-editorial flex flex-wrap items-center justify-between gap-4 border-2 p-5">
+        <p class="text-on-surface-muted">
+          <strong class="text-on-surface">See them live.</strong> Every component,
+          rendered by the server and editable prop by prop.
+        </p>
+        <a href="/showcase" class="button-secondary min-h-11">Component showcase</a>
+      </div>
+    </div>
+  </div>
 </div>

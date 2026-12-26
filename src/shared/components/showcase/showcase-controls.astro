@@ -20,17 +20,20 @@ import {
   SHOWCASE_PATH,
   SHOWCASE_WIDTH_PARAM,
 } from './constants'
+import { propText } from './flatten-props'
 import { groupControls, showcaseHref } from './group-entries'
 import ShowcaseField from './showcase-field.astro'
-import type { ShowcaseControl } from './types'
+import type { ShowcaseControl, ShowcaseProps } from './types'
 
 interface Props {
+  /** Props the component was rendered with; the fields show them. */
+  props: ShowcaseProps
   slug: string
   controls: readonly ShowcaseControl[]
   params: URLSearchParams
 }
 
-const { slug, controls, params } = Astro.props as Props
+const { slug, controls, params, props } = Astro.props as Props
 
 const valueOf = (name: string) => params.getAll(name).at(-1) ?? ''
 const width = valueOf(SHOWCASE_WIDTH_PARAM)
@@ -48,11 +51,15 @@ const resetHref = showcaseHref(new URLSearchParams(), {
   class="flex flex-col gap-6"
   aria-label="Component props"
 >
+  <div class="flex items-center justify-between gap-3">
+    <h2 class="font-heading text-18 font-bold uppercase">Controls</h2>
+    <a href={resetHref} class="button-rule min-h-11">Reset</a>
+  </div>
   <input type="hidden" name="component" value={slug} />
   {width && <input type="hidden" name={SHOWCASE_WIDTH_PARAM} value={width} />}
 
-  <fieldset class="border-border flex flex-col gap-4 border-t pt-4">
-    <legend class="plate-label pr-3">Record</legend>
+  <fieldset class="flex min-w-0 flex-col gap-3">
+    <legend class="font-heading text-15 mb-3 font-bold uppercase">Record</legend>
     <TextField
       id="control-record-id"
       name="id"
@@ -67,19 +74,16 @@ const resetHref = showcaseHref(new URLSearchParams(), {
 
   {
     groups.map((group) => (
-      <fieldset class="border-border flex flex-col gap-4 border-t pt-4">
-        <legend class="plate-label pr-3">{group.label}</legend>
+      <fieldset class="flex min-w-0 flex-col gap-3">
+        <legend class="font-heading text-15 mb-3 font-bold uppercase">{group.label}</legend>
         {group.controls.map((control) => (
-          <ShowcaseField control={control} value={valueOf(control.name)} />
+          <ShowcaseField control={control} value={params.has(control.name) ? valueOf(control.name) : propText(props, control.name)} />
         ))}
       </fieldset>
     ))
   }
 
-  <div class="flex flex-wrap items-center gap-3">
-    <Button type="submit" title="Apply" variant="button-primary" />
-    <a href={resetHref} class="button-ghost">Reset</a>
-  </div>
+  <Button type="submit" title="Apply" variant="button-primary" />
 </form>
 
 <script>

@@ -1,0 +1,40 @@
+---
+/**
+ * DsHero — title, the accent swatches that repaint the page and the scene.
+ *
+ * @module shared/components/design-system/ds-hero
+ * @remarks The swatches are radios: CSS `:has()` does the repainting, so it
+ * works without JavaScript and keeps nothing.
+ */
+import { PixelScene } from '@components/pixel-scene'
+import { buildBrand } from '@utils/theme/scales'
+import { THEME_ACCENTS } from '@utils/theme'
+import { accentCss, accentId } from './tokens'
+
+const css = accentCss(THEME_ACCENTS, (color) => buildBrand(color, 'dark'))
+---
+
+<style is:inline set:html={css}></style>
+
+<header class="relative isolate grid items-center gap-6 pb-6 md:grid-cols-[minmax(0,1fr)_auto]">
+  <span lang="ja" aria-hidden="true" class="text-editorial-accent pointer-events-none absolute -top-6 -left-2 -z-10 text-[clamp(120px,18vw,240px)] leading-none font-black whitespace-nowrap opacity-5">設計</span>
+  <div class="flex min-w-0 flex-col gap-6">
+    <div class="flex flex-col gap-3">
+      <p class="kicker">Project</p>
+      <h1 class="font-heading text-on-surface text-[clamp(34px,5.4vw,68px)] leading-tight font-bold tracking-tight">Design system</h1>
+      <p class="text-on-surface-muted text-lg">The tokens, type and pieces AniDev is built with.</p>
+    </div>
+    <fieldset class="group/accent">
+      <legend class="plate-label mb-3">Accent color</legend>
+      <div class="flex flex-wrap gap-3 p-1">
+        {THEME_ACCENTS.map(({ name, color }) => (
+          <label class="relative grid size-8 cursor-pointer place-items-center rounded-full has-checked:outline-on-surface has-checked:outline-2 has-checked:outline-offset-2 has-focus-visible:ring-2 has-focus-visible:ring-focus" style={`background:${color}`} title={name}>
+            <input type="radio" id={accentId(name)} name="ds-accent" value={name} checked={name === 'Blue'} class="sr-only" />
+            <span class="sr-only">{name}</span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  </div>
+  <PixelScene name="design-system" class="w-60 justify-self-center" />
+</header>

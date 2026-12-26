@@ -1,0 +1,45 @@
+/* Forced hover of the button specimens on /design-system: the same values the
+   classes apply on a real pointer. */
+.ds-hover.button-primary {
+  background: var(--color-brand-800);
+  box-shadow: var(--shadow-hard);
+}
+.ds-hover.button-secondary {
+  border-color: var(--color-on-surface);
+  background: color-mix(in srgb, var(--color-neutral-300) 10%, transparent);
+  box-shadow: var(--shadow-hard-sm);
+}
+.ds-hover.button-tertiary {
+  background: var(--color-neutral-100);
+  box-shadow: var(--shadow-hard);
+}
+.ds-hover.button-ghost {
+  border-style: solid;
+  border-color: var(--color-on-surface);
+  color: var(--color-on-surface);
+  background: color-mix(in srgb, var(--color-neutral-300) 10%, transparent);
+}
+.ds-hover.button-destructive {
+  background: color-mix(in srgb, var(--color-danger) 90%, transparent);
+  box-shadow: var(--shadow-hard-danger);
+}
+.ds-hover.button-terminal {
+  border-color: var(--color-on-surface);
+  background: var(--color-on-surface);
+  color: var(--color-surface);
+}
+.ds-hover.button-rule {
+  border-color: var(--color-on-surface);
+  color: var(--color-on-surface);
+  background: color-mix(in srgb, var(--color-neutral-300) 10%, transparent);
+}
+.ds-hover.button-manifesto {
+  background: var(--color-editorial-accent);
+  color: var(--color-on-brand);
+}
+
+/* The band specimen stays inside its column. */
+.page-band-demo [data-band] {
+  --band-bleed: 1rem;
+  margin: 0;
+}

@@ -17,34 +17,10 @@
  * @see {@link parseControlValues}
  * @see {@link resolveShowcaseProps}
  */
-import { animeShowcaseEntries } from '@anime/showcase'
-import { authShowcaseEntries } from '@auth/showcase'
-import { mangaShowcaseEntries } from '@manga/showcase'
-import { musicShowcaseEntries } from '@music/showcase'
-import { partyShowcaseEntries } from '@party/showcase'
-import { peopleShowcaseEntries } from '@people/showcase'
-import { playerShowcaseEntries } from '@player/showcase'
-import { producerShowcaseEntries } from '@producer/showcase'
-import { groupEntries, parseControlValues, parseWidth, resolveShowcaseProps, sharedShowcaseEntries, ShowcaseHeader, ShowcaseIndex, ShowcaseNav, ShowcasePresets, ShowcasePanel, ShowcaseStage, type ShowcaseProps } from '@components/showcase'
+import { catalogGroups, groupEntries, neighbours, parseControlValues, parseWidth, resolveShowcaseProps, ShowcaseBrowse, ShowcaseChips, ShowcaseHeader, ShowcaseHero, ShowcaseIndex, ShowcasePanel, ShowcasePropsPanel, ShowcaseStage, type ShowcaseProps } from '@components/showcase'
 import Base from '@layouts/base-layout.astro'
-import { searchShowcaseEntries } from '@search/showcase'
-import { settingsShowcaseEntries } from '@settings/showcase'
-import { userShowcaseEntries } from '@user/showcase'
-
-const entries = [
-  ...sharedShowcaseEntries,
-  ...animeShowcaseEntries,
-  ...mangaShowcaseEntries,
-  ...musicShowcaseEntries,
-  ...partyShowcaseEntries,
-  ...peopleShowcaseEntries,
-  ...playerShowcaseEntries,
-  ...producerShowcaseEntries,
-  ...searchShowcaseEntries,
-  ...settingsShowcaseEntries,
-  ...userShowcaseEntries,
-  ...authShowcaseEntries,
-]
+import { showcaseEntries as entries } from '@/pages/_showcase-entries'
+import '@styles/showcase.css'
 
 const params = Astro.url.searchParams
 const slug = params.get('component')
@@ -76,8 +52,9 @@ const resolved = entry
     })
   : undefined
 
-const groups = groupEntries(entries)
 const width = parseWidth(params)
+const owner = params.get('owner') ?? undefined
+const around = entry ? neighbours(entries, entry.slug) : undefined
 
 const title = entry ? `${entry.title} · Showcase` : 'Component showcase'
 ---
@@ -89,51 +66,25 @@ const title = entry ? `${entry.title} · Showcase` : 'Component showcase'
   url={Astro.url.pathname}
   noIndex
 >
-  <div class="page-gutter py-10 md:py-16">
-    <ShowcaseHeader entry={entry} total={entries.length} />
-
-    <div
-      class="pt-10 lg:grid lg:grid-cols-[15rem_minmax(0,1fr)] lg:items-start lg:gap-12"
-    >
-      <aside
-        class="lg:sticky lg:top-28 lg:max-h-[calc(100dvh-8rem)] lg:overflow-y-auto lg:pr-2"
-      >
-        <ShowcaseNav groups={groups} activeSlug={entry?.slug} />
-      </aside>
-
-      <div class="flex min-w-0 flex-col gap-8">
-        {
-          entry && resolved ? (
-            <>
-              {entry.presets && entry.presets.length > 0 && (
-                <ShowcasePresets
-                  slug={entry.slug}
-                  presets={entry.presets}
-                  params={params}
-                />
-              )}
-
-              <div class="grid grid-cols-1 gap-8">
-                <ShowcaseStage
-                  entry={entry}
-                  props={resolved.props}
-                  params={params}
-                  width={width.id}
-                />
-
-                <ShowcasePanel
-                  entry={entry}
-                  props={resolved.props}
-                  source={resolved.source}
-                  params={params}
-                />
-              </div>
-            </>
-          ) : (
-            <ShowcaseIndex groups={groups} />
-          )
-        }
-      </div>
-    </div>
+  <div class="page-gutter py-8 md:py-12">
+    {
+      entry && resolved && around ? (
+        <div class="flex min-w-0 flex-col gap-8">
+          <ShowcaseHeader entry={entry} source={resolved.source} />
+          <div class="grid min-w-0 gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
+            <ShowcaseStage entry={entry} props={resolved.props} params={params} width={width.id} />
+            <ShowcasePanel entry={entry} props={resolved.props} params={params} />
+          </div>
+          <ShowcasePropsPanel props={resolved.props} />
+          <ShowcaseBrowse previous={around.previous} next={around.next} />
+        </div>
+      ) : (
+        <div class="flex min-w-0 flex-col gap-8">
+          <ShowcaseHero total={entries.length} />
+          <ShowcaseChips groups={groupEntries(entries)} total={entries.length} active={owner} />
+          <ShowcaseIndex groups={catalogGroups(entries, owner)} />
+        </div>
+      )
+    }
   </div>
 </Base>

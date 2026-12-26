@@ -1,0 +1,22 @@
+---
+/**
+ * DsSection — one numbered section: the shared heading and its one-line rule.
+ *
+ * @module shared/components/design-system/ds-section
+ */
+import { SectionHeading } from '@components/section-heading'
+import { DS_SECTIONS, type DsSectionId } from './constants'
+
+interface Props {
+  id: DsSectionId
+}
+
+const { id } = Astro.props as Props
+const section = DS_SECTIONS.find((item) => item.id === id)!
+---
+
+<section id={id} aria-labelledby={`${id}-heading`} class="flex min-w-0 scroll-mt-24 flex-col gap-4">
+  <SectionHeading headingId={`${id}-heading`} title={section.label} kanji={section.kanji} emblem={section.emblem} />
+  <p class="text-on-surface-muted">{section.guide}</p>
+  <slot />
+</section>

@@ -4,18 +4,23 @@
  * @module shared/components/showcase/constants
  */
 
-/** Owner groups, in the order the index renders them. */
+/**
+ * Owner groups, in the order the index renders them, each with the Japanese
+ * word and emblem of its section heading.
+ */
 export const SHOWCASE_OWNERS = [
-  { id: 'shared', label: 'Shared' },
-  { id: 'anime', label: 'Anime' },
-  { id: 'manga', label: 'Manga' },
-  { id: 'people', label: 'People' },
-  { id: 'producer', label: 'Producer' },
-  { id: 'player', label: 'Player' },
-  { id: 'search', label: 'Search' },
-  { id: 'user', label: 'User' },
-  { id: 'settings', label: 'Settings' },
-  { id: 'auth', label: 'Auth' },
+  { id: 'shared', label: 'Shared', kanji: '共通', emblem: 'bookmark' },
+  { id: 'anime', label: 'Anime', kanji: 'アニメ', emblem: 'tv' },
+  { id: 'manga', label: 'Manga', kanji: '漫画', emblem: 'book' },
+  { id: 'music', label: 'Music', kanji: '音楽', emblem: 'cassette' },
+  { id: 'people', label: 'People', kanji: '人物', emblem: 'person' },
+  { id: 'producer', label: 'Producer', kanji: '制作', emblem: 'image' },
+  { id: 'player', label: 'Player', kanji: '再生', emblem: 'screen' },
+  { id: 'search', label: 'Search', kanji: '検索', emblem: 'magnifier' },
+  { id: 'user', label: 'User', kanji: '利用者', emblem: 'heart' },
+  { id: 'settings', label: 'Settings', kanji: '設定', emblem: 'list' },
+  { id: 'auth', label: 'Auth', kanji: '認証', emblem: 'team' },
+  { id: 'party', label: 'Party', kanji: '同時', emblem: 'link' },
 ] as const
 
 /** Query parameters the route owns; a control may not claim these names. */
@@ -24,6 +29,7 @@ export const SHOWCASE_RESERVED_PARAMS = [
   'id',
   'preset',
   'width',
+  'owner',
 ] as const
 
 /** The showcase route path. */

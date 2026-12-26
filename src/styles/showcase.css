@@ -1,0 +1,54 @@
+/* Catalog and playground of /showcase: the dotted canvas and the scaled
+   preview of each card. Imported by the showcase page only. */
+.sc-canvas {
+  background-color: var(--color-surface);
+  background-image: radial-gradient(
+    var(--color-neutral-700) 1px,
+    transparent 1.2px
+  );
+  background-size: 14px 14px;
+}
+
+.sc-preview {
+  container-type: inline-size;
+  position: relative;
+  overflow: hidden;
+  contain: paint;
+  pointer-events: none;
+}
+
+/* `--w` is the layout width in px (unitless) and `--s` the drawn scale: a
+   narrower card shrinks it further, so the component is never cut. */
+.sc-scaled {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: calc(var(--w) * 1px);
+  transform: translate(-50%, -50%)
+    scale(
+      min(var(--s) * var(--k, 1), tan(atan2(100cqw - 16px, var(--w) * 1px)))
+    );
+}
+
+@media (max-width: 767px) {
+  /* The canvas is lower on phones. */
+  .sc-scaled {
+    --k: 0.72;
+  }
+
+  [data-catalog]:not([data-searching]) [data-desktop-only] {
+    display: none;
+  }
+}
+
+/* Room for the emblem a section heading hangs in its margin. */
+.sc-scaled > div:has(.section-heading) {
+  padding-inline-start: 2.5rem;
+}
+
+/* A slide is as tall as the home hero; its card shows a band of it. */
+.sc-scaled[data-slug="carousel-item"] article {
+  height: 420px;
+  min-height: 0;
+  aspect-ratio: auto;
+}

@@ -12,6 +12,8 @@ vi.mock('astro:transitions/client', () => ({ navigate }))
 class FakeForm extends FakeEventTarget {
   action: string | null = '/showcase'
   getAttribute = (name: string) => (name === 'action' ? this.action : null)
+  steppers: { hidden: boolean }[] = []
+  querySelectorAll = () => this.steppers
 }
 
 class FakeFormData {
@@ -82,6 +84,14 @@ describe('initShowcaseControls', () => {
     expect(navigate).toHaveBeenCalledWith('?component=button&label=a+b')
   })
 
+  it('reveals the steppers, which ship hidden', () => {
+    const { form } = mount()
+    const stepper = { hidden: true }
+    if (form) form.steppers = [stepper]
+    initShowcaseControls()
+    expect(stepper.hidden).toBe(false)
+  })
+
   it('destroy cancels the pending timer and removes listeners', () => {
     const { form } = mount()
     const handle = initShowcaseControls()
@@ -91,5 +101,6 @@ describe('initShowcaseControls', () => {
     expect(navigate).not.toHaveBeenCalled()
     expect(form?.listeners.get('input')?.size).toBe(0)
     expect(form?.listeners.get('change')?.size).toBe(0)
+    expect(form?.listeners.get('click')?.size).toBe(0)
   })
 })

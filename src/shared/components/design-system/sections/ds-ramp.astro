@@ -1,0 +1,32 @@
+---
+/**
+ * DsRamp — one colour scale: stacked rows on a phone, a strip from 1100px.
+ *
+ * @module shared/components/design-system/sections/ds-ramp
+ */
+import type { RampStep } from '@components/design-system/tokens'
+
+interface Props {
+  name: 'brand' | 'neutral'
+  steps: RampStep[]
+}
+
+const { name, steps } = Astro.props as Props
+/* Literal names so Tailwind generates them. */
+const SWATCH = {
+  brand: ['bg-brand-50', 'bg-brand-100', 'bg-brand-200', 'bg-brand-300', 'bg-brand-400', 'bg-brand-500', 'bg-brand-600', 'bg-brand-700', 'bg-brand-800', 'bg-brand-900', 'bg-brand-950'],
+  neutral: ['bg-neutral-50', 'bg-neutral-100', 'bg-neutral-200', 'bg-neutral-300', 'bg-neutral-400', 'bg-neutral-500', 'bg-neutral-600', 'bg-neutral-700', 'bg-neutral-800', 'bg-neutral-900', 'bg-neutral-950'],
+}
+---
+
+<div>
+  <p class="plate-label mb-2">--color-{name}-*</p>
+  <ul class="grid min-[1100px]:grid-cols-11">
+    {steps.map(({ step, hex }, index) => (
+      <li class:list={['font-label text-11 flex h-6.5 items-center justify-between px-3 min-[1100px]:h-18 min-[1100px]:flex-col min-[1100px]:items-start min-[1100px]:justify-end min-[1100px]:px-2 min-[1100px]:pb-2', SWATCH[name][index], step < 400 ? 'text-surface' : 'text-neutral-50']}>
+        <span>{step}</span>
+        <span>{hex}</span>
+      </li>
+    ))}
+  </ul>
+</div>

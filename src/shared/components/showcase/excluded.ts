@@ -28,6 +28,11 @@ export const SHOWCASE_EXCLUDED: readonly ShowcaseExclusion[] = [
     reason: `${PAGE} (hero, tabs, sections around slots)`,
   },
   { folder: 'manga/manga-page', reason: PAGE },
+  {
+    folder: 'settings/control-specimens',
+    reason:
+      'Still copies of the setting controls for /design-system, which is their playground',
+  },
   { folder: 'music/artist-details', reason: PAGE },
   {
     folder: 'party/create-room',

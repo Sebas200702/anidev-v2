@@ -1,64 +1,50 @@
 ---
 /**
- * Rules and rails: hairlines, plate marks, vertical text.
+ * DsRules — calls already made, each as a do next to its don't.
  *
  * @module shared/components/design-system/sections/ds-rules
- * @remarks
- * Private section of {@link DesignSystem}. Structure is information:
- * hairlines, grids and plate marks encode the editorial system, they never
- * decorate the catalog content itself.
  */
-import SectionShell from '@components/design-system/section-shell.astro'
+import { MediaPlaceholder } from '@components/media-placeholder'
+import { PixelEmblem } from '@components/pixel-emblem'
+
+const pairs = ['header', 'button', 'portrait', 'emblem'] as const
+const notes = {
+  header: ['One title line per header.', 'No second rule above or under it.'],
+  button: ['Use a class of the catalogue.', 'No pills, gradients or new shapes.'],
+  portrait: ['Characters and artists are portraits.', 'No circles for them.'],
+  emblem: ['Neighbours get different emblems.', 'No repeated emblem side by side.'],
+}
+const title = 'font-heading font-bold tracking-[0.12em] uppercase'
 ---
 
-<SectionShell
-  index="05"
-  title="Rules"
-  blurb="Hairlines, grids and plate marks. Vertical rails frame the page."
-/>
-
-<div class="flex flex-col gap-6">
-  <div class="border-border grid grid-cols-2 gap-px border md:grid-cols-4" aria-hidden="true">
-    {
-      ['Agenda', 'Speakers', 'Installations', 'Tickets'].map((cell) => (
-        <div class="bg-surface flex items-center justify-between p-4">
-          <span class="font-label text-on-surface-muted text-11 tracking-[0.2em] uppercase">
-            {cell}
-          </span>
-          <span class="bg-focus size-1.5 rounded-full" />
-        </div>
-      ))
-    }
-  </div>
-
-  <div class="flex items-center justify-between gap-4">
-    <p class="plate-label">
-      Fig. 01 / 00–26
-    </p>
-    <div class="flex-1 border-t border-neutral-800" aria-hidden="true"></div>
-    <p class="plate-label">
-      Plate Nº 08
-    </p>
-  </div>
-
-  <div class="flex gap-6">
-    <p class="rail-vertical">Skills · Systems · Agents</p>
-    <p class="text-m text-on-surface-muted max-w-prose">
-      Los rieles verticales enmarcan la página sin competir con el contenido.
-      El texto va en mono, el contenido respira al lado.
-    </p>
-  </div>
-
-  <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
-    <div class="flex flex-col gap-2">
-      <p class="plate-label">Kicker</p>
-      <p class="kicker">Most trending · N° 01</p>
+<div class="grid gap-6 lg:grid-cols-2">
+  {pairs.map((pair) => (
+    <div class="grid grid-cols-2 gap-4">
+      {[true, false].map((good) => (
+        <figure class="flex flex-col gap-2">
+          <p class:list={['font-label text-11 tracking-[0.2em] uppercase', good ? 'text-success' : 'text-danger-soft']}>
+            {good ? '✓ Do' : '✕ Don’t'}
+          </p>
+          <div class="flex min-h-20 flex-col justify-center gap-1" aria-hidden="true">
+            {pair === 'header' && <p class:list={[title, 'border-border-strong border-b pb-2', !good && 'border-y py-2']}>Episodes</p>}
+            {pair === 'button' && (good
+              ? <span class="button-primary self-start">Watch</span>
+              : <span class="from-brand-500 to-danger self-start rounded-full bg-linear-to-r px-5 py-2.5 text-sm font-bold">Watch</span>)}
+            {pair === 'portrait' && (
+              <span class:list={['bg-surface-overlay relative block h-20 overflow-hidden', good ? 'rounded-editorial w-14' : 'w-20 rounded-full']}>
+                <MediaPlaceholder kind="character-portrait" />
+              </span>
+            )}
+            {pair === 'emblem' && ['Anime', 'Manga'].map((label, index) => (
+              <span class={`${title} flex items-center gap-2`}>
+                <PixelEmblem name={good && index ? 'book' : 'tv'} />
+                {label}
+              </span>
+            ))}
+          </div>
+          <figcaption class="text-on-surface-muted text-13">{notes[pair][good ? 0 : 1]}</figcaption>
+        </figure>
+      ))}
     </div>
-    <div class="flex flex-col gap-2">
-      <p class="plate-label">Corner ticks</p>
-      <p class="corner-ticks text-on-surface-muted text-s px-4 py-3">
-        ID — 52991 · Season — Fall
-      </p>
-    </div>
-  </div>
+  ))}
 </div>

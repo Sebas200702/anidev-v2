@@ -11,7 +11,7 @@
  * takes the last one.
  */
 import { TextField } from '@components/text-field'
-import { IconHash, IconTypography } from '@components/icon/icons'
+import { IconTypography } from '@components/icon/icons'
 import type { ShowcaseControl } from './types'
 
 interface Props {
@@ -21,6 +21,8 @@ interface Props {
 
 const { control, value } = Astro.props as Props
 const id = `control-${control.name.replaceAll('.', '-')}`
+const step =
+  'border-border-strong bg-surface-raised hover:border-focus focus-visible:outline-focus rounded-editorial grid size-11 shrink-0 cursor-pointer place-items-center border-2 focus-visible:outline-2 focus-visible:outline-offset-2'
 const label =
   'font-label text-on-surface-muted text-11 leading-tight tracking-[0.18em] uppercase'
 const box =
@@ -28,15 +30,33 @@ const box =
 ---
 
 {
-  control.kind === 'text' || control.kind === 'number' ? (
+  control.kind === 'number' ? (
+    <div class="flex items-center justify-between gap-3">
+      <label for={id} class={label}>
+        {control.label}
+      </label>
+      <div class="flex items-center gap-2">
+        <button type="button" data-step="-1" data-step-for={id} hidden class={step} aria-label={`Lower ${control.label}`}>−</button>
+        <input
+          id={id}
+          name={control.name}
+          value={value}
+          placeholder={control.placeholder}
+          inputmode="decimal"
+          autocomplete="off"
+          class={`${box} font-label h-11 w-20! text-center`}
+        />
+        <button type="button" data-step="1" data-step-for={id} hidden class={step} aria-label={`Raise ${control.label}`}>+</button>
+      </div>
+    </div>
+  ) : control.kind === 'text' ? (
     <TextField
       id={id}
       name={control.name}
       label={control.label}
-      icon={control.kind === 'number' ? IconHash : IconTypography}
+      icon={IconTypography}
       value={value}
       placeholder={control.placeholder}
-      inputmode={control.kind === 'number' ? 'decimal' : undefined}
       autocomplete="off"
     />
   ) : control.kind === 'boolean' ? (

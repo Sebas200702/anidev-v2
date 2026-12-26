@@ -1,0 +1,41 @@
+---
+/**
+ * DsToc — "On this page": a sticky column from 1100px, a disclosure below.
+ *
+ * @module shared/components/design-system/ds-toc
+ */
+import { DS_SECTIONS } from './constants'
+
+const link =
+  'text-on-surface-muted hover:text-on-surface focus-visible:outline-focus flex min-h-11 items-center gap-3 text-sm focus-visible:outline-2 focus-visible:-outline-offset-2'
+---
+
+<nav aria-label="On this page" class="max-[1099px]:hidden">
+  <div class="sticky top-24">
+    <p class="plate-label mb-2">On this page</p>
+    <ol>
+      {DS_SECTIONS.map((section, index) => (
+        <li>
+          <a href={`#${section.id}`} class={link}>
+            <span class="font-label text-brand-300 text-11">{String(index + 1).padStart(2, '0')}</span>
+            {section.label}
+          </a>
+        </li>
+      ))}
+    </ol>
+  </div>
+</nav>
+
+<details class="border-border rounded-editorial border min-[1100px]:hidden">
+  <summary class="plate-label focus-visible:outline-focus flex min-h-11 cursor-pointer items-center px-4 focus-visible:outline-2">On this page</summary>
+  <ol class="px-4 pb-2">
+    {DS_SECTIONS.map((section, index) => (
+      <li>
+        <a href={`#${section.id}`} class={link}>
+          <span class="font-label text-brand-300 text-11">{String(index + 1).padStart(2, '0')}</span>
+          {section.label}
+        </a>
+      </li>
+    ))}
+  </ol>
+</details>
