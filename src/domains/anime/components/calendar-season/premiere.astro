@@ -1,0 +1,32 @@
+---
+/**
+ * Premiere — the season's most followed title, over its banner.
+ *
+ * @module domains/anime/components/calendar-season/premiere
+ */
+import Picture from '@components/picture/picture.astro'
+import type { CalendarSeasonAnime } from '@anime/types'
+import { buildCatalogHref } from '@utils/entity-route'
+import PremiereDate from './premiere-date.astro'
+import Slot from './slot.astro'
+
+interface Props {
+  anime: CalendarSeasonAnime
+}
+
+const { anime } = Astro.props as Props
+const href = buildCatalogHref('anime', anime.malId, anime.title)
+---
+
+<article aria-labelledby="season-premiere" class="border-border-strong rounded-editorial relative isolate flex min-h-105 flex-col justify-end overflow-hidden border shadow-[8px_8px_0_var(--color-brand-800)]">
+  <Picture imageUrl={anime.artUrl} alt="" imageStyles="absolute inset-0 -z-2 size-full" imgStyles="size-full object-cover" sizes="100vw" widths={[640, 960, 1280, 1920]} loading="eager" />
+  <span aria-hidden="true" class="from-surface/95 via-surface/75 to-surface/15 absolute inset-0 -z-1 bg-linear-to-t from-20% via-55%"></span>
+  <div class="flex max-w-160 flex-col items-start gap-3 p-5 md:p-8">
+    <p class="kicker">Most followed premiere</p>
+    <PremiereDate airedFrom={anime.airedFrom} />
+    <h3 id="season-premiere" class="font-heading text-on-surface text-28 leading-tight font-bold md:text-4xl">{anime.title}</h3>
+    <Slot anime={anime} suffix={anime.studio} class="font-label text-13 flex-wrap" />
+    {anime.synopsis && <p class="text-on-surface-muted line-clamp-2">{anime.synopsis}</p>}
+    <a href={href} class="button-primary min-h-11 max-sm:w-full" aria-label={`View anime: ${anime.title}`}>View anime</a>
+  </div>
+</article>

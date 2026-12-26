@@ -1,0 +1,59 @@
+---
+/**
+ * YearTiles — the year stepper and the four illustrated season tiles.
+ *
+ * @module domains/anime/components/calendar-season/year-tiles
+ */
+import { Icon } from '@components/icon'
+import { IconArrowLeft, IconArrowRight } from '@components/icon/icons'
+import { PixelScene } from '@components/pixel-scene'
+import type { CalendarSeasonCounts } from '@anime/types'
+import { seasonHref, type SeasonPageState } from '@anime/utils/calendar-url'
+import { SEASON_TILES } from './helpers'
+
+interface Props {
+  state: SeasonPageState
+  counts: CalendarSeasonCounts
+}
+
+const { state, counts } = Astro.props as Props
+const { year, season, current } = state
+const reset = { genre: null, weekday: null }
+const hasNext = year <= current.year
+---
+
+<div class="flex items-center justify-center gap-2 md:gap-4">
+  <span aria-hidden="true" class="font-heading text-base font-bold text-neutral-700 md:text-2xl">{year - 1}</span>
+  <a href={seasonHref(state, { ...reset, year: year - 1 })} class="button-secondary button-icon min-h-11 min-w-11" aria-label="Previous year"><Icon icon={IconArrowLeft} aria-hidden="true" class="size-4" /></a>
+  <b class="font-heading text-on-surface text-44 leading-none font-bold md:text-56">{year}</b>
+  <a
+    href={hasNext ? seasonHref(state, { ...reset, year: year + 1 }) : undefined}
+    aria-disabled={hasNext ? undefined : 'true'}
+    class:list={['button-secondary button-icon min-h-11 min-w-11', !hasNext && 'opacity-40']}
+    aria-label="Next year"><Icon icon={IconArrowRight} aria-hidden="true" class="size-4" /></a>
+  <span aria-hidden="true" class="font-heading text-base font-bold text-neutral-700 md:text-2xl">{year + 1}</span>
+</div>
+<ul class="grid grid-cols-2 gap-4 md:grid-cols-4 md:gap-6">
+  {
+    SEASON_TILES.map((tile) => (
+      <li class="flex">
+        <a
+          href={seasonHref(state, { ...reset, season: tile.id })}
+          aria-current={tile.id === season ? 'true' : undefined}
+          class="cal-tile group/tile border-border rounded-editorial focus-visible:outline-focus hover:border-border-strong relative flex w-full flex-col items-center gap-2 border px-2 pt-5 pb-4 text-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-4"
+        >
+          {tile.id === current.season && year === current.year && (
+            <span class="bg-brand-600 rounded-editorial font-label text-9 absolute top-2 right-2 px-1.5 py-0.5 font-bold tracking-[0.14em] text-neutral-50 uppercase">Now</span>
+          )}
+          <PixelScene name={`season-${tile.id}`} class="size-24 md:size-36" />
+          <b class="font-heading text-on-surface text-2xl leading-none font-bold md:text-34">
+            {tile.label}<span lang="ja" aria-hidden="true" class="text-brand-300 ml-2 text-em-75">{tile.kanji}</span>
+          </b>
+          <i aria-hidden="true" class="cal-step group-aria-[current=true]/tile:visible" />
+          <small class="text-on-surface-muted text-xs">{tile.months}</small>
+          <small class="text-on-surface-muted text-xs">{counts[tile.id].toLocaleString('en-US')} anime</small>
+        </a>
+      </li>
+    ))
+  }
+</ul>

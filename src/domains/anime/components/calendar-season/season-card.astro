@@ -1,0 +1,34 @@
+---
+/**
+ * SeasonCard — one premiere of the season.
+ *
+ * @module domains/anime/components/calendar-season/season-card
+ */
+import { CalendarCard } from '@anime/components/calendar-card'
+import type { CalendarSeasonAnime } from '@anime/types'
+import { buildCatalogHref } from '@utils/entity-route'
+import PremiereDate from './premiere-date.astro'
+import Slot from './slot.astro'
+
+interface Props {
+  anime: CalendarSeasonAnime
+}
+
+const { anime } = Astro.props as Props
+---
+
+<li class="flex min-w-0 flex-col *:flex-1">
+  <CalendarCard
+    href={buildCatalogHref('anime', anime.malId, anime.title)}
+    title={anime.title}
+    posterUrl={anime.posterUrl}
+    artUrl={anime.artUrl}
+    score={anime.score}
+    genres={anime.genres.slice(0, 2)}
+    wide
+  >
+    <span slot="head"><PremiereDate airedFrom={anime.airedFrom} /></span>
+    <Slot anime={anime} class="text-on-surface-muted text-13" />
+    {anime.studio && <span class="text-on-surface-muted text-13">{anime.studio}</span>}
+  </CalendarCard>
+</li>

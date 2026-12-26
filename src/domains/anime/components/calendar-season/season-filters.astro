@@ -1,0 +1,39 @@
+---
+/**
+ * SeasonFilters — Format, Genre, Weekday and Sort: a row of menus, or a sheet
+ * behind "Filters" on phones.
+ *
+ * @module domains/anime/components/calendar-season/season-filters
+ */
+import { Icon } from '@components/icon'
+import { IconAdjustmentsHorizontal, IconChevronUp, IconX } from '@components/icon/icons'
+import { LinkMenu } from '@components/link-menu'
+import { Modal } from '@components/modal'
+import type { buildFilterMenus } from './filter-menus'
+
+interface Props {
+  menus: ReturnType<typeof buildFilterMenus>
+}
+
+const { menus } = Astro.props as Props
+---
+
+<div role="group" aria-label="Filters" class="flex flex-wrap gap-3 pt-5 max-md:hidden">
+  {menus.map((menu) => <LinkMenu label={menu.label} items={menu.items} class="*:[ul]:right-auto *:[ul]:left-0" />)}
+</div>
+<button type="button" data-modal-open="calendar-filters" aria-haspopup="dialog" class="border-border-strong font-heading focus-visible:outline-focus rounded-editorial mt-5 flex w-full cursor-pointer items-center gap-2.5 border px-4 py-3 text-sm font-semibold focus-visible:outline-2 md:hidden">
+  <Icon icon={IconAdjustmentsHorizontal} aria-hidden="true" class="text-editorial-ink size-4" />
+  <span class="flex-1 text-left">Filters</span>
+  <Icon icon={IconChevronUp} aria-hidden="true" class="size-4" />
+</button>
+<Modal id="calendar-filters" label="Filters" placement="bottom">
+  <div class="bg-surface-raised border-border rounded-t-editorial flex max-h-[85dvh] flex-col gap-3 overflow-y-auto border-t p-4">
+    <div class="flex items-center justify-between">
+      <h2 class="font-heading text-on-surface text-base font-bold uppercase">Filters</h2>
+      <button type="button" data-modal-close aria-label="Close filters" class="focus-visible:outline-focus grid size-11 cursor-pointer place-items-center focus-visible:outline-2">
+        <Icon icon={IconX} aria-hidden="true" class="size-4.5" />
+      </button>
+    </div>
+    {menus.map((menu) => <LinkMenu label={menu.label} items={menu.items} class="*:[summary]:justify-between *:[ul]:static *:[ul]:w-full" />)}
+  </div>
+</Modal>

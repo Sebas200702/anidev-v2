@@ -9,12 +9,17 @@
  * (see `@middleware/html-cache`).
  */
 import { CalendarHero, CalendarViews } from '@anime/components/calendar-hero'
+import { CalendarSeason } from '@anime/components/calendar-season'
 import { buildWeekView, CalendarWeek } from '@anime/components/calendar-week'
 import { calendarService } from '@anime/services/calendar'
 import type { CalendarEpisode } from '@anime/types'
 import { nextOnAir } from '@anime/utils/calendar-agenda'
 import { addDays } from '@anime/utils/calendar-time'
-import { parseWeekParams } from '@anime/utils/calendar-url'
+import {
+  parseSeasonPage,
+  parseWeekParams,
+  seasonHref,
+} from '@anime/utils/calendar-url'
 import { config } from '@config/index'
 import Base from '@layouts/base-layout.astro'
 import { mangaCalendarService } from '@manga/services/manga-calendar'
@@ -25,21 +30,37 @@ import { InfraError } from '@shared/errors/app-error'
 import { buildCatalogHref } from '@utils/entity-route'
 
 const now = Date.now()
+const view = Astro.url.searchParams.get('view') === 'season' ? 'season' : 'week'
 const week = parseWeekParams(Astro.url.searchParams, now)
-let data: { episodes: CalendarEpisode[]; chapters: CalendarChapter[] } | undefined
-try {
+const season = parseSeasonPage(Astro.url.searchParams, now)
+
+const loadWeek = async () => {
   const [episodes, chapters] = await Promise.all([
     calendarService.getWeek(week.monday),
     mangaCalendarService.getChapters(week.monday, addDays(week.monday, 6)),
   ])
-  data = { episodes, chapters }
+  return { episodes, chapters }
+}
+const loadSeason = async () => {
+  const [items, counts] = await Promise.all([
+    calendarService.getSeason(season.season, season.year),
+    calendarService.getSeasonCounts(season.year),
+  ])
+  return { items, counts }
+}
+
+let data: { episodes: CalendarEpisode[]; chapters: CalendarChapter[] } | undefined
+let seasonData: Awaited<ReturnType<typeof loadSeason>> | undefined
+try {
+  if (view === 'season') seasonData = await loadSeason()
+  else data = await loadWeek()
 } catch (error) {
   if (!(error instanceof InfraError)) throw error
   Astro.response.status = 503
 }
 
-const view = data ? buildWeekView(data.episodes, data.chapters, week.monday, week.day) : null
-const upcoming = view ? nextOnAir(view.anime, now) : undefined
+const agenda = data ? buildWeekView(data.episodes, data.chapters, week.monday, week.day) : null
+const upcoming = agenda ? nextOnAir(agenda.anime, now) : undefined
 const next =
   upcoming && upcoming.at !== null
     ? {
@@ -50,16 +71,37 @@ const next =
         at: upcoming.at,
       }
     : null
+const metadata = getLandingMetadata('/calendar', config.baseUrl)
+// Each season is its own page; filters and pages are not.
+const canonical =
+  view === 'season'
+    ? new URL(
+        seasonHref(season, {
+          format: null,
+          genre: null,
+          weekday: null,
+          sort: 'popularity',
+        }),
+        config.baseUrl
+      ).href
+    : metadata.url
+const title =
+  view === 'season'
+    ? `${season.season[0].toUpperCase()}${season.season.slice(1)} ${season.year} anime season - AniDev`
+    : metadata.title
 ---
 
-<Base {...getLandingMetadata('/calendar', config.baseUrl)} imageUrl={config.baseImage}>
+<Base {...metadata} title={title} url={canonical} imageUrl={config.baseImage}>
   {
-    data ? (
+    data || seasonData ? (
       <div class="page-gutter flex flex-col gap-8 py-8 lg:gap-2">
-        <CalendarHero today={week.today} now={now} view="week" next={next} />
-        <CalendarViews view="week" />
+        <CalendarHero today={week.today} now={now} view={view} next={next} />
+        <div class:list={[view === 'season' && 'lg:mt-5']}>
+          <CalendarViews view={view} />
+        </div>
         <div class="lg:mt-3">
-          <CalendarWeek {...data} {...week} />
+          {data && <CalendarWeek {...data} {...week} />}
+          {seasonData && <CalendarSeason state={season} {...seasonData} />}
         </div>
       </div>
     ) : (
