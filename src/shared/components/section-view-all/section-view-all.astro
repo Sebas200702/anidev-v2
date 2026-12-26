@@ -1,0 +1,33 @@
+---
+/**
+ * SectionViewAll — the "View all" link of a section, a `button-rule`.
+ *
+ * @module shared/components/section-view-all
+ * @remarks Two placements of the same link: on the title line from tablet up,
+ * and under the section's cards on phones. CSS shows one of the two.
+ *
+ * @example
+ * ```astro
+ * <SectionViewAll title="Staff" href="/anime/1/cowboy-bebop/staff" placement="below" />
+ * ```
+ */
+import { Icon } from '@components/icon'
+import { IconArrowRight } from '@components/icon/icons'
+import type { SectionViewAllProps as Props } from './types'
+
+const { title, href, label = 'View all', placement } = Astro.props as Props
+---
+
+<div class={placement === 'below' ? 'flex justify-end md:hidden' : 'hidden md:block'}>
+  <a
+    href={href}
+    aria-label={`${label}: ${title}`}
+    class:list={[
+      'button-rule group/view-all relative z-1 min-h-11 font-bold',
+      placement === 'header' && '-mb-[13px]',
+    ]}
+  >
+    {label}
+    <Icon icon={IconArrowRight} aria-hidden="true" class="size-4 transition-transform duration-200 group-hover/view-all:translate-x-0.5 motion-reduce:transition-none" strokeWidth={2} />
+  </a>
+</div>

@@ -38,6 +38,7 @@ const rows =
   detail={shelf.detail}
   viewAllHref={shelf.viewAllHref}
   shape={shelf.kind === 'music' ? 'square' : 'poster'}
+  size="lg"
 >
   {shelf.kind === 'anime' && shelf.items.map((anime) => <li class="flex min-w-0 snap-start"><AnimeCard anime={anime} sizes={SHELF_RAIL_SIZES.poster} /></li>)}
   {shelf.kind === 'manga' && rows.map((row) => <li class="flex min-w-0 snap-start"><SearchBookCard row={row} sizes={SHELF_RAIL_SIZES.poster} /></li>)}

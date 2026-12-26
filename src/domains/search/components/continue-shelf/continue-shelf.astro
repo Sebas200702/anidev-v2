@@ -27,7 +27,7 @@ const sizes = SHELF_RAIL_SIZES.wide
   {
     RAILS.map(({ id, title, kanji }) => (
       <div data-continue-rail={id} hidden>
-        <ShelfRail headingId={`home-continue-${id}-heading`} title={title} kanji={kanji} shape="wide" />
+        <ShelfRail headingId={`home-continue-${id}-heading`} title={title} kanji={kanji} shape="wide" size="lg" />
       </div>
     ))
   }

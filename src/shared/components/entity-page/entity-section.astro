@@ -18,6 +18,8 @@
  */
 import SectionHeading from '@components/section-heading/section-heading.astro'
 
+import { SectionViewAll } from '@components/section-view-all'
+
 interface Props {
   /** Section id, also used to derive the heading id. */
   id: string
@@ -47,4 +49,5 @@ const headingId = `${id}-heading`
     <slot name="meta" slot="meta" />
   </SectionHeading>
   <slot />
+  {viewAllHref && <SectionViewAll title={title} href={viewAllHref} label={viewAllLabel} placement="below" />}
 </section>

@@ -22,7 +22,7 @@ owner decision is written in the PR and skipped.
 ## Tasks
 
 - [x] T1 (S2) emblem and scene components, colour mapping, square icons, `/about` credit (PR #334)
-- [ ] T2 (S3, S4) section header and slider
+- [x] T2 (S3, S4) section header and slider
 - [ ] T3 (S5) score corner, record arc, spines, radius, portrait people
 - [ ] T4 (S5) new song row in every view
 - [ ] T5 (S6) home
@@ -55,3 +55,6 @@ owner decision is written in the PR and skipped.
   families from `@fontsource-variable`.
 - L4, T1: the page-local emblems (team, link, image, route, pages, invite,
   film) were taken from the boards, since the pack sprite does not hold them.
+- L5, T2: home and player boards draw 26px section titles (`size="lg"`), the
+  other boards keep 20px. The home wrapper widens each block by 48px from
+  1100px so `content-visibility` does not clip the margin emblem.

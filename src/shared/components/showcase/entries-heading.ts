@@ -4,6 +4,7 @@
  * @module shared/components/showcase/entries-heading
  */
 import { SectionHeading } from '@components/section-heading'
+import { SectionViewAll } from '@components/section-view-all'
 import type { ShowcaseEntry } from './types'
 
 /** The kanji-backed heading row of detail tabs and home sections. */
@@ -13,7 +14,7 @@ export const headingShowcaseEntries: readonly ShowcaseEntry[] = [
     title: 'SectionHeading',
     owner: 'shared',
     summary:
-      'Uppercase heading after an accent bar, a faint Japanese name behind it and an optional View all link.',
+      'Pixel emblem, uppercase title, Japanese word and the stepped title line, with an optional View all link.',
     component: SectionHeading,
     fixture: {
       headingId: 'showcase-heading',
@@ -23,7 +24,9 @@ export const headingShowcaseEntries: readonly ShowcaseEntry[] = [
     },
     controls: [
       { name: 'title', label: 'Title', kind: 'text' },
-      { name: 'kanji', label: 'Japanese backdrop', kind: 'text' },
+      { name: 'kanji', label: 'Japanese word', kind: 'text' },
+      { name: 'note', label: 'Note', kind: 'text' },
+      { name: 'size', label: 'Size', kind: 'select', options: ['md', 'lg'] },
       { name: 'viewAllHref', label: 'View all link', kind: 'text' },
       { name: 'viewAllLabel', label: 'View all label', kind: 'text' },
     ],
@@ -31,6 +34,27 @@ export const headingShowcaseEntries: readonly ShowcaseEntry[] = [
       { label: 'shelf', values: { title: 'Popular Romance', kanji: '恋愛' } },
       { label: 'no kanji', values: { kanji: '' } },
       { label: 'no link', values: { viewAllHref: '' } },
+    ],
+  },
+  {
+    slug: 'section-view-all',
+    title: 'SectionViewAll',
+    owner: 'shared',
+    summary: 'The rule-style View all link of a section, header or phone row.',
+    component: SectionViewAll,
+    fixture: {
+      title: 'Popular Romance',
+      href: '/search/anime',
+      placement: 'header',
+    },
+    controls: [
+      { name: 'label', label: 'Label', kind: 'text' },
+      {
+        name: 'placement',
+        label: 'Placement',
+        kind: 'select',
+        options: ['header', 'below'],
+      },
     ],
   },
 ]

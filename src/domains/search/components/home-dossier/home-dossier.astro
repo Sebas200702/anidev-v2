@@ -30,7 +30,7 @@ const thumbShape = (kind: string) =>
 ---
 
 <section aria-labelledby={headingId} class="flex flex-col gap-5">
-  <SectionHeading headingId={headingId} {...DOSSIER_HEADING} />
+  <SectionHeading headingId={headingId} {...DOSSIER_HEADING} size="lg" />
   <article data-dossier class="border-border rounded-editorial relative grid overflow-hidden border lg:min-h-140 lg:grid-cols-[minmax(0,1fr)_270px]">
     {entries.map((_, index) => (
       <input
