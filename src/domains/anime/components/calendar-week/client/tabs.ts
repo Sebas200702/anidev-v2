@@ -3,6 +3,7 @@
  *
  * @module domains/anime/components/calendar-week/client/tabs
  */
+import { dayCoverUrl } from '@anime/components/calendar-week/cover-url'
 import type { AgendaDay } from '@anime/utils/calendar-agenda'
 import { setPictureSource } from '@components/picture/client'
 import { setText } from './read'
@@ -28,7 +29,7 @@ export const paintDayTabs = (
     setText(tab, '[data-day-chapters]', plural(day.chapters, 'chapter'))
     const covers = tab.querySelectorAll<HTMLElement>('[data-day-cover]')
     covers.forEach((cover, index) => {
-      const url = day.covers[index]
+      const url = dayCoverUrl(day.covers[index] ?? '')
       cover.hidden = !url
       const image = cover.querySelector('img')
       if (url && image?.getAttribute('src') !== url) {

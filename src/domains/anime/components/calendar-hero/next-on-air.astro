@@ -8,6 +8,10 @@
  */
 import Picture from '@components/picture/picture.astro'
 import {
+  NEXT_ART_WIDTHS,
+  nextPosterUrl,
+} from '@anime/components/calendar-week/cover-url'
+import {
   countdownLabel,
   formatClock,
   jstLabelAt,
@@ -33,10 +37,10 @@ const local = next ? zonedParts(next.at, JST_ZONE) : null
   hidden={!next}
   class="border-border-strong rounded-editorial focus-visible:outline-focus relative isolate flex min-h-50 items-end gap-4 overflow-hidden border p-4.5 shadow-[8px_8px_0_var(--color-brand-800)] focus-visible:outline-2 focus-visible:outline-offset-4"
 >
-  <Picture imageUrl={next?.artUrl ?? ''} alt="" imageStyles="absolute inset-0 -z-2 size-full" imgStyles="size-full object-cover" sizes="(min-width: 1024px) 50vw, 100vw" placeholder={false} imgAttrs={{ 'data-next-art': true }} />
+  <Picture imageUrl={next?.artUrl ?? ''} alt="" imageStyles="absolute inset-0 -z-2 size-full" imgStyles="size-full object-cover" sizes="(min-width: 1024px) 50vw, 100vw" widths={NEXT_ART_WIDTHS} placeholder={false} imgAttrs={{ 'data-next-art': true }} />
   <span aria-hidden="true" class="from-surface/95 via-surface/75 to-surface/25 absolute inset-0 -z-1 bg-linear-to-r via-60%"></span>
   <span class="rounded-editorial h-36 w-24 shrink-0 overflow-hidden">
-    <Picture imageUrl={next?.posterUrl ?? ''} alt="" imageStyles="size-full" imgStyles="size-full object-cover" width={96} height={144} imgAttrs={{ 'data-next-poster': true }} />
+    <Picture imageUrl={nextPosterUrl(next?.posterUrl ?? '')} alt="" imageStyles="size-full" imgStyles="size-full object-cover" width={96} height={144} imgAttrs={{ 'data-next-poster': true }} />
   </span>
   <span class="flex min-w-0 flex-col gap-1.5">
     <span class="plate-label">Next on air</span>

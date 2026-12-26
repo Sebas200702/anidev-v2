@@ -6,6 +6,7 @@
  * @remarks Links, so a day can be opened without scripts.
  */
 import Picture from '@components/picture/picture.astro'
+import { dayCoverUrl } from '@anime/components/calendar-week/cover-url'
 import type { AgendaDay } from '@anime/utils/calendar-agenda'
 import { weekdayName } from '@anime/utils/calendar-time'
 import { calendarHref } from '@anime/utils/calendar-url'
@@ -43,7 +44,7 @@ const plural = (count: number, word: string) =>
             <span class="flex h-9 pl-2.5 lg:h-10.5">
               {[0, 1, 2].map((index) => (
                 <span data-day-cover hidden={!entry.covers[index]} class="border-surface rounded-editorial -ml-2.5 h-9 w-6.5 overflow-hidden border lg:h-10.5 lg:w-7.5">
-                  <Picture imageUrl={entry.covers[index] ?? ''} alt="" imageStyles="size-full" imgStyles="size-full object-cover" width={30} height={42} />
+                  <Picture imageUrl={dayCoverUrl(entry.covers[index] ?? '')} alt="" imageStyles="size-full" imgStyles="size-full object-cover" width={30} height={42} />
                 </span>
               ))}
             </span>

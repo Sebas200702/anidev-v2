@@ -12,6 +12,7 @@ import { Icon } from '@components/icon'
 import { IconBook, IconMovie } from '@components/icon/icons'
 import Picture from '@components/picture/picture.astro'
 import { ScoreCorner } from '@components/score-corner'
+import { mediaWidthsUpTo } from '@utils/media-variant'
 import type { CalendarCardProps as Props } from './types'
 
 const { href, title, posterUrl, artUrl, score, genres, kind, wide } =
@@ -21,7 +22,7 @@ const isManga = kind === 'manga'
 
 <a href={href} class:list={['cal-card', wide ? 'min-h-53' : 'min-h-33 md:min-h-37.5']}>
   <span class:list={['cal-cover relative w-24 flex-none', wide && 'w-28 md:w-37.5']} data-kind={kind}>
-    <Picture imageUrl={posterUrl} alt="" imageStyles={`absolute inset-0 size-full ${isManga ? 'manga-spine ml-1.5' : ''}`} imgStyles="size-full object-cover" sizes={wide ? '150px' : '96px'} width={wide ? 150 : 96} height={wide ? 212 : 150} />
+    <Picture imageUrl={posterUrl} alt="" imageStyles={`absolute inset-0 size-full ${isManga ? 'manga-spine ml-1.5' : ''}`} imgStyles="size-full object-cover" sizes={wide ? '150px' : '96px'} widths={mediaWidthsUpTo(wide ? 480 : 320)} width={wide ? 150 : 96} height={wide ? 212 : 150} />
     {score != null && <ScoreCorner score={score.toFixed(2)} size="sm" />}
     {
       kind && (
@@ -34,7 +35,7 @@ const isManga = kind === 'manga'
   </span>
   <span class="cal-body relative isolate flex min-w-0 flex-1 flex-col gap-1.5 px-3.5 py-3">
     <span class="cal-art" data-own={isManga && artUrl === posterUrl ? '' : undefined} aria-hidden="true">
-      <Picture imageUrl={artUrl} alt="" imageStyles="size-full" imgStyles="size-full object-cover" sizes="380px" width={380} height={150} placeholder={false} />
+      <Picture imageUrl={artUrl} alt="" imageStyles="size-full" imgStyles="size-full object-cover" sizes="190px" widths={mediaWidthsUpTo(480)} width={380} height={150} placeholder={false} />
     </span>
     <slot name="head" />
     <span class:list={['cal-title font-heading text-on-surface line-clamp-2 leading-snug font-bold wrap-anywhere', wide ? 'text-lg' : 'text-base']}>{title}</span>
