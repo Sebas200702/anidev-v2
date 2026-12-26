@@ -1,0 +1,45 @@
+---
+/**
+ * Versus — the most popular openings next to the most popular endings.
+ *
+ * @module domains/music/components/music-landing/versus
+ */
+import { SectionHeading } from '@components/section-heading'
+import { SectionViewAll } from '@components/section-view-all'
+import { SearchSongCard } from '@search/components/search-song-card'
+import { toSongRows } from './rows'
+import type { VersusProps as Props } from './types'
+
+const { openings, endings, viewAllHref } = Astro.props as Props
+// The lists hold the first theme of each anime, so the number is 1.
+const rowsOf = (songs: typeof openings, label: string) =>
+  toSongRows(songs).map((row, index) => ({
+    ...row,
+    metaLines: songs[index].anime ? [songs[index].anime.title, label] : [label],
+  }))
+const columns = [
+  { title: 'Openings', rows: rowsOf(openings, 'Opening 1') },
+  { title: 'Endings', rows: rowsOf(endings, 'Ending 1') },
+]
+---
+
+<section aria-labelledby="music-versus" class="flex min-w-0 flex-col gap-4">
+  <SectionHeading headingId="music-versus" title="Openings vs endings" kanji="主題歌" viewAllHref={viewAllHref} />
+  <div class="grid gap-x-6 gap-y-6 lg:grid-cols-2">
+    {
+      columns.map((column) => (
+        <div class="flex min-w-0 flex-col gap-2">
+          <h3 class="plate-label">{column.title}</h3>
+          <ul class="flex flex-col gap-2">
+            {column.rows.map((row) => (
+              <li class="min-w-0">
+                <SearchSongCard row={row} />
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))
+    }
+  </div>
+  <SectionViewAll title="Openings vs endings" href={viewAllHref} placement="below" />
+</section>

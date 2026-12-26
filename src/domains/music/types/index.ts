@@ -15,3 +15,9 @@ export * from './music-card-types'
 export * from './music-db-types'
 export * from './music-details-types'
 export * from './music-list-types'
+export type {
+  AnimeThemeLine,
+  AnimeThemeSet,
+  MusicLanding,
+  ThemeYear,
+} from './music-landing.d-types'

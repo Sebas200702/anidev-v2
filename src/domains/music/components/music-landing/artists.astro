@@ -1,0 +1,36 @@
+---
+/**
+ * LandingArtists — popular artists with their best-known song.
+ *
+ * @module domains/music/components/music-landing/artists
+ */
+import { PortraitCard } from '@components/portrait-card'
+import { SectionHeading } from '@components/section-heading'
+import { SectionViewAll } from '@components/section-view-all'
+import { buildArtistSlug, buildArtistTabHref } from '@music/utils/artist-page-tab'
+import type { LandingArtistsProps as Props } from './types'
+
+const { artists, allHref } = Astro.props as Props
+---
+
+{
+  artists.length > 0 && (
+    <section aria-labelledby="music-artists" class="flex min-w-0 flex-col gap-4">
+      <SectionHeading headingId="music-artists" title="Artists" kanji="歌手" viewAllHref={allHref} viewAllLabel="All artists" />
+      <ul class="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
+        {artists.map((artist) => (
+          <li class="flex min-w-0">
+            <PortraitCard
+              name={artist.name}
+              href={buildArtistTabHref({ id: artist.id, slug: buildArtistSlug(artist.name), tab: 'overview' })}
+              imageUrl={artist.imageUrl}
+              footerLabel={artist.topSong ? 'Top song' : undefined}
+              footerText={artist.topSong ? `${artist.topSong.title} — ${artist.topSong.animeTitle}` : undefined}
+            />
+          </li>
+        ))}
+      </ul>
+      <SectionViewAll title="Artists" href={allHref} label="All artists" placement="below" />
+    </section>
+  )
+}

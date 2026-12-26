@@ -21,6 +21,7 @@ export const CACHE_FINGERPRINTS: Record<string, FingerprintEntry> = {
   mangaLanding: { version: 1, fingerprint: '29771914654e' },
   mangaList: { version: 5, fingerprint: '26bde645d03e' },
   musicDetails: { version: 2, fingerprint: '30700b6f4f44' },
+  musicLanding: { version: 1, fingerprint: '7dafc4d62d5e' },
   musicList: { version: 6, fingerprint: '7ff975d3afcc' },
   searchAll: { version: 5, fingerprint: 'cd1c1e7d4aa5' },
   sitemap: { version: 2, fingerprint: '6b475a19e051' },
