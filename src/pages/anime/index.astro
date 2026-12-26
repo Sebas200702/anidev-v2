@@ -1,14 +1,14 @@
 ---
 /**
- * Anime landing (`/anime`): the season, today's slots and ways into the
+ * Anime landing (`/anime`): the season, the next episodes and ways into the
  * catalog.
  *
  * @module pages/anime/index
  * @remarks Edge cached for a short window (see `@middleware/html-cache`): it
- * carries today and tomorrow in Japan and the browser shows the current one.
+ * carries the next 36 hours of slots and the browser picks those still to air.
  */
 import {
-  AiringToday,
+  AiringNext,
   AnimeDecades,
   AnimeGenres,
   AnimeLandingHero,
@@ -44,7 +44,7 @@ try {
       <div class="flex flex-col gap-14 pb-14">
         <AnimeLandingHero {...data.hero} />
         <div class="page-gutter flex flex-col gap-14 min-[1100px]:*:-ml-12 min-[1100px]:*:pl-12">
-          <AiringToday days={data.days} />
+          <AiringNext {...data.airing} />
           <SeasonShelf {...data.shelf} />
           <TopAnime {...data.top} />
           <AnimeGenres {...data.browse} />

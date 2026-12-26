@@ -3,7 +3,7 @@
  *
  * @module domains/anime/components/anime-landing
  */
-export { default as AiringToday } from './airing-today.astro'
+export { default as AiringNext } from './airing-next.astro'
 export { default as AnimeDecades } from './anime-decades.astro'
 export { default as AnimeGenres } from './anime-genres.astro'
 export { default as AnimeLandingHero } from './hero.astro'

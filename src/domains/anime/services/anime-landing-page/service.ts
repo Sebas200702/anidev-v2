@@ -7,13 +7,11 @@ import { animeService } from '@anime/services/anime'
 import { animeLandingService } from '@anime/services/anime-landing'
 import { animeListService } from '@anime/services/anime-list'
 import type { AnimeFiltersParams } from '@anime/types'
-import { airingOn, formatJstDate, getJstDay } from '@anime/utils/jst'
+import { AIRING_WINDOW_MS, upcomingSlots } from '@anime/utils/airing-next'
 import { getSeasonTabs } from '@anime/utils/season-tabs'
 import { buildSearchPath } from '@search/utils/search-url'
 import { LANDING_DECADES, searchState } from './helpers'
 import type { AnimeLandingRequest } from './types'
-
-const DAY_MS = 24 * 60 * 60 * 1000
 
 const list = (params: Partial<AnimeFiltersParams>) =>
   animeListService.getAnimeList({ page: 1, limit: 12, ...params })
@@ -67,11 +65,10 @@ export const loadAnimeLanding = async ({
       leaders: onAir.value.list.slice(0, 5),
       searchHref: buildSearchPath(searchState({})),
     },
-    days: [now, new Date(now.getTime() + DAY_MS)].map((date) => ({
-      day: getJstDay(date),
-      label: formatJstDate(date),
-      slots: airingOn(landing.airing, getJstDay(date)),
-    })),
+    airing: {
+      slots: upcomingSlots(landing.airing, now.getTime(), AIRING_WINDOW_MS),
+      now: now.getTime(),
+    },
     shelf: {
       tabs,
       items: shelf.value.list,

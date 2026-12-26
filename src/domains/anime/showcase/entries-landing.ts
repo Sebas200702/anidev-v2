@@ -4,7 +4,7 @@
  * @module domains/anime/showcase/entries-landing
  */
 import {
-  AiringToday,
+  AiringNext,
   AnimeDecades,
   AnimeGenres,
   AnimeLandingHero,
@@ -13,7 +13,10 @@ import {
   TopAnime,
 } from '@anime/components/anime-landing'
 import { animeCardFixture } from '@anime/fixtures'
-import { animeLandingFixture as landing } from '@anime/fixtures/anime-landing'
+import {
+  airingNextFixture,
+  animeLandingFixture as landing,
+} from '@anime/fixtures/anime-landing'
 import type { ShowcaseEntry } from '@components/showcase'
 
 const cards = [animeCardFixture]
@@ -39,13 +42,13 @@ export const animeLandingEntries: readonly ShowcaseEntry[] = [
     controls: [{ name: 'week', label: 'Week', kind: 'number' }],
   },
   {
-    slug: 'anime-airing-today',
-    title: 'AiringToday',
+    slug: 'anime-airing-next',
+    title: 'AiringNext',
     owner: 'anime',
-    summary: 'Weekly slots of today and tomorrow, Japan time.',
-    component: AiringToday,
-    fixture: { days: [{ day: 5, label: 'Friday', slots: landing.airing }] },
-    controls: [{ name: 'days', label: 'Days', kind: 'json' }],
+    summary: "Next six episodes, in the viewer's time zone.",
+    component: AiringNext,
+    fixture: airingNextFixture,
+    controls: [{ name: 'slots', label: 'Slots', kind: 'json' }],
   },
   {
     slug: 'anime-season-shelf',

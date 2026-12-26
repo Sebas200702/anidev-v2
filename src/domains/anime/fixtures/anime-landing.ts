@@ -21,3 +21,12 @@ export const animeLandingFixture: AnimeLanding = {
   formats: [{ name: 'TV', count: 8923 }],
   studios: [{ malId: 14, name: 'Sunrise', logoUrl: '/media/studio/14/logo' }],
 }
+
+/** Far in the future, so the rows never count as aired. */
+export const airingNextFixture = {
+  now: Date.UTC(2099, 0, 2, 3),
+  slots: animeLandingFixture.airing.map((slot) => ({
+    ...slot,
+    at: Date.UTC(2099, 0, 2, 14),
+  })),
+}

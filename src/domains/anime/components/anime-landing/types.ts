@@ -4,13 +4,13 @@
  * @module domains/anime/components/anime-landing/types
  */
 import type {
-  AiringSlot,
   AnimeCard,
   LandingFormat,
   LandingGenre,
   LandingStudio,
   SeasonFeature,
 } from '@anime/types'
+import type { UpcomingSlot } from '@anime/utils/airing-next'
 import type { SeasonTab } from '@anime/utils/season-tabs'
 
 export interface AnimeLandingHeroProps {
@@ -25,9 +25,11 @@ export interface AnimeLandingHeroProps {
   searchHref: string
 }
 
-export interface AiringTodayProps {
-  /** Today first, then tomorrow. */
-  days: { day: number; label: string; slots: AiringSlot[] }[]
+export interface AiringNextProps {
+  /** Slots of the 36 hours after `now`, soonest first. */
+  slots: UpcomingSlot[]
+  /** Moment of the render, epoch ms. */
+  now: number
 }
 
 export interface SeasonShelfProps {
