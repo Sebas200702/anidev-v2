@@ -41,3 +41,4 @@ export type {
 export type * from './manga-chapters-service-types'
 export type * from './manga-catalog-repository-types'
 export type * from './manga-related-repository-types'
+export type * from './manga-chain-repository-types'

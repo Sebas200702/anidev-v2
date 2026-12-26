@@ -1,30 +1,13 @@
 // @vitest-environment happy-dom
 /**
- * Manga chapter list reading sync: the resume card.
+ * Manga chapter list reading sync: the row to continue from.
  *
  * @module domains/player/__tests__/components/manga-chapter-reading
  */
-import { syncReading } from '@manga/components/manga-chapter-list/reading'
+import { markReading } from '@manga/components/manga-chapter-list/reading'
+import { swapSection } from '@manga/components/manga-chapter-list/refresh'
 import { PROGRESS_KEY_PREFIX } from '@manga/utils/manga-reading-plan'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-
-const dispatch = vi.hoisted(() => vi.fn())
-vi.mock('@player/commands', () => ({ dispatch }))
-
-const store = vi.hoisted(() => ({
-  state: {
-    queue: { order: [] as string[], items: {} as Record<string, unknown> },
-  },
-}))
-vi.mock('@player/stores/use-player-store/store', () => ({
-  playerStore: { getState: () => store.state },
-}))
-vi.mock('@player/utils/manga-item', () => ({
-  createMangaItem: (input: { chapterId: string; chapterNumber: number }) => ({
-    resourceId: `ch-${input.chapterId}`,
-    input,
-  }),
-}))
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
 const stubStorage = (entries: Record<string, string>) => {
   const keys = Object.keys(entries)
@@ -38,94 +21,69 @@ const stubStorage = (entries: Record<string, string>) => {
 const progressKey = (malId: number, chapterId: number) =>
   `${PROGRESS_KEY_PREFIX}guest:mangadex:${malId}:${chapterId}`
 
-const mount = (
-  index: unknown = [
-    [11, 1, 20],
-    [12, 2, 18],
-    [13, 3, 0],
-  ]
-) => {
+const INDEX = '[[13,3,0],[12,2,18],[11,1,20]]'
+
+const mount = (index = INDEX) => {
   document.body.innerHTML = `
-    <section data-mal-id="7" data-language="es" data-title="Berserk"
-      data-artwork-url="https://img/a.jpg" data-manga-type="manga">
-      <script type="application/json" data-manga-chapter-index>${
-        typeof index === 'string' ? index : JSON.stringify(index)
-      }</script>
-      <div data-manga-resume hidden>
-        <span data-manga-resume-title></span>
-        <a data-manga-resume-continue></a>
-      </div>
+    <section data-manga-chapters data-mal-id="7">
+      <details data-volume><ol>
+        <li data-chapter-row="3"></li>
+        <li data-chapter-row="2"></li>
+        <li data-chapter-row="1"></li>
+      </ol></details>
+      <script type="application/json" data-manga-chapter-index>${index}</script>
     </section>`
   return document.querySelector('section') as HTMLElement
 }
 
-beforeEach(() => {
-  dispatch.mockReset()
-  store.state.queue = { order: [], items: {} }
-})
+const states = (root: HTMLElement) =>
+  [...root.querySelectorAll<HTMLElement>('li')].map((row) => row.dataset.state)
+
 afterEach(() => vi.unstubAllGlobals())
 
-describe('syncReading', () => {
-  it('reveals the resume card at the last started chapter', () => {
+describe('markReading', () => {
+  it('marks the furthest started chapter and the ones before it', () => {
     stubStorage({ [progressKey(7, 12)]: '4' })
     const root = mount()
-    syncReading(root)
-    const resume = root.querySelector('[data-manga-resume]') as HTMLElement
-    expect(resume.hidden).toBe(false)
-    expect(root.querySelector('[data-manga-resume-title]')?.textContent).toBe(
-      'Chapter 2 · page 5 / 18'
-    )
-    const link = root.querySelector('a') as HTMLAnchorElement
-    expect(link.getAttribute('href')).toBe('/manga/7/chapter/12')
-    expect(link.dataset.chapterId).toBe('12')
-    expect(link.dataset.chapterNumber).toBe('2')
+    markReading(root)
+    expect(states(root)).toEqual([undefined, 'current', 'read'])
+    expect(root.querySelector('details')?.open).toBe(true)
   })
 
-  it('omits the page total when the chapter page count is unknown', () => {
-    stubStorage({ [progressKey(7, 13)]: '2' })
-    const root = mount()
-    syncReading(root)
-    expect(root.querySelector('[data-manga-resume-title]')?.textContent).toBe(
-      'Chapter 3 · page 3'
-    )
-  })
-
-  it('keeps the card hidden for a reader who never started', () => {
+  it('marks nothing for a reader who never started', () => {
     stubStorage({})
     const root = mount()
-    syncReading(root)
-    expect(
-      (root.querySelector('[data-manga-resume]') as HTMLElement).hidden
-    ).toBe(true)
+    markReading(root)
+    expect(states(root)).toEqual([undefined, undefined, undefined])
   })
 
-  it('does nothing without chapters or on a broken index', () => {
+  it('survives a broken index and an unreadable storage', () => {
     stubStorage({ [progressKey(7, 12)]: '4' })
-    const empty = mount([])
-    syncReading(empty)
-    const broken = mount('{not json')
-    expect(() => syncReading(broken)).not.toThrow()
-    expect(
-      (broken.querySelector('[data-manga-resume]') as HTMLElement).hidden
-    ).toBe(true)
-  })
-
-  it('survives an unreadable storage', () => {
+    expect(() => markReading(mount('{not json'))).not.toThrow()
     vi.stubGlobal('localStorage', {
       get length(): number {
         throw new Error('blocked')
       },
     })
+    expect(() => markReading(mount())).not.toThrow()
+  })
+})
+
+describe('swapSection', () => {
+  it('replaces the section content with the fresh render', () => {
     const root = mount()
-    expect(() => syncReading(root)).not.toThrow()
+    const swapped = swapSection(
+      root,
+      '<section data-manga-chapters data-signature="1:9" data-language="en"><p>fresh</p></section>'
+    )
+    expect(swapped).toBe(true)
+    expect(root.textContent).toBe('fresh')
+    expect(root.dataset.signature).toBe('1:9')
   })
 
-  it('accepts an index passed in by the caller', () => {
-    stubStorage({ [progressKey(7, 11)]: '1' })
-    const root = mount([])
-    syncReading(root, [[11, 1, 5]])
-    expect(root.querySelector('[data-manga-resume-title]')?.textContent).toBe(
-      'Chapter 1 · page 2 / 5'
-    )
+  it('keeps the section when the page has none', () => {
+    const root = mount()
+    expect(swapSection(root, '<p>error</p>')).toBe(false)
+    expect(root.querySelectorAll('li')).toHaveLength(3)
   })
 })

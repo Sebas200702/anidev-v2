@@ -23,9 +23,9 @@ const click = (target: Element, init: MouseEventInit = {}) =>
 resetChapterScriptEachTest()
 
 describe('chapter list script', () => {
-  it('syncs the resume card on load', () => {
+  it('marks the saved progress on load', () => {
     const root = mount()
-    expect(m.syncReading).toHaveBeenCalledWith(root)
+    expect(m.markReading).toHaveBeenCalledWith(root)
   })
 
   it('plays the chapter of a plain click on a chapter link', () => {
@@ -56,18 +56,14 @@ describe('chapter list script', () => {
 
   it('ignores clicks outside chapter links', () => {
     const root = mount()
-    click(root.querySelector('select') as Element)
+    click(root.querySelector('[data-outside]') as Element)
     expect(m.playMangaChapter).not.toHaveBeenCalled()
   })
 
-  it('remembers the language in a cookie and reloads with it', () => {
-    const assign = vi.fn()
-    vi.stubGlobal('location', { assign })
+  it('remembers the picked language in a cookie', () => {
     const root = mount()
-    const select = root.querySelector('select') as HTMLSelectElement
-    select.value = 'en'
-    select.dispatchEvent(new Event('change', { bubbles: true }))
-    expect(document.cookie).toContain('en')
-    expect(assign).toHaveBeenCalledWith('?lang=en#chapters')
+    click(root.querySelector('[data-manga-lang]') as Element)
+    expect(document.cookie).toContain('=en')
+    expect(m.playMangaChapter).not.toHaveBeenCalled()
   })
 })

@@ -1,0 +1,52 @@
+---
+/**
+ * ChapterMenus — language and order dropdowns of the chapter list.
+ *
+ * @module domains/manga/components/manga-chapter-list/chapter-menus
+ * @remarks
+ * Both are real links (`?lang=`, `?order=`), so they work without JavaScript;
+ * `script.ts` remembers the chosen language in a cookie.
+ */
+import { LinkMenu } from '@components/link-menu'
+import type { ChapterOrder } from '@manga/utils/manga-chapter-volumes'
+import { getLanguageLabel } from '@streaming/languages'
+import { buildListHref } from './list-href'
+
+interface Props {
+  languages: { language: string; count: number }[]
+  active: string
+  order: ChapterOrder
+  basePath: string
+}
+
+const { languages, active, order, basePath } = Astro.props as Props
+const orders = [
+  { id: 'newest', label: 'Newest first' },
+  { id: 'oldest', label: 'Oldest first' },
+] as const
+---
+
+<div class="flex gap-3 max-md:grid max-md:w-full max-md:auto-cols-fr max-md:grid-flow-col max-md:gap-2">
+  {
+    languages.length > 1 && (
+      <LinkMenu
+        label="Language"
+        items={languages.map(({ language, count }) => ({
+          label: `${getLanguageLabel(language)} (${count})`,
+          summary: getLanguageLabel(language),
+          href: buildListHref(basePath, language, order),
+          isCurrent: language === active,
+          data: { 'data-manga-lang': language },
+        }))}
+      />
+    )
+  }
+  <LinkMenu
+    label="Sort"
+    items={orders.map(({ id, label }) => ({
+      label,
+      href: buildListHref(basePath, active, id),
+      isCurrent: id === order,
+    }))}
+  />
+</div>

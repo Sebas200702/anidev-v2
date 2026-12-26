@@ -1,0 +1,48 @@
+---
+/**
+ * AdaptationRow — one adaptation as a range over the manga volumes.
+ *
+ * @module domains/manga/components/manga-adaptation/adaptation-row
+ */
+import type { AdaptationRange } from '@manga/mappers/manga-adaptation'
+
+interface Props {
+  range: AdaptationRange
+  /** Volumes the bar spans. */
+  volumes: number
+}
+
+const { range, volumes } = Astro.props as Props
+const { label, start, end, note, left, width } = range
+const caption = 'font-label text-10 block tracking-[0.2em] text-neutral-400 uppercase'
+const volume = 'font-heading text-on-surface block text-lg font-bold whitespace-nowrap md:text-22'
+const chapter = 'font-label text-11 block tracking-[0.1em] text-neutral-300 uppercase not-italic'
+---
+
+<li class="border-border grid grid-cols-2 items-center gap-x-5 gap-y-1.5 border-b py-3 md:grid-cols-[10.625rem_6.875rem_minmax(0,1fr)_7.5rem] md:py-4.5">
+  <h3 class="font-heading text-on-surface col-span-2 text-base font-bold tracking-[0.08em] uppercase md:col-span-1">
+    {label}
+  </h3>
+  <p>
+    <small class={caption}>Starts</small>
+    <b class={volume}>Vol. {start.volume}</b>
+    <em class={chapter}>{start.chapter}</em>
+  </p>
+  <span
+    role="img"
+    aria-label={`Volumes ${start.volume} to ${end.volume} of ${volumes}`}
+    class="relative col-span-2 h-[9px] max-md:order-last md:col-span-1"
+  >
+    <span class="absolute inset-x-0 top-1 h-px bg-neutral-600"></span>
+    <span class="bg-brand-500 absolute top-[3px] h-[3px]" style={`left:${left}%;width:${width}%`}>
+      <span class="bg-brand-300 absolute -top-0.5 left-0 size-[7px]"></span>
+      <span class="bg-brand-300 absolute -top-0.5 right-0 size-[7px]"></span>
+    </span>
+  </span>
+  <p class="text-right">
+    <small class={caption}>Ends</small>
+    <b class={volume}>Vol. {end.volume}</b>
+    <em class={chapter}>{end.chapter}</em>
+  </p>
+  {note && <p class="font-label text-on-surface-muted col-span-2 text-xs tracking-[0.06em] max-md:order-last md:col-span-4">{note}</p>}
+</li>

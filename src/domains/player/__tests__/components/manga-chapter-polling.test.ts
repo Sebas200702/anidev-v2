@@ -30,7 +30,7 @@ describe('pending chapter polling', () => {
     expect(fetchMock).not.toHaveBeenCalled()
   })
 
-  it('renders the fetched chapters and stops once nothing is pending', async () => {
+  it('swaps in the fetched chapters and stops once nothing is pending', async () => {
     vi.useFakeTimers()
     const chapters = [{ id: 1, number: 1, pageCount: null }]
     const fetchMock = respond({ chapters, pending: false })
@@ -41,8 +41,8 @@ describe('pending chapter polling', () => {
     await vi.advanceTimersByTimeAsync(3000)
 
     expect(fetchMock.mock.calls[0][0]).toBe('/api/manga/7/chapters?lang=es')
-    expect(m.renderPage).toHaveBeenCalledWith(root, chapters, 2)
-    expect(m.syncReading).toHaveBeenLastCalledWith(root, [[1, 1, 0]])
+    expect(m.refreshSection).toHaveBeenCalledWith(root)
+    expect(m.markReading).toHaveBeenLastCalledWith(root)
     expect(m.applyChapters).toHaveBeenCalledWith(
       { hero: true },
       chapters,

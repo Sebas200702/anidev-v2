@@ -14,8 +14,10 @@ import {
   type MangaGalleryItem,
 } from '@manga/mappers/manga-gallery'
 import { classifyMangaRelations } from '@manga/mappers/manga-related'
+import { mapReadingOrder } from '@manga/mappers/reading-order'
 import { mapMangaCharacters, mapMangaStaff } from '@manga/mappers/manga-page'
 import { mangaCatalogRepository } from '@manga/repositories/manga-catalog'
+import { mangaChainRepository } from '@manga/repositories/manga-chain'
 import { mangaRelatedRepository } from '@manga/repositories/manga-related'
 import { mangaBackdropService } from '@manga/services/manga-backdrop'
 import { mangaFullService } from '@manga/services/manga-full'
@@ -23,7 +25,11 @@ import { mangaMediaRepository } from '@media/repositories/manga-media'
 import type { MangaFullDetails } from '@manga/types'
 import type { MangaPage } from './types'
 
-const NO_RELATED: MangaRelatedSection = { relatedAnime: [], relatedWorks: [] }
+const NO_RELATED: MangaRelatedSection = {
+  relatedAnime: [],
+  relatedWorks: [],
+  readingOrder: [],
+}
 
 const loadMedia = async (malId: number): Promise<MangaGalleryItem[]> => {
   const [volumes, assets] = await Promise.all([
@@ -36,7 +42,10 @@ const loadMedia = async (malId: number): Promise<MangaGalleryItem[]> => {
 const loadRelated = async (
   full: MangaFullDetails
 ): Promise<MangaRelatedSection> => {
-  const rows = await mangaRelatedRepository.getRelationRows(full.malId)
+  const [rows, chain] = await Promise.all([
+    mangaRelatedRepository.getRelationRows(full.malId),
+    mangaChainRepository.getChain(full.malId),
+  ])
   const { animeIds, works } = classifyMangaRelations(
     full.titles.map(({ title }) => title),
     rows
@@ -44,6 +53,7 @@ const loadRelated = async (
   return {
     relatedAnime: await animeRelatedService.getRelatedCards(animeIds),
     relatedWorks: works,
+    readingOrder: mapReadingOrder(full.malId, chain.nodes, chain.links),
   }
 }
 
