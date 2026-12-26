@@ -4,8 +4,12 @@
  *
  * @module shared/components/design-system/sections/ds-rules
  */
-import { MediaPlaceholder } from '@components/media-placeholder'
+import { DS_PORTRAIT } from '@components/design-system/constants'
+import { Icon } from '@components/icon'
+import { IconCheck, IconX } from '@components/icon/icons'
+import Picture from '@components/picture/picture.astro'
 import { PixelEmblem } from '@components/pixel-emblem'
+import { THEME_ACCENTS } from '@utils/theme'
 
 const pairs = ['header', 'button', 'portrait', 'emblem'] as const
 const notes = {
@@ -15,6 +19,11 @@ const notes = {
   emblem: ['Neighbours get different emblems.', 'No repeated emblem side by side.'],
 }
 const title = 'font-heading font-bold tracking-[0.12em] uppercase'
+// Off the catalogue on purpose: a gradient pill with a glow.
+const accent = (name: string) =>
+  THEME_ACCENTS.find((item) => item.name === name)?.color
+const [from, to] = [accent('Violet'), accent('Pink')]
+const badStyle = `background:linear-gradient(90deg,${from},${to});box-shadow:0 8px 20px color-mix(in srgb,${from} 45%,transparent)`
 ---
 
 <div class="grid gap-6 lg:grid-cols-2">
@@ -22,22 +31,23 @@ const title = 'font-heading font-bold tracking-[0.12em] uppercase'
     <div class="grid grid-cols-2 gap-4">
       {[true, false].map((good) => (
         <figure class="flex flex-col gap-2">
-          <p class:list={['font-label text-11 tracking-[0.2em] uppercase', good ? 'text-success' : 'text-danger-soft']}>
-            {good ? '✓ Do' : '✕ Don’t'}
+          <p class:list={['font-label flex items-center gap-1.5 text-xs font-bold tracking-[0.18em] uppercase', good ? 'text-success' : 'text-danger-soft']}>
+            <Icon icon={good ? IconCheck : IconX} aria-hidden="true" class="size-4" />
+            {good ? 'Do' : 'Don’t'}
           </p>
           <div class="flex min-h-20 flex-col justify-center gap-1" aria-hidden="true">
-            {pair === 'header' && <p class:list={[title, 'border-border-strong border-b pb-2', !good && 'border-y py-2']}>Episodes</p>}
+            {pair === 'header' && <p class:list={[title, good ? 'section-heading pb-2' : 'border-border-strong border-b pb-2 [box-shadow:0_5px_0_-4px_var(--color-border-strong)]']}>Episodes</p>}
             {pair === 'button' && (good
               ? <span class="button-primary self-start">Watch</span>
-              : <span class="from-brand-500 to-danger self-start rounded-full bg-linear-to-r px-5 py-2.5 text-sm font-bold">Watch</span>)}
+              : <span class="self-start rounded-full px-6 py-2.5 text-sm font-extrabold" style={badStyle}>Watch</span>)}
             {pair === 'portrait' && (
-              <span class:list={['bg-surface-overlay relative block h-20 overflow-hidden', good ? 'rounded-editorial w-14' : 'w-20 rounded-full']}>
-                <MediaPlaceholder kind="character-portrait" />
+              <span class:list={['bg-surface-overlay relative block overflow-hidden', good ? 'rounded-editorial h-22 w-16' : 'size-18 rounded-full']}>
+                <Picture imageUrl={DS_PORTRAIT} alt="" imageStyles="size-full" fit="portrait-crop" />
               </span>
             )}
             {pair === 'emblem' && ['Anime', 'Manga'].map((label, index) => (
               <span class={`${title} flex items-center gap-2`}>
-                <PixelEmblem name={good && index ? 'book' : 'tv'} />
+                <PixelEmblem name={good ? (index ? 'book' : 'tv') : 'star'} />
                 {label}
               </span>
             ))}

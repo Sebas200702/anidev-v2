@@ -29,7 +29,7 @@ const range = { kind: 'range', min: 50, max: 150, step: 5, unit: '%' } as const
   <div data-ds-checked><SwitchControl name="ds-switch" /></div>
 </Specimen>
 <Specimen id="ds-density-label" name="Segmented choice" note="One of two to four, all visible.">
-  <div data-ds-checked={JSON.stringify('Normal')}>
+  <div data-ds-checked={JSON.stringify('Normal')} class="w-84 max-w-full [&>*]:w-full">
     <SegmentsControl name="ds-density" options={densities} />
   </div>
 </Specimen>

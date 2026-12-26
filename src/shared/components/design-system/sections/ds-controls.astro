@@ -6,23 +6,23 @@
  * @module shared/components/design-system/sections/ds-controls
  */
 import { ChoiceOption } from '@components/choice-option'
-import { IconLanguage, IconUser } from '@components/icon/icons'
+import { IconLanguage, IconLetterCase, IconUser } from '@components/icon/icons'
 import { TextField } from '@components/text-field'
 import DsSpecimen from './ds-specimen.astro'
 ---
 
 <div class="grid gap-6 md:grid-cols-2 md:items-start">
   <DsSpecimen name="Text field" note="Free text, with its label above.">
-    <div class="max-w-70">
+    <div class="[&_input]:font-body [&_label]:font-body [&_label]:text-15 [&_label]:text-on-surface max-w-84 [&_label]:tracking-normal [&_label]:normal-case">
       <TextField id="ds-name" name="ds-name" label="Name" icon={IconUser} value="Guest" autocomplete="off" />
     </div>
   </DsSpecimen>
+  <slot />
   <DsSpecimen name="Chips" note="Several of a short list.">
-    <div class="flex flex-wrap gap-2.5">
+    <div class="[&_label]:font-body flex flex-wrap gap-2.5">
       {['Original', 'Romaji', 'Spanish', 'English'].map((label, index) => (
-        <ChoiceOption name="ds-chips" type="checkbox" value={label} label={label} icon={IconLanguage} isChecked={index % 2 === 0} />
+        <ChoiceOption name="ds-chips" type="checkbox" value={label} label={label} icon={label === 'Romaji' ? IconLetterCase : IconLanguage} isChecked={index % 2 === 0} />
       ))}
     </div>
   </DsSpecimen>
-  <slot />
 </div>

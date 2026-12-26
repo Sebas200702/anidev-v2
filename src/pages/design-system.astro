@@ -10,21 +10,24 @@
  *
  * @see {@link DesignSystem}
  */
+import AnimeCard from '@anime/components/anime-card/anime-card.astro'
 import { DesignSystem } from '@components/design-system'
-import { MediaRow } from '@components/media-row'
 import Base from '@layouts/base-layout.astro'
+import SearchBookCard from '@search/components/search-book-card/search-book-card.astro'
+import SearchCharacterCard from '@search/components/search-character-card/search-character-card.astro'
+import SearchListRow from '@search/components/search-list-row/search-list-row.astro'
+import SearchSongCard from '@search/components/search-song-card/search-song-card.astro'
+import SearchSongTile from '@search/components/search-song-tile/search-song-tile.astro'
 import { ControlSpecimens } from '@settings/components/control-specimens'
-import { showcaseEntries } from '@/pages/_showcase-entries'
-
-/** The registry entry of a slug: its component with its fixture. */
-const specimen = (slug: string) => {
-  const entry = showcaseEntries.find((item) => item.slug === slug)
-  return { Component: entry?.component, props: entry?.fixture ?? {} }
-}
-
-const cards = ['anime-card', 'search-book-card', 'search-song-tile', 'search-character-card'].map(specimen)
-const song = specimen('search-song-card')
-const row = specimen('media-row')
+import {
+  animeSpecimen,
+  characterSpecimen,
+  listSpecimen,
+  mangaSpecimen,
+  playingSpecimen,
+  songSpecimen,
+  tileSpecimen,
+} from './_design-system-specimens'
 
 const metadata = {
   title: 'Design system - AniDev',
@@ -42,24 +45,39 @@ const metadata = {
 >
   <div class="page-gutter py-8 md:py-12">
     <DesignSystem>
-      <div slot="song" inert>{song.Component && <song.Component {...song.props} />}</div>
+      <div slot="song" inert data-ds-playing><SearchSongCard row={playingSpecimen} /></div>
       <Fragment slot="cards">
-        {cards.map(({ Component, props }) => (
-          <div class="min-w-0">{Component && <Component {...props} />}</div>
-        ))}
+        <div class="min-w-0"><AnimeCard anime={animeSpecimen} /></div>
+        <div class="min-w-0"><SearchBookCard row={mangaSpecimen} /></div>
+        <div class="flex min-w-0"><SearchSongTile row={tileSpecimen} isCovered /></div>
+        <div class="min-w-0"><SearchCharacterCard character={characterSpecimen} /></div>
       </Fragment>
       <Fragment slot="rows">
-        <div inert><MediaRow {...(row.props as { title: string; href: string })} /></div>
-        <div class="flex min-w-0 flex-col gap-2" inert>
-          {song.Component && <song.Component {...song.props} />}
-          {song.Component && <song.Component {...song.props} />}
+        <div class="min-w-0" inert><SearchListRow row={listSpecimen} /></div>
+        <div class="min-w-0" inert>
+          <SearchSongCard row={songSpecimen} />
+          <div data-ds-playing><SearchSongCard row={playingSpecimen} /></div>
         </div>
       </Fragment>
       <Fragment slot="band">
-        <div inert>{song.Component && <song.Component {...song.props} />}</div>
-        <div inert>{song.Component && <song.Component {...song.props} />}</div>
+        <div inert><SearchSongCard row={songSpecimen} /></div>
+        <div inert data-ds-playing><SearchSongCard row={playingSpecimen} /></div>
       </Fragment>
       <ControlSpecimens slot="controls" />
     </DesignSystem>
   </div>
 </Base>
+
+<script>
+  // The board shows one row mid-song: the specimen only wears the state.
+  const play = () => {
+    for (const box of document.querySelectorAll<HTMLElement>('[data-ds-playing]')) {
+      box.querySelector('[data-theme-play]')?.setAttribute('aria-pressed', 'true')
+      box.querySelector<HTMLElement>('[data-theme-card]')?.style.setProperty('--theme-progress', '38%')
+      const clock = box.querySelector('[data-theme-time]')
+      if (clock) clock.textContent = '0:34'
+    }
+  }
+  play()
+  document.addEventListener('astro:page-load', play)
+</script>

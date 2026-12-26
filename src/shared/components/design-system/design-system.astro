@@ -32,11 +32,11 @@ import DsType from './sections/ds-type.astro'
 import '@styles/design-system.css'
 ---
 
-<div class="flex min-w-0 flex-col gap-10">
+<div class="mx-auto flex w-full max-w-300 min-w-0 flex-col gap-10">
   <DsHero />
   <DsFollow><slot name="song" /></DsFollow>
 
-  <div class="grid min-w-0 gap-8 min-[1100px]:grid-cols-[180px_minmax(0,1fr)]">
+  <div class="grid min-w-0 gap-8 min-[1100px]:grid-cols-[180px_minmax(0,1fr)] min-[1100px]:gap-20">
     <DsToc />
     <div class="flex min-w-0 flex-col gap-14">
       <DsSection id="color"><DsColors /></DsSection>

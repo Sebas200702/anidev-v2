@@ -9,7 +9,7 @@ import { PixelScene } from '@components/pixel-scene'
 
 const emblems = [
   ['color', 'star'], ['manga', 'book'], ['picks', 'bookmark'], ['anime', 'tv'],
-  ['music', 'cassette'], ['episodes', 'list'], ['characters', 'team'], ['timeline', 'route'],
+  ['music', 'cassette'], ['episodes', 'list'], ['characters', 'person'], ['timeline', 'clock'],
   ['search', 'magnifier'], ['favorites', 'heart'], ['artists', 'mic'], ['gallery', 'image'],
 ] as const
 const scenes = [
@@ -39,7 +39,7 @@ const rules = [
 <ul class="grid gap-4 md:grid-cols-3">
   {scenes.map((scene) => (
     <li class="flex flex-col items-center gap-2">
-      <PixelScene name={scene.name} class="w-44" />
+      <PixelScene name={scene.name} class="w-58 max-w-full" />
       <span class="text-on-surface-muted text-13">{scene.label}</span>
     </li>
   ))}

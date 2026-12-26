@@ -6,12 +6,14 @@
  */
 import { ChoiceOption } from '@components/choice-option'
 import { IconLanguage } from '@components/icon/icons'
+import { PixelEmblem } from '@components/pixel-emblem'
 ---
 
 <div class="border-border-strong rounded-editorial min-w-0 border px-5 py-3">
   <p class="plate-label mb-2">Follows the accent</p>
   <div class="flex flex-wrap items-center gap-x-6 gap-y-4">
-    <p class="border-border-strong font-heading flex items-center gap-2 border-b pb-2 font-bold tracking-[0.12em] uppercase">
+    <PixelEmblem name="star" class="size-6" />
+    <p class="section-heading font-heading flex items-center gap-2 pb-2 font-bold tracking-[0.12em] uppercase">
       Trending
       <span lang="ja" aria-hidden="true" class="font-label text-brand-300 text-xs tracking-[0.14em] normal-case">急上昇</span>
     </p>
@@ -19,7 +21,9 @@ import { IconLanguage } from '@components/icon/icons'
       <button type="button" class="button-primary min-h-11">Watch</button>
       <button type="button" class="button-secondary min-h-11">My list</button>
     </span>
-    <ChoiceOption name="ds-follow" type="checkbox" value="original" label="Original" icon={IconLanguage} isChecked />
+    <span class="[&_label]:font-body">
+      <ChoiceOption name="ds-follow" type="checkbox" value="original" label="Original" icon={IconLanguage} isChecked />
+    </span>
     <span class="bg-border-strong block h-1.5 w-26" role="img" aria-label="Progress 62 percent">
       <span class="bg-brand-500 block h-full w-[62%]"></span>
     </span>

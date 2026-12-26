@@ -18,6 +18,9 @@ const rows = [
 const states = ['Default', 'Hover', 'Focus', 'Disabled', 'Loading']
 ---
 
+<div aria-hidden="true" class="plate-label -mb-3 grid grid-cols-5 gap-x-2 max-md:hidden">
+  {states.map((state) => <span>{state}</span>)}
+</div>
 <ul>
   {rows.map((row) => (
     <li class="border-border border-b py-3.5">
@@ -28,7 +31,7 @@ const states = ['Default', 'Hover', 'Focus', 'Disabled', 'Loading']
       <div class="grid grid-cols-2 gap-x-2 gap-y-3 md:grid-cols-5">
         {states.map((state) => (
           <div class="flex min-w-0 flex-col items-start gap-1">
-            <small class="plate-label">{state}</small>
+            <small class="plate-label md:sr-only">{state}</small>
             <button
               type="button"
               tabindex="-1"

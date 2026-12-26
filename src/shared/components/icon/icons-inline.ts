@@ -35,6 +35,7 @@ export {
   IconHeadphones,
   IconHistory,
   IconLayoutList,
+  IconLetterCase,
   IconLink,
   IconListNumbers,
   IconLogout,

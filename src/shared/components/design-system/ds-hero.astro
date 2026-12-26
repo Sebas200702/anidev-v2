@@ -6,12 +6,19 @@
  * @remarks The swatches are radios: CSS `:has()` does the repainting, so it
  * works without JavaScript and keeps nothing.
  */
+import { Icon } from '@components/icon'
+import { IconCheck } from '@components/icon/icons'
 import { PixelScene } from '@components/pixel-scene'
 import { buildBrand } from '@utils/theme/scales'
 import { THEME_ACCENTS } from '@utils/theme'
 import { accentCss, accentId } from './tokens'
 
-const css = accentCss(THEME_ACCENTS, (color) => buildBrand(color, 'dark'))
+// Besides the colors, the legend names the accent that is checked.
+const names = THEME_ACCENTS.map(
+  ({ name }) =>
+    `:root:has(#${accentId(name)}:checked) [data-accent-name]::after{content:"${name} selected"}`
+).join('')
+const css = `${accentCss(THEME_ACCENTS, (color) => buildBrand(color, 'dark'))}${names}`
 ---
 
 <style is:inline set:html={css}></style>
@@ -25,16 +32,17 @@ const css = accentCss(THEME_ACCENTS, (color) => buildBrand(color, 'dark'))
       <p class="text-on-surface-muted text-lg">The tokens, type and pieces AniDev is built with.</p>
     </div>
     <fieldset class="group/accent">
-      <legend class="plate-label mb-3">Accent color</legend>
+      <legend class="plate-label mb-3">Accent color · <span data-accent-name></span></legend>
       <div class="flex flex-wrap gap-3 p-1">
         {THEME_ACCENTS.map(({ name, color }) => (
           <label class="relative grid size-8 cursor-pointer place-items-center rounded-full has-checked:outline-on-surface has-checked:outline-2 has-checked:outline-offset-2 has-focus-visible:ring-2 has-focus-visible:ring-focus" style={`background:${color}`} title={name}>
             <input type="radio" id={accentId(name)} name="ds-accent" value={name} checked={name === 'Blue'} class="sr-only" />
             <span class="sr-only">{name}</span>
+            <Icon icon={IconCheck} aria-hidden="true" class="text-neutral-950 invisible size-4 [input:checked~&]:visible" strokeWidth={3} />
           </label>
         ))}
       </div>
     </fieldset>
   </div>
-  <PixelScene name="design-system" class="w-60 justify-self-center" />
+  <PixelScene name="design-system" class="w-68 max-w-full justify-self-center lg:w-109" />
 </header>
