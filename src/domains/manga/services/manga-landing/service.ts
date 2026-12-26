@@ -1,0 +1,57 @@
+/**
+ * Application service of the manga landing.
+ *
+ * @module domains/manga/services/manga-landing/service
+ */
+import { mangaLandingCache } from '@manga/cache/manga-landing'
+import {
+  LANDING_DEMOGRAPHICS,
+  LANDING_MANGA_TYPES,
+  mangaLandingRepository,
+} from '@manga/repositories/manga-landing'
+import type { MangaLanding } from '@manga/types'
+import { coverUrl, posterUrl, toGroups, toRanked } from './helpers'
+
+export const mangaLandingService = {
+  /**
+   * @returns Readable works, reader and format groups, ranked lists,
+   * adaptations and magazines
+   * @throws {InfraError} On database failure
+   */
+  async getLanding(): Promise<MangaLanding> {
+    return mangaLandingCache.wrap('all', async () => {
+      const [readable, demographics, types, finished, top, pairs, magazines] =
+        await Promise.all([
+          mangaLandingRepository.findReadable(6),
+          mangaLandingRepository.findDemographics(),
+          mangaLandingRepository.findTypes(),
+          mangaLandingRepository.findRanked(12, 'finished'),
+          mangaLandingRepository.findRanked(8),
+          mangaLandingRepository.findPairs(6),
+          mangaLandingRepository.findMagazines(10),
+        ])
+      return {
+        readable: readable.map((row) => ({
+          ...row,
+          imageUrl: coverUrl(row.malId, 'small'),
+        })),
+        demographics: toGroups(demographics, LANDING_DEMOGRAPHICS),
+        types: toGroups(types, LANDING_MANGA_TYPES),
+        finished: toRanked(finished),
+        top: toRanked(top),
+        pairs: pairs.map(({ mangaId, mangaTitle, animeId, animeTitle }) => ({
+          mangaId,
+          mangaTitle,
+          animeId,
+          animeTitle,
+          mangaImageUrl: coverUrl(mangaId, 'small'),
+          animeImageUrl: posterUrl(animeId),
+        })),
+        magazines,
+        author: top[0]
+          ? await mangaLandingRepository.findAuthor(top[0].malId)
+          : null,
+      }
+    })
+  },
+}

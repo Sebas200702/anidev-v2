@@ -25,6 +25,7 @@ export const CACHE_VERSIONS = {
   animeFeature: 4,
   animeSourceManga: 2,
   animeLanding: 1,
+  mangaLanding: 1,
   authArtwork: 1,
   musicByAnime: 3,
   musicList: 6,

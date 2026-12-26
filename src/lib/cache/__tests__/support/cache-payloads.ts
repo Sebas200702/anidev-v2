@@ -13,6 +13,7 @@ import {
   animeStaffFixture,
   animeTimelineFixture,
 } from '@anime/fixtures'
+import { mangaLandingFixture } from '@manga/fixtures/manga-landing'
 import type { AuthArtworkSlide } from '@auth/mappers/auth-artwork'
 import {
   mangaCardFixture,
@@ -52,6 +53,7 @@ export const GUARDED_PAYLOADS: Partial<Record<CacheVersionName, unknown>> = {
   animeTimeline: animeTimelineFixture,
   authArtwork: [authArtworkSlide],
   animeFeature: animeFeatureFixture,
+  mangaLanding: mangaLandingFixture,
   animeLanding: {
     landing: animeLandingFixture,
     feature: {

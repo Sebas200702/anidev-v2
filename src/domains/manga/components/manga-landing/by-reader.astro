@@ -1,0 +1,51 @@
+---
+/**
+ * ByReader — the four reader groups with three of their covers.
+ *
+ * @module domains/manga/components/manga-landing/by-reader
+ */
+import Picture from '@components/picture/picture.astro'
+import { SectionHeading } from '@components/section-heading'
+import { toLqipUrl } from '@utils/media-variant'
+import { READER_GROUPS } from './constants'
+import type { MangaGroupsProps as Props } from './types'
+
+const { groups } = Astro.props as Props
+/** Cover transforms of each arrangement, first to third. */
+const ARRANGEMENTS = {
+  fan: ['-mr-5 -rotate-8', 'z-1 mb-2', '-ml-5 rotate-8'],
+  row: ['mx-1.5', 'mx-1.5', 'mx-1.5'],
+  step: ['h-43 w-auto', 'h-36 w-auto -ml-6', 'h-29 w-auto -ml-6'],
+  lead: ['w-28', 'w-18 ml-2.5', 'w-18 ml-2.5'],
+}
+---
+
+<section aria-labelledby="manga-readers" class="flex min-w-0 flex-col gap-4">
+  <SectionHeading headingId="manga-readers" title="By reader" kanji="読者" />
+  <ul class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+    {
+      groups.map((group) => {
+        const copy = READER_GROUPS[group.name]
+        return (
+          <li class="min-w-0">
+            <a href={group.href} class="bg-surface-raised rounded-editorial hover:outline-focus flex h-full flex-col gap-2 overflow-hidden p-4 hover:outline-2">
+              <span class="flex items-baseline justify-between gap-3">
+                <b class="font-heading text-2xl uppercase">{group.name}</b>
+                <span lang="ja" aria-hidden="true" class="font-label text-brand-300 text-44 leading-none font-bold">{copy.kanji}</span>
+              </span>
+              <span class="font-label text-on-surface-muted text-11 tracking-[0.12em] uppercase">{group.count.toLocaleString('en-US')} titles</span>
+              <span class="font-label text-on-surface-muted -mt-2 text-11 tracking-[0.12em] uppercase">{copy.line}</span>
+              <span aria-hidden="true" class="mt-auto flex h-48 items-end justify-center pt-3">
+                {group.coverUrls.map((url, index) => (
+                  <span class:list={['border-border-strong block aspect-2/3 w-26 shrink-0 overflow-hidden border', ARRANGEMENTS[copy.arrangement][index]]}>
+                    <Picture imageUrl={url} smallImageUrl={toLqipUrl(url)} alt="" imageStyles="size-full object-cover" sizes="7rem" widths={[160, 320]} />
+                  </span>
+                ))}
+              </span>
+            </a>
+          </li>
+        )
+      })
+    }
+  </ul>
+</section>

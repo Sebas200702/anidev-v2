@@ -1,0 +1,55 @@
+---
+/**
+ * Manga landing (`/manga`): the shelf, what can be read now and ways into the
+ * catalog.
+ *
+ * @module pages/manga/index
+ */
+import { config } from '@config/index'
+import Base from '@layouts/base-layout.astro'
+import {
+  Adaptations,
+  ByReader,
+  ByType,
+  FinishedShelf,
+  Magazines,
+  MangaLandingHero,
+  ReadNow,
+  TopManga,
+} from '@manga/components/manga-landing'
+import { loadMangaLanding } from '@manga/services/manga-landing-page'
+import { getLandingMetadata } from '@seo/utils/landing-metadata'
+import { ServiceUnavailable } from '@shared/components/service-unavailable'
+import { InfraError } from '@shared/errors/app-error'
+
+let data: Awaited<ReturnType<typeof loadMangaLanding>> | undefined
+try {
+  data = await loadMangaLanding()
+} catch (error) {
+  if (!(error instanceof InfraError)) throw error
+  Astro.response.status = 503
+}
+---
+
+<Base {...getLandingMetadata('/manga', config.baseUrl)} imageUrl={config.baseImage}>
+  {
+    data ? (
+      <div class="page-gutter flex flex-col gap-14 py-6 pb-14 min-[1100px]:*:-ml-12 min-[1100px]:*:pl-12">
+        <MangaLandingHero {...data.hero} />
+        <ReadNow {...data.readable} />
+        <ByReader groups={data.demographics} />
+        <ByType groups={data.types} />
+        <FinishedShelf {...data.finished} />
+        <TopManga {...data.top} />
+        <Adaptations pairs={data.pairs} />
+        <Magazines {...data.magazines} />
+      </div>
+    ) : (
+      <ServiceUnavailable
+        title="We could not load manga right now"
+        message="Something went wrong on our side. Please retry in a moment."
+        retryHref={Astro.url.pathname}
+      />
+    )
+  }
+</Base>

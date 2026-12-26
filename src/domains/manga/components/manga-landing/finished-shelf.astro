@@ -1,0 +1,34 @@
+---
+/**
+ * FinishedShelf — the best-rated finished series.
+ *
+ * @module domains/manga/components/manga-landing/finished-shelf
+ */
+import { SHELF_RAIL_SIZES, ShelfRail } from '@components/shelf-rail'
+import { SearchBookCard } from '@search/components/search-book-card'
+import { buildCatalogHref } from '@utils/entity-route'
+import { shelfFacts } from './facts'
+import type { RankedMangaProps as Props } from './types'
+
+const { items, viewAllHref } = Astro.props as Props
+const rows = items.map((work) => ({
+  id: String(work.malId),
+  key: `manga-${work.malId}`,
+  type: 'manga' as const,
+  title: work.title,
+  meta: shelfFacts(work),
+  status: work.status,
+  score: work.score?.toFixed(2),
+  imageUrl: work.imageUrl,
+  thumb: 'book' as const,
+  href: buildCatalogHref('manga', work.malId, work.title),
+}))
+---
+
+{
+  rows.length > 0 && (
+    <ShelfRail headingId="manga-finished" title="Finished, read it in one go" kanji="完結" viewAllHref={viewAllHref}>
+      {rows.map((row) => <li class="flex min-w-0 snap-start"><SearchBookCard row={row} sizes={SHELF_RAIL_SIZES.poster} /></li>)}
+    </ShelfRail>
+  )
+}

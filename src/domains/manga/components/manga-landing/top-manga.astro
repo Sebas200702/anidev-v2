@@ -1,0 +1,47 @@
+---
+/**
+ * TopManga — the best-rated works as a numbered list.
+ *
+ * @module domains/manga/components/manga-landing/top-manga
+ */
+import { Icon } from '@components/icon'
+import { IconStarFilled } from '@components/icon/icons'
+import Picture from '@components/picture/picture.astro'
+import { SectionHeading } from '@components/section-heading'
+import { SectionViewAll } from '@components/section-view-all'
+import { buildCatalogHref } from '@utils/entity-route'
+import { toLqipUrl } from '@utils/media-variant'
+import { rankFacts } from './facts'
+import type { RankedMangaProps as Props } from './types'
+
+const { items, viewAllHref } = Astro.props as Props
+---
+
+<section aria-labelledby="manga-top" class="flex min-w-0 flex-col gap-4">
+  <SectionHeading headingId="manga-top" title="Top rated" kanji="名作" viewAllHref={viewAllHref} />
+  <ol class="grid gap-x-10 md:grid-flow-col md:grid-cols-2 md:grid-rows-[repeat(var(--rows),auto)]" style={`--rows:${Math.ceil(items.length / 2)}`}>
+    {
+      items.map((work, index) => (
+        <li class="border-border border-b">
+          <a href={buildCatalogHref('manga', work.malId, work.title)} class="hover:text-focus flex items-center gap-3 py-2.5">
+            <b class="font-heading text-brand-300 w-9 shrink-0 text-right text-2xl tabular-nums">{index + 1}</b>
+            <span class="bg-surface-raised h-17 w-12 shrink-0 overflow-hidden">
+              <Picture imageUrl={work.imageUrl} smallImageUrl={toLqipUrl(work.imageUrl)} alt="" imageStyles="size-full object-cover" width={48} height={68} />
+            </span>
+            <span class="flex min-w-0 flex-1 flex-col gap-1">
+              <b class="font-heading text-sm leading-snug">{work.title}</b>
+              <small class="font-label text-on-surface-muted text-11">{rankFacts(work)}</small>
+            </span>
+            {work.score != null && (
+              <span class="font-label flex shrink-0 items-center gap-1 text-sm font-bold">
+                <Icon icon={IconStarFilled} aria-hidden="true" class="text-brand-300 size-3.5" />
+                {work.score.toFixed(2)}
+              </span>
+            )}
+          </a>
+        </li>
+      ))
+    }
+  </ol>
+  <SectionViewAll title="Top rated manga" href={viewAllHref} placement="below" />
+</section>

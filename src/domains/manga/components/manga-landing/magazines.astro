@@ -1,0 +1,32 @@
+---
+/**
+ * Magazines — where the most read series are serialized.
+ *
+ * @module domains/manga/components/manga-landing/magazines
+ */
+import { SectionHeading } from '@components/section-heading'
+import { SectionViewAll } from '@components/section-view-all'
+import { buildNamedEntityHref } from '@utils/entity-route'
+import type { MangaMagazinesProps as Props } from './types'
+
+const { items, allHref } = Astro.props as Props
+---
+
+{
+  items.length > 0 && (
+    <section aria-labelledby="manga-magazines" class="flex min-w-0 flex-col gap-4">
+      <SectionHeading headingId="manga-magazines" title="Magazines" kanji="雑誌" viewAllHref={allHref} viewAllLabel="All magazines" />
+      <ul class="grid grid-cols-2 gap-x-4 lg:grid-cols-5">
+        {items.map((magazine) => (
+          <li class="border-border min-w-0 border-b">
+            <a href={buildNamedEntityHref('magazine', magazine.malId, magazine.name)} class="hover:text-focus block py-3">
+              <b class="font-heading block text-base leading-snug">{magazine.name}</b>
+              <small class="font-label text-on-surface-muted text-11">{magazine.count.toLocaleString('en-US')} titles</small>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <SectionViewAll title="Magazines" href={allHref} label="All magazines" placement="below" />
+    </section>
+  )
+}
