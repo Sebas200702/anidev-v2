@@ -27,7 +27,7 @@ const isWeek = view === 'week'
       Calendar<span lang="ja" aria-hidden="true" class="text-brand-300 ml-3 text-2xl tracking-[0.2em]">暦</span>
     </h1>
     <p class="kicker">Today · <span data-today-weekday>{weekdayName(today)}</span></p>
-    <p class="font-heading text-on-surface text-[clamp(3.25rem,6vw,5.25rem)] leading-[0.95] font-bold">
+    <p class="font-heading text-on-surface text-52 leading-none md:text-64 xl:text-84 font-bold">
       <span data-today-day>{Number(today.slice(8))}</span>{' '}
       <span data-today-month class="text-brand-300">{monthName(today).slice(0, 3)}</span>
     </p>
