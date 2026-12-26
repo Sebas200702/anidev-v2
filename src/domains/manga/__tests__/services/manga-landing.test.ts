@@ -82,4 +82,49 @@ describe('mangaLandingService.getLanding', () => {
     expect(repo.findRanked).toHaveBeenCalledWith(8)
     expect(repo.findRanked).toHaveBeenCalledWith(12, 'finished')
   })
+
+  const magazines = (...names: string[]) =>
+    names.map((name, malId) => ({ malId, name, count: 100 - malId }))
+  const shown = async (...names: string[]) => {
+    repo.findMagazines.mockResolvedValue(magazines(...names))
+    const landing = await mangaLandingService.getLanding()
+    return landing.magazines.map((magazine) => magazine.name)
+  }
+  const withLogo = [
+    'Ultra Jump',
+    'Shounen Gangan',
+    'Gangan Joker',
+    'good! Afternoon',
+    'Comic Yuri Hime',
+    'Lezhin Comics Webtoon',
+    'Young Magazine (Weekly)',
+    'Shounen Champion (Weekly)',
+    'Bessatsu Shounen Magazine',
+    'Shounen Jump (Weekly)',
+  ]
+
+  it('skips a magazine without a logo and keeps the reader order', async () => {
+    const tenth = withLogo[0]
+    const names = [...withLogo.slice(1), 'No Logo', tenth]
+
+    expect(await shown(...names)).toEqual([...withLogo.slice(1), tenth])
+    expect(repo.findMagazines).toHaveBeenCalledWith(30)
+  })
+
+  it('fills with the most read without a logo, after those with one', async () => {
+    const names = ['No Logo A', 'Ultra Jump', 'No Logo B', 'Gangan Joker']
+
+    expect(await shown(...names)).toEqual([
+      'Ultra Jump',
+      'Gangan Joker',
+      'No Logo A',
+      'No Logo B',
+    ])
+  })
+
+  it('never shows more than 10 magazines', async () => {
+    const names = [...withLogo, ...withLogo.slice(0, 3)]
+
+    expect(await shown(...names)).toEqual(names.slice(0, 10))
+  })
 })

@@ -10,7 +10,14 @@ import {
   mangaLandingRepository,
 } from '@manga/repositories/manga-landing'
 import type { MangaLanding } from '@manga/types'
-import { coverUrl, posterUrl, toGroups, toRanked } from './helpers'
+import {
+  coverUrl,
+  MAGAZINE_CANDIDATES,
+  pickMagazines,
+  posterUrl,
+  toGroups,
+  toRanked,
+} from './helpers'
 
 export const mangaLandingService = {
   /**
@@ -28,7 +35,7 @@ export const mangaLandingService = {
           mangaLandingRepository.findRanked(12, 'finished'),
           mangaLandingRepository.findRanked(8),
           mangaLandingRepository.findPairs(6),
-          mangaLandingRepository.findMagazines(10),
+          mangaLandingRepository.findMagazines(MAGAZINE_CANDIDATES),
         ])
       return {
         readable: readable.map((row) => ({
@@ -47,7 +54,7 @@ export const mangaLandingService = {
           mangaImageUrl: coverUrl(mangaId, 'small'),
           animeImageUrl: posterUrl(animeId),
         })),
-        magazines,
+        magazines: pickMagazines(magazines),
         author: top[0]
           ? await mangaLandingRepository.findAuthor(top[0].malId)
           : null,

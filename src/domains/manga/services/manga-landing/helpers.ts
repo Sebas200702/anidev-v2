@@ -3,9 +3,19 @@
  *
  * @module domains/manga/services/manga-landing/helpers
  */
-import type { GroupRow, RankedRow } from '@manga/repositories/manga-landing'
+import type {
+  GroupRow,
+  MagazineRow,
+  RankedRow,
+} from '@manga/repositories/manga-landing'
 import type { MangaGroup, RankedManga } from '@manga/types'
 import { buildMediaUrl } from '@media/mappers/media-url'
+import { getMagazineLogo } from '@producer/utils/magazine-logo'
+
+/** Magazines read from the database, the pool the pick is made from. */
+export const MAGAZINE_CANDIDATES = 30
+/** Magazines the landing shows. */
+export const MAGAZINES_SHOWN = 10
 
 export const coverUrl = (malId: number, size: 'small' | 'large'): string =>
   buildMediaUrl({ entity: 'manga', type: 'cover', size, entity_id: malId })
@@ -41,3 +51,10 @@ export const toGroups = (
         coverUrls: (coverIds ?? []).map((id) => coverUrl(id, size)),
       }))
   )
+
+/** Magazines with a logo in reader order, then the most read without one. */
+export const pickMagazines = (rows: readonly MagazineRow[]): MagazineRow[] =>
+  [
+    ...rows.filter((row) => getMagazineLogo(row.name)),
+    ...rows.filter((row) => !getMagazineLogo(row.name)),
+  ].slice(0, MAGAZINES_SHOWN)
