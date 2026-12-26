@@ -31,6 +31,10 @@ vi.mock('@search/services/search-history', () => factories.history())
 vi.mock('@utils/logger-util', () => factories.logger())
 vi.mock('@search/services/search-query-stats', () => factories.queryStats())
 
+vi.mock('@search/services/search-page/list-cards', () => factories.listCards())
+vi.mock('@search/services/search-page/trending-art', () =>
+  factories.trendingArt()
+)
 vi.mock('@search/services/search-page/image-page', () => ({}))
 vi.mock('@search/services/search-page/load-page', () => ({}))
 
@@ -110,6 +114,7 @@ describe('searchPageService', () => {
 
   it('renders an empty landing part when its source fails', async () => {
     listTrending.mockRejectedValue(new Error('down'))
+    mocks.listCards.mockResolvedValue([])
     listPopularGenres.mockResolvedValue([{ name: 'Action', count: 5 }])
     fetchCatalogRequest.mockResolvedValue({
       value: { type: 'anime', list: [], total: 30561 },

@@ -7,7 +7,7 @@ import { db } from '@db/client'
 import { wrapDb } from '@shared/errors/db-errors'
 import { sql, type SQL } from 'drizzle-orm'
 import { magazineOrderSql, studioOrderSql } from './filters'
-import { magazinesQuerySql } from './magazines-sql'
+import { magazinesPageSql, magazinesQuerySql } from './magazines-sql'
 import { HAS_LOGO_COLUMN_SQL, TOTAL_COLUMN_SQL } from './sql'
 import { studiosQuerySql } from './studios-sql'
 import type {
@@ -32,10 +32,9 @@ const countOf = async (tag: string, query: SQL): Promise<number> => {
   return row?.total ?? 0
 }
 
-/** `ORDER BY` of the requested sort, then the page. */
-const pageOf = ({ page, limit }: ProducerSearchQuery, order: SQL): SQL =>
-  sql`ORDER BY ${order}
-    LIMIT ${limit} OFFSET ${(page - 1) * limit}`
+/** `LIMIT … OFFSET …` of the requested page. */
+const pageOf = ({ page, limit }: ProducerSearchQuery): SQL =>
+  sql`LIMIT ${limit} OFFSET ${(page - 1) * limit}`
 
 /**
  * Repository of the producer searches.
@@ -56,7 +55,7 @@ export const searchProducersRepository = {
         query,
         sql`p.mal_id AS "malId", n.title AS name, w.works, p.established,
           r.role, ${HAS_LOGO_COLUMN_SQL}`,
-        pageOf(query, studioOrderSql(query))
+        sql`ORDER BY ${studioOrderSql(query)} ${pageOf(query)}`
       )
     ),
 
@@ -68,12 +67,7 @@ export const searchProducersRepository = {
   getMagazines: (query: MagazineSearchQuery) =>
     rowsOf<MagazineSearchRow>(
       '[SEARCH_MAGAZINES]',
-      magazinesQuerySql(
-        query,
-        sql`p.mal_id AS "malId", n.title AS name, w.works,
-          tm.mal_id AS "topMangaId", tm.title AS "topMangaTitle", ${HAS_LOGO_COLUMN_SQL}`,
-        pageOf(query, magazineOrderSql(query))
-      )
+      magazinesPageSql(query, magazineOrderSql(query), pageOf(query))
     ),
 
   /** @throws {InfraError} On database failure (`[COUNT_SEARCH_MAGAZINES]`) */

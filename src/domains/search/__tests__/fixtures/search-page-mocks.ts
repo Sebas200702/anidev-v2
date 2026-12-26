@@ -16,6 +16,9 @@ export const createSearchPageMocks = () => ({
   getPreview: vi.fn(),
   listTrending: vi.fn(),
   listHistory: vi.fn(),
+  listCards: vi.fn(),
+  trendingArt: vi.fn(),
+  enrichCatalogPage: vi.fn(),
 })
 
 export type SearchPageMocks = ReturnType<typeof createSearchPageMocks>
@@ -30,7 +33,10 @@ export const searchPageFactories = (m: SearchPageMocks) => ({
   catalog: () => ({
     catalogSearchService: { searchRequest: m.searchRequest },
     fetchCatalogRequest: m.fetchCatalogRequest,
+    enrichCatalogPage: m.enrichCatalogPage,
   }),
+  listCards: () => ({ listCards: m.listCards }),
+  trendingArt: () => ({ loadTrendingArt: m.trendingArt }),
   catalogAll: () => ({ catalogSearchAllService: { search: m.searchAll } }),
   preview: () => ({ searchPreviewService: { getPreview: m.getPreview } }),
   trending: () => ({ searchTrendingService: { list: m.listTrending } }),

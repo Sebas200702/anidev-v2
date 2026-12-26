@@ -21,6 +21,9 @@ const {
   getPreview,
   listTrending,
   listHistory,
+  listCards,
+  trendingArt,
+  enrichCatalogPage,
 } = mocks
 const factories = searchPageFactories(mocks)
 
@@ -33,6 +36,10 @@ vi.mock('@search/services/search-facets', () => factories.facets())
 vi.mock('@search/services/search-query-stats', () => factories.queryStats())
 vi.mock('@utils/logger-util', () => factories.logger())
 
+vi.mock('@search/services/search-page/list-cards', () => factories.listCards())
+vi.mock('@search/services/search-page/trending-art', () =>
+  factories.trendingArt()
+)
 vi.mock('@search/services/search-page/image-page', () => ({}))
 vi.mock('@search/services/search-page/load-page', () => ({}))
 
@@ -46,7 +53,9 @@ describe('searchPageService.loadLanding', () => {
     listTrending.mockResolvedValue({
       value: [{ query: 'frieren', type: 'all', href: '/search/all/frieren' }],
     })
-    searchRequest.mockResolvedValue({ value: { list: [] } })
+    listCards.mockResolvedValue([])
+    trendingArt.mockResolvedValue(undefined)
+    enrichCatalogPage.mockResolvedValue({ list: [] })
     listHistory.mockResolvedValue([
       { scope: 'anime', query: 'frieren' },
       { scope: 'all', query: null },
@@ -66,7 +75,7 @@ describe('searchPageService.loadLanding', () => {
     listHistory.mockRejectedValue(new Error('down'))
     listPopularGenres.mockRejectedValue(new Error('down'))
     fetchCatalogRequest.mockRejectedValue(new Error('down'))
-    searchRequest.mockRejectedValue(new Error('down'))
+    listCards.mockRejectedValue(new Error('down'))
 
     const view = await searchPageService.loadLanding('user-1')
 
@@ -90,14 +99,18 @@ describe('searchPageService.loadLanding artwork', () => {
       { name: 'Action', count: 9 },
       { name: 'Drama', count: 5 },
     ])
-    resolve.mockResolvedValue({ ok: true, filters: {} })
+    trendingArt.mockResolvedValue('/a.webp')
+    listCards.mockResolvedValue([
+      { imageUrl: '/a.webp' },
+      { imageUrl: null, coverUrl: '/b' },
+    ])
     fetchCatalogRequest.mockResolvedValue({
       value: {
         total: 2,
         list: [{ imageUrl: '/a.webp' }, { imageUrl: null, coverUrl: '/b' }],
       },
     })
-    searchRequest.mockResolvedValue({ value: { list: [{ malId: 1 }] } })
+    enrichCatalogPage.mockResolvedValue({ list: [{ malId: 1 }] })
 
     const view = await searchPageService.loadLanding()
 
@@ -109,6 +122,16 @@ describe('searchPageService.loadLanding artwork', () => {
       '/b',
     ])
     expect(view.topAnime).toEqual([{ malId: 1 }])
+    // Only the eight catalog tiles need a total.
+    expect(fetchCatalogRequest).toHaveBeenCalledTimes(8)
+    expect(searchRequest).not.toHaveBeenCalled()
+    expect(resolve).not.toHaveBeenCalled()
+    expect(listCards).toHaveBeenCalledWith(
+      expect.objectContaining({
+        type: 'anime',
+        params: expect.objectContaining({ genre: ['Action'] }),
+      })
+    )
   })
 })
 

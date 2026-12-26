@@ -46,6 +46,7 @@ export const CACHE_VERSIONS = {
   richTextLinks: 1,
   searchAll: 5,
   searchTrending: 1,
+  searchLandingArt: 1,
   searchPreview: 4,
   homeTrending: 4,
   searchFacetCounts: 2,
