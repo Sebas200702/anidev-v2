@@ -51,6 +51,7 @@ export const SHOWCASE_PREVIEWS: Readonly<Record<string, ShowcasePreviewSpec>> =
       isTop: true,
     },
     'anime-episodes': {
+      props: { emblem: 'star' },
       width: 1100,
       scale: 0.523,
       wide: true,

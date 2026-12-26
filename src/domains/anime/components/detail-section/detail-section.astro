@@ -19,6 +19,7 @@
  * </DetailSection>
  * ```
  */
+import type { PixelEmblemName } from '@components/pixel-emblem'
 import { SectionHeading } from '@components/section-heading'
 import { ViewSwitch, type CatalogView } from '@components/view-switch'
 import { getDetailSectionJapanese } from './helpers'
@@ -37,9 +38,11 @@ interface Props {
   count?: string
   /** Adds the Grid/List switch, opening on this layout. */
   view?: CatalogView
+  /** Emblem, when the one of the Japanese word is not the right one. */
+  emblem?: PixelEmblemName
 }
 
-const { id, title, viewAllHref, viewAllLabel, count, view } = Astro.props as Props
+const { id, title, viewAllHref, viewAllLabel, count, view, emblem } = Astro.props as Props
 const headingId = `${id}-heading`
 ---
 
@@ -53,6 +56,7 @@ const headingId = `${id}-heading`
     headingId={headingId}
     title={title}
     kanji={getDetailSectionJapanese(id)}
+    emblem={emblem}
     viewAllHref={viewAllHref}
     viewAllLabel={viewAllLabel}
     count={count}

@@ -18,6 +18,7 @@
  * <AnimeEpisodes malId={1} animeTitle="Cowboy Bebop" episodes={list} total={26} />
  * ```
  */
+import type { PixelEmblemName } from '@components/pixel-emblem'
 import EpisodeCard from './episode-card.astro'
 import { DetailSection } from '@anime/components/detail-section'
 import type { AnimeEpisodeItem } from '@anime/types'
@@ -30,13 +31,15 @@ interface Props {
   episodes: AnimeEpisodeItem[]
   /** Episodes in the catalog, which may exceed `episodes.length`. */
   total: number
+  /** Heading emblem; the Showcase board draws its preview with another one. */
+  emblem?: PixelEmblemName
 }
 
-const { malId, animeTitle, episodes, total } = Astro.props as Props
+const { malId, animeTitle, episodes, total, emblem } = Astro.props as Props
 const hasMore = episodes.length < total
 ---
 
-<DetailSection id="episodes" title="Episodes" count={`${total} episodes`} view="grid">
+<DetailSection id="episodes" title="Episodes" count={`${total} episodes`} view="grid" emblem={emblem}>
   <SpoilerCover />
   <ol
     data-episode-list

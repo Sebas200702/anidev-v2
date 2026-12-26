@@ -41,6 +41,11 @@
   align-items: center;
 }
 
+/* Preference page titles: the Prefs boards set the word right under them. */
+h1.section-title {
+  row-gap: 0;
+}
+
 .section-emblem {
   grid-area: 1 / 1;
 }

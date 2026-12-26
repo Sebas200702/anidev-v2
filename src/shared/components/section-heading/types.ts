@@ -15,6 +15,8 @@ export interface SectionHeadingProps {
   kanji?: string
   /** Emblem; by default the one of the Japanese word. */
   emblem?: PixelEmblemName
+  /** Emblem below 768px, where the phone board draws another one. */
+  emblemPhone?: PixelEmblemName
   /** Short note beside the title (an era, `2013–2019`). */
   note?: string
   /** Plain tally beside the title (`64 episodes`). */

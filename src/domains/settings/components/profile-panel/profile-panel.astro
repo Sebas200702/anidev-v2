@@ -34,7 +34,7 @@ import Picture from '@components/picture/picture.astro'
 ---
 
 <div data-profile-panel data-user-id={userId} data-has-profile={String(hasProfile)}>
-  <div class="relative mb-16 aspect-[7/2] min-h-44 max-md:-mx-4">
+  <div class="relative mt-6 mb-16 aspect-[7/2] min-h-44 w-full max-md:-mx-4 max-md:w-[calc(100%+--spacing(8))]">
     <Picture
       imageUrl={images.banner.src}
       alt=""

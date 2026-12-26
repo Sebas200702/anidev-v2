@@ -31,11 +31,13 @@ interface Props {
   viewAllLabel?: string
   /** Emblem, when the one of the Japanese word is not the right one. */
   emblem?: PixelEmblemName
+  /** Emblem below 768px, where the phone board draws another one. */
+  emblemPhone?: PixelEmblemName
   /** Adds the Grid/List switch, opening on this layout. */
   view?: CatalogView
 }
 
-const { id, title, kanji, viewAllHref, viewAllLabel, emblem, view } = Astro.props as Props
+const { id, title, kanji, viewAllHref, viewAllLabel, emblem, emblemPhone, view } = Astro.props as Props
 const headingId = `${id}-heading`
 ---
 
@@ -50,6 +52,7 @@ const headingId = `${id}-heading`
     title={title}
     kanji={kanji}
     emblem={emblem}
+    emblemPhone={emblemPhone}
     viewAllHref={viewAllHref}
     viewAllLabel={viewAllLabel}
   >
