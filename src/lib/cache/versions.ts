@@ -44,7 +44,7 @@ export const CACHE_VERSIONS = {
   richTextLinks: 1,
   searchAll: 5,
   searchTrending: 1,
-  searchPreview: 3,
+  searchPreview: 4,
   homeTrending: 4,
   searchFacetCounts: 2,
   searchPopularGenres: 1,

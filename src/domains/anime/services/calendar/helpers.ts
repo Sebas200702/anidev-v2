@@ -8,6 +8,7 @@ import type { CalendarSeasonAnime } from '@anime/types'
 import { parseBroadcastTime } from '@anime/utils/calendar-time'
 import { toWeekday } from '@anime/utils/jst'
 import { buildMediaUrl } from '@media/mappers/media-url'
+import { premierePrecision } from '@utils/premiere-date'
 
 export const toArt = (row: CalendarAnimeRow) => {
   const posterUrl = buildMediaUrl({
@@ -37,6 +38,7 @@ export const toSeasonAnime = (row: CalendarAnimeRow): CalendarSeasonAnime => {
     studio: row.studio,
     genres: row.genres ?? [],
     airedFrom: row.airedFrom,
+    precision: premierePrecision(row),
     day: isMovie ? null : toWeekday(row.broadcastDay),
     minutes: isMovie ? null : parseBroadcastTime(row.broadcastTime),
     synopsis: row.synopsis,

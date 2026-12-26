@@ -23,7 +23,7 @@ const href = buildCatalogHref('anime', anime.malId, anime.title)
   <span aria-hidden="true" class="from-surface/95 via-surface/75 to-surface/15 absolute inset-0 -z-1 bg-linear-to-t from-20% via-55%"></span>
   <div class="flex max-w-160 flex-col items-start gap-3 p-5 md:p-8">
     <p class="kicker">Most followed premiere</p>
-    <PremiereDate airedFrom={anime.airedFrom} />
+    <PremiereDate airedFrom={anime.airedFrom} precision={anime.precision} />
     <h3 id="season-premiere" class="font-heading text-on-surface text-28 leading-tight font-bold md:text-4xl">{anime.title}</h3>
     <Slot anime={anime} suffix={anime.studio} class="font-label text-13 flex-wrap" />
     {anime.synopsis && <p class="text-on-surface-muted line-clamp-2">{anime.synopsis}</p>}

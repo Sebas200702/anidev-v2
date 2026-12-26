@@ -22,13 +22,13 @@ vi.mock('@lib/cache', () => ({ cacheGet, cacheSet }))
 vi.mock('@search/cache/search-preview', () => ({
   searchPreviewCache: {
     key: ({ type, id }: { type: string; id: number }) =>
-      `search:preview:v3:${type}:${id}`,
+      `search:preview:v4:${type}:${id}`,
     with: (options: { shouldCache: (value: unknown) => boolean }) => ({
       wrapStale: async (
         query: { type: string; id: number },
         compute: () => Promise<unknown>
       ) => {
-        const key = `search:preview:v3:${query.type}:${query.id}`
+        const key = `search:preview:v4:${query.type}:${query.id}`
         await cacheGet(key)
         await cacheGet(`${key}:stale`)
         const value = await compute()

@@ -369,7 +369,7 @@ const ROWS: Row[] = (
       'searchPreviewCache',
       '@search/cache/search-preview/cache',
       [{ type: 'anime', id: 5 }],
-      'search:preview:v3:anime:5',
+      'search:preview:v4:anime:5',
       86400,
     ],
     [

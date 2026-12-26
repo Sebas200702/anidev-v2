@@ -3,6 +3,7 @@
  *
  * @module domains/anime/types/calendar
  */
+import type { PremierePrecision } from '@utils/premiere-date'
 
 /** One episode slot on a Japanese date. */
 export interface CalendarEpisode {
@@ -36,6 +37,8 @@ export interface CalendarSeasonAnime {
   artUrl: string
   /** Premiere date, `YYYY-MM-DD`; `null` is shown as "TBA". */
   airedFrom: string | null
+  /** How much of `airedFrom` is confirmed; `null` without a date. */
+  precision: PremierePrecision | null
   /** Broadcast weekday in Japan, `0` (Sunday) to `6`. */
   day: number | null
   minutes: number | null

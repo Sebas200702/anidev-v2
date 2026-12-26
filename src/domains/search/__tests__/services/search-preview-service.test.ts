@@ -23,7 +23,7 @@ const { withOptions } = vi.hoisted(() => ({ withOptions: vi.fn() }))
 vi.mock('@search/cache/search-preview', () => ({
   searchPreviewCache: {
     key: ({ type, id }: { type: string; id: number }) =>
-      `search:preview:v3:${type}:${id}`,
+      `search:preview:v4:${type}:${id}`,
     with: withOptions.mockImplementation(() => ({
       wrapStale: async (_query: unknown, compute: () => Promise<unknown>) => ({
         value: await compute(),
@@ -50,6 +50,7 @@ describe('searchPreviewService', () => {
       duration: '25 min per ep',
       airedFrom: '2023-09-29',
       airedTo: '2024-03-22',
+      broadcastDay: null,
       source: 'Manga',
       rating: 'PG-13',
       scoredBy: 951697,
@@ -157,7 +158,7 @@ describe('searchPreviewService', () => {
     ).rejects.toMatchObject({ code: 'PERSON_NOT_FOUND' })
 
     expect(cacheSet).toHaveBeenCalledWith(
-      'search:preview:v3:staff:1:miss',
+      'search:preview:v4:staff:1:miss',
       true,
       { ttlSeconds: 300 }
     )

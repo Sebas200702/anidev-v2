@@ -37,6 +37,7 @@ export const animePreviewSchema = z.object({
   duration: text,
   airedFrom: text,
   airedTo: text,
+  broadcastDay: text,
   source: text,
   rating: text,
   scoredBy: z.number().int().nullable(),

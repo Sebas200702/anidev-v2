@@ -8,6 +8,7 @@ export interface CalendarAnimeRow {
   malId: number
   title: string
   type: string | null
+  status: string | null
   score: number | null
   members: number | null
   episodes: number | null

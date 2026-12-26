@@ -11,6 +11,10 @@ import {
 } from '@anime/components/anime-details/format'
 import type { AnimeFullDetails } from '@anime/types'
 import { buildNamedEntityHref } from '@utils/entity-route'
+import {
+  premierePrecision,
+  unconfirmedPremiereLabel,
+} from '@utils/premiere-date'
 import { slugify } from '@utils/string'
 import { MONTHS } from './constants'
 import type { InfoLink, InfoRow } from './types'
@@ -26,17 +30,26 @@ const formatMonthYear = (iso: string): string | undefined => {
  *
  * @param from - ISO start, `null` when unknown
  * @param to - ISO end, `null` while airing or unknown
+ * @param status - Airing status, to spot an unconfirmed premiere day
  * @returns The range, a single month when both ends match, `Mon YYYY – ?`
- * for an open end, or `undefined` without a valid start
+ * for an open end, or `undefined` without a valid start. An unconfirmed
+ * start reads `Mon YYYY (day TBA)` or `YYYY (date TBA)`
  */
 export const formatAiredRange = (
   from: string | null,
-  to: string | null
+  to: string | null,
+  status?: string
 ): string | undefined => {
   const start = from ? formatMonthYear(from) : undefined
   if (!start) return undefined
   const end = to ? formatMonthYear(to) : undefined
-  if (end === start) return start
+  // The detail payload has no broadcast day.
+  const unconfirmed = unconfirmedPremiereLabel(
+    from,
+    premierePrecision({ airedFrom: from, status, broadcastDay: null })
+  )
+  if (end === start) return unconfirmed ?? start
+  if (unconfirmed) return end ? `${unconfirmed} – ${end}` : unconfirmed
   return `${start} – ${end ?? '?'}`
 }
 
@@ -105,7 +118,10 @@ export const buildInfoRows = (
     { label: 'Type', value: type },
     { label: 'Episodes', value: formatEpisodes(full) },
     { label: 'Status', value: status },
-    { label: 'Aired', value: formatAiredRange(airedFrom, airedTo) ?? '' },
+    {
+      label: 'Aired',
+      value: formatAiredRange(airedFrom, airedTo, status) ?? '',
+    },
     {
       label: 'Season',
       value: isKnownValue(season) ? (formatSeasonYear(season, year) ?? '') : '',

@@ -37,6 +37,7 @@ export interface AnimePreview {
   duration: Text
   airedFrom: Text
   airedTo: Text
+  broadcastDay: Text
   source: Text
   rating: Text
   scoredBy: number | null

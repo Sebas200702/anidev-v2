@@ -20,6 +20,7 @@ const item = (
   posterUrl: '/p',
   artUrl: '/a',
   airedFrom: '2026-10-05',
+  precision: 'day',
   day: 6,
   minutes: 83,
   synopsis: null,

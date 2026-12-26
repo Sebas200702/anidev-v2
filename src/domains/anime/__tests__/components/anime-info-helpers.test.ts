@@ -125,3 +125,21 @@ describe('getTagLinks', () => {
     ])
   })
 })
+
+describe('formatAiredRange of an unconfirmed premiere', () => {
+  const jan = '2027-01-01T00:00:00.000Z'
+  const oct = '2026-10-01T00:00:00.000Z'
+
+  it('says the date or the day is still to be announced', () => {
+    expect(formatAiredRange(jan, null, 'Not yet aired')).toBe('2027 (date TBA)')
+    expect(formatAiredRange(oct, null, 'Not yet aired')).toBe(
+      'Oct 2026 (day TBA)'
+    )
+  })
+
+  it('prints a movie that ends the day it starts once', () => {
+    expect(formatAiredRange(oct, oct, 'Not yet aired')).toBe(
+      'Oct 2026 (day TBA)'
+    )
+  })
+})

@@ -28,6 +28,7 @@ type AnimePreviewRow = {
   duration: string | null
   airedFrom: string | null
   airedTo: string | null
+  broadcastDay: string | null
   source: string | null
   rating: string | null
   scoredBy: number | null

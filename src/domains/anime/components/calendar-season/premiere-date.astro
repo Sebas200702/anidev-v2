@@ -1,25 +1,28 @@
 ---
 /**
- * PremiereDate — the large premiere date of a card; "TBA" when undated.
+ * PremiereDate — the large premiere date of a card. It shows only what is
+ * confirmed; "TBA" when undated.
  *
  * @module domains/anime/components/calendar-season/premiere-date
  */
+import type { PremierePrecision } from '@utils/premiere-date'
 import { premiereDate } from './helpers'
 
 interface Props {
   airedFrom: string | null
+  precision: PremierePrecision | null
 }
 
-const { airedFrom } = Astro.props as Props
-const date = premiereDate(airedFrom)
+const { airedFrom, precision } = Astro.props as Props
+const date = premiereDate(airedFrom, precision)
 ---
 
 {
   date ? (
     <span class="text-brand-300 flex items-end gap-2">
-      <b class="font-heading text-44 leading-[0.9] font-bold">{date.day}</b>
+      <b class="font-heading text-44 leading-[0.9] font-bold">{date.big}</b>
       <span class="font-label text-xs leading-tight font-bold tracking-[0.16em] uppercase">
-        {date.month}<br />{date.year}
+        {date.top}<br />{date.bottom}
       </span>
     </span>
   ) : (

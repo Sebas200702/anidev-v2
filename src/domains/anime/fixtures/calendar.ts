@@ -39,6 +39,7 @@ export const calendarSeasonFixture: CalendarSeasonAnime[] = [
     studio: 'Sunrise',
     genres: ['Action', 'Sci-Fi'],
     airedFrom: '2026-10-02',
+    precision: 'day',
     day: 5,
     minutes: 1380,
     synopsis: 'Bounty hunters drift through the solar system.',

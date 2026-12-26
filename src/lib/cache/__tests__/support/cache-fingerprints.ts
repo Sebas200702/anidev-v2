@@ -12,7 +12,7 @@ export const CACHE_FINGERPRINTS: Record<string, FingerprintEntry> = {
   animeFeature: { version: 4, fingerprint: '206616255d84' },
   animeFull: { version: 6, fingerprint: 'fdc226164ba3' },
   animeLanding: { version: 1, fingerprint: 'ef904b98f8bd' },
-  animeCalendar: { version: 1, fingerprint: 'e54f7a3ad467' },
+  animeCalendar: { version: 1, fingerprint: '9ed2e461bd76' },
   mangaCalendar: { version: 1, fingerprint: '5e396b20a867' },
   animeList: { version: 5, fingerprint: '7cc82f98cca6' },
   animeStaff: { version: 2, fingerprint: 'ced1ec941619' },

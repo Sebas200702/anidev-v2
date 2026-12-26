@@ -9,6 +9,7 @@ import {
   MONTH_NAMES,
   WEEKDAY_NAMES,
 } from '@anime/utils/calendar-time'
+import type { PremierePrecision } from '@utils/premiere-date'
 
 export const SEASON_TILES = [
   { id: 'winter', label: 'Winter', kanji: '冬', months: 'Jan to Mar' },
@@ -24,12 +25,19 @@ export const slotLine = ({ day, minutes }: CalendarSeasonAnime) => {
   return minutes === null ? name : `${name} ${formatClock(minutes)}`
 }
 
-/** Day number, short month and year of a premiere; `null` is "TBA". */
-export const premiereDate = (airedFrom: string | null) =>
-  airedFrom
-    ? {
-        day: airedFrom.slice(8, 10),
-        month: MONTH_NAMES[Number(airedFrom.slice(5, 7)) - 1].slice(0, 3),
-        year: airedFrom.slice(0, 4),
-      }
-    : null
+/**
+ * The large figure and two small lines of a premiere; `null` is "TBA".
+ * An unconfirmed day or month is never shown.
+ */
+export const premiereDate = (
+  airedFrom: string | null,
+  precision: PremierePrecision | null
+) => {
+  if (!airedFrom) return null
+  const year = airedFrom.slice(0, 4)
+  if (precision === 'year') return { big: year, top: 'Date', bottom: 'TBA' }
+  const month = MONTH_NAMES[Number(airedFrom.slice(5, 7)) - 1].slice(0, 3)
+  return precision === 'month'
+    ? { big: month, top: year, bottom: 'Day TBA' }
+    : { big: airedFrom.slice(8, 10), top: month, bottom: year }
+}

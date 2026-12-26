@@ -107,7 +107,7 @@ describe('versioned cache keys are byte-identical to the legacy literals', () =>
     expect(CacheKeyPrefix.RichTextLinks).toBe('rich-text:links:v1')
     expect(CacheKeyPrefix.SearchAll).toBe('search:all:v5')
     expect(CacheKeyPrefix.SearchTrending).toBe('search:trending:v1')
-    expect(CacheKeyPrefix.SearchPreview).toBe('search:preview:v3')
+    expect(CacheKeyPrefix.SearchPreview).toBe('search:preview:v4')
     expect(CacheKeyPrefix.HomeTrending).toBe('search:home-trending:v4')
   })
 })
@@ -147,7 +147,7 @@ describe('search and user cache keys are byte-identical to the legacy literals',
       'search:all:v5:{"limit":2,"q":"frieren"}:stale'
     )
     expect(searchPreviewCache.key({ type: 'anime', id: 52991 })).toBe(
-      'search:preview:v3:anime:52991'
+      'search:preview:v4:anime:52991'
     )
     expect(searchTrendingCache.key(8)).toBe('search:trending:v1:8')
     expect(homeTrendingCache.key()).toBe('search:home-trending:v4')

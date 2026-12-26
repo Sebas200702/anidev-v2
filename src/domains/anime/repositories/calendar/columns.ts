@@ -10,7 +10,7 @@ const isoDate = (column: string) =>
   sql.raw(`to_char(${column} AT TIME ZONE 'UTC', 'YYYY-MM-DD')`)
 
 export const calendarColumns = sql`a.mal_id AS "malId", a.title, a.type,
-  a.score, a.members, a.episodes,
+  a.score, a.members, a.episodes, a.status,
   CASE WHEN coalesce(a.broadcast_timezone, '') IN ('', 'Asia/Tokyo')
     THEN a.broadcast_day END AS "broadcastDay",
   CASE WHEN coalesce(a.broadcast_timezone, '') IN ('', 'Asia/Tokyo')
