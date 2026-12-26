@@ -23,8 +23,8 @@ const SWATCH = {
   <p class="plate-label mb-2">--color-{name}-*</p>
   <ul class="grid min-[1100px]:grid-cols-11">
     {steps.map(({ step, hex }, index) => (
-      <li class:list={['font-label text-11 flex h-6.5 items-center justify-between px-3 min-[1100px]:h-18 min-[1100px]:flex-col min-[1100px]:items-start min-[1100px]:justify-end min-[1100px]:px-2 min-[1100px]:pb-2', SWATCH[name][index], step < 400 ? 'text-surface' : 'text-neutral-50']}>
-        <span>{step}</span>
+      <li class:list={['font-label text-11 flex h-6.5 items-center justify-between px-3 min-[1100px]:h-18 min-[1100px]:flex-col min-[1100px]:items-start min-[1100px]:justify-end min-[1100px]:px-2 min-[1100px]:pb-2', SWATCH[name][index], step < 700 ? 'text-surface' : 'text-neutral-50']}>
+        <b>{step}</b>
         <span>{hex}</span>
       </li>
     ))}

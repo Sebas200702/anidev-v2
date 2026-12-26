@@ -13,7 +13,7 @@ const { tabs, items, viewAllHref } = Astro.props as Props
 ---
 
 <div id="this-season" class="scroll-mt-24">
-  <ShelfRail headingId="this-season-heading" title="This season" kanji="今期" viewAllHref={viewAllHref}>
+  <ShelfRail headingId="this-season-heading" title="This season" kanji="今期" viewAllHref={viewAllHref} viewAllVariant="text">
     <nav slot="lead" aria-label="Season" class="border-border-strong rounded-editorial flex self-stretch overflow-hidden border-2 sm:self-start">
       {
         tabs.map((tab) => (

@@ -14,6 +14,7 @@
   --text-13: 13px;
   --text-15: 15px;
   --text-17: 17px;
+  --text-19: 19px;
   --text-22: 22px;
   --text-24: 24px;
   --text-26: 26px;
@@ -25,7 +26,11 @@
   --text-52: 52px;
   --text-56: 56px;
   --text-64: 64px;
+  --text-72: 72px;
+  --text-80: 80px;
   --text-84: 84px;
+  --text-96: 96px;
+  --text-128: 128px;
   --text-180: 180px;
   --text-240: 240px;
   --text-em-75: 0.75em;

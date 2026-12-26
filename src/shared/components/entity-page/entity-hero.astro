@@ -62,7 +62,7 @@ const isJapaneseSubtitle = subtitleLang === 'ja' && Boolean(titleJapanese)
 <header class="relative">
   <EntityHeroBanner bannerUrl={bannerUrl} isBackdropArt={isBackdropArt} isTintSource={!imageUrl} />
   <div
-    class="page-gutter relative -mt-10 flex flex-col gap-6 md:-mt-40 md:flex-row md:items-end"
+    class="page-gutter relative -mt-10 flex flex-col gap-6 md:-mt-40 md:flex-row md:flex-wrap md:items-end"
   >
     {
       imageUrl ? (
@@ -92,7 +92,7 @@ const isJapaneseSubtitle = subtitleLang === 'ja' && Boolean(titleJapanese)
         />
       )
     }
-    <div class="flex min-w-0 flex-1 flex-col gap-3">
+    <div class="flex min-w-0 flex-1 flex-col gap-3 md:basis-60">
       {kicker && <p class="kicker">{kicker}</p>}
       <h1
         data-title-en={titleEnglish || undefined}

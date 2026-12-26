@@ -7,6 +7,8 @@ import type { MediaPlaceholderKind } from '@utils/media-placeholder'
 
 export interface PortraitCardProps {
   name: string
+  /** `sm` keeps the name at 14px (search catalogs, music landing). */
+  nameSize?: 'sm' | 'md'
   href?: string
   /** Accessible name of the link when the card text is not enough. */
   label?: string

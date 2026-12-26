@@ -6,7 +6,7 @@
  * @module domains/anime/components/calendar-week/week-bar
  */
 import { Icon } from '@components/icon'
-import { IconArrowLeft, IconArrowRight, IconBook, IconDeviceTv, IconListDetails } from '@components/icon/icons'
+import { IconArrowLeft, IconArrowRight, IconBook, IconDeviceTv, IconMenu2 } from '@components/icon/icons'
 import { addDays, weekRange } from '@anime/utils/calendar-time'
 import { calendarHref } from '@anime/utils/calendar-url'
 import type { CalendarKind } from './types'
@@ -21,7 +21,7 @@ interface Props {
 
 const { monday, day, kind, episodes, chapters } = Astro.props as Props
 const filters = [
-  { id: 'all', label: 'All', icon: IconListDetails, count: episodes + chapters },
+  { id: 'all', label: 'All', icon: IconMenu2, count: episodes + chapters },
   { id: 'anime', label: 'Anime', icon: IconDeviceTv, count: episodes },
   { id: 'manga', label: 'Manga', icon: IconBook, count: chapters },
 ] as const

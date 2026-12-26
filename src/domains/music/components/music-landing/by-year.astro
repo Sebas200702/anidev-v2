@@ -14,26 +14,25 @@ const { years } = Astro.props as Props
   years.length > 0 && (
     <section aria-labelledby="music-by-year" class="flex min-w-0 flex-col gap-4">
       <SectionHeading headingId="music-by-year" title="By year" kanji="年代" />
-      <ul class="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <ul class="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
         {years.map(({ year, total, lead, href }) => (
           <li class="min-w-0">
-            <a href={href} class="group border-border-strong hover:border-focus rounded-editorial bg-surface flex h-full flex-col gap-2 border p-1.5">
-              <span class="bg-surface-raised border-brand-600 flex min-h-20 flex-1 flex-col gap-1 border-t-4 px-2 pt-2 pb-2">
+            <a href={href} class="group border-border-strong hover:border-focus bg-surface-raised flex h-full flex-col gap-2 rounded-md border-2 px-2 pt-2">
+              <span class="bg-surface-overlay border-brand-700 rounded-editorial flex flex-col gap-1.5 border-t-6 p-2">
                 <b class="font-heading text-2xl leading-none">{year}</b>
-                {lead && (
-                  <>
-                    <b class="font-label group-hover:text-focus block truncate text-11 uppercase">{lead.title}</b>
-                    <small class="font-label text-on-surface-muted block truncate text-11 uppercase">{lead.anime?.title}</small>
-                  </>
-                )}
+                <small class="font-label text-on-surface-muted group-hover:text-focus line-clamp-3 min-h-[4.5em] text-11 tracking-[0.1em] uppercase">
+                  {lead?.title}
+                  {lead?.anime && <br />}
+                  {lead?.anime?.title}
+                </small>
               </span>
-              <span aria-hidden="true" class="bg-surface-raised flex items-center gap-2 rounded-full px-2 py-1.5">
-                <i class="border-on-surface-muted block size-3 rounded-full border-2 border-dashed" />
-                <i class="bg-border-strong block h-0.5 flex-1" />
-                <i class="border-on-surface-muted block size-3 rounded-full border-2 border-dashed" />
+              <span aria-hidden="true" class="bg-neutral-950 flex items-center gap-2 rounded-full px-2 py-1">
+                <i class="border-neutral-300 block size-4.5 shrink-0 rounded-full border-4 border-dotted" />
+                <i class="bg-neutral-500 block h-0.5 flex-1" />
+                <i class="border-neutral-300 block size-4.5 shrink-0 rounded-full border-4 border-dotted" />
               </span>
-              <small class="font-label text-on-surface-subtle px-1 text-11 uppercase">{total.toLocaleString('en-US')} themes</small>
-              <span aria-hidden="true" class="border-border-strong mx-auto h-1.5 w-3/5 border-x border-t" />
+              <small class="font-label text-on-surface-muted text-11 tracking-[0.1em] uppercase">{total.toLocaleString('en-US')} themes</small>
+              <span aria-hidden="true" class="border-border-strong mx-auto h-2.5 w-[62%] rounded-t-sm border-2 border-b-0" />
             </a>
           </li>
         ))}

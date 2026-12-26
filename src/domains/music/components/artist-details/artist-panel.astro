@@ -7,7 +7,7 @@
  * Overview stacks the summaries (songs, anime, themes by year, voice roles);
  * each full tab renders one list with its pagination. Lists are `null` when
  * their source failed or the tab does not load them: their section is left
- * out.
+ * out, as is an empty anime or voice roles summary on the Overview.
  */
 import { buildArtistTabHref } from '@music/utils/artist-page-tab'
 import ArtistAnime from './artist-anime.astro'
@@ -36,7 +36,7 @@ const href = (target: 'songs' | 'anime' | 'voices') =>
   )
 }
 {
-  (isOverview || tab === 'anime') && anime && (
+  (isOverview || tab === 'anime') && anime && (!isOverview || anime.items.length > 0) && (
     <ArtistAnime
       anime={anime.items}
       total={anime.total}
@@ -49,7 +49,7 @@ const href = (target: 'songs' | 'anime' | 'voices') =>
 }
 {isOverview && <ArtistYears artist={artist} />}
 {
-  (isOverview || tab === 'voices') && voices && (
+  (isOverview || tab === 'voices') && voices && (!isOverview || voices.items.length > 0) && (
     <ArtistVoices
       voices={voices.items}
       total={voices.total}

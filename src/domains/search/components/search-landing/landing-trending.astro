@@ -24,7 +24,7 @@ const { trending } = Astro.props as Props
       <li class="min-w-0">
         <a href={href} class="group/trend focus-visible:outline-focus flex min-h-16 items-center gap-3 focus-visible:outline-2 focus-visible:outline-offset-2">
           <span class="font-display text-editorial-ink w-11 shrink-0 text-right text-28 leading-none font-bold">{String(index + 1).padStart(2, '0')}</span>
-          <span class="bg-surface-raised relative h-16.5 w-11 shrink-0 overflow-hidden">
+          <span class="bg-surface-raised rounded-editorial relative h-16.5 w-11 shrink-0 overflow-hidden">
             {imageUrl && <Picture imageStyles="size-full" imageUrl={imageUrl} smallImageUrl={imageUrl} width={44} height={66} alt="" fit="object-cover object-top" />}
           </span>
           <span class="flex min-w-0 flex-col gap-0.5">

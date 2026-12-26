@@ -15,6 +15,11 @@ vi.mock('@search/components/continue-shelf/local', () => ({
   seedLocalManga: (item: unknown) => seedLocalManga(item),
 }))
 
+const markReading = vi.fn()
+vi.mock('@manga/components/manga-chapter-list/reading', () => ({
+  markReading: (root: Element) => markReading(root),
+}))
+
 const { resumeReadButton } = await import(
   '@manga/components/manga-read-button/resume'
 )
@@ -59,5 +64,21 @@ describe('resumeReadButton', () => {
       link().querySelector<HTMLElement>('[data-continue-fill]')?.style.width
     ).toBe('60%')
     expect(seedLocalManga).toHaveBeenCalledWith(account)
+  })
+})
+
+describe('resumeReadButton and the chapter list', () => {
+  it('marks the list again once the account position is on the device', async () => {
+    document.body.innerHTML += '<div data-manga-chapters></div>'
+    loadMangaResume.mockResolvedValue({
+      chapterId: '40',
+      chapterNumber: 381,
+      share: 0,
+      account: { kind: 'manga' },
+    })
+    await resumeReadButton()
+    expect(markReading).toHaveBeenCalledWith(
+      document.querySelector('[data-manga-chapters]')
+    )
   })
 })

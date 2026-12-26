@@ -5,6 +5,14 @@
  *
  * @module shared/components/showcase/showcase-mock
  */
+import { Icon } from '@components/icon'
+import {
+  IconBook,
+  IconCalendar,
+  IconDeviceTv,
+  IconMusic,
+  IconTicket,
+} from '@components/icon/icons'
 import { Isotipo } from '@components/logos'
 
 interface Props {
@@ -12,7 +20,13 @@ interface Props {
 }
 
 const { slug } = Astro.props as Props
-const links = ['Anime', 'Manga', 'Music', 'Calendar', 'AniParty']
+const links = [
+  ['Anime', IconDeviceTv],
+  ['Manga', IconBook],
+  ['Music', IconMusic],
+  ['Calendar', IconCalendar],
+  ['AniParty', IconTicket],
+] as const
 ---
 
 {
@@ -23,7 +37,12 @@ const links = ['Anime', 'Manga', 'Music', 'Calendar', 'AniParty']
         <span class="text-22 leading-none font-bold tracking-tight">AniDev</span>
       </span>
       <span class="flex items-center gap-7 text-sm font-semibold">
-        {links.map((label) => <span>{label}</span>)}
+        {links.map(([label, icon]) => (
+          <span class="flex items-center gap-2 whitespace-nowrap">
+            <Icon icon={icon} aria-hidden="true" class="size-4 max-md:hidden" />
+            {label}
+          </span>
+        ))}
       </span>
     </div>
   ) : (

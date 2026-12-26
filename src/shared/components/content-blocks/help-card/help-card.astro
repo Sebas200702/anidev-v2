@@ -52,5 +52,11 @@ const rel = (link: HelpCardLink) =>
     }
   </div>
   </div>
-  <div class="max-md:hidden"><slot name="art" /></div>
+  {
+    Astro.slots.has('art') && (
+      <div class="max-md:order-first max-md:justify-self-center">
+        <slot name="art" />
+      </div>
+    )
+  }
 </section>

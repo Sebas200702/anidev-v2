@@ -15,14 +15,28 @@ export interface ShowcasePreviewSpec {
   scale: number
   wide?: boolean
   desktopOnly?: boolean
+  /** Start at the top of the canvas: a tall component shows its heading. */
+  isTop?: boolean
+  /** Props drawn on the card instead of the fixture's. */
+  props?: Readonly<Record<string, unknown>>
 }
 
 export const SHOWCASE_PREVIEWS: Readonly<Record<string, ShowcasePreviewSpec>> =
   {
     header: { width: 760, scale: 0.821, wide: true },
-    button: { width: 190, scale: 0.95 },
+    button: { width: 190, scale: 1.096 },
     'text-field': { width: 280, scale: 0.979 },
-    'section-heading': { width: 330, scale: 1.137 },
+    'section-heading': {
+      width: 330,
+      scale: 1.137,
+      props: {
+        title: 'This episode',
+        kanji: '今回',
+        count: 'E02',
+        size: 'lg',
+        viewAllHref: undefined,
+      },
+    },
     'continue-card': { width: 300, scale: 0.788, wide: true },
     'genre-tag': { width: 200, scale: 1.37 },
     'faq-list': { width: 620, scale: 0.891, wide: true, desktopOnly: true },
@@ -30,21 +44,28 @@ export const SHOWCASE_PREVIEWS: Readonly<Record<string, ShowcasePreviewSpec>> =
     'carousel-item': { width: 900, scale: 0.407, wide: true },
     'anime-card': { width: 190, scale: 0.514 },
     'anime-synopsis': { width: 380, scale: 0.646 },
-    'anime-watch-order': { width: 360, scale: 0.713, desktopOnly: true },
+    'anime-watch-order': {
+      width: 360,
+      scale: 0.713,
+      desktopOnly: true,
+      isTop: true,
+    },
     'anime-episodes': {
+      props: { emblem: 'star' },
       width: 1100,
       scale: 0.523,
       wide: true,
       desktopOnly: true,
+      isTop: true,
     },
-    'anime-cast': { width: 640, scale: 0.337, desktopOnly: true },
+    'anime-cast': { width: 640, scale: 0.337, desktopOnly: true, isTop: true },
     'manga-read-button': { width: 270, scale: 1.1 },
     'manga-hero': { width: 900, scale: 0.339, wide: true },
     'manga-chapter-pager': { width: 300, scale: 0.913 },
     'credit-row': { width: 560, scale: 1.068, wide: true },
     'role-card': { width: 170, scale: 0.753 },
     'decade-chart': { width: 380, scale: 0.747 },
-    'producer-works': { width: 760, scale: 0.42, wide: true },
+    'producer-works': { width: 760, scale: 0.534, wide: true, isTop: true },
     'status-stack': { width: 320, scale: 0.856 },
     'producer-about': { width: 340, scale: 0.714 },
     'volume-control': { width: 70, scale: 1.6 },

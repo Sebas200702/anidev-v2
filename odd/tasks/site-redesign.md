@@ -158,3 +158,11 @@ owner decision is written in the PR and skipped.
   `user/onboarding-verify-email` (and the page composites listed in
   `showcase/excluded.ts`). Design-system specimens use the registry fixtures,
   so they show placeholder art instead of the board's covers.
+- L22: the user asked to compare everything with the mockups again, mockups
+  ruling. All boards but the unfinished `Showcase-player*` were audited and the
+  differences fixed on `feat/redesign-t18-mockup-fidelity`. Not rendered: the
+  two verify-email boards (no SMTP) and the video stage while playing. Kept
+  against the boards, pending the user's call: "Calendar" in header and footer
+  (spec S13), Home's shared shell, "Watch together" hidden inside a room, the
+  room's "Add to queue", the guest lock on Prefs security, the full pixel-art
+  credit and privacy section 06.

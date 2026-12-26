@@ -86,6 +86,30 @@
   box-shadow: inset 0 0 0 1px var(--color-neutral-500);
 }
 
+/* ── Record disc — the sleeve's record on the music landing hero ─────────── */
+.record-disc {
+  position: absolute;
+  z-index: -1;
+  top: 3%;
+  right: -24%;
+  width: 94%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background:
+    radial-gradient(
+      closest-side,
+      var(--color-brand-700) 0 17%,
+      var(--color-neutral-950) 18% 30%,
+      transparent 31%
+    ),
+    repeating-radial-gradient(
+      closest-side,
+      var(--color-neutral-950) 0 9px,
+      color-mix(in srgb, var(--color-neutral-50) 14%, var(--color-neutral-950))
+        9px 10px
+    );
+}
+
 /* ── Manga spine — stacked volumes on the left edge of a cover ───────────── */
 .manga-spine {
   --spine:
@@ -96,4 +120,12 @@
 }
 .group:is(:hover, :focus-visible) .manga-spine {
   box-shadow: var(--spine), var(--shadow-hard);
+}
+
+/* Phones: the home shelves wrap the card's meta line instead of cutting it. */
+@media (max-width: 767.98px) {
+  [data-home-section] [data-card-part="meta"] {
+    white-space: normal;
+    text-wrap: balance;
+  }
 }

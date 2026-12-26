@@ -6,7 +6,7 @@
  * @module shared/components/showcase/showcase-header
  */
 import { Icon } from '@components/icon'
-import { IconLink } from '@components/icon/icons'
+import { IconShare2 } from '@components/icon/icons-inline'
 import { SHOWCASE_PATH } from './constants'
 import { ownerOf } from './group-entries'
 import type { ShowcaseEntry, ShowcaseSource } from './types'
@@ -44,7 +44,7 @@ const isLive = source === 'live'
         {owner.label} · {entry.controls.length} props · {entry.presets?.length ?? 0} presets
       </span>
       <button type="button" data-copy-link hidden class="button-secondary min-h-11">
-        <Icon icon={IconLink} aria-hidden="true" class="size-4" />
+        <Icon icon={IconShare2} aria-hidden="true" class="size-4" />
         <span data-copy-label>Copy link</span>
       </button>
     </div>

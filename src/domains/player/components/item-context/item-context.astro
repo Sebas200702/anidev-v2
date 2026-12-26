@@ -60,7 +60,7 @@ const showDescription = !(kind === 'song' && body.isEmpty)
     title={heading.title}
     kanji={heading.kanji}
     emblem={heading.emblem}
-    size="lg"
+    size={kind === 'episode' ? 'lg' : 'md'}
     count={kind === 'episode' ? code : undefined}
   >
     {

@@ -6,6 +6,7 @@
 import {
   CodeTabs,
   DocsHeader,
+  DocsHeading,
   DocsIntro,
   DocsNav,
   EndpointCard,
@@ -40,6 +41,18 @@ export const apiDocsShowcaseEntries: readonly ShowcaseEntry[] = [
       { name: 'baseUrl', label: 'Base URL', kind: 'text' },
       { name: 'endpointCount', label: 'Endpoints', kind: 'number' },
       { name: 'updated', label: 'Last updated', kind: 'text' },
+    ],
+  },
+  {
+    slug: 'api-docs-heading',
+    title: 'DocsHeading',
+    owner: 'shared',
+    summary: 'Section header of /docs: accent bar, title and faded word.',
+    component: DocsHeading,
+    fixture: { headingId: 'showcase-docs', title: 'Anime', kanji: 'アニメ' },
+    controls: [
+      { name: 'title', label: 'Title', kind: 'text' },
+      { name: 'kanji', label: 'Japanese word', kind: 'text' },
     ],
   },
   {

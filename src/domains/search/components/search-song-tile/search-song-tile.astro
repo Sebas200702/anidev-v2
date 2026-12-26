@@ -6,7 +6,8 @@
  * @remarks
  * The grid view of the music catalog and the card of the home music shelves
  * (the list view is `SearchSongCard`). From 768px the square cover carries
- * the title and artist over a dark gradient; on phones they sit under it.
+ * the title and artist over a dark gradient; on phones they sit under it,
+ * unless `isCovered` (the boards of about, search and the music landing).
  * With a record arc behind the tile, the OP/ED chip and, on shelves, an outlined
  * rank. The foot holds the 30 s preview button, the anime, an equalizer that
  * bounces on hover, the add-to-queue icon (queues the song at once) and the
@@ -38,9 +39,29 @@ interface Props {
   rank?: number
   /** Rendered cover width (`<img sizes>`); makes the cover responsive. */
   sizes?: string
+  /**
+   * Phones keep the wide layout: the copy over the cover and the equalizer in
+   * the foot.
+   */
+  isCovered?: boolean
+  /** With `isCovered`, phones also print the anime under the artist. */
+  hasPhoneAnime?: boolean
+  /** The rank as bare outlined figures (about) instead of the boxed plate. */
+  isRankOutlined?: boolean
 }
 
-const { row, rank, sizes } = Astro.props as Props
+const {
+  row,
+  rank,
+  sizes,
+  isCovered = false,
+  hasPhoneAnime = false,
+  isRankOutlined = false,
+} = Astro.props as Props
+const rankClass = isRankOutlined
+  ? 'top-1.5 right-2.5 text-3xl text-transparent [-webkit-text-stroke:1px_color-mix(in_oklab,var(--color-neutral-50)_70%,transparent)]'
+  : 'text-on-surface bg-surface ring-surface shadow-[inset_0_0_0_1px_var(--color-neutral-400),inset_0_-4px_0_var(--color-brand-600)] top-1.5 right-2.25 px-2 pt-1.5 pb-1.75 text-lg ring-1'
+const wideOnly = !isCovered && 'max-md:hidden'
 const stores = getSongStores(row.streams)
 const musicId = row.audioUrl ? parseMusicId(row.audioUrl) : undefined
 const Title = row.href ? 'a' : 'span'
@@ -58,33 +79,34 @@ const queueRequest = getRowQueueRequest(row)
     <span class="block size-full transition-transform duration-300 group-hover/song:scale-[1.04] motion-reduce:transform-none">
       <SongArt imageUrl={row.imageUrl} size={240} sizes={sizes} />
     </span>
-    <span aria-hidden="true" class="absolute inset-0 bg-linear-to-t from-neutral-950/95 via-neutral-950/40 via-40% to-transparent to-60% max-md:hidden"></span>
+    <span aria-hidden="true" class:list={['absolute inset-0 bg-linear-to-t from-neutral-950/95 via-neutral-950/40 via-40% to-transparent to-60%', wideOnly]}></span>
     {row.badge && <SongBadge badge={row.badge} class:list={['absolute top-2 left-2', 'group-has-[[data-theme-play][aria-pressed=true]]/song:hidden']} />}
     <SongNowPlaying class="bg-brand-950 border-editorial-accent rounded-editorial absolute top-2 left-2 border px-2 py-1">
       <span data-theme-time="0:00">0:00</span>
     </SongNowPlaying>
     {row.isPlayable === false && <SongNoAudio class="absolute top-2 right-2" />}
-    {rank && <span aria-hidden="true" class="font-label text-on-surface bg-surface ring-surface shadow-[inset_0_0_0_1px_var(--color-neutral-400),inset_0_-4px_0_var(--color-brand-600)] absolute top-1.5 right-2.25 px-2 pt-1.5 pb-1.75 text-lg leading-none font-bold ring-1">{String(rank).padStart(2, '0')}</span>}
+    {rank && <span aria-hidden="true" class:list={['font-label absolute leading-none font-bold', rankClass]}>{String(rank).padStart(2, '0')}</span>}
     <span aria-hidden="true" class:list={['bg-surface/80 absolute inset-x-0 bottom-0 hidden h-1', 'group-has-[[data-theme-play][aria-pressed=true]]/song:block']}>
       <span class="bg-brand-400 block h-full w-[var(--theme-progress,0%)]"></span>
     </span>
     </div>
-    <div class="min-w-0 max-md:px-2.5 max-md:pt-2.5 md:absolute md:inset-x-3 md:bottom-2.5 md:z-1 md:grid md:gap-0.5">
-      <Title href={row.href} class="relative z-1 font-heading text-on-surface group-hover/song:text-brand-400 focus-visible:outline-focus line-clamp-1 text-sm leading-snug font-bold transition-colors focus-visible:outline-2 md:line-clamp-2 md:text-15">
+    <div class:list={['min-w-0 md:absolute md:inset-x-3 md:bottom-2.5 md:z-1 md:grid md:gap-0.5', isCovered ? 'max-md:absolute max-md:inset-x-3 max-md:bottom-2.5 max-md:z-1 max-md:grid max-md:gap-0.5' : 'max-md:px-2.5 max-md:pt-2.5']}>
+      <Title href={row.href} class:list={[isCovered ? 'line-clamp-2 text-15' : 'line-clamp-1 text-sm', 'relative z-1 font-heading text-on-surface group-hover/song:text-brand-400 focus-visible:outline-focus leading-snug font-bold transition-colors focus-visible:outline-2 md:line-clamp-2 md:text-15']}>
         {row.title}
       </Title>
       {row.subtitle && (
-        <span class="text-on-surface-muted flex items-center gap-1.5 truncate text-sm md:text-13 md:font-semibold">
-          <Icon icon={IconMicrophone} aria-hidden="true" class="text-on-surface-subtle size-3.5 shrink-0 max-md:hidden" />
+        <span class:list={['text-on-surface-muted flex items-center gap-1.5 truncate md:text-13 md:font-semibold', isCovered ? 'text-13 font-semibold' : 'text-sm']}>
+          <Icon icon={IconMicrophone} aria-hidden="true" class:list={['text-on-surface-subtle size-3.5 shrink-0', wideOnly]} />
           <span class="truncate">{row.subtitle}</span>
         </span>
       )}
+      {isCovered && hasPhoneAnime && row.meta && <span class="font-label text-neutral-300 line-clamp-2 text-10 font-bold tracking-[0.1em] uppercase md:hidden">{row.meta}</span>}
     </div>
   </div>
-  <div class="border-border flex items-center justify-between gap-2.5 px-2.5 py-2.5 md:grid md:grid-cols-[auto_minmax(0,1fr)_auto_auto_auto] md:border-t md:px-3">
-    {row.audioUrl && musicId !== undefined ? <PreviewButton musicId={musicId} audioUrl={row.audioUrl} class="relative z-1 size-8 max-md:size-11" /> : <span class="size-8" />}
-    <p class="font-label text-on-surface-subtle truncate text-11 tracking-[0.08em] uppercase max-md:hidden">{row.meta}</p>
-    <span aria-hidden="true" class="eq-bars eq-bars--song max-md:hidden!"></span>
+  <div class:list={['border-border items-center py-2.5 md:grid md:grid-cols-[auto_minmax(0,1fr)_auto_auto_auto] md:gap-2.5 md:border-t md:px-3', isCovered ? 'grid grid-cols-[auto_minmax(0,1fr)_auto_auto_auto] gap-1 border-t px-1.5' : 'flex justify-between gap-2.5 px-2.5']}>
+    {row.audioUrl && musicId !== undefined ? <PreviewButton musicId={musicId} audioUrl={row.audioUrl} class:list={['relative z-1 size-8', !isCovered && 'max-md:size-11']} /> : <span class="size-8" />}
+    <p class:list={['font-label text-on-surface-subtle truncate text-11 tracking-[0.08em] uppercase', isCovered ? 'max-md:invisible' : 'max-md:hidden']}>{row.meta}</p>
+    <span aria-hidden="true" class:list={['eq-bars eq-bars--song', !isCovered && 'max-md:hidden!']}></span>
     {queueRequest ? <QueueAddButton request={queueRequest} class="relative z-1" /> : <span />}
     <SongStoresMenu stores={stores} title={row.title} class="relative z-1" />
   </div>

@@ -34,7 +34,9 @@ const upper = (value: unknown) =>
 export const toStudioRow = (raw: Raw): QuickSearchRow | null => {
   const name = text(raw.name)
   if (!name || typeof raw.malId !== 'number') return null
-  const established = upper(raw.established)
+  // As stored (`Apr, 1957`): the comma and any hyphen belong to the date.
+  const founded = text(raw.established)
+  const established = founded === 'Unknown' ? '' : founded.toUpperCase()
   return {
     id: `studios-${raw.malId}`,
     type: 'studios',

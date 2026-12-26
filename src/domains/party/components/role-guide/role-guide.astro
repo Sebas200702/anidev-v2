@@ -29,7 +29,7 @@ const roles: { name: string; text: string; can: Action[]; asks?: Action[] }[] = 
 ---
 
 <section aria-labelledby="party-roles">
-  <SectionHeading headingId="party-roles" title="Who does what" kanji="役割">
+  <SectionHeading variant="lobby" headingId="party-roles" title="Who does what" kanji="役割">
     <span slot="meta" class="plate-label">Set by the host</span>
   </SectionHeading>
   <div class="grid grid-cols-[minmax(0,1fr)] items-center gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-14">
@@ -48,7 +48,7 @@ const roles: { name: string; text: string; can: Action[]; asks?: Action[] }[] = 
                     role="img"
                     aria-label={isAsked ? `${label} (asks first)` : label}
                     title={label}
-                    class:list={['border-neutral-600 rounded-editorial grid size-8 place-items-center border', isAsked && 'border-dashed']}
+                    class:list={['border-border-strong rounded-editorial grid size-8 place-items-center border', isAsked ? 'text-on-surface-muted border-dashed' : 'text-brand-300']}
                   >
                     <Icon icon={icon} class="size-4" aria-hidden="true" />
                   </span>

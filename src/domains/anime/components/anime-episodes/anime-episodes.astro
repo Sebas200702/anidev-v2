@@ -10,19 +10,19 @@
  * shows while they load or when the pipeline has none. The thumbnail's
  * top-right corner holds a button that adds that one episode to the queue.
  * The thumbnail and the title are marked `data-spoiler`, so the preferences can
- * cover them until pressed; the number and date always show.
+ * cover them until pressed; the number and date always show. The episode to
+ * resume is marked on the client (`progress.ts`).
  *
  * @example
  * ```astro
  * <AnimeEpisodes malId={1} animeTitle="Cowboy Bebop" episodes={list} total={26} />
  * ```
  */
+import type { PixelEmblemName } from '@components/pixel-emblem'
+import EpisodeCard from './episode-card.astro'
 import { DetailSection } from '@anime/components/detail-section'
 import type { AnimeEpisodeItem } from '@anime/types'
-import Picture from '@components/picture/picture.astro'
 import { SpoilerCover } from '@settings/components/spoiler-cover'
-import { QueueAddButton } from '@components/queue-add-button'
-import { toLqipUrl } from '@utils/media-variant'
 
 interface Props {
   malId: number
@@ -31,69 +31,24 @@ interface Props {
   episodes: AnimeEpisodeItem[]
   /** Episodes in the catalog, which may exceed `episodes.length`. */
   total: number
+  /** Heading emblem; the Showcase board draws its preview with another one. */
+  emblem?: PixelEmblemName
 }
 
-const { malId, animeTitle, episodes, total } = Astro.props as Props
+const { malId, animeTitle, episodes, total, emblem } = Astro.props as Props
 const hasMore = episodes.length < total
 ---
 
-<DetailSection id="episodes" title="Episodes" count={`${total} episodes`} view="grid">
+<DetailSection id="episodes" title="Episodes" count={`${total} episodes`} view="grid" emblem={emblem}>
   <SpoilerCover />
   <ol
+    data-episode-list
+    data-mal-id={malId}
     class="list-view:grid-cols-1 list-view:gap-0 list-view:divide-y list-view:divide-border grid grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] gap-x-5 gap-y-6"
   >
     {
       episodes.map((episode) => (
-        <li class="group/queue list-view:py-3 relative min-w-0">
-          <a
-            href={`/anime/${malId}/episode/${episode.number}`}
-            class="group list-view:flex-row list-view:items-center list-view:gap-4 list-view:pr-14 flex flex-col gap-2.5"
-          >
-            <div data-spoiler="thumb" class="list-view:w-28 list-view:shrink-0 list-view:md:w-44 relative aspect-video w-full overflow-hidden rounded-[2px] bg-neutral-900">
-              <Picture
-                imageUrl={episode.imageUrl}
-                smallImageUrl={toLqipUrl(episode.imageUrl)}
-                sizes="(min-width: 768px) 320px, 100vw"
-                widths={[320, 480, 640, 960]}
-                alt={episode.altImageText}
-                imageStyles="size-full transition-opacity group-hover:opacity-80"
-              />
-              {episode.duration && (
-                <span class="font-label list-view:hidden absolute bottom-2 left-2 bg-shade/75 px-1.5 py-0.5 text-11 text-neutral-50">
-                  {episode.duration}
-                </span>
-              )}
-            </div>
-            <span class="list-view:gap-1.5 flex min-w-0 flex-col gap-2.5">
-            <span class="font-label text-brand-300 text-11 tracking-[0.18em]">
-              EP {episode.number}
-              {episode.aired && (
-                <span class="text-on-surface-muted"> · {episode.aired}</span>
-              )}
-              {episode.duration && (
-                <span class="text-on-surface-muted list-view:inline hidden"> · {episode.duration}</span>
-              )}
-            </span>
-            <span data-spoiler="title" class="group-hover:text-brand-300 line-clamp-2 text-15 leading-snug font-semibold text-neutral-50">
-              {episode.title || `Episode ${episode.number}`}
-            </span>
-            </span>
-          </a>
-          <div class="list-view:bottom-0 list-view:left-auto list-view:flex list-view:aspect-auto list-view:items-center pointer-events-none absolute inset-x-0 top-0 aspect-video">
-            <QueueAddButton
-              request={{
-                kind: 'episode',
-                malId,
-                number: episode.number,
-                title: episode.title || undefined,
-                animeTitle,
-                artworkUrl: episode.imageUrl || undefined,
-              }}
-              variant="overlay"
-              class="list-view:static pointer-events-auto absolute top-2 right-2"
-            />
-          </div>
-        </li>
+        <EpisodeCard malId={malId} animeTitle={animeTitle} episode={episode} />
       ))
     }
   </ol>
@@ -106,3 +61,12 @@ const hasMore = episodes.length < total
     )
   }
 </DetailSection>
+
+<script>
+  import { ANIME_TAB_SWAPPED_EVENT } from '@anime/utils/anime-detail-tab'
+  import { markResumeEpisode } from './progress'
+
+  const mark = () => void markResumeEpisode().catch(() => {})
+  document.addEventListener('astro:page-load', mark)
+  document.addEventListener(ANIME_TAB_SWAPPED_EVENT, mark)
+</script>

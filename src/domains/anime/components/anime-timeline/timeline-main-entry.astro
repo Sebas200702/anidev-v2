@@ -21,37 +21,37 @@ const { entry } = Astro.props as Props
   title={entry.titleEnglish ?? undefined}
   aria-current={entry.isCurrent ? 'page' : undefined}
   class:list={[
-    'group focus-visible:outline-focus rounded-editorial flex items-center gap-4 border p-3 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 motion-reduce:transition-none md:gap-5',
+    'group focus-visible:outline-focus rounded-editorial flex items-center gap-3.5 border p-2.5 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 motion-reduce:transition-none md:gap-5 md:p-3',
     entry.isCurrent
-      ? 'border-brand-500 bg-surface-raised border-2 shadow-[4px_4px_0_0_var(--color-brand-700)]'
+      ? 'border-editorial-accent bg-surface-raised shadow-hard-sm border-2'
       : 'border-border hover:bg-surface-raised',
   ]}
 >
-  <span class="bg-surface relative aspect-[2/3] w-14 shrink-0 overflow-hidden rounded-[2px] md:w-16">
+  <span class="bg-surface relative aspect-[2/3] w-14 shrink-0 overflow-hidden rounded-[2px] md:w-24">
     <Picture
       imageUrl={entry.smallImageUrl}
       smallImageUrl={toLqipUrl(entry.smallImageUrl)}
-      sizes="64px"
+      sizes="(min-width: 768px) 96px, 56px"
       widths={MEDIA_THUMB_WIDTHS}
       imageStyles="size-full"
-      width={64}
-      height={96}
+      width={96}
+      height={144}
       alt=""
     />
   </span>
   <span class="flex min-w-0 flex-1 flex-col items-start gap-1.5">
     {entry.isCurrent && (
-      <span class="bg-editorial-ink text-surface font-label px-2 py-0.5 text-10 font-bold tracking-[0.16em] uppercase">
+      <span class="bg-editorial-ink text-surface font-label px-2 py-[3px] text-11 font-bold tracking-[0.14em] uppercase">
         Now viewing
       </span>
     )}
     <span
       data-title-en={entry.titleEnglish || undefined}
-      class="font-heading text-on-surface text-base leading-snug font-bold md:text-lg"
+      class="font-heading text-on-surface text-15 leading-[1.35] font-bold md:text-19"
     >
       {entry.title}
     </span>
-    <span class="font-label text-on-surface-subtle text-11 tracking-[0.1em] uppercase">
+    <span class="font-label text-on-surface-muted text-11 leading-normal tracking-[0.1em] uppercase">
       {getWatchOrderMeta(entry)}
     </span>
   </span>

@@ -7,6 +7,7 @@
  * share of the chapter already read.
  */
 import { showContinueBar } from '@components/continue-bar/show'
+import { markReading } from '@manga/components/manga-chapter-list/reading'
 import { buildChapterHref } from '@manga/utils/manga-chapter-href'
 import { seedLocalManga } from '@search/components/continue-shelf/local'
 import { loadMangaResume } from '@search/components/hero-continue'
@@ -20,7 +21,14 @@ export const resumeReadButton = async (): Promise<void> => {
   if (!link || !malId) return
   const resume = await loadMangaResume(malId)
   if (!resume || !link.isConnected) return
-  if (resume.account) seedLocalManga(resume.account)
+  if (resume.account) {
+    seedLocalManga(resume.account)
+    // The chapter list marked its rows before this device knew the position.
+    for (const list of document.querySelectorAll<HTMLElement>(
+      '[data-manga-chapters]'
+    ))
+      markReading(list)
+  }
   link.href = buildChapterHref(malId, resume.chapterId)
   link.dataset.state = 'ready'
   link.dataset.chapterId = resume.chapterId

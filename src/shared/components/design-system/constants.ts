@@ -83,3 +83,11 @@ export const DS_SECTIONS = [
 ] as const satisfies readonly DsSectionInfo[]
 
 export type DsSectionId = (typeof DS_SECTIONS)[number]['id']
+
+/** Artwork of the demos, by the catalog ids the board draws. */
+export const DS_POSTERS = [52991, 5114, 9253, 16498].map(
+  (id) => `/media/anime/${id}/poster/large`
+)
+
+/** A character portrait for the portrait and avatar demos. */
+export const DS_PORTRAIT = '/media/character/11/image'

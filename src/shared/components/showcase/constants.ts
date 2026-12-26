@@ -15,7 +15,7 @@ export const SHOWCASE_OWNERS = [
   { id: 'music', label: 'Music', kanji: '音楽', emblem: 'cassette' },
   { id: 'people', label: 'People', kanji: '人物', emblem: 'person' },
   { id: 'producer', label: 'Producer', kanji: '制作', emblem: 'image' },
-  { id: 'player', label: 'Player', kanji: '再生', emblem: 'screen' },
+  { id: 'player', label: 'Player', kanji: '再生', emblem: 'cassette' },
   { id: 'search', label: 'Search', kanji: '検索', emblem: 'magnifier' },
   { id: 'user', label: 'User', kanji: '利用者', emblem: 'heart' },
   { id: 'settings', label: 'Settings', kanji: '設定', emblem: 'list' },

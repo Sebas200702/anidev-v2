@@ -47,8 +47,10 @@ const { title, href, imageUrl, summary } = Astro.props as Props
       <span class="plate-label">{summary}</span>
     </span>
   </a>
-  <a href={href} class="button-rule min-h-11 font-bold max-md:hidden" aria-label={`View anime: ${title}`}>
-    View anime
-    <Icon icon={IconArrowRight} aria-hidden="true" class="size-4" />
-  </a>
+  <span class="max-md:hidden">
+    <a href={href} class="button-rule min-h-11 font-bold" aria-label={`View anime: ${title}`}>
+      View anime
+      <Icon icon={IconArrowRight} aria-hidden="true" class="size-4" />
+    </a>
+  </span>
 </div>

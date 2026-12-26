@@ -38,6 +38,8 @@ export interface OrderPathProps {
   shape?: OrderPathShape
   /** `lg` under a player. */
   size?: 'md' | 'lg'
+  /** `player` draws the episode player board: 46px arrows, plain note. */
+  appearance?: 'player'
   viewAllHref?: string
   viewAllLabel?: string
   entries: OrderPathEntry[]

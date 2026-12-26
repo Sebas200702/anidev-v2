@@ -25,14 +25,14 @@ export function SectionHeadingView({
   const spine = { '--n': kanji.length } as React.CSSProperties
   return (
     <>
-      <div className="section-heading section-lg flex flex-wrap items-end justify-between gap-x-3 gap-y-1 pt-4 pb-3">
+      <div className="section-heading section-lg flex flex-wrap items-end justify-between gap-3 pt-4 pb-3">
         <div
           className="section-lead flex min-w-0 items-center gap-4"
           style={spine}
         >
           <h2
             id={headingId}
-            className="section-title font-heading text-on-surface text-lg font-bold tracking-[0.12em] uppercase md:text-xl min-[1100px]:text-26"
+            className="section-title font-heading text-on-surface text-lg font-bold tracking-[0.12em] uppercase md:text-xl"
           >
             <svg
               aria-hidden="true"
@@ -48,9 +48,7 @@ export function SectionHeadingView({
             </span>
           </h2>
           {count ? (
-            <p className="section-note font-label text-on-surface-muted text-11 tracking-[0.12em] uppercase">
-              {count}
-            </p>
+            <p className="section-note section-tally plate-label">{count}</p>
           ) : null}
         </div>
       </div>

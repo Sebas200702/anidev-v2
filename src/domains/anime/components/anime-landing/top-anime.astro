@@ -6,7 +6,7 @@
  */
 import { AnimeCard } from '@anime/components/anime-card'
 import { Icon } from '@components/icon'
-import { IconPlayerPlayFilled } from '@components/icon/icons'
+import { IconPlayerPlay } from '@components/icon/icons'
 import { SectionHeading } from '@components/section-heading'
 import { SectionViewAll } from '@components/section-view-all'
 import { buildCatalogHref } from '@utils/entity-route'
@@ -23,12 +23,12 @@ const facts = first
 {
   first && (
     <section aria-labelledby="top-anime" class="flex min-w-0 flex-col gap-5">
-      <SectionHeading headingId="top-anime" title="Top rated of all time" kanji="名作" viewAllHref={viewAllHref} />
+      <SectionHeading headingId="top-anime" title="Top rated of all time" kanji="名作" viewAllHref={viewAllHref} viewAllVariant="text" />
       <div class="grid gap-8 lg:grid-cols-2 lg:gap-6">
         <div class="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-start gap-3 sm:grid-cols-[auto_15rem_minmax(0,1fr)] sm:gap-4">
-          <b class="font-heading text-brand-300 text-64 leading-none tabular-nums">1</b>
+          <b class="font-heading text-brand-300 text-72 leading-none tabular-nums sm:text-80">1</b>
           <ul class="max-sm:max-w-55 sm:mt-8">
-            <li class="flex min-w-0">
+            <li class="flex min-w-0 [&_a>div+div]:hidden">
               <AnimeCard anime={first} />
             </li>
           </ul>
@@ -45,7 +45,7 @@ const facts = first
             {lead?.synopsis && <p class="text-on-surface-muted line-clamp-6 max-w-[46ch] text-15">{lead.synopsis}</p>}
             <div class="flex flex-wrap gap-3 pt-1">
               <a href={`${href}/episodes`} class="button-primary gap-2">
-                <Icon icon={IconPlayerPlayFilled} aria-hidden="true" class="size-4" />
+                <Icon icon={IconPlayerPlay} aria-hidden="true" class="size-4" />
                 Watch
               </a>
               <a href={href} class="button-secondary">Details</a>
@@ -61,7 +61,7 @@ const facts = first
           ))}
         </ol>
       </div>
-      <SectionViewAll title="Top rated of all time" href={viewAllHref} placement="below" />
+      <SectionViewAll title="Top rated of all time" href={viewAllHref} placement="below" variant="text" />
     </section>
   )
 }

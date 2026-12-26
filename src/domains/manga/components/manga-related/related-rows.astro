@@ -1,0 +1,19 @@
+---
+/**
+ * MangaRelatedRows — the list view of the manga Related tab.
+ *
+ * @module domains/manga/components/manga-related/related-rows
+ */
+import { SearchListRow } from '@search/components/search-list-row'
+import { type RelatedItem, toRelatedRows } from './helpers'
+
+interface Props {
+  items: RelatedItem[]
+}
+
+const { items } = Astro.props as Props
+---
+
+<ul data-view="list" class="divide-border flex flex-col divide-y">
+  {toRelatedRows(items).map((row) => <li class="min-w-0"><SearchListRow row={row} /></li>)}
+</ul>

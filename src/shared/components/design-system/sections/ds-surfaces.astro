@@ -4,12 +4,14 @@
  *
  * @module shared/components/design-system/sections/ds-surfaces
  */
+import { DS_POSTERS, DS_PORTRAIT } from '@components/design-system/constants'
+import Picture from '@components/picture/picture.astro'
 import '@styles/band.css'
 
 const radii = [
-  { shape: 'rounded-editorial h-9 w-20 bg-editorial-accent', name: '2px', text: '--radius-editorial: controls, thumbnails' },
-  { shape: 'rounded-lg h-24 w-16 bg-surface-overlay border border-border', name: '8px', text: 'rounded-lg: posters and cards' },
-  { shape: 'rounded-full size-16 bg-surface-overlay border border-border', name: 'Round', text: 'site users, discs, swatches' },
+  { shape: 'button-primary', name: '2px', text: '--radius-editorial: controls, thumbnails', label: 'Watch' },
+  { shape: 'rounded-lg aspect-2/3 w-20 border border-border relative overflow-hidden', name: '8px', text: 'rounded-lg: posters and cards', image: DS_POSTERS[0] },
+  { shape: 'rounded-full size-18 relative overflow-hidden', name: 'Round', text: 'site users, discs, swatches', image: DS_PORTRAIT },
 ]
 const shadows = [
   { cls: 'shadow-hard-sm', text: '2px, at rest' },
@@ -20,7 +22,10 @@ const shadows = [
 <ul class="grid gap-4 md:grid-cols-3 md:items-end">
   {radii.map((radius) => (
     <li class="flex flex-col items-start gap-2">
-      <span class={radius.shape} aria-hidden="true"></span>
+      <span class={radius.shape} aria-hidden="true">
+        {radius.label}
+        {radius.image && <Picture imageUrl={radius.image} alt="" imageStyles="size-full" fit="portrait-crop" />}
+      </span>
       <p class="text-on-surface-muted text-13"><b class="text-on-surface">{radius.name}</b> {radius.text}</p>
     </li>
   ))}

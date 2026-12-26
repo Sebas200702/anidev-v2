@@ -1,0 +1,117 @@
+/* Phone and tablet placement, and the headers some boards draw differently. */
+@media (max-width: 1099.98px) {
+  .section-lead {
+    position: relative;
+  }
+
+  /* A tally is a row item of its own, so it wraps like the board draws it. */
+  .section-lead:has(> .section-tally) {
+    display: contents;
+  }
+
+  /* The era note and the `lg` tally share the Japanese word's row. */
+  .section-note:not(.section-tally),
+  .section-lg .section-tally {
+    position: absolute;
+    bottom: 0;
+    left: calc(24px + var(--n) * 14px + 14px);
+    line-height: 16px;
+    white-space: nowrap;
+  }
+
+  .section-lg .section-lead:has(> .section-tally) {
+    display: flex;
+  }
+
+  .section-lg .section-title {
+    gap: 4px 8px;
+    font-size: 19px;
+    line-height: 1.25;
+    letter-spacing: 0.1em;
+  }
+
+  .section-lg .section-ja {
+    font-size: 13px;
+    letter-spacing: 0.16em;
+  }
+}
+
+/* Contact and FAQ, AniParty lobby, showcase and design system: no padding
+   above the title. */
+.section-flush,
+.section-lobby,
+.section-showcase,
+.section-specimen {
+  align-items: center;
+  padding-top: 0;
+}
+
+.section-flush {
+  padding-bottom: 16px;
+}
+
+.section-lobby .section-title,
+.section-showcase .section-title {
+  font-size: var(--text-22);
+  line-height: 0.98;
+  letter-spacing: normal;
+}
+
+.section-showcase .section-title {
+  line-height: 1.5;
+}
+
+.section-specimen .section-title {
+  font-size: var(--text-20);
+  line-height: 1.3;
+}
+
+/* The lobby and showcase boards end the spine with the header: only the
+   diamond under the Japanese word shows. */
+.section-lobby ~ .section-spine,
+.section-showcase ~ .section-spine {
+  visibility: hidden;
+}
+
+@media (max-width: 1099.98px) {
+  .section-flush .section-title {
+    row-gap: 16px;
+  }
+
+  .section-lobby .section-title,
+  .section-showcase .section-title,
+  .section-specimen .section-title {
+    row-gap: 0;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .section-lobby .section-meta {
+    display: none !important;
+  }
+}
+
+/* Episode player: the watch order tally in sentence case and its link unruled. */
+.section-player .section-tally {
+  letter-spacing: 0.14em;
+  color: var(--color-neutral-300);
+  text-transform: none;
+}
+
+@media (width >= 768px) {
+  .section-player .section-tally {
+    letter-spacing: 0.2em;
+  }
+}
+
+.section-player .button-rule {
+  border-bottom-width: 0;
+}
+
+/* The phone board puts the link on its own line, at the right. */
+@media (max-width: 767.98px) {
+  .section-player > .section-lead + div {
+    width: 100%;
+    justify-content: flex-end;
+  }
+}

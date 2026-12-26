@@ -40,22 +40,27 @@ describe('groupControls', () => {
     kind: 'text',
   })
 
-  it('puts plain props first and groups dot paths by prefix', () => {
+  it('groups words, numbers and media as the board does', () => {
     const groups = groupControls([
-      text('anime.status'),
-      text('label'),
+      text('anime.imageUrl'),
+      { name: 'anime.score', label: 'Score', kind: 'number' },
       text('anime.title'),
-      text('chip.tone'),
+      text('anime.status'),
     ])
     expect(groups.map((group) => group.label)).toEqual([
-      'Props',
-      'anime',
-      'chip',
+      'Title',
+      'Numbers',
+      'Media',
     ])
-    expect(groups[1]?.controls.map((control) => control.name)).toEqual([
-      'anime.status',
+    expect(groups[0]?.controls.map((control) => control.name)).toEqual([
       'anime.title',
+      'anime.status',
     ])
+  })
+
+  it('calls the words "Props" without a title and drops empty groups', () => {
+    const groups = groupControls([text('tone')])
+    expect(groups.map((group) => group.label)).toEqual(['Props'])
   })
 })
 

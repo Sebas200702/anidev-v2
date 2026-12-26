@@ -94,7 +94,7 @@ const queue = { title: title ?? 'Manga', language: active, artworkUrl, mangaType
   data-pending={String(state.pending || state.chapters.length === 0)}
 >
   <SectionHeading headingId="chapters-heading" title="Chapters" kanji="話">
-    <div slot="meta" class="flex items-center gap-3 max-md:-ml-6 max-md:w-[calc(100%+--spacing(6))] max-md:flex-col max-md:items-start">
+    <div slot="meta" class="flex items-center gap-3 max-md:w-screen max-md:max-w-full max-md:flex-col max-md:items-start">
       {chapters.length > 0 && <p class="plate-label">{chapters.length} chapters</p>}
       <ChapterMenus languages={state.languages} active={active} order={order} basePath={basePath} />
     </div>

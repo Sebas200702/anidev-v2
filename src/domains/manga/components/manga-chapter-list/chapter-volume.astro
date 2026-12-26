@@ -7,9 +7,7 @@
  * A native `<details>`, so it folds without JavaScript. The cover is the
  * volume's own (the chapters' thumbnail), with stacked spines.
  */
-import { Icon } from '@components/icon'
 import Picture from '@components/picture/picture.astro'
-import { IconChevronDown } from '@components/icon/icons'
 import {
   describeVolumeRange,
   type VolumeGroup,
@@ -35,7 +33,7 @@ const cover = group.chapters.find(({ thumbnailUrl }) => thumbnailUrl)?.thumbnail
       {cover && <Picture imageUrl={cover} alt="" width={66} height={99} imageStyles="size-full object-cover" />}
     </span>
     <span class="min-w-0">
-      <h3 class="font-heading text-on-surface text-lg font-bold tracking-[0.08em] uppercase md:text-22">
+      <h3 class="font-heading text-on-surface text-lg leading-[1.2] font-bold tracking-[0.08em] uppercase md:text-22">
         {group.name}
       </h3>
       <span class="font-label text-11 mt-1 block tracking-[0.14em] text-neutral-400 uppercase">
@@ -44,11 +42,10 @@ const cover = group.chapters.find(({ thumbnailUrl }) => thumbnailUrl)?.thumbnail
         <span class="max-md:block">{total} {total === 1 ? 'chapter' : 'chapters'}</span>
       </span>
     </span>
-    <Icon
-      icon={IconChevronDown}
+    <span
       aria-hidden="true"
-      class="text-on-surface-muted size-5 -rotate-90 justify-self-center transition-transform group-open/vol:rotate-0 motion-reduce:transition-none"
-    />
+      class="border-on-surface-muted size-3 justify-self-center border-r-2 border-b-2 transition-transform [transform:rotate(-45deg)] group-open/vol:[transform:rotate(45deg)_translate(-2px,-2px)] motion-reduce:transition-none"
+    ></span>
   </summary>
   <div class="border-border-strong ml-3 border-l pl-1 md:ml-[39px] md:pl-4.5">
     <span aria-hidden="true" class="font-label text-11 block w-15 pt-2.5 pb-1 text-right tracking-[0.14em] text-neutral-500 uppercase md:w-19">Ch.</span>

@@ -18,7 +18,7 @@ const { studios, allHref } = Astro.props as Props
 {
   studios.length > 0 && (
     <section aria-labelledby="anime-studios" class="flex min-w-0 flex-col gap-4">
-      <SectionHeading headingId="anime-studios" title="Studios" kanji="制作" viewAllHref={allHref} viewAllLabel="All studios" />
+      <SectionHeading headingId="anime-studios" title="Studios" kanji="制作" viewAllHref={allHref} viewAllVariant="text" viewAllLabel="All studios" />
       <ul class="grid grid-cols-5 gap-x-2 gap-y-4 lg:grid-cols-10">
         {studios.map((studio) => (
           <li class="min-w-0">
@@ -30,12 +30,12 @@ const { studios, allHref } = Astro.props as Props
                   <Icon icon={IconBuilding} aria-hidden="true" class="text-on-surface-subtle size-7" />
                 )}
               </span>
-              <small class="max-w-full text-10 wrap-anywhere">{studio.name}</small>
+              <small class="font-label text-on-surface-muted md:text-10 max-w-full text-9 leading-normal wrap-anywhere uppercase md:tracking-[0.06em]">{studio.name}</small>
             </a>
           </li>
         ))}
       </ul>
-      <SectionViewAll title="Studios" href={allHref} label="All studios" placement="below" />
+      <SectionViewAll title="Studios" href={allHref} label="All studios" placement="below" variant="text" />
     </section>
   )
 }

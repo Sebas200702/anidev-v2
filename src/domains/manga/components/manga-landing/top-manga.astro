@@ -18,7 +18,7 @@ const { items, viewAllHref } = Astro.props as Props
 ---
 
 <section aria-labelledby="manga-top" class="flex min-w-0 flex-col gap-4">
-  <SectionHeading headingId="manga-top" title="Top rated" kanji="名作" viewAllHref={viewAllHref} />
+  <SectionHeading headingId="manga-top" title="Top rated" kanji="名作" viewAllHref={viewAllHref} viewAllVariant="text" />
   <ol class="grid gap-x-10 md:grid-flow-col md:grid-cols-2 md:grid-rows-[repeat(var(--rows),auto)]" style={`--rows:${Math.ceil(items.length / 2)}`}>
     {
       items.map((work, index) => (
@@ -30,7 +30,7 @@ const { items, viewAllHref } = Astro.props as Props
             </span>
             <span class="flex min-w-0 flex-1 flex-col gap-1">
               <b class="font-heading text-sm leading-snug">{work.title}</b>
-              <small class="font-label text-on-surface-muted text-11">{rankFacts(work)}</small>
+              <small class="font-label text-on-surface-muted text-11 tracking-[0.1em] uppercase">{rankFacts(work)}</small>
             </span>
             {work.score != null && (
               <span class="font-label flex shrink-0 items-center gap-1 text-sm font-bold">
@@ -43,5 +43,5 @@ const { items, viewAllHref } = Astro.props as Props
       ))
     }
   </ol>
-  <SectionViewAll title="Top rated manga" href={viewAllHref} placement="below" />
+  <SectionViewAll title="Top rated manga" href={viewAllHref} placement="below" variant="text" />
 </section>

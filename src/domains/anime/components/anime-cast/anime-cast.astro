@@ -19,6 +19,7 @@
  */
 import {
   getDetailCardGrid,
+  getPhoneHideClass,
   summarizeItems,
 } from '@anime/utils/anime-detail-tab'
 import { DetailSection } from '@anime/components/detail-section'
@@ -33,12 +34,14 @@ interface Props {
   characters: AnimeCharacter[]
   /** Cards to show; omit to show every character (the full tab). */
   limit?: number
+  /** Cards phones keep of the summary. */
+  phoneLimit?: 2 | 4
   /** Characters tab URL; shown as "View all N" when cards are cut. */
   viewAllHref?: string
 }
 
-const { characters, limit, viewAllHref } = Astro.props as Props
-const { shown, total, hasMore } = summarizeItems(characters, limit)
+const { characters, limit, phoneLimit, viewAllHref } = Astro.props as Props
+const { shown, total, hasMore } = summarizeItems(characters, limit, phoneLimit)
 const isFull = limit === undefined
 const allLanguages = getCastLanguages(characters)
 const languages = isFull
@@ -82,7 +85,7 @@ const languageCss = hasLanguagePicker ? buildCastLanguageCss(languages) : ''
         </div>
       )
     }
-    <ul data-view="grid" class:list={['grid gap-x-4 gap-y-6', getDetailCardGrid('cast', isFull)]}>
+    <ul data-view="grid" class:list={['grid gap-x-4 gap-y-6', getDetailCardGrid('cast', isFull), getPhoneHideClass(phoneLimit)]}>
       {
         shown.map((character) => (
           <CastCard character={character} languages={languages} />

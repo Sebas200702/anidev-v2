@@ -17,7 +17,7 @@ const { sets } = Astro.props as Props
 {
   sets.length > 0 && (
     <section aria-labelledby="music-by-anime" class="flex min-w-0 flex-col gap-4">
-      <SectionHeading headingId="music-by-anime" title="By anime" kanji="作品" />
+      <SectionHeading headingId="music-by-anime" title="By anime" kanji="作品" emblem="screen" />
       <ul class="grid gap-6 lg:grid-cols-3">
         {sets.map((set) => (
           <li class="grid min-w-0 grid-cols-[5rem_minmax(0,1fr)] items-start gap-3 sm:grid-cols-[7.5rem_minmax(0,1fr)] sm:gap-4">

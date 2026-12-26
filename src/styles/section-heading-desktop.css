@@ -1,0 +1,85 @@
+/* Section header from 1100px: emblem and vertical word in the left margin. */
+@media (min-width: 1100px) {
+  .section-title:not(:where(aside .section-title)) {
+    display: flex;
+    position: relative;
+  }
+
+  .section-emblem:not(:where(aside .section-emblem)) {
+    position: absolute;
+    top: calc(50% - 12px);
+    left: -44px;
+    width: 24px;
+    height: 24px;
+  }
+
+  .section-ja:not(:where(aside .section-ja)) {
+    position: absolute;
+    top: calc(50% + 20px);
+    left: -41px;
+    width: 18px;
+    height: max-content;
+    font-size: 18px;
+    line-height: 18px;
+    letter-spacing: 0.14em;
+    white-space: nowrap;
+    writing-mode: vertical-rl;
+
+    &::after {
+      content: "";
+      display: inline-block;
+      width: 5px;
+      height: 5px;
+      margin-top: 10px;
+      border: 1px solid var(--color-brand-200);
+      transform: rotate(45deg);
+    }
+  }
+
+  .section-spine:not(:where(aside .section-spine)) {
+    display: block;
+    position: absolute;
+    top: calc(76px + var(--n) * 20.5px);
+    bottom: 0;
+    left: -32px;
+    width: 1px;
+    background: var(--color-neutral-600);
+    pointer-events: none;
+  }
+
+  /* Home, player and room sections: a larger title and word. */
+  .section-lg {
+    min-height: 73px;
+    padding-bottom: 13px;
+  }
+
+  .section-lg .section-title {
+    font-size: var(--text-26);
+    line-height: 31px;
+  }
+
+  .section-lg .section-note {
+    align-self: flex-end;
+    margin-bottom: 2px;
+  }
+
+  .section-lg .section-emblem {
+    left: -48px;
+  }
+
+  .section-lg .section-ja {
+    left: -49px;
+    width: 26px;
+    font-size: 26px;
+    line-height: 26px;
+  }
+
+  .section-lg ~ .section-spine {
+    left: -36px;
+    top: calc(96px + var(--n) * 29.64px);
+  }
+
+  aside .section-ja {
+    letter-spacing: 0.14em;
+  }
+}

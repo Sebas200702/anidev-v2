@@ -40,6 +40,20 @@ export const OVERVIEW_SUMMARY_LIMITS = {
   related: 6,
 } as const
 
+/** Items a section keeps on phones, where the Overview shows fewer. */
+export const OVERVIEW_PHONE_LIMITS = {
+  characters: 4,
+  related: 2,
+  staff: 4,
+  media: 4,
+} as const
+
+/** Hides the list items past a phone limit (literal classes for Tailwind). */
+export const PHONE_HIDE_CLASSES = {
+  2: 'max-md:[&>li:nth-child(n+3)]:hidden',
+  4: 'max-md:[&>li:nth-child(n+5)]:hidden',
+} as const
+
 /**
  * Card grid columns of the Related (`poster`) and Characters (`cast`)
  * sections, read against the section's container width. Summaries never

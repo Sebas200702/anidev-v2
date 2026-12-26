@@ -34,6 +34,15 @@ it('checks the list radio when the person prefers a list', () => {
   ).toBe(true)
 })
 
+it('lets a chosen grid win over a page that opens as a list', () => {
+  render()
+  const list = document.getElementById('search-view-list') as HTMLInputElement
+  list.checked = true
+  document.documentElement.dataset.searchView = 'grid'
+  applySearchPreferences(vi.fn())
+  expect(list.checked).toBe(false)
+})
+
 it('moves a search without an order to the preferred one', () => {
   render()
   document.documentElement.dataset.searchSort = 'score'

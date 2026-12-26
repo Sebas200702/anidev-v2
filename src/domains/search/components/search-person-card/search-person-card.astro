@@ -4,9 +4,9 @@
  *
  * @module domains/search/components/search-person-card
  * @remarks
- * The shared {@link PortraitCard}: portrait, outlined kind (`VOICE ACTOR`,
- * `STAFF`), name and one secondary line. Every card links to the row's own
- * `href`.
+ * The shared {@link PortraitCard}: portrait, name and a labelled fact line —
+ * `Top song` for an artist, the kind (`Voice actor`, `Staff`) with the
+ * credits and birthday for staff. Every card links to the row's own `href`.
  */
 import { PortraitCard } from '@components/portrait-card'
 import type { SearchResultRow } from '@search/mappers/search-result-row'
@@ -17,14 +17,17 @@ interface Props {
 
 const { row } = Astro.props as Props
 // Staff subtitles repeat the name in MAL order; their facts say more.
-const line = row.type === 'staff' ? row.meta : (row.subtitle ?? row.meta)
+const isStaff = row.type === 'staff'
+const line = isStaff ? row.meta : (row.subtitle ?? row.meta)
+const songLabel = row.subtitle ? 'Top song' : undefined
 ---
 
 <PortraitCard
+  nameSize="sm"
   name={row.title}
   href={row.href}
   imageUrl={row.imageUrl}
   placeholder="staff-photo"
-  badge={row.tag}
+  footerLabel={isStaff ? row.tag : songLabel}
   footerText={line}
 />

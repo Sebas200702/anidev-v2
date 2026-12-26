@@ -23,11 +23,11 @@ export const GENRE_TILES = [
   { id: 4, name: 'Comedy', animeId: 50265, variant: 4 },
   { id: 8, name: 'Drama', animeId: 33352, variant: 1 },
   { id: 10, name: 'Fantasy', animeId: 52991, variant: 2 },
-  { id: 14, name: 'Horror', animeId: 22535, variant: 1 },
   { id: 7, name: 'Mystery', animeId: 19, variant: 3 },
   { id: 22, name: 'Romance', animeId: 28851, variant: 3 },
   { id: 24, name: 'Sci-Fi', animeId: 30, variant: 3 },
   { id: 36, name: 'Slice of Life', animeId: 28851, variant: 2 },
   { id: 30, name: 'Sports', animeId: 20583, variant: 3 },
   { id: 37, name: 'Supernatural', animeId: 269, variant: 1 },
+  { id: 41, name: 'Suspense', animeId: 1535, variant: 1 },
 ] as const

@@ -53,7 +53,10 @@ export const searchRowShowcaseEntries: readonly ShowcaseEntry[] = [
     component: SearchSongCard,
     row: searchSongRowFixture,
     load: loadRowCard('music'),
-    extra: songControls,
+    extra: [
+      ...songControls,
+      { name: 'under', label: 'Phone line', kind: 'text' },
+    ],
     stageClass: 'max-w-2xl',
   }),
   card({
@@ -67,6 +70,9 @@ export const searchRowShowcaseEntries: readonly ShowcaseEntry[] = [
     extra: [
       ...songControls,
       { name: 'rank', label: 'Shelf rank', kind: 'number' },
+      { name: 'isCovered', label: 'Covered on phones', kind: 'boolean' },
+      { name: 'hasPhoneAnime', label: 'Anime on phones', kind: 'boolean' },
+      { name: 'isRankOutlined', label: 'Outlined rank', kind: 'boolean' },
     ],
     stageClass: 'max-w-60',
   }),
@@ -110,6 +116,12 @@ export const searchRowShowcaseEntries: readonly ShowcaseEntry[] = [
       { name: 'total', label: 'Total', kind: 'number' },
       { name: 'state.page', label: 'Page', kind: 'number' },
       { name: 'canToggleView', label: 'View switch', kind: 'boolean' },
+      {
+        name: 'defaultView',
+        label: 'Default view',
+        kind: 'select',
+        options: ['grid', 'list'],
+      },
     ],
     stageClass: 'max-w-4xl',
   },

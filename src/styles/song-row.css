@@ -309,3 +309,17 @@
     display: none;
   }
 }
+
+/* Music landing (its board draws no menu): queue at the edge, and playing is
+   shown by the equalizer alone. */
+.sr-landing .sr-menu {
+  display: none;
+}
+
+.sr-landing .sr-queue {
+  grid-area: menu;
+}
+
+.sr-landing .sr-now {
+  font-size: 0;
+}

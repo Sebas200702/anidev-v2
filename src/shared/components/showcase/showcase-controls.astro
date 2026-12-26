@@ -6,15 +6,14 @@
  * @remarks
  * The fields **are** the query parameters: submitting produces exactly the URL
  * the route reads, so the playground works with JavaScript disabled. The client
- * script only removes the click. Controls are grouped by dot-path prefix
- * (`anime.status` → "anime"); the stage width rides along as a hidden field.
+ * script only removes the click. Controls are grouped into words, numbers and
+ * media; the stage width rides along as a hidden field.
  *
  * @see {@link parseControlValues}
  * @see {@link groupControls}
  */
 import { Button } from '@components/button'
 import { TextField } from '@components/text-field'
-import { IconDatabase } from '@components/icon/icons'
 import {
   SHOWCASE_FORM_ID,
   SHOWCASE_PATH,
@@ -64,7 +63,6 @@ const resetHref = showcaseHref(new URLSearchParams(), {
       id="control-record-id"
       name="id"
       label="Record id"
-      icon={IconDatabase}
       value={valueOf('id')}
       placeholder="Default live record"
       inputmode="numeric"

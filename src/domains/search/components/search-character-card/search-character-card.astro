@@ -31,6 +31,7 @@ const label = anime ? `${name}, ${role ?? 'character'} in ${anime.title}` : name
 ---
 
 <PortraitCard
+  nameSize="sm"
   name={formatPersonName(name)}
   href={getCharacterCardHref(character)}
   label={label}

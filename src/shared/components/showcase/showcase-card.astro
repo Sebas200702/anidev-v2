@@ -47,7 +47,7 @@ const tally = `${count(entry.controls.length, 'prop')} · ${count(presets, 'pres
         spec={compact ? { ...spec, scale: spec.scale * 0.6 } : spec}
         class={compact ? 'h-28' : spec.wide ? 'h-36.5 md:h-50' : 'h-29.5 md:h-50'}
       >
-        {Component && <Component {...entry.fixture} />}
+        {Component && <Component {...entry.fixture} {...spec.props} />}
       </ShowcasePreview>
     )
   }
@@ -57,7 +57,7 @@ const tally = `${count(entry.controls.length, 'prop')} · ${count(presets, 'pres
         {entry.title}
       </a>
     </h3>
-    {!compact && <p class="text-on-surface-muted text-13 line-clamp-1 max-md:hidden">{entry.summary}</p>}
+    <p class="text-on-surface-muted text-13 line-clamp-1 max-md:hidden">{entry.summary}</p>
     <div class="mt-auto flex flex-wrap items-center justify-between gap-2">
       {!entry.renderedByShell && <p class="plate-label">{tally}</p>}
       {

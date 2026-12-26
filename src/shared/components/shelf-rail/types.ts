@@ -3,6 +3,7 @@
  *
  * @module shared/components/shelf-rail/types
  */
+import type { SectionViewAllVariant } from '@components/section-view-all/types'
 import type { SHELF_RAIL_COLUMNS } from './constants'
 
 /** Props of {@link ShelfRail}. */
@@ -16,6 +17,7 @@ export interface ShelfRailProps {
   detail?: string
   /** Filtered search with the full category. */
   viewAllHref?: string
+  viewAllVariant?: SectionViewAllVariant
   /** Heading size (see {@link SectionHeading}). */
   size?: 'md' | 'lg'
   /** Card shape, which sets how many whole cards fit per page (default `poster`). */

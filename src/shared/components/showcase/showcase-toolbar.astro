@@ -19,7 +19,7 @@ interface Props {
 const { params, activeWidth } = Astro.props as Props
 ---
 
-<nav aria-label="Stage width">
+<nav aria-label="Stage width" data-stage-widths>
   <ul class="border-border-strong bg-surface-raised rounded-editorial flex overflow-hidden border-2">
     {
       SHOWCASE_WIDTHS.map((width) => (
@@ -28,6 +28,7 @@ const { params, activeWidth } = Astro.props as Props
             href={showcaseHref(params, { width: width.id === 'desktop' ? null : width.id })}
             aria-current={width.id === activeWidth ? 'true' : undefined}
             title={width.hint}
+            data-width={width.id}
             class="text-on-surface-muted hover:text-on-surface aria-[current=true]:bg-brand-700 aria-[current=true]:text-on-brand focus-visible:outline-focus text-15 flex min-h-11 items-center justify-center px-4 focus-visible:outline-2 focus-visible:-outline-offset-4"
           >
             {width.label}
@@ -37,3 +38,9 @@ const { params, activeWidth } = Astro.props as Props
     }
   </ul>
 </nav>
+
+<script>
+  import { markPhoneWidth } from './phone-width'
+
+  document.addEventListener('astro:page-load', markPhoneWidth)
+</script>

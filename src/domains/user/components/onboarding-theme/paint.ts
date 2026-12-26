@@ -86,7 +86,10 @@ export const paintControls = (form: HTMLElement, appearance: Appearance) => {
     const swatch = option?.querySelector<HTMLElement>('[data-theme-swatch]')
     if (!item || !input || !swatch) continue
     input.checked = item.id === theme.id
-    swatch.style.background = getThemeSwatch(item, scheme)
+    swatch.style.background =
+      swatch.dataset.solid === undefined
+        ? getThemeSwatch(item, scheme)
+        : item.accent
   }
 
   for (const input of form.querySelectorAll<HTMLInputElement>(
