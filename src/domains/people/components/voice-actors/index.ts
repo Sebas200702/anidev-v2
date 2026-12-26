@@ -5,4 +5,4 @@
  */
 
 export { default as VoiceActors } from './voice-actors.astro'
-export { getActorsOf, getVoiceLanguages } from './helpers'
+export { getActorsOf, getVoiceLanguages, listVoiceActors } from './helpers'

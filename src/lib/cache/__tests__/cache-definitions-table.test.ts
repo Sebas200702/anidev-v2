@@ -264,7 +264,7 @@ const ROWS: Row[] = (
       'producerMagazinePageCache',
       '@producer/cache/producer-cache/cache',
       [5],
-      'producer:details:magazine-page:v2:5',
+      'producer:details:magazine-page:v3:5',
       86400,
     ],
     [

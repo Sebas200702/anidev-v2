@@ -33,9 +33,9 @@ const headingId = `${id}-heading`
         <p class="text-on-surface-subtle text-11 ml-auto">{tags.length}</p>
       </div>
       <ul class="grid grid-cols-2 gap-2">
-        {tags.map(({ name, href }) => (
+        {tags.map(({ name, href, count }) => (
           <li class="min-w-0">
-            <GenreTag name={name} href={href} />
+            <GenreTag name={name} href={href} count={count} />
           </li>
         ))}
       </ul>

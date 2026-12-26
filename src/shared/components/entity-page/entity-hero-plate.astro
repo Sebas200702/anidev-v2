@@ -1,0 +1,24 @@
+---
+/**
+ * EntityHeroPlate — the square name plate of a hero without artwork.
+ *
+ * @module shared/components/entity-page/entity-hero-plate
+ * @remarks
+ * A magazine without a logo writes its Japanese name over its Latin one. The
+ * page's `h1` already names it, so the plate is decorative.
+ */
+interface Props {
+  native?: string | null
+  name: string
+}
+
+const { native, name } = Astro.props as Props
+---
+
+<div
+  aria-hidden="true"
+  class="border-border-strong bg-surface-raised shadow-hard flex aspect-square w-36 shrink-0 flex-col items-center justify-center gap-3 rounded-lg border-2 p-4 text-center md:w-[210px]"
+>
+  {native && <span lang="ja" class="font-heading text-on-surface text-sm leading-snug break-all md:text-xl">{native}</span>}
+  <span class={native ? 'plate-label' : 'font-heading text-on-surface text-lg font-bold uppercase md:text-2xl'}>{name}</span>
+</div>

@@ -1,32 +1,33 @@
 ---
 /**
- * VoiceActors — the dubbing cast of a character, by language.
+ * VoiceActors — the dubbing cast of a character, as portrait cards.
  *
  * @module domains/people/components/voice-actors
  * @remarks
- * Overview passes `limit` + `viewAllHref`: a Japanese-only summary linking to
- * the Voice actors tab. The tab omits `limit` and adds the dub-language picker
- * of the anime cast (`data-cast` / `data-cast-language` / `data-cast-voice`,
- * driven by its script), which shows one language's actors at a time with
- * Japanese first. Each actor links to their page.
+ * Overview passes `limit` + `viewAllHref`: the first actors, Japanese first,
+ * linking to the Voice actors tab. The tab omits `limit` and adds the
+ * Grid/List switch and the dub-language picker of the anime cast
+ * (`data-cast` / `data-cast-language` / `data-cast-voice`), which opens on
+ * "All" (every language). Each actor links to their page.
  *
  * @example
  * ```astro
- * <VoiceActors groups={profile.voiceActors} limit={8} viewAllHref="/character/422/guts/voices" />
+ * <VoiceActors groups={profile.voiceActors} limit={5} viewAllHref="/character/422/guts/voices" />
  * ```
  */
 import { CAST_CHIP_CLASS } from '@anime/components/anime-cast/constants'
 import { buildCastLanguageCss } from '@anime/components/anime-cast/helpers'
-import { PersonAvatar } from '@anime/components/person-avatar'
-import { EntitySection } from '@components/entity-page'
+import { ENTITY_CARD_GRID, ENTITY_ROW_LIST, EntitySection } from '@components/entity-page'
+import { MediaRow } from '@components/media-row'
+import { PortraitCard } from '@components/portrait-card'
 import type { CharacterProfile } from '@people/types'
 import { buildPersonHref } from '@people/utils/people-href'
 import { formatPersonName } from '@utils/person-name'
-import { getActorsOf, getVoiceLanguages } from './helpers'
+import { getVoiceLanguages, listVoiceActors } from './helpers'
 
 interface Props {
   groups: CharacterProfile['voiceActors']
-  /** Actors to show; omit to show every language (the full tab). */
+  /** Actors to show; omit to show all of them (the full tab). */
   limit?: number
   /** Voice actors tab URL; shown as "View all N" when actors are cut. */
   viewAllHref?: string
@@ -34,74 +35,63 @@ interface Props {
 
 const { groups, limit, viewAllHref } = Astro.props as Props
 const isFull = limit === undefined
-const all = getVoiceLanguages(groups)
-const languages = isFull ? all : all.slice(0, 1)
-const active = languages[0]?.id
+const languages = getVoiceLanguages(groups)
+const all = listVoiceActors(groups)
+const total = all.length
+const actors = all.slice(0, limit).map((actor) => ({
+  ...actor,
+  name: formatPersonName(actor.name),
+  href: buildPersonHref({ malId: actor.staffId, name: actor.name }),
+}))
 const hasLanguagePicker = isFull && languages.length > 1
 const languageCss = hasLanguagePicker ? buildCastLanguageCss(languages) : ''
-const total = groups.reduce((sum, { actors }) => sum + actors.length, 0)
-const hasMore = !isFull && total > (limit ?? 0) && Boolean(viewAllHref)
+const hasMore = !isFull && total > actors.length && Boolean(viewAllHref)
+const choices = [{ id: 'all', label: 'All', count: total }, ...languages]
 ---
 
 {languageCss && <style set:html={languageCss} />}
 
 {
-  languages.length > 0 && (
+  total > 0 && (
     <EntitySection
       id="voices"
       title="Voice actors"
       kanji="声優"
+      view={isFull ? 'grid' : undefined}
       viewAllHref={hasMore ? viewAllHref : undefined}
       viewAllLabel={`View all ${total}`}
     >
       <p slot="meta" class="plate-label">
-        {total} · {all.length} {all.length === 1 ? 'language' : 'languages'}
+        {total} · {languages.length} {languages.length === 1 ? 'language' : 'languages'}
       </p>
-      <div data-cast class="flex flex-col gap-5">
+      <div data-cast class="@container flex flex-col gap-5">
         {hasLanguagePicker && (
           <div role="radiogroup" aria-label="Voice language" class="flex flex-wrap gap-2">
-            {languages.map(({ id, label, count }) => (
+            {choices.map(({ id, label, count }) => (
               <label class={CAST_CHIP_CLASS}>
-                <input
-                  type="radio"
-                  name="voice-actors-language"
-                  value={id}
-                  data-cast-language={id}
-                  checked={id === active}
-                  class="peer sr-only"
-                />
+                <input type="radio" name="voice-actors-language" value={id} data-cast-language={id} checked={id === 'all'} class="peer sr-only" />
                 {label}
                 <span class="text-on-surface-subtle peer-checked:text-on-brand/80 ml-1 font-normal">{count}</span>
               </label>
             ))}
           </div>
         )}
-        {languages.map(({ id, label }) => (
-          <ul
-            data-cast-voice={id}
-            aria-label={label}
-            class="grid grid-cols-[minmax(0,1fr)] gap-x-6 gap-y-5 md:grid-cols-2 xl:grid-cols-3"
-          >
-            {getActorsOf(groups, id)
-              .slice(0, limit)
-              .map((actor) => (
-                <li class="min-w-0">
-                  <a
-                    href={buildPersonHref({ malId: actor.staffId, name: actor.name })}
-                    class="focus-visible:outline-focus flex min-w-0 items-center gap-4 rounded-md focus-visible:outline-2 focus-visible:outline-offset-4"
-                  >
-                    <PersonAvatar imageUrl={actor.imageUrl} />
-                    <span class="flex min-w-0 flex-col gap-1">
-                      <span class="font-heading text-on-surface truncate text-sm font-bold md:text-base">
-                        {formatPersonName(actor.name)}
-                      </span>
-                      <span class="plate-label">{label}</span>
-                    </span>
-                  </a>
-                </li>
-              ))}
+        <ul data-view="grid" class={ENTITY_CARD_GRID}>
+          {actors.map(({ name, href, imageUrl, language, languageId }) => (
+            <li data-cast-voice={languageId} class="flex min-w-0 flex-col">
+              <PortraitCard name={name} href={href} imageUrl={imageUrl} badge={language} placeholder="staff-photo" />
+            </li>
+          ))}
+        </ul>
+        {isFull && (
+          <ul data-view="list" class={ENTITY_ROW_LIST}>
+            {actors.map(({ name, href, imageUrl, language, languageId }) => (
+              <li data-cast-voice={languageId} class="min-w-0">
+                <MediaRow title={name} href={href} imageUrl={imageUrl} badge={language} placeholder="staff-photo" />
+              </li>
+            ))}
           </ul>
-        ))}
+        )}
       </div>
     </EntitySection>
   )

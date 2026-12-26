@@ -1,0 +1,36 @@
+---
+/**
+ * RoleRows — the list view of the {@link module:domains/people/components/role-card} grid.
+ *
+ * @module domains/people/components/role-card/role-rows
+ * @remarks One row per voiced character: portrait, name and the role line.
+ */
+import { ENTITY_ROW_LIST } from '@components/entity-page'
+import { MediaRow } from '@components/media-row'
+import type { PersonVoice } from '@people/types'
+import { buildCharacterHref } from '@people/utils/people-href'
+import { formatPersonName } from '@utils/person-name'
+import { getRoleLine } from './helpers'
+
+interface Props {
+  voices: PersonVoice[]
+  showLanguage?: boolean
+}
+
+const { voices, showLanguage = false } = Astro.props as Props
+---
+
+<ul data-view="list" class={ENTITY_ROW_LIST}>
+  {
+    voices.map((voice) => (
+      <li class="min-w-0">
+        <MediaRow
+          title={formatPersonName(voice.character.name)}
+          href={buildCharacterHref(voice.character)}
+          imageUrl={voice.character.imageUrl}
+          meta={getRoleLine(voice, showLanguage)}
+        />
+      </li>
+    ))
+  }
+</ul>

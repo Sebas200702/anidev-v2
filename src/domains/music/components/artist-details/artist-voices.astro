@@ -6,9 +6,10 @@
  * @remarks
  * Only artists linked to a staff row have voice roles. With `tabHref` it is
  * the Overview summary (the first cards plus "View all N"); without it, one
- * page of the Voice roles tab with its pagination.
+ * page of the Voice roles tab with the Grid/List switch and pagination.
  */
-import { EntitySection } from '@components/entity-page'
+import { ENTITY_CARD_GRID, EntitySection } from '@components/entity-page'
+import { RoleRows } from '@people/components/role-card'
 import type { PersonVoice } from '@people/types'
 import { ARTIST_PAGE_SIZES } from '@music/utils/artist-page-tab'
 import ArtistPagination from './artist-pagination.astro'
@@ -31,19 +32,16 @@ const hasMore = total > voices.length
   id="voices"
   title="Voice roles"
   kanji="声優"
+  view={tabHref ? undefined : 'grid'}
   viewAllHref={tabHref && hasMore ? tabHref : undefined}
   viewAllLabel={`View all ${total.toLocaleString('en-US')}`}
 >
-  <ul
-    class:list={[
-      'grid gap-5',
-      tabHref
-        ? 'grid-cols-2 sm:grid-cols-3 xl:grid-cols-4'
-        : 'grid-cols-2 md:grid-cols-[repeat(auto-fill,minmax(11rem,1fr))]',
-    ]}
-  >
-    {voices.map((voice) => <VoiceRoleCard voice={voice} />)}
-  </ul>
+  <div data-view="grid" class="@container">
+    <ul class={ENTITY_CARD_GRID}>
+      {voices.map((voice) => <VoiceRoleCard voice={voice} />)}
+    </ul>
+  </div>
+  {!tabHref && <RoleRows voices={voices} />}
   {
     !tabHref && (
       <ArtistPagination

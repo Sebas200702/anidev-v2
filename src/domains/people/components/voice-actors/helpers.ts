@@ -34,3 +34,18 @@ export const getVoiceLanguages = (groups: Group[]): CastLanguage[] =>
 export const getActorsOf = (groups: Group[], languageId: string) =>
   groups.find(({ language }) => toCastLanguageId(language) === languageId)
     ?.actors ?? []
+
+/**
+ * Every actor of every dub language as one list, in picker order.
+ *
+ * @param groups - Voice actors grouped by language
+ * @returns Each actor with its language label and picker id
+ */
+export const listVoiceActors = (groups: Group[]) =>
+  getVoiceLanguages(groups).flatMap(({ id, label }) =>
+    getActorsOf(groups, id).map((actor) => ({
+      ...actor,
+      language: label,
+      languageId: id,
+    }))
+  )

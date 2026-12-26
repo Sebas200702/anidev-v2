@@ -6,6 +6,7 @@ import { getStatusSummary } from '@producer/components/status-stack/helpers'
 import type { MagazinePage } from '@producer/services/producer-magazine'
 import type { StudioPage } from '@producer/services/producer-studio'
 import {
+  buildMagazineHeroImage,
   buildMagazineInfoRows,
   buildMagazineStat,
 } from '@producer/utils/magazine-page/helpers'
@@ -104,5 +105,31 @@ describe('producer pagination', () => {
     expect(buildPageHref('/studio/2/kyoto-animation/anime', 3)).toBe(
       '/studio/2/kyoto-animation/anime?page=3'
     )
+  })
+})
+
+describe('buildMagazineHeroImage', () => {
+  const page = { ...magazine(), name: 'Young Animal', backdropUrl: '/b' }
+
+  it('draws the logo when the magazine has one', () => {
+    expect(buildMagazineHeroImage({ ...page, logoUrl: '/logo' })).toEqual({
+      imageUrl: '/logo',
+      imageAlt: 'Young Animal logo',
+      imageShape: 'logo',
+      backdropUrl: '/b',
+    })
+  })
+
+  it('writes the names on a plate without a logo, never a series cover', () => {
+    expect(
+      buildMagazineHeroImage({
+        ...page,
+        logoUrl: null,
+        nativeName: 'ヤングアニマル',
+      })
+    ).toEqual({
+      plate: { native: 'ヤングアニマル', name: 'Young Animal' },
+      backdropUrl: '/b',
+    })
   })
 })

@@ -35,7 +35,7 @@ export const CACHE_VERSIONS = {
   mangaList: 5,
   mangaPageList: 1,
   producerStudioPage: 3,
-  producerMagazinePage: 2,
+  producerMagazinePage: 3,
   richTextLinks: 1,
   searchAll: 5,
   searchTrending: 1,

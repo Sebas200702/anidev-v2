@@ -120,9 +120,9 @@ export const PEOPLE_PAGE_SIZE = 48
 
 /** Items each overview section shows before linking to its tab. */
 export const PEOPLE_OVERVIEW_LIMITS = {
-  appearances: 6,
-  voices: 8,
-  roles: 10,
+  appearances: 5,
+  voices: 5,
+  roles: 5,
   credits: 8,
   positions: 8,
 } as const

@@ -20,11 +20,12 @@
  * ```
  */
 import {
-  BarList,
+  ENTITY_CARD_GRID,
   EntityInfo,
   EntityPage,
   EntitySection,
 } from '@components/entity-page'
+import { TagGroup } from '@components/tag-group'
 import { ProducerWorks } from '@producer/components/producer-works'
 import { StatusStack } from '@producer/components/status-stack'
 import {
@@ -34,7 +35,7 @@ import {
   buildMagazineSubtitle,
   MAGAZINE_PAGE_SECTION,
 } from '@producer/utils/magazine-page'
-import { buildGenreBars } from '@producer/utils/studio-page'
+import { buildGenreTags } from '@producer/utils/studio-page'
 import { SearchBookCard } from '@search/components/search-book-card'
 import { mapMangaListRows } from '@search/mappers/search-result-row'
 import { buildEntityHref } from '@utils/entity-route'
@@ -49,7 +50,7 @@ const target = {
 const seriesPath = buildEntityHref(target, 'series')
 const popularRows = mapMangaListRows(page.popular)
 const infoRows = buildMagazineInfoRows(page)
-const genreBars = buildGenreBars(page.topGenres)
+const genreTags = buildGenreTags(page.topGenres, 'manga')
 ---
 
 <EntityPage
@@ -71,14 +72,7 @@ const genreBars = buildGenreBars(page.topGenres)
         </EntitySection>
       )
     }
-    {
-      genreBars.length > 0 && (
-        <EntitySection id="genres" title="Genres" kanji="ジャンル">
-          <p slot="meta" class="plate-label">Top {genreBars.length}</p>
-          <BarList bars={genreBars} />
-        </EntitySection>
-      )
-    }
+    <TagGroup id="genres" title="Genres" kanji="ジャンル" tags={genreTags} />
   </Fragment>
   {
     tab === 'overview' && (
@@ -99,13 +93,15 @@ const genreBars = buildGenreBars(page.topGenres)
         viewAllHref={page.series > popularRows.length ? seriesPath : undefined}
         viewAllLabel={`View all ${page.series.toLocaleString('en-US')}`}
       >
-        <ul class="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5">
-          {popularRows.map((row) => (
-            <li class="min-w-0 [&>article]:max-w-none">
-              <SearchBookCard row={row} />
-            </li>
-          ))}
-        </ul>
+        <div class="@container">
+          <ul class={ENTITY_CARD_GRID}>
+            {popularRows.map((row) => (
+              <li class="min-w-0 [&>article]:max-w-none">
+                <SearchBookCard row={row} />
+              </li>
+            ))}
+          </ul>
+        </div>
       </EntitySection>
     )
   }

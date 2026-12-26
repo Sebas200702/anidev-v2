@@ -7,10 +7,11 @@
  * Reuses the music catalog's list row (`SearchSongCard`), so a theme looks
  * and plays like in the search. With `tabHref` it is the Overview summary
  * (the head of the list plus "View all N"); without it, one page of the
- * Songs tab with its pagination.
+ * Songs tab with the Grid/List switch (opens on the list) and pagination.
  */
-import { EntitySection } from '@components/entity-page'
+import { ENTITY_CARD_GRID, EntitySection } from '@components/entity-page'
 import { SearchSongCard } from '@search/components/search-song-card'
+import { SearchSongTile } from '@search/components/search-song-tile'
 import type { SearchResultRow } from '@search/mappers/search-result-row'
 import { ARTIST_PAGE_SIZES } from '@music/utils/artist-page-tab'
 import ArtistPagination from './artist-pagination.astro'
@@ -32,10 +33,12 @@ const hasMore = total > rows.length
   id="songs"
   title="Songs"
   kanji="楽曲"
+  emblem="star"
+  view={tabHref ? undefined : 'list'}
   viewAllHref={tabHref && hasMore ? tabHref : undefined}
   viewAllLabel={`View all ${total.toLocaleString('en-US')}`}
 >
-  <ul class="divide-y divide-neutral-800">
+  <ul data-view="list" class="divide-y divide-neutral-800">
     {
       rows.map((row) => (
         <li class="min-w-0">
@@ -44,6 +47,19 @@ const hasMore = total > rows.length
       ))
     }
   </ul>
+  {
+    !tabHref && (
+      <div data-view="grid" class="@container">
+        <ul class={ENTITY_CARD_GRID}>
+          {rows.map((row) => (
+            <li class="min-w-0">
+              <SearchSongTile row={row} sizes="(min-width: 768px) 180px, 48vw" />
+            </li>
+          ))}
+        </ul>
+      </div>
+    )
+  }
   {
     !tabHref && (
       <ArtistPagination

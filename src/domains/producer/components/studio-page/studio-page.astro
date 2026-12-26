@@ -19,10 +19,11 @@
  * <StudioPage page={page} tab="overview" tabs={tabs} />
  * ```
  */
+import { TagGroup } from '@components/tag-group'
 import AnimeCard from '@anime/components/anime-card/anime-card.astro'
 import {
-  BarList,
   ColumnChart,
+  ENTITY_CARD_GRID,
   EntityInfo,
   EntityPage,
   EntitySection,
@@ -31,7 +32,7 @@ import { ProducerAbout } from '@producer/components/producer-about'
 import { ProducerWorks } from '@producer/components/producer-works'
 import { fillYearBars } from '@producer/mappers/producer-page'
 import {
-  buildGenreBars,
+  buildGenreTags,
   buildStudioHeroImage,
   buildStudioInfoRows,
   buildStudioKicker,
@@ -51,7 +52,7 @@ const target = {
 const animePath = buildEntityHref(target, 'anime')
 const yearBars = fillYearBars(page.perYear)
 const infoRows = buildStudioInfoRows(page)
-const genreBars = buildGenreBars(page.topGenres)
+const genreTags = buildGenreTags(page.topGenres, 'anime')
 ---
 
 <EntityPage
@@ -73,14 +74,7 @@ const genreBars = buildGenreBars(page.topGenres)
         </EntitySection>
       )
     }
-    {
-      genreBars.length > 0 && (
-        <EntitySection id="genres" title="Genres" kanji="ジャンル">
-          <p slot="meta" class="plate-label">Top {genreBars.length}</p>
-          <BarList bars={genreBars} />
-        </EntitySection>
-      )
-    }
+    <TagGroup id="genres" title="Genres" kanji="ジャンル" tags={genreTags} />
   </Fragment>
   {tab === 'overview' && page.about && <ProducerAbout about={page.about} />}
   {
@@ -92,13 +86,15 @@ const genreBars = buildGenreBars(page.topGenres)
         viewAllHref={page.summary.anime > page.popular.length ? animePath : undefined}
         viewAllLabel={`View all ${page.summary.anime.toLocaleString('en-US')}`}
       >
-        <ul class="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5">
-          {page.popular.map((anime) => (
-            <li class="min-w-0 [&>article]:max-w-none">
-              <AnimeCard anime={anime} />
-            </li>
-          ))}
-        </ul>
+        <div class="@container">
+          <ul class={ENTITY_CARD_GRID}>
+            {page.popular.map((anime) => (
+              <li class="min-w-0 [&>article]:max-w-none">
+                <AnimeCard anime={anime} />
+              </li>
+            ))}
+          </ul>
+        </div>
       </EntitySection>
     )
   }

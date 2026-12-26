@@ -13,6 +13,8 @@ export interface MagazinePage {
   /** Magazine name (never the namesake anime company). */
   name: string
   slug: string
+  /** Japanese name; `null` when unknown or the id is shared. */
+  nativeName: string | null
   /**
    * The id is shared with an anime company: `established` and the logo
    * describe that company, so they are left out.

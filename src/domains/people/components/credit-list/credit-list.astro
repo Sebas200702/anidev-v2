@@ -1,0 +1,36 @@
+---
+/**
+ * CreditList — credits in both layouts of the Grid/List switch.
+ *
+ * @module domains/people/components/credit-list
+ * @remarks
+ * A container with a `data-view-root` around it picks the layout: poster
+ * cards ({@link module:domains/people/components/credit-card}) or rows
+ * ({@link module:domains/people/components/credit-row}), two columns when
+ * wide.
+ *
+ * @example
+ * ```astro
+ * <CreditList credits={credits} />
+ * ```
+ */
+import { ENTITY_CARD_GRID } from '@components/entity-page'
+import { CreditCard } from '@people/components/credit-card'
+import { CreditRow } from '@people/components/credit-row'
+import type { PersonCredit } from '@people/types'
+
+interface Props {
+  credits: PersonCredit[]
+}
+
+const { credits } = Astro.props as Props
+---
+
+<div class="@container">
+  <ul data-view="grid" class={ENTITY_CARD_GRID}>
+    {credits.map((credit) => <CreditCard credit={credit} />)}
+  </ul>
+  <ul data-view="list" class="grid grid-cols-[minmax(0,1fr)] gap-x-10 xl:grid-cols-2">
+    {credits.map((credit) => <CreditRow credit={credit} />)}
+  </ul>
+</div>
