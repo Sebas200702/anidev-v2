@@ -30,6 +30,7 @@ export const STATIC_PAGE_PATHS = [
   '/contact',
   '/privacy',
   '/terms',
+  '/manga',
 ] as const
 
 /** The home page path, matched exactly. */
@@ -56,6 +57,19 @@ export const CATALOG_HTML_CACHE_PROFILE: PublicCacheProfile = {
   browser: 60,
   edge: 3600,
   swr: 86400,
+}
+
+/** The anime landing, matched exactly. */
+export const ANIME_LANDING_PATH = '/anime'
+
+/**
+ * The anime landing lists what airs today in Japan: the page carries today and
+ * tomorrow, so the edge may not keep a copy past a short stale window.
+ */
+export const ANIME_LANDING_CACHE_PROFILE: PublicCacheProfile = {
+  browser: 60,
+  edge: 3600,
+  swr: 300,
 }
 
 /**

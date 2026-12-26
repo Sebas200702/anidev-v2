@@ -9,7 +9,8 @@
  * number of cards fills its width at every breakpoint (`shape` picks the
  * count), so the last visible card is never cut. It scrolls natively with
  * snap points; the buttons (one delegated script for every rail) move it a
- * page at a time. The era chip, when present, sits beside them.
+ * page at a time. The era chip, when present, sits beside them. A `lead`
+ * slot sits between the heading and the track (tabs).
  *
  * @example
  * ```astro
@@ -42,6 +43,7 @@ const control = 'button-secondary button-icon button-icon-sm'
       </button>
     </Fragment>
   </SectionHeading>
+  <slot name="lead" />
   <ul
     data-rail-track
     class:list={[

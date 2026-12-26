@@ -1,0 +1,82 @@
+---
+/**
+ * MangaLandingHero — the catalog size, one work pulled from the shelf and the
+ * most popular covers around it.
+ *
+ * @module domains/manga/components/manga-landing/hero
+ */
+import { Icon } from '@components/icon'
+import { IconBook, IconSearch, IconStarFilled } from '@components/icon/icons'
+import Picture from '@components/picture/picture.astro'
+import { buildCatalogHref } from '@utils/entity-route'
+import { toLqipUrl } from '@utils/media-variant'
+import type { MangaLandingHeroProps as Props } from './types'
+
+const { total, featured, author, covers, searchHref } = Astro.props as Props
+const href = featured
+  ? buildCatalogHref('manga', featured.malId, featured.title)
+  : undefined
+const facts = [author, featured?.year ? `Since ${featured.year}` : null]
+  .filter(Boolean)
+  .join(' · ')
+const shelves = [covers.slice(0, 5), covers.slice(5, 10)]
+---
+
+<header class="flex min-w-0 flex-col gap-6 lg:grid lg:grid-cols-[21rem_minmax(0,1fr)] lg:items-end lg:gap-10">
+  <div class="flex min-w-0 flex-col gap-4 lg:pb-2">
+    <p class="kicker">{total.toLocaleString('en-US')} manga on the shelves</p>
+    <h1 class="font-heading text-on-surface text-64 leading-none font-bold uppercase">Manga</h1>
+    {
+      featured && (
+        <div class="flex flex-col gap-2.5">
+          <p class="plate-label">Pulled from the shelf</p>
+          <p class="font-heading text-on-surface text-2xl font-bold">{featured.title}</p>
+          {facts && <p class="plate-label">{facts}</p>}
+          {featured.score != null && (
+            <p class="font-label text-brand-300 flex items-center gap-1.5 text-lg font-bold">
+              <Icon icon={IconStarFilled} aria-hidden="true" class="size-4" />
+              {featured.score.toFixed(2)}
+            </p>
+          )}
+          <div class="flex flex-col gap-3 pt-1 sm:flex-row">
+            <a href={`${href}/chapters`} class="button-primary gap-2">
+              <Icon icon={IconBook} aria-hidden="true" class="size-4" />
+              Start reading
+            </a>
+            <a href={href} class="button-secondary">Details</a>
+          </div>
+        </div>
+      )
+    }
+    <a href={searchHref} class="button-rule min-h-11 gap-2 self-start">
+      <Icon icon={IconSearch} aria-hidden="true" class="size-4" />
+      Search {total.toLocaleString('en-US')} manga
+    </a>
+  </div>
+  <div class="border-surface-overlay flex min-w-0 items-end gap-5 overflow-x-auto border-b-8 pt-3 pl-3.5 lg:gap-8 lg:overflow-visible lg:border-b-0 lg:p-0">
+    {
+      featured && (
+        <a href={href} tabindex="-1" aria-hidden="true" class="border-surface-overlay shrink-0 pr-1 lg:border-b-8">
+          <span class="border-border shadow-hard mb-3 block aspect-2/3 w-38 overflow-hidden border lg:w-64">
+            <Picture imageUrl={featured.imageUrl} smallImageUrl={toLqipUrl(featured.imageUrl)} alt="" imageStyles="size-full object-cover" sizes="(min-width: 1024px) 16rem, 7rem" widths={[160, 320, 480]} />
+          </span>
+        </a>
+      )
+    }
+    <div class="flex shrink-0 gap-4 lg:min-w-0 lg:shrink lg:grow lg:flex-col lg:gap-3">
+      {
+        shelves.map((shelf) => (
+          <ul class="border-surface-overlay flex items-end gap-3.5 lg:justify-between lg:gap-3 lg:border-b-8 lg:pt-1">
+            {shelf.map((work) => (
+              <li class="w-26 shrink-0 lg:w-auto lg:max-w-31 lg:flex-1">
+                <a href={buildCatalogHref('manga', work.malId, work.title)} aria-label={work.title} class="border-border hover:border-focus bg-surface-raised block aspect-2/3 overflow-hidden border transition-transform hover:-translate-y-1 motion-reduce:transform-none">
+                  <Picture imageUrl={work.imageUrl} smallImageUrl={toLqipUrl(work.imageUrl)} alt="" imageStyles="size-full object-cover" sizes="(min-width: 1024px) 7.75rem, 6.5rem" widths={[160, 320]} />
+                </a>
+              </li>
+            ))}
+          </ul>
+        ))
+      }
+    </div>
+  </div>
+</header>

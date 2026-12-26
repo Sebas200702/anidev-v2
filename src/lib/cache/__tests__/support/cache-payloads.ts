@@ -8,10 +8,13 @@ import {
   animeCharactersFixture,
   animeDetailsFixture,
   animeFeatureFixture,
+  animeLandingFixture,
   animeFullFixture,
   animeStaffFixture,
   animeTimelineFixture,
 } from '@anime/fixtures'
+import { musicLandingFixture } from '@music/fixtures/music-landing'
+import { mangaLandingFixture } from '@manga/fixtures/manga-landing'
 import type { AuthArtworkSlide } from '@auth/mappers/auth-artwork'
 import {
   mangaCardFixture,
@@ -51,6 +54,23 @@ export const GUARDED_PAYLOADS: Partial<Record<CacheVersionName, unknown>> = {
   animeTimeline: animeTimelineFixture,
   authArtwork: [authArtworkSlide],
   animeFeature: animeFeatureFixture,
+  musicLanding: musicLandingFixture,
+  mangaLanding: mangaLandingFixture,
+  animeLanding: {
+    landing: animeLandingFixture,
+    feature: {
+      feature: {
+        malId: 1,
+        title: 'Cowboy Bebop',
+        type: 'TV',
+        episodes: 26,
+        studio: 'Sunrise',
+        day: 5,
+        bannerUrl: '/media/anime/1/banner',
+      },
+    },
+    studio: { studio: 'Sunrise' },
+  },
   musicList: musicCardFixture,
   musicDetails: musicDetailsFixture,
   mangaDetail: mangaDetailsFixture,

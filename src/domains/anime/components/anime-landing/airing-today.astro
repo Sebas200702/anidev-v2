@@ -1,0 +1,63 @@
+---
+/**
+ * AiringToday — the weekly slots of the current day in Japan.
+ *
+ * @module domains/anime/components/anime-landing/airing-today
+ * @remarks The page is edge cached, so it carries today and tomorrow and the
+ * browser shows the one Japan is on. A title without a day or time is not
+ * listed.
+ */
+import Picture from '@components/picture/picture.astro'
+import { PixelScene } from '@components/pixel-scene'
+import { SectionHeading } from '@components/section-heading'
+import { buildCatalogHref } from '@utils/entity-route'
+import { toLqipUrl } from '@utils/media-variant'
+import type { AiringTodayProps as Props } from './types'
+
+const { days } = Astro.props as Props
+---
+
+<section aria-labelledby="airing-today" class="flex min-w-0 flex-col gap-4">
+  <SectionHeading headingId="airing-today" title="Airing today" kanji="放送" />
+  <div class="grid items-center gap-4 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-10">
+    <div class="min-w-0">
+      {
+        days.map(({ day, label, slots }, index) => (
+          <div data-jst-day={day} hidden={index !== 0}>
+            <p class="plate-label mb-2">{label} · Japan time (JST)</p>
+            {slots.length === 0 ? (
+              <p class="text-on-surface-muted text-sm">No weekly slot is known for this day.</p>
+            ) : (
+              <ol class="grid content-start gap-x-8 md:grid-flow-col md:grid-cols-2 md:grid-rows-[repeat(var(--rows),auto)]" style={`--rows:${Math.ceil(slots.length / 2)}`}>
+                {slots.map((slot) => (
+                  <li class="border-border border-b">
+                    <a href={buildCatalogHref('anime', slot.malId, slot.title)} class="hover:text-focus grid grid-cols-[3.5rem_2.5rem_minmax(0,1fr)] items-center gap-3 py-2 transition-colors">
+                      <time class="font-label text-brand-300 text-base font-bold tabular-nums">{slot.time}</time>
+                      <span class="rounded-editorial h-14 w-10 overflow-hidden">
+                        <Picture imageUrl={slot.imageUrl} smallImageUrl={toLqipUrl(slot.imageUrl)} alt="" imageStyles="size-full object-cover" width={40} height={56} />
+                      </span>
+                      <span class="min-w-0">
+                        <b class="font-heading block text-sm leading-snug">{slot.title}</b>
+                        <small class="font-label text-on-surface-muted text-11">
+                          {slot.type}
+                          {slot.score != null && ` · ${slot.score.toFixed(2)}`}
+                        </small>
+                      </span>
+                    </a>
+                  </li>
+                ))}
+              </ol>
+            )}
+          </div>
+        ))
+      }
+    </div>
+    <PixelScene name="anime-landing" class="w-62 justify-self-center max-lg:order-first sm:w-93" />
+  </div>
+</section>
+
+<script>
+  import { showJstDay } from './show-jst-day'
+
+  document.addEventListener('astro:page-load', () => showJstDay(new Date()))
+</script>

@@ -1,0 +1,35 @@
+---
+/**
+ * AnimeDecades — one well-known title per decade, leading to that era.
+ *
+ * @module domains/anime/components/anime-landing/anime-decades
+ */
+import Picture from '@components/picture/picture.astro'
+import { SectionHeading } from '@components/section-heading'
+import { MEDIA_CARD_SIZES, MEDIA_CARD_WIDTHS, toLqipUrl } from '@utils/media-variant'
+import type { AnimeDecadesProps as Props } from './types'
+
+const { decades } = Astro.props as Props
+---
+
+<section aria-labelledby="anime-decades" class="flex min-w-0 flex-col gap-4">
+  <SectionHeading headingId="anime-decades" title="Browse by decade" kanji="年代" />
+  <ul class="grid grid-cols-2 gap-x-3 gap-y-5 lg:grid-cols-4">
+    {
+      decades.map(({ label, href, anime }) => (
+        <li class="min-w-0">
+          <a href={href} class="group hover:text-focus flex flex-col gap-2">
+            <b class="font-heading text-32 leading-none">{label}</b>
+            <span class="border-border group-hover:border-focus relative aspect-2/3 overflow-hidden rounded-lg border">
+              <Picture imageUrl={anime.imageUrl} smallImageUrl={toLqipUrl(anime.imageUrl)} alt="" imageStyles="size-full object-cover" sizes={MEDIA_CARD_SIZES} widths={MEDIA_CARD_WIDTHS} />
+            </span>
+            <span class="font-heading text-sm leading-snug font-bold">
+              {anime.title}
+              <small class="font-label text-on-surface-muted block text-11">{anime.year}</small>
+            </span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</section>

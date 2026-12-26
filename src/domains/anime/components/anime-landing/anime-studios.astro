@@ -1,0 +1,41 @@
+---
+/**
+ * AnimeStudios — well-known studios by their logo.
+ *
+ * @module domains/anime/components/anime-landing/anime-studios
+ */
+import { Icon } from '@components/icon'
+import Picture from '@components/picture/picture.astro'
+import { IconBuilding } from '@components/icon/icons'
+import { SectionHeading } from '@components/section-heading'
+import { SectionViewAll } from '@components/section-view-all'
+import { buildNamedEntityHref } from '@utils/entity-route'
+import type { AnimeStudiosProps as Props } from './types'
+
+const { studios, allHref } = Astro.props as Props
+---
+
+{
+  studios.length > 0 && (
+    <section aria-labelledby="anime-studios" class="flex min-w-0 flex-col gap-4">
+      <SectionHeading headingId="anime-studios" title="Studios" kanji="制作" viewAllHref={allHref} viewAllLabel="All studios" />
+      <ul class="grid grid-cols-5 gap-x-2 gap-y-4 lg:grid-cols-10">
+        {studios.map((studio) => (
+          <li class="min-w-0">
+            <a href={buildNamedEntityHref('studio', studio.malId, studio.name)} class="hover:text-focus flex flex-col items-center gap-1.5 text-center">
+              <span class="border-border bg-surface-raised rounded-editorial grid aspect-square w-full max-w-20 place-items-center overflow-hidden border p-1.5">
+                {studio.logoUrl ? (
+                  <Picture imageUrl={studio.logoUrl} smallImageUrl={studio.logoUrl} alt="" imageStyles="size-full" fit="object-contain" width={80} height={80} />
+                ) : (
+                  <Icon icon={IconBuilding} aria-hidden="true" class="text-on-surface-subtle size-7" />
+                )}
+              </span>
+              <small class="max-w-full text-10 wrap-anywhere">{studio.name}</small>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <SectionViewAll title="Studios" href={allHref} label="All studios" placement="below" />
+    </section>
+  )
+}

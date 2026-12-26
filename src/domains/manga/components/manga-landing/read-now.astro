@@ -1,0 +1,53 @@
+---
+/**
+ * ReadNow — works with chapters the site opens, with their languages.
+ *
+ * @module domains/manga/components/manga-landing/read-now
+ */
+import Picture from '@components/picture/picture.astro'
+import { PixelScene } from '@components/pixel-scene'
+import { SectionHeading } from '@components/section-heading'
+import { SectionViewAll } from '@components/section-view-all'
+import { buildCatalogHref } from '@utils/entity-route'
+import { toLqipUrl } from '@utils/media-variant'
+import { LANGUAGE_CHIPS } from './constants'
+import type { ReadNowProps as Props } from './types'
+
+const { items, allHref } = Astro.props as Props
+const chip = 'font-label text-on-surface-muted border-border-strong rounded-editorial border px-1.5 py-1 text-10 leading-none font-bold tracking-[0.1em] uppercase'
+---
+
+{
+  items.length > 0 && (
+    <section aria-labelledby="manga-read-now" class="flex min-w-0 flex-col gap-4">
+      <SectionHeading headingId="manga-read-now" title="Read it now" kanji="読む" viewAllHref={allHref} viewAllLabel="All readable" />
+      <p class="plate-label">Chapters you can open here, in your language</p>
+      <div class="grid items-center gap-4 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-10">
+        <ul class="grid content-start gap-x-10 md:grid-cols-2">
+          {items.map((work) => (
+            <li class="border-border border-b">
+              <a href={`${buildCatalogHref('manga', work.malId, work.title)}/chapters`} class="hover:text-focus flex items-center gap-3 py-2.5">
+                <span class="bg-surface-raised h-17 w-12 shrink-0 overflow-hidden">
+                  <Picture imageUrl={work.imageUrl} smallImageUrl={toLqipUrl(work.imageUrl)} alt="" imageStyles="size-full object-cover" width={48} height={68} />
+                </span>
+                <span class="flex min-w-0 flex-1 flex-col gap-1.5">
+                  <b class="font-heading text-sm leading-snug">{work.title}</b>
+                  <span class="flex flex-wrap gap-1">
+                    {work.languages.slice(0, LANGUAGE_CHIPS).map((language) => <i class:list={[chip, 'not-italic']}>{language}</i>)}
+                    {work.languages.length > LANGUAGE_CHIPS && <i class:list={[chip, 'not-italic']}>+{work.languages.length - LANGUAGE_CHIPS}</i>}
+                  </span>
+                </span>
+                <span class="flex shrink-0 flex-col items-end">
+                  <b class="font-heading text-brand-300 text-2xl leading-none">{work.chapters.toLocaleString('en-US')}</b>
+                  <small class="font-label text-on-surface-muted text-10 tracking-[0.14em] uppercase">chapters</small>
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+        <PixelScene name="manga-landing" class="w-62 justify-self-center sm:w-93" />
+      </div>
+      <SectionViewAll title="Readable manga" href={allHref} label="All readable" placement="below" />
+    </section>
+  )
+}

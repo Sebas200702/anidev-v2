@@ -8,6 +8,7 @@ import {
   HTML_CACHE_TAG,
   applyHtmlCache,
   isCacheableHtmlRequest,
+  resolveHtmlCacheProfile,
 } from '@middleware/html-cache'
 
 const html = (status = 200, headers: HeadersInit = {}) =>
@@ -216,7 +217,7 @@ describe('applyHtmlCache', () => {
     expect(cacheControl(res)).toBeNull()
   })
 
-  it.each(['/manga', '/manga/abc', '/partials/x', '/showcase', '/api/anime'])(
+  it.each(['/manga/abc', '/partials/x', '/showcase', '/api/anime'])(
     'leaves %s untouched',
     (pathname) => {
       expect(cacheControl(applyHtmlCache(html(), anon(pathname)))).toBeNull()
@@ -265,6 +266,22 @@ describe('applyHtmlCache', () => {
 
   it('passes non-Response values through', () => {
     expect(applyHtmlCache('x', anon('/'))).toBe('x')
+  })
+})
+
+describe('landing cache profiles', () => {
+  it('keeps the anime landing short lived: it lists today', () => {
+    expect(resolveHtmlCacheProfile('/anime')).toEqual({
+      browser: 60,
+      edge: 3600,
+      swr: 300,
+    })
+  })
+
+  it('caches the manga and music landings as catalog pages', () => {
+    for (const path of ['/manga', '/music', '/anime/1/cowboy-bebop']) {
+      expect(resolveHtmlCacheProfile(path)?.swr).toBe(86400)
+    }
   })
 })
 

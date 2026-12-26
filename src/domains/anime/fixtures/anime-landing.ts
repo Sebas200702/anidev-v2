@@ -1,0 +1,23 @@
+/**
+ * Sample payload of the anime landing.
+ *
+ * @module domains/anime/fixtures/anime-landing
+ */
+import type { AnimeLanding } from '@anime/types'
+
+export const animeLandingFixture: AnimeLanding = {
+  airing: [
+    {
+      malId: 1,
+      title: 'Cowboy Bebop',
+      type: 'TV',
+      score: 8.75,
+      day: 5,
+      time: '23:00',
+      imageUrl: '/media/anime/1/poster/small?source=myanimelist',
+    },
+  ],
+  genres: [{ name: 'Action', count: 5104, artUrl: '/media/anime/1/banner' }],
+  formats: [{ name: 'TV', count: 8923 }],
+  studios: [{ malId: 14, name: 'Sunrise', logoUrl: '/media/studio/14/logo' }],
+}
