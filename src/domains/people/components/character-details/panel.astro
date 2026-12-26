@@ -16,7 +16,7 @@ import { getWorkHref, getWorkMeta, WorkCard } from '@people/components/work-card
 import { ENTITY_CARD_GRID, ENTITY_ROW_LIST, EntitySection } from '@components/entity-page'
 import { MediaRow } from '@components/media-row'
 import { QueueAddButton } from '@components/queue-add-button'
-import { PEOPLE_OVERVIEW_LIMITS, PEOPLE_PAGE_SIZE } from '@people/constants'
+import { PEOPLE_OVERVIEW_LIMITS, PEOPLE_PAGE_SIZE, PHONE_PREVIEW_CLASS } from '@people/constants'
 import { buildCharacterHref } from '@people/utils/people-href'
 import type { ResolvedLinks } from '@utils/rich-text'
 import type { CharacterPageTab } from './types'
@@ -39,7 +39,7 @@ const appearancesPath = buildCharacterHref(profile, 'appearances')
 
 {
   isOverview && prose !== '' && (
-    <EntitySection id="profile" title="Profile" kanji="プロフィール">
+    <EntitySection id="profile" title="Profile" kanji="プロフィール" emblem="star">
       <AboutText id="about" text={prose} links={links} />
     </EntitySection>
   )
@@ -57,7 +57,7 @@ const appearancesPath = buildCharacterHref(profile, 'appearances')
     >
       {!isOverview && <p slot="meta" class="plate-label">{total} works</p>}
       <div class="@container flex flex-col gap-8">
-        <ul data-view="grid" class={ENTITY_CARD_GRID}>
+        <ul data-view="grid" class:list={[ENTITY_CARD_GRID, isOverview && total > PEOPLE_OVERVIEW_LIMITS.appearances && PHONE_PREVIEW_CLASS]}>
           {appearances.map((work) => <WorkCard work={work} />)}
         </ul>
         {!isOverview && (

@@ -21,6 +21,7 @@ import { ENTITY_CARD_GRID, ENTITY_ROW_LIST, EntitySection } from '@components/en
 import { MediaRow } from '@components/media-row'
 import { PortraitCard } from '@components/portrait-card'
 import type { CharacterProfile } from '@people/types'
+import { PHONE_PREVIEW_CLASS } from '@people/constants'
 import { buildPersonHref } from '@people/utils/people-href'
 import { formatPersonName } from '@utils/person-name'
 import { getVoiceLanguages, listVoiceActors } from './helpers'
@@ -76,7 +77,7 @@ const choices = [{ id: 'all', label: 'All', count: total }, ...languages]
             ))}
           </div>
         )}
-        <ul data-view="grid" class={ENTITY_CARD_GRID}>
+        <ul data-view="grid" class:list={[ENTITY_CARD_GRID, hasMore && PHONE_PREVIEW_CLASS]}>
           {actors.map(({ name, href, imageUrl, language, languageId }) => (
             <li data-cast-voice={languageId} class="flex min-w-0 flex-col">
               <PortraitCard name={name} href={href} imageUrl={imageUrl} badge={language} placeholder="staff-photo" />
