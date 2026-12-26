@@ -5,6 +5,8 @@
  */
 import ShelfRailDemo from '@components/shelf-rail/showcase-demo.astro'
 import { SHELF_RAIL_COLUMNS } from '@components/shelf-rail/constants'
+import LinkMenu from '@components/link-menu/link-menu.astro'
+import OrderPath from '@components/order-path/order-path.astro'
 import type { ShowcaseEntry } from './types'
 
 /** The titled horizontal rail of cards behind every home shelf. */
@@ -54,5 +56,56 @@ export const shelfShowcaseEntries: readonly ShowcaseEntry[] = [
       { label: 'short rail', values: { count: '3' } },
     ],
     stageClass: 'w-full',
+  },
+  {
+    slug: 'order-path',
+    title: 'OrderPath',
+    owner: 'shared',
+    summary:
+      'Numbered poster path of a franchise; the current title is tagged and ' +
+      'brought into view.',
+    component: OrderPath,
+    fixture: {
+      headingId: 'showcase-order-heading',
+      title: 'Reading order',
+      kanji: '読む順',
+      orderName: 'publication order',
+      nowLabel: 'Now viewing',
+      entries: ['Phantom Blood', 'Battle Tendency', 'Stardust Crusaders'].map(
+        (title, index) => ({
+          position: index + 1,
+          href: '#',
+          title,
+          imageUrl: '/placeholder.webp',
+          meta: 'Manga · 1987',
+          isCurrent: index === 1,
+        })
+      ),
+    },
+    controls: [
+      { name: 'title', label: 'Title', kind: 'text' },
+      { name: 'nowLabel', label: 'Current tag', kind: 'text' },
+      { name: 'orderName', label: 'Order name', kind: 'text' },
+      { name: 'entries', label: 'Entries (JSON)', kind: 'json' },
+    ],
+  },
+  {
+    slug: 'link-menu',
+    title: 'LinkMenu',
+    owner: 'shared',
+    summary: 'Dropdown of real links, one current: sort orders, languages.',
+    component: LinkMenu,
+    fixture: {
+      label: 'Sort',
+      items: [
+        { label: 'Newest first', href: '?', isCurrent: true },
+        { label: 'Oldest first', href: '?order=oldest', isCurrent: false },
+      ],
+    },
+    controls: [
+      { name: 'label', label: 'Label', kind: 'text' },
+      { name: 'items', label: 'Items (JSON)', kind: 'json' },
+    ],
+    stageClass: 'max-w-md min-h-40',
   },
 ]

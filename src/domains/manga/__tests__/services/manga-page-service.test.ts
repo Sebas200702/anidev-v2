@@ -19,8 +19,16 @@ const m = vi.hoisted(() => ({
   getVolumeCovers: vi.fn(),
   getPublication: vi.fn(),
   getMedia: vi.fn(),
+  getChain: vi.fn(),
+  readingOrder: vi.fn(),
 }))
 
+vi.mock('@manga/repositories/manga-chain', () => ({
+  mangaChainRepository: { getChain: m.getChain },
+}))
+vi.mock('@manga/mappers/reading-order', () => ({
+  mapReadingOrder: m.readingOrder,
+}))
 vi.mock('@manga/repositories/manga-catalog', () => ({
   mangaCatalogRepository: {
     getVolumeCovers: m.getVolumeCovers,
@@ -101,6 +109,8 @@ describe('mangaPageService.getMangaPage', () => {
       })
     )
     m.getRelationRows.mockResolvedValue(['row'])
+    m.getChain.mockResolvedValue({ nodes: ['node'], links: ['link'] })
+    m.readingOrder.mockReturnValue(['step'])
     m.classify.mockReturnValue({ animeIds: [1, 2], works: ['work'] })
     m.getRelatedCards.mockResolvedValue([{ malId: 1 }, { malId: 2 }])
 
@@ -110,6 +120,8 @@ describe('mangaPageService.getMangaPage', () => {
     expect(m.classify).toHaveBeenCalledWith(['Berserk', 'Berserk JP'], ['row'])
     expect(m.getRelatedCards).toHaveBeenCalledWith([1, 2])
     expect(value.relatedWorks).toEqual(['work'])
+    expect(m.readingOrder).toHaveBeenCalledWith(9, ['node'], ['link'])
+    expect(value.readingOrder).toEqual(['step'])
     expect(value.relatedAnime).toEqual([{ malId: 1 }, { malId: 2 }])
   })
 

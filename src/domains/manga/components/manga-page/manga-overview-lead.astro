@@ -1,0 +1,37 @@
+---
+/**
+ * MangaOverviewLead — the sections that open the manga Overview: synopsis,
+ * anime adaptation and reading order. Each renders only with data.
+ *
+ * @module domains/manga/components/manga-page/manga-overview-lead
+ */
+import { AnimeSynopsis } from '@anime/components/anime-synopsis'
+import { OrderPath } from '@components/order-path'
+import { MangaAdaptation } from '@manga/components/manga-adaptation'
+import { MANGA_NO_SYNOPSIS } from '@manga/constants'
+import { mapMangaAdaptation } from '@manga/mappers/manga-adaptation'
+import type { MangaPage } from '@manga/services/manga-page'
+
+interface Props {
+  synopsis: string
+  publication?: MangaPage['publication']
+  readingOrder: MangaPage['readingOrder']
+}
+
+const { synopsis, publication, readingOrder } = Astro.props as Props
+const hasSynopsis = synopsis.trim() !== '' && synopsis !== MANGA_NO_SYNOPSIS
+const adaptation = mapMangaAdaptation(
+  publication?.animeStart,
+  publication?.animeEnd
+)
+---
+
+{hasSynopsis && <AnimeSynopsis synopsis={synopsis} />}
+{adaptation && <MangaAdaptation view={adaptation} />}
+<OrderPath
+  headingId="reading-order-heading"
+  title="Reading order"
+  kanji="読む順"
+  orderName="publication order"
+  entries={readingOrder}
+/>

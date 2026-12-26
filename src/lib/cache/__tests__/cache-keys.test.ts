@@ -85,7 +85,7 @@ describe('versioned cache keys are byte-identical to the legacy literals', () =>
   it('manga and producer payload keys', () => {
     expect(mangaDetailCache.key(1)).toBe('manga:detail:v2:1')
     expect(mangaFullCache.key(1)).toBe('manga:full:v2:1')
-    expect(mangaRelatedCache.key(1)).toBe('manga:related:v3:1')
+    expect(mangaRelatedCache.key(1)).toBe('manga:related:v4:1')
     expect(mangaListCache.key({ page: 1 } as never)).toMatch(
       /^manga:list:v5:\{/
     )

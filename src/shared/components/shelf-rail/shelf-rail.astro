@@ -55,11 +55,5 @@ const control = 'button-secondary button-icon button-icon-sm'
 </section>
 
 <script>
-  import { initShelfRails } from './script'
-
-  let dispose = initShelfRails()
-  document.addEventListener('astro:page-load', () => {
-    dispose()
-    dispose = initShelfRails()
-  })
+  import './client'
 </script>

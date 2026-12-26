@@ -165,7 +165,7 @@ const ROWS: Row[] = (
       'mangaRelatedCache',
       '@manga/cache/manga-detail/cache',
       [5],
-      'manga:related:v3:5',
+      'manga:related:v4:5',
       3600,
     ],
     [

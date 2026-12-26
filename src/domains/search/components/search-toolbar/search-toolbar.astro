@@ -10,9 +10,8 @@
  * The switch is local to the page and never reaches the URL.
  */
 import type { SearchUrlState } from '@search/utils/search-url'
-import { IconChevronDown } from '@components/icon/icons'
 import { buildToolbarView } from './view'
-import { Icon } from '@components/icon'
+import { LinkMenu } from '@components/link-menu'
 import { ViewSwitch } from '@components/view-switch'
 
 interface Props {
@@ -24,7 +23,7 @@ interface Props {
 }
 
 const { state, total, pageSize, canToggleView = false } = Astro.props as Props
-const { range, current, sorts } = buildToolbarView(state, total, pageSize)
+const { range, sorts } = buildToolbarView(state, total, pageSize)
 ---
 
 <div
@@ -36,32 +35,15 @@ const { range, current, sorts } = buildToolbarView(state, total, pageSize)
     {total.toLocaleString('en-US')} results
     <span class="text-on-surface-subtle">· {range}</span>
   </p>
-  <details class="group/sort relative">
-    <summary class="border-border-strong hover:border-focus focus-visible:outline-focus rounded-editorial font-heading flex cursor-pointer list-none items-center gap-2 border px-3 py-2 text-xs focus-visible:outline-2 [&::-webkit-details-marker]:hidden">
-      <span class="font-label text-on-surface-subtle text-10 tracking-[0.14em] uppercase">Sort</span>
-      <span class="text-on-surface font-semibold">{current}</span>
-      <Icon icon={IconChevronDown} aria-hidden="true" class="size-4 transition-transform group-open/sort:rotate-180 motion-reduce:transition-none" />
-    </summary>
-    <ul class="border-border-strong bg-surface rounded-editorial shadow-hard absolute right-0 z-30 mt-1.5 flex min-w-48 flex-col border py-1">
-      {
-        sorts.map((sort) => (
-          <li>
-            <a
-              href={sort.href}
-              data-sort-key={sort.key}
-              aria-current={sort.isCurrent ? 'true' : undefined}
-              class:list={[
-                'hover:bg-surface-raised focus-visible:outline-focus block px-3 py-2 text-sm focus-visible:outline-2 focus-visible:-outline-offset-2',
-                sort.isCurrent ? 'text-editorial-ink font-semibold' : 'text-on-surface-muted',
-              ]}
-            >
-              {sort.label}
-            </a>
-          </li>
-        ))
-      }
-    </ul>
-  </details>
+  <LinkMenu
+    label="Sort"
+    items={sorts.map((sort) => ({
+      label: sort.label,
+      href: sort.href,
+      isCurrent: sort.isCurrent,
+      data: { 'data-sort-key': sort.key },
+    }))}
+  />
   {canToggleView && <ViewSwitch name="search-view" class="max-md:hidden" />}
 </div>
 

@@ -31,7 +31,7 @@ export const CACHE_VERSIONS = {
   musicArtistSearch: 3,
   mangaDetail: 2,
   mangaFull: 2,
-  mangaRelated: 3,
+  mangaRelated: 4,
   mangaList: 5,
   mangaPageList: 1,
   producerStudioPage: 3,

@@ -27,7 +27,7 @@ owner decision is written in the PR and skipped.
 - [x] T4 (S5) new song row in every view
 - [x] T5 (S6) home
 - [x] T6 (S7) anime detail and tabs, watch order, Grid/List
-- [ ] T7 (S7) manga detail, volumes, adaptation, reading order
+- [x] T7 (S7) manga detail, volumes, adaptation, reading order
 - [ ] T8 (S7) "Continue" in the hero button
 - [ ] T9 (S8) queue, "This…", "From the…", song page
 - [ ] T10 (S9) search and its landing
@@ -83,3 +83,11 @@ owner decision is written in the PR and skipped.
   complete tabs open on the layout the boards check (episodes, characters and
   related on grid; staff and music on list). The default layout comes first in
   the DOM. "Watch order" in the player is left to T9.
+- L10, T7: chapters page by whole volumes (about 100 a page); pages are
+  numbered from the newest volume in both orders, so oldest-first opens on the
+  last page, as `Manga-chapters-oldest` draws. The adaptation draws ranges only
+  for two or more cleanly paired lines, else the published text. Reading order
+  drops a `manga_relation` row whose target id is also an anime unless the
+  manga shares a title word. The resume card left with the chapter list; the
+  hero button already says "Continue ch. N". The hydrating list now swaps in
+  the server's own HTML instead of a client copy of the rows.

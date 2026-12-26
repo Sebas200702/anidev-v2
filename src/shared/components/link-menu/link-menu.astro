@@ -1,0 +1,55 @@
+---
+/**
+ * LinkMenu — a `<details>` dropdown of real links, one of them current.
+ *
+ * @module shared/components/link-menu
+ * @remarks
+ * No script: every option is its own URL (sort order, chapter language).
+ * Used by the search toolbar and the manga chapter list.
+ *
+ * @example
+ * ```astro
+ * <LinkMenu label="Sort" items={[{ label: 'Newest first', href: '?', isCurrent: true }]} />
+ * ```
+ */
+import { Icon } from '@components/icon'
+import { IconChevronDown } from '@components/icon/icons'
+import type { LinkMenuItem } from './types'
+
+interface Props {
+  label: string
+  items: LinkMenuItem[]
+  class?: string
+}
+
+const { label, items, class: className } = Astro.props as Props
+const selected = items.find(({ isCurrent }) => isCurrent)
+const current = selected?.summary ?? selected?.label
+---
+
+<details class:list={['group/menu relative', className]}>
+  <summary class="border-border-strong hover:border-focus focus-visible:outline-focus rounded-editorial font-heading flex cursor-pointer list-none items-center gap-2 border px-3 py-2 text-xs whitespace-nowrap focus-visible:outline-2 max-md:min-h-11 max-md:justify-center max-md:gap-1.5 max-md:px-2 [&::-webkit-details-marker]:hidden">
+    <span class="font-label text-on-surface-subtle text-10 tracking-[0.14em] uppercase">{label}</span>
+    <span class="text-on-surface min-w-0 truncate font-semibold">{current}</span>
+    <Icon icon={IconChevronDown} aria-hidden="true" class="size-4 shrink-0 transition-transform group-open/menu:rotate-180 motion-reduce:transition-none" />
+  </summary>
+  <ul class="border-border-strong bg-surface rounded-editorial shadow-hard absolute right-0 z-30 mt-1.5 flex max-h-80 min-w-48 flex-col overflow-y-auto border py-1">
+    {
+      items.map((item) => (
+        <li>
+          <a
+            href={item.href}
+            {...item.data}
+            aria-current={item.isCurrent ? 'true' : undefined}
+            class:list={[
+              'hover:bg-surface-raised focus-visible:outline-focus block px-3 py-2 text-sm focus-visible:outline-2 focus-visible:-outline-offset-2',
+              item.isCurrent ? 'text-editorial-ink font-semibold' : 'text-on-surface-muted',
+            ]}
+          >
+            {item.label}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</details>
