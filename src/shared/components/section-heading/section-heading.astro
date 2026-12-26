@@ -5,62 +5,61 @@
  *
  * @module shared/components/section-heading
  * @remarks
- * Uppercase mono title after an accent bar, with an optional Japanese name
- * drawn faint behind it (no icon). The right side holds the optional `meta`
- * slot (counts, filters, rail controls) and the "View all" link.
+ * A pixel emblem, the mono title and the section's Japanese word, over one
+ * title line that starts as a stepped accent block. From 1100px the emblem
+ * and the word (vertical) move to the left margin, with a hairline down to
+ * the end of the section; inside an `aside` everything stays on the row. The
+ * line also shows a slider's progress through `--p` (0 to 1) on the section.
+ * The `meta` slot holds counts and filters (under the title on phones), the
+ * `controls` slot desktop-only slider arrows.
  *
+ * @see {@link module:shared/components/section-view-all} for the phone link
  * @example
  * ```astro
  * <SectionHeading headingId="shelf-1-heading" title="Popular Romance"
  *   kanji="恋愛" viewAllHref="/search?type=anime&genre=Romance" />
  * ```
  */
-import { IconArrowRight } from '@components/icon/icons'
-import type { SectionHeadingProps as Props } from './types'
 import { Icon } from '@components/icon'
+import { IconCalendar } from '@components/icon/icons'
+import { PixelEmblem } from '@components/pixel-emblem'
+import { SectionViewAll } from '@components/section-view-all'
+import type { SectionHeadingProps as Props } from './types'
+import { getSectionEmblem } from './util'
 
-const { headingId, title, kanji, viewAllHref, viewAllLabel = 'View all' } =
+const { headingId, title, kanji, emblem, note, size = 'md', viewAllHref, viewAllLabel } =
   Astro.props as Props
+const hasMeta = Astro.slots.has('meta')
 ---
 
-<div
-  class="border-border flex flex-wrap items-end justify-between gap-3 border-b pt-4 pb-3"
->
-  <h2
-    id={headingId}
-    class="font-heading text-on-surface relative isolate flex items-center gap-3 text-lg font-bold tracking-[0.12em] uppercase md:text-xl"
-  >
+<div class="section-heading flex flex-wrap items-end justify-between gap-x-3 gap-y-1 pt-4 pb-3">
+  <div class="section-lead flex min-w-0 items-center gap-4" style={`--n:${kanji?.length ?? 0}`}>
+    <h2
+      id={headingId}
+      class:list={[
+        'section-title font-heading text-on-surface text-lg font-bold tracking-[0.12em] uppercase md:text-xl',
+        size === 'lg' && 'min-[1100px]:text-26',
+      ]}
+    >
+      <PixelEmblem name={emblem ?? getSectionEmblem(kanji)} class="section-emblem size-4" />
+      <span class="section-text min-w-0">{title}</span>
+      {kanji && <span lang="ja" aria-hidden="true" class="section-ja">{kanji}</span>}
+    </h2>
     {
-      kanji && (
-        <span
-          aria-hidden="true"
-          lang="ja"
-          class="text-editorial-accent pointer-events-none absolute top-1/2 -left-1 -z-10 -translate-y-[55%] text-4xl font-black tracking-normal whitespace-nowrap opacity-[0.14] select-none md:text-5xl"
-        >
-          {kanji}
-        </span>
-      )
-    }
-    <span aria-hidden="true" class="bg-editorial-accent block h-4 w-1" />
-    {title}
-  </h2>
-  <div class="flex flex-wrap items-center gap-3">
-    <slot name="meta" />
-    {
-      viewAllHref && (
-        <a
-          href={viewAllHref}
-          aria-label={`${viewAllLabel}: ${title}`}
-          class="group/view-all font-label text-editorial-ink hover:text-on-surface focus-visible:outline-focus inline-flex min-h-11 items-center gap-2 text-xs font-bold tracking-[0.18em] uppercase transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2"
-        >
-          {viewAllLabel}
-          <Icon icon={IconArrowRight}
-            aria-hidden="true"
-            class="size-4 transition-transform duration-200 group-hover/view-all:translate-x-0.5 motion-reduce:transition-none"
-            strokeWidth={2}
-          />
-        </a>
+      note && (
+        <p class="section-note font-label text-on-surface-muted text-11 inline-flex items-center gap-1.5 tracking-[0.12em] uppercase">
+          <Icon icon={IconCalendar} aria-hidden="true" class="size-3.5" />
+          {note}
+        </p>
       )
     }
   </div>
+  <div class:list={['flex flex-wrap items-center gap-3', hasMeta ? 'max-md:w-full max-md:pl-6' : 'max-md:hidden']}>
+    <slot name="meta" />
+    <span class="flex gap-2 max-md:hidden">
+      <slot name="controls" />
+    </span>
+    {viewAllHref && <SectionViewAll title={title} href={viewAllHref} label={viewAllLabel} placement="header" />}
+  </div>
 </div>
+{kanji && <i aria-hidden="true" class="section-spine" style={`--n:${kanji.length}`} />}

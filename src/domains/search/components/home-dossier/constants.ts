@@ -36,7 +36,7 @@ import {
 } from '@tabler/icons-react'
 
 /** Heading copy of the block. */
-export const DOSSIER_HEADING = { title: 'Trending now', kanji: '人気' } as const
+export const DOSSIER_HEADING = { title: 'Trending now', kanji: '話題' } as const
 
 /** Label and glyph of each catalog. */
 export const DOSSIER_KINDS: Readonly<

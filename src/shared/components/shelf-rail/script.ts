@@ -13,6 +13,20 @@ import {
   SHELF_RAIL_SELECTOR,
   SHELF_RAIL_TRACK_SELECTOR,
 } from './constants'
+import { getRailState } from './util'
+
+/** Writes a rail's progress (`--p`) and dims the arrow of a reached end. */
+export const syncShelfRail = (rail: HTMLElement): void => {
+  const track = rail.querySelector<HTMLElement>(SHELF_RAIL_TRACK_SELECTOR)
+  if (!track) return
+  const { progress, atStart, atEnd } = getRailState(track)
+  rail.style.setProperty('--p', progress.toFixed(3))
+  for (const button of rail.querySelectorAll<HTMLButtonElement>(
+    SHELF_RAIL_BUTTON_SELECTOR
+  )) {
+    button.disabled = button.dataset.railScroll === 'prev' ? atStart : atEnd
+  }
+}
 
 /**
  * Listens for prev/next clicks under `root`.
@@ -21,7 +35,8 @@ import {
  * @returns Disposer that removes the listener
  */
 export const initShelfRails = (
-  root: Pick<Document, 'addEventListener' | 'removeEventListener'> = document
+  root: Pick<Document, 'addEventListener' | 'removeEventListener'> &
+    Partial<Pick<Document, 'querySelectorAll'>> = document
 ): (() => void) => {
   const onClick = (event: Event) => {
     const button = (event.target as Element | null)?.closest?.(
@@ -39,6 +54,24 @@ export const initShelfRails = (
     })
   }
 
+  const syncAll = () =>
+    root
+      .querySelectorAll?.<HTMLElement>(SHELF_RAIL_SELECTOR)
+      .forEach(syncShelfRail)
+  // `scroll` does not bubble: capture it for every track from the root.
+  const onScroll = (event: Event) => {
+    const track = event.target as Element | null
+    const rail = track?.closest?.(SHELF_RAIL_SELECTOR)
+    if (rail) syncShelfRail(rail as HTMLElement)
+  }
+
+  syncAll()
   root.addEventListener('click', onClick)
-  return () => root.removeEventListener('click', onClick)
+  root.addEventListener('scroll', onScroll, { capture: true, passive: true })
+  globalThis.addEventListener?.('resize', syncAll)
+  return () => {
+    root.removeEventListener('click', onClick)
+    root.removeEventListener('scroll', onScroll, { capture: true })
+    globalThis.removeEventListener?.('resize', syncAll)
+  }
 }

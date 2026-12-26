@@ -1,0 +1,154 @@
+/* Section header: emblem, title, Japanese word, and one title line that
+   starts as a stepped accent block. `--p` (0 to 1) on the section grows the
+   2px accent along the line with a slider's scroll. */
+.section-heading {
+  position: relative;
+  border-bottom: 1px solid var(--color-border-strong);
+}
+
+.section-heading::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: -1px;
+  left: 0;
+  height: 6px;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, var(--color-brand-600) 44px, transparent 0) 0 100% /
+    100% 6px no-repeat,
+    linear-gradient(90deg, var(--color-brand-600) 50px, transparent 0) 0 100% /
+    100% 4px no-repeat,
+    linear-gradient(
+      90deg,
+      var(--color-brand-600) calc(56px + var(--p, 0) * (100% - 56px)),
+      transparent 0
+    )
+    0 100% / 100% 2px no-repeat;
+}
+
+/* The spine is positioned against its section. */
+@layer base {
+  :where(:has(> .section-heading)) {
+    position: relative;
+  }
+}
+
+.section-title {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 8px;
+  align-items: center;
+}
+
+.section-emblem {
+  grid-area: 1 / 1;
+}
+
+.section-text {
+  grid-area: 1 / 2;
+}
+
+.section-ja {
+  grid-area: 2 / 2;
+  font: 700 12px / 16px var(--font-label);
+  letter-spacing: 0.16em;
+  color: var(--color-brand-300);
+  text-transform: none;
+}
+
+.section-spine {
+  display: none;
+}
+
+/* Phones and tablets: the note shares the Japanese word's row. */
+@media (max-width: 1099.98px) {
+  .section-lead {
+    position: relative;
+  }
+
+  .section-note {
+    position: absolute;
+    bottom: 0;
+    left: calc(24px + var(--n) * 14px + 14px);
+    line-height: 16px;
+    white-space: nowrap;
+  }
+}
+
+@media (min-width: 1100px) {
+  .section-title {
+    display: flex;
+    position: relative;
+  }
+
+  .section-emblem {
+    position: absolute;
+    top: calc(50% - 12px);
+    left: -44px;
+    width: 24px;
+    height: 24px;
+  }
+
+  .section-ja {
+    position: absolute;
+    top: calc(50% + 20px);
+    left: -41px;
+    width: 18px;
+    height: max-content;
+    font-size: 18px;
+    line-height: 18px;
+    letter-spacing: 0.14em;
+    white-space: nowrap;
+    writing-mode: vertical-rl;
+
+    &::after {
+      content: "";
+      display: inline-block;
+      width: 5px;
+      height: 5px;
+      margin-top: 10px;
+      border: 1px solid var(--color-brand-200);
+      transform: rotate(45deg);
+    }
+  }
+
+  .section-spine {
+    display: block;
+    position: absolute;
+    top: calc(76px + var(--n) * 20.5px);
+    bottom: 0;
+    left: -32px;
+    width: 1px;
+    background: var(--color-neutral-600);
+    pointer-events: none;
+  }
+
+  /* Narrow side column: all on one row, nothing in the margin. */
+  aside .section-title {
+    flex-wrap: wrap;
+    gap: 8px;
+
+    .section-emblem {
+      position: static;
+      width: 16px;
+      height: 16px;
+    }
+
+    .section-ja {
+      position: static;
+      width: auto;
+      font-size: 12px;
+      line-height: 16px;
+      writing-mode: horizontal-tb;
+
+      &::after {
+        content: none;
+      }
+    }
+  }
+
+  aside .section-spine {
+    display: none;
+  }
+}
