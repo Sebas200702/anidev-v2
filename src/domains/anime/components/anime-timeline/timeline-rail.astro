@@ -1,0 +1,28 @@
+---
+/**
+ * TimelineRail — the numbered square of a main title and the line below it.
+ *
+ * @module domains/anime/components/anime-timeline/timeline-rail
+ */
+import { formatWatchOrderPosition } from '@anime/components/anime-watch-order/helpers'
+import type { AnimeWatchOrderEntry } from '@anime/types'
+
+interface Props {
+  entry: AnimeWatchOrderEntry
+  total: number
+}
+
+const { entry, total } = Astro.props as Props
+---
+
+<div aria-hidden="true" class="flex flex-col items-center">
+  <span
+    class:list={[
+      'font-heading rounded-editorial mt-2 grid size-10 shrink-0 place-items-center border-2 text-sm font-bold md:size-12 md:text-base',
+      entry.isCurrent ? 'border-brand-700 bg-brand-700 text-on-brand' : 'border-border-strong text-on-surface',
+    ]}
+  >
+    {formatWatchOrderPosition(entry.position, total)}
+  </span>
+  <span class="bg-border-strong w-0.5 flex-1" />
+</div>

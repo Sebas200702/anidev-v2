@@ -1,0 +1,10 @@
+/* Grid/List switch: a `data-view-root` shows the layout its radio names. */
+[data-view-root]:has(input[value="grid"]:checked) [data-view="list"],
+[data-view-root]:has(input[value="list"]:checked) [data-view="grid"] {
+  display: none;
+}
+
+/* Restyles a single layout while "List" is chosen. */
+@custom-variant list-view (
+  &:is(:where([data-view-root]:has(input[value="list"]:checked)) *)
+);

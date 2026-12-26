@@ -14,7 +14,6 @@ export { default as EntityInfo } from './entity-info.astro'
 export { default as EntityPage } from './entity-page.astro'
 export { default as EntitySection } from './entity-section.astro'
 export { default as EntityTabs } from './entity-tabs.astro'
-export { default as EntityTags } from './entity-tags.astro'
 export {
   getBarHeights,
   getBarWidths,

@@ -5,7 +5,8 @@
  * @module domains/anime/components/detail-section
  * @remarks
  * Gives every section the same heading rhythm. The header's right side holds
- * the optional `meta` slot (counts, filters) and, on Overview summaries, a
+ * the optional `meta` slot (filters), the Grid/List switch of a complete
+ * catalog (`view`) and, on Overview summaries, a
  * "View all" link to the section's tab (`viewAllHref`); the tab bar script
  * swaps that tab in without a page load. `scroll-mt-*` keeps the heading
  * clear of the sticky site header.
@@ -19,6 +20,7 @@
  * ```
  */
 import { SectionHeading } from '@components/section-heading'
+import { ViewSwitch, type CatalogView } from '@components/view-switch'
 import { getDetailSectionJapanese } from './helpers'
 
 import { SectionViewAll } from '@components/section-view-all'
@@ -31,15 +33,20 @@ interface Props {
   viewAllHref?: string
   /** Link text; defaults to `View all`. */
   viewAllLabel?: string
+  /** Tally beside the title (`64 episodes`). */
+  count?: string
+  /** Adds the Grid/List switch, opening on this layout. */
+  view?: CatalogView
 }
 
-const { id, title, viewAllHref, viewAllLabel } = Astro.props as Props
+const { id, title, viewAllHref, viewAllLabel, count, view } = Astro.props as Props
 const headingId = `${id}-heading`
 ---
 
 <section
   id={id}
   aria-labelledby={headingId}
+  data-view-root={view ? '' : undefined}
   class="flex scroll-mt-36 flex-col gap-5"
 >
   <SectionHeading
@@ -48,8 +55,10 @@ const headingId = `${id}-heading`
     kanji={getDetailSectionJapanese(id)}
     viewAllHref={viewAllHref}
     viewAllLabel={viewAllLabel}
+    count={count}
   >
     <slot name="meta" slot="meta" />
+    {view && <ViewSwitch slot="tools" name={`anime-${id}-view`} checked={view} />}
   </SectionHeading>
   <slot />
   {viewAllHref && <SectionViewAll title={title} href={viewAllHref} label={viewAllLabel} placement="below" />}

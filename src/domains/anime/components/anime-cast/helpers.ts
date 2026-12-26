@@ -3,6 +3,8 @@
  *
  * @module domains/anime/components/anime-cast/helpers
  */
+import { buildPersonHref } from '@people/utils/people-href'
+import { formatPersonName } from '@utils/person-name'
 import type { AnimeCharacter } from '@anime/types'
 import { JAPANESE_LANGUAGE_ID } from './constants'
 import type { CastLanguage } from './types'
@@ -93,3 +95,24 @@ export const buildCastLanguageCss = (
     )
   return selectors.length > 0 ? `${selectors.join(',\n')}{display:none}` : ''
 }
+
+/**
+ * One voice per dub language of a cast card or row.
+ *
+ * @param voiceActors - The character's dubs
+ * @param languages - Languages the section offers, in picker order
+ * @returns The actor of each language with their name and page, when known
+ */
+export const buildCastVoices = (
+  { voiceActors }: Pick<AnimeCharacter, 'voiceActors'>,
+  languages: ReadonlyArray<CastLanguage>
+) =>
+  languages.map((language) => {
+    const actor = pickVoiceActor(voiceActors, language.id)
+    return {
+      ...language,
+      actor,
+      actorName: actor && formatPersonName(actor.name),
+      actorHref: actor && buildPersonHref(actor),
+    }
+  })

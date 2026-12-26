@@ -127,5 +127,3 @@ export const buildInfoRows = (
   ]
   return rows.filter(({ value }) => isKnownValue(value))
 }
-
-export { getGenreIcon } from '@components/genre-tag/helpers'

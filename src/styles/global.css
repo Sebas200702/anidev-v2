@@ -13,6 +13,7 @@
    - pixel-art.css  the colour mapping of the pixel illustrations
    - cards.css      score corner, record arc, manga spines
    - band.css       dithered raised bands and the margin tone
+   - view-switch.css grid/list switching and the `list-view:` variant
    - hero-kicker.css the home hero kicker as a section header */
 @import "./tokens.css";
 @import "./type-scale.css";
@@ -23,6 +24,7 @@
 @import "./pixel-art.css";
 @import "./cards.css";
 @import "./band.css";
+@import "./view-switch.css";
 @import "./section-heading.css";
 @import "./hero-kicker.css";
 @import "./lyrics.css";

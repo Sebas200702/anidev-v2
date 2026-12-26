@@ -8,8 +8,8 @@
 import {
   EntityInfo,
   EntitySection,
-  EntityTags,
 } from '@components/entity-page'
+import { TagGroup } from '@components/tag-group'
 import { buildPublicationRows } from '@manga/utils/manga-detail-view'
 import { buildMangaInfoRows, buildMangaTags } from '@manga/utils/manga-page'
 import type { MangaPageProps } from './types'
@@ -39,11 +39,4 @@ const taxonomy = [
     </EntitySection>
   )
 }
-{
-  taxonomy.map(({ id, title, kanji, tags }) => (
-    <EntitySection id={id} title={title} kanji={kanji}>
-      <p slot="meta" class="plate-label">{tags.length}</p>
-      <EntityTags tags={tags} />
-    </EntitySection>
-  ))
-}
+{taxonomy.map((group) => <TagGroup {...group} />)}

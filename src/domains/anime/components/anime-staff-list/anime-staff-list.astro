@@ -6,7 +6,8 @@
  * @remarks
  * Person rows (portrait, name, credited positions). Overview passes `limit`
  * + `viewAllHref` (summary linking to the Staff tab); the tab omits `limit`
- * and lists everyone, three columns from `xl`.
+ * and lists everyone, three columns from `xl`, with a Grid/List switch
+ * ({@link StaffGrid}) that opens on the list.
  *
  * @example
  * ```astro
@@ -19,6 +20,7 @@ import { formatPersonName } from '@utils/person-name'
 import { summarizeItems } from '@anime/utils/anime-detail-tab'
 import { DetailSection } from '@anime/components/detail-section'
 import { PersonAvatar } from '@anime/components/person-avatar'
+import StaffGrid from './staff-grid.astro'
 import type { AnimeStaff } from '@anime/types'
 
 interface Props {
@@ -39,9 +41,11 @@ const isFull = limit === undefined
   title="Staff"
   viewAllHref={hasMore ? viewAllHref : undefined}
   viewAllLabel={`View all ${total}`}
+  count={isFull ? `${total} people` : undefined}
+  view={isFull ? 'list' : undefined}
 >
-  {isFull && <p slot="meta" class="plate-label">{total} people</p>}
   <ul
+    data-view="list"
     class:list={[
       'grid grid-cols-[minmax(0,1fr)] gap-x-6 gap-y-5 md:grid-cols-2',
       isFull && 'xl:grid-cols-3',
@@ -66,4 +70,5 @@ const isFull = limit === undefined
       ))
     }
   </ul>
+  {isFull && <StaffGrid staff={shown} />}
 </DetailSection>
