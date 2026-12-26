@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { PIXEL_EMBLEMS } from '@components/pixel-emblem/constants'
+import { SCENE_FILES } from '@components/pixel-scene/scene-files'
 
 const root = 'src/shared/components'
 const sprite = readFileSync(`${root}/pixel-emblem/sprite.svg`, 'utf8')
@@ -26,6 +27,25 @@ describe('pixel art', () => {
     for (const svg of scenes) {
       expect(svg.startsWith('<svg')).toBe(true)
       expect(svg).toContain('aria-hidden="true"')
+    }
+  })
+
+  it('gives each external scene what `<use>` needs to draw it alone', () => {
+    const css = readFileSync('src/styles/pixel-art.css', 'utf8')
+
+    for (const name of Object.keys(SCENE_FILES)) {
+      const svg = readFileSync(`${art}/${name}.svg`, 'utf8')
+
+      expect(svg).toContain('xmlns="http://www.w3.org/2000/svg"')
+      expect(svg).toContain(`id="px-${name}"`)
+      // Firefox drops a `<style>` in a `<use>` tree: each path binds itself.
+      for (const [, tone, style] of svg.matchAll(
+        /class="c-(\w+)"( style="[^"]*")?/g
+      )) {
+        expect(style).toBe(` style="fill:var(--px-${tone})"`)
+        expect(css).toContain(`--px-${tone}:`)
+        expect(css).toContain(`fill: var(--px-${tone});`)
+      }
     }
   })
 })
