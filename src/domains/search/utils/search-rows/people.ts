@@ -96,7 +96,7 @@ export const toArtistRow = (raw: Raw): QuickSearchRow | null => {
 }
 
 /**
- * Staff row: kind tag, role or credit count, birthday and favorites.
+ * Staff row: kind tag, role or credit count and birthday.
  *
  * @returns `null` when the card has no name or MAL id
  */
@@ -114,10 +114,9 @@ export const toStaffRow = (raw: Raw): QuickSearchRow | null => {
     tag: getStaffTag(raw.kind, isVoiceActor),
     meta: joinMeta([
       isVoiceActor
-        ? count(raw.voiceRoles, 'ROLES')
-        : count(raw.credits, 'CREDITS'),
-      birthday && `B. ${birthday}`,
-      count(raw.favorites, 'FAVORITES'),
+        ? count(raw.voiceRoles, 'roles')
+        : count(raw.credits, 'credits'),
+      birthday && `b. ${birthday}`,
     ]),
     imageUrl: text(raw.imageUrl) || undefined,
     thumb: 'round',
