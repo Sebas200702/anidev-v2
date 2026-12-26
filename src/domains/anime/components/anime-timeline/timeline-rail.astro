@@ -1,6 +1,7 @@
 ---
 /**
- * TimelineRail — the numbered square of a main title and the line below it.
+ * TimelineRail — the numbered square of a main title on the rail line, which
+ * is accent up to the current title and neutral after it.
  *
  * @module domains/anime/components/anime-timeline/timeline-rail
  */
@@ -10,19 +11,30 @@ import type { AnimeWatchOrderEntry } from '@anime/types'
 interface Props {
   entry: AnimeWatchOrderEntry
   total: number
+  /** Before the current title: the line and the node turn accent. */
+  isPast: boolean
 }
 
-const { entry, total } = Astro.props as Props
+const { entry, total, isPast } = Astro.props as Props
 ---
 
-<div aria-hidden="true" class="flex flex-col items-center">
+<div aria-hidden="true" class="relative flex justify-center">
   <span
     class:list={[
-      'font-heading rounded-editorial mt-2 grid size-10 shrink-0 place-items-center border-2 text-sm font-bold md:size-12 md:text-base',
-      entry.isCurrent ? 'border-brand-700 bg-brand-700 text-on-brand' : 'border-border-strong text-on-surface',
+      'absolute top-0 bottom-0 w-0.5 group-first/tl:top-7 group-last/tl:bottom-auto group-last/tl:h-7 md:group-first/tl:top-11 md:group-last/tl:h-11',
+      isPast && 'bg-editorial-accent',
+      entry.isCurrent && 'from-editorial-accent bg-linear-to-b from-[28px] to-neutral-700 to-[28px] md:from-[44px] md:to-[44px]',
+      !isPast && !entry.isCurrent && 'bg-neutral-700',
+    ]}
+  ></span>
+  <span
+    class:list={[
+      'font-label relative mt-2.5 grid size-9 shrink-0 place-items-center border-2 text-sm font-bold md:mt-4 md:size-14 md:text-22',
+      entry.isCurrent && 'border-editorial-accent bg-editorial-accent text-on-brand',
+      !entry.isCurrent && 'bg-surface text-on-surface',
+      !entry.isCurrent && (isPast ? 'border-editorial-accent' : 'border-neutral-600'),
     ]}
   >
     {formatWatchOrderPosition(entry.position, total)}
   </span>
-  <span class="bg-border-strong w-0.5 flex-1" />
 </div>

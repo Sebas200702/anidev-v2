@@ -1,0 +1,44 @@
+/* Connectors of the timeline tab's side stories: on phones a short drop into
+   each card of the sideways row, from 768px a stepped elbow from the left. */
+.timeline-branches li::before {
+  content: "";
+  position: absolute;
+  top: -20px;
+  left: 12px;
+  width: 2px;
+  height: 20px;
+  background: var(--color-neutral-600);
+}
+
+.timeline-branches li::after {
+  content: "";
+  position: absolute;
+  top: -12px;
+  left: 12px;
+  width: 10px;
+  height: 12px;
+  background:
+    linear-gradient(var(--color-neutral-600) 0 0) 0 0 / 6px 2px no-repeat,
+    linear-gradient(var(--color-neutral-600) 0 0) 4px 0 / 2px 8px no-repeat,
+    linear-gradient(var(--color-neutral-600) 0 0) 4px 6px / 6px 2px no-repeat;
+}
+
+@media (width >= 768px) {
+  .timeline-branches li::before {
+    top: -16px;
+    left: -22px;
+    height: calc(50% + 10px);
+  }
+
+  .timeline-branches li::after {
+    top: calc(50% - 8px);
+    left: -22px;
+    width: 22px;
+    height: 10px;
+    background:
+      linear-gradient(var(--color-neutral-600) 0 0) 0 0 / 12px 2px no-repeat,
+      linear-gradient(var(--color-neutral-600) 0 0) 10px 0 / 2px 10px no-repeat,
+      linear-gradient(var(--color-neutral-600) 0 0) 10px 8px / 12px 2px
+      no-repeat;
+  }
+}

@@ -14,13 +14,13 @@ interface Props {
 
 const { range, volumes } = Astro.props as Props
 const { label, start, end, note, left, width } = range
-const caption = 'font-label text-10 block tracking-[0.2em] text-neutral-400 uppercase'
-const volume = 'font-heading text-on-surface block text-lg font-bold whitespace-nowrap md:text-22'
-const chapter = 'font-label text-11 block tracking-[0.1em] text-neutral-300 uppercase not-italic'
+const caption = 'font-label text-10 block leading-[normal] tracking-[0.2em] text-neutral-400 uppercase'
+const volume = 'font-heading text-on-surface block text-19 leading-[1.3] font-bold whitespace-nowrap md:text-22'
+const chapter = 'font-label text-11 block leading-[normal] tracking-[0.1em] text-neutral-300 uppercase not-italic'
 ---
 
 <li class="border-border grid grid-cols-2 items-center gap-x-5 gap-y-1.5 border-b py-3 md:grid-cols-[10.625rem_6.875rem_minmax(0,1fr)_7.5rem] md:py-4.5">
-  <h3 class="font-heading text-on-surface col-span-2 text-base font-bold tracking-[0.08em] uppercase md:col-span-1">
+  <h3 class="font-heading text-on-surface col-span-2 text-base leading-[1.3] font-bold tracking-[0.08em] uppercase md:col-span-1">
     {label}
   </h3>
   <p>

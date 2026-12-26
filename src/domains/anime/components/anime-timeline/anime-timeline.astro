@@ -46,6 +46,7 @@ const isStory = timeline.order.active === 'story'
           <TimelineOrderToggle
             order={timeline.order}
             baseHref={`${current.href}/timeline`}
+            size="lg"
           />
         )}
         <p class="plate-label">
@@ -54,14 +55,18 @@ const isStory = timeline.order.active === 'story'
       </div>
       <ol class="flex flex-col">
         {groups.map(({ entry, branches }) => (
-          <li class="grid grid-cols-[2.5rem_minmax(0,1fr)] gap-x-3 md:grid-cols-[3rem_minmax(0,1fr)] md:gap-x-4">
-            <TimelineRail entry={entry} total={timeline.main.length} />
-            <div class="flex min-w-0 flex-col gap-3 pb-6">
+          <li class="group/tl grid grid-cols-[2.25rem_minmax(0,1fr)] gap-x-3 md:grid-cols-[3.5rem_minmax(0,1fr)] md:gap-x-5">
+            <TimelineRail
+              entry={entry}
+              total={timeline.main.length}
+              isPast={entry.position < (current?.position ?? 0)}
+            />
+            <div class="min-w-0 pb-7">
               <TimelineMainEntry entry={entry} />
               {branches.length > 0 && (
-                <ul class="flex gap-4 overflow-x-auto pt-1 pl-3 md:grid md:grid-cols-2 md:gap-x-6 md:overflow-visible">
+                <ul class="timeline-branches flex gap-2.5 overflow-x-auto pt-5 [scrollbar-width:none] md:grid md:grid-cols-2 md:gap-x-[34px] md:gap-y-3 md:overflow-visible md:pt-4 md:pl-[34px]">
                   {branches.map((branch) => (
-                    <li class="before:border-border-strong relative w-60 shrink-0 before:absolute before:-top-4 before:-left-3 before:h-[calc(50%+1rem)] before:w-3 before:border-b before:border-l md:w-auto">
+                    <li class="relative w-[82%] shrink-0 md:w-auto">
                       <TimelineBranch branch={branch} />
                     </li>
                   ))}
