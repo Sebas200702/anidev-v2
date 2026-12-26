@@ -18,7 +18,7 @@ const props = Astro.props as Props
 const noop = () => {}
 ---
 
-<div class="[&_[data-mini-player]]:static">
+<div class="[&_section]:static">
   <MiniPlayerView
     {...props}
     onToggle={noop}
