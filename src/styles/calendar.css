@@ -69,7 +69,7 @@
   opacity: 0.14;
   transform: scale(1.25);
 }
-.cal-next > .cal-card {
+.cal-next .cal-card {
   border-color: var(--color-brand-500);
   box-shadow: 8px 8px 0 var(--color-brand-800);
 }
@@ -90,10 +90,11 @@
 }
 
 /* ── Week ────────────────────────────────────────────────────────────────── */
-.cal-past > :is(.cal-rail, .cal-card) {
+.cal-past > .cal-rail,
+.cal-past .cal-card {
   opacity: 0.5;
 }
-.cal-past > .cal-card:is(:hover, :focus-visible) {
+.cal-past .cal-card:is(:hover, :focus-visible) {
   opacity: 1;
 }
 /* Past entries fold to one line on phones. */
@@ -113,9 +114,8 @@
   .cal-past > .cal-rail small {
     display: none;
   }
-  .cal-past > .cal-card {
+  .cal-past .cal-card {
     min-height: 80px;
-    flex: 1;
   }
   .cal-past .cal-cover {
     width: 56px;

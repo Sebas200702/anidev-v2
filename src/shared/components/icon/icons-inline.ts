@@ -40,6 +40,7 @@ export {
   IconLogout,
   IconLogout2,
   IconMaximize,
+  IconMenu2,
   IconMinus,
   IconMoon,
   IconPhotoOff,
