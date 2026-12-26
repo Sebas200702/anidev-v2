@@ -11,6 +11,7 @@ export const mangaCalendarFixture: CalendarChapter[] = [
     title: 'Berserk',
     score: 9.47,
     date: '2026-12-25',
+    dayTotal: 1,
     magazine: 'Young Animal',
     genres: ['Action', 'Fantasy'],
     posterUrl: '/media/manga/2/cover/large',

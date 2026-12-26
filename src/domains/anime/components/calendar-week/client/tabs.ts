@@ -9,9 +9,6 @@ import { calendarHref } from '@anime/utils/calendar-url'
 import { setPictureSource } from '@components/picture/client'
 import { setText } from './read'
 
-const plural = (count: number, word: string) =>
-  count === 0 ? ' ' : `${count} ${word}${count === 1 ? '' : 's'}`
-
 export const paintDayTabs = (
   root: HTMLElement,
   days: readonly AgendaDay[],
@@ -26,8 +23,12 @@ export const paintDayTabs = (
     else tab.removeAttribute('aria-current')
     const now = tab.querySelector<HTMLElement>('[data-day-now]')
     if (now) now.hidden = day.date !== today
-    setText(tab, '[data-day-episodes]', plural(day.episodes, 'episode'))
-    setText(tab, '[data-day-chapters]', plural(day.chapters, 'chapter'))
+    const count = day.episodes
+    setText(
+      tab,
+      '[data-day-episodes]',
+      count ? `${count} episode${count === 1 ? '' : 's'}` : ' '
+    )
     const covers = tab.querySelectorAll<HTMLElement>('[data-day-cover]')
     covers.forEach((cover, index) => {
       const url = dayCoverUrl(day.covers[index] ?? '')

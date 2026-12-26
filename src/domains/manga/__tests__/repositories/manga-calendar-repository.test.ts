@@ -34,6 +34,19 @@ describe('mangaCalendarRepository.findPublished', () => {
     expect(params).not.toContain(400)
   })
 
+  it('counts every work of the day in the same scan', async () => {
+    const { sql } = await query()
+    const ranked = sql.slice(
+      sql.indexOf('FROM (SELECT c.manga_id'),
+      sql.indexOf(') r JOIN')
+    )
+    expect(ranked).toContain(
+      'count(*) OVER (PARTITION BY c.published_at)::int AS day_total'
+    )
+    expect(sql).toContain('r.day_total AS "dayTotal"')
+    expect(sql.match(/manga_chapter_info/g)).toHaveLength(1)
+  })
+
   it('ranks only safe works, ordered by date then followers', async () => {
     const { sql } = await query()
     expect(sql).toMatch(/WHERE \(NOT m\.is_adult\) AND .+\) r JOIN/)

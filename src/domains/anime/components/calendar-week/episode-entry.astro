@@ -11,7 +11,7 @@ import { buildCatalogHref } from '@utils/entity-route'
 import type { toEpisodeEntry } from './helpers'
 
 interface Props {
-  entry: ReturnType<typeof toEpisodeEntry> & { isShown: boolean }
+  entry: ReturnType<typeof toEpisodeEntry> & { isShown: boolean; isPriority: boolean }
 }
 
 const { entry } = Astro.props as Props
@@ -48,6 +48,7 @@ const total = episode !== null && episodes !== null && episodes >= episode ? epi
         score={entry.score}
         genres={entry.genres}
         kind="anime"
+        priority={entry.isPriority}
       >
         {entry.studio && <span class="text-on-surface-muted text-13">{entry.studio}</span>}
         {

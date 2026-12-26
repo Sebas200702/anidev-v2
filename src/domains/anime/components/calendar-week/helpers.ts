@@ -37,6 +37,26 @@ export const toChapterEntry = (chapter: CalendarChapter) => ({
   cover: chapter.posterUrl,
 })
 
+/** The first cards on screen load their poster without waiting. */
+const PRIORITY_CARDS = 2
+
+const placeCards = <T>(list: T[], isShown: (entry: T) => boolean) => {
+  let shown = 0
+  return list.map((entry) => {
+    const visible = isShown(entry)
+    const isPriority = visible && shown++ < PRIORITY_CARDS
+    return { ...entry, isShown: visible, isPriority }
+  })
+}
+
+/** A day of chapters as its title reads; nothing for an empty day. */
+const chapterNote = (cards: number, total: number) => {
+  if (total === 0) return ''
+  return cards < total
+    ? `${cards} most followed of ${total} chapters`
+    : `${total} chapters`
+}
+
 /** The week of one kind; `totals` counts both, without the days around it. */
 export const buildWeekView = (
   episodes: readonly CalendarEpisode[],
@@ -48,18 +68,32 @@ export const buildWeekView = (
   const anime =
     kind === 'anime' ? episodes.map(toEpisodeEntry).sort(compareEntries) : []
   const manga = kind === 'manga' ? chapters.map(toChapterEntry) : []
-  const days = summarizeWeek([...anime, ...manga], monday, JST_ZONE)
-  const total = (list: readonly { date: string }[]) =>
-    list.filter((e) => weekStart(e.date) === monday).length
+  // Chapters are capped per day: their counts are the server's totals.
+  const published = new Map(chapters.map((c) => [c.date, c.dayTotal]))
+  const days = summarizeWeek([...anime, ...manga], monday, JST_ZONE).map(
+    (entry) => {
+      if (kind === 'anime') return { ...entry, note: undefined }
+      const total = published.get(entry.date) ?? 0
+      return {
+        ...entry,
+        chapters: total,
+        note: chapterNote(entry.chapters, total),
+      }
+    }
+  )
   return {
-    anime: anime.map((e) => ({
-      ...e,
-      isShown: entryDate(e, JST_ZONE) === day,
-    })),
-    manga: manga.map((e) => ({ ...e, isShown: e.date === day })),
+    anime: placeCards(anime, (e) => entryDate(e, JST_ZONE) === day),
+    manga: placeCards(manga, (e) => e.date === day),
     days,
     selected: days.find((entry) => entry.date === day) ?? days[0],
-    totals: { anime: total(episodes), manga: total(chapters) },
+    totals: {
+      anime: episodes.filter((e) => weekStart(e.date) === monday).length,
+      manga: [...published].reduce(
+        (sum, [date, total]) =>
+          weekStart(date) === monday ? sum + total : sum,
+        0
+      ),
+    },
   }
 }
 

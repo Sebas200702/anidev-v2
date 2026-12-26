@@ -53,6 +53,15 @@ describe('paintDayTabs covers', () => {
   })
 })
 
+describe('paintDayTabs counts', () => {
+  it('leaves the chapter total the server wrote', () => {
+    document.body.innerHTML =
+      '<a data-day-tab="2026-01-05"><em data-day-chapters>117 chapters</em></a>'
+    paint(poster)
+    expect(document.querySelector('em')?.textContent).toBe('117 chapters')
+  })
+})
+
 describe('paintKindLinks', () => {
   it('keeps both kind links on the selected day', () => {
     document.body.innerHTML =

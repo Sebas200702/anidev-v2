@@ -37,7 +37,7 @@ const { selected } = view
   <div class="mt-1 flex flex-col gap-5">
     <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
       <h2 data-day-title class="font-heading text-on-surface text-22 leading-tight font-bold uppercase">{dayTitle(day)}</h2>
-      <span data-day-count class="plate-label">{isManga ? `${selected.chapters} chapters` : `${selected.episodes} episodes`}</span>
+      <span data-day-count class="plate-label empty:hidden">{selected.note ?? `${selected.episodes} episodes`}</span>
       {!isManga && <button type="button" data-jump-now hidden class="button-rule ml-auto min-h-11">Jump to now</button>}
     </div>
     {

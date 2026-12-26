@@ -92,12 +92,12 @@ export const paintAgenda = (
   }
 
   setText(root, '[data-day-title]', dayTitle(day))
+  // Chapter totals outnumber the cards: the server wrote them on the tab.
+  const tab = root.querySelector<HTMLElement>(`[data-day-tab="${day}"]`)
   setText(
     root,
     '[data-day-count]',
-    root.querySelector('[data-chapters]')
-      ? `${summary.chapters} chapters`
-      : `${summary.episodes} episodes`
+    tab?.dataset.count ?? `${summary.episodes} episodes`
   )
   const empty = root.querySelector<HTMLElement>('[data-day-empty]')
   if (empty) empty.hidden = summary.episodes + summary.chapters > 0

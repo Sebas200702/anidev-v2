@@ -30,7 +30,7 @@ export const CACHE_VERSIONS = {
   mangaLanding: 1,
   musicLanding: 1,
   animeCalendar: 1,
-  mangaCalendar: 1,
+  mangaCalendar: 2,
   authArtwork: 1,
   musicByAnime: 3,
   musicList: 7,

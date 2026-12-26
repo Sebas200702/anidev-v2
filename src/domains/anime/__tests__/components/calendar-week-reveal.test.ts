@@ -97,7 +97,13 @@ describe('manga view', () => {
         data-href="/anime/2/x" data-title="Two"></i></a>`
   })
 
-  it('counts chapters only', () => {
+  it('keeps the count the server wrote for the day', () => {
+    document
+      .getElementById('week')
+      ?.insertAdjacentHTML(
+        'afterbegin',
+        '<a data-day-tab="2026-01-05" data-count="40 most followed of 117 chapters"></a>'
+      )
     paintAgenda(
       root(),
       readEntries(document.getElementById('week') as HTMLElement),
@@ -105,7 +111,7 @@ describe('manga view', () => {
       { day: '2026-01-05', today: '2026-01-05', now: MONDAY_AT, zone: 'UTC' }
     )
     expect(root().querySelector('[data-day-count]')?.textContent).toBe(
-      '1 chapters'
+      '40 most followed of 117 chapters'
     )
   })
 
