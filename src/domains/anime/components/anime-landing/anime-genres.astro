@@ -16,7 +16,7 @@ const { genres, formats, allHref } = Astro.props as Props
 ---
 
 <section aria-labelledby="anime-genres" class="flex min-w-0 flex-col gap-4">
-  <SectionHeading headingId="anime-genres" title="By genre" kanji="ジャンル" viewAllHref={allHref} viewAllLabel="All genres" />
+  <SectionHeading headingId="anime-genres" title="By genre" kanji="ジャンル" viewAllHref={allHref} viewAllVariant="text" viewAllLabel="All genres" />
   <ul class="grid grid-cols-2 gap-2 md:grid-cols-4 lg:auto-rows-[8.5rem] lg:grid-cols-6">
     {
       genres.map((genre, index) => (
@@ -50,5 +50,5 @@ const { genres, formats, allHref } = Astro.props as Props
       ))
     }
   </ul>
-  <SectionViewAll title="Genres" href={allHref} label="All genres" placement="below" />
+  <SectionViewAll title="Genres" href={allHref} label="All genres" placement="below" variant="text" />
 </section>

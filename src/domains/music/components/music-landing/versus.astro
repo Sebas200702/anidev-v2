@@ -24,7 +24,7 @@ const columns = [
 ---
 
 <section aria-labelledby="music-versus" class="flex min-w-0 flex-col gap-4">
-  <SectionHeading headingId="music-versus" title="Openings vs endings" kanji="主題歌" viewAllHref={viewAllHref} />
+  <SectionHeading headingId="music-versus" title="Openings vs endings" kanji="主題歌" viewAllHref={viewAllHref} viewAllVariant="text" />
   <div class="grid gap-x-6 gap-y-6 lg:grid-cols-2">
     {
       columns.map((column) => (
@@ -41,5 +41,5 @@ const columns = [
       ))
     }
   </div>
-  <SectionViewAll title="Openings vs endings" href={viewAllHref} placement="below" />
+  <SectionViewAll title="Openings vs endings" href={viewAllHref} placement="below" variant="text" />
 </section>

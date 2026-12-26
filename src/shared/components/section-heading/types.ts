@@ -4,6 +4,7 @@
  * @module shared/components/section-heading/types
  */
 import type { PixelEmblemName } from '@components/pixel-emblem'
+import type { SectionViewAllVariant } from '@components/section-view-all/types'
 
 /** Props of {@link SectionHeading}. */
 export interface SectionHeadingProps {
@@ -18,10 +19,20 @@ export interface SectionHeadingProps {
   note?: string
   /** Plain tally beside the title (`64 episodes`). */
   count?: string
+  /** Result total set inside the title (search "All" groups). */
+  tally?: string
+  /**
+   * Header of the boards that drop the top padding: `flush` (contact, FAQ),
+   * `lobby` (AniParty, 22px, notes hidden on phones), `showcase` (22px) and
+   * `specimen` (design system, 20px).
+   */
+  variant?: 'flush' | 'lobby' | 'showcase' | 'specimen'
   /** `lg` for the home and player sections (26px from 1100px). */
   size?: 'md' | 'lg'
   /** Destination with the complete content; renders the "View all" link. */
   viewAllHref?: string
   /** Link text; defaults to `View all`. */
   viewAllLabel?: string
+  /** Look of the "View all" link; `text` also puts it before the arrows. */
+  viewAllVariant?: SectionViewAllVariant
 }

@@ -79,7 +79,7 @@ const pad = (index: number) => String(index + 1).padStart(2, '0')
           sections.map((section, index) => (
             <section aria-labelledby={`${section.id}-heading`} id={section.id} class="scroll-mt-28">
               {section.emblem ? (
-                <SectionHeading headingId={`${section.id}-heading`} title={section.title} kanji={section.kanji ?? ''} emblem={section.emblem}>
+                <SectionHeading variant="flush" headingId={`${section.id}-heading`} title={section.title} kanji={section.kanji ?? ''} emblem={section.emblem}>
                   {numbered && <span slot="tools" aria-hidden="true" class="font-label text-editorial-ink text-sm font-bold tabular-nums">{pad(index)}</span>}
                 </SectionHeading>
               ) : (

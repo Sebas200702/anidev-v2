@@ -51,7 +51,7 @@ const card = {
     title={copy.kicker}
     kanji={copy.kanji}
     emblem={copy.emblem}
-    size="lg"
+    size={kind === 'anime' ? 'lg' : 'md'}
   />
   {
     kind === 'anime' ? (

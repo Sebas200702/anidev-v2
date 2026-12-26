@@ -15,7 +15,7 @@ const { items, allHref } = Astro.props as Props
 {
   items.length > 0 && (
     <section aria-labelledby="manga-magazines" class="flex min-w-0 flex-col gap-4">
-      <SectionHeading headingId="manga-magazines" title="Magazines" kanji="雑誌" viewAllHref={allHref} viewAllLabel="All magazines" />
+      <SectionHeading headingId="manga-magazines" title="Magazines" kanji="雑誌" viewAllHref={allHref} viewAllVariant="text" viewAllLabel="All magazines" />
       <ul class="grid grid-cols-2 gap-x-4 lg:grid-cols-5">
         {items.map((magazine) => (
           <li class="border-border min-w-0 border-b">
@@ -26,7 +26,7 @@ const { items, allHref } = Astro.props as Props
           </li>
         ))}
       </ul>
-      <SectionViewAll title="Magazines" href={allHref} label="All magazines" placement="below" />
+      <SectionViewAll title="Magazines" href={allHref} label="All magazines" placement="below" variant="text" />
     </section>
   )
 }

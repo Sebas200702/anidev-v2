@@ -50,7 +50,7 @@ const buildCatalogPath = (type: CatalogSearchAllGroup['type']) =>
       }
       return (
         <section aria-labelledby={`all-${group.type}`} class="flex flex-col gap-3.5">
-          <SectionHeading headingId={`all-${group.type}`} title={label} kanji={GROUP_KANJI[group.type]} count={String(group.total)} viewAllHref={heading.href} viewAllLabel={heading.label} />
+          <SectionHeading headingId={`all-${group.type}`} title={label} kanji={GROUP_KANJI[group.type]} tally={String(group.total)} viewAllHref={heading.href} viewAllLabel={heading.label} />
           <SearchResults heading={`${label} results for “${q}”`} {...splitResults(group)} canList />
           <SectionViewAll title={label} {...heading} placement="below" />
         </section>

@@ -24,7 +24,7 @@ const count = rooms?.length ?? 0
 ---
 
 <section id="rooms" aria-labelledby="party-rooms" class="scroll-mt-24">
-  <SectionHeading headingId="party-rooms" title="Open rooms" kanji="公開">
+  <SectionHeading variant="lobby" headingId="party-rooms" title="Open rooms" kanji="公開">
     {count > 0 && <span slot="meta" class="plate-label">{count} live</span>}
   </SectionHeading>
   {

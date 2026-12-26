@@ -4,6 +4,12 @@
  * @module shared/components/section-view-all/types
  */
 
+/**
+ * `arrow` (home, tabs), `chevron` (search landing) or `text`, the icon-less
+ * link of the anime, manga and music landings.
+ */
+export type SectionViewAllVariant = 'arrow' | 'chevron' | 'text'
+
 /** Props of {@link SectionViewAll}. */
 export interface SectionViewAllProps {
   /** Section name, for the accessible label. */
@@ -17,4 +23,5 @@ export interface SectionViewAllProps {
    * section on phones. A section renders one of each.
    */
   placement: 'header' | 'below'
+  variant?: SectionViewAllVariant
 }

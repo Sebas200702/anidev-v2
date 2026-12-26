@@ -12,10 +12,12 @@
  * ```
  */
 import { Icon } from '@components/icon'
-import { IconArrowRight } from '@components/icon/icons'
+import { IconArrowRight, IconChevronRight } from '@components/icon/icons'
 import type { SectionViewAllProps as Props } from './types'
 
-const { title, href, label = 'View all', placement } = Astro.props as Props
+const { title, href, label = 'View all', placement, variant = 'arrow' } =
+  Astro.props as Props
+const icon = variant === 'chevron' ? IconChevronRight : IconArrowRight
 ---
 
 <div class={placement === 'below' ? 'flex justify-end md:hidden' : 'hidden md:block'}>
@@ -23,11 +25,11 @@ const { title, href, label = 'View all', placement } = Astro.props as Props
     href={href}
     aria-label={`${label}: ${title}`}
     class:list={[
-      'button-rule group/view-all relative z-1 min-h-11 font-bold',
+      'button-rule group/view-all relative z-1 min-h-11',
       placement === 'header' && '-mb-[13px]',
     ]}
   >
     {label}
-    <Icon icon={IconArrowRight} aria-hidden="true" class="size-4 transition-transform duration-200 group-hover/view-all:translate-x-0.5 motion-reduce:transition-none" strokeWidth={2} />
+    {variant !== 'text' && <Icon icon={icon} aria-hidden="true" class="size-4 transition-transform duration-200 group-hover/view-all:translate-x-0.5 motion-reduce:transition-none" strokeWidth={2} />}
   </a>
 </div>

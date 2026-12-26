@@ -20,7 +20,7 @@ const chip = 'font-label text-on-surface-muted border-border-strong rounded-edit
 {
   items.length > 0 && (
     <section aria-labelledby="manga-read-now" class="flex min-w-0 flex-col gap-4">
-      <SectionHeading headingId="manga-read-now" title="Read it now" kanji="読む" viewAllHref={allHref} viewAllLabel="All readable" />
+      <SectionHeading headingId="manga-read-now" title="Read it now" kanji="読む" viewAllHref={allHref} viewAllVariant="text" viewAllLabel="All readable" />
       <p class="plate-label">Chapters you can open here, in your language</p>
       <div class="grid items-center gap-4 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-10">
         <ul class="grid content-start gap-x-10 md:grid-cols-2">
@@ -47,7 +47,7 @@ const chip = 'font-label text-on-surface-muted border-border-strong rounded-edit
         </ul>
         <PixelScene name="manga-landing" class="w-62 justify-self-center sm:w-93" />
       </div>
-      <SectionViewAll title="Readable manga" href={allHref} label="All readable" placement="below" />
+      <SectionViewAll title="Readable manga" href={allHref} label="All readable" placement="below" variant="text" />
     </section>
   )
 }

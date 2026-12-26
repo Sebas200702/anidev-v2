@@ -27,7 +27,7 @@ const rows = items.map((work) => ({
 
 {
   rows.length > 0 && (
-    <ShelfRail headingId="manga-finished" title="Finished, read it in one go" kanji="完結" viewAllHref={viewAllHref}>
+    <ShelfRail headingId="manga-finished" title="Finished, read it in one go" kanji="完結" viewAllHref={viewAllHref} viewAllVariant="text">
       {rows.map((row) => <li class="flex min-w-0 snap-start"><SearchBookCard row={row} sizes={SHELF_RAIL_SIZES.poster} /></li>)}
     </ShelfRail>
   )

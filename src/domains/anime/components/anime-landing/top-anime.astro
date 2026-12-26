@@ -23,7 +23,7 @@ const facts = first
 {
   first && (
     <section aria-labelledby="top-anime" class="flex min-w-0 flex-col gap-5">
-      <SectionHeading headingId="top-anime" title="Top rated of all time" kanji="名作" viewAllHref={viewAllHref} />
+      <SectionHeading headingId="top-anime" title="Top rated of all time" kanji="名作" viewAllHref={viewAllHref} viewAllVariant="text" />
       <div class="grid gap-8 lg:grid-cols-2 lg:gap-6">
         <div class="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-start gap-3 sm:grid-cols-[auto_15rem_minmax(0,1fr)] sm:gap-4">
           <b class="font-heading text-brand-300 text-64 leading-none tabular-nums">1</b>
@@ -61,7 +61,7 @@ const facts = first
           ))}
         </ol>
       </div>
-      <SectionViewAll title="Top rated of all time" href={viewAllHref} placement="below" />
+      <SectionViewAll title="Top rated of all time" href={viewAllHref} placement="below" variant="text" />
     </section>
   )
 }

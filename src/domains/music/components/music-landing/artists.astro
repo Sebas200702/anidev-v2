@@ -16,11 +16,12 @@ const { artists, allHref } = Astro.props as Props
 {
   artists.length > 0 && (
     <section aria-labelledby="music-artists" class="flex min-w-0 flex-col gap-4">
-      <SectionHeading headingId="music-artists" title="Artists" kanji="歌手" viewAllHref={allHref} viewAllLabel="All artists" />
+      <SectionHeading headingId="music-artists" title="Artists" kanji="歌手" viewAllHref={allHref} viewAllVariant="text" viewAllLabel="All artists" />
       <ul class="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
         {artists.map((artist) => (
           <li class="flex min-w-0">
             <PortraitCard
+              nameSize="sm"
               name={artist.name}
               href={buildArtistTabHref({ id: artist.id, slug: buildArtistSlug(artist.name), tab: 'overview' })}
               imageUrl={artist.imageUrl}
@@ -30,7 +31,7 @@ const { artists, allHref } = Astro.props as Props
           </li>
         ))}
       </ul>
-      <SectionViewAll title="Artists" href={allHref} label="All artists" placement="below" />
+      <SectionViewAll title="Artists" href={allHref} label="All artists" placement="below" variant="text" />
     </section>
   )
 }

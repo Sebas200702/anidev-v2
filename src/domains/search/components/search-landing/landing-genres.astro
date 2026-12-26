@@ -19,7 +19,7 @@ const title = 'Popular anime genres'
 ---
 
 <section aria-labelledby="search-genres" class="flex flex-col gap-4">
-  <SectionHeading headingId="search-genres" title={title} kanji="ジャンル" viewAllHref={all.href} viewAllLabel={all.label} />
+  <SectionHeading headingId="search-genres" title={title} kanji="ジャンル" viewAllHref={all.href} viewAllVariant="chevron" viewAllLabel={all.label} />
   <ul class="grid grid-cols-2 gap-3 md:grid-cols-4">
     {genres.map(({ label, href, count, imageUrl }) => (
       <li class="min-w-0">
@@ -37,5 +37,5 @@ const title = 'Popular anime genres'
       </li>
     ))}
   </ul>
-  <SectionViewAll title={title} {...all} placement="below" />
+  <SectionViewAll title={title} {...all} placement="below" variant="chevron" />
 </section>
