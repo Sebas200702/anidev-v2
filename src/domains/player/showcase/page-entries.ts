@@ -25,13 +25,13 @@ export const pageShowcaseEntries: readonly ShowcaseEntry[] = [
     title: 'ItemContext',
     owner: 'player',
     summary:
-      'The "this episode / song / chapter" block under the player: artwork by aspect, kicker, title, icon meta row and a two-line description.',
+      'The "this episode / song / chapter" block under the player: artwork by aspect, section header, title, icon meta row and a two-line description.',
     component: ItemContext,
     fixture: itemContextFixture,
     controls: [
       selectControl('kind', 'Kind', ['episode', 'song', 'chapter']),
       selectControl('aspect', 'Artwork', ['video', 'square', 'page']),
-      textControl('kicker', 'Kicker'),
+      textControl('code', 'Item code'),
       textControl('title', 'Title'),
       textControl('imageUrl', 'Image URL'),
       textControl('artworkBadge', 'Artwork badge'),
@@ -45,7 +45,7 @@ export const pageShowcaseEntries: readonly ShowcaseEntry[] = [
         values: {
           kind: 'song',
           aspect: 'square',
-          kicker: 'This song · Opening',
+          code: 'OP 2',
           title: 'Idol',
           progress: '',
           description: '',
@@ -56,7 +56,7 @@ export const pageShowcaseEntries: readonly ShowcaseEntry[] = [
         values: {
           kind: 'chapter',
           aspect: 'page',
-          kicker: 'This chapter · 118',
+          code: 'Ch. 118',
           title: 'Chapter 118',
           progress: '',
           description: '',

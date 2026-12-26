@@ -14,6 +14,9 @@
  * `/music/:id/:slug` is canonical; the bare id and a stale slug 301 to it
  * (`/music/:id` stays canonical for a title with no slug).
  */
+import { OrderPath } from '@components/order-path'
+import { SectionViewAll } from '@components/section-view-all'
+import { SongThemesLead } from '@music/components/song-themes-lead'
 import ServiceUnavailable from '@components/service-unavailable/service-unavailable.astro'
 import { config } from '@config/index'
 import Base from '@layouts/base-layout.astro'
@@ -96,6 +99,27 @@ const crumbs = details
         isUnavailable={!isSongPlayable(details)}
       >
         <ItemContext {...blocks.context} />
+        {blocks.themePath && (
+          <OrderPath
+            headingId="song-themes-heading"
+            title="Openings and endings"
+            kanji="主題歌"
+            note={blocks.themePath.note}
+            nowLabel="Now playing"
+            shape="disc"
+            size="lg"
+            entries={blocks.themePath.entries}
+          >
+            <SongThemesLead slot="lead" {...blocks.themePath.anime} />
+            <SectionViewAll
+              slot="tail"
+              title={blocks.themePath.anime.title}
+              href={blocks.themePath.anime.href}
+              label="View anime"
+              placement="below"
+            />
+          </OrderPath>
+        )}
         {blocks.entity && (
           <ParentEntityCard slot="entity" {...blocks.entity} />
         )}

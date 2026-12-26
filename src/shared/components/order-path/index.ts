@@ -4,4 +4,5 @@
  * @module shared/components/order-path
  */
 export { default as OrderPath } from './order-path.astro'
-export type { OrderPathEntry } from './types'
+export * from './helpers'
+export type * from './types'

@@ -159,3 +159,22 @@ describe('mangaPageService.getMangaPage', () => {
     await expect(mangaPageService.getMangaPage(9)).rejects.toThrow('not found')
   })
 })
+
+describe('mangaPageService.getReadingOrder', () => {
+  it('reads it from the cached relations', async () => {
+    m.wrapStale.mockResolvedValue({ value: { readingOrder: ['step'] } })
+
+    await expect(
+      mangaPageService.getReadingOrder(full as never)
+    ).resolves.toEqual(['step'])
+    expect(m.wrapStale.mock.calls[0][0]).toBe(9)
+  })
+
+  it('is empty when the relations fail', async () => {
+    m.wrapStale.mockRejectedValue(new Error('db down'))
+
+    await expect(
+      mangaPageService.getReadingOrder(full as never)
+    ).resolves.toEqual([])
+  })
+})

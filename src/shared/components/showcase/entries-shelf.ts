@@ -87,7 +87,26 @@ export const shelfShowcaseEntries: readonly ShowcaseEntry[] = [
       { name: 'title', label: 'Title', kind: 'text' },
       { name: 'nowLabel', label: 'Current tag', kind: 'text' },
       { name: 'orderName', label: 'Order name', kind: 'text' },
+      { name: 'note', label: 'Note', kind: 'text' },
+      {
+        name: 'shape',
+        label: 'Cover shape',
+        kind: 'select',
+        options: ['poster', 'disc'],
+      },
+      {
+        name: 'notePlacement',
+        label: 'Note placement',
+        kind: 'select',
+        options: ['tools', 'title'],
+      },
       { name: 'entries', label: 'Entries (JSON)', kind: 'json' },
+    ],
+    presets: [
+      {
+        label: 'song themes',
+        values: { title: 'Openings and endings', shape: 'disc' },
+      },
     ],
   },
   {

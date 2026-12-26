@@ -16,9 +16,11 @@
  * numbered id (`n12`) is a catalog chapter with no stored source yet: the page opens at once and the
  * reader finds the source, or says there is none.
  */
+import { MangaReaderOrder } from '@manga/components/manga-reader-order'
 import Base from '@layouts/base-layout.astro'
 import { mangaChaptersService } from '@manga/services/manga-chapters'
 import { mangaFullService } from '@manga/services/manga-full'
+import { mangaPageService } from '@manga/services/manga-page'
 import { mapChapterPageBlocks } from '@manga/mappers/chapter-page-blocks'
 import { buildChapterHref } from '@manga/utils/manga-chapter-href'
 import { parseChapterId } from '@manga/utils/manga-chapter-id'
@@ -106,6 +108,10 @@ const { context, entity } = mapChapterPageBlocks({
   manga: full?.value ?? null,
   hrefFor: (id) => buildChapterHref(malId, id),
 })
+// The reading order is a quiet extra: a failure only hides it.
+const readingOrder = full
+  ? await mangaPageService.getReadingOrder(full.value).catch(() => [])
+  : []
 const crumbs = [
   { label: 'Manga', href: '/search/manga' },
   {
@@ -132,6 +138,7 @@ const crumbs = [
     upcomingItems={upcomingItems}
   >
     <ItemContext {...context} />
+    <MangaReaderOrder entries={readingOrder} />
     {entity && <ParentEntityCard slot="entity" {...entity} />}
   </PlayerPageLayout>
 </Base>

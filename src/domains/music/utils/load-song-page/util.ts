@@ -47,7 +47,16 @@ export const loadSongPage = async (
     artistNames: details.artist.map(({ name }) => name).join(', '),
     coverUrl,
     versions: details.versions.length,
-    anime,
+    anime: anime && {
+      ...anime,
+      imageUrl: buildMediaUrl({
+        entity: 'anime',
+        entity_id: anime.malId,
+        type: 'poster',
+        size: 'small',
+        source: 'myanimelist',
+      }),
+    },
     themes,
     coverFor: (id) => buildSongCoverUrl(id, NAV_COVER_WIDTH),
     artist,

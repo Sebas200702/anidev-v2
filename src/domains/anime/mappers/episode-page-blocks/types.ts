@@ -36,7 +36,7 @@ export interface EpisodeNeighbour {
 export interface EpisodeContextBlock {
   kind: 'episode'
   aspect: 'video'
-  kicker: string
+  code: string
   title: string
   imageUrl?: string
   meta: MetaItem[]

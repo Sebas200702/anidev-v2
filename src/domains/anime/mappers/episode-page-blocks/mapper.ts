@@ -41,7 +41,7 @@ export const mapEpisodePageBlocks = ({
     context: {
       kind: 'episode',
       aspect: 'video',
-      kicker: `This episode · E${number}`,
+      code: `E${number}`,
       title: episode.title.trim() || `Episode ${episode.number}`,
       imageUrl: episode.imageUrl || undefined,
       meta: [

@@ -29,7 +29,7 @@ owner decision is written in the PR and skipped.
 - [x] T6 (S7) anime detail and tabs, watch order, Grid/List
 - [x] T7 (S7) manga detail, volumes, adaptation, reading order
 - [x] T8 (S7) "Continue" in the hero button
-- [ ] T9 (S8) queue, "This…", "From the…", song page
+- [x] T9 (S8) queue, "This…", "From the…", song page
 - [ ] T10 (S9) search and its landing
 - [ ] T11 (S10) characters, staff, artists, studios, magazines
 - [ ] T12 (S11) information, access, onboarding, preferences
@@ -96,3 +96,10 @@ owner decision is written in the PR and skipped.
   Manga: newest of the account's continue entry (written to the device so the
   reader opens on that page) and the device entry. The button keeps a minimum
   width from md up, so the longer label moves nothing.
+- L12, T9: episode, chapter and song pages share `SectionHeading` blocks
+  (`ItemContext` takes `code`, the "Show spoilers" button is gone). Watch
+  order, reading order and the song's openings and endings are one `OrderPath`
+  (`shape="disc"` for songs). Queue rows are larger in every queue (column,
+  drawer, party). The episode anime card follows the approved `Episode-player`
+  board (chips, sentence-case title); manga and artist cards keep the row.
+  Neighbour cards from the live queue keep their queue labels ("Chapter").
