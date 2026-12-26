@@ -28,7 +28,7 @@ owner decision is written in the PR and skipped.
 - [x] T5 (S6) home
 - [x] T6 (S7) anime detail and tabs, watch order, Grid/List
 - [x] T7 (S7) manga detail, volumes, adaptation, reading order
-- [ ] T8 (S7) "Continue" in the hero button
+- [x] T8 (S7) "Continue" in the hero button
 - [ ] T9 (S8) queue, "This…", "From the…", song page
 - [ ] T10 (S9) search and its landing
 - [ ] T11 (S10) characters, staff, artists, studios, magazines
@@ -91,3 +91,8 @@ owner decision is written in the PR and skipped.
   manga shares a title word. The resume card left with the chapter list; the
   hero button already says "Continue ch. N". The hydrating list now swaps in
   the server's own HTML instead of a client copy of the rows.
+- L11, T8: the hero buttons hydrate on the client. Anime: newest of the
+  account rows and the device entry, a finished episode moves to the next one.
+  Manga: newest of the account's continue entry (written to the device so the
+  reader opens on that page) and the device entry. The button keeps a minimum
+  width from md up, so the longer label moves nothing.

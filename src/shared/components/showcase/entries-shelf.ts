@@ -5,6 +5,7 @@
  */
 import ShelfRailDemo from '@components/shelf-rail/showcase-demo.astro'
 import { SHELF_RAIL_COLUMNS } from '@components/shelf-rail/constants'
+import ContinueBarDemo from '@components/continue-bar/showcase-demo.astro'
 import LinkMenu from '@components/link-menu/link-menu.astro'
 import OrderPath from '@components/order-path/order-path.astro'
 import type { ShowcaseEntry } from './types'
@@ -87,6 +88,18 @@ export const shelfShowcaseEntries: readonly ShowcaseEntry[] = [
       { name: 'nowLabel', label: 'Current tag', kind: 'text' },
       { name: 'orderName', label: 'Order name', kind: 'text' },
       { name: 'entries', label: 'Entries (JSON)', kind: 'json' },
+    ],
+  },
+  {
+    slug: 'continue-bar',
+    title: 'ContinueBar',
+    owner: 'shared',
+    summary: 'Progress line inside a primary button that continues something.',
+    component: ContinueBarDemo,
+    fixture: { share: 0.6, label: 'Continue ch. 381' },
+    controls: [
+      { name: 'share', label: 'Share', kind: 'number' },
+      { name: 'label', label: 'Label', kind: 'text' },
     ],
   },
   {
