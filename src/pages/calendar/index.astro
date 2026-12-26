@@ -1,6 +1,6 @@
 ---
 /**
- * Release calendar (`/calendar`): a week of episodes and chapters, or a
+ * Release calendar (`/calendar`): a week of episodes or chapters, or a
  * season of premieres (`?view=season`).
  *
  * @module pages/calendar/index
@@ -10,10 +10,9 @@
  */
 import { CalendarHero, CalendarViews } from '@anime/components/calendar-hero'
 import { CalendarSeason } from '@anime/components/calendar-season'
-import { buildWeekView, CalendarWeek } from '@anime/components/calendar-week'
+import { CalendarWeek, upcomingSlots } from '@anime/components/calendar-week'
 import { calendarService } from '@anime/services/calendar'
 import type { CalendarEpisode } from '@anime/types'
-import { nextOnAir } from '@anime/utils/calendar-agenda'
 import { addDays } from '@anime/utils/calendar-time'
 import {
   parseSeasonPage,
@@ -27,7 +26,6 @@ import type { CalendarChapter } from '@manga/types'
 import { getLandingMetadata } from '@seo/utils/landing-metadata'
 import { ServiceUnavailable } from '@shared/components/service-unavailable'
 import { InfraError } from '@shared/errors/app-error'
-import { buildCatalogHref } from '@utils/entity-route'
 
 const now = Date.now()
 const view = Astro.url.searchParams.get('view') === 'season' ? 'season' : 'week'
@@ -59,18 +57,7 @@ try {
   Astro.response.status = 503
 }
 
-const agenda = data ? buildWeekView(data.episodes, data.chapters, week.monday, week.day) : null
-const upcoming = agenda ? nextOnAir(agenda.anime, now) : undefined
-const next =
-  upcoming && upcoming.at !== null
-    ? {
-        title: upcoming.title,
-        href: buildCatalogHref('anime', upcoming.malId, upcoming.title),
-        posterUrl: upcoming.posterUrl,
-        artUrl: upcoming.artUrl,
-        at: upcoming.at,
-      }
-    : null
+const upcoming = data ? upcomingSlots(data.episodes, now) : []
 const metadata = getLandingMetadata('/calendar', config.baseUrl)
 // Each season is its own page; filters and pages are not.
 const canonical =
@@ -95,7 +82,7 @@ const title =
   {
     data || seasonData ? (
       <div class="page-gutter flex flex-col gap-8 py-8 lg:gap-2">
-        <CalendarHero today={week.today} now={now} view={view} next={next} />
+        <CalendarHero today={week.today} now={now} view={view} next={upcoming[0]} slots={week.kind === 'manga' ? upcoming : undefined} />
         <div class:list={[view === 'season' && 'lg:mt-5']}>
           <CalendarViews view={view} />
         </div>

@@ -13,9 +13,8 @@ export const entryDate = (
   timeZone: string
 ): string => (at === null ? date : zonedParts(at, timeZone).date)
 
-/** Chapters first, then by instant, unknown hours last. */
+/** By instant, unknown hours last. */
 export const compareEntries = (a: AgendaEntry, b: AgendaEntry): number =>
-  Number(a.kind === 'anime') - Number(b.kind === 'anime') ||
   (a.at ?? Number.MAX_SAFE_INTEGER) - (b.at ?? Number.MAX_SAFE_INTEGER)
 
 /** Seven days, Monday first, with their counts and covers. */

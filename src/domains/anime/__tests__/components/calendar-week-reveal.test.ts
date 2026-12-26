@@ -65,6 +65,14 @@ describe('calendar entries revealed on first show', () => {
     expect(card?.getAttribute('href')).toBe('/anime/2/x')
   })
 
+  it('counts the episodes of the anime view', () => {
+    document.body.innerHTML += '<span data-day-count></span>'
+    paint('2026-01-05')
+    expect(root().querySelector('[data-day-count]')?.textContent).toBe(
+      '1 episodes'
+    )
+  })
+
   it('moves no node when the order is unchanged', () => {
     paint('2026-01-05')
     const list = root().querySelector('ol') as HTMLElement
@@ -73,5 +81,41 @@ describe('calendar entries revealed on first show', () => {
     paint('2026-01-05')
     expect(append).not.toHaveBeenCalled()
     expect(insert).not.toHaveBeenCalled()
+  })
+})
+
+describe('manga view', () => {
+  beforeEach(() => {
+    document.body.innerHTML = `<div id="week"><ul data-chapters>
+      <li data-entry data-kind="manga" data-date="2026-01-05" data-at="">
+        <span data-manga-label><b data-manga-title></b></span></li>
+    </ul><span data-day-count></span></div>
+    <a data-next-on-air hidden><span data-next-title></span>
+      <i hidden data-entry data-kind="anime" data-at="${MONDAY_AT}"
+        data-href="/anime/1/x" data-title="One"></i>
+      <i hidden data-entry data-kind="anime" data-at="${TUESDAY_AT}"
+        data-href="/anime/2/x" data-title="Two"></i></a>`
+  })
+
+  it('counts chapters only', () => {
+    paintAgenda(
+      root(),
+      readEntries(document.getElementById('week') as HTMLElement),
+      { date: '2026-01-05', episodes: 0, chapters: 1, covers: [] },
+      { day: '2026-01-05', today: '2026-01-05', now: MONDAY_AT, zone: 'UTC' }
+    )
+    expect(root().querySelector('[data-day-count]')?.textContent).toBe(
+      '1 chapters'
+    )
+  })
+
+  it('counts down from the slots the card carries', () => {
+    const card = root().querySelector('[data-next-on-air]') as HTMLElement
+    paintNextOnAir([], MONDAY_AT - 1000, 'UTC')
+    expect(card.hidden).toBe(false)
+    expect(card.getAttribute('href')).toBe('/anime/1/x')
+    paintNextOnAir([], MONDAY_AT + 1000, 'UTC')
+    expect(card.getAttribute('href')).toBe('/anime/2/x')
+    expect(card.querySelector('[data-next-title]')?.textContent).toBe('Two')
   })
 })

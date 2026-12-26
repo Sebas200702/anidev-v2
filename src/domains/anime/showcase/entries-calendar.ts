@@ -103,7 +103,7 @@ export const animeCalendarEntries: readonly ShowcaseEntry[] = [
     slug: 'calendar-week',
     title: 'CalendarWeek',
     owner: 'anime',
-    summary: 'Day tabs and everything out on the selected day.',
+    summary: 'Day tabs and the episodes or chapters of the selected day.',
     component: CalendarWeek,
     fixture: {
       episodes: calendarWeekFixture,
@@ -111,10 +111,16 @@ export const animeCalendarEntries: readonly ShowcaseEntry[] = [
       monday: '2026-12-21',
       day: slot.date,
       today: slot.date,
-      kind: 'all',
+      kind: 'anime',
       isPinned: true,
     },
     controls: [
+      {
+        name: 'kind',
+        label: 'Kind',
+        kind: 'select',
+        options: ['anime', 'manga'],
+      },
       { name: 'episodes', label: 'Episodes', kind: 'json' },
       { name: 'chapters', label: 'Chapters', kind: 'json' },
     ],

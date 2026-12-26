@@ -1,10 +1,11 @@
 /**
- * The day tabs and the kind filter for the viewer's week.
+ * The day tabs and the kind links for the viewer's week.
  *
  * @module domains/anime/components/calendar-week/client/tabs
  */
 import { dayCoverUrl } from '@anime/components/calendar-week/cover-url'
 import type { AgendaDay } from '@anime/utils/calendar-agenda'
+import { calendarHref } from '@anime/utils/calendar-url'
 import { setPictureSource } from '@components/picture/client'
 import { setText } from './read'
 
@@ -39,20 +40,14 @@ export const paintDayTabs = (
   }
 }
 
-export const paintKindTabs = (
+/** A kind switch is a navigation: it keeps the day chosen here. */
+export const paintKindLinks = (
   root: HTMLElement,
-  day: AgendaDay,
-  kind: string
+  week: string,
+  day: string
 ): void => {
-  const counts: Record<string, number> = {
-    all: day.episodes + day.chapters,
-    anime: day.episodes,
-    manga: day.chapters,
-  }
-  for (const tab of root.querySelectorAll<HTMLElement>('[data-kind-tab]')) {
-    const id = tab.dataset.kindTab ?? 'all'
-    if (id === kind) tab.setAttribute('aria-current', 'page')
-    else tab.removeAttribute('aria-current')
-    setText(tab, '[data-kind-count]', String(counts[id]))
+  for (const link of root.querySelectorAll<HTMLElement>('[data-kind-tab]')) {
+    const kind = link.dataset.kindTab
+    link.setAttribute('href', calendarHref({ week, day, kind }))
   }
 }

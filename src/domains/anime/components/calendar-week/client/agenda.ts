@@ -56,15 +56,9 @@ export const paintAgenda = (
   state: AgendaState
 ): void => {
   const { day, today, now, zone } = state
-  const lists = {
-    manga: root.querySelector('[data-chapters]'),
-    anime: root.querySelector('[data-episodes]'),
-  }
+  // The page holds one kind: chapters keep the server's order.
   const sorted = [...entries].sort(compareEntries)
   for (const entry of sorted) paintEntry(entry, state)
-  const elements = (kind: PageEntry['kind']) =>
-    sorted.filter((entry) => entry.kind === kind).map((entry) => entry.element)
-  arrange(lists.manga, elements('manga'))
   const shown = sorted.filter((entry) => !entry.element.hidden)
   const chapters = shown.filter((entry) => entry.kind === 'manga')
   const title = day === today ? 'Today' : weekdayName(day).slice(0, 3)
@@ -86,12 +80,12 @@ export const paintAgenda = (
   const jump = root.querySelector<HTMLElement>('[data-jump-now]')
   const split = day === today && episodes.length > 0
   if (jump) jump.hidden = !split
-  const ordered: Element[] = elements('anime')
+  const ordered: Element[] = sorted.map((entry) => entry.element)
   if (line) {
     const index = next ? ordered.indexOf(next.element) : ordered.length
     ordered.splice(index, 0, line)
   }
-  arrange(lists.anime, ordered)
+  arrange(root.querySelector('[data-episodes]'), ordered)
   if (line) {
     line.hidden = !split
     setText(line, '[data-now-time]', formatClock(zonedParts(now, zone).minutes))
@@ -101,7 +95,9 @@ export const paintAgenda = (
   setText(
     root,
     '[data-day-count]',
-    `${summary.episodes} episodes · ${summary.chapters} chapters`
+    root.querySelector('[data-chapters]')
+      ? `${summary.chapters} chapters`
+      : `${summary.episodes} episodes`
   )
   const empty = root.querySelector<HTMLElement>('[data-day-empty]')
   if (empty) empty.hidden = summary.episodes + summary.chapters > 0

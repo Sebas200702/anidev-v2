@@ -4,7 +4,10 @@
  *
  * @module domains/anime/__tests__/components/calendar-week-covers
  */
-import { paintDayTabs } from '@anime/components/calendar-week/client/tabs'
+import {
+  paintDayTabs,
+  paintKindLinks,
+} from '@anime/components/calendar-week/client/tabs'
 import {
   dayCoverUrl,
   nextPosterUrl,
@@ -47,5 +50,20 @@ describe('paintDayTabs covers', () => {
   it('swaps a changed cover to its sized url', () => {
     paint('/media/anime/2/poster/large')
     expect(image().getAttribute('src')).toBe('/media/anime/2/poster/large?w=96')
+  })
+})
+
+describe('paintKindLinks', () => {
+  it('keeps both kind links on the selected day', () => {
+    document.body.innerHTML =
+      '<a data-kind-tab="anime"></a><a data-kind-tab="manga"></a>'
+    paintKindLinks(document.body, '2026-01-05', '2026-01-07')
+    const hrefs = [...document.querySelectorAll('a')].map((a) =>
+      a.getAttribute('href')
+    )
+    expect(hrefs).toEqual([
+      '/calendar?week=2026-01-05&day=2026-01-07',
+      '/calendar?week=2026-01-05&day=2026-01-07&kind=manga',
+    ])
   })
 })

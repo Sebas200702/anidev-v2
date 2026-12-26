@@ -29,7 +29,7 @@ describe('summarizeWeek', () => {
       date: '2026-12-25',
       episodes: 3,
       chapters: 1,
-      covers: ['/manga', '/late', '/c'],
+      covers: ['/late', '/c', '/tba'],
     })
   })
 
@@ -41,15 +41,13 @@ describe('summarizeWeek', () => {
 })
 
 describe('compareEntries', () => {
-  it('puts chapters first and titles without an hour last', () => {
+  it('orders by instant, titles without an hour last', () => {
     const list = [
       entry({ at: null, cover: 'tba' }),
       entry({ cover: 'b' }),
       entry({ at: Date.parse('2026-12-25T13:00:00Z'), cover: 'a' }),
-      entry({ kind: 'manga', at: null, cover: 'm' }),
     ]
     expect(list.sort(compareEntries).map((e) => e.cover)).toEqual([
-      'm',
       'a',
       'b',
       'tba',

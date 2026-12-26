@@ -6,7 +6,7 @@
 import type { CalendarEpisode } from '@anime/types'
 import type { CalendarChapter } from '@manga/types'
 
-export type CalendarKind = 'all' | 'anime' | 'manga'
+export type CalendarKind = 'anime' | 'manga'
 
 export interface CalendarWeekProps {
   episodes: CalendarEpisode[]

@@ -12,7 +12,7 @@ import { monthName, weekdayName } from '@anime/utils/calendar-time'
 import NextOnAir from './next-on-air.astro'
 import type { CalendarHeroProps as Props } from './types'
 
-const { today, now, view, next = null } = Astro.props as Props
+const { today, now, view, next = null, slots } = Astro.props as Props
 const isWeek = view === 'week'
 ---
 
@@ -33,6 +33,6 @@ const isWeek = view === 'week'
     </p>
     <p class="text-on-surface-muted">When the next episodes and chapters come out.</p>
   </div>
-  {isWeek && <NextOnAir next={next} now={now} />}
+  {isWeek && <NextOnAir next={next} now={now} slots={slots} />}
   <PixelScene name="wallcal" class="w-52 justify-self-center lg:col-start-[-2]" />
 </header>
