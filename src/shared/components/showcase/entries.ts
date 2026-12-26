@@ -12,7 +12,6 @@ import { feedbackShowcaseEntries } from './entries-feedback'
 import { genreShowcaseEntries } from './entries-genre'
 import { headingShowcaseEntries } from './entries-heading'
 import { iconShowcaseEntries } from './entries-icons'
-import { illustrationShowcaseEntries } from './entries-illustration'
 import { mediaShowcaseEntries } from './entries-media'
 import { pixelArtShowcaseEntries } from './entries-pixel-art'
 import { placeholderShowcaseEntries } from './entries-placeholder'
@@ -58,7 +57,6 @@ export const sharedShowcaseEntries: readonly ShowcaseEntry[] = [
   ...tagGroupShowcaseEntries,
   ...viewSwitchShowcaseEntries,
   ...headingShowcaseEntries,
-  ...illustrationShowcaseEntries,
   ...pixelArtShowcaseEntries,
   ...iconShowcaseEntries,
   ...shelfShowcaseEntries,

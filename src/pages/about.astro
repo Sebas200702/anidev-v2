@@ -20,8 +20,6 @@ import { musicListService } from '@music/services/music-list'
 import {
   ABOUT_CREATORS,
   ABOUT_PRINCIPLES,
-  ABOUT_POSTER_COUNT,
-  ABOUT_POSTER_WIDTH,
   ABOUT_SOURCES,
   AboutCreators,
   AboutFeature,
@@ -68,10 +66,6 @@ const stats = buildAboutStats(ok(counts, 'stats') ?? { anime: 0, manga: 0, music
 const animeCards = ok(anime, 'anime')?.value ?? []
 const mangaRows = mapMangaListRows((ok(manga, 'manga')?.value ?? []).slice(0, 3))
 const songRows = mapSearchResultRows({ type: 'music', list: (ok(music, 'music')?.value ?? []).slice(0, 3), total: 3 })
-const posters = animeCards.slice(0, ABOUT_POSTER_COUNT).map((card) => ({
-  imageUrl: toSizedMediaUrl(card.imageUrl, ABOUT_POSTER_WIDTH),
-  smallImageUrl: toLqipUrl(card.imageUrl),
-}))
 const toMock = (card: (typeof animeCards)[number]) => ({
   title: card.title,
   imageUrl: toSizedMediaUrl(card.imageUrl, 480),
@@ -86,13 +80,8 @@ const cardSizes = '(min-width: 1024px) 14vw, (min-width: 640px) 22vw, 44vw'
 ---
 
 <Base {...metadata}>
-  {posters[0] && (
-    <Fragment slot="head">
-      <link rel="preload" as="image" href={posters[0].imageUrl} fetchpriority="high" />
-    </Fragment>
-  )}
   <div class="page-gutter flex flex-col pb-10 *:[contain-intrinsic-size:auto_520px]">
-    <AboutHero stats={stats} posters={posters} />
+    <AboutHero stats={stats} />
 
     {catalogCards.length > 0 && (
       <AboutFeature headingId="about-catalog-heading" kicker="Catalog and search" kanji="探索" title="Find your next favorite" text="Browse by genre, season, studio or score, or search across anime, manga, music and people at once." points={['Filters and a relevance-ranked search', 'Characters, staff and studios have their own pages']} href="/search/anime" cta="Browse anime">

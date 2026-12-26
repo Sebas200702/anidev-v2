@@ -17,12 +17,6 @@ export {
   REPO_URL as ABOUT_REPO_URL,
 } from '@shared/content/constants'
 
-/** Posters on the hero wall (two rows of four). */
-export const ABOUT_POSTER_COUNT = 8
-
-/** Width requested for each hero poster, in px. */
-export const ABOUT_POSTER_WIDTH = 240
-
 /** Where the data comes from (each one is used by the code). */
 export const ABOUT_SOURCES: readonly AboutSource[] = [
   {

@@ -64,6 +64,6 @@ const hasArt = Astro.slots.has('art')
       )
     }
   </div>
-  {hasArt && <div class="flex justify-center max-lg:hidden lg:justify-end"><slot name="art" /></div>}
+  {hasArt && <div class="flex justify-center lg:justify-end"><slot name="art" /></div>}
   <div class="empty:hidden lg:col-span-2"><slot /></div>
 </header>

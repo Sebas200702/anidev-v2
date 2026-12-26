@@ -23,6 +23,7 @@ import { ContentHero } from '@components/content-blocks/content-hero'
 import { RelatedPages } from '@components/content-blocks/related-pages'
 import { SectionTitle } from '@components/content-blocks/section-title'
 import { Prose } from '@components/prose'
+import { SectionHeading } from '@components/section-heading'
 import { readingMinutes } from './reading-time'
 import { buildToc } from './toc'
 import type { ContentPageProps as Props } from './types'
@@ -77,7 +78,13 @@ const pad = (index: number) => String(index + 1).padStart(2, '0')
         {
           sections.map((section, index) => (
             <section aria-labelledby={`${section.id}-heading`} id={section.id} class="scroll-mt-28">
-              <SectionTitle headingId={`${section.id}-heading`} title={section.title} kanji={section.kanji} icon={section.icon} number={numbered ? pad(index) : undefined} />
+              {section.emblem ? (
+                <SectionHeading headingId={`${section.id}-heading`} title={section.title} kanji={section.kanji ?? ''} emblem={section.emblem}>
+                  {numbered && <span slot="tools" aria-hidden="true" class="font-label text-editorial-ink text-sm font-bold tabular-nums">{pad(index)}</span>}
+                </SectionHeading>
+              ) : (
+                <SectionTitle headingId={`${section.id}-heading`} title={section.title} kanji={section.kanji} icon={section.icon} number={numbered ? pad(index) : undefined} />
+              )}
               <div class="pt-5">
                 <Prose blocks={section.blocks} />
               </div>
