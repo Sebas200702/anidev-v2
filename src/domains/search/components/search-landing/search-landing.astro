@@ -5,14 +5,12 @@
  * @module domains/search/components/search-landing
  * @remarks
  * Pure view of a {@link LandingView}: trending searches beside the
- * signed-in user's recent ones, one tile per catalog, search by image, the
- * most common anime genres and the top rated anime. Every part hides when
- * empty.
+ * signed-in user's recent ones, one tile per catalog, the most common anime
+ * genres and the top rated anime. Every part hides when empty.
  */
 import type { LandingView } from '@search/services/search-page'
 import LandingCatalogs from './landing-catalogs.astro'
 import LandingGenres from './landing-genres.astro'
-import LandingImage from './landing-image.astro'
 import LandingRecents from './landing-recents.astro'
 import LandingTop from './landing-top.astro'
 import LandingTrending from './landing-trending.astro'
@@ -37,7 +35,6 @@ const genres = toGenreLinks(view.genres)
     )
   }
   <LandingCatalogs tiles={toCatalogTiles(view.counts)} />
-  <LandingImage sampleId={view.topAnime[0]?.malId} />
   {genres.length > 0 && <LandingGenres genres={genres} />}
   {view.topAnime.length > 0 && <LandingTop anime={view.topAnime} />}
 </div>

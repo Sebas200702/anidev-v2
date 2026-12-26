@@ -3,8 +3,7 @@
  *
  * @module domains/search/components/search-bar/image-search/image-search-body
  * @remarks
- * Shared by the popover panel and the `/search` landing; the wrapper element
- * stays with each of them.
+ * Body of the popover panel, which owns the wrapper element and the drop.
  */
 import { ImageSearchDropzone } from './image-search-dropzone'
 import { ImageSearchFields } from './image-search-fields'
@@ -13,11 +12,10 @@ import type { PanelSearch } from './types'
 type Props = {
   search: PanelSearch
   dragging: boolean
-  dropHandlers?: Parameters<typeof ImageSearchDropzone>[0]['dropHandlers']
 }
 
 /** The controls of a search by image, as siblings of the caller's column. */
-export function ImageSearchBody({ search, dragging, dropHandlers }: Props) {
+export function ImageSearchBody({ search, dragging }: Props) {
   return (
     <>
       <ImageSearchDropzone
@@ -25,7 +23,6 @@ export function ImageSearchBody({ search, dragging, dropHandlers }: Props) {
         previewUrl={search.previewUrl}
         isDragging={dragging}
         inputRef={search.fileInputRef}
-        dropHandlers={dropHandlers}
         onFileChange={(event) => {
           const picked = event.target.files?.[0]
           if (picked) search.searchFile(picked)

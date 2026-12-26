@@ -71,7 +71,6 @@ export const SECTION_EMBLEMS: Readonly<Record<string, PixelEmblemName>> = {
   読者層: 'person',
   対象層: 'person',
   履歴: 'clock',
-  画像検索: 'magnifier',
   画質: 'image',
   同時: 'link',
   紹介: 'star',
