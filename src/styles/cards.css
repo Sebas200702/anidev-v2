@@ -122,6 +122,18 @@
   box-shadow: var(--spine), var(--shadow-hard);
 }
 
+/* The volume pulled from a shelf: thicker spine and a deeper hard shadow. */
+.manga-spine-pulled {
+  box-shadow:
+    -1px 0 0 var(--color-surface),
+    -3px 0 0 var(--color-neutral-500),
+    -5px 0 0 var(--color-surface-raised),
+    -7px 0 0 var(--color-neutral-500),
+    -9px 0 0 var(--color-surface-raised),
+    -11px 0 0 var(--color-neutral-500),
+    8px 8px 0 var(--color-brand-800);
+}
+
 /* Phones: the home shelves wrap the card's meta line instead of cutting it. */
 @media (max-width: 767.98px) {
   [data-home-section] [data-card-part="meta"] {
