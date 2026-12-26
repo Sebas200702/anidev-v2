@@ -75,11 +75,17 @@ describe('mapChapterPageBlocks', () => {
       { icon: 'book', label: '19 pages' },
     ])
     expect(context.nav).toEqual({
-      previous: { label: 'Ch. 117', title: 'Fate', href: '/manga/2/chapter/1' },
+      previous: {
+        label: 'Ch. 117',
+        title: 'Fate',
+        href: '/manga/2/chapter/1',
+        imageUrl: manga.imageUrl,
+      },
       next: {
         label: 'Ch. 119 · Next',
         title: 'Chapter 119',
         href: '/manga/2/chapter/3',
+        imageUrl: manga.imageUrl,
       },
     })
   })
