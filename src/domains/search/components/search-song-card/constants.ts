@@ -4,8 +4,8 @@
  * @module domains/search/components/search-song-card/constants
  */
 
-/** Bars drawn in the list row's waveform lane. */
-export const WAVEFORM_BARS = 56
+/** Bars drawn in the row's waveform column: enough for its widest size. */
+export const WAVEFORM_BARS = 96
 
 /** Bar heights in px, from shortest to tallest (`h-1` … `h-5`). */
 export const WAVEFORM_HEIGHT_PX = [4, 6, 8, 10, 12, 14, 16, 20] as const

@@ -36,10 +36,10 @@ export const COVER_SIZES: Record<SearchRowLayout, string | undefined> = {
   list: undefined,
 }
 
-/** The list view: song rows keep their own cards, the rest a divided list. */
+/** The list view: a divided list; song rows have their own rule colour. */
 export const LIST_VIEW_CLASSES = {
   songs:
-    'hidden gap-2.5 max-md:grid xl:grid-cols-2 group-has-[#search-view-list:checked]/results:grid',
+    'divide-neutral-800 hidden flex-col divide-y max-md:flex group-has-[#search-view-list:checked]/results:flex',
   rows: 'divide-border hidden flex-col divide-y max-md:flex group-has-[#search-view-list:checked]/results:flex',
 } as const
 

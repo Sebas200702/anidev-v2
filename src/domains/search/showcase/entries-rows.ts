@@ -49,7 +49,7 @@ export const searchRowShowcaseEntries: readonly ShowcaseEntry[] = [
     slug: 'search-song-card',
     title: 'SearchSongCard',
     summary:
-      'Song list row: cover play stamp, waveform progress, joined store bar.',
+      'Song list row: record cover, anime column, waveform progress and ⋮ store menu.',
     component: SearchSongCard,
     row: searchSongRowFixture,
     load: loadRowCard('music'),

@@ -14,6 +14,8 @@ export interface SearchResultRow extends Omit<QuickSearchRow, 'href'> {
   key: string
   /** Page the hit opens; absent when it would only search its own catalog. */
   href?: string
+  /** `meta` split for the song row's two-line column; else `meta` is one line. */
+  metaLines?: readonly string[]
   /** Round thumbnail (people). */
   isRound?: boolean
 }

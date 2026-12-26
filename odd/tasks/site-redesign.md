@@ -24,7 +24,7 @@ owner decision is written in the PR and skipped.
 - [x] T1 (S2) emblem and scene components, colour mapping, square icons, `/about` credit (PR #334)
 - [x] T2 (S3, S4) section header and slider
 - [x] T3 (S5) score corner, record arc, spines, radius, portrait people
-- [ ] T4 (S5) new song row in every view
+- [x] T4 (S5) new song row in every view
 - [ ] T5 (S6) home
 - [ ] T6 (S7) anime detail and tabs, watch order, Grid/List
 - [ ] T7 (S7) manga detail, volumes, adaptation, reading order
@@ -63,3 +63,10 @@ owner decision is written in the PR and skipped.
   although `Search-studios` still draws one; a transparent dark logo can read
   poorly on the dark surface. The search character card has no voice-actor
   thumbnail yet (the search payload has no VA image): T10 adds it.
+- L7, T4: `SearchSongCard` is the new row (`styles/song-row.css`, container
+  queries on the row, as in `Song-row`); the store bar and the phone bottom
+  sheet are gone, stores sit in the ⋮ menu. Anime theme rows read "Opening 1" /
+  "Eps 1-14"; artist and search rows show the anime title only (their data has
+  no theme number or range). The search list view is one column, as boards
+  draw it. A local Redis snapshot
+  (`dump.rdb`) was committed from T1 on; T3 untracks it.
