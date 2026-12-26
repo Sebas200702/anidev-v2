@@ -14,6 +14,7 @@ import '@styles/global.css'
 import { Font } from 'astro:assets'
 import { ClientRouter } from 'astro:transitions'
 import { IconSprite } from '@components/icon'
+import { PixelEmblemSprite } from '@components/pixel-emblem'
 import { BottomNav } from '@components/bottom-nav'
 import Confirm from '@components/confirm/confirm.astro'
 import Toaster from '@components/toaster/toaster.astro'
@@ -78,6 +79,7 @@ const { isBare = false, jsonLd, ...head } = Astro.props
   </head>
   <body>
     <IconSprite />
+    <PixelEmblemSprite />
     <div id="modal-root"></div>
     <NavigationProgress />
     <!--

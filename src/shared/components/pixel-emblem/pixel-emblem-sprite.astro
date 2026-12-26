@@ -1,0 +1,14 @@
+---
+/**
+ * PixelEmblemSprite — the `<symbol>` of every {@link PixelEmblem}.
+ *
+ * @module shared/components/pixel-emblem/pixel-emblem-sprite
+ * @remarks Rendered once per page by the base layout, hidden and out of the
+ * layout flow (not `display: none`, which some engines skip for `<use>`).
+ */
+import sprite from './sprite.svg?raw'
+---
+
+<div aria-hidden="true" class="pointer-events-none absolute size-0 overflow-hidden">
+  <Fragment set:html={sprite} />
+</div>

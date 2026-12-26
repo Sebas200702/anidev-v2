@@ -1,0 +1,21 @@
+---
+/**
+ * PixelEmblem — a 16x16 pixel emblem drawn from the page's emblem sprite.
+ *
+ * @module shared/components/pixel-emblem
+ * @remarks Decorative: the word beside it carries the meaning. The colours
+ * come from the brand and neutral tokens, so a user accent recolours it.
+ *
+ * @example
+ * ```astro
+ * <PixelEmblem name="star" class="size-6" />
+ * ```
+ */
+import type { PixelEmblemProps as Props } from './types'
+
+const { name, class: className = 'size-4' } = Astro.props as Props
+---
+
+<svg aria-hidden="true" focusable="false" class:list={['shrink-0', className]} viewBox="0 0 16 16">
+  <use href={`#emb-${name}`} />
+</svg>
