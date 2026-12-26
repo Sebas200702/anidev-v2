@@ -10,7 +10,7 @@
  * Built to hold at ~160 px (two mobile columns, six desktop columns). The
  * poster carries three overlays: the shared {@link StatusChip} top-left, a
  * `#N` rank badge top-right (top {@link ANIME_CARD_RANK_BADGE_MAX} only) and
- * the score bottom-right (hidden without a score). Below it the title wraps
+ * the stepped score corner bottom-right (hidden without a score). Below it the title wraps
  * to two lines over a mono meta line — `TV · Fall 2023 · 28 EP`
  * ({@link getAnimeCardMeta}). Hover and focus share one state: brand border
  * with the hard offset shadow and a focus-coloured title. `data-format` carries
@@ -26,14 +26,13 @@
  * @see {@link AnimeCard}
  * @see {@link mapAnimeCard}
  */
-import { Icon } from '@components/icon'
 import Picture from '@components/picture/picture.astro'
+import { ScoreCorner } from '@components/score-corner'
 import { StatusChip } from '@components/status-chip'
 import { QueueAddButton } from '@components/queue-add-button'
 import { buildCatalogHref } from '@utils/entity-route'
 import { mediaWidthsUpTo, toLqipUrl } from '@utils/media-variant'
 import type { AnimeCard } from '@anime/types'
-import { IconStarFilled } from '@components/icon/icons'
 import { getAnimeCardMeta, getAnimeCardRankLabel } from './meta'
 
 interface Props {
@@ -85,20 +84,7 @@ const overlayClass =
           </span>
         )
       }
-      {
-        anime.score != null && (
-          <span
-            data-card-part="score"
-            class:list={[
-              overlayClass,
-              'border-border-strong bg-surface/90 text-on-surface right-2 bottom-2 border',
-            ]}
-          >
-            <Icon icon={IconStarFilled} class="text-editorial-ink size-3" aria-hidden="true" />
-            {anime.score}
-          </span>
-        )
-      }
+      {anime.score != null && <ScoreCorner score={anime.score} />}
     </div>
     <div class="flex min-w-0 flex-col gap-1 px-0.5">
       <h3

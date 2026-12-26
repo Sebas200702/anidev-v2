@@ -32,7 +32,7 @@ const { related } = Astro.props as Props
           href={buildCatalogHref('anime', anime.malId, anime.title)}
           class="group focus-visible:outline-focus flex items-center gap-3 rounded-md focus-visible:outline-2 focus-visible:outline-offset-4"
         >
-          <span class="border-border group-hover:border-focus aspect-2/3 w-12 shrink-0 overflow-hidden rounded-md border">
+          <span class="border-border group-hover:border-focus aspect-2/3 w-12 shrink-0 overflow-hidden rounded-editorial border">
             <Picture
               imageUrl={anime.imageUrl}
               smallImageUrl={toLqipUrl(anime.imageUrl)}

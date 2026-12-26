@@ -1,0 +1,99 @@
+/* Card details of the redesign: the stepped score corner, the record arc of a
+   song card and the stacked spines of a manga cover. Unlayered on purpose:
+   the spine must win over the hover shadow utilities. */
+
+/* ── Score corner — bottom right of a cover, cut from the page surface ───── */
+.score-corner {
+  position: absolute;
+  z-index: 2;
+  right: 0;
+  bottom: 0;
+  align-items: center;
+  gap: 5px;
+  padding: 9px 10px 7px 13px;
+  background: var(--color-surface);
+  color: var(--color-neutral-50);
+  font: 700 0.6875rem / 1 var(--font-label);
+  letter-spacing: 0.08em;
+  clip-path: polygon(
+    12px 0,
+    100% 0,
+    100% 100%,
+    0 100%,
+    0 12px,
+    4px 12px,
+    4px 8px,
+    8px 8px,
+    8px 4px,
+    12px 4px
+  );
+}
+.score-corner svg {
+  width: 12px;
+  height: 12px;
+  flex: none;
+  color: var(--color-brand-300);
+}
+.score-corner[data-size="sm"] {
+  gap: 2px;
+  padding: 4px 2px 2px 5px;
+  font-size: 0.5625rem;
+  letter-spacing: 0;
+  clip-path: polygon(
+    6px 0,
+    100% 0,
+    100% 100%,
+    0 100%,
+    0 6px,
+    2px 6px,
+    2px 4px,
+    4px 4px,
+    4px 2px,
+    6px 2px
+  );
+}
+.score-corner[data-size="sm"] svg {
+  width: 7px;
+  height: 7px;
+}
+:is(section, aside, article).bg-surface-raised .score-corner {
+  background: var(--color-surface-raised);
+}
+
+/* ── Record arc — a thin disc behind a song card, outside its cover ──────── */
+.record-arc {
+  position: absolute;
+  z-index: -1;
+  top: 8px;
+  right: -12px;
+  width: calc(100% - 20px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      closest-side,
+      transparent calc(100% - 9px),
+      color-mix(in srgb, var(--color-neutral-50) 16%, transparent)
+        calc(100% - 8px),
+      transparent calc(100% - 7px),
+      transparent calc(100% - 5px),
+      color-mix(in srgb, var(--color-neutral-50) 13%, transparent)
+        calc(100% - 4px),
+      transparent calc(100% - 3px)
+    ),
+    var(--color-neutral-950);
+  box-shadow: inset 0 0 0 1px var(--color-neutral-500);
+}
+
+/* ── Manga spine — stacked volumes on the left edge of a cover ───────────── */
+.manga-spine {
+  --spine:
+    -1px 0 0 var(--color-surface), -2px 0 0 var(--color-neutral-500),
+    -3px 0 0 var(--color-surface-raised), -4px 0 0 var(--color-neutral-500),
+    -5px 0 0 var(--color-surface-raised), -6px 0 0 var(--color-neutral-500);
+  box-shadow: var(--spine);
+}
+.group:is(:hover, :focus-visible) .manga-spine {
+  box-shadow: var(--spine), var(--shadow-hard);
+}

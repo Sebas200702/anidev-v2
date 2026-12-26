@@ -35,6 +35,7 @@ const { work } = Astro.props as Props
     class="group focus-visible:outline-focus flex min-w-0 flex-col gap-2.5 rounded-md focus-visible:outline-2 focus-visible:outline-offset-4"
   >
     <div
+      class:list={[work.medium === 'manga' && 'manga-spine']}
       class="border-border group-hover:border-focus group-hover:shadow-hard group-focus-visible:border-focus group-focus-visible:shadow-hard relative aspect-2/3 overflow-hidden rounded-lg border transition-[border-color,box-shadow] duration-300"
     >
       <Picture

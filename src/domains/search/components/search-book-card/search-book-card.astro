@@ -4,21 +4,20 @@
  *
  * @module domains/search/components/search-book-card
  * @remarks
- * Same anatomy as `AnimeCard` (status chip top-left, score bottom-right,
- * title, mono facts) on a book-shaped cover. The card links to the manga page
+ * Same anatomy as `AnimeCard` (status chip top-left, score corner bottom-right,
+ * title, mono facts) on a book-shaped cover with stacked spines on its left. The card links to the manga page
  * (and stays a plain tile only when a row has no destination). A manga with
  * an id gets the add-to-queue button on the cover's bottom-left corner,
  * which asks which chapters to queue.
  */
-import { Icon } from '@components/icon'
 import { MediaPlaceholder } from '@components/media-placeholder'
 import Picture from '@components/picture/picture.astro'
 import { mediaWidthsUpTo, toLargeMediaUrl, toLqipUrl } from '@utils/media-variant'
+import { ScoreCorner } from '@components/score-corner'
 import { StatusChip } from '@components/status-chip'
 import type { SearchResultRow } from '@search/mappers/search-result-row'
 import { QueueAddButton } from '@components/queue-add-button'
 import { getRowQueueRequest } from '@search/utils/row-queue-request'
-import { IconStarFilled } from '@components/icon/icons'
 interface Props {
   row: SearchResultRow
   /** Rendered cover width (`<img sizes>`); makes the cover responsive. */
@@ -35,7 +34,7 @@ const queueRequest = getRowQueueRequest(row)
     href={row.href}
     class="group focus-visible:outline-focus flex w-full min-w-0 flex-col gap-2.5 rounded-md focus-visible:outline-2 focus-visible:outline-offset-4"
   >
-    <div class="border-border bg-surface-raised group-hover:border-focus group-hover:shadow-hard relative grid aspect-2/3 place-items-center overflow-hidden rounded-lg border transition-[border-color,box-shadow] duration-300">
+    <div class="manga-spine border-border bg-surface-raised group-hover:border-focus group-hover:shadow-hard relative grid aspect-2/3 place-items-center overflow-hidden rounded-lg border transition-[border-color,box-shadow] duration-300">
       {
         row.imageUrl ? (
           <span class="absolute inset-0">
@@ -53,14 +52,7 @@ const queueRequest = getRowQueueRequest(row)
           </span>
         )
       }
-      {
-        row.score && (
-          <span class="font-label border-border-strong bg-surface/90 text-on-surface rounded-editorial absolute right-2 bottom-2 inline-flex items-center gap-1 border px-1.5 py-1 text-11 leading-none font-semibold tracking-wider">
-            <Icon icon={IconStarFilled} aria-hidden="true" class="text-editorial-ink size-3" />
-            {row.score}
-          </span>
-        )
-      }
+      {row.score && <ScoreCorner score={row.score} />}
     </div>
     <div class="flex min-w-0 flex-col gap-1 px-0.5">
       <h3

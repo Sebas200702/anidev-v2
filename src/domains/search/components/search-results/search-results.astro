@@ -5,8 +5,8 @@
  * @module domains/search/components/search-results
  * @remarks
  * Each catalog gets the card the approved mockup gives it: `AnimeCard`
- * posters, round character portraits, book covers for manga, song cards
- * tiles with store links and a preview for music, round portraits for
+ * posters, character portrait cards, book covers for manga, song cards
+ * tiles with store links and a preview for music, portrait cards for
  * artists and staff, and a list for studios and magazines. Layout comes
  * from {@link splitResults}. The list view swaps posters and portraits for
  * compact rows, and song tiles for waveform rows.
@@ -38,7 +38,7 @@ interface Props {
   /** Accessible name of the list. */
   heading: string
   anime?: AnimeCardData[]
-  /** Character results, shown as a round-portrait grid. */
+  /** Character results, shown as a portrait-card grid. */
   characters?: CharacterSearchCard[]
   rows?: SearchResultRow[]
   /** How `rows` are drawn. */
@@ -101,7 +101,7 @@ const ListCard = isSongs ? SearchSongCard : SearchListRow
   characters.length > 0 && (
     <ul aria-label={heading} class:list={[PORTRAIT_GRID, gridToggle]}>
       {characters.map((card) => (
-        <li class="flex min-w-0 justify-center">
+        <li class="flex min-w-0 flex-col">
           <SearchCharacterCard character={card} />
         </li>
       ))}

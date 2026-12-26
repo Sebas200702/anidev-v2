@@ -1,0 +1,60 @@
+---
+/**
+ * PortraitCard — a person (character, artist, staff) as a portrait card.
+ *
+ * @module shared/components/portrait-card
+ * @remarks
+ * The cast card of the anime and manga pages: a 3:4 portrait with the badge
+ * and name over a bottom fade, and a footer with one fact line. People are
+ * always portrait rectangles; round images are kept for site users. The name
+ * and facts are never cut.
+ *
+ * @example
+ * ```astro
+ * <PortraitCard name="Frieren" href="/character/184947" badge="Main"
+ *   footerLabel="Japanese" footerText="Atsumi Tanezaki" />
+ * ```
+ */
+import { MediaPlaceholder } from '@components/media-placeholder'
+import Picture from '@components/picture/picture.astro'
+import { MEDIA_CARD_SIZES, MEDIA_CARD_WIDTHS, toLqipUrl } from '@utils/media-variant'
+import type { PortraitCardProps } from './types'
+
+const { name, href, label, imageUrl, placeholder = 'character-portrait', badge, footerLabel, footerText } =
+  Astro.props as PortraitCardProps
+const Tag = href ? 'a' : 'div'
+const hasFooter = Boolean(footerLabel || footerText)
+---
+
+<article class="group/portrait flex min-w-0 flex-1 flex-col">
+  <Tag
+    href={href}
+    aria-label={label}
+    class="border-border bg-surface-raised group-hover/portrait:border-focus group-hover/portrait:shadow-hard focus-visible:outline-focus focus-visible:border-focus flex flex-1 flex-col overflow-hidden rounded-lg border transition-[border-color,box-shadow] duration-200 focus-visible:outline-2 focus-visible:outline-offset-4"
+  >
+    <span class="on-media relative block aspect-3/4 overflow-hidden">
+      {
+        imageUrl ? (
+          <span class="absolute inset-0 transition-transform duration-500 ease-out group-hover/portrait:scale-105 motion-reduce:transition-none">
+            <Picture imageUrl={imageUrl} smallImageUrl={toLqipUrl(imageUrl)} sizes={MEDIA_CARD_SIZES} widths={MEDIA_CARD_WIDTHS} imageStyles="size-full" fit="portrait-crop-tall" width={240} height={320} alt="" />
+          </span>
+        ) : (
+          <MediaPlaceholder kind={placeholder} />
+        )
+      }
+      <span aria-hidden="true" class="from-shade via-shade/75 absolute inset-x-0 bottom-0 h-3/4 bg-linear-to-t via-35% to-transparent"></span>
+      <span class="absolute inset-x-3 bottom-3 flex flex-col gap-1.5">
+        {badge && <span class="font-label bg-editorial-accent text-on-brand self-start rounded-sm px-1.5 py-0.5 text-10 font-bold tracking-[0.2em] uppercase">{badge}</span>}
+        <span class="font-heading text-veil text-sm font-bold wrap-anywhere md:text-base">{name}</span>
+      </span>
+    </span>
+    {
+      hasFooter && (
+        <span class="flex flex-col gap-0.5 px-3 pt-2.5 pb-3">
+          {footerLabel && <span class="plate-label">{footerLabel}</span>}
+          {footerText && <span class="text-on-surface text-sm wrap-anywhere">{footerText}</span>}
+        </span>
+      )
+    }
+  </Tag>
+</article>

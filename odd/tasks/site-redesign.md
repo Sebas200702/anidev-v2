@@ -23,7 +23,7 @@ owner decision is written in the PR and skipped.
 
 - [x] T1 (S2) emblem and scene components, colour mapping, square icons, `/about` credit (PR #334)
 - [x] T2 (S3, S4) section header and slider
-- [ ] T3 (S5) score corner, record arc, spines, radius, portrait people
+- [x] T3 (S5) score corner, record arc, spines, radius, portrait people
 - [ ] T4 (S5) new song row in every view
 - [ ] T5 (S6) home
 - [ ] T6 (S7) anime detail and tabs, watch order, Grid/List
@@ -58,3 +58,8 @@ owner decision is written in the PR and skipped.
 - L5, T2: home and player boards draw 26px section titles (`size="lg"`), the
   other boards keep 20px. The home wrapper widens each block by 48px from
   1100px so `content-visibility` does not clip the margin emblem.
+- L6, T3: the boards clip the spine inside the rounded poster; S5 asks for it,
+  so it is drawn on the cover frame. Studio logos lost the white plate (S5),
+  although `Search-studios` still draws one; a transparent dark logo can read
+  poorly on the dark surface. The search character card has no voice-actor
+  thumbnail yet (the search payload has no VA image): T10 adds it.

@@ -33,7 +33,7 @@ const { context } = Astro.props as Props
                 <span
                   class:list={[
                     'border-border-strong block shrink-0 overflow-hidden border',
-                    isRound ? 'size-9 rounded-full' : 'h-11 w-8 rounded-lg',
+                    'rounded-editorial h-11 w-8',
                   ]}
                 >
                   <Picture imageUrl={imageUrl} smallImageUrl={toLqipUrl(imageUrl)} alt="" imageStyles="size-full" fit={isRound ? 'portrait-crop' : undefined} sizes="36px" widths={mediaWidthsUpTo(160)} width={36} height={44} />

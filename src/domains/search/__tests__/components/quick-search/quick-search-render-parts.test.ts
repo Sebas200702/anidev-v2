@@ -57,7 +57,7 @@ describe('render parts', () => {
 
   it('makes thumbs with and without an image', () => {
     const empty = makeThumb('round')
-    expect(empty.className).toContain('rounded-full')
+    expect(empty.className).toContain('rounded-editorial')
     expect(empty.children).toHaveLength(0)
     const logo = makeThumb('logo', '/media/studio/1/logo')
     expect(logo.className).toContain('object-contain')

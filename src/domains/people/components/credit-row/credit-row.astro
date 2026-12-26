@@ -1,7 +1,7 @@
 ---
 /**
- * CreditRow — a work a person is credited on: poster, title, positions, year
- * and score.
+ * CreditRow — a work a person is credited on: poster with its score corner,
+ * title, positions and year.
  *
  * @module domains/people/components/credit-row
  * @remarks
@@ -15,12 +15,11 @@
  * ```
  */
 import Picture from '@components/picture/picture.astro'
+import { ScoreCorner } from '@components/score-corner'
 import { MEDIA_THUMB_WIDTHS, toLqipUrl } from '@utils/media-variant'
-import { IconStarFilled } from '@components/icon/icons'
 import type { PersonCredit } from '@people/types'
 import { getWorkHref } from '@people/components/work-card'
 import { splitPositions } from './helpers'
-import { Icon } from '@components/icon'
 
 interface Props {
   credit: PersonCredit
@@ -35,16 +34,19 @@ const positions = splitPositions(credit.positions)
     href={getWorkHref(credit)}
     class="group focus-visible:outline-focus flex min-w-0 items-center gap-4 py-3 focus-visible:outline-2 focus-visible:-outline-offset-2"
   >
-    <Picture
-      imageUrl={credit.imageUrl}
-      smallImageUrl={toLqipUrl(credit.imageUrl)}
- sizes="56px"
- widths={MEDIA_THUMB_WIDTHS}
-      imageStyles="border-border h-20 w-14 shrink-0 rounded-md border"
-      width={56}
-      height={80}
-      alt=""
-    />
+    <span class:list={['rounded-editorial relative shrink-0', credit.medium === 'manga' && 'manga-spine']}>
+      <Picture
+        imageUrl={credit.imageUrl}
+        smallImageUrl={toLqipUrl(credit.imageUrl)}
+        sizes="56px"
+        widths={MEDIA_THUMB_WIDTHS}
+        imageStyles="border-border h-20 w-14 rounded-editorial border"
+        width={56}
+        height={80}
+        alt=""
+      />
+      {credit.score ? <ScoreCorner score={credit.score.toFixed(2)} size="sm" /> : null}
+    </span>
     <span class="flex min-w-0 flex-1 flex-col gap-1">
       <span
         data-title-en={credit.titleEnglish || undefined}
@@ -57,14 +59,6 @@ const positions = splitPositions(credit.positions)
         <span class="text-on-surface-muted line-clamp-2 text-sm">{positions.join(', ')}</span>
       )}
     </span>
-    <span class="font-label text-on-surface-muted flex shrink-0 flex-col items-end gap-1 text-xs tabular-nums">
-      {credit.year ? <span>{credit.year}</span> : null}
-      {credit.score ? (
-        <span class="flex items-center gap-1">
-          <Icon icon={IconStarFilled} aria-hidden="true" class="text-warning size-3" />
-          {credit.score.toFixed(2)}
-        </span>
-      ) : null}
-    </span>
+    {credit.year ? <span class="font-label text-on-surface-muted shrink-0 text-xs tabular-nums">{credit.year}</span> : null}
   </a>
 </li>

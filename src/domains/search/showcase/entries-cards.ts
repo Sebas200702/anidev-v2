@@ -27,8 +27,7 @@ export const searchCardShowcaseEntries: readonly ShowcaseEntry[] = [
     slug: 'search-character-card',
     title: 'SearchCharacterCard',
     owner: 'search',
-    summary:
-      'Round-portrait character tile: name, Japanese voice actor, cast role.',
+    summary: 'Portrait character card: cast role, name, Japanese voice actor.',
     component: SearchCharacterCard,
     fixture: { character: searchCharacterCardFixture },
     load: loadCharacterCard,

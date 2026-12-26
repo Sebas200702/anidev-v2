@@ -1,11 +1,11 @@
 ---
 /**
- * PersonAvatar — round portrait for cast and staff rows.
+ * PersonAvatar — portrait rectangle for cast and staff rows.
  *
  * @module domains/anime/components/person-avatar
  * @remarks
  * Without a photo it shows the staff {@link MediaPlaceholder} (small tier:
- * 72px), and `Picture` shows the same plate while the photo loads or if it
+ * 48x72px), and `Picture` shows the same plate while the photo loads or if it
  * fails, so rows keep their rhythm. The image is decorative next to the
  * visible name (`alt=""`).
  *
@@ -26,7 +26,7 @@ const { imageUrl } = Astro.props as Props
 ---
 
 <span
-  class="border-editorial-accent bg-surface relative flex size-18 shrink-0 items-center justify-center overflow-hidden rounded-full border-[3px]"
+  class="border-editorial-accent bg-surface rounded-editorial relative flex h-18 w-12 shrink-0 items-center justify-center overflow-hidden border-[3px]"
 >
   {
     imageUrl ? (
@@ -34,11 +34,11 @@ const { imageUrl } = Astro.props as Props
         <Picture
           imageUrl={imageUrl}
           smallImageUrl={toLqipUrl(imageUrl)}
- sizes="72px"
+ sizes="48px"
  widths={MEDIA_THUMB_WIDTHS}
           imageStyles="size-full"
           fit="portrait-crop"
-          width={72}
+          width={48}
           height={72}
           alt=""
         />

@@ -54,7 +54,7 @@ export const DETAIL_CARD_GRID = {
   cast: {
     summary:
       'grid-cols-2 @lg:grid-cols-3 @4xl:grid-cols-4 @max-4xl:[&>li:nth-child(n+7)]:hidden',
-    full: 'grid-cols-[repeat(auto-fill,minmax(11rem,1fr))]',
+    full: 'grid-cols-2 @md:grid-cols-[repeat(auto-fill,minmax(11rem,1fr))]',
   },
 } as const
 

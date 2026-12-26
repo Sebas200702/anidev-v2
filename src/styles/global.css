@@ -10,7 +10,8 @@
    - base.css       scrollbars, scroll helpers, icon stroke, app shell grid
    - utilities.css  shared @apply classes: motifs, buttons, type scale
    - media.css      logo outline and the hatch placeholder plate
-   - pixel-art.css  the colour mapping of the pixel illustrations */
+   - pixel-art.css  the colour mapping of the pixel illustrations
+   - cards.css      score corner, record arc, manga spines */
 @import "./tokens.css";
 @import "./type-scale.css";
 @import "./motion.css";
@@ -18,6 +19,7 @@
 @import "./utilities.css";
 @import "./media.css";
 @import "./pixel-art.css";
+@import "./cards.css";
 @import "./section-heading.css";
 @import "./lyrics.css";
 @import "./skeleton.css";
