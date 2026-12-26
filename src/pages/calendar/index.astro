@@ -1,0 +1,73 @@
+---
+/**
+ * Release calendar (`/calendar`): a week of episodes and chapters, or a
+ * season of premieres (`?view=season`).
+ *
+ * @module pages/calendar/index
+ * @remarks Japan data is rendered here; "today", "Now", the countdown and the
+ * local hours are computed in the browser. Edge cached for a short window
+ * (see `@middleware/html-cache`).
+ */
+import { CalendarHero, CalendarViews } from '@anime/components/calendar-hero'
+import { buildWeekView, CalendarWeek } from '@anime/components/calendar-week'
+import { calendarService } from '@anime/services/calendar'
+import type { CalendarEpisode } from '@anime/types'
+import { nextOnAir } from '@anime/utils/calendar-agenda'
+import { addDays } from '@anime/utils/calendar-time'
+import { parseWeekParams } from '@anime/utils/calendar-url'
+import { config } from '@config/index'
+import Base from '@layouts/base-layout.astro'
+import { mangaCalendarService } from '@manga/services/manga-calendar'
+import type { CalendarChapter } from '@manga/types'
+import { getLandingMetadata } from '@seo/utils/landing-metadata'
+import { ServiceUnavailable } from '@shared/components/service-unavailable'
+import { InfraError } from '@shared/errors/app-error'
+import { buildCatalogHref } from '@utils/entity-route'
+
+const now = Date.now()
+const week = parseWeekParams(Astro.url.searchParams, now)
+let data: { episodes: CalendarEpisode[]; chapters: CalendarChapter[] } | undefined
+try {
+  const [episodes, chapters] = await Promise.all([
+    calendarService.getWeek(week.monday),
+    mangaCalendarService.getChapters(week.monday, addDays(week.monday, 6)),
+  ])
+  data = { episodes, chapters }
+} catch (error) {
+  if (!(error instanceof InfraError)) throw error
+  Astro.response.status = 503
+}
+
+const view = data ? buildWeekView(data.episodes, data.chapters, week.monday, week.day) : null
+const upcoming = view ? nextOnAir(view.anime, now) : undefined
+const next =
+  upcoming && upcoming.at !== null
+    ? {
+        title: upcoming.title,
+        href: buildCatalogHref('anime', upcoming.malId, upcoming.title),
+        posterUrl: upcoming.posterUrl,
+        artUrl: upcoming.artUrl,
+        at: upcoming.at,
+      }
+    : null
+---
+
+<Base {...getLandingMetadata('/calendar', config.baseUrl)} imageUrl={config.baseImage}>
+  {
+    data ? (
+      <div class="page-gutter flex flex-col gap-8 py-8 lg:gap-2">
+        <CalendarHero today={week.today} now={now} view="week" next={next} />
+        <CalendarViews view="week" />
+        <div class="lg:mt-3">
+          <CalendarWeek {...data} {...week} />
+        </div>
+      </div>
+    ) : (
+      <ServiceUnavailable
+        title="We could not load the calendar right now"
+        message="Something went wrong on our side. Please retry in a moment."
+        retryHref={Astro.url.pathname}
+      />
+    )
+  }
+</Base>

@@ -1,0 +1,59 @@
+---
+/**
+ * WeekBar — the All/Anime/Manga filter with the day's counts, and the week
+ * arrows.
+ *
+ * @module domains/anime/components/calendar-week/week-bar
+ */
+import { Icon } from '@components/icon'
+import { IconArrowLeft, IconArrowRight, IconBook, IconDeviceTv, IconListDetails } from '@components/icon/icons'
+import { addDays, weekRange } from '@anime/utils/calendar-time'
+import { calendarHref } from '@anime/utils/calendar-url'
+import type { CalendarKind } from './types'
+
+interface Props {
+  monday: string
+  day: string
+  kind: CalendarKind
+  episodes: number
+  chapters: number
+}
+
+const { monday, day, kind, episodes, chapters } = Astro.props as Props
+const filters = [
+  { id: 'all', label: 'All', icon: IconListDetails, count: episodes + chapters },
+  { id: 'anime', label: 'Anime', icon: IconDeviceTv, count: episodes },
+  { id: 'manga', label: 'Manga', icon: IconBook, count: chapters },
+] as const
+const weekHref = (days: number) =>
+  calendarHref({ week: addDays(monday, days), kind: kind === 'all' ? null : kind })
+---
+
+<div class="flex flex-wrap items-center justify-between gap-x-8 gap-y-4">
+  <nav aria-label="Kind" class="w-full border-b border-neutral-800 md:w-110">
+    <ul class="font-label text-13 flex tracking-[0.04em]">
+      {
+        filters.map((filter) => (
+          <li class="flex-1">
+            <a
+              href={calendarHref({ week: monday, day, kind: filter.id === 'all' ? null : filter.id })}
+              data-kind-tab={filter.id}
+              aria-current={filter.id === kind ? 'page' : undefined}
+              class="group/kind focus-visible:outline-focus aria-[current=page]:border-brand-700 aria-[current=page]:text-editorial-ink -mb-px flex h-12 items-center justify-center gap-2 border-b-2 border-transparent px-3.5 whitespace-nowrap text-neutral-300 hover:text-neutral-50 focus-visible:outline-2 focus-visible:-outline-offset-2"
+            >
+              <Icon icon={filter.icon} aria-hidden="true" class="size-4" />
+              {filter.label}
+              <span data-kind-count={filter.id} class="rounded-editorial bg-surface-overlay text-10 text-on-surface-muted group-aria-[current=page]/kind:bg-brand-900 group-aria-[current=page]/kind:text-editorial-ink px-1.5 py-px tabular-nums">{filter.count}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+  <div class="flex flex-wrap items-center gap-2">
+    <a href={weekHref(-7)} class="button-secondary button-icon min-h-11 min-w-11" aria-label="Previous week"><Icon icon={IconArrowLeft} aria-hidden="true" class="size-4" /></a>
+    <a href={calendarHref()} class="button-tertiary min-h-11">Today</a>
+    <a href={weekHref(7)} class="button-secondary button-icon min-h-11 min-w-11" aria-label="Next week"><Icon icon={IconArrowRight} aria-hidden="true" class="size-4" /></a>
+    <h2 class="font-heading text-on-surface text-22 leading-tight font-bold max-md:w-full md:ml-3">{weekRange(monday)}</h2>
+  </div>
+</div>

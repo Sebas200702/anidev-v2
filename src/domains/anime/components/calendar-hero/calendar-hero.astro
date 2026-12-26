@@ -1,0 +1,38 @@
+---
+/**
+ * CalendarHero — title, today's date, the next episode (week view) and the
+ * wall calendar.
+ *
+ * @module domains/anime/components/calendar-hero
+ * @remarks The server writes Japan's date; the browser rewrites it with the
+ * viewer's.
+ */
+import { PixelScene } from '@components/pixel-scene'
+import { monthName, weekdayName } from '@anime/utils/calendar-time'
+import NextOnAir from './next-on-air.astro'
+import type { CalendarHeroProps as Props } from './types'
+
+const { today, now, view, next = null } = Astro.props as Props
+const isWeek = view === 'week'
+---
+
+<header
+  class:list={[
+    'grid min-w-0 items-center gap-5',
+    isWeek ? 'lg:grid-cols-[minmax(0,4fr)_minmax(0,6fr)_14rem] lg:gap-10' : 'lg:grid-cols-[minmax(0,1fr)_14rem] lg:gap-10',
+  ]}
+>
+  <div class="flex min-w-0 flex-col gap-3">
+    <h1 class="font-heading text-on-surface text-34 leading-none font-bold uppercase md:text-5xl">
+      Calendar<span lang="ja" aria-hidden="true" class="text-brand-300 ml-3 text-2xl tracking-[0.2em]">暦</span>
+    </h1>
+    <p class="kicker">Today · <span data-today-weekday>{weekdayName(today)}</span></p>
+    <p class="font-heading text-on-surface text-[clamp(3.25rem,6vw,5.25rem)] leading-[0.95] font-bold">
+      <span data-today-day>{Number(today.slice(8))}</span>{' '}
+      <span data-today-month class="text-brand-300">{monthName(today).slice(0, 3)}</span>
+    </p>
+    <p class="text-on-surface-muted">When the next episodes and chapters come out.</p>
+  </div>
+  {isWeek && <NextOnAir next={next} now={now} />}
+  <PixelScene name="wallcal" class="w-52 justify-self-center lg:col-start-[-2]" />
+</header>

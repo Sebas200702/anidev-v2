@@ -73,6 +73,16 @@ export const ANIME_LANDING_CACHE_PROFILE: PublicCacheProfile = {
 }
 
 /**
+ * The calendar and the partial its season list loads. "Today", "Now" and the
+ * countdown are computed in the browser from Japan data, so it takes the same
+ * short window as the anime landing.
+ */
+export const CALENDAR_PATHS = [
+  '/calendar',
+  '/partials/calendar/season',
+] as const
+
+/**
  * `Cache-Control` for non-sensitive authenticated HTML responses.
  * Uses `private, no-cache` instead of `private, no-store` so CDNs/shared
  * proxies never cache it while browsers preserve BFCache on Back/Forward.

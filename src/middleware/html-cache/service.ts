@@ -18,6 +18,7 @@ import { hasAuthCookie as hasAuthSessionCookie } from '@middleware/session-cooki
 import {
   ANIME_LANDING_CACHE_PROFILE,
   ANIME_LANDING_PATH,
+  CALENDAR_PATHS,
   CATALOG_HTML_CACHE_PROFILE,
   CATALOG_HTML_ROOTS,
   HTML_CACHE_TAG,
@@ -80,6 +81,9 @@ export const resolveHtmlCacheProfile = (
 ): PublicCacheProfile | undefined => {
   if (pathname === HOME_PATH) return HOME_HTML_CACHE_PROFILE
   if (pathname === ANIME_LANDING_PATH) return ANIME_LANDING_CACHE_PROFILE
+  if ((CALENDAR_PATHS as readonly string[]).includes(pathname)) {
+    return ANIME_LANDING_CACHE_PROFILE
+  }
   if ((STATIC_PAGE_PATHS as readonly string[]).includes(pathname)) {
     return CATALOG_HTML_CACHE_PROFILE
   }

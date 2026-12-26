@@ -1,0 +1,44 @@
+---
+/**
+ * CalendarZone — "Times in your time zone", with a picker behind "Change".
+ *
+ * @module domains/anime/components/calendar-zone
+ * @remarks The server writes Japan time; the browser writes the viewer's zone
+ * and shows the button.
+ */
+import { Icon } from '@components/icon'
+import { IconClock, IconX } from '@components/icon/icons'
+import { Modal } from '@components/modal'
+---
+
+<div data-calendar-zone class="text-on-surface-muted text-13 flex flex-wrap items-center gap-x-3 gap-y-2">
+  <Icon icon={IconClock} aria-hidden="true" class="size-4" />
+  <p class="min-w-55 flex-1 md:flex-none">
+    Times in your time zone: <b data-zone-name class="text-on-surface">Japan, UTC+9</b>{' · '}
+    <span data-zone-japan>Japan (JST) time</span>
+  </p>
+  <button type="button" data-zone-change hidden class="button-rule min-h-11">Change</button>
+</div>
+<Modal id="calendar-zone" label="Time zone">
+  <div class="bg-surface-raised border-border rounded-editorial flex flex-col gap-4 border p-5">
+    <div class="flex items-center justify-between gap-3">
+      <h2 class="font-heading text-on-surface text-lg font-bold uppercase">Time zone</h2>
+      <button type="button" data-modal-close aria-label="Close" class="focus-visible:outline-focus grid size-11 cursor-pointer place-items-center focus-visible:outline-2">
+        <Icon icon={IconX} aria-hidden="true" class="size-4" />
+      </button>
+    </div>
+    <label class="flex flex-col gap-2 text-sm">
+      Show times in
+      <select data-zone-select class="border-border-strong bg-surface text-on-surface rounded-editorial focus-visible:outline-focus h-11 w-full border px-3 focus-visible:outline-2">
+        <option value="">Device time zone</option>
+      </select>
+    </label>
+    <button type="button" data-modal-close class="button-primary">Done</button>
+  </div>
+</Modal>
+
+<script>
+  import { initCalendarZone } from './client'
+
+  document.addEventListener('astro:page-load', initCalendarZone)
+</script>

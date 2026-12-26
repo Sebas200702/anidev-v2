@@ -6,3 +6,4 @@
 export * from './dates'
 export * from './util'
 export * from './labels'
+export * from './format'

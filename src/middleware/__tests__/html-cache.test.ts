@@ -278,6 +278,16 @@ describe('landing cache profiles', () => {
     })
   })
 
+  it('keeps the calendar and its season pages short lived', () => {
+    for (const path of ['/calendar', '/partials/calendar/season']) {
+      expect(resolveHtmlCacheProfile(path)).toEqual({
+        browser: 60,
+        edge: 3600,
+        swr: 300,
+      })
+    }
+  })
+
   it('caches the manga and music landings as catalog pages', () => {
     for (const path of ['/manga', '/music', '/anime/1/cowboy-bebop']) {
       expect(resolveHtmlCacheProfile(path)?.swr).toBe(86400)

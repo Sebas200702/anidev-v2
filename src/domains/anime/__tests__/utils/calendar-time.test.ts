@@ -3,6 +3,10 @@ import {
   addDays,
   broadcastInstant,
   countdownLabel,
+  dayTitle,
+  jstLabel,
+  shortDay,
+  weekRange,
   formatClock,
   jstDateOf,
   localSlot,
@@ -107,5 +111,19 @@ describe('labels', () => {
     expect(zoneLabel('Pacific/Auckland', now).japan).toBe(
       'Japan (JST) is 4 h behind'
     )
+  })
+})
+
+describe('week copy', () => {
+  it('writes day titles and week ranges', () => {
+    expect(dayTitle('2026-12-25')).toBe('Friday 25 December')
+    expect(shortDay('2026-12-25')).toBe('Fri 25 Dec')
+    expect(weekRange('2026-12-21')).toBe('21 to 27 December')
+    expect(weekRange('2026-12-28')).toBe('28 December to 3 January')
+  })
+
+  it('keeps an unknown hour unknown', () => {
+    expect(jstLabel('2026-12-25', null)).toBe('JST Fri')
+    expect(jstLabel('2026-12-25', 1500)).toBe('JST Fri 01:00')
   })
 })
