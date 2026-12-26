@@ -21,7 +21,7 @@ const title = 'Top rated anime'
 
 <section aria-labelledby="search-top" class="flex min-w-0 flex-col gap-4">
   <SectionHeading headingId="search-top" title={title} kanji="高評価" viewAllHref={all.href} viewAllVariant="chevron" viewAllLabel={all.label} />
-  <ul aria-label={title} class="flex gap-4 overflow-x-auto p-1 md:grid md:grid-cols-6 md:overflow-visible">
+  <ul aria-label={title} class="-mx-1 -mt-1 flex gap-4 overflow-x-auto p-1 md:grid md:grid-cols-6 md:overflow-visible">
     {anime.map((card) => (
       <li class="flex min-w-0 shrink-0 basis-39">
         <AnimeCard anime={card} />
