@@ -9,7 +9,8 @@
  * bottom-right corner.
  */
 import { Icon } from '@components/icon'
-import { IconChevronLeft, IconChevronRight, IconPlayerPause, IconPlayerPlay, IconStarFilled } from '@components/icon/icons'
+import { ScoreCorner } from '@components/score-corner'
+import { IconChevronLeft, IconChevronRight, IconPlayerPause, IconPlayerPlay } from '@components/icon/icons'
 import type { AuthArtworkSlide } from '@auth/mappers/auth-artwork'
 
 interface Props {
@@ -36,15 +37,18 @@ import Picture from '@components/picture/picture.astro'
         aria-label={`Artwork from ${title}. Open its page`}
         class="group/card focus-visible:outline-focus flex min-w-0 items-center gap-3 focus-visible:outline-2 focus-visible:-outline-offset-2 lg:h-full lg:flex-1 lg:items-start lg:gap-3.5 [[hidden]]:hidden"
       >
-        <Picture
-          imageUrl={posterUrl}
-          alt=""
-          width={76}
-          height={108}
-          loading={index === 0 ? 'eager' : 'lazy'}
-          fetchPriority="auto"
-          imageStyles="h-14.25 w-10 shrink-0 lg:h-full lg:w-19"
-        />
+        <span class="relative shrink-0 lg:h-full">
+          <Picture
+            imageUrl={posterUrl}
+            alt=""
+            width={76}
+            height={108}
+            loading={index === 0 ? 'eager' : 'lazy'}
+            fetchPriority="auto"
+            imageStyles="h-14.25 w-10 lg:h-full lg:w-19"
+          />
+          {score && <ScoreCorner score={score} size="sm" />}
+        </span>
         <span class="min-w-0 pr-3 lg:pt-2.5">
           <span
             data-title-en={titleEnglish || undefined}
@@ -54,12 +58,6 @@ import Picture from '@components/picture/picture.astro'
             {title}
           </span>
           <span class="font-label text-on-surface-muted mt-1 flex items-center gap-2.5 text-xs whitespace-nowrap">
-            {score && (
-              <b class="text-warning flex items-center gap-1">
-                <Icon icon={IconStarFilled} aria-hidden="true" class="size-3.25" />
-                {score}
-              </b>
-            )}
             {season}
           </span>
         </span>

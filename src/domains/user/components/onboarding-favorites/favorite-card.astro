@@ -8,7 +8,8 @@
  * Without an `item` it is the blank copy the script fills with search results.
  */
 import { Icon } from '@components/icon'
-import { IconCheck, IconStarFilled } from '@components/icon/icons'
+import { ScoreCorner } from '@components/score-corner'
+import { IconCheck } from '@components/icon/icons'
 import type { FavoriteItem } from '@user/mappers/favorite-item'
 
 interface Props {
@@ -41,14 +42,7 @@ import Picture from '@components/picture/picture.astro'
     >
       <Icon icon={IconCheck} class="size-5" strokeWidth={2.5} />
     </span>
-    <span
-      class="font-label rounded-editorial border-border-strong bg-surface/90 absolute right-2 bottom-2 hidden items-center gap-1 border px-1.5 py-1 text-11 leading-none font-semibold md:flex [[hidden]]:hidden"
-      hidden={!item?.score}
-      data-card-score-box
-    >
-      <Icon icon={IconStarFilled} aria-hidden="true" class="text-editorial-ink size-3" />
-      <span data-card-score>{item?.score}</span>
-    </span>
+    <ScoreCorner score={item?.score ?? ''} class="hidden md:inline-flex [[hidden]]:hidden" hidden={!item?.score} data-card-score-box />
   </span>
   <span
     data-card-title
