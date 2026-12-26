@@ -31,7 +31,7 @@ owner decision is written in the PR and skipped.
 - [x] T8 (S7) "Continue" in the hero button
 - [x] T9 (S8) queue, "This…", "From the…", song page
 - [x] T10 (S9) search and its landing
-- [ ] T11 (S10) characters, staff, artists, studios, magazines
+- [x] T11 (S10) characters, staff, artists, studios, magazines
 - [ ] T12 (S11) information, access, onboarding, preferences
 - [ ] T13 (S12) AniParty room and landing
 - [ ] T14 (S13) anime, manga and music landings
@@ -109,3 +109,9 @@ owner decision is written in the PR and skipped.
   use `SectionHeading`; character cards pin the voice actor (`searchAll:v5`).
   Both empty states use the pixel scene. The catalog result pages already
   matched their boards and were left alone.
+- L14, T11: card grids of the entity pages are five columns on desktop with
+  the Grid/List switch on detail tabs (`MediaRow` is the new list row). Voice
+  actors are portrait cards and the tab opens on "All". Studio and magazine
+  genres use the tag group with counts (`BarList` removed). A magazine without
+  a logo writes its names on the hero instead of a series cover
+  (`producerMagazinePage:v3`).
