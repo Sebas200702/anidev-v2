@@ -87,7 +87,7 @@ describe('versioned cache keys are byte-identical to the legacy literals', () =>
     expect(mangaFullCache.key(1)).toBe('manga:full:v2:1')
     expect(mangaRelatedCache.key(1)).toBe('manga:related:v4:1')
     expect(mangaListCache.key({ page: 1 } as never)).toMatch(
-      /^manga:list:v5:\{/
+      /^manga:list:v6:\{/
     )
     expect(producerCacheKeys.studioPage(1)).toBe(
       'producer:details:studio-page:v3:1'
@@ -116,7 +116,7 @@ describe('literal-suffix caches keep their legacy version', () => {
   it('pins the remaining versions and the exported view constants', async () => {
     const { CACHE_VERSIONS } = await import('@lib/cache/versions')
     expect(CACHE_VERSIONS).toMatchObject({
-      searchFacetCounts: 1,
+      searchFacetCounts: 2,
       searchProducers: 4,
       characterSearch: 4,
       characterBrowseCount: 2,

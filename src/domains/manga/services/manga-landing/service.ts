@@ -36,7 +36,7 @@ export const mangaLandingService = {
           imageUrl: coverUrl(row.malId, 'small'),
         })),
         demographics: toGroups(demographics, LANDING_DEMOGRAPHICS),
-        types: toGroups(types, LANDING_MANGA_TYPES),
+        types: toGroups(types, LANDING_MANGA_TYPES, 'large'),
         finished: toRanked(finished),
         top: toRanked(top),
         pairs: pairs.map(({ mangaId, mangaTitle, animeId, animeTitle }) => ({

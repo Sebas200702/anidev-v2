@@ -235,14 +235,14 @@ const ROWS: Row[] = (
       'mangaListCache',
       '@manga/cache/manga-list/cache',
       [{ page: 2 }],
-      'manga:list:v5:{"page":2}',
+      'manga:list:v6:{"page":2}',
       3600,
     ],
     [
       'mangaListItemsCache',
       '@manga/cache/manga-list/cache',
       [{ page: 2 }],
-      'manga:list:v5:{"page":2}:items',
+      'manga:list:v6:{"page":2}:items',
       86400,
     ],
     [
@@ -355,7 +355,7 @@ const ROWS: Row[] = (
       'facetCountsCache',
       '@search/cache/search-facets/cache',
       ['anime'],
-      'search:facet-counts:v1:anime',
+      'search:facet-counts:v2:anime',
       86400,
     ],
     [

@@ -6,12 +6,12 @@
  * visitor. `manga_relation` is not used: some of its rows point at an
  * unrelated manga, so adaptations are matched by title.
  */
-import { MANGA_MAGAZINE_ROLE } from '@manga/constants'
+import { mangaDemographicLinksSql } from '@manga/repositories/shared'
 import { alias, safeAnimeSql, safeMangaSql } from '@people/repositories/shared'
-import { DEFAULT_PRODUCER_TITLE_TYPE } from '@producer/constants'
 import { sql } from 'drizzle-orm'
 import { LANDING_DEMOGRAPHICS, LANDING_MANGA_TYPES } from './constants'
-import { list, run } from './run'
+import { magazinesSql } from './magazines-sql'
+import { hasCoverSql, list, run } from './run'
 import type {
   GroupRow,
   MagazineRow,
@@ -41,22 +41,21 @@ export const mangaLandingRepository = {
         LIMIT ${limit}`
     ),
 
-  findDemographics: (): Promise<GroupRow[]> =>
-    run<GroupRow>(
+  findDemographics: (): Promise<GroupRow[]> => {
+    const links = mangaDemographicLinksSql(
+      (name) => sql`${name} IN (${list(LANDING_DEMOGRAPHICS)})`
+    )
+    return run<GroupRow>(
       '[MANGA_LANDING_DEMOGRAPHICS]',
-      sql`SELECT d.name, count(*)::int AS count,
-          (SELECT array_agg(t.mal_id) FROM (
-            SELECT x.mal_id FROM manga_demographic xd
-              JOIN manga x ON x.mal_id = xd.manga_id
-              WHERE xd.demographic_id = d.mal_id AND ${safeMangaSql(alias('x'))}
-              ORDER BY x.members DESC NULLS LAST, x.mal_id LIMIT 3) t)
-            AS "coverIds"
-        FROM demographic d
-        JOIN manga_demographic md ON md.demographic_id = d.mal_id
-        JOIN manga m ON m.mal_id = md.manga_id
-        WHERE d.name IN (${list(LANDING_DEMOGRAPHICS)}) AND ${safeMangaSql(m)}
-        GROUP BY d.mal_id, d.name`
-    ),
+      sql`SELECT l.name, count(*)::int AS count,
+          (array_agg(m.mal_id ORDER BY m.members DESC NULLS LAST, m.mal_id)
+            FILTER (WHERE ${hasCoverSql(m)}))[1:3] AS "coverIds"
+        FROM (${links}) l
+        JOIN manga m ON m.mal_id = l.manga_id
+        WHERE ${safeMangaSql(m)}
+        GROUP BY l.name`
+    )
+  },
 
   findTypes: (): Promise<GroupRow[]> =>
     run<GroupRow>(
@@ -65,6 +64,7 @@ export const mangaLandingRepository = {
           (SELECT array_agg(t.mal_id) FROM (
             SELECT x.mal_id FROM manga x
               WHERE x.type = m.type AND ${safeMangaSql(alias('x'))}
+                AND ${hasCoverSql(alias('x'))}
               ORDER BY x.members DESC NULLS LAST, x.mal_id LIMIT 1) t)
             AS "coverIds"
         FROM manga m
@@ -115,21 +115,7 @@ export const mangaLandingRepository = {
 
   /** Magazines whose series have the most readers. */
   findMagazines: (limit: number): Promise<MagazineRow[]> =>
-    run<MagazineRow>(
-      '[MANGA_LANDING_MAGAZINES]',
-      sql`SELECT mp.producer_id AS "malId", t.title AS name,
-          count(*)::int AS count
-        FROM manga_producer mp
-        JOIN manga m ON m.mal_id = mp.manga_id AND ${safeMangaSql(m)}
-        JOIN LATERAL (SELECT pt.title FROM producer_title pt
-          WHERE pt.producer_id = mp.producer_id
-            AND pt.type = ${DEFAULT_PRODUCER_TITLE_TYPE}
-          ORDER BY pt.id LIMIT 1) t ON true
-        WHERE mp.role = ${MANGA_MAGAZINE_ROLE}
-        GROUP BY mp.producer_id, t.title
-        ORDER BY sum(m.members) DESC NULLS LAST, mp.producer_id
-        LIMIT ${limit}`
-    ),
+    run<MagazineRow>('[MANGA_LANDING_MAGAZINES]', magazinesSql(limit)),
 
   /** First credited author of a work. */
   async findAuthor(malId: number): Promise<string | null> {

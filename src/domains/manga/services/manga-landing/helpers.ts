@@ -29,7 +29,8 @@ export const toRanked = (rows: readonly RankedRow[]): RankedManga[] =>
 /** Groups in the order their names are listed. */
 export const toGroups = (
   rows: readonly GroupRow[],
-  order: readonly string[]
+  order: readonly string[],
+  size: 'small' | 'large' = 'small'
 ): MangaGroup[] =>
   order.flatMap((name) =>
     rows
@@ -37,6 +38,6 @@ export const toGroups = (
       .map(({ count, coverIds }) => ({
         name,
         count,
-        coverUrls: (coverIds ?? []).map((id) => coverUrl(id, 'small')),
+        coverUrls: (coverIds ?? []).map((id) => coverUrl(id, size)),
       }))
   )

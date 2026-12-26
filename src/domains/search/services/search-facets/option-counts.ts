@@ -7,7 +7,7 @@
  * query per catalog (~94 ms in production), memoized in-process like the
  * vocabularies and shared across instances through the cache.
  *
- * **Key:** `search:facet-counts:v1:{anime|manga}` (no user input).
+ * **Key:** `search:facet-counts:v<N>:{anime|manga}` (no user input).
  * **Staleness:** `CacheTtl.Long` (24 h; counts shift only on ingest) with
  * a 30 d last-known-good copy served if the query fails.
  * Best effort — a failure only hides the counts.

@@ -45,6 +45,9 @@ describe('mangaLandingService.getLanding', () => {
     )
     expect(landing.demographics[1].coverUrls).toEqual([])
     expect(landing.types.map((g) => g.name)).toEqual(['manga', 'one_shot'])
+    expect(landing.types[0].coverUrls[0]).toContain(
+      '/media/manga/5/cover/large'
+    )
   })
 
   it('gives every ranked, readable and paired work its cover', async () => {
