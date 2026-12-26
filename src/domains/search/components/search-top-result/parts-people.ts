@@ -3,7 +3,13 @@
  *
  * @module domains/search/components/search-top-result/parts-people
  */
-import { mapWorks, buildSearchHref, buildCountMetric } from './parts-helpers'
+import { buildCharacterHref } from '@people/utils/people-href'
+import {
+  mapSongs,
+  mapWorks,
+  buildSearchHref,
+  buildCountMetric,
+} from './parts-helpers'
 import type { PartsOf } from './types'
 
 const buildStaffMetric = (preview: { voiceRoles: number; credits: number }) => {
@@ -40,10 +46,7 @@ export const PARTS_PEOPLE: Pick<PartsOf, 'characters' | 'artists' | 'staff'> = {
     context: preview?.topSongs.length
       ? {
           label: 'Top songs',
-          items: preview.topSongs.map(({ title, coverUrl, animeTitle }) => ({
-            title: animeTitle ? `${title} · ${animeTitle}` : title,
-            imageUrl: coverUrl,
-          })),
+          items: mapSongs(preview.topSongs),
         }
       : undefined,
     actions: [
@@ -56,9 +59,13 @@ export const PARTS_PEOPLE: Pick<PartsOf, 'characters' | 'artists' | 'staff'> = {
       ? {
           label: 'Known for',
           items: preview.knownFor.map(
-            ({ character, imageUrl, animeTitle }) => ({
+            ({ characterId, character, imageUrl, animeTitle }) => ({
               title: animeTitle ? `${character} · ${animeTitle}` : character,
               imageUrl,
+              href: buildCharacterHref({
+                malId: characterId,
+                name: character,
+              }),
               isRound: true,
             })
           ),

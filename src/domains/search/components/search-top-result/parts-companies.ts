@@ -38,10 +38,7 @@ export const PARTS_COMPANIES: Pick<PartsOf, 'studios' | 'magazines'> = {
     context: preview?.topManga.length
       ? {
           label: 'Top serialized',
-          items: preview.topManga.map(({ title, imageUrl }) => ({
-            title,
-            imageUrl,
-          })),
+          items: mapWorks(preview.topManga, 'manga'),
         }
       : undefined,
     actions: [

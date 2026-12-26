@@ -11,7 +11,8 @@ import { PARTS_PEOPLE } from '@search/components/search-top-result/parts-people'
 const row = (patch: Record<string, unknown> = {}) =>
   ({ id: 'magazines-11', title: 'Frieren', href: '/x', ...patch }) as never
 const work = { malId: 1, title: 'A', imageUrl: '/a.webp' }
-const song = (animeTitle?: string) => ({
+const song = (animeTitle?: string, id = 7) => ({
+  id,
   title: 'Idol',
   coverUrl: '/c.webp',
   animeTitle,
@@ -44,7 +45,7 @@ describe('PARTS_MEDIA', () => {
       row({ badge: 'OP1' }),
       p({
         artist: { name: 'YOASOBI' },
-        moreByArtist: [song('Oshi no Ko'), song()],
+        moreByArtist: [song('Oshi no Ko'), song(undefined, 8)],
         streams: [{ provider: 'Spotify', url: 'https://s' }],
       }),
       {}
@@ -54,6 +55,10 @@ describe('PARTS_MEDIA', () => {
     expect(parts.context?.items.map(({ title }) => title)).toEqual([
       'Idol · Oshi no Ko',
       'Idol',
+    ])
+    expect(parts.context?.items.map(({ href }) => href)).toEqual([
+      '/music/7/idol',
+      '/music/8/idol',
     ])
     expect(parts.actions?.[0]?.label).toBe('Listen on Spotify')
 
@@ -96,31 +101,47 @@ describe('PARTS_PEOPLE', () => {
   it('artists: song count and top songs', () => {
     const parts = PARTS_PEOPLE.artists(
       row(),
-      p({ opCount: 3, edCount: 2, topSongs: [song('X'), song()] }),
+      p({ opCount: 3, edCount: 2, topSongs: [song('X'), song(undefined, 8)] }),
       {}
     )
     expect(parts.backdropUrl).toBe('/c.webp')
     expect(parts.metric).toEqual({ value: '5', label: 'Songs' })
     expect(parts.context?.items[0]?.title).toBe('Idol · X')
+    expect(parts.context?.items.map(({ href }) => href)).toEqual([
+      '/music/7/idol',
+      '/music/8/idol',
+    ])
     const bare = PARTS_PEOPLE.artists(row(), undefined, {})
     expect(bare).toMatchObject({ metric: undefined, context: undefined })
   })
 
   it('staff: voice roles, else credits', () => {
-    const role = { character: 'Frieren', imageUrl: '/f', animeTitle: 'F' }
+    const role = {
+      characterId: 184947,
+      character: 'Frieren',
+      imageUrl: '/f',
+      animeTitle: 'F',
+    }
     const voice = PARTS_PEOPLE.staff(
       row(),
       p({
         voiceRoles: 4,
         credits: 9,
-        knownFor: [role, { ...role, animeTitle: '' }],
+        knownFor: [
+          role,
+          { ...role, characterId: 188176, character: 'Fern', animeTitle: '' },
+        ],
       }),
       {}
     )
     expect(voice.metric?.label).toBe('Voice roles')
     expect(voice.context?.items.map(({ title }) => title)).toEqual([
       'Frieren · F',
-      'Frieren',
+      'Fern',
+    ])
+    expect(voice.context?.items.map(({ href }) => href)).toEqual([
+      '/character/184947/frieren',
+      '/character/188176/fern',
     ])
     const crew = PARTS_PEOPLE.staff(
       row(),
