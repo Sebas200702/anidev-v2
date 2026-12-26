@@ -12,8 +12,8 @@
   grid-area: 1 / 2;
   flex-wrap: wrap;
   gap: 8px;
-  font: 700 18px / 24px var(--font-label);
-  letter-spacing: 0.12em;
+  font: 700 19px / 24px var(--font-label);
+  letter-spacing: 0.1em;
   text-transform: uppercase;
 }
 

@@ -46,7 +46,7 @@ export const DOSSIER_KINDS: Readonly<
   manga: { label: 'Manga', icon: IconBook },
   character: { label: 'Character', icon: IconUserStar },
   music: { label: 'Music', icon: IconMusic },
-  artist: { label: 'Artist', icon: IconMicrophone2 },
+  artist: { label: 'Artist', icon: IconMicrophone },
   studio: { label: 'Studio', icon: IconBuilding },
   magazine: { label: 'Magazine', icon: IconNews },
   staff: { label: 'Staff', icon: IconBrush },
