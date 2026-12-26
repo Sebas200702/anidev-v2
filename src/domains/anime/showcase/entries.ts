@@ -18,6 +18,7 @@ import { animeCardFixture, carouselItemFixture } from '@anime/fixtures'
 import { animeScoreControl, animeStatusControl } from './controls'
 import type { ShowcaseEntry } from '@components/showcase'
 import { animeDetailEntries } from './entries-details'
+import { animeCalendarEntries } from './entries-calendar'
 import { animeLandingEntries } from './entries-landing'
 import { animeFeatureEntries } from './entries-feature'
 import { loadCard, loadCarousel } from './loaders'
@@ -128,5 +129,6 @@ export const animeShowcaseEntries: readonly ShowcaseEntry[] = [
   },
   ...animeFeatureEntries,
   ...animeLandingEntries,
+  ...animeCalendarEntries,
   ...animeDetailEntries,
 ]
