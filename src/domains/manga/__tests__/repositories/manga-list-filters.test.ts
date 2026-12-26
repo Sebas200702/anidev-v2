@@ -142,12 +142,26 @@ describe('buildMangaListConditions', () => {
         )
       )
       .toSQL()
-    expect(sql).toMatch(/"manga"\."mal_id" IN \(\s*SELECT/)
-    expect(sql).toContain('FROM manga_demographic')
-    expect(sql).toContain('UNION')
-    expect(sql).toContain('FROM manga_genre')
+    // Correlated per work, so only the listed rows are probed.
+    expect(sql).toMatch(
+      /\(EXISTS \([^)]*FROM manga_demographic[\s\S]*md\.manga_id = "manga"\."mal_id"/
+    )
+    expect(sql).toMatch(
+      /OR EXISTS \([\s\S]*FROM manga_genre[\s\S]*mg\.manga_id = "manga"\."mal_id"/
+    )
+    expect(sql).not.toContain('UNION')
+    expect(sql).toContain('g.name IN (SELECT name FROM demographic)')
     // Once per branch, so each keeps its own index.
     expect(params.filter((p) => p === 'Josei')).toHaveLength(2)
+  })
+
+  it('keeps the reader group alternatives inside their own parentheses', () => {
+    const [condition] = buildMangaListConditions({
+      demographic: ['Josei'],
+      parentalVariant: 'full',
+    } as MangaFilters)
+    const { sql } = db.select().from(manga).where(condition).toSQL()
+    expect(sql).toMatch(/where \(EXISTS [\s\S]*\)\)$/)
   })
 
   it('full variant does not add parental floor', () => {
