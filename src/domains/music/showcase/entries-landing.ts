@@ -86,7 +86,7 @@ export const musicLandingEntries: readonly ShowcaseEntry[] = [
     slug: 'music-by-year',
     title: 'ByYear',
     owner: 'music',
-    summary: 'One tape per year.',
+    summary: 'A crate of sleeves, one per year.',
     component: ByYear,
     fixture: {
       years: landing.years.map((year) => ({ ...year, href: searchHref })),
