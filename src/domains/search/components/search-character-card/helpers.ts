@@ -11,17 +11,16 @@ import type {
 } from '@search/services/catalog-search'
 
 /**
- * `CV <name>` for the character's Japanese voice actor (any voice actor when
- * there is no Japanese one), names in reading order; `undefined` without
- * a cast.
+ * The character's Japanese voice actor (any voice actor when there is no
+ * Japanese one), name in reading order; `undefined` without a cast.
  */
-export const getCharacterVoiceLine = (
+export const getCharacterVoice = (
   voiceActors: readonly SearchVoiceActor[]
-): string | undefined => {
+): SearchVoiceActor | undefined => {
   const actor =
     voiceActors.find(({ language }) => language === 'Japanese') ??
     voiceActors[0]
-  return actor ? `CV ${formatPersonName(actor.name)}` : undefined
+  return actor && { ...actor, name: formatPersonName(actor.name) }
 }
 
 /** Link of the card: the character's own page. */

@@ -11,7 +11,7 @@
  * radio inputs and CSS `:has()` switch the visible panel and active tab style
  * (click or arrow keys work natively). The switcher is a side column on
  * desktop and a grid of tiles below on smaller screens; studios show their
- * logo, people a round portrait.
+ * logo, people a portrait.
  */
 import { Icon } from '@components/icon'
 import { SectionHeading } from '@components/section-heading'
@@ -26,7 +26,7 @@ const { entries, headingId } = Astro.props as Props
 const thumbOf = (entry: Props['entries'][number]) =>
   entry.kind === 'studio' && entry.logoUrl ? entry.logoUrl : (entry.imageUrl ?? entry.workUrls[0])
 const thumbShape = (kind: string) =>
-  kind === 'studio' ? 'bg-logo-plate p-0.5' : ['character', 'artist', 'staff'].includes(kind) ? 'rounded-full' : ''
+  kind === 'manga' ? 'manga-spine' : ''
 ---
 
 <section aria-labelledby={headingId} class="flex flex-col gap-5">
@@ -64,7 +64,7 @@ const thumbShape = (kind: string) =>
             data-dossier-tab={index}
             class="border-border text-on-surface-muted hover:text-on-surface grid cursor-pointer grid-cols-[40px_minmax(0,1fr)] items-center gap-3 border-t-3 border-b border-t-transparent px-3.5 py-2.5 text-left lg:grid-cols-[40px_minmax(0,1fr)_auto] lg:border-t-0 lg:border-l-3 lg:border-l-transparent lg:last:border-b-0"
           >
-            <span class:list={['border-border size-10 overflow-hidden rounded-[3px] border', thumbShape(entry.kind)]}>
+            <span class:list={['border-border rounded-editorial size-10 overflow-hidden border', thumbShape(entry.kind)]}>
               {thumb && <Picture imageUrl={thumb} smallImageUrl={toLqipUrl(thumb)} alt="" imageStyles="size-full" fit={entry.kind === 'studio' ? 'object-contain object-center' : (['character', 'artist', 'staff'].includes(entry.kind) ? 'portrait-crop' : 'object-cover object-top')} sizes="40px" widths={[96]} />}
             </span>
             <span class="min-w-0">

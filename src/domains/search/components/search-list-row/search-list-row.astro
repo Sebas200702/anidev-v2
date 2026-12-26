@@ -28,12 +28,9 @@ const THUMB_WIDTHS = mediaWidthsUpTo(160)
 const Tag = row.href ? 'a' : 'div'
 const queueRequest = getRowQueueRequest(row)
 const monogram = row.title.replace(/[^\p{L}\p{N}]/gu, '').slice(0, 2)
-const isTall = row.thumb === 'poster' || row.thumb === 'book'
-const thumbSize = row.isRound
-  ? 'size-12 rounded-full'
-  : isTall
-    ? 'h-16 w-11 rounded-lg'
-    : 'size-12 rounded-lg'
+// People (`isRound`) are portrait rectangles too: no round images of them.
+const isTall = row.isRound || row.thumb === 'poster' || row.thumb === 'book'
+const thumbSize = isTall ? 'h-16 w-11' : 'size-12'
 ---
 
 <div class="flex items-center gap-1">
@@ -44,8 +41,9 @@ const thumbSize = row.isRound
   <span
     aria-hidden="true"
     class:list={[
-      'border-border-strong bg-surface-raised font-display text-editorial-ink relative grid shrink-0 place-items-center overflow-hidden border text-lg font-bold uppercase',
+      'border-border-strong bg-surface-raised font-display text-editorial-ink relative grid shrink-0 place-items-center overflow-hidden rounded-editorial border text-lg font-bold uppercase',
       thumbSize,
+      row.thumb === 'book' && 'manga-spine',
     ]}
   >
     {monogram}
@@ -56,7 +54,7 @@ const thumbSize = row.isRound
             imageUrl={row.imageUrl}
             smallImageUrl={toLqipUrl(row.imageUrl)}
             alt=""
-            imageStyles={row.thumb === 'logo' ? 'size-full bg-logo-plate [&_img]:object-contain' : 'size-full'}
+            imageStyles={row.thumb === 'logo' ? 'size-full [&_img]:object-contain' : 'size-full'}
             sizes="48px"
             widths={THUMB_WIDTHS}
           />

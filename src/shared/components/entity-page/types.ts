@@ -6,7 +6,7 @@
 import type { TablerIcon } from '@tabler/icons-react'
 
 /** Shape of the hero image: cover art, portrait, round avatar or logo. */
-export type EntityImageShape = 'poster' | 'portrait' | 'round' | 'logo'
+export type EntityImageShape = 'poster' | 'portrait' | 'logo'
 
 /** Headline figure shown in the hero's corner box. */
 export interface EntityStat {

@@ -6,7 +6,7 @@
  * @remarks
  * One raised plate: the 3:4 character poster (role and name over a bottom
  * fade) on top, a footer with the voice actor's language and name below,
- * and their round portrait bridging the two at the right. One voice block per dub language in `languages`
+ * and their portrait bridging the two at the right. One voice block per dub language in `languages`
  * (`data-cast-voice`); only `active` is visible and the language picker
  * (`script.ts`) flips the rest. A missing voice shows "Unknown" and a
  * silhouette placeholder. The poster with the role and name is marked
@@ -65,7 +65,7 @@ const voices = languages.map((language) => {
           </p>
         )
       }
-      <p class="font-heading line-clamp-2 text-sm font-bold text-veil md:text-base">
+      <p class="font-heading line-clamp-2 text-sm font-bold text-veil wrap-anywhere max-md:line-clamp-none md:text-base">
         {
           characterHref ? (
             <a
@@ -91,7 +91,7 @@ const voices = languages.map((language) => {
           <p class="plate-label">{label}</p>
           <p
             class:list={[
-              'line-clamp-2 text-sm',
+              'line-clamp-2 text-sm wrap-anywhere max-md:line-clamp-none',
               actor ? 'text-on-surface' : 'text-on-surface-muted',
             ]}
           >
@@ -107,8 +107,8 @@ const voices = languages.map((language) => {
             )}
           </p>
         </div>
-        <span class="border-editorial-accent ring-surface-raised relative -mt-7 size-14 shrink-0 overflow-hidden rounded-full border-[3px] ring-[3px]">
-          <CastPortrait imageUrl={actor?.imageUrl} width={56} height={56} placeholder="staff-photo" />
+        <span class="border-editorial-accent ring-surface-raised rounded-editorial relative -mt-7 h-14 w-10 shrink-0 overflow-hidden border-2 ring-[3px]">
+          <CastPortrait imageUrl={actor?.imageUrl} width={40} height={56} placeholder="staff-photo" />
         </span>
       </div>
     ))

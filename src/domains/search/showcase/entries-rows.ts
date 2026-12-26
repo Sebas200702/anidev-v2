@@ -73,7 +73,7 @@ export const searchRowShowcaseEntries: readonly ShowcaseEntry[] = [
   card({
     slug: 'search-person-card',
     title: 'SearchPersonCard',
-    summary: 'Artist or staff hit as a round portrait with its tag.',
+    summary: 'Artist or staff hit as a portrait card with its kind.',
     component: SearchPersonCard,
     row: searchPersonRowFixture,
     load: loadRowCard('staff'),

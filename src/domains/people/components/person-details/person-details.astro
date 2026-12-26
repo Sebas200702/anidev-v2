@@ -61,7 +61,7 @@ const languages = (stats?.languages ?? []).map(({ language }) => ({
   subtitleLang={subtitle?.lang}
   imageUrl={profile.imageUrl}
   imageAlt={name}
-  imageShape="round"
+  imageShape="portrait"
   backdropUrl={sections.backdropUrl}
   stat={getPersonStat(profile, stats)}
   tabs={getPersonTabs(profile).map((entry) => ({ ...entry, Icon: PERSON_TAB_ICONS[entry.id] }))}

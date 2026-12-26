@@ -43,9 +43,9 @@ export const QUICK_SEARCH_PREVIEW_HERO_IMAGES: Record<
   'poster' | 'book' | 'disc' | 'cover',
   string
 > = {
-  poster: `border-border-strong bg-surface-overlay rounded-lg absolute bottom-2.75 left-2.75 h-30.5 w-20.5 border object-cover [@media(max-height:820px)]:h-22.5 [@media(max-height:820px)]:w-15`,
-  book: `border-border-strong bg-surface-overlay rounded-lg absolute bottom-2.75 left-2.75 h-30.5 w-20.5 border border-l-4 border-l-neutral-600 object-cover [@media(max-height:820px)]:h-22.5 [@media(max-height:820px)]:w-15`,
-  disc: `bg-surface-overlay absolute top-1/2 left-1/2 size-26 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-neutral-600 object-cover [@media(max-height:820px)]:size-20`,
+  poster: `border-border-strong bg-surface-overlay rounded-editorial absolute bottom-2.75 left-2.75 h-30.5 w-20.5 border object-cover [@media(max-height:820px)]:h-22.5 [@media(max-height:820px)]:w-15`,
+  book: `border-border-strong bg-surface-overlay rounded-editorial manga-spine absolute bottom-2.75 left-2.75 h-30.5 w-20.5 border object-cover [@media(max-height:820px)]:h-22.5 [@media(max-height:820px)]:w-15`,
+  disc: `bg-surface-overlay absolute top-1/2 left-1/2 h-30.5 w-20.5 -translate-x-1/2 -translate-y-1/2 rounded-editorial border-2 border-neutral-600 object-cover [@media(max-height:820px)]:h-22.5 [@media(max-height:820px)]:w-15`,
   cover: `border-border-strong bg-surface-overlay absolute top-2.75 left-2.75 size-30.5 rounded-lg border object-cover [@media(max-height:820px)]:size-22.5`,
 }
 
@@ -57,9 +57,9 @@ export const QUICK_SEARCH_PREVIEW_CHIP =
 export const QUICK_SEARCH_PREVIEW_STRIP_IMAGES: Record<StripShape, string> = {
   poster:
     'border-border bg-surface-overlay rounded-editorial h-21 w-full border object-cover',
-  book: 'border-border bg-surface-overlay rounded-editorial h-21 w-full border border-l-3 border-l-neutral-600 object-cover',
+  book: 'border-border bg-surface-overlay rounded-editorial manga-spine h-21 w-full border object-cover',
   round:
-    'border-border bg-surface-overlay size-16 self-center rounded-full border portrait-crop',
+    'border-border bg-surface-overlay rounded-editorial h-21 w-14 self-center border portrait-crop',
 }
 
 /** Magazine status bar segments: preview key, colour, legend label. */

@@ -10,7 +10,7 @@ import type { SearchRowLayout } from './types'
 export const POSTER_GRID =
   'poster-grid grid grid-cols-2 gap-x-4.5 gap-y-6 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6'
 
-/** Round portraits of characters, artists and staff. */
+/** Portrait cards of characters, artists and staff. */
 export const PORTRAIT_GRID =
   'grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-4 xl:grid-cols-6 2xl:grid-cols-8'
 

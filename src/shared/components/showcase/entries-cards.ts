@@ -1,8 +1,9 @@
 /**
- * Showcase entry for the stepped score corner.
+ * Showcase entries of the card details and the person card.
  *
  * @module shared/components/showcase/entries-cards
  */
+import { PortraitCard } from '@components/portrait-card'
 import { ScoreCorner } from '@components/score-corner'
 import type { ShowcaseEntry } from './types'
 
@@ -22,5 +23,28 @@ export const cardShowcaseEntries: readonly ShowcaseEntry[] = [
     presets: [{ label: 'small', values: { size: 'sm' } }],
     stageClass:
       'border-border relative mx-auto h-48 w-32 overflow-hidden rounded-lg border bg-surface-raised',
+  },
+  {
+    slug: 'portrait-card',
+    title: 'PortraitCard',
+    owner: 'shared',
+    summary: 'A character, artist or staff member as a portrait card.',
+    component: PortraitCard,
+    fixture: {
+      name: 'Frieren',
+      badge: 'Main',
+      imageUrl: '/placeholder.webp',
+      footerLabel: 'Japanese',
+      footerText: 'Atsumi Tanezaki',
+    },
+    controls: [
+      { name: 'name', label: 'Name', kind: 'text' },
+      { name: 'badge', label: 'Badge', kind: 'text' },
+      { name: 'imageUrl', label: 'Image URL', kind: 'text' },
+      { name: 'footerLabel', label: 'Footer label', kind: 'text' },
+      { name: 'footerText', label: 'Footer text', kind: 'text' },
+    ],
+    presets: [{ label: 'no image', values: { imageUrl: '' } }],
+    stageClass: 'mx-auto flex w-44',
   },
 ]

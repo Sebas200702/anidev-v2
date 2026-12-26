@@ -34,11 +34,11 @@ export const STORE_ICONS: Record<string, { name: string; path: string }> = {
 
 /** Thumbnail classes per row shape. */
 export const ROW_THUMB_CLASSES: Record<QuickSearchThumb, string> = {
-  poster: 'h-14 w-10 rounded-lg',
-  book: 'h-14 w-10 rounded-lg border-l-4 border-l-neutral-600',
-  square: 'size-12 rounded-lg',
-  round: 'size-12 rounded-full',
-  logo: 'size-12 rounded-editorial bg-neutral-50 [&_img]:object-contain',
+  poster: 'h-14 w-10 rounded-editorial',
+  book: 'h-14 w-10 rounded-editorial manga-spine',
+  square: 'size-12 rounded-editorial',
+  round: 'h-14 w-10 rounded-editorial',
+  logo: 'size-12 rounded-editorial [&_img]:object-contain',
 }
 
 /** "⋯" icon of the phone store menu. */

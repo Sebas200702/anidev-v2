@@ -1,26 +1,23 @@
 ---
 /**
- * SearchCharacterCard — round-portrait character tile for search grids.
+ * SearchCharacterCard — a character hit as a portrait card.
  *
  * @module domains/search/components/search-character-card
  * @remarks
  * Pure presentational component (the container supplies the enriched
- * {@link CharacterSearchCard}). A round portrait (hard shadow on hover/focus),
- * the name, a `CV <voice actor>` caption ({@link getCharacterVoiceLine}) and
- * the cast role as a tag. It links to the character's page
- * ({@link getCharacterCardHref}).
- * Hover and focus share one state: focus-coloured ring and name.
+ * {@link CharacterSearchCard}): the shared {@link PortraitCard} with the cast
+ * role, the name and the Japanese voice actor, linking to the character's
+ * page ({@link getCharacterCardHref}).
  *
  * @example
  * ```astro
  * <SearchCharacterCard character={card} />
  * ```
  */
+import { PortraitCard } from '@components/portrait-card'
 import { UNKNOWN_CHARACTER_ROLE } from '@search/utils/search-rows'
-import Picture from '@components/picture/picture.astro'
-import { mediaWidthsUpTo, toLqipUrl } from '@utils/media-variant'
 import type { CharacterSearchCard } from '@search/services/catalog-search'
-import { getCharacterCardHref, getCharacterVoiceLine } from './helpers'
+import { getCharacterCardHref, getCharacterVoice } from './helpers'
 
 interface Props {
   character: CharacterSearchCard
@@ -28,46 +25,16 @@ interface Props {
 
 const { character } = Astro.props as Props
 const { name, imageUrl, role, anime, voiceActors } = character
-const href = getCharacterCardHref(character)
-const voiceLine = getCharacterVoiceLine(voiceActors)
+const voice = getCharacterVoice(voiceActors)
 const label = anime ? `${name}, ${role ?? 'character'} in ${anime.title}` : name
 ---
 
-<article class="flex min-w-0 justify-center">
-  <a
-    href={href}
-    aria-label={label}
-    class="group focus-visible:outline-focus flex w-full min-w-0 flex-col items-center gap-1.5 rounded-md text-center focus-visible:outline-2 focus-visible:outline-offset-4"
-  >
-    <span
-      class="border-border-strong bg-surface-raised group-hover:border-focus group-hover:shadow-hard group-focus-visible:border-focus group-focus-visible:shadow-hard mb-1 block size-24 shrink-0 overflow-hidden rounded-full border-2 transition-[border-color,box-shadow] duration-200"
-    >
-      <Picture
-        imageUrl={imageUrl}
-        smallImageUrl={toLqipUrl(imageUrl)}
-        alt=""
-        imageStyles="size-full"
-        fit="portrait-crop"
-        sizes="96px"
-        widths={mediaWidthsUpTo(192)}
-        width={96}
-        height={96}
-      />
-    </span>
-    <h3
-      class="font-heading text-on-surface group-hover:text-focus group-focus-visible:text-focus line-clamp-2 max-w-full text-sm leading-tight font-bold transition-colors duration-200"
-    >
-      {name}
-    </h3>
-    {
-      voiceLine && (
-        <p class="text-on-surface-muted max-w-full truncate text-11">
-          {voiceLine}
-        </p>
-      )
-    }
-    <span class="border-border-strong text-on-surface-muted font-label rounded-editorial border px-1.5 py-0.5 text-10 leading-none tracking-[0.14em] uppercase">
-      {role ?? UNKNOWN_CHARACTER_ROLE}
-    </span>
-  </a>
-</article>
+<PortraitCard
+  name={name}
+  href={getCharacterCardHref(character)}
+  label={label}
+  imageUrl={imageUrl}
+  badge={role ?? UNKNOWN_CHARACTER_ROLE}
+  footerLabel={voice?.language}
+  footerText={voice?.name}
+/>
