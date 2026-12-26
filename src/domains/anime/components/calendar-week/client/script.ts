@@ -14,7 +14,7 @@ import { paintAgenda } from './agenda'
 import { paintNextOnAir, paintToday } from './hero'
 import { bindWeek } from './events'
 import { readEntries } from './read'
-import { paintDayTabs, paintKindLinks } from './tabs'
+import { paintDayTabs, paintKindLinks, showSelectedDay } from './tabs'
 
 const TICK_MS = 30_000
 
@@ -57,9 +57,7 @@ const mount = () => {
     url: () => calendarHref({ week: monday, day, kind }),
   })
   paint()
-  root
-    .querySelector('[data-day-tab][aria-current]')
-    ?.scrollIntoView({ block: 'nearest', inline: 'end' })
+  showSelectedDay(root)
   const timer = setInterval(paint, TICK_MS)
   document.addEventListener(ZONE_CHANGE_EVENT, paint)
 

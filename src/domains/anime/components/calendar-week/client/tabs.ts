@@ -52,3 +52,16 @@ export const paintKindLinks = (
     link.setAttribute('href', calendarHref({ week, day, kind }))
   }
 }
+
+/**
+ * Scrolls the phone's day strip so it ends on the selected day.
+ *
+ * @remarks `scrollIntoView` also scrolled the page down to the strip.
+ */
+export const showSelectedDay = (root: HTMLElement): void => {
+  const tab = root.querySelector('[data-day-tab][aria-current]')
+  const strip = tab?.closest('nav')
+  if (!tab || !strip) return
+  strip.scrollLeft +=
+    tab.getBoundingClientRect().right - strip.getBoundingClientRect().right
+}
