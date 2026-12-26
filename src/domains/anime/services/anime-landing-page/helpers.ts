@@ -6,6 +6,7 @@
 import type { SearchUrlState } from '@search/utils/search-url'
 
 export const LANDING_DECADES = [
+  { label: '80s', yearFrom: 1980, yearTo: 1989 },
   { label: '90s', yearFrom: 1990, yearTo: 1999 },
   { label: '00s', yearFrom: 2000, yearTo: 2009 },
   { label: '10s', yearFrom: 2010, yearTo: 2019 },

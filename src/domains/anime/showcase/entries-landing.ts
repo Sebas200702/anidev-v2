@@ -108,6 +108,7 @@ export const animeLandingEntries: readonly ShowcaseEntry[] = [
     component: AnimeDecades,
     fixture: {
       decades: [
+        { label: '80s', href: '/search/anime', anime: animeCardFixture },
         { label: '90s', href: '/search/anime', anime: animeCardFixture },
       ],
     },

@@ -6,22 +6,31 @@
  */
 import Picture from '@components/picture/picture.astro'
 import { SectionHeading } from '@components/section-heading'
-import { MEDIA_CARD_SIZES, MEDIA_CARD_WIDTHS, toLqipUrl } from '@utils/media-variant'
+import { MEDIA_CARD_WIDTHS, toLqipUrl } from '@utils/media-variant'
 import type { AnimeDecadesProps as Props } from './types'
 
 const { decades } = Astro.props as Props
+// One card: page minus gutters and gaps over five from lg, else a rail share.
+const sizes = [
+  '(min-width: 1920px) calc((1600px - 48px) / 5)',
+  '(min-width: 1536px) calc((100vw - 304px) / 5)',
+  '(min-width: 1280px) calc((100vw - 208px) / 5)',
+  '(min-width: 1024px) calc((100vw - 176px) / 5)',
+  '(min-width: 640px) 28vw',
+  '42vw',
+].join(', ')
 ---
 
 <section aria-labelledby="anime-decades" class="flex min-w-0 flex-col gap-4">
   <SectionHeading headingId="anime-decades" title="Browse by decade" kanji="年代" emblem="bookmark" />
-  <ul class="grid grid-cols-2 gap-x-3 gap-y-5 lg:grid-cols-4">
+  <ul class="-mx-1 grid snap-x snap-mandatory scroll-px-1 auto-cols-[42%] grid-flow-col gap-3 overflow-x-auto overscroll-x-contain px-1 pt-1 pb-3 [scrollbar-width:none] sm:auto-cols-[28%] lg:grid-flow-row lg:grid-cols-5">
     {
       decades.map(({ label, href, anime }) => (
-        <li class="min-w-0">
+        <li class="min-w-0 snap-start">
           <a href={href} class="group hover:text-focus flex flex-col gap-2">
-            <b class="font-heading text-32 leading-none">{label}</b>
-            <span class="border-border group-hover:border-focus relative aspect-2/3 overflow-hidden rounded-lg border">
-              <Picture imageUrl={anime.imageUrl} smallImageUrl={toLqipUrl(anime.imageUrl)} alt="" imageStyles="size-full object-cover" sizes={MEDIA_CARD_SIZES} widths={MEDIA_CARD_WIDTHS} />
+            <b class="font-heading text-28 leading-none">{label}</b>
+            <span class="border-border group-hover:border-focus relative aspect-4/5 overflow-hidden rounded-lg border">
+              <Picture imageUrl={anime.imageUrl} smallImageUrl={toLqipUrl(anime.imageUrl)} alt="" imageStyles="size-full object-cover object-top" sizes={sizes} widths={MEDIA_CARD_WIDTHS} />
             </span>
             <span class="font-heading text-sm leading-snug font-bold">
               {anime.title}
