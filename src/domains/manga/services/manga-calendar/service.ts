@@ -23,9 +23,8 @@ export const mangaCalendarService = {
         posterUrl: buildMediaUrl({
           entity: 'manga',
           entity_id: row.malId,
-          type: 'poster',
+          type: 'cover',
           size: 'large',
-          source: 'myanimelist',
         }),
       }))
     })

@@ -13,6 +13,6 @@ export const mangaCalendarFixture: CalendarChapter[] = [
     date: '2026-12-25',
     magazine: 'Young Animal',
     genres: ['Action', 'Fantasy'],
-    posterUrl: '/media/manga/2/poster/large?source=myanimelist',
+    posterUrl: '/media/manga/2/cover/large',
   },
 ]
