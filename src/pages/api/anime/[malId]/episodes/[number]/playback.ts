@@ -10,7 +10,8 @@
  * Playback only (`sub`/`dub` sources, subtitles, languages) plus a `pending`
  * flag that stays `true` while slower providers still hydrate sources. The
  * player polls it after the page rendered with the primary source. It uses no
- * metadata cache and never triggers a provider refresh.
+ * metadata cache. An unreleased episode is refused with `403` before any source
+ * is searched.
  *
  * @see {@link getAnimeEpisodePlaybackSchema} — request validation schema
  * @see {@link animeEpisodePlaybackResponseSchema} — response validation schema
@@ -41,6 +42,7 @@ type PlaybackContext = APIContext & {
  * | Status | Code | When |
  * |--------|------|------|
  * | 400 | `VALIDATION_ERROR` | `malId` or `number` not an integer |
+ * | 403 | `EPISODE_NOT_AIRED` | The episode has not aired yet |
  * | 404 | `ANIME_NOT_FOUND` | No anime exists for `malId` |
  * | 404 | `EPISODE_NOT_FOUND` | The anime has no episode with that number |
  * | 503 | `DB_ERROR` | Database unavailable |

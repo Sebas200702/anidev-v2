@@ -41,6 +41,14 @@ export const animeEpisodeItemSchema = z.object({
   aired: z.string().nullable(),
   imageUrl: mediaUrlSchema,
   altImageText: z.string(),
+  /** `null` = no restriction; compare `airsAt` with now, never cached flags. */
+  release: z
+    .object({
+      airsAt: z.string().nullable(),
+      isEstimated: z.boolean(),
+      isDayKnown: z.boolean(),
+    })
+    .nullable(),
 })
 
 /**

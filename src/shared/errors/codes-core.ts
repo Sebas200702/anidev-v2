@@ -11,6 +11,8 @@ export const CORE_ERROR_CODES = {
   ANIME_INVALID_ID: 'ANIME_INVALID_ID',
   /** Episode number does not exist for an existing anime — HTTP 404. */
   EPISODE_NOT_FOUND: 'EPISODE_NOT_FOUND',
+  /** Episode has not aired, so it cannot be played — HTTP 403. */
+  EPISODE_NOT_AIRED: 'EPISODE_NOT_AIRED',
 
   /** Printed-media (manga) id does not exist — HTTP 404. */
   MANGA_NOT_FOUND: 'MANGA_NOT_FOUND',

@@ -20,5 +20,6 @@ export const animeEpisodesFixture: AnimeEpisodesSection = {
     aired,
     imageUrl: `/media/episode/${46 + index}/thumbnail`,
     altImageText: `Image for Episode ${index + 1}: ${title}`,
+    release: null,
   })),
 }

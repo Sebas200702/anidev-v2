@@ -60,14 +60,14 @@ const ROWS: Row[] = (
       'animeEpisodesCache.page',
       '@anime/cache/anime-episodes/cache',
       [42, 1, 10],
-      'anime:episodes:42:1:10',
+      'anime:episodes:v2:42:1:10',
       86400,
     ],
     [
       'animeEpisodesCache.episode',
       '@anime/cache/anime-episodes/cache',
       [42, 3],
-      'anime:episode:42:3',
+      'anime:episode:v2:42:3',
       86400,
     ],
     [

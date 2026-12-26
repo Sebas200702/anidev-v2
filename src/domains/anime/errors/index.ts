@@ -8,6 +8,7 @@
  *
  * @see {@link AnimeInvalidIdError} — HTTP 400
  * @see {@link AnimeNotFoundError} — HTTP 404
+ * @see {@link EpisodeNotAiredError} — HTTP 403
  */
 
 export { AnimeInvalidIdError, animeInvalidId } from './anime-invalid-id-error'
@@ -20,6 +21,10 @@ export {
   animeMusicNotFound,
 } from './anime-music-not-found-error'
 export { AnimeNotFoundError, animeNotFound } from './anime-not-found-error'
+export {
+  EpisodeNotAiredError,
+  episodeNotAired,
+} from './episode-not-aired-error'
 export {
   EpisodeNotFoundError,
   episodeNotFound,

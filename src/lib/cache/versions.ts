@@ -20,6 +20,8 @@ export const CACHE_VERSIONS = {
   animeStaff: 2,
   animeList: 5,
   animeDetails: 2,
+  animeEpisodes: 2,
+  animeEpisode: 2,
   animeTimeline: 1,
   animeCarousel: 3,
   animeFeature: 4,

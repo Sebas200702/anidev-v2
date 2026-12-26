@@ -3,11 +3,16 @@
  *
  * @module domains/anime/repositories/anime-episodes/repository
  */
-import { and, asc, count, eq } from 'drizzle-orm'
+import { and, asc, count, eq, sql } from 'drizzle-orm'
 import { db } from '@db/client'
+import { anime } from '@db/schemas/anime'
 import { episode } from '@db/schemas/episode'
 import type { EpisodeDB } from '@anime/types'
 import { wrapDb } from '@shared/errors/db-errors'
+import type {
+  DatedEpisode,
+  EpisodeReleaseContext,
+} from '@anime/utils/episode-release'
 import type { EpisodesPageInput } from './types'
 
 /**
@@ -83,6 +88,49 @@ export const animeEpisodesRepository = {
         .where(and(eq(episode.animeId, malId), eq(episode.number, number)))
         .limit(1)
       return row
+    })
+  },
+
+  /**
+   * Loads what dates an anime's episodes, in one query.
+   *
+   * @param malId - Parent anime MAL ID
+   * @param today - `YYYY-MM-DD` in Japan
+   * @returns The anime facts with its last past-dated episode and every later
+   * date, or `undefined` when the anime is missing
+   *
+   * @throws {InfraError} On database failure (`[GET_EPISODE_RELEASE]`)
+   */
+  async getReleaseContext(
+    malId: number,
+    today: string
+  ): Promise<EpisodeReleaseContext | undefined> {
+    return wrapDb('[GET_EPISODE_RELEASE]', { malId, today }, async () => {
+      const lastPast = sql`(select max(${episode.number}) from ${episode}
+        where ${episode.animeId} = ${malId} and ${episode.aired} <= ${today})`
+      const dated = sql<DatedEpisode[]>`(select coalesce(json_agg(
+        json_build_object('number', ${episode.number}, 'aired', ${episode.aired})
+        ), '[]') from ${episode} where ${episode.animeId} = ${malId}
+        and (${episode.aired} > ${today} or ${episode.number} = ${lastPast}))`
+      const [row] = await db
+        .select({
+          status: anime.status,
+          broadcastDay: anime.broadcastDay,
+          broadcastTime: anime.broadcastTime,
+          airedFrom: anime.airedFrom,
+          airedTo: anime.airedTo,
+          dated,
+        })
+        .from(anime)
+        .where(eq(anime.malId, malId))
+      if (!row) return undefined
+      const day = (value: Date | null) =>
+        value?.toISOString().slice(0, 10) ?? null
+      const { dated: episodes, airedFrom, airedTo, ...facts } = row
+      return {
+        facts: { ...facts, airedFrom: day(airedFrom), airedTo: day(airedTo) },
+        dated: episodes,
+      }
     })
   },
 }

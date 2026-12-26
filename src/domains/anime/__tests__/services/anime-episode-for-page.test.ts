@@ -31,7 +31,10 @@ const {
   refreshInBackground: vi.fn(),
 }))
 vi.mock('@anime/repositories/anime-episodes', () => ({
-  animeEpisodesRepository: { getEpisodeByNumber: getEpisode },
+  animeEpisodesRepository: {
+    getEpisodeByNumber: getEpisode,
+    getReleaseContext: vi.fn(async () => undefined),
+  },
 }))
 vi.mock('@media/mappers/media-url', () => ({
   buildMediaUrl: () => 'http://localhost:4321/media/episode/10/thumbnail',

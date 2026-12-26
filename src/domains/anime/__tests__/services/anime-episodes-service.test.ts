@@ -51,6 +51,7 @@ vi.mock('@anime/repositories/anime-episodes', () => ({
     getEpisodesPage: getPage,
     countEpisodes,
     getEpisodeByNumber: getEpisode,
+    getReleaseContext: vi.fn(async () => undefined),
   },
 }))
 vi.mock('@media/mappers/media-url', () => ({

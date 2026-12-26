@@ -75,6 +75,7 @@ export const animeEpisodesService = {
    *
    * @throws {AnimeNotFoundError} When the anime is missing
    * @throws {EpisodeNotFoundError} When the anime exists but the episode does not
+   * @throws {EpisodeNotAiredError} When the episode has not aired yet
    * @throws {InfraError} On database/cache failure with no stale copy
    */
   async getEpisode(
@@ -96,7 +97,8 @@ export const animeEpisodesService = {
    * refresh starts (not awaited), otherwise the usual cooldown-gated
    * background refresh runs. The page HTML is edge-cached, so this is only a
    * best-effort warm-up: the playback endpoint also starts a resolve for an
-   * episode without sources.
+   * episode without sources. An unreleased episode returns its metadata and
+   * starts nothing.
    *
    * @param malId - Parent anime MAL ID
    * @param number - Episode number
@@ -130,6 +132,7 @@ export const animeEpisodesService = {
    *
    * @throws {AnimeNotFoundError} When the anime is missing
    * @throws {EpisodeNotFoundError} When the anime exists but the episode does not
+   * @throws {EpisodeNotAiredError} When the episode has not aired yet
    * @throws {InfraError} On database failure
    */
   async getEpisodePlayback(

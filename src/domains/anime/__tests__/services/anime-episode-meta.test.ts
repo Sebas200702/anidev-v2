@@ -22,7 +22,10 @@ vi.mock('@lib/cache/cache-primitives', () => ({
   cacheSet: m.cacheSet,
 }))
 vi.mock('@anime/repositories/anime-episodes', () => ({
-  animeEpisodesRepository: { getEpisodeByNumber: m.getEpisodeByNumber },
+  animeEpisodesRepository: {
+    getEpisodeByNumber: m.getEpisodeByNumber,
+    getReleaseContext: vi.fn(async () => undefined),
+  },
 }))
 vi.mock('@anime/utils/anime-known/util', () => ({
   assertAnimeExists: m.assertAnimeExists,
@@ -46,9 +49,9 @@ describe('loadEpisodeMeta cache wiring', () => {
     m.getEpisodeByNumber.mockResolvedValue({ row: 1 })
     m.map.mockReturnValue({ n: 3 })
     await loadEpisodeMeta(5, 3)
-    expect(m.cacheGet).toHaveBeenCalledWith('anime:episode:5:3')
+    expect(m.cacheGet).toHaveBeenCalledWith('anime:episode:v2:5:3')
     expect(m.cacheSet).toHaveBeenCalledWith(
-      'anime:episode:5:3',
+      'anime:episode:v2:5:3',
       { n: 3 },
       {
         ttlSeconds: CacheTtl.Long,
@@ -61,7 +64,7 @@ describe('loadEpisodeMeta cache wiring', () => {
     m.map.mockReturnValue({ n: 3 })
     await loadEpisodeMeta(5, 3)
     expect(m.cacheSet).toHaveBeenCalledWith(
-      'anime:episode:5:3:stale',
+      'anime:episode:v2:5:3:stale',
       { n: 3 },
       { ttlSeconds: CacheTtl.Stale }
     )
