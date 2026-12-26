@@ -2,14 +2,15 @@
  * Integration: a reader group is also read from `manga_genre`.
  *
  * @module domains/manga/__tests__/repositories/manga-demographic.integration
- * @remarks Opt-in (`RUN_DB_TESTS`). Creates and removes its own work; needs a
- * catalog with a `Josei` genre and demographic.
+ * @remarks Opt-in (`RUN_DB_TESTS`). Creates and removes its own work, plus a
+ * probe genre and demographic sharing one made-up name; needs no catalog rows.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import type { Pool as PgPool } from 'pg'
 
 const PROBE_ID = 999_006_102
 const PROBE_TITLE = 'Zqxw Genre Only Reader Group'
+const PROBE_GROUP = 'Zqxw Reader Group'
 
 const enabled = !!process.env.RUN_DB_TESTS
 
@@ -20,6 +21,8 @@ describe.skipIf(!enabled)('manga reader groups (integration)', () => {
   const cleanup = async () => {
     await pool.query('DELETE FROM manga_genre WHERE manga_id = $1', [PROBE_ID])
     await pool.query('DELETE FROM manga WHERE mal_id = $1', [PROBE_ID])
+    await pool.query('DELETE FROM genre WHERE mal_id = $1', [PROBE_ID])
+    await pool.query('DELETE FROM demographic WHERE mal_id = $1', [PROBE_ID])
   }
 
   beforeAll(async () => {
@@ -35,9 +38,14 @@ describe.skipIf(!enabled)('manga reader groups (integration)', () => {
        VALUES ($1,'manga',$2,'finished')`,
       [PROBE_ID, PROBE_TITLE]
     )
+    for (const table of ['genre', 'demographic']) {
+      await pool.query(`INSERT INTO ${table} (mal_id, name) VALUES ($1,$2)`, [
+        PROBE_ID,
+        PROBE_GROUP,
+      ])
+    }
     await pool.query(
-      `INSERT INTO manga_genre (manga_id, genre_id)
-       SELECT $1, mal_id FROM genre WHERE name = 'Josei'`,
+      'INSERT INTO manga_genre (manga_id, genre_id) VALUES ($1,$1)',
       [PROBE_ID]
     )
   })
@@ -53,7 +61,7 @@ describe.skipIf(!enabled)('manga reader groups (integration)', () => {
       page: 1,
       limit: 10,
       query: PROBE_TITLE,
-      demographic: ['Josei'],
+      demographic: [PROBE_GROUP],
     }
     const rows = await repo.getMangaList(filters)
     expect(rows.map((r) => r.malId)).toEqual([PROBE_ID])
