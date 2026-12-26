@@ -34,15 +34,18 @@ import '@styles/song-row.css'
 
 interface Props {
   row: SearchResultRow
+  /** Phone line under the artist; defaults to the meta lines joined. */
+  under?: string
 }
 
-const { row } = Astro.props as Props
+const { row, under } = Astro.props as Props
 const stores = getSongStores(row.streams)
 const musicId = row.audioUrl ? parseMusicId(row.audioUrl) : undefined
 const hasPreview = Boolean(row.audioUrl) && musicId !== undefined
 const Title = row.href ? 'a' : 'span'
 const queueRequest = getRowQueueRequest(row)
 const lines = row.metaLines ?? (row.meta ? [row.meta] : [])
+const underLine = under ?? lines.join(' · ')
 ---
 
 <div class="sr-box">
@@ -62,7 +65,7 @@ const lines = row.metaLines ?? (row.meta ? [row.meta] : [])
         <SongNowPlaying class="sr-now" />
       </span>
       {row.subtitle && <span class="sr-artist">{row.subtitle}</span>}
-      {lines.length > 0 && <span class="sr-under">{lines.join(' · ')}</span>}
+      {underLine && <span class="sr-under">{underLine}</span>}
     </span>
     <span class="sr-anime">
       {lines.map((line) => <span>{line}</span>)}

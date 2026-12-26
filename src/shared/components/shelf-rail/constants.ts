@@ -22,6 +22,8 @@ export const SHELF_RAIL_COLUMNS = {
   /** Square cards, two rows of two on phones. */
   pairs:
     'max-sm:auto-cols-[calc(50%-var(--rail-gap)/2)] max-sm:grid-rows-2 sm:[--rail-cols:2] md:[--rail-cols:3] lg:[--rail-cols:4] xl:[--rail-cols:5] 2xl:[--rail-cols:6]',
+  /** The music landing's season themes: a 2x2 grid on phones. */
+  quad: 'max-md:grid-flow-row max-md:grid-cols-2 max-md:gap-y-6 max-md:overflow-visible max-md:[&>li:nth-child(n+5)]:hidden md:[--rail-cols:3] min-[68.75rem]:[--rail-cols:4] min-[68.75rem]:[--rail-gap:--spacing(8)]',
   square:
     'max-sm:auto-cols-[66%] sm:[--rail-cols:2] md:[--rail-cols:3] lg:[--rail-cols:4] xl:[--rail-cols:5] 2xl:[--rail-cols:6]',
 } as const
