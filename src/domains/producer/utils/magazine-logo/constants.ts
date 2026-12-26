@@ -64,8 +64,12 @@ export const MAGAZINE_LOGO_CARD_CLASS: Record<MagazineLogoTreatment, string> = {
   plate: 'bg-neutral-100 rounded-editorial p-1',
 }
 
-/** Classes of a wrapper of the entity hero, reaching its image from outside. */
+/**
+ * Classes of a wrapper of the entity hero, reaching its logo from outside. They
+ * match the logo by its `src`: the hero's banner is an image too.
+ */
 export const MAGAZINE_LOGO_HERO_CLASS: Record<MagazineLogoTreatment, string> = {
-  invert: '[&_[data-tint-art]_img]:brightness-0 [&_[data-tint-art]_img]:invert',
-  plate: '[&_[data-tint-art]_figure]:bg-neutral-100',
+  invert:
+    "[&_img[src^='/magazines/']]:brightness-0 [&_img[src^='/magazines/']]:invert",
+  plate: "[&_figure:has(>img[src^='/magazines/'])]:bg-neutral-100",
 }
