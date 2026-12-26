@@ -1,0 +1,49 @@
+---
+/**
+ * StartKinds — "Start with something": anime, music or manga, each opening the
+ * create dialog.
+ *
+ * @module domains/party/components/start-kinds
+ * @remarks Presentational. A kind without a title keeps a plain card.
+ */
+import Picture from '@components/picture/picture.astro'
+import { SectionHeading } from '@components/section-heading'
+import type { LobbyArt, LobbyArtKind } from '@party/services/lobby-art'
+
+interface Props {
+  art?: LobbyArt
+  /** `id` of the dialog that opens a room. */
+  createModalId: string
+}
+
+const { art = {}, createModalId } = Astro.props
+const kinds: { kind: LobbyArtKind; title: string; text: string }[] = [
+  { kind: 'anime', title: 'Anime', text: 'Watch the episode on the same frame, subtitles your own.' },
+  { kind: 'music', title: 'Music', text: 'One queue of openings and endings, everyone hears the same beat.' },
+  { kind: 'manga', title: 'Manga', text: 'Read together: the room turns the page for everyone.' },
+]
+---
+
+<section aria-labelledby="party-start">
+  <SectionHeading headingId="party-start" title="Start with something" kanji="選ぶ">
+    <span slot="meta" class="plate-label">Anime, music or manga</span>
+  </SectionHeading>
+  <div class="grid grid-cols-[minmax(0,1fr)] gap-4 pt-5 md:grid-cols-3">
+    {kinds.map(({ kind, title, text }) => (
+      <article class="border-border bg-surface-raised rounded-editorial relative isolate flex min-h-65 flex-col justify-end gap-2 overflow-hidden border p-4.5 md:min-h-95 md:p-6">
+        {art[kind] && (
+          <>
+            <Picture imageUrl={art[kind].imageUrl} alt="" width={640} height={640} sizes="(min-width: 768px) 33vw, 100vw" widths={[320, 480, 640]} imageStyles="absolute inset-0 -z-2 size-full object-cover" />
+            <span aria-hidden="true" class="absolute inset-0 -z-1 bg-linear-to-b from-scrim/10 via-scrim/80 via-38% to-scrim/96 to-62%" />
+          </>
+        )}
+        {art[kind] && <p class="plate-label truncate">{art[kind].label}</p>}
+        <h3 class="font-heading text-26 leading-tight font-bold">{title}</h3>
+        <p class="text-on-surface-muted text-shadow-sm">{text}</p>
+        <button type="button" data-modal-open={createModalId} class="button-secondary min-h-11 self-start">
+          Open a room
+        </button>
+      </article>
+    ))}
+  </div>
+</section>

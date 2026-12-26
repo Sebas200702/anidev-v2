@@ -33,6 +33,7 @@ export const SECTION_EMBLEMS: Readonly<Record<string, PixelEmblemName>> = {
   仲間: 'person',
   作品: 'book',
   保管: 'clock',
+  使い方: 'list',
   信条: 'star',
   入力: 'list',
   公開: 'tv',

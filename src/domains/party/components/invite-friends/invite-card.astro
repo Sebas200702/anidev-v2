@@ -1,0 +1,79 @@
+---
+/**
+ * InviteCard — ticket machine, room code and the two ways to pass it on.
+ *
+ * @module domains/party/components/invite-friends/invite-card
+ * @remarks
+ * Presentational; `script.ts` copies. `layout="sheet"` is the phone's bottom
+ * sheet: one centred column with its own title and a close button.
+ */
+import { Icon } from '@components/icon'
+import { IconTicket, IconUpload, IconX } from '@components/icon/icons'
+import { PixelScene } from '@components/pixel-scene'
+import { CodeCells } from '@party/components/code-cells'
+import type { PartyAccessType } from '@party/types'
+
+interface Props {
+  code: string
+  name: string
+  accessType: PartyAccessType
+  memberCount: number
+  layout?: 'row' | 'sheet'
+}
+
+const { code, name, accessType, memberCount, layout = 'row' } = Astro.props as Props
+const isSheet = layout === 'sheet'
+const admits = accessType === 'password' ? 'Needs this code and the password' : 'Admits anyone with the code'
+---
+
+<div
+  data-invite
+  data-code={code}
+  data-name={name}
+  class:list={[
+    'bg-surface-raised border-border-strong relative flex',
+    isSheet
+      ? 'flex-col gap-3 border-t px-4 py-6 text-center'
+      : 'border-border rounded-editorial shadow-hard flex-wrap items-center gap-x-7 gap-y-4 border p-6',
+  ]}
+>
+  {
+    isSheet && (
+      <button type="button" data-modal-close aria-label="Close" class="focus-visible:outline-focus absolute top-2 right-2 grid size-11 cursor-pointer place-items-center focus-visible:outline-2">
+        <Icon icon={IconX} class="size-5" aria-hidden="true" />
+      </button>
+    )
+  }
+  <PixelScene name="tickets" class:list={['flex-none', isSheet ? 'mx-auto w-55' : 'w-56 max-xl:hidden']} />
+  {
+    isSheet && (
+      <h2 class="font-heading text-22 leading-tight font-bold uppercase">
+        Invite friends <span lang="ja" class="text-editorial-ink text-15">招待</span>
+      </h2>
+    )
+  }
+  <div class:list={['flex min-w-0 flex-col gap-2.5', !isSheet && 'flex-[1_1_20rem]']}>
+    <p class="font-label text-on-surface-muted text-11 tracking-[0.2em] uppercase">Room code</p>
+    <CodeCells code={code} size={isSheet ? 'lg' : 'md'} class={isSheet ? 'mx-auto max-w-53 justify-center' : undefined} />
+    <p class="text-on-surface-muted text-13">
+      {name} · <span data-invite-count>{memberCount} in the room</span> · {admits}
+    </p>
+  </div>
+  <div class:list={['flex flex-col gap-3', isSheet ? 'pt-1' : 'w-40 flex-none max-sm:w-full']}>
+    <button type="button" data-invite-link class="button-primary min-h-11 w-full">
+      <Icon icon={IconUpload} class="size-4" aria-hidden="true" />
+      Copy link
+    </button>
+    <button type="button" data-invite-code class="button-secondary min-h-11 w-full">
+      <Icon icon={IconTicket} class="size-4" aria-hidden="true" />
+      Copy code
+    </button>
+  </div>
+</div>
+
+<script>
+  import { mountOnPage } from '@utils/mount-on-page'
+  import { initInvite } from './script'
+
+  mountOnPage('[data-invite]', initInvite)
+</script>
