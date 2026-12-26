@@ -59,7 +59,7 @@ export const animeLandingEntries: readonly ShowcaseEntry[] = [
     fixture: {
       tabs: [{ label: 'Fall 2026', href: '/search/anime', selected: true }],
       items: cards,
-      viewAllHref: '/search/anime',
+      viewAllHref: '/calendar?view=season&year=2026&season=fall',
     },
     controls: [{ name: 'tabs', label: 'Tabs', kind: 'json' }],
   },

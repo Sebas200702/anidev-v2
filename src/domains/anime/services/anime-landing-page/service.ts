@@ -8,6 +8,7 @@ import { animeLandingService } from '@anime/services/anime-landing'
 import { animeListService } from '@anime/services/anime-list'
 import type { AnimeFiltersParams } from '@anime/types'
 import { AIRING_WINDOW_MS, upcomingSlots } from '@anime/utils/airing-next'
+import { calendarHref } from '@anime/utils/calendar-url'
 import { getSeasonTabs } from '@anime/utils/season-tabs'
 import { buildSearchPath } from '@search/utils/search-url'
 import { LANDING_DECADES, searchState } from './helpers'
@@ -72,12 +73,11 @@ export const loadAnimeLanding = async ({
     shelf: {
       tabs,
       items: shelf.value.list,
-      viewAllHref: buildSearchPath(
-        searchState({
-          season: selected.season,
-          year: selected.year,
-        })
-      ),
+      viewAllHref: calendarHref({
+        view: 'season',
+        year: selected.year,
+        season: selected.season,
+      }),
     },
     top: {
       items: top.value.list,
