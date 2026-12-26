@@ -60,7 +60,7 @@
     display: block;
     position: absolute;
     top: calc(61px + var(--n) * 29.64px);
-    left: -32px;
+    left: -36px;
     /* 64px under the copy: the foot of the carousel rail. */
     bottom: -64px;
     width: 1px;

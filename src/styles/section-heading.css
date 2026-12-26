@@ -27,7 +27,7 @@
     0 100% / 100% 2px no-repeat;
 }
 
-/* The spine is positioned against its section. */
+/* The spine takes its height from its section. */
 @layer base {
   :where(:has(> .section-heading)) {
     position: relative;

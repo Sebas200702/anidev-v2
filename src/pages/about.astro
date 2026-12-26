@@ -80,7 +80,7 @@ const cardSizes = '(min-width: 1024px) 14vw, (min-width: 640px) 22vw, 44vw'
 ---
 
 <Base {...metadata}>
-  <div class="page-gutter flex flex-col pb-10 *:[contain-intrinsic-size:auto_520px]">
+  <div class="page-gutter flex flex-col pb-10 *:[contain-intrinsic-size:auto_520px] [&>.py-8]:[--spine-bottom:32px] [&>.py-8]:[--spine-top:32px]">
     <AboutHero stats={stats} />
 
     {catalogCards.length > 0 && (
