@@ -2,6 +2,8 @@
 /**
  * AnimeLandingHero — the season on air: its best-known title and leaders.
  *
+ * @remarks The aside is content-box at `lg` so `.page-gutter` is added outside
+ * the column width instead of squeezing the list.
  * @module domains/anime/components/anime-landing/hero
  */
 import { Icon } from '@components/icon'
@@ -24,7 +26,7 @@ const facts = feature
   : []
 ---
 
-<header class="grid min-w-0 gap-5 lg:grid-cols-[minmax(0,1fr)_22.5rem] lg:gap-0 xl:grid-cols-[minmax(0,1fr)_26rem]">
+<header class="grid min-w-0 gap-5 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-0">
   <div class="relative min-w-0">
     <div class="on-media relative h-56 overflow-hidden lg:h-135">
       {
@@ -53,7 +55,7 @@ const facts = feature
       }
     </div>
   </div>
-  <aside aria-labelledby="season-leaders" class="page-gutter flex min-w-0 flex-col lg:pt-8 lg:pl-6">
+  <aside aria-labelledby="season-leaders" class="page-gutter flex min-w-0 flex-col lg:box-content lg:w-72 lg:pt-8 lg:pl-6! xl:w-88">
     <h2 id="season-leaders" class="plate-label mb-2">Season leaders</h2>
     <ol>
       {
