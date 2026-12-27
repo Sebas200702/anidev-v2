@@ -1,7 +1,7 @@
 /**
  * Shared setup of the AI specs: mocked env values and a clean fake world.
  */
-import { behaviours, calls, modelCalls } from './fake-provider'
+import { behaviours, calls, modelCalls, prompts } from './fake-provider'
 import { state, store } from './fake-redis'
 
 export const env: Record<string, string | undefined> = {}
@@ -20,6 +20,7 @@ export const resetWorld = () => {
   behaviours.clear()
   calls.length = 0
   modelCalls.length = 0
+  prompts.length = 0
   store.clear()
   state.isDown = false
 }

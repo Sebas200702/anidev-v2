@@ -29,6 +29,8 @@ const budgetOf = <I>(job: AiJob<I>, startedAt: number): Budget => ({
 interface Tally {
   attempts: number
   blocked: Set<string>
+  /** Providers that refused the request itself with another 4xx. */
+  refused: Set<string>
   hasRealFailure: boolean
 }
 
@@ -49,7 +51,12 @@ const judge = <T>(
     return { attempts: tally.attempts, model, output, usage }
   }
   const { status } = outcome
-  if (status === 'aborted' || status === 'bad-request') return stop(status)
+  if (status === 'aborted') return stop(status)
+  // Providers differ in what they accept; two refusing means we are wrong.
+  if (status === 'bad-request') {
+    tally.refused.add(model.provider)
+    if (tally.refused.size > 1) return stop(status)
+  }
   if (outcome.isProviderWide) tally.blocked.add(model.provider)
   tally.hasRealFailure ||= status !== 'rate-limited'
 }
@@ -65,6 +72,7 @@ export const rotate = async <I, T>(
   const tally: Tally = {
     attempts: 0,
     blocked: new Set(),
+    refused: new Set(),
     hasRealFailure: false,
   }
   try {

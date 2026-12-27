@@ -52,9 +52,13 @@ interface Target {
   model: string
 }
 
+/** What each call was sent. */
+export const prompts: unknown[] = []
+
 export const createModel = ({ provider, model }: Target) =>
   new MockLanguageModelV4({
-    doGenerate: async () => {
+    doGenerate: async (options) => {
+      prompts.push(options.prompt)
       calls.push(provider)
       modelCalls.push(`${provider}/${model}`)
       const behaviour =
