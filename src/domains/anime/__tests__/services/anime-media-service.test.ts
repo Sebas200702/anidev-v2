@@ -201,16 +201,16 @@ describe('animeMediaService cache wiring', () => {
 
     await animeMediaService.getMediaPage({ malId: 1, page: 1, limit: 24 })
 
-    expect(cacheGet).toHaveBeenCalledWith('anime:media:v2:1')
+    expect(cacheGet).toHaveBeenCalledWith('anime:media:v3:1')
     expect(cacheSet).toHaveBeenCalledWith(
-      'anime:media:v2:1',
+      'anime:media:v3:1',
       expect.any(Array),
       {
         ttlSeconds: CacheTtl.Medium,
       }
     )
     expect(cacheSet).toHaveBeenCalledWith(
-      'anime:media:v2:1:stale',
+      'anime:media:v3:1:stale',
       expect.any(Array),
       { ttlSeconds: CacheTtl.Stale }
     )
