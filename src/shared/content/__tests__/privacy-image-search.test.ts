@@ -19,6 +19,10 @@ describe('privacy: help improve image search', () => {
     expect(text).toContain('hashed')
     expect(text).toContain('Help improve image search')
   })
+  it('says an image search may go to third-party AI services', () => {
+    expect(text).toContain('third-party AI services')
+    expect(text).toContain('improve their models')
+  })
   it('lists the retention of fingerprints', () => {
     expect(JSON.stringify(PRIVACY_SECTIONS)).toContain(
       'Image-search fingerprints'

@@ -66,9 +66,10 @@ describe('provider answers', () => {
 
   it('knows the code only for providers that declare it', async () => {
     delete env.AI_GROQ_API_KEY
+    delete env.AI_OPENROUTER_API_KEY
     behaviours.set('cloudflare', httpError(400, {}, body))
     expect(await define().run('y')).toMatchObject({
-      error: { code: 'bad-request' },
+      error: { code: 'all-failed' },
     })
   })
 

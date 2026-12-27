@@ -8,12 +8,15 @@
  */
 
 import { logger } from '@utils/logger-util'
-import type { Deadline } from './deadline'
+import { type Deadline, within } from './deadline'
 import type { EntryResolution, ScoredEntry } from './entry-resolve'
 import { combineGrounded } from './grounded-combine'
-import { buildGroundedMessages, GROUNDED_MAX_ENTRIES } from './grounded-prompt'
 import type { GroundedProviders } from './grounded-providers'
-import type { GroundedEntry, Thumbnail } from './grounded-types'
+import {
+  GROUNDED_MAX_ENTRIES,
+  type GroundedEntry,
+  type Thumbnail,
+} from './grounded-types'
 
 /** Remaining budget below which the grounded call is skipped. */
 export const GROUNDED_MIN_REMAINING_MS = 2_000
@@ -52,18 +55,6 @@ export function pickGroundedEntries(
 /** `true` when the resolution is ambiguous enough to justify the call. */
 export const needsGrounding = (r: EntryResolution): boolean =>
   !r.confident && r.topGroup.length >= 2
-
-async function within<T>(ms: number, run: Promise<T>): Promise<T | null> {
-  let timer: ReturnType<typeof setTimeout> | undefined
-  const timeout = new Promise<null>((done) => {
-    timer = setTimeout(() => done(null), ms)
-  })
-  try {
-    return await Promise.race([run.catch(() => null), timeout])
-  } finally {
-    clearTimeout(timer)
-  }
-}
 
 /** Combined resolution; `degraded` when the call was needed but failed. */
 export type GroundedOutcome = {
@@ -116,7 +107,7 @@ export async function groundedStep(
     }))
     const left = deadline.remaining()
     if (signal.aborted || left < GROUNDED_MIN_REMAINING_MS / 2) return keep
-    const answer = await providers.ask(buildGroundedMessages(query, entries), {
+    const answer = await providers.ask(query, entries, {
       timeoutMs: Math.min(GROUNDED_TIMEOUT_MS, left),
       signal,
     })

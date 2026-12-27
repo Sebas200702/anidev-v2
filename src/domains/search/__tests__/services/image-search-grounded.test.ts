@@ -1,6 +1,6 @@
 /**
- * Unit tests of S24: nearest-hash cue, grounded request builder, tolerant
- * parse, combine rules, budget handling and the transient LLM retry.
+ * Unit tests of S24: nearest-hash cue, entry picking, tolerant
+ * parse, combine rules and budget handling.
  *
  * @module domains/search/__tests__/services/image-search-grounded
  */
@@ -25,25 +25,15 @@ import {
   GROUNDED_CONFIDENCE_THRESHOLD,
   GROUNDED_OVERRIDE_CONFIDENCE,
 } from '@search/services/image-search/grounded-combine'
-import { parseGroundedVerdict } from '@search/services/image-search/grounded-parse'
-import {
-  buildGroundedMessages,
-  entryMetadataLine,
-  GROUNDED_MAX_ENTRIES,
-} from '@search/services/image-search/grounded-prompt'
+import { entryMatchSchema } from '@ai/agents/anime-entry-match/schema'
+import { toGroundedVerdict } from '@search/services/image-search/grounded-parse'
 import type { GroundedProviders } from '@search/services/image-search/grounded-providers'
 import {
   GROUNDED_MIN_REMAINING_MS,
   groundedStep,
   pickGroundedEntries,
 } from '@search/services/image-search/grounded-step'
-import type { GroundedEntry } from '@search/services/image-search/grounded-types'
-import {
-  isTransientLlmError,
-  LLM_RETRY_MIN_REMAINING_MS,
-  withLlmRetry,
-} from '@search/services/image-search/llm-retry'
-import { parseIdentification } from '@search/services/image-search/vision-llm-parse'
+import { GROUNDED_MAX_ENTRIES } from '@search/services/image-search/grounded-types'
 import { describe, expect, it, vi } from 'vitest'
 
 vi.mock('@config/env', () => ({ env: {} }))
@@ -211,35 +201,7 @@ describe('probable entry (S25)', () => {
   })
 })
 
-const entry = (malId: number, label: string, image = true): GroundedEntry => ({
-  row: row(malId),
-  label,
-  characters: ['Asta', 'Yuno', 'Noelle'],
-  image: image ? { mimeType: 'image/jpeg', base64: 'AAAA' } : null,
-})
-
-describe('grounded request builder', () => {
-  it('labels every entry and image unambiguously with a metadata line', () => {
-    const messages = buildGroundedMessages(
-      { mimeType: 'image/jpeg', base64: 'QQ' },
-      [entry(1, 'A'), entry(2, 'B', false)]
-    ) as { content: { type: string; text?: string }[] | string }[]
-    const parts = messages[1]?.content as { type: string; text?: string }[]
-    const texts = parts.filter((p) => p.type === 'text').map((p) => p.text)
-    expect(texts).toContain('Query image:')
-    expect(texts.some((t) => t?.startsWith('Entry A: mal_id 1 |'))).toBe(true)
-    expect(texts).toContain('Image A:')
-    expect(texts).toContain('Image B: not available')
-    expect(parts.filter((p) => p.type === 'image_url')).toHaveLength(2)
-  })
-
-  it('writes mal id, titles, type, year season, episodes and 3 characters', () => {
-    const line = entryMetadataLine(entry(34572, 'A'))
-    expect(line).toBe(
-      'Entry A: mal_id 34572 | title "Show 34572" | english "Show 34572 EN" | type TV | aired 2017 fall | episodes 12 | main characters Asta, Yuno, Noelle'
-    )
-  })
-
+describe('grounded entry picking', () => {
   it('offers at most 8 entries, preferring posters, TV/movies, then score', () => {
     const scored = Array.from({ length: 12 }, (_, i) => ({
       row: row(i + 1, i % 3 === 0 ? 'OVA' : 'TV'),
@@ -263,34 +225,25 @@ describe('grounded request builder', () => {
 })
 
 describe('grounded parse', () => {
+  const parse = (json: string) =>
+    toGroundedVerdict(entryMatchSchema.parse(JSON.parse(json)))
+
   it('reads a numeric or string mal_id and clamps confidence', () => {
-    expect(
-      parseGroundedVerdict('{"mal_id":61967,"confidence":0.9,"reason":"x"}')
-    ).toEqual({ malId: 61967, confidence: 0.9, reason: 'x' })
-    expect(parseGroundedVerdict('{"mal_id":"61967","confidence":3}')).toEqual({
+    expect(parse('{"mal_id":61967,"confidence":0.9,"reason":"x"}')).toEqual({
+      malId: 61967,
+      confidence: 0.9,
+      reason: 'x',
+    })
+    expect(parse('{"mal_id":"61967","confidence":3}')).toEqual({
       malId: 61967,
       confidence: 1,
       reason: '',
     })
   })
 
-  it('maps none / null / garbage ids to null and tolerates fences', () => {
-    expect(
-      parseGroundedVerdict('{"mal_id":"none","confidence":0.8}')?.malId
-    ).toBe(null)
-    expect(
-      parseGroundedVerdict('```json\n{"mal_id":null,"confidence":0.2}\n```')
-        ?.malId
-    ).toBe(null)
-  })
-
-  it('returns null for malformed JSON instead of throwing', () => {
-    expect(parseGroundedVerdict('not json {')).toBeNull()
-    expect(parseGroundedVerdict('[1,2]')).toBeNull()
-  })
-
-  it('open identification parse also returns null on malformed JSON', () => {
-    expect(parseIdentification('{"title_romaji": "x", oops}')).toBeNull()
+  it('maps none / null / garbage ids to null', () => {
+    expect(parse('{"mal_id":"none","confidence":0.8}').malId).toBe(null)
+    expect(parse('{"mal_id":null,"confidence":0.2}').malId).toBe(null)
   })
 })
 
@@ -498,46 +451,5 @@ describe('grounded step', () => {
       live
     )
     expect(ask).toHaveBeenCalledTimes(1)
-  })
-})
-
-describe('transient LLM retry', () => {
-  const miss = (error?: string) => ({
-    configured: true,
-    confident: false,
-    candidates: [],
-    hint: null,
-    ...(error ? { error } : {}),
-  })
-
-  it('classifies transient failures', () => {
-    expect(isTransientLlmError('Vision LLM HTTP 503')).toBe(true)
-    expect(isTransientLlmError('Invalid Vision LLM JSON payload')).toBe(true)
-    expect(isTransientLlmError('Vision LLM HTTP 401')).toBe(false)
-    expect(isTransientLlmError('Vision LLM HTTP 429')).toBe(false)
-    expect(isTransientLlmError('aborted')).toBe(false)
-    expect(isTransientLlmError(undefined)).toBe(false)
-  })
-
-  it('retries once while the budget allows', async () => {
-    const call = vi
-      .fn()
-      .mockResolvedValueOnce(miss('Vision LLM HTTP 503'))
-      .mockResolvedValueOnce(miss())
-    const out = await withLlmRetry(call, budget(4000), live)
-    expect(call).toHaveBeenCalledTimes(2)
-    expect(out.error).toBeUndefined()
-  })
-
-  it('does not retry below the floor, on permanent errors or on success', async () => {
-    const transient = vi.fn().mockResolvedValue(miss('Vision LLM HTTP 503'))
-    await withLlmRetry(transient, budget(LLM_RETRY_MIN_REMAINING_MS - 1), live)
-    expect(transient).toHaveBeenCalledTimes(1)
-    const permanent = vi.fn().mockResolvedValue(miss('Vision LLM HTTP 401'))
-    await withLlmRetry(permanent, budget(4000), live)
-    expect(permanent).toHaveBeenCalledTimes(1)
-    const ok = vi.fn().mockResolvedValue(miss())
-    await withLlmRetry(ok, budget(4000), live)
-    expect(ok).toHaveBeenCalledTimes(1)
   })
 })

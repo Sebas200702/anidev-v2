@@ -14,6 +14,10 @@ export const PRIVACY_IMAGE_SEARCH_SECTION: ContentSection = {
   blocks: [
     {
       type: 'p',
+      text: 'When you search by image, we may send that image to third-party AI services that identify the anime. Some of them may use it to improve their models.',
+    },
+    {
+      type: 'p',
       text: 'While you watch an episode, your browser computes perceptual fingerprints (short numeric hashes) of a few video frames per second and sends them to AniDev together with the episode and the timestamps, so image search can learn which scene is where. We send no images and no account data; your IP address is only used hashed, to apply abuse limits. Fingerprints accepted after verification are kept as part of the search index; rejected ones are discarded. It is on by default and works with or without an account. Turn it off any time with **Help improve image search** in Settings → Privacy.',
     },
   ],

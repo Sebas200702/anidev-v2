@@ -1,4 +1,7 @@
 /**
  * @module domains/ai/agents
  */
+export type { AiImage } from '@lib/ai'
+export * from './anime-entry-match'
+export * from './anime-identification'
 export * from './define-agent'

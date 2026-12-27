@@ -181,6 +181,9 @@ const title = result.ok ? result.output.title : fallbackTitle
 Models that reason get `reasoningTokens` on top of `maxOutputTokens`, and a
 response cut by length is invalid output.
 
+A 4xx a provider answers about the request rotates without cooldown (the
+charge stays); a second provider answering one ends the run as `bad-request`.
+
 `result.error.reason` is `unavailable`, `exhausted` or `failed`. Never put user
 data in instructions or input, and never log prompts, outputs or SDK errors.
 
@@ -220,6 +223,10 @@ Each model states `vision.maxImages`, `maxBytes`, `tokensPerImage` (reserved
 per image) and optionally `mediaTypes`; a model that cannot take the request is
 skipped without spending quota, and if none can, the run is `unavailable`.
 Image bytes never reach logs, records or errors.
+
+Image search runs on two vision agents (`anime-identification`,
+`anime-entry-match`), with no key of its own: it uses whatever vision provider
+is configured, never NVIDIA.
 
 `run(input, { signal, budgetMs })` shares one time budget between attempts; none
 starts with less than `limits.minAttemptMs` (3 s) left. A caller abort charges

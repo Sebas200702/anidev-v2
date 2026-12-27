@@ -183,7 +183,7 @@ The title matches are widened to every non-adult entry of their franchise (the S
 
 The model alone does not know every entry (a season newer than its training data is invisible to it), but the catalog does. When the open answer (S23) is confident, resolves to a franchise with at least two entries and has no clear winner (the answer would be the grouped list), a second call shows the model the query image next to up to 8 franchise entries (`GROUNDED_MAX_ENTRIES`; entries with a catalog image first, TV seasons and movies before the rest, then by score). Each entry is sent as a labelled pair: a metadata line (`Entry A: mal_id | title | english | type | aired year season | episodes | main characters`, the 3 most favourited `Main` characters) followed by one catalog image (`Image A`), a poster (else banner, else background) by `anime_media.priority`. Images are 256 px JPEG thumbnails (q 70) built through the media pipeline (`optimizeMediaByUrl`, so private or hotlink-protected sources work and the media cache is used). The prompt tells the model to judge only from the supplied images and metadata, not from lore, and to answer `{mal_id|null, confidence 0..1, reason}`. Parsing is tolerant (`mal_id` may be a string; `none`, `null` or an id outside the offered entries mean none; confidence is clamped).
 
-The call runs only inside the S8 budget: it is skipped when less than `GROUNDED_MIN_REMAINING_MS` (2 s) remains, has its own timeout (`GROUNDED_TIMEOUT_MS`, 4 s, cut by the remaining budget), thumbnails wait at most 1.2 s and an entry whose thumbnail fails is sent without an image. Any failure keeps the S23 grouped answer; such a degraded answer is not cached.
+The call runs only inside the S8 budget: it is skipped when less than `GROUNDED_MIN_REMAINING_MS` (2 s) remains, has its own timeout (`GROUNDED_TIMEOUT_MS`, 4 s for all attempts, cut by the remaining budget), thumbnails wait at most 1.2 s and an entry whose thumbnail fails is sent without an image. Any failure keeps the S23 grouped answer; such a degraded answer is not cached.
 
 A free extra cue feeds the entry score (no LLM): the nearest catalog image per entry by pHash + dHash Hamming distance from every query hash variant (`findNearestPerAnime`, one SQL with `bit_count`, adult excluded, icon / clearart / clearlogo skipped). The bonus is linear from `HASH_CUE_MAX_BONUS` (3) at distance 0 to 0 at a mean distance of `HASH_CUE_MAX_DISTANCE` (14 bits) and nothing beyond. Entries whose nearest image is the same `src` (one artwork shared by several entries) get no bonus because the image cannot tell them apart. Low-information query images skip the cue.
 
@@ -207,9 +207,21 @@ A free extra cue feeds the entry score (no LLM): the nearest catalog image per e
 - **WHEN** the open answer is already confident, the franchise has one entry, or the open model itself was not confident
 - **THEN** no second call is made
 
-### Requirement: A transient failure of the open LLM call is retried once (S24)
+### Requirement: Both model calls go through the AI module
 
-A Vision LLM call that fails with an HTTP 5xx, an empty completion or malformed JSON (Flash-Lite does this on a few percent of calls and the search answered `layer: none`) is retried once while at least 2.5 s of the S8 budget remain. HTTP 429 (quota), 4xx, timeouts and aborts are not retried. A malformed completion is a failed parse, never a thrown error.
+The open identification and the grounded disambiguation are the agents `anime-identification` and `anime-entry-match` of `@ai`, which own their instructions and answer schemas. They run on the free vision providers of the module, rotated within their quotas; there is no image search key of its own, and "configured" means that a vision provider is available. NVIDIA never serves them: its terms ban personal data. A URL search is downloaded by AniDev (SSRF-guarded media fetcher) and sent as bytes; no provider receives the URL.
+
+Each attempt has 1.8 s and none starts with less than 0.7 s left, so a second provider fits in the S8 budget. A provider that fails, times out, is rate limited or answers malformed JSON is followed by the next one; nothing is retried on the same provider.
+
+#### Scenario: No provider, or no quota left
+
+- **WHEN** no vision provider is configured, or all are over quota or cooling down
+- **THEN** the answer has no `llmHint` and, in `auto` mode, `layersTried` lacks `vision_llm`; with a quota problem the answer is not cached
+
+#### Scenario: No model takes every grounded image
+
+- **WHEN** the grounded call holds more than 5 images and no available model accepts them all
+- **THEN** the query image is sent with the 4 best candidates
 
 ### Requirement: The answer is the franchise, never a bare list to choose from (S25)
 

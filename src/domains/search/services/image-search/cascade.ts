@@ -5,7 +5,7 @@
  * `AnimeTrace` only when it is enabled (`IMAGE_SEARCH_ANIMETRACE_ENABLED`);
  * a landscape image whose `trace.moe` has not answered after
  * {@link HEDGE_DELAY_MS} starts them too, and a confident `trace.moe` arriving
- * first aborts them. The paid LLM needs a configured key and
+ * first aborts them. The Vision LLM needs an available provider and
  * {@link LLM_MIN_REMAINING_MS} of budget. With `IMAGE_SEARCH_SCENE_ENABLED`
  * the screenshot slot runs the own scene index first (S21), then `trace.moe`
  * unless `IMAGE_SEARCH_TRACE_MOE_ENABLED` is off.
@@ -23,6 +23,7 @@ import {
 import { visionLlmStep } from './llm-step'
 import { sceneStep } from './scene-step'
 import type { ImageSearchMode } from './types'
+import { visionLlmSlot } from './vision-slot'
 
 /** Wait for `trace.moe` this long before also starting `AnimeTrace`. */
 export const HEDGE_DELAY_MS = 1_500
@@ -77,7 +78,7 @@ function startExtras(
     deadline.remaining() >= LLM_MIN_REMAINING_MS &&
     !deadline.expired()
   ) {
-    runs.push(visionLlmStep(env, signal))
+    runs.push(visionLlmSlot(env, signal))
   }
   if (options.animeTraceEnabled) runs.push(animeTraceStep(env, signal))
   return Promise.all(runs)

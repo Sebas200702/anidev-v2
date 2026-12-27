@@ -12,7 +12,6 @@ import type { AnimeSearchCard } from '@search/types'
 import { resolveEntries } from './entry-resolve'
 import { groundedOverlay, queryHashPairs } from './grounded-overlay'
 import { type LayerEnv, settle } from './layers'
-import { withLlmRetry } from './llm-retry'
 import { downscaleForLlm } from './normalize-image'
 import { toLlmHint } from './result-meta'
 import type { LlmIdentification } from './vision-llm'
@@ -72,26 +71,28 @@ export function toGroups(
  * Vision LLM step, sent a small (512 px) copy of the image. The title matches
  * are widened to their franchise and scored with the model's cues (S23): one
  * confident entry, or the grouped candidate list and no auto-learning.
+ * Resolves `false` when every provider was over quota or cooling down.
  */
 export async function visionLlmStep(
   env: LayerEnv,
   signal: AbortSignal
-): Promise<void> {
+): Promise<boolean> {
   const { state, providers } = env
   state.layersTried.push('vision_llm')
   const small = await downscaleForLlm(env.input)
   const res = await settle(env, () =>
-    withLlmRetry(
-      () => providers.searchWithVisionLlm(small, { signal }),
-      env.deadline,
-      signal
-    )
+    providers.searchWithVisionLlm(small, {
+      signal,
+      budgetMs: env.deadline.remaining(),
+    })
   )
-  if (signal.aborted) return
-  if (!res || res.error) state.clean = false
-  if (!res) return
+  if (signal.aborted) return true
+  // A spent quota is transient: the answer is not cached.
+  if (!res || res.error || res.exhausted) state.clean = false
+  if (!res) return true
+  if (res.exhausted) return false
   state.llmHint = toLlmHint(res)
-  if (!res.configured || !res.identification) return
+  if (!res.configured || !res.identification) return true
   const identification = res.identification
   const resolved = await settle(env, async () => {
     const rows = await resolveIdentification(
@@ -109,13 +110,13 @@ export async function visionLlmStep(
     const cards = await providers.hydrate(entries.groups.flat())
     return { found: { entries, cards } }
   })
-  if (signal.aborted) return
+  if (signal.aborted) return true
   if (!resolved) {
     state.clean = false
-    return
+    return true
   }
   const { found } = resolved
-  if (!found) return
+  if (!found) return true
   const grounded = await groundedOverlay(
     env,
     found.entries,
@@ -123,7 +124,7 @@ export async function visionLlmStep(
     signal,
     res.confident
   )
-  if (signal.aborted) return
+  if (signal.aborted) return true
   if (grounded.degraded) state.clean = false
   const groups = toGroups(grounded.resolution.groups, found.cards)
   if (!grounded.resolution.confident) {
@@ -135,4 +136,5 @@ export async function visionLlmStep(
     confident: grounded.resolution.confident,
     results: groups.flatMap((g) => g.results),
   })
+  return true
 }

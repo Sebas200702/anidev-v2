@@ -27,13 +27,11 @@ afterEach(() => {
 })
 
 describe('image search env (S12)', () => {
-  it('defaults: flash-lite model, AnimeTrace off, 5000 ms budget', async () => {
+  it('defaults: AnimeTrace off, 5000 ms budget', async () => {
     const { env } = await loadEnv({
-      IMAGE_SEARCH_LLM_MODEL: '',
       IMAGE_SEARCH_ANIMETRACE_ENABLED: '',
       IMAGE_SEARCH_BUDGET_MS: '',
     })
-    expect(env.IMAGE_SEARCH_LLM_MODEL).toBe('gemini-3.5-flash-lite')
     expect(env.IMAGE_SEARCH_ANIMETRACE_ENABLED).toBe(false)
     expect(env.IMAGE_SEARCH_BUDGET_MS).toBe(5_000)
   })

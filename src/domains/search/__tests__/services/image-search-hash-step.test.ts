@@ -13,7 +13,6 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 vi.mock('@config/env', () => ({
   env: {
     APP_BASE_URL: 'http://localhost:4321',
-    IMAGE_SEARCH_LLM_API_KEY: undefined,
   },
 }))
 vi.mock('@lib/cache/cache-primitives', () => ({

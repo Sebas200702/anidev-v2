@@ -97,14 +97,29 @@ describe('provider failures', () => {
     expect(used('tokens')).toBe(0)
   })
 
-  it.each([400, 422])('fails at once on %i', async (status) => {
+  it.each([400, 422])('rotates on %i, keeping the charge', async (status) => {
     behaviours.set('groq', httpError(status))
+    expect(await run()).toMatchObject({ ok: true, attempts: 2 })
+    expect(calls).toEqual(['groq', 'cloudflare'])
+    expect(coolingMs('groq')).toBe(0)
+    expect(used('requests')).toBe(1)
+  })
+
+  it('stops when a second provider also answers 4xx', async () => {
+    behaviours.set('groq', httpError(400))
+    behaviours.set('cloudflare', httpError(422))
     expect(await run()).toMatchObject({
       ok: false,
-      error: { reason: 'failed', code: 'bad-request' },
+      error: { reason: 'failed', code: 'bad-request', attempts: 2 },
     })
-    expect(calls).toEqual(['groq'])
-    expect(coolingMs('groq')).toBe(0)
+    expect(calls).toEqual(['groq', 'cloudflare'])
+    expect(coolingMs('cloudflare')).toBe(0)
+  })
+
+  it('fails normally when only one provider answers 4xx', async () => {
+    onlyGroq()
+    behaviours.set('groq', httpError(400))
+    expect(await run()).toMatchObject({ error: { code: 'all-failed' } })
   })
 
   it('tries every provider once, then fails', async () => {
