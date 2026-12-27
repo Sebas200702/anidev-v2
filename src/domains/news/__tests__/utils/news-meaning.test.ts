@@ -1,21 +1,16 @@
-import { checkNewsDraft } from '@ai/agents/news-writer/check-draft'
 /** Failures of the first real trial, with invented sentences. */
 import { describe, expect, it } from 'vitest'
-import { signal } from '@news/__tests__/utils/story-material'
-import { headlineDoubts } from '@news/utils/headline-support'
 import { meaningFlags } from '@news/utils/news-meaning'
-import { templateDraft } from '@news/utils/news-template'
-import {
-  buildStoryInput,
-  hasKeyFact,
-  mergeFacts,
-} from '@news/utils/story-input'
-import type { NewsDraft } from '@news/types'
+import type { Claim } from '@news/utils/story-input'
 
-const facts = (over: object) => ({ language: 'en', ...over })
 const story = {
   season: '2',
-  headlines: [],
+  events: ['new-season' as const],
+  relation: null,
+  work: 'Foo',
+  eventName: null,
+  claims: [] as Claim[],
+  catalogDates: [],
   sourceNames: ['MyAnimeList'],
   input: { catalog: [] } as never,
   dates: [
@@ -27,8 +22,8 @@ const story = {
     },
   ],
 }
-const flags = (text: string) =>
-  meaningFlags(story, text, 0).map((flag) => flag.text)
+const flags = (text: string, over = {}) =>
+  meaningFlags({ ...story, ...over }, text, 0).map((flag) => flag.text)
 
 describe('meaningFlags', () => {
   it.each([
@@ -52,105 +47,46 @@ describe('meaningFlags', () => {
   })
 })
 
-describe('the key fact', () => {
-  const read = (over: object) => mergeFacts([signal({ facts: facts(over) })])
+const claim = (over: object) =>
+  ({ kind: 'cast', novelty: 'new', outlets: ['A'], ...over }) as Claim
 
-  it.each<[string, object, boolean]>([
-    ['no event (an old signal)', { dates: ['2027'] }, false],
-    ['a new title without the name', { events: ['new-title'] }, false],
-    [
-      'a new title',
-      { events: ['new-title', 'trailer'], eventName: 'Foo F' },
-      true,
-    ],
-    ['cast without names', { events: ['cast'] }, false],
-    ['a premiere without its date', { events: ['premiere'] }, false],
-    ['a new season', { events: ['new-season'], eventSeason: '3' }, true],
-  ])('%s', (_name, over, expected) => {
-    expect(hasKeyFact(read({ eventWork: 'Foo', ...over }))).toBe(expected)
+describe('what the facts do not say', () => {
+  const old = claim({ text: 'Vera: Emi Oka', novelty: 'background' })
+
+  it.each([
+    'Emi Oka joins the cast as Vera.',
+    'The cast features Emi Oka.',
+    'It was already announced that Emi Oka joins.',
+  ])('flags a known fact told as news: "%s"', (text) => {
+    expect(flags(text, { claims: [old] })).toContain('Emi Oka')
   })
 
-  it('tells the writer the news, its subject and the announcer', () => {
-    const { input } = buildStoryInput({
-      type: 'announcement',
-      entries: [],
-      signals: [
-        signal({
-          sourceName: 'MyAnimeList',
-          facts: facts({
-            events: ['new-season'],
-            eventWork: 'Foo',
-            eventSeason: '2',
-            announcedBy: 'Good Smile Company',
-          }),
-        }),
-      ],
-    })
-    const texts = input.facts.map((fact) => fact.text)
-    expect(texts).toContain('The news: Season 2 of Foo was announced.')
-    expect(texts).toContain('Announced by: Good Smile Company.')
-    expect(JSON.stringify(input)).not.toContain('MyAnimeList')
+  it('accepts it when the sentence says it is known', () => {
+    const text = 'Emi Oka was previously announced as Vera.'
+    expect(flags(text, { claims: [old] })).toEqual([])
   })
 
-  it('keeps the news in the plain template', () => {
-    const built = buildStoryInput({
-      type: 'announcement',
-      entries: [],
-      signals: [
-        signal({
-          facts: facts({
-            events: ['new-title'],
-            eventWork: 'Foo',
-            eventName: 'Foo F',
-          }),
-        }),
-      ],
-    })
-    expect(templateDraft(built)?.body[0]).toMatchObject({
-      text: 'Foo has a new title. New title: Foo F.',
-    })
-  })
-})
-
-/** What the draft check flags, the headline being no fact any more. */
-const unsupported = (story: ReturnType<typeof buildStoryInput>, text: string) =>
-  checkNewsDraft(story.input, {
-    headline: 'News',
-    standfirst: 'A summary.',
-    body: [{ subheading: null, text, factIds: [] }],
-  }).map((flag) => flag.text)
-
-describe('headline-only support', () => {
-  const built = (titles: string[]) =>
-    buildStoryInput({
-      type: 'announcement',
-      entries: [],
-      signals: titles.map((title, index) =>
-        signal({
-          sourceName: `Outlet ${index}`,
-          title,
-          facts: facts({
-            events: ['new-season'],
-            eventWork: 'Night Harbor',
-            eventSeason: '3',
-          }),
-        })
-      ),
-    })
-  const doubts = (titles: string[], text: string) =>
-    headlineDoubts(built(titles), {
-      title: 'News',
-      standfirst: 'A summary.',
-      body: [{ type: 'paragraph', text }],
-    } as NewsDraft).map((doubt) => doubt.quote)
-  const one = ['Night Harbor Gets 3rd Season With Zed Vanta']
-
-  it('accepts an ordinal and the season number', () => {
-    expect(doubts(one, 'This is the third season, season 3.')).toEqual([])
+  it('takes a plural only with two facts', () => {
+    const one = claim({ text: 'Vera: Emi Oka' })
+    const two = [one, claim({ text: 'Otto: Jiro Abe' })]
+    const text = 'New cast members were announced.'
+    expect(flags(text, { claims: [one] })).toEqual(['cast members'])
+    expect(flags(text, { claims: two })).toEqual([])
   })
 
-  it('flags a name that only headlines gave', () => {
-    const text = 'Fans of Zed Vanta get more.'
-    expect(unsupported(built(one), text)).toContain('Zed Vanta')
+  it.each([
+    ['It is connected to another work.', 'connected to'],
+    ['The sequel was announced.', 'sequel'],
+    ['The upcoming season has a trailer.', 'upcoming season'],
+    ['The premiere date was revealed.', 'premiere date'],
+    ['A new trailer was released.', 'new trailer'],
+  ])('wants a fact behind "%s"', (text, found) => {
+    const bare = { events: ['trailer'], season: null, dates: [] }
+    expect(flags(text, bare)).toEqual([found])
+  })
+
+  it('accepts the relation and the season a headline gives', () => {
+    expect(flags('A sequel was announced.', { relation: 'sequel' })).toEqual([])
+    expect(flags('A new season was announced.')).toEqual([])
   })
 })

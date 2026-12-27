@@ -36,14 +36,16 @@ beforeEach(() => {
   repo.insertDraft.mockResolvedValue({ id: 3, slug: 'thin' })
 })
 
-describe('a story without its key fact', () => {
+describe('a story without its main claim', () => {
   it('waits for a person and calls no model', async () => {
     const result = await composeStory(7)
 
     expect(result).toMatchObject({ status: 'stored', needsFacts: true })
     expect(write).not.toHaveBeenCalled()
     const [, draft, decide, options] = repo.insertDraft.mock.calls[0]
-    expect(decide({})).toEqual([{ code: 'no-facts' }])
+    expect(decide({})).toEqual([
+      { code: 'no-facts', detail: 'No event could be read from the headline' },
+    ])
     expect(options.canPublish).toBe(false)
     expect(draft.title).toBe('Sousou no Frieren: not enough facts')
     expect(publishBlocker({ ...draft, language: 'en', isAdult: false })).toBe(

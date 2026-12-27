@@ -9,7 +9,7 @@ import {
   newsDraftRepository,
   type StoryRecord,
 } from '@news/repositories/news-draft'
-import { buildStoryInput, hasKeyFact } from '@news/utils/story-input'
+import { buildStoryInput } from '@news/utils/story-input'
 import { newsPublicChange } from '@news/services/public-change'
 import { blocker, type Mode } from './blocker'
 import { hasNewFacts, noteUnwritten } from './changed'
@@ -26,8 +26,8 @@ const compose = async (
   mode: Mode
 ): Promise<ComposeResult> => {
   const built = buildStoryInput(await loadMaterial(story))
-  // No key fact, no article and no model: a person gets the sources.
-  if (!hasKeyFact(built)) {
+  // Nothing new behind the headline, no model: a person gets the sources.
+  if (!built.main.isFound) {
     return previous
       ? skip(story.id, 'too-few-facts')
       : storePlaceholder(story, built)

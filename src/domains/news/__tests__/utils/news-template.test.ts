@@ -8,12 +8,9 @@ describe('templateDraft', () => {
   it('writes the facts plainly, with the sources', () => {
     const draft = templateDraft(buildStoryInput(material()))
 
-    expect(draft?.title).toBe('Sousou no Frieren: premiere date')
+    expect(draft?.title).toBe('Sousou no Frieren premieres on January 15, 2027')
     const body = JSON.stringify(draft?.body)
-    expect(body).toContain(
-      'Premiere date (Sousou no Frieren): January 15, 2027.'
-    )
-    expect(body).toContain('Director: Keiichiro Saito')
+    expect(body).toContain('Also new: staff: Director: Keiichiro Saito.')
     expect(body).toContain('Anime News Network')
     expect(body).not.toContain('Frieren sets a date')
     expect(newsBodySchema.safeParse(draft?.body).success).toBe(true)

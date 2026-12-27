@@ -15,31 +15,43 @@ sees the doubtful ones.
 ## Facts and their meaning
 
 The scraper stores the headline's event (`events`, `eventWork`, `eventSeason`,
-`eventName`, `announcedBy`) and `dated`, `role|value|subject` entries taken only
-from sentences that say what is dated, about that work. Roles: premiere,
-broadcast, film, stream, event, release (book or disc), announcement. A value
-without a year is `--MM` or `--MM-DD`. No source sentence is stored.
+`eventPart`, `eventRelation`, `eventMedium`, `eventName`, `announcedBy`) and the
+facts of the page: `cast`, `staff`, `studio`, `songs`, `streaming`, `trailerUrl`
+and `dated`, `role|value|subject` entries taken only from sentences that say what
+is dated, about that work. A value without a year is `--MM` or `--MM-DD`. No
+source sentence is stored. Pages are read on Anime News Network, Anime Corner and
+Anmo Sugoi (`NEWS_PAGES=off` stops it; MyAnimeList's terms keep it on its feed).
 
-A story without its key fact (no event; a new title without the name; cast or
-staff without names; a premiere without a start date) calls no model: it is
-stored as a draft with the doubt `no-facts`, cannot be published with its
-placeholder text, and is composed once a later signal brings the facts. Signals
-stored before this have no event and count as such.
+Every fact is `new`, `background` or `unknown`, by the wording and position of
+the sentence, or of the line that introduces its list:
 
-For a new story the scraper also reads the article page of Anime News Network,
-Anime Corner and Anmo Sugoi (`NEWS_PAGES=off` stops it; MyAnimeList's terms keep
-it on its feed): Japanese title, part, studio, staff, cast, theme songs,
-streaming services, licensor and official links. The text is dropped. Two
-sources with different values leave the fact out and raise `source-conflict`.
-The events `license` and `business` exist; business news is never automatic.
+- `new` stays under its own key; the others are `kind|value` entries of
+  `background` and `unknown`. `labelled: true` marks a signal read this way; in
+  any other signal every value is `unknown` and its event confirms nothing.
+- One outlet that calls a value known makes it background for all.
+- The catalog entry of the news (not finished, same season) confirms a new value
+  it holds and turns an unknown one into background. A finished entry, or one of
+  another season, confirms nothing: a value it holds is background.
+- Only `new` is told as news. `background` reaches the writer as "Known before,
+  not news". `unknown` reaches no model; the review page shows it.
 
-The writer and the second reader receive the same short `label: value` lines
-(1800 bytes at most, news first): the event, each date with its role and
-subject, and, only for a surely linked entry, catalog context marked as such.
-No outlet name. A model draft is flagged for a date no fact gives with that role,
-a season number other than the event's, or an outlet named in the text. A
-season, an ordinal, a name of the linked catalog entry, or what two outlets'
-headlines say may rest on headlines alone.
+The main claim is what the headline announces: the cast, staff, songs, start date
+or streaming that are new, or the event itself with its season, relation, part
+and name. When it is missing or not known to be new, no model is called: the
+story is stored with the doubt `no-facts`, whose detail names what is missing,
+and is composed once a later signal brings it. Business news of a studio is never
+written automatically.
+
+The first line of the writer's input and the whole plain template are built from
+the values present: a plural needs two, and "sequel", "spin-off" or "new season"
+a fact that says it. Lines take 1800 bytes at most, news first, then the context
+of a surely linked entry. No outlet name and no headline is sent. Two sources
+with different values leave the fact out and raise `source-conflict`, and so does
+a studio or start date that our upcoming entry contradicts.
+
+A model draft is flagged for a date no fact gives with that role, another season
+number, an outlet named in the text, a background fact told as news (`known`), and
+a plural, relation, season or premiere no fact stands behind.
 
 ## When the facts change
 
@@ -62,15 +74,15 @@ Any of these is a doubt:
 
 - a check flag, `source-conflict` included, or a template draft;
 - not enough facts (above);
-- type obituary, interview, industry or other;
+- type obituary, interview, industry or other, or a merged event `death`;
 - no main catalog entry with confidence 0.9 or more, or an adult link;
 - no artwork for the opening, a language other than `en`, no headline or text;
 - the second reading (`@ai` `checkNewsArticle`, another provider and another
   model family than the writer's) disagrees or could not run; it runs only when
   nothing else holds the draft, the daily limit included;
-- a date or number that only one source's headline gives, the event's season
-  and ordinals apart, or such a name that the linked catalog entry does not
-  hold;
+- a main claim nobody else gives (`unconfirmed`): it needs the same value from
+  two outlets, or our catalog's entry of the news holding it. The doubt quotes the
+  sentence that tells the claim and names who alone says it;
 - a link, e-mail address or social handle in the text;
 - sources or links that arrived while the draft was written;
 - any error while gathering the evidence.

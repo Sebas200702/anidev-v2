@@ -36,8 +36,9 @@ describe('toModelDraft', () => {
 
   it('adds the trailer, the songs of a music story and the conflicts', () => {
     const facts = {
+      labelled: true,
       trailerUrl: 'https://www.youtube.com/watch?v=abcDEF_-123',
-      events: ['premiere'],
+      events: ['trailer'],
       eventWork: 'Sousou no Frieren',
       dated: ['premiere|2027-01-15|Sousou no Frieren'],
     }
@@ -49,7 +50,10 @@ describe('toModelDraft', () => {
           signal({ facts }),
           signal({
             sourceName: 'MyAnimeList',
-            facts: { dated: ['premiere|2027-04-02|Sousou no Frieren'] },
+            facts: {
+              labelled: true,
+              dated: ['premiere|2027-04-02|Sousou no Frieren'],
+            },
           }),
         ],
       })

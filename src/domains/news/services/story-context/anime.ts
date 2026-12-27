@@ -31,7 +31,6 @@ const full = async (id: number) =>
 const seasonOf = (anime: AnimeFullDetails) => ({
   title: anime.title,
   from: fullDay(anime.airedFrom),
-  to: fullDay(anime.airedTo),
   episodes: anime.episodes || null,
 })
 
@@ -45,6 +44,31 @@ const castOf = (characters: AnimeCharacter[]) =>
         ? [{ character: c.name, actor: actor.person.name }]
         : []
     })
+
+const STATUS: Record<string, CatalogContext['holds']['status']> = {
+  [UPCOMING]: 'upcoming',
+  'Currently Airing': 'airing',
+}
+
+/** Our own credits of this entry, against which the news is read. */
+const holdingsOf = (
+  anime: AnimeFullDetails,
+  characters: AnimeCharacter[]
+): CatalogContext['holds'] => ({
+  status: STATUS[anime.status] ?? 'finished',
+  titles: [anime.title, ...anime.titles.map(({ title }) => title)],
+  cast: characters.flatMap(({ name, voiceActors }) =>
+    (voiceActors ?? []).map(({ person }) => `${name}: ${person.name}`)
+  ),
+  songs: (['openings', 'endings'] as const).flatMap((list) =>
+    anime.music[list].map(({ title, artists }) => ({
+      song: title,
+      artist: artists.map(({ name }) => name).join(', '),
+      slot: list === 'openings' ? ('opening' as const) : ('ending' as const),
+    }))
+  ),
+  trailerId: anime.trailerYoutubeId ?? null,
+})
 
 export const animeContext = async (id: number): Promise<CatalogContext> => {
   const anime = await full(id)
@@ -88,11 +112,12 @@ export const animeContext = async (id: number): Promise<CatalogContext> => {
     genres: anime.genres.map((g) => g.name),
     themes: anime.themes.map((g) => g.name),
     demographics: anime.demographics.map((g) => g.name),
-    previous: [...read, anime.status === UPCOMING ? null : anime].flatMap(
+    previous: [...read, anime.status in STATUS ? null : anime].flatMap(
       (entry) => (entry ? [seasonOf(entry)] : [])
     ),
     announced: upcoming ? seasonOf(upcoming) : null,
     cast: castOf(characters?.value ?? []),
+    holds: holdingsOf(anime, characters?.value ?? []),
     staff: STAFF_ROLES.flatMap((role) =>
       credits.filter((c) => c.role === role).slice(0, 1)
     ),

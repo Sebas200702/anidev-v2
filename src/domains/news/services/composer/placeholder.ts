@@ -1,5 +1,5 @@
 /**
- * Stores a story without a key fact for a person. No model is called and it
+ * Stores a story whose main claim is missing or not new, for a person. No model is called and it
  * never publishes itself.
  *
  * @module domains/news/services/composer/placeholder
@@ -23,7 +23,12 @@ export const storePlaceholder = async (
     story.id,
     draft,
     // Studio business waits with the doubtful ones, not with the thin ones.
-    () => [{ code: built.events[0] === 'business' ? 'type' : 'no-facts' }],
+    () => [
+      {
+        code: built.events[0] === 'business' ? 'type' : 'no-facts',
+        detail: built.main.why,
+      },
+    ],
     { canPublish: false, shown: story.shown, mark: markOf(story) }
   )
   if (!saved) return skip(story.id, 'exists')

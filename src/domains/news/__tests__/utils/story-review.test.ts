@@ -1,13 +1,13 @@
 /** Findings of the review of the richer facts. */
 import { describe, expect, it } from 'vitest'
 import { newsDoubts } from '@news/utils/news-doubts'
-import { buildStoryInput, hasKeyFact } from '@news/utils/story-input'
+import { buildStoryInput } from '@news/utils/story-input'
 import { material, signal } from './story-material'
 
 const news = (dated: string[], sourceName = 'Anime News Network') =>
   signal({
     sourceName,
-    facts: { events: ['premiere'], eventWork: 'Foo', dated },
+    facts: { labelled: true, events: ['premiere'], eventWork: 'Foo', dated },
   })
 const built = (...signals: ReturnType<typeof signal>[]) =>
   buildStoryInput(material({ signals }))
@@ -39,11 +39,11 @@ describe('story input after the review', () => {
       news(['release|--04-02|Foo volume 1', 'release|--05-02|Foo volume 2'])
     )
 
-    expect([same.dates.length, same.conflicts]).toEqual([2, []])
+    expect([same.dates.length, same.conflicts]).toEqual([1, []])
     expect([books.dates.length, books.conflicts]).toEqual([2, []])
   })
 
-  it('reads a signal stored before the richer facts', () => {
+  it('holds a signal stored without labels: nothing says what is new', () => {
     const story = built(
       signal({
         facts: {
@@ -55,11 +55,9 @@ describe('story input after the review', () => {
       })
     )
 
-    expect(hasKeyFact(story)).toBe(true)
-    expect(story.input.facts.map((f) => f.text)).toContain(
-      'Premiere date (Foo): January 15, 2027.'
-    )
-    expect(hasKeyFact(built(signal({ facts: { language: 'en' } })))).toBe(false)
+    expect(story.main.isFound).toBe(false)
+    expect(story.main.why).toMatch(/nothing says if this is new.*January 15/)
+    expect(story.input.facts).toEqual([])
   })
 
   it('always holds a merged event with studio business', () => {
@@ -79,7 +77,7 @@ describe('story input after the review', () => {
       language: 'en',
       hasSureMain: true,
       isAdult: false,
-      headlineOnly: [],
+      main: { isConfirmed: true, why: '', terms: [] },
       reading: { status: 'read', findings: [] },
       isStillShown: true,
       hasFailed: false,

@@ -16,6 +16,8 @@ export const newsCheckFlagSchema = z.object({
     'fact-id',
     'no-fact',
     'source-conflict',
+    /** Known before, told as news. */
+    'known',
   ]),
   /** What was found; empty for `no-fact`. */
   text: z.string(),

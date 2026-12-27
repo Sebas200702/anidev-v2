@@ -22,11 +22,18 @@ export const sameName = (a: string, b: string) => {
   return mine.includes(theirs) || theirs.includes(mine)
 }
 
+/** "Kudo, Rei" is "Rei Kudo", and "Ryou" is "Ryo". */
+export const nameKey = (text: string) =>
+  (fold(text).match(/[\p{L}\p{N}]+/gu) ?? [])
+    .map((word) => word.replace(/ou|oo/g, 'o').replace(/uu/g, 'u'))
+    .sort()
+    .join(' ')
+
 /** One line per pair of sources whose values have nothing in common. */
 export const disagreements = (
   label: string,
   reads: Sourced<string[]>[],
-  agree: (a: string, b: string) => boolean,
+  agree: (a: string, b: string) => boolean = (a, b) => fold(a) === fold(b),
   show: (value: string) => string = (value) => value
 ): string[] =>
   reads.flatMap((a, index) =>

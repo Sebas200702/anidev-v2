@@ -13,7 +13,6 @@ import {
 import { litArtwork } from '@news/services/lit-artwork'
 import { newsArtworkService } from '@news/services/news-artwork'
 import type { NewsDraft } from '@news/types'
-import { headlineDoubts } from '@news/utils/headline-support'
 import { newsDoubts, type Reading } from '@news/utils/news-doubts'
 import { LINK_MIN_CONFIDENCE } from '@news/utils/news-links'
 import { pickArtwork } from '@news/utils/pick-artwork'
@@ -48,14 +47,13 @@ export const prepare = async (
 ) => {
   const art = await artworkOf(story)
   const draft = { ...written, body: [...written.body, ...art.blocks] }
-  const headlineOnly = headlineDoubts(built, draft)
   const isAutoOn = env.NEWS_AUTO_PUBLISH === 'true'
   const known = {
     draft,
     type: story.type,
     events: built.events,
     language: NEWS_LANGUAGE,
-    headlineOnly,
+    main: built.main,
     hasFailed: art.hasFailed,
   }
   // Read again under the lock: this one only spares a useless reading.

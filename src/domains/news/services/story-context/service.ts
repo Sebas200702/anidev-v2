@@ -25,6 +25,13 @@ const mangaContext = async (id: number): Promise<CatalogContext> => {
     announced: null,
     cast: [],
     staff: [],
+    holds: {
+      status: 'finished',
+      titles: [value.title],
+      cast: [],
+      songs: [],
+      trailerId: null,
+    },
   }
 }
 

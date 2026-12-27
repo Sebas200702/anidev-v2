@@ -46,7 +46,7 @@ describe.skipIf(!enabled)('automatic publication on PostgreSQL', () => {
   let m: Awaited<ReturnType<typeof load>>
   let count = 0
 
-  const story = async () => {
+  const story = async (outlets = ['Anime Corner', 'MyAnimeList']) => {
     const id = await m.s.addStory([
       {
         storyId: 0,
@@ -60,16 +60,16 @@ describe.skipIf(!enabled)('automatic publication on PostgreSQL', () => {
       .update(newsStory)
       .set({ type: 'announcement' })
       .where(eq(newsStory.id, id))
-    await m.s.addSignal(id, `https://example.test/auto-${++count}`, facts)
+    for (const outlet of outlets) {
+      const url = `https://example.test/auto-${++count}`
+      await m.s.addSignal(id, url, facts, outlet)
+    }
     return id
   }
-  const stored = async (storyId: number) =>
-    (
-      await m.db
-        .select()
-        .from(newsArticle)
-        .where(eq(newsArticle.storyId, storyId))
-    )[0]
+  const stored = async (storyId: number) => {
+    const isOfStory = eq(newsArticle.storyId, storyId)
+    return (await m.db.select().from(newsArticle).where(isOfStory))[0]
+  }
 
   beforeAll(async () => {
     m = await load()
@@ -106,6 +106,20 @@ describe.skipIf(!enabled)('automatic publication on PostgreSQL', () => {
     const row = await stored(id)
     expect(row.status).toBe('draft')
     expect(row.doubts).toContainEqual({ code: 'sources-changed' })
+  })
+
+  it('holds what one outlet alone says', async () => {
+    const id = await story(['Anime Corner'])
+    await m.composeStory(id)
+
+    const row = await stored(id)
+    expect(row.status).toBe('draft')
+    expect(row.doubts).toContainEqual(
+      expect.objectContaining({
+        code: 'unconfirmed',
+        detail: expect.stringContaining('Only Anime Corner says it'),
+      })
+    )
   })
 
   it('holds a doubtful link', async () => {

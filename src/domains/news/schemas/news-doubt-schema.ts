@@ -22,7 +22,9 @@ const stored = z.array(
       'error',
       'auto-off',
       'daily-limit',
+      // Written until 2026-12; rows keep it.
       'headline',
+      'unconfirmed',
       'contact',
       'no-facts',
       'facts-changed',

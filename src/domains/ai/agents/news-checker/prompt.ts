@@ -12,7 +12,7 @@ Check the article claim by claim:
 - Who announced: only the one an "Announced by" fact names. A news website or magazine is never the announcer.
 - Each name: the same person, work or company, in the same role.
 - Each claim must not say more, or something else, than the facts.
-- A catalog fact told as if it were the news is a "claim" finding.
+- A catalog fact or a "Known before, not news" fact told as if it were the news is a "claim" finding.
 - The article must say the news itself, the fact that starts with "The news:"; if it does not, report it as a "claim".
 
 Output:

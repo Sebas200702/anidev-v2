@@ -1,9 +1,8 @@
 /**
  * @module domains/news/utils/story-input
  */
-export { contextLines } from './context'
-export * from './key-fact'
 export { mergeFacts } from './merge'
-export * from './sentences'
-export * from './types'
+export { newsSentence } from './news-sentence'
+export { newsValues } from './main-claim'
+export type * from './types'
 export * from './util'

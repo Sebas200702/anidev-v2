@@ -50,6 +50,12 @@ export const overlaps = (a: string, b: string): boolean => {
   return from <= end && start <= to
 }
 
+/** Does the first value give all that the second one says? */
+export const saysAsMuch = (given: string, said: string): boolean =>
+  given === said ||
+  given.startsWith(`${said}-`) ||
+  (said.startsWith('--') && given.slice(4).startsWith(said.slice(1)))
+
 export const writtenDate = (value: string): string => {
   const { year, part, day } = parts(value)
   if (!part) return String(year)

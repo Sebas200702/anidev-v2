@@ -15,6 +15,7 @@ export const answer = (headline: string) => ({
 
 export const facts = {
   language: 'en',
+  labelled: true,
   events: ['premiere'],
   eventWork: 'Frieren',
   dated: ['premiere|2027-01-15|Frieren'],

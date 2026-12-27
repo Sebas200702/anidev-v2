@@ -2,6 +2,7 @@
  * @module domains/news/utils/news-doubts/types
  */
 import type { NewsBlock, NewsCheckFlag, NewsStoryType } from '@news/types'
+import type { MainClaim } from '@news/utils/story-input'
 
 export type DoubtCode =
   | 'flag'
@@ -18,7 +19,10 @@ export type DoubtCode =
   | 'error'
   | 'auto-off'
   | 'daily-limit'
+  /** Of rows written before `unconfirmed` replaced it. */
   | 'headline'
+  /** Nobody else gives the main claim, nor does our catalog. */
+  | 'unconfirmed'
   | 'contact'
   | 'no-facts'
   | 'facts-changed'
@@ -59,8 +63,8 @@ export interface GateInput {
   /** A main catalog entry with confidence 0.9 or more. */
   hasSureMain: boolean
   isAdult: boolean
-  /** What only a source's headline supports. */
-  headlineOnly: Doubt[]
+  /** The claim the story stands on. */
+  main: Pick<MainClaim, 'isConfirmed' | 'why' | 'terms'>
   reading: Reading
   /** No source or link came since the story was read. */
   isStillShown: boolean

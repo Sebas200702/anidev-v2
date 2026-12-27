@@ -1,18 +1,13 @@
 import { describe, expect, it } from 'vitest'
-import { newsDoubts } from '@news/utils/news-doubts'
 import { meaningFlags } from '@news/utils/news-meaning'
-import {
-  buildStoryInput,
-  type CatalogContext,
-  hasKeyFact,
-} from '@news/utils/story-input'
+import { buildStoryInput, type CatalogContext } from '@news/utils/story-input'
 import { material, signal } from './story-material'
 
 const texts = (items: { text: string }[]) => items.map((item) => item.text)
 const news = (facts: object, sourceName?: string) =>
   signal({
     ...(sourceName && { sourceName }),
-    facts: { events: ['trailer'], eventWork: 'Foo', ...facts },
+    facts: { labelled: true, events: ['trailer'], eventWork: 'Foo', ...facts },
   })
 
 const context: CatalogContext = {
@@ -28,13 +23,19 @@ const context: CatalogContext = {
     {
       title: 'Foo',
       from: '2025-04-05',
-      to: '2025-06-28',
       episodes: 12,
     },
   ],
   announced: null,
   cast: [{ character: 'Theo', actor: 'Rin Ueda' }],
   staff: [{ role: 'Original Creator', name: 'Jun Sato' }],
+  holds: {
+    status: 'airing',
+    titles: ['Foo'],
+    cast: ['Theo: Rin Ueda'],
+    songs: [],
+    trailerId: null,
+  },
 }
 
 const built = (signals = [news({})], extra: Partial<CatalogContext> = {}) => {
@@ -60,11 +61,11 @@ describe('facts of a page', () => {
 
     expect(texts(input.facts)).toEqual(
       expect.arrayContaining([
-        'Studio: PartsCraft.',
+        'Also new: studio: PartsCraft.',
         'Native title: 踊る家族.',
-        'Part: part 2.',
-        'Streaming: Netflix (worldwide).',
-        'Broadcast start date (Foo): January 7, 2027, 11:30 p.m. JST.',
+        'The news: A trailer or promotional video of part 2 of Foo was published.',
+        'Also new: streaming on Netflix (worldwide).',
+        'Also new: Broadcast start date (Foo): January 7, 2027, 11:30 p.m. JST.',
       ])
     )
   })
@@ -89,7 +90,7 @@ describe('facts of a page', () => {
   })
 
   it('needs a publisher for a licence; studio news has no article', () => {
-    const of = (facts: object) => hasKeyFact(built([news(facts)]))
+    const of = (facts: object) => built([news(facts)]).main.isFound
 
     expect(of({ events: ['license'], licensor: 'Seven Seas' })).toBe(true)
     expect(of({ events: ['license'] })).toBe(false)
@@ -105,7 +106,7 @@ describe('catalog context', () => {
       expect.arrayContaining([
         'Studio of Foo: Old Studio.',
         'Source work: Foo Manga (manga).',
-        'Earlier: Foo aired April 5, 2025 to June 28, 2025, 12 episodes.',
+        'Earlier: Foo aired April 5, 2025, 12 episodes.',
       ])
     )
   })
@@ -114,7 +115,6 @@ describe('catalog context', () => {
     const long = Array.from({ length: 20 }, (_, i) => ({
       title: `A rather long earlier title number ${i} of the franchise`,
       from: '2025-04-05',
-      to: null,
       episodes: 12,
     }))
     const { input } = built([news({ studio: 'PartsCraft' })], {
@@ -125,7 +125,7 @@ describe('catalog context', () => {
       .join('\n')
 
     expect(Buffer.byteLength(lines)).toBeLessThanOrEqual(1800)
-    expect(texts(input.facts)).toContain('Studio: PartsCraft.')
+    expect(texts(input.facts)).toContain('Also new: studio: PartsCraft.')
   })
 
   it('doubts a studio that contradicts the announced season', () => {
@@ -142,37 +142,5 @@ describe('catalog context', () => {
 
     expect(flags('The first season aired on April 5, 2025.')).toEqual([])
     expect(flags('It premieres on April 5, 2025.')).not.toEqual([])
-  })
-})
-
-describe('the second reading', () => {
-  const input = {
-    draft: {
-      title: 'T',
-      standfirst: 'S',
-      body: [
-        { type: 'paragraph', text: 'P' },
-        { type: 'artwork', mediaId: 1, place: 'opening' },
-      ],
-      composedBy: 'model',
-      checkFlags: [],
-    },
-    type: 'trailer',
-    language: 'en',
-    hasSureMain: true,
-    isAdult: false,
-    headlineOnly: [],
-    reading: { status: 'skipped' },
-    isStillShown: true,
-    hasFailed: false,
-    isAutoOn: true,
-    publishedToday: 0,
-  } as Parameters<typeof newsDoubts>[0]
-
-  it('holds an unread draft that nothing else holds', () => {
-    expect(newsDoubts(input)).toEqual([{ code: 'no-reading' }])
-    expect(newsDoubts({ ...input, hasSureMain: false })).toEqual([
-      { code: 'no-entry' },
-    ])
   })
 })

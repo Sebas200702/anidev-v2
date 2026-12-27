@@ -10,18 +10,18 @@ describe('buildStoryInput', () => {
 
     expect(input.language).toBe('en')
     expect(input.storyType).toBe('date')
-    expect(input.facts.map((f) => f.id)).toEqual(['f1', 'f2', 'f3'])
-    expect(input.catalog[0].id).toBe('c1')
+    expect(input.facts.map((f) => f.id)).toEqual(['f1', 'f2'])
     expect(input.sources).toEqual([])
     expect(texts(input.facts)).toContain(
-      'Premiere date (Sousou no Frieren): January 15, 2027.'
+      'The news: Sousou no Frieren premieres on January 15, 2027.'
     )
   })
 
   it('merges equal facts of several sources', () => {
     const facts = {
-      dates: ['2027-01-15'],
-      datePrecisions: ['day'],
+      labelled: true,
+      events: ['trailer'],
+      eventWork: 'X',
       staff: ['Director: Keiichiro Saito'],
     }
     const built = buildStoryInput(
@@ -35,9 +35,9 @@ describe('buildStoryInput', () => {
         ],
       })
     )
-    const staff = texts(built.input.facts).filter((t) => t.startsWith('Staff'))
+    const staff = texts(built.input.facts).filter((t) => /staff/i.test(t))
 
-    expect(staff).toEqual(['Staff credit: Director: Keiichiro Saito.'])
+    expect(staff).toEqual(['Also new: staff: Director: Keiichiro Saito.'])
     expect(built.conflicts).toEqual([])
     expect(built.sourceNames).toEqual(['Anime News Network', 'MyAnimeList'])
     // No outlet reaches the writer.
@@ -50,6 +50,9 @@ describe('buildStoryInput', () => {
         signals: [
           signal({
             facts: {
+              labelled: true,
+              events: ['trailer'],
+              eventWork: 'X',
               dated: ['premiere|2027-01-15|X'],
               staff: ['Director: Ann Lee'],
             },
@@ -57,6 +60,9 @@ describe('buildStoryInput', () => {
           signal({
             sourceName: 'MyAnimeList',
             facts: {
+              labelled: true,
+              events: ['trailer'],
+              eventWork: 'X',
               dated: ['premiere|2027-04-02|X'],
               staff: ['Director: Bo Kim'],
             },
@@ -65,9 +71,7 @@ describe('buildStoryInput', () => {
       })
     )
 
-    expect(texts(built.input.facts).join()).not.toMatch(
-      /Premiere date|Staff credit/
-    )
+    expect(texts(built.input.facts).join()).not.toMatch(/date|staff/i)
     expect(built.conflicts).toHaveLength(2)
     expect(built.conflicts.join(' ')).toContain('MyAnimeList')
     expect(built.conflicts.join(' ')).toMatch(/January 15, 2027.*April 2, 2027/)

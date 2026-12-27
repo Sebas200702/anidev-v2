@@ -9,6 +9,7 @@ export const signal = (over: Partial<StorySignal> = {}): StorySignal => ({
   title: 'Frieren sets a date',
   facts: {
     language: 'en',
+    labelled: true,
     events: ['premiere'],
     eventWork: 'Sousou no Frieren',
     dated: ['premiere|2027-01-15|Sousou no Frieren'],
@@ -16,6 +17,12 @@ export const signal = (over: Partial<StorySignal> = {}): StorySignal => ({
   },
   ...over,
 })
+
+/** The same news from two outlets: nobody has to confirm it. */
+export const twoOutlets = () => [
+  signal(),
+  signal({ sourceName: 'Anime Corner' }),
+]
 
 export const animeEntry = (over: Partial<StoryEntry> = {}): StoryEntry => ({
   type: 'anime',

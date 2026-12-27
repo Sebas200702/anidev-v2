@@ -34,6 +34,7 @@ const ORDER: DoubtCode[] = [
   'no-facts',
   'facts-changed',
   'reading',
+  'unconfirmed',
   'headline',
   'flag',
   'contact',
@@ -52,6 +53,7 @@ const ORDER: DoubtCode[] = [
 const SHORT: Partial<Record<DoubtCode, string>> = {
   'no-facts': 'Not enough facts',
   'facts-changed': 'Facts changed',
+  unconfirmed: 'Only one source',
   flag: 'Check the text',
   contact: 'Remove a contact',
   adult: 'Adult entry',
@@ -72,6 +74,7 @@ const BY_KIND: Record<string, string> = {
   claim: 'Check a claim',
   quote: 'Check a quote',
   'source-conflict': 'Sources disagree',
+  known: 'Old fact told as news',
 }
 
 /** The kinds only a person publishes. */

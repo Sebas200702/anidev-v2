@@ -20,7 +20,7 @@ const clean: Parameters<typeof newsDoubts>[0] = {
   language: 'en',
   hasSureMain: true,
   isAdult: false,
-  headlineOnly: [],
+  main: { isConfirmed: true, why: '', terms: [] },
   reading: { status: 'read', findings: [] },
   isStillShown: true,
   hasFailed: false,
@@ -54,15 +54,30 @@ describe('newsDoubts', () => {
     expect(codes(over as never)).toEqual([code])
   })
 
-  it('holds for what only a headline supports, with its own label', () => {
-    const headlineOnly = [
-      { code: 'headline' as const, kind: 'date', quote: 'March 3, 2027' },
-    ]
+  it('holds a claim nobody confirms, on the sentence that tells it', () => {
+    const main = {
+      isConfirmed: false,
+      why: 'Only A says it: x',
+      terms: ['Ryo Oki', 'January'],
+    }
 
-    const doubts = newsDoubts({ ...clean, headlineOnly })
+    expect(newsDoubts({ ...clean, main })).toEqual([
+      {
+        code: 'unconfirmed',
+        quote: 'It returns in January.',
+        detail: 'Only A says it: x',
+      },
+    ])
+  })
 
-    expect(doubts).toEqual(headlineOnly)
-    expect(doubtLabel(doubts[0])).toBe('A date only the source headline gives')
+  it('still names a doubt stored before', () => {
+    expect(doubtLabel({ code: 'headline', kind: 'date' })).toBe(
+      'A date only the source headline gives'
+    )
+  })
+
+  it('holds a death whatever type the story has', () => {
+    expect(codes({ events: ['death'] })).toEqual(['type'])
   })
 
   it.each([

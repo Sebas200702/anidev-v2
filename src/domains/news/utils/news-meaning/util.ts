@@ -1,20 +1,18 @@
 /**
  * What a draft says against the meaning of its facts, checked without a
- * model: the role of each date, the season number and who is named.
+ * model: the role of each date, the season number, who is named, and that what
+ * was known before is not told as news.
  *
  * @module domains/news/utils/news-meaning/util
  */
 import type { NewsCheckFlag } from '@news/types'
 import type { StoryInput } from '@news/utils/story-input'
+import { KNOWN, oldAsNews, type Told, wordsWithoutFact } from './claims'
 import { wrongDates } from './dates'
-import { staleNovelty } from './novelty'
 import { seasonsIn } from './seasons'
 
-type Story = Pick<
-  StoryInput,
-  'dates' | 'season' | 'sourceNames' | 'input' | 'headlines'
-> &
-  Partial<Pick<StoryInput, 'catalogDates'>>
+type Story = Told &
+  Pick<StoryInput, 'dates' | 'sourceNames' | 'input' | 'catalogDates'>
 
 /** An earlier season, told as such. */
 const PAST =
@@ -36,10 +34,10 @@ export const meaningFlags = (
   block: NewsCheckFlag['block']
 ): NewsCheckFlag[] => {
   const allowed = allowedSeasons(story)
-  /** A past sentence may also say what the catalog holds. */
+  /** A sentence about what is known may also say an older date. */
   const dates = (sentence: string) =>
-    PAST.test(sentence)
-      ? [...story.dates, ...(story.catalogDates ?? [])]
+    PAST.test(sentence) || KNOWN.test(sentence)
+      ? [...story.dates, ...story.catalogDates]
       : story.dates
   const seasons = (sentence: string) =>
     PAST.test(sentence)
@@ -53,20 +51,25 @@ export const meaningFlags = (
   const flag = (kind: NewsCheckFlag['kind'], found: string[]) =>
     found.map((item) => ({ kind, text: item, block }))
   const lower = text.toLowerCase()
+  const sentences = text.split(SENTENCE)
   return [
     ...flag(
       'date',
-      text.split(SENTENCE).flatMap((s) => wrongDates(s, dates(s)))
+      sentences.flatMap((s) => wrongDates(s, dates(s)))
     ),
     ...flag(
       'number',
-      text.split(SENTENCE).flatMap((s) =>
+      sentences.flatMap((s) =>
         seasonsIn(s)
           .filter(({ season }) => !seasons(s).includes(season))
           .map((found) => found.text)
       )
     ),
-    ...flag('phrase', staleNovelty(text, story.headlines)),
+    ...flag('phrase', wordsWithoutFact(text, story)),
+    ...flag(
+      'known',
+      sentences.flatMap((s) => oldAsNews(s, story))
+    ),
     ...flag(
       'name',
       story.sourceNames.filter((name) => lower.includes(name.toLowerCase()))

@@ -3,66 +3,67 @@
  *
  * @module domains/news/utils/story-input/merge
  */
-import { fold, sameName } from './clashes'
-import { type Clash, type Read, resolver, unique } from './resolver'
-import { songsOf, streamingOf } from './media'
-import { datesOf } from './agreed-dates'
-import { readSignalFacts } from './signal-facts'
+import { mergeClaims } from './claims'
+import { disagreements, fold, sameName } from './clashes'
+import { type Read, readSignalFacts } from './signal-facts'
 import { NEWS_EVENTS, type ReportedFacts, type StorySignal } from './types'
 
-const first = <T>(values: (T | null)[]): T | null =>
-  values.find((value) => value !== null) ?? null
+const unique = (values: string[]) => [
+  ...new Map(values.map((value) => [fold(value), value])).values(),
+]
 
-/** Credits of one role that two sources fill differently leave. */
-const creditsOf = (reads: Read[], kind: 'cast' | 'staff', clash: Clash) => {
-  const roleOf = (credit: string) => fold(credit.split(': ')[0])
-  const all = unique(reads.flatMap((read) => read[kind]))
-  const disputed = unique(all.map(roleOf)).filter((role) =>
-    clash(`${kind} "${role}"`, (read) =>
-      read[kind].filter((c) => c.includes(': ') && roleOf(c) === role)
-    )
-  )
-  return all.filter((credit) => !disputed.includes(roleOf(credit)))
-}
+const same = (a: string | null, b: string | null) =>
+  a === null || b === null ? a === b : fold(a) === fold(b)
 
 export const mergeFacts = (signals: StorySignal[]): ReportedFacts => {
-  const reads = signals.map((signal) => ({
+  const reads: Read[] = signals.map((signal) => ({
     ...readSignalFacts(signal.facts),
     source: signal.sourceName,
   }))
-  const { conflicts, clash } = resolver(reads)
+  const { claims, conflicts } = mergeClaims(reads)
+  const first = (pick: (read: Read) => string | null) =>
+    reads.map(pick).find((value) => value !== null) ?? null
   /** The first value, or none when the sources disagree. */
   const one = (
     label: string,
     pick: (read: Read) => string | null,
     agree?: (a: string, b: string) => boolean
-  ) => (clash(label, (r) => [pick(r)], agree) ? null : first(reads.map(pick)))
-  return {
-    events: NEWS_EVENTS.filter((event) =>
-      reads.some((read) => read.events.includes(event))
-    ),
-    work: first(reads.map((read) => read.work)),
-    dates: datesOf(reads, clash, conflicts),
+  ) => {
+    const values = reads.map((read) => ({
+      source: read.source,
+      value: [pick(read)].filter((value) => value !== null),
+    }))
+    const found = disagreements(label, values, agree)
+    conflicts.push(...found)
+    return found.length ? null : first(pick)
+  }
+  const events = NEWS_EVENTS.filter((event) =>
+    reads.some((read) => read.events.includes(event))
+  )
+  const told = {
     season: one('the season', (read) => read.season),
-    eventName: one('the new title', (read) => read.eventName),
-    announcedBy: first(reads.map((read) => read.announcedBy)),
+    relation: one('what it is to the work', (read) => read.relation),
     part: one('the part', (read) => read.part),
-    nativeTitle: one('the native title', (read) => read.nativeTitle),
-    studio: one('the studio', (read) => read.studio, sameName),
+    eventName: one('the new title', (read) => read.eventName),
     licensor: one('the publisher', (read) => read.licensor, sameName),
-    streaming: streamingOf(reads, clash),
-    songs: songsOf(reads, clash),
-    hasUnnamedSongs: reads.every(
-      (read) => read.hasUnnamedSongs || !read.events.includes('music')
-    ),
-    cast: creditsOf(reads, 'cast', clash).slice(0, 12),
-    staff: creditsOf(reads, 'staff', clash).slice(0, 8),
+  }
+  const keys = Object.keys(told) as (keyof typeof told)[]
+  const agreed = reads.filter(
+    (read) =>
+      read.isLabelled &&
+      read.events.includes(events[0]) &&
+      keys.every((key) => same(read[key], told[key]))
+  )
+  return {
+    ...told,
+    events,
+    work: first((read) => read.work),
+    medium: first((read) => read.medium),
+    announcedBy: first((read) => read.announcedBy),
+    nativeTitle: one('the native title', (read) => read.nativeTitle),
+    eventOutlets: unique(agreed.map((read) => read.source)),
+    claims,
     titles: unique(reads.flatMap((read) => read.titles)).slice(0, 4),
-    trailerId: one(
-      'the trailer',
-      (r) => r.trailerId,
-      (a, b) => a === b
-    ),
     conflicts,
   }
 }

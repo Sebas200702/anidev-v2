@@ -19,7 +19,11 @@ interface Props {
 const { selected, doubts } = Astro.props as Props
 const { status, warnings } = selected
 const lines = doubts.map((doubt) =>
-  doubt.quote ? `${doubtLabel(doubt)}: “${doubt.quote}”` : doubtLabel(doubt)
+  [
+    doubtLabel(doubt),
+    doubt.quote && `“${doubt.quote}”`,
+    doubt.detail,
+  ].filter(Boolean).join(': ')
 )
 if (warnings > 0 && !selected.doubts.some((doubt) => doubt.code === 'flag')) {
   lines.push(`${warnings} checks of the text failed`)

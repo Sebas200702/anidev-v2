@@ -7,6 +7,7 @@ import type { NewsStoryType } from '@news/types'
 import { publishBlocker } from '@news/utils/publish-rules'
 import { holdsContact } from './contact'
 import type { Doubt, DoubtCode, GateInput } from './types'
+import { unconfirmed } from './unconfirmed'
 
 export const DAILY_AUTO_LIMIT = 10
 
@@ -43,15 +44,24 @@ const textsOf = ({ draft }: GateInput): string[] => [
   }),
 ]
 
+/** A note reads best beside the full sentence, not on the headline. */
+const bodyFirst = (input: GateInput) => {
+  const [title, ...rest] = textsOf(input)
+  return [...rest, title]
+}
+
 export const newsDoubts = (input: GateInput): Doubt[] => {
   const { draft, language, isAdult } = input
   const blocker = publishBlocker({ ...draft, language, isAdult })
   const hasOpening = draft.body.some(
     (block) => block.type === 'artwork' && block.place === 'opening'
   )
+  const isPersonal = input.events?.some((event) =>
+    ['business', 'death'].includes(event)
+  )
   const rules: [boolean, DoubtCode][] = [
     [draft.composedBy === 'template', 'template'],
-    [isForPeople(input.type) || !!input.events?.includes('business'), 'type'],
+    [isForPeople(input.type) || isPersonal === true, 'type'],
     [!input.hasSureMain, 'no-entry'],
     [!hasOpening, 'no-artwork'],
     [holdsContact(textsOf(input)), 'contact'],
@@ -63,7 +73,7 @@ export const newsDoubts = (input: GateInput): Doubt[] => {
   const doubts: Doubt[] = [
     ...flagDoubts(input),
     ...readingDoubts(input),
-    ...input.headlineOnly,
+    ...unconfirmed(input.main, bodyFirst(input)),
     ...(blocker ? [{ code: blocker }] : []),
     ...rules.flatMap(([holds, code]) => (holds ? [{ code }] : [])),
   ]

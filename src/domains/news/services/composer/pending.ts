@@ -2,7 +2,7 @@
  * @module domains/news/services/composer/pending
  */
 import { newsDraftRepository } from '@news/repositories/news-draft'
-import { buildStoryInput, hasKeyFact } from '@news/utils/story-input'
+import { buildStoryInput } from '@news/utils/story-input'
 import { loadMaterial } from './material'
 import { composeStory } from './service'
 import type { ComposePreview, ComposeRun } from './types'
@@ -48,7 +48,7 @@ export const previewPending = async ({
     const story = await newsDraftRepository.readStory(storyId)
     if (!story) continue
     const built = buildStoryInput(await loadMaterial(story))
-    previews.push({ storyId, input: hasKeyFact(built) ? built.input : null })
+    previews.push({ storyId, input: built.main.isFound ? built.input : null })
   }
   return previews
 }

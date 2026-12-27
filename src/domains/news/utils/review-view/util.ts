@@ -40,7 +40,7 @@ const HIDDEN = new Set([
   'malIds',
   'candidates',
   'eventAliases',
-  'unnamedSongs',
+  'labelled',
 ])
 
 const LABELS: Record<string, string> = {
@@ -56,6 +56,11 @@ const LABELS: Record<string, string> = {
   trailerUrl: 'Trailer',
   officialSite: 'Official site',
   songs: 'Theme song',
+  eventRelation: 'Relation',
+  eventMedium: 'Medium',
+  eventPart: 'Part',
+  background: 'Already known',
+  unknown: 'Not clear if new',
 }
 
 /** "new-anime" is our own code: an editor reads "New anime". */
@@ -70,6 +75,13 @@ const readable = (
 ): [string, string][] => {
   if (name === 'events') {
     return [[LABELS[name], [raw].flat().map(String).map(plain).join(', ')]]
+  }
+  if (name === 'background' || name === 'unknown') {
+    return [raw].flat().map((item) => {
+      const [kind, ...rest] = String(item).split('|')
+      const [[label, text]] = readable(kind, rest.join('|'), rest.join('|'))
+      return [LABELS[name], `${label}: ${text}`]
+    })
   }
   if (name === 'songs') {
     return [raw]

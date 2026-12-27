@@ -21,6 +21,7 @@ const BY_CODE: Record<DoubtCode, string> = {
   'auto-off': 'Automatic publishing is off',
   'daily-limit': 'The automatic publications of today are used up',
   headline: 'Only the source headline supports this',
+  unconfirmed: 'Nobody else confirms the main claim',
   'no-facts': 'Not enough facts: the event could not be read from the sources',
   'facts-changed': 'The facts changed since this was written',
   'read-from': '',
@@ -43,6 +44,7 @@ const BY_KIND: Record<string, string> = {
   'flag:spelling': 'A spelling looks wrong',
   'flag:fact-id': 'The text cites a fact that does not exist',
   'flag:no-fact': 'A paragraph has no fact behind it',
+  'flag:known': 'This was known before and is told as news',
   'flag:source-conflict': 'The sources disagree',
 }
 

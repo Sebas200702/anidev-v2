@@ -11,6 +11,9 @@ describe('buildStoryInput safety', () => {
         signals: [
           signal({
             facts: {
+              labelled: true,
+              events: ['trailer'],
+              eventWork: 'X',
               summary: 'A whole paragraph of the source',
               cast: ['he said it is the best show ever made'],
               dates: ['soon'],
@@ -26,7 +29,9 @@ describe('buildStoryInput safety', () => {
       })
     )
 
-    expect(input.facts).toEqual([])
+    expect(texts(input.facts)).toEqual([
+      'The news: A trailer or promotional video of X was published.',
+    ])
     expect(trailerId).toBeNull()
   })
 
@@ -36,6 +41,9 @@ describe('buildStoryInput safety', () => {
         signals: [
           signal({
             facts: {
+              labelled: true,
+              events: ['trailer'],
+              eventWork: 'X',
               trailerUrl: 'https://www.youtube.com/watch?v=abcDEF_-123',
             },
           }),
@@ -44,11 +52,13 @@ describe('buildStoryInput safety', () => {
     )
 
     expect(trailerId).toBe('abcDEF_-123')
-    expect(texts(input.facts)).toContain('A trailer video was published.')
+    expect(texts(input.facts)).toContain(
+      'The news: A trailer or promotional video of X was published.'
+    )
     expect(JSON.stringify(input)).not.toContain('youtube')
   })
 
-  it('takes catalog facts from confident, visible links only', () => {
+  it('takes its subject from a confident, visible link', () => {
     const { input, subject } = buildStoryInput(
       material({
         entries: [
@@ -60,11 +70,8 @@ describe('buildStoryInput safety', () => {
         ],
       })
     )
-    const catalog = texts(input.catalog).join(' ')
 
-    expect(catalog).toContain('Sousou no Frieren')
-    expect(catalog).toContain('Second')
-    expect(catalog).not.toMatch(/Doubtful|Third|synopsis/i)
+    expect(JSON.stringify(input)).not.toMatch(/Doubtful|Second|synopsis/i)
     expect(subject).toBe('Sousou no Frieren')
   })
 
@@ -74,7 +81,11 @@ describe('buildStoryInput safety', () => {
         signals: [
           signal({
             title: 'Big <b>news</b>\u0007\u200b today',
-            facts: { staff: ['Director: A<script>'], titles: ['<i>X</i>'] },
+            facts: {
+              labelled: true,
+              staff: ['Director: A<script>'],
+              titles: ['<i>X</i>'],
+            },
           }),
         ],
         entries: [],
