@@ -1,6 +1,6 @@
 /**
  * The few catalog facts about the linked entries. Never a synopsis or a list:
- * the entry's page shows those.
+ * the entry's page shows those; and no bare year, which reads as a premiere.
  *
  * @module domains/news/utils/story-input/catalog
  */
@@ -26,19 +26,16 @@ export const linkedEntries = (entries: StoryEntry[]): StoryEntry[] =>
 
 export const catalogFacts = (entry: StoryEntry): string[] => {
   const name = nameOf(entry) as string
-  const { titleEnglish, titleJapanese, year } = entry.data ?? {}
+  const { titleEnglish, titleJapanese } = entry.data ?? {}
   if (entry.type === 'character') return [`Character: ${name}.`]
   if (entry.type === 'staff') return [`Person: ${name}.`]
   return [
     `Title of the ${entry.type}: ${name}.`,
     ...(typeof titleEnglish === 'string' && titleEnglish
-      ? [`English title of ${name}: ${titleEnglish}.`]
+      ? [`Also known in English as: ${titleEnglish}.`]
       : []),
     ...(typeof titleJapanese === 'string' && titleJapanese
-      ? [`Native title of ${name}: ${titleJapanese}.`]
-      : []),
-    ...(typeof year === 'number' && year
-      ? [`The ${entry.type} "${name}" is from ${year}.`]
+      ? [`Native title (in brackets only): ${titleJapanese}.`]
       : []),
   ]
 }

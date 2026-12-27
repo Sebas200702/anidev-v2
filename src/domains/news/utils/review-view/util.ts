@@ -34,7 +34,14 @@ export const webUrl = (url: string): string | null =>
   /^https?:$/.test(URL.parse(url)?.protocol ?? '') ? url : null
 
 /** Internal values an editor has no use for. */
-const HIDDEN = new Set(['language', 'datePrecisions', 'malIds', 'candidates'])
+const HIDDEN = new Set([
+  'language',
+  'datePrecisions',
+  'malIds',
+  'candidates',
+  'eventAliases',
+  'unnamedSongs',
+])
 
 const LABELS: Record<string, string> = {
   events: 'Event',
@@ -48,7 +55,12 @@ const LABELS: Record<string, string> = {
   studio: 'Studio',
   trailerUrl: 'Trailer',
   officialSite: 'Official site',
+  songs: 'Theme song',
 }
+
+/** "new-anime" is our own code: an editor reads "New anime". */
+const plain = (code: string) =>
+  `${code[0]?.toUpperCase() ?? ''}${code.slice(1).replace(/-/g, ' ')}`
 
 /** A dated fact reads as a sentence: what, about which work, when. */
 const readable = (
@@ -56,11 +68,22 @@ const readable = (
   raw: unknown,
   value: string
 ): [string, string][] => {
+  if (name === 'events') {
+    return [[LABELS[name], [raw].flat().map(String).map(plain).join(', ')]]
+  }
+  if (name === 'songs') {
+    return [raw]
+      .flat()
+      .map((item) => [
+        LABELS[name],
+        String(item).split('|').filter(Boolean).join(', '),
+      ])
+  }
   if (name !== 'dated') return [[LABELS[name] ?? name, value]]
   return [raw].flat().map((item) => {
     const [role, date = '', subject] = String(item).split('|')
     const when = DATE_VALUE.test(date) ? writtenDate(date) : date
-    return ['Date', `${role} of ${subject}: ${when}`]
+    return ['Date', `${plain(role)} of ${subject}: ${when}`]
   })
 }
 

@@ -49,12 +49,23 @@ export const findSignals = (storyId: number) =>
 export const findAdultLink = async (storyId: number): Promise<boolean> =>
   (await rows(adultLinkSql(storyId))).length > 0
 
-export const findDraftIds = async (limit: number): Promise<number[]> =>
+/** A draft left without facts: kept apart, and only for a few days. */
+const THIN = sql`doubts @> '[{"code":"no-facts"}]'::jsonb`
+const THIN_DAYS = sql`interval '3 days'`
+
+const draftIds = async (where: SQL, limit: number): Promise<number[]> =>
   (
     await rows<{ id: number }>(sql`SELECT id FROM news_article
-      WHERE status = 'draft' ORDER BY created_at DESC, id DESC
-      LIMIT ${limit}`)
+      WHERE status = 'draft' AND ${where}
+      ORDER BY created_at DESC, id DESC LIMIT ${limit}`)
   ).map((row) => row.id)
+
+export const findDraftIds = (limit: number) =>
+  draftIds(sql`NOT (${THIN})`, limit)
+
+/** Older ones leave the queue; the row stays. */
+export const findThinIds = (limit: number) =>
+  draftIds(sql`${THIN} AND created_at > now() - ${THIN_DAYS}`, limit)
 
 export const findPublished = (limit: number) =>
   rows<PublishedArticle>(sql`SELECT id, slug, title,

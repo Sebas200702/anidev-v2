@@ -29,16 +29,20 @@ export const loadRow = async (
     newsSubjectService.get(main),
     newsSubjectService.artwork(main, body),
   ])
+  const doubts = published ? [] : newsDoubtsSchema.parse(article.doubts)
+  // "Not enough facts" tells nothing: this private queue shows the headline.
+  const [source] = doubts.some((doubt) => doubt.code === 'no-facts')
+    ? await newsReviewRepository.readSignals(article.storyId)
+    : []
   const by = published?.approvedVia === 'system' ? 'Automatic' : 'By a person'
   return {
     id,
-    title: article.title,
+    title: source?.title ?? article.title,
+    ...(source && { sourceName: source.sourceName }),
     // The poster first: a banner cropped to a square is a blur.
     thumb: subject?.coverUrl ?? artwork.hero,
     scene: ownDrawing(article.type)?.scene ?? 'expect',
-    reason: published
-      ? by
-      : shortReason(newsDoubtsSchema.parse(article.doubts), article.type),
+    reason: published ? by : shortReason(doubts, article.type),
     age: ageLabel(published?.publishedAt ?? article.createdAt),
   }
 }

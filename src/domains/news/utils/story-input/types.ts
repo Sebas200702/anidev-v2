@@ -65,6 +65,13 @@ export interface DatedFact {
   subject: string
 }
 
+export interface Song {
+  artist: string
+  song: string
+  /** `opening`, `ending`, `insert` or empty. */
+  slot: string
+}
+
 /** Facts of the sources, equal ones merged. */
 export interface ReportedFacts {
   events: NewsEvent[]
@@ -75,6 +82,9 @@ export interface ReportedFacts {
   eventName: string | null
   announcedBy: string | null
   dates: DatedFact[]
+  songs: Song[]
+  /** The source speaks of a theme song and names nothing. */
+  hasUnnamedSongs: boolean
   cast: string[]
   staff: string[]
   titles: string[]

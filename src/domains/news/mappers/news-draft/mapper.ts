@@ -28,11 +28,16 @@ const toBlocks = (story: StoryInput, { body }: WriterArticle) => {
   return { blocks, at }
 }
 
+/** "Rin‑Sin" with a non-breaking hyphen is the same name as "Rin-Sin". */
+const plainDashes = (article: WriterArticle): WriterArticle =>
+  JSON.parse(JSON.stringify(article).replace(/[‐‑]/g, '-'))
+
 /** @throws When the answer does not fit the body contract */
 export const toModelDraft = (
   story: StoryInput,
-  article: WriterArticle
+  written: WriterArticle
 ): Omit<NewsDraft, 'modelName'> => {
+  const article = plainDashes(written)
   const { blocks, at } = toBlocks(story, article)
   const warnings = checkNewsDraft(story.input, article).map(
     ({ kind, text, paragraph }): NewsCheckFlag => ({

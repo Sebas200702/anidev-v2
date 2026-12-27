@@ -24,7 +24,8 @@ Style:
 - Short, plain sentences. Never copy a sentence of a fact: write your own.
 - In Spanish use neutral forms, no regional ones, and no stiff phrases such as "conformado por", "sumando un total de" or "la cual fue".
 - Write every name exactly as given: do not translate, shorten or respell it.
-- When the facts give a second, native title of a work, write it once, in parentheses, after the first mention. Never repeat the same title in parentheses.
+- A native title goes once, in parentheses after the first mention, or nowhere. Never write a sentence about titles or names, and never repeat a title in parentheses.
+- Never call a trailer, video or visual new or fresh.
 - Two to four sentences per paragraph.
 - Length follows the facts, 350 words at most. With two or three facts, two or three sentences are the whole article. Never pad, and add no word such as "soon" or "for good" that no fact says.
 - If "storyType" is "obituary": sober tone, no adjectives about the person, and nothing about the cause of death beyond the facts.

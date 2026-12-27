@@ -15,6 +15,8 @@ export interface ReviewRow {
   /** Why it waits, or who published it. */
   reason: string
   age: string
+  /** The title is a source's own headline, never part of the article. */
+  sourceName?: string
 }
 
 export type SelectedArticle = NonNullable<
@@ -25,6 +27,8 @@ export interface ReviewPage {
   tab: ReviewTab
   counts: Record<ReviewTab, number>
   rows: ReviewRow[]
+  /** Stories without facts: apart, closed, not counted as waiting. */
+  thin: ReviewRow[]
   selected: SelectedArticle | null
   /** The URL names the article: a phone shows it instead of the list. */
   isChosen: boolean

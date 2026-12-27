@@ -5,6 +5,7 @@ const env = vi.hoisted(() => ({
 }))
 const repo = vi.hoisted(() => ({
   listDraftIds: vi.fn(),
+  listThinIds: vi.fn(),
   listPublished: vi.fn(),
 }))
 const view = vi.hoisted(() => ({ selected: vi.fn(), row: vi.fn() }))
@@ -28,6 +29,7 @@ beforeEach(() => {
   env.NEWS_EDITOR_IDS = 'ed-1'
   vi.clearAllMocks()
   repo.listDraftIds.mockResolvedValue([7, 6])
+  repo.listThinIds.mockResolvedValue([])
   repo.listPublished.mockResolvedValue(published)
   view.row.mockImplementation(async (id) => ({ id }))
   view.selected.mockImplementation(async (id) => ({
@@ -64,6 +66,16 @@ describe('review page', () => {
       rows: [{ id: 7 }, { id: 6 }],
       selected: { id: 7 },
       isChosen: false,
+    })
+  })
+
+  it('keeps stories without facts apart, uncounted', async () => {
+    repo.listThinIds.mockResolvedValue([5])
+
+    expect(await reviewPageService.page(editor)).toMatchObject({
+      counts: { waiting: 2 },
+      rows: [{ id: 7 }, { id: 6 }],
+      thin: [{ id: 5 }],
     })
   })
 

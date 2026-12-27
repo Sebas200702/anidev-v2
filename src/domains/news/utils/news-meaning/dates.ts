@@ -21,27 +21,36 @@ const GROUP: Record<DateRole, Group> = {
 const CUES: [Group, RegExp][] = [
   [
     'start',
-    /\b(premi[eè]res?\w*|debuts?\w*|airs?|airing|broadcast\w*|stream\w*|starts?|begins?|opens?|arrives?|launch\w*|returns?)\b/gi,
+    /\b(scheduled|slated|due|coming|set to|set for|premi[eè]res?\w*|debuts?\w*|airs?|airing|broadcast\w*|stream\w*|starts?|begins?|opens?|arrives?|launch\w*|returns?)\b/gi,
   ],
   ['release', /\b(volumes?|blu-?ray|dvd|discs?|releases? the book)\b/gi],
   ['event', /\b(event|festival|expo|stage|concert|screening|convention)\b/gi],
   ['announcement', /\b(announc\w+|revealed|confirmed)\b/gi],
 ]
 
+/** How far a cue sits; one before the date weighs more than one after. */
+const gapOf = (hit: RegExpExecArray, start: number, end: number) => {
+  const before = start - hit.index - hit[0].length
+  if (before >= 0) return before
+  return hit.index >= end ? hit.index - end + 20 : null
+}
+
+/** What the sentence is about decides before any verb. */
+const subjectRole = (sentence: string): Group | undefined => {
+  if (/\b(volumes?|blu-?ray|dvd)\b/i.test(sentence)) return 'release'
+  return /\b(event|festival|expo|concert|convention)\b/i.test(sentence)
+    ? 'event'
+    : undefined
+}
+
 /** The cue closest to the date, before it or right after. */
 const roleNear = (sentence: string, start: number, end: number) => {
-  if (/\b(volumes?|blu-?ray|dvd)\b/i.test(sentence)) return 'release'
-  if (/\b(event|festival|expo|concert|convention)\b/i.test(sentence)) {
-    return 'event'
-  }
+  const subject = subjectRole(sentence)
+  if (subject) return subject
   let best: { group: Group; gap: number } | undefined
   for (const [group, cue] of CUES) {
     for (const hit of sentence.matchAll(cue)) {
-      const before = start - hit.index - hit[0].length
-      const after = hit.index - end
-      // A cue before the date weighs more than one after it.
-      const behind = after >= 0 ? after + 20 : null
-      const gap = before >= 0 ? before : behind
+      const gap = gapOf(hit, start, end)
       if (gap !== null && (!best || gap < best.gap)) best = { group, gap }
     }
   }
@@ -61,7 +70,7 @@ const mentions = (sentence: string): Mention[] => {
   const { dates, rest } = readDates(sentence)
   const found: Mention[] = [...dates]
   const loose =
-    /\b(?:(winter|spring|summer|fall) (20\d\d)|(?:in|for|during) (20\d\d))\b/gi
+    /\b(?:(winter|spring|summer|fall) (20\d\d)|(?:in|for|during) (?:the year )?(20\d\d))\b/gi
   for (const match of rest.matchAll(loose)) {
     const [text, season, year, alone] = match
     found.push({
@@ -90,7 +99,10 @@ const covers = ({ value }: DatedFact, said: Mention) => {
 export const wrongDates = (sentence: string, facts: DatedFact[]): string[] =>
   mentions(sentence)
     .filter((said) => {
-      const role = roleNear(sentence, said.start, said.start + said.text.length)
+      const near = roleNear(sentence, said.start, said.start + said.text.length)
+      // "announced for 2027" dates the start, "announced on December 23" not.
+      const isAhead = /^(for|in) /i.test(said.text)
+      const role = near === 'announcement' && isAhead ? 'start' : near
       return !facts.some(
         (fact) => GROUP[fact.role] === role && covers(fact, said)
       )

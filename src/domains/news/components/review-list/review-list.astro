@@ -4,15 +4,14 @@
  *
  * @module domains/news/components/review-list
  */
-import Picture from '@components/picture/picture.astro'
-import { PixelScene } from '@components/pixel-scene'
+import ReviewRow from './review-row.astro'
 import type { ReviewPage } from '@news/services/review-pages'
 
 interface Props {
   page: ReviewPage
 }
 
-const { tab, counts, rows, selected } = (Astro.props as Props).page
+const { tab, counts, rows, thin, selected } = (Astro.props as Props).page
 const TABS = [['waiting', 'Waiting', '/news/review'], ['published', 'Published', '/news/review?tab=published']] as const
 ---
 
@@ -28,24 +27,23 @@ const TABS = [['waiting', 'Waiting', '/news/review'], ['published', 'Published',
       </a>
     ))}
   </nav>
-  {rows.length === 0 && <p class="text-on-surface-muted py-4 text-sm">{tab === 'waiting' ? 'Nothing is waiting.' : 'Nothing published yet.'}</p>}
+  {rows.length === 0 && thin.length === 0 && <p class="text-on-surface-muted py-4 text-sm">{tab === 'waiting' ? 'Nothing is waiting.' : 'Nothing published yet.'}</p>}
   <ul class="divide-border md:no-scrollbar flex min-h-0 flex-1 flex-col divide-y md:-mx-4 md:overflow-y-auto md:px-4">
     {rows.map((row) => (
-      <li class="py-1">
-        <a href={`/news/review/${row.id}`} data-review-row aria-current={row.id === selected?.article.id ? 'page' : undefined} class="rounded-editorial hover:bg-surface-raised aria-[current=page]:bg-surface-raised aria-[current=page]:border-brand-500 aria-[current=page]:shadow-hard focus-visible:outline-focus flex min-h-24 gap-3 border-2 border-transparent p-2 focus-visible:outline-2">
-          {row.thumb
-            ? <span class="size-19 flex-none"><Picture imageUrl={row.thumb} alt="" loading="eager" aspectRatio="1 / 1" imageStyles="rounded-editorial w-full" imgStyles="size-full object-cover" sizes="240px" widths={[320, 640]} width={76} height={76} /></span>
-            : <span class="bg-surface-raised rounded-editorial flex size-19 flex-none items-center p-1"><PixelScene name={row.scene} class="w-full" /></span>}
-          <span class="flex min-w-0 flex-1 flex-col justify-between gap-1">
-            <span class="font-heading text-on-surface line-clamp-2 text-sm leading-5 font-bold wrap-anywhere">{row.title}</span>
-            <span class="font-label text-11 flex items-baseline justify-between gap-2">
-              <span class:list={['font-bold', tab === 'published' ? 'text-on-surface-muted' : row.reason === 'Ready to publish' ? 'text-success' : 'text-warning']}>{row.reason}</span>
-              <span class="text-on-surface-muted flex-none">{row.age}</span>
-            </span>
-          </span>
-        </a>
-      </li>
+      <ReviewRow row={row} isCurrent={row.id === selected?.article.id} isPublished={tab === 'published'} />
     ))}
+    {thin.length > 0 && (
+      <li class="py-1">
+        <details open={thin.some((row) => row.id === selected?.article.id)}>
+          <summary class="font-label text-on-surface-muted focus-visible:outline-focus flex min-h-11 cursor-pointer items-center gap-2 text-xs font-bold tracking-[0.08em] uppercase focus-visible:outline-2">Not enough facts <span class="text-editorial-ink">{thin.length}</span></summary>
+          <ul class="divide-border flex flex-col divide-y">
+            {thin.map((row) => (
+              <ReviewRow row={row} isCurrent={row.id === selected?.article.id} isPublished={false} />
+            ))}
+          </ul>
+        </details>
+      </li>
+    )}
   </ul>
   {rows.length > 0 && (
     <p class="border-border text-on-surface-muted font-label text-11 -mx-4 flex flex-none flex-wrap items-center gap-x-1.5 border-t px-4 py-2.5 max-md:hidden">

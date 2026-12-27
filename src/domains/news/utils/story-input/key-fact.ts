@@ -11,6 +11,9 @@ export const hasKeyFact = (facts: ReportedFacts): boolean => {
   const { events, work, eventName, cast, staff, dates } = facts
   const [news] = events
   if (!news || !work) return false
+  if (news === 'music') {
+    return facts.songs.length > 0 || facts.hasUnnamedSongs
+  }
   if (news === 'new-title') return eventName !== null
   if (news === 'cast') return cast.length > 0
   if (news === 'staff') return staff.length > 0

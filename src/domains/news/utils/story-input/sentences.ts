@@ -4,7 +4,13 @@
  * @module domains/news/utils/story-input/sentences
  */
 import { writtenDate } from './dates'
-import type { DatedFact, DateRole, NewsEvent, ReportedFacts } from './types'
+import type {
+  DatedFact,
+  DateRole,
+  NewsEvent,
+  ReportedFacts,
+  Song,
+} from './types'
 
 const ROLE_LABELS: Record<DateRole, string> = {
   premiere: 'Premiere date',
@@ -37,7 +43,7 @@ const EVENTS: Record<NewsEvent, Of> = {
   delay: (work) => `${work} was delayed`,
   premiere: (work) => `a premiere date was given for ${work}`,
   stream: (work) => `streaming plans were given for ${work}`,
-  trailer: (work) => `a new trailer or promotional video of ${work} came out`,
+  trailer: (work) => `a trailer or promotional video of ${work} came out`,
   music: (work) => `theme song news of ${work} came out`,
   cast: (work) => `new cast members of ${work} were announced`,
   staff: (work) => `staff members of ${work} were announced`,
@@ -50,6 +56,12 @@ export const eventSentence = (
 ) => {
   const text = EVENTS[event](work, season)
   return `${text[0].toUpperCase()}${text.slice(1)}.`
+}
+
+export const songSentence = ({ artist, song, slot }: Song) => {
+  const kind = slot ? `${slot[0].toUpperCase()}${slot.slice(1)}` : 'Theme'
+  const named = song ? `${kind} song: "${song}"` : `${kind} song`
+  return `${named}${artist ? ` by ${artist}` : ''}.`
 }
 
 export const dateSentence = ({ role, value, subject }: DatedFact) =>
@@ -86,6 +98,7 @@ export const reportedFacts = (facts: ReportedFacts): Reported[] => {
       // The subject is the headline's work; only the date stands alone.
       support: dateSentence({ ...date, subject: 'the news' }),
     })),
+    ...facts.songs.map((song) => same(songSentence(song))),
     ...facts.cast.map((credit) => same(`Cast credit: ${credit}.`)),
     ...facts.staff.map((credit) => same(`Staff credit: ${credit}.`)),
     ...(facts.trailerId ? [same('A trailer video was published.')] : []),

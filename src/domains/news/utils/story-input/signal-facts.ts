@@ -7,7 +7,13 @@
  */
 import { DATE_VALUE } from './dates'
 import { plainLine } from './plain'
-import { DATE_ROLES, type DatedFact, type DateRole, NEWS_EVENTS } from './types'
+import {
+  DATE_ROLES,
+  type DatedFact,
+  type DateRole,
+  NEWS_EVENTS,
+  type Song,
+} from './types'
 
 const TRAILER = /^https:\/\/www\.youtube\.com\/watch\?v=([\w-]{11})$/
 /** `Role: Name`, both short, the name starting in upper case. */
@@ -47,6 +53,14 @@ const datedFact = (item: string): DatedFact[] => {
     : []
 }
 
+const songFact = (item: string): Song[] => {
+  const [who = '', what = '', kind = ''] = item.split('|')
+  const artist = name(who, 60) ?? ''
+  const song = name(what, 60) ?? ''
+  const slot = /^(opening|ending|insert)$/.test(kind) ? kind : ''
+  return artist || song ? [{ artist, song, slot }] : []
+}
+
 export const readSignalFacts = (facts: unknown) => {
   const raw = (facts ?? {}) as Record<string, unknown>
   const credits = (value: unknown, isCast = false) =>
@@ -62,6 +76,8 @@ export const readSignalFacts = (facts: unknown) => {
     eventName: name(raw.eventName, 100),
     announcedBy: name(raw.announcedBy, 60),
     dates: strings(raw.dated, 8).flatMap(datedFact),
+    songs: strings(raw.songs, 4).flatMap(songFact),
+    hasUnnamedSongs: raw.unnamedSongs === true,
     cast: credits(raw.cast, true),
     staff: credits(raw.staff),
     titles: strings(raw.titles, 4).filter((title) => title.length <= 120),

@@ -6,6 +6,7 @@
  */
 import { env } from '@config/env'
 import type { Evidence, StoryRecord } from '@news/repositories/news-draft'
+import { litArtwork } from '@news/services/lit-artwork'
 import { newsArtworkService } from '@news/services/news-artwork'
 import type { NewsDraft } from '@news/types'
 import { headlineDoubts } from '@news/utils/headline-support'
@@ -23,7 +24,7 @@ const artworkOf = async (story: StoryRecord) => {
   )
   try {
     const images = main ? await newsArtworkService.options(main) : []
-    return { blocks: pickArtwork(images), hasFailed: false }
+    return { blocks: pickArtwork(await litArtwork(images)), hasFailed: false }
   } catch (error) {
     logger.warn({ err: error, storyId: story.id }, 'News artwork not read')
     return { blocks: [], hasFailed: true }

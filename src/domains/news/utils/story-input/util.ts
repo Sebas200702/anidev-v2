@@ -23,6 +23,12 @@ const headlinesOf = ({ signals }: StoryMaterial) =>
     title: plainLine(signal.title, 300),
   }))
 
+/** The headline's own name of the work is no claim by itself. */
+const workSupport = ({ work }: { work: string | null }) =>
+  work && work.split(' ').length <= 12
+    ? [{ id: 'w', text: `Title of the work: ${work}.` }]
+    : []
+
 /** One headline at most: the writer needs the event, not the source's words. */
 const headlineText = ({ signals }: StoryMaterial): string[] => {
   const signal = signals.find(
@@ -45,10 +51,13 @@ export const buildStoryInput = (material: StoryMaterial): StoryInput => {
   ])
   return {
     ...facts,
-    support: written.flatMap(({ id }, index) => {
-      const text = reported[index]?.support
-      return text ? [{ id, text }] : []
-    }),
+    support: [
+      ...written.flatMap(({ id }, index) => {
+        const text = reported[index]?.support
+        return text ? [{ id, text }] : []
+      }),
+      ...workSupport(facts),
+    ],
     headlines: headlinesOf(material),
     sourceNames: [...new Set(names)].slice(0, 10),
     subject:

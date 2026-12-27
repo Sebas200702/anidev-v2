@@ -10,6 +10,7 @@ import {
   eventSentence,
   hasKeyFact,
   type NewsEvent,
+  songSentence,
   type StoryInput,
 } from '@news/utils/story-input'
 
@@ -24,7 +25,7 @@ const LABELS: Record<NewsEvent, string> = {
   delay: 'delay',
   premiere: 'premiere date',
   stream: 'streaming news',
-  trailer: 'new trailer',
+  trailer: 'trailer',
   music: 'music news',
   cast: 'cast news',
   staff: 'staff news',
@@ -35,6 +36,7 @@ const sentences = (story: StoryInput, lead: string) => [
   ...(story.eventName ? [`New title: ${story.eventName}.`] : []),
   ...(story.announcedBy ? [`Announced by ${story.announcedBy}.`] : []),
   ...story.dates.map(dateSentence),
+  ...story.songs.map(songSentence),
   ...(story.cast.length ? [`Cast: ${story.cast.join('; ')}.`] : []),
   ...(story.staff.length ? [`Staff: ${story.staff.join('; ')}.`] : []),
   ...(story.trailerId ? ['A trailer video has been published.'] : []),

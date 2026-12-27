@@ -14,6 +14,7 @@ import type { NewsDraft } from '@news/types'
 const facts = (over: object) => ({ language: 'en', ...over })
 const story = {
   season: '2',
+  headlines: [],
   sourceNames: ['MyAnimeList'],
   input: { catalog: [] } as never,
   dates: [
@@ -133,15 +134,15 @@ describe('headline-only support', () => {
       standfirst: 'A summary.',
       body: [{ type: 'paragraph', text }],
     } as NewsDraft).map((doubt) => doubt.quote)
-  const one = ['Night Harbor Gets 3rd Season']
+  const one = ['Night Harbor Gets 3rd Season With Zed Vanta']
 
   it('accepts an ordinal and the season number', () => {
     expect(doubts(one, 'This is the third season, season 3.')).toEqual([])
   })
 
   it('holds a name one headline gives, not one two outlets give', () => {
-    const text = 'Fans of Night Harbor get more.'
-    expect(doubts(one, text)).toEqual(['Night Harbor'])
-    expect(doubts([...one, 'Night Harbor Returns'], text)).toEqual([])
+    const text = 'Fans of Zed Vanta get more.'
+    expect(doubts(one, text)).toEqual(['Zed Vanta'])
+    expect(doubts([...one, 'Zed Vanta Returns'], text)).toEqual([])
   })
 })

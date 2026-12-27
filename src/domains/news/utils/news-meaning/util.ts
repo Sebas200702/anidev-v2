@@ -7,9 +7,13 @@
 import type { NewsCheckFlag } from '@news/types'
 import type { StoryInput } from '@news/utils/story-input'
 import { wrongDates } from './dates'
+import { staleNovelty } from './novelty'
 import { seasonsIn } from './seasons'
 
-type Story = Pick<StoryInput, 'dates' | 'season' | 'sourceNames' | 'input'>
+type Story = Pick<
+  StoryInput,
+  'dates' | 'season' | 'sourceNames' | 'input' | 'headlines'
+>
 
 const SENTENCE = /(?<=[.!?])\s+(?=\p{Lu}|["“'])/u
 
@@ -41,6 +45,7 @@ export const meaningFlags = (
         .filter(({ season }) => !allowed.includes(season))
         .map((found) => found.text)
     ),
+    ...flag('phrase', staleNovelty(text, story.headlines)),
     ...flag(
       'name',
       story.sourceNames.filter((name) => lower.includes(name.toLowerCase()))

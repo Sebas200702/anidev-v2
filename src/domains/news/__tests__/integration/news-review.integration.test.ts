@@ -116,4 +116,21 @@ describe.skipIf(!enabled)('news-review', () => {
       approvedVia: 'person',
     })
   })
+
+  it('keeps stories without facts apart and only for three days', async () => {
+    const { id } = await draft([], 'thin')
+    await db
+      .update(newsArticle)
+      .set({ doubts: [{ code: 'no-facts' }] })
+      .where(eq(newsArticle.id, id))
+    expect(await review.listDraftIds(100)).not.toContain(id)
+    expect(await review.listThinIds(100)).toContain(id)
+
+    await db
+      .update(newsArticle)
+      .set({ createdAt: new Date(Date.now() - 4 * 86_400_000) })
+      .where(eq(newsArticle.id, id))
+    expect(await review.listThinIds(100)).not.toContain(id)
+    expect((await read(id)).status).toBe('draft')
+  })
 })

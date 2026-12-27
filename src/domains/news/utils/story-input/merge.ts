@@ -93,6 +93,16 @@ export const mergeFacts = (signals: StorySignal[]): ReportedFacts => {
     dates: [
       ...new Map(dates.map((d) => [`${d.role}|${d.value}`, d])).values(),
     ].slice(0, 6),
+    songs: [
+      ...new Map(
+        reads
+          .flatMap((read) => read.songs)
+          .map((s) => [`${s.artist}|${s.song}`.toLowerCase(), s])
+      ).values(),
+    ].slice(0, 4),
+    hasUnnamedSongs: reads.every(
+      (read) => read.hasUnnamedSongs || !read.events.includes('music')
+    ),
     cast: unique(reads.flatMap((read) => read.cast)).slice(0, 12),
     staff: unique(reads.flatMap((read) => read.staff)).slice(0, 8),
     titles: unique(reads.flatMap((read) => read.titles)).slice(0, 4),

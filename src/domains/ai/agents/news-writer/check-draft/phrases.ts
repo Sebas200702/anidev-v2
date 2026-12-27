@@ -25,6 +25,7 @@ const GROUPS = [
   ['próximamente', 'soon'],
   ['cierre definitivo', 'forma definitiva', 'for good'],
   ['according to a report', 'according to reports', 'reportedly'],
+  ['applies to the work', 'is associated with', 'used in the catalog'],
   ['additional context', 'without additional', 'no further details'],
   ['sus puertas'],
   ['conformado por'],

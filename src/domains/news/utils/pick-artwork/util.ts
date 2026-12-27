@@ -17,12 +17,18 @@ const OPENING = [
 /** Posters and covers are not placed between paragraphs. */
 const INLINE = new Set(['banner', 'background', 'screenshot', 'image'])
 
+/** The order in which images would open an article. */
+export const openingOrder = <T extends { id: number; type: string }>(
+  images: T[]
+): T[] =>
+  [...images].sort(
+    (a, b) => OPENING.indexOf(a.type) - OPENING.indexOf(b.type) || a.id - b.id
+  )
+
 export const pickArtwork = (
   images: { id: number; type: string }[]
 ): NewsBlock[] => {
-  const sorted = [...images].sort(
-    (a, b) => OPENING.indexOf(a.type) - OPENING.indexOf(b.type) || a.id - b.id
-  )
+  const sorted = openingOrder(images)
   const [opening] = sorted
   if (!opening) return []
   const inline = sorted

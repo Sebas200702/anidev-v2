@@ -6,6 +6,7 @@
  */
 import type { NewsStoryType } from '@news/types'
 import type { Doubt, DoubtCode } from '@news/utils/news-doubts'
+import { doubtLabel } from '@news/utils/news-doubts/labels'
 import type { FactRow } from '@news/utils/review-view'
 
 /** A text of the article that can be marked. */
@@ -102,3 +103,16 @@ export const evidenceFor = (doubt: Doubt, facts: FactRow[]): FactRow[] => {
   const found = wanted ? facts.filter(({ name }) => wanted.test(name)) : []
   return (found.length ? found : facts).slice(0, 4)
 }
+
+/** One note per text: its reasons once, and each related fact once. */
+export const noteOf = (doubts: Doubt[], facts: FactRow[]) => ({
+  reasons: [
+    ...new Map(
+      doubts.map((doubt) => [
+        `${doubtLabel(doubt)}|${doubt.detail ?? ''}`,
+        { label: doubtLabel(doubt), detail: doubt.detail },
+      ])
+    ).values(),
+  ],
+  facts: [...new Set(doubts.flatMap((doubt) => evidenceFor(doubt, facts)))],
+})

@@ -85,6 +85,14 @@ person may publish says which kind it is (`Obituary: confirm it`).
 - Up and down arrows move in the list.
 - Without JavaScript the list and the article can be read; nothing can be sent.
 
+## Stories without facts
+
+Drafts with the doubt `no-facts` sit in a "Not enough facts" group at the end of
+Waiting: closed by default, not counted, titled with the source's headline and
+marked as the source's words. They leave the queue three days after they were
+created; the rows stay. A near-black image does not open a new draft when the
+entry has another one. Each marked text has one note, with its reasons merged.
+
 ## Rules
 
 - Save never publishes. A save that changes the text sets

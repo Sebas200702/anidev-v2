@@ -32,8 +32,9 @@ export const reviewPageService = {
     const chosen = named ? await loadSelected(named) : null
     if (named && !chosen) return null
 
-    const [drafts, published] = await Promise.all([
+    const [drafts, thinIds, published] = await Promise.all([
       newsReviewRepository.listDraftIds(LISTED),
+      newsReviewRepository.listThinIds(LISTED),
       newsReviewRepository.listPublished(LISTED),
     ])
     const isPublic = chosen
@@ -43,12 +44,16 @@ export const reviewPageService = {
     const listed = isPublic
       ? published.map((item) => loadRow(item.id, item))
       : drafts.map((id) => loadRow(id))
-    const rows = (await Promise.all(listed)).flatMap((row) => row ?? [])
+    const loaded = async (items: ReturnType<typeof loadRow>[]) =>
+      (await Promise.all(items)).flatMap((row) => row ?? [])
+    const rows = await loaded(listed)
+    const thin = isPublic ? [] : await loaded(thinIds.map((id) => loadRow(id)))
     const first = rows[0]?.id
     return {
       tab,
       counts: { waiting: drafts.length, published: published.length },
       rows,
+      thin,
       selected: chosen ?? (first ? await loadSelected(first) : null),
       isChosen: chosen !== null,
     }
