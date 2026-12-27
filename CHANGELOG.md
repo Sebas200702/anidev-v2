@@ -3,6 +3,18 @@
 Updated automatically on every release by `.github/workflows/deploy.yml`
 (`chore(release): vX.Y.Z` commit on `master`). Do not edit by hand.
 
+## [0.85.1](https://github.com/Sebas200702/anidev-v2/compare/v0.85.0...v0.85.1) (2026-12-27)
+
+### Bug Fixes
+
+- **news:** choose the entry by the season or the name of the news ([06b49c0](https://github.com/Sebas200702/anidev-v2/commit/06b49c031057b67b395ab11eda3c5d7b9bb03785))
+- **news:** say the headline once and name a video as its source does ([bd68678](https://github.com/Sebas200702/anidev-v2/commit/bd6867882533d234690df749ff2f57898f3cc62a))
+- **news:** tell plain sentences and never a new cast member no source says ([42b1ea1](https://github.com/Sebas200702/anidev-v2/commit/42b1ea1c73de341bd7777b1c62ad91054057b692))
+
+### Documentation
+
+- **news:** describe deceased people, known names and entry choice ([5ebd152](https://github.com/Sebas200702/anidev-v2/commit/5ebd15272c50eeadff0873e8028079e439265891))
+
 ## [0.85.0](https://github.com/Sebas200702/anidev-v2/compare/v0.84.0...v0.85.0) (2026-12-27)
 
 ### Features
