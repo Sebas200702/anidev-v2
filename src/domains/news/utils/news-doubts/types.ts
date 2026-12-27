@@ -20,6 +20,7 @@ export type DoubtCode =
   | 'daily-limit'
   | 'headline'
   | 'contact'
+  | 'no-facts'
 
 export interface Doubt {
   code: DoubtCode

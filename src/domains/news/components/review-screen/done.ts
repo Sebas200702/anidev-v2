@@ -41,15 +41,21 @@ export const done = async (
   answer: Answer
 ) => {
   const { article, next } = form.dataset
-  const title = form.querySelector('[data-field="title"]')?.textContent?.trim()
+  const titleOf = (root: ParentNode) =>
+    root.querySelector('[data-field="title"]')?.textContent?.trim()
+  let title = titleOf(form)
   const run = undoOf(form, action, answer)
   const isLate = answer.purge === 'failed' || answer.purge === 'skipped'
   const leaves = action === 'publish' || action === 'discard'
   await goTo(leaves ? next : article)
+  // A rewrite changed the title: read it from the page that arrived.
+  if (action === 'rewrite') title = titleOf(document)
   toast({
     id: 'review',
     kind: action === 'discard' ? 'removed' : 'success',
-    title: TITLES[action],
+    title: answer.isPlain
+      ? 'No model answered: plain template written'
+      : TITLES[action],
     detail: isLate
       ? 'Readers may see the old page for up to 15 minutes.'
       : title,

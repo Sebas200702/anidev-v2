@@ -8,6 +8,7 @@ import type { AiTool } from '@ai/tools'
 import { animeByIdTool } from '@anime/tools'
 import { mangaByIdTool } from '@manga/tools'
 import type { StoryRecord } from '@news/repositories/news-draft'
+import { newsSubjectService } from '@news/services/news-subjects'
 import type { NewsEntityType } from '@news/types'
 import type { StoryEntry, StoryMaterial } from '@news/utils/story-input'
 import { characterByIdTool, staffByIdTool } from '@people/tools'
@@ -30,6 +31,21 @@ const readTool = async (
   return data.error ? null : data
 }
 
+/** The catalog's other titles: "Mobile Suit" is a name of the entry too. */
+const withTitles = async (
+  link: { type: NewsEntityType; id: number },
+  data: StoryEntry['data']
+): Promise<StoryEntry['data']> => {
+  if (!data || (link.type !== 'anime' && link.type !== 'manga')) return data
+  const subject = await newsSubjectService.get({ ...link, isMain: false })
+  const { titleEnglish, titleJapanese } = subject ?? {}
+  return {
+    ...data,
+    ...(titleEnglish && { titleEnglish }),
+    ...(titleJapanese && { titleJapanese }),
+  }
+}
+
 export const loadMaterial = async (
   story: StoryRecord
 ): Promise<StoryMaterial> => ({
@@ -38,7 +54,7 @@ export const loadMaterial = async (
   entries: await Promise.all(
     story.links.map(async (link) => ({
       ...link,
-      data: await readTool(TOOLS[link.type], link.id),
+      data: await withTitles(link, await readTool(TOOLS[link.type], link.id)),
     }))
   ),
 })

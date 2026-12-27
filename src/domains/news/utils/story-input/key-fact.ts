@@ -1,0 +1,19 @@
+/**
+ * No key fact, no article: the event must be read, and with what makes it news.
+ *
+ * @module domains/news/utils/story-input/key-fact
+ */
+import type { ReportedFacts } from './types'
+
+const STARTS = new Set(['premiere', 'broadcast', 'film', 'stream'])
+
+export const hasKeyFact = (facts: ReportedFacts): boolean => {
+  const { events, work, eventName, cast, staff, dates } = facts
+  const [news] = events
+  if (!news || !work) return false
+  if (news === 'new-title') return eventName !== null
+  if (news === 'cast') return cast.length > 0
+  if (news === 'staff') return staff.length > 0
+  if (news === 'premiere') return dates.some(({ role }) => STARTS.has(role))
+  return true
+}

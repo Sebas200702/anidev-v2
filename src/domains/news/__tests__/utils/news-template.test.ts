@@ -8,9 +8,11 @@ describe('templateDraft', () => {
   it('writes the facts plainly, with the sources', () => {
     const draft = templateDraft(buildStoryInput(material()))
 
-    expect(draft?.title).toBe('Sousou no Frieren: date announcement')
+    expect(draft?.title).toBe('Sousou no Frieren: premiere date')
     const body = JSON.stringify(draft?.body)
-    expect(body).toContain('January 15, 2027')
+    expect(body).toContain(
+      'Premiere date (Sousou no Frieren): January 15, 2027.'
+    )
     expect(body).toContain('Director: Keiichiro Saito')
     expect(body).toContain('Anime News Network')
     expect(body).not.toContain('Frieren sets a date')
@@ -19,7 +21,7 @@ describe('templateDraft', () => {
 
   it.each([
     ['no concrete fact', { signals: [signal({ facts: {} })] }],
-    ['no subject', { entries: [] }],
+    ['only a date', { signals: [signal({ facts: { dates: ['2027-01'] } })] }],
   ])('answers null with %s', (_name, over) => {
     expect(templateDraft(buildStoryInput(material(over)))).toBeNull()
   })

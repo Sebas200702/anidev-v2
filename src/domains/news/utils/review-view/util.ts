@@ -5,6 +5,7 @@
  */
 import { newsFactsSchema } from '@news/schemas'
 import type { NewsBlock } from '@news/types'
+import { DATE_VALUE, writtenDate } from '@news/utils/story-input/dates'
 
 export interface EditableBlock {
   type: 'paragraph' | 'heading' | 'list'
@@ -32,6 +33,37 @@ export interface FactRow {
 export const webUrl = (url: string): string | null =>
   /^https?:$/.test(URL.parse(url)?.protocol ?? '') ? url : null
 
+/** Internal values an editor has no use for. */
+const HIDDEN = new Set(['language', 'datePrecisions', 'malIds', 'candidates'])
+
+const LABELS: Record<string, string> = {
+  events: 'Event',
+  eventWork: 'Work',
+  eventSeason: 'Season',
+  eventName: 'New title',
+  announcedBy: 'Announced by',
+  cast: 'Cast',
+  staff: 'Staff',
+  titles: 'Name quoted',
+  studio: 'Studio',
+  trailerUrl: 'Trailer',
+  officialSite: 'Official site',
+}
+
+/** A dated fact reads as a sentence: what, about which work, when. */
+const readable = (
+  name: string,
+  raw: unknown,
+  value: string
+): [string, string][] => {
+  if (name !== 'dated') return [[LABELS[name] ?? name, value]]
+  return [raw].flat().map((item) => {
+    const [role, date = '', subject] = String(item).split('|')
+    const when = DATE_VALUE.test(date) ? writtenDate(date) : date
+    return ['Date', `${role} of ${subject}: ${when}`]
+  })
+}
+
 /** Equal facts share a row. A source's language is not a fact of the story. */
 export const factRows = (
   signals: { sourceName: string; url: string; facts: unknown }[]
@@ -45,11 +77,13 @@ export const factRows = (
         .flat()
         .filter((v) => v !== null && v !== '')
         .join(', ')
-      if (!value || name === 'language') continue
-      const key = JSON.stringify([name, value])
-      const row = rows.get(key) ?? { name, value, sources: [] }
-      row.sources.push({ name: sourceName, url: webUrl(url) })
-      rows.set(key, row)
+      if (!value || HIDDEN.has(name)) continue
+      for (const [label, text] of readable(name, raw, value)) {
+        const key = JSON.stringify([label, text])
+        const row = rows.get(key) ?? { name: label, value: text, sources: [] }
+        row.sources.push({ name: sourceName, url: webUrl(url) })
+        rows.set(key, row)
+      }
     }
   }
   return [...rows.values()]

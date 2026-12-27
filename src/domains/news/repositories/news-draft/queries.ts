@@ -41,6 +41,7 @@ export const findStory = async (
       composedBy: newsArticle.composedBy,
       approvedAt: sql<string | null>`${newsArticle.approvedAt}::text`,
       updatedAt: sql<string>`${newsArticle.updatedAt}::text`,
+      isPlaceholder: sql<boolean>`${newsArticle.doubts} @> ${NO_FACTS}::jsonb`,
     })
     .from(newsArticle)
     .where(
@@ -55,11 +56,20 @@ export const findStory = async (
   }
 }
 
-/** Stories with a signal and no article in any language, newest first. */
+const NO_FACTS = '[{"code":"no-facts"}]'
+
+/**
+ * Stories with a signal and no article in any language, newest first; and
+ * those left without facts that got a signal since.
+ */
 export const findPendingIds = async (limit: number): Promise<number[]> => {
   const found = await db.execute(sql`SELECT s.id FROM news_story s
     WHERE EXISTS (SELECT 1 FROM news_signal g WHERE g.story_id = s.id)
-      AND NOT EXISTS (SELECT 1 FROM news_article a WHERE a.story_id = s.id)
+      AND NOT EXISTS (SELECT 1 FROM news_article a WHERE a.story_id = s.id
+        AND NOT (a.status = 'draft' AND a.approved_at IS NULL
+          AND a.composed_by = 'template' AND a.doubts @> ${NO_FACTS}::jsonb
+          AND EXISTS (SELECT 1 FROM news_signal n WHERE n.story_id = s.id
+            AND n.created_at > a.updated_at)))
     ORDER BY s.created_at DESC, s.id DESC
     LIMIT ${limit}`)
   return found.rows.map((row) => Number(row.id))

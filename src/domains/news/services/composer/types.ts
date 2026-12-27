@@ -33,6 +33,8 @@ export type ComposeResult = {
       slug: string
       composedBy: 'model' | 'template'
       checkFlags: NewsCheckFlag[]
+      /** Stored for a person without facts to write from; no model. */
+      needsFacts?: true
     }
   | { status: 'skipped'; reason: ComposeSkipReason }
 )

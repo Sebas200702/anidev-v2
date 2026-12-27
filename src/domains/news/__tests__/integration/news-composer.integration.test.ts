@@ -23,6 +23,7 @@ const load = async () => ({
   ...(await import('@db/client')),
   ...(await import('@ai/agents/news-writer/agent')),
   ...(await import('@news/services/composer')),
+  ...(await import('@news/repositories/news-draft')),
   s: await import('./support'),
 })
 
@@ -146,5 +147,23 @@ describe.skipIf(!enabled)('news composer on PostgreSQL', () => {
     const run = await m.composePending({ limit: 1 })
 
     expect(run.results).toMatchObject([{ storyId: newest, status: 'stored' }])
+  })
+  it('holds a story without facts and takes it up when they arrive', async () => {
+    writer().mockReset().mockResolvedValue(answer('Arrived'))
+    const id = await m.s.addStory([link(m.s.SAFE)])
+    await m.s.addSignal(id, 'https://example.test/thin', { dates: ['2027'] })
+
+    expect(await m.composeStory(id)).toMatchObject({ needsFacts: true })
+    expect((await stored(id))[0]).toMatchObject({
+      status: 'draft',
+      doubts: [{ code: 'no-facts' }],
+    })
+    const pending = () => m.newsDraftRepository.pendingStoryIds(50)
+    expect(await pending()).not.toContain(id)
+
+    await m.s.addSignal(id, 'https://example.test/full', facts)
+    expect(await pending()).toContain(id)
+    expect(await m.composeStory(id)).toMatchObject({ composedBy: 'model' })
+    expect(writer()).toHaveBeenCalledTimes(1)
   })
 })

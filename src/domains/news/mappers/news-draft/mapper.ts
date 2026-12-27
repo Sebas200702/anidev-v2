@@ -7,6 +7,7 @@ import type { NewsArticle as WriterArticle } from '@ai/agents'
 import { checkNewsDraft } from '@ai/agents/news-writer/check-draft'
 import { newsBodySchema } from '@news/schemas'
 import type { NewsBlock, NewsCheckFlag, NewsDraft } from '@news/types'
+import { meaningFlags } from '@news/utils/news-meaning'
 import type { StoryInput } from '@news/utils/story-input'
 
 const toBlocks = (story: StoryInput, { body }: WriterArticle) => {
@@ -40,6 +41,15 @@ export const toModelDraft = (
       block: typeof paragraph === 'number' ? at[paragraph] : paragraph,
     })
   )
+  const meaning = [
+    ...meaningFlags(story, article.headline, 'headline'),
+    ...meaningFlags(story, article.standfirst, 'standfirst'),
+    ...blocks.flatMap((block, index) =>
+      block.type === 'paragraph' || block.type === 'heading'
+        ? meaningFlags(story, block.text, index)
+        : []
+    ),
+  ]
   return {
     title: article.headline,
     standfirst: article.standfirst,
@@ -47,6 +57,7 @@ export const toModelDraft = (
     composedBy: 'model',
     checkFlags: [
       ...warnings,
+      ...meaning,
       ...story.conflicts.map(
         (text): NewsCheckFlag => ({
           kind: 'source-conflict',

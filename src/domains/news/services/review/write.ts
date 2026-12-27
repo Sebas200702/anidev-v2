@@ -24,7 +24,10 @@ const SKIPPED: Record<ComposeSkipReason, string> = {
 }
 
 const toResult = (result: ComposeResult): ReviewResult => {
-  if (result.status === 'stored') return { ok: true, written: 1 }
+  if (result.status === 'stored') {
+    const isPlain = result.composedBy === 'template'
+    return { ok: true, written: 1, ...(isPlain && { isPlain }) }
+  }
   const reason = result.reason === 'changed' ? 'stale' : 'not-written'
   return refuse(reason, { message: SKIPPED[result.reason] })
 }

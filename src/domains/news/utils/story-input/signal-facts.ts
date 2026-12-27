@@ -1,15 +1,22 @@
 /**
  * Reads the facts the scraper writes. Only values of the expected shape come
- * through, so no sentence of a source reaches the writer.
+ * through, so no sentence of a source reaches the writer. Signals stored
+ * before the event and the date roles existed carry neither.
  *
  * @module domains/news/utils/story-input/signal-facts
  */
 import { DATE_VALUE } from './dates'
 import { plainLine } from './plain'
+import { DATE_ROLES, type DatedFact, type DateRole, NEWS_EVENTS } from './types'
 
 const TRAILER = /^https:\/\/www\.youtube\.com\/watch\?v=([\w-]{11})$/
 /** `Role: Name`, both short, the name starting in upper case. */
 const CREDIT = /^[\p{Lu}][^:.!?"]{0,39}: \p{Lu}[^:!?"]{0,39}$/u
+/** A cast name of a headline. */
+const NAME = /^\p{Lu}[\p{L}'’. -]{1,39}$/u
+const SEASON = /^([1-9]\d?|final)$/
+/** A proper name: no address and no handle. */
+const UNSAFE = /[<>@]|https?:|www\./i
 
 /** Values with markup are dropped, not repaired: no fact holds any. */
 const strings = (value: unknown, limit: number): string[] =>
@@ -24,13 +31,38 @@ const strings = (value: unknown, limit: number): string[] =>
         .slice(0, limit)
     : []
 
+const name = (value: unknown, max: number): string | null => {
+  if (typeof value !== 'string' || UNSAFE.test(value)) return null
+  const line = plainLine(value, max + 1)
+  return line.length > 0 && line.length <= max ? line : null
+}
+
+const datedFact = (item: string): DatedFact[] => {
+  const [role, value = '', subject = ''] = item.split('|')
+  const about = name(subject, 140)
+  return DATE_ROLES.includes(role as DateRole) &&
+    DATE_VALUE.test(value) &&
+    about
+    ? [{ role: role as DateRole, value, subject: about }]
+    : []
+}
+
 export const readSignalFacts = (facts: unknown) => {
   const raw = (facts ?? {}) as Record<string, unknown>
-  const credits = (value: unknown) =>
-    strings(value, 30).filter((item) => CREDIT.test(item))
+  const credits = (value: unknown, isCast = false) =>
+    strings(value, 30).filter(
+      (item) => CREDIT.test(item) || (isCast && NAME.test(item))
+    )
+  const season = String(raw.eventSeason ?? '')
+  const events = strings(raw.events, 14)
   return {
-    dates: strings(raw.dates, 8).filter((date) => DATE_VALUE.test(date)),
-    cast: credits(raw.cast),
+    events: NEWS_EVENTS.filter((event) => events.includes(event)),
+    work: name(raw.eventWork, 120),
+    season: SEASON.test(season) ? season : null,
+    eventName: name(raw.eventName, 100),
+    announcedBy: name(raw.announcedBy, 60),
+    dates: strings(raw.dated, 8).flatMap(datedFact),
+    cast: credits(raw.cast, true),
     staff: credits(raw.staff),
     titles: strings(raw.titles, 4).filter((title) => title.length <= 120),
     trailerId:

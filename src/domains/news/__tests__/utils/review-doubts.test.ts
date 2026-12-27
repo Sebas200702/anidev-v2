@@ -63,13 +63,11 @@ describe('shortReason', () => {
 describe('evidenceFor', () => {
   const facts = [
     { name: 'studio', value: 'Madhouse', sources: [] },
-    { name: 'dates', value: '2026-10-01', sources: [] },
+    { name: 'Date', value: 'premiere of X: October 1, 2026', sources: [] },
   ]
 
   it('shows the dates for a date, written out', () => {
-    expect(evidenceFor(date, facts)).toEqual([
-      { name: 'Date given', value: 'October 1, 2026', sources: [] },
-    ])
+    expect(evidenceFor(date, facts)).toEqual([facts[1]])
   })
 
   it('shows what there is when nothing matches the kind', () => {

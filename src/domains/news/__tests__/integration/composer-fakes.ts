@@ -15,6 +15,8 @@ export const answer = (headline: string) => ({
 
 export const facts = {
   language: 'en',
-  dates: ['2027-01-15'],
+  events: ['premiere'],
+  eventWork: 'Frieren',
+  dated: ['premiere|2027-01-15|Frieren'],
   datePrecisions: ['day'],
 }

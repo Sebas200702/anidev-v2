@@ -12,6 +12,26 @@ sees the doubtful ones.
 - Responses are `no-store` and `noindex`, outside sitemap, showcase and edge
   cache. No page links to the queue.
 
+## Facts and their meaning
+
+The scraper stores the headline's event (`events`, `eventWork`, `eventSeason`,
+`eventName`, `announcedBy`) and `dated`, `role|value|subject` entries taken only
+from sentences that say what is dated, about that work. Roles: premiere,
+broadcast, film, stream, event, release (book or disc), announcement. A value
+without a year is `--MM` or `--MM-DD`. No source sentence is stored.
+
+A story without its key fact (no event; a new title without the name; cast or
+staff without names; a premiere without a start date) calls no model: it is
+stored as a draft with the doubt `no-facts`, cannot be published with its
+placeholder text, and is composed once a later signal brings the facts. Signals
+stored before this have no event and count as such.
+
+The writer receives the event and each date with its role and subject, and no
+outlet name. A model draft is flagged for a date no fact gives with that role,
+a season number other than the event's, or an outlet named in the text. A
+season, an ordinal, a name of the linked catalog entry, or what two outlets'
+headlines say may rest on headlines alone.
+
 ## The gate
 
 The composer publishes a new draft by itself only when `NEWS_AUTO_PUBLISH` is
@@ -19,13 +39,15 @@ exactly `true` and `newsDoubts` (`@news/utils/news-doubts`) returns nothing.
 Any of these is a doubt:
 
 - a check flag, `source-conflict` included, or a template draft;
+- not enough facts (above);
 - type obituary, interview, industry or other;
 - no main catalog entry with confidence 0.9 or more, or an adult link;
 - no artwork for the opening, a language other than `en`, no headline or text;
 - the second reading (`@ai` `checkNewsArticle`, another provider and another
   model family than the writer's) disagrees or could not run;
-- a date or number that only a source headline gives, or such a name that the
-  linked catalog entry does not hold;
+- a date or number that only one source's headline gives, the event's season
+  and ordinals apart, or such a name that the linked catalog entry does not
+  hold;
 - a link, e-mail address or social handle in the text;
 - sources or links that arrived while the draft was written;
 - any error while gathering the evidence.
@@ -76,6 +98,8 @@ person may publish says which kind it is (`Obituary: confirm it`).
   or an adult entry. Remaining warnings ask for confirmation.
 - Saving a published article obeys the publish rules, warnings included.
 - The slug does not change after the first publication.
+- A rewrite no model answered says so: the toast reads "No model answered:
+  plain template written".
 - Rewrite asks before replacing text a person edited or approved, and never
   replaces a save made after the editor's page was loaded.
 - Input is plain text with length limits; artwork is accepted only by the id of

@@ -5,7 +5,7 @@
  */
 import { overlaps, writtenDate } from './dates'
 import { readSignalFacts } from './signal-facts'
-import type { ReportedFacts, StorySignal } from './types'
+import { NEWS_EVENTS, type ReportedFacts, type StorySignal } from './types'
 
 type Read = ReturnType<typeof readSignalFacts> & { source: string }
 
@@ -58,26 +58,48 @@ const creditClashes = (reads: Read[], kind: 'cast' | 'staff') => {
   )
 }
 
+const dateClashes = (reads: Read[]) =>
+  unique(reads.flatMap((read) => read.dates.map((date) => date.role))).flatMap(
+    (role) =>
+      disagreements(
+        role === 'premiere' ? 'the date' : `the ${role} date`,
+        reads,
+        (read) => read.dates.filter((d) => d.role === role).map((d) => d.value),
+        overlaps,
+        writtenDate
+      )
+  )
+
+const first = <T>(values: (T | null)[]): T | null =>
+  values.find((value) => value !== null) ?? null
+
 export const mergeFacts = (signals: StorySignal[]): ReportedFacts => {
   const reads = signals.map((signal) => ({
     ...readSignalFacts(signal.facts),
     source: signal.sourceName,
   }))
   const trailers = (read: Read) => (read.trailerId ? [read.trailerId] : [])
+  const seasons = (read: Read) => (read.season ? [read.season] : [])
+  const dates = reads.flatMap((read) => read.dates)
   return {
-    dates: unique(reads.flatMap((read) => read.dates)).slice(0, 6),
+    events: NEWS_EVENTS.filter((event) =>
+      reads.some((read) => read.events.includes(event))
+    ),
+    work: first(reads.map((read) => read.work)),
+    season: first(reads.map((read) => read.season)),
+    eventName: first(reads.map((read) => read.eventName)),
+    announcedBy: first(reads.map((read) => read.announcedBy)),
+    // One per role and value: outlets name the same work differently.
+    dates: [
+      ...new Map(dates.map((d) => [`${d.role}|${d.value}`, d])).values(),
+    ].slice(0, 6),
     cast: unique(reads.flatMap((read) => read.cast)).slice(0, 12),
     staff: unique(reads.flatMap((read) => read.staff)).slice(0, 8),
     titles: unique(reads.flatMap((read) => read.titles)).slice(0, 4),
     trailerId: reads.find((read) => read.trailerId)?.trailerId ?? null,
     conflicts: [
-      ...disagreements(
-        'the date',
-        reads,
-        (read) => read.dates,
-        overlaps,
-        writtenDate
-      ),
+      ...dateClashes(reads),
+      ...disagreements('the season', reads, seasons, (a, b) => a === b),
       ...creditClashes(reads, 'cast'),
       ...creditClashes(reads, 'staff'),
       ...disagreements('the trailer', reads, trailers, (a, b) => a === b),

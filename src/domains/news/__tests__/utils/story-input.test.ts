@@ -10,11 +10,11 @@ describe('buildStoryInput', () => {
 
     expect(input.language).toBe('en')
     expect(input.storyType).toBe('date')
-    expect(input.facts.map((f) => f.id)).toEqual(['f1', 'f2', 'f3'])
+    expect(input.facts.map((f) => f.id)).toEqual(['f1', 'f2', 'f3', 'f4'])
     expect(input.catalog[0].id).toBe('c1')
-    expect(input.sources).toEqual(['Anime News Network'])
+    expect(input.sources).toEqual([])
     expect(texts(input.facts)).toContain(
-      'Date given in the news: January 15, 2027.'
+      'Premiere date (Sousou no Frieren): January 15, 2027.'
     )
   })
 
@@ -57,7 +57,9 @@ describe('buildStoryInput', () => {
 
     expect(staff).toEqual(['Staff credit: Director: Keiichiro Saito.'])
     expect(built.conflicts).toEqual([])
-    expect(built.input.sources).toEqual(['Anime News Network', 'MyAnimeList'])
+    expect(built.sourceNames).toEqual(['Anime News Network', 'MyAnimeList'])
+    // No outlet reaches the writer.
+    expect(built.input.sources).toEqual([])
   })
 
   it('keeps both sides of a disagreement and flags it', () => {
@@ -65,11 +67,17 @@ describe('buildStoryInput', () => {
       material({
         signals: [
           signal({
-            facts: { dates: ['2027-01-15'], staff: ['Director: Ann Lee'] },
+            facts: {
+              dated: ['premiere|2027-01-15|X'],
+              staff: ['Director: Ann Lee'],
+            },
           }),
           signal({
             sourceName: 'MyAnimeList',
-            facts: { dates: ['2027-04-02'], staff: ['Director: Bo Kim'] },
+            facts: {
+              dated: ['premiere|2027-04-02|X'],
+              staff: ['Director: Bo Kim'],
+            },
           }),
         ],
       })
@@ -77,8 +85,8 @@ describe('buildStoryInput', () => {
 
     expect(texts(built.input.facts)).toEqual(
       expect.arrayContaining([
-        'Date given in the news: January 15, 2027.',
-        'Date given in the news: April 2, 2027.',
+        'Premiere date (X): January 15, 2027.',
+        'Premiere date (X): April 2, 2027.',
         'Staff credit: Director: Ann Lee.',
         'Staff credit: Director: Bo Kim.',
       ])
@@ -91,10 +99,10 @@ describe('buildStoryInput', () => {
     const built = buildStoryInput(
       material({
         signals: [
-          signal({ facts: { dates: ['2027-winter'] } }),
+          signal({ facts: { dated: ['premiere|2027-winter|X'] } }),
           signal({
             sourceName: 'MyAnimeList',
-            facts: { dates: ['2027-01-15'] },
+            facts: { dated: ['premiere|2027-01-15|X'] },
           }),
         ],
       })

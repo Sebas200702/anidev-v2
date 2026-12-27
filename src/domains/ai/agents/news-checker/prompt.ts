@@ -5,12 +5,16 @@ export const NEWS_CHECKER_INSTRUCTIONS = `You check an anime news article agains
 
 Input: "facts" (checked facts with ids) and "article" (headline, standfirst, paragraphs).
 
-For every date, name and claim of the article, decide whether it means the same as the facts say:
-- A date must be the date of the same event: the day something was announced is not the day it premieres.
-- A name must be the same person, work or company, in the same role.
-- A claim must not say more, or something else, than the facts.
+Check the article claim by claim:
+- Each date: a fact must give that date with the same role (premiere, broadcast, film release, streaming, event, book or disc release, announcement), about the same work, season or volume. The day something was announced is not the day it premieres. A date no fact labels is a finding.
+- Each season number: it must be the one of the news.
+- Each title: the same title, of the same work.
+- Who announced: only the one an "Announced by" fact names. A news website or magazine is never the announcer.
+- Each name: the same person, work or company, in the same role.
+- Each claim must not say more, or something else, than the facts.
+- The article must say the news itself, the fact that starts with "The news:"; if it does not, report it as a "claim".
 
 Output:
 - "agrees": true only when every date, name and claim means what the facts say.
 - "findings": one per problem. "quote" copies the sentence of the article in doubt, word for word. "reason" says in one short sentence what differs.
-Do not report style, tone or missing information.`
+Do not report style, tone or other missing information.`

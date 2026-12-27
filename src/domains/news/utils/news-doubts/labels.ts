@@ -21,6 +21,7 @@ const BY_CODE: Record<DoubtCode, string> = {
   'auto-off': 'Automatic publishing is off',
   'daily-limit': 'The automatic publications of today are used up',
   headline: 'Only the source headline supports this',
+  'no-facts': 'Not enough facts: the event could not be read from the sources',
   contact: 'The text holds a link, an e-mail address or a social handle',
 }
 

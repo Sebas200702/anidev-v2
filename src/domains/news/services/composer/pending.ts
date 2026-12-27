@@ -2,7 +2,7 @@
  * @module domains/news/services/composer/pending
  */
 import { newsDraftRepository } from '@news/repositories/news-draft'
-import { buildStoryInput } from '@news/utils/story-input'
+import { buildStoryInput, hasKeyFact } from '@news/utils/story-input'
 import { loadMaterial } from './material'
 import { composeStory } from './service'
 import type { ComposePreview, ComposeRun } from './types'
@@ -29,7 +29,9 @@ export const composePending = async ({
     const result = await composeStory(id)
     run.results.push(result)
     if (result.quotaExhausted) return { ...run, stopped: 'quota' }
-    if (result.status === 'stored' && ++stored === wanted) break
+    // A story left for a person cost nothing and fills no place.
+    const isWritten = result.status === 'stored' && !result.needsFacts
+    if (isWritten && ++stored === wanted) break
   }
   return run
 }
@@ -45,8 +47,8 @@ export const previewPending = async ({
   for (const storyId of ids) {
     const story = await newsDraftRepository.readStory(storyId)
     if (!story) continue
-    const { input } = buildStoryInput(await loadMaterial(story))
-    previews.push({ storyId, input: input.facts.length ? input : null })
+    const built = buildStoryInput(await loadMaterial(story))
+    previews.push({ storyId, input: hasKeyFact(built) ? built.input : null })
   }
   return previews
 }

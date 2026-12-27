@@ -24,6 +24,8 @@ const GROUPS = [
   ],
   ['próximamente', 'soon'],
   ['cierre definitivo', 'forma definitiva', 'for good'],
+  ['according to a report', 'according to reports', 'reportedly'],
+  ['additional context', 'without additional', 'no further details'],
   ['sus puertas'],
   ['conformado por'],
   ['sumando un total'],

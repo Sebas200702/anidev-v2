@@ -1,0 +1,39 @@
+/**
+ * Stores a story without a key fact for a person. No model is called and it
+ * never publishes itself.
+ *
+ * @module domains/news/services/composer/placeholder
+ */
+import {
+  newsDraftRepository,
+  type StoryRecord,
+} from '@news/repositories/news-draft'
+import { placeholderDraft } from '@news/utils/news-placeholder'
+import type { StoryInput } from '@news/utils/story-input'
+import { skip } from './skip'
+import type { ComposeResult } from './types'
+
+export const storePlaceholder = async (
+  story: StoryRecord,
+  built: StoryInput
+): Promise<ComposeResult> => {
+  const draft = placeholderDraft(built)
+  const saved = await newsDraftRepository.insertDraft(
+    story.id,
+    draft,
+    () => [{ code: 'no-facts' }],
+    { canPublish: false, shown: story.shown }
+  )
+  if (!saved) return skip(story.id, 'exists')
+  return {
+    status: 'stored',
+    needsFacts: true,
+    isPublished: false,
+    storyId: story.id,
+    articleId: saved.id,
+    slug: saved.slug,
+    composedBy: 'template',
+    checkFlags: [],
+    quotaExhausted: false,
+  }
+}

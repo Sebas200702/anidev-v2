@@ -11,6 +11,8 @@ export interface Answer {
   warnings?: number
   /** After a change of status. */
   version?: string
+  /** A rewrite no model answered. */
+  isPlain?: boolean
   purge?: 'purged' | 'skipped' | 'failed'
 }
 

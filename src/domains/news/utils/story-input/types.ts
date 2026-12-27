@@ -27,10 +27,54 @@ export interface StoryMaterial {
   entries: StoryEntry[]
 }
 
+/** What happened, heaviest first: the first one of a story is the news. */
+export const NEWS_EVENTS = [
+  'death',
+  'new-season',
+  'new-title',
+  'new-anime',
+  'film',
+  'new-manga',
+  'ending',
+  'delay',
+  'premiere',
+  'stream',
+  'trailer',
+  'music',
+  'cast',
+  'staff',
+] as const
+export type NewsEvent = (typeof NEWS_EVENTS)[number]
+
+export const DATE_ROLES = [
+  'premiere',
+  'broadcast',
+  'film',
+  'stream',
+  'event',
+  'release',
+  'announcement',
+] as const
+export type DateRole = (typeof DATE_ROLES)[number]
+
+export interface DatedFact {
+  role: DateRole
+  /** `2027-01-15`, `--04-10`, `2027-01`, `2027-winter` or `2027`. */
+  value: string
+  /** The work, season or volume the date is about. */
+  subject: string
+}
+
 /** Facts of the sources, equal ones merged. */
 export interface ReportedFacts {
-  /** `2027-01-15`, `2027-01`, `2027-winter` or `2027`. */
-  dates: string[]
+  events: NewsEvent[]
+  work: string | null
+  /** `3` or `final`. */
+  season: string | null
+  /** The new title, when the news is one. */
+  eventName: string | null
+  announcedBy: string | null
+  dates: DatedFact[]
   cast: string[]
   staff: string[]
   titles: string[]
@@ -40,8 +84,11 @@ export interface ReportedFacts {
 
 export interface StoryInput extends ReportedFacts {
   input: NewsWriterInput
-  /** The fact that holds a source's headline: it supports nothing alone. */
-  headlineFactId: string | null
+  /** What the facts support without any headline. */
+  support: NewsWriterInput['facts']
+  /** Each source's headline, to see whether two outlets agree. */
+  headlines: { source: string; title: string }[]
+  sourceNames: string[]
   /** What the story is about, for the plain template. */
   subject: string | null
   /** Main link is an anime, so the page can show its songs. */

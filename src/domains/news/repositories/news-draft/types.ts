@@ -10,6 +10,8 @@ export interface ExistingArticle {
   status: 'draft' | 'published' | 'discarded'
   composedBy: 'model' | 'template' | 'person'
   approvedAt: string | null
+  /** Holds no article yet: the facts were not enough. */
+  isPlaceholder?: boolean
   /** As PostgreSQL prints it, to detect a change while writing. */
   updatedAt: string
 }

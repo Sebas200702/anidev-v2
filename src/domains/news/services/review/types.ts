@@ -27,5 +27,7 @@ export type ReviewResult =
       version?: string
       /** Drafts stored by a rewrite. */
       written?: number
+      /** No model answered the rewrite: the text is the plain template. */
+      isPlain?: true
     }
   | { ok: false; reason: ReviewRefusal; message: string; warnings?: number }

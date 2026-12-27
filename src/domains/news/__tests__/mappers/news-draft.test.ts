@@ -37,7 +37,9 @@ describe('toModelDraft', () => {
   it('adds the trailer, the songs of a music story and the conflicts', () => {
     const facts = {
       trailerUrl: 'https://www.youtube.com/watch?v=abcDEF_-123',
-      dates: ['2027-01-15'],
+      events: ['premiere'],
+      eventWork: 'Sousou no Frieren',
+      dated: ['premiere|2027-01-15|Sousou no Frieren'],
     }
     const story = buildStoryInput(
       material({
@@ -47,7 +49,7 @@ describe('toModelDraft', () => {
           signal({ facts }),
           signal({
             sourceName: 'MyAnimeList',
-            facts: { dates: ['2027-04-02'] },
+            facts: { dated: ['premiere|2027-04-02|Sousou no Frieren'] },
           }),
         ],
       })

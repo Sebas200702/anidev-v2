@@ -14,6 +14,7 @@ describe('buildStoryInput safety', () => {
               summary: 'A whole paragraph of the source',
               cast: ['he said it is the best show ever made'],
               dates: ['soon'],
+              dated: ['premiere|soon|X', 'gossip|2027|X', 'premiere|2027|<b>'],
               trailerUrl: 'https://evil.test/watch?v=abcdefghijk',
               officialSite: 'https://frieren.jp',
               malIds: ['anime:1'],

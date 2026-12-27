@@ -7,7 +7,6 @@
 import type { NewsStoryType } from '@news/types'
 import type { Doubt, DoubtCode } from '@news/utils/news-doubts'
 import type { FactRow } from '@news/utils/review-view'
-import { writtenDate } from '@news/utils/story-input/dates'
 
 /** A text of the article that can be marked. */
 export interface Field {
@@ -31,6 +30,7 @@ export const placeDoubts = (doubts: Doubt[], fields: Field[]) => {
 
 /** Most important first. */
 const ORDER: DoubtCode[] = [
+  'no-facts',
   'reading',
   'headline',
   'flag',
@@ -48,6 +48,7 @@ const ORDER: DoubtCode[] = [
 ]
 
 const SHORT: Partial<Record<DoubtCode, string>> = {
+  'no-facts': 'Not enough facts',
   flag: 'Check the text',
   contact: 'Remove a contact',
   adult: 'Adult entry',
@@ -92,27 +93,12 @@ export const shortReason = (doubts: Doubt[], type?: NewsStoryType): string => {
 const RELATED: Record<string, RegExp> = {
   date: /date/i,
   number: /date|episode|season/i,
-  name: /cast|staff|title|studio/i,
-}
-
-const LABELS: Record<string, string> = {
-  dates: 'Date given',
-  studio: 'Studio',
-  cast: 'Cast',
-  staff: 'Staff',
-  titles: 'Name quoted',
+  name: /cast|staff|title|studio|announced|work/i,
 }
 
 /** What the sources reported about the subject of a doubt. */
 export const evidenceFor = (doubt: Doubt, facts: FactRow[]): FactRow[] => {
   const wanted = RELATED[doubt.kind ?? '']
   const found = wanted ? facts.filter(({ name }) => wanted.test(name)) : []
-  return (found.length ? found : facts).slice(0, 4).map((row) => ({
-    ...row,
-    name: LABELS[row.name] ?? row.name,
-    value:
-      row.name === 'dates'
-        ? row.value.split(', ').map(writtenDate).join(', ')
-        : row.value,
-  }))
+  return (found.length ? found : facts).slice(0, 4)
 }

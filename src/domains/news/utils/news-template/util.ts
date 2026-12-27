@@ -1,49 +1,60 @@
 /**
- * The plain draft written without a model: the facts, one after another.
+ * The plain draft written without a model: the event, then the other facts,
+ * each date with what it dates.
  *
  * @module domains/news/utils/news-template/util
  */
 import type { NewsBlock, NewsDraft } from '@news/types'
-import type { StoryInput } from '@news/utils/story-input'
-import { writtenDate } from '@news/utils/story-input/dates'
+import {
+  dateSentence,
+  eventSentence,
+  hasKeyFact,
+  type NewsEvent,
+  type StoryInput,
+} from '@news/utils/story-input'
 
-const LABELS = {
-  announcement: 'new announcement',
-  date: 'date announcement',
+const LABELS: Record<NewsEvent, string> = {
+  death: 'in memoriam',
+  'new-season': 'new season announced',
+  'new-title': 'new title revealed',
+  'new-anime': 'new anime announced',
+  film: 'new film announced',
+  'new-manga': 'new manga or novel',
+  ending: 'the ending',
+  delay: 'delay',
+  premiere: 'premiere date',
+  stream: 'streaming news',
   trailer: 'new trailer',
-  cast: 'cast and staff news',
   music: 'music news',
-  interview: 'new interview',
-  obituary: 'in memoriam',
-  industry: 'industry news',
-  other: 'news update',
+  cast: 'cast news',
+  staff: 'staff news',
 }
 
-const sentences = ({ dates, cast, staff, trailerId }: StoryInput) => [
-  ...(dates.length
-    ? [`Dates given: ${dates.map(writtenDate).join('; ')}.`]
-    : []),
-  ...(cast.length ? [`Cast: ${cast.join('; ')}.`] : []),
-  ...(staff.length ? [`Staff: ${staff.join('; ')}.`] : []),
-  ...(trailerId ? ['A trailer video has been published.'] : []),
+const sentences = (story: StoryInput, lead: string) => [
+  lead,
+  ...(story.eventName ? [`New title: ${story.eventName}.`] : []),
+  ...(story.announcedBy ? [`Announced by ${story.announcedBy}.`] : []),
+  ...story.dates.map(dateSentence),
+  ...(story.cast.length ? [`Cast: ${story.cast.join('; ')}.`] : []),
+  ...(story.staff.length ? [`Staff: ${story.staff.join('; ')}.`] : []),
+  ...(story.trailerId ? ['A trailer video has been published.'] : []),
 ]
 
-/** @returns `null` without a subject or one concrete fact. */
+/** @returns `null` without the key fact. */
 export const templateDraft = (story: StoryInput): NewsDraft | null => {
-  const facts = sentences(story)
-  const { subject, input, trailerId, conflicts } = story
-  if (!subject || facts.length === 0) return null
-  const label = LABELS[input.storyType]
+  const { events, work, season, subject, trailerId, conflicts } = story
+  if (!subject || !work || !hasKeyFact(story)) return null
+  const lead = eventSentence(events[0], work, season)
   const paragraph = (text: string): NewsBlock => ({ type: 'paragraph', text })
   return {
-    title: `${subject.slice(0, 110)}: ${label}`,
-    standfirst: `What was reported about ${subject.slice(0, 200)}.`,
+    title: `${work.slice(0, 110)}: ${LABELS[events[0]]}`,
+    standfirst: lead.slice(0, 300),
     body: [
-      paragraph(facts.join(' ').slice(0, 4000)),
+      paragraph(sentences(story, lead).join(' ').slice(0, 4000)),
       ...(trailerId
         ? [{ type: 'trailer' as const, youtubeId: trailerId }]
         : []),
-      paragraph(`Reported by ${input.sources.join(', ')}.`),
+      paragraph(`Reported by ${story.sourceNames.join(', ')}.`),
     ],
     composedBy: 'template',
     modelName: null,

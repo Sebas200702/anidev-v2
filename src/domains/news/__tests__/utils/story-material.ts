@@ -9,8 +9,9 @@ export const signal = (over: Partial<StorySignal> = {}): StorySignal => ({
   title: 'Frieren sets a date',
   facts: {
     language: 'en',
-    dates: ['2027-01-15'],
-    datePrecisions: ['day'],
+    events: ['premiere'],
+    eventWork: 'Sousou no Frieren',
+    dated: ['premiere|2027-01-15|Sousou no Frieren'],
     staff: ['Director: Keiichiro Saito'],
   },
   ...over,

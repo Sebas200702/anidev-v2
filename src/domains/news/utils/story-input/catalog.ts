@@ -26,11 +26,14 @@ export const linkedEntries = (entries: StoryEntry[]): StoryEntry[] =>
 
 export const catalogFacts = (entry: StoryEntry): string[] => {
   const name = nameOf(entry) as string
-  const { titleJapanese, year } = entry.data ?? {}
+  const { titleEnglish, titleJapanese, year } = entry.data ?? {}
   if (entry.type === 'character') return [`Character: ${name}.`]
   if (entry.type === 'staff') return [`Person: ${name}.`]
   return [
     `Title of the ${entry.type}: ${name}.`,
+    ...(typeof titleEnglish === 'string' && titleEnglish
+      ? [`English title of ${name}: ${titleEnglish}.`]
+      : []),
     ...(typeof titleJapanese === 'string' && titleJapanese
       ? [`Native title of ${name}: ${titleJapanese}.`]
       : []),
