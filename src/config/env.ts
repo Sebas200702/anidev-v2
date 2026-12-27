@@ -19,6 +19,7 @@
  * @see {@link module:lib/cache/client} for Redis/Dragonfly usage
  * @see {@link module:lib/auth/server} for Better Auth secret and base URL
  */
+import { pickAiEnv } from '@config/env-ai'
 import { envSchema } from '@config/env-schema'
 
 /**
@@ -93,4 +94,5 @@ export const env = envSchema.parse({
   SCENE_CROWD_ENABLED: process.env.SCENE_CROWD_ENABLED,
   SCENE_CROWD_SECRET: process.env.SCENE_CROWD_SECRET,
   SCENE_PILOT_DIR: process.env.SCENE_PILOT_DIR,
+  ...pickAiEnv(process.env),
 })

@@ -1,0 +1,85 @@
+/**
+ * Walks the ranked models until one answers or nothing more may start.
+ *
+ * @module lib/ai/runner/rotation
+ */
+import type { AiFailureCode } from '@lib/ai/errors'
+import type { AiExecutor } from '@lib/ai/executors'
+import type { ActiveModel } from '@lib/ai/providers'
+import type { AiUsage } from '@lib/ai/types'
+import { type Budget, step, type StepOutcome } from './step'
+import type { AiJob } from './types'
+
+const DEFAULT_TIMEOUT_MS = 30_000
+const DEFAULT_MIN_ATTEMPT_MS = 3_000
+
+export type Rotation<T> = { attempts: number } & (
+  | { model: ActiveModel; output: T; usage: AiUsage }
+  | { code: AiFailureCode }
+)
+
+const budgetOf = <I, T>(
+  job: AiJob<I>,
+  executor: AiExecutor<I, T>,
+  startedAt: number
+): Budget => ({
+  estimate: executor.estimate(job.input),
+  timeoutMs: job.timeoutMs ?? DEFAULT_TIMEOUT_MS,
+  minimumMs: job.minAttemptMs ?? DEFAULT_MIN_ATTEMPT_MS,
+  timeLeft: () =>
+    (job.budgetMs ?? Number.POSITIVE_INFINITY) - (Date.now() - startedAt),
+})
+
+interface Tally {
+  attempts: number
+  blocked: Set<string>
+  hasRealFailure: boolean
+}
+
+/** @returns The end of the run, or `undefined` to try the next model */
+const judge = <T>(
+  model: ActiveModel,
+  outcome: StepOutcome<T>,
+  tally: Tally
+): Rotation<T> | undefined => {
+  const stop = (code: AiFailureCode) => ({ attempts: tally.attempts, code })
+  if (!outcome.ok) {
+    if (outcome.status === 'skipped') return
+    if (outcome.status === 'halt') return stop(outcome.code)
+  }
+  tally.attempts += 1
+  if (outcome.ok) {
+    const { output, usage } = outcome
+    return { attempts: tally.attempts, model, output, usage }
+  }
+  const { status } = outcome
+  if (status === 'aborted' || status === 'bad-request') return stop(status)
+  if (outcome.isProviderWide) tally.blocked.add(model.provider)
+  tally.hasRealFailure ||= status !== 'rate-limited'
+}
+
+/** @throws When the quota store cannot reserve: then nothing is called */
+export const rotate = async <I, T>(
+  job: AiJob<I>,
+  executor: AiExecutor<I, T>,
+  models: ActiveModel[],
+  startedAt: number
+): Promise<Rotation<T>> => {
+  const budget = budgetOf(job, executor, startedAt)
+  const tally: Tally = {
+    attempts: 0,
+    blocked: new Set(),
+    hasRealFailure: false,
+  }
+  for (const model of models) {
+    if (tally.blocked.has(model.provider)) continue
+    const outcome = await step(model, job, executor, budget)
+    const end = judge(model, outcome, tally)
+    if (end) return end
+  }
+  const { attempts, hasRealFailure } = tally
+  if (budget.timeLeft() < budget.minimumMs) {
+    return { attempts, code: 'no-time' }
+  }
+  return { attempts, code: hasRealFailure ? 'all-failed' : 'no-quota' }
+}

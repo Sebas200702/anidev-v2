@@ -1,0 +1,61 @@
+/**
+ * Scripted language models, one per provider, built on the SDK mock.
+ */
+import { APICallError } from 'ai'
+import { MockLanguageModelV4 } from 'ai/test'
+
+type Generate = () => Promise<unknown>
+
+export const calls: string[] = []
+export const behaviours = new Map<string, Generate>()
+
+export const reply =
+  (text: string, input = 100, output = 50): Generate =>
+  async () => ({
+    content: [{ type: 'text', text }],
+    finishReason: { unified: 'stop', raw: undefined },
+    usage: {
+      inputTokens: { total: input, noCache: input },
+      outputTokens: { total: output, text: output },
+    },
+    warnings: [],
+  })
+
+export const httpError =
+  (statusCode: number, headers: Record<string, string> = {}): Generate =>
+  async () => {
+    throw new APICallError({
+      message: 'secret-prompt leaked by the provider',
+      url: 'https://example.test',
+      requestBodyValues: {},
+      statusCode,
+      responseHeaders: headers,
+    })
+  }
+
+export const throws =
+  (error: unknown): Generate =>
+  async () => {
+    throw error
+  }
+
+/** `provider/model` of each call. */
+export const modelCalls: string[] = []
+
+interface Target {
+  provider: string
+  model: string
+}
+
+export const createModel = ({ provider, model }: Target) =>
+  new MockLanguageModelV4({
+    doGenerate: async () => {
+      calls.push(provider)
+      modelCalls.push(`${provider}/${model}`)
+      const behaviour =
+        behaviours.get(`${provider}/${model}`) ??
+        behaviours.get(provider) ??
+        reply('{"title":"ok"}')
+      return (await behaviour()) as never
+    },
+  })

@@ -1,0 +1,55 @@
+/**
+ * @module lib/ai/providers/types
+ */
+import type { AiModality, QuotaLimit } from '@lib/ai/types'
+
+/** Per provider unit, how much of it a million of each usage amount costs. */
+export type UnitRates = Record<string, Record<string, number>>
+
+export interface ModelDefinition {
+  id: string
+  modality: AiModality
+  /**
+   * `schema`: the API takes a JSON schema. `prompt`: JSON is asked for in the
+   * instructions. Both are validated with Zod.
+   */
+  structuredOutput: 'schema' | 'prompt'
+  /** Limits of this model alone. */
+  limits?: readonly QuotaLimit[]
+  rates?: UnitRates
+}
+
+export interface ProviderDefinition {
+  id: string
+  /** OpenAI-compatible base URL; `{account}` is replaced by `accountEnv`. */
+  baseUrl: string
+  /**
+   * Name of the env variable with the API key. Without it the API takes none,
+   * and `AI_KEYLESS_PROVIDERS` must name the provider.
+   */
+  keyEnv?: string
+  accountEnv?: string
+  /** IANA zone where the windows reset; UTC by default. */
+  timeZone?: string
+  terms: 'production' | 'evaluation' | 'unclear'
+  trainsOnInputs: boolean | 'unknown'
+  /** Page the limits were read from. */
+  source: string
+  /** Limits shared by every model of the account. */
+  limits: readonly QuotaLimit[]
+  models: readonly ModelDefinition[]
+}
+
+/** One usable model of a configured provider. */
+export interface ActiveModel {
+  provider: string
+  model: string
+  modality: AiModality
+  structuredOutput: ModelDefinition['structuredOutput']
+  timeZone?: string
+  limits: readonly QuotaLimit[]
+  modelLimits: readonly QuotaLimit[]
+  rates?: UnitRates
+  apiKey?: string
+  baseUrl: string
+}

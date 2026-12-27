@@ -147,6 +147,58 @@ A request with `x-music-warm` only gets the file ready (`warmMusicFile`): the
 next song once the current one is 10 s ahead, and the video when the pointer
 reaches its button.
 
+### AI module
+
+`@lib/ai` is server-side AI over free providers (Groq, Cloudflare Workers AI,
+OpenRouter), rotated within their quotas. It is the only code that imports `ai`
+and `@ai-sdk/openai-compatible`. Keys (`AI_*`) are optional; without any, runs
+answer `unavailable` and the app still boots.
+
+**Define an agent** (in the domain that uses it):
+
+```ts
+const titler = defineAgent({
+  name: 'titler',
+  instructions: 'Write a short Spanish headline.',
+  inputSchema: z.object({ story: z.string() }),
+  outputSchema: z.object({ title: z.string() }),
+  limits: { maxOutputTokens: 200, timeoutMs: 20_000 }, // default 1024 / 30 s
+})
+const result = await titler.run({ story }) // never throws
+const title = result.ok ? result.output.title : fallbackTitle
+```
+
+`result.error.reason` is `unavailable`, `exhausted` or `failed`. Never put user
+data in instructions or input, and never log prompts, outputs or SDK errors.
+
+**Add a provider** (OpenAI-compatible): one data file in
+`src/lib/ai/providers/entries/` (base URL, env key name, terms,
+`trainsOnInputs`, source URL, reset `timeZone`, account limits, models with
+`modality`, `structuredOutput`, own limits and unit `rates`), one line in its
+`index.ts`, the key in `src/config/env-ai.ts` and `.env.example`. No selection,
+quota or runner code changes. Every provider with its key set is active,
+whatever its `terms`; `AI_PROVIDER_DENYLIST` turns ids off. An entry without
+`keyEnv` needs no key and stays off until `AI_KEYLESS_PROVIDERS` names it. One
+account per provider.
+
+Limit units are `requests`, `tokens`, a usage name (`images`, `characters`,
+`audioSeconds`) or a provider unit (`neurons`) with a per-model rate. Windows
+are minute, hour, day or month. Account limits are shared by all its models.
+
+**Agents** may set `models: { prefer, exclude }` (provider or model ids).
+`run(input, { signal, budgetMs })` shares one time budget between attempts; none
+starts with less than `limits.minAttemptMs` (3 s) left. A caller abort charges
+quota like a timeout and cools nothing, as does a timeout cut by the budget. Only
+the `text` modality has an executor; others answer `unavailable`. A new one is
+an `AiExecutor` file in `executors/` plus a line in its `index.ts`.
+
+**Quota rule:** free allocations only, never a paid fallback. Before each call
+the worst case is reserved atomically in Dragonfly (account and model limits,
+all or none, fixed windows in the provider time zone), then corrected to the real usage. It is released
+only when the request never left (connection or DNS error); timeouts, aborts,
+429 and other failures keep it. No Dragonfly, no call. Every call goes to a recorder
+(`setAiRecorder`, a log line by default).
+
 ## Commands
 
 | Script                     | Purpose                                                                                                                                                                                                         |
