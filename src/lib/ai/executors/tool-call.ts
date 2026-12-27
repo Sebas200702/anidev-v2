@@ -10,7 +10,7 @@
 import { generateText, isStepCount, wrapLanguageModel } from 'ai'
 import { createModel } from '@lib/ai/providers/model'
 import type { ActiveModel } from '@lib/ai/providers/types'
-import { DATA_RULE } from '@lib/ai/sanitize'
+import { withDataRule } from '@lib/ai/sanitize'
 import { metered } from './metered'
 import { parseOutput } from './parse-output'
 import { providerOptionsOf } from './provider-options'
@@ -35,7 +35,7 @@ export const callWithTools = async <T>(
       model: createModel(target),
       middleware: metered(meter, deadline),
     }),
-    instructions: `${jsonInstructions(task)}\n\n${DATA_RULE}`,
+    instructions: withDataRule(jsonInstructions(task)),
     prompt: task.prompt,
     tools: toolSet(task.tools ?? [], maxSteps, deadline),
     toolCallConcurrency: TOOL_CONCURRENCY,

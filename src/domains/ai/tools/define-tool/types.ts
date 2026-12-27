@@ -17,4 +17,11 @@ export interface ToolDefinition<I extends z.ZodType, O extends z.ZodType> {
   outputSchema: O
   /** Reads through a domain service; never writes. */
   run: (input: z.output<I>) => Promise<unknown>
+  /**
+   * Fields, at any depth, where the service writes 0 for unknown; they are
+   * shown as null. Other zeroes are facts.
+   */
+  zeroMeansUnknown?: readonly string[]
+  /** Longest one call is waited for; 5 s by default. */
+  timeoutMs?: number
 }

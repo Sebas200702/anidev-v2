@@ -3,23 +3,25 @@
  *
  * @module lib/ai/sanitize/clean
  */
+import { stripMarkup } from './markup'
 
 export const MAX_FIELD_LENGTH = 4000
 
-const MARKUP = /<!--[\s\S]*?-->|<\/?[a-zA-Z][^<>]*>/g
-/** Control characters, tabs and line breaks aside. */
-const CONTROLS = /(?![\t\n])\p{Cc}/gu
+/** Control characters, tabs and line breaks aside, and lone surrogates. */
+const CONTROLS = /(?![\t\n])\p{Cc}|\p{Cs}/gu
 /** Zero width, direction and tag characters, and hidden selectors. */
 const INVISIBLE = /\p{Cf}|\p{Variation_Selector}/gu
+/** Text read per character kept: what markup may take before the cap. */
+const READ_FACTOR = 4
 
 export const cleanText = (text: string, max = MAX_FIELD_LENGTH): string => {
-  let clean = text.replace(INVISIBLE, '').replace(CONTROLS, ' ')
-  // Removing one tag can join the pieces of another.
-  let previous: string
-  do {
-    previous = clean
-    clean = clean.replace(MARKUP, '')
-  } while (clean !== previous)
+  // Cut first, so the work never grows with a hostile length.
+  const clean = stripMarkup(
+    text
+      .slice(0, max * READ_FACTOR)
+      .replace(INVISIBLE, '')
+      .replace(CONTROLS, ' ')
+  )
   // By code point, so no surrogate pair is cut.
   return clean.length > max ? [...clean].slice(0, max).join('') : clean
 }

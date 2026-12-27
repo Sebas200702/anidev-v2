@@ -184,6 +184,8 @@ response cut by length is invalid output.
 A 4xx a provider answers about the request rotates without cooldown (the
 charge stays); a second provider answering one ends the run as `bad-request`.
 Those, and 402/404/413, log a warning with agent, provider, model and status.
+A provider entry with `toolCall400IsInvalidOutput` (Groq) reads a 400 on a
+request with tools as invalid output.
 A timeout cools a model only when the attempt had at least 10 s (and was not
 cut by the caller's budget).
 
@@ -213,10 +215,14 @@ await writer.run(input, { tools: [animeByIdTool] })
 
 Tools only read and keep the parental floor. `outputSchema` is a strict allow
 list (`z.object` only, checked at definition): other fields are dropped, and a
-result that does not fit answers `{ error }`. Page placeholders (`year: 0`,
-`'Unknown'`) become null. Strings are cleaned (`@lib/ai` `sanitize`: markup,
-invisible characters, 4000 per field; agent input too) and results go in
-`<data>` blocks. Current tools: `anime_by_id`, `manga_by_id`, `search_titles`,
+result that does not fit answers `{ error }`. `'Unknown'` and the empty
+synopsis text become null, and 0 only in the fields a tool names in
+`zeroMeansUnknown`. One call is waited for `timeoutMs` (5 s), then the model
+reads `{ error: 'timeout' }`, on later models too. Strings are cleaned
+(`@lib/ai` `sanitize`: HTML tags and comments, invisible characters, 4000 per
+field; agent input too) and results go in `<data>` blocks. An agent names the
+input fields holding outside text in `external: ['article']`, sent the same
+way. `staff_by_id` hides people with nothing outside adult entries. Current tools: `anime_by_id`, `manga_by_id`, `search_titles`,
 `character_by_id`, `staff_by_id`.
 
 With tools, only `text` models marked `tools: true` are selected. Each model

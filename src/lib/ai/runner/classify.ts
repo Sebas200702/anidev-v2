@@ -88,13 +88,16 @@ const fromStatus = (code: number, error: APICallError): Failure => {
 /** A caller abort is charged like a timeout and blames no provider. */
 export const ABORTED: Failure = failure('aborted', 0)
 
+/** @param isToolCall400 - A 400 here means the model wrote a bad tool call */
 export const classify = (
   error: unknown,
-  invalidOutputCodes: readonly string[] = []
+  invalidOutputCodes: readonly string[] = [],
+  isToolCall400 = false
 ): Failure => {
   if (APICallError.isInstance(error) && error.statusCode !== undefined) {
     const isMismatch =
-      error.statusCode === 400 && invalidOutputCodes.includes(errorCode(error))
+      error.statusCode === 400 &&
+      (isToolCall400 || invalidOutputCodes.includes(errorCode(error)))
     return isMismatch
       ? failure('invalid-output', 0)
       : { ...fromStatus(error.statusCode, error), httpStatus: error.statusCode }

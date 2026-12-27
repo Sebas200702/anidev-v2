@@ -56,6 +56,11 @@ export interface ProviderDefinition {
   source: string
   /** Error codes of a 400 that means the output missed the schema. */
   invalidOutputCodes?: readonly string[]
+  /**
+   * A 400 on a request with tools is invalid output: the API answers a
+   * malformed tool call of the model that way.
+   */
+  toolCall400IsInvalidOutput?: boolean
   /** Limits shared by every model of the account. */
   limits: readonly QuotaLimit[]
   models: readonly ModelDefinition[]
@@ -76,6 +81,7 @@ export interface ActiveModel {
   reasoningTokens?: number
   reasoningEffort?: ModelDefinition['reasoningEffort']
   invalidOutputCodes?: readonly string[]
+  toolCall400IsInvalidOutput?: boolean
   apiKey?: string
   baseUrl: string
 }

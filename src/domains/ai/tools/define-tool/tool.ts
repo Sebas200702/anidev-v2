@@ -12,21 +12,11 @@ import { z } from 'zod'
 import { dropPlaceholders } from './prepare'
 import { assertAllowList } from './strict'
 import type { ToolDefinition } from './types'
+import { untilAborted } from './until-aborted'
 
 /** Longest result a model is shown, in characters. */
 const MAX_RESULT_LENGTH = 8000
-
-const untilAborted = <T>(work: Promise<T>, signal?: AbortSignal) => {
-  if (!signal) return work
-  return new Promise<T>((resolve, reject) => {
-    const abort = () => reject(signal.reason)
-    if (signal.aborted) return abort()
-    signal.addEventListener('abort', abort, { once: true })
-    work
-      .then(resolve, reject)
-      .finally(() => signal.removeEventListener('abort', abort))
-  })
-}
+const DEFAULT_TIMEOUT_MS = 5000
 
 const errorCode = (name: string, error: unknown) => {
   if (error instanceof DomainError && error.code.endsWith('_NOT_FOUND')) {
@@ -59,25 +49,32 @@ export const defineTool = <I extends z.ZodType, O extends z.ZodType>({
   inputSchema,
   outputSchema,
   run,
+  zeroMeansUnknown,
+  timeoutMs = DEFAULT_TIMEOUT_MS,
 }: ToolDefinition<I, O>): AiTool => {
   assertAllowList(name, outputSchema)
   const fail = (error: string) => dataBlock(name, { error })
+  const replace = dropPlaceholders(zeroMeansUnknown)
   return {
     name,
     description,
     inputSchema: z.toJSONSchema(inputSchema, { io: 'input' }),
     call: async (input, { signal } = {}) => {
+      const limit = AbortSignal.timeout(timeoutMs)
+      // The run's signal ends the wait when less than the timeout is left.
+      const deadline = signal ? AbortSignal.any([signal, limit]) : limit
       try {
         const asked = await inputSchema.safeParseAsync(input)
         if (!asked.success) return fail('invalid-input')
-        const found = await untilAborted(run(asked.data), signal)
+        const found = await untilAborted(run(asked.data), deadline)
         const shown = await outputSchema.safeParseAsync(
-          cleanDeep(found, dropPlaceholders)
+          cleanDeep(found, replace)
         )
         if (!shown.success) return fail('invalid-result')
         const block = dataBlock(name, shown.data)
         return block.length > MAX_RESULT_LENGTH ? fail('too-large') : block
       } catch (error) {
+        if (error === limit.reason && limit.aborted) return fail('timeout')
         return fail(errorCode(name, error))
       }
     },

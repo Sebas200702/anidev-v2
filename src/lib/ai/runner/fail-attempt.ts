@@ -61,7 +61,11 @@ export const failAttempt = async <I>(
   // The error is never logged: it holds the prompt and the response.
   const failure = job.signal?.aborted
     ? { ...ABORTED }
-    : classify(error, model.invalidOutputCodes)
+    : classify(
+        error,
+        model.invalidOutputCodes,
+        meter.hasTools() && model.toolCall400IsInvalidOutput
+      )
   const { status, isProviderWide, wasReached } = failure
   if (meter.isBetweenRequests()) {
     await settleSteps(model, job.agent, steps, status)

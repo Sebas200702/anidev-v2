@@ -13,6 +13,9 @@ export const groq: ProviderDefinition = {
   trainsOnInputs: false,
   source: 'https://console.groq.com/docs/rate-limits',
   invalidOutputCodes: ['json_validate_failed'],
+  // No error code is documented for it, only the status:
+  // https://console.groq.com/docs/tool-use/local-tool-calling
+  toolCall400IsInvalidOutput: true,
   limits: [],
   models: [
     {

@@ -11,5 +11,6 @@ export const mangaByIdTool = defineTool({
   description: 'Facts of one manga or novel by its MyAnimeList id.',
   inputSchema,
   outputSchema,
+  zeroMeansUnknown: ['year', 'chapters', 'volumes'],
   run: async ({ id }) => (await mangaDetailsService.getMangaDetails(id)).value,
 })

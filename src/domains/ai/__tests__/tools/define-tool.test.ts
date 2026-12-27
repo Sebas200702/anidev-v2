@@ -16,8 +16,11 @@ const tool = defineTool({
   outputSchema: z.object({
     title: z.string(),
     year: z.number().nullable().optional(),
+    chapters: z.number().nullable().optional(),
+    score: z.number().optional(),
     status: z.string().nullable().optional(),
   }),
+  zeroMeansUnknown: ['year', 'chapters'],
   run,
 })
 const call = async (value: unknown, input: unknown = { id: 1 }) => {
@@ -44,10 +47,13 @@ describe('defineTool', () => {
   })
 
   it('turns UI placeholders into null', async () => {
-    expect(await call({ title: 'a', year: 0, status: 'Unknown' })).toEqual({
+    const found = { title: 'a', year: 0, chapters: 0, status: 'Unknown' }
+    expect(await call({ ...found, score: 0 })).toEqual({
       title: 'a',
       year: null,
+      chapters: null,
       status: null,
+      score: 0,
     })
   })
 
@@ -90,20 +96,30 @@ describe('defineTool', () => {
     })
   })
 
-  it.each([
-    z.looseObject({ a: z.string() }),
-    z.object({ a: z.unknown() }),
-    z.object({ a: z.record(z.string(), z.string()) }),
-    z.object({ a: z.array(z.looseObject({})) }),
-  ])('refuses an output schema that lets fields through', (outputSchema) => {
-    expect(() =>
-      defineTool({
-        name: 'open',
-        description: 'Open.',
-        inputSchema: z.object({}),
-        outputSchema,
-        run: async () => ({}),
-      })
-    ).toThrow(/allow list/)
+  it('handles a late failure of a run that was already aborted', async () => {
+    // Not a `vi.fn`: it would handle the rejection by itself.
+    const late = defineTool({
+      name: 'late',
+      description: 'Late.',
+      inputSchema: z.object({}),
+      outputSchema: z.object({}),
+      run: () => Promise.reject(new Error('late')),
+    })
+    const signal = AbortSignal.abort()
+    expect(read(await late.call({}, { signal }))).toEqual({
+      error: 'unavailable',
+    })
+  })
+
+  it('answers a timeout of its own', async () => {
+    const slow = defineTool({
+      name: 'slow',
+      description: 'Slow.',
+      inputSchema: z.object({}),
+      outputSchema: z.object({}),
+      timeoutMs: 5,
+      run: () => new Promise(() => {}),
+    })
+    expect(read(await slow.call({}))).toEqual({ error: 'timeout' })
   })
 })

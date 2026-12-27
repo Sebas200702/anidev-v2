@@ -31,6 +31,7 @@ export const searchTitlesTool = defineTool({
       })
     ),
   }),
+  zeroMeansUnknown: ['year'],
   run: async ({ query, catalog, limit = DEFAULT_RESULTS }) => {
     const page = { q: query, type: catalog, page: 1, limit }
     return (await catalogSearchService.search(page)).value

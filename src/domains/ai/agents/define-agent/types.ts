@@ -27,6 +27,11 @@ export interface AgentDefinition<
   inputSchema: I
   outputSchema: O
   /**
+   * Input fields holding text from outside (an article, a page): each is sent
+   * in a data block the model is told not to obey.
+   */
+  external?: readonly (keyof z.output<I> & string)[]
+  /**
    * `text` (default) and `vision` have executors; the others answer
    * `unavailable`.
    */

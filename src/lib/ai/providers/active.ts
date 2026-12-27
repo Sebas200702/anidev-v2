@@ -34,6 +34,7 @@ const modelsOf = (provider: ProviderDefinition): ActiveModel[] => {
     reasoningTokens: model.reasoningTokens,
     reasoningEffort: model.reasoningEffort,
     invalidOutputCodes: provider.invalidOutputCodes,
+    toolCall400IsInvalidOutput: provider.toolCall400IsInvalidOutput,
     apiKey,
     baseUrl: provider.baseUrl.replace('{account}', account),
   }))

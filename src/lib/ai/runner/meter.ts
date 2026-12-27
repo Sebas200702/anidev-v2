@@ -21,6 +21,8 @@ export interface AttemptMeter extends StepMeter {
   /** Why a later request could not be reserved. */
   refusal?: { error: unknown }
   isSpent: boolean
+  /** Whether this is a tool conversation: only that one asks to begin. */
+  hasTools: () => boolean
   /**
    * The provider answered its last request: what fails now, a slow tool
    * included, is not its fault.
@@ -65,6 +67,7 @@ export const createMeter = (
       step.latencyMs = Date.now() - step.startedAt
       isPending = false
     },
+    hasTools: () => requests > 0,
     isBetweenRequests: () => requests > 0 && !isPending,
   }
   return meter

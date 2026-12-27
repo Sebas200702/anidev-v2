@@ -11,5 +11,6 @@ export const animeByIdTool = defineTool({
   description: 'Facts of one anime by its MyAnimeList id.',
   inputSchema,
   outputSchema,
+  zeroMeansUnknown: ['year'],
   run: async ({ id }) => (await animeService.getAnimeDetails(id)).value,
 })

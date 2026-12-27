@@ -12,10 +12,12 @@ import {
   executorFor,
   type RunOptions,
   runJob,
+  withDataRule,
 } from '@lib/ai'
 import { connectAiUsage } from '@ai/repositories/ai-usage'
 import type { z } from 'zod'
 import { hasDeclaredTools, hasValidImages, promptOf } from './helpers'
+import { rememberTimeouts } from './remember-timeouts'
 import type { AgentDefinition, RunArgs } from './types'
 
 const DEFAULT_MAX_OUTPUT_TOKENS = 1024
@@ -61,6 +63,7 @@ export const defineAgent = <
   modality = 'text' as M,
   models,
   tools: declared,
+  external,
 }: AgentDefinition<I, O, M>) => ({
   name,
   run: async (
@@ -71,7 +74,7 @@ export const defineAgent = <
       options ?? {}
     // Here, not at load: importing an agent must not reach the database.
     connectAiUsage()
-    const prompt = await promptOf(inputSchema, input)
+    const prompt = await promptOf(inputSchema, input, external)
     const isValid =
       hasValidImages(modality, images) &&
       hasDeclaredTools(modality, declared, tools)
@@ -88,10 +91,15 @@ export const defineAgent = <
       minAttemptMs: limits.minAttemptMs,
       maxQuotaShare: limits.maxQuotaShare,
       input: {
-        instructions,
+        instructions: external?.length
+          ? withDataRule(instructions)
+          : instructions,
         prompt,
         images,
-        ...(tools?.length && { tools, maxSteps: stepsOf(limits.maxSteps) }),
+        ...(tools?.length && {
+          tools: rememberTimeouts(tools),
+          maxSteps: stepsOf(limits.maxSteps),
+        }),
         schema: outputSchema as z.ZodType<z.output<O>>,
         maxOutputTokens: limits.maxOutputTokens ?? DEFAULT_MAX_OUTPUT_TOKENS,
       },

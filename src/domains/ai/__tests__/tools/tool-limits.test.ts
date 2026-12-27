@@ -53,18 +53,18 @@ describe('limits of an agent with tools', () => {
     expect(sent(1)).toContain('too-many-calls')
   })
 
-  it('does not blame the provider for a tool that hangs', async () => {
+  it('does not blame the provider when a tool outlasts the budget', async () => {
     vi.useRealTimers()
     service.mockReturnValue(new Promise(() => {}))
     behaviours.set('groq', ask)
     const result = await agent.run(
       { topic: 'x' },
-      { tools: [lookup], budgetMs: 10_050, signal: undefined }
+      { tools: [lookup], budgetMs: 3050 }
     )
     expect(result).toMatchObject({ ok: false })
     expect(calls).toEqual(['groq'])
     expect([...store.keys()].join()).not.toContain('cooldown')
-  }, 15_000)
+  })
 
   it.each([[[]], [[lookup, lookup]]])(
     'refuses tools other than the declared ones',

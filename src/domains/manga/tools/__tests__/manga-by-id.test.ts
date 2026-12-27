@@ -49,6 +49,18 @@ describe('manga_by_id', () => {
     expect(getMangaDetails).toHaveBeenCalledWith(2)
   })
 
+  it('reads zero chapters, volumes and year as unknown', async () => {
+    getMangaDetails.mockResolvedValue({
+      value: { ...facts, chapters: 0, volumes: 0, year: 0, score: 0 },
+    })
+    expect(await read({ id: 2 })).toMatchObject({
+      chapters: null,
+      volumes: null,
+      year: null,
+      score: 0,
+    })
+  })
+
   it('answers not-found for an entry the parental floor hides', async () => {
     getMangaDetails.mockRejectedValue(new DomainError('MANGA_NOT_FOUND', 'x'))
     expect(await read({ id: 3 })).toEqual({ error: 'not-found' })
