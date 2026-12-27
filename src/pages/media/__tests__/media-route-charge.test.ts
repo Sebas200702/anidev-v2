@@ -1,47 +1,23 @@
 /**
  * What `/media` charges to the strict budget, with the real limiter.
  */
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
+import {
+  get,
+  redis,
+  resetRoute,
+  service,
+  signature,
+} from './support/media-route'
 
-const service = vi.hoisted(() => ({
-  parsePath: vi.fn(),
-  optimizeMedia: vi.fn(),
-  fetchRawMedia: vi.fn(),
-}))
-vi.mock('@media/services/media', () => ({ mediaService: service }))
-const signature = vi.hoisted(() => vi.fn())
-vi.mock('@media/services/asset-signature', () => ({
-  getAssetSignature: signature,
-  toAssetETag: (key: string) => `"${key}"`,
-}))
-const spent = vi.hoisted(() => new Map<string, number>())
-vi.mock('@lib/cache/client', () => ({
-  redis: {
-    eval: vi.fn(async (_: string, __: number, key: string) => {
-      spent.set(key, (spent.get(key) ?? 0) + 1)
-      return [spent.get(key), 60]
-    }),
-  },
-}))
-vi.mock('@config/env', () => ({
-  env: {
-    NODE_ENV: 'production',
-    LOG_LEVEL: 'silent',
-    APP_BASE_URL: 'http://x',
-  },
-}))
+const spent = new Map<string, number>()
 
-import { GET } from '@/pages/media/[...path]'
-
-const get = (id: number) => {
-  const path = `anime/${id}/poster/large`
-  return GET({
-    request: new Request(`http://x/media/${path}?w=320`, {
-      headers: { 'cf-connecting-ip': '198.51.100.7' },
-    }),
-    params: { path },
-  } as unknown as Parameters<typeof GET>[0]) as Promise<Response>
-}
+const request = (id: number) =>
+  get(
+    '?w=320',
+    { 'cf-connecting-ip': '198.51.100.7' },
+    `anime/${id}/poster/large`
+  )
 
 const charged = () => [...spent.values()].reduce((a, b) => a + b, 0)
 
@@ -59,12 +35,10 @@ const cold = () => {
 
 beforeEach(() => {
   spent.clear()
-  vi.clearAllMocks()
-  service.parsePath.mockReturnValue({
-    entityType: 'anime',
-    entityId: 1,
-    mediaType: 'poster',
-    mediaSize: 'large',
+  resetRoute()
+  redis.eval.mockImplementation(async (_: string, __: number, key: string) => {
+    spent.set(key, (spent.get(key) ?? 0) + 1)
+    return [spent.get(key), 60]
   })
   cold()
 })
@@ -72,7 +46,7 @@ beforeEach(() => {
 describe('GET /media miss charge', () => {
   it('lets one visitor load a cold gallery of 250 pictures', async () => {
     const statuses = []
-    for (let id = 1; id <= 250; id++) statuses.push((await get(id)).status)
+    for (let id = 1; id <= 250; id++) statuses.push((await request(id)).status)
     expect(statuses.every((status) => status === 200)).toBe(true)
     expect(charged()).toBe(250)
   })
@@ -84,8 +58,8 @@ describe('GET /media miss charge', () => {
       reads++
       return { hash: 'h', tags: [] }
     })
-    for (let id = 1; id <= 400; id++) await get(id)
+    for (let id = 1; id <= 400; id++) await request(id)
     expect(reads).toBe(300)
-    expect((await get(401)).status).toBe(429)
+    expect((await request(401)).status).toBe(429)
   })
 })

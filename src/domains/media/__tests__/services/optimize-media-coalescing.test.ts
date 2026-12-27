@@ -12,54 +12,20 @@ import {
   MediaType,
   type SemanticMediaPath,
 } from '@media/types'
+import {
+  cacheGet,
+  cacheSet,
+  fetchImageBuffer,
+  optimize,
+  resolveMediaCandidates,
+} from '@media/__tests__/support/optimize-media-mocks'
 
-vi.mock('@media/services/asset-signature', () => ({
-  getAssetSignature: () => Promise.resolve({ hash: 'sig', tags: [] }),
-  toAssetETag: (key: string) => `"${key}"`,
-}))
-
-vi.mock('@media/repositories/episode-media', () => ({
-  episodeMediaRepository: { findAnimeId: vi.fn() },
-}))
-vi.mock('@utils/logger-util', () => ({
-  logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn(), debug: vi.fn() },
-}))
-vi.mock('@media/config', () => ({
-  mediaServiceConfig: {
-    defaultPlaceholderUrl: 'http://localhost/placeholder.webp',
-  },
-}))
 vi.mock('@lib/cache', async () => ({
   withCache: (await import('@lib/cache/cache-store')).withCache,
   singleFlight: (await import('@lib/cache/single-flight')).singleFlight,
 }))
-vi.mock('@media/utils/image/optimize-util', () => ({
-  normalizeOptimizeOptions: (o: unknown) => o,
-}))
 
-const {
-  cacheGet,
-  cacheSet,
-  resolveMediaCandidates,
-  fetchImageBuffer,
-  optimize,
-  isQueueFull,
-} = vi.hoisted(() => ({
-  cacheGet: vi.fn(),
-  cacheSet: vi.fn(),
-  resolveMediaCandidates: vi.fn(),
-  fetchImageBuffer: vi.fn(),
-  optimize: vi.fn(),
-  isQueueFull: vi.fn(),
-}))
-vi.mock('@media/cache/media-cache', () => ({
-  mediaCache: { key: () => 'k', get: cacheGet, set: cacheSet },
-}))
-vi.mock('@media/services/resolve-media', () => ({ resolveMediaCandidates }))
-vi.mock('@media/services/fetch-image-buffer', () => ({ fetchImageBuffer }))
-vi.mock('@media/services/image-optimizer', () => ({
-  optimizeMediaImageBuffer: optimize,
-}))
+const { isQueueFull } = vi.hoisted(() => ({ isQueueFull: vi.fn() }))
 vi.mock('@media/utils/image/concurrency-limit', () => ({
   isOptimizationQueueFull: isQueueFull,
   isOptimizationBacklogFull: () => false,
