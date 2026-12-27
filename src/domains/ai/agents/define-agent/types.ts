@@ -4,6 +4,7 @@
 import type {
   AiImagePart,
   AiModality,
+  AiTool,
   ModelPreference,
   RunOptions,
 } from '@lib/ai'
@@ -12,7 +13,7 @@ import type { z } from 'zod'
 /** What `run` takes after the input: images for vision agents only. */
 export type RunArgs<M extends AiModality> = M extends 'vision'
   ? [options: RunOptions & { images: readonly AiImagePart[] }]
-  : [options?: RunOptions & { images?: never }]
+  : [options?: RunOptions & { images?: never; tools?: readonly AiTool[] }]
 
 export interface AgentDefinition<
   I extends z.ZodType,
@@ -32,7 +33,14 @@ export interface AgentDefinition<
   modality?: M
   /** Models to try first or never, e.g. ones that write poor Spanish. */
   models?: ModelPreference
+  /**
+   * Names of the tools the agent uses, `text` only. Each run passes exactly
+   * these, defined by the domains that own the data.
+   */
+  tools?: readonly string[]
   limits?: {
+    /** Model requests of one answer with tools; 4 by default, 8 at most. */
+    maxSteps?: number
     maxOutputTokens?: number
     /** Longest one attempt may take; 30 s by default. */
     timeoutMs?: number

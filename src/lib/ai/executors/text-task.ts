@@ -4,7 +4,7 @@
  * @module lib/ai/executors/text-task
  */
 import { z } from 'zod'
-import type { AiImagePart } from '@lib/ai/types'
+import type { AiImagePart, AiTool } from '@lib/ai/types'
 
 export interface TextTask<T> {
   instructions: string
@@ -13,6 +13,10 @@ export interface TextTask<T> {
   maxOutputTokens: number
   /** Sent after the prompt, in order; vision tasks only. */
   images?: readonly AiImagePart[]
+  /** Lookups the model may ask for; only models with tool support. */
+  tools?: readonly AiTool[]
+  /** Model requests one answer may take when it has tools. */
+  maxSteps?: number
 }
 
 export const jsonSchemaText = (schema: z.ZodType): string =>

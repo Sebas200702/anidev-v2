@@ -194,6 +194,36 @@ other agents.
 `result.error.reason` is `unavailable`, `exhausted` or `failed`. Never put user
 data in instructions or input, and never log prompts, outputs or SDK errors.
 
+**Define a tool** in the domain that owns the data
+(`src/domains/<d>/tools/<name>/`, exported by `@<d>/tools`), over one of its
+services; no mapper of its own, no repository or `@db` (Biome blocks both):
+
+```ts
+export const animeByIdTool = defineTool({
+  name: 'anime_by_id',
+  description: 'Facts of one anime by its MyAnimeList id.',
+  inputSchema: z.object({ id: int32IdSchema }), // untrusted: cap everything
+  outputSchema: z.object({ title: z.string(), year: z.number().nullable() }),
+  run: async ({ id }) => (await animeService.getAnimeDetails(id)).value,
+})
+// The agent names its tools; the feature that runs it passes them in:
+const writer = defineAgent({ ...spec, tools: ['anime_by_id'] })
+await writer.run(input, { tools: [animeByIdTool] })
+```
+
+Tools only read and keep the parental floor. `outputSchema` is a strict allow
+list (`z.object` only, checked at definition): other fields are dropped, and a
+result that does not fit answers `{ error }`. Page placeholders (`year: 0`,
+`'Unknown'`) become null. Strings are cleaned (`@lib/ai` `sanitize`: markup,
+invisible characters, 4000 per field; agent input too) and results go in
+`<data>` blocks. Current tools: `anime_by_id`, `manga_by_id`, `search_titles`,
+`character_by_id`, `staff_by_id`.
+
+With tools, only `text` models marked `tools: true` are selected. Each model
+request reserves its own quota; `limits.maxSteps` (default 4, at most 8) bounds
+them, the last one must answer, and two tool calls per step are run. A failure
+or a spent quota mid-conversation starts over on the next model.
+
 **Add a provider** (OpenAI-compatible): one data file in
 `src/lib/ai/providers/entries/` (base URL, env key name, terms,
 `trainsOnInputs`, source URL, reset `timeZone`, account limits, models with

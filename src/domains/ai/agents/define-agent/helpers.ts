@@ -1,7 +1,12 @@
 /**
  * @module domains/ai/agents/define-agent/helpers
  */
-import type { AiImagePart, AiModality } from '@lib/ai'
+import {
+  type AiImagePart,
+  type AiModality,
+  type AiTool,
+  cleanDeep,
+} from '@lib/ai'
 import type { z } from 'zod'
 
 const MEDIA_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp'])
@@ -33,8 +38,22 @@ export const hasValidImages = (
 export const promptOf = async (schema: z.ZodType, input: unknown) => {
   try {
     const parsed = await schema.safeParseAsync(input)
-    return parsed.success ? JSON.stringify(parsed.data) : undefined
+    return parsed.success ? JSON.stringify(cleanDeep(parsed.data)) : undefined
   } catch {
     return undefined
   }
+}
+
+/** A run passes exactly the tools its agent declares, to text agents only. */
+export const hasDeclaredTools = (
+  modality: AiModality,
+  declared: readonly string[] = [],
+  tools: readonly AiTool[] = []
+): boolean => {
+  const names = tools.map(({ name }) => name)
+  return (
+    (declared.length === 0 || modality === 'text') &&
+    names.length === declared.length &&
+    declared.every((name) => names.includes(name))
+  )
 }

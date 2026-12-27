@@ -28,7 +28,8 @@ export const gemini: ProviderDefinition = {
     { unit: 'requests', window: 'day', max: 100 },
   ],
   models: [
-    { ...flashLite, modality: 'text' },
+    // https://aistudio.google.com/docs/openai
+    { ...flashLite, modality: 'text', tools: true },
     {
       ...flashLite,
       modality: 'vision',

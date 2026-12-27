@@ -10,7 +10,12 @@ import type { AiExecutor } from './types'
 import { visionExecutor } from './vision'
 
 export type { TextTask } from './text-task'
-export type { AiExecutor, CallContext, CallOutcome } from './types'
+export type {
+  AiExecutor,
+  CallContext,
+  CallOutcome,
+  StepMeter,
+} from './types'
 
 /** @returns `undefined` for a modality without executor yet */
 export const executorFor = <T>(

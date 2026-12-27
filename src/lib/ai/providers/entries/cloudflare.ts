@@ -22,7 +22,8 @@ export const cloudflare: ProviderDefinition = {
   source: 'https://developers.cloudflare.com/workers-ai/platform/pricing/',
   limits: [{ unit: 'neurons', window: 'day', max: 10_000 }],
   models: [
-    { ...gemma, modality: 'text' },
+    // Function calling: the model page of the Workers AI docs.
+    { ...gemma, modality: 'text', tools: true },
     {
       ...gemma,
       modality: 'vision',

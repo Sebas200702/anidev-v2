@@ -58,7 +58,7 @@ const judge = <T>(
     if (tally.refused.size > 1) return stop(status)
   }
   if (outcome.isProviderWide) tally.blocked.add(model.provider)
-  tally.hasRealFailure ||= status !== 'rate-limited'
+  tally.hasRealFailure ||= status !== 'rate-limited' && status !== 'no-quota'
 }
 
 /** Never rejects: an unexpected throw ends the run with its own code. */

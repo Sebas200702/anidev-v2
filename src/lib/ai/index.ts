@@ -9,6 +9,7 @@ export { executorFor, type TextTask } from './executors'
 export { isAiAvailable } from './providers'
 export { type AiRecorder, setAiRecorder } from './recorder'
 export { type AiJob, runJob } from './runner'
+export * from './sanitize'
 export type {
   AiAttemptRecord,
   AiAttemptStatus,
@@ -16,6 +17,7 @@ export type {
   AiImagePart,
   AiModality,
   AiResult,
+  AiTool,
   AiUsage,
   ModelPreference,
   RunOptions,

@@ -20,6 +20,8 @@ export const cohere: ProviderDefinition = {
     {
       id: 'command-a-plus-05-2026',
       modality: 'text',
+      // https://docs.cohere.com/docs/compatibility-api
+      tools: true,
       // The compatibility API documents its own schema form.
       structuredOutput: 'prompt',
     },

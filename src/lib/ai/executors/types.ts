@@ -15,6 +15,19 @@ export interface CallContext {
   /** Time this attempt may take. */
   timeoutMs: number
   signal?: AbortSignal
+  /** Charges the requests of a tool conversation one by one. */
+  meter?: StepMeter
+}
+
+export interface StepMeter {
+  /**
+   * Called before each model request; the first one is already reserved.
+   *
+   * @throws When there is no quota left for it: nothing may be sent then
+   */
+  begin: (estimate: AiUsage) => Promise<void>
+  /** The usage the request reported. */
+  end: (usage: Partial<AiUsage>) => void
 }
 
 export interface AiExecutor<I, T> {

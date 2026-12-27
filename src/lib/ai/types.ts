@@ -39,6 +39,19 @@ export interface AiImage {
 /** A vision request in order; a string is text between images. */
 export type AiImagePart = AiImage | string
 
+/** A read-only lookup a model may ask for. */
+export interface AiTool {
+  name: string
+  description: string
+  /** JSON Schema of the input, as shown to the model. */
+  inputSchema: Record<string, unknown>
+  /**
+   * Validates the input, runs and answers the text the model reads. Never
+   * rejects.
+   */
+  call: (input: unknown, context?: { signal?: AbortSignal }) => Promise<string>
+}
+
 /** What bounds one run. */
 export interface RunOptions {
   signal?: AbortSignal

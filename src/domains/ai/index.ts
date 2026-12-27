@@ -5,3 +5,4 @@
  */
 export * from './agents'
 export * from './repositories'
+export * from './tools'

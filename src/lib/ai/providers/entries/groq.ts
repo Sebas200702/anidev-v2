@@ -18,6 +18,8 @@ export const groq: ProviderDefinition = {
     {
       id: 'openai/gpt-oss-120b',
       modality: 'text',
+      // https://console.groq.com/docs/tool-use
+      tools: true,
       structuredOutput: 'schema',
       // https://console.groq.com/docs/reasoning
       reasoningEffort: 'low',

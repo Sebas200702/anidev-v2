@@ -20,6 +20,8 @@ export const openrouter: ProviderDefinition = {
     {
       id: 'google/gemma-4-31b-it:free',
       modality: 'text',
+      // The model page lists `tools` among the accepted fields.
+      tools: true,
       structuredOutput: 'prompt',
     },
     {

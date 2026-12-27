@@ -4,8 +4,10 @@
  * @module lib/ai/executors/vision
  */
 import type { AiImage, AiImagePart } from '@lib/ai/types'
-import { textExecutor, tokensOf } from './text'
+import { textExecutor } from './text'
+import { callText } from './text-call'
 import type { TextTask } from './text-task'
+import { tokensOf } from './tokens'
 import type { AiExecutor } from './types'
 
 const split = (parts: readonly AiImagePart[] = []) => ({
@@ -16,7 +18,7 @@ const split = (parts: readonly AiImagePart[] = []) => ({
 export const visionExecutor = <T>(): AiExecutor<TextTask<T>, T> => {
   const base = textExecutor<T>()
   return {
-    call: base.call,
+    call: callText,
     accepts: (task, { vision }) => {
       if (!vision) return false
       const { images } = split(task.images)

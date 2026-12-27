@@ -68,3 +68,27 @@ export const createModel = ({ provider, model }: Target) =>
       return (await behaviour()) as never
     },
   })
+
+/** A step that asks for tools instead of answering. */
+export const toolCalls =
+  (...calls: [name: string, input: unknown][]): Generate =>
+  async () => ({
+    content: calls.map(([toolName, input], i) => ({
+      type: 'tool-call',
+      toolCallId: `call-${i}`,
+      toolName,
+      input: JSON.stringify(input),
+    })),
+    finishReason: { unified: 'tool-calls', raw: undefined },
+    usage: {
+      inputTokens: { total: 10, noCache: 10 },
+      outputTokens: { total: 5, text: 5 },
+    },
+    warnings: [],
+  })
+
+/** One behaviour per call; the last one repeats. */
+export const steps = (...list: Generate[]): Generate => {
+  let next = 0
+  return () => list[Math.min(next++, list.length - 1)]()
+}

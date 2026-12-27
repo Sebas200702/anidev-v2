@@ -8,18 +8,28 @@ import {
   type AiImagePart,
   type AiModality,
   type AiResult,
+  type AiTool,
   executorFor,
   type RunOptions,
   runJob,
 } from '@lib/ai'
 import { connectAiUsage } from '@ai/repositories/ai-usage'
 import type { z } from 'zod'
-import { hasValidImages, promptOf } from './helpers'
+import { hasDeclaredTools, hasValidImages, promptOf } from './helpers'
 import type { AgentDefinition, RunArgs } from './types'
 
 const DEFAULT_MAX_OUTPUT_TOKENS = 1024
+const DEFAULT_MAX_STEPS = 4
+const MAX_STEPS = 8
 
-type Images = { images?: readonly AiImagePart[] }
+type Extras = {
+  images?: readonly AiImagePart[]
+  tools?: readonly AiTool[]
+}
+
+/** One step to call a tool and one to answer, at least. */
+const stepsOf = (asked = DEFAULT_MAX_STEPS) =>
+  Math.min(MAX_STEPS, Math.max(2, asked))
 
 /**
  * @returns The agent; `run` sends the validated input as JSON and never
@@ -50,17 +60,22 @@ export const defineAgent = <
   limits = {},
   modality = 'text' as M,
   models,
+  tools: declared,
 }: AgentDefinition<I, O, M>) => ({
   name,
   run: async (
     input: z.input<I>,
     ...[options]: RunArgs<M>
   ): Promise<AiResult<z.output<O>>> => {
-    const { signal, budgetMs, images }: RunOptions & Images = options ?? {}
+    const { signal, budgetMs, images, tools }: RunOptions & Extras =
+      options ?? {}
     // Here, not at load: importing an agent must not reach the database.
     connectAiUsage()
     const prompt = await promptOf(inputSchema, input)
-    if (prompt === undefined || !hasValidImages(modality, images)) {
+    const isValid =
+      hasValidImages(modality, images) &&
+      hasDeclaredTools(modality, declared, tools)
+    if (prompt === undefined || !isValid) {
       return { ok: false, error: new AiError('invalid-input') }
     }
     const job = {
@@ -76,6 +91,7 @@ export const defineAgent = <
         instructions,
         prompt,
         images,
+        ...(tools?.length && { tools, maxSteps: stepsOf(limits.maxSteps) }),
         schema: outputSchema as z.ZodType<z.output<O>>,
         maxOutputTokens: limits.maxOutputTokens ?? DEFAULT_MAX_OUTPUT_TOKENS,
       },

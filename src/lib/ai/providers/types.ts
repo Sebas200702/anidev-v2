@@ -28,6 +28,8 @@ export interface ModelDefinition {
   /** Limits of this model alone. */
   limits?: readonly QuotaLimit[]
   rates?: UnitRates
+  /** The model can call tools; only then it serves agents that have them. */
+  tools?: boolean
   /** Required for `vision` models. */
   vision?: VisionSupport
   /** Output tokens allowed on top of the agent limit for hidden reasoning. */
@@ -69,6 +71,7 @@ export interface ActiveModel {
   limits: readonly QuotaLimit[]
   modelLimits: readonly QuotaLimit[]
   rates?: UnitRates
+  tools?: boolean
   vision?: VisionSupport
   reasoningTokens?: number
   reasoningEffort?: ModelDefinition['reasoningEffort']

@@ -101,6 +101,47 @@
       }
     },
     {
+      "includes": ["src/domains/*/tools/**", "!src/domains/ai/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "@/shared/*",
+                      "@/domains/*",
+                      "@/lib/*",
+                      "@domains/*",
+                      "../*",
+                      "..",
+                      "../**",
+                      "@lib/ai",
+                      "@lib/ai/**"
+                    ]
+                  },
+                  {
+                    "group": [
+                      "@db",
+                      "@db/*",
+                      "@db/**",
+                      "@lib/db/**",
+                      "@lib/cache",
+                      "@lib/cache/**",
+                      "**/repositories",
+                      "**/repositories/**"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
       "includes": ["src/domains/*/components/**"],
       "linter": {
         "rules": {
