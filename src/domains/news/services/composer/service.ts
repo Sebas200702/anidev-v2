@@ -9,29 +9,48 @@ import {
   newsDraftRepository,
   type StoryRecord,
 } from '@news/repositories/news-draft'
+import { hasArticlePage } from '@news/services/source-pages'
 import { newsPublicChange } from '@news/services/public-change'
 import { blocker, type Mode } from './blocker'
+import { isBrief } from '@news/utils/story-input'
 import { hasNewFacts, noteUnwritten } from './changed'
 import { prepare } from './gate'
+import { type LinkedStory, linkStory } from './link'
 import { loadMaterial } from './material'
 import { storePlaceholder } from './placeholder'
 import { skip } from './skip'
-import { readStorySources } from './sources'
+import { type ReadStory, readStorySources } from './sources'
 import type { ComposeResult } from './types'
 import { writeDraft } from './write'
 
+/** A brief takes the place of a draft unless it only lost the article's page. */
+const mayShorten = (
+  { signals, article }: StoryRecord,
+  { built, sources }: ReadStory,
+  mode: Mode
+): boolean => {
+  if (!article) return true
+  if (mode !== 'compose' || !built.main.isFound) return false
+  const isOurs = article.composedBy === 'template' || sources !== null
+  return isOurs || !hasArticlePage(signals)
+}
+
 const compose = async (
-  story: StoryRecord,
+  { story, unclear }: LinkedStory,
   previous: ExistingArticle | null,
   mode: Mode
 ): Promise<ComposeResult> => {
   const read = await readStorySources(await loadMaterial(story))
   const { built, sources } = read
-  // Nothing new behind the headline, no model: a person gets the sources.
-  if (!built.main.isFound) {
-    return previous
-      ? skip(story.id, 'too-few-facts')
-      : storePlaceholder(story, built)
+  // Nothing to read behind the headline: no draft, until its facts change.
+  if (!built.main.isFound && built.events[0] !== 'business') {
+    return skip(story.id, 'too-few-facts')
+  }
+  // Studio business, or one sentence: no model, a person decides.
+  if (!built.main.isFound || isBrief(built)) {
+    return mayShorten(story, read, mode)
+      ? storePlaceholder(story, built, unclear)
+      : skip(story.id, 'too-few-facts')
   }
   const { draft, quotaExhausted } = await writeDraft(built, sources)
   const isWorthKeeping = previous && previous.composedBy !== 'template'
@@ -41,7 +60,7 @@ const compose = async (
   if (!draft) return skip(story.id, 'too-few-facts', quotaExhausted)
   // Only the run nobody asked for publishes by itself.
   const canPublish = mode === 'compose'
-  const ready = await prepare(story, read, draft, canPublish)
+  const ready = await prepare(story, read, draft, canPublish, unclear)
   const saved = previous
     ? await newsDraftRepository.replaceDraft(
         story.id,
@@ -93,7 +112,9 @@ const locked = async (
     }
     // A placeholder is replaced once the facts arrive.
     const previous = story.article
-    const result = await compose(story, previous, mode)
+    // Only for the draft nobody touched: an editor chooses its own link.
+    const linked = isAutomatic ? await linkStory(story) : { story }
+    const result = await compose(linked, previous, mode)
     await noteUnwritten(story, result, { isAutomatic, isDue })
     return result
   } finally {

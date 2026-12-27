@@ -5,7 +5,7 @@ import { newsArticle, newsStory, newsStoryEntity } from '@db/schemas'
 import { eq } from 'drizzle-orm'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import { answer, facts } from './composer-fakes'
-import { claim, page } from '@news/__tests__/services/gate-fakes'
+import { claim, director, page } from '@news/__tests__/services/gate-fakes'
 
 const env = vi.hoisted(() => ({
   NODE_ENV: 'test',
@@ -31,11 +31,13 @@ vi.mock('@news/services/news-artwork/service', () => ({
 
 vi.mock('@news/services/source-pages', () => ({
   readSourcePages: async () => ({ pages: [page], isSuspicious: false }),
+  hasArticlePage: () => true,
+  OUTLET_HOSTS: [],
 }))
 vi.mock('@ai/agents/news-reader', () => ({
   readNewsSources: async () => ({
     main: claim,
-    claims: [claim],
+    claims: [claim, director],
     provider: 'groq',
   }),
   readMainClaim: async () => null,
@@ -137,6 +139,22 @@ describe.skipIf(!enabled)('automatic publication on PostgreSQL', () => {
     await m.composeStory(id)
 
     expect((await stored(id)).doubts).toContainEqual({ code: 'no-entry' })
+  })
+
+  it('holds an entry chosen among candidates', async () => {
+    const id = await story()
+    await m.db
+      .update(newsStoryEntity)
+      .set({ confidence: 0.85 })
+      .where(eq(newsStoryEntity.storyId, id))
+
+    await m.composeStory(id)
+
+    const row = await stored(id)
+    expect(row.status).toBe('draft')
+    expect(row.doubts).toContainEqual(
+      expect.objectContaining({ code: 'no-entry' })
+    )
   })
 
   it('stops at ten a day, even for calls at once', async () => {

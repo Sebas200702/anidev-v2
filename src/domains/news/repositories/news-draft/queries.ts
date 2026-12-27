@@ -70,13 +70,23 @@ export const findStory = async (
 const NO_FACTS = '[{"code":"no-facts"}]'
 
 /**
- * Stories with a signal and no article in any language, newest first; those
- * left without facts that got a signal since; and drafts whose facts changed.
+ * Stories with a signal and no article in any language; those left without
+ * facts that got a signal since; and drafts whose facts changed. First the ones
+ * with most to tell, a full article or several outlets, each group newest first.
+ * A story without an event and without a draft waits for its facts, unseen.
  */
-export const findPendingIds = async (limit: number): Promise<number[]> => {
+export const findPendingIds = async (
+  limit: number,
+  hosts: readonly string[]
+): Promise<number[]> => {
   const found = await db.execute(sql`SELECT s.id FROM news_story s
-    WHERE EXISTS (SELECT 1 FROM news_signal g WHERE g.story_id = s.id)
-      AND NOT EXISTS (SELECT 1 FROM news_article a WHERE a.story_id = s.id
+    JOIN (SELECT story_id, max(coalesce(published_at, created_at)) AS at,
+        count(DISTINCT source_id) > 1 OR bool_or(regexp_replace(
+          lower(split_part(url, '/', 3)), '^www\\.', '')
+          = ANY(${`{${hosts.join()}}`}::text[])) AS is_full,
+        bool_or(facts->'events'->>0 IS NOT NULL) AS has_event
+      FROM news_signal GROUP BY story_id) g ON g.story_id = s.id
+    WHERE NOT EXISTS (SELECT 1 FROM news_article a WHERE a.story_id = s.id
         AND NOT (a.status = 'draft' AND (
           (a.approved_at IS NULL AND a.composed_by = 'template'
             AND a.created_at = a.updated_at AND a.doubts @> ${NO_FACTS}::jsonb
@@ -85,7 +95,9 @@ export const findPendingIds = async (limit: number): Promise<number[]> => {
           OR EXISTS (SELECT 1 FROM jsonb_array_elements(a.doubts) d
             WHERE d->>'code' = 'read-from'
               AND d->>'detail' <> ${factsSql(sql`s.id`)}))))
-    ORDER BY s.created_at DESC, s.id DESC
+      AND (g.has_event
+        OR EXISTS (SELECT 1 FROM news_article a WHERE a.story_id = s.id))
+    ORDER BY g.is_full DESC, g.at DESC, s.id DESC
     LIMIT ${limit}`)
   return found.rows.map((row) => Number(row.id))
 }

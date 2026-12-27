@@ -2,7 +2,8 @@
  * @module domains/news/services/composer/pending
  */
 import { newsDraftRepository } from '@news/repositories/news-draft'
-import { buildStoryInput } from '@news/utils/story-input'
+import { OUTLET_HOSTS } from '@news/services/source-pages'
+import { buildStoryInput, isBrief } from '@news/utils/story-input'
 import { loadMaterial } from './material'
 import { composeStory } from './service'
 import type { ComposePreview, ComposeRun } from './types'
@@ -15,7 +16,7 @@ const SCAN_FACTOR = 10
 const clamp = (limit: number) =>
   Math.min(MAX_LIMIT, Math.max(1, Math.trunc(limit) || DEFAULT_LIMIT))
 
-/** Drafts the newest stories without an article, one at a time. */
+/** Drafts the stories without an article, those with most to tell first, one at a time. */
 export const composePending = async ({
   limit = DEFAULT_LIMIT,
 }: {
@@ -23,7 +24,10 @@ export const composePending = async ({
 } = {}): Promise<ComposeRun> => {
   const wanted = clamp(limit)
   const run: ComposeRun = { results: [], stopped: null }
-  const ids = await newsDraftRepository.pendingStoryIds(wanted * SCAN_FACTOR)
+  const ids = await newsDraftRepository.pendingStoryIds(
+    wanted * SCAN_FACTOR,
+    OUTLET_HOSTS
+  )
   let stored = 0
   for (const id of ids) {
     const result = await composeStory(id)
@@ -43,12 +47,18 @@ export const previewPending = async ({
   limit?: number
 } = {}): Promise<ComposePreview[]> => {
   const previews: ComposePreview[] = []
-  const ids = await newsDraftRepository.pendingStoryIds(clamp(limit))
+  const ids = await newsDraftRepository.pendingStoryIds(
+    clamp(limit),
+    OUTLET_HOSTS
+  )
   for (const storyId of ids) {
     const story = await newsDraftRepository.readStory(storyId)
     if (!story) continue
     const built = buildStoryInput(await loadMaterial(story))
-    previews.push({ storyId, input: built.main.isFound ? built.input : null })
+    previews.push({
+      storyId,
+      input: built.main.isFound && !isBrief(built) ? built.input : null,
+    })
   }
   return previews
 }

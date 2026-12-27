@@ -1,13 +1,18 @@
 /**
- * The draft of a story whose event could not be read: it waits for a person,
+ * The draft of a story too short for an article: it waits for a person,
  * with its sources. No model wrote it and nothing of a source is copied.
  *
  * @module domains/news/utils/news-placeholder/util
  */
 import type { NewsDraft } from '@news/types'
+import { templateDraft } from '@news/utils/news-template'
 import type { StoryInput } from '@news/utils/story-input'
 
 export const PLACEHOLDER_TEXT = 'Not enough facts to write this article.'
+
+/** One sentence of news and what surrounds it, without asking a model. */
+export const briefDraft = (story: StoryInput): NewsDraft =>
+  templateDraft(story) ?? placeholderDraft(story)
 
 export const placeholderDraft = ({
   subject,

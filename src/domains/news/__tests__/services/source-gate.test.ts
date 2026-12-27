@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { composeStory } from '@news/services/composer'
 import {
   claim,
+  director,
   page,
   reading,
   readMainClaim,
@@ -91,9 +92,29 @@ describe('the gate of a story read on its pages', () => {
     )
   })
 
+  it.each([
+    ['without an event', { labelled: true }],
+    [
+      'whose value nobody gives',
+      { labelled: true, events: ['cast'], eventWork: 'Sousou no Frieren' },
+    ],
+  ])('leaves a story %s out, with no model', async (_, facts) => {
+    state.facts = facts
+    expect(await composeStory(7)).toMatchObject({ reason: 'too-few-facts' })
+    for (const call of [readSourcePages, readNewsSources, readMainClaim]) {
+      expect(call).not.toHaveBeenCalled()
+    }
+    expect(write).not.toHaveBeenCalled()
+    expect(reading).not.toHaveBeenCalled()
+    expect(repo.insertDraft).not.toHaveBeenCalled()
+  })
+
   it('asks once more for a main claim that fails', async () => {
     const wrong = { ...claim, value: '2027-02-20' }
-    readNewsSources.mockResolvedValue({ main: wrong, claims: [wrong] })
+    readNewsSources.mockResolvedValue({
+      main: wrong,
+      claims: [wrong, director],
+    })
     readMainClaim.mockResolvedValue({ claim, provider: 'groq' })
     await composeStory(7)
     expect(readMainClaim).toHaveBeenCalledOnce()
@@ -102,7 +123,18 @@ describe('the gate of a story read on its pages', () => {
 
   it('holds a main claim that its quote does not give', async () => {
     const wrong = { ...claim, value: '2027-02-20' }
-    readNewsSources.mockResolvedValue({ main: wrong, claims: [wrong] })
+    const more = `${page.paragraphs[1]} Its studio is Madhouse.`
+    const paragraphs = [page.paragraphs[0], more]
+    readSourcePages.mockResolvedValue({ pages: [{ ...page, paragraphs }] })
+    const studio = {
+      ...director,
+      kind: 'studio' as const,
+      value: 'Madhouse',
+      extras: {},
+      quote: 'Its studio is Madhouse',
+    }
+    const claims = [wrong, director, studio]
+    readNewsSources.mockResolvedValue({ main: wrong, claims })
     await composeStory(7)
     expect(codes()).toContain('unconfirmed')
     expect(reading).not.toHaveBeenCalled()

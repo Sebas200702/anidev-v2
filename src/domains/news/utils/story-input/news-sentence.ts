@@ -4,6 +4,7 @@
  *
  * @module domains/news/utils/story-input/news-sentence
  */
+import { endingOf } from './about-text'
 import { claimText } from './claim-text'
 import { writtenDate } from './dates'
 import type {
@@ -82,7 +83,11 @@ const TELL: Record<NewsEvent, Tell> = {
   'new-title': ({ eventName }, subject) =>
     `${subject} will be titled "${eventName}"`,
   'new-manga': mangaText,
-  ending: (_, subject) => `the end of ${subject} was announced`,
+  ending: (facts, subject) => {
+    const { last, isMainStory } = endingOf(facts)
+    if (!last) return `the end of ${subject} was announced`
+    return `${isMainStory ? 'the main story of ' : ''}${subject} ends with ${last}`
+  },
   delay: (_, subject) => `${subject} was delayed`,
   license: ({ licensor }, subject) => `${licensor} licensed ${subject}`,
   trailer: (_, subject) =>

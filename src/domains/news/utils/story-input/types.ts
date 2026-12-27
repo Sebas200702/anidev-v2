@@ -2,7 +2,7 @@
  * @module domains/news/utils/story-input/types
  */
 import type { CatalogContext } from './catalog-types'
-import type { Claim } from './claim-types'
+import type { AboutFact, Claim } from './claim-types'
 import type { NewsWriterInput } from '@ai/agents'
 import type { NewsEntityType } from '@news/types'
 
@@ -102,6 +102,7 @@ export interface ReportedFacts {
   /** Who reports the event with this season, relation, part and name. */
   eventOutlets: string[]
   claims: Claim[]
+  about: AboutFact[]
   titles: string[]
   conflicts: string[]
 }

@@ -14,7 +14,7 @@ import { litArtwork } from '@news/services/lit-artwork'
 import { newsArtworkService } from '@news/services/news-artwork'
 import type { NewsDraft } from '@news/types'
 import { newsDoubts, type Reading } from '@news/utils/news-doubts'
-import { LINK_MIN_CONFIDENCE } from '@news/utils/news-links'
+import { isSureLink, isUsableLink } from '@news/utils/news-links'
 import { sentencesOf } from '@news/utils/news-doubts/sentences'
 import { pickArtwork } from '@news/utils/pick-artwork'
 import { unsupported } from '@news/utils/source-claims'
@@ -24,11 +24,16 @@ import { markOf } from './mark'
 import { readAgain, textsOf } from './reading'
 import type { ReadStory } from './sources'
 
-// `real` columns arrive rounded, hence the margin.
 const mainOf = (story: StoryRecord) =>
-  story.links.find(
-    (link) => link.isMain && link.confidence >= LINK_MIN_CONFIDENCE - 1e-6
-  )
+  story.links.find((link) => link.isMain && isUsableLink(link))
+
+/** An entry we chose is told to the editor, who confirms or changes it. */
+const chosenNote = (story: StoryRecord, name: string | null) => {
+  const main = mainOf(story)
+  return main && !isSureLink(main)
+    ? `Chosen among the candidates, to be confirmed: ${name ?? main.id} (${main.type})`
+    : undefined
+}
 
 const artworkOf = async (story: StoryRecord) => {
   const main = mainOf(story)
@@ -46,7 +51,8 @@ export const prepare = async (
   { built, sources, isSuspicious }: ReadStory,
   written: NewsDraft,
   /** `false` for a rewrite an editor asked for: it never publishes. */
-  canPublish: boolean
+  canPublish: boolean,
+  unclearEntry?: string
 ) => {
   const art = await artworkOf(story)
   const draft = { ...written, body: [...written.body, ...art.blocks] }
@@ -59,6 +65,7 @@ export const prepare = async (
     main: built.main,
     hasFailed: art.hasFailed,
     isSuspicious,
+    unclearEntry: unclearEntry ?? chosenNote(story, built.subject),
     unsupported: sources
       ? unsupported(sentencesOf(textsOf(written)), built)
       : [],
@@ -70,7 +77,7 @@ export const prepare = async (
   const free = newsDoubts({
     ...known,
     reading: { status: 'skipped' },
-    hasSureMain: mainOf(story) !== undefined,
+    hasSureMain: story.links.some((link) => link.isMain && isSureLink(link)),
     isAdult: false,
     isStillShown: true,
     isAutoOn,

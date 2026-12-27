@@ -31,6 +31,7 @@ const BY_CODE: Record<DoubtCode, string> = {
 }
 
 const BY_KIND: Record<string, string> = {
+  'no-facts:brief': 'A brief: the sources give a single sentence of news',
   'reading:date':
     'The date may not mean what the sources say (the announcement, not the premiere?)',
   'reading:name': 'A name may not be the one the sources give',

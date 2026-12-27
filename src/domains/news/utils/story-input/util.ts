@@ -3,14 +3,18 @@
  *
  * @module domains/news/utils/story-input/util
  */
+import { isUsableLink } from '@news/utils/news-links'
+import { aboutValue } from './about'
 import { withinBudget } from './budget'
-import { contextConflicts, contextDates, contextLines } from './context'
+import { contextDates, contextLines } from './context'
+import { contextConflicts } from './context-conflicts'
 import { againstCatalog } from './held'
 import { mainClaim, newsValues } from './main-claim'
 import { mergeFacts } from './merge'
 import { reportedFacts } from './sentences'
 import type {
   Claim,
+  DatedFact,
   ReportedFacts,
   StoryEntry,
   StoryInput,
@@ -18,18 +22,19 @@ import type {
 } from './types'
 
 export const NEWS_LANGUAGE = 'en'
-/** The scraper gives 1 to ids and 0.9 to long titles; one word gets 0.75. */
-const MIN_CONFIDENCE = 0.9
 
 const nameOf = (entry: StoryEntry): string | null => {
   const name = entry.data?.title ?? entry.data?.name
   return typeof name === 'string' && name ? name : null
 }
 
-/** The surely linked entry, the main one first. */
+/**
+ * The linked entry, the main one first. The scraper gives 1 to ids and 0.9 to
+ * long titles; a title of one word gets 0.75 and stays out.
+ */
 const linkedEntry = (entries: StoryEntry[]) =>
   entries
-    .filter((entry) => entry.confidence >= MIN_CONFIDENCE && nameOf(entry))
+    .filter((entry) => isUsableLink(entry) && nameOf(entry))
     .sort(
       (a, b) =>
         Number(b.isMain) - Number(a.isMain) || b.confidence - a.confidence
@@ -42,6 +47,21 @@ const datesOf = (claims: Claim[], novelty: Claim['novelty']) =>
       ? [claim.date]
       : []
   )
+
+/** Dates of the work's past, told only as past. */
+const pastOf = ({ about, work }: ReportedFacts): DatedFact[] => {
+  const [started, died] = [
+    aboutValue(about, 'started'),
+    aboutValue(about, 'died'),
+  ]
+  const subject = work ?? ''
+  return [
+    ...(started
+      ? [{ role: 'premiere' as const, value: started, subject }]
+      : []),
+    ...(died ? [{ role: 'event' as const, value: died, subject }] : []),
+  ]
+}
 
 /**
  * @param read - The verified claims of the source pages, instead of the facts
@@ -82,6 +102,7 @@ export const buildStoryInput = (
     dates: datesOf(facts.claims, 'new'),
     catalogDates: [
       ...datesOf(facts.claims, 'background'),
+      ...pastOf(facts),
       ...(context ? contextDates(context) : []),
     ],
     sourceNames: [

@@ -66,6 +66,8 @@ export interface GateInput {
   language: string
   /** A main catalog entry with confidence 0.9 or more. */
   hasSureMain: boolean
+  /** The entries it could be about, when none was linked. */
+  unclearEntry?: string
   isAdult: boolean
   /** The claim the story stands on. */
   main: Pick<MainClaim, 'isConfirmed' | 'why' | 'terms'>
