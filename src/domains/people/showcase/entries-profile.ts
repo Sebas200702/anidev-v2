@@ -5,6 +5,7 @@
  * @remarks Fixture-only: the page route loads every section.
  */
 import type { ShowcaseEntry } from '@components/showcase'
+import { awardCardsEntry } from './entries-awards'
 import { CharacterDetails } from '@people/components/character-details'
 import { EntityLinks } from '@people/components/entity-links'
 import { FactText } from '@people/components/fact-text'
@@ -129,13 +130,14 @@ export const peopleProfileShowcaseEntries: readonly ShowcaseEntry[] = [
     summary: 'A long list of facts, clamped behind Read more.',
     component: FactText,
     fixture: {
-      id: 'awards',
-      title: 'Awards',
-      kanji: '受賞',
-      values: ['Seiyu Award for Best Actress', 'Newtype Anime Award'],
+      id: 'notable-works',
+      title: 'Notable works',
+      kanji: '代表作',
+      values: ['Spirited Away', 'My Neighbor Totoro'],
     },
     controls: [{ name: 'values', label: 'Values', kind: 'json' }],
   },
+  awardCardsEntry,
   {
     slug: 'tmdb-credit',
     title: 'TmdbCredit',

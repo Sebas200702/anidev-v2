@@ -1,0 +1,60 @@
+---
+/**
+ * AwardCards — the awards of a person or artist, one card per awarding body.
+ *
+ * @module domains/people/components/award-cards
+ * @remarks
+ * Bodies with several categories lead. The grid shows two rows and keeps the
+ * rest behind "Read more", a visually hidden checkbox, so it works without
+ * JavaScript. The heading counts awards, not cards. Nothing is drawn without
+ * values.
+ *
+ * @example
+ * ```astro
+ * <AwardCards values={facts.award} />
+ * ```
+ */
+import { EntitySection } from '@components/entity-page'
+import { PixelScene } from '@components/pixel-scene'
+import { groupAwards } from '@people/utils/awards'
+import AwardCard from './award-card.astro'
+import { getGridClass, getToggleClass, isCompact } from './helpers'
+
+interface Props {
+  values?: string[]
+}
+
+const { values = [] } = Astro.props as Props
+const groups = groupAwards(values)
+const toggle = getToggleClass(groups.length)
+---
+
+{
+  values.length > 0 && (
+    <EntitySection id="awards" title="Awards" kanji="受賞">
+      <Fragment slot="meta">
+        <p class="plate-label">{values.length}</p>
+        <PixelScene name="trophy" class="w-20" />
+      </Fragment>
+      <div class="group @container flex flex-col items-start gap-3">
+        {toggle !== null && (
+          <input id="awards-toggle" type="checkbox" class="peer sr-only" aria-controls="awards-list" />
+        )}
+        <ul id="awards-list" class:list={['w-full gap-3', getGridClass(groups.length)]}>
+          {groups.map((group) => (
+            <AwardCard group={group} compact={isCompact(groups.length)} />
+          ))}
+        </ul>
+        {toggle !== null && (
+          <label
+            for="awards-toggle"
+            class:list={['font-label text-editorial-ink peer-focus-visible:outline-focus cursor-pointer text-xs font-bold tracking-[0.18em] uppercase peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4', toggle]}
+          >
+            <span class="group-has-checked:hidden">Read more</span>
+            <span class="hidden group-has-checked:inline">Read less</span>
+          </label>
+        )}
+      </div>
+    </EntitySection>
+  )
+}

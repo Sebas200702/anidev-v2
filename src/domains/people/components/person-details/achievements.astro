@@ -4,6 +4,7 @@
  *
  * @module domains/people/components/person-details/achievements
  */
+import { AwardCards } from '@people/components/award-cards'
 import { FactText } from '@people/components/fact-text'
 import type { EntityFacts } from '@people/utils/entity-facts'
 
@@ -14,7 +15,7 @@ interface Props {
 const { facts } = Astro.props as Props
 ---
 
-<FactText id="awards" title="Awards" kanji="受賞" values={facts.award} />
+<AwardCards values={facts.award} />
 <FactText
   id="notable-works"
   title="Notable works"

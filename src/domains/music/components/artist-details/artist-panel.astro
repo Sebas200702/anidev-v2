@@ -13,7 +13,7 @@
 import { EntitySection } from '@components/entity-page'
 import { buildArtistTabHref } from '@music/utils/artist-page-tab'
 import { AboutText } from '@people/components/about-text'
-import { FactText } from '@people/components/fact-text'
+import { AwardCards } from '@people/components/award-cards'
 import { PeopleMediaSection } from '@people/components/media-section'
 import ArtistAnime from './artist-anime.astro'
 import ArtistRelatives from './artist-relatives.astro'
@@ -41,7 +41,7 @@ const href = (target: 'songs' | 'anime' | 'voices') =>
     <>
       <ArtistRelatives id="members" title="Members" kanji="メンバー" artists={artist.members} />
       <ArtistRelatives id="member-of" title="Member of" kanji="所属グループ" artists={artist.memberOf} />
-      <FactText id="awards" title="Awards" kanji="受賞" values={artist.facts.award} />
+      <AwardCards values={artist.facts.award} />
     </>
   )
 }

@@ -1,0 +1,47 @@
+---
+/**
+ * AwardCard — one awarding body with its categories.
+ *
+ * @module domains/people/components/award-cards/award-card
+ */
+import { Icon } from '@components/icon'
+import { IconAward, IconStarFilled, IconTrophy } from '@components/icon/icons'
+import type { AwardGroup, AwardKind } from '@people/utils/awards'
+import { CARD_CLAMP } from './helpers'
+
+interface Props {
+  group: AwardGroup
+  /** A card of a one or two card row keeps its own width. */
+  compact?: boolean
+}
+
+const { group, compact = false } = Astro.props as Props
+const { title, kind, count, categories } = group
+const GLYPHS: Record<AwardKind, typeof IconTrophy> = {
+  trophy: IconTrophy,
+  medal: IconAward,
+  star: IconStarFilled,
+}
+---
+
+<li
+  class:list={[
+    'border-border bg-surface-raised/40 flex min-w-0 items-start gap-3 rounded-lg border p-4',
+    compact ? 'max-w-sm flex-1 basis-64' : CARD_CLAMP,
+  ]}
+>
+  <Icon icon={GLYPHS[kind]} aria-hidden="true" class="text-brand-300 size-5 shrink-0" />
+  <div class="flex min-w-0 flex-1 flex-col gap-1.5">
+    <h3 class="font-display text-on-surface text-base leading-snug wrap-anywhere">
+      {title}
+      {count > 1 && <span class="font-label text-on-surface-subtle ml-1 text-xs">×{count}</span>}
+    </h3>
+    {
+      categories.length > 0 && (
+        <ul class="text-on-surface-muted flex flex-col gap-1 text-sm leading-snug">
+          {categories.map((category) => <li class="wrap-anywhere">{category}</li>)}
+        </ul>
+      )
+    }
+  </div>
+</li>

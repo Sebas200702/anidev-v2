@@ -108,3 +108,11 @@ The person page SHALL show the stored career facts and external ids, and nothing
 for an unknown field. TMDB details (`person_tmdb`) SHALL only fill what our own
 data misses, SHALL be read by the staff and artist pages alone, only from rows
 fetched less than 178 days ago, never cached in Dragonfly, and SHALL be credited.
+
+### Requirement: Awards
+
+The staff and artist pages SHALL show awards as one card per awarding body, with
+its categories below the name and a `×N` mark for several awards. Bodies with
+several categories come first, the rest keep their stored order. A name that
+cannot be split clearly stays whole as the card title. Two rows show; the rest
+open with "Read more". The section count is the number of awards.
