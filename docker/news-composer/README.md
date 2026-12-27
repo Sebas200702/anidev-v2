@@ -34,14 +34,14 @@ running round has up to 60 s to finish (hence `--stop-timeout 70`).
 Required (validated on import by `@config/env`): `DATABASE_URL`, `REDIS_URL`,
 `APP_BASE_URL`, `BETTER_AUTH_SECRET`; the same values as the app.
 
-| Variable                       | Value                                     |
-| ------------------------------ | ----------------------------------------- |
-| `AI_*`                         | The app's AI provider keys                |
-| `NEWS_AUTO_PUBLISH`            | As in the app; read by the service        |
-| `CLOUDFLARE_ZONE_ID`           | Optional, purges published pages          |
-| `CLOUDFLARE_PURGE_TOKEN`       | Optional, together with the zone id       |
-| `NEWS_WORKER_INTERVAL_MINUTES` | Optional, default 30, minimum 5           |
-| `NEWS_WORKER_LIMIT`            | Optional, drafts per round, default 5     |
+| Variable                       | Value                                 |
+| ------------------------------ | ------------------------------------- |
+| `AI_*`                         | The app's AI provider keys            |
+| `NEWS_AUTO_PUBLISH`            | As in the app; read by the service    |
+| `CLOUDFLARE_ZONE_ID`           | Optional, purges published pages      |
+| `CLOUDFLARE_PURGE_TOKEN`       | Optional, together with the zone id   |
+| `NEWS_WORKER_INTERVAL_MINUTES` | Optional, default 30, minimum 5       |
+| `NEWS_WORKER_LIMIT`            | Optional, drafts per round, default 5 |
 
 Containers never run a round at the same time (PostgreSQL advisory lock). A
 failed round is logged by error name and the next wait doubles, up to 2 hours.
