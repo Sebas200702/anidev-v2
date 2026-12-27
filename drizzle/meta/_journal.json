@@ -414,6 +414,13 @@
       "when": 1798386530452,
       "tag": "0058_magazine",
       "breakpoints": true
+    },
+    {
+      "idx": 59,
+      "version": "7",
+      "when": 1798388937935,
+      "tag": "0059_magazine_media",
+      "breakpoints": true
     }
   ]
 }
