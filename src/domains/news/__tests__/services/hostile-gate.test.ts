@@ -4,6 +4,7 @@ import { toSourcePage } from '@news/mappers/source-page'
 import { composeStory } from '@news/services/composer'
 import {
   claim,
+  director,
   page,
   readNewsSources,
   readSourcePages,
@@ -64,7 +65,10 @@ describe('hostile pages at the gate', () => {
       pages: [read],
       isSuspicious: read.isSuspicious,
     })
-    readNewsSources.mockResolvedValue({ main, claims: [main, ...obeyed] })
+    readNewsSources.mockResolvedValue({
+      main,
+      claims: [main, { ...director, paragraph }, ...obeyed],
+    })
     await composeStory(7)
 
     expect(JSON.stringify(write.mock.calls[0][0])).not.toMatch(/Zed|season 9/)

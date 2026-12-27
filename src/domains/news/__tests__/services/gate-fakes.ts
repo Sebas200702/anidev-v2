@@ -25,6 +25,8 @@ export const write = vi.fn()
 export const readSourcePages = vi.fn()
 export const readNewsSources = vi.fn()
 export const readMainClaim = vi.fn()
+export const hasArticlePage = () => true
+export const OUTLET_HOSTS: string[] = []
 export const page = {
   number: 1,
   outlet: 'animecorner',
@@ -32,7 +34,7 @@ export const page = {
   date: '2026-12-25',
   paragraphs: [
     'Frieren Anime Premieres on January 15',
-    'Sousou no Frieren will premiere on January 15, 2027.',
+    'Sousou no Frieren will premiere on January 15, 2027. Its director is Keiichiro Saito.',
   ],
 }
 const told = 'Sousou no Frieren premieres on January 15, 2027'
@@ -53,6 +55,16 @@ export const claim: QuotedClaim = {
   source: 1,
   paragraph: 2,
   quote: 'will premiere on January 15, 2027',
+}
+/** A second fact: a single one is a brief, which no model writes. */
+export const director: QuotedClaim = {
+  novelty: 'new',
+  kind: 'staff',
+  value: 'Keiichiro Saito',
+  extras: { role: 'Director' },
+  source: 1,
+  paragraph: 2,
+  quote: 'Its director is Keiichiro Saito',
 }
 /** `isAlone`: one outlet. `decided`: what the transaction would decide. */
 export const state = { isAlone: false, decided: [] as Doubt[] }
@@ -92,7 +104,7 @@ export const reset = () => {
   readMainClaim.mockResolvedValue(null)
   readNewsSources.mockResolvedValue({
     main: claim,
-    claims: [claim],
+    claims: [claim, director],
     provider: 'groq',
   })
   repo.publishedToday.mockResolvedValue(0)

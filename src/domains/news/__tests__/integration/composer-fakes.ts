@@ -19,5 +19,7 @@ export const facts = {
   events: ['premiere'],
   eventWork: 'Frieren',
   dated: ['premiere|2027-01-15|Frieren'],
+  // Two facts: a single one is a brief, which no model writes.
+  staff: ['Director: Keiichiro Saito'],
   datePrecisions: ['day'],
 }

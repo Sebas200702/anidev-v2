@@ -46,7 +46,8 @@ export const prepare = async (
   { built, sources, isSuspicious }: ReadStory,
   written: NewsDraft,
   /** `false` for a rewrite an editor asked for: it never publishes. */
-  canPublish: boolean
+  canPublish: boolean,
+  unclearEntry?: string
 ) => {
   const art = await artworkOf(story)
   const draft = { ...written, body: [...written.body, ...art.blocks] }
@@ -59,6 +60,7 @@ export const prepare = async (
     main: built.main,
     hasFailed: art.hasFailed,
     isSuspicious,
+    unclearEntry,
     unsupported: sources
       ? unsupported(sentencesOf(textsOf(written)), built)
       : [],

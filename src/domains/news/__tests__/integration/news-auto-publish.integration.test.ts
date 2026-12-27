@@ -5,7 +5,7 @@ import { newsArticle, newsStory, newsStoryEntity } from '@db/schemas'
 import { eq } from 'drizzle-orm'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import { answer, facts } from './composer-fakes'
-import { claim, page } from '@news/__tests__/services/gate-fakes'
+import { claim, director, page } from '@news/__tests__/services/gate-fakes'
 
 const env = vi.hoisted(() => ({
   NODE_ENV: 'test',
@@ -31,11 +31,13 @@ vi.mock('@news/services/news-artwork/service', () => ({
 
 vi.mock('@news/services/source-pages', () => ({
   readSourcePages: async () => ({ pages: [page], isSuspicious: false }),
+  hasArticlePage: () => true,
+  OUTLET_HOSTS: [],
 }))
 vi.mock('@ai/agents/news-reader', () => ({
   readNewsSources: async () => ({
     main: claim,
-    claims: [claim],
+    claims: [claim, director],
     provider: 'groq',
   }),
   readMainClaim: async () => null,
