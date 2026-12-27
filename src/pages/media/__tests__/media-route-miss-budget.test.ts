@@ -8,6 +8,11 @@
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
+vi.mock('@media/services/asset-signature', () => ({
+  getAssetSignature: () => Promise.resolve({ hash: 'sig', tags: [] }),
+  toAssetETag: (key: string) => `"${key}"`,
+}))
+
 vi.mock('@config/env', () => ({
   env: {
     NODE_ENV: 'test',

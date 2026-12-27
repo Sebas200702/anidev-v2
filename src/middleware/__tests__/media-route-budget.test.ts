@@ -10,8 +10,18 @@
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
+vi.mock('@media/services/asset-signature', () => ({
+  getAssetSignature: () => Promise.resolve({ hash: 'sig', tags: [] }),
+  toAssetETag: (key: string) => `"${key}"`,
+}))
+
 vi.mock('@config/env', () => ({
-  env: { NODE_ENV: 'test', LOG_LEVEL: 'silent', SENTRY_DSN: undefined },
+  env: {
+    NODE_ENV: 'test',
+    LOG_LEVEL: 'silent',
+    SENTRY_DSN: undefined,
+    APP_BASE_URL: 'http://localhost',
+  },
 }))
 
 const { evalMock, mediaServiceMock } = vi.hoisted(() => ({

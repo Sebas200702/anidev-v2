@@ -48,9 +48,15 @@ export const VIDEO_MEDIA_TYPE = 'video'
 /** Cache-Control for placeholder images: short, never `immutable`. */
 export const PLACEHOLDER_CACHE_CONTROL = 'public, max-age=300'
 
-/** Cache-Control for resolved, optimized images. */
+/**
+ * Cache-Control for resolved, optimized images: bounded, because the picture
+ * behind a URL can be corrected. Caches revalidate it by `ETag`.
+ */
 export const OPTIMIZED_IMAGE_CACHE_CONTROL =
-  'public, max-age=31536000, immutable'
+  'public, max-age=3600, s-maxage=21600, stale-while-revalidate=604800'
+
+/** Cache-Control of a picture whose URL names it (`v`). */
+export const TAGGED_IMAGE_CACHE_CONTROL = 'public, max-age=31536000, immutable'
 
 /** Upstream handshake timeout in milliseconds (headers only, not the body). */
 export const MEDIA_FETCH_HANDSHAKE_TIMEOUT_MS = 8000

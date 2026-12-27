@@ -55,6 +55,11 @@ import { ErrorCodes } from '@shared/errors/codes'
 import { UpstreamThrottledError } from '@media/errors'
 import { GET } from '@/pages/media/[...path]'
 
+vi.mock('@media/services/asset-signature', () => ({
+  getAssetSignature: () => Promise.resolve({ hash: 'sig', tags: [] }),
+  toAssetETag: (key: string) => `"${key}"`,
+}))
+
 const createContext = (path: string, headers?: Record<string, string>) =>
   ({
     request: new Request(`http://localhost:4321/media/${path}`, {
@@ -161,7 +166,7 @@ describe('GET /media/[...path]', () => {
     expect(response.status).toBe(200)
     expect(response.headers.get('Content-Type')).toBe('image/webp')
     expect(response.headers.get('Cache-Control')).toBe(
-      'public, max-age=31536000, immutable'
+      'public, max-age=3600, s-maxage=21600, stale-while-revalidate=604800'
     )
     expect(response.headers.get('Vary')).toBeNull()
     expect(mediaServiceMock.optimizeMedia).toHaveBeenCalledWith(
