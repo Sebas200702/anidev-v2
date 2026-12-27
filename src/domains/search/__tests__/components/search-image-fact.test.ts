@@ -84,6 +84,31 @@ describe('buildImageFact', () => {
     )
   })
 
+  describe('an answer only a model supports', () => {
+    const results = [card(7, 'Bebop')]
+    const franchise = (confident: boolean) => ({
+      name: 'Bebop',
+      primary: card(1, 'Bebop'),
+      imageEntry: { malId: 7, confident },
+      watchOrder: [{ malId: 7, title: 'Bebop: Movie' } as never],
+    })
+    const lead = (over: Partial<ImageSearchResult>) =>
+      buildImageFact(result({ layer: 'vision_llm', results, ...over }))?.lead
+
+    it('is worded as a guess', () => {
+      expect(lead({})).toBe('Closest match for this image: Bebop')
+      expect(lead({ franchise: franchise(false) })).toBe(
+        'Closest match for this image: Bebop: Movie'
+      )
+    })
+
+    it('is stated when our cover confirmed the entry', () => {
+      expect(lead({ franchise: franchise(true) })).toBe(
+        'This image is from Bebop: Movie'
+      )
+    })
+  })
+
   it('has nothing to say without matches', () => {
     expect(buildImageFact(result({}))).toBeNull()
   })
