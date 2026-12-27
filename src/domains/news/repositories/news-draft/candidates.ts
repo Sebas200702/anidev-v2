@@ -9,7 +9,7 @@ import type {
   CandidateRef,
   Kinship,
 } from '@news/utils/story-candidates'
-import { LINK_MIN_CONFIDENCE } from '@news/utils/news-links'
+import { DERIVED_CONFIDENCE, LINK_MIN_CONFIDENCE } from '@news/utils/news-links'
 import { sql } from 'drizzle-orm'
 import { lockStory } from './settle'
 
@@ -75,7 +75,8 @@ export const findKinship = async (refs: CandidateRef[]): Promise<Kinship[]> => {
 }
 
 /**
- * Makes the entry the story's main one, at the least certainty that is shown.
+ * Makes the entry the story's main one, below what the gate and the public
+ * page take for sure: it helps the editor, who confirms it.
  *
  * @returns `false` when a sure main link or a person's article is there now
  */
@@ -86,6 +87,7 @@ export const linkMain = (
   db.transaction(async (tx) => {
     await lockStory(tx, storyId)
     const sure = sql.raw(`${LINK_MIN_CONFIDENCE}::real`)
+    const derived = sql.raw(`${DERIVED_CONFIDENCE}::real`)
     const taken = await tx.execute(sql`SELECT 1 FROM news_story_entity
         WHERE story_id = ${storyId} AND is_main AND confidence >= ${sure}
       UNION ALL SELECT 1 FROM news_article WHERE story_id = ${storyId}
@@ -96,9 +98,8 @@ export const linkMain = (
       WHERE story_id = ${storyId} AND is_main`)
     await tx.execute(sql`INSERT INTO news_story_entity
         (story_id, entity_type, entity_id, confidence, is_main)
-      VALUES (${storyId}, ${type}, ${id}, ${sure}, true)
+      VALUES (${storyId}, ${type}, ${id}, ${derived}, true)
       ON CONFLICT (story_id, entity_type, entity_id)
-      DO UPDATE SET is_main = true,
-        confidence = greatest(news_story_entity.confidence, ${sure})`)
+      DO UPDATE SET is_main = true, confidence = ${derived}`)
     return true
   })

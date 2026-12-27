@@ -7,9 +7,22 @@
 /** Doubtful matches stay out until an editor picks one. */
 export const LINK_MIN_CONFIDENCE = 0.9
 
+/**
+ * An entry we chose among a story's candidates: enough to write with and to
+ * suggest, never enough to publish or to show without an editor.
+ */
+export const DERIVED_CONFIDENCE = 0.85
+
+type Sureness = { confidence: number }
+
+// `real` columns arrive rounded, hence the margin.
+export const isSureLink = ({ confidence }: Sureness): boolean =>
+  confidence >= LINK_MIN_CONFIDENCE - 1e-6
+
+/** Sure, or chosen among the candidates. */
+export const isUsableLink = ({ confidence }: Sureness): boolean =>
+  confidence >= DERIVED_CONFIDENCE - 1e-6
+
 /** The entry the public page shows, from links ordered as that page does. */
-export const selectedLink = <T extends { confidence: number }>(
-  links: T[]
-): T | null =>
-  // `real` columns arrive rounded, hence the margin.
-  links.find((link) => link.confidence >= LINK_MIN_CONFIDENCE - 1e-6) ?? null
+export const selectedLink = <T extends Sureness>(links: T[]): T | null =>
+  links.find(isSureLink) ?? null

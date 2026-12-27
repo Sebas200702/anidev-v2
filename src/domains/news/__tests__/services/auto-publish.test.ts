@@ -72,6 +72,30 @@ describe('the gate of a new draft', () => {
     expect(images).toHaveBeenCalledWith(sure)
   })
 
+  it('holds an entry chosen among candidates, and still shows its artwork', async () => {
+    const chosen = { ...sure, confidence: 0.85 }
+    repo.readStory.mockResolvedValue({
+      ...story(),
+      type: 'announcement',
+      shown: 'f',
+      links: [chosen],
+    })
+    repo.insertDraft.mockImplementation((_, __, decide) =>
+      store(decide, { ...evidence, hasSureMain: false })
+    )
+
+    expect(await composeStory(7)).toMatchObject({ isPublished: false })
+    expect(images).toHaveBeenCalledWith(chosen)
+    expect(reading).not.toHaveBeenCalled()
+    expect(state.decided).toEqual([
+      {
+        code: 'no-entry',
+        detail:
+          'Chosen among the candidates, to be confirmed: Sousou no Frieren (anime)',
+      },
+    ])
+  })
+
   it.each([undefined, 'TRUE', '1', 'yes'])(
     'waits for a person with the switch at %s',
     async (value) => {

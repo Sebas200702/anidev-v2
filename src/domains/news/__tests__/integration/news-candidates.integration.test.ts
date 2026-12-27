@@ -92,7 +92,12 @@ describe.skipIf(!enabled)('stories with candidates', () => {
     expect(await m.composeStory(id)).toMatchObject({ composedBy: 'model' })
 
     expect(await linksOf(id)).toMatchObject([
-      { entityType: 'manga', entityId: NOVEL, isMain: true },
+      {
+        entityType: 'manga',
+        entityId: NOVEL,
+        isMain: true,
+        confidence: expect.closeTo(0.85),
+      },
     ])
     const [input] = m.writer().mock.calls[0]
     expect(input.facts[0].text).toBe(
@@ -103,7 +108,11 @@ describe.skipIf(!enabled)('stories with candidates', () => {
       'Author of Zz Death Game: Yuushi Ukai.',
     ])
     const [draft] = await m.stored(id)
-    expect(JSON.stringify(draft.doubts)).not.toContain('no-entry')
+    expect(draft.doubts).toContainEqual({
+      code: 'no-entry',
+      detail:
+        'Chosen among the candidates, to be confirmed: Zz Death Game (manga)',
+    })
   })
 
   it('links one of a franchise that shares its author', async () => {
@@ -148,6 +157,21 @@ describe.skipIf(!enabled)('stories with candidates', () => {
     const drafts = await m.stored(id)
     expect(drafts).toHaveLength(1)
     expect(drafts[0].title).toBe('After')
+  })
+
+  it('never asks again for a story without an event', async () => {
+    const id = await m.s.addStory()
+    const url = 'https://example.test/unreadable'
+    await m.s.addSignal(id, url, { labelled: true })
+    expect(await m.newsDraftRepository.pendingStoryIds(100)).not.toContain(id)
+    expect(await m.composeStory(id)).toMatchObject({ reason: 'too-few-facts' })
+    expect(await m.stored(id)).toEqual([])
+
+    await m.db
+      .update(newsSignal)
+      .set({ facts: ending })
+      .where(eq(newsSignal.storyId, id))
+    expect(await m.newsDraftRepository.pendingStoryIds(100)).toContain(id)
   })
 
   it('takes the full articles first, each group newest first', async () => {

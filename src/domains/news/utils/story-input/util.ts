@@ -3,6 +3,7 @@
  *
  * @module domains/news/utils/story-input/util
  */
+import { isUsableLink } from '@news/utils/news-links'
 import { aboutValue } from './about'
 import { withinBudget } from './budget'
 import { contextDates, contextLines } from './context'
@@ -21,18 +22,19 @@ import type {
 } from './types'
 
 export const NEWS_LANGUAGE = 'en'
-/** The scraper gives 1 to ids and 0.9 to long titles; one word gets 0.75. */
-const MIN_CONFIDENCE = 0.9
 
 const nameOf = (entry: StoryEntry): string | null => {
   const name = entry.data?.title ?? entry.data?.name
   return typeof name === 'string' && name ? name : null
 }
 
-/** The surely linked entry, the main one first. */
+/**
+ * The linked entry, the main one first. The scraper gives 1 to ids and 0.9 to
+ * long titles; a title of one word gets 0.75 and stays out.
+ */
 const linkedEntry = (entries: StoryEntry[]) =>
   entries
-    .filter((entry) => entry.confidence >= MIN_CONFIDENCE && nameOf(entry))
+    .filter((entry) => isUsableLink(entry) && nameOf(entry))
     .sort(
       (a, b) =>
         Number(b.isMain) - Number(a.isMain) || b.confidence - a.confidence

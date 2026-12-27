@@ -7,7 +7,7 @@ import {
   newsDraftRepository,
   type StoryRecord,
 } from '@news/repositories/news-draft'
-import { LINK_MIN_CONFIDENCE } from '@news/utils/news-links'
+import { isUsableLink } from '@news/utils/news-links'
 import { candidateRefs, chooseCandidate } from '@news/utils/story-candidates'
 import { mergeFacts } from '@news/utils/story-input'
 
@@ -18,9 +18,7 @@ export interface LinkedStory {
 }
 
 export const linkStory = async (story: StoryRecord): Promise<LinkedStory> => {
-  const isLinked = story.links.some(
-    (link) => link.isMain && link.confidence >= LINK_MIN_CONFIDENCE - 1e-6
-  )
+  const isLinked = story.links.some((link) => link.isMain && isUsableLink(link))
   const refs = isLinked ? [] : candidateRefs(story.signals)
   if (refs.length === 0) return { story }
   const { found, kin } = await newsDraftRepository.readCandidates(refs)

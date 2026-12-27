@@ -141,6 +141,22 @@ describe.skipIf(!enabled)('automatic publication on PostgreSQL', () => {
     expect((await stored(id)).doubts).toContainEqual({ code: 'no-entry' })
   })
 
+  it('holds an entry chosen among candidates', async () => {
+    const id = await story()
+    await m.db
+      .update(newsStoryEntity)
+      .set({ confidence: 0.85 })
+      .where(eq(newsStoryEntity.storyId, id))
+
+    await m.composeStory(id)
+
+    const row = await stored(id)
+    expect(row.status).toBe('draft')
+    expect(row.doubts).toContainEqual(
+      expect.objectContaining({ code: 'no-entry' })
+    )
+  })
+
   it('stops at ten a day, even for calls at once', async () => {
     const stories: number[] = []
     for (let n = 0; n < 12; n++) stories.push(await story())
