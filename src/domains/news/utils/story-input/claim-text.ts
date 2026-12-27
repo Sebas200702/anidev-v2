@@ -9,7 +9,7 @@ const ROLE_LABELS: Record<DateRole, string> = {
   broadcast: 'Broadcast start date',
   film: 'Film release date',
   stream: 'Streaming start date',
-  event: 'Date of an event',
+  event: 'Date of an event, not of a season or premiere',
   release: 'Book or disc release date',
   announcement: 'Date of the announcement',
 }

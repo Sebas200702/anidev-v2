@@ -87,4 +87,35 @@ describe.skipIf(!enabled)('facts that arrive later', () => {
     )
     expect(await pending()).not.toContain(id)
   })
+
+  it('names who died on a draft a person asked for, once, keeping its text', async () => {
+    m.writer().mockReset().mockResolvedValue(answer('Asked too'))
+    const id = await m.story('late')
+    await m.composeStory(id)
+    await m.recomposeStory(id)
+    const before = await rows(id)
+
+    for (const date of ['2027-07-07', '2027-08-08']) {
+      await m.db
+        .update(newsSignal)
+        .set({
+          facts: {
+            ...facts,
+            dated: [`premiere|${date}|News safe`],
+            deceased: ['Emi Oka'],
+          },
+        })
+        .where(eq(newsSignal.storyId, id))
+      await m.composeStory(id)
+    }
+
+    const after = await rows(id)
+    const codes = (after.doubts as { code: string }[]).map(({ code }) => code)
+    expect(after.title).toBe(before.title)
+    for (const code of ['deceased', 'facts-changed', 'read-from']) {
+      expect(codes.filter((found) => found === code)).toHaveLength(1)
+    }
+    const story = await m.newsDraftRepository.readStory(id)
+    expect(story?.article?.isStale).toBe(true)
+  })
 })

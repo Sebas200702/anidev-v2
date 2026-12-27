@@ -6,6 +6,7 @@ import {
 } from '@news/__tests__/services/composer-support'
 import { material, signal } from '@news/__tests__/utils/story-material'
 import { composeStory } from '@news/services/composer'
+import { factsMark } from '@news/utils/facts-mark'
 
 const repo = vi.hoisted(() => ({
   readStory: vi.fn(),
@@ -26,6 +27,10 @@ vi.mock('@news/cache/compose-lock/cache', () => ({
   composeLock: { take: async () => 'token', release: vi.fn() },
 }))
 vi.mock('@ai/agents/news-writer/agent', () => ({ writeNewsArticle: write }))
+vi.mock('@news/services/source-pages', () => ({
+  hasArticlePage: () => true,
+  readSourcePages: async () => ({ pages: [], isSuspicious: false }),
+}))
 vi.mock('@news/services/news-artwork/service', () => ({
   newsArtworkService: { options: async () => [] },
 }))
@@ -79,6 +84,27 @@ describe('a story of one sentence', () => {
     repo.readStory.mockResolvedValue(story(draftRow({ mark })))
     expect(await composeStory(7)).toMatchObject({ needsFacts: true })
     expect(repo.replaceDraft).toHaveBeenCalledTimes(1)
+  })
+
+  it('replaces a draft still marked as told from other facts', async () => {
+    const kind = factsMark([signal({ facts: held.facts })]).split(':')[1]
+    const mark = { detail: 'old', kind }
+    repo.readStory.mockResolvedValue(
+      story(draftRow({ mark, isStale: true }), {
+        signals: [signal({ facts: held.facts })],
+      })
+    )
+    expect(await composeStory(7)).toMatchObject({ needsFacts: true })
+  })
+
+  it('keeps a good draft whose page is not read, warning nobody', async () => {
+    const kind = factsMark([signal({ facts: held.facts })]).split(':')[1]
+    const mark = { detail: 'old', kind }
+    repo.readStory.mockResolvedValue(
+      story(draftRow({ mark }), { signals: [signal({ facts: held.facts })] })
+    )
+    expect(await composeStory(7)).toMatchObject({ reason: 'too-few-facts' })
+    expect(repo.markFacts).toHaveBeenCalledWith(3, expect.anything(), false, [])
   })
 
   it('never replaces what a person touched', async () => {

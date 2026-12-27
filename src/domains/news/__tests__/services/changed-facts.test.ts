@@ -7,7 +7,7 @@ import {
   failure,
   story,
 } from '@news/__tests__/services/composer-support'
-import { material } from '@news/__tests__/utils/story-material'
+import { material, signal } from '@news/__tests__/utils/story-material'
 import { factsMark } from '@news/utils/facts-mark'
 
 const repo = vi.hoisted(() => ({
@@ -19,6 +19,7 @@ const repo = vi.hoisted(() => ({
   markAsked: vi.fn(),
 }))
 const write = vi.hoisted(() => vi.fn())
+const loaded = vi.hoisted(() => ({ facts: null as object | null }))
 
 vi.mock('@config/env', () => ({ env: {} }))
 vi.mock('@news/repositories/news-draft/repository', () => ({
@@ -38,7 +39,10 @@ vi.mock('@news/services/public-change/service', () => ({
   newsPublicChange: vi.fn(),
 }))
 vi.mock('@news/services/composer/material', () => ({
-  loadMaterial: async () => material(),
+  loadMaterial: async () =>
+    material(
+      loaded.facts ? { signals: [signal({ facts: loaded.facts })] } : {}
+    ),
 }))
 
 const now = factsMark(material().signals)
@@ -50,6 +54,7 @@ const held = (over: Parameters<typeof draftRow>[0] = {}) =>
 
 beforeEach(() => {
   vi.resetAllMocks()
+  loaded.facts = null
   repo.replaceDraft.mockResolvedValue({ id: 3, slug: 'a' })
   write.mockResolvedValue(answer)
 })
@@ -86,7 +91,8 @@ describe('the automatic run over a held draft', () => {
     expect(repo.markFacts).toHaveBeenCalledWith(
       3,
       { detail: 'new', kind: now },
-      false
+      false,
+      []
     )
   })
 
@@ -97,7 +103,7 @@ describe('the automatic run over a held draft', () => {
 
     repo.readStory.mockResolvedValue(held({ mark, isTouched: true }))
     expect(await composeStory(7)).toMatchObject({ reason: 'exists' })
-    expect(repo.markFacts).toHaveBeenCalledWith(3, expect.anything(), false)
+    expect(repo.markFacts).toHaveBeenCalledWith(3, expect.anything(), false, [])
   })
 
   it('does not try again after no model answered', async () => {
@@ -106,7 +112,7 @@ describe('the automatic run over a held draft', () => {
 
     await composeStory(7)
 
-    expect(repo.markFacts).toHaveBeenCalledWith(3, expect.anything(), true)
+    expect(repo.markFacts).toHaveBeenCalledWith(3, expect.anything(), true, [])
   })
 
   it.each([{ isTouched: true }, { composedBy: 'person' as const }])(
@@ -117,9 +123,40 @@ describe('the automatic run over a held draft', () => {
       expect(await composeStory(7)).toMatchObject({ reason: 'exists' })
       expect(write).not.toHaveBeenCalled()
       expect(repo.replaceDraft).not.toHaveBeenCalled()
-      expect(repo.markFacts).toHaveBeenCalledWith(3, expect.anything(), true)
+      expect(repo.markFacts).toHaveBeenCalledWith(
+        3,
+        expect.anything(),
+        true,
+        []
+      )
     }
   )
+
+  describe('when a source calls somebody dead', () => {
+    const [row] = material().signals
+    const signals = [
+      { ...row, facts: { ...(row.facts as object), deceased: ['Emi Oka'] } },
+    ]
+    const doubt = expect.objectContaining({ code: 'deceased' })
+    const gone = (over = {}) => ({ ...held(over), signals })
+
+    it.each([
+      { isTouched: true },
+      { isTouched: true, mark: { detail: 'old', kind: factsMark(signals) } },
+    ])('keeps a touched text and always says so (%o)', async (over) => {
+      repo.readStory.mockResolvedValue(gone(over))
+
+      expect(await composeStory(7)).toMatchObject({ reason: 'exists' })
+      expect(repo.markFacts.mock.calls[0][3]).toEqual([doubt])
+    })
+
+    it('puts the plain draft in place when no model answers', async () => {
+      repo.readStory.mockResolvedValue(gone())
+      write.mockResolvedValue(failure('no-provider'))
+
+      expect(await composeStory(7)).toMatchObject({ composedBy: 'template' })
+    })
+  })
 
   it('leaves a touched placeholder to the person', async () => {
     repo.readStory.mockResolvedValue(
@@ -127,6 +164,46 @@ describe('the automatic run over a held draft', () => {
     )
 
     expect(await composeStory(7)).toMatchObject({ reason: 'exists' })
+  })
+})
+
+describe('a draft that tells an event as a premiere', () => {
+  const told = {
+    ...answer,
+    output: {
+      ...answer.output,
+      body: [
+        {
+          subheading: null,
+          text: 'The new season is scheduled for July 2027.',
+          factIds: ['f1'],
+        },
+      ],
+    },
+  }
+
+  beforeEach(() => {
+    loaded.facts = {
+      labelled: true,
+      events: ['new-season'],
+      eventWork: 'Foo',
+      eventSeason: '2',
+      cast: ['Vera: Emi Oka'],
+      dated: ['event|2027-07|Foo season 2'],
+    }
+    repo.readStory.mockResolvedValue(held())
+  })
+
+  it('is asked for once more', async () => {
+    write.mockResolvedValueOnce(told).mockResolvedValue(answer)
+    expect(await composeStory(7)).toMatchObject({ composedBy: 'model' })
+    expect(write).toHaveBeenCalledTimes(2)
+  })
+
+  it('becomes the plain draft when it says so again', async () => {
+    write.mockResolvedValue(told)
+    expect(await composeStory(7)).toMatchObject({ composedBy: 'template' })
+    expect(write).toHaveBeenCalledTimes(2)
   })
 })
 

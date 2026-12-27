@@ -14,6 +14,7 @@ import {
   newsHeadline,
   newsSentence,
   newsValues,
+  openPeople,
   sentence,
   type StoryInput,
   tellNew,
@@ -29,6 +30,23 @@ const short = (text: string, max: number) =>
   text.length <= max
     ? text
     : `${text.slice(0, max - 1).replace(/[\s,]+\S*$/, '')}…`
+
+/** For a draft with nothing else: what the page gives of the work. */
+const openLines = (story: StoryInput): string[] => {
+  // Of a spin-off's page, it may be the first work's.
+  if (story.relation === 'spin-off' && !story.eventName) return []
+  const people = openPeople(story)
+  const dates = story.claims.filter(
+    (claim) =>
+      claim.kind === 'date' &&
+      claim.novelty === 'unknown' &&
+      claim.date.role !== 'release'
+  )
+  return [
+    ...tellNew(story.work ?? '', dates),
+    ...(people.length ? [includes(people)] : []),
+  ]
+}
 
 /** What follows the headline; the summary is never one of the others. */
 const partsOf = (story: StoryInput, title: string) => {
@@ -53,8 +71,10 @@ const partsOf = (story: StoryInput, title: string) => {
     ...(known.length
       ? [includes(known).replace(/^the/, 'the already known')]
       : []),
-  ].map(sentence)
-  return { summary, text: rest.join(' ') }
+  ]
+  const isBare = !summary && rest.length === 0
+  const text = (isBare ? openLines(story) : rest).map(sentence).join(' ')
+  return { summary, text }
 }
 
 /** @returns `null` without the main claim. */

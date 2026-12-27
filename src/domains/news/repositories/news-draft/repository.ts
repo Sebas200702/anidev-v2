@@ -5,6 +5,7 @@
  */
 import { db } from '@db/client'
 import type { NewsDraft } from '@news/types'
+import type { Doubt } from '@news/utils/news-doubts'
 import type { CandidateRef } from '@news/utils/story-candidates'
 import { NEWS_LANGUAGE } from '@news/utils/story-input'
 import { wrapDb } from '@shared/errors/db-errors'
@@ -30,9 +31,14 @@ export const newsDraftRepository = {
     wrapDb('[NEWS_LINK]', {}, () => linkMain(storyId, entry)),
   publishedToday: () =>
     wrapDb('[NEWS_PUBLISHED_TODAY]', {}, () => countPublishedToday(db)),
-  markFacts: (articleId: number, mark: FactsMark, isChanged: boolean) =>
+  markFacts: (
+    articleId: number,
+    mark: FactsMark,
+    isChanged: boolean,
+    deceased: Doubt[]
+  ) =>
     wrapDb('[NEWS_DRAFT_MARK]', {}, () =>
-      writeFactsMark(articleId, mark, isChanged)
+      writeFactsMark(articleId, mark, isChanged, deceased)
     ),
   markAsked: (articleId: number) =>
     wrapDb('[NEWS_DRAFT_ASKED]', {}, () => writeAsked(articleId)),

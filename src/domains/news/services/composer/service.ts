@@ -7,33 +7,20 @@ import { composeLock } from '@news/cache/compose-lock'
 import {
   type ExistingArticle,
   newsDraftRepository,
-  type StoryRecord,
 } from '@news/repositories/news-draft'
-import { hasArticlePage } from '@news/services/source-pages'
 import { newsPublicChange } from '@news/services/public-change'
 import { blocker, type Mode } from './blocker'
 import { isBrief } from '@news/utils/story-input'
 import { hasNewFacts, noteUnwritten } from './changed'
 import { prepare } from './gate'
+import { isKept, mayShorten } from './keep'
 import { type LinkedStory, linkStory } from './link'
 import { loadMaterial } from './material'
 import { storePlaceholder } from './placeholder'
 import { skip } from './skip'
-import { type ReadStory, readStorySources } from './sources'
+import { readStorySources } from './sources'
 import type { ComposeResult } from './types'
 import { writeDraft } from './write'
-
-/** A brief takes the place of a draft unless it only lost the article's page. */
-const mayShorten = (
-  { signals, article }: StoryRecord,
-  { built, sources }: ReadStory,
-  mode: Mode
-): boolean => {
-  if (!article) return true
-  if (mode !== 'compose' || !built.main.isFound) return false
-  const isOurs = article.composedBy === 'template' || sources !== null
-  return isOurs || !hasArticlePage(signals)
-}
 
 const compose = async (
   { story, unclear }: LinkedStory,
@@ -52,9 +39,9 @@ const compose = async (
       ? storePlaceholder(story, built, unclear)
       : skip(story.id, 'too-few-facts')
   }
-  const { draft, quotaExhausted } = await writeDraft(built, sources)
-  const isWorthKeeping = previous && previous.composedBy !== 'template'
-  if (isWorthKeeping && draft?.composedBy !== 'model') {
+  const written = await writeDraft(built, sources)
+  const { draft, quotaExhausted } = written
+  if (isKept(story, previous, written, mode)) {
     return skip(story.id, 'no-model', quotaExhausted)
   }
   if (!draft) return skip(story.id, 'too-few-facts', quotaExhausted)

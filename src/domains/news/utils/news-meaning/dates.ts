@@ -38,17 +38,26 @@ const gapOf = (hit: RegExpExecArray, start: number, end: number) => {
   return hit.index >= end ? hit.index - end + 20 : null
 }
 
-/** What the sentence is about decides before any verb. */
-const subjectRole = (sentence: string): Group | undefined => {
+const OCCASION = /\b(event|festival|expo|concert|convention)\b/i
+const SEASON =
+  /\b(seasons?|series|anime|film|movie|premi[eè]res?|release|scheduled|slated|airs?|debuts?|starts?|begins?)\b/i
+
+/**
+ * What the sentence is about decides before any verb. An event named after the
+ * season and its date does not make the date the event's.
+ */
+const subjectRole = (sentence: string, start: number): Group | undefined => {
   if (/\b(volumes?|blu-?ray|dvd)\b/i.test(sentence)) return 'release'
-  return /\b(event|festival|expo|concert|convention)\b/i.test(sentence)
-    ? 'event'
-    : undefined
+  const occasion = OCCASION.exec(sentence)
+  if (!occasion) return undefined
+  if (occasion.index < start) return 'event'
+  const isOther = SEASON.test(sentence.slice(0, occasion.index))
+  return isOther ? 'start' : 'event'
 }
 
 /** The cue closest to the date, before it or right after. */
 const roleNear = (sentence: string, start: number, end: number) => {
-  const subject = subjectRole(sentence)
+  const subject = subjectRole(sentence, start)
   if (subject) return subject
   let best: { group: Group; gap: number } | undefined
   for (const [group, cue] of CUES) {
@@ -97,6 +106,13 @@ const covers = ({ value }: DatedFact, said: Mention) => {
   if (said.month && Number(part) !== said.month) return false
   return !said.day || Number(day) === said.day
 }
+
+/** @returns Whether the only facts with this date are of an event. */
+export const isOnlyEventDate = (text: string, facts: DatedFact[]): boolean =>
+  mentions(text).some((said) => {
+    const own = facts.filter((fact) => covers(fact, said))
+    return own.length > 0 && own.every(({ role }) => role === 'event')
+  })
 
 /** @returns The dates of the sentence no fact gives with that meaning. */
 export const wrongDates = (sentence: string, facts: DatedFact[]): string[] =>

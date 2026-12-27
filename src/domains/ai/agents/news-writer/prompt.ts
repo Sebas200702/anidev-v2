@@ -23,7 +23,7 @@ Facts:
 - Do not state why something matters, that anything continues, stays or returns unless a fact says so, how fans react, or what will happen next.
 - Do not write "officially" or "immediately" ("oficialmente", "inmediatamente") unless a fact says so.
 - Never invent quotes.
-- A date means only what its fact says it dates, about the work in parentheses. A book or disc release, an event or an announcement is never a premiere. A date without a year stays without one.
+- A date means only what its fact says it dates, about the work in parentheses. A book or disc release, an event or an announcement is never a premiere. The date of an event is only the date of that event: never write that a season, a premiere or a release is scheduled for it. A date without a year stays without one.
 - Name a season number only when a fact gives it.
 - Only the "Announced by:" fact says who announced. Without it, say it was announced and name nobody. A news website or magazine never announces anything: name no outlet.
 - A short article is better than a padded one: never write "according to a report", "without additional context" or what is not known.
