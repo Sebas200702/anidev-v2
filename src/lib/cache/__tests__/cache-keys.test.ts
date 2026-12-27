@@ -103,12 +103,12 @@ describe('versioned cache keys are byte-identical to the legacy literals', () =>
     expect(CacheKeyPrefix.AnimeTimeline).toBe('anime:timeline:v1')
     expect(CacheKeyPrefix.MusicDetails).toBe('music:details:v2')
     expect(CacheKeyPrefix.MusicList).toBe('music:list:v7')
-    expect(CacheKeyPrefix.MusicArtistSearch).toBe('music:artist-search:v4')
+    expect(CacheKeyPrefix.MusicArtistSearch).toBe('music:artist-search:v5')
     expect(CacheKeyPrefix.RichTextLinks).toBe('rich-text:links:v1')
     expect(CacheKeyPrefix.SearchAll).toBe('search:all:v6')
     expect(CacheKeyPrefix.SearchTrending).toBe('search:trending:v1')
-    expect(CacheKeyPrefix.SearchPreview).toBe('search:preview:v5')
-    expect(CacheKeyPrefix.HomeTrending).toBe('search:home-trending:v5')
+    expect(CacheKeyPrefix.SearchPreview).toBe('search:preview:v6')
+    expect(CacheKeyPrefix.HomeTrending).toBe('search:home-trending:v6')
   })
 })
 
@@ -128,7 +128,7 @@ describe('literal-suffix caches keep their legacy version', () => {
       personCredits: 3,
       personDecadeAnime: 3,
       personPositionCredits: 3,
-      artistDetail: 6,
+      artistDetail: 7,
     })
     const people = await import('@people/constants')
     expect(people.CHARACTER_SEARCH_CACHE_VIEW).toBe('search:v4')
@@ -148,10 +148,10 @@ describe('search and user cache keys are byte-identical to the legacy literals',
       'search:all:v6:{"limit":2,"q":"frieren"}:stale'
     )
     expect(searchPreviewCache.key({ type: 'anime', id: 52991 })).toBe(
-      'search:preview:v5:anime:52991'
+      'search:preview:v6:anime:52991'
     )
     expect(searchTrendingCache.key(8)).toBe('search:trending:v1:8')
-    expect(homeTrendingCache.key()).toBe('search:home-trending:v5')
+    expect(homeTrendingCache.key()).toBe('search:home-trending:v6')
     expect(userProfileCache.key('bob')).toBe('user:profile:bob')
   })
 })

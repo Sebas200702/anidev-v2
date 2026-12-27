@@ -46,5 +46,6 @@ export const mediaServiceConfig: MediaServiceConfig = {
     MediaEntity.STUDIO,
     MediaEntity.EPISODE,
     MediaEntity.MUSIC,
+    MediaEntity.ARTIST,
   ],
 }

@@ -14,10 +14,14 @@ const m = vi.hoisted(() => ({
   getSongs: vi.fn(),
   getAnime: vi.fn(),
   getVoices: vi.fn(),
+  getGallery: vi.fn(),
   warn: vi.fn(),
 }))
 vi.mock('@music/services/artist-detail', () => ({
   artistDetailService: { getSongs: m.getSongs, getAnime: m.getAnime },
+}))
+vi.mock('@music/services/artist-media', () => ({
+  artistMediaService: { getGallery: m.getGallery },
 }))
 vi.mock('@people/services/person', () => ({
   personService: { getVoices: m.getVoices },
@@ -41,9 +45,22 @@ beforeEach(() => {
   m.getSongs.mockResolvedValue(page(['s1', 's2'], 10))
   m.getAnime.mockResolvedValue(page(['a1'], 3))
   m.getVoices.mockResolvedValue(page(['v1'], 1))
+  m.getGallery.mockResolvedValue({ value: ['m1'], isStale: false })
 })
 
 describe('loadArtistPage', () => {
+  it('loads the images on every tab, for the nav', async () => {
+    const sections = await loadArtistPage(artist, 'media', 1)
+
+    expect(m.getGallery).toHaveBeenCalledWith(4)
+    expect(sections.media).toEqual(['m1'])
+    expect(sections.songs).toBeNull()
+    expect(sections.anime).toBeNull()
+
+    m.getGallery.mockRejectedValue(new Error('down'))
+    expect((await loadArtistPage(artist, 'songs', 1)).media).toBeNull()
+  })
+
   it('overview loads the three sections with the overview limits', async () => {
     const sections = await loadArtistPage(artist, 'overview', 1)
 
@@ -63,6 +80,7 @@ describe('loadArtistPage', () => {
       songs: { items: [{ row: 's1' }, { row: 's2' }], total: 10 },
       anime: { items: ['a1'], total: 3 },
       voices: { items: ['v1'], total: 1 },
+      media: ['m1'],
     })
   })
 

@@ -6,6 +6,7 @@
 import { personService } from '@people/services/person'
 import { mapSearchResultRows } from '@search/mappers/search-result-row'
 import { artistDetailService } from '@music/services/artist-detail'
+import { artistMediaService } from '@music/services/artist-media'
 import type { ArtistDetail } from '@music/types'
 import {
   ARTIST_OVERVIEW_LIMITS,
@@ -46,8 +47,8 @@ const voicesRequest = (tab: ArtistTab, page: number, isOverview: boolean) =>
 const skip = Promise.resolve(null)
 
 /**
- * Loads the lists the active tab shows (and the voice-role total every tab
- * needs for its nav count).
+ * Loads the lists the active tab shows (plus the voice-role total and the
+ * images every tab needs for its nav counts).
  *
  * @param artist - The resolved artist
  * @param tab - Active tab
@@ -67,7 +68,7 @@ export const loadArtistPage = async (
   const isOverview = tab === 'overview'
   const needsSongs = isOverview || tab === 'songs'
   const needsAnime = isOverview || tab === 'anime'
-  const [songs, anime, voices] = await Promise.allSettled([
+  const [songs, anime, voices, media] = await Promise.allSettled([
     needsSongs
       ? artistDetailService.getSongs(artist.id, getRequest(tab, 'songs', page))
       : skip,
@@ -80,10 +81,12 @@ export const loadArtistPage = async (
           artist.malId,
           voicesRequest(tab, page, isOverview)
         ),
+    artistMediaService.getGallery(artist.id),
   ])
   const loadedSongs = settle(songs, 'songs')
   const loadedAnime = settle(anime, 'anime')
   const loadedVoices = settle(voices, 'voices')
+  const loadedMedia = settle(media, 'media')
   return {
     songs: loadedSongs
       ? {
@@ -97,5 +100,6 @@ export const loadArtistPage = async (
       : null,
     anime: loadedAnime ? toList(loadedAnime) : null,
     voices: loadedVoices ? toList(loadedVoices) : null,
+    media: loadedMedia?.value ?? null,
   }
 }

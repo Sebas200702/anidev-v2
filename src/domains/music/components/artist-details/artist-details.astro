@@ -41,6 +41,7 @@ const tabs = getAvailableArtistTabs({
   songs: artist.themes,
   anime: artist.anime,
   voices: voiceRoles,
+  media: sections.media?.length ?? 0,
 }).map((link) => ({
   ...link,
   href: buildArtistTabHref({ id: artist.id, slug, tab: link.id }),

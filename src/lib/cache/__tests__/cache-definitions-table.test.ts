@@ -256,7 +256,7 @@ const ROWS: Row[] = (
       'artistDetailCache',
       '@music/cache/artist-detail/cache',
       [5],
-      'music:artist-detail:detail:v6:5',
+      'music:artist-detail:detail:v7:5',
       3600,
     ],
     [
@@ -270,7 +270,7 @@ const ROWS: Row[] = (
       'artistSearchCache',
       '@music/cache/artist-search/cache',
       [{ q: 'a', page: 1 }],
-      'music:artist-search:v4:{"page":1,"q":"a"}',
+      'music:artist-search:v5:{"page":1,"q":"a"}',
       3600,
     ],
     [
@@ -341,7 +341,7 @@ const ROWS: Row[] = (
       'homeTrendingCache',
       '@search/cache/home-trending/cache',
       [],
-      'search:home-trending:v5',
+      'search:home-trending:v6',
       86400,
     ],
     [
@@ -369,7 +369,7 @@ const ROWS: Row[] = (
       'searchPreviewCache',
       '@search/cache/search-preview/cache',
       [{ type: 'anime', id: 5 }],
-      'search:preview:v5:anime:5',
+      'search:preview:v6:anime:5',
       86400,
     ],
     [

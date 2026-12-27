@@ -3,6 +3,7 @@
  *
  * @module domains/music/mappers/artist-detail/mapper
  */
+import { toArtistImageUrl } from '@media/mappers/artist-gallery'
 import { buildMediaUrl } from '@media/mappers/media-url'
 import type {
   ArtistDetail,
@@ -43,8 +44,8 @@ const matchStaff = ({ name, malId, ...row }: ArtistDetailRow) => {
   return { malId, name: staffName, birthday: staffBirthday, about }
 }
 
-/** The portrait of the artist; other image sources go before the staff one. */
-const artistImageUrl = (staffMalId: number | undefined): string | null =>
+/** The portrait of the linked staff row, for an artist without its own. */
+const staffImageUrl = (staffMalId: number | undefined): string | null =>
   staffMalId === undefined
     ? null
     : buildMediaUrl({
@@ -67,9 +68,9 @@ const formatFormed = (date: string | null, precision: string | null) =>
  * Maps one artist with its counts to {@link ArtistDetail}.
  *
  * @remarks
- * The portrait is the linked MAL staff poster (like the artist cards);
- * without a staff row there is none, and neither are the birth date,
- * facts or links, which all come from that row's text.
+ * The portrait is the artist's own, else the linked MAL staff poster (like
+ * the artist cards). Without a staff row there are neither birth date, facts
+ * nor links, which all come from that row's text.
  */
 export const mapArtistDetail = ({
   artist,
@@ -88,7 +89,8 @@ export const mapArtistDetail = ({
     id,
     name,
     malId: person?.malId ?? null,
-    imageUrl: artistImageUrl(person?.malId),
+    imageUrl:
+      toArtistImageUrl(id, artist.media) ?? staffImageUrl(person?.malId),
     backdropUrl: backdropUrl ?? null,
     birthday: formatPartialDate(birthday, 'short') || null,
     bio: extractArtistBio(about),

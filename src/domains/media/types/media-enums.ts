@@ -24,6 +24,8 @@ export enum MediaEntity {
   STUDIO = 'studio',
   EPISODE = 'episode',
   MUSIC = 'music',
+  /** Keyed by `artist.id`, not a MyAnimeList id. */
+  ARTIST = 'artist',
 }
 
 /**

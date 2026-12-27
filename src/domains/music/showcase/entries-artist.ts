@@ -4,6 +4,7 @@
  * @module domains/music/showcase/entries-artist
  */
 import type { ShowcaseEntry } from '@components/showcase'
+import { mediaItemsFixture } from '@people/showcase/fixtures-media'
 import { ArtistDetails } from '@music/components/artist-details'
 import { artistDetailFixture } from '@music/fixtures/artist-detail'
 
@@ -18,7 +19,12 @@ export const artistShowcaseEntries: readonly ShowcaseEntry[] = [
       tab: 'overview',
       slug: 'nana-mizuki',
       artist: artistDetailFixture,
-      sections: { songs: null, anime: null, voices: null },
+      sections: {
+        songs: null,
+        anime: null,
+        voices: null,
+        media: mediaItemsFixture(3),
+      },
       page: 1,
     },
     controls: [

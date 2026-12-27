@@ -26,4 +26,5 @@ export interface ArtistTabCounts {
   songs: number
   anime: number
   voices: number
+  media: number
 }

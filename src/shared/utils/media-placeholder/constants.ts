@@ -78,6 +78,7 @@ export const MEDIA_PLACEHOLDER_BY_ENTITY: Readonly<
   studio: { fallback: 'studio-logo' },
   episode: { fallback: 'episode-thumbnail' },
   music: { fallback: 'music-cover' },
+  artist: { fallback: 'staff-photo' },
 }
 
 /** `/placeholders/{name}.svg`: no other folder, no `..`. */

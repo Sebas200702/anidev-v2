@@ -9,6 +9,7 @@ import { music } from '@db/schemas/music'
 import { musicArtist } from '@db/schemas/music-relations'
 import { artistExternalLink } from '@db/schemas/entity-external-link'
 import { staff, staffAlternativeName } from '@db/schemas/staff'
+import { artistMediaSql } from '@media/repositories/artist-media'
 import { safeMusicFilter } from '@music/repositories/safe-music'
 import { themeYearSql } from '@music/repositories/theme-year'
 import type {
@@ -44,7 +45,7 @@ const countOfType = (type: 'OP' | 'ED') =>
  */
 export const artistDetailRepository = {
   /**
-   * Loads one artist with the birth date and biography of its staff row.
+   * Loads one artist with its posters and the birth date and biography of its staff row.
    *
    * @param id - Internal artist id
    * @returns The row, or `undefined` when the artist does not exist
@@ -68,6 +69,7 @@ export const artistDetailRepository = {
           staffFamilyName: staff.familyName,
           staffAliases: staffAliasesSql(),
           staffBirthday: staff.birthday,
+          media: artistMediaSql(artist.id),
         })
         .from(artist)
         .leftJoin(staff, eq(staff.malId, artist.malId))

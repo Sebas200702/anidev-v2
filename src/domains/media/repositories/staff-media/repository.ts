@@ -83,6 +83,7 @@ export const staffMediaRepository = {
           mediaType: staffMedia.mediaType,
           src: staffMedia.src,
           size: staffMedia.size,
+          duplicateOf: staffMedia.duplicateOf,
         })
         .from(staffMedia)
         .where(eq(staffMedia.staffId, staffId))

@@ -8,6 +8,7 @@ import {
   buildArtistSlug,
   buildArtistTabHref,
 } from '@music/utils/artist-page-tab'
+import { toArtistImageUrl } from '@media/mappers/artist-gallery'
 import { toStaffPortraitId } from '@music/utils/same-person'
 import { buildCharacterHref, buildPersonHref } from '@people/utils/people-href'
 import type {
@@ -79,9 +80,10 @@ export const mapArtistEntry = (row: TrendingArtistRow): TrendingEntry => {
       tab: DEFAULT_ARTIST_TAB,
     }),
     imageUrl:
-      row.hasPortrait && staffId
+      toArtistImageUrl(row.id, row.media) ??
+      (row.hasPortrait && staffId
         ? buildPortraitUrl('staff', staffId, 'large')
-        : undefined,
+        : undefined),
     workUrls: buildPosterUrls(row.topSongs.map((song) => song.animeId)),
     metric: { label: 'Theme songs', value: String(row.songs) },
     fields: [

@@ -118,6 +118,7 @@ export const GUARDED_PAYLOADS: Partial<Record<CacheVersionName, unknown>> = {
   personProfile: personProfileFixture,
   peopleMedia: mediaItemsFixture(1),
   artistDetail: artistDetailFixture,
+  artistMedia: mediaItemsFixture(1),
   producerStudioPage: studioPageFixture,
 }
 

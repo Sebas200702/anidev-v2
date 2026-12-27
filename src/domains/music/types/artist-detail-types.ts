@@ -3,6 +3,7 @@
  *
  * @module domains/music/types/artist-detail
  */
+import type { MediaAsset } from '@media/types/media-types'
 import type { EntityLink } from '@people/utils/external-links'
 
 /** `artist` row joined to the staff profile it links to by `malId`. */
@@ -24,6 +25,8 @@ export interface ArtistDetailRow {
   staffFamilyName: string | null
   staffAliases: string[] | null
   staffBirthday: string | null
+  /** Its own posters, preferred first. */
+  media?: MediaAsset[]
 }
 
 /** Themes of an artist (parental floor applied), split by type. */

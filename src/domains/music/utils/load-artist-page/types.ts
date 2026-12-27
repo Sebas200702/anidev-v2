@@ -3,7 +3,7 @@
  *
  * @module domains/music/utils/load-artist-page/types
  */
-import type { AnimeCard } from '@anime/types'
+import type { AnimeCard, AnimeMediaItem } from '@anime/types'
 import type { PersonVoice } from '@people/types'
 import type { SearchResultRow } from '@search/mappers/search-result-row'
 
@@ -22,4 +22,6 @@ export interface ArtistPageSections {
   anime: ArtistList<AnimeCard> | null
   /** Always `null` for an artist without a linked staff row. */
   voices: ArtistList<PersonVoice> | null
+  /** Loaded on every tab: the nav counts it. */
+  media: AnimeMediaItem[] | null
 }

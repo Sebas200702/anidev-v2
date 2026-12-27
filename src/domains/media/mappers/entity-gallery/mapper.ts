@@ -1,5 +1,5 @@
 /**
- * Builds the image gallery of a character or a person.
+ * Builds the image gallery of a character, a person or an artist.
  *
  * @module domains/media/mappers/entity-gallery/mapper
  */
@@ -12,16 +12,17 @@ import { isProviderPlaceholderUrl } from '@media/utils/provider-placeholder'
  * One item per stored picture, placeholders left out.
  *
  * @remarks
- * `/media` numbers the character and staff rows of a group by `id`, without
- * placeholders, so the URLs are built in that order; the items keep the order
- * of `assets` (priority).
+ * `/media` numbers the rows of a group by `id`, without placeholders, so the
+ * URLs are built in that order; the items keep the order of `assets`
+ * (priority). Rows marked `duplicateOf` are numbered like the rest, then left
+ * out, so marking one moves no URL.
  *
  * @param entity - Entity segment of the URL
- * @param entityId - MyAnimeList id
+ * @param entityId - MyAnimeList id (`artist.id` for an artist)
  * @param assets - Rows of the entity, ordered by priority then id
  */
 export const mapEntityGallery = (
-  entity: 'character' | 'staff',
+  entity: 'character' | 'staff' | 'artist',
   entityId: number,
   assets: MediaAsset[]
 ): MediaItem[] => {
@@ -33,7 +34,8 @@ export const mapEntityGallery = (
   )
   const byId = new Map(addressed.map((item) => [item.id, item]))
   const seen = new Set<string>()
-  return usable.flatMap(({ id, src }) => {
+  return usable.flatMap(({ id, src, duplicateOf }) => {
+    if (duplicateOf != null) return []
     const key = toPictureKey(src)
     const item = byId.get(id)
     if (!item || seen.has(key)) return []

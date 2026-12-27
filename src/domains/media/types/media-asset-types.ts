@@ -110,4 +110,6 @@ export interface MediaAsset {
   width?: number | null
   /** Pixel height of the artwork, `null`/absent when not measured yet. */
   height?: number | null
+  /** Row of the same table holding this picture; galleries skip such rows. */
+  duplicateOf?: number | null
 }

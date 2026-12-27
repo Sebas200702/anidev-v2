@@ -16,6 +16,7 @@ const { animeGet, findFirstAnime, getSources, resolveCoverUrl } = h
 vi.mock('@media/repositories/anime-media', () => factories.anime())
 vi.mock('@media/repositories/character-media', () => factories.character())
 vi.mock('@media/repositories/producer-media', () => factories.producer())
+vi.mock('@media/repositories/artist-media', () => factories.artist())
 vi.mock('@media/repositories/staff-media', () => factories.staff())
 vi.mock('@media/repositories/episode-media', () => factories.episode())
 vi.mock('@music/services/music-cover', () => factories.musicCover())

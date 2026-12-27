@@ -71,3 +71,20 @@ links SHALL show only when present.
 
 Artist search cards, the quick-search preview and the trending artist pick
 SHALL apply the same rule to the staff portrait, without one query per card.
+The artist's own image (`artist_media`, preferred by `priority`) SHALL come
+before the staff portrait on the artist page, song page artist card, search
+cards, quick-search preview and trending artist pick.
+
+### Requirement: Artist media
+
+The artist page SHALL list on `/artist/:id/:slug/media` the stored images of
+the artist, followed by those of the staff person matched above, with each
+picture shown once. It SHALL use the gallery and rules of the person media
+section: `/media` URLs (`/media/artist/:id/...` for its own images), each image
+named a portrait, a `Media` tab from one image and an Overview preview from two.
+
+#### Scenario: No image
+
+- **WHEN** neither the artist nor its matched person has an image and
+  `/artist/:id/:slug/media` is requested
+- **THEN** the response redirects (302) to Overview

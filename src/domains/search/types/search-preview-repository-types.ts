@@ -5,6 +5,7 @@
  * @remarks
  * Linked works and songs carry ids only; the service adds their media URLs.
  */
+import type { MediaAsset } from '@media/types/media-types'
 import type { PersonNames } from '@music/utils/same-person'
 import type { CATALOG_SEARCH_API_TYPES } from '@search/constants'
 
@@ -62,6 +63,7 @@ type CharacterPreviewRow = {
 }
 
 type ArtistPreviewRow = {
+  media?: MediaAsset[]
   malId: number | null
   artistName: string
   /** Names of the staff row `malId` points to. */

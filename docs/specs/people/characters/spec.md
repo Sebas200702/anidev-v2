@@ -88,7 +88,9 @@ on `/character/:malId/:slug/media`, with the anime and manga gallery and image v
 tags; each image is named a portrait),
 served through `/media` and ordered by `priority`. Provider placeholders and
 repeated pictures (the same URL, or the sizes and `?s=` variants of one
-MyAnimeList file) SHALL appear once or not at all. The `Media` tab SHALL exist
+MyAnimeList file) SHALL appear once or not at all. Rows marked
+`duplicate_of` SHALL be left out of the gallery and its count, while `/media`
+URLs of the other images, the hero portrait included, do not change. The `Media` tab SHALL exist
 only when at least one image remains; otherwise the URL behaves like any tab
 without data (302 to Overview). Overview SHALL preview the gallery with a
 "View all" link only from two images up. Title, card and canonical follow the

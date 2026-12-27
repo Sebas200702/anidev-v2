@@ -8,6 +8,7 @@ import { artist } from '@db/schemas/artist'
 import { animeMusic } from '@db/schemas/anime-entity-relations'
 import { music } from '@db/schemas/music'
 import { musicArtist } from '@db/schemas/music-relations'
+import { artistMediaSql } from '@media/repositories/artist-media'
 import { staffNamesSql } from '@music/repositories/staff-names'
 import { safeMusicFilter } from '@music/repositories/safe-music'
 import { wrapDb } from '@shared/errors/db-errors'
@@ -63,6 +64,7 @@ export const artistSearchRepository = {
           name: artist.name,
           malId: artist.malId,
           staff: staffNamesSql(artist.malId),
+          media: artistMediaSql(artist.id),
           songs,
           anime: countDistinct(animeMusic.animeId),
         })

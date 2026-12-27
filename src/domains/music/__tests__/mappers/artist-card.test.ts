@@ -46,6 +46,28 @@ describe('mapArtistCard', () => {
     })
   })
 
+  it('shows the artist own image before the staff portrait', () => {
+    const card = mapArtistCard({
+      id: 7,
+      name: 'Yoko Kanno',
+      malId: null,
+      songs: 20,
+      anime: 11,
+      staff: null,
+      media: [
+        {
+          id: 3,
+          mediaType: 'poster',
+          src: 'https://upload.wikimedia.org/a.jpg',
+          size: 'large',
+        },
+      ],
+    })
+
+    expect(card.imageUrl).toBe('https://cdn.test/7')
+    expect(card).not.toHaveProperty('media')
+  })
+
   it('has no portrait when the artist is not linked to a staff row', () => {
     buildMediaUrl.mockClear()
     const card = mapArtistCard({

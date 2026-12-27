@@ -92,6 +92,22 @@ describe('mapSearchPreview', () => {
         malId: 5,
       } as never)
     ).toMatchObject({ imageUrl: null })
+    const own = mapSearchPreview('artists', 1, {
+      ...artist,
+      malId: 5,
+      media: [
+        {
+          id: 3,
+          mediaType: 'poster',
+          src: 'https://upload.wikimedia.org/a.jpg',
+          size: 'large',
+        },
+      ],
+    } as never)
+    expect(own).toMatchObject({
+      imageUrl: expect.stringContaining('/artist/1'),
+    })
+    expect(own).not.toHaveProperty('media')
   })
 
   it('people and companies: portraits, posters and covers', () => {

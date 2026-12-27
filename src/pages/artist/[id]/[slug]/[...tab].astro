@@ -5,7 +5,7 @@
  * @module pages/artist/[id]/[slug]/[...tab]
  * @remarks
  * `/artist/:id/:slug` is Overview; `/artist/:id/:slug/:tab` the other tabs
- * (songs, anime, voices), paged with `?page=`. One rest route serves both so
+ * (songs, anime, voices, media; the last is not paged), paged with `?page=`. One rest route serves both so
  * the container logic lives once. A stale slug 301s to the canonical slug
  * keeping the tab, `/overview` 301s to the bare URL, an unknown tab or a
  * malformed `?page=` is a 404, a known tab with no data (or a page past the
@@ -75,12 +75,13 @@ if (resolved.kind === 'ok' && sections) {
     songs: artist.themes,
     anime: artist.anime,
     voices: sections.voices?.total ?? 0,
+    media: sections.media?.length ?? 0,
   })
   const overview = buildArtistTabHref({ id: artist.id, slug, tab: 'overview' })
   if (!available.some(({ id }) => id === tab)) {
     return Astro.redirect(overview, 302)
   }
-  const isPaged = tab !== 'overview'
+  const isPaged = tab !== 'overview' && tab !== 'media'
   const total = isPaged ? (sections[tab]?.total ?? 0) : 0
   const pageCount = isPaged ? getPageCount(total, ARTIST_PAGE_SIZES[tab]) : 1
   if (page && page > pageCount) {

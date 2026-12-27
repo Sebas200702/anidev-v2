@@ -5,7 +5,13 @@
  */
 
 /** Tabs of the artist page, in nav order; `overview` is the bare URL. */
-export const ARTIST_TABS = ['overview', 'songs', 'anime', 'voices'] as const
+export const ARTIST_TABS = [
+  'overview',
+  'songs',
+  'anime',
+  'voices',
+  'media',
+] as const
 
 /** Tab rendered by `/artist/:id/:slug` (no tab segment). */
 export const DEFAULT_ARTIST_TAB = 'overview'
@@ -16,6 +22,7 @@ export const ARTIST_TAB_LABELS = {
   songs: 'Songs',
   anime: 'Anime',
   voices: 'Voice roles',
+  media: 'Media',
 } as const
 
 /** Items per page of each full tab. */

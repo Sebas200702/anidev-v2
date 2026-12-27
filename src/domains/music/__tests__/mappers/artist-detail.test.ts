@@ -195,4 +195,31 @@ describe('mapArtistDetail', () => {
     })
     expect(map({ formedDate: '2004-01-01' } as object).formed).toBe('2004')
   })
+
+  it('prefers the artist own image to the linked staff portrait', () => {
+    const map = (media: { id: number; duplicateOf: number | null }[]) =>
+      mapArtistDetail({
+        artist: {
+          id: 4214,
+          name: 'Nana Mizuki',
+          malId: 81,
+          birthday: null,
+          about: null,
+          ...staffRow,
+          media: media.map((row) => ({
+            ...row,
+            mediaType: 'poster',
+            src: `https://upload.wikimedia.org/${row.id}.jpg`,
+            size: 'large',
+          })),
+        },
+        stats,
+        years: [],
+        animeTotal: 0,
+      }).imageUrl
+
+    expect(map([{ id: 3, duplicateOf: null }])).toBe('/media/artist/4214')
+    expect(map([{ id: 3, duplicateOf: 2 }])).toBe('/media/staff/81')
+    expect(map([])).toBe('/media/staff/81')
+  })
 })

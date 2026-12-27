@@ -63,6 +63,11 @@ export const OG_TAB_LABELS: Record<
   staff: { credits: 'Credits', roles: 'Voice Roles', media: 'Media' },
   studio: { anime: 'Anime Productions' },
   magazine: { series: 'Series' },
-  artist: { songs: 'Songs', anime: 'Anime', voices: 'Voice Roles' },
+  artist: {
+    songs: 'Songs',
+    anime: 'Anime',
+    voices: 'Voice Roles',
+    media: 'Media',
+  },
   music: {},
 }

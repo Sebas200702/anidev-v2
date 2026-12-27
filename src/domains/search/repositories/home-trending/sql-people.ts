@@ -4,6 +4,7 @@
  * @module domains/search/repositories/home-trending/sql-people
  * @remarks Every value is a bound parameter; nothing is interpolated.
  */
+import { artistMediaSql } from '@media/repositories/artist-media'
 import { staffNamesSql } from '@music/repositories/staff-names'
 import {
   alias,
@@ -77,6 +78,7 @@ export const artistPickSql = (): SQL => sql`
   SELECT t.id, t.name, t.mal_id AS "staffId", t.songs, t.animes,
     ${hasPortraitSql(sql`t.mal_id`)} AS "hasPortrait",
     ${staffNamesSql(sql`t.mal_id`)} AS staff,
+    ${artistMediaSql(sql`t.id`)} AS media,
     COALESCE((SELECT json_agg(json_build_object('title', s.title,
         'animeId', s.mal_id, 'anime', s.anime) ORDER BY s.rank NULLS LAST)
       FROM (SELECT * FROM (

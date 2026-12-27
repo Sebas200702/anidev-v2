@@ -3,6 +3,7 @@
  *
  * @module domains/search/mappers/search-preview/mapper
  */
+import { toArtistImageUrl } from '@media/mappers/artist-gallery'
 import { toStaffPortraitId } from '@music/utils/same-person'
 import { SEARCH_PREVIEW_MUSIC_HERO_WIDTH } from '@search/constants'
 import type { PreviewRowByType, SearchPreviewType } from '@search/types'
@@ -48,13 +49,14 @@ const MAPPERS: Mappers = {
     imageUrl: buildPortraitUrl('character', id, 'large'),
     appearances: withAnimePosters(row.appearances),
   }),
-  artists: ({ malId, artistName, staff, ...row }) => {
+  artists: ({ malId, artistName, staff, media, ...row }, id) => {
     const staffId = toStaffPortraitId(artistName, malId, staff)
     return {
       type: 'artists',
       ...row,
       imageUrl:
-        staffId === null ? null : buildPortraitUrl('staff', staffId, 'large'),
+        toArtistImageUrl(id, media) ??
+        (staffId === null ? null : buildPortraitUrl('staff', staffId, 'large')),
       topSongs: row.topSongs.map(withSongMedia),
     }
   },

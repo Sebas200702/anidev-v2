@@ -6,14 +6,13 @@
 import { ErrorCodes } from '@shared/errors/codes'
 import { DomainError } from '@shared/errors/app-error'
 import { animeMediaRepository } from '@media/repositories/anime-media'
+import { artistMediaRepository } from '@media/repositories/artist-media'
 import { mangaMediaRepository } from '@media/repositories/manga-media'
 import { characterMediaRepository } from '@media/repositories/character-media'
 import { staffMediaRepository } from '@media/repositories/staff-media'
 import { producerMediaRepository } from '@media/repositories/producer-media'
 import { episodeMediaRepository } from '@media/repositories/episode-media'
 import { MUSIC_COVER_MEDIA_TYPE } from '@media/constants'
-import { animeMusicRepository } from '@music/repositories/anime-music'
-import { musicCoverService } from '@music/services/music-cover'
 import {
   MediaType,
   type MediaAsset,
@@ -21,6 +20,7 @@ import {
 } from '@media/types/media-types'
 import { resolveMusicFiles } from './music-sources'
 import { resolveMangaVolumeCover } from './manga-volume'
+import { resolveMusicCover } from './music-cover'
 
 /**
  * Loads all media assets for the entity described by a semantic media path.
@@ -29,52 +29,6 @@ import { resolveMangaVolumeCover } from './manga-volume'
  * @returns Media assets from the appropriate domain repository
  * @throws {DomainError} When `params.entityType` is unsupported — code `INVALID_IMAGE_PATH`, maps to HTTP 400
  */
-/** Poster sizes, best first, for a song cover borrowed from its anime. */
-const POSTER_SIZE_RANK: Record<string, number> = { large: 0, default: 1 }
-
-/**
- * Posters of the song's anime as `cover` assets, largest first.
- *
- * @remarks The fallback when no store has art for the song, so fewer songs
- * fall to the placeholder. A failed lookup means no fallback, not an error.
- */
-const resolveAnimePosterCover = async (
-  musicId: number
-): Promise<MediaAsset[]> => {
-  try {
-    const [first] = await animeMusicRepository.findFirstAnimeByMusicIds([
-      musicId,
-    ])
-    if (!first) return []
-    const posters = await animeMediaRepository.getMediaByEntityAndType({
-      mediaType: MediaType.POSTER,
-      animeId: first.malId,
-    })
-    const rank = ({ size }: MediaAsset) => POSTER_SIZE_RANK[size ?? ''] ?? 2
-    return [...posters]
-      .toSorted((a, b) => rank(a) - rank(b))
-      .map((poster) => ({
-        ...poster,
-        mediaType: MUSIC_COVER_MEDIA_TYPE,
-        size: 'default',
-      }))
-  } catch {
-    return []
-  }
-}
-
-/**
- * The song's `cover`: store art from the cover service, else its anime's
- * poster; none when neither exists.
- */
-const resolveMusicCover = async (musicId: number): Promise<MediaAsset[]> => {
-  const src = await musicCoverService.resolveCoverUrl(musicId)
-  if (!src) return await resolveAnimePosterCover(musicId)
-  return [
-    { id: musicId, mediaType: MUSIC_COVER_MEDIA_TYPE, src, size: 'default' },
-  ]
-}
-
 export const resolveMediaAssets = async (
   params: SemanticMediaPath
 ): Promise<MediaAsset[]> => {
@@ -107,6 +61,13 @@ export const resolveMediaAssets = async (
     return await staffMediaRepository.getMediaByEntityAndType({
       mediaType: params.mediaType,
       staffId: params.entityId,
+    })
+  }
+
+  if (params.entityType === 'artist') {
+    return await artistMediaRepository.getMediaByEntityAndType({
+      mediaType: params.mediaType,
+      artistId: params.entityId,
     })
   }
 

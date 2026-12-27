@@ -7,6 +7,7 @@
  */
 
 /** A linked anime or manga, best known first. */
+import type { MediaAsset } from '@media/types/media-types'
 import type { PersonNames } from '@music/utils/same-person'
 
 type TrendingWorkRow = { malId: number; title: string }
@@ -74,6 +75,8 @@ export type TrendingArtistRow = {
   name: string
   staffId: number | null
   hasPortrait: boolean
+  /** Its own posters, preferred first. */
+  media?: MediaAsset[]
   /** Names of the staff row `staffId` points to. */
   staff: PersonNames | null
   songs: number

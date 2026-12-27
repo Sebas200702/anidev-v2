@@ -130,6 +130,7 @@ export const loadOgExtraSource = async (
     case 'magazine':
       return numeral(stats.series, 'Series')
     case 'artist':
+      if (tab === 'media') return null
       return tab === 'songs' && stats.themes
         ? { kind: 'disc', value: String(stats.themes), label: 'Themes' }
         : numeral(stats.anime, 'Anime')

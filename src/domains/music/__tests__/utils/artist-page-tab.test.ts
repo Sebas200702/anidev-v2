@@ -58,12 +58,24 @@ describe('buildArtistSlug', () => {
 describe('getAvailableArtistTabs', () => {
   it('lists overview plus the tabs with items, with their counts', () => {
     expect(
-      getAvailableArtistTabs({ songs: 95, anime: 0, voices: 187 })
+      getAvailableArtistTabs({ songs: 95, anime: 0, voices: 187, media: 1 })
     ).toEqual([
       { id: 'overview', label: 'Overview' },
       { id: 'songs', label: 'Songs', count: 95 },
       { id: 'voices', label: 'Voice roles', count: 187 },
+      { id: 'media', label: 'Media', count: 1 },
     ])
+  })
+
+  it('has no media tab without images', () => {
+    const tabs = getAvailableArtistTabs({
+      songs: 1,
+      anime: 1,
+      voices: 0,
+      media: 0,
+    })
+
+    expect(tabs.map(({ id }) => id)).toEqual(['overview', 'songs', 'anime'])
   })
 })
 

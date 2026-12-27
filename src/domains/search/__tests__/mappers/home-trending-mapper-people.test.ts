@@ -91,4 +91,27 @@ describe('home trending people mappers', () => {
     expect(entry.imageUrl).toBe(buildPortraitUrl('staff', 1870, 'large'))
     expect(fieldOf(entry)['Best known']).toBe('A')
   })
+
+  it('artist: the artist own image comes before the staff portrait', () => {
+    const entry = mapArtistEntry({
+      id: 5,
+      name: 'LiSA',
+      staffId: null,
+      hasPortrait: false,
+      staff: null,
+      songs: 24,
+      animes: 15,
+      topSongs: [],
+      media: [
+        {
+          id: 3,
+          mediaType: 'poster',
+          src: 'https://upload.wikimedia.org/a.jpg',
+          size: 'large',
+        },
+      ],
+    })
+
+    expect(entry.imageUrl).toContain('/artist/5')
+  })
 })

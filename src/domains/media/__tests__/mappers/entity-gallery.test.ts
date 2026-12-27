@@ -49,4 +49,21 @@ describe('mapEntityGallery', () => {
       []
     )
   })
+
+  it('leaves duplicates out without moving the other URLs', () => {
+    const marked = rows.map((row) =>
+      row.id === 2 ? { ...row, duplicateOf: 9 } : { ...row, duplicateOf: null }
+    )
+    const before = mapEntityGallery('character', 40, rows)
+    const after = mapEntityGallery('character', 40, marked)
+
+    // Row 3 is the same picture as row 2 and now stands for it.
+    expect(after.map((i) => i.id)).toEqual([9, 5, 3, 4, 6, 8])
+    expect(after.find((i) => i.id === 4)?.url).toBe(
+      before.find((i) => i.id === 4)?.url
+    )
+    expect(after.find((i) => i.id === 3)?.url).toBe(
+      '/media/character/40/poster/default/2?source=myanimelist'
+    )
+  })
 })

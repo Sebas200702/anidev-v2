@@ -103,6 +103,7 @@ export const characterMediaRepository = {
           mediaType: characterMedia.mediaType,
           src: characterMedia.src,
           size: characterMedia.size,
+          duplicateOf: characterMedia.duplicateOf,
         })
         .from(characterMedia)
         .where(eq(characterMedia.characterId, characterId))

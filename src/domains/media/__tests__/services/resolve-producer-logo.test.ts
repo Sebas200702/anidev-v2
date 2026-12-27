@@ -16,6 +16,7 @@ vi.mock('@media/repositories/producer-media', () => ({
   },
 }))
 vi.mock('@media/repositories/anime-media', () => ({}))
+vi.mock('@media/repositories/artist-media', () => ({}))
 vi.mock('@media/repositories/manga-media', () => ({}))
 vi.mock('@media/repositories/character-media', () => ({}))
 vi.mock('@media/repositories/staff-media', () => ({}))

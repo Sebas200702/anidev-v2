@@ -3,6 +3,7 @@
  *
  * @module domains/music/types/artist-card
  */
+import type { MediaAsset } from '@media/types/media-types'
 import type { PersonNames } from '@music/utils/same-person'
 import type { z } from 'zod'
 import type { artistCardSchema } from '@music/schemas/artist-card-schema'
@@ -43,6 +44,8 @@ export type ArtistSearchFilters = Omit<ArtistSearchQuery, 'page' | 'limit'>
 
 /** Artist row with its song and anime counts, before mapping. */
 export type ArtistCardRow = Omit<ArtistCard, 'imageUrl'> & {
+  /** Its own posters, preferred first. */
+  media?: MediaAsset[]
   /** Names of the staff row `malId` points to. */
   staff: PersonNames | null
 }

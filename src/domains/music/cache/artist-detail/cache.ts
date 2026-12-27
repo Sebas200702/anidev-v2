@@ -4,6 +4,7 @@
  * @module domains/music/cache/artist-detail/cache
  * @remarks Key `music:artist-detail:<view>:<stable args>`, fresh for {@link CacheTtl.Medium}.
  */
+import type { AnimeMediaItem } from '@anime/types'
 import { CacheKeyPrefix, CacheTtl } from '@lib/cache/config'
 import { defineCache } from '@lib/cache/define-cache'
 import { stableStringify } from '@lib/cache/stable-stringify'
@@ -25,5 +26,11 @@ export const artistDetailCache = defineCache<ArtistDetail, [id: number]>({
 /** Cache of one page of an artist's anime per `{ id, page, limit }`. */
 export const artistAnimeCache = defineCache<ArtistAnimePage, [args: object]>({
   key: (args) => artistDetailCacheKey('anime', args),
+  ttl: CacheTtl.Medium,
+})
+
+/** Cache of the gallery of an artist per artist id. */
+export const artistMediaCache = defineCache<AnimeMediaItem[], [id: number]>({
+  key: (id) => artistDetailCacheKey(`media:v${CACHE_VERSIONS.artistMedia}`, id),
   ttl: CacheTtl.Medium,
 })
