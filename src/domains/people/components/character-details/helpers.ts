@@ -39,22 +39,24 @@ export const countVoiceActors = ({ voiceActors }: CharacterProfile): number =>
  */
 export const getCharacterTabAvailability = (
   profile: CharacterProfile,
-  { total }: Pick<CharacterSections, 'total'>
+  { total, media }: Pick<CharacterSections, 'total' | 'media'>
 ): Record<Tab, boolean> => ({
   overview: true,
   appearances: total > 0,
   voices: profile.voiceActors.length > 0,
+  media: media.length > 0,
 })
 
 /** Tab bar of the page: only the tabs with data, each a real link. */
 export const getCharacterTabs = (
   profile: CharacterProfile,
-  sections: Pick<CharacterSections, 'total'>
+  sections: Pick<CharacterSections, 'total' | 'media'>
 ): EntityTab[] => {
   const available = getCharacterTabAvailability(profile, sections)
   const counts: Partial<Record<Tab, number>> = {
     appearances: sections.total,
     voices: countVoiceActors(profile),
+    media: sections.media.length,
   }
   return CHARACTER_PAGE_TABS.filter((id) => available[id]).map((id) => ({
     id,

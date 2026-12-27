@@ -43,13 +43,29 @@ interface Props {
   viewAllHref?: string
   /** The anime's catalog trailer id, to launch the trailer tile in the player. */
   trailerYoutubeId?: string | null
+  /**
+   * Filter chips and the kind tag of each tile. `false` for a gallery whose
+   * images are all one kind.
+   */
+  hasKindLabels?: boolean
 }
 
-const { media, title, backdropUrl, limit, phoneLimit, viewAllHref, trailerYoutubeId } =
-  Astro.props as Props
+const {
+  media,
+  title,
+  backdropUrl,
+  limit,
+  phoneLimit,
+  viewAllHref,
+  trailerYoutubeId,
+  hasKindLabels = true,
+} = Astro.props as Props
 const tiles = buildBentoTiles(media, limit)
 // A summary (`limit`) is too short to filter: chips belong to the full gallery.
-const filters = limit ? [] : getGalleryFilters(tiles.map(({ item }) => item))
+const filters =
+  limit || !hasKindLabels
+    ? []
+    : getGalleryFilters(tiles.map(({ item }) => item))
 ---
 
 <script>
@@ -107,6 +123,7 @@ const filters = limit ? [] : getGalleryFilters(tiles.map(({ item }) => item))
             backdropUrl={backdropUrl}
             hasPreview={index < PREVIEW_TILES}
             trailerYoutubeId={trailerYoutubeId}
+            hasKindTag={hasKindLabels}
           />
         ))
       }

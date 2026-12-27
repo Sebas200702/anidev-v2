@@ -90,3 +90,18 @@ describe('resolvePersonPage', () => {
     })
   })
 })
+
+describe('media tab route', () => {
+  it('resolves on both pages; an unknown tab stays a 404', async () => {
+    for (const resolve of [resolveCharacterPage, resolvePersonPage]) {
+      const hit = await resolve({ malId: '422', slug: 'x', tab: 'media' })
+      expect(hit).toMatchObject({
+        kind: 'redirect',
+        location: expect.stringMatching(/\/media$/),
+      })
+      expect(
+        await resolve({ malId: '422', slug: 'x', tab: 'gallery' })
+      ).toEqual({ kind: 'not-found' })
+    }
+  })
+})

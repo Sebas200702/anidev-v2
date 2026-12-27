@@ -69,4 +69,24 @@ export const staffMediaRepository = {
       }
     )
   },
+
+  /**
+   * Loads every asset of one person, preferred first (`priority`, `id`).
+   *
+   * @throws {DbError} When the database query fails
+   */
+  async getMediaByStaffId(staffId: number): Promise<MediaAsset[]> {
+    return wrapDb('[getMediaByStaffId]', { staffId }, async () => {
+      return await db
+        .select({
+          id: staffMedia.id,
+          mediaType: staffMedia.mediaType,
+          src: staffMedia.src,
+          size: staffMedia.size,
+        })
+        .from(staffMedia)
+        .where(eq(staffMedia.staffId, staffId))
+        .orderBy(asc(staffMedia.priority), asc(staffMedia.id))
+    })
+  },
 }

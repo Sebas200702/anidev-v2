@@ -8,7 +8,7 @@
  * serves both kinds of person: the kicker, hero figure and sections follow
  * what the person does (see `isVoiceActor`). The shared {@link EntityPage}
  * layout draws hero, tab bar, content column and aside; the hero and aside
- * stay on every tab and only the panel changes. The aside holds the
+ * stay on every tab and only the panel and the media gallery change. The aside holds the
  * information facts and, for people who voice, the dub languages.
  *
  * Slot: `actions` (hero action row).
@@ -24,6 +24,8 @@ import { toCastLanguageId } from '@anime/components/anime-cast/helpers'
 import { EntityInfo, EntityPage, EntitySection } from '@components/entity-page'
 import { TagGroup } from '@components/tag-group'
 import { EntityLinks } from '@people/components/entity-links'
+import { PeopleMediaSection } from '@people/components/media-section'
+import { buildPersonHref } from '@people/utils/people-href'
 import { buildSearchPath } from '@search/utils/search-url'
 import { formatPersonName } from '@utils/person-name'
 import PersonPanel from './panel.astro'
@@ -66,7 +68,7 @@ const languages = (stats?.languages ?? []).map(({ language }) => ({
   imageShape="portrait"
   backdropUrl={sections.backdropUrl}
   stat={getPersonStat(profile, stats)}
-  tabs={getPersonTabs(profile).map((entry) => ({ ...entry, Icon: PERSON_TAB_ICONS[entry.id] }))}
+  tabs={getPersonTabs(profile, sections).map((entry) => ({ ...entry, Icon: PERSON_TAB_ICONS[entry.id] }))}
   activeTab={tab}
   label="Person"
 >
@@ -83,4 +85,5 @@ const languages = (stats?.languages ?? []).map(({ language }) => ({
     <TagGroup id="language" title="Language" kanji="言語" tags={languages} />
   </Fragment>
   <PersonPanel tab={tab} profile={profile} sections={sections} prose={prose} links={descriptionLinks} />
+  <PeopleMediaSection tab={tab} media={sections.media} name={name} href={buildPersonHref(profile, 'media')} />
 </EntityPage>

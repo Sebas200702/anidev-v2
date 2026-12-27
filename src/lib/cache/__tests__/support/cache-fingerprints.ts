@@ -32,6 +32,7 @@ export const CACHE_FINGERPRINTS: Record<string, FingerprintEntry> = {
   sitemap: { version: 2, fingerprint: '6b475a19e051' },
   characterProfile: { version: 3, fingerprint: '2f6d92709ffa' },
   personProfile: { version: 1, fingerprint: 'f5e75b3074f1' },
+  peopleMedia: { version: 1, fingerprint: '173a64434870' },
   artistDetail: { version: 6, fingerprint: '16cbb3c1aeea' },
   producerStudioPage: { version: 4, fingerprint: '9561c9052b27' },
 }

@@ -5,7 +5,7 @@
  * @module pages/staff/[malId]/[slug]/[...tab]
  * @remarks
  * `/staff/:malId/:slug` is Overview; `/staff/:malId/:slug/:tab` the other
- * tabs (credits, roles). Staff and voice actors are the same entity, so one
+ * tabs (credits, roles, media). Staff and voice actors are the same entity, so one
  * route serves both. A stale slug 301s to the canonical slug keeping the tab,
  * `/overview` 301s to the bare URL, an unknown tab is a 404, a known tab with
  * no data 302s to Overview, and a failing main source is a 503. A decade
@@ -51,9 +51,6 @@ if (resolution.kind === 'degraded') {
 
 const page = parsePage(Astro.url.searchParams.get('page'))
 const ok = resolution.kind === 'ok' ? resolution : undefined
-if (ok && !getPersonTabAvailability(ok.profile)[ok.tab]) {
-  return Astro.redirect(buildPersonHref(ok.profile, 'overview'), 302)
-}
 // Sections and the description links are independent: load them together.
 const descriptionLinksRequest =
   ok && ok.tab === 'overview'
@@ -71,7 +68,10 @@ const sections = ok
       parsePersonFilter(ok.tab, Astro.url.searchParams)
     )
   : undefined
-if (ok && sections && page > 1) {
+if (ok && sections && !getPersonTabAvailability(ok.profile, sections)[ok.tab]) {
+  return Astro.redirect(buildPersonHref(ok.profile, 'overview'), 302)
+}
+if (ok && sections && page > 1 && ok.tab !== 'media') {
   const { voices, animeCredits, mangaCredits, filtered } = sections
   const shown =
     filtered?.list ??

@@ -121,6 +121,7 @@ export const loadOgExtraSource = async (
         ? avatarsOf(source.avatarUrls, 'Voice actors')
         : null
     case 'staff':
+      if (tab === 'media') return null
       return tab === 'credits'
         ? numeral(stats.credits, 'Credits')
         : numeral(stats.voices, 'Roles')

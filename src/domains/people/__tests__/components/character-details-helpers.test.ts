@@ -32,7 +32,7 @@ const profile: CharacterProfile = {
 
 describe('character page helpers', () => {
   it('lists only the tabs with data, as real links with counts', () => {
-    expect(getCharacterTabs(profile, { total: 10 })).toEqual([
+    expect(getCharacterTabs(profile, { total: 10, media: [] })).toEqual([
       {
         id: 'overview',
         label: 'Overview',
@@ -53,9 +53,9 @@ describe('character page helpers', () => {
       },
     ])
     const bare = { ...profile, voiceActors: [] }
-    expect(getCharacterTabs(bare, { total: 0 }).map(({ id }) => id)).toEqual([
-      'overview',
-    ])
+    expect(
+      getCharacterTabs(bare, { total: 0, media: [] }).map(({ id }) => id)
+    ).toEqual(['overview'])
   })
 
   it('shows favorites with the works count, and nothing when unknown', () => {

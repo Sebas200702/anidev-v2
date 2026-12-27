@@ -165,3 +165,10 @@ describe('loadOgExtraSource', () => {
     expect(await loadOgExtraSource('magazine', 1, 'series', base)).toBeNull()
   })
 })
+
+describe('staff tab cards', () => {
+  it('draws no roles numeral on the media tab', async () => {
+    const source = { stats: { voices: 12, credits: 3 } } as never
+    expect(await loadOgExtraSource('staff', 81, 'media', source)).toBeNull()
+  })
+})

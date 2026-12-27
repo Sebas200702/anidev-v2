@@ -1,0 +1,33 @@
+---
+/**
+ * PeopleMediaSection — image gallery of a character or person page.
+ *
+ * @module domains/people/components/media-section
+ * @remarks
+ * The anime and manga gallery and viewer. The media tab shows every image,
+ * Overview a preview with a "View all" link from two images up; any other tab
+ * renders nothing.
+ *
+ * @example
+ * ```astro
+ * <PeopleMediaSection tab="media" media={media} name={name} href={href} />
+ * ```
+ */
+import { AnimeMediaGallery } from '@anime/components/anime-media-gallery'
+import type { AnimeMediaItem } from '@anime/types'
+import { getMediaSectionProps, toPortraitItems } from './helpers'
+
+interface Props {
+  tab: string
+  media: AnimeMediaItem[]
+  /** Entity name, for tile labels. */
+  name: string
+  /** URL of the media tab. */
+  href: string
+}
+
+const { tab, media, name, href } = Astro.props as Props
+const gallery = getMediaSectionProps(tab, media, href)
+---
+
+{gallery && <AnimeMediaGallery media={toPortraitItems(media)} title={name} backdropUrl="" {...gallery} />}

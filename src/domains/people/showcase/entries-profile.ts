@@ -7,7 +7,9 @@
 import type { ShowcaseEntry } from '@components/showcase'
 import { CharacterDetails } from '@people/components/character-details'
 import { EntityLinks } from '@people/components/entity-links'
+import { PeopleMediaSection } from '@people/components/media-section'
 import { PersonDetails } from '@people/components/person-details'
+import { mediaItemsFixture } from './fixtures-media'
 import {
   characterProfileFixture,
   personProfileFixture,
@@ -30,6 +32,7 @@ export const peopleProfileShowcaseEntries: readonly ShowcaseEntry[] = [
         total: 0,
         role: 'main',
         counts: null,
+        media: mediaItemsFixture(5),
         page: 1,
       },
     },
@@ -38,10 +41,17 @@ export const peopleProfileShowcaseEntries: readonly ShowcaseEntry[] = [
       { name: 'profile.age', label: 'Age', kind: 'text' },
       { name: 'profile.bloodType', label: 'Blood type', kind: 'text' },
       { name: 'profile.height', label: 'Height', kind: 'number' },
+      {
+        name: 'tab',
+        label: 'Tab',
+        kind: 'select',
+        options: ['overview', 'media'],
+      },
     ],
     presets: [
       { label: 'year only', values: { 'profile.birthday': '1998' } },
       { label: 'unknown age', values: { 'profile.age': 'Unknown' } },
+      { label: 'media tab', values: { tab: 'media' } },
     ],
   },
   {
@@ -58,6 +68,7 @@ export const peopleProfileShowcaseEntries: readonly ShowcaseEntry[] = [
         voices: emptyList,
         animeCredits: emptyList,
         mangaCredits: emptyList,
+        media: mediaItemsFixture(5),
         page: 1,
       },
     },
@@ -65,7 +76,39 @@ export const peopleProfileShowcaseEntries: readonly ShowcaseEntry[] = [
       { name: 'profile.birthplace', label: 'Birthplace', kind: 'text' },
       { name: 'profile.height', label: 'Height', kind: 'number' },
       { name: 'profile.links', label: 'Links', kind: 'json' },
+      {
+        name: 'tab',
+        label: 'Tab',
+        kind: 'select',
+        options: ['overview', 'media'],
+      },
     ],
+  },
+  {
+    slug: 'people-media-section',
+    title: 'PeopleMediaSection',
+    owner: 'people',
+    summary: 'Gallery of a character or person: media tab or Overview preview.',
+    component: PeopleMediaSection,
+    fixture: {
+      tab: 'media',
+      media: mediaItemsFixture(23),
+      name: 'Mizuki, Nana',
+      href: '#',
+    },
+    controls: [
+      {
+        name: 'tab',
+        label: 'Tab',
+        kind: 'select',
+        options: ['media', 'overview'],
+      },
+      { name: 'media', label: 'Images (JSON)', kind: 'json' },
+    ],
+    presets: [1, 2, 3, 20].map((count) => ({
+      label: `${count} portrait${count === 1 ? '' : 's'}`,
+      values: { media: JSON.stringify(mediaItemsFixture(count)) },
+    })),
   },
   {
     slug: 'entity-links',

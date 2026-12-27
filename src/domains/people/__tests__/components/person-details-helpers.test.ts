@@ -76,9 +76,13 @@ describe('person page helpers', () => {
   })
 
   it('offers only the tabs with data', () => {
-    expect(getPersonTabs(person({})).map(({ id }) => id)).toEqual(['overview'])
     expect(
-      getPersonTabs(person({ voices: 2, animeCredits: 3 })).map(({ id }) => id)
+      getPersonTabs(person({}), { media: [] }).map(({ id }) => id)
+    ).toEqual(['overview'])
+    expect(
+      getPersonTabs(person({ voices: 2, animeCredits: 3 }), { media: [] }).map(
+        ({ id }) => id
+      )
     ).toEqual(['overview', 'credits', 'roles'])
   })
 

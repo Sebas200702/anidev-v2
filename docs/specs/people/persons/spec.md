@@ -76,3 +76,26 @@ The profile SHALL include `birthplace`, `bloodType`, `height` (cm) and `links`.
 The page SHALL show each only when present, in place of the matching biography
 line, and SHALL render only absolute `http(s)` links, with
 `rel="noopener noreferrer"`.
+
+### Requirement: Person media
+
+The person page SHALL list every stored image of the person (voice actors included)
+on `/staff/:malId/:slug/media`, with the anime and manga gallery and image viewer (no filter chips or tile
+tags; each image is named a portrait),
+served through `/media` and ordered by `priority`. Provider placeholders and
+repeated pictures (the same URL, or the sizes and `?s=` variants of one
+MyAnimeList file) SHALL appear once or not at all. The `Media` tab SHALL exist
+only when at least one image remains; otherwise the URL behaves like any tab
+without data (302 to Overview). Overview SHALL preview the gallery with a
+"View all" link only from two images up. Title, card and canonical follow the
+other entity tabs.
+
+#### Scenario: One image
+
+- **WHEN** the person has a single stored image
+- **THEN** the page offers the `Media` tab and Overview shows no preview
+
+#### Scenario: No image
+
+- **WHEN** the person has no stored image and `/staff/:malId/:slug/media` is requested
+- **THEN** the response redirects (302) to Overview

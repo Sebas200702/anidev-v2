@@ -36,6 +36,7 @@ import {
   characterProfileFixture,
   personProfileFixture,
 } from '@people/showcase/fixtures-profile'
+import { mediaItemsFixture } from '@people/showcase/fixtures-media'
 import { studioPageFixture } from '@producer/showcase/fixtures-studio'
 import type { CacheVersionName } from '@lib/cache/versions'
 
@@ -115,6 +116,7 @@ export const GUARDED_PAYLOADS: Partial<Record<CacheVersionName, unknown>> = {
   searchAll: searchAllGroupsFixture,
   characterProfile: characterProfileFixture,
   personProfile: personProfileFixture,
+  peopleMedia: mediaItemsFixture(1),
   artistDetail: artistDetailFixture,
   producerStudioPage: studioPageFixture,
 }

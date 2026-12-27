@@ -37,9 +37,11 @@ interface Props {
   hasPreview: boolean
   /** The anime's catalog trailer id (the media list only has proxy URLs). */
   trailerYoutubeId?: string | null
+  /** Show the kind tag over the image. */
+  hasKindTag: boolean
 }
 
-const { item, shape, title, backdropUrl, hasPreview, trailerYoutubeId } =
+const { item, shape, title, backdropUrl, hasPreview, trailerYoutubeId, hasKindTag } =
   Astro.props as Props
 const isVideo = isVideoMedia(item)
 const kindLabel = isVideo
@@ -108,11 +110,15 @@ const linkProps = trailerRef
         </span>
       )
     }
-    <span
-      class="plate-label text-on-surface bg-surface/85 rounded-editorial absolute bottom-2 left-2 px-2 py-1 before:hidden"
-    >
-      {kindLabel}
-    </span>
+    {
+      hasKindTag && (
+        <span
+          class="plate-label text-on-surface bg-surface/85 rounded-editorial absolute bottom-2 left-2 px-2 py-1 before:hidden"
+        >
+          {kindLabel}
+        </span>
+      )
+    }
   </Tag>
   {
     trailerRef && (
