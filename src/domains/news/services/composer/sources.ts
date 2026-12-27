@@ -27,11 +27,6 @@ export interface ReadStory {
   isSuspicious: boolean
 }
 
-/** Studio news waits for a person; nothing else to stand on is no story. */
-const isThin = ({ events, main }: StoryInput, { entries }: StoryMaterial) =>
-  events[0] === 'business' ||
-  (!main.isFound && !entries.some(({ context }) => context))
-
 const unread = (
   built: StoryInput,
   isSuspicious = false,
@@ -84,7 +79,8 @@ export const readStorySources = async (
   material: StoryMaterial
 ): Promise<ReadStory> => {
   const labelled = buildStoryInput(material)
-  if (isThin(labelled, material)) return unread(labelled)
+  // Studio news waits for a person, and what nobody could read costs no model.
+  if (!labelled.main.isFound) return unread(labelled)
   const { pages, isSuspicious } = await readSourcePages(material.signals)
   if (pages.length === 0) return unread(labelled, isSuspicious)
   const context = material.entries.find((entry) => entry.context)?.context

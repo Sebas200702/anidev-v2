@@ -42,7 +42,11 @@ const compose = async (
 ): Promise<ComposeResult> => {
   const read = await readStorySources(await loadMaterial(story))
   const { built, sources } = read
-  // Nothing behind the headline, or one sentence: no model, a person decides.
+  // Nothing to read behind the headline: no draft, until its facts change.
+  if (!built.main.isFound && built.events[0] !== 'business') {
+    return skip(story.id, 'too-few-facts')
+  }
+  // Studio business, or one sentence: no model, a person decides.
   if (!built.main.isFound || isBrief(built)) {
     return mayShorten(story, read, mode)
       ? storePlaceholder(story, built, unclear)

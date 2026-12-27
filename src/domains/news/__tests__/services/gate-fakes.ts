@@ -66,11 +66,22 @@ export const director: QuotedClaim = {
   paragraph: 2,
   quote: 'Its director is Keiichiro Saito',
 }
-/** `isAlone`: one outlet. `decided`: what the transaction would decide. */
-export const state = { isAlone: false, decided: [] as Doubt[] }
+/**
+ * `isAlone`: one outlet. `facts`: in place of the usual ones. `decided`: what
+ * the transaction would decide.
+ */
+export const state = {
+  isAlone: false,
+  facts: null as object | null,
+  decided: [] as Doubt[],
+}
 
-export const loadMaterial = async () =>
-  material({ signals: state.isAlone ? [signal()] : twoOutlets() })
+const signalsNow = () => {
+  if (state.facts) return [signal({ facts: state.facts })]
+  return state.isAlone ? [signal()] : twoOutlets()
+}
+
+export const loadMaterial = async () => material({ signals: signalsNow() })
 
 export const sure = { type: 'anime', id: 10, confidence: 1, isMain: true }
 export const evidence: Evidence = {
@@ -91,6 +102,7 @@ export const reset = () => {
   vi.clearAllMocks()
   env.NEWS_AUTO_PUBLISH = 'true'
   state.isAlone = false
+  state.facts = null
   repo.readStory.mockResolvedValue({
     ...story(),
     type: 'announcement',

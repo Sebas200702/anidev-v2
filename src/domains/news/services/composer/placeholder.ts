@@ -1,6 +1,6 @@
 /**
- * Stores what no model writes: a story without its main claim, or a brief of
- * one sentence. It waits for a person and never publishes itself.
+ * Stores what no model writes: the business news of a studio, or a brief of one
+ * sentence. It waits for a person and never publishes itself.
  *
  * @module domains/news/services/composer/placeholder
  */
@@ -15,12 +15,11 @@ import { markOf } from './mark'
 import { skip } from './skip'
 import type { ComposeResult } from './types'
 
-const doubtOf = ({ main, events }: StoryInput): Doubt => {
-  if (main.isFound) return { code: 'no-facts', kind: 'brief' }
-  // Studio business waits with the doubtful ones, not with the thin ones.
-  const code = events[0] === 'business' ? 'type' : 'no-facts'
-  return { code, detail: main.why }
-}
+/** Studio business waits with the doubtful ones, not with the thin ones. */
+const doubtOf = ({ main }: StoryInput): Doubt =>
+  main.isFound
+    ? { code: 'no-facts', kind: 'brief' }
+    : { code: 'type', detail: main.why }
 
 export const storePlaceholder = async (
   story: StoryRecord,

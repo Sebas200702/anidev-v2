@@ -92,6 +92,23 @@ describe('the gate of a story read on its pages', () => {
     )
   })
 
+  it.each([
+    ['without an event', { labelled: true }],
+    [
+      'whose value nobody gives',
+      { labelled: true, events: ['cast'], eventWork: 'Sousou no Frieren' },
+    ],
+  ])('leaves a story %s out, with no model', async (_, facts) => {
+    state.facts = facts
+    expect(await composeStory(7)).toMatchObject({ reason: 'too-few-facts' })
+    for (const call of [readSourcePages, readNewsSources, readMainClaim]) {
+      expect(call).not.toHaveBeenCalled()
+    }
+    expect(write).not.toHaveBeenCalled()
+    expect(reading).not.toHaveBeenCalled()
+    expect(repo.insertDraft).not.toHaveBeenCalled()
+  })
+
   it('asks once more for a main claim that fails', async () => {
     const wrong = { ...claim, value: '2027-02-20' }
     readNewsSources.mockResolvedValue({
