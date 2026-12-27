@@ -5,7 +5,8 @@
  */
 const CONTACTS = [
   /https?:\/\/|\bwww\./i,
-  /\b[\w-]+\.(?:com|net|org|jp|io|tv|gg|ly|app|info|xyz|site)\b/i,
+  // Any "name.suffix" but a title like Dr.Stone.
+  /(?<![\p{L}\d.])(?!(?:dr|mr|mrs|ms|st|vs|vol|no|jr|sr)\.)[\p{L}\d][\p{L}\d-]+\.\p{L}{2,}/iu,
   /[\w.+-]+@[\w-]+\.\w+/,
   // Not inside a word: "iDOLM@STER" is a title.
   /(?<![\p{L}\d])@[\p{L}\d_]{2,}/u,

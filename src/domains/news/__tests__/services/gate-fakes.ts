@@ -35,7 +35,7 @@ export const page = {
     'Sousou no Frieren will premiere on January 15, 2027.',
   ],
 }
-const told = 'Frieren premieres on January 15, 2027'
+const told = 'Sousou no Frieren premieres on January 15, 2027'
 /** Every sentence names what the page gives. */
 export const supported = {
   ...answer,

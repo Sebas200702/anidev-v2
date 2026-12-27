@@ -60,6 +60,10 @@ claim, and no business news) is read on its own pages first
 - Code keeps a claim only if the quote stands in that paragraph and holds the
   value (`@news/utils/source-claims`). A year the quote lacks is removed. What
   no paragraph announces, or says was known, is background. Quotes are discarded.
+- The whole sentence of the quote is judged: one that denies, doubts, asks or
+  sets a condition verifies nothing. `about` must stand on the page, and a role,
+  artist, region or relation in that sentence; a date or a side claim whose
+  `about` does not is dropped.
 - Verified claims replace the labelled facts and confirm the main claim without
   a second outlet. Where they contradict the labelled facts or the catalog, the
   story gets `source-conflict`. How new the labels or the catalog call a value
@@ -69,7 +73,8 @@ claim, and no business news) is read on its own pages first
   more, and otherwise the draft is written from the other claims and held.
 - A claim is new, known before (the page says so) or only listed (`Context:`).
 - A story read on its pages gets no catalog lines. A sentence that names no
-  verified value gets the doubt `unsupported`.
+  verified value, or holds any word beside such values that is not ordinary
+  news wording (`ordinary.ts`), gets the doubt `unsupported`.
 - Gemini writes, then the provider that read the page; nobody after them.
 - The writer sees verified values only. A draft with eight words in a row equal
   to a page, names apart, is replaced by the plain template.
@@ -128,7 +133,7 @@ Any of these is a doubt:
   of the wrong sentences. It runs only when
   nothing else holds the draft, the daily limit included;
 - a source page that gives orders to a model (`orders`), or a sentence that
-  names nothing quoted from a page (`unsupported`);
+  names nothing quoted from a page, or says more than it (`unsupported`);
 - a main claim no model read and code verified on a source page
   (`unconfirmed`). The doubt quotes the sentence that tells the claim;
 - a link, e-mail address or social handle in the text;
