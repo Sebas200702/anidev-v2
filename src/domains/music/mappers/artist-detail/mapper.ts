@@ -13,6 +13,7 @@ import type {
   ArtistYearRow,
 } from '@music/types'
 import { buildYearBars, extractArtistBio, parseArtistAbout } from './helpers'
+import { toLife } from './life'
 import { matchStaff, toRelatives } from './relations'
 import {
   type FactRow,
@@ -87,7 +88,7 @@ export const mapArtistDetail = ({
   const person = matchStaff(artist)
   const about = person?.about ?? null
   const { info, links } = parseArtistAbout(about)
-  const birthday = artist.birthday ?? person?.birthday
+  const life = toLife(artist, person, info)
   return {
     id,
     name,
@@ -95,7 +96,7 @@ export const mapArtistDetail = ({
     imageUrl:
       toArtistImageUrl(id, artist.media) ?? staffImageUrl(person?.malId),
     backdropUrl: backdropUrl ?? null,
-    birthday: formatPartialDate(birthday, 'short') || null,
+    birthday: life.birthday,
     bio: extractArtistBio(about),
     about: parseAbout(about).prose || null,
     person: person && { malId: person.malId, name: person.name },
@@ -106,8 +107,7 @@ export const mapArtistDetail = ({
       mergeLinks(stored, toIdLinks(externalIds, 'artist'))
     ),
     nameNative: artist.nameNative ?? person?.nameNative ?? null,
-    deathDate:
-      formatPartialDate(artist.deathDate ?? person?.deathDate, 'short') || null,
+    deathDate: life.deathDate,
     activeYears:
       formatYears(
         artist.activeFrom ?? person?.activeFrom,
@@ -116,7 +116,7 @@ export const mapArtistDetail = ({
     facts: groupFacts(facts),
     members: toRelatives(memberships, true),
     memberOf: toRelatives(memberships, false),
-    info,
+    info: life.info,
     links,
     ...stats,
     anime: animeTotal,

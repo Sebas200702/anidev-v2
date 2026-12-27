@@ -32,6 +32,7 @@ import {
   type TablerIcon,
 } from '@tabler/icons-react'
 import { mediaWidthsUpTo } from '@utils/media-variant'
+import { ENTITY_FACT_ICONS } from './info-icons'
 import type { EntityImageShape } from './types'
 
 /** Plate under logo art: mid gray, so black and white artwork both read. */
@@ -103,6 +104,7 @@ export const ENTITY_INFO_FALLBACK_ICON: TablerIcon = IconInfoCircle
  * `role`; keep the more specific words first.
  */
 export const ENTITY_INFO_ICONS: ReadonlyArray<readonly [string, TablerIcon]> = [
+  ...ENTITY_FACT_ICONS,
   ['also known', IconId],
   ['birth name', IconId],
   ['born', IconCake],

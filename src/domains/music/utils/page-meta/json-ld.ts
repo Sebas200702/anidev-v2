@@ -27,7 +27,7 @@ export interface ArtistPageJsonLdInput {
   tab: ArtistTab
 }
 
-/** `Person` + `BreadcrumbList` of an artist page or tab. */
+/** `Person` (`MusicGroup` for a group) + `BreadcrumbList` of an artist page or tab. */
 export const buildArtistPageJsonLd = ({
   baseUrl,
   artist,
@@ -47,9 +47,14 @@ export const buildArtistPageJsonLd = ({
   })
   const jobs = artist.facts.occupation?.slice(0, FACT_LIST_LIMIT)
   const awards = tab === 'overview' ? artist.facts.award : undefined
+  const founded = /\d{4}$/.exec(artist.formed ?? '')?.[0]
   return buildJsonLdGraph([
     {
       ...person,
+      ...(artist.kind === 'group' && {
+        '@type': 'MusicGroup',
+        ...(founded && { foundingDate: founded }),
+      }),
       ...(jobs && { jobTitle: jobs }),
       ...(awards && { award: awards }),
     },

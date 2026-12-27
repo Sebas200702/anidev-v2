@@ -24,13 +24,7 @@ interface Props {
 const { artist, slug, voiceRoles, isTmdbSourced } = Astro.props as Props
 const voicesHref = buildArtistTabHref({ id: artist.id, slug, tab: 'voices' })
 const rows = buildArtistInfoRows(artist, voiceRoles, voicesHref)
-const links = [
-  ...artist.websites,
-  ...artist.links.map(({ label, handle, href }) => ({
-    label: `${label} · ${handle}`,
-    href,
-  })),
-]
+const links = [...artist.websites, ...artist.links]
 ---
 
 {

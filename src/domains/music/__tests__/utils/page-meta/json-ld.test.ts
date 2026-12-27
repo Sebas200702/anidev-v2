@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { buildSongPageJsonLd } from '@music/utils/page-meta'
+import { artistDetailFixture } from '@music/fixtures/artist-detail'
+import {
+  buildArtistPageJsonLd,
+  buildSongPageJsonLd,
+} from '@music/utils/page-meta'
 
 describe('buildSongPageJsonLd', () => {
   it('links the song artists to their artist pages', () => {
@@ -20,5 +24,25 @@ describe('buildSongPageJsonLd', () => {
       ],
     })
     expect(crumbs['@type']).toBe('BreadcrumbList')
+  })
+})
+
+describe('buildArtistPageJsonLd of a group', () => {
+  it('is a MusicGroup with its founding year and no birth date', () => {
+    const graph = JSON.stringify(
+      buildArtistPageJsonLd({
+        baseUrl: 'https://anidev.app',
+        artist: {
+          ...artistDetailFixture,
+          kind: 'group',
+          formed: 'Apr 2009',
+        },
+        slug: 'sphere',
+        tab: 'overview',
+      })
+    )
+    expect(graph).toContain('"@type":"MusicGroup"')
+    expect(graph).toContain('"foundingDate":"2009"')
+    expect(graph).not.toContain('birthDate')
   })
 })

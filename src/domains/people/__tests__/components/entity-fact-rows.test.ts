@@ -75,8 +75,8 @@ describe('character information rows', () => {
         alias: ['Captain'],
       },
     })
-    expect(rowValue(facts, 'Hair colour')).toEqual(['Black'])
-    expect(rowValue(facts, 'Eye colour')).toEqual(['Gray'])
+    expect(rowValue(facts, 'Hair color')).toEqual(['Black'])
+    expect(rowValue(facts, 'Eye color')).toEqual(['Gray'])
     expect(rowValue(facts, 'Species')).toEqual(['Human'])
     expect(rowValue(facts, 'Dislikes')).toEqual(['Mess, Titans'])
     expect(rowValue(facts, 'First appearance')).toEqual(['Chapter 34'])

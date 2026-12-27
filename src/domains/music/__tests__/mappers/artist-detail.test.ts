@@ -112,6 +112,34 @@ describe('mapArtistDetail', () => {
     expect(detail.links).toHaveLength(3)
   })
 
+  it('never gives a group a birth date or a body', () => {
+    const detail = mapArtistDetail({
+      artist: {
+        ...staffRow,
+        id: 9,
+        name: 'Sphere',
+        malId: 81,
+        staffName: 'Sphere',
+        kind: 'group',
+        formedDate: '2009-04-01',
+        formedPrecision: 'month',
+        birthday: '2009-02-15',
+        deathDate: '2020-01-01',
+        about: 'Blood type: O\nHeight: 150 cm\nHometown: Tokyo',
+        staffBirthday: '2009-02-15',
+      },
+      stats,
+      years: [],
+      animeTotal: 0,
+    })
+    expect(detail).toMatchObject({
+      birthday: null,
+      deathDate: null,
+      formed: 'Apr 2009',
+      info: [{ label: 'Hometown', value: 'Tokyo' }],
+    })
+  })
+
   it('leaves out everything that needs a staff row or an anime', () => {
     const detail = mapArtistDetail({
       artist: {
@@ -197,7 +225,7 @@ describe('mapArtistDetail', () => {
     expect(detail).toMatchObject({
       kind: 'group',
       country: 'Japan',
-      birthday: 'Mar 5',
+      birthday: null,
       formed: 'Jun 2004',
       websites: [{ label: 'Site', href: 'https://example.com/' }],
     })

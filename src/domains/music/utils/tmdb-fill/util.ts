@@ -23,11 +23,15 @@ export const fillArtistDetail = (
   if (!tmdb) return { artist, isTmdbSourced: false }
   const place = known(tmdb.birthplace)
   const hasPlace = artist.info.some(({ label }) => label === 'Hometown')
+  const isGroup = artist.kind === 'group'
   const aliases = artist.facts.alias ? [] : (tmdb.aliases ?? [])
   const filled: ArtistDetail = {
     ...artist,
-    birthday: date(artist.birthday, tmdb.birthday),
-    deathDate: date(artist.deathDate, tmdb.deathday),
+    // A group is never born, whatever its matched person says.
+    birthday: isGroup ? artist.birthday : date(artist.birthday, tmdb.birthday),
+    deathDate: isGroup
+      ? artist.deathDate
+      : date(artist.deathDate, tmdb.deathday),
     info:
       place && !hasPlace
         ? [...artist.info, { label: 'Hometown', value: place }]

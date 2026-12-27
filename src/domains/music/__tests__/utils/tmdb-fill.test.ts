@@ -56,6 +56,11 @@ describe('fillArtistDetail', () => {
     })
   })
 
+  it('gives a group no birth or death date', () => {
+    const { artist } = fillArtistDetail({ ...bare, kind: 'group' }, tmdb)
+    expect(artist).toMatchObject({ birthday: bare.birthday, deathDate: null })
+  })
+
   it('changes nothing without a row', () => {
     expect(fillArtistDetail(bare, null).artist).toBe(bare)
   })

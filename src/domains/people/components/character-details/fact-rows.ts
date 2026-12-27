@@ -22,7 +22,7 @@ const FACT_ROWS = [
 
 type Row = AboutFact & { over: readonly string[] }
 
-/** Hair and eye colour, then the facts; only the known ones. */
+/** Hair and eye color, then the facts; only the known ones. */
 export const getCharacterFactRows = ({
   hairColor,
   eyeColor,
@@ -30,12 +30,12 @@ export const getCharacterFactRows = ({
 }: CharacterProfile): Row[] =>
   [
     {
-      label: 'Hair colour',
+      label: 'Hair color',
       value: hairColor ?? '',
       over: ['hair', 'hair color'],
     },
     {
-      label: 'Eye colour',
+      label: 'Eye color',
       value: eyeColor ?? '',
       over: ['eyes', 'eye color'],
     },

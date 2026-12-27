@@ -47,7 +47,97 @@ describe('getInfoRowIcon', () => {
     expect(getInfoRowIcon('Voice roles')).toBe(IconMicrophone2)
   })
 
+  it.each([
+    ['Active', 'CalendarEvent'],
+    ['Also known as', 'Id'],
+    ['Anime', 'DeviceTv'],
+    ['Avg. score', 'ChartBar'],
+    ['Birth name', 'Id'],
+    ['Birthday', 'Cake'],
+    ['Birthplace', 'MapPin'],
+    ['Blood type', 'Droplet'],
+    ['Born', 'Cake'],
+    ['Credits', 'Books'],
+    ['Demographic', 'Users'],
+    ['Established', 'CalendarEvent'],
+    ['Favorites', 'Heart'],
+    ['Gender', 'GenderBigender'],
+    ['Height', 'Ruler2'],
+    ['Hobbies', 'Palette'],
+    ['Hometown', 'MapPin'],
+    ['Manga', 'Book'],
+    ['Manga credits', 'Books'],
+    ['Members', 'Users'],
+    ['Music', 'Music'],
+    ['Published', 'CalendarEvent'],
+    ['Role', 'User'],
+    ['Roles', 'User'],
+    ['Score', 'ChartBar'],
+    ['Serialization', 'Building'],
+    ['Series', 'Stack2'],
+    ['Source', 'Book'],
+    ['Status', 'Progress'],
+    ['Themes', 'Music'],
+    ['Type', 'DeviceTv'],
+    ['Voice roles', 'Microphone2'],
+    ['Weight', 'Weight'],
+    ['Years active', 'CalendarEvent'],
+    ['Eyes', 'Eye'],
+    ['Hair', 'User'],
+    ['Skills', 'Tools'],
+    ['Position', 'Tag'],
+    ['Songs', 'Music'],
+    ['Studio', 'Building'],
+    ['Publishing', 'Progress'],
+    ['Finished', 'Progress'],
+    ['Hiatus', 'Progress'],
+    ['Discontinued', 'Progress'],
+    ['Also', 'InfoCircle'],
+    ['Chapters', 'InfoCircle'],
+    ['Volumes', 'InfoCircle'],
+  ])('keeps the glyph of %s', (label, name) => {
+    expect(getInfoRowIcon(label).displayName).toBe(name)
+  })
+
+  it.each([
+    'Age',
+    'Agency',
+    'Affiliation',
+    'Country',
+    'Creator',
+    'Died',
+    'Dislikes',
+    'Education',
+    'Eye color',
+    'First appearance',
+    'Formed',
+    'Founders',
+    'Genres',
+    'Hair color',
+    'Headquarters',
+    'Instruments',
+    'Label',
+    'Language',
+    'Likes',
+    'Nickname',
+    'Occupation',
+    'Owner',
+    'Parent',
+    'Publisher',
+    'Species',
+    'Staff page',
+  ])('gives %s its own glyph', (label) => {
+    expect(getInfoRowIcon(label)).not.toBe(IconInfoCircle)
+  })
+
+  it('tells apart the labels that contain one another', () => {
+    const icons = ['Likes', 'Dislikes', 'Age', 'Agency', 'Language'].map(
+      getInfoRowIcon
+    )
+    expect(new Set(icons).size).toBe(icons.length)
+  })
+
   it('never leaves a row without a glyph', () => {
-    expect(getInfoRowIcon('Language')).toBe(IconInfoCircle)
+    expect(getInfoRowIcon('Nothing known')).toBe(IconInfoCircle)
   })
 })
