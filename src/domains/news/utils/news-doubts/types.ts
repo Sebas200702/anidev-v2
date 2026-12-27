@@ -18,6 +18,8 @@ export type DoubtCode =
   | 'error'
   | 'auto-off'
   | 'daily-limit'
+  | 'headline'
+  | 'contact'
 
 export interface Doubt {
   code: DoubtCode
@@ -41,6 +43,7 @@ export type Reading =
 export interface GateInput {
   draft: {
     title: string
+    standfirst: string
     body: NewsBlock[]
     composedBy: 'model' | 'template' | 'person'
     checkFlags: NewsCheckFlag[]
@@ -50,6 +53,8 @@ export interface GateInput {
   /** A main catalog entry with confidence 0.9 or more. */
   hasSureMain: boolean
   isAdult: boolean
+  /** What only a source's headline supports. */
+  headlineOnly: Doubt[]
   reading: Reading
   /** No source or link came since the story was read. */
   isStillShown: boolean

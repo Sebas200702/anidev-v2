@@ -44,17 +44,17 @@ export const buildStoryInput = (material: StoryMaterial): StoryInput => {
   const facts = mergeFacts(material.signals)
   const entries = linkedEntries(material.entries)
   const names = material.signals.map((signal) => signal.sourceName)
+  const reported = reportedTexts(facts)
+  const written = numbered('f', [...reported, ...headlineText(material)])
   return {
     ...facts,
+    headlineFactId: written[reported.length]?.id ?? null,
     subject: (entries[0] && nameOf(entries[0])) ?? facts.titles[0] ?? null,
     hasMainAnime: entries[0]?.isMain === true && entries[0].type === 'anime',
     input: {
       storyType: material.type,
       language: NEWS_LANGUAGE,
-      facts: numbered('f', [
-        ...reportedTexts(facts),
-        ...headlineText(material),
-      ]),
+      facts: written,
       catalog: numbered('c', entries.flatMap(catalogFacts)),
       sources: [...new Set(names)].slice(0, 10),
     },

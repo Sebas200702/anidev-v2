@@ -8,6 +8,7 @@ import { env } from '@config/env'
 import type { Evidence, StoryRecord } from '@news/repositories/news-draft'
 import { newsArtworkService } from '@news/services/news-artwork'
 import type { NewsDraft } from '@news/types'
+import { headlineDoubts } from '@news/utils/headline-support'
 import { isForPeople, newsDoubts, type Reading } from '@news/utils/news-doubts'
 import { LINK_MIN_CONFIDENCE } from '@news/utils/news-links'
 import { pickArtwork } from '@news/utils/pick-artwork'
@@ -42,6 +43,7 @@ export const prepare = async (
   const reading: Reading = isDue
     ? await readAgain(built.input, draft)
     : { status: 'skipped' }
+  const headlineOnly = headlineDoubts(built, draft)
   const decide = (seen: Evidence) =>
     newsDoubts({
       ...seen,
@@ -49,6 +51,7 @@ export const prepare = async (
       type: story.type,
       language: NEWS_LANGUAGE,
       reading,
+      headlineOnly,
       hasFailed: art.hasFailed,
       // Holds of the automatic path say nothing about a rewrite.
       isAutoOn: !canPublish || env.NEWS_AUTO_PUBLISH === 'true',

@@ -22,8 +22,11 @@ Any of these is a doubt:
 - type obituary, interview, industry or other;
 - no main catalog entry with confidence 0.9 or more, or an adult link;
 - no artwork for the opening, a language other than `en`, no headline or text;
-- the second reading (`@ai` `checkNewsArticle`, another provider than the
-  writer's) disagrees or could not run;
+- the second reading (`@ai` `checkNewsArticle`, another provider and another
+  model family than the writer's) disagrees or could not run;
+- a date or number that only a source headline gives, or such a name that the
+  linked catalog entry does not hold;
+- a link, e-mail address or social handle in the text;
 - sources or links that arrived while the draft was written;
 - any error while gathering the evidence.
 

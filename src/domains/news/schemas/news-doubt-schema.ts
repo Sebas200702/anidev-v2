@@ -22,6 +22,8 @@ export const newsDoubtsSchema = z.array(
       'error',
       'auto-off',
       'daily-limit',
+      'headline',
+      'contact',
     ]),
     kind: z.string().optional(),
     quote: z.string().optional(),

@@ -40,6 +40,8 @@ export interface ReportedFacts {
 
 export interface StoryInput extends ReportedFacts {
   input: NewsWriterInput
+  /** The fact that holds a source's headline: it supports nothing alone. */
+  headlineFactId: string | null
   /** What the story is about, for the plain template. */
   subject: string | null
   /** Main link is an anime, so the page can show its songs. */

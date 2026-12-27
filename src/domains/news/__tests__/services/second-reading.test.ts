@@ -40,7 +40,7 @@ describe('readAgain', () => {
         ],
         article: { headline: 'Head', standfirst: 'Sum', paragraphs: ['One.'] },
       },
-      { writerProvider: 'gemini' }
+      { writerProvider: 'gemini', writerModel: 'flash' }
     )
   })
 
@@ -54,6 +54,16 @@ describe('readAgain', () => {
     check.mockResolvedValue(answer)
 
     expect(await readAgain(input, draft)).toEqual({ status: 'failed' })
+  })
+
+  it('keeps the slashes of a model name', async () => {
+    const written = { ...(draft as object), modelName: 'requesty/google/g' }
+    await readAgain(input, written as never)
+
+    expect(check).toHaveBeenCalledWith(expect.anything(), {
+      writerProvider: 'requesty',
+      writerModel: 'google/g',
+    })
   })
 
   it('takes a thrown error as not read', async () => {

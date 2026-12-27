@@ -5,6 +5,7 @@
  */
 import type { NewsStoryType } from '@news/types'
 import { publishBlocker } from '@news/utils/publish-rules'
+import { holdsContact } from './contact'
 import type { Doubt, DoubtCode, GateInput } from './types'
 
 export const DAILY_AUTO_LIMIT = 10
@@ -33,6 +34,15 @@ const readingDoubts = ({ draft, type, reading }: GateInput): Doubt[] => {
   return isDue ? [{ code: 'no-reading' }] : []
 }
 
+const textsOf = ({ draft }: GateInput): string[] => [
+  draft.title,
+  draft.standfirst,
+  ...draft.body.flatMap((block) => {
+    if (block.type === 'list') return block.items
+    return 'text' in block ? [block.text] : []
+  }),
+]
+
 export const newsDoubts = (input: GateInput): Doubt[] => {
   const { draft, language, isAdult } = input
   const blocker = publishBlocker({ ...draft, language, isAdult })
@@ -44,6 +54,7 @@ export const newsDoubts = (input: GateInput): Doubt[] => {
     [isForPeople(input.type), 'type'],
     [!input.hasSureMain, 'no-entry'],
     [!hasOpening, 'no-artwork'],
+    [holdsContact(textsOf(input)), 'contact'],
     [!input.isStillShown, 'sources-changed'],
     [input.hasFailed, 'error'],
     [!input.isAutoOn, 'auto-off'],
@@ -52,6 +63,7 @@ export const newsDoubts = (input: GateInput): Doubt[] => {
   return [
     ...flagDoubts(input),
     ...readingDoubts(input),
+    ...input.headlineOnly,
     ...(blocker ? [{ code: blocker }] : []),
     ...rules.flatMap(([holds, code]) => (holds ? [{ code }] : [])),
   ]

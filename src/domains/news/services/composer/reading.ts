@@ -20,15 +20,16 @@ export const readAgain = async (
       : []
   })
   try {
-    const writerProvider = draft.modelName?.split('/')[0]
-    if (!writerProvider) return { status: 'failed' }
+    const [writerProvider, ...name] = draft.modelName?.split('/') ?? []
+    const writerModel = name.join('/')
+    if (!writerModel) return { status: 'failed' }
     const { title: headline, standfirst } = draft
     const result = await checkNewsArticle(
       {
         facts: [...facts, ...catalog],
         article: { headline, standfirst, paragraphs },
       },
-      { writerProvider }
+      { writerProvider, writerModel }
     )
     if (!result.ok) return { status: 'failed' }
     const { agrees, findings } = result.output

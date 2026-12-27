@@ -20,6 +20,8 @@ const BY_CODE: Record<DoubtCode, string> = {
   error: 'Something failed while checking it',
   'auto-off': 'Automatic publishing is off',
   'daily-limit': 'The automatic publications of today are used up',
+  headline: 'Only the source headline supports this',
+  contact: 'The text holds a link, an e-mail address or a social handle',
 }
 
 const BY_KIND: Record<string, string> = {
@@ -27,6 +29,9 @@ const BY_KIND: Record<string, string> = {
     'The date may not mean what the sources say (the announcement, not the premiere?)',
   'reading:name': 'A name may not be the one the sources give',
   'reading:claim': 'A claim may say more than the sources do',
+  'headline:date': 'A date only the source headline gives',
+  'headline:number': 'A number only the source headline gives',
+  'headline:name': 'A name only the source headline gives',
   'flag:number': 'A number is not in the facts',
   'flag:date': 'A date is not in the facts',
   'flag:quote': 'A quote is not in the facts',

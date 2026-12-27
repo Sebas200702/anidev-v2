@@ -1,9 +1,14 @@
 import { describe, expect, it } from 'vitest'
-import { DAILY_AUTO_LIMIT, newsDoubts } from '@news/utils/news-doubts'
+import {
+  DAILY_AUTO_LIMIT,
+  doubtLabel,
+  newsDoubts,
+} from '@news/utils/news-doubts'
 
 const clean: Parameters<typeof newsDoubts>[0] = {
   draft: {
     title: 'Frieren returns',
+    standfirst: 'A short summary.',
     body: [
       { type: 'paragraph', text: 'It returns in January.' },
       { type: 'artwork', place: 'opening', mediaId: 4 },
@@ -15,6 +20,7 @@ const clean: Parameters<typeof newsDoubts>[0] = {
   language: 'en',
   hasSureMain: true,
   isAdult: false,
+  headlineOnly: [],
   reading: { status: 'read', findings: [] },
   isStillShown: true,
   hasFailed: false,
@@ -47,6 +53,40 @@ describe('newsDoubts', () => {
   ] as const)('holds for %s', (code, over) => {
     expect(codes(over as never)).toEqual([code])
   })
+
+  it('holds for what only a headline supports, with its own label', () => {
+    const headlineOnly = [
+      { code: 'headline' as const, kind: 'date', quote: 'March 3, 2027' },
+    ]
+
+    const doubts = newsDoubts({ ...clean, headlineOnly })
+
+    expect(doubts).toEqual(headlineOnly)
+    expect(doubtLabel(doubts[0])).toBe('A date only the source headline gives')
+  })
+
+  it.each([
+    'Watch at https://example.com/x',
+    'See www.example.org today',
+    'Details on example.co.jp now',
+    'Write to news@example.com',
+    'Follow @frieren_pr for more',
+    'The account (@StudioX) posted it',
+  ])('holds for a contact in "%s"', (text) => {
+    const body = [{ type: 'paragraph' as const, text }, clean.draft.body[1]]
+
+    expect(codes({ draft: { ...clean.draft, body } })).toEqual(['contact'])
+    expect(codes({ draft: { ...clean.draft, standfirst: text } })).toEqual([
+      'contact',
+    ])
+  })
+
+  it.each(['Dr.Stone returns', 'The iDOLM@STER returns', 'Re:Zero is back.'])(
+    'takes "%s" as plain text',
+    (title) => {
+      expect(codes({ draft: { ...clean.draft, title } })).toEqual([])
+    }
+  )
 
   it('holds for every check flag, source conflicts included', () => {
     const checkFlags = [

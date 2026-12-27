@@ -5,10 +5,11 @@ import {
   draftRow,
   story,
 } from '@news/__tests__/services/composer-support'
-import { material } from '@news/__tests__/utils/story-material'
+import { material, signal } from '@news/__tests__/utils/story-material'
 import type { Evidence } from '@news/repositories/news-draft'
 import type { Doubt } from '@news/utils/news-doubts'
 
+let headline = ''
 const env = vi.hoisted(() => ({
   NEWS_AUTO_PUBLISH: 'true' as string | undefined,
 }))
@@ -31,7 +32,8 @@ vi.mock('@news/cache/compose-lock/cache', () => ({
 }))
 vi.mock('@ai/agents/news-writer/agent', () => ({ writeNewsArticle: write }))
 vi.mock('@news/services/composer/material', () => ({
-  loadMaterial: async () => material(),
+  loadMaterial: async () =>
+    material(headline ? { signals: [signal({ title: headline })] } : {}),
 }))
 vi.mock('@news/services/news-artwork/service', () => ({
   newsArtworkService: { options: images },
@@ -58,6 +60,7 @@ const store = async (decide: (seen: Evidence) => Doubt[], seen = evidence) => {
 beforeEach(() => {
   vi.clearAllMocks()
   env.NEWS_AUTO_PUBLISH = 'true'
+  headline = ''
   repo.readStory.mockResolvedValue({
     ...story(),
     type: 'announcement',
@@ -108,6 +111,24 @@ describe('the gate of a new draft', () => {
 
     expect(decided.map((doubt) => doubt.code)).toContain(code)
     expect(changed).not.toHaveBeenCalled()
+  })
+
+  it('holds a date that only the headline gives', async () => {
+    write.mockResolvedValue({
+      ...answer,
+      output: {
+        ...answer.output,
+        standfirst: 'It opens on March 3, 2031.',
+      },
+    })
+    headline = 'Frieren opens March 3, 2031'
+    await composeStory(7)
+
+    expect(decided).toContainEqual({
+      code: 'headline',
+      kind: 'date',
+      quote: 'March 3, 2031',
+    })
   })
 
   it('never publishes a rewrite an editor asked for', async () => {
