@@ -58,8 +58,7 @@ const TELL: Record<NewsEvent, Tell> = {
   },
   delay: (_, subject) => `${subject} was delayed`,
   license: ({ licensor }, subject) => `${licensor} licensed ${subject}`,
-  trailer: (_, subject) =>
-    `a trailer or promotional video of ${subject} was published`,
+  trailer: ({ video = 'video' }, subject) => `${subject} gets a new ${video}`,
   premiere: (_, subject, values) =>
     joined(
       tellNew(

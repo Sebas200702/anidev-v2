@@ -14,6 +14,7 @@ import {
   type ReportedFacts,
   type StorySignal,
 } from './types'
+import { videoOf } from './video'
 
 const unique = (values: string[]) => [
   ...new Map(values.map((value) => [fold(value), value])).values(),
@@ -81,6 +82,7 @@ export const mergeFacts = (signals: StorySignal[]): ReportedFacts => {
   return {
     ...told,
     events,
+    ...(events[0] === 'trailer' && { video: videoOf(signals) }),
     work: first((read) => read.work),
     medium: first((read) => read.medium),
     announcedBy: first((read) => read.announcedBy),

@@ -46,7 +46,7 @@ describe('a person who died', () => {
       story.claims.map((claim) => JSON.stringify(claim)).join()
     ).not.toMatch(/Yamazaki/)
     expect(textOf(story)).not.toMatch(/Yamazaki|join/)
-    expect(textOf(story)).toContain('the film Detective Conan')
+    expect(textOf(story)).toContain('The film Detective Conan')
   })
 
   it('holds the story, and tells the editor why', () => {
@@ -140,7 +140,7 @@ describe('the plain draft', () => {
     for (const told of [
       'The official website made the announcement.',
       'includes Akiko Shibata (Color Key Artist)',
-      'Millennium Family premieres in April 2027.',
+      'Millennium Family premieres in April 2027',
       'The already known cast includes Rikuya Yasuda as Theo.',
       'HIDIVE streams Millennium Family worldwide.',
       'Sou performs "Dear You", the opening theme song of Millennium Family.',
@@ -171,7 +171,7 @@ describe('the plain draft', () => {
       about: ['lastVolume|31', 'started|2017-03', 'publisher|Kodansha'],
     })
     expect(textOf(story)).toContain(
-      'Season 4 of Tokyo Revengers comes to an end.'
+      'Season 4 of Tokyo Revengers comes to an end'
     )
     expect(textOf(story)).not.toMatch(/volume|2017|Kodansha/)
   })
@@ -199,7 +199,7 @@ describe('facts of the work', () => {
       })
     )
     expect(text).toContain('The television channel of Foo is TBS.')
-    expect(text).toContain('includes Rei Abe (Color Key Artist, Color Design).')
+    expect(text).toContain('includes Rei Abe (Color Key Artist, Color Design)')
   })
 })
 

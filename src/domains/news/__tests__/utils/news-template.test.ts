@@ -10,7 +10,7 @@ describe('templateDraft', () => {
 
     expect(draft?.title).toBe('Sousou no Frieren premieres on January 15, 2027')
     const body = JSON.stringify(draft?.body)
-    expect(body).toContain(
+    expect(draft?.standfirst).toBe(
       'The staff of Sousou no Frieren includes Keiichiro Saito (Director).'
     )
     expect(body).toContain('Anime News Network')

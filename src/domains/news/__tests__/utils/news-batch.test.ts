@@ -62,7 +62,7 @@ describe('theme songs', () => {
     expect(texts).toContain(
       'The news: Sou performs "Dear You", the opening theme song of Foo and Mono performs the ending theme song of Foo.'
     )
-    expect(JSON.stringify(templateDraft(story)?.body)).toContain('Dear You')
+    expect(templateDraft(story)?.title).toContain('Dear You')
   })
 })
 

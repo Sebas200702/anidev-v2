@@ -44,6 +44,19 @@ Every sentence is made from a fact (`story-input/tell`). Labels for the writer
 announcement dates, native titles or claims the source does not date. A headline
 names two people at most and counts the rest; the text names all of them.
 
+A video is called what a headline calls it (trailer, promotional video, teaser),
+else just a video: "Foo gets a new trailer".
+
+The headline is told once, by the template and by a model: a standfirst or a
+first sentence with no word of its own is left out (`headline-repeats`). The
+standfirst is then the next new fact, or empty.
+
+## Written again
+
+`WRITING_VERSION` (`@news/utils/facts-mark`) is raised with the writer's prompt
+or the template. Drafts nobody touched are written again, once; a draft a person
+touched stays, without a warning, as its facts are the same.
+
 ## Catalog context
 
 For a linked manga or novel: type, author, magazine, volumes and first anime

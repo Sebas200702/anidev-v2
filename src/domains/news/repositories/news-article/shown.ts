@@ -4,6 +4,7 @@
  *
  * @module domains/news/repositories/news-article/shown
  */
+import { WRITING_VERSION } from '@news/utils/facts-mark/version'
 import { type SQL, sql } from 'drizzle-orm'
 
 export const shownSql = (storyId: number) => sql`SELECT md5(
@@ -15,7 +16,9 @@ export const shownSql = (storyId: number) => sql`SELECT md5(
     FROM news_story_entity WHERE story_id = ${storyId})
 ) AS shown`
 
-/** Of the facts alone; `storyId` may be a column of the outer query. */
-export const factsSql = (storyId: number | SQL) => sql`(SELECT md5(
+/** Of the facts alone, and of how we write; `storyId` may be a column of the outer query. */
+export const factsSql = (
+  storyId: number | SQL
+) => sql`(SELECT ${sql.raw(`'${WRITING_VERSION}:'`)} || md5(
     coalesce(json_agg(facts ORDER BY url), '[]')::text)
   FROM news_signal WHERE story_id = ${storyId})`
