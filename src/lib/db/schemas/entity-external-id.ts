@@ -17,6 +17,7 @@ import {
 } from 'drizzle-orm/pg-core'
 
 import { character } from '@db/schemas/character'
+import { magazine } from '@db/schemas/magazine'
 import { producer } from '@db/schemas/producer'
 import { staff } from '@db/schemas/staff'
 
@@ -63,4 +64,10 @@ export const producerExternalId = externalIdTable(
   'producer_external_id',
   'producer_id',
   () => producer.malId
+)
+
+export const magazineExternalId = externalIdTable(
+  'magazine_external_id',
+  'magazine_id',
+  () => magazine.malId
 )

@@ -16,6 +16,7 @@ import {
 } from 'drizzle-orm/pg-core'
 
 import { artist } from '@db/schemas/artist'
+import { magazine } from '@db/schemas/magazine'
 import { producer } from '@db/schemas/producer'
 import { staff } from '@db/schemas/staff'
 
@@ -73,6 +74,23 @@ export const producerExternalLink = pgTable(
   (t) => [
     uniqueIndex('producer_external_link_producer_id_url_unique').on(
       t.producerId,
+      t.url
+    ),
+  ]
+)
+
+export const magazineExternalLink = pgTable(
+  'magazine_external_link',
+  {
+    id: serial('id').primaryKey(),
+    magazineId: integer('magazine_id')
+      .notNull()
+      .references(() => magazine.malId, { onDelete: 'cascade' }),
+    ...linkColumns(),
+  },
+  (t) => [
+    uniqueIndex('magazine_external_link_magazine_id_url_unique').on(
+      t.magazineId,
       t.url
     ),
   ]

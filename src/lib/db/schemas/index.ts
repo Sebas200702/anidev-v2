@@ -27,6 +27,7 @@ export {
   artistExternalLink,
   staffExternalLink,
   producerExternalLink,
+  magazineExternalLink,
 } from './entity-external-link'
 export { manga, mangaTitleSynonym } from './manga'
 export { mangaExternalIds } from './manga-external'
@@ -83,6 +84,7 @@ export { musicArtist } from './music-relations'
 export { musicStream } from './music-stream'
 export { producer, producerTitle } from './producer'
 export { producerMedia } from './producer-media'
+export { magazine } from './magazine'
 export { partyRoom } from './party-room'
 export { partyMember } from './party-member'
 export { partyRemoval } from './party-removal'
@@ -101,11 +103,13 @@ export {
   artistFact,
   characterFact,
   producerFact,
+  magazineFact,
 } from './entity-fact'
 export {
   staffExternalId,
   characterExternalId,
   producerExternalId,
+  magazineExternalId,
 } from './entity-external-id'
 export { artistMember } from './artist-member'
 export { personTmdb } from './person-tmdb'

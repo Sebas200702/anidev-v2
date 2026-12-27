@@ -407,6 +407,13 @@
       "when": 1798383907508,
       "tag": "0057_artist_merged_names",
       "breakpoints": true
+    },
+    {
+      "idx": 58,
+      "version": "7",
+      "when": 1798386530452,
+      "tag": "0058_magazine",
+      "breakpoints": true
     }
   ]
 }

@@ -23,6 +23,7 @@ import {
 
 import { artist } from '@db/schemas/artist'
 import { character } from '@db/schemas/character'
+import { magazine } from '@db/schemas/magazine'
 import { producer } from '@db/schemas/producer'
 import { staff } from '@db/schemas/staff'
 
@@ -101,5 +102,12 @@ export const producerFact = factTable(
   'producer_fact',
   'producer_id',
   () => producer.malId,
+  ['founder', 'parent', 'owner', 'alias']
+)
+
+export const magazineFact = factTable(
+  'magazine_fact',
+  'magazine_id',
+  () => magazine.malId,
   ['founder', 'parent', 'owner', 'alias']
 )
