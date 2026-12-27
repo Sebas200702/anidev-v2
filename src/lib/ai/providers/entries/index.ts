@@ -13,7 +13,6 @@ import { nvidia } from './nvidia'
 import { openrouter } from './openrouter'
 import { ovhcloud } from './ovhcloud'
 import { requesty } from './requesty'
-import { sambanova } from './sambanova'
 import { zai } from './zai'
 
 export const PROVIDERS: readonly ProviderDefinition[] = [
@@ -24,7 +23,6 @@ export const PROVIDERS: readonly ProviderDefinition[] = [
   zai,
   requesty,
   cohere,
-  sambanova,
   nvidia,
   kilo,
   ovhcloud,

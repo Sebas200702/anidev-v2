@@ -45,7 +45,7 @@ describe('grounded call', () => {
   beforeEach(() => {
     resetWorld()
     const verdict = reply('{"mal_id":"2","confidence":3,"reason":" ok "}')
-    for (const id of ['groq', 'cloudflare', 'gemini'])
+    for (const id of ['groq', 'openrouter', 'gemini'])
       behaviours.set(id, verdict)
   })
 
@@ -72,8 +72,7 @@ describe('grounded call', () => {
   })
 
   it('ignores an id that was not sent', async () => {
-    behaviours.set('cloudflare', reply('{"mal_id":7,"confidence":1}'))
-    behaviours.delete('groq')
+    behaviours.set('openrouter', reply('{"mal_id":7,"confidence":1}'))
     delete env.AI_GROQ_API_KEY
     const result = await askGrounded(thumb, entries(8), options)
     expect(result?.verdict?.malId).toBeNull()

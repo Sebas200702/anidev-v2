@@ -16,6 +16,8 @@ export const groq: ProviderDefinition = {
   // No error code is documented for it, only the status:
   // https://console.groq.com/docs/tool-use/local-tool-calling
   toolCall400IsInvalidOutput: true,
+  // Live trial: 400 "property 'reasoning_content' is unsupported".
+  dropsReasoningHistory: true,
   limits: [],
   models: [
     {

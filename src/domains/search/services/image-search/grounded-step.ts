@@ -60,6 +60,8 @@ export const needsGrounding = (r: EntryResolution): boolean =>
 export type GroundedOutcome = {
   resolution: EntryResolution
   degraded: boolean
+  /** The model confirmed its answer against our cover of that entry. */
+  coverMatch?: boolean
 }
 
 /**
@@ -125,13 +127,18 @@ export async function groundedStep(
       },
       'Grounded LLM disambiguation'
     )
+    const combined = combineGrounded(
+      resolution,
+      answer.verdict,
+      entries.map((e) => e.row.malId)
+    )
+    const chosen = answer.verdict?.malId
     return {
-      resolution: combineGrounded(
-        resolution,
-        answer.verdict,
-        entries.map((e) => e.row.malId)
-      ),
+      resolution: combined,
       degraded: answer.verdict === null,
+      coverMatch:
+        combined.confident &&
+        entries.some((e) => e.image && e.row.malId === chosen),
     }
   } catch (err) {
     logger.warn({ err }, 'Grounded disambiguation failed; keeping groups')

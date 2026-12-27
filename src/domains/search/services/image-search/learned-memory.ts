@@ -1,8 +1,9 @@
 /**
- * Write-back of the learned memory (S14): a confident `vision_llm` or
- * `trace_moe` answer for an uploaded image is stored with the image's hashes
- * so a re-upload is answered by the hash layer. Fire-and-forget: it never
- * delays or fails a search.
+ * Write-back of the learned memory (S14): a confident `trace_moe` answer, or a
+ * `vision_llm` one a grounded match confirmed against our own cover, for an
+ * uploaded image is stored with the image's hashes so a re-upload is answered
+ * by the hash layer. A model alone is wrong with high confidence too often to
+ * be learned. Fire-and-forget: it never delays or fails a search.
  *
  * @module domains/search/services/image-search/learned-memory
  */
@@ -39,8 +40,8 @@ export async function resolveQueryHashes(
 const SOURCE_OF_LAYER = { vision_llm: 'llm', trace_moe: 'trace_moe' } as const
 
 /**
- * Records the top anime of a confident `vision_llm` / `trace_moe` result for
- * a bytes input (never a hash hit, a URL-only input or a low-information
+ * Records the top anime of a confident `trace_moe` or cover-matched
+ * `vision_llm` result for a bytes input (never a hash hit, a URL-only input or a low-information
  * image, nor a grouped franchise-only answer, S23). Resolves once done and never rejects; errors are logged.
  */
 export async function writeBackLearned(
@@ -56,6 +57,7 @@ export async function writeBackLearned(
   const animeId = result.results[0]?.malId
   if (
     !(source && result.confident && input.bytes) ||
+    (source === 'llm' && !ctx.coverMatch) ||
     result.candidateGroups ||
     animeId === undefined
   ) {

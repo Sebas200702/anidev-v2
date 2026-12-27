@@ -97,6 +97,18 @@ describe('SDK transport', () => {
     expect(fetch).toHaveBeenCalledTimes(1)
   })
 
+  it.each([404, 410])(
+    'cools a model that answers %i for long',
+    async (code) => {
+      vi.stubGlobal('fetch', async () => new Response('', { status: code }))
+      expect(await failure()).toMatchObject({
+        status: 'rejected',
+        cooldownMs: 3_600_000,
+        isProviderWide: false,
+      })
+    }
+  )
+
   it('recognizes the SDK timeout', async () => {
     vi.stubGlobal(
       'fetch',

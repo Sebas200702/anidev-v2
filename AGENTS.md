@@ -150,7 +150,7 @@ reaches its button.
 ### AI module
 
 Server-side AI over free providers (Groq, Cloudflare Workers AI, OpenRouter,
-Gemini, Z.ai, Requesty, Cohere, SambaNova, NVIDIA, Kilo, OVHcloud), rotated
+Gemini, Z.ai, Requesty, Cohere, NVIDIA, Kilo, OVHcloud), rotated
 within their quotas. Keys (`AI_*`) are optional; without any, runs
 answer `unavailable` and the app still boots. Two layers:
 
@@ -179,11 +179,14 @@ const title = result.ok ? result.output.title : fallbackTitle
 ```
 
 Models that reason get `reasoningTokens` on top of `maxOutputTokens`, and a
-response cut by length is invalid output.
+response cut by length is invalid output. A model states `minTimeMs` when it is
+slow (Cloudflare 15 s, Requesty 60 s): an attempt with less never chooses it,
+so set `limits.timeoutMs` above it to use it. `maxPromptChars` (OVHcloud, 1000)
+skips a model for longer requests.
 
 A 4xx a provider answers about the request rotates without cooldown (the
 charge stays); a second provider answering one ends the run as `bad-request`.
-Those, and 402/404/413, log a warning with agent, provider, model and status.
+Those, and 402/404/410/413, log a warning with agent, provider, model and status.
 A provider entry with `toolCall400IsInvalidOutput` (Groq) reads a 400 on a
 request with tools as invalid output.
 A timeout cools a model only when the attempt had at least 10 s (and was not
@@ -228,7 +231,8 @@ eight catalogs, with the same floor. Current tools: `anime_by_id`, `manga_by_id`
 
 With tools, only `text` models marked `tools: true` are selected. Each model
 request reserves its own quota; `limits.maxSteps` (default 4, at most 8) bounds
-them, the last one must answer, and two tool calls per step are run. A failure
+them, the last one must answer (`toolChoice: 'none'`, or no tools for a
+provider with `noToolChoice`; `dropsReasoningHistory` sends no reasoning back), and two tool calls per step are run. A failure
 or a spent quota mid-conversation starts over on the next model.
 
 **Add a provider** (OpenAI-compatible): one data file in
@@ -250,7 +254,8 @@ Limit units are `requests`, `tokens`, a usage name (`images`, `characters`,
 `audioSeconds`) or a provider unit (`neurons`) with a per-model rate. Windows
 are minute, hour, day or month. Account limits are shared by all its models.
 
-**Agents** may set `models: { prefer, exclude }` (provider or model ids).
+**Agents** may set `models: { prefer, exclude }` (provider or model ids);
+preferred ones are tried in the order listed.
 
 **Vision agents** (`modality: 'vision'`) take images next to the input, as
 bytes (`image/jpeg`, `png` or `webp`), never URLs; strings between them are
@@ -270,7 +275,8 @@ Image bytes never reach logs, records or errors.
 
 Image search runs on two vision agents (`anime-identification`,
 `anime-entry-match`), with no key of its own: it uses whatever vision provider
-is configured, never NVIDIA.
+is configured, Gemini first and then Groq, never NVIDIA. Its answer is
+learned as a hash only when a grounded match against our cover confirms it.
 
 `run(input, { signal, budgetMs })` shares one time budget between attempts; none
 starts with less than `limits.minAttemptMs` (3 s) left. A caller abort charges

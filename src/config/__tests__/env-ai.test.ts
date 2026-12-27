@@ -14,7 +14,6 @@ const AI_KEYS = [
   'AI_ZAI_API_KEY',
   'AI_REQUESTY_API_KEY',
   'AI_COHERE_API_KEY',
-  'AI_SAMBANOVA_API_KEY',
   'AI_NVIDIA_API_KEY',
   'AI_KILO_API_KEY',
 ] as const

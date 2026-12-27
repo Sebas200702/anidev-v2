@@ -5,11 +5,6 @@
  */
 import type { ProviderDefinition } from '@lib/ai/providers/types'
 
-const gemma = {
-  id: 'google/gemma-4-31b-it',
-  structuredOutput: 'prompt',
-} as const
-
 export const requesty: ProviderDefinition = {
   id: 'requesty',
   baseUrl: 'https://router.requesty.ai/v1',
@@ -22,12 +17,13 @@ export const requesty: ProviderDefinition = {
     { unit: 'requests', window: 'day', max: 200 },
   ],
   models: [
-    { ...gemma, modality: 'text' },
     {
-      ...gemma,
-      modality: 'vision',
-      // Assumption: the page says only that it accepts images.
-      vision: { maxImages: 5, maxBytes: 4_000_000, tokensPerImage: 2048 },
+      id: 'google/gemma-4-31b-it',
+      modality: 'text',
+      structuredOutput: 'prompt',
+      // Live trial: a short article took 57 s, 1,792 tokens of it reasoning.
+      reasoningTokens: 2048,
+      minTimeMs: 60_000,
     },
   ],
 }

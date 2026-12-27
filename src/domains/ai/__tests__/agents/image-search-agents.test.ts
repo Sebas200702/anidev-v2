@@ -1,6 +1,3 @@
-/**
- * The two image search agents: what they send and who may serve them.
- */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { identifyAnime, matchAnimeEntry } from '@ai/agents'
 import { env, resetWorld } from '@lib/ai/__tests__/support/harness'
@@ -11,7 +8,6 @@ import {
   reply,
 } from '@lib/ai/__tests__/support/fake-provider'
 import { store } from '@lib/ai/__tests__/support/fake-redis'
-
 vi.mock('@config/env', async () => ({
   env: (await import('@lib/ai/__tests__/support/harness')).env,
 }))
@@ -51,7 +47,8 @@ beforeEach(() => {
   resetWorld()
   env.AI_GEMINI_API_KEY = 'g'
   env.AI_NVIDIA_API_KEY = 'n'
-  behaviours.set('groq', reply('{"confidence":0.9}'))
+  const answer = reply('{"confidence":0.9}')
+  behaviours.set('groq', answer).set('gemini', answer)
 })
 afterEach(() => vi.useRealTimers())
 
@@ -72,18 +69,49 @@ describe('identification agent', () => {
   })
 
   it('never goes to NVIDIA', async () => {
-    for (const id of ['groq', 'cloudflare', 'openrouter', 'gemini']) {
+    for (const id of ['groq', 'openrouter', 'gemini']) {
       behaviours.set(id, reply('not json'))
     }
     await identifyAnime(image)
     expect(modelCalls.some((call) => call.startsWith('nvidia'))).toBe(false)
-    expect(modelCalls).toHaveLength(4)
+    expect(modelCalls).toHaveLength(3)
+  })
+})
+
+describe('order and time of the image agents', () => {
+  const hangs = (ms: number) => async () => {
+    vi.setSystemTime(Date.now() + ms)
+    throw new DOMException('timed out', 'TimeoutError')
+  }
+  const [groq, gemini] = [
+    'groq/qwen/qwen3.8-27b',
+    'gemini/gemini-3.5-flash-lite',
+  ]
+
+  it('asks Gemini, then Groq, before any other', async () => {
+    behaviours.set('groq', reply('{')).set('gemini', reply('{'))
+    await identifyAnime(image)
+    expect(modelCalls.slice(0, 2)).toEqual([gemini, groq])
+    expect(modelCalls).toHaveLength(3)
+  })
+
+  it('still has time for Groq after Gemini takes its 3.5 s', async () => {
+    behaviours.set('gemini', hangs(3500)).set('groq', reply('{}'))
+    const run = await identifyAnime(image, { budgetMs: 5000 })
+    expect(run).toMatchObject({ ok: true, attempts: 2 })
+  })
+
+  it('starts nothing once the 5 s are gone', async () => {
+    behaviours.set('gemini', hangs(3500)).set('groq', hangs(1500))
+    const result = await identifyAnime(image, { budgetMs: 5000 })
+    expect(result).toMatchObject({ error: { code: 'no-time', attempts: 2 } })
+    expect(modelCalls).toEqual([gemini, groq])
   })
 })
 
 describe('entry match agent', () => {
   it('sends each candidate as a metadata line, a label and its image', async () => {
-    behaviours.set('groq', reply('{"mal_id":5,"confidence":1,"reason":"r"}'))
+    behaviours.set('gemini', reply('{"mal_id":5,"confidence":1,"reason":"r"}'))
     const result = await matchAnimeEntry(image, [
       entry('A', true),
       entry('B', false),

@@ -13,7 +13,12 @@ const toolsText = (tools: TextTask<unknown>['tools']): string =>
   tools ? JSON.stringify(tools) : ''
 
 export const textExecutor = <T>(): AiExecutor<TextTask<T>, T> => ({
-  accepts: ({ tools }, model) => !tools || model.tools === true,
+  accepts: (task, { tools, maxPromptChars }) => {
+    if (task.tools && tools !== true) return false
+    if (maxPromptChars === undefined) return true
+    const sent = jsonInstructions(task) + task.prompt + toolsText(task.tools)
+    return sent.length <= maxPromptChars
+  },
   // The longer form of the request is counted, whatever the model takes.
   estimate: (task, { reasoningTokens = 0 }) => ({
     inputTokens: tokensOf(

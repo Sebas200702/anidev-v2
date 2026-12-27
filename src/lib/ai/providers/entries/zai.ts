@@ -2,7 +2,7 @@
  * @module lib/ai/providers/entries/zai
  * @remarks Read on 2026-12-26: both Flash models are priced free. The pricing
  * page writes their names in capitals; the lowercase ids are an assumption, as
- * are the request limits and the vision image count.
+ * are the request limits.
  */
 import type { ProviderDefinition } from '@lib/ai/providers/types'
 
@@ -19,18 +19,12 @@ export const zai: ProviderDefinition = {
     { unit: 'requests', window: 'day', max: 100 },
   ],
   models: [
-    { id: 'glm-4.7-flash', modality: 'text', structuredOutput: 'prompt' },
     {
-      id: 'glm-4.6v-flash',
-      modality: 'vision',
+      id: 'glm-4.7-flash',
+      modality: 'text',
       structuredOutput: 'prompt',
-      // The API reference caps an image at 5 MB, jpg or png.
-      vision: {
-        maxImages: 5,
-        maxBytes: 5_000_000,
-        tokensPerImage: 2048,
-        mediaTypes: ['image/jpeg', 'image/png'],
-      },
+      // Live trial: 1,496 on a short article.
+      reasoningTokens: 2048,
     },
   ],
 }

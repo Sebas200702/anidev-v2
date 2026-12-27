@@ -35,5 +35,8 @@ export type HashDeps = {
   hydrate: (rows: AnimeDB[]) => Promise<AnimeSearchCard[]>
 }
 
-/** Per-request slot where the step leaves the query hashes it computed. */
-export type HashContext = { hashes?: QueryHashes }
+/**
+ * Per-request slot for the write-back: the query hashes the step computed, and
+ * whether our cover confirmed the Vision LLM answer.
+ */
+export type HashContext = { hashes?: QueryHashes; coverMatch?: boolean }

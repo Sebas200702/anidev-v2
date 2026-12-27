@@ -9,7 +9,7 @@ import { eligibleModels } from '@lib/ai/providers'
 import type { AiResult } from '@lib/ai/types'
 import { failureCode } from './failure-code'
 import { rankModels } from './rank'
-import { rotate } from './rotation'
+import { DEFAULT_TIMEOUT_MS, rotate } from './rotation'
 import type { AiJob } from './types'
 
 const fail = <T>(code: AiFailureCode, attempts = 0): AiResult<T> => ({
@@ -24,8 +24,14 @@ export const runJob = async <I, T>(
 ): Promise<AiResult<T>> => {
   const startedAt = Date.now()
   // Before ranking and reserving: a model that cannot take the input is out.
+  const time = Math.min(
+    job.timeoutMs ?? DEFAULT_TIMEOUT_MS,
+    job.budgetMs ?? Number.POSITIVE_INFINITY
+  )
   const models = eligibleModels(job.modality, job.preference).filter(
-    (model) => executor?.accepts?.(job.input, model) ?? true
+    (model) =>
+      (model.minTimeMs ?? 0) <= time &&
+      (executor?.accepts?.(job.input, model) ?? true)
   )
   if (!executor || models.length === 0) return fail('no-provider')
   try {

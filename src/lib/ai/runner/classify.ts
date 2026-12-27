@@ -79,7 +79,7 @@ const fromStatus = (code: number, error: APICallError): Failure => {
   }
   if (code === 401 || code === 403) return failure('auth-error', LONG_MS)
   if (code === 408) return failure('timeout', SHORT_MS)
-  if (code === 402 || code === 404) return failure('rejected', LONG_MS)
+  if ([402, 404, 410].includes(code)) return failure('rejected', LONG_MS)
   if (code === 413) return failure('rejected', 0)
   if (code >= 400 && code < 500) return failure('bad-request', 0)
   return failure('server-error', SHORT_MS)

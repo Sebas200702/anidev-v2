@@ -60,8 +60,8 @@ describe('vision agent', () => {
   })
 
   it('skips a model over its image limit without spending quota', async () => {
-    expect(await run(4)).toMatchObject({ ok: true, provider: 'cloudflare' })
-    expect(calls).toEqual(['cloudflare'])
+    expect(await run(4)).toMatchObject({ ok: true, provider: 'openrouter' })
+    expect(calls).toEqual(['openrouter'])
     expect(quotaKeys('groq')).toEqual([])
   })
 

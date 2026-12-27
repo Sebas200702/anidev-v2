@@ -20,6 +20,12 @@ export const kilo: ProviderDefinition = {
   ],
   models: [
     // https://kilo.ai/docs/gateway/models-and-providers
-    { id: 'kilo-auto/free', modality: 'text', structuredOutput: 'prompt' },
+    {
+      id: 'kilo-auto/free',
+      modality: 'text',
+      structuredOutput: 'prompt',
+      // Live trial: 2,048 were all spent reasoning.
+      reasoningTokens: 4096,
+    },
   ],
 }

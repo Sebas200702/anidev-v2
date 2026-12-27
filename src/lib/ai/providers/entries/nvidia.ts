@@ -19,6 +19,12 @@ export const nvidia: ProviderDefinition = {
     { unit: 'requests', window: 'day', max: 100 },
   ],
   models: [
-    { id: 'openai/gpt-oss-120b', modality: 'text', structuredOutput: 'prompt' },
+    {
+      id: 'qwen/qwen4-35b-a3b',
+      modality: 'text',
+      tools: true,
+      structuredOutput: 'prompt',
+      reasoningTokens: 2048,
+    },
   ],
 }

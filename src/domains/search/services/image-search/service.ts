@@ -100,6 +100,7 @@ export const imageSearchService = {
       if (state.clean && !deadline.expired()) {
         await writeCachedResult(cacheKey, result, deps)
       }
+      ctx.coverMatch = state.coverMatch
       void writeBackLearned(result, rawInput, ctx, deps?.learned)
       return result
     } finally {

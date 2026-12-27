@@ -131,6 +131,7 @@ export async function visionLlmStep(
   )
   if (signal.aborted) return true
   if (grounded.degraded) state.clean = false
+  state.coverMatch = grounded.coverMatch
   const groups = toGroups(grounded.resolution.groups, found.cards)
   if (!grounded.resolution.confident) {
     state.llmGroups = groups

@@ -30,6 +30,10 @@ export interface ModelDefinition {
   rates?: UnitRates
   /** The model can call tools; only then it serves agents that have them. */
   tools?: boolean
+  /** Longest request the API takes, instructions and schema included. */
+  maxPromptChars?: number
+  /** Time the model needs: an attempt with less never chooses it. */
+  minTimeMs?: number
   /** Required for `vision` models. */
   vision?: VisionSupport
   /** Output tokens allowed on top of the agent limit for hidden reasoning. */
@@ -61,6 +65,13 @@ export interface ProviderDefinition {
    * malformed tool call of the model that way.
    */
   toolCall400IsInvalidOutput?: boolean
+  /** The API refuses reasoning parts in the history of a conversation. */
+  dropsReasoningHistory?: boolean
+  /**
+   * The API refuses `tool_choice`: the last step of a tool conversation is
+   * sent no tools instead.
+   */
+  noToolChoice?: boolean
   /** Limits shared by every model of the account. */
   limits: readonly QuotaLimit[]
   models: readonly ModelDefinition[]
@@ -78,6 +89,10 @@ export interface ActiveModel {
   rates?: UnitRates
   tools?: boolean
   vision?: VisionSupport
+  maxPromptChars?: number
+  minTimeMs?: number
+  dropsReasoningHistory?: boolean
+  noToolChoice?: boolean
   reasoningTokens?: number
   reasoningEffort?: ModelDefinition['reasoningEffort']
   invalidOutputCodes?: readonly string[]

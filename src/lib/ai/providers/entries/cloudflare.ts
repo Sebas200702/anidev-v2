@@ -5,12 +5,6 @@
  */
 import type { ProviderDefinition } from '@lib/ai/providers/types'
 
-const gemma = {
-  id: '@cf/google/gemma-4-26b-a4b-it',
-  structuredOutput: 'prompt',
-  rates: { neurons: { inputTokens: 9091, outputTokens: 27_273 } },
-} as const
-
 export const cloudflare: ProviderDefinition = {
   id: 'cloudflare',
   baseUrl: 'https://api.cloudflare.com/client/v4/accounts/{account}/ai/v1',
@@ -22,13 +16,17 @@ export const cloudflare: ProviderDefinition = {
   source: 'https://developers.cloudflare.com/workers-ai/platform/pricing/',
   limits: [{ unit: 'neurons', window: 'day', max: 10_000 }],
   models: [
-    // Function calling: the model page of the Workers AI docs.
-    { ...gemma, modality: 'text', tools: true },
     {
-      ...gemma,
-      modality: 'vision',
-      // Assumption: the model page says only that vision is supported.
-      vision: { maxImages: 5, maxBytes: 4_000_000, tokensPerImage: 2048 },
+      id: '@cf/google/gemma-4-26b-a4b-it',
+      modality: 'text',
+      // Function calling: the model page of the Workers AI docs.
+      tools: true,
+      structuredOutput: 'prompt',
+      rates: { neurons: { inputTokens: 9091, outputTokens: 27_273 } },
+      // Live trial: it reasons past 100 tokens on a one-line answer, and took
+      // 13 s for 2,048.
+      reasoningTokens: 2048,
+      minTimeMs: 15_000,
     },
   ],
 }

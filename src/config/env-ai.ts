@@ -14,7 +14,6 @@
  * @property AI_ZAI_API_KEY - Z.ai API key.
  * @property AI_REQUESTY_API_KEY - Requesty API key.
  * @property AI_COHERE_API_KEY - Cohere trial API key.
- * @property AI_SAMBANOVA_API_KEY - SambaNova Cloud API key.
  * @property AI_NVIDIA_API_KEY - NVIDIA API catalog key.
  * @property AI_KILO_API_KEY - Kilo Gateway API key.
  * @property AI_PROVIDER_DENYLIST - Comma separated ids of providers not to
@@ -33,7 +32,6 @@ export const aiEnvShape = {
   AI_ZAI_API_KEY: optionalSecret,
   AI_REQUESTY_API_KEY: optionalSecret,
   AI_COHERE_API_KEY: optionalSecret,
-  AI_SAMBANOVA_API_KEY: optionalSecret,
   AI_NVIDIA_API_KEY: optionalSecret,
   AI_KILO_API_KEY: optionalSecret,
   AI_PROVIDER_DENYLIST: optionalSecret,

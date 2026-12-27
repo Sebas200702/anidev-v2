@@ -35,6 +35,10 @@ export const step = async <I, T>(
   if (timeLeft() < minimumMs) {
     return { ok: false, status: 'halt', code: 'no-time' }
   }
+  // The budget left by earlier attempts may be too short for this one.
+  if ((model.minTimeMs ?? 0) > Math.min(timeoutMs, timeLeft())) {
+    return { ok: false, status: 'skipped' }
+  }
   const estimate = executor.estimate(job.input, model)
   const reservation = await reserve(model, estimate, job.maxQuotaShare)
   if (!reservation) return { ok: false, status: 'skipped' }

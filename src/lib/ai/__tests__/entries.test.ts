@@ -26,7 +26,6 @@ describe('registry', () => {
       'zai',
       'requesty',
       'cohere',
-      'sambanova',
       'nvidia',
       'kilo',
       'ovhcloud',
@@ -66,26 +65,35 @@ describe('registry', () => {
     )
     expect(table).toEqual({
       groq: ['text openai/gpt-oss-120b', 'vision qwen/qwen3.8-27b'],
-      cloudflare: [
-        'text @cf/google/gemma-4-26b-a4b-it',
-        'vision @cf/google/gemma-4-26b-a4b-it',
-      ],
+      cloudflare: ['text @cf/google/gemma-4-26b-a4b-it'],
       openrouter: [
         'text google/gemma-4-31b-it:free',
         'vision google/gemma-4-31b-it:free',
       ],
       gemini: ['text gemini-3.5-flash-lite', 'vision gemini-3.5-flash-lite'],
-      zai: ['text glm-4.7-flash', 'vision glm-4.6v-flash'],
-      requesty: ['text google/gemma-4-31b-it', 'vision google/gemma-4-31b-it'],
+      zai: ['text glm-4.7-flash'],
+      requesty: ['text google/gemma-4-31b-it'],
       cohere: ['text command-a-plus-05-2026'],
-      sambanova: [
-        'text gpt-oss-120b',
-        'text gemma-4-31B-it',
-        'vision gemma-4-31B-it',
-      ],
-      nvidia: ['text openai/gpt-oss-120b'],
+      nvidia: ['text qwen/qwen4-35b-a3b'],
       kilo: ['text kilo-auto/free'],
-      ovhcloud: ['text gpt-oss-120b', 'vision Qwen3.8-27B'],
+      ovhcloud: ['text Qwen3.8-27B'],
+    })
+  })
+
+  it('reserves the reasoning tokens measured in the trial', () => {
+    const reserves = Object.fromEntries(
+      PROVIDERS.flatMap((p) =>
+        p.models
+          .filter((m) => m.modality === 'text')
+          .map((m) => [p.id, m.reasoningTokens])
+      )
+    )
+    expect(reserves).toMatchObject({
+      cloudflare: 2048,
+      zai: 2048,
+      requesty: 2048,
+      cohere: 2048,
+      kilo: 4096,
     })
   })
 

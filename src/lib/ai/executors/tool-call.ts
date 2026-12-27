@@ -11,6 +11,7 @@ import { generateText, isStepCount, wrapLanguageModel } from 'ai'
 import { createModel } from '@lib/ai/providers/model'
 import type { ActiveModel } from '@lib/ai/providers/types'
 import { withDataRule } from '@lib/ai/sanitize'
+import { withoutReasoning } from './history'
 import { metered } from './metered'
 import { parseOutput } from './parse-output'
 import { providerOptionsOf } from './provider-options'
@@ -33,7 +34,11 @@ export const callWithTools = async <T>(
   const result = await generateText({
     model: wrapLanguageModel({
       model: createModel(target),
-      middleware: metered(meter, deadline),
+      // The history is rewritten before it is metered.
+      middleware: [
+        ...(target.dropsReasoningHistory ? [withoutReasoning] : []),
+        metered(meter, deadline),
+      ],
     }),
     instructions: withDataRule(jsonInstructions(task)),
     prompt: task.prompt,
@@ -41,8 +46,10 @@ export const callWithTools = async <T>(
     toolCallConcurrency: TOOL_CONCURRENCY,
     stopWhen: isStepCount(maxSteps),
     // The last step has to answer.
-    prepareStep: ({ stepNumber }) =>
-      stepNumber === maxSteps - 1 ? { toolChoice: 'none' } : undefined,
+    prepareStep: ({ stepNumber }) => {
+      if (stepNumber !== maxSteps - 1) return undefined
+      return target.noToolChoice ? { activeTools: [] } : { toolChoice: 'none' }
+    },
     maxOutputTokens: task.maxOutputTokens + (target.reasoningTokens ?? 0),
     abortSignal: deadline,
     maxRetries: 0,

@@ -11,6 +11,8 @@ export const cohere: ProviderDefinition = {
   keyEnv: 'AI_COHERE_API_KEY',
   terms: 'evaluation',
   trainsOnInputs: 'unknown',
+  // Live trial: 400 "tool_choice is not supported for this model".
+  noToolChoice: true,
   source: 'https://docs.cohere.com/docs/rate-limits',
   limits: [
     { unit: 'requests', window: 'minute', max: 20 },
@@ -24,6 +26,8 @@ export const cohere: ProviderDefinition = {
       tools: true,
       // The compatibility API documents its own schema form.
       structuredOutput: 'prompt',
+      // Live trial: 1,394 on a short article.
+      reasoningTokens: 2048,
     },
   ],
 }

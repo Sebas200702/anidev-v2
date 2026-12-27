@@ -11,7 +11,7 @@ import { failureCode } from './failure-code'
 import { type Budget, step, type StepOutcome } from './step'
 import type { AiJob } from './types'
 
-const DEFAULT_TIMEOUT_MS = 30_000
+export const DEFAULT_TIMEOUT_MS = 30_000
 const DEFAULT_MIN_ATTEMPT_MS = 3_000
 
 export type Rotation<T> = { attempts: number } & (

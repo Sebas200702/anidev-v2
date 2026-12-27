@@ -23,7 +23,7 @@ export interface QuotaLimit {
 /** Amounts of one call by name. */
 export type AiUsage = Record<string, number>
 
-/** Which models an agent wants first, or never: provider or model ids. */
+/** Which models an agent wants first (in order), or never: provider or ids. */
 export interface ModelPreference {
   prefer?: string[]
   exclude?: string[]
