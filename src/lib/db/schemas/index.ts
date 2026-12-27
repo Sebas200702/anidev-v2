@@ -59,6 +59,8 @@ export {
 } from './anime-taxonomy-relations'
 export { genre, theme, demographic } from './anime-taxonomy'
 export { artist } from './artist'
+export { artistExternalIds } from './artist-external'
+export { artistMedia } from './artist-media'
 export { user, session, account, verification } from './auth-schema'
 export { character, characterNickname } from './character'
 export { characterExternal } from './character-external'

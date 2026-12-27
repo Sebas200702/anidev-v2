@@ -10,7 +10,9 @@
  *
  * @see {@link module:lib/db/schemas/staff} for parent staff entity
  */
+import { sql } from 'drizzle-orm'
 import {
+  type AnyPgColumn,
   index,
   integer,
   pgTable,
@@ -46,6 +48,11 @@ export const staffMedia = pgTable(
      * (menor = primero). AniList es la fuente primaria de banners ⇒ 10.
      */
     priority: integer('priority').notNull().default(100),
+    /** The row holding the same picture; set rows are not shown. */
+    duplicateOf: integer('duplicate_of').references(
+      (): AnyPgColumn => staffMedia.id,
+      { onDelete: 'set null' }
+    ),
   },
   (t) => [
     index('staff_media_staff_id_type_priority_idx').on(
@@ -60,5 +67,9 @@ export const staffMedia = pgTable(
       t.mediaType,
       t.src
     ),
+    // Keeps the self reference cheap to clear when rows are deleted.
+    index('staff_media_duplicate_of_idx')
+      .on(t.duplicateOf)
+      .where(sql`${t.duplicateOf} IS NOT NULL`),
   ]
 )
