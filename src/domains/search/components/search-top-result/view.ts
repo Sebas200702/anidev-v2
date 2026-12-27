@@ -52,7 +52,7 @@ export const buildTopResultView = (
     href: row.href,
     imageUrl,
     shape: row.thumb,
-    isLogoArt: type === 'studios',
+    isLogoArt: type === 'studios' || type === 'magazines',
     backdropUrl: parts.backdropUrl ?? imageUrl,
     status: row.status,
     badge: row.badge,

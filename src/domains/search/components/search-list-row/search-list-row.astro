@@ -53,12 +53,17 @@ const thumbSize = isTall ? 'h-16 w-11' : 'size-12'
     {monogram}
     {
       row.imageUrl && (
-        <span class:list={['absolute inset-0', row.type === 'studios' && LOGO_ART_PLATE_CLASS]}>
+        <span class="absolute inset-0">
           <Picture
             imageUrl={row.imageUrl}
             smallImageUrl={toLqipUrl(row.imageUrl)}
             alt=""
-            imageStyles={row.thumb === 'logo' ? 'size-full [&_img]:object-contain' : 'size-full'}
+            imageStyles={[
+              row.thumb === 'logo' ? 'size-full [&_img]:object-contain' : 'size-full',
+              (row.type === 'studios' || row.type === 'magazines') && LOGO_ART_PLATE_CLASS,
+            ].filter(Boolean).join(' ')}
+            placeholder={row.type === 'magazines' ? false : undefined}
+            hideOnError={row.type === 'magazines'}
             sizes="48px"
             widths={THUMB_WIDTHS}
             {...priority}

@@ -10,8 +10,10 @@ import { animeCardFixture } from '@anime/fixtures'
 import type { ShowcaseEntry } from '@components/showcase'
 import { ProducerAbout } from '@producer/components/producer-about'
 import { ProducerWorks } from '@producer/components/producer-works'
+import AnimeMediaGallery from '@anime/components/anime-media-gallery/anime-media-gallery.astro'
 import { StatusStack } from '@producer/components/status-stack'
 import { StudioPage } from '@producer/components/studio-page'
+import { magazinePageFixture } from './fixtures-magazine'
 import { studioPageFixture } from './fixtures-studio'
 
 const SEGMENTS = [
@@ -104,5 +106,20 @@ export const producerShowcaseEntries: readonly ShowcaseEntry[] = [
       { name: 'page.country', label: 'Country', kind: 'text' },
       { name: 'page.links', label: 'Links', kind: 'json' },
     ],
+  },
+  {
+    slug: 'magazine-media',
+    title: 'MagazineMedia',
+    owner: 'producer',
+    summary: 'Magazine logos on the plate, with the credit a licence asks for.',
+    component: AnimeMediaGallery,
+    fixture: {
+      media: magazinePageFixture.media,
+      title: magazinePageFixture.name,
+      backdropUrl: '',
+      isLogoArt: true,
+      hasKindLabels: false,
+    },
+    controls: [{ name: 'media', label: 'Media (JSON)', kind: 'json' }],
   },
 ]

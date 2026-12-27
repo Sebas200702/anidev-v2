@@ -1,0 +1,70 @@
+---
+/**
+ * EntityHeroArt — the hero's image, its text plate, or an empty frame.
+ *
+ * @module shared/components/entity-page/entity-hero-art
+ * @remarks
+ * With a `fallback` the image hands its place to it when it fails to load.
+ */
+import Picture from '@components/picture/picture.astro'
+import PictureFallback from '@components/picture/picture-fallback.astro'
+import { toLqipUrl } from '@utils/media-variant'
+import {
+  ENTITY_IMAGE_SHAPES,
+  ENTITY_IMAGE_SIZES,
+  ENTITY_IMAGE_WIDTHS,
+} from './constants'
+import EntityHeroPlate from './entity-hero-plate.astro'
+import type { EntityHeroProps } from './types'
+
+type Props = Pick<
+  EntityHeroProps,
+  'imageUrl' | 'smallImageUrl' | 'imageShape' | 'plate'
+> & {
+  alt: string
+  fallback?: EntityHeroProps['imageFallback']
+  /** Waits behind a stored image: requested only once that one fails. */
+  isFallback?: boolean
+}
+
+const {
+  imageUrl,
+  smallImageUrl,
+  alt,
+  imageShape = 'poster',
+  plate,
+  fallback,
+  isFallback,
+} = Astro.props as Props
+const shape = ENTITY_IMAGE_SHAPES[imageShape]
+const picture = imageUrl && {
+  imageUrl,
+  alt,
+  smallImageUrl: toLqipUrl(smallImageUrl ?? imageUrl),
+  sizes: ENTITY_IMAGE_SIZES,
+  widths: ENTITY_IMAGE_WIDTHS,
+  imageStyles: shape.styles,
+  aspectRatio: shape.ratio,
+  width: shape.width,
+  height: shape.height,
+  fit: shape.fit,
+}
+---
+
+{
+  picture ? (
+    <div class="contents" data-tint-art>
+      {fallback ? (
+        <PictureFallback {...picture} loading="eager" fetchPriority="high">
+          <Astro.self {...fallback} alt={alt} isFallback />
+        </PictureFallback>
+      ) : (
+        <Picture {...picture} loading={isFallback ? 'lazy' : 'eager'} fetchPriority={isFallback ? 'low' : 'high'} />
+      )}
+    </div>
+  ) : plate ? (
+    <EntityHeroPlate {...plate} />
+  ) : (
+    <div aria-hidden="true" class={shape.styles} style={`aspect-ratio: ${shape.ratio}`} />
+  )
+}

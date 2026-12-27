@@ -76,7 +76,7 @@ export const studioSearchCardSchema = producerCardSchema.extend({
 export const magazineSearchCardSchema = producerCardSchema.extend({
   publisher: z.string().nullable(),
   topManga: z.object({ malId: z.number(), title: z.string() }).nullable(),
-  /** `/media/studio/:id/logo`, or `null` when the magazine has no logo. */
+  /** `/media/magazine/:id/logo`, or `null` when the magazine has no logo. */
   imageUrl: z.string().nullable(),
 })
 

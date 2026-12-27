@@ -63,3 +63,15 @@ export const establishedFact = (
   const year = established?.match(/\d{4}/)?.[0]
   return year ? `Est. ${year}` : undefined
 }
+
+/**
+ * Text the card fonts can draw, else `undefined`: they carry no CJK font
+ * (kana, ideographs, hangul, full-width forms).
+ */
+export const latin = (text: string | null | undefined): string | undefined =>
+  text &&
+  !/[\u3000-\u30ff\u3400-\u9fff\uac00-\ud7af\uf900-\ufaff\uff00-\uffef]/.test(
+    text
+  )
+    ? text
+    : undefined

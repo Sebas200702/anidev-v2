@@ -41,6 +41,9 @@ export const mediaRepoFactories = (h: MediaRepoHandles) => ({
       getMediaByEntityAndType: (args: unknown) => h.characterGet(args),
     },
   }),
+  magazine: () => ({
+    magazineMediaRepository: { getMediaByEntityAndType: vi.fn() },
+  }),
   producer: () => ({
     producerMediaRepository: { getMediaByEntityAndType: vi.fn() },
   }),

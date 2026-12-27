@@ -35,5 +35,6 @@ export const CACHE_FINGERPRINTS: Record<string, FingerprintEntry> = {
   peopleMedia: { version: 2, fingerprint: '173a64434870' },
   artistDetail: { version: 8, fingerprint: '984b3946f8ae' },
   artistMedia: { version: 1, fingerprint: '173a64434870' },
+  producerMagazinePage: { version: 6, fingerprint: '183759e1a65c' },
   producerStudioPage: { version: 6, fingerprint: 'aba679309a12' },
 }

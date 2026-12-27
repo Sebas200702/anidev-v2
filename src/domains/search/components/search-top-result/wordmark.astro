@@ -1,0 +1,19 @@
+---
+/**
+ * Wordmark — a record's name in the artwork slot of the top result.
+ *
+ * @module domains/search/components/search-top-result/wordmark
+ */
+interface Props {
+  text: string
+}
+
+const { text } = Astro.props as Props
+---
+
+<span
+  aria-hidden="true"
+  class="border-border-strong bg-surface/55 font-heading rounded-editorial text-on-surface grid aspect-square w-24 shrink-0 place-items-center border-2 p-2 text-center text-xl font-bold break-all @3xl:w-40 @3xl:text-4xl"
+>
+  {text}
+</span>

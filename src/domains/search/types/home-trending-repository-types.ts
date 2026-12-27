@@ -97,6 +97,7 @@ export type TrendingStudioRow = {
 export type TrendingMagazineRow = {
   title: string
   magazineId: number | null
+  hasLogo?: boolean
   inTop: number
   series: number
   works: TrendingWorkRow[]

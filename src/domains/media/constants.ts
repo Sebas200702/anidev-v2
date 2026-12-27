@@ -30,6 +30,9 @@ export const MUSIC_COVER_MEDIA_TYPE = 'cover'
  */
 export const PRODUCER_LOGO_MEDIA_TYPE = 'logo'
 
+/** `magazine_media.media_type` of the only images `/media/magazine` serves. */
+export const MAGAZINE_LOGO_MEDIA_TYPE = 'logo'
+
 /** Media types of streamed entities that are still served as images. */
 export const STREAMED_ENTITY_IMAGE_TYPES = new Set<string>([
   EPISODE_THUMBNAIL_MEDIA_TYPE,

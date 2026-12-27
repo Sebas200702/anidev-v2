@@ -88,6 +88,7 @@ export const buildMagazinePageJsonLd = ({
       alternateNames: page.nativeName ? [page.nativeName] : [],
       description: buildMagazineDescription(page),
       foundingDate: page.established,
+      logoPath: page.logoUrl,
     }),
     buildEntityBreadcrumb({
       baseUrl,

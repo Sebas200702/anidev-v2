@@ -10,6 +10,7 @@
 
 import { mediaServiceConfig } from '@media/config'
 import {
+  MAGAZINE_LOGO_MEDIA_TYPE,
   MEDIA_SIZES,
   MUSIC_COVER_MEDIA_TYPE,
   PRODUCER_LOGO_MEDIA_TYPE,
@@ -67,6 +68,7 @@ export const isValidMediaType = (
   }
   if (entity === 'episode') return true
   if (entity === 'studio') return type === PRODUCER_LOGO_MEDIA_TYPE
+  if (entity === 'magazine') return type === MAGAZINE_LOGO_MEDIA_TYPE
   return isSupportedMediaType(type)
 }
 

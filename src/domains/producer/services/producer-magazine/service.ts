@@ -14,6 +14,9 @@
 import type { StaleResult } from '@lib/cache/cache-store-types'
 import { mangaBackdropService } from '@manga/services/manga-backdrop'
 import { mangaListService } from '@manga/services/manga-list'
+import { mapMagazineGallery } from '@media/mappers/magazine-gallery'
+import { buildMediaUrl } from '@media/mappers/media-url'
+import { magazineMediaRepository } from '@media/repositories/magazine-media'
 import { buildEntitySlug } from '@utils/entity-route'
 import { producerMagazinePageCache } from '@producer/cache/producer-cache'
 import {
@@ -35,11 +38,12 @@ import { magazineIdentity } from './identity'
 import type { MagazinePage, MagazineSeriesPage } from './types'
 
 const loadMagazinePage = async (malId: number): Promise<MagazinePage> => {
-  const [row, producer, names, statusCounts] = await Promise.all([
+  const [row, producer, names, statusCounts, logos] = await Promise.all([
     magazineDetailsRepository.getMagazine(malId),
     producerDetailsRepository.getProducer(malId),
     producerNamesRepository.getNames(malId),
     producerMagazineStatsRepository.getStatusCounts(malId),
+    magazineMediaRepository.getMediaByMagazineId(malId),
   ])
   const { magazine, isAmbiguous } = resolveProducerNames(names)
   const name = row?.name ?? magazine[0]
@@ -71,6 +75,10 @@ const loadMagazinePage = async (malId: number): Promise<MagazinePage> => {
     slug: buildEntitySlug(name),
     ...identity,
     ...extras,
+    logoUrl: logos.length
+      ? buildMediaUrl({ entity: 'magazine', type: 'logo', entity_id: malId })
+      : null,
+    media: mapMagazineGallery(malId, logos),
     series,
     segments: buildStatusSegments(statusCounts),
     topGenres,

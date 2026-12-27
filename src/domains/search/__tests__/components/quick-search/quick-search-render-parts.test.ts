@@ -66,13 +66,13 @@ describe('render parts', () => {
 
   it('puts a studio logo on the plate, and nothing else', () => {
     const studio = makeThumb('logo', '/media/studio/1/logo', true)
-    expect(studio.className).toContain('bg-neutral-400')
-    expect(studio.className).not.toContain('bg-surface')
+    // The plate is on the image frame, so it leaves with a failed image.
+    expect(studio.firstElementChild?.className).toContain('bg-neutral-400')
     for (const thumb of [
       makeThumb('logo', '/media/studio/1/logo'),
       makeThumb('logo', undefined, true),
     ]) {
-      expect(thumb.className).not.toContain('bg-neutral-400')
+      expect(thumb.innerHTML).not.toContain('bg-neutral-400')
     }
   })
 

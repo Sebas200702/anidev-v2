@@ -3,6 +3,7 @@
  *
  * @module domains/media/services/resolve-media-assets/service
  */
+import { magazineMediaRepository } from '@media/repositories/magazine-media'
 import { ErrorCodes } from '@shared/errors/codes'
 import { DomainError } from '@shared/errors/app-error'
 import { animeMediaRepository } from '@media/repositories/anime-media'
@@ -68,6 +69,13 @@ export const resolveMediaAssets = async (
     return await artistMediaRepository.getMediaByEntityAndType({
       mediaType: params.mediaType,
       artistId: params.entityId,
+    })
+  }
+
+  if (params.entityType === 'magazine') {
+    return await magazineMediaRepository.getMediaByEntityAndType({
+      mediaType: params.mediaType,
+      magazineId: params.entityId,
     })
   }
 

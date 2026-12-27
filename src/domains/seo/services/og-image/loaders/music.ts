@@ -15,7 +15,7 @@ import {
 import { artistDetailService } from '@music/services/artist-detail'
 import { musicService } from '@music/services/music'
 import { animeMusicRepository } from '@music/repositories/anime-music'
-import { cleanFacts, countFact, orNotFound } from './helpers'
+import { cleanFacts, countFact, latin, orNotFound } from './helpers'
 import type { OgSource } from './types'
 
 const THEME_LABEL = { OP: 'Opening', ED: 'Ending', UNK: 'Song' } as const
@@ -28,7 +28,11 @@ export const loadArtistSource = async (id: number): Promise<OgSource> => {
   return {
     title: artist.name,
     kicker: buildArtistKicker(artist, false),
-    subtitle: buildArtistSubtitle(artist),
+    subtitle: buildArtistSubtitle({
+      ...artist,
+      nameNative: latin(artist.nameNative) ?? null,
+      info: (artist.info ?? []).filter(({ value }) => latin(value)),
+    }),
     facts: cleanFacts([
       countFact(artist.themes, 'theme song'),
       countFact(artist.anime, 'anime', 'anime'),

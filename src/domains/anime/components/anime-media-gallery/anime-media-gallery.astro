@@ -25,6 +25,7 @@ import { DetailSection } from '@anime/components/detail-section'
 import { getPhoneHideClass } from '@anime/utils/anime-detail-tab'
 import { buildBentoTiles } from './bento'
 import { getGalleryFilters } from './helpers'
+import MediaCredits from './media-credits.astro'
 import MediaTile from './media-tile.astro'
 import { PREVIEW_TILES, VIEWER_GROUP } from './constants'
 import type { GalleryItem } from './types'
@@ -135,6 +136,7 @@ const filters =
         ))
       }
     </ul>
+    <MediaCredits media={media} />
   </DetailSection>
   <ImageViewer group={VIEWER_GROUP} />
 </div>

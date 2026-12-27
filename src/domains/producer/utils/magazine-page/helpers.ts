@@ -30,9 +30,15 @@ const countOf = (segments: StatusSegment[], key: StatusSegment['key']) =>
   segments.find((segment) => segment.key === key)?.count ?? 0
 
 /** Tabs that have content: Series exists whenever the magazine has series. */
-export const getMagazineTabs = ({ series }: MagazinePage): EntityTabInput[] => [
+export const getMagazineTabs = ({
+  series,
+  media,
+}: MagazinePage): EntityTabInput[] => [
   { id: 'overview', label: 'Overview' },
   ...(series > 0 ? [{ id: 'series', label: 'Series', count: series }] : []),
+  ...(media.length > 0
+    ? [{ id: 'media', label: 'Media', count: media.length }]
+    : []),
 ]
 
 /** `63 publishing now`, empty when none is. */
@@ -58,28 +64,45 @@ export const buildMagazineStat = (page: MagazinePage): EntityStat => ({
   note: formatPublishingNow(page) || undefined,
 })
 
+type HeroArt = Pick<EntityHeroProps, 'imageUrl' | 'imageShape' | 'plate'>
+
+/** What the hero draws without a stored logo: the bundled one, else names. */
+const bundledArt = (name: string, nativeName: string | null): HeroArt => {
+  const imageUrl = getMagazineLogo(name)?.src
+  return imageUrl
+    ? { imageUrl, imageShape: 'logo' }
+    : { plate: { native: nativeName, name } }
+}
+
 /**
- * The magazine's own logo (by name, shared id or not), else its stored logo
- * (only set when the id is not shared), else a text plate with its names,
- * over the banner.
+ * The stored logo, else the bundled one (by name), else a text plate with its
+ * names, over the banner. A stored logo keeps the rest as its fallback for
+ * when `/media` cannot serve it.
  */
 export const buildMagazineHeroImage = ({
   name,
   nativeName,
+  logoUrl,
   backdropUrl,
 }: MagazinePage): Pick<
   EntityHeroProps,
-  'imageUrl' | 'imageAlt' | 'imageShape' | 'backdropUrl' | 'plate'
+  | 'imageUrl'
+  | 'imageAlt'
+  | 'imageShape'
+  | 'imageFallback'
+  | 'backdropUrl'
+  | 'plate'
 > => {
-  const imageUrl = getMagazineLogo(name)?.src
-  return imageUrl
-    ? {
-        imageUrl,
-        imageAlt: `${name} logo`,
-        imageShape: 'logo',
-        backdropUrl,
-      }
-    : { plate: { native: nativeName, name }, backdropUrl }
+  const bundled = bundledArt(name, nativeName)
+  const art: HeroArt = logoUrl
+    ? { imageUrl: logoUrl, imageShape: 'logo-art' }
+    : bundled
+  return {
+    ...art,
+    ...(art.imageUrl && { imageAlt: `${name} logo` }),
+    ...(logoUrl && { imageFallback: bundled }),
+    backdropUrl,
+  }
 }
 
 export const buildMagazineInfoRows = (page: MagazinePage): EntityInfoRow[] => {

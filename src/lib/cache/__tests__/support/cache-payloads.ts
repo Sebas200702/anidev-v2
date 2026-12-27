@@ -37,6 +37,7 @@ import {
   personProfileFixture,
 } from '@people/showcase/fixtures-profile'
 import { mediaItemsFixture } from '@people/showcase/fixtures-media'
+import { magazinePageFixture } from '@producer/showcase/fixtures-magazine'
 import { studioPageFixture } from '@producer/showcase/fixtures-studio'
 import type { CacheVersionName } from '@lib/cache/versions'
 
@@ -120,6 +121,7 @@ export const GUARDED_PAYLOADS: Partial<Record<CacheVersionName, unknown>> = {
   artistDetail: artistDetailFixture,
   artistMedia: mediaItemsFixture(1),
   producerStudioPage: studioPageFixture,
+  producerMagazinePage: magazinePageFixture,
 }
 
 /** Versioned caches with no fixture yet: bump them by hand on any change. */
@@ -143,7 +145,6 @@ export const UNGUARDED: readonly CacheVersionName[] = [
   'musicArtistSearch',
   'mangaRelated',
   'mangaPageList',
-  'producerMagazinePage',
   'richTextLinks',
   'searchTrending',
   'searchPreview',

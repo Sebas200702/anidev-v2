@@ -17,6 +17,9 @@ const m = vi.hoisted(() => ({
   getExternalIds: vi.fn(),
   getLinks: vi.fn(),
 }))
+vi.mock('@media/repositories/magazine-media', () => ({
+  magazineMediaRepository: { getMediaByMagazineId: vi.fn(async () => []) },
+}))
 vi.mock('@producer/repositories/producer-details', () => ({
   producerDetailsRepository: { getProducer: m.getProducer },
 }))
@@ -98,7 +101,7 @@ describe('magazine page', () => {
       facts: { alias: ['BC'] },
     })
     expect(page.links.map(({ href }) => href)).toEqual(['https://mag.example'])
-    expect(page).not.toHaveProperty('logoUrl')
+    expect(page).toHaveProperty('logoUrl', null)
   })
 
   it('falls back to the title without any company data', async () => {

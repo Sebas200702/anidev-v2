@@ -129,6 +129,7 @@ export const loadOgExtraSource = async (
       if (tab === 'media') return null
       return numeral(stats.anime, 'Anime')
     case 'magazine':
+      if (tab === 'media') return null
       return numeral(stats.series, 'Series')
     case 'artist':
       if (tab === 'media') return null

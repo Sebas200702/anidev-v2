@@ -36,19 +36,20 @@ export const makeIcon = (
   return holder.firstElementChild as SVGElement
 }
 
-/** `isLogoArt` puts a studio logo on its plate. */
+/** `isLogoArt` puts a studio or magazine logo on its plate. */
 export const makeThumb = (
   shape: QuickSearchThumb,
   imageUrl?: string,
   isLogoArt?: boolean
 ) => {
-  const plate = isLogoArt && imageUrl ? LOGO_ART_PLATE_CLASS : 'bg-surface'
   const thumb = make(
     'span',
-    `border-border-strong ${plate} shrink-0 overflow-hidden border ${ROW_THUMB_CLASSES[shape]}`
+    `border-border-strong bg-surface shrink-0 overflow-hidden border ${ROW_THUMB_CLASSES[shape]}`
   )
   // Thumbs draw at most 48 px: ask /media for 2× that, blurred up.
-  if (imageUrl) thumb.append(makePicture(imageUrl, 'size-full', 96))
+  // Logo art brings its plate and takes it away when it cannot load.
+  const frame = isLogoArt ? `size-full ${LOGO_ART_PLATE_CLASS}` : 'size-full'
+  if (imageUrl) thumb.append(makePicture(imageUrl, frame, 96, true, isLogoArt))
   return thumb
 }
 

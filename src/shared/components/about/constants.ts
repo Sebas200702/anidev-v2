@@ -51,6 +51,11 @@ export const ABOUT_SOURCES: readonly AboutSource[] = [
     href: 'https://animethemes.moe',
     provides: 'Opening and ending theme media.',
   },
+  {
+    name: 'Wikimedia Commons',
+    href: 'https://commons.wikimedia.org',
+    provides: 'Magazine logos.',
+  },
 ]
 
 /** The promises the privacy page already makes. */

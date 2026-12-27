@@ -93,7 +93,7 @@ describe('versioned cache keys are byte-identical to the legacy literals', () =>
       'producer:details:studio-page:v6:1'
     )
     expect(producerCacheKeys.magazinePage(1)).toBe(
-      'producer:details:magazine-page:v5:1'
+      'producer:details:magazine-page:v6:1'
     )
   })
 
@@ -108,7 +108,7 @@ describe('versioned cache keys are byte-identical to the legacy literals', () =>
     expect(CacheKeyPrefix.SearchAll).toBe('search:all:v6')
     expect(CacheKeyPrefix.SearchTrending).toBe('search:trending:v1')
     expect(CacheKeyPrefix.SearchPreview).toBe('search:preview:v6')
-    expect(CacheKeyPrefix.HomeTrending).toBe('search:home-trending:v6')
+    expect(CacheKeyPrefix.HomeTrending).toBe('search:home-trending:v7')
   })
 })
 
@@ -117,7 +117,7 @@ describe('literal-suffix caches keep their legacy version', () => {
     const { CACHE_VERSIONS } = await import('@lib/cache/versions')
     expect(CACHE_VERSIONS).toMatchObject({
       searchFacetCounts: 2,
-      searchProducers: 5,
+      searchProducers: 6,
       characterSearch: 4,
       characterBrowseCount: 2,
       personSearch: 3,
@@ -135,7 +135,7 @@ describe('literal-suffix caches keep their legacy version', () => {
     expect(people.CHARACTER_BROWSE_COUNT_CACHE_VIEW).toBe('browse-count:v2')
     expect(people.PERSON_SEARCH_CACHE_VIEW).toBe('search:v3')
     const cards = await import('@search/constants/cards')
-    expect(cards.SEARCH_PRODUCERS_CACHE_SCOPE).toBe('search:v5')
+    expect(cards.SEARCH_PRODUCERS_CACHE_SCOPE).toBe('search:v6')
   })
 })
 
@@ -151,7 +151,7 @@ describe('search and user cache keys are byte-identical to the legacy literals',
       'search:preview:v6:anime:52991'
     )
     expect(searchTrendingCache.key(8)).toBe('search:trending:v1:8')
-    expect(homeTrendingCache.key()).toBe('search:home-trending:v6')
+    expect(homeTrendingCache.key()).toBe('search:home-trending:v7')
     expect(userProfileCache.key('bob')).toBe('user:profile:bob')
   })
 })

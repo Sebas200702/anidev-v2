@@ -58,4 +58,4 @@ export const FOOTER_COLUMNS = [
 
 /** Catalogs the data comes from, credited in the bottom bar. */
 export const FOOTER_DATA_SOURCES =
-  'MyAnimeList, AniList, TheTVDB, TMDB, fanart.tv and AnimeThemes'
+  'MyAnimeList, AniList, TheTVDB, TMDB, fanart.tv, AnimeThemes and Wikimedia Commons'

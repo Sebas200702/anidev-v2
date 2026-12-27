@@ -26,15 +26,8 @@
  * </EntityHero>
  * ```
  */
-import Picture from '@components/picture/picture.astro'
-import { toLqipUrl } from '@utils/media-variant'
-import {
-  ENTITY_IMAGE_SHAPES,
-  ENTITY_IMAGE_SIZES,
-  ENTITY_IMAGE_WIDTHS,
-} from './constants'
+import EntityHeroArt from './entity-hero-art.astro'
 import EntityHeroBanner from './entity-hero-banner.astro'
-import EntityHeroPlate from './entity-hero-plate.astro'
 import EntityHeroStat from './entity-hero-stat.astro'
 import type { EntityHeroProps as Props } from './types'
 
@@ -50,10 +43,10 @@ const {
   imageAlt = title,
   imageShape = 'poster',
   plate,
+  imageFallback,
   backdropUrl,
   stat,
 } = Astro.props as Props
-const shape = ENTITY_IMAGE_SHAPES[imageShape]
 const isBackdropArt = !backdropUrl && !!imageUrl && !imageShape.startsWith('logo')
 const bannerUrl = backdropUrl ?? (isBackdropArt ? imageUrl : undefined)
 const isJapaneseSubtitle = subtitleLang === 'ja' && Boolean(titleJapanese)
@@ -64,34 +57,14 @@ const isJapaneseSubtitle = subtitleLang === 'ja' && Boolean(titleJapanese)
   <div
     class="page-gutter relative -mt-10 flex flex-col gap-6 md:-mt-40 md:flex-row md:flex-wrap md:items-end"
   >
-    {
-      imageUrl ? (
-        <div class="contents" data-tint-art>
-        <Picture
-          imageUrl={imageUrl}
-          smallImageUrl={toLqipUrl(smallImageUrl ?? imageUrl)}
-          sizes={ENTITY_IMAGE_SIZES}
-          widths={ENTITY_IMAGE_WIDTHS}
-          loading="eager"
-          fetchPriority="high"
-          imageStyles={shape.styles}
-          aspectRatio={shape.ratio}
-          width={shape.width}
-          height={shape.height}
-          fit={shape.fit}
-          alt={imageAlt}
-        />
-        </div>
-      ) : plate ? (
-        <EntityHeroPlate {...plate} />
-      ) : (
-        <div
-          aria-hidden="true"
-          class={shape.styles}
-          style={`aspect-ratio: ${shape.ratio}`}
-        />
-      )
-    }
+    <EntityHeroArt
+      imageUrl={imageUrl}
+      smallImageUrl={smallImageUrl}
+      alt={imageAlt}
+      imageShape={imageShape}
+      plate={plate}
+      fallback={imageFallback}
+    />
     <div class="flex min-w-0 flex-1 flex-col gap-3 md:basis-60">
       {kicker && <p class="kicker">{kicker}</p>}
       <h1

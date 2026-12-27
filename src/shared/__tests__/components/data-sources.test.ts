@@ -11,8 +11,8 @@ describe('data source credits', () => {
     })
   })
 
-  it('names TMDB and AnimeThemes on both the About page and the footer', () => {
-    for (const name of ['TMDB', 'AnimeThemes']) {
+  it('names TMDB, AnimeThemes and Wikimedia Commons on both the About page and the footer', () => {
+    for (const name of ['TMDB', 'AnimeThemes', 'Wikimedia Commons']) {
       expect(
         ABOUT_SOURCES.filter((source) => source.name === name)
       ).toHaveLength(1)

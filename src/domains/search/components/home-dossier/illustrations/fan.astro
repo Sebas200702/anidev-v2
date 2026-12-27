@@ -7,17 +7,20 @@
  * Their three best-known works fanned out over slow orbits (magazines spread
  * like issues on a table), crowned by the entry's badge: a portrait
  * (artist, staff), the real company logo (studio) or the
- * magazine name as a wordmark (magazine logos are not stored). Up to two
+ * magazine name as a wordmark when it has no stored logo. Up to two
  * tags print a fact of the entry.
  */
 import { LOGO_ART_PLATE_CLASS } from '@components/entity-page'
 import { Icon } from '@components/icon'
 import Picture from '@components/picture/picture.astro'
+import PictureFallback from '@components/picture/picture-fallback.astro'
 import { toLqipUrl } from '@utils/media-variant'
 import { IconBooks, IconBrush, IconBuilding, IconCalendarEvent, IconMicrophone2, IconMusic, IconTrophy } from '@components/icon/icons'
 import { getDossierField } from '@search/components/home-dossier/helpers'
 import type { DossierEntryProps as Props } from '@search/components/home-dossier/types'
+import Badge from './badge.astro'
 import DossierOrbits from './orbits.astro'
+import Wordmark from './wordmark.astro'
 
 const { entry } = Astro.props as Props
 const { kind } = entry
@@ -46,23 +49,14 @@ const BadgeIcon = kind === 'studio' ? IconBuilding : kind === 'staff' ? IconBrus
         <Picture imageUrl={url} smallImageUrl={toLqipUrl(url)} alt="" imageStyles="size-full" sizes="150px" widths={[160, 320]} />
       </div>
     ))}
-    {isMagazine ? (
-      <span class="font-heading absolute -top-1.5 left-4 z-5 w-67 -rotate-4 text-4xl leading-none font-black text-neutral-50 uppercase drop-shadow-[3px_3px_0_var(--color-brand-700)]">
-        {entry.title}
-      </span>
-    ) : kind === 'studio' && entry.logoUrl ? (
-      <span class:list={['border-border-strong rounded-editorial shadow-hard-sm absolute -top-4.5 left-1/2 z-4 grid size-33 -translate-x-1/2 place-items-center overflow-hidden border-2 p-2.5', LOGO_ART_PLATE_CLASS]}>
-        <Picture imageUrl={entry.logoUrl} smallImageUrl={toLqipUrl(entry.logoUrl)} alt={`${entry.title} logo`} imageStyles="size-full" fit="object-contain object-center" sizes="112px" widths={[160, 240]} />
-      </span>
+    {(kind === 'studio' || isMagazine) && entry.logoUrl ? (
+      <PictureFallback imageUrl={entry.logoUrl} alt={`${entry.title} logo`} imageStyles={`border-border-strong rounded-editorial shadow-hard-sm absolute -top-4.5 left-1/2 z-4 size-33 -translate-x-1/2 border-2 p-2.5 ${LOGO_ART_PLATE_CLASS}`} fit="object-contain object-center" sizes="112px" widths={[160, 240]}>
+        {isMagazine ? <Wordmark title={entry.title} /> : <Badge icon={BadgeIcon} />}
+      </PictureFallback>
+    ) : isMagazine ? (
+      <Wordmark title={entry.title} />
     ) : (
-      <span class="border-border-strong bg-surface text-brand-300 shadow-hard-sm absolute top-0 left-1/2 z-4 grid h-28 w-21 -translate-x-1/2 place-items-center overflow-hidden rounded-editorial border-2">
-        <Icon icon={BadgeIcon} aria-hidden="true" class="size-9" />
-        {entry.imageUrl && (
-          <span class="absolute inset-0">
-            <Picture imageUrl={entry.imageUrl} smallImageUrl={toLqipUrl(entry.imageUrl)} alt="" imageStyles="size-full" fit="object-cover object-top" sizes="84px" widths={[96, 160]} />
-          </span>
-        )}
-      </span>
+      <Badge icon={BadgeIcon} imageUrl={entry.imageUrl} />
     )}
   </div>
   {tags.slice(0, 2).map(({ icon: ItemIcon, text }, index) => (

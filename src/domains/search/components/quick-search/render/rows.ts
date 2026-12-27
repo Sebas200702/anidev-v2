@@ -36,7 +36,11 @@ const makeOption = (row: QuickSearchRow) => {
   link.setAttribute('href', row.href)
   link.setAttribute('tabindex', '-1')
   link.append(
-    makeThumb(row.thumb, row.imageUrl, row.type === 'studios'),
+    makeThumb(
+      row.thumb,
+      row.imageUrl,
+      row.type === 'studios' || row.type === 'magazines'
+    ),
     makeText(row)
   )
   item.append(link, makeTrail(row))

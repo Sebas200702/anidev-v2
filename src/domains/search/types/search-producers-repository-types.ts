@@ -66,4 +66,5 @@ export type MagazineSearchRow = {
   works: number
   topMangaId: number | null
   topMangaTitle: string | null
+  hasLogo: boolean
 }

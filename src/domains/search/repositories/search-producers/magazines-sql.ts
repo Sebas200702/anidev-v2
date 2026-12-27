@@ -9,6 +9,7 @@ import { alias, safeMangaSql } from '@people/repositories/shared'
 import { sql, type SQL } from 'drizzle-orm'
 import { magazineActiveSql, magazineWhereSql, searchTermOf } from './filters'
 import { magazineHitsSql, rankedTitlesSql } from './rank'
+import { hasMagazineLogoSql } from './sql'
 import { magazineTitlesAmongSql, magazineTitlesSql } from './titles'
 import type { MagazineSearchQuery } from '@search/types/search-producers-repository-types'
 
@@ -76,7 +77,8 @@ export const magazinesPageSql = (
   paging: SQL
 ): SQL => sql`
   SELECT page."malId", page.name, page.works,
-    tm.mal_id AS "topMangaId", tm.title AS "topMangaTitle"
+    tm.mal_id AS "topMangaId", tm.title AS "topMangaTitle",
+    ${hasMagazineLogoSql(sql`page."malId"`)}
   FROM (${magazinesQuerySql(
     query,
     sql`p.mal_id AS "malId", n.title AS name, w.works,

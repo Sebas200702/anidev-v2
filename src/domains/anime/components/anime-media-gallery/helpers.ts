@@ -6,7 +6,7 @@
 import type { AnimeMediaItem } from '@anime/types'
 import { parseYouTubeRef } from '@player/utils/youtube-ref'
 import { MEDIA_CATEGORY_LABELS, MEDIA_TYPE_CATEGORIES } from './constants'
-import type { GalleryFilter, MediaCategory } from './types'
+import type { GalleryFilter, GalleryItem, MediaCategory } from './types'
 
 /**
  * Gallery category of a media item.
@@ -87,3 +87,13 @@ export const getTileTrailerId = (
   if (direct) return direct.id
   return item.source === 'youtube' ? (trailerYoutubeId ?? undefined) : undefined
 }
+
+/**
+ * Credit lines of a gallery, each naming its image when there are several.
+ */
+export const getGalleryCredits = (items: GalleryItem[]) =>
+  items.flatMap(({ credit, mediaType }, index) => {
+    if (!credit) return []
+    const kind = `${mediaType.charAt(0).toUpperCase()}${mediaType.slice(1)}`
+    return [{ ...credit, name: items.length > 1 ? `${kind} ${index + 1}` : '' }]
+  })
