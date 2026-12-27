@@ -3,6 +3,104 @@
 Updated automatically on every release by `.github/workflows/deploy.yml`
 (`chore(release): vX.Y.Z` commit on `master`). Do not edit by hand.
 
+## [0.82.0](https://github.com/Sebas200702/anidev-v2/compare/v0.81.1...v0.82.0) (2026-12-27)
+
+### Features
+
+- **about:** credit TMDB and AnimeThemes as data sources ([132cb24](https://github.com/Sebas200702/anidev-v2/commit/132cb24adbab0b359b3145242a9079414f52c24d))
+- **ai:** add eight free providers and image understanding ([0b1872c](https://github.com/Sebas200702/anidev-v2/commit/0b1872c8eaccaa9a833fd77ca84e1e52a99b1a8a))
+- **ai:** add read-only tools built from domain services ([0a34569](https://github.com/Sebas200702/anidev-v2/commit/0a345690607f511b43b32f562dd25c951ccf37ed))
+- **ai:** add the AI call history table ([6fb798b](https://github.com/Sebas200702/anidev-v2/commit/6fb798bca4b2533ed6898e33058ae9b64c273048))
+- **ai:** add the ai domain and fix provider rotation ([6dacff6](https://github.com/Sebas200702/anidev-v2/commit/6dacff645a7d8a3cbb5319d9d62626c728f27057))
+- **ai:** add the news writer agent and its draft check ([2403b34](https://github.com/Sebas200702/anidev-v2/commit/2403b348d478212d2856f5cab86694b1d23f1af9))
+- **ai:** let models search the whole catalog ([d63e6cc](https://github.com/Sebas200702/anidev-v2/commit/d63e6cc43d7f35ecefb78fc77e2b42affdf48c7f))
+- **ai:** rotate free LLM services within their quotas ([560e83a](https://github.com/Sebas200702/anidev-v2/commit/560e83ab0daf8b2c3ee0afe772b413cd88c99281))
+- **ai:** tune the news writer after a live test ([5523765](https://github.com/Sebas200702/anidev-v2/commit/55237652a7e5900f524ad502b30f3eac48577407))
+- **db:** add artist images, artist external ids and duplicate marks ([dbfb9c3](https://github.com/Sebas200702/anidev-v2/commit/dbfb9c3727784a836edabbdf661def3cce57bf50))
+- **db:** add entity facts, person_tmdb and the artist merge pointer ([eee58b7](https://github.com/Sebas200702/anidev-v2/commit/eee58b77f05f93088b3f3cf277700ddc6b90b7fa))
+- **db:** add profile fields and links for artists, staff and studios ([c5a017e](https://github.com/Sebas200702/anidev-v2/commit/c5a017e3c5de1beed73bf185f2dcf61ce9582ff8))
+- **db:** add the magazine images table ([0b6eb94](https://github.com/Sebas200702/anidev-v2/commit/0b6eb94354f659a4a55fc2235f142ad71af279bc))
+- **db:** give magazines their own tables and a repeatable copy ([e18b022](https://github.com/Sebas200702/anidev-v2/commit/e18b022661c68f5b85c2e057cf3fed102ef35f95))
+- **music:** add the media tab and own images to artists ([41a70c9](https://github.com/Sebas200702/anidev-v2/commit/41a70c904df744c23be090e08df404969c7de12c))
+- **news:** add news tables and the published read side ([9ce1030](https://github.com/Sebas200702/anidev-v2/commit/9ce10300ebd87e40464e36949d14aa1c5773a01a))
+- **news:** add the private review queue for editors ([c15e5a6](https://github.com/Sebas200702/anidev-v2/commit/c15e5a6b88c4ce85f1ac1633240630ed60ce41e5))
+- **news:** add the public news pages ([9fbe0aa](https://github.com/Sebas200702/anidev-v2/commit/9fbe0aa70f9d4d0b0471f160b1d90f1d90c66c1b))
+- **news:** compose English drafts from stories ([47249da](https://github.com/Sebas200702/anidev-v2/commit/47249da5516e14bac077450ffb0b6758d1580c1d))
+- **news:** compose on a schedule in a worker container ([dcf88b2](https://github.com/Sebas200702/anidev-v2/commit/dcf88b299685b6f8d6b1de55f98f8faa142aca08))
+- **news:** join the source reader ([fa8d529](https://github.com/Sebas200702/anidev-v2/commit/fa8d529b803a649588fa3cf33d0babea8ec6ec24))
+- **news:** lay out the article in two columns under a lower header ([1b51daf](https://github.com/Sebas200702/anidev-v2/commit/1b51daf94e840715d4f3d50dd1ca60b81ea78adf))
+- **news:** publish clean articles and review only the doubtful ones ([b143361](https://github.com/Sebas200702/anidev-v2/commit/b143361167a28fef34df8ec539121753bf442ab4))
+- **news:** read the sources through sanitised tools and publish only verified text ([12911fe](https://github.com/Sebas200702/anidev-v2/commit/12911fe55a5b2758e952ae6d11959f93592b30fd))
+- **news:** review drafts as readers will see them, with the doubt in place ([9a38859](https://github.com/Sebas200702/anidev-v2/commit/9a388598e26845e07d37146a2e582cbf0b5a06ff))
+- **news:** write from richer labelled facts and catalog context ([1aa6899](https://github.com/Sebas200702/anidev-v2/commit/1aa68993f4fb18ef5452bf67747916ce34fcf646))
+- **people:** add the media tab to characters and staff ([eca3ee0](https://github.com/Sebas200702/anidev-v2/commit/eca3ee0cd7da1b076df97b594b07858b27fb193d))
+- **people:** show awards as cards grouped by awarding body ([9b34e92](https://github.com/Sebas200702/anidev-v2/commit/9b34e92b38afbad7ad4c6c20de4810c58d394f41))
+- **people:** show notable works as posters and awards with year and work ([c5e02c6](https://github.com/Sebas200702/anidev-v2/commit/c5e02c6b3a627e6c889fd582ec8f63c4f841effd))
+- **people:** show the full profile of artists, staff, characters and studios ([a27ea3e](https://github.com/Sebas200702/anidev-v2/commit/a27ea3ea83b9149c136d8f82369ff754e7233d99))
+- **people:** show the new facts and hide merged artists ([85d8c40](https://github.com/Sebas200702/anidev-v2/commit/85d8c40d8d0df548d6e5bb74923972bb55eacc9b))
+- **people:** word the facts for readers and find merged artist names ([44b7a1c](https://github.com/Sebas200702/anidev-v2/commit/44b7a1cfd990c7dda7bacafc19fcb977a780f402))
+- **producer:** add the media tab and stored logos to magazines ([9e7b2c6](https://github.com/Sebas200702/anidev-v2/commit/9e7b2c6f90bb6120ce3b98f1e2e273f6bd4661d6))
+- **producer:** add the media tab to studios ([9b039e1](https://github.com/Sebas200702/anidev-v2/commit/9b039e144615e2e0b4235139f880877538756538))
+- **producer:** read magazines from their own table ([64e0130](https://github.com/Sebas200702/anidev-v2/commit/64e013097589a9059ae536254c74ce435a60f46c))
+- **search:** identify images through the AI module ([9bd31e8](https://github.com/Sebas200702/anidev-v2/commit/9bd31e800a05bb8d656977f7987f0e6436f30381))
+- join the news section and the AI module with the entity data ([84940a0](https://github.com/Sebas200702/anidev-v2/commit/84940a0fee7eaa225bc417a8b54fb24f03c1f3f8))
+
+### Bug Fixes
+
+- **ai:** bound the safety checks of the catalog search ([bae1d96](https://github.com/Sebas200702/anidev-v2/commit/bae1d9620bc5dc18a86ef4e43cd3e1f6bc2f194f))
+- **ai:** close the gaps found in the tools review ([0b93c0f](https://github.com/Sebas200702/anidev-v2/commit/0b93c0fd20b7d4a314d0500e01f298422aa21d73))
+- **ai:** correct providers after the first live trial ([b07de1b](https://github.com/Sebas200702/anidev-v2/commit/b07de1bff9043645add6cad8aff46ce29fc8fbb3))
+- **ai:** rotate when one provider rejects a request ([16d410f](https://github.com/Sebas200702/anidev-v2/commit/16d410f089afa1485e738aa01ed30f64b9cce045))
+- **news:** check the subject, every name and the whole sentence of a claim ([3df1e70](https://github.com/Sebas200702/anidev-v2/commit/3df1e703757f2b50c7935f2cd5984d5fc560fb11))
+- **news:** hold headline-only facts and links, and read with another model ([7035755](https://github.com/Sebas200702/anidev-v2/commit/7035755ff42b5eb55525d61753ca57ffc481823b))
+- **news:** join the stricter claim checks ([c6ab739](https://github.com/Sebas200702/anidev-v2/commit/c6ab739bbd4ef92db25f77595136ce168d3b0c72))
+- **news:** keep people's edits, hold changed facts, send no headline to models ([410c35c](https://github.com/Sebas200702/anidev-v2/commit/410c35c51470b59eff9eaa58f357ee7f265a7ce1))
+- **news:** one note per doubt, no bare years, thin stories apart ([8ceae2c](https://github.com/Sebas200702/anidev-v2/commit/8ceae2c398dde4f32293423c58af672e845ca2b6))
+- **news:** write and publish only from facts that say what they mean ([91908e2](https://github.com/Sebas200702/anidev-v2/commit/91908e28c015148139999a5d1f6fdc044f10a629))
+- **people:** give groups no birth date and each fact its icon ([8ff98fb](https://github.com/Sebas200702/anidev-v2/commit/8ff98fbc73ab1d406ed2e19ef5002839281834db))
+- **people:** hide ambiguous id links and name official websites ([ad5cec3](https://github.com/Sebas200702/anidev-v2/commit/ad5cec3d3abb87ed3322eecf3628c4a088af6d4c))
+- **people:** keep the hover of one poster to itself ([5b70594](https://github.com/Sebas200702/anidev-v2/commit/5b705940bff6e6078e4e4230dd1b1c23dd8ae7be))
+- **producer:** draw studio logos on a plate that keeps dark art readable ([085aa02](https://github.com/Sebas200702/anidev-v2/commit/085aa02fedaf35ad73dcf6347c31a3dac26d1c95))
+- **producer:** show one name per magazine and keep its search fast ([20ee762](https://github.com/Sebas200702/anidev-v2/commit/20ee762f57276dc22606e15dac495648361f89e5))
+- **search:** protect image search quota and visitor photos ([7e72eec](https://github.com/Sebas200702/anidev-v2/commit/7e72eec70f910441a700a29a99a3439b8b49daf1))
+- **search:** word a model-only image match as a guess ([1325ecd](https://github.com/Sebas200702/anidev-v2/commit/1325ecd6c49cd9adcfde4d8dabdee1201181b699))
+- **ui:** keep the active tab in view on narrow screens ([e065f40](https://github.com/Sebas200702/anidev-v2/commit/e065f40647258123be3a703fcaccaee5878cd404))
+- settle the static analysis findings ([2f58756](https://github.com/Sebas200702/anidev-v2/commit/2f587564547a3c7678527c3cad1a5ab43c6d84b6))
+
+### Code Refactoring
+
+- **news:** tell only new facts and confirm the main claim ([18dcc09](https://github.com/Sebas200702/anidev-v2/commit/18dcc09ad4469fe93c6cf88b3dc101fadabc0028))
+
+### Tests
+
+- **e2e:** expect the News link in the navigation ([ed57503](https://github.com/Sebas200702/anidev-v2/commit/ed575039489f0a82ada6d60b93a9bb59f4610461))
+- **news:** rest the auto-publish article on verified claims ([3bee980](https://github.com/Sebas200702/anidev-v2/commit/3bee980fe16ab46d40333823c85ffeae4f91da35))
+- **producer:** mock the facts in the studio media test ([dc4f2d7](https://github.com/Sebas200702/anidev-v2/commit/dc4f2d78fdf87afc699a835b907723477ce54df6))
+
+### Documentation
+
+- **ai:** log the catalog search review ([69f428f](https://github.com/Sebas200702/anidev-v2/commit/69f428f1aae497a0cd4ade291bcd26f4582d9d2f))
+- **ai:** log the image search review and provider research ([a66b0bb](https://github.com/Sebas200702/anidev-v2/commit/a66b0bb379bbf703ce7d442761bab32896dee9e5))
+- **ai:** log the live trial ([536cd32](https://github.com/Sebas200702/anidev-v2/commit/536cd326485cb53b27d34aca828b31ff4746ddfe))
+- **ai:** log the news writer live test ([2d63a83](https://github.com/Sebas200702/anidev-v2/commit/2d63a8379901e8256d22cf4a04bf66ff0931d41b))
+- **ai:** log the tools review and catalog search ([4622ab0](https://github.com/Sebas200702/anidev-v2/commit/4622ab08130f5ea663f9b71bf372a574a541d9b4))
+- **ai:** plan tools, modalities and image search ([1cbdf4b](https://github.com/Sebas200702/anidev-v2/commit/1cbdf4ba448a211e1c98b20ef8e0f6037e37c54f))
+- **ai:** specify the AI module ([bb7431d](https://github.com/Sebas200702/anidev-v2/commit/bb7431d9a36a72a0257e13b4c5f00e6c6e95c408))
+- **news:** format the composer readme ([8741eac](https://github.com/Sebas200702/anidev-v2/commit/8741eac649539406c8ed211e821a33a4ef403332))
+- **news:** log the approved review redesign ([735b285](https://github.com/Sebas200702/anidev-v2/commit/735b285b003a97bd6937e75f225ae9ab6d3f411c))
+- **news:** log the decision to let the agent read the sources ([417d3c9](https://github.com/Sebas200702/anidev-v2/commit/417d3c9352f652434d6140784f246a01a608fab2))
+- **news:** log the first real trial and add the facts task ([4d1348c](https://github.com/Sebas200702/anidev-v2/commit/4d1348c35f3fab92deb9817a40cc72c8ad04e574))
+- **news:** log the publishing gate and the schedule worker ([2662aea](https://github.com/Sebas200702/anidev-v2/commit/2662aeacfa44db86a4f9ac1c98c6953dbaee2320))
+- **news:** log the review redesign and the live trial ([1d3351c](https://github.com/Sebas200702/anidev-v2/commit/1d3351c7a350c2a9583a916a93ee5f7d12ba9837))
+- **news:** log the scraper source and its review ([f006357](https://github.com/Sebas200702/anidev-v2/commit/f00635700cf64543171e8ef636bff1ec9f994fca))
+- **news:** log the second trial and the request for richer facts ([0c95f16](https://github.com/Sebas200702/anidev-v2/commit/0c95f164bd68d3edf9c60ba1a6406072a43e517b))
+- **news:** log the third trial and the new hypothesis ([49c9713](https://github.com/Sebas200702/anidev-v2/commit/49c9713cae61fce940fcdaf90227b2ac43929bd1))
+- **news:** mark the composer done ([ceb69c5](https://github.com/Sebas200702/anidev-v2/commit/ceb69c59435c47276f9fed31cf42228104d47111))
+- **news:** record the approved design and English articles ([728ad46](https://github.com/Sebas200702/anidev-v2/commit/728ad46e171b09b67dba8b628f065c8509a65474))
+- **news:** record the public pages and the review queue decisions ([9e14c47](https://github.com/Sebas200702/anidev-v2/commit/9e14c47aff131eea6ad781325191b24c31e9b941))
+- **news:** review only doubtful articles, by two editor accounts ([3659617](https://github.com/Sebas200702/anidev-v2/commit/3659617d939b2515fd5aa72e115a56a36b701f12))
+- **news:** specify the news section ([df15250](https://github.com/Sebas200702/anidev-v2/commit/df152503ea71a7de672d74448d4241c8e426f06c))
+
 ## [0.81.1](https://github.com/Sebas200702/anidev-v2/compare/v0.81.0...v0.81.1) (2026-12-27)
 
 ### Bug Fixes
