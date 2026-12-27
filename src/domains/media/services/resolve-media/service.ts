@@ -55,6 +55,7 @@ const toPlaceholderAsset = (
  * @param params - Parsed media path segments
  * @param source - Optional upstream source filter
  * @param width - Requested width; picks the placeholder tier
+ * @param onAssets - Receives the stored rows the candidates come from
  * @returns Candidates, never empty
  * @example
  * ```typescript
@@ -64,11 +65,12 @@ const toPlaceholderAsset = (
 export const resolveMediaCandidates = async (
   params: SemanticMediaPath,
   source?: OptimizeOptions['source'],
-  width?: number
+  width?: number,
+  onAssets?: (assets: MediaAsset[]) => void
 ): Promise<MediaAsset[]> => {
-  const assets = (await resolveMediaAssets(params)).filter(
-    ({ src }) => !isProviderPlaceholderUrl(src)
-  )
+  const rows = await resolveMediaAssets(params)
+  onAssets?.(rows)
+  const assets = rows.filter(({ src }) => !isProviderPlaceholderUrl(src))
   const filtered = mapFilteredMediaAssets({
     assets,
     mediaSize: params.mediaSize,

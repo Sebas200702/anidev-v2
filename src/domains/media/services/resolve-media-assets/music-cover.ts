@@ -46,11 +46,23 @@ const resolveAnimePosterCover = async (
 /**
  * The song's `cover`: store art from the cover service, else its anime's
  * poster; none when neither exists.
+ *
+ * @param isCachedOnly - Answer from what is remembered, asking no store;
+ * `undefined` when the song was never looked up
  */
-export const resolveMusicCover = async (
-  musicId: number
-): Promise<MediaAsset[]> => {
-  const src = await musicCoverService.resolveCoverUrl(musicId)
+export function resolveMusicCover(musicId: number): Promise<MediaAsset[]>
+export function resolveMusicCover(
+  musicId: number,
+  options: { isCachedOnly: boolean }
+): Promise<MediaAsset[] | undefined>
+export async function resolveMusicCover(
+  musicId: number,
+  { isCachedOnly }: { isCachedOnly?: boolean } = {}
+): Promise<MediaAsset[] | undefined> {
+  const src = isCachedOnly
+    ? await musicCoverService.peekCoverUrl(musicId)
+    : await musicCoverService.resolveCoverUrl(musicId)
+  if (isCachedOnly && src === undefined) return undefined
   if (!src) return await resolveAnimePosterCover(musicId)
   return [
     { id: musicId, mediaType: MUSIC_COVER_MEDIA_TYPE, src, size: 'default' },

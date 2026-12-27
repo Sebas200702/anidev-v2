@@ -39,7 +39,7 @@ export const producerStudioPageCache = defineCache<StudioPage, [malId: number]>(
   {
     key: (malId) =>
       `${CacheKeyPrefix.ProducerDetails}:studio-page:v${CACHE_VERSIONS.producerStudioPage}:${malId}`,
-    ttl: CacheTtl.Long,
+    ttl: CacheTtl.Medium,
   }
 )
 
@@ -50,7 +50,7 @@ export const producerMagazinePageCache = defineCache<
 >({
   key: (malId) =>
     `${CacheKeyPrefix.ProducerDetails}:magazine-page:v${CACHE_VERSIONS.producerMagazinePage}:${malId}`,
-  ttl: CacheTtl.Long,
+  ttl: CacheTtl.Medium,
 })
 
 /** Cache keys of the producer payloads. */

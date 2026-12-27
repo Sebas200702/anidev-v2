@@ -39,6 +39,10 @@ export interface OptimizedMedia {
    * own: cached for a while only, so the real image shows once it exists.
    */
   isFallback?: boolean
+  /** The URL names a picture no stored row has any more; there are no bytes. */
+  isGone?: boolean
+  /** Signature of the rows these bytes were made from. */
+  asset?: string
 }
 
 /**

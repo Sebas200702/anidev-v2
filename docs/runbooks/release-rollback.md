@@ -15,6 +15,16 @@ docker pull ghcr.io/<owner>/anidev-v2:<previous-version>
 # point the Dokploy app's image (Docker source) at that tag and redeploy
 ```
 
+## Picture URLs (`r=`)
+
+Picture URLs carry a revision `r` (`MEDIA_REVISION` in
+`src/shared/utils/media-revision.ts`) and, for stored pictures, a tag `v`; the
+route answers a tagged one as immutable for a year. A build from before the
+route knew `r` ignores it and still answers a year, so during a rollback below
+that release the edge can keep an old picture under a new URL. A rollback below
+it therefore requires a bump of `r` afterwards: raise `MEDIA_REVISION` in the
+next deploy, so every page asks for URLs nothing has cached.
+
 ## Migrations
 
 Migrations in this repo are **additive-only** (indexes, new tables/columns,

@@ -61,6 +61,16 @@ const lookUpCover = async (musicId: number, title: string) => {
 /** Resolves song cover art for music themes. */
 export const musicCoverService = {
   /**
+   * The remembered answer of {@link resolveCoverUrl}, without looking it up:
+   * `null` for a remembered miss, `undefined` when nothing is remembered.
+   */
+  async peekCoverUrl(musicId: number): Promise<string | null | undefined> {
+    const cached = await cacheGet<CachedCover>(coverKey(musicId))
+    if (!cached) return undefined
+    return cached.url ? toLargeSpotifyArtwork(cached.url) : null
+  },
+
+  /**
    * Finds the cover art URL of a music theme.
    *
    * @param musicId - Internal music identifier

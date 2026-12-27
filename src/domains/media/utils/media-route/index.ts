@@ -3,4 +3,5 @@
  *
  * @module domains/media/utils/media-route
  */
+export * from './optimized'
 export * from './util'

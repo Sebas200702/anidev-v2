@@ -16,6 +16,11 @@ import {
   type SemanticMediaPath,
 } from '@media/types'
 
+vi.mock('@media/services/asset-signature', () => ({
+  getAssetSignature: () => Promise.resolve({ hash: '', tags: [] }),
+  toAssetETag: (key: string) => `"${key}"`,
+}))
+
 vi.mock('@media/repositories/episode-media', () => ({
   episodeMediaRepository: { findAnimeId: vi.fn() },
 }))

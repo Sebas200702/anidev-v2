@@ -68,6 +68,10 @@ vi.mock('@media/services/image-optimizer', () => ({
   optimizeMediaImageBuffer: optimize,
 }))
 
+vi.mock('@media/services/asset-signature', () => ({
+  getAssetSignature: () => Promise.resolve({ hash: 'sig', tags: [] }),
+  toAssetETag: (key: string) => `"${key}"`,
+}))
 import { optimizeMedia } from '@media/services/optimize-media'
 
 const path: SemanticMediaPath = {

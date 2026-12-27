@@ -46,6 +46,9 @@ export const MAX_CONCURRENT_OPTIMIZATIONS = 4
  */
 export const MAX_OPTIMIZATION_QUEUE = 48
 
+/** Resizes waiting on a lane past which a miss is answered with no work. */
+export const MAX_OPTIMIZATION_BACKLOG = 128
+
 /**
  * Widths (px) at or below this are blur-up/thumbnail placeholders: they never
  * degrade to the original and run on their own small lane so a burst of big

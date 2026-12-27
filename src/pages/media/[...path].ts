@@ -34,7 +34,10 @@ import {
   getClientIp,
   withMediaMissBudget,
 } from '@middleware/rate-limit'
-import { cacheControlFor, serveStreamedMedia } from '@media/utils/media-route'
+import {
+  serveOptimizedMedia,
+  serveStreamedMedia,
+} from '@media/utils/media-route'
 import type { APIRoute } from 'astro'
 
 /**
@@ -50,7 +53,9 @@ import type { APIRoute } from 'astro'
  * | Query | `q` | `number` | No | Output quality 1–100 |
  * | Query | `source` | `'myanimelist' \| 'anilist' \| 'kitsu' \| 'thetvdb' \| 'tmdb' \| 'custom' \| 'youtube'` | No | Upstream source filter |
  *
- * **Success response — `200 OK`**
+ * | Query | `r` | `string` | No | URL revision; ignored when resolving |
+ *
+ * **Success response — `200 OK`** (`304` when `If-None-Match` matches)
  *
  * Returns optimized image bytes (not JSON). Headers include `Content-Type` set to the
  * output MIME type (e.g. `image/webp`, `image/jpeg`).
@@ -111,26 +116,12 @@ export const GET: APIRoute = withMediaMissBudget(
         )
       }
 
-      const { w: width, q: quality, source, on: surface } = validated.query
-      const optimizedImage = await mediaService.optimizeMedia(
+      return await serveOptimizedMedia(
+        request,
         parsed,
-        { width, quality, source, surface },
-        { onCacheMiss: chargeMiss }
+        validated.query,
+        chargeMiss
       )
-
-      const body = new Uint8Array(
-        optimizedImage.buffer.buffer as ArrayBuffer,
-        optimizedImage.buffer.byteOffset,
-        optimizedImage.buffer.byteLength
-      )
-
-      return new Response(body, {
-        headers: {
-          'Content-Type': optimizedImage.mimeType,
-          'Cache-Control': cacheControlFor(optimizedImage),
-          'X-Content-Type-Options': 'nosniff',
-        },
-      })
     } catch (error) {
       if (error instanceof RateLimitedError) {
         return createRateLimitedResponse(error.retryAfterSeconds)

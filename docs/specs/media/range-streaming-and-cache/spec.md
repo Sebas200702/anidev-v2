@@ -69,11 +69,11 @@ The media fetch service MUST reject non-HTTPS URLs, URLs with embedded credentia
 - **WHEN** an upstream CDN does not respond within the configured fetch timeout
 - **THEN** the request aborts cleanly and maps to `503 EXTERNAL_API_ERROR` with a `Retry-After` header
 
-### Requirement: Optimized images use bounded disk cache and immutable HTTP headers
+### Requirement: Optimized images use bounded disk cache and revalidated HTTP headers
 
-Optimized image buffers produced by Sharp MUST be cached on local disk with a bounded size limit rather than as base64 strings inside Dragonfly, and `/media/*` image responses MUST include `Cache-Control: public, max-age=31536000, immutable`.
+Optimized image buffers produced by Sharp MUST be cached on local disk with a bounded size limit rather than as base64 strings inside Dragonfly, and `/media/*` image responses for URLs without a matching picture tag MUST include `Cache-Control: public, max-age=3600, s-maxage=21600, stale-while-revalidate=604800` and a strong `ETag` derived from the stored `src` and the transform options. A matching `If-None-Match` MUST be answered `304` before any fetch, transform or miss-budget charge. The disk key MUST include a signature of the stored `src` values. A URL whose `v` tag matches a stored picture MUST serve that picture with `Cache-Control: public, max-age=31536000, immutable`; a `v` no stored picture has MUST be redirected to the URL without it, creating no disk entry.
 
 #### Scenario: Optimized image response headers and storage
 
 - **WHEN** a client requests `GET /media/anime/5114/poster/large?w=400&q=85`
-- **THEN** the response includes `Cache-Control: public, max-age=31536000, immutable` and no base64 image buffer is written to Dragonfly
+- **THEN** the response includes that `Cache-Control` and an `ETag`, and no base64 image buffer is written to Dragonfly

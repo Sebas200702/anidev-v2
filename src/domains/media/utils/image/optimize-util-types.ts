@@ -40,4 +40,8 @@ export interface OptimizeOptions {
   source?: ImageSource
   /** Surface a title logo is drawn on; unset for the dark one. */
   surface?: 'light'
+  /** Signature of the stored pictures; ties the cache key to them. */
+  asset?: string
+  /** Tag of the one stored picture the URL names. */
+  pin?: string
 }

@@ -12,7 +12,9 @@
 import {
   MAX_CONCURRENT_OPTIMIZATIONS,
   MAX_CONCURRENT_SMALL_OPTIMIZATIONS,
+  MAX_OPTIMIZATION_BACKLOG,
   MAX_OPTIMIZATION_QUEUE,
+  SMALL_IMAGE_MAX_WIDTH,
 } from '@media/constants'
 
 /**
@@ -73,3 +75,13 @@ export const runSmallOptimization = createConcurrencyLimiter(
  */
 export const isOptimizationQueueFull = (): boolean =>
   runOptimization.pending() >= MAX_OPTIMIZATION_QUEUE
+
+/**
+ * Tells whether the lane a resize of `width` would wait on is too long to
+ * join at all: the queue never grows past {@link MAX_OPTIMIZATION_BACKLOG}.
+ */
+export const isOptimizationBacklogFull = (width?: number): boolean => {
+  const isSmall = !!width && width > 0 && width <= SMALL_IMAGE_MAX_WIDTH
+  const lane = isSmall ? runSmallOptimization : runOptimization
+  return lane.pending() >= MAX_OPTIMIZATION_BACKLOG
+}

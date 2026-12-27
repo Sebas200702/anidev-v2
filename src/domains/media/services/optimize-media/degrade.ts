@@ -8,7 +8,10 @@ import {
   MAX_DEGRADED_ORIGINAL_BYTES,
   SMALL_IMAGE_MAX_WIDTH,
 } from '@media/constants'
-import { isOptimizationQueueFull } from '@media/utils/image/concurrency-limit'
+import {
+  isOptimizationBacklogFull,
+  isOptimizationQueueFull,
+} from '@media/utils/image/concurrency-limit'
 import { sniffImageMime } from '@media/utils/image/sniff-mime'
 import type { OptimizedMedia } from '@media/types/media-types'
 
@@ -41,9 +44,13 @@ export const degradeIfQueueFull = (
   return { buffer, mimeType, isDegraded: true }
 }
 
+/** Whether a resize of `width` must be refused rather than queued. */
+export const isBacklogFull = (width?: number): boolean =>
+  isOptimizationBacklogFull(width)
+
 /** Whether a result must stay out of every cache. */
 export const isUncacheable = (media: OptimizedMedia): boolean =>
-  Boolean(media.isPlaceholder || media.isDegraded)
+  Boolean(media.isPlaceholder || media.isDegraded || media.isGone)
 
 /**
  * Starts a cache write without making the response wait for it.
