@@ -1,0 +1,50 @@
+---
+/**
+ * ArticleHero — the opening of an article: the title on the artwork, or, with
+ * no artwork, type beside a pixel drawing.
+ *
+ * @module domains/news/components/article-hero
+ * @remarks The scrim is the page surface at 75% or more under every line of
+ * text, so the title keeps its contrast on any artwork.
+ */
+import Picture from '@components/picture/picture.astro'
+import { PixelScene } from '@components/pixel-scene'
+import { NewsMeta } from '@news/components/news-meta'
+import type { NewsArticle } from '@news/types'
+import { ownDrawing } from '@news/utils/news-drawing'
+import { newsListHref } from '@news/utils/news-href'
+
+interface Props {
+  article: NewsArticle
+  art: string | null
+  /** Name of the entry the artwork belongs to, for its text alternative. */
+  subjectName?: string
+}
+
+const { article, art, subjectName } = Astro.props as Props
+const card = { ...article, mainEntity: article.entities[0] ?? null }
+const scene = ownDrawing(article.type)?.scene ?? 'expect'
+---
+
+<header class:list={['relative isolate flex overflow-hidden', art ? 'min-h-[clamp(30rem,70svh,40rem)] items-end' : 'border-border border-b']}>
+  {
+    art && (
+      <div class="absolute inset-0 -z-10">
+        <Picture imageUrl={art} alt={subjectName ? `Artwork of ${subjectName}` : ''} isBanner imageStyles="size-full" imgStyles="size-full object-cover object-[68%_30%]" sizes="100vw" />
+      </div>
+    )
+  }
+  <div class:list={['page-gutter w-full pb-10', art ? 'from-surface via-surface/80 bg-linear-to-t via-75% to-transparent pt-40' : 'pt-12']}>
+    <div class="mx-auto flex w-full max-w-[66rem] flex-wrap items-end justify-between gap-8">
+      <div class:list={['flex min-w-0 max-w-[48rem] flex-col items-start gap-4', art && '[text-shadow:0_1px_12px_var(--color-surface)]']}>
+        <nav aria-label="Breadcrumb">
+          <a href={newsListHref()} class="kicker focus-visible:outline-focus min-h-11 focus-visible:outline-2">News</a>
+        </nav>
+        <h1 class="font-heading text-on-surface text-[clamp(2rem,1rem+3.9vw,4.25rem)] leading-[1.08] font-bold text-balance wrap-anywhere">{article.title}</h1>
+        <p class="text-on-surface max-w-xl text-lg leading-relaxed">{article.standfirst}</p>
+        <p><NewsMeta card={card} date="published" /></p>
+      </div>
+      {!art && <PixelScene name={scene} class="w-52 max-xl:hidden" />}
+    </div>
+  </div>
+</header>

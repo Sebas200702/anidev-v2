@@ -1,0 +1,55 @@
+---
+/**
+ * ArticleBody — the text of an article from its typed blocks, with artwork
+ * between paragraphs and the trailer. Text only, never HTML.
+ *
+ * @module domains/news/components/article-body
+ * @remarks The trailer is the site's player dock: our artwork until Play, so
+ * nothing loads from YouTube before that.
+ */
+import { mapAnimeTrailerToMediaItem } from '@anime/mappers/trailer-media-item'
+import Picture from '@components/picture/picture.astro'
+import type { NewsBlock } from '@news/types'
+import { PlayerDock } from '@player/components/player-dock'
+import { mediaWidthsUpTo } from '@utils/media-variant'
+import { bodyPieces } from './blocks'
+
+interface Props {
+  body: NewsBlock[]
+  images?: string[]
+  /** Entry name, or the article title without one. */
+  subjectName: string
+  artworkUrl?: string
+}
+
+const { body, images = [], subjectName, artworkUrl } = Astro.props as Props
+const pieces = bodyPieces(body, images)
+const lede = pieces.findIndex((piece) => piece.type === 'paragraph')
+---
+
+<div class="text-on-surface flex flex-col gap-5 text-[1.0625rem] leading-7 text-pretty wrap-anywhere">
+  {
+    pieces.map((piece, index) => {
+      if (piece.type === 'paragraph') {
+        return <p class:list={[index === lede && 'text-xl leading-8']}>{piece.text}</p>
+      }
+      if (piece.type === 'heading') {
+        return <h2 class="font-heading text-22 mt-4 leading-tight font-bold">{piece.text}</h2>
+      }
+      if (piece.type === 'list') {
+        return (
+          <ul class="marker:text-brand-300 flex list-disc flex-col gap-1.5 pl-5">
+            {piece.items.map((item) => <li>{item}</li>)}
+          </ul>
+        )
+      }
+      if (piece.type === 'image') {
+        return (
+          <Picture imageUrl={piece.url} alt={`Artwork of ${subjectName}`} aspectRatio="16 / 9" imageStyles="w-full" imgStyles="size-full object-cover" sizes="(min-width: 768px) 640px, 100vw" widths={mediaWidthsUpTo(1280)} width={640} height={360} />
+        )
+      }
+      const item = mapAnimeTrailerToMediaItem({ animeTitle: subjectName, youtubeId: piece.youtubeId, artworkUrl })
+      return item && <PlayerDock item={item} isQueueHidden />
+    })
+  }
+</div>

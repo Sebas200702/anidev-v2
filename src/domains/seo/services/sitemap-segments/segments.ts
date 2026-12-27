@@ -15,6 +15,7 @@
  * Staff pages are not submitted: `staff.favorites` is null on every row, so
  * nothing tells which ones are worth indexing.
  */
+import { newsArticleHref } from '@news/utils/news-href'
 import { buildCharacterHref } from '@people/utils/people-href'
 import {
   buildArtistSlug,
@@ -84,6 +85,19 @@ const listSegment = (
   }
 }
 
+const newsRows = listSegment('news', repo.news, ({ id, name }) =>
+  newsArticleHref({ id, slug: name ?? '' })
+)
+
+/** Published articles, with the landing once there is at least one. */
+const newsSegment: SitemapSegment = {
+  ...newsRows,
+  getPage: async (page) => {
+    const urls = await newsRows.getPage(page)
+    return page === 1 && urls.length ? [{ path: '/news' }, ...urls] : urls
+  },
+}
+
 /** Segments for manga, characters, studios, magazines, artists, music. */
 export const ENTITY_SEGMENTS: SitemapSegment[] = [
   keysetSegment('manga', repo.manga, ({ id, name }) =>
@@ -108,4 +122,5 @@ export const ENTITY_SEGMENTS: SitemapSegment[] = [
   keysetSegment('music', repo.music, ({ id, name }) =>
     buildCatalogHref('music', id, name)
   ),
+  newsSegment,
 ]

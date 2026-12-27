@@ -6,7 +6,12 @@
 import { NEWS_ENTITY_TYPES, NEWS_STORY_TYPES } from '@db/schemas/news-story'
 import { int32IdSchema, queryNumber } from '@shared/schemas/query-schema'
 import { z } from 'zod'
+import { NEWS_TABS } from '@news/utils/news-tabs'
 import { newsBodySchema } from './news-body-schema'
+
+const NEWS_TAB_FILTERS = NEWS_TABS.map((tab) => tab.id).filter(
+  (id) => id !== 'all'
+)
 
 export const newsEntitySchema = z.object({
   type: z.enum(NEWS_ENTITY_TYPES),
@@ -28,6 +33,7 @@ const summary = {
   type: z.enum(NEWS_STORY_TYPES),
   publishedAt: z.iso.datetime(),
   updatedAt: z.iso.datetime(),
+  readMinutes: z.number().int().positive(),
 }
 
 export const newsCardSchema = z.object({
@@ -52,6 +58,7 @@ export const newsListFiltersSchema = z
       .regex(/^[a-z]{2}$/)
       .default('en'),
     type: z.enum(NEWS_STORY_TYPES).optional(),
+    tab: z.enum(NEWS_TAB_FILTERS).optional(),
     entityType: z.enum(NEWS_ENTITY_TYPES).optional(),
     entityId: queryNumber(int32IdSchema.optional()),
   })

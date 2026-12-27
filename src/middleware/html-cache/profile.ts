@@ -13,6 +13,8 @@ import {
   HOME_HTML_CACHE_PROFILE,
   HOME_PATH,
   MANGA_DETAIL_PATH,
+  NEWS_HTML_CACHE_PROFILE,
+  NEWS_PATH,
   STATIC_PAGE_PATHS,
 } from './constants'
 
@@ -38,6 +40,7 @@ export const resolveHtmlCacheProfile = (
   if ((STATIC_PAGE_PATHS as readonly string[]).includes(pathname)) {
     return CATALOG_HTML_CACHE_PROFILE
   }
+  if (NEWS_PATH.test(pathname)) return NEWS_HTML_CACHE_PROFILE
   if (isCatalogPath(pathname)) return CATALOG_HTML_CACHE_PROFILE
   if (MANGA_DETAIL_PATH.test(pathname)) {
     return CATALOG_HTML_CACHE_PROFILE

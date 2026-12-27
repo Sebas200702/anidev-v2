@@ -1,0 +1,38 @@
+---
+/**
+ * NewsLatest — the "Latest news" band of the home page.
+ *
+ * @module domains/news/components/news-latest
+ * @remarks Takes a promise so the page streams what is above first. Renders
+ * nothing without published articles.
+ */
+import { SectionHeading } from '@components/section-heading'
+import { SectionViewAll } from '@components/section-view-all'
+import { NewsCard } from '@news/components/news-card'
+import type { NewsStory } from '@news/services/news-pages'
+
+interface Props {
+  stories: Promise<NewsStory[]>
+}
+
+const stories = await (Astro.props as Props).stories
+---
+
+{
+  stories.length > 0 && (
+    <div class="page-gutter pb-12">
+      <section aria-labelledby="home-news-heading" class="flex flex-col gap-5">
+        <SectionHeading headingId="home-news-heading" title="Latest news" kanji="速報" emblem="magazine" size="lg" viewAllHref="/news" />
+        <ul class="grid gap-3.5 md:grid-cols-2 md:gap-5 xl:grid-cols-3">
+          {stories.map((story) => (
+            <li class="flex min-w-0"><NewsCard story={story} isCompact /></li>
+          ))}
+        </ul>
+        <SectionViewAll title="Latest news" href="/news" placement="below" />
+      </section>
+    </div>
+  )
+}
+<script>
+  import '@news/components/news-time/client'
+</script>

@@ -20,6 +20,7 @@ const m = vi.hoisted(() => {
     studio: list(),
     magazine: list(),
     artist: list(),
+    news: list(),
   }
 })
 vi.mock('@seo/repositories/sitemap-entities', () => ({
@@ -118,5 +119,20 @@ describe('entity sitemap segments', () => {
   it('falls back to the bare id when the music title is missing', async () => {
     m.music.after.mockResolvedValue([{ id: 9, name: null }])
     expect(await segment('music')?.getPage(1)).toEqual([{ path: '/music/9' }])
+  })
+})
+
+describe('news segment', () => {
+  it('lists published articles and then the landing too', async () => {
+    m.news.all.mockResolvedValue([{ id: 4, name: 'firefly' }])
+    await expect(segment('news')?.getPage(1)).resolves.toEqual([
+      { path: '/news' },
+      { path: '/news/4/firefly' },
+    ])
+  })
+
+  it('lists nothing without articles', async () => {
+    m.news.all.mockResolvedValue([])
+    await expect(segment('news')?.getPage(1)).resolves.toEqual([])
   })
 })

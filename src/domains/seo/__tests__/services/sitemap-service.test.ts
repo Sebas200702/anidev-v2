@@ -38,6 +38,7 @@ vi.mock('@seo/repositories/sitemap-entities', () => {
       studio: source(),
       magazine: source(),
       artist: source(),
+      news: source(),
       music: source(),
     },
   }

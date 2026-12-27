@@ -6,6 +6,7 @@
  */
 import { sql, type SQL } from 'drizzle-orm'
 import type { NewsListFilters } from '@news/types'
+import { MANGA_TAB_ENTITIES, NEWS_TABS } from '@news/utils/news-tabs'
 import { visibleLink } from './visible-links'
 
 const iso = (column: string) =>
@@ -15,7 +16,8 @@ const iso = (column: string) =>
 
 export const summaryColumns = sql`a.id, a.slug, a.title, a.standfirst,
   a.language, s.type, ${iso('a.published_at')} AS "publishedAt",
-  ${iso('a.updated_at')} AS "updatedAt"`
+  ${iso('a.updated_at')} AS "updatedAt",
+  greatest(1, ceil(length(a.body::text) / 1100.0))::int AS "readMinutes"`
 
 export const published = sql`FROM news_article a
   JOIN news_story s ON s.id = a.story_id
@@ -41,14 +43,31 @@ export const detailColumns = sql`${summaryColumns},
       'url', g.url) ORDER BY g.published_at NULLS LAST, g.id), '[]')
     FROM news_signal g WHERE g.story_id = a.story_id) AS sources`
 
+const tabCondition = (tab: NonNullable<NewsListFilters['tab']>): SQL => {
+  const mainType = sql`coalesce((SELECT l.entity_type ${links}
+    ORDER BY ${linkOrder} LIMIT 1), '')`
+  const manga = sql.join(
+    MANGA_TAB_ENTITIES.map((type) => sql`${type}`),
+    sql`, `
+  )
+  if (tab === 'manga') return sql`${mainType} IN (${manga})`
+  const types = NEWS_TABS.find((entry) => entry.id === tab)?.types ?? []
+  return sql`${mainType} NOT IN (${manga}) AND s.type IN (${sql.join(
+    types.map((type) => sql`${type}`),
+    sql`, `
+  )})`
+}
+
 export const listConditions = ({
   language,
   type,
+  tab,
   entityType,
   entityId,
 }: NewsListFilters): SQL => {
   const conditions = [sql`a.language = ${language}`]
   if (type) conditions.push(sql`s.type = ${type}`)
+  if (tab) conditions.push(tabCondition(tab))
   if (entityType && entityId) {
     conditions.push(sql`EXISTS (SELECT 1 ${links}
       AND l.entity_type = ${entityType} AND l.entity_id = ${entityId})`)

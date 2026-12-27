@@ -1,0 +1,54 @@
+---
+/**
+ * NewsCard — a story as a horizontal cover card, in the calendar's card style.
+ *
+ * @module domains/news/components/news-card
+ * @remarks Without a catalog entry the cover is the section's pixel drawing.
+ * `isCompact` leaves out the standfirst and the entry name (home rail).
+ */
+import '@styles/calendar.css'
+import Picture from '@components/picture/picture.astro'
+import { PixelScene } from '@components/pixel-scene'
+import { NewsMeta } from '@news/components/news-meta'
+import type { NewsStory } from '@news/services/news-pages'
+import { newsArticleHref } from '@news/utils/news-href'
+import { newsDrawing } from '@news/utils/news-drawing'
+
+interface Props {
+  story: NewsStory
+  isCompact?: boolean
+  /** Level of the title: under a day heading it is `h3`. */
+  level?: 'h2' | 'h3'
+}
+
+const { story, isCompact = false, level: Title = 'h3' } = Astro.props as Props
+const { card, subject } = story
+const drawing = newsDrawing(card.type, card.mainEntity?.type)
+---
+
+<a href={newsArticleHref(card)} class="cal-card min-h-37.5 w-full">
+  <span class="cal-cover relative w-20 flex-none sm:w-28">
+    {
+      subject ? (
+        <Picture imageUrl={subject.coverUrl} alt="" imageStyles="absolute inset-0 size-full" imgStyles="size-full object-cover" sizes="112px" widths={[160, 240, 320]} width={112} height={150} />
+      ) : (
+        <span aria-hidden="true" class="bg-surface absolute inset-0">
+          <span class="corner-ticks flex size-full flex-col items-center justify-center gap-2">
+            <PixelScene name={drawing.scene} class="w-[86%]" />
+            <span class="plate-label text-10 max-w-full text-center leading-tight wrap-anywhere max-sm:px-1 max-sm:tracking-normal">{drawing.label}</span>
+          </span>
+        </span>
+      )
+    }
+  </span>
+  <span class="relative isolate flex min-w-0 flex-1 flex-col items-start gap-2 px-3.5 py-3">
+    <NewsMeta card={card} />
+    <Title class="font-heading text-on-surface line-clamp-4 text-base leading-snug font-bold wrap-anywhere">{card.title}</Title>
+    {!isCompact && <span class="text-on-surface-muted line-clamp-3 text-sm">{card.standfirst}</span>}
+    {
+      !isCompact && subject && (
+        <span class="font-label border-border-strong rounded-editorial text-10 mt-auto max-w-full truncate border px-1.5 py-1 leading-none tracking-[0.08em] uppercase" data-title-en={subject.titleEnglish || undefined} data-title-ja={subject.titleJapanese || undefined}>{subject.name}</span>
+      )
+    }
+  </span>
+</a>

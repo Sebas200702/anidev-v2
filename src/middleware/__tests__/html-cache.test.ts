@@ -334,3 +334,20 @@ describe('isCacheableHtmlRequest', () => {
     expect(isCacheableHtmlRequest('/anime/1/x', 'manga-language=en')).toBe(true)
   })
 })
+
+describe('news pages', () => {
+  it.each(['/news', '/news/4/firefly-wedding'])(
+    'gives %s the short news window',
+    (path) => {
+      expect(resolveHtmlCacheProfile(path)).toEqual({
+        browser: 60,
+        edge: 900,
+        swr: 300,
+      })
+    }
+  )
+
+  it('leaves look-alike paths alone', () => {
+    expect(resolveHtmlCacheProfile('/newsletter')).toBeUndefined()
+  })
+})

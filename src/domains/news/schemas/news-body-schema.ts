@@ -22,6 +22,7 @@ export const newsBlockSchema = z.discriminatedUnion('type', [
     type: z.literal('list'),
     items: z.array(plainText(500)).min(1).max(50),
   }),
+  z.object({ type: z.literal('note'), text: plainText(1000) }),
   // Filled by the page from the main linked entry, so no id lives here.
   z.object({
     type: z.literal('catalog'),

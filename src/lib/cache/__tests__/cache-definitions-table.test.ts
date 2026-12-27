@@ -144,14 +144,14 @@ const ROWS: Row[] = (
       'newsArticleCache',
       '@news/cache/news/cache',
       [5],
-      'news:article:v1:5',
+      'news:article:v2:5',
       3600,
     ],
     [
       'newsListCache',
       '@news/cache/news/cache',
       ['all'],
-      'news:list:v1:all',
+      'news:list:v2:all',
       1800,
     ],
     [

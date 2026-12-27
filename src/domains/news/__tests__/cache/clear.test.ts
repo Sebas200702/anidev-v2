@@ -18,7 +18,7 @@ beforeEach(() => {
 describe('clearNewsArticle', () => {
   it('clears that article and the news lists only', async () => {
     await clearNewsArticle(12)
-    expect(patterns()).toEqual(['news:article:v1:12|*', 'news:list:v1:*'])
+    expect(patterns()).toEqual(['news:article:v2:12|*', 'news:list:v2:*'])
   })
 
   it('unlinks every match across scan pages', async () => {

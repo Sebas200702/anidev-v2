@@ -1,0 +1,28 @@
+---
+/**
+ * ArticleCard — the one catalog card of an article: its main call to action.
+ *
+ * @module domains/news/components/article-card
+ */
+import Picture from '@components/picture/picture.astro'
+import type { NewsSubjectCard } from '@news/services/news-subjects'
+import { VIEW_LABELS } from './labels'
+
+interface Props {
+  subject: NewsSubjectCard
+}
+
+const { subject } = Astro.props as Props
+---
+
+<aside aria-labelledby="news-subject" class="bg-surface-raised border-border-strong rounded-editorial shadow-hard flex gap-5 border p-4">
+  <span class="w-24 flex-none self-start sm:w-32">
+    <Picture imageUrl={subject.coverUrl} alt="" aspectRatio="2 / 3" imageStyles="w-full" imgStyles="size-full object-cover" sizes="128px" widths={[160, 320, 480]} width={128} height={192} />
+  </span>
+  <div class="flex min-w-0 flex-col items-start gap-1.5">
+    {subject.meta && <p class="plate-label">{subject.meta}</p>}
+    <h2 id="news-subject" class="font-heading text-on-surface text-22 leading-tight font-bold wrap-anywhere" data-title-en={subject.titleEnglish || undefined} data-title-ja={subject.titleJapanese || undefined}>{subject.name}</h2>
+    {subject.company && <p class="text-on-surface-muted text-sm">{subject.company}</p>}
+    <a href={subject.href} class="button-primary mt-auto min-h-11">{VIEW_LABELS[subject.type]}</a>
+  </div>
+</aside>

@@ -1,0 +1,84 @@
+/**
+ * What the public news pages render: stored articles plus the catalog entry
+ * of each. Read only, the same for every visitor.
+ *
+ * @module domains/news/services/news-pages/service
+ */
+import { newsService } from '@news/services/news'
+import { newsSubjectService } from '@news/services/news-subjects'
+import type { NewsCard } from '@news/types'
+import { groupByDay } from '@news/utils/news-dates'
+import type { NewsTabId } from '@news/utils/news-tabs'
+import { logger } from '@utils/logger-util'
+import type { NewsStory } from './types'
+
+export const NEWS_PAGE_SIZE = 13
+const LATEST = 3
+const RELATED = 2
+
+const withSubjects = (cards: NewsCard[]): Promise<NewsStory[]> =>
+  Promise.all(
+    cards.map(async (card) => ({
+      card,
+      subject: await newsSubjectService.get(card.mainEntity),
+    }))
+  )
+
+export const newsPageService = {
+  async getLanding(tab: NewsTabId, page: number) {
+    const { items, total } = await newsService.list({
+      page,
+      limit: NEWS_PAGE_SIZE,
+      tab: tab === 'all' ? undefined : tab,
+    })
+    const stories = await withSubjects(items)
+    const lead = page === 1 ? (stories.shift() ?? null) : null
+    const days = groupByDay(
+      stories.map((story) => ({
+        ...story,
+        publishedAt: story.card.publishedAt,
+      }))
+    )
+    return {
+      lead,
+      days,
+      total,
+      pageCount: Math.ceil(total / NEWS_PAGE_SIZE),
+    }
+  },
+
+  /** @returns `null` for anything that is not a published article */
+  async getArticlePage(id: number) {
+    const article = await newsService.getArticle(id)
+    if (!article) return null
+    const main = article.entities[0] ?? null
+    const [subject, artwork, same, latest] = await Promise.all([
+      newsSubjectService.getCard(main),
+      newsSubjectService.artwork(main),
+      main ? newsService.listForEntity(main.type, main.id, RELATED + 1) : [],
+      newsService.list({ limit: RELATED + 1 }),
+    ])
+    const related = new Map(
+      [...same, ...latest.items]
+        .filter((card) => card.id !== article.id)
+        .map((card) => [card.id, card])
+    )
+    return {
+      article,
+      subject,
+      artwork,
+      related: await withSubjects([...related.values()].slice(0, RELATED)),
+    }
+  },
+
+  /** The home section is extra: a failure leaves it out. */
+  async getLatest(): Promise<NewsStory[]> {
+    try {
+      const { items } = await newsService.list({ limit: LATEST })
+      return await withSubjects(items)
+    } catch (error) {
+      logger.warn({ err: error }, 'Latest news not available')
+      return []
+    }
+  },
+}

@@ -15,6 +15,7 @@ import type {
   newsSourceSchema,
 } from '@news/schemas'
 
+export type NewsStoryType = NewsCard['type']
 export type NewsBlock = z.infer<typeof newsBlockSchema>
 export type NewsFacts = z.infer<typeof newsFactsSchema>
 export type NewsEntity = z.infer<typeof newsEntitySchema>

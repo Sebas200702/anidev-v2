@@ -1,0 +1,72 @@
+---
+/**
+ * News landing (`/news`): the lead story and every story by day, filtered by
+ * `?tab=` and paged by `?page=`.
+ *
+ * @module pages/news/index
+ * @remarks Reads only published articles; the same HTML for every visitor,
+ * edge cached (see `@middleware/html-cache`).
+ */
+import '@news/components/news-time/time.css'
+import { ServiceUnavailable } from '@shared/components/service-unavailable'
+import { config } from '@config/index'
+import Base from '@layouts/base-layout.astro'
+import { NewsDay } from '@news/components/news-day'
+import { NewsEmpty } from '@news/components/news-empty'
+import { NewsHeader } from '@news/components/news-header'
+import { NewsPagination } from '@news/components/news-pagination'
+import { NewsTabs } from '@news/components/news-tabs'
+import { newsPageService } from '@news/services/news-pages'
+import { newsListHref } from '@news/utils/news-href'
+import { parseNewsTab } from '@news/utils/news-tabs'
+import { buildNewsListMeta } from '@seo/utils/news-metadata'
+import { InfraError } from '@shared/errors/app-error'
+
+const tab = parseNewsTab(Astro.url.searchParams.get('tab'))
+const requested = Number(Astro.url.searchParams.get('page') ?? 1)
+const page = Number.isInteger(requested) && requested > 0 && requested <= 10_000 ? requested : 1
+if (!tab) return Astro.rewrite('/404')
+
+let view: Awaited<ReturnType<typeof newsPageService.getLanding>> | undefined
+try {
+  view = await newsPageService.getLanding(tab, page)
+} catch (error) {
+  if (!(error instanceof InfraError)) throw error
+  Astro.response.status = 503
+}
+if (view && page > 1 && view.days.length === 0) return Astro.rewrite('/404')
+
+const metadata = buildNewsListMeta(tab, page, view?.total ?? 0, config.baseUrl)
+---
+
+<Base
+  {...metadata}
+  imageUrl={config.baseImage}
+  prevUrl={page > 1 ? newsListHref(tab, page - 1) : undefined}
+  nextUrl={view && page < view.pageCount ? newsListHref(tab, page + 1) : undefined}
+>
+  <script>
+    import '@news/components/news-time/client'
+  </script>
+  {
+    view ? (
+      <div class="page-gutter flex flex-col gap-8 py-8">
+        <NewsHeader today={new Date().toISOString().slice(0, 10)} lead={view.lead ?? undefined} />
+        <NewsTabs current={tab} />
+        {view.days.length > 0 && (
+          <div data-news-days data-news-zoned="pending" class="flex flex-col gap-8">
+            {view.days.map(({ day, items }) => <NewsDay day={day} items={items} />)}
+          </div>
+        )}
+        {view.total === 0 && <NewsEmpty isFiltered={tab !== 'all'} />}
+        <NewsPagination tab={tab} page={page} pageCount={view.pageCount} />
+      </div>
+    ) : (
+      <ServiceUnavailable
+        title="We could not load the news right now"
+        message="Something went wrong on our side. Please retry in a moment."
+        retryHref={Astro.url.pathname}
+      />
+    )
+  }
+</Base>

@@ -72,6 +72,19 @@ export const ANIME_LANDING_CACHE_PROFILE: PublicCacheProfile = {
   swr: 300,
 }
 
+/** The news landing and articles. */
+export const NEWS_PATH = /^\/news(?:\/.*)?$/
+
+/**
+ * A correction must show soon, and saving an article only clears Dragonfly, so
+ * the edge keeps news pages for 15 minutes.
+ */
+export const NEWS_HTML_CACHE_PROFILE: PublicCacheProfile = {
+  browser: 60,
+  edge: 900,
+  swr: 300,
+}
+
 /**
  * The calendar and the partial its season list loads. "Today", "Now" and the
  * countdown are computed in the browser from Japan data, so it takes the same

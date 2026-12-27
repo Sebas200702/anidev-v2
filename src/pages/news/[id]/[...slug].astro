@@ -1,0 +1,100 @@
+---
+/**
+ * News article (`/news/:id/:slug`). The bare id and a stale slug 301 to it;
+ * anything that is not a published article is a 404.
+ *
+ * @module pages/news/[id]/[...slug]
+ */
+import { SectionHeading } from '@components/section-heading'
+import ServiceUnavailable from '@components/service-unavailable/service-unavailable.astro'
+import { config } from '@config/index'
+import Base from '@layouts/base-layout.astro'
+import { ArticleBody } from '@news/components/article-body'
+import { bodyNotes } from '@news/components/article-body/blocks'
+import { ArticleCard } from '@news/components/article-card'
+import { ArticleHero } from '@news/components/article-hero'
+import { ArticleSources } from '@news/components/article-sources'
+import { NewsAgo } from '@news/components/news-ago'
+import { NewsCard } from '@news/components/news-card'
+import { newsPageService } from '@news/services/news-pages'
+import { displayName } from '@news/utils/news-subject-name'
+import { buildJsonLdGraph, buildNewsArticleJsonLd } from '@seo/utils/json-ld'
+import { buildNewsArticleMeta } from '@seo/utils/news-metadata'
+import { INFRA_RETRY_AFTER_SECONDS } from '@shared/errors/error-http-maps'
+import { resolveEntityPage } from '@utils/entity-route'
+
+const resolved = await resolveEntityPage({
+  section: 'news',
+  malId: Astro.params.id,
+  slug: Astro.params.slug,
+  knownTabs: ['overview'],
+  load: async (id) => {
+    const data = await newsPageService.getArticlePage(id)
+    return data && { slug: data.article.slug, data }
+  },
+})
+if (resolved.kind === 'not-found') return Astro.rewrite('/404')
+if (resolved.kind === 'redirect') {
+  return Astro.redirect(`${resolved.location}${Astro.url.search}`, 301)
+}
+if (resolved.kind === 'degraded') {
+  Astro.response.status = 503
+  Astro.response.headers.set('Retry-After', String(INFRA_RETRY_AFTER_SECONDS))
+}
+const view = resolved.kind === 'ok' ? resolved.data : undefined
+const subjectName = view?.subject ? displayName(view.subject) : undefined
+const meta = view && buildNewsArticleMeta(view.article, config.baseUrl)
+---
+
+{
+  view && meta ? (
+    <Base
+      {...meta}
+      imageUrl={meta.imageUrl ?? config.baseImage}
+      jsonLd={buildJsonLdGraph([buildNewsArticleJsonLd(view.article, config.baseUrl)])}
+    >
+      <script>
+        import '@news/components/news-time/client'
+      </script>
+      <article>
+        <ArticleHero article={view.article} art={view.artwork.hero} subjectName={subjectName} />
+        <div class="page-gutter py-10">
+          <div class="mx-auto flex w-full max-w-[66rem] flex-col gap-10">
+            <div class="flex w-full max-w-[40rem] flex-col gap-10">
+              <ArticleBody body={view.article.body} images={view.artwork.inline} subjectName={subjectName ?? view.article.title} artworkUrl={view.artwork.hero ?? view.subject?.coverUrl} />
+              {view.subject && <ArticleCard subject={view.subject} />}
+              {bodyNotes(view.article.body).map((note) => (
+                <aside class="border-border-strong rounded-editorial flex flex-col gap-2 border p-4">
+                  <p class="kicker">Editor's note</p>
+                  <p class="text-on-surface text-sm">{note}</p>
+                </aside>
+              ))}
+              <ArticleSources sources={view.article.sources} />
+            </div>
+            {view.related.length > 0 && (
+              <section aria-labelledby="news-related" class="flex flex-col gap-4">
+                <SectionHeading headingId="news-related" title="Related news" kanji="関連" emblem="link" />
+                <ul class="grid gap-4 lg:grid-cols-2 lg:gap-x-6">
+                  {view.related.map((story) => (
+                    <li class="flex min-w-0 flex-col gap-2 md:flex-row md:gap-3">
+                      <NewsAgo publishedAt={story.card.publishedAt} />
+                      <NewsCard story={story} />
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+          </div>
+        </div>
+      </article>
+    </Base>
+  ) : (
+    <Base title="News - AniDev" description="News is temporarily unavailable." url={Astro.url.pathname} imageUrl={config.baseImage} noIndex>
+      <ServiceUnavailable
+        title="We could not load this story right now"
+        message="Something went wrong on our side. Please retry in a moment."
+        retryHref={Astro.url.pathname}
+      />
+    </Base>
+  )
+}

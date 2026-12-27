@@ -141,3 +141,8 @@ island's behavior.
 - **THEN** the shell persists, and any page-level script from the previous page is
   disposed before the new page's script initializes — no duplicated timers or
   listeners accumulate
+
+### Requirement: News is a listed section
+
+The masthead, the phone tab bar and the footer's Browse column SHALL link to
+`/news`.

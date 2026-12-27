@@ -22,6 +22,7 @@ const toSummary = (row: NewsCardRow | NewsArticleRow) => ({
   type: row.type,
   publishedAt: row.publishedAt,
   updatedAt: row.updatedAt,
+  readMinutes: row.readMinutes,
 })
 
 export const toNewsCard = (row: NewsCardRow): NewsCard => ({
