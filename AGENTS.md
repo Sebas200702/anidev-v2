@@ -222,7 +222,8 @@ reads `{ error: 'timeout' }`, on later models too. Strings are cleaned
 (`@lib/ai` `sanitize`: HTML tags and comments, invisible characters, 4000 per
 field; agent input too) and results go in `<data>` blocks. An agent names the
 input fields holding outside text in `external: ['article']`, sent the same
-way. `staff_by_id` hides people with nothing outside adult entries. Current tools: `anime_by_id`, `manga_by_id`, `search_titles`,
+way. `staff_by_id` hides people with nothing outside adult entries. `search_catalog` is the site search over all
+eight catalogs, with the same floor. Current tools: `anime_by_id`, `manga_by_id`, `search_catalog`,
 `character_by_id`, `staff_by_id`.
 
 With tools, only `text` models marked `tools: true` are selected. Each model

@@ -3,4 +3,4 @@
  *
  * @module domains/search/tools
  */
-export * from './search-titles'
+export * from './search-catalog'
