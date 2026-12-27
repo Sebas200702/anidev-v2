@@ -27,6 +27,14 @@ function readResultId(payload: object): string | undefined {
   return typeof id === 'string' && id.length > 0 ? id : undefined
 }
 
+/** `Retry-After` in seconds; a minute or anything else reads as a minute. */
+function rateLimitMessage(response: Response): string {
+  const seconds = Number(response.headers.get('retry-after'))
+  const unit = seconds === 1 ? 'second' : 'seconds'
+  const when = seconds > 0 && seconds < 60 ? `${seconds} ${unit}` : 'a minute'
+  return `Too many image searches. Try again in ${when}.`
+}
+
 /** Searches by `file` when given, otherwise by `url`. */
 export async function submitImageSearch(input: {
   file: File | null
@@ -52,6 +60,7 @@ export async function submitImageSearch(input: {
     }
 
     if (response.status === 413) return { error: TOO_LARGE_MESSAGE }
+    if (response.status === 429) return { error: rateLimitMessage(response) }
 
     const payload = (await response.json().catch(() => null)) as
       | ImageSearchResponse

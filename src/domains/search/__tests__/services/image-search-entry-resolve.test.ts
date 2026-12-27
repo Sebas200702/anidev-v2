@@ -15,6 +15,7 @@ import {
   parsePartNumber,
   parseSeasonNumber,
 } from '@search/services/image-search/entry-score'
+import { animeIdentificationSchema } from '@ai/agents/anime-identification/schema'
 import { parseIdentification } from '@search/services/image-search/vision-llm-parse'
 import { describe, expect, it, vi } from 'vitest'
 
@@ -75,9 +76,12 @@ const cues = (over: Record<string, unknown> = {}) => ({
   ...over,
 })
 
+const parseAnswer = (json: string) =>
+  parseIdentification(animeIdentificationSchema.parse(JSON.parse(json)))
+
 describe('parseIdentification (S23)', () => {
   it('reads every structured field', () => {
-    const parsed = parseIdentification(
+    const parsed = parseAnswer(
       JSON.stringify({
         title_romaji: 'Black Clover',
         title_english: 'Black Clover',
@@ -111,7 +115,7 @@ describe('parseIdentification (S23)', () => {
   })
 
   it('missing fields become null / empty and certainty defaults to franchise_only', () => {
-    const parsed = parseIdentification(
+    const parsed = parseAnswer(
       JSON.stringify({ title_romaji: 'X', confidence: 0.8 })
     )
     expect(parsed?.identification).toMatchObject({
@@ -127,7 +131,7 @@ describe('parseIdentification (S23)', () => {
   })
 
   it('tolerates malformed values without rejecting the payload', () => {
-    const parsed = parseIdentification(
+    const parsed = parseAnswer(
       JSON.stringify({
         title_romaji: 'X',
         season_number: 'two',

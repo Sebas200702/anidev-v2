@@ -1,6 +1,7 @@
 /**
  * Service-level tests of S23: a franchise-only LLM answer is the grouped
- * candidate list and is never auto-learned; a confident exact entry is.
+ * candidate list and is never auto-learned. Neither is an entry only the model
+ * supports; one a grounded match confirms against our cover is.
  *
  * @module domains/search/__tests__/services/image-search-llm-entries
  */
@@ -158,7 +159,7 @@ describe('S23 LLM entry resolution through the service', () => {
     expect(record).not.toHaveBeenCalled()
   })
 
-  it('a confident exact entry is answered and learned', async () => {
+  it('a confident exact entry is answered, not learned on the model alone', async () => {
     llm.mockResolvedValue(
       llmAnswer({
         entryCertainty: 'exact_entry',
@@ -174,10 +175,7 @@ describe('S23 LLM entry resolution through the service', () => {
     expect(result.confident).toBe(true)
     expect(result.results[0]?.malId).toBe(61967)
     expect(result.candidateGroups).toBeUndefined()
-    expect(record).toHaveBeenCalledTimes(1)
-    expect(record).toHaveBeenCalledWith(
-      expect.objectContaining({ animeId: 61967, source: 'llm' })
-    )
+    expect(record).not.toHaveBeenCalled()
   })
 
   const verdict = (malId: number | null, confidence: number) => ({
@@ -201,6 +199,20 @@ describe('S23 LLM entry resolution through the service', () => {
     expect(record).toHaveBeenCalledWith(
       expect.objectContaining({ animeId: 61967, source: 'llm' })
     )
+  })
+
+  it('S24: a grounded pick without our cover is not learned', async () => {
+    llm.mockResolvedValue(llmAnswer({}))
+    ask.mockResolvedValue(verdict(61967, 0.9))
+    const blind = deps()
+    if (blind.grounded) blind.grounded.thumbnail = async () => null as never
+    const result = await imageSearchService.searchByImage(
+      { bytes: await png() },
+      blind
+    )
+    await new Promise((r) => setTimeout(r, 20))
+    expect(result.results[0]?.malId).toBe(61967)
+    expect(record).not.toHaveBeenCalled()
   })
 
   it('S24: a "none" or low-confidence verdict keeps the grouped list and does not learn', async () => {

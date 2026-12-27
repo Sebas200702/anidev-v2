@@ -107,3 +107,9 @@ export const magazineFrom = (): SQL => {
   )
   return sql`FROM ${firstTitleSql(magazineTitlesSql(scope))} e`
 }
+
+/** Published articles; the name is the stored slug. */
+export const newsFrom = sql`FROM (
+  SELECT id, slug AS name FROM news_article
+  WHERE status = 'published' AND language = 'en'
+) e`

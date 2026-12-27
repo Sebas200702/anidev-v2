@@ -15,6 +15,7 @@
  * @see {@link module:lib/auth/server} for auth table adapter mapping
  */
 
+export { aiCall } from './ai-call'
 export { anime, animeTitleSynonym } from './anime'
 export { animeExternalIds } from './anime-external'
 export { animeMedia } from './anime-media'
@@ -86,6 +87,14 @@ export { producer, producerTitle } from './producer'
 export { producerMedia } from './producer-media'
 export { magazine } from './magazine'
 export { magazineMedia } from './magazine-media'
+export { newsArticle } from './news-article'
+export { newsSignal } from './news-signal'
+export {
+  newsStory,
+  newsStoryEntity,
+  NEWS_ENTITY_TYPES,
+  NEWS_STORY_TYPES,
+} from './news-story'
 export { partyRoom } from './party-room'
 export { partyMember } from './party-member'
 export { partyRemoval } from './party-removal'

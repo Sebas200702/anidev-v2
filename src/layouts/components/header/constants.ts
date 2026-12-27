@@ -59,6 +59,7 @@ export const HEADER_NAV = [
     icon: 'calendar',
     match: ['/calendar'],
   },
+  { label: 'News', href: '/news', icon: 'news', match: ['/news'] },
   { label: 'AniParty', href: '/party', icon: 'party', match: ['/party'] },
 ] as const
 

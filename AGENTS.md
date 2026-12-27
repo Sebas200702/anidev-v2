@@ -15,6 +15,8 @@ The self-hosted stack above is the live configuration — the application runs o
 PostgreSQL (`DATABASE_URL`), Dragonfly (`REDIS_URL`), and Rustrak (`SENTRY_DSN`).
 Rustrak operations live in `.opencode/skills/rustrak/`.
 
+**News writing (`@ai`):** `@ai` `writeNewsArticle(input)` drafts a news article (es/en) from checked facts, with outside text sent as data blocks. `checkNewsDraft(input, draft)` lists unsupported numbers, dates, quotes, names and filler for the reviewer. No warnings does not mean the draft is true. The composer (`@news/services/composer`: `composeStory`, `recomposeStory`, `composePending`) stores one English `draft` per story, from a plain template when no model answers, and never touches a published, discarded or person-edited article. A new draft publishes itself only with `NEWS_AUTO_PUBLISH=true` and no doubt (`@news/utils/news-doubts`, second reading `checkNewsArticle`; 10 a day; `docs/specs/news-review.md`); run it by hand with `bun scripts/news/compose.ts [--dry] [--limit n]`.
+
 **Server-Timing:** every response carries `Server-Timing: db;dur=…;desc="N queries", cache;dur=…;desc="N ops", app;dur=…` (DevTools → Network → Timing). `db`/`cache` are accumulated per request with `AsyncLocalStorage` (`@lib/observability/request-timing`) by instrumenting the shared `pg` pool and ioredis `sendCommand` once at client creation; they are omitted when zero and are no-ops outside a request. `app` runs from middleware entry until the `Response` is returned (streamed HTML afterwards is not counted). `db`/`cache` are sums of operation durations (can exceed wall time with parallel queries); DB/cache calls in components streamed after the response returns are not captured. The header is not emitted under `/api/auth/` and `/api/user/` (counts could leak whether an email exists) nor when `Cache-Control` contains `public` (an edge cache would replay MISS timings). A route-set `Server-Timing` header is appended to, not replaced.
 
 ## Setup
@@ -65,6 +67,24 @@ without them the email verification step of the onboarding is skipped. System
 emails are built with `renderEmail` from `@lib/email/template`. Locally,
 `docker compose --profile mail up -d` starts Mailpit: SMTP on `:1025`, inbox on
 `http://localhost:8025`.
+
+### News editors and Cloudflare purge
+
+`NEWS_EDITOR_IDS` is an optional comma-separated list of account ids allowed to
+review and publish news; empty means nobody, and anonymous accounts never count
+(`@news/policies/editor`). Editors open `/news/review` by URL; no cached page
+links to it. Every review page and `/api/news/review/**` route answers anybody
+else with the site's 404 before reading the body or a draft, is `no-store` and
+`noindex`, and is excluded from the public HTML cache.
+
+With both `CLOUDFLARE_ZONE_ID` and `CLOUDFLARE_PURGE_TOKEN` (a token with only
+Cache Purge on the zone), publishing, saving a published article or
+unpublishing purges exactly the article, `/news`, its tabs and `/` by URL
+(`@lib/cloudflare/purge`), never everything. A failed or unconfigured purge
+keeps the save and tells the editor the change may take 15 minutes.
+
+`NEWS_AUTO_PUBLISH` publishes drafts without any doubt only when exactly
+`true`; anything else leaves every article for a person.
 
 ### Production storage (MinIO)
 
@@ -146,6 +166,153 @@ Cloudflare drops `Range` on cacheable paths, so it needs a last Cache Rule
 A request with `x-music-warm` only gets the file ready (`warmMusicFile`): the
 next song once the current one is 10 s ahead, and the video when the pointer
 reaches its button.
+
+### AI module
+
+Server-side AI over free providers (Groq, Cloudflare Workers AI, OpenRouter,
+Gemini, Z.ai, Requesty, Cohere, NVIDIA, Kilo, OVHcloud), rotated
+within their quotas. Keys (`AI_*`) are optional; without any, runs
+answer `unavailable` and the app still boots. Two layers:
+
+- `@lib/ai` (`src/lib/ai/`) — engine: providers, quota, cooldown, runner,
+  executors. The only code that imports `ai` and `@ai-sdk/openai-compatible`.
+- `@ai` (`src/domains/ai/`) — our agents and their data. The only code that
+  imports `@lib/ai`; it imports no other domain.
+
+Biome `noRestrictedImports` enforces both, except where it is off (tests,
+`scripts/`, `e2e/`) and in `.astro` files, which Biome does not lint.
+
+**Define an agent** (in `src/domains/ai/agents/<name>/`):
+
+```ts
+import { defineAgent } from '@ai/agents'
+
+const titler = defineAgent({
+  name: 'titler',
+  instructions: 'Write a short Spanish headline.',
+  inputSchema: z.object({ story: z.string() }),
+  outputSchema: z.object({ title: z.string() }),
+  limits: { maxOutputTokens: 200, timeoutMs: 20_000 }, // default 1024 / 30 s
+})
+const result = await titler.run({ story }) // never throws
+const title = result.ok ? result.output.title : fallbackTitle
+```
+
+Models that reason get `reasoningTokens` on top of `maxOutputTokens`, and a
+response cut by length is invalid output. A model states `minTimeMs` when it is
+slow (Cloudflare 15 s, Requesty 60 s): an attempt with less never chooses it,
+so set `limits.timeoutMs` above it to use it. `maxPromptChars` (OVHcloud, 1000)
+skips a model for longer requests.
+
+A 4xx a provider answers about the request rotates without cooldown (the
+charge stays); a second provider answering one ends the run as `bad-request`.
+Those, and 402/404/410/413, log a warning with agent, provider, model and status.
+A provider entry with `toolCall400IsInvalidOutput` (Groq) reads a 400 on a
+request with tools as invalid output.
+A timeout cools a model only when the attempt had at least 10 s (and was not
+cut by the caller's budget).
+
+`limits.maxQuotaShare` (default 1) lowers every day and month limit for that
+agent's reservations; the image search agents use `0.6`, so the rest stays for
+other agents.
+
+`result.error.reason` is `unavailable`, `exhausted` or `failed`. Never put user
+data in instructions or input, and never log prompts, outputs or SDK errors.
+
+**Define a tool** in the domain that owns the data
+(`src/domains/<d>/tools/<name>/`, exported by `@<d>/tools`), over one of its
+services; no mapper of its own, no repository or `@db` (Biome blocks both):
+
+```ts
+export const animeByIdTool = defineTool({
+  name: 'anime_by_id',
+  description: 'Facts of one anime by its MyAnimeList id.',
+  inputSchema: z.object({ id: int32IdSchema }), // untrusted: cap everything
+  outputSchema: z.object({ title: z.string(), year: z.number().nullable() }),
+  run: async ({ id }) => (await animeService.getAnimeDetails(id)).value,
+})
+// The agent names its tools; the feature that runs it passes them in:
+const writer = defineAgent({ ...spec, tools: ['anime_by_id'] })
+await writer.run(input, { tools: [animeByIdTool] })
+```
+
+Tools only read and keep the parental floor. `outputSchema` is a strict allow
+list (`z.object` only, checked at definition): other fields are dropped, and a
+result that does not fit answers `{ error }`. `'Unknown'` and the empty
+synopsis text become null, and 0 only in the fields a tool names in
+`zeroMeansUnknown`. One call is waited for `timeoutMs` (5 s), then the model
+reads `{ error: 'timeout' }`, on later models too. Strings are cleaned
+(`@lib/ai` `sanitize`: HTML tags and comments, invisible characters, 4000 per
+field; agent input too) and results go in `<data>` blocks. An agent names the
+input fields holding outside text in `external: ['article']`, sent the same
+way. `staff_by_id` hides people with nothing outside adult entries. `search_catalog` is the site search over all
+eight catalogs, with the same floor. Current tools: `anime_by_id`, `manga_by_id`, `search_catalog`,
+`character_by_id`, `staff_by_id`.
+
+With tools, only `text` models marked `tools: true` are selected. Each model
+request reserves its own quota; `limits.maxSteps` (default 4, at most 8) bounds
+them, the last one must answer (`toolChoice: 'none'`, or no tools for a
+provider with `noToolChoice`; `dropsReasoningHistory` sends no reasoning back), and two tool calls per step are run. A failure
+or a spent quota mid-conversation starts over on the next model.
+
+**Add a provider** (OpenAI-compatible): one data file in
+`src/lib/ai/providers/entries/` (base URL, env key name, terms,
+`trainsOnInputs`, source URL, reset `timeZone`, account limits, models with
+`modality`, `structuredOutput`, own limits and unit `rates`), one line in its
+`index.ts`, the key in `src/config/env-ai.ts` and `.env.example`. No selection,
+quota or runner code changes. Keys are `AI_<PROVIDER>_API_KEY` (Cloudflare:
+`AI_CLOUDFLARE_ACCOUNT_ID` and `AI_CLOUDFLARE_API_TOKEN`); OVHcloud takes
+none. A `vision` model also states
+`vision` (images, bytes and tokens per image). Unpublished limits are
+conservative and commented `Assumption` in the entry. NVIDIA has no vision
+model: its terms ban personal data. Every provider with its key set is active,
+whatever its `terms`; `AI_PROVIDER_DENYLIST` turns ids off. An entry without
+`keyEnv` needs no key and stays off until `AI_KEYLESS_PROVIDERS` names it. One
+account per provider.
+
+Limit units are `requests`, `tokens`, a usage name (`images`, `characters`,
+`audioSeconds`) or a provider unit (`neurons`) with a per-model rate. Windows
+are minute, hour, day or month. Account limits are shared by all its models.
+
+**Agents** may set `models: { prefer, exclude }` (provider or model ids);
+preferred ones are tried in the order listed.
+
+**Vision agents** (`modality: 'vision'`) take images next to the input, as
+bytes (`image/jpeg`, `png` or `webp`), never URLs; strings between them are
+sent as text, in order. Text agents cannot receive them (type and runtime):
+
+```ts
+await identifier.run(input, {
+  images: ['Query image:', { bytes, mediaType: 'image/jpeg' }],
+  budgetMs: 5000,
+})
+```
+
+Each model states `vision.maxImages`, `maxBytes`, `tokensPerImage` (reserved
+per image) and optionally `mediaTypes`; a model that cannot take the request is
+skipped without spending quota, and if none can, the run is `unavailable`.
+Image bytes never reach logs, records or errors.
+
+Image search runs on two vision agents (`anime-identification`,
+`anime-entry-match`), with no key of its own: it uses whatever vision provider
+is configured, Gemini first and then Groq, never NVIDIA. Its answer is
+learned as a hash only when a grounded match against our cover confirms it.
+
+`run(input, { signal, budgetMs })` shares one time budget between attempts; none
+starts with less than `limits.minAttemptMs` (3 s) left. A caller abort charges
+quota like a timeout and cools nothing, as does a timeout cut by the budget. `text`
+and `vision` have executors; other modalities answer `unavailable`. A new one
+is an `AiExecutor` file in `executors/` plus a line in its `index.ts`.
+
+**Quota rule:** free allocations only, never a paid fallback. Before each call
+the worst case is reserved atomically in Dragonfly (account and model limits,
+all or none, fixed windows in the provider time zone), then corrected to the real usage. It is released
+only when the request never left (connection or DNS error); timeouts, aborts,
+429 and other failures keep it. No Dragonfly, no call.
+
+**Usage history:** every provider call goes to a recorder. The first agent run
+connects `@ai/repositories/ai-usage`, which logs it and stores one `ai_call`
+row (no prompts or outputs).
 
 ## Commands
 
@@ -289,7 +456,7 @@ Pick the lowest layer that proves the behavior: default to unit; reach for integ
 ```
 src/config/     → env validation (Zod, eager at import), site config, public routes
 src/lib/        → infrastructure: auth, db, cache, monitoring
-src/domains/    → business slices: anime/ auth/ manga/ media/ music/ party/ people/ player/ producer/ search/ seo/ settings/ streaming/ user/
+src/domains/    → business slices: ai/ anime/ auth/ manga/ media/ music/ news/ party/ people/ player/ producer/ news/ search/ seo/ settings/ streaming/ user/
 src/pages/      → Astro pages + API routes (file-based routing)
 src/middleware/  → session middleware (auth-middleware.ts, registered in astro.config.mjs)
 src/layouts/    → app shell: base-layout + shell components (header) that compose domains
@@ -302,14 +469,18 @@ Dependency direction: `pages → layouts → domains → shared → lib/config`.
 
 Each domain has: `cache/ components/ errors/ mappers/ repositories/ schemas/ services/ types/` (optional: `middleware/`, `policies/`, `utils/`, `config.ts`). Goals:
 
+- `ai` — our AI agents and their usage data; the only importer of `@lib/ai` and
+  an importer of no other domain
 - `anime` — anime data APIs, mapping from MAL
 - `music` — music data APIs
+- `news` — our articles about catalog events: composer, published reads and the public pages
 - `media` — image proxy/optimization (`sharp`) + Redis cache
 - `auth` — Better Auth plumbing, login/register/session
 - `user` — user resources, policies
 - `manga`, `people`, `producer`, `search`, `seo`, `streaming` — catalog, taxonomy, search, sitemaps and the stream/provider pipeline
 - `player` — playback: episode/audio/manga/YouTube engines, cast, commands, filters, manga sources
 - `settings` — user settings catalog, pages and schemas
+- `news` — our own articles about catalog events: read side of published articles and the draft composer; tables `news_story`, `news_signal` (written by the scraper), `news_article`, `news_story_entity`
 - `party` — AniParty synchronized rooms: room/member persistence, live playback + queue state in Dragonfly, command sequencer, WebSocket stream with SSE fallback (spec in `docs/specs/party/`)
 
 Strict barrel exports at every level. Production code imports a unit through its barrel; tests may import unit internals (white-box) and `vi.mock` targets the leaf module, not the barrel.
@@ -475,7 +646,7 @@ los props vive en la URL** — cada combinación es un link compartible y el bot
 
 ## Path Aliases (tsconfig + Vite)
 
-`@` (`src/`, only for paths no alias covers, e.g. `@/pages/...`), `@styles`, `@anime`, `@manga`, `@auth`, `@media`, `@music`, `@player`, `@streaming`, `@user`, `@settings`, `@party`, `@search`, `@producer`, `@seo`, `@people`, `@shared`, `@lib`, `@config`, `@middleware`, `@layouts` (→ `src/layouts`), `@http`, `@components`, `@hooks`, `@stores`, `@utils`, `@db` — all map to `src/` subdirectories (confirmed in `tsconfig.json`, `astro.config.mjs`, and `vitest.config.ts`). Tests-only: `@e2e` (`e2e/`) and `@scripts` (`scripts/`). Each domain has its own alias (`@anime`, `@auth`, `@manga`, `@media`, `@music`, `@party`, `@people`, `@player`, `@producer`, `@search`, `@seo`, `@settings`, `@streaming`, `@user` → `src/domains/*`); the old generic `@domains/*` is removed and blocked by Biome's `noRestrictedImports` (along with `@/shared/*`, `@/domains/*`, `@/lib/*`). **Never use `../` imports** — `./` only for files in the same folder; pick the most specific alias (`@config`, not `@/config`); `@/…` only for paths no alias covers (`@/pages/...`). The app version comes from `APP_VERSION` (`@config/version`, a Vite `define`), never from importing `package.json`. `@hooks` (`src/shared/hooks/`) and `@stores` (`src/shared/stores/`) are reserved for client-side React hooks and Zustand stores — the directories do not exist yet; create them with the first feature that needs them.
+`@` (`src/`, only for paths no alias covers, e.g. `@/pages/...`), `@styles`, `@ai`, `@anime`, `@manga`, `@auth`, `@media`, `@music`, `@news`, `@player`, `@streaming`, `@user`, `@settings`, `@party`, `@search`, `@producer`, `@seo`, `@people`, `@shared`, `@lib`, `@config`, `@middleware`, `@layouts` (→ `src/layouts`), `@http`, `@components`, `@hooks`, `@stores`, `@utils`, `@db` — all map to `src/` subdirectories (confirmed in `tsconfig.json`, `astro.config.mjs`, and `vitest.config.ts`). Tests-only: `@e2e` (`e2e/`) and `@scripts` (`scripts/`). Each domain has its own alias (`@ai`, `@anime`, `@auth`, `@manga`, `@media`, `@music`, `@news`, `@party`, `@people`, `@player`, `@producer`, `@search`, `@seo`, `@settings`, `@streaming`, `@user` → `src/domains/*`); the old generic `@domains/*` is removed and blocked by Biome's `noRestrictedImports` (along with `@/shared/*`, `@/domains/*`, `@/lib/*`). **Never use `../` imports** — `./` only for files in the same folder; pick the most specific alias (`@config`, not `@/config`); `@/…` only for paths no alias covers (`@/pages/...`). The app version comes from `APP_VERSION` (`@config/version`, a Vite `define`), never from importing `package.json`. `@hooks` (`src/shared/hooks/`) and `@stores` (`src/shared/stores/`) are reserved for client-side React hooks and Zustand stores — the directories do not exist yet; create them with the first feature that needs them.
 
 ## API Route Patterns
 
@@ -484,7 +655,7 @@ Two composition styles:
 1. `withZodValidation(schema)(handler)` — validates `{ params, query, body }` as single Zod object, returns 400 on failure
 2. Error handling: `withErrorHandling(handler)` (try/catch wrapper) OR manual try/catch + `mapErrorToHttp(error)`
 
-`withZodValidation` reads JSON only (1 MiB cap). File uploads skip it: profile image routes (`PUT /api/user/:userId/avatar|banner`, `multipart/form-data`) call `readImageUpload(request)` from `@user/utils/image-upload` inside `withErrorHandling`, after the session/owner/storage checks, so rejected callers never make the server buffer the body (5 MiB cap, `413 REQUEST_TOO_LARGE`, `415 UNSUPPORTED_MEDIA_TYPE`). Uploads are rate-limited separately (`rl:upload:<ip>`, 10/min), and so is the list import (`POST /api/user/lists/import`, `rl:import:<ip>`, 5/min). `/api/auth/password-strength` has `rl:password:<ip>` (60/min) and `/api/auth/verify-email` has `rl:verify-email:<ip>` (10/min). The crowd scene contribution routes have their own buckets: `POST /api/scene/contribute/session` `rl:scene-session:<ip>` (30/min) and `POST /api/scene/contribute/batch` `rl:scene-batch:<ip>` (20/min). `/api/party-rooms/**` shares one bucket (`rl:party:<ip>`, 300/min; `PARTY_PATH` in `@middleware/rate-limit`), which includes the WebSocket upgrade `GET /api/party-rooms/:code/ws`. `/media` has two buckets: the middleware applies a loose `rl:media-hit:<ip>` ceiling (3000/min) to every request, and the route charges the strict `rl:media:<ip>` budget (300/min) only on cache misses, streamed media and `400`s (`chargeMediaMiss` / `withMediaMissBudget` in `@middleware/rate-limit`). Uploaded objects live in `@lib/storage` under server-generated keys and are served from `S3_PUBLIC_URL`, not `/media`.
+`withZodValidation` reads JSON only (1 MiB cap). File uploads skip it: profile image routes (`PUT /api/user/:userId/avatar|banner`, `multipart/form-data`) call `readImageUpload(request)` from `@user/utils/image-upload` inside `withErrorHandling`, after the session/owner/storage checks, so rejected callers never make the server buffer the body (5 MiB cap, `413 REQUEST_TOO_LARGE`, `415 UNSUPPORTED_MEDIA_TYPE`). Uploads are rate-limited separately (`rl:upload:<ip>`, 10/min), and so is the list import (`POST /api/user/lists/import`, `rl:import:<ip>`, 5/min). `POST /api/search/image` has `rl:image-search:<ip>` (10/min). The news AI rewrite has `rl:news-ai:<editorId>` (6/min), charged after the editor check. `/api/auth/password-strength` has `rl:password:<ip>` (60/min) and `/api/auth/verify-email` has `rl:verify-email:<ip>` (10/min). The crowd scene contribution routes have their own buckets: `POST /api/scene/contribute/session` `rl:scene-session:<ip>` (30/min) and `POST /api/scene/contribute/batch` `rl:scene-batch:<ip>` (20/min). `/api/party-rooms/**` shares one bucket (`rl:party:<ip>`, 300/min; `PARTY_PATH` in `@middleware/rate-limit`), which includes the WebSocket upgrade `GET /api/party-rooms/:code/ws`. `/media` has two buckets: the middleware applies a loose `rl:media-hit:<ip>` ceiling (3000/min) to every request, and the route charges the strict `rl:media:<ip>` budget (300/min) only on cache misses, streamed media and `400`s (`chargeMediaMiss` / `withMediaMissBudget` in `@middleware/rate-limit`). Uploaded objects live in `@lib/storage` under server-generated keys and are served from `S3_PUBLIC_URL`, not `/media`.
 
 **Stored safety/popularity columns:** `anime.is_adult`, `manga.is_adult`, `music.is_safe` and `music.popularity` are derived columns, never written by the app. PostgreSQL triggers (migration `0033`, functions `anime_adult_value`, `manga_adult_value`, `music_safe_value`, `music_popularity_value`) keep them correct for any writer, the external scraper included, when genres, ratings, `members` or `anime_music` links change. The parental-floor helpers (`safeAnimeFloor`, `safeAnimeSql`, `safeMangaSql`, `safeMusicFilter`) and the music popularity sort read these columns. The adult genre/rating names live as literals inside those SQL functions and must stay in sync with `ADULT_RATINGS`, `ADULT_GENRES`, `ADULT_GENRES_WHEN_UNRATED` and `ADULT_MANGA_GENRES`; renaming a `genre` row does not recompute the flags. Production applies the SQL by hand: `odd/tasks/db-query-optimization-prod-t4.sql`.
 
@@ -492,9 +663,9 @@ Two composition styles:
 
 **Public edge cache:** user-independent `GET` routes are wrapped with `withPublicCache(profile)` from `@http/public-cache` (outermost, around `withZodValidation`), which sets `Cache-Control: public, max-age, s-maxage, stale-while-revalidate` so Cloudflare (cookie-less requests only) can cache them. Profiles in `PUBLIC_CACHE_PROFILES`: `SHORT` (60/300/3600 — lists, search, carousel, trending) and `LONG` (300/3600/86400 — per-id details); the edge TTL must not exceed the route's Dragonfly TTL. Only a fresh `200` is public: stale serves (`x-stale: true`), responses setting cookies and non-200s get `no-store` (a non-200 keeps a `Cache-Control` the route set). Use it **only** for routes whose body never depends on `locals.user`/cookies/headers and whose anonymous requests have no side effect a cache hit would skip; never on `/api/stream`, `/api/auth`, `/api/user`, `/api/party-rooms`, `/api/search-history`, `/api/health`, signed/lazy-resolved routes (manga chapters/pages/image, music `sources`/`preview`/`lyrics`) or any non-`GET`.
 
-**Entity page URLs:** every entity page is `/<section>/:id/:slug[/:tab]` (`src/pages/<section>/[id]/[slug]/[...tab].astro`) and the bare `/<section>/:id` 301s to it. Songs are the exception in layout only: `src/pages/music/[id]/[...slug].astro` serves `/music/:id/:slug` (title slug via `buildCatalogHref('music', …)`; `/music/:id` is canonical for a title with no slug). Link emitters must use the slug URL (`buildCatalogHref`, `getMusicRoute(id, title)`, `buildArtistTabHref`).
+**Entity page URLs:** every entity page is `/<section>/:id/:slug[/:tab]` (`src/pages/<section>/[id]/[slug]/[...tab].astro`) and the bare `/<section>/:id` 301s to it. Songs are the exception in layout only: `src/pages/music/[id]/[...slug].astro` serves `/music/:id/:slug` (title slug via `buildCatalogHref('music', …)`; `/music/:id` is canonical for a title with no slug). News articles are `/news/:id/:slug` (`src/pages/news/[id]/[...slug].astro`); the bare id and a stale slug 301 to it, and anything but a published article is a 404. Link emitters must use the slug URL (`buildCatalogHref`, `getMusicRoute(id, title)`, `buildArtistTabHref`).
 
-**Public HTML edge cache:** `applyHtmlCache` (`@middleware/html-cache`, called from `auth-middleware.ts`) stamps public `Cache-Control` on catalog page HTML — `/` and `/anime|character|staff|studio|magazine|artist|music/**` and manga detail/tab pages (`/manga/:malId[/:slug[/:tab]]`) — for both anonymous and signed-in visitors (`GET`, `200`, `text/html`). Catalog HTML is user-independent: user chrome, appearance/theme, anime list state, and episode watch progress hydrate on the client via `/api/user/me`, `/api/user/lists`, and `/api/user/watch-progress`. Pages use `LONG` (`max-age=300, s-maxage=3600, stale-while-revalidate=86400`: 1 h edge, 24 h stale); the randomized home uses `HOME_HTML_CACHE_PROFILE` (`max-age=60, s-maxage=3600, stale-while-revalidate=300`, so visitors share one layout for ~1 h). `/search/**` is excluded because search pages count executions for indexing; manga chapter pages (`/manga/:malId/chapter/**`, signed URLs) and any manga request carrying the `manga-language` cookie are excluded (the page varies by it; `?lang=` is part of the cache key). A `Cache-Control` the route already set wins; `Set-Cookie` responses get `no-store`. Cloudflare needs a Cache Rule making these HTML paths cache-eligible (respect origin `Cache-Control`) — it does not cache HTML by default. The rule no longer needs the session-cookie exclusion, while keeping the `manga-language` cookie exclusion.
+**Public HTML edge cache:** `applyHtmlCache` (`@middleware/html-cache`, called from `auth-middleware.ts`) stamps public `Cache-Control` on catalog page HTML — `/` and `/anime|character|staff|studio|magazine|artist|music/**` and manga detail/tab pages (`/manga/:malId[/:slug[/:tab]]`) — for both anonymous and signed-in visitors (`GET`, `200`, `text/html`). Catalog HTML is user-independent: user chrome, appearance/theme, anime list state, and episode watch progress hydrate on the client via `/api/user/me`, `/api/user/lists`, and `/api/user/watch-progress`. News pages (`/news` and `/news/:id/:slug`) are public too, with a 15 minute edge window (`max-age=60, s-maxage=900, stale-while-revalidate=300`) so a correction shows soon; the Cloudflare Cache Rule must include `/news` paths. The review queue (`/news/review/**`) is excluded. Pages use `LONG` (`max-age=300, s-maxage=3600, stale-while-revalidate=86400`: 1 h edge, 24 h stale); the randomized home uses `HOME_HTML_CACHE_PROFILE` (`max-age=60, s-maxage=3600, stale-while-revalidate=300`, so visitors share one layout for ~1 h). `/search/**` is excluded because search pages count executions for indexing; manga chapter pages (`/manga/:malId/chapter/**`, signed URLs) and any manga request carrying the `manga-language` cookie are excluded (the page varies by it; `?lang=` is part of the cache key). A `Cache-Control` the route already set wins; `Set-Cookie` responses get `no-store`. Cloudflare needs a Cache Rule making these HTML paths cache-eligible (respect origin `Cache-Control`) — it does not cache HTML by default. The rule no longer needs the session-cookie exclusion, while keeping the `manga-language` cookie exclusion.
 
 Stream edge caching: `/api/stream` signed URLs use an expiry rounded up to 6h windows (`quantizedExpiry`), so every viewer of a source gets identical URLs. Full `200` segments, keys, mp4 and vtt are sent `public, max-age=86400, s-maxage=86400, immutable`, playlists `public, max-age=60, s-maxage=300`, and `206` or any error is `no-store`. Cloudflare needs a Cache Rule for path `/api/stream/*` with 'Eligible for cache' and 'Use cache-control header if present, bypass cache if not'; without that rule nothing here is cached.
 

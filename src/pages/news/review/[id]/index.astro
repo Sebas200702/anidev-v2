@@ -1,0 +1,23 @@
+---
+/**
+ * One article of the review queue (`/news/review/:id`), so a reload, the back
+ * button and a link work. Editors only; anybody else gets the not-found page.
+ *
+ * @module pages/news/review/[id]
+ */
+import { config } from '@config/index'
+import Base from '@layouts/base-layout.astro'
+import { ReviewScreen } from '@news/components/review-screen'
+import { reviewPageService } from '@news/services/review-pages'
+
+const page = await reviewPageService.page(Astro.locals, {
+  id: Astro.params.id ?? '',
+})
+if (!page) return new Response(null, { status: 404 })
+Astro.response.headers.set('Cache-Control', 'private, no-store')
+Astro.response.headers.set('X-Robots-Tag', 'noindex')
+---
+
+<Base title="Review an article | AniDev" description="Edit a news article." url={`${config.baseUrl}/news/review`} imageUrl={config.baseImage} noIndex>
+  <ReviewScreen page={page} />
+</Base>

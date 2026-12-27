@@ -16,10 +16,6 @@ vi.mock('@config/env', () => ({
     TRACE_MOE_API_KEY: undefined,
     TRACE_MOE_BASE_URL: 'https://api.trace.moe',
     ANIMETRACE_BASE_URL: 'https://api.animetrace.com',
-    IMAGE_SEARCH_LLM_API_KEY: undefined,
-    IMAGE_SEARCH_LLM_BASE_URL:
-      'https://generativelanguage.googleapis.com/v1beta/openai',
-    IMAGE_SEARCH_LLM_MODEL: 'gemini-2.5-flash',
   },
 }))
 vi.mock('@lib/cache/cache-primitives', () => ({

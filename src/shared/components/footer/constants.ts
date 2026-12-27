@@ -35,6 +35,7 @@ export const FOOTER_COLUMNS = [
       { label: 'Manga', href: '/manga' },
       { label: 'Music', href: '/music' },
       { label: 'Calendar', href: '/calendar' },
+      { label: 'News', href: '/news' },
     ],
   },
   {

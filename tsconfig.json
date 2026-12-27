@@ -14,6 +14,7 @@
     "paths": {
       "@/*": ["./src/*"],
       "@styles/*": ["./src/styles/*"],
+      "@ai/*": ["./src/domains/ai/*"],
       "@anime/*": ["./src/domains/anime/*"],
       "@manga/*": ["./src/domains/manga/*"],
       "@auth/*": ["./src/domains/auth/*"],
@@ -28,6 +29,7 @@
       "@producer/*": ["./src/domains/producer/*"],
       "@seo/*": ["./src/domains/seo/*"],
       "@people/*": ["./src/domains/people/*"],
+      "@news/*": ["./src/domains/news/*"],
       "@shared/*": ["./src/shared/*"],
       "@lib/*": ["./src/lib/*"],
       "@config": ["./src/config/index.ts"],

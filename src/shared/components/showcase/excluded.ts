@@ -20,6 +20,7 @@ export interface ShowcaseExclusion {
 const PAGE =
   'Page composite: needs a full service payload; its parts are showcased on their own'
 const PENDING = 'pending T15'
+const EDITOR = 'Private editor UI of the news review queue'
 
 /** Every excluded folder, with its reason. */
 export const SHOWCASE_EXCLUDED: readonly ShowcaseExclusion[] = [
@@ -62,6 +63,14 @@ export const SHOWCASE_EXCLUDED: readonly ShowcaseExclusion[] = [
     reason:
       'Composes the onboarding-theme pickers; the showcase follows the T15 migration of that unit',
   },
+  { folder: 'news/review-article', reason: EDITOR },
+  { folder: 'news/review-bar', reason: EDITOR },
+  { folder: 'news/review-list', reason: EDITOR },
+  { folder: 'news/review-note', reason: EDITOR },
+  { folder: 'news/review-notice', reason: EDITOR },
+  { folder: 'news/review-pickers', reason: EDITOR },
+  { folder: 'news/review-screen', reason: EDITOR },
+  { folder: 'news/review-text', reason: EDITOR },
   { folder: 'search/continue-shelf', reason: PENDING },
   {
     folder: 'search/scene-hash-lab',

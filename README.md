@@ -191,8 +191,9 @@ bun run format → bun run check → bun run check:types → bun run test → bu
 src/
 ├── config/       env validation (Zod, eager), site config, public routes
 ├── lib/          auth (Better Auth), db (Drizzle), cache, monitoring
-├── domains/      business slices: anime/ auth/ manga/ media/ music/ party/ people/
-│                 player/ producer/ search/ seo/ settings/ streaming/ user/
+├── domains/      business slices: anime/ auth/ manga/ media/ music/ news/
+│                 party/ people/ player/ producer/ search/ seo/ settings/
+│                 streaming/ user/
 ├── pages/        Astro pages + API routes (file-based routing)
 │   ├── anime/ manga/ search/    pages
 │   └── api/                     one folder per capability (see API routes)

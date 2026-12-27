@@ -13,6 +13,7 @@ export const SHOWCASE_OWNERS = [
   { id: 'anime', label: 'Anime', kanji: 'アニメ', emblem: 'tv' },
   { id: 'manga', label: 'Manga', kanji: '漫画', emblem: 'book' },
   { id: 'music', label: 'Music', kanji: '音楽', emblem: 'cassette' },
+  { id: 'news', label: 'News', kanji: '速報', emblem: 'magazine' },
   { id: 'people', label: 'People', kanji: '人物', emblem: 'person' },
   { id: 'producer', label: 'Producer', kanji: '制作', emblem: 'image' },
   { id: 'player', label: 'Player', kanji: '再生', emblem: 'cassette' },

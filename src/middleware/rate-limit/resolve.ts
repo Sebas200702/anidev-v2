@@ -17,7 +17,7 @@ export { STREAM_MANIFEST_RATE_LIMIT, STREAM_SEGMENT_RATE_LIMIT } from './stream'
  *
  * @param pathname - Request path
  * @param ip - Client IP
- * @param method - HTTP method; only `PUT` uploads and `POST` imports, stream failures, image feedback and crowd scene contributions get their own bucket
+ * @param method - HTTP method; only `PUT` uploads and `POST` imports, stream failures, image searches, image feedback and crowd scene contributions get their own bucket
  * @remarks `/media` and `/og` (rendered cards) only get the loose in-process
  * request ceiling here (`store: 'memory'`); the strict miss budget is charged
  * in Redis by the route ({@link chargeMediaMiss}), where a cache hit can be

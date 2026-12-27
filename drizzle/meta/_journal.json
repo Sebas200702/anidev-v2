@@ -428,6 +428,20 @@
       "when": 1798393835743,
       "tag": "0060_award_details",
       "breakpoints": true
+    },
+    {
+      "idx": 61,
+      "version": "7",
+      "when": 1798393836743,
+      "tag": "0061_ai_usage",
+      "breakpoints": true
+    },
+    {
+      "idx": 62,
+      "version": "7",
+      "when": 1798393837743,
+      "tag": "0062_news",
+      "breakpoints": true
     }
   ]
 }

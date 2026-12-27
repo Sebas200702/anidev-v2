@@ -4,8 +4,8 @@
  *
  * @module shared/components/bottom-nav
  * @remarks
- * Presentational Astro component: Home, the three catalog sections and
- * the calendar; the search button stays in the header and AniParty in the
+ * Presentational Astro component: Home, the three catalog sections,
+ * the calendar and the news; the search button stays in the header and AniParty in the
  * profile menu. The current section is marked with
  * `aria-current` (a top accent bar and `editorial-ink` label). The bar hides
  * while scrolling down; {@link initBottomNav} drives `data-hidden` and the
@@ -21,7 +21,7 @@ import { isNavTabActive } from './state'
 const { pathname } = Astro.url
 
 const TAB =
-  'group focus-visible:outline-focus text-on-surface-muted aria-[current=page]:text-editorial-ink font-label relative flex h-14 w-full cursor-pointer flex-col items-center justify-center gap-1 bg-transparent text-10 font-bold tracking-[0.12em] uppercase transition-colors hover:text-on-surface focus-visible:outline-2 focus-visible:-outline-offset-4'
+  'group focus-visible:outline-focus text-on-surface-muted aria-[current=page]:text-editorial-ink font-label relative flex h-14 w-full cursor-pointer flex-col items-center justify-center gap-1 bg-transparent text-10 font-bold tracking-[0.06em] uppercase transition-colors hover:text-on-surface focus-visible:outline-2 focus-visible:-outline-offset-4'
 ---
 
 <script>
@@ -40,7 +40,7 @@ const TAB =
   aria-label="Primary"
   class="bg-surface-raised border-border-strong fixed inset-x-0 bottom-0 z-30 border-t-2 pb-[env(safe-area-inset-bottom)] transition-transform duration-200 ease-out data-[hidden=true]:translate-y-full motion-reduce:transition-none md:hidden"
 >
-  <ul class="grid grid-cols-5">
+  <ul class="grid grid-cols-6">
     {
       BOTTOM_NAV_ITEMS.map((item) => (
         <li>

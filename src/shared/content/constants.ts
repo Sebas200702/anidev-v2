@@ -11,7 +11,7 @@ export const REPO_URL = 'https://github.com/Sebas200702/anidev-v2'
 export const ISSUES_URL = `${REPO_URL}/issues`
 
 /** Shown on the pages that make commitments (docs, privacy, terms). */
-export const LAST_UPDATED = 'December 16, 2026'
+export const LAST_UPDATED = 'December 26, 2026'
 
 /** Closing note of the legal pages; deliberately discreet. */
 export const LEGAL_FOOTNOTE =

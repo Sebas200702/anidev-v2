@@ -19,6 +19,8 @@
  * @see {@link module:lib/cache/client} for Redis/Dragonfly usage
  * @see {@link module:lib/auth/server} for Better Auth secret and base URL
  */
+import { pickAiEnv } from '@config/env-ai'
+import { pickNewsEnv } from '@config/env-news'
 import { envSchema } from '@config/env-schema'
 
 /**
@@ -83,9 +85,6 @@ export const env = envSchema.parse({
   TRACE_MOE_API_KEY: process.env.TRACE_MOE_API_KEY,
   TRACE_MOE_BASE_URL: process.env.TRACE_MOE_BASE_URL,
   ANIMETRACE_BASE_URL: process.env.ANIMETRACE_BASE_URL,
-  IMAGE_SEARCH_LLM_API_KEY: process.env.IMAGE_SEARCH_LLM_API_KEY,
-  IMAGE_SEARCH_LLM_BASE_URL: process.env.IMAGE_SEARCH_LLM_BASE_URL,
-  IMAGE_SEARCH_LLM_MODEL: process.env.IMAGE_SEARCH_LLM_MODEL,
   IMAGE_SEARCH_ANIMETRACE_ENABLED: process.env.IMAGE_SEARCH_ANIMETRACE_ENABLED,
   IMAGE_SEARCH_BUDGET_MS: process.env.IMAGE_SEARCH_BUDGET_MS,
   IMAGE_SEARCH_SCENE_ENABLED: process.env.IMAGE_SEARCH_SCENE_ENABLED,
@@ -93,4 +92,6 @@ export const env = envSchema.parse({
   SCENE_CROWD_ENABLED: process.env.SCENE_CROWD_ENABLED,
   SCENE_CROWD_SECRET: process.env.SCENE_CROWD_SECRET,
   SCENE_PILOT_DIR: process.env.SCENE_PILOT_DIR,
+  ...pickAiEnv(process.env),
+  ...pickNewsEnv(process.env),
 })

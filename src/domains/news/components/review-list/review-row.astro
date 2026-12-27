@@ -1,0 +1,34 @@
+---
+/**
+ * ReviewRow — one article of the queue.
+ *
+ * @module domains/news/components/review-list/review-row
+ */
+import Picture from '@components/picture/picture.astro'
+import { PixelScene } from '@components/pixel-scene'
+import type { ReviewRow } from '@news/services/review-pages'
+
+interface Props {
+  row: ReviewRow
+  isCurrent: boolean
+  isPublished: boolean
+}
+
+const { row, isCurrent, isPublished } = Astro.props as Props
+---
+
+<li class="py-1">
+  <a href={`/news/review/${row.id}`} data-review-row aria-current={isCurrent ? 'page' : undefined} class="rounded-editorial hover:bg-surface-raised aria-[current=page]:bg-surface-raised aria-[current=page]:border-brand-500 aria-[current=page]:shadow-hard focus-visible:outline-focus flex min-h-24 gap-3 border-2 border-transparent p-2 focus-visible:outline-2">
+    {row.thumb
+      ? <span class="size-19 flex-none"><Picture imageUrl={row.thumb} alt="" loading="eager" aspectRatio="1 / 1" imageStyles="rounded-editorial w-full" imgStyles="size-full object-cover" sizes="240px" widths={[320, 640]} width={76} height={76} /></span>
+      : <span class="bg-surface-raised rounded-editorial flex size-19 flex-none items-center p-1"><PixelScene name={row.scene} class="w-full" /></span>}
+    <span class="flex min-w-0 flex-1 flex-col justify-between gap-1">
+      {row.sourceName && <span class="font-label text-11 text-on-surface-muted uppercase">{row.sourceName} headline</span>}
+      <span class="font-heading text-on-surface line-clamp-2 text-sm leading-5 font-bold wrap-anywhere">{row.title}</span>
+      <span class="font-label text-11 flex items-baseline justify-between gap-2">
+        <span class:list={['font-bold', isPublished ? 'text-on-surface-muted' : row.reason === 'Ready to publish' ? 'text-success' : 'text-warning']}>{row.reason}</span>
+        <span class="text-on-surface-muted flex-none">{row.age}</span>
+      </span>
+    </span>
+  </a>
+</li>

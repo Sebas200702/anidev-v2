@@ -141,6 +141,20 @@ const ROWS: Row[] = (
       86400,
     ],
     [
+      'newsArticleCache',
+      '@news/cache/news/cache',
+      [5],
+      'news:article:v2:5',
+      3600,
+    ],
+    [
+      'newsListCache',
+      '@news/cache/news/cache',
+      ['all'],
+      'news:list:v2:all',
+      1800,
+    ],
+    [
       'calendarWeekCache',
       '@anime/cache/calendar/cache',
       ['2026-12-21'],
@@ -474,7 +488,7 @@ beforeEach(() => {
 
 describe('defineCache definitions', () => {
   it('covers every definition', () => {
-    expect(ROWS).toHaveLength(58)
+    expect(ROWS).toHaveLength(60)
   })
 
   it.each(ROWS)('$name keeps key, stale key and TTLs', async (row) => {

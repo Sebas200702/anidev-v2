@@ -64,6 +64,7 @@
                       "@producer/*",
                       "@seo/*",
                       "@people/*",
+                      "@news/*",
                       "@manga/*",
                       "@player/*",
                       "@party/*",
@@ -75,6 +76,7 @@
                       "@media",
                       "@music",
                       "@people",
+                      "@news",
                       "@player",
                       "@party",
                       "@producer",
@@ -86,7 +88,52 @@
                       "@user",
                       "../*",
                       "..",
-                      "../**"
+                      "../**",
+                      "@lib/ai",
+                      "@lib/ai/**",
+                      "@ai/*",
+                      "@ai"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/domains/*/tools/**", "!src/domains/ai/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "@/shared/*",
+                      "@/domains/*",
+                      "@/lib/*",
+                      "@domains/*",
+                      "../*",
+                      "..",
+                      "../**",
+                      "@lib/ai",
+                      "@lib/ai/**"
+                    ]
+                  },
+                  {
+                    "group": [
+                      "@db",
+                      "@db/*",
+                      "@db/**",
+                      "@lib/db/**",
+                      "@lib/cache",
+                      "@lib/cache/**",
+                      "**/repositories",
+                      "**/repositories/**"
                     ]
                   }
                 ]
@@ -113,7 +160,9 @@
                       "@domains/*",
                       "../*",
                       "..",
-                      "../**"
+                      "../**",
+                      "@lib/ai",
+                      "@lib/ai/**"
                     ]
                   },
                   {
@@ -150,7 +199,9 @@
                       "@domains/*",
                       "../*",
                       "..",
-                      "../**"
+                      "../**",
+                      "@lib/ai",
+                      "@lib/ai/**"
                     ]
                   },
                   {
@@ -180,7 +231,9 @@
                       "@domains/*",
                       "../*",
                       "..",
-                      "../**"
+                      "../**",
+                      "@lib/ai",
+                      "@lib/ai/**"
                     ]
                   }
                 ]
@@ -207,7 +260,9 @@
                       "@domains/*",
                       "../*",
                       "..",
-                      "../**"
+                      "../**",
+                      "@lib/ai",
+                      "@lib/ai/**"
                     ]
                   },
                   {
@@ -216,6 +271,126 @@
                       "**/repositories/**",
                       "**/services",
                       "**/services/**"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/lib/ai/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "@/shared/*",
+                      "@/domains/*",
+                      "@/lib/*",
+                      "@domains/*",
+                      "@middleware/*",
+                      "@middleware",
+                      "@anime/*",
+                      "@auth/*",
+                      "@media/*",
+                      "@music/*",
+                      "@user/*",
+                      "@settings/*",
+                      "@search/*",
+                      "@producer/*",
+                      "@seo/*",
+                      "@people/*",
+                      "@news/*",
+                      "@manga/*",
+                      "@player/*",
+                      "@party/*",
+                      "@streaming/*",
+                      "@layouts/*",
+                      "@anime",
+                      "@auth",
+                      "@manga",
+                      "@media",
+                      "@music",
+                      "@people",
+                      "@news",
+                      "@player",
+                      "@party",
+                      "@producer",
+                      "@search",
+                      "@seo",
+                      "@settings",
+                      "@streaming",
+                      "@layouts",
+                      "@user",
+                      "../*",
+                      "..",
+                      "../**",
+                      "@ai/*",
+                      "@ai"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/domains/ai/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "@/shared/*",
+                      "@/domains/*",
+                      "@/lib/*",
+                      "@domains/*",
+                      "../*",
+                      "..",
+                      "../**",
+                      "@anime/*",
+                      "@auth/*",
+                      "@media/*",
+                      "@music/*",
+                      "@user/*",
+                      "@settings/*",
+                      "@search/*",
+                      "@producer/*",
+                      "@seo/*",
+                      "@people/*",
+                      "@news/*",
+                      "@manga/*",
+                      "@player/*",
+                      "@party/*",
+                      "@streaming/*",
+                      "@anime",
+                      "@auth",
+                      "@manga",
+                      "@media",
+                      "@music",
+                      "@people",
+                      "@news",
+                      "@player",
+                      "@party",
+                      "@producer",
+                      "@search",
+                      "@seo",
+                      "@settings",
+                      "@streaming",
+                      "@user"
                     ]
                   }
                 ]
@@ -278,7 +453,9 @@
       "complexity": {
         "noExcessiveCognitiveComplexity": {
           "level": "warn",
-          "options": { "maxAllowedComplexity": 15 }
+          "options": {
+            "maxAllowedComplexity": 15
+          }
         }
       },
       "suspicious": {
@@ -299,7 +476,9 @@
                   "@domains/*",
                   "../*",
                   "..",
-                  "../**"
+                  "../**",
+                  "@lib/ai",
+                  "@lib/ai/**"
                 ]
               }
             ]

@@ -1,0 +1,49 @@
+/**
+ * What the composer reads and writes. Only drafts are written.
+ *
+ * @module domains/news/repositories/news-draft/repository
+ */
+import { db } from '@db/client'
+import type { NewsDraft } from '@news/types'
+import { NEWS_LANGUAGE } from '@news/utils/story-input'
+import { wrapDb } from '@shared/errors/db-errors'
+import { writeAsked, writeFactsMark } from './marks'
+import { findPendingIds, findStory } from './queries'
+import { countPublishedToday } from './settle'
+import type { Decide, ExistingArticle, FactsMark, GateOptions } from './types'
+import { insertArticle, updateMachineDraft } from './writes'
+
+export const newsDraftRepository = {
+  readStory: (storyId: number) =>
+    wrapDb('[NEWS_STORY]', {}, () => findStory(storyId, NEWS_LANGUAGE)),
+  pendingStoryIds: (limit: number) =>
+    wrapDb('[NEWS_PENDING]', {}, () => findPendingIds(limit)),
+  publishedToday: () =>
+    wrapDb('[NEWS_PUBLISHED_TODAY]', {}, () => countPublishedToday(db)),
+  markFacts: (articleId: number, mark: FactsMark, isChanged: boolean) =>
+    wrapDb('[NEWS_DRAFT_MARK]', {}, () =>
+      writeFactsMark(articleId, mark, isChanged)
+    ),
+  markAsked: (articleId: number) =>
+    wrapDb('[NEWS_DRAFT_ASKED]', {}, () => writeAsked(articleId)),
+  insertDraft: (
+    storyId: number,
+    draft: NewsDraft,
+    decide: Decide,
+    options: GateOptions
+  ) =>
+    wrapDb('[NEWS_DRAFT_INSERT]', {}, () =>
+      insertArticle(storyId, NEWS_LANGUAGE, draft, decide, options)
+    ),
+  replaceDraft: (
+    storyId: number,
+    article: ExistingArticle,
+    draft: NewsDraft,
+    isOverwrite: boolean,
+    decide: Decide,
+    options: GateOptions
+  ) =>
+    wrapDb('[NEWS_DRAFT_REPLACE]', {}, () =>
+      updateMachineDraft(storyId, article, draft, isOverwrite, decide, options)
+    ),
+}

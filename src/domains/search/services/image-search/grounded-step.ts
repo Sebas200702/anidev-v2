@@ -8,12 +8,15 @@
  */
 
 import { logger } from '@utils/logger-util'
-import type { Deadline } from './deadline'
+import { type Deadline, within } from './deadline'
 import type { EntryResolution, ScoredEntry } from './entry-resolve'
 import { combineGrounded } from './grounded-combine'
-import { buildGroundedMessages, GROUNDED_MAX_ENTRIES } from './grounded-prompt'
 import type { GroundedProviders } from './grounded-providers'
-import type { GroundedEntry, Thumbnail } from './grounded-types'
+import {
+  GROUNDED_MAX_ENTRIES,
+  type GroundedEntry,
+  type Thumbnail,
+} from './grounded-types'
 
 /** Remaining budget below which the grounded call is skipped. */
 export const GROUNDED_MIN_REMAINING_MS = 2_000
@@ -53,22 +56,12 @@ export function pickGroundedEntries(
 export const needsGrounding = (r: EntryResolution): boolean =>
   !r.confident && r.topGroup.length >= 2
 
-async function within<T>(ms: number, run: Promise<T>): Promise<T | null> {
-  let timer: ReturnType<typeof setTimeout> | undefined
-  const timeout = new Promise<null>((done) => {
-    timer = setTimeout(() => done(null), ms)
-  })
-  try {
-    return await Promise.race([run.catch(() => null), timeout])
-  } finally {
-    clearTimeout(timer)
-  }
-}
-
 /** Combined resolution; `degraded` when the call was needed but failed. */
 export type GroundedOutcome = {
   resolution: EntryResolution
   degraded: boolean
+  /** The model confirmed its answer against our cover of that entry. */
+  coverMatch?: boolean
 }
 
 /**
@@ -116,7 +109,7 @@ export async function groundedStep(
     }))
     const left = deadline.remaining()
     if (signal.aborted || left < GROUNDED_MIN_REMAINING_MS / 2) return keep
-    const answer = await providers.ask(buildGroundedMessages(query, entries), {
+    const answer = await providers.ask(query, entries, {
       timeoutMs: Math.min(GROUNDED_TIMEOUT_MS, left),
       signal,
     })
@@ -130,18 +123,22 @@ export async function groundedStep(
         ms: Date.now() - startedAt,
         chosen: answer.verdict?.malId ?? null,
         confidence: answer.verdict?.confidence ?? null,
-        reason: answer.verdict?.reason,
         error: answer.error,
       },
       'Grounded LLM disambiguation'
     )
+    const combined = combineGrounded(
+      resolution,
+      answer.verdict,
+      entries.map((e) => e.row.malId)
+    )
+    const chosen = answer.verdict?.malId
     return {
-      resolution: combineGrounded(
-        resolution,
-        answer.verdict,
-        entries.map((e) => e.row.malId)
-      ),
+      resolution: combined,
       degraded: answer.verdict === null,
+      coverMatch:
+        combined.confident &&
+        entries.some((e) => e.image && e.row.malId === chosen),
     }
   } catch (err) {
     logger.warn({ err }, 'Grounded disambiguation failed; keeping groups')

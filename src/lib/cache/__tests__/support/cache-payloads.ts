@@ -17,6 +17,7 @@ import {
   animeStaffFixture,
   animeTimelineFixture,
 } from '@anime/fixtures'
+import { newsArticleRowFixture, newsCardFixture } from '@news/fixtures'
 import { musicLandingFixture } from '@music/fixtures/music-landing'
 import { mangaLandingFixture } from '@manga/fixtures/manga-landing'
 import { mangaCalendarFixture } from '@manga/fixtures/manga-calendar'
@@ -68,6 +69,8 @@ export const GUARDED_PAYLOADS: Partial<Record<CacheVersionName, unknown>> = {
     rows: [{ id: 1, name: 'Berserk' }],
   },
   animeFull: animeFullFixture,
+  newsArticle: newsArticleRowFixture,
+  newsList: { items: [newsCardFixture], total: 1 },
   animeCharacters: animeCharactersFixture,
   animeStaff: animeStaffFixture,
   animeList: animeCardFixture,

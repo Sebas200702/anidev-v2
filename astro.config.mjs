@@ -183,6 +183,7 @@ export default defineConfig({
       alias: {
         '@': src,
         '@styles': srcPath('styles'),
+        '@ai': srcPath('domains/ai'),
         '@anime': srcPath('domains/anime'),
         '@manga': srcPath('domains/manga'),
         '@auth': srcPath('domains/auth'),
@@ -197,6 +198,7 @@ export default defineConfig({
         '@producer': srcPath('domains/producer'),
         '@seo': srcPath('domains/seo'),
         '@people': srcPath('domains/people'),
+        '@news': srcPath('domains/news'),
         '@shared': srcPath('shared'),
         '@lib': srcPath('lib'),
         '@config': srcPath('config'),

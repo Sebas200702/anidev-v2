@@ -9,12 +9,13 @@ const currentAt = (pathname: string) =>
   )
 
 describe('HEADER_NAV', () => {
-  it('lists the landings, the calendar and AniParty in order', () => {
+  it('lists the landings, the calendar, the news and AniParty in order', () => {
     expect(HEADER_NAV.map((item) => [item.label, item.href])).toEqual([
       ['Anime', '/anime'],
       ['Manga', '/manga'],
       ['Music', '/music'],
       ['Calendar', '/calendar'],
+      ['News', '/news'],
       ['AniParty', '/party'],
     ])
   })

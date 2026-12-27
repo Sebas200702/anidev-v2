@@ -92,3 +92,9 @@ database is unavailable and no cached copy exists.
 
 - **WHEN** a request without session cookies hits `/sitemap.xml`
 - **THEN** it is not redirected to login
+
+### Requirement: News segment
+
+The system SHALL list published news articles (`/news/:id/:slug`) in the
+`news` segment, with the `/news` landing once there is at least one. Drafts and
+discarded articles SHALL NOT be listed.

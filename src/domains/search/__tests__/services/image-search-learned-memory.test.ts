@@ -68,8 +68,8 @@ describe('writeBackLearned', () => {
     compute.mockResolvedValue(hashes())
   })
 
-  it('records a confident vision_llm result with the original variant', async () => {
-    await writeBackLearned(result(), { bytes }, {}, deps)
+  it('records a cover-matched vision_llm result with the original variant', async () => {
+    await writeBackLearned(result(), { bytes }, { coverMatch: true }, deps)
     expect(compute).toHaveBeenCalledWith(bytes)
     expect(record).toHaveBeenCalledWith({
       sha256: 'a'.repeat(64),
@@ -89,8 +89,15 @@ describe('writeBackLearned', () => {
     )
   })
 
+  it('never records an answer only the model supports', async () => {
+    await writeBackLearned(result(), { bytes }, {}, deps)
+    expect(compute).not.toHaveBeenCalled()
+    expect(record).not.toHaveBeenCalled()
+  })
+
   it('reuses the hashes the hash step already computed', async () => {
-    await writeBackLearned(result(), { bytes }, { hashes: hashes() }, deps)
+    const ctx = { hashes: hashes(), coverMatch: true }
+    await writeBackLearned(result(), { bytes }, ctx, deps)
     expect(compute).not.toHaveBeenCalled()
     expect(record).toHaveBeenCalledTimes(1)
   })
@@ -112,20 +119,22 @@ describe('writeBackLearned', () => {
     expect(record).not.toHaveBeenCalled()
   })
 
+  const trace = result({ layer: 'trace_moe' })
+
   it('never records a low-information image', async () => {
     compute.mockResolvedValue(hashes({ lowInformation: true }))
-    await writeBackLearned(result(), { bytes }, {}, deps)
+    await writeBackLearned(trace, { bytes }, {}, deps)
     expect(record).not.toHaveBeenCalled()
   })
 
   it('swallows and logs hashing and storage errors', async () => {
     compute.mockRejectedValueOnce(new Error('bad image'))
     await expect(
-      writeBackLearned(result(), { bytes }, {}, deps)
+      writeBackLearned(trace, { bytes }, {}, deps)
     ).resolves.toBeUndefined()
     record.mockRejectedValueOnce(new Error('db down'))
     await expect(
-      writeBackLearned(result(), { bytes }, { hashes: hashes() }, deps)
+      writeBackLearned(trace, { bytes }, { hashes: hashes() }, deps)
     ).resolves.toBeUndefined()
     expect(warn).toHaveBeenCalledTimes(2)
   })
