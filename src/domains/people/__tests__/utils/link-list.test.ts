@@ -18,6 +18,17 @@ describe('dedupeLinks', () => {
     ])
   })
 
+  it('keeps the capitalised spelling of an account listed twice', () => {
+    expect(
+      dedupeLinks([
+        { label: 'X', href: 'https://x.com/willingblam' },
+        { label: 'X', href: 'https://x.com/WillingBlam' },
+      ])
+    ).toEqual([
+      { label: 'X · @WillingBlam', href: 'https://x.com/WillingBlam' },
+    ])
+  })
+
   it('keeps two accounts of a network, each with its handle', () => {
     expect(
       dedupeLinks([

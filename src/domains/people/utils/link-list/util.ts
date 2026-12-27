@@ -16,6 +16,8 @@ const NETWORK_HOSTS = new Set([
   'tiktok.com',
 ])
 
+const hasCapitals = (text: string) => text !== text.toLowerCase()
+
 const parse = (href: string) => {
   if (!URL.canParse(href)) return { key: href, account: undefined }
   const { hostname, pathname, search, hash } = new URL(href)
@@ -39,7 +41,12 @@ export const dedupeLinks = (links: AccountLink[]): EntityLink[] => {
   for (const link of links) {
     const { key } = parse(link.href)
     const previous = kept.get(key)
-    if (!previous || (link.handle && !previous.handle)) kept.set(key, link)
+    const isNamed = link.handle && !previous?.handle
+    const isCapitalised =
+      !previous?.handle &&
+      hasCapitals(link.href) &&
+      !hasCapitals(previous?.href ?? '')
+    if (!previous || isNamed || isCapitalised) kept.set(key, link)
   }
   return [...kept.values()].map(({ label, href, handle }) => {
     const { account } = parse(href)

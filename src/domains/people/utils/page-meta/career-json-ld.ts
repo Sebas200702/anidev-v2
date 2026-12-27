@@ -5,6 +5,7 @@
  */
 import type { PersonProfile } from '@people/types'
 import { FACT_LIST_LIMIT } from '@people/utils/entity-facts'
+import { factLimit } from '@people/utils/fact-values'
 
 const ISO_DATE = /^\d{4}(-\d{2}(-\d{2})?)?$/
 
@@ -16,7 +17,7 @@ export const buildCareerJsonLd = (
   { deathDate, facts }: PersonProfile,
   tab: string
 ) => {
-  const jobs = facts.occupation?.slice(0, FACT_LIST_LIMIT)
+  const jobs = facts.occupation?.slice(0, factLimit('occupation'))
   const schools = facts.education?.slice(0, FACT_LIST_LIMIT)
   const awards = tab === 'overview' ? facts.award : undefined
   return {

@@ -77,7 +77,7 @@ describe('artistListOrderSql', () => {
 
   it('ranks a search by relevance by default', () => {
     expect(renderOrder(artistListOrderSql({ query: 'lisa' }, songs))).toMatch(
-      /^\(case[\s\S]* end\) asc, songs desc nulls last, /i
+      /^LEAST\(\(case[\s\S]* asc, songs desc nulls last, /i
     )
   })
 

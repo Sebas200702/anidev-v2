@@ -11,9 +11,10 @@ import {
   textMatchTierSql,
   textSimilaritySql,
 } from '@lib/db/text-rank'
+import { mergedNameMatchSql, mergedTierSql } from './merged-names'
 import { musicIdsOnProvidersSql } from '@music/repositories/music-list'
 import type { ArtistSearchFilters } from '@music/types'
-import { and, asc, inArray, isNull, sql, type SQL } from 'drizzle-orm'
+import { and, asc, inArray, isNull, or, sql, type SQL } from 'drizzle-orm'
 
 /**
  * Name condition of the search.
@@ -28,9 +29,17 @@ export const artistNameMatchSql = (query?: string): SQL | undefined => {
   return term ? searchContainsSql(artist.name, term) : undefined
 }
 
-/** `WHERE` of search and browse: merged duplicates are never listed. */
-export const artistWhereSql = (query?: string): SQL | undefined =>
-  and(isNull(artist.mergedInto), artistNameMatchSql(query))
+/**
+ * `WHERE` of search and browse: merged duplicates are never listed, and a
+ * search also finds the kept artist by the names of those merged into it.
+ */
+export const artistWhereSql = (query?: string): SQL | undefined => {
+  const term = query?.trim()
+  return and(
+    isNull(artist.mergedInto),
+    term ? or(artistNameMatchSql(term), mergedNameMatchSql(term)) : undefined
+  )
+}
 
 /**
  * `HAVING` of the grouped artist rows (one row per artist, joined to its
@@ -68,7 +77,7 @@ export const artistHavingSql = (
 export const artistSearchOrderSql = (query: string, songs: SQL): SQL[] => {
   const name = sql`${artist.name}`
   return relevanceOrderSql({
-    tier: textMatchTierSql(name, query),
+    tier: sql`LEAST(${textMatchTierSql(name, query)}, ${mergedTierSql(query)})`,
     popularity: songs,
     similarity: textSimilaritySql(name, query),
     length: sql`length(${artist.name})`,

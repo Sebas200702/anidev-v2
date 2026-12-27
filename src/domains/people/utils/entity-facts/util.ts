@@ -3,13 +3,14 @@
  *
  * @module domains/people/utils/entity-facts/util
  */
+import { normaliseFactValues } from '@people/utils/fact-values'
 import { isKnownValue } from '@people/utils/profile-facts'
 import type { EntityFacts, FactRow } from './types'
 
 /** Values of a kind an information row prints before `+N more`. */
 export const FACT_LIST_LIMIT = 8
 
-/** Groups rows by kind, keeping their order; blanks and repeats are left out. */
+/** Groups rows by kind in their display form; blanks and repeats are left out. */
 export const groupFacts = (rows: FactRow[]): EntityFacts => {
   const facts: EntityFacts = {}
   const seen = new Set<string>()
@@ -22,7 +23,11 @@ export const groupFacts = (rows: FactRow[]): EntityFacts => {
     values.push(text)
     facts[kind] = values
   }
-  return facts
+  return Object.fromEntries(
+    Object.entries(facts)
+      .map(([kind, values]) => [kind, normaliseFactValues(kind, values)])
+      .filter(([, values]) => values.length > 0)
+  )
 }
 
 /** `a, b +3 more`; empty without values. */

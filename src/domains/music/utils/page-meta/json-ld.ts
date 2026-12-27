@@ -9,7 +9,7 @@ import {
   buildArtistTabHref,
   type ArtistTab,
 } from '@music/utils/artist-page-tab'
-import { FACT_LIST_LIMIT } from '@people/utils/entity-facts'
+import { factLimit } from '@people/utils/fact-values'
 import {
   buildEntityBreadcrumb,
   buildJsonLdGraph,
@@ -45,7 +45,7 @@ export const buildArtistPageJsonLd = ({
     imagePath: artist.imageUrl,
     sameAs: artist.links.map(({ href }) => href),
   })
-  const jobs = artist.facts.occupation?.slice(0, FACT_LIST_LIMIT)
+  const jobs = artist.facts.occupation?.slice(0, factLimit('occupation'))
   const awards = tab === 'overview' ? artist.facts.award : undefined
   const founded = /\d{4}$/.exec(artist.formed ?? '')?.[0]
   return buildJsonLdGraph([

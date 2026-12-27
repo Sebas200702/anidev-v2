@@ -1,0 +1,2 @@
+CREATE INDEX IF NOT EXISTS "artist_merged_name_fold_idx" ON "artist" USING gin (search_fold("name") gin_trgm_ops) WHERE "artist"."merged_into" IS NOT NULL;--> statement-breakpoint
+CREATE INDEX IF NOT EXISTS "artist_merged_native_fold_idx" ON "artist" USING gin (search_fold("name_native") gin_trgm_ops) WHERE "artist"."merged_into" IS NOT NULL;

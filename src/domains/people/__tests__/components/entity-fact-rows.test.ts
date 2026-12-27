@@ -66,8 +66,8 @@ describe('character information rows', () => {
     const { facts } = getCharacterProfile({
       ...characterProfileFixture,
       about: 'Eyes: green\nRace: elf\nDebut: chapter 1',
-      hairColor: 'Black',
-      eyeColor: 'Gray',
+      hairColor: 'black',
+      eyeColor: 'gray',
       facts: {
         species: ['Human'],
         dislike: ['Mess', 'Titans'],

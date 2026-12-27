@@ -23,7 +23,7 @@ describe('artistSearchOrderSql', () => {
       .map((fragment) => dialect.sqlToQuery(fragment).sql)
       .join(', ')
 
-    expect(text).toMatch(/^\(case[\s\S]* end\) asc, songs desc nulls last, /i)
+    expect(text).toMatch(/^LEAST\(\(case[\s\S]* asc, songs desc nulls last, /i)
     expect(text).toMatch(
       /similarity\([\s\S]*\) desc, length\("artist"\."name"\) asc, "artist"\."id" asc$/
     )

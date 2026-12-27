@@ -6,6 +6,7 @@
 import type { CharacterProfile } from '@people/types'
 import type { AboutFact } from '@people/utils/about-facts'
 import { listValue } from '@people/utils/entity-facts'
+import { factLimit, sentenceCase } from '@people/utils/fact-values'
 
 /** Label, fact kind and the biography labels the fact replaces. */
 const FACT_ROWS = [
@@ -31,17 +32,17 @@ export const getCharacterFactRows = ({
   [
     {
       label: 'Hair color',
-      value: hairColor ?? '',
+      value: sentenceCase(hairColor ?? ''),
       over: ['hair', 'hair color'],
     },
     {
       label: 'Eye color',
-      value: eyeColor ?? '',
+      value: sentenceCase(eyeColor ?? ''),
       over: ['eyes', 'eye color'],
     },
     ...FACT_ROWS.map(([label, kind, over]) => ({
       label,
-      value: listValue(facts[kind]),
+      value: listValue(facts[kind], factLimit(kind)),
       over,
     })),
   ].filter(({ value }) => value !== '')

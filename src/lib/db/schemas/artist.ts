@@ -73,6 +73,13 @@ export const artist = pgTable(
     index('artist_merged_into_idx')
       .on(t.mergedInto)
       .where(sql`${t.mergedInto} IS NOT NULL`),
+    // Search by the names of merged rows: a few hundred rows, kept apart.
+    searchFoldIndex('artist_merged_name_fold_idx', t.name).where(
+      sql`${t.mergedInto} IS NOT NULL`
+    ),
+    searchFoldIndex('artist_merged_native_fold_idx', t.nameNative).where(
+      sql`${t.mergedInto} IS NOT NULL`
+    ),
     check('artist_merged_into_differs', sql`${t.mergedInto} <> ${t.id}`),
   ]
 )

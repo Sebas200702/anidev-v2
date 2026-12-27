@@ -11,7 +11,7 @@ describe('groupFacts', () => {
         { kind: 'award', value: 'Unknown' },
         { kind: 'agency', value: ' ' },
       ])
-    ).toEqual({ award: ['Seiyu Award'], occupation: ['singer'] })
+    ).toEqual({ award: ['Seiyu Award'], occupation: ['Singer'] })
   })
 })
 

@@ -6,6 +6,7 @@
 import type { EntityInfoRow } from '@components/entity-page'
 import type { ArtistDetail } from '@music/types'
 import { listValue } from '@people/utils/entity-facts'
+import { factLimit } from '@people/utils/fact-values'
 import { buildPersonHref } from '@people/utils/people-href'
 import { formatPersonName } from '@utils/person-name'
 
@@ -44,7 +45,7 @@ export const buildProfileRows = ({
     { label: 'Years active', value: activeYears ?? '' },
     ...FACT_ROWS.map(([label, kind]) => ({
       label,
-      value: listValue(facts[kind]),
+      value: listValue(facts[kind], factLimit(kind)),
     })),
   ]
   if (person) {
