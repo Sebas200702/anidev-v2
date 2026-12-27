@@ -44,6 +44,23 @@ export const buildWeekSlots = <T extends WeekSource>(
   })
 }
 
+/**
+ * The stored total can be stale for an airing title, and the dated episodes
+ * are only the schedule known so far, so a contradicted total is unknown
+ * rather than replaced by the highest dated number.
+ *
+ * @param episodes - Stored total
+ * @param lastDated - Highest episode number with an air date
+ * @returns The total, or `null` when unknown or passed by the schedule
+ */
+export const knownTotal = (
+  episodes: number | null,
+  lastDated: number | null
+): number | null =>
+  episodes !== null && lastDated !== null && lastDated > episodes
+    ? null
+    : episodes
+
 /** The number of the episode aired on that date, or `null`. */
 export const episodeNumber = (
   aired: readonly AiredEpisode[],

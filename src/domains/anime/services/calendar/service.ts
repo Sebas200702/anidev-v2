@@ -17,6 +17,7 @@ import type {
 import {
   buildWeekSlots,
   episodeNumber,
+  knownTotal,
   windowDates,
 } from '@anime/utils/calendar-week'
 import { toArt, toSeasonAnime } from './helpers'
@@ -47,7 +48,7 @@ export const calendarService = {
         date: slot.date,
         minutes: slot.minutes,
         episode: episodeNumber(aired, slot.malId, slot.date),
-        episodes: slot.episodes,
+        episodes: knownTotal(slot.episodes, slot.lastDated),
         ...toArt(slot),
       }))
     })

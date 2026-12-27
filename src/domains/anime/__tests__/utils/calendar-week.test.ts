@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { buildWeekSlots, episodeNumber } from '@anime/utils/calendar-week'
+import {
+  buildWeekSlots,
+  episodeNumber,
+  knownTotal,
+} from '@anime/utils/calendar-week'
 
 const slot = {
   malId: 1,
@@ -57,5 +61,22 @@ describe('episodeNumber', () => {
     expect(episodeNumber(aired, 1, '2026-12-25')).toBe(12)
     expect(episodeNumber(aired, 1, '2027-01-01')).toBeNull()
     expect(episodeNumber(aired, 2, '2026-12-25')).toBeNull()
+  })
+})
+
+describe('knownTotal', () => {
+  it('is unknown once an episode is dated past the stored total', () => {
+    expect(knownTotal(12, 19)).toBeNull()
+  })
+
+  it('keeps a total the schedule does not contradict', () => {
+    expect(knownTotal(25, 22)).toBe(25)
+    expect(knownTotal(12, 12)).toBe(12)
+    expect(knownTotal(12, null)).toBe(12)
+  })
+
+  it('does not invent a total', () => {
+    expect(knownTotal(null, 19)).toBeNull()
+    expect(knownTotal(null, null)).toBeNull()
   })
 })
