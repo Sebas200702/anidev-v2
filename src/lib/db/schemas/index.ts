@@ -77,6 +77,14 @@ export { musicArtist } from './music-relations'
 export { musicStream } from './music-stream'
 export { producer, producerTitle } from './producer'
 export { producerMedia } from './producer-media'
+export { newsArticle } from './news-article'
+export { newsSignal } from './news-signal'
+export {
+  newsStory,
+  newsStoryEntity,
+  NEWS_ENTITY_TYPES,
+  NEWS_STORY_TYPES,
+} from './news-story'
 export { partyRoom } from './party-room'
 export { partyMember } from './party-member'
 export { partyRemoval } from './party-removal'

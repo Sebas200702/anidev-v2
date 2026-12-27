@@ -198,6 +198,7 @@ export default defineConfig({
         '@producer': srcPath('domains/producer'),
         '@seo': srcPath('domains/seo'),
         '@people': srcPath('domains/people'),
+        '@news': srcPath('domains/news'),
         '@shared': srcPath('shared'),
         '@lib': srcPath('lib'),
         '@config': srcPath('config'),

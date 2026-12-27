@@ -29,6 +29,7 @@
       "@producer/*": ["./src/domains/producer/*"],
       "@seo/*": ["./src/domains/seo/*"],
       "@people/*": ["./src/domains/people/*"],
+      "@news/*": ["./src/domains/news/*"],
       "@shared/*": ["./src/shared/*"],
       "@lib/*": ["./src/lib/*"],
       "@config": ["./src/config/index.ts"],

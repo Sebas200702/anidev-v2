@@ -1,0 +1,70 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { newsArticleRowFixture } from '@news/fixtures'
+import { newsService } from '@news/services/news'
+
+const store = vi.hoisted(() => new Map<string, unknown>())
+const repo = vi.hoisted(() => ({
+  findPublished: vi.fn(),
+  countPublished: vi.fn(),
+  findPublishedById: vi.fn(),
+}))
+
+vi.mock('@config/env', () => ({ env: {} }))
+vi.mock('@lib/cache/cache-primitives', () => ({
+  cacheGet: vi.fn(async (key: string) => store.get(key) ?? null),
+  cacheSet: vi.fn(async (key: string, value: unknown) => {
+    store.set(key, value)
+  }),
+}))
+vi.mock('@news/repositories/news-article', () => ({
+  newsArticleRepository: repo,
+}))
+
+beforeEach(() => {
+  store.clear()
+  vi.clearAllMocks()
+  repo.findPublished.mockResolvedValue([
+    { ...newsArticleRowFixture, mainEntity: null },
+  ])
+  repo.countPublished.mockResolvedValue(1)
+  repo.findPublishedById.mockResolvedValue(newsArticleRowFixture)
+})
+
+describe('newsService', () => {
+  it('lists cards with their total and caches the page', async () => {
+    const first = await newsService.list()
+    expect(first.total).toBe(1)
+    expect(first.items).toHaveLength(1)
+    expect(await newsService.list({ page: 1 })).toEqual(first)
+    expect(repo.findPublished).toHaveBeenCalledOnce()
+  })
+
+  it('keeps one cache entry per filter', async () => {
+    await newsService.list()
+    await newsService.list({ type: 'trailer' })
+    expect(repo.findPublished).toHaveBeenCalledTimes(2)
+  })
+
+  it('reads an article once, then from cache', async () => {
+    expect(await newsService.getArticle(1)).toMatchObject({ id: 1 })
+    await newsService.getArticle(1)
+    expect(repo.findPublishedById).toHaveBeenCalledOnce()
+  })
+
+  it('reads a missing or unpublished article as null, uncached', async () => {
+    repo.findPublishedById.mockResolvedValue(null)
+    expect(await newsService.getArticle(9)).toBeNull()
+    expect(store.size).toBe(0)
+  })
+
+  it('lists the articles of one entity', async () => {
+    await newsService.listForEntity('anime', 5)
+    expect(repo.findPublished).toHaveBeenCalledWith({
+      page: 1,
+      limit: 4,
+      language: 'es',
+      entityType: 'anime',
+      entityId: 5,
+    })
+  })
+})

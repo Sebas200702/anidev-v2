@@ -379,6 +379,13 @@
       "when": 1798334360969,
       "tag": "0053_giant_whizzer",
       "breakpoints": true
+    },
+    {
+      "idx": 54,
+      "version": "7",
+      "when": 1798335172463,
+      "tag": "0054_round_rocket_raccoon",
+      "breakpoints": true
     }
   ]
 }

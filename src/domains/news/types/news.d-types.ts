@@ -1,0 +1,35 @@
+/**
+ * Types of the news section, derived from its schemas.
+ *
+ * @module domains/news/types/news
+ */
+import type { z } from 'zod'
+import type {
+  newsArticleSchema,
+  newsBlockSchema,
+  newsCardSchema,
+  newsEntitySchema,
+  newsFactsSchema,
+  newsListFiltersSchema,
+  newsSourceSchema,
+} from '@news/schemas'
+
+export type NewsBlock = z.infer<typeof newsBlockSchema>
+export type NewsFacts = z.infer<typeof newsFactsSchema>
+export type NewsEntity = z.infer<typeof newsEntitySchema>
+export type NewsEntityType = NewsEntity['type']
+export type NewsSource = z.infer<typeof newsSourceSchema>
+export type NewsCard = z.infer<typeof newsCardSchema>
+export type NewsArticle = z.infer<typeof newsArticleSchema>
+export type NewsListFilters = z.infer<typeof newsListFiltersSchema>
+export type NewsListQuery = z.input<typeof newsListFiltersSchema>
+
+export type NewsCardRow = NewsCard
+
+/** `body` is stored JSON, not yet validated. */
+export type NewsArticleRow = Omit<NewsArticle, 'body'> & { body: unknown }
+
+export interface NewsList {
+  items: NewsCard[]
+  total: number
+}

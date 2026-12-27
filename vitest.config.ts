@@ -34,6 +34,7 @@ export default defineConfig({
       '@producer': alias('./src/domains/producer'),
       '@seo': alias('./src/domains/seo'),
       '@people': alias('./src/domains/people'),
+      '@news': alias('./src/domains/news'),
       '@shared': alias('./src/shared'),
       '@lib': alias('./src/lib'),
       '@config': alias('./src/config'),

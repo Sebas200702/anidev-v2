@@ -436,7 +436,7 @@ Pick the lowest layer that proves the behavior: default to unit; reach for integ
 ```
 src/config/     → env validation (Zod, eager at import), site config, public routes
 src/lib/        → infrastructure: auth, db, cache, monitoring
-src/domains/    → business slices: ai/ anime/ auth/ manga/ media/ music/ party/ people/ player/ producer/ search/ seo/ settings/ streaming/ user/
+src/domains/    → business slices: ai/ anime/ auth/ manga/ media/ music/ news/ party/ people/ player/ producer/ search/ seo/ settings/ streaming/ user/
 src/pages/      → Astro pages + API routes (file-based routing)
 src/middleware/  → session middleware (auth-middleware.ts, registered in astro.config.mjs)
 src/layouts/    → app shell: base-layout + shell components (header) that compose domains
@@ -459,6 +459,7 @@ Each domain has: `cache/ components/ errors/ mappers/ repositories/ schemas/ ser
 - `manga`, `people`, `producer`, `search`, `seo`, `streaming` — catalog, taxonomy, search, sitemaps and the stream/provider pipeline
 - `player` — playback: episode/audio/manga/YouTube engines, cast, commands, filters, manga sources
 - `settings` — user settings catalog, pages and schemas
+- `news` — our own articles about catalog events: read side of published articles; tables `news_story`, `news_signal` (written by the scraper), `news_article`, `news_story_entity`
 - `party` — AniParty synchronized rooms: room/member persistence, live playback + queue state in Dragonfly, command sequencer, WebSocket stream with SSE fallback (spec in `docs/specs/party/`)
 
 Strict barrel exports at every level. Production code imports a unit through its barrel; tests may import unit internals (white-box) and `vi.mock` targets the leaf module, not the barrel.
@@ -624,7 +625,7 @@ los props vive en la URL** — cada combinación es un link compartible y el bot
 
 ## Path Aliases (tsconfig + Vite)
 
-`@` (`src/`, only for paths no alias covers, e.g. `@/pages/...`), `@styles`, `@ai`, `@anime`, `@manga`, `@auth`, `@media`, `@music`, `@player`, `@streaming`, `@user`, `@settings`, `@party`, `@search`, `@producer`, `@seo`, `@people`, `@shared`, `@lib`, `@config`, `@middleware`, `@layouts` (→ `src/layouts`), `@http`, `@components`, `@hooks`, `@stores`, `@utils`, `@db` — all map to `src/` subdirectories (confirmed in `tsconfig.json`, `astro.config.mjs`, and `vitest.config.ts`). Tests-only: `@e2e` (`e2e/`) and `@scripts` (`scripts/`). Each domain has its own alias (`@ai`, `@anime`, `@auth`, `@manga`, `@media`, `@music`, `@party`, `@people`, `@player`, `@producer`, `@search`, `@seo`, `@settings`, `@streaming`, `@user` → `src/domains/*`); the old generic `@domains/*` is removed and blocked by Biome's `noRestrictedImports` (along with `@/shared/*`, `@/domains/*`, `@/lib/*`). **Never use `../` imports** — `./` only for files in the same folder; pick the most specific alias (`@config`, not `@/config`); `@/…` only for paths no alias covers (`@/pages/...`). The app version comes from `APP_VERSION` (`@config/version`, a Vite `define`), never from importing `package.json`. `@hooks` (`src/shared/hooks/`) and `@stores` (`src/shared/stores/`) are reserved for client-side React hooks and Zustand stores — the directories do not exist yet; create them with the first feature that needs them.
+`@` (`src/`, only for paths no alias covers, e.g. `@/pages/...`), `@styles`, `@ai`, `@anime`, `@manga`, `@auth`, `@media`, `@music`, `@news`, `@player`, `@streaming`, `@user`, `@settings`, `@party`, `@search`, `@producer`, `@seo`, `@people`, `@shared`, `@lib`, `@config`, `@middleware`, `@layouts` (→ `src/layouts`), `@http`, `@components`, `@hooks`, `@stores`, `@utils`, `@db` — all map to `src/` subdirectories (confirmed in `tsconfig.json`, `astro.config.mjs`, and `vitest.config.ts`). Tests-only: `@e2e` (`e2e/`) and `@scripts` (`scripts/`). Each domain has its own alias (`@ai`, `@anime`, `@auth`, `@manga`, `@media`, `@music`, `@news`, `@party`, `@people`, `@player`, `@producer`, `@search`, `@seo`, `@settings`, `@streaming`, `@user` → `src/domains/*`); the old generic `@domains/*` is removed and blocked by Biome's `noRestrictedImports` (along with `@/shared/*`, `@/domains/*`, `@/lib/*`). **Never use `../` imports** — `./` only for files in the same folder; pick the most specific alias (`@config`, not `@/config`); `@/…` only for paths no alias covers (`@/pages/...`). The app version comes from `APP_VERSION` (`@config/version`, a Vite `define`), never from importing `package.json`. `@hooks` (`src/shared/hooks/`) and `@stores` (`src/shared/stores/`) are reserved for client-side React hooks and Zustand stores — the directories do not exist yet; create them with the first feature that needs them.
 
 ## API Route Patterns
 
