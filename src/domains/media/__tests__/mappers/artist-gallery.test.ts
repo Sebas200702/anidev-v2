@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { untag } from '@media/__tests__/support/untag'
 import {
   mapArtistGallery,
   toArtistImageUrl,
@@ -25,10 +26,10 @@ describe('mapArtistGallery', () => {
   it('lists the artist images, then the staff ones, without duplicates', () => {
     const items = mapArtistGallery(7, own, { malId: 70, assets: staff })
 
-    expect(items.map((i) => i.url)).toEqual([
-      '/media/artist/7/poster/large/3?source=custom',
-      '/media/artist/7/poster/large/1?source=custom',
-      '/media/staff/70/poster/large/1?source=myanimelist',
+    expect(untag(items.map((i) => i.url))).toEqual([
+      '/media/artist/7/poster/large/3?source=custom&r=2',
+      '/media/artist/7/poster/large/1?source=custom&r=2',
+      '/media/staff/70/poster/large/1?source=myanimelist&r=2',
     ])
     expect(new Set(items.map((i) => i.id)).size).toBe(3)
   })
@@ -44,9 +45,9 @@ describe('mapArtistGallery', () => {
 
 describe('toArtistImageUrl', () => {
   it('is the preferred poster of the artist that is not a duplicate', () => {
-    expect(toArtistImageUrl(7, [asset(1, `${WIKI}/x.jpg`, 4), ...own])).toBe(
-      '/media/artist/7/poster/large/4?source=custom'
-    )
+    expect(
+      untag(toArtistImageUrl(7, [asset(1, `${WIKI}/x.jpg`, 4), ...own]))
+    ).toBe('/media/artist/7/poster/large/4?source=custom&r=2')
   })
 
   it('is null without a poster of its own', () => {

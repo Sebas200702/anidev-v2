@@ -107,7 +107,7 @@ describe('characterService cache wiring', () => {
     m.count.mockResolvedValue(0)
     await characterService.search({ query: 'gu', page: 1, limit: 20 })
     await expectStaleCacheWiring(cache.withStaleCache, cache, {
-      key: 'people:character:search:v4:{"limit":20,"page":1,"query":"gu"}',
+      key: 'people:character:search:v5:{"limit":20,"page":1,"query":"gu"}',
       ttlSeconds: CacheTtl.Medium,
       staleTtlSeconds: CacheTtl.Stale,
     })
@@ -163,7 +163,7 @@ describe('characterService cache wiring', () => {
   it('caches the profile for a day under the character id', async () => {
     await characterService.getProfile(7)
     await expectStaleCacheWiring(cache.withStaleCache, cache, {
-      key: 'people:character:profile:v4:7',
+      key: 'people:character:profile:v5:7',
       ttlSeconds: CacheTtl.Long,
       staleTtlSeconds: CacheTtl.Stale,
     })

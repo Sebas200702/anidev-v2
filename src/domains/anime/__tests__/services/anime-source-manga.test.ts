@@ -84,6 +84,6 @@ describe('animeSourceMangaService.findSourceManga', () => {
       malId: 9,
       title: 'Berserk',
     })
-    expect(store.has('anime:source-manga:v2:7')).toBe(true)
+    expect(store.has('anime:source-manga:v3:7')).toBe(true)
   })
 })

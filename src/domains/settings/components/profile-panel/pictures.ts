@@ -3,6 +3,7 @@
  *
  * @module domains/settings/components/profile-panel/pictures
  */
+import { toStoredMediaUrl } from '@utils/media-revision'
 import { readSetting } from '@settings/utils/settings-store'
 import { createPicker } from '@user/components/onboarding-profile/picker'
 import type { ImagePick } from '@user/components/onboarding-profile/types'
@@ -45,7 +46,8 @@ export const bindPictures = (
       findKey: (src) =>
         [...dialog.querySelectorAll<HTMLElement>('[data-picker-option]')].find(
           ({ dataset }) =>
-            dataset.src === src && dataset.pickerOption !== 'upload'
+            toStoredMediaUrl(dataset.src ?? '') === toStoredMediaUrl(src) &&
+            dataset.pickerOption !== 'upload'
         )?.dataset.pickerOption,
     }
     const picker = createPicker({

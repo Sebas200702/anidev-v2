@@ -142,7 +142,7 @@ describe('personService cache wiring', () => {
   it('caches the profile for a day under the person id', async () => {
     await personService.getProfile(5)
     await expectStaleCacheWiring(cache.withStaleCache, cache, {
-      key: 'people:person:profile:v3:5',
+      key: 'people:person:profile:v4:5',
       ttlSeconds: CacheTtl.Long,
       staleTtlSeconds: CacheTtl.Stale,
     })
@@ -158,7 +158,7 @@ describe('personService cache wiring', () => {
       cache.withStaleCache,
       cache,
       {
-        key: 'people:person:voices:v3:{"language":"English","limit":20,"malId":5,"page":1}',
+        key: 'people:person:voices:v4:{"language":"English","limit":20,"malId":5,"page":1}',
         ttlSeconds: CacheTtl.Medium,
         staleTtlSeconds: CacheTtl.Stale,
       },

@@ -3,6 +3,7 @@
  *
  * @module domains/settings/components/profile-panel/visitor
  */
+import { toStoredMediaUrl } from '@utils/media-revision'
 import { toastChange } from '@settings/utils/change-toast'
 import { readSetting, writeSetting } from '@settings/utils/settings-store'
 import type { ImagePick } from '@user/components/onboarding-profile/types'
@@ -17,7 +18,7 @@ export const keepVisitorPicture = (picture: Picture, pick: ImagePick) => {
   const before = picture.current
   picture.show(pick)
   picture.current = pick
-  writeSetting(path, { src: pick.src, key: pick.key })
+  writeSetting(path, { src: toStoredMediaUrl(pick.src), key: pick.key })
   const undo = () => {
     writeSetting(path, stored)
     picture.show(before)

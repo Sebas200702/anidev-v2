@@ -28,25 +28,25 @@ const page = { page: 1, limit: 10 }
 describe('relevance-ranked search cache keys', () => {
   it('versions the anime list', () => {
     expect(animeListCache.key({ ...page, query: 'naruto' })).toMatch(
-      /^anime:list:v5:/
+      /^anime:list:v6:/
     )
   })
 
   it('versions the manga list', () => {
     expect(mangaListCache.key({ ...page, query: 'berserk' })).toMatch(
-      /^manga:list:v6:/
+      /^manga:list:v7:/
     )
   })
 
   it('versions the music list', () => {
     expect(musicListCache.key({ ...page, query: 'yuusha' })).toMatch(
-      /^music:list:v7:/
+      /^music:list:v8:/
     )
   })
 
   it('versions the artist, staff and producer searches', () => {
-    expect(CacheKeyPrefix.MusicArtistSearch).toBe('music:artist-search:v5')
-    expect(PERSON_SEARCH_CACHE_VIEW).toBe('search:v3')
-    expect(SEARCH_PRODUCERS_CACHE_SCOPE).toBe('search:v6')
+    expect(CacheKeyPrefix.MusicArtistSearch).toBe('music:artist-search:v6')
+    expect(PERSON_SEARCH_CACHE_VIEW).toBe('search:v4')
+    expect(SEARCH_PRODUCERS_CACHE_SCOPE).toBe('search:v7')
   })
 })

@@ -8,6 +8,7 @@
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import type { Pool as PgPool } from 'pg'
+import { untag } from '@media/__tests__/support/untag'
 
 const enabled = !!process.env.RUN_DB_TESTS
 
@@ -83,8 +84,9 @@ describe.skipIf(!enabled)('entity images (integration)', () => {
     ] as const
 
     for (const [entity, rows] of galleries) {
-      expect(mapEntityGallery(entity, 1, rows).map((i) => i.url)).toEqual([
-        `/media/${entity}/1/poster/large/2?source=custom`,
+      const urls = mapEntityGallery(entity, 1, rows).map((i) => i.url)
+      expect(untag(urls)).toEqual([
+        `/media/${entity}/1/poster/large/2?source=custom&r=2`,
       ])
     }
     expect(

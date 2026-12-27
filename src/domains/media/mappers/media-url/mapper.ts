@@ -10,6 +10,8 @@
  * preview deploys). Add the origin at the consumer if a context truly needs absolute URLs
  * (e.g. `og:image` meta tags), never inside the markup-rendering path.
  */
+import { RAW_ENTITIES, STREAMED_ENTITY_IMAGE_TYPES } from '@media/constants'
+import { withMediaRevision } from '@utils/media-revision'
 import type { BuildMediaUrlInput } from './types'
 
 /**
@@ -55,6 +57,7 @@ export const buildMediaUrl = ({
   width,
   quality,
   source,
+  version,
 }: BuildMediaUrlInput): string => {
   const safeEntity = entity.trim().toLowerCase()
   const safeType = type.trim().toLowerCase()
@@ -85,6 +88,14 @@ export const buildMediaUrl = ({
     params.set('source', source)
   }
 
+  if (version) {
+    params.set('v', version)
+  }
+
   const query = params.toString()
-  return query ? `${path}?${query}` : path
+  const url = query ? `${path}?${query}` : path
+  // Audio and video are fixed files, and the player reads their URLs.
+  const isStream =
+    RAW_ENTITIES.has(safeEntity) && !STREAMED_ENTITY_IMAGE_TYPES.has(safeType)
+  return isStream ? url : withMediaRevision(url)
 }

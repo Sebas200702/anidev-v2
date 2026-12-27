@@ -6,6 +6,7 @@
  * Rooms never carry media addresses: a poster or cover that is not a plain
  * path is dropped, and every device resolves its own.
  */
+import { toStoredMediaUrl } from '@utils/media-revision'
 import type { PartyMediaItem, PartyQueueItem } from '@party/schemas'
 import type { MediaItem } from '@player/types'
 
@@ -25,7 +26,8 @@ const withoutUrls = (payload: MediaItem['payload']): Record<string, unknown> =>
   )
 
 export const toPartyItem = (item: MediaItem): PartyMediaItem => {
-  const { artworkUrl, subtitle, durationSeconds, context } = item
+  const { subtitle, durationSeconds, context } = item
+  const artworkUrl = item.artworkUrl && toStoredMediaUrl(item.artworkUrl)
   return {
     uid: item.uid,
     kind: item.kind,

@@ -8,6 +8,7 @@
  * previous object. A failed row update
  * deletes the new object, so no orphan is left behind.
  */
+import { toStoredMediaUrl } from '@utils/media-revision'
 import { buildMediaUrl } from '@media/mappers/media-url'
 import { characterService } from '@people/services/character'
 import { isStorageEnabled, putObject } from '@lib/storage'
@@ -71,12 +72,14 @@ export const profileImageService = {
   }: ProfileImageActor & { characterId: number }) {
     const found = await characterService.exists(characterId)
     if (!found) throw invalidPick('Unknown character', { characterId })
-    const url = buildMediaUrl({
-      entity: 'character',
-      entity_id: characterId,
-      type: 'poster',
-      size: 'large',
-    })
+    const url = toStoredMediaUrl(
+      buildMediaUrl({
+        entity: 'character',
+        entity_id: characterId,
+        type: 'poster',
+        size: 'large',
+      })
+    )
     return setImage(actor, 'avatar', url)
   },
 

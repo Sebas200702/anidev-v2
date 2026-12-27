@@ -6,6 +6,7 @@
  * Items are serializable DTOs without signed stream URLs, so a snapshot never
  * holds a link that can expire; engines resolve sources again on restore.
  */
+import { toStoredArtwork } from '@utils/media-revision'
 import { QUEUE_SNAPSHOT_VERSION } from '@player/constants'
 import type { QueueState } from '@player/types'
 
@@ -24,7 +25,11 @@ export const createSnapshot = (
   position: number
 ): QueueSnapshot => ({
   version: QUEUE_SNAPSHOT_VERSION,
-  queue: { ...queue, restartNonce: 0 },
+  queue: {
+    ...queue,
+    items: toStoredArtwork(queue.items),
+    restartNonce: 0,
+  },
   position,
   origins: true,
 })

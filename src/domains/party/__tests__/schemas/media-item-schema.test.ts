@@ -68,3 +68,13 @@ describe('partyMediaItemSchema', () => {
     ).toBe(false)
   })
 })
+
+describe('partyMediaItemSchema stored artwork', () => {
+  it('keeps the canonical media path', () => {
+    const parsed = partyMediaItemSchema.parse({
+      ...item,
+      artworkUrl: '/media/anime/5114/poster?w=96&r=2&e=1z',
+    })
+    expect(parsed.artworkUrl).toBe('/media/anime/5114/poster?w=96')
+  })
+})

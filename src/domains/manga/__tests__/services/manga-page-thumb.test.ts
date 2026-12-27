@@ -23,7 +23,7 @@ vi.mock('@manga/cache/manga-page-list', () => cache)
 import { mangaPageThumbService } from '@manga/services/manga-page-thumb'
 import { verifyMangaImageToken } from '@manga/services/manga-image-token'
 
-const COVER = '/media/manga/13/cover/large'
+const COVER = '/media/manga/13/cover/large?r=2'
 const upstream = {
   urls: ['https://cdn.example/p0.jpg', 'https://cdn.example/p1.jpg'],
   headers: { Referer: 'https://src.example/' },

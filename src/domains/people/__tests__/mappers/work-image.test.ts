@@ -9,8 +9,8 @@ import { workImageUrl } from '@people/mappers/media'
 describe('workImageUrl', () => {
   it('uses the large bucket for anime posters and manga covers alike', () => {
     expect(workImageUrl('anime', 9)).toBe(
-      '/media/anime/9/poster/large?source=myanimelist'
+      '/media/anime/9/poster/large?source=myanimelist&r=2'
     )
-    expect(workImageUrl('manga', 9)).toBe('/media/manga/9/cover/large')
+    expect(workImageUrl('manga', 9)).toBe('/media/manga/9/cover/large?r=2')
   })
 })

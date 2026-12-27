@@ -82,14 +82,14 @@ describe('queueSimilarService.forAnime', () => {
       {
         malId: 9,
         title: 'Naruto',
-        artworkUrl: '/media/anime/9/poster/large?source=myanimelist',
+        artworkUrl: '/media/anime/9/poster/large?source=myanimelist&r=2',
         episodeTitle: 'Homecoming',
-        episodeImageUrl: '/media/episode/70/thumbnail',
+        episodeImageUrl: '/media/episode/70/thumbnail?r=2',
       },
       {
         malId: 4,
         title: 'Bleach',
-        artworkUrl: '/media/anime/4/poster/large?source=myanimelist',
+        artworkUrl: '/media/anime/4/poster/large?source=myanimelist&r=2',
       },
     ])
   })
@@ -107,7 +107,7 @@ describe('queueSimilarService.forManga', () => {
       {
         malId: 11,
         title: 'Vagabond',
-        artworkUrl: '/media/manga/11/cover/large',
+        artworkUrl: '/media/manga/11/cover/large?r=2',
       },
     ])
   })
@@ -123,13 +123,13 @@ describe('queueSimilarService cache', () => {
     m.queue.push([{ malId: 11, title: 'Vagabond', score: 9 }])
     await queueSimilarService.forManga(2)
     expect(m.cacheSet).toHaveBeenCalledWith(
-      'queue:similar:v2:manga:2',
+      'queue:similar:v3:manga:2',
       {
         value: [
           {
             malId: 11,
             title: 'Vagabond',
-            artworkUrl: '/media/manga/11/cover/large',
+            artworkUrl: '/media/manga/11/cover/large?r=2',
           },
         ],
       },

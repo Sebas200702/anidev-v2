@@ -12,6 +12,8 @@ export interface BuildMediaUrlInput {
   size?: 'default' | 'small' | 'large'
   slug?: string
   index?: number
+  /** Tag of the stored picture ({@link toPictureTag}); emitted as `v`. */
+  version?: string
   width?: number
   quality?: number
   source?:

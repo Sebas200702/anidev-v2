@@ -108,7 +108,7 @@ describe('mapMusicListToAnimeMusic', () => {
       },
     ])
     expect(theme.artists).toEqual([
-      { name: 'Yui', imageUrl: '/media/staff/5287/poster/small' },
+      { name: 'Yui', imageUrl: '/media/staff/5287/poster/small?r=2' },
       { name: 'SID', imageUrl: null },
     ])
   })
@@ -127,7 +127,7 @@ describe('mapMusicListToAnimeMusic', () => {
 
   it('points the cover at the media route, sized for a 2x 80px square', () => {
     expect(mapMusicListToAnimeMusic([music({ id: 3434 })])[0].coverUrl).toBe(
-      '/media/music/3434/cover?w=160'
+      '/media/music/3434/cover?w=160&r=2'
     )
   })
 

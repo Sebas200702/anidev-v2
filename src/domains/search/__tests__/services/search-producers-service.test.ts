@@ -56,7 +56,7 @@ describe('searchProducersService', () => {
     expect(result).toEqual({
       value: {
         list: [
-          { ...card, imageUrl: '/media/studio/1/logo' },
+          { ...card, imageUrl: '/media/studio/1/logo?r=2' },
           { ...card, malId: 2, imageUrl: null },
         ],
         total: 3,

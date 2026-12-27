@@ -444,13 +444,13 @@ describe('episode thumbnail', () => {
           id: 1,
           number: 149,
           title: 'Before',
-          imageUrl: '/media/episode/1/thumbnail',
+          imageUrl: '/media/episode/1/thumbnail?r=2',
         },
         {
           id: 77,
           number: 150,
           title: 'The one',
-          imageUrl: '/media/episode/77/thumbnail',
+          imageUrl: '/media/episode/77/thumbnail?r=2',
         },
       ])
     )
@@ -461,7 +461,7 @@ describe('episode thumbnail', () => {
     expect(item).toMatchObject({
       episodeId: 77,
       episodeTitle: 'The one',
-      thumbnailUrl: '/media/episode/77/thumbnail',
+      thumbnailUrl: '/media/episode/77/thumbnail?r=2',
       posterUrl: '/poster/9',
     })
     // The page that holds episode 150, one request for the anime.
@@ -498,13 +498,13 @@ describe('episode thumbnail', () => {
   it('swaps the image for the poster when it fails to load', () => {
     renderContinue(
       root(),
-      [anime(1, { thumbnailUrl: '/media/episode/101/thumbnail' })],
+      [anime(1, { thumbnailUrl: '/media/episode/101/thumbnail?r=2' })],
       [{ id: 'all', kinds: ['anime'] }]
     )
     const image = must(
       root().querySelector<HTMLImageElement>('[data-continue-image]')
     )
-    expect(image.getAttribute('src')).toBe('/media/episode/101/thumbnail')
+    expect(image.getAttribute('src')).toBe('/media/episode/101/thumbnail?r=2')
     image.dispatchEvent(new Event('error'))
     expect(image.getAttribute('src')).toBe('/poster/1')
   })
@@ -542,7 +542,7 @@ describe('manga image', () => {
     )
     expect(item).toMatchObject({
       pageImageUrl: '/api/manga/7/page-thumb?source=api&chapter=9&page=3',
-      coverUrl: '/media/manga/7/cover/large',
+      coverUrl: '/media/manga/7/cover/large?r=2',
     })
   })
 
@@ -555,7 +555,7 @@ describe('manga image', () => {
     renderContinue(root(), [item], [{ id: 'all', kinds: ['manga'] }])
     expect(
       root().querySelector('[data-continue-image]')?.getAttribute('src')
-    ).toBe('/media/manga/7/cover/large')
+    ).toBe('/media/manga/7/cover/large?r=2')
   })
 
   it('swaps a failing page image for the cover; account entries derive it', () => {
@@ -569,7 +569,7 @@ describe('manga image', () => {
     )
     expect(image.getAttribute('src')).toBe('/api/manga/2/page-thumb?page=6')
     image.dispatchEvent(new Event('error'))
-    expect(image.getAttribute('src')).toBe('/media/manga/2/cover/large')
+    expect(image.getAttribute('src')).toBe('/media/manga/2/cover/large?r=2')
   })
 })
 

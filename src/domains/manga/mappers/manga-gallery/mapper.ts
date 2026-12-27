@@ -11,6 +11,7 @@ import { mapMediaItems } from '@media/mappers/media-items'
 import { buildMediaUrl } from '@media/mappers/media-url'
 import { type MediaAsset, MediaSize, MediaType } from '@media/types/media-types'
 import { isProviderPlaceholderUrl } from '@media/utils/provider-placeholder'
+import { toPictureTag } from '@media/utils/picture-tag'
 import type { MangaVolumeCoverRow } from '@manga/types'
 import type { MangaGalleryItem } from './types'
 
@@ -25,10 +26,10 @@ const toVolumeItems = (
   volumes: readonly MangaVolumeCoverRow[]
 ): MangaGalleryItem[] =>
   volumes
-    .map(({ volume }) => Number(volume))
+    .map(({ volume, coverUrl }) => ({ volume: Number(volume), coverUrl }))
     // `/media` serves whole volumes from 1 up.
-    .filter((volume) => Number.isInteger(volume) && volume > 0)
-    .map((volume) => ({
+    .filter(({ volume }) => Number.isInteger(volume) && volume > 0)
+    .map(({ volume, coverUrl }) => ({
       id: volume,
       mediaType: MediaType.VOLUME,
       size: MediaSize.DEFAULT,
@@ -39,6 +40,7 @@ const toVolumeItems = (
         entity_id: malId,
         type: MediaType.VOLUME,
         index: volume,
+        version: toPictureTag(coverUrl),
       }),
     }))
 

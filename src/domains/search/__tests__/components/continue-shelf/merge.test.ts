@@ -119,6 +119,6 @@ describe('toCardView', () => {
     })
     expect(
       toCardView(manga(2, { pageImageUrl: null, coverUrl: null })).imageUrl
-    ).toBe('/media/manga/2/cover/large')
+    ).toBe('/media/manga/2/cover/large?r=2')
   })
 })

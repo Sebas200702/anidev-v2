@@ -28,22 +28,22 @@ beforeEach(() => {
 describe('animeEpisodesCache', () => {
   it('keys pages by anime, page and limit', () => {
     expect(animeEpisodesCache.page.key(1, 2, 24)).toBe(
-      'anime:episodes:v2:1:2:24'
+      'anime:episodes:v3:1:2:24'
     )
   })
 
   it('keys a detail by anime and episode number', () => {
-    expect(animeEpisodesCache.episode.key(1, 5)).toBe('anime:episode:v2:1:5')
+    expect(animeEpisodesCache.episode.key(1, 5)).toBe('anime:episode:v3:1:5')
   })
 
   it('reads and writes a page with the long TTL', async () => {
     const page = { list: [], total: 0 }
     cacheGet.mockResolvedValue(page)
     await expect(animeEpisodesCache.page.get(1, 1, 24)).resolves.toBe(page)
-    expect(cacheGet).toHaveBeenCalledWith('anime:episodes:v2:1:1:24')
+    expect(cacheGet).toHaveBeenCalledWith('anime:episodes:v3:1:1:24')
 
     await animeEpisodesCache.page.set(1, 1, 24, page)
-    expect(cacheSet).toHaveBeenCalledWith('anime:episodes:v2:1:1:24', page, {
+    expect(cacheSet).toHaveBeenCalledWith('anime:episodes:v3:1:1:24', page, {
       ttlSeconds: CacheTtl.Long,
     })
   })
@@ -51,10 +51,10 @@ describe('animeEpisodesCache', () => {
   it('reads and writes a detail with the long TTL', async () => {
     const detail = { id: 1, number: 5 } as never
     await animeEpisodesCache.episode.get(1, 5)
-    expect(cacheGet).toHaveBeenCalledWith('anime:episode:v2:1:5')
+    expect(cacheGet).toHaveBeenCalledWith('anime:episode:v3:1:5')
 
     await animeEpisodesCache.episode.set(1, 5, detail)
-    expect(cacheSet).toHaveBeenCalledWith('anime:episode:v2:1:5', detail, {
+    expect(cacheSet).toHaveBeenCalledWith('anime:episode:v3:1:5', detail, {
       ttlSeconds: CacheTtl.Long,
     })
   })

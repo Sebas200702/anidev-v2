@@ -6,6 +6,7 @@
  * The body is the queue snapshot the player keeps in the browser. Its shape
  * is checked and its size capped here, so a client cannot fill the table.
  */
+import { toStoredArtwork } from '@utils/media-revision'
 import { z } from 'zod'
 import { createApiResponseSchema } from '@shared/schemas/api-schema'
 
@@ -36,6 +37,13 @@ export const queueSnapshotSchema = z
       })
       .passthrough(),
   })
+  .overwrite((snapshot) => ({
+    ...snapshot,
+    queue: {
+      ...snapshot.queue,
+      items: toStoredArtwork(snapshot.queue.items),
+    },
+  }))
   .refine((snapshot) => JSON.stringify(snapshot).length <= MAX_QUEUE_BYTES, {
     message: `The queue is larger than ${MAX_QUEUE_BYTES} bytes`,
   })

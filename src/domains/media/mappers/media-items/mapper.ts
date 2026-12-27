@@ -7,6 +7,7 @@ import { detectMediaSource } from '@media/mappers/media-assets'
 import { buildMediaUrl } from '@media/mappers/media-url'
 import type { MediaAsset } from '@media/types/media-types'
 import { normalizeAssetSize } from '@media/utils/image/normalize-media-util'
+import { toSlotTag } from '@media/utils/picture-tag'
 import type { MediaItem } from './types'
 
 /**
@@ -57,6 +58,7 @@ export const mapMediaItems = (
         size,
         index,
         source,
+        version: toSlotTag(mediaType, index, src),
       }),
     }
   })

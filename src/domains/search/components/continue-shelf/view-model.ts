@@ -6,6 +6,7 @@
 import { clampPercent } from '@components/progress-bar/percent'
 import { getItemShare } from './merge'
 import type { ContinueCardView, ContinueItem } from './types'
+import { withMediaRevision } from '@utils/media-revision'
 
 const minutesLeft = (
   item: Extract<ContinueItem, { kind: 'anime' }>
@@ -18,7 +19,7 @@ const minutesLeft = (
 
 /** The cover `/media` serves for a manga, so a card never lacks art. */
 export const getMangaCoverUrl = (mangaId: number): string =>
-  `/media/manga/${mangaId}/cover/large`
+  withMediaRevision(`/media/manga/${mangaId}/cover/large`)
 
 /** The card of an entry: label, detail, bar share and the image to draw. */
 export const toCardView = (item: ContinueItem): ContinueCardView => {

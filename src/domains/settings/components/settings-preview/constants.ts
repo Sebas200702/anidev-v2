@@ -4,14 +4,24 @@
  * @module domains/settings/components/settings-preview/constants
  */
 
+import { withMediaRevision } from '@utils/media-revision'
+
 /** Backgrounds without a printed logo. */
 export const PREVIEW_ART = {
-  closeUp: '/media/anime/16498/background/default/1?source=thetvdb&w=1280',
-  landscape: '/media/anime/33352/background/default/4?source=thetvdb&w=1280',
-  song: '/media/anime/52991/poster/large?source=myanimelist&w=320',
-  nextSong: '/media/anime/33352/poster/large?source=myanimelist&w=320',
-  page: '/media/manga/2/cover/large',
-  nextPage: '/media/manga/656/cover/large',
+  closeUp: withMediaRevision(
+    '/media/anime/16498/background/default/1?source=thetvdb&w=1280'
+  ),
+  landscape: withMediaRevision(
+    '/media/anime/33352/background/default/4?source=thetvdb&w=1280'
+  ),
+  song: withMediaRevision(
+    '/media/anime/52991/poster/large?source=myanimelist&w=320'
+  ),
+  nextSong: withMediaRevision(
+    '/media/anime/33352/poster/large?source=myanimelist&w=320'
+  ),
+  page: withMediaRevision('/media/manga/2/cover/large'),
+  nextPage: withMediaRevision('/media/manga/656/cover/large'),
 } as const
 
 export const SUBTITLE_SAMPLE = [

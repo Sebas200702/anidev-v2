@@ -32,14 +32,14 @@ beforeEach(() => {
 
 describe('musicCache', () => {
   it('keeps the versioned id key and delegates get/set', async () => {
-    expect(musicCache.key(42)).toBe('music:details:v3:42')
+    expect(musicCache.key(42)).toBe('music:details:v4:42')
 
     await musicCache.get(42)
-    expect(cacheGet).toHaveBeenCalledWith('music:details:v3:42')
+    expect(cacheGet).toHaveBeenCalledWith('music:details:v4:42')
 
     await musicCache.set(42, { title: 'X' } as never)
     expect(cacheSet).toHaveBeenCalledWith(
-      'music:details:v3:42',
+      'music:details:v4:42',
       { title: 'X' },
       { ttlSeconds: CacheTtl.Medium }
     )
@@ -48,11 +48,11 @@ describe('musicCache', () => {
 
 describe('animeMusicCache', () => {
   it('keeps the versioned anime key', async () => {
-    expect(animeMusicCache.key(5114)).toBe('music:anime:v3:5114')
-    expect(animeMusicCache.staleKey(5114)).toBe('music:anime:v3:5114:stale')
+    expect(animeMusicCache.key(5114)).toBe('music:anime:v4:5114')
+    expect(animeMusicCache.staleKey(5114)).toBe('music:anime:v4:5114:stale')
 
     await animeMusicCache.set(5114, [])
-    expect(cacheSet).toHaveBeenCalledWith('music:anime:v3:5114', [], {
+    expect(cacheSet).toHaveBeenCalledWith('music:anime:v4:5114', [], {
       ttlSeconds: CacheTtl.Medium,
     })
   })
@@ -63,7 +63,7 @@ describe('musicListCache', () => {
 
   it('keeps the literal key of a filter set', () => {
     expect(musicListCache.key(filters)).toBe(
-      'music:list:v7:{"limit":10,"page":1}'
+      'music:list:v8:{"limit":10,"page":1}'
     )
   })
 
@@ -102,15 +102,15 @@ describe('musicListItemsCache', () => {
   it('appends `:items` to the list key and keeps shelf pools Long', async () => {
     const filters = { page: 1, limit: 10 } as MusicListFilters
     expect(musicListItemsCache.key(filters)).toBe(
-      'music:list:v7:{"limit":10,"page":1}:items'
+      'music:list:v8:{"limit":10,"page":1}:items'
     )
     expect(musicListItemsCache.staleKey(filters)).toBe(
-      'music:list:v7:{"limit":10,"page":1}:items:stale'
+      'music:list:v8:{"limit":10,"page":1}:items:stale'
     )
 
     await musicListItemsCache.set(filters, [])
     expect(cacheSet).toHaveBeenCalledWith(
-      'music:list:v7:{"limit":10,"page":1}:items',
+      'music:list:v8:{"limit":10,"page":1}:items',
       [],
       { ttlSeconds: CacheTtl.Long }
     )
@@ -120,7 +120,7 @@ describe('musicListItemsCache', () => {
 describe('artistSearchCache', () => {
   it('keeps the versioned stable-query key', () => {
     expect(artistSearchCache.key({ page: 1, limit: 10, type: 'OP' })).toBe(
-      'music:artist-search:v5:{"limit":10,"page":1,"type":"OP"}'
+      'music:artist-search:v6:{"limit":10,"page":1,"type":"OP"}'
     )
   })
 })
