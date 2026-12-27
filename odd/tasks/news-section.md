@@ -14,7 +14,7 @@ Scraper repo: `anime-scraper-v2` (owns fetching). This repo owns the DDL and the
 - **S7 — Images (assumption).** Our catalog artwork through `/media`, and official trailer embeds. No publisher images.
 - **S8 — Catalog links (assumption).** MAL ids from "Related Database Entries"; otherwise the longest-match title rule (~92% precision, ~89% recall on 30 unseen headlines). A doubtful match is flagged, not linked. Adult entries are never linked.
 - **S9 — Two separate paths.** Approved (L12). Writing happens in the background; a visit only reads. A page view never calls the AI. Detail read path: edge cache, Astro page, news service, Dragonfly, then repository, mapper, service. Catalog cards come from the anime, people and music services by id, so they show current data. A draft or discarded article answers 404.
-- **S10 — Every article is approved by a person** before it is published (L12). Automatic publishing of the articles that pass the S5 check may come later, by the user's decision.
+- **S10 — A person reviews only the doubtful articles.** User (L20): "creo que la revision la podemos hacer mas sencilla y recuerda semiautomatica solo si hay dudas o incongruencias". An article with no doubt publishes itself; any doubt, or any error, sends it to the review page. Replaces "every article is approved by a person" (L12). What counts as a doubt is our proposal (assumption, L20).
 - **S11 — Corrections.** Saving a published article clears only that article and the `/news` landing from the caches, never everything.
 - **S12 — AI.** The writer agent lives in `@ai` (branch `feat/ai-module`, its S13-S15) and receives plain facts. The news service gathers them from the domain services first. This replaces the Cloudflare-only proposal in S3.
 - **S13 — Language.** User (L18): "con los articulos en ingles". Articles are written in English, like the rest of the UI. The table keeps its language column, with `en` as the default.
@@ -30,7 +30,11 @@ Scraper repo: `anime-scraper-v2` (owns fetching). This repo owns the DDL and the
 - **T6** [S1, S2, S7, S9, S13, S14] Public landing and article pages, home section, SEO, sitemap, navigation, showcase — delegated — done, 9fbe0aa7
 - **T7** [S4] Drafts from changes in our own catalog (new date, trailer, cast) — later, after the feed stories work end to end
 
+- **T8** [S5, S10, S14] Gate that publishes clean articles, second reading by another model, automatic artwork, simpler review page with only the doubtful ones — delegated — in progress; high risk item 2, focused recheck of the gate and permissions
+
 ## Log
+
+- **L20** (2026-12-27, user): "creo que la revision la podemos hacer mas sencilla y recuerda semiautomatica solo si hay dudas o incongruencias , ademas que cuenta es la que se va encargar de las revisiones". S10 rewritten, T8 added. Doubts: any check flag, template text, obituary, interview, industry or other, no sure catalog entry, adult link, no artwork, a second reading that disagrees or could not run, sources that changed, any error. Switch `NEWS_AUTO_PUBLISH`, off by default; at most 10 automatic publications a day. T5 committed as c15e5a6b; its security review found no critical or high issue, one medium (publish could show sources the editor never saw) and four low, all in one correction batch. Editor accounts: asked whether to use both creators' own accounts (Sebastian and Santiago): "si ess dos". Their production ids go in `NEWS_EDITOR_IDS`.
 
 - **L1** (2026-12-26, user): "Bueno vamsoa evolucionar y mejorrar la informacion que muestar nuestra plataforma , ya tenemos una gran covertura con animes y mangas , pero tenemos varias falencias con personajes ,musica , actores , staff, artistas , estudios , revistas y tambien queremos añadir noticias a la plataforma , evalua de manera integral de donde podemos extraer esa informacion para complementar la que ya tenemos e implementar el nuevo panel de noticias"
 - **L2** (2026-12-26, user): "Si la idea es esa crear un resumen y enlazar a la fuente original"
