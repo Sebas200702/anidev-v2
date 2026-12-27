@@ -159,6 +159,19 @@ empty named volume is seeded with the image directory's ownership, which keeps
 it writable by the non-root user. Set `MEDIA_CACHE_DIR` / `MEDIA_CACHE_BUDGET_MB`
 (MiB, default 512) in the app environment to override the path or the budget.
 
+Optimized pictures are positional URLs, so they are not `immutable`
+(`max-age=3600, s-maxage=21600, stale-while-revalidate=604800`). The disk key
+and strong `ETag` carry a hash of the stored `src` rows
+(`@media/services/asset-signature`, cached 5 min), so a corrected picture shows
+by itself; a matching `If-None-Match` gets a `304` before any origin work.
+The route also accepts `r=` (`@utils/media-revision`; an unknown value is
+cached for 5 min only) and `v=<tag of src>` (`@media/utils/picture-tag`): a
+tagged URL is served from wherever that picture now sits and kept for a year,
+and a `v` no stored picture has, or one on a picked logo or backdrop slot, is
+redirected to the same URL without it. No page emits either yet. A rollback to
+a build without this needs a bump of `r` (`docs/runbooks/release-rollback.md`).
+A resize lane with 128 jobs waiting answers the placeholder, uncached.
+
 Music audio and video are never kept on the server: only Cloudflare keeps them
 (`@media/services/music-edge`). `/media/music/:id/(audio|video)` answers ranges
 and is never cached; `…/file` answers the whole file with

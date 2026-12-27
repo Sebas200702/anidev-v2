@@ -1,5 +1,5 @@
 /**
- * Full media list of an anime, key `anime:media:{malId}`.
+ * Full media list of an anime, key `anime:media:v<n>:{malId}`.
  *
  * @module domains/anime/cache/anime-media/cache
  * @remarks One entry per anime serves both the filtered page and the single-asset lookup.
@@ -11,5 +11,6 @@ import type { AnimeMediaItem } from '@anime/types'
 /** Cache of {@link AnimeMediaItem} arrays. */
 export const animeMediaCache = defineCache<AnimeMediaItem[]>({
   prefix: CacheKeyPrefix.AnimeMedia,
-  ttl: CacheTtl.Long,
+  // It names the pictures: a removed one must drop out within the hour.
+  ttl: CacheTtl.Medium,
 })

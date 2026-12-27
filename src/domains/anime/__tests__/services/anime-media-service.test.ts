@@ -195,17 +195,21 @@ describe('animeMediaService.getMediaItem', () => {
 })
 
 describe('animeMediaService cache wiring', () => {
-  it('caches the media list under the anime key with the long TTL', async () => {
+  it('caches the media list under the anime key for an hour', async () => {
     getMedia.mockResolvedValue(rows)
 
     await animeMediaService.getMediaPage({ malId: 1, page: 1, limit: 24 })
 
-    expect(cacheGet).toHaveBeenCalledWith('anime:media:1')
-    expect(cacheSet).toHaveBeenCalledWith('anime:media:1', expect.any(Array), {
-      ttlSeconds: CacheTtl.Long,
-    })
+    expect(cacheGet).toHaveBeenCalledWith('anime:media:v2:1')
     expect(cacheSet).toHaveBeenCalledWith(
-      'anime:media:1:stale',
+      'anime:media:v2:1',
+      expect.any(Array),
+      {
+        ttlSeconds: CacheTtl.Medium,
+      }
+    )
+    expect(cacheSet).toHaveBeenCalledWith(
+      'anime:media:v2:1:stale',
       expect.any(Array),
       { ttlSeconds: CacheTtl.Stale }
     )

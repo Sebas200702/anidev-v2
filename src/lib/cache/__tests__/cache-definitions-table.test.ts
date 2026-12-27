@@ -109,8 +109,8 @@ const ROWS: Row[] = (
       'animeMediaCache',
       '@anime/cache/anime-media/cache',
       [5],
-      'anime:media:5',
-      86400,
+      'anime:media:v2:5',
+      3600,
     ],
     [
       'animeRelatedCache',
@@ -335,14 +335,14 @@ const ROWS: Row[] = (
       '@producer/cache/producer-cache/cache',
       [5],
       'producer:details:studio-page:v6:5',
-      86400,
+      3600,
     ],
     [
       'producerMagazinePageCache',
       '@producer/cache/producer-cache/cache',
       [5],
       'producer:details:magazine-page:v6:5',
-      86400,
+      3600,
     ],
     [
       'catalogStatsCache',

@@ -57,8 +57,8 @@ export const CacheKeyPrefix = {
   /** AniSkip segments for one episode and video length. Value: `'skip-times'`. */
   SkipTimes: 'skip-times',
 
-  /** Full media asset list for an anime. Value: `'anime:media'`. */
-  AnimeMedia: 'anime:media',
+  /** Full media asset list for an anime. Versioned: `animeMedia`. */
+  AnimeMedia: `anime:media:v${CACHE_VERSIONS.animeMedia}`,
 
   /** Backdrop URL picked for an entity page banner. Value: `'anime:backdrop'`. */
   AnimeBackdrop: 'anime:backdrop',
