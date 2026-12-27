@@ -19,9 +19,9 @@ const links = webSources((Astro.props as Props).sources)
 
 {
   links.length > 0 && (
-    <section aria-labelledby="news-sources" class="flex flex-col gap-3">
+    <section aria-labelledby="news-sources" class="@container flex flex-col gap-3">
       <SectionHeading headingId="news-sources" title="Sources" kanji="出典" />
-      <ul class="grid gap-3 sm:grid-cols-2">
+      <ul class="grid gap-3 @lg:grid-cols-2">
         {links.map((source) => (
           <li class="min-w-0">
             <a href={source.url} target="_blank" rel="noopener noreferrer" class="border-border rounded-editorial hover:border-focus focus-visible:outline-focus flex h-full min-h-14 items-center justify-between gap-3 border px-3 py-2 focus-visible:outline-2">

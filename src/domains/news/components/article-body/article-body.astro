@@ -2,7 +2,8 @@
 /**
  * ArticleBody — the text of an article from its typed blocks, with artwork
  * between paragraphs and the trailer. Text only, never HTML. With `review`
- * the texts are edited in place and each doubt has its note beside it.
+ * the texts are edited in place and each doubt has its note beside it. Without
+ * it the text keeps a reading measure and images and trailer run a bit wider.
  *
  * @module domains/news/components/article-body
  * @remarks The trailer is the site's player dock: our artwork until Play, so
@@ -35,7 +36,7 @@ const pieces = bodyPieces(body, images)
 const lede = pieces.findIndex((piece) => piece.type === 'paragraph')
 ---
 
-<div class="text-on-surface flex flex-col gap-5 text-17 leading-7 text-pretty wrap-anywhere">
+<div class:list={['text-on-surface flex flex-col gap-5 text-17 leading-7 text-pretty wrap-anywhere', !review && '*:w-full *:max-w-[40rem] 2xl:text-lg 2xl:leading-8 2xl:*:max-w-[43rem]']}>
   {
     pieces.map((piece, index) => {
       if (piece.type === 'paragraph' || piece.type === 'heading' || piece.type === 'list') {
@@ -51,17 +52,17 @@ const lede = pieces.findIndex((piece) => piece.type === 'paragraph')
       }
       if (piece.type === 'image') {
         const picture = (
-          <Picture imageUrl={piece.url} alt={`Artwork of ${subjectName}`} aspectRatio="16 / 9" imageStyles="w-full" imgStyles="size-full object-cover" sizes="(min-width: 768px) 640px, 100vw" widths={mediaWidthsUpTo(1280)} width={640} height={360} />
+          <Picture imageUrl={piece.url} alt={`Artwork of ${subjectName}`} aspectRatio="16 / 9" imageStyles="w-full" imgStyles="size-full object-cover" sizes="(min-width: 1024px) 896px, 100vw" widths={mediaWidthsUpTo(1280)} width={640} height={360} />
         )
         return review ? (
           <div class="group/art relative max-w-[40rem]">
             {picture}
             <button type="button" popovertarget="review-art" class:list={['absolute top-2 right-2', ART_BUTTON]}>Change image</button>
           </div>
-        ) : picture
+        ) : <div class="max-w-[52rem]! 2xl:max-w-[56rem]!">{picture}</div>
       }
       const item = mapAnimeTrailerToMediaItem({ animeTitle: subjectName, youtubeId: piece.youtubeId, artworkUrl })
-      return item && <PlayerDock item={item} isQueueHidden />
+      return item && (review ? <PlayerDock item={item} isQueueHidden /> : <div class="max-w-[52rem]! 2xl:max-w-[56rem]!"><PlayerDock item={item} isQueueHidden /></div>)
     })
   }
 </div>
