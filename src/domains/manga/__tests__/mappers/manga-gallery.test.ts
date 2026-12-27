@@ -4,6 +4,7 @@
  * @module domains/manga/__tests__/mappers/manga-gallery
  */
 import { describe, expect, it } from 'vitest'
+import { untag } from '@media/__tests__/support/untag'
 import { mapMangaGallery } from '@manga/mappers/manga-gallery'
 
 const MAL = 'https://cdn.myanimelist.net/images/manga/3/9'
@@ -33,13 +34,13 @@ describe('mapMangaGallery', () => {
         asset(7, 'cover', `${DEX}/2.jpg`),
       ]
     )
-    expect(media.map(({ url, label }) => [url, label])).toEqual([
-      ['/media/manga/7/banner/default/1?source=anilist', undefined],
-      ['/media/manga/7/banner/large/1?source=kitsu', undefined],
-      ['/media/manga/7/volume/1', 'Vol. 1'],
-      ['/media/manga/7/cover/large/1?source=myanimelist', undefined],
+    expect(untag(media.map(({ url, label }) => [url, label]))).toEqual([
+      ['/media/manga/7/banner/default/1?source=anilist&r=2', undefined],
+      ['/media/manga/7/banner/large/1?source=kitsu&r=2', undefined],
+      ['/media/manga/7/volume/1?r=2', 'Vol. 1'],
+      ['/media/manga/7/cover/large/1?source=myanimelist&r=2', undefined],
       // Second of its group: the index counts the repeated image too.
-      ['/media/manga/7/cover/default/2?source=custom', undefined],
+      ['/media/manga/7/cover/default/2?source=custom&r=2', undefined],
     ])
   })
 })

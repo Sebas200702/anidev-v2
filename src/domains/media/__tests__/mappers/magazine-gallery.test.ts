@@ -4,6 +4,7 @@
  * @module domains/media/__tests__/mappers/magazine-gallery
  */
 import { describe, expect, it } from 'vitest'
+import { untag } from '@media/__tests__/support/untag'
 import { mapMagazineGallery } from '@media/mappers/magazine-gallery'
 import { parseMediaPath } from '@media/utils/image'
 import { getGalleryCredits } from '@anime/components/anime-media-gallery/helpers'
@@ -30,7 +31,10 @@ describe('mapMagazineGallery', () => {
   it('keeps priority order, numbered as /media resolves it', () => {
     const urls = mapMagazineGallery(83, [row(9), row(2)]).map(({ url }) => url)
     const base = '/media/magazine/83/logo/default'
-    expect(urls).toEqual([`${base}/1?source=custom`, `${base}/2?source=custom`])
+    expect(untag(urls)).toEqual([
+      `${base}/1?source=custom&r=2`,
+      `${base}/2?source=custom&r=2`,
+    ])
   })
 
   it('credits a licence other than public domain', () => {

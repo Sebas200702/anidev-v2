@@ -7,6 +7,7 @@ import { buildMediaUrl } from '@media/mappers/media-url'
 import { buildChapterHref } from '@manga/utils/manga-chapter-href'
 import type { ContinueAnimeRow, ContinueMangaRow } from '@user/types'
 import type { ContinueItem } from '@user/schemas/continue-schema'
+import { withMediaRevision } from '@utils/media-revision'
 
 /** Cards the list shows at most. */
 export const CONTINUE_LIMIT = 20
@@ -50,7 +51,9 @@ const buildAnimeItem = (
   episodeId: next?.id ?? row.episodeId,
   episodeNumber: next?.number ?? row.episodeNumber,
   episodeTitle: next ? next.title : row.episodeTitle,
-  thumbnailUrl: `/media/episode/${next?.id ?? row.episodeId}/thumbnail`,
+  thumbnailUrl: withMediaRevision(
+    `/media/episode/${next?.id ?? row.episodeId}/thumbnail`
+  ),
   progressSeconds: next ? 0 : row.progressSeconds,
   durationSeconds: next ? null : row.durationSeconds,
   href: `/anime/${row.animeId}/episode/${next?.number ?? row.episodeNumber}`,

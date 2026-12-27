@@ -11,6 +11,7 @@ import {
 } from '@anime/constants'
 import { detectMediaSource } from '@media/mappers/media-assets'
 import { buildMediaUrl } from '@media/mappers/media-url'
+import { toSlotTag } from '@media/utils/picture-tag'
 import type { MediaAsset } from '@media/types'
 import { listArtworkCandidates } from './artwork'
 
@@ -67,6 +68,7 @@ export const buildAnimeAssetUrl = (
         size: resolveSize(asset.size),
         index,
         source: detectMediaSource(asset.src),
+        version: toSlotTag(type, index, asset.src),
       })
     : ''
 
