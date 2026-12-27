@@ -21,11 +21,17 @@ import type { EntityTabInput } from '@utils/entity-route'
 const formatCount = (value: number): string =>
   value > 0 ? value.toLocaleString('en-US') : ''
 
-/** Tabs that have content: Anime exists whenever the studio has anime. */
-export const getStudioTabs = ({ summary }: StudioPage): EntityTabInput[] => [
+/** Tabs that have content: Anime with anime, Media with a stored logo. */
+export const getStudioTabs = ({
+  summary,
+  media,
+}: StudioPage): EntityTabInput[] => [
   { id: 'overview', label: 'Overview' },
   ...(summary.anime > 0
     ? [{ id: 'anime', label: 'Anime', count: summary.anime }]
+    : []),
+  ...(media.length > 0
+    ? [{ id: 'media', label: 'Media', count: media.length }]
     : []),
 ]
 

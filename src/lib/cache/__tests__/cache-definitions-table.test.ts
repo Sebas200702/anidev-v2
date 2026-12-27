@@ -320,7 +320,7 @@ const ROWS: Row[] = (
       'producerStudioPageCache',
       '@producer/cache/producer-cache/cache',
       [5],
-      'producer:details:studio-page:v4:5',
+      'producer:details:studio-page:v5:5',
       86400,
     ],
     [

@@ -31,6 +31,8 @@ import {
 import { EntityLinks } from '@people/components/entity-links'
 import { ProducerAbout } from '@producer/components/producer-about'
 import { ProducerWorks } from '@producer/components/producer-works'
+import AnimeMediaGallery from '@anime/components/anime-media-gallery/anime-media-gallery.astro'
+import { getMediaSectionProps } from '@people/components/media-section'
 import { fillYearBars } from '@producer/mappers/producer-page'
 import {
   buildGenreTags,
@@ -54,6 +56,11 @@ const animePath = buildEntityHref(target, 'anime')
 const yearBars = fillYearBars(page.perYear)
 const infoRows = buildStudioInfoRows(page)
 const genreTags = buildGenreTags(page.topGenres, 'anime')
+const gallery = getMediaSectionProps(
+  tab,
+  page.media,
+  buildEntityHref(target, 'media')
+)
 ---
 
 <EntityPage
@@ -105,6 +112,11 @@ const genreTags = buildGenreTags(page.topGenres, 'anime')
       <EntitySection id="per-year" title="Anime per year" kanji="制作数">
         <ColumnChart bars={yearBars} unit="anime" />
       </EntitySection>
+    )
+  }
+  {
+    gallery && (
+      <AnimeMediaGallery media={page.media} title={page.name} backdropUrl="" isLogoArt {...gallery} />
     )
   }
   {

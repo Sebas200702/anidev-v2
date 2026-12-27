@@ -167,6 +167,11 @@ describe('loadOgExtraSource', () => {
 })
 
 describe('staff tab cards', () => {
+  it('draws no anime numeral on the studio media tab', async () => {
+    const source = withStats({ anime: 291 })
+    expect(await loadOgExtraSource('studio', 1, 'media', source)).toBeNull()
+  })
+
   it('draws no roles numeral on the media tab', async () => {
     const source = { stats: { voices: 12, credits: 3 } } as never
     expect(await loadOgExtraSource('staff', 81, 'media', source)).toBeNull()

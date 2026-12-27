@@ -71,6 +71,7 @@ export const ogStudioCardService = {
       country: null,
       links: [],
       summary,
+      media: [],
       perYear: [],
       topGenres: [],
       popular: popular.value.list,

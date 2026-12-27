@@ -5,6 +5,7 @@
  * @remarks Showcase fixture and sample payload of the cache shape guard.
  */
 import { animeCardFixture } from '@anime/fixtures'
+import { MediaSize } from '@media/types/media-types'
 import type { StudioPage } from '@producer/services/producer-studio'
 
 export const studioPageFixture: StudioPage = {
@@ -15,6 +16,13 @@ export const studioPageFixture: StudioPage = {
   established: 'Sep 1972',
   about: 'Sunrise is a Japanese animation studio founded in 1972.',
   logoUrl: null,
+  media: [1, 2].map((index) => ({
+    id: index,
+    mediaType: 'logo',
+    size: MediaSize.DEFAULT,
+    source: 'myanimelist',
+    url: `/media/studio/247/logo/default/${index}?source=myanimelist`,
+  })),
   country: 'Japan',
   links: [{ label: 'Official website', href: 'https://example.com/' }],
   summary: { anime: 500, avgScore: 7.2, firstYear: 1977, lastYear: 2026 },

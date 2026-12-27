@@ -48,6 +48,11 @@ interface Props {
    * images are all one kind.
    */
   hasKindLabels?: boolean
+  /**
+   * Logos: shown whole on a mid-gray plate, in the grid and in the viewer, so
+   * black and white artwork both read.
+   */
+  isLogoArt?: boolean
 }
 
 const {
@@ -59,6 +64,7 @@ const {
   viewAllHref,
   trailerYoutubeId,
   hasKindLabels = true,
+  isLogoArt = false,
 } = Astro.props as Props
 const tiles = buildBentoTiles(media, limit)
 // A summary (`limit`) is too short to filter: chips belong to the full gallery.
@@ -78,7 +84,7 @@ const filters =
   })
 </script>
 
-<div data-media-gallery>
+<div data-media-gallery class:list={[isLogoArt && '[&_[data-viewer-stage]]:bg-neutral-400']}>
   <DetailSection
     id="media"
     title="Media gallery"
@@ -124,6 +130,7 @@ const filters =
             hasPreview={index < PREVIEW_TILES}
             trailerYoutubeId={trailerYoutubeId}
             hasKindTag={hasKindLabels}
+            isLogo={isLogoArt}
           />
         ))
       }

@@ -90,7 +90,7 @@ describe('versioned cache keys are byte-identical to the legacy literals', () =>
       /^manga:list:v6:\{/
     )
     expect(producerCacheKeys.studioPage(1)).toBe(
-      'producer:details:studio-page:v4:1'
+      'producer:details:studio-page:v5:1'
     )
     expect(producerCacheKeys.magazinePage(1)).toBe(
       'producer:details:magazine-page:v3:1'

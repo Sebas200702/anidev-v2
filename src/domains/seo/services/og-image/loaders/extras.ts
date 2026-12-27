@@ -126,6 +126,7 @@ export const loadOgExtraSource = async (
         ? numeral(stats.credits, 'Credits')
         : numeral(stats.voices, 'Roles')
     case 'studio':
+      if (tab === 'media') return null
       return numeral(stats.anime, 'Anime')
     case 'magazine':
       return numeral(stats.series, 'Series')

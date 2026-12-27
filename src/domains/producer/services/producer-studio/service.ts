@@ -14,12 +14,15 @@
 import { animeBackdropService } from '@anime/services/anime-backdrop'
 import { animeListService } from '@anime/services/anime-list'
 import type { StaleResult } from '@lib/cache/cache-store-types'
+import { mapEntityGallery } from '@media/mappers/entity-gallery'
 import { buildMediaUrl } from '@media/mappers/media-url'
+import { producerMediaRepository } from '@media/repositories/producer-media'
 import { toExternalLinks } from '@people/utils/external-links'
 import { formatCountry } from '@people/utils/profile-facts'
 import { buildEntitySlug } from '@utils/entity-route'
 import { producerStudioPageCache } from '@producer/cache/producer-cache'
 import {
+  PRODUCER_LOGO_MEDIA_TYPE,
   PRODUCER_POPULAR_LIMIT,
   PRODUCER_TOP_GENRES_LIMIT,
   PRODUCER_WORKS_PAGE_SIZE,
@@ -31,7 +34,6 @@ import {
   resolveProducerNames,
 } from '@producer/mappers/producer-page'
 import { producerDetailsRepository } from '@producer/repositories/producer-details'
-import { producerLogoRepository } from '@producer/repositories/producer-logo'
 import { producerNamesRepository } from '@producer/repositories/producer-names'
 import { producerStudioStatsRepository } from '@producer/repositories/producer-studio-stats'
 import type { StudioAnimePage, StudioPage } from './types'
@@ -48,13 +50,16 @@ const loadStudioPage = async (malId: number): Promise<StudioPage> => {
   const [name, ...aliases] = resolveProducerNames(names).company
   if (!producer || !name || summary.anime === 0) throw producerNotFound(malId)
 
-  const [perYear, topGenres, hasLogo, popular, links] = await Promise.all([
+  const [perYear, topGenres, logos, popular, links] = await Promise.all([
     producerStudioStatsRepository.getAnimePerYear(malId),
     producerStudioStatsRepository.getTopGenres(
       malId,
       PRODUCER_TOP_GENRES_LIMIT
     ),
-    producerLogoRepository.hasLogo(malId),
+    producerMediaRepository.getMediaByEntityAndType({
+      producerId: malId,
+      mediaType: PRODUCER_LOGO_MEDIA_TYPE,
+    }),
     animeListService.getAnimeList({
       page: 1,
       limit: PRODUCER_POPULAR_LIMIT,
@@ -70,9 +75,10 @@ const loadStudioPage = async (malId: number): Promise<StudioPage> => {
     aliases,
     established: formatEstablished(producer.established),
     about: producer.about?.trim() || null,
-    logoUrl: hasLogo
+    logoUrl: logos.length
       ? buildMediaUrl({ entity: 'studio', type: 'logo', entity_id: malId })
       : null,
+    media: mapEntityGallery('studio', malId, logos),
     country: formatCountry(producer.country) || null,
     links: toExternalLinks([
       { site: 'Official website', url: producer.website ?? '' },

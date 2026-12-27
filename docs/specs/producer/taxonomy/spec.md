@@ -80,3 +80,27 @@ that role when one is given. The filters SHALL be part of the list cache key.
 
 The studio page SHALL show the producer's country, official website and stored
 links only when present, rendering only absolute `http(s)` URLs.
+
+### Requirement: Studio media
+
+The studio page SHALL list every stored logo of the studio on
+`/studio/:malId/:slug/media`, with the anime and manga gallery and image viewer
+(no filter chips or tile tags; each image is named a logo), served through
+`/media` and ordered by `priority`. A logo SHALL be shown whole, never cropped,
+on a mid-gray plate in the grid and in the viewer, so black and white artwork
+both read. Provider placeholders SHALL be left out and an identical URL SHALL
+appear once. The `Media` tab SHALL exist only when at least one image remains;
+otherwise the URL behaves like any tab without data (302 to Overview). Overview
+SHALL preview the gallery with a "View all" link only from two images up. Title,
+card and canonical follow the other entity tabs. Magazine pages have no `Media`
+tab.
+
+#### Scenario: One logo
+
+- **WHEN** the studio has a single stored logo
+- **THEN** the page offers the `Media` tab and Overview shows no preview
+
+#### Scenario: No logo
+
+- **WHEN** the studio has no stored logo and `/studio/:malId/:slug/media` is requested
+- **THEN** the response redirects (302) to Overview

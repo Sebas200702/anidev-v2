@@ -3,7 +3,7 @@
  *
  * @module domains/producer/services/producer-studio/types
  */
-import type { AnimeCard } from '@anime/types'
+import type { AnimeCard, AnimeMediaItem } from '@anime/types'
 import type { EntityLink } from '@people/utils/external-links'
 import type { YearCount } from '@producer/mappers/producer-page'
 import type {
@@ -24,6 +24,8 @@ export interface StudioPage {
   about: string | null
   /** `/media/studio/:id/logo`, `null` without a logo. */
   logoUrl: string | null
+  /** Stored logos of the gallery, in priority order. */
+  media: AnimeMediaItem[]
   country: string | null
   /** Official website first, then the stored links. */
   links: EntityLink[]

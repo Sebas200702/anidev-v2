@@ -22,21 +22,23 @@ import { isProviderPlaceholderUrl } from '@media/utils/provider-placeholder'
  * @param assets - Rows of the entity, ordered by priority then id
  */
 export const mapEntityGallery = (
-  entity: 'character' | 'staff' | 'artist',
+  entity: 'character' | 'staff' | 'artist' | 'studio',
   entityId: number,
   assets: MediaAsset[]
 ): MediaItem[] => {
   const usable = assets.filter(({ src }) => !isProviderPlaceholderUrl(src))
+  // `/media` resolves a studio's logos by priority, the others' rows by id.
+  const isStudio = entity === 'studio'
   const addressed = mapMediaItems(
     entity,
     entityId,
-    usable.toSorted((a, b) => a.id - b.id)
+    isStudio ? usable : usable.toSorted((a, b) => a.id - b.id)
   )
   const byId = new Map(addressed.map((item) => [item.id, item]))
   const seen = new Set<string>()
   return usable.flatMap(({ id, src, duplicateOf }) => {
     if (duplicateOf != null) return []
-    const key = toPictureKey(src)
+    const key = isStudio ? src : toPictureKey(src)
     const item = byId.get(id)
     if (!item || seen.has(key)) return []
     seen.add(key)
