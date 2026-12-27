@@ -28,7 +28,10 @@ beforeEach(() => {
   resetEntityRevisions()
   dropEntityRevisions()
   repo.readXmin.mockResolvedValue('50')
-  repo.readSince.mockResolvedValue([row])
+  repo.readSince.mockResolvedValue([
+    { entityType: '*', entityId: 0, revision: 10 },
+    row,
+  ])
 })
 afterEach(() => vi.useRealTimers())
 
@@ -70,7 +73,7 @@ describe('confirmEntityRevision', () => {
   it('answers from memory for the known or an older number', async () => {
     await refreshEntityRevisions()
     expect(await confirmEntityRevision('anime', 1, 100, onRead)).toBe(true)
-    expect(await confirmEntityRevision('anime', 2, 0, onRead)).toBe(true)
+    expect(await confirmEntityRevision('anime', 2, 10, onRead)).toBe(true)
     expect(await confirmEntityRevision('anime', 1, 99, onRead)).toBe(false)
     expect(await confirmEntityRevision('music', 1, 0, onRead)).toBe(false)
     expect(onRead).not.toHaveBeenCalled()
@@ -93,7 +96,12 @@ describe('confirmEntityRevision', () => {
   it('does not ask about a number from the future', async () => {
     await refreshEntityRevisions()
     expect(
-      await confirmEntityRevision('anime', 1, Date.now() + 120_000, onRead)
+      await confirmEntityRevision(
+        'anime',
+        1,
+        Date.now() + 2 * 86_400_000,
+        onRead
+      )
     ).toBe(false)
     expect(repo.readOne).not.toHaveBeenCalled()
   })

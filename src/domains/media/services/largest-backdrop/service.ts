@@ -11,6 +11,7 @@ import {
   fetchCandidateHead,
   fetchFirstAvailable,
   type FetchedMedia,
+  markAfterOutage,
 } from '@media/utils/media-candidates'
 import type { MediaAsset } from '@media/types/media-types'
 
@@ -59,7 +60,7 @@ export const fetchLargestBackdrop = async (
   }
 
   const sizes = await Promise.all(live.map(({ buffer }) => pixelsOf(buffer)))
-  return live[sizes.indexOf(Math.max(...sizes))]
+  return markAfterOutage(live[sizes.indexOf(Math.max(...sizes))], outage)
 }
 
 /**

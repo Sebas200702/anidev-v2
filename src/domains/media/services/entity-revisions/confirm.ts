@@ -9,8 +9,11 @@ import { getEntityRevision, loadEntityRevisions } from '@utils/entity-revision'
 /** One database check per entity in this window, whatever URLs ask. */
 const RECHECK_MS = 5000
 const MAX_CHECKED = 10_000
-/** Revisions are milliseconds: one further ahead than this is made up. */
-const CLOCK_SKEW_MS = 60_000
+/**
+ * Revisions are milliseconds plus a count of changes: one further ahead than
+ * this is made up.
+ */
+const AHEAD_MS = 86_400_000
 
 const checked = new Map<string, number>()
 
@@ -37,7 +40,7 @@ export const confirmEntityRevision = async (
   const known = getEntityRevision(entityType, entityId)
   if (known === undefined) return false
   if (asked <= known) return asked === known
-  if (asked > Date.now() + CLOCK_SKEW_MS) return false
+  if (asked > Date.now() + AHEAD_MS) return false
   if (!isDueForCheck(`${entityType}:${entityId}`)) return false
   await onRead()
   try {

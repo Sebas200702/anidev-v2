@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import {
   dropEntityRevisions,
   getEntityRevision,
+  getOwnEntityRevision,
   loadEntityRevisions,
   restampMediaUrls,
 } from '@utils/entity-revision'
@@ -25,14 +26,18 @@ describe('URLs while the registry is not loaded', () => {
 })
 
 describe('URLs once loaded', () => {
-  beforeEach(() => loadEntityRevisions([row(1, 71)], { isFull: true }))
+  const baseline = (revision: number) => row(0, revision, '*')
 
-  it('carry the revision of the entity, 0 when nothing changed', () => {
+  beforeEach(() =>
+    loadEntityRevisions([baseline(36), row(1, 71)], { isFull: true })
+  )
+
+  it('carry the revision of the entity, the baseline when nothing changed', () => {
     expect(withMediaRevision('/media/anime/1/slug/poster?w=96')).toBe(
       '/media/anime/1/slug/poster?w=96&r=2&e=1z'
     )
     expect(withMediaRevision('/media/anime/2/poster')).toBe(
-      '/media/anime/2/poster?r=2&e=0'
+      '/media/anime/2/poster?r=2&e=10'
     )
   })
 
@@ -60,7 +65,7 @@ describe('URLs once loaded', () => {
     })
     expect(JSON.parse(restampMediaUrls(cached))).toEqual({
       old: '/media/anime/1/poster?r=2&e=1z',
-      none: '/media/anime/2/banner?w=96&r=2&e=0',
+      none: '/media/anime/2/banner?w=96&r=2&e=10',
       themed: '/media/anime/1/clearlogo?r=2&e=1z&on=light',
       named: '/media/anime/1/poster?v=abc&r=2',
       song: '/media/music/1/cover?r=2',
@@ -71,5 +76,23 @@ describe('URLs once loaded', () => {
   it('leave a stored path canonical', () => {
     const stored = JSON.stringify({ avatar: '/media/anime/1/banner' })
     expect(restampMediaUrls(stored)).toBe(stored)
+  })
+
+  it('tell an entity with its own number from the baseline', () => {
+    expect(getOwnEntityRevision('anime', 1)).toBe(71)
+    expect(getOwnEntityRevision('anime', 2)).toBeUndefined()
+  })
+
+  it('forget entity numbers when the registry is installed again', () => {
+    loadEntityRevisions([baseline(500)], { isFull: false })
+    expect(getEntityRevision('anime', 1)).toBe(500)
+  })
+})
+
+describe('a registry without its baseline', () => {
+  it('is not used: a half-installed one tracks only some tables', () => {
+    loadEntityRevisions([row(1, 71)], { isFull: true })
+    expect(getEntityRevision('anime', 1)).toBeUndefined()
+    expect(withMediaRevision('/media/anime/1/poster')).not.toContain('e=')
   })
 })

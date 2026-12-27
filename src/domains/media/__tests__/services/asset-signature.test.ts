@@ -1,7 +1,7 @@
 /**
  * The signature that ties cached image bytes to the stored pictures.
  */
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const cache = vi.hoisted(() => ({ cacheGet: vi.fn(), cacheSet: vi.fn() }))
 vi.mock('@lib/cache', () => cache)
@@ -15,6 +15,10 @@ vi.mock('@media/services/resolve-media-assets', () => ({
 }))
 
 import { getAssetSignature, toAssetETag } from '@media/services/asset-signature'
+import {
+  dropEntityRevisions,
+  loadEntityRevisions,
+} from '@utils/entity-revision'
 import { MediaEntity, MediaSize, MediaType } from '@media/types/media-types'
 
 const params = {
@@ -118,5 +122,59 @@ describe('getAssetSignature cost', () => {
     expect(cover).toHaveBeenCalledWith(1, { isCachedOnly: true })
     expect(resolve).not.toHaveBeenCalled()
     expect(cache.cacheSet).not.toHaveBeenCalled()
+  })
+})
+
+describe('getAssetSignature and the entity revision', () => {
+  const load = (...own: number[]) =>
+    loadEntityRevisions(
+      [
+        { entityType: '*', entityId: 0, revision: 10 },
+        ...own.map((revision) => ({
+          entityType: 'anime',
+          entityId: 1,
+          revision,
+        })),
+      ],
+      { isFull: true }
+    )
+  const entry = { hash: 'abc', tags: [], at: Date.now(), revision: 10 }
+
+  beforeEach(() => cache.cacheGet.mockResolvedValue(entry))
+  afterEach(() => dropEntityRevisions())
+
+  it('keeps a fresh entry read at the current revision', async () => {
+    load()
+    expect(await getAssetSignature(params)).toMatchObject({ revision: 10 })
+    expect(resolve).not.toHaveBeenCalled()
+  })
+
+  it('reads again once the revision moved past the entry', async () => {
+    load(71)
+    const signed = await getAssetSignature(params)
+    expect(resolve).toHaveBeenCalled()
+    expect(signed.hash).not.toBe('abc')
+    expect(signed.revision).toBe(71)
+  })
+
+  it('signs the revision, so the same src gives new bytes', async () => {
+    cache.cacheGet.mockResolvedValue(undefined)
+    load()
+    const before = await getAssetSignature(params)
+    load(71)
+    expect((await getAssetSignature(params)).hash).not.toBe(before.hash)
+  })
+
+  it('keeps the plain hash of an entity without its own revision', async () => {
+    cache.cacheGet.mockResolvedValue(undefined)
+    const unloaded = await getAssetSignature(params)
+    load()
+    expect((await getAssetSignature(params)).hash).toBe(unloaded.hash)
+  })
+
+  it('says how old the entry is when the read fails', async () => {
+    load(71)
+    resolve.mockRejectedValue(new Error('db down'))
+    expect((await getAssetSignature(params)).revision).toBe(10)
   })
 })

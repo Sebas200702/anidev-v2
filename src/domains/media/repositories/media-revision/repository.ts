@@ -6,13 +6,38 @@
 import { db } from '@db/client'
 import { mediaRevision } from '@db/schemas/media-revision'
 import { wrapDb } from '@shared/errors/db-errors'
-import { and, eq, sql } from 'drizzle-orm'
+import { and, eq, type SQL, sql } from 'drizzle-orm'
 import type { EntityRevisionRow } from '@utils/entity-revision'
 
 const columns = {
   entityType: mediaRevision.entityType,
   entityId: mediaRevision.entityId,
-  revision: mediaRevision.revision,
+  /** Raised by every committed entry, and kept by compaction. */
+  revision:
+    sql<number>`(max(${mediaRevision.revision}) + sum(${mediaRevision.weight}))::bigint`.mapWith(
+      Number
+    ),
+}
+const byEntity = [mediaRevision.entityType, mediaRevision.entityId] as const
+
+/** Entities with an entry written since the transaction `xmin`. */
+const writtenSince = (xmin: string): SQL =>
+  sql`(${mediaRevision.entityType}, ${mediaRevision.entityId}) IN (
+    SELECT entity_type, entity_id FROM media_revision
+    WHERE xid >= ${xmin}::xid8)`
+
+const readEntity = async (entityType: string, entityId: number) => {
+  const [row] = await db
+    .select(columns)
+    .from(mediaRevision)
+    .where(
+      and(
+        eq(mediaRevision.entityType, entityType),
+        eq(mediaRevision.entityId, entityId)
+      )
+    )
+    .groupBy(...byEntity)
+  return row?.revision
 }
 
 export const mediaRevisionRepository = {
@@ -41,12 +66,14 @@ export const mediaRevisionRepository = {
       db
         .select(columns)
         .from(mediaRevision)
-        .where(xmin ? sql`${mediaRevision.xid} >= ${xmin}::xid8` : undefined)
+        .where(xmin ? writtenSince(xmin) : undefined)
+        .groupBy(...byEntity)
     )
   },
 
   /**
-   * The revision of one entity, `0` when its pictures never changed.
+   * The revision of one entity; the `*` baseline when it has no entry, `0`
+   * when nothing is installed.
    *
    * @throws {DbError} When the query fails
    */
@@ -54,18 +81,10 @@ export const mediaRevisionRepository = {
     return wrapDb(
       '[READ_MEDIA_REVISION]',
       { entityType, entityId },
-      async () => {
-        const [row] = await db
-          .select(columns)
-          .from(mediaRevision)
-          .where(
-            and(
-              eq(mediaRevision.entityType, entityType),
-              eq(mediaRevision.entityId, entityId)
-            )
-          )
-        return row?.revision ?? 0
-      }
+      async () =>
+        (await readEntity(entityType, entityId)) ??
+        (await readEntity('*', 0)) ??
+        0
     )
   },
 }

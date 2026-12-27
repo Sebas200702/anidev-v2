@@ -9,6 +9,7 @@ import {
   fetchCandidateHead,
   fetchFirstAvailable,
   type FetchedMedia,
+  markAfterOutage,
 } from '@media/utils/media-candidates'
 import { measureLogoLightness } from '@media/utils/logo-lightness'
 import type { MediaAsset } from '@media/types/media-types'
@@ -47,11 +48,11 @@ export const fetchReadableLogo = async (
 
   const scores = await Promise.all(live.map(getLightnessScore))
   const [preferred] = scores
-  if (preferred >= READABLE_LOGO.minLightness) return live[0]
   const bestIndex = scores.indexOf(Math.max(...scores))
-  return scores[bestIndex] - preferred >= READABLE_LOGO.minGain
-    ? live[bestIndex]
-    : live[0]
+  const isLighter =
+    preferred < READABLE_LOGO.minLightness &&
+    scores[bestIndex] - preferred >= READABLE_LOGO.minGain
+  return markAfterOutage(live[isLighter ? bestIndex : 0], outage)
 }
 
 /**
@@ -90,5 +91,7 @@ export const fetchLogoOnLight = async (
     )
   )
   const firstDark = scores.findIndex((score) => score <= maxLightness)
-  return live[firstDark >= 0 ? firstDark : scores.indexOf(Math.min(...scores))]
+  const chosen =
+    firstDark >= 0 ? firstDark : scores.indexOf(Math.min(...scores))
+  return markAfterOutage(live[chosen], outage)
 }

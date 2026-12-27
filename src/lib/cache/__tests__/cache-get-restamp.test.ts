@@ -16,9 +16,13 @@ import { cacheGet } from '@lib/cache/cache-primitives'
 
 describe('cacheGet', () => {
   it('returns picture URLs with the revision of today', async () => {
-    loadEntityRevisions([{ entityType: 'anime', entityId: 1, revision: 71 }], {
-      isFull: true,
-    })
+    loadEntityRevisions(
+      [
+        { entityType: '*', entityId: 0, revision: 10 },
+        { entityType: 'anime', entityId: 1, revision: 71 },
+      ],
+      { isFull: true }
+    )
     await expect(cacheGet('k')).resolves.toEqual({
       url: '/media/anime/1/poster?r=2&e=1z',
     })

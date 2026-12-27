@@ -3,7 +3,8 @@
  *
  * @module lib/db/__tests__/media-revision.integration
  * @remarks Opt-in (`RUN_DB_TESTS`). Self-seeding in a reserved id range
- * (`999_063_xxx`); removed in `afterAll`.
+ * (`999_063_xxx`); removed in `afterAll`. A revision is
+ * `max(revision) + sum(weight)`, `0` without an entry.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import type { Pool as PgPool } from 'pg'
@@ -20,7 +21,8 @@ describe.skipIf(!enabled)('media_revision triggers (integration)', () => {
 
   const revision = async (id: number, type = 'staff') => {
     const { rows } = await run(
-      'SELECT revision FROM media_revision WHERE entity_type=$1 AND entity_id=$2',
+      `SELECT max(revision) + sum(weight) AS revision FROM media_revision
+       WHERE entity_type=$1 AND entity_id=$2 GROUP BY entity_id`,
       [type, id]
     )
     return rows[0] ? Number(rows[0].revision) : 0
@@ -56,14 +58,12 @@ describe.skipIf(!enabled)('media_revision triggers (integration)', () => {
     await pool.end()
   })
 
-  it('writes nothing for the first pictures of an entity', async () => {
+  it('records the first pictures of an entity, and every addition', async () => {
     await add(A, '1', '2')
-    expect(await revision(A)).toBe(0)
-  })
-
-  it('bumps when an entity that had pictures gets another', async () => {
+    const first = await revision(A)
+    expect(first).toBeGreaterThan(0)
     await add(A, '3')
-    expect(await revision(A)).toBeGreaterThan(0)
+    expect(await revision(A)).toBeGreaterThan(first)
   })
 
   it('bumps on every replacement, always to a greater number', async () => {
@@ -77,8 +77,9 @@ describe.skipIf(!enabled)('media_revision triggers (integration)', () => {
 
   it('ignores an update that changes nothing a picture depends on', async () => {
     await add(B, '1')
+    const before = await revision(B)
     await run('UPDATE staff_media SET src = src WHERE staff_id=$1', [B])
-    expect(await revision(B)).toBe(0)
+    expect(await revision(B)).toBe(before)
   })
 
   it('bumps both entities when a picture moves', async () => {
@@ -117,15 +118,16 @@ describe.skipIf(!enabled)('media_revision triggers (integration)', () => {
     )
     expect(rows).toEqual(
       [
-        'anime',
-        'artist',
-        'character',
-        'episode',
-        'magazine',
-        'manga',
-        'producer',
-        'staff',
-      ].map((name) => ({ relname: `${name}_media`, n: 4 }))
+        'anime_media',
+        'artist_media',
+        'character_media',
+        'episode_media',
+        'magazine_media',
+        'manga_media',
+        'manga_volume_info',
+        'producer_media',
+        'staff_media',
+      ].map((relname) => ({ relname, n: 4 }))
     )
   })
 })

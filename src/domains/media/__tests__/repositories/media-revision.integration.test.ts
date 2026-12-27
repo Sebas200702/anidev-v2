@@ -32,11 +32,14 @@ describe.skipIf(!enabled)('mediaRevisionRepository (integration)', () => {
     const writer = await pool.connect()
     await writer.query('BEGIN')
     await writer.query(
-      `INSERT INTO media_revision VALUES ('anime', $1, 5000000000000, now(), pg_current_xact_id())`,
+      `INSERT INTO media_revision (entity_type, entity_id, revision)
+       VALUES ('anime', $1, 4999999999999)`,
       [ID]
     )
     const xmin = await repo.readXmin()
-    expect(await repo.readOne('anime', ID)).toBe(0)
+    // Without an entry it has the baseline of the install.
+    const baseline = await repo.readOne('anime', ID)
+    expect(baseline).toBeGreaterThan(0)
     await writer.query('COMMIT')
     writer.release()
 
@@ -47,7 +50,13 @@ describe.skipIf(!enabled)('mediaRevisionRepository (integration)', () => {
       entityId: ID,
       revision: 5_000_000_000_000,
     })
-    expect(await repo.readSince()).toEqual(expect.arrayContaining(rows))
+    const all = await repo.readSince()
+    expect(all).toEqual(expect.arrayContaining(rows))
+    expect(all).toContainEqual({
+      entityType: '*',
+      entityId: 0,
+      revision: baseline,
+    })
     await pool.end()
   })
 })

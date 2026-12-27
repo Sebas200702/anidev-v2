@@ -16,7 +16,7 @@ const image = { buffer: Buffer.from('x'), mimeType: 'image/webp' }
 
 beforeEach(() => {
   resetRoute()
-  signature.mockResolvedValue({ hash: 'h', tags: [] })
+  signature.mockResolvedValue({ hash: 'h', tags: [], revision: 71 })
   service.optimizeMedia.mockResolvedValue(image)
   confirm.mockResolvedValue(true)
 })
@@ -59,4 +59,18 @@ describe('GET /media with an entity revision', () => {
     const response = await get('?r=2&e=1')
     expect(response.headers.get('Cache-Control')).toBe('public, max-age=3600')
   })
+
+  it('never keeps a year bytes read before that revision', async () => {
+    signature.mockResolvedValue({ hash: 'h', tags: [], revision: 70 })
+    const response = await get('?r=2&e=1z')
+    expect(response.headers.get('Cache-Control')).toBe(LONG)
+  })
+
+  it.each(['01', '1Z', '1z ', '1z.5'])(
+    'keeps only the canonical spelling a year, not %j',
+    async (spelling) => {
+      const response = await get(`?r=2&e=${encodeURIComponent(spelling)}`)
+      expect(response.headers.get('Cache-Control')).not.toBe(YEAR)
+    }
+  )
 })

@@ -16,6 +16,7 @@ import {
   type SemanticMediaPath,
 } from '@media/types/media-types'
 import { toPictureTag } from '@media/utils/picture-tag'
+import { getEntityRevision, getOwnEntityRevision } from '@utils/entity-revision'
 import { logger } from '@utils/logger-util'
 import type { AssetSignature, Entry } from './types'
 
@@ -41,16 +42,32 @@ export const readEntry = async (
 ): Promise<Entry | null | undefined> =>
   await cacheGet<Entry>(entryKey(params))?.catch(ignore)
 
-/** Stores and returns the signature of rows just read. */
+/** What to read before the rows, so the signature never claims too much. */
+export const readRevision = ({
+  entityType,
+  entityId,
+}: SemanticMediaPath): number => getEntityRevision(entityType, entityId) ?? 0
+
+/**
+ * Stores and returns the signature of rows just read.
+ *
+ * @remarks An entity with its own revision has it in the hash: a correction
+ * that keeps every `src` and size still makes new bytes.
+ * @param revision - From {@link readRevision}, taken before reading `rows`
+ */
 export const rememberAssetSignature = async (
   params: SemanticMediaPath,
-  rows: MediaAsset[]
+  rows: MediaAsset[],
+  revision: number
 ): Promise<AssetSignature> => {
-  const hash = digest(JSON.stringify(rows.map(({ src, size }) => [src, size])))
+  const { entityType, entityId } = params
+  const own = getOwnEntityRevision(entityType, entityId)
+  const pictures = rows.map(({ src, size }) => [src, size])
+  const hash = digest(JSON.stringify(own ? [own, pictures] : pictures))
   const tags = rows.map(({ src }) => toPictureTag(src))
-  const entry = { hash, tags, at: Date.now() }
+  const entry = { hash, tags, revision, at: Date.now() }
   await cacheSet<Entry>(entryKey(params), entry, {
     ttlSeconds: rows.length ? CacheTtl.VeryLong : EMPTY_TTL_SECONDS,
   })?.catch(ignore)
-  return { hash, tags }
+  return { hash, tags, revision }
 }

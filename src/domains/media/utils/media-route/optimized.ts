@@ -17,7 +17,7 @@ import {
 } from '@media/utils/image/optimize-util'
 import { isPickedSlot } from '@media/utils/picture-tag'
 import { isStaleMediaRevision } from '@utils/media-revision'
-import { isCurrentRevision } from './revision'
+import { isReadAt, readCurrentRevision } from './revision'
 import { cacheControlFor } from './util'
 
 interface OptimizedQuery {
@@ -59,18 +59,18 @@ const readSlotHash = async (
   parsed: SemanticMediaPath,
   pin: string | undefined,
   onRead: () => Promise<void>
-): Promise<string | undefined> => {
+): Promise<{ hash: string; revision: number } | undefined> => {
   const isNamed = pin !== undefined
   if (isNamed && isPickedSlot(parsed.mediaType, parsed.mediaId)) {
     return undefined
   }
-  const { hash, tags } = await getAssetSignature(parsed, {
+  const signature = await getAssetSignature(parsed, {
     tag: pin,
     // Before renewing a year-long answer the rows are read again.
     isForced: isNamed && request.headers.has('if-none-match'),
     onRead,
   })
-  return !isNamed || tags.includes(pin) ? hash : undefined
+  return !isNamed || signature.tags.includes(pin) ? signature : undefined
 }
 
 /**
@@ -90,17 +90,18 @@ export const serveOptimizedMedia = async (
   { w: width, q: quality, source, on: surface, r, v: pin, e }: OptimizedQuery,
   onCacheMiss: () => Promise<void>
 ): Promise<Response> => {
-  // One charge per request, whether the rows, the bytes or both are read.
+  // One charge per request, for rows, bytes or both.
   let charged: Promise<void> | undefined
   const charge = () => (charged ??= onCacheMiss())
   const isNamed = pin !== undefined
   const short = isStaleMediaRevision(r)
   // Asked first: a newer revision also changes what the slot is signed with.
-  const isCurrent =
-    !short && !pin && (await isCurrentRevision(parsed, e, charge))
-  const hash = await readSlotHash(request, parsed, pin, charge)
-  if (hash === undefined) return redirectUntagged(request.url)
-  const asset = isNamed ? undefined : hash
+  const current =
+    short || pin ? undefined : await readCurrentRevision(parsed, e, charge)
+  const signature = await readSlotHash(request, parsed, pin, charge)
+  if (signature === undefined) return redirectUntagged(request.url)
+  const asset = isNamed ? undefined : signature.hash
+  const isCurrent = isReadAt(signature, current)
   const options = { width, quality, source, surface, asset, pin }
   const toETag = (signature?: string) =>
     toAssetETag(
@@ -113,7 +114,6 @@ export const serveOptimizedMedia = async (
   // A named picture or a current revision: this URL never changes its bytes.
   const long = isNamed || isCurrent ? TAGGED_IMAGE_CACHE_CONTROL : undefined
   const fixed = short ? PLACEHOLDER_CACHE_CONTROL : long
-
   if (isMatch(request.headers.get('if-none-match'), etag)) {
     return new Response(null, {
       status: 304,

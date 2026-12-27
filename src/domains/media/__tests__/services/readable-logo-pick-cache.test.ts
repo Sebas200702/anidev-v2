@@ -72,4 +72,19 @@ describe('fetchReadableLogoCached', () => {
       expect.anything()
     )
   })
+
+  it('does not remember a pick made while a variant was down', async () => {
+    cacheGet.mockResolvedValue(null)
+    const failing = vi.fn(async (src: string) => {
+      if (src === 'light') throw new Error('timeout')
+      return Buffer.from(src)
+    })
+    const result = await fetchReadableLogoCached(
+      'k',
+      [asset('dark'), asset('light')],
+      failing
+    )
+    expect(result).toMatchObject({ isAfterOutage: true })
+    expect(cacheSet).not.toHaveBeenCalled()
+  })
 })

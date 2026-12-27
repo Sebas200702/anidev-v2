@@ -112,3 +112,10 @@ export const fetchFirstAvailable = async (
     return fetchFirstAvailable(rest, fetchBuffer, firstOutage)
   }
 }
+
+/** A pick made without comparing a variant that was down is a degraded one. */
+export const markAfterOutage = (
+  picked: FetchedMedia,
+  outage: unknown
+): FetchedMedia =>
+  outage === undefined ? picked : { ...picked, isAfterOutage: true }
