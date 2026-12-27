@@ -56,6 +56,7 @@ const portrait = getArtistPortrait(artist)
   subtitle={buildArtistSubtitle(artist)}
   imageUrl={portrait}
   imageAlt={artist.name}
+  initials={artist.name}
   imageShape="portrait"
   backdropUrl={artist.backdropUrl ?? undefined}
   stat={buildArtistStat(artist)}

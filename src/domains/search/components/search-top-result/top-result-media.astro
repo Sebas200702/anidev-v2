@@ -16,11 +16,11 @@ import type { TopResultView } from './types'
 import Wordmark from './wordmark.astro'
 
 interface Props {
-  view: Pick<TopResultView, 'imageUrl' | 'shape' | 'title' | 'isLogoArt'>
+  view: Pick<TopResultView, 'imageUrl' | 'shape' | 'title' | 'isLogoArt' | 'personName'>
 }
 
 const { view } = Astro.props as Props
-const { imageUrl, shape, title, isLogoArt } = view
+const { imageUrl, shape, title, isLogoArt, personName } = view
 const frame = {
   poster: 'aspect-2/3 w-24 @3xl:w-36',
   book: 'manga-spine aspect-2/3 w-24 @3xl:w-36',
@@ -30,9 +30,10 @@ const frame = {
 }[shape]
 const wordmark = title.length > 8 ? title.slice(0, 8) : title
 const box = 'border-border-strong rounded-editorial shrink-0 overflow-hidden border'
-const art = imageUrl && {
-  imageUrl: toLargeMediaUrl(imageUrl),
-  smallImageUrl: toLqipUrl(imageUrl),
+const art = (imageUrl || personName) && {
+  imageUrl: toLargeMediaUrl(imageUrl ?? ''),
+  initials: personName,
+  smallImageUrl: toLqipUrl(imageUrl ?? ''),
   alt: '',
   sizes: '(min-width: 48rem) 160px, 96px',
   widths: mediaWidthsUpTo(320),

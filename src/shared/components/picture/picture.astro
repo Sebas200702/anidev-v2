@@ -27,6 +27,7 @@
  *
  * @see {@link PictureProps}
  */
+import { Initials } from '@components/initials'
 import { HIDE_ON_ERROR_ATTRIBUTE, PICTURE_ATTRIBUTE } from './script'
 import { resolvePicture } from './model'
 import type { PictureProps as Props } from './types'
@@ -42,7 +43,8 @@ const wrapperProps = view.lightSrcset ? { class: 'contents' } : {}
   style={view.figureStyle}
   {...(view.hideOnError ? { [HIDE_ON_ERROR_ATTRIBUTE]: '' } : {})}
 >
-  <Wrapper {...wrapperProps}>
+  {view.initials && <Initials name={props.initials as string} />}
+  {(view.src || !view.initials) && <Wrapper {...wrapperProps}>
     {view.lightSrcset && <source media="(prefers-color-scheme: light)" srcset={view.lightSrcset} sizes={view.sizes} />}
     <img
       class={view.imgClass}
@@ -59,7 +61,7 @@ const wrapperProps = view.lightSrcset ? { class: 'contents' } : {}
       {...{ [PICTURE_ATTRIBUTE]: '' }}
       {...view.attrs}
     />
-  </Wrapper>
+  </Wrapper>}
 </figure>
 
 <script>

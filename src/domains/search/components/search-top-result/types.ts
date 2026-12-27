@@ -43,6 +43,8 @@ export interface TopResultView {
   href: string
   imageUrl?: string
   shape: QuickSearchThumb
+  /** Staff or artist name: initials stand in for a missing image. */
+  personName?: string
   /** The image is a studio logo, drawn on its plate. */
   isLogoArt?: boolean
   /** Art of the duotone backdrop (the record's, or its best-known work's). */

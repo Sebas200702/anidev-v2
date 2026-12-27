@@ -58,6 +58,10 @@ export const toLqipUrl = (url: string): string => {
 export const toLightSurfaceUrl = (url: string): string =>
   isMediaUrl(url) ? withParams(url, { on: 'light' }) : url
 
+/** Asks `/media` to fail, not stand in, when there is no picture. */
+export const toNoStandInUrl = (url: string): string =>
+  isMediaUrl(url) ? withParams(url, { fallback: 'none' }) : url
+
 /** `/media/manga/2/cover/small` → `/media/manga/2/cover/large`. */
 export const toLargeMediaUrl = (url: string): string =>
   isMediaUrl(url) ? url.replace(/\/small(?=$|\?)/, '/large') : url

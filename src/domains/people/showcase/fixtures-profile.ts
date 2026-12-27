@@ -44,6 +44,7 @@ export const personProfileFixture: PersonProfile = {
   name: 'Mizuki, Nana',
   imageUrl: '/media/staff/81/poster/large',
   favorites: 9000,
+  pictureCredit: 'https://x.com/NM_NANAPARTY',
   givenName: '奈々',
   familyName: '水樹',
   birthday: '1980-01-21',

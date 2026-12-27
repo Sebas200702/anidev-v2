@@ -60,7 +60,7 @@ export const CACHE_VERSIONS = {
   characterProfile: 5,
   characterAppearances: 4,
   personVoices: 4,
-  personProfile: 4,
+  personProfile: 5,
   personCredits: 4,
   peopleMedia: 3,
   personDecadeAnime: 4,

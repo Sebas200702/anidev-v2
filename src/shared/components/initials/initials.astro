@@ -1,0 +1,25 @@
+---
+/**
+ * Initials — the plate of a person or group without a picture.
+ *
+ * @module shared/components/initials
+ * @remarks
+ * Fills its positioned parent and scales with it (`src/styles/initials.css`),
+ * from a 40 px thumbnail to the hero. Decorative: the name is beside it.
+ * `Picture` draws it through its `initials` prop.
+ *
+ * @example
+ * ```astro
+ * <Initials name="Mercury, Freddie" />
+ * ```
+ */
+import { getInitials } from '@utils/initials'
+
+interface Props {
+  name: string
+}
+
+const { name } = Astro.props as Props
+---
+
+<span aria-hidden="true" class="media-initials"><span data-letters={getInitials(name)}></span></span>

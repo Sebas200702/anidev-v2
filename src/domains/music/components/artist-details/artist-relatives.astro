@@ -11,7 +11,6 @@ import { EntitySection } from '@components/entity-page'
 import { PortraitCard } from '@components/portrait-card'
 import { buildArtistSlug, buildArtistTabHref } from '@music/utils/artist-page-tab'
 import type { ArtistRelative } from '@music/types'
-import { toMediaPlaceholderUrl } from '@utils/media-placeholder'
 
 interface Props {
   id: string
@@ -27,7 +26,8 @@ const grid = 'grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4'
 const cards = groups.map((group) =>
   group.map((artist) => ({
     name: artist.name,
-    imageUrl: artist.imageUrl ?? toMediaPlaceholderUrl('staff-photo'),
+    imageUrl: artist.imageUrl,
+    placeholder: 'staff-photo' as const,
     href: buildArtistTabHref({ id: artist.id, slug: buildArtistSlug(artist.name), tab: 'overview' }),
   }))
 )

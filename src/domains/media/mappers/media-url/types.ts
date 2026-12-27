@@ -24,4 +24,5 @@ export interface BuildMediaUrlInput {
     | 'tmdb'
     | 'custom'
     | 'youtube'
+    | 'x'
 }

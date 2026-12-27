@@ -10,6 +10,7 @@
  */
 import {
   type CSSProperties,
+  type ReactNode,
   type SyntheticEvent,
   useEffect,
   useRef,
@@ -60,21 +61,36 @@ export function Picture(props: Readonly<ReactPictureProps>) {
       style={parseStyle(view.figureStyle)}
       {...(view.hideOnError ? { [HIDE_ON_ERROR_ATTRIBUTE]: '' } : {})}
     >
-      {view.lightSrcset ? (
-        <picture className="contents">
-          <source
-            media="(prefers-color-scheme: light)"
-            srcSet={view.lightSrcset}
-            sizes={view.sizes}
-          />
-          {image}
-        </picture>
-      ) : (
-        image
+      {view.initials && (
+        <span aria-hidden="true" className="media-initials">
+          <span data-letters={view.initials} />
+        </span>
       )}
+      {view.initials && !view.src ? null : <Themed view={view}>{image}</Themed>}
     </figure>
   )
 }
+
+/** Adds the light-scheme source when the image has one. */
+const Themed = ({
+  view,
+  children,
+}: {
+  view: ReturnType<typeof resolvePicture>
+  children: ReactNode
+}) =>
+  view.lightSrcset ? (
+    <picture className="contents">
+      <source
+        media="(prefers-color-scheme: light)"
+        srcSet={view.lightSrcset}
+        sizes={view.sizes}
+      />
+      {children}
+    </picture>
+  ) : (
+    children
+  )
 
 const imgProps = (
   view: ReturnType<typeof resolvePicture>,

@@ -25,6 +25,7 @@ export type ImageSource =
   | 'tmdb'
   | 'custom'
   | 'youtube'
+  | 'x'
 
 /**
  * Options passed to {@link optimizeImageBuffer} and merged by {@link normalizeOptimizeOptions}.

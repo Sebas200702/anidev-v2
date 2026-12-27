@@ -18,36 +18,13 @@ import {
 import { isPickedSlot } from '@media/utils/picture-tag'
 import { isStaleMediaRevision } from '@utils/media-revision'
 import { isReadAt, readCurrentRevision } from './revision'
+import {
+  isMatch,
+  type OptimizedQuery,
+  redirectUntagged,
+  refuse,
+} from './answers'
 import { cacheControlFor } from './util'
-
-interface OptimizedQuery {
-  w?: number
-  q?: number
-  source?: ImageSource
-  on?: 'light'
-  r?: string
-  v?: string
-  e?: string
-}
-
-const isMatch = (header: string | null, etag: string): boolean =>
-  (header ?? '')
-    .split(',')
-    .some((tag) => tag.trim().replace(/^W\//, '') === etag)
-
-/** Sends a tag no stored picture has to the same URL without it. */
-const redirectUntagged = (url: string): Response => {
-  const { pathname, searchParams } = new URL(url)
-  searchParams.delete('v')
-  const query = searchParams.toString()
-  return new Response(null, {
-    status: 302,
-    headers: {
-      Location: query ? `${pathname}?${query}` : pathname,
-      'Cache-Control': PLACEHOLDER_CACHE_CONTROL,
-    },
-  })
-}
 
 /**
  * Signature of the slot, or `undefined` when the tag the URL names cannot be
@@ -87,9 +64,10 @@ const readSlotHash = async (
 export const serveOptimizedMedia = async (
   request: Request,
   parsed: NonNullable<ReturnType<typeof mediaService.parsePath>>,
-  { w: width, q: quality, source, on: surface, r, v: pin, e }: OptimizedQuery,
+  query: OptimizedQuery,
   onCacheMiss: () => Promise<void>
 ): Promise<Response> => {
+  const { w: width, q: quality, source, on: surface, r, v: pin, e } = query
   // One charge per request, for rows, bytes or both.
   let charged: Promise<void> | undefined
   const charge = () => (charged ??= onCacheMiss())
@@ -127,7 +105,8 @@ export const serveOptimizedMedia = async (
   const image = await mediaService.optimizeMedia(parsed, options, {
     onCacheMiss: charge,
   })
-  if (image.isGone) return redirectUntagged(request.url)
+  const refused = refuse(request.url, query, image)
+  if (refused) return refused
   const body = new Uint8Array(
     image.buffer.buffer as ArrayBuffer,
     image.buffer.byteOffset,

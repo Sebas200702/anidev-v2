@@ -42,6 +42,11 @@ export const detectMediaSource = (src: string): MediaSource => {
       return 'tmdb'
     }
 
+    // The only X host pictures are served from.
+    if (host === 'pbs.twimg.com') {
+      return 'x'
+    }
+
     if (host.includes('youtube')) {
       return 'youtube'
     }

@@ -6,10 +6,27 @@
  * @remarks
  * Same blur-up as `Picture`: a tiny low-quality copy (`?w=16&q=1` from
  * `/media`) sits blurred under the image and fades out once it loads.
- * Images off `/media` have no tiny copy and render plain.
+ * Images off `/media` have no tiny copy and render plain. A person or group
+ * (`initials` is their name) gets the `Initials` plate instead of the blur.
  */
-import { toLqipUrl, toSizedMediaUrl } from '@utils/media-variant'
+import { getInitials } from '@utils/initials'
+import {
+  toLqipUrl,
+  toNoStandInUrl,
+  toSizedMediaUrl,
+} from '@utils/media-variant'
 import { make } from './elements'
+
+/** DOM twin of `Initials.astro`. */
+const makeInitials = (name: string) => {
+  const plate = make('span', 'media-initials')
+  plate.setAttribute('aria-hidden', 'true')
+  const letters = make('span', '')
+  // Drawn by CSS, so the row's text stays the name.
+  letters.dataset.letters = getInitials(name)
+  plate.append(letters)
+  return plate
+}
 
 /**
  * Wraps the image in a `relative overflow-hidden` span carrying
@@ -27,14 +44,18 @@ export const makePicture = (
   className: string,
   width?: number,
   hasPlaceholder = true,
-  hideOnError = false
+  hideOnError = false,
+  initials?: string
 ): HTMLElement => {
   // Positioned slots (the preview hero) keep their own `absolute`.
   const position = /\b(absolute|fixed)\b/.test(className) ? '' : 'relative '
   const frame = make('span', `${position}block overflow-hidden ${className}`)
   const lqip = toLqipUrl(src)
+  const plate = initials ? makeInitials(initials) : null
+  if (plate) frame.append(plate)
+  if (!src) return frame
   const placeholder =
-    !hasPlaceholder || lqip === src
+    plate || !hasPlaceholder || lqip === src
       ? null
       : make(
           'img',
@@ -48,7 +69,15 @@ export const makePicture = (
   }
   const image = make('img', 'relative size-full object-cover')
   // Listener first: a cached image can fire `load` as soon as `src` is set.
-  image.addEventListener('load', () => placeholder?.classList.add('opacity-0'))
+  image.addEventListener('load', () => {
+    placeholder?.classList.add('opacity-0')
+    plate?.remove()
+  })
+  if (plate) {
+    image.addEventListener('error', () => {
+      image.style.visibility = 'hidden'
+    })
+  }
   if (hideOnError) {
     image.addEventListener('error', () => {
       frame.hidden = true
@@ -57,7 +86,8 @@ export const makePicture = (
   image.setAttribute('alt', '')
   image.setAttribute('loading', 'lazy')
   image.setAttribute('decoding', 'async')
-  image.setAttribute('src', width ? toSizedMediaUrl(src, width) : src)
+  const url = plate ? toNoStandInUrl(src) : src
+  image.setAttribute('src', width ? toSizedMediaUrl(url, width) : url)
   frame.append(image)
   return frame
 }

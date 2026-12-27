@@ -25,6 +25,7 @@ const { artists, allHref } = Astro.props as Props
               name={artist.name}
               href={buildArtistTabHref({ id: artist.id, slug: buildArtistSlug(artist.name), tab: 'overview' })}
               imageUrl={artist.imageUrl}
+              placeholder="staff-photo"
               footerLabel={artist.topSong ? 'Top song' : undefined}
               footerText={artist.topSong ? `${artist.topSong.title} — ${artist.topSong.animeTitle}` : undefined}
             />

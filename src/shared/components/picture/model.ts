@@ -10,8 +10,14 @@ import {
   getMediaPlaceholderUrl,
   isMediaPlaceholderUrl,
 } from '@utils/media-placeholder'
-import { toLightSurfaceUrl, toMediaSrcSet } from '@utils/media-variant'
-import type { PictureImgAttrs, PictureProps } from './types'
+import { getInitials } from '@utils/initials'
+import {
+  toLightSurfaceUrl,
+  toMediaSrcSet,
+  toNoStandInUrl,
+} from '@utils/media-variant'
+import { imageClass, logoAttrs, normalize } from './attrs'
+import type { PictureProps } from './types'
 
 /** What a renderer needs to draw one Picture. */
 export interface PictureView {
@@ -31,41 +37,8 @@ export interface PictureView {
   /** Extra `<img>` attributes (title-logo hooks plus the caller's). */
   attrs: Record<string, string>
   hideOnError: boolean
-}
-
-const normalize = (attrs: PictureImgAttrs = {}): Record<string, string> => {
-  const out: Record<string, string> = {}
-  for (const [key, value] of Object.entries(attrs)) {
-    if (value === undefined || value === false) continue
-    out[key] = value === true ? '' : value
-  }
-  return out
-}
-
-const imageClass = (props: PictureProps) => {
-  const { sizing = 'fill', fit = 'object-cover object-center' } = props
-  const bySizing: Record<string, string> = {
-    fill: `relative h-full w-full ${fit}`,
-    natural: 'block h-full w-auto',
-    none: '',
-  }
-  const base = bySizing[sizing] ?? 'block h-auto w-full'
-  return [base, props.imgStyles].filter(Boolean).join(' ')
-}
-
-const logoAttrs = (props: PictureProps): PictureImgAttrs => {
-  if (!props.isTitleLogo) return {}
-  const dark = props.imageUrl
-  const light = toLightSurfaceUrl(dark)
-  return {
-    'data-title-logo': '',
-    'data-dark-src': dark,
-    'data-light-src': light,
-    ...(props.sizes !== undefined && {
-      'data-dark-srcset': toMediaSrcSet(dark, props.widths),
-      'data-light-srcset': toMediaSrcSet(light, props.widths),
-    }),
-  }
+  /** Letters drawn under the image of a person or group. */
+  initials?: string
 }
 
 /** The hatch plate behind the image, or `undefined` when there is none. */
@@ -109,8 +82,10 @@ export const resolvePicture = (
   // Only a title logo has theme variants.
   const themeMode = props.isTitleLogo ? localsThemeMode : undefined
   const themed = optimize && themeMode === 'light'
-  const url = themed ? toLightSurfaceUrl(props.imageUrl) : props.imageUrl
-  const plate = plateUrl(props, optimize, url)
+  const source = themed ? toLightSurfaceUrl(props.imageUrl) : props.imageUrl
+  const initials = props.initials ? getInitials(props.initials) : undefined
+  const url = initials ? toNoStandInUrl(source) : source
+  const plate = initials ? undefined : plateUrl(props, optimize, url)
   const style = [
     props.aspectRatio &&
       isSafeAspectRatio(props.aspectRatio) &&
@@ -142,5 +117,6 @@ export const resolvePicture = (
       ...normalize(props.imgAttrs),
     },
     hideOnError: props.hideOnError ?? false,
+    initials,
   }
 }

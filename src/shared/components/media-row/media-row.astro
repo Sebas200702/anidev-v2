@@ -21,6 +21,7 @@ import type { MediaRowProps } from './types'
 
 const { title, titleEnglish, titleJapanese, href, imageUrl, placeholder = 'character-portrait', badge, meta, spine } =
   Astro.props as MediaRowProps
+const initials = placeholder === 'staff-photo' ? title : undefined
 ---
 
 <div class="flex min-w-0 items-center gap-1">
@@ -30,8 +31,8 @@ const { title, titleEnglish, titleJapanese, href, imageUrl, placeholder = 'chara
   >
     <span class:list={['border-border rounded-editorial relative h-16 w-12 shrink-0 overflow-hidden border', spine && 'manga-spine']}>
       {
-        imageUrl ? (
-          <Picture imageUrl={imageUrl} smallImageUrl={toLqipUrl(imageUrl)} sizes="48px" widths={MEDIA_THUMB_WIDTHS} imageStyles="size-full" fit="portrait-crop" width={48} height={64} alt="" />
+        imageUrl || initials ? (
+          <Picture imageUrl={imageUrl ?? ''} initials={initials} sizes="48px" widths={MEDIA_THUMB_WIDTHS} imageStyles="size-full" fit="portrait-crop" width={48} height={64} alt="" />
         ) : (
           <MediaPlaceholder kind={placeholder} tier="small" />
         )

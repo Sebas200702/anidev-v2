@@ -40,7 +40,8 @@ export const makeIcon = (
 export const makeThumb = (
   shape: QuickSearchThumb,
   imageUrl?: string,
-  isLogoArt?: boolean
+  isLogoArt?: boolean,
+  initials?: string
 ) => {
   const thumb = make(
     'span',
@@ -49,7 +50,10 @@ export const makeThumb = (
   // Thumbs draw at most 48 px: ask /media for 2× that, blurred up.
   // Logo art brings its plate and takes it away when it cannot load.
   const frame = isLogoArt ? `size-full ${LOGO_ART_PLATE_CLASS}` : 'size-full'
-  if (imageUrl) thumb.append(makePicture(imageUrl, frame, 96, true, isLogoArt))
+  if (imageUrl || initials)
+    thumb.append(
+      makePicture(imageUrl ?? '', frame, 96, true, isLogoArt, initials)
+    )
   return thumb
 }
 
