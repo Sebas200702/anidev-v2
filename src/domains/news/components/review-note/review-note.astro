@@ -1,0 +1,46 @@
+---
+/**
+ * ReviewNote — what is wrong with a marked sentence, and what the sources
+ * reported about it. A source's own text is never stored.
+ *
+ * @module domains/news/components/review-note
+ */
+import { Icon } from '@components/icon'
+import { IconExternalLink } from '@components/icon/icons'
+import type { Doubt } from '@news/utils/news-doubts'
+import { doubtLabel } from '@news/utils/news-doubts/labels'
+import { evidenceFor } from '@news/utils/review-doubts'
+import type { FactRow } from '@news/utils/review-view'
+
+interface Props {
+  doubts: Doubt[]
+  facts: FactRow[]
+  /** For a doubt whose sentence is not beside it. */
+  where?: string
+}
+
+const { doubts, facts, where } = Astro.props as Props
+---
+
+<aside class="border-warning text-on-surface flex max-w-[40rem] flex-col gap-4 self-start border-l-2 border-dashed pl-3 text-sm leading-6">
+  {doubts.map((doubt) => (
+    <div class="flex flex-col items-start gap-1">
+      <p class="font-label text-warning text-11 font-bold tracking-[0.08em] uppercase">{where && `In the ${where}: `}{doubtLabel(doubt)}</p>
+      {doubt.detail && <p>{doubt.detail}</p>}
+      <ul class="text-on-surface-muted flex flex-col gap-1">
+        {evidenceFor(doubt, facts).map((fact) => (
+          <li class="wrap-anywhere">
+            {fact.name}: <span class="text-on-surface">{fact.value}</span>
+            {fact.sources.map((source) => source.url && (
+              <a href={source.url} target="_blank" rel="noopener noreferrer" class="text-editorial-ink focus-visible:outline-focus ml-1.5 inline-flex min-h-6 items-center gap-1 underline focus-visible:outline-2">
+                {source.name}
+                <Icon icon={IconExternalLink} aria-hidden="true" class="size-3.5" />
+                <span class="sr-only">(opens in a new tab)</span>
+              </a>
+            ))}
+          </li>
+        ))}
+      </ul>
+    </div>
+  ))}
+</aside>

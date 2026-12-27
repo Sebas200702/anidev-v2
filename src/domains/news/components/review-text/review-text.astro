@@ -1,0 +1,21 @@
+---
+/**
+ * ReviewText — a text with the words in doubt marked.
+ *
+ * @module domains/news/components/review-text
+ */
+import type { Doubt } from '@news/utils/news-doubts'
+import { markQuotes } from '@news/utils/mark-quotes'
+
+interface Props {
+  text: string
+  doubts?: Doubt[]
+}
+
+const { text, doubts = [] } = Astro.props as Props
+const parts = markQuotes(text, doubts.flatMap((doubt) => doubt.quote ?? []))
+---
+
+{parts.map((part) => part.isMarked
+  ? <mark class="bg-warning/20 text-on-surface border-warning border-b-2 border-dashed">{part.text}</mark>
+  : part.text)}

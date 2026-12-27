@@ -1,36 +1,23 @@
 ---
 /**
- * Editing one article (`/news/review/:id`).
+ * One article of the review queue (`/news/review/:id`), so a reload, the back
+ * button and a link work. Editors only; anybody else gets the not-found page.
  *
  * @module pages/news/review/[id]
- * @remarks Editors only; anybody else gets the not-found page, before anything
- * is read. Never cached or indexed.
  */
 import { config } from '@config/index'
 import Base from '@layouts/base-layout.astro'
-import { ReviewFacts } from '@news/components/review-facts'
-import { ReviewForm } from '@news/components/review-form'
+import { ReviewScreen } from '@news/components/review-screen'
 import { reviewPageService } from '@news/services/review-pages'
 
-const view = await reviewPageService.article(Astro.locals, Astro.params.id)
-if (!view) return new Response(null, { status: 404 })
+const page = await reviewPageService.page(Astro.locals, {
+  id: Astro.params.id ?? '',
+})
+if (!page) return new Response(null, { status: 404 })
 Astro.response.headers.set('Cache-Control', 'private, no-store')
 Astro.response.headers.set('X-Robots-Tag', 'noindex')
-const { status, type } = view.article
 ---
 
-<Base title="Review draft - AniDev" description="Private news review." url={Astro.url.pathname} imageUrl={config.baseImage} noIndex>
-  <div class="page-gutter flex flex-col gap-6 py-8">
-    <header class="flex flex-col gap-1">
-      <p class="kicker">{status} · {type}</p>
-      <h1 class="font-heading text-on-surface text-32 font-bold">Edit article</h1>
-      <a href="/news/review" class="focus-visible:outline-focus text-on-surface flex min-h-11 items-center self-start text-sm underline focus-visible:outline-2">Back to the queue</a>
-    </header>
-    <div class="grid gap-x-10 gap-y-8 xl:grid-cols-[minmax(0,1fr)_28rem]">
-      <ReviewForm view={view} />
-      <aside class="flex min-w-0 flex-col gap-6">
-        <ReviewFacts facts={view.facts} sources={view.sources} />
-      </aside>
-    </div>
-  </div>
+<Base title="Review an article | AniDev" description="Edit a news article." url={`${config.baseUrl}/news/review`} imageUrl={config.baseImage} noIndex>
+  <ReviewScreen page={page} />
 </Base>

@@ -26,6 +26,10 @@ const holds = (
   return all.toLowerCase().includes(quote.toLowerCase())
 }
 
+const isFilled = (code: string, { entry, opening }: NewsContent) =>
+  (code === 'no-entry' && entry !== null) ||
+  (code === 'no-artwork' && opening !== null)
+
 /** Changed text is a person's; the model name stays for the queue. */
 export const draftOf = (article: ReviewArticle, content: NewsContent) => {
   const stored = newsBodySchema.parse(article.body)
@@ -38,9 +42,11 @@ export const draftOf = (article: ReviewArticle, content: NewsContent) => {
   return {
     ...next,
     checkFlags: remapFlags(article.checkFlags, content, next.body),
-    // A doubt about words that are gone goes with them.
+    // A doubt about words that are gone, or a gap now filled, goes with them.
     doubts: article.doubts.filter(
-      (doubt) => !doubt.quote || holds(next, doubt.quote)
+      (doubt) =>
+        !isFilled(doubt.code, content) &&
+        (!doubt.quote || holds(next, doubt.quote))
     ),
     composedBy: changed ? ('person' as const) : article.composedBy,
   }

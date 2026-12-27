@@ -61,7 +61,7 @@ describe.skipIf(!enabled)('news-review', () => {
     ).toBeNull()
     expect(
       await review.transition(id, updatedAt, 'draft', 'discarded')
-    ).toEqual({ id, slug: 'status' })
+    ).toEqual({ id, slug: 'status', version: (await read(id)).updatedAt })
   })
 
   it('rewrites an edited draft only when told, and keeps a slug once public', async () => {

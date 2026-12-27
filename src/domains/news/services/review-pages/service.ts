@@ -1,42 +1,56 @@
 /**
- * What the review pages render. Each read checks the editor first; `null` is
- * the page's 404.
+ * What the review page renders. The editor is checked before anything is
+ * read; `null` is the page's 404.
  *
  * @module domains/news/services/review-pages/service
  */
 import { editorIdOf } from '@news/policies/editor'
 import { newsReviewRepository } from '@news/repositories/news-review'
 import { int32IdSchema } from '@shared/schemas/query-schema'
-import { loadCard } from './card'
-import { loadEditView } from './edit'
+import { loadRow } from './rows'
+import { loadSelected } from './selected'
+import type { ReviewPage, ReviewTab } from './types'
 
 const LISTED = 30
-const RECENT = 10
 
 type Locals = Pick<App.Locals, 'user'>
 
-const ofArticle = async <T>(
-  locals: Locals,
-  rawId: string | undefined,
-  load: (id: number) => Promise<T | null>
-): Promise<T | null> => {
-  if (!editorIdOf(locals) || !/^[1-9]\d*$/.test(rawId ?? '')) return null
-  const id = int32IdSchema.safeParse(Number(rawId))
-  return id.success ? load(id.data) : null
+const idOf = (raw: string): number | null => {
+  if (!/^[1-9]\d*$/.test(raw)) return null
+  const id = int32IdSchema.safeParse(Number(raw))
+  return id.success ? id.data : null
 }
 
 export const reviewPageService = {
-  /** Drafts newest first, and what was published lately. */
-  async queue(locals: Locals) {
+  async page(
+    locals: Locals,
+    { id: raw, tab: asked }: { id?: string; tab?: string | null } = {}
+  ): Promise<ReviewPage | null> {
     if (!editorIdOf(locals)) return null
-    const [ids, published] = await Promise.all([
-      newsReviewRepository.listDraftIds(LISTED),
-      newsReviewRepository.listPublished(RECENT),
-    ])
-    const cards = await Promise.all(ids.map(loadCard))
-    return { drafts: cards.flatMap((card) => card ?? []), published }
-  },
+    const named = raw === undefined ? null : idOf(raw)
+    if (raw !== undefined && named === null) return null
+    const chosen = named ? await loadSelected(named) : null
+    if (named && !chosen) return null
 
-  article: (locals: Locals, rawId: string | undefined) =>
-    ofArticle(locals, rawId, loadEditView),
+    const [drafts, published] = await Promise.all([
+      newsReviewRepository.listDraftIds(LISTED),
+      newsReviewRepository.listPublished(LISTED),
+    ])
+    const isPublic = chosen
+      ? chosen.status === 'published'
+      : asked === 'published'
+    const tab: ReviewTab = isPublic ? 'published' : 'waiting'
+    const listed = isPublic
+      ? published.map((item) => loadRow(item.id, item))
+      : drafts.map((id) => loadRow(id))
+    const rows = (await Promise.all(listed)).flatMap((row) => row ?? [])
+    const first = rows[0]?.id
+    return {
+      tab,
+      counts: { waiting: drafts.length, published: published.length },
+      rows,
+      selected: chosen ?? (first ? await loadSelected(first) : null),
+      isChosen: chosen !== null,
+    }
+  },
 }

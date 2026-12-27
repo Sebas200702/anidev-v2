@@ -115,6 +115,6 @@ export const moveArticle = async (
     .update(newsArticle)
     .set({ status: to, updatedAt: sql`now()` })
     .where(and(sameVersion(id, version), eq(newsArticle.status, from)))
-    .returning(saved)
+    .returning({ ...saved, version: sql<string>`updated_at::text` })
   return row ?? null
 }

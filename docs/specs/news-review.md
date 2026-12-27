@@ -40,18 +40,34 @@ between paragraphs, the same on every run.
 
 ## Review page
 
-`/news/review` lists the drafts, newest first: why each one waits, its text with
-the doubted words marked, artwork, facts and source links, with Publish, Edit
-and Discard (undone from the toast). Below, the recently published ones, marked
-automatic or by a person, with Edit and Unpublish.
+`/news/review` shows a list (thumbnail, title, age, one short reason) with the
+tabs Waiting and Published (`?tab=published`), and the selected article beside
+it, drawn with the public article components. `/news/review/:id` is that
+article; on a phone it fills the screen with a link back to the list. The
+opening is shorter than the public one so that the first doubt is in view, and a
+phone names that doubt above it, with a jump to the sentence. A draft only a
+person may publish says which kind it is (`Obituary: confirm it`).
 
-Edit (`/news/review/:id`): headline, summary, paragraphs, linked entry and
-artwork, with Save and Rewrite with AI.
+- Every stored doubt is shown once: beside the first text holding its words,
+  marked, with the facts reported and their source links; otherwise in the line
+  above the article (`@news/utils/review-doubts`).
+- Title, summary and paragraphs are edited in place as plain text; pasted or
+  broken lines become one line. The images
+  and the linked entry are picked in popovers. Changing the entry clears the
+  images; its artwork can be chosen after saving.
+- The action bar holds Publish, Rewrite with AI and Discard, or View on site and
+  Unpublish. Save appears after a change and Publish is off until then. Leaving
+  unsaved text asks first.
+- Publish and Unpublish ask; Discard does not. Discard and Unpublish offer Undo.
+  After Publish or Discard the next article opens.
+- Up and down arrows move in the list.
+- Without JavaScript the list and the article can be read; nothing can be sent.
 
 ## Rules
 
 - Save never publishes. A save that changes the text sets
-  `composed_by = 'person'`; doubts about words that are gone are dropped.
+  `composed_by = 'person'`; doubts about words that are gone are dropped, and
+  so are a missing entry or artwork once one is chosen.
 - Save, publish and status actions carry the version they were based on. A
   stale one is refused and the text stays in the browser.
 - Publish also carries a fingerprint of the sources and links shown; if they

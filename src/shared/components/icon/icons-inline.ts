@@ -56,6 +56,7 @@ export {
   IconSettings,
   IconShare2,
   IconShieldCheck,
+  IconSparkles,
   IconSun,
   IconTrash,
   IconTypography,

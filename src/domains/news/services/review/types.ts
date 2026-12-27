@@ -23,6 +23,8 @@ export type ReviewResult =
       ok: true
       /** Set when a public page changed. */
       purge?: PurgeResult
+      /** Of the article, after a change of status. */
+      version?: string
       /** Drafts stored by a rewrite. */
       written?: number
     }

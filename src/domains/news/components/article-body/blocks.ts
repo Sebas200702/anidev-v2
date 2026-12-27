@@ -6,7 +6,10 @@
  */
 import type { NewsBlock } from '@news/types'
 
-type TextBlock = Extract<NewsBlock, { type: 'paragraph' | 'heading' | 'list' }>
+export type TextBlock = Extract<
+  NewsBlock,
+  { type: 'paragraph' | 'heading' | 'list' }
+>
 
 export type BodyPiece =
   | TextBlock

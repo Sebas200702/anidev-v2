@@ -39,6 +39,16 @@ describe('status changes', () => {
     expect(changed).toHaveBeenCalledTimes(action === 'unpublish' ? 1 : 0)
   })
 
+  it('answers the new version, so an Undo can restore', async () => {
+    repo.readArticle.mockResolvedValue({ ...article, status: 'draft' })
+    repo.transition.mockResolvedValue({ id: 7, slug: 'a', version: 'v2' })
+
+    expect(await reviewService.discard(7, 'v1')).toMatchObject({
+      ok: true,
+      version: 'v2',
+    })
+  })
+
   it.each([
     ['discard', 'published'],
     ['restore', 'draft'],

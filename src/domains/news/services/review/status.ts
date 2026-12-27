@@ -19,8 +19,10 @@ const move =
       if (article.status !== from) return refuse('status')
       const saved = await newsReviewRepository.transition(id, version, from, to)
       if (!saved) return refuse('stale')
-      if (from !== 'published') return { ok: true }
-      return { ok: true, purge: await newsPublicChange(saved) }
+      // The next action on it, an Undo, is based on this.
+      const { version: next } = saved
+      if (from !== 'published') return { ok: true, version: next }
+      return { ok: true, version: next, purge: await newsPublicChange(saved) }
     })
 
 export const statusChanges = {
