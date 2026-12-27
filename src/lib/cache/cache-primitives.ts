@@ -12,6 +12,7 @@
  * @see {@link module:lib/cache/client} for the underlying Redis instance
  * @see {@link module:lib/cache/config} for key prefixes and TTL presets
  */
+import { restampMediaUrls } from '@utils/entity-revision'
 import { redis } from '@lib/cache/client'
 import { config } from '@config/index'
 import { logger } from '@utils/logger-util'
@@ -58,7 +59,8 @@ export const cacheGet = async <T>(key: string): Promise<T | null> => {
     const raw = await redis.get(namespacedKey(key))
     if (!raw) return null
 
-    return JSON.parse(raw) as T
+    // Cached URLs keep the picture revision of the day they were written.
+    return JSON.parse(restampMediaUrls(raw)) as T
   } catch (error) {
     logger.warn({ err: error, key }, 'Cache GET degraded (cache read failed)')
     return null

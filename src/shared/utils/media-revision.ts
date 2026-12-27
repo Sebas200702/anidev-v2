@@ -9,9 +9,13 @@
  */
 export const MEDIA_REVISION = '2'
 
+import { stampEntityRevision } from '@utils/entity-revision'
+
 /** `/media/anime/1/poster?w=96` → `…?w=96&r=2`. */
 export const withMediaRevision = (url: string): string =>
-  `${url}${url.includes('?') ? '&' : '?'}r=${MEDIA_REVISION}`
+  stampEntityRevision(
+    `${url}${url.includes('?') ? '&' : '?'}r=${MEDIA_REVISION}`
+  )
 
 /** Whether a request names a revision this build never emits. */
 export const isStaleMediaRevision = (revision?: string): boolean =>
