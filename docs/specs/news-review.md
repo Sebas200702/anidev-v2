@@ -26,8 +26,17 @@ stored as a draft with the doubt `no-facts`, cannot be published with its
 placeholder text, and is composed once a later signal brings the facts. Signals
 stored before this have no event and count as such.
 
-The writer receives the event and each date with its role and subject, and no
-outlet name. A model draft is flagged for a date no fact gives with that role,
+For a new story the scraper also reads the article page of Anime News Network,
+Anime Corner and Anmo Sugoi (`NEWS_PAGES=off` stops it; MyAnimeList's terms keep
+it on its feed): Japanese title, part, studio, staff, cast, theme songs,
+streaming services, licensor and official links. The text is dropped. Two
+sources with different values leave the fact out and raise `source-conflict`.
+The events `license` and `business` exist; business news is never automatic.
+
+The writer and the second reader receive the same short `label: value` lines
+(1800 bytes at most, news first): the event, each date with its role and
+subject, and, only for a surely linked entry, catalog context marked as such.
+No outlet name. A model draft is flagged for a date no fact gives with that role,
 a season number other than the event's, or an outlet named in the text. A
 season, an ordinal, a name of the linked catalog entry, or what two outlets'
 headlines say may rest on headlines alone.
@@ -44,7 +53,8 @@ Any of these is a doubt:
 - no main catalog entry with confidence 0.9 or more, or an adult link;
 - no artwork for the opening, a language other than `en`, no headline or text;
 - the second reading (`@ai` `checkNewsArticle`, another provider and another
-  model family than the writer's) disagrees or could not run;
+  model family than the writer's) disagrees or could not run; it runs only when
+  nothing else holds the draft, the daily limit included;
 - a date or number that only one source's headline gives, the event's season
   and ordinals apart, or such a name that the linked catalog entry does not
   hold;

@@ -3,7 +3,7 @@
  */
 export const NEWS_CHECKER_INSTRUCTIONS = `You check an anime news article against the facts it was written from.
 
-Input: "facts" (checked facts with ids) and "article" (headline, standfirst, paragraphs).
+Input: one fact per line with its id (news facts, then facts from our catalog, which are context and never news), then the article line by line.
 
 Check the article claim by claim:
 - Each date: a fact must give that date with the same role (premiere, broadcast, film release, streaming, event, book or disc release, announcement), about the same work, season or volume. The day something was announced is not the day it premieres. A date no fact labels is a finding.
@@ -12,6 +12,7 @@ Check the article claim by claim:
 - Who announced: only the one an "Announced by" fact names. A news website or magazine is never the announcer.
 - Each name: the same person, work or company, in the same role.
 - Each claim must not say more, or something else, than the facts.
+- A catalog fact told as if it were the news is a "claim" finding.
 - The article must say the news itself, the fact that starts with "The news:"; if it does not, report it as a "claim".
 
 Output:

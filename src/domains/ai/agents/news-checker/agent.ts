@@ -6,13 +6,33 @@
  */
 import type { AiResult } from '@lib/ai'
 import { AiError } from '@lib/ai/errors'
-import { defineAgent } from '@ai/agents/define-agent'
+import { block, factBlock, runLines } from '@ai/agents/news-writer/lines'
+import type { z } from 'zod'
 import { familyOf, relativesOf } from './family'
 import { NEWS_CHECKER_INSTRUCTIONS } from './prompt'
 import { newsCheckerInputSchema, newsCheckerOutputSchema } from './schema'
 import type { NewsCheckerInput, NewsReadingResult } from './types'
 
 const BUDGET_MS = 30_000
+
+/** The same lines the writer read, then the article. */
+const checkerPrompt = ({
+  facts,
+  article,
+}: z.output<typeof newsCheckerInputSchema>) => {
+  const isCatalog = ({ id }: { id: string }) => id.startsWith('c')
+  return [
+    factBlock(
+      facts.filter((f) => !isCatalog(f)),
+      facts.filter(isCatalog)
+    ),
+    block('article', [
+      `Headline: ${article.headline}`,
+      `Standfirst: ${article.standfirst}`,
+      ...article.paragraphs.map((text) => `Paragraph: ${text}`),
+    ]),
+  ].join('\n')
+}
 
 const ORDER = ['groq', 'cohere', 'gemini', 'requesty', 'cloudflare']
 
@@ -38,13 +58,18 @@ export const checkNewsArticle = async (
     return { ok: false, error: new AiError('no-provider') }
   }
   const exclude = [writerProvider, ...relativesOf(writerModel)]
-  return defineAgent({
-    name: 'news-checker',
-    instructions: NEWS_CHECKER_INSTRUCTIONS,
-    inputSchema: newsCheckerInputSchema,
-    outputSchema: newsCheckerOutputSchema,
-    external: ['facts', 'article'],
-    models: { prefer: ORDER, exclude },
-    limits: { timeoutMs: 20_000, maxOutputTokens: 3000 },
-  }).run(input, { budgetMs: BUDGET_MS })
+  return runLines(
+    {
+      name: 'news-checker',
+      instructions: NEWS_CHECKER_INSTRUCTIONS,
+      inputSchema: newsCheckerInputSchema,
+      outputSchema: newsCheckerOutputSchema,
+      render: checkerPrompt,
+      models: { prefer: ORDER, exclude },
+      timeoutMs: 20_000,
+      maxOutputTokens: 3000,
+    },
+    input,
+    { budgetMs: BUDGET_MS }
+  )
 }

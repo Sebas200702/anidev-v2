@@ -17,6 +17,7 @@ const repo = vi.hoisted(() => ({
   readStory: vi.fn(),
   insertDraft: vi.fn(),
   replaceDraft: vi.fn(),
+  publishedToday: vi.fn(),
 }))
 const images = vi.hoisted(() => vi.fn())
 const reading = vi.hoisted(() => vi.fn())
@@ -70,6 +71,7 @@ beforeEach(() => {
   repo.insertDraft.mockImplementation((_, __, decide) => store(decide))
   repo.replaceDraft.mockImplementation((...args) => store(args[4]))
   write.mockResolvedValue(answer)
+  repo.publishedToday.mockResolvedValue(0)
   images.mockResolvedValue([{ id: 8, type: 'banner', url: '/b' }])
   reading.mockResolvedValue({
     ok: true,
@@ -78,6 +80,19 @@ beforeEach(() => {
 })
 
 describe('the gate of a new draft', () => {
+  it('pays no second reading once the daily limit is used', async () => {
+    repo.publishedToday.mockResolvedValue(10)
+    repo.insertDraft.mockImplementation((_, __, decide) =>
+      store(decide, { ...evidence, publishedToday: 10 })
+    )
+
+    const result = await composeStory(7)
+
+    expect(reading).not.toHaveBeenCalled()
+    expect(result).toMatchObject({ isPublished: false })
+    expect(decided.map((d) => d.code)).toEqual(['daily-limit'])
+  })
+
   it('publishes a clean article and clears its public pages', async () => {
     const result = await composeStory(7)
 

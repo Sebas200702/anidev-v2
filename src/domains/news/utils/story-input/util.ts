@@ -3,19 +3,15 @@
  *
  * @module domains/news/utils/story-input/util
  */
+import { withinBudget } from './budget'
 import { catalogFacts, linkedEntries, nameOf } from './catalog'
+import { contextConflicts, contextDates, contextLines } from './context'
 import { mergeFacts } from './merge'
 import { plainLine } from './plain'
 import { reportedFacts } from './sentences'
 import type { StoryInput, StoryMaterial } from './types'
 
 export const NEWS_LANGUAGE = 'en'
-
-const numbered = (prefix: string, texts: string[]) =>
-  texts.slice(0, 40).map((text, index) => ({
-    id: `${prefix}${index + 1}`,
-    text,
-  }))
 
 const headlinesOf = ({ signals }: StoryMaterial) =>
   signals.map((signal) => ({
@@ -45,12 +41,22 @@ export const buildStoryInput = (material: StoryMaterial): StoryInput => {
   const entries = linkedEntries(material.entries)
   const names = material.signals.map((signal) => signal.sourceName)
   const reported = reportedFacts(facts)
-  const written = numbered('f', [
-    ...reported.map((fact) => fact.text),
-    ...headlineText(material),
-  ])
+  const main = entries.find((entry) => entry.isMain)
+  const context = main?.context
+  const { facts: written, catalog } = withinBudget(
+    [...reported.map((fact) => fact.text), ...headlineText(material)],
+    [
+      ...entries.flatMap(catalogFacts),
+      ...(context ? contextLines(context, facts.events[0]) : []),
+    ]
+  )
   return {
     ...facts,
+    conflicts: [
+      ...facts.conflicts,
+      ...(context ? contextConflicts(context, facts) : []),
+    ],
+    catalogDates: context ? contextDates(context) : [],
     support: [
       ...written.flatMap(({ id }, index) => {
         const text = reported[index]?.support
@@ -70,7 +76,7 @@ export const buildStoryInput = (material: StoryMaterial): StoryInput => {
       storyType: material.type,
       language: NEWS_LANGUAGE,
       facts: written,
-      catalog: numbered('c', entries.flatMap(catalogFacts)),
+      catalog,
       // No outlet name reaches the writer: none announced anything.
       sources: [],
     },

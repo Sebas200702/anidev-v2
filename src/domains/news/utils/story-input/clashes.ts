@@ -1,0 +1,46 @@
+/**
+ * Where sources disagree. Neither value is certain, so both leave the facts
+ * and the doubt shows them.
+ *
+ * @module domains/news/utils/story-input/clashes
+ */
+export interface Sourced<T> {
+  source: string
+  value: T
+}
+
+/** "Ryōta" and "Ryota" are one name. */
+export const fold = (text: string) =>
+  text
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
+    .toLowerCase()
+    .replace(/\s+/g, ' ')
+
+export const sameName = (a: string, b: string) => {
+  const [mine, theirs] = [a, b].map((name) => fold(name).replace(/ /g, ''))
+  return mine.includes(theirs) || theirs.includes(mine)
+}
+
+/** One line per pair of sources whose values have nothing in common. */
+export const disagreements = (
+  label: string,
+  reads: Sourced<string[]>[],
+  agree: (a: string, b: string) => boolean,
+  show: (value: string) => string = (value) => value
+): string[] =>
+  reads.flatMap((a, index) =>
+    reads.slice(index + 1).flatMap((b) => {
+      const isClash =
+        a.source !== b.source &&
+        a.value.length > 0 &&
+        b.value.length > 0 &&
+        !a.value.some((x) => b.value.some((y) => agree(x, y)))
+      return isClash
+        ? [
+            `Sources disagree on ${label}: ${a.value.map(show).join(', ')} ` +
+              `(${a.source}) vs ${b.value.map(show).join(', ')} (${b.source})`,
+          ]
+        : []
+    })
+  )

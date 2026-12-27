@@ -19,6 +19,34 @@ export interface StoryEntry {
   isMain: boolean
   /** The catalog tool's answer; `null` when it hides or lacks the entry. */
   data: Record<string, unknown> | null
+  /** Set for the surely linked main work only. */
+  context?: CatalogContext | null
+}
+
+export interface CatalogSeason {
+  title: string
+  /** `2025-04-05`; `null` without a full date. */
+  from: string | null
+  to: string | null
+  episodes: number | null
+}
+
+/** What our catalog holds about the main work: context, never news. */
+export interface CatalogContext {
+  name: string
+  format: string | null
+  studios: string[]
+  /** `Manga`, `Light novel`, `Original`… */
+  source: string | null
+  sourceTitle: string | null
+  genres: string[]
+  themes: string[]
+  demographics: string[]
+  previous: CatalogSeason[]
+  /** The entry not yet aired, when the catalog has it. */
+  announced: Omit<CatalogSeason, 'to'> | null
+  cast: { character: string; actor: string }[]
+  staff: { role: string; name: string }[]
 }
 
 export interface StoryMaterial {
@@ -43,6 +71,8 @@ export const NEWS_EVENTS = [
   'music',
   'cast',
   'staff',
+  'license',
+  'business',
 ] as const
 export type NewsEvent = (typeof NEWS_EVENTS)[number]
 
@@ -63,6 +93,8 @@ export interface DatedFact {
   value: string
   /** The work, season or volume the date is about. */
   subject: string
+  /** `11:30 p.m. JST`. */
+  time?: string
 }
 
 export interface Song {
@@ -81,6 +113,13 @@ export interface ReportedFacts {
   /** The new title, when the news is one. */
   eventName: string | null
   announcedBy: string | null
+  /** `part 2`, `cour 2`. */
+  part: string | null
+  nativeTitle: string | null
+  studio: string | null
+  /** `region` may be empty. */
+  streaming: { service: string; region: string }[]
+  licensor: string | null
   dates: DatedFact[]
   songs: Song[]
   /** The source speaks of a theme song and names nothing. */
@@ -103,4 +142,6 @@ export interface StoryInput extends ReportedFacts {
   subject: string | null
   /** Main link is an anime, so the page can show its songs. */
   hasMainAnime: boolean
+  /** Dates of earlier seasons: allowed only when told as past. */
+  catalogDates: DatedFact[]
 }

@@ -2,8 +2,12 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { checkNewsArticle } from '@ai/agents/news-checker'
 
 const run = vi.hoisted(() => vi.fn())
-const define = vi.hoisted(() => vi.fn())
-vi.mock('@ai/agents/define-agent', () => ({ defineAgent: define }))
+vi.mock('@config/env', () => ({ env: {} }))
+vi.mock('@ai/repositories/ai-usage', () => ({ connectAiUsage: vi.fn() }))
+vi.mock('@ai/agents/news-writer/lines', async (original) => ({
+  ...(await original<object>()),
+  runLines: run,
+}))
 
 const input = {
   facts: [{ id: 'f1', text: 'x' }],
@@ -11,7 +15,6 @@ const input = {
 }
 
 beforeEach(() => {
-  define.mockReset().mockReturnValue({ run })
   run.mockReset().mockResolvedValue({ ok: false })
 })
 
@@ -22,10 +25,12 @@ describe('checkNewsArticle', () => {
       writerModel: 'gemini-3.5-flash-lite',
     })
 
-    const agent = define.mock.calls[0][0]
+    const agent = run.mock.calls[0][0]
     expect(agent.models.exclude).toContain('gemini')
-    expect(agent.external).toEqual(['facts', 'article'])
-    expect(run).toHaveBeenCalledWith(input, expect.anything())
+    const prompt = agent.render(input)
+    expect(prompt).toContain('<data source="facts">\nNews facts:\nf1 x')
+    expect(prompt).toContain('<data source="article">\nHeadline: h')
+    expect(run.mock.calls[0][1]).toEqual(input)
   })
 
   it.each([
@@ -35,7 +40,7 @@ describe('checkNewsArticle', () => {
   ])('excludes the model family of %s %s', async (writerProvider, model) => {
     await checkNewsArticle(input, { writerProvider, writerModel: model })
 
-    const { exclude } = define.mock.calls[0][0].models
+    const { exclude } = run.mock.calls[0][0].models
     expect(exclude).toEqual(
       expect.arrayContaining([
         writerProvider,
@@ -53,7 +58,7 @@ describe('checkNewsArticle', () => {
       writerModel: 'gemini-3.5-flash-lite',
     })
 
-    expect(define.mock.calls[0][0].models.exclude).toContain('kilo-auto/free')
+    expect(run.mock.calls[0][0].models.exclude).toContain('kilo-auto/free')
   })
 
   it('has no reader for a writer behind a router', async () => {
@@ -71,7 +76,7 @@ describe('checkNewsArticle', () => {
       writerProvider: 'gemini',
       writerModel: 'gemini-3.5-flash-lite',
     })
-    const { outputSchema } = define.mock.calls[0][0]
+    const { outputSchema } = run.mock.calls[0][0]
 
     expect(outputSchema.safeParse({ agrees: true, findings: [] }).success).toBe(
       true

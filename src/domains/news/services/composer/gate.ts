@@ -5,23 +5,30 @@
  * @module domains/news/services/composer/gate
  */
 import { env } from '@config/env'
-import type { Evidence, StoryRecord } from '@news/repositories/news-draft'
+import {
+  type Evidence,
+  newsDraftRepository,
+  type StoryRecord,
+} from '@news/repositories/news-draft'
 import { litArtwork } from '@news/services/lit-artwork'
 import { newsArtworkService } from '@news/services/news-artwork'
 import type { NewsDraft } from '@news/types'
 import { headlineDoubts } from '@news/utils/headline-support'
-import { isForPeople, newsDoubts, type Reading } from '@news/utils/news-doubts'
+import { newsDoubts, type Reading } from '@news/utils/news-doubts'
 import { LINK_MIN_CONFIDENCE } from '@news/utils/news-links'
 import { pickArtwork } from '@news/utils/pick-artwork'
 import { NEWS_LANGUAGE, type StoryInput } from '@news/utils/story-input'
 import { logger } from '@utils/logger-util'
 import { readAgain } from './reading'
 
-const artworkOf = async (story: StoryRecord) => {
-  // `real` columns arrive rounded, hence the margin.
-  const main = story.links.find(
+// `real` columns arrive rounded, hence the margin.
+const mainOf = (story: StoryRecord) =>
+  story.links.find(
     (link) => link.isMain && link.confidence >= LINK_MIN_CONFIDENCE - 1e-6
   )
+
+const artworkOf = async (story: StoryRecord) => {
+  const main = mainOf(story)
   try {
     const images = main ? await newsArtworkService.options(main) : []
     return { blocks: pickArtwork(await litArtwork(images)), hasFailed: false }
@@ -40,22 +47,39 @@ export const prepare = async (
 ) => {
   const art = await artworkOf(story)
   const draft = { ...written, body: [...written.body, ...art.blocks] }
-  const isDue = draft.composedBy === 'model' && !isForPeople(story.type)
+  const headlineOnly = headlineDoubts(built, draft)
+  const isAutoOn = env.NEWS_AUTO_PUBLISH === 'true'
+  const known = {
+    draft,
+    type: story.type,
+    language: NEWS_LANGUAGE,
+    headlineOnly,
+    hasFailed: art.hasFailed,
+  }
+  // Read again under the lock: this one only spares a useless reading.
+  const usedToday =
+    canPublish && isAutoOn ? await newsDraftRepository.publishedToday() : 0
+  // The free checks first: a second model reads only what could publish.
+  const free = newsDoubts({
+    ...known,
+    reading: { status: 'skipped' },
+    hasSureMain: mainOf(story) !== undefined,
+    isAdult: false,
+    isStillShown: true,
+    isAutoOn,
+    publishedToday: usedToday,
+  })
+  const isDue = canPublish && free.length === 1 && free[0].code === 'no-reading'
   const reading: Reading = isDue
     ? await readAgain(built.input, draft)
     : { status: 'skipped' }
-  const headlineOnly = headlineDoubts(built, draft)
   const decide = (seen: Evidence) =>
     newsDoubts({
       ...seen,
-      draft,
-      type: story.type,
-      language: NEWS_LANGUAGE,
+      ...known,
       reading,
-      headlineOnly,
-      hasFailed: art.hasFailed,
       // Holds of the automatic path say nothing about a rewrite.
-      isAutoOn: !canPublish || env.NEWS_AUTO_PUBLISH === 'true',
+      isAutoOn: !canPublish || isAutoOn,
       publishedToday: canPublish ? seen.publishedToday : 0,
     })
   return { draft, decide, options: { canPublish, shown: story.shown } }

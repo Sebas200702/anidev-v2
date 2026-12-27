@@ -12,14 +12,23 @@ export const PLACEHOLDER_TEXT = 'Not enough facts to write this article.'
 export const placeholderDraft = ({
   subject,
   sourceNames,
+  events,
+  conflicts,
 }: StoryInput): NewsDraft => ({
-  title: subject
-    ? `${subject.slice(0, 100)}: not enough facts`
-    : `Story from ${sourceNames[0] ?? 'a source'}: not enough facts`,
+  title: `${subject?.slice(0, 100) ?? `Story from ${sourceNames[0] ?? 'a source'}`}: ${
+    events[0] === 'business' ? 'studio business news' : 'not enough facts'
+  }`,
   standfirst:
-    'The event could not be read. Write it from the sources or discard it.',
+    events[0] === 'business'
+      ? 'Business news of a studio. A person writes it or discards it.'
+      : 'The event could not be read. Write it from the sources or discard it.',
   body: [{ type: 'paragraph', text: PLACEHOLDER_TEXT }],
   composedBy: 'template',
   modelName: null,
-  checkFlags: [],
+  // Disputed values left the facts: both are shown here.
+  checkFlags: conflicts.map((text) => ({
+    kind: 'source-conflict',
+    text,
+    block: null,
+  })),
 })

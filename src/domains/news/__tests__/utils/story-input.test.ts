@@ -62,7 +62,7 @@ describe('buildStoryInput', () => {
     expect(built.input.sources).toEqual([])
   })
 
-  it('keeps both sides of a disagreement and flags it', () => {
+  it('takes neither side of a disagreement and flags both', () => {
     const built = buildStoryInput(
       material({
         signals: [
@@ -83,16 +83,12 @@ describe('buildStoryInput', () => {
       })
     )
 
-    expect(texts(built.input.facts)).toEqual(
-      expect.arrayContaining([
-        'Premiere date (X): January 15, 2027.',
-        'Premiere date (X): April 2, 2027.',
-        'Staff credit: Director: Ann Lee.',
-        'Staff credit: Director: Bo Kim.',
-      ])
+    expect(texts(built.input.facts).join()).not.toMatch(
+      /Premiere date|Staff credit/
     )
     expect(built.conflicts).toHaveLength(2)
     expect(built.conflicts.join(' ')).toContain('MyAnimeList')
+    expect(built.conflicts.join(' ')).toMatch(/January 15, 2027.*April 2, 2027/)
   })
 
   it('does not flag a date that only says more', () => {

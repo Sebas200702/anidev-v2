@@ -11,35 +11,13 @@ import {
 } from '@news/repositories/news-draft'
 import { buildStoryInput, hasKeyFact } from '@news/utils/story-input'
 import { newsPublicChange } from '@news/services/public-change'
+import { blocker, type Mode } from './blocker'
 import { prepare } from './gate'
 import { loadMaterial } from './material'
 import { storePlaceholder } from './placeholder'
 import { skip } from './skip'
-import type { ComposeResult, ComposeSkipReason } from './types'
+import type { ComposeResult } from './types'
 import { writeDraft } from './write'
-
-const isMachineDraft = (article: ExistingArticle) =>
-  article.status === 'draft' &&
-  article.composedBy !== 'person' &&
-  article.approvedAt === null
-
-type Mode = 'compose' | 'recompose' | 'overwrite'
-
-/** Why this call may not write; `null` when it may. */
-const blocker = (
-  article: ExistingArticle | null,
-  mode: Mode
-): ComposeSkipReason | null => {
-  if (mode === 'compose') {
-    const isOpen =
-      !article || (article.isPlaceholder && isMachineDraft(article))
-    return isOpen ? null : 'exists'
-  }
-  if (!article) return 'not-found'
-  const mayReplace =
-    mode === 'overwrite' ? article.status === 'draft' : isMachineDraft(article)
-  return mayReplace ? null : 'not-replaceable'
-}
 
 const compose = async (
   story: StoryRecord,

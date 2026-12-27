@@ -15,6 +15,9 @@ export const hasKeyFact = (facts: ReportedFacts): boolean => {
     return facts.songs.length > 0 || facts.hasUnnamedSongs
   }
   if (news === 'new-title') return eventName !== null
+  if (news === 'license') return facts.licensor !== null
+  // Studio business is read by a person, from the sources.
+  if (news === 'business') return false
   if (news === 'cast') return cast.length > 0
   if (news === 'staff') return staff.length > 0
   if (news === 'premiere') return dates.some(({ role }) => STARTS.has(role))

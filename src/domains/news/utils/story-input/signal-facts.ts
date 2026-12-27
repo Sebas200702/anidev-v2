@@ -23,6 +23,11 @@ const NAME = /^\p{Lu}[\p{L}'’. -]{1,39}$/u
 const SEASON = /^([1-9]\d?|final)$/
 /** A proper name: no address and no handle. */
 const UNSAFE = /[<>@]|https?:|www\./i
+const TIME =
+  /^\d{1,2}(:\d\d)?( ?[ap]\.?m\.)? (JST|EST|EDT|PST|PDT|GMT|UTC|CET)$/
+const PART = /^(part|cour) [1-9]$/
+const REGION =
+  /^(worldwide|globally|outside(?: of)? Japan|in (Japan|North America|Southeast Asia|Latin America|Asia))?$/i
 
 /** Values with markup are dropped, not repaired: no fact holds any. */
 const strings = (value: unknown, limit: number): string[] =>
@@ -44,12 +49,19 @@ const name = (value: unknown, max: number): string | null => {
 }
 
 const datedFact = (item: string): DatedFact[] => {
-  const [role, value = '', subject = ''] = item.split('|')
+  const [role, value = '', subject = '', time = ''] = item.split('|')
   const about = name(subject, 140)
   return DATE_ROLES.includes(role as DateRole) &&
     DATE_VALUE.test(value) &&
     about
-    ? [{ role: role as DateRole, value, subject: about }]
+    ? [
+        {
+          role: role as DateRole,
+          value,
+          subject: about,
+          ...(TIME.test(time) && { time }),
+        },
+      ]
     : []
 }
 
@@ -59,6 +71,12 @@ const songFact = (item: string): Song[] => {
   const song = name(what, 60) ?? ''
   const slot = /^(opening|ending|insert)$/.test(kind) ? kind : ''
   return artist || song ? [{ artist, song, slot }] : []
+}
+
+const streamed = (item: string) => {
+  const [who = '', region = ''] = item.split('|')
+  const service = name(who, 30)
+  return service && REGION.test(region) ? [{ service, region }] : []
 }
 
 export const readSignalFacts = (facts: unknown) => {
@@ -75,6 +93,11 @@ export const readSignalFacts = (facts: unknown) => {
     season: SEASON.test(season) ? season : null,
     eventName: name(raw.eventName, 100),
     announcedBy: name(raw.announcedBy, 60),
+    part: PART.test(String(raw.eventPart)) ? String(raw.eventPart) : null,
+    nativeTitle: name(raw.nativeTitle, 80),
+    studio: name(raw.studio, 40),
+    streaming: strings(raw.streaming, 4).flatMap(streamed),
+    licensor: name(raw.licensor, 40),
     dates: strings(raw.dated, 8).flatMap(datedFact),
     songs: strings(raw.songs, 4).flatMap(songFact),
     hasUnnamedSongs: raw.unnamedSongs === true,

@@ -46,6 +46,24 @@ beforeEach(() => {
 })
 
 describe('recomposeStory', () => {
+  it('writes again when a person asks, facts unchanged or not', async () => {
+    repo.readStory.mockResolvedValue(story(draftRow()))
+
+    await recomposeStory(7)
+    await recomposeStory(7)
+
+    expect(write).toHaveBeenCalledTimes(2)
+  })
+
+  it('asks the writer once, whatever the provider answers', async () => {
+    repo.readStory.mockResolvedValue(story(draftRow()))
+    write.mockResolvedValue(failure('no-provider'))
+
+    await recomposeStory(7)
+
+    expect(write).toHaveBeenCalledTimes(1)
+  })
+
   it('replaces a model draft', async () => {
     repo.readStory.mockResolvedValue(story(draftRow()))
 

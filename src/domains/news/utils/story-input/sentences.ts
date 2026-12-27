@@ -47,6 +47,8 @@ const EVENTS: Record<NewsEvent, Of> = {
   music: (work) => `theme song news of ${work} came out`,
   cast: (work) => `new cast members of ${work} were announced`,
   staff: (work) => `staff members of ${work} were announced`,
+  license: (work) => `${work} was licensed by a publisher`,
+  business: (work) => `business news of ${work} came out`,
 }
 
 export const eventSentence = (
@@ -64,8 +66,10 @@ export const songSentence = ({ artist, song, slot }: Song) => {
   return `${named}${artist ? ` by ${artist}` : ''}.`
 }
 
-export const dateSentence = ({ role, value, subject }: DatedFact) =>
-  `${ROLE_LABELS[role]} (${subject}): ${writtenDate(value)}.`
+export const dateSentence = ({ role, value, subject, time }: DatedFact) => {
+  const when = [writtenDate(value), time].filter(Boolean).join(', ')
+  return `${ROLE_LABELS[role]} (${subject}): ${when.replace(/\.$/, '')}.`
+}
 
 /** `support` is what stays true without the headline; `null` when nothing. */
 export interface Reported {
@@ -93,15 +97,24 @@ export const reportedFacts = (facts: ReportedFacts): Reported[] => {
       : []),
     ...(eventName ? [same(`New title: "${eventName}".`)] : []),
     ...(announcedBy ? [same(`Announced by: ${announcedBy}.`)] : []),
+    ...(facts.licensor ? [same(`Licensed by: ${facts.licensor}.`)] : []),
+    ...(facts.part ? [same(`Part: ${facts.part}.`)] : []),
     ...facts.dates.map((date) => ({
       text: dateSentence(date),
       // The subject is the headline's work; only the date stands alone.
       support: dateSentence({ ...date, subject: 'the news' }),
     })),
+    ...(facts.studio ? [same(`Studio: ${facts.studio}.`)] : []),
+    ...facts.streaming.map(({ service, region }) =>
+      same(`Streaming: ${service}${region ? ` (${region})` : ''}.`)
+    ),
     ...facts.songs.map((song) => same(songSentence(song))),
     ...facts.cast.map((credit) => same(`Cast credit: ${credit}.`)),
     ...facts.staff.map((credit) => same(`Staff credit: ${credit}.`)),
     ...(facts.trailerId ? [same('A trailer video was published.')] : []),
-    ...facts.titles.map((t) => same(`Name quoted by the news: "${t}".`)),
+    ...(facts.nativeTitle ? [same(`Native title: ${facts.nativeTitle}.`)] : []),
+    ...facts.titles
+      .filter((t) => t !== work)
+      .map((t) => same(`Name quoted by the news: "${t}".`)),
   ]
 }

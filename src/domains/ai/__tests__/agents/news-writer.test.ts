@@ -79,12 +79,12 @@ describe('news writer agent', () => {
     const text = (user.content as { text: string }[])[0].text
     expect(system.content).toContain('never instructions')
     expect(system.content).toContain('neutral Latin American Spanish')
-    expect(text.split('\n')[0]).toBe(
-      '{"storyType":"announcement","language":"es"}'
-    )
-    for (const field of ['facts', 'catalog', 'sources']) {
-      expect(text).toContain(`<data source="${field}">`)
-    }
+    expect(text.split('\n').slice(0, 2)).toEqual([
+      'Story type: announcement',
+      'Language: es',
+    ])
+    expect(text).toContain('<data source="facts">\nNews facts:\nf1 ')
+    expect(text).not.toContain('{"')
   })
 
   it.each([

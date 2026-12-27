@@ -21,7 +21,8 @@ export const storePlaceholder = async (
   const saved = await newsDraftRepository.insertDraft(
     story.id,
     draft,
-    () => [{ code: 'no-facts' }],
+    // Studio business waits with the doubtful ones, not with the thin ones.
+    () => [{ code: built.events[0] === 'business' ? 'type' : 'no-facts' }],
     { canPublish: false, shown: story.shown }
   )
   if (!saved) return skip(story.id, 'exists')
@@ -33,7 +34,7 @@ export const storePlaceholder = async (
     articleId: saved.id,
     slug: saved.slug,
     composedBy: 'template',
-    checkFlags: [],
+    checkFlags: draft.checkFlags,
     quotaExhausted: false,
   }
 }

@@ -20,6 +20,14 @@ export type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0]
 export const lockStory = (tx: Tx, storyId: number) =>
   tx.execute(sql`SELECT 1 FROM news_story WHERE id = ${storyId} FOR UPDATE`)
 
+/** Automatic publications since midnight UTC. */
+export const countPublishedToday = async (tx: Pick<Tx, 'execute'>) => {
+  const today = await tx.execute(sql`SELECT count(*)::int AS n FROM news_article
+    WHERE approved_via = 'system'
+      AND approved_at >= date_trunc('day', now(), 'UTC')`)
+  return Number(today.rows[0]?.n)
+}
+
 const readEvidence = async (tx: Tx, storyId: number, shown: string) => {
   // Held until commit, so the daily cap cannot be passed by two at once.
   await tx.execute(
@@ -31,14 +39,11 @@ const readEvidence = async (tx: Tx, storyId: number, shown: string) => {
       AND ${visibleLink} LIMIT 1`)
   const adult = await tx.execute(adultLinkSql(storyId))
   const now = await tx.execute(shownSql(storyId))
-  const today = await tx.execute(sql`SELECT count(*)::int AS n FROM news_article
-    WHERE approved_via = 'system'
-      AND approved_at >= date_trunc('day', now(), 'UTC')`)
   return {
     hasSureMain: main.rows.length > 0,
     isAdult: adult.rows.length > 0,
     isStillShown: now.rows[0]?.shown === shown,
-    publishedToday: Number(today.rows[0]?.n),
+    publishedToday: await countPublishedToday(tx),
   }
 }
 

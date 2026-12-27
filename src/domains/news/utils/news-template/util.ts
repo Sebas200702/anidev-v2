@@ -29,12 +29,20 @@ const LABELS: Record<NewsEvent, string> = {
   music: 'music news',
   cast: 'cast news',
   staff: 'staff news',
+  license: 'licence news',
+  business: 'studio business news',
 }
 
 const sentences = (story: StoryInput, lead: string) => [
   lead,
   ...(story.eventName ? [`New title: ${story.eventName}.`] : []),
   ...(story.announcedBy ? [`Announced by ${story.announcedBy}.`] : []),
+  ...(story.licensor ? [`Licensed by ${story.licensor}.`] : []),
+  ...(story.studio ? [`Studio: ${story.studio}.`] : []),
+  ...story.streaming.map(
+    ({ service, region }) =>
+      `Streaming on ${service}${region ? ` (${region})` : ''}.`
+  ),
   ...story.dates.map(dateSentence),
   ...story.songs.map(songSentence),
   ...(story.cast.length ? [`Cast: ${story.cast.join('; ')}.`] : []),

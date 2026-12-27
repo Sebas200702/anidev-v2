@@ -21,7 +21,7 @@ const GROUP: Record<DateRole, Group> = {
 const CUES: [Group, RegExp][] = [
   [
     'start',
-    /\b(scheduled|slated|due|coming|set to|set for|premi[eè]res?\w*|debuts?\w*|airs?|airing|broadcast\w*|stream\w*|starts?|begins?|opens?|arrives?|launch\w*|returns?)\b/gi,
+    /\b(scheduled|slated|due|coming|set to|set for|aired|premi[eè]res?\w*|debuts?\w*|airs?|airing|broadcast\w*|stream\w*|starts?|begins?|opens?|arrives?|launch\w*|returns?)\b/gi,
   ],
   ['release', /\b(volumes?|blu-?ray|dvd|discs?|releases? the book)\b/gi],
   ['event', /\b(event|festival|expo|stage|concert|screening|convention)\b/gi],

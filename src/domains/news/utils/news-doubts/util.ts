@@ -31,7 +31,7 @@ const readingDoubts = ({ draft, type, reading }: GateInput): Doubt[] => {
     }))
   }
   const isDue = draft.composedBy === 'model' && !isForPeople(type)
-  return isDue ? [{ code: 'no-reading' }] : []
+  return isDue && reading.status === 'failed' ? [{ code: 'no-reading' }] : []
 }
 
 const textsOf = ({ draft }: GateInput): string[] => [
@@ -60,11 +60,17 @@ export const newsDoubts = (input: GateInput): Doubt[] => {
     [!input.isAutoOn, 'auto-off'],
     [input.publishedToday >= DAILY_AUTO_LIMIT, 'daily-limit'],
   ]
-  return [
+  const doubts: Doubt[] = [
     ...flagDoubts(input),
     ...readingDoubts(input),
     ...input.headlineOnly,
     ...(blocker ? [{ code: blocker }] : []),
     ...rules.flatMap(([holds, code]) => (holds ? [{ code }] : [])),
   ]
+  // The reading is skipped for drafts held anyway; none publishes unread.
+  const isUnread =
+    input.reading.status === 'skipped' &&
+    draft.composedBy === 'model' &&
+    !isForPeople(input.type)
+  return doubts.length === 0 && isUnread ? [{ code: 'no-reading' }] : doubts
 }
