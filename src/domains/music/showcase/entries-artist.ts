@@ -32,6 +32,7 @@ export const artistShowcaseEntries: readonly ShowcaseEntry[] = [
       { name: 'artist.country', label: 'Country', kind: 'text' },
       { name: 'artist.formed', label: 'Formed', kind: 'text' },
       { name: 'artist.about', label: 'Biography', kind: 'text' },
+      { name: 'artist.aboutUrl', label: 'Biography source', kind: 'text' },
       { name: 'artist.websites', label: 'Links', kind: 'json' },
     ],
   },

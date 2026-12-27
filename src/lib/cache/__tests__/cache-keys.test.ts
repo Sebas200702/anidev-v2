@@ -128,7 +128,7 @@ describe('literal-suffix caches keep their legacy version', () => {
       personCredits: 3,
       personDecadeAnime: 3,
       personPositionCredits: 3,
-      artistDetail: 9,
+      artistDetail: 10,
     })
     const people = await import('@people/constants')
     expect(people.CHARACTER_SEARCH_CACHE_VIEW).toBe('search:v4')
