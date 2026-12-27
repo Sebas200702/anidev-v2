@@ -41,13 +41,12 @@ vi.mock('@ai/agents/news-reader', () => ({
   readMainClaim: async () => null,
 }))
 
-/** Every sentence names the date the page gives. */
-const clean = (headline: string) => {
-  const fake = answer(headline)
-  const standfirst = 'It airs on January 15, 2027.'
+/** Every sentence rests on the work and the date the page gives. */
+const clean = () => {
+  const told = 'Sousou no Frieren premieres on January 15, 2027'
+  const standfirst = `${told}.`
   const body = [{ subheading: null, text: standfirst, factIds: ['f1'] }]
-  const dated = `${headline}: it airs on January 15, 2027`
-  return { ...fake, output: { headline: dated, standfirst, body } }
+  return { ...answer(told), output: { headline: told, standfirst, body } }
 }
 
 const load = async () => ({
@@ -91,9 +90,7 @@ describe.skipIf(!enabled)('automatic publication on PostgreSQL', () => {
     m = await load()
     await m.s.removeRows()
     await m.s.seedCatalog()
-    vi.mocked(m.writeNewsArticle).mockImplementation(async () =>
-      clean('Auto headline')
-    )
+    vi.mocked(m.writeNewsArticle).mockImplementation(async () => clean())
   })
   afterAll(() => m.s.removeRows())
 
@@ -114,7 +111,7 @@ describe.skipIf(!enabled)('automatic publication on PostgreSQL', () => {
     const id = await story()
     vi.mocked(m.writeNewsArticle).mockImplementationOnce(async () => {
       await m.s.addSignal(id, `https://example.test/late-${id}`, facts)
-      return clean('Late source')
+      return clean()
     })
 
     await m.composeStory(id)
