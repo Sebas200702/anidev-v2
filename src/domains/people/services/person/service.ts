@@ -12,15 +12,12 @@ import {
   withPeopleCache,
 } from '@people/cache/people-cache'
 import { PERSON_SEARCH_CACHE_VIEW } from '@people/constants'
-import { personNotFound } from '@people/errors'
 import {
   mapPersonCard,
   mapPersonCredit,
-  mapPersonProfile,
   mapPersonVoice,
 } from '@people/mappers/person'
 import { personCreditsRepository } from '@people/repositories/person-credits'
-import { personProfileRepository } from '@people/repositories/person-profile'
 import { personSearchRepository } from '@people/repositories/person-search'
 import { personVoicesRepository } from '@people/repositories/person-voices'
 import type {
@@ -32,6 +29,7 @@ import type {
   PersonSearchQuery,
   PersonVoice,
 } from '@people/types'
+import { loadPersonProfile } from './load-profile'
 import { CACHE_VERSIONS } from '@lib/cache/versions'
 
 type Page<T> = { list: T[]; total: number }
@@ -88,15 +86,7 @@ export const personService = {
         malId
       ),
       CacheTtl.Long,
-      async () => {
-        const row = await personProfileRepository.getPerson(malId)
-        if (!row) throw personNotFound(malId)
-        const [counts, links] = await Promise.all([
-          personProfileRepository.getCounts(malId),
-          personProfileRepository.getLinks(malId),
-        ])
-        return mapPersonProfile(row, counts, links)
-      }
+      () => loadPersonProfile(malId)
     )
   },
 

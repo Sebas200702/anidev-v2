@@ -3,6 +3,7 @@
  *
  * @module domains/music/mappers/song-page-blocks/mapper
  */
+import { formatPartialDate } from '@people/utils/partial-date'
 import { buildCatalogHref } from '@utils/entity-route'
 import { ARTIST_THUMB_LIMIT } from './constants'
 import { buildArtistMeta, buildThemeNav, themeCode } from './helpers'
@@ -37,6 +38,11 @@ export const mapSongPageBlocks = (
         {
           icon: 'music' as const,
           label: input.versions > 1 ? `${input.versions} versions` : '',
+        },
+        { icon: 'book' as const, label: input.album ?? '' },
+        {
+          icon: 'calendar' as const,
+          label: formatPartialDate(input.releaseDate),
         },
       ].filter(({ label }) => label !== ''),
       description: null,

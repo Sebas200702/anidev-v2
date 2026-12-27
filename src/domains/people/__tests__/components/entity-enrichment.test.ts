@@ -53,6 +53,9 @@ describe('character facts', () => {
       bloodType: 'Unknown',
       gender: null,
       about: 'Blood type: Unknown\nEyes: ?\nHair: Black',
+      hairColor: null,
+      eyeColor: null,
+      facts: {},
     })
     expect(value(facts, 'Age')).toEqual(['17+'])
     expect(value(facts, 'Blood type')).toEqual([])

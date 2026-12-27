@@ -76,7 +76,7 @@ describe('versioned cache keys are byte-identical to the legacy literals', () =>
 
   it('music payload keys', () => {
     expect(animeMusicCache.key(1)).toBe('music:anime:v3:1')
-    expect(musicCache.key(1)).toBe('music:details:v2:1')
+    expect(musicCache.key(1)).toBe('music:details:v3:1')
     expect(musicListCache.key({ page: 1 } as never)).toMatch(
       /^music:list:v7:\{/
     )
@@ -90,10 +90,10 @@ describe('versioned cache keys are byte-identical to the legacy literals', () =>
       /^manga:list:v6:\{/
     )
     expect(producerCacheKeys.studioPage(1)).toBe(
-      'producer:details:studio-page:v5:1'
+      'producer:details:studio-page:v6:1'
     )
     expect(producerCacheKeys.magazinePage(1)).toBe(
-      'producer:details:magazine-page:v3:1'
+      'producer:details:magazine-page:v4:1'
     )
   })
 
@@ -101,7 +101,7 @@ describe('versioned cache keys are byte-identical to the legacy literals', () =>
     expect(CacheKeyPrefix.AnimeList).toBe('anime:list:v5')
     expect(CacheKeyPrefix.AnimeDetails).toBe('anime:details:v2')
     expect(CacheKeyPrefix.AnimeTimeline).toBe('anime:timeline:v1')
-    expect(CacheKeyPrefix.MusicDetails).toBe('music:details:v2')
+    expect(CacheKeyPrefix.MusicDetails).toBe('music:details:v3')
     expect(CacheKeyPrefix.MusicList).toBe('music:list:v7')
     expect(CacheKeyPrefix.MusicArtistSearch).toBe('music:artist-search:v5')
     expect(CacheKeyPrefix.RichTextLinks).toBe('rich-text:links:v1')
@@ -121,14 +121,14 @@ describe('literal-suffix caches keep their legacy version', () => {
       characterSearch: 4,
       characterBrowseCount: 2,
       personSearch: 3,
-      characterProfile: 3,
-      personProfile: 1,
+      characterProfile: 4,
+      personProfile: 2,
       characterAppearances: 3,
       personVoices: 3,
       personCredits: 3,
       personDecadeAnime: 3,
       personPositionCredits: 3,
-      artistDetail: 7,
+      artistDetail: 8,
     })
     const people = await import('@people/constants')
     expect(people.CHARACTER_SEARCH_CACHE_VIEW).toBe('search:v4')

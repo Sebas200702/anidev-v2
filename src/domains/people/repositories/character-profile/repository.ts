@@ -41,6 +41,8 @@ export const characterProfileRepository = {
           weight: character.weight,
           age: character.age,
           birthday: character.birthday,
+          hairColor: character.hairColor,
+          eyeColor: character.eyeColor,
         })
         .from(character)
         .where(

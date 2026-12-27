@@ -12,7 +12,7 @@ vi.mock('@config/env', () => ({
 
 const { PgDialect } = await import('drizzle-orm/pg-core')
 const { sql } = await import('drizzle-orm')
-const { artistSearchOrderSql } = await import(
+const { artistSearchOrderSql, artistWhereSql } = await import(
   '@music/repositories/artist-search/helpers'
 )
 
@@ -27,5 +27,17 @@ describe('artistSearchOrderSql', () => {
     expect(text).toMatch(
       /similarity\([\s\S]*\) desc, length\("artist"\."name"\) asc, "artist"\."id" asc$/
     )
+  })
+})
+
+describe('artistWhereSql', () => {
+  it('leaves merged duplicates out, with or without a term', () => {
+    const dialect = new PgDialect()
+    for (const term of [undefined, 'lisa']) {
+      const where = artistWhereSql(term) ?? sql``
+      expect(dialect.sqlToQuery(where).sql).toContain(
+        '"artist"."merged_into" is null'
+      )
+    }
   })
 })

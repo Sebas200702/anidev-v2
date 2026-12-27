@@ -17,7 +17,6 @@ import type { StaleResult } from '@lib/cache/cache-store-types'
 import { mapEntityGallery } from '@media/mappers/entity-gallery'
 import { buildMediaUrl } from '@media/mappers/media-url'
 import { producerMediaRepository } from '@media/repositories/producer-media'
-import { toExternalLinks } from '@people/utils/external-links'
 import { formatCountry } from '@people/utils/profile-facts'
 import { buildEntitySlug } from '@utils/entity-route'
 import { producerStudioPageCache } from '@producer/cache/producer-cache'
@@ -36,6 +35,7 @@ import {
 import { producerDetailsRepository } from '@producer/repositories/producer-details'
 import { producerNamesRepository } from '@producer/repositories/producer-names'
 import { producerStudioStatsRepository } from '@producer/repositories/producer-studio-stats'
+import { loadProducerExtras } from '@producer/services/producer-extras'
 import type { StudioAnimePage, StudioPage } from './types'
 
 const studioAnimeQuery = (malId: number) =>
@@ -50,7 +50,7 @@ const loadStudioPage = async (malId: number): Promise<StudioPage> => {
   const [name, ...aliases] = resolveProducerNames(names).company
   if (!producer || !name || summary.anime === 0) throw producerNotFound(malId)
 
-  const [perYear, topGenres, logos, popular, links] = await Promise.all([
+  const [perYear, topGenres, logos, popular, extras] = await Promise.all([
     producerStudioStatsRepository.getAnimePerYear(malId),
     producerStudioStatsRepository.getTopGenres(
       malId,
@@ -66,7 +66,7 @@ const loadStudioPage = async (malId: number): Promise<StudioPage> => {
       sort: 'popularity',
       ...studioAnimeQuery(malId),
     }),
-    producerDetailsRepository.getLinks(malId),
+    loadProducerExtras(malId, 'studio', producer.website),
   ])
   return {
     malId,
@@ -80,10 +80,9 @@ const loadStudioPage = async (malId: number): Promise<StudioPage> => {
       : null,
     media: mapEntityGallery('studio', malId, logos),
     country: formatCountry(producer.country) || null,
-    links: toExternalLinks([
-      { site: 'Official website', url: producer.website ?? '' },
-      ...links,
-    ]),
+    nameNative: producer.nameNative,
+    headquarters: producer.headquarters,
+    ...extras,
     summary,
     perYear,
     topGenres,

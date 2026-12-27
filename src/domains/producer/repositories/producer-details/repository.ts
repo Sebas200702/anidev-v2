@@ -35,6 +35,10 @@ export const producerDetailsRepository = {
           about: producer.about,
           website: producer.website,
           country: producer.country,
+          nameNative: producer.nameNative,
+          headquarters: producer.headquarters,
+          publisher: producer.publisher,
+          demographic: producer.demographic,
         })
         .from(producer)
         .where(eq(producer.malId, malId))

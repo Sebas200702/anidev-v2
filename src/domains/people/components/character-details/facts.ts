@@ -7,6 +7,7 @@ import type { CharacterProfile } from '@people/types'
 import { type AboutFact, parseAbout } from '@people/utils/about-facts'
 import { formatAge, isKnownValue } from '@people/utils/profile-facts'
 import { pickBirthday } from './birthday'
+import { getCharacterFactRows } from './fact-rows'
 
 const clean = ({ label, value }: AboutFact): AboutFact => {
   if (label === 'Age') return { label, value: formatAge(value) }
@@ -34,10 +35,15 @@ export const getCharacterProfile = (
     .map(clean)
     .filter(({ value }) => value !== '')
   const { facts, prose } = parsed
-  const known = new Set(columns.map(({ label }) => label.toLowerCase()))
+  const added = getCharacterFactRows(profile)
+  const known = new Set(
+    [...columns, ...added].flatMap(({ label }) => label.toLowerCase())
+  )
+  for (const { over } of added) for (const label of over) known.add(label)
   const rest = facts
     .filter(({ label }) => !known.has(label.toLowerCase()))
     .map(clean)
     .filter(({ value }) => value !== '')
-  return { facts: [...columns, ...rest], prose }
+  const rows = added.map(({ label, value }) => ({ label, value }))
+  return { facts: [...columns, ...rows, ...rest], prose }
 }

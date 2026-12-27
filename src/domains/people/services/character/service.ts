@@ -11,11 +11,7 @@ import {
   peopleSearchCacheArgs,
   withPeopleCache,
 } from '@people/cache/people-cache'
-import { characterNotFound } from '@people/errors'
-import {
-  mapCharacterAppearance,
-  mapCharacterProfile,
-} from '@people/mappers/character'
+import { mapCharacterAppearance } from '@people/mappers/character'
 import { characterAppearancesRepository } from '@people/repositories/character-appearances'
 import { characterProfileRepository } from '@people/repositories/character-profile'
 import { loadSearchPage } from './search-total'
@@ -27,6 +23,7 @@ import type {
   CharacterSearchQuery,
   PeoplePage,
 } from '@people/types'
+import { loadCharacterProfile } from './load-profile'
 import { CACHE_VERSIONS } from '@lib/cache/versions'
 
 type Page<T> = { list: T[]; total: number }
@@ -85,12 +82,7 @@ export const characterService = {
         malId
       ),
       CacheTtl.Long,
-      async () => {
-        const row = await characterProfileRepository.getCharacter(malId)
-        if (!row) throw characterNotFound(malId)
-        const voices = await characterProfileRepository.getVoiceActors(malId)
-        return mapCharacterProfile(row, voices)
-      }
+      () => loadCharacterProfile(malId)
     )
   },
 

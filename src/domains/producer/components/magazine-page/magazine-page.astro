@@ -28,6 +28,7 @@ import {
   EntitySection,
 } from '@components/entity-page'
 import { TagGroup } from '@components/tag-group'
+import { EntityLinks } from '@people/components/entity-links'
 import { ProducerWorks } from '@producer/components/producer-works'
 import { StatusStack } from '@producer/components/status-stack'
 import {
@@ -80,6 +81,7 @@ const treatment = getMagazineLogo(page.name)?.treatment
           </EntitySection>
         )
       }
+      <EntityLinks links={page.links} />
       <TagGroup id="genres" title="Genres" kanji="ジャンル" tags={genreTags} />
     </Fragment>
     {

@@ -4,6 +4,7 @@
  * @module domains/producer/services/producer-studio/types
  */
 import type { AnimeCard, AnimeMediaItem } from '@anime/types'
+import type { EntityFacts } from '@people/utils/entity-facts'
 import type { EntityLink } from '@people/utils/external-links'
 import type { YearCount } from '@producer/mappers/producer-page'
 import type {
@@ -27,6 +28,10 @@ export interface StudioPage {
   /** Stored logos of the gallery, in priority order. */
   media: AnimeMediaItem[]
   country: string | null
+  nameNative: string | null
+  headquarters: string | null
+  /** Founders, parent company and owners, per fact kind. */
+  facts: EntityFacts
   /** Official website first, then the stored links. */
   links: EntityLink[]
   summary: StudioSummaryRow

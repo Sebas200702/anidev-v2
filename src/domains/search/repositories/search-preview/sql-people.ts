@@ -4,6 +4,7 @@
  * @module domains/search/repositories/search-preview/sql-people
  * @remarks Every value is a bound parameter; nothing is interpolated.
  */
+import { previewArtistIdSql } from '@music/repositories/artist-merge'
 import { artistMediaSql } from '@media/repositories/artist-media'
 import { staffNamesSql } from '@music/repositories/staff-names'
 import { safeMusicFilter } from '@music/repositories/safe-music'
@@ -68,14 +69,14 @@ export const artistPreviewSql = (id: number): SQL => {
     WHERE ma.artist_id = ar.id AND music.type = ${code}
       AND ${safeMusicFilter()})`
   return sql`
-  SELECT ar.mal_id AS "malId", ar.name AS "artistName",
+  SELECT ar.id AS "artistId", ar.mal_id AS "malId", ar.name AS "artistName",
     ${staffNamesSql(sql`ar.mal_id`)} AS staff, ${countOf('OP')} AS "opCount",
     ${artistMediaSql(sql`ar.id`)} AS media,
     ${countOf('ED')} AS "edCount",
     ${artistSongsJsonSql(sql`ar.id`, null, SEARCH_PREVIEW_LIST_LIMIT)}
       AS "topSongs"
   FROM artist ar
-  WHERE ar.id = ${id}`
+  WHERE ar.id = ${previewArtistIdSql(id)}`
 }
 
 /**

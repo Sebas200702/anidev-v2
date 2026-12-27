@@ -62,7 +62,7 @@ export const musicKeyset: KeysetDefinition = {
 /** Artists with at least one visible (safe) theme. */
 export const artistFrom = sql`FROM (
   SELECT ar.id, ar.name FROM artist ar
-  WHERE EXISTS (
+  WHERE ar.merged_into IS NULL AND EXISTS (
     SELECT 1 FROM music_artist ma JOIN music mu ON mu.id = ma.music_id
     WHERE ma.artist_id = ar.id AND mu.is_safe)
 ) e`

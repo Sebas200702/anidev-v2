@@ -32,6 +32,7 @@ import { producerDetailsRepository } from '@producer/repositories/producer-detai
 import { producerLogoRepository } from '@producer/repositories/producer-logo'
 import { producerMagazineStatsRepository } from '@producer/repositories/producer-magazine-stats'
 import { producerNamesRepository } from '@producer/repositories/producer-names'
+import { loadProducerExtras } from '@producer/services/producer-extras'
 import type { MagazinePage, MagazineSeriesPage } from './types'
 
 const loadMagazinePage = async (malId: number): Promise<MagazinePage> => {
@@ -44,7 +45,7 @@ const loadMagazinePage = async (malId: number): Promise<MagazinePage> => {
   const series = statusCounts.reduce((sum, row) => sum + row.series, 0)
   if (!producer || !magazine[0] || series === 0) throw producerNotFound(malId)
 
-  const [topGenres, hasLogo, popular] = await Promise.all([
+  const [topGenres, hasLogo, popular, extras] = await Promise.all([
     producerMagazineStatsRepository.getTopGenres(
       malId,
       PRODUCER_TOP_GENRES_LIMIT
@@ -56,6 +57,9 @@ const loadMagazinePage = async (malId: number): Promise<MagazinePage> => {
       sort: 'popularity',
       magazine: String(malId),
     }),
+    isAmbiguous
+      ? { facts: {}, links: [] }
+      : loadProducerExtras(malId, 'magazine', producer.website),
   ])
   return {
     malId,
@@ -63,8 +67,13 @@ const loadMagazinePage = async (malId: number): Promise<MagazinePage> => {
     slug: buildEntitySlug(magazine[0]),
     nativeName: isAmbiguous
       ? null
-      : (names.find(({ type }) => type === 'Japanese')?.title ?? null),
+      : (producer.nameNative ??
+        names.find(({ type }) => type === 'Japanese')?.title ??
+        null),
     isAmbiguous,
+    publisher: producer.publisher,
+    demographic: producer.demographic,
+    ...extras,
     established: isAmbiguous ? null : formatEstablished(producer.established),
     logoUrl: hasLogo
       ? buildMediaUrl({ entity: 'studio', type: 'logo', entity_id: malId })

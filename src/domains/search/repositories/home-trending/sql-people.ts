@@ -71,7 +71,7 @@ export const artistPickSql = (): SQL => sql`
     JOIN anime_music am ON am.music_id = ma.music_id
     JOIN anime a ON a.mal_id = am.anime_id
     WHERE a.popularity_rank BETWEEN 1 AND ${HOME_TRENDING_ARTIST_TOP}
-      AND ${safeAnimeSql(a)}
+      AND ${safeAnimeSql(a)} AND ar.merged_into IS NULL
     GROUP BY ar.id, ar.name, ar.mal_id
     ORDER BY animes DESC, songs DESC, ar.id LIMIT 1
   )

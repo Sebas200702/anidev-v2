@@ -4,6 +4,7 @@
  * @module domains/music/types/artist-detail
  */
 import type { MediaAsset } from '@media/types/media-types'
+import type { EntityFacts } from '@people/utils/entity-facts'
 import type { EntityLink } from '@people/utils/external-links'
 
 /** `artist` row joined to the staff profile it links to by `malId`. */
@@ -25,8 +26,32 @@ export interface ArtistDetailRow {
   staffFamilyName: string | null
   staffAliases: string[] | null
   staffBirthday: string | null
+  nameNative: string | null
+  deathDate: string | null
+  activeFrom: number | null
+  activeTo: number | null
+  staffNameNative: string | null
+  staffDeathDate: string | null
+  staffActiveFrom: number | null
+  staffActiveTo: number | null
   /** Its own posters, preferred first. */
   media?: MediaAsset[]
+}
+
+/** The artist at the other end of one membership. */
+export interface ArtistMembershipRow {
+  /** `true`: a member of this group; `false`: a group of this member. */
+  isMember: boolean
+  id: number
+  name: string
+  media?: MediaAsset[]
+}
+
+/** A linked member or group. */
+export interface ArtistRelative {
+  id: number
+  name: string
+  imageUrl: string | null
 }
 
 /** Themes of an artist (parental floor applied), split by type. */
@@ -86,6 +111,15 @@ export interface ArtistDetail {
   /** Formation date, as precise as known. */
   formed: string | null
   websites: EntityLink[]
+  nameNative: string | null
+  /** As precise as known, `Jan 2, 2020`. */
+  deathDate: string | null
+  /** `2001 – 2010`, `Since 2001`… */
+  activeYears: string | null
+  /** Occupations, genres, awards… per fact kind. */
+  facts: EntityFacts
+  members: ArtistRelative[]
+  memberOf: ArtistRelative[]
   info: ArtistInfoRow[]
   links: ArtistLink[]
   themes: number

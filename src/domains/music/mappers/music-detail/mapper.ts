@@ -50,6 +50,8 @@ export const mapMusicDetail = ({
     title: music.title ?? 'Unknown Title',
     type,
     typeCode,
+    album: music.album?.trim() || null,
+    releaseDate: music.releaseDate ?? null,
     artist: artists.map((artist) => ({
       id: artist.id,
       malId: artist.malId ?? null,

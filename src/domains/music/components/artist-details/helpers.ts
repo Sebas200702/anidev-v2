@@ -9,10 +9,9 @@ import type {
   EntityStat,
 } from '@components/entity-page'
 import type { ArtistDetail } from '@music/types'
-import { buildPersonHref } from '@people/utils/people-href'
-import { formatPersonName } from '@utils/person-name'
 import { toMediaPlaceholderUrl } from '@utils/media-placeholder'
 import { formatNumber, joinParts } from './format'
+import { buildProfileRows } from './profile-rows'
 
 /** Portrait of the hero: the staff poster, else the staff placeholder plate. */
 export const getArtistPortrait = ({ imageUrl }: ArtistDetail): string =>
@@ -41,14 +40,13 @@ export const buildArtistKicker = (
  * @returns `Born Jan 21, 1980 · Niihama, Ehime, Japan`, or `undefined`
  */
 export const buildArtistSubtitle = ({
+  nameNative,
   birthday,
   info,
 }: ArtistDetail): string | undefined => {
   const hometown = info.find(({ label }) => label === 'Hometown')?.value
-  return (
-    joinParts([birthday ? `Born ${birthday}` : undefined, hometown]) ||
-    undefined
-  )
+  const born = birthday ? `Born ${birthday}` : undefined
+  return joinParts([nameNative ?? undefined, born, hometown]) || undefined
 }
 
 /**
@@ -73,35 +71,6 @@ export const buildArtistStat = ({
       anime > 0 && `${formatNumber(anime)} anime`,
     ]),
   }
-}
-
-const KIND_LABELS: Record<string, string> = {
-  person: 'Person',
-  group: 'Group',
-}
-
-/** Rows of what the artist row and its staff profile say. */
-const buildProfileRows = ({
-  kind,
-  country,
-  birthday,
-  formed,
-  person,
-}: ArtistDetail): EntityInfoRow[] => {
-  const rows: EntityInfoRow[] = [
-    { label: 'Type', value: KIND_LABELS[kind ?? ''] ?? '' },
-    { label: 'Born', value: birthday ?? '' },
-    { label: 'Formed', value: formed ?? '' },
-    { label: 'Country', value: country ?? '' },
-  ]
-  if (person) {
-    rows.push({
-      label: 'Staff page',
-      value: formatPersonName(person.name),
-      href: buildPersonHref(person),
-    })
-  }
-  return rows.filter(({ value }) => value !== '')
 }
 
 /**

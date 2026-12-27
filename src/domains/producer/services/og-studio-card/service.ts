@@ -69,6 +69,9 @@ export const ogStudioCardService = {
         ? buildMediaUrl({ entity: 'studio', type: 'logo', entity_id: malId })
         : null,
       country: null,
+      nameNative: null,
+      headquarters: null,
+      facts: {},
       links: [],
       summary,
       media: [],

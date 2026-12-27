@@ -69,6 +69,14 @@ export const artistDetailRepository = {
           staffFamilyName: staff.familyName,
           staffAliases: staffAliasesSql(),
           staffBirthday: staff.birthday,
+          nameNative: artist.nameNative,
+          deathDate: artist.deathDate,
+          activeFrom: artist.activeFrom,
+          activeTo: artist.activeTo,
+          staffNameNative: staff.nameNative,
+          staffDeathDate: staff.deathDate,
+          staffActiveFrom: staff.activeFrom,
+          staffActiveTo: staff.activeTo,
           media: artistMediaSql(artist.id),
         })
         .from(artist)

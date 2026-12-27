@@ -25,6 +25,11 @@ const person = (counts: Partial<PersonProfile['counts']>): PersonProfile => ({
   birthplace: null,
   bloodType: null,
   height: null,
+  nameNative: null,
+  deathDate: null,
+  activeFrom: null,
+  activeTo: null,
+  facts: {},
   links: [],
   counts: { voices: 0, animeCredits: 0, mangaCredits: 0, music: 0, ...counts },
 })

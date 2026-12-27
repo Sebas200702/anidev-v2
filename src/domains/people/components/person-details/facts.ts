@@ -7,8 +7,10 @@
 import type { EntityBar, EntityInfoRow } from '@components/entity-page'
 import type { PersonProfile, PersonStats } from '@people/types'
 import { type AboutFact, parseAbout } from '@people/utils/about-facts'
+import { listValue } from '@people/utils/entity-facts'
 import { formatPartialDate } from '@people/utils/partial-date'
 import { isKnownValue } from '@people/utils/profile-facts'
+import { getCareerRows } from './career'
 
 const FACT_ORDER = [
   'Birthplace',
@@ -49,18 +51,31 @@ export const getPersonInfoRows = (
     return index === -1 ? FACT_ORDER.length : index
   }
   const columns = columnRows(profile)
-  const replaced = new Set(
-    columns.flatMap(({ label, over }) => [label.toLowerCase(), over])
-  )
+  const career = getCareerRows(profile).filter(({ value }) => value !== '')
+  const replaced = new Set([
+    ...columns.flatMap(({ label, over }) => [label.toLowerCase(), over]),
+    ...career.map(({ label }) => label.toLowerCase()),
+  ])
+  const aliases = [
+    ...(stats?.alternativeNames ?? []),
+    ...(profile.facts.alias ?? []),
+  ]
   const ordered = [
     ...columns.map(({ label, value }) => ({ label, value })),
     ...facts.filter(({ label }) => !replaced.has(label.toLowerCase())),
   ].sort((a, b) => rank(a.label) - rank(b.label))
   const { counts } = profile
+  const stated = new Set(ordered.map(({ label }) => label.toLowerCase()))
   return [
     { label: 'Born', value: formatPartialDate(profile.birthday) },
+    { label: 'Died', value: formatPartialDate(profile.deathDate) },
     ...ordered,
-    { label: 'Also known as', value: stats?.alternativeNames.join(', ') ?? '' },
+    ...career,
+    {
+      label: 'Hobbies',
+      value: stated.has('hobbies') ? '' : listValue(profile.facts.hobby),
+    },
+    { label: 'Also known as', value: listValue([...new Set(aliases)]) },
     { label: 'Roles', value: unit(counts.voices, 'characters') },
     { label: 'Credits', value: unit(counts.animeCredits, 'anime') },
     { label: 'Manga credits', value: unit(counts.mangaCredits, 'manga') },

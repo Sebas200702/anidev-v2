@@ -27,6 +27,9 @@ export interface SongPageBlocksInput {
   artistNames: string
   coverUrl?: string
   versions: number
+  album?: string | null
+  /** `YYYY-MM-DD`. */
+  releaseDate?: string | null
   anime?: { title: string; href: string; imageUrl?: string }
   /** Themes of the song's anime, for the neighbour cards. */
   themes: readonly AnimeThemeWithCredits[]

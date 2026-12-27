@@ -12,6 +12,7 @@ import {
 } from '@seo/utils/json-ld'
 import { getOgTabLabel } from '@seo/utils/og-image/tab-label'
 import { formatPersonName } from '@utils/person-name'
+import { buildCareerJsonLd } from './career-json-ld'
 import { buildCharacterDescription, buildPersonDescription } from './util'
 
 /** Input of {@link buildCharacterPageJsonLd} / {@link buildPersonPageJsonLd}. */
@@ -36,6 +37,7 @@ export const buildCharacterPageJsonLd = ({
       baseUrl,
       url: path,
       name,
+      alternateNames: profile.nameKanji ? [profile.nameKanji] : [],
       description: buildCharacterDescription(profile),
       imagePath: profile.imageUrl,
       gender: profile.gender,
@@ -60,17 +62,18 @@ export const buildPersonPageJsonLd = ({
   const name = formatPersonName(profile.name)
   const path = buildPersonHref(profile)
   const tabLabel = tab === 'overview' ? undefined : getOgTabLabel('staff', tab)
+  const person = buildPersonJsonLd({
+    baseUrl,
+    url: path,
+    name,
+    alternateNames: [profile.name, profile.nameNative ?? ''].filter(Boolean),
+    description: buildPersonDescription(profile),
+    imagePath: profile.imageUrl,
+    birthDate: profile.birthday,
+    gender: profile.gender,
+  })
   return buildJsonLdGraph([
-    buildPersonJsonLd({
-      baseUrl,
-      url: path,
-      name,
-      alternateNames: [profile.name],
-      description: buildPersonDescription(profile),
-      imagePath: profile.imageUrl,
-      birthDate: profile.birthday,
-      gender: profile.gender,
-    }),
+    { ...person, ...buildCareerJsonLd(profile, tab) },
     buildEntityBreadcrumb({
       baseUrl,
       section: 'staff',

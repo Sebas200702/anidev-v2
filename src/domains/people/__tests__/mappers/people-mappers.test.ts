@@ -42,6 +42,8 @@ describe('character mappers', () => {
     weight: null,
     age: '17',
     birthday: null,
+    hairColor: null,
+    eyeColor: null,
   }
 
   it('groups voice actors by language in input order', () => {
@@ -97,6 +99,10 @@ describe('person mappers', () => {
         about: null,
         birthplace: 'Sendai',
         bloodType: null,
+        nameNative: null,
+        deathDate: null,
+        activeFrom: null,
+        activeTo: null,
         height: 160,
       },
       counts,

@@ -84,7 +84,7 @@ describe('artistSearchRepository.search', () => {
 
   it('returns [] when nothing matches (browse mode)', async () => {
     await expect(repo.search({ page: 1, limit: 10 })).resolves.toEqual([])
-    expect(argsOf('where')).toEqual([undefined])
+    expect(argsOf('where')).toHaveLength(1)
     expect(argsOf('offset')).toEqual([0])
   })
 

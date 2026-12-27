@@ -28,6 +28,12 @@ const artist: ArtistDetail = {
   country: null,
   formed: null,
   websites: [],
+  nameNative: null,
+  deathDate: null,
+  activeYears: null,
+  facts: {},
+  members: [],
+  memberOf: [],
   info: [
     { label: 'Hometown', value: 'Niihama, Ehime, Japan' },
     { label: 'Height', value: '153 cm' },

@@ -28,6 +28,7 @@ import { PeopleMediaSection } from '@people/components/media-section'
 import { buildPersonHref } from '@people/utils/people-href'
 import { buildSearchPath } from '@search/utils/search-url'
 import { formatPersonName } from '@utils/person-name'
+import { TmdbCredit } from '@people/components/tmdb-credit'
 import PersonPanel from './panel.astro'
 import { getPersonAbout, getPersonInfoRows } from './facts'
 import {
@@ -39,7 +40,8 @@ import {
 import { PERSON_TAB_ICONS } from './tab-icons'
 import type { PersonDetailsProps as Props } from './types'
 
-const { tab, profile, sections, descriptionLinks } = Astro.props as Props
+const { tab, profile, sections, descriptionLinks, isTmdbSourced } =
+  Astro.props as Props
 const { stats } = sections
 const name = formatPersonName(profile.name)
 const { facts, prose } = getPersonAbout(profile)
@@ -78,6 +80,7 @@ const languages = (stats?.languages ?? []).map(({ language }) => ({
       infoRows.some(({ value }) => value !== '') && (
         <EntitySection id="information" title="Information" kanji="情報">
           <EntityInfo rows={infoRows} />
+          {isTmdbSourced && <TmdbCredit />}
         </EntitySection>
       )
     }

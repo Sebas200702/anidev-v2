@@ -18,11 +18,7 @@ import type {
   ArtistSearchQuery,
 } from '@music/types'
 import { and, count, countDistinct, eq, sql } from 'drizzle-orm'
-import {
-  artistHavingSql,
-  artistListOrderSql,
-  artistNameMatchSql,
-} from './helpers'
+import { artistHavingSql, artistListOrderSql, artistWhereSql } from './helpers'
 
 /** Song count of a grouped artist row: its visible themes. */
 const songsSql = () => countDistinct(music.id)
@@ -72,7 +68,7 @@ export const artistSearchRepository = {
         .innerJoin(musicArtist, eq(musicArtist.artistId, artist.id))
         .innerJoin(music, visibleThemesJoin())
         .leftJoin(animeMusic, eq(animeMusic.musicId, music.id))
-        .where(artistNameMatchSql(filters.query))
+        .where(artistWhereSql(filters.query))
         .groupBy(artist.id)
         .having(artistHavingSql(filters, sql`${songs}`))
         .orderBy(...artistListOrderSql(filters, sql`${songs}`))
@@ -95,7 +91,7 @@ export const artistSearchRepository = {
         .from(artist)
         .innerJoin(musicArtist, eq(musicArtist.artistId, artist.id))
         .innerJoin(music, visibleThemesJoin())
-        .where(artistNameMatchSql(filters.query))
+        .where(artistWhereSql(filters.query))
         .groupBy(artist.id)
         .having(artistHavingSql(filters, sql`${songsSql()}`))
         .as('matches')

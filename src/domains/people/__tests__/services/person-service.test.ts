@@ -16,6 +16,14 @@ const m = vi.hoisted(() => ({
   getArtistIds: vi.fn(),
   getMusicList: vi.fn(),
 }))
+vi.mock('@people/repositories/entity-facts', () => ({
+  entityFactsRepository: {
+    getStaffFacts: async () => [],
+    getStaffIds: async () => [],
+    getCharacterFacts: async () => [],
+    getCharacterIds: async () => [],
+  },
+}))
 vi.mock('@people/repositories/person-search', () => ({
   personSearchRepository: { search: m.search, count: m.count },
 }))
@@ -118,7 +126,7 @@ describe('personService cache wiring', () => {
   it('caches the profile for a day under the person id', async () => {
     await personService.getProfile(5)
     await expectStaleCacheWiring(cache.withStaleCache, cache, {
-      key: 'people:person:profile:v1:5',
+      key: 'people:person:profile:v2:5',
       ttlSeconds: CacheTtl.Long,
       staleTtlSeconds: CacheTtl.Stale,
     })

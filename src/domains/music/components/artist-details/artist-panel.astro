@@ -13,8 +13,10 @@
 import { EntitySection } from '@components/entity-page'
 import { buildArtistTabHref } from '@music/utils/artist-page-tab'
 import { AboutText } from '@people/components/about-text'
+import { FactText } from '@people/components/fact-text'
 import { PeopleMediaSection } from '@people/components/media-section'
 import ArtistAnime from './artist-anime.astro'
+import ArtistRelatives from './artist-relatives.astro'
 import ArtistSongs from './artist-songs.astro'
 import ArtistVoices from './artist-voices.astro'
 import ArtistYears from './artist-years.astro'
@@ -32,6 +34,15 @@ const href = (target: 'songs' | 'anime' | 'voices') =>
     <EntitySection id="about" title="About" kanji="紹介">
       <AboutText id="about" text={artist.about} links={descriptionLinks} />
     </EntitySection>
+  )
+}
+{
+  isOverview && (
+    <>
+      <ArtistRelatives id="members" title="Members" kanji="メンバー" artists={artist.members} />
+      <ArtistRelatives id="member-of" title="Member of" kanji="所属グループ" artists={artist.memberOf} />
+      <FactText id="awards" title="Awards" kanji="受賞" values={artist.facts.award} />
+    </>
   )
 }
 {

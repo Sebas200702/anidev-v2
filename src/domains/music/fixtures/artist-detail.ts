@@ -20,6 +20,12 @@ export const artistDetailFixture: ArtistDetail = {
   country: 'Japan',
   formed: null,
   websites: [{ label: 'Official website', href: 'https://example.com/' }],
+  nameNative: '水樹奈々',
+  deathDate: null,
+  activeYears: 'Since 1997',
+  facts: { genre: ['J-pop'], label: ['King Records'], award: ['MTV Award'] },
+  members: [],
+  memberOf: [{ id: 9, name: 'Trinity', imageUrl: null }],
   info: [{ label: 'Hometown', value: 'Niihama, Ehime, Japan' }],
   links: [
     { label: 'X', handle: '@NM_NANAPARTY', href: 'https://x.com/NM_NANAPARTY' },

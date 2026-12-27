@@ -9,6 +9,12 @@ import {
   personImageUrl,
   workImageUrl,
 } from '@people/mappers/media'
+import { type FactRow, groupFacts } from '@people/utils/entity-facts'
+import {
+  type ExternalIdRow,
+  mergeLinks,
+  toIdLinks,
+} from '@people/utils/external-id-links'
 import { type StoredLink, toExternalLinks } from '@people/utils/external-links'
 import type {
   PersonCard,
@@ -34,11 +40,18 @@ export const mapPersonCard = ({
   imageUrl: personImageUrl(malId),
 })
 
+/** Rows of the fact and external id tables. */
+export interface PersonExtras {
+  facts?: FactRow[]
+  externalIds?: ExternalIdRow[]
+}
+
 /** Maps the profile row and its credit counts to a {@link PersonProfile}. */
 export const mapPersonProfile = (
   row: PersonProfileRow,
   counts: PersonCountsRow,
-  links: StoredLink[]
+  links: StoredLink[],
+  { facts = [], externalIds = [] }: PersonExtras = {}
 ): PersonProfile => ({
   ...mapPersonCard(row),
   givenName: row.givenName,
@@ -49,7 +62,12 @@ export const mapPersonProfile = (
   birthplace: row.birthplace,
   bloodType: row.bloodType,
   height: row.height,
-  links: toExternalLinks(links),
+  nameNative: row.nameNative,
+  deathDate: row.deathDate,
+  activeFrom: row.activeFrom,
+  activeTo: row.activeTo,
+  facts: groupFacts(facts),
+  links: toExternalLinks(mergeLinks(links, toIdLinks(externalIds, 'staff'))),
   counts,
 })
 

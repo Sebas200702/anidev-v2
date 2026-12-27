@@ -37,6 +37,10 @@ export const personProfileRepository = {
           birthplace: staff.birthplace,
           bloodType: staff.bloodType,
           height: staff.height,
+          nameNative: staff.nameNative,
+          deathDate: staff.deathDate,
+          activeFrom: staff.activeFrom,
+          activeTo: staff.activeTo,
         })
         .from(staff)
         .where(eq(staff.malId, malId))

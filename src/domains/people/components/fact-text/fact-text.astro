@@ -1,0 +1,35 @@
+---
+/**
+ * FactText — a long list of facts (awards, notable works), one per line.
+ *
+ * @module domains/people/components/fact-text
+ * @remarks
+ * Cut like a biography: {@link AboutText} clamps a long list behind "Read
+ * more". Nothing is drawn without values.
+ *
+ * @example
+ * ```astro
+ * <FactText id="awards" title="Awards" kanji="受賞" values={facts.award} />
+ * ```
+ */
+import { EntitySection } from '@components/entity-page'
+import { AboutText } from '@people/components/about-text'
+
+interface Props {
+  id: string
+  title: string
+  kanji: string
+  values?: string[]
+}
+
+const { id, title, kanji, values = [] } = Astro.props as Props
+---
+
+{
+  values.length > 0 && (
+    <EntitySection id={id} title={title} kanji={kanji}>
+      <p slot="meta" class="plate-label">{values.length}</p>
+      <AboutText id={`${id}-list`} text={values.join('\n')} />
+    </EntitySection>
+  )
+}

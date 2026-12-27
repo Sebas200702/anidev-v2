@@ -256,7 +256,7 @@ const ROWS: Row[] = (
       'artistDetailCache',
       '@music/cache/artist-detail/cache',
       [5],
-      'music:artist-detail:detail:v7:5',
+      'music:artist-detail:detail:v8:5',
       3600,
     ],
     [
@@ -294,7 +294,7 @@ const ROWS: Row[] = (
       'music-src:5',
       86400,
     ],
-    ['musicCache', '@music/cache/music/cache', [5], 'music:details:v2:5', 3600],
+    ['musicCache', '@music/cache/music/cache', [5], 'music:details:v3:5', 3600],
     [
       'descriptionLinksCache',
       '@people/cache/description-links/cache',
@@ -320,14 +320,14 @@ const ROWS: Row[] = (
       'producerStudioPageCache',
       '@producer/cache/producer-cache/cache',
       [5],
-      'producer:details:studio-page:v5:5',
+      'producer:details:studio-page:v6:5',
       86400,
     ],
     [
       'producerMagazinePageCache',
       '@producer/cache/producer-cache/cache',
       [5],
-      'producer:details:magazine-page:v3:5',
+      'producer:details:magazine-page:v4:5',
       86400,
     ],
     [

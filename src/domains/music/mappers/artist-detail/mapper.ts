@@ -8,11 +8,22 @@ import { buildMediaUrl } from '@media/mappers/media-url'
 import type {
   ArtistDetail,
   ArtistDetailRow,
+  ArtistMembershipRow,
   ArtistThemeStatsRow,
   ArtistYearRow,
 } from '@music/types'
 import { buildYearBars, extractArtistBio, parseArtistAbout } from './helpers'
-import { toStaffPortraitId } from '@music/utils/same-person'
+import { matchStaff, toRelatives } from './relations'
+import {
+  type FactRow,
+  formatYears,
+  groupFacts,
+} from '@people/utils/entity-facts'
+import {
+  type ExternalIdRow,
+  mergeLinks,
+  toIdLinks,
+} from '@people/utils/external-id-links'
 import { parseAbout } from '@people/utils/about-facts'
 import { type StoredLink, toExternalLinks } from '@people/utils/external-links'
 import { formatPartialDate } from '@people/utils/partial-date'
@@ -28,20 +39,9 @@ export interface MapArtistDetailInput {
   /** `/media` URL of the artwork of their most popular anime, if any. */
   backdropUrl?: string
   links?: StoredLink[]
-}
-
-/** The staff row behind the artist, only when the names agree. */
-const matchStaff = ({ name, malId, ...row }: ArtistDetailRow) => {
-  if (malId === null || row.staffName === null) return null
-  const names = {
-    name: row.staffName,
-    givenName: row.staffGivenName,
-    familyName: row.staffFamilyName,
-    aliases: row.staffAliases ?? [],
-  }
-  if (toStaffPortraitId(name, malId, names) === null) return null
-  const { staffName, staffBirthday, about } = row
-  return { malId, name: staffName, birthday: staffBirthday, about }
+  facts?: FactRow[]
+  externalIds?: ExternalIdRow[]
+  memberships?: ArtistMembershipRow[]
 }
 
 /** The portrait of the linked staff row, for an artist without its own. */
@@ -79,6 +79,9 @@ export const mapArtistDetail = ({
   animeTotal,
   backdropUrl,
   links: stored = [],
+  facts = [],
+  externalIds = [],
+  memberships = [],
 }: MapArtistDetailInput): ArtistDetail => {
   const { id, name, kind, country, formedDate, formedPrecision } = artist
   const person = matchStaff(artist)
@@ -99,7 +102,20 @@ export const mapArtistDetail = ({
     kind,
     country: formatCountry(country) || null,
     formed: formatFormed(formedDate, formedPrecision),
-    websites: toExternalLinks(stored),
+    websites: toExternalLinks(
+      mergeLinks(stored, toIdLinks(externalIds, 'artist'))
+    ),
+    nameNative: artist.nameNative ?? person?.nameNative ?? null,
+    deathDate:
+      formatPartialDate(artist.deathDate ?? person?.deathDate, 'short') || null,
+    activeYears:
+      formatYears(
+        artist.activeFrom ?? person?.activeFrom,
+        artist.activeTo ?? person?.activeTo
+      ) || null,
+    facts: groupFacts(facts),
+    members: toRelatives(memberships, true),
+    memberOf: toRelatives(memberships, false),
     info,
     links,
     ...stats,

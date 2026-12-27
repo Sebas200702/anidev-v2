@@ -17,6 +17,7 @@ const m = vi.hoisted(() => ({
   count: vi.fn(),
   findAnimeIds: vi.fn(),
   getScopedBackdropUrl: vi.fn(),
+  getKeptId: vi.fn(),
   getRelatedCards: vi.fn(),
   getMusicList: vi.fn(),
   mapArtistDetail: vi.fn(),
@@ -35,6 +36,9 @@ vi.mock('@music/repositories/artist-detail', () => ({
     getLinks: m.getLinks,
   },
 }))
+vi.mock('@music/repositories/artist-merge', () => ({
+  artistMergeRepository: { getKeptId: m.getKeptId },
+}))
 vi.mock('@music/repositories/artist-anime', () => ({
   artistAnimeRepository: { count: m.count, findAnimeIds: m.findAnimeIds },
 }))
@@ -51,9 +55,25 @@ vi.mock('@music/mappers/artist-detail', () => ({
   mapArtistDetail: m.mapArtistDetail,
 }))
 
+vi.mock('@music/repositories/artist-facts', () => ({
+  artistFactsRepository: {
+    getFacts: vi.fn().mockResolvedValue([]),
+    getExternalIds: vi.fn().mockResolvedValue([]),
+    getMemberships: vi.fn().mockResolvedValue([]),
+  },
+}))
+
 const { artistDetailService } = await import('@music/services/artist-detail')
 
-beforeEach(() => vi.resetAllMocks())
+beforeEach(async () => {
+  vi.resetAllMocks()
+  const { artistFactsRepository } = await import(
+    '@music/repositories/artist-facts'
+  )
+  vi.mocked(artistFactsRepository.getFacts).mockResolvedValue([])
+  vi.mocked(artistFactsRepository.getExternalIds).mockResolvedValue([])
+  vi.mocked(artistFactsRepository.getMemberships).mockResolvedValue([])
+})
 
 describe('artistDetailService.getDetail', () => {
   it('maps the artist with its stats, years, anime total and backdrop', async () => {
@@ -76,6 +96,9 @@ describe('artistDetailService.getDetail', () => {
       animeTotal: 12,
       backdropUrl: 'https://img/bg.jpg',
       links: 'links',
+      facts: [],
+      externalIds: [],
+      memberships: [],
     })
   })
 
@@ -93,6 +116,17 @@ describe('artistDetailService.getDetail', () => {
       page: 1,
       limit: expect.any(Number),
     })
+  })
+
+  it('answers for a merged duplicate as the kept artist, one hop', async () => {
+    m.getKeptId.mockResolvedValue(9)
+    m.getArtist.mockResolvedValue({ id: 9 })
+
+    await artistDetailService.getDetail(7001)
+
+    expect(m.getKeptId).toHaveBeenCalledTimes(1)
+    expect(m.getArtist).toHaveBeenCalledWith(9)
+    expect(m.getLinks).toHaveBeenCalledWith(9)
   })
 
   it('throws not found for an unknown artist', async () => {

@@ -1,0 +1,23 @@
+---
+/**
+ * Achievements — the awards and notable works of a person.
+ *
+ * @module domains/people/components/person-details/achievements
+ */
+import { FactText } from '@people/components/fact-text'
+import type { EntityFacts } from '@people/utils/entity-facts'
+
+interface Props {
+  facts: EntityFacts
+}
+
+const { facts } = Astro.props as Props
+---
+
+<FactText id="awards" title="Awards" kanji="受賞" values={facts.award} />
+<FactText
+  id="notable-works"
+  title="Notable works"
+  kanji="代表作"
+  values={facts.notable_work}
+/>

@@ -9,6 +9,7 @@ import type {
   EntityInfoRow,
   EntityStat,
 } from '@components/entity-page'
+import { listValue } from '@people/utils/entity-facts'
 import type { StatusSegment } from '@producer/mappers/producer-page'
 import type { MagazinePage } from '@producer/services/producer-magazine'
 import { getMagazineLogo } from '@producer/utils/magazine-logo'
@@ -42,7 +43,11 @@ const formatPublishingNow = ({ segments }: MagazinePage): string => {
 
 /** Line under the name: `1,131 series · 63 publishing now`. */
 export const buildMagazineSubtitle = (page: MagazinePage): string =>
-  [`${formatCount(page.series)} series`, formatPublishingNow(page)]
+  [
+    page.nativeName,
+    `${formatCount(page.series)} series`,
+    formatPublishingNow(page),
+  ]
     .filter(Boolean)
     .join(' · ')
 
@@ -83,6 +88,9 @@ export const buildMagazineInfoRows = (page: MagazinePage): EntityInfoRow[] => {
   const [top] = page.popular
   return [
     { label: 'Type', value: 'Manga magazine' },
+    { label: 'Publisher', value: page.publisher ?? '' },
+    { label: 'Demographic', value: page.demographic ?? '' },
+    { label: 'Also known as', value: listValue(page.facts.alias) },
     { label: 'Established', value: page.established ?? '' },
     { label: 'Series', value: formatCount(page.series) },
     ...INFO_STATUS_ORDER.map((key) => ({

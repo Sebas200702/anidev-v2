@@ -21,4 +21,6 @@ export interface ArtistDetailsProps {
   page: number
   /** AniDev pages of the catalog links of the biography, resolved by the page. */
   descriptionLinks?: ResolvedLinks
+  /** Some shown facts come from TMDB, which must be credited. */
+  isTmdbSourced?: boolean
 }

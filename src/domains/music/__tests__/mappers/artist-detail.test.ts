@@ -44,6 +44,14 @@ const staffRow = {
   staffFamilyName: null,
   staffAliases: null,
   staffBirthday: null,
+  nameNative: null,
+  deathDate: null,
+  activeFrom: null,
+  activeTo: null,
+  staffNameNative: null,
+  staffDeathDate: null,
+  staffActiveFrom: null,
+  staffActiveTo: null,
 }
 
 describe('buildYearBars', () => {

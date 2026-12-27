@@ -9,6 +9,7 @@
  */
 import { EntityInfo, EntitySection } from '@components/entity-page'
 import { EntityLinks } from '@people/components/entity-links'
+import { TmdbCredit } from '@people/components/tmdb-credit'
 import { buildArtistTabHref } from '@music/utils/artist-page-tab'
 import type { ArtistDetail } from '@music/types'
 import { buildArtistInfoRows } from './helpers'
@@ -17,9 +18,10 @@ interface Props {
   artist: ArtistDetail
   slug: string
   voiceRoles: number
+  isTmdbSourced?: boolean
 }
 
-const { artist, slug, voiceRoles } = Astro.props as Props
+const { artist, slug, voiceRoles, isTmdbSourced } = Astro.props as Props
 const voicesHref = buildArtistTabHref({ id: artist.id, slug, tab: 'voices' })
 const rows = buildArtistInfoRows(artist, voiceRoles, voicesHref)
 const links = [
@@ -35,6 +37,7 @@ const links = [
   rows.length > 0 && (
     <EntitySection id="info" title="Information" kanji="情報">
       <EntityInfo rows={rows} />
+      {isTmdbSourced && <TmdbCredit />}
     </EntitySection>
   )
 }

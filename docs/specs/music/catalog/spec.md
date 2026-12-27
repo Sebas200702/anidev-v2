@@ -88,3 +88,10 @@ named a portrait, a `Media` tab from one image and an Overview preview from two.
 - **WHEN** neither the artist nor its matched person has an image and
   `/artist/:id/:slug/media` is requested
 - **THEN** the response redirects (302) to Overview
+
+### Requirement: Merged duplicate artists
+
+An artist with `merged_into` SHALL be left out of lists, search, sitemap and
+related blocks. Its page and tabs SHALL answer 301 to the same tab of the kept
+artist, and its preview SHALL answer as the kept artist. A merge is followed one
+hop only: a target that is itself merged is not followed.

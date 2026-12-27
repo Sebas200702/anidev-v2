@@ -63,6 +63,8 @@ type CharacterPreviewRow = {
 }
 
 type ArtistPreviewRow = {
+  /** The artist that answers: the kept one for a merged id. */
+  artistId?: number
   media?: MediaAsset[]
   malId: number | null
   artistName: string

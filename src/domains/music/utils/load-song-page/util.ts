@@ -47,6 +47,8 @@ export const loadSongPage = async (
     artistNames: details.artist.map(({ name }) => name).join(', '),
     coverUrl,
     versions: details.versions.length,
+    album: details.album,
+    releaseDate: details.releaseDate,
     anime: anime && {
       ...anime,
       imageUrl: buildMediaUrl({

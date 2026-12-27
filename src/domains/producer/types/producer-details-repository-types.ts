@@ -11,6 +11,10 @@ export type ProducerRow = {
   about: string | null
   website: string | null
   country: string | null
+  nameNative: string | null
+  headquarters: string | null
+  publisher: string | null
+  demographic: string | null
 }
 
 /** A producer title and its type (`Default`, `Japanese`, `Synonym`, …). */

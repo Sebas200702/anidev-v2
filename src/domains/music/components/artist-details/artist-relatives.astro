@@ -1,0 +1,64 @@
+---
+/**
+ * ArtistRelatives — the members of a group, or the groups of an artist.
+ *
+ * @module domains/music/components/artist-details/artist-relatives
+ * @remarks
+ * Portrait cards linking to our artist pages. Nothing is drawn without any;
+ * beyond the first twelve they sit behind "Show all".
+ */
+import { EntitySection } from '@components/entity-page'
+import { PortraitCard } from '@components/portrait-card'
+import { buildArtistSlug, buildArtistTabHref } from '@music/utils/artist-page-tab'
+import type { ArtistRelative } from '@music/types'
+import { toMediaPlaceholderUrl } from '@utils/media-placeholder'
+
+interface Props {
+  id: string
+  title: string
+  kanji: string
+  artists: ArtistRelative[]
+}
+
+const SHOWN = 12
+const { id, title, kanji, artists } = Astro.props as Props
+const groups = [artists.slice(0, SHOWN), artists.slice(SHOWN)]
+const grid = 'grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4'
+const cards = groups.map((group) =>
+  group.map((artist) => ({
+    name: artist.name,
+    imageUrl: artist.imageUrl ?? toMediaPlaceholderUrl('staff-photo'),
+    href: buildArtistTabHref({ id: artist.id, slug: buildArtistSlug(artist.name), tab: 'overview' }),
+  }))
+)
+const [first, rest] = cards
+---
+
+{
+  artists.length > 0 && (
+    <EntitySection id={id} title={title} kanji={kanji}>
+      <p slot="meta" class="plate-label">{artists.length}</p>
+      <ul class={grid}>
+        {first.map((card) => (
+          <li class="flex min-w-0">
+            <PortraitCard nameSize="sm" {...card} />
+          </li>
+        ))}
+      </ul>
+      {rest.length > 0 && (
+        <details class="group mt-3">
+          <summary class="font-label text-editorial-ink focus-visible:outline-focus cursor-pointer text-xs font-bold tracking-[0.18em] uppercase focus-visible:outline-2 focus-visible:outline-offset-4">
+            Show all {artists.length}
+          </summary>
+          <ul class:list={[grid, 'mt-3']}>
+            {rest.map((card) => (
+              <li class="flex min-w-0">
+                <PortraitCard nameSize="sm" {...card} />
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
+    </EntitySection>
+  )
+}

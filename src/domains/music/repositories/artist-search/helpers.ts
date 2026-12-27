@@ -13,7 +13,7 @@ import {
 } from '@lib/db/text-rank'
 import { musicIdsOnProvidersSql } from '@music/repositories/music-list'
 import type { ArtistSearchFilters } from '@music/types'
-import { and, asc, inArray, sql, type SQL } from 'drizzle-orm'
+import { and, asc, inArray, isNull, sql, type SQL } from 'drizzle-orm'
 
 /**
  * Name condition of the search.
@@ -27,6 +27,10 @@ export const artistNameMatchSql = (query?: string): SQL | undefined => {
   const term = query?.trim()
   return term ? searchContainsSql(artist.name, term) : undefined
 }
+
+/** `WHERE` of search and browse: merged duplicates are never listed. */
+export const artistWhereSql = (query?: string): SQL | undefined =>
+  and(isNull(artist.mergedInto), artistNameMatchSql(query))
 
 /**
  * `HAVING` of the grouped artist rows (one row per artist, joined to its

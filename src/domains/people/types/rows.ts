@@ -22,6 +22,8 @@ export type CharacterProfileRow = CharacterCardRow & {
   weight: number | null
   age: string | null
   birthday: string | null
+  hairColor: string | null
+  eyeColor: string | null
 }
 
 export type VoiceActorRow = { language: string; staffId: number; name: string }
@@ -50,6 +52,22 @@ export type PersonProfileRow = PersonCardRow & {
   birthplace: string | null
   bloodType: string | null
   height: number | null
+  nameNative: string | null
+  deathDate: string | null
+  activeFrom: number | null
+  activeTo: number | null
+}
+
+/** A `person_tmdb` row; read for the staff and artist pages only. */
+export type TmdbPerson = {
+  tmdbId: number | null
+  imdbId: string | null
+  birthday: string | null
+  deathday: string | null
+  birthplace: string | null
+  aliases: string[] | null
+  homepage: string | null
+  biography: string | null
 }
 
 export type PersonCountsRow = {

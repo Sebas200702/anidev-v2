@@ -11,7 +11,9 @@ import { artistAnimeCache, artistDetailCache } from '@music/cache/artist-detail'
 import { artistNotFound } from '@music/errors'
 import { mapArtistDetail } from '@music/mappers/artist-detail'
 import { artistAnimeRepository } from '@music/repositories/artist-anime'
+import { artistFactsRepository } from '@music/repositories/artist-facts'
 import { artistDetailRepository } from '@music/repositories/artist-detail'
+import { artistMergeRepository } from '@music/repositories/artist-merge'
 import { musicListService } from '@music/services/music-list'
 import type { ArtistDetail, MusicCard } from '@music/types'
 import type { ArtistAnimePage, ArtistPageRequest } from './types'
@@ -19,10 +21,21 @@ import type { ArtistAnimePage, ArtistPageRequest } from './types'
 /** Songs are listed from the most popular anime down. */
 const SONGS_SORT = 'popularity'
 
-const loadDetail = async (id: number): Promise<ArtistDetail> => {
+/** A merged duplicate answers as the artist kept in its place. */
+const loadDetail = async (requested: number): Promise<ArtistDetail> => {
+  const id = (await artistMergeRepository.getKeptId(requested)) ?? requested
   const artist = await artistDetailRepository.getArtist(id)
   if (!artist) throw artistNotFound(id)
-  const [stats, years, animeTotal, backdropUrl, links] = await Promise.all([
+  const [
+    stats,
+    years,
+    animeTotal,
+    backdropUrl,
+    links,
+    facts,
+    ids,
+    memberships,
+  ] = await Promise.all([
     artistDetailRepository.getThemeStats(id),
     artistDetailRepository.getThemeYears(id),
     artistAnimeRepository.count(id),
@@ -33,6 +46,9 @@ const loadDetail = async (id: number): Promise<ArtistDetail> => {
       })
     ),
     artistDetailRepository.getLinks(id),
+    artistFactsRepository.getFacts(id),
+    artistFactsRepository.getExternalIds(id),
+    artistFactsRepository.getMemberships(id),
   ])
   return mapArtistDetail({
     artist,
@@ -41,6 +57,9 @@ const loadDetail = async (id: number): Promise<ArtistDetail> => {
     animeTotal,
     backdropUrl,
     links,
+    facts,
+    externalIds: ids,
+    memberships,
   })
 }
 

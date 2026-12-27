@@ -32,14 +32,14 @@ beforeEach(() => {
 
 describe('musicCache', () => {
   it('keeps the versioned id key and delegates get/set', async () => {
-    expect(musicCache.key(42)).toBe('music:details:v2:42')
+    expect(musicCache.key(42)).toBe('music:details:v3:42')
 
     await musicCache.get(42)
-    expect(cacheGet).toHaveBeenCalledWith('music:details:v2:42')
+    expect(cacheGet).toHaveBeenCalledWith('music:details:v3:42')
 
     await musicCache.set(42, { title: 'X' } as never)
     expect(cacheSet).toHaveBeenCalledWith(
-      'music:details:v2:42',
+      'music:details:v3:42',
       { title: 'X' },
       { ttlSeconds: CacheTtl.Medium }
     )

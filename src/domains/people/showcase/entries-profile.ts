@@ -7,8 +7,10 @@
 import type { ShowcaseEntry } from '@components/showcase'
 import { CharacterDetails } from '@people/components/character-details'
 import { EntityLinks } from '@people/components/entity-links'
+import { FactText } from '@people/components/fact-text'
 import { PeopleMediaSection } from '@people/components/media-section'
 import { PersonDetails } from '@people/components/person-details'
+import { TmdbCredit } from '@people/components/tmdb-credit'
 import { mediaItemsFixture } from './fixtures-media'
 import {
   characterProfileFixture,
@@ -119,5 +121,28 @@ export const peopleProfileShowcaseEntries: readonly ShowcaseEntry[] = [
     fixture: { links: personProfileFixture.links },
     controls: [{ name: 'links', label: 'Links', kind: 'json' }],
     stageClass: 'max-w-sm',
+  },
+  {
+    slug: 'fact-text',
+    title: 'FactText',
+    owner: 'people',
+    summary: 'A long list of facts, clamped behind Read more.',
+    component: FactText,
+    fixture: {
+      id: 'awards',
+      title: 'Awards',
+      kanji: '受賞',
+      values: ['Seiyu Award for Best Actress', 'Newtype Anime Award'],
+    },
+    controls: [{ name: 'values', label: 'Values', kind: 'json' }],
+  },
+  {
+    slug: 'tmdb-credit',
+    title: 'TmdbCredit',
+    owner: 'people',
+    summary: 'Attribution beside facts that come from TMDB.',
+    component: TmdbCredit,
+    fixture: {},
+    controls: [],
   },
 ]

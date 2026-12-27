@@ -9,6 +9,7 @@ import {
   buildArtistTabHref,
   type ArtistTab,
 } from '@music/utils/artist-page-tab'
+import { FACT_LIST_LIMIT } from '@people/utils/entity-facts'
 import {
   buildEntityBreadcrumb,
   buildJsonLdGraph,
@@ -35,15 +36,23 @@ export const buildArtistPageJsonLd = ({
 }: ArtistPageJsonLdInput) => {
   const path = buildArtistTabHref({ id: artist.id, slug, tab: 'overview' })
   const tabLabel = tab === 'overview' ? undefined : getOgTabLabel('artist', tab)
+  const person = buildPersonJsonLd({
+    baseUrl,
+    url: path,
+    name: artist.name,
+    alternateNames: artist.nameNative ? [artist.nameNative] : [],
+    description: buildArtistDescription(artist.name),
+    imagePath: artist.imageUrl,
+    sameAs: artist.links.map(({ href }) => href),
+  })
+  const jobs = artist.facts.occupation?.slice(0, FACT_LIST_LIMIT)
+  const awards = tab === 'overview' ? artist.facts.award : undefined
   return buildJsonLdGraph([
-    buildPersonJsonLd({
-      baseUrl,
-      url: path,
-      name: artist.name,
-      description: buildArtistDescription(artist.name),
-      imagePath: artist.imageUrl,
-      sameAs: artist.links.map(({ href }) => href),
-    }),
+    {
+      ...person,
+      ...(jobs && { jobTitle: jobs }),
+      ...(awards && { award: awards }),
+    },
     buildEntityBreadcrumb({
       baseUrl,
       section: 'artist',
@@ -66,6 +75,9 @@ export interface SongPageJsonLdInput {
   title: string
   coverPath: string
   artists: { id: number; name: string }[]
+  albumName?: string | null
+  /** `YYYY-MM-DD`. */
+  releaseDate?: string | null
 }
 
 /** `MusicRecording` + `BreadcrumbList` of a song page. */
@@ -75,22 +87,28 @@ export const buildSongPageJsonLd = ({
   title,
   coverPath,
   artists,
+  albumName,
+  releaseDate,
 }: SongPageJsonLdInput) =>
   buildJsonLdGraph([
-    buildMusicRecordingJsonLd({
-      baseUrl,
-      url: href,
-      title,
-      coverPath,
-      artists: artists.map(({ id, name }) => ({
-        name,
-        path: buildArtistTabHref({
-          id,
-          slug: buildArtistSlug(name),
-          tab: 'overview',
-        }),
-      })),
-    }),
+    {
+      ...buildMusicRecordingJsonLd({
+        baseUrl,
+        url: href,
+        title,
+        coverPath,
+        albumName,
+        artists: artists.map(({ id, name }) => ({
+          name,
+          path: buildArtistTabHref({
+            id,
+            slug: buildArtistSlug(name),
+            tab: 'overview',
+          }),
+        })),
+      }),
+      ...(releaseDate && { datePublished: releaseDate }),
+    },
     buildEntityBreadcrumb({
       baseUrl,
       section: 'music',

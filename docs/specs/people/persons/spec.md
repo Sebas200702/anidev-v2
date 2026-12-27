@@ -101,3 +101,10 @@ other entity tabs.
 
 - **WHEN** the person has no stored image and `/staff/:malId/:slug/media` is requested
 - **THEN** the response redirects (302) to Overview
+
+### Requirement: Career facts and TMDB fill
+
+The person page SHALL show the stored career facts and external ids, and nothing
+for an unknown field. TMDB details (`person_tmdb`) SHALL only fill what our own
+data misses, SHALL be read by the staff and artist pages alone, only from rows
+fetched less than 178 days ago, never cached in Dragonfly, and SHALL be credited.

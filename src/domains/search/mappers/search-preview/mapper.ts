@@ -49,13 +49,13 @@ const MAPPERS: Mappers = {
     imageUrl: buildPortraitUrl('character', id, 'large'),
     appearances: withAnimePosters(row.appearances),
   }),
-  artists: ({ malId, artistName, staff, media, ...row }, id) => {
+  artists: ({ artistId, malId, artistName, staff, media, ...row }, id) => {
     const staffId = toStaffPortraitId(artistName, malId, staff)
     return {
       type: 'artists',
       ...row,
       imageUrl:
-        toArtistImageUrl(id, media) ??
+        toArtistImageUrl(artistId ?? id, media) ??
         (staffId === null ? null : buildPortraitUrl('staff', staffId, 'large')),
       topSongs: row.topSongs.map(withSongMedia),
     }

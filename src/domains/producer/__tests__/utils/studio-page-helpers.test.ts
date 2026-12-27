@@ -23,6 +23,7 @@ const {
 const studio = (over: Partial<StudioPage> = {}) =>
   ({
     established: 'Jul 12, 1985',
+    facts: {},
     aliases: ['KyoAni', 'KA'],
     popular: [{ malId: 1 }],
     media: [],

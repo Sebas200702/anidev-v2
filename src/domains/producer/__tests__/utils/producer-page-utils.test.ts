@@ -38,6 +38,7 @@ const segments = [
 const magazine = () =>
   ({
     established: null,
+    facts: {},
     series: 1131,
     segments: [...segments],
     popular: [{ malId: 116778, title: 'Chainsaw Man' }],

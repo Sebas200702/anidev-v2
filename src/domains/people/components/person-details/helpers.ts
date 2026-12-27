@@ -68,13 +68,19 @@ export const getPersonStat = (
 }
 
 /**
- * Line under the title: the alternative names when they are in Japanese
- * script, otherwise the birth date.
+ * Line under the title: the native name, else the alternative names when they
+ * are in Japanese script, else the birth date.
  */
 export const getPersonSubtitle = (
-  { birthday }: PersonProfile,
+  { birthday, nameNative }: PersonProfile,
   stats: PersonStats | null
 ): { text: string; lang?: string } | undefined => {
+  if (nameNative) {
+    return {
+      text: nameNative,
+      lang: JAPANESE_SCRIPT.test(nameNative) ? 'ja' : undefined,
+    }
+  }
   const japanese = (stats?.alternativeNames ?? []).filter((name) =>
     JAPANESE_SCRIPT.test(name)
   )

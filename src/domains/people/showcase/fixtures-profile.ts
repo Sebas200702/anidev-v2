@@ -21,6 +21,10 @@ export const characterProfileFixture: CharacterProfile = {
   height: 160,
   weight: 65,
   age: '30-',
+  hairColor: 'Black',
+  eyeColor: 'Gray',
+  facts: { species: ['Human'], like: ['Cleaning'], creator: ['Isayama'] },
+  links: [{ label: 'AniDB', href: 'https://anidb.net/character/1' }],
   voiceActors: [
     {
       language: 'Japanese',
@@ -48,6 +52,14 @@ export const personProfileFixture: PersonProfile = {
   birthplace: 'Niihama, Ehime, Japan',
   bloodType: 'O',
   height: 153,
+  nameNative: '水樹奈々',
+  deathDate: null,
+  activeFrom: 1997,
+  activeTo: null,
+  facts: {
+    occupation: ['Voice actor', 'Singer'],
+    award: ['Seiyu Awards: Best Personality'],
+  },
   links: [{ label: 'Official website', href: 'https://example.com/' }],
   counts: { voices: 3, animeCredits: 1, mangaCredits: 0, music: 2 },
 }

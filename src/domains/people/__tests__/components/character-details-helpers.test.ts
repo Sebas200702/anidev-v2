@@ -24,6 +24,10 @@ const profile: CharacterProfile = {
   height: null,
   weight: null,
   age: null,
+  hairColor: null,
+  eyeColor: null,
+  facts: {},
+  links: [],
   voiceActors: [
     { language: 'English', actors: [actor(1), actor(2)] },
     { language: 'Japanese', actors: [actor(3)] },

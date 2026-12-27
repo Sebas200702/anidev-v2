@@ -10,6 +10,7 @@ import type {
   EntityStat,
   EntityTagItem,
 } from '@components/entity-page'
+import { listValue } from '@people/utils/entity-facts'
 import { getGenreHref } from '@components/genre-tag/helpers'
 import {
   buildHeroImage,
@@ -41,9 +42,13 @@ export const buildStudioKicker = ({ established }: StudioPage): string =>
     .filter(Boolean)
     .join(' · ')
 
-/** Line under the name: `142 anime · 1991 – 2027`. */
-export const buildStudioSubtitle = ({ summary }: StudioPage): string =>
+/** Line under the name: `サンライズ · 142 anime · 1991 – 2027`. */
+export const buildStudioSubtitle = ({
+  nameNative,
+  summary,
+}: StudioPage): string =>
   [
+    nameNative,
     summary.anime > 0 && `${formatCount(summary.anime)} anime`,
     formatYearRange(summary.firstYear, summary.lastYear),
   ]
@@ -75,6 +80,8 @@ export const buildStudioHeroImage = (
 /** Rows of the Information panel; empty values are dropped by `EntityInfo`. */
 export const buildStudioInfoRows = ({
   country,
+  headquarters,
+  facts,
   established,
   aliases,
   summary,
@@ -82,13 +89,20 @@ export const buildStudioInfoRows = ({
   { label: 'Role', value: 'Studio' },
   { label: 'Established', value: established ?? '' },
   { label: 'Country', value: country ?? '' },
+  { label: 'Headquarters', value: headquarters ?? '' },
+  { label: 'Founders', value: listValue(facts.founder) },
+  { label: 'Parent', value: listValue(facts.parent) },
+  { label: 'Owner', value: listValue(facts.owner) },
   { label: 'Anime', value: formatCount(summary.anime) },
   { label: 'Avg. score', value: summary.avgScore?.toFixed(2) ?? '' },
   {
     label: 'Active',
     value: formatYearRange(summary.firstYear, summary.lastYear) ?? '',
   },
-  { label: 'Also', value: aliases.join(', ') },
+  {
+    label: 'Also',
+    value: listValue([...new Set([...aliases, ...(facts.alias ?? [])])]),
+  },
 ]
 
 /** Top genres as tags linking to that genre in a catalog. */

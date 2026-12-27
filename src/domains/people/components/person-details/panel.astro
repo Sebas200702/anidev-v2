@@ -27,6 +27,7 @@ import type { PersonProfile } from '@people/types'
 import type { PersonSections } from '@people/utils/load-person-sections'
 import { buildPersonHref } from '@people/utils/people-href'
 import { getFilterHref } from '@people/utils/person-filter'
+import Achievements from './achievements.astro'
 import FilteredPanel from './filtered-panel.astro'
 import { getDecadeBars } from './facts'
 import { isVoiceActor } from './helpers'
@@ -78,6 +79,7 @@ const positions = (stats?.positions ?? []).slice(0, PEOPLE_OVERVIEW_LIMITS.posit
     </EntitySection>
   )
 }
+{isOverview && <Achievements facts={profile.facts} />}
 {filtered && <FilteredPanel tab={tab} profile={profile} filtered={filtered} page={page} />}
 {
   (isOverview || tab === 'roles') && voices.list.length > 0 && (

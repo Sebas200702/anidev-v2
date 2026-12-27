@@ -21,6 +21,8 @@ import {
 import { parsePage } from '@people/components/page-nav/helpers'
 import { parseAbout } from '@people/utils/about-facts'
 import { descriptionLinksService } from '@people/services/description-links'
+import { personTmdbService } from '@people/services/person-tmdb'
+import { fillPersonProfile } from '@people/utils/tmdb-fill'
 import { loadPersonSections } from '@people/utils/load-person-sections'
 import { buildPersonHref } from '@people/utils/people-href'
 import { getFilterHref, parsePersonFilter } from '@people/utils/person-filter'
@@ -82,12 +84,18 @@ if (ok && sections && page > 1 && ok.tab !== 'media') {
   }
 }
 const descriptionLinks = await descriptionLinksRequest
+// TMDB only fills what is drawn: the meta tags and JSON-LD keep our own facts.
+const shown =
+  ok &&
+  fillPersonProfile(ok.profile, await personTmdbService.getForPage(ok.profile.malId), {
+    hasNames: (sections?.stats?.alternativeNames.length ?? 0) > 0,
+  })
 const name = ok ? formatPersonName(ok.profile.name) : ''
 const url = ok ? new URL(buildPersonHref(ok.profile, ok.tab), Astro.url).href : ''
 ---
 
 {
-  ok && sections ? (
+  ok && sections && shown ? (
     <Base
       {...buildPersonPageMeta(ok.profile, ok.tab)}
       jsonLd={buildPersonPageJsonLd({
@@ -98,9 +106,10 @@ const url = ok ? new URL(buildPersonHref(ok.profile, ok.tab), Astro.url).href : 
     >
       <PersonDetails
         tab={ok.tab}
-        profile={ok.profile}
+        profile={shown.profile}
         sections={sections}
         descriptionLinks={descriptionLinks}
+        isTmdbSourced={shown.isTmdbSourced}
       >
         <ShareButton slot="actions" url={url} title={name} />
       </PersonDetails>
