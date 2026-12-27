@@ -2,10 +2,10 @@ import { describe, expect, it } from 'vitest'
 import {
   getCharacterInfoRows,
   getCharacterKicker,
-  getCharacterProfile,
   getCharacterStat,
   getCharacterTabs,
 } from '@people/components/character-details/helpers'
+import { getCharacterProfile } from '@people/components/character-details/facts'
 import { getVoiceLanguages } from '@people/components/voice-actors/helpers'
 import type { CharacterProfile } from '@people/types'
 
@@ -19,6 +19,7 @@ const profile: CharacterProfile = {
   about: 'Eyes: brown\nHair: black,',
   gender: 'Male',
   dateOfBirth: null,
+  birthday: null,
   bloodType: null,
   height: null,
   weight: null,

@@ -11,8 +11,9 @@
 import type { EntityStat, EntityTab } from '@components/entity-page'
 import { PEOPLE_TAB_LABELS, PERSON_PAGE_TABS } from '@people/constants'
 import type { PersonProfile, PersonStats } from '@people/types'
+import { formatPartialDate } from '@people/utils/partial-date'
 import { buildPersonHref } from '@people/utils/people-href'
-import { formatBirthday, unit } from './facts'
+import { unit } from './facts'
 
 type Tab = (typeof PERSON_PAGE_TABS)[number]
 type Counts = PersonProfile['counts']
@@ -79,7 +80,7 @@ export const getPersonSubtitle = (
   if (japanese.length > 0) {
     return { text: japanese.join(' · ').replaceAll(', ', ' · '), lang: 'ja' }
   }
-  const born = formatBirthday(birthday)
+  const born = formatPartialDate(birthday)
   return born ? { text: `Born ${born}` } : undefined
 }
 

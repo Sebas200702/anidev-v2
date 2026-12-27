@@ -13,7 +13,6 @@ import {
   ABOUT_FACT_LINE,
   ABOUT_INFO_FACTS,
   ABOUT_LINK_NETWORKS,
-  MONTH_NAMES,
   SOCIAL_HANDLE,
 } from './constants'
 
@@ -66,19 +65,6 @@ export const parseArtistAbout = (
     }
   )
   return { info, links }
-}
-
-/**
- * Formats a stored birth date.
- *
- * @param birthday - `YYYY-MM-DD` as imported from MAL
- * @returns `Jan 21, 1980`, or `undefined` for a missing or partial date
- */
-export const formatBirthday = (birthday: string | null): string | undefined => {
-  const [, year, month, day] = birthday?.match(/^(\d{4})-(\d{2})-(\d{2})/) ?? []
-  const monthName = MONTH_NAMES[Number(month) - 1]
-  if (!monthName || !Number(day)) return undefined
-  return `${monthName} ${Number(day)}, ${year}`
 }
 
 /**

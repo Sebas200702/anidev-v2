@@ -75,3 +75,8 @@ that role when one is given. The filters SHALL be part of the list cache key.
 
 - **WHEN** `producer` contains a non-numeric value
 - **THEN** the API responds `400 VALIDATION_ERROR`
+
+### Requirement: Studio country and links
+
+The studio page SHALL show the producer's country, official website and stored
+links only when present, rendering only absolute `http(s)` URLs.

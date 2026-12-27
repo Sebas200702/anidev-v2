@@ -90,7 +90,7 @@ describe('versioned cache keys are byte-identical to the legacy literals', () =>
       /^manga:list:v6:\{/
     )
     expect(producerCacheKeys.studioPage(1)).toBe(
-      'producer:details:studio-page:v3:1'
+      'producer:details:studio-page:v4:1'
     )
     expect(producerCacheKeys.magazinePage(1)).toBe(
       'producer:details:magazine-page:v3:1'
@@ -103,12 +103,12 @@ describe('versioned cache keys are byte-identical to the legacy literals', () =>
     expect(CacheKeyPrefix.AnimeTimeline).toBe('anime:timeline:v1')
     expect(CacheKeyPrefix.MusicDetails).toBe('music:details:v2')
     expect(CacheKeyPrefix.MusicList).toBe('music:list:v7')
-    expect(CacheKeyPrefix.MusicArtistSearch).toBe('music:artist-search:v3')
+    expect(CacheKeyPrefix.MusicArtistSearch).toBe('music:artist-search:v4')
     expect(CacheKeyPrefix.RichTextLinks).toBe('rich-text:links:v1')
-    expect(CacheKeyPrefix.SearchAll).toBe('search:all:v5')
+    expect(CacheKeyPrefix.SearchAll).toBe('search:all:v6')
     expect(CacheKeyPrefix.SearchTrending).toBe('search:trending:v1')
-    expect(CacheKeyPrefix.SearchPreview).toBe('search:preview:v4')
-    expect(CacheKeyPrefix.HomeTrending).toBe('search:home-trending:v4')
+    expect(CacheKeyPrefix.SearchPreview).toBe('search:preview:v5')
+    expect(CacheKeyPrefix.HomeTrending).toBe('search:home-trending:v5')
   })
 })
 
@@ -121,13 +121,14 @@ describe('literal-suffix caches keep their legacy version', () => {
       characterSearch: 4,
       characterBrowseCount: 2,
       personSearch: 3,
-      characterProfile: 2,
+      characterProfile: 3,
+      personProfile: 1,
       characterAppearances: 3,
       personVoices: 3,
       personCredits: 3,
       personDecadeAnime: 3,
       personPositionCredits: 3,
-      artistDetail: 5,
+      artistDetail: 6,
     })
     const people = await import('@people/constants')
     expect(people.CHARACTER_SEARCH_CACHE_VIEW).toBe('search:v4')
@@ -141,16 +142,16 @@ describe('literal-suffix caches keep their legacy version', () => {
 describe('search and user cache keys are byte-identical to the legacy literals', () => {
   it('search payload keys', () => {
     expect(catalogSearchAllCache.key({ q: 'frieren', limit: 2 })).toBe(
-      'search:all:v5:{"limit":2,"q":"frieren"}'
+      'search:all:v6:{"limit":2,"q":"frieren"}'
     )
     expect(catalogSearchAllCache.staleKey({ q: 'frieren', limit: 2 })).toBe(
-      'search:all:v5:{"limit":2,"q":"frieren"}:stale'
+      'search:all:v6:{"limit":2,"q":"frieren"}:stale'
     )
     expect(searchPreviewCache.key({ type: 'anime', id: 52991 })).toBe(
-      'search:preview:v4:anime:52991'
+      'search:preview:v5:anime:52991'
     )
     expect(searchTrendingCache.key(8)).toBe('search:trending:v1:8')
-    expect(homeTrendingCache.key()).toBe('search:home-trending:v4')
+    expect(homeTrendingCache.key()).toBe('search:home-trending:v5')
     expect(userProfileCache.key('bob')).toBe('user:profile:bob')
   })
 })

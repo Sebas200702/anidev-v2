@@ -28,6 +28,7 @@ import {
   EntityPage,
   EntitySection,
 } from '@components/entity-page'
+import { EntityLinks } from '@people/components/entity-links'
 import { ProducerAbout } from '@producer/components/producer-about'
 import { ProducerWorks } from '@producer/components/producer-works'
 import { fillYearBars } from '@producer/mappers/producer-page'
@@ -74,6 +75,7 @@ const genreTags = buildGenreTags(page.topGenres, 'anime')
         </EntitySection>
       )
     }
+    <EntityLinks links={page.links} />
     <TagGroup id="genres" title="Genres" kanji="ジャンル" tags={genreTags} />
   </Fragment>
   {tab === 'overview' && page.about && <ProducerAbout about={page.about} />}

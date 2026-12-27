@@ -23,6 +23,7 @@
 import { toCastLanguageId } from '@anime/components/anime-cast/helpers'
 import { EntityInfo, EntityPage, EntitySection } from '@components/entity-page'
 import { TagGroup } from '@components/tag-group'
+import { EntityLinks } from '@people/components/entity-links'
 import { buildSearchPath } from '@search/utils/search-url'
 import { formatPersonName } from '@utils/person-name'
 import PersonPanel from './panel.astro'
@@ -78,6 +79,7 @@ const languages = (stats?.languages ?? []).map(({ language }) => ({
         </EntitySection>
       )
     }
+    <EntityLinks links={profile.links} />
     <TagGroup id="language" title="Language" kanji="言語" tags={languages} />
   </Fragment>
   <PersonPanel tab={tab} profile={profile} sections={sections} prose={prose} links={descriptionLinks} />

@@ -5,6 +5,7 @@
  * @remarks
  * Linked works and songs carry ids only; the service adds their media URLs.
  */
+import type { PersonNames } from '@music/utils/same-person'
 import type { CATALOG_SEARCH_API_TYPES } from '@search/constants'
 
 /** A catalog a preview can describe. */
@@ -62,6 +63,9 @@ type CharacterPreviewRow = {
 
 type ArtistPreviewRow = {
   malId: number | null
+  artistName: string
+  /** Names of the staff row `malId` points to. */
+  staff: PersonNames | null
   opCount: number
   edCount: number
   topSongs: PreviewSongRow[]

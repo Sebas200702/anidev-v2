@@ -69,3 +69,10 @@ a paginated list.
 
 - **WHEN** no artist has the person's MAL id
 - **THEN** the response is `200` with an empty list
+
+### Requirement: Person profile fields and links
+
+The profile SHALL include `birthplace`, `bloodType`, `height` (cm) and `links`.
+The page SHALL show each only when present, in place of the matching biography
+line, and SHALL render only absolute `http(s)` links, with
+`rel="noopener noreferrer"`.

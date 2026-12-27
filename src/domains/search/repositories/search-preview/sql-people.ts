@@ -4,6 +4,7 @@
  * @module domains/search/repositories/search-preview/sql-people
  * @remarks Every value is a bound parameter; nothing is interpolated.
  */
+import { staffNamesSql } from '@music/repositories/staff-names'
 import { safeMusicFilter } from '@music/repositories/safe-music'
 import {
   alias,
@@ -66,7 +67,8 @@ export const artistPreviewSql = (id: number): SQL => {
     WHERE ma.artist_id = ar.id AND music.type = ${code}
       AND ${safeMusicFilter()})`
   return sql`
-  SELECT ar.mal_id AS "malId", ${countOf('OP')} AS "opCount",
+  SELECT ar.mal_id AS "malId", ar.name AS "artistName",
+    ${staffNamesSql(sql`ar.mal_id`)} AS staff, ${countOf('OP')} AS "opCount",
     ${countOf('ED')} AS "edCount",
     ${artistSongsJsonSql(sql`ar.id`, null, SEARCH_PREVIEW_LIST_LIMIT)}
       AS "topSongs"

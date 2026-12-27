@@ -45,7 +45,7 @@ describe('relevance-ranked search cache keys', () => {
   })
 
   it('versions the artist, staff and producer searches', () => {
-    expect(CacheKeyPrefix.MusicArtistSearch).toBe('music:artist-search:v3')
+    expect(CacheKeyPrefix.MusicArtistSearch).toBe('music:artist-search:v4')
     expect(PERSON_SEARCH_CACHE_VIEW).toBe('search:v3')
     expect(SEARCH_PRODUCERS_CACHE_SCOPE).toBe('search:v4')
   })

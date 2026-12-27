@@ -120,7 +120,7 @@ describe('musicListItemsCache', () => {
 describe('artistSearchCache', () => {
   it('keeps the versioned stable-query key', () => {
     expect(artistSearchCache.key({ page: 1, limit: 10, type: 'OP' })).toBe(
-      'music:artist-search:v3:{"limit":10,"page":1,"type":"OP"}'
+      'music:artist-search:v4:{"limit":10,"page":1,"type":"OP"}'
     )
   })
 })

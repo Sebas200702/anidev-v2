@@ -68,12 +68,14 @@ export const buildStudioHeroImage = (
 
 /** Rows of the Information panel; empty values are dropped by `EntityInfo`. */
 export const buildStudioInfoRows = ({
+  country,
   established,
   aliases,
   summary,
 }: StudioPage): EntityInfoRow[] => [
   { label: 'Role', value: 'Studio' },
   { label: 'Established', value: established ?? '' },
+  { label: 'Country', value: country ?? '' },
   { label: 'Anime', value: formatCount(summary.anime) },
   { label: 'Avg. score', value: summary.avgScore?.toFixed(2) ?? '' },
   {

@@ -9,6 +9,8 @@ import type {
   EntityStat,
 } from '@components/entity-page'
 import type { ArtistDetail } from '@music/types'
+import { buildPersonHref } from '@people/utils/people-href'
+import { formatPersonName } from '@utils/person-name'
 import { toMediaPlaceholderUrl } from '@utils/media-placeholder'
 import { formatNumber, joinParts } from './format'
 
@@ -73,6 +75,35 @@ export const buildArtistStat = ({
   }
 }
 
+const KIND_LABELS: Record<string, string> = {
+  person: 'Person',
+  group: 'Group',
+}
+
+/** Rows of what the artist row and its staff profile say. */
+const buildProfileRows = ({
+  kind,
+  country,
+  birthday,
+  formed,
+  person,
+}: ArtistDetail): EntityInfoRow[] => {
+  const rows: EntityInfoRow[] = [
+    { label: 'Type', value: KIND_LABELS[kind ?? ''] ?? '' },
+    { label: 'Born', value: birthday ?? '' },
+    { label: 'Formed', value: formed ?? '' },
+    { label: 'Country', value: country ?? '' },
+  ]
+  if (person) {
+    rows.push({
+      label: 'Staff page',
+      value: formatPersonName(person.name),
+      href: buildPersonHref(person),
+    })
+  }
+  return rows.filter(({ value }) => value !== '')
+}
+
 /**
  * Rows of the information panel: the biography facts, then the catalog
  * counts. Counts of zero are left out.
@@ -86,10 +117,8 @@ export const buildArtistInfoRows = (
   voiceRoles: number,
   voicesHref: string
 ): EntityInfoRow[] => {
-  const { birthday, info, themes, openings, endings, anime } = artist
-  const rows: EntityInfoRow[] = []
-  if (birthday) rows.push({ label: 'Born', value: birthday })
-  rows.push(...info)
+  const { info, themes, openings, endings, anime } = artist
+  const rows: EntityInfoRow[] = [...buildProfileRows(artist), ...info]
   if (themes > 0) {
     const split = joinParts(
       [openings > 0 && `${openings} OP`, endings > 0 && `${endings} ED`],

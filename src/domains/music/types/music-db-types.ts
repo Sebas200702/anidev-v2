@@ -58,7 +58,10 @@ export type MusicVersionDB = typeof musicVersion.$inferSelect
  *   await musicRelationRepository.findArtistsByMusicId(42)
  * ```
  */
-export type MusicArtistDB = typeof artist.$inferSelect
+export type MusicArtistDB = Pick<
+  typeof artist.$inferSelect,
+  'id' | 'name' | 'malId'
+>
 
 /**
  * Selected music-to-artist relation row shape from the `musicArtist` table.

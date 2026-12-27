@@ -33,7 +33,6 @@ export const SHOWCASE_EXCLUDED: readonly ShowcaseExclusion[] = [
     reason:
       'Still copies of the setting controls for /design-system, which is their playground',
   },
-  { folder: 'music/artist-details', reason: PAGE },
   {
     folder: 'party/create-room',
     reason:
@@ -43,10 +42,7 @@ export const SHOWCASE_EXCLUDED: readonly ShowcaseExclusion[] = [
     folder: 'party/party-room',
     reason: `${PAGE}; it needs a live room`,
   },
-  { folder: 'people/character-details', reason: PAGE },
-  { folder: 'people/person-details', reason: PAGE },
   { folder: 'producer/magazine-page', reason: PAGE },
-  { folder: 'producer/studio-page', reason: PAGE },
   {
     folder: 'player/player-page-layout',
     reason: `${PAGE}; the layout wraps a whole player page`,

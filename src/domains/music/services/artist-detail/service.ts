@@ -22,7 +22,7 @@ const SONGS_SORT = 'popularity'
 const loadDetail = async (id: number): Promise<ArtistDetail> => {
   const artist = await artistDetailRepository.getArtist(id)
   if (!artist) throw artistNotFound(id)
-  const [stats, years, animeTotal, backdropUrl] = await Promise.all([
+  const [stats, years, animeTotal, backdropUrl, links] = await Promise.all([
     artistDetailRepository.getThemeStats(id),
     artistDetailRepository.getThemeYears(id),
     artistAnimeRepository.count(id),
@@ -32,8 +32,16 @@ const loadDetail = async (id: number): Promise<ArtistDetail> => {
         limit: ANIME_BACKDROP_CANDIDATE_LIMIT,
       })
     ),
+    artistDetailRepository.getLinks(id),
   ])
-  return mapArtistDetail({ artist, stats, years, animeTotal, backdropUrl })
+  return mapArtistDetail({
+    artist,
+    stats,
+    years,
+    animeTotal,
+    backdropUrl,
+    links,
+  })
 }
 
 /** Coordinates the cached reads of the artist page. */

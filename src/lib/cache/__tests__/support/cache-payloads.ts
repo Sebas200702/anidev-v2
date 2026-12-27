@@ -31,6 +31,12 @@ import {
 } from '@music/__tests__/fixtures/music-response-fixtures'
 import { mangaHeroFixture } from '@manga/showcase/fixtures'
 import { searchAllGroupsFixture } from '@search/fixtures'
+import { artistDetailFixture } from '@music/fixtures/artist-detail'
+import {
+  characterProfileFixture,
+  personProfileFixture,
+} from '@people/showcase/fixtures-profile'
+import { studioPageFixture } from '@producer/showcase/fixtures-studio'
 import type { CacheVersionName } from '@lib/cache/versions'
 
 /** Every optional field set, so the guard sees the whole shape. */
@@ -107,6 +113,10 @@ export const GUARDED_PAYLOADS: Partial<Record<CacheVersionName, unknown>> = {
   mangaFull: mangaHeroFixture,
   mangaList: mangaCardFixture,
   searchAll: searchAllGroupsFixture,
+  characterProfile: characterProfileFixture,
+  personProfile: personProfileFixture,
+  artistDetail: artistDetailFixture,
+  producerStudioPage: studioPageFixture,
 }
 
 /** Versioned caches with no fixture yet: bump them by hand on any change. */
@@ -130,7 +140,6 @@ export const UNGUARDED: readonly CacheVersionName[] = [
   'musicArtistSearch',
   'mangaRelated',
   'mangaPageList',
-  'producerStudioPage',
   'producerMagazinePage',
   'richTextLinks',
   'searchTrending',
@@ -143,13 +152,11 @@ export const UNGUARDED: readonly CacheVersionName[] = [
   'characterSearch',
   'characterBrowseCount',
   'personSearch',
-  'characterProfile',
   'characterAppearances',
   'personVoices',
   'personCredits',
   'personDecadeAnime',
   'personPositionCredits',
-  'artistDetail',
   'episodePlayback',
   'guestUpload',
 ]

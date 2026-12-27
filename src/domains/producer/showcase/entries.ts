@@ -11,6 +11,8 @@ import type { ShowcaseEntry } from '@components/showcase'
 import { ProducerAbout } from '@producer/components/producer-about'
 import { ProducerWorks } from '@producer/components/producer-works'
 import { StatusStack } from '@producer/components/status-stack'
+import { StudioPage } from '@producer/components/studio-page'
+import { studioPageFixture } from './fixtures-studio'
 
 const SEGMENTS = [
   { key: 'finished', label: 'Finished', count: 42 },
@@ -85,6 +87,22 @@ export const producerShowcaseEntries: readonly ShowcaseEntry[] = [
     presets: [
       { label: 'last page', values: { page: '3' } },
       { label: 'single page', values: { pageCount: '1', total: '1' } },
+    ],
+  },
+  {
+    slug: 'studio-page',
+    title: 'StudioPage',
+    owner: 'producer',
+    summary: 'Studio page: information rows and external links.',
+    component: StudioPage,
+    fixture: {
+      page: studioPageFixture,
+      tab: 'overview',
+      tabs: [{ id: 'overview', label: 'Overview', href: '/showcase' }],
+    },
+    controls: [
+      { name: 'page.country', label: 'Country', kind: 'text' },
+      { name: 'page.links', label: 'Links', kind: 'json' },
     ],
   },
 ]

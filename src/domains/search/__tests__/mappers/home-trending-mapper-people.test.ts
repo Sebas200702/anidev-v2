@@ -48,6 +48,7 @@ describe('home trending people mappers', () => {
       name: 'LiSA',
       staffId: 9,
       hasPortrait: false,
+      staff: null,
       songs: 24,
       animes: 15,
       topSongs: [{ title: 'Gurenge', animeId: 38000, anime: 'Demon Slayer' }],
@@ -57,6 +58,23 @@ describe('home trending people mappers', () => {
     expect(entry.imageUrl).toBeUndefined()
     expect(entry.href).toBe('/artist/5/lisa')
     expect(fieldOf(entry)['Top song']).toBe('Gurenge')
+  })
+
+  it('artist: portrait only when the staff row is the same person', () => {
+    const entryOf = (name: string) =>
+      mapArtistEntry({
+        id: 5,
+        name: 'LiSA',
+        staffId: 9,
+        hasPortrait: true,
+        staff: { name, givenName: null, familyName: null, aliases: [] },
+        songs: 1,
+        animes: 1,
+        topSongs: [],
+      })
+
+    expect(entryOf('LiSA').imageUrl).toBe(buildPortraitUrl('staff', 9, 'large'))
+    expect(entryOf('Someone Else').imageUrl).toBeUndefined()
   })
 
   it('staff: flipped name, portrait and best-known work', () => {

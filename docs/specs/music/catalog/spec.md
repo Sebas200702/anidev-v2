@@ -59,3 +59,15 @@ as before.
 
 - **WHEN** a client requests `GET /api/music?yearFrom=2020&yearTo=2010`
 - **THEN** the response is `400 VALIDATION_ERROR` and no query runs
+
+### Requirement: Artist profile and staff match
+
+The artist page SHALL show the staff portrait, biography, birthday, voice roles
+and staff page link only when the artist name equals a name or alias of the
+staff row that `mal_id` points to (accents, case, punctuation, word order,
+long-vowel romaji and a native-script gloss ignored). The artist's own `kind`,
+`country`, `birthday`, formation date (as precise as `formed_precision`) and
+links SHALL show only when present.
+
+Artist search cards, the quick-search preview and the trending artist pick
+SHALL apply the same rule to the staff portrait, without one query per card.

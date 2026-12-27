@@ -67,3 +67,16 @@ be ordered by role importance, then title.
 
 - **WHEN** the source stores the role as `MAIN` or `Main`
 - **THEN** the API returns `role: "main"`
+
+### Requirement: Character profile facts
+
+The profile SHALL include `birthday`, stored as `YYYY-MM-DD`, `YYYY-MM`,
+`YYYY` or `--MM-DD`. The page SHALL print the most informative value: a full date (birthday column
+first, then date of birth), else a day without a year, else a year and month,
+else a year. The biography's birthday line SHALL replace a partial column value
+unless it says less, and the two SHALL never be merged.
+
+#### Scenario: Birthday without a year
+
+- **WHEN** the birthday is `--12-25`
+- **THEN** the page prints `December 25`

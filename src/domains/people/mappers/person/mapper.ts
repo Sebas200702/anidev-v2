@@ -9,6 +9,7 @@ import {
   personImageUrl,
   workImageUrl,
 } from '@people/mappers/media'
+import { type StoredLink, toExternalLinks } from '@people/utils/external-links'
 import type {
   PersonCard,
   PersonCardRow,
@@ -36,7 +37,8 @@ export const mapPersonCard = ({
 /** Maps the profile row and its credit counts to a {@link PersonProfile}. */
 export const mapPersonProfile = (
   row: PersonProfileRow,
-  counts: PersonCountsRow
+  counts: PersonCountsRow,
+  links: StoredLink[]
 ): PersonProfile => ({
   ...mapPersonCard(row),
   givenName: row.givenName,
@@ -44,6 +46,10 @@ export const mapPersonProfile = (
   birthday: row.birthday,
   gender: row.gender,
   about: row.about,
+  birthplace: row.birthplace,
+  bloodType: row.bloodType,
+  height: row.height,
+  links: toExternalLinks(links),
   counts,
 })
 

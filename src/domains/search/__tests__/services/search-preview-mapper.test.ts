@@ -69,12 +69,28 @@ describe('mapSearchPreview', () => {
     expect(music).toMatchObject({ type: 'music' })
     expect(JSON.stringify(music)).toContain('/music/9/')
 
-    const artist = { topSongs: [song] }
+    const artist = {
+      topSongs: [song],
+      artistName: 'Nana Mizuki',
+      staff: {
+        name: 'Mizuki, Nana',
+        givenName: null,
+        familyName: null,
+        aliases: [],
+      },
+    }
     expect(
       mapSearchPreview('artists', 1, { ...artist, malId: 5 } as never)
     ).toMatchObject({ imageUrl: expect.stringContaining('/staff/5/') })
     expect(
       mapSearchPreview('artists', 1, { ...artist, malId: null } as never)
+    ).toMatchObject({ imageUrl: null })
+    expect(
+      mapSearchPreview('artists', 1, {
+        ...artist,
+        artistName: 'Sara (CV: X)',
+        malId: 5,
+      } as never)
     ).toMatchObject({ imageUrl: null })
   })
 

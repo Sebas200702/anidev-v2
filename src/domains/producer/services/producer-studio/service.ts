@@ -15,6 +15,8 @@ import { animeBackdropService } from '@anime/services/anime-backdrop'
 import { animeListService } from '@anime/services/anime-list'
 import type { StaleResult } from '@lib/cache/cache-store-types'
 import { buildMediaUrl } from '@media/mappers/media-url'
+import { toExternalLinks } from '@people/utils/external-links'
+import { formatCountry } from '@people/utils/profile-facts'
 import { buildEntitySlug } from '@utils/entity-route'
 import { producerStudioPageCache } from '@producer/cache/producer-cache'
 import {
@@ -46,7 +48,7 @@ const loadStudioPage = async (malId: number): Promise<StudioPage> => {
   const [name, ...aliases] = resolveProducerNames(names).company
   if (!producer || !name || summary.anime === 0) throw producerNotFound(malId)
 
-  const [perYear, topGenres, hasLogo, popular] = await Promise.all([
+  const [perYear, topGenres, hasLogo, popular, links] = await Promise.all([
     producerStudioStatsRepository.getAnimePerYear(malId),
     producerStudioStatsRepository.getTopGenres(
       malId,
@@ -59,6 +61,7 @@ const loadStudioPage = async (malId: number): Promise<StudioPage> => {
       sort: 'popularity',
       ...studioAnimeQuery(malId),
     }),
+    producerDetailsRepository.getLinks(malId),
   ])
   return {
     malId,
@@ -70,6 +73,11 @@ const loadStudioPage = async (malId: number): Promise<StudioPage> => {
     logoUrl: hasLogo
       ? buildMediaUrl({ entity: 'studio', type: 'logo', entity_id: malId })
       : null,
+    country: formatCountry(producer.country) || null,
+    links: toExternalLinks([
+      { site: 'Official website', url: producer.website ?? '' },
+      ...links,
+    ]),
     summary,
     perYear,
     topGenres,

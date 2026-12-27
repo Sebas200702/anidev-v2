@@ -13,6 +13,7 @@ const m = vi.hoisted(() => ({
   getArtist: vi.fn(),
   getThemeStats: vi.fn(),
   getThemeYears: vi.fn(),
+  getLinks: vi.fn(),
   count: vi.fn(),
   findAnimeIds: vi.fn(),
   getScopedBackdropUrl: vi.fn(),
@@ -31,6 +32,7 @@ vi.mock('@music/repositories/artist-detail', () => ({
     getArtist: m.getArtist,
     getThemeStats: m.getThemeStats,
     getThemeYears: m.getThemeYears,
+    getLinks: m.getLinks,
   },
 }))
 vi.mock('@music/repositories/artist-anime', () => ({
@@ -56,6 +58,7 @@ beforeEach(() => vi.resetAllMocks())
 describe('artistDetailService.getDetail', () => {
   it('maps the artist with its stats, years, anime total and backdrop', async () => {
     const artist = { id: 7 }
+    m.getLinks.mockResolvedValue('links')
     m.getArtist.mockResolvedValue(artist)
     m.getThemeStats.mockResolvedValue('stats')
     m.getThemeYears.mockResolvedValue('years')
@@ -72,6 +75,7 @@ describe('artistDetailService.getDetail', () => {
       years: 'years',
       animeTotal: 12,
       backdropUrl: 'https://img/bg.jpg',
+      links: 'links',
     })
   })
 

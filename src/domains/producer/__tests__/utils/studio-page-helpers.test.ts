@@ -53,6 +53,11 @@ describe('buildStudioInfoRows', () => {
     expect(rows).toContainEqual({ label: 'Established', value: 'Jul 12, 1985' })
   })
 
+  it('adds the country when known', () => {
+    const rows = buildStudioInfoRows(studio({ country: 'Japan' }))
+    expect(rows).toContainEqual({ label: 'Country', value: 'Japan' })
+  })
+
   it('leaves unknown values empty', () => {
     const rows = buildStudioInfoRows(
       studio({

@@ -35,7 +35,7 @@ import {
 } from './helpers'
 import type { ArtistDetailsProps as Props } from './types'
 
-const { tab, slug, artist, sections, page } = Astro.props as Props
+const { tab, slug, artist, sections, page, descriptionLinks } = Astro.props as Props
 const voiceRoles = sections.voices?.total ?? 0
 const tabs = getAvailableArtistTabs({
   songs: artist.themes,
@@ -65,5 +65,12 @@ const portrait = getArtistPortrait(artist)
   <Fragment slot="aside">
     <ArtistAside artist={artist} slug={slug} voiceRoles={voiceRoles} />
   </Fragment>
-  <ArtistPanel tab={tab} slug={slug} artist={artist} sections={sections} page={page} />
+  <ArtistPanel
+    tab={tab}
+    slug={slug}
+    artist={artist}
+    sections={sections}
+    page={page}
+    descriptionLinks={descriptionLinks}
+  />
 </EntityPage>

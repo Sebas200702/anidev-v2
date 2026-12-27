@@ -34,6 +34,18 @@ const ABOUT = [
   'YouTube: @mizuki_nana',
 ].join('\n')
 
+const staffRow = {
+  kind: null,
+  country: null,
+  formedDate: null,
+  formedPrecision: null,
+  staffName: 'Mizuki, Nana' as string | null,
+  staffGivenName: null,
+  staffFamilyName: null,
+  staffAliases: null,
+  staffBirthday: null,
+}
+
 describe('buildYearBars', () => {
   it('fills the years between the first and the last and counts the undated', () => {
     const { years, undatedThemes } = buildYearBars([
@@ -70,6 +82,7 @@ describe('mapArtistDetail', () => {
         malId: 81,
         birthday: '1980-01-21',
         about: ABOUT,
+        ...staffRow,
       },
       stats,
       years: [{ year: 2011, themes: 7 }],
@@ -99,6 +112,8 @@ describe('mapArtistDetail', () => {
         malId: null,
         birthday: null,
         about: null,
+        ...staffRow,
+        staffName: null,
       },
       stats,
       years: [],
@@ -113,5 +128,71 @@ describe('mapArtistDetail', () => {
       links: [],
       years: [],
     })
+  })
+
+  const linked = {
+    id: 1,
+    name: 'Nana Mizuki',
+    malId: 81,
+    birthday: null,
+    about: 'Hometown: Niihama\n\nA singer.',
+    ...staffRow,
+    staffBirthday: '1980-01-21',
+  }
+  const map = (artist: Partial<typeof linked>) =>
+    mapArtistDetail({
+      artist: { ...linked, ...artist },
+      stats,
+      years: [],
+      animeTotal: 0,
+    })
+
+  it('shows the staff biography, birthday and page of a matching person', () => {
+    expect(map({})).toMatchObject({
+      malId: 81,
+      birthday: 'Jan 21, 1980',
+      about: 'A singer.',
+      person: { malId: 81, name: 'Mizuki, Nana' },
+    })
+  })
+
+  it('shows nothing of a staff row with another name', () => {
+    expect(map({ name: 'Nana Mizuki feat. Someone' })).toMatchObject({
+      malId: null,
+      imageUrl: null,
+      birthday: null,
+      about: null,
+      bio: null,
+      person: null,
+      info: [],
+    })
+  })
+
+  it('prints the own fields, as precise as known, and web links only', () => {
+    const detail = mapArtistDetail({
+      artist: {
+        ...linked,
+        kind: 'group',
+        country: 'JP',
+        birthday: '--03-05',
+        formedDate: '2004-06-01',
+        formedPrecision: 'month',
+      },
+      stats,
+      years: [],
+      animeTotal: 0,
+      links: [
+        { site: 'Site', url: 'https://example.com/' },
+        { site: 'Bad', url: 'javascript:alert(1)' },
+      ],
+    })
+    expect(detail).toMatchObject({
+      kind: 'group',
+      country: 'Japan',
+      birthday: 'Mar 5',
+      formed: 'Jun 2004',
+      websites: [{ label: 'Site', href: 'https://example.com/' }],
+    })
+    expect(map({ formedDate: '2004-01-01' } as object).formed).toBe('2004')
   })
 })

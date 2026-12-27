@@ -45,19 +45,3 @@ export const ABOUT_FACT_LINE = /^([^:\n]{1,30}):\s*(\S.*)$/
 
 /** An account name: optional `@`, then letters, digits, dots, underscores. */
 export const SOCIAL_HANDLE = /^@?[\w.]{1,40}$/
-
-/** English short month names for {@link formatBirthday}. */
-export const MONTH_NAMES = [
-  'Jan',
-  'Feb',
-  'Mar',
-  'Apr',
-  'May',
-  'Jun',
-  'Jul',
-  'Aug',
-  'Sep',
-  'Oct',
-  'Nov',
-  'Dec',
-] as const

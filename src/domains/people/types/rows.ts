@@ -21,6 +21,7 @@ export type CharacterProfileRow = CharacterCardRow & {
   height: number | null
   weight: number | null
   age: string | null
+  birthday: string | null
 }
 
 export type VoiceActorRow = { language: string; staffId: number; name: string }
@@ -46,6 +47,9 @@ export type PersonProfileRow = PersonCardRow & {
   birthday: string | null
   gender: string | null
   about: string | null
+  birthplace: string | null
+  bloodType: string | null
+  height: number | null
 }
 
 export type PersonCountsRow = {

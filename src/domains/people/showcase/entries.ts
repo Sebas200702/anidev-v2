@@ -12,6 +12,7 @@ import { PositionList } from '@people/components/position-list'
 import type { ShowcaseEntry } from '@components/showcase'
 import { peopleCastShowcaseEntries } from './entries-cast'
 import { peopleCreditShowcaseEntries } from './entries-credits'
+import { peopleProfileShowcaseEntries } from './entries-profile'
 import {
   EMPTY_DECADES,
   json,
@@ -110,6 +111,7 @@ export const peopleShowcaseEntries: readonly ShowcaseEntry[] = [
     ],
     stageClass: 'max-w-3xl',
   },
+  ...peopleProfileShowcaseEntries,
   ...peopleCreditShowcaseEntries,
   ...peopleCastShowcaseEntries,
 ]

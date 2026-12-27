@@ -7,8 +7,9 @@
 import type { EntityBar, EntityInfoRow } from '@components/entity-page'
 import type { PersonProfile, PersonStats } from '@people/types'
 import { type AboutFact, parseAbout } from '@people/utils/about-facts'
+import { formatPartialDate } from '@people/utils/partial-date'
+import { isKnownValue } from '@people/utils/profile-facts'
 
-const ISO_DATE = /^(\d{4})-(\d{2})-(\d{2})$/
 const FACT_ORDER = [
   'Birthplace',
   'Birth place',
@@ -23,23 +24,13 @@ const FACT_ORDER = [
 export const unit = (value: number, noun: string) =>
   value > 0 ? `${value.toLocaleString('en-US')} ${noun}` : ''
 
-/**
- * Formats a stored birthday.
- *
- * @param birthday - `1965-05-24`, a bare year or unknown
- * @returns `May 24, 1965`, the year, or `''` for anything else
- */
-export const formatBirthday = (birthday: string | null): string => {
-  const text = birthday?.trim() ?? ''
-  if (/^\d{4}$/.test(text)) return text
-  if (!ISO_DATE.test(text)) return ''
-  return new Date(`${text}T00:00:00Z`).toLocaleDateString('en-US', {
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric',
-    timeZone: 'UTC',
-  })
-}
+/** Rows the stored columns give, with the biography labels they replace. */
+const columnRows = ({ birthplace, bloodType, height }: PersonProfile) =>
+  [
+    { label: 'Birthplace', value: birthplace ?? '', over: 'birth place' },
+    { label: 'Blood type', value: bloodType ?? '', over: 'blood type' },
+    { label: 'Height', value: height ? `${height} cm` : '', over: 'height' },
+  ].filter(({ value }) => isKnownValue(value))
 
 /** The `about` text split into facts (`Birthplace: …`) and biography. */
 export const getPersonAbout = ({ about }: PersonProfile) => parseAbout(about)
@@ -57,10 +48,17 @@ export const getPersonInfoRows = (
     const index = FACT_ORDER.indexOf(label)
     return index === -1 ? FACT_ORDER.length : index
   }
-  const ordered = [...facts].sort((a, b) => rank(a.label) - rank(b.label))
+  const columns = columnRows(profile)
+  const replaced = new Set(
+    columns.flatMap(({ label, over }) => [label.toLowerCase(), over])
+  )
+  const ordered = [
+    ...columns.map(({ label, value }) => ({ label, value })),
+    ...facts.filter(({ label }) => !replaced.has(label.toLowerCase())),
+  ].sort((a, b) => rank(a.label) - rank(b.label))
   const { counts } = profile
   return [
-    { label: 'Born', value: formatBirthday(profile.birthday) },
+    { label: 'Born', value: formatPartialDate(profile.birthday) },
     ...ordered,
     { label: 'Also known as', value: stats?.alternativeNames.join(', ') ?? '' },
     { label: 'Roles', value: unit(counts.voices, 'characters') },

@@ -28,10 +28,10 @@ import CharacterPanel from './panel.astro'
 import {
   getCharacterInfoRows,
   getCharacterKicker,
-  getCharacterProfile,
   getCharacterStat,
   getCharacterTabs,
 } from './helpers'
+import { getCharacterProfile } from './facts'
 import type { CharacterDetailsProps as Props } from './types'
 
 const { tab, profile, sections, descriptionLinks } = Astro.props as Props

@@ -52,6 +52,7 @@ export const mapCharacterProfile = (
   height: row.height,
   weight: row.weight,
   age: row.age,
+  birthday: row.birthday,
   voiceActors: [...Map.groupBy(voices, (v) => v.language)].map(
     ([language, actors]) => ({
       language,

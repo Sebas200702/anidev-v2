@@ -26,6 +26,7 @@ import {
 } from '@music/utils/page-meta'
 import { loadArtistPage } from '@music/utils/load-artist-page'
 import { resolveArtistPage } from '@music/utils/resolve-artist-page'
+import { descriptionLinksService } from '@people/services/description-links'
 import ServiceUnavailable from '@components/service-unavailable/service-unavailable.astro'
 import { config } from '@config/index'
 import Base from '@layouts/base-layout.astro'
@@ -51,6 +52,19 @@ if (resolved.kind === 'degraded') {
   Astro.response.status = 503
 }
 
+// Sections and the description links are independent: load them together.
+const shownPerson =
+  resolved.kind === 'ok' && resolved.tab === 'overview'
+    ? resolved.artist
+    : undefined
+const descriptionLinksRequest =
+  shownPerson?.person && shownPerson.about
+    ? descriptionLinksService.resolve(
+        `person:${shownPerson.person.malId}`,
+        shownPerson.about
+      )
+    : Promise.resolve({})
+descriptionLinksRequest.catch(() => undefined)
 const sections =
   resolved.kind === 'ok' && page !== undefined
     ? await loadArtistPage(resolved.artist, resolved.tab, page)
@@ -92,6 +106,7 @@ if (resolved.kind === 'ok' && sections) {
         artist={resolved.artist}
         sections={sections}
         page={page ?? 1}
+        descriptionLinks={await descriptionLinksRequest}
       >
         <Fragment slot="actions">
           <ShareButton

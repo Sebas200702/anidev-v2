@@ -1,12 +1,11 @@
 /**
- * Tests for the artist biography parser and birth date format.
+ * Tests for the artist biography parser.
  *
  * @module domains/music/__tests__/mappers/artist-detail-about
  */
 import { describe, expect, it } from 'vitest'
 import {
   extractArtistBio,
-  formatBirthday,
   parseArtistAbout,
 } from '@music/mappers/artist-detail'
 
@@ -76,15 +75,6 @@ describe('parseArtistAbout', () => {
       info: [],
       links: [],
     })
-  })
-})
-
-describe('formatBirthday', () => {
-  it('formats a full date and drops partial ones', () => {
-    expect(formatBirthday('1980-01-21')).toBe('Jan 21, 1980')
-    expect(formatBirthday('1980-01-00')).toBeUndefined()
-    expect(formatBirthday('1980')).toBeUndefined()
-    expect(formatBirthday(null)).toBeUndefined()
   })
 })
 

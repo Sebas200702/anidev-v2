@@ -8,6 +8,7 @@ const m = vi.hoisted(() => ({
   count: vi.fn(),
   getPerson: vi.fn(),
   getCounts: vi.fn(),
+  getLinks: vi.fn(),
   getVoices: vi.fn(),
   countVoices: vi.fn(),
   getCredits: vi.fn(),
@@ -19,7 +20,11 @@ vi.mock('@people/repositories/person-search', () => ({
   personSearchRepository: { search: m.search, count: m.count },
 }))
 vi.mock('@people/repositories/person-profile', () => ({
-  personProfileRepository: { getPerson: m.getPerson, getCounts: m.getCounts },
+  personProfileRepository: {
+    getPerson: m.getPerson,
+    getCounts: m.getCounts,
+    getLinks: m.getLinks,
+  },
 }))
 vi.mock('@people/repositories/person-voices', () => ({
   personVoicesRepository: { getVoices: m.getVoices, count: m.countVoices },
@@ -55,6 +60,7 @@ beforeEach(() => {
     about: null,
   })
   m.getCounts.mockResolvedValue(counts)
+  m.getLinks.mockResolvedValue([])
 })
 
 describe('personService', () => {
@@ -112,7 +118,7 @@ describe('personService cache wiring', () => {
   it('caches the profile for a day under the person id', async () => {
     await personService.getProfile(5)
     await expectStaleCacheWiring(cache.withStaleCache, cache, {
-      key: 'people:person:profile:5',
+      key: 'people:person:profile:v1:5',
       ttlSeconds: CacheTtl.Long,
       staleTtlSeconds: CacheTtl.Stale,
     })

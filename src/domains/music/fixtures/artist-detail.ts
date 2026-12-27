@@ -1,0 +1,33 @@
+/**
+ * An artist with every profile field known.
+ *
+ * @module domains/music/fixtures/artist-detail
+ * @remarks Showcase fixture and sample payload of the cache shape guard.
+ */
+import type { ArtistDetail } from '@music/types'
+
+export const artistDetailFixture: ArtistDetail = {
+  id: 4214,
+  name: 'Nana Mizuki',
+  malId: 81,
+  imageUrl: '/media/staff/81/poster/large',
+  backdropUrl: null,
+  birthday: 'Jan 21, 1980',
+  bio: 'Japanese voice actress and singer.',
+  about: 'Japanese voice actress and singer.',
+  person: { malId: 81, name: 'Mizuki, Nana' },
+  kind: 'person',
+  country: 'Japan',
+  formed: null,
+  websites: [{ label: 'Official website', href: 'https://example.com/' }],
+  info: [{ label: 'Hometown', value: 'Niihama, Ehime, Japan' }],
+  links: [
+    { label: 'X', handle: '@NM_NANAPARTY', href: 'https://x.com/NM_NANAPARTY' },
+  ],
+  themes: 95,
+  openings: 44,
+  endings: 51,
+  anime: 68,
+  years: [{ year: 2011, themes: 7 }],
+  undatedThemes: 0,
+}

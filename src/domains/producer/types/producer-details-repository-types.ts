@@ -9,6 +9,8 @@ export type ProducerRow = {
   malId: number
   established: string | null
   about: string | null
+  website: string | null
+  country: string | null
 }
 
 /** A producer title and its type (`Default`, `Japanese`, `Synonym`, …). */

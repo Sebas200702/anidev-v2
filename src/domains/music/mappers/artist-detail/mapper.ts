@@ -10,12 +10,12 @@ import type {
   ArtistThemeStatsRow,
   ArtistYearRow,
 } from '@music/types'
-import {
-  buildYearBars,
-  extractArtistBio,
-  formatBirthday,
-  parseArtistAbout,
-} from './helpers'
+import { buildYearBars, extractArtistBio, parseArtistAbout } from './helpers'
+import { toStaffPortraitId } from '@music/utils/same-person'
+import { parseAbout } from '@people/utils/about-facts'
+import { type StoredLink, toExternalLinks } from '@people/utils/external-links'
+import { formatPartialDate } from '@people/utils/partial-date'
+import { formatCountry } from '@people/utils/profile-facts'
 
 /** Rows the page payload is built from. */
 export interface MapArtistDetailInput {
@@ -26,7 +26,42 @@ export interface MapArtistDetailInput {
   animeTotal: number
   /** `/media` URL of the artwork of their most popular anime, if any. */
   backdropUrl?: string
+  links?: StoredLink[]
 }
+
+/** The staff row behind the artist, only when the names agree. */
+const matchStaff = ({ name, malId, ...row }: ArtistDetailRow) => {
+  if (malId === null || row.staffName === null) return null
+  const names = {
+    name: row.staffName,
+    givenName: row.staffGivenName,
+    familyName: row.staffFamilyName,
+    aliases: row.staffAliases ?? [],
+  }
+  if (toStaffPortraitId(name, malId, names) === null) return null
+  const { staffName, staffBirthday, about } = row
+  return { malId, name: staffName, birthday: staffBirthday, about }
+}
+
+/** The portrait of the artist; other image sources go before the staff one. */
+const artistImageUrl = (staffMalId: number | undefined): string | null =>
+  staffMalId === undefined
+    ? null
+    : buildMediaUrl({
+        entity: 'staff',
+        type: 'poster',
+        size: 'large',
+        entity_id: staffMalId,
+      })
+
+const FORMED_LENGTH: Record<string, number> = { day: 10, month: 7 }
+
+/** Only the known part of the formation date; the year without a precision. */
+const formatFormed = (date: string | null, precision: string | null) =>
+  formatPartialDate(
+    date?.slice(0, FORMED_LENGTH[precision ?? ''] ?? 4),
+    'short'
+  ) || null
 
 /**
  * Maps one artist with its counts to {@link ArtistDetail}.
@@ -42,25 +77,27 @@ export const mapArtistDetail = ({
   years,
   animeTotal,
   backdropUrl,
+  links: stored = [],
 }: MapArtistDetailInput): ArtistDetail => {
-  const { id, name, malId, birthday, about } = artist
+  const { id, name, kind, country, formedDate, formedPrecision } = artist
+  const person = matchStaff(artist)
+  const about = person?.about ?? null
   const { info, links } = parseArtistAbout(about)
+  const birthday = artist.birthday ?? person?.birthday
   return {
     id,
     name,
-    malId,
-    imageUrl:
-      malId === null
-        ? null
-        : buildMediaUrl({
-            entity: 'staff',
-            type: 'poster',
-            size: 'large',
-            entity_id: malId,
-          }),
+    malId: person?.malId ?? null,
+    imageUrl: artistImageUrl(person?.malId),
     backdropUrl: backdropUrl ?? null,
-    birthday: formatBirthday(birthday) ?? null,
+    birthday: formatPartialDate(birthday, 'short') || null,
     bio: extractArtistBio(about),
+    about: parseAbout(about).prose || null,
+    person: person && { malId: person.malId, name: person.name },
+    kind,
+    country: formatCountry(country) || null,
+    formed: formatFormed(formedDate, formedPrecision),
+    websites: toExternalLinks(stored),
     info,
     links,
     ...stats,

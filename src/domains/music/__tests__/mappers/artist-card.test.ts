@@ -22,6 +22,12 @@ describe('mapArtistCard', () => {
       malId: 1,
       songs: 20,
       anime: 11,
+      staff: {
+        name: 'Kanno, Yoko',
+        givenName: null,
+        familyName: null,
+        aliases: [],
+      },
     })
 
     expect(card).toEqual({
@@ -48,10 +54,29 @@ describe('mapArtistCard', () => {
       malId: null,
       songs: 3,
       anime: 2,
+      staff: null,
     })
 
     expect(card.imageUrl).toBeNull()
     expect(card.malId).toBeNull()
     expect(buildMediaUrl).not.toHaveBeenCalled()
+  })
+
+  it('hides the portrait of a staff row with another name', () => {
+    const card = mapArtistCard({
+      id: 9,
+      name: 'Marie (Kana Hanazawa)',
+      malId: 3,
+      songs: 1,
+      anime: 1,
+      staff: {
+        name: 'Marie',
+        givenName: null,
+        familyName: null,
+        aliases: [],
+      },
+    })
+    expect(card).toMatchObject({ imageUrl: null, malId: 3 })
+    expect(card).not.toHaveProperty('staff')
   })
 })

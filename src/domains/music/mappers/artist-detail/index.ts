@@ -6,7 +6,6 @@
 export {
   buildYearBars,
   extractArtistBio,
-  formatBirthday,
   parseArtistAbout,
 } from './helpers'
 export * from './mapper'

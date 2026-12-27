@@ -155,7 +155,7 @@ describe('characterService cache wiring', () => {
   it('caches the profile for a day under the character id', async () => {
     await characterService.getProfile(7)
     await expectStaleCacheWiring(cache.withStaleCache, cache, {
-      key: 'people:character:profile:v2:7',
+      key: 'people:character:profile:v3:7',
       ttlSeconds: CacheTtl.Long,
       staleTtlSeconds: CacheTtl.Stale,
     })

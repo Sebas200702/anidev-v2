@@ -39,6 +39,10 @@ export const personProfileSchema = personCardSchema.extend({
   birthday: z.string().nullable(),
   gender: z.string().nullable(),
   about: z.string().nullable(),
+  birthplace: z.string().nullable(),
+  bloodType: z.string().nullable(),
+  height: z.number().nullable(),
+  links: z.array(z.object({ label: z.string(), href: z.string() })),
   counts: z.object({
     voices: z.number(),
     animeCredits: z.number(),

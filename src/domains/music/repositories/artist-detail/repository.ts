@@ -7,7 +7,8 @@ import { db } from '@db/client'
 import { artist } from '@db/schemas/artist'
 import { music } from '@db/schemas/music'
 import { musicArtist } from '@db/schemas/music-relations'
-import { staff } from '@db/schemas/staff'
+import { artistExternalLink } from '@db/schemas/entity-external-link'
+import { staff, staffAlternativeName } from '@db/schemas/staff'
 import { safeMusicFilter } from '@music/repositories/safe-music'
 import { themeYearSql } from '@music/repositories/theme-year'
 import type {
@@ -15,12 +16,18 @@ import type {
   ArtistThemeStatsRow,
   ArtistYearRow,
 } from '@music/types'
+import type { StoredLink } from '@people/utils/external-links'
 import { wrapDb } from '@shared/errors/db-errors'
-import { and, countDistinct, eq, sql } from 'drizzle-orm'
+import { and, asc, countDistinct, eq, sql } from 'drizzle-orm'
 
 /** Join of an artist to its visible themes (parental floor applied). */
 const visibleThemesJoin = () =>
   and(eq(music.id, musicArtist.musicId), safeMusicFilter())
+
+const staffAliasesSql = () =>
+  sql<
+    string[] | null
+  >`(select array_agg(${staffAlternativeName.name}) from ${staffAlternativeName} where ${staffAlternativeName.staffId} = ${staff.malId})`
 
 const countOfType = (type: 'OP' | 'ED') =>
   sql<number>`count(distinct ${music.id}) filter (where ${music.type} = ${type})`.mapWith(
@@ -50,14 +57,38 @@ export const artistDetailRepository = {
           id: artist.id,
           name: artist.name,
           malId: artist.malId,
-          birthday: staff.birthday,
+          birthday: artist.birthday,
           about: staff.about,
+          kind: artist.kind,
+          country: artist.country,
+          formedDate: artist.formedDate,
+          formedPrecision: artist.formedPrecision,
+          staffName: staff.name,
+          staffGivenName: staff.givenName,
+          staffFamilyName: staff.familyName,
+          staffAliases: staffAliasesSql(),
+          staffBirthday: staff.birthday,
         })
         .from(artist)
         .leftJoin(staff, eq(staff.malId, artist.malId))
         .where(eq(artist.id, id))
         .limit(1)
       return row
+    })
+  },
+
+  /**
+   * Loads the external links of the artist.
+   *
+   * @throws {InfraError} On database failure
+   */
+  async getLinks(id: number): Promise<StoredLink[]> {
+    return wrapDb('[GET_ARTIST_LINKS]', { id }, async () => {
+      return await db
+        .select({ site: artistExternalLink.site, url: artistExternalLink.url })
+        .from(artistExternalLink)
+        .where(eq(artistExternalLink.artistId, id))
+        .orderBy(asc(artistExternalLink.site), asc(artistExternalLink.url))
     })
   },
 

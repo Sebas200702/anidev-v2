@@ -35,7 +35,6 @@ import type {
 import { CACHE_VERSIONS } from '@lib/cache/versions'
 
 type Page<T> = { list: T[]; total: number }
-
 /** Caches a paginated list for an hour under a `person` key. */
 const cachedPage = <T>(
   view: string,
@@ -83,15 +82,20 @@ export const personService = {
    */
   getProfile(malId: number): Promise<StaleResult<PersonProfile>> {
     return withPeopleCache(
-      peopleCacheKey('person', 'profile', malId),
+      peopleCacheKey(
+        'person',
+        `profile:v${CACHE_VERSIONS.personProfile}`,
+        malId
+      ),
       CacheTtl.Long,
       async () => {
         const row = await personProfileRepository.getPerson(malId)
         if (!row) throw personNotFound(malId)
-        return mapPersonProfile(
-          row,
-          await personProfileRepository.getCounts(malId)
-        )
+        const [counts, links] = await Promise.all([
+          personProfileRepository.getCounts(malId),
+          personProfileRepository.getLinks(malId),
+        ])
+        return mapPersonProfile(row, counts, links)
       }
     )
   },

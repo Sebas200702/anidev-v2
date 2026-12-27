@@ -31,7 +31,19 @@ describe('artistSearchService.search', () => {
 
   it('returns the mapped page and the total', async () => {
     search.mockResolvedValue([
-      { id: 7, name: 'Yoko Kanno', malId: 1, songs: 20, anime: 11 },
+      {
+        id: 7,
+        name: 'Yoko Kanno',
+        malId: 1,
+        songs: 20,
+        anime: 11,
+        staff: {
+          name: 'Kanno, Yoko',
+          givenName: null,
+          familyName: null,
+          aliases: [],
+        },
+      },
       { id: 8, name: 'YOASOBI', malId: null, songs: 3, anime: 2 },
     ])
     count.mockResolvedValue(2)

@@ -30,6 +30,7 @@ export const characterProfileSchema = characterCardSchema.extend({
   about: z.string().nullable(),
   gender: z.string().nullable(),
   dateOfBirth: z.string().nullable(),
+  birthday: z.string().nullable(),
   bloodType: z.string().nullable(),
   height: z.number().nullable(),
   weight: z.number().nullable(),

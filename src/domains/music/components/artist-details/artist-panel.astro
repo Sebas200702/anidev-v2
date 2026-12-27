@@ -9,20 +9,29 @@
  * their source failed or the tab does not load them: their section is left
  * out, as is an empty anime or voice roles summary on the Overview.
  */
+import { EntitySection } from '@components/entity-page'
 import { buildArtistTabHref } from '@music/utils/artist-page-tab'
+import { AboutText } from '@people/components/about-text'
 import ArtistAnime from './artist-anime.astro'
 import ArtistSongs from './artist-songs.astro'
 import ArtistVoices from './artist-voices.astro'
 import ArtistYears from './artist-years.astro'
 import type { ArtistDetailsProps as Props } from './types'
 
-const { tab, slug, artist, sections, page } = Astro.props as Props
+const { tab, slug, artist, sections, page, descriptionLinks } = Astro.props as Props
 const { songs, anime, voices } = sections
 const isOverview = tab === 'overview'
 const href = (target: 'songs' | 'anime' | 'voices') =>
   buildArtistTabHref({ id: artist.id, slug, tab: target })
 ---
 
+{
+  isOverview && artist.about && (
+    <EntitySection id="about" title="About" kanji="紹介">
+      <AboutText id="about" text={artist.about} links={descriptionLinks} />
+    </EntitySection>
+  )
+}
 {
   (isOverview || tab === 'songs') && songs && (
     <ArtistSongs

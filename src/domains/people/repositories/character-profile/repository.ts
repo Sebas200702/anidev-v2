@@ -40,6 +40,7 @@ export const characterProfileRepository = {
           height: character.height,
           weight: character.weight,
           age: character.age,
+          birthday: character.birthday,
         })
         .from(character)
         .where(

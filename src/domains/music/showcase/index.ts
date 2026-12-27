@@ -3,4 +3,10 @@
  *
  * @module domains/music/showcase
  */
-export { musicLandingEntries as musicShowcaseEntries } from './entries-landing'
+import { artistShowcaseEntries } from './entries-artist'
+import { musicLandingEntries } from './entries-landing'
+
+export const musicShowcaseEntries = [
+  ...musicLandingEntries,
+  ...artistShowcaseEntries,
+]
