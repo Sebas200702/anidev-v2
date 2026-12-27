@@ -35,8 +35,8 @@ const agent = defineAgent({
   outputSchema: newsArticleSchema,
   external: ['facts', 'catalog', 'sources'],
   models: { prefer: NEWS_WRITER_ORDER },
-  // Short enough for a second provider to fit in the budget.
-  limits: { timeoutMs: 20_000, maxOutputTokens: 3000 },
+  // Cohere took 19 s and 3,700 tokens, hidden reasoning included.
+  limits: { timeoutMs: 25_000, maxOutputTokens: 5000 },
 })
 
 /**

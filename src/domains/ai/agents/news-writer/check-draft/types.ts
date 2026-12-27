@@ -2,7 +2,14 @@
  * @module domains/ai/agents/news-writer/check-draft/types
  */
 export type DraftWarningKind =
-  'number' | 'date' | 'quote' | 'name' | 'phrase' | 'fact-id' | 'no-fact'
+  | 'number'
+  | 'date'
+  | 'quote'
+  | 'name'
+  | 'phrase'
+  | 'spelling'
+  | 'fact-id'
+  | 'no-fact'
 
 export interface DraftWarning {
   /** Index in `body`, or the part of the head. */

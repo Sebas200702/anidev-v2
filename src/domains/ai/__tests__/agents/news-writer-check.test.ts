@@ -50,6 +50,14 @@ describe('invented additions', () => {
     ['Dirige Takahiro Sato.', 'name', 'Sato'],
     ['Mario Castañeda participa.', 'name', 'Mario Castañeda'],
     ['El elenco se mantiene intacto.', 'phrase', 'se mantiene intacto'],
+    ['El elenco mantendra a Lynn.', 'phrase', 'mantendra a'],
+    ['Autor de dos obras de nuestro catálogo.', 'phrase', 'nuestro catálogo'],
+    ['Es su autor, según el catálogo.', 'phrase', 'según el catálogo'],
+    ['Cerrará próximamente.', 'phrase', 'próximamente'],
+    ['Anuncian su cierre definitivo.', 'phrase', 'cierre definitivo'],
+    ['La produccion sigue.', 'spelling', 'produccion'],
+    ['Se estrena el proximo ano.', 'spelling', 'ano'],
+    ['El director tambien vuelve.', 'spelling', 'tambien'],
   ])('flags %s', (text, kind, offending) => {
     expect(found(text)).toContainEqual([kind, offending])
   })
@@ -73,6 +81,13 @@ describe('invented additions', () => {
     expect(found(text)).toEqual([])
   })
 
+  it('reads no Spanish spelling in an English draft or a name', () => {
+    expect(found('The Fuji TV mansion.', 'en')).toEqual([])
+    const facts = [...input.facts, { id: 'f6', text: 'Song: Mission' }]
+    const named = draft('La canción es «Mission».')
+    expect(checkNewsDraft({ ...input, facts }, named)).toEqual([])
+  })
+
   it('accepts a stock word that a fact says', () => {
     const official = { id: 'f6', text: 'The studio officially announced it' }
     const facts = [...input.facts, official]
@@ -90,6 +105,22 @@ describe('invented additions', () => {
       { paragraph: 0, kind: 'fact-id', text: 'f9' },
     ])
     expect(check([])).toEqual([{ paragraph: 0, kind: 'no-fact', text: '' }])
+  })
+
+  it('flags fact ids written into the text, once', () => {
+    expect(
+      found('Vuelve el director (f4). Todo sigue igual [f1, c2].')
+    ).toEqual([
+      ['fact-id', '(f4)'],
+      ['fact-id', '[f1, c2]'],
+    ])
+  })
+
+  it('flags a title repeated in its own parentheses', () => {
+    expect(found('Firefly Wedding (Firefly Wedding) vuelve.')).toEqual([
+      ['phrase', 'Firefly Wedding (Firefly Wedding)'],
+    ])
+    expect(found('Firefly Wedding (Hotaru no Yomeiri) vuelve.')).toEqual([])
   })
 
   it('names the headline and the standfirst', () => {

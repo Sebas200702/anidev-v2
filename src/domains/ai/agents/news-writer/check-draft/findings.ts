@@ -8,10 +8,16 @@ import { isKnownDate, readDates } from './dates'
 import { unknownNames, wordsOf } from './names'
 import { readNumbers } from './numbers'
 import { stockPhrases } from './phrases'
+import { misspelled } from './spelling'
 import type { Finding } from './types'
 
 const QUOTED =
   /"([^"]+)"|“([^”]+)”|«([^»]+)»|(?<!\p{L})['‘]([^'‘’]+)['’](?!\p{L})/gu
+
+/** Ids cited in brackets, which belong in `factIds` only. */
+const CITED = /[([]\s*[\p{L}\d_-]+(?:\s*,\s*[\p{L}\d_-]+)*\s*[)\]]/gu
+/** A name followed by itself in parentheses. */
+const DOUBLED = /(\p{Lu}[^.()\n]{2,80}?) \(\1\)/gu
 
 const flat = (text: string) =>
   text
@@ -32,6 +38,7 @@ export const knowledgeOf = (input: NewsWriterInput) => {
   return {
     language: input.language,
     text,
+    ids: new Set([...input.facts, ...input.catalog].map(({ id }) => id)),
     flat: flat(text),
     words: wordsOf(text),
     dates,
@@ -41,11 +48,24 @@ export const knowledgeOf = (input: NewsWriterInput) => {
 
 type Knowledge = ReturnType<typeof knowledgeOf>
 
+const isCitation = (cited: string, ids: ReadonlySet<string>) =>
+  cited
+    .slice(1, -1)
+    .split(',')
+    .every((id) => ids.has(id.trim()))
+
 export const findingsOf = (
-  text: string,
+  written: string,
   known: Knowledge,
   isHeading: boolean
 ): Finding[] => {
+  const cited: string[] = []
+  // Taken out first, so an id is not read again as a number.
+  const text = written.replace(CITED, (match) => {
+    if (!isCitation(match, known.ids)) return match
+    cited.push(match)
+    return ''
+  })
   const { dates, rest } = readDates(text)
   const unknownDates = dates
     .filter((date) => !isKnownDate(date, known.dates, known.numbers))
@@ -53,6 +73,11 @@ export const findingsOf = (
   const found = (kind: Finding['kind'], texts: string[]) =>
     texts.map((text) => ({ kind, text }))
   return [
+    ...found('fact-id', cited),
+    ...found(
+      'phrase',
+      [...text.matchAll(DOUBLED)].map(([match]) => match)
+    ),
     ...found(
       'date',
       unknownDates.map((date) => date.text)
@@ -71,5 +96,9 @@ export const findingsOf = (
     ),
     ...found('name', unknownNames(text, known.words, isHeading)),
     ...found('phrase', stockPhrases(text, known.text)),
+    ...found(
+      'spelling',
+      known.language === 'es' ? misspelled(text, known.words) : []
+    ),
   ]
 }

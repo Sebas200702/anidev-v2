@@ -18,6 +18,7 @@ installGuard()
 const [phase, ...rest] = process.argv.slice(2)
 const image = phase === 'vision' ? rest.shift() : undefined
 const images = phase === 'identify' ? rest.splice(0) : []
+const news = phase === 'news' ? rest.splice(0) : []
 const chosen = activeModels().filter(
   (model) =>
     rest.length === 0 ||
@@ -59,6 +60,9 @@ if (phase === 'list') {
   // Loaded here: the agent brings the database and the quota store.
   const { identify } = await import('./trial/identify')
   await identify(images)
+} else if (phase === 'news' && news.length > 1) {
+  const { writeNews } = await import('./trial/news')
+  await writeNews(news[0], news.slice(1))
 } else if (phase === 'models') {
   // The provider's free model list, to spot ids that are gone.
   for (const { provider, baseUrl, apiKey } of ofKind('text')) {

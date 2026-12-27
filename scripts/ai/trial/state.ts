@@ -4,7 +4,7 @@ import { writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-export const PER_PROVIDER = 6
+export const PER_PROVIDER = Number(process.env.TRIAL_PER_PROVIDER ?? 6)
 export const TOTAL = Number(process.env.TRIAL_TOTAL ?? 60)
 
 export interface State {
