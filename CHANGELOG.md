@@ -3,6 +3,23 @@
 Updated automatically on every release by `.github/workflows/deploy.yml`
 (`chore(release): vX.Y.Z` commit on `master`). Do not edit by hand.
 
+## [0.87.0](https://github.com/Sebas200702/anidev-v2/compare/v0.86.0...v0.87.0) (2026-12-27)
+
+### Features
+
+- **db:** record which entities had pictures replaced or removed ([e5bcca2](https://github.com/Sebas200702/anidev-v2/commit/e5bcca2789daa7c1dcacb9fac254f6dc73bbfb4f))
+- **media:** carry the entity picture revision in URLs and cached payloads ([f1e69fd](https://github.com/Sebas200702/anidev-v2/commit/f1e69fd32e66a286254071086f6bd7b28889a3e2))
+- **media:** keep the current picture revision for a year ([91f14ac](https://github.com/Sebas200702/anidev-v2/commit/91f14ac875156c68b4ec0885d893d43cc27fc125))
+
+### Bug Fixes
+
+- **media:** never keep a year bytes older than the revision named ([578f476](https://github.com/Sebas200702/anidev-v2/commit/578f476fecec06c39d7daaa8e4ea4a3b221076a3))
+
+### Tests
+
+- **cache:** expect the new picture payload keys ([d7c5738](https://github.com/Sebas200702/anidev-v2/commit/d7c573898e5c753b7168a1e450f8c1c7532d6554))
+- **media:** keep stored paths unstamped in cached payloads ([544a5d0](https://github.com/Sebas200702/anidev-v2/commit/544a5d0d31e0ab66611fc4d3a7ff65366450685d))
+
 ## [0.86.0](https://github.com/Sebas200702/anidev-v2/compare/v0.85.1...v0.86.0) (2026-12-27)
 
 ### Features
