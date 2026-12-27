@@ -8,7 +8,8 @@
  * empty columns, never overwrites a written value and never deletes. A company
  * and a magazine share a producer row, so the company's logo, founding date,
  * about and website are never copied. Targets whatever `DATABASE_URL` points
- * to; migration `0058_magazine` must be applied first.
+ * to; migration `0058_magazine` must be applied first. A later serialization
+ * rename does not reach `magazine.name`: the scraper owns renames.
  */
 import { Pool } from 'pg'
 

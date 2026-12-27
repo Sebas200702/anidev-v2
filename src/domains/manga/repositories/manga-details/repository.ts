@@ -16,6 +16,7 @@ import { magazine } from '@db/schemas/magazine'
 import { producerTitle } from '@db/schemas/producer'
 import { isMagazineNameSql } from '@producer/repositories/producer-names'
 import { wrapDb } from '@shared/errors/db-errors'
+import { agreesWithSerializationSql } from './serialization-sql'
 import { buildMangaDetailFilter, buildRelatedFilter } from './filters'
 import { and, asc, eq, sql } from 'drizzle-orm'
 import type {
@@ -98,7 +99,9 @@ export const mangaDetailsRepository = {
           )
         )
         .leftJoin(magazine, eq(magazine.malId, mangaProducer.producerId))
-        .where(eq(mangaProducer.mangaId, mangaId))
+        .where(
+          and(eq(mangaProducer.mangaId, mangaId), agreesWithSerializationSql())
+        )
       const seen = new Set<string>()
       return rows
         .filter(({ producerId, role }) => {

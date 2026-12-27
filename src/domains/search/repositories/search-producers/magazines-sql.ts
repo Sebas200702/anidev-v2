@@ -6,47 +6,27 @@
  */
 import { DEFAULT_PRODUCER_TITLE_TYPE } from '@producer/constants'
 import { alias, safeMangaSql } from '@people/repositories/shared'
-import { searchContainsSql } from '@lib/db/text-rank'
 import { sql, type SQL } from 'drizzle-orm'
 import { magazineActiveSql, magazineWhereSql, searchTermOf } from './filters'
 import { magazineHitsSql, rankedTitlesSql } from './rank'
-import { magazineTitlesSql } from './titles'
+import { magazineTitlesAmongSql, magazineTitlesSql } from './titles'
 import type { MagazineSearchQuery } from '@search/types/search-producers-repository-types'
 
 const worksScope = sql`(SELECT producer_id FROM works)`
 
 /** `DISTINCT ON` name per producer: `Default` first, then oldest. */
-const namesSql = (where: SQL): SQL => sql`
+const namesSql = sql`
   SELECT DISTINCT ON (producer_id) producer_id, title
-  FROM magazine_titles mt ${where}
+  FROM magazine_titles
   ORDER BY producer_id, (type <> ${DEFAULT_PRODUCER_TITLE_TYPE}), id`
 
-/** `magazine_titles`, `ranked` and `matched` CTEs of a term search. */
-const matchedCtesSql = (term: string): SQL => {
-  const titleLike = sql`WHERE ${searchContainsSql(sql.raw('mt.title'), term)}`
-  return sql`magazine_titles AS (${magazineTitlesSql(magazineHitsSql(term))}),
+/** `ranked` keeps who matched; `matched` names them, whichever title did. */
+const matchedCtesSql = (term: string): SQL =>
+  sql`hits AS MATERIALIZED (${magazineHitsSql(term)}),
+      magazine_titles AS (${magazineTitlesAmongSql(sql`SELECT producer_id FROM hits`)}),
       ranked AS MATERIALIZED (${rankedTitlesSql(sql.raw('magazine_titles'), term)}),
-      matched AS (${namesSql(titleLike)}),`
-}
+      matched AS (${namesSql}),`
 
-/**
- * Producers with ≥ 1 visible (non-adult) `manga_producer` credit whose
- * magazine titles contain the query (folded `LIKE`), or every such producer when
- * the query is blank (browse).
- *
- * @param query - Search request (term, filters)
- * @param select - Select list (page columns or `count(*)`)
- * @param tail - `ORDER BY … LIMIT …` of a page
- *
- * @remarks
- * `name` = the matching magazine title (any magazine title when browsing),
- * `works` = distinct linked manga, `active` = some linked manga is still
- * publishing.
- * Anime-company titles never match nor name the result. With a term, `rk`
- * carries the best match tier / similarity of the matching titles
- * ({@link rankedTitlesSql}). Filters ({@link magazineWhereSql}) apply to the
- * page and the count alike.
- */
 export const magazinesQuerySql = (
   query: MagazineSearchQuery,
   select: SQL,
@@ -56,13 +36,12 @@ export const magazinesQuerySql = (
   const matched = term ? matchedCtesSql(term) : sql``
   const empty = sql``
   const titlesCte = magazineTitlesSql(worksScope)
-  const namesCte = namesSql(empty)
   const browsed = term
     ? empty
     : sql`magazine_titles AS (${titlesCte}),
-      matched AS (${namesCte})`
+      matched AS (${namesSql})`
   const creditsScope = term
-    ? sql`AND mp.producer_id IN (SELECT producer_id FROM matched)`
+    ? sql`AND mp.producer_id = ANY(ARRAY(SELECT producer_id FROM ranked))`
     : sql``
   return sql`
   WITH ${matched}
