@@ -32,7 +32,11 @@ Scraper repo: `anime-scraper-v2` (owns fetching). This repo owns the DDL and the
 
 - **T8** [S5, S10, S14] Gate that publishes clean articles, second reading by another model, automatic artwork, simpler review page with only the doubtful ones — delegated — in progress; high risk item 2, focused recheck of the gate and permissions
 
+- **T9** [S3, S4, S10] Worker that runs the composer on a schedule in production (`docker/news-composer`, like `scene-verifier`); until then nothing composes by itself — proposed, after the full local trial
+
 ## Log
+
+- **L21** (2026-12-27): correction batch and T8 committed as b1433611: gate in `utils/news-doubts`, second reading on another provider, automatic artwork, `NEWS_AUTO_PUBLISH` (off), cap of 10 a day, one queue page plus an edit page. 13,141 unit and 338 news integration tests passed, build passed (writer); 882 affected tests rerun by the orchestrator. Screenshots seen. No real AI call yet. Focused security recheck running.
 
 - **L20** (2026-12-27, user): "creo que la revision la podemos hacer mas sencilla y recuerda semiautomatica solo si hay dudas o incongruencias , ademas que cuenta es la que se va encargar de las revisiones". S10 rewritten, T8 added. Doubts: any check flag, template text, obituary, interview, industry or other, no sure catalog entry, adult link, no artwork, a second reading that disagrees or could not run, sources that changed, any error. Switch `NEWS_AUTO_PUBLISH`, off by default; at most 10 automatic publications a day. T5 committed as c15e5a6b; its security review found no critical or high issue, one medium (publish could show sources the editor never saw) and four low, all in one correction batch. Editor accounts: asked whether to use both creators' own accounts (Sebastian and Santiago): "si ess dos". Their production ids go in `NEWS_EDITOR_IDS`.
 
