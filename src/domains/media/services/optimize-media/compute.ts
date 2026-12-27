@@ -13,6 +13,7 @@ import type {
   OptimizedMedia,
   SemanticMediaPath,
 } from '@media/types/media-types'
+import { getEntityRevision } from '@utils/entity-revision'
 import type { OptimizeOptions } from '@media/utils/image/optimize-util'
 import { fetchFirstAvailable } from '@media/utils/media-candidates'
 import { toPictureTag } from '@media/utils/picture-tag'
@@ -20,6 +21,10 @@ import { degradeIfQueueFull, isBacklogFull } from './degrade'
 import { fetchFallback, isArtwork } from './fallback'
 import { fetchOwn } from './pick'
 import type { OptimizeMediaHooks } from './types'
+
+/** What to read before the rows, so the signature never claims too much. */
+const knownRevision = ({ entityType, entityId }: SemanticMediaPath) =>
+  getEntityRevision(entityType, entityId) ?? 0
 
 /** Optimizes fetched bytes, or gives up when the queue is too long. */
 const render = async (
@@ -51,6 +56,7 @@ export const computeMedia = async (
 ): Promise<OptimizedMedia> => {
   await hooks.onCacheMiss?.()
   let rows: MediaAsset[] | undefined
+  const revision = knownRevision(params)
   const candidates = await resolveMediaCandidates(
     params,
     requested.source,
@@ -59,7 +65,7 @@ export const computeMedia = async (
       rows = found
     }
   )
-  const stored = rows && (await rememberAssetSignature(params, rows))
+  const stored = rows && (await rememberAssetSignature(params, rows, revision))
   const { pin } = requested
   if (pin && !candidates.some(({ src }) => toPictureTag(src) === pin)) {
     return { buffer: Buffer.alloc(0), mimeType: '', isGone: true }
@@ -86,6 +92,7 @@ export const computeMedia = async (
   const isPlaceholder = !fetched || !isArtwork(fetched.asset, placeholderUrl)
   const media = { ...(await render(buffer, options)), ...signed }
   if (isPlaceholder) return { ...media, isPlaceholder }
-  const isStandIn = isSubstitute || (!own && !!fallback)
+  // A later source answering for one that failed is not the slot's picture.
+  const isStandIn = isSubstitute || !!own?.isAfterOutage || (!own && !!fallback)
   return isStandIn ? { ...media, isFallback: true } : media
 }

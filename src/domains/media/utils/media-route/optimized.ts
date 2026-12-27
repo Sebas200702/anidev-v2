@@ -17,6 +17,7 @@ import {
 } from '@media/utils/image/optimize-util'
 import { isPickedSlot } from '@media/utils/picture-tag'
 import { isStaleMediaRevision } from '@utils/media-revision'
+import { isReadAt, readCurrentRevision } from './revision'
 import { cacheControlFor } from './util'
 
 interface OptimizedQuery {
@@ -26,6 +27,7 @@ interface OptimizedQuery {
   on?: 'light'
   r?: string
   v?: string
+  e?: string
 }
 
 const isMatch = (header: string | null, etag: string): boolean =>
@@ -57,18 +59,18 @@ const readSlotHash = async (
   parsed: SemanticMediaPath,
   pin: string | undefined,
   onRead: () => Promise<void>
-): Promise<string | undefined> => {
+): Promise<{ hash: string; revision: number } | undefined> => {
   const isNamed = pin !== undefined
   if (isNamed && isPickedSlot(parsed.mediaType, parsed.mediaId)) {
     return undefined
   }
-  const { hash, tags } = await getAssetSignature(parsed, {
+  const signature = await getAssetSignature(parsed, {
     tag: pin,
     // Before renewing a year-long answer the rows are read again.
     isForced: isNamed && request.headers.has('if-none-match'),
     onRead,
   })
-  return !isNamed || tags.includes(pin) ? hash : undefined
+  return !isNamed || signature.tags.includes(pin) ? signature : undefined
 }
 
 /**
@@ -79,22 +81,27 @@ const readSlotHash = async (
  * unknown `r` gets a short lifetime, so made-up URLs do not linger. A `v`
  * names one stored picture: it is served from wherever it now sits and kept
  * for a year, while a `v` no picture has is redirected, never answered with
- * other bytes.
+ * other bytes. An `e` naming the entity's current revision also keeps the
+ * answer a year; an older one, or none, keeps the short lifetime.
  */
 export const serveOptimizedMedia = async (
   request: Request,
   parsed: NonNullable<ReturnType<typeof mediaService.parsePath>>,
-  { w: width, q: quality, source, on: surface, r, v: pin }: OptimizedQuery,
+  { w: width, q: quality, source, on: surface, r, v: pin, e }: OptimizedQuery,
   onCacheMiss: () => Promise<void>
 ): Promise<Response> => {
-  // One charge per request, whether the rows, the bytes or both are read.
+  // One charge per request, for rows, bytes or both.
   let charged: Promise<void> | undefined
   const charge = () => (charged ??= onCacheMiss())
   const isNamed = pin !== undefined
-  // A picked slot has no one picture a tag could name.
-  const hash = await readSlotHash(request, parsed, pin, charge)
-  if (hash === undefined) return redirectUntagged(request.url)
-  const asset = isNamed ? undefined : hash
+  const short = isStaleMediaRevision(r)
+  // Asked first: a newer revision also changes what the slot is signed with.
+  const current =
+    short || pin ? undefined : await readCurrentRevision(parsed, e, charge)
+  const signature = await readSlotHash(request, parsed, pin, charge)
+  if (signature === undefined) return redirectUntagged(request.url)
+  const asset = isNamed ? undefined : signature.hash
+  const isCurrent = isReadAt(signature, current)
   const options = { width, quality, source, surface, asset, pin }
   const toETag = (signature?: string) =>
     toAssetETag(
@@ -104,15 +111,15 @@ export const serveOptimizedMedia = async (
       )
     )
   const etag = toETag(asset)
-  const short = isStaleMediaRevision(r) ? PLACEHOLDER_CACHE_CONTROL : undefined
-  const long = pin === undefined ? undefined : TAGGED_IMAGE_CACHE_CONTROL
-
+  // A named picture or a current revision: this URL never changes its bytes.
+  const long = isNamed || isCurrent ? TAGGED_IMAGE_CACHE_CONTROL : undefined
+  const fixed = short ? PLACEHOLDER_CACHE_CONTROL : long
   if (isMatch(request.headers.get('if-none-match'), etag)) {
     return new Response(null, {
       status: 304,
       headers: {
         ETag: etag,
-        'Cache-Control': short ?? long ?? cacheControlFor({}),
+        'Cache-Control': fixed ?? cacheControlFor({}),
       },
     })
   }
@@ -133,9 +140,7 @@ export const serveOptimizedMedia = async (
     headers: {
       'Content-Type': image.mimeType,
       // A stand-in's own policy is already as short or shorter.
-      'Cache-Control': isStandIn
-        ? cacheControl
-        : (short ?? long ?? cacheControl),
+      'Cache-Control': isStandIn ? cacheControl : (fixed ?? cacheControl),
       'X-Content-Type-Options': 'nosniff',
       // Of the rows these bytes came from, which may be newer than asked.
       ...(isStandIn ? {} : { ETag: toETag(image.asset ?? asset) }),

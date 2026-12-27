@@ -9,7 +9,12 @@
  * read again after {@link SIGNATURE_FRESH_SECONDS}.
  */
 import { readSignatureRows } from './rows'
-import { digest, readEntry, rememberAssetSignature } from './store'
+import {
+  digest,
+  readEntry,
+  readRevision,
+  rememberAssetSignature,
+} from './store'
 import type { SemanticMediaPath } from '@media/types/media-types'
 import type { AssetSignature, Entry, SignatureOptions } from './types'
 
@@ -19,7 +24,8 @@ const SIGNATURE_FRESH_SECONDS = 300
 /** An unknown tag may be a new picture: read again, at most this often. */
 const TAG_RECHECK_SECONDS = 30
 
-const isFresh = (known: Entry, tag?: string): boolean => {
+const isFresh = (known: Entry, revision: number, tag?: string): boolean => {
+  if (known.revision < revision) return false
   const isUnknownTag = tag !== undefined && !known.tags.includes(tag)
   const seconds = isUnknownTag ? TAG_RECHECK_SECONDS : SIGNATURE_FRESH_SECONDS
   return Date.now() - known.at < seconds * 1000
@@ -40,13 +46,16 @@ export const getAssetSignature = async (
   params: SemanticMediaPath,
   { tag, isForced, onRead }: SignatureOptions = {}
 ): Promise<AssetSignature> => {
-  const known = await readEntry(params)
-  if (known && !isForced && isFresh(known, tag)) return known
+  const stored = await readEntry(params)
+  // An entry written before revisions existed was read at none.
+  const known = stored && { ...stored, revision: stored.revision ?? 0 }
+  const revision = readRevision(params)
+  if (known && !isForced && isFresh(known, revision, tag)) return known
   if (!known || isForced) await onRead?.()
   try {
     const rows = await readSignatureRows(params)
-    if (!rows) return known ?? { hash: '', tags: [] }
-    return await rememberAssetSignature(params, rows)
+    if (!rows) return known ?? { hash: '', tags: [], revision }
+    return await rememberAssetSignature(params, rows, revision)
   } catch (error) {
     if (known) return known
     throw error

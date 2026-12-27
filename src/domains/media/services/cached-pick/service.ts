@@ -52,7 +52,7 @@ export const fetchWithCachedPick = async (
   }
 
   const fetched = await pick(candidates, fetchBuffer)
-  if (fetched) {
+  if (fetched && !fetched.isAfterOutage) {
     await cacheSet<CachedPick>(
       key,
       { src: fetched.asset.src },

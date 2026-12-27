@@ -12,7 +12,12 @@ import {
 import type { MediaAsset, SemanticMediaPath } from '@media/types/media-types'
 
 /** A candidate fetched by the pipeline. */
-export type FetchedMedia = { asset: MediaAsset; buffer: Buffer }
+export type FetchedMedia = {
+  asset: MediaAsset
+  buffer: Buffer
+  /** A source before this one failed, and not because it is gone. */
+  isAfterOutage?: boolean
+}
 
 /** Settings of a cached pick ({@link READABLE_LOGO}, {@link LARGEST_BACKDROP}). */
 type PickSettings = { pickKeyPrefix: string; cacheTag: string }
@@ -95,10 +100,22 @@ export const fetchFirstAvailable = async (
     return undefined
   }
   try {
-    return { asset, buffer: await fetchBuffer(asset.src) }
+    const buffer = await fetchBuffer(asset.src)
+    return {
+      asset,
+      buffer,
+      ...(outage !== undefined && { isAfterOutage: true }),
+    }
   } catch (error) {
     const firstOutage =
       outage ?? (isMissingUpstreamMedia(error) ? undefined : error)
     return fetchFirstAvailable(rest, fetchBuffer, firstOutage)
   }
 }
+
+/** A pick made without comparing a variant that was down is a degraded one. */
+export const markAfterOutage = (
+  picked: FetchedMedia,
+  outage: unknown
+): FetchedMedia =>
+  outage === undefined ? picked : { ...picked, isAfterOutage: true }

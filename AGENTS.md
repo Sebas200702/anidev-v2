@@ -173,6 +173,19 @@ make every cached copy unreachable at once), hand-written `/media` literals use
 `withMediaRevision`, and lists built from picture rows emit `v`, except for the
 picked logo and backdrop slots. A rollback to a build without this needs a bump
 of `r` (`docs/runbooks/release-rollback.md`).
+Positional URLs also carry `e=<revision of the entity's pictures>`
+(`@utils/entity-revision`). Database triggers on the eight picture tables and
+`manga_volume_info` append to `media_revision` an entry for every entity whose
+pictures were written (any writer, `TRUNCATE` included;
+`session_replication_role = replica` skips them). An entity's revision is
+`max(revision) + sum(weight)`, kept by `media_revision_compact()`; entities
+without an entry share the `*` baseline. Each process reads it once and then
+about once a minute (`@media/services/entity-revisions`). `/media` keeps the
+current revision a year, only for bytes read at or after it, and `cacheGet`
+rewrites the revision inside cached payloads, so a correction changes the URL.
+A picture table or column new to `/media` needs a trigger (a test checks).
+Song covers come from outside stores and stay on the short lifetime. Production
+SQL: `drizzle/manual/media-revision-prod.sql`.
 A resize lane with 128 jobs waiting answers the placeholder, uncached.
 
 Music audio and video are never kept on the server: only Cloudflare keeps them

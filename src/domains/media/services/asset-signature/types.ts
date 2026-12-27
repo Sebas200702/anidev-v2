@@ -5,7 +5,12 @@
  */
 
 /** Hash of the stored pictures of a slot, and the tag of each one. */
-export type AssetSignature = { hash: string; tags: string[] }
+export type AssetSignature = {
+  hash: string
+  tags: string[]
+  /** Entity revision known before the rows were read; `0` without one. */
+  revision: number
+}
 
 export type Entry = AssetSignature & { at: number }
 

@@ -109,7 +109,7 @@ const ROWS: Row[] = (
       'animeMediaCache',
       '@anime/cache/anime-media/cache',
       [5],
-      'anime:media:v2:5',
+      'anime:media:v3:5',
       3600,
     ],
     [

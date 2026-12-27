@@ -95,4 +95,15 @@ describe('fetchLargestBackdrop', () => {
       })
     ).rejects.toBe(outage)
   })
+
+  it('marks a pick made while a variant was down', async () => {
+    const result = await fetchLargestBackdrop(
+      [asset(`${FANART}/1-large.jpg`), asset(`${FANART}/2-small.jpg`)],
+      async (src) => {
+        if (src.includes('large')) throw new Error('timeout')
+        return bufferFor(src)
+      }
+    )
+    expect(result).toMatchObject({ isAfterOutage: true })
+  })
 })

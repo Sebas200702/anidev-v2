@@ -47,7 +47,7 @@ describe('storeResultForPage', () => {
     expect(id).toMatch(/^auto-[0-9a-f]{64}$/)
     const parsed = parseResultId(id as string)
     expect(cacheSet).toHaveBeenCalledWith(
-      `image-search:page:v1:auto:${parsed?.hash}`,
+      `image-search:page:v2:auto:${parsed?.hash}`,
       result,
       { ttlSeconds: 86_400 }
     )
@@ -83,7 +83,7 @@ describe('readResultById', () => {
     await expect(readResultById(`auto-${HEX}`, { cacheGet })).resolves.toBe(
       result
     )
-    expect(cacheGet).toHaveBeenCalledWith(`image-search:page:v1:auto:${HEX}`)
+    expect(cacheGet).toHaveBeenCalledWith(`image-search:page:v2:auto:${HEX}`)
   })
 
   it('returns null on a miss, a cache failure or an invalid id', async () => {

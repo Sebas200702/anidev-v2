@@ -25,6 +25,22 @@ that release the edge can keep an old picture under a new URL. A rollback below
 it therefore requires a bump of `r` afterwards: raise `MEDIA_REVISION` in the
 next deploy, so every page asks for URLs nothing has cached.
 
+The same applies after restoring the database to an earlier state: entity
+revisions (`e=`) go back to numbers that browsers already hold pictures under,
+so raise `MEDIA_REVISION`.
+
+`media_revision` (the log behind `e=`):
+
+- Install and undo with `psql`, outside a transaction
+  (`drizzle/manual/media-revision-prod.sql`, `media-revision-undo.sql`). Rerun
+  the install until it ends without error: no revision is used before that.
+- Running processes drop their revisions within 5 minutes of an undo. Write no
+  pictures in that time, or raise `MEDIA_REVISION`.
+- Writes made with `session_replication_role = replica` fire no trigger. After
+  such a load raise `MEDIA_REVISION`.
+- It only grows. `SELECT media_revision_compact();` merges each entity's rows
+  into one with the same revision; run it after bulk loads or monthly.
+
 ## Migrations
 
 Migrations in this repo are **additive-only** (indexes, new tables/columns,
