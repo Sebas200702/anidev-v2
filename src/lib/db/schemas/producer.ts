@@ -36,6 +36,8 @@ export const producer = pgTable('producer', {
   established: text('established'),
   about: text('about'),
   count: integer('count'),
+  website: text('website'),
+  country: text('country'),
 })
 
 /**

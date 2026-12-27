@@ -13,6 +13,7 @@
  * @see {@link module:lib/db/schemas/staff} for optional staff linkage
  */
 import {
+  date,
   index,
   integer,
   pgTable,
@@ -41,6 +42,14 @@ export const artist = pgTable(
     malId: integer('mal_id').references(() => staff.malId, {
       onDelete: 'set null',
     }),
+    /** `person` or `group`. */
+    kind: text('kind'),
+    country: text('country'),
+    /** Partial date text, in the formats of `character.birthday`. */
+    birthday: text('birthday'),
+    formedDate: date('formed_date'),
+    /** How much of `formedDate` is known: `year`, `month` or `day`. */
+    formedPrecision: text('formed_precision'),
   },
   (t) => [
     uniqueIndex('artist_name_unique').on(t.name),

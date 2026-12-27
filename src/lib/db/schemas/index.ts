@@ -23,6 +23,11 @@ export { imageSearchLearnedHash } from './image-search-learned-hash'
 export { sceneFrame } from './scene-frame'
 export { sceneCoverage } from './scene-coverage'
 export { animeExternalLink, mangaExternalLink } from './external-link'
+export {
+  artistExternalLink,
+  staffExternalLink,
+  producerExternalLink,
+} from './entity-external-link'
 export { manga, mangaTitleSynonym } from './manga'
 export { mangaExternalIds } from './manga-external'
 export { mangaMedia } from './manga-media'

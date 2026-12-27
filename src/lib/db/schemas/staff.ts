@@ -42,6 +42,10 @@ export const staff = pgTable(
     familyName: text('family_name'),
     birthday: text('birthday'),
     about: text('about'),
+    birthplace: text('birthplace'),
+    bloodType: text('blood_type'),
+    /** Height in cm. */
+    height: integer('height'),
     /** AniList staff id, para cruzar con la fuente que da los créditos. */
     anilistId: integer('anilist_id'),
     /** `Male` / `Female` / `Non-binary` (AniList). */
