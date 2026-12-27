@@ -1,27 +1,66 @@
 /**
- * The plain draft written without a model: the same lines the writer reads.
+ * The plain draft written without a model: normal sentences, each from a fact
+ * the sources give. What cannot be told as one is left out.
  *
  * @module domains/news/utils/news-template/util
  */
 import type { NewsBlock, NewsDraft } from '@news/types'
 import {
+  aboutLines,
+  includes,
+  knownPeople,
+  lengthLines,
+  newsHeadline,
   newsSentence,
   newsValues,
+  sentence,
   type StoryInput,
+  tellNew,
 } from '@news/utils/story-input'
+
+const MAX_TITLE = 140
+const MAX_STANDFIRST = 300
+/** Facts of the work beside the news. */
+const MAX_ABOUT = 4
+
+/** Cut between words, never inside a name. */
+const short = (text: string, max: number) =>
+  text.length <= max
+    ? text
+    : `${text.slice(0, max - 1).replace(/[\s,]+\S*$/, '')}…`
+
+const sentencesOf = (story: StoryInput): string[] => {
+  const { claims, announcedBy, work, events } = story
+  const values = newsValues(story)
+  const others = claims.filter(
+    (claim) => claim.novelty === 'new' && !values.includes(claim)
+  )
+  const known = knownPeople(story)
+  const isPrint = events[0] === 'new-manga'
+  return [
+    newsSentence(story, values),
+    ...(announcedBy ? [`${announcedBy} made the announcement`] : []),
+    ...tellNew(work ?? '', others),
+    ...lengthLines(story),
+    ...aboutLines(story).slice(0, isPrint ? undefined : MAX_ABOUT),
+    ...(known.length
+      ? [includes(known).replace(/^the/, 'the already known')]
+      : []),
+  ].map(sentence)
+}
 
 /** @returns `null` without the main claim. */
 export const templateDraft = (story: StoryInput): NewsDraft | null => {
-  const { main, trailerId, conflicts, input } = story
+  const { main, trailerId, conflicts } = story
   if (!main.isFound) return null
-  const lead = newsSentence(story, newsValues(story))
+  const values = newsValues(story)
   const paragraph = (text: string): NewsBlock => ({ type: 'paragraph', text })
-  const rest = input.facts.slice(1).map(({ text }) => text)
+  const headline = newsHeadline(story, values)
   return {
-    title: lead.replace(/\.$/, '').slice(0, 140),
-    standfirst: lead.slice(0, 300),
+    title: short(headline, MAX_TITLE),
+    standfirst: short(sentence(headline), MAX_STANDFIRST),
     body: [
-      paragraph([lead, ...rest].join(' ').slice(0, 4000)),
+      paragraph(short(sentencesOf(story).join(' '), 4000)),
       ...(trailerId
         ? [{ type: 'trailer' as const, youtubeId: trailerId }]
         : []),

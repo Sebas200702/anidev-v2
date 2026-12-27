@@ -8,7 +8,7 @@ import {
   newsDraftRepository,
   type StoryRecord,
 } from '@news/repositories/news-draft'
-import type { Doubt } from '@news/utils/news-doubts'
+import { deceasedDoubts, type Doubt } from '@news/utils/news-doubts'
 import { briefDraft, placeholderDraft } from '@news/utils/news-placeholder'
 import type { StoryInput } from '@news/utils/story-input'
 import { markOf } from './mark'
@@ -30,6 +30,7 @@ export const storePlaceholder = async (
   const draft = built.main.isFound ? briefDraft(built) : placeholderDraft(built)
   const decide = (): Doubt[] => [
     doubtOf(built),
+    ...deceasedDoubts(built.deceased),
     ...(unclearEntry
       ? [{ code: 'no-entry' as const, detail: unclearEntry }]
       : []),

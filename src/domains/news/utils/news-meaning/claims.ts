@@ -57,6 +57,15 @@ const RULES: [RegExp, (story: Told) => boolean][] = [
     /\b(?:theme|opening|ending|insert) (?:songs|themes)\b/gi,
     ({ claims }) => claims.filter(({ kind }) => kind === 'song').length > 1,
   ],
+  // Heard in a trailer, or known for years: nobody joined.
+  [
+    /\bjoin(?:s|ed|ing)?\b/gi,
+    ({ claims }) =>
+      claims.some(
+        ({ kind, novelty }) =>
+          novelty === 'new' && ['cast', 'staff', 'studio'].includes(kind)
+      ),
+  ],
   // Nobody left a job: the page just lists it.
   [/\b(?:previously|already) (?:worked|served|joined)\b/gi, () => false],
   [/\b(?:connected|related|linked|tied) to\b/gi, () => false],

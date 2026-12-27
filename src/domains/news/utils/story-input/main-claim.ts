@@ -6,7 +6,7 @@
  */
 import { writtenDate } from './dates'
 import { holdsEvent } from './held'
-import { claimText } from './claim-text'
+import { claimPhrase } from './tell'
 import type {
   CatalogContext,
   Claim,
@@ -54,14 +54,14 @@ const missing = (why: string): MainClaim => ({
 
 const noValue = (
   event: NewsEvent,
-  { claims, conflicts }: ReportedFacts
+  { claims, conflicts, work }: ReportedFacts
 ): MainClaim => {
   const told = `The headline tells of ${NAMES[event]}`
   const of = (novelty: Claim['novelty']) =>
     claims
       .filter((c) => c.novelty === novelty && VALUES[event]?.(c))
       .slice(0, 4)
-      .map((claim) => claimText(claim))
+      .map((claim) => claimPhrase(claim, work ?? ''))
       .join('; ')
   const [old, open] = [of('background'), of('unknown')]
   if (conflicts.length) return missing(conflicts.join('; '))
@@ -71,11 +71,14 @@ const noValue = (
 }
 
 /** `Only Foo says it: a; b`. */
-const onlyFrom = (alone: Claim[]) =>
+const onlyFrom = (alone: Claim[], work: string) =>
   [...new Set(alone.map(({ outlets }) => outlets[0]))]
     .map((outlet) => {
       const own = alone.filter(({ outlets }) => outlets[0] === outlet)
-      return `Only ${outlet} says it: ${own.slice(0, 4).map(claimText).join('; ')}`
+      return `Only ${outlet} says it: ${own
+        .slice(0, 4)
+        .map((claim) => claimPhrase(claim, work))
+        .join('; ')}`
     })
     .join('. ')
 
@@ -116,7 +119,7 @@ export const mainClaim = (
     return {
       isFound: true,
       isConfirmed: alone.length === 0,
-      why: onlyFrom(alone),
+      why: onlyFrom(alone, work),
       terms: (alone.length ? alone : values).flatMap(termsOf).filter(Boolean),
     }
   }
