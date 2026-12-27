@@ -74,6 +74,11 @@ export const mediaRequestSchema = z.object({
       on: z.literal('light').optional(),
       r: z.string().optional(),
       v: z.string().optional(),
+      e: z
+        .string()
+        .regex(/^[0-9a-z]{1,12}$/)
+        .optional()
+        .catch(undefined),
       version: z.string().max(MEDIA_LABEL_MAX_LENGTH).optional(),
       resolution: z.string().max(MEDIA_LABEL_MAX_LENGTH).optional(),
     })

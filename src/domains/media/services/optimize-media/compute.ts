@@ -86,6 +86,7 @@ export const computeMedia = async (
   const isPlaceholder = !fetched || !isArtwork(fetched.asset, placeholderUrl)
   const media = { ...(await render(buffer, options)), ...signed }
   if (isPlaceholder) return { ...media, isPlaceholder }
-  const isStandIn = isSubstitute || (!own && !!fallback)
+  // A later source answering for one that failed is not the slot's picture.
+  const isStandIn = isSubstitute || !!own?.isAfterOutage || (!own && !!fallback)
   return isStandIn ? { ...media, isFallback: true } : media
 }
