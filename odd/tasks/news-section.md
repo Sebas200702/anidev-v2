@@ -25,9 +25,9 @@ Scraper repo: `anime-scraper-v2` (owns fetching). This repo owns the DDL and the
 - **T1** [S1, S2, S7, S14] Mockups: landing, article, brief article, review queue, home section; desktop and phone — delegated — done, approved by the user (L18)
 - **T2** [S2, S4, S8, S9] App tables and migration (story, article, source, fact, entity link, status), plus the read side of the `news` domain (repository, mapper, service, cache) — delegated — done, e7a7cd3a (188 unit and 13 integration tests; migration 0054, tested on a scratch database)
 - **T3** [S4, S6, S8] Scraper `news` source: fetch, dedupe, link, extract facts — delegated, scraper branch `feat/news-source` — done, c6e73e8 and 15028a3 (review recheck passed)
-- **T4** [S3, S4, S5, S10, S12, S13] Composer: builds the input from a story and our catalog, calls `writeNewsArticle` and `checkNewsDraft`, stores an English draft; plain template as the fallback — delegated — in progress
+- **T4** [S3, S4, S5, S10, S12, S13] Composer: builds the input from a story and our catalog, calls `writeNewsArticle` and `checkNewsDraft`, stores an English draft; plain template as the fallback — delegated — done, 47249da5 (tested with a fake writer; the real agent was tested alone, `feat/ai-module` L28)
 - **T5** [S3, S10, S11] Private review queue and editor role, single-page cache purge — after T4; high risk item 2 (permissions), independent review
-- **T6** [S1, S2, S7, S9, S13, S14] Public landing and article pages, home section, SEO, sitemap, navigation, showcase — after T4
+- **T6** [S1, S2, S7, S9, S13, S14] Public landing and article pages, home section, SEO, sitemap, navigation, showcase — delegated — in progress
 - **T7** [S4] Drafts from changes in our own catalog (new date, trailer, cast) — later, after the feed stories work end to end
 
 ## Log
