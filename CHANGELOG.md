@@ -3,6 +3,12 @@
 Updated automatically on every release by `.github/workflows/deploy.yml`
 (`chore(release): vX.Y.Z` commit on `master`). Do not edit by hand.
 
+## [0.81.1](https://github.com/Sebas200702/anidev-v2/compare/v0.81.0...v0.81.1) (2026-12-27)
+
+### Bug Fixes
+
+- **calendar:** hide an episode total the schedule already passed ([823d45a](https://github.com/Sebas200702/anidev-v2/commit/823d45ab4debfa6b95892c620b05f3a3bda713b0))
+
 ## [0.81.0](https://github.com/Sebas200702/anidev-v2/compare/v0.80.0...v0.81.0) (2026-12-27)
 
 ### Features
