@@ -8,10 +8,11 @@ import type { OgSection } from '@seo/constants/og-image'
 /**
  * Frame of the card art: `poster` (2:3 covers), `portrait` (3:4
  * characters), `round` (people photos, framed 3:4 as well), `square` (song
- * covers), `logo` (contained on a plate), `brand` (the AniDev lockup).
+ * covers), `logo` (contained on a plate), `logo-art` (a stored logo on the mid-gray
+ * plate), `brand` (the AniDev lockup).
  */
 export type OgShape =
-  'poster' | 'portrait' | 'round' | 'square' | 'logo' | 'brand'
+  'poster' | 'portrait' | 'round' | 'square' | 'logo' | 'logo-art' | 'brand'
 
 /** Figure of the stat box (`EntityStat` of the page). */
 export interface OgStat {

@@ -11,6 +11,7 @@
  * poster beside the badge, title and metric, a two-line synopsis, the first
  * four facts and the actions, with no backdrop.
  */
+import { LOGO_ART_PLATE_CLASS } from '@components/entity-page'
 import { Icon } from '@components/icon'
 import Picture from '@components/picture/picture.astro'
 import { toLqipUrl } from '@utils/media-variant'
@@ -37,7 +38,7 @@ const score = entry.fields.find(({ isScore }) => isScore)
   )}
   <span aria-hidden="true" class="absolute inset-0 -z-1 bg-linear-to-r from-neutral-950/80 via-neutral-950/65 via-55% to-neutral-950/95 max-md:hidden"></span>
   <div class="grid items-center gap-3.5 max-md:grid-cols-[120px_minmax(0,1fr)] max-md:grid-rows-[auto_auto_1fr] max-md:items-start max-md:gap-y-1 md:grid-cols-[300px_minmax(0,1fr)] md:gap-9 md:p-9">
-    <span class="border-border rounded-editorial shadow-[4px_4px_0_0_var(--color-brand-700)] row-span-3 h-42.5 overflow-hidden border md:hidden">
+    <span class:list={['border-border rounded-editorial shadow-[4px_4px_0_0_var(--color-brand-700)] row-span-3 h-42.5 overflow-hidden border md:hidden', entry.kind === 'studio' && entry.logoUrl && LOGO_ART_PLATE_CLASS]}>
       {poster && <Picture imageUrl={poster} smallImageUrl={toLqipUrl(poster)} alt="" imageStyles="size-full" fit={entry.kind === 'studio' ? 'object-contain object-center' : 'object-cover object-top'} sizes="120px" widths={[240]} />}
     </span>
     <div class="max-md:hidden">

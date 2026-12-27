@@ -2,6 +2,8 @@ import { describe, expect, it, vi } from 'vitest'
 
 vi.mock('@config/env')
 
+const { frame } = await import('@seo/services/og-image/template/frame')
+const { OG_COLORS } = await import('@seo/constants/og-image')
 const { renderOgImage } = await import('@seo/services/og-image/render')
 const { sharp } = await import('@media/utils/sharp')
 
@@ -96,4 +98,14 @@ describe('renderOgImage', () => {
       expect([meta.width, meta.height]).toEqual([1200, 630])
     }
   }, 30_000)
+})
+
+describe('art frame of a logo', () => {
+  const background = (shape: 'logo' | 'logo-art') =>
+    frame({ ...card, shape }).props.style?.backgroundColor
+
+  it('puts a stored studio logo on the mid-gray plate, others stay dark', () => {
+    expect(background('logo-art')).toBe(OG_COLORS.logoPlate)
+    expect(background('logo')).toBe(OG_COLORS.surfaceRaised)
+  })
 })

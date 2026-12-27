@@ -113,7 +113,7 @@ describe('buildHeroImage', () => {
       })
     ).toMatchObject({
       imageUrl: '/logo',
-      imageShape: 'logo',
+      imageShape: 'logo-art',
       backdropUrl: '/media/anime/5/background',
     })
   })

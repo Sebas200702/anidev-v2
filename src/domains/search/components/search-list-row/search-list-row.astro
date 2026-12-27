@@ -12,6 +12,7 @@
  */
 import Picture from '@components/picture/picture.astro'
 import { type PicturePriority } from '@components/picture/priority'
+import { LOGO_ART_PLATE_CLASS } from '@components/entity-page'
 import { mediaWidthsUpTo, toLqipUrl } from '@utils/media-variant'
 import { StatusChip } from '@components/status-chip'
 import { QueueAddButton } from '@components/queue-add-button'
@@ -52,7 +53,7 @@ const thumbSize = isTall ? 'h-16 w-11' : 'size-12'
     {monogram}
     {
       row.imageUrl && (
-        <span class="absolute inset-0">
+        <span class:list={['absolute inset-0', row.type === 'studios' && LOGO_ART_PLATE_CLASS]}>
           <Picture
             imageUrl={row.imageUrl}
             smallImageUrl={toLqipUrl(row.imageUrl)}

@@ -33,7 +33,7 @@ describe('loadStudioSource', () => {
     })
     const source = await loadStudioSource(1)
     expect(source.facts).toEqual(['291 anime', 'Avg score 6.82', 'Est. 1979'])
-    expect(source.shape).toBe('logo')
+    expect(source.shape).toBe('logo-art')
     expect(source.posterUrl).toBe('/media/studio/1/logo')
     expect(source.kicker).toBe('Studio · Established May 1979')
     expect(source.stat).toEqual({

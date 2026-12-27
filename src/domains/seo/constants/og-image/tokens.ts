@@ -28,6 +28,8 @@ export const OG_COLORS = {
   brand900: '#0b2960',
   brand950: '#05132d',
   star: '#f4d35e',
+  /** `--color-neutral-400`, the plate under a stored logo. */
+  logoPlate: '#888888',
 } as const
 
 /**
@@ -56,7 +58,7 @@ export const OG_CACHE_CONTROL =
  * Template version. It is part of the disk-cache key: bump it whenever the
  * design changes so old cards are not served from `MEDIA_CACHE_DIR`.
  */
-export const OG_TEMPLATE_VERSION = 'v4'
+export const OG_TEMPLATE_VERSION = 'v5'
 
 /** Geometry of the poster card (px, on the 1200x630 canvas). */
 export const OG_LAYOUT = {

@@ -41,8 +41,8 @@ describe('getOgTabLabel', () => {
 })
 
 describe('template version', () => {
-  it('is v4 after the poster redesign', async () => {
+  it('is v5 since studio logos sit on a plate', async () => {
     const { OG_TEMPLATE_VERSION } = await import('@seo/constants/og-image')
-    expect(OG_TEMPLATE_VERSION).toBe('v4')
+    expect(OG_TEMPLATE_VERSION).toBe('v5')
   })
 })

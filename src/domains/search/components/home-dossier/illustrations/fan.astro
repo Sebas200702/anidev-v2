@@ -10,6 +10,7 @@
  * magazine name as a wordmark (magazine logos are not stored). Up to two
  * tags print a fact of the entry.
  */
+import { LOGO_ART_PLATE_CLASS } from '@components/entity-page'
 import { Icon } from '@components/icon'
 import Picture from '@components/picture/picture.astro'
 import { toLqipUrl } from '@utils/media-variant'
@@ -50,7 +51,7 @@ const BadgeIcon = kind === 'studio' ? IconBuilding : kind === 'staff' ? IconBrus
         {entry.title}
       </span>
     ) : kind === 'studio' && entry.logoUrl ? (
-      <span class="absolute -top-4.5 left-1/2 z-4 grid size-33 -translate-x-1/2 place-items-center">
+      <span class:list={['border-border-strong rounded-editorial shadow-hard-sm absolute -top-4.5 left-1/2 z-4 grid size-33 -translate-x-1/2 place-items-center overflow-hidden border-2 p-2.5', LOGO_ART_PLATE_CLASS]}>
         <Picture imageUrl={entry.logoUrl} smallImageUrl={toLqipUrl(entry.logoUrl)} alt={`${entry.title} logo`} imageStyles="size-full" fit="object-contain object-center" sizes="112px" widths={[160, 240]} />
       </span>
     ) : (

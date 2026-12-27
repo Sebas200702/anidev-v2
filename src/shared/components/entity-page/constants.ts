@@ -34,8 +34,11 @@ import {
 import { mediaWidthsUpTo } from '@utils/media-variant'
 import type { EntityImageShape } from './types'
 
-const FRAME =
-  'shrink-0 border-2 border-border-strong bg-surface-raised shadow-hard'
+/** Plate under logo art: mid gray, so black and white artwork both read. */
+export const LOGO_ART_PLATE_CLASS = 'bg-neutral-400'
+
+const BORDER = 'shrink-0 border-2 border-border-strong shadow-hard'
+const FRAME = `${BORDER} bg-surface-raised`
 
 /** Picture crop, intrinsics and classes of each hero image shape. */
 export const ENTITY_IMAGE_SHAPES: Record<
@@ -61,6 +64,13 @@ export const ENTITY_IMAGE_SHAPES: Record<
     height: 210,
     fit: 'object-contain object-center p-4',
     styles: `w-36 rounded-lg ${FRAME} md:w-[210px]`,
+  },
+  'logo-art': {
+    ratio: '1 / 1',
+    width: 210,
+    height: 210,
+    fit: 'object-contain object-center p-4',
+    styles: `w-36 rounded-lg ${BORDER} ${LOGO_ART_PLATE_CLASS} md:w-[210px]`,
   },
 }
 

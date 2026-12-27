@@ -31,7 +31,7 @@ const heroImage = (
 ): Pick<OgSource, 'posterUrl' | 'backdropUrl' | 'shape'> => ({
   posterUrl: image.imageUrl ?? fallback,
   backdropUrl: image.backdropUrl ?? null,
-  shape: (image.imageShape === 'poster' ? 'poster' : 'logo') as OgShape,
+  shape: (image.imageShape ?? 'logo') as OgShape,
 })
 
 /** Studio card data. */

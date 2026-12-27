@@ -48,7 +48,7 @@ export const buildHeroImage = ({
         logoUrl ??
         buildMediaUrl({ entity: 'studio', type: 'logo', entity_id: malId }),
       imageAlt: `${name} logo`,
-      imageShape: 'logo',
+      imageShape: logoUrl ? 'logo-art' : 'logo',
       backdropUrl,
     }
   }

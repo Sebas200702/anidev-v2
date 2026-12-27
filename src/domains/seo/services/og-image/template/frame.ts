@@ -36,7 +36,7 @@ const lockup = (width: number): OgElement => {
 
 const content = (card: OgCard, width: number, height: number): OgElement => {
   if (card.shape === 'brand') return lockup(width)
-  if (card.shape === 'logo' && card.poster) {
+  if (card.shape.startsWith('logo') && card.poster) {
     return img(card.poster, width - LOGO_INSET, height - LOGO_INSET, {
       objectFit: 'contain',
     })
@@ -72,7 +72,10 @@ export const frame = (card: OgCard): OgElement => {
       justifyContent: 'center',
       border: `${OG_FRAME_BORDER}px solid ${OG_COLORS.borderStrong}`,
       borderRadius: OG_RADIUS.lg,
-      backgroundColor: OG_COLORS.surfaceRaised,
+      backgroundColor:
+        card.shape === 'logo-art'
+          ? OG_COLORS.logoPlate
+          : OG_COLORS.surfaceRaised,
       boxShadow: `${OG_LAYOUT.artShadow}px ${OG_LAYOUT.artShadow}px 0 0 ${OG_COLORS.accent}`,
       overflow: 'hidden',
     },

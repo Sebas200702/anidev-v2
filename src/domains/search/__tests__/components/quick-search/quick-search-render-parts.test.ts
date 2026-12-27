@@ -64,6 +64,18 @@ describe('render parts', () => {
     expect(logo.querySelector('img')).not.toBeNull()
   })
 
+  it('puts a studio logo on the plate, and nothing else', () => {
+    const studio = makeThumb('logo', '/media/studio/1/logo', true)
+    expect(studio.className).toContain('bg-neutral-400')
+    expect(studio.className).not.toContain('bg-surface')
+    for (const thumb of [
+      makeThumb('logo', '/media/studio/1/logo'),
+      makeThumb('logo', undefined, true),
+    ]) {
+      expect(thumb.className).not.toContain('bg-neutral-400')
+    }
+  })
+
   it('makes status chips, with a cross mark for discontinued', () => {
     expect(makeStatusChip()).toBeNull()
     expect(makeStatusChip('who knows')).toBeNull()

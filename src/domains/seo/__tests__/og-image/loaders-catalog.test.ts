@@ -144,5 +144,6 @@ describe('loadStudioSource', () => {
     expect(mocks.studio).toHaveBeenCalledWith(1)
     expect(mocks.fullStudio).not.toHaveBeenCalled()
     expect(source.posterUrl).toBe('/media/studio/1/logo')
+    expect(source.shape).toBe('logo-art')
   })
 })

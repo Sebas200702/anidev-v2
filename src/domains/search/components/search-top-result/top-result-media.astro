@@ -8,16 +8,17 @@
  * rectangle (people), logo (studios); a record with no image (most
  * magazines) shows its name as a wordmark instead.
  */
+import { LOGO_ART_PLATE_CLASS } from '@components/entity-page'
 import Picture from '@components/picture/picture.astro'
 import { mediaWidthsUpTo, toLargeMediaUrl, toLqipUrl } from '@utils/media-variant'
 import type { TopResultView } from './types'
 
 interface Props {
-  view: Pick<TopResultView, 'imageUrl' | 'shape' | 'title'>
+  view: Pick<TopResultView, 'imageUrl' | 'shape' | 'title' | 'isLogoArt'>
 }
 
 const { view } = Astro.props as Props
-const { imageUrl, shape, title } = view
+const { imageUrl, shape, title, isLogoArt } = view
 const frame = {
   poster: 'aspect-2/3 w-24 @3xl:w-36',
   book: 'manga-spine aspect-2/3 w-24 @3xl:w-36',
@@ -34,6 +35,7 @@ const wordmark = title.length > 8 ? title.slice(0, 8) : title
       class:list={[
         'border-border-strong rounded-editorial relative block shrink-0 overflow-hidden border',
         frame,
+        isLogoArt && LOGO_ART_PLATE_CLASS,
       ]}
     >
       <Picture

@@ -14,6 +14,7 @@
  * studios show their logo, people a portrait. A plate under the card names
  * the chosen entry.
  */
+import { LOGO_ART_PLATE_CLASS } from '@components/entity-page'
 import { Icon } from '@components/icon'
 import { SectionHeading } from '@components/section-heading'
 import Picture from '@components/picture/picture.astro'
@@ -68,7 +69,7 @@ const thumbShape = (kind: string) =>
             data-dossier-tab={index}
             class="border-border text-on-surface-muted hover:text-on-surface grid max-w-48 shrink-0 cursor-pointer grid-cols-[34px_minmax(0,1fr)] items-center gap-2.5 border-t-3 border-t-transparent p-1 pr-3 text-left md:max-w-none md:grid-cols-[40px_minmax(0,1fr)] md:gap-3 md:border-b md:px-3.5 md:py-2.5 lg:grid-cols-[40px_minmax(0,1fr)_auto] lg:border-t-0 lg:border-l-3 lg:border-l-transparent lg:last:border-b-0"
           >
-            <span class:list={['border-border rounded-editorial h-11 w-8.5 overflow-hidden border md:size-10', thumbShape(entry.kind)]}>
+            <span class:list={['border-border rounded-editorial h-11 w-8.5 overflow-hidden border md:size-10', thumbShape(entry.kind), entry.kind === 'studio' && entry.logoUrl && LOGO_ART_PLATE_CLASS]}>
               {thumb && <Picture imageUrl={thumb} smallImageUrl={toLqipUrl(thumb)} alt="" imageStyles="size-full" fit={entry.kind === 'studio' ? 'object-contain object-center' : (['character', 'artist', 'staff'].includes(entry.kind) ? 'portrait-crop' : 'object-cover object-top')} sizes="40px" widths={[96]} />}
             </span>
             <span class="min-w-0">

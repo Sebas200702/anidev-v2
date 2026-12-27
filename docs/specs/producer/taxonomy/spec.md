@@ -95,6 +95,11 @@ SHALL preview the gallery with a "View all" link only from two images up. Title,
 card and canonical follow the other entity tabs. Magazine pages have no `Media`
 tab.
 
+A stored studio logo SHALL sit on the same plate in the studio page header, the
+studio search rows and top result, the home dossier and the studio's Open Graph
+card, so a dark logo stays readable. The small studio chips of `/anime` keep the dark tile, and posters,
+portraits and magazine pages are unchanged.
+
 #### Scenario: One logo
 
 - **WHEN** the studio has a single stored logo
