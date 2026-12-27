@@ -13,6 +13,11 @@ import {
   type SemanticMediaPath,
 } from '@media/types'
 
+vi.mock('@media/services/asset-signature', () => ({
+  getAssetSignature: () => Promise.resolve({ hash: 'sig', tags: [] }),
+  toAssetETag: (key: string) => `"${key}"`,
+}))
+
 vi.mock('@media/repositories/episode-media', () => ({
   episodeMediaRepository: { findAnimeId: vi.fn() },
 }))
@@ -57,6 +62,7 @@ vi.mock('@media/services/image-optimizer', () => ({
 }))
 vi.mock('@media/utils/image/concurrency-limit', () => ({
   isOptimizationQueueFull: isQueueFull,
+  isOptimizationBacklogFull: () => false,
 }))
 
 const { logger } = await import('@utils/logger-util')

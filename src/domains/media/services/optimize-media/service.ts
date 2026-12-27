@@ -17,20 +17,15 @@ import {
   normalizeOptimizeOptions,
   type OptimizeOptions,
 } from '@media/utils/image/optimize-util'
-import { mediaServiceConfig } from '@media/config'
+import { getAssetSignature } from '@media/services/asset-signature'
 import { mediaCache } from '@media/cache/media-cache'
-import { optimizeMediaImageBuffer } from '@media/services/image-optimizer'
-import { resolveMediaCandidates } from '@media/services/resolve-media'
-import { fetchImageBuffer } from '@media/services/fetch-image-buffer'
-import { fetchFirstAvailable } from '@media/utils/media-candidates'
 import type {
   OptimizedMedia,
   SemanticMediaPath,
 } from '@media/types/media-types'
 import type { OptimizeMediaHooks } from './types'
-import { fetchFallback, isArtwork } from './fallback'
-import { fetchPreferred } from './pick'
-import { degradeIfQueueFull, isUncacheable, writeInBackground } from './degrade'
+import { computeMedia } from './compute'
+import { isUncacheable, writeInBackground } from './degrade'
 
 /**
  * Resolves and optimizes media for a semantic path with caching.
@@ -45,15 +40,9 @@ import { degradeIfQueueFull, isUncacheable, writeInBackground } from './degrade'
  * default placeholder was served (never cached)
  * @throws {DomainError} With `INVALID_IMAGE_PATH` (HTTP 400) when the path is invalid
  * @throws Whatever `hooks.onCacheMiss` rejects with; nothing is fetched then
- * @see {@link mediaCache} for cache key format and TTL
  * @example
  * ```typescript
- * const optimized = await optimizeMedia(parsedPath, {
- *   width: 400,
- *   quality: 75,
- *   format: 'webp',
- *   source: 'myanimelist',
- * })
+ * await optimizeMedia(parsedPath, { width: 400, source: 'myanimelist' })
  * ```
  */
 export const optimizeMedia = async (
@@ -67,7 +56,11 @@ export const optimizeMedia = async (
     })
   }
 
-  const normalizedOptions = normalizeOptimizeOptions(options)
+  // A named picture needs no signature: its bytes follow its `src`.
+  const asset = options.pin
+    ? undefined
+    : (options.asset ?? (await getAssetSignature(params)).hash)
+  const normalizedOptions = normalizeOptimizeOptions({ ...options, asset })
   const resolvedParams = params
   const key = mediaCache.key(resolvedParams, normalizedOptions)
 
@@ -96,52 +89,16 @@ export const optimizeMedia = async (
       getCache: () => mediaCache.get(resolvedParams, normalizedOptions),
       setCache: (_, value) => {
         writeInBackground(() =>
-          mediaCache.set(resolvedParams, normalizedOptions, value)
+          mediaCache.set(
+            resolvedParams,
+            // Under the rows the bytes came from, not the signature asked for.
+            { ...normalizedOptions, asset: value.asset ?? asset },
+            value
+          )
         )
         return Promise.resolve()
       },
-      compute: async () => {
-        await hooks.onCacheMiss?.()
-        const candidates = await resolveMediaCandidates(
-          resolvedParams,
-          normalizedOptions.source,
-          normalizedOptions.width
-        )
-        const placeholderUrl = mediaServiceConfig.defaultPlaceholderUrl
-        const hasArtwork = candidates.some((asset) =>
-          isArtwork(asset, placeholderUrl)
-        )
-        const own = hasArtwork
-          ? await fetchPreferred(
-              resolvedParams,
-              normalizedOptions,
-              candidates,
-              fetchImageBuffer
-            )
-          : undefined
-        const fallback =
-          own ??
-          (await fetchFallback(
-            resolvedParams,
-            placeholderUrl,
-            fetchImageBuffer
-          ))
-        // No stand-in either: the slot's own placeholder, when it has one.
-        const fetched =
-          fallback ??
-          (hasArtwork
-            ? undefined
-            : await fetchFirstAvailable(candidates, fetchImageBuffer))
-        const buffer =
-          fetched?.buffer ?? (await fetchImageBuffer(placeholderUrl))
-        const isPlaceholder =
-          !fetched || !isArtwork(fetched.asset, placeholderUrl)
-        const media =
-          degradeIfQueueFull(buffer, normalizedOptions.width) ??
-          (await optimizeMediaImageBuffer(buffer, normalizedOptions))
-        if (isPlaceholder) return { ...media, isPlaceholder }
-        return !own && fallback ? { ...media, isFallback: true } : media
-      },
+      compute: () => computeMedia(resolvedParams, normalizedOptions, hooks),
       shouldCache: (value) => !isUncacheable(value),
     })
 

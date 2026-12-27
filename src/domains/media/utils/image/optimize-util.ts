@@ -124,4 +124,6 @@ export const normalizeOptimizeOptions = (
   format: options.format ?? mediaServiceConfig.defaultFormat,
   source: options.source,
   surface: options.surface,
+  asset: options.asset,
+  pin: options.pin,
 })

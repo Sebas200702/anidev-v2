@@ -53,7 +53,9 @@ export const buildKey = (
     params.mediaType === READABLE_LOGO.mediaType && (params.mediaId ?? 1) === 1
   const surface =
     isPickedLogo && options.surface ? `:on-${options.surface}` : ''
-  const tag = `${PICK_TAGS[params.mediaType] ?? ''}${surface}`
+  const stored = options.asset ? `:a${options.asset}` : ''
+  const asset = options.pin ? `:p${options.pin}` : stored
+  const tag = `${PICK_TAGS[params.mediaType] ?? ''}${surface}${asset}`
   return `optimized:${params.entityType}:${params.entityId}:${params.mediaType}:${params.mediaSize}:${params.mediaId ?? 1}:w${options.width ?? 'auto'}:q${options.quality ?? 'auto'}:f${formatTag(options.format)}:s${options.source ?? ''}${tag}`
 }
 
