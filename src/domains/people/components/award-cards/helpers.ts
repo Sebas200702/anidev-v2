@@ -18,9 +18,9 @@ export const getGridClass = (cards: number): string => {
 
 /** Hides what follows the second row of each column count, while closed. */
 export const CARD_CLAMP = [
-  'group-not-has-checked:@max-lg:nth-[n+3]:hidden',
-  'group-not-has-checked:@lg:@max-3xl:nth-[n+5]:hidden',
-  'group-not-has-checked:@3xl:nth-[n+7]:hidden',
+  'group-not-has-checked/awards:@max-lg:nth-[n+3]:hidden',
+  'group-not-has-checked/awards:@lg:@max-3xl:nth-[n+5]:hidden',
+  'group-not-has-checked/awards:@3xl:nth-[n+7]:hidden',
 ].join(' ')
 
 /** Win lines a closed section shows under one category. */

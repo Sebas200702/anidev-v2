@@ -33,7 +33,7 @@ const toggle = getToggleClass(cards.length)
     <EntitySection id="notable-works" title="Notable works" kanji="代表作">
       <p slot="meta" class="plate-label">{total}</p>
       {cards.length > 0 && (
-        <div class="group @container flex flex-col items-start gap-4">
+        <div class="group/works @container flex flex-col items-start gap-4">
           {toggle !== null && (
             <input id="notable-works-toggle" type="checkbox" class="peer sr-only" aria-controls="notable-works-list" />
           )}
@@ -45,8 +45,8 @@ const toggle = getToggleClass(cards.length)
               for="notable-works-toggle"
               class:list={['font-label text-editorial-ink peer-focus-visible:outline-focus cursor-pointer text-xs font-bold tracking-[0.18em] uppercase peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4', toggle]}
             >
-              <span class="group-has-checked:hidden">Read more</span>
-              <span class="hidden group-has-checked:inline">Read less</span>
+              <span class="group-has-checked/works:hidden">Read more</span>
+              <span class="hidden group-has-checked/works:inline">Read less</span>
             </label>
           )}
         </div>

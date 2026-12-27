@@ -20,7 +20,7 @@ const rest = wins.length - WIN_LIMIT
   wins.length > 0 && (
     <ul class="text-on-surface-subtle flex flex-col gap-0.5 text-xs">
       {wins.map(({ year, work, href }, index) => (
-        <li class:list={['wrap-anywhere', index >= WIN_LIMIT && 'hidden group-has-checked:list-item']}>
+        <li class:list={['wrap-anywhere', index >= WIN_LIMIT && 'hidden group-has-checked/awards:list-item']}>
           {year}
           {year && work && ' · '}
           {href ? (
@@ -28,7 +28,7 @@ const rest = wins.length - WIN_LIMIT
           ) : work}
         </li>
       ))}
-      {rest > 0 && <li class="group-has-checked:hidden">+{rest} more</li>}
+      {rest > 0 && <li class="group-has-checked/awards:hidden">+{rest} more</li>}
     </ul>
   )
 }

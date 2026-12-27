@@ -7,9 +7,9 @@
 
 /** Hides what follows the second row of each column count, while closed. */
 export const POSTER_CLAMP = [
-  'group-not-has-checked:@max-md:nth-[n+5]:hidden',
-  'group-not-has-checked:@md:@max-2xl:nth-[n+7]:hidden',
-  'group-not-has-checked:@2xl:nth-[n+11]:hidden',
+  'group-not-has-checked/works:@max-md:nth-[n+5]:hidden',
+  'group-not-has-checked/works:@md:@max-2xl:nth-[n+7]:hidden',
+  'group-not-has-checked/works:@2xl:nth-[n+11]:hidden',
 ].join(' ')
 
 /** The toggle shows only at the widths where posters are hidden. */

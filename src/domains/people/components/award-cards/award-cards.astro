@@ -36,7 +36,7 @@ const toggle = getToggleClass(groups)
         <p class="plate-label">{awards.length}</p>
         <PixelScene name="trophy" class="w-20" />
       </Fragment>
-      <div class="group @container flex flex-col items-start gap-3">
+      <div class="group/awards @container flex flex-col items-start gap-3">
         {toggle !== null && (
           <input id="awards-toggle" type="checkbox" class="peer sr-only" aria-controls="awards-list" />
         )}
@@ -50,8 +50,8 @@ const toggle = getToggleClass(groups)
             for="awards-toggle"
             class:list={['font-label text-editorial-ink peer-focus-visible:outline-focus cursor-pointer text-xs font-bold tracking-[0.18em] uppercase peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4', toggle]}
           >
-            <span class="group-has-checked:hidden">Read more</span>
-            <span class="hidden group-has-checked:inline">Read less</span>
+            <span class="group-has-checked/awards:hidden">Read more</span>
+            <span class="hidden group-has-checked/awards:inline">Read less</span>
           </label>
         )}
       </div>
