@@ -53,6 +53,12 @@ A model draft is flagged for a date no fact gives with that role, another season
 number, an outlet named in the text, a background fact told as news (`known`), and
 a plural, relation, season or premiere no fact stands behind.
 
+## Scheduled composing
+
+`scripts/news/worker.ts` (`docker/news-composer/`) calls `composePending` every
+`NEWS_WORKER_INTERVAL_MINUTES` (30, at least 5), `NEWS_WORKER_LIMIT` (5) drafts
+a round, one round at a time across containers. It adds no publishing rule.
+
 ## When the facts change
 
 A draft keeps a mark (`read-from`, never shown) of the facts it was written
