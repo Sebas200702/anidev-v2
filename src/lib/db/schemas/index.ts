@@ -15,6 +15,7 @@
  * @see {@link module:lib/auth/server} for auth table adapter mapping
  */
 
+export { aiCall } from './ai-call'
 export { anime, animeTitleSynonym } from './anime'
 export { animeExternalIds } from './anime-external'
 export { animeMedia } from './anime-media'
