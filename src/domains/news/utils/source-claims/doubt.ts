@@ -16,7 +16,7 @@ const DOUBT = [
   /\b(?:if|unless|whether|would|could|should|might|possibl[ey]|perhaps|maybe|probabl[ey]|likely|expected|hop(?:e|es|ed|ing)|wish\w*)\b/i,
   // "May 2" and "in May" are the month; "Sousou no Frieren" is a title.
   /\bmay\b|^May (?!\d)/,
-  /^no\b(?!\.? ?\d)|\b(?:is|are|was|were|has|have|had|with|of|say|says|said) no\b/i,
+  /(?:^no\b(?!\.? ?\d))|(?:\b(?:is|are|was|were|has|have|had|with|of|say|says|said) no\b)/i,
   /\bno (?:one|longer|plans?|confirmation|official|evidence|proof|truth|word|such)\b/i,
   /\b(?:no (?:es|ha|han|se|hay|fue|sera|esta)|fals[oa]|nieg\w*|nego|negaron|desm[ie]\w*|supuest\w*|nunca|quizas?|tal vez|podria\w*|sin confirmar)\b/i,
 ]

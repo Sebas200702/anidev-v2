@@ -8,7 +8,7 @@ import type { AwardGroup, AwardItem, AwardKind, AwardWin } from './types'
 
 const STAR = /\b(hall|walk) of fame\b/i
 const MEDAL =
-  /\b(order|medal|chevalier|commander|commandeur|knight|officer|companion|dame|decoration|cross|legion of honou?r|cultural merit)\b|\bstar$/i
+  /(?:\b(order|medal|chevalier|commander|commandeur|knight|officer|companion|dame|decoration|cross|legion of honou?r|cultural merit)\b)|(?:\bstar$)/i
 
 /** `Damon Knight … Award` is a prize; `Gold Medal award` stays a medal. */
 const PRIZE = /^(?!.*\bmedal\b).*\b(award|prize)\b/i

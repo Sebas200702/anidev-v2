@@ -7,6 +7,7 @@
  * Group credits (`X feat. Y`) and character credits (`X (CV: Y)`) carry the id
  * of someone else, so the names must agree before the staff data is shown.
  */
+import { byCodeUnit } from '@utils/code-unit-order'
 
 /** Names of a staff row. */
 export interface PersonNames {
@@ -36,7 +37,8 @@ const words = (value: string): string[] =>
 /** Two names match in any word order, or ignoring where the words break. */
 const isSameName = (first: string[], second: string[]): boolean =>
   first.join('') === second.join('') ||
-  [...first].sort().join(' ') === [...second].sort().join(' ')
+  [...first].sort(byCodeUnit).join(' ') ===
+    [...second].sort(byCodeUnit).join(' ')
 
 /**
  * @param artistName - Credited artist name

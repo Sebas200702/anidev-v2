@@ -63,6 +63,6 @@ export const newsListFiltersSchema = z
     entityId: queryNumber(int32IdSchema.optional()),
   })
   .refine(
-    (value) => !value.entityType === !value.entityId,
+    (value) => Boolean(value.entityType) === Boolean(value.entityId),
     'entityType and entityId go together'
   )

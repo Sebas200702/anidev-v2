@@ -54,11 +54,12 @@ const drain = (running: Promise<boolean>, signal: AbortSignal) =>
       timer = setTimeout(() => resolve(null), DRAIN_MS)
     }
     signal.addEventListener('abort', onStop, { once: true })
-    running.then((ok) => {
+    const settle = (ok: boolean) => {
       clearTimeout(timer)
       signal.removeEventListener('abort', onStop)
       resolve(ok)
-    })
+    }
+    running.then(settle, () => settle(false))
   })
 
 const sleep = (ms: number, signal: AbortSignal) =>

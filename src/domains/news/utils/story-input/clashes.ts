@@ -4,6 +4,8 @@
  *
  * @module domains/news/utils/story-input/clashes
  */
+import { byCodeUnit } from '@utils/code-unit-order'
+
 export interface Sourced<T> {
   source: string
   value: T
@@ -26,7 +28,7 @@ export const sameName = (a: string, b: string) => {
 export const nameKey = (text: string) =>
   (fold(text).match(/[\p{L}\p{N}]+/gu) ?? [])
     .map((word) => word.replace(/ou|oo/g, 'o').replace(/uu/g, 'u'))
-    .sort()
+    .sort(byCodeUnit)
     .join(' ')
 
 /** One line per pair of sources whose values have nothing in common. */
