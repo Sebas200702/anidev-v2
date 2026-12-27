@@ -7,7 +7,9 @@
 import type { ClaimKind, QuotedClaim } from '@ai/agents'
 import type { SourcePage } from '@ai/tools'
 import { givesOrders } from '@news/utils/model-orders'
+import { aboutOn } from './about'
 import { datedValue } from './dated'
+import { sentencesAround } from './doubt'
 import { isDate, TELLS } from './kinds'
 import { holds } from './words'
 
@@ -35,11 +37,6 @@ const IN_HEADLINE: Partial<Record<ClaimKind, RegExp>> = {
 /** The headline names the value, or at least speaks of its kind. */
 export const isOfHeadline = (text: string, claim: QuotedClaim): boolean =>
   gives(text, claim) || IN_HEADLINE[claim.kind]?.test(text) === true
-
-/** The sentence of the paragraph that holds the quote. */
-const around = (paragraph: string, quote: string) =>
-  paragraph.split(/(?<=[.!?])\s+/).find((sentence) => holds(sentence, quote)) ??
-  quote
 
 /** `Emi Oka as Vera, a cleric`: a line of a list, told by what opens it. */
 const LISTED = /^(?:\p{Lu}[\p{L}'.-]*\s){1,4}as \p{Lu}/u
@@ -69,6 +66,42 @@ const isAnnounced = (
 }
 
 /**
+ * The free fields the page holds: the work anywhere on it, the rest beside
+ * the quote. `null` when the claim cannot stand without its work: a date
+ * needs one, and a side claim may be about another.
+ */
+const keptExtras = (
+  { kind, extras: { about: named, ...others } }: QuotedClaim,
+  { paragraphs }: SourcePage,
+  sentence: string,
+  isSide: boolean
+): QuotedClaim['extras'] | null => {
+  const about =
+    named && !givesOrders(named) ? aboutOn(paragraphs.join('\n'), named) : null
+  if (named && !about && (isDate(kind) || isSide)) return null
+  const kept = Object.entries(others).filter(
+    ([, text]) => !givesOrders(text) && holds(sentence, text)
+  )
+  return { ...Object.fromEntries(kept), ...(about && { about }) }
+}
+
+/** Where the claim stands, and its value as the quote gives it. */
+const placeOf = (claim: QuotedClaim, pages: readonly SourcePage[]) => {
+  const { kind, quote } = claim
+  const page = pages.find(({ number }) => number === claim.source)
+  const paragraph = page?.paragraphs[claim.paragraph - 1]
+  if (!page || !paragraph || !holds(paragraph, quote)) return null
+  const { sentence, isDoubted } = sentencesAround(paragraph, quote)
+  if (isDoubted || TELLS[kind]?.test(sentence) === false) return null
+  // A stage or a concert on YouTube is no service that has the series.
+  if (kind === 'streaming' && OCCASION.test(sentence)) return null
+  const value = isDate(kind)
+    ? datedValue(claim.value, quote)
+    : holds(quote, claim.value) && claim.value
+  return value && !givesOrders(value) ? { page, sentence, value } : null
+}
+
+/**
  * @param lead - The paragraph of the main claim: what it names is the news.
  *   Without it the claim is taken for the main one.
  */
@@ -77,27 +110,14 @@ export const verifyClaim = (
   pages: readonly SourcePage[],
   lead = ''
 ): QuotedClaim | null => {
-  const { kind, quote, extras } = claim
-  const page = pages.find(({ number }) => number === claim.source)
-  const paragraph = page?.paragraphs[claim.paragraph - 1]
-  if (!page || !paragraph || !holds(paragraph, quote)) return null
-  if (TELLS[kind]?.test(paragraph) === false) return null
-  const value = isDate(kind)
-    ? datedValue(claim.value, quote)
-    : holds(quote, claim.value) && claim.value
-  if (!value || givesOrders(value)) return null
-  const sentence = around(paragraph, quote)
-  // A stage or a concert on YouTube is no service that has the series.
-  if (kind === 'streaming' && OCCASION.test(sentence)) return null
-  const everywhere = page.paragraphs.join('\n')
-  const kept = Object.entries(extras).filter(([key, text]) => {
-    if (givesOrders(text)) return false
-    if (key === 'about') return true
-    if (key === 'relation') return holds(everywhere, text)
-    return holds(paragraph, text)
-  })
+  const place = placeOf(claim, pages)
+  if (!place) return null
+  const { page, sentence, value } = place
+  const extras = keptExtras(claim, page, sentence, lead !== '')
+  if (!extras) return null
   // The main claim is new unless its own words say otherwise.
-  const isKnown = KNOWN.test(lead ? sentence : quote) || OLDER.test(quote)
+  const isKnown =
+    KNOWN.test(lead ? sentence : claim.quote) || OLDER.test(claim.quote)
   const isListed =
     !isKnown &&
     lead !== '' &&
@@ -105,7 +125,7 @@ export const verifyClaim = (
   return {
     ...claim,
     value,
-    extras: Object.fromEntries(kept),
+    extras,
     novelty: isKnown || isListed ? 'background' : 'new',
     ...(isListed && { isListed }),
   }

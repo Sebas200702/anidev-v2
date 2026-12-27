@@ -9,14 +9,13 @@ import type { SourcePage } from '@ai/tools'
 import { seasonsIn } from '@news/utils/news-meaning/seasons'
 import type { Claim, ReportedFacts } from '@news/utils/story-input'
 import { keyOf } from '@news/utils/story-input/keys'
+import { SEASON } from './about'
 import { clashesOf } from './clashes'
 import { leadOf } from './lead'
 import { EVENT_OF, toClaimValue } from './to-claim'
 import { verifyClaim } from './verify'
 import { holds } from './words'
 
-const SEASON =
-  /,? \(?(?:the )?(?:season \d+|\d+(?:st|nd|rd|th) season|(?:second|third|fourth|fifth|sixth|final) season)\)?/gi
 const RELATION = /^(spin-?off|prequel|remake|sequel)$/i
 
 /** A first season is no season to name: pages just say the title. */
