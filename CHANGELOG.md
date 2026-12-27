@@ -3,6 +3,12 @@
 Updated automatically on every release by `.github/workflows/deploy.yml`
 (`chore(release): vX.Y.Z` commit on `master`). Do not edit by hand.
 
+## [0.86.0](https://github.com/Sebas200702/anidev-v2/compare/v0.85.1...v0.86.0) (2026-12-27)
+
+### Features
+
+- **music:** show the artist's Wikipedia biography with its credit ([6593a55](https://github.com/Sebas200702/anidev-v2/commit/6593a55ecdb4583f48a82e051079e0a24ba8e32e))
+
 ## [0.85.1](https://github.com/Sebas200702/anidev-v2/compare/v0.85.0...v0.85.1) (2026-12-27)
 
 ### Bug Fixes
