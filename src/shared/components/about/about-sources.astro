@@ -21,13 +21,14 @@ const { sources } = Astro.props as Props
 
 <section aria-labelledby="about-sources-heading" class="flex flex-col gap-6 py-8">
   <AboutSectionTitle headingId="about-sources-heading" title="Where the data comes from" kanji="出典" />
-  <ul class="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-    {sources.map(({ name, href, provides }) => (
+  <ul class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+    {sources.map(({ name, href, provides, notice }) => (
       <li class="border-border bg-surface-raised rounded-editorial flex flex-col gap-2 border p-4">
         <a href={href} target="_blank" rel="noopener noreferrer" class="font-heading text-on-surface hover:text-brand-300 focus-visible:outline-focus inline-flex items-center gap-2 text-base font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2">
           {name}<Icon icon={IconExternalLink} aria-hidden="true" class="text-on-surface-subtle size-3.5" />
         </a>
         <p class="text-on-surface-muted text-sm leading-relaxed">{provides}</p>
+        {notice && <p class="text-on-surface-subtle text-xs leading-relaxed">{notice}</p>}
       </li>
     ))}
   </ul>

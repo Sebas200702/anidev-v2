@@ -26,6 +26,8 @@ export interface AboutSource {
   name: string
   href: string
   provides: string
+  /** Notice the source's terms require next to its name. */
+  notice?: string
 }
 
 /** A principle of the row. */
