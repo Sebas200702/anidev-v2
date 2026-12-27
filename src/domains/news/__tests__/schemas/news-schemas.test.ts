@@ -53,7 +53,7 @@ describe('news list filters', () => {
     expect(newsListFiltersSchema.parse({})).toEqual({
       page: 1,
       limit: 12,
-      language: 'es',
+      language: 'en',
     })
   })
 

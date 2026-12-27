@@ -62,7 +62,7 @@ describe('newsService', () => {
     expect(repo.findPublished).toHaveBeenCalledWith({
       page: 1,
       limit: 4,
-      language: 'es',
+      language: 'en',
       entityType: 'anime',
       entityId: 5,
     })

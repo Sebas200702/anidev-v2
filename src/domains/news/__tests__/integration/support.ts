@@ -50,13 +50,14 @@ export const addStory = async (
   return story.id
 }
 
-export const addSignal = (storyId: number, url: string) =>
+export const addSignal = (storyId: number, url: string, facts = {}) =>
   db.insert(newsSignal).values({
     storyId,
     url,
     sourceId: 'animecorner',
     sourceName: 'Anime Corner',
     title: 'Source title',
+    facts,
   })
 
 export const addArticle = async (

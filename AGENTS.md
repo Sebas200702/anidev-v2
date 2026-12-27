@@ -15,6 +15,8 @@ The self-hosted stack above is the live configuration — the application runs o
 PostgreSQL (`DATABASE_URL`), Dragonfly (`REDIS_URL`), and Rustrak (`SENTRY_DSN`).
 Rustrak operations live in `.opencode/skills/rustrak/`.
 
+**News writing (`@ai`):** `@ai` `writeNewsArticle(input)` drafts a news article (es/en) from checked facts, with outside text sent as data blocks. `checkNewsDraft(input, draft)` lists unsupported numbers, dates, quotes, names and filler for the reviewer. No warnings does not mean the draft is true. The composer (`@news/services/composer`: `composeStory`, `recomposeStory`, `composePending`) stores one English `draft` per story, from a plain template when no model answers, and never publishes or touches a published, discarded or person-edited article; run it by hand with `bun scripts/news/compose.ts [--dry] [--limit n]`.
+
 **Server-Timing:** every response carries `Server-Timing: db;dur=…;desc="N queries", cache;dur=…;desc="N ops", app;dur=…` (DevTools → Network → Timing). `db`/`cache` are accumulated per request with `AsyncLocalStorage` (`@lib/observability/request-timing`) by instrumenting the shared `pg` pool and ioredis `sendCommand` once at client creation; they are omitted when zero and are no-ops outside a request. `app` runs from middleware entry until the `Response` is returned (streamed HTML afterwards is not counted). `db`/`cache` are sums of operation durations (can exceed wall time with parallel queries); DB/cache calls in components streamed after the response returns are not captured. The header is not emitted under `/api/auth/` and `/api/user/` (counts could leak whether an email exists) nor when `Cache-Control` contains `public` (an edge cache would replay MISS timings). A route-set `Server-Timing` header is appended to, not replaced.
 
 ## Setup
@@ -459,7 +461,7 @@ Each domain has: `cache/ components/ errors/ mappers/ repositories/ schemas/ ser
 - `manga`, `people`, `producer`, `search`, `seo`, `streaming` — catalog, taxonomy, search, sitemaps and the stream/provider pipeline
 - `player` — playback: episode/audio/manga/YouTube engines, cast, commands, filters, manga sources
 - `settings` — user settings catalog, pages and schemas
-- `news` — our own articles about catalog events: read side of published articles; tables `news_story`, `news_signal` (written by the scraper), `news_article`, `news_story_entity`
+- `news` — our own articles about catalog events: read side of published articles and the draft composer; tables `news_story`, `news_signal` (written by the scraper), `news_article`, `news_story_entity`
 - `party` — AniParty synchronized rooms: room/member persistence, live playback + queue state in Dragonfly, command sequencer, WebSocket stream with SSE fallback (spec in `docs/specs/party/`)
 
 Strict barrel exports at every level. Production code imports a unit through its barrel; tests may import unit internals (white-box) and `vi.mock` targets the leaf module, not the barrel.

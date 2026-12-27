@@ -37,7 +37,7 @@ export const newsArticle = pgTable(
     title: text('title').notNull(),
     standfirst: text('standfirst').notNull(),
     body: jsonb('body').notNull(),
-    language: text('language').notNull().default('es'),
+    language: text('language').notNull().default('en'),
     composedBy: text('composed_by', {
       enum: ['model', 'template', 'person'],
     }).notNull(),

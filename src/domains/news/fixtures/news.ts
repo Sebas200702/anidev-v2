@@ -10,7 +10,7 @@ export const newsArticleRowFixture: NewsArticle = {
   slug: 'frieren-season-3-announced',
   title: 'Frieren anuncia tercera temporada',
   standfirst: 'La serie vuelve.',
-  language: 'es',
+  language: 'en',
   type: 'announcement',
   publishedAt: '2026-12-20T10:00:00.000Z',
   updatedAt: '2026-12-20T10:00:00.000Z',

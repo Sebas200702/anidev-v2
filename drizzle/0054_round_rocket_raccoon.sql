@@ -6,7 +6,7 @@ CREATE TABLE "news_article" (
 	"title" text NOT NULL,
 	"standfirst" text NOT NULL,
 	"body" jsonb NOT NULL,
-	"language" text DEFAULT 'es' NOT NULL,
+	"language" text DEFAULT 'en' NOT NULL,
 	"composed_by" text NOT NULL,
 	"model_name" text,
 	"check_flags" jsonb DEFAULT '[]'::jsonb NOT NULL,

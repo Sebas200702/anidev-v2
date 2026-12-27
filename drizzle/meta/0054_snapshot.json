@@ -1,5 +1,5 @@
 {
-  "id": "0f92bac4-7b5d-4a2b-aa18-02982d8464f2",
+  "id": "4e4657ce-3dad-4364-8730-47faef2adc57",
   "prevId": "a3a165ea-58ae-4097-8b34-0404af89de14",
   "version": "7",
   "dialect": "postgresql",
@@ -6103,7 +6103,7 @@
           "type": "text",
           "primaryKey": false,
           "notNull": true,
-          "default": "'es'"
+          "default": "'en'"
         },
         "composed_by": {
           "name": "composed_by",

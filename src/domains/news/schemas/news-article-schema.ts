@@ -50,7 +50,7 @@ export const newsListFiltersSchema = z
     language: z
       .string()
       .regex(/^[a-z]{2}$/)
-      .default('es'),
+      .default('en'),
     type: z.enum(NEWS_STORY_TYPES).optional(),
     entityType: z.enum(NEWS_ENTITY_TYPES).optional(),
     entityId: queryNumber(int32IdSchema.optional()),
