@@ -7,6 +7,7 @@ import type { CarouselItem } from '@anime/types'
 import { buildCatalogHref } from '@utils/entity-route'
 import { toSizedMediaUrl } from '@utils/media-variant'
 import type { AuthArtworkSlide } from './types'
+import { withMediaRevision } from '@utils/media-revision'
 
 /** Twice the widest poster slot (76 px), for dense screens. */
 const POSTER_WIDTH = 152
@@ -23,7 +24,7 @@ export const mapAuthArtwork = (
   href: buildCatalogHref('anime', item.malId, item.title),
   bannerUrl: item.bannerImage,
   posterUrl: toSizedMediaUrl(
-    `/media/anime/${item.malId}/poster/small`,
+    withMediaRevision(`/media/anime/${item.malId}/poster/small`),
     POSTER_WIDTH
   ),
   score: item.score > 0 ? String(item.score) : undefined,

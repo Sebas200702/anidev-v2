@@ -42,13 +42,13 @@ describe('queueNextService', () => {
     const answer = {
       malId: 25777,
       title: 'S2',
-      artworkUrl: '/media/anime/25777/poster/large?source=myanimelist',
+      artworkUrl: '/media/anime/25777/poster/large?source=myanimelist&r=2',
       episodeTitle: 'Episode One',
-      episodeImageUrl: '/media/episode/900/thumbnail',
+      episodeImageUrl: '/media/episode/900/thumbnail?r=2',
     }
     await expect(queueNextService.forAnime(16498)).resolves.toEqual(answer)
     expect(m.set).toHaveBeenCalledWith(
-      'queue:next:v2:anime:16498',
+      'queue:next:v3:anime:16498',
       { value: answer },
       { ttlSeconds: 300 }
     )
@@ -59,16 +59,16 @@ describe('queueNextService', () => {
     await expect(queueNextService.forManga(2)).resolves.toEqual({
       malId: 3,
       title: 'Berserk 2',
-      artworkUrl: '/media/manga/3/cover/large',
+      artworkUrl: '/media/manga/3/cover/large?r=2',
     })
-    expect(m.set.mock.calls[0]?.[0]).toBe('queue:next:v2:manga:2')
+    expect(m.set.mock.calls[0]?.[0]).toBe('queue:next:v3:manga:2')
   })
 
   it('answers null, and remembers it, when nothing continues the title', async () => {
     m.anime.mockResolvedValue(null)
     await expect(queueNextService.forAnime(1)).resolves.toBeNull()
     expect(m.set).toHaveBeenCalledWith(
-      'queue:next:v2:anime:1',
+      'queue:next:v3:anime:1',
       { value: null },
       { ttlSeconds: 300 }
     )

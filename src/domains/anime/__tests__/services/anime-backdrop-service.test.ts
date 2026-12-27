@@ -36,21 +36,21 @@ describe('animeBackdropService', () => {
     findBest.mockResolvedValue({ animeId: 5, mediaType: 'background' })
 
     await expect(animeBackdropService.getBackdropUrl([9, 5, 9])).resolves.toBe(
-      '/media/anime/5/background'
+      '/media/anime/5/background?r=2'
     )
     expect(findBest).toHaveBeenCalledWith([5, 9])
     expect(cacheSet).toHaveBeenCalledWith('ids:5,9', {
-      url: '/media/anime/5/background',
+      url: '/media/anime/5/background?r=2',
     })
   })
 
   it('serves a cached pick without loading candidates', async () => {
-    cacheGet.mockResolvedValue({ url: '/media/anime/1/banner' })
+    cacheGet.mockResolvedValue({ url: '/media/anime/1/banner?r=2' })
     const loadIds = vi.fn()
 
     await expect(
       animeBackdropService.getScopedBackdropUrl('character:1', loadIds)
-    ).resolves.toBe('/media/anime/1/banner')
+    ).resolves.toBe('/media/anime/1/banner?r=2')
     expect(loadIds).not.toHaveBeenCalled()
   })
 

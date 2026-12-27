@@ -8,6 +8,7 @@
  * 1-based index per (type, size, source) group over the whole anime, never per page.
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { untag } from '@media/__tests__/support/untag'
 import { CacheTtl } from '@lib/cache/config'
 import { ErrorCodes } from '@shared/errors/codes'
 
@@ -69,34 +70,34 @@ describe('animeMediaService.getMediaPage', () => {
 
     expect(getMedia).toHaveBeenCalledWith(1)
     expect(value.total).toBe(4)
-    expect(value.list).toEqual([
+    expect(untag(value.list)).toEqual([
       {
         id: 7,
         mediaType: 'banner',
         size: 'default',
         source: 'anilist',
-        url: '/media/anime/1/banner/default/1?source=anilist',
+        url: '/media/anime/1/banner/default/1?source=anilist&r=2',
       },
       {
         id: 3,
         mediaType: 'banner',
         size: 'default',
         source: 'anilist',
-        url: '/media/anime/1/banner/default/2?source=anilist',
+        url: '/media/anime/1/banner/default/2?source=anilist&r=2',
       },
       {
         id: 9,
         mediaType: 'banner',
         size: 'default',
         source: 'thetvdb',
-        url: '/media/anime/1/banner/default/1?source=thetvdb',
+        url: '/media/anime/1/banner/default/1?source=thetvdb&r=2',
       },
       {
         id: 4,
         mediaType: 'poster',
         size: 'default',
         source: 'myanimelist',
-        url: '/media/anime/1/poster/default/1?source=myanimelist',
+        url: '/media/anime/1/poster/default/1?source=myanimelist&r=2',
       },
     ])
     expect(getAnime).toHaveBeenCalledWith(1)
@@ -113,10 +114,10 @@ describe('animeMediaService.getMediaPage', () => {
     })
 
     expect(value.total).toBe(3)
-    expect(value.list).toEqual([
+    expect(untag(value.list)).toEqual([
       expect.objectContaining({
         id: 3,
-        url: '/media/anime/1/banner/default/2?source=anilist',
+        url: '/media/anime/1/banner/default/2?source=anilist&r=2',
       }),
     ])
   })
@@ -165,12 +166,12 @@ describe('animeMediaService.getMediaItem', () => {
 
     const { value } = await animeMediaService.getMediaItem(1, 3)
 
-    expect(value).toEqual({
+    expect(untag(value)).toEqual({
       id: 3,
       mediaType: 'banner',
       size: 'default',
       source: 'anilist',
-      url: '/media/anime/1/banner/default/2?source=anilist',
+      url: '/media/anime/1/banner/default/2?source=anilist&r=2',
     })
   })
 

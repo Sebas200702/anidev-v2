@@ -10,6 +10,7 @@
  * relative path or a plain `https` URL without a query string or fragment, so a
  * signed image URL cannot be shared either.
  */
+import { toStoredMediaUrl } from '@utils/media-revision'
 import { z } from 'zod'
 import { MAX_ITEM_PAYLOAD_BYTES } from '@party/constants'
 import { containsUrl } from '@party/utils/contains-url'
@@ -44,7 +45,12 @@ const itemShape = z
     resourceId: z.string().min(3).max(128),
     title: z.string().min(1).max(200),
     subtitle: z.string().max(200).optional(),
-    artworkUrl: z.string().max(2048).refine(isPlainArtwork).optional(),
+    artworkUrl: z
+      .string()
+      .max(2048)
+      .refine(isPlainArtwork)
+      .overwrite(toStoredMediaUrl)
+      .optional(),
     durationSeconds: z.number().finite().min(0).max(1_000_000).optional(),
     transition: z
       .object({

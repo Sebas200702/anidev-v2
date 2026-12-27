@@ -180,7 +180,7 @@ describe('animeTimelineService.getTimeline', () => {
     expect(getSequelChain).toHaveBeenCalledTimes(1)
     expect(getBranches).toHaveBeenCalledTimes(1)
     expect(getStoryEdges).toHaveBeenCalledTimes(1)
-    expect(cacheGet).toHaveBeenCalledWith('anime:timeline:v1:10')
+    expect(cacheGet).toHaveBeenCalledWith('anime:timeline:v2:10')
   })
 
   it('loads branches and story edges in parallel', async () => {

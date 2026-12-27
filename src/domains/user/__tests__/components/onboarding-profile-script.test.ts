@@ -15,6 +15,7 @@ import {
   stubFetch,
   stubNavigation,
 } from '@shared/__tests__/support/form-page'
+import { createPicker } from '@user/components/onboarding-profile/picker'
 import { saveProfile } from '@user/components/onboarding-profile/requests'
 import { initOnboardingProfile } from '@user/components/onboarding-profile/script'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
@@ -195,4 +196,17 @@ it('skips keyless picks inside saveProfile directly', async () => {
   expect(
     fetchMock.mock.calls.map(([url, init]) => [init?.method, url])
   ).toEqual([['PATCH', '/api/user/u1']])
+})
+
+it('marks the gallery option of a stored picture', () => {
+  render()
+  const option = inPicker('avatar', 'option="character:40"')
+  option.setAttribute('data-src', '/media/c?r=2')
+  createPicker({
+    dialog: get('[data-image-picker="avatar"]'),
+    signal: new AbortController().signal,
+    onSave: vi.fn(),
+    onClose: vi.fn(),
+  }).open({ src: '/media/c' })
+  expect(option.getAttribute('aria-pressed')).toBe('true')
 })

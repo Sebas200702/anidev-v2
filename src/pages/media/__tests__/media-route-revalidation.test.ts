@@ -1,52 +1,21 @@
 /**
  * Conditional requests and lifetimes of optimized pictures on `/media`.
  */
-import { beforeEach, describe, expect, it, vi } from 'vitest'
-
-const service = vi.hoisted(() => ({
-  parsePath: vi.fn(),
-  optimizeMedia: vi.fn(),
-  fetchRawMedia: vi.fn(),
-}))
-vi.mock('@media/services/media', () => ({ mediaService: service }))
-const signature = vi.hoisted(() => vi.fn())
-vi.mock('@media/services/asset-signature', () => ({
-  getAssetSignature: signature,
-  toAssetETag: (key: string) => `"${key}"`,
-}))
-const redis = vi.hoisted(() => ({ eval: vi.fn() }))
-vi.mock('@lib/cache/client', () => ({ redis }))
-vi.mock('@config/env', () => ({
-  env: {
-    NODE_ENV: 'production',
-    LOG_LEVEL: 'silent',
-    APP_BASE_URL: 'http://x',
-  },
-}))
-
-import { GET } from '@/pages/media/[...path]'
+import { beforeEach, describe, expect, it } from 'vitest'
+import {
+  get,
+  redis,
+  resetRoute,
+  service,
+  signature,
+} from './support/media-route'
 
 const LONG =
   'public, max-age=3600, s-maxage=21600, stale-while-revalidate=604800'
 
-const get = (query = '', headers?: Record<string, string>) => {
-  const path = 'anime/1/poster/large'
-  return GET({
-    request: new Request(`http://x/media/${path}${query}`, { headers }),
-    params: { path },
-  } as unknown as Parameters<typeof GET>[0])
-}
-
 beforeEach(() => {
-  vi.clearAllMocks()
-  redis.eval.mockResolvedValue([1, 60])
+  resetRoute()
   signature.mockResolvedValue({ hash: 'src1', tags: [] })
-  service.parsePath.mockReturnValue({
-    entityType: 'anime',
-    entityId: 1,
-    mediaType: 'poster',
-    mediaSize: 'large',
-  })
   service.optimizeMedia.mockResolvedValue({
     buffer: Buffer.from('x'),
     mimeType: 'image/webp',

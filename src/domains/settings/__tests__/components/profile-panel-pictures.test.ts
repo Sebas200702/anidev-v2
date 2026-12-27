@@ -238,4 +238,37 @@ describe('profile pictures', () => {
     expect(src()).toBe('/a.webp')
     expect(readSetting('site.profile.avatar')).toBeUndefined()
   })
+
+  it('keeps a visitor pick without its revision', () => {
+    render()
+    picker('avatar').options.onSave({ src: '/media/a?r=2', key: 'k1' })
+    expect(readSetting('site.profile.avatar')).toEqual({
+      src: '/media/a',
+      key: 'k1',
+    })
+  })
+
+  it('finds the stored picture among the stamped gallery options', async () => {
+    render('u1')
+    document
+      .querySelector('[data-profile-image=avatar]')
+      ?.setAttribute('src', '/media/old')
+    dispose?.()
+    dispose = initProfilePanel()
+    document
+      .querySelector('[data-image-picker=avatar]')
+      ?.insertAdjacentHTML(
+        'beforeend',
+        '<button data-picker-option="character:7" data-src="/media/old?r=2"></button>'
+      )
+    m.pickers.splice(0, 2)
+    picker('avatar').options.onSave({ src: '/new.webp', key: 'character:8' })
+    await flush()
+    await pressToast(f)
+    expect(m.saveProfile).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        picks: { avatar: { src: '/media/old', key: 'character:7' } },
+      })
+    )
+  })
 })

@@ -20,18 +20,18 @@ describe('getBackdropCandidates', () => {
     expect(
       getBackdropCandidates({
         animeId: 52991,
-        artworkUrl: '/media/music/1/cover?source=a',
+        artworkUrl: '/media/music/1/cover?source=a&r=2',
       })
     ).toEqual([
-      `/media/anime/52991/background/1?w=${BACKDROP_ANIME_WIDTH}`,
-      `/media/music/1/cover?source=a&w=${BACKDROP_COVER_WIDTH}`,
+      `/media/anime/52991/background/1?r=2&w=${BACKDROP_ANIME_WIDTH}`,
+      `/media/music/1/cover?source=a&r=2&w=${BACKDROP_COVER_WIDTH}`,
     ])
   })
 
   it('falls back to the cover without an anime', () => {
     expect(
-      getBackdropCandidates({ artworkUrl: '/media/music/1/cover' })
-    ).toEqual([`/media/music/1/cover?w=${BACKDROP_COVER_WIDTH}`])
+      getBackdropCandidates({ artworkUrl: '/media/music/1/cover?r=2' })
+    ).toEqual([`/media/music/1/cover?r=2&w=${BACKDROP_COVER_WIDTH}`])
   })
 
   it('leaves other hosts unchanged and ignores invalid ids', () => {
@@ -65,7 +65,7 @@ describe('KaraokeBackdrop', () => {
     expect(html).toContain('alt=""')
     expect(html).toContain('loading="eager"')
     expect(html).toContain('decoding="async"')
-    expect(html).toContain('/media/anime/7/background/1?w=1280')
+    expect(html).toContain('/media/anime/7/background/1?r=2&amp;w=1280')
     expect(html).not.toContain('music/1/cover')
   })
 

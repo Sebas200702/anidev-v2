@@ -232,7 +232,9 @@ describe('profileImageService gallery picks', () => {
     m.hasSafeAnimeBanner.mockImplementation(
       async (_id, mediaType) => mediaType === 'background'
     )
-    m.getBannerUrl.mockResolvedValueOnce('/media/anime/1/background/default/2')
+    m.getBannerUrl.mockResolvedValueOnce(
+      '/media/anime/1/background/default/2?v=abc&r=2'
+    )
     const pick = { ...owner, animeId: 1, variant: 2 }
     await profileImageService.pickAnimeBanner(pick)
     expect(m.hasSafeAnimeBanner).toHaveBeenCalledWith(1, 'background')

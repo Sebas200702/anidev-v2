@@ -4,6 +4,7 @@
  * @module domains/producer/__tests__/services/producer-studio-media
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { untag } from '@media/__tests__/support/untag'
 import { getMediaSectionProps } from '@people/components/media-section/helpers'
 import { getStudioTabs } from '@producer/utils/studio-page/helpers'
 
@@ -89,11 +90,11 @@ describe('studio logos', () => {
       logo(2, `${MAL}/a.png`),
     ])
     const base = '/media/studio/4/logo/default'
-    expect(media.map(({ url }) => url)).toEqual([
-      `${base}/1?source=myanimelist`,
-      `${base}/2?source=myanimelist`,
+    expect(untag(media.map(({ url }) => url))).toEqual([
+      `${base}/1?source=myanimelist&r=2`,
+      `${base}/2?source=myanimelist&r=2`,
     ])
-    expect(logoUrl).toContain('/media/studio/4/logo')
+    expect(logoUrl).toContain('/media/studio/4/logo?r=2')
   })
 
   it('shows variants of one picture, and an identical URL only once', async () => {

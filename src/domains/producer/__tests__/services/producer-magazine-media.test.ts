@@ -91,9 +91,9 @@ describe('magazine logos', () => {
 
   it('draws the stored logo on the plate, over the bundled one', async () => {
     const page = await load(1)
-    expect(page.logoUrl).toBe('/media/magazine/83/logo')
+    expect(page.logoUrl).toBe('/media/magazine/83/logo?r=2')
     expect(buildMagazineHeroImage(page)).toMatchObject({
-      imageUrl: '/media/magazine/83/logo',
+      imageUrl: '/media/magazine/83/logo?r=2',
       imageShape: 'logo-art',
     })
   })

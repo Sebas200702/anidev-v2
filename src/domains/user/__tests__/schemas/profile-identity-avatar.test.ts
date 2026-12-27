@@ -40,3 +40,12 @@ describe('profileIdentitySchema avatar allowlist', () => {
     )
   })
 })
+
+describe('profileIdentitySchema avatar storage', () => {
+  it('keeps the canonical path of app media', () => {
+    const parsed = profileIdentitySchema.parse(
+      identity('/media/character/1/poster/large?v=a1&r=2')
+    )
+    expect(parsed.avatar).toMatch(/\/media\/character\/1\/poster\/large$/)
+  })
+})

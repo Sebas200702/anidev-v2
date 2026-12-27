@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { untag } from '@media/__tests__/support/untag'
 import { mapEntityGallery } from '@media/mappers/entity-gallery'
 
 const MAL = 'https://cdn.myanimelist.net/images/characters'
@@ -33,13 +34,13 @@ describe('mapEntityGallery', () => {
       mapEntityGallery('character', 40, rows).map((i) => [i.id, i.url])
     )
     const base = '/media/character/40/poster/default'
-    expect(urls).toEqual({
-      2: `${base}/1?source=myanimelist`,
-      4: `${base}/3?source=myanimelist`,
-      5: `${base}/1?source=kitsu`,
-      6: `${base}/1?source=custom`,
-      8: `${base}/2?source=custom`,
-      9: `${base}/1?source=anilist`,
+    expect(untag(urls)).toEqual({
+      2: `${base}/1?source=myanimelist&r=2`,
+      4: `${base}/3?source=myanimelist&r=2`,
+      5: `${base}/1?source=kitsu&r=2`,
+      6: `${base}/1?source=custom&r=2`,
+      8: `${base}/2?source=custom&r=2`,
+      9: `${base}/1?source=anilist&r=2`,
     })
   })
 
@@ -62,8 +63,8 @@ describe('mapEntityGallery', () => {
     expect(after.find((i) => i.id === 4)?.url).toBe(
       before.find((i) => i.id === 4)?.url
     )
-    expect(after.find((i) => i.id === 3)?.url).toBe(
-      '/media/character/40/poster/default/2?source=myanimelist'
+    expect(untag(after.find((i) => i.id === 3)?.url)).toBe(
+      '/media/character/40/poster/default/2?source=myanimelist&r=2'
     )
   })
 })

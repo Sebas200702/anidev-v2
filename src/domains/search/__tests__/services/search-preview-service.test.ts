@@ -64,7 +64,7 @@ describe('searchPreviewService', () => {
     expect(getPreviewRow).toHaveBeenCalledWith('anime', 52991)
     expect(value).toMatchObject({
       type: 'anime',
-      imageUrl: '/media/anime/52991/poster/large?source=myanimelist',
+      imageUrl: '/media/anime/52991/poster/large?source=myanimelist&r=2',
       genres: ['Drama'],
       scoredBy: 951697,
     })
@@ -95,11 +95,11 @@ describe('searchPreviewService', () => {
 
     expect(value).toMatchObject({
       type: 'music',
-      imageUrl: '/media/music/12476/cover?w=320',
+      imageUrl: '/media/music/12476/cover?w=320&r=2',
       moreByArtist: [
         {
           ...song,
-          coverUrl: '/media/music/9/cover?w=160',
+          coverUrl: '/media/music/9/cover?w=160&r=2',
           audioUrl: '/media/music/9/audio',
         },
       ],
@@ -128,11 +128,11 @@ describe('searchPreviewService', () => {
     })
 
     expect(character.value).toMatchObject({
-      imageUrl: '/media/character/184947/poster/large',
+      imageUrl: '/media/character/184947/poster/large?r=2',
       appearances: [
         {
           malId: 52991,
-          imageUrl: '/media/anime/52991/poster/small?source=myanimelist',
+          imageUrl: '/media/anime/52991/poster/small?source=myanimelist&r=2',
         },
       ],
     })

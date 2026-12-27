@@ -11,6 +11,7 @@
  */
 import type { LyricsBackground } from '@player/services/lyrics'
 import { toSizedMediaUrl } from '@shared/utils/media-variant'
+import { withMediaRevision } from '@utils/media-revision'
 
 /** Width in px of the anime background copy (sharp enough at 24px blur). */
 export const BACKDROP_ANIME_WIDTH = 1280
@@ -26,7 +27,7 @@ export interface BackdropSource {
 
 /** Semantic `/media` path of an anime's background, preferred slot. */
 const getAnimeBackdropPath = (animeId: number): string =>
-  `/media/anime/${animeId}/background/1`
+  withMediaRevision(`/media/anime/${animeId}/background/1`)
 
 /** Candidate URLs in fallback order; empty when there is nothing to draw. */
 export const getBackdropCandidates = (source: BackdropSource): string[] => {

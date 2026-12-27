@@ -15,35 +15,14 @@ import {
   MediaType,
   type SemanticMediaPath,
 } from '@media/types'
-
-vi.mock('@media/services/asset-signature', () => ({
-  getAssetSignature: () => Promise.resolve({ hash: '', tags: [] }),
-  toAssetETag: (key: string) => `"${key}"`,
-}))
-
-vi.mock('@media/repositories/episode-media', () => ({
-  episodeMediaRepository: { findAnimeId: vi.fn() },
-}))
-vi.mock('@utils/logger-util', () => ({
-  logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn(), debug: vi.fn() },
-}))
-vi.mock('@media/config', () => ({
-  mediaServiceConfig: {
-    defaultPlaceholderUrl: 'http://localhost/placeholder.webp',
-  },
-}))
-
-const {
-  shouldCacheSpy,
-  resolveMediaCandidates,
+import {
   fetchImageBuffer,
-  readable,
-  onLight,
-  largest,
-} = vi.hoisted(() => ({
+  optimize,
+  resolveMediaCandidates,
+} from '@media/__tests__/support/optimize-media-mocks'
+
+const { shouldCacheSpy, readable, onLight, largest } = vi.hoisted(() => ({
   shouldCacheSpy: vi.fn(),
-  resolveMediaCandidates: vi.fn(),
-  fetchImageBuffer: vi.fn(),
   readable: vi.fn(),
   onLight: vi.fn(),
   largest: vi.fn(),
@@ -59,26 +38,12 @@ vi.mock('@lib/cache', () => ({
     return value
   },
 }))
-vi.mock('@media/utils/image/optimize-util', () => ({
-  normalizeOptimizeOptions: (o: unknown) => o,
-}))
-vi.mock('@media/cache/media-cache', () => ({
-  mediaCache: { key: () => 'k', get: vi.fn(), set: vi.fn() },
-}))
-vi.mock('@media/services/resolve-media', () => ({ resolveMediaCandidates }))
-vi.mock('@media/services/fetch-image-buffer', () => ({ fetchImageBuffer }))
 vi.mock('@media/services/readable-logo', () => ({
   fetchReadableLogoCached: readable,
   fetchLogoOnLightCached: onLight,
 }))
 vi.mock('@media/services/largest-backdrop', () => ({
   fetchLargestBackdropCached: largest,
-}))
-vi.mock('@media/services/image-optimizer', () => ({
-  optimizeMediaImageBuffer: () => ({
-    buffer: Buffer.from('opt'),
-    mimeType: 'x',
-  }),
 }))
 
 const { optimizeMedia } = await import('@media/services/optimize-media')
@@ -94,6 +59,7 @@ const logoPath = (mediaId?: number): SemanticMediaPath => ({
 beforeEach(() => {
   vi.resetAllMocks()
   fetchImageBuffer.mockResolvedValue(Buffer.from('bytes'))
+  optimize.mockReturnValue({ buffer: Buffer.from('opt'), mimeType: 'x' })
 })
 
 describe('optimizeMedia title logo', () => {

@@ -17,13 +17,13 @@ describe('buildMediaUrl', () => {
   it('builds a type-first origin-relative path', () => {
     expect(
       buildMediaUrl({ entity: 'anime', entity_id: 5114, type: 'poster' })
-    ).toBe('/media/anime/5114/poster')
+    ).toBe('/media/anime/5114/poster?r=2')
   })
 
   it('lowercases and trims entity and type segments', () => {
     expect(
       buildMediaUrl({ entity: '  Anime ', entity_id: 1, type: ' POSTER ' })
-    ).toBe('/media/anime/1/poster')
+    ).toBe('/media/anime/1/poster?r=2')
   })
 
   it('includes a valid size segment', () => {
@@ -34,7 +34,7 @@ describe('buildMediaUrl', () => {
         type: 'poster',
         size: 'large',
       })
-    ).toBe('/media/anime/1/poster/large')
+    ).toBe('/media/anime/1/poster/large?r=2')
   })
 
   it('omits an invalid size', () => {
@@ -46,7 +46,7 @@ describe('buildMediaUrl', () => {
         // @ts-expect-error deliberately invalid size
         size: 'medium',
       })
-    ).toBe('/media/anime/1/poster')
+    ).toBe('/media/anime/1/poster?r=2')
   })
 
   it('inserts a slug segment before the type', () => {
@@ -57,7 +57,7 @@ describe('buildMediaUrl', () => {
         slug: 'fma',
         type: 'banner',
       })
-    ).toBe('/media/anime/5114/fma/banner')
+    ).toBe('/media/anime/5114/fma/banner?r=2')
   })
 
   it('appends a positive integer index', () => {
@@ -69,13 +69,13 @@ describe('buildMediaUrl', () => {
         size: 'small',
         index: 3,
       })
-    ).toBe('/media/anime/1/poster/small/3')
+    ).toBe('/media/anime/1/poster/small/3?r=2')
   })
 
   it('drops non-positive or non-integer index values', () => {
     expect(
       buildMediaUrl({ entity: 'anime', entity_id: 1, type: 'poster', index: 0 })
-    ).toBe('/media/anime/1/poster')
+    ).toBe('/media/anime/1/poster?r=2')
     expect(
       buildMediaUrl({
         entity: 'anime',
@@ -83,7 +83,7 @@ describe('buildMediaUrl', () => {
         type: 'poster',
         index: 1.5,
       })
-    ).toBe('/media/anime/1/poster')
+    ).toBe('/media/anime/1/poster?r=2')
   })
 
   it('appends w, q, and source query params', () => {
@@ -96,7 +96,7 @@ describe('buildMediaUrl', () => {
         quality: 75,
         source: 'myanimelist',
       })
-    ).toBe('/media/anime/1/poster?w=400&q=75&source=myanimelist')
+    ).toBe('/media/anime/1/poster?w=400&q=75&source=myanimelist&r=2')
   })
 
   it('omits non-positive width and quality', () => {
@@ -108,6 +108,6 @@ describe('buildMediaUrl', () => {
         width: 0,
         quality: -5,
       })
-    ).toBe('/media/anime/1/poster')
+    ).toBe('/media/anime/1/poster?r=2')
   })
 })

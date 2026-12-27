@@ -15,10 +15,10 @@ import { mangaListCache, mangaListItemsCache } from '@manga/cache/manga-list'
 describe('mangaListCache', () => {
   it('builds a stable key', () => {
     const key = mangaListCache.key({ page: 1, limit: 10 } as MangaFilters)
-    expect(key).toBe('manga:list:v6:{"limit":10,"page":1}')
+    expect(key).toBe('manga:list:v7:{"limit":10,"page":1}')
     expect(
       mangaListItemsCache.key({ page: 1, limit: 10 } as MangaFilters)
-    ).toBe('manga:list:v6:{"limit":10,"page":1}:items')
+    ).toBe('manga:list:v7:{"limit":10,"page":1}:items')
   })
 
   it('get delegates to cacheGet', async () => {

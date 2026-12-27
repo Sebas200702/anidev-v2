@@ -41,7 +41,7 @@ beforeEach(() => {
 
 describe('defineCache keys', () => {
   it('builds <prefix>:v<version>:<id> from CACHE_VERSIONS', () => {
-    expect(versioned.key(5114)).toBe('anime:staff:v2:5114')
+    expect(versioned.key(5114)).toBe('anime:staff:v3:5114')
   })
 
   it('omits the version segment when none is given', () => {
@@ -53,7 +53,7 @@ describe('defineCache keys', () => {
   })
 
   it('derives the stale key by appending :stale', () => {
-    expect(versioned.staleKey(1)).toBe('anime:staff:v2:1:stale')
+    expect(versioned.staleKey(1)).toBe('anime:staff:v3:1:stale')
   })
 })
 
@@ -61,12 +61,12 @@ describe('defineCache get/set', () => {
   it('reads the built key', async () => {
     cacheGet.mockResolvedValue(['a'])
     await expect(versioned.get(1)).resolves.toEqual(['a'])
-    expect(cacheGet).toHaveBeenCalledWith('anime:staff:v2:1')
+    expect(cacheGet).toHaveBeenCalledWith('anime:staff:v3:1')
   })
 
   it('writes the value with the configured ttl', async () => {
     await versioned.set(1, ['a'])
-    expect(cacheSet).toHaveBeenCalledWith('anime:staff:v2:1', ['a'], {
+    expect(cacheSet).toHaveBeenCalledWith('anime:staff:v3:1', ['a'], {
       ttlSeconds: CacheTtl.Long,
     })
   })
@@ -99,10 +99,10 @@ describe('defineCache wrapStale', () => {
   it('writes both the fresh key and the stale key with the Stale ttl', async () => {
     const result = await versioned.wrapStale(1, async () => ['c'])
     expect(result).toEqual({ value: ['c'], isStale: false })
-    expect(cacheSet).toHaveBeenCalledWith('anime:staff:v2:1', ['c'], {
+    expect(cacheSet).toHaveBeenCalledWith('anime:staff:v3:1', ['c'], {
       ttlSeconds: CacheTtl.Long,
     })
-    expect(cacheSet).toHaveBeenCalledWith('anime:staff:v2:1:stale', ['c'], {
+    expect(cacheSet).toHaveBeenCalledWith('anime:staff:v3:1:stale', ['c'], {
       ttlSeconds: CacheTtl.Stale,
     })
   })
@@ -121,7 +121,7 @@ describe('defineCache wrapStale', () => {
     const result = await versioned.wrapStale(1, async () => {
       throw new InfraError(ErrorCodes.DB_ERROR, 'db down')
     })
-    expect(cacheGet).toHaveBeenCalledWith('anime:staff:v2:1:stale')
+    expect(cacheGet).toHaveBeenCalledWith('anime:staff:v3:1:stale')
     expect(result).toEqual({ value: ['old'], isStale: true })
   })
 })

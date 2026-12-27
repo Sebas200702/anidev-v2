@@ -446,7 +446,7 @@ describe('imageSearchService.searchByImage', () => {
 
     expect(result).toEqual(cached)
     expect(cacheGetMock.mock.calls[0]?.[0]).toMatch(
-      /^image-search:v2:auto:[0-9a-f]{64}$/
+      /^image-search:v3:auto:[0-9a-f]{64}$/
     )
     expect(searchTraceMoeMock).not.toHaveBeenCalled()
     expect(searchAnimeTraceMock).not.toHaveBeenCalled()

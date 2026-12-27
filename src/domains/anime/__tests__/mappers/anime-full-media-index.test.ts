@@ -9,6 +9,7 @@
  * real URL builder and source detection — no media mocks.
  */
 import { describe, expect, it, vi } from 'vitest'
+import { untag } from '@media/__tests__/support/untag'
 
 vi.mock('@config', () => ({
   config: { baseUrl: 'https://anidev.test' },
@@ -70,12 +71,12 @@ describe('mapAnimeToFullDetails media URLs', () => {
       asset(2, 'https://s4.anilist.co/b.jpg'),
     ]
 
-    const urls = mapFull(media).media.map((item) => item.src)
+    const urls = untag(mapFull(media).media.map((item) => item.src))
 
     expect(urls).toEqual([
-      '/media/anime/1/banner/default/1?source=thetvdb',
-      '/media/anime/1/banner/default/1?source=anilist',
-      '/media/anime/1/banner/default/2?source=anilist',
+      '/media/anime/1/banner/default/1?source=thetvdb&r=2',
+      '/media/anime/1/banner/default/1?source=anilist&r=2',
+      '/media/anime/1/banner/default/2?source=anilist&r=2',
     ])
     expect(urls.map((url) => resolve(media, url)?.id)).toEqual([3, 1, 2])
   })
@@ -88,9 +89,9 @@ describe('mapAnimeToFullDetails media URLs', () => {
 
     const result = mapFull(media).media
 
-    expect(result.map((item) => item.src)).toEqual([
-      '/media/anime/1/banner/default/1?source=anilist',
-      '/media/anime/1/banner/default/2?source=anilist',
+    expect(untag(result.map((item) => item.src))).toEqual([
+      '/media/anime/1/banner/default/1?source=anilist&r=2',
+      '/media/anime/1/banner/default/2?source=anilist&r=2',
     ])
     expect(result.map((item) => resolve(media, item.src)?.id)).toEqual([1, 2])
   })
