@@ -23,20 +23,47 @@ from the feed's description or the article, never a sentence.
   older one is read again: MyAnimeList from its feed, the others once from their
   page. It keeps its story and its candidates.
 
+- Facts of the printed work (volumes, start, publisher, magazine) are not told
+  in news of its anime, nor those of an unnamed spin-off as the original's.
+
+## People
+
+- `deceased` holds whom a source says has died. No claim names them, whichever
+  outlet gives it, and the `deceased` doubt always holds the story. News of the
+  death itself is told as such.
+- Someone is new in a cast only when the page says so: joins, cast as,
+  additional, new cast, replaces. Being heard in a trailer is not joining.
+- Two people for one role are both left out and shown as a conflict. A voice per
+  age (young, adult) is not one.
+- At most three known names are told, in one sentence, main roles first.
+
+## The plain template
+
+Every sentence is made from a fact (`story-input/tell`). Labels for the writer
+(`Also new:`, `Known before, not news:`) never reach it, nor do catalog lines,
+announcement dates, native titles or claims the source does not date. A headline
+names two people at most and counts the rest; the text names all of them.
+
 ## Catalog context
 
 For a linked manga or novel: type, author, magazine, volumes and first anime
 adaptation, as catalog lines, never news. The volume count is left out when the
-news is the end of the series.
+news is the end of the series. Entries of one episode are no earlier season, and
+a catalog date in the headline or the summary is flagged as an old fact.
 
 ## Candidates
 
 A story without a sure main link may hold `candidates`. The automatic run
 (`@news/services/composer/link`) links one when:
 
+- the news gives a season and one entry says that number in any of its names, or
+  the series has exactly that many TV entries: the last one. Or
+- only one entry of its kind has the very name of the work, or
 - the medium of the news leaves a single candidate, or
 - all that remain are one franchise: tied by a relation, or by the same original
   author. A shared title proves nothing.
+
+A link by a title of one word (0.75) counts as one more candidate.
 
 The link gets confidence 0.85, below the 0.9 of a sure one. The draft is written
 with that entry's catalog facts and artwork, but the public page does not show
