@@ -10,6 +10,7 @@ const repo = vi.hoisted(() => ({
   replaceDraft: vi.fn(),
 }))
 const write = vi.hoisted(() => vi.fn())
+const held = vi.hoisted(() => ({ facts: {} as object }))
 
 vi.mock('@config/env', () => ({ env: {} }))
 vi.mock('@news/repositories/news-draft/repository', () => ({
@@ -27,27 +28,38 @@ vi.mock('@news/services/public-change/service', () => ({
 }))
 vi.mock('@news/services/composer/material', () => ({
   loadMaterial: async () =>
-    material({ signals: [signal({ facts: { dates: ['2027'] } })] }),
+    material({ signals: [signal({ facts: held.facts })] }),
 }))
 
 beforeEach(() => {
   vi.resetAllMocks()
+  held.facts = { dates: ['2027'] }
   repo.readStory.mockResolvedValue(story())
   repo.insertDraft.mockResolvedValue({ id: 3, slug: 'thin' })
 })
 
 describe('a story without its main claim', () => {
-  it('waits for a person and calls no model', async () => {
+  it('makes no draft and calls no model', async () => {
+    expect(await composeStory(7)).toMatchObject({ reason: 'too-few-facts' })
+    expect(write).not.toHaveBeenCalled()
+    expect(repo.insertDraft).not.toHaveBeenCalled()
+  })
+
+  it('waits for a person when it is the business of a studio', async () => {
+    held.facts = { labelled: true, events: ['business'], eventWork: 'MAPPA' }
     const result = await composeStory(7)
 
     expect(result).toMatchObject({ status: 'stored', needsFacts: true })
     expect(write).not.toHaveBeenCalled()
     const [, draft, decide, options] = repo.insertDraft.mock.calls[0]
     expect(decide({})).toEqual([
-      { code: 'no-facts', detail: 'No event could be read from the headline' },
+      {
+        code: 'type',
+        detail: 'Business news of a studio: a person writes it',
+      },
     ])
     expect(options.canPublish).toBe(false)
-    expect(draft.title).toBe('Sousou no Frieren: not enough facts')
+    expect(draft.title).toBe('Sousou no Frieren: studio business news')
     expect(publishBlocker({ ...draft, language: 'en', isAdult: false })).toBe(
       'empty'
     )

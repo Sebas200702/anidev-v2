@@ -5,6 +5,7 @@
  *
  * @module domains/news/utils/story-input/signal-facts
  */
+import { aboutIn } from './about'
 import { claimsIn, name, strings } from './read-claims'
 import { NEWS_EVENTS, NOVELTIES, type Novelty } from './types'
 
@@ -27,6 +28,21 @@ const grouped = (value: unknown) => {
 const matching = (value: unknown, form: RegExp) =>
   form.test(String(value)) ? String(value) : null
 
+/** Signals of before kept "Concludes with 8th Volume" as a part. */
+const endingOf = (raw: Record<string, unknown>, isEnding: boolean) => {
+  const about = aboutIn(raw.about)
+  const part = matching(raw.eventPart, PART)
+  const last = isEnding && /^volume (\d+)$/.exec(part ?? '')?.[1]
+  if (!last) return { about, part }
+  const isKnown = about.some(({ kind }) => kind === 'lastVolume')
+  return {
+    part: null,
+    about: isKnown
+      ? about
+      : [...about, { kind: 'lastVolume' as const, value: last }],
+  }
+}
+
 export const readSignalFacts = (facts: unknown) => {
   const raw = (facts ?? {}) as Record<string, unknown>
   const events = strings(raw.events, 14)
@@ -45,7 +61,7 @@ export const readSignalFacts = (facts: unknown) => {
     medium: matching(raw.eventMedium, MEDIUM),
     eventName: name(raw.eventName, 100),
     announcedBy: name(raw.announcedBy, 60),
-    part: matching(raw.eventPart, PART),
+    ...endingOf(raw, events.includes('ending')),
     nativeTitle: name(raw.nativeTitle, 80),
     licensor: name(raw.licensor, 40),
     claims: NOVELTIES.flatMap((novelty) =>

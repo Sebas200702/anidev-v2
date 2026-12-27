@@ -3,6 +3,7 @@
  *
  * @module domains/news/utils/story-input/merge
  */
+import { mergeAbout } from './about'
 import { mergeClaims } from './claims'
 import { disagreements, fold, sameName } from './clashes'
 import { type Read, readSignalFacts } from './signal-facts'
@@ -21,6 +22,8 @@ export const mergeFacts = (signals: StorySignal[]): ReportedFacts => {
     source: signal.sourceName,
   }))
   const { claims, conflicts } = mergeClaims(reads)
+  const known = mergeAbout(reads)
+  conflicts.push(...known.conflicts)
   const first = (pick: (read: Read) => string | null) =>
     reads.map(pick).find((value) => value !== null) ?? null
   /** The first value, or none when the sources disagree. */
@@ -63,6 +66,7 @@ export const mergeFacts = (signals: StorySignal[]): ReportedFacts => {
     nativeTitle: one('the native title', (read) => read.nativeTitle),
     eventOutlets: unique(agreed.map((read) => read.source)),
     claims,
+    about: known.about,
     titles: unique(reads.flatMap((read) => read.titles)).slice(0, 4),
     conflicts,
   }

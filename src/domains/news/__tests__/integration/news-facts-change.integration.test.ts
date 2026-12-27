@@ -31,18 +31,13 @@ describe.skipIf(!enabled)('facts that arrive later', () => {
   })
   afterAll(() => m.s.removeRows())
 
-  it('holds a story without facts and takes it up when they arrive', async () => {
+  it('makes no draft without facts and takes the story up when they arrive', async () => {
     m.writer().mockReset().mockResolvedValue(answer('Arrived'))
     const id = await m.s.addStory([m.link(m.s.SAFE)])
     await m.s.addSignal(id, 'https://example.test/thin', { dates: ['2027'] })
 
-    expect(await m.composeStory(id)).toMatchObject({ needsFacts: true })
-    expect((await m.stored(id))[0]).toMatchObject({
-      status: 'draft',
-      doubts: expect.arrayContaining([
-        expect.objectContaining({ code: 'no-facts' }),
-      ]),
-    })
+    expect(await m.composeStory(id)).toMatchObject({ reason: 'too-few-facts' })
+    expect(await m.stored(id)).toEqual([])
     expect(await pending()).not.toContain(id)
 
     await m.s.addSignal(id, 'https://example.test/full', facts)

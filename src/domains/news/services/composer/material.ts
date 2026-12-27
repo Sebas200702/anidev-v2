@@ -11,7 +11,7 @@ import type { StoryRecord } from '@news/repositories/news-draft'
 import { newsSubjectService } from '@news/services/news-subjects'
 import { storyContext } from '@news/services/story-context'
 import type { NewsEntityType } from '@news/types'
-import { LINK_MIN_CONFIDENCE } from '@news/utils/news-links'
+import { isUsableLink } from '@news/utils/news-links'
 import type { StoryEntry, StoryMaterial } from '@news/utils/story-input'
 import { characterByIdTool, staffByIdTool } from '@people/tools'
 
@@ -59,10 +59,11 @@ export const loadMaterial = async (
         link,
         await readTool(TOOLS[link.type], link.id)
       )
-      // Context only for the surely linked main work.
-      const isSure = link.confidence >= LINK_MIN_CONFIDENCE - 1e-6
+      // Context only for the main work, not for a doubtful match.
       const context =
-        data && link.isMain && isSure ? await storyContext(link) : null
+        data && link.isMain && isUsableLink(link)
+          ? await storyContext(link)
+          : null
       return { ...link, data, context }
     })
   ),

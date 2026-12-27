@@ -3,6 +3,19 @@
 Updated automatically on every release by `.github/workflows/deploy.yml`
 (`chore(release): vX.Y.Z` commit on `master`). Do not edit by hand.
 
+## [0.83.0](https://github.com/Sebas200702/anidev-v2/compare/v0.82.0...v0.83.0) (2026-12-27)
+
+### Features
+
+- **news:** choose among the candidates of a story ([d7e464d](https://github.com/Sebas200702/anidev-v2/commit/d7e464d5afced5834c8595bd04951c06916abda0))
+- **news:** link candidates and keep one-sentence stories as briefs ([5dbb83d](https://github.com/Sebas200702/anidev-v2/commit/5dbb83de754c91a778810de3050457b33285bbfe))
+- **news:** write with the facts of the work and our catalog ([9b5e32b](https://github.com/Sebas200702/anidev-v2/commit/9b5e32b692e4498ad004e755bfc19cb8e8371936))
+
+### Bug Fixes
+
+- **news:** keep a link chosen among candidates below the gate ([be5f26e](https://github.com/Sebas200702/anidev-v2/commit/be5f26e8e0f684ef13c27a070464fed878ba6832))
+- **news:** make no draft and no AI call for an unreadable story ([fc64361](https://github.com/Sebas200702/anidev-v2/commit/fc64361d766ce5e65024f584b6aedec67c94793c))
+
 ## [0.82.0](https://github.com/Sebas200702/anidev-v2/compare/v0.81.1...v0.82.0) (2026-12-27)
 
 ### Features

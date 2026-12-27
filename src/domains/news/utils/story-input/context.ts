@@ -5,23 +5,23 @@
  *
  * @module domains/news/utils/story-input/context
  */
-import { roleGroup } from './keys'
-import { sameName } from './clashes'
-import { overlaps, writtenDate } from './dates'
+import { writtenDate } from './dates'
 import { isEntryOfNews } from './held'
+import { printLines } from './print-context'
 import type {
   CatalogContext,
   CatalogSeason,
-  Claim,
   DatedFact,
   NewsEvent,
   ReportedFacts,
 } from './types'
 
-type Part = 'format' | 'previous' | 'studio' | 'source' | 'cast' | 'staff'
+type Part =
+  'format' | 'print' | 'previous' | 'studio' | 'source' | 'cast' | 'staff'
 
 const DEFAULT: Part[] = [
   'format',
+  'print',
   'previous',
   'studio',
   'source',
@@ -32,10 +32,11 @@ const DEFAULT: Part[] = [
 const BY_EVENT: Partial<Record<NewsEvent, Part[]>> = {
   death: [],
   business: [],
-  license: ['source'],
+  license: ['format', 'print', 'source'],
   cast: ['format', 'cast', 'studio', 'source'],
   staff: ['format', 'staff', 'studio', 'source'],
   music: ['format', 'previous', 'source'],
+  // The new work is not in the catalog: its author's earlier one may be.
   'new-manga': ['source'],
 }
 
@@ -49,10 +50,13 @@ const lines = (
   context: CatalogContext,
   name: string,
   /** The entry is the very season or film of the news. */
-  isOfNews: boolean
+  isOfNews: boolean,
+  isEnding: boolean
 ): Record<Part, string[]> => {
   const { source, sourceTitle } = context
-  const own = (values: string[]) => (isOfNews ? values : [])
+  const { print } = context
+  // A printed work has no seasons: its entry is always the one of the news.
+  const own = (values: string[]) => (isOfNews || print ? values : [])
   const work = sourceTitle
     ? `Source work: ${sourceTitle} (${source?.toLowerCase() ?? 'manga'}).`
     : source &&
@@ -60,6 +64,7 @@ const lines = (
       `Adapted from: ${source.toLowerCase()}.`
   return {
     format: own(context.format ? [`Type of ${name}: ${context.format}.`] : []),
+    print: print ? printLines(name, print, isEnding) : [],
     previous: context.previous.slice(-3).map(season).filter(Boolean),
     studio: own(
       context.studios.length
@@ -77,7 +82,8 @@ const lines = (
 }
 
 /** Already told as news, or known to be wrong for it. */
-const isTold = (line: string, claims: Claim[]) =>
+const isTold = (line: string, { claims, about }: ReportedFacts) =>
+  about.some(({ value }) => line.includes(`: ${value}`)) ||
   claims.some(
     (claim) =>
       'text' in claim && line.includes(claim.text.split(': ').at(-1) as string)
@@ -85,13 +91,23 @@ const isTold = (line: string, claims: Claim[]) =>
 
 export const contextLines = (
   context: CatalogContext,
-  { events: [event], work, season: number, claims }: ReportedFacts
+  facts: ReportedFacts
 ): string[] => {
+  const {
+    events: [event],
+    work,
+    season: number,
+  } = facts
   const name = work ?? context.name
-  const all = lines(context, name, isEntryOfNews(context, number))
+  const all = lines(
+    context,
+    name,
+    isEntryOfNews(context, number),
+    event === 'ending'
+  )
   const parts = (event && BY_EVENT[event]) ?? DEFAULT
   return [...new Set(parts.flatMap((part) => all[part]))].filter(
-    (line) => !isTold(line, claims)
+    (line) => !isTold(line, facts)
   )
 }
 
@@ -100,42 +116,3 @@ export const contextDates = (context: CatalogContext): DatedFact[] =>
   context.previous.flatMap(({ title, from }) =>
     from ? [{ role: 'premiere' as const, value: from, subject: title }] : []
   )
-
-/** "January 7 at 24:00" is January 8: outlets keep the broadcaster's day. */
-const isLateNight = (said: string, ours: string) => {
-  const year = said.startsWith('-') ? ours.slice(0, 4) : said.slice(0, 4)
-  const next = Date.parse(`${year}${said.slice(-6)}`) + 24 * 60 * 60 * 1000
-  return /-\d\d-\d\d$/.test(said) && Date.parse(ours) === next
-}
-
-/**
- * Our entry of the announced season against the news: only that entry can
- * contradict it, an earlier season may differ.
- */
-export const contextConflicts = (
-  { announced, studios }: CatalogContext,
-  { claims }: ReportedFacts
-): string[] => {
-  if (!announced) return []
-  const { from } = announced
-  return claims.flatMap((claim) => {
-    if (claim.kind === 'studio' && studios.length) {
-      return studios.some((studio) => sameName(studio, claim.text))
-        ? []
-        : [
-            `The studio differs: ${claim.text} (news) vs ${studios[0]} (our catalog)`,
-          ]
-    }
-    const isStart =
-      claim.kind === 'date' && roleGroup(claim.date.role) === 'premiere'
-    return isStart &&
-      from &&
-      !overlaps(claim.date.value, from) &&
-      !isLateNight(claim.date.value, from)
-      ? [
-          `The date differs: ${writtenDate(claim.date.value)} (news) vs ` +
-            `${writtenDate(from)} (our catalog)`,
-        ]
-      : []
-  })
-}

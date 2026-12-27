@@ -25,6 +25,8 @@ export const write = vi.fn()
 export const readSourcePages = vi.fn()
 export const readNewsSources = vi.fn()
 export const readMainClaim = vi.fn()
+export const hasArticlePage = () => true
+export const OUTLET_HOSTS: string[] = []
 export const page = {
   number: 1,
   outlet: 'animecorner',
@@ -32,7 +34,7 @@ export const page = {
   date: '2026-12-25',
   paragraphs: [
     'Frieren Anime Premieres on January 15',
-    'Sousou no Frieren will premiere on January 15, 2027.',
+    'Sousou no Frieren will premiere on January 15, 2027. Its director is Keiichiro Saito.',
   ],
 }
 const told = 'Sousou no Frieren premieres on January 15, 2027'
@@ -54,11 +56,32 @@ export const claim: QuotedClaim = {
   paragraph: 2,
   quote: 'will premiere on January 15, 2027',
 }
-/** `isAlone`: one outlet. `decided`: what the transaction would decide. */
-export const state = { isAlone: false, decided: [] as Doubt[] }
+/** A second fact: a single one is a brief, which no model writes. */
+export const director: QuotedClaim = {
+  novelty: 'new',
+  kind: 'staff',
+  value: 'Keiichiro Saito',
+  extras: { role: 'Director' },
+  source: 1,
+  paragraph: 2,
+  quote: 'Its director is Keiichiro Saito',
+}
+/**
+ * `isAlone`: one outlet. `facts`: in place of the usual ones. `decided`: what
+ * the transaction would decide.
+ */
+export const state = {
+  isAlone: false,
+  facts: null as object | null,
+  decided: [] as Doubt[],
+}
 
-export const loadMaterial = async () =>
-  material({ signals: state.isAlone ? [signal()] : twoOutlets() })
+const signalsNow = () => {
+  if (state.facts) return [signal({ facts: state.facts })]
+  return state.isAlone ? [signal()] : twoOutlets()
+}
+
+export const loadMaterial = async () => material({ signals: signalsNow() })
 
 export const sure = { type: 'anime', id: 10, confidence: 1, isMain: true }
 export const evidence: Evidence = {
@@ -79,6 +102,7 @@ export const reset = () => {
   vi.clearAllMocks()
   env.NEWS_AUTO_PUBLISH = 'true'
   state.isAlone = false
+  state.facts = null
   repo.readStory.mockResolvedValue({
     ...story(),
     type: 'announcement',
@@ -92,7 +116,7 @@ export const reset = () => {
   readMainClaim.mockResolvedValue(null)
   readNewsSources.mockResolvedValue({
     main: claim,
-    claims: [claim],
+    claims: [claim, director],
     provider: 'groq',
   })
   repo.publishedToday.mockResolvedValue(0)

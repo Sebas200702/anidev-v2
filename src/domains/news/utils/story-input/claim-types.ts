@@ -15,6 +15,32 @@ export type ClaimValue =
   | { kind: 'stream'; service: string; region: string }
   | { kind: 'date'; date: DatedFact }
 
+/** What a source says of the work itself. */
+export type AboutKind =
+  | 'author'
+  /** An earlier work of the author of something new. */
+  | 'authorOf'
+  | 'illustrator'
+  | 'publisher'
+  | 'imprint'
+  | 'magazine'
+  | 'website'
+  | 'channel'
+  | 'started'
+  | 'episodes'
+  /** Where a series ends, not a volume that comes out. */
+  | 'lastVolume'
+  | 'lastChapter'
+  | 'ends'
+  | 'died'
+  | 'age'
+  | 'knownFor'
+
+export interface AboutFact {
+  kind: AboutKind
+  value: string
+}
+
 /** One fact, whoever tells it. */
 export type Claim = ClaimValue & {
   novelty: Novelty

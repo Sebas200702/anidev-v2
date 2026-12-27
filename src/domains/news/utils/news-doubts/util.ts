@@ -50,6 +50,11 @@ const bodyFirst = (input: GateInput) => {
   return [...rest, title]
 }
 
+const noEntry = ({ unclearEntry }: GateInput): Doubt => ({
+  code: 'no-entry',
+  ...(unclearEntry && { detail: unclearEntry }),
+})
+
 export const newsDoubts = (input: GateInput): Doubt[] => {
   const { draft, language, isAdult } = input
   const blocker = publishBlocker({ ...draft, language, isAdult })
@@ -62,7 +67,6 @@ export const newsDoubts = (input: GateInput): Doubt[] => {
   const rules: [boolean, DoubtCode][] = [
     [draft.composedBy === 'template', 'template'],
     [isForPeople(input.type) || isPersonal === true, 'type'],
-    [!input.hasSureMain, 'no-entry'],
     [!hasOpening, 'no-artwork'],
     [holdsContact(textsOf(input)), 'contact'],
     [input.isSuspicious === true, 'orders'],
@@ -80,6 +84,7 @@ export const newsDoubts = (input: GateInput): Doubt[] => {
     })),
     ...unconfirmed(input.main, bodyFirst(input)),
     ...(blocker ? [{ code: blocker }] : []),
+    ...(input.hasSureMain ? [] : [noEntry(input)]),
     ...rules.flatMap(([holds, code]) => (holds ? [{ code }] : [])),
   ]
   // The reading is skipped for drafts held anyway; none publishes unread.
