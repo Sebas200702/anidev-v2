@@ -99,6 +99,12 @@ export interface ReportedFacts {
   part: string | null
   nativeTitle: string | null
   licensor: string | null
+  /** What the sources call the video of the news. */
+  video?: string
+  /** Other names the sources give the work. */
+  aliases?: string[]
+  /** People a source says have died: named in no claim. */
+  deceased?: string[]
   /** Who reports the event with this season, relation, part and name. */
   eventOutlets: string[]
   claims: Claim[]

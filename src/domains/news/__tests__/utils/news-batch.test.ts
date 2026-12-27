@@ -60,9 +60,9 @@ describe('theme songs', () => {
     })
     const texts = story.input.facts.map((fact) => fact.text)
     expect(texts).toContain(
-      'The news: Theme music of Foo: opening song "Dear You" by Sou, ending song by Mono.'
+      'The news: Sou performs "Dear You", the opening theme song of Foo and Mono performs the ending theme song of Foo.'
     )
-    expect(JSON.stringify(templateDraft(story)?.body)).toContain('Dear You')
+    expect(templateDraft(story)?.title).toContain('Dear You')
   })
 })
 

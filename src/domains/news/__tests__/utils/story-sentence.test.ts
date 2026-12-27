@@ -68,8 +68,6 @@ describe('the main claim', () => {
         }),
       ],
     })
-    expect(templateDraft(built)?.body[0]).toMatchObject({
-      text: 'Foo will be titled "Foo F".',
-    })
+    expect(templateDraft(built)?.title).toBe('Foo will be titled "Foo F"')
   })
 })

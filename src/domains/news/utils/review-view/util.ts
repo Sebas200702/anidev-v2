@@ -5,7 +5,7 @@
  */
 import { newsFactsSchema } from '@news/schemas'
 import type { NewsBlock } from '@news/types'
-import { DATE_VALUE, writtenDate } from '@news/utils/story-input/dates'
+import { HIDDEN, readable } from './readable'
 
 export interface EditableBlock {
   type: 'paragraph' | 'heading' | 'list'
@@ -32,72 +32,6 @@ export interface FactRow {
 
 export const webUrl = (url: string): string | null =>
   /^https?:$/.test(URL.parse(url)?.protocol ?? '') ? url : null
-
-/** Internal values an editor has no use for. */
-const HIDDEN = new Set([
-  'language',
-  'datePrecisions',
-  'malIds',
-  'candidates',
-  'eventAliases',
-  'labelled',
-])
-
-const LABELS: Record<string, string> = {
-  events: 'Event',
-  eventWork: 'Work',
-  eventSeason: 'Season',
-  eventName: 'New title',
-  announcedBy: 'Announced by',
-  cast: 'Cast',
-  staff: 'Staff',
-  titles: 'Name quoted',
-  studio: 'Studio',
-  trailerUrl: 'Trailer',
-  officialSite: 'Official site',
-  songs: 'Theme song',
-  eventRelation: 'Relation',
-  eventMedium: 'Medium',
-  eventPart: 'Part',
-  background: 'Already known',
-  unknown: 'Not clear if new',
-}
-
-/** "new-anime" is our own code: an editor reads "New anime". */
-const plain = (code: string) =>
-  `${code[0]?.toUpperCase() ?? ''}${code.slice(1).replace(/-/g, ' ')}`
-
-/** A dated fact reads as a sentence: what, about which work, when. */
-const readable = (
-  name: string,
-  raw: unknown,
-  value: string
-): [string, string][] => {
-  if (name === 'events') {
-    return [[LABELS[name], [raw].flat().map(String).map(plain).join(', ')]]
-  }
-  if (name === 'background' || name === 'unknown') {
-    return [raw].flat().map((item) => {
-      const [kind, ...rest] = String(item).split('|')
-      const [[label, text]] = readable(kind, rest.join('|'), rest.join('|'))
-      return [LABELS[name], `${label}: ${text}`]
-    })
-  }
-  if (name === 'songs') {
-    return [raw]
-      .flat()
-      .map((item) => [
-        LABELS[name],
-        String(item).split('|').filter(Boolean).join(', '),
-      ])
-  }
-  if (name !== 'dated') return [[LABELS[name] ?? name, value]]
-  return [raw].flat().map((item) => {
-    const [role, date = '', subject] = String(item).split('|')
-    const when = DATE_VALUE.test(date) ? writtenDate(date) : date
-    return ['Date', `${plain(role)} of ${subject}: ${when}`]
-  })
-}
 
 /** Equal facts share a row. A source's language is not a fact of the story. */
 export const factRows = (

@@ -7,6 +7,7 @@
  */
 import { writtenDate } from './dates'
 import { isEntryOfNews } from './held'
+import { knownPeople, MAX_KNOWN } from './known-people'
 import { printLines } from './print-context'
 import type {
   CatalogContext,
@@ -41,6 +42,8 @@ const BY_EVENT: Partial<Record<NewsEvent, Part[]>> = {
 }
 
 const season = ({ title, from, episodes }: CatalogSeason) => {
+  // A film or a special is no earlier season.
+  if (episodes === 1) return ''
   const aired = from ? ` aired ${writtenDate(from)}` : ''
   const count = episodes ? `, ${episodes} episodes` : ''
   return aired || count ? `Earlier: ${title}${aired}${count}.` : ''
@@ -73,11 +76,9 @@ const lines = (
     ),
     source: work ? [work] : [],
     cast: own(
-      context.cast
-        .slice(0, 4)
-        .map((c) => `Cast of ${name}: ${c.actor} as ${c.character}.`)
+      context.cast.map((c) => `Cast of ${name}: ${c.actor} as ${c.character}.`)
     ),
-    staff: own(context.staff.slice(0, 4).map((s) => `${s.role}: ${s.name}.`)),
+    staff: own(context.staff.map((s) => `${s.role}: ${s.name}.`)),
   }
 }
 
@@ -106,9 +107,19 @@ export const contextLines = (
     event === 'ending'
   )
   const parts = (event && BY_EVENT[event]) ?? DEFAULT
-  return [...new Set(parts.flatMap((part) => all[part]))].filter(
-    (line) => !isTold(line, facts)
-  )
+  // With those the sources name, few people in all.
+  let left = MAX_KNOWN - knownPeople(facts).length
+  return [
+    ...new Set(
+      parts.flatMap((part) => {
+        const untold = all[part].filter((line) => !isTold(line, facts))
+        if (part !== 'cast' && part !== 'staff') return untold
+        const kept = untold.slice(0, left)
+        left -= kept.length
+        return kept
+      })
+    ),
+  ]
 }
 
 /** Dates of earlier seasons, which a draft may tell as past. */

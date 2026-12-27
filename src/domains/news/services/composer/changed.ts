@@ -8,6 +8,7 @@ import {
   newsDraftRepository,
   type StoryRecord,
 } from '@news/repositories/news-draft'
+import { isSameFacts } from '@news/utils/facts-mark'
 import { isUntouched } from './blocker'
 import { markOf } from './mark'
 import type { ComposeResult } from './types'
@@ -18,8 +19,9 @@ export const hasNewFacts = async (story: StoryRecord): Promise<boolean> => {
   if (article?.status !== 'draft' || !article.mark) return false
   if (article.mark.detail === story.facts) return false
   const mark = markOf(story)
-  const isSame = mark.kind === article.mark.kind
-  if (!isSame && isUntouched(article)) return true
+  if (mark.kind !== article.mark.kind && isUntouched(article)) return true
+  // A new way of writing is no change of the facts: nobody is warned.
+  const isSame = isSameFacts(mark.kind, article.mark.kind)
   await newsDraftRepository.markFacts(article.id, mark, !isSame)
   return false
 }

@@ -11,6 +11,7 @@ import { aboutOn } from './about'
 import { datedValue } from './dated'
 import { sentencesAround } from './doubt'
 import { isDate, TELLS } from './kinds'
+import { introOf, isJoining } from './joining'
 import { holds } from './words'
 
 /** Words that say a fact is not of today: in its sentence, or its quote. */
@@ -38,9 +39,6 @@ const IN_HEADLINE: Partial<Record<ClaimKind, RegExp>> = {
 export const isOfHeadline = (text: string, claim: QuotedClaim): boolean =>
   gives(text, claim) || IN_HEADLINE[claim.kind]?.test(text) === true
 
-/** `Emi Oka as Vera, a cleric`: a line of a list, told by what opens it. */
-const LISTED = /^(?:\p{Lu}[\p{L}'.-]*\s){1,4}as \p{Lu}/u
-
 /**
  * A page lists the whole staff and cast below its news: only what a paragraph
  * announces is new, wherever else it stands.
@@ -52,16 +50,9 @@ const isAnnounced = (
   lead: string
 ) => {
   const tells = (text: string) => text === lead || TOLD.test(text)
-  let first = paragraph - 1
-  while (
-    first > 0 &&
-    LISTED.test(paragraphs[first]) &&
-    !tells(paragraphs[first])
-  )
-    first--
+  const intro = introOf(paragraphs, paragraph - 1, tells)
   return (
-    tells(paragraphs[first]) ||
-    paragraphs.some((text) => tells(text) && holds(text, value))
+    tells(intro) || paragraphs.some((text) => tells(text) && holds(text, value))
   )
 }
 
@@ -118,10 +109,12 @@ export const verifyClaim = (
   // The main claim is new unless its own words say otherwise.
   const isKnown =
     KNOWN.test(lead ? sentence : claim.quote) || OLDER.test(claim.quote)
+  const isUnsaid =
+    claim.novelty === 'background' || !isAnnounced(page, claim, value, lead)
   const isListed =
     !isKnown &&
-    lead !== '' &&
-    (claim.novelty === 'background' || !isAnnounced(page, claim, value, lead))
+    ((lead !== '' && isUnsaid) ||
+      (claim.kind === 'cast' && !isJoining(page, claim, sentence)))
   return {
     ...claim,
     value,

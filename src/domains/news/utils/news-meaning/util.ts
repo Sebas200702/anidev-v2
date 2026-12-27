@@ -18,6 +18,9 @@ type Story = Told &
 const PAST =
   /\b(first|previous|earlier|original|aired|premiered|debuted|ran|concluded|ended|began|started|died)\b/i
 
+/** News whose own past is part of it. */
+const TELL_PAST = ['death', 'ending', 'new-manga', 'license']
+
 const SENTENCE = /(?<=[.!?])\s+(?=\p{Lu}|["“'])/u
 
 /** The event's season; without one, only what the catalog entry is. */
@@ -34,9 +37,13 @@ export const meaningFlags = (
   block: NewsCheckFlag['block']
 ): NewsCheckFlag[] => {
   const allowed = allowedSeasons(story)
+  // The headline and the summary tell the news: no date of our catalog.
+  const isOpening =
+    (block === 'headline' || block === 'standfirst') &&
+    !TELL_PAST.includes(story.events[0])
   /** A sentence about what is known may also say an older date. */
   const dates = (sentence: string) =>
-    PAST.test(sentence) || KNOWN.test(sentence)
+    !isOpening && (PAST.test(sentence) || KNOWN.test(sentence))
       ? [...story.dates, ...story.catalogDates]
       : story.dates
   const seasons = (sentence: string) =>

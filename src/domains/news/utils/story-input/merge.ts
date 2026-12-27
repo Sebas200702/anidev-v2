@@ -5,13 +5,27 @@
  */
 import { mergeAbout } from './about'
 import { mergeClaims } from './claims'
-import { disagreements, fold, sameName } from './clashes'
+import { disagreements, fold, nameKey, sameName } from './clashes'
+import { oneVoiceEach } from './roles'
 import { type Read, readSignalFacts } from './signal-facts'
-import { NEWS_EVENTS, type ReportedFacts, type StorySignal } from './types'
+import {
+  type ClaimValue,
+  NEWS_EVENTS,
+  type ReportedFacts,
+  type StorySignal,
+} from './types'
+import { videoOf } from './video'
 
 const unique = (values: string[]) => [
   ...new Map(values.map((value) => [fold(value), value])).values(),
 ]
+
+/** Whoever died is told by a person, whichever outlet names them. */
+const names = (claim: ClaimValue, people: string[]) =>
+  (claim.kind === 'cast' || claim.kind === 'staff') &&
+  people.some(
+    (who) => nameKey(claim.text.split(': ').at(-1) as string) === nameKey(who)
+  )
 
 const same = (a: string | null, b: string | null) =>
   a === null || b === null ? a === b : fold(a) === fold(b)
@@ -21,7 +35,15 @@ export const mergeFacts = (signals: StorySignal[]): ReportedFacts => {
     ...readSignalFacts(signal.facts),
     source: signal.sourceName,
   }))
-  const { claims, conflicts } = mergeClaims(reads)
+  const deceased = unique(reads.flatMap((read) => read.deceased))
+  const given = mergeClaims(
+    reads.map((read) => ({
+      ...read,
+      claims: read.claims.filter((claim) => !names(claim, deceased)),
+    }))
+  )
+  const { claims, conflicts: doubled } = oneVoiceEach(given.claims)
+  const conflicts = [...given.conflicts, ...doubled]
   const known = mergeAbout(reads)
   conflicts.push(...known.conflicts)
   const first = (pick: (read: Read) => string | null) =>
@@ -60,11 +82,14 @@ export const mergeFacts = (signals: StorySignal[]): ReportedFacts => {
   return {
     ...told,
     events,
+    ...(events[0] === 'trailer' && { video: videoOf(signals) }),
     work: first((read) => read.work),
     medium: first((read) => read.medium),
     announcedBy: first((read) => read.announcedBy),
     nativeTitle: one('the native title', (read) => read.nativeTitle),
     eventOutlets: unique(agreed.map((read) => read.source)),
+    aliases: unique(reads.flatMap((read) => read.aliases)),
+    deceased,
     claims,
     about: known.about,
     titles: unique(reads.flatMap((read) => read.titles)).slice(0, 4),

@@ -19,7 +19,7 @@ export interface LinkedStory {
 
 export const linkStory = async (story: StoryRecord): Promise<LinkedStory> => {
   const isLinked = story.links.some((link) => link.isMain && isUsableLink(link))
-  const refs = isLinked ? [] : candidateRefs(story.signals)
+  const refs = isLinked ? [] : candidateRefs(story.signals, story.links)
   if (refs.length === 0) return { story }
   const { found, kin } = await newsDraftRepository.readCandidates(refs)
   const choice = chooseCandidate(mergeFacts(story.signals), refs, found, kin)

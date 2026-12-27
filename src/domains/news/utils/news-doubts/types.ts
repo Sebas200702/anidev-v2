@@ -26,6 +26,8 @@ export type DoubtCode =
   | 'contact'
   /** A source page gave orders to a model. */
   | 'orders'
+  /** A source says that somebody it names has died. */
+  | 'deceased'
   /** A sentence that names nothing quoted from a source page. */
   | 'unsupported'
   | 'no-facts'
@@ -74,6 +76,7 @@ export interface GateInput {
   reading: Reading
   /** A paragraph of a source spoke to a model and was left out. */
   isSuspicious?: boolean
+  deceased?: string[]
   /** Sentences that rest on no quoted claim. */
   unsupported?: string[]
   /** No source or link came since the story was read. */

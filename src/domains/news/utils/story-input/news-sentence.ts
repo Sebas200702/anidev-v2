@@ -5,17 +5,9 @@
  * @module domains/news/utils/story-input/news-sentence
  */
 import { endingOf } from './about-text'
-import { claimText } from './claim-text'
-import { writtenDate } from './dates'
-import type {
-  Claim,
-  DatedFact,
-  DateRole,
-  NewsEvent,
-  ReportedFacts,
-} from './types'
-
-const capital = (text: string) => `${text[0].toUpperCase()}${text.slice(1)}`
+import { tellNew } from './tell'
+import type { Claim, NewsEvent, ReportedFacts } from './types'
+import { joined, sentence } from './words'
 
 /** `part 2 of season 3 of Foo`. */
 const subjectOf = ({ part, season, medium, work }: ReportedFacts) => {
@@ -37,32 +29,6 @@ const announced = (facts: ReportedFacts, kind: 'season' | 'anime' | 'film') => {
   return `${kind === 'anime' ? 'an' : 'a'} ${kind} of ${work}`
 }
 
-const VERBS: Partial<Record<DateRole, string>> = {
-  premiere: 'premieres',
-  broadcast: 'starts airing',
-  film: 'opens in theaters',
-  stream: 'starts streaming',
-}
-
-const startText = ({ role, value }: DatedFact) =>
-  `${VERBS[role]} ${/-\d\d-\d\d$/.test(value) ? 'on' : 'in'} ${writtenDate(value)}`
-
-const list = (values: Claim[]) => values.map(claimText).join(', ')
-
-const castText = (subject: string, values: Claim[]) => {
-  if (values.length > 1) {
-    const names = values.map((v) => claimText(v).replace('cast: ', ''))
-    return `${values.length} cast members of ${subject} were announced: ${names.join(', ')}`
-  }
-  const [character, actor] = claimText(values[0])
-    .replace('cast: ', '')
-    .split(' as ')
-    .reverse()
-  return actor
-    ? `${actor} joins the cast of ${subject} as ${character}`
-    : `${character} joins the cast of ${subject}`
-}
-
 const mangaText = ({ eventName, work, relation, medium }: ReportedFacts) => {
   const kind = medium ?? 'manga'
   if (relation !== 'spin-off') return `the ${kind} "${eventName}" is starting`
@@ -72,8 +38,8 @@ const mangaText = ({ eventName, work, relation, medium }: ReportedFacts) => {
 
 type Tell = (facts: ReportedFacts, subject: string, values: Claim[]) => string
 
-const plainList: Tell = (_, subject, values) =>
-  `announced for ${subject}: ${list(values)}`
+/** Who, what or when, each kind in its own clause. */
+const told: Tell = (_, subject, values) => joined(tellNew(subject, values))
 
 const TELL: Record<NewsEvent, Tell> = {
   death: ({ work }) => `${work} has died`,
@@ -84,25 +50,52 @@ const TELL: Record<NewsEvent, Tell> = {
     `${subject} will be titled "${eventName}"`,
   'new-manga': mangaText,
   ending: (facts, subject) => {
+    // The volumes are those of the manga, not of a season.
+    if (facts.season) return `${subject} comes to an end`
     const { last, isMainStory } = endingOf(facts)
     if (!last) return `the end of ${subject} was announced`
     return `${isMainStory ? 'the main story of ' : ''}${subject} ends with ${last}`
   },
   delay: (_, subject) => `${subject} was delayed`,
   license: ({ licensor }, subject) => `${licensor} licensed ${subject}`,
-  trailer: (_, subject) =>
-    `a trailer or promotional video of ${subject} was published`,
+  trailer: ({ video = 'video' }, subject) => `${subject} gets a new ${video}`,
   premiere: (_, subject, values) =>
-    `${subject} ${values
-      .flatMap((v) => (v.kind === 'date' ? [startText(v.date)] : []))
-      .join(', ')}`,
-  cast: (_, subject, values) => castText(subject, values),
-  music: (_, subject, values) => `theme music of ${subject}: ${list(values)}`,
-  staff: plainList,
-  stream: plainList,
-  business: plainList,
+    joined(
+      tellNew(
+        subject,
+        // Its hour is told apart, and "Foo season 2" is the subject already.
+        values.flatMap((claim) =>
+          claim.kind === 'date'
+            ? [{ ...claim, date: { ...claim.date, subject, time: undefined } }]
+            : []
+        )
+      )
+    ),
+  cast: told,
+  music: told,
+  staff: told,
+  stream: told,
+  business: (_, subject) => `there is business news of ${subject}`,
 }
 
 /** @param values - The claims the news is made of, see `newsValues`. */
 export const newsSentence = (facts: ReportedFacts, values: Claim[]): string =>
-  `${capital(TELL[facts.events[0]](facts, subjectOf(facts), values))}.`
+  sentence(TELL[facts.events[0]](facts, subjectOf(facts), values))
+
+const MAX_NAMED = 2
+/** The same for a headline, where a long list of people does not fit. */
+export const newsHeadline = (facts: ReportedFacts, values: Claim[]): string => {
+  const [event] = facts.events
+  const subject = subjectOf(facts)
+  const people = values.flatMap((claim) =>
+    claim.kind === event && 'text' in claim
+      ? claim.text.split(': ').slice(-1)
+      : []
+  )
+  if (people.length > MAX_NAMED) {
+    const others = `${people[0]} and ${people.length - 1} more`
+    if (event === 'cast') return `${others} join the cast of ${subject}`
+    if (event === 'staff') return `${others} are on the staff of ${subject}`
+  }
+  return newsSentence(facts, values).replace(/\.$/, '')
+}

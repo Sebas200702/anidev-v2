@@ -5,6 +5,7 @@
  */
 import { isUsableLink } from '@news/utils/news-links'
 import { aboutValue } from './about'
+import { isAnimeNews } from './about-text'
 import { withinBudget } from './budget'
 import { contextDates, contextLines } from './context'
 import { contextConflicts } from './context-conflicts'
@@ -49,9 +50,10 @@ const datesOf = (claims: Claim[], novelty: Claim['novelty']) =>
   )
 
 /** Dates of the work's past, told only as past. */
-const pastOf = ({ about, work }: ReportedFacts): DatedFact[] => {
+const pastOf = (facts: ReportedFacts): DatedFact[] => {
+  const { about, work } = facts
   const [started, died] = [
-    aboutValue(about, 'started'),
+    isAnimeNews(facts) ? null : aboutValue(about, 'started'),
     aboutValue(about, 'died'),
   ]
   const subject = work ?? ''

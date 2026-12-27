@@ -25,6 +25,7 @@ const BY_CODE: Record<DoubtCode, string> = {
   'no-facts': 'Not enough facts: the event could not be read from the sources',
   'facts-changed': 'The facts changed since this was written',
   'read-from': '',
+  deceased: 'It names somebody who has died',
   orders: 'A source page holds text that gives orders to an AI',
   unsupported: 'Nothing quoted from the sources stands behind this',
   contact: 'The text holds a link, an e-mail address or a social handle',

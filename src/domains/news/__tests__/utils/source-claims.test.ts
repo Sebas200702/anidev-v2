@@ -49,6 +49,37 @@ describe('factsOfReading', () => {
     expect(facts([main])).toBeNull()
   })
 
+  it('never makes a new member of whom a trailer story names', () => {
+    const page = (...paragraphs: string[]) => [{ ...pages[0], paragraphs }]
+    const voice = (paragraph: number, quote: string) =>
+      claim({
+        value: 'Wakana Yamazaki',
+        extras: { role: 'Ran', about: 'Foo' },
+        paragraph,
+        quote,
+      })
+    const said = voice(2, 'features the voice of Wakana Yamazaki as Ran')
+    const read = (source: typeof pages) =>
+      factsOfReading({ main: said, claims: [said] }, source, labelled())
+    const lead = 'The Foo teaser features the voice of Wakana Yamazaki as Ran.'
+    expect(read(page('Foo Teaser Features Ran', lead))).toBeNull()
+
+    const trailer = claim({
+      kind: 'trailer',
+      value: 'teaser',
+      extras: { about: 'Foo' },
+      paragraph: 2,
+      quote: 'The Foo teaser',
+    })
+    const found = factsOfReading(
+      { main: trailer, claims: [trailer, said] },
+      page('Foo Teaser Revealed', lead, 'Yamazaki died on April 18.'),
+      labelled()
+    )
+    expect(found?.facts.deceased).toEqual(['Wakana Yamazaki'])
+    expect(JSON.stringify(found?.facts.claims)).not.toContain('Yamazaki')
+  })
+
   it('keeps what was verified when the main claim fails', () => {
     const wrong = claim({ value: 'Nobody Here' })
     const found = facts([wrong, premiere('2027-04-03')])

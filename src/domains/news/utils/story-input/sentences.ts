@@ -7,12 +7,12 @@
 import { aboutLines, lengthLines } from './about-text'
 import { newsSentence } from './news-sentence'
 import { claimText } from './claim-text'
+import { knownPeople } from './known-people'
+import { includes } from './tell'
+import { closed } from './words'
 import type { Claim, ReportedFacts } from './types'
 
 const KNOWN_BEFORE = 'Known before, not news'
-
-/** A title may bring its own full stop. */
-const closed = (text: string) => (/[.!?]$/.test(text) ? text : `${text}.`)
 
 /** The news first, then what else is new, then what is told as known. */
 export const reportedFacts = (
@@ -25,6 +25,12 @@ export const reportedFacts = (
       !values.includes(claim) &&
       !(claim.kind === 'trailer' && events[0] === 'trailer')
   )
+  const known = knownPeople(facts)
+  const isPerson = ({ kind }: Claim) => kind === 'cast' || kind === 'staff'
+  /** Songs of an earlier season are no context of other news. */
+  const isUseful = (claim: Claim) =>
+    !isPerson(claim) && (claim.kind !== 'song' || events.includes('music'))
+  const label = ({ isContext }: Claim) => (isContext ? 'Context' : KNOWN_BEFORE)
   const of = (novelty: Claim['novelty']) =>
     rest.filter((claim) => claim.novelty === novelty).slice(0, 12)
   return [
@@ -37,9 +43,9 @@ export const reportedFacts = (
       closed(`${events[0] === 'new-manga' ? 'Also new' : 'Context'}: ${line}`)
     ),
     ...(nativeTitle ? [`Native title: ${nativeTitle}.`] : []),
-    ...of('background').map(
-      (claim) =>
-        `${claim.isContext ? 'Context' : KNOWN_BEFORE}: ${claimText(claim)}.`
-    ),
+    ...(known.length ? [`${label(known[0])}: ${includes(known)}.`] : []),
+    ...of('background')
+      .filter(isUseful)
+      .map((claim) => `${label(claim)}: ${claimText(claim)}.`),
   ]
 }

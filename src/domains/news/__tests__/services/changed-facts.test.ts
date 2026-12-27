@@ -90,6 +90,16 @@ describe('the automatic run over a held draft', () => {
     )
   })
 
+  it('writes again what an older way of writing told, warning nobody', async () => {
+    const mark = { detail: 'old', kind: now.split(':')[1] }
+    repo.readStory.mockResolvedValue(held({ mark }))
+    expect(await composeStory(7)).toMatchObject({ status: 'stored' })
+
+    repo.readStory.mockResolvedValue(held({ mark, isTouched: true }))
+    expect(await composeStory(7)).toMatchObject({ reason: 'exists' })
+    expect(repo.markFacts).toHaveBeenCalledWith(3, expect.anything(), false)
+  })
+
   it('does not try again after no model answered', async () => {
     repo.readStory.mockResolvedValue(held())
     write.mockResolvedValue(failure('no-provider'))

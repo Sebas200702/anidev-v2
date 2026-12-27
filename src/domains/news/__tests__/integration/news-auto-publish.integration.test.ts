@@ -138,7 +138,9 @@ describe.skipIf(!enabled)('automatic publication on PostgreSQL', () => {
 
     await m.composeStory(id)
 
-    expect((await stored(id)).doubts).toContainEqual({ code: 'no-entry' })
+    expect((await stored(id)).doubts).toContainEqual(
+      expect.objectContaining({ code: 'no-entry' })
+    )
   })
 
   it('holds an entry chosen among candidates', async () => {

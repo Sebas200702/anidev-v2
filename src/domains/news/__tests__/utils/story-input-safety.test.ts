@@ -29,9 +29,7 @@ describe('buildStoryInput safety', () => {
       })
     )
 
-    expect(texts(input.facts)).toEqual([
-      'The news: A trailer or promotional video of X was published.',
-    ])
+    expect(texts(input.facts)).toEqual(['The news: X gets a new video.'])
     expect(trailerId).toBeNull()
   })
 
@@ -52,9 +50,7 @@ describe('buildStoryInput safety', () => {
     )
 
     expect(trailerId).toBe('abcDEF_-123')
-    expect(texts(input.facts)).toContain(
-      'The news: A trailer or promotional video of X was published.'
-    )
+    expect(texts(input.facts)).toContain('The news: X gets a new video.')
     expect(JSON.stringify(input)).not.toContain('youtube')
   })
 

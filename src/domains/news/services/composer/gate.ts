@@ -65,6 +65,7 @@ export const prepare = async (
     main: built.main,
     hasFailed: art.hasFailed,
     isSuspicious,
+    deceased: built.deceased,
     unclearEntry: unclearEntry ?? chosenNote(story, built.subject),
     unsupported: sources
       ? unsupported(sentencesOf(textsOf(written)), built)
