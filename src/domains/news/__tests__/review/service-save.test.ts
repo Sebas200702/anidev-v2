@@ -20,8 +20,8 @@ vi.mock('@news/services/news-artwork', async () => ({
 vi.mock('@news/services/composer', async () => ({
   recomposeStory: (await import('./service-support')).recompose,
 }))
-vi.mock('@news/services/review/after-change', async () => ({
-  afterPublicChange: (await import('./service-support')).changed,
+vi.mock('@news/services/public-change/service', async () => ({
+  newsPublicChange: (await import('./service-support')).changed,
 }))
 
 const { reviewService } = await import('@news/services/review')
@@ -83,7 +83,7 @@ describe('save', () => {
     expect(repo.write).not.toHaveBeenCalled()
   })
 
-  it('stores chosen artwork by id and nothing on its own', async () => {
+  it('stores only the artwork sent, by id', async () => {
     await reviewService.save(7, input)
     expect(written().values.body).not.toContainEqual(
       expect.objectContaining({ type: 'artwork' })
@@ -99,12 +99,19 @@ describe('save', () => {
     expect(written().values.composedBy).toBe('model')
   })
 
-  it('drops the trailer on request and adds the note', async () => {
-    await reviewService.save(7, { ...input, keepTrailer: false, note: 'Me.' })
-    expect(written().values.body).toEqual([
-      article.body[0],
-      { type: 'note', text: 'Me.' },
-    ])
+  it('drops a paragraph without words and keeps the other blocks', async () => {
+    await reviewService.save(7, { ...input, blocks: [] })
+    expect(written().values.body).toEqual([article.body[1]])
+  })
+
+  it('forgets a doubt about words that are gone', async () => {
+    const doubts = [{ code: 'reading', quote: 'Text' }, { code: 'type' }]
+    repo.readArticle.mockResolvedValue({ ...article, doubts })
+    await reviewService.save(7, {
+      ...input,
+      blocks: [{ text: 'Other', from: 0 }],
+    })
+    expect(written().values.doubts).toEqual([{ code: 'type' }])
   })
 
   it('writes the link only when the choice changed', async () => {

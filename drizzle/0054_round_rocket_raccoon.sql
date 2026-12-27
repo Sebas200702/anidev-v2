@@ -10,10 +10,12 @@ CREATE TABLE "news_article" (
 	"composed_by" text NOT NULL,
 	"model_name" text,
 	"check_flags" jsonb DEFAULT '[]'::jsonb NOT NULL,
+	"doubts" jsonb DEFAULT '[]'::jsonb NOT NULL,
 	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
 	"updated_at" timestamp with time zone DEFAULT now() NOT NULL,
 	"published_at" timestamp with time zone,
 	"approved_at" timestamp with time zone,
+	"approved_via" text,
 	"approved_by" text,
 	CONSTRAINT "news_article_story_language_unique" UNIQUE("story_id","language"),
 	CONSTRAINT "news_article_status_check" CHECK ("news_article"."status" IN ('draft', 'published', 'discarded')),
@@ -22,8 +24,10 @@ CREATE TABLE "news_article" (
 	CONSTRAINT "news_article_slug_check" CHECK ("news_article"."slug" ~ '^[a-z0-9]+(-[a-z0-9]+)*$'),
 	CONSTRAINT "news_article_body_check" CHECK (jsonb_typeof("news_article"."body") = 'array'),
 	CONSTRAINT "news_article_check_flags_check" CHECK (jsonb_typeof("news_article"."check_flags") = 'array'),
+	CONSTRAINT "news_article_doubts_check" CHECK (jsonb_typeof("news_article"."doubts") = 'array'),
+	CONSTRAINT "news_article_approved_via_check" CHECK ("news_article"."approved_via" IN ('person', 'system')),
 	CONSTRAINT "news_article_published_check" CHECK ("news_article"."status" <> 'published'
-        OR ("news_article"."published_at" IS NOT NULL AND "news_article"."approved_at" IS NOT NULL))
+        OR ("news_article"."published_at" IS NOT NULL AND "news_article"."approved_at" IS NOT NULL AND "news_article"."approved_via" IS NOT NULL))
 );
 --> statement-breakpoint
 CREATE TABLE "news_signal" (

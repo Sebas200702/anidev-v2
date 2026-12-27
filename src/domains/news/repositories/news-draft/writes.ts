@@ -6,9 +6,8 @@ import { newsArticle } from '@db/schemas/news-article'
 import type { NewsBlock, NewsDraft } from '@news/types'
 import { newsSlug } from '@news/utils/news-slug'
 import { and, eq, inArray, isNull, ne, sql } from 'drizzle-orm'
-import type { ExistingArticle, SavedDraft } from './types'
-
-type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0]
+import { lockStory, settle, type Tx } from './settle'
+import type { Decide, ExistingArticle, GateOptions, SavedDraft } from './types'
 
 /** Held until commit, so two stories cannot take one slug. */
 const freeSlug = async (
@@ -36,9 +35,12 @@ const freeSlug = async (
 export const insertArticle = (
   storyId: number,
   language: string,
-  draft: NewsDraft
+  draft: NewsDraft,
+  decide: Decide,
+  options: GateOptions
 ): Promise<SavedDraft | null> =>
   db.transaction(async (tx) => {
+    await lockStory(tx, storyId)
     const slug = await freeSlug(tx, draft.title, storyId)
     const [saved] = await tx
       .insert(newsArticle)
@@ -47,7 +49,10 @@ export const insertArticle = (
         target: [newsArticle.storyId, newsArticle.language],
       })
       .returning({ id: newsArticle.id, slug: newsArticle.slug })
-    return saved ?? null
+    if (!saved) return null
+    const ids = { articleId: saved.id, storyId }
+    const isPublished = await settle(tx, ids, decide, options)
+    return { ...saved, isPublished }
   })
 
 /** An editor's own choices survive a rewrite. */
@@ -66,9 +71,12 @@ export const updateMachineDraft = (
   storyId: number,
   article: ExistingArticle,
   draft: NewsDraft,
-  isOverwrite = false
+  isOverwrite: boolean,
+  decide: Decide,
+  options: GateOptions
 ): Promise<SavedDraft | null> =>
   db.transaction(async (tx) => {
+    await lockStory(tx, storyId)
     const [current] = await tx
       .select({
         slug: newsArticle.slug,
@@ -82,7 +90,13 @@ export const updateMachineDraft = (
     const slug = current.publishedAt
       ? current.slug
       : await freeSlug(tx, draft.title, storyId, article.id)
-    const body = [...draft.body, ...editorBlocks(current.body)]
+    const kept = editorBlocks(current.body)
+    // The editor's artwork wins over the automatic one.
+    const hasOwnArt = kept.some((block) => block.type === 'artwork')
+    const written = draft.body.filter(
+      (block) => !hasOwnArt || block.type !== 'artwork'
+    )
+    const body = [...written, ...kept]
     const untouched = isOverwrite
       ? []
       : [
@@ -101,5 +115,8 @@ export const updateMachineDraft = (
         )
       )
       .returning({ id: newsArticle.id, slug: newsArticle.slug })
-    return saved ?? null
+    if (!saved) return null
+    const ids = { articleId: saved.id, storyId }
+    const isPublished = await settle(tx, ids, decide, options)
+    return { ...saved, isPublished }
   })

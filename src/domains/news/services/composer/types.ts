@@ -27,6 +27,8 @@ export type ComposeResult = {
 } & (
   | {
       status: 'stored'
+      /** It had no doubt and is on the site. */
+      isPublished: boolean
       articleId: number
       slug: string
       composedBy: 'model' | 'template'

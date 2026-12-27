@@ -7,11 +7,11 @@
 import { editorIdOf } from '@news/policies/editor'
 import { newsReviewRepository } from '@news/repositories/news-review'
 import { int32IdSchema } from '@shared/schemas/query-schema'
+import { loadCard } from './card'
 import { loadEditView } from './edit'
-import { loadPreview } from './preview'
 
-const WAITING = 30
 const LISTED = 30
+const RECENT = 10
 
 type Locals = Pick<App.Locals, 'user'>
 
@@ -26,20 +26,17 @@ const ofArticle = async <T>(
 }
 
 export const reviewPageService = {
+  /** Drafts newest first, and what was published lately. */
   async queue(locals: Locals) {
     if (!editorIdOf(locals)) return null
-    const [drafts, waiting, published, discarded] = await Promise.all([
-      newsReviewRepository.listArticles('draft', LISTED),
-      newsReviewRepository.listWaiting(WAITING),
-      newsReviewRepository.listArticles('published', LISTED),
-      newsReviewRepository.listArticles('discarded', LISTED),
+    const [ids, published] = await Promise.all([
+      newsReviewRepository.listDraftIds(LISTED),
+      newsReviewRepository.listPublished(RECENT),
     ])
-    return { drafts, waiting, published, discarded }
+    const cards = await Promise.all(ids.map(loadCard))
+    return { drafts: cards.flatMap((card) => card ?? []), published }
   },
 
   article: (locals: Locals, rawId: string | undefined) =>
     ofArticle(locals, rawId, loadEditView),
-
-  preview: (locals: Locals, rawId: string | undefined) =>
-    ofArticle(locals, rawId, loadPreview),
 }

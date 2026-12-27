@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   actors,
+  asShown,
   call,
   content,
   limit,
@@ -24,7 +25,7 @@ vi.mock('@utils/logger-util', () => ({
 }))
 
 const article = await import('@/pages/api/news/review/articles/[id]')
-const next = await import('@/pages/api/news/review/drafts')
+const action = await import('@/pages/api/news/review/articles/[id]/[action]')
 
 beforeEach(resetMocks)
 
@@ -44,13 +45,24 @@ describe('editor route input', () => {
       'a block type of its own',
       {
         ...content,
-        blocks: [{ type: 'trailer', text: 'x' }],
+        blocks: [{ type: 'trailer', text: 'x', from: 0 }],
       },
     ],
     ['no version', { ...content, version: undefined }],
   ])('refuses %s', async (_, body) => {
     expect(await status(body)).toBe(400)
     expect(review.save).not.toHaveBeenCalled()
+  })
+
+  it('refuses a publish that does not say what was shown', async () => {
+    const response = await call(
+      action.POST,
+      { id: '1', action: 'publish' },
+      { ...asShown, shown: undefined },
+      editor
+    ).response
+    expect(response.status).toBe(400)
+    expect(review.publish).not.toHaveBeenCalled()
   })
 
   it('answers a stale version with 409 and its message', async () => {
@@ -67,10 +79,12 @@ describe('editor route input', () => {
 
   it('limits AI actions per editor', async () => {
     limit.mockResolvedValue({ allowed: false, retryAfter: 30 })
-    const response = await call(next.POST, {}, {}, editor).response
+    const rewrite = { id: '1', action: 'rewrite' }
+    const response = await call(action.POST, rewrite, { version: 'v1' }, editor)
+      .response
     expect(response.status).toBe(429)
     expect(limit).toHaveBeenCalledWith(['rl:news-ai:ed-1'], 6)
-    expect(review.writeNext).not.toHaveBeenCalled()
+    expect(review.rewrite).not.toHaveBeenCalled()
   })
 
   it('does not spend the AI budget on the other actions', async () => {

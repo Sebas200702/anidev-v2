@@ -67,15 +67,12 @@ export const SHOWCASE_EXCLUDED: readonly ShowcaseExclusion[] = [
     reason:
       'Composes the onboarding-theme pickers; the showcase follows the T15 migration of that unit',
   },
-  { folder: 'news/review-actions', reason: EDITOR },
   { folder: 'news/review-artwork', reason: EDITOR },
-  { folder: 'news/review-block', reason: EDITOR },
+  { folder: 'news/review-card', reason: EDITOR },
   { folder: 'news/review-entry', reason: EDITOR },
   { folder: 'news/review-facts', reason: EDITOR },
   { folder: 'news/review-form', reason: EDITOR },
-  { folder: 'news/review-queue', reason: EDITOR },
-  { folder: 'news/review-queue-row', reason: EDITOR },
-  { folder: 'news/review-warnings', reason: EDITOR },
+  { folder: 'news/review-published', reason: EDITOR },
   { folder: 'search/continue-shelf', reason: PENDING },
   {
     folder: 'search/scene-hash-lab',

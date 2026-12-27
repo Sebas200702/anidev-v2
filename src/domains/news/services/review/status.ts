@@ -7,7 +7,7 @@ import {
   type ArticleStatus,
   newsReviewRepository,
 } from '@news/repositories/news-review'
-import { afterPublicChange } from './after-change'
+import { newsPublicChange } from '@news/services/public-change'
 import { onVersion } from './load'
 import { refuse } from './refuse'
 import type { ReviewResult } from './types'
@@ -20,7 +20,7 @@ const move =
       const saved = await newsReviewRepository.transition(id, version, from, to)
       if (!saved) return refuse('stale')
       if (from !== 'published') return { ok: true }
-      return { ok: true, purge: await afterPublicChange(saved) }
+      return { ok: true, purge: await newsPublicChange(saved) }
     })
 
 export const statusChanges = {

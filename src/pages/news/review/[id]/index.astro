@@ -1,6 +1,6 @@
 ---
 /**
- * Review of one article (`/news/review/:id`).
+ * Editing one article (`/news/review/:id`).
  *
  * @module pages/news/review/[id]
  * @remarks Editors only; anybody else gets the not-found page, before anything
@@ -13,7 +13,7 @@ import { ReviewForm } from '@news/components/review-form'
 import { reviewPageService } from '@news/services/review-pages'
 
 const view = await reviewPageService.article(Astro.locals, Astro.params.id)
-if (!view) return Astro.rewrite('/404')
+if (!view) return new Response(null, { status: 404 })
 Astro.response.headers.set('Cache-Control', 'private, no-store')
 Astro.response.headers.set('X-Robots-Tag', 'noindex')
 const { status, type } = view.article
@@ -23,7 +23,7 @@ const { status, type } = view.article
   <div class="page-gutter flex flex-col gap-6 py-8">
     <header class="flex flex-col gap-1">
       <p class="kicker">{status} · {type}</p>
-      <h1 class="font-heading text-on-surface text-32 font-bold">Review article</h1>
+      <h1 class="font-heading text-on-surface text-32 font-bold">Edit article</h1>
       <a href="/news/review" class="focus-visible:outline-focus text-on-surface flex min-h-11 items-center self-start text-sm underline focus-visible:outline-2">Back to the queue</a>
     </header>
     <div class="grid gap-x-10 gap-y-8 xl:grid-cols-[minmax(0,1fr)_28rem]">

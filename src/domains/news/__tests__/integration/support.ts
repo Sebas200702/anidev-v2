@@ -77,6 +77,7 @@ export const addArticle = async (
       composedBy: 'person',
       publishedAt: at,
       approvedAt: at,
+      approvedVia: 'person',
       language: 'qa',
       ...values,
     })

@@ -6124,6 +6124,13 @@
           "notNull": true,
           "default": "'[]'::jsonb"
         },
+        "doubts": {
+          "name": "doubts",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'[]'::jsonb"
+        },
         "created_at": {
           "name": "created_at",
           "type": "timestamp with time zone",
@@ -6147,6 +6154,12 @@
         "approved_at": {
           "name": "approved_at",
           "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "approved_via": {
+          "name": "approved_via",
+          "type": "text",
           "primaryKey": false,
           "notNull": false
         },
@@ -6246,9 +6259,17 @@
           "name": "news_article_check_flags_check",
           "value": "jsonb_typeof(\"news_article\".\"check_flags\") = 'array'"
         },
+        "news_article_doubts_check": {
+          "name": "news_article_doubts_check",
+          "value": "jsonb_typeof(\"news_article\".\"doubts\") = 'array'"
+        },
+        "news_article_approved_via_check": {
+          "name": "news_article_approved_via_check",
+          "value": "\"news_article\".\"approved_via\" IN ('person', 'system')"
+        },
         "news_article_published_check": {
           "name": "news_article_published_check",
-          "value": "\"news_article\".\"status\" <> 'published'\n        OR (\"news_article\".\"published_at\" IS NOT NULL AND \"news_article\".\"approved_at\" IS NOT NULL)"
+          "value": "\"news_article\".\"status\" <> 'published'\n        OR (\"news_article\".\"published_at\" IS NOT NULL AND \"news_article\".\"approved_at\" IS NOT NULL AND \"news_article\".\"approved_via\" IS NOT NULL)"
         }
       },
       "isRLSEnabled": false

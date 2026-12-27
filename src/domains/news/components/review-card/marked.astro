@@ -1,0 +1,17 @@
+---
+/**
+ * A text with the words in doubt marked.
+ *
+ * @module domains/news/components/review-card/marked
+ */
+import { markQuotes } from '@news/utils/mark-quotes'
+
+interface Props {
+  text: string
+  quotes: string[]
+}
+
+const { text, quotes } = Astro.props as Props
+---
+
+{markQuotes(text, quotes).map((part) => (part.isMarked ? <mark class="bg-warning/25 text-on-surface">{part.text}</mark> : part.text))}

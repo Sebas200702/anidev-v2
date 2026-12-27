@@ -23,6 +23,15 @@ vi.mock('@news/repositories/news-draft/repository', () => ({
 }))
 vi.mock('@news/cache/compose-lock/cache', () => ({ composeLock: lock }))
 vi.mock('@ai/agents/news-writer/agent', () => ({ writeNewsArticle: write }))
+vi.mock('@ai/agents/news-checker', () => ({
+  checkNewsArticle: async () => ({ ok: false }),
+}))
+vi.mock('@news/services/news-artwork/service', () => ({
+  newsArtworkService: { options: async () => [] },
+}))
+vi.mock('@news/services/public-change/service', () => ({
+  newsPublicChange: vi.fn(),
+}))
 vi.mock('@news/services/composer/material', () => ({
   loadMaterial: async () => material(),
 }))
@@ -51,7 +60,9 @@ describe('composeStory', () => {
       expect.objectContaining({
         composedBy: 'model',
         modelName: 'gemini/flash',
-      })
+      }),
+      expect.any(Function),
+      expect.anything()
     )
     expect(lock.release).toHaveBeenCalledWith(7, 'token')
   })
@@ -84,7 +95,9 @@ describe('composeStory', () => {
     })
     expect(repo.insertDraft).toHaveBeenCalledWith(
       7,
-      expect.objectContaining({ composedBy: 'template', modelName: null })
+      expect.objectContaining({ composedBy: 'template', modelName: null }),
+      expect.any(Function),
+      expect.anything()
     )
   })
 

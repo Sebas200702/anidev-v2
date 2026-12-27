@@ -23,6 +23,15 @@ vi.mock('@news/repositories/news-draft/repository', () => ({
 }))
 vi.mock('@news/cache/compose-lock/cache', () => ({ composeLock: lock }))
 vi.mock('@ai/agents/news-writer/agent', () => ({ writeNewsArticle: write }))
+vi.mock('@ai/agents/news-checker', () => ({
+  checkNewsArticle: async () => ({ ok: false }),
+}))
+vi.mock('@news/services/news-artwork/service', () => ({
+  newsArtworkService: { options: async () => [] },
+}))
+vi.mock('@news/services/public-change/service', () => ({
+  newsPublicChange: vi.fn(),
+}))
 vi.mock('@news/services/composer/material', () => ({
   loadMaterial: async () => material(),
 }))
@@ -45,7 +54,9 @@ describe('recomposeStory', () => {
       7,
       expect.objectContaining({ id: 3, updatedAt: 't1' }),
       expect.anything(),
-      false
+      false,
+      expect.any(Function),
+      expect.objectContaining({ canPublish: false })
     )
   })
 
@@ -76,6 +87,25 @@ describe('recomposeStory', () => {
     repo.replaceDraft.mockResolvedValue(null)
 
     expect(await recomposeStory(7)).toMatchObject({ reason: 'changed' })
+  })
+})
+
+describe('recomposeStory with the version of an editor', () => {
+  it('writes nothing over a draft saved since', async () => {
+    repo.readStory.mockResolvedValue(story(draftRow()))
+
+    expect(
+      await recomposeStory(7, { overwrite: true, version: 't0' })
+    ).toMatchObject({ reason: 'changed' })
+    expect(write).not.toHaveBeenCalled()
+  })
+
+  it('replaces the draft of that version', async () => {
+    repo.readStory.mockResolvedValue(story(draftRow()))
+
+    expect(await recomposeStory(7, { version: 't1' })).toMatchObject({
+      status: 'stored',
+    })
   })
 })
 

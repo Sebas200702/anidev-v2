@@ -10,6 +10,8 @@ import {
   type StoryRecord,
 } from '@news/repositories/news-draft'
 import { buildStoryInput } from '@news/utils/story-input'
+import { newsPublicChange } from '@news/services/public-change'
+import { prepare } from './gate'
 import { loadMaterial } from './material'
 import type { ComposeResult, ComposeSkipReason } from './types'
 import { writeDraft } from './write'
@@ -62,19 +64,29 @@ const compose = async (
     return skip(story.id, 'no-model', quotaExhausted)
   }
   if (!draft) return skip(story.id, 'too-few-facts', quotaExhausted)
+  const ready = await prepare(story, built, draft, previous === null)
   const saved = previous
     ? await newsDraftRepository.replaceDraft(
         story.id,
         previous,
-        draft,
-        isOverwrite
+        ready.draft,
+        isOverwrite,
+        ready.decide,
+        ready.options
       )
-    : await newsDraftRepository.insertDraft(story.id, draft)
+    : await newsDraftRepository.insertDraft(
+        story.id,
+        ready.draft,
+        ready.decide,
+        ready.options
+      )
   if (!saved) {
     return skip(story.id, previous ? 'changed' : 'exists', quotaExhausted)
   }
+  if (saved.isPublished) await newsPublicChange(saved)
   return {
     status: 'stored',
+    isPublished: saved.isPublished,
     storyId: story.id,
     articleId: saved.id,
     slug: saved.slug,
@@ -85,7 +97,11 @@ const compose = async (
 }
 
 /** The story is read under the lock, so a late caller sees the draft. */
-const locked = async (storyId: number, mode: Mode): Promise<ComposeResult> => {
+const locked = async (
+  storyId: number,
+  mode: Mode,
+  version?: string
+): Promise<ComposeResult> => {
   const token = await composeLock.take(storyId)
   if (!token) return skip(storyId, 'busy')
   try {
@@ -93,6 +109,9 @@ const locked = async (storyId: number, mode: Mode): Promise<ComposeResult> => {
     if (!story) return skip(storyId, 'not-found')
     const reason = blocker(story.article, mode)
     if (reason) return skip(storyId, reason)
+    if (version && story.article?.updatedAt !== version) {
+      return skip(storyId, 'changed')
+    }
     const previous = mode === 'compose' ? null : story.article
     return await compose(story, previous, mode === 'overwrite')
   } finally {
@@ -111,6 +130,13 @@ export const composeStory = (storyId: number): Promise<ComposeResult> =>
  */
 export const recomposeStory = (
   storyId: number,
-  { overwrite = false }: { overwrite?: boolean } = {}
+  {
+    overwrite = false,
+    version,
+  }: {
+    overwrite?: boolean
+    /** An editor's: a draft saved since is left alone. */
+    version?: string
+  } = {}
 ): Promise<ComposeResult> =>
-  locked(storyId, overwrite ? 'overwrite' : 'recompose')
+  locked(storyId, overwrite ? 'overwrite' : 'recompose', version)

@@ -23,8 +23,7 @@ export type ReviewResult =
       ok: true
       /** Set when a public page changed. */
       purge?: PurgeResult
-      /** Drafts stored by a write action. */
+      /** Drafts stored by a rewrite. */
       written?: number
-      message?: string
     }
   | { ok: false; reason: ReviewRefusal; message: string; warnings?: number }

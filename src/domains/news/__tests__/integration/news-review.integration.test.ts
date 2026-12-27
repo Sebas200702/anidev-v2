@@ -7,8 +7,8 @@ import { newsDraftRepository } from '@news/repositories/news-draft'
 import { newsReviewRepository as review } from '@news/repositories/news-review'
 import { eq } from 'drizzle-orm'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
-import { draft, read, values } from './review-support'
-import { addSignal, addStory, removeRows, seedCatalog } from './support'
+import { draft, publishing, read, values } from './review-support'
+import { removeRows, seedCatalog } from './support'
 
 vi.mock('@config/env', () => ({
   env: { NODE_ENV: 'test', DATABASE_URL: process.env.DATABASE_URL },
@@ -36,7 +36,7 @@ describe.skipIf(!enabled)('news-review', () => {
       id,
       version: (await read(id)).updatedAt,
       values,
-      publish: { approvedBy: null as unknown as string },
+      publish: await publishing(id),
     })
     const published = await read(id)
     expect(published.status).toBe('published')
@@ -48,7 +48,7 @@ describe.skipIf(!enabled)('news-review', () => {
       id,
       version: (await read(id)).updatedAt,
       values,
-      publish: { approvedBy: null as unknown as string },
+      publish: await publishing(id),
     })
     expect((await read(id)).publishedAt).toBe(published.publishedAt)
   })
@@ -90,25 +90,30 @@ describe.skipIf(!enabled)('news-review', () => {
         storyId,
         story.article as NonNullable<typeof story.article>,
         written,
-        overwrite
+        overwrite,
+        () => [],
+        { canPublish: false, shown: story.shown }
       )
     expect(await replace(false)).toBeNull()
-    expect(await replace(true)).toEqual({ id, slug: 'frozen' })
+    expect(await replace(true)).toMatchObject({ id, slug: 'frozen' })
     expect((await read(id)).body).toEqual([
       ...values.body,
       { type: 'note', text: 'Mine' },
     ])
   })
 
-  it('lists the queue with sources and warnings', async () => {
-    const waiting = await addStory()
-    await addSignal(waiting, 'https://example.com/waiting')
-    const stories = await review.listWaiting(50)
-    expect(stories.find((s) => s.id === waiting)).toMatchObject({
-      headline: 'Source title',
-      sources: ['Anime Corner'],
+  it('lists the drafts and what was published, with who approved', async () => {
+    const { id } = await draft([], 'listed')
+    expect(await review.listDraftIds(50)).toContain(id)
+
+    const { updatedAt: version } = await read(id)
+    await review.write({ id, version, publish: await publishing(id) })
+
+    expect(await review.listDraftIds(50)).not.toContain(id)
+    expect((await review.listPublished(50))[0]).toMatchObject({
+      id,
+      title: 'News IT',
+      approvedVia: 'person',
     })
-    const drafts = await review.listArticles('draft', 50)
-    expect(drafts[0]).toMatchObject({ warnings: 0 })
   })
 })

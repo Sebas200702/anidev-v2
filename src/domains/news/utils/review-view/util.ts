@@ -4,7 +4,7 @@
  * @module domains/news/utils/review-view/util
  */
 import { newsFactsSchema } from '@news/schemas'
-import type { NewsBlock, NewsCheckFlag } from '@news/types'
+import type { NewsBlock } from '@news/types'
 
 export interface EditableBlock {
   type: 'paragraph' | 'heading' | 'list'
@@ -53,32 +53,6 @@ export const factRows = (
     }
   }
   return [...rows.values()]
-}
-
-const LABELS: Record<NewsCheckFlag['kind'], string> = {
-  number: 'Unsupported number',
-  date: 'Check the date',
-  quote: 'Unsupported quote',
-  name: 'Unsupported name',
-  phrase: 'Unsupported phrase',
-  spelling: 'Check the spelling',
-  'fact-id': 'Unknown fact cited',
-  'no-fact': 'No fact behind it',
-  'source-conflict': 'Sources disagree',
-}
-
-export const flagLabel = ({ kind }: NewsCheckFlag): string => LABELS[kind]
-
-export const writerLabel = ({
-  composedBy,
-  modelName,
-}: {
-  composedBy: 'model' | 'template' | 'person'
-  modelName: string | null
-}): string => {
-  if (composedBy === 'template') return 'Template'
-  if (composedBy === 'model') return modelName ?? 'Model'
-  return modelName ? `Person, from ${modelName}` : 'Person'
 }
 
 export const ageLabel = (since: string, now = Date.now()): string => {

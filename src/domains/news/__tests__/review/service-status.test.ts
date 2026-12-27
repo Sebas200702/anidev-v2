@@ -18,8 +18,8 @@ vi.mock('@news/services/news-artwork', async () => ({
 vi.mock('@news/services/composer', async () => ({
   recomposeStory: (await import('./service-support')).recompose,
 }))
-vi.mock('@news/services/review/after-change', async () => ({
-  afterPublicChange: (await import('./service-support')).changed,
+vi.mock('@news/services/public-change/service', async () => ({
+  newsPublicChange: (await import('./service-support')).changed,
 }))
 
 const { reviewService } = await import('@news/services/review')
@@ -59,7 +59,10 @@ describe('status changes', () => {
 describe('rewrite', () => {
   it('rewrites an untouched machine draft', async () => {
     expect((await reviewService.rewrite(7, 'v1', false)).ok).toBe(true)
-    expect(recompose).toHaveBeenCalledWith(3, { overwrite: false })
+    expect(recompose).toHaveBeenCalledWith(3, {
+      overwrite: false,
+      version: 'v1',
+    })
   })
 
   it.each([{ composedBy: 'person' }, { approvedAt: '2026-12-01' }])(
@@ -70,7 +73,10 @@ describe('rewrite', () => {
       expect(asked).toMatchObject({ ok: false, reason: 'confirm-overwrite' })
       expect(recompose).not.toHaveBeenCalled()
       await reviewService.rewrite(7, 'v1', true)
-      expect(recompose).toHaveBeenCalledWith(3, { overwrite: true })
+      expect(recompose).toHaveBeenCalledWith(3, {
+        overwrite: true,
+        version: 'v1',
+      })
     }
   )
 
@@ -79,5 +85,13 @@ describe('rewrite', () => {
     const result = await reviewService.rewrite(7, 'v1', true)
     expect(result).toMatchObject({ ok: false, reason: 'status' })
     expect(recompose).not.toHaveBeenCalled()
+  })
+})
+
+describe('rewrite of a draft saved meanwhile', () => {
+  it('answers stale', async () => {
+    recompose.mockResolvedValue({ status: 'skipped', reason: 'changed' })
+    const result = await reviewService.rewrite(7, 'v1', false)
+    expect(result).toMatchObject({ ok: false, reason: 'stale' })
   })
 })

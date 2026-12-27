@@ -5,10 +5,10 @@ const env = vi.hoisted(() => ({
 }))
 const repo = vi.hoisted(() => ({
   readArticle: vi.fn(),
-  listArticles: vi.fn(),
-  listWaiting: vi.fn(),
+  listDraftIds: vi.fn(),
+  listPublished: vi.fn(),
 }))
-const view = vi.hoisted(() => ({ edit: vi.fn(), preview: vi.fn() }))
+const view = vi.hoisted(() => ({ edit: vi.fn(), card: vi.fn() }))
 vi.mock('@config/env', () => ({ env }))
 vi.mock('@news/repositories/news-review', () => ({
   newsReviewRepository: repo,
@@ -16,8 +16,8 @@ vi.mock('@news/repositories/news-review', () => ({
 vi.mock('@news/services/review-pages/edit', () => ({
   loadEditView: view.edit,
 }))
-vi.mock('@news/services/review-pages/preview', () => ({
-  loadPreview: view.preview,
+vi.mock('@news/services/review-pages/card', () => ({
+  loadCard: view.card,
 }))
 
 const { reviewPageService } = await import('@news/services/review-pages')
@@ -26,7 +26,6 @@ const locals = (user: object | null) => ({ user }) as unknown as App.Locals
 const pages = [
   ['queue', (who: App.Locals) => reviewPageService.queue(who)],
   ['review', (who: App.Locals) => reviewPageService.article(who, '7')],
-  ['preview', (who: App.Locals) => reviewPageService.preview(who, '7')],
 ] as const
 
 const reads = [...Object.values(repo), ...Object.values(view)]
@@ -34,10 +33,9 @@ const reads = [...Object.values(repo), ...Object.values(view)]
 beforeEach(() => {
   env.NEWS_EDITOR_IDS = 'ed-1'
   vi.clearAllMocks()
-  repo.listArticles.mockResolvedValue([])
-  repo.listWaiting.mockResolvedValue([])
+  repo.listDraftIds.mockResolvedValue([])
+  repo.listPublished.mockResolvedValue([])
   view.edit.mockResolvedValue({})
-  view.preview.mockResolvedValue({})
 })
 
 describe.each(pages)('%s page', (_, load) => {

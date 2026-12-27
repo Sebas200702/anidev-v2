@@ -13,12 +13,12 @@ const lines = (text: string) =>
     .map((line) => line.trim())
     .filter(Boolean)
 
-const textBlock = ({ type, text }: NewsContent['blocks'][number]): NewsBlock =>
-  type === 'list' ? { type, items: lines(text) } : { type, text }
+const isText = ({ type }: NewsBlock) =>
+  type === 'paragraph' || type === 'heading' || type === 'list'
 
 /**
- * The trailer and catalog blocks come from the stored body, never from the
- * client; the trailer follows the first paragraph.
+ * The stored body with the editor's words and artwork. Every other block stays;
+ * a text block without words goes.
  *
  * @throws {import('zod').ZodError} When the result is not a valid body
  */
@@ -26,14 +26,16 @@ export const buildBody = (
   content: NewsContent,
   stored: NewsBlock[]
 ): NewsBlock[] => {
-  const body = content.blocks.map(textBlock)
-  const trailer = stored.find((block) => block.type === 'trailer')
-  if (content.keepTrailer && trailer) {
-    const first = body.findIndex((block) => block.type === 'paragraph')
-    body.splice(first + 1, 0, trailer)
-  }
-  body.push(...stored.filter((block) => block.type === 'catalog'))
-  if (content.note) body.push({ type: 'note', text: content.note })
+  const written = new Map(content.blocks.map((b) => [b.from, b.text]))
+  const body = stored.flatMap((block, index): NewsBlock[] => {
+    if (block.type === 'artwork') return []
+    if (!isText(block)) return [block]
+    const text = written.get(index)
+    if (!text) return []
+    return block.type === 'list'
+      ? [{ type: block.type, items: lines(text) }]
+      : [{ ...block, text } as NewsBlock]
+  })
   const art = (place: 'opening' | 'inline', mediaId: number): NewsBlock => ({
     type: 'artwork',
     place,

@@ -7,7 +7,7 @@ import type { NewsDraft } from '@news/types'
 import { NEWS_LANGUAGE } from '@news/utils/story-input'
 import { wrapDb } from '@shared/errors/db-errors'
 import { findPendingIds, findStory } from './queries'
-import type { ExistingArticle } from './types'
+import type { Decide, ExistingArticle, GateOptions } from './types'
 import { insertArticle, updateMachineDraft } from './writes'
 
 export const newsDraftRepository = {
@@ -15,17 +15,24 @@ export const newsDraftRepository = {
     wrapDb('[NEWS_STORY]', {}, () => findStory(storyId, NEWS_LANGUAGE)),
   pendingStoryIds: (limit: number) =>
     wrapDb('[NEWS_PENDING]', {}, () => findPendingIds(limit)),
-  insertDraft: (storyId: number, draft: NewsDraft) =>
+  insertDraft: (
+    storyId: number,
+    draft: NewsDraft,
+    decide: Decide,
+    options: GateOptions
+  ) =>
     wrapDb('[NEWS_DRAFT_INSERT]', {}, () =>
-      insertArticle(storyId, NEWS_LANGUAGE, draft)
+      insertArticle(storyId, NEWS_LANGUAGE, draft, decide, options)
     ),
   replaceDraft: (
     storyId: number,
     article: ExistingArticle,
     draft: NewsDraft,
-    isOverwrite = false
+    isOverwrite: boolean,
+    decide: Decide,
+    options: GateOptions
   ) =>
     wrapDb('[NEWS_DRAFT_REPLACE]', {}, () =>
-      updateMachineDraft(storyId, article, draft, isOverwrite)
+      updateMachineDraft(storyId, article, draft, isOverwrite, decide, options)
     ),
 }

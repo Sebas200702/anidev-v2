@@ -18,6 +18,7 @@ import { isPublicRoute } from '@config/public-routes'
 import { resolveAuthActor } from '@auth/middleware'
 import { isRealUser } from '@auth/utils/is-real-user'
 import { createRateLimitedResponse } from '@middleware/rate-limit'
+import { isHidden } from '@news/middleware/editor-gate'
 import { applyHtmlCache, isCacheableHtmlRequest } from '@middleware/html-cache'
 import { applyServerTiming } from '@middleware/request-timing'
 import { applySecurityHeaders } from '@middleware/security-headers'
@@ -40,19 +41,16 @@ import {
   sessionHintToSet,
 } from './request-guards'
 
-// Init at load: `@sentry/astro` only configures page renders, so API-first
-// traffic would never wire the pino bridge (no-op without SENTRY_DSN).
+// At load: `@sentry/astro` only covers page renders (no-op without SENTRY_DSN).
 initAstroSentry()
 
 /**
  * Populates `locals.user` and `locals.session` from auth cookies when present.
  *
  * Runs on every Astro request. Skips auth resolution for login/register paths
- * and when no session cookies are sent. On protected routes, clears locals when
- * resolution yields no user.
+ * and without session cookies. Protected routes clear locals without a user.
  *
- * @param context - Astro middleware context for the current request, including
- * `url`, `request`, and `locals`.
+ * @param context - Context of the current request (`url`, `request`, `locals`).
  * @param next - Continues the middleware chain and route handling.
  * @returns The downstream middleware or route `Response` from `next()`.
  *
@@ -62,8 +60,9 @@ initAstroSentry()
  */
 const handleRequest: MiddlewareHandler = async (context, next) => {
   const { pathname } = context.url
-  const incomingRequestId = context.request.headers.get('x-request-id')
-  const requestId = resolveRequestId(incomingRequestId)
+  const requestId = resolveRequestId(
+    context.request.headers.get('x-request-id')
+  )
   context.locals.requestId = requestId
   const startedAt = Date.now()
   const cookieHeader = context.request.headers.get('cookie')
@@ -91,6 +90,7 @@ const handleRequest: MiddlewareHandler = async (context, next) => {
 
   const finish = <T>(response: T): T => {
     logRequest(context, response, requestId, startedAt)
+    if (isHidden(response)) return response
     const hinted = applySessionHint(response)
     const cached = applyHtmlCache(hinted, {
       method: context.request.method,

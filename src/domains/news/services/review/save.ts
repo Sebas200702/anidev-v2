@@ -1,34 +1,22 @@
 /**
- * Save and publish: one write, on the version the editor was working on.
- * Only `publish` sets `published`, `approved_at` and `approved_by`.
+ * An editor's Save: one write, on the version the editor was working on. It
+ * never publishes.
  *
  * @module domains/news/services/review/save
  */
 import { newsReviewRepository } from '@news/repositories/news-review'
+import { newsPublicChange } from '@news/services/public-change'
 import type { NewsContent } from '@news/utils/editor-body'
-import { afterPublicChange } from './after-change'
 import { ownsArtwork, publishRefusal } from './checks'
 import { draftOf } from './draft'
+import { entryChoice } from './entry'
 import { onVersion } from './load'
 import { refuse } from './refuse'
-import { entryChoice } from './entry'
 import type { ReviewResult } from './types'
 
-/** Only a public page needs its caches cleared. */
-const published = async (
-  saved: { id: number; slug: string },
-  isPublish: boolean,
-  before: string
-): Promise<ReviewResult> =>
-  isPublish || before === 'published'
-    ? { ok: true, purge: await afterPublicChange(saved) }
-    : { ok: true }
-
-/** `editorId` is set by Publish only. */
 export const saveArticle = (
   id: number,
-  content: NewsContent,
-  editorId?: string
+  content: NewsContent
 ): Promise<ReviewResult> =>
   onVersion(id, content.version, async (article) => {
     if (article.status === 'discarded') return refuse('status')
@@ -37,9 +25,10 @@ export const saveArticle = (
     if (!(await ownsArtwork(content))) return refuse('artwork')
 
     const values = draftOf(article, content)
-    const publish = editorId ? { approvedBy: editorId } : undefined
+    const isPublic = article.status === 'published'
+    // A correction of a public article obeys the rules of a publish.
     const refused =
-      publish &&
+      isPublic &&
       (await publishRefusal(article, values, content.confirmWarnings))
     if (refused) return refused
 
@@ -48,8 +37,9 @@ export const saveArticle = (
       version: content.version,
       values,
       link: choice.link,
-      publish,
     })
-    if (!saved) return refuse('stale')
-    return published(saved, publish !== undefined, article.status)
+    if (!saved || saved === 'changed') return refuse('stale')
+    return isPublic
+      ? { ok: true, purge: await newsPublicChange(saved) }
+      : { ok: true }
   })

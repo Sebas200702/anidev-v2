@@ -5,6 +5,8 @@
  *
  * @property NEWS_EDITOR_IDS - Comma separated account ids that may review and
  *   publish news. Unset or empty: nobody is an editor.
+ * @property NEWS_AUTO_PUBLISH - Exactly `true`: an article without any doubt
+ *   publishes itself (10 a day). Anything else: a person approves all.
  * @property CLOUDFLARE_ZONE_ID - Zone of the site, to purge edited news pages.
  * @property CLOUDFLARE_PURGE_TOKEN - API token with "Cache Purge" on that
  *   zone. Without both, a correction shows when the edge copy expires.
@@ -13,6 +15,7 @@ import { optionalSecret } from '@config/env-fields'
 
 export const newsEnvShape = {
   NEWS_EDITOR_IDS: optionalSecret,
+  NEWS_AUTO_PUBLISH: optionalSecret,
   CLOUDFLARE_ZONE_ID: optionalSecret,
   CLOUDFLARE_PURGE_TOKEN: optionalSecret,
 }

@@ -16,6 +16,24 @@ vi.mock('@news/components/review-form/send', () => ({ send: vi.fn() }))
 describe('review actions', () => {
   beforeEach(() => vi.clearAllMocks())
 
+  it('sends the confirmation of a save with warnings', async () => {
+    vi.mocked(send)
+      .mockResolvedValueOnce({
+        ok: false,
+        status: 409,
+        reason: 'confirm-warnings',
+        warnings: 1,
+      })
+      .mockResolvedValueOnce({ ok: false, status: 500 })
+    vi.mocked(confirmAction).mockResolvedValue('confirm')
+    const form = document.createElement('form')
+
+    await run(form, 'save', form, false)
+    expect(vi.mocked(send).mock.calls[1]?.[2]).toMatchObject({
+      confirmWarnings: true,
+    })
+  })
+
   it('stays silent when the editor declines an overwrite', async () => {
     vi.mocked(send).mockResolvedValue({
       ok: false,

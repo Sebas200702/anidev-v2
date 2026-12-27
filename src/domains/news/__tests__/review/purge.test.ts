@@ -8,19 +8,29 @@ vi.mock('@config/env', () => ({
 vi.mock('@lib/cloudflare/purge', () => ({ purgeUrls: purge }))
 vi.mock('@news/cache/news', () => ({ clearNewsArticle: clear }))
 
-const { afterPublicChange } = await import('@news/services/review/after-change')
+const { newsPublicChange } = await import('@news/services/public-change')
 
-describe('afterPublicChange', () => {
-  beforeEach(() => vi.clearAllMocks())
+describe('newsPublicChange', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    clear.mockResolvedValue(true)
+  })
+
+  it('reports failed when Dragonfly was not cleared', async () => {
+    clear.mockResolvedValue(false)
+    purge.mockResolvedValue('purged')
+    expect(await newsPublicChange({ id: 7, slug: 'a-title' })).toBe('failed')
+    expect(purge).toHaveBeenCalled()
+  })
 
   it('clears Dragonfly, then purges exactly the affected URLs', async () => {
     const order: string[] = []
-    clear.mockImplementation(async () => order.push('clear'))
+    clear.mockImplementation(async () => order.push('clear') > 0)
     purge.mockImplementation(async () => {
       order.push('purge')
       return 'purged'
     })
-    expect(await afterPublicChange({ id: 7, slug: 'a-title' })).toBe('purged')
+    expect(await newsPublicChange({ id: 7, slug: 'a-title' })).toBe('purged')
     expect(order).toEqual(['clear', 'purge'])
     expect(clear).toHaveBeenCalledWith(7)
     const tabs = [

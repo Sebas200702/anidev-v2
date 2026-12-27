@@ -38,7 +38,8 @@ export const editorRoute =
   <T>({ schema, isAi, run }: Options<T>): APIRoute =>
   async (context) => {
     const editorId = editorIdOf(context.locals)
-    if (!editorId) return context.rewrite('/404')
+    // `editor-gate` already answered visitors; this route still checks.
+    if (!editorId) return new Response(null, { status: 404 })
     if (isAi?.(context)) {
       const budget = await enforceRateLimit(
         [`rl:news-ai:${editorId}`],

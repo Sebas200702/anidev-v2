@@ -6,6 +6,7 @@
 import { db } from '@db/client'
 import { newsArticle } from '@db/schemas/news-article'
 import { newsStoryEntity } from '@db/schemas/news-story'
+import { shownSql } from '@news/repositories/news-article'
 import { and, eq, sql } from 'drizzle-orm'
 import type { ArticleStatus, ReviewWrite } from './types'
 
@@ -50,9 +51,28 @@ const chooseLink = async (
 }
 
 /**
+ * Locks the story before its article, the order the scraper uses, so no
+ * source or link lands between this comparison and the commit.
+ */
+const isStillShown = async (tx: Tx, id: number, shown: string) => {
+  const [article] = await tx
+    .select({ storyId: newsArticle.storyId })
+    .from(newsArticle)
+    .where(eq(newsArticle.id, id))
+  if (!article) return true
+  const { storyId } = article
+  await tx.execute(
+    sql`SELECT 1 FROM news_story WHERE id = ${storyId} FOR UPDATE`
+  )
+  const found = await tx.execute(shownSql(storyId))
+  return (found.rows[0] as { shown: string }).shown === shown
+}
+
+/**
  * The slug is never written here: it freezes with what the composer gave it.
  *
- * @returns `null` when the version is no longer current.
+ * @returns `null` when the version is no longer current, `changed` when the
+ * sources or links are not the ones a publish was shown.
  */
 export const writeArticle = ({
   id,
@@ -62,6 +82,9 @@ export const writeArticle = ({
   publish,
 }: ReviewWrite) =>
   db.transaction(async (tx) => {
+    if (publish && !(await isStillShown(tx, id, publish.shown))) {
+      return 'changed' as const
+    }
     const [row] = await tx
       .update(newsArticle)
       .set({
@@ -72,6 +95,7 @@ export const writeArticle = ({
           publishedAt: sql`coalesce(${newsArticle.publishedAt}, now())`,
           approvedAt: sql`now()`,
           approvedBy: publish.approvedBy,
+          approvedVia: 'person' as const,
         }),
       })
       .where(sameVersion(id, version))

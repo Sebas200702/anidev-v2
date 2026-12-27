@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   article,
   changed,
-  input,
+  asShown,
   repo,
   resetMocks,
   written,
@@ -19,8 +19,8 @@ vi.mock('@news/services/news-artwork', async () => ({
 vi.mock('@news/services/composer', async () => ({
   recomposeStory: (await import('./service-support')).recompose,
 }))
-vi.mock('@news/services/review/after-change', async () => ({
-  afterPublicChange: (await import('./service-support')).changed,
+vi.mock('@news/services/public-change/service', async () => ({
+  newsPublicChange: (await import('./service-support')).changed,
 }))
 
 const { reviewService } = await import('@news/services/review')
@@ -28,41 +28,35 @@ const { reviewService } = await import('@news/services/review')
 beforeEach(resetMocks)
 
 describe('publish', () => {
-  it('stamps the editor', async () => {
-    const result = await reviewService.publish(7, input, 'ed-1')
+  it('stamps the editor and changes no text', async () => {
+    const result = await reviewService.publish(7, asShown, 'ed-1')
     expect(result.ok).toBe(true)
-    expect(written().publish).toEqual({ approvedBy: 'ed-1' })
+    expect(written()).toEqual({
+      id: 7,
+      version: 'v1',
+      publish: { approvedBy: 'ed-1', shown: asShown.shown },
+    })
     expect(changed).toHaveBeenCalledOnce()
   })
 
   it.each([
     ['another language', { language: 'es' }, false, 'language'],
     ['an adult entry', {}, true, 'adult'],
+    ['an empty title', { title: '  ' }, false, 'empty'],
+    ['no paragraph', { body: [article.body[1]] }, false, 'empty'],
+    ['a published article', { status: 'published' }, false, 'status'],
   ])('refuses %s', async (_, patch, isAdult, reason) => {
     repo.readArticle.mockResolvedValue({ ...article, ...patch })
     repo.hasAdultLink.mockResolvedValue(isAdult)
-    const result = await reviewService.publish(7, input, 'ed-1')
+    const result = await reviewService.publish(7, asShown, 'ed-1')
     expect(result).toMatchObject({ ok: false, reason })
-    expect(repo.write).not.toHaveBeenCalled()
-  })
-
-  it.each([
-    ['title', { title: '  ' }],
-    ['body', { blocks: [{ type: 'heading' as const, text: 'H' }] }],
-  ])('refuses an empty %s', async (_, patch) => {
-    const result = await reviewService.publish(
-      7,
-      { ...input, ...patch },
-      'ed-1'
-    )
-    expect(result).toMatchObject({ ok: false, reason: 'empty' })
     expect(repo.write).not.toHaveBeenCalled()
   })
 
   it('asks before publishing over warnings', async () => {
     const checkFlags = [{ kind: 'date', text: '', block: 0 }]
     repo.readArticle.mockResolvedValue({ ...article, checkFlags })
-    const asked = await reviewService.publish(7, input, 'ed-1')
+    const asked = await reviewService.publish(7, asShown, 'ed-1')
     expect(asked).toMatchObject({
       ok: false,
       reason: 'confirm-warnings',
@@ -71,9 +65,20 @@ describe('publish', () => {
     expect(repo.write).not.toHaveBeenCalled()
     const done = await reviewService.publish(
       7,
-      { ...input, confirmWarnings: true },
+      { ...asShown, confirmWarnings: true },
       'ed-1'
     )
     expect(done.ok).toBe(true)
+  })
+
+  it('is stale when the story gained sources or links', async () => {
+    repo.write.mockResolvedValue('changed')
+    const result = await reviewService.publish(7, asShown, 'ed-1')
+    expect(result).toMatchObject({
+      ok: false,
+      reason: 'stale',
+      message: expect.stringMatching(/sources or links.*reload/i),
+    })
+    expect(changed).not.toHaveBeenCalled()
   })
 })

@@ -1,11 +1,9 @@
 /**
- * The actions that call the writer.
+ * The action that calls the writer.
  *
  * @module domains/news/services/review/write
  */
 import {
-  composePending,
-  composeStory,
   type ComposeResult,
   type ComposeSkipReason,
   recomposeStory,
@@ -13,8 +11,6 @@ import {
 import { onVersion } from './load'
 import { refuse } from './refuse'
 import type { ReviewResult } from './types'
-
-const NEXT = 3
 
 const SKIPPED: Record<ComposeSkipReason, string> = {
   'not-found': 'That story does not exist.',
@@ -27,22 +23,13 @@ const SKIPPED: Record<ComposeSkipReason, string> = {
   changed: 'The draft changed while it was being written. Reload the page.',
 }
 
-const toResult = (result: ComposeResult): ReviewResult =>
-  result.status === 'stored'
-    ? { ok: true, written: 1 }
-    : refuse('not-written', { message: SKIPPED[result.reason] })
+const toResult = (result: ComposeResult): ReviewResult => {
+  if (result.status === 'stored') return { ok: true, written: 1 }
+  const reason = result.reason === 'changed' ? 'stale' : 'not-written'
+  return refuse(reason, { message: SKIPPED[result.reason] })
+}
 
 export const writeActions = {
-  writeStory: async (storyId: number): Promise<ReviewResult> =>
-    toResult(await composeStory(storyId)),
-
-  async writeNext(): Promise<ReviewResult> {
-    const { results, stopped } = await composePending({ limit: NEXT })
-    const written = results.filter((r) => r.status === 'stored').length
-    const note = stopped === 'quota' ? ' The AI quota ran out.' : ''
-    return { ok: true, written, message: `${written} drafts written.${note}` }
-  },
-
   /** Text a person wrote or approved is replaced only when asked to. */
   rewrite: (
     id: number,
@@ -55,7 +42,10 @@ export const writeActions = {
         article.composedBy === 'person' || article.approvedAt !== null
       if (isOwned && !overwrite) return refuse('confirm-overwrite')
       return toResult(
-        await recomposeStory(article.storyId, { overwrite: isOwned })
+        await recomposeStory(article.storyId, {
+          overwrite: isOwned,
+          version,
+        })
       )
     }),
 }

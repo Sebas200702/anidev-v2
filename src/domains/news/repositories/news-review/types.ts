@@ -1,6 +1,7 @@
 /**
  * @module domains/news/repositories/news-review/types
  */
+import type { Doubt } from '@news/utils/news-doubts'
 import type {
   NewsBlock,
   NewsCheckFlag,
@@ -24,8 +25,10 @@ export interface ReviewArticle {
   standfirst: string
   body: unknown
   checkFlags: NewsCheckFlag[]
+  doubts: Doubt[]
   publishedAt: string | null
   approvedAt: string | null
+  createdAt: string
   /** As PostgreSQL prints it: the version an edit is based on. */
   updatedAt: string
 }
@@ -47,34 +50,26 @@ export interface ReviewSignal {
 export interface ReviewWrite {
   id: number
   version: string
-  values: {
+  /** The editor's text; a publish from the queue changes none. */
+  values?: {
     title: string
     standfirst: string
     body: NewsBlock[]
     checkFlags: NewsCheckFlag[]
+    doubts: Doubt[]
     composedBy: Writer
   }
   /** Set when the editor chose another entry, or none. */
   link?: { entry: { type: NewsEntityType; id: number } | null }
-  publish?: { approvedBy: string }
+  /** `shown`: the sources and links the editor saw. */
+  publish?: { approvedBy: string; shown: string }
 }
 
-export interface QueueArticle {
+export interface PublishedArticle {
   id: number
-  status: ArticleStatus
+  slug: string
   title: string
-  type: NewsStoryType
-  composedBy: Writer
-  modelName: string | null
-  warnings: number
-  sources: string[]
-  createdAt: string
-}
-
-export interface QueueStory {
-  id: number
-  type: NewsStoryType
-  headline: string
-  sources: string[]
-  createdAt: string
+  version: string
+  publishedAt: string
+  approvedVia: 'person' | 'system'
 }

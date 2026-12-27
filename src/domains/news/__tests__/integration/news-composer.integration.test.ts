@@ -15,6 +15,9 @@ vi.mock('@config/env', () => ({
   },
 }))
 vi.mock('@ai/agents/news-writer/agent', () => ({ writeNewsArticle: vi.fn() }))
+vi.mock('@ai/agents/news-checker', () => ({
+  checkNewsArticle: async () => ({ ok: false }),
+}))
 
 const load = async () => ({
   ...(await import('@db/client')),

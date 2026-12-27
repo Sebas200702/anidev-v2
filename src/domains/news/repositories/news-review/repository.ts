@@ -16,16 +16,14 @@ export const newsReviewRepository = {
     wrapDb('[NEWS_REVIEW_LINKS]', {}, () => queries.findLinks(storyId)),
   readSignals: (storyId: number) =>
     wrapDb('[NEWS_REVIEW_SIGNALS]', {}, () => queries.findSignals(storyId)),
+  readShown: (storyId: number) =>
+    wrapDb('[NEWS_REVIEW_SHOWN]', {}, () => queries.findShown(storyId)),
   hasAdultLink: (storyId: number) =>
     wrapDb('[NEWS_REVIEW_ADULT]', {}, () => queries.findAdultLink(storyId)),
-  listArticles: (status: ArticleStatus, limit: number) =>
-    wrapDb('[NEWS_REVIEW_QUEUE]', {}, () =>
-      queries.findQueueArticles(status, limit)
-    ),
-  listWaiting: (limit: number) =>
-    wrapDb('[NEWS_REVIEW_WAITING]', {}, () =>
-      queries.findWaitingStories(limit)
-    ),
+  listDraftIds: (limit: number) =>
+    wrapDb('[NEWS_REVIEW_QUEUE]', {}, () => queries.findDraftIds(limit)),
+  listPublished: (limit: number) =>
+    wrapDb('[NEWS_REVIEW_PUBLISHED]', {}, () => queries.findPublished(limit)),
   write: (input: ReviewWrite) =>
     wrapDb('[NEWS_REVIEW_WRITE]', {}, () => writeArticle(input)),
   transition: (

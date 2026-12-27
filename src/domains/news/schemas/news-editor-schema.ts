@@ -10,11 +10,10 @@ import { z } from 'zod'
 import { plainText } from './news-body-schema'
 
 const blockSchema = z.strictObject({
-  type: z.enum(['paragraph', 'heading', 'list']),
   /** A list has one item per line. */
   text: plainText(4000),
-  /** Index of the block it was in the stored body, to keep its warnings. */
-  from: z.number().int().min(0).max(200).optional(),
+  /** Index in the stored body; the type of the block stays what it was. */
+  from: z.number().int().min(0).max(200),
 })
 
 const version = z.string().min(1).max(64)
@@ -23,8 +22,6 @@ export const newsContentSchema = z.strictObject({
   title: plainText(200),
   standfirst: plainText(500),
   blocks: z.array(blockSchema).min(1).max(60),
-  note: z.union([plainText(1000), z.literal('')]),
-  keepTrailer: z.boolean(),
   entry: z
     .strictObject({ type: z.enum(NEWS_ENTITY_TYPES), id: int32IdSchema })
     .nullable(),
@@ -44,6 +41,13 @@ export const newsSaveRequestSchema = z.object({
 })
 
 const versionOnly = z.strictObject({ version })
+/** Publishes the stored article as the queue showed it. */
+export const newsPublishSchema = z.strictObject({
+  version,
+  /** Fingerprint of the sources and links on screen. */
+  shown: z.string().regex(/^[0-9a-f]{32}$/),
+  confirmWarnings: z.boolean().optional(),
+})
 const action = <A extends string, B extends z.ZodType>(name: A, body: B) =>
   z.object({
     params: z.object({ id, action: z.literal(name) }),
@@ -52,7 +56,7 @@ const action = <A extends string, B extends z.ZodType>(name: A, body: B) =>
   })
 
 export const newsActionRequestSchema = z.union([
-  action('publish', newsContentSchema),
+  action('publish', newsPublishSchema),
   action('unpublish', versionOnly),
   action('discard', versionOnly),
   action('restore', versionOnly),
@@ -61,15 +65,3 @@ export const newsActionRequestSchema = z.union([
     z.strictObject({ version, overwrite: z.boolean().optional() })
   ),
 ])
-
-export const newsStoryDraftRequestSchema = z.object({
-  params: z.object({ storyId: id }),
-  query,
-  body: z.strictObject({}),
-})
-
-export const newsNextDraftsRequestSchema = z.object({
-  params: z.object({}),
-  query,
-  body: z.strictObject({}),
-})

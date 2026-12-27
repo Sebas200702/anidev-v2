@@ -5,7 +5,7 @@
  * @module domains/news/components/review-form/client
  */
 import { type Action, run } from './actions'
-import { addBlock, applyTemplate, onChoice, removeBlock } from './edits'
+import { onChoice } from './choices'
 
 let dirty = false
 
@@ -16,16 +16,7 @@ const warn = (event: BeforeUnloadEvent) => {
 }
 
 const click = async (form: HTMLFormElement, button: HTMLButtonElement) => {
-  const { action, add, remove, useTemplate: template } = button.dataset
-  if (add) return addBlock(form, add)?.focus()
-  if (remove !== undefined) {
-    dirty = true
-    return removeBlock(button)
-  }
-  if (template !== undefined) {
-    dirty = true
-    return applyTemplate(form, button)
-  }
+  const { action } = button.dataset
   if (!action) return
   const wasDirty = dirty
   button.disabled = true

@@ -15,7 +15,13 @@ export const failure = (code: 'no-quota' | 'no-provider') => ({
   ok: false,
   error: new AiError(code),
 })
-export const story = (article: object | null = null) => ({ id: 7, article })
+export const story = (article: object | null = null) => ({
+  id: 7,
+  type: 'announcement',
+  shown: 'f',
+  links: [],
+  article,
+})
 export const draftRow = (over = {}) => ({
   id: 3,
   status: 'draft',

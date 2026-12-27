@@ -9,22 +9,20 @@ export const review = {
   discard: vi.fn(),
   restore: vi.fn(),
   rewrite: vi.fn(),
-  writeStory: vi.fn(),
-  writeNext: vi.fn(),
 }
 export const limit = vi.fn()
 
 export const content = {
   title: 'Title',
   standfirst: 'Standfirst',
-  blocks: [{ type: 'paragraph', text: 'Text', from: 0 }],
-  note: '',
-  keepTrailer: true,
+  blocks: [{ text: 'Text', from: 0 }],
   entry: null,
   opening: null,
   inline: [],
   version: 'v1',
 }
+
+export const asShown = { version: 'v1', shown: 'a'.repeat(32) }
 
 export const actors = {
   'signed out': null,
@@ -43,8 +41,11 @@ export const call = (
     method: 'POST',
     body: JSON.stringify(body),
   })
-  const rewrite = vi.fn(async () => new Response('404 page', { status: 404 }))
-  const context = { params, request, locals: { user }, rewrite }
+  const rewrite = vi.fn(
+    async (_: URL) => new Response('404 page', { status: 404 })
+  )
+  const url = new URL(request.url)
+  const context = { params, request, url, locals: { user }, rewrite }
   const response = route(context as never) as Promise<Response>
   return { response, request, rewrite }
 }

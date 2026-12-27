@@ -5,7 +5,7 @@ import { db } from '@db/client'
 import { newsArticle } from '@db/schemas/news-article'
 import { newsSignal } from '@db/schemas/news-signal'
 import { newsStory } from '@db/schemas/news-story'
-import { visibleLink } from '@news/repositories/news-article'
+import { shownSql, visibleLink } from '@news/repositories/news-article'
 import { and, asc, eq, sql } from 'drizzle-orm'
 import type { ExistingArticle, StoryLink, StoryRecord } from './types'
 
@@ -18,6 +18,8 @@ export const findStory = async (
     .from(newsStory)
     .where(eq(newsStory.id, storyId))
   if (!story) return null
+  // First: what arrives after it makes the draft doubtful, never unseen.
+  const found = await db.execute(shownSql(storyId))
   const signals = await db
     .select({
       sourceName: newsSignal.sourceName,
@@ -46,6 +48,7 @@ export const findStory = async (
     )
   return {
     ...story,
+    shown: String(found.rows[0]?.shown),
     signals,
     links: links.rows as unknown as StoryLink[],
     article: (article as ExistingArticle | undefined) ?? null,

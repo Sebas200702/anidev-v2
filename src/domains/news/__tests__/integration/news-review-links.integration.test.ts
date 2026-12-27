@@ -7,7 +7,7 @@ import { newsArticleRepository } from '@news/repositories/news-article'
 import { newsReviewRepository as review } from '@news/repositories/news-review'
 import { eq } from 'drizzle-orm'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
-import { draft, link, read, values } from './review-support'
+import { draft, link, publishing, read, values } from './review-support'
 import { ADULT, removeRows, SAFE, seedCatalog } from './support'
 
 vi.mock('@config/env', () => ({
@@ -28,7 +28,6 @@ describe.skipIf(!enabled)('news-review-links', () => {
       [link('anime', 0.75), link('manga', 0.9)],
       'links'
     )
-    const publish = { approvedBy: null as unknown as string }
     const write = async (
       entry: { type: 'anime' | 'manga'; id: number } | null
     ) =>
@@ -37,7 +36,7 @@ describe.skipIf(!enabled)('news-review-links', () => {
         version: (await read(id)).updatedAt,
         values,
         link: { entry },
-        publish,
+        publish: await publishing(id),
       })
     const shown = async () =>
       (await newsArticleRepository.findPublishedById(id))?.entities.map(
@@ -47,7 +46,7 @@ describe.skipIf(!enabled)('news-review-links', () => {
       id,
       version: (await read(id)).updatedAt,
       values,
-      publish,
+      publish: await publishing(id),
     })
     expect(await shown()).toEqual(['manga'])
     await write({ type: 'anime', id: SAFE })

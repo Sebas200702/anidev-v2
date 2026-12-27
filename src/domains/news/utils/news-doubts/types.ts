@@ -1,0 +1,61 @@
+/**
+ * @module domains/news/utils/news-doubts/types
+ */
+import type { NewsBlock, NewsCheckFlag, NewsStoryType } from '@news/types'
+
+export type DoubtCode =
+  | 'flag'
+  | 'template'
+  | 'type'
+  | 'no-entry'
+  | 'adult'
+  | 'language'
+  | 'empty'
+  | 'no-artwork'
+  | 'reading'
+  | 'no-reading'
+  | 'sources-changed'
+  | 'error'
+  | 'auto-off'
+  | 'daily-limit'
+
+export interface Doubt {
+  code: DoubtCode
+  /** Of a check flag or of a finding of the second reading. */
+  kind?: string
+  /** Words of the article in doubt. */
+  quote?: string
+  detail?: string
+}
+
+export interface ReadingFinding {
+  kind: 'date' | 'name' | 'claim'
+  quote: string
+  reason: string
+}
+
+export type Reading =
+  | { status: 'read'; findings: ReadingFinding[] }
+  | { status: 'failed' | 'skipped' }
+
+export interface GateInput {
+  draft: {
+    title: string
+    body: NewsBlock[]
+    composedBy: 'model' | 'template' | 'person'
+    checkFlags: NewsCheckFlag[]
+  }
+  type: NewsStoryType
+  language: string
+  /** A main catalog entry with confidence 0.9 or more. */
+  hasSureMain: boolean
+  isAdult: boolean
+  reading: Reading
+  /** No source or link came since the story was read. */
+  isStillShown: boolean
+  /** Something unexpected failed while gathering the evidence. */
+  hasFailed: boolean
+  isAutoOn: boolean
+  /** Automatic publications since midnight UTC. */
+  publishedToday: number
+}

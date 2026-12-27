@@ -1,5 +1,5 @@
 /**
- * The form as the JSON the routes take.
+ * The edit form as the JSON the save route takes.
  *
  * @module domains/news/components/review-form/content
  */
@@ -19,17 +19,12 @@ const entryOf = (raw: string | undefined) => {
 export const readContent = (form: HTMLFormElement) => ({
   title: value(form, 'title').trim(),
   standfirst: value(form, 'standfirst').trim(),
-  blocks: [...form.querySelectorAll<HTMLElement>('[data-block]')].flatMap(
-    (block) => {
-      const text = block.querySelector('textarea')?.value.trim() ?? ''
-      const { block: type, from } = block.dataset
-      const origin = from ? { from: Number(from) } : {}
-      return text ? [{ type, text, ...origin }] : []
-    }
-  ),
-  note: value(form, 'note').trim(),
-  keepTrailer:
-    form.querySelector<HTMLInputElement>('[name="trailer"]')?.checked ?? false,
+  blocks: [
+    ...form.querySelectorAll<HTMLTextAreaElement>('textarea[data-from]'),
+  ].flatMap((area) => {
+    const text = area.value.trim()
+    return text ? [{ text, from: Number(area.dataset.from) }] : []
+  }),
   entry: entryOf(checked(form, 'entry')[0]),
   opening: Number(checked(form, 'opening')[0]) || null,
   inline: checked(form, 'inline').map(Number),

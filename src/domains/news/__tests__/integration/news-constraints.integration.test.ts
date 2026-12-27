@@ -93,6 +93,9 @@ describe.skipIf(!enabled)('news constraints on Postgres', () => {
     await expect(
       addArticle(story, { language: 'qc', approvedAt: null })
     ).rejects.toThrow()
+    await expect(
+      addArticle(story, { language: 'qd', approvedVia: null })
+    ).rejects.toThrow()
   })
 
   it('refuses to delete a story that has an article', async () => {

@@ -25,6 +25,7 @@ export const values = {
   standfirst: 'Standfirst',
   body: [{ type: 'paragraph' as const, text: 'Text' }],
   checkFlags: [],
+  doubts: [],
   composedBy: 'person' as const,
 }
 
@@ -41,3 +42,9 @@ export const draft = async (links: ReturnType<typeof link>[], slug: string) => {
   })
   return { storyId, id: article.id }
 }
+
+/** What a publish sends for the story as it is now. */
+export const publishing = async (id: number) => ({
+  approvedBy: null as unknown as string,
+  shown: await review.readShown((await read(id)).storyId),
+})

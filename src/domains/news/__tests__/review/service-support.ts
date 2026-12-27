@@ -27,6 +27,7 @@ export const article = {
     { type: 'trailer', youtubeId: 'abcdefghijk' },
   ],
   checkFlags: [],
+  doubts: [],
   publishedAt: null,
   approvedAt: null,
   updatedAt: 'v1',
@@ -35,14 +36,14 @@ export const article = {
 export const input = {
   title: 'Title',
   standfirst: 'Standfirst',
-  blocks: [{ type: 'paragraph' as const, text: 'Text', from: 0 }],
-  note: '',
-  keepTrailer: true,
+  blocks: [{ text: 'Text', from: 0 }],
   entry: { type: 'anime' as const, id: 10 },
   opening: null as number | null,
   inline: [] as number[],
   version: 'v1',
 }
+
+export const asShown = { version: 'v1', shown: 'a'.repeat(32) }
 
 export const link = {
   type: 'anime',

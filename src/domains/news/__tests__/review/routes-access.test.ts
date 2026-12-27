@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   actors,
+  asShown,
   call,
   content,
   env,
@@ -26,8 +27,6 @@ vi.mock('@utils/logger-util', () => ({
 
 const article = await import('@/pages/api/news/review/articles/[id]')
 const action = await import('@/pages/api/news/review/articles/[id]/[action]')
-const story = await import('@/pages/api/news/review/stories/[storyId]/draft')
-const next = await import('@/pages/api/news/review/drafts')
 
 const routes = [
   ['save', article.PUT, { id: '1' }, content, review.save],
@@ -35,7 +34,7 @@ const routes = [
     'publish',
     action.POST,
     { id: '1', action: 'publish' },
-    content,
+    asShown,
     review.publish,
   ],
   [
@@ -66,8 +65,6 @@ const routes = [
     { version: 'v1' },
     review.rewrite,
   ],
-  ['write one', story.POST, { storyId: '2' }, {}, review.writeStory],
-  ['write next', next.POST, {}, {}, review.writeNext],
 ] as const
 
 beforeEach(resetMocks)
@@ -79,7 +76,7 @@ describe.each(routes)('%s route', (_, route, params, body, service) => {
       const run = call(route, params, body, actors[actor])
       const response = await run.response
       expect(response.status).toBe(404)
-      expect(run.rewrite).toHaveBeenCalledWith('/404')
+      expect([response.body, run.rewrite.mock.calls]).toEqual([null, []])
       expect(run.request.bodyUsed).toBe(false)
       expect(service).not.toHaveBeenCalled()
       expect(limit).not.toHaveBeenCalled()

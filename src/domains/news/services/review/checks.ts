@@ -8,7 +8,8 @@ import {
   type ReviewArticle,
 } from '@news/repositories/news-review'
 import { newsArtworkService } from '@news/services/news-artwork'
-import type { NewsBlock, NewsCheckFlag } from '@news/types'
+import { newsBodySchema } from '@news/schemas'
+import type { NewsCheckFlag } from '@news/types'
 import type { NewsContent } from '@news/utils/editor-body'
 import { publishBlocker } from '@news/utils/publish-rules'
 import { refuse } from './refuse'
@@ -33,13 +34,13 @@ export const ownsArtwork = async ({
 /** @returns `null` when the text may be published. */
 export const publishRefusal = async (
   article: ReviewArticle,
-  next: { title: string; body: NewsBlock[]; checkFlags: NewsCheckFlag[] },
+  next: { title: string; body: unknown; checkFlags: NewsCheckFlag[] },
   isConfirmed = false
 ): Promise<ReviewResult | null> => {
-  if (article.status !== 'draft') return refuse('status')
   const isAdult = await newsReviewRepository.hasAdultLink(article.storyId)
   const { language } = article
-  const blocker = publishBlocker({ ...next, language, isAdult })
+  const body = newsBodySchema.parse(next.body)
+  const blocker = publishBlocker({ ...next, body, language, isAdult })
   if (blocker) return refuse(blocker)
   const warnings = next.checkFlags.length
   if (warnings > 0 && !isConfirmed) {

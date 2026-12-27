@@ -1,37 +1,40 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { clearNewsArticle } from '@news/cache/news'
+import { clearNewsArticle, readNewsGeneration } from '@news/cache/news'
 
-const redis = vi.hoisted(() => ({ scan: vi.fn(), unlink: vi.fn() }))
+const store = vi.hoisted(() => new Map<string, string>())
+const redis = vi.hoisted(() => ({ get: vi.fn(), set: vi.fn() }))
 const warn = vi.hoisted(() => vi.fn())
 vi.mock('@config/env', () => ({ env: {} }))
 vi.mock('@lib/cache/cache-primitives', () => ({}))
 vi.mock('@lib/cache/client', () => ({ redis }))
 vi.mock('@utils/logger-util', () => ({ logger: { warn } }))
 
-const patterns = () => redis.scan.mock.calls.map((call) => call[2])
-
 beforeEach(() => {
   vi.clearAllMocks()
-  redis.scan.mockResolvedValue(['0', []])
+  store.clear()
+  redis.get.mockImplementation(async (key) => store.get(key) ?? null)
+  redis.set.mockImplementation(async (key, value, mode) => {
+    if (mode !== 'NX' || !store.has(key)) store.set(key, value)
+  })
 })
 
-describe('clearNewsArticle', () => {
-  it('clears that article and the news lists only', async () => {
-    await clearNewsArticle(12)
-    expect(patterns()).toEqual(['news:article:v2:12|*', 'news:list:v2:*'])
+describe('news cache generation', () => {
+  it('stays until an article changes', async () => {
+    const first = await readNewsGeneration()
+    expect(first).toBeTruthy()
+    expect(await readNewsGeneration()).toBe(first)
+    expect(await clearNewsArticle(12)).toBe(true)
+    expect(await readNewsGeneration()).not.toBe(first)
   })
 
-  it('unlinks every match across scan pages', async () => {
-    redis.scan
-      .mockResolvedValueOnce(['4', ['a']])
-      .mockResolvedValueOnce(['0', ['b']])
-    await clearNewsArticle(12)
-    expect(redis.unlink.mock.calls).toEqual([['a'], ['b']])
-  })
-
-  it('only warns when the cache is down', async () => {
-    redis.scan.mockRejectedValue(new Error('down'))
-    await expect(clearNewsArticle(12)).resolves.toBeUndefined()
+  it('reports a clear that failed', async () => {
+    redis.set.mockRejectedValue(new Error('down'))
+    expect(await clearNewsArticle(12)).toBe(false)
     expect(warn).toHaveBeenCalled()
+  })
+
+  it('is unknown when the cache is down', async () => {
+    redis.get.mockRejectedValue(new Error('down'))
+    expect(await readNewsGeneration()).toBeNull()
   })
 })

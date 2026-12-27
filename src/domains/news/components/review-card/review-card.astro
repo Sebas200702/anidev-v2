@@ -1,0 +1,61 @@
+---
+/**
+ * ReviewCard — one doubtful article: why, the text with the doubt marked, its
+ * facts and links, and Publish, Edit and Discard.
+ *
+ * @module domains/news/components/review-card
+ */
+import Picture from '@components/picture/picture.astro'
+import { ReviewFacts } from '@news/components/review-facts'
+import type { CardView } from '@news/services/review-pages'
+import { doubtLabel } from '@news/utils/news-doubts'
+import { ageLabel } from '@news/utils/review-view'
+import Marked from './marked.astro'
+
+interface Props {
+  view: CardView
+}
+
+const { view } = Astro.props as Props
+const { article, blocks, doubts, entry, artwork } = view
+const quotes = doubts.flatMap((doubt) => doubt.quote ?? [])
+const images = artwork.hero ? [artwork.hero, ...artwork.inline] : artwork.inline
+const titleId = `review-${article.id}`
+---
+
+<article aria-labelledby={titleId} data-review-card data-article={article.id} data-version={article.updatedAt} data-shown={view.shown} class="border-border rounded-editorial flex flex-col gap-5 border p-4">
+  <header class="flex flex-col gap-2">
+    <p class="kicker">{article.type} · {ageLabel(article.createdAt)}{entry && <> · <a href={entry.href} class="underline">{entry.name}</a></>}</p>
+    <h2 id={titleId} class="font-heading text-on-surface text-xl font-bold wrap-anywhere"><Marked text={article.title} quotes={quotes} /></h2>
+    <ul class="grid gap-2" aria-label="Why it waits for you">
+      {doubts.length === 0 && <li class="text-on-surface-muted text-sm">Waiting for your decision.</li>}
+      {doubts.map((doubt) => (
+        <li class="border-warning/60 rounded-editorial border-2 px-3.5 py-2 text-sm wrap-anywhere">
+          <b class="text-on-surface">{doubtLabel(doubt)}.</b>
+          {doubt.detail && <span class="text-on-surface-muted"> {doubt.detail}</span>}
+          {doubt.quote && <q class="text-on-surface-muted block">{doubt.quote}</q>}
+        </li>
+      ))}
+    </ul>
+  </header>
+  <div class="grid gap-x-10 gap-y-6 xl:grid-cols-[minmax(0,1fr)_24rem]">
+    <div class="flex min-w-0 flex-col gap-3">
+      <p class="text-on-surface font-bold wrap-anywhere"><Marked text={article.standfirst} quotes={quotes} /></p>
+      {images.length > 0 && (
+        <div class="flex flex-wrap gap-2">
+          {images.map((url) => <Picture imageUrl={url} alt="" aspectRatio="16 / 9" imageStyles="w-40" imgStyles="size-full object-cover" sizes="160px" widths={[160, 320]} width={320} height={180} />)}
+        </div>
+      )}
+      {blocks.map((block) => <p class:list={['text-on-surface text-sm wrap-anywhere whitespace-pre-line', block.type === 'heading' && 'font-heading font-bold']}><Marked text={block.text} quotes={quotes} /></p>)}
+    </div>
+    <aside class="flex min-w-0 flex-col gap-6">
+      <ReviewFacts facts={view.facts} sources={view.sources} idPrefix={titleId} />
+    </aside>
+  </div>
+  <p role="alert" data-review-error hidden class="border-danger rounded-editorial text-on-surface border-2 px-3.5 py-2.5 text-sm"></p>
+  <div class="flex flex-wrap items-center gap-2">
+    <button type="button" data-action="publish" class="button-primary min-h-11">Publish</button>
+    <a href={`/news/review/${article.id}`} data-astro-reload class="button-secondary min-h-11">Edit</a>
+    <button type="button" data-action="discard" class="button-destructive ml-auto min-h-11">Discard</button>
+  </div>
+</article>
