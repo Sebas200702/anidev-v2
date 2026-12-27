@@ -41,7 +41,7 @@ describe('mapMusicCard', () => {
 
   it('adds the /media cover and audio URLs of the track', () => {
     const card = mapMusicCard({ music: music({ id: 12476 }), artists: [] })
-    expect(card.coverUrl).toBe('/media/music/12476/cover?w=160')
+    expect(card.coverUrl).toBe('/media/music/12476/cover?w=160&r=2')
     expect(card.audioUrl).toBe('/media/music/12476/audio')
   })
 

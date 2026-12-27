@@ -80,7 +80,7 @@ describe('animeLandingService.getLanding', () => {
       {
         malId: 2,
         name: 'Kyoto Animation',
-        logoUrl: '/media/studio/2/logo',
+        logoUrl: '/media/studio/2/logo?r=2',
       },
       { malId: 569, name: 'MAPPA', logoUrl: null },
     ])

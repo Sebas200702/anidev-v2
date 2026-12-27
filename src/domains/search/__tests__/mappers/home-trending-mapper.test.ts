@@ -105,7 +105,7 @@ describe('home trending mappers', () => {
     })
 
     expect(entry.href).toBe('/search/anime/producer-56')
-    expect(entry.logoUrl).toContain('/media/studio/56/logo')
+    expect(entry.logoUrl).toContain('/media/studio/56/logo?r=2')
     expect(entry.metric).toEqual({ label: 'In top 300', value: '29' })
   })
 
@@ -124,7 +124,7 @@ describe('home trending mappers', () => {
     const row = { title: 'Afternoon', inTop: 1, series: 2, works }
     const stored = { ...row, magazineId: 83, hasLogo: true }
 
-    expect(mapMagazineEntry(stored).logoUrl).toBe('/media/magazine/83/logo')
+    expect(mapMagazineEntry(stored).logoUrl).toBe('/media/magazine/83/logo?r=2')
     expect(
       mapMagazineEntry({ ...row, magazineId: 83, hasLogo: false }).logoUrl
     ).toBeUndefined()
@@ -140,7 +140,7 @@ describe('home trending mappers', () => {
     }
 
     expect(mapMagazineCard({ ...row, hasLogo: true }).imageUrl).toBe(
-      '/media/magazine/83/logo'
+      '/media/magazine/83/logo?r=2'
     )
     expect(mapMagazineCard({ ...row, hasLogo: false }).imageUrl).toBeNull()
   })

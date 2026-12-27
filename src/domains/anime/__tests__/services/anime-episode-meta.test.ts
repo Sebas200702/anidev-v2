@@ -49,9 +49,9 @@ describe('loadEpisodeMeta cache wiring', () => {
     m.getEpisodeByNumber.mockResolvedValue({ row: 1 })
     m.map.mockReturnValue({ n: 3 })
     await loadEpisodeMeta(5, 3)
-    expect(m.cacheGet).toHaveBeenCalledWith('anime:episode:v2:5:3')
+    expect(m.cacheGet).toHaveBeenCalledWith('anime:episode:v3:5:3')
     expect(m.cacheSet).toHaveBeenCalledWith(
-      'anime:episode:v2:5:3',
+      'anime:episode:v3:5:3',
       { n: 3 },
       {
         ttlSeconds: CacheTtl.Long,
@@ -64,7 +64,7 @@ describe('loadEpisodeMeta cache wiring', () => {
     m.map.mockReturnValue({ n: 3 })
     await loadEpisodeMeta(5, 3)
     expect(m.cacheSet).toHaveBeenCalledWith(
-      'anime:episode:v2:5:3:stale',
+      'anime:episode:v3:5:3:stale',
       { n: 3 },
       { ttlSeconds: CacheTtl.Stale }
     )

@@ -22,7 +22,7 @@ vi.mock('@anime/services/anime-carousel', () => ({
 
 const { authArtworkService } = await import('@auth/services/auth-artwork')
 
-const KEY = 'auth:artwork:v1'
+const KEY = 'auth:artwork:v2'
 const item = (malId: number) => ({
   malId,
   title: `Anime ${malId}`,

@@ -43,17 +43,17 @@ describe('mangaBackdropService', () => {
     findBannerMangaId.mockResolvedValue(2)
 
     await expect(mangaBackdropService.getWorkBackdropUrl(2, [1])).resolves.toBe(
-      '/media/manga/2/banner'
+      '/media/manga/2/banner?r=2'
     )
     expect(getScopedBackdropUrl).not.toHaveBeenCalled()
   })
 
   it('offers related and same-title anime when there is no banner', async () => {
     findBannerMangaId.mockResolvedValue(undefined)
-    getScopedBackdropUrl.mockResolvedValue('/media/anime/1/background')
+    getScopedBackdropUrl.mockResolvedValue('/media/anime/1/background?r=2')
 
     await expect(mangaBackdropService.getWorkBackdropUrl(2, [1])).resolves.toBe(
-      '/media/anime/1/background'
+      '/media/anime/1/background?r=2'
     )
     expect(getScopedBackdropUrl).toHaveBeenCalledWith(
       'manga:2',
@@ -65,7 +65,7 @@ describe('mangaBackdropService', () => {
     findBannerMangaId.mockResolvedValueOnce(8)
     await expect(
       mangaBackdropService.getSeriesBackdropUrl('magazine:1', [8, 9])
-    ).resolves.toBe('/media/manga/8/banner')
+    ).resolves.toBe('/media/manga/8/banner?r=2')
 
     findBannerMangaId.mockResolvedValueOnce(undefined)
     await expect(

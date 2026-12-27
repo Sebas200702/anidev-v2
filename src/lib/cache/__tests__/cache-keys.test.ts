@@ -51,64 +51,64 @@ const { producerCacheKeys } = await import('@producer/cache/producer-cache')
 
 describe('versioned cache keys are byte-identical to the legacy literals', () => {
   it('anime payload keys', () => {
-    expect(animeFullCache.key(1)).toBe('anime:full:v6:1')
-    expect(animeCharacterCache.key(1)).toBe('anime:characters:v2:1')
-    expect(animeStaffCache.key(1)).toBe('anime:staff:v2:1')
-    expect(animeDetailsCache.key(1)).toBe('anime:details:v2:1')
-    expect(animeTimelineCache.key(1)).toBe('anime:timeline:v1:1')
-    expect(animeSourceMangaCache.key(1)).toBe('anime:source-manga:v2:1')
+    expect(animeFullCache.key(1)).toBe('anime:full:v7:1')
+    expect(animeCharacterCache.key(1)).toBe('anime:characters:v3:1')
+    expect(animeStaffCache.key(1)).toBe('anime:staff:v3:1')
+    expect(animeDetailsCache.key(1)).toBe('anime:details:v3:1')
+    expect(animeTimelineCache.key(1)).toBe('anime:timeline:v2:1')
+    expect(animeSourceMangaCache.key(1)).toBe('anime:source-manga:v3:1')
     expect(animeListCache.key({ page: 1 } as never)).toMatch(
-      /^anime:list:v5:\{/
+      /^anime:list:v6:\{/
     )
     expect(animeListTotalCache.key({ page: 1 } as never)).toMatch(
-      /^anime:list:v5:total:\{/
+      /^anime:list:v6:total:\{/
     )
     expect(animeListItemsCache.key({ page: 1 } as never)).toMatch(
-      /^anime:list:v5:\{.*\}:items$/
+      /^anime:list:v6:\{.*\}:items$/
     )
     expect(animeCarouselCache.key({})).toBe(
-      'anime:carousel:pool:v4:gany:yany-now'
+      'anime:carousel:pool:v5:gany:yany-now'
     )
     expect(animeFeatureCache.key('banner', {})).toMatch(
-      /^anime:carousel:feature:v5:banner:/
+      /^anime:carousel:feature:v6:banner:/
     )
   })
 
   it('music payload keys', () => {
-    expect(animeMusicCache.key(1)).toBe('music:anime:v3:1')
-    expect(musicCache.key(1)).toBe('music:details:v3:1')
+    expect(animeMusicCache.key(1)).toBe('music:anime:v4:1')
+    expect(musicCache.key(1)).toBe('music:details:v4:1')
     expect(musicListCache.key({ page: 1 } as never)).toMatch(
-      /^music:list:v7:\{/
+      /^music:list:v8:\{/
     )
   })
 
   it('manga and producer payload keys', () => {
-    expect(mangaDetailCache.key(1)).toBe('manga:detail:v2:1')
-    expect(mangaFullCache.key(1)).toBe('manga:full:v2:1')
-    expect(mangaRelatedCache.key(1)).toBe('manga:related:v4:1')
+    expect(mangaDetailCache.key(1)).toBe('manga:detail:v3:1')
+    expect(mangaFullCache.key(1)).toBe('manga:full:v3:1')
+    expect(mangaRelatedCache.key(1)).toBe('manga:related:v5:1')
     expect(mangaListCache.key({ page: 1 } as never)).toMatch(
-      /^manga:list:v6:\{/
+      /^manga:list:v7:\{/
     )
     expect(producerCacheKeys.studioPage(1)).toBe(
-      'producer:details:studio-page:v6:1'
+      'producer:details:studio-page:v7:1'
     )
     expect(producerCacheKeys.magazinePage(1)).toBe(
-      'producer:details:magazine-page:v6:1'
+      'producer:details:magazine-page:v7:1'
     )
   })
 
   it('versioned prefix values', () => {
-    expect(CacheKeyPrefix.AnimeList).toBe('anime:list:v5')
-    expect(CacheKeyPrefix.AnimeDetails).toBe('anime:details:v2')
-    expect(CacheKeyPrefix.AnimeTimeline).toBe('anime:timeline:v1')
-    expect(CacheKeyPrefix.MusicDetails).toBe('music:details:v3')
-    expect(CacheKeyPrefix.MusicList).toBe('music:list:v7')
-    expect(CacheKeyPrefix.MusicArtistSearch).toBe('music:artist-search:v5')
+    expect(CacheKeyPrefix.AnimeList).toBe('anime:list:v6')
+    expect(CacheKeyPrefix.AnimeDetails).toBe('anime:details:v3')
+    expect(CacheKeyPrefix.AnimeTimeline).toBe('anime:timeline:v2')
+    expect(CacheKeyPrefix.MusicDetails).toBe('music:details:v4')
+    expect(CacheKeyPrefix.MusicList).toBe('music:list:v8')
+    expect(CacheKeyPrefix.MusicArtistSearch).toBe('music:artist-search:v6')
     expect(CacheKeyPrefix.RichTextLinks).toBe('rich-text:links:v1')
-    expect(CacheKeyPrefix.SearchAll).toBe('search:all:v6')
+    expect(CacheKeyPrefix.SearchAll).toBe('search:all:v7')
     expect(CacheKeyPrefix.SearchTrending).toBe('search:trending:v1')
-    expect(CacheKeyPrefix.SearchPreview).toBe('search:preview:v6')
-    expect(CacheKeyPrefix.HomeTrending).toBe('search:home-trending:v7')
+    expect(CacheKeyPrefix.SearchPreview).toBe('search:preview:v7')
+    expect(CacheKeyPrefix.HomeTrending).toBe('search:home-trending:v8')
   })
 })
 
@@ -117,41 +117,41 @@ describe('literal-suffix caches keep their legacy version', () => {
     const { CACHE_VERSIONS } = await import('@lib/cache/versions')
     expect(CACHE_VERSIONS).toMatchObject({
       searchFacetCounts: 2,
-      searchProducers: 6,
-      characterSearch: 4,
+      searchProducers: 7,
+      characterSearch: 5,
       characterBrowseCount: 2,
-      personSearch: 3,
-      characterProfile: 4,
-      personProfile: 3,
-      characterAppearances: 3,
-      personVoices: 3,
-      personCredits: 3,
-      personDecadeAnime: 3,
-      personPositionCredits: 3,
-      artistDetail: 9,
+      personSearch: 4,
+      characterProfile: 5,
+      personProfile: 4,
+      characterAppearances: 4,
+      personVoices: 4,
+      personCredits: 4,
+      personDecadeAnime: 4,
+      personPositionCredits: 4,
+      artistDetail: 10,
     })
     const people = await import('@people/constants')
-    expect(people.CHARACTER_SEARCH_CACHE_VIEW).toBe('search:v4')
+    expect(people.CHARACTER_SEARCH_CACHE_VIEW).toBe('search:v5')
     expect(people.CHARACTER_BROWSE_COUNT_CACHE_VIEW).toBe('browse-count:v2')
-    expect(people.PERSON_SEARCH_CACHE_VIEW).toBe('search:v3')
+    expect(people.PERSON_SEARCH_CACHE_VIEW).toBe('search:v4')
     const cards = await import('@search/constants/cards')
-    expect(cards.SEARCH_PRODUCERS_CACHE_SCOPE).toBe('search:v6')
+    expect(cards.SEARCH_PRODUCERS_CACHE_SCOPE).toBe('search:v7')
   })
 })
 
 describe('search and user cache keys are byte-identical to the legacy literals', () => {
   it('search payload keys', () => {
     expect(catalogSearchAllCache.key({ q: 'frieren', limit: 2 })).toBe(
-      'search:all:v6:{"limit":2,"q":"frieren"}'
+      'search:all:v7:{"limit":2,"q":"frieren"}'
     )
     expect(catalogSearchAllCache.staleKey({ q: 'frieren', limit: 2 })).toBe(
-      'search:all:v6:{"limit":2,"q":"frieren"}:stale'
+      'search:all:v7:{"limit":2,"q":"frieren"}:stale'
     )
     expect(searchPreviewCache.key({ type: 'anime', id: 52991 })).toBe(
-      'search:preview:v6:anime:52991'
+      'search:preview:v7:anime:52991'
     )
     expect(searchTrendingCache.key(8)).toBe('search:trending:v1:8')
-    expect(homeTrendingCache.key()).toBe('search:home-trending:v7')
+    expect(homeTrendingCache.key()).toBe('search:home-trending:v8')
     expect(userProfileCache.key('bob')).toBe('user:profile:bob')
   })
 })

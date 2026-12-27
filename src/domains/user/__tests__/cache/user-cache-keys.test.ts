@@ -17,9 +17,9 @@ beforeEach(() => {
 
 describe('profileGalleryCache', () => {
   it('uses one global versioned key and the long TTL', async () => {
-    expect(profileGalleryCache.key()).toBe('user:gallery:v1')
+    expect(profileGalleryCache.key()).toBe('user:gallery:v2')
     await profileGalleryCache.set([])
-    expect(cacheSet).toHaveBeenCalledWith('user:gallery:v1', [], {
+    expect(cacheSet).toHaveBeenCalledWith('user:gallery:v2', [], {
       ttlSeconds: CacheTtl.Long,
     })
   })

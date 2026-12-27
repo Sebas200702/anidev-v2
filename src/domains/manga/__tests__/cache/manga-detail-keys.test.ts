@@ -18,12 +18,12 @@ import {
 
 describe('manga detail caches', () => {
   it('versions the detail key: slug and url changed shape', () => {
-    expect(mangaDetailCache.key(2)).toBe('manga:detail:v2:2')
-    expect(mangaDetailCache.staleKey(2)).toBe('manga:detail:v2:2:stale')
+    expect(mangaDetailCache.key(2)).toBe('manga:detail:v3:2')
+    expect(mangaDetailCache.staleKey(2)).toBe('manga:detail:v3:2:stale')
   })
 
   it('pins the full and related keys', () => {
-    expect(mangaFullCache.key(2)).toBe('manga:full:v2:2')
-    expect(mangaRelatedCache.key(2)).toBe('manga:related:v4:2')
+    expect(mangaFullCache.key(2)).toBe('manga:full:v3:2')
+    expect(mangaRelatedCache.key(2)).toBe('manga:related:v5:2')
   })
 })

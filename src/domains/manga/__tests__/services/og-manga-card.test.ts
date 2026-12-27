@@ -52,7 +52,7 @@ describe('ogMangaCardService.getCard', () => {
   it('costs no query when the page cached the full payload', async () => {
     mocks.cacheGet.mockResolvedValue({ title: 'Berserk' })
     expect(await ogMangaCardService.getCard(2)).toEqual({ title: 'Berserk' })
-    expect(mocks.cacheGet).toHaveBeenCalledWith('manga:full:v2:2')
+    expect(mocks.cacheGet).toHaveBeenCalledWith('manga:full:v3:2')
     expect(mocks.getManga).not.toHaveBeenCalled()
   })
 

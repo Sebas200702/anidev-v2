@@ -122,33 +122,33 @@ describe('manga detail cache wiring', () => {
     repo.getVoiceActors.mockResolvedValue([])
   })
 
-  it('caches the detail under manga:detail:v2:<id>', async () => {
+  it('caches the detail under manga:detail:v3:<id>', async () => {
     await mangaDetailsService.getMangaDetails(2)
     expect(cacheSet).toHaveBeenCalledWith(
-      'manga:detail:v2:2',
+      'manga:detail:v3:2',
       expect.anything(),
       {
         ttlSeconds: CacheTtl.Medium,
       }
     )
     expect(cacheSet).toHaveBeenCalledWith(
-      'manga:detail:v2:2:stale',
+      'manga:detail:v3:2:stale',
       expect.anything(),
       { ttlSeconds: CacheTtl.Stale }
     )
   })
 
-  it('caches the full payload under manga:full:v2:<id>', async () => {
+  it('caches the full payload under manga:full:v3:<id>', async () => {
     await mangaFullService.getMangaFullByMalId(2)
     expect(cacheSet).toHaveBeenCalledWith(
-      'manga:full:v2:2',
+      'manga:full:v3:2',
       expect.anything(),
       {
         ttlSeconds: CacheTtl.Medium,
       }
     )
     expect(cacheSet).toHaveBeenCalledWith(
-      'manga:full:v2:2:stale',
+      'manga:full:v3:2:stale',
       expect.anything(),
       { ttlSeconds: CacheTtl.Stale }
     )
