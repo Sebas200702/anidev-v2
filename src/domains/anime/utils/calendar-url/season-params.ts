@@ -23,6 +23,15 @@ export interface SeasonPageState {
   filters: SeasonFilters
 }
 
+/**
+ * @returns The years the season view opens, newest first
+ */
+export const seasonYears = (currentYear: number): number[] =>
+  Array.from(
+    { length: currentYear + 2 - FIRST_YEAR },
+    (_, index) => currentYear + 1 - index
+  )
+
 export const parseSeasonPage = (
   params: URLSearchParams,
   now: number
@@ -37,10 +46,7 @@ export const parseSeasonPage = (
     season:
       SEASON_NAMES.find((name) => name === params.get('season')) ??
       current.season,
-    year:
-      Number.isInteger(year) && year >= FIRST_YEAR && year <= current.year + 1
-        ? year
-        : current.year,
+    year: seasonYears(current.year).includes(year) ? year : current.year,
     current,
     filters: parseSeasonFilters(params),
   }

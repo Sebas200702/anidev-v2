@@ -8,8 +8,13 @@ import { Icon } from '@components/icon'
 import { IconArrowLeft, IconArrowRight } from '@components/icon/icons'
 import { PixelScene } from '@components/pixel-scene'
 import type { CalendarSeasonCounts } from '@anime/types'
-import { seasonHref, type SeasonPageState } from '@anime/utils/calendar-url'
+import {
+  seasonHref,
+  seasonYears,
+  type SeasonPageState,
+} from '@anime/utils/calendar-url'
 import { SEASON_TILES } from './helpers'
+import YearPicker from './year-picker.astro'
 
 interface Props {
   state: SeasonPageState
@@ -19,13 +24,19 @@ interface Props {
 const { state, counts } = Astro.props as Props
 const { year, season, current } = state
 const reset = { genre: null, weekday: null }
-const hasNext = year <= current.year
+const years = seasonYears(current.year)
+const hasPrevious = year > years[years.length - 1]
+const hasNext = year < years[0]
 ---
 
 <div class="flex items-center justify-center gap-2 md:gap-4">
   <span aria-hidden="true" class="font-heading text-base font-bold text-neutral-700 md:text-2xl">{year - 1}</span>
-  <a href={seasonHref(state, { ...reset, year: year - 1 })} class="button-secondary button-icon min-h-11 min-w-11" aria-label="Previous year"><Icon icon={IconArrowLeft} aria-hidden="true" class="size-4" /></a>
-  <b class="font-heading text-on-surface text-44 leading-none font-bold md:text-56">{year}</b>
+  <a
+    href={hasPrevious ? seasonHref(state, { ...reset, year: year - 1 }) : undefined}
+    aria-disabled={hasPrevious ? undefined : 'true'}
+    class:list={['button-secondary button-icon min-h-11 min-w-11', !hasPrevious && 'opacity-40']}
+    aria-label="Previous year"><Icon icon={IconArrowLeft} aria-hidden="true" class="size-4" /></a>
+  <YearPicker state={state} />
   <a
     href={hasNext ? seasonHref(state, { ...reset, year: year + 1 }) : undefined}
     aria-disabled={hasNext ? undefined : 'true'}
