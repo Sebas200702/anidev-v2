@@ -15,6 +15,7 @@ export const artistDetailFixture: ArtistDetail = {
   birthday: 'Jan 21, 1980',
   bio: 'Japanese voice actress and singer.',
   about: 'Japanese voice actress and singer.',
+  aboutUrl: 'https://en.wikipedia.org/wiki/Nana_Mizuki',
   person: { malId: 81, name: 'Mizuki, Nana' },
   kind: 'person',
   country: 'Japan',

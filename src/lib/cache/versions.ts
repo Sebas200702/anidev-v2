@@ -65,7 +65,7 @@ export const CACHE_VERSIONS = {
   peopleMedia: 3,
   personDecadeAnime: 4,
   personPositionCredits: 4,
-  artistDetail: 10,
+  artistDetail: 11,
   artistMedia: 2,
   profileGallery: 2,
   userAppearance: 3,

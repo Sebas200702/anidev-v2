@@ -56,6 +56,9 @@ export const artist = pgTable(
     /** How much of `formedDate` is known: `year`, `month` or `day`. */
     formedPrecision: text('formed_precision'),
     nameNative: text('name_native'),
+    /** The artist's own biography, and the page it was taken from. */
+    about: text('about'),
+    aboutUrl: text('about_url'),
     /** Partial date text, in the formats of `character.birthday`. */
     deathDate: text('death_date'),
     /** First and last year of activity. */

@@ -60,6 +60,8 @@ export const artistDetailRepository = {
           malId: artist.malId,
           birthday: artist.birthday,
           about: staff.about,
+          ownAbout: artist.about,
+          aboutUrl: artist.aboutUrl,
           kind: artist.kind,
           country: artist.country,
           formedDate: artist.formedDate,

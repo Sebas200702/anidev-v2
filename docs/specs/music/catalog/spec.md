@@ -95,3 +95,9 @@ An artist with `merged_into` SHALL be left out of lists, search, sitemap and
 related blocks. Its page and tabs SHALL answer 301 to the same tab of the kept
 artist, and its preview SHALL answer as the kept artist. A merge is followed one
 hop only: a target that is itself merged is not followed.
+
+### Requirement: Artist biography
+
+The artist page SHALL show the artist's own biography (`artist.about`) with the
+credit "From Wikipedia, CC BY-SA 4.0" linking to `artist.about_url`. Without
+both a text and a web link it SHALL show the matched staff biography.
