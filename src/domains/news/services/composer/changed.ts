@@ -8,10 +8,22 @@ import {
   newsDraftRepository,
   type StoryRecord,
 } from '@news/repositories/news-draft'
+import { deceasedDoubts } from '@news/utils/news-doubts'
 import { isSameFacts } from '@news/utils/facts-mark'
+import { mergeFacts } from '@news/utils/story-input'
 import { isUntouched } from './blocker'
 import { markOf } from './mark'
 import type { ComposeResult } from './types'
+
+/** Is the stored text told from other facts than today's? */
+export const isOutdated = (story: StoryRecord): boolean => {
+  const { isStale, mark } = story.article ?? {}
+  return !!isStale || (!!mark && !isSameFacts(markOf(story).kind, mark.kind))
+}
+
+/** Whoever the sources call dead, as the doubt an editor reads. */
+export const deceasedIn = ({ signals }: StoryRecord) =>
+  deceasedDoubts(mergeFacts(signals).deceased)
 
 /** @returns Whether the draft is to be written again. */
 export const hasNewFacts = async (story: StoryRecord): Promise<boolean> => {
@@ -22,7 +34,12 @@ export const hasNewFacts = async (story: StoryRecord): Promise<boolean> => {
   if (mark.kind !== article.mark.kind && isUntouched(article)) return true
   // A new way of writing is no change of the facts: nobody is warned.
   const isSame = isSameFacts(mark.kind, article.mark.kind)
-  await newsDraftRepository.markFacts(article.id, mark, !isSame)
+  await newsDraftRepository.markFacts(
+    article.id,
+    mark,
+    !isSame,
+    deceasedIn(story)
+  )
   return false
 }
 
@@ -39,7 +56,12 @@ export const noteUnwritten = async (
   if (!UNWRITTEN.has(result.reason)) return
   if (!isAutomatic) await newsDraftRepository.markAsked(article.id)
   else if (isDue) {
-    const isWarned = !article.isPlaceholder
-    await newsDraftRepository.markFacts(article.id, markOf(story), isWarned)
+    const isWarned = !article.isPlaceholder && isOutdated(story)
+    await newsDraftRepository.markFacts(
+      article.id,
+      markOf(story),
+      isWarned,
+      deceasedIn(story)
+    )
   }
 }

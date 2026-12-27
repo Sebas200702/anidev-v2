@@ -8,7 +8,7 @@
 import type { NewsCheckFlag } from '@news/types'
 import type { StoryInput } from '@news/utils/story-input'
 import { KNOWN, oldAsNews, type Told, wordsWithoutFact } from './claims'
-import { wrongDates } from './dates'
+import { isOnlyEventDate, wrongDates } from './dates'
 import { seasonsIn } from './seasons'
 
 type Story = Told &
@@ -30,6 +30,15 @@ const allowedSeasons = ({ season, input }: Story) =>
     : input.catalog.flatMap(({ text }) =>
         seasonsIn(text).map((found) => found.season)
       )
+
+/** Does the draft give the date of an event to a season or a release? */
+export const tellsEventAsStart = (
+  { dates }: Pick<StoryInput, 'dates'>,
+  flags: NewsCheckFlag[]
+): boolean =>
+  flags.some(
+    ({ kind, text }) => kind === 'date' && isOnlyEventDate(text, dates)
+  )
 
 export const meaningFlags = (
   story: Story,

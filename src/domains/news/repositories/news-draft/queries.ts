@@ -50,6 +50,7 @@ export const findStory = async (
       updatedAt: sql<string>`${newsArticle.updatedAt}::text`,
       isPlaceholder: sql<boolean>`${newsArticle.doubts} @> ${NO_FACTS}::jsonb`,
       isTouched: sql<boolean>`${newsArticle.createdAt} <> ${newsArticle.updatedAt}`,
+      isStale: sql<boolean>`${newsArticle.doubts} @> ${FACTS_CHANGED}::jsonb`,
       mark: sql<ExistingArticle['mark']>`jsonb_path_query_first(
         ${newsArticle.doubts}, '$[*] ? (@.code == "read-from")')`,
     })
@@ -68,6 +69,7 @@ export const findStory = async (
 }
 
 const NO_FACTS = '[{"code":"no-facts"}]'
+const FACTS_CHANGED = '[{"code":"facts-changed"}]'
 
 /**
  * Stories with a signal and no article in any language; those left without

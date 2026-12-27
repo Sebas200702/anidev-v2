@@ -8,6 +8,20 @@ import type { ReportedFacts } from './types'
 export const MAX_KNOWN = 3
 
 /** The first ones, main roles in every source, and those more outlets give. */
+/** Who the page names without saying since when: true of the work, no more. */
+export const openPeople = ({
+  claims,
+  events,
+}: Pick<ReportedFacts, 'claims' | 'events'>) =>
+  knownPeople({
+    events,
+    claims: claims.flatMap((claim) =>
+      claim.novelty === 'unknown'
+        ? [{ ...claim, novelty: 'background' as const }]
+        : []
+    ),
+  })
+
 export const knownPeople = ({
   claims,
   events,

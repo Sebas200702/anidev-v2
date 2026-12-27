@@ -98,5 +98,18 @@ for being of another season are ignored. A person's draft is never linked again.
   its work. No writer is called: it is stored from the plain template with the
   doubt `no-facts` (kind `brief`), in "Not enough facts" of the queue.
 - An untouched draft or brief is written again when what its sources report
-  changes. A brief does not replace a model draft whose article page could not
-  be read this time.
+  changes. When only our way of writing changed, a brief does not replace a model
+  draft whose article page could not be read this time. It does when the facts
+  changed, when the draft already holds `facts-changed`, or when a source says
+  that somebody it names has died: the old text may be false.
+- A draft a person touched keeps its text. It gets `facts-changed`, and always
+  `deceased` when a source calls somebody dead.
+- A brief with nothing but its headline tells what the page gives of the work
+  without saying since when (cast, premiere date), as plain facts. Without any,
+  the headline is all its sources offer.
+
+## Dates of an event
+
+The date of an event is never the date of a season, a premiere or a release. A
+draft that says so gets a `date` flag and the writer is asked once more; if it
+says so again, the plain template takes its place.

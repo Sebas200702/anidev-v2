@@ -5,25 +5,29 @@
  */
 import { db } from '@db/client'
 import { sql } from 'drizzle-orm'
+import type { Doubt } from '@news/utils/news-doubts'
 import type { FactsMark } from './types'
 
-/** `isChanged` also leaves the doubt a person sees. */
+/**
+ * `isChanged` also leaves the doubt a person sees, and `deceased` the one about
+ * somebody who died, whoever wrote the text.
+ */
 export const writeFactsMark = async (
   articleId: number,
   mark: FactsMark,
-  isChanged: boolean
+  isChanged: boolean,
+  deceased: Doubt[]
 ): Promise<void> => {
-  const added = [
-    ...(isChanged ? [{ code: 'facts-changed' }] : []),
+  const added: Doubt[] = [
+    ...deceased,
+    ...(isChanged ? [{ code: 'facts-changed' as const }] : []),
     { code: 'read-from', ...mark },
   ]
-  const replaced = isChanged
-    ? sql`('read-from', 'facts-changed')`
-    : sql`('read-from')`
+  const replaced = `{${added.map(({ code }) => code).join()}}`
   await db.execute(sql`UPDATE news_article SET doubts = (
       SELECT coalesce(jsonb_agg(d), '[]'::jsonb)
       FROM jsonb_array_elements(doubts) d
-      WHERE d->>'code' NOT IN ${replaced}
+      WHERE d->>'code' <> ALL(${replaced}::text[])
     ) || ${JSON.stringify(added)}::jsonb
     WHERE id = ${articleId} AND status = 'draft'`)
 }

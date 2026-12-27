@@ -19,6 +19,8 @@ export interface ExistingArticle {
   isPlaceholder?: boolean
   /** A person saved it, moved it or asked for a rewrite. */
   isTouched?: boolean
+  /** Already marked as told from other facts than today's. */
+  isStale?: boolean
   /** The facts it was written from: of the rows, and of what they report. */
   mark?: FactsMark | null
   /** As PostgreSQL prints it, to detect a change while writing. */
