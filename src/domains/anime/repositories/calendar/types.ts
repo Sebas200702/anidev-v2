@@ -22,6 +22,11 @@ export interface CalendarAnimeRow {
   synopsis: string | null
 }
 
+export interface CalendarWeeklyRow extends CalendarAnimeRow {
+  /** Highest episode number with an air date; `null` without one. */
+  lastDated: number | null
+}
+
 export interface SeasonCountRow {
   season: string
   count: number

@@ -21,6 +21,7 @@ export interface CalendarEpisode {
   minutes: number | null
   /** Number of the episode aired that date; `null` when unknown. */
   episode: number | null
+  /** Total episodes; `null` when unknown or contradicted by the schedule. */
   episodes: number | null
 }
 

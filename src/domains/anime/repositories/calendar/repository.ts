@@ -11,7 +11,11 @@ import { wrapDb } from '@shared/errors/db-errors'
 import { sql, type SQL } from 'drizzle-orm'
 import type { AiredEpisode } from '@anime/utils/calendar-week'
 import { calendarColumns } from './columns'
-import type { CalendarAnimeRow, SeasonCountRow } from './types'
+import type {
+  CalendarAnimeRow,
+  CalendarWeeklyRow,
+  SeasonCountRow,
+} from './types'
 
 const a = alias('a')
 
@@ -23,10 +27,13 @@ export const calendarRepository = {
    * Anime with a weekly slot that air at some point between both dates.
    * Movies and music videos have no weekly slot.
    */
-  findWeekly: (from: string, to: string): Promise<CalendarAnimeRow[]> =>
-    run<CalendarAnimeRow>(
+  findWeekly: (from: string, to: string): Promise<CalendarWeeklyRow[]> =>
+    run<CalendarWeeklyRow>(
       '[CALENDAR_WEEKLY]',
-      sql`SELECT ${calendarColumns}, NULL AS synopsis
+      sql`SELECT ${calendarColumns}, NULL AS synopsis,
+          (SELECT max(e.number) FROM episode e
+            WHERE e.anime_id = a.mal_id AND coalesce(e.aired, '') <> '')
+            AS "lastDated"
         FROM anime a
         WHERE ${safeAnimeSql(a)} AND coalesce(a.broadcast_day, '') <> ''
           AND coalesce(a.type, '') NOT IN ('Movie', 'Music')
