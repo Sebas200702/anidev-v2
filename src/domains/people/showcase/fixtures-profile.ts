@@ -60,6 +60,29 @@ export const personProfileFixture: PersonProfile = {
     occupation: ['Voice actor', 'Singer'],
     award: ['Seiyu Awards: Best Personality'],
   },
+  awards: [
+    {
+      name: 'Seiyu Awards: Best Personality',
+      wins: [{ year: 2009, work: 'Nana', href: '/anime/877/nana' }],
+    },
+  ],
+  notableWorks: {
+    cards: [
+      {
+        medium: 'anime',
+        malId: 877,
+        title: 'Nana',
+        titleEnglish: 'Nana',
+        titleJapanese: 'NANA',
+        year: 2006,
+        score: 8.6,
+        type: 'TV',
+        positions: ['Voice actor'],
+        imageUrl: '/media/anime/877/poster/large',
+      },
+    ],
+    others: ['Kouhaku Uta Gassen'],
+  },
   links: [{ label: 'Official website', href: 'https://example.com/' }],
   counts: { voices: 3, animeCredits: 1, mangaCredits: 0, music: 2 },
 }

@@ -24,7 +24,12 @@ export const artistFactsRepository = {
   async getFacts(id: number): Promise<FactRow[]> {
     return wrapDb('[GET_ARTIST_FACTS]', { id }, async () => {
       return await db
-        .select({ kind: artistFact.kind, value: artistFact.value })
+        .select({
+          kind: artistFact.kind,
+          value: artistFact.value,
+          // Through the whole row, so it reads `null` before the column exists.
+          details: sql<unknown>`to_jsonb(${artistFact}) -> 'details'`,
+        })
         .from(artistFact)
         .where(eq(artistFact.ownerId, id))
         .orderBy(

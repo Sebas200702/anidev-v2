@@ -24,6 +24,12 @@ export const artistDetailFixture: ArtistDetail = {
   deathDate: null,
   activeYears: 'Since 1997',
   facts: { genre: ['J-pop'], label: ['King Records'], award: ['MTV Award'] },
+  awards: [
+    {
+      name: 'MTV Award',
+      wins: [{ year: 2009, work: 'Nana', href: '/anime/877/nana' }],
+    },
+  ],
   members: [],
   memberOf: [{ id: 9, name: 'Trinity', imageUrl: null }],
   info: [{ label: 'Hometown', value: 'Niihama, Ehime, Japan' }],

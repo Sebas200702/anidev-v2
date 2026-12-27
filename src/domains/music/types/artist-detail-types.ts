@@ -4,6 +4,7 @@
  * @module domains/music/types/artist-detail
  */
 import type { MediaAsset } from '@media/types/media-types'
+import type { AwardItem } from '@people/utils/awards'
 import type { EntityFacts } from '@people/utils/entity-facts'
 import type { EntityLink } from '@people/utils/external-links'
 
@@ -118,6 +119,8 @@ export interface ArtistDetail {
   activeYears: string | null
   /** Occupations, genres, awards… per fact kind. */
   facts: EntityFacts
+  /** Awards with the wins we know of. */
+  awards: AwardItem[]
   members: ArtistRelative[]
   memberOf: ArtistRelative[]
   info: ArtistInfoRow[]

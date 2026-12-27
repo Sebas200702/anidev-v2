@@ -18,16 +18,21 @@ const MANY = [
   'Asahi Prize',
 ]
 
+const AWARDS = MANY.map((name, index) => ({
+  name,
+  wins: index === 0 ? [1999, 2001, 2003, 2009].map((year) => ({ year })) : [],
+}))
+
 export const awardCardsEntry: ShowcaseEntry = {
   slug: 'award-cards',
   title: 'AwardCards',
   owner: 'people',
   summary: 'Awards of a person or artist: one card per awarding body.',
   component: AwardCards,
-  fixture: { values: MANY },
-  controls: [{ name: 'values', label: 'Values', kind: 'json' }],
-  presets: [1, 2, 4, MANY.length].map((count) => ({
+  fixture: { awards: AWARDS },
+  controls: [{ name: 'awards', label: 'Awards', kind: 'json' }],
+  presets: [1, 2, 4, AWARDS.length].map((count) => ({
     label: `${count} award${count === 1 ? '' : 's'}`,
-    values: { values: JSON.stringify(MANY.slice(0, count)) },
+    values: { awards: JSON.stringify(AWARDS.slice(0, count)) },
   })),
 }

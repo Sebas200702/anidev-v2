@@ -32,6 +32,14 @@ export const personCardSchema = z.object({
   favorites: z.number().nullable(),
 })
 
+/** A work the person is credited on, with every position held. */
+export const personCreditSchema = workSchema.extend({
+  medium: z.enum(PEOPLE_MEDIA),
+  year: z.number().nullable(),
+  score: z.number().nullable(),
+  positions: z.array(z.string()),
+})
+
 /** Person profile with the size of each credit list. */
 export const personProfileSchema = personCardSchema.extend({
   givenName: z.string().nullable(),
@@ -48,6 +56,23 @@ export const personProfileSchema = personCardSchema.extend({
   activeTo: z.number().nullable(),
   /** Occupations, awards… per fact kind. */
   facts: z.record(z.string(), z.array(z.string())),
+  /** Notable works: those the catalog holds, and the names of the rest. */
+  notableWorks: z.object({
+    cards: z.array(personCreditSchema.extend({ type: z.string().nullable() })),
+    others: z.array(z.string()),
+  }),
+  awards: z.array(
+    z.object({
+      name: z.string(),
+      wins: z.array(
+        z.object({
+          year: z.number().optional(),
+          work: z.string().optional(),
+          href: z.string().optional(),
+        })
+      ),
+    })
+  ),
   links: z.array(z.object({ label: z.string(), href: z.string() })),
   counts: z.object({
     voices: z.number(),
@@ -66,14 +91,6 @@ export const personVoiceSchema = z.object({
   }),
   language: z.string(),
   anime: z.array(workSchema.extend({ role: z.enum(CAST_ROLES) })),
-})
-
-/** A work the person is credited on, with every position held. */
-export const personCreditSchema = workSchema.extend({
-  medium: z.enum(PEOPLE_MEDIA),
-  year: z.number().nullable(),
-  score: z.number().nullable(),
-  positions: z.array(z.string()),
 })
 
 /** **Request** — `GET /api/people`. */

@@ -9,12 +9,16 @@
  * primary key is `(owner, kind, value)`, `position` orders the values of a kind
  * and `source` says where a row came from (`wikidata`, `biography`,
  * `animethemes`). A CHECK limits the kinds of each table.
+ * `details` (staff and artists) lists the wins of an award:
+ * `{ year?, work? }[]`.
  */
 import { sql } from 'drizzle-orm'
 import {
   type AnyPgColumn,
   check,
   integer,
+  jsonb,
+  type PgColumnBuilderBase,
   pgTable,
   primaryKey,
   smallint,
@@ -27,11 +31,12 @@ import { magazine } from '@db/schemas/magazine'
 import { producer } from '@db/schemas/producer'
 import { staff } from '@db/schemas/staff'
 
-function factTable(
+function factTable<Extra extends Record<string, PgColumnBuilderBase>>(
   name: string,
   ownerColumn: string,
   owner: () => AnyPgColumn,
-  kinds: readonly string[]
+  kinds: readonly string[],
+  extra: Extra = {} as Extra
 ) {
   const list = sql.raw(kinds.map((kind) => `'${kind}'`).join(', '))
   return pgTable(
@@ -44,6 +49,7 @@ function factTable(
       value: text('value').notNull(),
       position: smallint('position').notNull().default(0),
       source: text('source').notNull(),
+      ...extra,
     },
     (t) => [
       primaryKey({
@@ -68,7 +74,8 @@ export const staffFact = factTable(
     'notable_work',
     'hobby',
     'alias',
-  ]
+  ],
+  { details: jsonb('details') }
 )
 
 /** Facts of a music artist (`artist_fact` table). */
@@ -76,7 +83,8 @@ export const artistFact = factTable(
   'artist_fact',
   'artist_id',
   () => artist.id,
-  ['occupation', 'genre', 'instrument', 'label', 'agency', 'award', 'alias']
+  ['occupation', 'genre', 'instrument', 'label', 'agency', 'award', 'alias'],
+  { details: jsonb('details') }
 )
 
 /** Facts of a character (`character_fact` table). */

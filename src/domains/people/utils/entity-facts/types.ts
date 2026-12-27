@@ -5,7 +5,12 @@
  */
 
 /** One row of a fact table. */
-export type FactRow = { kind: string; value: string }
+export type FactRow = {
+  kind: string
+  value: string
+  /** Wins of an award, as stored; read with `parseAwardDetails`. */
+  details?: unknown
+}
 
 /** Values per kind, in display order. */
 export type EntityFacts = Record<string, string[]>

@@ -112,7 +112,17 @@ fetched less than 178 days ago, never cached in Dragonfly, and SHALL be credited
 ### Requirement: Awards
 
 The staff and artist pages SHALL show awards as one card per awarding body, with
-its categories below the name and a `×N` mark for several awards. Bodies with
-several categories come first, the rest keep their stored order. A name that
+its categories below the name and a `×N` mark for several wins. Bodies with the
+most wins come first, then the most recent year. Each known win adds a line
+(year, work; a credited work links to its page), three per category before
+"+N more". A stored entry that does not parse is left out. A name that
 cannot be split clearly stays whole as the card title. Two rows show; the rest
 open with "Read more". The section count is the number of awards.
+
+### Requirement: Notable works
+
+The staff page SHALL show a notable work as a poster card only when its name
+matches a title or synonym of an anime or manga the person is credited on or
+voiced in, under the adult filter of the credits. Among several matches the
+main role wins, then popularity; a tie stays a chip. Cards order by
+popularity; the other names are plain chips; the count is the total.

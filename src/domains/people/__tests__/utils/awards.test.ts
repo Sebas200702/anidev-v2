@@ -48,39 +48,56 @@ describe('splitAward', () => {
   })
 })
 
+const award = (name: string, ...years: number[]) => ({
+  name,
+  wins: years.map((year) => ({ year })),
+})
+
 describe('groupAwards', () => {
-  it('makes one card per body, those with several categories first', () => {
+  it('makes one card per body with the wins of each category', () => {
     expect(
       groupAwards([
-        'Golden Bear',
-        'Annie Award for Directing in a Feature Production',
-        'Annie Award for Writing in a Feature Production',
+        award('Annie Award for Directing in a Feature Production', 2003),
+        award('Annie Award'),
       ])
     ).toEqual([
       {
         title: 'Annie Award',
         kind: 'trophy',
         count: 2,
+        wins: [],
         categories: [
-          'Directing in a Feature Production',
-          'Writing in a Feature Production',
+          {
+            name: 'Directing in a Feature Production',
+            wins: [{ year: 2003 }],
+          },
         ],
       },
-      { title: 'Golden Bear', kind: 'trophy', count: 1, categories: [] },
+    ])
+  })
+
+  it('orders by most wins, then the most recent year', () => {
+    const titles = groupAwards([
+      award('Golden Bear', 2002),
+      award('Asahi Prize', 2010),
+      award('Inkpot Award'),
+      award('Kikuchi Kan Prize', 1990, 1991),
+    ]).map((group) => group.title)
+    expect(titles).toEqual([
+      'Kikuchi Kan Prize',
+      'Asahi Prize',
+      'Golden Bear',
+      'Inkpot Award',
     ])
   })
 
   it('joins Award and Awards of one body under the singular', () => {
     expect(
-      groupAwards(['Saturn Awards', 'Saturn Award for Best Actress'])
-    ).toEqual([
-      {
-        title: 'Saturn Award',
-        kind: 'trophy',
-        count: 2,
-        categories: ['Best Actress'],
-      },
-    ])
+      groupAwards([
+        award('Saturn Awards'),
+        award('Saturn Award for Best Actress'),
+      ])[0]
+    ).toMatchObject({ title: 'Saturn Award', count: 2 })
   })
 
   it.each([
@@ -94,6 +111,6 @@ describe('groupAwards', () => {
     ['Damon Knight Memorial Grand Master Award', 'trophy'],
     ['Gold Medal award', 'medal'],
   ])('reads the kind of %s', (value, kind) => {
-    expect(groupAwards([value])[0].kind).toBe(kind)
+    expect(groupAwards([award(value)])[0].kind).toBe(kind)
   })
 })

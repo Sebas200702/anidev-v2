@@ -1,0 +1,34 @@
+---
+/**
+ * AwardWins — the year and work of each win, quietly. Past three they wait for
+ * the section's "Read more".
+ *
+ * @module domains/people/components/award-cards/award-wins
+ */
+import type { AwardWin } from '@people/utils/awards'
+import { WIN_LIMIT } from './helpers'
+
+interface Props {
+  wins: AwardWin[]
+}
+
+const { wins } = Astro.props as Props
+const rest = wins.length - WIN_LIMIT
+---
+
+{
+  wins.length > 0 && (
+    <ul class="text-on-surface-subtle flex flex-col gap-0.5 text-xs">
+      {wins.map(({ year, work, href }, index) => (
+        <li class:list={['wrap-anywhere', index >= WIN_LIMIT && 'hidden group-has-checked:list-item']}>
+          {year}
+          {year && work && ' · '}
+          {href ? (
+            <a href={href} class="text-editorial-ink focus-visible:outline-focus underline-offset-2 hover:underline focus-visible:outline-2">{work}</a>
+          ) : work}
+        </li>
+      ))}
+      {rest > 0 && <li class="group-has-checked:hidden">+{rest} more</li>}
+    </ul>
+  )
+}

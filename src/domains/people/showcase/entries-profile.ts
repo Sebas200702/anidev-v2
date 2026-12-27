@@ -8,7 +8,6 @@ import type { ShowcaseEntry } from '@components/showcase'
 import { awardCardsEntry } from './entries-awards'
 import { CharacterDetails } from '@people/components/character-details'
 import { EntityLinks } from '@people/components/entity-links'
-import { FactText } from '@people/components/fact-text'
 import { PeopleMediaSection } from '@people/components/media-section'
 import { PersonDetails } from '@people/components/person-details'
 import { TmdbCredit } from '@people/components/tmdb-credit'
@@ -17,6 +16,7 @@ import {
   characterProfileFixture,
   personProfileFixture,
 } from './fixtures-profile'
+import { notableWorksEntry } from './entries-works'
 
 const emptyList = { list: [], total: 0 }
 
@@ -123,21 +123,8 @@ export const peopleProfileShowcaseEntries: readonly ShowcaseEntry[] = [
     controls: [{ name: 'links', label: 'Links', kind: 'json' }],
     stageClass: 'max-w-sm',
   },
-  {
-    slug: 'fact-text',
-    title: 'FactText',
-    owner: 'people',
-    summary: 'A long list of facts, clamped behind Read more.',
-    component: FactText,
-    fixture: {
-      id: 'notable-works',
-      title: 'Notable works',
-      kanji: '代表作',
-      values: ['Spirited Away', 'My Neighbor Totoro'],
-    },
-    controls: [{ name: 'values', label: 'Values', kind: 'json' }],
-  },
   awardCardsEntry,
+  notableWorksEntry,
   {
     slug: 'tmdb-credit',
     title: 'TmdbCredit',

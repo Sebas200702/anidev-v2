@@ -7,6 +7,9 @@ import { ANIME_BACKDROP_CANDIDATE_LIMIT } from '@anime/constants'
 import { animeBackdropService } from '@anime/services/anime-backdrop'
 import { animeRelatedService } from '@anime/services/anime-related'
 import type { StaleResult } from '@lib/cache/cache-store-types'
+import { notableWorksRepository } from '@people/repositories/notable-works'
+import { toAwards } from '@people/utils/awards'
+import { namesWorks, workHrefs } from '@people/utils/notable-works'
 import { artistAnimeCache, artistDetailCache } from '@music/cache/artist-detail'
 import { artistNotFound } from '@music/errors'
 import { mapArtistDetail } from '@music/mappers/artist-detail'
@@ -50,7 +53,7 @@ const loadDetail = async (requested: number): Promise<ArtistDetail> => {
     artistFactsRepository.getExternalIds(id),
     artistFactsRepository.getMemberships(id),
   ])
-  return mapArtistDetail({
+  const detail = mapArtistDetail({
     artist,
     stats,
     years,
@@ -61,6 +64,15 @@ const loadDetail = async (requested: number): Promise<ArtistDetail> => {
     externalIds: ids,
     memberships,
   })
+  const awards = facts.filter((fact) => fact.kind === 'award')
+  const credits =
+    detail.person && namesWorks(awards)
+      ? await notableWorksRepository.getCreditTitles(detail.person.malId)
+      : []
+  return {
+    ...detail,
+    awards: toAwards(detail.facts.award ?? [], awards, workHrefs(credits)),
+  }
 }
 
 /** Coordinates the cached reads of the artist page. */

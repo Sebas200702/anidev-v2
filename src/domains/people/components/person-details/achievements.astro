@@ -5,20 +5,16 @@
  * @module domains/people/components/person-details/achievements
  */
 import { AwardCards } from '@people/components/award-cards'
-import { FactText } from '@people/components/fact-text'
-import type { EntityFacts } from '@people/utils/entity-facts'
+import { NotableWorks } from '@people/components/notable-works'
+import type { PersonProfile } from '@people/types'
 
 interface Props {
-  facts: EntityFacts
+  profile: PersonProfile
 }
 
-const { facts } = Astro.props as Props
+const { profile } = Astro.props as Props
+const { facts, notableWorks } = profile
 ---
 
-<AwardCards values={facts.award} />
-<FactText
-  id="notable-works"
-  title="Notable works"
-  kanji="代表作"
-  values={facts.notable_work}
-/>
+<AwardCards awards={profile.awards} />
+<NotableWorks works={notableWorks} total={facts.notable_work?.length ?? 0} />

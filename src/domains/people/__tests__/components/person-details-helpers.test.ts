@@ -30,6 +30,8 @@ const person = (counts: Partial<PersonProfile['counts']>): PersonProfile => ({
   activeFrom: null,
   activeTo: null,
   facts: {},
+  notableWorks: { cards: [], others: [] },
+  awards: [],
   links: [],
   counts: { voices: 0, animeCredits: 0, mangaCredits: 0, music: 0, ...counts },
 })

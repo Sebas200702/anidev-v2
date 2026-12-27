@@ -41,7 +41,7 @@ const href = (target: 'songs' | 'anime' | 'voices') =>
     <>
       <ArtistRelatives id="members" title="Members" kanji="メンバー" artists={artist.members} />
       <ArtistRelatives id="member-of" title="Member of" kanji="所属グループ" artists={artist.memberOf} />
-      <AwardCards values={artist.facts.award} />
+      <AwardCards awards={artist.awards} />
     </>
   )
 }

@@ -32,6 +32,7 @@ const artist: ArtistDetail = {
   deathDate: null,
   activeYears: null,
   facts: {},
+  awards: [],
   members: [],
   memberOf: [],
   info: [

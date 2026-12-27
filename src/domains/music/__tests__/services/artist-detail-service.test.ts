@@ -55,6 +55,10 @@ vi.mock('@music/mappers/artist-detail', () => ({
   mapArtistDetail: m.mapArtistDetail,
 }))
 
+vi.mock('@people/repositories/notable-works', () => ({
+  notableWorksRepository: { getCreditTitles: vi.fn() },
+}))
+
 vi.mock('@music/repositories/artist-facts', () => ({
   artistFactsRepository: {
     getFacts: vi.fn().mockResolvedValue([]),
@@ -73,6 +77,7 @@ beforeEach(async () => {
   vi.mocked(artistFactsRepository.getFacts).mockResolvedValue([])
   vi.mocked(artistFactsRepository.getExternalIds).mockResolvedValue([])
   vi.mocked(artistFactsRepository.getMemberships).mockResolvedValue([])
+  m.mapArtistDetail.mockReturnValue({ facts: {} })
 })
 
 describe('artistDetailService.getDetail', () => {
@@ -84,11 +89,14 @@ describe('artistDetailService.getDetail', () => {
     m.getThemeYears.mockResolvedValue('years')
     m.count.mockResolvedValue(12)
     m.getScopedBackdropUrl.mockResolvedValue('https://img/bg.jpg')
-    m.mapArtistDetail.mockReturnValue({ mapped: true })
+    m.mapArtistDetail.mockReturnValue({ mapped: true, facts: {} })
 
     const result = await artistDetailService.getDetail(7)
 
-    expect(result).toEqual({ value: { mapped: true }, isStale: false })
+    expect(result).toEqual({
+      value: { mapped: true, facts: {}, awards: [] },
+      isStale: false,
+    })
     expect(m.mapArtistDetail).toHaveBeenCalledWith({
       artist,
       stats: 'stats',

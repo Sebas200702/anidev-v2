@@ -256,7 +256,7 @@ const ROWS: Row[] = (
       'artistDetailCache',
       '@music/cache/artist-detail/cache',
       [5],
-      'music:artist-detail:detail:v8:5',
+      'music:artist-detail:detail:v9:5',
       3600,
     ],
     [

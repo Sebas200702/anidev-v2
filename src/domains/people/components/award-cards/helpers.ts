@@ -3,6 +3,7 @@
  *
  * @module domains/people/components/award-cards/helpers
  */
+import type { AwardGroup } from '@people/utils/awards'
 
 /** One or two cards sit in a row at their own width. */
 export const isCompact = (cards: number): boolean => cards <= 2
@@ -22,8 +23,18 @@ export const CARD_CLAMP = [
   'group-not-has-checked:@3xl:nth-[n+7]:hidden',
 ].join(' ')
 
-/** The toggle shows only at the widths where cards are hidden. */
-export const getToggleClass = (cards: number): string | null => {
+/** Win lines a closed section shows under one category. */
+export const WIN_LIMIT = 3
+
+const overflows = ({ wins, categories }: AwardGroup): boolean =>
+  [wins, ...categories.map((category) => category.wins)].some(
+    (list) => list.length > WIN_LIMIT
+  )
+
+/** The toggle shows only at the widths where something is hidden. */
+export const getToggleClass = (groups: AwardGroup[]): string | null => {
+  const cards = groups.length
+  if (groups.some(overflows)) return ''
   if (isCompact(cards)) return null
   if (cards <= 4) return '@lg:hidden'
   return cards <= 6 ? '@3xl:hidden' : ''

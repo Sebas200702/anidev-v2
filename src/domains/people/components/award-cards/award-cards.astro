@@ -4,36 +4,36 @@
  *
  * @module domains/people/components/award-cards
  * @remarks
- * Bodies with several categories lead. The grid shows two rows and keeps the
+ * Bodies with the most wins lead, then the most recent. The grid shows two rows and keeps the
  * rest behind "Read more", a visually hidden checkbox, so it works without
  * JavaScript. The heading counts awards, not cards. Nothing is drawn without
  * values.
  *
  * @example
  * ```astro
- * <AwardCards values={facts.award} />
+ * <AwardCards awards={profile.awards} />
  * ```
  */
 import { EntitySection } from '@components/entity-page'
 import { PixelScene } from '@components/pixel-scene'
-import { groupAwards } from '@people/utils/awards'
+import { type AwardItem, groupAwards } from '@people/utils/awards'
 import AwardCard from './award-card.astro'
 import { getGridClass, getToggleClass, isCompact } from './helpers'
 
 interface Props {
-  values?: string[]
+  awards?: AwardItem[]
 }
 
-const { values = [] } = Astro.props as Props
-const groups = groupAwards(values)
-const toggle = getToggleClass(groups.length)
+const { awards = [] } = Astro.props as Props
+const groups = groupAwards(awards)
+const toggle = getToggleClass(groups)
 ---
 
 {
-  values.length > 0 && (
+  awards.length > 0 && (
     <EntitySection id="awards" title="Awards" kanji="受賞">
       <Fragment slot="meta">
-        <p class="plate-label">{values.length}</p>
+        <p class="plate-label">{awards.length}</p>
         <PixelScene name="trophy" class="w-20" />
       </Fragment>
       <div class="group @container flex flex-col items-start gap-3">

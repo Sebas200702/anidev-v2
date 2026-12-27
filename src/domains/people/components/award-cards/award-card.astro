@@ -7,6 +7,7 @@
 import { Icon } from '@components/icon'
 import { IconAward, IconStarFilled, IconTrophy } from '@components/icon/icons'
 import type { AwardGroup, AwardKind } from '@people/utils/awards'
+import AwardWins from './award-wins.astro'
 import { CARD_CLAMP } from './helpers'
 
 interface Props {
@@ -16,7 +17,7 @@ interface Props {
 }
 
 const { group, compact = false } = Astro.props as Props
-const { title, kind, count, categories } = group
+const { title, kind, count, wins, categories } = group
 const GLYPHS: Record<AwardKind, typeof IconTrophy> = {
   trophy: IconTrophy,
   medal: IconAward,
@@ -36,10 +37,16 @@ const GLYPHS: Record<AwardKind, typeof IconTrophy> = {
       {title}
       {count > 1 && <span class="font-label text-on-surface-subtle ml-1 text-xs">×{count}</span>}
     </h3>
+    <AwardWins wins={wins} />
     {
       categories.length > 0 && (
-        <ul class="text-on-surface-muted flex flex-col gap-1 text-sm leading-snug">
-          {categories.map((category) => <li class="wrap-anywhere">{category}</li>)}
+        <ul class="text-on-surface-muted flex flex-col gap-2 text-sm leading-snug">
+          {categories.map((category) => (
+            <li class="flex flex-col gap-0.5 wrap-anywhere">
+              {category.name}
+              <AwardWins wins={category.wins} />
+            </li>
+          ))}
         </ul>
       )
     }

@@ -114,6 +114,7 @@ export const mapArtistDetail = ({
         artist.activeTo ?? person?.activeTo
       ) || null,
     facts: groupFacts(facts),
+    awards: [],
     members: toRelatives(memberships, true),
     memberOf: toRelatives(memberships, false),
     info: life.info,

@@ -15,10 +15,15 @@ const m = vi.hoisted(() => ({
   countCredits: vi.fn(),
   getArtistIds: vi.fn(),
   getMusicList: vi.fn(),
+  getStaffFacts: vi.fn(async () => [] as { kind: string; value: string }[]),
+  getCreditTitles: vi.fn(async () => []),
+}))
+vi.mock('@people/repositories/notable-works', () => ({
+  notableWorksRepository: { getCreditTitles: m.getCreditTitles },
 }))
 vi.mock('@people/repositories/entity-facts', () => ({
   entityFactsRepository: {
-    getStaffFacts: async () => [],
+    getStaffFacts: m.getStaffFacts,
     getStaffIds: async () => [],
     getCharacterFacts: async () => [],
     getCharacterIds: async () => [],
@@ -84,6 +89,17 @@ describe('personService', () => {
     expect(value.counts).toEqual(counts)
   })
 
+  it('reads the credit titles only for a person with notable works', async () => {
+    await personService.getProfile(5)
+    expect(m.getCreditTitles).not.toHaveBeenCalled()
+    m.getStaffFacts.mockResolvedValueOnce([
+      { kind: 'notable_work', value: 'Cowboy Bebop' },
+    ])
+    const { value } = await personService.getProfile(5)
+    expect(m.getCreditTitles).toHaveBeenCalledWith(5)
+    expect(value.notableWorks).toEqual({ cards: [], others: ['Cowboy Bebop'] })
+  })
+
   it('throws PERSON_NOT_FOUND before any list', async () => {
     m.getPerson.mockResolvedValue(undefined)
     await expect(personService.getVoices(9, page)).rejects.toMatchObject({
@@ -126,7 +142,7 @@ describe('personService cache wiring', () => {
   it('caches the profile for a day under the person id', async () => {
     await personService.getProfile(5)
     await expectStaleCacheWiring(cache.withStaleCache, cache, {
-      key: 'people:person:profile:v2:5',
+      key: 'people:person:profile:v3:5',
       ttlSeconds: CacheTtl.Long,
       staleTtlSeconds: CacheTtl.Stale,
     })

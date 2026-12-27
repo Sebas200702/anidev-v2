@@ -67,6 +67,8 @@ export const mapPersonProfile = (
   activeFrom: row.activeFrom,
   activeTo: row.activeTo,
   facts: groupFacts(facts),
+  notableWorks: { cards: [], others: [] },
+  awards: [],
   links: toExternalLinks(mergeLinks(links, toIdLinks(externalIds, 'staff'))),
   counts,
 })
