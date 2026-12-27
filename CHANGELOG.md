@@ -3,6 +3,24 @@
 Updated automatically on every release by `.github/workflows/deploy.yml`
 (`chore(release): vX.Y.Z` commit on `master`). Do not edit by hand.
 
+## [0.81.0](https://github.com/Sebas200702/anidev-v2/compare/v0.80.0...v0.81.0) (2026-12-27)
+
+### Features
+
+- **calendar:** split the week into Anime and Manga ([36cae54](https://github.com/Sebas200702/anidev-v2/commit/36cae5487b68e244625cd48c65eea060b95a465f))
+
+### Bug Fixes
+
+- **calendar:** count every chapter of a day, not only the listed ones ([31f6899](https://github.com/Sebas200702/anidev-v2/commit/31f6899cfb479aaf196eb27a3e104053e736863c))
+- **calendar:** stop the page jumping when the viewer's zone applies ([be38c44](https://github.com/Sebas200702/anidev-v2/commit/be38c442176a14d5aff153223a1137e71b9a47e7))
+- **search:** draw the quick-search idle state with the pixel scene ([a21b6a1](https://github.com/Sebas200702/anidev-v2/commit/a21b6a10c7402bcaac702558c61760cf431936a7))
+
+### Performance Improvements
+
+- **manga:** read the sequel chain and reader groups through their indexes ([a4d6d13](https://github.com/Sebas200702/anidev-v2/commit/a4d6d134a27aed8699285fa37006788aa2e4233c))
+- **search:** read only what the search landing shows ([60b9154](https://github.com/Sebas200702/anidev-v2/commit/60b91547b7bc427302f4f2ba0c21328039eecd5f))
+- **ui:** load first-viewport images first, at the size they are drawn ([ace27be](https://github.com/Sebas200702/anidev-v2/commit/ace27be5b6313714efa5f02588c822f513a7bb1e))
+
 ## [0.80.0](https://github.com/Sebas200702/anidev-v2/compare/v0.79.0...v0.80.0) (2026-12-26)
 
 ### Features
