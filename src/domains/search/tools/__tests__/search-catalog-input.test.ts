@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { searchCatalogTool } from '@search/tools'
 import { m } from './search-catalog-doubles'
 import { ask, found, read, reset } from './search-catalog-support'
 
@@ -50,5 +51,12 @@ describe('search_catalog input', () => {
   ])('refuses %o', async (input) => {
     expect(await read(input)).toEqual({ error: 'invalid-input' })
     expect(m.search).not.toHaveBeenCalled()
+  })
+
+  it('promises ids only for the catalogs with a *_by_id tool', () => {
+    expect(searchCatalogTool.description).toContain(
+      'Only anime, manga, characters and staff ids are accepted by the ' +
+        '*_by_id tools; no tool accepts the other ids.'
+    )
   })
 })

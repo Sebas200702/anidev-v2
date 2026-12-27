@@ -14,7 +14,7 @@ export const ask = (catalog: string, query = 'bebop') =>
   read({ query, catalog })
 
 /** Anime 9 is adult: the details service does not know it. */
-const animeDetails = async (id: number) => {
+export const animeDetails = async (id: number) => {
   if (id === 9) throw new DomainError('ANIME_NOT_FOUND', 'x')
   return {
     value: {
@@ -30,7 +30,7 @@ const animeDetails = async (id: number) => {
   }
 }
 /** Person 2 has no credit outside adult entries. */
-const profile = async (id: number) => ({
+export const profile = async (id: number) => ({
   value: {
     malId: id,
     name: 'x',

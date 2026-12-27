@@ -1,6 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { m } from './search-catalog-doubles'
-import { ask, found, reset } from './search-catalog-support'
+import {
+  animeDetails,
+  ask,
+  found,
+  profile,
+  reset,
+} from './search-catalog-support'
 
 vi.mock('@search/services/catalog-search', async () => {
   const { m } = await import('./search-catalog-doubles')
@@ -62,5 +68,43 @@ describe('search_catalog parental floor', () => {
     m.person.mockRejectedValue(new Error('down'))
     found('staff', { malId: 1, name: 'W', kind: 'staff', birthday: null })
     expect(await ask('staff')).toEqual({ list: [] })
+  })
+
+  /** Entry 1 answers, entry 3 never does, entry 4 waits its turn. */
+  const hangsOn3 = (answer: (id: number) => Promise<unknown>) => (id: number) =>
+    id === 3 ? new Promise(() => {}) : answer(id)
+
+  const askUntilDeadline = async (catalog: string) => {
+    vi.useFakeTimers()
+    const answer = ask(catalog)
+    await vi.advanceTimersByTimeAsync(8_000)
+    vi.useRealTimers()
+    return answer
+  }
+
+  it('returns the staff checked before the deadline', async () => {
+    m.person.mockImplementation(hangsOn3(profile))
+    const person = { name: 'W', kind: 'staff', birthday: null }
+    found('staff', ...[1, 3, 4].map((malId) => ({ ...person, malId })))
+    const { list } = await askUntilDeadline('staff')
+    expect(list.map(({ id }: { id: number }) => id)).toEqual([1])
+    expect(m.person).toHaveBeenCalledTimes(2)
+  })
+
+  it('names no anime it could not check before the deadline', async () => {
+    m.anime.mockImplementation(hangsOn3(animeDetails))
+    const songs = [1, 3, 4].map((malId) => ({
+      ...song,
+      id: malId,
+      anime: { malId, title: `Work ${malId}` },
+    }))
+    found('music', ...songs)
+    const { list } = await askUntilDeadline('music')
+    expect(list.map(({ work }: { work?: string }) => work)).toEqual([
+      'Work 1',
+      undefined,
+      undefined,
+    ])
+    expect(m.anime).toHaveBeenCalledTimes(2)
   })
 })
