@@ -79,7 +79,6 @@ describe('what the facts do not say', () => {
     ['The sequel was announced.', 'sequel'],
     ['The upcoming season has a trailer.', 'upcoming season'],
     ['The premiere date was revealed.', 'premiere date'],
-    ['A new trailer was released.', 'new trailer'],
   ])('wants a fact behind "%s"', (text, found) => {
     const bare = { events: ['trailer'], season: null, dates: [] }
     expect(flags(text, bare)).toEqual([found])

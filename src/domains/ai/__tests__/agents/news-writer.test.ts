@@ -1,6 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { writeNewsArticle } from '@ai/agents'
-import { NEWS_WRITER_ORDER } from '@ai/agents/news-writer/agent'
 import { PROVIDERS } from '@lib/ai/providers'
 import {
   behaviours,
@@ -51,27 +50,15 @@ describe('news writer agent', () => {
     expect(calls).toEqual(['gemini', 'gemini'])
   })
 
-  it('goes on to Cohere, then the rest, then Kilo', async () => {
-    for (const id of IDS) behaviours.set(id, bad)
-    const result = await writeNewsArticle(input)
-    expect(result).toMatchObject({
-      ok: false,
-      error: { reason: 'failed', attempts: 6 },
-    })
-    expect(calls).toEqual([
-      'gemini',
-      'cohere',
-      'groq',
-      'cloudflare',
-      'openrouter',
-      'kilo',
-    ])
-  })
-
-  it('orders every provider of the registry but Kilo', () => {
-    const unordered = IDS.filter((id) => !NEWS_WRITER_ORDER.includes(id))
-    expect(unordered).toEqual(['kilo'])
-  })
+  it.each(['groq', 'cloudflare'])(
+    'asks only %s after Gemini, then gives up',
+    async (fallback) => {
+      for (const id of IDS) behaviours.set(id, bad)
+      const result = await writeNewsArticle(input, { fallback })
+      expect(result).toMatchObject({ ok: false, error: { attempts: 2 } })
+      expect(calls).toEqual(['gemini', fallback])
+    }
+  )
 
   it('sends all outside text as data, under the data rule', async () => {
     await writeNewsArticle(input)
@@ -95,7 +82,7 @@ describe('news writer agent', () => {
     behaviours.set('gemini', reply(JSON.stringify({ ...spanishTrial, body })))
     expect(await writeNewsArticle(input)).toMatchObject({
       ok: true,
-      provider: 'cohere',
+      provider: 'groq',
     })
   })
 

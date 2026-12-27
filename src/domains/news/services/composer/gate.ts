@@ -15,11 +15,14 @@ import { newsArtworkService } from '@news/services/news-artwork'
 import type { NewsDraft } from '@news/types'
 import { newsDoubts, type Reading } from '@news/utils/news-doubts'
 import { LINK_MIN_CONFIDENCE } from '@news/utils/news-links'
+import { sentencesOf } from '@news/utils/news-doubts/sentences'
 import { pickArtwork } from '@news/utils/pick-artwork'
-import { NEWS_LANGUAGE, type StoryInput } from '@news/utils/story-input'
+import { unsupported } from '@news/utils/source-claims'
+import { NEWS_LANGUAGE } from '@news/utils/story-input'
 import { logger } from '@utils/logger-util'
 import { markOf } from './mark'
-import { readAgain } from './reading'
+import { readAgain, textsOf } from './reading'
+import type { ReadStory } from './sources'
 
 // `real` columns arrive rounded, hence the margin.
 const mainOf = (story: StoryRecord) =>
@@ -40,7 +43,7 @@ const artworkOf = async (story: StoryRecord) => {
 
 export const prepare = async (
   story: StoryRecord,
-  built: StoryInput,
+  { built, sources, isSuspicious }: ReadStory,
   written: NewsDraft,
   /** `false` for a rewrite an editor asked for: it never publishes. */
   canPublish: boolean
@@ -55,6 +58,10 @@ export const prepare = async (
     language: NEWS_LANGUAGE,
     main: built.main,
     hasFailed: art.hasFailed,
+    isSuspicious,
+    unsupported: sources
+      ? unsupported(sentencesOf(textsOf(written)), built)
+      : [],
   }
   // Read again under the lock: this one only spares a useless reading.
   const usedToday =
@@ -70,9 +77,10 @@ export const prepare = async (
     publishedToday: usedToday,
   })
   const isDue = canPublish && free.length === 1 && free[0].code === 'no-reading'
-  const reading: Reading = isDue
-    ? await readAgain(built.input, draft)
-    : { status: 'skipped' }
+  const reading: Reading =
+    isDue && sources
+      ? await readAgain(sources, built.input.catalog, draft)
+      : { status: 'skipped' }
   const decide = (seen: Evidence) =>
     newsDoubts({
       ...seen,

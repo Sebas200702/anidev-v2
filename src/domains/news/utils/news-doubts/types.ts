@@ -24,6 +24,10 @@ export type DoubtCode =
   /** Nobody else gives the main claim, nor does our catalog. */
   | 'unconfirmed'
   | 'contact'
+  /** A source page gave orders to a model. */
+  | 'orders'
+  /** A sentence that names nothing quoted from a source page. */
+  | 'unsupported'
   | 'no-facts'
   | 'facts-changed'
   /** Not a doubt: what the facts were when the draft was written. */
@@ -66,6 +70,10 @@ export interface GateInput {
   /** The claim the story stands on. */
   main: Pick<MainClaim, 'isConfirmed' | 'why' | 'terms'>
   reading: Reading
+  /** A paragraph of a source spoke to a model and was left out. */
+  isSuspicious?: boolean
+  /** Sentences that rest on no quoted claim. */
+  unsupported?: string[]
   /** No source or link came since the story was read. */
   isStillShown: boolean
   /** Something unexpected failed while gathering the evidence. */

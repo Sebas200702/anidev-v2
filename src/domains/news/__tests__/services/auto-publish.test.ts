@@ -33,6 +33,8 @@ vi.mock('@news/services/composer/material', () => import('./gate-fakes'))
 vi.mock('@news/services/news-artwork/service', async () => ({
   newsArtworkService: { options: (await import('./gate-fakes')).images },
 }))
+vi.mock('@news/services/source-pages', () => import('./gate-fakes'))
+vi.mock('@ai/agents/news-reader', () => import('./gate-fakes'))
 vi.mock('@ai/agents/news-checker', async () => ({
   checkNewsArticle: (await import('./gate-fakes')).reading,
 }))
@@ -56,7 +58,8 @@ describe('the gate of a new draft', () => {
     expect(state.decided.map((d) => d.code)).toEqual(['daily-limit'])
   })
 
-  it('publishes a clean article and clears its public pages', async () => {
+  it('publishes a clean article of one outlet and clears its public pages', async () => {
+    state.isAlone = true
     const result = await composeStory(7)
 
     expect(result).toMatchObject({ status: 'stored', isPublished: true })
@@ -106,25 +109,6 @@ describe('the gate of a new draft', () => {
       kind: 'date',
       quote: 'March 3, 2031',
     })
-  })
-
-  it('holds a claim of one outlet, on the sentence that tells it', async () => {
-    state.isAlone = true
-    write.mockResolvedValue({
-      ...answer,
-      output: { ...answer.output, standfirst: 'It airs on January 15, 2027.' },
-    })
-    await composeStory(7)
-
-    expect(state.decided).toEqual([
-      {
-        code: 'unconfirmed',
-        quote: 'It airs on January 15, 2027.',
-        detail:
-          'Only Anime News Network says it: Premiere date (Sousou no Frieren): January 15, 2027',
-      },
-    ])
-    expect(reading).not.toHaveBeenCalled()
   })
 
   it('never publishes a rewrite an editor asked for', async () => {

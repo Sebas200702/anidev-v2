@@ -12,6 +12,8 @@ export interface StorySignal {
   title: string
   /** `news_signal.facts` as stored, not yet trusted. */
   facts: unknown
+  url?: string
+  publishedAt?: Date | null
 }
 
 export interface StoryEntry {

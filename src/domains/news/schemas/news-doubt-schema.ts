@@ -26,6 +26,8 @@ const stored = z.array(
       'headline',
       'unconfirmed',
       'contact',
+      'orders',
+      'unsupported',
       'no-facts',
       'facts-changed',
       'read-from',

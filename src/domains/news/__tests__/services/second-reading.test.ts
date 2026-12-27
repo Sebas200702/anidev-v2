@@ -5,70 +5,87 @@ const check = vi.hoisted(() => vi.fn())
 vi.mock('@config/env', () => ({ env: {} }))
 vi.mock('@ai/agents/news-checker', () => ({ checkNewsArticle: check }))
 
-const input = {
-  facts: [{ id: 'f1', text: 'Announced on 2027-01-01' }],
-  catalog: [{ id: 'c1', text: 'An anime' }],
-} as never
+const page = {
+  number: 1,
+  outlet: 'animecorner',
+  sourceName: 'Anime Corner',
+  date: '2026-12-25',
+  paragraphs: ['One was announced.'],
+}
+const sources = { pages: [page], readerProvider: 'groq' }
+const catalog = [{ text: 'An anime' }]
 const draft = {
   title: 'Head',
   standfirst: 'Sum',
   body: [
-    { type: 'paragraph', text: 'One.' },
+    { type: 'paragraph', text: 'One. Two.' },
     { type: 'trailer', youtubeId: 'abcdefghijk' },
   ],
   modelName: 'gemini/flash',
 } as never
+const read = (written = draft) => readAgain(sources, catalog, written)
 
 beforeEach(() => {
   check.mockReset().mockResolvedValue({
     ok: true,
-    output: { agrees: true, findings: [] },
+    provider: 'cloudflare',
+    output: { agrees: true, wrong: [] },
   })
 })
 
 describe('readAgain', () => {
-  it('asks another provider with the facts and the article', async () => {
-    expect(await readAgain(input, draft)).toEqual({
-      status: 'read',
-      findings: [],
-    })
+  it('compares each sentence with the pages, by another provider', async () => {
+    expect(await read()).toEqual({ status: 'read', findings: [] })
     expect(check).toHaveBeenCalledWith(
       {
-        facts: [
-          { id: 'f1', text: 'Announced on 2027-01-01' },
-          { id: 'c1', text: 'An anime' },
-        ],
-        article: { headline: 'Head', standfirst: 'Sum', paragraphs: ['One.'] },
+        sources: ['S1 animecorner 2026-12-25', 'P1 One was announced.'],
+        catalog: ['An anime'],
+        sentences: ['Head', 'Sum', 'One.', 'Two.'],
       },
-      { writerProvider: 'gemini', writerModel: 'flash' }
+      {
+        readerProvider: 'groq',
+        writerProvider: 'gemini',
+        writerModel: 'flash',
+      }
     )
+  })
+
+  it('names the sentences it does not find, even if it agrees', async () => {
+    check.mockResolvedValue({ ok: true, output: { agrees: true, wrong: [4] } })
+    expect(await read()).toMatchObject({
+      status: 'read',
+      findings: [{ kind: 'claim', quote: 'Two.' }],
+    })
   })
 
   it.each([
     ['no answer', { ok: false }],
     [
-      'disagreement without a finding',
-      { ok: true, output: { agrees: false, findings: [] } },
+      'a no without numbers',
+      { ok: true, output: { agrees: false, wrong: [] } },
     ],
+    ['no such sentence', { ok: true, output: { agrees: false, wrong: [9] } }],
   ])('could not read with %s', async (_, answer) => {
     check.mockResolvedValue(answer)
-
-    expect(await readAgain(input, draft)).toEqual({ status: 'failed' })
+    expect(await read()).toEqual({ status: 'failed' })
   })
 
   it('keeps the slashes of a model name', async () => {
-    const written = { ...(draft as object), modelName: 'requesty/google/g' }
-    await readAgain(input, written as never)
-
-    expect(check).toHaveBeenCalledWith(expect.anything(), {
-      writerProvider: 'requesty',
-      writerModel: 'google/g',
-    })
+    await read({
+      ...(draft as object),
+      modelName: 'requesty/google/g',
+    } as never)
+    expect(check).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({
+        writerProvider: 'requesty',
+        writerModel: 'google/g',
+      })
+    )
   })
 
   it('takes a thrown error as not read', async () => {
     check.mockRejectedValue(new Error('down'))
-
-    expect(await readAgain(input, draft)).toEqual({ status: 'failed' })
+    expect(await read()).toEqual({ status: 'failed' })
   })
 })

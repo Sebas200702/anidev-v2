@@ -5,6 +5,7 @@
  */
 import type { AiResult, RunOptions } from '@lib/ai'
 import type { z } from 'zod'
+import { PROVIDERS } from '@lib/ai/providers/entries'
 import { factBlock, runLines } from './lines'
 import { NEWS_WRITER_INSTRUCTIONS } from './prompt'
 import { newsArticleSchema, newsWriterInputSchema } from './schema'
@@ -13,21 +14,19 @@ import type { NewsArticle, NewsWriterInput } from './types'
 /** Writing happens in the background: nobody waits on a page. */
 const BUDGET_MS = 45_000
 
+/** Best Spanish of the live trial of 2026-12-26, and quick. */
+const FIRST = 'gemini'
+
 /**
- * Best Spanish first (live trial of 2026-12-26); Requesty took 57 s, so Groq
- * goes before it. Kilo is left out, which ranks it last.
+ * Two writers, the second a quick one: each slow provider after them cost up
+ * to 25 s and 7,000 reserved tokens, and the plain template needs no model.
  */
-export const NEWS_WRITER_ORDER = [
-  'gemini',
-  'cohere',
-  'groq',
-  'requesty',
-  'cloudflare',
-  'openrouter',
-  'zai',
-  'nvidia',
-  'ovhcloud',
-]
+export const writersWith = (fallback: string) => ({
+  prefer: [FIRST, fallback],
+  exclude: PROVIDERS.map(({ id }) => id).filter(
+    (id) => id !== FIRST && id !== fallback
+  ),
+})
 
 /** `label: value` lines, no JSON. No outlet is named to the writer. */
 export const writerPrompt = ({
@@ -44,10 +43,9 @@ const agent = {
   inputSchema: newsWriterInputSchema,
   outputSchema: newsArticleSchema,
   render: writerPrompt,
-  models: { prefer: NEWS_WRITER_ORDER },
-  // Cohere took 19 s and 3,700 tokens, hidden reasoning included.
-  timeoutMs: 25_000,
-  maxOutputTokens: 5000,
+  timeoutMs: 20_000,
+  // An article takes about 500.
+  maxOutputTokens: 1500,
 }
 
 /**
@@ -60,6 +58,16 @@ const agent = {
  */
 export const writeNewsArticle = (
   input: NewsWriterInput,
-  { signal, budgetMs = BUDGET_MS }: RunOptions = {}
+  {
+    signal,
+    budgetMs = BUDGET_MS,
+    fallback = 'groq',
+  }: RunOptions & {
+    /** Who writes when the first provider fails; nobody after it. */
+    fallback?: string
+  } = {}
 ): Promise<AiResult<NewsArticle>> =>
-  runLines(agent, input, { signal, budgetMs })
+  runLines({ ...agent, models: writersWith(fallback) }, input, {
+    signal,
+    budgetMs,
+  })

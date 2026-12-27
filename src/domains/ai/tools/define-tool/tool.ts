@@ -9,6 +9,7 @@ import { cleanDeep, dataBlock } from '@lib/ai/sanitize'
 import { DomainError } from '@shared/errors/domain-error'
 import { logger } from '@utils/logger-util'
 import { z } from 'zod'
+import { lineBlock } from '@ai/tools/line-block'
 import { dropPlaceholders } from './prepare'
 import { assertAllowList } from './strict'
 import type { ToolDefinition } from './types'
@@ -51,6 +52,7 @@ export const defineTool = <I extends z.ZodType, O extends z.ZodType>({
   run,
   zeroMeansUnknown,
   timeoutMs = DEFAULT_TIMEOUT_MS,
+  toLines,
 }: ToolDefinition<I, O>): AiTool => {
   assertAllowList(name, outputSchema)
   const fail = (error: string) => dataBlock(name, { error })
@@ -71,7 +73,9 @@ export const defineTool = <I extends z.ZodType, O extends z.ZodType>({
           cleanDeep(found, replace)
         )
         if (!shown.success) return fail('invalid-result')
-        const block = dataBlock(name, shown.data)
+        const block = toLines
+          ? lineBlock(name, toLines(shown.data))
+          : dataBlock(name, shown.data)
         return block.length > MAX_RESULT_LENGTH ? fail('too-large') : block
       } catch (error) {
         if (error === limit.reason && limit.aborted) return fail('timeout')

@@ -65,6 +65,7 @@ export const newsDoubts = (input: GateInput): Doubt[] => {
     [!input.hasSureMain, 'no-entry'],
     [!hasOpening, 'no-artwork'],
     [holdsContact(textsOf(input)), 'contact'],
+    [input.isSuspicious === true, 'orders'],
     [!input.isStillShown, 'sources-changed'],
     [input.hasFailed, 'error'],
     [!input.isAutoOn, 'auto-off'],
@@ -73,6 +74,10 @@ export const newsDoubts = (input: GateInput): Doubt[] => {
   const doubts: Doubt[] = [
     ...flagDoubts(input),
     ...readingDoubts(input),
+    ...(input.unsupported ?? []).map((quote) => ({
+      code: 'unsupported' as const,
+      quote,
+    })),
     ...unconfirmed(input.main, bodyFirst(input)),
     ...(blocker ? [{ code: blocker }] : []),
     ...rules.flatMap(([holds, code]) => (holds ? [{ code }] : [])),
