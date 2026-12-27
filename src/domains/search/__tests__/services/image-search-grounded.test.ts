@@ -34,6 +34,7 @@ import {
   pickGroundedEntries,
 } from '@search/services/image-search/grounded-step'
 import { GROUNDED_MAX_ENTRIES } from '@search/services/image-search/grounded-types'
+import { logger } from '@utils/logger-util'
 import { describe, expect, it, vi } from 'vitest'
 
 vi.mock('@config/env', () => ({ env: {} }))
@@ -371,6 +372,15 @@ describe('grounded step', () => {
     expect(ask).toHaveBeenCalledTimes(1)
     expect(out.degraded).toBe(false)
     expect(out.resolution.groups[0]?.[0]?.malId).toBe(2)
+  })
+
+  it('logs no model text', async () => {
+    vi.mocked(logger.info).mockClear()
+    await groundedStep(ambiguous, query, fakeProviders(), budget(4000), live)
+    expect(logger.info).toHaveBeenCalledTimes(1)
+    expect(JSON.stringify(vi.mocked(logger.info).mock.calls)).not.toContain(
+      'designs'
+    )
   })
 
   it('does not call when confident or with a single entry', async () => {

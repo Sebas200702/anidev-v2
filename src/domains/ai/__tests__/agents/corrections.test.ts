@@ -148,3 +148,30 @@ describe('internal and store failures', () => {
     expect(charged()).toEqual([])
   })
 })
+
+describe('rotated 4xx', () => {
+  it.each([400, 402, 404, 413, 422])(
+    'warns about %i with names and status only',
+    async (status) => {
+      behaviours.set('groq', httpError(status))
+      await define().run('secret-input')
+      expect(vi.mocked(logger.warn).mock.calls).toEqual([
+        [
+          {
+            agent: 'a',
+            provider: 'groq',
+            model: 'openai/gpt-oss-120b',
+            status,
+          },
+          'AI provider refused the request',
+        ],
+      ])
+    }
+  )
+
+  it('stays quiet on a 500', async () => {
+    behaviours.set('groq', httpError(500))
+    await define().run('y')
+    expect(logger.warn).not.toHaveBeenCalled()
+  })
+})

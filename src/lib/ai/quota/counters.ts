@@ -19,11 +19,24 @@ export interface Counter {
   limit: QuotaLimit
 }
 
-export const countersOf = (target: QuotaTarget, at: Date): Counter[] => {
+const SHARED = new Set<QuotaLimit['window']>(['day', 'month'])
+
+/** A share lowers the day and month limits; short windows stay. */
+const capped = (limit: QuotaLimit, share: number): QuotaLimit =>
+  SHARED.has(limit.window)
+    ? { ...limit, max: Math.floor(limit.max * share) }
+    : limit
+
+/** @param share - Part of each day and month limit the caller may fill */
+export const countersOf = (
+  target: QuotaTarget,
+  at: Date,
+  share = 1
+): Counter[] => {
   const scoped = (scope: string, limits: readonly QuotaLimit[]) =>
     limits.map((limit) => ({
       key: `ai:quota:${scope}:${limit.unit}:${limit.window}:${bucketOf(limit.window, at, target.timeZone)}`,
-      limit,
+      limit: capped(limit, share),
     }))
   return [
     ...scoped(target.provider, target.limits),

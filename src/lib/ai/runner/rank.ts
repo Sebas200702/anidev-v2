@@ -12,7 +12,8 @@ import type { ModelPreference } from '@lib/ai/types'
  */
 export const rankModels = async (
   models: ActiveModel[],
-  { prefer }: ModelPreference = {}
+  { prefer }: ModelPreference = {},
+  maxQuotaShare?: number
 ): Promise<ActiveModel[]> => {
   const scored = await Promise.all(
     models.map(async (model) => ({
@@ -21,7 +22,7 @@ export const rankModels = async (
         (await isCoolingDown(model.provider)) ||
         (await isCoolingDown(`${model.provider}/${model.model}`)),
       isPreferred: Number(isNamed(model, prefer)),
-      share: await remainingShare(model),
+      share: await remainingShare(model, maxQuotaShare),
     }))
   )
   return scored

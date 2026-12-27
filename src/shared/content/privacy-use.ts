@@ -9,8 +9,10 @@ import {
   IconBug,
   IconCloud,
   IconFileImport,
+  IconPhotoSearch,
   IconServer,
   IconShare3,
+  IconSparkles,
   IconVideo,
 } from '@tabler/icons-react'
 import type { ContentSection } from '@components/prose'
@@ -38,6 +40,8 @@ export const PRIVACY_USE_SECTIONS: readonly ContentSection[] = [
           IconVideo,
           IconBrandYoutube,
           IconBug,
+          IconSparkles,
+          IconPhotoSearch,
         ],
         head: ['Who', 'What they see', 'Learn more'],
         rows: [
@@ -75,6 +79,16 @@ export const PRIVACY_USE_SECTIONS: readonly ContentSection[] = [
             '**Error monitoring**',
             'Technical error reports go to a self-hosted tracker we operate when it is enabled; credentials are removed from them.',
             'Operated by us',
+          ],
+          [
+            '**AI services**, only when you search by image',
+            'The image you submit, re-encoded without its metadata, sent to vision model providers, for example Google, Groq or Cloudflare. Some of them may use it to improve their models.',
+            '[Google](https://policies.google.com/privacy), [Groq](https://groq.com/privacy-policy), [Cloudflare](https://www.cloudflare.com/privacypolicy/)',
+          ],
+          [
+            '**trace.moe and AnimeTrace**, only when you search by image',
+            'The image you upload, re-encoded without its metadata, or the image link you paste.',
+            '[trace.moe](https://trace.moe/about), [AnimeTrace](https://www.animetrace.com)',
           ],
         ],
       },

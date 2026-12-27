@@ -10,6 +10,7 @@ import {
   prompts,
   reply,
 } from '@lib/ai/__tests__/support/fake-provider'
+import { store } from '@lib/ai/__tests__/support/fake-redis'
 
 vi.mock('@config/env', async () => ({
   env: (await import('@lib/ai/__tests__/support/harness')).env,
@@ -100,5 +101,22 @@ describe('entry match agent', () => {
       'Image B: not available',
       'Which entry does the query image belong to? Answer in JSON.',
     ])
+  })
+})
+
+describe('quota share of the image agents', () => {
+  const key = 'ai:quota:groq/qwen/qwen3.8-27b:requests:day:2026-12-26'
+
+  it.each([
+    ['identification', () => identifyAnime(image)],
+    ['entry match', () => matchAnimeEntry(image, [entry('A', true)])],
+  ])('stops %s at 60% of a daily limit', async (_name, run) => {
+    for (const id of ['CLOUDFLARE_API_TOKEN', 'OPENROUTER_API_KEY']) {
+      delete env[`AI_${id}`]
+    }
+    delete env.AI_GEMINI_API_KEY
+    store.set(key, { value: 60, expiresAt: Date.now() + 60_000 })
+    expect(await run()).toMatchObject({ error: { reason: 'exhausted' } })
+    expect(modelCalls).toEqual([])
   })
 })

@@ -36,7 +36,7 @@ export const step = async <I, T>(
     return { ok: false, status: 'halt', code: 'no-time' }
   }
   const estimate = executor.estimate(job.input, model)
-  const reservation = await reserve(model, estimate)
+  const reservation = await reserve(model, estimate, job.maxQuotaShare)
   if (!reservation) return { ok: false, status: 'skipped' }
   const remaining = timeLeft()
   const code = job.signal?.aborted

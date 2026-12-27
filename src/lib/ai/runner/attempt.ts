@@ -46,11 +46,19 @@ const withReported = (estimate: AiUsage, reported: Partial<AiUsage>) => {
   return usage
 }
 
+/** A shorter attempt that times out says nothing about the provider. */
+const MIN_TIMEOUT_TO_COOL_MS = 10_000
+
 const penalize = async (
   { provider, model }: ActiveModel,
-  { status, cooldownMs, wasReached, isProviderWide }: Failure,
-  reservation: Reservation
+  { status, cooldownMs, wasReached, isProviderWide, httpStatus }: Failure,
+  reservation: Reservation,
+  agent: string
 ) => {
+  if (status === 'bad-request' || status === 'rejected') {
+    const context = { agent, provider, model, status: httpStatus }
+    logger.warn(context, 'AI provider refused the request')
+  }
   if (!wasReached) await quietly(release(reservation), provider)
   const scope = isProviderWide ? provider : `${provider}/${model}`
   if (cooldownMs) await quietly(coolDown(scope, cooldownMs), provider)
@@ -94,8 +102,9 @@ export const attempt = async <I, T>(
       ? ABORTED
       : classify(error, model.invalidOutputCodes)
     // Running out of the caller's budget is not the provider being slow.
-    if (isClipped && failure.status === 'timeout') failure.cooldownMs = 0
-    await penalize(model, failure, reservation)
+    const isShort = isClipped || timeoutMs < MIN_TIMEOUT_TO_COOL_MS
+    if (isShort && failure.status === 'timeout') failure.cooldownMs = 0
+    await penalize(model, failure, reservation, job.agent)
     record(failure.status, failure.wasReached ? estimate : {})
     const { status, isProviderWide } = failure
     return { ok: false, status, isProviderWide }

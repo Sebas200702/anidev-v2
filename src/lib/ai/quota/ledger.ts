@@ -27,9 +27,10 @@ export interface Reservation {
 /** @returns `null` when any limit would be passed; nothing is charged then */
 export const reserve = async (
   target: QuotaTarget,
-  estimate: AiUsage
+  estimate: AiUsage,
+  share = 1
 ): Promise<Reservation | null> => {
-  const entries = countersOf(target, new Date()).map((counter) => ({
+  const entries = countersOf(target, new Date(), share).map((counter) => ({
     ...counter,
     cost: costOf(counter.limit.unit, estimate, target.rates),
   }))
@@ -78,8 +79,11 @@ export const release = (reservation: Reservation) =>
 /**
  * Smallest share left among the limits longer than a minute, from 0 to 1.
  */
-export const remainingShare = async (target: QuotaTarget): Promise<number> => {
-  const long = countersOf(target, new Date()).filter(
+export const remainingShare = async (
+  target: QuotaTarget,
+  share = 1
+): Promise<number> => {
+  const long = countersOf(target, new Date(), share).filter(
     ({ limit }) => limit.window !== 'minute'
   )
   if (long.length === 0) return 1
@@ -89,7 +93,7 @@ export const remainingShare = async (target: QuotaTarget): Promise<number> => {
   return Math.min(
     ...long.map(
       ({ limit }, i) =>
-        Math.max(0, limit.max - Number(used[i] ?? 0)) / limit.max
+        Math.max(0, limit.max - Number(used[i] ?? 0)) / (limit.max || 1)
     )
   )
 }

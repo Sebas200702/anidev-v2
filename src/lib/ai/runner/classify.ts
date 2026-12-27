@@ -14,6 +14,8 @@ export interface Failure {
   isProviderWide: boolean
   /** `false` only when the request surely never left. */
   wasReached: boolean
+  /** Status of the provider's answer, when it gave one. */
+  httpStatus?: number
 }
 
 const SHORT_MS = 30_000
@@ -95,7 +97,7 @@ export const classify = (
       error.statusCode === 400 && invalidOutputCodes.includes(errorCode(error))
     return isMismatch
       ? failure('invalid-output', 0)
-      : fromStatus(error.statusCode, error)
+      : { ...fromStatus(error.statusCode, error), httpStatus: error.statusCode }
   }
   const links = chain(error)
   const names = links.map((link) => link.name)

@@ -147,10 +147,10 @@ describe('feedback rate-limit bucket', () => {
     expect(IMAGE_FEEDBACK_RATE_LIMIT).toBe(20)
   })
 
-  it('leaves the image search itself on the general bucket', () => {
+  it('keeps the image search itself on a bucket of its own', () => {
     expect(resolveRateLimit('/api/search/image', '1.2.3.4', 'POST')).toEqual({
-      keys: ['rl:gen:1.2.3.4'],
-      limit: 60,
+      keys: ['rl:image-search:1.2.3.4'],
+      limit: 10,
     })
   })
 })

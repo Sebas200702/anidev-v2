@@ -46,7 +46,7 @@ export async function searchWithVisionLlm(
   const startedAt = Date.now()
   try {
     const image = await queryImage(input, signal, budgetMs)
-    if (!image) return miss(true, 'Image input requires bytes or url')
+    if (!image) return miss(true, 'Image input cannot be read')
     const left = budgetMs && budgetMs - (Date.now() - startedAt)
     const run = await identifyAnime(image, { signal, budgetMs: left })
     if (!run.ok) {

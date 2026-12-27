@@ -209,9 +209,9 @@ A free extra cue feeds the entry score (no LLM): the nearest catalog image per e
 
 ### Requirement: Both model calls go through the AI module
 
-The open identification and the grounded disambiguation are the agents `anime-identification` and `anime-entry-match` of `@ai`, which own their instructions and answer schemas. They run on the free vision providers of the module, rotated within their quotas; there is no image search key of its own, and "configured" means that a vision provider is available. NVIDIA never serves them: its terms ban personal data. A URL search is downloaded by AniDev (SSRF-guarded media fetcher) and sent as bytes; no provider receives the URL.
+The open identification and the grounded disambiguation are the agents `anime-identification` and `anime-entry-match` of `@ai`, which own their instructions and answer schemas. They run on the free vision providers of the module, rotated within their quotas; there is no image search key of its own, and "configured" means that a vision provider is available. NVIDIA never serves them: its terms ban personal data. A URL search is downloaded by AniDev (SSRF-guarded: HTTPS on port 443 only, the socket pinned to the validated address, at most 5 MiB) and sent as bytes; no AI provider receives the URL. Every image sent to an AI provider, uploads included, is re-encoded without EXIF, GPS, XMP or IPTC data; when that fails no third party (trace.moe and AnimeTrace included) receives it, the answer is a no-match and it is not cached. URL searches still pass the URL to trace.moe and AnimeTrace. The agents may fill at most 60% of any daily or monthly quota, and the model's free text is never logged. `POST /api/search/image` allows 10 requests a minute per IP.
 
-Each attempt has 1.8 s and none starts with less than 0.7 s left, so a second provider fits in the S8 budget. A provider that fails, times out, is rate limited or answers malformed JSON is followed by the next one; nothing is retried on the same provider.
+Each attempt has 1.8 s and none starts with less than 0.7 s left, so a second provider fits in the S8 budget; such a short attempt that times out sets no cooldown. A provider that fails, times out, is rate limited or answers malformed JSON is followed by the next one; nothing is retried on the same provider.
 
 #### Scenario: No provider, or no quota left
 

@@ -121,7 +121,6 @@ export async function groundedStep(
         ms: Date.now() - startedAt,
         chosen: answer.verdict?.malId ?? null,
         confidence: answer.verdict?.confidence ?? null,
-        reason: answer.verdict?.reason,
         error: answer.error,
       },
       'Grounded LLM disambiguation'

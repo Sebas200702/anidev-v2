@@ -71,7 +71,8 @@ export function toGroups(
  * Vision LLM step, sent a small (512 px) copy of the image. The title matches
  * are widened to their franchise and scored with the model's cues (S23): one
  * confident entry, or the grouped candidate list and no auto-learning.
- * Resolves `false` when every provider was over quota or cooling down.
+ * Resolves `false` when the layer is skipped: every provider over quota or
+ * cooling down, or an image that cannot be re-encoded.
  */
 export async function visionLlmStep(
   env: LayerEnv,
@@ -80,6 +81,10 @@ export async function visionLlmStep(
   const { state, providers } = env
   state.layersTried.push('vision_llm')
   const small = await downscaleForLlm(env.input)
+  if (!small) {
+    state.clean = false
+    return false
+  }
   const res = await settle(env, () =>
     providers.searchWithVisionLlm(small, {
       signal,

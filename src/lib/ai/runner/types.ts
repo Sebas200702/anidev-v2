@@ -8,6 +8,8 @@ export interface AiJob<I> extends RunOptions {
   timeoutMs?: number
   /** No attempt starts with less budget left; 3 s by default. */
   minAttemptMs?: number
+  /** Part of each day and month limit this job may fill; 1 by default. */
+  maxQuotaShare?: number
   agent: string
   modality: AiModality
   input: I

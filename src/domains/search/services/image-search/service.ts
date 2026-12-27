@@ -7,34 +7,27 @@
  */
 
 import { env as appEnv } from '@config/env'
-import { imageSearchRepository } from '@search/repositories/image-search'
 import type { ImageSearchResult } from '@search/schemas/image-search-schema'
-import { searchAnimeTrace } from './animetrace'
 import { createCascadeState, orderCandidates, runCascade } from './cascade'
 import { resolveCascadeOptions } from './cascade-options'
+import { resolveProviders } from './cascade-providers'
 import { createDeadline, IMAGE_SEARCH_BUDGET_MS } from './deadline'
 import { HASH_MODES } from './hash-config'
 import { attachFeedbackToken } from './feedback'
 import { defaultHashDeps, type HashContext, hashStep } from './hash-step'
-import { defaultGroundedProviders } from './grounded-providers'
 import { attachFranchise } from './franchise-attach'
-import { hydrateAnimeCards } from './hydrate'
 import type { LayerEnv } from './layers'
 import { writeBackLearned } from './learned-memory'
 import { mergeLayerResults } from './merge'
 import { normalizeImageInput } from './normalize-image'
 import { buildCascadeResult } from './result-build'
-import { defaultSceneProviders } from './scene-step'
 import {
   buildImageSearchCacheKey,
   readCachedResult,
   writeCachedResult,
 } from './result-cache'
-import { defaultEntryProviders } from './entry-providers'
-import { searchTraceMoe } from './trace-moe'
 import type { ImageSearchDeps } from './service-types'
 import type { ImageInput, ImageSearchMode } from './types'
-import { searchWithVisionLlm } from './vision-llm'
 
 export type { ImageSearchDeps } from './service-types'
 
@@ -65,18 +58,7 @@ export const imageSearchService = {
     ctx: HashContext
   ): Promise<ImageSearchResult> {
     const mode: ImageSearchMode = rawInput.mode ?? 'auto'
-    const providers = {
-      searchTraceMoe: deps?.searchTraceMoe ?? searchTraceMoe,
-      searchAnimeTrace: deps?.searchAnimeTrace ?? searchAnimeTrace,
-      searchWithVisionLlm: deps?.searchWithVisionLlm ?? searchWithVisionLlm,
-      findByAnilistIds:
-        deps?.findByAnilistIds ?? imageSearchRepository.findByAnilistIds,
-      findByTitles: deps?.findByTitles ?? imageSearchRepository.findByTitles,
-      hydrate: deps?.hydrate ?? hydrateAnimeCards,
-      scene: { ...defaultSceneProviders(), ...deps?.scene },
-      entries: { ...defaultEntryProviders(), ...deps?.entries },
-      grounded: { ...defaultGroundedProviders(), ...deps?.grounded },
-    }
+    const providers = resolveProviders(deps)
     const deadline = createDeadline(
       deps?.budgetMs ?? appEnv.IMAGE_SEARCH_BUDGET_MS ?? IMAGE_SEARCH_BUDGET_MS
     )
@@ -93,6 +75,8 @@ export const imageSearchService = {
         if (hashed) return hashed
       }
       const input = await normalizeImageInput(rawInput)
+      // An unreadable upload goes to no third party and matches nothing.
+      if (!input) return buildCascadeResult(createCascadeState(), null)
       const cacheKey = buildImageSearchCacheKey(mode, input)
       const cached = await readCachedResult(cacheKey, deps)
       if (cached) return cached

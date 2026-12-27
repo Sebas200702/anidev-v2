@@ -29,7 +29,8 @@ export const runJob = async <I, T>(
   )
   if (!executor || models.length === 0) return fail('no-provider')
   try {
-    const ranked = await rankModels(models, job.preference)
+    const { preference, maxQuotaShare } = job
+    const ranked = await rankModels(models, preference, maxQuotaShare)
     const end = await rotate(job, executor, ranked, startedAt)
     if ('code' in end) return fail(end.code, end.attempts)
     return {

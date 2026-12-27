@@ -74,6 +74,10 @@ export const ANONYMOUS_SIGN_IN_PATH = '/api/auth/anonymous'
 export const CSP_REPORT_RATE_LIMIT = 30
 /** Violation report: `POST /api/csp-report` (with or without trailing slash). */
 export const CSP_REPORT_ROUTE = /^\/api\/csp-report\/?$/
+/** Image search (`rl:image-search:<ip>`): each one spends provider quota. */
+export const IMAGE_SEARCH_RATE_LIMIT = 10
+/** Search: `POST /api/search/image` (with or without trailing slash). */
+export const IMAGE_SEARCH_PATH = /^\/api\/search\/image\/?$/
 /** Image-search feedback (`rl:image-feedback:<ip>`): each vote is a DB write. */
 export const IMAGE_FEEDBACK_RATE_LIMIT = 20
 /** Feedback vote: `POST /api/search/image/feedback` (with or without trailing slash). */

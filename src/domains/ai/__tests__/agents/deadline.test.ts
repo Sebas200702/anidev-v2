@@ -122,3 +122,39 @@ describe('abort and budget', () => {
     expect(cooled()).toHaveLength(1)
   })
 })
+
+describe('timeout cooldown', () => {
+  const timesOut = async () => {
+    throw new DOMException('timed out', 'TimeoutError')
+  }
+  const short = defineAgent({
+    name: 'short',
+    instructions: 'x',
+    inputSchema: z.string(),
+    outputSchema: z.object({ title: z.string() }),
+    limits: { timeoutMs: 1_800 },
+  })
+
+  it('rotates past a short attempt without cooling, keeping the charge', async () => {
+    behaviours.set('groq', timesOut)
+    expect(await short.run('y')).toMatchObject({ ok: true, attempts: 2 })
+    expect(cooled()).toEqual([])
+    expect(requests()).toBe(1)
+  })
+
+  it.each([
+    [9_999, 0],
+    [10_000, 1],
+  ])('after an attempt of %i ms sets %i cooldowns', async (ms, count) => {
+    behaviours.set('groq', timesOut)
+    const agent = defineAgent({
+      name: 'edge',
+      instructions: 'x',
+      inputSchema: z.string(),
+      outputSchema: z.object({ title: z.string() }),
+      limits: { timeoutMs: ms },
+    })
+    await agent.run('y')
+    expect(cooled()).toHaveLength(count)
+  })
+})

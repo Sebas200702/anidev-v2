@@ -71,6 +71,7 @@ export const defineAgent = <
       budgetMs,
       timeoutMs: limits.timeoutMs,
       minAttemptMs: limits.minAttemptMs,
+      maxQuotaShare: limits.maxQuotaShare,
       input: {
         instructions,
         prompt,
