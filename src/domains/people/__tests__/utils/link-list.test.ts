@@ -38,6 +38,24 @@ describe('dedupeLinks', () => {
     ).toEqual(['X · @one', 'X · @two'])
   })
 
+  it('names the host of two official websites', () => {
+    expect(
+      dedupeLinks([
+        { label: 'Official website', href: 'https://www.one.jp/' },
+        { label: 'Official website', href: 'https://two.com/kana' },
+      ]).map(({ label }) => label)
+    ).toEqual(['Official website · one.jp', 'Official website · two.com'])
+  })
+
+  it('adds the path when two official websites share a host', () => {
+    expect(
+      dedupeLinks([
+        { label: 'Official website', href: 'https://one.jp/' },
+        { label: 'Official website', href: 'https://one.jp/kana/' },
+      ]).map(({ label }) => label)
+    ).toEqual(['Official website · one.jp', 'Official website · one.jp/kana'])
+  })
+
   it('leaves paths of other sites apart, case included', () => {
     const links = [
       { label: 'A', href: 'https://example.com/Page' },

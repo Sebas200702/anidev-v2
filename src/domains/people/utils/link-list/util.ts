@@ -16,6 +16,10 @@ const NETWORK_HOSTS = new Set([
   'tiktok.com',
 ])
 
+const WEBSITE = 'Official website'
+
+const hostOf = (href: string) => new URL(href).hostname.replace(/^www\./, '')
+
 const hasCapitals = (text: string) => text !== text.toLowerCase()
 
 const parse = (href: string) => {
@@ -30,6 +34,22 @@ const parse = (href: string) => {
     key: `${host}${isNetwork ? path.toLowerCase() : path}${search}${hash}`,
     account: isNetwork ? name : undefined,
   }
+}
+
+/** Names the host, and the path if hosts match, of repeated websites. */
+const tellApart = (links: EntityLink[]): EntityLink[] => {
+  const sites = links.filter(
+    ({ label, href }) => label === WEBSITE && URL.canParse(href)
+  )
+  if (sites.length < 2) return links
+  const hosts = sites.map(({ href }) => hostOf(href))
+  return links.map((link) => {
+    if (!sites.includes(link)) return link
+    const host = hostOf(link.href)
+    const isShared = hosts.indexOf(host) !== hosts.lastIndexOf(host)
+    const path = new URL(link.href).pathname.replace(/\/+$/, '')
+    return { ...link, label: `${WEBSITE} · ${host}${isShared ? path : ''}` }
+  })
 }
 
 /**
@@ -48,9 +68,11 @@ export const dedupeLinks = (links: AccountLink[]): EntityLink[] => {
       !hasCapitals(previous?.href ?? '')
     if (!previous || isNamed || isCapitalised) kept.set(key, link)
   }
-  return [...kept.values()].map(({ label, href, handle }) => {
-    const { account } = parse(href)
-    const shown = handle ?? (account ? `@${account}` : undefined)
-    return { label: shown ? `${label} · ${shown}` : label, href }
-  })
+  return tellApart(
+    [...kept.values()].map(({ label, href, handle }) => {
+      const { account } = parse(href)
+      const shown = handle ?? (account ? `@${account}` : undefined)
+      return { label: shown ? `${label} · ${shown}` : label, href }
+    })
+  )
 }

@@ -11,6 +11,18 @@ const NUMBER = /^\d{1,12}$/
 const ANN = 'https://www.animenewsnetwork.com/encyclopedia'
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i
 
+/** Sources that give a person one id: two different ones mean one is wrong. */
+export const SINGLE_ID_SOURCES = new Set([
+  'anidb',
+  'anilist',
+  'ann',
+  'bgm',
+  'imdb',
+  'tmdb',
+  'vndb',
+  'musicbrainz',
+])
+
 /** Keyed by the `source` string the loader writes. */
 export const ID_SOURCES: Record<string, IdSource> = {
   imdb: {

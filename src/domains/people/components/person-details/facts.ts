@@ -24,7 +24,9 @@ const FACT_ORDER = [
 
 /** `23 anime`; empty for `0`, so unknown counts never render. */
 export const unit = (value: number, noun: string) =>
-  value > 0 ? `${value.toLocaleString('en-US')} ${noun}` : ''
+  value > 0
+    ? `${value.toLocaleString('en-US')} ${value === 1 ? noun.replace(/s$/, '') : noun}`
+    : ''
 
 /** Rows the stored columns give, with the biography labels they replace. */
 const columnRows = ({ birthplace, bloodType, height }: PersonProfile) =>
