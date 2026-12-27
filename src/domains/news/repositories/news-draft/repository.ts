@@ -5,8 +5,10 @@
  */
 import { db } from '@db/client'
 import type { NewsDraft } from '@news/types'
+import type { CandidateRef } from '@news/utils/story-candidates'
 import { NEWS_LANGUAGE } from '@news/utils/story-input'
 import { wrapDb } from '@shared/errors/db-errors'
+import { findCandidates, findKinship, linkMain } from './candidates'
 import { writeAsked, writeFactsMark } from './marks'
 import { findPendingIds, findStory } from './queries'
 import { countPublishedToday } from './settle'
@@ -16,8 +18,16 @@ import { insertArticle, updateMachineDraft } from './writes'
 export const newsDraftRepository = {
   readStory: (storyId: number) =>
     wrapDb('[NEWS_STORY]', {}, () => findStory(storyId, NEWS_LANGUAGE)),
-  pendingStoryIds: (limit: number) =>
-    wrapDb('[NEWS_PENDING]', {}, () => findPendingIds(limit)),
+  /** @param hosts - Outlets whose full articles are read */
+  pendingStoryIds: (limit: number, hosts: readonly string[] = []) =>
+    wrapDb('[NEWS_PENDING]', {}, () => findPendingIds(limit, hosts)),
+  readCandidates: (refs: CandidateRef[]) =>
+    wrapDb('[NEWS_CANDIDATES]', {}, async () => ({
+      found: await findCandidates(refs),
+      kin: await findKinship(refs),
+    })),
+  linkMain: (storyId: number, entry: CandidateRef) =>
+    wrapDb('[NEWS_LINK]', {}, () => linkMain(storyId, entry)),
   publishedToday: () =>
     wrapDb('[NEWS_PUBLISHED_TODAY]', {}, () => countPublishedToday(db)),
   markFacts: (articleId: number, mark: FactsMark, isChanged: boolean) =>
