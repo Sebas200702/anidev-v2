@@ -52,14 +52,14 @@ export const settle = async (
   tx: Tx,
   { articleId, storyId }: { articleId: number; storyId: number },
   decide: Decide,
-  { canPublish, shown }: GateOptions
+  { canPublish, shown, mark }: GateOptions
 ): Promise<boolean> => {
   const doubts = decide(await readEvidence(tx, storyId, shown))
   const isPublished = canPublish && doubts.length === 0
   await tx
     .update(newsArticle)
     .set({
-      doubts,
+      doubts: mark ? [...doubts, { code: 'read-from', ...mark }] : doubts,
       ...(isPublished && {
         status: 'published' as const,
         publishedAt: sql`coalesce(${newsArticle.publishedAt}, now())`,

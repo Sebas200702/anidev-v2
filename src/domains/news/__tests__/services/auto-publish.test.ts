@@ -140,7 +140,7 @@ describe('the gate of a new draft', () => {
     await composeStory(7)
 
     expect(decided).toContainEqual({
-      code: 'headline',
+      code: 'flag',
       kind: 'date',
       quote: 'March 3, 2031',
     })

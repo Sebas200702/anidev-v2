@@ -6,39 +6,12 @@
 import { fold, sameName } from './clashes'
 import { type Clash, type Read, resolver, unique } from './resolver'
 import { songsOf, streamingOf } from './media'
-import { overlaps, writtenDate } from './dates'
+import { datesOf } from './agreed-dates'
 import { readSignalFacts } from './signal-facts'
-import {
-  type DatedFact,
-  NEWS_EVENTS,
-  type ReportedFacts,
-  type StorySignal,
-} from './types'
+import { NEWS_EVENTS, type ReportedFacts, type StorySignal } from './types'
 
 const first = <T>(values: (T | null)[]): T | null =>
   values.find((value) => value !== null) ?? null
-
-const datesOf = (reads: Read[], clash: Clash): DatedFact[] => {
-  const all = reads.flatMap((read) => read.dates)
-  const roles = [...new Set(all.map((date) => date.role))]
-  const agreed = roles.flatMap((role) => {
-    const of = (read: Read) => read.dates.filter((d) => d.role === role)
-    const label = role === 'premiere' ? 'the date' : `the ${role} date`
-    const values = (read: Read) => of(read).map((d) => d.value)
-    if (clash(label, values, overlaps, writtenDate)) return []
-    const times = (read: Read) => of(read).map((d) => d.time)
-    const isTimed = !clash(`${label}'s hour`, times)
-    // One per role and value: outlets name the same work differently.
-    const byValue = new Map<string, DatedFact>()
-    for (const { time, ...date } of all.filter((d) => d.role === role)) {
-      const known = byValue.get(date.value)?.time
-      const hour = isTimed ? (time ?? known) : undefined
-      byValue.set(date.value, { ...date, ...(hour && { time: hour }) })
-    }
-    return [...byValue.values()]
-  })
-  return agreed.slice(0, 6)
-}
 
 /** Credits of one role that two sources fill differently leave. */
 const creditsOf = (reads: Read[], kind: 'cast' | 'staff', clash: Clash) => {
@@ -69,7 +42,7 @@ export const mergeFacts = (signals: StorySignal[]): ReportedFacts => {
       reads.some((read) => read.events.includes(event))
     ),
     work: first(reads.map((read) => read.work)),
-    dates: datesOf(reads, clash),
+    dates: datesOf(reads, clash, conflicts),
     season: one('the season', (read) => read.season),
     eventName: one('the new title', (read) => read.eventName),
     announcedBy: first(reads.map((read) => read.announcedBy)),

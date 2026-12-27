@@ -1,3 +1,4 @@
+import { checkNewsDraft } from '@ai/agents/news-writer/check-draft'
 /** The second trial's failures, with invented names. */
 import { describe, expect, it } from 'vitest'
 import { animeEntry, signal } from '@news/__tests__/utils/story-material'
@@ -103,7 +104,18 @@ describe('the work of the headline', () => {
 
   it('is no doubt by itself, anything else still is', () => {
     expect(doubts('A trailer of Night About Us came out.')).toEqual([])
-    expect(doubts('A trailer features Zed Vanta.')).not.toEqual([])
+    const flagged = checkNewsDraft(story.input, {
+      headline: 'News',
+      standfirst: 'A summary.',
+      body: [
+        {
+          subheading: null,
+          text: 'A trailer features Zed Vanta.',
+          factIds: [],
+        },
+      ],
+    })
+    expect(flagged.map((flag) => flag.text)).toContain('Zed Vanta')
   })
 })
 

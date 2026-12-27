@@ -85,12 +85,12 @@ describe.skipIf(!enabled)('automatic publication on PostgreSQL', () => {
     const id = await story()
 
     await m.composeStory(id)
-    expect((await stored(id)).doubts).toEqual([])
+    expect((await stored(id)).doubts).toMatchObject([{ code: 'read-from' }])
     expect(await stored(id)).toMatchObject({
       status: 'published',
       approvedVia: 'system',
       approvedBy: null,
-      doubts: [],
+      doubts: [{ code: 'read-from' }],
     })
   })
 

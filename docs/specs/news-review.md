@@ -41,6 +41,19 @@ a season number other than the event's, or an outlet named in the text. A
 season, an ordinal, a name of the linked catalog entry, or what two outlets'
 headlines say may rest on headlines alone.
 
+## When the facts change
+
+A draft keeps a mark (`read-from`, never shown) of the facts it was written
+from. When they change, the automatic run writes an untouched held draft
+again, once per change. A draft a person saved, moved or asked to rewrite
+(`created_at` differs from `updated_at`) only gets `facts-changed`. A change
+while it is being written stops its publication. Only the run nobody asked
+for publishes by itself.
+
+No source sentence, the headline included, reaches a model. A premiere and a
+broadcast are one start; two days for it are a conflict. A merged event with
+`business` is always held.
+
 ## The gate
 
 The composer publishes a new draft by itself only when `NEWS_AUTO_PUBLISH` is

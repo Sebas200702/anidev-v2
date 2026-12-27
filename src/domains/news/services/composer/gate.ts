@@ -19,6 +19,7 @@ import { LINK_MIN_CONFIDENCE } from '@news/utils/news-links'
 import { pickArtwork } from '@news/utils/pick-artwork'
 import { NEWS_LANGUAGE, type StoryInput } from '@news/utils/story-input'
 import { logger } from '@utils/logger-util'
+import { markOf } from './mark'
 import { readAgain } from './reading'
 
 // `real` columns arrive rounded, hence the margin.
@@ -52,6 +53,7 @@ export const prepare = async (
   const known = {
     draft,
     type: story.type,
+    events: built.events,
     language: NEWS_LANGUAGE,
     headlineOnly,
     hasFailed: art.hasFailed,
@@ -82,5 +84,11 @@ export const prepare = async (
       isAutoOn: !canPublish || isAutoOn,
       publishedToday: canPublish ? seen.publishedToday : 0,
     })
-  return { draft, decide, options: { canPublish, shown: story.shown } }
+  const options = {
+    canPublish,
+    isAutomatic: canPublish,
+    shown: story.shown,
+    mark: markOf(story),
+  }
+  return { draft, decide, options }
 }

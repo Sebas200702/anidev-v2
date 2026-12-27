@@ -2,6 +2,7 @@
  * The composer against a real Postgres and Dragonfly, with a fake writer.
  */
 import { newsArticle } from '@db/schemas/news-article'
+import { newsSignal } from '@db/schemas/news-signal'
 import { eq } from 'drizzle-orm'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import { answer, facts } from './composer-fakes'
@@ -156,7 +157,7 @@ describe.skipIf(!enabled)('news composer on PostgreSQL', () => {
     expect(await m.composeStory(id)).toMatchObject({ needsFacts: true })
     expect((await stored(id))[0]).toMatchObject({
       status: 'draft',
-      doubts: [{ code: 'no-facts' }],
+      doubts: expect.arrayContaining([{ code: 'no-facts' }]),
     })
     const pending = () => m.newsDraftRepository.pendingStoryIds(50)
     expect(await pending()).not.toContain(id)
@@ -165,5 +166,47 @@ describe.skipIf(!enabled)('news composer on PostgreSQL', () => {
     expect(await pending()).toContain(id)
     expect(await m.composeStory(id)).toMatchObject({ composedBy: 'model' })
     expect(writer()).toHaveBeenCalledTimes(1)
+  })
+
+  const rows = async (id: number) => (await stored(id))[0]
+  const moveFacts = (id: number, date: string) =>
+    m.db
+      .update(newsSignal)
+      .set({ facts: { ...facts, dated: [`premiere|${date}|News safe`] } })
+      .where(eq(newsSignal.storyId, id))
+  const pending = () => m.newsDraftRepository.pendingStoryIds(50)
+
+  it('writes an untouched draft again, once per change of facts', async () => {
+    writer().mockReset().mockResolvedValue(answer('First facts'))
+    const id = await story('moved')
+    await m.composeStory(id)
+    expect(await pending()).not.toContain(id)
+
+    await moveFacts(id, '2027-05-05')
+    expect(await pending()).toContain(id)
+    expect(await m.composeStory(id)).toMatchObject({ status: 'stored' })
+    expect(await pending()).not.toContain(id)
+    await m.composeStory(id)
+    expect(writer()).toHaveBeenCalledTimes(2)
+  })
+
+  it('only warns on a draft a person asked to rewrite', async () => {
+    writer().mockReset().mockResolvedValue(answer('Asked'))
+    const id = await story('asked')
+    await m.composeStory(id)
+    await m.recomposeStory(id)
+    const before = await rows(id)
+
+    await moveFacts(id, '2027-06-06')
+    await m.composeStory(id)
+
+    const after = await rows(id)
+    expect(writer()).toHaveBeenCalledTimes(2)
+    expect(after.title).toBe(before.title)
+    expect(after.updatedAt).toEqual(before.updatedAt)
+    expect(after.doubts).toEqual(
+      expect.arrayContaining([{ code: 'facts-changed' }])
+    )
+    expect(await pending()).not.toContain(id)
   })
 })

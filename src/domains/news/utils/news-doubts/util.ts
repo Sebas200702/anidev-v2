@@ -51,7 +51,7 @@ export const newsDoubts = (input: GateInput): Doubt[] => {
   )
   const rules: [boolean, DoubtCode][] = [
     [draft.composedBy === 'template', 'template'],
-    [isForPeople(input.type), 'type'],
+    [isForPeople(input.type) || !!input.events?.includes('business'), 'type'],
     [!input.hasSureMain, 'no-entry'],
     [!hasOpening, 'no-artwork'],
     [holdsContact(textsOf(input)), 'contact'],

@@ -103,9 +103,20 @@ export const updateMachineDraft = (
           inArray(newsArticle.composedBy, ['model', 'template']),
           isNull(newsArticle.approvedAt),
         ]
+    // Equal dates say no person ever saved it; an automatic write keeps them.
+    const { isAutomatic } = options
+    if (isAutomatic) {
+      untouched.push(eq(newsArticle.createdAt, newsArticle.updatedAt))
+    }
     const [saved] = await tx
       .update(newsArticle)
-      .set({ ...draft, body, slug, updatedAt: sql`now()` })
+      .set({
+        ...draft,
+        body,
+        slug,
+        updatedAt: sql`now()`,
+        ...(isAutomatic && { createdAt: sql`now()` }),
+      })
       .where(
         and(
           eq(newsArticle.id, article.id),

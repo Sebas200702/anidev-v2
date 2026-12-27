@@ -10,6 +10,7 @@ import {
 } from '@news/repositories/news-draft'
 import { placeholderDraft } from '@news/utils/news-placeholder'
 import type { StoryInput } from '@news/utils/story-input'
+import { markOf } from './mark'
 import { skip } from './skip'
 import type { ComposeResult } from './types'
 
@@ -23,7 +24,7 @@ export const storePlaceholder = async (
     draft,
     // Studio business waits with the doubtful ones, not with the thin ones.
     () => [{ code: built.events[0] === 'business' ? 'type' : 'no-facts' }],
-    { canPublish: false, shown: story.shown }
+    { canPublish: false, shown: story.shown, mark: markOf(story) }
   )
   if (!saved) return skip(story.id, 'exists')
   return {

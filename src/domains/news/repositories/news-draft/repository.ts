@@ -7,9 +7,10 @@ import { db } from '@db/client'
 import type { NewsDraft } from '@news/types'
 import { NEWS_LANGUAGE } from '@news/utils/story-input'
 import { wrapDb } from '@shared/errors/db-errors'
+import { writeAsked, writeFactsMark } from './marks'
 import { findPendingIds, findStory } from './queries'
 import { countPublishedToday } from './settle'
-import type { Decide, ExistingArticle, GateOptions } from './types'
+import type { Decide, ExistingArticle, FactsMark, GateOptions } from './types'
 import { insertArticle, updateMachineDraft } from './writes'
 
 export const newsDraftRepository = {
@@ -19,6 +20,12 @@ export const newsDraftRepository = {
     wrapDb('[NEWS_PENDING]', {}, () => findPendingIds(limit)),
   publishedToday: () =>
     wrapDb('[NEWS_PUBLISHED_TODAY]', {}, () => countPublishedToday(db)),
+  markFacts: (articleId: number, mark: FactsMark, isChanged: boolean) =>
+    wrapDb('[NEWS_DRAFT_MARK]', {}, () =>
+      writeFactsMark(articleId, mark, isChanged)
+    ),
+  markAsked: (articleId: number) =>
+    wrapDb('[NEWS_DRAFT_ASKED]', {}, () => writeAsked(articleId)),
   insertDraft: (
     storyId: number,
     draft: NewsDraft,

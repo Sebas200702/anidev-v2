@@ -21,6 +21,9 @@ export type DoubtCode =
   | 'headline'
   | 'contact'
   | 'no-facts'
+  | 'facts-changed'
+  /** Not a doubt: what the facts were when the draft was written. */
+  | 'read-from'
 
 export interface Doubt {
   code: DoubtCode
@@ -50,6 +53,8 @@ export interface GateInput {
     checkFlags: NewsCheckFlag[]
   }
   type: NewsStoryType
+  /** What the merged signals say happened. */
+  events?: readonly string[]
   language: string
   /** A main catalog entry with confidence 0.9 or more. */
   hasSureMain: boolean

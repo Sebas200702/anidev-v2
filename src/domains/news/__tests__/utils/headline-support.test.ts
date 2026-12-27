@@ -1,3 +1,4 @@
+import { checkNewsDraft } from '@ai/agents/news-writer/check-draft'
 import { describe, expect, it } from 'vitest'
 import { material, signal } from '@news/__tests__/utils/story-material'
 import type { NewsDraft } from '@news/types'
@@ -21,13 +22,21 @@ const found = (text: string) =>
     body: [{ type: 'paragraph', text }],
   } as NewsDraft)
 
+/** What the draft check flags, the headline being no fact any more. */
+const unsupported = (story: ReturnType<typeof buildStoryInput>, text: string) =>
+  checkNewsDraft(story.input, {
+    headline: 'News',
+    standfirst: 'A summary.',
+    body: [{ subheading: null, text, factIds: [] }],
+  }).map((flag) => flag.text)
+
 describe('headlineDoubts', () => {
   it.each([
     ['date', 'It premieres on March 3, 2027.', 'March 3, 2027'],
     ['number', 'This is season 3 of the show.', '3'],
     ['name', 'The film involves Hayao Miyazaki.', 'Hayao Miyazaki'],
-  ])('doubts a %s only the headline gives', (kind, text, quote) => {
-    expect(found(text)).toContainEqual({ code: 'headline', kind, quote })
+  ])('flags a %s only the headline gave', (_, text, quote) => {
+    expect(unsupported(built, text)).toContain(quote)
   })
 
   it.each([

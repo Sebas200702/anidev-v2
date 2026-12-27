@@ -13,6 +13,8 @@ const repo = vi.hoisted(() => ({
   pendingStoryIds: vi.fn(),
   insertDraft: vi.fn(),
   replaceDraft: vi.fn(),
+  markFacts: vi.fn(),
+  markAsked: vi.fn(),
 }))
 const lock = vi.hoisted(() => ({ take: vi.fn(), release: vi.fn() }))
 const write = vi.hoisted(() => vi.fn())

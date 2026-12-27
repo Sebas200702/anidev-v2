@@ -12,6 +12,7 @@ import {
 import { buildStoryInput, hasKeyFact } from '@news/utils/story-input'
 import { newsPublicChange } from '@news/services/public-change'
 import { blocker, type Mode } from './blocker'
+import { hasNewFacts, noteUnwritten } from './changed'
 import { prepare } from './gate'
 import { loadMaterial } from './material'
 import { storePlaceholder } from './placeholder'
@@ -22,10 +23,9 @@ import { writeDraft } from './write'
 const compose = async (
   story: StoryRecord,
   previous: ExistingArticle | null,
-  isOverwrite: boolean
+  mode: Mode
 ): Promise<ComposeResult> => {
   const built = buildStoryInput(await loadMaterial(story))
-  if (built.input.facts.length === 0) return skip(story.id, 'no-facts')
   // No key fact, no article and no model: a person gets the sources.
   if (!hasKeyFact(built)) {
     return previous
@@ -38,14 +38,15 @@ const compose = async (
     return skip(story.id, 'no-model', quotaExhausted)
   }
   if (!draft) return skip(story.id, 'too-few-facts', quotaExhausted)
-  const canPublish = previous === null || previous.isPlaceholder === true
+  // Only the run nobody asked for publishes by itself.
+  const canPublish = mode === 'compose'
   const ready = await prepare(story, built, draft, canPublish)
   const saved = previous
     ? await newsDraftRepository.replaceDraft(
         story.id,
         previous,
         ready.draft,
-        isOverwrite,
+        mode === 'overwrite',
         ready.decide,
         ready.options
       )
@@ -82,14 +83,18 @@ const locked = async (
   try {
     const story = await newsDraftRepository.readStory(storyId)
     if (!story) return skip(storyId, 'not-found')
-    const reason = blocker(story.article, mode)
+    const isAutomatic = mode === 'compose'
+    const isDue = isAutomatic && (await hasNewFacts(story))
+    const reason = blocker(story.article, mode, isDue)
     if (reason) return skip(storyId, reason)
     if (version && story.article?.updatedAt !== version) {
       return skip(storyId, 'changed')
     }
     // A placeholder is replaced once the facts arrive.
     const previous = story.article
-    return await compose(story, previous, mode === 'overwrite')
+    const result = await compose(story, previous, mode)
+    await noteUnwritten(story, result, { isAutomatic, isDue })
+    return result
   } finally {
     await composeLock.release(storyId, token)
   }

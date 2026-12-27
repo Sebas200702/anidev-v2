@@ -32,6 +32,7 @@ export const placeDoubts = (doubts: Doubt[], fields: Field[]) => {
 /** Most important first. */
 const ORDER: DoubtCode[] = [
   'no-facts',
+  'facts-changed',
   'reading',
   'headline',
   'flag',
@@ -50,6 +51,7 @@ const ORDER: DoubtCode[] = [
 
 const SHORT: Partial<Record<DoubtCode, string>> = {
   'no-facts': 'Not enough facts',
+  'facts-changed': 'Facts changed',
   flag: 'Check the text',
   contact: 'Remove a contact',
   adult: 'Adult entry',

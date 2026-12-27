@@ -10,30 +10,12 @@ describe('buildStoryInput', () => {
 
     expect(input.language).toBe('en')
     expect(input.storyType).toBe('date')
-    expect(input.facts.map((f) => f.id)).toEqual(['f1', 'f2', 'f3', 'f4'])
+    expect(input.facts.map((f) => f.id)).toEqual(['f1', 'f2', 'f3'])
     expect(input.catalog[0].id).toBe('c1')
     expect(input.sources).toEqual([])
     expect(texts(input.facts)).toContain(
       'Premiere date (Sousou no Frieren): January 15, 2027.'
     )
-  })
-
-  it('passes a headline once, marked as a headline', () => {
-    const { input } = buildStoryInput(
-      material({
-        signals: [
-          signal({ title: 'First headline' }),
-          signal({ sourceName: 'MyAnimeList', title: 'Second headline' }),
-        ],
-      })
-    )
-    const headlines = texts(input.facts).filter((t) =>
-      t.startsWith('Headline of')
-    )
-
-    expect(headlines).toHaveLength(1)
-    expect(headlines[0]).toMatch(/^Headline of .*never copy.*First headline/)
-    expect(texts(input.facts).join(' ')).not.toContain('Second headline')
   })
 
   it('merges equal facts of several sources', () => {

@@ -1,3 +1,4 @@
+import { checkNewsDraft } from '@ai/agents/news-writer/check-draft'
 /** Failures of the first real trial, with invented sentences. */
 import { describe, expect, it } from 'vitest'
 import { signal } from '@news/__tests__/utils/story-material'
@@ -111,6 +112,14 @@ describe('the key fact', () => {
   })
 })
 
+/** What the draft check flags, the headline being no fact any more. */
+const unsupported = (story: ReturnType<typeof buildStoryInput>, text: string) =>
+  checkNewsDraft(story.input, {
+    headline: 'News',
+    standfirst: 'A summary.',
+    body: [{ subheading: null, text, factIds: [] }],
+  }).map((flag) => flag.text)
+
 describe('headline-only support', () => {
   const built = (titles: string[]) =>
     buildStoryInput({
@@ -140,9 +149,8 @@ describe('headline-only support', () => {
     expect(doubts(one, 'This is the third season, season 3.')).toEqual([])
   })
 
-  it('holds a name one headline gives, not one two outlets give', () => {
+  it('flags a name that only headlines gave', () => {
     const text = 'Fans of Zed Vanta get more.'
-    expect(doubts(one, text)).toEqual(['Zed Vanta'])
-    expect(doubts([...one, 'Zed Vanta Returns'], text)).toEqual([])
+    expect(unsupported(built(one), text)).toContain('Zed Vanta')
   })
 })

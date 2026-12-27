@@ -5,7 +5,7 @@
  */
 import { z } from 'zod'
 
-export const newsDoubtsSchema = z.array(
+const stored = z.array(
   z.object({
     code: z.enum([
       'flag',
@@ -25,9 +25,16 @@ export const newsDoubtsSchema = z.array(
       'headline',
       'contact',
       'no-facts',
+      'facts-changed',
+      'read-from',
     ]),
     kind: z.string().optional(),
     quote: z.string().optional(),
     detail: z.string().optional(),
   })
+)
+
+/** `read-from` is bookkeeping: no page shows it. */
+export const newsDoubtsSchema = stored.transform((doubts) =>
+  doubts.filter(({ code }) => code !== 'read-from')
 )

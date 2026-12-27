@@ -26,7 +26,7 @@ describe('buildStoryInput safety', () => {
       })
     )
 
-    expect(input.facts).toHaveLength(1)
+    expect(input.facts).toEqual([])
     expect(trailerId).toBeNull()
   })
 
@@ -81,7 +81,6 @@ describe('buildStoryInput safety', () => {
       })
     )
 
-    expect(texts(input.facts)).toHaveLength(1)
-    expect(texts(input.facts)[0]).toContain('Big news today')
+    expect(JSON.stringify(input)).not.toMatch(/Big|news|<|script/)
   })
 })
