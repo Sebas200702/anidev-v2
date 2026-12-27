@@ -34,7 +34,19 @@ changes 0 rows. E2E fixture rows (ids `999000000..999999999`) are never touched.
    and Nintama merges (see below). Runs after 07 and after the ani.zip date
    refresh. **Re-run 01–05 after 08** (the scraper re-writes taxonomy links).
 
-Later scripts are added in numeric order; run them in that order (01 → 09).
+9. `09-integrity-fixes-3.sql` — third deterministic pass (see below). Runs
+   after 01..08.
+
+10. `10-stale-episode-totals.sql` — clears the stale `anime.episodes` of airing
+    anime (see below). It breaks the numeric order: **run it before 08** (after
+    07), because 08 deletes episode slots above a stale total.
+
+11. `11-episode-total-mismatches.sql` — hand-checked totals and episode rows
+    (see below). **Run it before 07** (after 06 and the episode refill), because
+    07 deletes valid episodes of the titles whose total is too low.
+
+Later scripts are added in numeric order; run them in that order
+(01 → 06, 11, 07, 10, 08, 09).
 
 ## Run
 
@@ -52,10 +64,15 @@ $RUN -v ON_ERROR_STOP=1 -f - < scripts/db/reconcile/04-music.sql 2>&1 | tee run-
 $RUN -v ON_ERROR_STOP=1 -f - < scripts/db/reconcile/05-manual.sql 2>&1 | tee run-05.log
 # 06 needs ingest.anime_mapping_reference (scraper: bun run mapping:load-reference)
 $RUN -v ON_ERROR_STOP=1 -f - < scripts/db/reconcile/06-kitsu-mapping.sql 2>&1 | tee run-06.log
-# 07 runs after the episode refill (scraper: ani.zip + episodes:fill-from-mal)
+# 11 and 07 run after the episode refill (scraper: ani.zip +
+# episodes:fill-from-mal); 11 goes first: 07 deletes rows above a wrong total
+$RUN -v ON_ERROR_STOP=1 -f - < scripts/db/reconcile/11-episode-total-mismatches.sql 2>&1 | tee run-11.log
 $RUN -v ON_ERROR_STOP=1 -f - < scripts/db/reconcile/07-integrity-fixes.sql 2>&1 | tee run-07.log
+# 10 runs before 08: 08 deletes episode slots above a stale total
+$RUN -v ON_ERROR_STOP=1 -f - < scripts/db/reconcile/10-stale-episode-totals.sql 2>&1 | tee run-10.log
 # 08 runs after the ani.zip date refresh; then re-run 01-05 (taxonomy drift)
 $RUN -v ON_ERROR_STOP=1 -f - < scripts/db/reconcile/08-integrity-fixes-2.sql 2>&1 | tee run-08.log
+$RUN -v ON_ERROR_STOP=1 -f - < scripts/db/reconcile/09-integrity-fixes-3.sql 2>&1 | tee run-09.log
 $RUN -At -F, -f - < scripts/db/audit/audit.sql > audit-after.csv
 diff audit-before.csv audit-after.csv
 ```
@@ -71,8 +88,11 @@ psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f scripts/db/reconcile/03-taxonomy.sql 
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f scripts/db/reconcile/04-music.sql 2>&1 | tee run-04.log
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f scripts/db/reconcile/05-manual.sql 2>&1 | tee run-05.log
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f scripts/db/reconcile/06-kitsu-mapping.sql 2>&1 | tee run-06.log
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f scripts/db/reconcile/11-episode-total-mismatches.sql 2>&1 | tee run-11.log
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f scripts/db/reconcile/07-integrity-fixes.sql 2>&1 | tee run-07.log
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f scripts/db/reconcile/10-stale-episode-totals.sql 2>&1 | tee run-10.log
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f scripts/db/reconcile/08-integrity-fixes-2.sql 2>&1 | tee run-08.log
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f scripts/db/reconcile/09-integrity-fixes-3.sql 2>&1 | tee run-09.log
 # then re-run 01-05 (taxonomy drift)
 psql "$DATABASE_URL" -At -F, -f scripts/db/audit/audit.sql > audit-prod-after.csv
 diff audit-prod-before.csv audit-prod-after.csv
@@ -296,3 +316,50 @@ removes wrong episode dates that would otherwise inflate (f)). Run order is
   `aired_to` = latest episode date.
 
 Prints `NOTICE` counts per step; a second run changes 0 rows.
+
+## 10-stale-episode-totals.sql
+
+Some airing anime store an `anime.episodes` below an episode number that already
+has an air date, so `/calendar` printed e.g. "Episode 12 of 12" before episode
+12 aired. The script sets `episodes = NULL` (unknown) for `Currently Airing`
+anime with no `aired_to` whose highest dated episode is above the total, plus id
+59204, whose `aired_to` is wrong too. The highest dated number is not used as
+the total: it is only the schedule known so far. 63098 (Psyren) keeps its total
+of 10, which AniList confirms. Other contradicted rows (finished, not yet aired)
+are only reported. No `episode` row and no `aired_to` is changed.
+
+**Run it before 08.** 07 (c) deletes episodes above `anime.episodes` only on
+`Finished Airing` anime, so it does not reach these rows. 08 (b) does: on
+non-finished anime it deletes undated placeholder episodes numbered above
+`anime.episodes`, which on a stale total are real upcoming slots. With the total
+set to NULL, 08 (b) skips them. 59204 keeps its wrong `aired_to`, so 08 (d)
+would still clear its episode dates that fall more than 31 days after it.
+
+A scrape can write a stale total again; the script is safe to re-run.
+
+## 11-episode-total-mismatches.sql
+
+Titles whose `anime.episodes` and `episode` rows disagreed, checked one by one.
+The values of (a), (b) and (c) come from AniList as of 2026-12-27; the lists are
+explicit and are not a rule.
+
+- **(a)** 20 titles whose stored total was wrong: set to AniList's total, only
+  when the title holds exactly that many episode rows.
+- **(b)** 4 unaired titles with a placeholder total of 1: set to NULL.
+- **(c)** 5 titles with a correct total and wrong rows above it (placeholders,
+  duplicates, a sequel film): the rows are deleted.
+- **(d)** 54440 carries the rows of the 2025 shorts (59369): all deleted when
+  the air dates of its rows 1-6 are all found on 59369.
+
+(c) and (d) skip and report rows referenced by `watch_progress`,
+`episode_source` or `episode_subtitle`; `episode_media` cascades. 2912, 9522,
+28979, 35198, 36784 and 59420 are left for a manual look.
+
+**Run it before 07 and 08.** 07 (c) deletes rows above the total on finished
+anime, which for (a) are valid episodes while the total is too low. 08 (b) does
+the same with undated placeholders on unaired anime, which covers (a) 61035 and
+(b). If 07 or 08 already ran on a database, the (a) guard skips the titles that
+lost rows.
+
+A scrape can recreate the deleted rows or a wrong total; the script is safe to
+re-run.
