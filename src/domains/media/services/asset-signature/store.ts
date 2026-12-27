@@ -1,0 +1,56 @@
+/**
+ * The cached signature of a slot.
+ *
+ * @module domains/media/services/asset-signature/store
+ * @remarks One entry per entity and media type serves every size, index and
+ * width. Slots without pictures are remembered only briefly, so made-up ids
+ * leave nothing behind.
+ */
+import { createHash } from 'node:crypto'
+import { cacheGet, cacheSet } from '@lib/cache'
+import { CacheTtl } from '@lib/cache/config'
+import { CACHE_VERSIONS } from '@lib/cache/versions'
+import {
+  MediaType,
+  type MediaAsset,
+  type SemanticMediaPath,
+} from '@media/types/media-types'
+import { toPictureTag } from '@media/utils/picture-tag'
+import { logger } from '@utils/logger-util'
+import type { AssetSignature, Entry } from './types'
+
+const EMPTY_TTL_SECONDS = 300
+
+export const digest = (value: string): string =>
+  createHash('sha256').update(value).digest('hex').slice(0, 32)
+
+const entryKey = (params: SemanticMediaPath): string => {
+  const { entityType, entityId, mediaType, mediaId } = params
+  // A volume's index is the volume number: each one has its own cover.
+  const volume = mediaType === MediaType.VOLUME ? `:${mediaId ?? 1}` : ''
+  return `media:asset:v${CACHE_VERSIONS.mediaAsset}:${entityType}:${entityId}:${mediaType}${volume}`
+}
+
+const ignore = (err: unknown): undefined => {
+  logger.warn({ err }, 'media signature cache unavailable')
+  return undefined
+}
+
+export const readEntry = async (
+  params: SemanticMediaPath
+): Promise<Entry | null | undefined> =>
+  await cacheGet<Entry>(entryKey(params))?.catch(ignore)
+
+/** Stores and returns the signature of rows just read. */
+export const rememberAssetSignature = async (
+  params: SemanticMediaPath,
+  rows: MediaAsset[]
+): Promise<AssetSignature> => {
+  const hash = digest(JSON.stringify(rows.map(({ src, size }) => [src, size])))
+  const tags = rows.map(({ src }) => toPictureTag(src))
+  const entry = { hash, tags, at: Date.now() }
+  await cacheSet<Entry>(entryKey(params), entry, {
+    ttlSeconds: rows.length ? CacheTtl.VeryLong : EMPTY_TTL_SECONDS,
+  })?.catch(ignore)
+  return { hash, tags }
+}
