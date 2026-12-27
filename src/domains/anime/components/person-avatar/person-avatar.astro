@@ -4,8 +4,8 @@
  *
  * @module domains/anime/components/person-avatar
  * @remarks
- * Without a photo it shows the staff {@link MediaPlaceholder} (small tier), and `Picture` shows the same plate while the photo loads or if it
- * fails, so rows keep their rhythm. The image is decorative next to the
+ * With a `name`, a missing or failing photo shows the person's initials
+ * (else the staff {@link MediaPlaceholder}), so rows keep their rhythm. The image is decorative next to the
  * visible name (`alt=""`).
  *
  * @example
@@ -19,20 +19,23 @@ import { MEDIA_THUMB_WIDTHS, toLqipUrl } from '@utils/media-variant'
 
 interface Props {
   imageUrl: string | null
+  /** The person's name, for their initials. */
+  name?: string
 }
 
-const { imageUrl } = Astro.props as Props
+const { imageUrl, name } = Astro.props as Props
 ---
 
 <span
   class="border-editorial-accent bg-surface rounded-editorial relative flex h-18 w-13.5 shrink-0 items-center justify-center overflow-hidden border-[3px]"
 >
   {
-    imageUrl ? (
+    imageUrl || name ? (
       <span class="absolute inset-0">
         <Picture
-          imageUrl={imageUrl}
-          smallImageUrl={toLqipUrl(imageUrl)}
+          imageUrl={imageUrl ?? ''}
+          initials={name}
+          smallImageUrl={toLqipUrl(imageUrl ?? '')}
  sizes="48px"
  widths={MEDIA_THUMB_WIDTHS}
           imageStyles="size-full"

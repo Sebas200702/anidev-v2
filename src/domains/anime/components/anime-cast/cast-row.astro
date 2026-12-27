@@ -44,9 +44,9 @@ const linkClass =
       </p>
     ))}
   </div>
-  {voices.map(({ id, actor }) => (
+  {voices.map(({ id, actor, actorName }) => (
     <span data-cast-voice={id} class="border-editorial-accent rounded-editorial relative h-14 w-10 shrink-0 overflow-hidden border-2">
-      <CastPortrait imageUrl={actor?.imageUrl} width={40} height={56} placeholder="staff-photo" />
+      <CastPortrait imageUrl={actor?.imageUrl} width={40} height={56} placeholder="staff-photo" name={actorName} />
     </span>
   ))}
 </li>

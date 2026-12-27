@@ -9,6 +9,7 @@
  * or the staff photo for a voice actor), so a missing person still reads as
  * "someone unknown"; under 80px it uses the small tier. Zooms slightly
  * when its card is hovered (`group/cast`); reduced motion keeps it still.
+ * With a `name` (a voice actor) their initials stand in instead.
  */
 import Picture from '@components/picture/picture.astro'
 import { MEDIA_CARD_SIZES, MEDIA_CARD_WIDTHS, toLqipUrl } from '@utils/media-variant'
@@ -22,17 +23,20 @@ interface Props {
   height: number
   /** Plate drawn without an image (default: a character portrait). */
   placeholder?: MediaPlaceholderKind
+  /** A person's name, for their initials; characters pass none. */
+  name?: string
 }
 
-const { imageUrl, width, height, placeholder = 'character-portrait' } = Astro.props as Props
+const { imageUrl, width, height, placeholder = 'character-portrait', name } = Astro.props as Props
 ---
 
 {
-  imageUrl ? (
+  imageUrl || name ? (
     <span class="absolute inset-0 transition-transform duration-500 ease-out group-hover/cast:scale-105 motion-reduce:transition-none">
       <Picture
-        imageUrl={imageUrl}
-        smallImageUrl={toLqipUrl(imageUrl)}
+        imageUrl={imageUrl ?? ''}
+        initials={name}
+        smallImageUrl={toLqipUrl(imageUrl ?? '')}
  sizes={MEDIA_CARD_SIZES}
  widths={MEDIA_CARD_WIDTHS}
         imageStyles="size-full"
