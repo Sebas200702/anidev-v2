@@ -19,14 +19,18 @@ const isMachineDraft = (article: ExistingArticle) =>
   article.composedBy !== 'person' &&
   article.approvedAt === null
 
+type Mode = 'compose' | 'recompose' | 'overwrite'
+
 /** Why this call may not write; `null` when it may. */
 const blocker = (
   article: ExistingArticle | null,
-  isRecompose: boolean
+  mode: Mode
 ): ComposeSkipReason | null => {
-  if (!isRecompose) return article ? 'exists' : null
+  if (mode === 'compose') return article ? 'exists' : null
   if (!article) return 'not-found'
-  return isMachineDraft(article) ? null : 'not-replaceable'
+  const mayReplace =
+    mode === 'overwrite' ? article.status === 'draft' : isMachineDraft(article)
+  return mayReplace ? null : 'not-replaceable'
 }
 
 const skip = (
@@ -42,7 +46,8 @@ const skip = (
 
 const compose = async (
   story: StoryRecord,
-  previous: ExistingArticle | null
+  previous: ExistingArticle | null,
+  isOverwrite: boolean
 ): Promise<ComposeResult> => {
   const built = buildStoryInput(await loadMaterial(story))
   const { facts, catalog } = built.input
@@ -52,12 +57,18 @@ const compose = async (
     return skip(story.id, 'too-few-facts')
   }
   const { draft, quotaExhausted } = await writeDraft(built)
-  if (previous?.composedBy === 'model' && draft?.composedBy !== 'model') {
+  const isWorthKeeping = previous && previous.composedBy !== 'template'
+  if (isWorthKeeping && draft?.composedBy !== 'model') {
     return skip(story.id, 'no-model', quotaExhausted)
   }
   if (!draft) return skip(story.id, 'too-few-facts', quotaExhausted)
   const saved = previous
-    ? await newsDraftRepository.replaceDraft(story.id, previous, draft)
+    ? await newsDraftRepository.replaceDraft(
+        story.id,
+        previous,
+        draft,
+        isOverwrite
+      )
     : await newsDraftRepository.insertDraft(story.id, draft)
   if (!saved) {
     return skip(story.id, previous ? 'changed' : 'exists', quotaExhausted)
@@ -74,18 +85,16 @@ const compose = async (
 }
 
 /** The story is read under the lock, so a late caller sees the draft. */
-const locked = async (
-  storyId: number,
-  isRecompose: boolean
-): Promise<ComposeResult> => {
+const locked = async (storyId: number, mode: Mode): Promise<ComposeResult> => {
   const token = await composeLock.take(storyId)
   if (!token) return skip(storyId, 'busy')
   try {
     const story = await newsDraftRepository.readStory(storyId)
     if (!story) return skip(storyId, 'not-found')
-    const reason = blocker(story.article, isRecompose)
+    const reason = blocker(story.article, mode)
     if (reason) return skip(storyId, reason)
-    return await compose(story, isRecompose ? story.article : null)
+    const previous = mode === 'compose' ? null : story.article
+    return await compose(story, previous, mode === 'overwrite')
   } finally {
     await composeLock.release(storyId, token)
   }
@@ -93,8 +102,15 @@ const locked = async (
 
 /** Stores one English draft for a story that has no article yet. */
 export const composeStory = (storyId: number): Promise<ComposeResult> =>
-  locked(storyId, false)
+  locked(storyId, 'compose')
 
-/** Rewrites a draft of a model or the template, when a person asks. */
-export const recomposeStory = (storyId: number): Promise<ComposeResult> =>
-  locked(storyId, true)
+/**
+ * Rewrites a draft of a model or the template, when a person asks.
+ * `overwrite` also replaces a draft a person edited or once approved; pass it
+ * only after that person confirmed.
+ */
+export const recomposeStory = (
+  storyId: number,
+  { overwrite = false }: { overwrite?: boolean } = {}
+): Promise<ComposeResult> =>
+  locked(storyId, overwrite ? 'overwrite' : 'recompose')

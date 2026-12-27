@@ -3,6 +3,7 @@
  *
  * @module domains/news/services/composer
  */
+export * from './material'
 export * from './pending'
 export * from './service'
 export type * from './types'

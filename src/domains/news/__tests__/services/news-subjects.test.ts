@@ -14,6 +14,7 @@ vi.mock('@anime/services/anime', () => ({
 vi.mock('@anime/services/anime-full', () => ({
   animeFullService: { getAnimeFullByMalId: m.full },
 }))
+vi.mock('@media/repositories/manga-media', () => ({ mangaMediaRepository: {} }))
 vi.mock('@anime/services/anime-media', () => ({
   animeMediaService: { getMediaPage: m.media },
 }))
@@ -75,24 +76,32 @@ describe('newsSubjectService', () => {
     await expect(newsSubjectService.get(entity)).rejects.toThrow('down')
   })
 
-  it('takes the opening art and the inline images from the artwork', async () => {
-    m.media.mockResolvedValue({
-      value: {
-        list: [
-          { mediaType: 'poster', url: '/p' },
-          { mediaType: 'background', url: '/b1' },
-          { mediaType: 'background', url: '/b2' },
-          { mediaType: 'background', url: '/b3' },
-          { mediaType: 'background', url: '/b4' },
-          { mediaType: 'banner', url: '/n1' },
-        ],
-      },
+  const media = {
+    value: {
+      list: [
+        { id: 1, mediaType: 'background', url: '/b1' },
+        { id: 2, mediaType: 'banner', url: '/n1' },
+        { id: 3, mediaType: 'video', url: '/v' },
+      ],
+    },
+  }
+
+  it('draws only the artwork the editor chose', async () => {
+    m.media.mockResolvedValue(media)
+    const art = (place: 'opening' | 'inline', mediaId: number) => ({
+      type: 'artwork' as const,
+      place,
+      mediaId,
     })
-    await expect(newsSubjectService.artwork(entity)).resolves.toEqual({
-      hero: '/b1',
-      inline: ['/b2', '/b3'],
-    })
-    await expect(newsSubjectService.artwork(null)).resolves.toEqual({
+    await expect(
+      newsSubjectService.artwork(entity, [
+        art('opening', 2),
+        art('inline', 1),
+        art('inline', 3),
+        art('inline', 99),
+      ])
+    ).resolves.toEqual({ hero: '/n1', inline: ['/b1'] })
+    await expect(newsSubjectService.artwork(entity, [])).resolves.toEqual({
       hero: null,
       inline: [],
     })

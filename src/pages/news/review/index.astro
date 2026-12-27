@@ -1,0 +1,28 @@
+---
+/**
+ * The private review queue (`/news/review`).
+ *
+ * @module pages/news/review/index
+ * @remarks Editors only (`NEWS_EDITOR_IDS`); anybody else gets the not-found
+ * page. Never cached or indexed, linked from no cached page.
+ */
+import { config } from '@config/index'
+import Base from '@layouts/base-layout.astro'
+import { ReviewQueue } from '@news/components/review-queue'
+import { reviewPageService } from '@news/services/review-pages'
+
+const queue = await reviewPageService.queue(Astro.locals)
+if (!queue) return Astro.rewrite('/404')
+Astro.response.headers.set('Cache-Control', 'private, no-store')
+Astro.response.headers.set('X-Robots-Tag', 'noindex')
+---
+
+<Base title="Review queue - AniDev" description="Private news review queue." url={Astro.url.pathname} imageUrl={config.baseImage} noIndex>
+  <div class="page-gutter flex flex-col gap-6 py-8">
+    <header>
+      <p class="kicker">Newsroom · Private</p>
+      <h1 class="font-heading text-on-surface text-32 font-bold">Review queue</h1>
+    </header>
+    <ReviewQueue {...queue} />
+  </div>
+</Base>

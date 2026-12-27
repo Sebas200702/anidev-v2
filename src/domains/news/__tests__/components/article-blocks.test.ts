@@ -5,15 +5,17 @@ import type { NewsBlock } from '@news/types'
 const p = (text: string): NewsBlock => ({ type: 'paragraph', text })
 
 describe('bodyPieces', () => {
-  it('puts images only between paragraphs', () => {
-    const pieces = bodyPieces([p('1'), p('2'), p('3')], ['/a', '/b'])
-    expect(pieces.map((x) => x.type)).toEqual([
-      'paragraph',
-      'paragraph',
-      'image',
-      'paragraph',
-    ])
-    expect(bodyPieces([p('1'), p('2')], ['/a'])).toHaveLength(2)
+  const types = (count: number, images: string[]) =>
+    bodyPieces(
+      Array.from({ length: count }, (_, i) => p(String(i))),
+      images
+    ).map((x) => x.type[0])
+
+  it('shows every chosen image, between paragraphs when there is room', () => {
+    expect(types(4, ['/a'])).toEqual(['p', 'p', 'i', 'p', 'p'])
+    expect(types(3, ['/a', '/b'])).toEqual(['p', 'i', 'p', 'i', 'p'])
+    expect(types(1, ['/a'])).toEqual(['p', 'i'])
+    expect(types(3, [])).toEqual(['p', 'p', 'p'])
   })
 
   it('keeps one trailer and drops catalog blocks and notes', () => {

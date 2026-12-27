@@ -94,3 +94,8 @@ export const SCENE_SESSION_PATH = /^\/api\/scene\/contribute\/session\/?$/
 export const SCENE_BATCH_RATE_LIMIT = 20
 /** Batch: `POST /api/scene/contribute/batch` (with or without trailing slash). */
 export const SCENE_BATCH_PATH = /^\/api\/scene\/contribute\/batch\/?$/
+/**
+ * News AI actions (`rl:news-ai:<editor id>`): write and rewrite. Charged by
+ * the route after the editor check, so it tells an outsider nothing.
+ */
+export const NEWS_AI_RATE_LIMIT = 6

@@ -5,14 +5,13 @@
  * @module domains/news/services/news-subjects/service
  */
 import { animeFullService } from '@anime/services/anime-full'
-import { animeMediaService } from '@anime/services/anime-media'
 import { mangaDetailsService } from '@manga/services/manga-detail'
-import type { NewsEntity } from '@news/types'
+import { newsArtworkService } from '@news/services/news-artwork'
+import type { NewsBlock, NewsEntity } from '@news/types'
 import { DomainError } from '@shared/errors/app-error'
 import { SUBJECT_LOADERS } from './loaders'
 import type { NewsArtwork, NewsSubject, NewsSubjectCard } from './types'
 
-const INLINE_IMAGES = 2
 const NO_ARTWORK: NewsArtwork = { hero: null, inline: [] }
 
 /** A hidden or missing entry is `null`; an outage is thrown. */
@@ -71,21 +70,23 @@ export const newsSubjectService = {
     }
   },
 
-  /** Opening art and the images between paragraphs; only anime have both. */
-  async artwork(subject: NewsEntity | null): Promise<NewsArtwork> {
-    if (!subject) return NO_ARTWORK
-    if (subject.type !== 'anime') {
-      const found = await get(subject)
-      return { hero: found?.artUrl ?? null, inline: [] }
-    }
-    const page = await orNull(() =>
-      animeMediaService.getMediaPage({ malId: subject.id, page: 1, limit: 100 })
-    )
-    const list = page?.value.list ?? []
-    const of = (type: string) =>
-      list.filter((item) => item.mediaType === type).map((item) => item.url)
-    const backgrounds = of('background')
-    const hero = backgrounds[0] ?? of('banner')[0] ?? null
-    return { hero, inline: backgrounds.slice(1, 1 + INLINE_IMAGES) }
+  /**
+   * The images an editor chose in the body, and no others: nothing is picked
+   * here. An id that is not of this entry is ignored.
+   */
+  async artwork(
+    subject: NewsEntity | null,
+    body: NewsBlock[]
+  ): Promise<NewsArtwork> {
+    const chosen = body.flatMap((b) => (b.type === 'artwork' ? [b] : []))
+    if (chosen.length === 0) return NO_ARTWORK
+    const options = await newsArtworkService.options(subject)
+    const urls = new Map(options.map((image) => [image.id, image.url]))
+    const of = (place: 'opening' | 'inline') =>
+      chosen.flatMap((b) => {
+        const url = b.place === place ? urls.get(b.mediaId) : undefined
+        return url ? [url] : []
+      })
+    return { hero: of('opening')[0] ?? null, inline: of('inline') }
   },
 }

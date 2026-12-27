@@ -1,0 +1,22 @@
+/**
+ * @module config/env-news
+ *
+ * Zod shape of the news variables, merged into `envSchema`. All optional.
+ *
+ * @property NEWS_EDITOR_IDS - Comma separated account ids that may review and
+ *   publish news. Unset or empty: nobody is an editor.
+ * @property CLOUDFLARE_ZONE_ID - Zone of the site, to purge edited news pages.
+ * @property CLOUDFLARE_PURGE_TOKEN - API token with "Cache Purge" on that
+ *   zone. Without both, a correction shows when the edge copy expires.
+ */
+import { optionalSecret } from '@config/env-fields'
+
+export const newsEnvShape = {
+  NEWS_EDITOR_IDS: optionalSecret,
+  CLOUDFLARE_ZONE_ID: optionalSecret,
+  CLOUDFLARE_PURGE_TOKEN: optionalSecret,
+}
+
+/** The raw news variables of an environment, as `env.ts` parses them. */
+export const pickNewsEnv = (source: Record<string, string | undefined>) =>
+  Object.fromEntries(Object.keys(newsEnvShape).map((key) => [key, source[key]]))

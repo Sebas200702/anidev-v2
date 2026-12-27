@@ -27,7 +27,7 @@ const pieces = bodyPieces(body, images)
 const lede = pieces.findIndex((piece) => piece.type === 'paragraph')
 ---
 
-<div class="text-on-surface flex flex-col gap-5 text-[1.0625rem] leading-7 text-pretty wrap-anywhere">
+<div class="text-on-surface flex flex-col gap-5 text-17 leading-7 text-pretty wrap-anywhere">
   {
     pieces.map((piece, index) => {
       if (piece.type === 'paragraph') {

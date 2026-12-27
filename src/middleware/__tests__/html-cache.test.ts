@@ -351,3 +351,28 @@ describe('news pages', () => {
     expect(resolveHtmlCacheProfile('/newsletter')).toBeUndefined()
   })
 })
+
+describe('news review queue', () => {
+  const paths = [
+    '/news/review',
+    '/news/review/',
+    '/news/review/7',
+    '/news/review/7/preview',
+  ]
+
+  it.each(paths)('never gives %s a public cache', (pathname) => {
+    expect(resolveHtmlCacheProfile(pathname)).toBeUndefined()
+    // Not cacheable also means the session is resolved there.
+    expect(isCacheableHtmlRequest(pathname, null)).toBe(false)
+    const res = applyHtmlCache(html(), anon(pathname))
+    expect(cacheControl(res)).toBeNull()
+    expect(res.headers.get('Cache-Tag')).toBeNull()
+  })
+
+  it.each(['/news', '/news/7/review', '/news/reviews-of-the-year'])(
+    'keeps %s public',
+    (pathname) => {
+      expect(resolveHtmlCacheProfile(pathname)).toBeDefined()
+    }
+  )
+})

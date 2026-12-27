@@ -7,7 +7,7 @@ import { z } from 'zod'
 
 const HTML_TAG = /<\/?[a-z!][^>]*>/i
 
-const plainText = (max: number) =>
+export const plainText = (max: number) =>
   z
     .string()
     .trim()
@@ -31,6 +31,12 @@ export const newsBlockSchema = z.discriminatedUnion('type', [
   z.object({
     type: z.literal('trailer'),
     youtubeId: z.string().regex(/^[\w-]{11}$/),
+  }),
+  // Chosen by an editor: an image of the main entry, by its media id.
+  z.object({
+    type: z.literal('artwork'),
+    place: z.enum(['opening', 'inline']),
+    mediaId: z.number().int().positive(),
   }),
 ])
 

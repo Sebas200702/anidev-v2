@@ -19,8 +19,13 @@ export const newsDraftRepository = {
     wrapDb('[NEWS_DRAFT_INSERT]', {}, () =>
       insertArticle(storyId, NEWS_LANGUAGE, draft)
     ),
-  replaceDraft: (storyId: number, article: ExistingArticle, draft: NewsDraft) =>
+  replaceDraft: (
+    storyId: number,
+    article: ExistingArticle,
+    draft: NewsDraft,
+    isOverwrite = false
+  ) =>
     wrapDb('[NEWS_DRAFT_REPLACE]', {}, () =>
-      updateMachineDraft(storyId, article, draft)
+      updateMachineDraft(storyId, article, draft, isOverwrite)
     ),
 }

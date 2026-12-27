@@ -1,0 +1,82 @@
+---
+/**
+ * ReviewForm — headline, standfirst, body, linked entry, artwork, trailer and
+ * note of one article, and its actions.
+ *
+ * @module domains/news/components/review-form
+ */
+import { ReviewActions } from '@news/components/review-actions'
+import { ReviewArtwork } from '@news/components/review-artwork'
+import { ReviewBlock } from '@news/components/review-block'
+import { ReviewEntry } from '@news/components/review-entry'
+import { ReviewWarnings } from '@news/components/review-warnings'
+import type { EditView } from '@news/services/review-pages'
+import { newsArticleHref } from '@news/utils/news-href'
+import { writerLabel } from '@news/utils/review-view'
+
+interface Props {
+  view: EditView
+}
+
+const { view } = Astro.props as Props
+const { article, blocks } = view
+const flagsAt = (block: number | string | null) => article.checkFlags.filter((flag) => flag.block === block)
+const field = 'bg-surface-raised border-border-strong rounded-editorial text-on-surface focus-visible:outline-focus field-sizing-content w-full border-2 px-3 py-2 focus-visible:outline-2'
+---
+
+<form method="post" data-review-form data-article={article.id} data-version={article.updatedAt} class="flex min-w-0 flex-col gap-8">
+  <ReviewWarnings flags={flagsAt(null)} />
+  <ReviewActions status={article.status} id={article.id} publicHref={newsArticleHref(article)} />
+  <p role="alert" data-review-error hidden class="border-danger rounded-editorial text-on-surface border-2 px-3.5 py-2.5 text-sm"></p>
+
+  <div class="flex flex-col gap-4">
+    <label class="flex flex-col gap-2">
+      <span class="plate-label">Headline</span>
+      <textarea name="title" rows="1" maxlength="200" class:list={[field, 'font-heading text-lg font-bold']}>{article.title}</textarea>
+    </label>
+    <ReviewWarnings flags={flagsAt('headline')} />
+    <label class="flex flex-col gap-2">
+      <span class="plate-label">Standfirst</span>
+      <textarea name="standfirst" rows="2" maxlength="500" class={field}>{article.standfirst}</textarea>
+    </label>
+    <ReviewWarnings flags={flagsAt('standfirst')} />
+    <p class="text-on-surface-muted text-sm">Written by: {writerLabel(article)}</p>
+    <div data-blocks class="flex flex-col gap-4">
+      {blocks.map((block) => <ReviewBlock {...block} flags={flagsAt(block.from)} />)}
+    </div>
+    <div class="flex flex-wrap gap-2">
+      <button type="button" data-add="paragraph" class="button-secondary min-h-11">Add paragraph</button>
+      <button type="button" data-add="heading" class="button-secondary min-h-11">Add subheading</button>
+    </div>
+    <template data-new="paragraph"><ReviewBlock type="paragraph" /></template>
+    <template data-new="heading"><ReviewBlock type="heading" /></template>
+    <template data-new="list"><ReviewBlock type="list" /></template>
+  </div>
+
+  {view.template && (
+    <details>
+      <summary class="focus-visible:outline-focus text-on-surface font-heading min-h-11 cursor-pointer py-2 text-lg font-bold focus-visible:outline-2">Template (fallback)</summary>
+      <div class="text-on-surface-muted flex flex-col gap-2 text-sm">
+        <p class="font-bold">{view.template.title}</p>
+        {view.template.blocks.map((block) => <p>{block.text}</p>)}
+        <button type="button" data-use-template data-template={JSON.stringify(view.template)} class="button-secondary min-h-11 self-start">Use this text</button>
+      </div>
+    </details>
+  )}
+
+  <ReviewEntry candidates={view.candidates} />
+  <ReviewArtwork images={view.images} opening={view.opening} inline={view.inline} />
+  {view.hasTrailer && (
+    <label class="text-on-surface flex min-h-11 cursor-pointer items-center gap-3 text-sm">
+      <input type="checkbox" name="trailer" checked /> Keep the trailer in the article
+    </label>
+  )}
+  <label class="flex flex-col gap-2">
+    <span class="plate-label">Editor's note (optional, printed under the text)</span>
+    <textarea name="note" rows="3" maxlength="1000" class={field}>{view.note}</textarea>
+  </label>
+</form>
+
+<script>
+  import './client'
+</script>

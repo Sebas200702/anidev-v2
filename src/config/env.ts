@@ -20,6 +20,7 @@
  * @see {@link module:lib/auth/server} for Better Auth secret and base URL
  */
 import { pickAiEnv } from '@config/env-ai'
+import { pickNewsEnv } from '@config/env-news'
 import { envSchema } from '@config/env-schema'
 
 /**
@@ -92,4 +93,5 @@ export const env = envSchema.parse({
   SCENE_CROWD_SECRET: process.env.SCENE_CROWD_SECRET,
   SCENE_PILOT_DIR: process.env.SCENE_PILOT_DIR,
   ...pickAiEnv(process.env),
+  ...pickNewsEnv(process.env),
 })

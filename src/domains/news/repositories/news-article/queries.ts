@@ -6,6 +6,7 @@
  */
 import { sql, type SQL } from 'drizzle-orm'
 import type { NewsListFilters } from '@news/types'
+import { LINK_MIN_CONFIDENCE } from '@news/utils/news-links'
 import { MANGA_TAB_ENTITIES, NEWS_TABS } from '@news/utils/news-tabs'
 import { visibleLink } from './visible-links'
 
@@ -26,8 +27,10 @@ export const published = sql`FROM news_article a
 const linkJson = sql`json_build_object('type', l.entity_type,
   'id', l.entity_id, 'isMain', l.is_main)`
 
+// `::real` because the column is: `0.9::real >= 0.9` is false.
 const links = sql`FROM news_story_entity l
-  WHERE l.story_id = a.story_id AND ${visibleLink}`
+  WHERE l.story_id = a.story_id AND ${visibleLink}
+    AND l.confidence >= ${sql.raw(`${LINK_MIN_CONFIDENCE}::real`)}`
 
 const linkOrder = sql`l.is_main DESC, l.confidence DESC, l.entity_type,
   l.entity_id`

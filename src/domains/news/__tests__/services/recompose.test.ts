@@ -44,7 +44,8 @@ describe('recomposeStory', () => {
     expect(repo.replaceDraft).toHaveBeenCalledWith(
       7,
       expect.objectContaining({ id: 3, updatedAt: 't1' }),
-      expect.anything()
+      expect.anything(),
+      false
     )
   })
 

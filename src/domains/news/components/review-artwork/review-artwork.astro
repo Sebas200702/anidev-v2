@@ -1,0 +1,52 @@
+---
+/**
+ * ReviewArtwork — the images of the linked entry to open the article with and
+ * to put between paragraphs. Nothing is chosen by default.
+ *
+ * @module domains/news/components/review-artwork
+ */
+import Picture from '@components/picture/picture.astro'
+import type { NewsImage } from '@news/services/news-artwork'
+
+interface Props {
+  images: NewsImage[]
+  opening: number | null
+  inline: number[]
+}
+
+const { images, opening, inline } = Astro.props as Props
+const groups = [
+  { name: 'opening', type: 'radio' as const, title: 'Opening image', isChosen: (id: number) => id === opening },
+  { name: 'inline', type: 'checkbox' as const, title: 'Between paragraphs, two at most', isChosen: (id: number) => inline.includes(id) },
+]
+---
+
+<fieldset data-artwork class="flex min-w-0 flex-col gap-3 disabled:opacity-50">
+  <legend class="font-heading text-on-surface mb-2 text-lg font-bold">Artwork</legend>
+  {images.length === 0 && <p class="text-on-surface-muted text-sm">The linked entry has no images. The article uses the pixel drawing.</p>}
+  <p class="text-on-surface-muted text-sm">After changing the linked entry, save to see its images.</p>
+  {
+    images.length > 0 &&
+      groups.map((group) => (
+        <details open={images.some((image) => group.isChosen(image.id))}>
+          <summary class="focus-visible:outline-focus text-on-surface min-h-11 cursor-pointer py-2 text-sm font-bold focus-visible:outline-2">{group.title}</summary>
+          <div class="grid max-h-96 grid-cols-2 gap-2 overflow-y-auto sm:grid-cols-3">
+            {group.type === 'radio' && (
+              <label class="border-border rounded-editorial flex min-h-11 cursor-pointer items-center gap-2 border p-2 text-sm">
+                <input type="radio" name="opening" value="" checked={opening === null} /> None
+              </label>
+            )}
+            {images.map((image) => (
+              <label class="border-border has-checked:border-brand-500 rounded-editorial flex cursor-pointer flex-col gap-1 border-2 p-1 text-xs">
+                <Picture imageUrl={image.url} alt="" aspectRatio="16 / 9" imageStyles="w-full" imgStyles="size-full object-contain" sizes="240px" widths={[160, 320, 480]} width={320} height={180} />
+                <span class="flex items-center gap-1.5">
+                  <input type={group.type} name={group.name} value={image.id} checked={group.isChosen(image.id)} />
+                  {image.type} {image.id}
+                </span>
+              </label>
+            ))}
+          </div>
+        </details>
+      ))
+  }
+</fieldset>

@@ -72,8 +72,12 @@ export const ANIME_LANDING_CACHE_PROFILE: PublicCacheProfile = {
   swr: 300,
 }
 
-/** The news landing and articles. */
-export const NEWS_PATH = /^\/news(?:\/.*)?$/
+/**
+ * The news landing and articles. The review queue (`/news/review/**`) is
+ * private: it takes no profile, so its session is resolved and nothing public
+ * is stamped on it.
+ */
+export const NEWS_PATH = /^\/news(?!\/review(?:\/|$))(?:\/.*)?$/
 
 /**
  * A correction must show soon, and saving an article only clears Dragonfly, so

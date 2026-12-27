@@ -1,0 +1,29 @@
+---
+/**
+ * ReviewBlock — one paragraph, subheading or list of the body, as plain text.
+ *
+ * @module domains/news/components/review-block
+ */
+import { ReviewWarnings } from '@news/components/review-warnings'
+import type { NewsCheckFlag } from '@news/types'
+import type { EditableBlock } from '@news/utils/review-view'
+
+interface Props {
+  type: EditableBlock['type']
+  text?: string
+  from?: number
+  flags?: NewsCheckFlag[]
+}
+
+const { type, text = '', from, flags = [] } = Astro.props as Props
+const LABELS = { paragraph: 'Paragraph', heading: 'Subheading', list: 'List, one item per line' }
+---
+
+<div class="flex flex-col gap-2" data-block={type} data-from={from}>
+  <div class="flex items-center justify-between gap-2">
+    <span class="plate-label">{LABELS[type]}</span>
+    <button type="button" data-remove class="focus-visible:outline-focus text-on-surface-muted hover:text-on-surface min-h-11 cursor-pointer text-sm underline focus-visible:outline-2" aria-label={`Remove ${LABELS[type]}`}>Remove</button>
+  </div>
+  <textarea aria-label={LABELS[type]} maxlength={type === 'heading' ? 200 : 4000} rows={type === 'paragraph' ? 4 : 2} class:list={['bg-surface-raised border-border-strong rounded-editorial text-on-surface focus-visible:outline-focus field-sizing-content w-full border-2 px-3 py-2 focus-visible:outline-2', type === 'heading' && 'font-heading font-bold']}>{text}</textarea>
+  <ReviewWarnings flags={flags} />
+</div>

@@ -1,0 +1,33 @@
+---
+/**
+ * ReviewQueueRow — one article or waiting story of the review queue.
+ *
+ * @module domains/news/components/review-queue-row
+ */
+interface Props {
+  title: string
+  href?: string
+  /** Type, age, writer, warnings. */
+  meta: string[]
+  sources: string[]
+  warnings?: number
+}
+
+const { title, href, meta, sources, warnings = 0 } = Astro.props as Props
+---
+
+<li class="border-border rounded-editorial flex flex-wrap items-center gap-x-4 gap-y-2 border px-3.5 py-2.5">
+  <div class="flex min-w-0 flex-1 basis-64 flex-col gap-1">
+    {href ? (
+      <a href={href} class="font-heading text-on-surface focus-visible:outline-focus min-h-6 font-bold wrap-anywhere hover:underline focus-visible:outline-2">{title}</a>
+    ) : (
+      <p class="font-heading text-on-surface font-bold wrap-anywhere">{title}</p>
+    )}
+    <p class="plate-label flex flex-wrap gap-x-3">
+      {meta.map((item) => <span>{item}</span>)}
+      {warnings > 0 && <span class="text-warning">{warnings} {warnings === 1 ? 'warning' : 'warnings'}</span>}
+    </p>
+    {sources.length > 0 && <p class="text-on-surface-muted text-xs wrap-anywhere">{sources.join(', ')}</p>}
+  </div>
+  <slot />
+</li>

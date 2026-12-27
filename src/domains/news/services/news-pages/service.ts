@@ -54,7 +54,7 @@ export const newsPageService = {
     const main = article.entities[0] ?? null
     const [subject, artwork, same, latest] = await Promise.all([
       newsSubjectService.getCard(main),
-      newsSubjectService.artwork(main),
+      newsSubjectService.artwork(main, article.body),
       main ? newsService.listForEntity(main.type, main.id, RELATED + 1) : [],
       newsService.list({ limit: RELATED + 1 }),
     ])

@@ -3,7 +3,7 @@
  */
 import { db } from '@db/client'
 import { newsArticle } from '@db/schemas/news-article'
-import type { NewsDraft } from '@news/types'
+import type { NewsBlock, NewsDraft } from '@news/types'
 import { newsSlug } from '@news/utils/news-slug'
 import { and, eq, inArray, isNull, ne, sql } from 'drizzle-orm'
 import type { ExistingArticle, SavedDraft } from './types'
@@ -50,26 +50,53 @@ export const insertArticle = (
     return saved ?? null
   })
 
+/** An editor's own choices survive a rewrite. */
+const editorBlocks = (body: unknown): NewsBlock[] =>
+  (body as NewsBlock[]).filter(
+    (block) => block.type === 'note' || block.type === 'artwork'
+  )
+
 /**
- * @returns `null` when the article is no longer the untouched machine draft
- * that was read.
+ * Keeps the slug of an article that was ever published.
+ *
+ * @returns `null` when the article is no longer the draft that was read: the
+ * untouched machine one, or with `isOverwrite` any draft of that version.
  */
 export const updateMachineDraft = (
   storyId: number,
   article: ExistingArticle,
-  draft: NewsDraft
+  draft: NewsDraft,
+  isOverwrite = false
 ): Promise<SavedDraft | null> =>
   db.transaction(async (tx) => {
-    const slug = await freeSlug(tx, draft.title, storyId, article.id)
+    const [current] = await tx
+      .select({
+        slug: newsArticle.slug,
+        body: newsArticle.body,
+        publishedAt: newsArticle.publishedAt,
+      })
+      .from(newsArticle)
+      .where(eq(newsArticle.id, article.id))
+      .for('update')
+    if (!current) return null
+    const slug = current.publishedAt
+      ? current.slug
+      : await freeSlug(tx, draft.title, storyId, article.id)
+    const body = [...draft.body, ...editorBlocks(current.body)]
+    const untouched = isOverwrite
+      ? []
+      : [
+          inArray(newsArticle.composedBy, ['model', 'template']),
+          isNull(newsArticle.approvedAt),
+        ]
     const [saved] = await tx
       .update(newsArticle)
-      .set({ ...draft, slug, updatedAt: sql`now()` })
+      .set({ ...draft, body, slug, updatedAt: sql`now()` })
       .where(
         and(
           eq(newsArticle.id, article.id),
           eq(newsArticle.status, 'draft'),
-          inArray(newsArticle.composedBy, ['model', 'template']),
-          isNull(newsArticle.approvedAt),
+          ...untouched,
           sql`${newsArticle.updatedAt}::text = ${article.updatedAt}`
         )
       )
