@@ -12,6 +12,7 @@
  * @see {@link userService.createUserProfile}
  * @see {@link userService.updateUserProfile}
  */
+import { toStoredMediaUrl } from '@utils/media-revision'
 import { z } from 'zod'
 import {
   familyNameField,
@@ -41,6 +42,7 @@ export const profileIdentitySchema = z.strictObject({
   avatar: z
     .string()
     .transform(resolveAvatarUrl)
+    .transform(toStoredMediaUrl)
     .pipe(
       z.url().refine(isAllowedAvatarUrl, {
         message: 'Avatar must be app media, an upload or a Google picture',

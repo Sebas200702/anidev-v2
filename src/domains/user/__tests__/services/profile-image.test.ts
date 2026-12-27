@@ -197,13 +197,13 @@ describe('profileImageService gallery picks', () => {
     expect(m.replaceProfileImage).toHaveBeenCalledWith(
       'u1',
       {
-        avatar: '/media/character/417/poster/large?r=2',
+        avatar: '/media/character/417/poster/large',
         avatarKey: null,
       },
       'avatarKey'
     )
     expect(m.deleteObject).toHaveBeenCalledWith('users/u1/avatar/old.webp')
-    expect(profile.avatar).toBe('/media/character/417/poster/large?r=2')
+    expect(profile.avatar).toBe('/media/character/417/poster/large')
   })
 
   it('rejects an unknown or provisional character with 400', async () => {
@@ -221,7 +221,7 @@ describe('profileImageService gallery picks', () => {
     expect(m.replaceProfileImage).toHaveBeenCalledWith(
       'u1',
       {
-        banner: '/media/anime/1/banner?r=2',
+        banner: '/media/anime/1/banner',
         bannerKey: null,
       },
       'bannerKey'
@@ -233,13 +233,13 @@ describe('profileImageService gallery picks', () => {
       async (_id, mediaType) => mediaType === 'background'
     )
     m.getBannerUrl.mockResolvedValueOnce(
-      '/media/anime/1/background/default/2?r=2'
+      '/media/anime/1/background/default/2?v=abc&r=2'
     )
     const pick = { ...owner, animeId: 1, variant: 2 }
     await profileImageService.pickAnimeBanner(pick)
     expect(m.hasSafeAnimeBanner).toHaveBeenCalledWith(1, 'background')
     expect(m.replaceProfileImage.mock.calls[0][1]).toMatchObject({
-      banner: '/media/anime/1/background/default/2?r=2',
+      banner: '/media/anime/1/background/default/2',
     })
     m.getBannerUrl.mockResolvedValueOnce(undefined)
     await expect(

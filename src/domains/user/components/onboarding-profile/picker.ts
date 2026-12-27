@@ -3,6 +3,7 @@
  *
  * @module domains/user/components/onboarding-profile/picker
  */
+import { toStoredMediaUrl } from '@utils/media-revision'
 import { setPictureSource } from '@components/picture/client'
 import type { ProfileImageKind } from '@user/utils/profile-image'
 import { isUploadable } from './helpers'
@@ -58,7 +59,9 @@ export const createPicker = ({
     // A saved image has no key, but it may come from the gallery.
     const options = getOptions()
     const option = options.find(({ dataset }) =>
-      pick.file ? dataset.pickerOption === UPLOAD_KEY : dataset.src === pick.src
+      pick.file
+        ? dataset.pickerOption === UPLOAD_KEY
+        : toStoredMediaUrl(dataset.src ?? '') === toStoredMediaUrl(pick.src)
     )
     for (const item of options) {
       item.setAttribute('aria-pressed', String(item === option))

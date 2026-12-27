@@ -3,6 +3,7 @@
  *
  * @module domains/user/services/profile-image/helpers
  */
+import { toStoredMediaUrl } from '@utils/media-revision'
 import { randomUUID } from 'node:crypto'
 import { buildMediaUrl } from '@media/mappers/media-url'
 import { deleteObject, isStorageEnabled } from '@lib/storage'
@@ -80,7 +81,10 @@ export const deleteQuietly = async (key: string | null) => {
 }
 
 /** The anime's own banner, or one background of the profile gallery. */
-export const resolveBannerUrl = async (animeId: number, variant?: number) =>
-  variant === undefined
-    ? buildMediaUrl({ entity: 'anime', entity_id: animeId, type: 'banner' })
-    : profileGalleryService.getBannerUrl(animeId, variant)
+export const resolveBannerUrl = async (animeId: number, variant?: number) => {
+  const url =
+    variant === undefined
+      ? buildMediaUrl({ entity: 'anime', entity_id: animeId, type: 'banner' })
+      : await profileGalleryService.getBannerUrl(animeId, variant)
+  return url && toStoredMediaUrl(url)
+}
