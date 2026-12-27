@@ -13,6 +13,7 @@ import type {
   ArtistYearRow,
 } from '@music/types'
 import { buildYearBars, extractArtistBio, parseArtistAbout } from './helpers'
+import { toOwnBiography } from './biography'
 import { toLife } from './life'
 import { matchStaff, toRelatives } from './relations'
 import {
@@ -87,6 +88,7 @@ export const mapArtistDetail = ({
   const { id, name, kind, country, formedDate, formedPrecision } = artist
   const person = matchStaff(artist)
   const about = person?.about ?? null
+  const own = toOwnBiography(artist)
   const { info, links } = parseArtistAbout(about)
   const life = toLife(artist, person, info)
   return {
@@ -98,7 +100,8 @@ export const mapArtistDetail = ({
     backdropUrl: backdropUrl ?? null,
     birthday: life.birthday,
     bio: extractArtistBio(about),
-    about: parseAbout(about).prose || null,
+    about: own?.about ?? (parseAbout(about).prose || null),
+    aboutUrl: own?.aboutUrl ?? null,
     person: person && { malId: person.malId, name: person.name },
     kind,
     country: formatCountry(country) || null,

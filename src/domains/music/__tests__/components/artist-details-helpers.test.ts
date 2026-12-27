@@ -23,6 +23,7 @@ const artist: ArtistDetail = {
   birthday: 'Jan 21, 1980',
   bio: null,
   about: null,
+  aboutUrl: null,
   person: null,
   kind: null,
   country: null,

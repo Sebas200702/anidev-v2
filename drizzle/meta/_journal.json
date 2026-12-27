@@ -442,6 +442,13 @@
       "when": 1798393837743,
       "tag": "0062_news",
       "breakpoints": true
+    },
+    {
+      "idx": 63,
+      "version": "7",
+      "when": 1798408703618,
+      "tag": "0063_artist_biography",
+      "breakpoints": true
     }
   ]
 }

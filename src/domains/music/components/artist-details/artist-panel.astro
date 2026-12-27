@@ -20,6 +20,7 @@ import ArtistRelatives from './artist-relatives.astro'
 import ArtistSongs from './artist-songs.astro'
 import ArtistVoices from './artist-voices.astro'
 import ArtistYears from './artist-years.astro'
+import WikipediaCredit from './wikipedia-credit.astro'
 import type { ArtistDetailsProps as Props } from './types'
 
 const { tab, slug, artist, sections, page, descriptionLinks } = Astro.props as Props
@@ -33,6 +34,7 @@ const href = (target: 'songs' | 'anime' | 'voices') =>
   isOverview && artist.about && (
     <EntitySection id="about" title="About" kanji="紹介">
       <AboutText id="about" text={artist.about} links={descriptionLinks} />
+      {artist.aboutUrl && <WikipediaCredit href={artist.aboutUrl} />}
     </EntitySection>
   )
 }

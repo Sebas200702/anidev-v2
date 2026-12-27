@@ -3,6 +3,20 @@
 Updated automatically on every release by `.github/workflows/deploy.yml`
 (`chore(release): vX.Y.Z` commit on `master`). Do not edit by hand.
 
+## [0.85.0](https://github.com/Sebas200702/anidev-v2/compare/v0.84.0...v0.85.0) (2026-12-27)
+
+### Features
+
+- **media:** stamp a revision and name the stored picture in URLs ([0912119](https://github.com/Sebas200702/anidev-v2/commit/091211941ec593bd58cffa3003fcf5fcbad74f68))
+
+### Bug Fixes
+
+- **media:** store and compare picture paths without their revision ([790b83a](https://github.com/Sebas200702/anidev-v2/commit/790b83aa7e61442ad61ccfc87c3fa59c740a1c3e))
+
+### Tests
+
+- **media:** share the route and optimize mocks ([6581aad](https://github.com/Sebas200702/anidev-v2/commit/6581aade6b562ff73684db67e275070502e25a61))
+
 ## [0.84.0](https://github.com/Sebas200702/anidev-v2/compare/v0.83.0...v0.84.0) (2026-12-27)
 
 ### Features

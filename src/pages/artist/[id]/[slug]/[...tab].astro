@@ -60,7 +60,7 @@ const shownPerson =
     ? resolved.artist
     : undefined
 const descriptionLinksRequest =
-  shownPerson?.person && shownPerson.about
+  shownPerson?.person && shownPerson.about && !shownPerson.aboutUrl
     ? descriptionLinksService.resolve(
         `person:${shownPerson.person.malId}`,
         shownPerson.about

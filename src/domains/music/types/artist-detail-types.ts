@@ -17,6 +17,9 @@ export interface ArtistDetailRow {
   birthday: string | null
   /** Staff biography: `Key: value` lines followed by free text. */
   about: string | null
+  /** The artist's own biography (`artist.about`) and its source page. */
+  ownAbout?: string | null
+  aboutUrl?: string | null
   kind: string | null
   country: string | null
   formedDate: string | null
@@ -102,8 +105,10 @@ export interface ArtistDetail {
   birthday: string | null
   /** Free-text part of the staff biography; `null` when it only has facts. */
   bio: string | null
-  /** Biography prose of the matched staff profile. */
+  /** The artist's own biography, else the matched staff profile's prose. */
   about: string | null
+  /** Page the own biography is credited to; `null` for the staff's. */
+  aboutUrl: string | null
   /** The staff profile of the artist, when the names agree. */
   person: { malId: number; name: string } | null
   /** `person` or `group`. */
