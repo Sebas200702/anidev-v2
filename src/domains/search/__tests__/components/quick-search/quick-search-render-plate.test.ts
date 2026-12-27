@@ -5,6 +5,8 @@
  * @module domains/search/__tests__/components/quick-search/quick-search-render-plate
  */
 import { describe, expect, it } from 'vitest'
+import { LOGO_ART_PLATE_CLASS } from '@components/entity-page/constants'
+import { makeThumb } from '@search/components/quick-search/render/parts'
 import { makeHero } from '@search/components/quick-search/preview/hero'
 import type { MagazinePreview } from '@search/utils/preview-facts'
 import type { QuickSearchRow } from '@search/utils/search-rows'
@@ -57,13 +59,29 @@ describe('makeHero (plate)', () => {
     expect(long.innerHTML).toContain('text-22')
   })
 
-  it('shows a magazine logo with its tag', () => {
+  it('shows a magazine logo, its wordmark waiting behind', () => {
     const hero = makeHero(
-      row({ type: 'magazines', imageUrl: '/media/m/1', tag: 'MAG' })
+      row({ type: 'magazines', title: 'Jump', imageUrl: '/media/m/1' })
     )
-    expect(hero.querySelector('img')).not.toBeNull()
-    expect(hero.textContent).toBe('MAG')
-    const plain = makeHero(row({ type: 'magazines', imageUrl: '/media/m' }))
-    expect(plain.textContent).toBe('MAGAZINE')
+    const logo = hero.querySelector('img')?.parentElement
+    const fallback = logo?.nextElementSibling
+    expect(logo?.classList).toContain('peer')
+    expect(fallback?.className).toBe('hidden peer-[[hidden]]:contents')
+    expect(fallback?.textContent).toBe('Jump')
+
+    logo?.querySelector('img:last-child')?.dispatchEvent(new Event('error'))
+    expect(logo?.hidden).toBe(true)
+  })
+})
+
+describe('makeThumb (logo art)', () => {
+  it('drops the logo and its plate when the image fails', () => {
+    const thumb = makeThumb('logo', '/media/magazine/1/logo', true)
+    const logo = thumb.firstElementChild as HTMLElement
+    expect(thumb.className).toContain('bg-surface')
+    expect(logo.className).toContain(LOGO_ART_PLATE_CLASS)
+
+    logo.querySelector('img:last-child')?.dispatchEvent(new Event('error'))
+    expect(logo.hidden).toBe(true)
   })
 })

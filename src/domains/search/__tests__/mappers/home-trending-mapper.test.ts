@@ -1,3 +1,4 @@
+import { mapMagazineCard } from '@search/mappers/magazine-card'
 /**
  * Tests for the home trending dossier mappers of the media and company picks.
  *
@@ -117,5 +118,30 @@ describe('home trending mappers', () => {
     expect(mapMagazineEntry({ ...row, magazineId: null }).href).toBe(
       '/search/magazines/q-shounen-jump'
     )
+  })
+
+  it('magazine: its stored logo, else none', () => {
+    const row = { title: 'Afternoon', inTop: 1, series: 2, works }
+    const stored = { ...row, magazineId: 83, hasLogo: true }
+
+    expect(mapMagazineEntry(stored).logoUrl).toBe('/media/magazine/83/logo')
+    expect(
+      mapMagazineEntry({ ...row, magazineId: 83, hasLogo: false }).logoUrl
+    ).toBeUndefined()
+  })
+
+  it('magazine card: its stored logo, else none', () => {
+    const row = {
+      malId: 83,
+      name: 'Afternoon',
+      works: 2,
+      topMangaId: null,
+      topMangaTitle: null,
+    }
+
+    expect(mapMagazineCard({ ...row, hasLogo: true }).imageUrl).toBe(
+      '/media/magazine/83/logo'
+    )
+    expect(mapMagazineCard({ ...row, hasLogo: false }).imageUrl).toBeNull()
   })
 })

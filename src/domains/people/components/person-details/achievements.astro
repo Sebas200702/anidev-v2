@@ -1,0 +1,20 @@
+---
+/**
+ * Achievements — the awards and notable works of a person.
+ *
+ * @module domains/people/components/person-details/achievements
+ */
+import { AwardCards } from '@people/components/award-cards'
+import { NotableWorks } from '@people/components/notable-works'
+import type { PersonProfile } from '@people/types'
+
+interface Props {
+  profile: PersonProfile
+}
+
+const { profile } = Astro.props as Props
+const { facts, notableWorks } = profile
+---
+
+<AwardCards awards={profile.awards} />
+<NotableWorks works={notableWorks} total={facts.notable_work?.length ?? 0} />

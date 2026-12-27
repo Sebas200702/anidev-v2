@@ -38,28 +38,35 @@ async function encode(bytes: Uint8Array, edge: number) {
 /**
  * Normalizes `input.bytes` (rotate per EXIF, cap the long edge at
  * {@link MAX_IMAGE_EDGE} without upscaling, encode JPEG) and reports the
- * resulting `width`/`height`. URL inputs and sharp failures pass the original
- * input through unchanged (dimensions unknown).
+ * resulting `width`/`height`. URL inputs pass through unchanged (dimensions
+ * unknown). `null` when the bytes cannot be re-encoded, so the original never
+ * reaches a third party.
  */
 export async function normalizeImageInput(
   input: ImageInput
-): Promise<NormalizedImage> {
+): Promise<NormalizedImage | null> {
   if (!input.bytes || input.bytes.byteLength === 0) return input
   try {
     const out = await encode(input.bytes, MAX_IMAGE_EDGE)
     return { ...input, ...out, mimeType: 'image/jpeg' }
   } catch {
-    return input
+    return null
   }
 }
 
-/** Downscales to {@link LLM_IMAGE_EDGE} for the Vision LLM only. */
-export async function downscaleForLlm(input: ImageInput): Promise<ImageInput> {
-  if (!input.bytes || input.bytes.byteLength === 0) return input
+/**
+ * Re-encodes and downscales to {@link LLM_IMAGE_EDGE} for the AI layer only;
+ * no metadata survives. `null` when the bytes cannot be re-encoded, so the
+ * original never leaves the server. URL inputs have no bytes yet.
+ */
+export async function downscaleForLlm(
+  input: ImageInput
+): Promise<ImageInput | null> {
+  if (!input.bytes) return input
   try {
     const { bytes } = await encode(input.bytes, LLM_IMAGE_EDGE)
     return { ...input, bytes, mimeType: 'image/jpeg' }
   } catch {
-    return input
+    return null
   }
 }

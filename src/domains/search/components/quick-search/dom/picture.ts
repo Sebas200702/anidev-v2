@@ -19,12 +19,15 @@ import { make } from './elements'
  * sharp screens is the caller's call). Omit to keep the URL as is.
  * @param hasPlaceholder - `false` for a layer stacked over an image that
  * is already on screen (the preview's large hero).
+ * @param hideOnError - Hides the whole frame when the image fails, like
+ * `Picture`'s option, so what is under or after it shows.
  */
 export const makePicture = (
   src: string,
   className: string,
   width?: number,
-  hasPlaceholder = true
+  hasPlaceholder = true,
+  hideOnError = false
 ): HTMLElement => {
   // Positioned slots (the preview hero) keep their own `absolute`.
   const position = /\b(absolute|fixed)\b/.test(className) ? '' : 'relative '
@@ -46,6 +49,11 @@ export const makePicture = (
   const image = make('img', 'relative size-full object-cover')
   // Listener first: a cached image can fire `load` as soon as `src` is set.
   image.addEventListener('load', () => placeholder?.classList.add('opacity-0'))
+  if (hideOnError) {
+    image.addEventListener('error', () => {
+      frame.hidden = true
+    })
+  }
   image.setAttribute('alt', '')
   image.setAttribute('loading', 'lazy')
   image.setAttribute('decoding', 'async')

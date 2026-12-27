@@ -11,8 +11,10 @@
 import type { EntityStat, EntityTab } from '@components/entity-page'
 import { PEOPLE_TAB_LABELS, PERSON_PAGE_TABS } from '@people/constants'
 import type { PersonProfile, PersonStats } from '@people/types'
+import type { PersonSections } from '@people/utils/load-person-sections'
+import { formatPartialDate } from '@people/utils/partial-date'
 import { buildPersonHref } from '@people/utils/people-href'
-import { formatBirthday, unit } from './facts'
+import { unit } from './facts'
 
 type Tab = (typeof PERSON_PAGE_TABS)[number]
 type Counts = PersonProfile['counts']
@@ -66,38 +68,50 @@ export const getPersonStat = (
 }
 
 /**
- * Line under the title: the alternative names when they are in Japanese
- * script, otherwise the birth date.
+ * Line under the title: the native name, else the alternative names when they
+ * are in Japanese script, else the birth date.
  */
 export const getPersonSubtitle = (
-  { birthday }: PersonProfile,
+  { birthday, nameNative }: PersonProfile,
   stats: PersonStats | null
 ): { text: string; lang?: string } | undefined => {
+  if (nameNative) {
+    return {
+      text: nameNative,
+      lang: JAPANESE_SCRIPT.test(nameNative) ? 'ja' : undefined,
+    }
+  }
   const japanese = (stats?.alternativeNames ?? []).filter((name) =>
     JAPANESE_SCRIPT.test(name)
   )
   if (japanese.length > 0) {
     return { text: japanese.join(' · ').replaceAll(', ', ' · '), lang: 'ja' }
   }
-  const born = formatBirthday(birthday)
+  const born = formatPartialDate(birthday)
   return born ? { text: `Born ${born}` } : undefined
 }
 
-/** Which tabs have data: Overview always; Credits and Roles by their counts. */
-export const getPersonTabAvailability = ({
-  counts,
-}: PersonProfile): Record<Tab, boolean> => ({
+/** Which tabs have data: Overview always; the others by their lists. */
+export const getPersonTabAvailability = (
+  { counts }: PersonProfile,
+  { media }: Pick<PersonSections, 'media'>
+): Record<Tab, boolean> => ({
   overview: true,
   credits: getCreditCount(counts) > 0,
   roles: counts.voices > 0,
+  media: media.length > 0,
 })
 
 /** Tab bar of the page: only the tabs with data, each a real link. */
-export const getPersonTabs = (profile: PersonProfile): EntityTab[] => {
-  const available = getPersonTabAvailability(profile)
+export const getPersonTabs = (
+  profile: PersonProfile,
+  sections: Pick<PersonSections, 'media'>
+): EntityTab[] => {
+  const available = getPersonTabAvailability(profile, sections)
   const counts: Partial<Record<Tab, number>> = {
     credits: getCreditCount(profile.counts),
     roles: profile.counts.voices,
+    media: sections.media.length,
   }
   return PERSON_PAGE_TABS.filter((id) => available[id]).map((id) => ({
     id,

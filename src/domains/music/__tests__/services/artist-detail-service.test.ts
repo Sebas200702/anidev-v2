@@ -13,9 +13,11 @@ const m = vi.hoisted(() => ({
   getArtist: vi.fn(),
   getThemeStats: vi.fn(),
   getThemeYears: vi.fn(),
+  getLinks: vi.fn(),
   count: vi.fn(),
   findAnimeIds: vi.fn(),
   getScopedBackdropUrl: vi.fn(),
+  getKeptId: vi.fn(),
   getRelatedCards: vi.fn(),
   getMusicList: vi.fn(),
   mapArtistDetail: vi.fn(),
@@ -31,7 +33,11 @@ vi.mock('@music/repositories/artist-detail', () => ({
     getArtist: m.getArtist,
     getThemeStats: m.getThemeStats,
     getThemeYears: m.getThemeYears,
+    getLinks: m.getLinks,
   },
+}))
+vi.mock('@music/repositories/artist-merge', () => ({
+  artistMergeRepository: { getKeptId: m.getKeptId },
 }))
 vi.mock('@music/repositories/artist-anime', () => ({
   artistAnimeRepository: { count: m.count, findAnimeIds: m.findAnimeIds },
@@ -49,29 +55,58 @@ vi.mock('@music/mappers/artist-detail', () => ({
   mapArtistDetail: m.mapArtistDetail,
 }))
 
+vi.mock('@people/repositories/notable-works', () => ({
+  notableWorksRepository: { getCreditTitles: vi.fn() },
+}))
+
+vi.mock('@music/repositories/artist-facts', () => ({
+  artistFactsRepository: {
+    getFacts: vi.fn().mockResolvedValue([]),
+    getExternalIds: vi.fn().mockResolvedValue([]),
+    getMemberships: vi.fn().mockResolvedValue([]),
+  },
+}))
+
 const { artistDetailService } = await import('@music/services/artist-detail')
 
-beforeEach(() => vi.resetAllMocks())
+beforeEach(async () => {
+  vi.resetAllMocks()
+  const { artistFactsRepository } = await import(
+    '@music/repositories/artist-facts'
+  )
+  vi.mocked(artistFactsRepository.getFacts).mockResolvedValue([])
+  vi.mocked(artistFactsRepository.getExternalIds).mockResolvedValue([])
+  vi.mocked(artistFactsRepository.getMemberships).mockResolvedValue([])
+  m.mapArtistDetail.mockReturnValue({ facts: {} })
+})
 
 describe('artistDetailService.getDetail', () => {
   it('maps the artist with its stats, years, anime total and backdrop', async () => {
     const artist = { id: 7 }
+    m.getLinks.mockResolvedValue('links')
     m.getArtist.mockResolvedValue(artist)
     m.getThemeStats.mockResolvedValue('stats')
     m.getThemeYears.mockResolvedValue('years')
     m.count.mockResolvedValue(12)
     m.getScopedBackdropUrl.mockResolvedValue('https://img/bg.jpg')
-    m.mapArtistDetail.mockReturnValue({ mapped: true })
+    m.mapArtistDetail.mockReturnValue({ mapped: true, facts: {} })
 
     const result = await artistDetailService.getDetail(7)
 
-    expect(result).toEqual({ value: { mapped: true }, isStale: false })
+    expect(result).toEqual({
+      value: { mapped: true, facts: {}, awards: [] },
+      isStale: false,
+    })
     expect(m.mapArtistDetail).toHaveBeenCalledWith({
       artist,
       stats: 'stats',
       years: 'years',
       animeTotal: 12,
       backdropUrl: 'https://img/bg.jpg',
+      links: 'links',
+      facts: [],
+      externalIds: [],
+      memberships: [],
     })
   })
 
@@ -89,6 +124,17 @@ describe('artistDetailService.getDetail', () => {
       page: 1,
       limit: expect.any(Number),
     })
+  })
+
+  it('answers for a merged duplicate as the kept artist, one hop', async () => {
+    m.getKeptId.mockResolvedValue(9)
+    m.getArtist.mockResolvedValue({ id: 9 })
+
+    await artistDetailService.getDetail(7001)
+
+    expect(m.getKeptId).toHaveBeenCalledTimes(1)
+    expect(m.getArtist).toHaveBeenCalledWith(9)
+    expect(m.getLinks).toHaveBeenCalledWith(9)
   })
 
   it('throws not found for an unknown artist', async () => {

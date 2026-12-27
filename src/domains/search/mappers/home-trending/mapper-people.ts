@@ -8,6 +8,8 @@ import {
   buildArtistSlug,
   buildArtistTabHref,
 } from '@music/utils/artist-page-tab'
+import { toArtistImageUrl } from '@media/mappers/artist-gallery'
+import { toStaffPortraitId } from '@music/utils/same-person'
 import { buildCharacterHref, buildPersonHref } from '@people/utils/people-href'
 import type {
   TrendingArtistRow,
@@ -67,6 +69,7 @@ export const mapCharacterEntry = (row: TrendingCharacterRow): TrendingEntry => {
 /** The artist pick: most theme songs across the most popular anime. */
 export const mapArtistEntry = (row: TrendingArtistRow): TrendingEntry => {
   const [top] = row.topSongs
+  const staffId = toStaffPortraitId(row.name, row.staffId, row.staff)
   return {
     kind: 'artist',
     title: row.name,
@@ -77,9 +80,10 @@ export const mapArtistEntry = (row: TrendingArtistRow): TrendingEntry => {
       tab: DEFAULT_ARTIST_TAB,
     }),
     imageUrl:
-      row.hasPortrait && row.staffId
-        ? buildPortraitUrl('staff', row.staffId, 'large')
-        : undefined,
+      toArtistImageUrl(row.id, row.media) ??
+      (row.hasPortrait && staffId
+        ? buildPortraitUrl('staff', staffId, 'large')
+        : undefined),
     workUrls: buildPosterUrls(row.topSongs.map((song) => song.animeId)),
     metric: { label: 'Theme songs', value: String(row.songs) },
     fields: [

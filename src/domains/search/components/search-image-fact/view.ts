@@ -42,7 +42,12 @@ export const buildImageFact = (result: ImageSearchResult): ImageFact | null => {
     scene?.malId ?? franchise?.imageEntry?.malId ?? result.results[0]?.malId
   const title = entryId === undefined ? undefined : titleOf(result, entryId)
   if (!title) return null
-  const isGuess = !(result.confident || scene || franchise?.imageEntry)
+  // A model alone is a guess. Its cover confirmation reaches the page only
+  // through the franchise entry.
+  const isGuess =
+    result.layer === 'vision_llm'
+      ? !franchise?.imageEntry?.confident
+      : !(result.confident || scene || franchise?.imageEntry)
   return {
     lead: isGuess
       ? `Closest match for this image: ${title}`

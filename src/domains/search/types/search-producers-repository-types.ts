@@ -66,6 +66,5 @@ export type MagazineSearchRow = {
   works: number
   topMangaId: number | null
   topMangaTitle: string | null
-  /** A logo exists in `producer_media`. */
   hasLogo: boolean
 }

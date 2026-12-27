@@ -34,6 +34,22 @@ export const titleHitsSql = (query: string): SQL =>
  * @param titles - A relation (CTE name) with `producer_id, title`
  * @param query - Search term
  */
+/**
+ * Ids with a title hit, plus magazines renamed away from all their titles whose
+ * own name matches.
+ *
+ * @remarks Folding every magazine name costs ~50 ms and the planner does not see
+ * it, so `OFFSET 0` keeps the fold to the renamed ones.
+ */
+export const magazineHitsSql = (query: string): SQL =>
+  sql`SELECT producer_id FROM producer_title
+    WHERE ${searchContainsSql(sql.raw('title'), query)}
+    UNION SELECT mal_id FROM (SELECT mg.mal_id, mg.name FROM magazine mg
+      WHERE NOT EXISTS (SELECT 1 FROM producer_title own
+        WHERE own.producer_id = mg.mal_id AND own.title = mg.name)
+      OFFSET 0) renamed
+    WHERE ${searchContainsSql(sql.raw('name'), query)}`
+
 export const rankedTitlesSql = (titles: SQL, query: string): SQL => sql`
   SELECT t.producer_id,
     min(${textMatchTierSql(title, query)}) AS match_tier,

@@ -1,0 +1,17 @@
+/* The server writes UTC days; they stay hidden until the viewer's are painted,
+   so nothing visibly moves. Without scripts they show as written, and a script
+   that never runs only delays them. */
+@media (scripting: enabled) {
+  [data-news-zoned="pending"] {
+    animation: news-zone-wait 1.5s step-end;
+  }
+}
+
+@keyframes news-zone-wait {
+  from {
+    visibility: hidden;
+  }
+  to {
+    visibility: visible;
+  }
+}

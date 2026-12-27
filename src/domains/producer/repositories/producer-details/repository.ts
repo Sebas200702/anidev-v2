@@ -4,8 +4,10 @@
  * @module domains/producer/repositories/producer-details/repository
  */
 import { db } from '@db/client'
+import { producerExternalLink } from '@db/schemas/entity-external-link'
 import { producer, producerTitle } from '@db/schemas/producer'
 import { DEFAULT_PRODUCER_TITLE_TYPE } from '@producer/constants'
+import type { StoredLink } from '@people/utils/external-links'
 import { wrapDb } from '@shared/errors/db-errors'
 import { asc, eq, sql } from 'drizzle-orm'
 import { safeCreditsSql } from '@producer/repositories/producer-credits'
@@ -31,6 +33,12 @@ export const producerDetailsRepository = {
           malId: producer.malId,
           established: producer.established,
           about: producer.about,
+          website: producer.website,
+          country: producer.country,
+          nameNative: producer.nameNative,
+          headquarters: producer.headquarters,
+          publisher: producer.publisher,
+          demographic: producer.demographic,
         })
         .from(producer)
         .where(eq(producer.malId, malId))
@@ -56,6 +64,24 @@ export const producerDetailsRepository = {
           sql`${producerTitle.type} <> ${DEFAULT_PRODUCER_TITLE_TYPE}`,
           asc(producerTitle.title)
         )
+    })
+  },
+
+  /**
+   * Loads the external links of the producer.
+   *
+   * @throws {InfraError} On database failure
+   */
+  async getLinks(malId: number): Promise<StoredLink[]> {
+    return wrapDb('[GET_PRODUCER_LINKS]', { malId }, async () => {
+      return await db
+        .select({
+          site: producerExternalLink.site,
+          url: producerExternalLink.url,
+        })
+        .from(producerExternalLink)
+        .where(eq(producerExternalLink.producerId, malId))
+        .orderBy(asc(producerExternalLink.site), asc(producerExternalLink.url))
     })
   },
 

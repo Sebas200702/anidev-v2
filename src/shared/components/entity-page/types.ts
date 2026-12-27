@@ -6,7 +6,7 @@
 import type { TablerIcon } from '@tabler/icons-react'
 
 /** Shape of the hero image: cover art, portrait, round avatar or logo. */
-export type EntityImageShape = 'poster' | 'portrait' | 'logo'
+export type EntityImageShape = 'poster' | 'portrait' | 'logo' | 'logo-art'
 
 /** Headline figure shown in the hero's corner box. */
 export interface EntityStat {
@@ -72,6 +72,12 @@ export interface EntityHeroProps {
   imageShape?: EntityImageShape
   /** Text plate drawn instead of the hero image (a magazine without logo). */
   plate?: { native?: string | null; name: string }
+  /** Drawn in place of an `imageUrl` that fails to load. */
+  imageFallback?: {
+    imageUrl?: string
+    imageShape?: EntityImageShape
+    plate?: { native?: string | null; name: string }
+  }
   /** Banner behind the hero; a brand-tinted plate without it. Only pass a URL of an image that exists. */
   backdropUrl?: string
   stat?: EntityStat

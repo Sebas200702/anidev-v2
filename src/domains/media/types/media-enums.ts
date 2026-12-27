@@ -22,8 +22,12 @@ export enum MediaEntity {
   CHARACTER = 'character',
   STAFF = 'staff',
   STUDIO = 'studio',
+  /** Manga magazine; only its logos. */
+  MAGAZINE = 'magazine',
   EPISODE = 'episode',
   MUSIC = 'music',
+  /** Keyed by `artist.id`, not a MyAnimeList id. */
+  ARTIST = 'artist',
 }
 
 /**

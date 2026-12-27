@@ -8,6 +8,8 @@ import { artist } from '@db/schemas/artist'
 import { animeMusic } from '@db/schemas/anime-entity-relations'
 import { music } from '@db/schemas/music'
 import { musicArtist } from '@db/schemas/music-relations'
+import { artistMediaSql } from '@media/repositories/artist-media'
+import { staffNamesSql } from '@music/repositories/staff-names'
 import { safeMusicFilter } from '@music/repositories/safe-music'
 import { wrapDb } from '@shared/errors/db-errors'
 import type {
@@ -16,11 +18,7 @@ import type {
   ArtistSearchQuery,
 } from '@music/types'
 import { and, count, countDistinct, eq, sql } from 'drizzle-orm'
-import {
-  artistHavingSql,
-  artistListOrderSql,
-  artistNameMatchSql,
-} from './helpers'
+import { artistHavingSql, artistListOrderSql, artistWhereSql } from './helpers'
 
 /** Song count of a grouped artist row: its visible themes. */
 const songsSql = () => countDistinct(music.id)
@@ -61,6 +59,8 @@ export const artistSearchRepository = {
           id: artist.id,
           name: artist.name,
           malId: artist.malId,
+          staff: staffNamesSql(artist.malId),
+          media: artistMediaSql(artist.id),
           songs,
           anime: countDistinct(animeMusic.animeId),
         })
@@ -68,7 +68,7 @@ export const artistSearchRepository = {
         .innerJoin(musicArtist, eq(musicArtist.artistId, artist.id))
         .innerJoin(music, visibleThemesJoin())
         .leftJoin(animeMusic, eq(animeMusic.musicId, music.id))
-        .where(artistNameMatchSql(filters.query))
+        .where(artistWhereSql(filters.query))
         .groupBy(artist.id)
         .having(artistHavingSql(filters, sql`${songs}`))
         .orderBy(...artistListOrderSql(filters, sql`${songs}`))
@@ -91,7 +91,7 @@ export const artistSearchRepository = {
         .from(artist)
         .innerJoin(musicArtist, eq(musicArtist.artistId, artist.id))
         .innerJoin(music, visibleThemesJoin())
-        .where(artistNameMatchSql(filters.query))
+        .where(artistWhereSql(filters.query))
         .groupBy(artist.id)
         .having(artistHavingSql(filters, sql`${songsSql()}`))
         .as('matches')

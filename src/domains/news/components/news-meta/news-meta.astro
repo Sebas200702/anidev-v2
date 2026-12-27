@@ -1,0 +1,32 @@
+---
+/**
+ * NewsMeta — the label line of a story: section, date and reading time.
+ *
+ * @module domains/news/components/news-meta
+ * @remarks The server writes the date; `news-time` turns it into "5 hours ago".
+ */
+import type { NewsCard } from '@news/types'
+import { longDate } from '@news/utils/news-dates'
+import { newsTabLabel, newsTabOf } from '@news/utils/news-tabs'
+
+interface Props {
+  card: Pick<NewsCard, 'type' | 'publishedAt' | 'readMinutes' | 'mainEntity'>
+  /** `relative` becomes "… ago" in the browser. */
+  date?: 'relative' | 'published' | 'draft'
+}
+
+const { card, date = 'relative' } = Astro.props as Props
+const label = newsTabLabel(newsTabOf(card.type, card.mainEntity?.type))
+---
+
+<span class="font-label text-on-surface-muted text-11 flex flex-wrap items-center gap-x-2 gap-y-1 tracking-[0.08em] uppercase">
+  <span class="text-editorial-ink font-bold">{label}</span>
+  <span aria-hidden="true">·</span>
+  {date === 'draft' ? <span>Draft</span> : (
+  <time datetime={card.publishedAt} data-news-ago={date === 'relative' ? 'long' : undefined} data-news-published={date === 'published' ? '' : undefined}>
+    {date === 'published' && 'Published '}{longDate(card.publishedAt)}
+  </time>
+  )}
+  <span aria-hidden="true">·</span>
+  <span>{card.readMinutes} min read</span>
+</span>

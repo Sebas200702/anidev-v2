@@ -35,6 +35,7 @@ export const FOOTER_COLUMNS = [
       { label: 'Manga', href: '/manga' },
       { label: 'Music', href: '/music' },
       { label: 'Calendar', href: '/calendar' },
+      { label: 'News', href: '/news' },
     ],
   },
   {
@@ -57,4 +58,5 @@ export const FOOTER_COLUMNS = [
 ] as const
 
 /** Catalogs the data comes from, credited in the bottom bar. */
-export const FOOTER_DATA_SOURCES = 'MyAnimeList, AniList, TheTVDB and fanart.tv'
+export const FOOTER_DATA_SOURCES =
+  'MyAnimeList, AniList, TheTVDB, TMDB, fanart.tv, AnimeThemes and Wikimedia Commons'

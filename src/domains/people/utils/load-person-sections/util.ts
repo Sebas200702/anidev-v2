@@ -6,6 +6,7 @@
 import { PEOPLE_OVERVIEW_LIMITS, PEOPLE_PAGE_SIZE } from '@people/constants'
 import {
   peopleBackdropService,
+  peopleMediaService,
   personService,
   personStatsService,
 } from '@people/services'
@@ -31,6 +32,8 @@ const settle = <T>(
 
 const orEmpty = <T>(value: PersonListPage<T> | null): PersonListPage<T> =>
   value ?? EMPTY
+
+const listOf = <T>(value: T[] | null): T[] => value ?? []
 
 /**
  * Loads what the person page shows besides the profile, only what the active
@@ -59,7 +62,7 @@ export const loadPersonSections = async (
   const active = isOverview ? undefined : filter
   const isFiltered = active !== undefined
   const wants = planLoads(counts, tab, isFiltered)
-  const [stats, voices, anime, manga, backdrop, filtered] =
+  const [stats, voices, anime, manga, backdrop, media, filtered] =
     await Promise.allSettled([
       personStatsService.getStats(malId),
       wants.voices
@@ -80,18 +83,20 @@ export const loadPersonSections = async (
           })
         : Promise.resolve({ value: EMPTY }),
       peopleBackdropService.getPersonBackdropUrl(malId),
+      peopleMediaService.getGallery('staff', malId),
       active
         ? loadFiltered(malId, active, page)
         : Promise.resolve({ value: [] }),
     ])
   const statsValue = settle(stats, 'stats')
-  const list = settle(filtered, 'filtered-list') ?? []
+  const list = listOf(settle(filtered, 'filtered-list'))
   return {
     stats: statsValue,
     voices: orEmpty(settle(voices, 'voices')),
     animeCredits: orEmpty(settle(anime, 'anime-credits')),
     mangaCredits: orEmpty(settle(manga, 'manga-credits')),
     backdropUrl: backdrop.status === 'fulfilled' ? backdrop.value : undefined,
+    media: listOf(settle(media, 'media')),
     page,
     filtered: active && {
       filter: active,

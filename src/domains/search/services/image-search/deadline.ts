@@ -58,3 +58,19 @@ export function capSignal(
   const timeout = AbortSignal.timeout(timeoutMs)
   return external ? AbortSignal.any([timeout, external]) : timeout
 }
+
+/** `run`, or `null` when it fails or takes longer than `ms`. */
+export async function within<T>(
+  ms: number,
+  run: Promise<T>
+): Promise<T | null> {
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const timeout = new Promise<null>((done) => {
+    timer = setTimeout(() => done(null), ms)
+  })
+  try {
+    return await Promise.race([run.catch(() => null), timeout])
+  } finally {
+    clearTimeout(timer)
+  }
+}

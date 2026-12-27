@@ -121,14 +121,18 @@ export const loadOgExtraSource = async (
         ? avatarsOf(source.avatarUrls, 'Voice actors')
         : null
     case 'staff':
+      if (tab === 'media') return null
       return tab === 'credits'
         ? numeral(stats.credits, 'Credits')
         : numeral(stats.voices, 'Roles')
     case 'studio':
+      if (tab === 'media') return null
       return numeral(stats.anime, 'Anime')
     case 'magazine':
+      if (tab === 'media') return null
       return numeral(stats.series, 'Series')
     case 'artist':
+      if (tab === 'media') return null
       return tab === 'songs' && stats.themes
         ? { kind: 'disc', value: String(stats.themes), label: 'Themes' }
         : numeral(stats.anime, 'Anime')

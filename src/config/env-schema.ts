@@ -17,7 +17,9 @@ import {
   withDefault,
   miruroSealKey,
 } from '@config/env-fields'
+import { AI_PAIRED_KEYS, aiEnvShape } from '@config/env-ai'
 import { imageSearchEnvShape } from '@config/env-image-search'
+import { newsEnvShape } from '@config/env-news'
 
 /**
  * Zod schema defining required and optional environment variables.
@@ -66,8 +68,6 @@ import { imageSearchEnvShape } from '@config/env-image-search'
  *   rotating scraper proxies.
  * @property PROXY_POOL_FILE - Optional path to a proxy list file, one proxy
  *   per line.
- * @remarks
- * The image search and scene-index variables live in `imageSearchEnvShape`.
  */
 export const envSchema = z
   .object({
@@ -127,9 +127,11 @@ export const envSchema = z
     PROXY_POOL_URLS: optionalSecret,
     PROXY_POOL_FILE: optionalSecret,
     ...imageSearchEnvShape,
+    ...aiEnvShape,
+    ...newsEnvShape,
   })
   .superRefine((values, context) => {
-    for (const [first, second] of PAIRED_KEYS) {
+    for (const [first, second] of [...PAIRED_KEYS, AI_PAIRED_KEYS]) {
       if (Boolean(values[first]) === Boolean(values[second])) continue
       context.addIssue({
         code: 'custom',

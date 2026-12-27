@@ -4,7 +4,11 @@
  * @module domains/people/utils/load-character-sections/util
  */
 import { PEOPLE_OVERVIEW_LIMITS, PEOPLE_PAGE_SIZE } from '@people/constants'
-import { characterService, peopleBackdropService } from '@people/services'
+import {
+  characterService,
+  peopleBackdropService,
+  peopleMediaService,
+} from '@people/services'
 import { logger } from '@utils/logger-util'
 import type { CharacterSections } from './types'
 
@@ -37,7 +41,7 @@ export const loadCharacterSections = async (
   // The first page of the appearances tab already carries the total and the
   // leading role, so the overview head is only a second fetch past page 1.
   const needsHead = !isTab || page > 1
-  const [head, list, counts, backdrop] = await Promise.allSettled([
+  const [head, list, counts, backdrop, media] = await Promise.allSettled([
     needsHead
       ? characterService.getAppearances(malId, {
           page: 1,
@@ -52,6 +56,7 @@ export const loadCharacterSections = async (
       : Promise.resolve(undefined),
     characterService.getAppearanceCounts(malId),
     peopleBackdropService.getCharacterBackdropUrl(malId),
+    peopleMediaService.getGallery('character', malId),
   ])
   const full =
     list.status === 'fulfilled' && list.value ? list.value.value : null
@@ -69,6 +74,7 @@ export const loadCharacterSections = async (
     role: summary?.list[0]?.role,
     counts: settle(counts, 'appearance-counts'),
     backdropUrl: backdrop.status === 'fulfilled' ? backdrop.value : undefined,
+    media: settle(media, 'media') ?? [],
     page,
   }
 }

@@ -13,6 +13,14 @@ const m = vi.hoisted(() => ({
   getAppearances: vi.fn(),
   countAppearances: vi.fn(),
 }))
+vi.mock('@people/repositories/entity-facts', () => ({
+  entityFactsRepository: {
+    getStaffFacts: async () => [],
+    getStaffIds: async () => [],
+    getCharacterFacts: async () => [],
+    getCharacterIds: async () => [],
+  },
+}))
 vi.mock('@people/repositories/character-search', () => ({
   characterSearchRepository: { search: m.search, count: m.count },
 }))
@@ -155,7 +163,7 @@ describe('characterService cache wiring', () => {
   it('caches the profile for a day under the character id', async () => {
     await characterService.getProfile(7)
     await expectStaleCacheWiring(cache.withStaleCache, cache, {
-      key: 'people:character:profile:v2:7',
+      key: 'people:character:profile:v4:7',
       ttlSeconds: CacheTtl.Long,
       staleTtlSeconds: CacheTtl.Stale,
     })

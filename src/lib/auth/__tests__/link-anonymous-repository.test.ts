@@ -34,6 +34,8 @@ const sqlText = () =>
 
 /** Auth tables that Better Auth owns and removes with the anonymous user. */
 const PLUGIN_OWNED = new Set(['session', 'account'])
+/** Editor audit column: an anonymous account can never approve an article. */
+const NOT_OWNERSHIP = new Set(['news_article.approved_by'])
 
 const modules = import.meta.glob('/src/lib/db/schemas/*.ts', { eager: true })
 const tablesWithUserFk = (): string[] => {
@@ -42,9 +44,11 @@ const tablesWithUserFk = (): string[] => {
     for (const value of Object.values(mod as Record<string, unknown>)) {
       if (!is(value, Table)) continue
       const config = getTableConfig(value as PgTable)
-      const references = config.foreignKeys.some(
-        (fk) => fk.reference().foreignTable === user
-      )
+      const references = config.foreignKeys.some((fk) => {
+        const { foreignTable, columns } = fk.reference()
+        const column = `${getTableName(value)}.${columns[0].name}`
+        return foreignTable === user && !NOT_OWNERSHIP.has(column)
+      })
       if (references && !PLUGIN_OWNED.has(getTableName(value))) {
         names.add(getTableName(value))
       }

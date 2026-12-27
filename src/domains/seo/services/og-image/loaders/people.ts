@@ -17,12 +17,8 @@ import {
 } from '@people/components/person-details/helpers'
 import { characterService, personService } from '@people/services'
 import { formatPersonName } from '@utils/person-name'
-import { cleanFacts, countFact, orNotFound } from './helpers'
+import { cleanFacts, countFact, latin, orNotFound } from './helpers'
 import type { OgSource } from './types'
-
-/** A Latin subtitle; the cards carry no CJK font. */
-const latin = (text: string | undefined): string | undefined =>
-  text && !/[぀-ヿ㐀-鿿가-힯]/.test(text) ? text : undefined
 
 /** Character card data. */
 export const loadCharacterSource = async (id: number): Promise<OgSource> => {

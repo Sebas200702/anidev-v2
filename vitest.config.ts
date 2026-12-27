@@ -19,6 +19,7 @@ export default defineConfig({
     alias: {
       '@': alias('./src'),
       '@styles': alias('./src/styles'),
+      '@ai': alias('./src/domains/ai'),
       '@anime': alias('./src/domains/anime'),
       '@manga': alias('./src/domains/manga'),
       '@auth': alias('./src/domains/auth'),
@@ -33,6 +34,7 @@ export default defineConfig({
       '@producer': alias('./src/domains/producer'),
       '@seo': alias('./src/domains/seo'),
       '@people': alias('./src/domains/people'),
+      '@news': alias('./src/domains/news'),
       '@shared': alias('./src/shared'),
       '@lib': alias('./src/lib'),
       '@config': alias('./src/config'),

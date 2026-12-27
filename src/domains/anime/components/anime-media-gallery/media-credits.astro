@@ -1,0 +1,42 @@
+---
+/**
+ * MediaCredits — attribution of the gallery images whose licence asks for it.
+ *
+ * @module domains/anime/components/anime-media-gallery/media-credits
+ * @remarks Renders nothing when no image carries a credit.
+ */
+import { getGalleryCredits } from './helpers'
+import type { GalleryItem } from './types'
+
+interface Props {
+  media: GalleryItem[]
+}
+
+const { media } = Astro.props as Props
+const credits = getGalleryCredits(media)
+const link = 'underline hover:text-on-surface focus-visible:outline-focus focus-visible:outline-2'
+---
+
+{
+  credits.length > 0 && (
+    <ul class="text-on-surface-muted mt-3 flex flex-col gap-1 text-xs" data-media-credits>
+      {credits.map(({ name, author, license, licenseUrl, fileUrl }) => (
+        <li>
+          {name && <span class="font-semibold">{name}: </span>}
+          {author && <span>{author} · </span>}
+          {licenseUrl ? (
+            <a class={link} href={licenseUrl} target="_blank" rel="noopener noreferrer license">{license}</a>
+          ) : (
+            <span>{license}</span>
+          )}
+          {fileUrl && (
+            <>
+              {' · '}
+              <a class={link} href={fileUrl} target="_blank" rel="noopener noreferrer">File page</a>
+            </>
+          )}
+        </li>
+      ))}
+    </ul>
+  )
+}

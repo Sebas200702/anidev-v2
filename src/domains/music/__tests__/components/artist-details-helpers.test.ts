@@ -22,6 +22,19 @@ const artist: ArtistDetail = {
   backdropUrl: null,
   birthday: 'Jan 21, 1980',
   bio: null,
+  about: null,
+  person: null,
+  kind: null,
+  country: null,
+  formed: null,
+  websites: [],
+  nameNative: null,
+  deathDate: null,
+  activeYears: null,
+  facts: {},
+  awards: [],
+  members: [],
+  memberOf: [],
   info: [
     { label: 'Hometown', value: 'Niihama, Ehime, Japan' },
     { label: 'Height', value: '153 cm' },
@@ -109,6 +122,33 @@ describe('buildYearChartBars', () => {
     expect(buildYearChartBars(artist)).toEqual([
       { label: '2010', value: 2 },
       { label: '2011', value: 7 },
+    ])
+  })
+})
+
+describe('profile rows', () => {
+  it('leads with what the artist row and staff profile say', () => {
+    const rows = buildArtistInfoRows(
+      {
+        ...artist,
+        kind: 'group',
+        country: 'Japan',
+        formed: '2004',
+        birthday: null,
+        person: { malId: 81, name: 'Mizuki, Nana' },
+      },
+      0,
+      '/voices'
+    )
+    expect(rows.slice(0, 4)).toEqual([
+      { label: 'Type', value: 'Group' },
+      { label: 'Formed', value: '2004' },
+      { label: 'Country', value: 'Japan' },
+      {
+        label: 'Staff page',
+        value: 'Nana Mizuki',
+        href: '/staff/81/nana-mizuki',
+      },
     ])
   })
 })

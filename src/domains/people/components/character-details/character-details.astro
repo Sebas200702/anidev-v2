@@ -6,7 +6,7 @@
  * @remarks
  * Receives everything from the page route and fetches nothing. The shared
  * {@link EntityPage} layout draws hero, tab bar, content column and aside;
- * the hero and aside stay on every tab and only the panel changes. The aside
+ * the hero and aside stay on every tab; the panel and the media gallery change. The aside
  * holds the information facts and the dub languages.
  *
  * Slot: `actions` (hero action row).
@@ -20,7 +20,10 @@
  */
 import { EntityInfo, EntityPage, EntitySection } from '@components/entity-page'
 import { TagGroup } from '@components/tag-group'
+import { EntityLinks } from '@people/components/entity-links'
 import { getVoiceLanguages } from '@people/components/voice-actors/helpers'
+import { PeopleMediaSection } from '@people/components/media-section'
+import { buildCharacterHref } from '@people/utils/people-href'
 import { buildSearchPath } from '@search/utils/search-url'
 import { formatPersonName } from '@utils/person-name'
 import { toCastLanguageId } from '@anime/components/anime-cast/helpers'
@@ -28,10 +31,10 @@ import CharacterPanel from './panel.astro'
 import {
   getCharacterInfoRows,
   getCharacterKicker,
-  getCharacterProfile,
   getCharacterStat,
   getCharacterTabs,
 } from './helpers'
+import { getCharacterProfile } from './facts'
 import type { CharacterDetailsProps as Props } from './types'
 
 const { tab, profile, sections, descriptionLinks } = Astro.props as Props
@@ -74,7 +77,9 @@ const languages = getVoiceLanguages(profile.voiceActors).map(({ label }) => ({
         </EntitySection>
       )
     }
+    <EntityLinks links={profile.links} />
     <TagGroup id="dubbed-in" title="Dubbed in" kanji="言語" tags={languages} />
   </Fragment>
   <CharacterPanel tab={tab} profile={profile} sections={sections} prose={prose} links={descriptionLinks} />
+  <PeopleMediaSection tab={tab} media={sections.media} name={name} href={buildCharacterHref(profile, 'media')} />
 </EntityPage>

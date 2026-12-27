@@ -19,6 +19,7 @@ export const OG_FRAME_SIZE: Record<OgShape, { width: number; height: number }> =
     round: { width: 360, height: 480 },
     square: { width: 440, height: 440 },
     logo: { width: 420, height: 420 },
+    'logo-art': { width: 420, height: 420 },
     brand: { width: 420, height: 420 },
   }
 

@@ -35,6 +35,13 @@ export const ABOUT_SOURCES: readonly AboutSource[] = [
     provides: 'Backgrounds and series artwork.',
   },
   {
+    name: 'TMDB',
+    href: 'https://www.themoviedb.org',
+    provides: 'Backgrounds and series artwork.',
+    notice:
+      'This product uses the TMDB API but is not endorsed or certified by TMDB.',
+  },
+  {
     name: 'fanart.tv',
     href: 'https://fanart.tv',
     provides: 'Clear logos and HD artwork.',
@@ -43,6 +50,11 @@ export const ABOUT_SOURCES: readonly AboutSource[] = [
     name: 'AnimeThemes',
     href: 'https://animethemes.moe',
     provides: 'Opening and ending theme media.',
+  },
+  {
+    name: 'Wikimedia Commons',
+    href: 'https://commons.wikimedia.org',
+    provides: 'Magazine logos.',
   },
 ]
 

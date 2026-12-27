@@ -9,6 +9,7 @@ import type {
   EntityInfoRow,
   EntityStat,
 } from '@components/entity-page'
+import { listValue } from '@people/utils/entity-facts'
 import type { StatusSegment } from '@producer/mappers/producer-page'
 import type { MagazinePage } from '@producer/services/producer-magazine'
 import { getMagazineLogo } from '@producer/utils/magazine-logo'
@@ -29,9 +30,15 @@ const countOf = (segments: StatusSegment[], key: StatusSegment['key']) =>
   segments.find((segment) => segment.key === key)?.count ?? 0
 
 /** Tabs that have content: Series exists whenever the magazine has series. */
-export const getMagazineTabs = ({ series }: MagazinePage): EntityTabInput[] => [
+export const getMagazineTabs = ({
+  series,
+  media,
+}: MagazinePage): EntityTabInput[] => [
   { id: 'overview', label: 'Overview' },
   ...(series > 0 ? [{ id: 'series', label: 'Series', count: series }] : []),
+  ...(media.length > 0
+    ? [{ id: 'media', label: 'Media', count: media.length }]
+    : []),
 ]
 
 /** `63 publishing now`, empty when none is. */
@@ -42,7 +49,11 @@ const formatPublishingNow = ({ segments }: MagazinePage): string => {
 
 /** Line under the name: `1,131 series · 63 publishing now`. */
 export const buildMagazineSubtitle = (page: MagazinePage): string =>
-  [`${formatCount(page.series)} series`, formatPublishingNow(page)]
+  [
+    page.nativeName,
+    `${formatCount(page.series)} series`,
+    formatPublishingNow(page),
+  ]
     .filter(Boolean)
     .join(' · ')
 
@@ -53,10 +64,20 @@ export const buildMagazineStat = (page: MagazinePage): EntityStat => ({
   note: formatPublishingNow(page) || undefined,
 })
 
+type HeroArt = Pick<EntityHeroProps, 'imageUrl' | 'imageShape' | 'plate'>
+
+/** What the hero draws without a stored logo: the bundled one, else names. */
+const bundledArt = (name: string, nativeName: string | null): HeroArt => {
+  const imageUrl = getMagazineLogo(name)?.src
+  return imageUrl
+    ? { imageUrl, imageShape: 'logo' }
+    : { plate: { native: nativeName, name } }
+}
+
 /**
- * The magazine's own logo (by name, shared id or not), else its stored logo
- * (only set when the id is not shared), else a text plate with its names,
- * over the banner.
+ * The stored logo, else the bundled one (by name), else a text plate with its
+ * names, over the banner. A stored logo keeps the rest as its fallback for
+ * when `/media` cannot serve it.
  */
 export const buildMagazineHeroImage = ({
   name,
@@ -65,24 +86,32 @@ export const buildMagazineHeroImage = ({
   backdropUrl,
 }: MagazinePage): Pick<
   EntityHeroProps,
-  'imageUrl' | 'imageAlt' | 'imageShape' | 'backdropUrl' | 'plate'
+  | 'imageUrl'
+  | 'imageAlt'
+  | 'imageShape'
+  | 'imageFallback'
+  | 'backdropUrl'
+  | 'plate'
 > => {
-  const imageUrl = getMagazineLogo(name)?.src ?? logoUrl
-  return imageUrl
-    ? {
-        imageUrl,
-        imageAlt: `${name} logo`,
-        imageShape: 'logo',
-        backdropUrl,
-      }
-    : { plate: { native: nativeName, name }, backdropUrl }
+  const bundled = bundledArt(name, nativeName)
+  const art: HeroArt = logoUrl
+    ? { imageUrl: logoUrl, imageShape: 'logo-art' }
+    : bundled
+  return {
+    ...art,
+    ...(art.imageUrl && { imageAlt: `${name} logo` }),
+    ...(logoUrl && { imageFallback: bundled }),
+    backdropUrl,
+  }
 }
 
-/** Rows of the Information panel; empty values are dropped by `EntityInfo`. */
 export const buildMagazineInfoRows = (page: MagazinePage): EntityInfoRow[] => {
   const [top] = page.popular
   return [
     { label: 'Type', value: 'Manga magazine' },
+    { label: 'Publisher', value: page.publisher ?? '' },
+    { label: 'Demographic', value: page.demographic ?? '' },
+    { label: 'Also known as', value: listValue(page.facts.alias) },
     { label: 'Established', value: page.established ?? '' },
     { label: 'Series', value: formatCount(page.series) },
     ...INFO_STATUS_ORDER.map((key) => ({

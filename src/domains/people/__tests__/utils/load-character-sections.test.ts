@@ -10,6 +10,7 @@ const m = vi.hoisted(() => ({
   getAppearances: vi.fn(),
   getAppearanceCounts: vi.fn(),
   getCharacterBackdropUrl: vi.fn(),
+  getGallery: vi.fn(),
   warn: vi.fn(),
 }))
 vi.mock('@people/services', () => ({
@@ -20,6 +21,7 @@ vi.mock('@people/services', () => ({
   peopleBackdropService: {
     getCharacterBackdropUrl: m.getCharacterBackdropUrl,
   },
+  peopleMediaService: { getGallery: m.getGallery },
 }))
 vi.mock('@utils/logger-util', () => ({ logger: { warn: m.warn } }))
 
@@ -40,6 +42,7 @@ beforeEach(() => {
   )
   m.getAppearanceCounts.mockResolvedValue({ value: { anime: 4, manga: 3 } })
   m.getCharacterBackdropUrl.mockResolvedValue('https://img/bg.jpg')
+  m.getGallery.mockResolvedValue({ value: [{ id: 1 }] })
 })
 
 describe('loadCharacterSections', () => {
@@ -57,6 +60,7 @@ describe('loadCharacterSections', () => {
       role: 'Main',
       counts: { anime: 4, manga: 3 },
       backdropUrl: 'https://img/bg.jpg',
+      media: [{ id: 1 }],
       page: 1,
     })
   })
@@ -96,6 +100,7 @@ describe('loadCharacterSections', () => {
     m.getAppearances.mockRejectedValue(new Error('db'))
     m.getAppearanceCounts.mockRejectedValue(new Error('db'))
     m.getCharacterBackdropUrl.mockRejectedValue(new Error('db'))
+    m.getGallery.mockRejectedValue(new Error('db'))
 
     const result = await loadCharacterSections(5, 'overview', 1)
 
@@ -105,6 +110,7 @@ describe('loadCharacterSections', () => {
       role: undefined,
       counts: null,
       backdropUrl: undefined,
+      media: [],
       page: 1,
     })
     expect(m.warn).toHaveBeenCalledWith(

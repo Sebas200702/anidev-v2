@@ -19,13 +19,17 @@ import { MEDIA_CARD_SIZES, MEDIA_CARD_WIDTHS, toLqipUrl } from '@utils/media-var
 
 interface Props {
   credit: PersonCredit
+  /** Kind of work (`Movie`, `Manga`), beside the year. */
+  kind?: string | null
+  class?: string
 }
 
-const { credit } = Astro.props as Props
+const { credit, kind, class: className } = Astro.props as Props
+const meta = [credit.year, kind].filter(Boolean).join(' · ')
 const positions = splitPositions(credit.positions)
 ---
 
-<li class="min-w-0">
+<li class:list={['min-w-0', className]}>
   <a
     href={getWorkHref(credit)}
     class="group focus-visible:outline-focus flex min-w-0 flex-col gap-2.5 rounded-md focus-visible:outline-2 focus-visible:outline-offset-4"
@@ -48,7 +52,7 @@ const positions = splitPositions(credit.positions)
         {credit.title}
       </span>
       {positions.length > 0 && <span class="text-on-surface-muted line-clamp-2 text-xs">{positions.join(', ')}</span>}
-      {credit.year ? <span class="plate-label">{credit.year}</span> : null}
+      {meta && <span class="plate-label">{meta}</span>}
     </span>
   </a>
 </li>

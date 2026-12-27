@@ -1,0 +1,60 @@
+---
+/**
+ * ArticleHero — the opening of an article: the title on the artwork, or, with
+ * no artwork, type beside a pixel drawing.
+ *
+ * @module domains/news/components/article-hero
+ * @remarks The scrim is the page surface at 75% or more under every line of
+ * text, so the title keeps its contrast on any artwork; from `lg` it is darker
+ * on the title's side and the artwork shows on the other.
+ */
+import Picture from '@components/picture/picture.astro'
+import { PixelScene } from '@components/pixel-scene'
+import { NewsMeta } from '@news/components/news-meta'
+import { editable, EDITABLE, ReviewText } from '@news/components/review-text'
+import type { Doubt } from '@news/utils/news-doubts'
+import type { NewsArticle } from '@news/types'
+import { ownDrawing } from '@news/utils/news-drawing'
+import { newsListHref } from '@news/utils/news-href'
+
+interface Props {
+  article: NewsArticle
+  art: string | null
+  /** Name of the entry the artwork belongs to, for its text alternative. */
+  subjectName?: string
+  /** Edited in place, with the doubts marked: the review page. */
+  review?: { doubts: Map<string, Doubt[]>; isDraft: boolean }
+}
+
+const { article, art, subjectName, review } = Astro.props as Props
+const Title = review ? 'h2' : 'h1'
+const edit = (field: string, label: string) =>
+  review ? { ...editable(label), 'data-field': field } : {}
+const card = { ...article, mainEntity: article.entities[0] ?? null }
+const scene = ownDrawing(article.type)?.scene ?? 'expect'
+---
+
+<header class:list={['relative isolate flex overflow-hidden', art ? 'items-end' : 'border-border border-b', art && (review ? 'min-h-55 md:min-h-[20.5rem]' : 'min-h-[clamp(22rem,45svh,30rem)]'), review && 'group/art']}>
+  {
+    art && (
+      <div class="absolute inset-0 -z-10">
+        <Picture imageUrl={art} alt={subjectName ? `Artwork of ${subjectName}` : ''} isBanner imageStyles="size-full" imgStyles="size-full object-cover object-[68%_30%]" sizes="100vw" />
+        {!review && <div aria-hidden="true" class="from-surface via-surface/75 absolute inset-0 bg-linear-to-r via-55% to-transparent max-lg:hidden" />}
+      </div>
+    )
+  }
+  <div class:list={['page-gutter w-full', review ? 'pb-4' : 'pb-10', art && 'from-surface bg-linear-to-t to-transparent', art && (review ? 'via-surface/80 via-75%' : 'via-surface/80 via-75% lg:via-surface/55 lg:via-55%'), art ? (review ? 'pt-11' : 'pt-24') : (review ? 'pt-8' : 'pt-12')]}>
+    <div class:list={['flex w-full items-end justify-between gap-8', review ? 'mx-auto max-w-[66rem] flex-nowrap' : 'flex-wrap']}>
+      <div class:list={['flex min-w-0 flex-col items-start', review ? 'max-w-[48rem] gap-1.5 md:gap-2.5' : 'max-w-[64rem] gap-3', art && '[text-shadow:0_1px_12px_var(--color-surface)]']}>
+        <nav aria-label="Breadcrumb">
+          <a href={newsListHref()} class:list={['kicker focus-visible:outline-focus focus-visible:outline-2', review ? 'min-h-6' : 'min-h-11']}>News</a>
+        </nav>
+        <Title class:list={['font-heading text-on-surface leading-[1.08] font-bold text-balance wrap-anywhere', review ? 'text-26 @2xl:text-44' : 'text-[clamp(1.625rem,1rem+2.5vw,3.25rem)]', review && EDITABLE]} {...edit('title', 'Headline')}>{review ? <ReviewText text={article.title} doubts={review.doubts.get('title')} /> : article.title}</Title>
+        <p class:list={['text-on-surface max-w-xl', review ? 'text-sm leading-5 md:text-base md:leading-6' : 'text-base leading-relaxed md:text-lg', review && EDITABLE]} {...edit('standfirst', 'Summary')}>{review ? <ReviewText text={article.standfirst} doubts={review.doubts.get('standfirst')} /> : article.standfirst}</p>
+        <p><NewsMeta card={card} date={review?.isDraft ? 'draft' : 'published'} /></p>
+      </div>
+      {!art && <PixelScene name={scene} class:list={['max-xl:hidden', review ? 'w-44 flex-none' : 'w-52']} />}
+    </div>
+  </div>
+  <slot />
+</header>

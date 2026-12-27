@@ -34,7 +34,8 @@ function requestFor(
   if (!top) return null
   const id =
     merged.layer === 'scene' ? (state.sceneMeta?.malId ?? top.malId) : top.malId
-  return { seeds: [id], probableId: id, exact: true }
+  const modelOnly = merged.layer === 'vision_llm' && !state.coverMatch
+  return { seeds: [id], probableId: id, exact: true, modelOnly }
 }
 
 /** `result` plus its `franchise` block, when one applies. */

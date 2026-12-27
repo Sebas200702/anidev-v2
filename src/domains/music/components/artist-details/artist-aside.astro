@@ -4,11 +4,12 @@
  *
  * @module domains/music/components/artist-details/artist-aside
  * @remarks
- * Facts come from the linked staff biography and the catalog counts; unknown
- * ones are left out, and so is a section with nothing to show. Links open in
- * a new tab.
+ * Facts come from the artist row, the matched staff biography and the catalog
+ * counts; unknown ones are left out, and so is a section with nothing to show.
  */
 import { EntityInfo, EntitySection } from '@components/entity-page'
+import { EntityLinks } from '@people/components/entity-links'
+import { TmdbCredit } from '@people/components/tmdb-credit'
 import { buildArtistTabHref } from '@music/utils/artist-page-tab'
 import type { ArtistDetail } from '@music/types'
 import { buildArtistInfoRows } from './helpers'
@@ -17,39 +18,21 @@ interface Props {
   artist: ArtistDetail
   slug: string
   voiceRoles: number
+  isTmdbSourced?: boolean
 }
 
-const { artist, slug, voiceRoles } = Astro.props as Props
+const { artist, slug, voiceRoles, isTmdbSourced } = Astro.props as Props
 const voicesHref = buildArtistTabHref({ id: artist.id, slug, tab: 'voices' })
 const rows = buildArtistInfoRows(artist, voiceRoles, voicesHref)
-const { links } = artist
+const links = [...artist.websites, ...artist.links]
 ---
 
 {
   rows.length > 0 && (
     <EntitySection id="info" title="Information" kanji="情報">
       <EntityInfo rows={rows} />
+      {isTmdbSourced && <TmdbCredit />}
     </EntitySection>
   )
 }
-{
-  links.length > 0 && (
-    <EntitySection id="links" title="Links" kanji="リンク" emblem="star">
-      <p slot="meta" class="plate-label">{links.length}</p>
-      <ul class="flex flex-col gap-2">
-        {links.map(({ label, handle, href }) => (
-          <li>
-            <a
-              href={href}
-              target="_blank"
-              rel="noopener noreferrer"
-              class="font-label border-border bg-surface rounded-editorial hover:border-focus focus-visible:outline-focus text-on-surface flex min-h-11 items-center gap-2 border px-3 text-11 tracking-[0.1em] uppercase transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2"
-            >
-              {label} · {handle}
-            </a>
-          </li>
-        ))}
-      </ul>
-    </EntitySection>
-  )
-}
+<EntityLinks links={links} />

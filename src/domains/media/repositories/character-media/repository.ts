@@ -89,4 +89,25 @@ export const characterMediaRepository = {
       }
     )
   },
+
+  /**
+   * Loads every asset of one character, preferred first (`priority`, `id`).
+   *
+   * @throws {DbError} When the database query fails
+   */
+  async getMediaByCharacterId(characterId: number): Promise<MediaAsset[]> {
+    return wrapDb('[getMediaByCharacterId]', { characterId }, async () => {
+      return await db
+        .select({
+          id: characterMedia.id,
+          mediaType: characterMedia.mediaType,
+          src: characterMedia.src,
+          size: characterMedia.size,
+          duplicateOf: characterMedia.duplicateOf,
+        })
+        .from(characterMedia)
+        .where(eq(characterMedia.characterId, characterId))
+        .orderBy(asc(characterMedia.priority), asc(characterMedia.id))
+    })
+  },
 }

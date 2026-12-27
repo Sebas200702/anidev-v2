@@ -32,14 +32,14 @@ beforeEach(() => {
 
 describe('musicCache', () => {
   it('keeps the versioned id key and delegates get/set', async () => {
-    expect(musicCache.key(42)).toBe('music:details:v2:42')
+    expect(musicCache.key(42)).toBe('music:details:v3:42')
 
     await musicCache.get(42)
-    expect(cacheGet).toHaveBeenCalledWith('music:details:v2:42')
+    expect(cacheGet).toHaveBeenCalledWith('music:details:v3:42')
 
     await musicCache.set(42, { title: 'X' } as never)
     expect(cacheSet).toHaveBeenCalledWith(
-      'music:details:v2:42',
+      'music:details:v3:42',
       { title: 'X' },
       { ttlSeconds: CacheTtl.Medium }
     )
@@ -120,7 +120,7 @@ describe('musicListItemsCache', () => {
 describe('artistSearchCache', () => {
   it('keeps the versioned stable-query key', () => {
     expect(artistSearchCache.key({ page: 1, limit: 10, type: 'OP' })).toBe(
-      'music:artist-search:v3:{"limit":10,"page":1,"type":"OP"}'
+      'music:artist-search:v5:{"limit":10,"page":1,"type":"OP"}'
     )
   })
 })

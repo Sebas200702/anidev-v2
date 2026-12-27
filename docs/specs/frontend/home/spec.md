@@ -161,3 +161,10 @@ slots. It SHALL be static (no blinking or bounce).
 
 - **WHEN** the anime shelves hold fewer than eight distinct posters
 - **THEN** the remaining wall slots show the anime poster placeholder
+
+### Requirement: Latest news closes the home
+
+With published news, the home SHALL end with a "Latest news" section (up to
+three stories and a link to `/news`), streamed after the rest of the page and
+outside the sections the preferences reorder. Without published news, or when
+the read fails, the section SHALL be absent.

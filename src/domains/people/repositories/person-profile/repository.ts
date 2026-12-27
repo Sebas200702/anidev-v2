@@ -4,12 +4,14 @@
  * @module domains/people/repositories/person-profile/repository
  */
 import { db } from '@db/client'
+import { staffExternalLink } from '@db/schemas/entity-external-link'
 import { staff } from '@db/schemas/staff'
 import { wrapDb } from '@shared/errors/db-errors'
 import { voicedCharactersSql } from '@people/repositories/person-voices'
 import { creditedWorksSql } from '@people/repositories/person-credits'
 import type { PersonCountsRow, PersonProfileRow } from '@people/types'
-import { eq, sql } from 'drizzle-orm'
+import type { StoredLink } from '@people/utils/external-links'
+import { asc, eq, sql } from 'drizzle-orm'
 
 /** Repository for one person and its credit counts. */
 export const personProfileRepository = {
@@ -32,11 +34,33 @@ export const personProfileRepository = {
           birthday: staff.birthday,
           gender: staff.gender,
           about: staff.about,
+          birthplace: staff.birthplace,
+          bloodType: staff.bloodType,
+          height: staff.height,
+          nameNative: staff.nameNative,
+          deathDate: staff.deathDate,
+          activeFrom: staff.activeFrom,
+          activeTo: staff.activeTo,
         })
         .from(staff)
         .where(eq(staff.malId, malId))
         .limit(1)
       return rows[0]
+    })
+  },
+
+  /**
+   * Loads the external links of the person.
+   *
+   * @throws {InfraError} On database failure
+   */
+  async getLinks(malId: number): Promise<StoredLink[]> {
+    return wrapDb('[GET_PERSON_LINKS]', { malId }, async () => {
+      return await db
+        .select({ site: staffExternalLink.site, url: staffExternalLink.url })
+        .from(staffExternalLink)
+        .where(eq(staffExternalLink.staffId, malId))
+        .orderBy(asc(staffExternalLink.site), asc(staffExternalLink.url))
     })
   },
 

@@ -12,6 +12,7 @@ import { vi } from 'vitest'
 export const createMediaRepoHandles = () => ({
   animeGet: vi.fn(),
   characterGet: vi.fn(),
+  artistGet: vi.fn(),
   staffGet: vi.fn(),
   episodeGet: vi.fn(),
   musicGet: vi.fn(),
@@ -30,10 +31,18 @@ export const mediaRepoFactories = (h: MediaRepoHandles) => ({
       getMediaByEntityAndType: (args: unknown) => h.animeGet(args),
     },
   }),
+  artist: () => ({
+    artistMediaRepository: {
+      getMediaByEntityAndType: (args: unknown) => h.artistGet(args),
+    },
+  }),
   character: () => ({
     characterMediaRepository: {
       getMediaByEntityAndType: (args: unknown) => h.characterGet(args),
     },
+  }),
+  magazine: () => ({
+    magazineMediaRepository: { getMediaByEntityAndType: vi.fn() },
   }),
   producer: () => ({
     producerMediaRepository: { getMediaByEntityAndType: vi.fn() },

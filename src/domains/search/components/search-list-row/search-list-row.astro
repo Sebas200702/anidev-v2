@@ -12,6 +12,7 @@
  */
 import Picture from '@components/picture/picture.astro'
 import { type PicturePriority } from '@components/picture/priority'
+import { LOGO_ART_PLATE_CLASS } from '@components/entity-page'
 import { mediaWidthsUpTo, toLqipUrl } from '@utils/media-variant'
 import { StatusChip } from '@components/status-chip'
 import { QueueAddButton } from '@components/queue-add-button'
@@ -57,7 +58,12 @@ const thumbSize = isTall ? 'h-16 w-11' : 'size-12'
             imageUrl={row.imageUrl}
             smallImageUrl={toLqipUrl(row.imageUrl)}
             alt=""
-            imageStyles={row.thumb === 'logo' ? 'size-full [&_img]:object-contain' : 'size-full'}
+            imageStyles={[
+              row.thumb === 'logo' ? 'size-full [&_img]:object-contain' : 'size-full',
+              (row.type === 'studios' || row.type === 'magazines') && LOGO_ART_PLATE_CLASS,
+            ].filter(Boolean).join(' ')}
+            placeholder={row.type === 'magazines' ? false : undefined}
+            hideOnError={row.type === 'magazines'}
             sizes="48px"
             widths={THUMB_WIDTHS}
             {...priority}

@@ -67,3 +67,41 @@ be ordered by role importance, then title.
 
 - **WHEN** the source stores the role as `MAIN` or `Main`
 - **THEN** the API returns `role: "main"`
+
+### Requirement: Character profile facts
+
+The profile SHALL include `birthday`, stored as `YYYY-MM-DD`, `YYYY-MM`,
+`YYYY` or `--MM-DD`. The page SHALL print the most informative value: a full date (birthday column
+first, then date of birth), else a day without a year, else a year and month,
+else a year. The biography's birthday line SHALL replace a partial column value
+unless it says less, and the two SHALL never be merged.
+
+#### Scenario: Birthday without a year
+
+- **WHEN** the birthday is `--12-25`
+- **THEN** the page prints `December 25`
+
+### Requirement: Character media
+
+The character page SHALL list every stored image of the character
+on `/character/:malId/:slug/media`, with the anime and manga gallery and image viewer (no filter chips or tile
+tags; each image is named a portrait),
+served through `/media` and ordered by `priority`. Provider placeholders and
+repeated pictures (the same URL, or the sizes and `?s=` variants of one
+MyAnimeList file) SHALL appear once or not at all. Rows marked
+`duplicate_of` SHALL be left out of the gallery and its count, while `/media`
+URLs of the other images, the hero portrait included, do not change. The `Media` tab SHALL exist
+only when at least one image remains; otherwise the URL behaves like any tab
+without data (302 to Overview). Overview SHALL preview the gallery with a
+"View all" link only from two images up. Title, card and canonical follow the
+other entity tabs.
+
+#### Scenario: One image
+
+- **WHEN** the character has a single stored image
+- **THEN** the page offers the `Media` tab and Overview shows no preview
+
+#### Scenario: No image
+
+- **WHEN** the character has no stored image and `/character/:malId/:slug/media` is requested
+- **THEN** the response redirects (302) to Overview

@@ -3,16 +3,56 @@
  *
  * @module domains/music/types/artist-detail
  */
+import type { MediaAsset } from '@media/types/media-types'
+import type { AwardItem } from '@people/utils/awards'
+import type { EntityFacts } from '@people/utils/entity-facts'
+import type { EntityLink } from '@people/utils/external-links'
 
 /** `artist` row joined to the staff profile it links to by `malId`. */
 export interface ArtistDetailRow {
   id: number
   name: string
   malId: number | null
-  /** Birth date as stored on the staff row (`1980-01-21`). */
+  /** The artist's own partial birth date. */
   birthday: string | null
   /** Staff biography: `Key: value` lines followed by free text. */
   about: string | null
+  kind: string | null
+  country: string | null
+  formedDate: string | null
+  formedPrecision: string | null
+  /** Names and birthday of the staff row `malId` points to. */
+  staffName: string | null
+  staffGivenName: string | null
+  staffFamilyName: string | null
+  staffAliases: string[] | null
+  staffBirthday: string | null
+  nameNative: string | null
+  deathDate: string | null
+  activeFrom: number | null
+  activeTo: number | null
+  staffNameNative: string | null
+  staffDeathDate: string | null
+  staffActiveFrom: number | null
+  staffActiveTo: number | null
+  /** Its own posters, preferred first. */
+  media?: MediaAsset[]
+}
+
+/** The artist at the other end of one membership. */
+export interface ArtistMembershipRow {
+  /** `true`: a member of this group; `false`: a group of this member. */
+  isMember: boolean
+  id: number
+  name: string
+  media?: MediaAsset[]
+}
+
+/** A linked member or group. */
+export interface ArtistRelative {
+  id: number
+  name: string
+  imageUrl: string | null
 }
 
 /** Themes of an artist (parental floor applied), split by type. */
@@ -52,15 +92,37 @@ export interface ArtistYearBar {
 export interface ArtistDetail {
   id: number
   name: string
+  /** `null` when the linked staff row is someone else. */
   malId: number | null
-  /** Staff portrait; `null` without a linked staff row. */
+  /** Staff portrait; `null` without a matched staff row. */
   imageUrl: string | null
   /** Artwork of the most popular anime that uses a song of the artist. */
   backdropUrl: string | null
-  /** `Jan 21, 1980`, when the staff row carries a valid date. */
+  /** `Jan 21, 1980`, a bare year or a yearless day, when known. */
   birthday: string | null
   /** Free-text part of the staff biography; `null` when it only has facts. */
   bio: string | null
+  /** Biography prose of the matched staff profile. */
+  about: string | null
+  /** The staff profile of the artist, when the names agree. */
+  person: { malId: number; name: string } | null
+  /** `person` or `group`. */
+  kind: string | null
+  country: string | null
+  /** Formation date, as precise as known. */
+  formed: string | null
+  websites: EntityLink[]
+  nameNative: string | null
+  /** As precise as known, `Jan 2, 2020`. */
+  deathDate: string | null
+  /** `2001 – 2010`, `Since 2001`… */
+  activeYears: string | null
+  /** Occupations, genres, awards… per fact kind. */
+  facts: EntityFacts
+  /** Awards with the wins we know of. */
+  awards: AwardItem[]
+  members: ArtistRelative[]
+  memberOf: ArtistRelative[]
   info: ArtistInfoRow[]
   links: ArtistLink[]
   themes: number

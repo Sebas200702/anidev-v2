@@ -56,6 +56,18 @@ const base = {
 }
 
 describe('mapSongPageBlocks', () => {
+  it('adds the album and release date when known', () => {
+    const { context } = mapSongPageBlocks({
+      ...base,
+      album: 'The Book',
+      releaseDate: '2023-09-29',
+    })
+    expect(context.meta.slice(3)).toEqual([
+      { icon: 'book', label: 'The Book' },
+      { icon: 'calendar', label: 'September 29, 2023' },
+    ])
+  })
+
   it('describes the song in the item context', () => {
     const { context } = mapSongPageBlocks(base)
     expect(context).toMatchObject({

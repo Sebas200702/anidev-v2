@@ -3,6 +3,7 @@
  *
  * @module domains/people/utils/load-person-sections/types
  */
+import type { AnimeMediaItem } from '@anime/types'
 import type { PersonCredit, PersonStats, PersonVoice } from '@people/types'
 import type { PersonFilter } from '@people/utils/person-filter'
 
@@ -23,6 +24,8 @@ export interface PersonSections {
   mangaCredits: PersonListPage<PersonCredit>
   /** Banner of the hero; absent when no anime artwork exists. */
   backdropUrl?: string
+  /** Stored images; drives the Media tab and the Overview preview. */
+  media: AnimeMediaItem[]
   /** 1-based page of the active full tab. */
   page: number
   /** The filtered list of the Credits / Roles tab; absent without a filter. */

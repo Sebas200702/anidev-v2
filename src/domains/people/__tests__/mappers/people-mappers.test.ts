@@ -41,6 +41,9 @@ describe('character mappers', () => {
     height: 178,
     weight: null,
     age: '17',
+    birthday: null,
+    hairColor: null,
+    eyeColor: null,
   }
 
   it('groups voice actors by language in input order', () => {
@@ -94,9 +97,22 @@ describe('person mappers', () => {
         birthday: null,
         gender: null,
         about: null,
+        birthplace: 'Sendai',
+        bloodType: null,
+        nameNative: null,
+        deathDate: null,
+        activeFrom: null,
+        activeTo: null,
+        height: 160,
       },
-      counts
+      counts,
+      [{ site: 'Official website', url: 'https://example.com/' }]
     )
+    expect(profile).toMatchObject({
+      birthplace: 'Sendai',
+      height: 160,
+      links: [{ label: 'Official website', href: 'https://example.com/' }],
+    })
     expect(profile.counts).toEqual(counts)
     expect(profile.imageUrl).toBe('https://cdn.test/staff/5')
   })

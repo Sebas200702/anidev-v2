@@ -59,3 +59,39 @@ as before.
 
 - **WHEN** a client requests `GET /api/music?yearFrom=2020&yearTo=2010`
 - **THEN** the response is `400 VALIDATION_ERROR` and no query runs
+
+### Requirement: Artist profile and staff match
+
+The artist page SHALL show the staff portrait, biography, birthday, voice roles
+and staff page link only when the artist name equals a name or alias of the
+staff row that `mal_id` points to (accents, case, punctuation, word order,
+long-vowel romaji and a native-script gloss ignored). The artist's own `kind`,
+`country`, `birthday`, formation date (as precise as `formed_precision`) and
+links SHALL show only when present.
+
+Artist search cards, the quick-search preview and the trending artist pick
+SHALL apply the same rule to the staff portrait, without one query per card.
+The artist's own image (`artist_media`, preferred by `priority`) SHALL come
+before the staff portrait on the artist page, song page artist card, search
+cards, quick-search preview and trending artist pick.
+
+### Requirement: Artist media
+
+The artist page SHALL list on `/artist/:id/:slug/media` the stored images of
+the artist, followed by those of the staff person matched above, with each
+picture shown once. It SHALL use the gallery and rules of the person media
+section: `/media` URLs (`/media/artist/:id/...` for its own images), each image
+named a portrait, a `Media` tab from one image and an Overview preview from two.
+
+#### Scenario: No image
+
+- **WHEN** neither the artist nor its matched person has an image and
+  `/artist/:id/:slug/media` is requested
+- **THEN** the response redirects (302) to Overview
+
+### Requirement: Merged duplicate artists
+
+An artist with `merged_into` SHALL be left out of lists, search, sitemap and
+related blocks. Its page and tabs SHALL answer 301 to the same tab of the kept
+artist, and its preview SHALL answer as the kept artist. A merge is followed one
+hop only: a target that is itself merged is not followed.

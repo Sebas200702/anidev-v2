@@ -18,6 +18,16 @@ beforeEach(() => {
 })
 
 describe('resolveArtistPage', () => {
+  it('redirects a merged artist to the same tab of the kept one', async () => {
+    // Same name, so the slug alone would not tell them apart.
+    expect(
+      await resolveArtistPage({ id: '99', slug: 'nana-mizuki', tab: 'songs' })
+    ).toEqual({
+      kind: 'redirect',
+      location: '/artist/4/nana-mizuki/songs',
+    })
+  })
+
   it('redirects the bare id to the canonical slug URL', async () => {
     expect(await resolveArtistPage({ id: '4' })).toEqual({
       kind: 'redirect',

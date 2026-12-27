@@ -1,6 +1,6 @@
 /**
  * Unit tests for Layer 1-3 image search provider clients:
- * trace.moe, AnimeTrace, and Vision LLM.
+ * trace.moe and AnimeTrace.
  *
  * @module domains/search/__tests__/services/image-search-providers
  */
@@ -11,10 +11,6 @@ const mockEnv: Record<string, string | undefined> = {
   TRACE_MOE_API_KEY: undefined,
   TRACE_MOE_BASE_URL: 'https://api.trace.moe',
   ANIMETRACE_BASE_URL: 'https://api.animetrace.com',
-  IMAGE_SEARCH_LLM_API_KEY: undefined,
-  IMAGE_SEARCH_LLM_BASE_URL:
-    'https://generativelanguage.googleapis.com/v1beta/openai',
-  IMAGE_SEARCH_LLM_MODEL: 'gemini-2.5-flash',
 }
 
 vi.mock('@config/env', () => ({
@@ -46,10 +42,6 @@ const { searchTraceMoe, TRACE_MOE_CONFIDENT_SIMILARITY } = await import(
 const { getAnimeTraceModels, searchAnimeTrace } = await import(
   '@search/services/image-search/animetrace'
 )
-const { searchWithVisionLlm } = await import(
-  '@search/services/image-search/vision-llm'
-)
-
 const SAMPLE_BYTES = new Uint8Array([0xff, 0xd8, 0xff, 0xe0])
 
 describe('searchTraceMoe', () => {
@@ -426,175 +418,9 @@ describe('searchAnimeTrace', () => {
   })
 })
 
-describe('searchWithVisionLlm', () => {
-  beforeEach(() => {
-    vi.clearAllMocks()
-    mockEnv.IMAGE_SEARCH_LLM_API_KEY = undefined
-    mockEnv.IMAGE_SEARCH_LLM_BASE_URL =
-      'https://generativelanguage.googleapis.com/v1beta/openai'
-    mockEnv.IMAGE_SEARCH_LLM_MODEL = 'gemini-3.5-flash-lite'
-  })
-
-  it('returns configured=false when IMAGE_SEARCH_LLM_API_KEY is unset', async () => {
-    const fetcher = vi.fn() as unknown as typeof fetch
-    const result = await searchWithVisionLlm(
-      { bytes: SAMPLE_BYTES },
-      { fetcher }
-    )
-
-    expect(result).toEqual({
-      configured: false,
-      confident: false,
-      candidates: [],
-      hint: null,
-    })
-    expect(fetcher).not.toHaveBeenCalled()
-  })
-
-  const llmResponse = (content: string) =>
-    vi.fn(
-      async () =>
-        new Response(JSON.stringify({ choices: [{ message: { content } }] }), {
-          status: 200,
-        })
-    ) as unknown as typeof fetch
-
-  const ident = (over: Record<string, unknown> = {}) =>
-    JSON.stringify({
-      title_romaji: 'Bocchi the Rock!',
-      title_english: 'Bocchi the Rock!',
-      title_native: 'ぼっち・ざ・ろっく！',
-      season_or_year: '2022',
-      confidence: 0.92,
-      ...over,
-    })
-
-  it('parses the open identification JSON when API key is configured', async () => {
-    mockEnv.IMAGE_SEARCH_LLM_API_KEY = 'gemini-test-key'
-    const fetcher = llmResponse(ident())
-
-    const result = await searchWithVisionLlm(
-      { bytes: SAMPLE_BYTES, mimeType: 'image/png' },
-      { fetcher }
-    )
-
-    expect(result.configured).toBe(true)
-    expect(result.confident).toBe(true)
-    expect(result.hint).toBe('Bocchi the Rock!')
-    expect(result.identification).toMatchObject({
-      titleRomaji: 'Bocchi the Rock!',
-      titleEnglish: 'Bocchi the Rock!',
-      titleNative: 'ぼっち・ざ・ろっく！',
-      seasonOrYear: '2022',
-      entryCertainty: 'franchise_only',
-      confidence: 0.92,
-    })
-    expect(result.candidates).toEqual([
-      {
-        animeTitle: 'Bocchi the Rock!',
-        nativeTitle: 'ぼっち・ざ・ろっく！',
-        characterName: null,
-        confidence: 'high',
-      },
-    ])
-
-    const [url, init] = (fetcher as unknown as ReturnType<typeof vi.fn>).mock
-      .calls[0] as [string, RequestInit]
-    expect(url).toBe(
-      'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions'
-    )
-    expect(init.headers).toMatchObject({
-      Authorization: 'Bearer gemini-test-key',
-      'Content-Type': 'application/json',
-    })
-    const body = JSON.parse(init.body as string) as {
-      model: string
-      response_format: unknown
-      messages: Array<{ content: unknown }>
-    }
-    expect(body.model).toBe('gemini-3.5-flash-lite')
-    expect(body.response_format).toEqual({ type: 'json_object' })
-    expect(JSON.stringify(body.messages)).toContain('data:image/png;base64,')
-  })
-
-  it('strips code fences around the JSON', async () => {
-    mockEnv.IMAGE_SEARCH_LLM_API_KEY = 'k'
-    const result = await searchWithVisionLlm(
-      { bytes: SAMPLE_BYTES },
-      { fetcher: llmResponse(`\`\`\`json\n${ident()}\n\`\`\``) }
-    )
-    expect(result.confident).toBe(true)
-    expect(result.identification?.titleRomaji).toBe('Bocchi the Rock!')
-  })
-
-  it('all-null titles are not confident and carry no identification', async () => {
-    mockEnv.IMAGE_SEARCH_LLM_API_KEY = 'k'
-    const result = await searchWithVisionLlm(
-      { bytes: SAMPLE_BYTES },
-      {
-        fetcher: llmResponse(
-          ident({
-            title_romaji: null,
-            title_english: null,
-            title_native: null,
-            confidence: 0.9,
-          })
-        ),
-      }
-    )
-    expect(result.confident).toBe(false)
-    expect(result.identification).toBeUndefined()
-    expect(result.candidates).toEqual([])
-  })
-
-  it('confident needs confidence >= 0.7', async () => {
-    mockEnv.IMAGE_SEARCH_LLM_API_KEY = 'k'
-    const at = async (confidence: number) =>
-      (
-        await searchWithVisionLlm(
-          { bytes: SAMPLE_BYTES },
-          { fetcher: llmResponse(ident({ confidence })) }
-        )
-      ).confident
-    expect(await at(0.69)).toBe(false)
-    expect(await at(0.7)).toBe(true)
-  })
-
-  it('reports invalid JSON as an error', async () => {
-    mockEnv.IMAGE_SEARCH_LLM_API_KEY = 'k'
-    const result = await searchWithVisionLlm(
-      { bytes: SAMPLE_BYTES },
-      { fetcher: llmResponse('not json at all') }
-    )
-    expect(result.confident).toBe(false)
-    expect(result.error).toBeDefined()
-  })
-
-  it('returns configured=true, confident=false, and error on upstream failure', async () => {
-    mockEnv.IMAGE_SEARCH_LLM_API_KEY = 'gemini-test-key'
-    const fetcher = vi.fn(async () => {
-      return new Response('Unauthorized', { status: 401 })
-    }) as unknown as typeof fetch
-
-    const result = await searchWithVisionLlm(
-      { url: 'https://example.com/a.jpg' },
-      { fetcher }
-    )
-
-    expect(result).toEqual({
-      configured: true,
-      confident: false,
-      candidates: [],
-      hint: null,
-      error: 'Vision LLM HTTP 401',
-    })
-  })
-})
-
 describe('deadline signal support (S8)', () => {
   beforeEach(() => {
     vi.clearAllMocks()
-    mockEnv.IMAGE_SEARCH_LLM_API_KEY = 'key'
   })
 
   it('no provider fetches when the signal is already aborted', async () => {
@@ -609,11 +435,9 @@ describe('deadline signal support (S8)', () => {
       pool: createProxyPool([]),
       signal,
     })
-    const llm = await searchWithVisionLlm(input, { fetcher, signal })
 
     expect(trace.error).toBe('aborted')
     expect(anime.error).toBe('aborted')
-    expect(llm.error).toBe('aborted')
     expect(fetcher).not.toHaveBeenCalled()
     expect(proxyFetcher).not.toHaveBeenCalled()
   })
@@ -675,19 +499,5 @@ describe('deadline signal support (S8)', () => {
 
     expect(models).toEqual([])
     expect(fetcher).toHaveBeenCalledTimes(1)
-  })
-
-  it('vision llm sends detail "low" with the image', async () => {
-    const fetcher = vi.fn(
-      async (_url: string, _init?: RequestInit) =>
-        new Response(JSON.stringify({ choices: [] }), { status: 200 })
-    ) as unknown as typeof fetch
-
-    await searchWithVisionLlm({ bytes: SAMPLE_BYTES }, { fetcher })
-
-    const init = vi.mocked(fetcher).mock.calls[0]?.[1] as RequestInit
-    const body = JSON.parse(String(init.body))
-    const imagePart = body.messages[1].content[1]
-    expect(imagePart.image_url.detail).toBe('low')
   })
 })

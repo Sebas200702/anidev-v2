@@ -12,6 +12,7 @@
  * but 3 of the 1187 merged ids. Both fragments are reusable by any producer
  * query that must not mix anime and manga entities.
  */
+import { DEFAULT_PRODUCER_TITLE_TYPE } from '@producer/constants'
 import { sql, type SQL } from 'drizzle-orm'
 
 /**
@@ -32,9 +33,26 @@ export const isMagazineTitleSql = (title: SQL): SQL => sql`EXISTS (
  * classification is per producer, so scoping never changes a result, and it
  * skips the per-title serialization lookups of every other producer.
  */
-const classifiedTitlesSql = (scope?: SQL): SQL => {
+type TitleScope = (column: SQL) => SQL
+
+const within = (scope?: SQL): TitleScope | undefined =>
+  scope && ((column) => sql`${column} IN ${scope}`)
+
+/**
+ * A title a named magazine does not add: its own name again, which its row
+ * already gives, or one another magazine now owns.
+ */
+const skippedTitleSql = sql`EXISTS (
+  SELECT 1 FROM magazine own
+  WHERE own.mal_id = ct.producer_id AND (own.name = ct.title
+    OR EXISTS (SELECT 1 FROM magazine other WHERE other.name = ct.title
+      AND other.mal_id <> own.mal_id)))`
+
+const classifiedTitlesSql = (scope?: TitleScope): SQL => {
   const isMagazine = isMagazineTitleSql(sql.raw('t'))
-  const scopeFilter = scope ? sql`WHERE t.producer_id IN ${scope}` : sql``
+  const scopeFilter = scope
+    ? sql`WHERE ${scope(sql.raw('t.producer_id'))}`
+    : sql``
   return sql`
   SELECT c.*, bool_or(c.is_magazine) OVER (PARTITION BY c.producer_id)
     AS has_magazine
@@ -50,18 +68,29 @@ const classifiedTitlesSql = (scope?: SQL): SQL => {
  * @param scope - Optional `IN`-ready subquery of the producers to classify
  */
 export const animeCompanyTitlesSql = (scope?: SQL): SQL => sql`
-  SELECT producer_id, id, type, title FROM (${classifiedTitlesSql(scope)}) ct
+  SELECT producer_id, id, type, title FROM (${classifiedTitlesSql(within(scope))}) ct
   WHERE NOT ct.is_magazine`
 
-/**
- * `producer_id, id, type, title` of the titles naming a manga magazine.
- *
- * @remarks A producer none of whose titles is a serialization (a manga-only
- * publisher, or a magazine MAL never names in `serialization`) has every
- * title counted, so it stays findable by its own name.
- *
- * @param scope - Optional `IN`-ready subquery of the producers to classify
- */
-export const magazineTitlesSql = (scope?: SQL): SQL => sql`
+const magazineNamesSql = (scope?: TitleScope): SQL => {
+  const scopeFilter = scope ? sql`WHERE ${scope(sql.raw('mg.mal_id'))}` : sql``
+  return sql`
   SELECT producer_id, id, type, title FROM (${classifiedTitlesSql(scope)}) ct
-  WHERE ct.is_magazine OR NOT ct.has_magazine`
+  WHERE (ct.is_magazine OR NOT ct.has_magazine) AND NOT ${skippedTitleSql}
+  UNION ALL
+  SELECT mg.mal_id, 0, ${DEFAULT_PRODUCER_TITLE_TYPE}, mg.name
+  FROM magazine mg ${scopeFilter}`
+}
+
+/**
+ * The titles that name a magazine. Its own `magazine` row comes first (id 0, a
+ * `Default` title), so it wins everywhere; without one the titles decide.
+ */
+export const magazineTitlesSql = (scope?: SQL): SQL =>
+  magazineNamesSql(within(scope))
+
+/**
+ * {@link magazineTitlesSql} for the few ids a search matched: an array keeps
+ * the planner on the indexes instead of hashing every manga.
+ */
+export const magazineTitlesAmongSql = (ids: SQL): SQL =>
+  magazineNamesSql((column) => sql`${column} = ANY(ARRAY(${ids}))`)

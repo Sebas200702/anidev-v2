@@ -43,6 +43,8 @@ export type FranchiseRequest = {
   probableId?: number | null
   /** The answer is exact: only a sequel gets a block. */
   exact?: boolean
+  /** Only a model supports the answer: its entry is a guess. */
+  modelOnly?: boolean
 }
 
 /**
@@ -82,7 +84,10 @@ export async function buildFranchise(
       imageEntry:
         probable === null
           ? null
-          : { malId: probable, confident: req.exact === true },
+          : {
+              malId: probable,
+              confident: req.exact === true && !req.modelOnly,
+            },
       watchOrder: keep.map((r) => ({
         malId: r.malId,
         title: r.title ?? '',

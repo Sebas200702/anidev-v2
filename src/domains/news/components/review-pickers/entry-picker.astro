@@ -1,0 +1,41 @@
+---
+/**
+ * EntryPicker — the catalog entry the article is about, one of those the
+ * story links.
+ *
+ * @module domains/news/components/review-pickers/entry-picker
+ */
+import Picture from '@components/picture/picture.astro'
+import { ArticleCard } from '@news/components/article-card'
+import type { SelectedArticle } from '@news/services/review-pages'
+import { OPTION, POPOVER } from './constants'
+
+interface Props {
+  selected: SelectedArticle
+}
+
+const { candidates } = (Astro.props as Props).selected
+const isNone = candidates.every((entry) => !entry.isSelected)
+---
+
+<div id="review-entry" popover aria-label="Link a catalog entry" class={POPOVER}>
+  <fieldset class="mb-4 flex flex-col gap-2">
+    <legend class="plate-label mb-2">Link a catalog entry</legend>
+    {candidates.length === 0 && <p class="text-sm">This story links no catalog entry.</p>}
+    {candidates.map((entry) => (
+      <label class={OPTION}>
+        <input type="radio" name="entry" value={`${entry.type}:${entry.id}`} checked={entry.isSelected} class="sr-only" />
+        <span class="w-11 flex-none"><Picture imageUrl={entry.card.coverUrl} alt="" aspectRatio="2 / 3" imageStyles="w-full" imgStyles="size-full object-cover" sizes="44px" widths={[160, 320]} width={44} height={66} /></span>
+        <span class="flex min-w-0 flex-col">
+          <span class="font-heading font-bold wrap-anywhere">{entry.card.name}</span>
+          <span class="text-on-surface-muted text-xs">{entry.card.meta ?? entry.type} · {entry.match}% match</span>
+        </span>
+      </label>
+    ))}
+    <label class={OPTION}><input type="radio" name="entry" value="" checked={isNone} class="sr-only" />No catalog entry</label>
+  </fieldset>
+  <button type="button" popovertarget="review-entry" popovertargetaction="hide" class="button-primary min-h-11">Done</button>
+</div>
+{candidates.map((entry) => (
+  <template data-entry-card={`${entry.type}:${entry.id}`}><ArticleCard subject={entry.card} /></template>
+))}

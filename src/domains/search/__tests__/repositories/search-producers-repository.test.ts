@@ -43,7 +43,7 @@ describe('producer title fragments', () => {
       'WHERE NOT ct.is_magazine'
     )
     expect(render(magazineTitlesSql()).sql).toContain(
-      'WHERE ct.is_magazine OR NOT ct.has_magazine'
+      'WHERE (ct.is_magazine OR NOT ct.has_magazine) AND NOT'
     )
   })
 })

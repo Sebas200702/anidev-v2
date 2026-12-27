@@ -11,7 +11,10 @@ import { alias, safeAnimeSql, safeMangaSql } from '@people/repositories/shared'
 import { DEFAULT_PRODUCER_TITLE_TYPE } from '@producer/constants'
 import { SEARCH_PREVIEW_STUDIO_ROLE } from '@search/constants'
 import { displayTitleSql } from '@search/repositories/search-preview'
-import { isMagazineTitleSql } from '@search/repositories/search-producers'
+import {
+  hasMagazineLogoSql,
+  isMagazineTitleSql,
+} from '@search/repositories/search-producers'
 import { sql, type SQL } from 'drizzle-orm'
 import {
   HOME_TRENDING_COMPANY_TOP,
@@ -70,13 +73,16 @@ export const magazinePickSql = (): SQL => sql`
     WHERE rank BETWEEN 1 AND ${HOME_TRENDING_COMPANY_TOP}
     GROUP BY serialization ORDER BY in_top DESC, serialization LIMIT 1
   )
-  SELECT t.title, t.in_top AS "inTop",
+  SELECT picked.*, ${hasMagazineLogoSql(sql`picked."magazineId"`)}
+  FROM (SELECT t.title, t.in_top AS "inTop",
     (SELECT pt.producer_id FROM producer_title pt
+      LEFT JOIN magazine mg ON mg.mal_id = pt.producer_id
       WHERE pt.title = t.title AND ${isMagazineTitleSql(pt)}
-      ORDER BY pt.producer_id LIMIT 1) AS "magazineId",
+      -- Two ids can carry the title: the one whose own name it is wins.
+      ORDER BY (mg.name = t.title) IS NOT TRUE, pt.producer_id LIMIT 1) AS "magazineId",
     (SELECT count(*)::int FROM series s
       WHERE s.serialization = t.title) AS series,
     ${worksJsonSql(sql`SELECT s.mal_id, s.title, s.rank FROM series s
       WHERE s.serialization = t.title AND s.rank > 0
       ORDER BY s.rank LIMIT ${HOME_TRENDING_WORKS_LIMIT}`)} AS works
-  FROM top t`
+  FROM top t) picked`

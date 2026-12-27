@@ -8,7 +8,7 @@
 export const STUDIO_PAGE_SECTION = 'studio'
 
 /** Tabs of the studio page, in nav order; `overview` is the bare URL. */
-export const STUDIO_PAGE_TABS = ['overview', 'anime'] as const
+export const STUDIO_PAGE_TABS = ['overview', 'anime', 'media'] as const
 
 /** One tab id of the studio page. */
 export type StudioPageTab = (typeof STUDIO_PAGE_TABS)[number]

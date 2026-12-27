@@ -5,7 +5,7 @@
  * @module pages/artist/[id]/[slug]/[...tab]
  * @remarks
  * `/artist/:id/:slug` is Overview; `/artist/:id/:slug/:tab` the other tabs
- * (songs, anime, voices), paged with `?page=`. One rest route serves both so
+ * (songs, anime, voices, media; the last is not paged), paged with `?page=`. One rest route serves both so
  * the container logic lives once. A stale slug 301s to the canonical slug
  * keeping the tab, `/overview` 301s to the bare URL, an unknown tab or a
  * malformed `?page=` is a 404, a known tab with no data (or a page past the
@@ -26,6 +26,9 @@ import {
 } from '@music/utils/page-meta'
 import { loadArtistPage } from '@music/utils/load-artist-page'
 import { resolveArtistPage } from '@music/utils/resolve-artist-page'
+import { descriptionLinksService } from '@people/services/description-links'
+import { personTmdbService } from '@people/services/person-tmdb'
+import { fillArtistDetail } from '@music/utils/tmdb-fill'
 import ServiceUnavailable from '@components/service-unavailable/service-unavailable.astro'
 import { config } from '@config/index'
 import Base from '@layouts/base-layout.astro'
@@ -51,6 +54,19 @@ if (resolved.kind === 'degraded') {
   Astro.response.status = 503
 }
 
+// Sections and the description links are independent: load them together.
+const shownPerson =
+  resolved.kind === 'ok' && resolved.tab === 'overview'
+    ? resolved.artist
+    : undefined
+const descriptionLinksRequest =
+  shownPerson?.person && shownPerson.about
+    ? descriptionLinksService.resolve(
+        `person:${shownPerson.person.malId}`,
+        shownPerson.about
+      )
+    : Promise.resolve({})
+descriptionLinksRequest.catch(() => undefined)
 const sections =
   resolved.kind === 'ok' && page !== undefined
     ? await loadArtistPage(resolved.artist, resolved.tab, page)
@@ -61,22 +77,32 @@ if (resolved.kind === 'ok' && sections) {
     songs: artist.themes,
     anime: artist.anime,
     voices: sections.voices?.total ?? 0,
+    media: sections.media?.length ?? 0,
   })
   const overview = buildArtistTabHref({ id: artist.id, slug, tab: 'overview' })
   if (!available.some(({ id }) => id === tab)) {
     return Astro.redirect(overview, 302)
   }
-  const isPaged = tab !== 'overview'
+  const isPaged = tab !== 'overview' && tab !== 'media'
   const total = isPaged ? (sections[tab]?.total ?? 0) : 0
   const pageCount = isPaged ? getPageCount(total, ARTIST_PAGE_SIZES[tab]) : 1
   if (page && page > pageCount) {
     return Astro.redirect(buildArtistTabHref({ id: artist.id, slug, tab }), 302)
   }
 }
+// TMDB only fills what is drawn: the meta tags and JSON-LD keep our own facts.
+const malId = resolved.kind === 'ok' ? resolved.artist.malId : null
+const shown =
+  resolved.kind === 'ok'
+    ? fillArtistDetail(
+        resolved.artist,
+        malId ? await personTmdbService.getForPage(malId) : null
+      )
+    : undefined
 ---
 
 {
-  resolved.kind === 'ok' && sections ? (
+  resolved.kind === 'ok' && sections && shown ? (
     <Base
       {...buildArtistPageMeta(resolved.artist, resolved.slug, resolved.tab)}
       jsonLd={buildArtistPageJsonLd({
@@ -89,9 +115,11 @@ if (resolved.kind === 'ok' && sections) {
       <ArtistDetails
         tab={resolved.tab}
         slug={resolved.slug}
-        artist={resolved.artist}
+        artist={shown.artist}
+        isTmdbSourced={shown.isTmdbSourced}
         sections={sections}
         page={page ?? 1}
+        descriptionLinks={await descriptionLinksRequest}
       >
         <Fragment slot="actions">
           <ShareButton

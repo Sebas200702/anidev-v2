@@ -31,7 +31,8 @@ export type ArtistPageResolution =
  * @returns Discriminated resolution for the Astro page frontmatter
  *
  * @remarks
- * A stale slug redirects to the canonical slug keeping the tab; an explicit
+ * A merged duplicate redirects to the same tab of the kept artist; a stale
+ * slug redirects to the canonical slug keeping the tab; an explicit
  * `overview` segment redirects to the bare URL; an unknown tab or an unknown
  * artist is a 404; an infra failure is `degraded`.
  */
@@ -60,10 +61,15 @@ export const resolveArtistPage = async ({
 
   const canonicalSlug = buildArtistSlug(artist.name)
   const isExplicitOverview = rawTab === DEFAULT_ARTIST_TAB
-  if (slug !== canonicalSlug || isExplicitOverview) {
+  // A merged duplicate loads as the kept artist, often under the same slug.
+  if (artist.id !== id || slug !== canonicalSlug || isExplicitOverview) {
     return {
       kind: 'redirect',
-      location: buildArtistTabHref({ id, slug: canonicalSlug, tab }),
+      location: buildArtistTabHref({
+        id: artist.id,
+        slug: canonicalSlug,
+        tab,
+      }),
     }
   }
   return { kind: 'ok', artist, slug: canonicalSlug, tab }

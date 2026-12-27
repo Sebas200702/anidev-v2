@@ -69,3 +69,60 @@ a paginated list.
 
 - **WHEN** no artist has the person's MAL id
 - **THEN** the response is `200` with an empty list
+
+### Requirement: Person profile fields and links
+
+The profile SHALL include `birthplace`, `bloodType`, `height` (cm) and `links`.
+The page SHALL show each only when present, in place of the matching biography
+line, and SHALL render only absolute `http(s)` links, with
+`rel="noopener noreferrer"`.
+
+### Requirement: Person media
+
+The person page SHALL list every stored image of the person (voice actors included)
+on `/staff/:malId/:slug/media`, with the anime and manga gallery and image viewer (no filter chips or tile
+tags; each image is named a portrait),
+served through `/media` and ordered by `priority`. Provider placeholders and
+repeated pictures (the same URL, or the sizes and `?s=` variants of one
+MyAnimeList file) SHALL appear once or not at all. Rows marked
+`duplicate_of` SHALL be left out of the gallery and its count, while `/media`
+URLs of the other images, the hero portrait included, do not change. The `Media` tab SHALL exist
+only when at least one image remains; otherwise the URL behaves like any tab
+without data (302 to Overview). Overview SHALL preview the gallery with a
+"View all" link only from two images up. Title, card and canonical follow the
+other entity tabs.
+
+#### Scenario: One image
+
+- **WHEN** the person has a single stored image
+- **THEN** the page offers the `Media` tab and Overview shows no preview
+
+#### Scenario: No image
+
+- **WHEN** the person has no stored image and `/staff/:malId/:slug/media` is requested
+- **THEN** the response redirects (302) to Overview
+
+### Requirement: Career facts and TMDB fill
+
+The person page SHALL show the stored career facts and external ids, and nothing
+for an unknown field. TMDB details (`person_tmdb`) SHALL only fill what our own
+data misses, SHALL be read by the staff and artist pages alone, only from rows
+fetched less than 178 days ago, never cached in Dragonfly, and SHALL be credited.
+
+### Requirement: Awards
+
+The staff and artist pages SHALL show awards as one card per awarding body, with
+its categories below the name and a `×N` mark for several wins. Bodies with the
+most wins come first, then the most recent year. Each known win adds a line
+(year, work; a credited work links to its page), three per category before
+"+N more". A stored entry that does not parse is left out. A name that
+cannot be split clearly stays whole as the card title. Two rows show; the rest
+open with "Read more". The section count is the number of awards.
+
+### Requirement: Notable works
+
+The staff page SHALL show a notable work as a poster card only when its name
+matches a title or synonym of an anime or manga the person is credited on or
+voiced in, under the adult filter of the credits. Among several matches the
+main role wins, then popularity; a tie stays a chip. Cards order by
+popularity; the other names are plain chips; the count is the total.

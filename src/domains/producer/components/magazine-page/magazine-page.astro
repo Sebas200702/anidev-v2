@@ -8,7 +8,8 @@
  * {@link EntityPage} layout: hero (logo or top series cover, series count),
  * tab bar, the active tab and the aside (Information, top genres), which
  * stays on every tab. Overview: publication status bar and the most popular
- * series. The Series tab is the full list, paged server-side. A magazine
+ * series. The Series tab is the full list, paged server-side; the Media tab
+ * lists the stored logos, previewed on Overview from two. A magazine
  * whose id is shared with an anime studio shows no founding date and never
  * the stored logo: they belong to the studio (see the magazine service). The
  * hero draws the magazine's own logo, looked up by name, when there is one;
@@ -28,7 +29,10 @@ import {
   EntitySection,
 } from '@components/entity-page'
 import { TagGroup } from '@components/tag-group'
+import { EntityLinks } from '@people/components/entity-links'
 import { ProducerWorks } from '@producer/components/producer-works'
+import AnimeMediaGallery from '@anime/components/anime-media-gallery/anime-media-gallery.astro'
+import { getMediaSectionProps } from '@people/components/media-section'
 import { StatusStack } from '@producer/components/status-stack'
 import {
   getMagazineLogo,
@@ -57,7 +61,13 @@ const seriesPath = buildEntityHref(target, 'series')
 const popularRows = mapMangaListRows(page.popular)
 const infoRows = buildMagazineInfoRows(page)
 const genreTags = buildGenreTags(page.topGenres, 'manga')
+// Matches the bundled logo only, also as the fallback of a stored one.
 const treatment = getMagazineLogo(page.name)?.treatment
+const gallery = getMediaSectionProps(
+  tab,
+  page.media,
+  buildEntityHref(target, 'media')
+)
 ---
 
 <div class:list={['contents', treatment && MAGAZINE_LOGO_HERO_CLASS[treatment]]}>
@@ -80,6 +90,7 @@ const treatment = getMagazineLogo(page.name)?.treatment
           </EntitySection>
         )
       }
+      <EntityLinks links={page.links} />
       <TagGroup id="genres" title="Genres" kanji="ジャンル" tags={genreTags} />
     </Fragment>
     {
@@ -111,6 +122,11 @@ const treatment = getMagazineLogo(page.name)?.treatment
             </ul>
           </div>
         </EntitySection>
+      )
+    }
+    {
+      gallery && (
+        <AnimeMediaGallery media={page.media} title={page.name} backdropUrl="" isLogoArt {...gallery} />
       )
     }
     {

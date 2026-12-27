@@ -121,4 +121,7 @@ export const musicDetailsSchema = z.object({
   artist: z.array(musicArtistSchema),
   /** Enlaces a las tiendas de música de la canción (Spotify/Apple/Amazon). */
   streams: z.array(musicStreamSchema),
+  album: z.string().nullable(),
+  /** `YYYY-MM-DD`. */
+  releaseDate: z.string().nullable(),
 })

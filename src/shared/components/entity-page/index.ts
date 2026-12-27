@@ -13,7 +13,11 @@ export { default as EntityInfo } from './entity-info.astro'
 export { default as EntityPage } from './entity-page.astro'
 export { default as EntitySection } from './entity-section.astro'
 export { default as EntityTabs } from './entity-tabs.astro'
-export { ENTITY_CARD_GRID, ENTITY_ROW_LIST } from './constants'
+export {
+  ENTITY_CARD_GRID,
+  ENTITY_ROW_LIST,
+  LOGO_ART_PLATE_CLASS,
+} from './constants'
 export {
   getBarHeights,
   getBarWidths,

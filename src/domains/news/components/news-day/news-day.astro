@@ -1,0 +1,40 @@
+---
+/**
+ * NewsDay — the stories of one day under a section heading.
+ *
+ * @module domains/news/components/news-day
+ */
+import { SectionHeading } from '@components/section-heading'
+import { NewsAgo } from '@news/components/news-ago'
+import { NewsCard } from '@news/components/news-card'
+import type { NewsStory } from '@news/services/news-pages'
+import { dayKanji, dayTitle, storyCount } from '@news/utils/news-dates'
+
+interface Props {
+  day: string
+  items: NewsStory[]
+}
+
+const { day, items } = Astro.props as Props
+const headingId = `news-day-${day}`
+---
+
+<section aria-labelledby={headingId} data-news-day={day} class="flex flex-col gap-4">
+  <SectionHeading
+    headingId={headingId}
+    title={dayTitle(day)}
+    kanji={dayKanji(day)}
+    emblem="clock"
+    count={storyCount(items.length)}
+  />
+  <ul class="grid gap-4 lg:grid-cols-2 lg:gap-x-6">
+    {
+      items.map((story) => (
+        <li class="flex min-w-0 flex-col gap-2 md:flex-row md:gap-3">
+          <NewsAgo publishedAt={story.card.publishedAt} />
+          <NewsCard story={story} />
+        </li>
+      ))
+    }
+  </ul>
+</section>

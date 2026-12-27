@@ -6,9 +6,11 @@ const m = vi.hoisted(() => ({
   getVoices: vi.fn(),
   getCredits: vi.fn(),
   getStats: vi.fn(),
+  getGallery: vi.fn(),
 }))
 vi.mock('@people/services', () => ({
   peopleBackdropService: { getPersonBackdropUrl: async () => undefined },
+  peopleMediaService: { getGallery: m.getGallery },
   personDecadeService: { getAnime: m.getDecade },
   personPositionService: { getCredits: m.getPosition },
   personService: { getVoices: m.getVoices, getCredits: m.getCredits },
@@ -28,6 +30,7 @@ const work = { malId: 5, title: 'Cowboy Bebop' }
 
 beforeEach(() => {
   vi.clearAllMocks()
+  m.getGallery.mockResolvedValue({ value: [{ id: 1 }] })
   m.getVoices.mockResolvedValue(page)
   m.getCredits.mockResolvedValue(page)
   m.getDecade.mockResolvedValue({ value: [work] })
@@ -46,6 +49,18 @@ describe('loadPersonSections', () => {
     expect(m.getDecade).not.toHaveBeenCalled()
     expect(m.getPosition).not.toHaveBeenCalled()
     expect(sections.filtered).toBeUndefined()
+  })
+
+  it('loads the images on every tab, empty when the source fails', async () => {
+    const loaded = await loadPersonSections(profile, 'media', 1)
+    expect(m.getGallery).toHaveBeenCalledWith('staff', 65)
+    expect(loaded.media).toEqual([{ id: 1 }])
+    expect(m.getCredits).not.toHaveBeenCalled()
+    expect(m.getVoices).not.toHaveBeenCalled()
+
+    m.getGallery.mockRejectedValue(new Error('down'))
+    const failed = await loadPersonSections(profile, 'overview', 1)
+    expect(failed.media).toEqual([])
   })
 
   it('without a filter the tabs load their usual pages', async () => {

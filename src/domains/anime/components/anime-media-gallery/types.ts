@@ -4,9 +4,14 @@
  * @module domains/anime/components/anime-media-gallery/types
  */
 import type { AnimeMediaItem } from '@anime/types'
+import type { MediaCredit } from '@media/mappers/magazine-gallery'
 
 /** A gallery image; `label` replaces the type name (`Vol. 3`). */
-export type GalleryItem = AnimeMediaItem & { label?: string }
+export type GalleryItem = AnimeMediaItem & {
+  label?: string
+  /** Attribution its licence asks for, shown under the grid. */
+  credit?: MediaCredit
+}
 
 /** Gallery category of an asset; also the `data-media-kind` of its tile. */
 export type MediaCategory =

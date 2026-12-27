@@ -5,7 +5,7 @@
  * @module pages/character/[malId]/[slug]/[...tab]
  * @remarks
  * `/character/:malId/:slug` is Overview; `/character/:malId/:slug/:tab` the
- * other tabs (appearances, voices). One rest route serves both so the
+ * other tabs (appearances, voices, media). One rest route serves both so the
  * container logic lives once. A stale slug 301s to the canonical slug keeping
  * the tab, `/overview` 301s to the bare URL, an unknown tab is a 404, a known
  * tab with no data 302s to Overview, and a failing main source is a 503.

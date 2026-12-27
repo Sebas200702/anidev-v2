@@ -13,19 +13,11 @@ import type {
 } from '@components/entity-page'
 import { CHARACTER_PAGE_TABS, PEOPLE_TAB_LABELS } from '@people/constants'
 import type { CastRole, CharacterProfile } from '@people/types'
-import { type AboutFact, parseAbout } from '@people/utils/about-facts'
+import type { AboutFact } from '@people/utils/about-facts'
 import { buildCharacterHref } from '@people/utils/people-href'
 import type { CharacterSections } from '@people/utils/load-character-sections'
 
 type Tab = (typeof CHARACTER_PAGE_TABS)[number]
-
-const toDate = (iso: string) =>
-  new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-US', {
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric',
-    timeZone: 'UTC',
-  })
 
 const count = (value: number, unit: string) =>
   value > 0 ? `${value.toLocaleString('en-US')} ${unit}` : ''
@@ -47,22 +39,24 @@ export const countVoiceActors = ({ voiceActors }: CharacterProfile): number =>
  */
 export const getCharacterTabAvailability = (
   profile: CharacterProfile,
-  { total }: Pick<CharacterSections, 'total'>
+  { total, media }: Pick<CharacterSections, 'total' | 'media'>
 ): Record<Tab, boolean> => ({
   overview: true,
   appearances: total > 0,
   voices: profile.voiceActors.length > 0,
+  media: media.length > 0,
 })
 
 /** Tab bar of the page: only the tabs with data, each a real link. */
 export const getCharacterTabs = (
   profile: CharacterProfile,
-  sections: Pick<CharacterSections, 'total'>
+  sections: Pick<CharacterSections, 'total' | 'media'>
 ): EntityTab[] => {
   const available = getCharacterTabAvailability(profile, sections)
   const counts: Partial<Record<Tab, number>> = {
     appearances: sections.total,
     voices: countVoiceActors(profile),
+    media: sections.media.length,
   }
   return CHARACTER_PAGE_TABS.filter((id) => available[id]).map((id) => ({
     id,
@@ -88,37 +82,6 @@ export const getCharacterStat = (
     label: 'Favorites',
     value: favorites.toLocaleString('en-US'),
     note: note || undefined,
-  }
-}
-
-/**
- * Profile facts: the structured columns first, then the `Key: value` lines
- * of the `about` text (`Eyes`, `Hair`…) the columns do not already cover.
- *
- * @returns The facts and the remaining prose of the `about` text
- */
-export const getCharacterProfile = (
-  profile: CharacterProfile
-): { facts: AboutFact[]; prose: string } => {
-  const columns: AboutFact[] = [
-    { label: 'Gender', value: profile.gender ?? '' },
-    { label: 'Age', value: profile.age ?? '' },
-    {
-      label: 'Birthday',
-      value: profile.dateOfBirth ? toDate(profile.dateOfBirth) : '',
-    },
-    { label: 'Blood type', value: profile.bloodType ?? '' },
-    { label: 'Height', value: profile.height ? `${profile.height} cm` : '' },
-    { label: 'Weight', value: profile.weight ? `${profile.weight} kg` : '' },
-  ].filter(({ value }) => value.trim() !== '')
-  const { facts, prose } = parseAbout(profile.about)
-  const known = new Set(columns.map(({ label }) => label.toLowerCase()))
-  return {
-    facts: [
-      ...columns,
-      ...facts.filter(({ label }) => !known.has(label.toLowerCase())),
-    ],
-    prose,
   }
 }
 

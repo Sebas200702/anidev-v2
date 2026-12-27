@@ -74,6 +74,10 @@ export const ANONYMOUS_SIGN_IN_PATH = '/api/auth/anonymous'
 export const CSP_REPORT_RATE_LIMIT = 30
 /** Violation report: `POST /api/csp-report` (with or without trailing slash). */
 export const CSP_REPORT_ROUTE = /^\/api\/csp-report\/?$/
+/** Image search (`rl:image-search:<ip>`): each one spends provider quota. */
+export const IMAGE_SEARCH_RATE_LIMIT = 10
+/** Search: `POST /api/search/image` (with or without trailing slash). */
+export const IMAGE_SEARCH_PATH = /^\/api\/search\/image\/?$/
 /** Image-search feedback (`rl:image-feedback:<ip>`): each vote is a DB write. */
 export const IMAGE_FEEDBACK_RATE_LIMIT = 20
 /** Feedback vote: `POST /api/search/image/feedback` (with or without trailing slash). */
@@ -90,3 +94,8 @@ export const SCENE_SESSION_PATH = /^\/api\/scene\/contribute\/session\/?$/
 export const SCENE_BATCH_RATE_LIMIT = 20
 /** Batch: `POST /api/scene/contribute/batch` (with or without trailing slash). */
 export const SCENE_BATCH_PATH = /^\/api\/scene\/contribute\/batch\/?$/
+/**
+ * News AI actions (`rl:news-ai:<editor id>`): write and rewrite. Charged by
+ * the route after the editor check, so it tells an outsider nothing.
+ */
+export const NEWS_AI_RATE_LIMIT = 6

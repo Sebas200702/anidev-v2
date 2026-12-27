@@ -1,0 +1,23 @@
+---
+/**
+ * NewsEmpty — a list with no published stories yet.
+ *
+ * @module domains/news/components/news-empty
+ */
+import { PixelScene } from '@components/pixel-scene'
+import { newsListHref } from '@news/utils/news-href'
+
+interface Props {
+  /** A filtered tab links back to all news. */
+  isFiltered: boolean
+}
+
+const { isFiltered } = Astro.props as Props
+---
+
+<div class="border-border rounded-editorial flex flex-col items-center gap-3 border border-dashed px-6 py-12 text-center">
+  <PixelScene name="expect" class="w-40" />
+  <p class="font-heading text-on-surface text-lg font-bold uppercase">No news here yet</p>
+  <p class="text-on-surface-muted text-sm">New stories appear here once they are published.</p>
+  {isFiltered && <a href={newsListHref()} class="button-rule min-h-11">See all news</a>}
+</div>

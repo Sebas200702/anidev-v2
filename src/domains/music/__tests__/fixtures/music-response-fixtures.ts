@@ -8,6 +8,8 @@ export const musicDetailsFixture = {
   title: 'Tank!',
   type: 'opening',
   typeCode: 'OP',
+  album: 'Cowboy Bebop',
+  releaseDate: '1998-05-21',
   versions: [
     {
       musicId: 7,

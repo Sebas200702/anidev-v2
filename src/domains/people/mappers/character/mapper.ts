@@ -9,6 +9,9 @@ import {
   personImageUrl,
   workImageUrl,
 } from '@people/mappers/media'
+import { type FactRow, groupFacts } from '@people/utils/entity-facts'
+import { type ExternalIdRow, toIdLinks } from '@people/utils/external-id-links'
+import { toExternalLinks } from '@people/utils/external-links'
 import type {
   AppearanceRow,
   CharacterAppearance,
@@ -33,6 +36,12 @@ export const mapCharacterCard = ({
   imageUrl: characterImageUrl(malId),
 })
 
+/** Rows of the fact and external id tables. */
+export interface CharacterExtras {
+  facts?: FactRow[]
+  externalIds?: ExternalIdRow[]
+}
+
 /**
  * Maps the profile row and its voice credits to a {@link CharacterProfile}.
  *
@@ -42,7 +51,8 @@ export const mapCharacterCard = ({
  */
 export const mapCharacterProfile = (
   row: CharacterProfileRow,
-  voices: VoiceActorRow[]
+  voices: VoiceActorRow[],
+  { facts = [], externalIds = [] }: CharacterExtras = {}
 ): CharacterProfile => ({
   ...mapCharacterCard(row),
   about: row.about,
@@ -52,6 +62,11 @@ export const mapCharacterProfile = (
   height: row.height,
   weight: row.weight,
   age: row.age,
+  birthday: row.birthday,
+  hairColor: row.hairColor,
+  eyeColor: row.eyeColor,
+  facts: groupFacts(facts),
+  links: toExternalLinks(toIdLinks(externalIds, 'character')),
   voiceActors: [...Map.groupBy(voices, (v) => v.language)].map(
     ([language, actors]) => ({
       language,

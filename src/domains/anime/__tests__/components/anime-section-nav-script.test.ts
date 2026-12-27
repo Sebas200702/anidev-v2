@@ -15,6 +15,10 @@ vi.stubGlobal(
 )
 
 const [fetchMock, assign, scrollIntoView] = [vi.fn(), vi.fn(), vi.fn()]
+const reveal = vi.hoisted(() => vi.fn())
+vi.mock('@components/entity-page/tab-scroll', () => ({
+  revealActiveTab: reveal,
+}))
 const reduced = { matches: false }
 const [smooth, auto] = [{ behavior: 'smooth' }, { behavior: 'auto' }]
 let dispose: () => void
@@ -46,7 +50,7 @@ beforeEach(async () => {
   navTop = 0
   reduced.matches = false
   document.body.innerHTML = `
-    <nav data-anime-tabs data-mal-id="1" data-slug="bebop"><ul>
+    <nav data-anime-tabs data-mal-id="1" data-slug="bebop"><ul data-tab-bar>
       <a data-anime-tab="overview" href="/anime/1/bebop" aria-current="page">O</a>
       <a data-anime-tab="characters" href="/anime/1/bebop/characters">C</a>
       <a data-anime-tab="staff" href="/anime/1/bebop/staff">S</a>
@@ -89,6 +93,9 @@ describe('initAnimeTabs', () => {
     expect(link('overview').hasAttribute('aria-current')).toBe(false)
     expect(document.activeElement).toBe(panel())
     expect(swapped).toHaveBeenCalledTimes(1)
+    expect(reveal).toHaveBeenCalledWith(
+      document.querySelector('[data-tab-bar]')
+    )
     navTop = -10
     click(link('overview'))
     await flush()

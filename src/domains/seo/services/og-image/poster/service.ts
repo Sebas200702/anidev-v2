@@ -76,7 +76,7 @@ export const loadOgArt = async (
     const media = await load(url, SOURCE_WIDTH)
     if (!media) return null
     const { width, height } = OG_FRAME_SIZE[shape]
-    const isLogo = shape === 'logo'
+    const isLogo = shape === 'logo' || shape === 'logo-art'
     const inset = OG_FRAME_BORDER * 2 + (isLogo ? LOGO_INSET : 0)
     const position =
       shape === 'portrait' || shape === 'round' ? 'north' : 'centre'

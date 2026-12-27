@@ -20,7 +20,13 @@ import {
   buildStudioSubtitle,
 } from '@producer/utils/studio-page/helpers'
 import type { OgShape } from '@seo/services/og-image/types'
-import { cleanFacts, countFact, establishedFact, orNotFound } from './helpers'
+import {
+  cleanFacts,
+  countFact,
+  establishedFact,
+  latin,
+  orNotFound,
+} from './helpers'
 import type { OgSource } from './types'
 
 type HeroImage = ReturnType<typeof buildStudioHeroImage>
@@ -31,7 +37,7 @@ const heroImage = (
 ): Pick<OgSource, 'posterUrl' | 'backdropUrl' | 'shape'> => ({
   posterUrl: image.imageUrl ?? fallback,
   backdropUrl: image.backdropUrl ?? null,
-  shape: (image.imageShape === 'poster' ? 'poster' : 'logo') as OgShape,
+  shape: (image.imageShape ?? 'logo') as OgShape,
 })
 
 /** Studio card data. */
@@ -64,7 +70,11 @@ export const loadMagazineSource = async (id: number): Promise<OgSource> => {
   return {
     title: magazine.name,
     kicker: 'Magazine · Manga serialization',
-    subtitle: buildMagazineSubtitle(magazine) || undefined,
+    subtitle:
+      buildMagazineSubtitle({
+        ...magazine,
+        nativeName: latin(magazine.nativeName) ?? null,
+      }) || undefined,
     facts: cleanFacts([
       countFact(magazine.series, 'series', 'series'),
       establishedFact(magazine.established),
@@ -73,7 +83,7 @@ export const loadMagazineSource = async (id: number): Promise<OgSource> => {
     stats: { series: magazine.series },
     ...heroImage(
       buildMagazineHeroImage({ ...magazine, popular: magazine.popular ?? [] }),
-      magazine.logoUrl
+      null
     ),
   }
 }

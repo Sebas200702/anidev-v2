@@ -9,9 +9,9 @@ export {
   countVoiceActors,
   getCharacterInfoRows,
   getCharacterKicker,
-  getCharacterProfile,
   getCharacterStat,
   getCharacterTabAvailability,
   getCharacterTabs,
 } from './helpers'
+export { getCharacterProfile } from './facts'
 export type * from './types'

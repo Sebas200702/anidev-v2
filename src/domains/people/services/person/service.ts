@@ -12,15 +12,12 @@ import {
   withPeopleCache,
 } from '@people/cache/people-cache'
 import { PERSON_SEARCH_CACHE_VIEW } from '@people/constants'
-import { personNotFound } from '@people/errors'
 import {
   mapPersonCard,
   mapPersonCredit,
-  mapPersonProfile,
   mapPersonVoice,
 } from '@people/mappers/person'
 import { personCreditsRepository } from '@people/repositories/person-credits'
-import { personProfileRepository } from '@people/repositories/person-profile'
 import { personSearchRepository } from '@people/repositories/person-search'
 import { personVoicesRepository } from '@people/repositories/person-voices'
 import type {
@@ -32,10 +29,10 @@ import type {
   PersonSearchQuery,
   PersonVoice,
 } from '@people/types'
+import { loadPersonProfile } from './load-profile'
 import { CACHE_VERSIONS } from '@lib/cache/versions'
 
 type Page<T> = { list: T[]; total: number }
-
 /** Caches a paginated list for an hour under a `person` key. */
 const cachedPage = <T>(
   view: string,
@@ -83,16 +80,13 @@ export const personService = {
    */
   getProfile(malId: number): Promise<StaleResult<PersonProfile>> {
     return withPeopleCache(
-      peopleCacheKey('person', 'profile', malId),
+      peopleCacheKey(
+        'person',
+        `profile:v${CACHE_VERSIONS.personProfile}`,
+        malId
+      ),
       CacheTtl.Long,
-      async () => {
-        const row = await personProfileRepository.getPerson(malId)
-        if (!row) throw personNotFound(malId)
-        return mapPersonProfile(
-          row,
-          await personProfileRepository.getCounts(malId)
-        )
-      }
+      () => loadPersonProfile(malId)
     )
   },
 

@@ -8,7 +8,10 @@ import {
   buildAnimePosterUrl,
   buildMangaCoverUrl,
 } from '@search/mappers/search-preview'
-import { toProducerLogoUrl } from '@search/mappers/studio-card'
+import {
+  toMagazineLogoUrl,
+  toProducerLogoUrl,
+} from '@search/mappers/studio-card'
 import {
   HOME_TRENDING_IN_TOP_LABEL,
   HOME_TRENDING_SERIES_IN_TOP_LABEL,
@@ -61,6 +64,10 @@ export const mapMagazineEntry = (row: TrendingMagazineRow): TrendingEntry => {
     href: row.magazineId
       ? buildSearchHref('manga', { magazine: [row.magazineId] })
       : buildSearchHref('magazines', { q: title }),
+    logoUrl:
+      (row.magazineId &&
+        toMagazineLogoUrl(row.magazineId, row.hasLogo === true)) ||
+      undefined,
     workUrls: row.works.map((work) => buildMangaCoverUrl(work.malId, 'small')),
     metric: { label: HOME_TRENDING_IN_TOP_LABEL, value: String(row.inTop) },
     fields: [

@@ -60,4 +60,10 @@ export const BOTTOM_NAV_ITEMS: readonly BottomNavItem[] = [
     href: '/calendar',
     match: ['/calendar'],
   },
+  {
+    label: 'News',
+    icon: 'news',
+    href: '/news',
+    match: ['/news'],
+  },
 ]

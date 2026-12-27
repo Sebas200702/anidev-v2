@@ -10,12 +10,16 @@ const producerGet = vi.fn()
 vi.mock('@music/services/music-sources', () => ({
   musicSourceService: { getSources: vi.fn(async () => []) },
 }))
+vi.mock('@media/repositories/magazine-media', () => ({
+  magazineMediaRepository: {},
+}))
 vi.mock('@media/repositories/producer-media', () => ({
   producerMediaRepository: {
     getMediaByEntityAndType: (args: unknown) => producerGet(args),
   },
 }))
 vi.mock('@media/repositories/anime-media', () => ({}))
+vi.mock('@media/repositories/artist-media', () => ({}))
 vi.mock('@media/repositories/manga-media', () => ({}))
 vi.mock('@media/repositories/character-media', () => ({}))
 vi.mock('@media/repositories/staff-media', () => ({}))

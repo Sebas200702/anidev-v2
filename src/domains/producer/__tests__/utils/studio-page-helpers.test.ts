@@ -23,8 +23,10 @@ const {
 const studio = (over: Partial<StudioPage> = {}) =>
   ({
     established: 'Jul 12, 1985',
+    facts: {},
     aliases: ['KyoAni', 'KA'],
     popular: [{ malId: 1 }],
+    media: [],
     summary: { anime: 1420, avgScore: 7.359, firstYear: 1991, lastYear: 2027 },
     ...over,
   }) as unknown as StudioPage
@@ -42,6 +44,14 @@ describe('getStudioTabs', () => {
     const page = studio({ summary: { anime: 0 } as never })
     expect(getStudioTabs(page)).toEqual([{ id: 'overview', label: 'Overview' }])
   })
+
+  it('adds the media tab with its count when the studio has logos', () => {
+    const media = [{ id: 1 }, { id: 2 }] as StudioPage['media']
+    expect(getStudioTabs(studio({ media })).at(-1)).toMatchObject({
+      id: 'media',
+      count: 2,
+    })
+  })
 })
 
 describe('buildStudioInfoRows', () => {
@@ -51,6 +61,11 @@ describe('buildStudioInfoRows', () => {
     expect(rows).toContainEqual({ label: 'Avg. score', value: '7.36' })
     expect(rows).toContainEqual({ label: 'Also', value: 'KyoAni, KA' })
     expect(rows).toContainEqual({ label: 'Established', value: 'Jul 12, 1985' })
+  })
+
+  it('adds the country when known', () => {
+    const rows = buildStudioInfoRows(studio({ country: 'Japan' }))
+    expect(rows).toContainEqual({ label: 'Country', value: 'Japan' })
   })
 
   it('leaves unknown values empty', () => {

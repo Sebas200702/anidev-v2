@@ -34,16 +34,27 @@ export const buildStudioPageJsonLd = ({
   }
   const path = buildEntityHref(target)
   const tabLabel = tab === 'overview' ? undefined : getOgTabLabel('studio', tab)
+  const organization = buildOrganizationJsonLd({
+    baseUrl,
+    url: path,
+    name: page.name,
+    alternateNames: [...page.aliases, page.nameNative ?? ''].filter(Boolean),
+    description: buildStudioDescription(page),
+    logoPath: page.logoUrl,
+    foundingDate: page.established,
+  })
+  const { founder, parent } = page.facts
   return buildJsonLdGraph([
-    buildOrganizationJsonLd({
-      baseUrl,
-      url: path,
-      name: page.name,
-      alternateNames: page.aliases,
-      description: buildStudioDescription(page),
-      logoPath: page.logoUrl,
-      foundingDate: page.established,
-    }),
+    {
+      ...organization,
+      ...(page.headquarters && { location: page.headquarters }),
+      ...(founder && {
+        founder: founder.map((name) => ({ '@type': 'Person', name })),
+      }),
+      ...(parent && {
+        parentOrganization: { '@type': 'Organization', name: parent[0] },
+      }),
+    },
     buildEntityBreadcrumb({
       baseUrl,
       section: 'studio',
@@ -74,9 +85,10 @@ export const buildMagazinePageJsonLd = ({
       baseUrl,
       url: path,
       name: page.name,
+      alternateNames: page.nativeName ? [page.nativeName] : [],
       description: buildMagazineDescription(page),
-      logoPath: page.isAmbiguous ? null : page.logoUrl,
-      foundingDate: page.isAmbiguous ? null : page.established,
+      foundingDate: page.established,
+      logoPath: page.logoUrl,
     }),
     buildEntityBreadcrumb({
       baseUrl,

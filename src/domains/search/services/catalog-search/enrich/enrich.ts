@@ -43,7 +43,10 @@ const enrichList = async <Card, Row, Out>(
     try {
       rows = await load(ids)
     } catch (error) {
-      logger.warn({ err: error, type }, 'search card enrichment unavailable')
+      // No message: a database error carries its query and parameters.
+      const { name, code } = error as { name?: string; code?: string }
+      const context = { error: name, code, type }
+      logger.warn(context, 'search card enrichment unavailable')
     }
   }
   const byId = new Map(rows.map((row) => [rowId(row), row]))

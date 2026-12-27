@@ -7,11 +7,16 @@ import { ANIME_BACKDROP_CANDIDATE_LIMIT } from '@anime/constants'
 import { animeBackdropService } from '@anime/services/anime-backdrop'
 import { animeRelatedService } from '@anime/services/anime-related'
 import type { StaleResult } from '@lib/cache/cache-store-types'
+import { notableWorksRepository } from '@people/repositories/notable-works'
+import { toAwards } from '@people/utils/awards'
+import { namesWorks, workHrefs } from '@people/utils/notable-works'
 import { artistAnimeCache, artistDetailCache } from '@music/cache/artist-detail'
 import { artistNotFound } from '@music/errors'
 import { mapArtistDetail } from '@music/mappers/artist-detail'
 import { artistAnimeRepository } from '@music/repositories/artist-anime'
+import { artistFactsRepository } from '@music/repositories/artist-facts'
 import { artistDetailRepository } from '@music/repositories/artist-detail'
+import { artistMergeRepository } from '@music/repositories/artist-merge'
 import { musicListService } from '@music/services/music-list'
 import type { ArtistDetail, MusicCard } from '@music/types'
 import type { ArtistAnimePage, ArtistPageRequest } from './types'
@@ -19,10 +24,21 @@ import type { ArtistAnimePage, ArtistPageRequest } from './types'
 /** Songs are listed from the most popular anime down. */
 const SONGS_SORT = 'popularity'
 
-const loadDetail = async (id: number): Promise<ArtistDetail> => {
+/** A merged duplicate answers as the artist kept in its place. */
+const loadDetail = async (requested: number): Promise<ArtistDetail> => {
+  const id = (await artistMergeRepository.getKeptId(requested)) ?? requested
   const artist = await artistDetailRepository.getArtist(id)
   if (!artist) throw artistNotFound(id)
-  const [stats, years, animeTotal, backdropUrl] = await Promise.all([
+  const [
+    stats,
+    years,
+    animeTotal,
+    backdropUrl,
+    links,
+    facts,
+    ids,
+    memberships,
+  ] = await Promise.all([
     artistDetailRepository.getThemeStats(id),
     artistDetailRepository.getThemeYears(id),
     artistAnimeRepository.count(id),
@@ -32,8 +48,31 @@ const loadDetail = async (id: number): Promise<ArtistDetail> => {
         limit: ANIME_BACKDROP_CANDIDATE_LIMIT,
       })
     ),
+    artistDetailRepository.getLinks(id),
+    artistFactsRepository.getFacts(id),
+    artistFactsRepository.getExternalIds(id),
+    artistFactsRepository.getMemberships(id),
   ])
-  return mapArtistDetail({ artist, stats, years, animeTotal, backdropUrl })
+  const detail = mapArtistDetail({
+    artist,
+    stats,
+    years,
+    animeTotal,
+    backdropUrl,
+    links,
+    facts,
+    externalIds: ids,
+    memberships,
+  })
+  const awards = facts.filter((fact) => fact.kind === 'award')
+  const credits =
+    detail.person && namesWorks(awards)
+      ? await notableWorksRepository.getCreditTitles(detail.person.malId)
+      : []
+  return {
+    ...detail,
+    awards: toAwards(detail.facts.award ?? [], awards, workHrefs(credits)),
+  }
 }
 
 /** Coordinates the cached reads of the artist page. */

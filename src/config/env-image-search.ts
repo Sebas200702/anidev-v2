@@ -10,12 +10,6 @@
  *   `'https://api.trace.moe'`.
  * @property ANIMETRACE_BASE_URL - AnimeTrace API base URL; defaults to
  *   `'https://api.animetrace.com'`.
- * @property IMAGE_SEARCH_LLM_API_KEY - Optional OpenAI-compatible Vision LLM
- *   API key for fallback image identification.
- * @property IMAGE_SEARCH_LLM_BASE_URL - Vision LLM API base URL; defaults to
- *   `'https://generativelanguage.googleapis.com/v1beta/openai'`.
- * @property IMAGE_SEARCH_LLM_MODEL - Vision LLM model identifier; defaults to
- *   `'gemini-3.5-flash-lite'`.
  * @property IMAGE_SEARCH_ANIMETRACE_ENABLED - Opt-in AnimeTrace layer for the
  *   `auto` image search cascade; defaults to `false`.
  * @property IMAGE_SEARCH_BUDGET_MS - End-to-end image search budget in
@@ -42,11 +36,6 @@ export const imageSearchEnvShape = {
   TRACE_MOE_API_KEY: optionalSecret,
   TRACE_MOE_BASE_URL: withDefault('https://api.trace.moe'),
   ANIMETRACE_BASE_URL: withDefault('https://api.animetrace.com'),
-  IMAGE_SEARCH_LLM_API_KEY: optionalSecret,
-  IMAGE_SEARCH_LLM_BASE_URL: withDefault(
-    'https://generativelanguage.googleapis.com/v1beta/openai'
-  ),
-  IMAGE_SEARCH_LLM_MODEL: withDefault('gemini-3.5-flash-lite'),
   IMAGE_SEARCH_ANIMETRACE_ENABLED: optionalBoolean(false),
   IMAGE_SEARCH_BUDGET_MS: z.preprocess(
     (value) => (value === '' ? undefined : value),

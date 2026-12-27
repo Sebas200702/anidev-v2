@@ -14,9 +14,8 @@ import {
   type EntryVisual,
 } from '@search/repositories/anime-entry-visual'
 import sharp from 'sharp'
-import { chatJson } from './llm-client'
-import { parseGroundedVerdict } from './grounded-parse'
-import type { GroundedAnswer, Thumbnail } from './grounded-types'
+import { askGrounded } from './grounded-ask'
+import type { GroundedAnswer, GroundedEntry, Thumbnail } from './grounded-types'
 
 /** Long edge (px) of the catalog thumbnails sent to the model. */
 export const GROUNDED_THUMB_EDGE = 256
@@ -32,7 +31,8 @@ export type GroundedProviders = {
   thumbnail: (src: string, signal: AbortSignal) => Promise<Thumbnail | null>
   /** The grounded call; `null` when the LLM is not configured. */
   ask: (
-    messages: unknown[],
+    query: Thumbnail,
+    entries: GroundedEntry[],
     options: { timeoutMs: number; signal: AbortSignal }
   ) => Promise<GroundedAnswer | null>
 }
@@ -55,33 +55,12 @@ async function defaultThumbnail(
   return { mimeType: 'image/jpeg', base64: jpeg.toString('base64') }
 }
 
-async function defaultAsk(
-  messages: unknown[],
-  options: { timeoutMs: number; signal: AbortSignal }
-): Promise<GroundedAnswer | null> {
-  const out = await chatJson(messages, options)
-  if (!out) return null
-  if (!out.ok) {
-    return {
-      verdict: null,
-      promptTokens: null,
-      completionTokens: null,
-      error: out.error,
-    }
-  }
-  return {
-    verdict: parseGroundedVerdict(out.content),
-    promptTokens: out.promptTokens,
-    completionTokens: out.completionTokens,
-  }
-}
-
 /** Production {@link GroundedProviders}. */
 export function defaultGroundedProviders(): GroundedProviders {
   return {
     pickVisuals: animeEntryVisualRepository.pickVisuals,
     mainCharacters: animeCharacterMatchRepository.mainCharacters,
     thumbnail: defaultThumbnail,
-    ask: defaultAsk,
+    ask: askGrounded,
   }
 }

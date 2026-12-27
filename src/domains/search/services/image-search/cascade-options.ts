@@ -5,6 +5,7 @@
  * @module domains/search/services/image-search/cascade-options
  */
 
+import { isImageAgentAvailable } from '@ai/agents'
 import { env as appEnv } from '@config/env'
 import { type CascadeOptions, HEDGE_DELAY_MS } from './cascade'
 import type { ImageSearchMode } from './types'
@@ -13,7 +14,7 @@ import type { ImageSearchMode } from './types'
 export type CascadeOptionOverrides = {
   /** Overrides {@link HEDGE_DELAY_MS}. */
   hedgeDelayMs?: number
-  /** Overrides the `IMAGE_SEARCH_LLM_API_KEY` check. */
+  /** Overrides the vision provider availability check. */
   llmConfigured?: boolean
   /** Overrides `IMAGE_SEARCH_ANIMETRACE_ENABLED`. */
   animeTraceEnabled?: boolean
@@ -31,8 +32,7 @@ export function resolveCascadeOptions(
   return {
     mode,
     hedgeDelayMs: overrides?.hedgeDelayMs ?? HEDGE_DELAY_MS,
-    llmConfigured:
-      overrides?.llmConfigured ?? Boolean(appEnv.IMAGE_SEARCH_LLM_API_KEY),
+    llmConfigured: overrides?.llmConfigured ?? isImageAgentAvailable(),
     animeTraceEnabled:
       overrides?.animeTraceEnabled ??
       Boolean(appEnv.IMAGE_SEARCH_ANIMETRACE_ENABLED),

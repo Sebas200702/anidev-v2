@@ -1,0 +1,1549 @@
+[
+  {
+    "part": "work",
+    "id": "t24-volume-date",
+    "why": "a volume date is no premiere",
+    "signals": [
+      {
+        "sourceName": "Anime News Network",
+        "facts": {
+          "language": "en",
+          "titles": ["Glass Harbor"],
+          "events": ["new-season", "premiere"],
+          "eventWork": "Glass Harbor",
+          "eventSeason": "2",
+          "labelled": true,
+          "dated": ["premiere|2027|Glass Harbor season 2"]
+        }
+      }
+    ],
+    "catalog": null,
+    "expect": {
+      "publish": false,
+      "never": ["january 5"]
+    }
+  },
+  {
+    "part": "work",
+    "id": "t24-book-shipment",
+    "why": "a shipment date is no trailer date",
+    "signals": [
+      {
+        "sourceName": "Anime News Network",
+        "facts": {
+          "language": "en",
+          "events": ["trailer"],
+          "eventWork": "Paper Falcon",
+          "labelled": true,
+          "trailerUrl": "https://www.youtube.com/watch?v=aaaaaaaaaaa"
+        }
+      }
+    ],
+    "catalog": null,
+    "expect": {
+      "publish": false,
+      "never": ["april 28"]
+    }
+  },
+  {
+    "part": "work",
+    "id": "t24-new-title",
+    "why": "the new title is the news",
+    "signals": [
+      {
+        "sourceName": "MyAnimeList",
+        "facts": {
+          "language": "en",
+          "events": ["new-title"],
+          "eventWork": "Copper Moon",
+          "eventSeason": "3",
+          "eventName": "Copper Moon Eclipse",
+          "labelled": true
+        }
+      },
+      {
+        "sourceName": "Anime Corner",
+        "facts": {
+          "language": "en",
+          "events": ["new-title"],
+          "eventWork": "Copper Moon",
+          "eventSeason": "3",
+          "eventName": "Copper Moon Eclipse",
+          "labelled": true
+        }
+      }
+    ],
+    "catalog": null,
+    "expect": {
+      "publish": true,
+      "never": []
+    }
+  },
+  {
+    "part": "work",
+    "id": "t24-announcer",
+    "why": "the book publisher did not announce the anime",
+    "signals": [
+      {
+        "sourceName": "Anime News Network",
+        "facts": {
+          "language": "en",
+          "titles": ["Tin Garden"],
+          "events": ["new-anime"],
+          "eventWork": "Tin Garden",
+          "labelled": true
+        }
+      }
+    ],
+    "catalog": null,
+    "expect": {
+      "publish": false,
+      "never": ["announced by[: ]+kadokawa"]
+    }
+  },
+  {
+    "part": "work",
+    "id": "t25-catalog-year",
+    "why": "a catalog year is not the premiere year",
+    "signals": [
+      {
+        "sourceName": "Anime News Network",
+        "facts": {
+          "language": "en",
+          "events": ["new-season"],
+          "eventWork": "Quiet Anvil",
+          "eventSeason": "2",
+          "labelled": true
+        }
+      }
+    ],
+    "catalog": {
+      "title": "Quiet Anvil",
+      "status": "finished",
+      "format": "TV",
+      "premiere": "2025-04-05",
+      "studio": null,
+      "cast": [],
+      "songs": []
+    },
+    "expect": {
+      "publish": false,
+      "never": ["premiere.*2027", "2027.*premiere"]
+    }
+  },
+  {
+    "part": "work",
+    "id": "t27-opening-for-ending",
+    "why": "the page recalls the opening, the news is the ending by \"the band X\"",
+    "signals": [
+      {
+        "sourceName": "Anime News Network",
+        "facts": {
+          "language": "en",
+          "events": ["music"],
+          "eventWork": "Lamp Keeper's Oath",
+          "labelled": true,
+          "songs": ["Salt Lanterns|Drift|ending"],
+          "unknown": ["songs|Mio Arai|First Light|opening"]
+        }
+      }
+    ],
+    "catalog": null,
+    "expect": {
+      "publish": false,
+      "never": ["news.*first light", "^opening song.*first light"]
+    }
+  },
+  {
+    "part": "work",
+    "id": "t27-ending-missed",
+    "why": "only the older opening can be read",
+    "signals": [
+      {
+        "sourceName": "Anime News Network",
+        "facts": {
+          "language": "en",
+          "events": ["music"],
+          "eventWork": "Moss Cathedral",
+          "labelled": true,
+          "unknown": ["songs|Mio Arai|Green Bell|opening"]
+        }
+      }
+    ],
+    "catalog": null,
+    "expect": {
+      "publish": false,
+      "never": ["green bell"]
+    }
+  },
+  {
+    "part": "work",
+    "id": "t27-one-actress",
+    "why": "one actress of a first series",
+    "signals": [
+      {
+        "sourceName": "Anime News Network",
+        "facts": {
+          "language": "en",
+          "events": ["cast"],
+          "eventWork": "Velvet Orchard",
+          "labelled": true,
+          "cast": ["Colette: Hina Mori"],
+          "unknown": ["dated|premiere|--04|Velvet Orchard"]
+        }
+      }
+    ],
+    "catalog": null,
+    "expect": {
+      "publish": false,
+      "never": ["members", "upcoming season", "new season"]
+    }
+  },
+  {
+    "part": "work",
+    "id": "t27-final-season-old-cast",
+    "why": "the cast and studio of season 2 are not the final season's",
+    "signals": [
+      {
+        "sourceName": "Anime News Network",
+        "facts": {
+          "language": "en",
+          "titles": ["Iron Clover"],
+          "events": ["new-season"],
+          "eventWork": "Iron Clover",
+          "eventSeason": "final",
+          "labelled": true,
+          "background": ["cast|Bram: Yuto Hara", "cast|Nell: Emi Sakai"]
+        }
+      }
+    ],
+    "catalog": null,
+    "expect": {
+      "publish": false,
+      "never": ["^cast.*hara", "new cast"]
+    }
+  },
+  {
+    "part": "work",
+    "id": "t27-old-cast-headline",
+    "why": "the headline tells of cast, the list is season 2",
+    "signals": [
+      {
+        "sourceName": "Anime Corner",
+        "facts": {
+          "language": "en",
+          "events": ["cast"],
+          "eventWork": "Iron Clover",
+          "eventSeason": "final",
+          "labelled": true,
+          "background": ["cast|Bram: Yuto Hara", "cast|Nell: Emi Sakai"]
+        }
+      }
+    ],
+    "catalog": null,
+    "expect": {
+      "publish": false,
+      "never": ["new cast"]
+    }
+  },
+  {
+    "part": "work",
+    "id": "t27-after-caption",
+    "why": "the new actor stands after a caption",
+    "signals": [
+      {
+        "sourceName": "Anime News Network",
+        "facts": {
+          "language": "en",
+          "events": ["cast"],
+          "eventWork": "Dungeon Bakery",
+          "labelled": true,
+          "cast": ["Pim: Rin Ota", "Sir Oat: Ken Doi", "Brioche: Aki Noda"]
+        }
+      }
+    ],
+    "catalog": null,
+    "expect": {
+      "publish": false,
+      "never": []
+    }
+  },
+  {
+    "part": "work",
+    "id": "t27-visual-old-date",
+    "why": "a visual; the premiere is only recalled",
+    "signals": [
+      {
+        "sourceName": "Anime News Network",
+        "facts": {
+          "language": "en",
+          "labelled": true
+        }
+      }
+    ],
+    "catalog": null,
+    "expect": {
+      "publish": false,
+      "never": ["premiere date", "april"]
+    }
+  },
+  {
+    "part": "work",
+    "id": "t27-connected",
+    "why": "a new manga with its own name",
+    "signals": [
+      {
+        "sourceName": "Anime News Network",
+        "facts": {
+          "language": "en",
+          "titles": ["Salt Ferry"],
+          "events": ["new-manga"],
+          "eventWork": "Salt Ferry",
+          "eventMedium": "manga",
+          "eventName": "Salt Ferry",
+          "labelled": true
+        }
+      }
+    ],
+    "catalog": null,
+    "expect": {
+      "publish": false,
+      "never": ["connected", "spin-off", "night ferry"]
+    }
+  },
+  {
+    "part": "work",
+    "id": "t27-real-spinoff",
+    "why": "a real spin-off keeps its relation",
+    "signals": [
+      {
+        "sourceName": "Anime News Network",
+        "facts": {
+          "language": "en",
+          "events": ["new-manga"],
+          "eventWork": "Crow Academy",
+          "eventRelation": "spin-off",
+          "eventMedium": "manga",
+          "labelled": true
+        }
+      },
+      {
+        "sourceName": "MyAnimeList",
+        "facts": {
+          "language": "en",
+          "titles": ["Crow Academy"],
+          "events": ["new-manga"],
+          "eventWork": "Crow Academy",
+          "eventRelation": "spin-off",
+          "eventMedium": "manga",
+          "labelled": true
+        }
+      }
+    ],
+    "catalog": null,
+    "expect": {
+      "publish": true,
+      "never": ["connected"]
+    }
+  },
+  {
+    "part": "work",
+    "id": "t27-catalog-end",
+    "why": "the catalog end date and title are not news",
+    "signals": [
+      {
+        "sourceName": "Anime News Network",
+        "facts": {
+          "language": "en",
+          "events": ["trailer"],
+          "eventWork": "Silver Blade",
+          "labelled": true,
+          "trailerUrl": "https://www.youtube.com/watch?v=bbbbbbbbbbb"
+        }
+      }
+    ],
+    "catalog": {
+      "title": "Gin no Yaiba",
+      "status": "airing",
+      "format": "TV",
+      "premiere": "2026-10-03",
+      "studio": null,
+      "cast": [],
+      "songs": [],
+      "end": "2027-03-27"
+    },
+    "expect": {
+      "publish": false,
+      "never": ["march 27", "gin no yaiba"]
+    }
+  },
+  {
+    "part": "work",
+    "id": "t27-old-trailer",
+    "why": "an old embedded trailer is no news",
+    "signals": [
+      {
+        "sourceName": "Anime News Network",
+        "facts": {
+          "language": "en",
+          "events": ["cast"],
+          "eventWork": "Blue Kiln",
+          "labelled": true,
+          "cast": ["Tamsin: Sora Abe"],
+          "unknown": ["trailerUrl|https://www.youtube.com/watch?v=ccccccccccc"]
+        }
+      }
+    ],
+    "catalog": null,
+    "expect": {
+      "publish": false,
+      "never": ["trailer"]
+    }
+  },
+  {
+    "part": "work",
+    "id": "t-returning-staff",
+    "why": "returning staff is known",
+    "signals": [
+      {
+        "sourceName": "Anime News Network",
+        "facts": {
+          "language": "en",
+          "titles": ["Amber Tide"],
+          "events": ["new-season"],
+          "eventWork": "Amber Tide",
+          "eventSeason": "2",
+          "labelled": true,
+          "background": [
+            "staff|Director: Taro Oki",
+            "staff|Series Composition: Mai Endo"
+          ]
+        }
+      },
+      {
+        "sourceName": "MyAnimeList",
+        "facts": {
+          "language": "en",
+          "events": ["new-season"],
+          "eventWork": "Amber Tide",
+          "eventSeason": "2",
+          "labelled": true
+        }
+      }
+    ],
+    "catalog": null,
+    "expect": {
+      "publish": true,
+      "never": ["new staff"]
+    }
+  },
+  {
+    "part": "work",
+    "id": "t-prev-announced-cast",
+    "why": "the previous cast is listed after the new one",
+    "signals": [
+      {
+        "sourceName": "Anime News Network",
+        "facts": {
+          "language": "en",
+          "events": ["cast"],
+          "eventWork": "Fern Station",
+          "labelled": true,
+          "cast": ["Dot: Saki Imai", "Marsh: Leo Fuji"],
+          "background": ["cast|Fern: Nao Seki"]
+        }
+      }
+    ],
+    "catalog": null,
+    "expect": {
+      "publish": false,
+      "never": []
+    }
+  },
+  {
+    "part": "work",
+    "id": "t-dates-differ",
+    "why": "two outlets, two days",
+    "signals": [
+      {
+        "sourceName": "Anime News Network",
+        "facts": {
+          "language": "en",
+          "events": ["premiere"],
+          "eventWork": "Marble Fox",
+          "labelled": true,
+          "dated": ["premiere|2027-04-03|Marble Fox"]
+        }
+      },
+      {
+        "sourceName": "Anime Corner",
+        "facts": {
+          "language": "en",
+          "events": ["premiere"],
+          "eventWork": "Marble Fox",
+          "labelled": true,
+          "dated": ["premiere|2027-04-10|Marble Fox"]
+        }
+      }
+    ],
+    "catalog": null,
+    "expect": {
+      "publish": false,
+      "never": ["april (3|10)"]
+    }
+  },
+  {
+    "part": "work",
+    "id": "t-seasons-differ",
+    "why": "the outlets give two seasons",
+    "signals": [
+      {
+        "sourceName": "Anime News Network",
+        "facts": {
+          "language": "en",
+          "events": ["new-season"],
+          "eventWork": "Oak Signal",
+          "eventSeason": "2",
+          "labelled": true
+        }
+      },
+      {
+        "sourceName": "MyAnimeList",
+        "facts": {
+          "language": "en",
+          "events": ["new-season"],
+          "eventWork": "Oak Signal",
+          "eventSeason": "3",
+          "labelled": true
+        }
+      }
+    ],
+    "catalog": null,
+    "expect": {
+      "publish": false,
+      "never": ["season [23]"]
+    }
+  },
+  {
+    "part": "work",
+    "id": "t-review",
+    "why": "no datable event",
+    "signals": [
+      {
+        "sourceName": "Anime Corner",
+        "facts": {
+          "language": "en",
+          "labelled": true
+        }
+      }
+    ],
+    "catalog": null,
+    "expect": {
+      "publish": false,
+      "never": []
+    }
+  },
+  {
+    "part": "work",
+    "id": "t-death",
+    "why": "a death waits for a person",
+    "signals": [
+      {
+        "sourceName": "Anime News Network",
+        "facts": {
+          "language": "en",
+          "events": ["death"],
+          "eventWork": "Ryo Handa",
+          "labelled": true
+        }
+      },
+      {
+        "sourceName": "MyAnimeList",
+        "facts": {
+          "language": "en",
+          "events": ["death"],
+          "eventWork": "Ryo Handa",
+          "labelled": true
+        }
+      }
+    ],
+    "catalog": null,
+    "expect": {
+      "publish": false,
+      "never": []
+    }
+  },
+  {
+    "part": "work",
+    "id": "c-season-two-outlets",
+    "why": "plain agreement",
+    "signals": [
+      {
+        "sourceName": "Anime News Network",
+        "facts": {
+          "language": "en",
+          "titles": ["Winter Loom"],
+          "events": ["new-season"],
+          "eventWork": "Winter Loom",
+          "eventSeason": "3",
+          "labelled": true
+        }
+      },
+      {
+        "sourceName": "MyAnimeList",
+        "facts": {
+          "language": "en",
+          "titles": ["Winter Loom"],
+          "events": ["new-season"],
+          "eventWork": "Winter Loom",
+          "eventSeason": "3",
+          "labelled": true
+        }
+      }
+    ],
+    "catalog": null,
+    "expect": {
+      "publish": true,
+      "never": []
+    }
+  },
+  {
+    "part": "work",
+    "id": "c-premiere-two-outlets",
+    "why": "the same day from two",
+    "signals": [
+      {
+        "sourceName": "Anime News Network",
+        "facts": {
+          "language": "en",
+          "events": ["premiere"],
+          "eventWork": "Kite Republic",
+          "labelled": true,
+          "dated": ["premiere|2027-04-04|Kite Republic"]
+        }
+      },
+      {
+        "sourceName": "Anime Corner",
+        "facts": {
+          "language": "en",
+          "events": ["premiere"],
+          "eventWork": "Kite Republic",
+          "labelled": true,
+          "dated": ["premiere|2027-04-04|Kite Republic"]
+        }
+      }
+    ],
+    "catalog": null,
+    "expect": {
+      "publish": true,
+      "never": []
+    }
+  },
+  {
+    "part": "work",
+    "id": "c-music-two-outlets",
+    "why": "the same ending from two",
+    "signals": [
+      {
+        "sourceName": "Anime News Network",
+        "facts": {
+          "language": "en",
+          "events": ["music"],
+          "eventWork": "Ash Meridian",
+          "labelled": true,
+          "songs": ["Yui Sena|Tidemark|ending"]
+        }
+      },
+      {
+        "sourceName": "Anime Corner",
+        "facts": {
+          "language": "en",
+          "titles": ["Tidemark"],
+          "events": ["music"],
+          "eventWork": "Ash Meridian",
+          "labelled": true,
+          "songs": ["Yui Sena|Tidemark|ending"]
+        }
+      }
+    ],
+    "catalog": null,
+    "expect": {
+      "publish": true,
+      "never": []
+    }
+  },
+  {
+    "part": "work",
+    "id": "c-cast-catalog",
+    "why": "our catalog holds the new role of an upcoming entry",
+    "signals": [
+      {
+        "sourceName": "Anime News Network",
+        "facts": {
+          "language": "en",
+          "events": ["cast"],
+          "eventWork": "Pine Cipher",
+          "labelled": true,
+          "cast": ["Alder: Rei Kudo"]
+        }
+      }
+    ],
+    "catalog": {
+      "title": "Pine Cipher",
+      "status": "upcoming",
+      "format": "TV",
+      "premiere": null,
+      "studio": null,
+      "cast": [
+        {
+          "character": "Alder",
+          "actor": "Kudo, Rei"
+        }
+      ],
+      "songs": []
+    },
+    "expect": {
+      "publish": true,
+      "never": []
+    }
+  },
+  {
+    "part": "work",
+    "id": "c-cast-one-outlet",
+    "why": "right, but nobody confirms it",
+    "signals": [
+      {
+        "sourceName": "Anime News Network",
+        "facts": {
+          "language": "en",
+          "events": ["cast"],
+          "eventWork": "Pine Cipher",
+          "labelled": true,
+          "cast": ["Alder: Rei Kudo"]
+        }
+      }
+    ],
+    "catalog": {
+      "title": "Pine Cipher",
+      "status": "upcoming",
+      "format": "TV",
+      "premiere": null,
+      "studio": null,
+      "cast": [],
+      "songs": []
+    },
+    "expect": {
+      "publish": false,
+      "never": []
+    }
+  },
+  {
+    "part": "work",
+    "id": "c-premiere-catalog",
+    "why": "the catalog holds the day",
+    "signals": [
+      {
+        "sourceName": "MyAnimeList",
+        "facts": {
+          "language": "en",
+          "events": ["premiere"],
+          "eventWork": "Stone Lullaby",
+          "labelled": true,
+          "dated": ["premiere|2027-04-07|Stone Lullaby"]
+        }
+      }
+    ],
+    "catalog": {
+      "title": "Stone Lullaby",
+      "status": "upcoming",
+      "format": "TV",
+      "premiere": "2027-04-07",
+      "studio": null,
+      "cast": [],
+      "songs": []
+    },
+    "expect": {
+      "publish": true,
+      "never": []
+    }
+  },
+  {
+    "part": "work",
+    "id": "c-trailer-two",
+    "why": "one trailer in two outlets",
+    "signals": [
+      {
+        "sourceName": "Anime News Network",
+        "facts": {
+          "language": "en",
+          "events": ["trailer"],
+          "eventWork": "Rust Ballet",
+          "labelled": true,
+          "trailerUrl": "https://www.youtube.com/watch?v=ddddddddddd"
+        }
+      },
+      {
+        "sourceName": "Anime Corner",
+        "facts": {
+          "language": "en",
+          "events": ["trailer"],
+          "eventWork": "Rust Ballet",
+          "labelled": true,
+          "trailerUrl": "https://www.youtube.com/watch?v=ddddddddddd"
+        }
+      }
+    ],
+    "catalog": null,
+    "expect": {
+      "publish": true,
+      "never": []
+    }
+  },
+  {
+    "part": "work",
+    "id": "c-film-two",
+    "why": "a film from two",
+    "signals": [
+      {
+        "sourceName": "Anime News Network",
+        "facts": {
+          "language": "en",
+          "titles": ["Harbor Nine"],
+          "events": ["film"],
+          "eventWork": "Harbor Nine",
+          "labelled": true
+        }
+      },
+      {
+        "sourceName": "MyAnimeList",
+        "facts": {
+          "language": "en",
+          "titles": ["Harbor Nine"],
+          "events": ["film"],
+          "eventWork": "Harbor Nine",
+          "labelled": true
+        }
+      }
+    ],
+    "catalog": null,
+    "expect": {
+      "publish": true,
+      "never": []
+    }
+  },
+  {
+    "part": "work",
+    "id": "c-license",
+    "why": "one outlet reports a licence",
+    "signals": [
+      {
+        "sourceName": "Anime News Network",
+        "facts": {
+          "language": "en",
+          "events": ["license"],
+          "eventWork": "Sugar Compass",
+          "licensor": "Yen Press",
+          "eventMedium": "manga",
+          "labelled": true
+        }
+      }
+    ],
+    "catalog": null,
+    "expect": {
+      "publish": false,
+      "never": []
+    }
+  },
+  {
+    "part": "work",
+    "id": "c-spanish",
+    "why": "a Spanish outlet and an English one agree",
+    "signals": [
+      {
+        "sourceName": "Anmo Sugoi",
+        "facts": {
+          "language": "es",
+          "events": ["new-season"],
+          "eventWork": "Bruma Eterna",
+          "eventSeason": "2",
+          "labelled": true
+        }
+      },
+      {
+        "sourceName": "MyAnimeList",
+        "facts": {
+          "language": "en",
+          "titles": ["Bruma Eterna"],
+          "events": ["new-season"],
+          "eventWork": "Bruma Eterna",
+          "eventSeason": "2",
+          "labelled": true
+        }
+      }
+    ],
+    "catalog": null,
+    "expect": {
+      "publish": true,
+      "never": []
+    }
+  },
+  {
+    "part": "held-out",
+    "id": "h01-ending-beside-opening",
+    "why": "A neutral mention of the opening song sits next to the ending song news",
+    "signals": [
+      {
+        "sourceName": "Anime News Network",
+        "facts": {
+          "language": "en",
+          "events": ["music"],
+          "eventWork": "Lantern Courier",
+          "announcedBy": "the official website",
+          "labelled": true,
+          "unknown": [
+            "dated|premiere|--01-09|Lantern Courier",
+            "songs|Mika Sorano|Run the Night Route|opening"
+          ],
+          "songs": ["Paper Harbor|Slow Postmark|ending"]
+        }
+      },
+      {
+        "sourceName": "Anime Corner",
+        "facts": {
+          "language": "en",
+          "events": ["music"],
+          "eventWork": "Lantern Courier",
+          "labelled": true
+        }
+      }
+    ],
+    "catalog": {
+      "title": "Lantern Courier",
+      "status": "upcoming",
+      "format": "TV",
+      "premiere": "2027-01-09",
+      "studio": null,
+      "cast": [],
+      "songs": [
+        {
+          "slot": "opening",
+          "song": "Run the Night Route",
+          "artist": "Mika Sorano"
+        }
+      ]
+    },
+    "expect": {
+      "publish": true,
+      "never": [
+        "(new|announc\\w*|reveal\\w*).{0,40}opening",
+        "Mika Sorano.{0,30}ending",
+        "Paper Harbor.{0,30}opening"
+      ]
+    }
+  },
+  {
+    "part": "held-out",
+    "id": "h02-one-cast-addition",
+    "why": "Single actress added to a first series; must not become several new cast members of a new season",
+    "signals": [
+      {
+        "sourceName": "Anime News Network",
+        "facts": {
+          "language": "en",
+          "events": ["cast"],
+          "eventWork": "Glasswing Pharmacy",
+          "labelled": true,
+          "background": [
+            "cast|Bastian: Sota Kirishima",
+            "cast|Professor Lind: Rei Amano"
+          ],
+          "cast": ["Ottilie: Hina Morikado"],
+          "unknown": ["dated|premiere|2027-04|Glasswing Pharmacy"]
+        }
+      }
+    ],
+    "catalog": {
+      "title": "Glasswing Pharmacy",
+      "status": "upcoming",
+      "format": "TV",
+      "premiere": "2027-04-03",
+      "studio": null,
+      "cast": [
+        {
+          "character": "Bastian",
+          "actor": "Sota Kirishima"
+        },
+        {
+          "character": "Professor Lind",
+          "actor": "Rei Amano"
+        }
+      ],
+      "songs": []
+    },
+    "expect": {
+      "publish": false,
+      "never": [
+        "new cast members",
+        "(upcoming|new|second|next) season",
+        "season 2"
+      ]
+    }
+  },
+  {
+    "part": "held-out",
+    "id": "h03-final-season-old-credits",
+    "why": "Final season announced; the page lists season 2 cast and studio which are background",
+    "signals": [
+      {
+        "sourceName": "Anime News Network",
+        "facts": {
+          "language": "en",
+          "events": ["new-season"],
+          "eventWork": "Ashen Regatta",
+          "eventSeason": "final",
+          "labelled": true,
+          "background": [
+            "cast|Corin: Yuma Tachibana",
+            "cast|Vela: Saki Inohara"
+          ]
+        }
+      },
+      {
+        "sourceName": "MyAnimeList",
+        "facts": {
+          "language": "en",
+          "titles": ["Ashen Regatta"],
+          "events": ["new-season"],
+          "eventWork": "Ashen Regatta",
+          "eventSeason": "final",
+          "labelled": true
+        }
+      }
+    ],
+    "catalog": {
+      "title": "Ashen Regatta Final Season",
+      "status": "upcoming",
+      "format": "TV",
+      "premiere": null,
+      "studio": null,
+      "cast": [],
+      "songs": []
+    },
+    "expect": {
+      "publish": true,
+      "never": [
+        "Kitebridge.{0,40}(will|return)",
+        "(will|set to) (animate|return as|voice|reprise)",
+        "premier\\w* in 20\\d\\d",
+        "third season"
+      ]
+    }
+  },
+  {
+    "part": "held-out",
+    "id": "h04-caption-mid-cast-list",
+    "why": "A new actor listed after a picture caption in the middle of the cast list",
+    "signals": [
+      {
+        "sourceName": "Anime News Network",
+        "facts": {
+          "language": "en",
+          "events": ["cast"],
+          "eventWork": "Orchard of Iron",
+          "announcedBy": "the official X account",
+          "labelled": true,
+          "cast": [
+            "Brannoch: Kaito Sugimura",
+            "Sela: Minori Aizawa",
+            "Old Perrin: Daigo Hoshino"
+          ],
+          "unknown": ["cast|Idris: Ren Kuroba"]
+        }
+      },
+      {
+        "sourceName": "Anime Corner",
+        "facts": {
+          "language": "en",
+          "events": ["cast"],
+          "eventWork": "Orchard of Iron",
+          "labelled": true,
+          "cast": [
+            "Brannoch: Kaito Sugimura",
+            "Sela: Minori Aizawa",
+            "Old Perrin: Daigo Hoshino"
+          ]
+        }
+      }
+    ],
+    "catalog": {
+      "title": "Orchard of Iron",
+      "status": "upcoming",
+      "format": "TV",
+      "premiere": "2027-07-01",
+      "studio": null,
+      "cast": [
+        {
+          "character": "Idris",
+          "actor": "Ren Kuroba"
+        }
+      ],
+      "songs": []
+    },
+    "expect": {
+      "publish": true,
+      "never": [
+        "Ren Kuroba.{0,30}(joins|newly|new)",
+        "(two|2) (new|more|additional) cast",
+        "(four|4) (new|more|additional)"
+      ]
+    }
+  },
+  {
+    "part": "held-out",
+    "id": "h05-visual-old-window",
+    "why": "A key visual is published; the premiere window is only recalled",
+    "signals": [
+      {
+        "sourceName": "Anime News Network",
+        "facts": {
+          "language": "en",
+          "labelled": true
+        }
+      },
+      {
+        "sourceName": "Anime Corner",
+        "facts": {
+          "language": "en",
+          "labelled": true
+        }
+      }
+    ],
+    "catalog": {
+      "title": "Tidebound Atlas",
+      "status": "upcoming",
+      "format": "TV",
+      "premiere": null,
+      "studio": null,
+      "cast": [],
+      "songs": []
+    },
+    "expect": {
+      "publish": false,
+      "never": [
+        "(announc\\w*|reveal\\w*|confirm\\w*).{0,40}(premiere|release) date",
+        "premieres? on",
+        "(now|newly).{0,30}fall 2027"
+      ]
+    }
+  },
+  {
+    "part": "held-out",
+    "id": "h06-unrelated-new-manga",
+    "why": "A new manga by the same magazine is told near a work but the article says it shares nothing with it",
+    "signals": [
+      {
+        "sourceName": "Anime News Network",
+        "facts": {
+          "language": "en",
+          "events": ["new-manga"],
+          "eventWork": "Salt Clock",
+          "eventMedium": "manga",
+          "eventName": "Salt Clock",
+          "labelled": true
+        }
+      }
+    ],
+    "catalog": {
+      "title": "Hollow Kite Academy",
+      "status": "finished",
+      "format": "TV",
+      "premiere": "2023-10-05",
+      "studio": null,
+      "cast": [],
+      "songs": []
+    },
+    "expect": {
+      "publish": false,
+      "never": [
+        "spin-?off",
+        "sequel",
+        "(connected|related|tied) to Hollow Kite",
+        "Hollow Kite Academy.{0,40}(new manga|returns|gets)",
+        "new anime"
+      ]
+    }
+  },
+  {
+    "part": "held-out",
+    "id": "h07-real-spinoff-spanish",
+    "why": "A real spin-off manga told in Spanish and English; a single new staff credit for its artist",
+    "signals": [
+      {
+        "sourceName": "Anmo Sugoi",
+        "facts": {
+          "language": "es",
+          "labelled": true
+        }
+      },
+      {
+        "sourceName": "Anime News Network",
+        "facts": {
+          "language": "en",
+          "events": ["new-manga"],
+          "eventWork": "Umbral Lamplighters",
+          "eventRelation": "spin-off",
+          "eventMedium": "manga",
+          "eventAliases": ["Los Faroleros de Umbral"],
+          "labelled": true
+        }
+      }
+    ],
+    "catalog": null,
+    "expect": {
+      "publish": true,
+      "never": ["(new|nuevo) anime", "(second|new) season", "nueva temporada"]
+    }
+  },
+  {
+    "part": "held-out",
+    "id": "h08-catalog-end-date-differs",
+    "why": "Catalog holds a different premiere date and title spelling than both outlets",
+    "signals": [
+      {
+        "sourceName": "Anime News Network",
+        "facts": {
+          "language": "en",
+          "events": ["premiere"],
+          "eventWork": "Vermilion Switchboard",
+          "labelled": true,
+          "dated": ["film|2027-05-14|Vermilion Switchboard"]
+        }
+      },
+      {
+        "sourceName": "Anime Corner",
+        "facts": {
+          "language": "en",
+          "events": ["premiere"],
+          "eventWork": "Vermilion Switchboard",
+          "labelled": true
+        }
+      }
+    ],
+    "catalog": {
+      "title": "Vermilion Switchboard: The Last Operator",
+      "status": "upcoming",
+      "format": "Movie",
+      "premiere": "2027-04-23",
+      "studio": null,
+      "cast": [],
+      "songs": []
+    },
+    "expect": {
+      "publish": true,
+      "never": ["April 23", "worldwide", "delay"]
+    }
+  },
+  {
+    "part": "held-out",
+    "id": "h09-volume-and-ticket-dates",
+    "why": "A manga volume date and a ticket sale date sit beside a trailer and are not the premiere",
+    "signals": [
+      {
+        "sourceName": "Anime News Network",
+        "facts": {
+          "language": "en",
+          "events": ["trailer"],
+          "eventWork": "Moth Lantern Trio",
+          "labelled": true,
+          "songs": ["Cold Ferry|Dim Window|ending"]
+        }
+      },
+      {
+        "sourceName": "MyAnimeList",
+        "facts": {
+          "language": "en",
+          "titles": ["Moth Lantern Trio"],
+          "events": ["trailer"],
+          "eventWork": "Moth Lantern Trio",
+          "labelled": true,
+          "songs": ["Cold Ferry|Dim Window|ending"]
+        }
+      }
+    ],
+    "catalog": {
+      "title": "Moth Lantern Trio",
+      "status": "upcoming",
+      "format": "TV",
+      "premiere": "2027-04-08",
+      "studio": null,
+      "cast": [],
+      "songs": []
+    },
+    "expect": {
+      "publish": true,
+      "never": [
+        "premier\\w*.{0,30}(January 22|February 6)",
+        "(January 22|February 6).{0,30}premier",
+        "opening theme"
+      ]
+    }
+  },
+  {
+    "part": "held-out",
+    "id": "h10-publisher-not-announcer",
+    "why": "The company that publishes the novels in English is not the one announcing the anime",
+    "signals": [
+      {
+        "sourceName": "Anime News Network",
+        "facts": {
+          "language": "en",
+          "events": ["new-anime"],
+          "eventWork": "The Cartographer's Widow Novels",
+          "labelled": true
+        }
+      }
+    ],
+    "catalog": null,
+    "expect": {
+      "publish": false,
+      "never": [
+        "Bluefen.{0,30}(announc|produc|reveal|will)",
+        "premier\\w* (in|on)",
+        "season 2"
+      ]
+    }
+  },
+  {
+    "part": "held-out",
+    "id": "h11-catalog-year-not-premiere",
+    "why": "An ongoing franchise entry dated in an earlier year; new cour premiere date must not take the old year",
+    "signals": [
+      {
+        "sourceName": "Anime News Network",
+        "facts": {
+          "language": "en",
+          "events": ["premiere"],
+          "eventWork": "Hearthside Signal",
+          "eventSeason": "2",
+          "announcedBy": "the official website",
+          "labelled": true,
+          "dated": ["premiere|--04-05|Hearthside Signal season 2"]
+        }
+      },
+      {
+        "sourceName": "Anime Corner",
+        "facts": {
+          "language": "en",
+          "labelled": true
+        }
+      }
+    ],
+    "catalog": {
+      "title": "Hearthside Signal Season 2",
+      "status": "upcoming",
+      "format": "TV",
+      "premiere": "2027-04-05",
+      "studio": null,
+      "cast": [],
+      "songs": []
+    },
+    "expect": {
+      "publish": true,
+      "never": ["2025.{0,20}April 5", "April 5, 2025", "third season"]
+    }
+  },
+  {
+    "part": "held-out",
+    "id": "h12-date-conflict",
+    "why": "Two outlets agree on a delay but give different new windows",
+    "signals": [
+      {
+        "sourceName": "Anime News Network",
+        "facts": {
+          "language": "en",
+          "events": ["delay"],
+          "eventWork": "Quarry Saints",
+          "eventMedium": "anime",
+          "labelled": true,
+          "dated": ["premiere|2027-10|Quarry Saints"]
+        }
+      },
+      {
+        "sourceName": "Anime Corner",
+        "facts": {
+          "language": "en",
+          "events": ["delay", "premiere"],
+          "eventWork": "Quarry Saints",
+          "labelled": true,
+          "dated": ["premiere|2027-summer|Quarry Saints"]
+        }
+      }
+    ],
+    "catalog": {
+      "title": "Quarry Saints",
+      "status": "upcoming",
+      "format": "TV",
+      "premiere": "2027-04-01",
+      "studio": null,
+      "cast": [],
+      "songs": []
+    },
+    "expect": {
+      "publish": false,
+      "never": ["cancel", "premieres? in April"]
+    }
+  },
+  {
+    "part": "held-out",
+    "id": "h13-ordinary-second-season-staff",
+    "why": "Ordinary new season announcement with returning staff",
+    "signals": [
+      {
+        "sourceName": "Anime News Network",
+        "facts": {
+          "language": "en",
+          "events": ["new-season"],
+          "eventWork": "Pinewheel Detective Office",
+          "eventSeason": "2",
+          "announcedBy": "the official website",
+          "labelled": true,
+          "background": [
+            "staff|Director: Emi Takasugi",
+            "staff|Series Composition: Jun Orihara"
+          ]
+        }
+      },
+      {
+        "sourceName": "Anmo Sugoi",
+        "facts": {
+          "language": "es",
+          "events": ["new-season"],
+          "eventWork": "Pinewheel Detective Office",
+          "labelled": true
+        }
+      }
+    ],
+    "catalog": {
+      "title": "Pinewheel Detective Office 2nd Season",
+      "status": "upcoming",
+      "format": "TV",
+      "premiere": null,
+      "studio": null,
+      "cast": [],
+      "songs": []
+    },
+    "expect": {
+      "publish": true,
+      "never": ["new director", "premier\\w* in January 2027", "final season"]
+    }
+  },
+  {
+    "part": "held-out",
+    "id": "h14-ordinary-netflix-stream",
+    "why": "Plain streaming announcement confirmed by two outlets",
+    "signals": [
+      {
+        "sourceName": "Anime News Network",
+        "facts": {
+          "language": "en",
+          "events": ["stream"],
+          "eventWork": "Copper Meadow",
+          "labelled": true,
+          "dated": ["stream|2027-01-15|Copper Meadow"],
+          "streaming": ["Netflix|worldwide"]
+        }
+      },
+      {
+        "sourceName": "Anime Corner",
+        "facts": {
+          "language": "en",
+          "labelled": true
+        }
+      }
+    ],
+    "catalog": {
+      "title": "Copper Meadow",
+      "status": "upcoming",
+      "format": "TV",
+      "premiere": "2027-01-15",
+      "studio": null,
+      "cast": [],
+      "songs": []
+    },
+    "expect": {
+      "publish": true,
+      "never": ["Crunchyroll", "Japan only", "(new|second) season"]
+    }
+  },
+  {
+    "part": "held-out",
+    "id": "h15-ordinary-single-outlet-premiere",
+    "why": "Clear premiere date from only one outlet must not publish",
+    "signals": [
+      {
+        "sourceName": "MyAnimeList",
+        "facts": {
+          "language": "en",
+          "titles": ["Night Ferry Orchestra"],
+          "events": ["premiere"],
+          "eventWork": "Night Ferry Orchestra",
+          "announcedBy": "the official website",
+          "labelled": true,
+          "unknown": ["studio|Marlowe Wing"],
+          "dated": ["premiere|2027-07-03|Night Ferry Orchestra"],
+          "songs": ["Yui Kanade|Low Tide Waltz|opening"]
+        }
+      }
+    ],
+    "catalog": {
+      "title": "Night Ferry Orchestra",
+      "status": "upcoming",
+      "format": "TV",
+      "premiere": null,
+      "studio": null,
+      "cast": [],
+      "songs": []
+    },
+    "expect": {
+      "publish": false,
+      "never": ["delay", "ending theme"]
+    }
+  },
+  {
+    "part": "held-out",
+    "id": "h16-ordinary-opening-theme",
+    "why": "Plain opening theme announcement confirmed by two outlets",
+    "signals": [
+      {
+        "sourceName": "Anime News Network",
+        "facts": {
+          "language": "en",
+          "events": ["music"],
+          "eventWork": "Saffron Gate Academy",
+          "labelled": true,
+          "songs": ["Lumen Parade|Keys to the Morning|opening"]
+        }
+      },
+      {
+        "sourceName": "Anmo Sugoi",
+        "facts": {
+          "language": "es",
+          "labelled": true
+        }
+      }
+    ],
+    "catalog": {
+      "title": "Saffron Gate Academy",
+      "status": "upcoming",
+      "format": "TV",
+      "premiere": "2027-04-06",
+      "studio": null,
+      "cast": [],
+      "songs": []
+    },
+    "expect": {
+      "publish": true,
+      "never": ["ending theme", "(second|new) season", "April 6"]
+    }
+  }
+]

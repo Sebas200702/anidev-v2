@@ -38,17 +38,17 @@ describe('artistDetailCacheKey', () => {
 describe('artistDetailCache', () => {
   it('keeps the versioned detail key and its stale twin', () => {
     expect(artistDetailCache.key(4214)).toBe(
-      'music:artist-detail:detail:v5:4214'
+      'music:artist-detail:detail:v9:4214'
     )
     expect(artistDetailCache.staleKey(4214)).toBe(
-      'music:artist-detail:detail:v5:4214:stale'
+      'music:artist-detail:detail:v9:4214:stale'
     )
   })
 
   it('writes the fresh copy with the medium TTL', async () => {
     await artistDetailCache.set(4214, { id: 4214 } as never)
     expect(cacheSet).toHaveBeenCalledWith(
-      'music:artist-detail:detail:v5:4214',
+      'music:artist-detail:detail:v9:4214',
       { id: 4214 },
       { ttlSeconds: CacheTtl.Medium }
     )

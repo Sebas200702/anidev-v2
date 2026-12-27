@@ -17,6 +17,7 @@ import {
   animeStaffFixture,
   animeTimelineFixture,
 } from '@anime/fixtures'
+import { newsArticleRowFixture, newsCardFixture } from '@news/fixtures'
 import { musicLandingFixture } from '@music/fixtures/music-landing'
 import { mangaLandingFixture } from '@manga/fixtures/manga-landing'
 import { mangaCalendarFixture } from '@manga/fixtures/manga-calendar'
@@ -31,6 +32,14 @@ import {
 } from '@music/__tests__/fixtures/music-response-fixtures'
 import { mangaHeroFixture } from '@manga/showcase/fixtures'
 import { searchAllGroupsFixture } from '@search/fixtures'
+import { artistDetailFixture } from '@music/fixtures/artist-detail'
+import {
+  characterProfileFixture,
+  personProfileFixture,
+} from '@people/showcase/fixtures-profile'
+import { mediaItemsFixture } from '@people/showcase/fixtures-media'
+import { magazinePageFixture } from '@producer/showcase/fixtures-magazine'
+import { studioPageFixture } from '@producer/showcase/fixtures-studio'
 import type { CacheVersionName } from '@lib/cache/versions'
 
 /** Every optional field set, so the guard sees the whole shape. */
@@ -60,6 +69,8 @@ export const GUARDED_PAYLOADS: Partial<Record<CacheVersionName, unknown>> = {
     rows: [{ id: 1, name: 'Berserk' }],
   },
   animeFull: animeFullFixture,
+  newsArticle: newsArticleRowFixture,
+  newsList: { items: [newsCardFixture], total: 1 },
   animeCharacters: animeCharactersFixture,
   animeStaff: animeStaffFixture,
   animeList: animeCardFixture,
@@ -107,6 +118,13 @@ export const GUARDED_PAYLOADS: Partial<Record<CacheVersionName, unknown>> = {
   mangaFull: mangaHeroFixture,
   mangaList: mangaCardFixture,
   searchAll: searchAllGroupsFixture,
+  characterProfile: characterProfileFixture,
+  personProfile: personProfileFixture,
+  peopleMedia: mediaItemsFixture(1),
+  artistDetail: artistDetailFixture,
+  artistMedia: mediaItemsFixture(1),
+  producerStudioPage: studioPageFixture,
+  producerMagazinePage: magazinePageFixture,
 }
 
 /** Versioned caches with no fixture yet: bump them by hand on any change. */
@@ -130,8 +148,6 @@ export const UNGUARDED: readonly CacheVersionName[] = [
   'musicArtistSearch',
   'mangaRelated',
   'mangaPageList',
-  'producerStudioPage',
-  'producerMagazinePage',
   'richTextLinks',
   'searchTrending',
   'searchPreview',
@@ -143,13 +159,11 @@ export const UNGUARDED: readonly CacheVersionName[] = [
   'characterSearch',
   'characterBrowseCount',
   'personSearch',
-  'characterProfile',
   'characterAppearances',
   'personVoices',
   'personCredits',
   'personDecadeAnime',
   'personPositionCredits',
-  'artistDetail',
   'episodePlayback',
   'guestUpload',
 ]

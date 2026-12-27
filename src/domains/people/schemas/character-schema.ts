@@ -30,10 +30,16 @@ export const characterProfileSchema = characterCardSchema.extend({
   about: z.string().nullable(),
   gender: z.string().nullable(),
   dateOfBirth: z.string().nullable(),
+  birthday: z.string().nullable(),
   bloodType: z.string().nullable(),
   height: z.number().nullable(),
   weight: z.number().nullable(),
   age: z.string().nullable(),
+  hairColor: z.string().nullable(),
+  eyeColor: z.string().nullable(),
+  /** Occupations, species, likes… per fact kind. */
+  facts: z.record(z.string(), z.array(z.string())),
+  links: z.array(z.object({ label: z.string(), href: z.string() })),
   voiceActors: z.array(
     z.object({
       language: z.string(),

@@ -10,7 +10,8 @@
  * `aria-current="page"` on the active tab, sliding one shared underline
  * under it (`indicator.ts`). Lists only tabs with content (see
  * `getDetailSections`); renders nothing with a single tab. Scrolls
- * horizontally on narrow screens; every link is a ≥44px target.
+ * horizontally on narrow screens, keeping the active tab in view; every link
+ * is a ≥44px target.
  *
  * @example
  * ```astro
@@ -40,6 +41,7 @@ const tabs = sections.map((section) => ({
 <script>
   import { initMediaGallery } from '@anime/components/anime-media-gallery/script'
   import { initThemePlayer } from '@anime/components/theme-player/script'
+  import { watchTabBars } from '@components/entity-page/tab-scroll'
   import { initImageViewers } from '@components/image-viewer/script'
   import { initAnimeTabs } from './script'
 
@@ -55,6 +57,7 @@ const tabs = sections.map((section) => ({
     return () => disposers.forEach((dispose) => dispose())
   }
 
+  watchTabBars()
   let dispose = init()
   document.addEventListener('astro:page-load', () => {
     dispose()
@@ -71,7 +74,7 @@ const tabs = sections.map((section) => ({
       data-slug={slug}
       class="group/tabs border-border border-b"
     >
-      <ul class="relative -mb-px flex gap-1 overflow-x-auto">
+      <ul data-tab-bar class="relative -mb-px flex gap-1 overflow-x-auto">
         {tabs.map(({ id, label, TabIcon }) => (
           <li class="shrink-0">
             <a

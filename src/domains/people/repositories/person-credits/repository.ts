@@ -90,7 +90,8 @@ export const personCreditsRepository = {
   async getArtistIds(malId: number): Promise<number[]> {
     return wrapDb('[GET_PERSON_ARTISTS]', { malId }, async () => {
       const result = await db.execute<{ id: number }>(
-        sql`SELECT id FROM artist WHERE mal_id = ${malId}`
+        sql`SELECT id FROM artist
+          WHERE mal_id = ${malId} AND merged_into IS NULL`
       )
       return result.rows.map(({ id }) => id)
     })

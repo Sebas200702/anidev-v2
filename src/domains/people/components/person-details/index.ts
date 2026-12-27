@@ -6,7 +6,6 @@
 
 export { default as PersonDetails } from './person-details.astro'
 export {
-  formatBirthday,
   getDecadeBars,
   getPersonAbout,
   getPersonInfoRows,

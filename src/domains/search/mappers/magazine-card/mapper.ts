@@ -3,7 +3,7 @@
  *
  * @module domains/search/mappers/magazine-card/mapper
  */
-import { toProducerLogoUrl } from '@search/mappers/studio-card'
+import { toMagazineLogoUrl } from '@search/mappers/studio-card'
 import type { MagazineSearchCard, MagazineSearchRow } from '@search/types'
 
 /**
@@ -28,5 +28,5 @@ export const mapMagazineCard = ({
     topMangaId != null && topMangaTitle != null
       ? { malId: topMangaId, title: topMangaTitle }
       : null,
-  imageUrl: toProducerLogoUrl(malId, hasLogo),
+  imageUrl: toMagazineLogoUrl(malId, hasLogo),
 })

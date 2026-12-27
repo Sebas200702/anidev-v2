@@ -141,6 +141,20 @@ const ROWS: Row[] = (
       86400,
     ],
     [
+      'newsArticleCache',
+      '@news/cache/news/cache',
+      [5],
+      'news:article:v2:5',
+      3600,
+    ],
+    [
+      'newsListCache',
+      '@news/cache/news/cache',
+      ['all'],
+      'news:list:v2:all',
+      1800,
+    ],
+    [
       'calendarWeekCache',
       '@anime/cache/calendar/cache',
       ['2026-12-21'],
@@ -256,7 +270,7 @@ const ROWS: Row[] = (
       'artistDetailCache',
       '@music/cache/artist-detail/cache',
       [5],
-      'music:artist-detail:detail:v5:5',
+      'music:artist-detail:detail:v9:5',
       3600,
     ],
     [
@@ -270,7 +284,7 @@ const ROWS: Row[] = (
       'artistSearchCache',
       '@music/cache/artist-search/cache',
       [{ q: 'a', page: 1 }],
-      'music:artist-search:v3:{"page":1,"q":"a"}',
+      'music:artist-search:v5:{"page":1,"q":"a"}',
       3600,
     ],
     [
@@ -294,7 +308,7 @@ const ROWS: Row[] = (
       'music-src:5',
       86400,
     ],
-    ['musicCache', '@music/cache/music/cache', [5], 'music:details:v2:5', 3600],
+    ['musicCache', '@music/cache/music/cache', [5], 'music:details:v3:5', 3600],
     [
       'descriptionLinksCache',
       '@people/cache/description-links/cache',
@@ -320,14 +334,14 @@ const ROWS: Row[] = (
       'producerStudioPageCache',
       '@producer/cache/producer-cache/cache',
       [5],
-      'producer:details:studio-page:v3:5',
+      'producer:details:studio-page:v6:5',
       86400,
     ],
     [
       'producerMagazinePageCache',
       '@producer/cache/producer-cache/cache',
       [5],
-      'producer:details:magazine-page:v3:5',
+      'producer:details:magazine-page:v6:5',
       86400,
     ],
     [
@@ -341,14 +355,14 @@ const ROWS: Row[] = (
       'homeTrendingCache',
       '@search/cache/home-trending/cache',
       [],
-      'search:home-trending:v4',
+      'search:home-trending:v7',
       86400,
     ],
     [
       'catalogSearchAllCache',
       '@search/cache/search-all/cache',
       [{ q: 'a' }],
-      'search:all:v5:{"q":"a"}',
+      'search:all:v6:{"q":"a"}',
       3600,
     ],
     [
@@ -369,21 +383,21 @@ const ROWS: Row[] = (
       'searchPreviewCache',
       '@search/cache/search-preview/cache',
       [{ type: 'anime', id: 5 }],
-      'search:preview:v4:anime:5',
+      'search:preview:v6:anime:5',
       86400,
     ],
     [
       'searchStudiosCache',
       '@search/cache/search-producers/cache',
       [{ q: 'a' }],
-      'producer:list:search:v4:studios:{"q":"a"}',
+      'producer:list:search:v6:studios:{"q":"a"}',
       86400,
     ],
     [
       'searchMagazinesCache',
       '@search/cache/search-producers/cache',
       [{ q: 'a' }],
-      'producer:list:search:v4:magazines:{"q":"a"}',
+      'producer:list:search:v6:magazines:{"q":"a"}',
       86400,
     ],
     [
@@ -474,7 +488,7 @@ beforeEach(() => {
 
 describe('defineCache definitions', () => {
   it('covers every definition', () => {
-    expect(ROWS).toHaveLength(58)
+    expect(ROWS).toHaveLength(60)
   })
 
   it.each(ROWS)('$name keeps key, stale key and TTLs', async (row) => {

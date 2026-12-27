@@ -34,7 +34,9 @@ vi.mock('@music/repositories/anime-music', () => ({
 vi.mock('@media/repositories/manga-media', () => factories.manga())
 vi.mock('@music/services/music-cover', () => factories.musicCover())
 vi.mock('@media/repositories/episode-media', () => factories.episode())
+vi.mock('@media/repositories/artist-media', () => factories.artist())
 vi.mock('@media/repositories/staff-media', () => factories.staff())
+vi.mock('@media/repositories/magazine-media', () => factories.magazine())
 vi.mock('@media/repositories/producer-media', () => factories.producer())
 vi.mock('@media/repositories/character-media', () => factories.character())
 vi.mock('@media/repositories/anime-media', () => factories.anime())
@@ -129,6 +131,21 @@ describe('resolveMediaAssets', () => {
     expect(staffGet).toHaveBeenCalledWith({
       mediaType: MediaType.POSTER,
       staffId: 3,
+    })
+  })
+
+  it('dispatches artist paths to the artist repository', async () => {
+    h.artistGet.mockResolvedValue([])
+    await resolveMediaAssets({
+      entityType: MediaEntity.ARTIST,
+      entityId: 7,
+      mediaType: MediaType.POSTER,
+      mediaSize: MediaSize.DEFAULT,
+      mediaId: 1,
+    })
+    expect(h.artistGet).toHaveBeenCalledWith({
+      mediaType: MediaType.POSTER,
+      artistId: 7,
     })
   })
 

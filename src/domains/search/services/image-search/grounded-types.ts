@@ -6,6 +6,9 @@
 
 import type { AnimeDB } from '@anime/types'
 
+/** Most entries sent in one call. */
+export const GROUNDED_MAX_ENTRIES = 8
+
 /** Small image sent to the model. */
 export type Thumbnail = { mimeType: string; base64: string }
 

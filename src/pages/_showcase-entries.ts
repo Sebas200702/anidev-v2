@@ -11,6 +11,7 @@ import { authShowcaseEntries } from '@auth/showcase'
 import { sharedShowcaseEntries } from '@components/showcase'
 import { mangaShowcaseEntries } from '@manga/showcase'
 import { musicShowcaseEntries } from '@music/showcase'
+import { newsShowcaseEntries } from '@news/showcase'
 import { partyShowcaseEntries } from '@party/showcase'
 import { peopleShowcaseEntries } from '@people/showcase'
 import { playerShowcaseEntries } from '@player/showcase'
@@ -24,6 +25,7 @@ export const showcaseEntries = [
   ...animeShowcaseEntries,
   ...mangaShowcaseEntries,
   ...musicShowcaseEntries,
+  ...newsShowcaseEntries,
   ...partyShowcaseEntries,
   ...peopleShowcaseEntries,
   ...playerShowcaseEntries,

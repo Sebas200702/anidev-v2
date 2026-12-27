@@ -11,6 +11,7 @@ import type {
 import type { ArtistDetail } from '@music/types'
 import { toMediaPlaceholderUrl } from '@utils/media-placeholder'
 import { formatNumber, joinParts } from './format'
+import { buildProfileRows } from './profile-rows'
 
 /** Portrait of the hero: the staff poster, else the staff placeholder plate. */
 export const getArtistPortrait = ({ imageUrl }: ArtistDetail): string =>
@@ -39,14 +40,13 @@ export const buildArtistKicker = (
  * @returns `Born Jan 21, 1980 · Niihama, Ehime, Japan`, or `undefined`
  */
 export const buildArtistSubtitle = ({
+  nameNative,
   birthday,
   info,
 }: ArtistDetail): string | undefined => {
   const hometown = info.find(({ label }) => label === 'Hometown')?.value
-  return (
-    joinParts([birthday ? `Born ${birthday}` : undefined, hometown]) ||
-    undefined
-  )
+  const born = birthday ? `Born ${birthday}` : undefined
+  return joinParts([nameNative ?? undefined, born, hometown]) || undefined
 }
 
 /**
@@ -86,10 +86,8 @@ export const buildArtistInfoRows = (
   voiceRoles: number,
   voicesHref: string
 ): EntityInfoRow[] => {
-  const { birthday, info, themes, openings, endings, anime } = artist
-  const rows: EntityInfoRow[] = []
-  if (birthday) rows.push({ label: 'Born', value: birthday })
-  rows.push(...info)
+  const { info, themes, openings, endings, anime } = artist
+  const rows: EntityInfoRow[] = [...buildProfileRows(artist), ...info]
   if (themes > 0) {
     const split = joinParts(
       [openings > 0 && `${openings} OP`, endings > 0 && `${endings} ED`],

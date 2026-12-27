@@ -17,7 +17,17 @@ describe('mapProducerCard', () => {
 describe('mapProducerDetails', () => {
   it('takes the first title as name and zero-fills missing roles', () => {
     const details = mapProducerDetails({
-      producer: { malId: 4, established: '1998-10-01', about: null },
+      producer: {
+        malId: 4,
+        established: '1998-10-01',
+        about: null,
+        website: null,
+        country: null,
+        nameNative: null,
+        headquarters: null,
+        publisher: null,
+        demographic: null,
+      },
       titles: [
         { title: 'Bones', type: 'Default' },
         { title: 'ボンズ', type: 'Japanese' },
@@ -38,7 +48,17 @@ describe('mapProducerDetails', () => {
 
   it('counts manga publisher and imprint credits', () => {
     const { counts } = mapProducerDetails({
-      producer: { malId: 1, established: null, about: null },
+      producer: {
+        malId: 1,
+        established: null,
+        about: null,
+        website: null,
+        country: null,
+        nameNative: null,
+        headquarters: null,
+        publisher: null,
+        demographic: null,
+      },
       titles: [{ title: 'Shueisha', type: 'Default' }],
       credits: [
         { role: 'publisher', works: 40 },
@@ -55,7 +75,17 @@ describe('mapProducerDetails', () => {
 
   it('falls back to a generic name without titles', () => {
     const details = mapProducerDetails({
-      producer: { malId: 9, established: null, about: null },
+      producer: {
+        malId: 9,
+        established: null,
+        about: null,
+        website: null,
+        country: null,
+        nameNative: null,
+        headquarters: null,
+        publisher: null,
+        demographic: null,
+      },
       titles: [],
       credits: [],
     })

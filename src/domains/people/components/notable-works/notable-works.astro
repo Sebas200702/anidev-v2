@@ -1,0 +1,66 @@
+---
+/**
+ * NotableWorks — the works a person is known for.
+ *
+ * @module domains/people/components/notable-works
+ * @remarks
+ * Works the catalog holds are poster cards, two rows before "Read more" (a
+ * visually hidden checkbox, no JavaScript); the rest are plain chips. Without
+ * posters only the chips show. The heading counts every work.
+ *
+ * @example
+ * ```astro
+ * <NotableWorks works={profile.notableWorks} total={13} />
+ * ```
+ */
+import { ENTITY_CARD_GRID, EntitySection } from '@components/entity-page'
+import { CreditCard } from '@people/components/credit-card'
+import type { PersonProfile } from '@people/types'
+import { getToggleClass, POSTER_CLAMP } from './helpers'
+
+interface Props {
+  works: PersonProfile['notableWorks']
+  total: number
+}
+
+const { works, total } = Astro.props as Props
+const { cards, others } = works
+const toggle = getToggleClass(cards.length)
+---
+
+{
+  (cards.length > 0 || others.length > 0) && (
+    <EntitySection id="notable-works" title="Notable works" kanji="代表作">
+      <p slot="meta" class="plate-label">{total}</p>
+      {cards.length > 0 && (
+        <div class="group/works @container flex flex-col items-start gap-4">
+          {toggle !== null && (
+            <input id="notable-works-toggle" type="checkbox" class="peer sr-only" aria-controls="notable-works-list" />
+          )}
+          <ul id="notable-works-list" class:list={['w-full', ENTITY_CARD_GRID]}>
+            {cards.map((work) => <CreditCard credit={work} kind={work.type} class={POSTER_CLAMP} />)}
+          </ul>
+          {toggle !== null && (
+            <label
+              for="notable-works-toggle"
+              class:list={['font-label text-editorial-ink peer-focus-visible:outline-focus cursor-pointer text-xs font-bold tracking-[0.18em] uppercase peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4', toggle]}
+            >
+              <span class="group-has-checked/works:hidden">Read more</span>
+              <span class="hidden group-has-checked/works:inline">Read less</span>
+            </label>
+          )}
+        </div>
+      )}
+      {others.length > 0 && (
+        <div class="flex flex-wrap items-center gap-2">
+          {cards.length > 0 && <p class="plate-label mr-1">Also known for</p>}
+          <ul class="contents">
+            {others.map((name) => (
+              <li class="border-border text-on-surface-muted max-w-full rounded-full border px-3 py-1 text-sm wrap-anywhere">{name}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </EntitySection>
+  )
+}

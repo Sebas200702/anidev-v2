@@ -13,6 +13,7 @@ describe('navigation links', () => {
       ['Manga', '/manga'],
       ['Music', '/music'],
       ['Calendar', '/calendar'],
+      ['News', '/news'],
     ])
   })
 
@@ -22,6 +23,7 @@ describe('navigation links', () => {
       ['Manga', '/manga'],
       ['Music', '/music'],
       ['Calendar', '/calendar'],
+      ['News', '/news'],
     ])
   })
 })

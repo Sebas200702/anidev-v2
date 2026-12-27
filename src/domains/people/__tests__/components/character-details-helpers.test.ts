@@ -2,10 +2,10 @@ import { describe, expect, it } from 'vitest'
 import {
   getCharacterInfoRows,
   getCharacterKicker,
-  getCharacterProfile,
   getCharacterStat,
   getCharacterTabs,
 } from '@people/components/character-details/helpers'
+import { getCharacterProfile } from '@people/components/character-details/facts'
 import { getVoiceLanguages } from '@people/components/voice-actors/helpers'
 import type { CharacterProfile } from '@people/types'
 
@@ -19,10 +19,15 @@ const profile: CharacterProfile = {
   about: 'Eyes: brown\nHair: black,',
   gender: 'Male',
   dateOfBirth: null,
+  birthday: null,
   bloodType: null,
   height: null,
   weight: null,
   age: null,
+  hairColor: null,
+  eyeColor: null,
+  facts: {},
+  links: [],
   voiceActors: [
     { language: 'English', actors: [actor(1), actor(2)] },
     { language: 'Japanese', actors: [actor(3)] },
@@ -31,7 +36,7 @@ const profile: CharacterProfile = {
 
 describe('character page helpers', () => {
   it('lists only the tabs with data, as real links with counts', () => {
-    expect(getCharacterTabs(profile, { total: 10 })).toEqual([
+    expect(getCharacterTabs(profile, { total: 10, media: [] })).toEqual([
       {
         id: 'overview',
         label: 'Overview',
@@ -52,9 +57,9 @@ describe('character page helpers', () => {
       },
     ])
     const bare = { ...profile, voiceActors: [] }
-    expect(getCharacterTabs(bare, { total: 0 }).map(({ id }) => id)).toEqual([
-      'overview',
-    ])
+    expect(
+      getCharacterTabs(bare, { total: 0, media: [] }).map(({ id }) => id)
+    ).toEqual(['overview'])
   })
 
   it('shows favorites with the works count, and nothing when unknown', () => {

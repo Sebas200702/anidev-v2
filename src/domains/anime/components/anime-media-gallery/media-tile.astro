@@ -37,9 +37,13 @@ interface Props {
   hasPreview: boolean
   /** The anime's catalog trailer id (the media list only has proxy URLs). */
   trailerYoutubeId?: string | null
+  /** Show the kind tag over the image. */
+  hasKindTag: boolean
+  /** Whole logo on a mid-gray plate, with no scrim over it. */
+  isLogo?: boolean
 }
 
-const { item, shape, title, backdropUrl, hasPreview, trailerYoutubeId } =
+const { item, shape, title, backdropUrl, hasPreview, trailerYoutubeId, hasKindTag, isLogo } =
   Astro.props as Props
 const isVideo = isVideoMedia(item)
 const kindLabel = isVideo
@@ -47,7 +51,7 @@ const kindLabel = isVideo
   : (item.label ??
     MEDIA_TYPE_LABELS[item.mediaType.toLowerCase()] ??
     `${item.mediaType.charAt(0).toUpperCase()}${item.mediaType.slice(1)}`)
-const isArt = isTransparentArt(item)
+const isArt = isLogo || isTransparentArt(item)
 const imageUrl = isVideo ? backdropUrl : item.url
 const trailerId = getTileTrailerId(item, trailerYoutubeId)
 const trailerRef = trailerId ? { id: trailerId } : undefined
@@ -84,9 +88,10 @@ const linkProps = trailerRef
     href={trailerRef ? undefined : item.url}
     {...linkProps}
     class:list={[
-      'group border-border hover:border-border-strong focus-visible:outline-focus bg-surface-raised relative block h-full w-full cursor-pointer overflow-hidden rounded-lg border text-left focus-visible:outline-2 focus-visible:outline-offset-2',
+      'group border-border hover:border-border-strong focus-visible:outline-focus relative block h-full w-full cursor-pointer overflow-hidden rounded-lg border text-left focus-visible:outline-2 focus-visible:outline-offset-2',
       // Manga volume covers stand like books, with their spines.
       item.mediaType.toLowerCase() === 'volume' && 'manga-spine',
+      isLogo ? 'bg-neutral-400' : 'bg-surface-raised',
     ]}
   >
     <Picture
@@ -97,10 +102,14 @@ const linkProps = trailerRef
       imageStyles={`h-full w-full transition-transform duration-300 group-hover:scale-[1.03] motion-reduce:transition-none ${isArt ? '*:object-contain! *:p-4' : ''}`}
       alt=""
     />
-    <span
-      aria-hidden="true"
-      class="from-scrim/70 absolute inset-x-0 bottom-0 h-1/3 bg-linear-to-t to-transparent"
-    ></span>
+    {
+      !isLogo && (
+        <span
+          aria-hidden="true"
+          class="from-scrim/70 absolute inset-x-0 bottom-0 h-1/3 bg-linear-to-t to-transparent"
+        />
+      )
+    }
     {
       isVideo && (
         <span class="bg-editorial-accent text-on-brand rounded-editorial shadow-hard-sm absolute top-1/2 left-1/2 flex size-12 -translate-1/2 items-center justify-center transition-transform duration-200 group-hover:scale-105 motion-reduce:transition-none">
@@ -108,11 +117,15 @@ const linkProps = trailerRef
         </span>
       )
     }
-    <span
-      class="plate-label text-on-surface bg-surface/85 rounded-editorial absolute bottom-2 left-2 px-2 py-1 before:hidden"
-    >
-      {kindLabel}
-    </span>
+    {
+      hasKindTag && (
+        <span
+          class="plate-label text-on-surface bg-surface/85 rounded-editorial absolute bottom-2 left-2 px-2 py-1 before:hidden"
+        >
+          {kindLabel}
+        </span>
+      )
+    }
   </Tag>
   {
     trailerRef && (

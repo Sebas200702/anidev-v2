@@ -9,6 +9,7 @@ export {
   IconArrowLeft,
   IconArrowRight,
   IconArrowUpRight,
+  IconAward,
   IconBook,
   IconBook2,
   IconBookmark,

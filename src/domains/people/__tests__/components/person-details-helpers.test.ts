@@ -7,7 +7,6 @@ import {
   isVoiceActor,
 } from '@people/components/person-details/helpers'
 import {
-  formatBirthday,
   getDecadeBars,
   getPersonInfoRows,
 } from '@people/components/person-details/facts'
@@ -23,6 +22,17 @@ const person = (counts: Partial<PersonProfile['counts']>): PersonProfile => ({
   birthday: '1983-06-08',
   gender: null,
   about: null,
+  birthplace: null,
+  bloodType: null,
+  height: null,
+  nameNative: null,
+  deathDate: null,
+  activeFrom: null,
+  activeTo: null,
+  facts: {},
+  notableWorks: { cards: [], others: [] },
+  awards: [],
+  links: [],
   counts: { voices: 0, animeCredits: 0, mangaCredits: 0, music: 0, ...counts },
 })
 const stats: PersonStats = {
@@ -73,17 +83,14 @@ describe('person page helpers', () => {
   })
 
   it('offers only the tabs with data', () => {
-    expect(getPersonTabs(person({})).map(({ id }) => id)).toEqual(['overview'])
     expect(
-      getPersonTabs(person({ voices: 2, animeCredits: 3 })).map(({ id }) => id)
+      getPersonTabs(person({}), { media: [] }).map(({ id }) => id)
+    ).toEqual(['overview'])
+    expect(
+      getPersonTabs(person({ voices: 2, animeCredits: 3 }), { media: [] }).map(
+        ({ id }) => id
+      )
     ).toEqual(['overview', 'credits', 'roles'])
-  })
-
-  it('formats birthdays and falls back to nothing', () => {
-    expect(formatBirthday('1983-06-08')).toBe('June 8, 1983')
-    expect(formatBirthday('1983')).toBe('1983')
-    expect(formatBirthday('June?')).toBe('')
-    expect(formatBirthday(null)).toBe('')
   })
 
   it('uses Japanese aliases as subtitle, else the birth date', () => {
