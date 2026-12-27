@@ -18,15 +18,13 @@ import type {
   ReportedFacts,
 } from './types'
 
-type Part =
-  'format' | 'previous' | 'studio' | 'source' | 'premise' | 'cast' | 'staff'
+type Part = 'format' | 'previous' | 'studio' | 'source' | 'cast' | 'staff'
 
 const DEFAULT: Part[] = [
   'format',
   'previous',
   'studio',
   'source',
-  'premise',
   'cast',
   'staff',
 ]
@@ -34,15 +32,12 @@ const DEFAULT: Part[] = [
 const BY_EVENT: Partial<Record<NewsEvent, Part[]>> = {
   death: [],
   business: [],
-  license: ['source', 'premise'],
+  license: ['source'],
   cast: ['format', 'cast', 'studio', 'source'],
   staff: ['format', 'staff', 'studio', 'source'],
-  music: ['format', 'previous', 'source', 'premise'],
-  'new-manga': ['source', 'premise'],
+  music: ['format', 'previous', 'source'],
+  'new-manga': ['source'],
 }
-
-const list = (label: string, values: string[]) =>
-  values.length ? `${label}: ${values.slice(0, 4).join(', ')}` : ''
 
 const season = ({ title, from, episodes }: CatalogSeason) => {
   const aired = from ? ` aired ${writtenDate(from)}` : ''
@@ -58,14 +53,11 @@ const lines = (
 ): Record<Part, string[]> => {
   const { source, sourceTitle } = context
   const own = (values: string[]) => (isOfNews ? values : [])
-  const premise = [
-    list('Genres', context.genres),
-    list('themes', context.themes),
-    list('audience', context.demographics),
-  ].filter(Boolean)
   const work = sourceTitle
     ? `Source work: ${sourceTitle} (${source?.toLowerCase() ?? 'manga'}).`
-    : source && `Adapted from: ${source.toLowerCase()}.`
+    : source &&
+      source.toLowerCase() !== 'original' &&
+      `Adapted from: ${source.toLowerCase()}.`
   return {
     format: own(context.format ? [`Type of ${name}: ${context.format}.`] : []),
     previous: context.previous.slice(-3).map(season).filter(Boolean),
@@ -75,7 +67,6 @@ const lines = (
         : []
     ),
     source: work ? [work] : [],
-    premise: premise.length ? [`${premise.join('; ')}.`] : [],
     cast: own(
       context.cast
         .slice(0, 4)
@@ -110,6 +101,13 @@ export const contextDates = (context: CatalogContext): DatedFact[] =>
     from ? [{ role: 'premiere' as const, value: from, subject: title }] : []
   )
 
+/** "January 7 at 24:00" is January 8: outlets keep the broadcaster's day. */
+const isLateNight = (said: string, ours: string) => {
+  const year = said.startsWith('-') ? ours.slice(0, 4) : said.slice(0, 4)
+  const next = Date.parse(`${year}${said.slice(-6)}`) + 24 * 60 * 60 * 1000
+  return /-\d\d-\d\d$/.test(said) && Date.parse(ours) === next
+}
+
 /**
  * Our entry of the announced season against the news: only that entry can
  * contradict it, an earlier season may differ.
@@ -130,7 +128,10 @@ export const contextConflicts = (
     }
     const isStart =
       claim.kind === 'date' && roleGroup(claim.date.role) === 'premiere'
-    return isStart && from && !overlaps(claim.date.value, from)
+    return isStart &&
+      from &&
+      !overlaps(claim.date.value, from) &&
+      !isLateNight(claim.date.value, from)
       ? [
           `The date differs: ${writtenDate(claim.date.value)} (news) vs ` +
             `${writtenDate(from)} (our catalog)`,

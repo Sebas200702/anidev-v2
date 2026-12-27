@@ -15,6 +15,8 @@ export interface ToolDefinition<I extends z.ZodType, O extends z.ZodType> {
    * pages fill with a placeholder must be nullable.
    */
   outputSchema: O
+  /** Shows the result as short lines instead of JSON, for fewer tokens. */
+  toLines?: (output: z.output<O>) => string[]
   /** Reads through a domain service; never writes. */
   run: (input: z.output<I>) => Promise<unknown>
   /**

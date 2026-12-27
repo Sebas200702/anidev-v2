@@ -30,6 +30,8 @@ export const findStory = async (
       sourceName: newsSignal.sourceName,
       title: newsSignal.title,
       facts: newsSignal.facts,
+      url: newsSignal.url,
+      publishedAt: newsSignal.publishedAt,
     })
     .from(newsSignal)
     .where(eq(newsSignal.storyId, storyId))

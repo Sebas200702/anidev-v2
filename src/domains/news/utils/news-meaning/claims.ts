@@ -35,7 +35,10 @@ export const oldAsNews = (sentence: string, { claims }: Told): string[] => {
     .filter((claim) => claim.novelty !== 'background')
     .map(wordOf)
   return claims
-    .filter((claim) => claim.novelty === 'background')
+    .filter(
+      ({ novelty, isContext }) =>
+        novelty === 'background' && (!isContext || NEWS.test(sentence))
+    )
     .map(wordOf)
     .filter(
       (value) =>
@@ -54,6 +57,8 @@ const RULES: [RegExp, (story: Told) => boolean][] = [
     /\b(?:theme|opening|ending|insert) (?:songs|themes)\b/gi,
     ({ claims }) => claims.filter(({ kind }) => kind === 'song').length > 1,
   ],
+  // Nobody left a job: the page just lists it.
+  [/\b(?:previously|already) (?:worked|served|joined)\b/gi, () => false],
   [/\b(?:connected|related|linked|tied) to\b/gi, () => false],
   [
     /\b(?:new|next|upcoming|another) season\b/gi,
@@ -74,10 +79,10 @@ const RULES: [RegExp, (story: Told) => boolean][] = [
         (claim) => claim.kind === 'date' && STARTS.includes(claim.date.role)
       ),
   ],
-  // A video weeks old reads as today's otherwise.
+  // A video weeks old reads as today's unless it is the news.
   [
     /\b(?:fresh|brand[- ]new|new (?:trailer|teaser|promo(?:tional)? video|video))\b/gi,
-    () => false,
+    ({ events }) => events.includes('trailer'),
   ],
 ]
 const RELATION = /\b(sequel|prequel|spin-?off|remake)\b/gi

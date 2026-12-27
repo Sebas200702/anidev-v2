@@ -18,6 +18,12 @@ export type ClaimValue =
 /** One fact, whoever tells it. */
 export type Claim = ClaimValue & {
   novelty: Novelty
+  /**
+   * Background a page gives of this very work (its start, its platform, its
+   * main cast): it
+   * may be told plainly, only not as announced now.
+   */
+  isContext?: boolean
   /** The outlets that give this very value. */
   outlets: string[]
   /** Our catalog holds it for the entry the news is about. */

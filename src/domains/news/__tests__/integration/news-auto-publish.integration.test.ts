@@ -5,6 +5,7 @@ import { newsArticle, newsStory, newsStoryEntity } from '@db/schemas'
 import { eq } from 'drizzle-orm'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import { answer, facts } from './composer-fakes'
+import { claim, page } from '@news/__tests__/services/gate-fakes'
 
 const env = vi.hoisted(() => ({
   NODE_ENV: 'test',
@@ -18,7 +19,8 @@ vi.mock('@ai/agents/news-writer/agent', () => ({ writeNewsArticle: vi.fn() }))
 vi.mock('@ai/agents/news-checker', () => ({
   checkNewsArticle: async () => ({
     ok: true,
-    output: { agrees: true, findings: [] },
+    provider: 'cloudflare',
+    output: { agrees: true, wrong: [] },
   }),
 }))
 vi.mock('@news/services/news-artwork/service', () => ({
@@ -27,11 +29,25 @@ vi.mock('@news/services/news-artwork/service', () => ({
   },
 }))
 
-/** The shared fake says "soon", which the checker flags. */
+vi.mock('@news/services/source-pages', () => ({
+  readSourcePages: async () => ({ pages: [page], isSuspicious: false }),
+}))
+vi.mock('@ai/agents/news-reader', () => ({
+  readNewsSources: async () => ({
+    main: claim,
+    claims: [claim],
+    provider: 'groq',
+  }),
+  readMainClaim: async () => null,
+}))
+
+/** Every sentence names the date the page gives. */
 const clean = (headline: string) => {
   const fake = answer(headline)
-  const body = [{ subheading: null, text: 'It airs.', factIds: ['f1'] }]
-  return { ...fake, output: { ...fake.output, body } }
+  const standfirst = 'It airs on January 15, 2027.'
+  const body = [{ subheading: null, text: standfirst, factIds: ['f1'] }]
+  const dated = `${headline}: it airs on January 15, 2027`
+  return { ...fake, output: { headline: dated, standfirst, body } }
 }
 
 const load = async () => ({
@@ -108,18 +124,10 @@ describe.skipIf(!enabled)('automatic publication on PostgreSQL', () => {
     expect(row.doubts).toContainEqual({ code: 'sources-changed' })
   })
 
-  it('holds what one outlet alone says', async () => {
+  it('needs no second outlet once the page was read', async () => {
     const id = await story(['Anime Corner'])
     await m.composeStory(id)
-
-    const row = await stored(id)
-    expect(row.status).toBe('draft')
-    expect(row.doubts).toContainEqual(
-      expect.objectContaining({
-        code: 'unconfirmed',
-        detail: expect.stringContaining('Only Anime Corner says it'),
-      })
-    )
+    expect((await stored(id)).status).toBe('published')
   })
 
   it('holds a doubtful link', async () => {

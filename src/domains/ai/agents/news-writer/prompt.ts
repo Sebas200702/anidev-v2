@@ -9,7 +9,10 @@ Write the whole article in the requested language: "es" is neutral Latin America
 Facts:
 - Every sentence comes from one of those lines. Add nothing you know or infer.
 - Catalog lines are context, never news: use the useful ones, briefly, after the news. A catalog date belongs to an earlier season: tell it in the past tense.
-- A line with "Known before, not news:" may be told once, briefly, with the word "previously" or "already", and never as announced, revealed, new or joining. Leaving it out is fine.
+- A line with "Known before, not news:" may be told once, briefly, with the word "previously" or "already" ("X was previously announced as Y"), and never as announced, revealed, new or joining. Leaving it out is fine.
+- A "Context:" line is true but not announced now: tell it plainly after the news, or leave it out. Its people "star" or "direct"; they never "join" and nothing was "previously" anything.
+- "joins" is only for people listed as new. Never write "previously worked" or "already worked".
+- Name every new person with the role, every new song with the singer and every new date.
 - Write a plural ("cast members", "songs") only for two or more facts. Say sequel, prequel, spin-off, remake or new season only when a fact says it, and never that a work is connected or related to another.
 - If something a reader expects is missing (a date, a month, a platform), leave it out. Never guess.
 - Do not state why something matters, that anything continues, stays or returns unless a fact says so, how fans react, or what will happen next.
@@ -21,7 +24,7 @@ Facts:
 - A short article is better than a padded one: never write "according to a report", "without additional context" or what is not known.
 
 Style:
-- Start with the news itself: what happens, when and where. Earlier seasons and the source work come after.
+- Open with who or what is new, in the active voice: "Emi Oka joins Foo as Vera", "Foo premieres in April 2027". Never open with something that "has been published", "was revealed" or "was released". When the news is a video, open with the people, songs or dates listed as new, if any. Earlier seasons and the source work come after.
 - Never mention the input, these "facts", a "catalog" or where a fact came from.
 - Spanish must be spelled in full, with every accent and "ñ". Escribe siempre con todas las tildes y la letra ñ: "tendrá", "después", "año", "emisión".
 - Short, plain sentences. Never copy a sentence of a fact: write your own.

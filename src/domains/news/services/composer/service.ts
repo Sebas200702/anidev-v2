@@ -9,7 +9,6 @@ import {
   newsDraftRepository,
   type StoryRecord,
 } from '@news/repositories/news-draft'
-import { buildStoryInput } from '@news/utils/story-input'
 import { newsPublicChange } from '@news/services/public-change'
 import { blocker, type Mode } from './blocker'
 import { hasNewFacts, noteUnwritten } from './changed'
@@ -17,6 +16,7 @@ import { prepare } from './gate'
 import { loadMaterial } from './material'
 import { storePlaceholder } from './placeholder'
 import { skip } from './skip'
+import { readStorySources } from './sources'
 import type { ComposeResult } from './types'
 import { writeDraft } from './write'
 
@@ -25,14 +25,15 @@ const compose = async (
   previous: ExistingArticle | null,
   mode: Mode
 ): Promise<ComposeResult> => {
-  const built = buildStoryInput(await loadMaterial(story))
+  const read = await readStorySources(await loadMaterial(story))
+  const { built, sources } = read
   // Nothing new behind the headline, no model: a person gets the sources.
   if (!built.main.isFound) {
     return previous
       ? skip(story.id, 'too-few-facts')
       : storePlaceholder(story, built)
   }
-  const { draft, quotaExhausted } = await writeDraft(built)
+  const { draft, quotaExhausted } = await writeDraft(built, sources)
   const isWorthKeeping = previous && previous.composedBy !== 'template'
   if (isWorthKeeping && draft?.composedBy !== 'model') {
     return skip(story.id, 'no-model', quotaExhausted)
@@ -40,7 +41,7 @@ const compose = async (
   if (!draft) return skip(story.id, 'too-few-facts', quotaExhausted)
   // Only the run nobody asked for publishes by itself.
   const canPublish = mode === 'compose'
-  const ready = await prepare(story, built, draft, canPublish)
+  const ready = await prepare(story, read, draft, canPublish)
   const saved = previous
     ? await newsDraftRepository.replaceDraft(
         story.id,

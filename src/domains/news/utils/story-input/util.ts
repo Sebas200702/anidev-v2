@@ -9,7 +9,13 @@ import { againstCatalog } from './held'
 import { mainClaim, newsValues } from './main-claim'
 import { mergeFacts } from './merge'
 import { reportedFacts } from './sentences'
-import type { Claim, StoryEntry, StoryInput, StoryMaterial } from './types'
+import type {
+  Claim,
+  ReportedFacts,
+  StoryEntry,
+  StoryInput,
+  StoryMaterial,
+} from './types'
 
 export const NEWS_LANGUAGE = 'en'
 /** The scraper gives 1 to ids and 0.9 to long titles; one word gets 0.75. */
@@ -31,22 +37,39 @@ const linkedEntry = (entries: StoryEntry[]) =>
 
 const datesOf = (claims: Claim[], novelty: Claim['novelty']) =>
   claims.flatMap((claim) =>
-    claim.kind === 'date' && claim.novelty === novelty ? [claim.date] : []
+    claim.kind === 'date' &&
+    (claim.isContext ? 'new' : claim.novelty) === novelty
+      ? [claim.date]
+      : []
   )
 
-export const buildStoryInput = (material: StoryMaterial): StoryInput => {
-  const merged = mergeFacts(material.signals)
+/**
+ * @param read - The verified claims of the source pages, instead of the facts
+ *   the scraper labelled. Quoted from a page, the main claim is confirmed.
+ */
+export const buildStoryInput = (
+  material: StoryMaterial,
+  read?: ReportedFacts
+): StoryInput => {
+  const merged = read ?? mergeFacts(material.signals)
   const entry = linkedEntry(material.entries)
   const context = (entry?.isMain && entry.context) || null
-  const facts = { ...merged, claims: againstCatalog(merged, context) }
-  const main = mainClaim(facts, context)
+  // What a page tells as new stays new: the catalog is often filled by the
+  // same news.
+  const facts = read
+    ? merged
+    : { ...merged, claims: againstCatalog(merged, context) }
+  const found = mainClaim(facts, context)
+  const main =
+    read && found.isFound ? { ...found, isConfirmed: true, why: '' } : found
   const trailer = facts.claims.find(
     (claim) => claim.kind === 'trailer' && claim.novelty === 'new'
   )
   const written = withinBudget(
     // No source sentence goes to a model, the headline included.
     main.isFound ? reportedFacts(facts, newsValues(facts)) : [],
-    context ? contextLines(context, facts) : []
+    // Read on its pages, an article tells only what stands there.
+    context && !read ? contextLines(context, facts) : []
   )
   return {
     ...facts,

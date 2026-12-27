@@ -35,6 +35,50 @@ the sentence, or of the line that introduces its list:
 - Only `new` is told as news. `background` reaches the writer as "Known before,
   not news". `unknown` reaches no model; the review page shows it.
 
+## Reading the sources
+
+A story with something to stand on (a sure catalog entry or a labelled main
+claim, and no business news) is read on its own pages first
+(`@news/services/source-pages`, `@ai/agents/news-reader`):
+
+- Only Anime News Network, Anime Corner and Anmo Sugoi, two pages at most:
+  HTTPS, robots.txt and host checked on every hop, a public address that is the
+  one connected to, 15 s, 1.5 MB, one request per host every 3 s.
+  `NEWS_PAGES=off` stops it. Page text stays in memory for one draft; it is
+  never stored, cached, logged or put in an error.
+- The mapper (`@news/mappers/source-page`) keeps the visible text of the article
+  as numbered paragraphs, 3,600 characters for all pages: no hidden elements,
+  comments, attributes, credits, related stories or comments of the staff.
+  A paragraph that gives orders to a model (`@news/utils/model-orders`) is left
+  out and the story gets the doubt `orders`.
+- The model has one tool, `read_source`, whose only argument is numbers of this
+  story's sources. It answers in short lines, in a block with a random mark,
+  and ends with what our catalog holds of the linked entry (`C` lines).
+- Only providers with `trainsOnInputs: false` see page text.
+- The answer is one line per claim, `new|kind|value|extras|S1P2|"quote"`, the
+  main one first. A malformed line is dropped.
+- Code keeps a claim only if the quote stands in that paragraph and holds the
+  value (`@news/utils/source-claims`). A year the quote lacks is removed. What
+  no paragraph announces, or says was known, is background. Quotes are discarded.
+- Verified claims replace the labelled facts and confirm the main claim without
+  a second outlet. Where they contradict the labelled facts or the catalog, the
+  story gets `source-conflict`. How new the labels or the catalog call a value
+  no longer matters once a page was read.
+- The headline and the lead are never filtered out. The main claim must be the
+  headline's; when the first answer has none that holds, it is asked for once
+  more, and otherwise the draft is written from the other claims and held.
+- A claim is new, known before (the page says so) or only listed (`Context:`).
+- A story read on its pages gets no catalog lines. A sentence that names no
+  verified value gets the doubt `unsupported`.
+- Gemini writes, then the provider that read the page; nobody after them.
+- The writer sees verified values only. A draft with eight words in a row equal
+  to a page, names apart, is replaced by the plain template.
+
+Without a readable page, an answer or a verified main claim, the labelled facts
+are used as below and the story always waits for a person.
+
+## The main claim and the draft
+
 The main claim is what the headline announces: the cast, staff, songs, start date
 or streaming that are new, or the event itself with its season, relation, part
 and name. When it is missing or not known to be new, no model is called: the
@@ -62,7 +106,7 @@ again, once per change. A draft a person saved, moved or asked to rewrite
 while it is being written stops its publication. Only the run nobody asked
 for publishes by itself.
 
-No source sentence, the headline included, reaches a model. A premiere and a
+No source sentence, the headline included, reaches the writer. A premiere and a
 broadcast are one start; two days for it are a conflict. A merged event with
 `business` is always held.
 
@@ -77,12 +121,16 @@ Any of these is a doubt:
 - type obituary, interview, industry or other, or a merged event `death`;
 - no main catalog entry with confidence 0.9 or more, or an adult link;
 - no artwork for the opening, a language other than `en`, no headline or text;
-- the second reading (`@ai` `checkNewsArticle`, another provider and another
-  model family than the writer's) disagrees or could not run; it runs only when
+- the second reading (`@ai` `checkNewsArticle`) disagrees or could not run. It
+  compares the draft, sentence by sentence, with the same pages, by a provider
+  that does not train on them and neither read them first nor wrote the draft,
+  of another model family than the writer's. It answers only with the numbers
+  of the wrong sentences. It runs only when
   nothing else holds the draft, the daily limit included;
-- a main claim nobody else gives (`unconfirmed`): it needs the same value from
-  two outlets, or our catalog's entry of the news holding it. The doubt quotes the
-  sentence that tells the claim and names who alone says it;
+- a source page that gives orders to a model (`orders`), or a sentence that
+  names nothing quoted from a page (`unsupported`);
+- a main claim no model read and code verified on a source page
+  (`unconfirmed`). The doubt quotes the sentence that tells the claim;
 - a link, e-mail address or social handle in the text;
 - sources or links that arrived while the draft was written;
 - any error while gathering the evidence.

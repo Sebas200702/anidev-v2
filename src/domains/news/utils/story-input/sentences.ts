@@ -28,6 +28,9 @@ export const reportedFacts = (
     ...(announcedBy ? [`Announced by: ${announcedBy}.`] : []),
     ...of('new').map((claim) => `Also new: ${claimText(claim)}.`),
     ...(nativeTitle ? [`Native title: ${nativeTitle}.`] : []),
-    ...of('background').map((claim) => `${KNOWN_BEFORE}: ${claimText(claim)}.`),
+    ...of('background').map(
+      (claim) =>
+        `${claim.isContext ? 'Context' : KNOWN_BEFORE}: ${claimText(claim)}.`
+    ),
   ]
 }

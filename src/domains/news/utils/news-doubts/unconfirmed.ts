@@ -3,16 +3,15 @@
  *
  * @module domains/news/utils/news-doubts/unconfirmed
  */
+import { sentencesOf } from './sentences'
 import type { Doubt, GateInput } from './types'
-
-const SENTENCE = /(?<=[.!?])\s+(?=\p{Lu}|["“'])/u
 
 export const unconfirmed = (
   { isConfirmed, why, terms }: GateInput['main'],
   texts: string[]
 ): Doubt[] => {
   if (isConfirmed) return []
-  const sentences = texts.flatMap((text) => text.split(SENTENCE))
+  const sentences = sentencesOf(texts)
   const quote = terms
     .map((term) =>
       sentences.find((text) => text.toLowerCase().includes(term.toLowerCase()))
