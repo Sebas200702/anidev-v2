@@ -4,6 +4,7 @@
  * @module domains/news/utils/news-doubts/util
  */
 import type { NewsStoryType } from '@news/types'
+import { deceasedNote } from '@news/utils/deceased'
 import { publishBlocker } from '@news/utils/publish-rules'
 import { holdsContact } from './contact'
 import type { Doubt, DoubtCode, GateInput } from './types'
@@ -50,6 +51,9 @@ const bodyFirst = (input: GateInput) => {
   return [...rest, title]
 }
 
+export const deceasedDoubts = (names: string[] = []): Doubt[] =>
+  names.length > 0 ? [{ code: 'deceased', detail: deceasedNote(names) }] : []
+
 const noEntry = ({ unclearEntry }: GateInput): Doubt => ({
   code: 'no-entry',
   ...(unclearEntry && { detail: unclearEntry }),
@@ -82,6 +86,7 @@ export const newsDoubts = (input: GateInput): Doubt[] => {
       code: 'unsupported' as const,
       quote,
     })),
+    ...deceasedDoubts(input.deceased),
     ...unconfirmed(input.main, bodyFirst(input)),
     ...(blocker ? [{ code: blocker }] : []),
     ...(input.hasSureMain ? [] : [noEntry(input)]),

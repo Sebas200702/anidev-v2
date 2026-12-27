@@ -50,7 +50,7 @@ describe('the main claim', () => {
     const { main } = built([cast])
 
     expect(main).toMatchObject({ isFound: true, isConfirmed: false })
-    expect(main.why).toBe('Only Outlet 0 says it: cast: Emi Oka as Vera')
+    expect(main.why).toBe('Only Outlet 0 says it: Emi Oka as Vera')
   })
 
   it('stands with a second outlet or with our entry of that season', () => {

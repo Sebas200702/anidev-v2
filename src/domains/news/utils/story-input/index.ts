@@ -3,7 +3,11 @@
  */
 export { isBrief } from './brief'
 export { mergeFacts } from './merge'
-export { newsSentence } from './news-sentence'
+export { aboutLines, lengthLines } from './about-text'
+export { knownPeople } from './known-people'
+export { newsHeadline, newsSentence } from './news-sentence'
+export { includes, tellNew } from './tell'
+export { sentence } from './words'
 export { newsValues } from './main-claim'
 export type * from './types'
 export * from './util'

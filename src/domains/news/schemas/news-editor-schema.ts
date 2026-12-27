@@ -20,7 +20,8 @@ const version = z.string().min(1).max(64)
 
 export const newsContentSchema = z.strictObject({
   title: plainText(200),
-  standfirst: plainText(500),
+  /** Empty when it would only repeat the headline. */
+  standfirst: plainText(500).or(z.literal('')),
   blocks: z.array(blockSchema).min(1).max(60),
   entry: z
     .strictObject({ type: z.enum(NEWS_ENTITY_TYPES), id: int32IdSchema })

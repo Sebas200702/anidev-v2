@@ -78,6 +78,88 @@ describe('the candidates of a story', () => {
     ).toHaveProperty('unclear')
   })
 
+  describe('of a season', () => {
+    const tv = (id: number, start: string, title: string) =>
+      entry({ type: 'anime', id, format: 'TV', start, title })
+    const series = [
+      tv(1, '2021-04-11', 'Tokyo Revengers'),
+      tv(2, '2023-01-08', 'Tokyo Revengers: Seiya Kessen-hen'),
+      tv(3, '2023-10-04', 'Tokyo Revengers: Tenjiku-hen'),
+      tv(4, '2026-10-02', 'Tokyo Revengers: Santen Sensou-hen'),
+    ]
+    const print = entry({ id: 5, title: 'Tokyo Revengers' })
+    const told = (season: string) => ({
+      events: ['ending' as const],
+      medium: null,
+      work: 'Tokyo Revengers',
+      season,
+    })
+    const five = [...series, print]
+
+    it('are the last one of as many series', () => {
+      expect(chooseCandidate(told('4'), five, five, [])).toEqual({
+        entry: { type: 'anime', id: 4 },
+      })
+    })
+
+    it('are the one that says its number, in any of its names', () => {
+      const named = { ...series[1], titles: ['Tokyo Revengers Season 2'] }
+      const pool = [series[0], named, series[2], print]
+      expect(chooseCandidate(told('2'), pool, pool, [])).toEqual({
+        entry: { type: 'anime', id: 2 },
+      })
+    })
+
+    it('stay unlinked when one of them is missing', () => {
+      const pool = [series[0], series[2], series[3], print]
+      expect(chooseCandidate(told('4'), pool, pool, [])).toHaveProperty(
+        'unclear'
+      )
+    })
+
+    it('are the only anime there is, not its manga', () => {
+      const first = tv(8, '2026-10-09', 'Firefly Wedding')
+      const pool = [first, entry({ id: 9, title: 'Firefly Wedding' })]
+      const news = { ...told('2'), work: 'Firefly Wedding' }
+      expect(chooseCandidate(news, pool, pool, [])).toEqual({
+        entry: { type: 'anime', id: 8 },
+      })
+    })
+  })
+
+  it('are the only one with the very name of the work', () => {
+    const own = {
+      ...anime,
+      id: 3,
+      title: 'Hagure Idol',
+      titles: ['Booty Royale'],
+    }
+    const pool = [own, { ...anime, title: 'Booty' }]
+    expect(
+      chooseCandidate(
+        { ...news('premiere'), work: 'Booty Royale' },
+        pool,
+        pool,
+        []
+      )
+    ).toEqual({ entry: { type: 'anime', id: 3 } })
+  })
+
+  it('include a link too weak to use, as that of a title of one word', () => {
+    expect(
+      candidateRefs(
+        [{ facts: { candidates: ['manga:2'] } }],
+        [
+          { type: 'anime', id: 1, confidence: 0.75 },
+          { type: 'anime', id: 6, confidence: 1 },
+        ]
+      )
+    ).toEqual([
+      { type: 'anime', id: 1 },
+      { type: 'manga', id: 2 },
+    ])
+  })
+
   it('are none without any', () => {
     expect(chooseCandidate(news('ending'), [], [], [])).toBeNull()
   })

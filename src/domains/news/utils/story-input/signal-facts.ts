@@ -64,6 +64,10 @@ export const readSignalFacts = (facts: unknown) => {
     ...endingOf(raw, events.includes('ending')),
     nativeTitle: name(raw.nativeTitle, 80),
     licensor: name(raw.licensor, 40),
+    aliases: strings(raw.eventAliases, 3).filter(
+      (alias) => alias.length <= 120
+    ),
+    deceased: strings(raw.deceased, 5).filter((who) => who.length <= 60),
     claims: NOVELTIES.flatMap((novelty) =>
       claimsIn(byLabel[novelty]).map((claim) => ({ ...claim, novelty }))
     ),

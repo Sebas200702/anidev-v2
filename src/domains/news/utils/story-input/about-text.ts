@@ -4,16 +4,8 @@
  * @module domains/news/utils/story-input/about-text
  */
 import { aboutValue } from './about'
-import { writtenDate } from './dates'
 import type { AboutKind, ReportedFacts } from './types'
-
-const joined = (values: string[]) =>
-  values.length > 1
-    ? `${values.slice(0, -1).join(', ')} and ${values.at(-1)}`
-    : values.join()
-
-const onDate = (value: string) =>
-  `${/-\d\d-\d\d$/.test(value) ? 'on' : 'in'} ${writtenDate(value)}`
+import { joined, onDate } from './words'
 
 /** How a series ends: the news itself, when it is told. */
 export const endingOf = ({ about }: Pick<ReportedFacts, 'about'>) => {
@@ -26,7 +18,12 @@ export const endingOf = ({ about }: Pick<ReportedFacts, 'about'>) => {
 }
 
 /** The new facts of an ending its first sentence does not hold. */
-export const lengthLines = ({ about, events }: ReportedFacts): string[] => {
+export const lengthLines = ({
+  about,
+  events,
+  season,
+}: ReportedFacts): string[] => {
+  if (season) return []
   const volume = aboutValue(about, 'lastVolume')
   return events[0] === 'ending' && volume && aboutValue(about, 'lastChapter')
     ? [`its last volume is volume ${volume}`]
@@ -70,28 +67,50 @@ const start: Line = (name, of) => {
   return `${name} started ${onDate(date)}${website ? ` on the website ${website}` : ''}`
 }
 
-const channels: Line = (name, of) =>
-  of('channel').length > 0
-    ? `the television channels of ${name} are ${joined(of('channel'))}`
-    : null
+const channels: Line = (name, of) => {
+  const all = of('channel')
+  if (all.length === 0) return null
+  return `the television ${all.length > 1 ? 'channels' : 'channel'} of ${name} ${all.length > 1 ? 'are' : 'is'} ${joined(all)}`
+}
 
+/** Of the printed work: beside news of its anime they date the wrong thing. */
+const PRINT: Line[] = [
+  publisher,
+  line('magazine', (name, where) => `the magazine of ${name} is ${where}`),
+  start,
+]
 const WORK: Line[] = [
   authors,
   line('authorOf', (_, earlier) => `the author also wrote ${earlier}`),
   line('illustrator', (name, who) => `the illustrator of ${name} is ${who}`),
-  publisher,
-  line('magazine', (name, where) => `the magazine of ${name} is ${where}`),
-  start,
+  ...PRINT,
   channels,
   line('episodes', (name, count) => `${name} has ${count} episodes`),
 ]
 
+const PRINT_NEWS = ['ending', 'new-manga', 'license', 'delay']
+
+/** Is the news of an anime, whatever it adapts? */
+export const isAnimeNews = ({
+  events,
+  medium,
+  season,
+}: Pick<ReportedFacts, 'events' | 'medium' | 'season'>): boolean =>
+  season !== null ||
+  /^(anime|film|movie|series)$/.test(medium ?? '') ||
+  !PRINT_NEWS.includes(events[0])
+
 export const aboutLines = (facts: ReportedFacts): string[] => {
   const { about, eventName, events, work } = facts
   if (!work) return []
+  // What the page tells is of the new work, whose name it did not give.
+  if (facts.relation === 'spin-off' && !eventName) return []
   const of: Of = (kind) =>
     about.filter((fact) => fact.kind === kind).map(({ value }) => value)
   const title = events[0] === 'new-manga' ? (eventName ?? work) : work
-  const told = events[0] === 'death' ? PERSON : WORK
+  const known = isAnimeNews(facts)
+    ? WORK.filter((tell) => !PRINT.includes(tell))
+    : WORK
+  const told = events[0] === 'death' ? PERSON : known
   return told.flatMap((tell) => tell(title, of) || [])
 }

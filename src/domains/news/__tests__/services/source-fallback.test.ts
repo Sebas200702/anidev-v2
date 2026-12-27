@@ -38,7 +38,7 @@ describe('a story no model could read on its pages', () => {
     [
       'no page may be read',
       () => readSourcePages.mockResolvedValue({ pages: [] }),
-      'Only Anime News Network says it: Premiere date (Sousou no Frieren): January 15, 2027',
+      'Only Anime News Network says it: Sousou no Frieren premieres on January 15, 2027',
     ],
     [
       'no reader answers',

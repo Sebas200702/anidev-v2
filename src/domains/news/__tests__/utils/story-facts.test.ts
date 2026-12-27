@@ -63,7 +63,7 @@ describe('facts of a page', () => {
       expect.arrayContaining([
         'Also new: studio: PartsCraft.',
         'Native title: 踊る家族.',
-        'The news: A trailer or promotional video of part 2 of Foo was published.',
+        'The news: Part 2 of Foo gets a new video.',
         'Also new: streaming on Netflix (worldwide).',
         'Also new: Broadcast start date (Foo): January 7, 2027, 11:30 p.m. JST.',
       ])
