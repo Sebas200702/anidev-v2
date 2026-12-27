@@ -3,6 +3,19 @@
 Updated automatically on every release by `.github/workflows/deploy.yml`
 (`chore(release): vX.Y.Z` commit on `master`). Do not edit by hand.
 
+## [0.84.0](https://github.com/Sebas200702/anidev-v2/compare/v0.83.0...v0.84.0) (2026-12-27)
+
+### Features
+
+- **media:** sign the stored pictures of a slot ([0726aac](https://github.com/Sebas200702/anidev-v2/commit/0726aac317f9bed6e117221fd6c60da209838d89))
+
+### Bug Fixes
+
+- **media:** file optimized bytes under the rows they came from and bound the resize queue ([fadf366](https://github.com/Sebas200702/anidev-v2/commit/fadf366a10783d6b133832f8a43f93ba25e3a6c8))
+- **media:** import the music cover through its barrel ([e785b89](https://github.com/Sebas200702/anidev-v2/commit/e785b89e526fa3524d1311e6b94ca713427e5fcf))
+- **media:** keep picture lists for an hour and document the rollback ([97e3bb5](https://github.com/Sebas200702/anidev-v2/commit/97e3bb5e811ee021c726fa61dbecc55e8c3b837f))
+- **media:** revalidate corrected pictures and accept named URLs ([6dc0f42](https://github.com/Sebas200702/anidev-v2/commit/6dc0f42a5ee073729659e200aefb1d3d1799f4f6))
+
 ## [0.83.0](https://github.com/Sebas200702/anidev-v2/compare/v0.82.0...v0.83.0) (2026-12-27)
 
 ### Features
