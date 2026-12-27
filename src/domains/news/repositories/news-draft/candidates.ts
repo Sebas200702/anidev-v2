@@ -25,11 +25,15 @@ export const findCandidates = async (
   const found = await db.execute(sql`
     SELECT 'anime' AS type, mal_id AS id, title, type AS format,
       to_char(aired_from, 'YYYY-MM-DD') AS start,
-      coalesce(status = 'Not yet aired', false) AS "isUpcoming"
+      coalesce(status = 'Not yet aired', false) AS "isUpcoming",
+      array_remove(ARRAY[title_english, title_japanese], NULL) || ARRAY(
+        SELECT s.title FROM anime_title_synonym s WHERE s.anime_id = mal_id
+      ) AS titles
     FROM anime WHERE mal_id = ${idsOf(refs, 'anime')} AND NOT is_adult
     UNION ALL
     SELECT 'manga', mal_id, title, type,
-      to_char(published_from, 'YYYY-MM-DD'), false
+      to_char(published_from, 'YYYY-MM-DD'), false,
+      array_remove(ARRAY[title_english], NULL)
     FROM manga WHERE mal_id = ${idsOf(refs, 'manga')} AND NOT is_adult`)
   return found.rows as unknown as Candidate[]
 }

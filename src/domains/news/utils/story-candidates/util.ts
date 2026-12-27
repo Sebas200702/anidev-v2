@@ -1,25 +1,15 @@
 /**
- * Which candidate a story is about. The medium of the news decides, or it does
- * not matter because all of them are one franchise. Pure.
+ * Which candidate a story is about. The medium and the season of the news
+ * decide, or it does not matter because all of them are one franchise. Pure.
  *
  * @module domains/news/utils/story-candidates/util
  */
-import type { ReportedFacts } from '@news/utils/story-input'
+import { isUsableLink } from '@news/utils/news-links'
 import { byCodeUnit } from '@utils/code-unit-order'
+import { type News, ofName, ofSeason } from './decide'
+import { isOfAnime, kindOf } from './kind'
 import type { Candidate, CandidateRef, Choice, Kinship } from './types'
 
-const ANIME_NEWS = [
-  'new-anime',
-  'new-season',
-  'film',
-  'premiere',
-  'stream',
-  'trailer',
-  'music',
-  'cast',
-  'staff',
-]
-const NOVEL = /novel/i
 const REF = /^(anime|manga):(\d{1,10})$/
 
 /** The largest integer the column holds. */
@@ -29,9 +19,13 @@ const keyOf = ({ type, id }: CandidateRef) => `${type}:${id}`
 
 /**
  * The candidates of the signals. Those the source itself links are left out:
- * the scraper refused them for being of another season.
+ * the scraper refused them for being of another season. A link too weak to use,
+ * as that of a title of one word, is one more candidate.
  */
-export const candidateRefs = (signals: { facts: unknown }[]) => {
+export const candidateRefs = (
+  signals: { facts: unknown }[],
+  links: { type: string; id: number; confidence: number }[] = []
+) => {
   const keys = signals.flatMap(({ facts }) => {
     const { candidates, malIds } = (facts ?? {}) as Record<string, unknown>
     const linked = Array.isArray(malIds) ? malIds : []
@@ -39,33 +33,17 @@ export const candidateRefs = (signals: { facts: unknown }[]) => {
       ? candidates.filter((key) => !linked.includes(key))
       : []
   })
-  return [...new Set(keys.map(String))].slice(0, 12).flatMap((key) => {
-    const [, type, id] = REF.exec(key) ?? []
-    return type && Number(id) <= MAX_ID
-      ? [{ type, id: Number(id) } as CandidateRef]
-      : []
-  })
-}
-
-type News = Pick<ReportedFacts, 'events' | 'medium'>
-
-/** What the news says its work is; `null` when it says nothing. */
-const kindOf = ({ medium, events }: News) => {
-  if (medium === 'manga' || medium === 'webtoon') {
-    return ({ type, format }: Candidate) =>
-      type === 'manga' && !NOVEL.test(format ?? '')
-  }
-  if (medium === 'novel' || medium === 'light novel') {
-    return ({ type, format }: Candidate) =>
-      type === 'manga' && NOVEL.test(format ?? '')
-  }
-  if (medium === 'film' || medium === 'movie' || events[0] === 'film') {
-    return ({ type, format }: Candidate) =>
-      type === 'anime' && format === 'Movie'
-  }
-  const isAnime =
-    medium === 'anime' || medium === 'series' || ANIME_NEWS.includes(events[0])
-  return isAnime ? ({ type }: Candidate) => type === 'anime' : null
+  const weak = links
+    .filter((link) => !isUsableLink(link))
+    .map(({ type, id }) => `${type}:${id}`)
+  return [...new Set([...weak, ...keys.map(String)])]
+    .slice(0, 12)
+    .flatMap((key) => {
+      const [, type, id] = REF.exec(key) ?? []
+      return type && Number(id) <= MAX_ID
+        ? [{ type, id: Number(id) } as CandidateRef]
+        : []
+    })
 }
 
 const isOneFranchise = (pool: Candidate[], kin: Kinship[]) => {
@@ -83,13 +61,16 @@ const isOneFranchise = (pool: Candidate[], kin: Kinship[]) => {
 }
 
 /** The one still to come when the news is of an anime, else the first one. */
-const bestOf = (pool: Candidate[], { events }: News): CandidateRef => {
-  const isAnimeNews = ANIME_NEWS.includes(events[0])
+const bestOf = (pool: Candidate[], news: News): CandidateRef => {
+  const { season } = news
+  const isAnimeNews = isOfAnime(news)
+  const isLater = !!season && season !== '1'
   const rank = ({ type, isUpcoming, start }: Candidate) =>
     [
       (type === 'anime') === isAnimeNews ? 0 : 1,
       isAnimeNews && isUpcoming ? 0 : 1,
-      start ?? '9999',
+      // Of a later season, the closest entry is the last one.
+      isLater ? 9999 - Number(start?.slice(0, 4) ?? 0) : (start ?? '9999'),
     ].join()
   const [{ type, id }] = pool.toSorted(
     (a, b) => byCodeUnit(rank(a), rank(b)) || a.id - b.id
@@ -116,11 +97,16 @@ export const chooseCandidate = (
       !found.some((entry) => keyOf(entry) === keyOf(ref)) &&
       (ofKind.length === 0 || ref.type === ofKind[0].type)
   )
+  // A season is one entry, whatever else has the same name.
+  const exact = ofSeason(pool, news)
+  if (exact) return { entry: { type: exact.type, id: exact.id } }
   const isAlone = ofKind.length === 1
   if (pool.length > 0 && !hidden.length) {
     if (isAlone || isOneFranchise(pool, kin)) {
       return { entry: bestOf(pool, news) }
     }
+    const same = isKind && !news.season ? ofName(ofKind, news) : null
+    if (same) return { entry: { type: same.type, id: same.id } }
   }
   const names = pool.slice(0, 4).map(named)
   const missing = hidden.length

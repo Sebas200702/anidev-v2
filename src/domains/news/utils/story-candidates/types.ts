@@ -11,6 +11,8 @@ export interface CandidateRef {
 /** One our catalog may show. */
 export interface Candidate extends CandidateRef {
   title: string
+  /** Every name of it: English, native, synonyms. */
+  titles?: string[]
   /** `TV`, `Movie`, `Manga`, `Light Novel`… */
   format: string | null
   /** `2026-01-07`. */
