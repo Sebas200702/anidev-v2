@@ -29,6 +29,9 @@ const modelsOf = (provider: ProviderDefinition): ActiveModel[] => {
     limits: provider.limits,
     modelLimits: model.limits ?? [],
     rates: model.rates,
+    reasoningTokens: model.reasoningTokens,
+    reasoningEffort: model.reasoningEffort,
+    invalidOutputCodes: provider.invalidOutputCodes,
     apiKey,
     baseUrl: provider.baseUrl.replace('{account}', account),
   }))

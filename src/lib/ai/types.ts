@@ -45,6 +45,8 @@ export type AiAttemptStatus =
   | 'timeout'
   | 'auth-error'
   | 'bad-request'
+  /** Refused for this model: no credit, gone, or request too large. */
+  | 'rejected'
   | 'network-error'
   /** The caller aborted. */
   | 'aborted'
@@ -54,6 +56,7 @@ export interface AiAttemptRecord {
   agent: string
   provider: string
   model: string
+  modality: AiModality
   status: AiAttemptStatus
   usage: AiUsage
   latencyMs: number

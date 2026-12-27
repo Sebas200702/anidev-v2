@@ -4,6 +4,7 @@
  *
  * @module lib/ai/cooldown/cooldown
  */
+import { storeCommand } from '@lib/ai/errors'
 import { redis } from '@lib/cache/client'
 import { COOLDOWN_SCRIPT } from './scripts'
 
@@ -11,8 +12,10 @@ import { COOLDOWN_SCRIPT } from './scripts'
 const cooldownKey = (scope: string): string => `ai:cooldown:${scope}`
 
 export const coolDown = async (scope: string, ms: number): Promise<void> => {
-  await redis.eval(COOLDOWN_SCRIPT, 1, cooldownKey(scope), Math.ceil(ms))
+  await storeCommand(() =>
+    redis.eval(COOLDOWN_SCRIPT, 1, cooldownKey(scope), Math.ceil(ms))
+  )
 }
 
 export const isCoolingDown = async (scope: string): Promise<boolean> =>
-  (await redis.pttl(cooldownKey(scope))) > 0
+  (await storeCommand(() => redis.pttl(cooldownKey(scope)))) > 0

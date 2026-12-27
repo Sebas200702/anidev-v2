@@ -33,6 +33,14 @@ describe('providers', () => {
     expect(cloudflare()).toBeUndefined()
   })
 
+  it('declares who trains on inputs', () => {
+    expect(PROVIDERS.map((p) => p.trainsOnInputs)).toEqual([
+      false,
+      false,
+      'unknown',
+    ])
+  })
+
   it('declares the free limits and metadata of S4', () => {
     const table = PROVIDERS.map((p) => ({
       id: p.id,

@@ -6,12 +6,10 @@
 import type { AiExecutor } from '@lib/ai/executors'
 import type { ActiveModel } from '@lib/ai/providers'
 import { release, reserve } from '@lib/ai/quota'
-import type { AiUsage } from '@lib/ai/types'
 import { attempt, type AttemptOutcome } from './attempt'
 import type { AiJob } from './types'
 
 export interface Budget {
-  estimate: AiUsage
   timeoutMs: number
   minimumMs: number
   timeLeft: () => number
@@ -29,7 +27,7 @@ export const step = async <I, T>(
   model: ActiveModel,
   job: AiJob<I>,
   executor: AiExecutor<I, T>,
-  { estimate, timeoutMs, minimumMs, timeLeft }: Budget
+  { timeoutMs, minimumMs, timeLeft }: Budget
 ): Promise<StepOutcome<T>> => {
   if (job.signal?.aborted) {
     return { ok: false, status: 'halt', code: 'aborted' }
@@ -37,13 +35,18 @@ export const step = async <I, T>(
   if (timeLeft() < minimumMs) {
     return { ok: false, status: 'halt', code: 'no-time' }
   }
+  const estimate = executor.estimate(job.input, model)
   const reservation = await reserve(model, estimate)
   if (!reservation) return { ok: false, status: 'skipped' }
-  if (job.signal?.aborted) {
-    await release(reservation)
-    return { ok: false, status: 'halt', code: 'aborted' }
-  }
   const remaining = timeLeft()
+  const code = job.signal?.aborted
+    ? 'aborted'
+    : remaining < minimumMs && 'no-time'
+  if (code) {
+    // A lost release only leaves the estimate charged.
+    await release(reservation).catch(() => {})
+    return { ok: false, status: 'halt', code }
+  }
   return attempt(model, job, executor, {
     reservation,
     estimate,

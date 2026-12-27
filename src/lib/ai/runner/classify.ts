@@ -18,7 +18,7 @@ export interface Failure {
 
 const SHORT_MS = 30_000
 const RATE_LIMIT_MS = 60_000
-const AUTH_MS = 3_600_000
+const LONG_MS = 3_600_000
 const MAX_RETRY_AFTER_MS = 86_400_000
 
 /** Errors raised while connecting (Node and Bun codes). */
@@ -61,13 +61,24 @@ const failure = (
   isProviderWide: status === 'auth-error' || status === 'network-error',
 })
 
+/** The provider's error code, read from the body; the body goes nowhere. */
+const errorCode = ({ responseBody }: APICallError): string => {
+  try {
+    return String(JSON.parse(responseBody ?? '').error.code)
+  } catch {
+    return ''
+  }
+}
+
 const fromStatus = (code: number, error: APICallError): Failure => {
   if (code === 429) {
     const header = error.responseHeaders?.['retry-after']
     return failure('rate-limited', retryAfterMs(header))
   }
-  if (code === 401 || code === 403) return failure('auth-error', AUTH_MS)
+  if (code === 401 || code === 403) return failure('auth-error', LONG_MS)
   if (code === 408) return failure('timeout', SHORT_MS)
+  if (code === 402 || code === 404) return failure('rejected', LONG_MS)
+  if (code === 413) return failure('rejected', 0)
   if (code >= 400 && code < 500) return failure('bad-request', 0)
   return failure('server-error', SHORT_MS)
 }
@@ -75,9 +86,16 @@ const fromStatus = (code: number, error: APICallError): Failure => {
 /** A caller abort is charged like a timeout and blames no provider. */
 export const ABORTED: Failure = failure('aborted', 0)
 
-export const classify = (error: unknown): Failure => {
+export const classify = (
+  error: unknown,
+  invalidOutputCodes: readonly string[] = []
+): Failure => {
   if (APICallError.isInstance(error) && error.statusCode !== undefined) {
-    return fromStatus(error.statusCode, error)
+    const isMismatch =
+      error.statusCode === 400 && invalidOutputCodes.includes(errorCode(error))
+    return isMismatch
+      ? failure('invalid-output', 0)
+      : fromStatus(error.statusCode, error)
   }
   const links = chain(error)
   const names = links.map((link) => link.name)

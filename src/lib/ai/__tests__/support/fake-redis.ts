@@ -31,7 +31,9 @@ const reserve = (keys: string[], args: number[]) => {
   return 1
 }
 
-const adjust = (keys: string[], args: number[]) => {
+const adjust = ([done, ...keys]: string[], args: number[]) => {
+  if (read(done)) return 0
+  store.set(done, { value: 1, expiresAt: Date.now() + 3_600_000 })
   keys.forEach((key, i) => {
     const entry = read(key)
     if (entry) entry.value = Math.max(0, entry.value + args[i])

@@ -11,7 +11,8 @@ export const cloudflare: ProviderDefinition = {
   keyEnv: 'AI_CLOUDFLARE_API_TOKEN',
   accountEnv: 'AI_CLOUDFLARE_ACCOUNT_ID',
   terms: 'unclear',
-  trainsOnInputs: 'unknown',
+  // https://developers.cloudflare.com/workers-ai/platform/data-usage/
+  trainsOnInputs: false,
   source: 'https://developers.cloudflare.com/workers-ai/platform/pricing/',
   limits: [{ unit: 'neurons', window: 'day', max: 10_000 }],
   models: [

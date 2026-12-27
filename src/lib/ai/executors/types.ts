@@ -19,7 +19,7 @@ export interface CallContext {
 
 export interface AiExecutor<I, T> {
   /** Worst-case amounts, reserved before the call. */
-  estimate: (input: I) => AiUsage
+  estimate: (input: I, model: ActiveModel) => AiUsage
   /** Returns invalid output as `ok: false`; throws transport errors. */
   call: (
     model: ActiveModel,

@@ -149,14 +149,23 @@ reaches its button.
 
 ### AI module
 
-`@lib/ai` is server-side AI over free providers (Groq, Cloudflare Workers AI,
-OpenRouter), rotated within their quotas. It is the only code that imports `ai`
-and `@ai-sdk/openai-compatible`. Keys (`AI_*`) are optional; without any, runs
-answer `unavailable` and the app still boots.
+Server-side AI over free providers (Groq, Cloudflare Workers AI, OpenRouter),
+rotated within their quotas. Keys (`AI_*`) are optional; without any, runs
+answer `unavailable` and the app still boots. Two layers:
 
-**Define an agent** (in the domain that uses it):
+- `@lib/ai` (`src/lib/ai/`) — engine: providers, quota, cooldown, runner,
+  executors. The only code that imports `ai` and `@ai-sdk/openai-compatible`.
+- `@ai` (`src/domains/ai/`) — our agents and their data. The only code that
+  imports `@lib/ai`; it imports no other domain.
+
+Biome `noRestrictedImports` enforces both, except where it is off (tests,
+`scripts/`, `e2e/`) and in `.astro` files, which Biome does not lint.
+
+**Define an agent** (in `src/domains/ai/agents/<name>/`):
 
 ```ts
+import { defineAgent } from '@ai/agents'
+
 const titler = defineAgent({
   name: 'titler',
   instructions: 'Write a short Spanish headline.',
@@ -167,6 +176,9 @@ const titler = defineAgent({
 const result = await titler.run({ story }) // never throws
 const title = result.ok ? result.output.title : fallbackTitle
 ```
+
+Models that reason get `reasoningTokens` on top of `maxOutputTokens`, and a
+response cut by length is invalid output.
 
 `result.error.reason` is `unavailable`, `exhausted` or `failed`. Never put user
 data in instructions or input, and never log prompts, outputs or SDK errors.
@@ -196,8 +208,11 @@ an `AiExecutor` file in `executors/` plus a line in its `index.ts`.
 the worst case is reserved atomically in Dragonfly (account and model limits,
 all or none, fixed windows in the provider time zone), then corrected to the real usage. It is released
 only when the request never left (connection or DNS error); timeouts, aborts,
-429 and other failures keep it. No Dragonfly, no call. Every call goes to a recorder
-(`setAiRecorder`, a log line by default).
+429 and other failures keep it. No Dragonfly, no call.
+
+**Usage history:** every provider call goes to a recorder. The first agent run
+connects `@ai/repositories/ai-usage`, which logs it and stores one `ai_call`
+row (no prompts or outputs).
 
 ## Commands
 
@@ -341,7 +356,7 @@ Pick the lowest layer that proves the behavior: default to unit; reach for integ
 ```
 src/config/     → env validation (Zod, eager at import), site config, public routes
 src/lib/        → infrastructure: auth, db, cache, monitoring
-src/domains/    → business slices: anime/ auth/ manga/ media/ music/ party/ people/ player/ producer/ search/ seo/ settings/ streaming/ user/
+src/domains/    → business slices: ai/ anime/ auth/ manga/ media/ music/ party/ people/ player/ producer/ search/ seo/ settings/ streaming/ user/
 src/pages/      → Astro pages + API routes (file-based routing)
 src/middleware/  → session middleware (auth-middleware.ts, registered in astro.config.mjs)
 src/layouts/    → app shell: base-layout + shell components (header) that compose domains
@@ -354,6 +369,8 @@ Dependency direction: `pages → layouts → domains → shared → lib/config`.
 
 Each domain has: `cache/ components/ errors/ mappers/ repositories/ schemas/ services/ types/` (optional: `middleware/`, `policies/`, `utils/`, `config.ts`). Goals:
 
+- `ai` — our AI agents and their usage data; the only importer of `@lib/ai` and
+  an importer of no other domain
 - `anime` — anime data APIs, mapping from MAL
 - `music` — music data APIs
 - `media` — image proxy/optimization (`sharp`) + Redis cache
@@ -527,7 +544,7 @@ los props vive en la URL** — cada combinación es un link compartible y el bot
 
 ## Path Aliases (tsconfig + Vite)
 
-`@` (`src/`, only for paths no alias covers, e.g. `@/pages/...`), `@styles`, `@anime`, `@manga`, `@auth`, `@media`, `@music`, `@player`, `@streaming`, `@user`, `@settings`, `@party`, `@search`, `@producer`, `@seo`, `@people`, `@shared`, `@lib`, `@config`, `@middleware`, `@layouts` (→ `src/layouts`), `@http`, `@components`, `@hooks`, `@stores`, `@utils`, `@db` — all map to `src/` subdirectories (confirmed in `tsconfig.json`, `astro.config.mjs`, and `vitest.config.ts`). Tests-only: `@e2e` (`e2e/`) and `@scripts` (`scripts/`). Each domain has its own alias (`@anime`, `@auth`, `@manga`, `@media`, `@music`, `@party`, `@people`, `@player`, `@producer`, `@search`, `@seo`, `@settings`, `@streaming`, `@user` → `src/domains/*`); the old generic `@domains/*` is removed and blocked by Biome's `noRestrictedImports` (along with `@/shared/*`, `@/domains/*`, `@/lib/*`). **Never use `../` imports** — `./` only for files in the same folder; pick the most specific alias (`@config`, not `@/config`); `@/…` only for paths no alias covers (`@/pages/...`). The app version comes from `APP_VERSION` (`@config/version`, a Vite `define`), never from importing `package.json`. `@hooks` (`src/shared/hooks/`) and `@stores` (`src/shared/stores/`) are reserved for client-side React hooks and Zustand stores — the directories do not exist yet; create them with the first feature that needs them.
+`@` (`src/`, only for paths no alias covers, e.g. `@/pages/...`), `@styles`, `@ai`, `@anime`, `@manga`, `@auth`, `@media`, `@music`, `@player`, `@streaming`, `@user`, `@settings`, `@party`, `@search`, `@producer`, `@seo`, `@people`, `@shared`, `@lib`, `@config`, `@middleware`, `@layouts` (→ `src/layouts`), `@http`, `@components`, `@hooks`, `@stores`, `@utils`, `@db` — all map to `src/` subdirectories (confirmed in `tsconfig.json`, `astro.config.mjs`, and `vitest.config.ts`). Tests-only: `@e2e` (`e2e/`) and `@scripts` (`scripts/`). Each domain has its own alias (`@ai`, `@anime`, `@auth`, `@manga`, `@media`, `@music`, `@party`, `@people`, `@player`, `@producer`, `@search`, `@seo`, `@settings`, `@streaming`, `@user` → `src/domains/*`); the old generic `@domains/*` is removed and blocked by Biome's `noRestrictedImports` (along with `@/shared/*`, `@/domains/*`, `@/lib/*`). **Never use `../` imports** — `./` only for files in the same folder; pick the most specific alias (`@config`, not `@/config`); `@/…` only for paths no alias covers (`@/pages/...`). The app version comes from `APP_VERSION` (`@config/version`, a Vite `define`), never from importing `package.json`. `@hooks` (`src/shared/hooks/`) and `@stores` (`src/shared/stores/`) are reserved for client-side React hooks and Zustand stores — the directories do not exist yet; create them with the first feature that needs them.
 
 ## API Route Patterns
 

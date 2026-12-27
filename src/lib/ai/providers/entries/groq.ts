@@ -9,14 +9,19 @@ export const groq: ProviderDefinition = {
   baseUrl: 'https://api.groq.com/openai/v1',
   keyEnv: 'AI_GROQ_API_KEY',
   terms: 'production',
-  trainsOnInputs: 'unknown',
+  // The services agreement bars training on inputs.
+  trainsOnInputs: false,
   source: 'https://console.groq.com/docs/rate-limits',
+  invalidOutputCodes: ['json_validate_failed'],
   limits: [],
   models: [
     {
       id: 'openai/gpt-oss-120b',
       modality: 'text',
       structuredOutput: 'schema',
+      // https://console.groq.com/docs/reasoning
+      reasoningEffort: 'low',
+      reasoningTokens: 1024,
       limits: [
         { unit: 'requests', window: 'minute', max: 10 },
         { unit: 'requests', window: 'day', max: 100 },

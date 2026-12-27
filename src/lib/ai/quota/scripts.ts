@@ -20,11 +20,16 @@ end
 return 1
 `
 
-/** ARGV holds one signed delta per key; expired windows are not recreated. */
+/**
+ * KEYS[1] marks the reservation as corrected, so a command ioredis resends
+ * after a reconnect changes nothing. ARGV holds one signed delta per other
+ * key; expired windows are not recreated.
+ */
 export const ADJUST_SCRIPT = `
-for i = 1, #KEYS do
+if not redis.call('SET', KEYS[1], 1, 'NX', 'EX', 3600) then return 0 end
+for i = 2, #KEYS do
   if redis.call('EXISTS', KEYS[i]) == 1 then
-    local used = redis.call('INCRBY', KEYS[i], ARGV[i])
+    local used = redis.call('INCRBY', KEYS[i], ARGV[i - 1])
     if used < 0 then redis.call('INCRBY', KEYS[i], -used) end
   end
 end

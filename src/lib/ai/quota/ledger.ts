@@ -6,6 +6,8 @@
  * Every function rejects when Dragonfly is unreachable; a caller must not call
  * a provider without a reservation.
  */
+import { randomUUID } from 'node:crypto'
+import { storeCommand } from '@lib/ai/errors'
 import type { UnitRates } from '@lib/ai/providers/types'
 import type { AiUsage } from '@lib/ai/types'
 import { redis } from '@lib/cache/client'
@@ -15,6 +17,8 @@ import { ADJUST_SCRIPT, RESERVE_SCRIPT } from './scripts'
 import { TTL_SECONDS } from './window'
 
 export interface Reservation {
+  /** Lets the correction run only once. */
+  id: string
   /** Keys of the windows charged, so a late correction hits the same ones. */
   entries: (Counter & { cost: number })[]
   rates?: UnitRates
@@ -29,28 +33,35 @@ export const reserve = async (
     ...counter,
     cost: costOf(counter.limit.unit, estimate, target.rates),
   }))
-  const granted = await redis.eval(
-    RESERVE_SCRIPT,
-    entries.length,
-    ...entries.map(({ key }) => key),
-    ...entries.flatMap(({ cost, limit }) => [
-      cost,
-      limit.max,
-      TTL_SECONDS[limit.window],
-    ])
+  const granted = await storeCommand(() =>
+    redis.eval(
+      RESERVE_SCRIPT,
+      entries.length,
+      ...entries.map(({ key }) => key),
+      ...entries.flatMap(({ cost, limit }) => [
+        cost,
+        limit.max,
+        TTL_SECONDS[limit.window],
+      ])
+    )
   )
-  return granted === 1 ? { entries, rates: target.rates } : null
+  return granted === 1
+    ? { id: randomUUID(), entries, rates: target.rates }
+    : null
 }
 
 const adjust = async (
-  { entries }: Reservation,
+  { id, entries }: Reservation,
   next: (entry: Reservation['entries'][number]) => number
 ): Promise<void> => {
-  await redis.eval(
-    ADJUST_SCRIPT,
-    entries.length,
-    ...entries.map(({ key }) => key),
-    ...entries.map((entry) => next(entry) - entry.cost)
+  await storeCommand(() =>
+    redis.eval(
+      ADJUST_SCRIPT,
+      entries.length + 1,
+      `ai:quota:done:${id}`,
+      ...entries.map(({ key }) => key),
+      ...entries.map((entry) => next(entry) - entry.cost)
+    )
   )
 }
 
@@ -72,7 +83,9 @@ export const remainingShare = async (target: QuotaTarget): Promise<number> => {
     ({ limit }) => limit.window !== 'minute'
   )
   if (long.length === 0) return 1
-  const used = await redis.mget(...long.map(({ key }) => key))
+  const used = await storeCommand(() =>
+    redis.mget(...long.map(({ key }) => key))
+  )
   return Math.min(
     ...long.map(
       ({ limit }, i) =>

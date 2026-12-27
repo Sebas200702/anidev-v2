@@ -7,6 +7,7 @@ import type { AiFailureCode } from '@lib/ai/errors'
 import type { AiExecutor } from '@lib/ai/executors'
 import type { ActiveModel } from '@lib/ai/providers'
 import type { AiUsage } from '@lib/ai/types'
+import { failureCode } from './failure-code'
 import { type Budget, step, type StepOutcome } from './step'
 import type { AiJob } from './types'
 
@@ -18,12 +19,7 @@ export type Rotation<T> = { attempts: number } & (
   | { code: AiFailureCode }
 )
 
-const budgetOf = <I, T>(
-  job: AiJob<I>,
-  executor: AiExecutor<I, T>,
-  startedAt: number
-): Budget => ({
-  estimate: executor.estimate(job.input),
+const budgetOf = <I>(job: AiJob<I>, startedAt: number): Budget => ({
   timeoutMs: job.timeoutMs ?? DEFAULT_TIMEOUT_MS,
   minimumMs: job.minAttemptMs ?? DEFAULT_MIN_ATTEMPT_MS,
   timeLeft: () =>
@@ -58,24 +54,28 @@ const judge = <T>(
   tally.hasRealFailure ||= status !== 'rate-limited'
 }
 
-/** @throws When the quota store cannot reserve: then nothing is called */
+/** Never rejects: an unexpected throw ends the run with its own code. */
 export const rotate = async <I, T>(
   job: AiJob<I>,
   executor: AiExecutor<I, T>,
   models: ActiveModel[],
   startedAt: number
 ): Promise<Rotation<T>> => {
-  const budget = budgetOf(job, executor, startedAt)
+  const budget = budgetOf(job, startedAt)
   const tally: Tally = {
     attempts: 0,
     blocked: new Set(),
     hasRealFailure: false,
   }
-  for (const model of models) {
-    if (tally.blocked.has(model.provider)) continue
-    const outcome = await step(model, job, executor, budget)
-    const end = judge(model, outcome, tally)
-    if (end) return end
+  try {
+    for (const model of models) {
+      if (tally.blocked.has(model.provider)) continue
+      const outcome = await step(model, job, executor, budget)
+      const end = judge(model, outcome, tally)
+      if (end) return end
+    }
+  } catch (error) {
+    return { attempts: tally.attempts, code: failureCode(job.agent, error) }
   }
   const { attempts, hasRealFailure } = tally
   if (budget.timeLeft() < budget.minimumMs) {

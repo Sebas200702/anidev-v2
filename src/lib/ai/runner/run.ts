@@ -7,6 +7,7 @@ import { AiError, type AiFailureCode } from '@lib/ai/errors'
 import type { AiExecutor } from '@lib/ai/executors'
 import { eligibleModels } from '@lib/ai/providers'
 import type { AiResult } from '@lib/ai/types'
+import { failureCode } from './failure-code'
 import { rankModels } from './rank'
 import { rotate } from './rotation'
 import type { AiJob } from './types'
@@ -37,8 +38,8 @@ export const runJob = async <I, T>(
       usage: end.usage,
       latencyMs: Date.now() - startedAt,
     }
-  } catch {
-    // Only the ranking and the reservation reject: no counter, no call.
-    return fail('quota-store')
+  } catch (error) {
+    // Ranking failed: nothing was called.
+    return fail(failureCode(job.agent, error))
   }
 }

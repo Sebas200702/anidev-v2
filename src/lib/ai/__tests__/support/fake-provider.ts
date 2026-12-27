@@ -22,7 +22,11 @@ export const reply =
   })
 
 export const httpError =
-  (statusCode: number, headers: Record<string, string> = {}): Generate =>
+  (
+    statusCode: number,
+    headers: Record<string, string> = {},
+    responseBody?: string
+  ): Generate =>
   async () => {
     throw new APICallError({
       message: 'secret-prompt leaked by the provider',
@@ -30,6 +34,7 @@ export const httpError =
       requestBodyValues: {},
       statusCode,
       responseHeaders: headers,
+      responseBody,
     })
   }
 

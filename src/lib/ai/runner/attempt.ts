@@ -71,6 +71,7 @@ export const attempt = async <I, T>(
       agent: job.agent,
       provider: model.provider,
       model: model.model,
+      modality: model.modality,
       status,
       usage,
       latencyMs: Date.now() - startedAt,
@@ -89,7 +90,9 @@ export const attempt = async <I, T>(
       : { ok: false, status: 'invalid-output', isProviderWide: false }
   } catch (error) {
     // The error is never logged: it holds the prompt and the response.
-    const failure = job.signal?.aborted ? ABORTED : classify(error)
+    const failure = job.signal?.aborted
+      ? ABORTED
+      : classify(error, model.invalidOutputCodes)
     // Running out of the caller's budget is not the provider being slow.
     if (isClipped && failure.status === 'timeout') failure.cooldownMs = 0
     await penalize(model, failure, reservation)

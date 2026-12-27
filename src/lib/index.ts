@@ -12,7 +12,6 @@
  * tree-shaking clarity and avoids pulling unused schema symbols into bundles.
  *
  * **Re-exports:**
- * - `./ai` — typed agents over the free AI providers
  * - `./auth` — Better Auth server instance and session types
  * - `./cache` — Redis client, TTL presets, and read-through helpers
  * - `./db` — Drizzle client, connection tuning, and all schema tables
@@ -28,7 +27,6 @@ export { auth } from './auth'
 export type { Auth, Session, User } from './auth'
 export { cacheGet, cacheSet, cacheDel, withCache } from './cache'
 export { CacheKeyPrefix, CacheTtl } from './cache'
-export { defineAgent, isAiAvailable } from './ai'
 export { db } from './db'
 export { dbConfig } from './db'
 export {

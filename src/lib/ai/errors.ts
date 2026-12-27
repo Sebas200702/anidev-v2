@@ -22,6 +22,7 @@ export type AiFailureCode =
   | 'all-failed'
   | 'aborted'
   | 'no-time'
+  | 'internal'
 
 const REASONS: Record<AiFailureCode, AiFailureReason> = {
   'no-provider': 'unavailable',
@@ -32,6 +33,7 @@ const REASONS: Record<AiFailureCode, AiFailureReason> = {
   'all-failed': 'failed',
   aborted: 'failed',
   'no-time': 'failed',
+  internal: 'failed',
 }
 
 export class AiError extends Error {
@@ -44,5 +46,19 @@ export class AiError extends Error {
     super(`AI run ${REASONS[code]}: ${code}`)
     this.name = 'AiError'
     this.reason = REASONS[code]
+  }
+}
+
+/** Dragonfly refused or did not answer. */
+export class QuotaStoreError extends Error {
+  override readonly name = 'QuotaStoreError'
+}
+
+/** Runs one store command, so its failure is told apart from a bug. */
+export const storeCommand = async <T>(command: () => Promise<T>) => {
+  try {
+    return await command()
+  } catch {
+    throw new QuotaStoreError('AI quota store unavailable')
   }
 }

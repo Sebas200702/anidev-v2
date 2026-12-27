@@ -29,13 +29,13 @@ const task = {
   maxOutputTokens: 77,
 }
 const context = { timeoutMs: 20 }
-const completion = () =>
+const completion = (finish = 'stop') =>
   Response.json({
     choices: [
       {
         index: 0,
         message: { role: 'assistant', content: '{"title":"t"}' },
-        finish_reason: 'stop',
+        finish_reason: finish,
       },
     ],
     usage: { prompt_tokens: 5, completion_tokens: 3 },

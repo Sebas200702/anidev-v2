@@ -16,3 +16,7 @@ export const jsonSchemaText = (schema: z.ZodType): string =>
   JSON.stringify(
     z.toJSONSchema(schema, { io: 'input', unrepresentable: 'any' })
   )
+
+/** What a model without JSON schema support reads as instructions. */
+export const jsonInstructions = <T>(task: TextTask<T>): string =>
+  `${task.instructions}\n\nReply with only one JSON value, no prose, matching this JSON Schema:\n${jsonSchemaText(task.schema)}`

@@ -17,6 +17,10 @@ export interface ModelDefinition {
   /** Limits of this model alone. */
   limits?: readonly QuotaLimit[]
   rates?: UnitRates
+  /** Output tokens allowed on top of the agent limit for hidden reasoning. */
+  reasoningTokens?: number
+  /** Sent where the provider supports `reasoning_effort`. */
+  reasoningEffort?: 'low' | 'medium' | 'high'
 }
 
 export interface ProviderDefinition {
@@ -35,6 +39,8 @@ export interface ProviderDefinition {
   trainsOnInputs: boolean | 'unknown'
   /** Page the limits were read from. */
   source: string
+  /** Error codes of a 400 that means the output missed the schema. */
+  invalidOutputCodes?: readonly string[]
   /** Limits shared by every model of the account. */
   limits: readonly QuotaLimit[]
   models: readonly ModelDefinition[]
@@ -50,6 +56,9 @@ export interface ActiveModel {
   limits: readonly QuotaLimit[]
   modelLimits: readonly QuotaLimit[]
   rates?: UnitRates
+  reasoningTokens?: number
+  reasoningEffort?: ModelDefinition['reasoningEffort']
+  invalidOutputCodes?: readonly string[]
   apiKey?: string
   baseUrl: string
 }

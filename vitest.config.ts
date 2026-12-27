@@ -19,6 +19,7 @@ export default defineConfig({
     alias: {
       '@': alias('./src'),
       '@styles': alias('./src/styles'),
+      '@ai': alias('./src/domains/ai'),
       '@anime': alias('./src/domains/anime'),
       '@manga': alias('./src/domains/manga'),
       '@auth': alias('./src/domains/auth'),

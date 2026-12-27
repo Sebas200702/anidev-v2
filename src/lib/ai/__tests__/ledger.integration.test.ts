@@ -60,6 +60,20 @@ describe.skipIf(!enabled)('AI quota on Dragonfly', () => {
     expect(await read('requests')).toBe(before)
   })
 
+  it('corrects once and never recreates an expired counter', async () => {
+    const other = { ...account, model: 'n' }
+    const own = `ai:quota:${id}/n:requests:month:${day.slice(0, 7)}`
+    await redis.del(`ai:quota:${id}:requests:day:${day}`)
+    const reservation = await reserve(other, usage)
+    if (!reservation) throw new Error('refused')
+    await redis.del(own)
+    const before = await read('tokens')
+    await settle(reservation, { inputTokens: 10, outputTokens: 10 })
+    await release(reservation)
+    expect(await redis.exists(own)).toBe(0)
+    expect(await read('tokens')).toBe(before - 80)
+  })
+
   it('only extends a cooldown', async () => {
     await coolDown(id, 60_000)
     await coolDown(id, 1_000)

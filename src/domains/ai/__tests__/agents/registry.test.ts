@@ -4,19 +4,24 @@
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { z } from 'zod'
-import { defineAgent } from '@lib/ai'
-import { env, resetWorld } from './support/harness'
-import { behaviours, httpError, modelCalls } from './support/fake-provider'
-import { store } from './support/fake-redis'
+import { defineAgent } from '@ai/agents'
+import { env, resetWorld } from '@lib/ai/__tests__/support/harness'
+import {
+  behaviours,
+  httpError,
+  modelCalls,
+} from '@lib/ai/__tests__/support/fake-provider'
+import { store } from '@lib/ai/__tests__/support/fake-redis'
 
 vi.mock('@config/env', async () => ({
-  env: (await import('./support/harness')).env,
+  env: (await import('@lib/ai/__tests__/support/harness')).env,
 }))
 vi.mock('@lib/cache/client', async () => ({
-  redis: (await import('./support/fake-redis')).redis,
+  redis: (await import('@lib/ai/__tests__/support/fake-redis')).redis,
 }))
 vi.mock('@lib/ai/providers/model', async () => ({
-  createModel: (await import('./support/fake-provider')).createModel,
+  createModel: (await import('@lib/ai/__tests__/support/fake-provider'))
+    .createModel,
 }))
 vi.mock('@utils/logger-util', () => ({
   logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() },

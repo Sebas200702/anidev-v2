@@ -1,4 +1,4 @@
 /**
- * @module lib/ai/agent
+ * @module domains/ai/agents
  */
 export * from './define-agent'

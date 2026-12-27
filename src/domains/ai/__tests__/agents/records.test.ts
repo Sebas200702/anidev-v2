@@ -1,18 +1,26 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { z } from 'zod'
-import { defineAgent, setAiRecorder } from '@lib/ai'
+import { defineAgent } from '@ai/agents'
+import { setAiRecorder } from '@lib/ai'
 import { logger } from '@utils/logger-util'
-import { resetWorld } from './support/harness'
-import { behaviours, httpError } from './support/fake-provider'
+import { resetWorld } from '@lib/ai/__tests__/support/harness'
+import {
+  behaviours,
+  httpError,
+  reply,
+} from '@lib/ai/__tests__/support/fake-provider'
 
+// A custom recorder is under test here, not the usage history.
+vi.mock('@ai/repositories/ai-usage', () => ({ connectAiUsage: vi.fn() }))
 vi.mock('@config/env', async () => ({
-  env: (await import('./support/harness')).env,
+  env: (await import('@lib/ai/__tests__/support/harness')).env,
 }))
 vi.mock('@lib/cache/client', async () => ({
-  redis: (await import('./support/fake-redis')).redis,
+  redis: (await import('@lib/ai/__tests__/support/fake-redis')).redis,
 }))
 vi.mock('@lib/ai/providers/model', async () => ({
-  createModel: (await import('./support/fake-provider')).createModel,
+  createModel: (await import('@lib/ai/__tests__/support/fake-provider'))
+    .createModel,
 }))
 vi.mock('@utils/logger-util', () => ({
   logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() },
@@ -40,10 +48,17 @@ beforeEach(() => {
 describe('logs and records', () => {
   it('never logs or returns prompts, keys or provider messages', async () => {
     behaviours.set('groq', httpError(401))
-    behaviours.set('cloudflare', httpError(400))
+    behaviours.set('cloudflare', reply('secret-model-output'))
+    behaviours.set('openrouter', reply('{"title":1,"x":"secret-model-output"}'))
+    const records: unknown[] = []
+    setAiRecorder((record) => {
+      records.push(record)
+    })
     const result = await run()
-    const text = logged() + JSON.stringify(result)
+    await vi.waitFor(() => expect(records).toHaveLength(3))
+    const text = logged() + JSON.stringify([result, records])
     expect(text).not.toMatch(/secret-|groq-key|router-key|"token"/)
+    setAiRecorder()
   })
 
   it('records every attempt and survives a failing recorder', async () => {
@@ -59,6 +74,7 @@ describe('logs and records', () => {
       agent: 'headline',
       provider: 'groq',
       model: 'openai/gpt-oss-120b',
+      modality: 'text',
       status: 'server-error',
     })
     expect(records[1]).toMatchObject({

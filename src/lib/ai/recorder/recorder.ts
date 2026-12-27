@@ -8,14 +8,15 @@ import { logger } from '@utils/logger-util'
 
 export type AiRecorder = (record: AiAttemptRecord) => void | Promise<void>
 
-const logRecorder: AiRecorder = (record) => {
+/** The default hook; recorders that replace it call it to keep the log. */
+export const logAiCall = (record: AiAttemptRecord): void => {
   logger.info(record, 'AI call')
 }
 
-let current = logRecorder
+let current: AiRecorder = logAiCall
 
 /** Replaces the recorder; without an argument restores the log one. */
-export const setAiRecorder = (recorder: AiRecorder = logRecorder): void => {
+export const setAiRecorder = (recorder: AiRecorder = logAiCall): void => {
   current = recorder
 }
 

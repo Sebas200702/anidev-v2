@@ -4,22 +4,19 @@
  * @module lib/ai/executors/text
  */
 import { callText } from './text-call'
-import { jsonSchemaText, type TextTask } from './text-task'
+import { jsonInstructions, type TextTask } from './text-task'
 import type { AiExecutor } from './types'
 
-/** Lower than the usual four, so the estimate errs high. */
-const CHARS_PER_TOKEN = 3
+/** Lower than the usual, so the estimate errs high in any language. */
+const BYTES_PER_TOKEN = 3
 
 export const textExecutor = <T>(): AiExecutor<TextTask<T>, T> => ({
-  estimate: (task) => {
-    const chars =
-      task.instructions.length +
-      task.prompt.length +
-      jsonSchemaText(task.schema).length
-    return {
-      inputTokens: Math.ceil(chars / CHARS_PER_TOKEN),
-      outputTokens: task.maxOutputTokens,
-    }
-  },
+  // The longer form of the request is counted, whatever the model takes.
+  estimate: (task, { reasoningTokens = 0 }) => ({
+    inputTokens: Math.ceil(
+      Buffer.byteLength(jsonInstructions(task) + task.prompt) / BYTES_PER_TOKEN
+    ),
+    outputTokens: task.maxOutputTokens + reasoningTokens,
+  }),
   call: callText,
 })

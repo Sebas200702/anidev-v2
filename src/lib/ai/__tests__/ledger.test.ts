@@ -18,7 +18,10 @@ const usage = (inputTokens: number, outputTokens: number) => ({
   inputTokens,
   outputTokens,
 })
-const values = () => [...store.values()].map(({ value }) => value)
+const values = () =>
+  [...store]
+    .filter(([key]) => !key.startsWith('ai:quota:done:'))
+    .map(([, { value }]) => value)
 
 beforeEach(() => {
   resetWorld()
@@ -85,7 +88,7 @@ describe('quota ledger', () => {
     expect(await remainingShare(both)).toBe(0.5)
   })
 
-  it('never passes the limit under concurrent reservations', async () => {
+  it('stops at the limit when reservations are queued together', async () => {
     const five = account({ unit: 'requests', window: 'day', max: 5 })
     const all = await Promise.all(
       Array.from({ length: 20 }, () => reserve(five, usage(1, 1)))

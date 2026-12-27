@@ -1,13 +1,14 @@
 /**
- * Server-side AI over free providers, rotated within their quotas. The only
- * place that imports the AI SDK.
+ * Engine of the server-side AI: free providers rotated within their quotas.
+ * The only place that imports the AI SDK; only `@ai` imports this module.
  *
  * @module lib/ai
  */
-export { type AgentDefinition, defineAgent } from './agent'
 export { AiError, type AiFailureCode, type AiFailureReason } from './errors'
+export { executorFor, type TextTask } from './executors'
 export { isAiAvailable } from './providers'
 export { type AiRecorder, setAiRecorder } from './recorder'
+export { type AiJob, runJob } from './runner'
 export type {
   AiAttemptRecord,
   AiAttemptStatus,
