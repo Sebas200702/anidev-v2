@@ -3,6 +3,12 @@
 Updated automatically on every release by `.github/workflows/deploy.yml`
 (`chore(release): vX.Y.Z` commit on `master`). Do not edit by hand.
 
+## [0.87.1](https://github.com/Sebas200702/anidev-v2/compare/v0.87.0...v0.87.1) (2026-12-27)
+
+### Bug Fixes
+
+- **news:** replace outdated drafts and stop telling event dates as premieres ([d3a922f](https://github.com/Sebas200702/anidev-v2/commit/d3a922fa4f13786808619f96f54fd844f18c34bc))
+
 ## [0.87.0](https://github.com/Sebas200702/anidev-v2/compare/v0.86.0...v0.87.0) (2026-12-27)
 
 ### Features
