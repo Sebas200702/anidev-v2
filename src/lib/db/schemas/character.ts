@@ -36,7 +36,7 @@ import { searchFoldIndex } from './search-fold-index'
  * - `malId` — Primary key; internal character id. Holds the MAL character id
  *   for MAL-sourced rows only; read external ids from `character_external`.
  * - `name` — Primary display name (required).
- * - `nameKanji` — Optional Japanese script name.
+ * - `nameKanji` — Optional Japanese script name: the character's native name.
  * - `about` — Biography or description text.
  * - `birthday` — Partial date text; see the column comment.
  * - `isSafe` — Stored parental floor, maintained by database triggers (never
@@ -74,6 +74,8 @@ export const character = pgTable(
     age: text('age'),
     /** Puestos como favorito en AniList (mide popularidad del personaje). */
     favorites: integer('favorites'),
+    hairColor: text('hair_color'),
+    eyeColor: text('eye_color'),
     isSafe: boolean('is_safe').default(true).notNull(),
   },
   (t) => [

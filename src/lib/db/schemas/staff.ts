@@ -55,6 +55,12 @@ export const staff = pgTable(
     favorites: integer('favorites'),
     /** Id de persona en AniList cuando el rol es de voz (distingue del actor). */
     voiceActorMalId: integer('voice_actor_mal_id'),
+    nameNative: text('name_native'),
+    /** Partial date text, in the formats of `character.birthday`. */
+    deathDate: text('death_date'),
+    /** First and last year of activity. */
+    activeFrom: integer('active_from'),
+    activeTo: integer('active_to'),
   },
   (t) => [searchFoldIndex('staff_name_fold_trgm_idx', t.name)]
 )

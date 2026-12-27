@@ -96,5 +96,18 @@ export { staff, staffAlternativeName } from './staff'
 export { staffMedia } from './staff-media'
 export { userAnimeList, watchProgress } from './user-media'
 export { userQueue } from './user-queue'
+export {
+  staffFact,
+  artistFact,
+  characterFact,
+  producerFact,
+} from './entity-fact'
+export {
+  staffExternalId,
+  characterExternalId,
+  producerExternalId,
+} from './entity-external-id'
+export { artistMember } from './artist-member'
+export { personTmdb } from './person-tmdb'
 export { mangaProgress } from './manga-progress'
 export { continueDismissal } from './continue-dismissal'

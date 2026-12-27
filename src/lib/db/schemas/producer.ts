@@ -38,6 +38,11 @@ export const producer = pgTable('producer', {
   count: integer('count'),
   website: text('website'),
   country: text('country'),
+  nameNative: text('name_native'),
+  headquarters: text('headquarters'),
+  /** Magazine facts; shown only on the magazine page. */
+  publisher: text('publisher'),
+  demographic: text('demographic'),
 })
 
 /**
