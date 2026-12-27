@@ -34,6 +34,13 @@ export const titleHitsSql = (query: string): SQL =>
  * @param titles - A relation (CTE name) with `producer_id, title`
  * @param query - Search term
  */
+/** Title hits, plus magazines whose own name matches. */
+export const magazineHitsSql = (query: string): SQL =>
+  sql`(SELECT producer_id FROM producer_title
+    WHERE ${searchContainsSql(sql.raw('title'), query)}
+    UNION SELECT mal_id FROM magazine
+    WHERE ${searchContainsSql(sql.raw('name'), query)})`
+
 export const rankedTitlesSql = (titles: SQL, query: string): SQL => sql`
   SELECT t.producer_id,
     min(${textMatchTierSql(title, query)}) AS match_tier,

@@ -12,6 +12,7 @@
  * but 3 of the 1187 merged ids. Both fragments are reusable by any producer
  * query that must not mix anime and manga entities.
  */
+import { DEFAULT_PRODUCER_TITLE_TYPE } from '@producer/constants'
 import { sql, type SQL } from 'drizzle-orm'
 
 /**
@@ -54,14 +55,15 @@ export const animeCompanyTitlesSql = (scope?: SQL): SQL => sql`
   WHERE NOT ct.is_magazine`
 
 /**
- * `producer_id, id, type, title` of the titles naming a manga magazine.
- *
- * @remarks A producer none of whose titles is a serialization (a manga-only
- * publisher, or a magazine MAL never names in `serialization`) has every
- * title counted, so it stays findable by its own name.
- *
- * @param scope - Optional `IN`-ready subquery of the producers to classify
+ * The titles that name a magazine. Its own `magazine` row comes first (id 0, a
+ * `Default` title), so it wins everywhere; without one the titles decide.
  */
-export const magazineTitlesSql = (scope?: SQL): SQL => sql`
+export const magazineTitlesSql = (scope?: SQL): SQL => {
+  const scopeFilter = scope ? sql`WHERE mg.mal_id IN ${scope}` : sql``
+  return sql`
   SELECT producer_id, id, type, title FROM (${classifiedTitlesSql(scope)}) ct
-  WHERE ct.is_magazine OR NOT ct.has_magazine`
+  WHERE ct.is_magazine OR NOT ct.has_magazine
+  UNION ALL
+  SELECT mg.mal_id, 0, ${DEFAULT_PRODUCER_TITLE_TYPE}, mg.name
+  FROM magazine mg ${scopeFilter}`
+}

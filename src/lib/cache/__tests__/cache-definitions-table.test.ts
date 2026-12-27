@@ -327,7 +327,7 @@ const ROWS: Row[] = (
       'producerMagazinePageCache',
       '@producer/cache/producer-cache/cache',
       [5],
-      'producer:details:magazine-page:v4:5',
+      'producer:details:magazine-page:v5:5',
       86400,
     ],
     [
@@ -376,14 +376,14 @@ const ROWS: Row[] = (
       'searchStudiosCache',
       '@search/cache/search-producers/cache',
       [{ q: 'a' }],
-      'producer:list:search:v4:studios:{"q":"a"}',
+      'producer:list:search:v5:studios:{"q":"a"}',
       86400,
     ],
     [
       'searchMagazinesCache',
       '@search/cache/search-producers/cache',
       [{ q: 'a' }],
-      'producer:list:search:v4:magazines:{"q":"a"}',
+      'producer:list:search:v5:magazines:{"q":"a"}',
       86400,
     ],
     [

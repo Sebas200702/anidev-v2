@@ -12,6 +12,7 @@ import {
   mangaStaff,
 } from '@db/schemas/manga-relations'
 import { staff } from '@db/schemas/staff'
+import { magazine } from '@db/schemas/magazine'
 import { producerTitle } from '@db/schemas/producer'
 import { isMagazineNameSql } from '@producer/repositories/producer-names'
 import { wrapDb } from '@shared/errors/db-errors'
@@ -85,7 +86,7 @@ export const mangaDetailsRepository = {
           mangaId: mangaProducer.mangaId,
           producerId: mangaProducer.producerId,
           role: mangaProducer.role,
-          name: producerTitle.title,
+          name: sql<string>`coalesce(${magazine.name}, ${producerTitle.title})`,
         })
         .from(mangaProducer)
         .innerJoin(
@@ -96,6 +97,7 @@ export const mangaDetailsRepository = {
             sql`${isMagazineNameSql(sql.raw('producer_title'))}`
           )
         )
+        .leftJoin(magazine, eq(magazine.malId, mangaProducer.producerId))
         .where(eq(mangaProducer.mangaId, mangaId))
       const seen = new Set<string>()
       return rows

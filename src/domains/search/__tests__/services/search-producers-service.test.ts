@@ -76,7 +76,6 @@ describe('searchProducersService', () => {
         works: 265,
         topMangaId: 1,
         topMangaTitle: 'Natsume Yuujinchou',
-        hasLogo: true,
       },
       {
         malId: 2,
@@ -84,7 +83,6 @@ describe('searchProducersService', () => {
         works: 0,
         topMangaId: null,
         topMangaTitle: null,
-        hasLogo: false,
       },
     ])
     repository.countMagazines.mockResolvedValue(2)
@@ -102,7 +100,7 @@ describe('searchProducersService', () => {
           works: 265,
           publisher: null,
           topManga: { malId: 1, title: 'Natsume Yuujinchou' },
-          imageUrl: '/media/studio/11/logo',
+          imageUrl: null,
         },
         {
           malId: 2,

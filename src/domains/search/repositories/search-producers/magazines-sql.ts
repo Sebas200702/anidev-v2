@@ -9,8 +9,7 @@ import { alias, safeMangaSql } from '@people/repositories/shared'
 import { searchContainsSql } from '@lib/db/text-rank'
 import { sql, type SQL } from 'drizzle-orm'
 import { magazineActiveSql, magazineWhereSql, searchTermOf } from './filters'
-import { rankedTitlesSql, titleHitsSql } from './rank'
-import { HAS_LOGO_COLUMN_SQL } from './sql'
+import { magazineHitsSql, rankedTitlesSql } from './rank'
 import { magazineTitlesSql } from './titles'
 import type { MagazineSearchQuery } from '@search/types/search-producers-repository-types'
 
@@ -25,7 +24,7 @@ const namesSql = (where: SQL): SQL => sql`
 /** `magazine_titles`, `ranked` and `matched` CTEs of a term search. */
 const matchedCtesSql = (term: string): SQL => {
   const titleLike = sql`WHERE ${searchContainsSql(sql.raw('mt.title'), term)}`
-  return sql`magazine_titles AS (${magazineTitlesSql(titleHitsSql(term))}),
+  return sql`magazine_titles AS (${magazineTitlesSql(magazineHitsSql(term))}),
       ranked AS MATERIALIZED (${rankedTitlesSql(sql.raw('magazine_titles'), term)}),
       matched AS (${namesSql(titleLike)}),`
 }
@@ -98,11 +97,11 @@ export const magazinesPageSql = (
   paging: SQL
 ): SQL => sql`
   SELECT page."malId", page.name, page.works,
-    tm.mal_id AS "topMangaId", tm.title AS "topMangaTitle", page."hasLogo"
+    tm.mal_id AS "topMangaId", tm.title AS "topMangaTitle"
   FROM (${magazinesQuerySql(
     query,
     sql`p.mal_id AS "malId", n.title AS name, w.works,
-      ${HAS_LOGO_COLUMN_SQL}, row_number() OVER (ORDER BY ${order}) AS position`,
+      row_number() OVER (ORDER BY ${order}) AS position`,
     sql`ORDER BY ${order} ${paging}`
   )}) page
   LEFT JOIN LATERAL (

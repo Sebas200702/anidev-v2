@@ -93,7 +93,7 @@ describe('versioned cache keys are byte-identical to the legacy literals', () =>
       'producer:details:studio-page:v6:1'
     )
     expect(producerCacheKeys.magazinePage(1)).toBe(
-      'producer:details:magazine-page:v4:1'
+      'producer:details:magazine-page:v5:1'
     )
   })
 
@@ -117,7 +117,7 @@ describe('literal-suffix caches keep their legacy version', () => {
     const { CACHE_VERSIONS } = await import('@lib/cache/versions')
     expect(CACHE_VERSIONS).toMatchObject({
       searchFacetCounts: 2,
-      searchProducers: 4,
+      searchProducers: 5,
       characterSearch: 4,
       characterBrowseCount: 2,
       personSearch: 3,
@@ -135,7 +135,7 @@ describe('literal-suffix caches keep their legacy version', () => {
     expect(people.CHARACTER_BROWSE_COUNT_CACHE_VIEW).toBe('browse-count:v2')
     expect(people.PERSON_SEARCH_CACHE_VIEW).toBe('search:v3')
     const cards = await import('@search/constants/cards')
-    expect(cards.SEARCH_PRODUCERS_CACHE_SCOPE).toBe('search:v4')
+    expect(cards.SEARCH_PRODUCERS_CACHE_SCOPE).toBe('search:v5')
   })
 })
 

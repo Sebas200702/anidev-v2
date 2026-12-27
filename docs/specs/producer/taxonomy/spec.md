@@ -2,9 +2,15 @@
 
 ## Purpose
 
-Expose studios, producers, licensors and magazines (one shared `producer`
-entity) and the works credited to them, so clients can browse the catalog by
-company.
+Expose studios, producers, licensors (the `producer` entity) and magazines and
+the works credited to them, so clients can browse the catalog by company.
+
+## Magazine data
+
+A magazine shares its MAL number with a `producer` row but SHALL show its own
+`magazine` data (name, publisher, demographic, founding date, website, facts,
+links). It SHALL never show a company's logo, founding date, about or website.
+Without a `magazine` row the name comes from the producer titles.
 
 ## Requirements
 

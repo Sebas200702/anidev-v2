@@ -17,7 +17,7 @@ import { sql, type SQL } from 'drizzle-orm'
  * the rule runs once per producer read, not once per credit.
  */
 export const magazinesSql = (limit: number): SQL => sql`SELECT
-    g.producer_id AS "malId", t.title AS name, g.count
+    g.producer_id AS "malId", coalesce(mg.name, t.title) AS name, g.count
   FROM (SELECT mp.producer_id, count(*)::int AS count,
       sum(m.members) AS readers
     FROM manga_producer mp
@@ -31,5 +31,6 @@ export const magazinesSql = (limit: number): SQL => sql`SELECT
       AND pt.type = ${DEFAULT_PRODUCER_TITLE_TYPE}
       AND ${isMagazineNameSql(sql.raw('pt'))}
     ORDER BY pt.id LIMIT 1) t ON true
+  LEFT JOIN magazine mg ON mg.mal_id = g.producer_id
   ORDER BY g.readers DESC NULLS LAST, g.producer_id
   LIMIT ${limit}`

@@ -73,7 +73,7 @@ export const loadMagazineSource = async (id: number): Promise<OgSource> => {
     stats: { series: magazine.series },
     ...heroImage(
       buildMagazineHeroImage({ ...magazine, popular: magazine.popular ?? [] }),
-      magazine.logoUrl
+      null
     ),
   }
 }

@@ -12,7 +12,6 @@
  * anime company namesake, so none of them is exposed.
  */
 import type { StaleResult } from '@lib/cache/cache-store-types'
-import { buildMediaUrl } from '@media/mappers/media-url'
 import { mangaBackdropService } from '@manga/services/manga-backdrop'
 import { mangaListService } from '@manga/services/manga-list'
 import { buildEntitySlug } from '@utils/entity-route'
@@ -25,59 +24,53 @@ import {
 import { producerNotFound } from '@producer/errors'
 import {
   buildStatusSegments,
-  formatEstablished,
   resolveProducerNames,
 } from '@producer/mappers/producer-page'
+import { magazineDetailsRepository } from '@producer/repositories/magazine-details'
 import { producerDetailsRepository } from '@producer/repositories/producer-details'
-import { producerLogoRepository } from '@producer/repositories/producer-logo'
 import { producerMagazineStatsRepository } from '@producer/repositories/producer-magazine-stats'
 import { producerNamesRepository } from '@producer/repositories/producer-names'
-import { loadProducerExtras } from '@producer/services/producer-extras'
+import { loadMagazineExtras } from '@producer/services/producer-extras'
+import { magazineIdentity } from './identity'
 import type { MagazinePage, MagazineSeriesPage } from './types'
 
 const loadMagazinePage = async (malId: number): Promise<MagazinePage> => {
-  const [producer, names, statusCounts] = await Promise.all([
+  const [row, producer, names, statusCounts] = await Promise.all([
+    magazineDetailsRepository.getMagazine(malId),
     producerDetailsRepository.getProducer(malId),
     producerNamesRepository.getNames(malId),
     producerMagazineStatsRepository.getStatusCounts(malId),
   ])
   const { magazine, isAmbiguous } = resolveProducerNames(names)
-  const series = statusCounts.reduce((sum, row) => sum + row.series, 0)
-  if (!producer || !magazine[0] || series === 0) throw producerNotFound(malId)
+  const name = row?.name ?? magazine[0]
+  const series = statusCounts.reduce((sum, count) => sum + count.series, 0)
+  if (!name || series === 0) throw producerNotFound(malId)
 
-  const [topGenres, hasLogo, popular, extras] = await Promise.all([
+  const { website, ...identity } = magazineIdentity(
+    row,
+    producer,
+    names,
+    isAmbiguous
+  )
+  const [topGenres, popular, extras] = await Promise.all([
     producerMagazineStatsRepository.getTopGenres(
       malId,
       PRODUCER_TOP_GENRES_LIMIT
     ),
-    isAmbiguous ? false : producerLogoRepository.hasLogo(malId),
     mangaListService.getMangaList({
       page: 1,
       limit: PRODUCER_POPULAR_LIMIT,
       sort: 'popularity',
       magazine: String(malId),
     }),
-    isAmbiguous
-      ? { facts: {}, links: [] }
-      : loadProducerExtras(malId, 'magazine', producer.website),
+    loadMagazineExtras(malId, website),
   ])
   return {
     malId,
-    name: magazine[0],
-    slug: buildEntitySlug(magazine[0]),
-    nativeName: isAmbiguous
-      ? null
-      : (producer.nameNative ??
-        names.find(({ type }) => type === 'Japanese')?.title ??
-        null),
-    isAmbiguous,
-    publisher: producer.publisher,
-    demographic: producer.demographic,
+    name,
+    slug: buildEntitySlug(name),
+    ...identity,
     ...extras,
-    established: isAmbiguous ? null : formatEstablished(producer.established),
-    logoUrl: hasLogo
-      ? buildMediaUrl({ entity: 'studio', type: 'logo', entity_id: malId })
-      : null,
     series,
     segments: buildStatusSegments(statusCounts),
     topGenres,

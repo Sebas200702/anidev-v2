@@ -66,7 +66,7 @@ const loadStudioPage = async (malId: number): Promise<StudioPage> => {
       sort: 'popularity',
       ...studioAnimeQuery(malId),
     }),
-    loadProducerExtras(malId, 'studio', producer.website),
+    loadProducerExtras(malId, producer.website),
   ])
   return {
     malId,

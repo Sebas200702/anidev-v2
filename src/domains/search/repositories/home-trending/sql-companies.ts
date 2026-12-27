@@ -72,8 +72,10 @@ export const magazinePickSql = (): SQL => sql`
   )
   SELECT t.title, t.in_top AS "inTop",
     (SELECT pt.producer_id FROM producer_title pt
+      LEFT JOIN magazine mg ON mg.mal_id = pt.producer_id
       WHERE pt.title = t.title AND ${isMagazineTitleSql(pt)}
-      ORDER BY pt.producer_id LIMIT 1) AS "magazineId",
+      -- Two ids can carry the title: the one whose own name it is wins.
+      ORDER BY (mg.name = t.title) IS NOT TRUE, pt.producer_id LIMIT 1) AS "magazineId",
     (SELECT count(*)::int FROM series s
       WHERE s.serialization = t.title) AS series,
     ${worksJsonSql(sql`SELECT s.mal_id, s.title, s.rank FROM series s

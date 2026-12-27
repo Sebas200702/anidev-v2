@@ -66,13 +66,12 @@ export const buildMagazineStat = (page: MagazinePage): EntityStat => ({
 export const buildMagazineHeroImage = ({
   name,
   nativeName,
-  logoUrl,
   backdropUrl,
 }: MagazinePage): Pick<
   EntityHeroProps,
   'imageUrl' | 'imageAlt' | 'imageShape' | 'backdropUrl' | 'plate'
 > => {
-  const imageUrl = getMagazineLogo(name)?.src ?? logoUrl
+  const imageUrl = getMagazineLogo(name)?.src
   return imageUrl
     ? {
         imageUrl,
@@ -83,7 +82,6 @@ export const buildMagazineHeroImage = ({
     : { plate: { native: nativeName, name }, backdropUrl }
 }
 
-/** Rows of the Information panel; empty values are dropped by `EntityInfo`. */
 export const buildMagazineInfoRows = (page: MagazinePage): EntityInfoRow[] => {
   const [top] = page.popular
   return [

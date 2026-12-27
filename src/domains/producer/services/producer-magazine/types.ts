@@ -21,7 +21,6 @@ export interface MagazinePage {
    * The id is shared with an anime company: `established` and the logo
    * describe that company, so they are left out.
    */
-  isAmbiguous: boolean
   publisher: string | null
   demographic: string | null
   /** Aliases; empty when the id is shared. */
@@ -31,7 +30,6 @@ export interface MagazinePage {
   /** Founding date, only when the id is not shared; `null` otherwise. */
   established: string | null
   /** `/media/studio/:id/logo`, only when the id is not shared. */
-  logoUrl: string | null
   /** Visible series serialized in the magazine. */
   series: number
   /** Series per publication state, in display order. */

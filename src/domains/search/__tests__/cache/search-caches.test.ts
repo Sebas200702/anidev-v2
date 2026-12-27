@@ -25,20 +25,20 @@ describe('search caches', () => {
 
   it('keys the studio search by its normalized query', () => {
     expect(searchStudiosCache.key({ page: 1, limit: 10 })).toBe(
-      'producer:list:search:v4:studios:{"limit":10,"page":1}'
+      'producer:list:search:v5:studios:{"limit":10,"page":1}'
     )
   })
 
   it('keys the magazine search by its normalized query', () => {
     expect(searchMagazinesCache.key({ page: 2, limit: 10 })).toBe(
-      'producer:list:search:v4:magazines:{"limit":10,"page":2}'
+      'producer:list:search:v5:magazines:{"limit":10,"page":2}'
     )
   })
 
   it('stores producer searches and catalog stats for a day', async () => {
     await searchStudiosCache.set({ page: 1, limit: 10 }, { list: [], total: 0 })
     expect(cacheSet).toHaveBeenLastCalledWith(
-      'producer:list:search:v4:studios:{"limit":10,"page":1}',
+      'producer:list:search:v5:studios:{"limit":10,"page":1}',
       { list: [], total: 0 },
       { ttlSeconds: CacheTtl.Long }
     )
