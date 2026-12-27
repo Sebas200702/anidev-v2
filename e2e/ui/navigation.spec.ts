@@ -6,7 +6,7 @@
  */
 import { expect, test } from '@playwright/test'
 
-const LANDINGS = ['/anime', '/manga', '/music', '/calendar']
+const LANDINGS = ['/anime', '/manga', '/music', '/calendar', '/news']
 
 test.describe('shell navigation', () => {
   test('links the header and footer to the landings', async ({ page }) => {
@@ -19,6 +19,7 @@ test.describe('shell navigation', () => {
         href
       )
     }
+    await expect(header.getByRole('link').nth(4)).toHaveText('News')
     const browse = page.getByRole('navigation', { name: 'Browse' })
     await expect(browse.getByRole('link')).toHaveCount(LANDINGS.length)
 
@@ -45,6 +46,7 @@ test.describe('shell navigation', () => {
       'Manga',
       'Music',
       'Calendar',
+      'News',
     ])
     await expect(tabs.getByRole('link', { name: 'Anime' })).toHaveAttribute(
       'aria-current',
