@@ -23,6 +23,7 @@ import {
 import { tabOfClick } from './click-target'
 import { bindTabIndicator } from './indicator'
 import { slidePanel } from './slide'
+import { revealActiveTab } from '@components/entity-page/tab-scroll'
 import { bindTabTraversal } from './traversal'
 import { isMotionReduced } from '@utils/reduced-motion'
 
@@ -63,6 +64,8 @@ const bindTabs = (nav: HTMLElement, panel: HTMLElement) => {
       else link.removeAttribute('aria-current')
     }
     indicator.update()
+    const list = nav.querySelector<HTMLElement>('[data-tab-bar]')
+    if (list) revealActiveTab(list)
   }
 
   const focusHeading = () => {

@@ -7,7 +7,8 @@
  * Every tab is a real link to its own URL (server-rendered; sharing,
  * middle-click and no-JS all work) and the active one carries
  * `aria-current="page"` with the accent underline. Scrolls horizontally on
- * narrow screens; every link is a ≥44px target. Renders nothing with a single
+ * narrow screens, where `tab-scroll.ts` brings the active tab into view (the
+ * links work without it); every link is a ≥44px target. Renders nothing with a single
  * tab. A tab without an `Icon` gets one from its id ({@link getEntityTabIcon}).
  *
  * @example
@@ -32,10 +33,16 @@ const items = tabs.map((tab) => ({
 }))
 ---
 
+<script>
+  import { watchTabBars } from './tab-scroll'
+
+  watchTabBars()
+</script>
+
 {
   tabs.length > 1 && (
     <nav aria-label={label} class="border-border border-b">
-      <ul class="-mb-px flex gap-1 overflow-x-auto">
+      <ul data-tab-bar class="-mb-px flex gap-1 overflow-x-auto">
         {items.map(({ id, label: tabLabel, href, count, Icon }) => (
           <li class="shrink-0">
             <a
