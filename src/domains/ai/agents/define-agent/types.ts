@@ -1,18 +1,35 @@
 /**
  * @module domains/ai/agents/define-agent/types
  */
-import type { AiModality, ModelPreference } from '@lib/ai'
+import type {
+  AiImagePart,
+  AiModality,
+  ModelPreference,
+  RunOptions,
+} from '@lib/ai'
 import type { z } from 'zod'
 
-export interface AgentDefinition<I extends z.ZodType, O extends z.ZodType> {
+/** What `run` takes after the input: images for vision agents only. */
+export type RunArgs<M extends AiModality> = M extends 'vision'
+  ? [options: RunOptions & { images: readonly AiImagePart[] }]
+  : [options?: RunOptions & { images?: never }]
+
+export interface AgentDefinition<
+  I extends z.ZodType,
+  O extends z.ZodType,
+  M extends AiModality = 'text',
+> {
   /** Shown in logs and usage records. */
   name: string
   /** System prompt. No user data: prompts leave our infrastructure (S10). */
   instructions: string
   inputSchema: I
   outputSchema: O
-  /** Only `text` has an executor; the others answer `unavailable`. */
-  modality?: AiModality
+  /**
+   * `text` (default) and `vision` have executors; the others answer
+   * `unavailable`.
+   */
+  modality?: M
   /** Models to try first or never, e.g. ones that write poor Spanish. */
   models?: ModelPreference
   limits?: {

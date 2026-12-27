@@ -22,5 +22,12 @@ export const openrouter: ProviderDefinition = {
       modality: 'text',
       structuredOutput: 'prompt',
     },
+    {
+      id: 'google/gemma-4-31b-it:free',
+      modality: 'vision',
+      structuredOutput: 'prompt',
+      // Assumption: no image limit is published.
+      vision: { maxImages: 5, maxBytes: 4_000_000, tokensPerImage: 2048 },
+    },
   ],
 }

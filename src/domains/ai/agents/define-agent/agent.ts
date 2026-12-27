@@ -5,6 +5,8 @@
  */
 import {
   AiError,
+  type AiImagePart,
+  type AiModality,
   type AiResult,
   executorFor,
   type RunOptions,
@@ -12,10 +14,12 @@ import {
 } from '@lib/ai'
 import { connectAiUsage } from '@ai/repositories/ai-usage'
 import type { z } from 'zod'
-import { promptOf } from './helpers'
-import type { AgentDefinition } from './types'
+import { hasValidImages, promptOf } from './helpers'
+import type { AgentDefinition, RunArgs } from './types'
 
 const DEFAULT_MAX_OUTPUT_TOKENS = 1024
+
+type Images = { images?: readonly AiImagePart[] }
 
 /**
  * @returns The agent; `run` sends the validated input as JSON and never
@@ -30,26 +34,33 @@ const DEFAULT_MAX_OUTPUT_TOKENS = 1024
  * })
  * const result = await titler.run({ story })
  * const title = result.ok ? result.output.title : fallbackTitle
+ * // With `modality: 'vision'`, images go next to the input, as bytes:
+ * await identifier.run({}, { images: [{ bytes, mediaType: 'image/jpeg' }] })
  * ```
  */
-export const defineAgent = <I extends z.ZodType, O extends z.ZodType>({
+export const defineAgent = <
+  I extends z.ZodType,
+  O extends z.ZodType,
+  const M extends AiModality = 'text',
+>({
   name,
   instructions,
   inputSchema,
   outputSchema,
   limits = {},
-  modality = 'text',
+  modality = 'text' as M,
   models,
-}: AgentDefinition<I, O>) => ({
+}: AgentDefinition<I, O, M>) => ({
   name,
   run: async (
     input: z.input<I>,
-    { signal, budgetMs }: RunOptions = {}
+    ...[options]: RunArgs<M>
   ): Promise<AiResult<z.output<O>>> => {
+    const { signal, budgetMs, images }: RunOptions & Images = options ?? {}
     // Here, not at load: importing an agent must not reach the database.
     connectAiUsage()
     const prompt = await promptOf(inputSchema, input)
-    if (prompt === undefined) {
+    if (prompt === undefined || !hasValidImages(modality, images)) {
       return { ok: false, error: new AiError('invalid-input') }
     }
     const job = {
@@ -63,6 +74,7 @@ export const defineAgent = <I extends z.ZodType, O extends z.ZodType>({
       input: {
         instructions,
         prompt,
+        images,
         schema: outputSchema as z.ZodType<z.output<O>>,
         maxOutputTokens: limits.maxOutputTokens ?? DEFAULT_MAX_OUTPUT_TOKENS,
       },

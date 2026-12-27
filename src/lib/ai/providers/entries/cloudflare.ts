@@ -5,6 +5,12 @@
  */
 import type { ProviderDefinition } from '@lib/ai/providers/types'
 
+const gemma = {
+  id: '@cf/google/gemma-4-26b-a4b-it',
+  structuredOutput: 'prompt',
+  rates: { neurons: { inputTokens: 9091, outputTokens: 27_273 } },
+} as const
+
 export const cloudflare: ProviderDefinition = {
   id: 'cloudflare',
   baseUrl: 'https://api.cloudflare.com/client/v4/accounts/{account}/ai/v1',
@@ -16,11 +22,12 @@ export const cloudflare: ProviderDefinition = {
   source: 'https://developers.cloudflare.com/workers-ai/platform/pricing/',
   limits: [{ unit: 'neurons', window: 'day', max: 10_000 }],
   models: [
+    { ...gemma, modality: 'text' },
     {
-      id: '@cf/google/gemma-4-26b-a4b-it',
-      modality: 'text',
-      structuredOutput: 'prompt',
-      rates: { neurons: { inputTokens: 9091, outputTokens: 27_273 } },
+      ...gemma,
+      modality: 'vision',
+      // Assumption: the model page says only that vision is supported.
+      vision: { maxImages: 5, maxBytes: 4_000_000, tokensPerImage: 2048 },
     },
   ],
 }

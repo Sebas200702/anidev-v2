@@ -29,6 +29,16 @@ export interface ModelPreference {
   exclude?: string[]
 }
 
+/** One image, as bytes: a provider never fetches a URL of ours. */
+export interface AiImage {
+  bytes: Uint8Array
+  /** `image/jpeg`, `image/png` or `image/webp`. */
+  mediaType: string
+}
+
+/** A vision request in order; a string is text between images. */
+export type AiImagePart = AiImage | string
+
 /** What bounds one run. */
 export interface RunOptions {
   signal?: AbortSignal

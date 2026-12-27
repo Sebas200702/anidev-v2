@@ -149,8 +149,9 @@ reaches its button.
 
 ### AI module
 
-Server-side AI over free providers (Groq, Cloudflare Workers AI, OpenRouter),
-rotated within their quotas. Keys (`AI_*`) are optional; without any, runs
+Server-side AI over free providers (Groq, Cloudflare Workers AI, OpenRouter,
+Gemini, Z.ai, Requesty, Cohere, SambaNova, NVIDIA, Kilo, OVHcloud), rotated
+within their quotas. Keys (`AI_*`) are optional; without any, runs
 answer `unavailable` and the app still boots. Two layers:
 
 - `@lib/ai` (`src/lib/ai/`) — engine: providers, quota, cooldown, runner,
@@ -188,7 +189,12 @@ data in instructions or input, and never log prompts, outputs or SDK errors.
 `trainsOnInputs`, source URL, reset `timeZone`, account limits, models with
 `modality`, `structuredOutput`, own limits and unit `rates`), one line in its
 `index.ts`, the key in `src/config/env-ai.ts` and `.env.example`. No selection,
-quota or runner code changes. Every provider with its key set is active,
+quota or runner code changes. Keys are `AI_<PROVIDER>_API_KEY` (Cloudflare:
+`AI_CLOUDFLARE_ACCOUNT_ID` and `AI_CLOUDFLARE_API_TOKEN`); OVHcloud takes
+none. A `vision` model also states
+`vision` (images, bytes and tokens per image). Unpublished limits are
+conservative and commented `Assumption` in the entry. NVIDIA has no vision
+model: its terms ban personal data. Every provider with its key set is active,
 whatever its `terms`; `AI_PROVIDER_DENYLIST` turns ids off. An entry without
 `keyEnv` needs no key and stays off until `AI_KEYLESS_PROVIDERS` names it. One
 account per provider.
@@ -198,11 +204,28 @@ Limit units are `requests`, `tokens`, a usage name (`images`, `characters`,
 are minute, hour, day or month. Account limits are shared by all its models.
 
 **Agents** may set `models: { prefer, exclude }` (provider or model ids).
+
+**Vision agents** (`modality: 'vision'`) take images next to the input, as
+bytes (`image/jpeg`, `png` or `webp`), never URLs; strings between them are
+sent as text, in order. Text agents cannot receive them (type and runtime):
+
+```ts
+await identifier.run(input, {
+  images: ['Query image:', { bytes, mediaType: 'image/jpeg' }],
+  budgetMs: 5000,
+})
+```
+
+Each model states `vision.maxImages`, `maxBytes`, `tokensPerImage` (reserved
+per image) and optionally `mediaTypes`; a model that cannot take the request is
+skipped without spending quota, and if none can, the run is `unavailable`.
+Image bytes never reach logs, records or errors.
+
 `run(input, { signal, budgetMs })` shares one time budget between attempts; none
 starts with less than `limits.minAttemptMs` (3 s) left. A caller abort charges
-quota like a timeout and cools nothing, as does a timeout cut by the budget. Only
-the `text` modality has an executor; others answer `unavailable`. A new one is
-an `AiExecutor` file in `executors/` plus a line in its `index.ts`.
+quota like a timeout and cools nothing, as does a timeout cut by the budget. `text`
+and `vision` have executors; other modalities answer `unavailable`. A new one
+is an `AiExecutor` file in `executors/` plus a line in its `index.ts`.
 
 **Quota rule:** free allocations only, never a paid fallback. Before each call
 the worst case is reserved atomically in Dragonfly (account and model limits,

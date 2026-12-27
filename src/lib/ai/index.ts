@@ -12,6 +12,8 @@ export { type AiJob, runJob } from './runner'
 export type {
   AiAttemptRecord,
   AiAttemptStatus,
+  AiImage,
+  AiImagePart,
   AiModality,
   AiResult,
   AiUsage,

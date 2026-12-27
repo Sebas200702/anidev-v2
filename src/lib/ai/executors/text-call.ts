@@ -1,5 +1,5 @@
 /**
- * One SDK text call.
+ * One SDK call for a text answer, with or without images.
  *
  * @module lib/ai/executors/text-call
  */
@@ -7,6 +7,7 @@ import { generateText, NoObjectGeneratedError, Output } from 'ai'
 import type { z } from 'zod'
 import { createModel } from '@lib/ai/providers/model'
 import type { ActiveModel } from '@lib/ai/providers/types'
+import { modelInput } from './model-input'
 import { jsonInstructions, type TextTask } from './text-task'
 import type { CallContext, CallOutcome } from './types'
 
@@ -35,7 +36,7 @@ export const callText = async <T>(
 ): Promise<CallOutcome<T>> => {
   const options = {
     model: createModel(target),
-    prompt: task.prompt,
+    ...modelInput(task),
     maxOutputTokens: task.maxOutputTokens + (target.reasoningTokens ?? 0),
     timeout: timeoutMs,
     abortSignal: signal,

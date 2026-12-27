@@ -29,5 +29,20 @@ export const groq: ProviderDefinition = {
         { unit: 'tokens', window: 'day', max: 200_000 },
       ],
     },
+    {
+      // https://console.groq.com/docs/vision
+      id: 'qwen/qwen3.8-27b',
+      modality: 'vision',
+      structuredOutput: 'prompt',
+      // 20 MB per request, base64 included.
+      vision: { maxImages: 3, maxBytes: 14_000_000, tokensPerImage: 2048 },
+      // Free plan table of the rate limits page.
+      limits: [
+        { unit: 'requests', window: 'minute', max: 10 },
+        { unit: 'requests', window: 'day', max: 100 },
+        { unit: 'tokens', window: 'minute', max: 8_000 },
+        { unit: 'tokens', window: 'day', max: 200_000 },
+      ],
+    },
   ],
 }

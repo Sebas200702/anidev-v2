@@ -10,6 +10,13 @@ const AI_KEYS = [
   'AI_CLOUDFLARE_ACCOUNT_ID',
   'AI_CLOUDFLARE_API_TOKEN',
   'AI_OPENROUTER_API_KEY',
+  'AI_GEMINI_API_KEY',
+  'AI_ZAI_API_KEY',
+  'AI_REQUESTY_API_KEY',
+  'AI_COHERE_API_KEY',
+  'AI_SAMBANOVA_API_KEY',
+  'AI_NVIDIA_API_KEY',
+  'AI_KILO_API_KEY',
 ] as const
 
 const loadEnv = async (overrides: Record<string, string> = {}) => {
@@ -45,6 +52,11 @@ describe('env AI_*', () => {
     })
     expect(env.AI_GROQ_API_KEY).toBe('g')
     expect(env.AI_CLOUDFLARE_ACCOUNT_ID).toBe('acc')
+  })
+
+  it.each(AI_KEYS.slice(4))('reads %s', async (key) => {
+    const { env } = await loadEnv({ [key]: 'k' })
+    expect(env[key]).toBe('k')
   })
 
   it.each(['AI_CLOUDFLARE_ACCOUNT_ID', 'AI_CLOUDFLARE_API_TOKEN'])(

@@ -6,6 +6,17 @@ import type { AiModality, QuotaLimit } from '@lib/ai/types'
 /** Per provider unit, how much of it a million of each usage amount costs. */
 export type UnitRates = Record<string, Record<string, number>>
 
+/** What a vision model accepts in one request. */
+export interface VisionSupport {
+  maxImages: number
+  /** Raw bytes of all images together. */
+  maxBytes: number
+  /** Reserved per image before the call. */
+  tokensPerImage: number
+  /** Any accepted image type when absent. */
+  mediaTypes?: readonly string[]
+}
+
 export interface ModelDefinition {
   id: string
   modality: AiModality
@@ -17,6 +28,8 @@ export interface ModelDefinition {
   /** Limits of this model alone. */
   limits?: readonly QuotaLimit[]
   rates?: UnitRates
+  /** Required for `vision` models. */
+  vision?: VisionSupport
   /** Output tokens allowed on top of the agent limit for hidden reasoning. */
   reasoningTokens?: number
   /** Sent where the provider supports `reasoning_effort`. */
@@ -56,6 +69,7 @@ export interface ActiveModel {
   limits: readonly QuotaLimit[]
   modelLimits: readonly QuotaLimit[]
   rates?: UnitRates
+  vision?: VisionSupport
   reasoningTokens?: number
   reasoningEffort?: ModelDefinition['reasoningEffort']
   invalidOutputCodes?: readonly string[]

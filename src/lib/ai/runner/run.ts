@@ -23,7 +23,10 @@ export const runJob = async <I, T>(
   executor: AiExecutor<I, T> | undefined
 ): Promise<AiResult<T>> => {
   const startedAt = Date.now()
-  const models = eligibleModels(job.modality, job.preference)
+  // Before ranking and reserving: a model that cannot take the input is out.
+  const models = eligibleModels(job.modality, job.preference).filter(
+    (model) => executor?.accepts?.(job.input, model) ?? true
+  )
   if (!executor || models.length === 0) return fail('no-provider')
   try {
     const ranked = await rankModels(models, job.preference)

@@ -18,6 +18,8 @@ export interface CallContext {
 }
 
 export interface AiExecutor<I, T> {
+  /** Whether a model can take this input; asked before any quota is spent. */
+  accepts?: (input: I, model: ActiveModel) => boolean
   /** Worst-case amounts, reserved before the call. */
   estimate: (input: I, model: ActiveModel) => AiUsage
   /** Returns invalid output as `ok: false`; throws transport errors. */
