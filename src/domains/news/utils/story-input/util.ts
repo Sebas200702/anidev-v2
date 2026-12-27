@@ -3,14 +3,17 @@
  *
  * @module domains/news/utils/story-input/util
  */
+import { aboutValue } from './about'
 import { withinBudget } from './budget'
-import { contextConflicts, contextDates, contextLines } from './context'
+import { contextDates, contextLines } from './context'
+import { contextConflicts } from './context-conflicts'
 import { againstCatalog } from './held'
 import { mainClaim, newsValues } from './main-claim'
 import { mergeFacts } from './merge'
 import { reportedFacts } from './sentences'
 import type {
   Claim,
+  DatedFact,
   ReportedFacts,
   StoryEntry,
   StoryInput,
@@ -42,6 +45,21 @@ const datesOf = (claims: Claim[], novelty: Claim['novelty']) =>
       ? [claim.date]
       : []
   )
+
+/** Dates of the work's past, told only as past. */
+const pastOf = ({ about, work }: ReportedFacts): DatedFact[] => {
+  const [started, died] = [
+    aboutValue(about, 'started'),
+    aboutValue(about, 'died'),
+  ]
+  const subject = work ?? ''
+  return [
+    ...(started
+      ? [{ role: 'premiere' as const, value: started, subject }]
+      : []),
+    ...(died ? [{ role: 'event' as const, value: died, subject }] : []),
+  ]
+}
 
 /**
  * @param read - The verified claims of the source pages, instead of the facts
@@ -82,6 +100,7 @@ export const buildStoryInput = (
     dates: datesOf(facts.claims, 'new'),
     catalogDates: [
       ...datesOf(facts.claims, 'background'),
+      ...pastOf(facts),
       ...(context ? contextDates(context) : []),
     ],
     sourceNames: [

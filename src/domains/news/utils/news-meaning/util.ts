@@ -16,7 +16,7 @@ type Story = Told &
 
 /** An earlier season, told as such. */
 const PAST =
-  /\b(first|previous|earlier|original|aired|premiered|debuted|ran|concluded|ended)\b/i
+  /\b(first|previous|earlier|original|aired|premiered|debuted|ran|concluded|ended|began|started|died)\b/i
 
 const SENTENCE = /(?<=[.!?])\s+(?=\p{Lu}|["“'])/u
 

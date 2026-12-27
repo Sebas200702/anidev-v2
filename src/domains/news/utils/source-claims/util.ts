@@ -18,6 +18,8 @@ import { holds } from './words'
 
 const RELATION = /^(spin-?off|prequel|remake|sequel)$/i
 
+const LENGTH = ['lastVolume', 'lastChapter', 'ends']
+
 /** A first season is no season to name: pages just say the title. */
 const seasonOf = (about = '') => {
   const season = seasonsIn(about)[0]?.season ?? null
@@ -123,6 +125,10 @@ export const factsOfReading = (
     relation: said?.replace(/^spin-?off$/, 'spin-off') ?? null,
     eventName:
       of('title')?.value ?? (event === 'new-manga' ? lead.value : null),
+    // Beside the quoted claims, only where the headline says it ends.
+    about: labelled.about.filter(
+      ({ kind }) => event === 'ending' && LENGTH.includes(kind)
+    ),
     announcedBy: of('announcer')?.value ?? null,
     licensor: event === 'license' ? lead.value : null,
     eventOutlets: [

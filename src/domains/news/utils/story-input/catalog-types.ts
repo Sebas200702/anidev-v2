@@ -5,6 +5,16 @@
  */
 import type { Song } from './types'
 
+/** Of a manga or a novel. */
+export interface CatalogPrint {
+  authors: string[]
+  magazine: string | null
+  /** Of a finished series. */
+  volumes: number | null
+  /** Its anime, first one first. */
+  anime: { title: string; year: number | null }[]
+}
+
 export interface CatalogSeason {
   title: string
   /** `2025-04-05`; `null` without a full date. */
@@ -28,6 +38,7 @@ export interface CatalogContext {
   announced: CatalogSeason | null
   cast: { character: string; actor: string }[]
   staff: { role: string; name: string }[]
+  print?: CatalogPrint
   /** What it could confirm, or show to be old. */
   holds: CatalogHoldings
 }
