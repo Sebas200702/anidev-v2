@@ -26,6 +26,12 @@ vi.mock('@producer/repositories/producer-details', () => ({
     getLinks: vi.fn(async () => []),
   },
 }))
+vi.mock('@producer/repositories/producer-facts', () => ({
+  producerFactsRepository: {
+    getFacts: vi.fn(async () => []),
+    getExternalIds: vi.fn(async () => []),
+  },
+}))
 vi.mock('@producer/repositories/producer-names', () => ({
   producerNamesRepository: {
     getNames: vi.fn(async () => [{ title: 'Bones', type: 'Default' }]),
