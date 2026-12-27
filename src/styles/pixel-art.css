@@ -1,5 +1,6 @@
 /* Pixel illustrations: the ten tones of the scenes, mapped to the brand and
-   neutral tokens so a user accent recolours the art. */
+   neutral tokens so a user accent recolours the art. A theme overrides
+   `--color-brand-*`, never the raw `--brand-*` of tokens.css. */
 .pixel-scene > svg {
   display: block;
   width: 100%;
@@ -9,16 +10,40 @@
 /* The tones are custom properties too: they are all that reaches a scene drawn
    from its file through `<use>`. */
 .pixel-scene {
-  --px-o: color-mix(in srgb, var(--brand-950) 70%, var(--color-vinyl));
-  --px-d: var(--brand-900);
-  --px-m: var(--brand-800);
-  --px-b: var(--brand-600);
-  --px-s: var(--brand-700);
-  --px-t: var(--brand-400);
-  --px-l: var(--brand-300);
+  --px-o: color-mix(in srgb, var(--color-brand-950) 70%, var(--color-vinyl));
+  --px-d: var(--color-brand-900);
+  --px-m: var(--color-brand-800);
+  --px-b: var(--color-brand-600);
+  --px-s: var(--color-brand-700);
+  --px-t: var(--color-brand-400);
+  --px-l: var(--color-brand-300);
   --px-w: var(--color-neutral-50);
-  --px-sky: var(--brand-950);
-  --px-n: color-mix(in srgb, var(--brand-900) 60%, var(--color-surface));
+  --px-sky: var(--color-brand-950);
+  --px-n: color-mix(in srgb, var(--color-brand-900) 60%, var(--color-surface));
+
+  /* The light brand scale runs the other way, so paper takes its own steps to
+     keep a dark outline and pale highlights: `light-dark(light, dark)`. Older
+     engines keep the tones above. */
+  @supports (color: light-dark(red, red)) {
+    --px-o: color-mix(
+      in srgb,
+      light-dark(var(--color-brand-50), var(--color-brand-950)) 70%,
+      var(--color-vinyl)
+    );
+    --px-d: light-dark(var(--color-brand-100), var(--color-brand-900));
+    --px-m: light-dark(var(--color-brand-200), var(--color-brand-800));
+    --px-s: light-dark(var(--color-brand-800), var(--color-brand-700));
+    --px-t: light-dark(
+      color-mix(in oklab, var(--color-brand-600) 60%, var(--color-brand-950)),
+      var(--color-brand-400)
+    );
+    --px-l: light-dark(
+      color-mix(in oklab, var(--color-brand-600) 32%, var(--color-brand-950)),
+      var(--color-brand-300)
+    );
+    --px-w: light-dark(var(--color-complementary), var(--color-neutral-50));
+    --px-sky: light-dark(var(--color-brand-100), var(--color-brand-950));
+  }
 
   .c-o {
     fill: var(--px-o);
