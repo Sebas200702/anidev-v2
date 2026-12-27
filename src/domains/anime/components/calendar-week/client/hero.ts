@@ -19,7 +19,7 @@ import {
 } from '@anime/utils/calendar-time'
 import { setPictureSource } from '@components/picture/client'
 import { toMediaSrcSet } from '@utils/media-variant'
-import { setText, type PageEntry } from './read'
+import { readEntries, setText, type PageEntry } from './read'
 
 export const paintToday = (today: string): void => {
   setText(document, '[data-today-weekday]', weekdayName(today))
@@ -39,7 +39,10 @@ const swap = (
   }
 }
 
-/** Shows the next entry of the week; hidden when none is left. */
+/**
+ * Shows the next entry of the week; hidden when none is left. In the manga
+ * view the card carries the slots itself.
+ */
 export const paintNextOnAir = (
   entries: PageEntry[],
   now: number,
@@ -47,7 +50,7 @@ export const paintNextOnAir = (
 ): void => {
   const card = document.querySelector<HTMLAnchorElement>('[data-next-on-air]')
   if (!card) return
-  const next = nextOnAir(entries, now)
+  const next = nextOnAir([...entries, ...readEntries(card)], now)
   card.hidden = !next
   if (!next || next.at === null) return
   const { title = '', art = '', href = '' } = next.element.dataset

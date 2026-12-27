@@ -16,4 +16,6 @@ export interface CalendarCardProps {
   kind?: 'anime' | 'manga'
   /** `true` draws the wider cover of the season list. */
   wide?: boolean
+  /** `true` loads the poster at once; lazy otherwise. */
+  priority?: boolean
 }

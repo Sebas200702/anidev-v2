@@ -25,6 +25,7 @@ import AnimeHeroScore from './anime-hero-score.astro'
 import AnimeHeroWatch from './anime-hero-watch.astro'
 import type { EpisodeRelease } from '@anime/utils/episode-release'
 import Picture from '@components/picture/picture.astro'
+import { STRIP_BANNER_SIZES } from '@components/picture/priority'
 import { mediaWidthsUpTo, toLqipUrl, toMediaSrcSet } from '@utils/media-variant'
 import type { AnimeDetails, AnimeFullDetails } from '@anime/types'
 import {
@@ -53,7 +54,7 @@ const score = formatScore(full.score)
   as="image"
   href={details.bannerImageUrl}
   imagesrcset={toMediaSrcSet(details.bannerImageUrl)}
-  imagesizes="100vw"
+  imagesizes={STRIP_BANNER_SIZES}
   fetchpriority="high"
 />
 <header class="relative">
@@ -61,7 +62,7 @@ const score = formatScore(full.score)
     <Picture
       imageUrl={details.bannerImageUrl}
       smallImageUrl={toLqipUrl(details.bannerImageUrl)}
-      sizes="100vw"
+      sizes={STRIP_BANNER_SIZES}
       imageStyles="h-full w-full"
       alt=""
       isBanner
@@ -84,6 +85,8 @@ const score = formatScore(full.score)
       sizes="(min-width: 768px) 210px, 144px"
       widths={mediaWidthsUpTo(480)}
       width={210}
+      loading="eager"
+      fetchPriority="auto"
       height={315}
       alt={details.altImageText}
     />

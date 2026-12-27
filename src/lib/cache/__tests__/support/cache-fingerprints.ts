@@ -15,7 +15,7 @@ export const CACHE_FINGERPRINTS: Record<string, FingerprintEntry> = {
   animeFull: { version: 6, fingerprint: 'fdc226164ba3' },
   animeLanding: { version: 1, fingerprint: 'ef904b98f8bd' },
   animeCalendar: { version: 1, fingerprint: '9ed2e461bd76' },
-  mangaCalendar: { version: 1, fingerprint: '5e396b20a867' },
+  mangaCalendar: { version: 2, fingerprint: '8cea3c1a8dca' },
   animeList: { version: 5, fingerprint: '7cc82f98cca6' },
   animeStaff: { version: 2, fingerprint: 'ced1ec941619' },
   animeTimeline: { version: 1, fingerprint: '95dd94566755' },
@@ -27,6 +27,7 @@ export const CACHE_FINGERPRINTS: Record<string, FingerprintEntry> = {
   musicDetails: { version: 2, fingerprint: '30700b6f4f44' },
   musicLanding: { version: 1, fingerprint: '7dafc4d62d5e' },
   musicList: { version: 7, fingerprint: '7ff975d3afcc' },
+  searchLandingArt: { version: 1, fingerprint: '89829726781b' },
   searchAll: { version: 5, fingerprint: 'cd1c1e7d4aa5' },
   sitemap: { version: 2, fingerprint: '6b475a19e051' },
 }

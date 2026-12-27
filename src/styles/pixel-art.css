@@ -6,35 +6,48 @@
   height: auto;
 }
 
+/* The tones are custom properties too: they are all that reaches a scene drawn
+   from its file through `<use>`. */
 .pixel-scene {
+  --px-o: color-mix(in srgb, var(--brand-950) 70%, var(--color-vinyl));
+  --px-d: var(--brand-900);
+  --px-m: var(--brand-800);
+  --px-b: var(--brand-600);
+  --px-s: var(--brand-700);
+  --px-t: var(--brand-400);
+  --px-l: var(--brand-300);
+  --px-w: var(--color-neutral-50);
+  --px-sky: var(--brand-950);
+  --px-n: color-mix(in srgb, var(--brand-900) 60%, var(--color-surface));
+
   .c-o {
-    fill: color-mix(in srgb, var(--brand-950) 70%, var(--color-vinyl));
+    fill: var(--px-o);
   }
   .c-d {
-    fill: var(--brand-900);
+    fill: var(--px-d);
   }
   .c-m {
-    fill: var(--brand-800);
+    fill: var(--px-m);
   }
   .c-b {
-    fill: var(--brand-600);
+    fill: var(--px-b);
   }
   .c-s {
-    fill: var(--brand-700);
+    fill: var(--px-s);
   }
   .c-t {
-    fill: var(--brand-400);
+    fill: var(--px-t);
   }
   .c-l {
-    fill: var(--brand-300);
+    fill: var(--px-l);
   }
   .c-w {
-    fill: var(--color-neutral-50);
+    fill: var(--px-w);
   }
   .c-sky {
-    fill: var(--brand-950);
+    fill: var(--px-sky);
   }
   .c-n {
-    fill: color-mix(in srgb, var(--brand-900) 60%, var(--color-surface));
+    fill: var(--px-n);
   }
 }

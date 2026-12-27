@@ -25,7 +25,7 @@ const lines = [
 <div aria-hidden="true" class="relative pb-1 lg:pt-7 lg:pr-14 lg:pb-7">
   <div class="border-border-strong rounded-editorial relative aspect-16/10 overflow-hidden border shadow-[8px_8px_0_var(--color-brand-800)]">
     {imageUrl ? (
-      <Picture imageUrl={imageUrl} alt="" width={960} height={600} sizes="(min-width: 1024px) 50vw, 100vw" widths={[480, 640, 960]} imageStyles="size-full object-cover" />
+      <Picture imageUrl={imageUrl} alt="" width={960} height={600} sizes="(min-width: 1024px) 50vw, 100vw" widths={[480, 640, 960]} loading="eager" fetchPriority="high" imageStyles="size-full object-cover" />
     ) : (
       <MediaPlaceholder kind="episode-thumbnail" />
     )}

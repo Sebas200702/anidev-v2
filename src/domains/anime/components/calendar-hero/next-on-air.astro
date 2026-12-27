@@ -24,9 +24,10 @@ import type { NextOnAir } from './types'
 interface Props {
   next: NextOnAir | null
   now: number
+  slots?: NextOnAir[]
 }
 
-const { next, now } = Astro.props as Props
+const { next, now, slots = [] } = Astro.props as Props
 const local = next ? zonedParts(next.at, JST_ZONE) : null
 ---
 
@@ -37,10 +38,10 @@ const local = next ? zonedParts(next.at, JST_ZONE) : null
   hidden={!next}
   class="border-border-strong rounded-editorial focus-visible:outline-focus relative isolate flex min-h-50 items-end gap-4 overflow-hidden border p-4.5 shadow-[8px_8px_0_var(--color-brand-800)] focus-visible:outline-2 focus-visible:outline-offset-4"
 >
-  <Picture imageUrl={next?.artUrl ?? ''} alt="" imageStyles="absolute inset-0 -z-2 size-full" imgStyles="size-full object-cover" sizes="(min-width: 1024px) 50vw, 100vw" widths={NEXT_ART_WIDTHS} placeholder={false} imgAttrs={{ 'data-next-art': true }} />
+  <Picture imageUrl={next?.artUrl ?? ''} alt="" imageStyles="absolute inset-0 -z-2 size-full" imgStyles="size-full object-cover" sizes="(min-width: 1024px) 50vw, 100vw" widths={NEXT_ART_WIDTHS} loading="eager" fetchPriority="auto" placeholder={false} imgAttrs={{ 'data-next-art': true }} />
   <span aria-hidden="true" class="from-surface/95 via-surface/75 to-surface/25 absolute inset-0 -z-1 bg-linear-to-r via-60%"></span>
   <span class="rounded-editorial h-36 w-24 shrink-0 overflow-hidden">
-    <Picture imageUrl={nextPosterUrl(next?.posterUrl ?? '')} alt="" imageStyles="size-full" imgStyles="size-full object-cover" width={96} height={144} imgAttrs={{ 'data-next-poster': true }} />
+    <Picture imageUrl={nextPosterUrl(next?.posterUrl ?? '')} alt="" imageStyles="size-full" imgStyles="size-full object-cover" width={96} height={144} loading="eager" fetchPriority="high" imgAttrs={{ 'data-next-poster': true }} />
   </span>
   <span class="flex min-w-0 flex-col gap-1.5">
     <span class="plate-label">Next on air</span>
@@ -50,4 +51,5 @@ const local = next ? zonedParts(next.at, JST_ZONE) : null
       {next && local && `${weekdayName(local.date)} ${formatClock(local.minutes)} · ${jstLabelAt(next.at)}`}
     </span>
   </span>
+  {slots.map((slot) => <i hidden data-entry data-kind="anime" data-at={slot.at} data-cover={slot.posterUrl} data-art={slot.artUrl} data-href={slot.href} data-title={slot.title} />)}
 </a>

@@ -86,6 +86,8 @@ describe('searchProducersRepository', () => {
     expect(sql).toMatch(
       /ORDER BY rk\.match_tier asc, w\.works desc nulls last, rk\.match_similarity desc, length\(n\.title\) asc, p\.mal_id asc/
     )
+    // Referenced once: inlined, it re-ran the title match per joined row.
+    expect(sql).toContain('ranked AS MATERIALIZED (')
     expect(params).toEqual(expect.arrayContaining(['%lala%', 'lala', 10]))
   })
 
@@ -96,6 +98,15 @@ describe('searchProducersRepository', () => {
     expect(await repo.countMagazines(query)).toBe(3)
     execute.mockResolvedValue({ rows: [] })
     expect(await repo.countStudios(query)).toBe(0)
+  })
+
+  it('looks up the top manga only for the rows of the page', async () => {
+    execute.mockResolvedValue({ rows: [] })
+    await repo.getMagazines({ page: 1, limit: 10 })
+    expect(lastSql().sql).toMatch(/\) page\s+LEFT JOIN LATERAL/)
+    expect(lastSql().sql).toContain('ORDER BY page.position')
+    await repo.countMagazines({ page: 1, limit: 10 })
+    expect(lastSql().sql).not.toContain('LATERAL')
   })
 
   it('wraps database failures in an InfraError', async () => {

@@ -165,7 +165,7 @@ const ROWS: Row[] = (
       'mangaCalendarCache',
       '@manga/cache/manga-calendar/cache',
       ['week'],
-      'manga:calendar:v1:week',
+      'manga:calendar:v2:week',
       3600,
     ],
     [

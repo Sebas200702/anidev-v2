@@ -54,6 +54,7 @@ const episodeRelease = {
 
 /** Payload per versioned cache that has a committed fixture. */
 export const GUARDED_PAYLOADS: Partial<Record<CacheVersionName, unknown>> = {
+  searchLandingArt: ['/media/anime/1/poster/small'],
   sitemap: {
     layout: { boundaries: [1], hasTail: true },
     rows: [{ id: 1, name: 'Berserk' }],

@@ -26,13 +26,12 @@ export const parseWeekParams = (params: URLSearchParams, now: number) => {
   const inWeek = (date: string | null) => !!date && weekStart(date) === monday
   const fallback = inWeek(today) ? today : monday
   const day = picked && inWeek(picked) ? picked : fallback
-  const value = params.get('kind')
-  const kind = value === 'anime' || value === 'manga' ? value : 'all'
+  const kind = params.get('kind') === 'manga' ? 'manga' : 'anime'
   return {
     today,
     monday,
     day,
-    kind: kind as 'all' | 'anime' | 'manga',
+    kind: kind as 'anime' | 'manga',
     isPinned,
   }
 }

@@ -23,6 +23,8 @@ export interface CalendarHeroProps {
   now: number
   view: CalendarView
   next?: NextOnAir | null
+  /** Slots to count down through when the page lists no episodes. */
+  slots?: NextOnAir[]
 }
 
 export interface CalendarViewsProps {

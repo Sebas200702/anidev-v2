@@ -4,3 +4,4 @@
  * @module domains/search/services/search-producers
  */
 export * from './service'
+export * from './helpers'

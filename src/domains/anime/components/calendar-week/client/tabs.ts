@@ -1,15 +1,13 @@
 /**
- * The day tabs and the kind filter for the viewer's week.
+ * The day tabs and the kind links for the viewer's week.
  *
  * @module domains/anime/components/calendar-week/client/tabs
  */
 import { dayCoverUrl } from '@anime/components/calendar-week/cover-url'
 import type { AgendaDay } from '@anime/utils/calendar-agenda'
+import { calendarHref } from '@anime/utils/calendar-url'
 import { setPictureSource } from '@components/picture/client'
 import { setText } from './read'
-
-const plural = (count: number, word: string) =>
-  count === 0 ? ' ' : `${count} ${word}${count === 1 ? '' : 's'}`
 
 export const paintDayTabs = (
   root: HTMLElement,
@@ -25,8 +23,12 @@ export const paintDayTabs = (
     else tab.removeAttribute('aria-current')
     const now = tab.querySelector<HTMLElement>('[data-day-now]')
     if (now) now.hidden = day.date !== today
-    setText(tab, '[data-day-episodes]', plural(day.episodes, 'episode'))
-    setText(tab, '[data-day-chapters]', plural(day.chapters, 'chapter'))
+    const count = day.episodes
+    setText(
+      tab,
+      '[data-day-episodes]',
+      count ? `${count} episode${count === 1 ? '' : 's'}` : ' '
+    )
     const covers = tab.querySelectorAll<HTMLElement>('[data-day-cover]')
     covers.forEach((cover, index) => {
       const url = dayCoverUrl(day.covers[index] ?? '')
@@ -39,20 +41,27 @@ export const paintDayTabs = (
   }
 }
 
-export const paintKindTabs = (
+/** A kind switch is a navigation: it keeps the day chosen here. */
+export const paintKindLinks = (
   root: HTMLElement,
-  day: AgendaDay,
-  kind: string
+  week: string,
+  day: string
 ): void => {
-  const counts: Record<string, number> = {
-    all: day.episodes + day.chapters,
-    anime: day.episodes,
-    manga: day.chapters,
+  for (const link of root.querySelectorAll<HTMLElement>('[data-kind-tab]')) {
+    const kind = link.dataset.kindTab
+    link.setAttribute('href', calendarHref({ week, day, kind }))
   }
-  for (const tab of root.querySelectorAll<HTMLElement>('[data-kind-tab]')) {
-    const id = tab.dataset.kindTab ?? 'all'
-    if (id === kind) tab.setAttribute('aria-current', 'page')
-    else tab.removeAttribute('aria-current')
-    setText(tab, '[data-kind-count]', String(counts[id]))
-  }
+}
+
+/**
+ * Scrolls the phone's day strip so it ends on the selected day.
+ *
+ * @remarks `scrollIntoView` also scrolled the page down to the strip.
+ */
+export const showSelectedDay = (root: HTMLElement): void => {
+  const tab = root.querySelector('[data-day-tab][aria-current]')
+  const strip = tab?.closest('nav')
+  if (!tab || !strip) return
+  strip.scrollLeft +=
+    tab.getBoundingClientRect().right - strip.getBoundingClientRect().right
 }

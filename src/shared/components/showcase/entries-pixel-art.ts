@@ -4,7 +4,12 @@
  * @module shared/components/showcase/entries-pixel-art
  */
 import { PIXEL_EMBLEMS, PixelEmblem } from '@components/pixel-emblem'
-import { PIXEL_SCENES, PixelScene } from '@components/pixel-scene'
+import {
+  PIXEL_SCENES,
+  PixelScene,
+  PixelSceneFile,
+  SCENE_FILES,
+} from '@components/pixel-scene'
 import type { ShowcaseEntry } from './types'
 
 /** The pixel art used by section headings and empty or information states. */
@@ -38,6 +43,23 @@ export const pixelArtShowcaseEntries: readonly ShowcaseEntry[] = [
         label: 'Scene',
         kind: 'select',
         options: Object.keys(PIXEL_SCENES),
+      },
+    ],
+    stageClass: 'max-w-lg',
+  },
+  {
+    slug: 'pixel-scene-file',
+    title: 'PixelSceneFile',
+    owner: 'shared',
+    summary: 'Pixel illustration drawn from its file, for every-page markup.',
+    component: PixelSceneFile,
+    fixture: { name: 'search' },
+    controls: [
+      {
+        name: 'name',
+        label: 'Scene',
+        kind: 'select',
+        options: Object.keys(SCENE_FILES),
       },
     ],
     stageClass: 'max-w-lg',

@@ -8,10 +8,10 @@
  * Decorative (`alt=""`): the hero's title is the page's `h1`.
  */
 import Picture from '@components/picture/picture.astro'
+import { bannerSizes } from '@components/picture/priority'
 import { toLqipUrl, toMediaSrcSet } from '@utils/media-variant'
 import {
   ENTITY_BANNER_ART_WIDTHS,
-  ENTITY_BANNER_SIZES,
   ENTITY_BANNER_WIDTHS,
 } from './constants'
 
@@ -24,6 +24,7 @@ interface Props {
 }
 
 const { bannerUrl, isBackdropArt, isTintSource = false } = Astro.props as Props
+const sizes = bannerSizes(bannerUrl ?? '')
 const bannerWidths = isBackdropArt ? ENTITY_BANNER_ART_WIDTHS : ENTITY_BANNER_WIDTHS
 ---
 
@@ -37,7 +38,7 @@ const bannerWidths = isBackdropArt ? ENTITY_BANNER_ART_WIDTHS : ENTITY_BANNER_WI
       as="image"
       href={bannerUrl}
       imagesrcset={toMediaSrcSet(bannerUrl, bannerWidths)}
-      imagesizes={ENTITY_BANNER_SIZES}
+      imagesizes={sizes}
       fetchpriority="high"
     />
   )
@@ -57,7 +58,7 @@ const bannerWidths = isBackdropArt ? ENTITY_BANNER_ART_WIDTHS : ENTITY_BANNER_WI
       <Picture
         imageUrl={bannerUrl}
         smallImageUrl={toLqipUrl(bannerUrl)}
-        sizes={ENTITY_BANNER_SIZES}
+        sizes={sizes}
         widths={bannerWidths}
         imageStyles={
           isBackdropArt

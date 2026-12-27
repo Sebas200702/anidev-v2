@@ -9,7 +9,7 @@
  * visitors, their recent searches (`data-qs-history-list`).
  */
 import { IconClockHour4, IconTrendingUp } from '@components/icon/icons'
-import QuickSearchIllustration from './quick-search-illustration.astro'
+import { PixelSceneFile } from '@components/pixel-scene'
 import { Icon } from '@components/icon'
 ---
 
@@ -18,7 +18,7 @@ import { Icon } from '@components/icon'
   class="flex min-h-full flex-col items-center justify-center gap-6 px-5 py-8"
 >
   <div data-qs-intro class="flex flex-col items-center gap-2 text-center">
-    <QuickSearchIllustration />
+    <PixelSceneFile name="search" class="w-64 max-w-full" />
     <p class="font-heading text-on-surface text-base font-semibold">
       Start your search
     </p>

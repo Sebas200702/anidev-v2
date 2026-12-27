@@ -17,6 +17,6 @@ export interface AgendaDay {
   date: string
   episodes: number
   chapters: number
-  /** Up to three covers, chapters first. */
+  /** Up to three covers. */
   covers: string[]
 }

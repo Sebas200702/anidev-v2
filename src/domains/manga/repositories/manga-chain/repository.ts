@@ -11,20 +11,28 @@ import type {
   MangaChainNode,
 } from '@manga/types/manga-chain-repository-types'
 
-/** Ids reachable from `malId` through `Sequel` / `Prequel` rows, either way. */
+/**
+ * Ids reachable from `malId` through `Sequel` / `Prequel` rows, either way.
+ *
+ * @remarks The `LATERAL` step probes one index per direction for each new id,
+ *   instead of building every link of the catalog first. `UNION` ends cycles.
+ */
 const chainIds = (malId: number) => sql`
-  WITH RECURSIVE link(a, b) AS (
-    SELECT manga_id, related_manga_id FROM manga_relation
-    WHERE relation_type IN ('Sequel', 'Prequel')
-    UNION ALL
-    SELECT related_manga_id, manga_id FROM manga_relation
-    WHERE relation_type IN ('Sequel', 'Prequel')
-  ),
-  chain(id) AS (
+  WITH RECURSIVE chain(id) AS (
     SELECT ${malId}::int
     UNION
-    SELECT l.b FROM link l INNER JOIN chain c ON l.a = c.id
+    SELECT n.id FROM chain c
+    CROSS JOIN LATERAL (
+      SELECT related_manga_id AS id FROM manga_relation
+      WHERE manga_id = c.id AND relation_type IN ('Sequel', 'Prequel')
+      UNION ALL
+      SELECT manga_id FROM manga_relation
+      WHERE related_manga_id = c.id AND relation_type IN ('Sequel', 'Prequel')
+    ) n
   )`
+
+/** The chain ids as an array, so the outer query reads them by index. */
+const inChain = sql`ANY(ARRAY(SELECT id FROM chain))`
 
 /**
  * Repository of the titles linked to a manga as sequels and prequels.
@@ -51,16 +59,19 @@ export const mangaChainRepository = {
             m.title_japanese AS "titleJapanese", m.type, m.year, m.volumes,
             m.published_from::text AS "publishedFrom", m.is_adult AS "isAdult",
             a.title AS "animeTitle", a.title_english AS "animeTitleEnglish"
-          FROM chain c
-          INNER JOIN manga m ON m.mal_id = c.id
-          LEFT JOIN anime a ON a.mal_id = m.mal_id
+          FROM manga m
+          LEFT JOIN LATERAL (
+            SELECT title, title_english FROM anime
+            WHERE anime.mal_id = m.mal_id
+          ) a ON true
+          WHERE m.mal_id = ${inChain}
         `),
         db.execute<MangaChainLink & Record<string, unknown>>(sql`
           ${chainIds(malId)}
           SELECT r.manga_id AS "mangaId", r.related_manga_id AS "relatedId"
           FROM manga_relation r
           WHERE r.relation_type IN ('Sequel', 'Prequel')
-            AND r.manga_id IN (SELECT id FROM chain)
+            AND r.manga_id = ${inChain}
         `),
       ])
       return { nodes: nodes.rows, links: links.rows }

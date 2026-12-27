@@ -17,7 +17,10 @@ import { Modal } from '@components/modal'
     Times in your time zone: <b data-zone-name class="text-on-surface">Japan, UTC+9</b>{' · '}
     <span data-zone-japan>Japan (JST) time</span>
   </p>
-  <button type="button" data-zone-change hidden class="button-rule min-h-11">Change</button>
+  <span class="grid">
+    <span aria-hidden="true" class="button-rule invisible min-h-11 [grid-area:1/1]">Change</span>
+    <button type="button" data-zone-change hidden class="button-rule min-h-11 [grid-area:1/1]">Change</button>
+  </span>
 </div>
 <Modal id="calendar-zone" label="Time zone">
   <div class="bg-surface-raised border-border rounded-editorial flex flex-col gap-4 border p-5">

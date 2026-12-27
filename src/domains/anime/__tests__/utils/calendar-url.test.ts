@@ -11,7 +11,7 @@ describe('parseWeekParams', () => {
       today: '2026-12-25',
       monday: '2026-12-21',
       day: '2026-12-25',
-      kind: 'all',
+      kind: 'anime',
       isPinned: false,
     })
   })
@@ -30,12 +30,25 @@ describe('parseWeekParams', () => {
     expect(parse('week=2027-01-04')).toMatchObject({ day: '2027-01-04' })
   })
 
+  it('reads anything but manga as anime', () => {
+    for (const kind of ['all', 'anime', 'music', '']) {
+      expect(parse(`kind=${kind}`).kind).toBe('anime')
+    }
+  })
+
   it('keeps weeks within a year of today', () => {
     expect(parse('week=1999-01-04').monday).toBe('2026-12-21')
   })
 })
 
 describe('calendarHref', () => {
+  it('writes only the manga kind', () => {
+    expect(calendarHref({ kind: 'anime' })).toBe('/calendar')
+    expect(calendarHref({ day: '2026-12-25', kind: 'manga' })).toBe(
+      '/calendar?day=2026-12-25&kind=manga'
+    )
+  })
+
   it('skips empty params', () => {
     expect(calendarHref({ week: '2026-12-21', kind: null })).toBe(
       '/calendar?week=2026-12-21'

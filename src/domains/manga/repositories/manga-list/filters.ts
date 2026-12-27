@@ -13,7 +13,7 @@ import {
 import { searchContainsSql } from '@lib/db/text-rank'
 import { eq, gte, inArray, lte, sql, type SQL } from 'drizzle-orm'
 import type { MangaFilters } from '@manga/types'
-import { mangaDemographicLinksSql } from '@manga/repositories/shared'
+import { mangaInDemographicSql } from '@manga/repositories/shared'
 import { buildMangaProducerConditions } from './producer-scope'
 
 /**
@@ -69,10 +69,7 @@ export const buildMangaListConditions = (
       filters.demographic.map((value) => sql`${value}`),
       sql`, `
     )
-    const links = mangaDemographicLinksSql((name) => sql`${name} IN (${names})`)
-    conditions.push(
-      sql`${manga.malId} IN (SELECT manga_id FROM (${links}) reader)`
-    )
+    conditions.push(mangaInDemographicSql((name) => sql`${name} IN (${names})`))
   }
   if (filters.status?.length) {
     conditions.push(inArray(manga.status, filters.status))

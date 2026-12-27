@@ -55,3 +55,6 @@ export const ROW_LAYOUTS: Record<
   studios: 'list',
   magazines: 'list',
 }
+
+/** Rows inside the first viewport on both screens; loaded eagerly. */
+export const FIRST_ROWS = 4

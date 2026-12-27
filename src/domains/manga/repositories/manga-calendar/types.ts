@@ -9,6 +9,8 @@ export interface CalendarChapterRow {
   title: string
   score: number | null
   date: string
+  /** Works published that date, capped ones included. */
+  dayTotal: number
   magazine: string | null
   genres: string[] | null
 }

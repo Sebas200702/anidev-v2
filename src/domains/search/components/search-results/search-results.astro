@@ -11,6 +11,7 @@
  * from {@link splitResults}. The list view swaps posters and portraits for
  * compact rows, and song tiles for waveform rows.
  */
+import { picturePriority } from '@components/picture/priority'
 import { AnimeCard } from '@anime/components/anime-card'
 import type { AnimeCard as AnimeCardData } from '@anime/types'
 import { SearchBookCard } from '@search/components/search-book-card'
@@ -27,6 +28,7 @@ import {
 import type { CharacterSearchCard } from '@search/services/catalog-search'
 import {
   COVER_SIZES,
+  FIRST_ROWS,
   LIST_VIEW_CLASSES,
   PORTRAIT_GRID,
   POSTER_GRID,
@@ -86,6 +88,9 @@ const isSongs = layout === 'songs'
 // The search boards keep the song copy over the cover on phones.
 const rowCardProps = isSongs ? { isCovered: true } : {}
 const ListCard = isSongs ? SearchSongCard : SearchListRow
+// Only the rows both screens show may load early: song rows and plain lists.
+// Poster lists are phone only and poster grids are hidden there.
+const eagerRows = isSongs || (layout === 'list' && !listRows.length) ? FIRST_ROWS : 0
 ---
 
 {
@@ -113,9 +118,9 @@ const ListCard = isSongs ? SearchSongCard : SearchListRow
 {
   rows.length > 0 && (
     <ul aria-label={heading} class:list={[ROW_GRIDS[layout], listRows.length > 0 && gridToggle]}>
-      {rows.map((row) => (
+      {rows.map((row, index) => (
         <li class="flex min-w-0 flex-col">
-          <RowCard row={row} sizes={coverSizes} {...rowCardProps} />
+          <RowCard row={row} sizes={coverSizes} {...rowCardProps} priority={layout === 'list' ? picturePriority(index, eagerRows) : undefined} />
         </li>
       ))}
     </ul>
@@ -127,9 +132,9 @@ const ListCard = isSongs ? SearchSongCard : SearchListRow
       aria-label={heading}
       class={isSongs ? LIST_VIEW_CLASSES.songs : LIST_VIEW_CLASSES.rows}
     >
-      {listRows.map((row) => (
+      {listRows.map((row, index) => (
         <li class="flex min-w-0 flex-col">
-          <ListCard row={row} />
+          <ListCard row={row} priority={picturePriority(index, eagerRows)} />
         </li>
       ))}
     </ul>

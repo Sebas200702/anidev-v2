@@ -10,6 +10,7 @@ import { searchContainsSql } from '@lib/db/text-rank'
 import { sql, type SQL } from 'drizzle-orm'
 import { magazineActiveSql, magazineWhereSql, searchTermOf } from './filters'
 import { rankedTitlesSql, titleHitsSql } from './rank'
+import { HAS_LOGO_COLUMN_SQL } from './sql'
 import { magazineTitlesSql } from './titles'
 import type { MagazineSearchQuery } from '@search/types/search-producers-repository-types'
 
@@ -25,7 +26,7 @@ const namesSql = (where: SQL): SQL => sql`
 const matchedCtesSql = (term: string): SQL => {
   const titleLike = sql`WHERE ${searchContainsSql(sql.raw('mt.title'), term)}`
   return sql`magazine_titles AS (${magazineTitlesSql(titleHitsSql(term))}),
-      ranked AS (${rankedTitlesSql(sql.raw('magazine_titles'), term)}),
+      ranked AS MATERIALIZED (${rankedTitlesSql(sql.raw('magazine_titles'), term)}),
       matched AS (${namesSql(titleLike)}),`
 }
 
@@ -41,7 +42,7 @@ const matchedCtesSql = (term: string): SQL => {
  * @remarks
  * `name` = the matching magazine title (any magazine title when browsing),
  * `works` = distinct linked manga, `active` = some linked manga is still
- * publishing, `top` = the linked manga with the most `members`.
+ * publishing.
  * Anime-company titles never match nor name the result. With a term, `rk`
  * carries the best match tier / similarity of the matching titles
  * ({@link rankedTitlesSql}). Filters ({@link magazineWhereSql}) apply to the
@@ -60,34 +61,54 @@ export const magazinesQuerySql = (
   const browsed = term
     ? empty
     : sql`magazine_titles AS (${titlesCte}),
-      matched AS (${namesCte}),`
+      matched AS (${namesCte})`
   const creditsScope = term
     ? sql`AND mp.producer_id IN (SELECT producer_id FROM matched)`
     : sql``
   return sql`
   WITH ${matched}
-  credits AS (
-    SELECT DISTINCT mp.producer_id, m.mal_id, m.title, m.members, m.status
+  works AS (
+    SELECT mp.producer_id, count(DISTINCT m.mal_id)::int AS works,
+      ${magazineActiveSql()}
     FROM manga_producer mp
     JOIN manga m ON m.mal_id = mp.manga_id
     WHERE ${safeMangaSql(alias('m'))}
       ${creditsScope}
-  ),
-  works AS (
-    SELECT producer_id, count(*)::int AS works, ${magazineActiveSql()}
-    FROM credits GROUP BY producer_id
-  ),
-  ${browsed}
-  top AS (
-    SELECT DISTINCT ON (producer_id) producer_id, mal_id, title FROM credits
-    ORDER BY producer_id, members DESC NULLS LAST, mal_id
-  )
+    GROUP BY mp.producer_id
+  )${term ? empty : sql`, ${browsed}`}
   SELECT ${select}
   FROM producer p
   JOIN matched n ON n.producer_id = p.mal_id
   ${term ? sql`JOIN ranked rk ON rk.producer_id = p.mal_id` : sql``}
   JOIN works w ON w.producer_id = p.mal_id
-  LEFT JOIN top tm ON tm.producer_id = p.mal_id
   ${magazineWhereSql(query)}
   ${tail}`
 }
+
+/**
+ * One page of {@link magazinesQuerySql} with each magazine's linked manga of
+ * most `members`, looked up only for the rows of the page.
+ *
+ * @param order - `ORDER BY` list of the page
+ * @param paging - `LIMIT … OFFSET …`
+ */
+export const magazinesPageSql = (
+  query: MagazineSearchQuery,
+  order: SQL,
+  paging: SQL
+): SQL => sql`
+  SELECT page."malId", page.name, page.works,
+    tm.mal_id AS "topMangaId", tm.title AS "topMangaTitle", page."hasLogo"
+  FROM (${magazinesQuerySql(
+    query,
+    sql`p.mal_id AS "malId", n.title AS name, w.works,
+      ${HAS_LOGO_COLUMN_SQL}, row_number() OVER (ORDER BY ${order}) AS position`,
+    sql`ORDER BY ${order} ${paging}`
+  )}) page
+  LEFT JOIN LATERAL (
+    SELECT m.mal_id, m.title FROM manga_producer mp
+    JOIN manga m ON m.mal_id = mp.manga_id
+    WHERE mp.producer_id = page."malId" AND ${safeMangaSql(alias('m'))}
+    ORDER BY m.members DESC NULLS LAST, m.mal_id LIMIT 1
+  ) tm ON TRUE
+  ORDER BY page.position`

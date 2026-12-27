@@ -66,6 +66,8 @@ const isManga = item.kind === 'manga'
         sizes="(min-width: 1024px) 640px, 100vw"
         widths={mediaWidthsUpTo(640)}
         alt=""
+        loading="eager"
+        fetchPriority="high"
       />
     ) : (
       <MediaPlaceholder kind="music-cover" />

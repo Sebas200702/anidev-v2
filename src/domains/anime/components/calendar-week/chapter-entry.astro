@@ -10,7 +10,7 @@ import { buildCatalogHref } from '@utils/entity-route'
 import type { toChapterEntry } from './helpers'
 
 interface Props {
-  entry: ReturnType<typeof toChapterEntry> & { isShown: boolean }
+  entry: ReturnType<typeof toChapterEntry> & { isShown: boolean; isPriority: boolean }
   /** The first card carries the block's label. */
   isFirst: boolean
 }
@@ -43,6 +43,7 @@ const Wrapper = entry.isShown ? Fragment : 'template'
         score={entry.score}
         genres={entry.genres}
         kind="manga"
+        priority={entry.isPriority}
       >
         {entry.magazine && <span class="text-on-surface-muted text-13">{entry.magazine}</span>}
         <span class="text-on-surface-muted text-13">{shortDay(entry.date)}</span>
