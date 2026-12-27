@@ -67,4 +67,9 @@ describe('URLs once loaded', () => {
       text: 'no url here r=2',
     })
   })
+
+  it('leave a stored path canonical', () => {
+    const stored = JSON.stringify({ avatar: '/media/anime/1/banner' })
+    expect(restampMediaUrls(stored)).toBe(stored)
+  })
 })
