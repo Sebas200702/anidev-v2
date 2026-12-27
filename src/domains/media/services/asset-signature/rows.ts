@@ -4,8 +4,10 @@
  * @module domains/media/services/asset-signature/rows
  */
 import { MUSIC_COVER_MEDIA_TYPE } from '@media/constants'
-import { resolveMediaAssets } from '@media/services/resolve-media-assets'
-import { resolveMusicCover } from '@media/services/resolve-media-assets/music-cover'
+import {
+  resolveMediaAssets,
+  resolveMusicCover,
+} from '@media/services/resolve-media-assets'
 import type { MediaAsset, SemanticMediaPath } from '@media/types/media-types'
 
 /**

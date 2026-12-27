@@ -10,6 +10,7 @@ import {
 } from '@media/constants'
 import { getAssetSignature, toAssetETag } from '@media/services/asset-signature'
 import { mediaService } from '@media/services/media'
+import type { SemanticMediaPath } from '@media/types/media-types'
 import {
   normalizeOptimizeOptions,
   type ImageSource,

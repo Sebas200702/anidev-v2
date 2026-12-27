@@ -8,11 +8,9 @@ vi.mock('@lib/cache', () => cache)
 vi.mock('@lib/cache/config', () => ({ CacheTtl: { VeryLong: 604800 } }))
 vi.mock('@utils/logger-util', () => ({ logger: { warn: vi.fn() } }))
 const resolve = vi.hoisted(() => vi.fn())
+const cover = vi.hoisted(() => vi.fn())
 vi.mock('@media/services/resolve-media-assets', () => ({
   resolveMediaAssets: resolve,
-}))
-const cover = vi.hoisted(() => vi.fn())
-vi.mock('@media/services/resolve-media-assets/music-cover', () => ({
   resolveMusicCover: cover,
 }))
 
