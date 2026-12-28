@@ -45,5 +45,5 @@ Out of scope: synopses, biographies, work titles and news articles. User-written
 - **L2** (2026-12-28): S3 widened the scope to all text of our own; S5 added the sampled human review; S6 authorised starting with Spanish.
 - **L3** (2026-12-28): Engram mirror skipped: no Engram tool in this session.
 - **L4** (2026-12-28): `bun run test` on Windows fails 11 tests in 4 files this work does not touch (path separators, disk cache).
-- **L5** (2026-12-28): Links built by client scripts and islands are not prefixed yet (T5).
+- **L5** (2026-12-28): Links built by client scripts and islands are not prefixed yet (T5). Later the same day: links are now prefixed when used and router navigations follow the page language; direct `location` assignments still do not.
 - **L6** (2026-12-28): Quick search data rows (season, episode and rank text built by `@search` utils) are still English (T5).
