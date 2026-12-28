@@ -9,7 +9,7 @@ import { mapAnimeMusicItems } from '@anime/mappers/anime-music-item'
 import type { AnimeCard } from '@anime/types'
 import { buildMediaUrl } from '@media/mappers/media-url'
 import { musicRelationRepository } from '@music/repositories/music-relation'
-import { attachArtists } from '@music/services/anime-music/helpers'
+import { attachArtists } from '@music/services/anime-music'
 import {
   welcomeRepository,
   type WelcomeMangaRow,

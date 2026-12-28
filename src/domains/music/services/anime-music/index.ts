@@ -4,3 +4,4 @@
  * @module domains/music/services/anime-music
  */
 export * from './service'
+export * from './helpers'
