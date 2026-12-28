@@ -6,8 +6,8 @@
  * @module shared/components/design-system/sections/ds-cards
  */
 const notes = [
-  { name: 'Anime card.', text: 'Catalog grids and shelves; the score sits in the stepped corner.' },
-  { name: 'Manga card.', text: 'Same card, spines on the left edge say it is a book.' },
+  { name: 'Anime card.', text: 'Catalog grids and shelves; pixel corners, details below the art.' },
+  { name: 'Manga card.', text: 'Same tile, a lettered spine says it is a book.' },
   { name: 'Song card.', text: 'Music grids; the disc peeks out of the sleeve.' },
   { name: 'Person portrait.', text: 'Characters, staff and voice actors: always a rectangle.' },
 ]
@@ -26,6 +26,6 @@ const note = 'text-on-surface-muted text-13'
   <slot name="rows" />
 </div>
 <div class="grid gap-6 md:grid-cols-2">
-  <p class={note}><b class="text-on-surface">Horizontal card.</b> Search results as a list.</p>
+  <p class={note}><b class="text-on-surface">Horizontal card.</b> A neutral row: plain small art, a score, action or arrow at the end.</p>
   <p class={note}><b class="text-on-surface">Song row.</b> Track lists on anime, artist and search pages; second row playing.</p>
 </div>

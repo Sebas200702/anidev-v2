@@ -7,7 +7,8 @@
  * The parent must be a positioned box. The corner takes the colour of the
  * surface behind the card (`cards.css`). `data-card-part="score"` lets the
  * card preferences hide it. `class` replaces the default display utility, for
- * covers that only show the score from a breakpoint up.
+ * covers that only show the score from a breakpoint up. `shape="chip"` is the
+ * square chip of the card tiles (`card-patterns.css`).
  *
  * @example
  * ```astro
@@ -18,10 +19,10 @@ import { Icon } from '@components/icon'
 import { IconStarFilled } from '@components/icon/icons'
 import type { ScoreCornerProps } from './types'
 
-const { score, size = 'lg', class: className, ...rest } = Astro.props as ScoreCornerProps
+const { score, size = 'lg', shape = 'corner', class: className, ...rest } = Astro.props as ScoreCornerProps
 ---
 
-<span {...rest} data-card-part="score" data-size={size} class:list={['score-corner', className ?? 'inline-flex']}>
+<span {...rest} data-card-part="score" data-size={size} class:list={[shape === 'chip' ? 'card-chip card-chip-end' : 'score-corner', className ?? 'inline-flex']}>
   <Icon icon={IconStarFilled} aria-hidden="true" />
   <span class="sr-only">Score </span>
   <span data-card-score>{score}</span>

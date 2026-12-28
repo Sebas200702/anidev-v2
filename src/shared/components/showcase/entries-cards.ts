@@ -14,14 +14,23 @@ export const cardShowcaseEntries: readonly ShowcaseEntry[] = [
     slug: 'score-corner',
     title: 'ScoreCorner',
     owner: 'shared',
-    summary: 'Stepped score corner of a cover card, two sizes.',
+    summary: 'Score of a cover: stepped corner or square chip.',
     component: ScoreCorner,
     fixture: { score: 9.24, size: 'lg' },
     controls: [
       { name: 'score', label: 'Score', kind: 'text' },
       { name: 'size', label: 'Size', kind: 'select', options: ['lg', 'sm'] },
+      {
+        name: 'shape',
+        label: 'Shape',
+        kind: 'select',
+        options: ['corner', 'chip'],
+      },
     ],
-    presets: [{ label: 'small', values: { size: 'sm' } }],
+    presets: [
+      { label: 'small', values: { size: 'sm' } },
+      { label: 'chip', values: { shape: 'chip' } },
+    ],
     stageClass:
       'border-border relative mx-auto h-48 w-32 overflow-hidden rounded-lg border bg-surface-raised',
   },

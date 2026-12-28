@@ -10,19 +10,17 @@ import {
 } from '@anime/components/anime-card/meta'
 
 describe('getAnimeCardMeta', () => {
-  it('joins format, season with year and episode count', () => {
-    expect(
-      getAnimeCardMeta({ type: 'TV', season: 'fall', year: 2023, episodes: 28 })
-    ).toBe('TV · Fall 2023 · 28 EP')
+  it('joins format and season with year, without the episode count', () => {
+    const record = { type: 'TV', season: 'fall', year: 2023, episodes: 28 }
+
+    expect(getAnimeCardMeta(record)).toBe('TV · Fall 2023')
   })
 
   it('falls back to the year alone and skips unknown parts', () => {
-    expect(
-      getAnimeCardMeta({ type: 'Movie', season: null, year: 2016, episodes: 1 })
-    ).toBe('Movie · 2016 · 1 EP')
-    expect(getAnimeCardMeta({ type: 'Unknown', year: 0, episodes: null })).toBe(
-      ''
+    expect(getAnimeCardMeta({ type: 'Movie', season: null, year: 2016 })).toBe(
+      'Movie · 2016'
     )
+    expect(getAnimeCardMeta({ type: 'Unknown', year: 0 })).toBe('')
   })
 })
 

@@ -1,0 +1,34 @@
+---
+/**
+ * RowStatus — the airing status of a row as part of its meta line: the mark of
+ * `StatusChip` and its label, without the chip box.
+ *
+ * @module domains/search/components/search-list-row/row-status
+ */
+import {
+  getStatusChipParts,
+  getStatusMarkClass,
+  STATUS_CROSS_GLYPH,
+} from '@utils/status'
+
+interface Props {
+  status: string
+  /** Meta follows on the same line. */
+  hasMore?: boolean
+}
+
+const { status, hasMore = false } = Astro.props as Props
+const parts = getStatusChipParts(status)
+---
+
+{
+  parts && (
+    <span class="card-meta card-status" data-status={parts.status}>
+      <span aria-hidden="true" class={getStatusMarkClass(parts)}>
+        {parts.mark === 'cross' ? STATUS_CROSS_GLYPH : null}
+      </span>
+      {parts.label}
+      {hasMore && <span>·</span>}
+    </span>
+  )
+}

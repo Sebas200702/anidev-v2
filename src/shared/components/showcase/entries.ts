@@ -24,6 +24,7 @@ import { queueShowcaseEntries } from './entries-queue'
 import { shelfShowcaseEntries } from './entries-shelf'
 import { shellShowcaseEntries } from './entries-shell'
 import { statusShowcaseEntries } from './entries-status'
+import { cardPatternShowcaseEntries } from './entries-card-patterns'
 import { cardShowcaseEntries } from './entries-cards'
 import { tagGroupShowcaseEntries } from './entries-tag-group'
 import { textFieldShowcaseEntries } from './entries-text-field'
@@ -55,6 +56,7 @@ export const sharedShowcaseEntries: readonly ShowcaseEntry[] = [
   ...queueShowcaseEntries,
   ...statusShowcaseEntries,
   ...cardShowcaseEntries,
+  ...cardPatternShowcaseEntries,
   ...genreShowcaseEntries,
   ...tagGroupShowcaseEntries,
   ...viewSwitchShowcaseEntries,

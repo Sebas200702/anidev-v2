@@ -5,21 +5,23 @@
  * @module domains/search/components/search-list-row
  * @remarks
  * Companies have no artwork worth a card: a monogram tile, the name, its
- * tag (`STUDIO`, `MAGAZINE`), the second line and the mono facts. Studios
- * open their anime, magazines the manga they serialize. The list view of
- * anime and manga reuses it with a poster thumbnail and the score, plus the
- * add-to-queue icon beside the link (it asks which episodes or chapters).
+ * tag (`STUDIO`, `MAGAZINE`), the status and mono facts, then the second
+ * line. Studios open their anime, magazines the manga they serialize. The
+ * list view of anime and manga reuses it with a poster thumbnail and the
+ * score, plus the add-to-queue icon beside the link (it asks which episodes
+ * or chapters). A row with neither ends in an arrow.
  */
+import { CardRow } from '@components/card-row'
 import Picture from '@components/picture/picture.astro'
 import { type PicturePriority } from '@components/picture/priority'
 import { LOGO_ART_PLATE_CLASS } from '@components/entity-page'
 import { mediaWidthsUpTo, toLqipUrl } from '@utils/media-variant'
-import { StatusChip } from '@components/status-chip'
 import { QueueAddButton } from '@components/queue-add-button'
 import { getRowQueueRequest } from '@search/utils/row-queue-request'
 import type { SearchResultRow } from '@search/mappers/search-result-row'
 import { Icon } from '@components/icon'
-import { IconArrowRight, IconStarFilled } from '@components/icon/icons'
+import { IconStarFilled } from '@components/icon/icons'
+import RowStatus from './row-status.astro'
 interface Props {
   row: SearchResultRow
   /** Lifts a thumbnail the first viewport shows. */
@@ -27,81 +29,62 @@ interface Props {
 }
 
 const { row, priority } = Astro.props as Props
-/** A 48px thumb: the smallest candidate covers up to 3x. */
+/** A 40px thumb: the smallest candidate covers up to 4x. */
 const THUMB_WIDTHS = mediaWidthsUpTo(160)
-const Tag = row.href ? 'a' : 'div'
 const queueRequest = getRowQueueRequest(row)
 const monogram = row.title.replace(/[^\p{L}\p{N}]/gu, '').slice(0, 2)
 // People (`isRound`) are portrait rectangles too: no round images of them.
-const isTall = row.isRound || row.thumb === 'poster' || row.thumb === 'book'
-const thumbSize = isTall ? 'h-16 w-11' : 'size-12'
+const isTall = row.isRound || row.thumb === 'poster'
+const thumb = row.thumb === 'book' ? 'book' : isTall ? 'portrait' : 'square'
 ---
 
-<div class="flex items-center gap-1">
-<Tag
+<CardRow
+  title={row.title}
+  titleEnglish={row.titleEnglish}
+  titleJapanese={row.titleJapanese}
   href={row.href}
-  class="group focus-visible:outline-focus hover:bg-surface-raised/60 rounded-editorial flex min-w-0 flex-1 items-center gap-4 px-2 py-3 focus-visible:outline-2"
+  meta={row.meta}
+  thumb={thumb}
+  arrow={!row.score && !queueRequest}
 >
-  <span
-    aria-hidden="true"
-    class:list={[
-      'border-border-strong bg-surface-raised font-display text-editorial-ink relative grid shrink-0 place-items-center overflow-hidden rounded-editorial border text-lg font-bold uppercase',
-      thumbSize,
-      row.thumb === 'book' && 'manga-spine',
-    ]}
-  >
-    {monogram}
-    {
-      row.imageUrl && (
-        <span class="absolute inset-0">
-          <Picture
-            imageUrl={row.imageUrl}
-            smallImageUrl={toLqipUrl(row.imageUrl)}
-            alt=""
-            imageStyles={[
-              row.thumb === 'logo' ? 'size-full [&_img]:object-contain' : 'size-full',
-              (row.type === 'studios' || row.type === 'magazines') && LOGO_ART_PLATE_CLASS,
-            ].filter(Boolean).join(' ')}
-            placeholder={row.type === 'magazines' ? false : undefined}
-            hideOnError={row.type === 'magazines'}
-            sizes="48px"
-            widths={THUMB_WIDTHS}
-            {...priority}
-          />
-        </span>
-      )
-    }
-  </span>
-  <div class="flex min-w-0 flex-1 flex-col gap-1">
-    <p class="flex min-w-0 items-center gap-2">
-      <span
-        data-title-en={row.titleEnglish || undefined}
-        data-title-ja={row.titleJapanese || undefined}
-        class="font-heading text-on-surface group-hover:text-focus truncate text-sm font-semibold"
-      >
-        {row.title}
+  <span slot="thumb" class="font-display text-editorial-ink text-lg font-bold uppercase">{monogram}</span>
+  {
+    row.imageUrl && (
+      <span slot="thumb" class="absolute inset-0">
+        <Picture
+          imageUrl={row.imageUrl}
+          smallImageUrl={toLqipUrl(row.imageUrl)}
+          alt=""
+          imageStyles={[
+            row.thumb === 'logo' ? 'size-full [&_img]:object-contain' : 'size-full',
+            (row.type === 'studios' || row.type === 'magazines') && LOGO_ART_PLATE_CLASS,
+          ].filter(Boolean).join(' ')}
+          placeholder={row.type === 'magazines' ? false : undefined}
+          hideOnError={row.type === 'magazines'}
+          sizes="48px"
+          widths={THUMB_WIDTHS}
+          {...priority}
+        />
       </span>
-      {
-        row.tag && (
-          <span class="border-border-strong text-on-surface-muted font-label rounded-editorial shrink-0 border px-1.5 py-0.5 text-10 leading-none tracking-[0.14em] uppercase">
-            {row.tag}
-          </span>
-        )
-      }
-    </p>
-    {row.subtitle && <p class="text-on-surface-muted truncate text-xs">{row.subtitle}</p>}
-    {row.status && <span class="self-start"><StatusChip status={row.status} /></span>}
-    {row.meta && <p class="font-label text-on-surface-subtle truncate text-11 tracking-wider uppercase">{row.meta}</p>}
-  </div>
+    )
+  }
+  {
+    row.tag && (
+      <span slot="tag" class="border-border-strong text-on-surface-muted font-label rounded-editorial shrink-0 border px-1.5 py-0.5 text-10 leading-none tracking-[0.14em] uppercase">
+        {row.tag}
+      </span>
+    )
+  }
+  {row.status && <RowStatus slot="status" status={row.status} hasMore={Boolean(row.meta)} />}
+  {row.subtitle && <span slot="under" class="card-meta max-w-full">{row.subtitle}</span>}
   {
     row.score && (
-      <span class="font-label text-on-surface inline-flex shrink-0 items-center gap-1 text-xs">
-        <Icon icon={IconStarFilled} aria-hidden="true" class="text-editorial-ink size-3" />
+      <span slot="end" data-card-part="score" class="font-label text-on-surface inline-flex shrink-0 items-center gap-1 text-xs">
+        <Icon icon={IconStarFilled} aria-hidden="true" class="text-on-surface-muted size-3" />
+        <span class="sr-only">Score </span>
         {row.score}
       </span>
     )
   }
-  {row.href && <Icon icon={IconArrowRight} aria-hidden="true" class="text-on-surface-subtle group-hover:text-focus size-4 shrink-0" />}
-</Tag>
   {queueRequest && <QueueAddButton request={queueRequest} />}
-</div>
+</CardRow>
