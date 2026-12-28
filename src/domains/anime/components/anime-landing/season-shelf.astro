@@ -5,16 +5,18 @@
  * @module domains/anime/components/anime-landing/season-shelf
  * @remarks The tabs are links (`?season=`), so they work without scripts.
  */
+import { translator } from '@shared/i18n/translate'
 import { AnimeCard } from '@anime/components/anime-card'
 import { SHELF_RAIL_SIZES, ShelfRail } from '@components/shelf-rail'
 import type { SeasonShelfProps as Props } from './types'
 
 const { tabs, items, viewAllHref } = Astro.props as Props
+const t = translator(Astro.locals.locale)
 ---
 
 <div id="this-season" class="scroll-mt-24">
-  <ShelfRail headingId="this-season-heading" title="This season" kanji="今期" viewAllHref={viewAllHref} viewAllVariant="text">
-    <nav slot="lead" aria-label="Season" class="border-border-strong rounded-editorial flex self-stretch overflow-hidden border-2 sm:self-start">
+  <ShelfRail headingId="this-season-heading" title={t('This season')} kanji="今期" viewAllHref={viewAllHref} viewAllVariant="text">
+    <nav slot="lead" aria-label={t('Season')} class="border-border-strong rounded-editorial flex self-stretch overflow-hidden border-2 sm:self-start">
       {
         tabs.map((tab) => (
           <a
@@ -29,5 +31,5 @@ const { tabs, items, viewAllHref } = Astro.props as Props
     </nav>
     {items.map((anime) => <li class="flex min-w-0 snap-start"><AnimeCard anime={anime} sizes={SHELF_RAIL_SIZES.poster} /></li>)}
   </ShelfRail>
-  {items.length === 0 && <p class="text-on-surface-muted text-sm">Nothing is listed for this season yet.</p>}
+  {items.length === 0 && <p class="text-on-surface-muted text-sm">{t('Nothing is listed for this season yet.')}</p>}
 </div>

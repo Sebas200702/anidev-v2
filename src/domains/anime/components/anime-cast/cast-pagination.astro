@@ -6,6 +6,7 @@
  * @remarks
  * Same window as the search pagination. Renders nothing for a single page.
  */
+import { translator } from '@shared/i18n/translate'
 import { getPaginationItems } from '@search/utils/search-links'
 import { buildCastHref } from './paging'
 
@@ -19,14 +20,15 @@ interface Props {
 const { page, pageCount, language } = Astro.props as Props
 const linkClass =
   'font-label rounded-editorial border-border-strong hover:border-focus focus-visible:outline-focus inline-flex min-h-11 min-w-11 items-center justify-center border px-3 text-xs transition-colors focus-visible:outline-2'
+const t = translator(Astro.locals.locale)
 ---
 
 {
   pageCount > 1 && (
-    <nav aria-label="Character pages" class="border-border flex flex-wrap items-center gap-2 border-t pt-4">
+    <nav aria-label={t('Character pages')} class="border-border flex flex-wrap items-center gap-2 border-t pt-4">
       {page > 1 && (
         <a href={buildCastHref(page - 1, language)} rel="prev" class={linkClass}>
-          ← Previous
+          {t('← Previous')}
         </a>
       )}
       {getPaginationItems(page, pageCount).map((item) =>
@@ -36,7 +38,7 @@ const linkClass =
           <a
             href={buildCastHref(item, language)}
             aria-current={item === page ? 'page' : undefined}
-            aria-label={`Page ${item}`}
+            aria-label={t('Page {page}', { page: item })}
             class:list={[linkClass, item === page && 'border-brand-700 bg-brand-700 text-on-brand']}
           >
             {item}
@@ -45,7 +47,7 @@ const linkClass =
       )}
       {page < pageCount && (
         <a href={buildCastHref(page + 1, language)} rel="next" class={linkClass}>
-          Next →
+          {t('Next →')}
         </a>
       )}
     </nav>

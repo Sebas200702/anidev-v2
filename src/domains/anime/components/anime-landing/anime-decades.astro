@@ -4,6 +4,7 @@
  *
  * @module domains/anime/components/anime-landing/anime-decades
  */
+import { translator } from '@shared/i18n/translate'
 import { CardTile } from '@components/card-tile'
 import Picture from '@components/picture/picture.astro'
 import { SectionHeading } from '@components/section-heading'
@@ -20,10 +21,11 @@ const sizes = [
   '(min-width: 640px) 28vw',
   '42vw',
 ].join(', ')
+const t = translator(Astro.locals.locale)
 ---
 
 <section aria-labelledby="anime-decades" class="flex min-w-0 flex-col gap-4">
-  <SectionHeading headingId="anime-decades" title="Browse by decade" kanji="年代" />
+  <SectionHeading headingId="anime-decades" title={t('Browse by decade')} kanji="年代" />
   <ul class="-mx-1 grid snap-x snap-mandatory scroll-px-1 auto-cols-[42%] grid-flow-col gap-3 overflow-x-auto overscroll-x-contain px-1 pt-1 pb-3 [scrollbar-width:none] sm:auto-cols-[28%] lg:grid-flow-row lg:grid-cols-5 lg:gap-x-2">
     {
       decades.map(({ label, href, anime }) => (

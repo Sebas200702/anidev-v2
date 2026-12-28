@@ -19,6 +19,7 @@
  *   slug="cowboy-bebop" />
  * ```
  */
+import { translator } from '@shared/i18n/translate'
 import { getDetailSectionIcon } from '@anime/components/detail-section/icons'
 import { buildAnimeTabHref } from '@anime/utils/anime-detail-tab'
 import type { DetailSection, DetailSectionId } from './types'
@@ -36,6 +37,7 @@ const tabs = sections.map((section) => ({
   ...section,
   TabIcon: getDetailSectionIcon(section.id),
 }))
+const t = translator(Astro.locals.locale)
 ---
 
 <script>
@@ -74,7 +76,7 @@ const tabs = sections.map((section) => ({
 {
   sections.length > 1 && (
     <nav
-      aria-label="Anime sections"
+      aria-label={t('Anime sections')}
       data-anime-tabs
       data-mal-id={malId}
       data-slug={slug}
@@ -97,7 +99,7 @@ const tabs = sections.map((section) => ({
                   strokeWidth={2}
                 />
               )}
-              {label}
+              {t(label)}
             </a>
           </li>
         ))}

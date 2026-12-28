@@ -1,0 +1,31 @@
+/** Anime landing page. */
+export const LANDING_ES: Record<string, string> = {
+  'We could not load anime right now':
+    'No pudimos cargar el anime en este momento',
+  'Airing next': 'Próximas emisiones',
+  'Full calendar': 'Calendario completo',
+  'No upcoming episode is known.': 'No hay próximos episodios conocidos.',
+  'Browse by decade': 'Explorar por década',
+  'By genre': 'Por género',
+  'All genres': 'Todos los géneros',
+  'By format': 'Por formato',
+  Studios: 'Estudios',
+  'All studios': 'Todos los estudios',
+  'Season leaders': 'Líderes de la temporada',
+  'Recent episodes': 'Episodios recientes',
+  'Just now': 'Ahora mismo',
+  'This season': 'Esta temporada',
+  Season: 'Temporada',
+  'Nothing is listed for this season yet.':
+    'Todavía no hay nada en esta temporada.',
+  'Top rated of all time': 'Mejor puntuados de la historia',
+  'Turn over card': 'Voltear carta',
+  Card: 'Carta',
+  tonight: 'esta noche',
+  Score: 'Puntuación',
+  'Deal again': 'Repartir de nuevo',
+  'One of three, face down': 'Una de tres, boca abajo',
+  'Browse anime': 'Explorar anime',
+  'Turn one over.': 'Voltea una.',
+  'MyAnimeList rank': 'Puesto en MyAnimeList',
+}

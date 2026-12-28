@@ -8,6 +8,7 @@
  * language, with the voice actor's photo at the right. Same `data-cast-voice`
  * blocks as the card.
  */
+import { translator } from '@shared/i18n/translate'
 import { CardRow } from '@components/card-row'
 import { buildCharacterHref } from '@people/utils/people-href'
 import { formatPersonName } from '@utils/person-name'
@@ -21,9 +22,10 @@ interface Props {
   languages: CastLanguage[]
 }
 
+const t = translator(Astro.locals.locale)
 const { character, languages } = Astro.props as Props
 const { malId, name, role, imageUrl } = character
-const characterName = name ? formatPersonName(name) : 'Unknown character'
+const characterName = name ? formatPersonName(name) : t('Unknown character')
 const characterHref = name ? buildCharacterHref({ malId, name }) : undefined
 const voices = buildCastVoices(character, languages)
 ---

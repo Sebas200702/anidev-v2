@@ -17,6 +17,7 @@
  *   viewAllHref="/anime/1/cowboy-bebop/staff" />
  * ```
  */
+import { translator } from '@shared/i18n/translate'
 import { buildPersonHref } from '@people/utils/people-href'
 import { formatPersonName } from '@utils/person-name'
 import { getPhoneHideClass, summarizeItems } from '@anime/utils/anime-detail-tab'
@@ -42,13 +43,14 @@ interface Props {
 const { staff, limit, phoneLimit, viewAllHref, defaultView = 'list' } = Astro.props as Props
 const { shown, total, hasMore } = summarizeItems(staff, limit, phoneLimit)
 const isFull = limit === undefined
+const t = translator(Astro.locals.locale)
 ---
 
 <DetailSection
   id="staff"
-  title="Staff"
+  title={t('Staff')}
   viewAllHref={hasMore ? viewAllHref : undefined}
-  viewAllLabel={`View all ${total}`}
+  viewAllLabel={t('View all {count}', { count: total })}
   count={isFull ? `${total} people` : undefined}
   view={isFull ? defaultView : undefined}
   defaultView={defaultView}

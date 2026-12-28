@@ -5,6 +5,7 @@
  * @module domains/anime/components/anime-media-gallery/media-credits
  * @remarks Renders nothing when no image carries a credit.
  */
+import { translator } from '@shared/i18n/translate'
 import { getGalleryCredits } from './helpers'
 import type { GalleryItem } from './types'
 
@@ -15,6 +16,7 @@ interface Props {
 const { media } = Astro.props as Props
 const credits = getGalleryCredits(media)
 const link = 'underline hover:text-on-surface focus-visible:outline-focus focus-visible:outline-2'
+const t = translator(Astro.locals.locale)
 ---
 
 {
@@ -32,7 +34,7 @@ const link = 'underline hover:text-on-surface focus-visible:outline-focus focus-
           {fileUrl && (
             <>
               {' · '}
-              <a class={link} href={fileUrl} target="_blank" rel="noopener noreferrer">File page</a>
+              <a class={link} href={fileUrl} target="_blank" rel="noopener noreferrer">{t('File page')}</a>
             </>
           )}
         </li>

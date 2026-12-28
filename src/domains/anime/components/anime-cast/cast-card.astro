@@ -11,6 +11,7 @@
  * `languages` (`data-cast-voice`): the section passes only the chosen dub. A missing voice shows "Unknown". The card
  * is marked `data-spoiler="cast"` so the preferences can cover who is who.
  */
+import { translator } from '@shared/i18n/translate'
 import { CardTile } from '@components/card-tile'
 import { formatPersonName } from '@utils/person-name'
 import { buildCharacterHref } from '@people/utils/people-href'
@@ -24,9 +25,10 @@ interface Props {
   languages: CastLanguage[]
 }
 
+const t = translator(Astro.locals.locale)
 const { character, languages } = Astro.props as Props
 const { malId, name, role, imageUrl } = character
-const characterName = name ? formatPersonName(name) : 'Unknown character'
+const characterName = name ? formatPersonName(name) : t('Unknown character')
 const characterHref = name ? buildCharacterHref({ malId, name }) : undefined
 const voices = buildCastVoices(character, languages)
 const lower = 'absolute inset-0 [clip-path:polygon(0_60%,100%_50%,100%_100%,0_100%)]'

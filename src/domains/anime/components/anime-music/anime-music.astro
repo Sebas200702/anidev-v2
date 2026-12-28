@@ -18,6 +18,7 @@
  *   viewAllHref="/anime/1/cowboy-bebop/music" />
  * ```
  */
+import { translator } from '@shared/i18n/translate'
 import { DetailSection } from '@anime/components/detail-section'
 import { getDetailCardGrid, summarizeItems } from '@anime/utils/anime-detail-tab'
 import type { AnimeFullDetails } from '@anime/types'
@@ -39,13 +40,14 @@ const isFull = limit === undefined
 const columns = isFull
   ? 'grid-cols-2 md:grid-cols-[repeat(auto-fill,minmax(12.5rem,1fr))]'
   : getDetailCardGrid('row', false)
+const t = translator(Astro.locals.locale)
 ---
 
 <DetailSection
   id="music"
-  title="Openings & endings"
+  title={t('Openings & endings')}
   viewAllHref={hasMore ? viewAllHref : undefined}
-  viewAllLabel={`View all ${total}`}
+  viewAllLabel={t('View all {count}', { count: total })}
   count={isFull ? `${music.openings.length} OP · ${music.endings.length} ED` : undefined}
   view={isFull ? 'grid' : undefined}
   defaultView="grid"

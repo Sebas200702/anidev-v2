@@ -4,6 +4,7 @@
  *
  * @module domains/anime/components/anime-landing/hero-lineup
  */
+import { translator } from '@shared/i18n/translate'
 import { Icon } from '@components/icon'
 import { IconPlayerPlay, IconSearch, IconStarFilled } from '@components/icon/icons'
 import { WEEKDAY_NAMES } from '@anime/utils/calendar-time/labels'
@@ -26,6 +27,7 @@ const facts = feature
       feature.day === null ? null : `${WEEKDAY_NAMES[feature.day]}s`,
     ].filter(Boolean)
   : []
+const t = translator(Astro.locals.locale)
 ---
 
 <div class="page-gutter grid min-w-0 gap-6 pt-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,32.5rem)] lg:gap-14 lg:pt-8">
@@ -37,14 +39,14 @@ const facts = feature
       <div class="flex flex-col gap-3 self-stretch pt-1 sm:flex-row sm:self-start">
         <a href={`${href}/episodes`} class="button-primary min-h-11 gap-2">
           <Icon icon={IconPlayerPlay} aria-hidden="true" class="size-4" />
-          Watch
+          {t('Watch')}
         </a>
-        <a href={href} class="button-secondary min-h-11">Details</a>
+        <a href={href} class="button-secondary min-h-11">{t('Details')}</a>
       </div>
     </div>
   ) : <div />}
   <aside aria-labelledby="season-leaders" class="flex min-w-0 flex-col">
-    <h2 id="season-leaders" class="plate-label mb-1.5">Season leaders</h2>
+    <h2 id="season-leaders" class="plate-label mb-1.5">{t('Season leaders')}</h2>
     <ol>
       {others.map(({ anime, rank }) => (
         <li class="border-border-strong border-t">

@@ -3,15 +3,19 @@
  *
  * @module domains/anime/components/anime-landing/recent-episodes
  */
+import { clientText } from '@shared/i18n/translate/client'
 const DAY_MS = 86_400_000
 const HOUR_MS = 3_600_000
 
 /** @returns `Just now`, `25 min ago` or `7 h ago` */
 export const agoLabel = (at: number, now: number): string => {
   const elapsed = now - at
-  if (elapsed < 60_000) return 'Just now'
-  if (elapsed < HOUR_MS) return `${Math.floor(elapsed / 60_000)} min ago`
-  return `${Math.floor(elapsed / HOUR_MS)} h ago`
+  if (elapsed < 60_000) return clientText('Just now')
+  if (elapsed < HOUR_MS)
+    return clientText('{count} min ago', {
+      count: Math.floor(elapsed / 60_000),
+    })
+  return clientText('{count} h ago', { count: Math.floor(elapsed / HOUR_MS) })
 }
 
 /** @param now - Current moment of the visitor, epoch ms */

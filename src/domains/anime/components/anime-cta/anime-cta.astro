@@ -11,6 +11,7 @@
  *
  * @see {@link dealCards}
  */
+import { translator } from '@shared/i18n/translate'
 import type { AnimeCard, AnimePickFact } from '@anime/types'
 import { ClosingCta, CtaHeading } from '@components/closing-cta'
 import AnimeCtaCard from './anime-cta-card.astro'
@@ -23,20 +24,21 @@ interface Props {
 
 const { items, facts: picks = [] } = Astro.props as Props
 const byId = new Map(picks.map((pick) => [pick.malId, pick]))
+const t = translator(Astro.locals.locale)
 ---
 
 <ClosingCta headingId="pick-tonight">
   {items.length < 3 ? (
     <div class="flex flex-col items-start gap-6">
       <CtaHeading id="pick-tonight" title={['Pick', 'tonight’s', 'anime']} />
-      <a href="/search/anime" class="button-primary min-h-11">Browse anime</a>
+      <a href="/search/anime" class="button-primary min-h-11">{t('Browse anime')}</a>
     </div>
   ) : (
     <form data-anime-cta class="grid grid-cols-3 content-center items-center gap-x-3 gap-y-6 lg:grid-cols-[minmax(0,1.4fr)_repeat(3,minmax(0,1fr))] lg:gap-x-10">
       <div class="col-span-3 lg:col-span-1 lg:col-start-1 lg:row-start-1">
-        <CtaHeading id="pick-tonight" title={['Pick', 'tonight’s', 'anime']} kicker="One of three, face down" kanji="今夜" />
+        <CtaHeading id="pick-tonight" title={['Pick', 'tonight’s', 'anime']} kicker={t('One of three, face down')} kanji="今夜" />
       </div>
-      <p class="col-span-3 text-sm in-[form:has(input:checked)]:hidden lg:col-span-1 lg:col-start-1 lg:row-start-2">Turn one over.</p>
+      <p class="col-span-3 text-sm in-[form:has(input:checked)]:hidden lg:col-span-1 lg:col-start-1 lg:row-start-2">{t('Turn one over.')}</p>
       <p data-cta-status role="status" class="sr-only"></p>
       <ul class="contents">
         {items.map((anime, index) => (

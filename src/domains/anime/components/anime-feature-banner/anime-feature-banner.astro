@@ -13,6 +13,7 @@
  *
  * @see {@link animeFeatureService}
  */
+import { translator } from '@shared/i18n/translate'
 import '@styles/home.css'
 import { CarouselItemActions } from '@anime/components/anime-carousel/carousel-item'
 import { buildAnimeFeatureView } from '@anime/utils/anime-feature-view'
@@ -42,11 +43,12 @@ const poster = buildMediaUrl({
   source: 'myanimelist',
 })
 const wordmark = 'font-heading text-on-surface line-clamp-3 text-[clamp(26px,4vw,52px)] leading-[1.05] font-bold uppercase [text-shadow:4px_4px_0_var(--color-surface)]'
+const t = translator(Astro.locals.locale)
 ---
 
 <section aria-labelledby={headingId} class="flex flex-col gap-5">
   <div class="home-lead-heading">
-    <SectionHeading headingId={headingId} {...FEATURE_BANNER_HEADING} size="lg" />
+    <SectionHeading headingId={headingId} {...FEATURE_BANNER_HEADING} title={t(FEATURE_BANNER_HEADING.title)} size="lg" />
   </div>
   <div class="reco on-media">
     <div class="reco-stage">

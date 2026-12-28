@@ -9,6 +9,7 @@
  * and the tab styles stay CSS-driven (`:has()` on the checked radio). A failed
  * fetch leaves a retry button in the panel and the tabs fully usable.
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { createPanelLoader } from './panel-loader'
 
 const SKELETON =
@@ -29,12 +30,12 @@ const showError = (panel: HTMLElement) => {
     'grid h-full min-h-80 place-content-center gap-3 p-9 text-center'
   const message = document.createElement('p')
   message.className = 'text-on-surface-muted text-sm'
-  message.textContent = 'This pick could not be loaded.'
+  message.textContent = clientText('This pick could not be loaded.')
   const retry = document.createElement('button')
   retry.type = 'button'
   retry.dataset.dossierRetry = ''
   retry.className = 'button-secondary justify-self-center'
-  retry.textContent = 'Try again'
+  retry.textContent = clientText('Try again')
   box.append(message, retry)
   panel.replaceChildren(box)
 }

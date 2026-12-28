@@ -7,6 +7,7 @@
  * The theme ({@link formatThemeKicker}) with its Japanese word beside it
  * (`.hero-kicker` in `hero-kicker.css`).
  */
+import { localizeShelfTitle, translator } from '@shared/i18n/translate'
 import type { CarouselTheme } from '@anime/types'
 import { formatThemeKicker, getThemeKanji } from './theme-kicker'
 
@@ -14,6 +15,7 @@ interface Props {
   theme: CarouselTheme
 }
 
+const t = translator(Astro.locals.locale)
 const { theme } = Astro.props as Props
 const kicker = formatThemeKicker(theme)
 const kanji = getThemeKanji(theme)
@@ -21,7 +23,7 @@ const kanji = getThemeKanji(theme)
 
 <div class="hero-kicker">
   <p class="hero-kicker-text">
-    {kicker.label}
+    {localizeShelfTitle(Astro.locals.locale, kicker.label).replace('Now', t('Now'))}
     {kicker.detail && (
       <>
         <span aria-hidden="true">·</span>

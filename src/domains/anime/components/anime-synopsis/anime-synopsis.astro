@@ -17,6 +17,7 @@
  * <AnimeSynopsis synopsis={full.synopsis} />
  * ```
  */
+import { translator } from '@shared/i18n/translate'
 import { DetailSection } from '@anime/components/detail-section'
 import { RichText } from '@components/rich-text'
 import type { ResolvedLinks } from '@utils/rich-text'
@@ -30,9 +31,10 @@ interface Props {
 
 const { synopsis, links } = Astro.props as Props
 const { body, credit, isLong } = splitSynopsis(synopsis)
+const t = translator(Astro.locals.locale)
 ---
 
-<DetailSection id="overview" title="Synopsis">
+<DetailSection id="overview" title={t('Synopsis')}>
   <div
     class="group flex max-w-[72ch] flex-col items-start gap-3"
   >
@@ -62,8 +64,8 @@ const { body, credit, isLong } = splitSynopsis(synopsis)
           for="synopsis-toggle"
           class="font-label text-editorial-ink peer-focus-visible:outline-focus cursor-pointer text-xs font-bold tracking-[0.18em] uppercase peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4"
         >
-          <span class="group-has-checked:hidden">Read more</span>
-          <span class="hidden group-has-checked:inline">Read less</span>
+          <span class="group-has-checked:hidden">{t('Read more')}</span>
+          <span class="hidden group-has-checked:inline">{t('Read less')}</span>
         </label>
       )
     }

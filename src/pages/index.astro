@@ -18,6 +18,7 @@
  * @see {@link animeCarouselService}
  * @see {@link homeSectionsService}
  */
+import { translator } from '@shared/i18n/translate'
 import { config } from '@config/index'
 import { buildJsonLdGraph, buildSiteJsonLd } from '@seo/utils/json-ld'
 import { HOME_TITLE } from '@seo/utils/page-title'
@@ -80,10 +81,12 @@ const latestNews = infraError ? undefined : newsPageService.getLatest()
 const heroSlide = carousel.items[0]
 const heroLogo = heroSlide?.clearLogo
 const searchPick = pickHomeSearchPick(sections)
+const t = translator(Astro.locals.locale)
 ---
 
 <Base
   {...metadata}
+  description={t(metadata.description)}
   jsonLd={buildJsonLdGraph(buildSiteJsonLd(config.baseUrl))}
 >
   {
@@ -94,8 +97,8 @@ const searchPick = pickHomeSearchPick(sections)
   {
     infraError ? (
       <ServiceUnavailable
-        title="We could not load the home page right now"
-        message="Something went wrong on our side. Please retry in a moment."
+        title={t('We could not load the home page right now')}
+        message={t('Something went wrong on our side. Please retry in a moment.')}
         retryHref={Astro.url.pathname}
       />
     ) : (
@@ -103,7 +106,7 @@ const searchPick = pickHomeSearchPick(sections)
         {carousel.items.length > 0 && (
           <AnimeCarousel items={carousel.items} theme={carousel.theme} />
         )}
-        <h1 class="sr-only">Discover anime, manga and music</h1>
+        <h1 class="sr-only">{t('Discover anime, manga and music')}</h1>
         <HomeColumn sections={sections} />
         {latestNews && <NewsLatest stories={latestNews} />}
         <div data-home-section="search-cta">

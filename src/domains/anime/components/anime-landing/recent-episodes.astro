@@ -9,6 +9,7 @@
  * hidden. The browser shows those that have aired and writes their age; the
  * server writes the hour in Japan.
  */
+import { translator } from '@shared/i18n/translate'
 import { CardTile } from '@components/card-tile'
 import { MediaPlaceholder } from '@components/media-placeholder'
 import Picture from '@components/picture/picture.astro'
@@ -20,12 +21,13 @@ import type { RecentEpisodesProps as Props } from './types'
 const { episodes, now } = Astro.props as Props
 const hasAired = (at: number) => at <= now && now - at < 86_400_000
 const count = episodes.filter((episode) => hasAired(episode.at)).length
+const t = translator(Astro.locals.locale)
 ---
 
 {
   episodes.length > 0 && (
     <div data-recent-episodes hidden={count === 0}>
-      <ShelfRail headingId="recent-episodes" title="Recent episodes" kanji="新着" viewAllHref={calendarHref()} viewAllVariant="text" shape="wide" viewAllLabel="Full calendar" count={`${count} in 24 h`}>
+      <ShelfRail headingId="recent-episodes" title={t('Recent episodes')} kanji="新着" viewAllHref={calendarHref()} viewAllVariant="text" shape="wide" viewAllLabel={t('Full calendar')} count={`${count} in 24 h`}>
         {episodes.map((episode) => (
           <li class="flex min-w-0 snap-start" data-at={episode.at} data-episode={episode.number} hidden={!hasAired(episode.at)}>
             <CardTile

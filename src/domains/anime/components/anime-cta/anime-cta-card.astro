@@ -5,6 +5,7 @@
  * @module domains/anime/components/anime-cta/anime-cta-card
  * @remarks Also rendered by `/partials/pick/anime`, one hand at a time.
  */
+import { translator } from '@shared/i18n/translate'
 import type { AnimeCard, AnimePickFact } from '@anime/types'
 import { Icon } from '@components/icon'
 import { IconPlayerPlay, IconRefresh, IconStarFilled } from '@components/icon/icons'
@@ -26,12 +27,13 @@ const emblems = ['tv', 'star', 'film'] as const
 const details = [anime.type, anime.year || null, anime.episodes && `${anime.episodes} episodes`]
   .filter(Boolean)
   .join(' · ')
+const t = translator(Astro.locals.locale)
 ---
 
 <li data-cta-card data-pos={index < 3 ? index + 1 : undefined} hidden={index > 2} class="contents">
   <input type="radio" name="anime-tonight" id={`tonight-${anime.malId}`} class="peer sr-only" />
   <label for={`tonight-${anime.malId}`} class="cta-back peer-focus-visible:outline-brand-300 peer-checked:border-on-surface peer-checked:shadow-[10px_10px_0_0_var(--color-brand-950)] relative row-span-1 aspect-2/3 w-full cursor-pointer overflow-hidden peer-checked:bg-none peer-focus-visible:outline-3 peer-focus-visible:outline-offset-4 lg:row-span-2 lg:row-start-1">
-    <span class="sr-only">Turn over card <span data-cta-slot>{(index % 3) + 1}</span></span>
+    <span class="sr-only">{t('Turn over card')} <span data-cta-slot>{(index % 3) + 1}</span></span>
     <span aria-hidden="true" class="absolute inset-0 flex items-center justify-center in-[input:checked+label]:hidden">
       <span class="bg-brand-950 border-brand-700 grid size-14 place-items-center border-2 lg:size-28"><PixelEmblem name={emblems[index % 3]} class="size-8 lg:size-18" /></span>
       <b data-cta-slot class="bg-brand-950 text-brand-300 font-heading absolute bottom-3 px-2 py-1">{(index % 3) + 1}</b>
@@ -41,23 +43,23 @@ const details = [anime.type, anime.year || null, anime.episodes && `${anime.epis
     </span>
   </label>
   <div class="order-last col-span-3 hidden min-w-0 flex-col gap-3 peer-checked:flex lg:order-none lg:col-span-1 lg:col-start-1 lg:row-start-2">
-    <p class="plate-label text-brand-200!">Card <span data-cta-slot>{(index % 3) + 1}</span> · tonight</p>
+    <p class="plate-label text-brand-200!">{t('Card')} <span data-cta-slot>{(index % 3) + 1}</span> · {t('tonight')}</p>
     <h3 title={anime.title} class="font-heading line-clamp-2 text-2xl leading-tight font-bold wrap-anywhere lg:text-4xl">{anime.title}</h3>
     <p class="flex flex-wrap items-center gap-x-3 text-13">
-      {anime.score != null && <b class="flex items-center gap-1"><Icon icon={IconStarFilled} aria-hidden="true" class="size-4" /><span class="sr-only">Score </span>{anime.score}</b>}
+      {anime.score != null && <b class="flex items-center gap-1"><Icon icon={IconStarFilled} aria-hidden="true" class="size-4" /><span class="sr-only">{t('Score')} </span>{anime.score}</b>}
       <span>{details}</span>
     </p>
     {fact && (
       <>
-        <ul aria-label="Genres" class="flex flex-wrap gap-1.5">
+        <ul aria-label={t('Genres')} class="flex flex-wrap gap-1.5">
           {fact?.genres.map((genre) => <li class="font-label border-on-surface rounded-editorial border px-2 py-1 text-10 tracking-[0.14em] uppercase">{genre}</li>)}
         </ul>
         <p class="line-clamp-2 text-sm">{fact?.synopsis}</p>
       </>
     )}
     <div class="flex flex-wrap gap-3">
-      <a href={buildCatalogHref('anime', anime.malId, anime.title)} class="button-primary min-h-11"><Icon icon={IconPlayerPlay} aria-hidden="true" class="size-4" />Watch</a>
-      <button type="reset" class="button-secondary min-h-11"><Icon icon={IconRefresh} aria-hidden="true" class="size-4" />Deal again</button>
+      <a href={buildCatalogHref('anime', anime.malId, anime.title)} class="button-primary min-h-11"><Icon icon={IconPlayerPlay} aria-hidden="true" class="size-4" />{t('Watch')}</a>
+      <button type="reset" class="button-secondary min-h-11"><Icon icon={IconRefresh} aria-hidden="true" class="size-4" />{t('Deal again')}</button>
     </div>
   </div>
 </li>

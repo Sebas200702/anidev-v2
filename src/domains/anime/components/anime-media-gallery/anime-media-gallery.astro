@@ -20,6 +20,7 @@
  *   backdropUrl={details.bannerImageUrl} limit={9} viewAllHref="./media" />
  * ```
  */
+import { translator } from '@shared/i18n/translate'
 import ImageViewer from '@components/image-viewer/image-viewer.astro'
 import { DetailSection } from '@anime/components/detail-section'
 import { getPhoneHideClass } from '@anime/utils/anime-detail-tab'
@@ -73,6 +74,7 @@ const filters =
   limit || !hasKindLabels
     ? []
     : getGalleryFilters(tiles.map(({ item }) => item))
+const t = translator(Astro.locals.locale)
 ---
 
 <script>
@@ -88,14 +90,14 @@ const filters =
 <div data-media-gallery class:list={[isLogoArt && '[&_[data-viewer-stage]]:bg-neutral-400']}>
   <DetailSection
     id="media"
-    title="Media gallery"
+    title={t('Media gallery')}
     viewAllHref={viewAllHref}
-    viewAllLabel={`View all ${media.length}`}
+    viewAllLabel={t('View all {count}', { count: media.length })}
   >
     <div slot="meta" class="flex flex-wrap items-center gap-2">
       {
         filters.length > 1 && (
-          <div role="radiogroup" aria-label="Filter media" class="flex flex-wrap gap-2">
+          <div role="radiogroup" aria-label={t('Filter media')} class="flex flex-wrap gap-2">
             {filters.map(({ id, label, count }) => (
               <label
                 class="font-label border-border-strong text-on-surface-muted hover:text-on-surface has-checked:bg-editorial-accent has-checked:text-on-brand has-checked:border-editorial-accent rounded-editorial has-focus-visible:outline-focus inline-flex min-h-11 cursor-pointer items-center border-2 px-4 text-xs font-bold tracking-[0.18em] uppercase transition-colors duration-200 has-focus-visible:outline-2 has-focus-visible:outline-offset-2"

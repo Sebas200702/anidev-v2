@@ -15,6 +15,7 @@
  * <AnimeTimelineSummary timeline={timeline} fullHref={timelineTabHref} />
  * ```
  */
+import { translator } from '@shared/i18n/translate'
 import { TimelineOrderToggle } from '@anime/components/anime-timeline'
 import { getDetailSectionJapanese } from '@anime/components/detail-section/helpers'
 import type { AnimeTimeline } from '@anime/types'
@@ -34,7 +35,8 @@ const { main, branches, order } = timeline
 const steps = toWatchOrderSteps(timeline)
 const current = main.find((entry) => entry.isCurrent)
 const href = withTimelineOrder(fullHref, order.active)
-const label = `Full watch order · ${main.length + branches.length}`
+const t = translator(Astro.locals.locale)
+const label = t('Full watch order · {count}', { count: main.length + branches.length })
 ---
 
 {
@@ -42,7 +44,7 @@ const label = `Full watch order · ${main.length + branches.length}`
     <div id="timeline" class="scroll-mt-36">
       <OrderPath
         headingId="timeline-heading"
-        title="Watch order"
+        title={t('Watch order')}
         kanji={getDetailSectionJapanese('timeline') ?? ''}
         orderName={order.active === 'story' ? 'story order' : 'airing order'}
         viewAllHref={href}
@@ -55,7 +57,7 @@ const label = `Full watch order · ${main.length + branches.length}`
           </div>
         )}
         <Fragment slot="tail">
-          <SectionViewAll title="Watch order" href={href} label={label} placement="below" />
+          <SectionViewAll title={t('Watch order')} href={href} label={label} placement="below" />
         </Fragment>
       </OrderPath>
     </div>

@@ -20,6 +20,7 @@
  * <AnimeWatchOrder entries={watchOrder} />
  * ```
  */
+import { translator } from '@shared/i18n/translate'
 import { DetailSection } from '@anime/components/detail-section'
 import type { AnimeWatchOrderEntry } from '@anime/types'
 import { getWatchOrderProgress } from './helpers'
@@ -32,11 +33,12 @@ interface Props {
 const { entries } = Astro.props as Props
 const progress = getWatchOrderProgress(entries)
 const show = entries.length >= 2
+const t = translator(Astro.locals.locale)
 ---
 
 {
   show && (
-    <DetailSection id="watch-order" title="Watch order">
+    <DetailSection id="watch-order" title={t('Watch order')}>
       <p slot="meta" class="plate-label">
         {entries.length} titles
       </p>

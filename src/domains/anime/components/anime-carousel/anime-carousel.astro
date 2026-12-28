@@ -26,6 +26,7 @@
  * @see {@link CarouselItem}
  * @see {@link initCarousel}
  */
+import { translator } from '@shared/i18n/translate'
 import type { CarouselItem as CarouselItemData, CarouselTheme } from '@anime/types'
 import CarouselItem from './carousel-item/carousel-item.astro'
 import CarouselRail from './carousel-rail.astro'
@@ -38,6 +39,7 @@ interface Props {
 }
 
 const { items, theme = {} } = Astro.props as Props
+const t = translator(Astro.locals.locale)
 ---
 
 <script>
@@ -62,7 +64,7 @@ const { items, theme = {} } = Astro.props as Props
   data-autoplay="off"
   style={`--carousel-interval: ${AUTOPLAY_INTERVAL_MS}ms`}
   aria-roledescription="carousel"
-  aria-label="Featured anime"
+  aria-label={t('Featured anime')}
 >
   <div class="grid md:absolute md:inset-0 md:block">
     {
@@ -76,7 +78,7 @@ const { items, theme = {} } = Astro.props as Props
           aria-hidden={index !== 0}
           inert={index !== 0}
           aria-roledescription="slide"
-          aria-label={`${index + 1} of ${items.length}`}
+          aria-label={t('{index} of {total}', { index: index + 1, total: items.length })}
           data-carousel-slide
           data-index={index}
         >

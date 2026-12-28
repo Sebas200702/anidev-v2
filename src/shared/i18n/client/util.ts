@@ -27,7 +27,7 @@ export const readMessages = <T extends Messages>(
   english: T
 ): Translation<T> => {
   const fallback = english as unknown as Translation<T>
-  const node = globalThis.document?.querySelector(
+  const node = globalThis.document?.querySelector?.(
     `script[data-messages="${id}"]`
   )
   return node?.textContent ? JSON.parse(node.textContent) : fallback

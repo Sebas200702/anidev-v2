@@ -27,6 +27,7 @@ import { ScrollTop } from '@components/scroll-top'
 import { localeInfo } from '@shared/i18n/locales'
 import { MessagesData } from '@components/messages-data'
 import { catalogDictionary } from '@shared/i18n/catalog'
+import { clientDictionary } from '@shared/i18n/translate'
 import { MediaShell } from '@player/components/MediaShell'
 import { SettingsBoot } from '@settings/components/settings-boot'
 import { type JsonLdGraph, serializeJsonLd } from '@seo/utils/json-ld'
@@ -83,6 +84,7 @@ const language = localeInfo(Astro.locals.locale)
   <body>
     <IconSprite />
     <MessagesData id="catalog" messages={catalogDictionary(Astro.locals.locale)} />
+    <MessagesData id="ui" messages={clientDictionary(Astro.locals.locale)} />
     <div id="modal-root"></div>
     <NavigationProgress />
     <!--

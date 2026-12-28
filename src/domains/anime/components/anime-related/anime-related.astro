@@ -19,6 +19,7 @@
  *   viewAllHref="/anime/1/cowboy-bebop/related" />
  * ```
  */
+import { translator } from '@shared/i18n/translate'
 import AnimeCard from '@anime/components/anime-card/anime-card.astro'
 import {
   getDetailCardGrid,
@@ -42,13 +43,14 @@ interface Props {
 const { related, limit, phoneLimit, viewAllHref } = Astro.props as Props
 const { shown, total, hasMore } = summarizeItems(related, limit, phoneLimit)
 const isFull = limit === undefined
+const t = translator(Astro.locals.locale)
 ---
 
 <DetailSection
   id="related"
-  title="Related"
+  title={t('Related')}
   viewAllHref={hasMore ? viewAllHref : undefined}
-  viewAllLabel={`View all ${total}`}
+  viewAllLabel={t('View all {count}', { count: total })}
   count={isFull ? `${total} ${total === 1 ? 'title' : 'titles'}` : undefined}
   view={isFull ? 'grid' : undefined}
   defaultView="grid"

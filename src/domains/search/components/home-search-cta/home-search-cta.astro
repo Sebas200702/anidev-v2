@@ -10,6 +10,7 @@
  *
  * @see {@link pickHomeSearchPick}
  */
+import { translator } from '@shared/i18n/translate'
 import { ClosingCta, CtaHeading } from '@components/closing-cta'
 import { Icon } from '@components/icon'
 import { IconSearch } from '@components/icon/icons'
@@ -18,27 +19,28 @@ import { toLqipUrl, toSizedMediaUrl } from '@utils/media-variant'
 import type { HomeSearchCtaProps as Props } from './types'
 
 const { headingId, pick } = Astro.props as Props
+const t = translator(Astro.locals.locale)
 ---
 
 <ClosingCta headingId={headingId}>
   <span aria-hidden="true" class="cta-plane"></span>
   <div class="relative grid items-center gap-8 lg:grid-cols-[minmax(0,40rem)_minmax(0,1fr)] lg:gap-16">
     <div class="flex min-w-0 flex-col gap-5 lg:gap-7">
-      <CtaHeading id={headingId} title={['Find that', 'one.']} size="lg" />
+      <CtaHeading id={headingId} title={[t('Find that'), t('one.')]} size="lg" />
       <div class="flex flex-col gap-3 xl:flex-row xl:items-stretch">
         <form action="/search" method="get" role="search" class="border-surface bg-on-surface shadow-[8px_8px_0_0_var(--color-surface)] flex h-14 min-w-0 flex-1 border-4 xl:h-16">
-          <input type="search" name="q" aria-label="Anime, manga or song" placeholder="Anime, manga or song" class="font-heading text-surface placeholder:text-neutral-800 focus-visible:outline-brand-600 min-w-0 flex-1 px-3.5 text-15 font-bold focus-visible:outline-2 focus-visible:-outline-offset-2" />
-          <button type="submit" aria-label="Search" class="bg-brand-700 text-on-brand border-surface focus-visible:outline-brand-300 grid w-15 shrink-0 cursor-pointer place-items-center border-l-4 focus-visible:outline-3 focus-visible:outline-offset-4">
+          <input type="search" name="q" aria-label={t('Anime, manga or song')} placeholder={t('Anime, manga or song')} class="font-heading text-surface placeholder:text-neutral-800 focus-visible:outline-brand-600 min-w-0 flex-1 px-3.5 text-15 font-bold focus-visible:outline-2 focus-visible:-outline-offset-2" />
+          <button type="submit" aria-label={t('Search')} class="bg-brand-700 text-on-brand border-surface focus-visible:outline-brand-300 grid w-15 shrink-0 cursor-pointer place-items-center border-l-4 focus-visible:outline-3 focus-visible:outline-offset-4">
             <Icon icon={IconSearch} aria-hidden="true" class="size-5" />
           </button>
         </form>
-        <a href="/search/anime" class="button-secondary min-h-12 whitespace-nowrap">Search with a screenshot</a>
+        <a href="/search/anime" class="button-secondary min-h-12 whitespace-nowrap">{t('Search with a screenshot')}</a>
       </div>
     </div>
     {pick && (
       <div class="relative min-w-0">
         <div class="shadow-[10px_10px_0_0_var(--color-brand-950)] relative aspect-video -rotate-2 overflow-hidden">
-          <Picture imageUrl={toSizedMediaUrl(pick.bannerUrl, 960)} smallImageUrl={toLqipUrl(pick.bannerUrl)} alt={`A scene from ${pick.title}`} imageStyles="size-full object-cover" width={960} height={540} sizes="(min-width: 64rem) 45vw, 92vw" />
+          <Picture imageUrl={toSizedMediaUrl(pick.bannerUrl, 960)} smallImageUrl={toLqipUrl(pick.bannerUrl)} alt={t('A scene from {title}', { title: pick.title })} imageStyles="size-full object-cover" width={960} height={540} sizes="(min-width: 64rem) 45vw, 92vw" />
           <span aria-hidden="true" class="cta-marks"></span>
         </div>
         <a href={pick.href} tabindex="-1" aria-hidden="true" class="border-brand-100 shadow-[8px_8px_0_0_var(--color-brand-950)] absolute bottom-0 left-0 hidden aspect-2/3 w-40 -rotate-2 overflow-hidden border-4 lg:block">

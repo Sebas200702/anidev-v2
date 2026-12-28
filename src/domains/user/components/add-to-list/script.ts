@@ -7,6 +7,7 @@
  * disabled while the request is in flight, and a failure restores the
  * previous state and shows the API's message in a toast.
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { confirmAction } from '@components/confirm'
 import type { UserListStatus } from '@user/schemas/user-list-schema'
 import { removeEntry, saveStatus } from './actions'
@@ -43,7 +44,7 @@ const bindForm = (root: HTMLElement): (() => void) | undefined => {
   const render = (isInList: boolean) => {
     submit.toggleAttribute('data-in-list', isInList)
     const label = submit.querySelector('[data-list-submit-label]') ?? submit
-    label.textContent = getSubmitLabel(isInList)
+    label.textContent = clientText(getSubmitLabel(isInList))
     // Never hide the focused control: hand focus to the primary button first.
     if (!isInList && document.activeElement === remove) submit.focus()
     remove.hidden = !isInList
@@ -88,9 +89,11 @@ const bindForm = (root: HTMLElement): (() => void) | undefined => {
   const onRemove = async () => {
     const answer = await confirmAction({
       anchor: remove,
-      title: 'Remove from your list?',
-      body: 'Its status, score, favorite mark and episode count are removed.',
-      confirmLabel: 'Remove',
+      title: clientText('Remove from your list?'),
+      body: clientText(
+        'Its status, score, favorite mark and episode count are removed.'
+      ),
+      confirmLabel: clientText('Remove'),
       tone: 'default',
     })
     if (answer) await run(() => removeEntry(malId, saved))

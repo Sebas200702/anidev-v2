@@ -11,6 +11,7 @@
  * and a known tab with no data 302s to Overview (the data may come back). The
  * cache is cut short when a listed episode is about to air.
  */
+import { translator } from '@shared/i18n/translate'
 import { AnimeDetails } from '@anime/components/anime-details'
 import ServiceUnavailable from '@components/service-unavailable/service-unavailable.astro'
 import { config } from '@config/index'
@@ -61,20 +62,21 @@ if (resolution.kind === 'ok') {
     Astro.response.headers
   )
 }
+const t = translator(Astro.locals.locale)
 ---
 
 {
   resolution.kind === 'degraded' ? (
     <Base
-      title="Service unavailable - AniDev"
-      description="AniDev is temporarily unavailable. Please retry shortly."
+      title={t('Service unavailable - AniDev')}
+      description={t('AniDev is temporarily unavailable. Please retry shortly.')}
       imageUrl=""
       url={Astro.url.pathname}
       noIndex
     >
       <ServiceUnavailable
-        title="We could not load this anime right now"
-        message="Something went wrong on our side. Please retry in a moment."
+        title={t('We could not load this anime right now')}
+        message={t('Something went wrong on our side. Please retry in a moment.')}
         retryHref={Astro.url.pathname}
       />
     </Base>
