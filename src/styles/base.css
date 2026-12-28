@@ -69,7 +69,11 @@ symbol * {
 }
 
 /* ── App shell grid ─────────────────────────────────────────────────────── */
+/* `relative` makes the shell the containing block of its absolute descendants
+   (`sr-only` text included). Without it they escape its clip and stretch the
+   document, which then scrolls far past the footer. */
 #app {
+  position: relative;
   display: grid;
   grid-template-rows: auto 1fr auto;
   grid-template-areas:
