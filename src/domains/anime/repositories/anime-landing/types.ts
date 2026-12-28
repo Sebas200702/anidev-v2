@@ -44,3 +44,10 @@ export interface PickRow {
   genres: string[]
   synopsis: string | null
 }
+
+export interface EpisodeRow {
+  animeId: number
+  number: number
+  id: number
+  title: string
+}

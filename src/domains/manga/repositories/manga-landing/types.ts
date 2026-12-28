@@ -48,3 +48,10 @@ export interface MagazineRow {
   name: string
   count: number
 }
+
+export interface ChapterNumberRow {
+  malId: number
+  date: string
+  /** `numeric` column, so the driver returns text. */
+  number: string
+}

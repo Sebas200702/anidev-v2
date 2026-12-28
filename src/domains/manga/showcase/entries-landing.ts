@@ -11,10 +11,14 @@ import {
   Magazines,
   MangaLandingHero,
   ReadNow,
+  TodayShelf,
   TopManga,
 } from '@manga/components/manga-landing'
 import { MangaCta } from '@manga/components/manga-cta'
-import { mangaLandingFixture as landing } from '@manga/fixtures/manga-landing'
+import {
+  mangaLandingFixture as landing,
+  todayChaptersFixture,
+} from '@manga/fixtures/manga-landing'
 import type { ShowcaseEntry } from '@components/showcase'
 
 const linked = (groups: typeof landing.types) =>
@@ -35,6 +39,18 @@ export const mangaLandingEntries: readonly ShowcaseEntry[] = [
       searchHref: '/search/manga',
     },
     controls: [{ name: 'total', label: 'Total', kind: 'number' }],
+  },
+  {
+    slug: 'manga-today-shelf',
+    title: 'TodayShelf',
+    owner: 'manga',
+    summary: 'Chapters published today, as cover tiles.',
+    component: TodayShelf,
+    fixture: {
+      chapters: todayChaptersFixture,
+      now: Date.UTC(2026, 11, 27, 12),
+    },
+    controls: [{ name: 'chapters', label: 'Chapters', kind: 'json' }],
   },
   {
     slug: 'manga-read-now',
@@ -76,7 +92,7 @@ export const mangaLandingEntries: readonly ShowcaseEntry[] = [
     slug: 'manga-top-rated',
     title: 'TopManga',
     owner: 'manga',
-    summary: 'Best rated list.',
+    summary: 'Best rated at full width, its shelf and the ranking.',
     component: TopManga,
     fixture: { items: landing.top, viewAllHref: '/search/manga' },
     controls: [{ name: 'items', label: 'Items', kind: 'json' }],

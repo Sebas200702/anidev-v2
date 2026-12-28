@@ -13,6 +13,7 @@ import { LANDING_DEMOGRAPHICS, LANDING_MANGA_TYPES } from './constants'
 import { magazinesSql } from './magazines-sql'
 import { hasCoverSql, list, run } from './run'
 import type {
+  ChapterNumberRow,
   GroupRow,
   MagazineRow,
   PairRow,
@@ -142,6 +143,26 @@ export const mangaLandingRepository = {
   /** Magazines whose series have the most readers. */
   findMagazines: (limit: number): Promise<MagazineRow[]> =>
     run<MagazineRow>('[MANGA_LANDING_MAGAZINES]', magazinesSql(limit)),
+
+  /** Highest chapter number each work published on the given date. */
+  async findChapterNumbers(
+    pairs: readonly { malId: number; date: string }[]
+  ): Promise<ChapterNumberRow[]> {
+    if (pairs.length === 0) return []
+    const keys = sql.join(
+      pairs.map(({ malId, date }) => sql`(${malId}, ${date}::date)`),
+      sql`, `
+    )
+    return run<ChapterNumberRow>(
+      '[MANGA_LANDING_CHAPTER_NUMBERS]',
+      sql`SELECT manga_id AS "malId",
+          to_char(published_at, 'YYYY-MM-DD') AS date,
+          max(number)::text AS number
+        FROM manga_chapter_info
+        WHERE (manga_id, published_at) IN (${keys})
+        GROUP BY manga_id, published_at`
+    )
+  },
 
   /** First credited author of a work. */
   async findAuthor(malId: number): Promise<string | null> {

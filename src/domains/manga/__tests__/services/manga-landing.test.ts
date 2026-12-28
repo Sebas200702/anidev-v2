@@ -12,6 +12,9 @@ const repo = vi.hoisted(() => ({
   findAuthor: vi.fn(),
 }))
 
+vi.mock('@manga/services/manga-landing/today', () => ({
+  loadTodayChapters: async () => [],
+}))
 vi.mock('@manga/repositories/manga-landing/repository', () => ({
   mangaLandingRepository: repo,
 }))

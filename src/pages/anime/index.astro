@@ -1,11 +1,12 @@
 ---
 /**
- * Anime landing (`/anime`): the season, the next episodes and ways into the
- * catalog.
+ * Anime landing (`/anime`): the season, the recent and next episodes and ways
+ * into the catalog.
  *
  * @module pages/anime/index
  * @remarks Edge cached for a short window (see `@middleware/html-cache`): it
- * carries the next 36 hours of slots and the browser picks those still to air.
+ * carries the episodes a day around the render and the next 36 hours of slots;
+ * the browser picks those that have aired and those still to air.
  */
 import {
   AiringNext,
@@ -13,10 +14,12 @@ import {
   AnimeGenres,
   AnimeLandingHero,
   AnimeStudios,
+  RecentEpisodes,
   SeasonShelf,
   TopAnime,
 } from '@anime/components/anime-landing'
 import { AnimeCta } from '@anime/components/anime-cta'
+import { animeLandingService } from '@anime/services/anime-landing'
 import { loadAnimeLanding } from '@anime/services/anime-landing-page'
 import { config } from '@config/index'
 import Base from '@layouts/base-layout.astro'
@@ -27,12 +30,16 @@ import { InfraError } from '@shared/errors/app-error'
 
 const now = new Date()
 let data: Awaited<ReturnType<typeof loadAnimeLanding>> | undefined
+let recent: Awaited<ReturnType<typeof animeLandingService.getLanding>>['recent'] =
+  []
 try {
   data = await loadAnimeLanding({
     now,
     season: getAnimeSeason(now),
     seasonParam: Astro.url.searchParams.get('season'),
   })
+  // Second read of the payload the loader just cached.
+  recent = (await animeLandingService.getLanding()).recent
 } catch (error) {
   if (!(error instanceof InfraError)) throw error
   Astro.response.status = 503
@@ -46,6 +53,7 @@ try {
       <div class="flex flex-col gap-14 pb-14">
         <AnimeLandingHero {...data.hero} />
         <div class="page-gutter flex flex-col gap-14 min-[1100px]:*:-ml-12 min-[1100px]:*:pl-12">
+          <RecentEpisodes episodes={recent} now={now.getTime()} />
           <AiringNext {...data.airing} />
           <SeasonShelf {...data.shelf} />
           <TopAnime {...data.top} />

@@ -60,6 +60,20 @@ export interface LandingMagazine {
   count: number
 }
 
+/** A work with a chapter published around today. */
+export interface TodayChapter {
+  malId: number
+  title: string
+  /** Publication date, `YYYY-MM-DD`; chapters have no hour. */
+  date: string
+  /** Works published that date, more than the cards when it is capped. */
+  dayTotal: number
+  /** Highest chapter number of that date, `null` when unknown. */
+  chapter: number | null
+  magazine: string | null
+  imageUrl: string
+}
+
 /** Everything `/manga` shows that is not a plain list of cards. */
 export interface MangaLanding {
   readable: ReadableManga[]

@@ -10,6 +10,9 @@ const repo = vi.hoisted(() => ({
   findPickFacts: vi.fn(),
 }))
 
+vi.mock('@anime/services/anime-landing/recent', () => ({
+  loadRecentEpisodes: async () => [],
+}))
 vi.mock('@anime/repositories/anime-landing/repository', () => ({
   animeLandingRepository: repo,
 }))

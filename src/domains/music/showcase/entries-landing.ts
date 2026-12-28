@@ -38,7 +38,7 @@ export const musicLandingEntries: readonly ShowcaseEntry[] = [
     slug: 'music-landing-hero',
     title: 'MusicLandingHero',
     owner: 'music',
-    summary: 'Featured opening of /music.',
+    summary: 'Featured opening of /music: sleeve and record.',
     component: MusicLandingHero,
     fixture: { song: landing.openings[0], total: 13676, searchHref },
     controls: [{ name: 'total', label: 'Total', kind: 'number' }],

@@ -9,6 +9,7 @@ import {
   AnimeGenres,
   AnimeLandingHero,
   AnimeStudios,
+  RecentEpisodes,
   SeasonShelf,
   TopAnime,
 } from '@anime/components/anime-landing'
@@ -17,6 +18,7 @@ import { animeCardFixture } from '@anime/fixtures'
 import {
   airingNextFixture,
   animeLandingFixture as landing,
+  recentEpisodesFixture,
 } from '@anime/fixtures/anime-landing'
 import type { ShowcaseEntry } from '@components/showcase'
 
@@ -27,7 +29,7 @@ export const animeLandingEntries: readonly ShowcaseEntry[] = [
     slug: 'anime-landing-hero',
     title: 'AnimeLandingHero',
     owner: 'anime',
-    summary: 'Season opener of /anime with its leaders.',
+    summary: 'Season opener of /anime: poster fan, featured title and leaders.',
     component: AnimeLandingHero,
     fixture: {
       season: 'Fall',
@@ -41,6 +43,15 @@ export const animeLandingEntries: readonly ShowcaseEntry[] = [
       searchHref: '/search/anime',
     },
     controls: [{ name: 'week', label: 'Week', kind: 'number' }],
+  },
+  {
+    slug: 'anime-recent-episodes',
+    title: 'RecentEpisodes',
+    owner: 'anime',
+    summary: 'Episodes of the last day, without progress.',
+    component: RecentEpisodes,
+    fixture: recentEpisodesFixture,
+    controls: [{ name: 'episodes', label: 'Episodes', kind: 'json' }],
   },
   {
     slug: 'anime-airing-next',
@@ -77,7 +88,7 @@ export const animeLandingEntries: readonly ShowcaseEntry[] = [
     slug: 'anime-genres',
     title: 'AnimeGenres',
     owner: 'anime',
-    summary: 'Genre tiles and format buttons.',
+    summary: 'Genre art with counts and format buttons.',
     component: AnimeGenres,
     fixture: {
       genres: landing.genres.map((genre) => ({

@@ -1,0 +1,56 @@
+---
+/**
+ * RecentEpisodes — the episodes of the last day, as continue-watching tiles
+ * without progress.
+ *
+ * @module domains/anime/components/anime-landing/recent-episodes
+ * @remarks
+ * The page is edge cached, so it also carries the episodes of the coming day,
+ * hidden. The browser shows those that have aired and writes their age; the
+ * server writes the hour in Japan.
+ */
+import { CardTile } from '@components/card-tile'
+import { MediaPlaceholder } from '@components/media-placeholder'
+import Picture from '@components/picture/picture.astro'
+import { ShelfRail } from '@components/shelf-rail'
+import { calendarHref } from '@anime/utils/calendar-url'
+import { formatClock, JST_ZONE, zonedParts } from '@anime/utils/calendar-time'
+import type { RecentEpisodesProps as Props } from './types'
+
+const { episodes, now } = Astro.props as Props
+const hasAired = (at: number) => at <= now && now - at < 86_400_000
+const count = episodes.filter((episode) => hasAired(episode.at)).length
+---
+
+{
+  episodes.length > 0 && (
+    <div data-recent-episodes hidden={count === 0}>
+      <ShelfRail headingId="recent-episodes" title="Recent episodes" kanji="新着" viewAllHref={calendarHref()} viewAllVariant="text" shape="wide">
+        <p slot="lead" data-recent-count class="plate-label">{count} in 24 h</p>
+        {episodes.map((episode) => (
+          <li class="flex min-w-0 snap-start" data-at={episode.at} data-episode={episode.number} hidden={!hasAired(episode.at)}>
+            <CardTile
+              title={episode.title}
+              href={`/anime/${episode.malId}/episode/${episode.number}`}
+              meta={`Episode ${episode.number} · ${formatClock(zonedParts(episode.at, JST_ZONE).minutes)} JST`}
+              shape="wide"
+              class="max-w-none!"
+            >
+              <MediaPlaceholder kind="anime-poster" />
+              <Picture imageUrl={episode.imageUrl} alt="" placeholder={false} imageStyles="absolute inset-0 size-full object-cover" sizes="(min-width: 1280px) 20rem, (min-width: 640px) 45vw, 42vw" widths={[320, 640]} />
+              {episode.episodeTitle && <p slot="under" class="card-meta -mt-1">{episode.episodeTitle}</p>}
+            </CardTile>
+          </li>
+        ))}
+      </ShelfRail>
+    </div>
+  )
+}
+
+<script>
+  import { showRecentEpisodes } from './recent-episodes'
+
+  document.addEventListener('astro:page-load', () =>
+    showRecentEpisodes(Date.now())
+  )
+</script>

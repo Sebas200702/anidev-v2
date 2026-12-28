@@ -6,6 +6,7 @@
  * @remarks The page is edge cached, so it carries every slot of the next 36
  * hours in Japan time and the browser picks the next six in the viewer's zone.
  */
+import { CardRow } from '@components/card-row'
 import Picture from '@components/picture/picture.astro'
 import { PixelScene } from '@components/pixel-scene'
 import { SectionHeading } from '@components/section-heading'
@@ -33,22 +34,15 @@ const { slots, now } = Astro.props as Props
         {
           slots.map((slot, index) => (
             <li class="border-border border-b" data-at={slot.at} hidden={index >= AIRING_SHOWN}>
-              <a href={buildCatalogHref('anime', slot.malId, slot.title)} class="hover:text-focus grid grid-cols-[3.5rem_2.5rem_minmax(0,1fr)] items-center gap-3 py-2 transition-colors">
-                <span>
-                  <time class="font-label text-brand-300 block text-base font-bold tabular-nums" datetime={new Date(slot.at).toISOString()}>{formatClock(zonedParts(slot.at, JST_ZONE).minutes)}</time>
-                  <small data-airing-day class="font-label text-on-surface-muted text-11 block">{dayLabel(slot.at, now, JST_ZONE)}</small>
+              <CardRow title={slot.title} href={buildCatalogHref('anime', slot.malId, slot.title)} arrow>
+                <Picture slot="thumb" imageUrl={toSizedMediaUrl(slot.imageUrl, MEDIA_THUMB_WIDTHS[0])} smallImageUrl={toLqipUrl(slot.imageUrl)} alt="" imageStyles="size-full object-cover" width={40} height={56} sizes="40px" widths={MEDIA_THUMB_WIDTHS} />
+                <span slot="under" class="card-meta">
+                  <time datetime={new Date(slot.at).toISOString()}>{formatClock(zonedParts(slot.at, JST_ZONE).minutes)}</time>
+                  {' · '}
+                  <span data-airing-day>{dayLabel(slot.at, now, JST_ZONE)}</span>
+                  {` · ${[slot.type, slot.score?.toFixed(2)].filter(Boolean).join(' · ')}`}
                 </span>
-                <span class="rounded-editorial h-14 w-10 overflow-hidden">
-                  <Picture imageUrl={toSizedMediaUrl(slot.imageUrl, MEDIA_THUMB_WIDTHS[0])} smallImageUrl={toLqipUrl(slot.imageUrl)} alt="" imageStyles="size-full object-cover" width={40} height={56} sizes="40px" widths={MEDIA_THUMB_WIDTHS} />
-                </span>
-                <span class="min-w-0">
-                  <b class="font-heading block text-sm leading-snug">{slot.title}</b>
-                  <small class="font-label text-on-surface-muted text-11">
-                    {slot.type}
-                    {slot.score != null && ` · ${slot.score.toFixed(2)}`}
-                  </small>
-                </span>
-              </a>
+              </CardRow>
             </li>
           ))
         }

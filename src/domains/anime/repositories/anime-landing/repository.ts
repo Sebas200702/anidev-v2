@@ -18,6 +18,7 @@ import {
 } from './constants'
 import type {
   AiringRow,
+  EpisodeRow,
   FeatureRow,
   FormatRow,
   GenreRow,
@@ -95,6 +96,22 @@ export const animeLandingRepository = {
             WHERE ap.producer_id = pt.producer_id AND ap.role = 'studio')
         ORDER BY pt.title, pt.producer_id`
     ),
+
+  /** Id and title of the given episodes, by their unique index. */
+  async findEpisodes(
+    pairs: readonly { malId: number; number: number }[]
+  ): Promise<EpisodeRow[]> {
+    if (pairs.length === 0) return []
+    const keys = sql.join(
+      pairs.map(({ malId, number }) => sql`(${malId}, ${number})`),
+      sql`, `
+    )
+    return run<EpisodeRow>(
+      '[ANIME_LANDING_EPISODES]',
+      sql`SELECT anime_id AS "animeId", number, id, left(title, 120) AS title
+        FROM episode WHERE (anime_id, number) IN (${keys})`
+    )
+  },
 
   /** Name of the first studio credited on an anime. */
   async findStudioName(malId: number): Promise<string | null> {

@@ -18,6 +18,7 @@ import {
   toGroups,
   toRanked,
 } from './helpers'
+import { loadTodayChapters } from './today'
 
 /** Works listed under "Read it now". */
 const READABLE_SHOWN = 6
@@ -25,6 +26,13 @@ const READABLE_SHOWN = 6
 const SHELF_SPINES = 20
 
 export const mangaLandingService = {
+  /**
+   * @param now - Moment of the render, epoch ms
+   * @returns The chapters a viewer can call today's, newest date first
+   * @throws {InfraError} On database failure
+   */
+  getTodayChapters: loadTodayChapters,
+
   /**
    * @returns Readable works, reader and format groups, ranked lists,
    * adaptations and magazines

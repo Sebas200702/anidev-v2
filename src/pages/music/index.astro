@@ -34,13 +34,15 @@ try {
   {
     data ? (
       <>
-      <div class="page-gutter flex flex-col gap-14 py-6 pb-14 min-[1100px]:*:-ml-12 min-[1100px]:*:pl-12">
+      <div class="flex flex-col gap-14 pb-14">
         <MusicLandingHero {...data.hero} />
-        <Versus {...data.versus} />
-        <SeasonThemes {...data.season} />
-        <LandingArtists {...data.artists} />
-        <ByAnime sets={data.anime} />
-        <ByYear years={data.years} />
+        <div class="page-gutter flex flex-col gap-14 min-[1100px]:*:-ml-12 min-[1100px]:*:pl-12">
+          <SeasonThemes {...data.season} />
+          <Versus {...data.versus} />
+          <LandingArtists {...data.artists} />
+          <ByAnime sets={data.anime} />
+          <ByYear years={data.years} />
+        </div>
       </div>
       <MusicCta openings={data.versus.openings} />
       </>
