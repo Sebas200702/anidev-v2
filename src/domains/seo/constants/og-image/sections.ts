@@ -40,7 +40,7 @@ export const OG_TAB_LABELS: Record<
   Readonly<Record<string, string>>
 > = {
   anime: {
-    timeline: 'Timeline',
+    timeline: 'Watch order',
     episodes: 'Episodes',
     characters: 'Characters & Voice Actors',
     staff: 'Staff & Crew',
@@ -49,6 +49,7 @@ export const OG_TAB_LABELS: Record<
     related: 'Related Anime',
   },
   manga: {
+    'reading-order': 'Reading order',
     chapters: 'Chapters',
     media: 'Media',
     characters: 'Characters',

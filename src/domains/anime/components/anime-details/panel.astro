@@ -8,15 +8,11 @@
  * `/partials/anime/:malId/:slug/:tab` partial the tab bar fetches. Overview is
  * a summary: synopsis plus the head of every section with a "View all" link
  * to its tab ({@link OVERVIEW_SUMMARY_LIMITS}), in the order Synopsis,
- * Timeline, Trailer, Characters, Related, Staff, Media, Music. Overview
- * Related drops titles the Timeline already shows ({@link filterOverviewRelated})
- * and goes compact at two or fewer. Every other tab renders its
- * section complete. A section whose source is `null`/empty renders nothing.
- *
- * @example
- * ```astro
- * <AnimeDetailPanel tab="staff" details={details} full={full} … />
- * ```
+ * Watch order, Trailer, Characters, Related, Staff, Media, Music. Overview
+ * Related drops titles the Watch order already shows
+ * ({@link filterOverviewRelated}). Every other tab renders its section
+ * complete. A section whose source is `null`/empty renders nothing, and an
+ * Overview with none of them says so.
  */
 import { AnimeCast } from '@anime/components/anime-cast'
 import { AnimeEpisodes } from '@anime/components/anime-episodes'
@@ -60,7 +56,7 @@ const phoneOf = <S extends keyof typeof OVERVIEW_PHONE_LIMITS>(section: S) =>
   isOverview ? OVERVIEW_PHONE_LIMITS[section] : undefined
 const hrefOf = (section: AnimeDetailTab) =>
   isOverview
-    ? buildAnimeTabHref({ malId: details.malId, slug: details.slug, tab: section })
+    ? buildAnimeTabHref({ ...details, tab: section })
     : undefined
 const trailer = isOverview
   ? mapAnimeTrailerToMediaItem({
@@ -73,23 +69,27 @@ const overviewRelated = filterOverviewRelated(
   related ?? [],
   isOverview ? timeline : undefined
 )
-const relatedShown = shows('related') ? overviewRelated.items : []
-const relatedCompact = isOverview && overviewRelated.compact
+const relatedShown = shows('related') ? overviewRelated : []
 const hasMusic = full.music.openings.length + full.music.endings.length > 0
+const hasSynopsis = Boolean(full.synopsis?.trim())
+const hasOrder = Boolean(timeline && hasAnimeTimeline(timeline))
+const isBare = isOverview && ![
+  hasSynopsis, hasOrder, trailer, characters?.length, relatedShown.length,
+  staff?.length, media?.length, hasMusic,
+].some(Boolean)
 ---
 
 <div class="flex min-w-0 flex-col gap-16">
-  {isOverview && full.synopsis && full.synopsis.trim() !== '' && (
-    <AnimeSynopsis synopsis={full.synopsis} />
+  {isBare && (
+    <p class="border-border text-on-surface-muted border border-dashed px-4 py-10 text-center text-sm">There is nothing more about this anime yet.</p>
+  )}
+  {isOverview && hasSynopsis && (
+    <AnimeSynopsis synopsis={full.synopsis ?? ''} />
   )}
   {isOverview && timeline && hasAnimeTimeline(timeline) && (
     <AnimeTimelineSummary
       timeline={timeline}
-      fullHref={buildAnimeTabHref({
-        malId: details.malId,
-        slug: details.slug,
-        tab: 'timeline',
-      })}
+      fullHref={buildAnimeTabHref({ ...details, tab: 'timeline' })}
     />
   )}
   {trailer && <AnimeTrailer item={trailer} />}
@@ -118,7 +118,6 @@ const hasMusic = full.music.openings.length + full.music.endings.length > 0
       limit={limitOf('related')}
       phoneLimit={phoneOf('related')}
       viewAllHref={hrefOf('related')}
-      compact={relatedCompact}
     />
   ) : null}
   {shows('staff') && staff?.length ? (
@@ -127,6 +126,7 @@ const hasMusic = full.music.openings.length + full.music.endings.length > 0
       limit={limitOf('staff')}
       phoneLimit={phoneOf('staff')}
       viewAllHref={hrefOf('staff')}
+      defaultView="grid"
     />
   ) : null}
   {shows('media') && media?.length ? (

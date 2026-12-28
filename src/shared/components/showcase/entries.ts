@@ -17,6 +17,7 @@ import { headingShowcaseEntries } from './entries-heading'
 import { infoCardShowcaseEntries } from './entries-info-card'
 import { iconShowcaseEntries } from './entries-icons'
 import { mediaShowcaseEntries } from './entries-media'
+import { orderListShowcaseEntries } from './entries-order-list'
 import { pixelArtShowcaseEntries } from './entries-pixel-art'
 import { placeholderShowcaseEntries } from './entries-placeholder'
 import { plateShowcaseEntries } from './entries-plate'
@@ -29,7 +30,6 @@ import { shellShowcaseEntries } from './entries-shell'
 import { statusShowcaseEntries } from './entries-status'
 import { cardPatternShowcaseEntries } from './entries-card-patterns'
 import { cardShowcaseEntries } from './entries-cards'
-import { tagGroupShowcaseEntries } from './entries-tag-group'
 import { textFieldShowcaseEntries } from './entries-text-field'
 import { viewSwitchShowcaseEntries } from './entries-view-switch'
 import type { ShowcaseEntry } from './types'
@@ -63,13 +63,13 @@ export const sharedShowcaseEntries: readonly ShowcaseEntry[] = [
   ...cardShowcaseEntries,
   ...cardPatternShowcaseEntries,
   ...genreShowcaseEntries,
-  ...tagGroupShowcaseEntries,
   ...infoCardShowcaseEntries,
   ...viewSwitchShowcaseEntries,
   ...headingShowcaseEntries,
   ...pixelArtShowcaseEntries,
   ...iconShowcaseEntries,
   ...shelfShowcaseEntries,
+  ...orderListShowcaseEntries,
   ...continueShowcaseEntries,
   ...shellShowcaseEntries,
   ...feedbackShowcaseEntries,

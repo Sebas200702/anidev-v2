@@ -42,11 +42,11 @@ describe('related rows', () => {
     expect(rows).not.toContain('subtitle')
   })
 
-  it('draw the compact summary on the card row', () => {
-    const compact = read('anime-related/related-compact.astro')
+  it('files the relation as the one line under each poster', () => {
+    const grid = read('anime-related/anime-related.astro')
 
-    expect(compact).toContain('<CardRow')
-    expect(compact).not.toContain('border-border')
+    expect(grid).toContain('<p class="card-meta">{relation}</p>')
+    expect(grid).toContain('[&_[data-card-part=meta]]:hidden')
   })
 })
 

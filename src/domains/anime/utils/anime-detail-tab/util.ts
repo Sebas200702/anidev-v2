@@ -109,7 +109,8 @@ export const getPhoneHideClass = (
 /**
  * Grid column classes for a card section; needs an `@container` ancestor.
  *
- * @param kind - `poster` (anime cards) or `cast` (character cards)
+ * @param kind - `poster` (anime cards), `cast` (character cards) or `row`
+ * (a summary of four)
  * @param isFull - Whether the section renders its full tab
  */
 export const getDetailCardGrid = (

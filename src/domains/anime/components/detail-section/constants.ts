@@ -21,7 +21,7 @@ export const DETAIL_SECTION_JAPANESE: Readonly<
 > = {
   adaptation: 'アニメ化',
   overview: 'あらすじ',
-  timeline: '年表',
+  timeline: '視聴順',
   trailer: '予告編',
   information: '情報',
   genres: 'ジャンル',

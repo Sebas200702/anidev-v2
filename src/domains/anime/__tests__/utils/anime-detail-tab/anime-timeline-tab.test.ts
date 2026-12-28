@@ -9,6 +9,7 @@ import {
   animeTimelineFixture,
 } from '@anime/fixtures'
 import {
+  ANIME_DETAIL_TAB_LABELS,
   buildAnimeTabHref,
   getAvailableTabs,
   hasAnimeTimeline,
@@ -57,6 +58,15 @@ describe('timeline tab', () => {
 
   it('parses and builds the tab URL', () => {
     expect(parseAnimeDetailTab('timeline')).toBe('timeline')
+    expect(
+      buildAnimeTabHref({ malId: 1, slug: 'bebop', tab: 'timeline' })
+    ).toBe('/anime/1/bebop/timeline')
+  })
+})
+
+describe('Watch order naming', () => {
+  it('names the timeline tab "Watch order" and keeps its URL slug', () => {
+    expect(ANIME_DETAIL_TAB_LABELS.timeline).toBe('Watch order')
     expect(
       buildAnimeTabHref({ malId: 1, slug: 'bebop', tab: 'timeline' })
     ).toBe('/anime/1/bebop/timeline')

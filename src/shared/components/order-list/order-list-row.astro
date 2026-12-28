@@ -1,0 +1,88 @@
+---
+/**
+ * OrderListRow — one main title of {@link OrderList}: year and season, the
+ * title's row and its side works.
+ *
+ * @module shared/components/order-list/order-list-row
+ */
+import OrderListSideRows from './order-list-side.astro'
+import OrderThumb from './order-thumb.astro'
+import type { OrderListRow } from './types'
+
+interface Props {
+  row: OrderListRow
+  nowLabel: string
+}
+
+const { row, nowLabel } = Astro.props as Props
+const { isCurrent } = row
+const meta = [row.label, row.type, isCurrent && nowLabel]
+  .filter(Boolean)
+  .join(' · ')
+const yearTone = isCurrent ? 'text-editorial-ink' : 'text-on-surface-muted'
+---
+
+<li
+  class="border-border-strong grid grid-cols-[minmax(0,1fr)] gap-x-4 gap-y-1.5 border-t-2 py-1.5 md:grid-cols-[7rem_minmax(0,1fr)]"
+>
+  <p class:list={['flex items-baseline gap-2 md:block', yearTone]}>
+    {
+      row.year && (
+        <b
+          class:list={[
+            'font-heading block text-lg font-bold',
+            row.isRepeatedYear && 'sr-only',
+          ]}
+        >
+          {row.year}
+        </b>
+      )
+    }
+    {
+      row.season && (
+        <span class="font-label text-on-surface-muted text-11 block font-bold tracking-[0.2em] uppercase">
+          {row.season}
+        </span>
+      )
+    }
+  </p>
+  <div class="flex min-w-0 flex-col gap-1.5">
+    <a
+      href={row.href}
+      title={row.titleEnglish ?? undefined}
+      aria-current={isCurrent ? 'page' : undefined}
+      class:list={[
+        'focus-visible:outline-focus bg-surface-raised rounded-editorial flex min-h-11 items-center gap-3 border-2 p-1 focus-visible:outline-2 focus-visible:outline-offset-2',
+        isCurrent
+          ? 'border-editorial-accent'
+          : 'hover:border-border-strong border-transparent',
+      ]}
+    >
+      <OrderThumb
+        imageUrl={row.imageUrl}
+        width={isCurrent ? 64 : 40}
+        height={isCurrent ? 90 : 56}
+        class={isCurrent ? 'h-[90px] w-16' : 'h-14 w-10'}
+      />
+      <span class="flex min-w-0 flex-1 flex-col gap-1">
+        <span
+          data-title-en={row.titleEnglish || undefined}
+          class="font-heading text-on-surface text-15 leading-snug font-bold"
+        >
+          {row.title}
+        </span>
+        <span class="font-label text-on-surface-muted text-11 font-bold tracking-[0.14em] uppercase">
+          {meta}
+        </span>
+      </span>
+      {
+        row.count && (
+          <span class="font-label text-on-surface-muted text-13 shrink-0 pr-3 font-bold tracking-[0.08em] uppercase">
+            {row.count}
+          </span>
+        )
+      }
+    </a>
+    {row.side?.length ? <OrderListSideRows side={row.side} /> : null}
+  </div>
+</li>

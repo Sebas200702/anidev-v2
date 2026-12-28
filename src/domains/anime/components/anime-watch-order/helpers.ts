@@ -5,6 +5,7 @@
  */
 import type { AnimeWatchOrderEntry } from '@anime/types'
 import type { OrderPathEntry } from '@components/order-path'
+import { formatOrderPosition } from '@components/order-list/helpers'
 import { buildMediaUrl } from '@media/mappers/media-url'
 
 /**
@@ -26,8 +27,7 @@ export const getWatchOrderMeta = ({
     .join(' · ')
 
 /** `03` — positions padded to the width of the longest one. */
-export const formatWatchOrderPosition = (position: number, total: number) =>
-  String(position).padStart(Math.max(2, String(total).length), '0')
+export const formatWatchOrderPosition = formatOrderPosition
 
 /**
  * "You're on N of M" summary, or `undefined` when no entry is current.

@@ -43,6 +43,7 @@ interface Props {
 const { characters, limit, phoneLimit, viewAllHref } = Astro.props as Props
 const { shown, total, hasMore } = summarizeItems(characters, limit, phoneLimit)
 const isFull = limit === undefined
+const isRow = !isFull && limit <= 4
 const allLanguages = getCastLanguages(characters)
 const languages = isFull
   ? allLanguages
@@ -86,7 +87,7 @@ const languageCss = hasLanguagePicker ? buildCastLanguageCss(languages) : ''
         </div>
       )
     }
-    <ul data-view="grid" class:list={['grid gap-x-4 gap-y-6', getDetailCardGrid('cast', isFull), getPhoneHideClass(phoneLimit)]}>
+    <ul data-view="grid" class:list={['grid gap-x-4 gap-y-6', getDetailCardGrid(isRow ? 'row' : 'cast', isFull), getPhoneHideClass(phoneLimit)]}>
       {
         shown.map((character) => (
           <CastCard character={character} languages={languages} />

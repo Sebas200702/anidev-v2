@@ -1,15 +1,18 @@
 import { describe, expect, it } from 'vitest'
 import {
   getCompactTimelineMeta,
-  getTimelineSpan,
-  getTimelineWindow,
-  pickSummaryBranches,
+  toWatchOrderSteps,
 } from '@anime/components/anime-timeline-summary/helpers'
 import {
   getBranchKindLabel,
   groupTimelineByAnchor,
+  toOrderListEntries,
 } from '@anime/components/anime-timeline/helpers'
-import type { AnimeTimelineBranch, AnimeWatchOrderEntry } from '@anime/types'
+import type {
+  AnimeTimeline,
+  AnimeTimelineBranch,
+  AnimeWatchOrderEntry,
+} from '@anime/types'
 
 const entry = (
   position: number,
@@ -43,68 +46,6 @@ const branch = (
   const { position: _p, isCurrent: _c, ...rest } = entry(1)
   return { ...rest, malId, title: `B${malId}`, kind, anchorMalId, members }
 }
-
-describe('getTimelineWindow', () => {
-  it.each([
-    [
-      'starts at the current title and takes the next two',
-      main(5, 2),
-      [
-        [2, 'current'],
-        [3, 'next'],
-        [4, 'later'],
-      ],
-    ],
-    [
-      'shifts back when the current title is near the end',
-      main(5, 5),
-      [
-        [3, 'previous'],
-        [4, 'previous'],
-        [5, 'current'],
-      ],
-    ],
-    [
-      'keeps one title after the current when it is second to last',
-      main(5, 4),
-      [
-        [3, 'previous'],
-        [4, 'current'],
-        [5, 'next'],
-      ],
-    ],
-  ])('%s', (_title, entries, expected) => {
-    const rows = getTimelineWindow(entries)
-    expect(rows.map((r) => [r.entry.position, r.role])).toEqual(expected)
-  })
-
-  it('starts at the head when no title is current', () => {
-    expect(getTimelineWindow(main(5, 0)).map((r) => r.entry.position)).toEqual([
-      1, 2, 3,
-    ])
-  })
-
-  it('returns every title when fewer than the window size', () => {
-    expect(getTimelineWindow(main(2, 1))).toHaveLength(2)
-    expect(getTimelineWindow([])).toEqual([])
-  })
-})
-
-describe('getTimelineSpan', () => {
-  it('joins the first and last premiere years', () => {
-    expect(getTimelineSpan(main(3, 1))).toBe('2011 – 2013')
-  })
-
-  it('collapses a single year and skips undated titles', () => {
-    expect(
-      getTimelineSpan([
-        entry(1, { premiered: '2014' }),
-        entry(2, { premiered: null }),
-      ])
-    ).toBe('2014')
-    expect(getTimelineSpan([entry(1, { premiered: null })])).toBeUndefined()
-  })
-})
 
 describe('getCompactTimelineMeta', () => {
   it('joins type, year only and episodes', () => {
@@ -173,27 +114,63 @@ describe('getBranchKindLabel', () => {
   })
 })
 
-describe('pickSummaryBranches', () => {
-  it('takes the most popular branches, nulls last, ties in given order', () => {
-    const list = [
-      branch(1, 10, 'side-story', 152),
-      branch(2, 10, 'side-story', null),
-      branch(3, 10, 'alternative', 90000),
-      branch(4, 10, 'side-story', 152),
-      branch(5, 10, 'side-story', 5000),
-    ]
-    expect(pickSummaryBranches(list).map((b) => b.malId)).toEqual([3, 5, 1])
-    expect(pickSummaryBranches(list, 5).map((b) => b.malId)).toEqual([
-      3, 5, 1, 4, 2,
+describe('toWatchOrderSteps', () => {
+  const timeline = (
+    path: AnimeWatchOrderEntry[],
+    branches: AnimeTimelineBranch[]
+  ) => ({ main: path, branches }) as unknown as AnimeTimeline
+
+  it('draws the main path only, numbered plainly, with year meta', () => {
+    const steps = toWatchOrderSteps(timeline(main(3, 2), [branch(99, 10)]))
+    expect(steps.map((step) => step.position)).toEqual([1, 2, 3])
+    expect(steps.map((step) => step.label)).toEqual([
+      undefined,
+      undefined,
+      undefined,
     ])
+    expect(steps[0].meta).toBe('TV · 2011 · 12 EP')
+    expect(steps.map((step) => step.isCurrent)).toEqual([false, true, false])
   })
 
-  it('does not mutate the input', () => {
-    const list = [
-      branch(1, 10, 'side-story', 1),
-      branch(2, 10, 'side-story', 9),
-    ]
-    pickSummaryBranches(list)
-    expect(list.map((b) => b.malId)).toEqual([1, 2])
+  it('adds the branches when the main path alone cannot make a path', () => {
+    const steps = toWatchOrderSteps(
+      timeline(main(1, 1), [branch(99, 10), branch(98, 10, 'alternative')])
+    )
+    expect(steps.map((step) => step.position)).toEqual([1, 2, 3])
+    expect(steps[1].meta).toBe('Side story · TV · 2011 · 12 EP')
+    expect(steps[2].meta).toBe('Alternative · TV · 2011 · 12 EP')
+    expect(steps[1].isCurrent).toBe(false)
+  })
+
+  it('is empty without titles', () => {
+    expect(toWatchOrderSteps(timeline([], []))).toEqual([])
+  })
+})
+
+describe('toOrderListEntries', () => {
+  it('splits the premiere and files the branches under their title', () => {
+    const [first, second] = toOrderListEntries({
+      main: [
+        entry(1, { premiered: 'Fall 2023', episodes: 28, isCurrent: true }),
+        entry(2, { premiered: null, episodes: null, type: null }),
+      ],
+      branches: [branch(99, 10)],
+    } as unknown as AnimeTimeline)
+
+    expect(first).toMatchObject({
+      year: '2023',
+      season: 'Fall',
+      type: 'TV',
+      count: '28 EP',
+      isCurrent: true,
+    })
+    expect(first.side?.[0].meta).toBe('Side story · TV · Fall 2011 · 12 EP')
+    expect(second).toMatchObject({ isCurrent: false, side: [] })
+    expect([second.year, second.season, second.count, second.type]).toEqual([
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+    ])
   })
 })

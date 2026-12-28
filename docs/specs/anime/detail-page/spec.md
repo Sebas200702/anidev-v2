@@ -17,8 +17,9 @@ or invalid `malId` renders the 404 page.
 
 ### Requirement: Tabs as routes
 
-The page SHALL offer the tabs Overview, Characters, Staff, Music, Media and
-Related. Overview is `/anime/{malId}/{slug}`; every other tab is
+The page SHALL offer the tabs Overview, Watch order, Episodes, Characters,
+Staff, Music, Media and Related. The Watch order tab keeps the `timeline` URL
+segment. Overview is `/anime/{malId}/{slug}`; every other tab is
 `/anime/{malId}/{slug}/{tab}` and server-renders on a direct hit.
 
 #### Scenario: Tab segments
@@ -34,20 +35,34 @@ Related. Overview is `/anime/{malId}/{slug}`; every other tab is
 #### Scenario: Overview is a summary
 
 - **WHEN** Overview renders
-- **THEN** it shows the synopsis (Read more clamp), the first characters
-  (6 under 4 columns, 8 at 4 so no row is left short), 6 staff, 4
-  openings/endings, up to 9 media items (trimmed to whole bento rows,
-  without filter chips) and 6 related works, each section with a
-  "View all N" link to its tab when items were cut
-- **AND** Characters and Related are grids sized by their container, never
-  a horizontal scroller: related posters take 2, 3 or 6 columns and
-  characters 2, 3 or 4; their full tabs auto-fill columns
+- **THEN** it shows, in order, the synopsis (Read more clamp), Watch order,
+  trailer, 4 characters, 4 related works, 4 staff, up to 9 media items
+  (trimmed to whole bento rows, without filter chips) and 4 openings/endings,
+  each section with a "View all N" link to its tab when items were cut
+- **AND** phones keep 2 related works
+- **AND** characters, related works, staff and themes are one row of four, or
+  two by two, sized by their container, never a horizontal scroller; staff and
+  themes open as cards until the reader chooses the list view
+- **AND** an anime with no section at all says so instead of leaving an empty
+  column; nothing follows the last section
+
+#### Scenario: Watch order
+
+- **WHEN** the franchise has two or more titles
+- **THEN** Overview draws the main path as the manga reading order does:
+  numbered posters, the current title marked "Now viewing", and a "Full watch
+  order · N" link (under the path on phones); a main path of a single title is
+  followed by its side stories and alternatives, named by kind
+- **AND** the Watch order tab lists every main title (year and season at the
+  left, a repeated year printed once; above the row on phones) with its side
+  stories and alternatives under it and the current title outlined
+- **AND** a "Release / Story" toggle shows only when the two orders differ
 
 #### Scenario: Full tabs
 
 - **WHEN** another tab renders
 - **THEN** it shows that section complete (every character, staff member,
-  theme, media item and related work); hero and information card stay on every tab
+  theme, media item and related work; staff and themes open as cards); hero and information card stay on every tab
 
 #### Scenario: Character cards and dub languages
 

@@ -1,0 +1,36 @@
+---
+/**
+ * OrderThumb — the small poster of an order list row.
+ *
+ * @module shared/components/order-list/order-thumb
+ */
+import Picture from '@components/picture/picture.astro'
+import { MEDIA_THUMB_WIDTHS, toLqipUrl } from '@utils/media-variant'
+
+interface Props {
+  imageUrl: string
+  width: number
+  height: number
+  class: string
+}
+
+const { imageUrl, width, height, class: className } = Astro.props as Props
+---
+
+<span
+  class:list={[
+    'bg-surface rounded-editorial relative block shrink-0 overflow-hidden',
+    className,
+  ]}
+>
+  <Picture
+    imageUrl={imageUrl}
+    smallImageUrl={toLqipUrl(imageUrl)}
+    sizes={`${width}px`}
+    widths={MEDIA_THUMB_WIDTHS}
+    imageStyles="size-full object-cover"
+    width={width}
+    height={height}
+    alt=""
+  />
+</span>

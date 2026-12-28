@@ -1,17 +1,14 @@
 ---
 /**
- * AnimeTimeline — the full vertical-line view of the franchise timeline.
+ * AnimeTimeline — the full Watch order of a franchise.
  *
  * @module domains/anime/components/anime-timeline
  * @remarks
- * Every main-path title sits on a vertical rail ({@link TimelineRail}, one
- * numbered square each, in airing order); the side stories and alternative
- * versions of a title hang under it on elbow connectors, solid gold for side
- * stories and dashed neutral for alternatives
- * ({@link groupTimelineByAnchor}); on phones they scroll sideways. The
- * current title carries "Now viewing".
- * The main path follows `timeline.order.active` (release or story); the
- * "Release / Story" toggle renders only when the two differ. Fetches nothing: the page route passes the
+ * The shared {@link OrderList}: every main-path title with its year and season,
+ * the side stories and alternative versions under it and the current title
+ * outlined ({@link toOrderListEntries}). The main path follows
+ * `timeline.order.active` (release or story); the "Release / Story" toggle
+ * renders only when the two differ. Fetches nothing: the page route passes the
  * timeline from `animeTimelineService`.
  *
  * @example
@@ -21,26 +18,24 @@
  */
 import { DetailSection } from '@anime/components/detail-section'
 import type { AnimeTimeline } from '@anime/types'
-import { groupTimelineByAnchor } from './helpers'
+import { OrderList } from '@components/order-list'
+import { toOrderListEntries } from './helpers'
 import TimelineOrderToggle from './order-toggle.astro'
-import TimelineBranch from './timeline-branch.astro'
-import TimelineMainEntry from './timeline-main-entry.astro'
-import TimelineRail from './timeline-rail.astro'
 
 interface Props {
   timeline: AnimeTimeline
 }
 
 const { timeline } = Astro.props as Props
-const groups = groupTimelineByAnchor(timeline)
+const entries = toOrderListEntries(timeline)
 const total = timeline.main.length + timeline.branches.length
 const current = timeline.main.find((entry) => entry.isCurrent)
 const isStory = timeline.order.active === 'story'
 ---
 
 {
-  groups.length > 0 && (
-    <DetailSection id="timeline" title="Timeline">
+  entries.length > 0 && (
+    <DetailSection id="timeline" title="Watch order">
       <div slot="meta" class="flex flex-wrap items-center gap-3">
         {current && (
           <TimelineOrderToggle
@@ -53,29 +48,7 @@ const isStory = timeline.order.active === 'story'
           {total} titles, in {isStory ? 'story' : 'airing'} order
         </p>
       </div>
-      <ol class="flex flex-col">
-        {groups.map(({ entry, branches }) => (
-          <li class="group/tl grid grid-cols-[2.25rem_minmax(0,1fr)] gap-x-3 md:grid-cols-[3.5rem_minmax(0,1fr)] md:gap-x-5">
-            <TimelineRail
-              entry={entry}
-              total={timeline.main.length}
-              isPast={entry.position < (current?.position ?? 0)}
-            />
-            <div class="min-w-0 pb-7">
-              <TimelineMainEntry entry={entry} />
-              {branches.length > 0 && (
-                <ul class="timeline-branches flex gap-2.5 overflow-x-auto pt-5 [scrollbar-width:none] md:grid md:grid-cols-2 md:gap-x-[34px] md:gap-y-3 md:overflow-visible md:pt-4 md:pl-[34px]">
-                  {branches.map((branch) => (
-                    <li class="relative w-[82%] shrink-0 md:w-auto">
-                      <TimelineBranch branch={branch} />
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
-          </li>
-        ))}
-      </ol>
+      <OrderList entries={entries} />
     </DetailSection>
   )
 }
