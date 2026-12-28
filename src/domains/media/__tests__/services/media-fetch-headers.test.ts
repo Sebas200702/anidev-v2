@@ -6,10 +6,7 @@
  * @module domains/media/__tests__/services/media-fetch-headers
  */
 import { describe, expect, it } from 'vitest'
-import {
-  MEDIA_BOT_USER_AGENT,
-  upstreamHeaders,
-} from '@media/services/media-fetch/headers'
+import { upstreamHeaders } from '@media/services/media-fetch/headers'
 
 const ACCEPT = 'image/*'
 
@@ -20,7 +17,10 @@ describe('upstreamHeaders', () => {
     'https://uploads.mangadex.org/covers/a/b.jpg.512.jpg',
   ])('names the client and drops the referer for %s', (url) => {
     const headers = upstreamHeaders(url, ACCEPT)
-    expect(headers['User-Agent']).toBe(MEDIA_BOT_USER_AGENT)
+    // Wikimedia's policy asks for a way to reach the operator.
+    expect(headers['User-Agent']).toBe(
+      'AniDevMediaProxy/1.0 (+https://anidev.app)'
+    )
     expect(headers.Referer).toBeUndefined()
     expect(headers.Accept).toBe(ACCEPT)
   })
