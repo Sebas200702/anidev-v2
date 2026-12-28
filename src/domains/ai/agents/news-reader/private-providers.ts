@@ -11,6 +11,13 @@ const isPrivate = ({ trainsOnInputs }: (typeof PROVIDERS)[number]) =>
 
 export const PRIVATE_PROVIDERS = PROVIDERS.filter(isPrivate).map(({ id }) => id)
 
+/**
+ * Who reads pages. On 2026-12-27 Cloudflare's gemma-4 finished none of 11
+ * readings: it reasons for up to 2,048 tokens at some 50 a second, and the
+ * limits are 20 and 45 s.
+ */
+export const READER_PROVIDER = 'groq'
+
 /** Everyone else, `unknown` included: the ids an agent has to exclude. */
 export const TRAINING_PROVIDERS = PROVIDERS.filter(
   (provider) => !isPrivate(provider)

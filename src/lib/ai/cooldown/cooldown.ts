@@ -17,5 +17,9 @@ export const coolDown = async (scope: string, ms: number): Promise<void> => {
   )
 }
 
+/** @returns Milliseconds of pause left; `0` for none */
+export const cooldownLeft = async (scope: string): Promise<number> =>
+  Math.max(0, await storeCommand(() => redis.pttl(cooldownKey(scope))))
+
 export const isCoolingDown = async (scope: string): Promise<boolean> =>
-  (await storeCommand(() => redis.pttl(cooldownKey(scope)))) > 0
+  (await cooldownLeft(scope)) > 0

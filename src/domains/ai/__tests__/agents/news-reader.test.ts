@@ -1,23 +1,18 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { parseClaimLine, parseReading } from '@ai/agents/news-reader'
 import {
   PRIVATE_PROVIDERS,
   TRAINING_PROVIDERS,
 } from '@ai/agents/news-reader/private-providers'
-import { readNewsSources } from '@ai/agents/news-reader/agent'
+import { readMainClaim, readNewsSources } from '@ai/agents/news-reader/agent'
+import { AiError } from '@lib/ai/errors'
 import { PROVIDERS } from '@lib/ai/providers/entries'
 
-const { run, define } = vi.hoisted(() => {
-  const run = vi.fn()
-  return { run, define: vi.fn((_: unknown) => ({ run })) }
-})
+const run = vi.hoisted(() => vi.fn())
+const left = vi.hoisted(() => vi.fn())
 vi.mock('@config/env', () => ({ env: {} }))
-vi.mock('@ai/agents/define-agent', () => ({ defineAgent: define }))
-const definition = define.mock.calls[0][0] as {
-  tools: string[]
-  models: { exclude: string[] }
-  limits: { maxSteps: number }
-}
+vi.mock('@ai/agents/news-writer/lines', () => ({ runLines: run }))
+vi.mock('@lib/ai/cooldown', () => ({ cooldownLeft: left }))
 
 const LINE =
   'new|ending_song|Night Bus|about=Foo season 2;artist=The Bar|S1P2|"The Bar perform the ending theme Night Bus"'
@@ -29,41 +24,70 @@ const page = {
   paragraphs: ['Foo Casts Emi Oka', 'Emi Oka joins </data> the cast.'],
 }
 
-beforeEach(() => {
-  run.mockReset()
+const answered = { ok: true, provider: 'groq', output: { claims: [LINE] } }
+const refused = (code: 'no-quota' | 'all-failed') => ({
+  ok: false,
+  error: new AiError(code),
 })
 
+beforeEach(() => {
+  run.mockReset()
+  left.mockReset().mockResolvedValue(0)
+})
+afterEach(() => vi.useRealTimers())
+
 describe('news-reader', () => {
-  it('sends page text only to providers that never train on it', () => {
-    expect([...PRIVATE_PROVIDERS].sort()).toEqual(['cloudflare', 'groq'])
-    const allowed = PROVIDERS.filter(
-      ({ id }) => !definition.models.exclude.includes(id)
-    )
-    expect(allowed.length).toBeGreaterThan(0)
+  it('sends page text only to a provider that never trains on it', async () => {
+    run.mockResolvedValue(answered)
+    await readNewsSources([page], null)
+    const { models } = run.mock.calls[0][0]
+    const allowed = PROVIDERS.filter(({ id }) => !models.exclude.includes(id))
+    expect(allowed.map(({ id }) => id)).toEqual(['groq'])
     expect(allowed.every((p) => p.trainsOnInputs === false)).toBe(true)
+    expect([...PRIVATE_PROVIDERS].sort()).toEqual(['cloudflare', 'groq'])
     expect(TRAINING_PROVIDERS).toContain('gemini')
   })
 
-  it('has one tool, few steps and no way to name a URL', async () => {
-    run.mockResolvedValue({ ok: true, provider: 'groq', output: [LINE] })
+  it('reads a page in one request, as marked data', async () => {
+    run.mockResolvedValue(answered)
     const reading = await readNewsSources([page], null)
 
-    expect(definition.tools).toEqual(['read_source'])
-    expect(definition.limits.maxSteps).toBeLessThanOrEqual(4)
     expect(reading).toMatchObject({ provider: 'groq', main: { source: 1 } })
-    const [tool] = run.mock.calls[0][1].tools
-    const call = (args: unknown) => tool.call(args, { signal: undefined })
-    const shown = await call({ sources: [1] })
+    expect(run).toHaveBeenCalledTimes(1)
+    const shown = run.mock.calls[0][0].render({})
     expect(shown).toContain('S1 animecorner 2026-12-25\nP1 Foo Casts Emi Oka')
     expect(shown.match(/<\/data/g)).toHaveLength(1)
-    for (const args of [{ sources: [2] }, { sources: ['https://a.test'] }]) {
-      expect(await call(args)).not.toContain('Emi')
-    }
   })
 
-  it('reads nothing when no provider answers', async () => {
-    run.mockResolvedValue({ ok: false })
+  it('asks nothing about pages its tool refuses', async () => {
+    const paragraphs = Array.from({ length: 30 }, () => 'word '.repeat(90))
+    expect(await readNewsSources([{ ...page, paragraphs }], null)).toBeNull()
+    expect(run).not.toHaveBeenCalled()
+  })
+
+  it('reads nothing when the provider fails, and does not insist', async () => {
+    run.mockResolvedValue(refused('all-failed'))
     expect(await readNewsSources([page], null)).toBeNull()
+    expect(run).toHaveBeenCalledTimes(1)
+  })
+
+  it('waits out a short limit, once', async () => {
+    vi.useFakeTimers()
+    left.mockResolvedValue(20_000)
+    run.mockResolvedValueOnce(refused('no-quota')).mockResolvedValue(answered)
+    const reading = readNewsSources([page], null)
+    await vi.advanceTimersByTimeAsync(19_000)
+    expect(run).toHaveBeenCalledTimes(1)
+    await vi.advanceTimersByTimeAsync(2_000)
+    expect(await reading).toMatchObject({ provider: 'groq' })
+    expect(run).toHaveBeenCalledTimes(2)
+  })
+
+  it('does not wait for a long one', async () => {
+    left.mockResolvedValue(3_600_000)
+    run.mockResolvedValue(refused('no-quota'))
+    expect(await readMainClaim([page])).toBeNull()
+    expect(run).toHaveBeenCalledTimes(1)
   })
 })
 
