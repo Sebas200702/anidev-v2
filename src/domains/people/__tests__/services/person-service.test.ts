@@ -49,7 +49,9 @@ vi.mock('@people/repositories/person-credits', () => ({
     getArtistIds: m.getArtistIds,
   },
 }))
-vi.mock('@media/services/resolve-media', () => ({ resolveMedia: vi.fn() }))
+vi.mock('@media/services/picture-credit', () => ({
+  findPictureCredit: async () => null,
+}))
 vi.mock('@music/services/music-list', () => ({
   musicListService: { getMusicList: m.getMusicList },
 }))
@@ -143,7 +145,7 @@ describe('personService cache wiring', () => {
   it('caches the profile for a day under the person id', async () => {
     await personService.getProfile(5)
     await expectStaleCacheWiring(cache.withStaleCache, cache, {
-      key: 'people:person:profile:v5:5',
+      key: 'people:person:profile:v6:5',
       ttlSeconds: CacheTtl.Long,
       staleTtlSeconds: CacheTtl.Stale,
     })

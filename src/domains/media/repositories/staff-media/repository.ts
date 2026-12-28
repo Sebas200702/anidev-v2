@@ -84,6 +84,10 @@ export const staffMediaRepository = {
           src: staffMedia.src,
           size: staffMedia.size,
           duplicateOf: staffMedia.duplicateOf,
+          license: staffMedia.license,
+          licenseUrl: staffMedia.licenseUrl,
+          author: staffMedia.author,
+          filePageUrl: staffMedia.filePageUrl,
         })
         .from(staffMedia)
         .where(eq(staffMedia.staffId, staffId))

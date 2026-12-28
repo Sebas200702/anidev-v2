@@ -36,6 +36,11 @@ export const artistMedia = pgTable(
     source: text('source'),
     /** Preference among variants of one `mediaType` (lower first). */
     priority: integer('priority').notNull().default(100),
+    /** What the licence asks a page to show next to the picture. */
+    license: text('license'),
+    licenseUrl: text('license_url'),
+    author: text('author'),
+    filePageUrl: text('file_page_url'),
     /** The row holding the same picture; set rows are not shown. */
     duplicateOf: integer('duplicate_of').references(
       (): AnyPgColumn => artistMedia.id,

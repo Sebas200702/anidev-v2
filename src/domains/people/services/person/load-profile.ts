@@ -3,6 +3,7 @@
  *
  * @module domains/people/services/person/load-profile
  */
+import { findPictureCredit } from '@media/services/picture-credit'
 import { personNotFound } from '@people/errors'
 import { mapPersonProfile } from '@people/mappers/person'
 import { entityFactsRepository } from '@people/repositories/entity-facts'
@@ -15,7 +16,6 @@ import {
   namesWorks,
   workHrefs,
 } from '@people/utils/notable-works'
-import { findPictureCredit } from './picture-credit'
 
 /**
  * @throws {DomainError} `PERSON_NOT_FOUND`
@@ -41,7 +41,7 @@ export const loadPersonProfile = async (
       : []
   return {
     ...profile,
-    pictureCredit: await findPictureCredit(malId, profile.links),
+    pictureCredit: await findPictureCredit(profile.imageUrl, profile.links),
     notableWorks: matchNotableWorks(names, credits),
     awards: toAwards(profile.facts.award ?? [], awards, workHrefs(credits)),
   }

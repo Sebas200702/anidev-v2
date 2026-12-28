@@ -1,12 +1,6 @@
 import type { AnimeMediaItem } from '@anime/types'
+import type { MediaCredit } from '@media/types/media-types'
 
-/** Attribution a licence asks a page to show next to the image. */
-export interface MediaCredit {
-  author: string | null
-  license: string
-  licenseUrl: string | null
-  /** Page that describes the file. */
-  fileUrl: string | null
-}
+export type { MediaCredit }
 
 export type MagazineMediaItem = AnimeMediaItem & { credit?: MediaCredit }

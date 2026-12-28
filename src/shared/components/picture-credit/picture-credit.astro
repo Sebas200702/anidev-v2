@@ -1,0 +1,47 @@
+---
+/**
+ * PictureCredit — the source and licence of the picture above it.
+ *
+ * @module shared/components/picture-credit/picture-credit
+ */
+import type { PictureCredit } from './types'
+
+interface Props {
+  credit: PictureCredit
+}
+
+const { credit } = Astro.props as Props
+const link = 'decoration-border-strong focus-visible:outline-focus underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2'
+const COMMONS = 'Wikimedia Commons'
+---
+
+<p class="plate-label max-w-36 wrap-anywhere md:max-w-[210px]" data-picture-credit>
+  {
+    credit.source === 'x' ? (
+      <>
+        Profile picture from{' '}
+        <a href={credit.href} target="_blank" rel="noopener noreferrer" class={link}>X</a>
+      </>
+    ) : (
+      <>
+        Photo:{' '}
+        {credit.author && <span>{credit.author} · </span>}
+        {credit.license && (
+          <span>
+            {credit.licenseUrl ? (
+              <a href={credit.licenseUrl} target="_blank" rel="noopener noreferrer license" class={link}>{credit.license}</a>
+            ) : (
+              credit.license
+            )}
+            {' · '}
+          </span>
+        )}
+        {credit.fileUrl ? (
+          <a href={credit.fileUrl} target="_blank" rel="noopener noreferrer" class={link}>{COMMONS}</a>
+        ) : (
+          COMMONS
+        )}
+      </>
+    )
+  }
+</p>

@@ -116,4 +116,25 @@ export interface MediaAsset {
   height?: number | null
   /** Row of the same table holding this picture; galleries skip such rows. */
   duplicateOf?: number | null
+  /** Licence short name, as stored for a Commons file. */
+  license?: string | null
+  licenseUrl?: string | null
+  author?: string | null
+  /** Page that describes the file. */
+  filePageUrl?: string | null
+}
+
+/** The stored attribution columns of a picture row. */
+export type CreditFields = Pick<
+  MediaAsset,
+  'license' | 'licenseUrl' | 'author' | 'filePageUrl'
+>
+
+/** Attribution a licence asks a page to show next to the image. */
+export interface MediaCredit {
+  author: string | null
+  license: string
+  licenseUrl: string | null
+  /** Page that describes the file. */
+  fileUrl: string | null
 }

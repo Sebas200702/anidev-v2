@@ -9,7 +9,8 @@
  * the banner; the banner is the LCP image and decorative (`alt=""`) because
  * the title is the page's only `h1`. `imageShape` picks the crop: `poster`
  * (2:3 covers), `portrait` (3:4), `square` (song art), `logo` (contained on a
- * plate) or `logo-art` (a stored logo, on the mid-gray plate). The `actions` slot holds the buttons; the stat box hides without a
+ * plate) or `logo-art` (a stored logo, on the mid-gray plate). The `actions` slot holds the buttons and
+ * `picture-credit` the source of the image, under it; the stat box hides without a
  * `stat`. Without a `backdropUrl` (callers pass a URL only for an image that
  * exists) the entity's own `imageUrl` is enlarged, cropped to the top and
  * softened as the banner; with neither, the banner is a brand-tinted gradient
@@ -58,15 +59,18 @@ const isJapaneseSubtitle = subtitleLang === 'ja' && Boolean(titleJapanese)
   <div
     class="page-gutter relative -mt-10 flex flex-col gap-6 md:-mt-40 md:flex-row md:flex-wrap md:items-end"
   >
-    <EntityHeroArt
-      imageUrl={imageUrl}
-      smallImageUrl={smallImageUrl}
-      alt={imageAlt}
-      imageShape={imageShape}
-      plate={plate}
-      fallback={imageFallback}
-      initials={initials}
-    />
+    <div class="flex w-fit flex-col gap-2">
+      <EntityHeroArt
+        imageUrl={imageUrl}
+        smallImageUrl={smallImageUrl}
+        alt={imageAlt}
+        imageShape={imageShape}
+        plate={plate}
+        fallback={imageFallback}
+        initials={initials}
+      />
+      <slot name="picture-credit" />
+    </div>
     <div class="flex min-w-0 flex-1 flex-col gap-3 md:basis-60">
       {kicker && <p class="kicker">{kicker}</p>}
       <h1
