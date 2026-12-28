@@ -12,7 +12,12 @@ import { buildMagazineInfoRows } from '@producer/utils/magazine-page'
 import { buildGenreTags } from '@producer/utils/studio-page'
 import { buildCatalogHref } from '@utils/entity-route'
 
-const DETAILS = ['Publisher', 'Demographic', 'Also known as', 'Established']
+const DETAILS = new Set([
+  'Publisher',
+  'Demographic',
+  'Also known as',
+  'Established',
+])
 
 /** Top series, facts, top genres and links. */
 export const buildMagazineInfoGroups = (page: MagazinePage): InfoGroup[] => {
@@ -44,7 +49,7 @@ export const buildMagazineInfoGroups = (page: MagazinePage): InfoGroup[] => {
       blocks: [
         {
           kind: 'facts',
-          facts: rows.filter(({ label }) => DETAILS.includes(label)),
+          facts: rows.filter(({ label }) => DETAILS.has(label)),
         },
       ],
     },

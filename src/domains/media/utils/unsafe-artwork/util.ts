@@ -10,10 +10,10 @@ import { UNSAFE_ARTWORK_RULES } from './constants'
 export const isUnsafeArtworkUrl = (src: string): boolean =>
   matchesProviderFile(src, UNSAFE_ARTWORK_RULES)
 
-const literal = (value: string) => value.replaceAll('.', '\\.')
+const literal = (value: string) => value.replaceAll('.', String.raw`\.`)
 
 /** {@link isUnsafeArtworkUrl} as a regular expression, for `src !~ …`. */
 export const UNSAFE_ARTWORK_SRC_PATTERN = UNSAFE_ARTWORK_RULES.map(
   ({ host, files }) =>
-    `^https?://([^/]*\\.)?${literal(host)}/([^?#]*/)?(${[...files].map(literal).join('|')})([?#]|$)`
+    String.raw`^https?://([^/]*\.)?${literal(host)}/([^?#]*/)?(${[...files].map(literal).join('|')})([?#]|$)`
 ).join('|')

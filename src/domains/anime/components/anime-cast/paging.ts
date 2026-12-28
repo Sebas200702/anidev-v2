@@ -39,5 +39,7 @@ export const getCastPage = (
  * @remarks Page 1 keeps its `?page=1`: the tab bar script swaps in links
  * without a query instead of navigating.
  */
-export const buildCastHref = (page: number, language?: string): string =>
-  `?page=${page}${language ? `&lang=${language}` : ''}#characters`
+export const buildCastHref = (page: number, language?: string): string => {
+  const lang = language ? `&lang=${language}` : ''
+  return `?page=${page}${lang}#characters`
+}

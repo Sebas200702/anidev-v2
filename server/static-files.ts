@@ -119,7 +119,8 @@ export const createStaticHandler = (root: string, assetsDir = '_astro') => {
 
     const { isNegotiated, variant } = await findPrecompressed(request, path)
     const tag = `${info.size.toString(16)}-${Math.floor(info.mtimeMs).toString(16)}`
-    const etag = `W/"${tag}${variant ? `-${variant.encoding}` : ''}"`
+    const suffix = variant ? `-${variant.encoding}` : ''
+    const etag = `W/"${tag}${suffix}"`
     const headers = fileHeaders({
       cacheControl: staticCacheControl(posix.normalize(pathname), assetsDir),
       mtime: info.mtime,

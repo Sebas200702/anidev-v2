@@ -19,7 +19,8 @@ export const showTodayChapters = (now: number): void => {
   if (!root) return
   const today = zonedParts(now, viewerZone()).date
   const rows = [...root.querySelectorAll<HTMLElement>('li[data-date]')]
-  const dates = rows.map((row) => row.dataset.date ?? '').sort()
+  const dates = rows.map((row) => row.dataset.date ?? '')
+  dates.sort((a, b) => a.localeCompare(b))
   const picked = dates.findLast((date) => date <= today)
   let total = 0
   for (const row of rows) {

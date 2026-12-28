@@ -8,8 +8,11 @@ import type { WelcomeWork } from '@search/types'
 const join = (...parts: (string | number | null | false)[]) =>
   parts.filter(Boolean).join(' · ')
 
-const count = (total: number | null, noun: string) =>
-  total ? `${total} ${noun}${total === 1 ? '' : 's'}` : null
+const count = (total: number | null, noun: string) => {
+  if (!total) return null
+  const plural = total === 1 ? '' : 's'
+  return `${total} ${noun}${plural}`
+}
 
 export const toStoryRows = ({ anime, manga, songs }: WelcomeWork) => [
   {

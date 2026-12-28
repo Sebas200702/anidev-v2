@@ -59,10 +59,8 @@ export const drawSlots = (
     const time = slot.querySelector('[data-day-time]')
     if (time) time.textContent = first ? `${first.time}${more}` : 'Free'
     const titles = here.map(({ pick }) => pick.dataset.title).join(', ')
-    slot.setAttribute(
-      'aria-label',
-      `${DAY_NAMES[day]}: ${first ? `${titles} ${first.time}` : 'free'}`
-    )
+    const summary = first ? `${titles} ${first.time}` : 'free'
+    slot.setAttribute('aria-label', `${DAY_NAMES[day]}: ${summary}`)
   }
   return nights
 }

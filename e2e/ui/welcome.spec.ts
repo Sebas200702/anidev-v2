@@ -34,7 +34,7 @@ test.describe('product landing', () => {
     await page.goto('/welcome')
     const slides = page.locator('[data-welcome-opening] h2:visible')
     const next = page.getByRole('button', { name: 'Next work' })
-    test.skip(!(await next.isVisible()), 'needs two works in the seed')
+    test.skip(!(await next.isVisible()), 'needs two works in the seed') // NOSONAR
 
     const first = await slides.innerText()
     await next.press('Enter')

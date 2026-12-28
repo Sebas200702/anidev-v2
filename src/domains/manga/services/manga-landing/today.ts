@@ -26,8 +26,7 @@ const load = async (now: number): Promise<TodayChapter[]> => {
   )
   const byDate = Map.groupBy(published, (chapter) => chapter.date)
   const kept = [...byDate.keys()]
-    .sort()
-    .reverse()
+    .sort((a, b) => b.localeCompare(a))
     .flatMap((date) => (byDate.get(date) ?? []).slice(0, PER_DATE))
   const rows = await mangaLandingRepository.findChapterNumbers(kept)
   const numbers = new Map(

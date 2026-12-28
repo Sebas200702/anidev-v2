@@ -20,5 +20,7 @@ export const DISCORD_DIALOGUE = [
   'You skipped Unravel?!',
 ] as const
 
+const quotedDialogue = DISCORD_DIALOGUE.map((line) => `“${line}”`).join(' ')
+
 /** Accessible name of the picture: the scene and its dialogue. */
-export const DISCORD_PICTURE_LABEL = `Three pixel friends on a sofa. ${DISCORD_DIALOGUE.map((line) => `“${line}”`).join(' ')}`
+export const DISCORD_PICTURE_LABEL = `Three pixel friends on a sofa. ${quotedDialogue}`
