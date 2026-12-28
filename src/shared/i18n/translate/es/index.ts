@@ -30,7 +30,7 @@ export const spanishTexts: Record<string, string> = Object.assign(
   ACCOUNT_ES,
   NEWS_ES,
   PAGES_ES,
-  SHELL_ES,
+  SHELL_ES
 )
 
 /** The texts browser code draws. */
