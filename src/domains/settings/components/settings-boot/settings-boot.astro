@@ -9,6 +9,8 @@
  * account; the ones of the visitor are put aside and come back after signing
  * out. `account` is `undefined` for a visitor and `null` when it could not be
  * read, which leaves the browser as it is.
+ * `data-search-view` is the view preference of every list, not only the
+ * search's; `./save-view` stores the choices made on a list.
  */
 import { ACCOUNT_ELEMENT_ID } from '@settings/constants'
 import type { AccountSettings } from '@settings/schemas'
@@ -128,4 +130,10 @@ const json = JSON.stringify(account ?? null).replaceAll('<', '\\u003c')
     // A client navigation brings a new `<html>` and `<head>`.
     document.addEventListener('astro:after-swap', () => run(apply))
   })()
+</script>
+
+<script>
+  import { initViewPreference } from './save-view'
+
+  initViewPreference()
 </script>

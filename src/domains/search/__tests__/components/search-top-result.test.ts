@@ -128,6 +128,13 @@ describe('buildTopResultView — character voice line', () => {
     expect(view?.subtitle).toBe('CV Mayumi Tanaka')
   })
 
+  it.each([
+    ['Japanese', 'Tanaka, Mayumi', 'CV Mayumi Tanaka'],
+    ['English', 'Schemmel, Colleen', 'CV Colleen Schemmel (EN)'],
+  ])('shows a lone %s voice', (language, name, line) => {
+    expect(build([voice(language, name, 1)])?.subtitle).toBe(line)
+  })
+
   it('falls back to the kanji without a preview or a listed voice', () => {
     expect(build()?.subtitle).toBe('ルフィ')
     expect(build([voice('German', 'Lindner, Daniel', 3)])?.subtitle).toBe(

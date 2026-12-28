@@ -60,6 +60,7 @@ const choices = [{ id: 'all', label: 'All', count: total }, ...languages]
       title="Voice actors"
       kanji="声優"
       view={isFull ? 'grid' : undefined}
+      defaultView="grid"
       viewAllHref={hasMore ? viewAllHref : undefined}
       viewAllLabel={`View all ${total}`}
     >
@@ -85,15 +86,13 @@ const choices = [{ id: 'all', label: 'All', count: total }, ...languages]
             </li>
           ))}
         </ul>
-        {isFull && (
-          <ul data-view="list" class={ENTITY_ROW_LIST}>
-            {actors.map(({ name, href, imageUrl, language, languageId }) => (
-              <li data-cast-voice={languageId} class="min-w-0">
-                <MediaRow title={name} href={href} imageUrl={imageUrl} meta={language} />
-              </li>
-            ))}
-          </ul>
-        )}
+        <ul data-view="list" class:list={[ENTITY_ROW_LIST, hasMore && PHONE_PREVIEW_CLASS]}>
+          {actors.map(({ name, href, imageUrl, language, languageId }) => (
+            <li data-cast-voice={languageId} class="min-w-0">
+              <MediaRow title={name} href={href} imageUrl={imageUrl} meta={language} />
+            </li>
+          ))}
+        </ul>
       </div>
     </EntitySection>
   )

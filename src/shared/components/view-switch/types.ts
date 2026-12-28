@@ -11,7 +11,7 @@ export type CatalogView = 'grid' | 'list'
 export interface ViewSwitchProps {
   /** Radio group name; also prefixes the ids (`{name}-grid`). */
   name: string
-  /** Layout the page opens with. */
+  /** Layout of this list until the person chooses one. */
   checked?: CatalogView
   class?: string
 }

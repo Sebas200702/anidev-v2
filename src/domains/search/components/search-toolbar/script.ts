@@ -1,25 +1,19 @@
 /**
- * Applies the search preferences of the browser to the results toolbar.
+ * Applies the preferred search order to the results toolbar.
  *
  * @module domains/search/components/search-toolbar/script
  * @remarks
- * The page is the same for everybody. `SettingsBoot` puts the choices on
- * `<html>` (`data-search-view`, `data-search-sort`) and this reads them: it
- * checks the grid or list radio, and moves a search without an explicit order
- * to the URL of the preferred one. The sort menu keeps working: choosing
- * "Default" marks that URL so it is not moved again.
+ * The page is the same for everybody. `SettingsBoot` puts the choice on
+ * `<html>` (`data-search-sort`) and this moves a search without an explicit
+ * order to the URL of the preferred one. The sort menu keeps working:
+ * choosing "Default" marks that URL so it is not moved again. The grid/list
+ * view is `ViewSwitch`'s job.
  */
 
 /** `sessionStorage` key of the URL the person chose to leave in its default order. */
 export const KEPT_DEFAULT_KEY = 'anidev:search-kept-default'
 
 const currentUrl = () => location.pathname + location.search
-
-/** Checks the radio of the view that was chosen. */
-const applyView = (view: string | undefined) => {
-  const radio = document.getElementById(`search-view-${view}`)
-  if (radio instanceof HTMLInputElement) radio.checked = true
-}
 
 /** The link of the preferred order, when this page may be moved to it. */
 export const findPreferredSortHref = (
@@ -49,8 +43,7 @@ export const applySearchPreferences = (
 ) => {
   const toolbar = document.querySelector('[data-search-toolbar]')
   if (!toolbar) return
-  const { searchView, searchSort } = document.documentElement.dataset
-  applyView(searchView)
+  const { searchSort } = document.documentElement.dataset
   const href = findPreferredSortHref(toolbar, searchSort)
   if (href) go(href)
 }

@@ -6,8 +6,8 @@
  * @remarks
  * Overview is a summary: the profile prose plus the head of the
  * appearances and the Japanese voice actors, each with a "View all" link to
- * its tab. The other tabs render their section complete with the Grid/List
- * switch; Appearances is paged (`?page=N`). A section without data renders nothing.
+ * its tab, following the view preference. The other tabs render their section
+ * complete with the Grid/List switch; Appearances is paged (`?page=N`). A section without data renders nothing.
  */
 import { AboutText } from '@people/components/about-text'
 import { PageNav } from '@people/components/page-nav'
@@ -51,6 +51,7 @@ const appearancesPath = buildCharacterHref(profile, 'appearances')
       title="Appearances"
       kanji="出演"
       view={isOverview ? undefined : 'grid'}
+      defaultView="grid"
       viewAllHref={isOverview && total > PEOPLE_OVERVIEW_LIMITS.appearances ? appearancesPath : undefined}
       viewAllLabel={`View all ${total}`}
     >
@@ -59,26 +60,24 @@ const appearancesPath = buildCharacterHref(profile, 'appearances')
         <ul data-view="grid" class:list={[ENTITY_CARD_GRID, isOverview && total > PEOPLE_OVERVIEW_LIMITS.appearances && PHONE_PREVIEW_CLASS]}>
           {appearances.map((work) => <WorkCard work={work} />)}
         </ul>
-        {!isOverview && (
-          <ul data-view="list" class={ENTITY_ROW_LIST}>
-            {appearances.map((work) => (
-              <li class="min-w-0">
-                <MediaRow
-                  title={work.title}
-                  titleEnglish={work.titleEnglish}
-                  titleJapanese={work.titleJapanese}
-                  href={getWorkHref(work)}
-                  imageUrl={work.imageUrl}
-                  spine={work.medium === 'manga'}
-                  badge={work.role}
-                  meta={getWorkMeta(work)}
-                >
-                  <QueueAddButton request={{ kind: work.medium, malId: work.malId, title: work.title, artworkUrl: work.imageUrl || undefined }} />
-                </MediaRow>
-              </li>
-            ))}
-          </ul>
-        )}
+        <ul data-view="list" class:list={[ENTITY_ROW_LIST, isOverview && total > PEOPLE_OVERVIEW_LIMITS.appearances && PHONE_PREVIEW_CLASS]}>
+          {appearances.map((work) => (
+            <li class="min-w-0">
+              <MediaRow
+                title={work.title}
+                titleEnglish={work.titleEnglish}
+                titleJapanese={work.titleJapanese}
+                href={getWorkHref(work)}
+                imageUrl={work.imageUrl}
+                spine={work.medium === 'manga'}
+                badge={work.role}
+                meta={getWorkMeta(work)}
+              >
+                <QueueAddButton request={{ kind: work.medium, malId: work.malId, title: work.title, artworkUrl: work.imageUrl || undefined }} />
+              </MediaRow>
+            </li>
+          ))}
+        </ul>
         {!isOverview && (
           <PageNav path={appearancesPath} page={page} total={total} pageSize={PEOPLE_PAGE_SIZE} />
         )}

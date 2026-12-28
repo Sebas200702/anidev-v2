@@ -4,10 +4,11 @@
  *
  * @module domains/music/components/artist-details/artist-relatives
  * @remarks
- * Portrait cards linking to our artist pages. Nothing is drawn without any;
+ * Portrait cards, or rows by the view preference, linking to our artist pages. Nothing is drawn without any;
  * beyond the first twelve they sit behind "Show all".
  */
-import { EntitySection } from '@components/entity-page'
+import { ENTITY_ROW_LIST, EntitySection } from '@components/entity-page'
+import { MediaRow } from '@components/media-row'
 import { PortraitCard } from '@components/portrait-card'
 import { buildArtistSlug, buildArtistTabHref } from '@music/utils/artist-page-tab'
 import type { ArtistRelative } from '@music/types'
@@ -36,12 +37,19 @@ const [first, rest] = cards
 
 {
   artists.length > 0 && (
-    <EntitySection id={id} title={title} kanji={kanji}>
+    <EntitySection id={id} title={title} kanji={kanji} defaultView="grid">
       <p slot="meta" class="plate-label">{artists.length}</p>
-      <ul class={grid}>
+      <ul data-view="grid" class={grid}>
         {first.map((card) => (
           <li class="flex min-w-0">
             <PortraitCard {...card} />
+          </li>
+        ))}
+      </ul>
+      <ul data-view="list" class={ENTITY_ROW_LIST}>
+        {first.map((card) => (
+          <li class="min-w-0">
+            <MediaRow title={card.name} href={card.href} imageUrl={card.imageUrl} meta={card.meta} />
           </li>
         ))}
       </ul>
@@ -50,10 +58,17 @@ const [first, rest] = cards
           <summary class="font-label text-editorial-ink focus-visible:outline-focus cursor-pointer text-xs font-bold tracking-[0.18em] uppercase focus-visible:outline-2 focus-visible:outline-offset-4">
             Show all {artists.length}
           </summary>
-          <ul class:list={[grid, 'mt-3']}>
+          <ul data-view="grid" class:list={[grid, 'mt-3']}>
             {rest.map((card) => (
               <li class="flex min-w-0">
                 <PortraitCard {...card} />
+              </li>
+            ))}
+          </ul>
+          <ul data-view="list" class:list={[ENTITY_ROW_LIST, 'mt-3']}>
+            {rest.map((card) => (
+              <li class="min-w-0">
+                <MediaRow title={card.name} href={card.href} imageUrl={card.imageUrl} meta={card.meta} />
               </li>
             ))}
           </ul>

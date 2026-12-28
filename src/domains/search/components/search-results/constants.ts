@@ -20,7 +20,7 @@ export const ROW_GRIDS: Record<SearchRowLayout, string> = {
   songs:
     'grid grid-cols-2 gap-x-4 gap-y-6 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5',
   people: PORTRAIT_GRID,
-  list: 'divide-border flex flex-col divide-y',
+  list: PORTRAIT_GRID,
 }
 
 /**
@@ -38,9 +38,8 @@ export const COVER_SIZES: Record<SearchRowLayout, string | undefined> = {
 
 /** The list view: a divided list; song rows have their own rule colour. */
 export const LIST_VIEW_CLASSES = {
-  songs:
-    'divide-neutral-800 hidden flex-col divide-y max-md:flex group-has-[#search-view-list:checked]/results:flex',
-  rows: 'divide-border hidden flex-col divide-y max-md:flex group-has-[#search-view-list:checked]/results:flex',
+  songs: 'flex flex-col divide-y divide-neutral-800',
+  rows: 'divide-border flex flex-col divide-y',
 } as const
 
 /** How each non-anime, non-character catalog draws its rows. */

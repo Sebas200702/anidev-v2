@@ -99,3 +99,12 @@ it('lets the continue section be shown together, separately, by catalog or off',
   expect(values).toEqual(['together', 'separately', 'anime', 'manga', 'off'])
   expect(row?.fallback).toBe('together')
 })
+
+it('offers the view of every list, keeping each default until a choice', () => {
+  const view = find('cards-and-search')
+    ?.blocks.flatMap((block) => block.settings)
+    .find((setting) => setting.path === 'site.search.view')
+  expect(view?.label).toBe('Show lists as')
+  expect(view?.hint).not.toMatch(/phone|search/i)
+  expect(view?.fallback).toBe('default')
+})

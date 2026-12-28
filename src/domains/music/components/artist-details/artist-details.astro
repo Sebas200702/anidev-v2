@@ -67,14 +67,13 @@ const portrait = getArtistPortrait(artist)
 >
   <slot name="actions" slot="actions" />
   {artist.pictureCredit && <PictureCredit slot="picture-credit" credit={artist.pictureCredit} />}
-  <Fragment slot="aside">
-    <ArtistAside
-      artist={artist}
-      slug={slug}
-      voiceRoles={voiceRoles}
-      isTmdbSourced={isTmdbSourced}
-    />
-  </Fragment>
+  <ArtistAside
+    slot="aside"
+    artist={artist}
+    slug={slug}
+    voiceRoles={voiceRoles}
+    isTmdbSourced={isTmdbSourced}
+  />
   <ArtistPanel
     tab={tab}
     slug={slug}

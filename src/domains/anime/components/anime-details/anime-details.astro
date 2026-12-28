@@ -12,8 +12,9 @@
  * service failed: the section and its tab disappear instead of failing the
  * page (see `getDetailSections`).
  *
- * The container widens to 100rem so large screens are used; the aside is
- * sticky from `lg`, and stacks below the panel on narrow screens.
+ * The container widens to 100rem so large screens are used; the information
+ * card (see {@link InfoCard}) is sticky from `lg` and stacks below the panel
+ * on narrow screens.
  *
  * The franchise timeline (summary on Overview, full on its own tab) replaces
  * the old watch-order aside and hero shortcut.
@@ -88,7 +89,7 @@ const sections = getDetailSections({
       slug={details.slug}
     />
     <div
-      class="grid grid-cols-[minmax(0,1fr)] gap-12 lg:grid-cols-[minmax(0,1fr)_20rem] xl:grid-cols-[minmax(0,1fr)_22rem] 2xl:grid-cols-[minmax(0,1fr)_24rem]"
+      class="info-layout grid grid-cols-[minmax(0,1fr)] gap-12 lg:grid-cols-[minmax(0,1fr)_20rem] xl:grid-cols-[minmax(0,1fr)_22rem] 2xl:grid-cols-[minmax(0,1fr)_24rem]"
     >
       <div
         id="anime-tab-panel"
@@ -109,12 +110,7 @@ const sections = getDetailSections({
           timeline={timeline}
         />
       </div>
-      <aside
-        aria-label="Anime information"
-        class="border-border flex min-w-0 flex-col gap-10 lg:sticky lg:top-32 lg:self-start lg:border-l lg:pl-8"
-      >
-        <AnimeInfoAside full={full} sourceMangaHref={sourceMangaHref} />
-      </aside>
+      <AnimeInfoAside full={full} sourceMangaHref={sourceMangaHref} />
     </div>
   </div>
 </article>

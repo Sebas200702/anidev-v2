@@ -9,7 +9,6 @@
 
 export { default as ColumnChart } from './column-chart.astro'
 export { default as EntityHero } from './entity-hero.astro'
-export { default as EntityInfo } from './entity-info.astro'
 export { default as EntityPage } from './entity-page.astro'
 export { default as EntitySection } from './entity-section.astro'
 export { default as EntityTabs } from './entity-tabs.astro'

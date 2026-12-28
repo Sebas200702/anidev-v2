@@ -1,6 +1,6 @@
 /**
- * Public exports of the entity links section.
+ * Public exports of the entity links.
  *
  * @module domains/people/components/entity-links
  */
-export { default as EntityLinks } from './entity-links.astro'
+export { buildLinksGroup } from './links'

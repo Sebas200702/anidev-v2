@@ -7,7 +7,6 @@
 import type { ShowcaseEntry } from '@components/showcase'
 import { awardCardsEntry } from './entries-awards'
 import { CharacterDetails } from '@people/components/character-details'
-import { EntityLinks } from '@people/components/entity-links'
 import { PeopleMediaSection } from '@people/components/media-section'
 import { PersonDetails } from '@people/components/person-details'
 import { TmdbCredit } from '@people/components/tmdb-credit'
@@ -25,7 +24,7 @@ export const peopleProfileShowcaseEntries: readonly ShowcaseEntry[] = [
     slug: 'character-details',
     title: 'CharacterDetails',
     owner: 'people',
-    summary: 'Character page: hero, information facts and dub languages.',
+    summary: 'Character page: hero, sections and information card.',
     component: CharacterDetails,
     fixture: {
       tab: 'overview',
@@ -61,7 +60,7 @@ export const peopleProfileShowcaseEntries: readonly ShowcaseEntry[] = [
     slug: 'person-details',
     title: 'PersonDetails',
     owner: 'people',
-    summary: 'Staff page: information facts and external links.',
+    summary: 'Staff page: hero, sections and information card.',
     component: PersonDetails,
     fixture: {
       tab: 'overview',
@@ -112,16 +111,6 @@ export const peopleProfileShowcaseEntries: readonly ShowcaseEntry[] = [
       label: `${count} portrait${count === 1 ? '' : 's'}`,
       values: { media: JSON.stringify(mediaItemsFixture(count)) },
     })),
-  },
-  {
-    slug: 'entity-links',
-    title: 'EntityLinks',
-    owner: 'people',
-    summary: 'External links of an artist, person or studio.',
-    component: EntityLinks,
-    fixture: { links: personProfileFixture.links },
-    controls: [{ name: 'links', label: 'Links', kind: 'json' }],
-    stageClass: 'max-w-sm',
   },
   awardCardsEntry,
   notableWorksEntry,

@@ -4,17 +4,19 @@
  *
  * @module domains/search/components/search-results/results-list
  * @remarks
- * Characters, artists and staff, and songs have their own rows; anime and
- * manga use {@link SearchListRow}.
+ * Characters, artists and staff, songs, studios and magazines have their own
+ * rows; anime and manga use {@link SearchListRow}. The first song covers, where
+ * rows are the default, are fetched first ({@link getCoverPriority}).
  */
-import { picturePriority } from '@components/picture/priority'
 import { SearchCharacterRow } from '@search/components/search-character-card'
 import { SearchListRow } from '@search/components/search-list-row'
 import { SearchPersonRow } from '@search/components/search-person-card'
+import { SearchProducerRow } from '@search/components/search-producer-card'
 import { SearchSongCard } from '@search/components/search-song-card'
 import type { SearchResultRow } from '@search/mappers/search-result-row'
 import type { CharacterSearchCard } from '@search/services/catalog-search'
 import { LIST_VIEW_CLASSES } from './constants'
+import { getCoverPriority } from './priority'
 import type { SearchRowLayout } from './types'
 
 interface Props {
@@ -23,16 +25,16 @@ interface Props {
   rows: SearchResultRow[]
   characters: CharacterSearchCard[]
   layout: SearchRowLayout
-  /** Rows loaded eagerly. */
-  eagerRows: number
 }
 
-const { heading, rows, characters, layout, eagerRows } = Astro.props as Props
+const { heading, rows, characters, layout } = Astro.props as Props
 const isSongs = layout === 'songs'
-const ListCard = isSongs ? SearchSongCard : SearchListRow
+// Anime rows arrive with the default layout; only their type tells them apart.
+const isPeople = layout === 'people'
+const isCompanies = layout === 'list'
 ---
 
-<ul aria-label={heading} class={isSongs ? LIST_VIEW_CLASSES.songs : LIST_VIEW_CLASSES.rows}>
+<ul data-view="list" aria-label={heading} class={isSongs ? LIST_VIEW_CLASSES.songs : LIST_VIEW_CLASSES.rows}>
   {characters.map((card) => (
     <li class="flex min-w-0 flex-col">
       <SearchCharacterRow character={card} />
@@ -40,10 +42,16 @@ const ListCard = isSongs ? SearchSongCard : SearchListRow
   ))}
   {rows.map((row, index) => (
     <li class="flex min-w-0 flex-col">
-      {layout === 'people' ? (
+      {row.type === 'anime' ? (
+        <SearchListRow row={row} />
+      ) : isPeople ? (
         <SearchPersonRow row={row} />
+      ) : isCompanies ? (
+        <SearchProducerRow row={row} />
+      ) : isSongs ? (
+        <SearchSongCard row={row} priority={getCoverPriority(index)} />
       ) : (
-        <ListCard row={row} priority={picturePriority(index, eagerRows)} />
+        <SearchListRow row={row} />
       )}
     </li>
   ))}

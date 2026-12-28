@@ -4,7 +4,8 @@
  * @module domains/settings/catalog/pages/discover
  * @remarks
  * Every choice stays in the browser and marks `<html>`, so the pages the edge
- * cache serves are the same for everybody.
+ * cache serves are the same for everybody. `site.search.view` keeps its old
+ * key and drives every list; `default` marks nothing.
  */
 import {
   IconArrowsSort,
@@ -51,22 +52,23 @@ export const discoverPage: SettingsPage = {
           ),
           fallback: ['score', 'meta', 'status', 'rank'],
         },
+        {
+          path: 'site.search.view',
+          label: 'Show lists as',
+          hint: 'Default keeps the layout of each list. The switch on a list changes this too.',
+          icon: IconLayoutGrid,
+          control: segments(
+            option('default', 'Default'),
+            option('grid', 'Grid', IconLayoutGrid),
+            option('list', 'List', IconLayoutList)
+          ),
+          fallback: 'default',
+        },
       ],
     },
     {
       title: 'Search',
       settings: [
-        {
-          path: 'site.search.view',
-          label: 'Show results as',
-          hint: 'Phones always show a list.',
-          icon: IconLayoutGrid,
-          control: segments(
-            option('grid', 'Grid', IconLayoutGrid),
-            option('list', 'List', IconLayoutList)
-          ),
-          fallback: 'grid',
-        },
         {
           path: 'site.search.sort',
           label: 'Start with',

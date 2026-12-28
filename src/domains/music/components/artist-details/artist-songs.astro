@@ -6,7 +6,8 @@
  * @remarks
  * Reuses the music catalog's list row (`SearchSongCard`), so a theme looks
  * and plays like in the search. With `tabHref` it is the Overview summary
- * (the head of the list plus "View all N"); without it, one page of the
+ * (the head of the list plus "View all N", following the view preference);
+ * without it, one page of the
  * Songs tab with the Grid/List switch (opens on the list) and pagination.
  */
 import { ENTITY_CARD_GRID, EntitySection } from '@components/entity-page'
@@ -34,6 +35,7 @@ const hasMore = total > rows.length
   title="Songs"
   kanji="楽曲"
   view={tabHref ? undefined : 'list'}
+  defaultView="list"
   viewAllHref={tabHref && hasMore ? tabHref : undefined}
   viewAllLabel={`View all ${total.toLocaleString('en-US')}`}
 >
@@ -46,19 +48,15 @@ const hasMore = total > rows.length
       ))
     }
   </ul>
-  {
-    !tabHref && (
-      <div data-view="grid" class="@container">
-        <ul class={ENTITY_CARD_GRID}>
-          {rows.map((row) => (
-            <li class="min-w-0">
-              <SearchSongTile row={row} sizes="(min-width: 768px) 180px, 48vw" />
-            </li>
-          ))}
-        </ul>
-      </div>
-    )
-  }
+  <div data-view="grid" class="@container">
+    <ul class={ENTITY_CARD_GRID}>
+      {rows.map((row) => (
+        <li class="min-w-0">
+          <SearchSongTile row={row} sizes="(min-width: 768px) 180px, 48vw" />
+        </li>
+      ))}
+    </ul>
+  </div>
   {
     !tabHref && (
       <ArtistPagination

@@ -1,10 +1,36 @@
-/* Grid/List switch: a `data-view-root` shows the layout its radio names. */
-[data-view-root]:has(input[value="grid"]:checked) [data-view="list"],
-[data-view-root]:has(input[value="list"]:checked) [data-view="grid"] {
+/* Grid/List: `<html data-search-view>` holds the one preference of every list
+   (set before paint); without it each `data-view-root` keeps its default. */
+:root[data-search-view="grid"] [data-view-root] [data-view="list"],
+:root[data-search-view="list"] [data-view-root] [data-view="grid"],
+:root:not([data-search-view]) [data-view-root="grid"] [data-view="list"],
+:root:not([data-search-view]) [data-view-root="list"] [data-view="grid"] {
   display: none;
 }
 
-/* Restyles a single layout while "List" is chosen. */
+/* The switch shows the preference before its script checks the radio. */
+:root[data-search-view] [data-view-switch] input + span {
+  background: transparent;
+  color: var(--color-on-surface-muted);
+}
+:root[data-search-view="grid"] [data-view-switch] input[value="grid"] + span,
+:root[data-search-view="list"] [data-view-switch] input[value="list"] + span {
+  background: var(--color-brand-700);
+  color: var(--color-on-brand);
+}
+
+@media (scripting: none) {
+  [data-view-switch] {
+    display: none;
+  }
+}
+
+/* Restyles a single markup while it shows as a list. */
 @custom-variant list-view (
-  &:is(:where([data-view-root]:has(input[value="list"]:checked)) *)
+  &:is(
+    :where(
+        :root[data-search-view="list"] [data-view-root],
+        :root:not([data-search-view]) [data-view-root="list"]
+      )
+      *
+  )
 );

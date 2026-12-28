@@ -1,0 +1,61 @@
+---
+/**
+ * InfoCard — the information card beside the sections of a detail page.
+ *
+ * @module shared/components/info-card
+ * @remarks
+ * One card for anime, manga, character, staff, artist, studio and magazine;
+ * songs have none. It takes ready groups and fetches nothing; blanks and
+ * empty groups are dropped, and without anything left no card is drawn.
+ *
+ * From `lg` it sticks under the header with its own scroll, never taller than
+ * the screen nor than the column of sections beside it (its wrapper is taken
+ * out of the row's height). The scroll is a named region, a tab stop while it
+ * overflows, and hands the wheel on to the page at its ends. Below `lg` it is
+ * stacked with no inner scroll. The default slot closes the card (credits).
+ *
+ * @example
+ * ```astro
+ * <InfoCard label="Studio information" groups={groups} />
+ * ```
+ */
+import SectionHeading from '@components/section-heading/section-heading.astro'
+import InfoCardGroup from './info-card-group.astro'
+import { pruneGroups } from './helpers'
+import type { InfoGroup } from './types'
+
+interface Props {
+  /** Accessible name of the aside (`Anime information`). */
+  label: string
+  groups: InfoGroup[]
+}
+
+const { label, groups } = Astro.props as Props
+const visible = pruneGroups(groups)
+---
+
+{
+  visible.length > 0 && (
+    <aside aria-label={label} class="info-card">
+      <div class="info-card-rail">
+        <div class="info-card-box">
+          <SectionHeading headingId="information-heading" title="Information" kanji="情報" />
+          <div
+            class="info-card-scroll"
+            role="region"
+            aria-label="Information details"
+            tabindex="0"
+            data-info-scroll
+          >
+            {visible.map((group) => <InfoCardGroup group={group} />)}
+            <slot />
+          </div>
+        </div>
+      </div>
+    </aside>
+  )
+}
+
+<script>
+  import './script'
+</script>

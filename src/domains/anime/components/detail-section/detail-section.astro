@@ -35,18 +35,20 @@ interface Props {
   viewAllLabel?: string
   /** Tally beside the title (`64 episodes`). */
   count?: string
-  /** Adds the Grid/List switch, opening on this layout. */
+  /** Adds the Grid/List switch; this is the layout until a choice. */
   view?: CatalogView
+  /** Without a switch: the layout the preference replaces. */
+  defaultView?: CatalogView
 }
 
-const { id, title, viewAllHref, viewAllLabel, count, view } = Astro.props as Props
+const { id, title, viewAllHref, viewAllLabel, count, view, defaultView } = Astro.props as Props
 const headingId = `${id}-heading`
 ---
 
 <section
   id={id}
   aria-labelledby={headingId}
-  data-view-root={view ? '' : undefined}
+  data-view-root={view ?? defaultView}
   class="flex scroll-mt-36 flex-col gap-5"
 >
   <SectionHeading

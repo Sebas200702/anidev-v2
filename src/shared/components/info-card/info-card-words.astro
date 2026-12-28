@@ -1,0 +1,62 @@
+---
+/**
+ * InfoCardWords — a list of words or links: tags, companies, external links.
+ *
+ * @module shared/components/info-card/info-card-words
+ */
+import { getInfoRowIcon } from '@components/entity-page/helpers'
+import type { InfoWord } from './types'
+
+interface Props {
+  label?: string
+  words: InfoWord[]
+  shown?: number
+}
+
+const { label, words, shown = words.length } = Astro.props as Props
+const LabelIcon = label ? getInfoRowIcon(label) : undefined
+const parts = [words.slice(0, shown), words.slice(shown)]
+---
+
+<div class="info-role">
+  {
+    label && LabelIcon && (
+      <h4 class="info-label">
+        <LabelIcon aria-hidden="true" className="info-icon" strokeWidth={2} />
+        {label}
+      </h4>
+    )
+  }
+  {
+    parts.map((part, index) => {
+      if (part.length === 0) return null
+      const list = (
+        <ul class="info-words">
+          {part.map(({ name, href, external }) => (
+            <li>
+              {href ? (
+                <a
+                  href={href}
+                  target={external ? '_blank' : undefined}
+                  rel={external ? 'noopener noreferrer' : undefined}
+                >
+                  {name}
+                </a>
+              ) : (
+                name
+              )}
+            </li>
+          ))}
+        </ul>
+      )
+      return index === 0 ? (
+        list
+      ) : (
+        <details class="info-more">
+          <summary>Show all {words.length}</summary>
+          {list}
+        </details>
+      )
+    })
+  }
+</div>

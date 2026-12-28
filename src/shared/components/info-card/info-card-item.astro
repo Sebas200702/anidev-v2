@@ -1,0 +1,40 @@
+---
+/**
+ * InfoCardItem — a work, person or company row with its art.
+ *
+ * @module shared/components/info-card/info-card-item
+ * @remarks Without art, or until a logo loads, the initials stand in.
+ */
+import Picture from '@components/picture/picture.astro'
+import { getInitials } from '@utils/initials'
+import { IconArrowRight } from '@tabler/icons-react'
+import type { InfoItem } from './types'
+
+interface Props {
+  item: InfoItem
+}
+
+const { title, meta, href, imageUrl, isLogo } = (Astro.props as Props).item
+const Tag = href ? 'a' : 'div'
+---
+
+<li>
+  <Tag href={href} class="info-item">
+    <span class:list={['info-art', isLogo && 'info-art-logo']}>
+      {(isLogo || !imageUrl) && <b aria-hidden="true">{getInitials(title)}</b>}
+      {
+        imageUrl &&
+          (isLogo ? (
+            <img src={imageUrl} alt="" loading="lazy" data-info-logo />
+          ) : (
+            <Picture imageUrl={imageUrl} alt="" width={56} height={84} />
+          ))
+      }
+    </span>
+    <span class="info-item-text">
+      <b>{title}</b>
+      {meta && <small>{meta}</small>}
+    </span>
+    {href && <IconArrowRight aria-hidden="true" className="info-icon info-arrow" />}
+  </Tag>
+</li>

@@ -80,6 +80,8 @@ describe('character search cards', () => {
     const list = read('components/search-results/results-list.astro')
     expect(list).toContain('<SearchCharacterRow')
     expect(list).toContain('<SearchPersonRow')
-    expect(results).toContain('list: SearchProducerRow')
+    // Studios and magazines: logo tiles, and rows in the list view.
+    expect(results).toContain('list: SearchProducerCard')
+    expect(list).toContain('<SearchProducerRow')
   })
 })

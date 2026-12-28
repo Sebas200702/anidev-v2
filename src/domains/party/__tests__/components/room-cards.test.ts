@@ -53,6 +53,13 @@ describe('open rooms', () => {
     expect(list).toContain('data-view="grid"')
     expect(list).toContain('data-view="list"')
   })
+
+  it('lets the view preference pick the layout, on every screen', () => {
+    const list = read('open-rooms/open-rooms.astro')
+    expect(list).toContain('data-view-root="grid"')
+    expect(list).toContain('<ViewSwitch')
+    expect(list).not.toMatch(/(max-md|md):hidden/)
+  })
 })
 
 describe('describeRoom', () => {

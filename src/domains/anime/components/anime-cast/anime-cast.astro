@@ -4,11 +4,11 @@
  *
  * @module domains/anime/components/anime-cast
  * @remarks
- * Poster grid ({@link CastCard}): each character and their voice actor
- * split by a diagonal. Overview passes `limit`
+ * Poster grid ({@link CastCard}), or rows ({@link CastRow}) by the view
+ * preference: each character and their voice actor. Overview passes `limit`
  * + `viewAllHref` (a Japanese-only summary linking to the Characters tab);
  * the tab omits `limit`, shows every character, adds the Grid/List switch
- * ({@link CastRow}) and a dub-language
+ * and a dub-language
  * picker (`script.ts`) that swaps every card's voice actor.
  *
  * @example
@@ -63,6 +63,7 @@ const languageCss = hasLanguagePicker ? buildCastLanguageCss(languages) : ''
   viewAllLabel={`View all ${total}`}
   count={isFull ? `${total} characters` : undefined}
   view={isFull ? 'grid' : undefined}
+  defaultView="grid"
 >
   <div data-cast class="@container flex flex-col gap-5">
     {
@@ -92,10 +93,8 @@ const languageCss = hasLanguagePicker ? buildCastLanguageCss(languages) : ''
         ))
       }
     </ul>
-    {isFull && (
-      <ul data-view="list" class="divide-border flex flex-col divide-y">
-        {shown.map((character) => <CastRow character={character} languages={languages} />)}
-      </ul>
-    )}
+    <ul data-view="list" class:list={['divide-border flex flex-col divide-y', getPhoneHideClass(phoneLimit)]}>
+      {shown.map((character) => <CastRow character={character} languages={languages} />)}
+    </ul>
   </div>
 </DetailSection>

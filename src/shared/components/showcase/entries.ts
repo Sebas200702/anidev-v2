@@ -10,9 +10,11 @@ import { closingCtaShowcaseEntries } from './entries-closing-cta'
 import { contentShowcaseEntries } from './entries-content'
 import { continueShowcaseEntries } from './entries-continue'
 import { designSystemShowcaseEntries } from './entries-design-system'
+import { discordShowcaseEntries } from './entries-discord'
 import { feedbackShowcaseEntries } from './entries-feedback'
 import { genreShowcaseEntries } from './entries-genre'
 import { headingShowcaseEntries } from './entries-heading'
+import { infoCardShowcaseEntries } from './entries-info-card'
 import { iconShowcaseEntries } from './entries-icons'
 import { mediaShowcaseEntries } from './entries-media'
 import { pixelArtShowcaseEntries } from './entries-pixel-art'
@@ -48,6 +50,7 @@ export const sharedShowcaseEntries: readonly ShowcaseEntry[] = [
   ...pictureCreditShowcaseEntries,
   ...aboutShowcaseEntries,
   ...closingCtaShowcaseEntries,
+  ...discordShowcaseEntries,
   ...apiDocsShowcaseEntries,
   ...designSystemShowcaseEntries,
   ...mediaShowcaseEntries,
@@ -61,6 +64,7 @@ export const sharedShowcaseEntries: readonly ShowcaseEntry[] = [
   ...cardPatternShowcaseEntries,
   ...genreShowcaseEntries,
   ...tagGroupShowcaseEntries,
+  ...infoCardShowcaseEntries,
   ...viewSwitchShowcaseEntries,
   ...headingShowcaseEntries,
   ...pixelArtShowcaseEntries,

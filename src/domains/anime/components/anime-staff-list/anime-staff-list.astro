@@ -8,7 +8,8 @@
  * arrow). Overview passes `limit`
  * + `viewAllHref` (summary linking to the Staff tab); the tab omits `limit`
  * and lists everyone, three columns from `xl`, with a Grid/List switch
- * ({@link StaffGrid}) that opens on the list.
+ * ({@link StaffGrid}) that opens on the list. The summary follows the same
+ * preference without a switch.
  *
  * @example
  * ```astro
@@ -47,6 +48,7 @@ const isFull = limit === undefined
   viewAllLabel={`View all ${total}`}
   count={isFull ? `${total} people` : undefined}
   view={isFull ? 'list' : undefined}
+  defaultView="list"
 >
   <ul
     data-view="list"
@@ -69,5 +71,5 @@ const isFull = limit === undefined
       ))
     }
   </ul>
-  {isFull && <StaffGrid staff={shown} />}
+  <StaffGrid staff={shown} class={getPhoneHideClass(phoneLimit)} />
 </DetailSection>

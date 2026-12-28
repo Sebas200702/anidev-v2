@@ -1,6 +1,7 @@
 ---
 /**
- * NewsDay — the stories of one day under a section heading.
+ * NewsDay — the stories of one day under a section heading, as tiles (the
+ * default) or rows by the view preference.
  *
  * @module domains/news/components/news-day
  */
@@ -19,19 +20,25 @@ const { day, items } = Astro.props as Props
 const headingId = `news-day-${day}`
 ---
 
-<section aria-labelledby={headingId} data-news-day={day} class="flex flex-col gap-4">
+<section aria-labelledby={headingId} data-news-day={day} data-view-root="grid" class="flex flex-col gap-4">
   <SectionHeading
     headingId={headingId}
     title={dayTitle(day)}
     kanji={dayKanji(day)}
     count={storyCount(items.length)}
   />
-  <ul class="grid gap-y-1 lg:grid-cols-2 lg:gap-x-6">
+  <!-- One list: the client regroups its items by the viewer's days. -->
+  <ul class="list-view:grid-cols-1 list-view:gap-x-0 list-view:gap-y-1 list-view:lg:grid-cols-2 list-view:lg:gap-x-6 grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
     {
       items.map((story) => (
-        <li class="border-border flex min-w-0 flex-col gap-2 border-b py-2 md:flex-row md:items-center md:gap-3">
-          <NewsAgo publishedAt={story.card.publishedAt} />
-          <NewsCard story={story} isDated={false} />
+        <li class="list-view:border-b list-view:py-2 border-border flex min-w-0">
+          <div data-view="list" class="flex w-full min-w-0 flex-col gap-2 md:flex-row md:items-center md:gap-3">
+            <NewsAgo publishedAt={story.card.publishedAt} />
+            <NewsCard story={story} isDated={false} />
+          </div>
+          <div data-view="grid" class="flex w-full min-w-0">
+            <NewsCard story={story} view="tile" />
+          </div>
         </li>
       ))
     }

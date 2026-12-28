@@ -93,8 +93,8 @@ describe('getInfoRowIcon', () => {
     ['Hiatus', 'Progress'],
     ['Discontinued', 'Progress'],
     ['Also', 'InfoCircle'],
-    ['Chapters', 'InfoCircle'],
-    ['Volumes', 'InfoCircle'],
+    ['Chapters', 'List'],
+    ['Volumes', 'Books'],
   ])('keeps the glyph of %s', (label, name) => {
     expect(getInfoRowIcon(label).displayName).toBe(name)
   })

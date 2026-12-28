@@ -9,6 +9,7 @@
 import type { TopResultView } from '@search/components/search-top-result'
 import type { CatalogSearchAllGroup } from '@search/schemas'
 import type { LandingView } from '@search/services/search-page'
+import { searchCharacterCardFixture } from './search-character-card'
 import { searchAnimeFixture } from './search-state'
 
 /** The approved anime top result. */
@@ -60,7 +61,7 @@ export const searchLandingFixture: LandingView = {
   ],
 }
 
-/** All-page groups: anime with matches, the rest empty. */
+/** All-page groups: anime and characters with matches, the rest empty. */
 export const searchAllGroupsFixture: CatalogSearchAllGroup[] = [
   {
     type: 'anime',
@@ -70,5 +71,11 @@ export const searchAllGroupsFixture: CatalogSearchAllGroup[] = [
     error: false,
   },
   { type: 'manga', list: [], total: 0, error: false },
+  {
+    type: 'characters',
+    list: [searchCharacterCardFixture],
+    total: 1,
+    error: false,
+  },
   { type: 'studios', list: [], total: 0, error: false },
 ]

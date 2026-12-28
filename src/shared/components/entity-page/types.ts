@@ -29,7 +29,7 @@ export interface EntityTab {
   count?: number
 }
 
-/** One `dt`/`dd` pair of {@link EntityInfo}. */
+/** One label and value of an entity's information card. */
 export interface EntityInfoRow {
   label: string
   value: string
