@@ -4,13 +4,12 @@
  *
  * @module domains/manga/components/manga-chapter-list/chapter-row
  * @remarks
- * Number, thumbnail with the manga badge, title, release date and the
- * add-to-queue button. `reading.ts` sets `data-state` (`current` or `read`)
- * from the saved progress; the styles hang from it.
+ * A {@link module:shared/components/card-row} row: number, small book thumb,
+ * title, release date and the add-to-queue button. `reading.ts` sets
+ * `data-state` (`current` or `read`) from the saved progress; the current line
+ * comes from `card-row.css`, the dimming of read rows from here.
  */
-import { Icon } from '@components/icon'
 import Picture from '@components/picture/picture.astro'
-import { IconBook2 } from '@components/icon/icons'
 import { QueueAddButton } from '@components/queue-add-button'
 import { buildChapterHref } from '@manga/utils/manga-chapter-href'
 import { formatChapterDate } from './format'
@@ -30,37 +29,34 @@ const date = chapter.publishedAt ? formatChapterDate(chapter.publishedAt) : unde
 
 <li
   data-chapter-row={chapter.number}
-  class="group/row border-border data-[state=current]:bg-brand-950 data-[state=current]:shadow-[inset_3px_0_0_var(--color-brand-500)] grid h-16 grid-cols-[minmax(0,1fr)_2.75rem] items-center border-b last:border-b-0"
+  class="card-row group/row border-border min-h-18 border-b last:border-b-0"
 >
   <a
     href={buildChapterHref(malId, chapter.id)}
     data-chapter-id={chapter.id}
     data-chapter-number={chapter.number}
     aria-label={`Chapter ${chapter.number}: ${title}`}
-    class="hover:bg-surface-raised focus-visible:outline-focus grid h-full min-w-0 grid-cols-[3.75rem_2.75rem_auto_minmax(0,1fr)] content-center items-center gap-x-2 gap-y-0.5 pr-0.5 focus-visible:outline-2 focus-visible:-outline-offset-2 md:grid-cols-[4.75rem_3rem_minmax(0,1fr)_auto_6.875rem] md:gap-x-4.5 md:pr-2"
+    class="focus-visible:outline-focus rounded-editorial flex min-w-0 flex-1 items-center gap-3 p-2 focus-visible:outline-2 focus-visible:-outline-offset-2 md:gap-4"
   >
-    <span class="font-label text-on-surface group-data-[state=current]/row:text-brand-300 group-data-[state=read]/row:text-neutral-500 row-span-2 text-right text-xl font-bold tabular-nums md:row-span-1 md:text-22">
+    <span class="font-label text-on-surface group-data-[state=current]/row:text-brand-300 group-data-[state=read]/row:text-on-surface-muted w-11 shrink-0 text-right text-base font-bold tabular-nums md:w-15">
       {chapter.number}
     </span>
-    <span class="bg-surface-raised rounded-editorial group-data-[state=read]/row:opacity-40 relative row-span-2 size-11 overflow-hidden md:row-span-1 md:size-12">
+    <span aria-hidden="true" class="card-thumb card-thumb-book group-data-[state=read]/row:opacity-40">
       {chapter.thumbnailUrl && (
-        <Picture imageUrl={chapter.thumbnailUrl} alt="" width={48} height={48} imageStyles="size-full object-cover" />
+        <Picture imageUrl={chapter.thumbnailUrl} alt="" width={40} height={56} imageStyles="size-full object-cover" />
       )}
-      <span aria-hidden="true" class="bg-surface/85 text-brand-300 absolute right-0 bottom-0 grid size-4.5 place-items-center">
-        <Icon icon={IconBook2} class="size-3" aria-hidden="true" />
+    </span>
+    <span class="flex min-w-0 flex-1 flex-col items-start gap-1">
+      <span class="card-title group-data-[state=read]/row:text-on-surface-muted! max-w-full">
+        {title}
+      </span>
+      {date && (
+        <time datetime={chapter.publishedAt!} class="card-meta">{date}</time>
+      )}
+      <span class="hidden group-data-[state=current]/row:block">
+        <span class="card-meta text-on-surface!">Continue</span>
       </span>
     </span>
-    <span class="font-heading text-on-surface group-data-[state=read]/row:text-neutral-500 col-span-2 line-clamp-2 min-w-0 text-13 leading-tight font-bold md:col-span-1 md:line-clamp-1 md:text-15">
-      {title}
-    </span>
-    <span class="font-label text-brand-300 text-11 col-start-4 row-start-2 hidden justify-self-start font-bold tracking-[0.14em] uppercase group-data-[state=current]/row:block md:col-start-4 md:row-start-1">
-      Continue
-    </span>
-    {date && (
-      <time datetime={chapter.publishedAt!} class="font-label text-11 col-start-3 row-start-2 whitespace-nowrap tracking-[0.14em] text-neutral-400 uppercase md:col-start-5 md:row-start-1 md:text-right">
-        {date}
-      </time>
-    )}
   </a>
   <QueueAddButton
     request={{ kind: 'chapter', malId, chapterId: String(chapter.id), number: chapter.number, ...queue }}

@@ -23,9 +23,9 @@ const stories = await (Astro.props as Props).stories
     <div class="page-gutter pb-12">
       <section aria-labelledby="home-news-heading" class="flex flex-col gap-5">
         <SectionHeading headingId="home-news-heading" title="Latest news" kanji="速報" size="lg" viewAllHref="/news" />
-        <ul class="grid gap-3.5 md:grid-cols-2 md:gap-5 xl:grid-cols-3">
+        <ul class="grid gap-x-5 md:grid-cols-2 xl:grid-cols-3">
           {stories.map((story) => (
-            <li class="flex min-w-0"><NewsCard story={story} isCompact /></li>
+            <li class="border-border flex min-w-0 border-b"><NewsCard story={story} isCompact /></li>
           ))}
         </ul>
         <SectionViewAll title="Latest news" href="/news" placement="below" />

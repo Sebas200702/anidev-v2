@@ -1,8 +1,10 @@
 ---
 /**
  * EpisodeCard — one episode of the Episodes tab: a card, or a row in the list
- * view. The progress line ships hidden; `progress.ts` reveals it. An episode that
- * has not aired is no link and cannot be queued: it reads "Coming soon".
+ * view, on the shared card patterns (`card-patterns.css`): one markup, restyled
+ * by `list-view:`. The progress line ships hidden; `progress.ts` reveals it. An
+ * episode that has not aired is no link and cannot be queued: it reads
+ * "Coming soon".
  *
  * @module domains/anime/components/anime-episodes/episode-card
  */
@@ -24,51 +26,40 @@ const isLocked = !isReleased(episode.release, Date.now())
 const Tag = isLocked ? 'div' : 'a'
 ---
 
-<li class="group/queue list-view:py-2.5 relative min-w-0">
+<li class="card-tile group/queue list-view:py-0 relative min-w-0">
   <Tag
     href={isLocked ? undefined : `/anime/${malId}/episode/${episode.number}`}
     data-episode={isLocked ? undefined : episode.number}
-    class="group list-view:flex-row list-view:items-center list-view:gap-3 list-view:pr-14 flex flex-col gap-2.5"
+    class="group rounded-editorial focus-visible:outline-focus list-view:flex-row list-view:items-center list-view:gap-3 list-view:p-2 list-view:pr-15 list-view:hover:bg-surface-raised list-view:aria-[current=true]:shadow-[inset_2px_0_0_var(--color-brand-400)] flex flex-col gap-2 focus-visible:outline-2"
   >
-    <div data-spoiler="thumb" class="list-view:w-28 list-view:shrink-0 list-view:md:w-44 relative aspect-video w-full overflow-hidden rounded-[2px] bg-neutral-900 group-aria-[current=true]:shadow-[0_0_0_2px_var(--color-editorial-accent)]">
-      <Picture
-        imageUrl={episode.imageUrl}
-        smallImageUrl={toLqipUrl(episode.imageUrl)}
-        sizes="(min-width: 768px) 320px, 100vw"
-        widths={[320, 480, 640, 960]}
-        alt={episode.altImageText}
-        imageStyles={
-          isLocked
-            ? 'size-full opacity-40 grayscale'
-            : 'size-full transition-opacity group-hover:opacity-80'
-        }
-      />
-      {episode.duration && (
-        <span class="font-label list-view:hidden absolute bottom-2 left-2 bg-shade/75 px-1.5 py-0.5 text-11 text-neutral-50">
-          {episode.duration}
+    <span class="card-frame list-view:shrink-0 list-view:[filter:none]!">
+      <span data-spoiler="thumb" class="card-art card-wide list-view:w-24 list-view:md:w-32 list-view:rounded-[2px] list-view:[clip-path:none]!">
+        <Picture
+          imageUrl={episode.imageUrl}
+          smallImageUrl={toLqipUrl(episode.imageUrl)}
+          sizes="(min-width: 768px) 320px, 100vw"
+          widths={[320, 480, 640, 960]}
+          alt={episode.altImageText}
+          imageStyles={isLocked ? 'size-full opacity-40 grayscale' : 'size-full'}
+        />
+        {episode.duration && (
+          <span class="card-chip card-chip-end list-view:hidden">{episode.duration}</span>
+        )}
+        <span data-continue-bar hidden aria-hidden="true" class="list-view:inset-x-1 list-view:bottom-1 absolute inset-x-2 bottom-1 h-0.5 bg-neutral-50/30">
+          <span data-continue-fill class="block h-full bg-neutral-50"></span>
         </span>
-      )}
-      <span data-continue-bar hidden aria-hidden="true" class="absolute inset-x-0 bottom-0 h-0.5 bg-neutral-50/25">
-        <span data-continue-fill class="bg-editorial-accent block h-full"></span>
       </span>
-    </div>
-    <span class="list-view:gap-1.5 flex min-w-0 flex-col gap-2.5">
-    <span class="font-label text-brand-300 text-11 list-view:text-on-surface-muted list-view:tracking-[0.1em] list-view:uppercase tracking-[0.18em]">
-      EP {episode.number}
-      {episode.aired && !isLocked && (
-        <span class="text-on-surface-muted"> · {episode.aired}</span>
-      )}
-      {episode.duration && (
-        <span class="text-on-surface-muted list-view:inline hidden"> · {episode.duration}</span>
-      )}
     </span>
-    <span data-spoiler="title" class:list={[
-      'list-view:font-heading list-view:text-sm list-view:font-bold line-clamp-2 text-15 leading-snug font-semibold',
-      isLocked ? 'text-on-surface-muted' : 'group-hover:text-brand-300 text-neutral-50',
-    ]}>
-      {episode.title || `Episode ${episode.number}`}
-    </span>
-    {isLocked && <ComingSoon release={episode.release} />}
+    <span class="flex min-w-0 flex-col items-start gap-1">
+      <span data-spoiler="title" class:list={['card-title line-clamp-2', isLocked && 'text-on-surface-muted!']}>
+        {episode.title || `Episode ${episode.number}`}
+      </span>
+      <span class="card-meta list-view:whitespace-normal! max-w-full">
+        EP {episode.number}
+        {episode.aired && !isLocked && <> · {episode.aired}</>}
+        {episode.duration && <span class="list-view:inline hidden"> · {episode.duration}</span>}
+      </span>
+      {isLocked && <ComingSoon release={episode.release} />}
     </span>
   </Tag>
   {!isLocked && (
@@ -83,7 +74,7 @@ const Tag = isLocked ? 'div' : 'a'
         artworkUrl: episode.imageUrl || undefined,
       }}
       variant="overlay"
-      class="list-view:static list-view:size-11 list-view:border-transparent list-view:bg-transparent list-view:text-on-surface-muted list-view:pointer-fine:opacity-100 pointer-events-auto absolute top-2 right-2"
+      class="list-view:static list-view:mr-2 list-view:size-11 list-view:border-transparent list-view:bg-transparent list-view:text-on-surface-muted list-view:pointer-fine:opacity-100 pointer-events-auto absolute top-2 right-2"
     />
   </div>
   )}

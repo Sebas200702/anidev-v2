@@ -45,9 +45,9 @@ export const buildRelatedItems = (
   ]
 }
 
-/** The same items as catalog list rows, with the relation under the title. */
+/** The same items as catalog list rows, the relation leading the meta line. */
 export const toRelatedRows = (items: RelatedItem[]): SearchResultRow[] =>
-  items.map(({ label, anime, row }) => ({
-    ...(anime ? mapAnimeListRows([anime])[0] : row),
-    subtitle: label,
-  }))
+  items.map(({ label, anime, row }) => {
+    const base = anime ? mapAnimeListRows([anime])[0] : row
+    return { ...base, meta: [label, base.meta].filter(Boolean).join(' · ') }
+  })

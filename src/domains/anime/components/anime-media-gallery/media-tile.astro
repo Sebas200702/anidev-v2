@@ -5,7 +5,8 @@
  * @module domains/anime/components/anime-media-gallery/media-tile
  * @remarks
  * `shape` sets the grid span ({@link TILE_SPAN_CLASSES}); the image fills the
- * cell with `object-cover` (transparent clear art, logos and icons use
+ * cell above its kind label (pixel corners, `card-patterns.css`) with
+ * `object-cover` (transparent clear art, logos and icons use
  * `object-contain` with padding so they are not cropped). Images are viewer items (`data-viewer-group`) whose `href` is the
  * full-size file, so without JS the link still opens it. Videos have no
  * thumbnail, so they reuse the anime banner under a play glyph. A YouTube
@@ -82,51 +83,47 @@ const linkProps = trailerRef
 <li
   data-media-kind={getMediaCategory(item)}
   data-tile-shape={shape}
-  class:list={['relative min-w-0', TILE_SPAN_CLASSES[shape]]}
+  class:list={['card-tile relative flex min-w-0 flex-col gap-1.5', TILE_SPAN_CLASSES[shape]]}
 >
   <Tag
     href={trailerRef ? undefined : item.url}
     {...linkProps}
-    class:list={[
-      'group border-border hover:border-border-strong focus-visible:outline-focus relative block h-full w-full cursor-pointer overflow-hidden rounded-lg border text-left focus-visible:outline-2 focus-visible:outline-offset-2',
-      // Manga volume covers stand like books, with their spines.
-      item.mediaType.toLowerCase() === 'volume' && 'manga-spine',
-      isLogo ? 'bg-neutral-400' : 'bg-surface-raised',
-    ]}
+    class="focus-visible:outline-focus rounded-editorial flex min-h-0 w-full flex-1 cursor-pointer flex-col text-left focus-visible:outline-2 focus-visible:outline-offset-4"
   >
-    <Picture
-      imageUrl={imageUrl}
-      smallImageUrl={hasPreview ? toLqipUrl(imageUrl) : ''}
-      sizes={TILE_SIZES[shape] ?? '(min-width: 768px) 33vw, 50vw'}
-      widths={[320, 480, 640, 960, 1280]}
-      imageStyles={`h-full w-full transition-transform duration-300 group-hover:scale-[1.03] motion-reduce:transition-none ${isArt ? '*:object-contain! *:p-4' : ''}`}
-      alt=""
-    />
-    {
-      !isLogo && (
+    <span class="card-frame min-h-0 flex-1">
+      <span
+        class:list={[
+          'block h-full',
+          // Manga volume covers stand like books, with their spines.
+          item.mediaType.toLowerCase() === 'volume' && 'manga-spine',
+        ]}
+      >
         <span
-          aria-hidden="true"
-          class="from-scrim/70 absolute inset-x-0 bottom-0 h-1/3 bg-linear-to-t to-transparent"
-        />
-      )
-    }
-    {
-      isVideo && (
-        <span class="bg-editorial-accent text-on-brand rounded-editorial shadow-hard-sm absolute top-1/2 left-1/2 flex size-12 -translate-1/2 items-center justify-center transition-transform duration-200 group-hover:scale-105 motion-reduce:transition-none">
-          <Icon icon={IconPlayerPlay} class="size-5" strokeWidth={2} aria-hidden="true" />
-        </span>
-      )
-    }
-    {
-      hasKindTag && (
-        <span
-          class="plate-label text-on-surface bg-surface/85 rounded-editorial absolute bottom-2 left-2 px-2 py-1 before:hidden"
+          class:list={[
+            'relative block h-full overflow-hidden [clip-path:var(--card-pixels)]',
+            isLogo ? 'bg-neutral-400' : 'bg-surface-raised',
+          ]}
         >
-          {kindLabel}
+          <Picture
+            imageUrl={imageUrl}
+            smallImageUrl={hasPreview ? toLqipUrl(imageUrl) : ''}
+            sizes={TILE_SIZES[shape] ?? '(min-width: 768px) 33vw, 50vw'}
+            widths={[320, 480, 640, 960, 1280]}
+            imageStyles={`h-full w-full ${isArt ? '*:object-contain! *:p-4' : ''}`}
+            alt=""
+          />
+          {
+            isVideo && (
+              <span class="bg-editorial-accent text-on-brand rounded-editorial shadow-hard-sm absolute top-1/2 left-1/2 flex size-12 -translate-1/2 items-center justify-center">
+                <Icon icon={IconPlayerPlay} class="size-5" strokeWidth={2} aria-hidden="true" />
+              </span>
+            )
+          }
         </span>
-      )
-    }
+      </span>
+    </span>
   </Tag>
+  {hasKindTag && <span aria-hidden="true" class="card-meta">{kindLabel}</span>}
   {
     trailerRef && (
       <a
@@ -135,7 +132,7 @@ const linkProps = trailerRef
         rel="noopener noreferrer"
         aria-label={`Open on YouTube: ${kindLabel} of ${title} (opens in a new tab)`}
         title="Open on YouTube"
-        class="bg-surface/85 text-on-surface hover:bg-surface focus-visible:outline-focus rounded-editorial absolute top-2 right-2 grid size-8 place-items-center focus-visible:outline-2 focus-visible:outline-offset-2"
+        class="bg-surface/85 text-on-surface hover:bg-surface focus-visible:outline-focus rounded-editorial absolute top-2 right-2 grid size-11 place-items-center md:size-8 focus-visible:outline-2 focus-visible:outline-offset-2"
       >
         <Icon icon={IconExternalLink} class="size-4" strokeWidth={2} aria-hidden="true" />
       </a>

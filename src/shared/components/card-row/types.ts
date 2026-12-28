@@ -21,4 +21,6 @@ export interface CardRowProps {
   arrow?: boolean
   /** Marks the row in use (accent line). */
   current?: boolean
+  /** Heading level of the title, where rows sit under a section heading. */
+  level?: 2 | 3
 }

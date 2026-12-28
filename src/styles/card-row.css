@@ -11,10 +11,14 @@
 .card-row:hover {
   background: var(--color-surface-raised);
 }
-.card-row[aria-current="true"] {
+.card-row[aria-current="true"],
+.card-row[aria-current="page"],
+.card-row[data-state="current"] {
   box-shadow: inset 2px 0 0 var(--color-brand-400);
 }
 .card-row[aria-current="true"] .card-title,
+.card-row[aria-current="page"] .card-title,
+.card-row[data-state="current"] .card-title,
 .card-row:has(:focus-visible) .card-title {
   color: var(--color-focus);
 }

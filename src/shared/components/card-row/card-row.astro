@@ -8,7 +8,7 @@
  * (beside the title), `status` (before the meta line), `under` (extra lines),
  * `end` (score or other right end, inside the link) and the default one for
  * an action beside the link. A row without `href` may link its title alone
- * (`titleHref`). The title is never cut.
+ * (`titleHref`). The title is never cut; `level` makes it a heading.
  *
  * @example
  * ```astro
@@ -21,7 +21,7 @@ import { Icon } from '@components/icon'
 import { IconArrowRight } from '@components/icon/icons'
 import type { CardRowProps } from './types'
 
-const { title, titleEnglish, titleJapanese, titleHref, href, meta, thumb = 'portrait', arrow = false, current = false } =
+const { title, titleEnglish, titleJapanese, titleHref, href, meta, thumb = 'portrait', arrow = false, current = false, level } =
   Astro.props as CardRowProps
 const Tag = href ? 'a' : 'div'
 const isTitleLink = Boolean(titleHref) && !href
@@ -35,7 +35,7 @@ const Title = isTitleLink ? 'a' : 'span'
     </span>
     <span class="flex min-w-0 flex-1 flex-col items-start gap-1">
       <span class="flex max-w-full min-w-0 items-start gap-2">
-        <Title href={isTitleLink ? titleHref : undefined} data-title-en={titleEnglish || undefined} data-title-ja={titleJapanese || undefined} class:list={['card-title min-w-0', isTitleLink && 'focus-visible:outline-focus relative z-1 focus-visible:outline-2']}>{title}</Title>
+        <Title href={isTitleLink ? titleHref : undefined} role={level ? 'heading' : undefined} aria-level={level} data-title-en={titleEnglish || undefined} data-title-ja={titleJapanese || undefined} class:list={['card-title min-w-0', isTitleLink && 'focus-visible:outline-focus relative z-1 focus-visible:outline-2']}>{title}</Title>
         <slot name="tag" />
       </span>
       {

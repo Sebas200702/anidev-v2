@@ -1,6 +1,7 @@
 ---
 /**
  * ArticleCard — the one catalog card of an article: its main call to action.
+ * @remarks A lead piece: art with pixel corners and no panel around it.
  *
  * @module domains/news/components/article-card
  */
@@ -15,14 +16,16 @@ interface Props {
 const { subject } = Astro.props as Props
 ---
 
-<section aria-labelledby="news-subject" class="bg-surface-raised border-border-strong rounded-editorial shadow-hard flex gap-4 border p-4">
-  <span class="w-24 flex-none self-start">
-    <Picture imageUrl={subject.coverUrl} alt="" aspectRatio="2 / 3" imageStyles="w-full" imgStyles="size-full object-cover" sizes="96px" widths={[160, 320, 480]} width={96} height={144} />
+<section aria-labelledby="news-subject" class="flex items-center gap-4 md:gap-5">
+  <span class="w-24 flex-none md:w-35">
+    <span class="card-art">
+      <Picture imageUrl={subject.coverUrl} alt="" imageStyles="size-full" imgStyles="size-full object-cover" sizes="(min-width: 768px) 140px, 96px" widths={[160, 320, 480]} />
+    </span>
   </span>
-  <div class="flex min-w-0 flex-col items-start gap-1.5">
-    {subject.meta && <p class="plate-label">{subject.meta}</p>}
-    <h2 id="news-subject" class="font-heading text-on-surface line-clamp-4 text-lg leading-tight font-bold wrap-anywhere" data-title-en={subject.titleEnglish || undefined} data-title-ja={subject.titleJapanese || undefined}>{subject.name}</h2>
+  <div class="flex min-w-0 flex-col items-start gap-2">
+    <p class="card-meta whitespace-normal">{['In this story', subject.meta].filter(Boolean).join(' · ')}</p>
+    <h2 id="news-subject" class="font-heading text-on-surface line-clamp-4 text-lg leading-tight font-bold wrap-anywhere md:text-2xl" data-title-en={subject.titleEnglish || undefined} data-title-ja={subject.titleJapanese || undefined}>{subject.name}</h2>
     {subject.company && <p class="text-on-surface-muted text-sm">{subject.company}</p>}
-    <a href={subject.href} class="button-primary mt-auto min-h-11">{VIEW_LABELS[subject.type]}</a>
+    <a href={subject.href} class="button-primary mt-1 min-h-11">{VIEW_LABELS[subject.type]}</a>
   </div>
 </section>

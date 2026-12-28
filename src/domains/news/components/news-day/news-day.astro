@@ -26,10 +26,10 @@ const headingId = `news-day-${day}`
     kanji={dayKanji(day)}
     count={storyCount(items.length)}
   />
-  <ul class="grid gap-4 lg:grid-cols-2 lg:gap-x-6">
+  <ul class="grid gap-y-1 lg:grid-cols-2 lg:gap-x-6">
     {
       items.map((story) => (
-        <li class="flex min-w-0 flex-col gap-2 md:flex-row md:gap-3">
+        <li class="border-border flex min-w-0 flex-col gap-2 border-b py-2 md:flex-row md:items-center md:gap-3">
           <NewsAgo publishedAt={story.card.publishedAt} />
           <NewsCard story={story} />
         </li>

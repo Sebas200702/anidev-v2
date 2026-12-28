@@ -111,7 +111,8 @@
   display: block;
 }
 .card-tile:hover .card-frame,
-.card-tile:has(:focus-visible) .card-frame {
+.card-tile:has(:focus-visible) .card-frame,
+.card-tile:has([aria-current="true"]) .card-frame {
   filter: drop-shadow(2px 0 0 var(--card-ring))
     drop-shadow(-2px 0 0 var(--card-ring)) drop-shadow(0 2px 0 var(--card-ring))
     drop-shadow(0 -2px 0 var(--card-ring));
@@ -119,6 +120,10 @@
 .card-tile:has(:focus-visible) .card-frame {
   --card-ring: var(--color-focus);
 }
-.card-tile:has(:focus-visible) .card-title {
+.card-tile:has([aria-current="true"]) .card-frame {
+  --card-ring: var(--color-brand-400);
+}
+.card-tile:has(:focus-visible) .card-title,
+.card-tile:has([aria-current="true"]) .card-title {
   color: var(--color-focus);
 }

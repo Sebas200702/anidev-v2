@@ -1,7 +1,7 @@
 ---
 /**
  * RelatedRows — the list view of the related works: the catalog's list row,
- * with the relation under the title.
+ * with the relation leading the meta line.
  *
  * @module domains/anime/components/anime-related/related-rows
  */
@@ -16,7 +16,7 @@ interface Props {
 const { related } = Astro.props as Props
 const rows = mapAnimeListRows(related.map(({ anime }) => anime)).map((row, index) => ({
   ...row,
-  subtitle: related[index].relation,
+  meta: [related[index].relation, row.meta].filter(Boolean).join(' · '),
 }))
 ---
 

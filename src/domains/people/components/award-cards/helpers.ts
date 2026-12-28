@@ -26,7 +26,11 @@ export const CARD_CLAMP = [
 /** Win lines a closed section shows under one category. */
 export const WIN_LIMIT = 3
 
+/** Categories a closed section shows of one awarding body. */
+export const CATEGORY_LIMIT = 1
+
 const overflows = ({ wins, categories }: AwardGroup): boolean =>
+  categories.length > CATEGORY_LIMIT ||
   [wins, ...categories.map((category) => category.wins)].some(
     (list) => list.length > WIN_LIMIT
   )
