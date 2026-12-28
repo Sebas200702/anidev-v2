@@ -17,9 +17,9 @@ vi.mock('@search/services/welcome/cache', () => ({
 
 const m = vi.hoisted(() => ({
   list: vi.fn(),
-  source: vi.fn(),
-  manga: vi.fn(),
+  mangas: vi.fn(),
   themes: vi.fn(),
+  artists: vi.fn(),
   music: vi.fn(),
   week: vi.fn(),
   news: vi.fn(),
@@ -27,17 +27,14 @@ const m = vi.hoisted(() => ({
 vi.mock('@anime/services/anime-list', () => ({
   animeListService: { getAnimeListItems: m.list },
 }))
-vi.mock('@anime/services/anime-source-manga', () => ({
-  animeSourceMangaService: { findSourceManga: m.source },
+vi.mock('@search/repositories/welcome/repository', () => ({
+  welcomeRepository: { findSourceMangas: m.mangas, findThemes: m.themes },
 }))
-vi.mock('@anime/services/anime-music', () => ({
-  animeMusicService: { getMusicPage: m.themes },
+vi.mock('@music/repositories/music-relation', () => ({
+  musicRelationRepository: { findArtistsByMusicIds: m.artists },
 }))
 vi.mock('@anime/services/calendar', () => ({
   calendarService: { getWeek: m.week },
-}))
-vi.mock('@manga/services/manga-detail', () => ({
-  mangaDetailsService: { getMangaDetails: m.manga },
 }))
 vi.mock('@music/services/music-landing', () => ({
   musicLandingService: { getLanding: m.music },
@@ -71,33 +68,53 @@ const seeded = (seed: number) => () => {
 beforeEach(() => {
   vi.clearAllMocks()
   m.list.mockResolvedValue({ value: ids.map(card) })
-  m.source.mockImplementation(async (id: number) =>
-    id === 2 ? null : { malId: id + 100, title: `Manga ${id}` }
+  m.mangas.mockImplementation(async (animeIds: number[]) =>
+    animeIds
+      .filter((id) => id !== 2)
+      .map((id) => ({
+        animeId: id,
+        malId: id + 100,
+        title: `Manga ${id}`,
+        volumes: 23,
+        year: 2016,
+      }))
   )
-  m.manga.mockImplementation(async (id: number) => ({
-    value: { malId: id, volumes: 23, year: 2016 },
-  }))
-  m.themes.mockImplementation(async ({ malId }: { malId: number }) => ({
-    value: {
-      list:
-        malId === 3
-          ? []
-          : [
-              {
-                title: `Song ${malId}`,
-                url: `https://anidev.app/music/${malId}/song`,
-                coverUrl: `/media/music/${malId}/cover`,
-                artists: [{ name: 'LiSA' }],
-              },
-            ],
-    },
-  }))
+  m.themes.mockImplementation(async (animeIds: number[]) =>
+    animeIds
+      .filter((id) => id !== 3)
+      .map((id) => ({
+        animeId: id,
+        id: id * 10,
+        title: `Song ${id}`,
+        type: 'OP',
+        sequence: 1,
+        episodes: null,
+      }))
+  )
+  m.artists.mockImplementation(async (ids: number[]) =>
+    ids.map((musicId) => ({ musicId, name: 'LiSA', malId: null }))
+  )
   m.music.mockResolvedValue({ openings: [], endings: [], season: [] })
   m.week.mockResolvedValue([])
   m.news.mockResolvedValue([])
 })
 
 describe('welcomeService.getPage', () => {
+  it('reads the works in one lookup each, whatever their number', async () => {
+    await welcomeService.getPage(request, seeded(7))
+    expect(m.mangas).toHaveBeenCalledTimes(1)
+    expect(m.themes).toHaveBeenCalledTimes(1)
+    expect(m.artists).toHaveBeenCalledTimes(1)
+  })
+
+  it('builds the pool once for renders that miss together', async () => {
+    await Promise.all([
+      welcomeService.getPage(request, seeded(1)),
+      welcomeService.getPage(request, seeded(2)),
+    ])
+    expect(m.list).toHaveBeenCalledTimes(1)
+  })
+
   it('keeps only works with both a manga and a song', async () => {
     const { works } = await welcomeService.getPage(request, seeded(7))
     const found = works.map((work) => work.anime.malId)

@@ -25,7 +25,7 @@ const sqlOf = async (method: 'findDemographics' | 'findTypes') => {
 }
 
 const HAS_COVER =
-  /EXISTS \(SELECT 1 FROM manga_media mm WHERE mm\.manga_id = (x|m)\.mal_id AND mm\.media_type = 'cover'\)/g
+  /EXISTS \(SELECT 1 FROM manga_media mm WHERE mm\.manga_id = (x|manga)\.mal_id AND mm\.media_type = 'cover'\)/g
 
 describe('mangaLandingRepository covers', () => {
   it.each(['findDemographics', 'findTypes'] as const)(
@@ -71,7 +71,9 @@ describe('mangaLandingRepository shelf', () => {
     const sql = (await shelfSql()).sql.replace(/\s+/g, ' ')
 
     expect(sql).toContain(
-      'ORDER BY count(*) OVER (PARTITION BY c.language) DESC, c.language, c.number, c.id LIMIT 1'
+      'GROUP BY c.language ORDER BY count(*) DESC, c.language LIMIT 1'
     )
+    expect(sql).toContain('c.language = l.language ORDER BY c.number LIMIT 1')
+    expect(sql).not.toContain('OVER (PARTITION BY')
   })
 })

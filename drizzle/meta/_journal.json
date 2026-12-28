@@ -463,6 +463,13 @@
       "when": 1798418178963,
       "tag": "0065_media_credit",
       "breakpoints": true
+    },
+    {
+      "idx": 66,
+      "version": "7",
+      "when": 1798431681714,
+      "tag": "0066_safe_type_indexes",
+      "breakpoints": true
     }
   ]
 }

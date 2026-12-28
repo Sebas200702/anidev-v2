@@ -7,8 +7,9 @@ import type {
   GroupRow,
   MagazineRow,
   RankedRow,
+  ShelfRow,
 } from '@manga/repositories/manga-landing'
-import type { MangaGroup, RankedManga } from '@manga/types'
+import type { MangaGroup, RankedManga, ShelfManga } from '@manga/types'
 import { buildMediaUrl } from '@media/mappers/media-url'
 import { getMagazineLogo } from '@producer/utils/magazine-logo'
 
@@ -33,6 +34,13 @@ export const toRanked = (rows: readonly RankedRow[]): RankedManga[] =>
   rows.map((row) => ({
     ...row,
     status: row.status ?? '',
+    imageUrl: coverUrl(row.malId, 'large'),
+  }))
+
+export const toShelf = (rows: readonly ShelfRow[]): ShelfManga[] =>
+  rows.map((row) => ({
+    ...row,
+    chapterNumber: Number(row.chapterNumber),
     imageUrl: coverUrl(row.malId, 'large'),
   }))
 

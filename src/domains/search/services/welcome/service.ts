@@ -7,6 +7,7 @@
  * songs is drawn on every render, so each rebuild of the edge copy shows
  * others. A part that fails comes back empty and its section is left out.
  */
+import { singleFlight } from '@lib/cache/single-flight'
 import { musicLandingService } from '@music/services/music-landing'
 import type { MusicCard } from '@music/types'
 import { newsPageService } from '@news/services/news-pages'
@@ -47,7 +48,9 @@ export const welcomeService = {
   ): Promise<WelcomePage> {
     const [pool, songs, week, news] = await Promise.all([
       orElse(
-        welcomeCache.wrap('pool', loadPool),
+        singleFlight('search:welcome:pool', () =>
+          welcomeCache.wrap('pool', loadPool)
+        ),
         { works: [], posters: [] },
         'catalog'
       ),

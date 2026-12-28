@@ -96,6 +96,7 @@ export const GUARDED_PAYLOADS: Partial<Record<CacheVersionName, unknown>> = {
   animeFeature: { ...animeFeatureFixture, release: episodeRelease },
   musicLanding: musicLandingFixture,
   mangaLanding: { landing: mangaLandingFixture, today: todayChaptersFixture },
+  mangaTicket: mangaLandingFixture.shelf,
   animeCalendar: {
     week: calendarWeekFixture,
     season: calendarSeasonFixture,

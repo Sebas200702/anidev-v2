@@ -20,9 +20,11 @@ vi.mock('@manga/repositories/manga-landing/repository', () => ({
 }))
 vi.mock('@manga/cache/manga-landing/cache', () => ({
   mangaLandingCache: { wrap: (_: string, load: () => unknown) => load() },
+  mangaTicketCache: { wrap: (_: string, load: () => unknown) => load() },
 }))
 
 beforeEach(() => {
+  vi.clearAllMocks()
   for (const method of Object.values(repo)) method.mockResolvedValue([])
   repo.findAuthor.mockResolvedValue('Miura, Kentarou')
 })
@@ -150,5 +152,38 @@ describe('mangaLandingService.getLanding', () => {
     const names = [...withLogo, ...withLogo.slice(0, 3)]
 
     expect(await shown(...names)).toEqual(names.slice(0, 10))
+  })
+})
+
+describe('mangaLandingService under concurrency', () => {
+  it('builds the landing once for renders that miss together', async () => {
+    await Promise.all([
+      mangaLandingService.getLanding(),
+      mangaLandingService.getLanding(),
+    ])
+
+    expect(repo.findReadable).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('mangaLandingService.getTicketChapter', () => {
+  it('reads one work of the shelf and nothing else', async () => {
+    repo.findShelf.mockResolvedValue([
+      { malId: 7, title: 'Berserk', chapterId: 41, chapterNumber: '1.00' },
+    ])
+
+    expect(await mangaLandingService.getTicketChapter()).toMatchObject({
+      malId: 7,
+      chapterId: 41,
+      chapterNumber: 1,
+      imageUrl: expect.stringContaining('/media/manga/7/cover/large'),
+    })
+    expect(repo.findShelf).toHaveBeenCalledWith(1)
+    expect(repo.findReadable).not.toHaveBeenCalled()
+    expect(repo.findDemographics).not.toHaveBeenCalled()
+  })
+
+  it('has no chapter when nothing can be read', async () => {
+    expect(await mangaLandingService.getTicketChapter()).toBeUndefined()
   })
 })

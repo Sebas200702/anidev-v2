@@ -6,13 +6,14 @@
  * visitor. `manga_relation` is not used: some of its rows point at an
  * unrelated manga, so adaptations are matched by title.
  */
-import { mangaDemographicLinksSql } from '@manga/repositories/shared'
 import { alias, safeMangaSql } from '@people/repositories/shared'
 import { sql } from 'drizzle-orm'
-import { LANDING_DEMOGRAPHICS, LANDING_MANGA_TYPES } from './constants'
+import { LANDING_MANGA_TYPES } from './constants'
+import { demographicsSql } from './demographics-sql'
 import { mangaLandingLookups } from './lookups'
 import { magazinesSql } from './magazines-sql'
 import { pairsSql } from './pairs-sql'
+import { shelfSql } from './shelf-sql'
 import { hasCoverSql, list, run } from './run'
 import type {
   GroupRow,
@@ -43,46 +44,13 @@ export const mangaLandingRepository = {
         LIMIT ${limit}`
     ),
 
-  /**
-   * Best-known works with chapters and a cover, each with the chapter the
-   * reader opens first: the lowest of the language with most chapters.
-   *
-   * @remarks Chapters are read only for the `limit` works that are kept.
-   */
+  /** Shelf spines, each with its first chapter ({@link shelfSql}). */
   findShelf: (limit: number): Promise<ShelfRow[]> =>
-    run<ShelfRow>(
-      '[MANGA_LANDING_SHELF]',
-      sql`SELECT s."malId", s.title, f.id AS "chapterId",
-          f.number AS "chapterNumber"
-        FROM (SELECT m.mal_id AS "malId", m.title, m.members FROM manga m
-          WHERE ${safeMangaSql(m)} AND ${hasCoverSql(m)}
-            AND EXISTS (SELECT 1 FROM manga_chapter c
-              WHERE c.manga_id = m.mal_id)
-          ORDER BY m.members DESC NULLS LAST, m.mal_id
-          LIMIT ${limit}) s
-        CROSS JOIN LATERAL (SELECT c.id, c.number FROM manga_chapter c
-          WHERE c.manga_id = s."malId"
-          ORDER BY count(*) OVER (PARTITION BY c.language) DESC, c.language,
-            c.number, c.id
-          LIMIT 1) f
-        ORDER BY s.members DESC NULLS LAST, s."malId"`
-    ),
+    run<ShelfRow>('[MANGA_LANDING_SHELF]', shelfSql(limit)),
 
-  findDemographics: (): Promise<GroupRow[]> => {
-    const links = mangaDemographicLinksSql(
-      (name) => sql`${name} IN (${list(LANDING_DEMOGRAPHICS)})`
-    )
-    return run<GroupRow>(
-      '[MANGA_LANDING_DEMOGRAPHICS]',
-      sql`SELECT l.name, count(*)::int AS count,
-          (array_agg(m.mal_id ORDER BY m.members DESC NULLS LAST, m.mal_id)
-            FILTER (WHERE ${hasCoverSql(m)}))[1:3] AS "coverIds"
-        FROM (${links}) l
-        JOIN manga m ON m.mal_id = l.manga_id
-        WHERE ${safeMangaSql(m)}
-        GROUP BY l.name`
-    )
-  },
+  /** Reader groups with their covers ({@link demographicsSql}). */
+  findDemographics: (): Promise<GroupRow[]> =>
+    run<GroupRow>('[MANGA_LANDING_DEMOGRAPHICS]', demographicsSql()),
 
   findTypes: (): Promise<GroupRow[]> =>
     run<GroupRow>(

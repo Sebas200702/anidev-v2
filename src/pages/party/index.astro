@@ -64,12 +64,12 @@ const mostPopular = async (type: 'anime' | 'music') => {
 const ticketPicks = Promise.all([
   mostPopular('anime').catch(() => undefined),
   mostPopular('music').catch(() => undefined),
-  mangaLandingService.getLanding().catch(() => null),
-]).then(([anime, song, manga]) =>
+  mangaLandingService.getTicketChapter().catch(() => undefined),
+]).then(([anime, song, chapter]) =>
   toTicketPicks({
     anime: anime as TicketSources['anime'],
     song: song as TicketSources['song'],
-    chapter: manga?.shelf[0],
+    chapter,
   })
 )
 

@@ -53,7 +53,7 @@ const ROWS: Row[] = (
       'animeCharacterCache',
       '@anime/cache/anime-character/cache',
       [5],
-      'anime:characters:v3:5',
+      'anime:characters:v4:5',
       86400,
     ],
     [

@@ -33,10 +33,12 @@ let shelf: Awaited<ReturnType<typeof mangaLandingService.getLanding>>['shelf'] =
 const now = Date.now()
 let today: Awaited<ReturnType<typeof mangaLandingService.getTodayChapters>> = []
 try {
-  data = await loadMangaLanding()
-  // Second read of the payload the loader just cached.
+  ;[data, today] = await Promise.all([
+    // The second read of the payload shares the loader's build when cold.
+    loadMangaLanding(),
+    mangaLandingService.getTodayChapters(now),
+  ])
   shelf = (await mangaLandingService.getLanding()).shelf
-  today = await mangaLandingService.getTodayChapters(now)
 } catch (error) {
   if (!(error instanceof InfraError)) throw error
   Astro.response.status = 503

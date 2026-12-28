@@ -52,7 +52,7 @@ const { producerCacheKeys } = await import('@producer/cache/producer-cache')
 describe('versioned cache keys are byte-identical to the legacy literals', () => {
   it('anime payload keys', () => {
     expect(animeFullCache.key(1)).toBe('anime:full:v7:1')
-    expect(animeCharacterCache.key(1)).toBe('anime:characters:v3:1')
+    expect(animeCharacterCache.key(1)).toBe('anime:characters:v4:1')
     expect(animeStaffCache.key(1)).toBe('anime:staff:v3:1')
     expect(animeDetailsCache.key(1)).toBe('anime:details:v3:1')
     expect(animeTimelineCache.key(1)).toBe('anime:timeline:v2:1')

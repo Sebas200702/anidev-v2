@@ -99,6 +99,8 @@ export const anime = pgTable(
     // Keyset/ordered lists: most members, best score/rank, airing-first popularity.
     // Index-only scans of the `safe` catalog (`NOT is_adult`), e.g. its counts.
     index('anime_safe_mal_id_idx').on(t.malId).where(sql`NOT ${t.isAdult}`),
+    // Index-only format counts of the `safe` catalog.
+    index('anime_safe_type_idx').on(t.type).where(sql`NOT ${t.isAdult}`),
     index('anime_members_mal_id_idx').on(t.members.desc().nullsLast(), t.malId),
     index('anime_score_rank_mal_id_idx').on(
       t.score.desc().nullsLast(),
