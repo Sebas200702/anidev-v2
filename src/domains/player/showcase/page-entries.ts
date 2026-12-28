@@ -70,7 +70,7 @@ export const pageShowcaseEntries: readonly ShowcaseEntry[] = [
     title: 'ParentEntityCard',
     owner: 'player',
     summary:
-      'The anime, manga or artist an item belongs to: one compact row from sm, a roomier card with a meta grid, genre chips and a full-width button on phones.',
+      'The anime, manga or artist an item belongs to, without a box: large art (a book for a manga), one line of facts, the synopsis and a button.',
     component: ParentEntityCard,
     fixture: parentEntityFixture,
     controls: [

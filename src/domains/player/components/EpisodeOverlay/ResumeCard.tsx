@@ -4,11 +4,12 @@
  * @module domains/player/components/EpisodeOverlay/ResumeCard
  * @remarks
  * The video is dimmed and a centered primary play button stands in for the paused
- * frame; the compact card sits bottom-left (max 300px) with the countdown as
- * a thin `brand-300` line on top. Hovering or focusing the card holds the
- * countdown. The prompt text is a polite live region.
+ * frame; the card sits bottom-left (max 340px) with the episode's still, the
+ * question and the countdown line at its foot. Hovering or focusing the card
+ * holds the countdown. The question is a polite live region.
  */
 import { IconPlayerPlayFilled } from '@tabler/icons-react'
+import { CARD_GROUND, CardBody } from './CardBody'
 import { CENTER_BUTTON_CLASS } from './CenterPlay'
 import { COMPACT_TICKET, LIGHT_TICKET, QUIET_GHOST_TICKET } from './Tickets'
 
@@ -16,6 +17,10 @@ import { COMPACT_TICKET, LIGHT_TICKET, QUIET_GHOST_TICKET } from './Tickets'
 export interface ResumeCardProps {
   /** Saved position, e.g. `04:02`. */
   savedLabel: string
+  /** Episode it resumes, for the line over the question. */
+  number?: number
+  title?: string
+  imageUrl?: string
   /** Whole seconds left before the card keeps the saved position. */
   seconds: number
   /** Share (0-1) of the countdown left. */
@@ -54,12 +59,16 @@ export function ResumeDim({
 /** "Resume at 04:02?", shown when the preference is to ask. */
 export function ResumeCard({
   savedLabel,
+  number,
+  title,
+  imageUrl,
   seconds,
   remaining,
   onContinue,
   onRestart,
   onHold,
 }: Readonly<ResumeCardProps>) {
+  const episode = number === undefined ? undefined : `Ep. ${number}`
   return (
     <fieldset
       aria-label="Resume playback"
@@ -67,37 +76,29 @@ export function ResumeCard({
       onPointerLeave={() => onHold?.(false)}
       onFocus={() => onHold?.(true)}
       onBlur={() => onHold?.(false)}
-      className="bg-surface/92 pointer-events-auto relative m-0 w-full max-w-75 min-w-0 overflow-hidden rounded-editorial border-2 border-neutral-700 backdrop-blur-sm"
+      className={`${CARD_GROUND} m-0`}
     >
-      <i
-        aria-hidden="true"
-        style={{ width: `${Math.max(remaining, 0) * 100}%` }}
-        className="bg-brand-300 block h-0.75"
-      />
-      <div className="flex flex-col gap-2 p-2">
-        <p
-          aria-live="polite"
-          className="font-label text-xs tracking-[0.14em] text-neutral-50 uppercase"
+      <CardBody
+        imageUrl={imageUrl}
+        meta={[episode, title].filter(Boolean).join(' · ') || undefined}
+        title={<span aria-live="polite">{`Resume at ${savedLabel}?`}</span>}
+        remaining={remaining}
+      >
+        <button
+          type="button"
+          className={`${LIGHT_TICKET} ${COMPACT_TICKET} flex-1 justify-center`}
+          onClick={onContinue}
         >
-          Resume at <b className="text-brand-300">{savedLabel}</b>?
-        </p>
-        <div className="flex gap-2">
-          <button
-            type="button"
-            className={`${LIGHT_TICKET} ${COMPACT_TICKET} flex-none justify-center px-2.5 text-10 tracking-[0.08em]`}
-            onClick={onContinue}
-          >
-            Continue · {seconds} s
-          </button>
-          <button
-            type="button"
-            className={`${QUIET_GHOST_TICKET} px-2.5 text-10 tracking-[0.08em]`}
-            onClick={onRestart}
-          >
-            Start over
-          </button>
-        </div>
-      </div>
+          Continue · {seconds} s
+        </button>
+        <button
+          type="button"
+          className={`${QUIET_GHOST_TICKET} max-sm:h-11 pointer-coarse:h-11`}
+          onClick={onRestart}
+        >
+          Start over
+        </button>
+      </CardBody>
     </fieldset>
   )
 }

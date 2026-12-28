@@ -1,7 +1,7 @@
 /**
  * @module domains/user/components/onboarding-favorites/helpers
  */
-import type { FavoriteType } from '@user/mappers/favorite-item'
+import type { FavoriteItem, FavoriteType } from '@user/mappers/favorite-item'
 
 /** Splits `<type>:<id>` keys into the ids of each list, in order. */
 export const groupKeys = (
@@ -22,3 +22,13 @@ export const groupKeys = (
 /** Text at the end of the "Your favorites" heading. */
 export const describeCount = (count: number) =>
   count === 0 ? 'None yet' : `${count} picked`
+
+/**
+ * The line under a card's title: who performs a song, else the facts of the
+ * work without its episode or chapter count.
+ */
+export const getCardLine = ({
+  artist,
+  meta,
+}: Pick<FavoriteItem, 'artist' | 'meta'>): string =>
+  artist || meta.replace(/(^| · )\d+ (EP|CH)$/, '')

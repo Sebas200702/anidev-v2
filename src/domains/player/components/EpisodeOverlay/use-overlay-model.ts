@@ -21,6 +21,7 @@ import {
 import { isInRoom } from '@player/services/room-state'
 import { playbackControls } from '@player/services/coordinator'
 import {
+  useCurrentItem,
   usePlaybackDuration,
   usePlaybackPosition,
   usePlaybackStatus,
@@ -36,7 +37,7 @@ import {
 } from '@player/utils/skip-policy'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { EpisodeOverlayViewProps } from './EpisodeOverlayView'
-import { getNextCardContent } from './next-card-content'
+import { getNextCardContent, getResumeContent } from './next-card-content'
 import { useNextCard } from './use-next-card'
 import { useEpisodeQueueEnd } from './use-queue-end'
 import { useResumePrompt } from './use-resume-prompt'
@@ -54,6 +55,7 @@ export const useOverlayModel = (links: EpisodeDockLinks): OverlayModel => {
   const position = usePlaybackPosition()
   const duration = usePlaybackDuration()
   const session = useEpisodeSession((state) => state)
+  const current = useCurrentItem()
   const queued = usePlayerStore((state) => getQueueNeighbours(state.queue).next)
   const [isSkipVisible, setIsSkipVisible] = useState(false)
   const skip = useMemo(() => createSkipVisibility(setIsSkipVisible), [])
@@ -117,6 +119,7 @@ export const useOverlayModel = (links: EpisodeDockLinks): OverlayModel => {
         prompt === 'ask'
           ? {
               savedLabel: formatClock(savedAt),
+              ...getResumeContent(current),
               seconds: ask.seconds,
               remaining: ask.remaining,
               onContinue: episodeControls.dismissResume,

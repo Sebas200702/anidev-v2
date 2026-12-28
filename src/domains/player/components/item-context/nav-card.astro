@@ -3,7 +3,8 @@
  * NavCard — previous / next item card beside the item context.
  *
  * @module domains/player/components/item-context/nav-card
- * @remarks Presentational. Without `card` it renders the disabled state with
+ * @remarks Presentational neutral row: thumbnail, title over label and a
+ * chevron at the right end. Without `card` it renders the disabled state with
  * the fallback copy ("This is the first episode"). The thumbnail follows the
  * item aspect: 16:9 episodes, square songs, portrait pages. Both states are
  * always in the markup because `queue-nav-script` swaps them with the queue.
@@ -29,12 +30,8 @@ interface Props {
 const { side, aspect, card, fallback, spoilers = false } = Astro.props as Props
 const Chevron = side === 'previous' ? IconChevronLeft : IconChevronRight
 const sideLabel = side === 'previous' ? 'Previous' : 'Next'
-const isVideo = aspect === 'video'
-const box = [
-  'border-border-strong flex min-w-0 items-center rounded-editorial p-2',
-  isVideo ? 'min-h-16 gap-2 border' : 'gap-2.5 border-2',
-]
-const isNext = side === 'next'
+const box = 'border-border flex min-h-20 min-w-0 items-center gap-3 border-b p-2 sm:min-h-26'
+const chevron = 'text-on-surface-muted size-4 flex-none'
 ---
 
 <div class="contents" data-nav-side={side}>
@@ -44,10 +41,9 @@ const isNext = side === 'next'
       aria-label={`${sideLabel}: ${card?.title ?? ''}`}
       class:list={[
         box,
-        'hover:border-on-surface focus-visible:outline-focus text-on-surface transition-colors focus-visible:outline-2 focus-visible:outline-offset-2',
+        'hover:bg-surface-raised focus-visible:outline-focus rounded-editorial focus-visible:outline-2 focus-visible:-outline-offset-2',
       ]}
     >
-      {!isNext && <Icon icon={Chevron} class="size-4 flex-none" aria-hidden="true" />}
       <span
         data-nav-thumb
         data-spoiler={spoilers ? 'thumb' : undefined}
@@ -66,29 +62,22 @@ const isNext = side === 'next'
           <MediaPlaceholder kind={getArtworkFrame(aspect).placeholder} tier="small" />
         )}
       </span>
-      <span class="flex min-w-0 flex-1 flex-col">
-        <span data-nav-label class="font-label text-11 tracking-[0.14em] text-neutral-400 uppercase">
-          {card?.label}
-        </span>
+      <span class="flex min-w-0 flex-1 flex-col gap-1">
         <span
           data-nav-title
           data-spoiler={spoilers ? 'title' : undefined}
-          class:list={[
-            'text-13',
-            isVideo ? 'font-heading line-clamp-2 leading-snug font-bold' : 'truncate font-semibold',
-          ]}
+          class="card-title line-clamp-2"
         >{card?.title}</span>
-      </span>
-      {isNext && <Icon icon={Chevron} class="size-4 flex-none" aria-hidden="true" />}
-    </a>
-    <span data-nav-empty hidden={!!card} class:list={[box, 'text-on-surface opacity-45']} aria-disabled="true">
-      {!isNext && <Icon icon={Chevron} class="size-4 flex-none" aria-hidden="true" />}
-      <span class="flex min-w-0 flex-1 flex-col">
-        <span class="font-label text-10 tracking-[0.18em] text-neutral-400 uppercase">
-          {sideLabel}
+        <span data-nav-label class="card-meta">
+          {card?.label}
         </span>
-        <span class="text-13 font-semibold">{fallback}</span>
       </span>
-      {isNext && <Icon icon={Chevron} class="size-4 flex-none" aria-hidden="true" />}
+      <Icon icon={Chevron} class={chevron} aria-hidden="true" />
+    </a>
+    <span data-nav-empty hidden={!!card} class={box} aria-disabled="true">
+      <span class="flex min-w-0 flex-1 flex-col gap-1">
+        <span class="card-meta">{sideLabel}</span>
+        <span class="font-heading text-on-surface-muted text-sm font-bold">{fallback}</span>
+      </span>
     </span>
 </div>

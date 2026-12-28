@@ -5,9 +5,8 @@
  * @module domains/player/components/parent-entity-card/parent-entity-card
  * @remarks
  * Presentational section under the item context: its header ("From the …")
- * and the card. The anime draws a panel with genre chips
- * (`anime-entity.astro`); manga and artists the compact row with optional
- * thumbnails (`entity-row.astro`). The page supplies every value.
+ * and the unboxed card (`entity-row.astro`), with optional thumbnails. The
+ * page supplies every value.
  *
  * @example
  * ```astro
@@ -16,7 +15,6 @@
  * ```
  */
 import { SectionHeading } from '@components/section-heading'
-import AnimeEntity from './anime-entity.astro'
 import EntityRow from './entity-row.astro'
 import { getEntityCopy, getEntitySynopsis } from './helpers'
 import type { EntityContent, ParentEntityKind } from './types'
@@ -52,11 +50,5 @@ const card = {
     kanji={copy.kanji}
     size={kind === 'anime' ? 'lg' : 'md'}
   />
-  {
-    kind === 'anime' ? (
-      <AnimeEntity {...card} />
-    ) : (
-      <EntityRow {...card} placeholder={copy.placeholder} />
-    )
-  }
+  <EntityRow {...card} placeholder={copy.placeholder} />
 </section>

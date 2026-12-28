@@ -47,7 +47,7 @@ describe('EpisodeOverlayView', () => {
     expect(html).toContain('Skip opening')
     expect(html).toContain('Start over')
     expect(html).not.toContain('From the start')
-    expect(html).toContain('Resume at <b class="text-brand-300">04:02</b>?')
+    expect(html).toContain('Resume at 04:02?')
     expect(html).toContain('Continue · 6 s')
   })
 
@@ -116,7 +116,7 @@ describe('EpisodeOverlayView', () => {
     )
     expect(html).toContain('Play next')
     expect(html).not.toContain('8 s')
-    expect(html).not.toContain('bg-brand-300 absolute bottom-0')
+    expect(html).not.toContain('data-countdown')
   })
 
   it('renders nothing but wrappers when there is nothing to offer', () => {

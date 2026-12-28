@@ -1,25 +1,26 @@
 /**
- * Width of a queue row thumbnail by item kind.
+ * Size of a queue row thumbnail by item kind.
  *
  * @module domains/player/components/QueueColumn/thumb-size
  */
 import type { MediaKind } from '@player/types'
 
 /**
- * Tailwind width class of a 45px-tall queue thumbnail: video items (episodes,
- * trailers) are 16:9, songs and manga square.
+ * Shape of a queue thumbnail on top of `card-thumb` (40x56, a manga cover):
+ * video items (episodes, trailers) are 96x54 and songs 48x48.
  *
- * @remarks Used by the queue row (live and server-rendered) so the
- * hydrated queue does not jump. `kind` defaults to music like `QueueRowData`.
+ * @remarks `kind` defaults to music like `QueueRowData`.
  * @example
- * getQueueThumbWidthClass('episode') // 'w-20'
+ * getQueueThumbSizeClass('episode') // 'card-thumb-wide'
  */
-export const getQueueThumbWidthClass = (kind: MediaKind = 'music'): string =>
-  kind === 'episode' || kind === 'trailer' ? 'w-20' : 'w-11.25'
+export const getQueueThumbSizeClass = (kind: MediaKind = 'music'): string => {
+  if (kind === 'episode' || kind === 'trailer') return 'card-thumb-wide'
+  return kind === 'manga' ? '' : 'card-thumb-square'
+}
 
 /**
- * Pixel width requested from `/media` for a queue thumbnail: the 80px (video)
- * or 45px (square) box at 2x density, snapped to a `/media` bucket so
+ * Pixel width requested from `/media` for a queue thumbnail: the 96px (video)
+ * or 48px (square) box at 2x density, snapped to a `/media` bucket so
  * the row never downloads the full-size artwork.
  *
  * @example

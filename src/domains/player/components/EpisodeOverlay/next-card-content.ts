@@ -31,3 +31,15 @@ export const getNextCardContent = (
     }
   return { number, title: queued.title, imageUrl: queued.artworkUrl }
 }
+
+/** What the resume card shows of the episode that is playing. */
+export const getResumeContent = (
+  item: MediaItem | undefined
+): Partial<NextCardContent> =>
+  item?.kind === 'episode'
+    ? {
+        number: item.payload.number,
+        title: item.title,
+        imageUrl: item.artworkUrl,
+      }
+    : {}

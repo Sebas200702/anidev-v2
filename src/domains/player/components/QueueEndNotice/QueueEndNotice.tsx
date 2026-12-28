@@ -29,8 +29,13 @@ export interface QueueEndNoticeProps {
 /** The countdown and card of a sequel that is waiting. */
 function PendingNotice({
   title,
+  imageUrl,
   timing,
-}: Readonly<{ title: string; timing?: NonNullable<PendingNext['timing']> }>) {
+}: Readonly<{
+  title: string
+  imageUrl?: string
+  timing?: NonNullable<PendingNext['timing']>
+}>) {
   const waitSeconds = usePlayerStore((state) => state.prefs.queue.waitSeconds)
   const count = useCountdown(
     Math.max(waitSeconds, 1) * 1000,
@@ -50,6 +55,7 @@ function PendingNotice({
   return (
     <NextSeasonCard
       title={title}
+      imageUrl={imageUrl}
       seconds={timing?.seconds ?? count.seconds}
       remaining={timing?.remaining ?? count.remaining}
       waitSeconds={waitSeconds}
@@ -74,5 +80,11 @@ export function QueueEndNotice({ kind }: Readonly<QueueEndNoticeProps>) {
     [kind]
   )
   if (pending?.kind !== kind) return null
-  return <PendingNotice title={pending.title} timing={pending.timing} />
+  return (
+    <PendingNotice
+      title={pending.title}
+      imageUrl={pending.items[0]?.artworkUrl}
+      timing={pending.timing}
+    />
+  )
 }

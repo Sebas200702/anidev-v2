@@ -1,8 +1,9 @@
 ---
 /**
- * EntityRow — the manga or artist card: one compact row from `sm`; on phones
- * the poster sits beside the title with meta, genre chips, synopsis and a
- * full-width button.
+ * EntityRow — the work an item belongs to, without a box (board
+ * `Cards-final-3`): large art with pixel corners (a book for a manga) beside
+ * the title, one line of facts, the synopsis and the button. On phones the
+ * synopsis, thumbnails and a full-width button go below.
  *
  * @module domains/player/components/parent-entity-card/entity-row
  */
@@ -10,7 +11,7 @@ import { IconArrowRight } from '@components/icon/icons'
 import Icon from '@components/icon/icon.astro'
 import { MediaPlaceholder } from '@components/media-placeholder'
 import Picture from '@components/picture/picture.astro'
-import { MetaList, type MetaItem } from '@player/components/meta-list'
+import type { MetaItem } from '@player/components/meta-list'
 import type { MediaPlaceholderKind } from '@utils/media-placeholder'
 import { MAX_ENTITY_THUMBS } from './constants'
 import EntityPoster from './entity-poster.astro'
@@ -38,51 +39,34 @@ const {
   placeholder,
 } = Astro.props as Props
 const shownThumbs = thumbs.slice(0, MAX_ENTITY_THUMBS)
-const genreLine = genres.join(' · ')
+const facts = [
+  ...meta.map(({ icon, label }) => (icon === 'star' ? `★ ${label}` : label)),
+  genres.join(', '),
+]
+  .filter(Boolean)
+  .join(' · ')
+const isVolume = placeholder === 'manga-cover'
 ---
 
-<div
-  class="border-border-strong bg-surface-raised flex flex-col gap-3 rounded-editorial border-2 p-3.5 sm:flex-row sm:items-center sm:gap-5 sm:p-4"
->
-  <div class="flex min-w-0 flex-1 gap-3.5 sm:gap-5">
-    <EntityPoster imageUrl={imageUrl} name={placeholder === 'staff-photo' ? title : undefined} placeholder={placeholder} class="shadow-hard-sm h-32.5 w-23 sm:h-30 sm:w-21" />
-    <div class="flex min-w-0 flex-1 flex-col gap-2">
-      <h3 class="flex min-w-0 flex-col gap-0.5 sm:flex-row sm:items-baseline sm:gap-2.5">
-        <EntityTitle
-          title={title}
-          titleEnglish={titleEnglish}
-          titleJapanese={titleJapanese}
-          class="font-label text-on-surface text-lg leading-tight font-bold uppercase sm:truncate sm:text-xl"
-        />
-        {altTitle && <span class="truncate text-xs font-normal text-neutral-400 sm:text-13">{altTitle}</span>}
-      </h3>
-      <MetaList items={meta} layout="stack" />
-      {genreLine && (
-        <div class="max-sm:hidden">
-          <MetaList items={[{ icon: 'genres', label: genreLine }]} />
-        </div>
-      )}
-      {text && <p class="line-clamp-2 text-13 leading-relaxed text-neutral-300 max-sm:hidden">{text}</p>}
-    </div>
+<div class="grid grid-cols-[auto_minmax(0,1fr)] content-start items-start gap-x-4 gap-y-3 sm:gap-x-5">
+  <span class:list={['block w-23 sm:row-span-4 sm:w-35', isVolume && 'card-vol']}>
+    {isVolume && <span aria-hidden="true" class="card-spine">{title}</span>}
+    <EntityPoster imageUrl={imageUrl} name={placeholder === 'staff-photo' ? title : undefined} placeholder={placeholder} />
+  </span>
+  <div class="flex min-w-0 flex-col gap-2">
+    <h3 class="font-heading text-on-surface text-22 leading-tight font-bold wrap-anywhere">
+      <EntityTitle title={title} titleEnglish={titleEnglish} titleJapanese={titleJapanese} class="" />
+    </h3>
+    {altTitle && <p class="text-13 text-neutral-400">{altTitle}</p>}
+    {facts && <p class="font-label text-on-surface-muted text-11 leading-5 tracking-[0.06em] uppercase">{facts}</p>}
   </div>
-  {
-    genres.length > 0 && (
-      <ul class="flex flex-wrap gap-1.5 sm:hidden">
-        {genres.map((genre) => (
-          <li class="font-label border-on-surface-subtle inline-flex h-6 items-center rounded-editorial border px-2 text-9 tracking-[0.14em] text-neutral-200 uppercase">
-            {genre}
-          </li>
-        ))}
-      </ul>
-    )
-  }
-  {text && <p class="line-clamp-3 text-13 leading-relaxed text-neutral-300 sm:hidden">{text}</p>}
+  {text && <p class="col-span-2 line-clamp-3 max-w-[70ch] text-sm leading-relaxed text-neutral-200 sm:col-span-1 sm:col-start-2">{text}</p>}
   {
     shownThumbs.length > 0 && (
-      <ul class="flex flex-none gap-1.5 max-sm:hidden lg:grid lg:grid-cols-2">
+      <ul class="col-span-2 flex gap-1.5 sm:col-span-1 sm:col-start-2">
         {shownThumbs.map((thumb) => (
           <li>
-            <a href={thumb.href} title={thumb.title} class="bg-surface block size-13 overflow-hidden rounded-editorial">
+            <a href={thumb.href} title={thumb.title} class="bg-surface focus-visible:outline-focus block size-13 overflow-hidden rounded-editorial focus-visible:outline-2 focus-visible:outline-offset-2">
               {thumb.imageUrl ? (
                 <Picture imageUrl={thumb.imageUrl} alt={thumb.title} width={52} height={52} imageStyles="size-full" />
               ) : (
@@ -94,7 +78,7 @@ const genreLine = genres.join(' · ')
       </ul>
     )
   }
-  <a href={href} class="button-tertiary flex-none max-sm:w-full">
+  <a href={href} class="button-tertiary col-span-2 min-h-11 sm:col-span-1 sm:col-start-2 sm:justify-self-start">
     {cta}
     <Icon icon={IconArrowRight} class="size-4" aria-hidden="true" />
   </a>
