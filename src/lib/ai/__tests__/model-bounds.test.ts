@@ -74,14 +74,22 @@ describe('prompt cap', () => {
 })
 
 describe('slow models', () => {
-  it.each([
-    ['requesty', 30_000],
-    ['cloudflare', 8_000],
-  ])('skips %s when the attempt has %i ms', async (id, timeoutMs) => {
-    only(id)
-    expect(await run('"x"', { timeoutMs })).toMatchObject({ ok: false })
-    expect(modelCalls).toEqual([])
-    expect(store.size).toBe(0)
+  it.each([['requesty', 30_000]])(
+    'skips %s when the attempt has %i ms',
+    async (id, timeoutMs) => {
+      only(id)
+      expect(await run('"x"', { timeoutMs })).toMatchObject({ ok: false })
+      expect(modelCalls).toEqual([])
+      expect(store.size).toBe(0)
+    }
+  )
+
+  it('takes Mistral where 8000 ms are too short for Gemma', async () => {
+    only('cloudflare')
+    expect(await run('"x"', { timeoutMs: 8_000 })).toMatchObject({ ok: true })
+    expect(modelCalls).toEqual([
+      'cloudflare/@cf/mistralai/mistral-small-3.1-24b-instruct',
+    ])
   })
 
   it('skips it when the budget left is too short', async () => {

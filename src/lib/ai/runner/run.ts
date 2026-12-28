@@ -12,9 +12,13 @@ import { rankModels } from './rank'
 import { DEFAULT_TIMEOUT_MS, rotate } from './rotation'
 import type { AiJob } from './types'
 
-const fail = <T>(code: AiFailureCode, attempts = 0): AiResult<T> => ({
+const fail = <T>(
+  code: AiFailureCode,
+  attempts = 0,
+  requests = 0
+): AiResult<T> => ({
   ok: false,
-  error: new AiError(code, attempts),
+  error: new AiError(code, attempts, requests),
 })
 
 /** @param executor - `undefined` when the modality cannot run yet */
@@ -38,13 +42,14 @@ export const runJob = async <I, T>(
     const { preference, maxQuotaShare } = job
     const ranked = await rankModels(models, preference, maxQuotaShare)
     const end = await rotate(job, executor, ranked, startedAt)
-    if ('code' in end) return fail(end.code, end.attempts)
+    if ('code' in end) return fail(end.code, end.attempts, end.requests)
     return {
       ok: true,
       output: end.output,
       provider: end.model.provider,
       model: end.model.model,
       attempts: end.attempts,
+      requests: end.requests,
       usage: end.usage,
       latencyMs: Date.now() - startedAt,
     }

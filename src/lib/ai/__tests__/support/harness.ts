@@ -1,10 +1,20 @@
 /**
  * Shared setup of the AI specs: mocked env values and a clean fake world.
  */
+import { PROVIDERS } from '@lib/ai/providers/entries'
 import { behaviours, calls, modelCalls, prompts } from './fake-provider'
 import { state, store } from './fake-redis'
 
 export const env: Record<string, string | undefined> = {}
+
+/** The engine specs script one text model of Groq, whose fake is shared. */
+const SPARE = 'openai/gpt-oss-20b'
+const dropSpare = () => {
+  const groq = PROVIDERS.find(({ id }) => id === 'groq')
+  const models = (groq?.models ?? []) as unknown as { id: string }[]
+  const at = models.findIndex(({ id }) => id === SPARE)
+  if (at >= 0) models.splice(at, 1)
+}
 
 export const configureAll = () =>
   Object.assign(env, {
@@ -15,6 +25,7 @@ export const configureAll = () =>
   })
 
 export const resetWorld = () => {
+  dropSpare()
   for (const key of Object.keys(env)) delete env[key]
   configureAll()
   behaviours.clear()

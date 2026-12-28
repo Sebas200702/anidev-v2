@@ -64,8 +64,17 @@ describe('registry', () => {
       PROVIDERS.map((p) => [p.id, p.models.map((m) => `${m.modality} ${m.id}`)])
     )
     expect(table).toEqual({
-      groq: ['text openai/gpt-oss-120b', 'vision qwen/qwen3.8-27b'],
-      cloudflare: ['text @cf/google/gemma-4-26b-a4b-it'],
+      groq: [
+        'text openai/gpt-oss-120b',
+        'text openai/gpt-oss-20b',
+        'vision qwen/qwen3.8-27b',
+      ],
+      cloudflare: [
+        'text @cf/google/gemma-4-26b-a4b-it',
+        'text @cf/mistralai/mistral-small-3.1-24b-instruct',
+        'text @cf/openai/gpt-oss-120b',
+        'text @cf/qwen/qwen3-30b-a3b-fp8',
+      ],
       openrouter: [
         'text google/gemma-4-31b-it:free',
         'vision google/gemma-4-31b-it:free',
@@ -84,12 +93,17 @@ describe('registry', () => {
     const reserves = Object.fromEntries(
       PROVIDERS.flatMap((p) =>
         p.models
-          .filter((m) => m.modality === 'text')
-          .map((m) => [p.id, m.reasoningTokens])
+          // Mistral does not reason.
+          .filter((m) => m.modality === 'text' && !m.id.includes('mistral'))
+          .map((m) => [
+            m.id.startsWith('@cf/openai') ? 'cloudflare-gpt' : p.id,
+            m.reasoningTokens,
+          ])
       )
     )
     expect(reserves).toMatchObject({
       cloudflare: 2048,
+      'cloudflare-gpt': 1024,
       zai: 2048,
       requesty: 2048,
       cohere: 2048,

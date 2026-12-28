@@ -41,7 +41,8 @@ export class AiError extends Error {
 
   constructor(
     readonly code: AiFailureCode,
-    readonly attempts = 0
+    readonly attempts = 0,
+    readonly requests = attempts
   ) {
     super(`AI run ${REASONS[code]}: ${code}`)
     this.name = 'AiError'

@@ -14,7 +14,7 @@ import type { AiJob } from './types'
 export const DEFAULT_TIMEOUT_MS = 30_000
 const DEFAULT_MIN_ATTEMPT_MS = 3_000
 
-export type Rotation<T> = { attempts: number } & (
+export type Rotation<T> = { attempts: number; requests: number } & (
   | { model: ActiveModel; output: T; usage: AiUsage }
   | { code: AiFailureCode }
 )
@@ -28,11 +28,14 @@ const budgetOf = <I>(job: AiJob<I>, startedAt: number): Budget => ({
 
 interface Tally {
   attempts: number
+  requests: number
   blocked: Set<string>
   /** Providers that refused the request itself with another 4xx. */
   refused: Set<string>
   hasRealFailure: boolean
 }
+
+const spentIn = ({ attempts, requests }: Tally) => ({ attempts, requests })
 
 /** @returns The end of the run, or `undefined` to try the next model */
 const judge = <T>(
@@ -40,15 +43,16 @@ const judge = <T>(
   outcome: StepOutcome<T>,
   tally: Tally
 ): Rotation<T> | undefined => {
-  const stop = (code: AiFailureCode) => ({ attempts: tally.attempts, code })
+  const stop = (code: AiFailureCode) => ({ ...spentIn(tally), code })
   if (!outcome.ok) {
     if (outcome.status === 'skipped') return
     if (outcome.status === 'halt') return stop(outcome.code)
   }
   tally.attempts += 1
+  tally.requests += outcome.requests
   if (outcome.ok) {
     const { output, usage } = outcome
-    return { attempts: tally.attempts, model, output, usage }
+    return { ...spentIn(tally), model, output, usage }
   }
   const { status } = outcome
   if (status === 'aborted') return stop(status)
@@ -71,23 +75,25 @@ export const rotate = async <I, T>(
   const budget = budgetOf(job, startedAt)
   const tally: Tally = {
     attempts: 0,
+    requests: 0,
     blocked: new Set(),
     refused: new Set(),
     hasRealFailure: false,
   }
   try {
     for (const model of models) {
+      if (tally.attempts >= (job.maxAttempts ?? Number.POSITIVE_INFINITY)) break
       if (tally.blocked.has(model.provider)) continue
       const outcome = await step(model, job, executor, budget)
       const end = judge(model, outcome, tally)
       if (end) return end
     }
   } catch (error) {
-    return { attempts: tally.attempts, code: failureCode(job.agent, error) }
+    return { ...spentIn(tally), code: failureCode(job.agent, error) }
   }
-  const { attempts, hasRealFailure } = tally
   if (budget.timeLeft() < budget.minimumMs) {
-    return { attempts, code: 'no-time' }
+    return { ...spentIn(tally), code: 'no-time' }
   }
-  return { attempts, code: hasRealFailure ? 'all-failed' : 'no-quota' }
+  const code = tally.hasRealFailure ? 'all-failed' : 'no-quota'
+  return { ...spentIn(tally), code }
 }

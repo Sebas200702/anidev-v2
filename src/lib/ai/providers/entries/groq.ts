@@ -37,6 +37,23 @@ export const groq: ProviderDefinition = {
       ],
     },
     {
+      // Production model with a bucket of its own on the rate limits page;
+      // read on 2026-12-28.
+      // https://console.groq.com/docs/models
+      id: 'openai/gpt-oss-20b',
+      modality: 'text',
+      // https://console.groq.com/docs/structured-outputs
+      structuredOutput: 'schema',
+      reasoningEffort: 'low',
+      reasoningTokens: 1024,
+      limits: [
+        { unit: 'requests', window: 'minute', max: 10 },
+        { unit: 'requests', window: 'day', max: 100 },
+        { unit: 'tokens', window: 'minute', max: 8_000 },
+        { unit: 'tokens', window: 'day', max: 200_000 },
+      ],
+    },
+    {
       // https://console.groq.com/docs/vision
       id: 'qwen/qwen3.8-27b',
       modality: 'vision',
