@@ -470,6 +470,13 @@
       "when": 1798431681714,
       "tag": "0066_safe_type_indexes",
       "breakpoints": true
+    },
+    {
+      "idx": 67,
+      "version": "7",
+      "when": 1798491102105,
+      "tag": "0067_simple_korath",
+      "breakpoints": true
     }
   ]
 }

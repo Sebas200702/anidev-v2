@@ -34,8 +34,11 @@ const sqlText = () =>
 
 /** Auth tables that Better Auth owns and removes with the anonymous user. */
 const PLUGIN_OWNED = new Set(['session', 'account'])
-/** Editor audit column: an anonymous account can never approve an article. */
-const NOT_OWNERSHIP = new Set(['news_article.approved_by'])
+/** Editor audit columns: an anonymous account can never act on an article. */
+const NOT_OWNERSHIP = new Set([
+  'news_article.approved_by',
+  'news_article_event.actor_id',
+])
 
 const modules = import.meta.glob('/src/lib/db/schemas/*.ts', { eager: true })
 const tablesWithUserFk = (): string[] => {
