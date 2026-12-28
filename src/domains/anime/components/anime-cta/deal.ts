@@ -1,11 +1,13 @@
 /**
- * Deals three cards of the pool {@link AnimeCta} renders.
+ * Deals the three cards of {@link AnimeCta}.
  *
  * @module domains/anime/components/anime-cta/deal
- * @remarks The HTML is edge cached and the same for everybody, so the draw
- * happens here. The cards are face down, so dealing is never seen.
+ * @remarks The HTML is edge cached and the same for everybody, so the first
+ * hand is drawn here from the season pool it carries. "Deal again" asks the
+ * server for a new one, and falls back to that pool when it cannot.
  */
 const HAND = 3
+const PARTIAL = '/partials/pick/anime'
 
 /**
  * Shows three cards of the pool, face down and numbered one to three.
@@ -39,19 +41,49 @@ export const dealCards = (
   form.dataset.offset = String(start % cards.length)
 }
 
+/** Swaps in a hand drawn by the server; `false` when none arrives. */
+const dealFromServer = async (form: HTMLFormElement): Promise<boolean> => {
+  const list = form.querySelector('ul')
+  if (!list) return false
+  const exclude = [
+    ...list.querySelectorAll<HTMLInputElement>(
+      '[data-cta-card]:not([hidden]) input'
+    ),
+  ].map((input) => input.id.replace('tonight-', ''))
+  try {
+    const response = await fetch(`${PARTIAL}?exclude=${exclude.join(',')}`)
+    if (!response.ok) return false
+    const html = await response.text()
+    if (!html.includes('data-cta-card')) return false
+    list.innerHTML = html
+    return true
+  } catch {
+    return false
+  }
+}
+
 const bind = (form: HTMLFormElement, random: () => number) => {
   if (form.dataset.bound !== undefined) return
   form.dataset.bound = ''
   const status = form.querySelector('[data-cta-status]')
+  let isDealing = false
   dealCards(form, random)
   form.addEventListener('change', (event) => {
     const card = (event.target as Element).closest('[data-cta-card]')
     const title = card?.querySelector('h3')?.textContent
     if (status && title) status.textContent = `${title} turned over`
   })
-  form.addEventListener('reset', () => {
+  form.addEventListener('reset', async () => {
     if (status) status.textContent = ''
-    dealCards(form, random, Number(form.dataset.offset) + HAND)
+    if (isDealing) return
+    isDealing = true
+    if (await dealFromServer(form)) {
+      // The pressed button left with its card.
+      form.querySelector('input')?.focus()
+    } else {
+      dealCards(form, random, Number(form.dataset.offset) + HAND)
+    }
+    isDealing = false
   })
 }
 

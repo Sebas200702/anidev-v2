@@ -48,18 +48,16 @@ export const seekToOffset = (
 }
 
 /**
- * Corrects the position once the real metadata is known: back into the
- * track when a wrong card duration parked it past the end, forward to the
- * window start otherwise. A running preview is never moved back.
+ * Puts the element on the window start once the real metadata is known. It
+ * also goes backwards: a card duration longer than the file (the full song
+ * over a TV size audio) parks it past the window, which would end the preview
+ * as soon as it starts. Runs before any audio is heard.
  */
 export const alignToWindow = (
   element: HTMLAudioElement,
   offset: number
 ): void => {
-  const isPastEnd =
-    Number.isFinite(element.duration) &&
-    element.currentTime >= element.duration - 0.5
-  if (isPastEnd || element.currentTime < offset) element.currentTime = offset
+  if (element.currentTime !== offset) element.currentTime = offset
 }
 
 /** Seconds played of the window and its length (30 s, or what is left). */

@@ -3,7 +3,8 @@
  * MusicCta — the closing quiz of `/music`: a 30 second clip, four anime.
  *
  * @module domains/music/components/music-cta
- * @remarks Presentational. Without scripts every anime is a link to its page.
+ * @remarks Presentational. Without scripts every anime is a link to its page;
+ * with them, the rounds give way to drawn ones from `/partials/pick/music`.
  * Renders nothing with too few openings to ask.
  *
  * @example
@@ -36,7 +37,9 @@ const rounds = buildQuizRounds(Astro.props.openings)
         </div>
         <div class="min-w-0 lg:col-start-2">
           <p data-quiz-error hidden role="alert" class="pb-2 text-sm">This clip did not load. Try again.</p>
-          {rounds.map((round, index) => <QuizRound round={round} isHidden={index > 0} hasNext={rounds.length > 1} />)}
+          <div data-quiz-rounds class="contents">
+            {rounds.map((round, index) => <QuizRound round={round} isHidden={index > 0} hasNext={rounds.length > 1} />)}
+          </div>
           <p data-quiz-status role="status" class="sr-only" />
         </div>
       </div>

@@ -31,8 +31,12 @@ const $ = <T extends HTMLElement = HTMLElement>(selector: string) =>
   document.querySelector(selector) as T
 const live = () => $('[data-quiz-round]:not([hidden])')
 
+const fetchRounds = vi.fn()
+
 beforeEach(() => {
   vi.clearAllMocks()
+  fetchRounds.mockResolvedValue(new Response(null, { status: 503 }))
+  vi.stubGlobal('fetch', fetchRounds)
   document.body.innerHTML = `<section data-music-quiz>
     <button data-quiz-play hidden>Play</button><div data-quiz-cover></div>
     <p data-quiz-status></p>${round(7, 2)}${round(8, 1)}</section>`
@@ -72,5 +76,34 @@ describe('initMusicQuiz', () => {
     expect(live().dataset.musicId).toBe('8')
     expect($('[data-quiz-cover] img')).toBeNull()
     expect($('[data-quiz-status]').textContent).toBe('')
+  })
+
+  it('asks for new rounds and shows them while nobody has played', async () => {
+    document.body.innerHTML = `<section data-music-quiz>
+      <div data-quiz-rounds>${round(7, 2)}</div></section>`
+    fetchRounds.mockResolvedValue(new Response(round(9, 1) + round(10, 2)))
+    initMusicQuiz($('[data-music-quiz]'), () => 0)
+
+    await vi.waitFor(() => expect(live().dataset.musicId).toBe('9'))
+    expect(fetchRounds).toHaveBeenLastCalledWith(
+      '/partials/pick/music?exclude=7'
+    )
+    expect($('[data-quiz-choice]').getAttribute('role')).toBe('button')
+  })
+
+  it('brings the drawn rounds after the last one, without cutting a play', async () => {
+    document.body.innerHTML = `<section data-music-quiz>
+      <div data-quiz-rounds>${round(7, 2)}${round(8, 1)}</div></section>`
+    fetchRounds.mockResolvedValue(new Response(round(9, 1)))
+    initMusicQuiz($('[data-music-quiz]'), () => 0)
+    live().querySelector<HTMLElement>('[data-quiz-choice="1"]')?.click()
+    await new Promise((resolve) => setTimeout(resolve))
+    expect(live().dataset.musicId).toBe('7')
+
+    for (const id of ['8', '9']) {
+      live().querySelector<HTMLElement>('[data-quiz-choice="1"]')?.click()
+      live().querySelector<HTMLElement>('[data-quiz-next]')?.click()
+      expect(live().dataset.musicId).toBe(id)
+    }
   })
 })
