@@ -61,7 +61,7 @@ export const rig = (
   const elements: FakeTrack[] = []
   const fetchImpl = vi.fn(async (url: string) => {
     const { pathname } = new URL(url, 'http://localhost')
-    const file = files[pathname.replace('/vtt/', '')]
+    const file = files[pathname.split('/vtt/').at(-1) as string]
     if (file === undefined) return new Response('', { status: 404 })
     return new Response(typeof file === 'string' ? file : toVtt(file))
   })

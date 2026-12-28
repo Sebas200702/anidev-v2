@@ -12,6 +12,18 @@ import { shiftAt, type Alignment } from '@player/engines/episode/cue-align'
 /** Cues already moved: never twice. */
 const moved = new WeakSet<object>()
 
+/** The alignment each element's cues were moved by. */
+const applied = new WeakMap<HTMLTrackElement, string>()
+
+/** Whether the element's cues were moved by another answer than this one. */
+export const isMovedOtherwise = (
+  element: HTMLTrackElement,
+  alignment: Alignment
+): boolean => {
+  const before = applied.get(element)
+  return before !== undefined && before !== JSON.stringify(alignment)
+}
+
 /**
  * @param element - The track; its cues may not have loaded yet
  * @param onMoved - Runs after cues changed
@@ -33,7 +45,9 @@ export const moveCues = (
       cue.startTime = Math.max(0, cue.startTime + shift)
       cue.endTime = Math.max(0, end)
     }
-    if (cues.length > 0) onMoved()
+    if (cues.length === 0) return
+    applied.set(element, JSON.stringify(alignment))
+    onMoved()
   }
   element.addEventListener('load', apply)
   apply()

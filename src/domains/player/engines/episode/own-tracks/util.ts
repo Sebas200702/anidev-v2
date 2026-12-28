@@ -5,19 +5,28 @@
  */
 import type { EpisodeContext } from '@player/engines/episode/context'
 import { alignCues, type Alignment } from '@player/engines/episode/cue-align'
-import { readStarts } from '@player/engines/episode/cue-files'
+import { fileOf, readStarts } from '@player/engines/episode/cue-files'
+import { evidenceOf, hasNewEvidence } from '@player/engines/episode/evidence'
 import { sharesFile } from '@player/engines/episode/languages'
+import { forgetAgainst } from '@player/engines/episode/subtitle-verdicts'
 import type {
   EpisodePlaybackSource,
   EpisodeSubtitleTrack,
 } from '@player/engines/episode/types'
 import { arbitrate, type OwnVerdict } from './arbitrate'
+import { keepProven, provenOf } from './proven'
 
 /** The languages compared first: the fullest and most watched ones. */
 const PREFERRED = ['es', 'en']
 
-/** Settled answers, and the call in flight, per source and pair. */
-const held = new WeakMap<EpisodeContext, Map<string, Promise<OwnVerdict>>>()
+interface Asked {
+  /** What was listed when the question was asked. */
+  evidence: Set<string>
+  answer: Promise<OwnVerdict>
+}
+
+/** Settled answers, and the call in flight, per source and pair of files. */
+const held = new WeakMap<EpisodeContext, Map<string, Asked>>()
 
 const rankOf = ({ language }: EpisodeSubtitleTrack): number => {
   const rank = PREFERRED.indexOf(language)
@@ -29,27 +38,41 @@ const ownTracks = (ctx: EpisodeContext, { provider }: EpisodePlaybackSource) =>
     .filter((track) => track.provider === provider)
     .sort((a, b) => rankOf(a) - rankOf(b))
 
-/** Compares `shown` (else the preferred track) with one other own track. */
+/**
+ * Compares `shown` (else the preferred track) with one other own track. A
+ * track singled out stays so; "nothing to tell them apart" is asked again when
+ * more is listed.
+ */
 const judge = async (
   ctx: EpisodeContext,
   source: EpisodePlaybackSource,
   shown?: EpisodeSubtitleTrack
 ): Promise<OwnVerdict> => {
+  const proven = provenOf(ctx, source.id, shown)
+  if (proven) return proven
   const tracks = ownTracks(ctx, source)
   const first = shown ?? tracks[0]
   const second = tracks.find(({ language }) => language !== first?.language)
   if (!first || !second) return {}
-  const verdicts = held.get(ctx) ?? new Map<string, Promise<OwnVerdict>>()
+  const verdicts = held.get(ctx) ?? new Map<string, Asked>()
   held.set(ctx, verdicts)
-  const key = `${source.id}|${[first.id, second.id].sort().join('|')}`
-  const running =
-    verdicts.get(key) ??
-    arbitrate(ctx, source, [first, second]).then((verdict) => {
-      if (verdict.isUnsettled) verdicts.delete(key)
+  const key = `${source.id}|${[fileOf(first), fileOf(second)].sort().join('|')}`
+  const last = verdicts.get(key)
+  if (last && !hasNewEvidence(ctx, last.evidence)) return last.answer
+  const asked: Asked = {
+    evidence: evidenceOf(ctx.data),
+    answer: arbitrate(ctx, source, [first, second]).then((verdict) => {
+      if (verdict.isUnsettled && verdicts.get(key) === asked)
+        verdicts.delete(key)
+      if (verdict.wrong) {
+        keepProven(ctx, source.id, verdict)
+        forgetAgainst(ctx, fileOf(verdict.wrong))
+      }
       return verdict
-    })
-  verdicts.set(key, running)
-  return running
+    }),
+  }
+  verdicts.set(key, asked)
+  return asked.answer
 }
 
 /**
@@ -68,10 +91,10 @@ export const trustedTracks = async (
   )
   const all = [...ownTracks(ctx, source), ...shared]
   const first = right ? [right] : []
-  return [
-    ...first,
-    ...all.filter((track) => track.id !== wrong?.id && track.id !== right?.id),
-  ]
+  const judged = [wrong, right].flatMap((track) =>
+    track ? [fileOf(track)] : []
+  )
+  return [...first, ...all.filter((track) => !judged.includes(fileOf(track)))]
 }
 
 /**
@@ -83,7 +106,7 @@ export const ownCorrection = async (
   shown: EpisodeSubtitleTrack
 ): Promise<Alignment | undefined> => {
   const { wrong, right } = await judge(ctx, source, shown)
-  if (!right || wrong?.id !== shown.id) return undefined
+  if (!right || !wrong || fileOf(wrong) !== fileOf(shown)) return undefined
   const [reference, candidate] = await Promise.all([
     readStarts(ctx, right),
     readStarts(ctx, shown),

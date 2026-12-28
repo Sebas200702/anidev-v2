@@ -10,6 +10,7 @@ import type { EpisodeEngineDeps } from './deps'
 import { finishOpen } from './finish-open'
 import { handleLateLanguage } from './late-language'
 import { getPlaybackUrl, NOT_AIRED, pollPlayback } from './playback'
+import { followPlayback } from './playback-update'
 import { createProgressRecorder, loadSavedProgress } from './progress'
 import { openForRoom } from './room-align'
 import { loadDurations, roomVersionOf } from './room-version'
@@ -44,9 +45,11 @@ const waitForSources = (
       signal,
       fetchImpl: deps.fetchImpl,
       onData: (data) => {
+        const previous = ctx.data
         ctx.data = data
         if (isSettled) {
           publishSelection(ctx)
+          followPlayback(ctx, previous)
           return handleLateLanguage(ctx, signal)
         }
         if (!hasSources(data)) return

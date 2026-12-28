@@ -9,11 +9,12 @@ import type { EpisodePlaybackSource } from '@player/engines/episode/types'
 
 const SEGMENT_LENGTH = /^#EXTINF:\s*([\d.]+)/gm
 
-/**
- * Seconds of an HLS source: the master, then one variant. `undefined` for
- * another format or a failed read.
- */
-export const sourceSeconds = async (
+const read = new WeakMap<
+  EpisodeContext,
+  Map<string, Promise<number | undefined>>
+>()
+
+const readSeconds = async (
   ctx: EpisodeContext,
   { format, url }: EpisodePlaybackSource
 ): Promise<number | undefined> => {
@@ -37,6 +38,26 @@ export const sourceSeconds = async (
   } catch {
     return undefined
   }
+}
+
+/**
+ * Seconds of an HLS source: the master, then one variant. `undefined` for
+ * another format or a failed read; only a length is remembered.
+ */
+export const sourceSeconds = (
+  ctx: EpisodeContext,
+  source: EpisodePlaybackSource
+): Promise<number | undefined> => {
+  const lengths = read.get(ctx) ?? new Map()
+  read.set(ctx, lengths)
+  const running =
+    lengths.get(source.id) ??
+    readSeconds(ctx, source).then((seconds) => {
+      if (seconds === undefined) lengths.delete(source.id)
+      return seconds
+    })
+  lengths.set(source.id, running)
+  return running
 }
 
 /**

@@ -45,6 +45,14 @@ const spokenStarts = (file: string): number[] => {
   return starts
 }
 
+/**
+ * What stays with a track's file. Ids are positions in a list that changes,
+ * and the signature before `/vtt/` expires; the sealed address after it is the
+ * same on every poll.
+ */
+export const fileOf = ({ url }: Pick<EpisodeSubtitleTrack, 'url'>): string =>
+  url.slice(url.lastIndexOf('/vtt/') + 1)
+
 type Lines = Promise<number[] | undefined>
 
 const held = new WeakMap<EpisodeContext, Map<string, Lines>>()
@@ -68,16 +76,17 @@ const fetchStarts = async (ctx: EpisodeContext, url: string): Lines => {
  */
 export const readStarts = (
   ctx: EpisodeContext,
-  { url }: EpisodeSubtitleTrack
+  track: EpisodeSubtitleTrack
 ): Lines => {
+  const file = fileOf(track)
   const files = held.get(ctx) ?? new Map<string, Lines>()
   held.set(ctx, files)
   const running =
-    files.get(url) ??
-    fetchStarts(ctx, url).then((starts) => {
-      if (!starts) files.delete(url)
+    files.get(file) ??
+    fetchStarts(ctx, track.url).then((starts) => {
+      if (!starts) files.delete(file)
       return starts
     })
-  files.set(url, running)
+  files.set(file, running)
   return running
 }

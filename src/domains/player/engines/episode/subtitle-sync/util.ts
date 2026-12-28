@@ -11,10 +11,8 @@
  * tracks are on the element, so video start does not wait.
  */
 import type { EpisodeContext } from '@player/engines/episode/context'
-import {
-  pickSubtitleTracks,
-  sharesFile,
-} from '@player/engines/episode/languages'
+import { sharesFile } from '@player/engines/episode/languages'
+import { fileOf } from '@player/engines/episode/cue-files'
 import {
   ownCorrection,
   trustedTracks,
@@ -26,7 +24,7 @@ import {
 } from '@player/engines/episode/session'
 import {
   alignmentOf,
-  usableTracks,
+  knownAlignment,
 } from '@player/engines/episode/subtitle-verdicts'
 import type {
   EpisodePlaybackSource,
@@ -35,10 +33,18 @@ import type {
 } from '@player/engines/episode/types'
 import { syncSubtitleTracks } from '@player/engines/episode/video'
 import { checkEpisode, compareTracks } from './files'
-import { moveCues } from './move'
+import { isMovedOtherwise, moveCues } from './move'
 
-/** Rebuilds the list without the track just ruled out. */
-const dropRuledOut = (ctx: EpisodeContext): void => {
+interface Shown {
+  element: HTMLTrackElement
+  /** The track the element was built from, however the list changes. */
+  track: EpisodeSubtitleTrack
+}
+
+const onElement = new WeakMap<EpisodeContext, Shown>()
+
+/** Rebuilds the list and its elements, keeping the language shown. */
+const republish = (ctx: EpisodeContext): void => {
   const wanted = episodeSessionStore.getState().subtitleLanguage
   const tracks = subtitlesOf(ctx).map((track) => ({
     ...track,
@@ -60,26 +66,25 @@ const borrowedAlignment = async (
   track: EpisodeSubtitleTrack
 ) => {
   const references = await trustedTracks(ctx, source)
-  if (references.length > 0)
-    return alignmentOf(ctx, source.id, track, () =>
+  const [reference] = references
+  if (reference)
+    return alignmentOf(ctx, source.id, track, fileOf(reference), () =>
       compareTracks(ctx, track, references)
     )
-  if (track.provider !== 'opensubtitles') return undefined
-  return alignmentOf(ctx, source.id, track, () => checkEpisode(ctx, track))
+  const known = knownAlignment(ctx, source.id, track)
+  if (known || track.provider !== 'opensubtitles') return known
+  return alignmentOf(ctx, source.id, track, undefined, () =>
+    checkEpisode(ctx, track)
+  )
 }
 
 const alignShown = async (
   ctx: EpisodeContext,
-  language: string,
-  element: HTMLTrackElement
+  { element, track }: Shown
 ): Promise<void> => {
   const source = ctx.playing
   const { signal } = ctx.controller
   if (!source || ctx.option?.kind !== 'sub') return
-  const track = pickSubtitleTracks(usableTracks(ctx), source.provider).find(
-    (held) => held.language === language
-  )
-  if (!track) return
   const isOwn = track.provider === source.provider
   if (!isOwn && sharesFile(track.provider, source.provider)) return
   const alignment = isOwn
@@ -88,8 +93,16 @@ const alignShown = async (
   // A late answer never touches a newer source or episode.
   if (!alignment || signal.aborted || ctx.controller.signal !== signal) return
   if (ctx.playing !== source) return
-  if (alignment.kind === 'different') return dropRuledOut(ctx)
+  if (alignment.kind === 'different') return republish(ctx)
+  // Cues moved once are never moved again: a new answer needs a new element.
+  if (isMovedOtherwise(element, alignment)) return republish(ctx)
   moveCues(element, alignment, () => ctx.watchCues?.())
+}
+
+/** Asks again about the track on screen, on the element it already has. */
+export const realignShown = (ctx: EpisodeContext): void => {
+  const shown = onElement.get(ctx)
+  if (shown) void alignShown(ctx, shown).catch(() => undefined)
 }
 
 /**
@@ -105,6 +118,10 @@ export const showSubtitles = (
   const elements = syncSubtitleTracks(ctx.video, tracks, label, ctx.createTrack)
   const index = tracks.findIndex((track) => track.label === label)
   const element = elements?.[index]
-  if (element)
-    void alignShown(ctx, tracks[index].srcLang, element).catch(() => undefined)
+  const track = ctx.data?.subtitles.find(
+    ({ url }) => url === tracks[index]?.src
+  )
+  if (!element || !track) return void onElement.delete(ctx)
+  onElement.set(ctx, { element, track })
+  realignShown(ctx)
 }
