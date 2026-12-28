@@ -14,6 +14,7 @@
  */
 import { restampMediaUrls } from '@utils/entity-revision'
 import { redis } from '@lib/cache/client'
+import { decodeCacheValue, encodeCacheValue } from '@lib/cache/compression'
 import { config } from '@config/index'
 import { logger } from '@utils/logger-util'
 import type { CacheGetSetOptions } from './cache-primitives-types'
@@ -60,7 +61,7 @@ export const cacheGet = async <T>(key: string): Promise<T | null> => {
     if (!raw) return null
 
     // Cached URLs keep the picture revision of the day they were written.
-    return JSON.parse(restampMediaUrls(raw)) as T
+    return JSON.parse(restampMediaUrls(decodeCacheValue(raw))) as T
   } catch (error) {
     logger.warn({ err: error, key }, 'Cache GET degraded (cache read failed)')
     return null
@@ -68,7 +69,8 @@ export const cacheGet = async <T>(key: string): Promise<T | null> => {
 }
 
 /**
- * Stores a value in Redis as a JSON string with a required TTL expiry.
+ * Stores a value in Redis as a JSON string with a required TTL expiry. Large
+ * values of a few keys are compressed (`@lib/cache/compression`).
  *
  * @typeParam T - Value type to serialize via `JSON.stringify`.
  * @param key - Redis cache key. Overwrites existing value atomically.
@@ -93,7 +95,7 @@ export const cacheSet = async <T>(
   { ttlSeconds }: CacheGetSetOptions
 ): Promise<void> => {
   try {
-    const payload = JSON.stringify(value)
+    const payload = encodeCacheValue(key, JSON.stringify(value))
     await redis.set(namespacedKey(key), payload, 'EX', ttlSeconds)
   } catch (error) {
     logger.warn({ err: error, key }, 'Cache degraded (cache write skipped)')

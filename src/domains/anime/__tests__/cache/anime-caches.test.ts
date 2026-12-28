@@ -57,7 +57,7 @@ describe('animeFullCache', () => {
 
 describe('animeCharacterCache', () => {
   it('versions the key so payloads with legacy urls are not served', () => {
-    expect(animeCharacterCache.key(1)).toBe('anime:characters:v3:1')
+    expect(animeCharacterCache.key(1)).toBe('anime:characters:v4:1')
   })
 
   it('delegates get/set with the character key', async () => {

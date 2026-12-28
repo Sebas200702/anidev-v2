@@ -16,7 +16,7 @@
  */
 export const CACHE_VERSIONS = {
   animeFull: 7,
-  animeCharacters: 3,
+  animeCharacters: 4,
   animeStaff: 3,
   animeList: 6,
   animeDetails: 3,
@@ -29,6 +29,7 @@ export const CACHE_VERSIONS = {
   animeSourceManga: 3,
   animeLanding: 4,
   mangaLanding: 4,
+  mangaTicket: 1,
   musicLanding: 2,
   animeCalendar: 3,
   mangaCalendar: 3,
