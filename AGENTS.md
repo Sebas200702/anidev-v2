@@ -15,7 +15,7 @@ The self-hosted stack above is the live configuration — the application runs o
 PostgreSQL (`DATABASE_URL`), Dragonfly (`REDIS_URL`), and Rustrak (`SENTRY_DSN`).
 Rustrak operations live in `.opencode/skills/rustrak/`.
 
-**News writing (`@ai`):** `@ai` `writeNewsArticle(input)` drafts a news article (es/en) from checked facts, with outside text sent as data blocks. `checkNewsDraft(input, draft)` lists unsupported numbers, dates, quotes, names and filler for the reviewer. No warnings does not mean the draft is true. The composer (`@news/services/composer`: `composeStory`, `recomposeStory`, `composePending`) stores one English `draft` per story, from a plain template when no model answers, and never touches a published, discarded or person-edited article. A new draft publishes itself only with `NEWS_AUTO_PUBLISH=true` and no doubt (`@news/utils/news-doubts`; two readers of different families must support every sentence, `checkNewsArticle`; 10 a day; what fails is tried again once or stored as `discarded`, never left for a person; `docs/specs/news-review.md`); run it by hand with `bun scripts/news/compose.ts [--dry] [--limit n]`.
+**News writing (`@ai`):** `@ai` `writeNewsArticle(input)` drafts a news article (es/en) from checked facts, with outside text sent as data blocks. `checkNewsDraft(input, draft)` lists unsupported numbers, dates, quotes, names and filler for the reviewer. No warnings does not mean the draft is true. The composer (`@news/services/composer`: `composeStory`, `recomposeStory`, `composePending`) stores one English `draft` per story, from a plain template when no model answers, and never touches a published, discarded or person-edited article. A new draft publishes itself only with `NEWS_AUTO_PUBLISH=true` and no doubt (`@news/utils/news-doubts`; two readers of different families must support every sentence, `checkNewsArticle`; 10 a day). The system never discards or rewrites a stored article, in either mode: what does not publish waits in the review queue with its reason (`docs/specs/news-review.md`); run it by hand with `bun scripts/news/compose.ts [--dry] [--limit n]`.
 
 **Server-Timing:** every response carries `Server-Timing: db;dur=…;desc="N queries", cache;dur=…;desc="N ops", app;dur=…` (DevTools → Network → Timing). `db`/`cache` are accumulated per request with `AsyncLocalStorage` (`@lib/observability/request-timing`) by instrumenting the shared `pg` pool and ioredis `sendCommand` once at client creation; they are omitted when zero and are no-ops outside a request. `app` runs from middleware entry until the `Response` is returned (streamed HTML afterwards is not counted). `db`/`cache` are sums of operation durations (can exceed wall time with parallel queries); DB/cache calls in components streamed after the response returns are not captured. The header is not emitted under `/api/auth/` and `/api/user/` (counts could leak whether an email exists) nor when `Cache-Control` contains `public` (an edge cache would replay MISS timings). A route-set `Server-Timing` header is appended to, not replaced.
 
@@ -84,7 +84,9 @@ unpublishing purges exactly the article, `/news`, its tabs and `/` by URL
 keeps the save and tells the editor the change may take 15 minutes.
 
 `NEWS_AUTO_PUBLISH` publishes drafts without any doubt only when exactly
-`true`; anything else leaves every article for a person.
+`true`; anything else leaves every article for a person. The system discards
+nothing in either mode, and an article about a death, health or crime always
+waits for a person.
 
 ### Production storage (MinIO)
 

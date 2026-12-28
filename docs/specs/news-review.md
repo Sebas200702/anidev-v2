@@ -1,7 +1,8 @@
 # News review queue
 
-Current behavior of publishing news: clean drafts publish themselves, a person
-sees the doubtful ones.
+Current behavior of publishing news: a person decides what is published. With
+`NEWS_AUTO_PUBLISH=true` clean drafts publish themselves. The system never
+discards an article, in either mode.
 
 ## Access
 
@@ -141,18 +142,19 @@ claim, and no business news) is read on its own pages and written in one request
   (`services/composer/own-words`). A body sentence that stays copied is not cut:
   it carries the flag `copied`, which blocks for a person and holds automatic
   publication.
-- Sentences that date a premiere with an event, count time from today or give a
-  dead person a present part are removed, with those after them as below. A
-  headline that may not stand becomes the template's; a standfirst becomes the
-  template's, else the first sentence that stayed and may stand there. A
-  sentence that names somebody by a part of a name only a removed sentence gave
-  whole goes too, as do first-person words out of quotation marks
-  (`services/composer/speech`). A removed premiere date holds
-  the draft, and so does a removed sentence of the main claim when no other
-  sentence nor the standfirst tells it.
-- The article is thrown away only when fewer than two sentences stay, or more
-  than a third of the body fell and what is left is under 60 words or lost the
-  main claim.
+- What code proves false against the page or the catalog is removed: a wrong
+  date, a value the catalog contradicts, a present part for the dead; so is a
+  copied headline, standfirst or subheading. The reviewer sees each one and why
+  (`cut`), but for words of a page. Anything else wrong after the edit stays,
+  flagged: time counted from today (`time`), first-person words (`speech`), a
+  sentence that refers to a removed one (`leans`), filler (`filler`), a copy
+  (`copied`). A headline that may not stand becomes the template's; a standfirst
+  becomes the template's, else the first sentence that stayed. A removed
+  premiere date is flagged, and so is a removed main claim.
+- When fewer than two sentences stay, or more than a third of the body fell and
+  what is left is under 60 words or lost the main claim, the next author is
+  asked. The last answer is stored however short, and says so; only when no
+  sentence of it is true is there no article.
 - A month the page only calls a season is that season. A quote may stand on a
   line of the list the named paragraph opens, and a word the page doubles is
   quoted once. "The previously announced Foo anime" names the work, not old
@@ -163,8 +165,6 @@ claim, and no business news) is read on its own pages and written in one request
   asked for a length the pages can fill: from their words of fact, comments
   apart, at most 300 to 400, and none below 150 words. A length or a rank ("brief", "major",
   "popular"...) no cited place gives is flagged `phrase`.
-- An article of a reading that is thrown away (too little left, or a
-  body that does not fit) is asked for once more, from the next model.
 - A plain draft under 40 words is not stored while its pages can be read again:
   it counts as a failed request, and is stored after the third, unless it has
   under 15 words: then the story waits without an article. The template of a
@@ -202,13 +202,13 @@ calm line about the plot too. Two things are asked of it, apart:
 
 What both say (`services/composer/verdicts`):
 
-| Reader      | Code                  | The editor sees                               | May publish itself |
-| ----------- | --------------------- | --------------------------------------------- | ------------------ |
-| found       | nothing               | nothing                                       | yes                |
-| found       | a reason, or old news | a detail with its place                       | no                 |
-| not found   | any                   | an alert with the words it lacks              | no                 |
-| unclear     | any                   | a detail                                      | no                 |
-| did not run | any reason            | an alert that nobody read it, and each reason | no                 |
+| Readers           | Code                 | The editor sees                             | May publish itself |
+| ----------------- | -------------------- | ------------------------------------------- | ------------------ |
+| both found        | nothing it can prove | nothing                                     | yes                |
+| both found        | a veto, or old news  | a detail with its place                     | no                 |
+| not found         | any                  | an alert with the words it lacks            | no                 |
+| only one, unclear | any                  | a detail                                    | no                 |
+| did not run       | any reason           | that nobody checked it yet, and each reason | no                 |
 
 A sentence nobody found that is `grave` or `denied` is an alert; the other
 reasons are details. To publish itself a draft needs an explicit "supported",
@@ -217,11 +217,10 @@ those a page says word for word included; text changed after the reading does
 not publish. Direction words (`before`, `after`, `from`, `to`, `by`) must stand
 beside the same word on the page.
 
-The name, number, date and `known` flags of a found sentence go. One request per
-article: about every sentence when the draft could publish itself, else about
-the open ones. Two edits do not use it up. An article with no request left for
-it says that nobody read it, as when the reader fails. A held draft judged again
-without a reading tells every reason instead.
+The name, number, date and `known` flags of a found sentence go. Both readers are
+asked about every sentence of a model draft, whoever will decide on it. When
+they do not answer, the draft is stored with `no-reading` ("Nobody has checked it
+yet") and each reason code knows.
 
 ### Background from the catalog
 
@@ -264,32 +263,25 @@ hand never waits.
 
 ### Held drafts judged again
 
-Before new stories, and only with `NEWS_AUTO_PUBLISH=true`, a round judges
-again the drafts held by something that passes: an untouched model draft (never
-saved, moved or rewritten by a person), created less than 3 days ago, written
-from today's facts and way of writing, whose only doubts are `no-reading` or
-`daily-limit`. Drafts held by `auto-off` or anything else are not taken up.
-Nor is one whose sources or links changed since it was stored, or that was
-stored without their fingerprint. A draft whose pages are no longer the text
-it was written from, or with no such text kept, is left to a person
-(`sources-changed`) without asking a model.
+Before new stories, with the switch on or off, a round reads the stored drafts
+nobody read: an untouched model draft (never saved, moved or rewritten by a
+person) with `no-reading` or `daily-limit`, of any age, whatever else it says.
 
-No model writes it again. Its pages are read and the second reader compares the
-stored text with them; a draft held only by the daily limit was never read, so
-it is read too. The decision uses today's links, adult entries, artwork,
-deceased people, flags and daily limit, in one transaction with the story
-locked. Nothing is pruned: what the reader finds is stored for a person. A new
-doubt stays on the row. A save made meanwhile wins. A publication clears caches
-and purges like any other. No reading is asked when something else holds the
-draft.
+No model writes it again. Two readers compare the stored text with today's pages
+(`services/composer/held-judge`), and their answers replace `no-reading`: the
+text and its dates stay, its flags and doubts change. What the writing found and
+no reading can settle stays (`unconfirmed`, `headline`, `sources-changed`,
+`facts-changed`, `orders`, `cut`, `auto-off`...). So a draft written with the
+switch off never publishes itself later. With the switch on, one left with no
+doubt publishes, only while its pages and facts are those it was written from. A
+save made meanwhile wins. The decision and the publication share one
+transaction, with the story locked.
 
-It is tried 1 h after the draft, then 6 h later, three times at most, noted in
-Dragonfly before the model is asked; without Dragonfly nothing is asked. Pages
-that do not open count as an attempt. At the daily limit nothing is asked and
-no attempt is counted. A reader out of quota, or with none configured, gives
-the attempt back, ends the rechecks of that round and is not asked again for
-that draft for an hour. A round judges at most
-`NEWS_WORKER_LIMIT` drafts.
+It is tried 1 h after the draft, then every 6 h while no reader answers, noted in
+Dragonfly before a model is asked; without Dragonfly nothing is asked. Readers
+out of quota end the reads of that round, and that draft waits an hour. No answer
+leaves the row as it was. With the switch on nothing is asked at the daily limit.
+A round reads at most `NEWS_WORKER_LIMIT` drafts.
 
 The reading of the pages is no different: when it ends for lack of quota or
 provider, it waits an hour without counting one of its three failures, until
@@ -304,11 +296,10 @@ rounds.
 ## When the facts change
 
 A draft keeps a mark (`read-from`, never shown) of the facts it was written
-from. When they change, the automatic run writes an untouched held draft
-again, once per change. A draft a person saved, moved or asked to rewrite
-(`created_at` differs from `updated_at`) only gets `facts-changed`. A change
-while it is being written stops its publication. Only the run nobody asked
-for publishes by itself.
+from. When they change, the automatic run adds `facts-changed`, once per change,
+and `deceased` when a source calls somebody dead. It never writes over a stored
+article, touched or not: only Rewrite does. A change while an article is being
+written stops its publication. Only the run nobody asked for publishes by itself.
 
 No source sentence, the headline included, reaches the writer. A premiere and a
 broadcast are one start; two days for it are a conflict. A merged event with
@@ -322,12 +313,12 @@ Any of these is a doubt:
 
 - a check flag, `source-conflict` included, or a template draft;
 - not enough facts (above);
-- type obituary, interview, industry or other, or a merged event `death`;
+- type obituary, interview, industry or other, or a story about a death, health
+  or crime (below);
 - no main catalog entry with confidence 0.9 or more, or an adult link;
 - no artwork for the opening, a language other than `en`, no headline or text;
-- the second reading (`@ai` `checkNewsArticle`) does not find a sentence, or
-  could not run. It compares the draft, sentence by sentence, with the same
-  pages. With no reader left the draft holds;
+- one of the two readers (`@ai` `checkNewsArticle`) does not find a sentence, or
+  could not run (`no-reading`);
 - a source page that gives orders to a model (`orders`), or a headline or
   sentence that is open and not cleared (`unsupported`, see "Sentences the
   pages do not word");
@@ -338,82 +329,83 @@ Any of these is a doubt:
 - sources or links that arrived while the draft was written;
 - any error while gathering the evidence.
 
+`auto-off`, `checked`, `cut` and `read-from` are notes beside the doubts.
+
 ### The run nobody reviews
 
-With the switch on, `composeStory` ends in one of three ways
-(`services/composer/unattended`, `outcome`): it publishes, it is tried again
-later, or it is stored as `discarded`. It leaves nothing for a person.
+The user decides what is published until they say what may be automatic.
 
-- Given up before any model: obituaries, interviews, industry and other news;
-  a merged event `death` or `business`; a headline about a death, health,
-  violence or conduct; a story whose newest source is seven days old.
-- Grave words (`utils/support/sensitive`) are looked for in all the author
-  wrote, before anything is cut, and in the draft. One such sentence discards
-  the story, backed by a page or not, and no reader is asked. The title of a
-  work is not one, nor is the plot: of our premise, or of a page
-  (`page-plot`), from where a paragraph opens a synopsis up to its first
-  sentence with a date, a trade or work on the series. A name is a character
-  when the pages have it in that plot alone and never as a credit. Whatever is
-  unclear discards.
+**With `NEWS_AUTO_PUBLISH` not exactly `true`** (the default) the system
+publishes nothing and discards nothing:
+
+- Every written article is stored as a draft in Waiting, whatever its topic, its
+  age or what the checks say.
+- Nothing goes from the text in silence. Only what code proves false is removed
+  (`services/composer/trim`), and shown as a detail. What the readers or code
+  doubt goes once to the editor; what still fails stays in the text, marked.
+- The readers inform: "Both checks agree with the sources" (`checked`), "Nobody
+  has checked it yet" (`no-reading`), or the marked sentences. Without quota the
+  next rounds read the same stored text (see "Held drafts judged again").
+- A stored draft is never written again, unless an editor presses Rewrite.
+
+**With `NEWS_AUTO_PUBLISH=true`** a draft both readers support publishes. What
+cannot stays in Waiting too, with the reason:
+
+- A story about a death, health or crime is not published by the system: its
+  type or event, a headline of any source, or our own headline tells it
+  (`services/composer/sensitive`). It is written and read, and waits: "Not
+  published: the story is about a death".
+- One grave sentence about somebody real inside another story
+  (`utils/support/sensitive`) is removed, backed by a page or not, with what
+  leans on it (`lighten`); the rest publishes if it passes. When the article
+  cannot do without it, it waits whole. The title of a work is not one, nor is
+  the plot: of our premise, or of a page (`page-plot`), from where a paragraph
+  opens a synopsis up to its first sentence with a date, a trade or work on the
+  series. A name is a character when the pages have it in that plot alone and
+  never as a credit.
+- What fails after the edit is removed with whatever leans on it, by the limits
+  below, and shown in `cut`; when too little would stay, the draft waits whole.
 - A link under 0.9 or unclear candidates do not stop it: the entry is left out
   with its facts, pictures and lists (`sure-links`), and the row keeps a
-  `no-entry` note. A story without any link publishes the same way. An adult
-  main link discards. Missing artwork does not hold it; artwork that fails to
-  load does, until a later round.
+  `no-entry` note. An adult main link holds it. Missing artwork does not; artwork
+  that fails to load does.
+- At the daily limit nothing new is written.
+
+In both modes:
+
 - Two readers of different families (`two-readers`), neither the author's nor
   the editor's, answer for every sentence, the headline and the summary. Both
   come from one pool: the first takes turns, the second is the next one after
-  it. Whoever writes, two families stay with Cloudflare spent. The second is
-  asked only what the first supports. Both must say `supported` with places
-  that hold the sentence. No answer, an unclear one or a failed request never
-  publishes.
+  it. The second is asked only what the first supports. Both must say
+  `supported` with places that hold the sentence. No answer, an unclear one or a
+  failed request never publishes.
 - Code vetoes what it can prove (`open`, `vetoed`): a name, number or date
   absent from pages and catalog; a denial; a lost hedge or changed time; a grave
-  fact; a copied sentence. No reader overrides it. That code does not recognize
-  the pairing of a person and a job is no veto: both readers decide.
+  fact. No reader overrides it. That code does not recognize the pairing of a
+  person and a job is no veto: both readers decide.
 - What fails goes once to the editor with the lines of the page it needs
   (`repair`), through the code checks, and both readers read the new sentences.
-  What fails then is removed with whatever leans on it, by the limits below.
+  When nobody can read them, the draft says `no-reading`.
 - A phrase that counts time from today goes by code (`timeless`) when its
-  sentence stands without it; else the editor takes it out, or it is cut. A
-  date the editor writes must stand in the sentence or in the paragraph of the
-  page nearest to it (`utils/added-dates`), or in the catalog value it was told.
+  sentence stands without it; else the editor takes it out. A date the editor
+  writes must stand in the sentence or in the paragraph of the page nearest to
+  it (`utils/added-dates`), or in the catalog value it was told.
 - A headline with the words of an outlet's in the same order, four or more,
   goes to the editor; if it still repeats it, the template's takes its place
   (`utils/headline-copied`). A full stop at its end is removed.
-- When the headline fails or too little stays, the story is tried once more
-  after an hour with another author model, then discarded. Only a draft that
-  was answered spends a try. An author without an answer waits 1 h, then 6 h; a
-  spent quota 1 h; readers, pages or pictures 12 h. Only the seven days end it.
-  Reasons are logged as codes, never text.
-- Machine drafts held from before are swept (`sweep`): the same rules publish,
-  write again or discard them. Those held only by `no-reading` or
-  `daily-limit` in their first three days are read again as they are. One that
-  a person wrote, saved, approved or asked for is never touched.
-- At the daily limit nothing is spent. The rest of this section, and the
-  second reader it names, is about drafts written with the switch off or asked
-  for by an editor: those have one reader, and alerts for a person.
+- A page request that fails is tried after 1 h and 6 h; then the plain draft is
+  stored. A spent quota waits an hour each time, up to 3 days. Reasons are logged
+  as codes, never text.
+- A person's article, a published one and a discarded one are never touched.
 
-A draft a person will review keeps every sentence, marked. Only what code
-proves false or unfit is cut before (`services/composer/unfit`): a wrong date or
-time, a present part for the dead, a value the catalog contradicts, first-person
-words, filler, and a sentence left with nothing to refer to.
-The log counts each cut by its reason, never its text, and a draft held for
-another doubt shows the count to its reviewer as a detail (`cut`).
-
-A draft with a confirmed main claim that nothing but doubtful sentences keeps
-from publishing itself may go without them (`@news/utils/prune-draft`), with
-every sentence after one until another names the work or a person, or a heading
-starts anew. A doubtful summary is emptied; a headline code doubts becomes the
-template's, if that passes the same checks. It is done only when the draft then
-publishes; there is no third reading. It stays whole, with all its doubts, when
-a sentence telling the main claim would fall, more than a third of the body, or
-all but one sentence; when under 120 words would stay of pages with 150 or more;
-when no template headline passes; when it holds a grave sentence, or a negation
-about a person, nothing backs; or when the second reader rejects the headline.
-Flags of no sentence (`source-conflict`, `fact-id`, `no-fact`) hold as before.
-Without a confirmed main claim nothing is pruned: a person reads the whole
-draft. A template draft is `unsupported` only for grave words.
+The limits of a removal (`@news/utils/prune-draft`): with a sentence goes every
+one after it until another names the work or a person, or a heading starts anew.
+A doubtful summary is emptied; a headline code doubts becomes the template's, if
+that passes the same checks. The draft stays whole when a sentence telling the
+main claim would fall, more than a third of the body, or all but one sentence;
+when under 120 words would stay of pages with 150 or more; when no template
+headline passes; or without a confirmed main claim. A template draft is
+`unsupported` only for grave words.
 
 Automatic publication stops at 10 a day (UTC). The decision, the publication
 and the stored `doubts` share one transaction, with the story locked. A system
@@ -485,6 +477,8 @@ person may publish says which kind it is (`Obituary: confirm it`).
   unmatched headline), a failed second reading, no reading at all, a grave or
   denied sentence nobody found, a copied one and what stops the text itself.
   The rest are details, behind "N details to check" (a native `details`).
+- Articles with nothing left to look at come first in Waiting, then those with
+  details only, then those with an alert; newest first in each.
 - The line above the article counts both ("Nothing serious found · N details to
   check" when none blocks) and the queue label is read from the same rules
   (`@news/utils/review-doubts`): it is "Ready to publish" only when there is
@@ -509,8 +503,7 @@ person may publish says which kind it is (`Obituary: confirm it`).
 
 Drafts with the doubt `no-facts` sit in a "Not enough facts" group at the end of
 Waiting: closed by default, not counted, titled with the source's headline and
-marked as the source's words. They leave the queue three days after they were
-created; the rows stay. A near-black image does not open a new draft when the
+marked as the source's words. Nothing leaves the queue by itself. A near-black image does not open a new draft when the
 entry has another one. Each sentence has one alert, with its reasons merged.
 
 ## Rules
@@ -573,12 +566,12 @@ and those skipped with a reason code. No text is logged.
   dead person given a present part, an event date told as a premiere. One
   request with those sentences, their reasons and the facts they need. A fix is kept when code finds no
   problem in it and it says the same; what is still copied goes once more, to
-  gpt-oss-120b; else the sentence is cut or flagged as before. A wrong date that stays is cut, and so is a sentence that only fills
-  (stock phrase, no name or number). At most three runs an article, the last for what the
+  gpt-oss-120b; else the sentence is flagged. A wrong date that stays is cut; a sentence that only fills
+  (stock phrase, no name or number) is flagged. At most three runs an article, the last for what the
   readers reject. All agents together have ten requests an article, counted as requests to a
   provider (`requests` of the result), not as models tried; two are kept for
   the readers.
-- **Checker.** See "The run nobody reviews". A draft for a person has one.
+- **Checker.** Two of them for every model draft: see "The run nobody reviews".
 - **Who does each job** (`@ai/agents/news-reader`). The pool takes turns to go
   first, by a counter in Dragonfly (0 without it); the reserve follows, in
   order. A spent or cooling model is skipped.
