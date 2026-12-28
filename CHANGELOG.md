@@ -3,6 +3,84 @@
 Updated automatically on every release by `.github/workflows/deploy.yml`
 (`chore(release): vX.Y.Z` commit on `master`). Do not edit by hand.
 
+## [0.91.0](https://github.com/Sebas200702/anidev-v2/compare/v0.90.0...v0.91.0) (2026-12-28)
+
+### Features
+
+- **anime:** lay out the detail page and rebuild the watch order ([63ba0f6](https://github.com/Sebas200702/anidev-v2/commit/63ba0f65a477c65ade3d911df567cb10f5ee608f))
+- **cards:** move episode, chapter, gallery, award and news cards to the shared base ([731c636](https://github.com/Sebas200702/anidev-v2/commit/731c636a4ed6ec3ee1dfc29d80c4f6425093294e))
+- **cards:** redraw the continue cards and the adaptation rows ([5118af3](https://github.com/Sebas200702/anidev-v2/commit/5118af358de68fab17f511326b5b98b5bb256f69))
+- **cards:** redraw the player, reader, onboarding and image search cards ([7b354a0](https://github.com/Sebas200702/anidev-v2/commit/7b354a03a8f7c693ce73b7fa64d8d5ec5ec11825))
+- **cta:** close the home, anime and manga pages with their own CTA ([efde43a](https://github.com/Sebas200702/anidev-v2/commit/efde43ac077dbe5340c285a898844c7cbede1284))
+- **cta:** close the music, calendar, news and AniParty pages with their own CTA ([dddb95b](https://github.com/Sebas200702/anidev-v2/commit/dddb95b0d77cdde47d72af2fe26680d38c434920))
+- **detail:** lay out the character, staff, artist, studio and magazine pages ([b012355](https://github.com/Sebas200702/anidev-v2/commit/b012355001ec9dae1e3e24d82394f43afd42a515))
+- **detail:** share one information card and one view preference across every list ([eb2a97a](https://github.com/Sebas200702/anidev-v2/commit/eb2a97a858dbacef23db4e4df89235947ffeac77))
+- **home:** rebuild the home with its lead pieces and the Discord section ([968c6f3](https://github.com/Sebas200702/anidev-v2/commit/968c6f3913a279b9536b5f8048a4ddea2b77bca8))
+- **landing:** redraw the anime, manga and music landings ([f01abdd](https://github.com/Sebas200702/anidev-v2/commit/f01abdddb93ab0a181e79bdf72d1c6244ffcf618))
+- **manga:** lay out the detail page and add the full reading order ([4cd88ab](https://github.com/Sebas200702/anidev-v2/commit/4cd88ab704b4e418f024e0032efb890d69b01428))
+- **manga:** use the shared order list and draw the volume spine in the order row ([159abc7](https://github.com/Sebas200702/anidev-v2/commit/159abc7b04a7a366dbe33a03db1e2735735661bb))
+- **music:** lay the song sections under the player ([f03110f](https://github.com/Sebas200702/anidev-v2/commit/f03110f71b54a0ec85fefe3d046bc014e74d1e5b))
+- **music:** move the song cards to the shared tile and row ([4142e59](https://github.com/Sebas200702/anidev-v2/commit/4142e59cde3da8066dea2b763effd9caba029caf))
+- **party:** redraw the AniParty tickets, rooms and notices ([e596bfa](https://github.com/Sebas200702/anidev-v2/commit/e596bfa5222d89c2235c610f085bba92001364d5))
+- **people:** show people, studio and magazine cards on the shared base ([00301de](https://github.com/Sebas200702/anidev-v2/commit/00301de96664594e6270faa0ca0b94459b22a94e))
+- **settings:** list the home sections in the order of the page ([91b339d](https://github.com/Sebas200702/anidev-v2/commit/91b339ddbbd8f48bd5e6fda5a89a0f2c51f71899))
+- **ui:** add the shared card tile and row and move anime and manga cards to them ([14822ea](https://github.com/Sebas200702/anidev-v2/commit/14822ea6eed70def293803b6a523fabafbc54541))
+- **ui:** put the heading kanji beside the title and square every icon ([6dc34c3](https://github.com/Sebas200702/anidev-v2/commit/6dc34c39c9f6903d993ab021619b6af289c35547))
+- **ui:** rebuild the header, footer and phone tab bar ([993e7a9](https://github.com/Sebas200702/anidev-v2/commit/993e7a96b2cea22c823ed8ab5f04f85fbb42a379))
+- **ui:** show the no image look on anime and manga cards and fix a settings label ([d06003a](https://github.com/Sebas200702/anidev-v2/commit/d06003a98ae20331aef5a7c64c327b53e9edb3bd))
+- **welcome:** add the product landing at /welcome ([cb28ed5](https://github.com/Sebas200702/anidev-v2/commit/cb28ed5c7a0d0d3de535372ffed498bd2e0e4b36))
+- **welcome:** show airing times in the visitor's time zone ([deadf08](https://github.com/Sebas200702/anidev-v2/commit/deadf08678285d14892cf153a3fff0f470621d0c))
+- **welcome:** show manga with covers only ([b2b3fcc](https://github.com/Sebas200702/anidev-v2/commit/b2b3fcc26443a25ff72bd6edefc33d681719a1a5))
+
+### Bug Fixes
+
+- **detail:** fill the rows, order the artist page on phones and skip missing logos ([2922845](https://github.com/Sebas200702/anidev-v2/commit/29228454a8d7bba7d284a5508b4f35104554bd9c))
+- **landing:** keep the episode time readable on phones ([9cae189](https://github.com/Sebas200702/anidev-v2/commit/9cae1892e520b9bf75375f338c8367069c056cce))
+- **landing:** link the new shelves to the full calendar ([c78dbbe](https://github.com/Sebas200702/anidev-v2/commit/c78dbbe41955aa357cd588658673c130f556e145))
+- **media:** never pick or serve the artwork listed as unsafe ([ba3ffb9](https://github.com/Sebas200702/anidev-v2/commit/ba3ffb9ea0f8eea1ab2fcb7e4165dc8b30301217))
+- **redesign:** clear the SonarCloud findings of the redesign ([1cd33a2](https://github.com/Sebas200702/anidev-v2/commit/1cd33a226c358cfe4b4633c26e40e7fb55a3d1b9))
+- **redesign:** clear the type, convention and browser test failures ([d471784](https://github.com/Sebas200702/anidev-v2/commit/d471784fbbd8120db8b0f9d6e99531c7464cdaf7))
+- **search:** keep the title probe free of offset and seed its specs ([df5fd84](https://github.com/Sebas200702/anidev-v2/commit/df5fd84b858e4e79a43706cd98df6a978a28ca85))
+- **settings:** apply the saved home order when a preference is broken ([c256c2b](https://github.com/Sebas200702/anidev-v2/commit/c256c2bf2370e4975e2f158d197297b96e412fb8))
+- **ui:** fit long year charts on phones and show the magazine logo ([e811402](https://github.com/Sebas200702/anidev-v2/commit/e811402521b157412a1b144aea10d41b1359fec5))
+
+### Performance Improvements
+
+- **anime:** page the cast tab and compress large cached values ([fcb2de7](https://github.com/Sebas200702/anidev-v2/commit/fcb2de7a1d80c0a628c5bdd15113d2f98480bcab))
+- **db:** index the landing counts and read only what party, manga and welcome show ([e7b6a7a](https://github.com/Sebas200702/anidev-v2/commit/e7b6a7a571a71d3c5d6c5d4d5a6e4ff6663c1743))
+- **db:** index the works of a studio or publisher ([96c39b9](https://github.com/Sebas200702/anidev-v2/commit/96c39b92499dac7791b3fb916923e39be0c5da24))
+- **search:** fold each title once and share concurrent home pool builds ([d113313](https://github.com/Sebas200702/anidev-v2/commit/d1133134a11c921aea7aae3dc120321c37099d5c))
+- **search:** narrow people and producer queries and cache the home shelves ([32c0b03](https://github.com/Sebas200702/anidev-v2/commit/32c0b03ceaed151c886992415dcaf1ca5bf39502))
+- **search:** stop reading voice actors for character cards ([1b3bf19](https://github.com/Sebas200702/anidev-v2/commit/1b3bf1935faec48abd4809fa02432856a75317b5))
+- **server:** precompress static text, compress captions and playlists, inline used emblems ([66fbfd3](https://github.com/Sebas200702/anidev-v2/commit/66fbfd339cd222b6ff640ddcd026ad5a3edb8e59))
+- **ui:** size small images, preload landing art and trim the client bundle ([749ecee](https://github.com/Sebas200702/anidev-v2/commit/749eceeb96211d3054df4c837f01a8c5513f863f))
+
+### Tests
+
+- **e2e:** pick the list switch of the music section ([6087d23](https://github.com/Sebas200702/anidev-v2/commit/6087d239065d37cfc62ce99c09e1e6f89424fc0f))
+
+### Code Refactoring
+
+- **home:** remove the leftovers of the old lead pieces ([e6fe55d](https://github.com/Sebas200702/anidev-v2/commit/e6fe55d43e4f7d7f986fe5c02cb58bb46e4ad2f6))
+- **music:** move the artist voice card to the shared tile ([6211000](https://github.com/Sebas200702/anidev-v2/commit/6211000a70282383b20dccb6d4d4e82449809b3e))
+- **search:** drop the unused view flags of the search page ([a292850](https://github.com/Sebas200702/anidev-v2/commit/a292850104d3beaf65cceade37ea88faeb6e11b1))
+- **styles:** split the information card styles ([951b41a](https://github.com/Sebas200702/anidev-v2/commit/951b41af614418d9ae037bc3012c9d7a781f0f38))
+- **ui:** drop the unused emblem props of the section headings ([eda3cbf](https://github.com/Sebas200702/anidev-v2/commit/eda3cbfc1a5914c2a9cc5e18e5f79d171d141e4a))
+- **welcome:** import the artist helper from its barrel ([1a7d572](https://github.com/Sebas200702/anidev-v2/commit/1a7d572009003ecf6dde221937529136ddabb500))
+
+### Documentation
+
+- **odd:** add the performance budget and its tasks ([9f1ff9e](https://github.com/Sebas200702/anidev-v2/commit/9f1ff9e0d9e320ac2f87b1b3d09de540c862f1b2))
+- **odd:** close the detail pages and the landing ([3e1d369](https://github.com/Sebas200702/anidev-v2/commit/3e1d3693ad727e5c239b8a094b2914e260d06a53))
+- **odd:** drop the artwork deletion script ([4ad9504](https://github.com/Sebas200702/anidev-v2/commit/4ad9504353aca3114c74c86f9b9b77a2f9810537))
+- **odd:** record the approvals and progress of the redesign ([f433ada](https://github.com/Sebas200702/anidev-v2/commit/f433adabbb303324d63f136fc50938cdb8e61b0d))
+- **odd:** record the final measurements ([5210a49](https://github.com/Sebas200702/anidev-v2/commit/5210a49919d89d964d682c3805dd903ca34e0e76))
+- **odd:** record the landing covers and task progress ([6222550](https://github.com/Sebas200702/anidev-v2/commit/6222550b8d94be20651f78e17aa06be7f599ece5))
+- **odd:** record the performance fixes and the image decision ([6b8f22d](https://github.com/Sebas200702/anidev-v2/commit/6b8f22d92598d41f86bc0361f0eb56b7b0283a65))
+- **redesign:** add the plan for the approved mockups ([3285357](https://github.com/Sebas200702/anidev-v2/commit/328535708a50dc22c77cee9b2412bea580e7cd98))
+- **redesign:** record approvals and the detail page change ([826fb93](https://github.com/Sebas200702/anidev-v2/commit/826fb93de57e14925547b5143c371b89edfe4fd3))
+- **redesign:** record the people card and view switch decisions ([a447c29](https://github.com/Sebas200702/anidev-v2/commit/a447c293edda34ddf0f6a2486082feb113299873))
+
 ## [0.90.0](https://github.com/Sebas200702/anidev-v2/compare/v0.89.2...v0.90.0) (2026-12-28)
 
 ### Features
