@@ -21,7 +21,7 @@ const isNone = candidates.every((entry) => !entry.isSelected)
 <div id="review-entry" popover aria-label="Link a catalog entry" class={POPOVER}>
   <fieldset class="mb-4 flex flex-col gap-2">
     <legend class="plate-label mb-2">Link a catalog entry</legend>
-    {candidates.length === 0 && <p class="text-sm">This story links no catalog entry.</p>}
+    {candidates.length === 0 && <p class="text-sm">This story links no catalog entry. Search for one below.</p>}
     {candidates.map((entry) => (
       <label class={OPTION}>
         <input type="radio" name="entry" value={`${entry.type}:${entry.id}`} checked={entry.isSelected} class="sr-only" />
@@ -33,6 +33,12 @@ const isNone = candidates.every((entry) => !entry.isSelected)
       </label>
     ))}
     <label class={OPTION}><input type="radio" name="entry" value="" checked={isNone} class="sr-only" />No catalog entry</label>
+    <div data-entry-search class="mt-2 flex flex-col gap-2">
+      <label for="review-entry-search" class="plate-label">Search the catalog</label>
+      <input id="review-entry-search" type="search" autocomplete="off" placeholder="Anime, manga or person" class="border-border-strong bg-surface rounded-editorial focus-visible:outline-focus min-h-11 w-full border-2 px-3 text-sm focus-visible:outline-2" />
+      <p role="status" class="text-on-surface-muted text-xs"></p>
+      <div data-entry-results class="flex flex-col gap-2"></div>
+    </div>
   </fieldset>
   <button type="button" popovertarget="review-entry" popovertargetaction="hide" class="button-primary min-h-11">Done</button>
 </div>

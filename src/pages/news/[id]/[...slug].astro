@@ -66,11 +66,11 @@ const moreTitle = view?.related.some(
         import '@news/components/news-time/client'
       </script>
       <article>
-        <ArticleHero article={view.article} art={view.artwork.hero} subjectName={subjectName} />
+        <ArticleHero article={view.article} art={view.artwork.hero} subjectName={subjectName} portrait={view.subject?.type === 'staff' ? { url: view.subject.coverUrl, name: view.subject.name } : undefined} />
         <div class="page-gutter flex flex-col gap-12 pt-8 pb-16">
           <div class="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-12 xl:grid-cols-[minmax(0,1fr)_22rem] 2xl:grid-cols-[minmax(0,1fr)_26rem]">
             <div class="flex min-w-0 flex-col gap-8">
-              <ArticleBody body={view.article.body} images={view.artwork.inline} subjectName={subjectName ?? view.article.title} artworkUrl={view.artwork.hero ?? view.subject?.coverUrl} />
+              <ArticleBody body={view.article.body} images={view.artwork.inline} sections={view.sections} subjectName={subjectName ?? view.article.title} artworkUrl={view.artwork.hero ?? view.subject?.coverUrl} />
               {bodyNotes(view.article.body).map((note) => (
                 <aside class="border-border-strong rounded-editorial flex max-w-[40rem] flex-col gap-2 border p-4">
                   <p class="kicker">Editor's note</p>

@@ -7,7 +7,7 @@
  */
 import { Icon } from '@components/icon'
 import { IconAlertTriangle } from '@components/icon/icons'
-import { ArticleBody } from '@news/components/article-body'
+import { ArticleBody, SuggestedNote } from '@news/components/article-body'
 import { bodyNotes } from '@news/components/article-body/blocks'
 import { ArticleCard } from '@news/components/article-card'
 import { ArticleHero } from '@news/components/article-hero'
@@ -17,7 +17,6 @@ import { ReviewNote } from '@news/components/review-note'
 import { ReviewNotice } from '@news/components/review-notice'
 import { ART_BUTTON, ArtPicker, EntryPicker } from '@news/components/review-pickers'
 import type { SelectedArticle } from '@news/services/review-pages'
-import { placeDoubts, shortReason } from '@news/utils/review-doubts'
 import { editableBlocks } from '@news/utils/review-view'
 import { displayName } from '@news/utils/news-subject-name'
 
@@ -28,39 +27,45 @@ interface Props {
 }
 
 const { selected, next } = Astro.props as Props
-const { article, status, subject, facts, opening, inline } = selected
-const { byField, whole } = placeDoubts(selected.doubts, [
-  { key: 'title', text: article.title },
-  { key: 'standfirst', text: article.standfirst },
-  ...editableBlocks(article.body).map((block) => ({ key: String(block.from), text: block.text })),
-])
-/** The most important sentence in doubt, for a phone's first line. */
-const marked = [...byField.values()].flat()[0]
+const { article, status, subject, opening, inline } = selected
+const { byField } = selected.alerts
+/** Only a sentence that blocks is underlined, once. */
+const marks = new Map(
+  ['title', 'standfirst', ...editableBlocks(article.body).map((b) => String(b.from))].map((key) => {
+    const own = (byField.get(key) ?? []).flatMap((alert) => (alert.isBlocking ? [alert.sentence!] : []))
+    const all = new Set([...own, ...(selected.alerts.marks.get(key) ?? [])])
+    return [key, [...all].map((quote) => ({ code: 'flag' as const, quote }))] as const
+  })
+)
+/** The first sentence that blocks, for a phone's first line. */
+const marked = [...byField.values()].flat().find((alert) => alert.isBlocking)
 const subjectName = subject ? displayName(subject) : undefined
 const art = opening?.url ?? null
+const portrait = subject?.type === 'staff' ? { url: subject.coverUrl, name: subject.name } : undefined
 ---
 
 <form data-review-article data-article={article.id} data-version={selected.version} data-shown={selected.shown} data-warnings={selected.warnings} data-doubts={selected.doubts.length} data-next={next ?? ''} class="flex min-h-[calc(100dvh-4rem)] min-w-0 flex-col max-md:pb-28">
-  <ReviewNotice selected={selected} doubts={whole} />
+  <ReviewNotice selected={selected} />
   <article data-review-focus tabindex="-1" aria-label={article.title} class="@container flex-1 focus:outline-none">
     {marked && (
       <button type="button" data-jump class="border-warning text-on-surface focus-visible:outline-focus flex min-h-11 w-full cursor-pointer items-center gap-2 border-b px-4 text-left text-sm focus-visible:outline-2 md:hidden">
         <Icon icon={IconAlertTriangle} aria-hidden="true" class="text-warning size-4 flex-none" />
-        <span class="truncate"><strong class="text-warning">{shortReason([marked], article.type)}:</strong> {marked.quote}</span>
+        <span class="truncate"><strong class="text-warning">{marked.lines[0].label}:</strong> {marked.sentence}</span>
       </button>
     )}
-    <ArticleHero article={article} art={art} subjectName={subjectName} review={{ doubts: byField, isDraft: status !== 'published' }}>
+    <ArticleHero article={article} art={art} portrait={portrait} subjectName={subjectName} review={{ doubts: marks, isDraft: status !== 'published' }}>
       <div class="absolute top-2 right-2 flex flex-col items-end gap-1">
         <button type="button" popovertarget="review-art" class={ART_BUTTON}>{art ? 'Change image' : 'Choose image'}</button>
         <p data-opening-note hidden class="bg-surface-raised rounded-editorial px-2 py-1 text-xs">Save to see the image.</p>
+        {art && selected.isSuggested && <div class="bg-surface-raised rounded-editorial px-2 py-1"><SuggestedNote /></div>}
       </div>
     </ArticleHero>
     <div class="page-gutter py-6">
       <div class="mx-auto flex w-full max-w-[66rem] flex-col gap-10">
         {(['title', 'standfirst'] as const).map((key) => byField.has(key) && (
-          <ReviewNote doubts={byField.get(key)!} facts={facts} where={key === 'title' ? 'headline' : 'summary'} />
+          <ReviewNote alerts={byField.get(key)!} where={key === 'title' ? 'headline' : 'summary'} />
         ))}
-        <ArticleBody body={article.body} images={inline.map((image) => image.url)} subjectName={subjectName ?? article.title} artworkUrl={art ?? subject?.coverUrl} review={{ doubts: byField, facts }} />
+        <ArticleBody body={article.body} images={inline.map((image) => image.url)} sections={selected.sections} isSuggested={selected.isSuggested} subjectName={subjectName ?? article.title} artworkUrl={art ?? subject?.coverUrl} review={{ doubts: marks, alerts: byField }} />
         <div class="flex max-w-[40rem] flex-col gap-3">
           <div data-entry-slot>
             {subject

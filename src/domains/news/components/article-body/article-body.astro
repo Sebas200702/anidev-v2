@@ -4,6 +4,7 @@
  * between paragraphs and the trailer. Text only, never HTML. With `review`
  * the texts are edited in place and each doubt has its note beside it. Without
  * it the text keeps a reading measure and images and trailer run a bit wider.
+ * `sections` fills the `catalog` blocks; without it they print nothing.
  *
  * @module domains/news/components/article-body
  * @remarks The trailer is the site's player dock: our artwork until Play, so
@@ -14,25 +15,31 @@ import Picture from '@components/picture/picture.astro'
 import { ART_BUTTON } from '@news/components/review-pickers'
 import { ReviewNote } from '@news/components/review-note'
 import type { Doubt } from '@news/utils/news-doubts'
-import type { FactRow } from '@news/utils/review-view'
+import type { Alert } from '@news/services/review-pages'
+import type { ArticleSections } from '@news/services/news-sections'
 import type { NewsBlock } from '@news/types'
 import { PlayerDock } from '@player/components/player-dock'
 import { mediaWidthsUpTo } from '@utils/media-variant'
 import ArticleBlock from './article-block.astro'
+import ArticleSection from './article-section.astro'
 import { bodyPieces } from './blocks'
+import SuggestedNote from './suggested-note.astro'
 
 interface Props {
   body: NewsBlock[]
   images?: string[]
+  sections?: ArticleSections
   /** Entry name, or the article title without one. */
   subjectName: string
   artworkUrl?: string
-  review?: { doubts: Map<string, Doubt[]>; facts: FactRow[] }
+  review?: { doubts: Map<string, Doubt[]>; alerts: Map<string, Alert[]> }
+  /** The entry is only suggested: readers do not see its lists or images yet. */
+  isSuggested?: boolean
 }
 
-const { body, images = [], subjectName, artworkUrl, review } =
+const { body, images = [], sections, subjectName, artworkUrl, review, ...rest } =
   Astro.props as Props
-const pieces = bodyPieces(body, images)
+const pieces = bodyPieces(body, images, sections)
 const lede = pieces.findIndex((piece) => piece.type === 'paragraph')
 ---
 
@@ -42,11 +49,12 @@ const lede = pieces.findIndex((piece) => piece.type === 'paragraph')
       if (piece.type === 'paragraph' || piece.type === 'heading' || piece.type === 'list') {
         const from = review ? body.indexOf(piece) : undefined
         const doubts = review?.doubts.get(String(from))
+        const alerts = review?.alerts.get(String(from))
         const block = <ArticleBlock piece={piece} isLede={index === lede} from={from} doubts={doubts} />
-        return review && doubts ? (
+        return alerts ? (
           <div class="grid gap-x-8 gap-y-3 @4xl:grid-cols-[minmax(0,40rem)_minmax(14rem,18rem)]">
             {block}
-            <ReviewNote doubts={doubts} facts={review.facts} />
+            <ReviewNote alerts={alerts} />
           </div>
         ) : block
       }
@@ -57,10 +65,12 @@ const lede = pieces.findIndex((piece) => piece.type === 'paragraph')
         return review ? (
           <div class="group/art relative max-w-[40rem]">
             {picture}
+            {rest.isSuggested && <SuggestedNote />}
             <button type="button" popovertarget="review-art" class:list={['absolute top-2 right-2', ART_BUTTON]}>Change image</button>
           </div>
         ) : <div class="max-w-[52rem]! 2xl:max-w-[56rem]!">{picture}</div>
       }
+      if (piece.type === 'section') return <ArticleSection section={piece} isRemovable={!!review} isSuggested={rest.isSuggested} />
       const item = mapAnimeTrailerToMediaItem({ animeTitle: subjectName, youtubeId: piece.youtubeId, artworkUrl })
       return item && (review ? <PlayerDock item={item} isQueueHidden /> : <div class="max-w-[52rem]! 2xl:max-w-[56rem]!"><PlayerDock item={item} isQueueHidden /></div>)
     })

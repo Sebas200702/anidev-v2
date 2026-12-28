@@ -1,0 +1,48 @@
+---
+/**
+ * ReviewAlert — one thing to check: what is wrong, the words, and what the
+ * sources reported about them. A source's own text is never stored.
+ *
+ * @module domains/news/components/review-note/review-alert
+ */
+import { Icon } from '@components/icon'
+import { IconExternalLink } from '@components/icon/icons'
+import type { Alert } from '@news/services/review-pages'
+
+interface Props {
+  alert: Alert
+  where?: string
+}
+
+const { alert, where } = Astro.props as Props
+---
+
+<div class:list={['flex flex-col gap-1 border-l-2 pl-3 wrap-anywhere', alert.isBlocking ? 'border-warning' : 'border-border-strong']}>
+  {alert.lines.map((line, index) => (
+    <div>
+      <p class:list={['font-bold', alert.isBlocking && 'text-warning']}>{index === 0 && where && alert.isBlocking && `In the ${where}: `}{line.label}</p>
+      {line.words.length > 0 && <p>{line.words.map((word) => `“${word}”`).join(', ')}</p>}
+      {line.detail && <p class="text-on-surface-muted">{line.detail}</p>}
+    </div>
+  ))}
+  {alert.sentence && <p class="text-on-surface-muted line-clamp-2 italic">“{alert.sentence}”</p>}
+  {alert.facts && alert.facts.length === 0 && (
+    <p class="text-on-surface-muted">No source line was matched to this sentence. Check it on the source pages.</p>
+  )}
+  {alert.facts && alert.facts.length > 0 && (
+    <ul class="text-on-surface-muted flex flex-col gap-1">
+      {alert.facts.map((fact) => (
+        <li>
+          {fact.name}: <span class="text-on-surface">{fact.value}</span>
+          {fact.sources.map((source) => source.url && (
+            <a href={source.url} target="_blank" rel="noopener noreferrer" class="text-editorial-ink focus-visible:outline-focus ml-1.5 inline-flex min-h-6 items-center gap-1 underline focus-visible:outline-2">
+              {source.name}
+              <Icon icon={IconExternalLink} aria-hidden="true" class="size-3.5" />
+              <span class="sr-only">(opens in a new tab)</span>
+            </a>
+          ))}
+        </li>
+      ))}
+    </ul>
+  )}
+</div>

@@ -54,7 +54,7 @@ export const done = async (
     id: 'review',
     kind: action === 'discard' ? 'removed' : 'success',
     title: answer.isPlain
-      ? 'No model answered: plain template written'
+      ? 'The AI did not answer: only the basic facts were written'
       : TITLES[action],
     detail: isLate
       ? 'Readers may see the old page for up to 15 minutes.'

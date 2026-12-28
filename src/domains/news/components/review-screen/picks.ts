@@ -3,6 +3,9 @@
  *
  * @module domains/news/components/review-screen/picks
  */
+/** As many as a draft gets, and the save route takes. */
+const MAX_INLINE = 4
+
 const imageOf = (input: HTMLInputElement) => input.dataset.url ?? ''
 
 const swapOpening = (form: HTMLElement, input: HTMLInputElement) => {
@@ -15,30 +18,52 @@ const swapOpening = (form: HTMLElement, input: HTMLInputElement) => {
   if (note) note.hidden = !!image && !!input.value
 }
 
-/** The old entry's artwork is not the new one's: the server refuses it. */
+const all = <T extends HTMLElement>(form: HTMLElement, of: string) => [
+  ...form.querySelectorAll<T>(of),
+]
+
+const capInline = (form: HTMLElement) => {
+  const boxes = all<HTMLInputElement>(form, '[name="inline"]')
+  const isFull = boxes.filter((box) => box.checked).length >= MAX_INLINE
+  for (const box of boxes) box.disabled = isFull && !box.checked
+}
+
+/**
+ * Artwork belongs to one entry, and the server refuses another's. Confirming
+ * that entry keeps the picks; another one drops them.
+ */
+const swapArt = (form: HTMLElement, isOwn: boolean) => {
+  const art = '[name="opening"], [name="inline"]'
+  const isDropped = form.dataset.artDropped === 'true'
+  if (!isOwn || isDropped) {
+    for (const box of all<HTMLInputElement>(form, art)) {
+      box.checked = isOwn
+        ? box.defaultChecked
+        : box.name === 'opening' && !box.value
+    }
+    capInline(form)
+  }
+  form.dataset.artDropped = String(!isOwn)
+  // Lists are read again on save.
+  for (const part of all(form, '[data-art-options], [data-catalog-section]')) {
+    part.hidden = !isOwn
+  }
+  const later = form.querySelector<HTMLElement>('[data-art-later]')
+  if (later) later.hidden = isOwn
+}
+
 const swapEntry = (form: HTMLElement, input: HTMLInputElement) => {
   const slot = form.querySelector<HTMLElement>('[data-entry-slot]')
   const card = form.querySelector<HTMLTemplateElement>(
     `template[data-entry-card="${input.value}"]`
   )
   slot?.replaceChildren(...(card ? [card.content.cloneNode(true)] : []))
-  const art = '[name="opening"], [name="inline"]'
-  for (const box of form.querySelectorAll<HTMLInputElement>(art)) {
-    box.checked = box.name === 'opening' && !box.value
-  }
-  const tools = '[data-art-options]'
-  for (const list of form.querySelectorAll<HTMLElement>(tools)) {
-    list.hidden = true
-  }
-  const later = form.querySelector<HTMLElement>('[data-art-later]')
-  if (later) later.hidden = false
+  const owner = form.querySelector<HTMLElement>('[data-art-entry]')
+  swapArt(form, !!input.value && input.value === owner?.dataset.artEntry)
 }
 
 export const onPick = (form: HTMLElement, input: HTMLInputElement) => {
   if (input.name === 'entry') swapEntry(form, input)
   if (input.name === 'opening') swapOpening(form, input)
-  if (input.name !== 'inline') return
-  const boxes = [...form.querySelectorAll<HTMLInputElement>('[name="inline"]')]
-  const isFull = boxes.filter((box) => box.checked).length >= 2
-  for (const box of boxes) box.disabled = isFull && !box.checked
+  if (input.name === 'inline') capInline(form)
 }

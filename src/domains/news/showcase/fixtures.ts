@@ -4,6 +4,7 @@
  * @module domains/news/showcase/fixtures
  */
 import { newsArticleRowFixture, newsCardFixture } from '@news/fixtures'
+import type { ArticleSections } from '@news/services/news-sections'
 import type { NewsStory } from '@news/services/news-pages'
 import type { NewsSubjectCard } from '@news/services/news-subjects'
 
@@ -31,4 +32,20 @@ export const articleFixture = {
     { type: 'list' as const, items: ['Studio: Madhouse', 'Premiere: 2027'] },
     { type: 'paragraph' as const, text: 'No date has been given yet.' },
   ],
+}
+
+export const sectionsFixture: ArticleSections = {
+  cast: {
+    rows: [
+      {
+        name: 'Frieren',
+        href: '/character/184947/frieren',
+        thumb: 'portrait',
+        person: {
+          name: 'Atsumi Tanezaki',
+          href: '/staff/34785/atsumi-tanezaki',
+        },
+      },
+    ],
+  },
 }

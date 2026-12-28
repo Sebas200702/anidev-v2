@@ -5,6 +5,7 @@
  * @module domains/news/components/review-screen/client
  */
 import { navigate } from 'astro:transitions/client'
+import { searchEntries } from '@news/components/review-pickers/entry-search'
 import { type Action, run } from './actions'
 import { mayLeave, setDirty, state } from './dirty'
 import { focus } from './go'
@@ -34,7 +35,12 @@ const bind = () => {
   target.dataset.bound = 'true'
   setDirty(target, false)
   target.addEventListener('submit', (event) => event.preventDefault())
-  target.addEventListener('input', () => setDirty(target, true))
+  target.addEventListener('input', (event) => {
+    const field = event.target as HTMLInputElement
+    // Looking something up changes nothing of the article.
+    if (field.type === 'search') searchEntries(field)
+    else setDirty(target, true)
+  })
   target.addEventListener('change', (event) => {
     onPick(target, event.target as HTMLInputElement)
   })

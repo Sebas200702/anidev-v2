@@ -24,9 +24,11 @@ interface Props {
   subjectName?: string
   /** Edited in place, with the doubts marked: the review page. */
   review?: { doubts: Map<string, Doubt[]>; isDraft: boolean }
+  /** Of the person the article is about, when it has no artwork. */
+  portrait?: { url: string; name: string }
 }
 
-const { article, art, subjectName, review } = Astro.props as Props
+const { article, art, subjectName, review, portrait } = Astro.props as Props
 const Title = review ? 'h2' : 'h1'
 const edit = (field: string, label: string) =>
   review ? { ...editable(label), 'data-field': field } : {}
@@ -53,7 +55,12 @@ const scene = ownDrawing(article.type)?.scene ?? 'expect'
         <p class:list={['text-on-surface max-w-xl', review ? 'text-sm leading-5 md:text-base md:leading-6' : 'text-base leading-relaxed md:text-lg', review && EDITABLE]} {...edit('standfirst', 'Summary')}>{review ? <ReviewText text={article.standfirst} doubts={review.doubts.get('standfirst')} /> : article.standfirst}</p>
         <p><NewsMeta card={card} date={review?.isDraft ? 'draft' : 'published'} /></p>
       </div>
-      {!art && <PixelScene name={scene} class:list={['max-xl:hidden', review ? 'w-44 flex-none' : 'w-52']} />}
+      {!art && portrait && (
+        <span class:list={['flex-none', review ? 'w-24 @2xl:w-36' : 'w-28 md:w-44']}>
+          <Picture imageUrl={portrait.url} alt={`Portrait of ${portrait.name}`} aspectRatio="2 / 3" imageStyles="w-full" imgStyles="size-full object-cover" sizes="176px" widths={[160, 320, 480]} width={176} height={264} />
+        </span>
+      )}
+      {!art && !portrait && <PixelScene name={scene} class:list={['max-xl:hidden', review ? 'w-44 flex-none' : 'w-52']} />}
     </div>
   </div>
   <slot />
