@@ -66,6 +66,19 @@ export const alignCues = (
 }
 
 /**
+ * Whether the two cue lists are of the same episode, even when no shift fits.
+ */
+export const isSameEpisode = (
+  referenceStarts: readonly number[],
+  candidateStarts: readonly number[]
+): boolean => {
+  const reference = pulses(referenceStarts)
+  const candidate = pulses(candidateStarts)
+  if (!reference.length || !candidate.length) return false
+  return findPeak(reference, candidate).score >= OTHER_EPISODE_SCORE
+}
+
+/**
  * Shift of the candidate at one of its times, `null` for another episode.
  *
  * @param at - Seconds on the candidate timeline

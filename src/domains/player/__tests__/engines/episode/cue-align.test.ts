@@ -4,7 +4,11 @@
  * @module domains/player/__tests__/engines/episode
  */
 import { describe, expect, it } from 'vitest'
-import { alignCues, shiftAt } from '@player/engines/episode/cue-align'
+import {
+  alignCues,
+  isSameEpisode,
+  shiftAt,
+} from '@player/engines/episode/cue-align'
 import { cueStarts } from '@player/__tests__/support/cue-lists'
 
 const reference = cueStarts(11)
@@ -58,5 +62,17 @@ describe('shiftAt', () => {
     expect([0, 299.9, 300, 900].map((at) => shiftAt(alignment, at))).toEqual([
       1, 1, -2, -2,
     ])
+  })
+})
+
+describe('isSameEpisode', () => {
+  it('tells another episode from one with no reliable fit', () => {
+    const other = cueStarts(97)
+    const partly = [
+      ...reference.filter((at) => at < 300),
+      ...other.filter((at) => at >= 300),
+    ]
+    expect(isSameEpisode(reference, other)).toBe(false)
+    expect(isSameEpisode(reference, partly)).toBe(true)
   })
 })

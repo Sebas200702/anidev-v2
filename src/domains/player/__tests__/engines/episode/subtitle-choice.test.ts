@@ -55,11 +55,7 @@ describe('showSubtitles with a track it cannot move', () => {
     ['own', 'sun', 'sun'],
     ['same-file', 'aniyan', 'nineanime'],
   ])('leaves a %s track untouched', async (_name, playing, provider) => {
-    const list = [
-      subtitle(1, 'sun', 'en'),
-      subtitle(2, provider, 'es'),
-      subtitle(4, playing, 'en'),
-    ]
+    const list = [subtitle(1, 'hop', 'en'), subtitle(2, provider, 'es')]
     const setup = rig(list, {}, playing)
     show(setup)
     await settle()

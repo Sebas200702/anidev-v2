@@ -8,7 +8,10 @@ import { subtitlesOf } from '@player/engines/episode/selection'
 import { patchSession } from '@player/engines/episode/session'
 import { showSubtitles } from '@player/engines/episode/subtitle-sync'
 import type { EpisodeContext } from '@player/engines/episode/context'
-import type { EpisodeSubtitleTrack } from '@player/engines/episode/types'
+import type {
+  EpisodeSubtitleTrack,
+  PlaybackData,
+} from '@player/engines/episode/types'
 import { hlsSource } from '@player/__tests__/helpers/episode'
 import { FakeVideo } from '@player/__tests__/helpers/video'
 import { cueStarts, toVtt } from '@player/__tests__/support/cue-lists'
@@ -57,7 +60,8 @@ export const rig = (
 ) => {
   const elements: FakeTrack[] = []
   const fetchImpl = vi.fn(async (url: string) => {
-    const file = files[url.replace('/vtt/', '')]
+    const { pathname } = new URL(url, 'http://localhost')
+    const file = files[pathname.replace('/vtt/', '')]
     if (file === undefined) return new Response('', { status: 404 })
     return new Response(typeof file === 'string' ? file : toVtt(file))
   })
@@ -99,3 +103,37 @@ export const show = ({ ctx }: ReturnType<typeof rig>) => {
 
 /** Lets the fetches and the alignment finish. */
 export const settle = () => new Promise((resolve) => setTimeout(resolve, 20))
+
+/** A media playlist lasting `seconds`. */
+const mediaPlaylist = (seconds: number) =>
+  `#EXTM3U\n#EXTINF:${seconds - 10},\na.ts\n#EXTINF:10,\nb.ts\n#EXT-X-ENDLIST\n`
+
+/** The playlist files of a provider's source lasting `seconds`. */
+export const playlistsOf = (provider: string, seconds: number) => ({
+  [`/hls/${provider}/master`]:
+    '#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=900\nmedia\n',
+  [`/hls/${provider}/media`]: mediaPlaylist(seconds),
+})
+
+/** Sets the sources of the episode and how long the playing one lasts. */
+export const withSources = (
+  { ctx }: ReturnType<typeof rig>,
+  providers: readonly string[],
+  duration = 1449.7,
+  format = 'hls'
+) => {
+  ctx.data = {
+    ...(ctx.data as PlaybackData),
+    sources: {
+      sub: providers.map((provider) => ({
+        ...hlsSource,
+        id: `1.${provider}.sub`,
+        provider,
+        format,
+        url: `/hls/${provider}/master`,
+      })),
+      dub: [],
+    },
+  }
+  Object.assign(ctx.video, { duration })
+}

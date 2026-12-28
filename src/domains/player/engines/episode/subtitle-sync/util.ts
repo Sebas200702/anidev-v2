@@ -6,7 +6,8 @@
  * @remarks
  * A track borrowed from a provider with another file is compared by cue times
  * with a track of the playing file, then moved, or left out when it belongs
- * to another episode. Only the shown language is read, and never before the
+ * to another episode. An own track is moved when another own one proves it was
+ * timed for another file. Only the shown language is read, and never before the
  * tracks are on the element, so video start does not wait.
  */
 import type { EpisodeContext } from '@player/engines/episode/context'
@@ -14,6 +15,10 @@ import {
   pickSubtitleTracks,
   sharesFile,
 } from '@player/engines/episode/languages'
+import {
+  ownCorrection,
+  trustedTracks,
+} from '@player/engines/episode/own-tracks'
 import { subtitlesOf } from '@player/engines/episode/selection'
 import {
   episodeSessionStore,
@@ -23,9 +28,13 @@ import {
   alignmentOf,
   usableTracks,
 } from '@player/engines/episode/subtitle-verdicts'
-import type { EpisodeSubtitle } from '@player/engines/episode/types'
+import type {
+  EpisodePlaybackSource,
+  EpisodeSubtitle,
+  EpisodeSubtitleTrack,
+} from '@player/engines/episode/types'
 import { syncSubtitleTracks } from '@player/engines/episode/video'
-import { compareTracks } from './files'
+import { checkEpisode, compareTracks } from './files'
 import { moveCues } from './move'
 
 /** Rebuilds the list without the track just ruled out. */
@@ -44,6 +53,21 @@ const dropRuledOut = (ctx: EpisodeContext): void => {
   ctx.watchCues?.()
 }
 
+/** The alignment of a track borrowed from another file. */
+const borrowedAlignment = async (
+  ctx: EpisodeContext,
+  source: EpisodePlaybackSource,
+  track: EpisodeSubtitleTrack
+) => {
+  const references = await trustedTracks(ctx, source)
+  if (references.length > 0)
+    return alignmentOf(ctx, source.id, track, () =>
+      compareTracks(ctx, track, references)
+    )
+  if (track.provider !== 'opensubtitles') return undefined
+  return alignmentOf(ctx, source.id, track, () => checkEpisode(ctx, track))
+}
+
 const alignShown = async (
   ctx: EpisodeContext,
   language: string,
@@ -55,19 +79,12 @@ const alignShown = async (
   const track = pickSubtitleTracks(usableTracks(ctx), source.provider).find(
     (held) => held.language === language
   )
-  if (!track || sharesFile(track.provider, source.provider)) return
-  // Own tracks first: `pickSubtitleTracks` ranks the same way.
-  const references = (ctx.data?.subtitles ?? [])
-    .filter((held) => sharesFile(held.provider, source.provider))
-    .sort(
-      (a, b) =>
-        Number(b.provider === source.provider) -
-        Number(a.provider === source.provider)
-    )
-  if (references.length === 0) return
-  const alignment = await alignmentOf(ctx, source.id, track, () =>
-    compareTracks(track, references, ctx.fetchImpl ?? fetch, signal)
-  )
+  if (!track) return
+  const isOwn = track.provider === source.provider
+  if (!isOwn && sharesFile(track.provider, source.provider)) return
+  const alignment = isOwn
+    ? await ownCorrection(ctx, source, track)
+    : await borrowedAlignment(ctx, source, track)
   // A late answer never touches a newer source or episode.
   if (!alignment || signal.aborted || ctx.controller.signal !== signal) return
   if (ctx.playing !== source) return
