@@ -3,7 +3,10 @@
  *
  * @module shared/components/toaster/item
  */
+import { readMessages } from '@shared/i18n/client'
+import { format } from '@shared/i18n/messages'
 import { KIND_ICONS } from './constants'
+import { toasterEnglish } from './messages.en'
 import * as css from './styles'
 import type { ToastStore } from './store'
 import type { ToastEntry, ToastIcon } from './types'
@@ -72,7 +75,8 @@ export const createToast = (
   if (entry.detail) body.append(element('p', css.DETAIL, entry.detail))
   const close = button(css.CLOSE, () => store.dismiss(entry.id))
   close.dataset.toastClose = ''
-  close.setAttribute('aria-label', `Dismiss: ${entry.title}`)
+  const t = readMessages('toaster', toasterEnglish)
+  close.setAttribute('aria-label', format(t.dismiss, { title: entry.title }))
   close.append(icon(root, 'close'))
   card.append(slot, body, close)
   if (entry.action) {
