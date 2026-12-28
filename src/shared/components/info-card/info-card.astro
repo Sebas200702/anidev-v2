@@ -22,6 +22,7 @@
 import SectionHeading from '@components/section-heading/section-heading.astro'
 import InfoCardGroup from './info-card-group.astro'
 import { pruneGroups } from './helpers'
+import { infoText } from './text'
 import type { InfoGroup } from './types'
 
 interface Props {
@@ -32,18 +33,19 @@ interface Props {
 
 const { label, groups } = Astro.props as Props
 const visible = pruneGroups(groups)
+const text = infoText(Astro.locals.locale)
 ---
 
 {
   visible.length > 0 && (
-    <aside aria-label={label} class="info-card">
+    <aside aria-label={text.label(label)} class="info-card">
       <div class="info-card-rail">
         <div class="info-card-box">
-          <SectionHeading headingId="information-heading" title="Information" kanji="情報" />
+          <SectionHeading headingId="information-heading" title={text.label('Information')} kanji="情報" />
           <div
             class="info-card-scroll"
             role="region"
-            aria-label="Information details"
+            aria-label={text.label('Information details')}
             tabindex="0"
             data-info-scroll
           >

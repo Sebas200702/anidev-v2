@@ -21,6 +21,7 @@
  * </AnimeHero>
  * ```
  */
+import { localizeValue } from '@shared/i18n/format'
 import AnimeHeroScore from './anime-hero-score.astro'
 import AnimeHeroWatch from './anime-hero-watch.astro'
 import type { EpisodeRelease } from '@anime/utils/episode-release'
@@ -92,7 +93,7 @@ const score = formatScore(full.score)
     />
     </div>
     <div class="flex min-w-0 flex-1 flex-col gap-3">
-      {meta.length > 0 && <p class="kicker">{meta.join(' · ')}</p>}
+      {meta.length > 0 && <p class="kicker">{localizeValue(Astro.locals.locale, meta.join(' · '))}</p>}
       <h1
         data-title-en={englishTitle}
         data-title-ja={japaneseTitle}

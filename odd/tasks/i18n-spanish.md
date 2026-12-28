@@ -31,7 +31,7 @@ Out of scope: synopses, biographies, work titles and news articles. User-written
 - [x] **T1** (S4) — Spike: `/es` routing, internal links, HTML cache headers (`bab0e87cb`)
 - [ ] **T2** (S1, S4) — Translation engine, language registry, key parity (`bab0e87cb`); stale checks pending
 - [x] **T3** (S1, S6) — Shell and shared components in Spanish: header, footer, tab bar, account menu, quick search, toaster and confirmation (`2627b1b74`, `3e62b1cfb`, `153b18298`)
-- [ ] **T4** (S1) — Closed dictionaries and `Intl` formats: genre, status, format, season, rating and source dictionaries exist and the quick search uses them for genres and status; other pages, months, numbers and dates pending
+- [ ] **T4** (S1) — Closed dictionaries and `Intl` formats: dictionaries, months and seasons applied to the quick search, anime and manga heroes and the Information panel; cards, search pages and calendar pending with their pages (T5)
 - [ ] **T5** (S1) — Domain interfaces
 - [ ] **T6** (S1) — System playlists, emails, OG images
 - [ ] **T7** (S2, S3) — Long texts: FAQ, about, contact, docs, legal
@@ -47,3 +47,4 @@ Out of scope: synopses, biographies, work titles and news articles. User-written
 - **L4** (2026-12-28): `bun run test` on Windows fails 11 tests in 4 files this work does not touch (path separators, disk cache).
 - **L5** (2026-12-28): Links built by client scripts and islands are not prefixed yet (T5). Later the same day: links are now prefixed when used and router navigations follow the page language; direct `location` assignments still do not.
 - **L6** (2026-12-28): Quick search data rows (season, episode and rank text built by `@search` utils) are still English (T5).
+- **L7** (2026-12-28): es-419 writes numbers like English, so figures need no change for this language. The manga page answers 503 on the local database (`staff.birthplace` missing) in English too; its Information panel was checked only through the shared component on the anime page.

@@ -11,6 +11,8 @@ export const TERMS_ES: Record<string, string> = {
   discontinued: 'Cancelado',
   on_hiatus: 'En pausa',
   hiatus: 'En pausa',
+  'on hiatus': 'En pausa',
+  cancelled: 'Cancelado',
   movie: 'Película',
   special: 'Especial',
   light_novel: 'Novela ligera',
