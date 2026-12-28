@@ -45,6 +45,7 @@ interface Props {
   isLogo?: boolean
 }
 
+const t = translator(Astro.locals.locale)
 const { item, shape, title, backdropUrl, hasPreview, trailerYoutubeId, hasKindTag, isLogo } =
   Astro.props as Props
 const isVideo = isVideoMedia(item)
@@ -74,12 +75,11 @@ const linkProps = trailerRef
       'aria-label': `${kindLabel} of ${title} (opens in a new tab)`,
     }
   : {
-      'aria-label': `View ${kindLabel} of ${title}`,
+      'aria-label': t('View {kind} of {title}', { kind: t(kindLabel), title }),
       'data-viewer-group': VIEWER_GROUP,
       'data-viewer-title': `${kindLabel} — ${title}`,
       'data-viewer-download-name': getDownloadName(item, title),
     }
-const t = translator(Astro.locals.locale)
 ---
 
 <li

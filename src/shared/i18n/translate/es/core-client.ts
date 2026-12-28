@@ -1,5 +1,6 @@
 /** Client texts of the shell, home and anime pages. */
 export const CORE_CLIENT: string[] = [
+  '{count} in 24 h',
   'Retry',
   'Undo',
   'Removed from your list',

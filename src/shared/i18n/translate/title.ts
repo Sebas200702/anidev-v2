@@ -54,3 +54,11 @@ export const localizeTitle = (
   const tab = byLength.find((label) => head.endsWith(` ${label}`))
   return tab ? `${head.slice(0, -tab.length - 1)}: ${TABS[tab]}${BRAND}` : title
 }
+
+/** `Image for …`, the alt text mappers build (and cache) in English. */
+export const localizeAlt = (locale: Locale | undefined, alt: string): string =>
+  locale === 'es-419'
+    ? alt
+        .replace(/^Image for Episode (\d+)/, 'Imagen del episodio $1')
+        .replace(/^Image for /, 'Imagen de ')
+    : alt

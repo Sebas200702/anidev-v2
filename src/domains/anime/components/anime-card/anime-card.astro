@@ -26,6 +26,7 @@
  * @see {@link AnimeCard}
  * @see {@link mapAnimeCard}
  */
+import { localizeValue } from '@shared/i18n/format'
 import { translator } from '@shared/i18n/translate'
 import { CardNoImage, CardTile } from '@components/card-tile'
 import Picture from '@components/picture/picture.astro'
@@ -58,7 +59,7 @@ const t = translator(Astro.locals.locale)
   class="anime-card"
   data-format={anime.type || undefined}
   href={buildCatalogHref('anime', anime.malId, anime.title)}
-  label={status ? `${anime.title} (${status})` : anime.title}
+  label={status ? `${anime.title} (${localizeValue(Astro.locals.locale, status)})` : anime.title}
   title={anime.title}
   titleEnglish={anime.titleEnglish}
   titleJapanese={anime.titleJapanese}

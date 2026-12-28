@@ -28,4 +28,6 @@ export const LANDING_ES: Record<string, string> = {
   'Browse anime': 'Explorar anime',
   'Turn one over.': 'Voltea una.',
   'MyAnimeList rank': 'Puesto en MyAnimeList',
+  '{count} in 24 h': '{count} en 24 h',
+  'View {kind} of {title}': 'Ver {kind} de {title}',
 }

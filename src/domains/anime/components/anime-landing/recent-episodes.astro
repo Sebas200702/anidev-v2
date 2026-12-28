@@ -27,7 +27,7 @@ const t = translator(Astro.locals.locale)
 {
   episodes.length > 0 && (
     <div data-recent-episodes hidden={count === 0}>
-      <ShelfRail headingId="recent-episodes" title={t('Recent episodes')} kanji="新着" viewAllHref={calendarHref()} viewAllVariant="text" shape="wide" viewAllLabel={t('Full calendar')} count={`${count} in 24 h`}>
+      <ShelfRail headingId="recent-episodes" title={t('Recent episodes')} kanji="新着" viewAllHref={calendarHref()} viewAllVariant="text" shape="wide" viewAllLabel={t('Full calendar')} count={t('{count} in 24 h', { count })}>
         {episodes.map((episode) => (
           <li class="flex min-w-0 snap-start" data-at={episode.at} data-episode={episode.number} hidden={!hasAired(episode.at)}>
             <CardTile
