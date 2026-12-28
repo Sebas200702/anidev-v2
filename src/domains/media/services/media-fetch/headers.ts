@@ -17,8 +17,12 @@
 const BROWSER_USER_AGENT =
   'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36'
 
-/** Honest client name for hosts that reject spoofed browsers. */
-export const MEDIA_BOT_USER_AGENT = 'AniDevMediaProxy/1.0 (image optimizer)'
+/**
+ * Honest client name for hosts that reject spoofed browsers, with the public
+ * address Wikimedia's policy asks for as the contact. A literal, so that dev
+ * and preview origins are never sent.
+ */
+export const MEDIA_BOT_USER_AGENT = 'AniDevMediaProxy/1.0 (+https://anidev.app)'
 
 /** Where Commons and Wikidata pictures live. */
 const WIKIMEDIA_DOMAINS = ['wikimedia.org', 'wikipedia.org', 'wikidata.org']

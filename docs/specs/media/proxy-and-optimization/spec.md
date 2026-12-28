@@ -139,7 +139,8 @@ A picture host that answers `429` or `503` MUST NOT be retried within that
 request. The response is `503` with a short `Retry-After`, and nothing is
 cached, so the picture is never remembered as missing. Requests wanting the same
 original at once MUST share one download, and at most two requests at a time
-may wait on a Wikimedia host.
+may wait on a Wikimedia host. Wikimedia and MangaDex are sent
+`AniDevMediaProxy/1.0 (+https://anidev.app)` and no other contact.
 
 #### Scenario: Wikimedia refuses an original
 
