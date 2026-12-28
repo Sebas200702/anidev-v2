@@ -24,6 +24,7 @@ import { RoomRedirect } from '@layouts/components/room-redirect'
 import { ShellScript } from '@layouts/components/shell-script'
 import { NavigationProgress } from '@components/navigation-progress'
 import { ScrollTop } from '@components/scroll-top'
+import { localeInfo } from '@shared/i18n/locales'
 import { MediaShell } from '@player/components/MediaShell'
 import { SettingsBoot } from '@settings/components/settings-boot'
 import { type JsonLdGraph, serializeJsonLd } from '@seo/utils/json-ld'
@@ -35,9 +36,10 @@ interface Props extends DocumentHeadProps {
   jsonLd?: JsonLdGraph
 }
 const { isBare = false, jsonLd, ...head } = Astro.props
+const language = localeInfo(Astro.locals.locale)
 ---
 
-<html lang="en">
+<html lang={language.tag} dir={language.dir}>
   <head>
     <RoomRedirect />
     <DocumentHead {...head} />
