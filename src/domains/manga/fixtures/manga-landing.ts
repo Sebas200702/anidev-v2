@@ -27,6 +27,15 @@ export const mangaLandingFixture: MangaLanding = {
       imageUrl: '/media/manga/2/cover/small',
     },
   ],
+  shelf: [
+    {
+      malId: 2,
+      title: 'Berserk',
+      chapterId: 41,
+      chapterNumber: 1,
+      imageUrl: '/media/manga/2/cover/large',
+    },
+  ],
   demographics: [
     { name: 'Seinen', count: 1, coverUrls: ['/media/manga/2/cover/small'] },
   ],

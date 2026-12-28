@@ -51,3 +51,27 @@ describe('mangaLandingRepository magazines', () => {
     expect(sql).toMatch(/ORDER BY g\.readers DESC NULLS LAST, g\.producer_id/)
   })
 })
+
+describe('mangaLandingRepository shelf', () => {
+  const shelfSql = async () => {
+    await repo.findShelf(20)
+    const query = (execute.mock.calls.at(-1) as unknown as [SQL])[0]
+    return new PgDialect().sqlToQuery(query)
+  }
+
+  it('keeps the safety floor and counts no chapters', async () => {
+    const { sql, params } = await shelfSql()
+
+    expect(sql).toContain('.is_adult')
+    expect(sql).not.toContain('count(DISTINCT')
+    expect(params).toContain(20)
+  })
+
+  it('picks the first chapter of the language the reader opens by default', async () => {
+    const sql = (await shelfSql()).sql.replace(/\s+/g, ' ')
+
+    expect(sql).toContain(
+      'ORDER BY count(*) OVER (PARTITION BY c.language) DESC, c.language, c.number, c.id LIMIT 1'
+    )
+  })
+})

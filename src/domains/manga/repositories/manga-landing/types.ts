@@ -11,6 +11,14 @@ export interface ReadableRow {
   languages: string[]
 }
 
+export interface ShelfRow {
+  malId: number
+  title: string
+  chapterId: number
+  /** `numeric` column, so the driver returns text. */
+  chapterNumber: string
+}
+
 export interface GroupRow {
   name: string
   count: number

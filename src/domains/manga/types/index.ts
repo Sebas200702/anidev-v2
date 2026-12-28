@@ -49,5 +49,6 @@ export type {
   MangaLanding,
   RankedManga,
   ReadableManga,
+  ShelfManga,
 } from './manga-landing.d-types'
 export type * from './manga-calendar.d-types'

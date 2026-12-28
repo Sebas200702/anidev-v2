@@ -21,6 +21,7 @@ import type {
   FeatureRow,
   FormatRow,
   GenreRow,
+  PickRow,
   StudioRow,
 } from './types'
 
@@ -107,6 +108,29 @@ export const animeLandingRepository = {
     )
     return rows[0]?.title ?? null
   },
+
+  /**
+   * Genres and the start of the synopsis of a season's best-known anime.
+   *
+   * @param season - Lower-case season name (`fall`)
+   */
+  findPickFacts: (
+    season: string,
+    year: number,
+    limit: number
+  ): Promise<PickRow[]> =>
+    run<PickRow>(
+      '[ANIME_LANDING_PICKS]',
+      sql`SELECT a.mal_id AS "malId", left(a.synopsis, 240) AS synopsis,
+          ARRAY(SELECT g.name FROM anime_genre ag
+            JOIN genre g ON g.mal_id = ag.genre_id
+            WHERE ag.anime_id = a.mal_id ORDER BY g.name LIMIT 4) AS genres
+        FROM anime a
+        WHERE lower(a.season) = ${season} AND a.year = ${year}
+          AND ${safeAnimeSql(a)}
+        ORDER BY a.members DESC NULLS LAST, a.mal_id
+        LIMIT ${limit}`
+    ),
 
   /**
    * The best-known anime of a season that has a banner.

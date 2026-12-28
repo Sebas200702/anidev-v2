@@ -12,6 +12,7 @@ import {
   SeasonShelf,
   TopAnime,
 } from '@anime/components/anime-landing'
+import { AnimeCta } from '@anime/components/anime-cta'
 import { animeCardFixture } from '@anime/fixtures'
 import {
   airingNextFixture,
@@ -113,5 +114,25 @@ export const animeLandingEntries: readonly ShowcaseEntry[] = [
       ],
     },
     controls: [{ name: 'decades', label: 'Decades', kind: 'json' }],
+  },
+  {
+    slug: 'anime-cta',
+    title: 'AnimeCta',
+    owner: 'anime',
+    summary: 'Closing CTA of /anime: turn over one of three cards.',
+    component: AnimeCta,
+    fixture: {
+      items: [1, 2, 3, 4, 5, 6].map((malId) => ({
+        ...animeCardFixture,
+        malId,
+      })),
+      facts: [1, 2, 3, 4, 5, 6].map((malId) => ({
+        malId,
+        genres: ['Adventure', 'Drama'],
+        synopsis: 'A short synopsis of the turned card, cut to two lines.',
+      })),
+    },
+    controls: [{ name: 'items', label: 'Pool', kind: 'json' }],
+    presets: [{ label: 'no pool', values: { items: '[]' } }],
   },
 ]

@@ -1,0 +1,111 @@
+/* The closing CTAs: ground with a dithered top edge, stacked titles and the
+   few shapes their interactions need. Static; only a turned card moves, after
+   the user turns it. */
+.closing-cta {
+  --cta-ground: var(--color-brand-900);
+  position: relative;
+  overflow-x: clip;
+  padding-top: 16px;
+  color: var(--color-on-surface);
+  background:
+    linear-gradient(var(--cta-ground), var(--cta-ground)) bottom / 100%
+    calc(100% - 16px) no-repeat;
+
+  &[data-tone="neutral"] {
+    --cta-ground: var(--color-surface-raised);
+  }
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: 16px;
+    background: var(--cta-ground);
+    mask: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2716%27 height=%2716%27 shape-rendering=%27crispEdges%27%3E%3Cpath d=%27M0 0h4v4h-4zM4 4h4v4h-4zM0 8h4v4h-4zM8 8h4v4h-4zM4 12h4v4h-4zM12 12h4v4h-4z%27/%3E%3C/svg%3E");
+  }
+}
+
+.cta-title {
+  margin: 0;
+  font: 700 clamp(2.125rem, 5vw, 4rem) / 0.95 var(--font-heading);
+  letter-spacing: -0.04em;
+  text-transform: uppercase;
+  text-shadow: 4px 4px 0 var(--color-brand-950);
+
+  &.cta-title--lg {
+    font-size: clamp(2.5rem, 7.8vw, 7rem);
+  }
+}
+
+/* The diagonal second ground of the search CTA. */
+.cta-plane {
+  position: absolute;
+  inset: 16px 0 0;
+  background: var(--color-brand-800);
+  clip-path: polygon(0 62%, 100% 54%, 100% 100%, 0 100%);
+  pointer-events: none;
+
+  @media (min-width: 64rem) {
+    clip-path: polygon(62% 0, 100% 0, 100% 100%, 46% 100%);
+  }
+}
+
+/* Four corner marks, as a screenshot being framed. */
+.cta-marks {
+  --mark: linear-gradient(var(--color-brand-200), var(--color-brand-200));
+  position: absolute;
+  inset: 12% 14% 26% 44%;
+  background:
+    var(--mark) 0 0 / 28px 5px,
+    var(--mark) 0 0 / 5px 28px,
+    var(--mark) 100% 0 / 28px 5px,
+    var(--mark) 100% 0 / 5px 28px,
+    var(--mark) 0 100% / 28px 5px,
+    var(--mark) 0 100% / 5px 28px,
+    var(--mark) 100% 100% / 28px 5px,
+    var(--mark) 100% 100% / 5px 28px;
+  background-repeat: no-repeat;
+}
+
+/* The manga shelf: as wide as the screen, scrolled so it runs off both
+   edges. */
+.cta-shelf {
+  margin-inline: calc(-1 * max(var(--page-gutter), (100vw - 120rem) / 2));
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+/* A face-down card. */
+.cta-back {
+  border: 3px solid var(--color-brand-700);
+  background:
+    repeating-conic-gradient(
+      var(--color-brand-950) 0 25%,
+      var(--color-brand-900) 0 50%
+    )
+    0 0 / 16px 16px;
+}
+
+[data-pos="1"] > label {
+  rotate: -5deg;
+}
+
+[data-pos="3"] > label {
+  rotate: 5deg;
+}
+
+[data-cta-card] > input:checked + label {
+  rotate: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-cta-card] > input:checked + label {
+    animation: cta-turn 0.3s ease-out;
+  }
+}
+
+@keyframes cta-turn {
+  from {
+    transform: rotateY(90deg);
+  }
+}

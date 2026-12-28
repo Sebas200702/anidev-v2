@@ -5,17 +5,19 @@
  */
 import { animeCardFixture } from '@anime/fixtures'
 import { HomeDossier } from '@search/components/home-dossier'
-import { HomeSearchCta } from '@search/components/home-search-cta'
+import {
+  HomeSearchCta,
+  pickHomeSearchPick,
+} from '@search/components/home-search-cta'
 import { HomeShelf } from '@search/components/home-shelf'
 import {
   homeShelfMangaItemsFixture,
   homeShelfMusicItemsFixture,
 } from '@search/fixtures'
+import { homeSectionsService } from '@search/services/home-sections'
 import { homeShelvesService } from '@search/services/home-shelves'
 import { homeTrendingService } from '@search/services/home-trending'
-import { pickHomePosterWall } from '@search/utils/home-poster-wall'
 import type { ShowcaseEntry } from '@components/showcase'
-import { getHomeShelfSlotKey } from '@utils/home-sections'
 
 /** A live shelf (a new draw per load). */
 const loadShelf = async () => {
@@ -29,17 +31,12 @@ const loadDossier = async () => {
   return entries.length ? { entries, headingId: 'showcase-dossier' } : undefined
 }
 
-/** The search CTA over a live shelf draw's posters. */
+/** The search CTA beside a title a live home draw features. */
 const loadSearchCta = async () => {
-  const shelves = await homeShelvesService.getShelves()
-  const sections = shelves.map((shelf) => ({
-    group: 'shelf' as const,
-    key: getHomeShelfSlotKey(shelf.slot),
-    shelf,
-  }))
+  const sections = await homeSectionsService.getSections(Promise.resolve([]))
   return {
     headingId: 'showcase-search-cta',
-    posters: pickHomePosterWall(sections, 8),
+    pick: pickHomeSearchPick(sections),
   }
 }
 
@@ -128,11 +125,20 @@ export const searchHomeShowcaseEntries: readonly ShowcaseEntry[] = [
     title: 'HomeSearchCta',
     owner: 'search',
     summary:
-      'Home closer: a prompt that opens quick search, quick filter chips, browse links and a wall of posters from the shelves (placeholders when empty).',
+      'Home closing CTA: find by name or by screenshot, beside one featured anime.',
     component: HomeSearchCta,
-    fixture: { headingId: 'showcase-search-cta', posters: [] },
+    fixture: {
+      headingId: 'showcase-search-cta',
+      pick: {
+        title: 'Kimi no Na wa.',
+        meta: 'Movie · 2016',
+        href: '/anime/32281/kimi-no-na-wa',
+        bannerUrl: '/media/anime/32281/banner',
+        posterUrl: '/media/anime/32281/poster/large?source=myanimelist',
+      },
+    },
     load: loadSearchCta,
-    controls: [{ name: 'posters', label: 'Posters (JSON)', kind: 'json' }],
-    presets: [{ label: 'no posters', values: { posters: '[]' } }],
+    controls: [{ name: 'pick', label: 'Featured (JSON)', kind: 'json' }],
+    presets: [{ label: 'no featured title', values: { pick: 'null' } }],
   },
 ]

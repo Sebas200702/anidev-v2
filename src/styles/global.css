@@ -18,7 +18,8 @@
    - band.css       dithered raised bands and the margin tone
    - view-switch.css grid/list switching and the `list-view:` variant
    - hero-kicker.css the home hero kicker as a section header
-   - pixel-edge.css the pixel edge of the header and footer */
+   - pixel-edge.css the pixel edge of the header and footer
+   - closing-cta.css the closing CTAs of the pages */
 @import "./tokens.css";
 @import "./type-scale.css";
 @import "./motion.css";
@@ -50,6 +51,7 @@
 @import "./feedback.css";
 @import "./party.css";
 @import "./party-phone.css";
+@import "./closing-cta.css";
 
 /* Tailwind scans the whole project by default; keep strings that are never
    rendered (tests, docs, planning notes, e2e, scripts, reports) out of the

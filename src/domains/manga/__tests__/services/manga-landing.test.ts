@@ -3,6 +3,7 @@ import { mangaLandingService } from '@manga/services/manga-landing'
 
 const repo = vi.hoisted(() => ({
   findReadable: vi.fn(),
+  findShelf: vi.fn(),
   findDemographics: vi.fn(),
   findTypes: vi.fn(),
   findRanked: vi.fn(),
@@ -81,6 +82,26 @@ describe('mangaLandingService.getLanding', () => {
     expect(repo.findAuthor).toHaveBeenCalledWith(7)
     expect(repo.findRanked).toHaveBeenCalledWith(8)
     expect(repo.findRanked).toHaveBeenCalledWith(12, 'finished')
+  })
+
+  it('stocks a longer shelf than the readable list, each with its first chapter', async () => {
+    repo.findShelf.mockResolvedValue([
+      { malId: 7, title: 'Berserk', chapterId: 41, chapterNumber: '1.00' },
+    ])
+
+    const landing = await mangaLandingService.getLanding()
+
+    expect(repo.findReadable).toHaveBeenCalledWith(6)
+    expect(repo.findShelf).toHaveBeenCalledWith(20)
+    expect(landing.shelf).toEqual([
+      {
+        malId: 7,
+        title: 'Berserk',
+        chapterId: 41,
+        chapterNumber: 1,
+        imageUrl: expect.stringContaining('/media/manga/7/cover/large'),
+      },
+    ])
   })
 
   const magazines = (...names: string[]) =>

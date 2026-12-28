@@ -14,6 +14,16 @@ export interface ReadableManga {
   imageUrl: string
 }
 
+/** A spine of the closing shelf. */
+export interface ShelfManga {
+  malId: number
+  title: string
+  /** `manga_chapter.id` of the first chapter. */
+  chapterId: number
+  chapterNumber: number
+  imageUrl: string
+}
+
 /** A work of a ranked list. */
 export interface RankedManga {
   malId: number
@@ -53,6 +63,7 @@ export interface LandingMagazine {
 /** Everything `/manga` shows that is not a plain list of cards. */
 export interface MangaLanding {
   readable: ReadableManga[]
+  shelf: ShelfManga[]
   demographics: MangaGroup[]
   types: MangaGroup[]
   finished: RankedManga[]

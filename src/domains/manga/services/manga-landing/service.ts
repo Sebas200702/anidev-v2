@@ -19,6 +19,11 @@ import {
   toRanked,
 } from './helpers'
 
+/** Works listed under "Read it now". */
+const READABLE_SHOWN = 6
+/** Spines of the closing shelf. */
+const SHELF_SPINES = 20
+
 export const mangaLandingService = {
   /**
    * @returns Readable works, reader and format groups, ranked lists,
@@ -27,20 +32,34 @@ export const mangaLandingService = {
    */
   async getLanding(): Promise<MangaLanding> {
     return mangaLandingCache.wrap('all', async () => {
-      const [readable, demographics, types, finished, top, pairs, magazines] =
-        await Promise.all([
-          mangaLandingRepository.findReadable(6),
-          mangaLandingRepository.findDemographics(),
-          mangaLandingRepository.findTypes(),
-          mangaLandingRepository.findRanked(12, 'finished'),
-          mangaLandingRepository.findRanked(8),
-          mangaLandingRepository.findPairs(6),
-          mangaLandingRepository.findMagazines(MAGAZINE_CANDIDATES),
-        ])
+      const [
+        readable,
+        shelf,
+        demographics,
+        types,
+        finished,
+        top,
+        pairs,
+        magazines,
+      ] = await Promise.all([
+        mangaLandingRepository.findReadable(READABLE_SHOWN),
+        mangaLandingRepository.findShelf(SHELF_SPINES),
+        mangaLandingRepository.findDemographics(),
+        mangaLandingRepository.findTypes(),
+        mangaLandingRepository.findRanked(12, 'finished'),
+        mangaLandingRepository.findRanked(8),
+        mangaLandingRepository.findPairs(6),
+        mangaLandingRepository.findMagazines(MAGAZINE_CANDIDATES),
+      ])
       return {
         readable: readable.map((row) => ({
           ...row,
           imageUrl: coverUrl(row.malId, 'small'),
+        })),
+        shelf: shelf.map((row) => ({
+          ...row,
+          chapterNumber: Number(row.chapterNumber),
+          imageUrl: coverUrl(row.malId, 'large'),
         })),
         demographics: toGroups(demographics, LANDING_DEMOGRAPHICS),
         types: toGroups(types, LANDING_MANGA_TYPES, 'large'),

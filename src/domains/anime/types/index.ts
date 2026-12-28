@@ -85,6 +85,7 @@ export type * from './anime-watch-order-repository-types'
 export type {
   AiringSlot,
   AnimeLanding,
+  AnimePickFact,
   LandingFormat,
   LandingGenre,
   LandingStudio,

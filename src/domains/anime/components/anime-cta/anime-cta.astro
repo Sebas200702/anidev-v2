@@ -1,0 +1,95 @@
+---
+/**
+ * AnimeCta — "Pick tonight's anime": one of three cards, face down.
+ *
+ * @module domains/anime/components/anime-cta
+ * @remarks
+ * Presentational, inside {@link ClosingCta}. Each card is a radio, so turning
+ * one and "Deal again" (a reset) work without JavaScript; the script draws
+ * three other cards of the pool. A turned title is `display: none` until its
+ * card is chosen, so nothing names it before.
+ *
+ * @see {@link dealCards}
+ */
+import type { AnimeCard, AnimePickFact } from '@anime/types'
+import { ClosingCta, CtaHeading } from '@components/closing-cta'
+import { Icon } from '@components/icon'
+import { IconPlayerPlay, IconRefresh, IconStarFilled } from '@components/icon/icons'
+import Picture from '@components/picture/picture.astro'
+import { PixelEmblem } from '@components/pixel-emblem'
+import { buildCatalogHref } from '@utils/entity-route'
+import { toLqipUrl } from '@utils/media-variant'
+
+interface Props {
+  items: readonly AnimeCard[]
+  /** Matched by id; a card without one shows no genres or synopsis. */
+  facts?: readonly AnimePickFact[]
+}
+
+const { items, facts: picks = [] } = Astro.props as Props
+const byId = new Map(picks.map((pick) => [pick.malId, pick]))
+const emblems = ['tv', 'star', 'film'] as const
+const facts = (anime: AnimeCard) =>
+  [anime.type, anime.year || null, anime.episodes && `${anime.episodes} episodes`]
+    .filter(Boolean)
+    .join(' · ')
+---
+
+<ClosingCta headingId="pick-tonight">
+  {items.length < 3 ? (
+    <div class="flex flex-col items-start gap-6">
+      <CtaHeading id="pick-tonight" title={['Pick', 'tonight’s', 'anime']} />
+      <a href="/search/anime" class="button-primary min-h-11">Browse anime</a>
+    </div>
+  ) : (
+    <form data-anime-cta class="grid grid-cols-3 content-center items-center gap-x-3 gap-y-6 lg:grid-cols-[minmax(0,1.4fr)_repeat(3,minmax(0,1fr))] lg:gap-x-10">
+      <div class="col-span-3 lg:col-span-1 lg:col-start-1 lg:row-start-1">
+        <CtaHeading id="pick-tonight" title={['Pick', 'tonight’s', 'anime']} kicker="One of three, face down" kanji="今夜" />
+      </div>
+      <p class="col-span-3 text-sm in-[form:has(input:checked)]:hidden lg:col-span-1 lg:col-start-1 lg:row-start-2">Turn one over.</p>
+      <p data-cta-status role="status" class="sr-only"></p>
+      <ul class="contents">
+        {items.map((anime, index) => (
+          <li data-cta-card data-pos={index < 3 ? index + 1 : undefined} hidden={index > 2} class="contents">
+            <input type="radio" name="anime-tonight" id={`tonight-${anime.malId}`} class="peer sr-only" />
+            <label for={`tonight-${anime.malId}`} class="cta-back peer-focus-visible:outline-brand-300 peer-checked:border-on-surface peer-checked:shadow-[10px_10px_0_0_var(--color-brand-950)] relative row-span-1 aspect-2/3 w-full cursor-pointer overflow-hidden peer-checked:bg-none peer-focus-visible:outline-3 peer-focus-visible:outline-offset-4 lg:row-span-2 lg:row-start-1">
+              <span class="sr-only">Turn over card <span data-cta-slot>{(index % 3) + 1}</span></span>
+              <span aria-hidden="true" class="absolute inset-0 flex items-center justify-center in-[input:checked+label]:hidden">
+                <span class="bg-brand-950 border-brand-700 grid size-14 place-items-center border-2 lg:size-28"><PixelEmblem name={emblems[index % 3]} class="size-8 lg:size-18" /></span>
+                <b data-cta-slot class="bg-brand-950 text-brand-300 font-heading absolute bottom-3 px-2 py-1">{(index % 3) + 1}</b>
+              </span>
+              <span aria-hidden="true" class="hidden size-full in-[input:checked+label]:block">
+                <Picture imageUrl={anime.imageUrl} smallImageUrl={toLqipUrl(anime.imageUrl)} alt="" imageStyles="size-full object-cover" width={220} height={330} sizes="(min-width: 64rem) 16vw, 30vw" />
+              </span>
+            </label>
+            <div class="order-last col-span-3 hidden min-w-0 flex-col gap-3 peer-checked:flex lg:order-none lg:col-span-1 lg:col-start-1 lg:row-start-2">
+              <p class="plate-label text-brand-200!">Card <span data-cta-slot>{(index % 3) + 1}</span> · tonight</p>
+              <h3 class="font-heading text-2xl leading-tight font-bold lg:text-4xl">{anime.title}</h3>
+              <p class="flex flex-wrap items-center gap-x-3 text-13">
+                {anime.score != null && <b class="flex items-center gap-1"><Icon icon={IconStarFilled} aria-hidden="true" class="size-4" /><span class="sr-only">Score </span>{anime.score}</b>}
+                <span>{facts(anime)}</span>
+              </p>
+              {byId.get(anime.malId) && (
+                <>
+                  <ul aria-label="Genres" class="flex flex-wrap gap-1.5">
+                    {byId.get(anime.malId)?.genres.map((genre) => <li class="font-label border-on-surface rounded-editorial border px-2 py-1 text-10 tracking-[0.14em] uppercase">{genre}</li>)}
+                  </ul>
+                  <p class="line-clamp-2 text-sm">{byId.get(anime.malId)?.synopsis}</p>
+                </>
+              )}
+              <div class="flex flex-wrap gap-3">
+                <a href={buildCatalogHref('anime', anime.malId, anime.title)} class="button-primary min-h-11"><Icon icon={IconPlayerPlay} aria-hidden="true" class="size-4" />Watch</a>
+                <button type="reset" class="button-secondary min-h-11"><Icon icon={IconRefresh} aria-hidden="true" class="size-4" />Deal again</button>
+              </div>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </form>
+  )}
+</ClosingCta>
+<script>
+  import { initAnimeCta } from './deal'
+
+  document.addEventListener('astro:page-load', () => initAnimeCta())
+</script>

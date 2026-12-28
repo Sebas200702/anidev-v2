@@ -4,17 +4,22 @@ vi.mock('@config/env')
 const m = vi.hoisted(() => ({
   getShelves: vi.fn(),
   getDossier: vi.fn(),
-  pickHomePosterWall: vi.fn(),
+  getSections: vi.fn(),
+  pickHomeSearchPick: vi.fn(),
 }))
 vi.mock('@anime/fixtures', () => ({ animeCardFixture: { id: 1 } }))
 vi.mock('@search/components/home-dossier', () => ({ HomeDossier: 'dossier' }))
 vi.mock('@search/components/home-search-cta', () => ({
   HomeSearchCta: 'cta',
+  pickHomeSearchPick: m.pickHomeSearchPick,
 }))
 vi.mock('@search/components/home-shelf', () => ({ HomeShelf: 'shelf' }))
 vi.mock('@search/fixtures', () => ({
   homeShelfMangaItemsFixture: [{ m: 1 }],
   homeShelfMusicItemsFixture: [{ s: 1 }],
+}))
+vi.mock('@search/services/home-sections', () => ({
+  homeSectionsService: { getSections: m.getSections },
 }))
 vi.mock('@search/services/home-shelves', () => ({
   homeShelvesService: { getShelves: m.getShelves },
@@ -22,13 +27,7 @@ vi.mock('@search/services/home-shelves', () => ({
 vi.mock('@search/services/home-trending', () => ({
   homeTrendingService: { getDossier: m.getDossier },
 }))
-vi.mock('@search/utils/home-poster-wall', () => ({
-  pickHomePosterWall: m.pickHomePosterWall,
-}))
 vi.mock('@components/showcase', () => ({}))
-vi.mock('@utils/home-sections', () => ({
-  getHomeShelfSlotKey: (slot: string) => `slot:${slot}`,
-}))
 
 import { searchHomeShowcaseEntries } from '@search/showcase/entries-home'
 
@@ -91,16 +90,13 @@ describe('searchHomeShowcaseEntries', () => {
     expect(await entry('home-dossier').load?.({})).toBeUndefined()
   })
 
-  it('builds the search CTA from the poster wall of the shelves', async () => {
-    m.getShelves.mockResolvedValue([{ slot: 'a' }])
-    m.pickHomePosterWall.mockReturnValue(['poster'])
+  it('builds the search CTA from the title a home draw features', async () => {
+    m.getSections.mockResolvedValue([{ group: 'spotlight' }])
+    m.pickHomeSearchPick.mockReturnValue({ title: 't' })
     expect(await entry('home-search-cta').load?.({})).toEqual({
       headingId: 'showcase-search-cta',
-      posters: ['poster'],
+      pick: { title: 't' },
     })
-    expect(m.pickHomePosterWall).toHaveBeenCalledWith(
-      [{ group: 'shelf', key: 'slot:a', shelf: { slot: 'a' } }],
-      8
-    )
+    expect(m.pickHomeSearchPick).toHaveBeenCalledWith([{ group: 'spotlight' }])
   })
 })

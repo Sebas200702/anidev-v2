@@ -123,21 +123,21 @@ const ROWS: Row[] = (
       'animeLandingCache',
       '@anime/cache/anime-landing/cache',
       ['all'],
-      'anime:landing:v2:all',
+      'anime:landing:v3:all',
       3600,
     ],
     [
       'animeSeasonFeatureCache',
       '@anime/cache/anime-landing/cache',
       ['fall-2026'],
-      'anime:landing:feature:v2:fall-2026',
+      'anime:landing:feature:v3:fall-2026',
       3600,
     ],
     [
       'animeStudioNameCache',
       '@anime/cache/anime-landing/cache',
       [5],
-      'anime:landing:studio:v2:5',
+      'anime:landing:studio:v3:5',
       86400,
     ],
     [
@@ -186,7 +186,7 @@ const ROWS: Row[] = (
       'mangaLandingCache',
       '@manga/cache/manga-landing/cache',
       ['all'],
-      'manga:landing:v2:all',
+      'manga:landing:v3:all',
       86400,
     ],
     [

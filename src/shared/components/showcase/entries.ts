@@ -6,6 +6,7 @@
 import { aboutShowcaseEntries } from './entries-about'
 import { apiDocsShowcaseEntries } from './entries-api-docs'
 import { pictureCreditShowcaseEntries } from './entries-picture-credit'
+import { closingCtaShowcaseEntries } from './entries-closing-cta'
 import { contentShowcaseEntries } from './entries-content'
 import { continueShowcaseEntries } from './entries-continue'
 import { designSystemShowcaseEntries } from './entries-design-system'
@@ -46,6 +47,7 @@ export const sharedShowcaseEntries: readonly ShowcaseEntry[] = [
   ...contentShowcaseEntries,
   ...pictureCreditShowcaseEntries,
   ...aboutShowcaseEntries,
+  ...closingCtaShowcaseEntries,
   ...apiDocsShowcaseEntries,
   ...designSystemShowcaseEntries,
   ...mediaShowcaseEntries,

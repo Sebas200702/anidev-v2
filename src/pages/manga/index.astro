@@ -17,14 +17,20 @@ import {
   ReadNow,
   TopManga,
 } from '@manga/components/manga-landing'
+import { MangaCta } from '@manga/components/manga-cta'
+import { mangaLandingService } from '@manga/services/manga-landing'
 import { loadMangaLanding } from '@manga/services/manga-landing-page'
 import { getLandingMetadata } from '@seo/utils/landing-metadata'
 import { ServiceUnavailable } from '@shared/components/service-unavailable'
 import { InfraError } from '@shared/errors/app-error'
 
 let data: Awaited<ReturnType<typeof loadMangaLanding>> | undefined
+let shelf: Awaited<ReturnType<typeof mangaLandingService.getLanding>>['shelf'] =
+  []
 try {
   data = await loadMangaLanding()
+  // Second read of the payload the loader just cached.
+  shelf = (await mangaLandingService.getLanding()).shelf
 } catch (error) {
   if (!(error instanceof InfraError)) throw error
   Astro.response.status = 503
@@ -34,6 +40,7 @@ try {
 <Base {...getLandingMetadata('/manga', config.baseUrl)} imageUrl={config.baseImage}>
   {
     data ? (
+      <>
       <div class="page-gutter flex flex-col gap-14 py-6 pb-14 min-[1100px]:*:-ml-12 min-[1100px]:*:pl-12">
         <MangaLandingHero {...data.hero} />
         <ReadNow {...data.readable} />
@@ -44,6 +51,8 @@ try {
         <Adaptations pairs={data.pairs} />
         <Magazines {...data.magazines} />
       </div>
+      <MangaCta items={shelf} />
+      </>
     ) : (
       <ServiceUnavailable
         title="We could not load manga right now"

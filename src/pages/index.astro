@@ -39,10 +39,9 @@ import { NewsLatest } from '@news/components/news-latest'
 import { newsPageService } from '@news/services/news-pages'
 import { HomeDossier } from '@search/components/home-dossier'
 import {
-  HOME_SEARCH_CTA_POSTERS,
   HomeSearchCta,
+  pickHomeSearchPick,
 } from '@search/components/home-search-cta'
-import { pickHomePosterWall } from '@search/utils/home-poster-wall'
 import { HomeShelf } from '@search/components/home-shelf'
 import {
   homeSectionsService,
@@ -92,7 +91,7 @@ if (infraError) {
 const latestNews = infraError ? undefined : newsPageService.getLatest()
 const heroSlide = carousel.items[0]
 const heroLogo = heroSlide?.clearLogo
-const posterWall = pickHomePosterWall(sections, HOME_SEARCH_CTA_POSTERS)
+const searchPick = pickHomeSearchPick(sections)
 ---
 
 <Base
@@ -139,11 +138,11 @@ const posterWall = pickHomePosterWall(sections, HOME_SEARCH_CTA_POSTERS)
             )
           })}
           {sections.length === 0 && <ContinueShelf />}
-          <div data-home-section="search-cta" class="search-plane">
-            <HomeSearchCta headingId="home-search-cta-heading" posters={posterWall} />
-          </div>
         </div>
         {latestNews && <NewsLatest stories={latestNews} />}
+        <div data-home-section="search-cta">
+          <HomeSearchCta headingId="home-search-cta-heading" pick={searchPick} />
+        </div>
       </>
     )
   }

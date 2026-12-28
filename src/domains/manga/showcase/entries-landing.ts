@@ -13,6 +13,7 @@ import {
   ReadNow,
   TopManga,
 } from '@manga/components/manga-landing'
+import { MangaCta } from '@manga/components/manga-cta'
 import { mangaLandingFixture as landing } from '@manga/fixtures/manga-landing'
 import type { ShowcaseEntry } from '@components/showcase'
 
@@ -97,5 +98,15 @@ export const mangaLandingEntries: readonly ShowcaseEntry[] = [
     component: Magazines,
     fixture: { items: landing.magazines, allHref: '/search/magazines' },
     controls: [{ name: 'items', label: 'Items', kind: 'json' }],
+  },
+  {
+    slug: 'manga-cta',
+    title: 'MangaCta',
+    owner: 'manga',
+    summary: 'Closing CTA of /manga: pull a volume from the shelf.',
+    component: MangaCta,
+    fixture: { items: landing.shelf },
+    controls: [{ name: 'items', label: 'Items', kind: 'json' }],
+    presets: [{ label: 'empty shelf', values: { items: '[]' } }],
   },
 ]

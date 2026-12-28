@@ -3,15 +3,23 @@
  *
  * @module domains/search/components/home-search-cta/types
  */
-import type { HomePoster } from '@search/utils/home-poster-wall'
+
+/** The anime shown beside the search field. */
+export interface HomeSearchPick {
+  title: string
+  /** Format and year, `"Movie · 2016"`. */
+  meta: string
+  href: string
+  bannerUrl: string
+  posterUrl: string
+}
 
 /**
  * Props accepted by {@link HomeSearchCta}.
  *
- * @remarks `posters` come from the page's own shelves
- * ({@link pickHomePosterWall}); missing slots show the poster placeholder.
+ * @remarks Without a `pick` only the search side is drawn.
  */
 export interface HomeSearchCtaProps {
   headingId: string
-  posters: readonly HomePoster[]
+  pick?: HomeSearchPick
 }

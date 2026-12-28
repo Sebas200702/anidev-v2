@@ -1,0 +1,22 @@
+---
+/**
+ * CtaHeading — kicker and stacked title of a {@link ClosingCta}.
+ *
+ * @module shared/components/closing-cta
+ */
+import type { CtaHeadingProps as Props } from './types'
+
+const { id, title, kicker, kanji, size = 'md' } = Astro.props as Props
+---
+
+<header class="flex min-w-0 flex-col gap-3">
+  {kicker && (
+    <p class="font-label flex gap-3 text-xs tracking-[0.2em] uppercase">
+      {kanji && <span lang="ja" aria-hidden="true">{kanji}</span>}
+      {kicker}
+    </p>
+  )}
+  <h2 id={id} class:list={['cta-title', size === 'lg' && 'cta-title--lg']}>
+    {title.map((line) => <span class="block">{line} </span>)}
+  </h2>
+</header>

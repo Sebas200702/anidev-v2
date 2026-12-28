@@ -60,7 +60,8 @@ export const DS_SECTIONS = [
     id: 'shape',
     label: 'Surfaces and shape',
     kanji: '形',
-    guide: 'Square corners, one hard shadow, no soft cards.',
+    guide:
+      'Square corners, one hard shadow, no soft cards. A page may close on one full-width CTA (ClosingCta), never on a detail page.',
   },
   {
     id: 'rules',

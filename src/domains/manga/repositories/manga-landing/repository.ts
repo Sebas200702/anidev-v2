@@ -18,6 +18,7 @@ import type {
   PairRow,
   RankedRow,
   ReadableRow,
+  ShelfRow,
 } from './types'
 
 const m = alias('m')
@@ -39,6 +40,31 @@ export const mangaLandingRepository = {
           AND EXISTS (SELECT 1 FROM manga_chapter c WHERE c.manga_id = m.mal_id)
         ORDER BY m.members DESC NULLS LAST, m.mal_id
         LIMIT ${limit}`
+    ),
+
+  /**
+   * Best-known works with chapters and a cover, each with the chapter the
+   * reader opens first: the lowest of the language with most chapters.
+   *
+   * @remarks Chapters are read only for the `limit` works that are kept.
+   */
+  findShelf: (limit: number): Promise<ShelfRow[]> =>
+    run<ShelfRow>(
+      '[MANGA_LANDING_SHELF]',
+      sql`SELECT s."malId", s.title, f.id AS "chapterId",
+          f.number AS "chapterNumber"
+        FROM (SELECT m.mal_id AS "malId", m.title, m.members FROM manga m
+          WHERE ${safeMangaSql(m)} AND ${hasCoverSql(m)}
+            AND EXISTS (SELECT 1 FROM manga_chapter c
+              WHERE c.manga_id = m.mal_id)
+          ORDER BY m.members DESC NULLS LAST, m.mal_id
+          LIMIT ${limit}) s
+        CROSS JOIN LATERAL (SELECT c.id, c.number FROM manga_chapter c
+          WHERE c.manga_id = s."malId"
+          ORDER BY count(*) OVER (PARTITION BY c.language) DESC, c.language,
+            c.number, c.id
+          LIMIT 1) f
+        ORDER BY s.members DESC NULLS LAST, s."malId"`
     ),
 
   findDemographics: (): Promise<GroupRow[]> => {

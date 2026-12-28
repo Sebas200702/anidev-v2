@@ -19,6 +19,9 @@ import { buildMediaUrl } from '@media/mappers/media-url'
 import { toWeekday } from '@anime/utils/jst'
 import { byListOrder, toAiringSlots, toBannerUrl } from './helpers'
 
+/** One page of the season list, the pool of the closing CTA. */
+const PICKS = 12
+
 export const animeLandingService = {
   /**
    * @returns Weekly slots, genre and format counts and the studios
@@ -83,11 +86,17 @@ export const animeLandingService = {
         const row = await animeLandingRepository.findSeasonFeature(name, year)
         if (!row) return { feature: null }
         const { broadcastDay, ...rest } = row
+        const picks = await animeLandingRepository.findPickFacts(
+          name,
+          year,
+          PICKS
+        )
         return {
           feature: {
             ...rest,
             day: toWeekday(broadcastDay),
             bannerUrl: toBannerUrl(row.malId),
+            picks,
           },
         }
       }

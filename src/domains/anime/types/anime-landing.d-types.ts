@@ -43,6 +43,14 @@ export interface AnimeLanding {
   studios: LandingStudio[]
 }
 
+/** Genres and synopsis of one of the season's best-known anime. */
+export interface AnimePickFact {
+  malId: number
+  genres: string[]
+  /** Its start only; the card shows two lines. */
+  synopsis: string | null
+}
+
 /** The anime the landing opens on: the best-known of a season with a banner. */
 export interface SeasonFeature {
   malId: number
@@ -53,4 +61,6 @@ export interface SeasonFeature {
   /** Weekday it airs, `null` when unknown. */
   day: number | null
   bannerUrl: string
+  /** Facts of the titles the closing CTA deals. */
+  picks?: AnimePickFact[]
 }
