@@ -132,3 +132,18 @@ surface, the `.logo-outline` style MAY add a thin light contour to the image.
 
 - **WHEN** the first clear logo's lightness is `0.35` or more
 - **THEN** it is served unchanged, whatever the other variants measure
+
+### Requirement: Originals are asked for politely
+
+A picture host that answers `429` or `503` MUST NOT be retried within that
+request. The response is `503` with a short `Retry-After`, and nothing is
+cached, so the picture is never remembered as missing. Requests wanting the same
+original at once MUST share one download, and at most two requests at a time
+may wait on a Wikimedia host.
+
+#### Scenario: Wikimedia refuses an original
+
+- **GIVEN** a stored Wikimedia Commons picture
+- **WHEN** the host answers `429`
+- **THEN** the response is `503` with `Retry-After`
+- **AND** the next request asks the host again

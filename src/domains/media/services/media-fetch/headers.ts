@@ -20,13 +20,11 @@ const BROWSER_USER_AGENT =
 /** Honest client name for hosts that reject spoofed browsers. */
 export const MEDIA_BOT_USER_AGENT = 'AniDevMediaProxy/1.0 (image optimizer)'
 
+/** Where Commons and Wikidata pictures live. */
+const WIKIMEDIA_DOMAINS = ['wikimedia.org', 'wikipedia.org', 'wikidata.org']
+
 /** Domains (and their subdomains) that require {@link MEDIA_BOT_USER_AGENT}. */
-const BOT_ONLY_DOMAINS = [
-  'wikimedia.org',
-  'wikipedia.org',
-  'wikidata.org',
-  'mangadex.org',
-]
+const BOT_ONLY_DOMAINS = [...WIKIMEDIA_DOMAINS, 'mangadex.org']
 
 /** Domains (and their subdomains) that should not receive a spoofed MAL Referer. */
 const NO_REFERER_DOMAINS = ['animethemes.moe']
@@ -42,6 +40,10 @@ const hostOf = (url: string): string => {
 /** Whether `host` matches any domain (or subdomain) in `domains`. */
 const matchesDomain = (host: string, domains: readonly string[]): boolean =>
   domains.some((domain) => host === domain || host.endsWith(`.${domain}`))
+
+/** Whether `url` is on a Wikimedia host, which limits how fast we ask. */
+export const isWikimediaUrl = (url: string): boolean =>
+  matchesDomain(hostOf(url), WIKIMEDIA_DOMAINS)
 
 /**
  * Headers for an upstream media request.
