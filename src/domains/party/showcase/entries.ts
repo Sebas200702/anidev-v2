@@ -17,6 +17,7 @@ import OpenRooms from '@party/components/open-rooms/open-rooms.astro'
 import PartyHero from '@party/components/party-hero/party-hero.astro'
 import RoleGuide from '@party/components/role-guide/role-guide.astro'
 import RoomCard from '@party/components/room-card/room-card.astro'
+import RoomRow from '@party/components/room-card/room-row.astro'
 import RoomDoor from '@party/components/room-door/room-door.astro'
 import { partyRoomFixture as room } from '@party/fixtures'
 import { roomPartEntries } from './entries-room'
@@ -76,6 +77,15 @@ export const partyShowcaseEntries: readonly ShowcaseEntry[] = [
     stageClass: 'max-w-sm',
   },
   {
+    slug: 'room-row',
+    title: 'RoomRow',
+    owner: 'party',
+    summary: 'An open room as a row, the phone view of the card.',
+    component: RoomRow,
+    fixture: { room },
+    controls: roomControls,
+  },
+  {
     slug: 'room-door',
     title: 'RoomDoor',
     owner: 'party',
@@ -88,7 +98,7 @@ export const partyShowcaseEntries: readonly ShowcaseEntry[] = [
       booleanControl('isGuest', 'No account'),
       selectControl('room.accessType', 'Access', [
         'public',
-        'private',
+        'invite',
         'password',
       ]),
     ],

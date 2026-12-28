@@ -5,10 +5,10 @@
  * @module domains/party/components/open-rooms
  * @remarks
  * Presentational. Takes a promise so the page above it streams first; `null`
- * means the rooms could not be read.
+ * means the rooms could not be read. Tiles from `md` up, rows on a phone.
  */
 import { SectionHeading } from '@components/section-heading'
-import { RoomCard } from '@party/components/room-card'
+import { RoomCard, RoomRow } from '@party/components/room-card'
 import type { PartyRoomPreview } from '@party/services/preview'
 
 interface Props {
@@ -29,13 +29,22 @@ const count = rooms?.length ?? 0
   </SectionHeading>
   {
     rooms && count > 0 ? (
-      <ul class="grid grid-cols-[minmax(0,1fr)] gap-4 pt-5 md:grid-cols-3">
-        {rooms.map((room) => (
-          <li class="flex min-w-0">
-            <RoomCard room={room} isGuest={isGuest} />
-          </li>
-        ))}
-      </ul>
+      <Fragment>
+        <ul data-view="grid" class="grid grid-cols-[minmax(0,1fr)] gap-4 pt-5 max-md:hidden md:grid-cols-3">
+          {rooms.map((room) => (
+            <li class="flex min-w-0">
+              <RoomCard room={room} isGuest={isGuest} />
+            </li>
+          ))}
+        </ul>
+        <ul data-view="list" class="divide-border border-border flex flex-col divide-y border-b pt-3 md:hidden">
+          {rooms.map((room) => (
+            <li class="min-w-0">
+              <RoomRow room={room} isGuest={isGuest} />
+            </li>
+          ))}
+        </ul>
+      </Fragment>
     ) : (
       <div class="border-border rounded-editorial mt-6 flex flex-col items-start gap-4 border border-dashed p-8">
         <p class="font-heading text-lg font-bold">

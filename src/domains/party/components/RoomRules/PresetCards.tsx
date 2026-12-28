@@ -36,7 +36,7 @@ export function PresetCards({ current, onChange }: Readonly<PresetCardsProps>) {
           return (
             <label
               key={id}
-              className="group/preset border-border-strong rounded-editorial has-checked:border-focus has-checked:bg-brand-700/20 has-focus-visible:outline-focus flex cursor-pointer flex-col gap-1 border-2 p-3.5 transition-colors hover:border-neutral-500 has-focus-visible:outline-2 has-focus-visible:outline-offset-2"
+              className="group/preset bg-surface hover:bg-surface-overlay rounded-editorial has-checked:shadow-[inset_2px_0_0_var(--color-brand-400)] has-focus-visible:outline-focus flex min-h-20 cursor-pointer flex-col gap-1.5 p-4 transition-colors has-focus-visible:outline-2 has-focus-visible:outline-offset-2"
             >
               <input
                 type="radio"
@@ -46,14 +46,11 @@ export function PresetCards({ current, onChange }: Readonly<PresetCardsProps>) {
                 onChange={() => onChange(id)}
                 className="sr-only"
               />
-              <span className="font-heading flex items-center gap-3 text-sm font-bold">
-                <PresetIcon
-                  aria-hidden="true"
-                  className="group-has-checked/preset:text-editorial-ink size-5 shrink-0"
-                />
+              <span className="font-heading group-has-checked/preset:text-editorial-ink flex items-center gap-2.5 text-sm font-bold">
+                <PresetIcon aria-hidden="true" className="size-5 shrink-0" />
                 {title}
               </span>
-              <span className="text-on-surface-muted text-13 leading-snug">
+              <span className="text-on-surface-muted text-xs leading-snug">
                 {hint}
               </span>
             </label>

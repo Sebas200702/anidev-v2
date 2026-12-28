@@ -26,6 +26,14 @@ describe('PersonRow', () => {
     expect(host.textContent).toContain('Joined 10:00')
   })
 
+  it('marks only your own row as the current one', async () => {
+    const mine = await mount(<PersonRow member={makeMember()} isMe />)
+    expect(mine.querySelector('li')?.dataset.state).toBe('current')
+    await unmountAll()
+    const other = await mount(<PersonRow member={makeMember()} isMe={false} />)
+    expect(other.querySelector('li')?.dataset.state).toBeUndefined()
+  })
+
   it('says who you are and the host opened the room', async () => {
     const host = await mount(
       <PersonRow member={makeMember({ role: 'host' })} isMe />

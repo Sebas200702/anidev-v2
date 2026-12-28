@@ -83,6 +83,15 @@ Every listed room and `GET /:code` SHALL carry `memberCount`, up to 5 `people`
 read SHALL still be listed, with both as `null`. `GET /:code` SHALL add
 `viewer: { role, isRemoved }`, so the door of a room can be drawn before joining.
 
+### Requirement: Room cards
+
+The door and the invitation SHALL be drawn as tickets. The door's ticket shows
+what plays, the room, who is inside, the code, how one gets in and the way in;
+a closed room, or one the person was removed from, shows a void ticket that
+leads to the open rooms. Open rooms are tiles from `md` up and rows on a phone.
+A queue row SHALL say who added it in its meta line ("Added by you" for one's
+own), and a song or chapter row links to its page.
+
 ### Requirement: Roles and permissions
 
 Members SHALL have one role: `host`, `dj` or `listener`. What they may do is a

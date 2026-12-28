@@ -1,75 +1,125 @@
 ---
 /**
- * DoorTicket — the ticket of the invitation, with the way in on its stub.
+ * DoorTicket — the invitation as a ticket: what plays, the room, who is inside,
+ * its code and, on the stub, the way in. A closed room, or one the person was
+ * removed from, is a void ticket that leads back.
  *
  * @module domains/party/components/room-door/door-ticket
+ * @remarks Presentational (`party.css`).
  */
 import { buildAuthHref } from '@auth/utils/auth-href'
 import { Icon } from '@components/icon'
-import { IconArrowRight } from '@components/icon/icons'
+import { IconArrowRight, IconLock, IconTicket, IconWorld } from '@components/icon/icons'
+import { AvatarStack } from '@party/components/PartyAvatar'
+import { CodeCells } from '@party/components/code-cells'
+import { TicketStub } from '@party/components/party-ticket'
 import { ROOM_PASSWORD_MAX_LENGTH } from '@party/constants'
-import { spaceCode } from '@party/utils/describe-room'
+import type { PartyRoomPreview } from '@party/services/preview'
+import { describePeople, KIND_LABELS } from '@party/utils/describe-room'
+import { describeAccess } from './access'
+import DoorArt from './door-art.astro'
+import type { DoorState } from './types'
 
 interface Props {
-  code: string
-  hostName?: string
-  hasPassword: boolean
+  room: PartyRoomPreview
+  state: DoorState
   isGuest: boolean
 }
 
-const { code, hostName, hasPassword, isGuest } = Astro.props
-const Tag = isGuest ? 'div' : 'form'
-const attributes = isGuest ? {} : { 'data-room-door': '', 'data-code': code }
+const { room, state, isGuest } = Astro.props
+const { code, name, people, memberCount, nowPlaying, accessType } = room
+const isOpen = state === 'open'
+const hasPassword = accessType === 'password'
+const [host] = people
+const Tag = !isOpen || isGuest ? 'div' : 'form'
+const attributes = Tag === 'form' ? { 'data-room-door': '', 'data-code': code } : {}
 /** Both ways to get an account lead back to this room. */
 const here = `/party/${code}`
-const STUB_CLASS =
-  'font-label rounded-editorial bg-neutral-950 focus-visible:outline-brand-700 flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 text-xs tracking-[0.12em] text-neutral-50 uppercase focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-60'
+const AccessIcon = { public: IconWorld, password: IconLock, invite: IconTicket }[accessType]
+const KICKERS = {
+  open: nowPlaying ? `AniParty · ${KIND_LABELS[nowPlaying.kind]} room` : 'AniParty room',
+  closed: 'Closed',
+  removed: 'No way in',
+}
+const NOTES = {
+  closed: 'This room is closed. Open another one, or find an open room.',
+  removed: 'The host took you out of this room, so you cannot go back in.',
+}
+const playing = nowPlaying ? [nowPlaying.title, nowPlaying.subtitle].filter(Boolean).join(' · ') : 'Nothing playing yet'
 ---
 
-<div class="party-ticket-shadow max-w-140">
-  <Tag {...attributes} class="party-ticket bg-neutral-50 text-neutral-950 rounded-editorial flex max-sm:flex-col">
-    <div class="min-w-0 flex-1 p-5 sm:px-6">
-      <p class="font-label text-11 tracking-[0.2em] text-neutral-600 uppercase">Room</p>
-      <p class="font-label mt-1 text-22 font-bold tracking-[0.08em] sm:text-28">{spaceCode(code)}</p>
-      {hasPassword && !isGuest && (
-        <>
-          <label for="door-password" class="mt-4 mb-2 block text-sm font-bold">
-            Password
-          </label>
-          <input
-            id="door-password"
-            name="password"
-            type="password"
-            required
-            placeholder={hostName ? `Ask ${hostName} for it` : undefined}
-            maxlength={ROOM_PASSWORD_MAX_LENGTH}
-            autocomplete="off"
-            aria-describedby="door-error"
-            class="font-label focus-visible:outline-brand-700 rounded-editorial h-11.5 w-full border-2 border-neutral-950 bg-neutral-50 px-3 text-base placeholder:text-neutral-600 focus-visible:outline-2 focus-visible:outline-offset-2"
-          />
-        </>
-      )}
-      <p id="door-error" data-door-error role="alert" class="text-danger-deep mt-3 text-sm font-bold" hidden />
+<div class="party-ticket-shadow w-full max-w-160">
+  <Tag {...attributes} class="party-ticket rounded-editorial text-on-surface flex @max-[34rem]:flex-col">
+    <div class:list={['flex min-w-0 flex-1 flex-col', isOpen ? 'bg-brand-950' : 'bg-surface-raised min-h-50 justify-center']}>
+      {isOpen && <DoorArt nowPlaying={nowPlaying} />}
+      <div class="flex flex-col items-start gap-2 px-4 pt-3.5 pb-4.5 sm:px-5.5 sm:pb-5">
+        <p class="font-heading text-brand-300 text-10 font-bold tracking-[0.2em] uppercase">{KICKERS[state]}</p>
+        <h1 class="font-heading text-2xl leading-tight font-bold text-balance break-words uppercase sm:text-26">{name}</h1>
+        {
+          isOpen ? (
+            <>
+              <p class="text-sm font-bold">{playing}</p>
+              <div class="mt-1.5 mb-2 flex items-center gap-2.5 text-sm">
+                <AvatarStack people={people} total={memberCount} max={3} />
+                <span>{describePeople(people, memberCount)}</span>
+              </div>
+              <p class="font-heading text-brand-300 text-10 font-bold tracking-[0.2em] uppercase">Room code</p>
+              <CodeCells code={code} />
+              <p class="text-neutral-200 flex items-center gap-2 text-xs">
+                <Icon icon={AccessIcon} class="size-4 shrink-0" aria-hidden="true" />
+                {describeAccess(accessType)}
+              </p>
+            </>
+          ) : (
+            <p class="text-neutral-200 max-w-[44ch] text-sm">{NOTES[state]}</p>
+          )
+        }
+        {
+          isOpen && hasPassword && !isGuest && (
+            <div class="w-full">
+              <label for="door-password" class="mt-1 mb-2 block text-sm font-bold">
+                Password
+              </label>
+              <input
+                id="door-password"
+                name="password"
+                type="password"
+                required
+                placeholder={host ? `Ask ${host.name} for it` : undefined}
+                maxlength={ROOM_PASSWORD_MAX_LENGTH}
+                autocomplete="off"
+                aria-describedby="door-error"
+                class="font-label bg-surface border-neutral-600 focus-visible:outline-focus rounded-editorial h-11.5 w-full border px-3 text-base placeholder:text-neutral-400 focus-visible:outline-2 focus-visible:outline-offset-2"
+              />
+            </div>
+          )
+        }
+        {isOpen && <p id="door-error" data-door-error role="alert" class="text-on-surface border-on-surface border-l-2 pl-2 text-sm font-bold" hidden />}
+      </div>
     </div>
-    <div class="grid flex-none place-items-center border-neutral-400 p-4 pt-0 sm:w-(--stub) sm:border-l-2 sm:border-dashed sm:p-5">
-      {isGuest ? (
-        <div class="flex w-full flex-col gap-2.5">
-          <a href={buildAuthHref('/register', here)} class={STUB_CLASS}>
-            Create account
+    <TicketStub kicker={isOpen ? 'Your stub' : 'Old ticket'} admit={isOpen ? 'Admit one' : 'VOID'} tone={isOpen ? 'door' : 'void'}>
+      {
+        !isOpen ? (
+          <a href="/party#rooms" class="button-secondary min-h-11 w-full px-2! text-11! tracking-[0.12em]!">
+            Open rooms
+            <Icon icon={IconArrowRight} class="size-4" aria-hidden="true" />
           </a>
-          <a
-            href={buildAuthHref('/login', here)}
-            class="font-label rounded-editorial focus-visible:outline-brand-700 flex min-h-11 w-full items-center justify-center border-2 border-neutral-950 text-xs tracking-[0.12em] uppercase focus-visible:outline-2 focus-visible:outline-offset-2"
-          >
-            Sign in
-          </a>
-        </div>
-      ) : (
-        <button type="submit" class={STUB_CLASS}>
-          Go in
-          <Icon icon={IconArrowRight} class="size-4" aria-hidden="true" />
-        </button>
-      )}
-    </div>
+        ) : isGuest ? (
+          <>
+            <a href={buildAuthHref('/register', here)} class="button-primary min-h-11 w-full px-2! text-11! tracking-[0.12em]! text-center">
+              Create account
+            </a>
+            <a href={buildAuthHref('/login', here)} class="button-secondary min-h-11 w-full px-2! text-11! tracking-[0.12em]!">
+              Sign in
+            </a>
+          </>
+        ) : (
+          <button type="submit" class="button-primary min-h-11 w-full px-2! text-11! tracking-[0.12em]!">
+            Go in
+            <Icon icon={IconArrowRight} class="size-4" aria-hidden="true" />
+          </button>
+        )
+      }
+    </TicketStub>
   </Tag>
 </div>

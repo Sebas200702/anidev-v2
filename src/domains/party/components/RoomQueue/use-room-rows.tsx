@@ -1,14 +1,16 @@
 /**
- * The room's queue as rows, each with the picture of who added it.
+ * The room's queue as rows: who added each thing is in its meta line, and a
+ * song or a chapter links to its page.
  *
  * @module domains/party/components/RoomQueue/use-room-rows
  */
-import { PartyAvatar } from '@party/components/PartyAvatar'
-import { adderOf, levelOf, toPlayerItem, usePartySession } from '@party/session'
+import { adderOf, toPlayerItem, usePartySession } from '@party/session'
 import {
   type QueueRowData,
   toUpcomingRows,
 } from '@player/components/QueueColumn'
+import type { MediaItem } from '@player/types'
+import { getItemRoute } from '@player/utils/item-route'
 import { useMemo } from 'react'
 
 export interface RoomRows {
@@ -16,6 +18,16 @@ export interface RoomRows {
   upcoming: QueueRowData[]
   played: QueueRowData[]
 }
+
+const toPageLink = (item: MediaItem) =>
+  item.kind === 'music' || item.kind === 'manga' ? (
+    <a
+      href={getItemRoute(item)}
+      className="text-editorial-ink focus-visible:outline-focus flex min-h-11 shrink-0 items-center px-1 text-xs underline underline-offset-4 focus-visible:outline-2"
+    >
+      Open its page
+    </a>
+  ) : undefined
 
 export const useRoomRows = (): RoomRows => {
   const items = usePartySession((state) => state.items)
@@ -26,31 +38,18 @@ export const useRoomRows = (): RoomRows => {
   const isPlaying = usePartySession(
     (state) => state.playback?.status === 'playing'
   )
-  // Whoever may take anything out does not need to know which are theirs.
-  const isTold = usePartySession(
-    (state) => levelOf(state, 'remove') === 'block'
-  )
   return useMemo(() => {
     const rows = order
       .flatMap((uid) => items[uid] ?? [])
-      .flatMap((item) =>
-        toUpcomingRows([{ ...toPlayerItem(item), durationSeconds: undefined }])
-      )
-      .map((row): QueueRowData => {
-        const adder = adderOf({ items, members }, row.uid)
-        const isMine = items[row.uid]?.addedBy === userId
-        const who = isMine ? 'you' : adder?.name
+      .map((queued): QueueRowData => {
+        const item = toPlayerItem(queued)
+        const [row] = toUpcomingRows([{ ...item, durationSeconds: undefined }])
+        const isMine = queued.addedBy === userId
+        const who = isMine ? 'you' : adderOf({ items, members }, row.uid)?.name
         return {
           ...row,
-          label: isMine && isTold ? `${row.label} · ADDED BY YOU` : row.label,
-          badge: adder ? (
-            <PartyAvatar
-              {...adder}
-              size="xs"
-              label={`Added by ${who}`}
-              className="mr-1.5"
-            />
-          ) : undefined,
+          label: who ? `${row.label} · Added by ${who}` : row.label,
+          badge: toPageLink(item),
         }
       })
     const at = currentUid === null ? rows.length : order.indexOf(currentUid)
@@ -59,20 +58,21 @@ export const useRoomRows = (): RoomRows => {
       current: current && {
         ...current,
         isCurrent: true,
-        badge: (
-          <>
-            {current.badge}
-            {isPlaying ? (
-              <span
-                aria-hidden="true"
-                className="party-eq text-brand-400 mr-1.5"
-              />
-            ) : null}
-          </>
-        ),
+        badge:
+          current.badge || isPlaying ? (
+            <>
+              {current.badge}
+              {isPlaying ? (
+                <span
+                  aria-hidden="true"
+                  className="party-eq text-brand-400 mr-1.5"
+                />
+              ) : null}
+            </>
+          ) : undefined,
       },
       upcoming: rows.slice(at + 1),
       played: rows.slice(0, at).map((row) => ({ ...row, isHistory: true })),
     }
-  }, [items, order, members, userId, currentUid, isPlaying, isTold])
+  }, [items, order, members, userId, currentUid, isPlaying])
 }

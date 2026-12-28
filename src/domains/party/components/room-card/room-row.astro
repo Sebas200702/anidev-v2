@@ -1,0 +1,27 @@
+---
+/**
+ * RoomRow — one open room as a row, the phone's view of `RoomCard`.
+ *
+ * @module domains/party/components/room-card/room-row
+ * @remarks Presentational (`CardRow`). The whole row leads to the room.
+ */
+import { CardRow } from '@components/card-row'
+import type { PartyRoomPreview } from '@party/services/preview'
+import { describeCrowd } from '@party/utils/describe-room'
+import { wayIn } from '@party/utils/way-in'
+import RoomArt from './room-art.astro'
+
+interface Props {
+  room: PartyRoomPreview
+  /** Guests create an account on the way in. */
+  isGuest?: boolean
+}
+
+const { code, name, memberCount, nowPlaying } = Astro.props.room
+const href = wayIn(code, Astro.props.isGuest === true)
+---
+
+<CardRow title={name} href={href} thumb="wide" level={3} meta={describeCrowd(memberCount, nowPlaying?.kind)}>
+  <RoomArt slot="thumb" nowPlaying={nowPlaying} isSmall />
+  <span slot="end" aria-hidden="true" class="button-secondary min-h-11 px-3!">Join</span>
+</CardRow>
