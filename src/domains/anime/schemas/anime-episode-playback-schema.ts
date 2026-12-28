@@ -4,7 +4,10 @@
  * @module domains/anime/schemas/anime-episode-playback-schema
  * @remarks Re-exported from `./anime-episode-schema`.
  */
-import { alternativeQualitySchema } from '@streaming/schemas'
+import {
+  alternativeQualitySchema,
+  sourceSkipTimeSchema,
+} from '@streaming/schemas'
 import { z } from 'zod'
 
 /** `{episodeId}.{provider}.{audio}` — the ref a signed stream URL carries. */
@@ -61,6 +64,7 @@ export const animeEpisodePlaybackSourceSchema = z.object({
   hasSubtitles: z.boolean(),
   alternativeQualities: z.array(alternativeQualitySchema).optional(),
   thumbnailsUrl: signedStoryboardUrlSchema.optional(),
+  skipTimes: z.array(sourceSkipTimeSchema).optional(),
 })
 
 /**

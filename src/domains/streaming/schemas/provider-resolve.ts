@@ -8,6 +8,7 @@
  * discard the rest of the episode.
  */
 import { z } from 'zod'
+import { sourceSkipTimesSchema } from './source-skip-times'
 
 const nullableText = z.string().nullable().default(null)
 
@@ -29,6 +30,7 @@ const scrapedSourceSchema = z.object({
   hardsubLanguage: nullableText,
   // A malformed storyboard must not drop an otherwise playable source.
   thumbnails: scrapedThumbnailsSchema.optional().catch(undefined),
+  skipTimes: sourceSkipTimesSchema,
 })
 
 const scrapedSubtitleSchema = z.object({

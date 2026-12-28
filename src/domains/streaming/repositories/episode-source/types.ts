@@ -3,6 +3,7 @@
  *
  * @module domains/streaming/repositories/episode-source/types
  */
+import type { SourceSkipTime } from '@streaming/schemas'
 import type { UpstreamHeaders } from '@streaming/types/streaming-types'
 
 /**
@@ -61,6 +62,8 @@ export interface EpisodePlaybackSourceRow {
   src?: string
   /** Provider storyboard VTT URL; sealed into a signed path before it leaves the server. */
   thumbnailsUrl?: string
+  /** Opening/ending of this source's own file. */
+  skipTimes?: SourceSkipTime[]
 }
 
 /**

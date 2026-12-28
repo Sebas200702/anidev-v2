@@ -90,6 +90,7 @@ export const collectPlayableSources = async (
       url: await mintPlaybackUrl(row),
       ...languageMeta,
       ...storyboardOf(row),
+      ...(row.skipTimes && { skipTimes: row.skipTimes }),
     }
     primarySourceId ??= row.id
     if (row.audio === 'sub') {

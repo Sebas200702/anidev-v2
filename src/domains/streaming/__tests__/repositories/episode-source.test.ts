@@ -159,3 +159,18 @@ describe('episodeSourceRepository.getEpisodeSubtitlesByEpisodeId', () => {
     ).toEqual([])
   })
 })
+
+describe('episodeSourceRepository skip times', () => {
+  it('lists the segments with the source that carries them', async () => {
+    const skipTimes = [{ kind: 'Opening', startSeconds: 100, endSeconds: 190 }]
+    getCachedEpisodePlayback.mockResolvedValue(
+      playback([
+        { ...source('sun', 'sub', 1), skipTimes } as never,
+        source('bee', 'sub', 2),
+      ])
+    )
+    const rows = await episodeSourceRepository.getEpisodeSourcesByEpisodeId(9)
+    expect(rows[0]?.skipTimes).toEqual(skipTimes)
+    expect(rows[1] && 'skipTimes' in rows[1]).toBe(false)
+  })
+})

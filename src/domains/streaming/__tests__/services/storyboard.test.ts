@@ -198,3 +198,32 @@ describe('thumbnailsUrl on playback sources', () => {
     expect(playback.sub.every((s) => !('thumbnailsUrl' in s))).toBe(true)
   })
 })
+
+describe('skipTimes on playback sources', () => {
+  it('passes them through with their source, omitted elsewhere', async () => {
+    const skipTimes = [{ kind: 'Opening', startSeconds: 100, endSeconds: 190 }]
+    const row = (id: string) => ({
+      id,
+      provider: 'hop',
+      serverName: null,
+      format: 'hls',
+      quality: null,
+      audio: 'sub',
+      priority: 10,
+      audioLanguage: 'ja',
+      hardsubLanguage: null,
+      src: seal('https://hls.krussdomi.com/master.m3u8'),
+    })
+    getEpisodeSubtitlesByEpisodeId.mockResolvedValue([])
+    getEpisodeSourcesByEpisodeId.mockResolvedValue([
+      { ...row('9.hop.sub'), skipTimes },
+      row('9.bee.sub'),
+    ])
+    const playback = await streamingService.getEpisodePlayback(9)
+    const [first, second] = ['9.hop.sub', '9.bee.sub'].map((id) =>
+      playback.sub.find((source) => source.id === id)
+    )
+    expect(first?.skipTimes).toEqual(skipTimes)
+    expect(second && 'skipTimes' in second).toBe(false)
+  })
+})

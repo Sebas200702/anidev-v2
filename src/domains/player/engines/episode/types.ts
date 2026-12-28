@@ -8,6 +8,7 @@
  * never in a queue item.
  */
 import type { PlaybackLanguageOption } from '@anime/types/anime-episode.d-types'
+import type { SourceSkipTime } from '@streaming/schemas'
 
 export type { PlaybackLanguageOption }
 
@@ -38,6 +39,8 @@ export interface EpisodePlaybackSource {
    * never received it either.
    */
   thumbnailsUrl?: string
+  /** Opening/ending of this source's own file; they win over AniSkip. */
+  skipTimes?: SourceSkipTime[]
   /**
    * Single-quality siblings the server found for the same audio (case D of the
    * quality normalization). Optional: older responses do not send it.

@@ -93,3 +93,27 @@ describe('buildEpisodePlayback thumbnails', () => {
     expect(playback.sources[0]?.thumbnails).toEqual(thumbnails)
   })
 })
+
+describe('buildEpisodePlayback skip times', () => {
+  it('carries the segments only on the source that has them', () => {
+    const skipTimes = [
+      { kind: 'Ending' as const, startSeconds: 1300, endSeconds: 1390 },
+    ]
+    const playback = buildEpisodePlayback(
+      target,
+      {
+        sources: [
+          { ...source('hop', 'sub', 1), skipTimes },
+          source('hop', 'dub', 2),
+        ],
+        subtitles: [],
+        complete: true,
+      },
+      1
+    )
+    expect(playback.sources.map((s) => s.skipTimes)).toEqual([
+      skipTimes,
+      undefined,
+    ])
+  })
+})

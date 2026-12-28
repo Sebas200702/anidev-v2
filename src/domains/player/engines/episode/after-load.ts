@@ -5,7 +5,7 @@
  */
 import { isOnMobileData } from '@player/utils/connection'
 import type { EpisodeContext } from './context'
-import { buildChapterCues } from './chapters'
+import { buildChapterCues, mergeSkipSegments } from './chapters'
 import {
   mergeQualityOptions,
   resolveQuality,
@@ -70,7 +70,8 @@ export const applyQuality = (
  * @remarks
  * Runs after every source open (first load, failover, language, quality or
  * room-version switch), since each source has its own duration. A stale
- * answer never patches a newer source.
+ * answer never patches a newer source. The source's own segments win over
+ * the fetched ones and survive a failed fetch.
  */
 export const loadChapters = async (
   ctx: EpisodeContext,
@@ -88,12 +89,13 @@ export const loadChapters = async (
   const source = ctx.playing
   // `NaN` until the media says how long it lasts.
   if (!payload || Number.isNaN(duration) || duration <= 0) return
-  const segments = await fetchSegments(
+  const fetched = await fetchSegments(
     payload.malId,
     payload.number,
     duration,
     signal
-  )
+  ).catch(() => [])
   if (signal.aborted || ctx.playing !== source) return
+  const segments = mergeSkipSegments(source?.skipTimes, fetched, duration)
   patchSession({ chapters: buildChapterCues(segments, duration) })
 }

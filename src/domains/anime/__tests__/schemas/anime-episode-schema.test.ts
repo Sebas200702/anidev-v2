@@ -200,6 +200,19 @@ describe('episode payload schemas', () => {
     expect(parse('https://echomeadow.glowmoon.top/a/x.jpeg')).toBe(false)
   })
 
+  it('keeps the skip times of a playback source', () => {
+    const skipTimes = [{ kind: 'Opening', startSeconds: 100, endSeconds: 190 }]
+    const parsed = animeEpisodeDetailSchema.parse({
+      ...base,
+      synopsis: null,
+      playback: {
+        ...emptyPlayback,
+        sub: [{ ...validPlayback.sub[0], skipTimes }],
+      },
+    })
+    expect(parsed.playback.sub[0]?.skipTimes).toEqual(skipTimes)
+  })
+
   it('rejects raw upstream URLs in playback sources and subtitles', () => {
     expect(
       animeEpisodeDetailSchema.safeParse({

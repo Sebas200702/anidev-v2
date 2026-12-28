@@ -73,7 +73,7 @@ export const CACHE_VERSIONS = {
   userAppearance: 3,
   queueNext: 3,
   queueSimilar: 3,
-  episodePlayback: 2,
+  episodePlayback: 3,
   sourceDuration: 1,
   skipTimes: 1,
   guestUpload: 1,

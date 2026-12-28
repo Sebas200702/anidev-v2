@@ -97,6 +97,7 @@ export const episodeSourceRepository = {
       audioLanguage: source.audioLanguage,
       hardsubLanguage: source.hardsubLanguage,
       ...(source.thumbnails ? { thumbnailsUrl: source.thumbnails.url } : {}),
+      ...(source.skipTimes ? { skipTimes: source.skipTimes } : {}),
     }))
   },
 

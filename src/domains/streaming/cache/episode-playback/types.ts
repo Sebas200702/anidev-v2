@@ -3,6 +3,7 @@
  *
  * @module domains/streaming/cache/episode-playback/types
  */
+import type { SourceSkipTime } from '@streaming/schemas'
 import type { UpstreamHeaders } from '@streaming/types/streaming-types'
 
 /** One resolved source as the scraper returned it, keyed by its ref. */
@@ -22,6 +23,8 @@ interface CachedSource {
   hardsubLanguage: string | null
   /** Provider storyboard (WebVTT with sprite cues); absent when none. */
   thumbnails?: CachedThumbnails
+  /** Opening/ending of this source's own file; absent when it states none. */
+  skipTimes?: SourceSkipTime[]
 }
 
 /** Storyboard reference as the scraper returned it; never sent to clients. */

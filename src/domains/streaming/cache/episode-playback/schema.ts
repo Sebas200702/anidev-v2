@@ -7,6 +7,7 @@
  * or a corrupt value must degrade to a cache miss, never to a thrown
  * `TypeError` deep inside the repository.
  */
+import { sourceSkipTimesSchema } from '@streaming/schemas'
 import { z } from 'zod'
 
 const cachedThumbnailsSchema = z.object({
@@ -28,6 +29,7 @@ const cachedSourceSchema = z.object({
   hardsubLanguage: z.string().nullable(),
   // A malformed storyboard must not turn a playable entry into a cache miss.
   thumbnails: cachedThumbnailsSchema.optional().catch(undefined),
+  skipTimes: sourceSkipTimesSchema,
 })
 
 export const cachedEpisodePlaybackSchema = z.object({

@@ -50,7 +50,7 @@ beforeEach(() => {
 
 describe('keys', () => {
   it('keys the entry by episode id', () => {
-    expect(store.buildEpisodePlaybackKey(9)).toBe('episode-playback:v2:9')
+    expect(store.buildEpisodePlaybackKey(9)).toBe('episode-playback:v3:9')
   })
 })
 
@@ -59,7 +59,7 @@ describe('setEpisodePlayback', () => {
     set.mockResolvedValue('OK')
     await store.setEpisodePlayback(playback(true))
     expect(set).toHaveBeenCalledWith(
-      'episode-playback:v2:9',
+      'episode-playback:v3:9',
       JSON.stringify(playback(true)),
       'EX',
       86_400
@@ -89,7 +89,7 @@ describe('getEpisodePlayback', () => {
   it('returns the parsed entry', async () => {
     get.mockResolvedValue(JSON.stringify(playback(true)))
     expect(await store.getCachedEpisodePlayback(9)).toEqual(playback(true))
-    expect(get).toHaveBeenCalledWith('episode-playback:v2:9')
+    expect(get).toHaveBeenCalledWith('episode-playback:v3:9')
   })
 
   it('keeps the storyboard of a source when reading it back', async () => {
@@ -102,6 +102,15 @@ describe('getEpisodePlayback', () => {
     get.mockResolvedValue(JSON.stringify(entry))
     const read = await store.getCachedEpisodePlayback(9)
     expect(read?.sources[0].thumbnails).toEqual(thumbnails)
+  })
+
+  it('keeps the skip times of a source when reading it back', async () => {
+    const entry = playback(true)
+    const skipTimes = [{ kind: 'Opening', startSeconds: 100, endSeconds: 190 }]
+    entry.sources[0] = { ...entry.sources[0], skipTimes } as never
+    get.mockResolvedValue(JSON.stringify(entry))
+    const read = await store.getCachedEpisodePlayback(9)
+    expect(read?.sources[0].skipTimes).toEqual(skipTimes)
   })
 
   it('returns undefined on a miss', async () => {
@@ -169,7 +178,7 @@ describe('a partial write never shrinks a complete entry', () => {
     })
 
     const [key, payload, mode, ttl] = set.mock.calls[0] ?? []
-    expect(key).toBe('episode-playback:v2:9')
+    expect(key).toBe('episode-playback:v3:9')
     expect(mode).toBe('PX')
     expect(ttl).toBe(40_000)
     const stored = JSON.parse(payload as string)
@@ -180,6 +189,44 @@ describe('a partial write never shrinks a complete entry', () => {
     ).toEqual([
       ['9.bee.sub', 'old-bee'],
       ['9.sun.sub', 'new-sun'],
+    ])
+  })
+
+  it('keeps skip times with their own source across a refresh', async () => {
+    const times = (startSeconds: number) => [
+      { kind: 'Opening', startSeconds, endSeconds: startSeconds + 90 },
+    ]
+    get.mockResolvedValue(
+      JSON.stringify({
+        ...playback(true),
+        sources: [
+          { ...sourceOf('sun', 'old-sun'), skipTimes: times(10) },
+          { ...sourceOf('bee', 'old-bee'), skipTimes: times(20) },
+        ],
+      })
+    )
+    pttl.mockResolvedValue(40_000)
+    set.mockResolvedValue('OK')
+
+    await store.setEpisodePlayback({
+      ...playback(false),
+      sources: [
+        sourceOf('sun', 'new-sun'),
+        { ...sourceOf('hop', 'new-hop'), ref: '9.hop.dub', audio: 'dub' },
+      ],
+    })
+
+    const stored = JSON.parse(set.mock.calls[0]?.[1] as string)
+    expect(
+      stored.sources.map((s: { ref: string; skipTimes?: unknown }) => [
+        s.ref,
+        s.skipTimes,
+      ])
+    ).toEqual([
+      ['9.bee.sub', times(20)],
+      ['9.hop.dub', undefined],
+      // A new link may be another cut: the old segments do not follow it.
+      ['9.sun.sub', undefined],
     ])
   })
 

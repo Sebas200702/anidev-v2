@@ -9,7 +9,7 @@
  */
 
 import type { SubtitleType } from '@streaming/languages'
-import type { AlternativeQuality } from '@streaming/schemas'
+import type { AlternativeQuality, SourceSkipTime } from '@streaming/schemas'
 
 /**
  * Proxy URL kind carried in rewritten `/api/stream` paths.
@@ -99,6 +99,8 @@ export interface EpisodePlaybackSource {
   alternativeQualities?: AlternativeQuality[]
   /** Signed storyboard VTT path `/api/stream/{sourceId}/{expiry}/{hmac}/sb/{blob}`; absent when the source has none. */
   thumbnailsUrl?: string
+  /** Opening/ending of this source's own file; absent when it states none. */
+  skipTimes?: SourceSkipTime[]
 }
 
 /** Signed subtitle track emitted by the episode detail API (S-C). */
