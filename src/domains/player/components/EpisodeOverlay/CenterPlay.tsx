@@ -9,6 +9,7 @@
  * Play. While leaving it never takes clicks. The ask-to-resume prompt has its
  * own centered play, so this one steps aside (`isHidden`).
  */
+import { clientText } from '@shared/i18n/translate/client'
 import {
   IconPlayerPauseFilled,
   IconPlayerPlayFilled,
@@ -45,7 +46,7 @@ export function CenterPlay({
         type="button"
         data-center-play
         data-phase={phase}
-        aria-label={isPaused ? 'Play' : 'Pause'}
+        aria-label={isPaused ? clientText('Play') : clientText('Pause')}
         tabIndex={isLeaving ? -1 : undefined}
         onClick={onToggle}
         className={`${CENTER_BUTTON_CLASS} transition-opacity duration-200 ${

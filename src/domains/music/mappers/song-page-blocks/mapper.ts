@@ -3,11 +3,12 @@
  *
  * @module domains/music/mappers/song-page-blocks/mapper
  */
-import { formatPartialDate } from '@people/utils/partial-date'
+import { formatPartialDate, localizeDateText } from '@people/utils/partial-date'
 import { buildArtistMeta, buildThemeNav, themeCode } from './helpers'
 import { buildArtistRows } from './song-rows'
 import { buildThemePath } from './theme-path'
 import type { SongPageBlocks, SongPageBlocksInput } from './types'
+import { translator } from '@shared/i18n/translate'
 
 /**
  * Builds the props of the song `ItemContext` and the artist `ParentEntityCard`.
@@ -21,7 +22,8 @@ import type { SongPageBlocks, SongPageBlocksInput } from './types'
 export const mapSongPageBlocks = (
   input: SongPageBlocksInput
 ): SongPageBlocks => {
-  const { musicId, artist, artistHref } = input
+  const { musicId, artist, artistHref, locale } = input
+  const t = translator(locale)
   const current = input.themes.find(({ id }) => id === musicId)
   return {
     artistRows: buildArtistRows(musicId, input.artistSongs),
@@ -37,16 +39,19 @@ export const mapSongPageBlocks = (
         { icon: 'tv' as const, label: input.anime?.title ?? '' },
         {
           icon: 'music' as const,
-          label: input.versions > 1 ? `${input.versions} versions` : '',
+          label:
+            input.versions > 1
+              ? t('{count} versions', { count: input.versions })
+              : '',
         },
         { icon: 'book' as const, label: input.album ?? '' },
         {
           icon: 'calendar' as const,
-          label: formatPartialDate(input.releaseDate),
+          label: localizeDateText(locale, formatPartialDate(input.releaseDate)),
         },
       ].filter(({ label }) => label !== ''),
       description: null,
-      nav: buildThemeNav(musicId, input.themes, input.coverFor),
+      nav: buildThemeNav(musicId, input.themes, input.coverFor, locale),
     },
     entity:
       artist && artistHref
@@ -55,7 +60,7 @@ export const mapSongPageBlocks = (
             title: artist.name,
             href: artistHref,
             imageUrl: artist.imageUrl ?? undefined,
-            meta: buildArtistMeta(artist),
+            meta: buildArtistMeta(artist, locale),
             synopsis: artist.bio,
           }
         : undefined,

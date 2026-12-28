@@ -12,6 +12,7 @@
  * @see {@link parseControlValues}
  * @see {@link groupControls}
  */
+import { translator } from '@shared/i18n/translate'
 import { Button } from '@components/button'
 import { TextField } from '@components/text-field'
 import {
@@ -34,6 +35,7 @@ interface Props {
 
 const { slug, controls, params, props } = Astro.props as Props
 
+const t = translator(Astro.locals.locale)
 const valueOf = (name: string) => params.getAll(name).at(-1) ?? ''
 const width = valueOf(SHOWCASE_WIDTH_PARAM)
 const groups = groupControls(controls)
@@ -48,23 +50,23 @@ const resetHref = showcaseHref(new URLSearchParams(), {
   method="get"
   action={SHOWCASE_PATH}
   class="flex flex-col gap-6"
-  aria-label="Component props"
+  aria-label={t('Component props')}
 >
   <div class="flex items-center justify-between gap-3">
-    <h2 class="font-heading text-18 font-bold uppercase">Controls</h2>
-    <a href={resetHref} class="button-rule min-h-11">Reset</a>
+    <h2 class="font-heading text-18 font-bold uppercase">{t('Controls')}</h2>
+    <a href={resetHref} class="button-rule min-h-11">{t('Reset')}</a>
   </div>
   <input type="hidden" name="component" value={slug} />
   {width && <input type="hidden" name={SHOWCASE_WIDTH_PARAM} value={width} />}
 
   <fieldset class="flex min-w-0 flex-col gap-3">
-    <legend class="font-heading text-15 mb-3 font-bold uppercase">Record</legend>
+    <legend class="font-heading text-15 mb-3 font-bold uppercase">{t('Record')}</legend>
     <TextField
       id="control-record-id"
       name="id"
-      label="Record id"
+      label={t('Record id')}
       value={valueOf('id')}
-      placeholder="Default live record"
+      placeholder={t('Default live record')}
       inputmode="numeric"
       autocomplete="off"
     />
@@ -73,7 +75,7 @@ const resetHref = showcaseHref(new URLSearchParams(), {
   {
     groups.map((group) => (
       <fieldset class="flex min-w-0 flex-col gap-3">
-        <legend class="font-heading text-15 mb-3 font-bold uppercase">{group.label}</legend>
+        <legend class="font-heading text-15 mb-3 font-bold uppercase">{t(group.label)}</legend>
         {group.controls.map((control) => (
           <ShowcaseField control={control} value={params.has(control.name) ? valueOf(control.name) : propText(props, control.name)} />
         ))}
@@ -81,7 +83,7 @@ const resetHref = showcaseHref(new URLSearchParams(), {
     ))
   }
 
-  <Button type="submit" title="Apply" variant="button-primary" />
+  <Button type="submit" title={t('Apply')} variant="button-primary" />
 </form>
 
 <script>

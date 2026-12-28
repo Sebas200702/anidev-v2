@@ -8,6 +8,8 @@
  *
  * @module domains/anime/components/anime-episodes/episode-card
  */
+import { localizeDate } from './date'
+import { translator } from '@shared/i18n/translate'
 import { ComingSoon } from '@anime/components/coming-soon'
 import type { AnimeEpisodeItem } from '@anime/types'
 import { isReleased } from '@anime/utils/episode-release'
@@ -22,8 +24,10 @@ interface Props {
 }
 
 const { malId, animeTitle, episode } = Astro.props as Props
+const t = translator(Astro.locals.locale)
 const isLocked = !isReleased(episode.release, Date.now())
 const Tag = isLocked ? 'div' : 'a'
+const aired = localizeDate(Astro.locals.locale, episode.aired)
 ---
 
 <li class="card-tile group/queue list-view:py-0 relative min-w-0">
@@ -52,11 +56,11 @@ const Tag = isLocked ? 'div' : 'a'
     </span>
     <span class="flex min-w-0 flex-col items-start gap-1">
       <span data-spoiler="title" class:list={['card-title line-clamp-2', isLocked && 'text-on-surface-muted!']}>
-        {episode.title || `Episode ${episode.number}`}
+        {episode.title || t('Episode {number}', { number: episode.number })}
       </span>
       <span class="card-meta list-view:whitespace-normal! max-w-full">
         EP {episode.number}
-        {episode.aired && !isLocked && <> · {episode.aired}</>}
+        {aired && !isLocked && <> · {aired}</>}
         {episode.duration && <span class="list-view:inline hidden"> · {episode.duration}</span>}
       </span>
       {isLocked && <ComingSoon release={episode.release} />}

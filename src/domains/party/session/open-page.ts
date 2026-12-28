@@ -12,6 +12,7 @@ import { sayLinedUp } from './picks'
 import { markSent, wasJustSent } from './recent'
 import { settleQueue } from './settle-queue'
 import { partySessionStore } from './store'
+import { clientText } from '@shared/i18n/translate/client'
 
 /**
  * Where the person goes: the room, nowhere (they changed their mind), or the
@@ -71,8 +72,8 @@ export const openPage = async (
     toast({
       id: 'party-manage',
       kind: 'error',
-      title: 'That did not go through',
-      action: { label: 'Retry', run: () => openPage(code, path) },
+      title: clientText('That did not go through'),
+      action: { label: clientText('Retry'), run: () => openPage(code, path) },
     })
   return 'room'
 }

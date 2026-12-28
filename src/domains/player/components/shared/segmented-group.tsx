@@ -5,6 +5,8 @@
  * @module domains/player/components/shared/segmented-group
  */
 
+import { clientText } from '@shared/i18n/translate/client'
+
 /** Choice list shared by every segmented control. */
 export interface ChoiceFieldProps<T extends string> {
   label: string
@@ -44,7 +46,7 @@ export function SegmentedGroup<T extends string>({
           onClick={() => onSelect(option)}
           className={buttonClassName}
         >
-          {text[option]}
+          {clientText(text[option])}
         </button>
       ))}
     </fieldset>

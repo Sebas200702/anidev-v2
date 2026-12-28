@@ -3,6 +3,7 @@
  *
  * @module domains/player/components/KaraokeSheet/KaraokeTransport
  */
+import { clientText } from '@shared/i18n/translate/client'
 import {
   IconPlayerPauseFilled,
   IconPlayerPlayFilled,
@@ -37,7 +38,7 @@ export function KaraokeTransport({
     <div className="flex items-center justify-between">
       <button
         type="button"
-        aria-label="Previous"
+        aria-label={clientText('Previous')}
         className={BIG}
         onClick={onPrevious}
       >
@@ -45,7 +46,7 @@ export function KaraokeTransport({
       </button>
       <button
         type="button"
-        aria-label={isPlaying ? 'Pause' : 'Play'}
+        aria-label={isPlaying ? clientText('Pause') : clientText('Play')}
         className={BIG}
         onClick={onToggle}
       >
@@ -57,7 +58,7 @@ export function KaraokeTransport({
       </button>
       <button
         type="button"
-        aria-label="Next"
+        aria-label={clientText('Next')}
         disabled={canNext === false}
         className={BIG}
         onClick={onNext}

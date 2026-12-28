@@ -36,13 +36,16 @@ import {
 } from './helpers'
 import { getCharacterProfile } from './facts'
 import type { CharacterDetailsProps as Props } from './types'
+import { catalogDictionary, catalogLabel } from '@shared/i18n/catalog'
+import { translator } from '@shared/i18n/translate'
+const t = translator(Astro.locals.locale)
 
 const { tab, profile, sections, descriptionLinks } = Astro.props as Props
 const name = formatPersonName(profile.name)
 const { prose } = getCharacterProfile(profile)
 const hasLead = tab === 'overview' && prose !== ''
 const languages = getVoiceLanguages(profile.voiceActors).map(({ label }) => ({
-  name: label,
+  name: catalogLabel(catalogDictionary(Astro.locals.locale), label),
   href: buildSearchPath({
     type: 'characters',
     genre: [],
@@ -56,27 +59,27 @@ const languages = getVoiceLanguages(profile.voiceActors).map(({ label }) => ({
 
 <EntityPage
   title={name}
-  kicker={getCharacterKicker(sections.role)}
+  kicker={getCharacterKicker(sections.role, Astro.locals.locale)}
   subtitle={profile.nameKanji ?? undefined}
   subtitleLang="ja"
   imageUrl={profile.imageUrl}
   imageAlt={name}
   imageShape="portrait"
   backdropUrl={sections.backdropUrl}
-  stat={getCharacterStat(profile, sections.counts)}
-  tabs={getCharacterTabs(profile, sections)}
+  stat={getCharacterStat(profile, sections.counts, Astro.locals.locale)}
+  tabs={getCharacterTabs(profile, sections, Astro.locals.locale)}
   activeTab={tab}
-  label="Character"
+  label={t('Character')}
   hasLead={hasLead}
 >
   <slot name="actions" slot="actions" />
   <InfoCard
     slot="aside"
-    label="Character information"
-    groups={buildCharacterInfoGroups(profile, sections, languages)}
+    label={t('Character information')}
+    groups={buildCharacterInfoGroups(profile, sections, languages, Astro.locals.locale)}
   />
   {hasLead && (
-    <EntitySection slot="lead" id="profile" title="Profile" kanji="プロフィール">
+    <EntitySection slot="lead" id="profile" title={t('Profile')} kanji="プロフィール">
       <AboutText id="about" text={prose} links={descriptionLinks} />
     </EntitySection>
   )}

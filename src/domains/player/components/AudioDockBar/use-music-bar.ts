@@ -4,6 +4,7 @@
  *
  * @module domains/player/components/AudioDockBar/use-music-bar
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { useMusicSession } from '@player/engines/audio/session'
 import { lyricsPrefsStore, useLyricsPrefs } from '@player/services/lyrics'
 import { useMusicExtras } from '@player/services/music-extras'
@@ -30,7 +31,9 @@ const useSleepWarning = () => {
   const remainingMs = useMusicExtras((state) => state.sleepStatus?.remainingMs)
   if (sleep?.kind !== 'time' || remainingMs === undefined) return undefined
   if (remainingMs > SLEEP_WARNING_MS) return undefined
-  return `Pausing in ${Math.ceil(remainingMs / 1000)} s`
+  return clientText('Pausing in {seconds} s', {
+    seconds: Math.ceil(remainingMs / 1000),
+  })
 }
 
 export const useMusicBar = () => {

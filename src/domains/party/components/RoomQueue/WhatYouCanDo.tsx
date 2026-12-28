@@ -10,6 +10,7 @@ import { PARTY_PERMISSIONS, PERMISSION_LEVELS } from '@party/constants'
 import type { PartyPermissionLevel, PartyPermissionLevels } from '@party/types'
 import { joinNames } from '@party/utils/join-names'
 import { PERMISSION_COPY } from '@party/utils/permission-copy'
+import { clientText } from '@shared/i18n/translate/client'
 
 const TONES: Record<PartyPermissionLevel, string> = {
   allow: 'text-on-surface [&_svg]:text-editorial-ink',
@@ -37,18 +38,26 @@ export function WhatYouCanDo({
         <AvatarStack people={runners} max={3} />
         <p className="text-on-surface-muted text-13">
           <b className="text-on-surface">
-            {joinNames(runners.map(({ name }) => name))}{' '}
-            {runners.length === 1 ? 'has' : 'have'} the controls.
+            {clientText(
+              runners.length === 1
+                ? '{names} has the controls.'
+                : '{names} have the controls.',
+              { names: joinNames(runners.map(({ name }) => name)) }
+            )}
           </b>
-          {add === 'allow' ? ' You can add to the queue.' : ''}
-          {add === 'ask' ? ' You can ask to add to the queue.' : ''} Volume,
-          subtitles and quality are yours.
+          {add === 'allow' ? ` ${clientText('You can add to the queue.')}` : ''}
+          {add === 'ask'
+            ? ` ${clientText('You can ask to add to the queue.')}`
+            : ''}{' '}
+          {clientText('Volume, subtitles and quality are yours.')}
         </p>
       </div>
     )
   return (
     <div className={BOX}>
-      <p className="plate-label mb-2 text-10">What you can do</p>
+      <p className="plate-label mb-2 text-10">
+        {clientText('What you can do')}
+      </p>
       <ul className="flex flex-col gap-1 text-13">
         {PERMISSION_LEVELS.flatMap((level) => {
           const LevelIcon = LEVEL_ICONS[level]
@@ -61,10 +70,10 @@ export function WhatYouCanDo({
                 <LevelIcon aria-hidden="true" className="size-4 shrink-0" />
                 <span>
                   {level === 'block' ? (
-                    <span className="sr-only">Not </span>
+                    <span className="sr-only">{clientText('Not ')}</span>
                   ) : null}
-                  {PERMISSION_COPY[name].title}
-                  {level === 'ask' ? ', if they say yes' : ''}
+                  {clientText(PERMISSION_COPY[name].title)}
+                  {level === 'ask' ? clientText(', if they say yes') : ''}
                 </span>
               </li>
             )

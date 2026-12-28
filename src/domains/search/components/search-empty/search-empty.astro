@@ -21,7 +21,11 @@ interface Props {
 }
 
 const { state, filterCount } = Astro.props as Props
-const { title, text, actions } = buildEmptyView(state, filterCount)
+const { title, text, actions } = buildEmptyView(
+  state,
+  filterCount,
+  Astro.locals.locale
+)
 ---
 
 <div

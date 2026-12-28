@@ -4,6 +4,7 @@
  *
  * @module domains/search/components/welcome/calendar-day
  */
+import { translator } from '@shared/i18n/translate'
 import type { WelcomeDay } from '@search/types'
 import WelcomeArt from './art.astro'
 
@@ -11,11 +12,12 @@ interface Props {
   day: WelcomeDay
 }
 
+const t = translator(Astro.locals.locale)
 const { day } = Astro.props as Props
 ---
 
 <h3 class:list={['font-heading flex items-end justify-between border-b-2 pb-1 text-xs tracking-[0.2em] uppercase', day.isToday ? 'border-brand-500' : 'border-border']}>
-  {day.isToday ? 'Today' : day.label} <b class="text-2xl tracking-normal">{day.day}</b>
+  {day.isToday ? t('Today') : t(day.label)} <b class="text-2xl tracking-normal">{day.day}</b>
 </h3>
 <ul class="mt-3 grid grid-cols-3 gap-2 lg:grid-cols-2">
   {day.slots.map((slot, index) => (

@@ -9,6 +9,7 @@
  * (`group/layer` with `data-mode=mini`) the texts collapse and only the icon
  * buttons remain.
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { IconExternalLink, IconRepeat } from '@tabler/icons-react'
 
 /** Props of {@link TrailerStageActions}. */
@@ -39,10 +40,10 @@ export function TrailerStageActions(props: Readonly<TrailerStageActionsProps>) {
       <>
         <div role="alert" className={`flex flex-col items-center ${TEXT}`}>
           <p className="font-label mb-2 text-base text-neutral-50">
-            This video can't be played here
+            {clientText("This video can't be played here")}
           </p>
           <p className="mb-3 text-13 text-neutral-400">
-            The owner doesn't allow viewing it outside YouTube.
+            {clientText("The owner doesn't allow viewing it outside YouTube.")}
           </p>
         </div>
         <div className="flex flex-wrap justify-center gap-2">
@@ -56,7 +57,7 @@ export function TrailerStageActions(props: Readonly<TrailerStageActionsProps>) {
               aria-hidden="true"
               className="hidden size-4 group-data-[mode=mini]/layer:block"
             />
-            <span className={TEXT}>Open on YouTube</span>
+            <span className={TEXT}>{clientText('Open on YouTube')}</span>
           </a>
           {hasNext ? (
             <button
@@ -64,7 +65,7 @@ export function TrailerStageActions(props: Readonly<TrailerStageActionsProps>) {
               className={`${SECONDARY} ${TEXT}`}
               onClick={onNext}
             >
-              Skip to next
+              {clientText('Skip to next')}
             </button>
           ) : null}
         </div>
@@ -76,12 +77,12 @@ export function TrailerStageActions(props: Readonly<TrailerStageActionsProps>) {
       <p
         className={`font-label text-editorial-ink text-10 tracking-[0.2em] uppercase ${TEXT}`}
       >
-        End of trailer
+        {clientText('End of trailer')}
       </p>
       <div className="flex flex-wrap justify-center gap-2">
         <button type="button" className={LIGHT} onClick={props.onRestart}>
           <IconRepeat aria-hidden="true" className="size-4" />
-          <span className={TEXT}>Watch again</span>
+          <span className={TEXT}>{clientText('Watch again')}</span>
         </button>
         {hasNext ? (
           <button
@@ -89,7 +90,7 @@ export function TrailerStageActions(props: Readonly<TrailerStageActionsProps>) {
             className={`${DASHED} ${TEXT}`}
             onClick={onNext}
           >
-            Next in queue
+            {clientText('Next in queue')}
           </button>
         ) : null}
       </div>
@@ -100,7 +101,7 @@ export function TrailerStageActions(props: Readonly<TrailerStageActionsProps>) {
         className={GHOST}
       >
         <IconExternalLink aria-hidden="true" className="size-4" />
-        <span className={TEXT}>Open on YouTube</span>
+        <span className={TEXT}>{clientText('Open on YouTube')}</span>
       </a>
     </>
   )

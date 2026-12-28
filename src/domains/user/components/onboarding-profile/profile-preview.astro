@@ -5,6 +5,7 @@
  *
  * @module domains/user/components/onboarding-profile/profile-preview
  */
+import { translator } from '@shared/i18n/translate'
 import { Icon } from '@components/icon'
 import { IconPencil } from '@components/icon/icons'
 import type { ProfileImageKind } from '@user/utils/profile-image'
@@ -19,6 +20,8 @@ interface Props {
 
 const { images, name, joined } = Astro.props
 import Picture from '@components/picture/picture.astro'
+
+const t = translator(Astro.locals.locale)
 ---
 
 <div
@@ -46,7 +49,7 @@ import Picture from '@components/picture/picture.astro'
     class="font-label bg-surface/90 rounded-editorial hover:border-on-surface hover:bg-surface-raised focus-visible:outline-focus absolute top-3 right-3 z-1 flex min-h-11 cursor-pointer items-center gap-2 border-2 border-neutral-400 px-4 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 lg:top-8 lg:right-8"
   >
     <Icon icon={IconPencil} aria-hidden="true" class="size-4.5" />
-    Edit banner
+    {t('Edit banner')}
   </button>
   <div
     class="absolute inset-x-5 bottom-0 mx-auto flex max-w-108 items-end gap-3.5 lg:inset-x-auto lg:right-12 lg:bottom-[max(48px,calc(50vh-345px))] lg:left-18 lg:mx-0 lg:block lg:max-w-none"
@@ -54,7 +57,7 @@ import Picture from '@components/picture/picture.astro'
     <button
       type="button"
       data-edit-image="avatar"
-      aria-label="Edit picture"
+      aria-label={t('Edit picture')}
       class="group/edit bg-surface border-surface focus-visible:outline-focus relative size-30 shrink-0 cursor-pointer rounded-full border-5 focus-visible:outline-2 focus-visible:outline-offset-2 lg:size-52 lg:border-6"
     >
       <Picture
@@ -75,10 +78,10 @@ import Picture from '@components/picture/picture.astro'
         class="font-heading truncate text-3xl leading-tight font-bold tracking-tighter lg:mt-4.5 lg:text-6xl lg:text-wrap lg:wrap-anywhere xl:text-7xl"
         data-profile-name
       >
-        {name || 'Your name'}
+        {name || t('Your name')}
       </p>
       <p class="font-label text-on-surface-muted mt-1 text-13 lg:mt-2 lg:text-sm">
-        Joined {joined}
+        {t('Joined {date}', { date: joined })}
       </p>
     </div>
   </div>

@@ -7,6 +7,7 @@
  * viewer's zone, switches day, and keeps "Now" and the countdown. Only the
  * selected kind is rendered; the kind tabs are links.
  */
+import { translator } from '@shared/i18n/translate'
 import { CalendarZone } from '@anime/components/calendar-zone'
 import { dayTitle } from '@anime/utils/calendar-time'
 import ChapterEntry from './chapter-entry.astro'
@@ -17,6 +18,7 @@ import type { CalendarWeekProps as Props } from './types'
 import WeekBar from './week-bar.astro'
 
 const { episodes, chapters, monday, day, today, kind, isPinned } = Astro.props as Props
+const t = translator(Astro.locals.locale)
 const view = buildWeekView(episodes, chapters, monday, day, kind)
 const isManga = kind === 'manga'
 const firstChapter = view.manga.findIndex((entry) => entry.isShown)
@@ -37,25 +39,27 @@ const { selected } = view
   <div class="mt-1 flex flex-col gap-5">
     <div class:list={['flex flex-wrap items-center gap-x-4 gap-y-2', !isManga && 'min-h-11']}>
       <h2 data-day-title class="font-heading text-on-surface text-22 leading-tight font-bold uppercase">{dayTitle(day)}</h2>
-      <span data-day-count class="plate-label empty:hidden">{selected.note ?? `${selected.episodes} episodes`}</span>
-      {!isManga && <button type="button" data-jump-now hidden class="button-rule ml-auto min-h-11">Jump to now</button>}
+      <span data-day-count class="plate-label empty:hidden">{selected.note ?? t('{count} episodes', { count: selected.episodes })}</span>
+      {!isManga && <button type="button" data-jump-now hidden class="button-rule ml-auto min-h-11">{t('Jump to now')}</button>}
     </div>
     {
       isManga ? (
-        <ul data-chapters aria-label="Manga chapters" class="grid gap-2.5 lg:grid-cols-2 lg:gap-x-8 lg:gap-y-4">
+        <ul data-chapters aria-label={t('Manga chapters')} class="grid gap-2.5 lg:grid-cols-2 lg:gap-x-8 lg:gap-y-4">
           {view.manga.map((entry, index) => <ChapterEntry entry={entry} isFirst={index === firstChapter} />)}
         </ul>
       ) : (
-        <ol data-episodes aria-label="Anime episodes" class="grid gap-2.5 lg:grid-cols-2 lg:gap-x-8 lg:gap-y-4">
+        <ol data-episodes aria-label={t('Anime episodes')} class="grid gap-2.5 lg:grid-cols-2 lg:gap-x-8 lg:gap-y-4">
           {view.anime.map((entry) => <EpisodeEntry entry={entry} />)}
           <li data-now-line hidden class="font-label text-brand-300 after:bg-brand-300 col-span-full flex items-center gap-3 text-xs font-bold tracking-[0.14em] uppercase after:h-0.75 after:flex-1">
-            Now <span data-now-time></span>
+            {t('Now {time}', { time: '' }).trim()} <span data-now-time></span>
           </li>
         </ol>
       )
     }
     <p data-day-empty hidden={selected.episodes + selected.chapters > 0} class="text-on-surface-muted text-sm">
-      {isManga ? 'No chapters come out on this day.' : 'No episodes air on this day.'}
+      {isManga
+        ? t('No chapters come out on this day.')
+        : t('No episodes air on this day.')}
     </p>
   </div>
 </div>

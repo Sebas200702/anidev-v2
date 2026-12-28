@@ -4,7 +4,8 @@
  *
  * @module domains/search/components/quick-search/preview/hero-overlays
  */
-import { qsText } from '@search/components/quick-search/text'
+import { localizeNote, localizeRowMeta } from '@search/utils/localize-row'
+import { qsWords, qsText } from '@search/components/quick-search/text'
 import { format } from '@shared/i18n/messages'
 import { make } from '@search/components/quick-search/dom'
 import {
@@ -56,7 +57,7 @@ export const getHeroNotes = (
   const others = /\+(\d+)$/.exec(row.meta)?.[1]
   const roles = getMetaParts(row).find((part) => / (ROLES|CREDITS)$/.test(part))
   return [
-    row.note && makeHeroAccentNote(row.note),
+    row.note && makeHeroAccentNote(localizeNote(qsWords(), row.note)),
     manga?.popularityRank &&
       makeHeroNote(format(qsText().popularity, { rank: manga.popularityRank })),
     votes && makeHeroNote(format(qsText().votes, { count: votes })),
@@ -65,7 +66,9 @@ export const getHeroNotes = (
       makeHeroNote(
         format(qsText().animeCount, { count: Number(others ?? 0) + 1 })
       ),
-    row.type === 'staff' && roles && makeHeroNote(roles.toLowerCase()),
+    row.type === 'staff' &&
+      roles &&
+      makeHeroNote(localizeRowMeta(qsWords(), roles).toLowerCase()),
   ].filter((node): node is HTMLElement => node instanceof HTMLElement)
 }
 

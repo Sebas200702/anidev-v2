@@ -5,36 +5,41 @@
  */
 import type { PartyAskAbout } from '@party/schemas'
 import { formatClock } from '@player/utils/format-time'
+import { localizeItemName } from '@party/utils/localize-item-name'
+import { clientText } from '@shared/i18n/translate/client'
 
 /** "skip ahead", to follow "wants to" or "You asked to". */
 export const describeAsk = ({
   type,
-  title = 'something',
+  title,
   position = 0,
   rate = 1,
 }: PartyAskAbout): string => {
+  const named = title
+    ? localizeItemName(title, clientText)
+    : clientText('something')
   switch (type) {
     case 'enqueue':
-      return `add ${title}`
+      return clientText('add {title}', { title: named })
     case 'setCurrent':
-      return `put on ${title}`
+      return clientText('put on {title}', { title: named })
     case 'remove':
-      return `take out ${title}`
+      return clientText('take out {title}', { title: named })
     case 'move':
-      return `move ${title}`
+      return clientText('move {title}', { title: named })
     case 'clear':
-      return 'clear the queue'
+      return clientText('clear the queue')
     case 'next':
-      return 'skip ahead'
+      return clientText('skip ahead')
     case 'previous':
-      return 'go back'
+      return clientText('go back')
     case 'play':
-      return 'press play'
+      return clientText('press play')
     case 'pause':
-      return 'pause'
+      return clientText('pause')
     case 'seek':
-      return `jump to ${formatClock(position)}`
+      return clientText('jump to {time}', { time: formatClock(position) })
     case 'rate':
-      return `set the speed to ${rate}×`
+      return clientText('set the speed to {rate}×', { rate })
   }
 }

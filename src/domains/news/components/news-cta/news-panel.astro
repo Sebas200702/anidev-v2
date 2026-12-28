@@ -5,6 +5,7 @@
  *
  * @module domains/news/components/news-cta/news-panel
  */
+import { translator } from '@shared/i18n/translate'
 import Picture from '@components/picture/picture.astro'
 import type { NewsPick, NewsPlayPick } from './types'
 
@@ -16,9 +17,10 @@ interface Props {
   song?: NewsPlayPick
 }
 
+const t = translator(Astro.locals.locale)
 const { kind, pick, spine, song } = Astro.props
 const isWatch = kind === 'watch'
-const label = { watch: 'Watch', read: 'Read', play: 'Play' }[kind]
+const label = t({ watch: 'Watch', read: 'read', play: 'Play' }[kind])
 const frame = {
   watch: 'lg:-rotate-2 lg:flex-[7_1_0]',
   read: 'lg:rotate-3 lg:flex-[3_1_0]',

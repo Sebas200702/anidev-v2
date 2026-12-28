@@ -3,6 +3,7 @@
  *
  * @module domains/user/components/onboarding-theme/paint
  */
+import { clientText } from '@shared/i18n/translate/client'
 import {
   type Appearance,
   buildThemeCss,
@@ -60,7 +61,7 @@ const syncOptions = (form: HTMLElement, themes: readonly Theme[]) => {
     option.dataset.themeOption = id
     option.querySelector('input')?.setAttribute('value', id)
     const label = option.querySelector('[data-theme-name]')
-    if (label) label.textContent = name
+    if (label) label.textContent = clientText(name)
     return option
   })
   const kept = new Set(options)

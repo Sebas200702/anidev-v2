@@ -4,6 +4,7 @@
  *
  * @module shared/components/design-system/sections/ds-rules
  */
+import { translator } from '@shared/i18n/translate'
 import { DS_PORTRAIT } from '@components/design-system/constants'
 import { Icon } from '@components/icon'
 import { IconCheck, IconX } from '@components/icon/icons'
@@ -22,6 +23,8 @@ const accent = (name: string) =>
   THEME_ACCENTS.find((item) => item.name === name)?.color
 const [from, to] = [accent('Violet'), accent('Pink')]
 const badStyle = `background:linear-gradient(90deg,${from},${to});box-shadow:0 8px 20px color-mix(in srgb,${from} 45%,transparent)`
+
+const t = translator(Astro.locals.locale)
 ---
 
 <div class="grid gap-6 lg:grid-cols-2">
@@ -31,20 +34,20 @@ const badStyle = `background:linear-gradient(90deg,${from},${to});box-shadow:0 8
         <figure class="flex flex-col gap-2">
           <p class:list={['font-label flex items-center gap-1.5 text-xs font-bold tracking-[0.18em] uppercase', good ? 'text-success' : 'text-danger-soft']}>
             <Icon icon={good ? IconCheck : IconX} aria-hidden="true" class="size-4" />
-            {good ? 'Do' : 'Don’t'}
+            {good ? t('Do') : t('Don’t')}
           </p>
           <div class="flex min-h-20 flex-col justify-center gap-1" aria-hidden="true">
-            {pair === 'header' && <p class:list={[title, good ? 'section-heading pb-2' : 'border-border-strong border-b pb-2 [box-shadow:0_5px_0_-4px_var(--color-border-strong)]']}>Episodes</p>}
+            {pair === 'header' && <p class:list={[title, good ? 'section-heading pb-2' : 'border-border-strong border-b pb-2 [box-shadow:0_5px_0_-4px_var(--color-border-strong)]']}>{t('Episodes')}</p>}
             {pair === 'button' && (good
-              ? <span class="button-primary self-start">Watch</span>
-              : <span class="self-start rounded-full px-6 py-2.5 text-sm font-extrabold" style={badStyle}>Watch</span>)}
+              ? <span class="button-primary self-start">{t('Watch')}</span>
+              : <span class="self-start rounded-full px-6 py-2.5 text-sm font-extrabold" style={badStyle}>{t('Watch')}</span>)}
             {pair === 'portrait' && (
               <span class:list={['bg-surface-overlay relative block overflow-hidden', good ? 'rounded-editorial h-22 w-16' : 'size-18 rounded-full']}>
                 <Picture imageUrl={DS_PORTRAIT} alt="" imageStyles="size-full" fit="portrait-crop" />
               </span>
             )}
           </div>
-          <figcaption class="text-on-surface-muted text-13">{notes[pair][good ? 0 : 1]}</figcaption>
+          <figcaption class="text-on-surface-muted text-13">{t(notes[pair][good ? 0 : 1])}</figcaption>
         </figure>
       ))}
     </div>

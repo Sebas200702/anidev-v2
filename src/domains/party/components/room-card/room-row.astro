@@ -10,6 +10,7 @@ import type { PartyRoomPreview } from '@party/services/preview'
 import { describeCrowd } from '@party/utils/describe-room'
 import { wayIn } from '@party/utils/way-in'
 import RoomArt from './room-art.astro'
+import { translator } from '@shared/i18n/translate'
 
 interface Props {
   room: PartyRoomPreview
@@ -17,11 +18,13 @@ interface Props {
   isGuest?: boolean
 }
 
+const t = translator(Astro.locals.locale)
+
 const { code, name, memberCount, nowPlaying } = Astro.props.room
 const href = wayIn(code, Astro.props.isGuest === true)
 ---
 
-<CardRow title={name} href={href} thumb="wide" level={3} meta={describeCrowd(memberCount, nowPlaying?.kind)}>
+<CardRow title={name} href={href} thumb="wide" level={3} meta={describeCrowd(memberCount, nowPlaying?.kind, t)}>
   <RoomArt slot="thumb" nowPlaying={nowPlaying} isSmall />
-  <span slot="end" aria-hidden="true" class="button-secondary min-h-11 px-3!">Join</span>
+  <span slot="end" aria-hidden="true" class="button-secondary min-h-11 px-3!">{t('Join')}</span>
 </CardRow>

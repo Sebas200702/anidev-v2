@@ -19,12 +19,15 @@ import { describePeople, KIND_LABELS } from '@party/utils/describe-room'
 import { describeAccess } from './access'
 import DoorArt from './door-art.astro'
 import type { DoorState } from './types'
+import { translator } from '@shared/i18n/translate'
 
 interface Props {
   room: PartyRoomPreview
   state: DoorState
   isGuest: boolean
 }
+
+const t = translator(Astro.locals.locale)
 
 const { room, state, isGuest } = Astro.props
 const { code, name, people, memberCount, nowPlaying, accessType } = room
@@ -37,15 +40,15 @@ const attributes = Tag === 'form' ? { 'data-room-door': '', 'data-code': code } 
 const here = `/party/${code}`
 const AccessIcon = { public: IconWorld, password: IconLock, invite: IconTicket }[accessType]
 const KICKERS = {
-  open: nowPlaying ? `AniParty · ${KIND_LABELS[nowPlaying.kind]} room` : 'AniParty room',
-  closed: 'Closed',
-  removed: 'No way in',
+  open: nowPlaying ? t('AniParty · {kind} room', { kind: t(KIND_LABELS[nowPlaying.kind]) }) : t('AniParty room'),
+  closed: t('Closed'),
+  removed: t('No way in'),
 }
 const NOTES = {
-  closed: 'This room is closed. Open another one, or find an open room.',
-  removed: 'The host took you out of this room, so you cannot go back in.',
+  closed: t('This room is closed. Open another one, or find an open room.'),
+  removed: t('The host took you out of this room, so you cannot go back in.'),
 }
-const playing = nowPlaying ? [nowPlaying.title, nowPlaying.subtitle].filter(Boolean).join(' · ') : 'Nothing playing yet'
+const playing = nowPlaying ? [nowPlaying.title, nowPlaying.subtitle].filter(Boolean).join(' · ') : t('Nothing playing yet')
 ---
 
 <div class="party-ticket-shadow w-full max-w-160">
@@ -61,13 +64,13 @@ const playing = nowPlaying ? [nowPlaying.title, nowPlaying.subtitle].filter(Bool
               <p class="text-sm font-bold">{playing}</p>
               <div class="mt-1.5 mb-2 flex items-center gap-2.5 text-sm">
                 <AvatarStack people={people} total={memberCount} max={3} />
-                <span>{describePeople(people, memberCount)}</span>
+                <span>{describePeople(people, memberCount, t)}</span>
               </div>
-              <p class="font-heading text-brand-300 text-10 font-bold tracking-[0.2em] uppercase">Room code</p>
+              <p class="font-heading text-brand-300 text-10 font-bold tracking-[0.2em] uppercase">{t('Room code')}</p>
               <CodeCells code={code} />
               <p class="text-neutral-200 flex items-center gap-2 text-xs">
                 <Icon icon={AccessIcon} class="size-4 shrink-0" aria-hidden="true" />
-                {describeAccess(accessType)}
+                {describeAccess(accessType, t)}
               </p>
             </>
           ) : (
@@ -78,14 +81,14 @@ const playing = nowPlaying ? [nowPlaying.title, nowPlaying.subtitle].filter(Bool
           isOpen && hasPassword && !isGuest && (
             <div class="w-full">
               <label for="door-password" class="mt-1 mb-2 block text-sm font-bold">
-                Password
+                {t('Password')}
               </label>
               <input
                 id="door-password"
                 name="password"
                 type="password"
                 required
-                placeholder={host ? `Ask ${host.name} for it` : undefined}
+                placeholder={host ? t('Ask {name} for it', { name: host.name }) : undefined}
                 maxlength={ROOM_PASSWORD_MAX_LENGTH}
                 autocomplete="off"
                 aria-describedby="door-error"
@@ -97,25 +100,25 @@ const playing = nowPlaying ? [nowPlaying.title, nowPlaying.subtitle].filter(Bool
         {isOpen && <p id="door-error" data-door-error role="alert" class="text-on-surface border-on-surface border-l-2 pl-2 text-sm font-bold" hidden />}
       </div>
     </div>
-    <TicketStub kicker={isOpen ? 'Your stub' : 'Old ticket'} admit={isOpen ? 'Admit one' : 'VOID'} tone={isOpen ? 'door' : 'void'}>
+    <TicketStub kicker={isOpen ? t('Your stub') : t('Old ticket')} admit={isOpen ? t('Admit one') : t('VOID')} tone={isOpen ? 'door' : 'void'}>
       {
         !isOpen ? (
           <a href="/party#rooms" class="button-secondary min-h-11 w-full px-2! text-11! tracking-[0.12em]!">
-            Open rooms
+            {t('Open rooms')}
             <Icon icon={IconArrowRight} class="size-4" aria-hidden="true" />
           </a>
         ) : isGuest ? (
           <>
             <a href={buildAuthHref('/register', here)} class="button-primary min-h-11 w-full px-2! text-11! tracking-[0.12em]! text-center">
-              Create account
+              {t('Create account')}
             </a>
             <a href={buildAuthHref('/login', here)} class="button-secondary min-h-11 w-full px-2! text-11! tracking-[0.12em]!">
-              Sign in
+              {t('Sign in')}
             </a>
           </>
         ) : (
           <button type="submit" class="button-primary min-h-11 w-full px-2! text-11! tracking-[0.12em]!">
-            Go in
+            {t('Go in')}
             <Icon icon={IconArrowRight} class="size-4" aria-hidden="true" />
           </button>
         )

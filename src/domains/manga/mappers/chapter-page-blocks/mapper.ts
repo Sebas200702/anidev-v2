@@ -3,6 +3,8 @@
  *
  * @module domains/manga/mappers/chapter-page-blocks/mapper
  */
+import { catalogDictionary, catalogLabel } from '@shared/i18n/catalog'
+import { translator } from '@shared/i18n/translate'
 import { buildMangaHref } from '@manga/utils/manga-chapter-href'
 import { buildChapterNav, buildMangaMeta, chapterTitle } from './helpers'
 import type { ChapterPageBlocks, ChapterPageBlocksInput } from './types'
@@ -26,25 +28,31 @@ export const mapChapterPageBlocks = ({
   chapters,
   manga,
   hrefFor,
+  locale,
 }: ChapterPageBlocksInput): ChapterPageBlocks => {
   const current = chapters.find(({ id }) => id === chapterId)
   const pages = current?.pageCount
+  const t = translator(locale)
   return {
     context: {
       kind: 'chapter',
       aspect: 'page',
-      code: `Ch. ${number}`,
-      title: chapterTitle(number, current?.title),
+      code: t('Ch. {number}', { number }),
+      title: chapterTitle(number, current?.title, locale),
       meta: [
         { icon: 'language' as const, label: language.toUpperCase() },
-        { icon: 'book' as const, label: pages ? `${pages} pages` : '' },
+        {
+          icon: 'book' as const,
+          label: pages ? t('{count} pages', { count: pages }) : '',
+        },
       ].filter(({ label }) => label !== ''),
       description: null,
       nav: buildChapterNav(
         chapterId,
         chapters,
         hrefFor,
-        manga?.imageUrl ?? undefined
+        manga?.imageUrl ?? undefined,
+        locale
       ),
     },
     entity: manga
@@ -59,8 +67,10 @@ export const mapChapterPageBlocks = ({
               ? manga.titleEnglish
               : undefined,
           imageUrl: manga.imageUrl ?? undefined,
-          meta: buildMangaMeta(manga),
-          genres: [...manga.genres, ...manga.themes].map(({ name }) => name),
+          meta: buildMangaMeta(manga, locale),
+          genres: [...manga.genres, ...manga.themes].map(({ name }) =>
+            catalogLabel(catalogDictionary(locale), name)
+          ),
           synopsis: manga.synopsis,
         }
       : undefined,

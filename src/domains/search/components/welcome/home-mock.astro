@@ -4,6 +4,7 @@
  *
  * @module domains/search/components/welcome/home-mock
  */
+import { translator } from '@shared/i18n/translate'
 import type { WelcomePoster } from '@search/types'
 import WelcomeArt from './art.astro'
 
@@ -13,6 +14,7 @@ interface Props {
   class?: string
 }
 
+const t = translator(Astro.locals.locale)
 const { title, posters, class: className } = Astro.props as Props
 const [hero, ...rest] = posters
 ---
@@ -22,7 +24,7 @@ const [hero, ...rest] = posters
   <WelcomeArt src={hero.posterUrl} alt="" width={480} height={240} sizes="(min-width: 64rem) 34vw, 58vw" class="aspect-[5/2]" />
   {[rest.slice(0, 3), rest.slice(3, 6)].map((row, index) => (
     <span class="block">
-      <b class="border-brand-500 font-heading my-2 block border-l-4 pl-2 text-11 uppercase">{index === 0 ? title : 'Trending now'}</b>
+      <b class="border-brand-500 font-heading my-2 block border-l-4 pl-2 text-11 uppercase">{index === 0 ? title : t('Trending now')}</b>
       <span class="grid grid-cols-3 gap-1.5">
         {row.map((poster) => <WelcomeArt src={poster.posterUrl} alt="" width={160} height={240} sizes="(min-width: 64rem) 11vw, 19vw" class="aspect-[2/3]" />)}
       </span>

@@ -4,6 +4,7 @@
  *
  * @module domains/manga/components/manga-landing/by-reader
  */
+import { translator } from '@shared/i18n/translate'
 import Picture from '@components/picture/picture.astro'
 import { SectionHeading } from '@components/section-heading'
 import { toLqipUrl } from '@utils/media-variant'
@@ -11,6 +12,7 @@ import { READER_GROUPS } from './constants'
 import type { MangaGroupsProps as Props } from './types'
 
 const { groups } = Astro.props as Props
+const t = translator(Astro.locals.locale)
 /** Cover transforms of each arrangement, first to third. */
 const ARRANGEMENTS = {
   fan: ['-mr-5 -rotate-8', 'z-1 mb-2', '-ml-5 rotate-8'],
@@ -21,7 +23,7 @@ const ARRANGEMENTS = {
 ---
 
 <section aria-labelledby="manga-readers" class="flex min-w-0 flex-col gap-4">
-  <SectionHeading headingId="manga-readers" title="By reader" kanji="読者" />
+  <SectionHeading headingId="manga-readers" title={t('By reader')} kanji="読者" />
   <ul class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
     {
       groups.map((group) => {
@@ -33,8 +35,12 @@ const ARRANGEMENTS = {
                 <b class="font-heading text-2xl uppercase">{group.name}</b>
                 <span lang="ja" aria-hidden="true" class="font-label text-brand-300 text-44 leading-none font-bold">{copy.kanji}</span>
               </span>
-              <span class="font-label text-on-surface-muted text-11 tracking-[0.12em] uppercase">{group.count.toLocaleString('en-US')} titles</span>
-              <span class="font-label text-on-surface-muted -mt-2 text-11 tracking-[0.12em] uppercase">{copy.line}</span>
+              <span class="font-label text-on-surface-muted text-11 tracking-[0.12em] uppercase">
+                {t('{count} titles', {
+                  count: group.count.toLocaleString(Astro.locals.locale ?? 'en'),
+                })}
+              </span>
+              <span class="font-label text-on-surface-muted -mt-2 text-11 tracking-[0.12em] uppercase">{t(copy.line)}</span>
               <span aria-hidden="true" class="mt-auto flex h-48 items-end justify-center pt-3">
                 {group.coverUrls.map((url, index) => (
                   <span class:list={['border-border-strong block aspect-2/3 w-26 shrink-0 overflow-hidden border', ARRANGEMENTS[copy.arrangement][index]]}>

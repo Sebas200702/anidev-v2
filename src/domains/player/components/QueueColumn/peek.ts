@@ -8,6 +8,7 @@
  * page queue and the shell's live `QueuePeek` from the store, both through
  * these helpers.
  */
+import { clientText } from '@shared/i18n/translate/client'
 import type { MediaKind } from '@player/types'
 import type { QueueRowData } from './QueueRow'
 
@@ -31,4 +32,6 @@ export const getPeekThumbClass = (kind?: MediaKind): string =>
 
 /** Kicker of the peek: `Up next · 21`, or `Queue` when nothing follows. */
 export const getPeekKicker = (count: number): string =>
-  count > 0 ? `Up next · ${count}` : 'Queue'
+  count > 0
+    ? clientText('Up next · {value}', { value: count })
+    : clientText('Queue')

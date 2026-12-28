@@ -5,11 +5,14 @@
  *
  * @module domains/user/components/onboarding-done
  */
+import { translator } from '@shared/i18n/translate'
 import { Icon } from '@components/icon'
 import { IconArrowRight, IconBook, IconDeviceTv, IconMusic } from '@components/icon/icons'
 import { PixelScene } from '@components/pixel-scene'
 import { OnboardingClosing } from '@user/components/onboarding-closing'
 import type { OnboardingHabitsProps } from '@user/components/onboarding-habits'
+
+const t = translator(Astro.locals.locale)
 
 interface Props extends OnboardingHabitsProps {
   /** Page the user came from; the home page when there was none. */
@@ -29,10 +32,10 @@ const PLACES = [
     <PixelScene name="trophy" class="w-64 max-w-full" />
   </div>
   <h1 class="font-heading text-3xl leading-tight font-bold tracking-tight text-balance wrap-anywhere">
-    You’re all set, {profile.name}
+    {t('You’re all set, {name}', { name: profile.name })}
   </h1>
   <p class="text-on-surface-muted mt-2 text-base">
-    Your profile is ready. Where do you want to start?
+    {t('Your profile is ready. Where do you want to start?')}
   </p>
   <ul class="border-border mt-6 border-t">
     {
@@ -47,7 +50,7 @@ const PLACES = [
               aria-hidden="true"
               class="text-on-surface-muted group-hover/place:text-focus size-5.5 transition-colors"
             />
-            {label}
+            {t(label)}
             <Icon icon={IconArrowRight}
               aria-hidden="true"
               class="text-on-surface-muted group-hover/place:text-focus ml-auto size-5 transition group-hover/place:translate-x-1 motion-reduce:transform-none"
@@ -59,7 +62,7 @@ const PLACES = [
   </ul>
   <div class="mt-6">
     <a href={returnHref} class="button-primary min-h-12 w-full">
-      {returnHref === '/' ? 'Go to home' : 'Back to where you were'}
+      {returnHref === '/' ? t('Go to home') : t('Back to where you were')}
       <Icon icon={IconArrowRight} aria-hidden="true" class="size-4.5" />
     </a>
   </div>

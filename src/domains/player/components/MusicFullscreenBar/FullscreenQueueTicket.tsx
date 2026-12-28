@@ -6,6 +6,7 @@
  * Icon plus value only; the name lives in `aria-label` and `title`. Borderless
  * like the other fullscreen-bar tickets.
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { IconPlaylist } from '@tabler/icons-react'
 
 /** Props of {@link FullscreenQueueTicket}. */
@@ -22,8 +23,8 @@ export function FullscreenQueueTicket(
   return (
     <button
       type="button"
-      aria-label="Queue"
-      title="Queue"
+      aria-label={clientText('Queue')}
+      title={clientText('Queue')}
       aria-expanded={props.isOpen}
       onClick={props.onClick}
       className="font-label focus-visible:outline-focus rounded-editorial inline-flex h-9 cursor-pointer items-center gap-1.5 px-2 text-xs text-neutral-200 hover:bg-veil/10 focus-visible:outline-2"

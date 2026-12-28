@@ -5,6 +5,7 @@
  *
  * @module domains/news/components/news-tabs
  */
+import { translator } from '@shared/i18n/translate'
 import { Icon } from '@components/icon'
 import {
   IconBook,
@@ -23,6 +24,7 @@ interface Props {
   current: NewsTabId
 }
 
+const t = translator(Astro.locals.locale)
 const { current } = Astro.props as Props
 const ICONS = {
   all: IconLayoutGrid,
@@ -36,7 +38,7 @@ const ICONS = {
 }
 ---
 
-<nav aria-label="News sections" class="border-border border-b">
+<nav aria-label={t('News sections')} class="border-border border-b">
   <ul class="no-scrollbar -mb-px flex gap-1 overflow-x-auto">
     {
       NEWS_TABS.map((tab) => (
@@ -47,7 +49,7 @@ const ICONS = {
             class="font-label text-on-surface-muted not-aria-[current=page]:hover:text-on-surface not-aria-[current=page]:hover:border-border-strong aria-[current=page]:text-on-surface aria-[current=page]:border-editorial-accent focus-visible:outline-focus flex min-h-12 items-center gap-2 border-b-2 border-transparent px-3 text-xs font-bold tracking-[0.14em] whitespace-nowrap uppercase transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 motion-reduce:transition-none"
           >
             <Icon icon={ICONS[tab.id]} aria-hidden="true" class="size-4" />
-            {tab.label}
+            {t(tab.label)}
           </a>
         </li>
       ))

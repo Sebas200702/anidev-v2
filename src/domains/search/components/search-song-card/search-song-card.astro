@@ -13,6 +13,7 @@
  * store menu end the row. While it plays, a progress line runs under it; from
  * 900px of row width the waveform and clock show instead.
  */
+import { serverWords } from '@search/utils/server-words'
 import { CardRow } from '@components/card-row'
 import type { PicturePriority } from '@components/picture/priority'
 import { QueueAddButton } from '@components/queue-add-button'
@@ -41,6 +42,7 @@ interface Props {
 }
 
 const { row, priority } = Astro.props as Props
+const words = serverWords(Astro.locals.locale)
 const stores = getSongStores(row.streams)
 const musicId = row.audioUrl ? parseMusicId(row.audioUrl) : undefined
 const queueRequest = getRowQueueRequest(row)
@@ -52,7 +54,12 @@ const queueRequest = getRowQueueRequest(row)
       <PreviewButton musicId={musicId} audioUrl={row.audioUrl} class="song-row-play" />
     </span>
   )}
-  <CardRow title={row.title} titleHref={row.href} meta={getSongMetaLine(row)} thumb="square">
+  <CardRow title={row.title} titleHref={row.href} meta={getSongMetaLine(row)
+      .split(' · ')
+      .map((part) =>
+        part.replace(/^(Opening|Ending|Theme)\b/, (word) => words.text(word))
+      )
+      .join(' · ')} thumb="square">
     <SongArt slot="thumb" imageUrl={row.imageUrl} size={64} priority={priority} />
     <Fragment slot="tag">
       {row.isPlayable === false && <SongNoAudio />}

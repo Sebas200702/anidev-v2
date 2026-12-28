@@ -3,6 +3,7 @@
  *
  * @module domains/player/components/QueueColumn/OwnQueue
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { usePlayerStore } from '@player/stores/use-player-store'
 import { getContextKey } from '@player/services/queue'
 import {
@@ -22,7 +23,7 @@ const NOUNS = { episode: 'episode', manga: 'chapter', music: 'song' } as const
 
 const getNoun = (kind: string | undefined, count: number): string => {
   const noun = NOUNS[kind as keyof typeof NOUNS] ?? 'item'
-  return count === 1 ? noun : `${noun}s`
+  return clientText(count === 1 ? noun : `${noun}s`)
 }
 
 /** Editable queue of the player. */
@@ -48,7 +49,10 @@ export function OwnQueue() {
   )
   const moreLabel =
     remaining > 0
-      ? `Loading more as you watch · ${remaining} more ${getNoun(currentItem?.kind, remaining)}`
+      ? clientText('Loading more as you watch · {count} more {noun}', {
+          count: remaining,
+          noun: getNoun(currentItem?.kind, remaining),
+        })
       : undefined
   if (!isLive) return null
   return (

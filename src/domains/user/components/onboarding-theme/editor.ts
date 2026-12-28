@@ -3,6 +3,7 @@
  *
  * @module domains/user/components/onboarding-theme/editor
  */
+import { clientText } from '@shared/i18n/translate/client'
 import type { Theme, ThemeMode } from '@utils/theme'
 
 interface EditorOptions {
@@ -104,7 +105,10 @@ export const createEditor = ({
     hue.value = String(theme.hue)
     intensity.value = String(theme.intensity)
     for (const input of modes) input.checked = input.value === mode
-    if (title) title.textContent = id ? 'Edit theme' : 'Create a theme'
+    if (title)
+      title.textContent = id
+        ? clientText('Edit theme')
+        : clientText('Create a theme')
     if (remove) remove.hidden = !id
     form.dataset.editing = ''
     editor.hidden = false

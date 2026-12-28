@@ -3,6 +3,8 @@
  *
  * @module domains/seo/utils/landing-metadata/util
  */
+import type { Locale } from '@shared/i18n/locales'
+import { translator } from '@shared/i18n/translate'
 
 export const LANDING_PATHS = [
   '/anime',
@@ -39,9 +41,18 @@ const COPY: Record<LandingPath, { title: string; description: string }> = {
 /**
  * @param path - Landing path
  * @param baseUrl - Public origin of the site
+ * @param locale - Language of the copy; English without one
  * @returns Title, description and canonical URL
  */
-export const getLandingMetadata = (path: LandingPath, baseUrl: string) => ({
-  ...COPY[path],
-  url: new URL(path, baseUrl).href,
-})
+export const getLandingMetadata = (
+  path: LandingPath,
+  baseUrl: string,
+  locale?: Locale
+) => {
+  const t = translator(locale)
+  return {
+    title: t(COPY[path].title),
+    description: t(COPY[path].description),
+    url: new URL(path, baseUrl).href,
+  }
+}

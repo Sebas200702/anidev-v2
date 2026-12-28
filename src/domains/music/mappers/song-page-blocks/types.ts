@@ -9,6 +9,7 @@ import type { ItemNav } from '@player/components/item-context/types'
 import type { MetaItem } from '@player/components/meta-list/types'
 import type { OrderPathEntry } from '@components/order-path'
 import type { SearchResultRow } from '@search/mappers/search-result-row'
+import type { Locale } from '@shared/i18n/locales'
 
 /** What the song page knows when it builds its blocks. */
 export interface SongPageBlocksInput {
@@ -31,6 +32,8 @@ export interface SongPageBlocksInput {
   artist: ArtistDetail | null
   artistHref?: string
   artistSongs: readonly MusicCard[]
+  /** Language of the drawn copy; English without one. */
+  locale?: Locale
 }
 
 /** Props of the song's `ItemContext`. */

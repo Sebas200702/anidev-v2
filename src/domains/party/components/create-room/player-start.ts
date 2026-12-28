@@ -8,6 +8,7 @@ import { getRowLabel } from '@player/components/QueueColumn/helpers'
 import { playerStore } from '@player/stores/use-player-store/store'
 import type { MediaItem } from '@player/types'
 import { getPositionAt } from '@player/utils/playback-position'
+import { clientText } from '@shared/i18n/translate/client'
 
 export interface PlayerStart {
   items: MediaItem[]
@@ -39,13 +40,15 @@ export const showPlayerStart = (form: HTMLFormElement): void => {
   if (title) title.textContent = current.title
   const kind = find('data-start-kind')
   if (kind)
-    kind.textContent = `${getRowLabel({ ...current, durationSeconds: undefined })} · From your player`
+    kind.textContent = clientText('{kind} · From your player', {
+      kind: getRowLabel({ ...current, durationSeconds: undefined }),
+    })
   const count = find('data-start-count')
   if (count)
     count.textContent =
       waiting > 0
-        ? `Your queue of ${waiting} comes along`
-        : 'Everyone lands where you are'
+        ? clientText('Your queue of {count} comes along', { count: waiting })
+        : clientText('Everyone lands where you are')
   const frame = find('data-start-image')
   if (!frame) return
   frame.hidden = !current.artworkUrl

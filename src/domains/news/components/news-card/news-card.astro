@@ -11,6 +11,7 @@
  * entry the art is the section's pixel drawing. `isDated={false}` leaves the
  * date out, where a day column beside the card already says it.
  */
+import { translator } from '@shared/i18n/translate'
 import { CardRow } from '@components/card-row'
 import { CardTile } from '@components/card-tile'
 import Picture from '@components/picture/picture.astro'
@@ -30,10 +31,11 @@ interface Props {
   level?: 'h2' | 'h3'
 }
 
+const t = translator(Astro.locals.locale)
 const { story, view = 'row', isCompact = false, isDated = true, level = 'h3' } = Astro.props as Props
 const { card, subject } = story
 const drawing = newsDrawing(card.type, card.mainEntity?.type)
-const section = newsTabLabel(newsTabOf(card.type, card.mainEntity?.type))
+const section = t(newsTabLabel(newsTabOf(card.type, card.mainEntity?.type)))
 const href = newsArticleHref(card)
 const isTile = view === 'tile'
 const widths = isTile ? [320, 480, 640] : [160]
@@ -48,12 +50,12 @@ const sizes = isTile ? '(min-width: 768px) 240px, 50vw' : '48px'
       ) : (
         <span aria-hidden="true" class="flex size-full flex-col items-center justify-center gap-2 p-2">
           <PixelScene name={drawing.scene} class="w-[86%]" />
-          <span class="card-meta max-w-full">{drawing.label}</span>
+          <span class="card-meta max-w-full">{t(drawing.label)}</span>
         </span>
       )}
       <p slot="under" class="card-meta whitespace-normal!">
         {section}
-        {isDated && <Fragment> · <time datetime={card.publishedAt} data-news-ago="long">{longDate(card.publishedAt)}</time></Fragment>}
+        {isDated && <Fragment> · <time datetime={card.publishedAt} data-news-ago="long">{longDate(card.publishedAt, Astro.locals.locale)}</time></Fragment>}
       </p>
       {!isCompact && subject && (
         <p slot="under" class="card-meta" data-title-en={subject.titleEnglish || undefined} data-title-ja={subject.titleJapanese || undefined}>{subject.name}</p>
@@ -71,7 +73,7 @@ const sizes = isTile ? '(min-width: 768px) 240px, 50vw' : '48px'
         )}
         <span slot="status" class="card-meta">
           {section}
-        {isDated && <Fragment> · <time datetime={card.publishedAt} data-news-ago="long">{longDate(card.publishedAt)}</time></Fragment>}
+        {isDated && <Fragment> · <time datetime={card.publishedAt} data-news-ago="long">{longDate(card.publishedAt, Astro.locals.locale)}</time></Fragment>}
         </span>
       </CardRow>
     </div>

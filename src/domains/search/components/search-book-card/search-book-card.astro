@@ -10,6 +10,8 @@
  * row has no destination). A manga with an id gets the add-to-queue button on
  * the cover's bottom-left corner, which asks which chapters to queue.
  */
+import { localizeRowMeta } from '@search/utils/localize-row'
+import { serverWords } from '@search/utils/server-words'
 import { CardNoImage, CardTile } from '@components/card-tile'
 import Picture from '@components/picture/picture.astro'
 import {
@@ -30,6 +32,7 @@ interface Props {
 }
 
 const { row, sizes = MEDIA_CARD_SIZES } = Astro.props as Props
+const words = serverWords(Astro.locals.locale)
 const queueRequest = getRowQueueRequest(row)
 ---
 
@@ -39,7 +42,7 @@ const queueRequest = getRowQueueRequest(row)
   title={row.title}
   titleEnglish={row.titleEnglish}
   titleJapanese={row.titleJapanese}
-  meta={row.meta}
+  meta={localizeRowMeta(words, row.meta, row.type)}
 >
   {
     row.imageUrl ? (

@@ -9,6 +9,7 @@
  * controls, or a bottom sheet on an upright phone. Render it next to the
  * bars, not inside them. Escape, ✕ and a press outside dismiss it.
  */
+import { clientText } from '@shared/i18n/translate/client'
 import {
   FULLSCREEN_PANEL,
   FULLSCREEN_SCRIM,
@@ -52,14 +53,14 @@ export function FullscreenQueuePanel({
       <aside
         ref={panelRef}
         tabIndex={-1}
-        aria-label="Queue"
+        aria-label={clientText('Queue')}
         data-player-region
         data-fullscreen-queue
         className={`${PANEL_SURFACE} ${FULLSCREEN_PANEL} animate-aside-in`}
       >
         <button
           type="button"
-          aria-label="Close queue"
+          aria-label={clientText('Close queue')}
           onClick={onClose}
           className={`${PANEL_BUTTON} absolute top-1 right-1 z-20 pointer-coarse:top-0.5`}
         >

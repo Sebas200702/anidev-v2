@@ -49,6 +49,8 @@ import { SearchListRow } from '@search/components/search-list-row'
 import { mapMangaListRows } from '@search/mappers/search-result-row'
 import { buildEntityHref } from '@utils/entity-route'
 import type { MagazinePageProps as Props } from './types'
+import { translator } from '@shared/i18n/translate'
+const t = translator(Astro.locals.locale)
 
 const { page, tab, tabs, seriesPage } = Astro.props as Props
 const target = {
@@ -70,21 +72,21 @@ const gallery = getMediaSectionProps(
 <div class:list={['contents', treatment && MAGAZINE_LOGO_HERO_CLASS[treatment]]}>
   <EntityPage
     title={page.name}
-    kicker="Magazine · Manga serialization"
-    subtitle={buildMagazineSubtitle(page)}
-    stat={buildMagazineStat(page)}
+    kicker={t('Magazine · Manga serialization')}
+    subtitle={buildMagazineSubtitle(page, Astro.locals.locale)}
+    stat={buildMagazineStat(page, Astro.locals.locale)}
     tabs={tabs}
     activeTab={tab}
-    label="Magazine"
-    {...buildMagazineHeroImage(page)}
+    label={t('Magazine')}
+    {...buildMagazineHeroImage(page, Astro.locals.locale)}
   >
     <slot name="actions" slot="actions" />
-  <InfoCard slot="aside" label="Magazine information" groups={buildMagazineInfoGroups(page)} />
+  <InfoCard slot="aside" label={t('Magazine information')} groups={buildMagazineInfoGroups(page, Astro.locals.locale)} />
     {
       tab === 'overview' && (
-        <EntitySection id="status" title="Publication status" kanji="連載状況">
+        <EntitySection id="status" title={t('Publication status')} kanji="連載状況">
           <p slot="meta" class="plate-label">
-            {page.series.toLocaleString('en-US')} series
+            {t('{count} series', { count: page.series.toLocaleString('en-US') })}
           </p>
           <StatusStack segments={page.segments} />
         </EntitySection>
@@ -94,11 +96,11 @@ const gallery = getMediaSectionProps(
       tab === 'overview' && popularRows.length > 0 && (
         <EntitySection
           id="popular"
-          title="Most popular series"
+          title={t('Most popular series')}
           kanji="人気作品"
           defaultView="grid"
           viewAllHref={page.series > popularRows.length ? seriesPath : undefined}
-          viewAllLabel={`View all ${page.series.toLocaleString('en-US')}`}
+          viewAllLabel={t('View all {count}', { count: page.series.toLocaleString('en-US') })}
         >
           <div data-view="grid" class="@container">
             <ul class={ENTITY_CARD_GRID_WIDE}>
@@ -123,7 +125,7 @@ const gallery = getMediaSectionProps(
     {
       tab === 'series' && seriesPage && (
         <ProducerWorks
-          title="Series"
+          title={t('Series')}
           kind="manga"
           manga={seriesPage.list}
           page={seriesPage.page}

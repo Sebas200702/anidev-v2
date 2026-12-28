@@ -4,6 +4,9 @@
  *
  * @module domains/search/utils/search-links/chips
  */
+import { translateLabel } from '@search/utils/localize-row'
+import { serverWords } from '@search/utils/server-words'
+import type { Locale } from '@shared/i18n/locales'
 import {
   SEARCH_FACET_NAMES,
   SEARCH_RESOLVED_FACET_FIELDS,
@@ -43,18 +46,23 @@ const buildPathWithout = (
  */
 export const buildSearchChips = (
   state: SearchUrlState,
-  labels: ResolvedFacets
+  labels: ResolvedFacets,
+  locale?: Locale
 ): SearchChip[] => {
   const { type } = state
+  const words = serverWords(locale)
+  const facetName = (key: string) => words.text(SEARCH_FACET_NAMES[key])
   const slugChips = SEARCH_SLUG_FACETS.flatMap((key) =>
     (state[key] ?? []).map((slug, index) => {
       const field = SEARCH_RESOLVED_FACET_FIELDS[key]
       const resolved = field ? labels[field]?.[index] : undefined
-      const label = resolved ?? getClosedLabel(type, key, slug)
+      const label = resolved
+        ? translateLabel(words, resolved)
+        : translateLabel(words, getClosedLabel(type, key, slug, locale))
       return {
         label,
         href: buildPathWithout(state, key, slug),
-        facet: SEARCH_FACET_NAMES[key],
+        facet: facetName(key),
         value: label,
       }
     })
@@ -63,11 +71,11 @@ export const buildSearchChips = (
     (state[key] ?? []).map((id, index) => {
       const label =
         labels[key]?.[index] ??
-        `${key === 'producer' ? 'Studio' : 'Magazine'} #${id}`
+        `${words.text(key === 'producer' ? 'Studio' : 'Magazine')} #${id}`
       return {
         label,
         href: buildPathWithout(state, key, String(id)),
-        facet: SEARCH_FACET_NAMES[key],
+        facet: facetName(key),
         value: label,
       }
     })
@@ -82,18 +90,26 @@ export const buildSearchChips = (
     [
       'season',
       state.season,
-      () => getClosedLabel(type, 'season', `${state.season}`),
+      () => words.value(getClosedLabel(type, 'season', `${state.season}`)),
     ],
-    ['decade', state.decade, () => getDecadeLabel(type, state.decade ?? 0)],
-    ['scoreMin', state.scoreMin, () => `Score ≥ ${state.scoreMin}`],
-    ['min', state.min, () => getMinLabel(type, state.min ?? 0)],
+    [
+      'decade',
+      state.decade,
+      () => getDecadeLabel(type, state.decade ?? 0, locale),
+    ],
+    [
+      'scoreMin',
+      state.scoreMin,
+      () => words.text('Score ≥ {score}', { score: state.scoreMin ?? 0 }),
+    ],
+    ['min', state.min, () => getMinLabel(type, state.min ?? 0, locale)],
   ]
   const scalarChips = scalars
     .filter(([, value]) => value !== undefined)
     .map(([key, , label]) => ({
       label: label(),
       href: buildPathWithout(state, key),
-      facet: SEARCH_FACET_NAMES[key],
+      facet: facetName(key),
       value: key === 'scoreMin' ? `${state.scoreMin}+` : label(),
     }))
   // Companies lead, as in the approved mockup: they narrow the most.

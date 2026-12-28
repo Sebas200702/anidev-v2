@@ -2,12 +2,12 @@
  * MusicFullscreenBarView — compact control row over the music picture.
  *
  * @module domains/player/components/MusicFullscreenBar/MusicFullscreenBarView
- * @remarks
- * The fullscreen variant of the docked music bar (same overlay pattern as the
+ * @remarks The fullscreen variant of the docked music bar (same overlay pattern as the
  * episode bar, music.html FIG. 03 and 05): timeline over a bottom scrim, then
  * play, previous, next, volume, the time │ lyrics, audio/video, queue, the settings gear,
  * cast and exit — the docked bar's order; hidden after 3 s without movement.
  */
+import { clientText } from '@shared/i18n/translate/client'
 import {
   MusicModeButton,
   PlayPauseGlyph,
@@ -63,7 +63,7 @@ export function MusicFullscreenBarView(
         <div className="flex items-center gap-1.5">
           <button
             type="button"
-            aria-label={isPlaying ? 'Pause' : 'Play'}
+            aria-label={isPlaying ? clientText('Pause') : clientText('Play')}
             aria-busy={props.isBusy || undefined}
             className={QUIET_CLASS}
             onClick={props.onToggle}
@@ -76,7 +76,7 @@ export function MusicFullscreenBarView(
           </button>
           <button
             type="button"
-            aria-label="Previous"
+            aria-label={clientText('Previous')}
             className={QUIET_CLASS}
             onClick={props.onPrevious}
           >
@@ -84,7 +84,7 @@ export function MusicFullscreenBarView(
           </button>
           <button
             type="button"
-            aria-label="Next"
+            aria-label={clientText('Next')}
             disabled={props.canNext === false}
             className={QUIET_CLASS}
             onClick={props.onNext}
@@ -108,7 +108,7 @@ export function MusicFullscreenBarView(
           />
           <button
             type="button"
-            aria-label="Lyrics"
+            aria-label={clientText('Lyrics')}
             aria-pressed={props.isLyricsVisible === true}
             data-on={props.isLyricsVisible === true}
             className={`${QUIET_CLASS} data-[on=true]:border-b-brand-300 data-[on=true]:text-brand-300 border-b-2 border-transparent`}
@@ -136,7 +136,7 @@ export function MusicFullscreenBarView(
           {props.cast}
           <button
             type="button"
-            aria-label="Exit fullscreen"
+            aria-label={clientText('Exit fullscreen')}
             className={QUIET_CLASS}
             onClick={props.onExit}
           >

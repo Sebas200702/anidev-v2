@@ -11,21 +11,30 @@ import { buildMetaDescription } from '@seo/utils/meta-description'
 import { buildOgImageUrl } from '@seo/utils/og-image/build-url'
 import { buildSongTitle, type SongTitleInput } from '@seo/utils/page-title'
 import { buildEntityMeta } from '@seo/utils/tab-meta'
+import type { Locale } from '@shared/i18n/locales'
+import { translator } from '@shared/i18n/translate'
 
 /** Meta description of an artist. */
-export const buildArtistDescription = (name: string) =>
-  buildMetaDescription(
-    `${name}: anime songs, anime and voice roles on AniDev.`,
-    `${name} on AniDev.`
+export const buildArtistDescription = (name: string, locale?: Locale) => {
+  const t = translator(locale)
+  return buildMetaDescription(
+    t('{name}: anime songs, anime and voice roles on AniDev.', { name }),
+    t('{name} on AniDev.', { name })
   )
+}
 
 /** Meta description of a song page. */
-export const buildSongDescription = (song: SongTitleInput) => {
-  const byArtist = song.artist ? ` by ${song.artist}` : ''
-  const fromAnime = song.animeTitle ? ` from ${song.animeTitle}` : ''
+export const buildSongDescription = (song: SongTitleInput, locale?: Locale) => {
+  const t = translator(locale)
+  const byArtist = song.artist ? t(' by {artist}', { artist: song.artist }) : ''
+  const fromAnime = song.animeTitle
+    ? t(' from {anime}', { anime: song.animeTitle })
+    : ''
   return buildMetaDescription(
     '',
-    `Listen to ${song.title}${byArtist}${fromAnime} on AniDev.`
+    t('Listen to {song} on AniDev.', {
+      song: `${song.title}${byArtist}${fromAnime}`,
+    })
   )
 }
 
@@ -33,26 +42,30 @@ export const buildSongDescription = (song: SongTitleInput) => {
 export const buildArtistPageMeta = (
   artist: { id: number; name: string },
   slug: string,
-  tab: ArtistTab
+  tab: ArtistTab,
+  locale?: Locale
 ) =>
   buildEntityMeta({
     section: 'artist',
     id: artist.id,
     name: artist.name,
     tab,
-    description: buildArtistDescription(artist.name),
+    description: buildArtistDescription(artist.name, locale),
     href: buildArtistTabHref({ id: artist.id, slug, tab }),
   })
 
 /** Title, description, card and `og:type` (`music.song`) of a song page. */
 export const buildSongPageMeta = (
   song: SongTitleInput & { id: number },
-  href: string
+  href: string,
+  locale?: Locale
 ) => ({
   title: buildSongTitle(song),
-  description: buildSongDescription(song),
+  description: buildSongDescription(song, locale),
   imageUrl: buildOgImageUrl('music', song.id),
-  imageAlt: `${song.title} - Song on AniDev`,
+  imageAlt: translator(locale)('{title} - Song on AniDev', {
+    title: song.title,
+  }),
   url: href,
   ogType: 'music.song' as const,
 })

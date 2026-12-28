@@ -3,6 +3,7 @@
  *
  * @module domains/settings/components/profile-panel/account
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { toastChange, toastFailure } from '@settings/utils/change-toast'
 import { saveProfile } from '@user/components/onboarding-profile/requests'
 import type {
@@ -47,7 +48,11 @@ export const createAccountProfile = (options: AccountOptions) => {
   }
 
   const fail = (id: string, detail: string, retry: () => unknown) =>
-    toastFailure(id, FAILED, detail ? { detail, retry } : {})
+    toastFailure(
+      id,
+      clientText(FAILED),
+      detail ? { detail: clientText(detail), retry } : {}
+    )
 
   const restoreIdentity = async (identity: ProfileIdentity): Promise<void> => {
     fillIdentity(root, identity)
@@ -66,7 +71,7 @@ export const createAccountProfile = (options: AccountOptions) => {
     }
     toastChange({
       id: 'profile',
-      title: SAVED,
+      title: clientText(SAVED),
       undo: canGoBack ? () => restoreIdentity(before) : undefined,
     })
   }
@@ -107,7 +112,7 @@ export const createAccountProfile = (options: AccountOptions) => {
     const back = !pick.file && !before.file && key ? { ...before, key } : null
     toastChange({
       id: `profile:${picture.kind}`,
-      title: SAVED,
+      title: clientText(SAVED),
       undo: back ? () => restorePicture(picture, back) : undefined,
     })
   }

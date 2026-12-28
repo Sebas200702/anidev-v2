@@ -16,6 +16,8 @@ import { SearchListRow } from '@search/components/search-list-row'
 import { mapAnimeListRows } from '@search/mappers/search-result-row'
 import { ARTIST_PAGE_SIZES } from '@music/utils/artist-page-tab'
 import ArtistPagination from './artist-pagination.astro'
+import { translator } from '@shared/i18n/translate'
+const t = translator(Astro.locals.locale)
 
 interface Props {
   anime: AnimeCardData[]
@@ -32,12 +34,12 @@ const hasMore = total > anime.length
 
 <EntitySection
   id="anime"
-  title="Anime with their songs"
+  title={t('Anime with their songs')}
   kanji="アニメ"
   view={tabHref ? undefined : 'grid'}
   defaultView="grid"
   viewAllHref={tabHref && hasMore ? tabHref : undefined}
-  viewAllLabel={`View all ${total.toLocaleString('en-US')}`}
+  viewAllLabel={t('View all {count}', { count: total.toLocaleString('en-US') })}
 >
   <div data-view="grid" class="@container">
     <ul class:list={[tabHref ? 'grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 xl:grid-cols-6' : ENTITY_CARD_GRID]}>
@@ -62,7 +64,7 @@ const hasMore = total > anime.length
         total={total}
         pageSize={ARTIST_PAGE_SIZES.anime}
         pageHref={pageHref}
-        label="Anime pages"
+        label={t('Anime pages')}
       />
     )
   }

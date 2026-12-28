@@ -7,18 +7,18 @@ import type { EntityInfoRow } from '@components/entity-page'
 import type { PersonProfile } from '@people/types'
 import { formatYears, listValue } from '@people/utils/entity-facts'
 import { factLimit } from '@people/utils/fact-values'
+import type { Locale } from '@shared/i18n/locales'
 
 /** Occupation, years active, agency and education; unknown ones are blank. */
-export const getCareerRows = ({
-  facts,
-  activeFrom,
-  activeTo,
-}: PersonProfile): EntityInfoRow[] => [
+export const getCareerRows = (
+  { facts, activeFrom, activeTo }: PersonProfile,
+  locale?: Locale
+): EntityInfoRow[] => [
   {
     label: 'Occupation',
-    value: listValue(facts.occupation, factLimit('occupation')),
+    value: listValue(facts.occupation, factLimit('occupation'), locale),
   },
-  { label: 'Years active', value: formatYears(activeFrom, activeTo) },
-  { label: 'Agency', value: listValue(facts.agency) },
-  { label: 'Education', value: listValue(facts.education) },
+  { label: 'Years active', value: formatYears(activeFrom, activeTo, locale) },
+  { label: 'Agency', value: listValue(facts.agency, undefined, locale) },
+  { label: 'Education', value: listValue(facts.education, undefined, locale) },
 ]

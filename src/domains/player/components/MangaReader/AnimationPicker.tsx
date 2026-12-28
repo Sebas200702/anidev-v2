@@ -7,6 +7,7 @@
  * `brand-700` with a check. Previews loop with the Web Animations API and
  * stay on their first frame under reduced motion.
  */
+import { clientText } from '@shared/i18n/translate/client'
 import {
   PAGE_ANIMATIONS,
   type PageAnimation,
@@ -106,7 +107,7 @@ export function AnimationPicker(props: Readonly<AnimationPickerProps>) {
           >
             <Preview animation={value} isStill={props.isReducedMotion} />
             <span className="font-label flex items-center justify-between px-0.5 pt-2 text-11 tracking-[0.14em] text-neutral-50 uppercase">
-              {LABELS[value]}
+              {clientText(LABELS[value])}
               {isOn ? (
                 <IconCheck
                   aria-hidden="true"

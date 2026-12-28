@@ -22,6 +22,9 @@ import { MEDIA_THUMB_WIDTHS, toLqipUrl } from '@utils/media-variant'
 import type { PersonCredit } from '@people/types'
 import { getWorkHref } from '@people/components/work-card'
 import { getCreditLines } from './helpers'
+import { localizeRole } from '@shared/i18n/catalog'
+import { translator } from '@shared/i18n/translate'
+const t = translator(Astro.locals.locale)
 
 interface Props {
   credit: PersonCredit
@@ -37,7 +40,10 @@ const score = credit.score ? credit.score.toFixed(2) : undefined
     titleEnglish={credit.titleEnglish}
     titleJapanese={credit.titleJapanese}
     href={getWorkHref(credit)}
-    meta={getCreditLines(credit).all}
+    meta={getCreditLines(credit)
+      .all.split(' · ')
+      .map((part) => localizeRole(Astro.locals.locale, part))
+      .join(' · ')}
     thumb={credit.medium === 'manga' ? 'book' : 'portrait'}
     arrow={!score}
   >
@@ -54,7 +60,7 @@ const score = credit.score ? credit.score.toFixed(2) : undefined
       score && (
         <span slot="end" class="font-label text-on-surface inline-flex shrink-0 items-center gap-1 text-xs tabular-nums">
           <Icon icon={IconStarFilled} aria-hidden="true" class="text-on-surface-muted size-3" />
-          <span class="sr-only">Score </span>
+          <span class="sr-only">{t('Score')} </span>
           {score}
         </span>
       )

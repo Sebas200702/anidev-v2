@@ -8,6 +8,8 @@ import { buildCharacterHref, buildPersonHref } from '@people/utils/people-href'
 import { buildMetaDescription } from '@seo/utils/meta-description'
 import { buildEntityMeta } from '@seo/utils/tab-meta'
 import { formatPersonName } from '@utils/person-name'
+import type { Locale } from '@shared/i18n/locales'
+import { translator } from '@shared/i18n/translate'
 
 interface Profile {
   malId: number
@@ -16,41 +18,54 @@ interface Profile {
 }
 
 /** Meta description of a character: the about prose, or a template. */
-export const buildCharacterDescription = (profile: Profile) =>
+export const buildCharacterDescription = (profile: Profile, locale?: Locale) =>
   buildMetaDescription(
     parseAbout(profile.about).prose,
-    `${formatPersonName(profile.name)}: appearances, voice actors and profile of the character on AniDev.`
+    translator(locale)(
+      '{name}: appearances, voice actors and profile of the character on AniDev.',
+      { name: formatPersonName(profile.name) }
+    )
   )
 
 /** Meta description of a staff member: the about prose, or a template. */
-export const buildPersonDescription = (profile: Profile) =>
+export const buildPersonDescription = (profile: Profile, locale?: Locale) =>
   buildMetaDescription(
     parseAbout(profile.about).prose,
-    `${formatPersonName(profile.name)}: credits, voice roles and profile on AniDev.`
+    translator(locale)('{name}: credits, voice roles and profile on AniDev.', {
+      name: formatPersonName(profile.name),
+    })
   )
 
 /** Title, description, card, canonical and `og:type` of a character page. */
-export const buildCharacterPageMeta = (profile: Profile, tab: string) => {
+export const buildCharacterPageMeta = (
+  profile: Profile,
+  tab: string,
+  locale?: Locale
+) => {
   const name = formatPersonName(profile.name)
   return buildEntityMeta({
     section: 'character',
     id: profile.malId,
     name,
     tab,
-    description: buildCharacterDescription(profile),
+    description: buildCharacterDescription(profile, locale),
     href: buildCharacterHref(profile, tab),
   })
 }
 
 /** Title, description, card, canonical and `og:type` of a staff page. */
-export const buildPersonPageMeta = (profile: Profile, tab: string) => {
+export const buildPersonPageMeta = (
+  profile: Profile,
+  tab: string,
+  locale?: Locale
+) => {
   const name = formatPersonName(profile.name)
   return buildEntityMeta({
     section: 'staff',
     id: profile.malId,
     name,
     tab,
-    description: buildPersonDescription(profile),
+    description: buildPersonDescription(profile, locale),
     href: buildPersonHref(profile, tab),
   })
 }

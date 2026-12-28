@@ -7,6 +7,7 @@
  * Thumbnail by kind (video 64×36, audio 40×40, manga 32×44), 44 px buttons;
  * the title opens the item's page. Manga shows page controls instead of play/pause (FIG. 29). Swipes arrive as pointer handlers.
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { Picture } from '@components/picture/Picture'
 import type { PlaybackStatus } from '@player/types'
 import type { MiniVariant } from '@player/utils/mini-variant'
@@ -77,7 +78,7 @@ export function MobileBarView(props: Readonly<MobileBarViewProps>) {
   return (
     <section
       data-mobile-bar
-      aria-label="Player"
+      aria-label={clientText('Player')}
       onPointerDown={props.onPointerDown}
       onPointerUp={props.onPointerUp}
       className="border-border-strong bg-surface-raised fixed inset-x-0 bottom-[var(--bottom-nav-lift,0px)] z-30 touch-none border-t-2 pb-[var(--bottom-safe,env(safe-area-inset-bottom))] transition-[bottom] duration-200 ease-out motion-reduce:transition-none md:hidden"
@@ -107,7 +108,7 @@ export function MobileBarView(props: Readonly<MobileBarViewProps>) {
         {props.onExpand ? (
           <button
             type="button"
-            aria-label={`Open ${props.title}`}
+            aria-label={clientText('Open {title}', { title: props.title })}
             onClick={props.onExpand}
             className={`${TITLE} cursor-pointer`}
           >

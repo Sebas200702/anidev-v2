@@ -3,6 +3,9 @@
  *
  * @module domains/anime/components/calendar-season/filter-menus
  */
+import type { Locale } from '@shared/i18n/locales'
+import { catalogDictionary, catalogLabel } from '@shared/i18n/catalog'
+import { translator } from '@shared/i18n/translate'
 import type { CalendarSeasonAnime } from '@anime/types'
 import { SEASON_FORMATS, SEASON_SORTS } from '@anime/utils/calendar-season'
 import { WEEKDAY_NAMES } from '@anime/utils/calendar-time'
@@ -17,8 +20,11 @@ const WEEKDAY_ORDER = [1, 2, 3, 4, 5, 6, 0]
 
 export const buildFilterMenus = (
   state: SeasonPageState,
-  items: readonly CalendarSeasonAnime[]
+  items: readonly CalendarSeasonAnime[],
+  locale?: Locale
 ) => {
+  const t = translator(locale)
+  const catalog = catalogDictionary(locale)
   const { format, genre, weekday, sort } = state.filters
   const item = (
     label: string,
@@ -31,38 +37,42 @@ export const buildFilterMenus = (
   )
   return [
     {
-      label: 'Format',
+      label: t('Format'),
       items: [
-        item('All', { format: null }, format === null),
+        item(t('All'), { format: null }, format === null),
         ...SEASON_FORMATS.map((value) =>
-          item(value, { format: value }, format === value)
+          item(
+            catalogLabel(catalog, value),
+            { format: value },
+            format === value
+          )
         ),
       ],
     },
     {
-      label: 'Genre',
+      label: t('Genre'),
       items: [
-        item('All', { genre: null }, genre === null),
+        item(t('All'), { genre: null }, genre === null),
         ...genres.map((value) =>
-          item(value, { genre: value }, genre === value)
+          item(catalogLabel(catalog, value), { genre: value }, genre === value)
         ),
       ],
     },
     {
-      label: 'Weekday',
+      label: t('Weekday'),
       items: [
-        item('Any day', { weekday: null }, weekday === null),
+        item(t('Any day'), { weekday: null }, weekday === null),
         ...WEEKDAY_ORDER.map((day) =>
-          item(WEEKDAY_NAMES[day], { weekday: day }, weekday === day, {
+          item(t(WEEKDAY_NAMES[day]), { weekday: day }, weekday === day, {
             'data-weekday-link': '',
           })
         ),
       ],
     },
     {
-      label: 'Sort',
+      label: t('Sort'),
       items: SEASON_SORTS.map(({ key, label }) =>
-        item(label, { sort: key }, sort === key)
+        item(t(label), { sort: key }, sort === key)
       ),
     },
   ]

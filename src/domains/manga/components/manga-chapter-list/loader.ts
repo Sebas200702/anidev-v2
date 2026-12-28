@@ -5,6 +5,7 @@
  * @remarks
  * Targets the markup of `chapter-loader.astro` through `data-manga-*` hooks.
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { LOADER_STATUS, type LoaderPhase } from './loader-state'
 
 const set = (root: ParentNode, selector: string, hidden: boolean): void => {
@@ -25,6 +26,6 @@ export const applyPhase = (root: ParentNode, phase: LoaderPhase): void => {
   set(root, '[data-manga-giveup]', phase !== 'gave-up')
   if (live) {
     const status = root.querySelector('[data-manga-status]')
-    if (status) status.textContent = LOADER_STATUS[phase]
+    if (status) status.textContent = clientText(LOADER_STATUS[phase])
   }
 }

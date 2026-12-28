@@ -3,6 +3,7 @@
  *
  * @module domains/settings/components/settings-preview/draw-sound
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { getResponse } from '@player/engines/audio-chain/response'
 import { readPrefs } from '@player/services/persistence'
 import type { EqProfile } from '@player/types'
@@ -42,5 +43,8 @@ export const drawSound = (find: Find) => {
   const { audio } = readPrefs()
   find('curve')?.setAttribute('d', buildCurvePath(getResponse(audio, POINTS)))
   const preamp = audio.preamp > 0 ? `+${audio.preamp}` : String(audio.preamp)
-  setText(find('eq-text'), `${NAMES[audio.profile]} · preamp ${preamp} dB`)
+  setText(
+    find('eq-text'),
+    `${clientText(NAMES[audio.profile])} · ${clientText('preamp {value} dB', { value: preamp })}`
+  )
 }

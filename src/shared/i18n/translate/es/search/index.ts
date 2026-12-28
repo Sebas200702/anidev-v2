@@ -1,9 +1,20 @@
 /**
- * Spanish texts of the `search` area. Split into more files past 150 lines.
+ * Spanish texts of the `search` area.
  *
  * @module shared/i18n/translate/es/search
  */
-export const SEARCH_ES: Record<string, string> = {}
+import { FILTERS_ES } from './filters'
+import { IMAGE_ES } from './image'
+import { PAGE_ES } from './page'
+import { ROWS_ES } from './rows'
+import { WELCOME_ES } from './welcome'
 
-/** Texts of this area that browser scripts or islands draw. */
-export const SEARCH_CLIENT: string[] = []
+export * from './client'
+
+export const SEARCH_ES: Record<string, string> = {
+  ...PAGE_ES,
+  ...FILTERS_ES,
+  ...ROWS_ES,
+  ...IMAGE_ES,
+  ...WELCOME_ES,
+}

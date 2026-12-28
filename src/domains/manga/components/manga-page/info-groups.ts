@@ -4,6 +4,7 @@
  * @module domains/manga/components/manga-page/info-groups
  * @remarks Type and status are left to the hero's kicker.
  */
+import type { Locale } from '@shared/i18n/locales'
 import { formatFigure, pruneGroups } from '@components/info-card/helpers'
 import type { InfoFact, InfoGroup } from '@components/info-card/types'
 import type { MangaPage } from '@manga/services/manga-page'
@@ -29,9 +30,12 @@ const buildAudience = ({ full }: MangaPage): InfoGroup => ({
   ],
 })
 
-const buildDetails = ({ full, publication }: MangaPage): InfoGroup => {
+const buildDetails = (
+  { full, publication }: MangaPage,
+  locale?: Locale
+): InfoGroup => {
   const rows = buildMangaInfoRows(full)
-  const released = buildPublicationRows(publication)
+  const released = buildPublicationRows(publication, locale)
   const pick = (labels: string[]) =>
     rows.filter(({ label }) => labels.includes(label))
   const titlesOf = (kind: string) =>
@@ -74,11 +78,14 @@ const buildTags = ({ full }: MangaPage): InfoGroup => ({
 })
 
 /** Audience, makers, adaptations, publication facts and tags. */
-export const buildMangaInfoGroups = (page: MangaPage): InfoGroup[] =>
+export const buildMangaInfoGroups = (
+  page: MangaPage,
+  locale?: Locale
+): InfoGroup[] =>
   pruneGroups([
     buildAudience(page),
-    buildMadeByGroup(page),
+    buildMadeByGroup(page, locale),
     buildAdaptedGroup(page),
-    buildDetails(page),
+    buildDetails(page, locale),
     buildTags(page),
   ])

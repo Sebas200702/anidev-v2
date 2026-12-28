@@ -7,12 +7,10 @@ import { buildCatalogHref } from '@utils/entity-route'
 import { orderThemes, themeCode } from './helpers'
 import { buildThemeRows } from './song-rows'
 import type { SongPageBlocksInput, SongThemePath } from './types'
+import { translator } from '@shared/i18n/translate'
 
 /** MAL ranges may carry their own `eps` word; the card writes it once. */
 const EPISODES_PREFIX = /^eps?\b\.?\s*/i
-
-const plural = (count: number, word: string): string =>
-  `${count} ${word}${count === 1 ? '' : 's'}`
 
 /**
  * @param musicId - The song of the page
@@ -23,11 +21,12 @@ const plural = (count: number, word: string): string =>
  */
 export const buildThemePath = (
   musicId: number,
-  { anime, themes, coverFor }: SongPageBlocksInput
+  { anime, themes, coverFor, locale }: SongPageBlocksInput
 ): SongThemePath | undefined => {
   const ordered = orderThemes(themes)
   const current = ordered.findIndex(({ id }) => id === musicId)
   if (!anime || ordered.length < 2 || current < 0) return undefined
+  const t = translator(locale)
   const count = (type: string) =>
     ordered.filter((theme) => theme.type === type).length
   const entries = ordered.map((theme, index) => {
@@ -35,7 +34,7 @@ export const buildThemePath = (
     return {
       position: index + 1,
       href: buildCatalogHref('music', theme.id, theme.title),
-      title: theme.title?.trim() || 'Untitled',
+      title: theme.title?.trim() || t('Untitled'),
       imageUrl: coverFor(theme.id),
       meta: range ? `${themeCode(theme)} · Eps ${range}` : themeCode(theme),
       isCurrent: index === current,
@@ -47,12 +46,19 @@ export const buildThemePath = (
       href: anime.href,
       imageUrl: anime.imageUrl ?? '',
       summary: [
-        plural(count('OP'), 'opening'),
-        plural(count('ED'), 'ending'),
+        count('OP') === 1
+          ? t('1 opening')
+          : t('{count} openings', { count: count('OP') }),
+        count('ED') === 1
+          ? t('1 ending')
+          : t('{count} endings', { count: count('ED') }),
       ].join(' · '),
     },
-    note: `You're on ${current + 1} of ${ordered.length}, openings first`,
+    note: t("You're on {position} of {total}, openings first", {
+      position: current + 1,
+      total: ordered.length,
+    }),
     entries,
-    rows: buildThemeRows(ordered, entries),
+    rows: buildThemeRows(ordered, entries, locale),
   }
 }

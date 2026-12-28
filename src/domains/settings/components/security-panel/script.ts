@@ -3,6 +3,7 @@
  *
  * @module domains/settings/components/security-panel/script
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { confirmAction } from '@components/confirm'
 import { toastAfterReload } from '@components/toaster'
 import { toastFailure } from '@settings/utils/change-toast'
@@ -16,8 +17,8 @@ const FRESH_HINT = 'Sign in again to do this'
 const describeFailure = async (response: Response): Promise<string> => {
   const payload = await response.json().catch(() => undefined)
   return payload?.code === 'SESSION_NOT_FRESH'
-    ? FRESH_HINT
-    : 'It did not work. Try again'
+    ? clientText(FRESH_HINT)
+    : clientText('It did not work. Try again')
 }
 
 /** Closes a session or unlinks an account, then shows the page as it is. */
@@ -35,7 +36,7 @@ const act = async (button: HTMLButtonElement) => {
     }
     toastFailure(url, failed, { detail: await describeFailure(response) })
   } catch {
-    toastFailure(url, failed, { detail: 'You seem to be offline' })
+    toastFailure(url, failed, { detail: clientText('You seem to be offline') })
   }
   button.disabled = false
 }

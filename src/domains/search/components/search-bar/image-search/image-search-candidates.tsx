@@ -8,6 +8,7 @@
  * `malId` to `POST /api/search/image/feedback` (the existing endpoint).
  * Groups render like the quick-search catalog sections.
  */
+import { clientText } from '@shared/i18n/translate/client'
 import type { ImageSearchCandidateGroup } from '@search/schemas/image-search-schema'
 import { useId } from 'react'
 import { ImageSearchGroupLabel } from './image-search-group-label'
@@ -28,7 +29,9 @@ export function ImageSearchCandidates({ groups, token }: Props) {
   return (
     <section aria-labelledby={headingId}>
       <p id={headingId} className="text-on-surface-muted px-3 pt-1 text-sm">
-        This image appears under several anime. Pick the right one.
+        {clientText(
+          'This image appears under several anime. Pick the right one.'
+        )}
       </p>
       {groups.map((group) => (
         <section key={group.franchise} aria-label={group.franchise}>
@@ -50,7 +53,9 @@ export function ImageSearchCandidates({ groups, token }: Props) {
                       aria-pressed={picked === card.malId}
                       onClick={() => pick(card.malId)}
                     >
-                      {picked === card.malId ? 'Picked' : 'This one'}
+                      {picked === card.malId
+                        ? clientText('Picked')
+                        : clientText('This one')}
                     </button>
                   ) : null
                 }

@@ -9,6 +9,8 @@ import { SectionViewAll } from '@components/section-view-all'
 import { SearchSongCard } from '@search/components/search-song-card'
 import { toSongRows } from './rows'
 import type { VersusProps as Props } from './types'
+import { translator } from '@shared/i18n/translate'
+const t = translator(Astro.locals.locale)
 
 const { openings, endings, viewAllHref } = Astro.props as Props
 // The lists hold the first theme of each anime, so the number is 1.
@@ -18,13 +20,13 @@ const rowsOf = (songs: typeof openings, label: string) =>
     metaLines: songs[index].anime ? [songs[index].anime.title, label] : [label],
   }))
 const columns = [
-  { title: 'Openings', rows: rowsOf(openings, 'Opening 1') },
-  { title: 'Endings', rows: rowsOf(endings, 'Ending 1') },
+  { title: t('Openings'), rows: rowsOf(openings, 'Opening 1') },
+  { title: t('Endings'), rows: rowsOf(endings, 'Ending 1') },
 ]
 ---
 
 <section aria-labelledby="music-versus" class="flex min-w-0 flex-col gap-4">
-  <SectionHeading headingId="music-versus" title="Openings vs endings" kanji="主題歌" viewAllHref={viewAllHref} viewAllVariant="text" />
+  <SectionHeading headingId="music-versus" title={t('Openings vs endings')} kanji="主題歌" viewAllHref={viewAllHref} viewAllVariant="text" />
   <div class="grid gap-x-6 gap-y-8 lg:grid-cols-2">
     {
       columns.map((column) => (
@@ -41,5 +43,5 @@ const columns = [
       ))
     }
   </div>
-  <SectionViewAll title="Openings vs endings" href={viewAllHref} placement="below" variant="text" />
+  <SectionViewAll title={t('Openings vs endings')} href={viewAllHref} placement="below" variant="text" />
 </section>

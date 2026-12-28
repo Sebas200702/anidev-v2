@@ -4,6 +4,9 @@
  *
  * @module shared/components/design-system/sections/ds-type
  */
+import { translator } from '@shared/i18n/translate'
+
+const t = translator(Astro.locals.locale)
 const faces = [
   { name: 'Aa Kode Mono', family: 'font-heading', title: 'Kode Mono', job: 'Titles, labels, buttons and numbers.' },
   { name: 'Nunito Sans', family: 'font-body', title: 'Nunito Sans', job: 'Synopses, descriptions and settings.' },
@@ -25,7 +28,7 @@ const scale = [
       <p aria-hidden="true" class="text-6xl leading-none font-bold">Aa</p>
       <p class="mt-2 mb-1 text-lg font-bold">{face.title}</p>
       <p class="[overflow-wrap:anywhere]">ABCDEFGHIJKLM abcdefghijklm 0123456789</p>
-      <p class="font-body text-on-surface-muted mt-1">{face.job}</p>
+      <p class="font-body text-on-surface-muted mt-1">{t(face.job)}</p>
     </div>
   ))}
 </div>
@@ -35,9 +38,9 @@ const scale = [
     <li class="border-border grid gap-1 border-b py-3 md:grid-cols-[9rem_minmax(0,1fr)] md:items-baseline md:gap-4">
       <span class="font-label text-brand-300 text-xs">
         .{row.cls}
-        <small class="text-on-surface-subtle text-11 block">{row.size}</small>
+        <small class="text-on-surface-subtle text-11 block">{t(row.size)}</small>
       </span>
-      <span class={`${row.cls} min-w-0 [overflow-wrap:anywhere]`}>{row.sample}</span>
+      <span class={`${row.cls} min-w-0 [overflow-wrap:anywhere]`}>{t(row.sample)}</span>
     </li>
   ))}
 </ul>
@@ -45,9 +48,7 @@ const scale = [
 <div class="flex items-center gap-6">
   <span lang="ja" aria-hidden="true" class="font-label text-brand-300 text-18 font-bold tracking-[0.14em] [writing-mode:vertical-rl]">作品</span>
   <p class="text-on-surface-muted text-sm">
-    <b class="text-on-surface block">Japanese word style</b>
-    Kode Mono 700, 18px, tracking 0.14em, brand-300. Vertical beside a header
-    from 1100px, small under the title below that. Decorative: always
-    aria-hidden.
+    <b class="text-on-surface block">{t('Japanese word style')}</b>
+    {t('Kode Mono 700, 18px, tracking 0.14em, brand-300. Vertical beside a header from 1100px, small under the title below that. Decorative: always aria-hidden.')}
   </p>
 </div>

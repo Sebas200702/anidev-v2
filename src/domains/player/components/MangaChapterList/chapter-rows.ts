@@ -3,6 +3,7 @@
  *
  * @module domains/player/components/MangaChapterList/chapter-rows
  */
+import { clientText } from '@shared/i18n/translate/client'
 import type { MangaChapterInfo } from '@player/manga-sources'
 
 /** Read state of a row relative to the chapter on screen. */
@@ -40,7 +41,7 @@ export const getChapterRows = (
   )?.number
   return sorted.map((chapter) => ({
     chapter,
-    label: `Chapter ${chapter.number}`,
+    label: clientText('Chapter {number}', { number: chapter.number }),
     title: chapter.title?.trim() || null,
     state: getRowState(chapter, currentChapterId, currentNumber),
   }))

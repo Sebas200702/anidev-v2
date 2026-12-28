@@ -3,6 +3,7 @@
  *
  * @module domains/player/components/SettingsAside/trees/manga-views
  */
+import { clientText } from '@shared/i18n/translate/client'
 import {
   IconArrowsHorizontal,
   IconBook,
@@ -25,7 +26,7 @@ type Props = Readonly<{ input: MangaSettingsInput }>
 
 /** English name of a language code; the code itself when nobody knows it. */
 export const languageName = (code: string) => {
-  if (LANGUAGE_NAMES[code]) return LANGUAGE_NAMES[code]
+  if (LANGUAGE_NAMES[code]) return clientText(LANGUAGE_NAMES[code])
   try {
     const name = new Intl.DisplayNames(['en'], { type: 'language' }).of(code)
     return name && name !== code ? name : code.toUpperCase()
@@ -39,10 +40,12 @@ export function LanguageView({ input }: Props) {
   const isLocked = input.languages.length < 2
   return (
     <OptionGroup
-      title="Chapter language"
+      title={clientText('Chapter language')}
       icon={IconLanguage}
       note={input.languageNotice ?? undefined}
-      caption={isLocked ? 'Only language of this chapter.' : undefined}
+      caption={
+        isLocked ? clientText('Only language of this chapter.') : undefined
+      }
     >
       {(input.languages.length ? input.languages : [input.language]).map(
         (code) => (
@@ -66,27 +69,29 @@ export function ReadingView({ input }: Props) {
   const isContinuous = input.mode === 'vertical' || input.mode === 'horizontal'
   return (
     <>
-      <OptionGroup title="Mode" icon={IconBook}>
+      <OptionGroup title={clientText('Mode')} icon={IconBook}>
         {(Object.keys(MODE_LABELS) as ReadingMode[]).map((mode) => (
           <SettingsOption
             key={mode}
-            label={MODE_LABELS[mode]}
+            label={clientText(MODE_LABELS[mode])}
             hint={
-              mode === 'double' ? 'Single page on narrow screens' : undefined
+              mode === 'double'
+                ? clientText('Single page on narrow screens')
+                : undefined
             }
             isChosen={mode === input.mode}
             onPick={() => input.onMode(mode)}
           />
         ))}
       </OptionGroup>
-      <OptionGroup title="Direction" icon={IconArrowsHorizontal}>
+      <OptionGroup title={clientText('Direction')} icon={IconArrowsHorizontal}>
         {DIRECTIONS.map((direction) => {
           const isDisabled = direction === 'vertical' && !isContinuous
           return (
             <SettingsOption
               key={direction}
-              label={DIRECTION_LABELS[direction]}
-              hint={isDisabled ? 'Continuous only' : undefined}
+              label={clientText(DIRECTION_LABELS[direction])}
+              hint={isDisabled ? clientText('Continuous only') : undefined}
               isChosen={direction === input.direction}
               isDisabled={isDisabled}
               onPick={() => input.onDirection(direction)}
@@ -95,9 +100,9 @@ export function ReadingView({ input }: Props) {
         })}
       </OptionGroup>
       <SettingsOption
-        label="Tap zones"
+        label={clientText('Tap zones')}
         icon={IconHandFinger}
-        hint="Where a tap turns the page"
+        hint={clientText('Where a tap turns the page')}
         onPick={input.onTapZones}
       />
     </>
@@ -110,9 +115,11 @@ export function DisplayView({ input }: Props) {
     <>
       {input.zoom === 1 ? null : (
         <SettingsOption
-          label="Reset zoom to 100%"
+          label={clientText('Reset zoom to 100%')}
           icon={IconZoomReset}
-          hint={`Now ${Math.round(input.zoom * 100)}%`}
+          hint={clientText('Now {percent}%', {
+            percent: Math.round(input.zoom * 100),
+          })}
           onPick={input.onResetZoom}
         />
       )}

@@ -7,7 +7,10 @@
  * Each bar carries the same `data-home-section` key as the real home, so the
  * style sheet that `SettingsBoot` writes hides and moves them too.
  */
+import { translator } from '@shared/i18n/translate'
 import { HOME_SECTION_OPTIONS } from '@settings/catalog/pages/home'
+
+const t = translator(Astro.locals.locale)
 ---
 
 <div inert class="absolute inset-0 grid grid-cols-2 content-center gap-3 p-4 md:px-7">
@@ -18,7 +21,7 @@ import { HOME_SECTION_OPTIONS } from '@settings/catalog/pages/home'
         class="border-border-strong bg-surface rounded-editorial flex items-center gap-3 border-2 px-3.5 py-3 md:py-4"
       >
         {SectionIcon && <SectionIcon aria-hidden="true" className="text-brand-300 size-5 shrink-0" />}
-        <span class="min-w-0 truncate text-sm font-semibold">{label}</span>
+        <span class="min-w-0 truncate text-sm font-semibold">{t(label)}</span>
       </div>
     ))
   }

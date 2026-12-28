@@ -14,6 +14,8 @@ import type { PersonVoice } from '@people/types'
 import { ARTIST_PAGE_SIZES } from '@music/utils/artist-page-tab'
 import ArtistPagination from './artist-pagination.astro'
 import VoiceRoleCard from './voice-role-card.astro'
+import { translator } from '@shared/i18n/translate'
+const t = translator(Astro.locals.locale)
 
 interface Props {
   voices: PersonVoice[]
@@ -30,12 +32,12 @@ const hasMore = total > voices.length
 
 <EntitySection
   id="voices"
-  title="Voice roles"
+  title={t('Voice roles')}
   kanji="声優"
   view={tabHref ? undefined : 'grid'}
   defaultView="grid"
   viewAllHref={tabHref && hasMore ? tabHref : undefined}
-  viewAllLabel={`View all ${total.toLocaleString('en-US')}`}
+  viewAllLabel={t('View all {count}', { count: total.toLocaleString('en-US') })}
 >
   <div data-view="grid" class="@container">
     <ul class={ENTITY_CARD_GRID}>
@@ -50,7 +52,7 @@ const hasMore = total > voices.length
         total={total}
         pageSize={ARTIST_PAGE_SIZES.voices}
         pageHref={pageHref}
-        label="Voice roles pages"
+        label={t('Voice roles pages')}
       />
     )
   }

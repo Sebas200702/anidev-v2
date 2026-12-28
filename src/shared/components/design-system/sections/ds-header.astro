@@ -4,6 +4,7 @@
  *
  * @module shared/components/design-system/sections/ds-header
  */
+import { translator } from '@shared/i18n/translate'
 import { DS_POSTERS } from '@components/design-system/constants'
 import Picture from '@components/picture/picture.astro'
 
@@ -18,22 +19,24 @@ const mark = 'bg-on-surface text-surface font-label text-11 rounded-editorial in
 const title = 'font-heading font-bold tracking-[0.12em] uppercase'
 const word = 'font-label text-brand-300 font-bold tracking-[0.14em]'
 const step = 'bg-brand-600 absolute bottom-0 left-0 h-1.5 w-14'
+
+const t = translator(Astro.locals.locale)
 ---
 
 <div class="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]" aria-hidden="true">
   <div class="max-md:hidden">
-    <p class="plate-label mb-2">From tablet up</p>
+    <p class="plate-label mb-2">{t('From tablet up')}</p>
     <div class="pt-4">
       <div class="border-border-strong relative flex items-end justify-between border-b pb-3">
         <p class="flex items-baseline gap-2.5">
           <i class={mark}>1</i>
-          <span class={`${title} text-22`}>Recommended</span>
+          <span class={`${title} text-22`}>{t('Recommended')}</span>
           <span lang="ja" class={`${word} text-xs`}>おすすめ</span>
           <i class={mark}>2</i>
         </p>
         <span class="relative">
           <i class={`${mark} absolute -top-4 -right-1.5`}>5</i>
-          <span class="button-rule -mb-3.5">View all</span>
+          <span class="button-rule -mb-3.5">{t('View all')}</span>
         </span>
         <span class={step}></span>
       </div>
@@ -48,9 +51,9 @@ const step = 'bg-brand-600 absolute bottom-0 left-0 h-1.5 w-14'
     </div>
   </div>
   <div class="max-w-90">
-    <p class="plate-label mb-2">Phones</p>
+    <p class="plate-label mb-2">{t('Phones')}</p>
     <div class="border-border-strong relative flex items-baseline gap-2.5 border-b pb-3">
-      <p class={`${title} text-18`}>Recommended</p>
+      <p class={`${title} text-18`}>{t('Recommended')}</p>
       <span lang="ja" class={`${word} text-xs`}>おすすめ</span>
       <span class={step}></span>
     </div>
@@ -61,7 +64,7 @@ const step = 'bg-brand-600 absolute bottom-0 left-0 h-1.5 w-14'
         </div>
       ))}
     </div>
-    <p class="mt-2 flex justify-end"><span class="button-rule">View all</span></p>
+    <p class="mt-2 flex justify-end"><span class="button-rule">{t('View all')}</span></p>
   </div>
 </div>
 
@@ -69,7 +72,7 @@ const step = 'bg-brand-600 absolute bottom-0 left-0 h-1.5 w-14'
   {legend.map((text, index) => (
     <li class="text-on-surface-muted text-13 flex break-inside-avoid gap-2.5 py-1">
       <span class={mark} aria-hidden="true">{index + 1}</span>
-      {text}
+      {t(text)}
     </li>
   ))}
 </ol>

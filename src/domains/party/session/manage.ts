@@ -17,6 +17,7 @@ import { send } from './manage-send'
 import { sayDone } from './manage-toasts'
 import { nameOf } from './selectors'
 import { partySessionStore } from './store'
+import { clientText } from '@shared/i18n/translate/client'
 
 export {
   resetMemberLevels,
@@ -48,7 +49,11 @@ export const removeMember = async (userId: string): Promise<boolean> => {
     undefined,
     () => removeMember(userId)
   )
-  if (isOk) toast({ kind: 'removed', title: `${name} was removed` })
+  if (isOk)
+    toast({
+      kind: 'removed',
+      title: clientText('{name} was removed', { name }),
+    })
   return isOk
 }
 
@@ -77,7 +82,9 @@ export const setRoleLevels = async (
 ): Promise<void> => {
   const before = earlier(change)
   if (await putRules(change))
-    sayDone('party-rules', 'Room permissions changed', () => putRules(before))
+    sayDone('party-rules', clientText('Room permissions changed'), () =>
+      putRules(before)
+    )
 }
 
 /** Decides who may write in the chat. */

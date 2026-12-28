@@ -7,6 +7,7 @@
  * @remarks Edge cached (see `@middleware/html-cache`): it carries the chapters
  * of the dates around the render and the browser shows the viewer's.
  */
+import { translator } from '@shared/i18n/translate'
 import ImagePreload from '@components/picture/preload.astro'
 import { config } from '@config/index'
 import Base from '@layouts/base-layout.astro'
@@ -30,6 +31,8 @@ import { getLandingMetadata } from '@seo/utils/landing-metadata'
 import { ServiceUnavailable } from '@shared/components/service-unavailable'
 import { InfraError } from '@shared/errors/app-error'
 
+const t = translator(Astro.locals.locale)
+
 let data: Awaited<ReturnType<typeof loadMangaLanding>> | undefined
 let shelf: Awaited<ReturnType<typeof mangaLandingService.getLanding>>['shelf'] =
   []
@@ -46,9 +49,15 @@ try {
   if (!(error instanceof InfraError)) throw error
   Astro.response.status = 503
 }
+const metadata = getLandingMetadata('/manga', config.baseUrl)
 ---
 
-<Base {...getLandingMetadata('/manga', config.baseUrl)} imageUrl={config.baseImage}>
+<Base
+  {...metadata}
+  title={t(metadata.title)}
+  description={t(metadata.description)}
+  imageUrl={config.baseImage}
+>
   {data?.hero.featured && (
     <ImagePreload slot="head" url={data.hero.featured.imageUrl} sizes={PULLED_COVER_SIZES} widths={PULLED_COVER_WIDTHS} />
   )}
@@ -74,8 +83,8 @@ try {
       </>
     ) : (
       <ServiceUnavailable
-        title="We could not load manga right now"
-        message="Something went wrong on our side. Please retry in a moment."
+        title={t('We could not load manga right now')}
+        message={t('Something went wrong on our side. Please retry in a moment.')}
         retryHref={Astro.url.pathname}
       />
     )

@@ -3,6 +3,7 @@
  *
  * @module domains/anime/utils/calendar-time/labels
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { JST_OFFSET_MINUTES, offsetMinutes } from './util'
 
 export const WEEKDAY_NAMES = [
@@ -40,18 +41,30 @@ export const formatClock = (minutes: number): string => {
 /** @param ms - Time left until the slot */
 export const countdownLabel = (ms: number): string => {
   const minutes = Math.ceil(ms / 60_000)
-  if (minutes <= 0) return 'On air now'
-  if (minutes >= 48 * 60) return `Airs in ${Math.floor(minutes / 1440)} d`
+  if (minutes <= 0) return clientText('On air now')
+  if (minutes >= 48 * 60)
+    return clientText('Airs in {days} d', {
+      days: Math.floor(minutes / 1440),
+    })
   const hours = Math.floor(minutes / 60)
   const rest = minutes % 60
-  if (hours === 0) return `Airs in ${rest} min`
-  return rest ? `Airs in ${hours} h ${rest} min` : `Airs in ${hours} h`
+  if (hours === 0) return clientText('Airs in {minutes} min', { minutes: rest })
+  return rest
+    ? clientText('Airs in {hours} h {minutes} min', { hours, minutes: rest })
+    : clientText('Airs in {hours} h', { hours })
 }
 
 const span = (minutes: number): string => {
   const hours = Math.floor(minutes / 60)
   const rest = minutes % 60
   return rest ? `${hours} h ${rest} min` : `${hours} h`
+}
+
+const japanGap = (gap: number): string => {
+  if (gap === 0) return clientText('Japan (JST) time')
+  return gap > 0
+    ? clientText('Japan (JST) is {gap} ahead', { gap: span(gap) })
+    : clientText('Japan (JST) is {gap} behind', { gap: span(-gap) })
 }
 
 /** City, UTC offset and distance to Japan of a time zone. */
@@ -65,9 +78,6 @@ export const zoneLabel = (timeZone: string, now: number) => {
   return {
     city: (timeZone.split('/').at(-1) ?? timeZone).replaceAll('_', ' '),
     offset: `UTC${sign}${hours}`,
-    japan:
-      gap === 0
-        ? 'Japan (JST) time'
-        : `Japan (JST) is ${span(Math.abs(gap))} ${gap > 0 ? 'ahead' : 'behind'}`,
+    japan: japanGap(gap),
   }
 }

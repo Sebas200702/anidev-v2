@@ -3,6 +3,9 @@
  *
  * @module domains/manga/mappers/chapter-page-blocks/helpers
  */
+import { localizeValue } from '@shared/i18n/format'
+import type { Locale } from '@shared/i18n/locales'
+import { translator } from '@shared/i18n/translate'
 import type { MangaFullDetails } from '@manga/types'
 import type {
   ItemNav,
@@ -12,17 +15,26 @@ import type { MetaItem } from '@player/components/meta-list/types'
 import type { PageChapter } from './types'
 
 /** `Chapter 118`, or the stored title. */
-export const chapterTitle = (number: number, title?: string | null): string =>
-  title?.trim() || `Chapter ${number}`
+export const chapterTitle = (
+  number: number,
+  title?: string | null,
+  locale?: Locale
+): string => title?.trim() || translator(locale)('Chapter {number}', { number })
 
 const toCard = (
   { id, number, title }: PageChapter,
   hrefFor: (chapterId: number | string) => string,
   isNext: boolean,
-  imageUrl?: string
+  imageUrl?: string,
+  locale?: Locale
 ): ItemNavCard => ({
-  label: `Ch. ${number}${isNext ? ' · Next' : ''}`,
-  title: chapterTitle(number, title),
+  label: [
+    translator(locale)('Ch. {number}', { number }),
+    isNext ? translator(locale)('Next') : '',
+  ]
+    .filter(Boolean)
+    .join(' · '),
+  title: chapterTitle(number, title, locale),
   href: hrefFor(id),
   imageUrl,
 })
@@ -33,7 +45,8 @@ export const buildChapterNav = (
   chapters: readonly PageChapter[],
   hrefFor: (chapterId: number | string) => string,
   /** The manga cover: chapters have no artwork of their own. */
-  imageUrl?: string
+  imageUrl?: string,
+  locale?: Locale
 ): ItemNav => {
   const ordered = [...chapters].sort((a, b) => a.number - b.number)
   const index = ordered.findIndex(({ id }) => id === chapterId)
@@ -41,8 +54,10 @@ export const buildChapterNav = (
   const previous = ordered[index - 1]
   const next = ordered[index + 1]
   return {
-    previous: previous ? toCard(previous, hrefFor, false, imageUrl) : undefined,
-    next: next ? toCard(next, hrefFor, true, imageUrl) : undefined,
+    previous: previous
+      ? toCard(previous, hrefFor, false, imageUrl, locale)
+      : undefined,
+    next: next ? toCard(next, hrefFor, true, imageUrl, locale) : undefined,
   }
 }
 
@@ -52,7 +67,10 @@ const countLabel = (chapters: number | null, volumes: number | null) =>
     .join(' · ')
 
 /** Score, authors, format with counts, status with year and magazine. */
-export const buildMangaMeta = (manga: MangaFullDetails): MetaItem[] => {
+export const buildMangaMeta = (
+  manga: MangaFullDetails,
+  locale?: Locale
+): MetaItem[] => {
   const counts = countLabel(manga.chapters, manga.volumes)
   const items: MetaItem[] = [
     {
@@ -63,11 +81,16 @@ export const buildMangaMeta = (manga: MangaFullDetails): MetaItem[] => {
     { icon: 'artist', label: manga.staff.map(({ name }) => name).join(' · ') },
     {
       icon: 'book',
-      label: [manga.type, counts].filter(Boolean).join(' · '),
+      label: [localizeValue(locale, manga.type), counts]
+        .filter(Boolean)
+        .join(' · '),
     },
     {
       icon: 'calendar',
-      label: [formatMangaStatus(manga.status), manga.year]
+      label: [
+        localizeValue(locale, formatMangaStatus(manga.status)),
+        manga.year,
+      ]
         .filter(Boolean)
         .join(' · '),
     },

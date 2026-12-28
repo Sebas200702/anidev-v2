@@ -21,6 +21,7 @@ import {
 } from './manage'
 import { nameOf } from './selectors'
 import { partySessionStore } from './store'
+import { clientText } from '@shared/i18n/translate/client'
 
 /** The control just pressed, for the question to point at. */
 const pressed = (): HTMLElement | undefined => {
@@ -46,7 +47,12 @@ const countOwn = (userId: string): number => {
 }
 
 const sayLost = (total: number) =>
-  `${total} ${total === 1 ? 'permission' : 'permissions'} of their own will be lost.`
+  clientText(
+    total === 1
+      ? '{count} permission of their own will be lost.'
+      : '{count} permissions of their own will be lost.',
+    { count: total }
+  )
 
 export const changeMemberRole = async (
   userId: string,
@@ -57,9 +63,12 @@ export const changeMemberRole = async (
   const isAgreed =
     own === 0 ||
     (await ask({
-      title: `Make ${name} ${role === 'dj' ? 'a DJ' : 'a listener'}?`,
+      title: clientText(
+        role === 'dj' ? 'Make {name} a DJ?' : 'Make {name} a listener?',
+        { name }
+      ),
       body: sayLost(own),
-      confirmLabel: 'Change role',
+      confirmLabel: clientText('Change role'),
     }))
   if (isAgreed) await setMemberRole(userId, role)
 }
@@ -69,9 +78,9 @@ export const resetPermissions = async (userId: string): Promise<void> => {
   if (own === 0) return
   const name = nameOf(partySessionStore.getState(), userId)
   const isAgreed = await ask({
-    title: `Reset ${name}'s permissions?`,
+    title: clientText("Reset {name}'s permissions?", { name }),
     body: sayLost(own),
-    confirmLabel: 'Reset',
+    confirmLabel: clientText('Reset'),
   })
   if (isAgreed) await resetMemberLevels(userId)
 }
@@ -85,9 +94,11 @@ export const applyListenerPreset = async (
   const isAgreed =
     matchPreset(listener) !== undefined ||
     (await ask({
-      title: `Apply "${preset.title}"?`,
-      body: 'Your own mix for listeners will be replaced.',
-      confirmLabel: 'Apply',
+      title: clientText('Apply "{title}"?', {
+        title: clientText(preset.title),
+      }),
+      body: clientText('Your own mix for listeners will be replaced.'),
+      confirmLabel: clientText('Apply'),
     }))
   if (isAgreed) await setRoleLevels({ listener: preset.levels })
 }
@@ -99,9 +110,9 @@ export const handOverRoom = async (
   const name = nameOf(partySessionStore.getState(), userId)
   const isAgreed = await ask({
     anchor: anchor ?? pressed(),
-    title: `Hand the room to ${name}?`,
-    body: 'Only they can give it back.',
-    confirmLabel: 'Make host',
+    title: clientText('Hand the room to {name}?', { name }),
+    body: clientText('Only they can give it back.'),
+    confirmLabel: clientText('Make host'),
     tone: 'default',
   })
   if (isAgreed) await makeHost(userId)
@@ -114,9 +125,9 @@ export const takeOutMember = async (
   const name = nameOf(partySessionStore.getState(), userId)
   const isAgreed = await ask({
     anchor: anchor ?? pressed(),
-    title: `Remove ${name} for good?`,
-    body: 'They cannot come back to this room.',
-    confirmLabel: 'Remove',
+    title: clientText('Remove {name} for good?', { name }),
+    body: clientText('They cannot come back to this room.'),
+    confirmLabel: clientText('Remove'),
   })
   if (isAgreed) await removeMember(userId)
 }
@@ -125,9 +136,12 @@ export const closeForEveryone = async (anchor?: HTMLElement): Promise<void> => {
   const total = partySessionStore.getState().members.length
   const isAgreed = await ask({
     anchor: anchor ?? pressed(),
-    title: 'Close the room for everyone?',
-    body: `${total} ${total === 1 ? 'person leaves' : 'people leave'} it.`,
-    confirmLabel: 'Close room',
+    title: clientText('Close the room for everyone?'),
+    body: clientText(
+      total === 1 ? '{count} person leaves it.' : '{count} people leave it.',
+      { count: total }
+    ),
+    confirmLabel: clientText('Close room'),
   })
   if (isAgreed) await closeRoom()
 }

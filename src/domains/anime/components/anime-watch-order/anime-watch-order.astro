@@ -31,7 +31,7 @@ interface Props {
 }
 
 const { entries } = Astro.props as Props
-const progress = getWatchOrderProgress(entries)
+const progress = getWatchOrderProgress(entries, Astro.locals.locale)
 const show = entries.length >= 2
 const t = translator(Astro.locals.locale)
 ---

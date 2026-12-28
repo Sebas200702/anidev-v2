@@ -18,6 +18,7 @@
  * <MangaChapterList malId={2} state={state} language="en" order="oldest" />
  * ```
  */
+import { translator } from '@shared/i18n/translate'
 import { SectionHeading } from '@components/section-heading'
 import { getLanguageLabel } from '@streaming/languages'
 import type { MangaChaptersState } from '@manga/services/manga-chapters'
@@ -63,6 +64,7 @@ const {
   mangaType,
   loaderPhase,
 } = Astro.props as Props
+const t = translator(Astro.locals.locale)
 const active =
   state.activeLanguage ?? language ?? state.chapters[0]?.language ?? ''
 const missingLabel = state.requestedLanguage
@@ -93,16 +95,19 @@ const queue = { title: title ?? 'Manga', language: active, artworkUrl, mangaType
   data-signature={`${chapters.length}:${chapters[0]?.id ?? ''}`}
   data-pending={String(state.pending || state.chapters.length === 0)}
 >
-  <SectionHeading headingId="chapters-heading" title="Chapters" kanji="話">
+  <SectionHeading headingId="chapters-heading" title={t('Chapters')} kanji="話">
     <div slot="meta" class="flex items-center gap-3 max-md:w-screen max-md:max-w-full max-md:flex-col max-md:items-start">
-      {chapters.length > 0 && <p class="plate-label">{chapters.length} chapters</p>}
+      {chapters.length > 0 && <p class="plate-label">{t('{count} chapters', { count: chapters.length })}</p>}
       <ChapterMenus languages={state.languages} active={active} order={order} basePath={basePath} />
     </div>
   </SectionHeading>
   {
     missingLabel && (
       <p role="status" data-manga-language-notice class="text-on-surface-muted mt-2 text-13">
-        No chapters in {missingLabel} yet. Showing {getLanguageLabel(active)}.
+        {t('No chapters in {missing} yet. Showing {shown}.', {
+          missing: missingLabel,
+          shown: getLanguageLabel(active),
+        })}
       </p>
     )
   }

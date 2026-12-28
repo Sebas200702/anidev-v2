@@ -7,6 +7,7 @@
  * catalog. While its item is the one playing, the cards show (and play) what
  * the queue holds on each side instead.
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { dispatch } from '@player/commands'
 import { getCurrentUid } from '@player/services/queue'
 import { playerStore } from '@player/stores/use-player-store/store'
@@ -51,7 +52,8 @@ const paintCard = (
   const label = find('data-nav-label')
   const title = find('data-nav-title')
   link.setAttribute('href', card.href)
-  const sideLabel = side === 'next' ? 'Next' : 'Previous'
+  const sideLabel =
+    side === 'next' ? clientText('Next') : clientText('Previous')
   link.setAttribute('aria-label', `${sideLabel}: ${card.title}`)
   if (thumb) paintThumb(thumb, card)
   if (label) label.textContent = card.label

@@ -33,7 +33,7 @@ const peak = Math.max(0, ...bars.map(({ value }) => value))
 const niceMax = getNiceMax(peak)
 const total = bars.reduce((sum, { value }) => sum + value, 0)
 const ticks = getTicks(peak)
-const summary = getDecadeSummary(bars, unit)
+const summary = getDecadeSummary(bars, unit, Astro.locals.locale)
 ---
 
 {

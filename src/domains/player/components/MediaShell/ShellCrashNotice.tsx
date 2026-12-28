@@ -6,6 +6,8 @@
  * hard fallback.
  */
 
+import { clientText } from '@shared/i18n/translate/client'
+
 const button =
   'focus-visible:outline-focus tap-target cursor-pointer rounded-editorial border-2 px-4 py-2 text-sm font-bold focus-visible:outline-2 focus-visible:outline-offset-2'
 
@@ -29,10 +31,10 @@ export function ShellCrashNotice({
     >
       <div className="flex flex-col gap-1">
         <h2 className="font-heading text-base font-bold text-neutral-50">
-          The player stopped working
+          {clientText('The player stopped working')}
         </h2>
         <p className="text-sm text-neutral-300">
-          Retry to start it again, or reload the page.
+          {clientText('Retry to start it again, or reload the page.')}
         </p>
       </div>
       <div className="flex flex-wrap justify-end gap-2">
@@ -41,14 +43,14 @@ export function ShellCrashNotice({
           onClick={onReload}
           className={`${button} border-border text-neutral-300 hover:bg-veil/10`}
         >
-          Reload page
+          {clientText('Reload page')}
         </button>
         <button
           type="button"
           onClick={onRetry}
           className={`${button} border-brand-500 bg-brand-600 hover:bg-brand-500 text-neutral-50`}
         >
-          Retry
+          {clientText('Retry')}
         </button>
       </div>
     </div>

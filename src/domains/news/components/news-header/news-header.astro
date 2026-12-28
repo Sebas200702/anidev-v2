@@ -7,6 +7,7 @@
  * @remarks The server writes the UTC date; `news-time` rewrites it with the
  * viewer's.
  */
+import { translator } from '@shared/i18n/translate'
 import Picture from '@components/picture/picture.astro'
 import { ViewSwitch } from '@components/view-switch'
 import { NewsMeta } from '@news/components/news-meta'
@@ -21,20 +22,21 @@ interface Props {
   lead?: NewsStory
 }
 
+const t = translator(Astro.locals.locale)
 const { today, lead } = Astro.props as Props
 ---
 
 <header class:list={['grid min-w-0 items-center gap-6', lead && 'lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:gap-10']}>
   <div class="flex min-w-0 flex-col gap-3">
     <h1 class="font-heading text-on-surface text-34 leading-none font-bold uppercase md:text-5xl">
-      News<span lang="ja" aria-hidden="true" class="text-brand-300 ml-3 text-2xl tracking-[0.2em]">速報</span>
+      {t('News')}<span lang="ja" aria-hidden="true" class="text-brand-300 ml-3 text-2xl tracking-[0.2em]">速報</span>
     </h1>
-    <p class="kicker" data-news-zoned="pending">Latest · <span data-news-weekday>{weekdayName(today)}</span></p>
+    <p class="kicker" data-news-zoned="pending">{t('Latest')} · <span data-news-weekday>{weekdayName(today, Astro.locals.locale)}</span></p>
     <p data-news-zoned="pending" class="font-heading text-on-surface text-52 leading-none font-bold md:text-64 xl:text-84">
       <span data-news-date>{Number(today.slice(8))}</span>{' '}
-      <span data-news-month class="text-brand-300">{monthShort(today)}</span>
+      <span data-news-month class="text-brand-300">{monthShort(today, Astro.locals.locale)}</span>
     </p>
-    <p class="text-on-surface-muted max-w-sm">Anime, manga and music news, next to everything our catalog knows about each title.</p>
+    <p class="text-on-surface-muted max-w-sm">{t('Anime, manga and music news, next to everything our catalog knows about each title.')}</p>
     <ViewSwitch name="news-view" class="self-start" />
   </div>
   {
@@ -52,7 +54,7 @@ const { today, lead } = Astro.props as Props
             </span>
           )}
           <span class="flex min-w-0 flex-col gap-2">
-            <span class="plate-label text-on-surface">Lead story</span>
+            <span class="plate-label text-on-surface">{t('Lead story')}</span>
             <h2 class="font-heading text-on-surface text-22 leading-tight font-bold wrap-anywhere md:text-3xl">{lead.card.title}</h2>
             <NewsMeta card={lead.card} />
             <span class="text-on-surface line-clamp-2 text-sm">{lead.card.standfirst}</span>

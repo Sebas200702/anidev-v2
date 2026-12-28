@@ -10,6 +10,7 @@
  *
  * @see {@link DesignSystem}
  */
+import { translator } from '@shared/i18n/translate'
 import AnimeCard from '@anime/components/anime-card/anime-card.astro'
 import { DesignSystem } from '@components/design-system'
 import Base from '@layouts/base-layout.astro'
@@ -29,9 +30,10 @@ import {
   tileSpecimen,
 } from './_design-system-specimens'
 
+const t = translator(Astro.locals.locale)
 const metadata = {
-  title: 'Design system - AniDev',
-  description: 'The tokens, type and pieces AniDev is built with.',
+  title: `${t('Design system')} - AniDev`,
+  description: t('The tokens, type and pieces AniDev is built with.'),
   imageUrl: '',
 }
 ---

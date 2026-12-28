@@ -8,6 +8,7 @@
  * language.
  * With auto-play next off the next card only suggests: no countdown.
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { CARD_GROUND, CardBody } from './CardBody'
 import { COMPACT_TICKET, GHOST_TICKET, LIGHT_TICKET } from './Tickets'
 
@@ -39,15 +40,20 @@ export function NextEpisodeCard({
   onPlay,
   onCancel,
 }: Readonly<NextEpisodeCardProps>) {
-  let playLabel = 'Play next'
-  if (isAsking) playLabel = 'Keep watching'
-  else if (isAuto) playLabel = `Play now · ${seconds} s`
-  const kicker = isAsking ? 'Still there?' : 'Next'
+  let playLabel = clientText('Play next')
+  if (isAsking) playLabel = clientText('Keep watching')
+  else if (isAuto)
+    playLabel = clientText('Play now · {seconds} s', { seconds: seconds ?? 0 })
+  const kicker = isAsking ? clientText('Still there?') : clientText('Next')
   return (
     <div className={CARD_GROUND}>
       <CardBody
         imageUrl={imageUrl}
-        meta={number === undefined ? kicker : `${kicker} · Ep. ${number}`}
+        meta={
+          number === undefined
+            ? kicker
+            : `${kicker} · ${clientText('Ep. {number}', { number })}`
+        }
         title={title}
         remaining={isAuto ? remaining : undefined}
       >
@@ -63,7 +69,7 @@ export function NextEpisodeCard({
           className={`${GHOST_TICKET} ${COMPACT_TICKET}`}
           onClick={onCancel}
         >
-          Cancel
+          {clientText('Cancel')}
         </button>
       </CardBody>
     </div>

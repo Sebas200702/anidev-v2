@@ -5,6 +5,8 @@
  * @module domains/player/components/SettingsAside/pieces/SettingsSegmented
  */
 
+import { clientText } from '@shared/i18n/translate/client'
+
 export interface SettingsSegmentedProps<T extends string | number> {
   title?: string
   value: T
@@ -40,7 +42,7 @@ export function SettingsSegmented<T extends string | number>({
             onClick={() => onChange(option)}
             className="focus-visible:outline-focus font-label h-8 min-w-0 flex-auto cursor-pointer truncate rounded-editorial border border-neutral-600 px-2 text-11 tracking-[0.06em] text-neutral-300 transition-colors hover:border-neutral-300 hover:text-neutral-100 focus-visible:outline-2 pointer-coarse:h-10 disabled:cursor-not-allowed aria-pressed:border-brand-300 aria-pressed:bg-brand-950 aria-pressed:text-brand-300"
           >
-            {label}
+            {clientText(label)}
           </button>
         ))}
       </div>

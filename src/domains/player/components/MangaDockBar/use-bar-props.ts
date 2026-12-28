@@ -4,6 +4,7 @@
  * @module domains/player/components/MangaDockBar/use-bar-props
  * @remarks Also read by the immersive bars (counter, track, thumbnails).
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { toggleImmersive } from '@player/components/MangaReader/immersive'
 import {
   getMangaControls,
@@ -37,7 +38,10 @@ export function useMangaBarProps(): MangaDockBarViewProps | null {
     position: visible[0] ?? 0,
     total: state.total,
     direction: reading.direction,
-    item: `Ch. ${state.chapterNumber ?? '—'} — ${item.title}`,
+    item: clientText('Ch. {number} — {title}', {
+      number: state.chapterNumber ?? '—',
+      title: item.title,
+    }),
     summary: buildMangaSummary({
       language,
       direction: reading.direction,

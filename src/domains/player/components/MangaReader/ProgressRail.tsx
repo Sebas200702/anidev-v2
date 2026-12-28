@@ -7,6 +7,7 @@
  * on the bottom edge that grows from the right in RTL. Continuous vertical
  * reading gets a 3px rail on the right edge plus a "PAGE 4 / 38" chip.
  */
+import { clientText } from '@shared/i18n/translate/client'
 import type { ReadingDirection } from '@player/engines/manga'
 
 /** Props of {@link ProgressRail}. */
@@ -39,7 +40,7 @@ export function ProgressRail(props: Readonly<ProgressRailProps>) {
           data-manga-rail-chip
           className="font-label bg-surface/75 rounded-editorial pointer-events-none absolute right-2.5 bottom-2.5 z-[4] px-1.5 py-0.5 text-10 tracking-[0.1em] text-neutral-50 uppercase"
         >
-          Page {position + 1} / {total}
+          {clientText('Page')} {position + 1} / {total}
         </span>
       </>
     )

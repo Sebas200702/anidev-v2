@@ -7,6 +7,7 @@
  * plus previous and next chapter tickets. Never an error, never a retry, and
  * it never names a source.
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { TICKET_CLASS } from '@player/components/TicketMenu'
 import { playbackControls } from '@player/services/coordinator'
 
@@ -29,14 +30,16 @@ export function EmptyChapter(props: Readonly<EmptyChapterProps>) {
     >
       <div className="flex w-[min(480px,100%)] flex-col items-center gap-3.5 text-center">
         <p className="text-15 text-neutral-300">
-          No sources found for this chapter. Try again in a moment.
+          {clientText(
+            'No sources found for this chapter. Try again in a moment.'
+          )}
         </p>
         <button
           type="button"
           onClick={playbackControls.retry}
           className={TICKET_CLASS}
         >
-          Try again
+          {clientText('Try again')}
         </button>
         <div className="flex gap-2.5">
           <button
@@ -45,7 +48,7 @@ export function EmptyChapter(props: Readonly<EmptyChapterProps>) {
             onClick={props.onPrevious}
             className={`${TICKET_CLASS} ${DISABLED}`}
           >
-            ← Prev. ch.
+            {clientText('← Prev. ch.')}
           </button>
           <button
             type="button"
@@ -53,7 +56,7 @@ export function EmptyChapter(props: Readonly<EmptyChapterProps>) {
             onClick={props.onNext}
             className={`${TICKET_CLASS} ${DISABLED} border-dashed border-neutral-300`}
           >
-            Next ch. →
+            {clientText('Next ch. →')}
           </button>
         </div>
       </div>

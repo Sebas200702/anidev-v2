@@ -14,6 +14,7 @@
  * <DiscordInvite />
  * ```
  */
+import { translator } from '@shared/i18n/translate'
 import crew from './crew.svg?raw'
 import {
   DISCORD_DIALOGUE,
@@ -26,21 +27,23 @@ import './discord.css'
 import './discord-wide.css'
 
 const { href = DISCORD_INVITE } = Astro.props as Props
+
+const t = translator(Astro.locals.locale)
 ---
 
 {href && (
   <section aria-labelledby="discord-invite-heading" class="discord">
     <div class="discord-text">
-      <h2 id="discord-invite-heading" class="discord-title">Come talk anime</h2>
-      <p class="discord-copy">Episodes, chapters and openings. Bring your take.</p>
+      <h2 id="discord-invite-heading" class="discord-title">{t('Come talk anime')}</h2>
+      <p class="discord-copy">{t('Episodes, chapters and openings. Bring your take.')}</p>
       <a href={href} class="button-primary discord-join">
         {DiscordIcon && <DiscordIcon className="size-5" aria-hidden="true" />}
-        Join the Discord
+        {t('Join the Discord')}
       </a>
     </div>
-    <div class="discord-group" role="img" aria-label={DISCORD_PICTURE_LABEL}>
+    <div class="discord-group" role="img" aria-label={t(DISCORD_PICTURE_LABEL)}>
       {DISCORD_DIALOGUE.map((line, index) => (
-        <p class={`discord-say discord-say-${index + 1}`}>{line}</p>
+        <p class={`discord-say discord-say-${index + 1}`}>{t(line)}</p>
       ))}
       <span class="pixel-scene discord-crew" set:html={crew} />
     </div>

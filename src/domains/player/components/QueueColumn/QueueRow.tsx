@@ -10,6 +10,7 @@
  * the row or the grip move it. While dragged the row leaves the flow
  * (`fixed`) and a placeholder holds its slot.
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { IconGripVertical } from '@tabler/icons-react'
 import { ICON_BUTTON, QueueRowActions, REVEAL } from './QueueRowActions'
 import { QueueThumb } from './QueueThumb'
@@ -90,7 +91,7 @@ export function QueueRow({
           <button
             type="button"
             data-queue-grip
-            aria-label={`Reorder ${title}`}
+            aria-label={clientText('Reorder {title}', { title })}
             onPointerDown={(event) => editing.onGripDown?.(event, uid)}
             onKeyDown={onKeyDown}
             className={`${ICON_BUTTON} -ml-1.5 w-6! cursor-grab touch-none active:cursor-grabbing ${REVEAL}`}
@@ -101,7 +102,9 @@ export function QueueRow({
         <button
           type="button"
           aria-current={isCurrent ? 'true' : undefined}
-          aria-label={isCurrent ? undefined : `Play ${title}`}
+          aria-label={
+            isCurrent ? undefined : clientText('Play {title}', { title })
+          }
           onClick={() => onSelect(uid)}
           onKeyDown={onKeyDown}
           className="focus-visible:outline-focus flex min-w-0 flex-1 cursor-pointer items-center gap-2.5 rounded-editorial text-left focus-visible:outline-2 focus-visible:outline-offset-2"

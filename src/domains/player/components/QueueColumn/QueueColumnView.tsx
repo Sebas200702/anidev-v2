@@ -1,58 +1,21 @@
 /**
  * QueueColumnView — the editable queue list, presentational.
- *
  * @module domains/player/components/QueueColumn/QueueColumnView
- * @remarks
- * One component for every container (side column, drawer, bottom sheet):
+ * @remarks One component for every container (side column, drawer, bottom sheet):
  * one heading line with the totals and the mode buttons, then "Now playing",
  * "Up next" and "History" (shared-patterns 15.2). Upcoming rows
  * reorder by drag and by Alt+Up / Alt+Down, with an `aria-live` note.
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { useEffect, useRef } from 'react'
 import { QueueColumnHeader, QueueEmpty } from './QueueColumnHeader'
 import { QueueCrossfade, QueueModes, SaveButton } from './QueueControls'
 import { QueueGroup } from './QueueGroup'
-import type { QueueRowData, QueueRowEditing } from './QueueRow'
+import type { QueueRowEditing } from './QueueRow'
+import type { QueueColumnViewProps } from './column-types'
 import { useQueueDrag } from './use-queue-drag'
-import type { SaveAsPlaylist } from './use-save-as-playlist'
 
-/** Everything the column can do to the queue. */
-export interface QueueActions {
-  onSelect: (uid: string) => void
-  onRemove: (uid: string) => void
-  onPlayNext: (uid: string) => void
-  /** Moves a row to an index among the upcoming rows. */
-  onMove: (uid: string, upcomingIndex: number) => void
-  onKeyMove: (uid: string, key: 'ArrowUp' | 'ArrowDown') => void
-  /** `anchor`: the button the question points at. */
-  onClear: (anchor?: HTMLElement) => void
-  onClearHistory: (anchor?: HTMLElement) => void
-  onShuffle: () => void
-  onRepeat: () => void
-  onCrossfade: (seconds: number) => void
-}
-
-/** Props of {@link QueueColumnView}. */
-export interface QueueColumnViewProps {
-  current?: QueueRowData
-  upcoming: QueueRowData[]
-  history: QueueRowData[]
-  /** Right side of the heading, for example `9 items · 52 min`. */
-  summary: string
-  isShuffle: boolean
-  repeat: 'off' | 'all' | 'one'
-  /** Manga queues: the manga the chapters come from. */
-  playingFrom?: string
-  /** More items waiting to be queued, for example `Loading more as you watch · 310 more episodes`. */
-  moreLabel?: string
-  crossfadeSeconds: number
-  canCrossfade: boolean
-  /** Live-region text announcing a keyboard move. */
-  announcement?: string
-  actions: QueueActions
-  /** "Save as playlist"; absent where the queue cannot be saved. */
-  playlist?: SaveAsPlaylist
-}
+export type { QueueActions, QueueColumnViewProps } from './column-types'
 
 /** Up next and History each scroll on their own, 3 : 2 of the column.
  * History keeps its share even while empty: the server cannot know it (it
@@ -100,7 +63,7 @@ export function QueueColumnView(props: Readonly<QueueColumnViewProps>) {
       ) : null}
       {props.playingFrom ? (
         <span className="font-label truncate text-10 tracking-[0.06em] text-brand-300">
-          Playing from · {props.playingFrom}
+          {clientText('Playing from ·')} {props.playingFrom}
         </span>
       ) : null}
       <div data-queue-list className="flex min-h-0 flex-1 flex-col gap-3">
@@ -109,30 +72,35 @@ export function QueueColumnView(props: Readonly<QueueColumnViewProps>) {
         ) : (
           <>
             <QueueGroup
-              title="Now playing"
+              title={clientText('Now playing')}
               rows={current ? [current] : []}
               onSelect={actions.onSelect}
             />
             <QueueGroup
-              title={`Up next · ${upcoming.length}`}
+              title={clientText('Up next · {value}', {
+                value: upcoming.length,
+              })}
               rows={upcoming}
               onSelect={actions.onSelect}
               editing={editing}
               drag={drag}
               listRef={listRef}
               scrollRef={scrollerRef}
-              action={{ label: 'Clear', onClick: actions.onClear }}
+              action={{ label: clientText('Clear'), onClick: actions.onClear }}
               className={SHARE.upcoming}
               listClassName={LIST_SCROLL}
             />
             <QueueGroup
-              title={`History · ${history.length}`}
+              title={clientText('History · {count}', { count: history.length })}
               rows={history}
               onSelect={actions.onSelect}
-              action={{ label: 'Clear', onClick: actions.onClearHistory }}
+              action={{
+                label: clientText('Clear'),
+                onClick: actions.onClearHistory,
+              }}
               className={SHARE.history}
               listClassName={LIST_SCROLL}
-              emptyText="What you play shows up here."
+              emptyText={clientText('What you play shows up here.')}
             />
           </>
         )}

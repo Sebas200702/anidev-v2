@@ -11,6 +11,7 @@
  *
  * @see {@link initMangaShelf}
  */
+import { translator } from '@shared/i18n/translate'
 import { ClosingCta, CtaHeading } from '@components/closing-cta'
 import { Icon } from '@components/icon'
 import { IconBook2 } from '@components/icon/icons'
@@ -24,16 +25,17 @@ interface Props {
 }
 
 const { items } = Astro.props as Props
+const t = translator(Astro.locals.locale)
 const heights = ['h-64 lg:h-96', 'h-68 lg:h-102', 'h-62 lg:h-92']
 const spine = 'group peer bg-surface has-focus-visible:outline-brand-300 relative w-14 shrink-0 cursor-pointer overflow-hidden has-checked:w-44 has-focus-visible:outline-3 has-focus-visible:-outline-offset-3 lg:w-18 lg:has-checked:w-64'
-const heading = { id: 'pull-one', title: ['Pull one from the shelf'], kicker: 'Manga you can open here', kanji: '本棚' }
+const heading = { id: 'pull-one', title: [t('Pull one from the shelf')], kicker: t('Manga you can open here'), kanji: '本棚' }
 ---
 
 <ClosingCta headingId="pull-one" tone="neutral">
   {items.length === 0 ? (
     <div class="flex flex-col items-start gap-6">
       <CtaHeading {...heading} />
-      <a href="/search/manga" class="button-primary min-h-11">Browse manga</a>
+      <a href="/search/manga" class="button-primary min-h-11">{t('Browse manga')}</a>
     </div>
   ) : (
     <form data-manga-shelf class="relative flex flex-col gap-6 pb-12">
@@ -54,18 +56,18 @@ const heading = { id: 'pull-one', title: ['Pull one from the shelf'], kicker: 'M
             <div class="absolute inset-x-0 top-32 hidden flex-col gap-3 peer-has-checked:flex lg:top-0 lg:left-auto lg:w-100">
               <div>
                 <p class="font-heading line-clamp-1 text-2xl font-bold lg:text-4xl">{work.title}</p>
-                <p class="plate-label">Volume pulled</p>
+                <p class="plate-label">{t('Volume pulled')}</p>
               </div>
               <div class="flex flex-wrap gap-3">
-                <a href={buildChapterHref(work.malId, work.chapterId)} class="button-primary min-h-11"><Icon icon={IconBook2} aria-hidden="true" class="size-4" />Read chapter {work.chapterNumber}</a>
-                <button type="reset" class="button-secondary min-h-11">Put it back</button>
+                <a href={buildChapterHref(work.malId, work.chapterId)} class="button-primary min-h-11"><Icon icon={IconBook2} aria-hidden="true" class="size-4" />{t('Read chapter {number}', { number: work.chapterNumber })}</a>
+                <button type="reset" class="button-secondary min-h-11">{t('Put it back')}</button>
               </div>
             </div>
-            <p class="absolute right-0 bottom-0 hidden text-right text-sm peer-has-checked:block">{work.title} is out. Pull another, or put it back.</p>
+            <p class="absolute right-0 bottom-0 hidden text-right text-sm peer-has-checked:block">{t('{title} is out. Pull another, or put it back.', { title: work.title })}</p>
           </li>
         ))}
       </ul>
-      <p class="absolute right-0 bottom-0 text-sm in-[form:has(input:checked)]:hidden">Pull a spine.</p>
+      <p class="absolute right-0 bottom-0 text-sm in-[form:has(input:checked)]:hidden">{t('Pull a spine.')}</p>
     </form>
   )}
 </ClosingCta>

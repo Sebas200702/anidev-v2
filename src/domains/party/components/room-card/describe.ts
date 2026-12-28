@@ -3,17 +3,21 @@
  */
 import type { PartyRoomPreview } from '@party/services/preview'
 import { describeCrowd, KIND_LABELS } from '@party/utils/describe-room'
+import { plain, type Say } from '@party/utils/say'
 
 /** The two lines of a tile: "Episode · 5 watching" and what plays. */
 export const describeRoom = (
   count: number,
-  nowPlaying: PartyRoomPreview['nowPlaying']
+  nowPlaying: PartyRoomPreview['nowPlaying'],
+  say: Say = plain
 ) => {
-  const crowd = describeCrowd(count, nowPlaying?.kind)
+  const crowd = describeCrowd(count, nowPlaying?.kind, say)
   return {
-    crowd: nowPlaying ? `${KIND_LABELS[nowPlaying.kind]} · ${crowd}` : crowd,
+    crowd: nowPlaying
+      ? `${say(KIND_LABELS[nowPlaying.kind])} · ${crowd}`
+      : crowd,
     playing: nowPlaying
       ? [nowPlaying.title, nowPlaying.subtitle].filter(Boolean).join(', ')
-      : 'Picking what to play',
+      : say('Picking what to play'),
   }
 }

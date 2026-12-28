@@ -7,6 +7,7 @@
  * while someone is elsewhere with a room on. The whole band is the way back to
  * the room, where its people, permissions and chat are.
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { Picture } from '@components/picture/Picture'
 import type { RoomPerson } from '@player/services/room-session'
 import { IconTicket } from '@tabler/icons-react'
@@ -32,8 +33,14 @@ export function RoomStripView({
   isDocked = false,
 }: Readonly<RoomStripViewProps>) {
   const rest = people.length - SHOWN
-  const asking = waiting > 0 ? `, ${waiting} waiting for you` : ''
-  const label = `Back to the room ${name}${asking}`
+  const asking =
+    waiting > 0
+      ? clientText(', {count} waiting for you', { count: waiting })
+      : ''
+  const label = clientText('Back to the room {code}{asking}', {
+    code: name,
+    asking,
+  })
   return (
     <a
       href={href}
@@ -46,7 +53,12 @@ export function RoomStripView({
       </span>
       {waiting > 0 ? (
         <span className="font-label text-brand-900 shrink-0 rounded-full bg-neutral-50 px-2 py-0.5 text-xs font-bold">
-          {waiting} waiting{isDocked ? ' for you' : ''}
+          {clientText(
+            isDocked ? '{count} waiting for you' : '{count} waiting',
+            {
+              count: waiting,
+            }
+          )}
         </span>
       ) : null}
       <span aria-hidden="true" className="flex -space-x-1.5">
@@ -76,7 +88,7 @@ export function RoomStripView({
       </span>
       {isDocked ? (
         <span className="font-label shrink-0 text-xs font-bold underline underline-offset-4">
-          Open the room
+          {clientText('Open the room')}
         </span>
       ) : null}
     </a>

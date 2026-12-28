@@ -7,6 +7,9 @@
  * @remarks
  * `./draw-sound` draws the curve in the browser, from the stored bands.
  */
+import { translator } from '@shared/i18n/translate'
+
+const t = translator(Astro.locals.locale)
 const LINES = [-12, -6, 0, 6, 12]
 const MARKS = [
   { hertz: '100', x: 75 },
@@ -16,7 +19,7 @@ const MARKS = [
 ---
 
 <div class="absolute inset-0 flex flex-col justify-center gap-3 px-4 md:px-7">
-  <svg viewBox="0 0 320 120" role="img" aria-label="Equalizer response" class="h-auto max-h-60 w-full">
+  <svg viewBox="0 0 320 120" role="img" aria-label={t('Equalizer response')} class="h-auto max-h-60 w-full">
     {LINES.map((db) => <line x1="0" x2="320" y1={60 - (db / 18) * 56} y2={60 - (db / 18) * 56} class:list={['stroke-border', db === 0 && 'stroke-border-strong']} stroke-width="1" vector-effect="non-scaling-stroke" />)}
     <path data-preview-curve fill="none" class="stroke-brand-500" stroke-width="3" stroke-linejoin="miter" vector-effect="non-scaling-stroke"></path>
     {MARKS.map(({ hertz, x }) => <text x={x} y="116" text-anchor="middle" class="fill-on-surface-muted text-8">{hertz}</text>)}

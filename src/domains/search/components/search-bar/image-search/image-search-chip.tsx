@@ -10,6 +10,7 @@
  * camera icon labelled "Image" for a shared link) with an "×" that clears
  * the image. Text search renders nothing.
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { Picture } from '@components/picture/Picture'
 import { IconCamera, IconLoader2, IconX } from '@tabler/icons-react'
 import { useEffect, useState } from 'react'
@@ -48,13 +49,17 @@ export function ImageSearchChip({ imageId }: Props) {
     return (
       <span role="status" className={`${CHIP} border-brand-700 pl-1.5`}>
         <IconCamera aria-hidden="true" className="size-4" />
-        Drop image to search
+        {clientText('Drop image to search')}
       </span>
     )
   }
   if (live?.loading) {
     return (
-      <span role="status" className={CHIP} aria-label="Searching by image">
+      <span
+        role="status"
+        className={CHIP}
+        aria-label={clientText('Searching by image')}
+      >
         {live.previewUrl ? (
           <Picture
             imageUrl={live.previewUrl}
@@ -80,7 +85,7 @@ export function ImageSearchChip({ imageId }: Props) {
       {saved ? (
         <Picture
           imageUrl={saved}
-          alt="Your search"
+          alt={clientText('Your search')}
           optimize={false}
           placeholder={false}
           loading="eager"
@@ -89,13 +94,13 @@ export function ImageSearchChip({ imageId }: Props) {
       ) : (
         <>
           <IconCamera aria-hidden="true" className="size-4" />
-          Image
+          {clientText('Image')}
         </>
       )}
       <a
         href={IMAGE_CLEAR_HREF}
-        aria-label="Clear image"
-        title="Clear image"
+        aria-label={clientText('Clear image')}
+        title={clientText('Clear image')}
         className="text-on-surface-muted hover:text-on-surface focus-visible:outline-focus grid size-5 place-items-center focus-visible:outline-2"
       >
         <IconX aria-hidden="true" className="size-3.5" />

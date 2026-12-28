@@ -7,6 +7,7 @@
  * @remarks
  * Without an `item` it is the blank copy the script fills with search results.
  */
+import { translator } from '@shared/i18n/translate'
 import { Icon } from '@components/icon'
 import { IconCheck } from '@components/icon/icons'
 import type { FavoriteItem } from '@user/mappers/favorite-item'
@@ -53,6 +54,6 @@ import Picture from '@components/picture/picture.astro'
   <span
     data-card-meta
     class="card-meta empty:hidden"
-    set:text={item ? getCardLine(item) : ''}
+    set:text={item ? getCardLine(item, translator(Astro.locals.locale)) : ''}
   />
 </button>

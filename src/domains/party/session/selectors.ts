@@ -11,6 +11,7 @@ import type {
   PartyPermissionLevels,
 } from '@party/types'
 import type { PartyMember, PartySessionState } from './types'
+import { clientText } from '@shared/i18n/translate/client'
 
 export const selectMe = (state: PartySessionState): PartyMember | undefined =>
   state.members.find((member) => member.userId === state.userId)
@@ -62,4 +63,5 @@ export const adderOf = (
 }
 
 export const nameOf = (state: PartySessionState, userId: string): string =>
-  state.members.find((member) => member.userId === userId)?.name ?? 'Someone'
+  state.members.find((member) => member.userId === userId)?.name ??
+  clientText('Someone')

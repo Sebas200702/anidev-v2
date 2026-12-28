@@ -15,6 +15,7 @@ import type { PartyRoomPreview } from '@party/services/preview'
 import { describeRoom } from './describe'
 import { wayIn } from '@party/utils/way-in'
 import RoomArt from './room-art.astro'
+import { translator } from '@shared/i18n/translate'
 
 interface Props {
   room: PartyRoomPreview
@@ -22,9 +23,11 @@ interface Props {
   isGuest?: boolean
 }
 
+const t = translator(Astro.locals.locale)
+
 const { code, name, memberCount, people, nowPlaying } = Astro.props.room
 const href = wayIn(code, Astro.props.isGuest === true)
-const { crowd, playing } = describeRoom(memberCount, nowPlaying)
+const { crowd, playing } = describeRoom(memberCount, nowPlaying, t)
 ---
 
 <CardTile title={name} titleHref={href} meta={crowd} shape="wide" class="max-w-none!">
@@ -34,7 +37,7 @@ const { crowd, playing } = describeRoom(memberCount, nowPlaying)
     <div class="flex items-center justify-between gap-2.5">
       <AvatarStack people={people} total={memberCount} max={3} />
       <span aria-hidden="true" class="button-secondary min-h-11 px-4!">
-        Join
+        {t('Join')}
         <Icon icon={IconArrowRight} class="size-4" />
       </span>
     </div>

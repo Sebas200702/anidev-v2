@@ -3,6 +3,7 @@
  *
  * @module domains/user/components/onboarding-theme/delete-theme
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { confirmAction } from '@components/confirm'
 import { toast } from '@components/toaster'
 import { type Appearance, MAX_CUSTOM_THEMES } from '@utils/theme'
@@ -28,9 +29,11 @@ export const deleteTheme = async ({
   const name = get().customThemes.find((theme) => theme.id === id)?.name
   const answer = await confirmAction({
     anchor: button,
-    title: 'Delete theme?',
-    body: `"${name}" is removed from your themes.`,
-    confirmLabel: 'Delete',
+    title: clientText('Delete theme?'),
+    body: clientText('"{name}" is removed from your themes.', {
+      name: name ?? '',
+    }),
+    confirmLabel: clientText('Delete'),
     tone: 'default',
   })
   if (!answer) return false
@@ -41,8 +44,8 @@ export const deleteTheme = async ({
       toast({
         id: 'theme-deleted',
         kind: 'error',
-        title: 'Could not bring the theme back',
-        detail: 'You have no room for another theme',
+        title: clientText('Could not bring the theme back'),
+        detail: clientText('You have no room for another theme'),
       })
       return
     }
@@ -51,9 +54,9 @@ export const deleteTheme = async ({
   toast({
     id: 'theme-deleted',
     kind: 'removed',
-    title: 'Theme deleted',
+    title: clientText('Theme deleted'),
     detail: name,
-    action: { label: 'Undo', run: undo },
+    action: { label: clientText('Undo'), run: undo },
   })
   return true
 }

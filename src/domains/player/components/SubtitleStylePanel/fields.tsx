@@ -3,6 +3,7 @@
  *
  * @module domains/player/components/SubtitleStylePanel/fields
  */
+import { clientText } from '@shared/i18n/translate/client'
 import type { ReactNode } from 'react'
 import {
   SegmentedGroup,
@@ -60,7 +61,7 @@ export function SelectBox<T extends string>({
     >
       {options.map((option) => (
         <option key={option} value={option} className="bg-surface-raised">
-          {text[option]}
+          {clientText(text[option])}
         </option>
       ))}
     </select>

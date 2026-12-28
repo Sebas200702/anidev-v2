@@ -3,6 +3,7 @@
  *
  * @module domains/player/services/manga-session/context
  */
+import { clientText } from '@shared/i18n/translate/client'
 import type { MangaReaderEngine } from '@player/engines/manga'
 import type { MangaChapterInfo } from '@player/manga-sources'
 import { findChapterContext, findNeighbourElsewhere } from './chapters'
@@ -60,7 +61,10 @@ export const refreshChapterContext = async (
   const missing = engine?.getUnavailableLanguage()
   if (missing) {
     store.setState({
-      languageNotice: `Chapter ${context.number ?? ''} is not available in ${missing.toUpperCase()}.`,
+      languageNotice: clientText(
+        'Chapter {number} is not available in {language}.',
+        { number: context.number ?? '', language: missing.toUpperCase() }
+      ),
     })
   }
 }

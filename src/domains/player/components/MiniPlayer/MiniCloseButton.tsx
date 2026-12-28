@@ -3,12 +3,13 @@
  *
  * @module domains/player/components/MiniPlayer/MiniCloseButton
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { IconX } from '@tabler/icons-react'
 import { MINI_BUTTON } from './MiniTransport'
 
 export function MiniCloseButton({
   onClose,
-  label = 'Close player',
+  label = clientText('Close player'),
 }: Readonly<{ onClose: (anchor: HTMLElement) => void; label?: string }>) {
   return (
     <button

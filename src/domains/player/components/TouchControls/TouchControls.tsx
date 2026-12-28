@@ -13,6 +13,7 @@
  * the next-episode card (`z-20`) stay above the scrim and the transport, and
  * below the two bars.
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { Timeline } from '@player/components/Timeline'
 import { formatClock, formatDuration } from '@player/utils/format-time'
 import { SeekFlash } from './SeekFlash'
@@ -56,7 +57,11 @@ export function TouchControls(props: Readonly<TouchControlsProps>) {
             type="button"
             data-touch-surface
             data-player-region
-            aria-label={isVisible ? 'Hide controls' : 'Show controls'}
+            aria-label={
+              isVisible
+                ? clientText('Hide controls')
+                : clientText('Show controls')
+            }
             onClick={onClick}
             className="focus-visible:outline-focus pointer-events-auto absolute inset-0 z-10 touch-manipulation focus-visible:outline-2 focus-visible:-outline-offset-4"
           />

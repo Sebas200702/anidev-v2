@@ -3,6 +3,8 @@
  *
  * @module domains/manga/components/manga-related/helpers
  */
+import type { Locale } from '@shared/i18n/locales'
+import { localizeValue } from '@shared/i18n/format'
 import type { AnimeCard } from '@anime/types'
 import type { MangaRelatedWork } from '@manga/mappers/manga-related'
 import {
@@ -46,8 +48,16 @@ export const buildRelatedItems = (
 }
 
 /** The same items as catalog list rows, the relation leading the meta line. */
-export const toRelatedRows = (items: RelatedItem[]): SearchResultRow[] =>
+export const toRelatedRows = (
+  items: RelatedItem[],
+  locale?: Locale
+): SearchResultRow[] =>
   items.map(({ label, anime, row }) => {
     const base = anime ? mapAnimeListRows([anime])[0] : row
-    return { ...base, meta: [label, base.meta].filter(Boolean).join(' · ') }
+    return {
+      ...base,
+      meta: [localizeValue(locale, label), base.meta]
+        .filter(Boolean)
+        .join(' · '),
+    }
   })

@@ -7,6 +7,7 @@
  * becomes a toast. What is still going on (loading, the sleep warning) stays
  * on the frame.
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { toast, type ToastKind } from '@components/toaster'
 import type { StoreApi } from 'zustand/vanilla'
 import {
@@ -40,12 +41,14 @@ export const startNoticeToasts = (): (() => void) => {
   const stops = [
     episodeSessionStore.subscribe(({ notice }, previous) => {
       if (!notice || notice === previous.notice) return
-      const kind = notice.startsWith('Could not') ? 'error' : 'info'
+      const failed = clientText('Could not switch to {name}', { name: '' })
+      const kind = notice.startsWith(failed) ? 'error' : 'info'
       toast({ id: 'episode-notice', kind, title: notice })
     }),
     musicSessionStore.subscribe(({ notice }, previous) => {
       if (!notice || notice === previous.notice) return
-      toast({ id: 'music-notice', ...MUSIC[notice] })
+      const { kind, title } = MUSIC[notice]
+      toast({ id: 'music-notice', kind, title: clientText(title) })
     }),
   ]
   return () => {

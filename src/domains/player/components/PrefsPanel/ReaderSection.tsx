@@ -3,6 +3,7 @@
  *
  * @module domains/player/components/PrefsPanel/ReaderSection
  */
+import { clientText } from '@shared/i18n/translate/client'
 import type { PageAnimation } from '@player/utils/manga-animation'
 import {
   BRIGHTNESS_RANGE,
@@ -35,10 +36,10 @@ export function ReaderSection(props: Readonly<ReaderSectionProps>) {
   const { visual } = props
   return (
     <div className="flex flex-col">
-      <Group title="Reading" />
-      <Row label="Zoom fit">
+      <Group title={clientText('Reading')} />
+      <Row label={clientText('Zoom fit')}>
         <Segmented
-          label="Zoom fit"
+          label={clientText('Zoom fit')}
           options={FIT_OPTIONS}
           value={props.fit}
           text={FIT_LABEL}
@@ -46,37 +47,39 @@ export function ReaderSection(props: Readonly<ReaderSectionProps>) {
         />
       </Row>
       <Row
-        label="Page animation"
-        hint="With the system 'reduce motion' setting, 'None' is forced."
+        label={clientText('Page animation')}
+        hint={clientText(
+          "With the system 'reduce motion' setting, 'None' is forced."
+        )}
       >
         <Segmented
-          label="Page animation"
+          label={clientText('Page animation')}
           options={ANIMATION_OPTIONS}
           value={props.animation}
           text={ANIMATION_LABEL}
           onSelect={props.onAnimation}
         />
       </Row>
-      <Group title="Image and background" />
-      <Row label="Background">
+      <Group title={clientText('Image and background')} />
+      <Row label={clientText('Background')}>
         <Segmented<ReaderBackground>
-          label="Background"
+          label={clientText('Background')}
           options={BACKGROUND_OPTIONS}
           value={visual.background}
           text={BACKGROUND_LABEL}
           onSelect={(background) => props.onVisual({ background })}
         />
       </Row>
-      <Row label="Trim margins">
+      <Row label={clientText('Trim margins')}>
         <Toggle
-          label="Trim margins"
+          label={clientText('Trim margins')}
           isOn={visual.cropMargins}
           onChange={(cropMargins) => props.onVisual({ cropMargins })}
         />
       </Row>
-      <Row label="Brightness">
+      <Row label={clientText('Brightness')}>
         <Slider
-          label="Brightness"
+          label={clientText('Brightness')}
           value={visual.brightness}
           min={BRIGHTNESS_RANGE.min}
           max={BRIGHTNESS_RANGE.max}
@@ -85,9 +88,12 @@ export function ReaderSection(props: Readonly<ReaderSectionProps>) {
           onChange={(brightness) => props.onVisual({ brightness })}
         />
       </Row>
-      <Row label="Night filter" hint="Warmer tone and less blue light.">
+      <Row
+        label={clientText('Night filter')}
+        hint={clientText('Warmer tone and less blue light.')}
+      >
         <Toggle
-          label="Night filter"
+          label={clientText('Night filter')}
           isOn={visual.nightFilter}
           onChange={(nightFilter) => props.onVisual({ nightFilter })}
         />

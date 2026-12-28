@@ -17,6 +17,8 @@
  * ```
  */
 import { DecadeLabel } from '@people/components/decade-chart'
+import { translator } from '@shared/i18n/translate'
+const t = translator(Astro.locals.locale)
 
 interface Props {
   /** Decade (`2010s`) or position name. */
@@ -39,7 +41,7 @@ const focus =
   <a
     href={clearHref}
     aria-current="true"
-    aria-label={`Remove filter: ${label}`}
+    aria-label={t('Remove filter: {filter}', { filter: label })}
     class={`font-label text-brand-300 border-brand-700 hover:border-brand-400 inline-flex min-h-8 items-center gap-2 border px-3 text-xs font-bold tracking-[0.18em] uppercase transition-colors duration-150 ${focus}`}
   >
     <span aria-hidden="true"><DecadeLabel label={label} /></span>
@@ -55,6 +57,6 @@ const focus =
     href={clearHref}
     class={`font-label text-on-surface-muted hover:text-on-surface ml-auto text-11 tracking-[0.18em] uppercase ${focus}`}
   >
-    Clear
+    {Astro.locals.locale === 'es-419' ? t('Remove') : 'Clear'}
   </a>
 </div>

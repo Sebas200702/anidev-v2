@@ -8,6 +8,7 @@
  * the episode session with the viewer's style; while the style panel is open
  * it shows a sample line instead, so every change is visible live.
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { useEpisodeSession } from '@player/engines/episode/session'
 import { usePlayerStore } from '@player/stores/use-player-store'
 import { layoutCues, renderCues } from '@player/utils/subtitle-cues'
@@ -32,7 +33,13 @@ export function SubtitleOverlay({ target }: SubtitleOverlayProps) {
     (state) => state.isOpen && state.stack.at(-1) === 'subtitle-style'
   )
   const laidOut = useMemo(
-    () => layoutCues(isPreview ? [SAMPLE_CUE] : cues, style),
+    () =>
+      layoutCues(
+        isPreview
+          ? [{ ...SAMPLE_CUE, text: clientText(SAMPLE_CUE.text) }]
+          : cues,
+        style
+      ),
     [cues, isPreview, style]
   )
   useEffect(() => {

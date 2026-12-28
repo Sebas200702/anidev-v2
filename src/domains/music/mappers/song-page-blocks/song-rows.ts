@@ -13,6 +13,8 @@ import {
 } from '@search/mappers/search-result-row'
 import type { OrderPathEntry } from '@components/order-path'
 import { ARTIST_SONG_LIMIT } from './constants'
+import type { Locale } from '@shared/i18n/locales'
+import { translator } from '@shared/i18n/translate'
 
 /**
  * The anime detail page's theme rows, worded for the path.
@@ -22,14 +24,17 @@ import { ARTIST_SONG_LIMIT } from './constants'
  */
 export const buildThemeRows = (
   themes: readonly AnimeThemeWithCredits[],
-  entries: readonly OrderPathEntry[]
+  entries: readonly OrderPathEntry[],
+  locale?: Locale
 ): SearchResultRow[] =>
   buildMusicRows({
     openings: mapMusicListToAnimeMusic([...themes]),
     endings: [],
   }).map((row, index) => {
     const entry = entries[index]
-    const meta = entry?.isCurrent ? `Now playing · ${entry.meta}` : entry?.meta
+    const meta = entry?.isCurrent
+      ? `${translator(locale)('Now playing')} · ${entry.meta}`
+      : entry?.meta
     return {
       ...row,
       title: entry?.title ?? row.title,

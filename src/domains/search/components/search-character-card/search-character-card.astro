@@ -14,6 +14,8 @@
  * <SearchCharacterCard character={card} />
  * ```
  */
+import { translateLabel } from '@search/utils/localize-row'
+import { serverWords } from '@search/utils/server-words'
 import { PortraitCard } from '@components/portrait-card'
 import { UNKNOWN_CHARACTER_ROLE } from '@search/utils/search-rows'
 import { formatPersonName } from '@utils/person-name'
@@ -25,8 +27,16 @@ interface Props {
 }
 
 const { character } = Astro.props as Props
+const words = serverWords(Astro.locals.locale)
 const { name, imageUrl, role, anime, animeCount } = character
-const label = anime ? `${name}, ${role ?? 'character'} in ${anime.title}` : name
+const shownRole = translateLabel(words, role ?? UNKNOWN_CHARACTER_ROLE)
+const label = anime
+  ? words.text('{name}, {role} in {anime}', {
+      name,
+      role: role ? shownRole : words.text('character'),
+      anime: anime.title,
+    })
+  : name
 ---
 
 <PortraitCard
@@ -34,6 +44,6 @@ const label = anime ? `${name}, ${role ?? 'character'} in ${anime.title}` : name
   href={getCharacterCardHref(character)}
   label={label}
   imageUrl={imageUrl}
-  meta={role ?? UNKNOWN_CHARACTER_ROLE}
+  meta={shownRole}
   detail={getCharacterAppearance(anime, animeCount)}
 />

@@ -7,6 +7,7 @@
  * disabled, with the reason as its title, when the song has no video, and
  * shows a spinner while a switch loads but stays clickable to switch back.
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { QUIET_CLASS } from '@player/components/TicketMenu'
 import { TOUCH_BUTTON } from '@player/components/TouchControls/styles'
 import { IconLoader2, IconMovie } from '@tabler/icons-react'
@@ -43,7 +44,9 @@ export function MusicModeButton(props: Readonly<MusicModeButtonProps>) {
   const isDisabled = !props.hasVideo && !props.isVideo
   const variant = props.variant ?? 'bar'
   const icon = variant === 'touch' ? TOUCH_ICON : ICON
-  const label = props.isVideo ? 'Switch to audio' : 'Switch to video'
+  const label = props.isVideo
+    ? clientText('Switch to audio')
+    : clientText('Switch to video')
   return (
     <button
       type="button"
@@ -52,7 +55,7 @@ export function MusicModeButton(props: Readonly<MusicModeButtonProps>) {
       aria-busy={props.isSwitching || undefined}
       data-on={props.isVideo}
       disabled={isDisabled}
-      title={isDisabled ? 'No video for this song' : label}
+      title={isDisabled ? clientText('No video for this song') : label}
       className={
         variant === 'touch'
           ? PRESSED.touch

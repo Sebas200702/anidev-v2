@@ -3,6 +3,7 @@
  *
  * @module domains/player/cast/controller/failure
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { dismissToast, toast } from '@components/toaster'
 import type { CastBackendId, CastEvent, CastState } from '@player/cast/types'
 
@@ -25,9 +26,9 @@ export const reportCastFailure = (
   toast({
     id: TOAST_ID,
     kind: 'error',
-    title: 'Could not connect to the TV',
+    title: clientText('Could not connect to the TV'),
     action: {
-      label: 'Retry',
+      label: clientText('Retry'),
       run() {
         for (const [backend, value] of failed)
           send({ type: 'availability', backend, value })

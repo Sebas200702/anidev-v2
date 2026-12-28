@@ -26,10 +26,12 @@
  * </EntityPage>
  * ```
  */
+import { translator } from '@shared/i18n/translate'
 import EntityHero from './entity-hero.astro'
 import EntityTabs from './entity-tabs.astro'
 import type { EntityPageProps as Props } from './types'
 
+const t = translator(Astro.locals.locale)
 const { tabs, activeTab, label, hasLead = false, ...hero } = Astro.props as Props
 ---
 
@@ -39,7 +41,7 @@ const { tabs, activeTab, label, hasLead = false, ...hero } = Astro.props as Prop
     <slot name="actions" slot="actions" />
   </EntityHero>
   <div class="page-gutter mt-10 flex flex-col gap-10">
-    <EntityTabs tabs={tabs} activeTab={activeTab} label={`${label} sections`} />
+    <EntityTabs tabs={tabs} activeTab={activeTab} label={t('{label} sections', { label: t(label) })} />
     <div
       class:list={[
         'info-layout grid grid-cols-[minmax(0,1fr)] gap-12 lg:grid-cols-[minmax(0,1fr)_20rem] xl:grid-cols-[minmax(0,1fr)_22rem] 2xl:grid-cols-[minmax(0,1fr)_24rem]',

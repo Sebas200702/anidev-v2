@@ -4,6 +4,8 @@
  * @module domains/player/components/LyricsStage/LyricsStyleActions
  */
 
+import { clientText } from '@shared/i18n/translate/client'
+
 /** Props of {@link LyricsStyleActions}. */
 export interface LyricsStyleActionsProps {
   onReset: () => void
@@ -22,14 +24,14 @@ export function LyricsStyleActions({
         onClick={onReset}
         className="button-ghost focus-visible:outline-focus h-9 cursor-pointer px-3 text-xs focus-visible:outline-2"
       >
-        Reset
+        {clientText('Reset')}
       </button>
       <button
         type="button"
         onClick={onClose}
         className="button-primary focus-visible:outline-focus h-9 flex-1 cursor-pointer text-xs focus-visible:outline-2"
       >
-        Done
+        {clientText('Done')}
       </button>
     </div>
   )

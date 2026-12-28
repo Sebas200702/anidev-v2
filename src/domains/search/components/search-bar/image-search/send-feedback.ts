@@ -3,6 +3,7 @@
  *
  * @module domains/search/components/search-bar/image-search/send-feedback
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { toast } from '@components/toaster'
 import { DEFAULT_FAILURE, FAILURE_MESSAGES } from './constants'
 
@@ -24,13 +25,17 @@ export const sendFeedback = async (feedback: Feedback): Promise<boolean> => {
       body: JSON.stringify(feedback),
     })
     if (response.ok) {
-      toast({ id: ID, kind: 'success', title: 'Thanks for the feedback' })
+      toast({
+        id: ID,
+        kind: 'success',
+        title: clientText('Thanks for the feedback'),
+      })
       return true
     }
     title = FAILURE_MESSAGES[response.status] ?? DEFAULT_FAILURE
   } catch {
     // Offline: the default failure.
   }
-  toast({ id: ID, kind: 'error', title })
+  toast({ id: ID, kind: 'error', title: clientText(title) })
   return false
 }

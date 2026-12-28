@@ -21,6 +21,8 @@ import { SearchSongTile } from '@search/components/search-song-tile'
 import type { QuickSearchStream } from '@search/utils/search-rows'
 import SongStores from './song-stores.astro'
 import '@styles/song-page.css'
+import { translator } from '@shared/i18n/translate'
+const t = translator(Astro.locals.locale)
 
 interface Props {
   blocks: SongPageBlocks
@@ -41,7 +43,7 @@ const { context, themePath, entity, artistRows } = blocks
     <div class="song-path">
       <OrderPath
         headingId="song-themes-heading"
-        title="Openings and endings"
+        title={t('Openings and endings')}
         kanji="主題歌"
         note={themePath.note}
         size="md"

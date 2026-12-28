@@ -19,6 +19,7 @@ import { sayDone } from './manage-toasts'
 import { nameOf } from './selectors'
 import { partySessionStore } from './store'
 import type { PartyMember } from './types'
+import { clientText } from '@shared/i18n/translate/client'
 
 /** Gives back the role and the own permissions of before the role change. */
 const restoreRole = async (
@@ -47,7 +48,10 @@ export const setMemberRole = async (
   dismissToast(`party-levels-${userId}`)
   sayDone(
     `party-role-${userId}`,
-    `${before.name} is ${role === 'dj' ? 'a DJ' : 'a listener'} now`,
+    clientText(
+      role === 'dj' ? '{name} is a DJ now' : '{name} is a listener now',
+      { name: before.name }
+    ),
     () => restoreRole(userId, before, role)
   )
 }
@@ -103,7 +107,7 @@ export const setMemberLevel = (
   return changeOverrides(
     member.userId,
     isLikeRole ? others : { ...others, [permission]: level },
-    (name) => `${name}'s permissions changed`,
+    (name) => clientText("{name}'s permissions changed", { name }),
     [permission]
   )
 }
@@ -113,7 +117,7 @@ export const resetMemberLevels = (userId: string) =>
   changeOverrides(
     userId,
     {},
-    (name) => `${name} has the role's permissions again`,
+    (name) => clientText("{name} has the role's permissions again", { name }),
     PARTY_PERMISSIONS
   )
 

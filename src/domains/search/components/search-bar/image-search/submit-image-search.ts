@@ -7,6 +7,7 @@
  * `POST /api/search/image` and folds every failure into one message. Files
  * over the server cap are shrunk first ({@link shrinkImage}).
  */
+import { clientText } from '@shared/i18n/translate/client'
 import type {
   ImageSearchResponse,
   ImageSearchResult,
@@ -30,9 +31,13 @@ function readResultId(payload: object): string | undefined {
 /** `Retry-After` in seconds; a minute or anything else reads as a minute. */
 function rateLimitMessage(response: Response): string {
   const seconds = Number(response.headers.get('retry-after'))
-  const unit = seconds === 1 ? 'second' : 'seconds'
-  const when = seconds > 0 && seconds < 60 ? `${seconds} ${unit}` : 'a minute'
-  return `Too many image searches. Try again in ${when}.`
+  if (!(seconds > 0 && seconds < 60))
+    return clientText('Too many image searches. Try again in a minute.')
+  return seconds === 1
+    ? clientText('Too many image searches. Try again in 1 second.')
+    : clientText('Too many image searches. Try again in {seconds} seconds.', {
+        seconds,
+      })
 }
 
 /** Searches by `file` when given, otherwise by `url`. */
@@ -44,7 +49,7 @@ export async function submitImageSearch(input: {
     let response: Response
     if (input.file) {
       const file = await shrinkImage(input.file)
-      if (!file) return { error: TOO_LARGE_MESSAGE }
+      if (!file) return { error: clientText(TOO_LARGE_MESSAGE) }
       const formData = new FormData()
       formData.append('image', file)
       response = await fetch('/api/search/image', {
@@ -59,7 +64,7 @@ export async function submitImageSearch(input: {
       })
     }
 
-    if (response.status === 413) return { error: TOO_LARGE_MESSAGE }
+    if (response.status === 413) return { error: clientText(TOO_LARGE_MESSAGE) }
     if (response.status === 429) return { error: rateLimitMessage(response) }
 
     const payload = (await response.json().catch(() => null)) as
@@ -72,16 +77,20 @@ export async function submitImageSearch(input: {
         error:
           errPayload?.error?.message ??
           errPayload?.message ??
-          `Image search failed (${response.status})`,
+          clientText('Image search failed ({status})', {
+            status: response.status,
+          }),
       }
     }
     if (payload && 'data' in payload) {
       return { result: payload.data, id: readResultId(payload) }
     }
-    return { error: 'Unexpected response from image search.' }
+    return { error: clientText('Unexpected response from image search.') }
   } catch {
     return {
-      error: 'Network error while searching by image. Please try again.',
+      error: clientText(
+        'Network error while searching by image. Please try again.'
+      ),
     }
   }
 }

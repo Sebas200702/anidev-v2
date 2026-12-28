@@ -5,6 +5,7 @@
  *
  * @module domains/news/components/news-day
  */
+import { translator } from '@shared/i18n/translate'
 import { SectionHeading } from '@components/section-heading'
 import { NewsAgo } from '@news/components/news-ago'
 import { NewsCard } from '@news/components/news-card'
@@ -16,6 +17,7 @@ interface Props {
   items: NewsStory[]
 }
 
+const t = translator(Astro.locals.locale)
 const { day, items } = Astro.props as Props
 const headingId = `news-day-${day}`
 ---
@@ -23,9 +25,9 @@ const headingId = `news-day-${day}`
 <section aria-labelledby={headingId} data-news-day={day} data-view-root="grid" class="flex flex-col gap-4">
   <SectionHeading
     headingId={headingId}
-    title={dayTitle(day)}
+    title={dayTitle(day, Astro.locals.locale)}
     kanji={dayKanji(day)}
-    count={storyCount(items.length)}
+    count={storyCount(items.length, Astro.locals.locale)}
   />
   <!-- One list: the client regroups its items by the viewer's days. -->
   <ul class="list-view:grid-cols-1 list-view:gap-x-0 list-view:gap-y-1 list-view:lg:grid-cols-2 list-view:lg:gap-x-6 grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">

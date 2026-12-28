@@ -7,6 +7,8 @@
  */
 import type { AwardWin } from '@people/utils/awards'
 import { WIN_LIMIT } from './helpers'
+import { translator } from '@shared/i18n/translate'
+const t = translator(Astro.locals.locale)
 
 interface Props {
   wins: AwardWin[]
@@ -27,7 +29,7 @@ const rest = wins.length - WIN_LIMIT
           ) : work && <span class="min-w-0">{work}</span>}
         </li>
       ))}
-      {rest > 0 && <li class="text-on-surface-muted text-xs group-has-checked/awards:hidden">+{rest} more</li>}
+      {rest > 0 && <li class="text-on-surface-muted text-xs group-has-checked/awards:hidden">{t('+{count} more', { count: rest })}</li>}
     </ul>
   )
 }

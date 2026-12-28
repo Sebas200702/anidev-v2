@@ -3,6 +3,8 @@
  *
  * @module domains/search/components/search-empty/view
  */
+import type { Locale } from '@shared/i18n/locales'
+import { translator } from '@shared/i18n/translate'
 import { SEARCH_QUERY_MIN_LENGTH } from '@search/constants'
 import { isSearchQueryTooShort } from '@search/utils/search-page-guards'
 import { buildSearchPath, type SearchUrlState } from '@search/utils/search-url'
@@ -23,11 +25,14 @@ const buildUnfilteredPath = (state: SearchUrlState) =>
   })
 
 /** Widening to every catalog, when there is a query and somewhere to go. */
-const getAllCatalogsActions = (state: SearchUrlState): EmptyAction[] =>
+const getAllCatalogsActions = (
+  state: SearchUrlState,
+  locale?: Locale
+): EmptyAction[] =>
   state.q && state.type !== 'all'
     ? [
         {
-          label: 'Search all catalogs',
+          label: translator(locale)('Search all catalogs'),
           href: buildUnfilteredPath({ ...state, type: 'all' }),
         },
       ]
@@ -46,37 +51,45 @@ const markFirstPrimary = (actions: EmptyAction[]) =>
  */
 export const buildEmptyView = (
   state: SearchUrlState,
-  filterCount: number
+  filterCount: number,
+  locale?: Locale
 ): EmptyView => {
+  const t = translator(locale)
   if (isSearchQueryTooShort(state.q))
     return {
-      title: 'Keep typing',
-      text: `Search needs at least ${SEARCH_QUERY_MIN_LENGTH} characters.`,
+      title: t('Keep typing'),
+      text: t('Search needs at least {count} characters.', {
+        count: SEARCH_QUERY_MIN_LENGTH,
+      }),
       actions: [],
     }
   if (state.page > 1)
     return {
-      title: 'This page is past the last result',
-      text: 'The results got shorter since this link was made.',
+      title: t('This page is past the last result'),
+      text: t('The results got shorter since this link was made.'),
       actions: markFirstPrimary([
-        { label: 'Back to page 1', href: buildPath(state, { page: 1 }) },
+        { label: t('Back to page 1'), href: buildPath(state, { page: 1 }) },
       ]),
     }
   if (filterCount > 0)
     return {
-      title: 'Nothing matches these filters',
-      text: 'Remove a filter or two, or widen the search to every catalog.',
+      title: t('Nothing matches these filters'),
+      text: t('Remove a filter or two, or widen the search to every catalog.'),
       actions: markFirstPrimary([
-        { label: 'Clear filters', href: buildUnfilteredPath(state) },
-        ...getAllCatalogsActions(state),
+        { label: t('Clear filters'), href: buildUnfilteredPath(state) },
+        ...getAllCatalogsActions(state, locale),
       ]),
     }
   return {
-    title: state.q ? `No matches for “${state.q}”` : 'Nothing here yet',
+    title: state.q
+      ? t('No matches for “{q}”', { q: state.q })
+      : t('Nothing here yet'),
     text:
       state.type === 'all'
-        ? 'Nothing in any catalog. Check the spelling or try a shorter term.'
-        : 'Check the spelling, try a shorter term or look in other catalogs.',
-    actions: markFirstPrimary(getAllCatalogsActions(state)),
+        ? t('Nothing in any catalog. Check the spelling or try a shorter term.')
+        : t(
+            'Check the spelling, try a shorter term or look in other catalogs.'
+          ),
+    actions: markFirstPrimary(getAllCatalogsActions(state, locale)),
   }
 }

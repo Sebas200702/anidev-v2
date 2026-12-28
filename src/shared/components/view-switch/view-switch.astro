@@ -16,10 +16,12 @@
  * <ViewSwitch name="episodes-view" />
  * ```
  */
+import { translator } from '@shared/i18n/translate'
 import { IconLayoutGrid, IconLayoutList } from '@components/icon/icons'
 import type { ViewSwitchProps as Props } from './types'
 
 const { name, checked = 'grid', class: className } = Astro.props as Props
+const t = translator(Astro.locals.locale)
 const views = [
   { value: 'grid', label: 'Grid', icon: IconLayoutGrid },
   { value: 'list', label: 'List', icon: IconLayoutList },
@@ -29,7 +31,7 @@ const views = [
 <view-switch
   data-view-switch
   role="radiogroup"
-  aria-label="View"
+  aria-label={t('View')}
   class:list={['border-border-strong rounded-editorial flex shrink-0 overflow-hidden border', className]}
 >
   {views.map(({ value, label, icon: Glyph }) => (
@@ -38,7 +40,7 @@ const views = [
       <span class="text-on-surface-muted hover:text-on-surface peer-checked:bg-brand-700 peer-checked:text-on-brand peer-focus-visible:outline-focus grid min-h-11 min-w-11 cursor-pointer place-items-center peer-focus-visible:outline-2 peer-focus-visible:-outline-offset-2 md:min-h-8.5 md:min-w-9">
         <Glyph aria-hidden="true" className="size-4" />
       </span>
-      <span class="sr-only">{label}</span>
+      <span class="sr-only">{t(label)}</span>
     </label>
   ))}
 </view-switch>

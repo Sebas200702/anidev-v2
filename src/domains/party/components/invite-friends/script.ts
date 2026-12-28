@@ -9,6 +9,7 @@ import { shareLink } from '@components/share-button/helpers'
 import { toSizedMediaUrl } from '@shared/utils/media-variant'
 import { partySessionStore } from '@party/session/store'
 import { toastCode, toastInvite } from '@party/utils/toast-invite'
+import { clientText } from '@shared/i18n/translate/client'
 
 const copyLink = async ({ code, name }: DOMStringMap) =>
   toastInvite(
@@ -58,7 +59,9 @@ export const initInvite = (): (() => void) | undefined => {
     if (members.length === 0) return
     showArt(items?.[playback?.uid ?? '']?.artworkUrl)
     for (const count of counts)
-      count.textContent = `${members.length} in the room`
+      count.textContent = clientText('{count} in the room', {
+        count: members.length,
+      })
   })
   return () => {
     controller.abort()

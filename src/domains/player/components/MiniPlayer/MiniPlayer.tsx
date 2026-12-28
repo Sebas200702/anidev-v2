@@ -8,6 +8,7 @@
  * resizable from its corner (see `useMiniResize`); from `md` down the bottom
  * bar replaces it.
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { selectCanNext } from '@player/stores/use-player-store/selectors'
 import { closePlayer, dispatch } from '@player/commands'
 import { SEEK_SHORT_SECONDS } from '@player/constants'
@@ -63,7 +64,7 @@ export function MiniPlayer() {
 
   const route = roomHref ?? getItemRoute(item)
   const onClose = (anchor: HTMLElement) => void closePlayer(anchor)
-  const closeLabel = roomHref ? 'Leave the party' : undefined
+  const closeLabel = roomHref ? clientText('Leave the party') : undefined
   const onExpand = route ? () => void goToRoute(route) : undefined
   if (item.kind === 'manga') {
     const stepPage = (delta: number) =>

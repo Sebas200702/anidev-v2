@@ -8,6 +8,7 @@
  * when chosen, the row on brand-950. Shift-click picks a range. The list
  * scrolls; "Select all / Clear" and the add button stay in view.
  */
+import { clientText } from '@shared/i18n/translate/client'
 import type { PickerEntry } from '@player/utils/queue-add'
 import { IconCheck } from '@tabler/icons-react'
 import { countNoun } from '@player/utils/media-noun'
@@ -44,19 +45,24 @@ export function PickerChecklist({
     <>
       <div className="border-border flex items-center justify-between border-b px-4 py-2">
         <p className="font-label text-11 tracking-[0.14em] text-neutral-400 uppercase">
-          {count} of {entries.length} chosen
+          {clientText('{count} of {total} chosen', {
+            count,
+            total: entries.length,
+          })}
         </p>
         <div className="flex gap-1">
           <button type="button" onClick={onSelectAll} className={textButton}>
-            Select all
+            {clientText('Select all')}
           </button>
           <button type="button" onClick={onClear} className={textButton}>
-            Clear
+            {clientText('Clear')}
           </button>
         </div>
       </div>
       <ul
-        aria-label={`${noun === 'episode' ? 'Episodes' : 'Chapters'} to add`}
+        aria-label={clientText('{noun} to add', {
+          noun: clientText(noun === 'episode' ? 'Episodes' : 'Chapters'),
+        })}
         className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto overscroll-contain p-2"
       >
         {entries.map((entry) => {
@@ -106,8 +112,10 @@ export function PickerChecklist({
           className="button-primary w-full"
         >
           {count === 0
-            ? `Choose ${noun}s to add`
-            : `Add ${countNoun(count, noun)}`}
+            ? clientText('Choose {noun} to add', {
+                noun: clientText(`${noun}s`),
+              })
+            : clientText('Add {count}', { count: countNoun(count, noun) })}
         </button>
       </div>
     </>

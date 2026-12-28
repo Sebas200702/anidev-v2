@@ -4,6 +4,7 @@
  *
  * @module domains/settings/components/security-panel/link-result
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { getProviderErrorMessage } from '@auth/components/auth-form/helpers'
 import { toastFailure } from '@settings/utils/change-toast'
 
@@ -27,9 +28,15 @@ const report = () => {
   if (!code) return
   const url = new URL(window.location.href)
   const name = takeAsked()
-  toastFailure('link', `Could not link ${name ?? 'your account'}`, {
-    detail: getProviderErrorMessage(code),
-  })
+  toastFailure(
+    'link',
+    clientText('Could not link {name}', {
+      name: name ?? clientText('your account'),
+    }),
+    {
+      detail: clientText(getProviderErrorMessage(code) ?? ''),
+    }
+  )
   for (const param of PARAMS) url.searchParams.delete(param)
   window.history.replaceState(
     window.history.state,

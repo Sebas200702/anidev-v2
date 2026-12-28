@@ -9,6 +9,7 @@
  * item aspect: 16:9 episodes, square songs, portrait pages. Both states are
  * always in the markup because `queue-nav-script` swaps them with the queue.
  */
+import { translator } from '@shared/i18n/translate'
 import { IconChevronLeft, IconChevronRight } from '@components/icon/icons'
 import Icon from '@components/icon/icon.astro'
 import { MediaPlaceholder } from '@components/media-placeholder'
@@ -29,7 +30,8 @@ interface Props {
 
 const { side, aspect, card, fallback, spoilers = false } = Astro.props as Props
 const Chevron = side === 'previous' ? IconChevronLeft : IconChevronRight
-const sideLabel = side === 'previous' ? 'Previous' : 'Next'
+const t = translator(Astro.locals.locale)
+const sideLabel = side === 'previous' ? t('Previous') : t('Next')
 const box = 'border-border flex min-h-20 min-w-0 items-center gap-3 border-b p-2 sm:min-h-26'
 const chevron = 'text-on-surface-muted size-4 flex-none'
 ---

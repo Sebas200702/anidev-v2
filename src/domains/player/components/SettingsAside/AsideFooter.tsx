@@ -4,6 +4,7 @@
  *
  * @module domains/player/components/SettingsAside/AsideFooter
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { IconKeyboard } from '@tabler/icons-react'
 
 function Key({ children }: Readonly<{ children: string }>) {
@@ -28,11 +29,11 @@ export function AsideFooter(props: Readonly<AsideFooterProps>) {
   return (
     <footer className="font-label flex items-center gap-4 border-t border-border px-3 py-2 text-10 tracking-[0.14em] text-neutral-400 uppercase max-md:hidden pointer-coarse:hidden">
       <span className="flex items-center gap-1.5">
-        <Key>Esc</Key> close
+        <Key>{clientText('Esc')}</Key> {clientText('close')}
       </span>
       {props.canGoBack ? (
         <span className="flex items-center gap-1.5">
-          <Key>⌫</Key> back
+          <Key>⌫</Key> {clientText('back')}
         </span>
       ) : null}
       {props.hasShortcuts ? (
@@ -42,7 +43,7 @@ export function AsideFooter(props: Readonly<AsideFooterProps>) {
           className="focus-visible:outline-focus ml-auto flex cursor-pointer items-center gap-1.5 text-neutral-300 hover:text-brand-300 focus-visible:outline-2"
         >
           <IconKeyboard aria-hidden="true" className="size-4" />
-          Shortcuts
+          {clientText('Shortcuts')}
         </button>
       ) : null}
     </footer>

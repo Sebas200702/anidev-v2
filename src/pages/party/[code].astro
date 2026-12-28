@@ -16,6 +16,9 @@ import { RoomDoor } from '@party/components/room-door'
 import { partyRoomRequestSchema } from '@party/schemas'
 import { partyRoomService } from '@party/services/room'
 import { BaseError } from '@shared/errors'
+import { translator } from '@shared/i18n/translate'
+
+const t = translator(Astro.locals.locale)
 
 const typed = Astro.params.code ?? ''
 const parsed = partyRoomRequestSchema.safeParse({ params: { code: typed }, query: {} })
@@ -39,7 +42,7 @@ Astro.response.headers.set('Cache-Control', PRIVATE_HTML_CACHE_CONTROL)
 
 <Base
   title={`${room.name} - AniParty - AniDev`}
-  description="You're invited to an AniParty: watch, listen or read together, on the same second."
+  description={t("You're invited to an AniParty: watch, listen or read together, on the same second.")}
   imageUrl={config.baseImage}
   url={`/party/${code}`}
   noIndex

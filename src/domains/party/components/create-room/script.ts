@@ -12,6 +12,7 @@ import { CREATE_ROOM_HASH, CREATE_ROOM_MODAL_ID } from './constants'
 import { readPlayerStart, showPlayerStart } from './player-start'
 import { findProblems, readLevels, readRoomForm } from './read-form'
 import { openStartPath } from './start-path'
+import { clientText } from '@shared/i18n/translate/client'
 
 const check = (form: HTMLFormElement, name: string, value: string) => {
   const radio = form.querySelector<HTMLInputElement>(
@@ -53,9 +54,12 @@ const openRoom = async (form: HTMLFormElement): Promise<string | null> => {
     readRoomForm(data)
   )
   if (answer.code === 'PARTY_ROOM_LIMIT_EXCEEDED')
-    return `You already have ${MAX_ACTIVE_ROOMS_PER_USER} rooms open. Close one first.`
-  if (answer.status === 401) return 'Sign in to open a room.'
-  if (!answer.data) return 'The room could not be opened. Try again.'
+    return clientText('You already have {count} rooms open. Close one first.', {
+      count: MAX_ACTIVE_ROOMS_PER_USER,
+    })
+  if (answer.status === 401) return clientText('Sign in to open a room.')
+  if (!answer.data)
+    return clientText('The room could not be opened. Try again.')
   const { code } = answer.data
   if (start) {
     const [{ startParty }] = await Promise.all([

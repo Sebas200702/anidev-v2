@@ -6,6 +6,7 @@
 import { usePartySession } from '@party/session'
 import { toastInvite } from '@party/utils/toast-invite'
 import { IconCopy } from '@tabler/icons-react'
+import { clientText } from '@shared/i18n/translate/client'
 
 export function CopyInvite() {
   const code = usePartySession((state) => state.code)
@@ -21,7 +22,7 @@ export function CopyInvite() {
       className="button-ghost min-h-11 shrink-0"
     >
       <IconCopy aria-hidden="true" className="size-4" />
-      Copy invite link
+      {clientText('Copy invite link')}
     </button>
   )
 }

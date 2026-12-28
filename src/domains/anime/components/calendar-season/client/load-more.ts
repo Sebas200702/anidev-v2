@@ -5,8 +5,12 @@
  * @remarks Any failure leaves the link, which opens the page itself.
  */
 
+import { localizeHref } from '@shared/i18n/path'
+import { pageLocale } from '@shared/i18n/client'
+
 const fetchPage = async (url: string) => {
-  const response = await fetch(url)
+  // The partial renders in the language of its URL.
+  const response = await fetch(localizeHref(url, pageLocale()))
   if (!response.ok) throw new Error(`Season page ${response.status}`)
   return new DOMParser().parseFromString(await response.text(), 'text/html')
 }

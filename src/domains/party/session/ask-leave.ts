@@ -10,6 +10,7 @@ import { confirmAction } from '@components/confirm'
 import { closeRoom } from './manage'
 import { selectHeir, selectMe } from './selectors'
 import { partySessionStore } from './store'
+import { clientText } from '@shared/i18n/translate/client'
 
 /**
  * @param leave - Leaves the room, keeping it open
@@ -27,15 +28,20 @@ export const askToLeave = async (
   const heir = selectHeir(state)
   const answer = await confirmAction({
     anchor,
-    title: 'Leave the room?',
+    title: clientText('Leave the room?'),
     body: heir
-      ? `${heir.name} becomes host and the party goes on. Closing ends it for all ${state.members.length}.`
-      : 'Nobody else is here, so the room closes when you go.',
-    confirmLabel: heir ? `Leave, ${heir.name} hosts` : 'Leave and close it',
-    cancelLabel: 'Stay',
+      ? clientText(
+          '{name} becomes host and the party goes on. Closing ends it for all {count}.',
+          { name: heir.name, count: state.members.length }
+        )
+      : clientText('Nobody else is here, so the room closes when you go.'),
+    confirmLabel: heir
+      ? clientText('Leave, {name} hosts', { name: heir.name })
+      : clientText('Leave and close it'),
+    cancelLabel: clientText('Stay'),
     tone: heir ? 'default' : 'danger',
     alternatives: heir
-      ? [{ id: 'close', label: 'Close for everyone' }]
+      ? [{ id: 'close', label: clientText('Close for everyone') }]
       : undefined,
   })
   // The room may have ended while the question was open.

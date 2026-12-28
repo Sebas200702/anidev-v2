@@ -7,17 +7,20 @@
  */
 import { PixelScene, type PixelSceneName } from '@components/pixel-scene'
 import { SectionHeading } from '@components/section-heading'
+import { translator } from '@shared/i18n/translate'
+
+const t = translator(Astro.locals.locale)
 
 const steps: { scene: PixelSceneName; title: string; text: string }[] = [
-  { scene: 'step-create', title: 'Create the room', text: 'Name it and choose who finds it: public, invite or password.' },
-  { scene: 'step-share', title: 'Share the code', text: 'Eight characters. Friends type them or open your link.' },
-  { scene: 'step-play', title: 'Press play', text: 'One play button and one queue. Late friends land on the right second.' },
+  { scene: 'step-create', title: t('Create the room'), text: t('Name it and choose who finds it: public, invite or password.') },
+  { scene: 'step-share', title: t('Share the code'), text: t('Eight characters. Friends type them or open your link.') },
+  { scene: 'step-play', title: t('Press play'), text: t('One play button and one queue. Late friends land on the right second.') },
 ]
 ---
 
 <section aria-labelledby="party-steps">
-  <SectionHeading variant="lobby" headingId="party-steps" title="How it works" kanji="使い方">
-    <span slot="meta" class="plate-label">Three steps</span>
+  <SectionHeading variant="lobby" headingId="party-steps" title={t('How it works')} kanji="使い方">
+    <span slot="meta" class="plate-label">{t('Three steps')}</span>
   </SectionHeading>
   <ol class="grid grid-cols-[minmax(0,1fr)] gap-9 pt-7 md:grid-cols-3 md:gap-0">
     {steps.map(({ scene, title, text }, index) => (

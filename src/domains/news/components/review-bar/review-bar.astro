@@ -5,6 +5,7 @@
  *
  * @module domains/news/components/review-bar
  */
+import { translator } from '@shared/i18n/translate'
 import { Icon } from '@components/icon'
 import { IconEyeOff, IconSparkles, IconTrash } from '@components/icon/icons'
 import type { SelectedArticle } from '@news/services/review-pages'
@@ -14,35 +15,36 @@ interface Props {
   selected: SelectedArticle
 }
 
+const t = translator(Astro.locals.locale)
 const { article, status } = (Astro.props as Props).selected
 const button = 'min-h-11 cursor-pointer max-md:px-3 disabled:cursor-default disabled:opacity-50'
 const quiet = 'font-label text-danger-soft focus-visible:outline-focus ml-auto inline-flex min-w-11 items-center justify-center gap-2 px-3 text-xs tracking-[0.18em] uppercase hover:underline focus-visible:outline-2'
 ---
 
-<div role="toolbar" aria-label="Article actions" class="bg-surface-raised border-border-strong sticky bottom-0 z-20 flex flex-wrap items-center gap-2 border-t-2 px-5 py-3 pr-20 max-md:gap-1.5 max-md:pr-16 max-md:pl-3 max-md:fixed max-md:inset-x-0 max-md:bottom-(--bottom-nav-lift,0px)">
-  <button type="button" data-action="save" hidden class:list={['button-primary', button]}>Save</button>
+<div role="toolbar" aria-label={t('Article actions')} class="bg-surface-raised border-border-strong sticky bottom-0 z-20 flex flex-wrap items-center gap-2 border-t-2 px-5 py-3 pr-20 max-md:gap-1.5 max-md:pr-16 max-md:pl-3 max-md:fixed max-md:inset-x-0 max-md:bottom-(--bottom-nav-lift,0px)">
+  <button type="button" data-action="save" hidden class:list={['button-primary', button]}>{t('Save')}</button>
   {status === 'draft' && (
     <>
-      <button type="button" data-action="publish" class:list={['button-primary max-md:flex-1', button]}>Publish</button>
+      <button type="button" data-action="publish" class:list={['button-primary max-md:flex-1', button]}>{t('Publish')}</button>
       <button type="button" data-action="rewrite" class:list={['button-secondary inline-flex items-center justify-center gap-2 max-md:min-w-11', button]}>
         <Icon icon={IconSparkles} aria-hidden="true" class="size-4 flex-none max-md:size-5" />
-        <span class="max-md:sr-only">Rewrite with AI</span>
+        <span class="max-md:sr-only">{t('Rewrite with AI')}</span>
       </button>
     </>
   )}
-  {status === 'published' && <a href={newsArticleHref(article)} class:list={['button-secondary', button]}>View on site</a>}
-  {status === 'discarded' && <button type="button" data-action="restore" class:list={['button-primary', button]}>Restore</button>}
-  <p data-unsaved hidden role="status" class="text-warning text-xs font-bold max-md:order-last max-md:w-full">{status === 'draft' ? 'Unsaved changes. Save before publishing.' : 'Unsaved changes.'}</p>
+  {status === 'published' && <a href={newsArticleHref(article)} class:list={['button-secondary', button]}>{t('View on site')}</a>}
+  {status === 'discarded' && <button type="button" data-action="restore" class:list={['button-primary', button]}>{t('Restore')}</button>}
+  <p data-unsaved hidden role="status" class="text-warning text-xs font-bold max-md:order-last max-md:w-full">{status === 'draft' ? t('Unsaved changes. Save before publishing.') : t('Unsaved changes.')}</p>
   {status === 'draft' && (
     <button type="button" data-action="discard" class:list={[quiet, button]}>
       <Icon icon={IconTrash} aria-hidden="true" class="size-4 max-md:size-5" />
-      <span class="max-md:sr-only">Discard</span>
+      <span class="max-md:sr-only">{t('Discard')}</span>
     </button>
   )}
   {status === 'published' && (
     <button type="button" data-action="unpublish" class:list={[quiet, button]}>
       <Icon icon={IconEyeOff} aria-hidden="true" class="size-4" />
-      <span>Unpublish</span>
+      <span>{t('Unpublish')}</span>
     </button>
   )}
 </div>

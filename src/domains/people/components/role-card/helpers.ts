@@ -4,6 +4,8 @@
  * @module domains/people/components/role-card/helpers
  */
 import type { PersonVoice } from '@people/types'
+import { catalogDictionary, catalogLabel } from '@shared/i18n/catalog'
+import type { Locale } from '@shared/i18n/locales'
 
 const capitalize = (value: string) =>
   value.charAt(0).toUpperCase() + value.slice(1)
@@ -15,10 +17,16 @@ const capitalize = (value: string) =>
  */
 export const getRolePrefix = (
   { anime, language }: PersonVoice,
-  showLanguage: boolean
+  showLanguage: boolean,
+  locale?: Locale
 ): string => {
   const [first] = anime
-  return [showLanguage ? language : '', first ? capitalize(first.role) : '']
+  const label = (value: string) =>
+    catalogLabel(catalogDictionary(locale), value)
+  return [
+    showLanguage ? label(language) : '',
+    first ? capitalize(label(first.role)) : '',
+  ]
     .filter(Boolean)
     .join(' · ')
 }
@@ -32,10 +40,11 @@ export const getRolePrefix = (
  */
 export const getRoleLine = (
   voice: PersonVoice,
-  showLanguage: boolean
+  showLanguage: boolean,
+  locale?: Locale
 ): string => {
   const [first] = voice.anime
-  return [getRolePrefix(voice, showLanguage), first?.title ?? '']
+  return [getRolePrefix(voice, showLanguage, locale), first?.title ?? '']
     .filter(Boolean)
     .join(' · ')
 }

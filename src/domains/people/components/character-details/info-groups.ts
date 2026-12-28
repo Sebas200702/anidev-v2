@@ -12,6 +12,8 @@ import type { CharacterSections } from '@people/utils/load-character-sections'
 import { buildCatalogHref } from '@utils/entity-route'
 import { getCharacterProfile } from './facts'
 import { getCharacterInfoRows } from './helpers'
+import type { Locale } from '@shared/i18n/locales'
+import { translator } from '@shared/i18n/translate'
 
 type Sections = Pick<CharacterSections, 'role' | 'counts' | 'appearances'>
 
@@ -34,8 +36,10 @@ const LISTS = [
 /** The first work and the creator: a card when the work is a known one. */
 const originCards = (
   value: (label: string) => string,
-  { appearances }: Sections
+  { appearances }: Sections,
+  locale?: Locale
 ): InfoItem[] => {
+  const t = translator(locale)
   const first = value('First appearance')
   const work = appearances.find(
     ({ title }) => title.toLowerCase() === first.toLowerCase()
@@ -46,13 +50,13 @@ const originCards = (
       ? [
           {
             title: first,
-            meta: 'First appearance',
+            meta: t('First appearance'),
             imageUrl: work?.imageUrl,
             href: work && buildCatalogHref(work.medium, work.malId, work.title),
           },
         ]
       : []),
-    ...(creator ? [{ title: creator, meta: 'Creator' }] : []),
+    ...(creator ? [{ title: creator, meta: t('Creator') }] : []),
   ]
 }
 
@@ -60,14 +64,16 @@ const originCards = (
 export const buildCharacterInfoGroups = (
   profile: CharacterProfile,
   sections: Sections,
-  languages: { name: string; href: string }[] = []
+  languages: { name: string; href: string }[] = [],
+  locale?: Locale
 ): InfoGroup[] => {
   const { facts } = getCharacterProfile(profile)
   const rows = getCharacterInfoRows(
     profile,
     facts,
     sections.role,
-    sections.counts
+    sections.counts,
+    locale
   )
   const value = (wanted: string) =>
     rows.find(({ label }) => label === wanted)?.value ?? ''
@@ -75,7 +81,7 @@ export const buildCharacterInfoGroups = (
   return pruneGroups([
     {
       title: 'Origin',
-      blocks: [{ kind: 'cards', cards: originCards(value, sections) }],
+      blocks: [{ kind: 'cards', cards: originCards(value, sections, locale) }],
     },
     {
       title: 'Details',
@@ -96,6 +102,6 @@ export const buildCharacterInfoGroups = (
       })),
     },
     { title: 'Dubbed in', blocks: [{ kind: 'words', words: languages }] },
-    buildLinksGroup(profile.links),
+    buildLinksGroup(profile.links, locale),
   ])
 }

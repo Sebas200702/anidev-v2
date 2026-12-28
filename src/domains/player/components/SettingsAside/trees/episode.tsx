@@ -8,6 +8,7 @@
  * two language choices (`buildLanguageChoices`, no mode tabs);
  * subtitles are bound to the source, a dub disables them and says why.
  */
+import { clientText } from '@shared/i18n/translate/client'
 import type { EpisodeTicketsProps } from '@player/components/EpisodeDockBar/settings-models'
 import type { PrefsViewProps } from '@player/components/SettingsAside/views/PlaybackView'
 import { buildLanguageChoices } from '@player/engines/episode/matrix'
@@ -43,55 +44,68 @@ export const buildEpisodeSettingsTree = ({
     selectedKey: language.selectedKey,
     offKeys: language.offKeys,
     isSubtitleOff: language.isSubtitleOff ?? false,
-    originalLabel: language.originalLabel ?? 'Japanese',
+    originalLabel: language.originalLabel ?? clientText('Japanese'),
   })
   const audio = checkedLabel(matrix.audios) ?? '—'
-  const subtitle = checkedLabel(matrix.subtitles) ?? 'Off'
+  const subtitle = checkedLabel(matrix.subtitles) ?? clientText('Off')
   const serverIndex = language.servers.findIndex(
     ({ id }) => id === language.activeServerId
   )
   const serverValue =
     serverIndex >= 0
-      ? `Server ${serverIndex + 1}`
-      : 'Automatic · changes if it does not load'
+      ? clientText('Server {number}', { number: serverIndex + 1 })
+      : clientText('Automatic · changes if it does not load')
   const prefs = prefsProps.prefs
   const styleValue = prefs?.subtitles
     ? `${prefs.subtitles.font} · ${prefs.subtitles.size} %`
     : ''
   return {
-    crumb: `Episode · E${String(number).padStart(2, '0')}`,
+    crumb: clientText('Episode · E{number}', {
+      number: String(number).padStart(2, '0'),
+    }),
     groups: [
       {
-        title: 'This episode',
+        title: clientText('This episode'),
         rows: [
           row(
             'language',
             IconLanguage,
-            'Audio and subtitles',
+            clientText('Audio and subtitles'),
             `${audio} · ${subtitle}`
           ),
-          row('quality', IconBadgeHd, 'Quality', qualityValue(quality.quality)),
-          row('enhance', IconSparkles, 'Image enhancement', enhance.value, {
-            isActive: enhance.isActive,
-          }),
-          row('rate', IconGauge, 'Speed', rateValue(rate.rate)),
+          row(
+            'quality',
+            IconBadgeHd,
+            clientText('Quality'),
+            qualityValue(quality.quality)
+          ),
+          row(
+            'enhance',
+            IconSparkles,
+            clientText('Image enhancement'),
+            enhance.value,
+            {
+              isActive: enhance.isActive,
+            }
+          ),
+          row('rate', IconGauge, clientText('Speed'), rateValue(rate.rate)),
         ],
       },
       {
-        title: 'Preferences',
+        title: clientText('Preferences'),
         rows: [
           row(
             'playback',
             IconAdjustments,
-            'Playback',
-            'Next episode, skip, resume'
+            clientText('Playback'),
+            clientText('Next episode, skip, resume')
           ),
         ],
       },
       {
-        title: 'Advanced',
+        title: clientText('Advanced'),
         rows: [
-          row('server', IconServer, 'Video server', serverValue, {
+          row('server', IconServer, clientText('Video server'), serverValue, {
             isDashed: true,
           }),
         ],

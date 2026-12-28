@@ -12,6 +12,7 @@
  *
  * @see {@link catalogStatsService}
  */
+import { translator } from '@shared/i18n/translate'
 import { config } from '@config/index'
 import { AnimeCard } from '@anime/components/anime-card'
 import { animeListService } from '@anime/services/anime-list'
@@ -37,13 +38,16 @@ import { SearchSongTile } from '@search/components/search-song-tile'
 import { mapMangaListRows, mapSearchResultRows } from '@search/mappers/search-result-row'
 import { catalogStatsService } from '@search/services/catalog-stats'
 import { toLqipUrl, toSizedMediaUrl } from '@utils/media-variant'
+import { localizeValue } from '@shared/i18n/format'
 import { logger } from '@utils/logger-util'
 import Base from '@layouts/base-layout.astro'
 
+const t = translator(Astro.locals.locale)
+
 const metadata = {
-  title: 'About AniDev - AniDev',
+  title: t('About AniDev - AniDev'),
   description:
-    'An open catalog to discover anime, manga and music, with a built-in player. Where the data comes from and who makes it.',
+    t('An open catalog to discover anime, manga and music, with a built-in player. Where the data comes from and who makes it.'),
   imageUrl: config.baseImage,
   url: '/about',
 }
@@ -70,7 +74,10 @@ const toMock = (card: (typeof animeCards)[number]) => ({
   title: card.title,
   imageUrl: toSizedMediaUrl(card.imageUrl, 480),
   smallImageUrl: toLqipUrl(card.imageUrl),
-  meta: [card.type, card.year || undefined].filter(Boolean).join(' · '),
+  meta: localizeValue(
+    Astro.locals.locale,
+    [card.type, card.year || undefined].filter(Boolean).join(' · ')
+  ),
 })
 const catalogCards = animeCards.slice(8, 12)
 const playerAnime = animeCards[12] && toMock(animeCards[12])
@@ -82,10 +89,10 @@ const cardSizes = '(min-width: 1024px) 14vw, (min-width: 640px) 22vw, 44vw'
 <Base {...metadata}>
   <div class="page-gutter flex flex-col pb-10 *:[contain-intrinsic-size:auto_520px]">
     <AboutHero stats={stats} />
-    <a href="/welcome" class="focus-visible:outline-focus flex min-h-11 items-center self-start underline underline-offset-4 focus-visible:outline-2">What is AniDev?</a>
+    <a href="/welcome" class="focus-visible:outline-focus flex min-h-11 items-center self-start underline underline-offset-4 focus-visible:outline-2">{t('What is AniDev?')}</a>
 
     {catalogCards.length > 0 && (
-      <AboutFeature headingId="about-catalog-heading" kicker="Catalog and search" kanji="探索" title="Find your next favorite" text="Browse by genre, season, studio or score, or search across anime, manga, music and people at once." points={['Filters and a relevance-ranked search', 'Characters, staff and studios have their own pages']} href="/search/anime" cta="Browse anime">
+      <AboutFeature headingId="about-catalog-heading" kicker={t('Catalog and search')} kanji="探索" title={t('Find your next favorite')} text={t('Browse by genre, season, studio or score, or search across anime, manga, music and people at once.')} points={[t('Filters and a relevance-ranked search'), t('Characters, staff and studios have their own pages')]} href="/search/anime" cta={t('Browse anime')}>
         <ul class="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {catalogCards.map((card) => <li class="flex min-w-0"><AnimeCard anime={card} sizes={cardSizes} /></li>)}
         </ul>
@@ -93,13 +100,13 @@ const cardSizes = '(min-width: 1024px) 14vw, (min-width: 640px) 22vw, 44vw'
     )}
 
     {playerAnime && (
-      <AboutFeature reverse headingId="about-player-heading" kicker="Player" kanji="再生" title="Watch without leaving the page" text="Open an anime and press play. Subtitles or dubs when a source offers them, and it remembers where you stopped." points={['Built-in player with quality and language options', 'Resume from your last position']} href="/search/anime" cta="Pick something to watch">
+      <AboutFeature reverse headingId="about-player-heading" kicker={t('Player')} kanji="再生" title={t('Watch without leaving the page')} text={t('Open an anime and press play. Subtitles or dubs when a source offers them, and it remembers where you stopped.')} points={[t('Built-in player with quality and language options'), t('Resume from your last position')]} href="/search/anime" cta={t('Pick something to watch')}>
         <AboutPlayerMock anime={playerAnime} />
       </AboutFeature>
     )}
 
     {mangaRows.length > 0 && (
-      <AboutFeature headingId="about-manga-heading" kicker="Manga" kanji="漫画" title="Read it in the chapter reader" text="Follow a series from its page to its chapters and read them right here." points={['Chapter list and a focused reader', 'Switch language when a series has more than one']} href="/search/manga" cta="Browse manga">
+      <AboutFeature headingId="about-manga-heading" kicker={t('Manga')} kanji="漫画" title={t('Read it in the chapter reader')} text={t('Follow a series from its page to its chapters and read them right here.')} points={[t('Chapter list and a focused reader'), t('Switch language when a series has more than one')]} href="/search/manga" cta={t('Browse manga')}>
         <ul class="grid grid-cols-2 gap-3 sm:grid-cols-3">
           {mangaRows.map((row) => <li class="flex min-w-0 max-sm:last:hidden"><SearchBookCard row={row} sizes={cardSizes} /></li>)}
         </ul>
@@ -107,7 +114,7 @@ const cardSizes = '(min-width: 1024px) 14vw, (min-width: 640px) 22vw, 44vw'
     )}
 
     {songRows.length > 0 && (
-      <AboutFeature reverse headingId="about-music-heading" kicker="Music" kanji="音楽" title="Every opening and ending" text="Play anime themes with a 30 second preview, queue them and build playlists. Synced lyrics where available." points={['Openings and endings of every anime', 'Playlists and a queue that follows you']} href="/search/music" cta="Browse music">
+      <AboutFeature reverse headingId="about-music-heading" kicker={t('Music')} kanji="音楽" title={t('Every opening and ending')} text={t('Play anime themes with a 30 second preview, queue them and build playlists. Synced lyrics where available.')} points={[t('Openings and endings of every anime'), t('Playlists and a queue that follows you')]} href="/search/music" cta={t('Browse music')}>
         <ul class="grid grid-cols-2 gap-3 sm:grid-cols-3">
           {songRows.map((row, rank) => <li class="flex min-w-0 max-sm:last:hidden"><SearchSongTile row={row} rank={rank + 1} sizes={cardSizes} isRankOutlined /></li>)}
         </ul>
@@ -115,13 +122,13 @@ const cardSizes = '(min-width: 1024px) 14vw, (min-width: 640px) 22vw, 44vw'
     )}
 
     {partyAnime && (
-      <AboutFeature headingId="about-party-heading" kicker="AniParty" kanji="宴" title="Watch together, in sync" text="Create a room and invite friends: playback and the queue stay in sync for everyone in it." points={['One play button for the whole room', 'A shared queue anyone can add to']} href="/party" cta="Open a room">
+      <AboutFeature headingId="about-party-heading" kicker="AniParty" kanji="宴" title={t('Watch together, in sync')} text={t('Create a room and invite friends: playback and the queue stay in sync for everyone in it.')} points={[t('One play button for the whole room'), t('A shared queue anyone can add to')]} href="/party" cta={t('Open a room')}>
         <AboutPartyMock anime={partyAnime} />
       </AboutFeature>
     )}
 
     {listItems.length > 0 && (
-      <AboutFeature reverse headingId="about-lists-heading" kicker="Lists" kanji="一覧" title="Keep your lists, bring your history" text="Track what you watch and read with a free account, or import a public MyAnimeList or AniList list." points={['Status, scores and progress', 'Import a public list in one step']} href="/search/anime" cta="Start a list">
+      <AboutFeature reverse headingId="about-lists-heading" kicker={t('Lists')} kanji="一覧" title={t('Keep your lists, bring your history')} text={t('Track what you watch and read with a free account, or import a public MyAnimeList or AniList list.')} points={[t('Status, scores and progress'), t('Import a public list in one step')]} href="/search/anime" cta={t('Start a list')}>
         <AboutListMock items={listItems} />
       </AboutFeature>
     )}

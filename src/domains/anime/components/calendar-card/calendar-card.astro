@@ -7,6 +7,7 @@
  * @remarks The `head` slot sits above the title, the default slot under it and
  * the `foot` slot under the genres.
  */
+import { catalogDictionary, catalogLabel } from '@shared/i18n/catalog'
 import '@styles/calendar.css'
 import { Icon } from '@components/icon'
 import { IconBook, IconMovie } from '@components/icon/icons'
@@ -48,7 +49,7 @@ const art = artUrl === posterUrl ? poster : { sizes: '190px', widths: mediaWidth
       genres.length > 0 && (
         <span class="flex flex-wrap gap-1.5">
           {genres.map((genre) => (
-            <span class="font-label border-border-strong rounded-editorial text-10 border px-1.5 py-1 leading-none tracking-[0.08em] uppercase">{genre}</span>
+            <span class="font-label border-border-strong rounded-editorial text-10 border px-1.5 py-1 leading-none tracking-[0.08em] uppercase">{catalogLabel(catalogDictionary(Astro.locals.locale), genre)}</span>
           ))}
         </span>
       )

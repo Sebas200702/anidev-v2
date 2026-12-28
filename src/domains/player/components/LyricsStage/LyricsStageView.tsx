@@ -11,6 +11,7 @@
  * in every state; a missing or failed lookup both say we don't have the
  * lyrics for the song, with Retry.
  */
+import { clientText } from '@shared/i18n/translate/client'
 import {
   DEFAULT_LYRICS_STYLE,
   getLyricsStyleVars,
@@ -116,7 +117,7 @@ export function LyricsStageView(props: Readonly<LyricsStageViewProps>) {
       ) : null}
       <div className="flex min-h-0 min-w-0 flex-1 flex-col">
         {props.status === 'loading' ? (
-          <Notice>Looking up lyrics…</Notice>
+          <Notice>{clientText('Looking up lyrics…')}</Notice>
         ) : null}
         {props.status === 'empty' || props.status === 'error' ? (
           <NoLyrics title={props.trackTitle} onRetry={props.onRetry} />

@@ -3,6 +3,7 @@
  *
  * @module domains/player/utils/enhance-menu/util
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { PRESET_SETTINGS, UNAVAILABLE_COPY } from '@player/filters/constants'
 import type {
   FilterCapabilities,
@@ -49,11 +50,12 @@ export interface EnhanceMenuModel {
 
 /** Value of the ENHANCE ticket: `Off`, the preset or the filter. */
 export const enhanceTicketValue = (settings: FilterSettings): string => {
-  if (!settings.enabled) return 'Off'
-  if (settings.preset !== 'custom') return PRESET_LABELS[settings.preset]
+  if (!settings.enabled) return clientText('Off')
+  if (settings.preset !== 'custom')
+    return clientText(PRESET_LABELS[settings.preset])
   return settings.upscaler === 'off'
-    ? PRESET_LABELS.custom
-    : UPSCALER_SHORT[settings.upscaler]
+    ? clientText(PRESET_LABELS.custom)
+    : clientText(UPSCALER_SHORT[settings.upscaler])
 }
 
 /** Settings after the viewer picks a row. */
@@ -80,10 +82,10 @@ export const applyEnhanceChoice = (
 const reasonOf = (
   option: OptionAvailability | undefined
 ): string | undefined => {
-  if (!option) return CHECKING_COPY
+  if (!option) return clientText(CHECKING_COPY)
   return option.available
     ? undefined
-    : UNAVAILABLE_COPY[option.reason ?? 'unsupported-device']
+    : clientText(UNAVAILABLE_COPY[option.reason ?? 'unsupported-device'])
 }
 
 /** Builds the menu for the current settings, device and source. */
@@ -99,16 +101,16 @@ export const buildEnhanceMenu = (input: {
     offChecked: !isOn,
     presets: MENU_PRESETS.map((id) => ({
       id,
-      label: PRESET_LABELS[id],
+      label: clientText(PRESET_LABELS[id]),
       isChecked: isOn && settings.preset === id,
       isDisabled: presetReason !== undefined,
-      reason: presetReason ?? PRESET_HINTS[id],
+      reason: presetReason ?? clientText(PRESET_HINTS[id]),
     })),
     filters: MENU_FILTERS.map((id) => {
       const reason = reasonOf(caps?.upscalers[id])
       return {
         id,
-        label: UPSCALER_LABELS[id],
+        label: clientText(UPSCALER_LABELS[id]),
         isChecked:
           isOn && settings.preset === 'custom' && settings.upscaler === id,
         isDisabled: reason !== undefined,
@@ -117,7 +119,12 @@ export const buildEnhanceMenu = (input: {
     }),
     hint:
       sourceHeight > 0 && sourceHeight < LOW_RES_HEIGHT
-        ? `This video is ${sourceHeight}p; you can enhance it on your device.`
+        ? clientText(
+            'This video is {height}p; you can enhance it on your device.',
+            {
+              height: sourceHeight,
+            }
+          )
         : undefined,
   }
 }

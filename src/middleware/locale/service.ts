@@ -10,6 +10,7 @@
 import { type Locale, localeInfo } from '@shared/i18n/locales'
 import { localizeHref, splitLocalePath } from '@shared/i18n/path'
 import type { APIContext, MiddlewareNext } from 'astro'
+import { runWithUiTexts } from './ui-texts'
 
 interface Element {
   getAttribute: (name: string) => string | null
@@ -104,8 +105,10 @@ export const readLocale = (
   const { locale, path } = splitLocalePath(context.url.pathname)
   context.locals.locale = locale
   const proceed = () =>
-    path === context.url.pathname
-      ? next()
-      : next(`${path}${context.url.search}`)
+    runWithUiTexts(locale, () =>
+      path === context.url.pathname
+        ? next()
+        : next(`${path}${context.url.search}`)
+    )
   return { locale, pathname: path, proceed }
 }

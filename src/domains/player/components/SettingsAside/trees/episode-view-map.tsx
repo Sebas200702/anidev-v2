@@ -3,6 +3,7 @@
  *
  * @module domains/player/components/SettingsAside/trees/episode-view-map
  */
+import { clientText } from '@shared/i18n/translate/client'
 import type { EpisodeTicketsProps } from '@player/components/EpisodeDockBar/settings-models'
 import {
   ShortcutsSection,
@@ -33,19 +34,22 @@ export const buildEpisodeViews = ({
   prefsProps,
 }: EpisodeViewsInput): Record<string, SettingsViewSpec> => ({
   language: {
-    title: 'Audio and subtitles',
+    title: clientText('Audio and subtitles'),
     render: () => (
       <LanguageView props={language} matrix={matrix} styleValue={styleValue} />
     ),
   },
   'subtitle-style': {
-    title: 'Subtitle style',
+    title: clientText('Subtitle style'),
     render: () => <SubtitlesSection {...prefsProps} />,
   },
-  quality: { title: 'Quality', render: () => <QualityView {...quality} /> },
+  quality: {
+    title: clientText('Quality'),
+    render: () => <QualityView {...quality} />,
+  },
   ...buildEnhanceViews(enhance),
   rate: {
-    title: 'Speed',
+    title: clientText('Speed'),
     render: () => (
       <RateView
         rates={PLAYBACK_RATES}
@@ -55,15 +59,15 @@ export const buildEpisodeViews = ({
     ),
   },
   playback: {
-    title: 'Playback',
+    title: clientText('Playback'),
     render: () => <PlaybackView {...prefsProps} />,
   },
   server: {
-    title: 'Video server',
+    title: clientText('Video server'),
     render: () => <ServerView props={language} />,
   },
   shortcuts: {
-    title: 'Keyboard shortcuts',
+    title: clientText('Keyboard shortcuts'),
     render: () => <ShortcutsSection />,
   },
 })

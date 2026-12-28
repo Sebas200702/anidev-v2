@@ -8,6 +8,7 @@
  * previous, play, next). Swiping down on the header closes it. Hidden from
  * `md`, where fullscreen takes over.
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { useElementKeys } from '@player/components/QueueDrawer/use-element-keys'
 import { QUIET_CLASS } from '@player/components/TicketMenu'
 import { Timeline } from '@player/components/Timeline'
@@ -61,7 +62,7 @@ export function KaraokeSheetView(props: Readonly<KaraokeSheetViewProps>) {
       ref={sheetRef}
       tabIndex={-1}
       aria-modal="true"
-      aria-label="Fullscreen lyrics"
+      aria-label={clientText('Fullscreen lyrics')}
       data-karaoke-sheet
       className={`on-media bg-surface m-0 flex max-h-none flex-col text-inherit focus-visible:outline-none pb-[env(safe-area-inset-bottom)] ${
         props.isPreview
@@ -76,7 +77,7 @@ export function KaraokeSheetView(props: Readonly<KaraokeSheetViewProps>) {
       >
         <button
           type="button"
-          aria-label="Close lyrics"
+          aria-label={clientText('Close lyrics')}
           className={QUIET_CLASS}
           onClick={props.onClose}
         >

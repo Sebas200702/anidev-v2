@@ -6,6 +6,7 @@
  * (written to this device so the reader opens on the same page) and draws the
  * share of the chapter already read.
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { showContinueBar } from '@components/continue-bar/show'
 import { markReading } from '@manga/components/manga-chapter-list/reading'
 import { buildChapterHref } from '@manga/utils/manga-chapter-href'
@@ -34,6 +35,9 @@ export const resumeReadButton = async (): Promise<void> => {
   link.dataset.chapterId = resume.chapterId
   link.dataset.chapterNumber = String(resume.chapterNumber)
   const label = link.querySelector('[data-manga-read-label]')
-  if (label) label.textContent = `Continue ch. ${resume.chapterNumber}`
+  if (label)
+    label.textContent = clientText('Continue ch. {number}', {
+      number: resume.chapterNumber,
+    })
   showContinueBar(link, resume.share)
 }

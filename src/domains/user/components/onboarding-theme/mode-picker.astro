@@ -4,9 +4,12 @@
  *
  * @module domains/user/components/onboarding-theme/mode-picker
  */
+import { translator } from '@shared/i18n/translate'
 import { IconClock, IconDeviceDesktop, IconMoon, IconSun } from '@components/icon/icons'
 import { ChoiceOption } from '@components/choice-option'
 import type { ThemeMode } from '@utils/theme'
+
+const t = translator(Astro.locals.locale)
 
 interface Props {
   name: string
@@ -31,7 +34,7 @@ const MODES = [
   <div class:list={['grid gap-2.5', hasHour ? 'grid-cols-2 sm:grid-cols-4' : 'grid-cols-3']}>
     {
       MODES.map((option) => (
-        <ChoiceOption name={name} {...option} isChecked={mode === option.value} />
+        <ChoiceOption name={name} {...option} label={t(option.label)} isChecked={mode === option.value} />
       ))
     }
   </div>

@@ -7,16 +7,19 @@
  * Container route with no data reads. The anonymous HTML edge cache covers it
  * (see `@middleware/html-cache`).
  */
+import { translator } from '@shared/i18n/translate'
 import { config } from '@config/index'
 import { ContentPage } from '@components/content-page'
 import { PixelScene } from '@components/pixel-scene'
 import { CONTACT_SECTIONS } from '@shared/content'
 import Base from '@layouts/base-layout.astro'
 
+const t = translator(Astro.locals.locale)
+
 const metadata = {
-  title: 'Contact - AniDev',
+  title: t('Contact - AniDev'),
   description:
-    'Reach the AniDev team by email, GitHub or community channels.',
+    t('Reach the AniDev team by email, GitHub or community channels.'),
   imageUrl: config.baseImage,
   url: '/contact',
 }
@@ -24,9 +27,9 @@ const metadata = {
 
 <Base {...metadata}>
   <ContentPage
-    eyebrow="Project"
-    title="Contact"
-    lede="Questions, bugs or ideas: here is how to reach us."
+    eyebrow={t('Project')}
+    title={t('Contact')}
+    lede={t('Questions, bugs or ideas: here is how to reach us.')}
     kanji="連絡"
     layout="wide"
     numbered

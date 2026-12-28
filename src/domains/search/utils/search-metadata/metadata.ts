@@ -3,6 +3,8 @@
  *
  * @module domains/search/utils/search-metadata/metadata
  */
+import type { Locale } from '@shared/i18n/locales'
+import { translator } from '@shared/i18n/translate'
 import { SEARCH_TYPE_LABELS } from '@search/constants'
 import {
   getYearRangeLabel,
@@ -35,31 +37,43 @@ export interface SearchMetadata {
 export const buildSearchMetadata = (
   state: SearchUrlState,
   labels: SearchFacetLabels,
-  total: number
+  total: number,
+  locale?: Locale
 ): SearchMetadata => {
-  const catalog = SEARCH_TYPE_LABELS[state.type]
+  const t = translator(locale)
+  const catalog = t(SEARCH_TYPE_LABELS[state.type])
   const facets = labels.all ?? [
     ...(labels.genre ?? []),
     ...(labels.status ?? []),
     ...(labels.format ?? []),
-    ...(state.producer ?? []).map((id) => `Studio #${id}`),
+    ...(state.producer ?? []).map((id) => `${t('Studio')} #${id}`),
     ...(state.year ? [String(state.year)] : []),
     ...[getYearRangeLabel(state.yearFrom, state.yearTo) ?? []].flat(),
     ...(state.season ? [state.season] : []),
-    ...(state.scoreMin !== undefined ? [`score ${state.scoreMin}+`] : []),
+    ...(state.scoreMin !== undefined
+      ? [t('score {score}+', { score: state.scoreMin })]
+      : []),
   ]
 
-  let heading = `Browse ${catalog.toLowerCase()}`
-  if (state.q) heading = `${catalog} results for “${state.q}”`
+  const noun = catalog.toLowerCase()
+  let heading = t('Browse {catalog}', { catalog: noun })
+  if (state.q)
+    heading = t('{catalog} results for “{q}”', { catalog, q: state.q })
   else if (facets.length) heading = `${catalog}: ${facets.join(', ')}`
-  const pageSuffix = state.page > 1 ? ` - Page ${state.page}` : ''
+  const pageSuffix =
+    state.page > 1 ? ` - ${t('Page {page}', { page: state.page })}` : ''
   const scope = facets.length && state.q ? ` (${facets.join(', ')})` : ''
+  const matches = state.q
+    ? t('{count} {catalog} matches for “{q}”', {
+        count: total,
+        catalog: noun,
+        q: state.q,
+      })
+    : t('{count} {catalog} matches', { count: total, catalog: noun })
 
   return {
     heading,
     title: `${heading}${pageSuffix} - AniDev`,
-    description: `${total} ${catalog.toLowerCase()} matches${
-      state.q ? ` for “${state.q}”` : ''
-    }${scope}. Browse and filter the AniDev catalog.`,
+    description: `${matches}${scope}. ${t('Browse and filter the AniDev catalog.')}`,
   }
 }

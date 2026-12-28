@@ -15,6 +15,8 @@
 import { IconArrowLeft, IconArrowRight } from '@components/icon/icons'
 import { getPageHref, getPageCount } from './helpers'
 import { Icon } from '@components/icon'
+import { translator } from '@shared/i18n/translate'
+const t = translator(Astro.locals.locale)
 
 interface Props {
   /** Path of the tab without query. */
@@ -32,21 +34,21 @@ const linkClass =
 
 {
   pages > 1 && (
-    <nav aria-label="Pages" class="border-border flex items-center justify-between border-t pt-4">
+    <nav aria-label={t('Pages')} class="border-border flex items-center justify-between border-t pt-4">
       {page > 1 ? (
         <a href={getPageHref(path, page - 1)} rel="prev" class={linkClass}>
           <Icon icon={IconArrowLeft} aria-hidden="true" class="size-4" strokeWidth={2} />
-          Previous
+          {t('Previous')}
         </a>
       ) : (
         <span />
       )}
       <p class="plate-label">
-        Page {page} of {pages}
+        {t('Page {page} of {pages}', { page, pages })}
       </p>
       {page < pages ? (
         <a href={getPageHref(path, page + 1)} rel="next" class={linkClass}>
-          Next
+          {t('Next')}
           <Icon icon={IconArrowRight} aria-hidden="true" class="size-4" strokeWidth={2} />
         </a>
       ) : (

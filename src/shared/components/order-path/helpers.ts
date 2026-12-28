@@ -3,6 +3,8 @@
  *
  * @module shared/components/order-path/helpers
  */
+import { translator } from '@shared/i18n/translate'
+import type { Locale } from '@shared/i18n/locales'
 import type { OrderPathEntry } from './types'
 
 /**
@@ -11,10 +13,17 @@ import type { OrderPathEntry } from './types'
  */
 export const getOrderPathNote = (
   entries: readonly OrderPathEntry[],
-  orderName = 'order'
+  orderName = 'order',
+  locale?: Locale
 ): string => {
+  const t = translator(locale)
+  const order = t(orderName)
   const current = entries.find(({ isCurrent }) => isCurrent)?.position
   return current
-    ? `You're on ${current} of ${entries.length}, in ${orderName}`
-    : `${entries.length} titles, in ${orderName}`
+    ? t("You're on {current} of {total}, in {order}", {
+        current,
+        total: entries.length,
+        order,
+      })
+    : t('{total} titles, in {order}', { total: entries.length, order })
 }

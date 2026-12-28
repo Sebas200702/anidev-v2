@@ -15,5 +15,5 @@ const { items } = Astro.props as Props
 ---
 
 <ul data-view="list" class="divide-border flex flex-col divide-y">
-  {toRelatedRows(items).map((row) => <li class="min-w-0"><SearchListRow row={row} /></li>)}
+  {toRelatedRows(items, Astro.locals.locale).map((row) => <li class="min-w-0"><SearchListRow row={row} /></li>)}
 </ul>

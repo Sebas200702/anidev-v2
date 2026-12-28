@@ -85,8 +85,8 @@ describe('moveByKey', () => {
 
 describe('describePosition', () => {
   it('names corners and the middle', () => {
-    expect(describePosition({ x: 100, y: 100 })).toBe('abajo a la derecha')
-    expect(describePosition({ x: 0, y: 0 })).toBe('arriba a la izquierda')
-    expect(describePosition({ x: 50, y: 50 })).toBe('en el centro')
+    expect(describePosition({ x: 100, y: 100 })).toBe('at the bottom right')
+    expect(describePosition({ x: 0, y: 0 })).toBe('at the top left')
+    expect(describePosition({ x: 50, y: 50 })).toBe('in the middle')
   })
 })

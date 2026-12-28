@@ -7,6 +7,7 @@
  * written to the store. Handlers read the store when they run, so they are
  * never stale and keep a stable identity.
  */
+import { clientText } from '@shared/i18n/translate/client'
 import {
   clearHistory,
   clearUpNext,
@@ -60,7 +61,11 @@ export const useQueueActions = () => {
         move(uid, target)
         const title = playerStore.getState().queue.items[uid]?.title ?? ''
         setAnnouncement(
-          `${title} moved to position ${target + 1} of ${upcoming.length}`
+          clientText('{title} moved to position {position} of {total}', {
+            title,
+            position: target + 1,
+            total: upcoming.length,
+          })
         )
       },
       onClear: (anchor) => void clearUpNext(anchor),

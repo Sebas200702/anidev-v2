@@ -8,6 +8,7 @@
  * Without works only the headline and its two links are drawn. The carousel
  * has no timer: buttons, marks, arrow keys and swipe change it.
  */
+import { translator } from '@shared/i18n/translate'
 import type { WelcomeWork } from '@search/types'
 import '@styles/welcome.css'
 import OpeningArt from './opening-art.astro'
@@ -18,6 +19,7 @@ interface Props {
   works: WelcomeWork[]
 }
 
+const t = translator(Astro.locals.locale)
 const works = (Astro.props as Props).works.slice(0, 3)
 const titles = works.map(({ anime }) => anime.title)
 ---
@@ -26,12 +28,12 @@ const titles = works.map(({ anime }) => anime.title)
   <div class="page-gutter mx-auto grid w-full max-w-[90rem] gap-x-10 gap-y-5 pt-6 lg:grid-cols-[minmax(0,27.5rem)_minmax(0,1fr)] lg:grid-rows-[auto_auto_1fr] lg:pt-12">
     <div class="flex flex-col items-start gap-5">
       <h1 id="welcome-heading" class="font-heading text-[clamp(3rem,6vw,4.25rem)] leading-[1.04] font-bold tracking-tight uppercase">
-        <span class="block">Watch. </span><span class="block">Read. </span><span class="block">Listen.</span>
+        <span class="block">{t('Watch.')} </span><span class="block">{t('Read.')} </span><span class="block">{t('Listen.')}</span>
       </h1>
-      <p class="text-on-surface-muted max-w-96 text-lg">A free, open source site for anime, manga and their music.</p>
+      <p class="text-on-surface-muted max-w-96 text-lg">{t('A free, open source site for anime, manga and their music.')}</p>
       <div class="flex flex-wrap gap-3">
-        <a href="/anime" class="button-primary min-h-11">Start watching</a>
-        <a href="/search" class="button-secondary min-h-11">Search</a>
+        <a href="/anime" class="button-primary min-h-11">{t('Start watching')}</a>
+        <a href="/search" class="button-secondary min-h-11">{t('Search')}</a>
       </div>
     </div>
     {works.length > 0 && (

@@ -9,6 +9,7 @@
  * @remarks The trailer is the site's player dock: our artwork until Play, so
  * nothing loads from YouTube before that.
  */
+import { translator } from '@shared/i18n/translate'
 import { mapAnimeTrailerToMediaItem } from '@anime/mappers/trailer-media-item'
 import Picture from '@components/picture/picture.astro'
 import { ART_BUTTON } from '@news/components/review-pickers'
@@ -30,6 +31,7 @@ interface Props {
   review?: { doubts: Map<string, Doubt[]>; facts: FactRow[] }
 }
 
+const t = translator(Astro.locals.locale)
 const { body, images = [], subjectName, artworkUrl, review } =
   Astro.props as Props
 const pieces = bodyPieces(body, images)
@@ -52,12 +54,12 @@ const lede = pieces.findIndex((piece) => piece.type === 'paragraph')
       }
       if (piece.type === 'image') {
         const picture = (
-          <Picture imageUrl={piece.url} alt={`Artwork of ${subjectName}`} aspectRatio="16 / 9" imageStyles="w-full" imgStyles="size-full object-cover" sizes="(min-width: 1024px) 896px, 100vw" widths={mediaWidthsUpTo(1280)} width={640} height={360} />
+          <Picture imageUrl={piece.url} alt={t('Artwork of {name}', { name: subjectName })} aspectRatio="16 / 9" imageStyles="w-full" imgStyles="size-full object-cover" sizes="(min-width: 1024px) 896px, 100vw" widths={mediaWidthsUpTo(1280)} width={640} height={360} />
         )
         return review ? (
           <div class="group/art relative max-w-[40rem]">
             {picture}
-            <button type="button" popovertarget="review-art" class:list={['absolute top-2 right-2', ART_BUTTON]}>Change image</button>
+            <button type="button" popovertarget="review-art" class:list={['absolute top-2 right-2', ART_BUTTON]}>{t('Change image')}</button>
           </div>
         ) : <div class="max-w-[52rem]! 2xl:max-w-[56rem]!">{picture}</div>
       }

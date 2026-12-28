@@ -7,9 +7,12 @@
  * Plain links: the route answers with a redirect to the provider. Prefetch is
  * off because requesting the route already starts a sign-in attempt.
  */
+import { translator } from '@shared/i18n/translate'
 import { IconBrandDiscordFilled, IconBrandGithubFilled, IconBrandGoogleFilled, IconBrandTwitch } from '@components/icon/icons'
 import type { AuthProviderLink } from './types'
 import { Icon } from '@components/icon'
+
+const t = translator(Astro.locals.locale)
 
 interface Props {
   providers: AuthProviderLink[]
@@ -38,7 +41,7 @@ const columns = isCompact ? 'grid-flow-col auto-cols-fr' : COLUMNS[providers.len
           isCompact ? 'my-3.5' : 'my-5',
         ]}
       >
-        or continue with
+        {t('or continue with')}
       </p>
       <ul class:list={['grid gap-2.5', columns]}>
         {providers.map(({ id, label, href }) => {

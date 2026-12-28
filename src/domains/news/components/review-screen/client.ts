@@ -4,6 +4,7 @@
  *
  * @module domains/news/components/review-screen/client
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { navigate } from 'astro:transitions/client'
 import { type Action, run } from './actions'
 import { mayLeave, setDirty, state } from './dirty'
@@ -61,7 +62,10 @@ const arrive = () => {
   const live = document.querySelector<HTMLElement>('[data-review-live]')
   const name = document.querySelector('[data-field="title"]')?.textContent
   setTimeout(() => {
-    if (live) live.textContent = name ? `Showing ${name}` : 'Nothing waiting'
+    if (!live) return
+    live.textContent = name
+      ? clientText('Showing {name}', { name })
+      : clientText('Nothing waiting')
   }, 100)
 }
 

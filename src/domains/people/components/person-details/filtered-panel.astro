@@ -22,6 +22,9 @@ import {
   getFilterLabel,
   getFilterNoun,
 } from '@people/utils/person-filter'
+import { localizeRole } from '@shared/i18n/catalog'
+import { translator } from '@shared/i18n/translate'
+const t = translator(Astro.locals.locale)
 
 interface Props {
   tab: PersonPageTab
@@ -36,14 +39,14 @@ const { filter, list, total } = filtered
 
 <EntitySection
   id="filtered"
-  title={tab === 'roles' ? 'Voiced anime' : 'Credits'}
+  title={tab === 'roles' ? t('Voiced anime') : t('Credits')}
   kanji={tab === 'roles' ? '出演' : '作品'}
   view="list"
 >
 <div class="flex flex-col gap-6">
   <CreditFilterBar
-    label={getFilterLabel(filter)}
-    noun={getFilterNoun(filter)}
+    label={localizeRole(Astro.locals.locale, getFilterLabel(filter))}
+    noun={t(getFilterNoun(filter))}
     total={total}
     clearHref={getFilterClearHref(profile, filter)}
   />
@@ -51,7 +54,7 @@ const { filter, list, total } = filtered
     list.length > 0 ? (
       <CreditList credits={list} />
     ) : (
-      <p class="text-on-surface-muted text-sm">Nothing credited here.</p>
+      <p class="text-on-surface-muted text-sm">{t('Nothing credited here.')}</p>
     )
   }
   <PageNav

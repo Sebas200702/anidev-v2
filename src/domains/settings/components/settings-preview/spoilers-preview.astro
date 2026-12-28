@@ -7,9 +7,12 @@
  * The parts carry the same `data-spoiler` marks as the site; press one to
  * uncover it, as anywhere else.
  */
+import { translator } from '@shared/i18n/translate'
 import { SpoilerCover } from '@settings/components/spoiler-cover'
 import { PREVIEW_ART } from './constants'
 import Picture from '@components/picture/picture.astro'
+
+const t = translator(Astro.locals.locale)
 
 const EPISODES = [
   { number: 11, art: PREVIEW_ART.closeUp, title: 'Where the Road Ends', synopsis: 'A long-kept promise is answered at the worst moment.' },
@@ -26,8 +29,8 @@ const EPISODES = [
           <Picture imageUrl={art} alt="" imageStyles="size-full" />
         </div>
         <p class="font-label text-brand-300 mt-2 text-11 tracking-[0.18em]">EP {number}</p>
-        <p data-spoiler="title" class="line-clamp-1 text-15 leading-snug font-semibold">{title}</p>
-        <p data-spoiler="synopsis" class="text-on-surface-muted mt-1 line-clamp-2 text-sm">{synopsis}</p>
+        <p data-spoiler="title" class="line-clamp-1 text-15 leading-snug font-semibold">{t(title)}</p>
+        <p data-spoiler="synopsis" class="text-on-surface-muted mt-1 line-clamp-2 text-sm">{t(synopsis)}</p>
       </div>
     ))
   }

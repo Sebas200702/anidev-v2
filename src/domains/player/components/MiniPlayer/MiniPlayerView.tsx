@@ -8,6 +8,7 @@
  * marked `data-mini-drag` start a drag; `data-mini-media` is the rect the
  * shell's media layer fills. No state lives here.
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { Picture } from '@components/picture/Picture'
 import type { RoomAction } from '@player/services/room-session'
 import type { PlaybackStatus } from '@player/types'
@@ -76,7 +77,7 @@ export function MiniPlayerView(props: Readonly<MiniPlayerViewProps>) {
   return (
     <section
       ref={props.cardRef}
-      aria-label="Mini player"
+      aria-label={clientText('Mini player')}
       data-mini-player
       style={{ '--mini-w': `${props.width ?? 320}px` } as never}
       className="group/mini border-border-strong bg-surface-raised shadow-lift focus-within:outline-focus fixed top-0 left-0 z-30 w-(--mini-w) touch-none max-md:hidden rounded-editorial border-2 will-change-transform focus-within:outline-2 data-settling:transition-transform data-settling:duration-200 data-settling:ease-out"

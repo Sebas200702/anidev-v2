@@ -5,6 +5,8 @@
  *
  * @module domains/news/components/article-card
  */
+import { translator } from '@shared/i18n/translate'
+import { localizeValue } from '@shared/i18n/format'
 import Picture from '@components/picture/picture.astro'
 import type { NewsSubjectCard } from '@news/services/news-subjects'
 import { VIEW_LABELS } from './labels'
@@ -13,6 +15,7 @@ interface Props {
   subject: NewsSubjectCard
 }
 
+const t = translator(Astro.locals.locale)
 const { subject } = Astro.props as Props
 ---
 
@@ -23,9 +26,9 @@ const { subject } = Astro.props as Props
     </span>
   </span>
   <div class="flex min-w-0 flex-col items-start gap-2">
-    <p class="card-meta whitespace-normal">{['In this story', subject.meta].filter(Boolean).join(' · ')}</p>
+    <p class="card-meta whitespace-normal">{[t('In this story'), subject.meta && localizeValue(Astro.locals.locale, subject.meta)].filter(Boolean).join(' · ')}</p>
     <h2 id="news-subject" class="font-heading text-on-surface line-clamp-4 text-lg leading-tight font-bold wrap-anywhere md:text-2xl" data-title-en={subject.titleEnglish || undefined} data-title-ja={subject.titleJapanese || undefined}>{subject.name}</h2>
     {subject.company && <p class="text-on-surface-muted text-sm">{subject.company}</p>}
-    <a href={subject.href} class="button-primary mt-1 min-h-11">{VIEW_LABELS[subject.type]}</a>
+    <a href={subject.href} class="button-primary mt-1 min-h-11">{t(VIEW_LABELS[subject.type])}</a>
   </div>
 </section>

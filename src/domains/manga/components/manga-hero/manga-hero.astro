@@ -18,6 +18,7 @@
  * <MangaHero details={full} readHref="/manga/2/chapter/7" />
  * ```
  */
+import { translator } from '@shared/i18n/translate'
 import { localizeValue } from '@shared/i18n/format'
 import { formatMangaType } from '@manga/utils/manga-page'
 import Picture from '@components/picture/picture.astro'
@@ -37,6 +38,7 @@ interface Props {
 }
 
 const { details, readHref, language } = Astro.props as Props
+const t = translator(Astro.locals.locale)
 const meta = [
   details.type,
   details.status,
@@ -114,7 +116,7 @@ const volumes = details.volumes ? `${details.volumes} volumes` : null
                   strokeWidth={2}
                   aria-hidden="true"
                 />
-                <span data-manga-read-label>Start reading</span>
+                <span data-manga-read-label>{t('Start reading')}</span>
               </a>
               <QueueAddButton
                 request={{

@@ -3,6 +3,7 @@
  *
  * @module domains/user/components/onboarding-profile/picker
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { toStoredMediaUrl } from '@utils/media-revision'
 import { setPictureSource } from '@components/picture/client'
 import type { ProfileImageKind } from '@user/utils/profile-image'
@@ -67,7 +68,7 @@ export const createPicker = ({
       item.setAttribute('aria-pressed', String(item === option))
     }
     if (preview) setPictureSource(preview, pick.thumb ?? pick.src)
-    setText('name', option?.dataset.name ?? 'Your current image')
+    setText('name', option?.dataset.name ?? clientText('Your current image'))
     setText('from', option?.dataset.from)
     setText('error')
     return option
@@ -95,7 +96,7 @@ export const createPicker = ({
     const file = input.files?.[0]
     input.value = ''
     if (!file) return
-    if (!isUploadable(file)) return setText('error', BAD_FILE)
+    if (!isUploadable(file)) return setText('error', clientText(BAD_FILE))
     upload = file
     objectUrl = URL.createObjectURL(file)
     find('upload')?.removeAttribute('hidden')
@@ -126,7 +127,7 @@ export const createPicker = ({
   )
 
   const loadGallery = createGalleryLoader(list, lazyKind, () =>
-    setText('error', GALLERY_FAILED)
+    setText('error', clientText(GALLERY_FAILED))
   )
 
   return {

@@ -3,6 +3,7 @@
  *
  * @module domains/anime/components/calendar-season/client/slots
  */
+import { clientText } from '@shared/i18n/translate/client'
 import {
   formatClock,
   localSlot,
@@ -17,7 +18,7 @@ export const paintSlots = (root: ParentNode, zone: string): void => {
     const { slotDay, slotMinutes } = element.dataset
     if (!slotDay || !slotMinutes) continue
     const slot = localSlot(Number(slotDay), Number(slotMinutes), zone, now)
-    element.textContent = `${WEEKDAY_NAMES[slot.weekday]}s ${formatClock(slot.minutes)}`
+    element.textContent = `${clientText(`${WEEKDAY_NAMES[slot.weekday]}s`)} ${formatClock(slot.minutes)}`
   }
 }
 

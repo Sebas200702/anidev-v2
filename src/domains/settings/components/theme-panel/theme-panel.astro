@@ -8,11 +8,14 @@
  * changes: in the account, or in the browser of a visitor. The preview is the
  * one of the page; the row that tints pages follows the accent.
  */
+import { translator } from '@shared/i18n/translate'
 import AccentPicker from '@user/components/onboarding-theme/accent-picker.astro'
 import ModePicker from '@user/components/onboarding-theme/mode-picker.astro'
 import ThemeEditor from '@user/components/onboarding-theme/theme-editor.astro'
 import { type OnboardingThemeProps, ThemeOption } from '@user/components/onboarding-theme'
 import { MAX_CUSTOM_THEMES, resolveTheme, THEME_PRESETS } from '@utils/theme'
+
+const t = translator(Astro.locals.locale)
 
 interface Props extends OnboardingThemeProps {
   /** Signed-in user; a visitor has none. */
@@ -29,13 +32,13 @@ const HEADING = 'font-heading border-border-strong border-b-2 pb-2 text-lg font-
 <form data-theme-panel data-user-id={userId} novalidate class="group/form">
   <div data-appearance={JSON.stringify(appearance)} class="group-data-editing/form:hidden">
     <section>
-      <h3 class={HEADING}>Mode</h3>
+      <h3 class={HEADING}>{t('Mode')}</h3>
       <div class="pt-4 pb-5">
-        <ModePicker name="mode" label="Mode" mode={mode} hasHour class="[&>legend]:sr-only" />
+        <ModePicker name="mode" label={t('Mode')} mode={mode} hasHour class="[&>legend]:sr-only" />
       </div>
     </section>
     <section class="mt-9">
-      <h3 class={HEADING}>Theme</h3>
+      <h3 class={HEADING}>{t('Theme')}</h3>
       <div class="grid grid-cols-2 gap-2.5 pt-4 pb-5 sm:grid-cols-4" data-theme-list>
         {
           [...THEME_PRESETS, ...customThemes].map((item) => (
@@ -48,7 +51,7 @@ const HEADING = 'font-heading border-border-strong border-b-2 pb-2 text-lg font-
           hidden={customThemes.length >= MAX_CUSTOM_THEMES}
           class="font-label rounded-editorial border-border-strong hover:border-focus focus-visible:outline-focus min-h-12 cursor-pointer border-2 border-dashed text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 sm:col-span-2 [[hidden]]:hidden"
         >
-          Create your own
+          {t('Create your own')}
         </button>
       </div>
       <AccentPicker accent={theme.accent} isRow />

@@ -6,6 +6,7 @@
  *
  * @module domains/auth/components/auth-screen
  */
+import { translator } from '@shared/i18n/translate'
 import { AuthArtwork } from '@auth/components/auth-artwork'
 import { AuthForm, type AuthMode } from '@auth/components/auth-form'
 import {
@@ -16,6 +17,8 @@ import type { AuthArtworkSlide } from '@auth/mappers/auth-artwork'
 import { buildAuthHref } from '@auth/utils/auth-href'
 import { Isotipo } from '@components/logos'
 import { PixelScene } from '@components/pixel-scene'
+
+const t = translator(Astro.locals.locale)
 
 interface Props {
   mode: AuthMode
@@ -48,7 +51,7 @@ const isCompact = mode === 'register'
     <h1 class="flex justify-center">
       <a
         href="/"
-        aria-label="AniDev home"
+        aria-label={t('AniDev home')}
         class:list={[
           'focus-visible:outline-focus rounded-editorial flex items-center gap-2.5 focus-visible:outline-2 focus-visible:outline-offset-4',
           !isCompact && 'flex-col',
@@ -68,7 +71,7 @@ const isCompact = mode === 'register'
       </a>
     </h1>
     <nav
-      aria-label="Account access"
+      aria-label={t('Account access')}
       class:list={[
         'border-border grid grid-cols-2 border-b',
         isCompact ? 'mt-3 mb-4' : 'my-6 lg:[@media(max-height:800px)]:my-4',
@@ -81,13 +84,13 @@ const isCompact = mode === 'register'
             aria-current={tab.mode === mode ? 'page' : undefined}
             class="font-label text-on-surface-muted hover:text-on-surface aria-[current=page]:text-on-surface aria-[current=page]:border-brand-500 focus-visible:outline-focus -mb-px flex min-h-12 items-center justify-center border-b-2 border-transparent text-xs tracking-[0.16em] uppercase transition-colors focus-visible:outline-2 aria-[current=page]:font-bold"
           >
-            {tab.label}
+            {t(tab.label)}
           </a>
         ))
       }
     </nav>
     <AuthForm mode={mode} nextHref={nextHref} error={error} />
     <AuthProviders providers={providers} isCompact={isCompact} />
-    <a href="/welcome" class="text-on-surface-muted hover:text-on-surface focus-visible:outline-focus mx-auto flex min-h-11 items-center justify-center text-sm underline underline-offset-4 focus-visible:outline-2">What is AniDev?</a>
+    <a href="/welcome" class="text-on-surface-muted hover:text-on-surface focus-visible:outline-focus mx-auto flex min-h-11 items-center justify-center text-sm underline underline-offset-4 focus-visible:outline-2">{t('What is AniDev?')}</a>
   </div>
 </div>

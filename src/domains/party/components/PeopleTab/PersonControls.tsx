@@ -11,6 +11,7 @@ import {
 } from '@party/session'
 import { IconAdjustmentsHorizontal, IconUserX } from '@tabler/icons-react'
 import { RolePicker } from './RolePicker'
+import { clientText } from '@shared/i18n/translate/client'
 
 const ICON_BUTTON =
   'text-on-surface-muted hover:text-on-surface focus-visible:outline-focus rounded-editorial grid size-9 shrink-0 cursor-pointer place-items-center focus-visible:outline-2 pointer-coarse:h-11'
@@ -36,8 +37,8 @@ export function PersonControls({
       <span className="-mr-2 -ml-2 flex">
         <button
           type="button"
-          aria-label={`Permissions of ${name}`}
-          title="Permissions"
+          aria-label={clientText('Permissions of {name}', { name })}
+          title={clientText('Permissions')}
           onClick={() => onOpen(userId)}
           className={ICON_BUTTON}
         >
@@ -45,8 +46,8 @@ export function PersonControls({
         </button>
         <button
           type="button"
-          aria-label={`Remove ${name} from the room`}
-          title="Remove from the room"
+          aria-label={clientText('Remove {name} from the room', { name })}
+          title={clientText('Remove from the room')}
           onClick={(event) => void takeOutMember(userId, event.currentTarget)}
           className={`${ICON_BUTTON} hover:text-danger-soft!`}
         >

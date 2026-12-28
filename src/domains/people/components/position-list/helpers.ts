@@ -9,6 +9,9 @@ import {
   MIN_POSITION_PERCENT,
   POSITION_ICON_RULES,
 } from './constants'
+import { localizeRole } from '@shared/i18n/catalog'
+import type { Locale } from '@shared/i18n/locales'
+import { translator } from '@shared/i18n/translate'
 
 /** Glyph of a position: the first keyword it contains, else a person. */
 export const getPositionIcon = (name: string): TablerIcon => {
@@ -28,5 +31,17 @@ export const getPositionShare = (count: number, total: number): number =>
   total > 0 ? Math.round((count / total) * 100) : 0
 
 /** Link label of a position row (`Show 9 works credited as Director`). */
-export const getPositionLinkLabel = (name: string, count: number): string =>
-  `Show ${count.toLocaleString('en-US')} ${count === 1 ? 'work' : 'works'} credited as ${name}`
+export const getPositionLinkLabel = (
+  name: string,
+  count: number,
+  locale?: Locale
+): string => {
+  const t = translator(locale)
+  const values = {
+    count: count.toLocaleString('en-US'),
+    position: localizeRole(locale, name),
+  }
+  return count === 1
+    ? t('Show {count} work credited as {position}', values)
+    : t('Show {count} works credited as {position}', values)
+}

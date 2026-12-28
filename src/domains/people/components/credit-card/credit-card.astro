@@ -17,6 +17,8 @@ import { getCreditLines } from '@people/components/credit-row/helpers'
 import { getWorkHref } from '@people/components/work-card'
 import type { PersonCredit } from '@people/types'
 import { MEDIA_CARD_SIZES, MEDIA_CARD_WIDTHS, toLqipUrl } from '@utils/media-variant'
+import { localizeRole } from '@shared/i18n/catalog'
+import { localizeValue } from '@shared/i18n/format'
 
 interface Props {
   credit: PersonCredit
@@ -27,7 +29,10 @@ interface Props {
 
 const { credit, kind, class: className } = Astro.props as Props
 const { head, rest } = getCreditLines(credit)
-const meta = [head, kind].filter(Boolean).join(' · ')
+const { locale } = Astro.locals
+const meta = [localizeRole(locale, head), localizeValue(locale, kind ?? '')]
+  .filter(Boolean)
+  .join(' · ')
 ---
 
 <li class:list={['min-w-0', className]}>
@@ -47,6 +52,6 @@ const meta = [head, kind].filter(Boolean).join(' · ')
       )
     }
     {credit.score ? <ScoreCorner score={credit.score.toFixed(2)} shape="chip" /> : null}
-    {rest && <p slot="under" class="card-meta">{rest}</p>}
+    {rest && <p slot="under" class="card-meta">{localizeRole(locale, rest)}</p>}
   </CardTile>
 </li>

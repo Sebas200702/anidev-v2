@@ -6,6 +6,7 @@
  * FIG. 18 of the mockups: the artwork stays behind a dark scrim (the media
  * layer draws it), the local video is not shown, and the copy names the TV.
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { IconCast, IconX } from '@tabler/icons-react'
 
 /** Props of {@link CastStageView}. */
@@ -32,8 +33,9 @@ export function CastStageView({ label, onStop }: Readonly<CastStageViewProps>) {
           {label}
         </output>
         <p className="text-sm text-neutral-300 group-data-[mode=mini]/layer:hidden">
-          Filtros de imagen desactivados mientras transmites. La calidad la
-          decide el dispositivo.
+          {clientText(
+            'Image filters are off while you cast. The device decides the quality.'
+          )}
         </p>
         <button
           type="button"
@@ -41,7 +43,7 @@ export function CastStageView({ label, onStop }: Readonly<CastStageViewProps>) {
           className="font-label focus-visible:outline-focus rounded-editorial inline-flex h-9 cursor-pointer items-center gap-2 border-2 border-neutral-500 px-3 text-11 tracking-[0.16em] text-neutral-50 uppercase transition-colors hover:border-neutral-50 focus-visible:outline-2 focus-visible:outline-offset-2 group-data-[mode=mini]/layer:hidden"
         >
           <IconX aria-hidden="true" className="size-4" strokeWidth={1.75} />
-          Stop casting
+          {clientText('Stop casting')}
         </button>
       </div>
     </div>

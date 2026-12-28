@@ -20,6 +20,8 @@ import type {
   ArtistTabLink,
   ArtistTabTarget,
 } from './types'
+import type { Locale } from '@shared/i18n/locales'
+import { translator } from '@shared/i18n/translate'
 
 /**
  * Validates a raw route segment as a tab id.
@@ -76,10 +78,11 @@ export const buildArtistTabHref = ({
  * @param counts - Items per list; a tab with none is left out
  */
 export const getAvailableArtistTabs = (
-  counts: ArtistTabCounts
+  counts: ArtistTabCounts,
+  locale?: Locale
 ): ArtistTabLink[] =>
   ARTIST_TABS.flatMap((id): ArtistTabLink[] => {
-    const label = ARTIST_TAB_LABELS[id]
+    const label = translator(locale)(ARTIST_TAB_LABELS[id])
     if (id === DEFAULT_ARTIST_TAB) return [{ id, label }]
     return counts[id] > 0 ? [{ id, label, count: counts[id] }] : []
   })

@@ -3,6 +3,7 @@
  *
  * @module domains/news/components/review-screen/done
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { toast } from '@components/toaster'
 import { goTo } from './go'
 import { type Answer, send } from './send'
@@ -23,7 +24,11 @@ const url = (id: string, action: string) =>
 const undo = async (id: string, action: string, payload: object) => {
   const answer = await send('POST', url(id, action), payload)
   if (answer.ok) return goTo(id)
-  toast({ id: 'review', kind: 'error', title: answer.message ?? 'Failed' })
+  toast({
+    id: 'review',
+    kind: 'error',
+    title: clientText(answer.message ?? 'Failed'),
+  })
 }
 
 /** Read before the page is swapped away. */
@@ -54,11 +59,13 @@ export const done = async (
     id: 'review',
     kind: action === 'discard' ? 'removed' : 'success',
     title: answer.isPlain
-      ? 'No model answered: plain template written'
-      : TITLES[action],
+      ? clientText('No model answered: plain template written')
+      : clientText(TITLES[action]),
     detail: isLate
-      ? 'Readers may see the old page for up to 15 minutes.'
+      ? clientText('Readers may see the old page for up to 15 minutes.')
       : title,
-    action: run ? { label: 'Undo', run: () => void run() } : undefined,
+    action: run
+      ? { label: clientText('Undo'), run: () => void run() }
+      : undefined,
   })
 }

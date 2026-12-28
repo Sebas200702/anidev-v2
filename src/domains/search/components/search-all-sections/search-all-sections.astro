@@ -9,6 +9,7 @@
  * page, then its grid or rows); catalogs without matches — or that failed — are listed in one line
  * at the end, so the page never leaves gaps.
  */
+import { translator } from '@shared/i18n/translate'
 import { SEARCH_TYPE_LABELS } from '@search/constants'
 import type { CatalogSearchAllGroup } from '@search/schemas'
 import { buildSearchPath } from '@search/utils/search-url'
@@ -26,6 +27,7 @@ interface Props {
 }
 
 const { q, groups } = Astro.props as Props
+const t = translator(Astro.locals.locale)
 const filled = groups.filter(({ list }) => list.length > 0)
 const empty = groups.filter(({ list }) => list.length === 0)
 const buildCatalogPath = (type: CatalogSearchAllGroup['type']) =>
@@ -43,15 +45,18 @@ const buildCatalogPath = (type: CatalogSearchAllGroup['type']) =>
   }
   {
     filled.map((group) => {
-      const label = SEARCH_TYPE_LABELS[group.type]
+      const label = t(SEARCH_TYPE_LABELS[group.type])
       const heading = {
         href: buildCatalogPath(group.type),
-        label: `All ${group.total.toLocaleString('en-US')} ${label.toLowerCase()}`,
+        label: t('All {total} {catalog}', {
+          total: group.total.toLocaleString('en-US'),
+          catalog: label.toLowerCase(),
+        }),
       }
       return (
         <section aria-labelledby={`all-${group.type}`} class="flex flex-col gap-3.5">
           <SectionHeading headingId={`all-${group.type}`} title={label} kanji={GROUP_KANJI[group.type]} tally={String(group.total)} viewAllHref={heading.href} viewAllLabel={heading.label} />
-          <SearchResults heading={`${label} results for “${q}”`} {...splitResults(group)} canList />
+          <SearchResults heading={t('{catalog} results for “{q}”', { catalog: label, q })} {...splitResults(group)} canList />
           <SectionViewAll title={label} {...heading} placement="below" />
         </section>
       )
@@ -62,16 +67,16 @@ const buildCatalogPath = (type: CatalogSearchAllGroup['type']) =>
       <p class="flex items-center gap-3 rounded-editorial border border-dashed border-neutral-800 px-4 py-3.5 text-13 text-neutral-300">
         <Icon icon={IconSearch} aria-hidden="true" class="size-4 shrink-0 text-neutral-500" />
         <span>
-          No matches in{' '}
+          {t('No matches in')}{' '}
           {empty.map(({ type }, index) => (
             <>
-              {index > 0 && (index === empty.length - 1 ? ' or ' : ', ')}
+              {index > 0 && (index === empty.length - 1 ? ` ${t('or')} ` : ', ')}
               <a href={buildCatalogPath(type)} class="text-editorial-ink focus-visible:outline-focus underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2">
-                {SEARCH_TYPE_LABELS[type]}
+                {t(SEARCH_TYPE_LABELS[type])}
               </a>
             </>
           ))}{' '}
-          for “{q}”.
+          {t('for “{q}”.', { q })}
         </span>
       </p>
     )

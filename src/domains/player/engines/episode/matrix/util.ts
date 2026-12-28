@@ -8,6 +8,7 @@
  * audio, no subtitles). This turns them into three axes where the entries
  * that cannot combine with the current selection are disabled with a reason.
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { languageKey } from '@player/engines/episode/languages'
 import {
   LABEL_SUBTITLES_OFF,
@@ -33,17 +34,17 @@ const buildAudios = (
   const isDub = mode === 'dub'
   const original: MatrixEntry = {
     id: 'original',
-    label: `${originalLabel} (original)`,
+    label: clientText('{language} (original)', { language: originalLabel }),
     isChecked: !isDub,
     isEnabled: !isDub,
-    reason: isDub ? REASON_NEEDS_ORIGINAL : undefined,
+    reason: isDub ? clientText(REASON_NEEDS_ORIGINAL) : undefined,
   }
   const dubs = ofKind(languages, 'dub').map((option) => ({
     id: languageKey(option),
     label: option.label,
     isChecked: languageKey(option) === selectedKey,
     isEnabled: isDub,
-    reason: isDub ? undefined : REASON_NEEDS_DUB,
+    reason: isDub ? undefined : clientText(REASON_NEEDS_DUB),
     key: languageKey(option),
   }))
   return [original, ...dubs]
@@ -57,10 +58,10 @@ const buildSubtitles = (
     return [
       {
         id: 'off',
-        label: LABEL_SUBTITLES_OFF,
+        label: clientText(LABEL_SUBTITLES_OFF),
         isChecked: true,
         isEnabled: false,
-        reason: REASON_DUB_NO_SUBTITLES,
+        reason: clientText(REASON_DUB_NO_SUBTITLES),
         isOff: true,
       },
     ]
@@ -75,10 +76,10 @@ const buildSubtitles = (
     return [
       {
         id: 'off',
-        label: LABEL_SUBTITLES_OFF,
+        label: clientText(LABEL_SUBTITLES_OFF),
         isChecked: false,
         isEnabled: false,
-        reason: REASON_HARDSUB_ON,
+        reason: clientText(REASON_HARDSUB_ON),
         isOff: true,
       },
       ...choices,
@@ -86,7 +87,7 @@ const buildSubtitles = (
   return [
     {
       id: 'off',
-      label: LABEL_SUBTITLES_OFF,
+      label: clientText(LABEL_SUBTITLES_OFF),
       isChecked: isSubtitleOff,
       isEnabled: true,
       isOff: true,
@@ -114,7 +115,7 @@ export const buildLanguageMatrix = (input: MatrixInput): LanguageMatrix => {
       mode: kind,
       isChecked: kind === mode,
       isEnabled,
-      reason: isEnabled ? undefined : MODE_REASONS[kind],
+      reason: isEnabled ? undefined : clientText(MODE_REASONS[kind]),
     }
   })
   return {

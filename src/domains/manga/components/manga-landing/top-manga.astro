@@ -7,11 +7,14 @@
  * @remarks Full bleed: the page places it outside its gutter. The spines
  * repeat links of the list, so they are kept out of the tab order.
  */
+import { translator } from '@shared/i18n/translate'
 import { SectionHeading } from '@components/section-heading'
 import { SectionViewAll } from '@components/section-view-all'
 import RankList from './rank-list.astro'
 import TopPiece from './top-piece.astro'
 import type { RankedMangaProps as Props } from './types'
+
+const t = translator(Astro.locals.locale)
 
 const { items, viewAllHref } = Astro.props as Props
 ---
@@ -20,12 +23,12 @@ const { items, viewAllHref } = Astro.props as Props
   items.length > 0 && (
     <section aria-labelledby="manga-top" class="flex min-w-0 flex-col gap-4">
       <div class="page-gutter">
-        <SectionHeading headingId="manga-top" title="Top rated" kanji="名作" viewAllHref={viewAllHref} viewAllVariant="text" />
+        <SectionHeading headingId="manga-top" title={t('Top rated')} kanji="名作" viewAllHref={viewAllHref} viewAllVariant="text" />
       </div>
       <TopPiece items={items} />
       <div class="page-gutter flex flex-col gap-4">
         <RankList items={items} />
-        <SectionViewAll title="Top rated manga" href={viewAllHref} placement="below" variant="text" />
+        <SectionViewAll title={t('Top rated manga')} href={viewAllHref} placement="below" variant="text" />
       </div>
     </section>
   )

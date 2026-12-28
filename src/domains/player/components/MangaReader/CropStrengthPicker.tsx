@@ -5,6 +5,7 @@
  * @remarks
  * Mockup FIG. 21: a segmented control under the "Crop margins" switch.
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { CROP_STRENGTHS, type CropStrength } from '@player/utils/manga-visual'
 import { SEGMENT } from './settings-styles'
 
@@ -24,7 +25,7 @@ const LABELS: Record<CropStrength, string> = {
 export function CropStrengthPicker(props: Readonly<CropStrengthPickerProps>) {
   return (
     <fieldset className="border-border-strong rounded-editorial m-0 flex overflow-hidden border p-0">
-      <legend className="sr-only">Crop strength</legend>
+      <legend className="sr-only">{clientText('Crop strength')}</legend>
       {CROP_STRENGTHS.map((strength) => (
         <button
           key={strength}
@@ -33,7 +34,7 @@ export function CropStrengthPicker(props: Readonly<CropStrengthPickerProps>) {
           className={SEGMENT}
           onClick={() => props.onChange(strength)}
         >
-          {LABELS[strength]}
+          {clientText(LABELS[strength])}
         </button>
       ))}
     </fieldset>

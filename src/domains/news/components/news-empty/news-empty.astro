@@ -4,6 +4,7 @@
  *
  * @module domains/news/components/news-empty
  */
+import { translator } from '@shared/i18n/translate'
 import { PixelScene } from '@components/pixel-scene'
 import { newsListHref } from '@news/utils/news-href'
 
@@ -12,12 +13,13 @@ interface Props {
   isFiltered: boolean
 }
 
+const t = translator(Astro.locals.locale)
 const { isFiltered } = Astro.props as Props
 ---
 
 <div class="border-border rounded-editorial flex flex-col items-center gap-3 border border-dashed px-6 py-12 text-center">
   <PixelScene name="expect" class="w-40" />
-  <p class="font-heading text-on-surface text-lg font-bold uppercase">No news here yet</p>
-  <p class="text-on-surface-muted text-sm">New stories appear here once they are published.</p>
-  {isFiltered && <a href={newsListHref()} class="button-rule min-h-11">See all news</a>}
+  <p class="font-heading text-on-surface text-lg font-bold uppercase">{t('No news here yet')}</p>
+  <p class="text-on-surface-muted text-sm">{t('New stories appear here once they are published.')}</p>
+  {isFiltered && <a href={newsListHref()} class="button-rule min-h-11">{t('See all news')}</a>}
 </div>

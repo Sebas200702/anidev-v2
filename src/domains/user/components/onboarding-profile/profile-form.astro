@@ -4,6 +4,7 @@
  *
  * @module domains/user/components/onboarding-profile/profile-form
  */
+import { translator } from '@shared/i18n/translate'
 import { Icon } from '@components/icon'
 import { IconAlertTriangle, IconArrowRight, IconCake, IconCheck, IconGenderBigender, IconGenderFemale, IconGenderMale, IconUser } from '@components/icon/icons'
 import { ChoiceOption } from '@components/choice-option'
@@ -12,6 +13,8 @@ import { SubmitButton } from '@components/submit-button'
 import { TextField } from '@components/text-field'
 import { OLDEST_BIRTHDAY } from './constants'
 import type { ProfileIdentity } from './types'
+
+const t = translator(Astro.locals.locale)
 
 interface Props {
   identity: ProfileIdentity
@@ -32,17 +35,17 @@ const GENDERS = [
   <TextField
     id="profile-name"
     name="name"
-    label="Name"
+    label={t('Name')}
     icon={IconUser}
     value={identity.name}
-    placeholder="How we should call you"
+    placeholder={t('How we should call you')}
     autocomplete="name"
     maxlength="80"
   />
   <TextField
     id="profile-birthday"
     name="birthday"
-    label="Birthday"
+    label={t('Birthday')}
     type="date"
     icon={IconCake}
     value={identity.birthday}
@@ -59,7 +62,7 @@ const GENDERS = [
     <legend
       class="font-label text-on-surface-muted mb-2 text-11 leading-tight tracking-[0.18em] uppercase"
     >
-      Gender
+      {t('Gender')}
     </legend>
     <div class="grid grid-cols-3 gap-2.5">
       {
@@ -67,7 +70,7 @@ const GENDERS = [
           <ChoiceOption
             name="gender"
             value={value}
-            label={label}
+            label={t(label)}
             icon={icon}
             isChecked={identity.gender === value}
           />
@@ -80,8 +83,8 @@ const GENDERS = [
     </p>
   </fieldset>
   <SubmitButton
-    label={submitLabel ?? 'Continue'}
-    busyLabel="Saving"
+    label={submitLabel ?? t('Continue')}
+    busyLabel={t('Saving')}
     icon={submitLabel ? IconCheck : IconArrowRight}
     isIconLast={!submitLabel}
   />

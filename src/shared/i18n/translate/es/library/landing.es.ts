@@ -1,0 +1,41 @@
+/** Music landing sections and the closing quiz. */
+export const MUSIC_LANDING_ES: Record<string, string> = {
+  'A 30 second clip, four anime': 'Un fragmento de 30 segundos, cuatro anime',
+  'Name that opening': 'Adivina el opening',
+  'This clip did not load. Try again.':
+    'El fragmento no cargó. Inténtalo de nuevo.',
+  Correct: 'Correcto',
+  'Correct.': 'Correcto.',
+  'Not quite.': 'Casi.',
+  'Your pick': 'Tu elección',
+  'Press play, then pick the anime it opens.':
+    'Dale a reproducir y elige el anime al que abre.',
+  'Pick an anime to see its themes.': 'Elige un anime para ver sus temas.',
+  'It was {song} by {artists}, opening of {anime}.':
+    'Era {song}, de {artists}, opening de {anime}.',
+  'Opening, {anime}': 'Opening, {anime}',
+  'Play the full song': 'Reproducir la canción completa',
+  'Next one': 'Otra más',
+  'Play clip': 'Reproducir fragmento',
+  'Stop clip': 'Detener fragmento',
+  Artists: 'Artistas',
+  'All artists': 'Todos los artistas',
+  '1 song': '1 canción',
+  '{count} songs': '{count} canciones',
+  'By anime': 'Por anime',
+  '1 theme': '1 tema',
+  '{count} themes': '{count} temas',
+  'All {count} themes': 'Los {count} temas',
+  'By year': 'Por año',
+  '{label}, best-known opening: {opening}':
+    '{label}, opening más conocido: {opening}',
+  'From {anime}': 'De {anime}',
+  'Opening 1 · featured song': 'Opening 1 · canción destacada',
+  'Openings and endings': 'Openings y endings',
+  'openings and endings': 'openings y endings',
+  'Search {count} songs': 'Buscar entre {count} canciones',
+  'This season’s themes': 'Temas de esta temporada',
+  Openings: 'Openings',
+  Endings: 'Endings',
+  'Openings vs endings': 'Openings vs. endings',
+}

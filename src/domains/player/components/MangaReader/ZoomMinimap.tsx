@@ -6,6 +6,7 @@
  * Mockup FIG. 19: a 64px thumbnail of the page with the visible part
  * outlined, bottom right, and the pill that returns to the fit mode.
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { Picture } from '@components/picture/Picture'
 import type { FractionRect } from '@player/utils/manga-zoom'
 import { IconRefresh } from '@tabler/icons-react'
@@ -33,7 +34,7 @@ export function ZoomMinimap({
         className="font-label bg-surface/80 rounded-editorial focus-visible:outline-focus absolute bottom-5 left-1/2 z-20 inline-flex h-9 -translate-x-1/2 cursor-pointer items-center gap-2 border-2 border-neutral-50 px-4 text-11 tracking-[0.18em] whitespace-nowrap text-neutral-50 uppercase backdrop-blur-sm focus-visible:outline-2 focus-visible:outline-offset-2"
       >
         <IconRefresh aria-hidden="true" className="size-4" />
-        Reset zoom
+        {clientText('Reset zoom')}
       </button>
       <div
         data-manga-minimap

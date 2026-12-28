@@ -9,6 +9,7 @@
  * failed page keeps its place with a retry (FIG. 27). With ENHANCE on, the page swaps to its enhanced copy once ready. The engine's
  * image retry listens on the surface, so a failed page is asked again.
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { Picture } from '@components/picture/Picture'
 import type { MangaPage } from '@player/manga-sources'
 import { IconAlertTriangle, IconRefresh } from '@tabler/icons-react'
@@ -70,7 +71,7 @@ export function PageImage({
             className="text-warning size-6"
           />
           <span className="font-label text-xs tracking-[0.1em] text-neutral-50 uppercase">
-            Couldn't load page {page.index + 1}
+            {clientText("Couldn't load page")} {page.index + 1}
           </span>
           <button
             type="button"
@@ -81,14 +82,14 @@ export function PageImage({
             className="font-label focus-visible:outline-focus rounded-editorial bg-surface/80 inline-flex h-9 cursor-pointer items-center gap-2 border-2 border-neutral-50 px-4 text-11 tracking-[0.18em] text-neutral-50 uppercase backdrop-blur-sm focus-visible:outline-2 focus-visible:outline-offset-2"
           >
             <IconRefresh aria-hidden="true" className="size-4" />
-            Retry
+            {clientText('Retry')}
           </button>
         </span>
       ) : null}
       <Picture
         key={attempt}
         imageUrl={src}
-        alt={`Page ${page.index + 1}`}
+        alt={clientText('Page {number}', { number: page.index + 1 })}
         loading={isEager ? 'eager' : 'lazy'}
         fetchPriority="auto"
         draggable={false}

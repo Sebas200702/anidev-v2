@@ -1,0 +1,60 @@
+/** Sign-in and security preferences. */
+export const SECURITY_ES: Record<string, string> = {
+  'Sign-in': 'Inicio de sesión',
+  'Your email': 'Tu correo',
+  Verified: 'Verificado',
+  Verify: 'Verificar',
+  'Linked accounts': 'Cuentas vinculadas',
+  Linked: 'Vinculada',
+  'Not linked': 'Sin vincular',
+  'It is your only way to sign in': 'Es tu única forma de iniciar sesión',
+  Unlink: 'Desvincular',
+  Link: 'Vincular',
+  'Open sessions': 'Sesiones abiertas',
+  'This device': 'Este dispositivo',
+  'Last used on {date}': 'Usado por última vez el {date}',
+  'Active now': 'Activa ahora',
+  'Sign out': 'Cerrar sesión',
+  'Sign out everywhere else': 'Cerrar las demás sesiones',
+  '{browser} on {system}': '{browser} en {system}',
+  'Unknown device': 'Dispositivo desconocido',
+  'Changing it signs you out everywhere else':
+    'Al cambiarla se cierran tus otras sesiones',
+  'You sign in with a linked account':
+    'Inicias sesión con una cuenta vinculada',
+  'Set one': 'Crear una',
+  'Current password': 'Contraseña actual',
+  'New password': 'Contraseña nueva',
+  'Repeat it': 'Repítela',
+  'Save password': 'Guardar contraseña',
+  'Unlink {name}?': '¿Desvincular {name}?',
+  'You can no longer sign in with {name} until you link it again.':
+    'Ya no podrás iniciar sesión con {name} hasta que lo vincules de nuevo.',
+  '{name} unlinked': '{name} desvinculado',
+  'Could not unlink {name}': 'No se pudo desvincular {name}',
+  'Sign out of this device?': '¿Cerrar la sesión de este dispositivo?',
+  '{name} will have to sign in again.':
+    '{name} tendrá que iniciar sesión otra vez.',
+  'Sign out everywhere else?': '¿Cerrar las demás sesiones?',
+  'Every other device will have to sign in again. This one stays signed in.':
+    'Los demás dispositivos tendrán que iniciar sesión otra vez. Este sigue conectado.',
+  'Signed out of that device': 'Se cerró la sesión de ese dispositivo',
+  'Signed out of the other devices': 'Se cerraron las demás sesiones',
+  'Could not sign out': 'No se pudo cerrar la sesión',
+  'Could not link {name}': 'No se pudo vincular {name}',
+  'your account': 'tu cuenta',
+  'Password saved': 'Contraseña guardada',
+  'That is not your password.': 'Esa no es tu contraseña.',
+  'This password is easy to guess.': 'Esta contraseña es fácil de adivinar.',
+  'This password was leaked from another site. Choose a different one.':
+    'Esta contraseña se filtró de otro sitio. Elige otra.',
+  'Sign out and in again to set a password.':
+    'Cierra sesión y vuelve a entrar para crear una contraseña.',
+  'We could not save your password. Try again in a moment.':
+    'No pudimos guardar tu contraseña. Vuelve a intentarlo en un momento.',
+  'Enter your current password.': 'Escribe tu contraseña actual.',
+  'Enter a new password.': 'Escribe una contraseña nueva.',
+  'Sign in again to do this': 'Vuelve a iniciar sesión para hacer esto',
+  'It did not work. Try again': 'No funcionó. Vuelve a intentarlo',
+  'You seem to be offline': 'Parece que no tienes conexión',
+}

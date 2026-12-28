@@ -5,6 +5,7 @@
  */
 import { coalesceTokens } from '@components/api-docs/token-classes'
 import { tokenizeJson } from '@shared/content/api-docs/json-tokens'
+import { clientText } from '@shared/i18n/translate/client'
 import type { TryResult } from './types'
 
 /** Bodies larger than this render as plain text: coloring them costs more than it helps. */
@@ -36,7 +37,7 @@ export const renderResult = (
   badge.dataset.testid = 'try-status'
   badge.className = `rounded-editorial border px-2 py-1 font-bold ${statusTone(result)}`
   badge.textContent =
-    result.status === 0 ? 'No response' : `HTTP ${result.status}`
+    result.status === 0 ? clientText('No response') : `HTTP ${result.status}`
 
   const timing = document.createElement('span')
   timing.className = 'text-on-surface-muted'
@@ -66,7 +67,7 @@ export const renderResult = (
     const summary = document.createElement('summary')
     summary.className =
       'plate-label focus-visible:outline-focus min-h-8 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2'
-    summary.textContent = 'Response body'
+    summary.textContent = clientText('Response body')
 
     const pre = document.createElement('pre')
     pre.className =

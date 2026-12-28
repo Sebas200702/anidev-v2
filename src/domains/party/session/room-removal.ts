@@ -17,6 +17,7 @@ import { act, request } from './request'
 import { can, nameOf } from './selectors'
 import { partySessionStore } from './store'
 import { sayUndoFailed } from './undo-failed'
+import { clientText } from '@shared/i18n/translate/client'
 
 /** Most items one command may carry. */
 const BATCH = 100
@@ -73,7 +74,7 @@ const sayRemoved = (title: string, undo?: () => unknown, detail?: string) =>
     kind: 'removed',
     title,
     detail,
-    action: undo && { label: 'Undo', run: undo },
+    action: undo && { label: clientText('Undo'), run: undo },
   })
 
 /** The cross of a row: one's own goes at once. */
@@ -87,9 +88,11 @@ export const removeRoomItem = async (
   if (item.addedBy !== state.userId) {
     const answer = await confirmAction({
       anchor,
-      title: `Take out ${item.title}?`,
-      body: `${nameOf(state, item.addedBy ?? '')} added it.`,
-      confirmLabel: 'Take out',
+      title: clientText('Take out {title}?', { title: item.title }),
+      body: clientText('{name} added it.', {
+        name: nameOf(state, item.addedBy ?? ''),
+      }),
+      confirmLabel: clientText('Take out'),
     })
     if (!answer || partySessionStore.getState().code !== state.code) return
   }
@@ -102,7 +105,7 @@ export const removeRoomItem = async (
   const undo =
     playback?.uid === uid ? undefined : planUndo([{ item, index }], moved)
   if ((await takeOut(uid)) === 'done')
-    sayRemoved('Removed from the queue', undo, item.title)
+    sayRemoved(clientText('Removed from the queue'), undo, item.title)
 }
 
 /** The "Clear" of the list: everything but what is on. */
@@ -112,9 +115,14 @@ export const clearRoomQueue = async (anchor?: HTMLElement): Promise<void> => {
   if (total === 0) return
   const answer = await confirmAction({
     anchor,
-    title: "Clear the room's queue?",
-    body: `${total} ${total === 1 ? 'thing goes' : 'things go'}, for everyone.`,
-    confirmLabel: 'Clear',
+    title: clientText("Clear the room's queue?"),
+    body: clientText(
+      total === 1
+        ? '{count} thing goes, for everyone.'
+        : '{count} things go, for everyone.',
+      { count: total }
+    ),
+    confirmLabel: clientText('Clear'),
   })
   const now = partySessionStore.getState()
   if (!answer || now.code !== code) return
@@ -130,5 +138,5 @@ export const clearRoomQueue = async (anchor?: HTMLElement): Promise<void> => {
     taken.filter(({ index }) => index < at)
   )
   if ((await act('remove', { type: 'clear' })) === 'done')
-    sayRemoved('Room queue cleared', undo)
+    sayRemoved(clientText('Room queue cleared'), undo)
 }

@@ -16,7 +16,7 @@ type Props = ByYearProps['years'][number]
 
 const sleeve = Astro.props as Props
 const { year, href, lead } = sleeve
-const { label, count, title, artists, anime } = describeSleeve(sleeve)
+const { label, count, title, artists, anime } = describeSleeve(sleeve, Astro.locals.locale)
 /** Song covers are 600-640px squares. */
 const widths = mediaWidthsUpTo(640)
 ---

@@ -40,7 +40,8 @@ const alignOf =
   index === 0 ? 'left-0' : isLast ? 'right-0' : 'left-1/2 -translate-x-1/2'
 const readOut = getColumnText(
   { label, value },
-  { unit, total, isPeak, hasLink: Boolean(href) }
+  { unit, total, isPeak, hasLink: Boolean(href) },
+  Astro.locals.locale
 )
 ---
 

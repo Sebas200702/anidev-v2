@@ -27,6 +27,7 @@ import { IconPlus } from '@tabler/icons-react'
 import { useCallback, useMemo, useRef } from 'react'
 import { useRoomRows } from './use-room-rows'
 import { WhatYouCanDo } from './WhatYouCanDo'
+import { clientText } from '@shared/i18n/translate/client'
 
 const pick = (uid: string) =>
   act('pick', { type: 'setCurrent', payload: { uid } })
@@ -84,24 +85,26 @@ export function RoomQueue() {
         />
       ) : null}
       <QueueGroup
-        title="Now playing"
+        title={clientText('Now playing')}
         rows={current ? [current] : []}
         onSelect={pick}
         className="shrink-0"
       />
       <QueueGroup
-        title={`Up next · ${upcoming.length}`}
+        title={clientText('Up next · {count}', { count: upcoming.length })}
         rows={upcoming}
         onSelect={pick}
         editing={editing}
         drag={drag}
         listRef={listRef}
         className="shrink-0"
-        emptyText="Nothing after this. Add something for everyone."
+        emptyText={clientText(
+          'Nothing after this. Add something for everyone.'
+        )}
         action={
           canRemove
             ? {
-                label: 'Clear',
+                label: clientText('Clear'),
                 onClick: (anchor: HTMLElement) => void clearRoomQueue(anchor),
               }
             : undefined
@@ -114,19 +117,19 @@ export function RoomQueue() {
           className="button-ghost max-md:bg-surface! min-h-11 shrink-0 max-md:sticky max-md:bottom-3 max-md:order-last max-md:mt-auto"
         >
           <IconPlus aria-hidden="true" className="size-4" />
-          Add to queue
+          {clientText('Add to queue')}
         </button>
       )}
       {isHost ? (
         <p className="text-on-surface-subtle hidden shrink-0 text-13 md:block">
           {describeRules(rolePermissions.listener.add, djs)}{' '}
           <RulesButton className="text-editorial-ink focus-visible:outline-focus cursor-pointer underline underline-offset-4 focus-visible:outline-2">
-            Change permissions
+            {clientText('Change permissions')}
           </RulesButton>
         </p>
       ) : null}
       <QueueGroup
-        title={`Played · ${played.length}`}
+        title={clientText('Played · {count}', { count: played.length })}
         rows={played}
         onSelect={pick}
         className="shrink-0"

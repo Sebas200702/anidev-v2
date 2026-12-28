@@ -9,6 +9,7 @@
  * wrapper hides it three seconds after the last pointer movement while the
  * trailer plays.
  */
+import { clientText } from '@shared/i18n/translate/client'
 import type { ReactNode } from 'react'
 import { SettingsGear } from '@player/components/ControlBar'
 import { FullscreenQueueButton } from '@player/components/EpisodeFullscreenBar/FullscreenQueueButton'
@@ -71,7 +72,7 @@ export function TrailerFullscreenBarView(
         <div className="flex h-11 items-center gap-0.5">
           <button
             type="button"
-            aria-label={isPlaying ? 'Pause' : 'Play'}
+            aria-label={isPlaying ? clientText('Pause') : clientText('Play')}
             className={BUTTON}
             onClick={props.onToggle}
           >
@@ -83,7 +84,9 @@ export function TrailerFullscreenBarView(
           </button>
           <button
             type="button"
-            aria-label={props.isMuted ? 'Unmute' : 'Mute'}
+            aria-label={
+              props.isMuted ? clientText('Unmute') : clientText('Mute')
+            }
             aria-pressed={props.isMuted}
             className={BUTTON}
             onClick={props.onToggleMute}
@@ -115,14 +118,14 @@ export function TrailerFullscreenBarView(
             href={props.youtubeUrl}
             target="_blank"
             rel="noopener noreferrer"
-            aria-label="Open on YouTube"
+            aria-label={clientText('Open on YouTube')}
             className={BUTTON}
           >
             <IconExternalLink {...ICON} />
           </a>
           <button
             type="button"
-            aria-label="Exit fullscreen"
+            aria-label={clientText('Exit fullscreen')}
             className={BUTTON}
             onClick={props.onFullscreen}
           >

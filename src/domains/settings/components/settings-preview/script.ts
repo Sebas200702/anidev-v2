@@ -6,6 +6,7 @@
  * It reads with the functions of the player and the reader, so it shows the
  * same values and defaults they will use.
  */
+import { clientText } from '@shared/i18n/translate/client'
 import {
   getLyricsStyleVars,
   readPrefs as readLyrics,
@@ -29,13 +30,19 @@ const BACKDROP = { off: '0', subtle: '0.25', vivid: '0.6' }
 
 const drawEpisode = (find: Find) => {
   const { resume, quality, skipSegments } = readPrefs().video
-  setText(find('resume'), RESUME[resume])
-  const names = { auto: 'Auto', max: 'Highest', fixed: `${quality.height}p` }
+  setText(find('resume'), clientText(RESUME[resume]))
+  const names = {
+    auto: clientText('Auto'),
+    max: clientText('Highest'),
+    fixed: `${quality.height}p`,
+  }
   setText(find('quality'), names[quality.mode])
   find('skip')?.toggleAttribute('hidden', skipSegments === 'never')
   setText(
     find('skip-text'),
-    skipSegments === 'auto' ? 'Opening skipped' : 'Skip opening'
+    skipSegments === 'auto'
+      ? clientText('Opening skipped')
+      : clientText('Skip opening')
   )
 }
 
@@ -71,7 +78,9 @@ const drawCrossfade = (find: Find) => {
   )
   setText(
     find('fade-text'),
-    seconds ? `${seconds} s with both songs` : 'One right after the other'
+    seconds
+      ? clientText('{count} s with both songs', { count: seconds })
+      : clientText('One right after the other')
   )
 }
 

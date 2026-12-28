@@ -12,6 +12,7 @@ import {
 import type { MediaItem } from '@player/types'
 import { getItemRoute } from '@player/utils/item-route'
 import { useMemo } from 'react'
+import { clientText } from '@shared/i18n/translate/client'
 
 export interface RoomRows {
   current?: QueueRowData
@@ -25,7 +26,7 @@ const toPageLink = (item: MediaItem) =>
       href={getItemRoute(item)}
       className="text-editorial-ink focus-visible:outline-focus flex min-h-11 shrink-0 items-center px-1 text-xs underline underline-offset-4 focus-visible:outline-2"
     >
-      Open its page
+      {clientText('Open its page')}
     </a>
   ) : undefined
 
@@ -45,10 +46,17 @@ export const useRoomRows = (): RoomRows => {
         const item = toPlayerItem(queued)
         const [row] = toUpcomingRows([{ ...item, durationSeconds: undefined }])
         const isMine = queued.addedBy === userId
-        const who = isMine ? 'you' : adderOf({ items, members }, row.uid)?.name
+        const who = adderOf({ items, members }, row.uid)?.name
+        const added = isMine
+          ? clientText('{label} · Added by you', { label: row.label })
+          : who &&
+            clientText('{label} · Added by {name}', {
+              label: row.label,
+              name: who,
+            })
         return {
           ...row,
-          label: who ? `${row.label} · Added by ${who}` : row.label,
+          label: added || row.label,
           badge: toPageLink(item),
         }
       })

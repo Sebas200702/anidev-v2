@@ -26,7 +26,7 @@ interface Props {
 }
 
 const { work } = Astro.props as Props
-const meta = getWorkCardMeta(work)
+const meta = getWorkCardMeta({ ...work, locale: Astro.locals.locale })
 ---
 
 <li class="min-w-0">

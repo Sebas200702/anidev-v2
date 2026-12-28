@@ -9,6 +9,7 @@
 import Picture from '@components/picture/picture.astro'
 import { SectionHeading } from '@components/section-heading'
 import type { LobbyArt, LobbyArtKind } from '@party/services/lobby-art'
+import { translator } from '@shared/i18n/translate'
 
 interface Props {
   art?: LobbyArt
@@ -16,17 +17,19 @@ interface Props {
   createModalId: string
 }
 
+const t = translator(Astro.locals.locale)
+
 const { art = {}, createModalId } = Astro.props
 const kinds: { kind: LobbyArtKind; title: string; text: string }[] = [
-  { kind: 'anime', title: 'Anime', text: 'Watch the episode on the same frame, subtitles your own.' },
-  { kind: 'music', title: 'Music', text: 'One queue of openings and endings, everyone hears the same beat.' },
-  { kind: 'manga', title: 'Manga', text: 'Read together: the room turns the page for everyone.' },
+  { kind: 'anime', title: t('Anime'), text: t('Watch the episode on the same frame, subtitles your own.') },
+  { kind: 'music', title: t('Music'), text: t('One queue of openings and endings, everyone hears the same beat.') },
+  { kind: 'manga', title: t('Manga'), text: t('Read together: the room turns the page for everyone.') },
 ]
 ---
 
 <section aria-labelledby="party-start">
-  <SectionHeading variant="lobby" headingId="party-start" title="Start with something" kanji="選ぶ">
-    <span slot="meta" class="plate-label">Anime, music or manga</span>
+  <SectionHeading variant="lobby" headingId="party-start" title={t('Start with something')} kanji="選ぶ">
+    <span slot="meta" class="plate-label">{t('Anime, music or manga')}</span>
   </SectionHeading>
   <div class="grid grid-cols-[minmax(0,1fr)] gap-4 pt-5 md:grid-cols-3">
     {kinds.map(({ kind, title, text }) => (
@@ -41,7 +44,7 @@ const kinds: { kind: LobbyArtKind; title: string; text: string }[] = [
         <h3 class="font-heading text-26 leading-tight font-bold">{title}</h3>
         <p class="text-on-surface-muted text-shadow-sm">{text}</p>
         <button type="button" data-modal-open={createModalId} class="button-secondary min-h-11 self-start">
-          Open a room
+          {t('Open a room')}
         </button>
       </article>
     ))}

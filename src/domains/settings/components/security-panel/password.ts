@@ -3,6 +3,7 @@
  *
  * @module domains/settings/components/security-panel/password
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { createMeter } from '@auth/components/auth-form/meter'
 import { setFormAlert } from '@components/form-alert/script'
 import { isFormPending, setFormPending } from '@components/submit-button/script'
@@ -77,7 +78,7 @@ export const bindPasswordForm = (root: HTMLElement, signal: AbortSignal) => {
   const updateMeter = createMeter(form, signal)
 
   const showError = (field: string, message: string) => {
-    setFieldError(form, field, message)
+    setFieldError(form, field, clientText(message))
     form.querySelector<HTMLElement>(`[name="${field}"]`)?.focus()
   }
 
@@ -94,12 +95,19 @@ export const bindPasswordForm = (root: HTMLElement, signal: AbortSignal) => {
     if (code === 'OK') {
       form.reset()
       form.closest('details')?.removeAttribute('open')
-      toast({ id: 'password', kind: 'success', title: 'Password saved' })
+      toast({
+        id: 'password',
+        kind: 'success',
+        title: clientText('Password saved'),
+      })
       return
     }
     const known = ERRORS[code]
     if (known) showError(...known)
-    else setFormAlert(form, code === 'SESSION_NOT_FRESH' ? NOT_FRESH : FAILED)
+    else {
+      const message = code === 'SESSION_NOT_FRESH' ? NOT_FRESH : FAILED
+      setFormAlert(form, clientText(message))
+    }
   }
 
   form.addEventListener(

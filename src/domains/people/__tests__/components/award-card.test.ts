@@ -27,8 +27,8 @@ const group = (categories: string[]): AwardGroup => ({
 
 describe('award card', () => {
   it('counts the wins and folds the categories past the first', () => {
-    expect(card).toContain("'win' : 'wins'")
-    expect(card).toContain("'category' : 'categories'")
+    expect(card).toContain("t('{count} wins', { count })")
+    expect(card).toContain("t('+{count} more categories'")
     expect(card).not.toContain('border-border bg-surface-raised/40')
   })
 

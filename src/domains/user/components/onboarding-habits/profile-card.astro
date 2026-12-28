@@ -4,9 +4,13 @@
  *
  * @module domains/user/components/onboarding-habits/profile-card
  */
+import { translator } from '@shared/i18n/translate'
+import { localizeValue } from '@shared/i18n/format'
 import { describeHabits } from './helpers'
 import type { OnboardingHabitsProps as Props } from './types'
 import Picture from '@components/picture/picture.astro'
+
+const t = translator(Astro.locals.locale)
 
 const { habits, profile } = Astro.props as Props
 /** More never fit in one row. */
@@ -14,7 +18,7 @@ const SHOWN = 10
 const HEADING = 'font-heading mb-3 text-base leading-tight font-semibold'
 ---
 
-<section aria-label="Your profile" class="relative overflow-hidden lg:h-full lg:min-h-160">
+<section aria-label={t('Your profile')} class="relative overflow-hidden lg:h-full lg:min-h-160">
   <div class="fade-out-bottom h-52 lg:absolute lg:inset-x-0 lg:top-0 lg:h-[62%]">
     <div class="lg:fade-in-right size-full">
       <Picture imageUrl={profile.banner} alt="" imageStyles="size-full" fit="object-cover object-[50%_35%]" />
@@ -39,14 +43,14 @@ const HEADING = 'font-heading mb-3 text-base leading-tight font-semibold'
         <p
           class="font-label text-on-surface-muted mt-1 min-h-5 text-13 lg:mt-2 lg:text-sm"
           data-habits-summary
-          set:text={describeHabits(habits)}
+          set:text={describeHabits(habits, t)}
         />
       </div>
     </div>
     {
       profile.favorites.length > 0 && (
         <div class="mt-5 lg:mt-7">
-          <h2 class={HEADING}>Favorites</h2>
+          <h2 class={HEADING}>{t('Favorites')}</h2>
           <ul class="flex h-28 flex-wrap gap-3 overflow-hidden">
             {profile.favorites.slice(0, SHOWN).map(({ key, title, imageUrl }) => (
               <li>
@@ -66,8 +70,10 @@ const HEADING = 'font-heading mb-3 text-base leading-tight font-semibold'
     {
       profile.genres.length > 0 && (
         <div class="mt-5.5 max-lg:hidden">
-          <h2 class={HEADING}>Genres</h2>
-          <p class="line-clamp-2 text-base">{profile.genres.join(', ')}</p>
+          <h2 class={HEADING}>{t('Genres')}</h2>
+          <p class="line-clamp-2 text-base">{profile.genres
+            .map((genre) => localizeValue(Astro.locals.locale, genre))
+            .join(', ')}</p>
         </div>
       )
     }

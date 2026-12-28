@@ -4,19 +4,21 @@
  *
  * @module domains/anime/components/calendar-hero/calendar-views
  */
+import { translator } from '@shared/i18n/translate'
 import { Icon } from '@components/icon'
 import { IconCalendarEvent, IconLayoutGrid } from '@components/icon/icons'
 import { calendarHref } from '@anime/utils/calendar-url'
 import type { CalendarViewsProps as Props } from './types'
 
 const { view } = Astro.props as Props
+const t = translator(Astro.locals.locale)
 const tabs = [
-  { id: 'week', label: 'Week', href: calendarHref(), icon: IconCalendarEvent },
-  { id: 'season', label: 'Season', href: calendarHref({ view: 'season' }), icon: IconLayoutGrid },
+  { id: 'week', label: t('Week'), href: calendarHref(), icon: IconCalendarEvent },
+  { id: 'season', label: t('Season'), href: calendarHref({ view: 'season' }), icon: IconLayoutGrid },
 ]
 ---
 
-<nav aria-label="Calendar view" class="border-border border-b">
+<nav aria-label={t('Calendar view')} class="border-border border-b">
   <ul class="-mb-px flex gap-1">
     {
       tabs.map((tab) => (

@@ -7,6 +7,7 @@
  * @remarks Reads only published articles; the same HTML for every visitor,
  * edge cached (see `@middleware/html-cache`).
  */
+import { translator } from '@shared/i18n/translate'
 import '@news/components/news-time/time.css'
 import { calendarService } from '@anime/services/calendar'
 import { addDays } from '@anime/utils/calendar-time'
@@ -29,6 +30,7 @@ import { parseNewsTab } from '@news/utils/news-tabs'
 import { buildNewsListMeta } from '@seo/utils/news-metadata'
 import { InfraError } from '@shared/errors/app-error'
 
+const t = translator(Astro.locals.locale)
 const tab = parseNewsTab(Astro.url.searchParams.get('tab'))
 const requested = Number(Astro.url.searchParams.get('page') ?? 1)
 const page = Number.isInteger(requested) && requested > 0 && requested <= 10_000 ? requested : 1
@@ -56,10 +58,22 @@ const loadPicks = async () => {
       .catch(() => null),
   ])
   const songs = music?.openings ?? []
-  return buildNewsPicks({ today, episodes, chapters, songs })
+  return buildNewsPicks({
+    today,
+    episodes,
+    chapters,
+    songs,
+    locale: Astro.locals.locale,
+  })
 }
 
-const metadata = buildNewsListMeta(tab, page, view?.total ?? 0, config.baseUrl)
+const metadata = buildNewsListMeta(
+  tab,
+  page,
+  view?.total ?? 0,
+  config.baseUrl,
+  Astro.locals.locale
+)
 ---
 
 <Base
@@ -89,8 +103,8 @@ const metadata = buildNewsListMeta(tab, page, view?.total ?? 0, config.baseUrl)
       </>
     ) : (
       <ServiceUnavailable
-        title="We could not load the news right now"
-        message="Something went wrong on our side. Please retry in a moment."
+        title={t('We could not load the news right now')}
+        message={t('Something went wrong on our side. Please retry in a moment.')}
         retryHref={Astro.url.pathname}
       />
     )

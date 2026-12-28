@@ -5,6 +5,7 @@
  *
  * @module domains/search/components/search-list-row/row-status
  */
+import { serverWords } from '@search/utils/server-words'
 import {
   getStatusChipParts,
   getStatusMarkClass,
@@ -18,6 +19,7 @@ interface Props {
 }
 
 const { status, hasMore = false } = Astro.props as Props
+const words = serverWords(Astro.locals.locale)
 const parts = getStatusChipParts(status)
 ---
 
@@ -27,7 +29,7 @@ const parts = getStatusChipParts(status)
       <span aria-hidden="true" class={getStatusMarkClass(parts)}>
         {parts.mark === 'cross' ? STATUS_CROSS_GLYPH : null}
       </span>
-      {parts.label}
+      {words.value(parts.label)}
       {hasMore && <span>·</span>}
     </span>
   )

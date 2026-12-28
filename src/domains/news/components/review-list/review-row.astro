@@ -4,6 +4,7 @@
  *
  * @module domains/news/components/review-list/review-row
  */
+import { translator } from '@shared/i18n/translate'
 import { Icon } from '@components/icon'
 import { IconArrowRight } from '@components/icon/icons'
 import Picture from '@components/picture/picture.astro'
@@ -16,7 +17,11 @@ interface Props {
   isPublished: boolean
 }
 
+const t = translator(Astro.locals.locale)
 const { row, isCurrent, isPublished } = Astro.props as Props
+/** The service writes `under 1 h`, `5 h` or `3 days`. */
+const days = /^(\d+) days$/.exec(row.age)?.[1]
+const age = days ? t('{count} days', { count: days }) : t(row.age)
 ---
 
 <li>
@@ -27,11 +32,11 @@ const { row, isCurrent, isPublished } = Astro.props as Props
         : <span class="block w-full p-0.5"><PixelScene name={row.scene} class="w-full" /></span>}
     </span>
     <span class="flex min-w-0 flex-1 flex-col items-start gap-1">
-      {row.sourceName && <span class="card-meta max-w-full">{row.sourceName} headline</span>}
+      {row.sourceName && <span class="card-meta max-w-full">{t('{source} headline', { source: row.sourceName })}</span>}
       <span class="card-title line-clamp-2">{row.title}</span>
       <span class="card-meta max-w-full">
-        <span class:list={['font-bold', !isPublished && (row.reason === 'Ready to publish' ? 'text-success' : 'text-warning')]}>{row.reason}</span>
-        {' · '}{row.age}
+        <span class:list={['font-bold', !isPublished && (row.reason === 'Ready to publish' ? 'text-success' : 'text-warning')]}>{t(row.reason)}</span>
+        {' · '}{age}
       </span>
     </span>
     <Icon icon={IconArrowRight} aria-hidden="true" class="text-on-surface-muted size-4 shrink-0" />

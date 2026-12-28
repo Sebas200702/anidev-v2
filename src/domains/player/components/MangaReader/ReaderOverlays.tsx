@@ -3,6 +3,7 @@
  *
  * @module domains/player/components/MangaReader/ReaderOverlays
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { MangaChapterList } from '@player/components/MangaChapterList'
 import type { MangaSessionState } from '@player/services/manga-session'
 import { useCurrentItem } from '@player/stores/use-player-store'
@@ -45,7 +46,11 @@ export function ReaderOverlays({
           total={state.total}
           mangaTitle={manga?.title}
           coverUrl={manga?.artworkUrl}
-          nextLabel={next ? `Chapter ${next.number}` : undefined}
+          nextLabel={
+            next
+              ? clientText('Chapter {number}', { number: next.number })
+              : undefined
+          }
           onNext={controls.openNext}
           onRestart={() => controls.seek(0)}
           onChapters={() => controls.setMenu('chapters')}

@@ -4,6 +4,7 @@
  *
  * @module domains/anime/components/calendar-week/chapter-entry
  */
+import { translator } from '@shared/i18n/translate'
 import { CalendarCard } from '@anime/components/calendar-card'
 import { shortDay } from '@anime/utils/calendar-time'
 import { buildCatalogHref } from '@utils/entity-route'
@@ -16,6 +17,7 @@ interface Props {
 }
 
 const { entry, isFirst } = Astro.props as Props
+const t = translator(Astro.locals.locale)
 // Another day's card stays inert until opened (`client/reveal`).
 const Wrapper = entry.isShown ? Fragment : 'template'
 ---
@@ -31,8 +33,8 @@ const Wrapper = entry.isShown ? Fragment : 'template'
 >
   <Wrapper>
     <span data-manga-label class:list={['flex items-baseline gap-3 md:w-24 md:flex-none md:flex-col md:items-start md:gap-1.5 md:pt-1', !isFirst && 'invisible max-md:hidden']}>
-      <b data-manga-title class="font-heading text-on-surface text-26 leading-none font-bold uppercase">Today</b>
-      <small class="font-label text-11 text-on-surface-muted tracking-[0.08em] whitespace-nowrap">New chapters</small>
+      <b data-manga-title class="font-heading text-on-surface text-26 leading-none font-bold uppercase">{t('Today')}</b>
+      <small class="font-label text-11 text-on-surface-muted tracking-[0.08em] whitespace-nowrap">{t('New chapters')}</small>
     </span>
     <div class="flex min-w-0 flex-1 flex-col *:flex-1">
       <CalendarCard

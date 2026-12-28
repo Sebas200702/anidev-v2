@@ -6,6 +6,7 @@
  * The karaoke bar has room for the slider, so it does not wait for hover like
  * the docked {@link VolumeControl}. Mute shares the control's button.
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { VolumeControl } from '@player/components/VolumeControl'
 
 /** Props of {@link FullscreenVolume}. */
@@ -31,7 +32,7 @@ export function FullscreenVolume(props: Readonly<FullscreenVolumeProps>) {
         min={0}
         max={1}
         step={0.01}
-        aria-label="Volume"
+        aria-label={clientText('Volume')}
         value={props.isMuted ? 0 : (props.volume ?? 1)}
         onChange={(event) => props.onVolume(Number(event.target.value))}
         className="focus-visible:outline-focus accent-brand-300 h-1 w-24 cursor-pointer focus-visible:outline-2 pointer-coarse:hidden"

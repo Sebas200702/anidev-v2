@@ -3,13 +3,14 @@
  *
  * @module domains/news/utils/news-dates/regroup
  */
+import type { Locale } from '@shared/i18n/locales'
 import { zonedParts } from '@anime/utils/calendar-time'
 import { dayKanji, dayTitle, groupByDay } from './util'
 
 const DAY_MS = 86_400_000
 const NEAR = [
-  { label: 'Today', kanji: '今日' },
-  { label: 'Yesterday', kanji: '昨日' },
+  { label: 'Today', spanish: 'Hoy', kanji: '今日' },
+  { label: 'Yesterday', spanish: 'Ayer', kanji: '昨日' },
 ]
 
 export interface ViewerDay {
@@ -28,7 +29,8 @@ export const zonedDay = (iso: string | number, timeZone: string): string =>
 export const regroupByZone = (
   publishedAts: readonly string[],
   timeZone: string,
-  now: number
+  now: number,
+  locale?: Locale
 ): ViewerDay[] => {
   const today = Date.parse(zonedDay(now, timeZone))
   const items = publishedAts.map((iso, index) => ({
@@ -39,7 +41,9 @@ export const regroupByZone = (
     const near = NEAR[(today - Date.parse(day)) / DAY_MS]
     return {
       day,
-      label: near?.label ?? dayTitle(day),
+      label:
+        (locale === 'es-419' ? near?.spanish : near?.label) ??
+        dayTitle(day, locale),
       kanji: near?.kanji ?? dayKanji(day),
       indexes: inDay.map((item) => item.index),
     }

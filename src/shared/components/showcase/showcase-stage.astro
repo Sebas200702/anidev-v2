@@ -11,6 +11,7 @@
  *
  * @see {@link ShowcaseEntry}
  */
+import { translator } from '@shared/i18n/translate'
 import { SHOWCASE_WIDTHS } from './constants'
 import ShowcasePresets from './showcase-presets.astro'
 import ShowcaseToolbar from './showcase-toolbar.astro'
@@ -24,12 +25,13 @@ interface Props {
 }
 
 const { entry, props, params, width } = Astro.props as Props
+const t = translator(Astro.locals.locale)
 const Component = entry.component
 const cap = SHOWCASE_WIDTHS.find((item) => item.id === width)?.capClass
 const live = !entry.renderedByShell && Component
 ---
 
-<section class="border-border bg-surface-raised rounded-editorial flex min-w-0 flex-col overflow-hidden border" aria-label={`${entry.title} preview`}>
+<section class="border-border bg-surface-raised rounded-editorial flex min-w-0 flex-col overflow-hidden border" aria-label={t('{title} preview', { title: entry.title })}>
   {
     live && (
       <div class="border-border flex flex-col gap-3 border-b p-3">
@@ -48,9 +50,7 @@ const live = !entry.renderedByShell && Component
         </div>
       ) : (
         <p class="text-on-surface-muted m-auto max-w-prose text-center text-sm">
-          This component is part of the app shell, so the live instance is this
-          page's own chrome — scroll up or down to see it. Rendering a second
-          one here would duplicate a document landmark.
+          {t("This component is part of the app shell, so the live instance is this page's own chrome — scroll up or down to see it. Rendering a second one here would duplicate a document landmark.")}
         </p>
       )
     }

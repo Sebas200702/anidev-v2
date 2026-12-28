@@ -6,6 +6,7 @@
  * @remarks Filters are links, so they work without scripts; `client` writes
  * the viewer's hours and loads the next page on scroll.
  */
+import { translator } from '@shared/i18n/translate'
 import { CalendarZone } from '@anime/components/calendar-zone'
 import { selectSeason } from '@anime/utils/calendar-season'
 import { SectionHeading } from '@components/section-heading'
@@ -20,6 +21,7 @@ import type { CalendarSeasonProps as Props } from './types'
 import YearTiles from './year-tiles.astro'
 
 const { state, counts, items } = Astro.props as Props
+const t = translator(Astro.locals.locale)
 const { lead, shown, count, total, hasMore } = selectSeason(items, state.filters)
 const tile = SEASON_TILES.find(({ id }) => id === state.season) ?? SEASON_TILES[0]
 ---
@@ -28,12 +30,12 @@ const tile = SEASON_TILES.find(({ id }) => id === state.season) ?? SEASON_TILES[
   <YearTiles state={state} counts={counts} />
   <CalendarZone />
   <section aria-labelledby="season-titles" class="mt-4 flex min-w-0 flex-col">
-    <SectionHeading headingId="season-titles" title={`${tile.label} ${state.year}`} kanji={tile.kanji}>
-      <span slot="meta" class="plate-label">{total.toLocaleString('en-US')} anime</span>
+    <SectionHeading headingId="season-titles" title={`${t(tile.label)} ${state.year}`} kanji={tile.kanji}>
+      <span slot="meta" class="plate-label">{total.toLocaleString(Astro.locals.locale ?? 'en')} anime</span>
     </SectionHeading>
-    <SeasonFilters menus={buildFilterMenus(state, items)} />
+    <SeasonFilters menus={buildFilterMenus(state, items, Astro.locals.locale)} />
     <div class="flex flex-col gap-6 pt-6">
-      {lead ? <Premiere anime={lead} /> : <p class="text-on-surface-muted text-sm">No title of this season matches these filters.</p>}
+      {lead ? <Premiere anime={lead} /> : <p class="text-on-surface-muted text-sm">{t('No title of this season matches these filters.')}</p>}
       <ul data-season-list class="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
         <SeasonCards items={shown} />
       </ul>

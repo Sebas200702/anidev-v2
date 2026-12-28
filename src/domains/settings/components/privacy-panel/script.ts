@@ -3,6 +3,7 @@
  *
  * @module domains/settings/components/privacy-panel/script
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { LOCAL_PROGRESS_KEY } from '@player/constants'
 import {
   PROGRESS_META_PREFIX,
@@ -47,10 +48,14 @@ const KINDS = {
     clear: clearEpisodes,
     done: 'Episode progress cleared',
     ask: () => ({
-      title: 'Clear episode progress?',
+      title: clientText('Clear episode progress?'),
       body: hasServerSession()
-        ? 'Where you stopped in every episode is removed from this device and your account. This cannot be undone.'
-        : 'Where you stopped in every episode is removed from this browser. This cannot be undone.',
+        ? clientText(
+            'Where you stopped in every episode is removed from this device and your account. This cannot be undone.'
+          )
+        : clientText(
+            'Where you stopped in every episode is removed from this browser. This cannot be undone.'
+          ),
       tone: 'danger' as const,
     }),
   },
@@ -61,13 +66,17 @@ const KINDS = {
     ask: () =>
       hasServerSession()
         ? {
-            title: 'Clear chapter progress?',
-            body: 'Where you stopped in each chapter is removed from this browser. Progress saved in your account stays.',
+            title: clientText('Clear chapter progress?'),
+            body: clientText(
+              'Where you stopped in each chapter is removed from this browser. Progress saved in your account stays.'
+            ),
             tone: 'default' as const,
           }
         : {
-            title: 'Clear chapter progress?',
-            body: 'Where you stopped in each chapter is removed from this browser. This cannot be undone.',
+            title: clientText('Clear chapter progress?'),
+            body: clientText(
+              'Where you stopped in each chapter is removed from this browser. This cannot be undone.'
+            ),
             tone: 'danger' as const,
           },
   },
@@ -75,8 +84,10 @@ const KINDS = {
     clear: () => clearStored('/api/search-history'),
     done: 'Searches cleared',
     ask: () => ({
-      title: 'Clear your searches?',
-      body: 'Your recent searches are removed from your account. This cannot be undone.',
+      title: clientText('Clear your searches?'),
+      body: clientText(
+        'Your recent searches are removed from your account. This cannot be undone.'
+      ),
       tone: 'danger' as const,
     }),
   },
@@ -87,10 +98,14 @@ const clear = async (button: HTMLButtonElement) => {
   button.disabled = true
   try {
     await KINDS[id].clear()
-    toast({ id: `clear:${id}`, kind: 'success', title: KINDS[id].done })
+    toast({
+      id: `clear:${id}`,
+      kind: 'success',
+      title: clientText(KINDS[id].done),
+    })
   } catch {
     button.disabled = false
-    toastFailure(`clear:${id}`, 'Could not clear it', {
+    toastFailure(`clear:${id}`, clientText('Could not clear it'), {
       retry: () => clear(button),
     })
   }
@@ -101,7 +116,7 @@ const askAndClear = async (button: HTMLButtonElement) => {
   const answer = await confirmAction({
     ...KINDS[id].ask(),
     anchor: button,
-    confirmLabel: 'Clear',
+    confirmLabel: clientText('Clear'),
   })
   if (answer) await clear(button)
 }

@@ -14,6 +14,7 @@
  * controls instead of nesting inside this link. The script mirrors the player
  * on `aria-pressed`.
  */
+import { translator } from '@shared/i18n/translate'
 import { getMusicRoute, parseMusicId } from '@player/utils/music-item'
 
 interface Props {
@@ -32,6 +33,7 @@ interface Props {
 
 const { audioUrl, title, artist, coverUrl, animeId, animeTitle, themeLabel } =
   Astro.props as Props
+const t = translator(Astro.locals.locale)
 const musicId = parseMusicId(audioUrl)
 ---
 
@@ -47,7 +49,7 @@ const musicId = parseMusicId(audioUrl)
   data-theme-anime-title={animeTitle}
   data-theme-label={themeLabel}
   aria-pressed="false"
-  aria-label={`Play ${title}`}
+  aria-label={t('Play {title}', { title })}
   class="focus-visible:outline-focus absolute inset-0 z-0 cursor-pointer rounded-[inherit] focus-visible:outline-2 focus-visible:-outline-offset-2 aria-disabled:cursor-not-allowed"
 >
 </a>

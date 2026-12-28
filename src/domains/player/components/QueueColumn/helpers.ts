@@ -3,6 +3,8 @@
  *
  * @module domains/player/components/QueueColumn/helpers
  */
+import { countNoun } from '@player/utils/media-noun'
+import { clientText } from '@shared/i18n/translate/client'
 import type { MediaItem, QueueState } from '@player/types'
 import { getCurrentUid } from '@player/services/queue'
 import { formatClock } from '@player/utils/format-time'
@@ -15,15 +17,17 @@ export const getRowLabel = (item: MediaItem): string => {
   const minutes = item.durationSeconds
     ? ` · ${Math.max(1, Math.round(item.durationSeconds / 60))} MIN`
     : ''
-  if (item.kind === 'music') return `SONG${detail(item.subtitle)}`
-  if (item.kind === 'episode') return `EP ${item.payload.number}${minutes}`
+  if (item.kind === 'music')
+    return `${clientText('SONG')}${detail(item.subtitle)}`
+  if (item.kind === 'episode')
+    return `${clientText('EP {number}', { number: item.payload.number })}${minutes}`
   if (item.kind === 'trailer') {
     const clock = item.durationSeconds
       ? detail(formatClock(item.durationSeconds))
       : ''
-    return `TRAILER${clock}`
+    return `${clientText('TRAILER')}${clock}`
   }
-  return 'MANGA'
+  return clientText('MANGA')
 }
 
 const toRow = (
@@ -65,7 +69,7 @@ export const getQueueRows = (queue: QueueState) => {
     (total, item) => total + (item.durationSeconds ?? 0),
     0
   )
-  const count = `${queued.length} ${queued.length === 1 ? 'item' : 'items'}`
+  const count = countNoun(queued.length, 'item')
   return {
     current: current ? toRow(current, { isCurrent: true }) : undefined,
     upcoming: upcoming.map((item) => toRow(item)),

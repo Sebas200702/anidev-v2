@@ -7,6 +7,7 @@ import { AvatarStack, type PartyFace } from '@party/components/PartyAvatar'
 import { SyncGauge, type SyncStatus } from '@party/components/SyncGauge'
 import { IconChevronDown, IconDoorExit } from '@tabler/icons-react'
 import { ShareRoom } from './ShareRoom'
+import { clientText } from '@shared/i18n/translate/client'
 
 /** Icons of the bar a phone has instead of the site's header. */
 const ICON_BUTTON =
@@ -35,14 +36,14 @@ export function RoomHeaderView({
     <header className="flex items-center gap-x-5 gap-y-3 max-md:h-15 max-md:shrink-0 max-md:gap-1 max-md:px-4 md:flex-wrap md:pb-4.5">
       <a
         href="/party"
-        aria-label="Back to AniParty"
+        aria-label={clientText('Back to AniParty')}
         className={`${ICON_BUTTON} -ml-2.5`}
       >
         <IconChevronDown aria-hidden="true" className="size-6" />
       </a>
       <div className="min-w-0 flex-1 md:flex-[1_1_18rem]">
         <nav
-          aria-label="Breadcrumb"
+          aria-label={clientText('Breadcrumb')}
           className="plate-label mb-1.5 max-md:hidden"
         >
           <a
@@ -52,7 +53,7 @@ export function RoomHeaderView({
             AniParty
           </a>
           <span aria-hidden="true"> › </span>
-          <span aria-current="page">Room {code}</span>
+          <span aria-current="page">{clientText('Room {code}', { code })}</span>
         </nav>
         <h1 className="font-heading truncate text-15 leading-tight font-bold md:text-28 md:uppercase">
           {name}
@@ -68,7 +69,12 @@ export function RoomHeaderView({
       ) : null}
       <span
         role="img"
-        aria-label={`${total} ${total === 1 ? 'person' : 'people'} in the room`}
+        aria-label={clientText(
+          total === 1
+            ? '{count} person in the room'
+            : '{count} people in the room',
+          { count: total }
+        )}
         className="max-md:hidden"
       >
         <AvatarStack people={people} total={total} />
@@ -80,7 +86,7 @@ export function RoomHeaderView({
         onClick={(event) => onLeave(event.currentTarget)}
       >
         <IconDoorExit aria-hidden="true" className="size-5 md:size-4" />
-        <span className="max-md:sr-only">Leave</span>
+        <span className="max-md:sr-only">{clientText('Leave')}</span>
       </button>
     </header>
   )

@@ -4,6 +4,8 @@
  * @module domains/producer/mappers/producer-page/hero
  */
 import type { EntityHeroProps } from '@components/entity-page'
+import type { Locale } from '@shared/i18n/locales'
+import { translator } from '@shared/i18n/translate'
 
 /** The work a hero falls back to: its cover and banner stand in for a logo. */
 export interface HeroWork {
@@ -38,7 +40,9 @@ export const buildHeroImage = ({
   logoUrl,
   topWork,
   backdropUrl,
+  locale,
 }: {
+  locale?: Locale
   name: string
   logoUrl: string | null
   topWork: HeroWork | undefined
@@ -47,7 +51,7 @@ export const buildHeroImage = ({
   if (logoUrl) {
     return {
       imageUrl: logoUrl,
-      imageAlt: `${name} logo`,
+      imageAlt: translator(locale)('{name} logo', { name }),
       imageShape: 'logo-art',
       backdropUrl,
     }

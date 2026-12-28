@@ -4,6 +4,7 @@
  *
  * @module domains/anime/components/calendar-cta/week-pick
  */
+import { translator } from '@shared/i18n/translate'
 import { JST_ZONE } from '@anime/utils/calendar-time'
 import { Icon } from '@components/icon'
 import { IconCheck, IconPlus } from '@components/icon/icons'
@@ -12,6 +13,7 @@ import type { WeekShow } from './types'
 import { DAY_LABELS, describeSlot } from './week'
 
 const { malId, title, posterUrl, href, at } = Astro.props as WeekShow
+const t = translator(Astro.locals.locale)
 const { day, time } = describeSlot(at, JST_ZONE)
 ---
 
@@ -25,6 +27,6 @@ const { day, time } = describeSlot(at, JST_ZONE)
       </span>
     </span>
     <span class="font-heading truncate text-xs font-bold lg:text-sm">{title}</span>
-    <span data-pick-time class="font-label text-11 uppercase">{DAY_LABELS[day]} {time}</span>
+    <span data-pick-time class="font-label text-11 uppercase">{t(DAY_LABELS[day])} {time}</span>
   </a>
 </li>

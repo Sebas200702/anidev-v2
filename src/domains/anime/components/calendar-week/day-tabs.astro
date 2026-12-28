@@ -5,6 +5,7 @@
  * @module domains/anime/components/calendar-week/day-tabs
  * @remarks Links, so a day can be opened without scripts.
  */
+import { translator } from '@shared/i18n/translate'
 import Picture from '@components/picture/picture.astro'
 import { dayCoverUrl } from '@anime/components/calendar-week/cover-url'
 import type { CalendarKind } from '@anime/components/calendar-week/types'
@@ -22,15 +23,16 @@ interface Props {
 }
 
 const { days, monday, day, today, kind } = Astro.props as Props
-const plural = (count: number, word: string) =>
-  count === 0 ? ' ' : `${count} ${word}${count === 1 ? '' : 's'}`
+const t = translator(Astro.locals.locale)
+const plural = (count: number, one: string, many: string) =>
+  count === 0 ? ' ' : t(count === 1 ? one : many, { count })
 // A phone's strip shows four tabs ending on the selected day: only their
 // covers are on screen at every width.
 const firstSeen = Math.max(0, days.findIndex((entry) => entry.date === day) - 3)
 const isSeen = (tab: number) => tab >= firstSeen && tab < firstSeen + 4
 ---
 
-<nav aria-label="Day" data-day-strip class="no-scrollbar -mt-3 overflow-x-auto pt-1 pr-2 pb-2 lg:overflow-visible">
+<nav aria-label={t('Day')} data-day-strip class="no-scrollbar -mt-3 overflow-x-auto pt-1 pr-2 pb-2 lg:overflow-visible">
   <ul class="flex gap-2 lg:grid lg:grid-cols-7 lg:gap-3">
     {
       days.map((entry, tab) => (
@@ -44,11 +46,11 @@ const isSeen = (tab: number) => tab >= firstSeen && tab < firstSeen + 4
             class="group/day border-border bg-surface-raised hover:border-focus focus-visible:outline-focus rounded-editorial aria-[current=date]:bg-brand-700 aria-[current=date]:border-brand-300 aria-[current=date]:shadow-[6px_6px_0_var(--color-brand-900)] flex w-full flex-col items-center gap-1.5 border px-1 py-2.5 aria-[current=date]:text-neutral-50 focus-visible:outline-2 focus-visible:outline-offset-4 lg:gap-2 lg:px-2 lg:py-3 data-past:not-aria-[current=date]:*:opacity-55"
           >
             <small class="font-label text-11 font-bold tracking-[0.14em] uppercase">
-              {weekdayName(entry.date).slice(0, 3)}<span data-day-now hidden={entry.date !== today}> · now</span>
+              {weekdayName(entry.date).slice(0, 3)}<span data-day-now hidden={entry.date !== today}> {t('· now')}</span>
             </small>
             <b class="font-heading text-34 leading-none lg:text-44">{Number(entry.date.slice(8))}</b>
-            {kind === 'anime' && <em data-day-episodes class="text-11 text-on-surface-muted -mb-0.5 leading-3.5 whitespace-nowrap not-italic group-aria-[current=date]/day:text-neutral-50 lg:text-xs">{plural(entry.episodes, 'episode')}</em>}
-            {kind === 'manga' && <em data-day-chapters class="text-11 text-on-surface-muted -mb-0.5 leading-3.5 whitespace-nowrap not-italic group-aria-[current=date]/day:text-neutral-50 lg:text-xs">{plural(entry.chapters, 'chapter')}</em>}
+            {kind === 'anime' && <em data-day-episodes class="text-11 text-on-surface-muted -mb-0.5 leading-3.5 whitespace-nowrap not-italic group-aria-[current=date]/day:text-neutral-50 lg:text-xs">{plural(entry.episodes, '{count} episode', '{count} episodes')}</em>}
+            {kind === 'manga' && <em data-day-chapters class="text-11 text-on-surface-muted -mb-0.5 leading-3.5 whitespace-nowrap not-italic group-aria-[current=date]/day:text-neutral-50 lg:text-xs">{plural(entry.chapters, '{count} chapter', '{count} chapters')}</em>}
             <span class="flex h-9 pl-2.5 lg:h-10.5">
               {[0, 1, 2].map((index) => (
                 <span data-day-cover hidden={!entry.covers[index]} class="border-surface rounded-editorial -ml-2.5 h-9 w-6.5 overflow-hidden border lg:h-10.5 lg:w-7.5">

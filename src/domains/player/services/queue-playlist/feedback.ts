@@ -3,8 +3,8 @@
  *
  * @module domains/player/services/queue-playlist/feedback
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { toast } from '@components/toaster'
-import { countNoun } from '@player/utils/media-noun'
 import { type Fetcher, NO_SONGS, PARTIAL, saveQueueAsPlaylist } from './service'
 
 const TOAST_ID = 'queue-playlist'
@@ -15,14 +15,21 @@ const deletePlaylist = async (id: number, fetcher: Fetcher) => {
     method: 'DELETE',
   }).catch(() => undefined)
   if (response?.ok) {
-    toast({ id: TOAST_ID, kind: 'removed', title: 'Playlist deleted' })
+    toast({
+      id: TOAST_ID,
+      kind: 'removed',
+      title: clientText('Playlist deleted'),
+    })
     return
   }
   toast({
     id: TOAST_ID,
     kind: 'error',
-    title: 'Could not delete the playlist',
-    action: { label: 'Retry', run: () => deletePlaylist(id, fetcher) },
+    title: clientText('Could not delete the playlist'),
+    action: {
+      label: clientText('Retry'),
+      run: () => deletePlaylist(id, fetcher),
+    },
   })
 }
 
@@ -33,23 +40,26 @@ export const saveQueueWithFeedback = async (
   fetcher: Fetcher = send
 ): Promise<boolean> => {
   if (musicIds.length === 0) {
-    toast({ id: TOAST_ID, kind: 'info', title: NO_SONGS })
+    toast({ id: TOAST_ID, kind: 'info', title: clientText(NO_SONGS) })
     return false
   }
   toast({
     id: TOAST_ID,
     kind: 'working',
-    title: `Saving ${countNoun(musicIds.length, 'song')} to a playlist`,
+    title: clientText('Saving {count} {noun} to a playlist', {
+      count: musicIds.length,
+      noun: clientText(musicIds.length === 1 ? 'song' : 'songs'),
+    }),
   })
   const result = await saveQueueAsPlaylist(name, musicIds, fetcher)
   if (result.ok) {
     toast({
       id: TOAST_ID,
       kind: 'success',
-      title: 'Queue saved as a playlist',
+      title: clientText('Queue saved as a playlist'),
       detail: name,
       action: {
-        label: 'Undo',
+        label: clientText('Undo'),
         run: () => deletePlaylist(result.id, fetcher),
       },
     })
@@ -60,12 +70,14 @@ export const saveQueueWithFeedback = async (
   toast({
     id: TOAST_ID,
     kind: 'error',
-    title: isPartial ? PARTIAL : 'Could not save the playlist',
+    title: isPartial
+      ? clientText(PARTIAL)
+      : clientText('Could not save the playlist'),
     detail: isPartial ? undefined : result.message,
     action: isPartial
       ? undefined
       : {
-          label: 'Retry',
+          label: clientText('Retry'),
           run: () => saveQueueWithFeedback(name, musicIds, fetcher),
         },
   })

@@ -8,6 +8,7 @@
  * the chosen preset until one of them is moved. Everything is disabled, with the status saying why, while
  * the device cannot run the filters.
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { PRESET_SETTINGS } from '@player/filters/constants'
 import type { FilterCapabilities, FilterSettings } from '@player/filters/types'
 import {
@@ -54,32 +55,45 @@ export function EnhanceTuneView(props: Readonly<EnhanceTuneViewProps>) {
   const isBlocked = banner !== 'ready'
   return (
     <>
-      <OptionGroup title="Device" icon={IconCpu} isRadioGroup={false}>
+      <OptionGroup
+        title={clientText('Device')}
+        icon={IconCpu}
+        isRadioGroup={false}
+      >
         <div
           data-banner={banner}
           className="flex flex-col gap-1 px-2 py-2 text-13"
         >
-          <p className="font-semibold text-neutral-50">{copy.title}</p>
-          <p className="text-11 text-neutral-400">{copy.body}</p>
+          <p className="font-semibold text-neutral-50">
+            {clientText(copy.title)}
+          </p>
+          <p className="text-11 text-neutral-400">{clientText(copy.body)}</p>
         </div>
         {banner === 'unsupported' ? (
-          <SettingsOption label="Check again" onPick={props.onRecheck} />
+          <SettingsOption
+            label={clientText('Check again')}
+            onPick={props.onRecheck}
+          />
         ) : null}
       </OptionGroup>
-      <OptionGroup title="Enhancement" icon={IconSparkles} isRadioGroup={false}>
+      <OptionGroup
+        title={clientText('Enhancement')}
+        icon={IconSparkles}
+        isRadioGroup={false}
+      >
         <SettingsSwitch
-          label="Image enhancement"
+          label={clientText('Image enhancement')}
           isOn={settings.enabled}
           isDisabled={isBlocked}
           onToggle={() => props.onToggle({ enabled: !settings.enabled })}
         />
       </OptionGroup>
-      <OptionGroup title="Preset" icon={IconGauge}>
+      <OptionGroup title={clientText('Preset')} icon={IconGauge}>
         {MENU_PRESETS.map((id) => (
           <SettingsOption
             key={id}
-            label={PRESET_LABELS[id]}
-            hint={PRESET_HINTS[id]}
+            label={clientText(PRESET_LABELS[id])}
+            hint={clientText(PRESET_HINTS[id])}
             isChosen={settings.preset === id}
             isDisabled={isBlocked}
             onPick={() => props.onPreset(id)}
@@ -87,7 +101,7 @@ export function EnhanceTuneView(props: Readonly<EnhanceTuneViewProps>) {
         ))}
         <SettingsOption
           label={PRESET_LABELS.custom}
-          hint="Your own mix of the options below."
+          hint={clientText('Your own mix of the options below.')}
           isChosen={settings.preset === 'custom'}
           isDisabled={isBlocked}
           onPick={() => props.onTune({})}
@@ -112,7 +126,7 @@ export function EnhanceTuneView(props: Readonly<EnhanceTuneViewProps>) {
         onToggle={props.onToggle}
       />
       <SettingsOption
-        label="Reset image settings"
+        label={clientText('Reset image settings')}
         icon={IconArrowBackUp}
         onPick={props.onReset}
       />

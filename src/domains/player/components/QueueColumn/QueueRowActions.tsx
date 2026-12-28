@@ -3,6 +3,7 @@
  *
  * @module domains/player/components/QueueColumn/QueueRowActions
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { IconPlayerTrackNext, IconX } from '@tabler/icons-react'
 import type { QueueRowEditing } from './QueueRow'
 
@@ -24,7 +25,7 @@ export function QueueRowActions({
       {editing.onPlayNext ? (
         <button
           type="button"
-          aria-label={`Play ${title} next`}
+          aria-label={clientText('Play {title} next', { title })}
           className={`${ICON_BUTTON} pointer-coarse:hidden`}
           onClick={() => editing.onPlayNext?.(uid)}
         >
@@ -33,7 +34,7 @@ export function QueueRowActions({
       ) : null}
       <button
         type="button"
-        aria-label={`Remove ${title} from queue`}
+        aria-label={clientText('Remove {title} from queue', { title })}
         className={ICON_BUTTON}
         onClick={(event) => editing.onRemove?.(uid, event.currentTarget)}
       >

@@ -12,6 +12,8 @@ import { TmdbCredit } from '@people/components/tmdb-credit'
 import { buildArtistTabHref } from '@music/utils/artist-page-tab'
 import type { ArtistDetail } from '@music/types'
 import { buildArtistInfoGroups } from './helpers'
+import { translator } from '@shared/i18n/translate'
+const t = translator(Astro.locals.locale)
 
 interface Props {
   artist: ArtistDetail
@@ -25,8 +27,8 @@ const voicesHref = buildArtistTabHref({ id: artist.id, slug, tab: 'voices' })
 ---
 
 <InfoCard
-  label="Artist information"
-  groups={buildArtistInfoGroups(artist, voiceRoles, voicesHref)}
+  label={t('Artist information')}
+  groups={buildArtistInfoGroups(artist, voiceRoles, voicesHref, Astro.locals.locale)}
 >
   {isTmdbSourced && <TmdbCredit />}
 </InfoCard>

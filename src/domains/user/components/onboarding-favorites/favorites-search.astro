@@ -4,10 +4,13 @@
  *
  * @module domains/user/components/onboarding-favorites/favorites-search
  */
+import { translator } from '@shared/i18n/translate'
 import { Icon } from '@components/icon'
 import { IconSearch, IconX } from '@components/icon/icons'
 import type { FavoriteType } from '@user/mappers/favorite-item'
 import { FAVORITE_TABS } from './constants'
+
+const t = translator(Astro.locals.locale)
 
 interface Props {
   initialType: FavoriteType
@@ -22,17 +25,17 @@ const searchLabel = FAVORITE_TABS.find(({ type }) => type === initialType)?.sear
 <div
   class="bg-surface sticky top-0 z-2 -mx-1.5 mb-4 px-1.5 py-3.5 lg:mb-6"
 >
-  <div role="group" aria-label="What to show" class="border-border mb-4 flex gap-7 border-b">
+  <div role="group" aria-label={t('What to show')} class="border-border mb-4 flex gap-7 border-b">
     {
       FAVORITE_TABS.map(({ type, label, search }) => (
         <button
           type="button"
           data-favorite-tab={type}
-          data-search-label={search}
+          data-search-label={t(search)}
           aria-pressed={type === initialType ? 'true' : 'false'}
           class="font-heading text-on-surface-muted hover:text-on-surface aria-pressed:border-brand-500 aria-pressed:text-on-surface focus-visible:outline-focus -mb-px inline-flex min-h-12 cursor-pointer items-center gap-2 border-b-3 border-transparent text-xl leading-none font-bold tracking-tight transition-colors focus-visible:outline-2"
         >
-          {label}
+          {t(label)}
           <span
             data-tab-count
             hidden={counts[type] === 0}
@@ -51,8 +54,8 @@ const searchLabel = FAVORITE_TABS.find(({ type }) => type === initialType)?.sear
     <input
       type="search"
       data-favorite-search
-      aria-label={searchLabel}
-      placeholder={searchLabel}
+      aria-label={searchLabel && t(searchLabel)}
+      placeholder={searchLabel && t(searchLabel)}
       autocomplete="off"
       maxlength="100"
       class="font-label placeholder:text-on-surface-subtle h-full min-w-0 flex-1 bg-transparent px-3 text-base focus-visible:outline-none [&::-webkit-search-cancel-button]:hidden"
@@ -61,7 +64,7 @@ const searchLabel = FAVORITE_TABS.find(({ type }) => type === initialType)?.sear
       type="button"
       data-search-clear
       hidden
-      aria-label="Clear search"
+      aria-label={t('Clear search')}
       class="text-on-surface-muted hover:text-on-surface focus-visible:outline-focus grid size-11 shrink-0 cursor-pointer place-items-center focus-visible:outline-2 [[hidden]]:hidden"
     >
       <Icon icon={IconX} aria-hidden="true" class="size-5" />

@@ -1,0 +1,28 @@
+/**
+ * The drawn value of a character fact: closed values and dates only, the rest
+ * of a biography stays as written.
+ *
+ * @module domains/people/components/character-details/drawn-fact
+ */
+import type { AboutFact } from '@people/utils/about-facts'
+import { localizeDateText } from '@people/utils/partial-date'
+import { catalogDictionary, catalogLabel } from '@shared/i18n/catalog'
+import type { Locale } from '@shared/i18n/locales'
+import { translator } from '@shared/i18n/translate'
+
+const MORE = / \+(\d+) more$/
+
+export const drawnFact = (
+  { label, value }: AboutFact,
+  locale: Locale | undefined
+): string => {
+  if (label === 'Gender') {
+    return catalogLabel(catalogDictionary(locale), value)
+  }
+  if (label === 'Birthday') return localizeDateText(locale, value)
+  const t = translator(locale)
+  return value.replace(
+    MORE,
+    (_, count: string) => ` ${t('+{count} more', { count })}`
+  )
+}

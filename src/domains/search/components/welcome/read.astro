@@ -4,6 +4,7 @@
  *
  * @module domains/search/components/welcome/read
  */
+import { translator } from '@shared/i18n/translate'
 import type { WelcomeWork } from '@search/types'
 import WelcomeArt from './art.astro'
 import CoverCollage from './cover-collage.astro'
@@ -14,19 +15,20 @@ interface Props {
   covers: WelcomeWork['manga'][]
 }
 
+const t = translator(Astro.locals.locale)
 const { work, covers } = Astro.props as Props
 ---
 
 <section aria-labelledby="welcome-read-heading" class="page-gutter mx-auto flex w-full max-w-[90rem] flex-col gap-8">
   <div class="grid items-end gap-4 lg:grid-cols-[auto_minmax(0,1fr)] lg:gap-10">
-    <p aria-hidden="true" class="wl-word">Read</p>
-    <WelcomeHead id="welcome-read-heading" title="Read the story behind the anime.">
-      <p>One page, two pages or one long strip.</p>
-      <p>Either direction, with night tones, and resume a chapter.</p>
+    <p aria-hidden="true" class="wl-word">{Astro.locals.locale === 'es-419' ? 'Leer' : 'Read'}</p>
+    <WelcomeHead id="welcome-read-heading" title={t('Read the story behind the anime.')}>
+      <p>{t('One page, two pages or one long strip.')}</p>
+      <p>{t('Either direction, with night tones, and resume a chapter.')}</p>
     </WelcomeHead>
   </div>
   <div class="grid items-center gap-6 lg:grid-cols-[minmax(0,76fr)_minmax(0,64fr)]">
     <CoverCollage covers={covers} />
-    <WelcomeArt src={work.anime.bannerUrl} alt={`${work.anime.title} in the anime`} width={640} height={360} sizes="(min-width: 64rem) 40vw, 72vw" class="aspect-video w-[72%] rotate-3 justify-self-center lg:w-[92%]" />
+    <WelcomeArt src={work.anime.bannerUrl} alt={t('{title} in the anime', { title: work.anime.title })} width={640} height={360} sizes="(min-width: 64rem) 40vw, 72vw" class="aspect-video w-[72%] rotate-3 justify-self-center lg:w-[92%]" />
   </div>
 </section>

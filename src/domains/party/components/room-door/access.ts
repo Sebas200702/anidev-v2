@@ -2,6 +2,7 @@
  * @module domains/party/components/room-door/access
  */
 import type { PartyAccessType } from '@party/types'
+import { plain, type Say } from '@party/utils/say'
 
 const LINES: Record<PartyAccessType, string> = {
   public: 'Public · anyone can walk in',
@@ -10,4 +11,7 @@ const LINES: Record<PartyAccessType, string> = {
 }
 
 /** What it takes to get into a room, as its ticket says it. */
-export const describeAccess = (type: PartyAccessType): string => LINES[type]
+export const describeAccess = (
+  type: PartyAccessType,
+  say: Say = plain
+): string => say(LINES[type])

@@ -7,7 +7,8 @@
  * the logo plate; the rest are drawn from text: a monogram plate with the founding
  * year, and a hatched wordmark with the first serialized year.
  */
-import { qsText } from '@search/components/quick-search/text'
+import { localizeTag } from '@search/utils/localize-row'
+import { qsWords, qsText } from '@search/components/quick-search/text'
 import { format } from '@shared/i18n/messages'
 import { LOGO_ART_PLATE_CLASS } from '@components/entity-page/constants'
 import { make, makePicture } from '@search/components/quick-search/dom'
@@ -76,7 +77,7 @@ const makeStudioHero = (row: QuickSearchRow, preview?: QuickSearchPreview) => {
     )
   }
   hero.append(side)
-  return withTag(hero, row.tag ?? 'STUDIO')
+  return withTag(hero, localizeTag(qsWords(), row.tag ?? 'STUDIO'))
 }
 
 const makeMagazineHero = (
@@ -105,7 +106,7 @@ const makeMagazineHero = (
   }
   if (!row.imageUrl) {
     hero.append(...drawn)
-    return withTag(hero, 'MAGAZINE')
+    return withTag(hero, localizeTag(qsWords(), 'MAGAZINE'))
   }
   // The wordmark waits behind the logo and shows if the logo cannot load.
   const logo = makeLogo(
@@ -117,7 +118,7 @@ const makeMagazineHero = (
   const fallback = make('span', 'hidden peer-[[hidden]]:contents')
   fallback.append(...drawn)
   hero.append(logo, fallback)
-  return withTag(hero, row.tag ?? 'MAGAZINE')
+  return withTag(hero, localizeTag(qsWords(), row.tag ?? 'MAGAZINE'))
 }
 
 /** Plate hero of a company row. */

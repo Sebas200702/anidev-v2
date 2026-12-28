@@ -3,6 +3,7 @@
  *
  * @module domains/settings/components/settings-preview/draw-queue
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { readPrefs } from '@player/services/persistence'
 import { type Find, setText } from './helpers'
 
@@ -26,6 +27,9 @@ export const drawQueue = (find: Find) => {
   ) ?? []) {
     item.hidden = !isCombined && item.dataset.previewKind !== 'anime'
   }
-  setText(find('queue-note'), isCombined ? NOTE.combined : NOTE.episodes)
-  setText(find('queue-end'), END[onEnd])
+  setText(
+    find('queue-note'),
+    clientText(isCombined ? NOTE.combined : NOTE.episodes)
+  )
+  setText(find('queue-end'), clientText(END[onEnd]))
 }

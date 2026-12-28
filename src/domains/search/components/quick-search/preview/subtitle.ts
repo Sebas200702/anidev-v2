@@ -3,7 +3,8 @@
  *
  * @module domains/search/components/quick-search/preview/subtitle
  */
-import { qsText } from '@search/components/quick-search/text'
+import { translateLabel } from '@search/utils/localize-row'
+import { qsWords, qsText } from '@search/components/quick-search/text'
 import { format } from '@shared/i18n/messages'
 import {
   getOwnPreview,
@@ -29,7 +30,9 @@ export const getPreviewSubtitle = (
         row.subtitle,
         row.meta &&
           format(qsText().themeOf, {
-            type: songType?.toLowerCase() ?? 'theme',
+            type: qsWords()
+              .text(songType ?? 'Theme')
+              .toLowerCase(),
             anime: row.meta,
           })
       )
@@ -38,7 +41,9 @@ export const getPreviewSubtitle = (
         row.meta &&
         join(
           format(qsText().inAnime, {
-            role: toSentenceCase(row.tag) ?? qsText().roleFallback,
+            role: row.tag
+              ? translateLabel(qsWords(), toSentenceCase(row.tag) ?? row.tag)
+              : qsText().roleFallback,
             anime: row.meta,
           })
         )

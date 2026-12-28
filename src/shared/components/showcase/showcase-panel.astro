@@ -4,6 +4,7 @@
  *
  * @module shared/components/showcase/showcase-panel
  */
+import { translator } from '@shared/i18n/translate'
 import ShowcaseControls from './showcase-controls.astro'
 import type { ShowcaseEntry, ShowcaseProps } from './types'
 
@@ -13,9 +14,10 @@ interface Props {
   params: URLSearchParams
 }
 
+const t = translator(Astro.locals.locale)
 const { entry, props, params } = Astro.props as Props
 ---
 
-<aside class="border-border bg-surface-raised rounded-editorial flex min-w-0 flex-col gap-6 border p-4" aria-label="Controls">
+<aside class="border-border bg-surface-raised rounded-editorial flex min-w-0 flex-col gap-6 border p-4" aria-label={t('Controls')}>
   <ShowcaseControls slug={entry.slug} controls={entry.controls} params={params} props={props} />
 </aside>

@@ -8,6 +8,7 @@
  * the position is clamped and stored as viewport percentages; a card that
  * lives in a corner goes to the nearest one. The media layer follows through `requestLayerSync`.
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { MINI_DRAG_THRESHOLD_PX } from '@player/constants'
 import { playerStore } from '@player/stores/use-player-store/store'
 import {
@@ -95,7 +96,11 @@ export const useMiniDrag = (
       )
       const position = dropAt(moved, preferred)
       settleCard(card, position)
-      setAnnouncement(`Mini player ${describePosition(position)}`)
+      setAnnouncement(
+        clientText('Mini player {position}', {
+          position: describePosition(position),
+        })
+      )
     }
 
     // The browser would drag the picture, or select the page, instead.

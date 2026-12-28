@@ -9,16 +9,19 @@ import { MediaPlaceholder } from '@components/media-placeholder'
 import Picture from '@components/picture/picture.astro'
 import { Icon } from '@components/icon'
 import { IconPlayerPlayFilled } from '@components/icon/icons'
+import { translator } from '@shared/i18n/translate'
 
 interface Props {
   imageUrl?: string
 }
 
+const t = translator(Astro.locals.locale)
+
 const { imageUrl } = Astro.props
 const lines = [
-  { name: 'Noa', text: 'that opening, again!', face: 'bg-brand-800 text-on-brand', at: 'lg:top-0 lg:right-0 lg:flex-row-reverse' },
-  { name: 'Mika', text: 'wait, go back a bit', face: 'bg-neutral-50 text-neutral-950', at: 'self-end flex-row-reverse lg:bottom-24 lg:-left-10 lg:flex-row' },
-  { name: 'Kenji', text: 'here for the fight', face: 'bg-brand-300 text-brand-950', at: 'lg:-bottom-1 lg:right-0 lg:flex-row-reverse' },
+  { name: 'Noa', text: t('that opening, again!'), face: 'bg-brand-800 text-on-brand', at: 'lg:top-0 lg:right-0 lg:flex-row-reverse' },
+  { name: 'Mika', text: t('wait, go back a bit'), face: 'bg-neutral-50 text-neutral-950', at: 'self-end flex-row-reverse lg:bottom-24 lg:-left-10 lg:flex-row' },
+  { name: 'Kenji', text: t('here for the fight'), face: 'bg-brand-300 text-brand-950', at: 'lg:-bottom-1 lg:right-0 lg:flex-row-reverse' },
 ]
 ---
 
@@ -32,7 +35,7 @@ const lines = [
     <div class="bg-surface border-border-strong rounded-editorial absolute top-3 left-3 border px-3 py-2">
       <span class="font-label text-11 inline-flex items-center gap-2.5 tracking-[0.14em] whitespace-nowrap uppercase">
         <span class="party-gauge text-success [--at:0.5]"></span>
-        In sync
+        {t('In sync')}
       </span>
     </div>
     <div class="absolute inset-x-0 bottom-0 flex items-center gap-3 bg-linear-to-t from-scrim/85 p-3">

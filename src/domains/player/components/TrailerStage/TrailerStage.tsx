@@ -7,6 +7,7 @@
  * plays it renders only the transparent click layer, so the frame underneath
  * shows through and a click toggles playback.
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { toggleFullscreen } from '@player/components/MediaShell/browser'
 import { PRIVACY_NOTE } from '@player/components/TrailerDockBar/constants'
 import { dispatch } from '@player/commands'
@@ -64,7 +65,7 @@ export function TrailerStage() {
         item.artworkUrl ? undefined : getYouTubePosterUrls(youtubeId).fallback
       }
       youtubeUrl={buildYouTubeWatchUrl(youtubeId, position)}
-      hint={isConnected ? undefined : PRIVACY_NOTE}
+      hint={isConnected ? undefined : clientText(PRIVACY_NOTE)}
       hasNext={hasNext}
       onPlay={playbackControls.play}
       onRestart={() => {

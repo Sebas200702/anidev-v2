@@ -17,6 +17,7 @@
  *   isCurrent: true }]} />
  * ```
  */
+import { translator } from '@shared/i18n/translate'
 import { toOrderListRows } from './helpers'
 import OrderListRowItem from './order-list-row.astro'
 import type { OrderListEntry } from './types'
@@ -27,13 +28,14 @@ interface Props {
   nowLabel?: string
 }
 
+const t = translator(Astro.locals.locale)
 const { entries, nowLabel = 'Now viewing' } = Astro.props as Props
 ---
 
 <ol class="flex flex-col">
   {
     toOrderListRows(entries).map((row) => (
-      <OrderListRowItem row={row} nowLabel={nowLabel} />
+      <OrderListRowItem row={row} nowLabel={t(nowLabel)} />
     ))
   }
 </ol>

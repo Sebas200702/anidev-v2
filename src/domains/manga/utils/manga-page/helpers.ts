@@ -4,6 +4,8 @@
  * @module domains/manga/utils/manga-page/helpers
  * @remarks Unknown values (`0`, blanks, `Unknown`) are left out, never printed.
  */
+import type { Locale } from '@shared/i18n/locales'
+import { clientText } from '@shared/i18n/translate/client'
 import type {
   EntityInfoRow,
   EntityStat,
@@ -41,23 +43,29 @@ export const buildMangaKicker = ({
  *
  * @returns The stat, or `undefined` for an unscored work
  */
-export const buildMangaStat = ({
-  score,
-  scoredBy,
-  popularityRank,
-}: Pick<MangaFullDetails, 'score' | 'scoredBy' | 'popularityRank'>):
-  | EntityStat
-  | undefined => {
+export const buildMangaStat = (
+  {
+    score,
+    scoredBy,
+    popularityRank,
+  }: Pick<MangaFullDetails, 'score' | 'scoredBy' | 'popularityRank'>,
+  locale?: Locale
+): EntityStat | undefined => {
   if (!score || score <= 0) return undefined
-  const votes = formatCount(scoredBy)
+  const votes = scoredBy && scoredBy > 0 ? scoredBy : 0
   const note = [
-    votes && `${votes} votes`,
-    popularityRank && popularityRank > 0 && `Popularity #${popularityRank}`,
+    votes &&
+      clientText('{count} votes', {
+        count: votes.toLocaleString(locale ?? 'en'),
+      }),
+    popularityRank &&
+      popularityRank > 0 &&
+      clientText('Popularity #{rank}', { rank: popularityRank }),
   ]
     .filter(Boolean)
     .join(' · ')
   return {
-    label: 'Score',
+    label: clientText('Score'),
     value: score.toFixed(2),
     isScore: true,
     note: note || undefined,

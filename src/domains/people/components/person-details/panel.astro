@@ -29,6 +29,8 @@ import FilteredPanel from './filtered-panel.astro'
 import { getDecadeBars } from './facts'
 import { isVoiceActor } from './helpers'
 import type { PersonPageTab } from './types'
+import { translator } from '@shared/i18n/translate'
+const t = translator(Astro.locals.locale)
 
 interface Props {
   tab: PersonPageTab
@@ -56,7 +58,7 @@ const positions = (stats?.positions ?? []).slice(0, PEOPLE_OVERVIEW_LIMITS.posit
 
 {
   isOverview && positions.length > 0 && (
-    <EntitySection id="positions" title="Positions" kanji="役職">
+    <EntitySection id="positions" title={t('Positions')} kanji="役職">
       <p slot="meta" class="plate-label">{stats?.positions.length}</p>
       <PositionList
         positions={positions.map((position) => ({
@@ -73,14 +75,14 @@ const positions = (stats?.positions ?? []).slice(0, PEOPLE_OVERVIEW_LIMITS.posit
   (isOverview || tab === 'roles') && voices.list.length > 0 && (
     <EntitySection
       id="roles"
-      title={isOverview ? 'Top roles' : 'Voice roles'}
+      title={isOverview ? t('Top roles') : t('Voice roles')}
       kanji="出演キャラクター"
       view={isOverview ? undefined : 'grid'}
       defaultView="grid"
       viewAllHref={isOverview && voices.total > voices.list.length ? hrefOf('roles') : undefined}
-      viewAllLabel={`View all ${voices.total}`}
+      viewAllLabel={t('View all {count}', { count: voices.total })}
     >
-      {!isOverview && <p slot="meta" class="plate-label">{voices.total} characters</p>}
+      {!isOverview && <p slot="meta" class="plate-label">{t('{count} characters', { count: voices.total })}</p>}
       <div class="@container flex flex-col gap-8">
         <ul data-view="grid" class:list={[ENTITY_CARD_GRID, isOverview && voices.total > voices.list.length && PHONE_PREVIEW_CLASS]}>
           {voices.list.map((voice) => <RoleCard voice={voice} showLanguage={showLanguage} />)}
@@ -97,10 +99,10 @@ const positions = (stats?.positions ?? []).slice(0, PEOPLE_OVERVIEW_LIMITS.posit
   isOverview && credits.list.length > 0 && (
     <EntitySection
       id="credits"
-      title="Recent credits"
+      title={t('Recent credits')}
       kanji="作品"
       viewAllHref={credits.total > credits.list.length ? hrefOf('credits') : undefined}
-      viewAllLabel={`View all ${credits.total}`}
+      viewAllLabel={t('View all {count}', { count: credits.total })}
       defaultView="list"
     >
       <CreditList credits={credits.list} />
@@ -111,13 +113,13 @@ const positions = (stats?.positions ?? []).slice(0, PEOPLE_OVERVIEW_LIMITS.posit
   tab === 'credits' && !filtered && (
     <div data-view-root="list" class="contents">
       {[
-        { id: 'anime', title: 'Anime', kanji: 'アニメ', data: animeCredits },
-        { id: 'manga', title: 'Manga', kanji: '漫画', data: mangaCredits },
+        { id: 'anime', title: t('Anime'), kanji: 'アニメ', data: animeCredits },
+        { id: 'manga', title: t('Manga'), kanji: '漫画', data: mangaCredits },
       ]
         .filter(({ data }) => data.list.length > 0)
         .map(({ id, title, kanji, data }, index) => (
           <EntitySection id={`credits-${id}`} title={title} kanji={kanji}>
-            <p slot="meta" class="plate-label">{data.total} works</p>
+            <p slot="meta" class="plate-label">{t('{count} works', { count: data.total })}</p>
             {index === 0 && <ViewSwitch slot="meta" name="credits-view" checked="list" />}
             <CreditList credits={data.list} />
           </EntitySection>
@@ -128,11 +130,11 @@ const positions = (stats?.positions ?? []).slice(0, PEOPLE_OVERVIEW_LIMITS.posit
 }
 {
   isOverview && isVoiceActor(profile.counts) && bars.length > 0 && (
-    <EntitySection id="decades" title="Anime by decade" kanji="活動">
+    <EntitySection id="decades" title={t('Anime by decade')} kanji="活動">
       <p slot="meta" class="plate-label">
-        {(stats?.voicedAnime ?? 0).toLocaleString('en-US')} anime
+        {(stats?.voicedAnime ?? 0).toLocaleString('en-US')} {t('anime')}
       </p>
-      <DecadeChart bars={bars} unit="anime" />
+      <DecadeChart bars={bars} unit={t('anime')} />
     </EntitySection>
   )
 }

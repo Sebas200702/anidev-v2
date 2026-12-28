@@ -7,6 +7,7 @@
  *
  * @module domains/manga/components/manga-page/manga-overview-lead
  */
+import { translator } from '@shared/i18n/translate'
 import { AnimeSynopsis } from '@anime/components/anime-synopsis'
 import { OrderPath } from '@components/order-path'
 import { SectionViewAll } from '@components/section-view-all'
@@ -23,32 +24,38 @@ interface Props {
 }
 
 const { page, readingOrderHref } = Astro.props as Props
+const t = translator(Astro.locals.locale)
 const { full: { synopsis }, publication, readingOrder } = page
 const hasSynopsis = hasMangaSynopsis(synopsis)
 const adaptation = mapMangaAdaptation(
   publication?.animeStart,
   publication?.animeEnd
 )
-const link = getReadingOrderLink(readingOrderHref, readingOrder)
+const link = getReadingOrderLink(
+  readingOrderHref,
+  readingOrder,
+  Astro.locals.locale
+)
 ---
 
 {isBareOverview(page) && (
-  <p class="border-border text-on-surface-muted border border-dashed px-4 py-10 text-center text-sm">There is nothing more about this manga yet.</p>
+  <p class="border-border text-on-surface-muted border border-dashed px-4 py-10 text-center text-sm">{t('There is nothing more about this manga yet.')}</p>
 )}
 {hasSynopsis && <AnimeSynopsis synopsis={synopsis} />}
 {adaptation && <MangaAdaptation view={adaptation} />}
 <OrderPath
   volume
   headingId="reading-order-heading"
-  title="Reading order"
+  title={t('Reading order')}
   kanji="読む順"
-  orderName="publication order"
+  orderName={t('publication order')}
+  nowLabel={t('Now viewing')}
   entries={readingOrder}
   {...link}
 >
   <SectionViewAll
     slot="tail"
-    title="Reading order"
+    title={t('Reading order')}
     href={readingOrderHref}
     label={link.viewAllLabel}
     placement="below"

@@ -7,12 +7,12 @@
  * viewing session: they are bound on open and removed on the dialog's
  * `close` event (ESC, close button, backdrop, or a page swap).
  */
-import { SCROLL_LOCK_CLASS, VIEWER_MESSAGES } from './constants'
+import { imageShown, loadFailed, zoomChanged } from './announcements'
+import { SCROLL_LOCK_CLASS } from './constants'
 import { saveImage } from './save-image'
 import { bindGestures } from './gestures'
 import {
   formatCounter,
-  formatZoom,
   getKeyAction,
   rotateBy,
   stepZoom,
@@ -52,7 +52,7 @@ export const openViewer = (options: OpenViewerOptions): void => {
       frame.dataset.state = state
     },
     onResize,
-    onError: () => announce(VIEWER_MESSAGES.error),
+    onError: () => announce(loadFailed()),
   })
 
   const show = (index: number) => {
@@ -65,13 +65,13 @@ export const openViewer = (options: OpenViewerOptions): void => {
     refs.fallback.href = item.src
     image.alt = item.title
     loader.load(item)
-    announce(`${item.title}, image ${current + 1} of ${items.length}`)
+    announce(imageShown(item.title, current, items.length))
   }
 
   const close = () => dialog.close()
   const zoomBy = (direction: 1 | -1) => {
     view.set({ zoom: stepZoom(view.get().zoom, direction) })
-    announce(`Zoom ${formatZoom(view.get().zoom)}`)
+    announce(zoomChanged(view.get().zoom))
   }
 
   const step = (direction: 1 | -1) => {

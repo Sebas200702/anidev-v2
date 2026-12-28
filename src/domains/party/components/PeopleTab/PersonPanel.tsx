@@ -25,13 +25,22 @@ import {
 } from '@tabler/icons-react'
 import { PersonLevels } from './PersonLevels'
 import { RolePicker } from './RolePicker'
+import { clientText } from '@shared/i18n/translate/client'
 
 const FOCUS =
   'focus-visible:outline-focus cursor-pointer focus-visible:outline-2'
 
 const describeChanges = (total: number, role: 'dj' | 'listener'): string => {
-  if (total === 0) return `Same as every ${role === 'dj' ? 'DJ' : 'listener'}`
-  return `${total} ${total === 1 ? 'change' : 'changes'} from the role`
+  if (total === 0)
+    return clientText(
+      role === 'dj' ? 'Same as every DJ' : 'Same as every listener'
+    )
+  return clientText(
+    total === 1
+      ? '{count} change from the role'
+      : '{count} changes from the role',
+    { count: total }
+  )
 }
 
 export function PersonPanel({
@@ -51,7 +60,7 @@ export function PersonPanel({
         className={`${FOCUS} border-border font-label flex h-12 shrink-0 items-center gap-2 border-b text-13 font-bold tracking-[0.08em] uppercase max-md:hidden`}
       >
         <IconChevronLeft aria-hidden="true" className="size-4" />
-        People
+        {clientText('People')}
       </button>
       <div className="flex items-center gap-3 py-1.5">
         <PartyAvatar {...member} size="md" />
@@ -68,7 +77,7 @@ export function PersonPanel({
         {changed.length > 0 ? (
           <button
             type="button"
-            aria-label={`Undo the changes of ${name}`}
+            aria-label={clientText('Undo the changes of {name}', { name })}
             onClick={() => void resetPermissions(userId)}
             className={`${FOCUS} text-on-surface-muted hover:text-on-surface grid size-11 place-items-center`}
           >
@@ -89,22 +98,27 @@ export function PersonPanel({
           className="text-on-surface-muted size-5 shrink-0"
         />
         <span className="flex-1 text-sm">
-          Write in the chat
+          {clientText('Write in the chat')}
           {chatMode === 'off' ? (
             <span className="text-on-surface-muted block text-xs">
-              The chat is off
+              {clientText('The chat is off')}
             </span>
           ) : null}
         </span>
         <PartySwitch
-          label={`${name} can write in the chat`}
+          label={clientText('{name} can write in the chat', { name })}
           isOn={canWrite(member, chatMode)}
           isDisabled={chatMode === 'off'}
           onChange={(isOn) => void setMemberChat(userId, isOn)}
         />
       </div>
       <p className="text-on-surface-muted text-13 max-md:hidden">
-        Pick a role, then fine-tune it. Only {name} is affected.
+        {clientText(
+          'Pick a role, then fine-tune it. Only {name} is affected.',
+          {
+            name,
+          }
+        )}
       </p>
       <div className="flex shrink-0 gap-2.5 md:flex-col">
         <button
@@ -113,7 +127,7 @@ export function PersonPanel({
           className="button-secondary min-h-11 min-w-0 flex-1 max-md:px-2 md:flex-none"
         >
           <IconCrown aria-hidden="true" className="size-4" />
-          Make host
+          {clientText('Make host')}
         </button>
         <button
           type="button"
@@ -121,7 +135,7 @@ export function PersonPanel({
           className="button-ghost border-danger! text-danger-soft! hover:text-on-surface! min-h-11 min-w-0 flex-1 max-md:px-2 md:flex-none"
         >
           <IconUserX aria-hidden="true" className="size-4" />
-          Remove from room
+          {clientText('Remove from room')}
         </button>
       </div>
     </div>

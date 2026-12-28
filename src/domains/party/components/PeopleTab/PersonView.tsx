@@ -7,6 +7,7 @@ import { type PartyMember, usePartySession } from '@party/session'
 import { useMediaQuery } from '@hooks/use-media-query'
 import { useEffect, useRef } from 'react'
 import { PersonPanel } from './PersonPanel'
+import { clientText } from '@shared/i18n/translate/client'
 
 function PersonSheet({
   member,
@@ -28,7 +29,7 @@ function PersonSheet({
     <dialog
       ref={ref}
       data-modal
-      aria-label={`Permissions of ${member.name}`}
+      aria-label={clientText('Permissions of {name}', { name: member.name })}
       onClose={onBack}
       className="backdrop:bg-scrim/80 mx-0 mt-auto mb-0 w-full max-w-none bg-transparent p-0 text-inherit"
     >

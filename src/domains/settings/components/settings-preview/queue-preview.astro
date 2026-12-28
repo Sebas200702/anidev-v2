@@ -7,21 +7,24 @@
  * `./script` hides what does not belong to a queue of one kind, and writes
  * the note and what happens at the end.
  */
+import { translator } from '@shared/i18n/translate'
 import { IconBook, IconDeviceTv, IconMusic } from '@components/icon/icons'
 import { PREVIEW_ART } from './constants'
 import Picture from '@components/picture/picture.astro'
 
+const t = translator(Astro.locals.locale)
+
 const ITEMS = [
-  { kind: 'anime', art: PREVIEW_ART.landscape, title: 'Attack on Titan', meta: 'Episode 4', icon: IconDeviceTv },
+  { kind: 'anime', art: PREVIEW_ART.landscape, title: 'Attack on Titan', meta: t('Episode {number}', { number: 4 }), icon: IconDeviceTv },
   { kind: 'music', art: PREVIEW_ART.song, title: 'Yuusha', meta: 'YOASOBI', icon: IconMusic },
-  { kind: 'anime', art: PREVIEW_ART.closeUp, title: 'Violet Evergarden', meta: 'Episode 1', icon: IconDeviceTv },
-  { kind: 'manga', art: PREVIEW_ART.page, title: 'Berserk', meta: 'Chapter 12', icon: IconBook },
+  { kind: 'anime', art: PREVIEW_ART.closeUp, title: 'Violet Evergarden', meta: t('Episode {number}', { number: 1 }), icon: IconDeviceTv },
+  { kind: 'manga', art: PREVIEW_ART.page, title: 'Berserk', meta: t('Chapter {number}', { number: 12 }), icon: IconBook },
 ] as const
 ---
 
 <div class="absolute inset-0 flex flex-col justify-center gap-3 p-[5%]" aria-hidden="true">
   <p data-preview-queue-note class="font-label text-on-surface-muted text-xs tracking-[0.12em] uppercase">
-    Episodes, songs and chapters in one line
+    {t('Episodes, songs and chapters in one line')}
   </p>
   <ul class="mx-auto flex w-full max-w-180 flex-col gap-2">
     {
@@ -41,6 +44,6 @@ const ITEMS = [
         </li>
       ))
     }
-    <li data-preview-queue-end class="text-on-surface-muted px-2 text-xs italic">Then something similar</li>
+    <li data-preview-queue-end class="text-on-surface-muted px-2 text-xs italic">{t('Then something similar')}</li>
   </ul>
 </div>

@@ -6,6 +6,7 @@
  * fill and turns 30°. `data-settings-trigger` lets the aside return focus
  * here and ignore presses on it when closing on an outside press.
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { QUIET_CLASS } from '@player/components/TicketMenu'
 import { IconSettings } from '@tabler/icons-react'
 
@@ -26,7 +27,7 @@ export function GearButton({
   return (
     <button
       type="button"
-      aria-label="Settings"
+      aria-label={clientText('Settings')}
       aria-haspopup="dialog"
       aria-expanded={isOpen}
       data-settings-trigger

@@ -3,6 +3,7 @@
  *
  * @module domains/auth/components/auth-form/script
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { setFormAlert } from '@components/form-alert/script'
 import { isFormPending, setFormPending } from '@components/submit-button/script'
 import {
@@ -11,6 +12,8 @@ import {
   setFieldError,
   setFieldValid,
 } from '@components/text-field/script'
+import { pageLocale } from '@shared/i18n/client'
+import { localizeHref } from '@shared/i18n/path'
 import { keepFormDraft } from '@utils/form-draft'
 import { getFieldNames, isFieldValid, validateAuthFields } from './helpers'
 import { createMeter } from './meter'
@@ -72,7 +75,7 @@ export const initAuthForm = (): (() => void) | undefined => {
     const { name, value } = event.target as HTMLInputElement
     if (name !== 'confirmPassword' || value === '') return
     const error = validateAuthFields(mode, readValues(form)).confirmPassword
-    if (error) setFieldError(form, name, error)
+    if (error) setFieldError(form, name, clientText(error))
   }
 
   const onSubmit = async (event: SubmitEvent) => {
@@ -82,7 +85,8 @@ export const initAuthForm = (): (() => void) | undefined => {
     const values = readValues(form)
     const errors = validateAuthFields(mode, values)
     const invalid = fields.filter((name) => errors[name])
-    for (const name of invalid) setFieldError(form, name, errors[name])
+    for (const name of invalid)
+      setFieldError(form, name, clientText(errors[name] ?? ''))
     if (invalid.length > 0) {
       form.querySelector<HTMLElement>(`[name="${invalid[0]}"]`)?.focus()
       return
@@ -94,15 +98,17 @@ export const initAuthForm = (): (() => void) | undefined => {
     if (signal.aborted) return
     if (failure === undefined) {
       draft.clear()
-      window.location.assign(form.dataset.next || '/')
+      window.location.assign(
+        localizeHref(form.dataset.next || '/', pageLocale())
+      )
       return
     }
     setFormPending(form, false)
     if (!failure.field) {
-      setFormAlert(form, failure.message)
+      setFormAlert(form, clientText(failure.message))
       return
     }
-    setFieldError(form, failure.field, failure.message)
+    setFieldError(form, failure.field, clientText(failure.message))
     form.querySelector<HTMLElement>(`[name="${failure.field}"]`)?.focus()
   }
 

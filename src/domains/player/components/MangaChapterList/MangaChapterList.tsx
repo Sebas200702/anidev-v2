@@ -9,6 +9,7 @@
  * Enter) that opens scrolled to the current chapter; Escape closes. Only the
  * number and title are shown, never where a chapter comes from.
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { useElementKeys } from '@player/components/QueueDrawer/use-element-keys'
 import { IconX } from '@tabler/icons-react'
 import { useEffect, useRef, useState } from 'react'
@@ -55,20 +56,20 @@ export function MangaChapterList(props: Readonly<MangaChapterListProps>) {
     <dialog
       open
       ref={dialogRef}
-      aria-label="Chapters"
+      aria-label={clientText('Chapters')}
       data-manga-chapters
       className="border-border-strong bg-surface-raised shadow-lift-lg absolute inset-y-0 right-0 left-auto z-20 m-0 flex h-auto max-h-none w-[360px] max-w-[75%] flex-col border-l-2 text-inherit"
     >
       <div className="border-border flex items-center justify-between border-b px-4 py-3.5">
         <h3 className="font-label text-sm font-bold tracking-[0.14em] text-neutral-50 uppercase">
-          Chapters{' '}
+          {clientText('Chapters')}{' '}
           <span className="ml-2 text-11 font-normal text-neutral-400">
             {rows.length}
           </span>
         </h3>
         <button
           type="button"
-          aria-label="Close chapters"
+          aria-label={clientText('Close chapters')}
           onClick={props.onClose}
           className="focus-visible:outline-focus rounded-editorial grid size-8 cursor-pointer place-items-center text-neutral-300 hover:bg-veil/10 hover:text-neutral-50 focus-visible:outline-2"
         >
@@ -77,13 +78,13 @@ export function MangaChapterList(props: Readonly<MangaChapterListProps>) {
       </div>
       {rows.length === 0 ? (
         <p className="font-label p-4 text-xs tracking-[0.16em] text-neutral-300 uppercase">
-          No chapters available right now
+          {clientText('No chapters available right now')}
         </p>
       ) : (
         <div
           role="listbox"
           ref={listRef}
-          aria-label="Chapters"
+          aria-label={clientText('Chapters')}
           className="flex flex-1 flex-col gap-2 overflow-y-auto p-3"
         >
           {rows.map((row, index) => (
@@ -103,7 +104,7 @@ export function MangaChapterList(props: Readonly<MangaChapterListProps>) {
                 {row.title ?? ''}
               </span>
               <em className="text-11 tracking-[0.14em] text-neutral-400 uppercase not-italic">
-                {STATE_LABELS[row.state]}
+                {clientText(STATE_LABELS[row.state])}
               </em>
             </button>
           ))}

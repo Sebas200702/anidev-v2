@@ -3,6 +3,7 @@
  *
  * @module domains/player/utils/prefs-sections/util
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { DEFAULT_PREFS } from '@player/constants'
 import type { PlayerPrefs } from '@player/types'
 import type { PrefsSectionId, ShortcutRow } from './constants'
@@ -43,9 +44,11 @@ export const resetSection = (
 
 /** `N` with shift reads `Shift+N`; a letter alone reads in capitals. */
 export const formatKey = (key: string): string => {
-  if (key === ' ') return 'Space'
+  if (key === ' ') return clientText('Space')
   if (key.length > 1 || key.toLowerCase() === key.toUpperCase()) return key
-  return key === key.toUpperCase() ? `Shift+${key}` : key.toUpperCase()
+  return key === key.toUpperCase()
+    ? clientText('Shift+{key}', { key })
+    : key.toUpperCase()
 }
 
 /** Keys of a row, with the ones the viewer chose. */

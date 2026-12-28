@@ -3,6 +3,7 @@
  *
  * @module domains/player/commands/add-to-room
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { toast } from '@components/toaster'
 import { type PlayerRoom, roomSessionStore } from '@player/services/room-state'
 import { playerStore } from '@player/stores/use-player-store/store'
@@ -32,14 +33,20 @@ export const addToRoom = async (
   if (outcome === 'added') {
     toast({
       kind: 'added',
-      title: `${what} added to the queue`,
+      title: clientText('{what} added to the queue', { what }),
       image: items[0]?.artworkUrl,
-      action: undo && { label: 'Undo', run: undo },
+      action: undo && { label: clientText('Undo'), run: undo },
     })
   } else if (outcome === 'asked') {
-    toast({ kind: 'info', title: `Asked to add ${what}` })
+    toast({
+      kind: 'info',
+      title: clientText('Asked to add {title}', { title: what }),
+    })
   } else if (outcome === 'blocked') {
-    toast({ kind: 'info', title: 'You cannot add to this room’s queue' })
+    toast({
+      kind: 'info',
+      title: clientText('You cannot add to this room’s queue'),
+    })
   } else {
     const run = () => {
       if (roomSessionStore.getState().room !== room) return
@@ -49,8 +56,8 @@ export const addToRoom = async (
     toast({
       id: 'party-reach',
       kind: 'error',
-      title: 'Could not reach the room',
-      action: { label: 'Retry', run },
+      title: clientText('Could not reach the room'),
+      action: { label: clientText('Retry'), run },
     })
   }
 }

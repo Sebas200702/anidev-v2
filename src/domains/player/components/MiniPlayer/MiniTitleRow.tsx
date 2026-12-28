@@ -3,6 +3,7 @@
  *
  * @module domains/player/components/MiniPlayer/MiniTitleRow
  */
+import { clientText } from '@shared/i18n/translate/client'
 import {
   IconArrowsDiagonal,
   IconGripVertical,
@@ -29,7 +30,7 @@ export function MiniTitleRow({
   subtitle,
   lyricLine,
   onClose,
-  closeLabel = 'Close player',
+  closeLabel = clientText('Close player'),
   onExpand,
 }: Readonly<MiniTitleRowProps>) {
   return (
@@ -56,8 +57,10 @@ export function MiniTitleRow({
       </div>
       <button
         type="button"
-        aria-label="Expand player"
-        title={onExpand ? 'Expand player' : NO_PAGE_HINT}
+        aria-label={clientText('Expand player')}
+        title={
+          onExpand ? clientText('Expand player') : clientText(NO_PAGE_HINT)
+        }
         disabled={!onExpand}
         className={MINI_BUTTON}
         onClick={onExpand}

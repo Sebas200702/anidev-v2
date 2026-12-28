@@ -3,6 +3,8 @@
  *
  * @module domains/anime/mappers/episode-page-blocks/mapper
  */
+import { catalogDictionary, catalogLabel } from '@shared/i18n/catalog'
+import { clientText } from '@shared/i18n/translate/client'
 import { buildAnimeTabHref } from '@anime/utils/anime-detail-tab'
 import {
   buildAnimeMeta,
@@ -29,6 +31,7 @@ export const mapEpisodePageBlocks = ({
   progress,
   neighbours,
   hrefFor,
+  locale,
 }: EpisodePageBlocksInput): EpisodePageBlocks => {
   const toCard = (isNext: boolean) => {
     const neighbour = isNext ? neighbours?.next : neighbours?.previous
@@ -42,10 +45,12 @@ export const mapEpisodePageBlocks = ({
       kind: 'episode',
       aspect: 'video',
       code: `E${number}`,
-      title: episode.title.trim() || `Episode ${episode.number}`,
+      title:
+        episode.title.trim() ||
+        clientText('Episode {number}', { number: episode.number }),
       imageUrl: episode.imageUrl || undefined,
       meta: [
-        { icon: 'calendar', label: formatAiredDate(episode.aired) },
+        { icon: 'calendar', label: formatAiredDate(episode.aired, locale) },
         { icon: 'clock', label: episode.duration ?? '' },
         { icon: 'progress', label: formatWatched(progress) },
       ].filter(
@@ -71,8 +76,10 @@ export const mapEpisodePageBlocks = ({
         tab: 'overview',
       }),
       imageUrl: anime.imageUrl || undefined,
-      meta: buildAnimeMeta(full),
-      genres: full ? full.genres.map(({ name }) => name) : anime.genres,
+      meta: buildAnimeMeta(full, locale),
+      genres: (full ? full.genres.map(({ name }) => name) : anime.genres).map(
+        (name) => catalogLabel(catalogDictionary(locale), name)
+      ),
       synopsis: full?.synopsis || anime.synopsis,
     },
   }

@@ -16,6 +16,7 @@
  * <StatusChip status={anime.status} />
  * ```
  */
+import { localizeValue } from '@shared/i18n/format'
 import {
   getStatusChipParts,
   getStatusMarkClass,
@@ -34,7 +35,7 @@ const parts = getStatusChipParts(status)
       <span aria-hidden="true" class={getStatusMarkClass(parts)}>
         {parts.mark === 'cross' ? STATUS_CROSS_GLYPH : null}
       </span>
-      <span class={STATUS_CHIP_CLASSES.label}>{parts.label}</span>
+      <span class={STATUS_CHIP_CLASSES.label}>{localizeValue(Astro.locals.locale, parts.label)}</span>
     </span>
   )
 }

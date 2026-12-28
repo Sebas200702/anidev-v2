@@ -4,12 +4,19 @@
  *
  * @module domains/party/utils/join-names
  */
+import { clientText } from '@shared/i18n/translate/client'
 export const joinNames = (names: readonly string[]): string => {
-  if (names.length === 0) return 'Only the host'
+  if (names.length === 0) return clientText('Only the host')
   if (names.length > 3)
-    return `${names.slice(0, 2).join(', ')} and ${names.length - 2} more`
-  const last = names.at(-1)
+    return clientText('{names} and {count} more', {
+      names: names.slice(0, 2).join(', '),
+      count: names.length - 2,
+    })
+  const last = names.at(-1) ?? ''
   return names.length === 1
-    ? `${last}`
-    : `${names.slice(0, -1).join(', ')} and ${last}`
+    ? last
+    : clientText('{names} and {last}', {
+        names: names.slice(0, -1).join(', '),
+        last,
+      })
 }

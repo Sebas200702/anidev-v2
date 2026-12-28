@@ -6,6 +6,8 @@
  */
 import { Icon } from '@components/icon'
 import { IconPlayerPauseFilled, IconPlayerPlay } from '@components/icon/icons'
+import { translator } from '@shared/i18n/translate'
+const t = translator(Astro.locals.locale)
 ---
 
 <div class="flex items-center gap-4 lg:flex-col lg:gap-0">
@@ -16,7 +18,7 @@ import { IconPlayerPauseFilled, IconPlayerPlay } from '@components/icon/icons'
     </span>
   </span>
   <div class="bg-surface relative flex min-w-0 flex-1 items-center gap-3 p-2 lg:-mt-10 lg:w-full lg:max-w-125 lg:flex-none lg:p-4">
-    <button type="button" data-quiz-play hidden aria-label="Play clip" class="button-primary button-icon group">
+    <button type="button" data-quiz-play hidden aria-label={t('Play clip')} class="button-primary button-icon group">
       <Icon icon={IconPlayerPlay} aria-hidden="true" class="size-4 group-data-playing:hidden" />
       <Icon icon={IconPlayerPauseFilled} aria-hidden="true" class="hidden size-4 group-data-playing:block" />
     </button>

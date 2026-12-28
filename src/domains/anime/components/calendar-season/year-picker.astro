@@ -6,6 +6,7 @@
  * @remarks A `<details>` of real links, so it works without scripts; `client`
  * centres the selected year and closes it.
  */
+import { translator } from '@shared/i18n/translate'
 import { Icon } from '@components/icon'
 import {
   IconCalendar,
@@ -25,13 +26,14 @@ interface Props {
 }
 
 const { state } = Astro.props as Props
+const t = translator(Astro.locals.locale)
 const decades = groupByDecade(seasonYears(state.current.year))
 const reset = { genre: null, weekday: null }
 ---
 
 <details data-year-picker class="group/years relative">
   <summary
-    aria-label={`Choose year, ${state.year}`}
+    aria-label={t('Choose year, {year}', { year: state.year })}
     class="font-heading text-on-surface text-44 rounded-editorial hover:bg-surface-raised focus-visible:outline-focus flex min-h-11 cursor-pointer list-none items-center gap-1 px-1 leading-none font-bold tabular-nums focus-visible:outline-2 focus-visible:outline-offset-4 md:px-2 md:text-56 [&::-webkit-details-marker]:hidden"
   >
     <Icon icon={IconCalendar} aria-hidden="true" class="text-on-surface-muted size-4 shrink-0" />
@@ -44,8 +46,8 @@ const reset = { genre: null, weekday: null }
   >
     {
       decades.map(({ decade, years }) => (
-        <section aria-label={`${decade}s`}>
-          <p class="bg-surface font-label text-on-surface-subtle text-10 sticky top-0 z-10 pt-3 pb-2 tracking-[0.14em] uppercase">{decade}s</p>
+        <section aria-label={t('{decade}s', { decade })}>
+          <p class="bg-surface font-label text-on-surface-subtle text-10 sticky top-0 z-10 pt-3 pb-2 tracking-[0.14em] uppercase">{t('{decade}s', { decade })}</p>
           <ul class="grid grid-cols-5 gap-1">
             {years.map((year) => (
               <li>
@@ -71,7 +73,7 @@ const reset = { genre: null, weekday: null }
                   {year === state.current.year && (
                     <>
                       <Icon icon={IconCalendarEvent} aria-hidden="true" class="size-4 shrink-0" />
-                      <span class="sr-only">, current year</span>
+                      <span class="sr-only">, {t('current year')}</span>
                     </>
                   )}
                 </a>

@@ -9,6 +9,7 @@
  * design tokens and utilities apply inside the window. Play and seek act on
  * the element directly; the player store follows its events.
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { playerStore } from '@player/stores/use-player-store/store'
 import { layoutCues, renderCues } from '@player/utils/subtitle-cues'
 import { PIP_SKIP_SECONDS } from './constants'
@@ -43,10 +44,20 @@ export const buildPipUi = (
   }
   const toggle = () => void (video.paused ? video.play() : video.pause())
   bar.append(
-    pipButton(doc, 'back', 'Rewind 10 seconds', skip(-PIP_SKIP_SECONDS)),
-    pipButton(doc, 'toggle', 'Play or pause', toggle),
-    pipButton(doc, 'forward', 'Forward 10 seconds', skip(PIP_SKIP_SECONDS)),
-    pipButton(doc, 'close', 'Back to the page', () => win.close())
+    pipButton(
+      doc,
+      'back',
+      clientText('Rewind 10 seconds'),
+      skip(-PIP_SKIP_SECONDS)
+    ),
+    pipButton(doc, 'toggle', clientText('Play or pause'), toggle),
+    pipButton(
+      doc,
+      'forward',
+      clientText('Forward 10 seconds'),
+      skip(PIP_SKIP_SECONDS)
+    ),
+    pipButton(doc, 'close', clientText('Back to the page'), () => win.close())
   )
   stage.append(subtitles, bar)
   doc.body.append(stage)

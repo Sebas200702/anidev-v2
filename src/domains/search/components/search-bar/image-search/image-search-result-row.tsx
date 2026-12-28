@@ -8,6 +8,8 @@
  * title / romaji / facts, status chip and score. `action` sits beside the link (the
  * candidates' "This one" button) so it never navigates.
  */
+import { localizeRowMeta } from '@search/utils/localize-row'
+import { qsCatalog, qsWords } from '@search/components/quick-search/text'
 import type {
   ImageSearchResult,
   ImageSearchSceneMeta,
@@ -34,7 +36,9 @@ function StatusChip({ status }: { status?: string }) {
       <span aria-hidden="true" className={getStatusMarkClass(parts)}>
         {parts.mark === 'cross' ? STATUS_CROSS_GLYPH : null}
       </span>
-      <span className={STATUS_CHIP_CLASSES.label}>{parts.label}</span>
+      <span className={STATUS_CHIP_CLASSES.label}>
+        {qsCatalog(parts.label)}
+      </span>
     </span>
   )
 }
@@ -77,7 +81,11 @@ export function ImageSearchResultRow({
               </span>
             ) : null}
             <StatusChip status={row.status} />
-            {row.meta ? <span className="truncate">{row.meta}</span> : null}
+            {row.meta ? (
+              <span className="truncate">
+                {localizeRowMeta(qsWords(), row.meta, 'anime')}
+              </span>
+            ) : null}
           </span>
         </span>
         {row.score ? (

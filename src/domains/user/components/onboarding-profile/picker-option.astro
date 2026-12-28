@@ -7,6 +7,7 @@
  * Pictures follow the round character tile of the search grid
  * (`SearchCharacterCard`): 96 px portrait, name and role.
  */
+import { translator } from '@shared/i18n/translate'
 import { Icon } from '@components/icon'
 import { IconCheck } from '@components/icon/icons'
 import { toSizedMediaUrl } from '@utils/media-variant'
@@ -75,7 +76,7 @@ import Picture from '@components/picture/picture.astro'
   {
     role && (
       <span class="border-border-strong text-on-surface-muted font-label rounded-editorial border px-1.5 py-0.5 text-10 leading-none tracking-[0.14em] uppercase">
-        {role}
+        {translator(Astro.locals.locale)(role)}
       </span>
     )
   }
