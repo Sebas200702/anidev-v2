@@ -43,9 +43,10 @@ Required (validated on import by `@config/env`): `DATABASE_URL`, `REDIS_URL`,
 | `NEWS_WORKER_INTERVAL_MINUTES` | Optional, default 30, minimum 5       |
 | `NEWS_WORKER_LIMIT`            | Optional, drafts per round, default 5 |
 
-A round first judges again the drafts held only because the second reading or
-the daily limit stopped them (with `NEWS_AUTO_PUBLISH=true`; up to
-`NEWS_WORKER_LIMIT`, no rewriting), then writes new ones. Its log line is
+A round first reads again the drafts nobody could check for lack of AI quota
+(up to `NEWS_WORKER_LIMIT`, no rewriting), then writes new ones. Without
+`NEWS_AUTO_PUBLISH=true` it publishes nothing, and it never discards; with it,
+drafts stopped by the daily limit are judged again too. Its log line is
 `news-worker round=done stored=.. seen=.. rechecked=.. published=..`.
 
 Containers never run a round at the same time (PostgreSQL advisory lock). A

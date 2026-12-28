@@ -4,11 +4,12 @@
  * @module pages/api/news/review/articles/[id]/[action]
  *
  * **Route:** `POST /api/news/review/articles/:id/:action` with `publish`,
- * `unpublish`, `discard`, `restore` or `rewrite`.
+ * `unpublish`, `discard`, `restore`, `check` or `rewrite`.
  *
  * **Authentication:** editors only (`NEWS_EDITOR_IDS`); anybody else gets the
  * not-found page. Every action carries the `version` it was based on.
- * `rewrite` spends the AI budget (`rl:news-ai:<editor>`).
+ * `check` (two readers on the changed text) and `rewrite` spend the AI budget
+ * (`rl:news-ai:<editor>`).
  */
 import { editorRoute } from '@news/middleware/editor-route'
 import { newsActionRequestSchema } from '@news/schemas'
@@ -16,7 +17,8 @@ import { reviewService } from '@news/services/review'
 
 export const POST = editorRoute({
   schema: newsActionRequestSchema,
-  isAi: ({ params }) => params.action === 'rewrite',
+  isAi: ({ params }) =>
+    params.action === 'rewrite' || params.action === 'check',
   run: ({ params, body }, editorId) => {
     const { id, action } = params
     if (action === 'publish') {
@@ -27,8 +29,8 @@ export const POST = editorRoute({
         version: string
         overwrite?: boolean
       }
-      return reviewService.rewrite(id, version, overwrite ?? false)
+      return reviewService.rewrite(id, version, overwrite ?? false, editorId)
     }
-    return reviewService[action](id, body.version)
+    return reviewService[action](id, body.version, editorId)
   },
 })

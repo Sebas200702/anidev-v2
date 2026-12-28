@@ -1,7 +1,7 @@
 /**
  * The words of an alert, and why a draft only waits.
  *
- * @module domains/news/services/review-pages/alerts/severity
+ * @module domains/news/services/review-alerts/severity
  */
 import type { Doubt, DoubtCode } from '@news/utils/news-doubts'
 import {

@@ -11,7 +11,7 @@ import type { StorySources } from './sources'
 
 /** @param open - Sentences to ask about; every one without it */
 export const readTwice = async (
-  sources: Pick<StorySources, 'pages' | 'ledger'>,
+  sources: Pick<StorySources, 'pages' | 'ledger' | 'heard'>,
   catalog: { text: string }[],
   draft: Pick<NewsDraft, 'title' | 'standfirst' | 'body' | 'modelName'>,
   open?: Iterable<string>

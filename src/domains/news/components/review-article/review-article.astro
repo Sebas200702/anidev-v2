@@ -16,7 +16,9 @@ import { ReviewBar } from '@news/components/review-bar'
 import { ReviewNote } from '@news/components/review-note'
 import { ReviewNotice } from '@news/components/review-notice'
 import { ART_BUTTON, ArtPicker, EntryPicker } from '@news/components/review-pickers'
-import type { SelectedArticle } from '@news/services/review-pages'
+import { ReviewHistory } from '@news/components/review-history'
+import { ReviewUnchecked } from '@news/components/review-unchecked'
+import type { HistoryEntry, SelectedArticle } from '@news/services/review-pages'
 import { editableBlocks } from '@news/utils/review-view'
 import { displayName } from '@news/utils/news-subject-name'
 
@@ -24,9 +26,10 @@ interface Props {
   selected: SelectedArticle
   /** The article the list opens after this one is gone. */
   next?: number
+  history?: HistoryEntry[]
 }
 
-const { selected, next } = Astro.props as Props
+const { selected, next, history = [] } = Astro.props as Props
 const { article, status, subject, opening, inline } = selected
 const { byField } = selected.alerts
 /** Only a sentence that blocks is underlined, once. */
@@ -39,13 +42,16 @@ const marks = new Map(
 )
 /** The first sentence that blocks, for a phone's first line. */
 const marked = [...byField.values()].flat().find((alert) => alert.isBlocking)
+const unchecked = selected.doubts.filter(({ kind }) => kind === 'unchecked').length
+const isUnread = status !== 'discarded' && selected.doubts.some(({ code }) => code === 'no-reading')
 const subjectName = subject ? displayName(subject) : undefined
 const art = opening?.url ?? null
 const portrait = subject?.type === 'staff' ? { url: subject.coverUrl, name: subject.name } : undefined
 ---
 
-<form data-review-article data-article={article.id} data-version={selected.version} data-shown={selected.shown} data-warnings={selected.warnings} data-doubts={selected.doubts.length} data-next={next ?? ''} class="flex min-h-[calc(100dvh-4rem)] min-w-0 flex-col max-md:pb-28">
+<form data-review-article data-article={article.id} data-version={selected.version} data-shown={selected.shown} data-warnings={selected.warnings} data-doubts={selected.doubts.length} data-blocking={selected.alerts.blocking} data-next={next ?? ''} class="flex min-h-[calc(100dvh-4rem)] min-w-0 flex-col max-md:pb-28">
   <ReviewNotice selected={selected} />
+  <ReviewUnchecked count={unchecked} isUnread={isUnread} />
   <article data-review-focus tabindex="-1" aria-label={article.title} class="@container flex-1 focus:outline-none">
     {marked && (
       <button type="button" data-jump class="border-warning text-on-surface focus-visible:outline-focus flex min-h-11 w-full cursor-pointer items-center gap-2 border-b px-4 text-left text-sm focus-visible:outline-2 md:hidden">
@@ -82,6 +88,7 @@ const portrait = subject?.type === 'staff' ? { url: subject.coverUrl, name: subj
             </aside>
           ))}
           <ArticleSources sources={article.sources} />
+          <ReviewHistory entries={history} />
         </div>
       </div>
     </div>

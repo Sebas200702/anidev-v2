@@ -1,0 +1,15 @@
+---
+/**
+ * ReviewStats — the system's verdicts against the editor's decisions, in one
+ * line. Nothing without data.
+ *
+ * @module domains/news/components/review-stats
+ */
+interface Props {
+  line: string | null
+}
+
+const { line } = Astro.props as Props
+---
+
+{line && <p class="text-on-surface-muted text-xs">{line}</p>}

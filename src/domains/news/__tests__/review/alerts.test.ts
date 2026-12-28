@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { reviewAlerts } from '@news/services/review-pages/alerts'
+import { reviewAlerts } from '@news/services/review-alerts/util'
 import type { Doubt } from '@news/utils/news-doubts'
 import { doubtDetail } from '@news/utils/news-doubts/labels'
 import { shortReason } from '@news/utils/review-doubts'

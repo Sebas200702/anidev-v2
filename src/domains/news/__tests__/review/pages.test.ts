@@ -16,6 +16,10 @@ vi.mock('@news/repositories/news-review', () => ({
 vi.mock('@news/services/review-pages/selected', () => ({
   loadSelected: view.selected,
 }))
+vi.mock('@news/services/review-pages/history', () => ({
+  loadHistory: async () => [],
+  decisionLine: async () => null,
+}))
 vi.mock('@news/services/review-pages/rows', () => ({ loadRow: view.row }))
 
 const { reviewPageService } = await import('@news/services/review-pages')

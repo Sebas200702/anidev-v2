@@ -2,7 +2,7 @@
  * The reported facts that are about one sentence: those that share its names
  * or numbers. The work's own name is in most sentences and says nothing.
  *
- * @module domains/news/services/review-pages/alerts/evidence
+ * @module domains/news/services/review-alerts/evidence
  */
 import { fold } from '@news/utils/story-input/clashes'
 import type { FactRow } from '@news/utils/review-view'

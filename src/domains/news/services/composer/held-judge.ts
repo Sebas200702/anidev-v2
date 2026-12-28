@@ -6,13 +6,10 @@
  */
 import { pageReading } from '@news/cache/page-reading'
 import { withoutRepeats } from '@news/mappers/source-page'
-import type {
-  DueDraft,
-  Evidence,
-  StoryRecord,
-} from '@news/repositories/news-draft'
+import type { DueDraft, StoryRecord } from '@news/repositories/news-draft'
 import { readSourcePages } from '@news/services/source-pages'
-import { type Doubt, type DoubtCode, newsDoubts } from '@news/utils/news-doubts'
+import type { Heard } from '@news/utils/evidence'
+import type { Doubt } from '@news/utils/news-doubts'
 import {
   buildStoryInput,
   NEWS_LANGUAGE,
@@ -25,24 +22,16 @@ import { placesOf } from './places'
 import { graveMatter, graveSentences } from './sensitive'
 import { shownBody } from './shown-body'
 import { hasNoEntry, withSureLinks } from './sure-links'
+import { heldDecision, sentenceMatter } from './held-decide'
+import { readingRecord } from './record-of'
 import { hashOfPages } from './tries'
 import { readTwice } from './two-readers'
 import { isAllFound, verdictsOf } from './verdicts'
 
-/** Of the writing, or of the switch as it was: nothing here undoes them. */
-const KEPT = new Set<DoubtCode>([
-  'unconfirmed',
-  'headline',
-  'no-entry',
-  'auto-off',
-  'sources-changed',
-  'error',
-  'orders',
-  'facts-changed',
-  'cut',
-])
 /** What code found grave or denied at the writing. */
 const FLAGGED = ['grave', 'denied']
+
+const modelsOf = (heard: Heard[]) => [...new Set(heard.map((h) => h.model))]
 
 const flaggedIn = (doubts: readonly Doubt[]) =>
   doubts.flatMap(({ code, kind = '', quote }) =>
@@ -51,7 +40,8 @@ const flaggedIn = (doubts: readonly Doubt[]) =>
 
 /** @returns Nothing to decide without a page, or without an answer */
 export const judgeHeld = async (stored: StoryRecord, due: DueDraft) => {
-  const isAuto = isAutoOn()
+  // A rewrite or an edit is a person's: judged as one.
+  const isAuto = isAutoOn() && due.isUntouched !== false
   const { story } = isAuto
     ? withSureLinks({ story: stored })
     : { story: stored }
@@ -61,7 +51,8 @@ export const judgeHeld = async (stored: StoryRecord, due: DueDraft) => {
   const material = await loadMaterial(story)
   const built = buildStoryInput(material)
   const { catalog } = readCatalog(material)
-  const seen = await readTwice({ pages }, catalog, due.draft)
+  const heard: Heard[] = []
+  const seen = await readTwice({ pages, heard }, catalog, due.draft)
   if (seen.status !== 'read') {
     return { isOutOfQuota: seen.status === 'failed' && !!seen.isOutOfQuota }
   }
@@ -99,21 +90,17 @@ export const judgeHeld = async (stored: StoryRecord, due: DueDraft) => {
     reading,
     unsupported,
   }
-  const before = due.doubts
-    .filter(({ code }) => KEPT.has(code) && !(isAuto && code === 'no-entry'))
-    .map(({ shown: _, ...doubt }) => doubt)
-  const decide = (now: Evidence): Doubt[] => {
-    const fresh = newsDoubts({
-      ...now,
-      ...known,
-      publishedToday: isAuto ? now.publishedToday : 0,
-      // Read against today's pages: for a person that is what counts.
-      isStillShown: now.isStillShown && (isSame || !isAuto),
-    }).filter(({ code }) => !before.some((doubt) => doubt.code === code))
-    const doubts = [...before, ...fresh]
-    if (doubts.every(({ code }) => code === 'cut')) return []
-    const isChecked = isAllFound(due.draft, verdicts.found)
-    return [...doubts, ...(isChecked ? [{ code: 'checked' as const }] : [])]
+  const { decide, dry } = heldDecision({
+    doubts: due.doubts,
+    known,
+    isAuto,
+    isSame,
+    isChecked: isAllFound(due.draft, verdicts.found),
+    graveOfOwn: matter ?? sentenceMatter(built, due.draft, texts),
+  })
+  const record = {
+    models: { author: due.draft.modelName ?? null, checker: modelsOf(heard) },
+    ...readingRecord(found.seen, pages, due.draft, heard),
   }
-  return { decide, checkFlags, mark, isOutOfQuota: false }
+  return { decide, dry, record, checkFlags, mark, isOutOfQuota: false }
 }

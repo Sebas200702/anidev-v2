@@ -24,7 +24,8 @@ export const findArticle = async (id: number): Promise<ReviewArticle | null> =>
       s.type, a.language, a.status, a.composed_by AS "composedBy",
       a.model_name AS "modelName", a.slug, a.title, a.standfirst, a.body,
       a.check_flags AS "checkFlags", a.doubts, a.published_at::text AS "publishedAt",
-      a.approved_at::text AS "approvedAt", a.created_at::text AS "createdAt", a.updated_at::text AS "updatedAt"
+      a.approved_at::text AS "approvedAt", a.created_at::text AS "createdAt", a.updated_at::text AS "updatedAt",
+      md5(a.doubts::text || a.check_flags::text) AS marked
     FROM news_article a JOIN news_story s ON s.id = a.story_id
     WHERE a.id = ${id}`)
   )[0] ?? null

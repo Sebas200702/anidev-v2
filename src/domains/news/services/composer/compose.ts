@@ -46,7 +46,8 @@ const draftOf = async (
 export const compose = async (
   linked: LinkedStory,
   previous: ExistingArticle | null,
-  mode: Mode
+  mode: Mode,
+  editorId?: string
 ): Promise<ComposeResult> => {
   const isAuto = mayPublish(mode)
   // Nobody confirms an entry that is only likely: it goes, with all it lends.
@@ -81,7 +82,7 @@ export const compose = async (
   const draft = await storable(waitable, read, written.draft)
   if (typeof draft === 'string') return skip(story.id, draft, quotaExhausted)
   const judged = withDeadInText(read, draft)
-  const ready = await prepare(story, judged, draft, mode, unclear)
+  const ready = await prepare(story, judged, draft, mode, unclear, editorId)
   sources?.ledger?.log(story.id)
   ready.options = { ...ready.options, notes }
   const saved = await save(story.id, previous, ready, mode)

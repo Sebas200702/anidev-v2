@@ -10,6 +10,8 @@ export type ReviewRefusal =
   /** The action does not apply to the article's status. */
   | 'status'
   | 'confirm-warnings'
+  /** Blocking alerts, or a source that changed, without a yes to them. */
+  | 'confirm-alerts'
   | 'confirm-overwrite'
   | 'entry'
   | 'artwork'
@@ -29,5 +31,15 @@ export type ReviewResult =
       written?: number
       /** No model answered the rewrite: the text is the plain template. */
       isPlain?: true
+      /** Nobody could check the changed text. */
+      unanswered?: true
     }
-  | { ok: false; reason: ReviewRefusal; message: string; warnings?: number }
+  | {
+      ok: false
+      reason: ReviewRefusal
+      message: string
+      warnings?: number
+      /** What is open, and what a yes to it has to carry. */
+      alerts?: string[]
+      digest?: string
+    }

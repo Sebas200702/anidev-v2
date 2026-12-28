@@ -55,6 +55,7 @@ const BY_KIND: Record<string, string> = {
   speech: 'Check who speaks',
   leans: 'Check a loose sentence',
   filler: 'Cut an empty sentence',
+  unchecked: 'Changed text not checked',
 }
 
 /** The grave matter a story is about. */

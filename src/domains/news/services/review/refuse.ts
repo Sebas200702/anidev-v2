@@ -10,6 +10,7 @@ const MESSAGES: Record<ReviewRefusal, string> = {
     'what you need, then reload.',
   status: 'That action does not apply to this article now. Reload the page.',
   'confirm-warnings': 'This draft still has warnings.',
+  'confirm-alerts': 'This article has open alerts.',
   'confirm-overwrite': 'A person edited this text. Rewriting replaces it.',
   entry: 'That catalog entry is not one of this story.',
   artwork: 'That image does not belong to the linked entry.',
@@ -21,7 +22,12 @@ const MESSAGES: Record<ReviewRefusal, string> = {
 
 export const refuse = (
   reason: ReviewRefusal,
-  extra: { warnings?: number; message?: string } = {}
+  extra: {
+    warnings?: number
+    message?: string
+    alerts?: string[]
+    digest?: string
+  } = {}
 ): ReviewResult => ({
   ok: false,
   reason,

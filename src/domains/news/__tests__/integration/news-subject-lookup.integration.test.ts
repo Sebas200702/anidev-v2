@@ -6,6 +6,7 @@ import {
   manga,
   mangaStaff,
   newsArticle,
+  newsArticleEvent,
   newsStory,
   newsStoryEntity,
   staff,
@@ -36,6 +37,13 @@ describe.skipIf(!enabled)('the catalog lookup', () => {
     await db.delete(manga).where(inArray(manga.malId, [WORK, ADULT_WORK]))
     await db.delete(staff).where(inArray(staff.malId, [AUTHOR, ADULT_AUTHOR]))
     if (!story) return
+    const articles = db
+      .select({ id: newsArticle.id })
+      .from(newsArticle)
+      .where(eq(newsArticle.storyId, story))
+    await db
+      .delete(newsArticleEvent)
+      .where(inArray(newsArticleEvent.articleId, articles))
     await db.delete(newsArticle).where(eq(newsArticle.storyId, story))
     await db.delete(newsStory).where(eq(newsStory.id, story))
   }

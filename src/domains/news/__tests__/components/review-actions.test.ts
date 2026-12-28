@@ -134,4 +134,30 @@ describe('review actions', () => {
       expect.objectContaining({ kind: 'error' })
     )
   })
+
+  it('asks once, with the open alerts, and says yes to them', async () => {
+    vi.mocked(send)
+      .mockResolvedValueOnce({
+        ok: false,
+        status: 409,
+        reason: 'confirm-alerts',
+        alerts: ['Check the date', 'A source page is gone'],
+        digest: 'd'.repeat(64),
+      })
+      .mockResolvedValueOnce(ok)
+    const form = screen({ blocking: '1' })
+
+    await run(form, 'publish', form, false)
+
+    expect(confirmAction).toHaveBeenCalledTimes(1)
+    expect(confirmAction).toHaveBeenCalledWith(
+      expect.objectContaining({
+        title: 'Publish with 2 open alerts?',
+        body: '• Check the date\n• A source page is gone',
+      })
+    )
+    expect(vi.mocked(send).mock.calls[1]?.[2]).toMatchObject({
+      acknowledged: 'd'.repeat(64),
+    })
+  })
 })

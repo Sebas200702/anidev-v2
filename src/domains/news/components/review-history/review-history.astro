@@ -1,0 +1,32 @@
+---
+/**
+ * ReviewHistory — what happened to the article, newest first, closed until
+ * asked for. Nothing to restore from it.
+ *
+ * @module domains/news/components/review-history
+ */
+import type { HistoryEntry } from '@news/services/review-pages'
+
+interface Props {
+  entries: HistoryEntry[]
+}
+
+const { entries } = Astro.props as Props
+---
+
+{entries.length > 0 && (
+  <details class="border-border border-t pt-2">
+    <summary class="font-label text-on-surface-muted focus-visible:outline-focus flex min-h-11 cursor-pointer items-center gap-2 text-xs font-bold tracking-[0.08em] uppercase focus-visible:outline-2">
+      History <span class="text-editorial-ink">{entries.length}</span>
+    </summary>
+    <ol class="text-on-surface-muted flex flex-col gap-1 pb-2 text-sm">
+      {entries.map((entry) => (
+        <li class="flex flex-wrap gap-x-2">
+          <span class="text-on-surface">{entry.what}</span>
+          <span>{entry.who}</span>
+          <time datetime={entry.at}>{entry.age} ago</time>
+        </li>
+      ))}
+    </ol>
+  </details>
+)}

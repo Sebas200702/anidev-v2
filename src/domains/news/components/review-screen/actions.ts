@@ -8,10 +8,11 @@ import { confirmAction } from '@components/confirm'
 import { dismissToast, toast } from '@components/toaster'
 import { readContent } from './content'
 import { done } from './done'
-import { type Answer, send } from './send'
+import { negotiate } from './negotiate'
+import { send } from './send'
 
 export type Action =
-  'save' | 'publish' | 'unpublish' | 'discard' | 'restore' | 'rewrite'
+  'save' | 'publish' | 'unpublish' | 'discard' | 'restore' | 'rewrite' | 'check'
 
 const call = (form: HTMLElement, action: Action, extra: object) => {
   const { article, version, shown, warnings } = form.dataset
@@ -43,6 +44,8 @@ const agrees = async (
   anchor: HTMLElement,
   isDirty: boolean
 ) => {
+  // With alerts open, the server's list is the one question.
+  if (action === 'publish' && Number(form.dataset.blocking) > 0) return true
   const ask = {
     publish: {
       title: 'Publish this article?',
@@ -65,27 +68,6 @@ const agrees = async (
   return (await confirmAction({ anchor, ...ask })) === 'confirm'
 }
 
-/** The confirmation a refusal asks for, as the field that grants it. */
-const retryWith = async (
-  action: Action,
-  answer: Answer,
-  anchor: HTMLElement
-) => {
-  const verb = action === 'save' ? 'Save' : 'Publish'
-  const isWarning = answer.reason === 'confirm-warnings'
-  if (!isWarning && answer.reason !== 'confirm-overwrite') return null
-  const agreed = await confirmAction({
-    anchor,
-    title: isWarning
-      ? `${verb} with ${answer.warnings} warnings?`
-      : 'Replace the text a person edited?',
-    body: answer.message,
-    confirmLabel: isWarning ? `${verb} anyway` : 'Replace it',
-  })
-  if (agreed !== 'confirm') return 'declined'
-  return isWarning ? { confirmWarnings: true } : { overwrite: true }
-}
-
 export const run = async (
   form: HTMLElement,
   action: Action,
@@ -94,13 +76,12 @@ export const run = async (
 ): Promise<boolean> => {
   if (!(await agrees(form, action, anchor, isDirty))) return false
   toast({ id: 'review', kind: 'working', title: 'Working…' })
-  let answer = await call(form, action, {})
-  const extra = answer.ok ? null : await retryWith(action, answer, anchor)
-  if (extra === 'declined') {
+  const ask = (extra: object) => call(form, action, extra)
+  const answer = await negotiate(ask, action, anchor)
+  if (!answer) {
     dismissToast('review')
     return false
   }
-  if (extra) answer = await call(form, action, extra)
   if (answer.ok) {
     await done(form, action, answer)
     return true

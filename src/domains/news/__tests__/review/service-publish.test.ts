@@ -20,6 +20,12 @@ vi.mock('@news/services/news-artwork', async () => ({
 vi.mock('@news/services/composer', async () => ({
   recomposeStory: (await import('./service-support')).recompose,
 }))
+vi.mock('@news/services/review/source-check', () => ({
+  checkSources: async () => ({ changed: [], unchecked: [] }),
+}))
+vi.mock('@news/services/review-alerts/candidates', () => ({
+  loadCandidates: async () => [],
+}))
 vi.mock('@news/services/public-change/service', async () => ({
   newsPublicChange: (await import('./service-support')).changed,
 }))
@@ -35,7 +41,14 @@ describe('publish', () => {
     expect(written()).toEqual({
       id: 7,
       version: 'v1',
-      publish: { approvedBy: 'ed-1', shown: asShown.shown },
+      publish: {
+        approvedBy: 'ed-1',
+        shown: asShown.shown,
+        details: {
+          acknowledged: [],
+          sources: { changed: [], unchecked: [] },
+        },
+      },
     })
     expect(changed).toHaveBeenCalledOnce()
   })
@@ -55,7 +68,7 @@ describe('publish', () => {
   })
 
   it('asks before publishing over warnings', async () => {
-    const checkFlags = [{ kind: 'date', text: '', block: 0 }]
+    const checkFlags = [{ kind: 'name', text: '', block: 0 }]
     repo.readArticle.mockResolvedValue({ ...article, checkFlags })
     const asked = await reviewService.publish(7, asShown, 'ed-1')
     expect(asked).toMatchObject({

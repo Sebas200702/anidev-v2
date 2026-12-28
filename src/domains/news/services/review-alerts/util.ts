@@ -2,7 +2,7 @@
  * The stored doubts as an editor reads them: one alert per sentence, blocking
  * ones apart, each text told once. Nothing is left out. Pure.
  *
- * @module domains/news/services/review-pages/alerts/util
+ * @module domains/news/services/review-alerts/util
  */
 import type { Doubt, DoubtCode } from '@news/utils/news-doubts'
 import { doubtLabel } from '@news/utils/news-doubts/labels'
@@ -67,6 +67,8 @@ export const reviewAlerts = (input: AlertsInput): Alerts => {
   const groups = new Map<string, Group>()
   const notes: string[] = []
   const marks = new Map<string, string[]>()
+  const mark = (key: string, sentence: string) =>
+    marks.set(key, [...new Set([...(marks.get(key) ?? []), sentence])])
   /** One per sentence; without one, per thing that is wrong. */
   const groupOf = (doubt: Doubt): Group => {
     const at = place(doubt)
@@ -93,7 +95,11 @@ export const reviewAlerts = (input: AlertsInput): Alerts => {
     group.codes.add(doubt.code)
     for (const { key, sentence } of namedIn(doubt, fields)) {
       group.sentence ??= sentence
-      marks.set(key, [...new Set([...(marks.get(key) ?? []), sentence])])
+      mark(key, sentence)
+    }
+    // Text a person changed is seen on the page, not only in the details.
+    if (doubt.kind === 'unchecked' && group.key && group.sentence) {
+      mark(group.key, group.sentence)
     }
   }
   const all = [...groups.values()].map((group) => ({

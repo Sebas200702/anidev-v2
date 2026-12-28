@@ -22,6 +22,7 @@ import { cutNote } from './cut-note'
 import { artworkOf, chosenNote, contextOf } from './extras'
 import { withoutGrave } from './lighten'
 import { markOf } from './mark'
+import { recordOf } from './record-of'
 import { secondLook } from './second-look'
 import { graveMatter, graveSentences, titlesOf } from './sensitive'
 import type { ReadStory } from './sources'
@@ -32,7 +33,8 @@ export const prepare = async (
   read: ReadStory,
   written: NewsDraft,
   mode: Mode,
-  unclearEntry?: string
+  unclearEntry?: string,
+  editorId?: string
 ) => {
   const { built, sources, isSuspicious } = read
   const art = await artworkOf(story)
@@ -56,13 +58,15 @@ export const prepare = async (
     ]
     return { ...draft, body: [...draft.body, ...added] }
   }
-  const { draft, isChecked, ...judged } = await secondLook({
+  const { draft, isChecked, heard, ...judged } = await secondLook({
     read,
     draft: lighter?.draft ?? written,
     pruned,
     mayPublish: isUnattended,
   })
   const [quote] = graveOf(draft)
+  // Whoever it is stored for: what the system would ask of it.
+  const [own] = matter ? [] : graveSentences(built, draft, pages)
   const final = {
     draft: illustrated(draft),
     type: story.type,
@@ -94,10 +98,21 @@ export const prepare = async (
       ...cutNote(sources?.ledger),
     ]
   }
+  const dry = (seen: Evidence) =>
+    newsDoubts({
+      ...seen,
+      ...final,
+      isUnattended: true,
+      isAutoOn: true,
+      grave: own ? { kind: 'sentence', quote: own } : matter,
+      publishedToday: 0,
+    })
   const options: GateOptions = {
     canPublish: isUnattended,
     shown: story.shown,
     mark: markOf(story),
+    dry,
+    record: { editorId, ...recordOf(read, final.draft, heard) },
   }
   return { draft: final.draft, decide, options }
 }

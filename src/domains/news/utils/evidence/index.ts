@@ -1,5 +1,5 @@
 /**
- * @module domains/news/services/review-pages/alerts
+ * @module domains/news/utils/evidence
  */
 export * from './util'
 export type * from './types'

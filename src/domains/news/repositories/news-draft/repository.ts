@@ -9,6 +9,7 @@ import type { Doubt } from '@news/utils/news-doubts'
 import type { CandidateRef } from '@news/utils/story-candidates'
 import { NEWS_LANGUAGE } from '@news/utils/story-input'
 import { wrapDb } from '@shared/errors/db-errors'
+import { type CheckMarks, writeCheckMarks } from './check-marks'
 import { findCandidates, findKinship, linkMain } from './candidates'
 import { writeFactsMark } from './marks'
 import { findPendingIds, findStory } from './queries'
@@ -57,6 +58,9 @@ export const newsDraftRepository = {
     })),
   linkMain: (...args: Parameters<typeof linkMain>) =>
     wrapDb('[NEWS_LINK]', {}, () => linkMain(...args)),
+  /** The doubts after a reading of changed text. */
+  writeCheck: (marks: CheckMarks) =>
+    wrapDb('[NEWS_CHECK_MARKS]', {}, () => writeCheckMarks(marks)),
   publishedToday: () =>
     wrapDb('[NEWS_PUBLISHED_TODAY]', {}, () => countPublishedToday(db)),
   markFacts: (

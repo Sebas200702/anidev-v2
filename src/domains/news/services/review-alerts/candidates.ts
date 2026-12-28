@@ -1,7 +1,7 @@
 /**
  * The catalog entries an article may link, with the card each would show.
  *
- * @module domains/news/services/review-pages/candidates
+ * @module domains/news/services/review-alerts/candidates
  */
 import type { ReviewLink } from '@news/repositories/news-review'
 import { newsSubjectService } from '@news/services/news-subjects'

@@ -6,6 +6,7 @@
  * @module domains/news/services/composer/read-whole
  */
 import type { NewsDraft } from '@news/types'
+import type { Heard } from '@news/utils/evidence'
 import type { Reading, Unsupported } from '@news/utils/news-doubts'
 import type { pruneStory } from '@news/utils/prune-draft'
 import { piecesOf } from '@news/utils/prune-draft/pieces'
@@ -18,6 +19,7 @@ import type { SecondReading } from './reading'
 import { repairDraft } from './repair'
 import type { ReadStory } from './sources'
 import { textsOf } from './texts'
+import { markedIn, trimmed } from './trimmed'
 import { readTwice } from './two-readers'
 import { isAllFound, type Verdicts, verdictsOf } from './verdicts'
 
@@ -28,6 +30,8 @@ export interface Judged {
   isTitleFound?: boolean
   /** Both readers support every sentence. */
   isChecked?: boolean
+  /** What each reader answered, for the history. */
+  heard?: Heard[]
 }
 
 export interface Look {
@@ -38,46 +42,9 @@ export interface Look {
   mayPublish: boolean
 }
 
-/** Pages with this much to tell deserve more than a note. */
-const FULL_PAGES = 150
-const MIN_WORDS = 120
 const SKIPPED: Reading = { status: 'skipped' }
 
-const wordsIn = (texts: string[]) =>
-  texts.join(' ').split(/\s+/).filter(Boolean).length
-
-/** Flags that name a whole sentence, which no reader settles. */
-const WHOLE = new Set(['copied', 'time', 'speech', 'leans', 'filler'])
-const markedIn = ({ checkFlags }: NewsDraft) =>
-  checkFlags.flatMap(({ kind, text }) => (WHOLE.has(kind) ? [text] : []))
-
-/** @returns The draft without what is still wrong, if it is an article yet */
-const trimmed = (
-  { read, pruned }: Look,
-  draft: NewsDraft,
-  { reading, unsupported, checkFlags, found }: Verdicts
-): Judged | null => {
-  if (reading.status !== 'read') return null
-  const quotes = [
-    ...[...reading.findings, ...unsupported].map(({ quote }) => quote),
-    ...markedIn(draft),
-  ]
-  // A rejected headline holds: no other one was read in its place.
-  if (piecesOf([draft.title]).some((part) => quotes.includes(part))) return null
-  const pages = read.sources?.pages.flatMap((page) => page.paragraphs) ?? []
-  const next = pruned.without(
-    quotes,
-    checkFlags.filter(({ kind }) => !WHOLE.has(kind)),
-    wordsIn(pages) >= FULL_PAGES ? MIN_WORDS : 0,
-    draft
-  )
-  // A text put in place of what fell was read by nobody.
-  if (!next || !isAllFound(next, found)) return null
-  const judged = { ...reading, findings: [] }
-  return { draft: next, reading: judged, unsupported: [], isTitleFound: true }
-}
-
-export const readWhole = async (look: Look): Promise<Judged> => {
+const judged = async (look: Look, heard: Heard[]): Promise<Judged> => {
   const { read, pruned, mayPublish } = look
   const { built, sources } = read
   const { catalog } = built.input
@@ -88,6 +55,7 @@ export const readWhole = async (look: Look): Promise<Judged> => {
   const draft = { ...look.draft, checkFlags }
   if (!sources) return { draft, reading: SKIPPED, unsupported: [] }
   const ledger = sources.ledger ?? newLedger()
+  const asked = { ...sources, ledger, heard }
   const places = placesOf(sources.pages, catalog)
   const judge = (now: NewsDraft, seen: SecondReading) => {
     const open = vetoed(openIn(now, built, places, pruned.faultsIn(now)))
@@ -104,7 +72,7 @@ export const readWhole = async (look: Look): Promise<Judged> => {
     }
     return { ...verdicts, whole }
   }
-  const seen = await readTwice({ ...sources, ledger }, catalog, draft)
+  const seen = await readTwice(asked, catalog, draft)
   const first = judge(draft, seen)
   if (seen.status !== 'read' || first.reading.status !== 'read') {
     return first.whole
@@ -127,7 +95,7 @@ export const readWhole = async (look: Look): Promise<Judged> => {
       (text) => !seen.answers.has(text)
     )
     const again = ledger.left('checker')
-      ? await readTwice({ ...sources, ledger }, catalog, repaired, fresh)
+      ? await readTwice(asked, catalog, repaired, fresh)
       : SKIPPED
     // Nobody read the repair: the next round reads it all as it is stored.
     if (!mayPublish && fresh.length && again.status !== 'read') {
@@ -145,4 +113,9 @@ export const readWhole = async (look: Look): Promise<Judged> => {
   if (!kept) return verdicts.whole
   ledger.cut(...cutsBetween(last, kept.draft, 'unsupported'))
   return { ...kept, isChecked: true }
+}
+
+export const readWhole = async (look: Look): Promise<Judged> => {
+  const heard: Heard[] = []
+  return { ...(await judged(look, heard)), heard }
 }

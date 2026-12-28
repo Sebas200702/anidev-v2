@@ -14,5 +14,6 @@ import { reviewService } from '@news/services/review'
 
 export const PUT = editorRoute({
   schema: newsSaveRequestSchema,
-  run: ({ params, body }) => reviewService.save(params.id, body),
+  run: ({ params, body }, editorId) =>
+    reviewService.save(params.id, body, editorId),
 })

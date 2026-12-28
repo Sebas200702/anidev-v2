@@ -71,7 +71,7 @@ const answersOf = (
 
 /** @param open - Sentences to ask about; the others only give the context */
 export const readAgain = async (
-  { pages, ledger }: Pick<StorySources, 'pages' | 'ledger'>,
+  { pages, ledger, heard }: Pick<StorySources, 'pages' | 'ledger' | 'heard'>,
   catalog: { text: string }[],
   draft: Pick<NewsDraft, 'title' | 'standfirst' | 'body' | 'modelName'>,
   open?: Iterable<string>,
@@ -131,6 +131,7 @@ export const readAgain = async (
         .length,
     })
     const { model } = result
+    heard?.push({ model, answers })
     return answers.size
       ? { status: 'read', answers, model }
       : { status: 'failed' }

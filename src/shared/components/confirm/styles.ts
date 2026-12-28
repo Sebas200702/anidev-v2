@@ -13,7 +13,8 @@ export const CARET =
   'bg-surface-raised border-on-surface-subtle absolute z-10 hidden size-3.5 rotate-45 border-t-2 border-l-2 group-data-[layout=anchored]:block group-data-[side=above]:-bottom-1.5 group-data-[side=above]:rotate-[225deg] group-data-[side=below]:-top-1.5'
 export const TITLE =
   'font-label text-base leading-snug font-bold text-balance wrap-anywhere group-data-[layout=sheet]:text-lg'
-export const TEXT = 'text-on-surface-muted text-sm leading-normal wrap-anywhere'
+export const TEXT =
+  'text-on-surface-muted max-h-[50dvh] overflow-y-auto text-sm leading-normal wrap-anywhere whitespace-pre-line'
 export const ACTIONS =
   'flex flex-col-reverse gap-3 md:grid md:grid-cols-2 md:group-data-many:flex'
 /** One other way is a cell of the grid; more are a column of their own. */

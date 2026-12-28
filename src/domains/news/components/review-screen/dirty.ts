@@ -19,6 +19,9 @@ export const setDirty = (form: HTMLElement, isDirty: boolean) => {
     '[data-action="publish"]'
   )
   if (publish) publish.disabled = isDirty
+  // It reads what is stored: save first.
+  const check = form.querySelector<HTMLButtonElement>('[data-action="check"]')
+  if (check) check.disabled = isDirty
 }
 
 /** @returns `true` when there is nothing to lose, or the editor agreed. */

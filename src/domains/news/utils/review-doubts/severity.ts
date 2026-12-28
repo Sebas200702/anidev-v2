@@ -73,6 +73,8 @@ export const isBlocking = (doubt: Doubt, story: Story = {}): boolean => {
   if (code === 'unconfirmed' && kind === 'found') return false
   if (code === 'unsupported') {
     if (kind?.startsWith('found-')) return false
+    // The editor wrote it: shown, and no bar.
+    if (kind === 'unchecked') return false
     if (HARMFUL.has(kind ?? '')) return true
     const title = story.title?.toLowerCase()
     return !!quote && !!title?.includes(quote.toLowerCase())

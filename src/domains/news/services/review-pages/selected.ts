@@ -5,14 +5,13 @@
  * @module domains/news/services/review-pages/selected
  */
 import { newsReviewRepository } from '@news/repositories/news-review'
-import { newsBodySchema, newsDoubtsSchema } from '@news/schemas'
+import { newsBodySchema } from '@news/schemas'
 import { newsArtworkService } from '@news/services/news-artwork'
 import { newsSectionService } from '@news/services/news-sections'
 import { selectedLink, suggestedLink } from '@news/utils/news-links'
-import { editableBlocks, factRows, webUrl } from '@news/utils/review-view'
+import { webUrl } from '@news/utils/review-view'
 import type { NewsArticle } from '@news/types'
-import { reviewAlerts } from './alerts'
-import { loadCandidates } from './candidates'
+import { loadCandidates, storedAlerts } from '@news/services/review-alerts'
 
 const WIDE = ['banner', 'background', 'screenshot']
 const rank = (type: string) => {
@@ -53,26 +52,11 @@ export const loadSelected = async (id: number) => {
     const web = webUrl(url)
     return web ? [{ name: sourceName, title, url: web }] : []
   })
-  // Linked since it was written: the entry is no longer missing.
-  const doubts = newsDoubtsSchema
-    .parse(row.doubts)
-    .filter((doubt) => !chosen || doubt.code !== 'no-entry')
-  const facts = factRows(signals)
-  const alerts = reviewAlerts({
-    doubts,
-    facts,
-    fields: [
-      { key: 'title', text: row.title },
-      { key: 'standfirst', text: row.standfirst },
-      ...editableBlocks(body).map(({ from, text }) => ({
-        key: String(from),
-        text,
-      })),
-    ],
-    flags: row.checkFlags,
-    warnings: row.checkFlags.length,
+  const { doubts, facts, alerts } = storedAlerts({
+    article: row,
+    signals,
+    isChosen: !!chosen,
     hasEntries: candidates.length > 0,
-    type: row.type,
   })
   const published = row.publishedAt ?? row.createdAt
   const article: NewsArticle = {

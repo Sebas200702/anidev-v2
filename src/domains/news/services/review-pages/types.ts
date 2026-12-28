@@ -25,6 +25,14 @@ export type SelectedArticle = NonNullable<
   Awaited<ReturnType<typeof loadSelected>>
 >
 
+export interface HistoryEntry {
+  what: string
+  /** `You`, `Editor` or `System`. */
+  who: string
+  age: string
+  at: string
+}
+
 export interface ReviewPage {
   tab: ReviewTab
   counts: Record<ReviewTab, number>
@@ -34,4 +42,8 @@ export interface ReviewPage {
   selected: SelectedArticle | null
   /** The URL names the article: a phone shows it instead of the list. */
   isChosen: boolean
+  /** Of the selected article. */
+  history: HistoryEntry[]
+  /** Verdicts against decisions; `null` without any. */
+  stats: string | null
 }

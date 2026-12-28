@@ -1,5 +1,5 @@
 /**
- * @module domains/news/services/review-pages/alerts/types
+ * @module domains/news/services/review-alerts/types
  */
 import type { NewsCheckFlag, NewsStoryType } from '@news/types'
 import type { Doubt } from '@news/utils/news-doubts'

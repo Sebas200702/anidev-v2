@@ -11,9 +11,16 @@ import { and, eq, isNull, type SQL, sql } from 'drizzle-orm'
 import { lockStory, settle } from './settle'
 import type { Decide, DueDraft, GateOptions, SavedDraft } from './types'
 
+/** As the model wrote it: nobody has saved or approved it. */
+const UNTOUCHED = sql`a.composed_by = 'model' AND a.approved_at IS NULL
+  AND a.created_at = a.updated_at`
+const holds = (code: string) => sql`EXISTS (SELECT 1
+  FROM jsonb_array_elements(a.doubts) d WHERE d->>'code' = ${code})`
+
 /**
- * Untouched model drafts nobody has read yet, or that only the daily limit
- * stopped, whatever else they wait for. Oldest first.
+ * Drafts nobody has read, a rewrite or a person's text included; untouched
+ * ones only the daily limit stopped; and changed text that is not checked.
+ * Oldest first.
  */
 export const findDueDrafts = async (
   language: string,
@@ -22,21 +29,30 @@ export const findDueDrafts = async (
   const only = storyId ? sql`AND a.story_id = ${storyId}` : sql``
   const found = await db.execute(sql`SELECT a.id, a.story_id AS "storyId",
       a.slug, a.title, a.standfirst, a.body, a.model_name AS "modelName",
-      a.check_flags AS "checkFlags", a.updated_at::text AS "updatedAt",
-      (extract(epoch FROM a.created_at) * 1000)::float8 AS "createdMs",
-      a.doubts, ${factsSql(sql`a.story_id`)} AS facts
+      a.composed_by AS "composedBy", a.check_flags AS "checkFlags",
+      a.updated_at::text AS "updatedAt", (${UNTOUCHED}) AS "isUntouched",
+      md5(a.doubts::text || a.check_flags::text) AS marked,
+      (extract(epoch FROM a.updated_at) * 1000)::float8 AS "createdMs",
+      a.doubts, ${factsSql(sql`a.story_id`)}
+        || CASE WHEN ${UNTOUCHED} THEN '' ELSE a.updated_at::text END AS facts
     FROM news_article a
-    WHERE a.language = ${language} AND a.status = 'draft'
-      AND a.approved_at IS NULL AND a.created_at = a.updated_at
-      AND a.composed_by = 'model'
-      AND EXISTS (SELECT 1 FROM jsonb_array_elements(a.doubts) d
-        WHERE d->>'code' IN ('no-reading', 'daily-limit'))
+    WHERE a.language = ${language} AND a.status = 'draft' AND (
+      (a.composed_by = 'model' AND a.approved_at IS NULL
+        AND ${holds('no-reading')})
+      OR (a.composed_by = 'person' AND ${holds('no-reading')})
+      OR (${UNTOUCHED} AND ${holds('daily-limit')})
+      OR a.doubts @> '[{"kind":"unchecked"}]'::jsonb)
       ${only}
     ORDER BY a.created_at, a.id`)
   return found.rows.map((row) => {
-    const { title, standfirst, body, modelName, checkFlags, ...due } = row
+    const { title, standfirst, body, modelName, checkFlags, ...rest } = row
+    const { composedBy: writer, ...due } = rest
     const draft = { title, standfirst, body, modelName, checkFlags }
-    return { ...due, draft: { ...draft, composedBy: 'model' } } as DueDraft
+    return {
+      ...due,
+      writer,
+      draft: { ...draft, composedBy: 'model' },
+    } as DueDraft
   })
 }
 
@@ -63,7 +79,6 @@ export const settleDueDraft = (
           eq(newsArticle.status, 'draft'),
           eq(newsArticle.composedBy, 'model'),
           isNull(newsArticle.approvedAt),
-          eq(newsArticle.createdAt, newsArticle.updatedAt),
           sql`${newsArticle.updatedAt}::text = ${updatedAt}`
         )
       )

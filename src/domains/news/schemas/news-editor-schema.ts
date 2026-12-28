@@ -50,6 +50,11 @@ export const newsPublishSchema = z.strictObject({
   /** Fingerprint of the sources and links on screen. */
   shown: z.string().regex(/^[0-9a-f]{32}$/),
   confirmWarnings: z.boolean().optional(),
+  /** The digest of the open alerts the editor said yes to. */
+  acknowledged: z
+    .string()
+    .regex(/^[0-9a-f]{64}$/)
+    .optional(),
 })
 const action = <A extends string, B extends z.ZodType>(name: A, body: B) =>
   z.object({
@@ -63,6 +68,7 @@ export const newsActionRequestSchema = z.union([
   action('unpublish', versionOnly),
   action('discard', versionOnly),
   action('restore', versionOnly),
+  action('check', versionOnly),
   action(
     'rewrite',
     z.strictObject({ version, overwrite: z.boolean().optional() })

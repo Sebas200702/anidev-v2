@@ -8,7 +8,7 @@ import {
   settleDue,
   two,
 } from '@news/__tests__/services/recheck-support'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   answers,
   changed,
@@ -36,6 +36,8 @@ describe('recheckDue', () => {
       shown: 'f',
       mark: { detail: 'f', kind: 'k' },
       checkFlags: [],
+      dry: expect.any(Function),
+      record: expect.objectContaining({ models: expect.anything() }),
     })
     expect(changed).toHaveBeenCalledWith({ id: 3, slug: 'a' })
   })
@@ -49,6 +51,23 @@ describe('recheckDue', () => {
       expect(settleDue.mock.calls[0][3]).toMatchObject({ canPublish: false })
     }
   )
+
+  it('only marks the text of a person, and never publishes it', async () => {
+    const writeCheck = vi.fn().mockResolvedValue(true)
+    Object.assign(repo, { writeCheck })
+    dueDrafts.mockResolvedValue([{ ...row, writer: 'person' }])
+
+    expect(await recheckDue(5)).toEqual({ checked: 1, published: 0 })
+    expect(settleDue).not.toHaveBeenCalled()
+    expect(write).not.toHaveBeenCalled()
+    expect(writeCheck).toHaveBeenCalledWith(
+      expect.objectContaining({
+        articleId: 3,
+        version: 't1',
+        doubts: [expect.objectContaining({ code: 'read-from' })],
+      })
+    )
+  })
 
   it('keeps the draft with what a reader finds', async () => {
     reading.mockImplementation(answers(2))

@@ -1,6 +1,6 @@
 /** The line above the article and the queue label say the same thing. */
 import { describe, expect, it } from 'vitest'
-import { reviewAlerts } from '@news/services/review-pages/alerts'
+import { reviewAlerts } from '@news/services/review-alerts/util'
 import type { NewsStoryType } from '@news/types'
 import type { Doubt, DoubtCode } from '@news/utils/news-doubts'
 import { shortReason } from '@news/utils/review-doubts'

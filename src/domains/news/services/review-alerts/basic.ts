@@ -1,7 +1,7 @@
 /**
  * A basic draft has no text, image or entry for one reason: told once.
  *
- * @module domains/news/services/review-pages/alerts/basic
+ * @module domains/news/services/review-alerts/basic
  */
 import type { DoubtCode } from '@news/utils/news-doubts'
 import type { Alert } from './types'

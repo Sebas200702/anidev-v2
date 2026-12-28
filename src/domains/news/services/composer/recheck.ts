@@ -1,22 +1,45 @@
 /**
- * Reads one stored draft that nobody had read. No model writes: two readers
- * compare the text as it is with today's pages.
+ * Reads one stored draft that nobody had read, or the text a person changed.
+ * No model writes: two readers compare it as it is with today's pages.
  *
  * @module domains/news/services/composer/recheck
  */
 import { composeLock } from '@news/cache/compose-lock'
-import { recheckAttempts } from '@news/cache/recheck'
+import { type Attempts, recheckAttempts } from '@news/cache/recheck'
 import {
+  type DueDraft,
   type Evidence,
   newsDraftRepository,
 } from '@news/repositories/news-draft'
 import { newsPublicChange } from '@news/services/public-change'
 import { mayPublish } from './auto'
+import { checkStoredText } from './check-stored'
 import { judgeHeld } from './held-judge'
 
 export type Rechecked =
   /** `left`: not due, or not to be asked. `spent`: no quota; no attempt. */
   'left' | 'published' | 'held' | 'spent'
+
+const isOfAPerson = ({ writer, doubts }: DueDraft) =>
+  writer === 'person' || doubts.some(({ kind }) => kind === 'unchecked')
+
+const markOnly = async (
+  due: DueDraft,
+  before: Attempts
+): Promise<Rechecked> => {
+  const { draft, ...row } = due
+  const outcome = await checkStoredText({
+    ...row,
+    ...draft,
+    modelName: draft.modelName ?? null,
+  })
+  if (outcome === 'no-answer' || outcome === 'out-of-quota') {
+    const hours = outcome === 'no-answer' ? 6 : 1
+    await recheckAttempts.postpone(due.id, due.facts, before, hours)
+    return outcome === 'no-answer' ? 'held' : 'spent'
+  }
+  return 'held'
+}
 
 const locked = async (storyId: number, id: number): Promise<Rechecked> => {
   const [due] = await newsDraftRepository.dueDrafts(storyId)
@@ -26,6 +49,8 @@ const locked = async (storyId: number, id: number): Promise<Rechecked> => {
   if (!before) return 'left'
   // Noted first: a run that breaks never asks in a loop.
   if (!(await recheckAttempts.note(id, due.facts, before))) return 'left'
+  // Text a person changed only gets marks.
+  if (isOfAPerson(due)) return markOnly(due, before)
   const { decide: judge, ...judged } = await judgeHeld(story, due)
   // No answer spends no attempt, and changes nothing on the row.
   if (!judge) {
@@ -43,7 +68,9 @@ const locked = async (storyId: number, id: number): Promise<Rechecked> => {
   }
   const { detail = '', kind = '', shown = '' } = judged.mark ?? {}
   const options = {
-    canPublish: mayPublish('compose'),
+    canPublish: mayPublish('compose') && due.isUntouched !== false,
+    dry: judged.dry,
+    record: judged.record,
     shown,
     checkFlags: judged.checkFlags,
     // What it was written from is still what it was.

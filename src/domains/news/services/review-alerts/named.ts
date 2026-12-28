@@ -1,7 +1,7 @@
 /**
  * The sentence that names a person the sources call dead.
  *
- * @module domains/news/services/review-pages/alerts/named
+ * @module domains/news/services/review-alerts/named
  */
 import type { Doubt } from '@news/utils/news-doubts'
 import { deceasedNames } from '@news/utils/news-doubts/labels'

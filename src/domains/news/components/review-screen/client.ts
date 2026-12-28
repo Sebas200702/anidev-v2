@@ -22,10 +22,11 @@ const click = async (target: HTMLFormElement, button: HTMLButtonElement) => {
   const wasDirty = state.isDirty
   button.disabled = true
   // The page that follows a success must not be stopped by the question.
-  state.isDirty = false
+  // A check blocks no edit, so it leaves what is typed as it is.
+  if (action !== 'check') state.isDirty = false
   const isDone = await run(target, action as Action, button, wasDirty)
   if (isDone) return
-  state.isDirty = wasDirty
+  if (action !== 'check') state.isDirty = wasDirty
   button.disabled = false
 }
 

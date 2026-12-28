@@ -16,7 +16,7 @@ import type { ComposeResult } from './types'
 const locked = async (
   storyId: number,
   mode: Mode,
-  { version }: { version?: string } = {}
+  { version, editorId }: { version?: string; editorId?: string } = {}
 ): Promise<ComposeResult> => {
   const token = await composeLock.take(storyId)
   if (!token) return skip(storyId, 'busy')
@@ -33,7 +33,7 @@ const locked = async (
     const previous = story.article
     // Only for a story without a draft: an editor chooses its own link.
     const linked = isAutomatic ? await linkStory(story) : { story }
-    return await compose(linked, previous, mode)
+    return await compose(linked, previous, mode, editorId)
   } finally {
     await composeLock.release(storyId, token)
   }
@@ -53,10 +53,15 @@ export const recomposeStory = (
   {
     overwrite = false,
     version,
+    editorId,
   }: {
+    editorId?: string
     overwrite?: boolean
     /** An editor's: a draft saved since is left alone. */
     version?: string
   } = {}
 ): Promise<ComposeResult> =>
-  locked(storyId, overwrite ? 'overwrite' : 'recompose', { version })
+  locked(storyId, overwrite ? 'overwrite' : 'recompose', {
+    version,
+    editorId,
+  })

@@ -1,7 +1,7 @@
 /**
  * The field and sentence a doubt is about. Pure.
  *
- * @module domains/news/services/review-pages/alerts/place
+ * @module domains/news/services/review-alerts/place
  */
 import type { NewsCheckFlag } from '@news/types'
 import type { Doubt } from '@news/utils/news-doubts'

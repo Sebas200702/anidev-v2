@@ -100,11 +100,19 @@ describe.skipIf(!enabled)('held drafts judged again on PostgreSQL', () => {
     const others = [
       await held([]),
       await held(['auto-off']),
-      await held(['no-reading'], { updatedAt: new Date() }),
-      await held(['no-reading'], { composedBy: 'person' }),
+      await held(['daily-limit'], { updatedAt: new Date() }),
       await held(['no-reading'], { status: 'discarded' }),
     ]
     for (const storyId of others) expect(await dueFor(storyId)).toBe(0)
+  })
+
+  it('reads again a rewrite or a person text nobody could check', async () => {
+    const rewritten = await held(['no-reading'], { updatedAt: new Date() })
+    const person = await held(['no-reading'], { composedBy: 'person' })
+    for (const storyId of [rewritten, person]) {
+      const [due] = await m.newsDraftRepository.dueDrafts(storyId)
+      expect(due.isUntouched).toBe(false)
+    }
   })
 
   it('publishes by the system and keeps the dates of an untouched draft', async () => {

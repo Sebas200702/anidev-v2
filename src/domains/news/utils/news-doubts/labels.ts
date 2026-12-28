@@ -55,6 +55,7 @@ const BY_KIND: Record<string, string> = {
   'reading:claim': 'This may say more than the sources do. Check it or cut it',
   'unconfirmed:found':
     'The headline is on the source page, but the claim behind it was not verified on its own',
+  'unsupported:unchecked': 'Not checked: you changed this text',
   'unsupported:unread':
     'The second check could not settle this sentence. Compare it with the source',
   'unsupported:absent':
