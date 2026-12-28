@@ -7,7 +7,7 @@
  * built here from the set-based floor and the flat joins.
  */
 import { sql, type SQL } from 'drizzle-orm'
-import { describe, expect, it } from 'vitest'
+import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 const enabled = !!process.env.RUN_DB_TESTS
 
@@ -99,11 +99,38 @@ describe.skipIf(!enabled)(
   }
 )
 
+/** Reserved ids of the rows the work score cases seed. */
+const SEED = { anime: 999_041_001, manga: 999_041_002, cast: 999_041_003 }
+
 describe.skipIf(!enabled)(
   'character work scores (integration)',
   { timeout: 120_000 },
   () => {
-    it.each(['attack on titan', 'one piece', 'Ève'])(
+    const remove = async () => {
+      const { db } = await load()
+      await db.execute(sql`DELETE FROM anime WHERE mal_id = ${SEED.anime}`)
+      await db.execute(sql`DELETE FROM manga WHERE mal_id = ${SEED.manga}`)
+      await db.execute(sql`DELETE FROM character WHERE mal_id = ${SEED.cast}`)
+    }
+
+    beforeAll(async () => {
+      const { db } = await load()
+      await remove()
+      await db.execute(sql`INSERT INTO anime (mal_id, title, title_english, type, members)
+        VALUES (${SEED.anime}, 'Zyxqör Quest', 'Zyxqor: The Quest', 'TV', 500)`)
+      await db.execute(sql`INSERT INTO manga (mal_id, title, members)
+        VALUES (${SEED.manga}, 'Zyxqor Quest Gaiden', 900)`)
+      await db.execute(sql`INSERT INTO character (mal_id, name)
+        VALUES (${SEED.cast}, 'Wubrel Probe')`)
+      await db.execute(sql`INSERT INTO anime_character (anime_id, character_id, role)
+        VALUES (${SEED.anime}, ${SEED.cast}, 'Supporting')`)
+      await db.execute(sql`INSERT INTO manga_character (manga_id, character_id, role)
+        VALUES (${SEED.manga}, ${SEED.cast}, 'Main')`)
+    })
+
+    afterAll(remove)
+
+    it.each(['zyxqor quest', 'Zyxqör', 'quest gaiden'])(
       'scores %s the same through the id list',
       async (query) => {
         const { db } = await load()
@@ -119,7 +146,9 @@ describe.skipIf(!enabled)(
 
         const legacy = await scores(titleContains)
 
-        expect(legacy.length).toBeGreaterThan(0)
+        expect(legacy).toContainEqual(
+          expect.objectContaining({ id: SEED.cast, main: true })
+        )
         expect(await scores(titleContainsIds)).toEqual(legacy)
       }
     )

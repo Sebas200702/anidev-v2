@@ -10,6 +10,19 @@ import { describe, expect, it } from 'vitest'
 
 const enabled = !!process.env.RUN_DB_TESTS
 
+/** Titles of every tier, so an unseeded catalog still compares something. */
+const PROBES = [
+  'One Piece',
+  'Piece One',
+  'One Piece Film: Red',
+  'Stone Pieces',
+  'Pokémon',
+  "Hell's Paradise",
+  'Re:Zero',
+  'ワンピース',
+  'Season 2 (Movie)',
+]
+
 const QUERIES = [
   'one piece',
   'naruto',
@@ -68,13 +81,24 @@ describe.skipIf(!enabled)(
         AND cardinality(string_to_array(${fold}, ' ')) = ${words.length}) THEN 0
       WHEN ${whole} THEN 1 ELSE 2 END`
 
-      const { rows } = await db.execute<{ differing: number }>(sql`
-      SELECT count(*) FILTER (WHERE (${legacy}) IS DISTINCT FROM
-          (${rank.textMatchTierSql(text, query)}))::int AS differing
-      FROM (SELECT title FROM anime WHERE ${rank.searchContainsSql(sql`title`, query)}
-        UNION ALL SELECT title FROM anime_title_synonym
-          WHERE ${rank.searchContainsSql(sql`title`, query)} LIMIT 2000) t`)
+      const probes = sql.join(
+        PROBES.map((title) => sql`(${title}::text)`),
+        sql`, `
+      )
 
+      const { rows } = await db.execute<{
+        differing: number
+        titles: number
+      }>(sql`
+      SELECT count(*) FILTER (WHERE (${legacy}) IS DISTINCT FROM
+          (${rank.textMatchTierSql(text, query)}))::int AS differing,
+        count(*)::int AS titles
+      FROM (SELECT column1 AS title FROM (VALUES ${probes}) p
+        UNION ALL (SELECT title FROM anime WHERE ${rank.searchContainsSql(sql`title`, query)}
+        UNION ALL SELECT title FROM anime_title_synonym
+          WHERE ${rank.searchContainsSql(sql`title`, query)} LIMIT 2000)) t`)
+
+      expect(rows[0]?.titles).toBeGreaterThanOrEqual(PROBES.length)
       expect(rows[0]?.differing).toBe(0)
     })
   }
