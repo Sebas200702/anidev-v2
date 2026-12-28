@@ -61,8 +61,15 @@ export const buildChapterNav = (
   }
 }
 
-const countLabel = (chapters: number | null, volumes: number | null) =>
-  [chapters ? `${chapters} ch` : '', volumes ? `${volumes} vol` : '']
+const countLabel = (
+  chapters: number | null,
+  volumes: number | null,
+  locale?: Locale
+) =>
+  [
+    chapters ? translator(locale)('{count} ch', { count: chapters }) : '',
+    volumes ? `${volumes} vol` : '',
+  ]
     .filter(Boolean)
     .join(' · ')
 
@@ -71,7 +78,7 @@ export const buildMangaMeta = (
   manga: MangaFullDetails,
   locale?: Locale
 ): MetaItem[] => {
-  const counts = countLabel(manga.chapters, manga.volumes)
+  const counts = countLabel(manga.chapters, manga.volumes, locale)
   const items: MetaItem[] = [
     {
       icon: 'star',

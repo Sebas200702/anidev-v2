@@ -91,4 +91,5 @@ export const CATALOG_GENERAL_ES: Record<string, string> = {
   Formats: 'Formatos',
   'Hidden on lists, shelves and search. The page of a title itself still opens.':
     'Se ocultan en listas, estantes y búsqueda. La página de cada título sigue abriendo.',
+  Discover: 'Descubrir',
 }
