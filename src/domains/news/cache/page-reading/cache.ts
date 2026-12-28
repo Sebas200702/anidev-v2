@@ -13,8 +13,12 @@ import type { PageReading } from './types'
 const READER_VERSION = 'r1'
 const TTL_S = 30 * 86_400
 
+/** By code unit, never by locale: the order is part of the key. */
+const byCodeUnit = (a: string, b: string) => (a < b ? -1 : Number(a > b))
+
 const keyFor = (urls: string[]) => {
-  const hash = createHash('sha256').update(urls.toSorted().join('\n'))
+  const sorted = urls.toSorted(byCodeUnit).join('\n')
+  const hash = createHash('sha256').update(sorted)
   return `news:reading:${READER_VERSION}:${hash.digest('hex')}`
 }
 
