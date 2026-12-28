@@ -7,13 +7,12 @@
 import { AnimeEpisodes } from '@anime/components/anime-episodes'
 import { AnimeTrailer } from '@anime/components/anime-trailer'
 import { DetailSection } from '@anime/components/detail-section'
-import { PersonAvatar } from '@anime/components/person-avatar'
 import { ThemeCardPlay } from '@anime/components/theme-player'
 import { animeEpisodesFixture } from '@anime/fixtures'
 import type { ShowcaseEntry } from '@components/showcase'
 import { trailerItemFixture } from '@player/fixtures'
 
-/** Episodes, trailer, section wrapper, portrait and theme play button. */
+/** Episodes, trailer, section wrapper and theme play button. */
 export const detailPartEntries: readonly ShowcaseEntry[] = [
   {
     slug: 'anime-episodes',
@@ -72,18 +71,6 @@ export const detailPartEntries: readonly ShowcaseEntry[] = [
     ],
     presets: [{ label: 'no link', values: { viewAllHref: '' } }],
     stageClass: 'max-w-3xl',
-  },
-  {
-    slug: 'person-avatar',
-    title: 'PersonAvatar',
-    owner: 'anime',
-    summary:
-      'Round portrait of a cast or staff member; a glyph when there is no image.',
-    component: PersonAvatar,
-    fixture: { imageUrl: '/placeholder.webp' },
-    controls: [{ name: 'imageUrl', label: 'Image URL', kind: 'text' }],
-    presets: [{ label: 'no image', values: { imageUrl: '' } }],
-    stageClass: 'size-16',
   },
   {
     slug: 'theme-card-play',
