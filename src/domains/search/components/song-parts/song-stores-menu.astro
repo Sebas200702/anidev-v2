@@ -4,8 +4,9 @@
  *
  * @module domains/search/components/song-parts/song-stores-menu
  * @remarks
- * A native `<details>` disclosure (no client script): the summary is the ⋮
- * button and the panel opens upward over the card. With no store links the
+ * The ⋮ button opens a native `popover`: top layer, so neither the cover's
+ * pixel corners nor a shelf's scroll clips it, as wide as its longest name.
+ * `stores-menu-script` places it beside the button. With no store links the
  * button renders disabled-looking and does not open.
  */
 import { Icon } from '@components/icon'
@@ -21,23 +22,27 @@ interface Props {
 
 const { stores, title, class: className } = Astro.props as Props
 const hasStores = stores.length > 0
+const id = `song-stores-${crypto.randomUUID()}`
 const button =
   'rounded-editorial text-on-surface-muted grid size-8 place-items-center border border-transparent transition-colors'
 ---
 
 {
   hasStores ? (
-    <details class:list={['group/menu relative', className]}>
-      <summary
+    <span class:list={['relative', className]}>
+      <button
+        type="button"
+        popovertarget={id}
+        aria-expanded="false"
         aria-label={`Listen to ${title} on…`}
         class:list={[
           button,
-          'hover:border-border-strong hover:text-on-surface focus-visible:outline-focus group-open/menu:border-border-strong group-open/menu:bg-surface cursor-pointer list-none focus-visible:outline-2 [&::-webkit-details-marker]:hidden',
+          'hover:border-border-strong hover:text-on-surface focus-visible:outline-focus aria-expanded:border-border-strong aria-expanded:bg-surface cursor-pointer focus-visible:outline-2',
         ]}
       >
         <Icon icon={IconDotsVertical} aria-hidden="true" class="size-4.5" />
-      </summary>
-      <div class="border-border-strong bg-surface rounded-editorial shadow-hard absolute right-0 bottom-full z-20 mb-2 flex w-48 flex-col border py-1">
+      </button>
+      <div id={id} popover="auto" data-song-stores-menu class="border-border-strong bg-surface rounded-editorial shadow-hard m-0 w-max max-w-[calc(100vw-1rem)] min-w-48 flex-col border py-1 open:flex">
         <span class="font-label text-on-surface-subtle px-3 py-1.5 text-10 tracking-[0.18em] uppercase">
           Listen on
         </span>
@@ -47,7 +52,7 @@ const button =
             target="_blank"
             rel="noopener noreferrer"
             aria-label={`${title} on ${name} (opens in a new tab)`}
-            class="text-on-surface-muted hover:bg-brand-950 hover:text-editorial-ink focus-visible:outline-focus flex min-h-11 items-center gap-2.5 px-3 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2"
+            class="text-on-surface-muted hover:bg-brand-950 hover:text-editorial-ink focus-visible:outline-focus flex min-h-11 items-center gap-2.5 px-3 text-sm font-semibold whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2"
           >
             <Icon icon={StoreIcon} aria-hidden="true" class="size-4.5 stroke-[1.75]" />
             <span class="flex-1">{name}</span>
@@ -55,7 +60,7 @@ const button =
           </a>
         ))}
       </div>
-    </details>
+    </span>
   ) : (
     <span
       aria-label="No store links"
@@ -66,3 +71,10 @@ const button =
     </span>
   )
 }
+
+<script>
+  // One set of document listeners places every store menu of every page.
+  import { initStoreMenus } from './stores-menu-script'
+
+  initStoreMenus()
+</script>

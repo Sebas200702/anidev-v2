@@ -11,6 +11,8 @@ export interface CardRowProps {
   titleJapanese?: string | null
   /** Without one the row is not a link. */
   href?: string
+  /** Page the title alone links to, on a row without `href`. */
+  titleHref?: string
   /** Mono line under the title. */
   meta?: string | null
   /** Shape of the small art: 40x56 (default), 48x48, 96x54 or a book. */

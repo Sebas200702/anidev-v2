@@ -6,7 +6,9 @@
  * @remarks
  * Presentational (`card-patterns.css`). The default slot is the art (picture
  * and chips); the `action` slot is laid over the art beside the link, never
- * inside it. Hover draws a neutral contour, keyboard focus a focus one.
+ * inside it. A tile without `href` may link its title (`titleHref`), add
+ * lines under it (`under`) and stretch a surface of its own (`after`).
+ * Hover draws a neutral contour, keyboard focus a focus one.
  *
  * @example
  * ```astro
@@ -17,7 +19,7 @@
  */
 import type { CardTileProps } from './types'
 
-const { title, titleEnglish, titleJapanese, href, label, meta, shape = 'portrait', volume = false, class: className, ...rest } =
+const { title, titleEnglish, titleJapanese, titleHref, href, label, meta, shape = 'portrait', volume = false, class: className, ...rest } =
   Astro.props as CardTileProps
 const Tag = href ? 'a' : 'div'
 const shapeClass = shape === 'portrait' ? undefined : `card-${shape}`
@@ -37,8 +39,11 @@ const titles = {
         </span>
       </span>
     </span>
-    <h3 {...titles} class="card-title line-clamp-2">{title}</h3>
+    <h3 {...titles} class="card-title line-clamp-2">
+      {titleHref && !href ? <a href={titleHref} class="focus-visible:outline-focus relative z-1 focus-visible:outline-2">{title}</a> : title}
+    </h3>
     {meta && <p data-card-part="meta" class="card-meta">{meta}</p>}
+    <slot name="under" />
   </Tag>
   {
     Astro.slots.has('action') && (
@@ -49,4 +54,5 @@ const titles = {
       </div>
     )
   }
+  <slot name="after" />
 </article>

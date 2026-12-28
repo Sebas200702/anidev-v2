@@ -49,29 +49,24 @@ export const searchRowShowcaseEntries: readonly ShowcaseEntry[] = [
     slug: 'search-song-card',
     title: 'SearchSongCard',
     summary:
-      'Song list row: record cover, anime column, waveform progress and ⋮ store menu.',
+      'Song row: play on the cover, one meta line, queue and ⋮ store menu; waveform while playing.',
     component: SearchSongCard,
     row: searchSongRowFixture,
     load: loadRowCard('music'),
-    extra: [
-      ...songControls,
-      { name: 'under', label: 'Phone line', kind: 'text' },
-    ],
+    extra: songControls,
     stageClass: 'max-w-2xl',
   }),
   card({
     slug: 'search-song-tile',
     title: 'SearchSongTile',
     summary:
-      'Song tile: title over the cover, outlined shelf rank, play, equalizer and ⋮ store menu.',
+      'Song tile: record behind the cover, play, queue and ⋮ store menu; title and artist below.',
     component: SearchSongTile,
     row: searchSongRowFixture,
     load: loadRowCard('music'),
     extra: [
       ...songControls,
       { name: 'rank', label: 'Shelf rank', kind: 'number' },
-      { name: 'isCovered', label: 'Covered on phones', kind: 'boolean' },
-      { name: 'hasPhoneAnime', label: 'Anime on phones', kind: 'boolean' },
       { name: 'isRankOutlined', label: 'Outlined rank', kind: 'boolean' },
     ],
     stageClass: 'max-w-60',

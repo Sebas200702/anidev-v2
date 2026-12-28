@@ -1,5 +1,5 @@
 /**
- * Waveform helpers of the music list row.
+ * Waveform and meta line helpers of the music list row.
  *
  * @module domains/search/components/search-song-card/helpers
  */
@@ -10,6 +10,7 @@ import {
   WAVEFORM_LANE_HEIGHT,
   WAVEFORM_LEVELS,
 } from './constants'
+import type { SearchResultRow } from '@search/mappers/search-result-row'
 
 const hashSeed = (seed: string): number => {
   let hash = 2166136261
@@ -59,4 +60,31 @@ export const getWaveformPath = (
       count * WAVEFORM_BAR_PITCH - (WAVEFORM_BAR_PITCH - WAVEFORM_BAR_WIDTH),
     height: WAVEFORM_LANE_HEIGHT,
   }
+}
+
+const THEME_LINE = /^(Opening|Ending|Theme)\b/
+const THEME_WORD: Record<string, string> = { OP: 'Opening', ED: 'Ending' }
+
+type MetaRow = Pick<
+  SearchResultRow,
+  'badge' | 'subtitle' | 'meta' | 'metaLines'
+>
+
+/**
+ * The row's one meta line: the theme, the artist, then the other facts.
+ *
+ * @remarks Only `metaLines` can name the theme (`Opening 1`); `meta` alone is
+ * the anime title, so the `OP` / `ED` badge words the theme then.
+ */
+export const getSongMetaLine = ({
+  badge,
+  subtitle,
+  meta,
+  metaLines,
+}: MetaRow): string => {
+  const theme = metaLines?.find((line) => THEME_LINE.test(line))
+  const facts = metaLines?.filter((line) => line !== theme) ?? [meta]
+  return [theme ?? THEME_WORD[badge ?? ''], subtitle, ...facts]
+    .filter(Boolean)
+    .join(' · ')
 }

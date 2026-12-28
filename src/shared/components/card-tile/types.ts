@@ -11,6 +11,8 @@ export interface CardTileProps {
   titleJapanese?: string | null
   /** Without one the tile is not a link. */
   href?: string
+  /** Page the title alone links to, on a tile without `href`. */
+  titleHref?: string
   /** Accessible name of the link, when the title is not enough. */
   label?: string
   /** Mono line under the title. */

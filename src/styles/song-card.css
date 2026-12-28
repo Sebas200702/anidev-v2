@@ -1,0 +1,111 @@
+/* Song tile (board Cards-final-1): `CardTile` with a square cover, the record
+   sliding out behind it and the actions on the foot of the cover. Unlayered
+   like card-patterns.css; imported by SearchSongTile. */
+
+.song-tile {
+  --song-sleeve: 20px;
+  container-type: inline-size;
+}
+.song-tile .card-frame {
+  position: relative;
+  isolation: isolate;
+  padding-right: var(--song-sleeve);
+}
+.song-tile .card-frame::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 6%;
+  right: 0;
+  height: 88%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, var(--color-neutral-500) 0 16%, transparent 17%),
+    repeating-radial-gradient(
+      circle,
+      var(--color-neutral-950) 0 3px,
+      var(--color-neutral-800) 3px 4px
+    );
+}
+.song-tile:has([data-theme-play][aria-pressed="true"]) .card-frame {
+  --card-ring: var(--color-brand-400);
+  filter: drop-shadow(2px 0 0 var(--card-ring))
+    drop-shadow(-2px 0 0 var(--card-ring)) drop-shadow(0 2px 0 var(--card-ring))
+    drop-shadow(0 -2px 0 var(--card-ring));
+}
+.song-tile:has([data-theme-play][aria-pressed="true"]) .card-title {
+  color: var(--color-focus);
+}
+
+/* The action box of the tile, narrowed to the cover. */
+.song-tile > div {
+  right: var(--song-sleeve);
+}
+
+.song-chip {
+  top: 8px;
+  left: 8px;
+}
+.song-progress {
+  position: absolute;
+  inset: auto 0 0;
+  height: 4px;
+  background: var(--color-neutral-700);
+}
+.song-progress::before {
+  content: "";
+  display: block;
+  width: var(--theme-progress, 0%);
+  height: 100%;
+  background: var(--color-brand-300);
+}
+
+.song-bar {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 1;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: 24px 2px 4px;
+  background: linear-gradient(
+    to top,
+    color-mix(in srgb, var(--color-neutral-950) 85%, transparent),
+    transparent
+  );
+}
+/* Only the controls take clicks; the rest of the bar plays the song. */
+.song-bar > *,
+.song-actions > * {
+  pointer-events: auto;
+}
+.song-actions {
+  display: flex;
+  margin-left: auto;
+}
+.song-bar .song-play {
+  width: 44px;
+  height: 44px;
+  border-width: 1px;
+}
+.song-bar button.song-action,
+.song-bar .song-action > button,
+.song-bar span.song-action {
+  width: 44px;
+  height: 44px;
+  color: var(--color-neutral-50);
+}
+
+/* A narrow cover: a thinner sleeve, and no dots when there is nothing in them. */
+@container (max-width: 159.98px) {
+  .song-tile .card-frame {
+    padding-right: 12px;
+  }
+  .song-tile > div {
+    right: 12px;
+  }
+  .song-bar [aria-label="No store links"] {
+    display: none;
+  }
+}
