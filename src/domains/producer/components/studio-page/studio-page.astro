@@ -21,7 +21,7 @@
 import AnimeCard from '@anime/components/anime-card/anime-card.astro'
 import {
   ColumnChart,
-  ENTITY_CARD_GRID,
+  ENTITY_CARD_GRID_WIDE,
   ENTITY_ROW_LIST,
   EntityPage,
   EntitySection,
@@ -84,7 +84,7 @@ const gallery = getMediaSectionProps(
         viewAllLabel={`View all ${page.summary.anime.toLocaleString('en-US')}`}
       >
         <div data-view="grid" class="@container">
-          <ul class={ENTITY_CARD_GRID}>
+          <ul class={ENTITY_CARD_GRID_WIDE}>
             {page.popular.map((anime) => (
               <li class="min-w-0 [&>article]:max-w-none">
                 <AnimeCard anime={anime} />

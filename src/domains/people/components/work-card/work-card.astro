@@ -5,7 +5,7 @@
  * @module domains/people/components/work-card
  * @remarks
  * The shared `CardTile` (a manga is drawn as a book): title over one line with
- * the cast role and medium (`Main · Manga`). The whole card is one link to the
+ * the medium and cast role (`Manga · Main`). The whole card is one link to the
  * work; the add-to-queue button sits over the art's bottom-left corner,
  * outside the link, and asks which episodes or chapters.
  *
@@ -19,14 +19,14 @@ import Picture from '@components/picture/picture.astro'
 import { QueueAddButton } from '@components/queue-add-button'
 import { MEDIA_CARD_SIZES, MEDIA_CARD_WIDTHS, toLqipUrl } from '@utils/media-variant'
 import type { CharacterAppearance } from '@people/types'
-import { getWorkHref, getWorkMeta } from './helpers'
+import { getWorkCardMeta, getWorkHref } from './helpers'
 
 interface Props {
   work: CharacterAppearance
 }
 
 const { work } = Astro.props as Props
-const meta = [work.role, getWorkMeta(work)].filter(Boolean).join(' · ')
+const meta = getWorkCardMeta(work)
 ---
 
 <li class="min-w-0">

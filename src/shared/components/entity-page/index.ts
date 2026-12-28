@@ -14,6 +14,7 @@ export { default as EntitySection } from './entity-section.astro'
 export { default as EntityTabs } from './entity-tabs.astro'
 export {
   ENTITY_CARD_GRID,
+  ENTITY_CARD_GRID_WIDE,
   ENTITY_ROW_LIST,
   LOGO_ART_PLATE_CLASS,
 } from './constants'

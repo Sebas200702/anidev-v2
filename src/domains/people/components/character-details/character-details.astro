@@ -18,7 +18,8 @@
  * </CharacterDetails>
  * ```
  */
-import { EntityPage } from '@components/entity-page'
+import { EntityPage, EntitySection } from '@components/entity-page'
+import { AboutText } from '@people/components/about-text'
 import InfoCard from '@components/info-card/info-card.astro'
 import { getVoiceLanguages } from '@people/components/voice-actors/helpers'
 import { PeopleMediaSection } from '@people/components/media-section'
@@ -39,6 +40,7 @@ import type { CharacterDetailsProps as Props } from './types'
 const { tab, profile, sections, descriptionLinks } = Astro.props as Props
 const name = formatPersonName(profile.name)
 const { prose } = getCharacterProfile(profile)
+const hasLead = tab === 'overview' && prose !== ''
 const languages = getVoiceLanguages(profile.voiceActors).map(({ label }) => ({
   name: label,
   href: buildSearchPath({
@@ -65,6 +67,7 @@ const languages = getVoiceLanguages(profile.voiceActors).map(({ label }) => ({
   tabs={getCharacterTabs(profile, sections)}
   activeTab={tab}
   label="Character"
+  hasLead={hasLead}
 >
   <slot name="actions" slot="actions" />
   <InfoCard
@@ -72,6 +75,11 @@ const languages = getVoiceLanguages(profile.voiceActors).map(({ label }) => ({
     label="Character information"
     groups={buildCharacterInfoGroups(profile, sections, languages)}
   />
-  <CharacterPanel tab={tab} profile={profile} sections={sections} prose={prose} links={descriptionLinks} />
+  {hasLead && (
+    <EntitySection slot="lead" id="profile" title="Profile" kanji="プロフィール">
+      <AboutText id="about" text={prose} links={descriptionLinks} />
+    </EntitySection>
+  )}
+  <CharacterPanel tab={tab} profile={profile} sections={sections} />
   <PeopleMediaSection tab={tab} media={sections.media} name={name} href={buildCharacterHref(profile, 'media')} />
 </EntityPage>

@@ -23,7 +23,7 @@
  * ```
  */
 import {
-  ENTITY_CARD_GRID,
+  ENTITY_CARD_GRID_WIDE,
   ENTITY_ROW_LIST,
   EntityPage,
   EntitySection,
@@ -101,7 +101,7 @@ const gallery = getMediaSectionProps(
           viewAllLabel={`View all ${page.series.toLocaleString('en-US')}`}
         >
           <div data-view="grid" class="@container">
-            <ul class={ENTITY_CARD_GRID}>
+            <ul class={ENTITY_CARD_GRID_WIDE}>
               {popularRows.map((row) => (
                 <li class="min-w-0 [&>article]:max-w-none">
                   <SearchBookCard row={row} />

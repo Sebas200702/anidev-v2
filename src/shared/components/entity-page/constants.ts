@@ -75,11 +75,12 @@ export const ENTITY_IMAGE_SHAPES: Record<
   },
 }
 
-/**
- * Poster and portrait card grid of an entity page: two per row on phones,
- * five on desktop. The parent is an `@container`.
- */
+/** Card grid of an entity page, four wide; the parent is an `@container`. */
 export const ENTITY_CARD_GRID =
+  'grid grid-cols-2 gap-x-4 gap-y-6 @md:grid-cols-3 @2xl:grid-cols-4'
+
+/** The grid of a studio or magazine page, five on desktop. */
+export const ENTITY_CARD_GRID_WIDE =
   'grid grid-cols-2 gap-x-4 gap-y-6 @md:grid-cols-3 @2xl:grid-cols-5'
 
 /** Row list of an entity page, the list view of a card grid. */

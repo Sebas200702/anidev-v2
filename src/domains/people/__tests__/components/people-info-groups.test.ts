@@ -78,3 +78,25 @@ describe('buildPersonInfoGroups', () => {
     expect(out).not.toContain('"label":"Credits"')
   })
 })
+
+describe('songs of a staff member', () => {
+  const songs = (music: number) => {
+    const groups = buildPersonInfoGroups(
+      {
+        ...personProfileFixture,
+        counts: { ...personProfileFixture.counts, music },
+      },
+      null
+    )
+    return JSON.stringify(groups)
+  }
+
+  it('are a detail of the card', () => {
+    expect(songs(12)).toContain('{"label":"Songs","value":"12"}')
+    expect(songs(1200)).toContain('"value":"1,200"')
+  })
+
+  it('are left out without any', () => {
+    expect(songs(0)).not.toContain('"label":"Songs"')
+  })
+})

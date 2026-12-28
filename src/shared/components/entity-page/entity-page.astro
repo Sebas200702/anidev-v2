@@ -10,7 +10,9 @@
  * slot changes. The `aside` slot takes an {@link InfoCard}, which brings its own
  * `<aside>`, sticky rail and stacking. Pure presentational: the page
  * route fetches, this renders. Slots: `actions` (hero buttons), default (tab
- * content, usually {@link EntitySection}s) and `aside`.
+ * content, usually {@link EntitySection}s), `aside` and `lead`, the section
+ * phones draw above the card (set `hasLead` with it). From `lg` lead and
+ * content stack in the first column and the card spans both.
  *
  * Spacing follows the global `.page-gutter`, so the page lines up with the
  * header and footer at every width.
@@ -28,7 +30,7 @@ import EntityHero from './entity-hero.astro'
 import EntityTabs from './entity-tabs.astro'
 import type { EntityPageProps as Props } from './types'
 
-const { tabs, activeTab, label, ...hero } = Astro.props as Props
+const { tabs, activeTab, label, hasLead = false, ...hero } = Astro.props as Props
 ---
 
 <article class="pb-20">
@@ -39,12 +41,21 @@ const { tabs, activeTab, label, ...hero } = Astro.props as Props
   <div class="page-gutter mt-10 flex flex-col gap-10">
     <EntityTabs tabs={tabs} activeTab={activeTab} label={`${label} sections`} />
     <div
-      class="info-layout grid grid-cols-[minmax(0,1fr)] gap-12 lg:grid-cols-[minmax(0,1fr)_20rem] xl:grid-cols-[minmax(0,1fr)_22rem] 2xl:grid-cols-[minmax(0,1fr)_24rem]"
+      class:list={[
+        'info-layout grid grid-cols-[minmax(0,1fr)] gap-12 lg:grid-cols-[minmax(0,1fr)_20rem] xl:grid-cols-[minmax(0,1fr)_22rem] 2xl:grid-cols-[minmax(0,1fr)_24rem]',
+        hasLead && 'info-layout-lead',
+      ]}
     >
+      {hasLead && (
+        <div class="min-w-0">
+          <slot name="lead" />
+        </div>
+      )}
+      {hasLead && <slot name="aside" />}
       <div id="entity-tab-panel" class="flex min-w-0 flex-col gap-16">
         <slot />
       </div>
-      <slot name="aside" />
+      {!hasLead && <slot name="aside" />}
     </div>
   </div>
 </article>

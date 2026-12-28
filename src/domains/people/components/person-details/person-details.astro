@@ -22,7 +22,8 @@
  */
 import { PictureCredit } from '@components/picture-credit'
 import { toCastLanguageId } from '@anime/components/anime-cast/helpers'
-import { EntityPage } from '@components/entity-page'
+import { EntityPage, EntitySection } from '@components/entity-page'
+import { AboutText } from '@people/components/about-text'
 import InfoCard from '@components/info-card/info-card.astro'
 import { PeopleMediaSection } from '@people/components/media-section'
 import { buildPersonHref } from '@people/utils/people-href'
@@ -46,6 +47,7 @@ const { tab, profile, sections, descriptionLinks, isTmdbSourced } =
 const { stats } = sections
 const name = formatPersonName(profile.name)
 const { prose } = getPersonAbout(profile)
+const hasLead = tab === 'overview' && prose !== ''
 const subtitle = getPersonSubtitle(profile, stats)
 const languages = (stats?.languages ?? []).map(({ language }) => ({
   name: language,
@@ -74,6 +76,7 @@ const languages = (stats?.languages ?? []).map(({ language }) => ({
   tabs={getPersonTabs(profile, sections).map((entry) => ({ ...entry, Icon: PERSON_TAB_ICONS[entry.id] }))}
   activeTab={tab}
   label="Person"
+  hasLead={hasLead}
 >
   <slot name="actions" slot="actions" />
   {profile.pictureCredit && <PictureCredit slot="picture-credit" credit={profile.pictureCredit} />}
@@ -84,6 +87,11 @@ const languages = (stats?.languages ?? []).map(({ language }) => ({
   >
     {isTmdbSourced && <TmdbCredit />}
   </InfoCard>
-  <PersonPanel tab={tab} profile={profile} sections={sections} prose={prose} links={descriptionLinks} />
+  {hasLead && (
+    <EntitySection slot="lead" id="about" title="About" kanji="紹介">
+      <AboutText id="about" text={prose} links={descriptionLinks} />
+    </EntitySection>
+  )}
+  <PersonPanel tab={tab} profile={profile} sections={sections} />
   <PeopleMediaSection tab={tab} media={sections.media} name={name} href={buildPersonHref(profile, 'media')} />
 </EntityPage>

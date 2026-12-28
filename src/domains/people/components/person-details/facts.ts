@@ -81,7 +81,10 @@ export const getPersonInfoRows = (
     { label: 'Roles', value: unit(counts.voices, 'characters') },
     { label: 'Credits', value: unit(counts.animeCredits, 'anime') },
     { label: 'Manga credits', value: unit(counts.mangaCredits, 'manga') },
-    { label: 'Music', value: unit(counts.music, 'songs') },
+    {
+      label: 'Songs',
+      value: counts.music > 0 ? counts.music.toLocaleString('en-US') : '',
+    },
   ]
 }
 
