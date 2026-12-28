@@ -11,6 +11,7 @@
 - A section without data is not drawn; a failing service only empties its part.
 - The opening carousel never advances on its own. Buttons, marks, arrow keys and
   swipe change it; without JavaScript the first work is shown.
-- Calendar times are Japan time and labelled "JST".
+- Calendar times are served in Japan time, labelled "JST"; the browser rewrites
+  them in the visitor's zone, with the weekday when their date differs.
 - The reader spread, subtitles, speech bubbles, AniParty screens and ticket, and
   the home screens are illustrations drawn over catalog art.

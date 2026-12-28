@@ -3,8 +3,8 @@
  * WelcomeCalendar — the running week, by Japan dates.
  *
  * @module domains/search/components/welcome/calendar
- * @remarks Times are Japan time and say so: the page is cached for everybody.
- * Narrow screens list today and the day after under a strip of the week.
+ * @remarks The cached HTML is in Japan time and says so; a script rewrites
+ * the hours in the visitor's zone. Narrow screens list today and the day after under a strip of the week.
  */
 import type { WelcomeDay } from '@search/types'
 import CalendarDay from './calendar-day.astro'
@@ -18,12 +18,12 @@ const today = Math.max(0, week.findIndex((day) => day.isToday))
 const near = [today, Math.min(today + 1, week.length - 1)]
 ---
 
-<section aria-labelledby="welcome-calendar-heading" class="page-gutter mx-auto flex w-full max-w-[90rem] flex-col gap-6">
+<section data-welcome-week aria-labelledby="welcome-calendar-heading" class="page-gutter mx-auto flex w-full max-w-[90rem] flex-col gap-6">
   <div class="grid items-center gap-3 lg:grid-cols-[minmax(0,28rem)_minmax(0,1fr)]">
     <p aria-hidden="true" class="font-heading text-brand-300 text-4xl font-bold tracking-widest uppercase lg:text-6xl">Calendar</p>
     <header class="flex flex-col gap-2">
       <h2 id="welcome-calendar-heading" class="wl-title"><a href="/calendar" class="focus-visible:outline-focus focus-visible:outline-2">Know what airs today, and what comes next.</a></h2>
-      <p class="text-lg">The whole week, with airing times in your time zone.</p>
+      <p data-week-zone class="text-lg">The whole week, with airing times in Japan time (JST).</p>
     </header>
   </div>
   <ol aria-hidden="true" class="grid grid-cols-7 gap-1 text-center lg:hidden">
@@ -37,3 +37,15 @@ const near = [today, Math.min(today + 1, week.length - 1)]
     {week.map((day, index) => <li class:list={['min-w-0', !near.includes(index) && 'max-lg:hidden']}><CalendarDay day={day} /></li>)}
   </ol>
 </section>
+
+<script>
+  import { viewerZone } from '@anime/components/calendar-zone/zone'
+  import { mountOnPage } from '@utils/mount-on-page'
+  import { showWelcomeZone } from './calendar-zone'
+
+  mountOnPage('[data-welcome-week]', () => {
+    const root = document.querySelector<HTMLElement>('[data-welcome-week]')
+    if (root) showWelcomeZone(root, viewerZone())
+    return undefined
+  })
+</script>

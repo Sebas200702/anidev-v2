@@ -67,6 +67,7 @@ export const welcomePageFixture: WelcomePage = {
           href: '/anime/52991/sample',
           posterUrl: '/media/anime/52991/poster/large',
           time: '23:00',
+          at: Date.parse('2026-12-28T23:00:00+09:00'),
         },
       ],
     },

@@ -6,6 +6,7 @@
 import { calendarService } from '@anime/services/calendar'
 import type { CalendarEpisode } from '@anime/types'
 import {
+  broadcastInstant,
   formatClock,
   jstDateOf,
   weekDates,
@@ -25,6 +26,7 @@ const toSlots = (episodes: CalendarEpisode[], date: string) =>
     .slice(0, PER_DAY)
     .toSorted((a, b) => (a.minutes ?? 1440) - (b.minutes ?? 1440))
     .map(({ malId, title, posterUrl, minutes }) => ({
+      at: minutes === null ? null : broadcastInstant(date, minutes),
       title,
       posterUrl,
       href: buildCatalogHref('anime', malId, title),

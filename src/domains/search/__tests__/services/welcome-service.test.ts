@@ -148,7 +148,13 @@ describe('welcomeService.getPage', () => {
     expect(week.map((day) => day.day)).toEqual([28, 29, 30, 31, 1, 2, 3])
     expect(week[2]).toMatchObject({
       isToday: true,
-      slots: [{ time: '09:30', title: 'Anime 5' }],
+      slots: [
+        {
+          time: '09:30',
+          at: Date.parse('2026-12-30T09:30:00+09:00'),
+          title: 'Anime 5',
+        },
+      ],
     })
   })
 })

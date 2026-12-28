@@ -55,6 +55,8 @@ export interface WelcomeSlot {
   posterUrl: string
   /** `HH:MM`, or `null` when no hour is known. */
   time: string | null
+  /** The airing instant, epoch ms; `null` with `time`. */
+  at: number | null
 }
 
 /** One day of the running week, by Japan dates. */
