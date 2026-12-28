@@ -3,6 +3,13 @@
 Updated automatically on every release by `.github/workflows/deploy.yml`
 (`chore(release): vX.Y.Z` commit on `master`). Do not edit by hand.
 
+## [0.88.0](https://github.com/Sebas200702/anidev-v2/compare/v0.87.1...v0.88.0) (2026-12-28)
+
+### Features
+
+- **anime:** draw initials in cast, staff lists and the artist card ([d155f8e](https://github.com/Sebas200702/anidev-v2/commit/d155f8e131bceb322e0cc639bcde3b8a94086563))
+- **people:** draw initials for people without a picture and credit X portraits ([e987e41](https://github.com/Sebas200702/anidev-v2/commit/e987e41583ca00eef069b3328ac3e2d20b2d6219))
+
 ## [0.87.1](https://github.com/Sebas200702/anidev-v2/compare/v0.87.0...v0.87.1) (2026-12-27)
 
 ### Bug Fixes
