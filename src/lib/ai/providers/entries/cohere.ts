@@ -28,6 +28,11 @@ export const cohere: ProviderDefinition = {
       structuredOutput: 'prompt',
       // Live trial: 1,394 on a short article.
       reasoningTokens: 2048,
+      // https://docs.cohere.com/docs/compatibility-api
+      direct: {
+        reasoning_effort: 'none',
+        response_format: { type: 'json_object' },
+      },
     },
   ],
 }

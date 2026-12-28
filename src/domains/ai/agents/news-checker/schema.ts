@@ -30,7 +30,7 @@ const answer = z.strictObject({
    * Words of the article, never of a page: whoever reads the answer keeps them
    * only when the sentence holds them.
    */
-  missing: z.string().max(300),
+  missing: z.string().max(300).default(''),
   verdict: z.enum(['supported', 'not supported', 'unclear']),
 })
 

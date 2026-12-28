@@ -16,7 +16,8 @@ const DEFAULT_MIN_ATTEMPT_MS = 3_000
 
 export type Rotation<T> = { attempts: number; requests: number } & (
   | { model: ActiveModel; output: T; usage: AiUsage }
-  | { code: AiFailureCode }
+  /** `usage`: of every answer that was thrown away. */
+  | { code: AiFailureCode; usage?: AiUsage }
 )
 
 const budgetOf = <I>(job: AiJob<I>, startedAt: number): Budget => ({
@@ -33,9 +34,24 @@ interface Tally {
   /** Providers that refused the request itself with another 4xx. */
   refused: Set<string>
   hasRealFailure: boolean
+  wasted?: AiUsage
 }
 
 const spentIn = ({ attempts, requests }: Tally) => ({ attempts, requests })
+
+const failed = (tally: Tally, code: AiFailureCode) => ({
+  ...spentIn(tally),
+  code,
+  usage: tally.wasted,
+})
+
+const waste = (tally: Tally, usage: AiUsage) => {
+  const total: AiUsage = { ...tally.wasted }
+  for (const [name, amount] of Object.entries(usage)) {
+    total[name] = (total[name] ?? 0) + (amount ?? 0)
+  }
+  tally.wasted = total
+}
 
 /** @returns The end of the run, or `undefined` to try the next model */
 const judge = <T>(
@@ -43,7 +59,7 @@ const judge = <T>(
   outcome: StepOutcome<T>,
   tally: Tally
 ): Rotation<T> | undefined => {
-  const stop = (code: AiFailureCode) => ({ ...spentIn(tally), code })
+  const stop = (code: AiFailureCode) => failed(tally, code)
   if (!outcome.ok) {
     if (outcome.status === 'skipped') return
     if (outcome.status === 'halt') return stop(outcome.code)
@@ -55,6 +71,7 @@ const judge = <T>(
     return { ...spentIn(tally), model, output, usage }
   }
   const { status } = outcome
+  if (outcome.usage) waste(tally, outcome.usage)
   if (status === 'aborted') return stop(status)
   // Providers differ in what they accept; two refusing means we are wrong.
   if (status === 'bad-request') {
@@ -89,11 +106,10 @@ export const rotate = async <I, T>(
       if (end) return end
     }
   } catch (error) {
-    return { ...spentIn(tally), code: failureCode(job.agent, error) }
+    return failed(tally, failureCode(job.agent, error))
   }
   if (budget.timeLeft() < budget.minimumMs) {
-    return { ...spentIn(tally), code: 'no-time' }
+    return failed(tally, 'no-time')
   }
-  const code = tally.hasRealFailure ? 'all-failed' : 'no-quota'
-  return { ...spentIn(tally), code }
+  return failed(tally, tally.hasRealFailure ? 'all-failed' : 'no-quota')
 }

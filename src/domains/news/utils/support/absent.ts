@@ -4,7 +4,7 @@
  * @module domains/news/utils/support/absent
  */
 import { isWhen, plain } from '@news/utils/source-claims/stands-words'
-import { EVENT_GROUPS } from '@news/utils/source-claims/vocabulary'
+import { EVENT_GROUPS, SAID_AS } from '@news/utils/source-claims/vocabulary'
 import { wordsOf } from '@news/utils/source-claims/words'
 import { isCounted, numberOf } from './counted'
 
@@ -28,7 +28,9 @@ export const isAbsent = (
     EVENT_GROUPS.some(
       (group) =>
         group.some((word) => words.includes(word)) &&
-        !group.some((word) => held.has(word) || held.has(plain(word)))
+        ![...group, ...(SAID_AS[group[0]] ?? [])].some(
+          (word) => held.has(word) || held.has(plain(word))
+        )
     )
   )
 }

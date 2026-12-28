@@ -55,12 +55,14 @@ export interface Allowed {
    * and numbers from its facts alone. Readers judge what it says.
    */
   mayRewrite?: boolean
+  /** Words more than the sentence had, for a name it has to take. */
+  mayAdd?: number
 }
 
 export const isFaithful = (
   from: string,
   to: string,
-  { facts = [], mayHedge, mayCorrect, mayRewrite }: Allowed = {}
+  { facts = [], mayHedge, mayCorrect, mayRewrite, mayAdd = 0 }: Allowed = {}
 ): boolean => {
   const [old, next] = [wordsIn(from), wordsIn(to)]
   const [had, has] = [new Set(old), new Set(next)]
@@ -95,6 +97,6 @@ export const isFaithful = (
         : hedge.test(from) === hedge.test(to)
     ) &&
     next.length >= old.length * 0.6 &&
-    next.length <= old.length * 1.4 + (mayHedge ? 4 : 0)
+    next.length <= old.length * 1.4 + (mayHedge ? 4 : 0) + mayAdd
   )
 }

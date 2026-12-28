@@ -13,6 +13,7 @@ import { clashesOf } from './clashes'
 import { creditClaims } from './credits'
 import { leadOf } from './lead'
 import { livingOnly } from './living'
+import { figureClashes } from './figures'
 import { isOfWork, type KnownWork } from './page-work'
 import { seasonOf, toClaims } from './merged'
 import { EVENT_OF } from './to-claim'
@@ -113,6 +114,7 @@ export const factsOfReading = (
       ...labelled.conflicts,
       ...cast.conflicts,
       ...clashesOf(facts, labelled),
+      ...figureClashes(pages),
     ]),
   ]
   return {

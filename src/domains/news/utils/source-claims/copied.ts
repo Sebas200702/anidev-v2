@@ -4,6 +4,7 @@
  *
  * @module domains/news/utils/source-claims/copied
  */
+import { withoutCredits } from './credit-lines'
 import { wordsOf } from './words'
 
 const RUN = 8
@@ -54,7 +55,7 @@ export const copiedRun = (
   names: string[]
 ): string | null => {
   const known = [...names, ...paragraphs.flatMap(titlesIn)]
-  for (const text of texts) {
+  for (const text of texts.map(withoutCredits)) {
     const longest = [...known, ...fixedIn(text)].sort(
       (a, b) => b.length - a.length
     )

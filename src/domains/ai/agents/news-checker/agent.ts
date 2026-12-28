@@ -91,6 +91,8 @@ export const checkNewsArticle = async (
       render: checkerPrompt,
       models,
       maxQuotaShare: CHECKING_SHARE,
+      // Reasoning ate the whole ceiling of two readers: nothing was answered.
+      isDirect: true,
       timeoutMs: TIMEOUT_MS,
       // An answer takes some 40, and up to 80 with the words it lacks.
       maxOutputTokens: 400 + 80 * input.asked.length,

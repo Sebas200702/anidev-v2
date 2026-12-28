@@ -189,6 +189,26 @@ describe('the editor', () => {
     return { body: [{ ...part, text: [...OWN, last].join(' ') }] }
   }
 
+  it('is asked to name the work a first paragraph never names', async () => {
+    const [part] = supported.output.body
+    const nameless = 'The adaptation of the property keeps its director.'
+    authorNewsArticle.mockResolvedValue(
+      authored([claim, director], {
+        ...supported.output,
+        body: [{ ...part, text: `${nameless} ${OWN[0]}` }],
+      })
+    )
+    const named = 'The Frieren adaptation of the property keeps its director.'
+    answer([named])
+    await composeStory(7)
+
+    const [[problem]] = edit.mock.calls[0]
+    expect(problem.sentence).toBe(nameless)
+    expect(problem.reasons).toEqual([expect.stringContaining('name the work')])
+    expect(problem.facts).toContain('The work is Frieren')
+    expect(text()).toBe(`${named} ${OWN[0]}`)
+  })
+
   it('drops a time phrase by code, and no date takes its place', async () => {
     const line = 'The earlier season is currently streaming on two services.'
     await composed(bodyOf(line), 'Two services stream the earlier season now.')

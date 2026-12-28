@@ -20,7 +20,7 @@ const OPENING = 3
 const MIN_SHORT = 4
 
 /** `Frieren: Beyond Journey's End` is also just Frieren. */
-const formsOf = (title: string): string[] => {
+export const formsOf = (title: string): string[] => {
   const name = titleOf(title)
   const [short] = name.split(/: | [-–—] /)
   return short.length >= MIN_SHORT ? [title, name, short] : [title, name]

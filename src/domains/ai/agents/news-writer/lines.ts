@@ -49,6 +49,8 @@ export interface LineAgent<I extends z.ZodType, O extends z.ZodType> {
   maxOutputTokens: number
   /** Of every day and month limit of its providers. */
   maxQuotaShare?: number
+  /** Answers without reasoning, in JSON mode where a provider has it. */
+  isDirect?: boolean
 }
 
 /** `maxAttempts`: models tried before the run gives up. */
@@ -79,6 +81,7 @@ export const runLines = async <I extends z.ZodType, O extends z.ZodType>(
         prompt: agent.render(cleanDeep(parsed.data) as z.output<I>),
         schema: agent.outputSchema as z.ZodType<z.output<O>>,
         maxOutputTokens: agent.maxOutputTokens,
+        ...(agent.isDirect && { direct: true }),
       },
     },
     executorFor<z.output<O>>('text')

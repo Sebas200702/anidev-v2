@@ -50,6 +50,19 @@ describe('checkNewsArticle', () => {
     expect(run).not.toHaveBeenCalled()
   })
 
+  it('asks for a direct and short answer, about joined facts too', async () => {
+    await checkNewsArticle(input, authors)
+    const agent = run.mock.calls[0][0]
+    expect(agent.isDirect).toBe(true)
+    expect(agent.instructions).toContain('one line')
+    expect(agent.instructions).toMatch(/joins two facts/)
+    expect(agent.instructions).toMatch(/time or cause/)
+    const short = { number: 2, places: ['S1P1'], verdict: 'supported' }
+    expect(agent.outputSchema.parse({ answers: [short] })).toMatchObject({
+      answers: [{ missing: '' }],
+    })
+  })
+
   const answer = {
     number: 2,
     places: ['S1P1'],

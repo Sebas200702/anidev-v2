@@ -118,7 +118,9 @@ export const readAgain = async (
     if (!result.ok) {
       const reason = result.error?.reason
       const requests = result.error?.requests ?? 0
-      ledger?.note('checker', { requests, tokens: 0, changed: 0 })
+      const { inputTokens = 0, outputTokens = 0 } = result.error?.usage ?? {}
+      const tokens = inputTokens + outputTokens
+      ledger?.note('checker', { requests, tokens, changed: 0 })
       const isOut = reason === 'exhausted' || reason === 'unavailable'
       return { status: 'failed', ...(isOut && { isOutOfQuota: true }) }
     }

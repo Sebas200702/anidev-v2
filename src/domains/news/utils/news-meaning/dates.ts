@@ -42,22 +42,30 @@ const OCCASION = /\b(event|festival|expo|concert|convention)\b/i
 const SEASON =
   /\b(seasons?|series|anime|film|movie|premi[eè]res?|release|scheduled|slated|airs?|debuts?|starts?|begins?)\b/i
 
+/** Between a date and its event: `a July 2027 cast event`. */
+const ITS_OWN = /^ (?:(?:cast|fan|special|talk|live|anniversary|stage) ){0,2}$/i
+
 /**
  * What the sentence is about decides before any verb. An event named after the
  * season and its date does not make the date the event's.
  */
-const subjectRole = (sentence: string, start: number): Group | undefined => {
+const subjectRole = (
+  sentence: string,
+  start: number,
+  end: number
+): Group | undefined => {
   if (/\b(volumes?|blu-?ray|dvd)\b/i.test(sentence)) return 'release'
   const occasion = OCCASION.exec(sentence)
   if (!occasion) return undefined
   if (occasion.index < start) return 'event'
+  if (ITS_OWN.test(sentence.slice(end, occasion.index))) return 'event'
   const isOther = SEASON.test(sentence.slice(0, occasion.index))
   return isOther ? 'start' : 'event'
 }
 
 /** The cue closest to the date, before it or right after. */
 const roleNear = (sentence: string, start: number, end: number) => {
-  const subject = subjectRole(sentence, start)
+  const subject = subjectRole(sentence, start, end)
   if (subject) return subject
   let best: { group: Group; gap: number } | undefined
   for (const [group, cue] of CUES) {

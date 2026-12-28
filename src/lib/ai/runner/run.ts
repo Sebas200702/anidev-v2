@@ -6,7 +6,7 @@
 import { AiError, type AiFailureCode } from '@lib/ai/errors'
 import type { AiExecutor } from '@lib/ai/executors'
 import { eligibleModels } from '@lib/ai/providers'
-import type { AiResult } from '@lib/ai/types'
+import type { AiResult, AiUsage } from '@lib/ai/types'
 import { failureCode } from './failure-code'
 import { rankModels } from './rank'
 import { DEFAULT_TIMEOUT_MS, rotate } from './rotation'
@@ -15,10 +15,11 @@ import type { AiJob } from './types'
 const fail = <T>(
   code: AiFailureCode,
   attempts = 0,
-  requests = 0
+  requests = 0,
+  usage?: AiUsage
 ): AiResult<T> => ({
   ok: false,
-  error: new AiError(code, attempts, requests),
+  error: new AiError(code, attempts, requests, usage),
 })
 
 /** @param executor - `undefined` when the modality cannot run yet */
@@ -42,7 +43,9 @@ export const runJob = async <I, T>(
     const { preference, maxQuotaShare } = job
     const ranked = await rankModels(models, preference, maxQuotaShare)
     const end = await rotate(job, executor, ranked, startedAt)
-    if ('code' in end) return fail(end.code, end.attempts, end.requests)
+    if ('code' in end) {
+      return fail(end.code, end.attempts, end.requests, end.usage)
+    }
     return {
       ok: true,
       output: end.output,

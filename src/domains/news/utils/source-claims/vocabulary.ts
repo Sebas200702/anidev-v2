@@ -40,6 +40,12 @@ export const EVENT_GROUPS = [
   'acquired acquires acquisition bankrupt bankruptcy',
 ].map(list)
 
+/** Words that say an event of ours, which a page says its own way. */
+export const SAID_AS: Record<string, string[]> = {
+  join: ['additional', 'added', 'adds', 'newly'],
+  return: ['sequel', 'renewed', 'renewal', 'greenlit', 'green'],
+}
+
 /** The first word of those a sentence of the plot may hold. */
 export const OF_PLOTS =
   'die replace leave depart award arrest apologize ill married'.split(' ')
@@ -58,7 +64,8 @@ export const COMMON = new Set([
   a an the this that these those it its in on at of for to from by with and or
   but as is are was be been he she they his her their there here now then so if
   when while where who what which how after before since until during following
-  meanwhile however additionally also both each all every one two three four no
+  meanwhile however additionally also furthermore moreover prior likewise
+  separately elsewhere subsequently lastly finally notably accordingly both each all every one two three four no
   not other another more most some many such same first second third fourth
   final next new newly upcoming earlier later previously currently originally
   alongside together according despite although instead only just even still

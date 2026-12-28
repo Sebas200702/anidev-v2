@@ -25,11 +25,16 @@ import { clausesOf, jobsIn } from './clauses'
 import { runsOf } from './counted'
 import { linesOf } from './lines'
 import { POINTED } from './frame'
+import { pagePlotReader } from './page-plot'
 import { plotReader } from './plot'
 import type { Fault, Place } from './types'
 
 const DEATH = /\b(?:die[ds]?|dead|death)\b/gi
 const DIED = plain('died')
+/** `Cursed with youth, they...`: a participle that opens is nobody's name. */
+const OPENING = /^\W*(\p{Lu}\p{Ll}+(?:ed|ing)) \p{Ll}/u
+/** He of a sentence is whoever the one before told of. */
+const LEANS = /^\W*(?:he|she|his|her|they|their)\b/i
 
 export const faultFinder = (places: readonly Place[], story: StoryInput) => {
   // A name of the news that is a person's is no title to leave out.
@@ -52,23 +57,20 @@ export const faultFinder = (places: readonly Place[], story: StoryInput) => {
   /** @param isTitle - A headline capitalizes words that name nobody */
   return (sentence: string, isTitle = false): Fault | null => {
     const said = without(sentence, titles).replaceAll('|', ' ')
+    const peopleIn = peopleReader(story, texts, isTitle)
+    const named = peopleIn(sentence)
     const people = new Set(
-      peopleReader(
-        story,
-        texts,
-        isTitle
-      )(sentence).flatMap(({ name }) => wordsOf(name).map(plain))
+      named.flatMap(({ name }) => wordsOf(name).map(plain))
     )
     const isPointed = POINTED.test(said) || PERSON_PRONOUN.test(said)
     // Told of characters, by the premise: whoever leaves there is nobody.
     const isPlot = !people.size && tellsPlot(said)
-    const names = namesIn(said).map(plain)
+    const [, opener = ''] = OPENING.exec(said) ?? []
+    const names = namesIn(said.replace(opener, opener.toLowerCase())).map(plain)
     const isPlain = (word: string) => isTitle && lower.has(word)
-    if (isPlot) {
-      return isAbsent(said.replace(/\p{Ll}+/gu, ' '), names, held)
-        ? 'absent'
-        : null
-    }
+    const strangeIn = () =>
+      isAbsent(said.replace(/\p{Ll}+/gu, ' '), names, held) ? 'absent' : null
+    if (isPlot) return strangeIn()
     // A work's hiatus is nobody's grave news.
     const bare =
       people.size || isPointed ? sentence : sentence.replace(/hiatus/gi, '')
@@ -80,7 +82,16 @@ export const faultFinder = (places: readonly Place[], story: StoryInput) => {
         ({ words }) => words.has(DIED) && names.every((name) => words.has(name))
       )
     const act = isNews ? said.replace(DEATH, ' ') : said
-    if (GRAVE_ACT.test(act) || graveIn([bare], story).length) return 'grave'
+    if (GRAVE_ACT.test(act) || graveIn([bare], story).length) {
+      // The page tells it of characters its plot alone names.
+      const { isStranger, isPagePlot } = pagePlotReader(
+        story,
+        texts,
+        peopleIn
+      )(said, named)
+      const isTold = isPagePlot && !isStranger && !LEANS.test(sentence)
+      return isTold ? strangeIn() : 'grave'
+    }
     if (isWrongTime(sentence, story) || FIRST_PERSON.test(said)) return 'time'
     if (
       isAbsent(

@@ -112,7 +112,7 @@ export const research = async ({
       },
       { tools: await tools() }
     )
-    const usage = result.ok ? result.usage : {}
+    const usage = result.ok ? result.usage : (result.error?.usage ?? {})
     ledger.note('researcher', {
       requests: result.ok ? result.requests : (result.error?.requests ?? 0),
       tokens: (usage?.inputTokens ?? 0) + (usage?.outputTokens ?? 0),

@@ -33,6 +33,8 @@ export interface Problem {
   held: string[]
   mayHedge?: boolean
   mayCorrect?: boolean
+  /** Words a fix may add, to name what was not named. */
+  mayAdd?: number
   /** A copied headline: nothing of its wording is worth keeping. */
   mayRewrite?: boolean
 }

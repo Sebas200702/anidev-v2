@@ -51,7 +51,7 @@ export const authorAgain = async (
     rule,
     maxAttempts: ledger.left('author'),
   })
-  const { inputTokens = 0, outputTokens = 0 } = result.ok ? result.usage : {}
+  const { inputTokens = 0, outputTokens = 0 } = result.ok ? result.usage : (result.error?.usage ?? {})
   ledger.note('author', {
     requests: (result.ok ? result.requests : result.error?.requests) ?? 1,
     tokens: inputTokens + outputTokens,

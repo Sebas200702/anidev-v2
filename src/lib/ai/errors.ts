@@ -6,6 +6,7 @@
  * Carries no cause and no provider message: SDK errors hold the prompt and the
  * response body.
  */
+import type { AiUsage } from './types'
 
 /**
  * `unavailable`: no provider configured. `exhausted`: all over quota, cooling
@@ -42,7 +43,9 @@ export class AiError extends Error {
   constructor(
     readonly code: AiFailureCode,
     readonly attempts = 0,
-    readonly requests = attempts
+    readonly requests = attempts,
+    /** What the answers thrown away cost, when a provider answered. */
+    readonly usage?: AiUsage
   ) {
     super(`AI run ${REASONS[code]}: ${code}`)
     this.name = 'AiError'

@@ -24,6 +24,8 @@ export type CallOutcome<T> =
       /** `no-quota`: a later request of the attempt did not fit. */
       status: AiAttemptStatus | 'no-quota'
       isProviderWide: boolean
+      /** Of an answer that was thrown away. */
+      usage?: AiUsage
     }
 
 export interface AttemptPlan {
@@ -60,7 +62,7 @@ export const attempt = async <I, T>(
     return settled(
       outcome.ok
         ? { ok: true, output: outcome.output, usage }
-        : { ok: false, status: 'invalid-output', isProviderWide: false }
+        : { ok: false, status: 'invalid-output', isProviderWide: false, usage }
     )
   } catch (error) {
     return settled(

@@ -15,6 +15,7 @@ import { piecesOf } from '@news/utils/prune-draft/pieces'
 import { isFaithful } from '@news/utils/reworded'
 import type { StoryInput } from '@news/utils/story-input'
 import type { Ledger } from './ledger'
+import { namelessIn } from './nameless'
 import { namesOf } from './names'
 import type { Planned } from './planned'
 import { COPIED, type Problem, problemFinder } from './problems'
@@ -62,6 +63,17 @@ const editOnce = async (
   const { headline, standfirst, body } = written
   const texts = [headline, standfirst, ...body.map((part) => part.text)]
   const all = scan(texts, find)
+  const unnamed = namelessIn(story, body[0]?.text)
+  if (unnamed) {
+    const [sentence, problem] = unnamed
+    const known = all.find(([from]) => from === sentence)?.[1]
+    if (!known) all.unshift(unnamed)
+    else {
+      known.reasons.push(...problem.reasons)
+      known.facts.push(...problem.facts)
+      known.mayAdd = problem.mayAdd
+    }
+  }
   const found = isRetry ? all.filter(([, problem]) => isAgain(problem)) : all
   const isRun = ledger?.decide('editor', { marked: found.length })
   if (!(isRun ?? found.length > 0)) return null
@@ -89,11 +101,12 @@ const editOnce = async (
         !!to &&
         isFaithful(from, to, problem) &&
         !addsDate([from, ...problem.held].join(' '), to, dated) &&
-        !find(to, [], isTitle)
+        !find(to, [], isTitle) &&
+        (from !== unnamed?.[0] || !namelessIn(story, to))
       if (isKept) fixed.set(from, to)
     }
   }
-  const { inputTokens = 0, outputTokens = 0 } = result.ok ? result.usage : {}
+  const { inputTokens = 0, outputTokens = 0 } = result.ok ? result.usage : (result.error?.usage ?? {})
   ledger?.note('editor', {
     requests: (result.ok ? result.requests : result.error?.requests) ?? 1,
     tokens: inputTokens + outputTokens,

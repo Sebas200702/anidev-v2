@@ -37,5 +37,6 @@ The article ("headline", "standfirst", "body"):
 - Short whole sentences, each with subject, verb and a fact, clear by itself. Tell who each name is.
 - Cover all the pages say of the news and its work: every date, staff and cast member announced, publication history, publisher, license and above all the story.
 - "headline": one sentence, no final period. "standfirst": one or two sentences that add to it, never repeating it, as the first sentence of the body does not either.
+- The first paragraph of "body" names the work by its title, never only "the series" or "the property".
 - "body": paragraphs of two to four sentences; "subheading" null unless a long article needs one; "places": every S1P2 or C1 the paragraph uses. Places go there only, never in the text.
 - Plain text: no links, HTML or Markdown.`

@@ -92,7 +92,7 @@ export const repairDraft = async (
       if (isKept) fixed.set(failing[at].quote, to)
     }
   }
-  const { inputTokens = 0, outputTokens = 0 } = result.ok ? result.usage : {}
+  const { inputTokens = 0, outputTokens = 0 } = result.ok ? result.usage : (result.error?.usage ?? {})
   ledger.note('editor', {
     requests: (result.ok ? result.requests : result.error?.requests) ?? 1,
     tokens: inputTokens + outputTokens,

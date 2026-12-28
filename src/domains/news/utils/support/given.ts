@@ -6,7 +6,11 @@
  */
 import { PEOPLE_WORDS } from '@news/utils/source-claims/ordinary'
 import { isAct, plain } from '@news/utils/source-claims/stands-words'
-import { COMMON, EVENT_GROUPS } from '@news/utils/source-claims/vocabulary'
+import {
+  COMMON,
+  EVENT_GROUPS,
+  SAID_AS,
+} from '@news/utils/source-claims/vocabulary'
 import { wordsOf } from '@news/utils/source-claims/words'
 import { hedgesIn, isDenied, type Line } from './lines'
 import type { Clause, Fault } from './types'
@@ -15,7 +19,13 @@ const has = (all: Iterable<string>, wanted: string[]) => {
   const held = new Set(all)
   return wanted.every((word) => held.has(word))
 }
-const isEmptyWord = (word: string) => PEOPLE_WORDS.has(word) || COMMON.has(word)
+const JOIN = plain('join')
+/** How a sentence says a credit, which a list gives without a verb. */
+const CREDIT_WORDS = new Set(
+  'handle act serve work take role alongside'.split(' ').map(plain)
+)
+const isEmptyWord = (word: string) =>
+  PEOPLE_WORDS.has(word) || COMMON.has(word) || CREDIT_WORDS.has(word)
 
 /** @param held - Every word of the places, in its plain form */
 export const clauseJudge = (lines: Line[], held: ReadonlySet<string>) => {
@@ -39,8 +49,14 @@ export const clauseJudge = (lines: Line[], held: ReadonlySet<string>) => {
   }
 
   const ofPerson = (clause: Clause, said: string) => {
-    const { names, acts, dates, content } = clause
-    const told = content.filter((w) => !isEmptyWord(w) && !dates.includes(w))
+    const { names, dates, content } = clause
+    // A list of additional staff says of each name that they join.
+    const isListed = SAID_AS.join.some((word) => held.has(word))
+    const acts = clause.acts.filter((act) => !(isListed && act === JOIN))
+    const told = content.filter(
+      (w) =>
+        !isEmptyWord(w) && !dates.includes(w) && !(isListed && w === JOIN)
+    )
     // "Not" or "no longer", of a person, needs a line that says so.
     const otherwise = isDenied(clause.text) ? 'denied' : 'person'
     if (acts.length && told.some((word) => !held.has(word))) return otherwise
@@ -72,7 +88,12 @@ export const clauseJudge = (lines: Line[], held: ReadonlySet<string>) => {
   const ofEvent = (clause: Clause, said: string) => {
     const groups = EVENT_GROUPS.filter((group) =>
       group.some((word) => wordsOf(clause.text).includes(word))
-    ).map((group) => group.flatMap((word) => [word, plain(word)]))
+    ).map((group) =>
+      [...group, ...(SAID_AS[group[0]] ?? [])].flatMap((word) => [
+        word,
+        plain(word),
+      ])
+    )
     if (!groups.length && !isDenied(clause.text)) return null
     const isGiven = (_: Clause, line: Line) =>
       groups.every((group) => group.some((word) => line.words.has(word))) &&
