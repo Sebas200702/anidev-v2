@@ -1,0 +1,48 @@
+---
+/**
+ * WelcomeClosing — "Your turn.": the landing's closing CTA.
+ *
+ * @module domains/search/components/welcome/closing
+ */
+import { ClosingCta, CtaHeading } from '@components/closing-cta'
+import type { WelcomeWork } from '@search/types'
+import WelcomeArt from './art.astro'
+import WelcomeVolume from './volume.astro'
+
+interface Props {
+  work?: WelcomeWork
+}
+
+const { work } = Astro.props as Props
+const DEV = 'focus-visible:outline-focus inline-flex min-h-11 items-center underline underline-offset-4 focus-visible:outline-2'
+---
+
+<ClosingCta headingId="welcome-closing-heading">
+  <span aria-hidden="true" class="cta-plane"></span>
+  <div class="relative mx-auto grid w-full max-w-[90rem] items-center gap-8 lg:grid-cols-[minmax(0,30rem)_minmax(0,1fr)]">
+    <div class="flex min-w-0 flex-col items-start gap-4 max-lg:order-last">
+      <CtaHeading id="welcome-closing-heading" title={['Your', 'turn.']} size="lg" />
+      <p class="text-lg">Watching needs no account.</p>
+      <div class="flex flex-wrap gap-3">
+        <a href="/anime" class="button-primary min-h-11">Start watching</a>
+        <a href="/register" class="button-secondary min-h-11">Create account</a>
+      </div>
+      <p class="flex flex-wrap gap-x-4 text-sm">
+        <a href="/docs" class={DEV}>API docs</a>
+        <a href="https://github.com/Sebas200702/anidev-v2" class={DEV}>Open source on GitHub</a>
+      </p>
+    </div>
+    {work && (
+      <div aria-hidden="true" class="relative aspect-[16/11] w-full">
+        <WelcomeArt src={work.anime.bannerUrl} alt="" width={960} height={540} sizes="(min-width: 64rem) 52vw, 92vw" class="absolute! top-0 right-0 h-[70%] w-[88%] rotate-3" />
+        <WelcomeVolume title={work.manga.title} src={work.manga.coverUrl} sizes="(min-width: 64rem) 15vw, 30vw" class="absolute! bottom-0 left-[4%] w-[28%] -rotate-6" />
+        {work.songs[0] && (
+          <span class="absolute right-[8%] bottom-[4%] block w-[36%]">
+            <i class="wl-disc absolute top-[6%] -left-[34%] w-[88%]" />
+            <WelcomeArt src={work.songs[0].coverUrl} alt="" width={320} height={320} sizes="(min-width: 64rem) 18vw, 36vw" class="aspect-square -rotate-6" />
+          </span>
+        )}
+      </div>
+    )}
+  </div>
+</ClosingCta>

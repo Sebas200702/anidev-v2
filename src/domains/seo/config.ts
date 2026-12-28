@@ -20,6 +20,7 @@ export type { SitemapSegment } from '@seo/types'
 
 const STATIC_PATHS = [
   '/',
+  '/welcome',
   ...LANDING_PATHS,
   '/search/anime',
   '/about',

@@ -42,6 +42,7 @@ export const FOOTER_COLUMNS = [
     title: 'Project',
     links: [
       { label: 'Preferences', href: '/preferences' },
+      { label: 'What is AniDev?', href: '/welcome' },
       { label: 'About', href: '/about' },
       { label: 'FAQ', href: '/faq' },
       { label: 'Docs', href: '/docs' },

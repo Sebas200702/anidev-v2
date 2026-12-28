@@ -1,0 +1,77 @@
+/* The product landing (/welcome): pixel-cornered art laid as collages. Static;
+   the blue ground and the diagonals belong to its opening and closing only. */
+.wl-px {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  background: var(--color-surface-raised);
+  clip-path: var(--card-pixels);
+}
+
+.wl-lift {
+  filter: drop-shadow(-10px 14px 14px rgb(0 0 0 / 0.5));
+}
+
+.wl-disc {
+  display: block;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background:
+    radial-gradient(
+      circle,
+      var(--color-surface) 0 3%,
+      var(--color-brand-400) 3.5% 17%,
+      transparent 17.5%
+    ),
+    repeating-radial-gradient(
+      circle,
+      var(--color-surface) 0 3px,
+      var(--color-surface-overlay) 3px 4px
+    );
+}
+
+/* The opening's ground: two diagonals, then a dissolve into the page. */
+.wl-opening {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding-bottom: 3rem;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    background: var(--color-brand-900);
+    clip-path: polygon(0 0, 100% 0, 100% 62%, 0 78%);
+  }
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    z-index: -1;
+    height: 4rem;
+    background: var(--color-surface);
+    mask: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2716%27 height=%2716%27 shape-rendering=%27crispEdges%27%3E%3Cpath d=%27M0 0h4v4h-4zM8 0h4v4h-4zM4 4h4v4h-4zM12 4h4v4h-4zM0 8h4v4h-4zM8 8h4v4h-4zM4 12h4v4h-4zM12 12h4v4h-4z%27/%3E%3C/svg%3E");
+  }
+
+  @media (min-width: 64rem) {
+    &::before {
+      clip-path: polygon(52% 0, 100% 0, 100% 100%, 38% 100%);
+    }
+  }
+}
+
+/* Large section words ("Read", "AniParty"). */
+.wl-word {
+  font: 700 clamp(3.75rem, 17vw, 15rem) / 0.95 var(--font-heading);
+  letter-spacing: -0.05em;
+  text-transform: uppercase;
+}
+
+.wl-title {
+  font: 700 clamp(1.625rem, 3vw, 2.375rem) / 1.18 var(--font-heading);
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}

@@ -1,0 +1,49 @@
+---
+/**
+ * WelcomeLanguages — the languages the catalog can be followed in.
+ *
+ * @module domains/search/components/welcome/languages
+ * @remarks Subtitles and speech bubbles are illustrations over catalog art.
+ */
+import type { WelcomeWork } from '@search/types'
+import WelcomeArt from './art.astro'
+import { BUBBLES, LANGUAGES, SUBTITLES } from './language-copy'
+
+interface Props {
+  work: WelcomeWork
+  volumes: WelcomeWork['manga'][]
+}
+
+const { work, volumes } = Astro.props as Props
+---
+
+<section aria-labelledby="welcome-languages-heading" class="page-gutter mx-auto flex w-full max-w-[90rem] flex-col gap-8">
+  <div class="flex flex-col justify-between gap-3 lg:flex-row-reverse lg:items-end">
+    <p class="font-heading text-brand-300 text-lg font-bold tracking-[0.2em] uppercase lg:text-4xl">Languages</p>
+    <header class="flex flex-col gap-3">
+      <h2 id="welcome-languages-heading" class="wl-title">Watch, read and sing in your language.</h2>
+      <p class="text-lg">Audio, subtitles, chapters and lyrics, where available.</p>
+    </header>
+  </div>
+  <ul aria-label="Illustration of subtitles" class="grid grid-cols-2 gap-1 lg:grid-cols-4">
+    {SUBTITLES.map(({ text, lang, position }) => (
+      <li class="relative">
+        <WelcomeArt src={work.anime.bannerUrl} alt="" width={640} height={784} sizes="(min-width: 64rem) 24vw, 46vw" fit={`object-cover ${position}`} class="aspect-[32/39] max-lg:aspect-[4/3]" />
+        <p lang={lang} class="on-media bg-surface/70 absolute inset-x-0 bottom-3 px-2 py-1 text-center text-sm font-bold">{text}</p>
+      </li>
+    ))}
+  </ul>
+  <div class="grid gap-8 lg:grid-cols-[minmax(0,43rem)_minmax(0,1fr)]">
+    <ul aria-label="Languages" class="font-heading flex flex-wrap content-start gap-x-4 text-base font-bold lg:grid lg:grid-cols-2 lg:gap-x-10 lg:text-2xl">
+      {LANGUAGES.map(({ name, lang }) => <li lang={lang} class="border-border border-b py-2">{name}</li>)}
+    </ul>
+    <div aria-hidden="true" class="flex justify-center gap-4 lg:gap-12">
+      {volumes.map((volume, index) => (
+        <span class="relative block w-1/2 max-w-56">
+          <WelcomeArt src={volume.coverUrl} alt="" width={320} height={480} sizes="(min-width: 64rem) 14rem, 45vw" fit="object-cover grayscale" class="aspect-[23/29] border-4 border-neutral-100" />
+          <b lang={BUBBLES[index].lang} class="absolute top-0 right-0 rounded-full bg-neutral-100 px-4 py-2 text-sm text-neutral-950">{BUBBLES[index].text}</b>
+        </span>
+      ))}
+    </div>
+  </div>
+</section>

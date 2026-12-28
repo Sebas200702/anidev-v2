@@ -1,0 +1,22 @@
+---
+/**
+ * WelcomeVolume — a manga cover standing as a volume, title on its spine.
+ *
+ * @module domains/search/components/welcome/volume
+ */
+import WelcomeArt from './art.astro'
+
+interface Props {
+  title: string
+  src: string
+  sizes: string
+  class?: string
+}
+
+const { title, src, sizes, class: className } = Astro.props as Props
+---
+
+<span class:list={['card-vol wl-lift', className]}>
+  <span aria-hidden="true" class="card-spine">{title}</span>
+  <WelcomeArt src={src} alt={`${title}, manga cover`} width={400} height={600} sizes={sizes} class="size-full [clip-path:none]!" />
+</span>

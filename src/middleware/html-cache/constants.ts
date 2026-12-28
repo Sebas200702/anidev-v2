@@ -36,6 +36,9 @@ export const STATIC_PAGE_PATHS = [
 /** The home page path, matched exactly. */
 export const HOME_PATH = '/'
 
+/** The product landing: it rotates like the home, so it takes its profile. */
+export const WELCOME_PATH = '/welcome'
+
 /**
  * Home is randomized per request, so every visitor shares one layout for the
  * edge window (user decision: 1 hour). A short browser `max-age` lets

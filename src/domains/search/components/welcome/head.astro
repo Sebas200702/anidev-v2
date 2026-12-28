@@ -1,0 +1,21 @@
+---
+/**
+ * WelcomeHead — the kicker, heading and lines of a section.
+ *
+ * @module domains/search/components/welcome/head
+ */
+interface Props {
+  id: string
+  title: string
+  kicker?: string
+  class?: string
+}
+
+const { id, title, kicker, class: className } = Astro.props as Props
+---
+
+<header class:list={['flex min-w-0 flex-col items-start gap-3', className]}>
+  {kicker && <p class="font-heading border-brand-500 border-b-2 pb-2 text-lg font-bold tracking-[0.2em] uppercase">{kicker}</p>}
+  <h2 id={id} class="wl-title">{title}</h2>
+  <div class="text-on-surface flex flex-col gap-1 text-lg leading-normal"><slot /></div>
+</header>

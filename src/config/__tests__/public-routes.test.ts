@@ -78,4 +78,8 @@ describe('isPublicRoute', () => {
   it('exposes the profile gallery catalog endpoint to guests', () => {
     expect(isPublicRoute('/api/profile-gallery')).toBe(true)
   })
+
+  it('serves the product landing without a session', () => {
+    expect(isPublicRoute('/welcome')).toBe(true)
+  })
 })

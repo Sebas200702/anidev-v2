@@ -10,6 +10,7 @@ import { searchImageShowcaseEntries } from './entries-image-search'
 import { searchPageShowcaseEntries } from './entries-page'
 import { searchResultsShowcaseEntries } from './entries-results'
 import { searchRowShowcaseEntries } from './entries-rows'
+import { searchWelcomeShowcaseEntries } from './entries-welcome'
 
 /** Every search entry: page views first, then the result cards. */
 export const searchShowcaseEntries = [
@@ -20,4 +21,5 @@ export const searchShowcaseEntries = [
   ...searchRowShowcaseEntries,
   ...searchHomeShowcaseEntries,
   ...searchImageShowcaseEntries,
+  ...searchWelcomeShowcaseEntries,
 ]

@@ -20,7 +20,7 @@
    - hero-kicker.css the home hero kicker as a section header
    - pixel-edge.css the pixel edge of the header and footer
    - closing-cta.css the closing CTAs of the pages
-   - home.css       the home's lead pieces, Discord invite and trending shape */
+   - home.css       the home's full-width sections and the More shelves rule */
 @import "./tokens.css";
 @import "./type-scale.css";
 @import "./motion.css";
@@ -33,6 +33,8 @@
 @import "./card-patterns.css";
 @import "./card-row.css";
 @import "./info-card.css";
+@import "./info-card-parts.css";
+@import "./entity-page.css";
 @import "./band.css";
 @import "./view-switch.css";
 @import "./section-heading.css";
@@ -54,6 +56,7 @@
 @import "./party.css";
 @import "./party-phone.css";
 @import "./closing-cta.css";
+@import "./landing.css";
 @import "./home.css";
 
 /* Tailwind scans the whole project by default; keep strings that are never

@@ -1,0 +1,47 @@
+---
+/**
+ * WelcomeRead — the reader: a spread, the story on screen and its volumes.
+ *
+ * @module domains/search/components/welcome/read
+ * @remarks The spread is an illustration of the reader, drawn from a scene in
+ * grey: real pages are signed per reader and never go into cached HTML.
+ */
+import type { WelcomeWork } from '@search/types'
+import WelcomeArt from './art.astro'
+import WelcomeHead from './head.astro'
+import ReaderSpread from './reader-spread.astro'
+import WelcomeVolume from './volume.astro'
+
+interface Props {
+  work: WelcomeWork
+  volumes: WelcomeWork['manga'][]
+}
+
+const { work, volumes } = Astro.props as Props
+const TILTS = ['-rotate-5', 'rotate-2', '-rotate-2', 'rotate-4 max-lg:hidden', '-rotate-3 max-lg:hidden']
+---
+
+<section aria-labelledby="welcome-read-heading" class="page-gutter mx-auto flex w-full max-w-[90rem] flex-col gap-8">
+  <div class="grid items-end gap-4 lg:grid-cols-[auto_minmax(0,1fr)] lg:gap-10">
+    <p aria-hidden="true" class="wl-word">Read</p>
+    <WelcomeHead id="welcome-read-heading" title="Read the story behind the anime.">
+      <p>One page, two pages or one long strip.</p>
+      <p>Either direction, with night tones, and resume a chapter.</p>
+    </WelcomeHead>
+  </div>
+  <div class="grid items-center gap-6 lg:grid-cols-[minmax(0,76fr)_minmax(0,64fr)]">
+    <ReaderSpread src={work.anime.bannerUrl} class="-rotate-2" />
+    <div class="flex min-w-0 flex-col items-center gap-5">
+      <WelcomeArt src={work.anime.bannerUrl} alt={`${work.anime.title} in the anime`} width={640} height={360} sizes="(min-width: 64rem) 34vw, 70vw" class="aspect-video w-[72%] rotate-3 lg:w-[86%]" />
+      <ul class="flex w-full justify-center gap-2 lg:gap-0">
+        {volumes.map((volume, index) => (
+          <li class:list={['w-[30%] lg:-mx-1 lg:w-[21%]', TILTS[index]]}>
+            <a href={volume.href} class="focus-visible:outline-focus block focus-visible:outline-2">
+              <WelcomeVolume title={volume.title} src={volume.coverUrl} sizes="(min-width: 64rem) 11vw, 30vw" class="w-full" />
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+</section>

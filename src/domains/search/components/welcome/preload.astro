@@ -1,0 +1,17 @@
+---
+/**
+ * WelcomePreload — `<head>` preload of the first slide's banner (the LCP).
+ *
+ * @module domains/search/components/welcome/preload
+ */
+import { toMediaSrcSet, toSizedMediaUrl } from '@utils/media-variant'
+import { OPENING_BANNER_SIZES, OPENING_BANNER_WIDTH } from './consts'
+
+interface Props {
+  bannerUrl: string
+}
+
+const url = toSizedMediaUrl((Astro.props as Props).bannerUrl, OPENING_BANNER_WIDTH)
+---
+
+<link rel="preload" as="image" href={url} imagesrcset={toMediaSrcSet(url)} imagesizes={OPENING_BANNER_SIZES} fetchpriority="high" />

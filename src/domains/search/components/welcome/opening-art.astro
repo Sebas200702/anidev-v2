@@ -1,0 +1,33 @@
+---
+/**
+ * OpeningArt — one work of the opening: banner, volume and theme sleeves.
+ *
+ * @module domains/search/components/welcome/opening-art
+ */
+import type { WelcomeWork } from '@search/types'
+import WelcomeArt from './art.astro'
+import { OPENING_BANNER_SIZES, OPENING_BANNER_WIDTH } from './consts'
+import WelcomeVolume from './volume.astro'
+
+interface Props {
+  work: WelcomeWork
+  index: number
+}
+
+const { work, index } = Astro.props as Props
+const { anime, manga, songs } = work
+const SLEEVES = [
+  'bottom-0 left-[44%] w-[29%] rotate-3 lg:top-[60%] lg:bottom-auto lg:left-[45%] lg:w-[30%]',
+  'right-[1%] bottom-[8%] w-[26%] -rotate-6 lg:top-[53%] lg:bottom-auto lg:w-[25%]',
+]
+---
+
+<div data-slide={index} hidden={index > 0} class="relative aspect-[5/4] w-full lg:aspect-auto lg:h-full">
+  <WelcomeArt src={anime.bannerUrl} alt={`A scene from ${anime.title}`} width={OPENING_BANNER_WIDTH} height={540} sizes={OPENING_BANNER_SIZES} isLead={index === 0} class="absolute! inset-x-0 top-0 h-[68%] lg:left-[6%] lg:top-[4%] lg:h-[66%]" />
+  <WelcomeVolume title={manga.title} src={manga.coverUrl} sizes="(min-width: 64rem) 19vw, 34vw" class="absolute! bottom-0 left-[3%] w-[34%] -rotate-6 lg:top-[46%] lg:bottom-auto lg:left-[4%] lg:w-[32%]" />
+  {songs.map((song, place) => (
+    <span class:list={['wl-lift absolute', SLEEVES[place]]}>
+      <WelcomeArt src={song.coverUrl} alt={`${song.title} by ${song.artist}`} width={320} height={320} sizes="(min-width: 64rem) 17vw, 29vw" class="aspect-square" />
+    </span>
+  ))}
+</div>

@@ -1,0 +1,16 @@
+# Product landing (`/welcome`)
+
+- Public, the same HTML for everybody, edge cached with the home profile, listed
+  in the static sitemap, and linked as "What is AniDev?" from the footer, About,
+  login and register. The home stays at `/`.
+- Section order is fixed: opening, catalog, read, listen, languages, AniParty,
+  calendar, news, lists, find, preferences, closing.
+- The works shown come from the catalog services and are cached under
+  `search:welcome` (`CACHE_VERSIONS.welcome`); their order is drawn again each
+  time the page is rebuilt.
+- A section without data is not drawn; a failing service only empties its part.
+- The opening carousel never advances on its own. Buttons, marks, arrow keys and
+  swipe change it; without JavaScript the first work is shown.
+- Calendar times are Japan time and labelled "JST".
+- The reader spread, subtitles, speech bubbles, AniParty screens and ticket, and
+  the home screens are illustrations drawn over catalog art.

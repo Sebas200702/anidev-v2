@@ -1,0 +1,31 @@
+---
+/**
+ * HomeMock — a drawn home screen with real covers.
+ *
+ * @module domains/search/components/welcome/home-mock
+ */
+import type { WelcomePoster } from '@search/types'
+import WelcomeArt from './art.astro'
+
+interface Props {
+  title: string
+  posters: WelcomePoster[]
+  class?: string
+}
+
+const { title, posters, class: className } = Astro.props as Props
+const [hero, ...rest] = posters
+---
+
+<span aria-hidden="true" class:list={['bg-surface border-border-strong wl-lift block border-2 border-t-8 px-2 pb-3 lg:px-4', className]}>
+  <span class="font-heading flex items-center gap-2 py-2 text-11 font-bold lg:text-sm"><b class="text-brand-300 mr-auto">AniDev</b>{title}</span>
+  <WelcomeArt src={hero.posterUrl} alt="" width={480} height={240} sizes="(min-width: 64rem) 34vw, 58vw" class="aspect-[5/2]" />
+  {[rest.slice(0, 3), rest.slice(3, 6)].map((row, index) => (
+    <span class="block">
+      <b class="border-brand-500 font-heading my-2 block border-l-4 pl-2 text-11 uppercase">{index === 0 ? title : 'Trending now'}</b>
+      <span class="grid grid-cols-3 gap-1.5">
+        {row.map((poster) => <WelcomeArt src={poster.posterUrl} alt="" width={160} height={240} sizes="(min-width: 64rem) 11vw, 19vw" class="aspect-[2/3]" />)}
+      </span>
+    </span>
+  ))}
+</span>

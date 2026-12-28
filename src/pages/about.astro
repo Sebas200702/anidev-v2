@@ -82,6 +82,7 @@ const cardSizes = '(min-width: 1024px) 14vw, (min-width: 640px) 22vw, 44vw'
 <Base {...metadata}>
   <div class="page-gutter flex flex-col pb-10 *:[contain-intrinsic-size:auto_520px]">
     <AboutHero stats={stats} />
+    <a href="/welcome" class="focus-visible:outline-focus flex min-h-11 items-center self-start underline underline-offset-4 focus-visible:outline-2">What is AniDev?</a>
 
     {catalogCards.length > 0 && (
       <AboutFeature headingId="about-catalog-heading" kicker="Catalog and search" kanji="探索" title="Find your next favorite" text="Browse by genre, season, studio or score, or search across anime, manga, music and people at once." points={['Filters and a relevance-ranked search', 'Characters, staff and studios have their own pages']} href="/search/anime" cta="Browse anime">
