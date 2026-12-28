@@ -95,4 +95,49 @@ describe('mapAniSkipSegments', () => {
       )
     ).toEqual([])
   })
+
+  describe.each([
+    ['op', 'mixed-op', 'Opening'],
+    ['ed', 'mixed-ed', 'Ending'],
+  ])('%s against %s', (full, mixed, kind) => {
+    const map = (...results: ReturnType<typeof result>[]) =>
+      mapAniSkipSegments({ found: true, results }, 1420)
+
+    it('never lets a closer mixed entry replace the full one', () => {
+      const short = result(mixed, 0.5, 17.1, 1420)
+      const whole = result(full, 102.1, 191.8, 1424)
+      const expected = [{ kind, startSeconds: 102.1, endSeconds: 191.8 }]
+      expect(map(short, whole)).toEqual(expected)
+      expect(map(whole, short)).toEqual(expected)
+    })
+
+    it('prefers the full one over a long mixed entry too', () => {
+      expect(
+        map(result(mixed, 200, 290, 1420), result(full, 100, 190, 1425))
+      ).toEqual([{ kind, startSeconds: 100, endSeconds: 190 }])
+    })
+
+    it('drops a mixed entry alone under 60 s', () => {
+      expect(map(result(mixed, 0, 17, 1420))).toEqual([])
+    })
+
+    it('keeps a mixed entry alone of 60 s or more', () => {
+      expect(map(result(mixed, 100, 190, 1420))).toEqual([
+        { kind, startSeconds: 100, endSeconds: 190 },
+      ])
+      expect(map(result(mixed, 100, 160, 1420))).toHaveLength(1)
+    })
+
+    it('ignores a short mixed entry closer than a long one', () => {
+      expect(
+        map(result(mixed, 0, 17, 1420), result(mixed, 100, 190, 1423))
+      ).toEqual([{ kind, startSeconds: 100, endSeconds: 190 }])
+    })
+
+    it('keeps the closest cut among full entries', () => {
+      expect(
+        map(result(full, 200, 290, 1424), result(full, 100, 190, 1421))
+      ).toEqual([{ kind, startSeconds: 100, endSeconds: 190 }])
+    })
+  })
 })

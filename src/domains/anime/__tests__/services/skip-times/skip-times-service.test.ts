@@ -15,6 +15,7 @@ vi.mock('@utils/logger-util', () => ({
 }))
 
 import { skipTimesService } from '@anime/services/skip-times'
+import { CACHE_VERSIONS } from '@lib/cache/versions'
 
 const aniSkipBody = {
   found: true,
@@ -62,6 +63,14 @@ describe('skipTimesService.getSegments', () => {
     await skipTimesService.getSegments(52991, 1, 1559.9)
     await skipTimesService.getSegments(52991, 1, 1559.9)
     expect(fetchMock).toHaveBeenCalledTimes(1)
+  })
+
+  it('caches under the versioned key', async () => {
+    fetchMock.mockResolvedValue(jsonResponse(aniSkipBody))
+    await skipTimesService.getSegments(52991, 1, 1559.9)
+    expect([...store.keys()]).toEqual([
+      `skip-times:v${CACHE_VERSIONS.skipTimes}:52991:1:1560`,
+    ])
   })
 
   it('returns no segments and does not cache on upstream failure', async () => {

@@ -7,6 +7,7 @@
  * skip button) and is never cached, so the next request retries.
  */
 import { cacheGet, cacheSet, CacheKeyPrefix, CacheTtl } from '@lib/cache'
+import { CACHE_VERSIONS } from '@lib/cache/versions'
 import { logger } from '@utils/logger-util'
 import { mapAniSkipSegments } from './aniskip-mapper'
 import type { AniSkipResponse, SkipSegment } from './skip-times-types'
@@ -36,7 +37,7 @@ export const skipTimesService = {
     episodeNumber: number,
     durationSeconds: number
   ): Promise<SkipSegment[]> {
-    const key = `${CacheKeyPrefix.SkipTimes}:${malId}:${episodeNumber}:${Math.round(durationSeconds)}`
+    const key = `${CacheKeyPrefix.SkipTimes}:v${CACHE_VERSIONS.skipTimes}:${malId}:${episodeNumber}:${Math.round(durationSeconds)}`
     const cached = await cacheGet<SkipSegment[]>(key)
     if (cached) return cached
 

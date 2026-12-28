@@ -76,6 +76,7 @@ export const GUARDED_PAYLOADS: Partial<Record<CacheVersionName, unknown>> = {
   newsArticle: newsArticleRowFixture,
   newsList: { items: [newsCardFixture], total: 1 },
   welcome: welcomePoolFixture,
+  skipTimes: [{ kind: 'Opening', startSeconds: 0, endSeconds: 90 }],
   animeCharacters: animeCharactersFixture,
   animeStaff: animeStaffFixture,
   animeList: animeCardFixture,

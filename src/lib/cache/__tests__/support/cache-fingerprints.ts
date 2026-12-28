@@ -7,6 +7,7 @@ import type { FingerprintEntry } from './shape-fingerprint'
 
 /** `{ version, fingerprint }` per payload; see `cache-versions.test.ts`. */
 export const CACHE_FINGERPRINTS: Record<string, FingerprintEntry> = {
+  skipTimes: { version: 1, fingerprint: '6257be3cb1d2' },
   animeCharacters: { version: 4, fingerprint: '9cd4ad8a5efc' },
   animeDetails: { version: 4, fingerprint: 'b27780ddd614' },
   animeEpisodes: { version: 3, fingerprint: '9ffe6d384dbb' },
