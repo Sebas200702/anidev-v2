@@ -42,7 +42,8 @@ export const localizeDateText = (
   const date = new Date(Date.UTC(Number(year ?? 2000), month, Number(day ?? 1)))
   return date.toLocaleDateString(locale, {
     year: year ? 'numeric' : undefined,
-    month: name.length > 3 ? 'long' : 'short',
+    // `May` is both forms; `may` alone reads as English.
+    month: name.length > 3 || name === 'May' ? 'long' : 'short',
     day: day ? 'numeric' : undefined,
     timeZone: 'UTC',
   })

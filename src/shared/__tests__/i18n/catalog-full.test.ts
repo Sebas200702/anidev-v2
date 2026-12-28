@@ -12,6 +12,12 @@ describe('full closed catalogs', () => {
     )
   })
 
+  it('keeps the count or the cut detail of a card line', () => {
+    expect(localizeRole('es-419', 'Director +2')).toBe('Director +2')
+    expect(localizeRole('es-419', 'Producer +2')).toBe('Productor +2')
+    expect(localizeRole('es-419', 'Producer (OP4 +1')).toBe('Productor (OP4 +1')
+  })
+
   it('translates fact words and keeps unknown ones', () => {
     expect(localizeFactWords('es-419', ['Dentist', 'Zzz'])).toEqual([
       'Dentista',

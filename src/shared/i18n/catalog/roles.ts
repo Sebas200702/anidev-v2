@@ -26,7 +26,8 @@ export const localizeRole = (
     .split(/, (?![^()]*\))/)
     .map((raw) => {
       const part = raw.trim()
-      const [, name, detail = ''] = /^(.*?)(\s*\(.*\))?$/.exec(part) ?? []
+      const [, name, detail = ''] =
+        /^(.*?)(\s*\(.*|\s+\+\d+)?$/.exec(part) ?? []
       return `${roleLabel(locale, name)}${detail}`
     })
     .join(', ')
