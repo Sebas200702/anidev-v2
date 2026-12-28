@@ -5,7 +5,7 @@
  * @module domains/player/engines/episode/engine-failover
  */
 import { sourcesExhausted } from '@player/errors'
-import { loadChapters } from './after-load'
+import { loadChapters } from './load-chapters'
 import type { EpisodeContext } from './context'
 import type { EpisodeEngineDeps } from './deps'
 import { createFailover, type FailoverDeps } from './failover'

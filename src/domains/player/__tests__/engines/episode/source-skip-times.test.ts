@@ -4,7 +4,7 @@
  * @module domains/player/__tests__/engines/episode
  */
 import type { SkipSegment } from '@anime/services/skip-times'
-import { loadChapters } from '@player/engines/episode/after-load'
+import { loadChapters } from '@player/engines/episode/load-chapters'
 import { mergeSkipSegments } from '@player/engines/episode/chapters'
 import type { EpisodeContext } from '@player/engines/episode/context'
 import { episodeSessionStore } from '@player/engines/episode/session'

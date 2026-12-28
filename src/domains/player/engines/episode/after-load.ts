@@ -1,18 +1,16 @@
 /**
- * Steps that follow a successful source load: quality and chapters.
+ * The quality step that follows a successful source load.
  *
  * @module domains/player/engines/episode/after-load
  */
 import { isOnMobileData } from '@player/utils/connection'
 import type { EpisodeContext } from './context'
-import { buildChapterCues, mergeSkipSegments } from './chapters'
 import {
   mergeQualityOptions,
   resolveQuality,
   type QualityChoice,
 } from './quality'
 import { patchSession } from './session'
-import type { SkipSegment } from '@anime/services/skip-times'
 
 /** Height of a label such as `1080p`; 0 when it has none. */
 const parseQualityHeight = (quality: string | null | undefined): number =>
@@ -62,40 +60,4 @@ export const applyQuality = (
   ctx.driver.setLevel(resolved.height)
   patchSession({ activeHeight: resolved.height })
   return {}
-}
-
-/**
- * Loads the skip segments and publishes them as chapters.
- *
- * @remarks
- * Runs after every source open (first load, failover, language, quality or
- * room-version switch), since each source has its own duration. A stale
- * answer never patches a newer source. The source's own segments win over
- * the fetched ones and survive a failed fetch.
- */
-export const loadChapters = async (
-  ctx: EpisodeContext,
-  duration: number,
-  fetchSegments: (
-    malId: number,
-    number: number,
-    duration: number,
-    signal: AbortSignal
-  ) => Promise<readonly SkipSegment[]>
-): Promise<void> => {
-  const payload = ctx.item?.payload
-  // Read before the await: both belong to the source being loaded.
-  const { signal } = ctx.controller
-  const source = ctx.playing
-  // `NaN` until the media says how long it lasts.
-  if (!payload || Number.isNaN(duration) || duration <= 0) return
-  const fetched = await fetchSegments(
-    payload.malId,
-    payload.number,
-    duration,
-    signal
-  ).catch(() => [])
-  if (signal.aborted || ctx.playing !== source) return
-  const segments = mergeSkipSegments(source?.skipTimes, fetched, duration)
-  patchSession({ chapters: buildChapterCues(segments, duration) })
 }
