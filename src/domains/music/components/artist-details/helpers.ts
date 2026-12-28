@@ -9,13 +9,13 @@ import type {
   EntityStat,
 } from '@components/entity-page'
 import type { ArtistDetail } from '@music/types'
-import { toMediaPlaceholderUrl } from '@utils/media-placeholder'
 import { formatNumber, joinParts } from './format'
 import { buildProfileRows } from './profile-rows'
 
-/** Portrait of the hero: the staff poster, else the staff placeholder plate. */
-export const getArtistPortrait = ({ imageUrl }: ArtistDetail): string =>
-  imageUrl ?? toMediaPlaceholderUrl('staff-photo')
+/** Portrait of the hero: the staff poster; without one the initials stand. */
+export const getArtistPortrait = ({
+  imageUrl,
+}: ArtistDetail): string | undefined => imageUrl ?? undefined
 
 /**
  * Kicker above the title.

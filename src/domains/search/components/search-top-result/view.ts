@@ -7,6 +7,7 @@
  * the modal preview always agree; {@link PARTS} adds what only the card
  * shows (context strip, headline number, extra actions).
  */
+import { getPersonName } from '@search/utils/person-row'
 import type { FeaturedResult } from '@search/services/search-page'
 import {
   getPreviewFacts,
@@ -52,6 +53,7 @@ export const buildTopResultView = (
     href: row.href,
     imageUrl,
     shape: row.thumb,
+    personName: getPersonName(row),
     isLogoArt: type === 'studios' || type === 'magazines',
     backdropUrl: parts.backdropUrl ?? imageUrl,
     status: row.status,

@@ -4,7 +4,6 @@
  *
  * @module domains/anime/components/anime-staff-list/staff-grid
  */
-import { MediaPlaceholder } from '@components/media-placeholder'
 import Picture from '@components/picture/picture.astro'
 import { buildPersonHref } from '@people/utils/people-href'
 import { MEDIA_CARD_SIZES, MEDIA_CARD_WIDTHS, toLqipUrl } from '@utils/media-variant'
@@ -23,21 +22,18 @@ const { staff } = Astro.props as Props
     <li class="min-w-0">
       <a href={buildPersonHref(person)} class="group focus-visible:outline-focus flex flex-col gap-2 rounded-md focus-visible:outline-2 focus-visible:outline-offset-4">
         <span class="border-border group-hover:border-focus relative aspect-3/4 overflow-hidden rounded-lg border">
-          {person.imageUrl ? (
-            <Picture
-              imageUrl={person.imageUrl}
-              smallImageUrl={toLqipUrl(person.imageUrl)}
-              sizes={MEDIA_CARD_SIZES}
-              widths={MEDIA_CARD_WIDTHS}
-              imageStyles="size-full"
-              fit="portrait-crop-tall"
-              width={240}
-              height={320}
-              alt=""
-            />
-          ) : (
-            <MediaPlaceholder kind="staff-photo" />
-          )}
+          <Picture
+            imageUrl={person.imageUrl ?? ''}
+            initials={person.name}
+            smallImageUrl={toLqipUrl(person.imageUrl ?? '')}
+            sizes={MEDIA_CARD_SIZES}
+            widths={MEDIA_CARD_WIDTHS}
+            imageStyles="size-full"
+            fit="portrait-crop-tall"
+            width={240}
+            height={320}
+            alt=""
+          />
         </span>
         <span class="font-heading text-on-surface text-sm font-bold wrap-anywhere">{formatPersonName(person.name)}</span>
         <span class="text-on-surface-muted text-xs">{positions.join(', ')}</span>

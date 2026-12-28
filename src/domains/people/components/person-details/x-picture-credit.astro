@@ -1,0 +1,24 @@
+---
+/**
+ * XPictureCredit — where a portrait taken from an X profile comes from.
+ *
+ * @module domains/people/components/person-details/x-picture-credit
+ */
+interface Props {
+  href: string
+}
+
+const { href } = Astro.props as Props
+---
+
+<p class="plate-label">
+  Profile picture from{' '}
+  <a
+    href={href}
+    target="_blank"
+    rel="noopener noreferrer"
+    class="decoration-border-strong focus-visible:outline-focus underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2"
+  >
+    X
+  </a>
+</p>

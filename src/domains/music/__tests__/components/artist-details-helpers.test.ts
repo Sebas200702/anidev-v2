@@ -85,7 +85,7 @@ describe('hero copy', () => {
     expect(buildArtistSubtitle(bare)).toBeUndefined()
     expect(buildArtistStat(bare)?.note).toBe('3 OP')
     expect(buildArtistStat({ ...bare, themes: 0 })).toBeUndefined()
-    expect(getArtistPortrait(bare)).toBe('/placeholders/staff-photo.svg')
+    expect(getArtistPortrait(bare)).toBeUndefined()
   })
 })
 

@@ -61,7 +61,7 @@ const isFull = limit === undefined
             href={buildPersonHref(person)}
             class="focus-visible:outline-focus flex min-w-0 items-center gap-4 rounded-md focus-visible:outline-2 focus-visible:outline-offset-4"
           >
-            <PersonAvatar imageUrl={person.imageUrl} />
+            <PersonAvatar imageUrl={person.imageUrl} name={person.name} />
             <div class="flex min-w-0 flex-col gap-1">
               <p class="font-heading text-on-surface truncate text-sm font-bold md:text-base">
                 {formatPersonName(person.name)}

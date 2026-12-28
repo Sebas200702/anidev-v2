@@ -15,6 +15,7 @@ import {
   namesWorks,
   workHrefs,
 } from '@people/utils/notable-works'
+import { findPictureCredit } from './picture-credit'
 
 /**
  * @throws {DomainError} `PERSON_NOT_FOUND`
@@ -40,6 +41,7 @@ export const loadPersonProfile = async (
       : []
   return {
     ...profile,
+    pictureCredit: await findPictureCredit(malId, profile.links),
     notableWorks: matchNotableWorks(names, credits),
     awards: toAwards(profile.facts.award ?? [], awards, workHrefs(credits)),
   }

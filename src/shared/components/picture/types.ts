@@ -11,6 +11,9 @@ export type PictureImgAttrs = Record<string, string | boolean | undefined>
  * Props accepted by the Astro and React `Picture`.
  *
  * @remarks
+ * - `initials` names the person or group: without a picture, or with one
+ *   that fails, their initials are drawn instead of the hatch plate. An empty
+ *   `imageUrl` then requests nothing.
  * - `smallImageUrl` is accepted for signature parity and not rendered.
  * - `isBanner` marks the LCP image: eager loading, high fetch priority and
  *   explicit 1920×1080 intrinsics.
@@ -52,6 +55,7 @@ export interface PictureProps {
   widths?: readonly number[]
   hideOnError?: boolean
   isTitleLogo?: boolean
+  initials?: string
   optimize?: boolean
   referrerPolicy?: ReferrerPolicy
   imgAttrs?: PictureImgAttrs

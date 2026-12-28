@@ -19,7 +19,7 @@ import type { EntityHeroProps } from './types'
 
 type Props = Pick<
   EntityHeroProps,
-  'imageUrl' | 'smallImageUrl' | 'imageShape' | 'plate'
+  'imageUrl' | 'smallImageUrl' | 'imageShape' | 'plate' | 'initials'
 > & {
   alt: string
   fallback?: EntityHeroProps['imageFallback']
@@ -35,12 +35,14 @@ const {
   plate,
   fallback,
   isFallback,
+  initials,
 } = Astro.props as Props
 const shape = ENTITY_IMAGE_SHAPES[imageShape]
-const picture = imageUrl && {
-  imageUrl,
+const picture = (imageUrl || initials) && {
+  imageUrl: imageUrl ?? '',
+  initials,
   alt,
-  smallImageUrl: toLqipUrl(smallImageUrl ?? imageUrl),
+  smallImageUrl: toLqipUrl(smallImageUrl ?? imageUrl ?? ''),
   sizes: ENTITY_IMAGE_SIZES,
   widths: ENTITY_IMAGE_WIDTHS,
   imageStyles: shape.styles,

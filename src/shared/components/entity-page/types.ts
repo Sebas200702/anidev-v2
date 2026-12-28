@@ -70,6 +70,8 @@ export interface EntityHeroProps {
   /** Alt text of the hero image; defaults to `title`. Pass `""` only for a purely decorative image. */
   imageAlt?: string
   imageShape?: EntityImageShape
+  /** Person or group name: their initials stand in for a missing image. */
+  initials?: string
   /** Text plate drawn instead of the hero image (a magazine without logo). */
   plate?: { native?: string | null; name: string }
   /** Drawn in place of an `imageUrl` that fails to load. */

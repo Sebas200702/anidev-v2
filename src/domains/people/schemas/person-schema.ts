@@ -61,6 +61,8 @@ export const personProfileSchema = personCardSchema.extend({
     cards: z.array(personCreditSchema.extend({ type: z.string().nullable() })),
     others: z.array(z.string()),
   }),
+  /** X profile of the portrait shown, when it was taken from there. */
+  pictureCredit: z.string().nullable().optional(),
   awards: z.array(
     z.object({
       name: z.string(),

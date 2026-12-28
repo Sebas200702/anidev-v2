@@ -9,7 +9,11 @@
  */
 import Picture from '@components/picture/picture.astro'
 import { bannerSizes } from '@components/picture/priority'
-import { toLqipUrl, toMediaSrcSet } from '@utils/media-variant'
+import {
+  toLqipUrl,
+  toMediaSrcSet,
+  toNoStandInUrl,
+} from '@utils/media-variant'
 import {
   ENTITY_BANNER_ART_WIDTHS,
   ENTITY_BANNER_WIDTHS,
@@ -21,9 +25,12 @@ interface Props {
   isBackdropArt: boolean
   /** The page has no image of its own: the preferences tint pages with this one (else only when the image has no colour). */
   isTintSource?: boolean
+  /** A person or group: no stand-in art is enlarged behind them. */
+  initials?: string
 }
 
-const { bannerUrl, isBackdropArt, isTintSource = false } = Astro.props as Props
+const { bannerUrl: source, isBackdropArt, isTintSource = false, initials } = Astro.props as Props
+const bannerUrl = source && initials ? toNoStandInUrl(source) : source
 const sizes = bannerSizes(bannerUrl ?? '')
 const bannerWidths = isBackdropArt ? ENTITY_BANNER_ART_WIDTHS : ENTITY_BANNER_WIDTHS
 ---
@@ -48,7 +55,7 @@ const bannerWidths = isBackdropArt ? ENTITY_BANNER_ART_WIDTHS : ENTITY_BANNER_WI
   data-tint-art={isTintSource ? '' : 'fallback'}
   class:list={[
     'relative h-56 w-full overflow-hidden transition-opacity md:h-[340px]',
-    bannerUrl
+    bannerUrl && !initials
       ? 'bg-surface-raised'
       : 'from-brand-900/50 via-surface-raised to-surface-raised bg-linear-to-br',
   ]}
@@ -68,6 +75,7 @@ const bannerWidths = isBackdropArt ? ENTITY_BANNER_ART_WIDTHS : ENTITY_BANNER_WI
         fit={isBackdropArt ? 'object-cover object-top' : undefined}
         alt=""
         isBanner
+        placeholder={initials ? false : undefined}
       />
     ) : (
       <div

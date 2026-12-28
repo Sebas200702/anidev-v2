@@ -7,7 +7,8 @@
  * and counts are overlaid in the corners. Studios and magazines have no
  * usable image, so they get a typographic plate ({@link makePlateHero}).
  */
-import { make } from '@search/components/quick-search/dom'
+import { make, makePicture } from '@search/components/quick-search/dom'
+import { getPersonName } from '@search/utils/person-row'
 import {
   QUICK_SEARCH_PREVIEW_HERO,
   QUICK_SEARCH_PREVIEW_HERO_IMAGES,
@@ -50,6 +51,20 @@ export const makeHero = (row: QuickSearchRow, preview?: QuickSearchPreview) => {
   const large = preview && 'imageUrl' in preview ? preview.imageUrl : null
   const small = row.imageUrl ?? large
   const hero = make('div', QUICK_SEARCH_PREVIEW_HERO)
+  const person = getPersonName(row)
+  if (person) {
+    hero.append(
+      makePicture(
+        large ?? small ?? '',
+        `${QUICK_SEARCH_PREVIEW_HERO_IMAGES.disc} overflow-hidden`,
+        undefined,
+        false,
+        false,
+        person
+      )
+    )
+    return decorate(hero, row, preview)
+  }
   if (!small) return decorate(hero, row, preview)
   const shape = getHeroShape(row)
   hero.append(

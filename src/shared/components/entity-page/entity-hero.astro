@@ -44,6 +44,7 @@ const {
   imageShape = 'poster',
   plate,
   imageFallback,
+  initials,
   backdropUrl,
   stat,
 } = Astro.props as Props
@@ -53,7 +54,7 @@ const isJapaneseSubtitle = subtitleLang === 'ja' && Boolean(titleJapanese)
 ---
 
 <header class="relative">
-  <EntityHeroBanner bannerUrl={bannerUrl} isBackdropArt={isBackdropArt} isTintSource={!imageUrl} />
+  <EntityHeroBanner bannerUrl={bannerUrl} isBackdropArt={isBackdropArt} isTintSource={!imageUrl} initials={isBackdropArt ? initials : undefined} />
   <div
     class="page-gutter relative -mt-10 flex flex-col gap-6 md:-mt-40 md:flex-row md:flex-wrap md:items-end"
   >
@@ -64,6 +65,7 @@ const isJapaneseSubtitle = subtitleLang === 'ja' && Boolean(titleJapanese)
       imageShape={imageShape}
       plate={plate}
       fallback={imageFallback}
+      initials={initials}
     />
     <div class="flex min-w-0 flex-1 flex-col gap-3 md:basis-60">
       {kicker && <p class="kicker">{kicker}</p>}

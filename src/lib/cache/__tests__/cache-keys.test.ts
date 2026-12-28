@@ -122,7 +122,7 @@ describe('literal-suffix caches keep their legacy version', () => {
       characterBrowseCount: 2,
       personSearch: 4,
       characterProfile: 5,
-      personProfile: 4,
+      personProfile: 5,
       characterAppearances: 4,
       personVoices: 4,
       personCredits: 4,

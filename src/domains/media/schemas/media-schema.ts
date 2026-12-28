@@ -69,9 +69,12 @@ export const mediaRequestSchema = z.object({
           'tmdb',
           'custom',
           'youtube',
+          'x',
         ])
         .optional(),
       on: z.literal('light').optional(),
+      /** `none`: 404 instead of a placeholder, for slots with their own. */
+      fallback: z.literal('none').optional().catch(undefined),
       r: z.string().optional(),
       v: z.string().optional(),
       e: z

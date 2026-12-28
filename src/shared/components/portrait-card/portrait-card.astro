@@ -7,7 +7,8 @@
  * The cast card of the anime and manga pages: a 3:4 portrait with the badge
  * and name over a bottom fade, and a footer with one fact line. People are
  * always portrait rectangles; round images are kept for site users. The name
- * and facts are never cut.
+ * and facts are never cut. With `placeholder="staff-photo"` (a person or
+ * group) a missing picture shows their initials.
  *
  * @example
  * ```astro
@@ -23,6 +24,7 @@ import type { PortraitCardProps } from './types'
 const { name, nameSize = 'md', href, label, imageUrl, placeholder = 'character-portrait', badge, footerLabel, footerText, cornerImageUrl } =
   Astro.props as PortraitCardProps
 const Tag = href ? 'a' : 'div'
+const initials = placeholder === 'staff-photo' ? name : undefined
 const hasFooter = Boolean(footerLabel || footerText)
 ---
 
@@ -34,9 +36,9 @@ const hasFooter = Boolean(footerLabel || footerText)
   >
     <span class="on-media relative block aspect-3/4 overflow-hidden">
       {
-        imageUrl ? (
+        imageUrl || initials ? (
           <span class="absolute inset-0 transition-transform duration-500 ease-out group-hover/portrait:scale-105 motion-reduce:transition-none">
-            <Picture imageUrl={imageUrl} smallImageUrl={toLqipUrl(imageUrl)} sizes={MEDIA_CARD_SIZES} widths={MEDIA_CARD_WIDTHS} imageStyles="size-full" fit="portrait-crop-tall" width={240} height={320} alt="" />
+            <Picture imageUrl={imageUrl ?? ''} initials={initials} sizes={MEDIA_CARD_SIZES} widths={MEDIA_CARD_WIDTHS} imageStyles="size-full" fit="portrait-crop-tall" width={240} height={320} alt="" />
           </span>
         ) : (
           <MediaPlaceholder kind={placeholder} />
@@ -57,7 +59,7 @@ const hasFooter = Boolean(footerLabel || footerText)
           </span>
           {cornerImageUrl && (
             <span class="border-editorial-accent ring-surface-raised rounded-editorial relative -mt-7 h-14 w-10 shrink-0 overflow-hidden border-[3px] ring-[3px]">
-              <Picture imageStyles="size-full" imageUrl={cornerImageUrl} smallImageUrl={cornerImageUrl} width={40} height={56} alt="" placeholder="staff-photo" fit="object-cover object-top" />
+              <Picture imageStyles="size-full" imageUrl={cornerImageUrl} smallImageUrl={cornerImageUrl} width={40} height={56} alt="" placeholder="staff-photo" initials={footerText ?? undefined} fit="object-cover object-top" />
             </span>
           )}
         </span>

@@ -19,6 +19,7 @@ import type {
   QuickSearchGroup,
   QuickSearchRow,
 } from '@search/utils/search-rows'
+import { getPersonName } from '@search/utils/person-row'
 
 import { makeTrail, makeText } from './row-cells'
 const rowsById = new Map<string, QuickSearchRow>()
@@ -39,7 +40,8 @@ const makeOption = (row: QuickSearchRow) => {
     makeThumb(
       row.thumb,
       row.imageUrl,
-      row.type === 'studios' || row.type === 'magazines'
+      row.type === 'studios' || row.type === 'magazines',
+      getPersonName(row)
     ),
     makeText(row)
   )

@@ -10,6 +10,7 @@
    - base.css       scrollbars, scroll helpers, icon stroke, app shell grid
    - utilities.css  shared @apply classes: motifs, buttons, type scale
    - media.css      logo outline and the hatch placeholder plate
+   - initials.css   initials of a person or group without a picture
    - pixel-art.css  the colour mapping of the pixel illustrations
    - cards.css      score corner, record arc, manga spines
    - band.css       dithered raised bands and the margin tone
@@ -21,6 +22,7 @@
 @import "./base.css";
 @import "./utilities.css";
 @import "./media.css";
+@import "./initials.css";
 @import "./pixel-art.css";
 @import "./cards.css";
 @import "./band.css";

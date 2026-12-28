@@ -1,8 +1,9 @@
 /**
- * Showcase entry for the media placeholder plate.
+ * Showcase entries for the media placeholder and initials plates.
  *
  * @module shared/components/showcase/entries-placeholder
  */
+import { Initials } from '@components/initials'
 import { MediaPlaceholder } from '@components/media-placeholder'
 import {
   MEDIA_PLACEHOLDER_KINDS,
@@ -42,5 +43,20 @@ export const placeholderShowcaseEntries: readonly ShowcaseEntry[] = [
     ],
     stageClass:
       'aspect-2/3 w-60 overflow-hidden rounded-lg border border-border',
+  },
+  {
+    slug: 'initials',
+    title: 'Initials',
+    owner: 'shared',
+    summary: 'Initials plate of a person or group without a picture.',
+    component: Initials,
+    fixture: { name: 'Mercury, Freddie' },
+    controls: [{ name: 'name', label: 'Name', kind: 'text' }],
+    presets: [
+      { label: 'group', values: { name: 'I★Chu' } },
+      { label: 'japanese', values: { name: '水樹奈々' } },
+    ],
+    stageClass:
+      'relative aspect-3/4 w-60 overflow-hidden rounded-lg border border-border',
   },
 ]

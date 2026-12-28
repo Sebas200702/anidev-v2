@@ -27,6 +27,7 @@ import { EntityLinks } from '@people/components/entity-links'
 import { PeopleMediaSection } from '@people/components/media-section'
 import { buildPersonHref } from '@people/utils/people-href'
 import { buildSearchPath } from '@search/utils/search-url'
+import XPictureCredit from './x-picture-credit.astro'
 import { formatPersonName } from '@utils/person-name'
 import { TmdbCredit } from '@people/components/tmdb-credit'
 import PersonPanel from './panel.astro'
@@ -67,6 +68,7 @@ const languages = (stats?.languages ?? []).map(({ language }) => ({
   subtitleLang={subtitle?.lang}
   imageUrl={profile.imageUrl}
   imageAlt={name}
+  initials={name}
   imageShape="portrait"
   backdropUrl={sections.backdropUrl}
   stat={getPersonStat(profile, stats)}
@@ -84,6 +86,7 @@ const languages = (stats?.languages ?? []).map(({ language }) => ({
         </EntitySection>
       )
     }
+    {profile.pictureCredit && <XPictureCredit href={profile.pictureCredit} />}
     <EntityLinks links={profile.links} />
     <TagGroup id="language" title="Language" kanji="言語" tags={languages} />
   </Fragment>

@@ -126,3 +126,14 @@ matches a title or synonym of an anime or manga the person is credited on or
 voiced in, under the adult filter of the credits. Among several matches the
 main role wins, then popularity; a tie stays a chip. Cards order by
 popularity; the other names are plain chips; the count is the total.
+
+### Requirement: People without a picture
+
+Staff, authors, artists and groups without a picture, or with one that fails to
+load, SHALL show their initials (`/media/...?fallback=none` answers 404 instead
+of a placeholder). Characters and works keep their placeholder.
+
+### Requirement: Credit of an X portrait
+
+A person page whose portrait comes from X SHALL say "Profile picture from X",
+linking to the stored X link, and say nothing without one.
