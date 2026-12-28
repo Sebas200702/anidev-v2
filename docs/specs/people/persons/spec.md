@@ -146,6 +146,8 @@ biography below it, card grids are four wide on desktop, and no tab ends in a
 closing call to action. The information card SHALL state the number of songs of
 a person who has any.
 
+The artist page does the same: its About leads on the Overview.
+
 #### Scenario: Musician who is also staff
 
 - **WHEN** `counts.music` is above zero

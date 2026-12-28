@@ -4,7 +4,6 @@
  * @module domains/producer/mappers/producer-page/hero
  */
 import type { EntityHeroProps } from '@components/entity-page'
-import { buildMediaUrl } from '@media/mappers/media-url'
 
 /** The work a hero falls back to: its cover and banner stand in for a logo. */
 export interface HeroWork {
@@ -16,42 +15,45 @@ export interface HeroWork {
 
 type HeroImage = Pick<
   EntityHeroProps,
-  'imageUrl' | 'smallImageUrl' | 'imageAlt' | 'imageShape' | 'backdropUrl'
+  | 'imageUrl'
+  | 'smallImageUrl'
+  | 'imageAlt'
+  | 'imageShape'
+  | 'backdropUrl'
+  | 'plate'
 >
 
 /**
  * Logo contained on a plate when the page has one; otherwise the cover of its
  * most popular work (a studio or magazine without a logo still gets an image,
- * never a broken one). The backdrop is the one the page service picked.
+ * never a broken one), and with neither a plate with its name. The backdrop is
+ * the one the page service picked.
  *
- * @param input - Producer id and name, its logo URL (`null` without one), the
- *   top work and the backdrop URL (absent when no artwork exists)
- * @returns The image props of the hero; with neither logo nor work, the logo
- *   URL anyway, which the picture draws as the studio placeholder plate
+ * @param input - Producer name, its logo URL (`null` without one), the top
+ *   work and the backdrop URL (absent when no artwork exists)
+ * @returns The image props of the hero
  */
 export const buildHeroImage = ({
-  malId,
   name,
   logoUrl,
   topWork,
   backdropUrl,
 }: {
-  malId: number
   name: string
   logoUrl: string | null
   topWork: HeroWork | undefined
   backdropUrl?: string
 }): HeroImage => {
-  if (logoUrl || !topWork) {
+  if (logoUrl) {
     return {
-      imageUrl:
-        logoUrl ??
-        buildMediaUrl({ entity: 'studio', type: 'logo', entity_id: malId }),
+      imageUrl: logoUrl,
       imageAlt: `${name} logo`,
-      imageShape: logoUrl ? 'logo-art' : 'logo',
+      imageShape: 'logo-art',
       backdropUrl,
     }
   }
+  // No logo is known: none is requested, a miss counts against `/media`.
+  if (!topWork) return { plate: { name }, backdropUrl }
   return {
     imageUrl: topWork.imageUrl,
     smallImageUrl: topWork.smallImageUrl,

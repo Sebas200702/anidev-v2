@@ -12,6 +12,7 @@ import {
   ENTITY_CARD_GRID_WIDE,
 } from '@components/entity-page/constants'
 import { getWorkCardMeta } from '@people/components/work-card/helpers'
+import { PEOPLE_OVERVIEW_LIMITS } from '@people/page-constants'
 import { describe, expect, it } from 'vitest'
 
 const read = (path: string) =>
@@ -29,10 +30,11 @@ describe('character overview order', () => {
 
 describe('the section the information card follows on phones', () => {
   it.each([
-    'character-details/character-details',
-    'person-details/person-details',
+    `${PEOPLE}/character-details/character-details`,
+    `${PEOPLE}/person-details/person-details`,
+    'domains/music/components/artist-details/artist-details',
   ])('%s gives it to the lead slot', (file) => {
-    const source = read(`${PEOPLE}/${file}.astro`)
+    const source = read(`${file}.astro`)
     expect(source).toContain('slot="lead"')
     expect(source).toContain('hasLead={hasLead}')
   })
@@ -58,6 +60,18 @@ describe('card grids', () => {
   ])('%s keeps five', (file) => {
     const source = read(`domains/producer/components/${file}.astro`)
     expect(source).toContain('ENTITY_CARD_GRID_WIDE')
+  })
+})
+
+describe('overview previews', () => {
+  it('fill two rows of four', () => {
+    const { appearances, voices, roles } = PEOPLE_OVERVIEW_LIMITS
+    expect([appearances, voices, roles]).toEqual([8, 8, 8])
+  })
+
+  it('keep four on phones where View all covers the rest', () => {
+    const panel = read(`${PEOPLE}/person-details/panel.astro`)
+    expect(panel).toContain('PHONE_PREVIEW_CLASS')
   })
 })
 

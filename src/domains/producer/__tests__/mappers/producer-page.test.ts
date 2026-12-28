@@ -105,7 +105,6 @@ describe('buildHeroImage', () => {
   it('uses the logo contained, with the picked backdrop', () => {
     expect(
       buildHeroImage({
-        malId: 2,
         name: 'Kyoto Animation',
         logoUrl: '/logo',
         topWork: work,
@@ -120,22 +119,20 @@ describe('buildHeroImage', () => {
 
   it('leaves the backdrop out when none was picked', () => {
     expect(
-      buildHeroImage({ malId: 2, name: 'X', logoUrl: '/logo', topWork: work })
-        .backdropUrl
+      buildHeroImage({ name: 'X', logoUrl: '/logo', topWork: work }).backdropUrl
     ).toBeUndefined()
   })
 
-  it('falls back to the top work cover, then to the logo placeholder URL', () => {
+  it('falls back to the top work cover, then to a name plate', () => {
     expect(
-      buildHeroImage({ malId: 2, name: 'X', logoUrl: null, topWork: work })
+      buildHeroImage({ name: 'X', logoUrl: null, topWork: work })
     ).toMatchObject({ imageUrl: '/cover', imageShape: 'poster' })
-    expect(
-      buildHeroImage({
-        malId: 2,
-        name: 'X',
-        logoUrl: null,
-        topWork: undefined,
-      })
-    ).toMatchObject({ imageUrl: '/media/studio/2/logo', imageShape: 'logo' })
+    const bare = buildHeroImage({
+      name: 'X',
+      logoUrl: null,
+      topWork: undefined,
+    })
+    expect(bare.plate).toEqual({ name: 'X' })
+    expect(bare.imageUrl).toBeUndefined()
   })
 })
