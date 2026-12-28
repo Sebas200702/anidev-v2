@@ -7,7 +7,7 @@
  * so the default headers mimic a browser coming from MyAnimeList. Wikimedia
  * (Commons logos stored from Wikidata) does the opposite: its robot policy
  * answers a spoofed browser User-Agent with `429 We suspect this request is
- * automated`, and only serves clients that name themselves. MangaDex covers
+ * automated`, and only serves clients that name themselves and give a contact. MangaDex covers
  * answer a spoofed browser with an HTML page, so they get the honest name too.
  *
  * @see https://w.wiki/4wJS (Wikimedia User-Agent policy)
