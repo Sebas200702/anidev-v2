@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { FOOTER_LANGUAGES } from '@components/footer/constants'
+import { footerMessages } from '@components/footer/messages'
 
 const src = join(process.cwd(), 'src')
 const read = (path: string) =>
@@ -9,6 +9,7 @@ const read = (path: string) =>
 const header = read('layouts/components/header/header.astro')
 const footer = ['footer', 'footer-brand', 'footer-legal']
   .map((name) => read(`shared/components/footer/${name}.astro`))
+  .concat(read('shared/components/footer/messages.ts'))
   .join('\n')
 const styles = read('styles/pixel-edge.css')
 const tabs = read('shared/components/bottom-nav/bottom-nav.astro')
@@ -54,9 +55,12 @@ describe('footer board (variant C)', () => {
     expect(footer).not.toContain('Data from')
   })
 
-  it('lists the languages, which left the header', () => {
-    expect(FOOTER_LANGUAGES).toEqual(['ES', 'EN', '日本語'])
-    expect(footer).toContain('(current)')
+  it('switches language from the footer, with full page loads', () => {
+    expect(footer).toContain('LOCALES.map')
+    expect(footer).toContain('hreflang={tag}')
+    expect(footer).toContain('data-astro-reload')
+    expect(footerMessages('es-419').Legal).toBe('Legal')
+    expect(footerMessages('es-419').Browse).toBe('Explorar')
   })
 })
 

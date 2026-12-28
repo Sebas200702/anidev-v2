@@ -22,7 +22,7 @@ interface Rewriter {
 }
 
 const TARGETS = [
-  ['a[href]', 'href'],
+  ['a[href]:not([hreflang])', 'href'],
   ['form[action]', 'action'],
   ['link[rel="canonical"]', 'href'],
   ['meta[property="og:url"]', 'content'],

@@ -57,6 +57,3 @@ export const FOOTER_COLUMNS = [
     ],
   },
 ] as const
-
-/** Languages listed in the legal block (static; no switching yet). */
-export const FOOTER_LANGUAGES = ['ES', 'EN', '日本語'] as const

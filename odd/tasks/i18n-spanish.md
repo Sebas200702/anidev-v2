@@ -20,11 +20,17 @@ Out of scope: synopses, biographies, work titles and news articles. User-written
 - Own small typed dictionaries, English as the source. A missing key falls back to English.
 - Months, weekdays, numbers and relative dates come from `Intl`.
 
+## Glossary (es-419, draft for user review)
+
+- Address the reader as "tú".
+- Kept as is: anime, manga, AniDev, AniParty, opening, ending, OVA, ONA, shonen, shojo, seinen, josei.
+- Browse → Explorar · Docs → Documentación · FAQ → Preguntas frecuentes · News → Noticias.
+
 ## Tasks
 
-- [ ] **T1** (S4) — Spike: `/es` routing, internal links, HTML cache headers
-- [ ] **T2** (S1, S4) — Translation engine, language registry, key parity and stale checks
-- [ ] **T3** (S1, S6) — Shell and shared components in Spanish
+- [x] **T1** (S4) — Spike: `/es` routing, internal links, HTML cache headers (`bab0e87cb`)
+- [ ] **T2** (S1, S4) — Translation engine, language registry, key parity (`bab0e87cb`); stale checks pending
+- [ ] **T3** (S1, S6) — Shell and shared components in Spanish: header, footer and tab bar done; account menu, quick search, toaster, confirm and other shared pieces pending
 - [ ] **T4** (S1) — Closed dictionaries and `Intl` formats
 - [ ] **T5** (S1) — Domain interfaces
 - [ ] **T6** (S1) — System playlists, emails, OG images
@@ -38,3 +44,5 @@ Out of scope: synopses, biographies, work titles and news articles. User-written
 - **L1** (2026-12-28): original request, quoted in S1, S2 and S4.
 - **L2** (2026-12-28): S3 widened the scope to all text of our own; S5 added the sampled human review; S6 authorised starting with Spanish.
 - **L3** (2026-12-28): Engram mirror skipped: no Engram tool in this session.
+- **L4** (2026-12-28): `bun run test` on Windows fails 11 tests in 4 files this work does not touch (path separators, disk cache).
+- **L5** (2026-12-28): Links built by client scripts and islands are not prefixed yet (T5).
