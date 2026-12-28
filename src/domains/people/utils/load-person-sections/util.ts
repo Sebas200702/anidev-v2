@@ -12,6 +12,7 @@ import {
 } from '@people/services'
 import type { PersonProfile } from '@people/types'
 import type { PersonFilter } from '@people/utils/person-filter'
+import { markRejected } from '@lib/observability/load-failure'
 import { logger } from '@utils/logger-util'
 import { getFilteredTotal, loadFiltered, planLoads } from './load-plan'
 import type { PersonListPage, PersonSections } from './types'
@@ -62,32 +63,31 @@ export const loadPersonSections = async (
   const active = isOverview ? undefined : filter
   const isFiltered = active !== undefined
   const wants = planLoads(counts, tab, isFiltered)
-  const [stats, voices, anime, manga, backdrop, media, filtered] =
-    await Promise.allSettled([
-      personStatsService.getStats(malId),
-      wants.voices
-        ? personService.getVoices(malId, { page: at, limit: size })
-        : Promise.resolve({ value: EMPTY }),
-      wants.anime
-        ? personService.getCredits(malId, {
-            page: at,
-            limit: isOverview ? PEOPLE_OVERVIEW_LIMITS.credits : size,
-            medium: 'anime',
-          })
-        : Promise.resolve({ value: EMPTY }),
-      wants.manga
-        ? personService.getCredits(malId, {
-            page: at,
-            limit: isOverview ? PEOPLE_OVERVIEW_LIMITS.credits : size,
-            medium: 'manga',
-          })
-        : Promise.resolve({ value: EMPTY }),
-      peopleBackdropService.getPersonBackdropUrl(malId),
-      peopleMediaService.getGallery('staff', malId),
-      active
-        ? loadFiltered(malId, active, page)
-        : Promise.resolve({ value: [] }),
-    ])
+  const results = await Promise.allSettled([
+    personStatsService.getStats(malId),
+    wants.voices
+      ? personService.getVoices(malId, { page: at, limit: size })
+      : Promise.resolve({ value: EMPTY }),
+    wants.anime
+      ? personService.getCredits(malId, {
+          page: at,
+          limit: isOverview ? PEOPLE_OVERVIEW_LIMITS.credits : size,
+          medium: 'anime',
+        })
+      : Promise.resolve({ value: EMPTY }),
+    wants.manga
+      ? personService.getCredits(malId, {
+          page: at,
+          limit: isOverview ? PEOPLE_OVERVIEW_LIMITS.credits : size,
+          medium: 'manga',
+        })
+      : Promise.resolve({ value: EMPTY }),
+    peopleBackdropService.getPersonBackdropUrl(malId),
+    peopleMediaService.getGallery('staff', malId),
+    active ? loadFiltered(malId, active, page) : Promise.resolve({ value: [] }),
+  ])
+  markRejected(results)
+  const [stats, voices, anime, manga, backdrop, media, filtered] = results
   const statsValue = settle(stats, 'stats')
   const list = listOf(settle(filtered, 'filtered-list'))
   return {

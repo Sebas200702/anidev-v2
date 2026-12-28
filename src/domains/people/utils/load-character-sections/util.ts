@@ -9,6 +9,7 @@ import {
   peopleBackdropService,
   peopleMediaService,
 } from '@people/services'
+import { markRejected } from '@lib/observability/load-failure'
 import { logger } from '@utils/logger-util'
 import type { CharacterSections } from './types'
 
@@ -41,7 +42,7 @@ export const loadCharacterSections = async (
   // The first page of the appearances tab already carries the total and the
   // leading role, so the overview head is only a second fetch past page 1.
   const needsHead = !isTab || page > 1
-  const [head, list, counts, backdrop, media] = await Promise.allSettled([
+  const results = await Promise.allSettled([
     needsHead
       ? characterService.getAppearances(malId, {
           page: 1,
@@ -58,6 +59,8 @@ export const loadCharacterSections = async (
     peopleBackdropService.getCharacterBackdropUrl(malId),
     peopleMediaService.getGallery('character', malId),
   ])
+  markRejected(results)
+  const [head, list, counts, backdrop, media] = results
   const full =
     list.status === 'fulfilled' && list.value ? list.value.value : null
   if (list.status === 'rejected' && !needsHead) {

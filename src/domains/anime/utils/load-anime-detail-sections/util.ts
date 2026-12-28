@@ -17,6 +17,7 @@ import { animeStaffService } from '@anime/services/anime-staff'
 import { animeTimelineService } from '@anime/services/anime-timeline'
 import type { AnimeTimelineOrder } from '@anime/types'
 import type { AnimeDetailTab } from '@anime/utils/anime-detail-tab'
+import { markLoadFailure, markRejected } from '@lib/observability/load-failure'
 import { logger } from '@utils/logger-util'
 import { collectRelatedIds, pairRelatedCards } from './related'
 import { TAB_SECTIONS, type DetailSectionKey } from './tab-sections'
@@ -89,38 +90,42 @@ export const loadAnimeDetailSections = async (
       ? animeSourceMangaService.findSourceManga(malId)
       : null
   )
+  const results = await Promise.allSettled([
+    fullPromise,
+    load('characters', () =>
+      animeCharacterService.getAnimeCharacters(malId, ANIME_KNOWN)
+    ),
+    load('staff', () => animeStaffService.getAnimeStaff(malId, ANIME_KNOWN)),
+    load('media', () =>
+      animeMediaService.getMediaPage({
+        malId,
+        page: 1,
+        limit: ANIME_DETAIL_MEDIA_LIMIT,
+        ...ANIME_KNOWN,
+      })
+    ),
+    load('episodes', () =>
+      animeEpisodesService.getEpisodes({
+        malId,
+        page: 1,
+        limit: ANIME_DETAIL_EPISODES_LIMIT,
+        ...ANIME_KNOWN,
+      })
+    ),
+    load('timeline', () =>
+      animeTimelineService.getTimeline(malId, timelineOrder)
+    ),
+    relatedPromise,
+    sourceMangaPromise,
+  ])
+  markRejected(results)
   const [full, characters, staff, media, episodes, timeline, related, manga] =
-    await Promise.allSettled([
-      fullPromise,
-      load('characters', () =>
-        animeCharacterService.getAnimeCharacters(malId, ANIME_KNOWN)
-      ),
-      load('staff', () => animeStaffService.getAnimeStaff(malId, ANIME_KNOWN)),
-      load('media', () =>
-        animeMediaService.getMediaPage({
-          malId,
-          page: 1,
-          limit: ANIME_DETAIL_MEDIA_LIMIT,
-          ...ANIME_KNOWN,
-        })
-      ),
-      load('episodes', () =>
-        animeEpisodesService.getEpisodes({
-          malId,
-          page: 1,
-          limit: ANIME_DETAIL_EPISODES_LIMIT,
-          ...ANIME_KNOWN,
-        })
-      ),
-      load('timeline', () =>
-        animeTimelineService.getTimeline(malId, timelineOrder)
-      ),
-      relatedPromise,
-      sourceMangaPromise,
-    ])
+    results
 
   const fullValue = settle(full, 'full')
   if (!fullValue) return null
+  // Stale or assembled without its music.
+  if (fullValue.isStale) markLoadFailure(undefined)
 
   return {
     full: fullValue.value,

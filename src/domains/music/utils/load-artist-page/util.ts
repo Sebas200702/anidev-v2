@@ -13,6 +13,7 @@ import {
   ARTIST_PAGE_SIZES,
   type ArtistTab,
 } from '@music/utils/artist-page-tab'
+import { markRejected } from '@lib/observability/load-failure'
 import { logger } from '@utils/logger-util'
 import type { ArtistList, ArtistPageSections } from './types'
 
@@ -68,7 +69,7 @@ export const loadArtistPage = async (
   const isOverview = tab === 'overview'
   const needsSongs = isOverview || tab === 'songs'
   const needsAnime = isOverview || tab === 'anime'
-  const [songs, anime, voices, media] = await Promise.allSettled([
+  const results = await Promise.allSettled([
     needsSongs
       ? artistDetailService.getSongs(artist.id, getRequest(tab, 'songs', page))
       : skip,
@@ -83,6 +84,8 @@ export const loadArtistPage = async (
         ),
     artistMediaService.getGallery(artist.id),
   ])
+  markRejected(results)
+  const [songs, anime, voices, media] = results
   const loadedSongs = settle(songs, 'songs')
   const loadedAnime = settle(anime, 'anime')
   const loadedVoices = settle(voices, 'voices')

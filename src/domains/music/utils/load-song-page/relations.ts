@@ -8,6 +8,7 @@
  * wait for the first anime. Every lookup is optional: a failure drops that
  * part instead of failing the page.
  */
+import { markLoadFailure } from '@lib/observability/load-failure'
 import { animeMusicRepository } from '@music/repositories/anime-music'
 import { getMusicByAnimeId } from '@music/services/anime-music'
 import { artistDetailService } from '@music/services/artist-detail'
@@ -38,7 +39,10 @@ export interface SongRelations {
 
 /** A lookup that may fail without failing the page. */
 const optional = <T>(task: Promise<T>): Promise<T | null> =>
-  task.catch(() => null)
+  task.catch((error) => {
+    markLoadFailure(error)
+    return null
+  })
 
 const loadSongs = (artistId: number): Promise<MusicCard[]> =>
   artistDetailService
@@ -49,7 +53,10 @@ const loadSongs = (artistId: number): Promise<MusicCard[]> =>
 const loadAnimeSide = async (musicId: number) => {
   const [first] = await animeMusicRepository
     .findFirstAnimeByMusicIds([musicId])
-    .catch(() => [])
+    .catch((error) => {
+      markLoadFailure(error)
+      return []
+    })
   if (!first) return { anime: undefined, themes: null }
   const anime = {
     malId: first.malId,
