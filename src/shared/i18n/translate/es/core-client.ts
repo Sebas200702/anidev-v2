@@ -32,4 +32,8 @@ export const CORE_CLIENT: string[] = [
   'Could not restore {title}',
   '{title} removed from the list',
   'Your place is kept',
+  'Tomorrow',
+  'Times in your time zone: {city}, {offset}',
+  'Continue ep. {number}',
+  '{title} turned over',
 ]

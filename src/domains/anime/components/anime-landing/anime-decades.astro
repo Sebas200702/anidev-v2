@@ -22,6 +22,9 @@ const sizes = [
   '42vw',
 ].join(', ')
 const t = translator(Astro.locals.locale)
+/** `80s` in the page language. */
+const decade = (label: string) =>
+  t('{decade}s', { decade: label.slice(0, -1) })
 ---
 
 <section aria-labelledby="anime-decades" class="flex min-w-0 flex-col gap-4">
@@ -30,7 +33,7 @@ const t = translator(Astro.locals.locale)
     {
       decades.map(({ label, href, anime }) => (
         <li class="flex min-w-0 snap-start">
-          <CardTile title={anime.title} href={href} label={`${label}: ${anime.title}`} meta={`${label} · ${anime.year}`} class="max-w-none!">
+          <CardTile title={anime.title} href={href} label={`${decade(label)}: ${anime.title}`} meta={`${decade(label)} · ${anime.year}`} class="max-w-none!">
             <Picture imageUrl={anime.imageUrl} smallImageUrl={toLqipUrl(anime.imageUrl)} alt="" imageStyles="size-full object-cover object-top" sizes={sizes} widths={MEDIA_CARD_WIDTHS} />
           </CardTile>
         </li>

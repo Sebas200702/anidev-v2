@@ -5,6 +5,7 @@
  * @module domains/anime/components/anime-landing/season-shelf
  * @remarks The tabs are links (`?season=`), so they work without scripts.
  */
+import { localizeValue } from '@shared/i18n/format'
 import { translator } from '@shared/i18n/translate'
 import { AnimeCard } from '@anime/components/anime-card'
 import { SHELF_RAIL_SIZES, ShelfRail } from '@components/shelf-rail'
@@ -24,7 +25,7 @@ const t = translator(Astro.locals.locale)
             aria-current={tab.isSelected ? 'true' : undefined}
             class="text-on-surface-muted border-border-strong aria-current:bg-brand-700 aria-current:text-on-brand hover:text-on-surface focus-visible:outline-focus grid min-h-10 flex-1 place-items-center border-r-2 px-3.5 text-sm whitespace-nowrap last:border-r-0 focus-visible:-outline-offset-2 sm:px-5"
           >
-            {tab.label}
+            {localizeValue(Astro.locals.locale, tab.label)}
           </a>
         ))
       }

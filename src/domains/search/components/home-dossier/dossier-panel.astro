@@ -20,6 +20,7 @@ import { toLqipUrl } from '@utils/media-variant'
 import { IconListDetails, IconTrophy } from '@components/icon/icons'
 import { DOSSIER_KINDS, DOSSIER_MAX_FIELDS } from './constants'
 import { getDossierTopHref } from './helpers'
+import { dossierFact } from './localize'
 import type { DossierEntryProps as Props } from './types'
 
 const { entry } = Astro.props as Props
@@ -55,16 +56,16 @@ const t = translator(Astro.locals.locale)
     </div>
     {entry.altTitle && <p class="text-on-surface-muted text-sm max-lg:hidden">{entry.altTitle}</p>}
     <p class="trend-metric font-label text-on-surface-muted text-11 font-bold tracking-[0.2em] uppercase">
-      <b class="text-on-surface mr-2 text-2xl tracking-normal tabular-nums lg:text-3xl">{entry.metric.value}</b>{entry.metric.label}
+      <b class="text-on-surface mr-2 text-2xl tracking-normal tabular-nums lg:text-3xl">{entry.metric.value}</b>{t(entry.metric.label)}
     </p>
     {entry.synopsis && <p class="trend-wide text-on-surface font-body line-clamp-2 text-13 leading-relaxed lg:line-clamp-3 lg:text-sm">{entry.synopsis}</p>}
     <dl class="trend-wide grid w-full grid-cols-2 gap-x-3.5 gap-y-1.5 text-13 lg:gap-x-4.5">
-      {entry.fields.slice(0, DOSSIER_MAX_FIELDS).map(({ key, value, isScore }) => (
+      {entry.fields.slice(0, DOSSIER_MAX_FIELDS).map((field) => { const { label: key, text } = dossierFact(Astro.locals.locale, field); return (
         <div class="grid min-w-0 grid-cols-[64px_minmax(0,1fr)] items-baseline gap-2 lg:grid-cols-[72px_minmax(0,1fr)]">
           <dt class="font-label text-brand-300 truncate text-10 font-bold tracking-[0.14em] uppercase">{key}</dt>
-          <dd class:list={['truncate', isScore ? 'text-warning font-bold' : 'text-on-surface']}>{value}</dd>
+          <dd class:list={['truncate', field.isScore ? 'text-warning font-bold' : 'text-on-surface']}>{text}</dd>
         </div>
-      ))}
+      )})}
     </dl>
     <ul class="trend-wide mt-1 flex flex-wrap gap-3 max-md:w-full max-md:flex-nowrap" aria-label={t('Actions')}>
       <li class="max-md:flex-1"><a href={entry.href} class="button-primary max-md:w-full max-md:justify-center"><Icon icon={IconListDetails} aria-hidden="true" class="size-5" />{t('View details')}</a></li>

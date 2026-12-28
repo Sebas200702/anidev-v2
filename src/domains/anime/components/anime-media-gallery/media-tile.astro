@@ -49,11 +49,13 @@ const t = translator(Astro.locals.locale)
 const { item, shape, title, backdropUrl, hasPreview, trailerYoutubeId, hasKindTag, isLogo } =
   Astro.props as Props
 const isVideo = isVideoMedia(item)
-const kindLabel = isVideo
-  ? 'Trailer'
-  : (item.label ??
-    MEDIA_TYPE_LABELS[item.mediaType.toLowerCase()] ??
-    `${item.mediaType.charAt(0).toUpperCase()}${item.mediaType.slice(1)}`)
+const kindLabel = t(
+  isVideo
+    ? 'Trailer'
+    : (item.label ??
+        MEDIA_TYPE_LABELS[item.mediaType.toLowerCase()] ??
+        `${item.mediaType.charAt(0).toUpperCase()}${item.mediaType.slice(1)}`)
+)
 const isArt = isLogo || isTransparentArt(item)
 const imageUrl = isVideo ? backdropUrl : item.url
 const trailerId = getTileTrailerId(item, trailerYoutubeId)
@@ -62,7 +64,7 @@ const Tag = trailerRef ? 'button' : 'a'
 const linkProps = trailerRef
   ? {
       type: 'button' as const,
-      'aria-label': `Play ${kindLabel} of ${title}`,
+      'aria-label': t('Play {kind} of {title}', { kind: kindLabel, title }),
       'data-trailer-launch': trailerRef.id,
       'data-trailer-title': `${title} · ${kindLabel}`,
       'data-trailer-subtitle': title,
@@ -72,10 +74,13 @@ const linkProps = trailerRef
   ? {
       target: '_blank',
       rel: 'noopener',
-      'aria-label': `${kindLabel} of ${title} (opens in a new tab)`,
+      'aria-label': t('{kind} of {title} (opens in a new tab)', {
+        kind: kindLabel,
+        title,
+      }),
     }
   : {
-      'aria-label': t('View {kind} of {title}', { kind: t(kindLabel), title }),
+      'aria-label': t('View {kind} of {title}', { kind: kindLabel, title }),
       'data-viewer-group': VIEWER_GROUP,
       'data-viewer-title': `${kindLabel} — ${title}`,
       'data-viewer-download-name': getDownloadName(item, title),
@@ -132,7 +137,7 @@ const linkProps = trailerRef
         href={item.url}
         target="_blank"
         rel="noopener noreferrer"
-        aria-label={`Open on YouTube: ${kindLabel} of ${title} (opens in a new tab)`}
+        aria-label={t('Open on YouTube: {kind} of {title} (opens in a new tab)', { kind: kindLabel, title })}
         title={t('Open on YouTube')}
         class="bg-surface/85 text-on-surface hover:bg-surface focus-visible:outline-focus rounded-editorial absolute top-2 right-2 grid size-11 place-items-center md:size-8 focus-visible:outline-2 focus-visible:outline-offset-2"
       >

@@ -19,6 +19,7 @@
  *   viewAllHref="/anime/1/cowboy-bebop/related" />
  * ```
  */
+import { catalogDictionary, catalogLabel } from '@shared/i18n/catalog'
 import { translator } from '@shared/i18n/translate'
 import AnimeCard from '@anime/components/anime-card/anime-card.astro'
 import {
@@ -44,6 +45,7 @@ const { related, limit, phoneLimit, viewAllHref } = Astro.props as Props
 const { shown, total, hasMore } = summarizeItems(related, limit, phoneLimit)
 const isFull = limit === undefined
 const t = translator(Astro.locals.locale)
+const catalog = catalogDictionary(Astro.locals.locale)
 ---
 
 <DetailSection
@@ -51,7 +53,7 @@ const t = translator(Astro.locals.locale)
   title={t('Related')}
   viewAllHref={hasMore ? viewAllHref : undefined}
   viewAllLabel={t('View all {count}', { count: total })}
-  count={isFull ? `${total} ${total === 1 ? 'title' : 'titles'}` : undefined}
+  count={isFull ? t(total === 1 ? '{count} title' : '{count} titles', { count: total }) : undefined}
   view={isFull ? 'grid' : undefined}
   defaultView="grid"
 >
@@ -61,7 +63,7 @@ const t = translator(Astro.locals.locale)
         shown.map(({ relation, anime }) => (
           <li class="flex min-w-0 flex-col gap-2 [&>.anime-card]:max-w-none [&_[data-card-part=meta]]:hidden">
             <AnimeCard anime={anime} />
-            <p class="card-meta">{relation}</p>
+            <p class="card-meta">{catalogLabel(catalog, relation)}</p>
           </li>
         ))
       }

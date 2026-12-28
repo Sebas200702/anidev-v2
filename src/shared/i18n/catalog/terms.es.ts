@@ -15,6 +15,7 @@ export const TERMS_ES: Record<string, string> = {
   cancelled: 'Cancelado',
   movie: 'Película',
   special: 'Especial',
+  'tv special': 'Especial de TV',
   light_novel: 'Novela ligera',
   'light novel': 'Novela ligera',
   novel: 'Novela',

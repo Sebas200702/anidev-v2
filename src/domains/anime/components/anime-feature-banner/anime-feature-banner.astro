@@ -27,13 +27,16 @@ import './reco.css'
 import './reco-wide.css'
 
 const { feature, headingId } = Astro.props as Props
-const view = buildAnimeFeatureView(feature)
-const kicker = ['Recommended', view.genreLabel].filter(Boolean).join(' · ')
+const t = translator(Astro.locals.locale)
+const view = buildAnimeFeatureView(feature, Astro.locals.locale)
+const kicker = [t('Recommended'), view.genreLabel].filter(Boolean).join(' · ')
 const facts = [
   feature.score ? `★ ${feature.score}` : '',
   view.seasonLabel,
   view.formatLabel,
-  view.membersLabel ? `${view.membersLabel} members` : '',
+  view.membersLabel
+    ? t('{count} members', { count: view.membersLabel })
+    : '',
 ].filter(Boolean)
 const poster = buildMediaUrl({
   entity: 'anime',
@@ -43,7 +46,6 @@ const poster = buildMediaUrl({
   source: 'myanimelist',
 })
 const wordmark = 'font-heading text-on-surface line-clamp-3 text-[clamp(26px,4vw,52px)] leading-[1.05] font-bold uppercase [text-shadow:4px_4px_0_var(--color-surface)]'
-const t = translator(Astro.locals.locale)
 ---
 
 <section aria-labelledby={headingId} class="flex flex-col gap-5">

@@ -29,6 +29,10 @@ interface Props {
 const { entries } = Astro.props as Props
 const short = getWatchOrderShortLabel(entries)
 const t = translator(Astro.locals.locale)
+const [position, total] = short?.split('/') ?? []
+const label = short
+  ? t('Watch order, {position} of {total}', { position, total })
+  : t('Watch order')
 ---
 
 {
@@ -37,7 +41,7 @@ const t = translator(Astro.locals.locale)
       href="#watch-order"
       data-watch-order-link
       class="button-secondary"
-      aria-label={short ? `Watch order, ${short.replace('/', ' of ')}` : 'Watch order'}
+      aria-label={label}
     >
       <Icon icon={IconListNumbers} aria-hidden="true" class="size-4" strokeWidth={2} />
       <span>{t('Watch order')}</span>

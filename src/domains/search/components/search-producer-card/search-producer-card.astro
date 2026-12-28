@@ -29,5 +29,5 @@ const total = count && localizeRowMeta(words, count)
 
 <CardTile title={row.title} href={row.href} shape="square" meta={label}>
   <LogoArt name={row.title} imageUrl={row.imageUrl} sizes="240px" priority={priority} />
-  {count && <p slot="under" class="card-meta">{count}</p>}
+  {total && <p slot="under" class="card-meta">{total}</p>}
 </CardTile>

@@ -4,6 +4,7 @@
  *
  * @module domains/music/components/music-landing/by-anime
  */
+import { localizeUnknown } from '@shared/i18n/format'
 import Picture from '@components/picture/picture.astro'
 import { SectionHeading } from '@components/section-heading'
 import { getMusicRoute } from '@player/utils/music-item'
@@ -36,7 +37,7 @@ const { sets } = Astro.props as Props
                     <a href={getMusicRoute(song.id, song.title)} class="hover:text-focus grid grid-cols-[2.75rem_minmax(0,1fr)] items-center gap-2 py-2">
                       <span class="font-label text-brand-300 text-11 font-bold">{label}</span>
                       <span class="min-w-0">
-                        <b class="font-heading block text-sm leading-snug">{song.title}</b>
+                        <b class="font-heading block text-sm leading-snug">{localizeUnknown(Astro.locals.locale, song.title)}</b>
                         <small class="font-label text-on-surface-muted block text-11 uppercase">{song.artists.map((artist) => artist.name).join(', ')}</small>
                       </span>
                     </a>

@@ -48,6 +48,7 @@ export const buildCharacterPageMeta = (
     id: profile.malId,
     name,
     tab,
+    locale,
     description: buildCharacterDescription(profile, locale),
     href: buildCharacterHref(profile, tab),
   })
@@ -65,6 +66,7 @@ export const buildPersonPageMeta = (
     id: profile.malId,
     name,
     tab,
+    locale,
     description: buildPersonDescription(profile, locale),
     href: buildPersonHref(profile, tab),
   })

@@ -17,6 +17,7 @@
  *   viewAllHref="/anime/1/cowboy-bebop/staff" />
  * ```
  */
+import { localizeRole } from '@shared/i18n/catalog'
 import { translator } from '@shared/i18n/translate'
 import { buildPersonHref } from '@people/utils/people-href'
 import { formatPersonName } from '@utils/person-name'
@@ -51,7 +52,7 @@ const t = translator(Astro.locals.locale)
   title={t('Staff')}
   viewAllHref={hasMore ? viewAllHref : undefined}
   viewAllLabel={t('View all {count}', { count: total })}
-  count={isFull ? `${total} people` : undefined}
+  count={isFull ? t('{count} people', { count: total }) : undefined}
   view={isFull ? defaultView : undefined}
   defaultView={defaultView}
 >
@@ -70,7 +71,9 @@ const t = translator(Astro.locals.locale)
             title={formatPersonName(person.name)}
             href={buildPersonHref(person)}
             imageUrl={person.imageUrl}
-            meta={getPositionLines(positions).join(' · ')}
+            meta={getPositionLines(positions)
+              .map((line) => localizeRole(Astro.locals.locale, line))
+              .join(' · ')}
           />
         </li>
       ))

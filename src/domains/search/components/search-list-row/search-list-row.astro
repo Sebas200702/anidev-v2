@@ -11,6 +11,7 @@
  * score, plus the add-to-queue icon beside the link (it asks which episodes
  * or chapters). A row with neither ends in an arrow.
  */
+import { localizeUnknown } from '@shared/i18n/format'
 import { localizeRowMeta, localizeTag } from '@search/utils/localize-row'
 import { serverWords } from '@search/utils/server-words'
 import { CardRow } from '@components/card-row'
@@ -42,7 +43,7 @@ const thumb = row.thumb === 'book' ? 'book' : isTall ? 'portrait' : 'square'
 ---
 
 <CardRow
-  title={row.title}
+  title={localizeUnknown(Astro.locals.locale, row.title)}
   titleEnglish={row.titleEnglish}
   titleJapanese={row.titleJapanese}
   href={row.href}

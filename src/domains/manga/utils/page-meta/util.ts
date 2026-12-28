@@ -33,6 +33,7 @@ export const buildMangaPageMeta = (
     id: manga.malId,
     name: manga.title,
     tab,
+    locale,
     description: buildMangaDescription(manga, locale),
     href: buildEntityHref(
       { section: 'manga', malId: manga.malId, slug: manga.slug },

@@ -60,6 +60,7 @@ export const buildStudioPageMeta = (
     id: studio.malId,
     name: studio.name,
     tab,
+    locale,
     description: buildStudioDescription(studio, locale),
     href: buildEntityHref(
       { section: 'studio', malId: studio.malId, slug: studio.slug },
@@ -78,6 +79,7 @@ export const buildMagazinePageMeta = (
     id: magazine.malId,
     name: magazine.name,
     tab,
+    locale,
     description: buildMagazineDescription(magazine, locale),
     href: buildEntityHref(
       { section: 'magazine', malId: magazine.malId, slug: magazine.slug },

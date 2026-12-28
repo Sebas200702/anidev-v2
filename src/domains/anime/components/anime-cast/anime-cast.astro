@@ -17,6 +17,7 @@
  *   viewAllHref="/anime/1/cowboy-bebop/characters" />
  * ```
  */
+import { catalogDictionary, catalogLabel } from '@shared/i18n/catalog'
 import { translator } from '@shared/i18n/translate'
 import {
   getDetailCardGrid,
@@ -58,6 +59,7 @@ const voiced = language ? [language] : []
 // The default language stays out of the page links.
 const linked = language?.id === languages[0]?.id ? undefined : language?.id
 const t = translator(Astro.locals.locale)
+const catalog = catalogDictionary(Astro.locals.locale)
 ---
 
 <SpoilerCover />
@@ -67,7 +69,7 @@ const t = translator(Astro.locals.locale)
   title={t('Characters & cast')}
   viewAllHref={hasMore ? viewAllHref : undefined}
   viewAllLabel={t('View all {count}', { count: total })}
-  count={isFull ? `${total} characters` : undefined}
+  count={isFull ? t('{count} characters', { count: total }) : undefined}
   view={isFull ? 'grid' : undefined}
   defaultView="grid"
 >
@@ -82,7 +84,7 @@ const t = translator(Astro.locals.locale)
               aria-current={id === language?.id ? 'true' : undefined}
               class:list={[CAST_CHIP_CLASS, id === language?.id && 'border-editorial-accent bg-editorial-accent text-on-brand hover:text-on-brand']}
             >
-              {label}
+              {catalogLabel(catalog, label)}
               <span class:list={['ml-1 font-normal', id === language?.id ? 'text-on-brand/80' : 'text-on-surface-subtle']}>{count}</span>
             </a>
           ))}

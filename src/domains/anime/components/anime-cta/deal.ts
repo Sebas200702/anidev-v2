@@ -6,6 +6,10 @@
  * hand is drawn here from the season pool it carries. "Deal again" asks the
  * server for a new one, and falls back to that pool when it cannot.
  */
+import { pageLocale } from '@shared/i18n/client'
+import { localizeHref } from '@shared/i18n/path'
+import { clientText } from '@shared/i18n/translate/client'
+
 const HAND = 3
 const PARTIAL = '/partials/pick/anime'
 
@@ -51,7 +55,8 @@ const dealFromServer = async (form: HTMLFormElement): Promise<boolean> => {
     ),
   ].map((input) => input.id.replace('tonight-', ''))
   try {
-    const response = await fetch(`${PARTIAL}?exclude=${exclude.join(',')}`)
+    const url = `${PARTIAL}?exclude=${exclude.join(',')}`
+    const response = await fetch(localizeHref(url, pageLocale()))
     if (!response.ok) return false
     const html = await response.text()
     if (!html.includes('data-cta-card')) return false
@@ -71,7 +76,8 @@ const bind = (form: HTMLFormElement, random: () => number) => {
   form.addEventListener('change', (event) => {
     const card = (event.target as Element).closest('[data-cta-card]')
     const title = card?.querySelector('h3')?.textContent
-    if (status && title) status.textContent = `${title} turned over`
+    if (status && title)
+      status.textContent = clientText('{title} turned over', { title })
   })
   form.addEventListener('reset', async () => {
     if (status) status.textContent = ''

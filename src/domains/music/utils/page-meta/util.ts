@@ -50,6 +50,7 @@ export const buildArtistPageMeta = (
     id: artist.id,
     name: artist.name,
     tab,
+    locale,
     description: buildArtistDescription(artist.name, locale),
     href: buildArtistTabHref({ id: artist.id, slug, tab }),
   })

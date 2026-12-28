@@ -23,6 +23,8 @@ import {
 } from '@anime/utils/anime-detail-tab'
 import { tabOfClick } from './click-target'
 import { bindTabIndicator } from './indicator'
+import { pageLocale } from '@shared/i18n/client'
+import { localizeHref } from '@shared/i18n/path'
 import { cachePanel, fetchPanel } from './panel-cache'
 import { slidePanel } from './slide'
 import { revealActiveTab } from '@components/entity-page/tab-scroll'
@@ -82,7 +84,10 @@ const bindTabs = (nav: HTMLElement, panel: HTMLElement) => {
     // The timeline order (`?order=story`) rides along between tabs.
     const query = new URLSearchParams(window.location.search).get('order')
     const suffix = query === 'story' ? '?order=story' : ''
-    const pageHref = buildAnimeTabHref({ ...target, tab }) + suffix
+    const pageHref = localizeHref(
+      buildAnimeTabHref({ ...target, tab }) + suffix,
+      pageLocale()
+    )
     const id = ++request
     panel.setAttribute('aria-busy', 'true')
     const html = await fetchPanel(

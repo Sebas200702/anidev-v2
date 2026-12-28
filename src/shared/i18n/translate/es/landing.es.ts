@@ -30,4 +30,11 @@ export const LANDING_ES: Record<string, string> = {
   'MyAnimeList rank': 'Puesto en MyAnimeList',
   '{count} in 24 h': '{count} en 24 h',
   'View {kind} of {title}': 'Ver {kind} de {title}',
+  Tomorrow: 'Mañana',
+  'Times in Japan time (JST)': 'Horarios en hora de Japón (JST)',
+  'Times in your time zone: {city}, {offset}':
+    'Horarios en tu zona horaria: {city}, {offset}',
+  'Popular {genre}': 'Popular: {genre}',
+  '{title} turned over': '{title} volteada',
+  'Pick|tonight’s|anime': 'Elige el|anime de|esta noche',
 }

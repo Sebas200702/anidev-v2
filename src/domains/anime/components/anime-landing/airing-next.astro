@@ -6,6 +6,7 @@
  * @remarks The page is edge cached, so it carries every slot of the next 36
  * hours in Japan time and the browser picks the next six in the viewer's zone.
  */
+import { localizeValue } from '@shared/i18n/format'
 import { translator } from '@shared/i18n/translate'
 import { CardRow } from '@components/card-row'
 import Picture from '@components/picture/picture.astro'
@@ -30,7 +31,7 @@ const t = translator(Astro.locals.locale)
   <SectionHeading headingId="airing-next" title={t('Airing next')} kanji="放送" viewAllHref="/calendar" viewAllVariant="text" viewAllLabel={t('Full calendar')} />
   <div class="grid items-center gap-4 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-10">
     <div class="min-w-0">
-      <p data-airing-zone class="plate-label mb-2">Times in Japan time (JST)</p>
+      <p data-airing-zone class="plate-label mb-2">{t('Times in Japan time (JST)')}</p>
       <p data-airing-empty class="text-on-surface-muted text-sm" hidden={slots.length > 0}>{t('No upcoming episode is known.')}</p>
       <ol class="grid content-start gap-x-8 md:grid-flow-col md:grid-cols-2 md:grid-rows-3" hidden={slots.length === 0}>
         {
@@ -42,7 +43,7 @@ const t = translator(Astro.locals.locale)
                   <time datetime={new Date(slot.at).toISOString()}>{formatClock(zonedParts(slot.at, JST_ZONE).minutes)}</time>
                   {' · '}
                   <span data-airing-day>{dayLabel(slot.at, now, JST_ZONE)}</span>
-                  {` · ${[slot.type, slot.score?.toFixed(2)].filter(Boolean).join(' · ')}`}
+                  {` · ${[slot.type && localizeValue(Astro.locals.locale, slot.type), slot.score?.toFixed(2)].filter(Boolean).join(' · ')}`}
                 </span>
               </CardRow>
             </li>

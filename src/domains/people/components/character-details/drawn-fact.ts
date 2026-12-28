@@ -11,6 +11,13 @@ import type { Locale } from '@shared/i18n/locales'
 import { translator } from '@shared/i18n/translate'
 
 const MORE = / \+(\d+) more$/
+/** Rows that list common words; other biography rows stay as written. */
+const WORD_LABELS = new Set([
+  'Occupation',
+  'Species',
+  'Hair color',
+  'Eye color',
+])
 
 export const drawnFact = (
   { label, value }: AboutFact,
@@ -21,7 +28,14 @@ export const drawnFact = (
   }
   if (label === 'Birthday') return localizeDateText(locale, value)
   const t = translator(locale)
-  return value.replace(
+  const listed = WORD_LABELS.has(label)
+    ? value
+        .replace(MORE, '')
+        .split(', ')
+        .map((word) => t(word))
+        .join(', ') + (MORE.exec(value)?.[0] ?? '')
+    : value
+  return listed.replace(
     MORE,
     (_, count: string) => ` ${t('+{count} more', { count })}`
   )

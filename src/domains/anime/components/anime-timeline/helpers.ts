@@ -6,6 +6,9 @@
 import { getWatchOrderMeta } from '@anime/components/anime-watch-order/helpers'
 import type { AnimeTimeline, AnimeTimelineBranchKind } from '@anime/types'
 import type { OrderListEntry } from '@components/order-list/types'
+import { localizeValue } from '@shared/i18n/format'
+import type { Locale } from '@shared/i18n/locales'
+import { translator } from '@shared/i18n/translate'
 import type { TimelineGroup } from './types'
 
 /**
@@ -35,8 +38,10 @@ const KIND_LABELS: Record<AnimeTimelineBranchKind, string> = {
 }
 
 /** Visible label of a branch kind. */
-export const getBranchKindLabel = (kind: AnimeTimelineBranchKind): string =>
-  KIND_LABELS[kind]
+export const getBranchKindLabel = (
+  kind: AnimeTimelineBranchKind,
+  locale?: Locale
+): string => translator(locale)(KIND_LABELS[kind])
 
 /** `Fall 2023` as its year and season; either may be unknown. */
 const splitPremiere = (premiered: string | null) => {
@@ -49,7 +54,10 @@ const splitPremiere = (premiered: string | null) => {
  * The watch order as the shared order list draws it: main titles in order,
  * each with its side stories and alternatives.
  */
-export const toOrderListEntries = (timeline: AnimeTimeline): OrderListEntry[] =>
+export const toOrderListEntries = (
+  timeline: AnimeTimeline,
+  locale?: Locale
+): OrderListEntry[] =>
   groupTimelineByAnchor(timeline).map(({ entry, branches }) => ({
     href: entry.href,
     title: entry.title,
@@ -64,6 +72,9 @@ export const toOrderListEntries = (timeline: AnimeTimeline): OrderListEntry[] =>
       title: branch.title,
       titleEnglish: branch.titleEnglish,
       imageUrl: branch.smallImageUrl,
-      meta: `${getBranchKindLabel(branch.kind)} · ${getWatchOrderMeta(branch)}`,
+      meta: localizeValue(
+        locale,
+        `${getBranchKindLabel(branch.kind, locale)} · ${getWatchOrderMeta(branch)}`
+      ),
     })),
   }))

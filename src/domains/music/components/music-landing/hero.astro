@@ -6,6 +6,7 @@
  * @module domains/music/components/music-landing/hero
  * @remarks Full bleed: the page places it outside its gutter.
  */
+import { localizeUnknown } from '@shared/i18n/format'
 import '@styles/landing.css'
 import { Icon } from '@components/icon'
 import { IconPlayerPlay, IconSearch } from '@components/icon/icons'
@@ -44,7 +45,7 @@ const isLong = (song?.title.length ?? 0) > 22
     <div class="page-gutter relative z-1 flex flex-col items-start gap-3 pt-75 pb-10 min-[43.75rem]:max-w-[calc(660*var(--u))] min-[43.75rem]:gap-[calc(22*var(--u))] min-[43.75rem]:pt-[calc(80*var(--u))]">
       <p class="bg-brand-800 text-on-surface font-label rounded-editorial px-3.5 py-2 text-11 font-bold tracking-[0.3em] uppercase md:text-15">{song ? t('Opening 1 · featured song') : t('Openings and endings')}</p>
       <h1 class:list={['font-heading text-on-surface leading-[0.94] font-bold tracking-[-0.05em] wrap-anywhere uppercase [text-shadow:3px_3px_0_var(--color-surface)] min-[43.75rem]:[text-shadow:0.07em_0.07em_0_var(--color-surface)]', isLong ? 'text-32 min-[43.75rem]:text-[calc(64*var(--u))]' : 'text-42 min-[43.75rem]:text-[calc(100*var(--u))]']}>
-        {song ? song.title : t('Music')}
+        {song ? localizeUnknown(Astro.locals.locale, song.title) : t('Music')}
       </h1>
       {
         song && (

@@ -14,6 +14,7 @@
  * title below it. With "Anime titles as: Text" (`data-anime-title="text"` on
  * `<html>`, see `settings-display.css`) the logo hides and the title grows.
  */
+import { catalogDictionary, catalogLabel } from '@shared/i18n/catalog'
 import { localizeValue } from '@shared/i18n/format'
 import { translator } from '@shared/i18n/translate'
 import { Icon } from '@components/icon'
@@ -29,6 +30,7 @@ const { item, theme = {}, priority = true } = Astro.props as Props
 const season = item.season.charAt(0).toUpperCase() + item.season.slice(1)
 const genres = pickHeroGenres(item.genres)
 const t = translator(Astro.locals.locale)
+const catalog = catalogDictionary(Astro.locals.locale)
 ---
 
 <header class="flex w-full flex-col items-start gap-3">
@@ -43,7 +45,7 @@ const t = translator(Astro.locals.locale)
               href={toNavigableUrl(genre.url ?? '')}
               class="border-border-strong text-on-surface-muted hover:text-on-surface hover:border-on-surface rounded-editorial bg-surface/50 inline-block border px-2 py-0.5 text-11 tracking-[0.08em] transition-colors"
             >
-              #{genre.name}
+              #{catalogLabel(catalog, genre.name ?? '')}
             </a>
           </li>
         ))}

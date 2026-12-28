@@ -63,7 +63,7 @@ const t = translator(Astro.locals.locale)
   title={anime.title}
   titleEnglish={anime.titleEnglish}
   titleJapanese={anime.titleJapanese}
-  meta={meta}
+  meta={localizeValue(Astro.locals.locale, meta)}
 >
   {
     anime.imageUrl ? (

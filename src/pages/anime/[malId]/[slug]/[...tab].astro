@@ -138,7 +138,9 @@ const t = translator(Astro.locals.locale)
             <ShareButton
               url={resolution.anime.url}
               title={resolution.anime.title}
-              text={resolution.anime.shareText}
+              text={t('Check out {title} on AniDev!', {
+                title: resolution.anime.title,
+              })}
             />
           </Fragment>
         </AnimeDetails>

@@ -26,7 +26,7 @@ const t = translator(Astro.locals.locale)
   <span aria-hidden="true" class="cta-plane"></span>
   <div class="relative grid items-center gap-8 lg:grid-cols-[minmax(0,40rem)_minmax(0,1fr)] lg:gap-16">
     <div class="flex min-w-0 flex-col gap-5 lg:gap-7">
-      <CtaHeading id={headingId} title={[t('Find that'), t('one.')]} size="lg" />
+      <CtaHeading id={headingId} title={[t('What are you'), t('looking for?')]} size="lg" />
       <div class="flex flex-col gap-3 xl:flex-row xl:items-stretch">
         <form action="/search" method="get" role="search" class="border-surface bg-on-surface shadow-[8px_8px_0_0_var(--color-surface)] flex h-14 min-w-0 flex-1 border-4 xl:h-16">
           <input type="search" name="q" aria-label={t('Anime, manga or song')} placeholder={t('Anime, manga or song')} class="font-heading text-surface placeholder:text-neutral-800 focus-visible:outline-brand-600 min-w-0 flex-1 px-3.5 text-15 font-bold focus-visible:outline-2 focus-visible:-outline-offset-2" />

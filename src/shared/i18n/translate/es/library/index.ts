@@ -4,6 +4,7 @@
  *
  * @module shared/i18n/translate/es/library
  */
+import { FACTS_ES } from './facts.es'
 import { LABELS_ES } from './labels.es'
 import { MUSIC_LANDING_ES } from './landing.es'
 import { MUSIC_ES } from './music.es'
@@ -14,6 +15,7 @@ import { SHOWCASE_SUMMARIES_ES } from './showcase-summaries.es'
 
 export const LIBRARY_ES: Record<string, string> = {
   ...LABELS_ES,
+  ...FACTS_ES,
   ...MUSIC_ES,
   ...MUSIC_LANDING_ES,
   ...PEOPLE_ES,

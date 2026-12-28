@@ -47,7 +47,7 @@ const t = translator(Astro.locals.locale)
       >
         <Icon icon={IconPlus} aria-hidden="true" class="size-4 shrink-0" strokeWidth={2.5} />
         {t(SUBMIT_LABELS.add)}
-        <span class="sr-only">(sign in first)</span>
+        <span class="sr-only">{t('(sign in first)')}</span>
       </a>
     </div>
   )

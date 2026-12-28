@@ -28,7 +28,7 @@ interface Props {
 }
 
 const { timeline } = Astro.props as Props
-const entries = toOrderListEntries(timeline)
+const entries = toOrderListEntries(timeline, Astro.locals.locale)
 const total = timeline.main.length + timeline.branches.length
 const current = timeline.main.find((entry) => entry.isCurrent)
 const isStory = timeline.order.active === 'story'
@@ -47,7 +47,9 @@ const t = translator(Astro.locals.locale)
           />
         )}
         <p class="plate-label">
-          {total} titles, in {isStory ? 'story' : 'airing'} order
+          {isStory
+            ? t('{total} titles, in story order', { total })
+            : t('{total} titles, in airing order', { total })}
         </p>
       </div>
       <OrderList entries={entries} />

@@ -27,10 +27,10 @@ export const buildThemeRows = (
   entries: readonly OrderPathEntry[],
   locale?: Locale
 ): SearchResultRow[] =>
-  buildMusicRows({
-    openings: mapMusicListToAnimeMusic([...themes]),
-    endings: [],
-  }).map((row, index) => {
+  buildMusicRows(
+    { openings: mapMusicListToAnimeMusic([...themes]), endings: [] },
+    locale
+  ).map((row, index) => {
     const entry = entries[index]
     const meta = entry?.isCurrent
       ? `${translator(locale)('Now playing')} · ${entry.meta}`

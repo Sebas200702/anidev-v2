@@ -1,5 +1,15 @@
 /** Texts of this area that browser scripts or islands draw. */
 export const SEARCH_CLIENT: string[] = [
+  'Unknown Title',
+  'Unknown Artist',
+  'Unsupported image type',
+  'Image payload is empty',
+  'Image file is empty',
+  'Invalid JSON request body',
+  'Invalid image search request',
+  'Invalid multipart form data',
+  'Image exceeds byte budget',
+  'Failed to fetch media',
   'Remove {title} from the list',
   '{title} progress',
   '{count} min left',

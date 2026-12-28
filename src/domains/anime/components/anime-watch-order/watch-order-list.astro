@@ -10,6 +10,7 @@
  * in full, since its ending ("2nd Season") is often what sets it apart. The
  * English title, when different, is the row tooltip.
  */
+import { localizeValue } from '@shared/i18n/format'
 import { translator } from '@shared/i18n/translate'
 import Picture from '@components/picture/picture.astro'
 import { MEDIA_THUMB_WIDTHS, toLqipUrl } from '@utils/media-variant'
@@ -73,7 +74,7 @@ const t = translator(Astro.locals.locale)
               {entry.title}
             </span>
             <span class="font-label text-on-surface-subtle flex flex-wrap items-center gap-x-2 text-10 tracking-[0.12em] uppercase">
-              {getWatchOrderMeta(entry)}
+              {localizeValue(Astro.locals.locale, getWatchOrderMeta(entry))}
               {entry.isCurrent && (
                 <span class="text-editorial-ink">{t('Now viewing')}</span>
               )}

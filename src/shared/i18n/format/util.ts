@@ -8,6 +8,7 @@
  */
 import { catalogDictionary, catalogLabel } from '@shared/i18n/catalog'
 import type { Locale } from '@shared/i18n/locales'
+import { translator } from '@shared/i18n/translate'
 
 /** `Apr 1998`, `abr 1998`; dates are stored in UTC. */
 export const formatMonthYear = (locale: Locale, date: Date): string => {
@@ -58,3 +59,11 @@ export const localizeValue = (
         .split(' · ')
         .map((part) => localizePart(locale, part))
         .join(' · ')
+
+const FALLBACKS = new Set(['Unknown', 'Unknown Title', 'Unknown Artist'])
+
+/** A mapper's stand-in for a missing value; real names pass untouched. */
+export const localizeUnknown = (
+  locale: Locale | undefined,
+  value: string
+): string => (FALLBACKS.has(value) ? translator(locale)(value) : value)

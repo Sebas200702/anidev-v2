@@ -32,7 +32,7 @@ interface Props {
 
 const { timeline, fullHref } = Astro.props as Props
 const { main, branches, order } = timeline
-const steps = toWatchOrderSteps(timeline)
+const steps = toWatchOrderSteps(timeline, Astro.locals.locale)
 const current = main.find((entry) => entry.isCurrent)
 const href = withTimelineOrder(fullHref, order.active)
 const t = translator(Astro.locals.locale)
@@ -46,7 +46,7 @@ const label = t('Full watch order · {count}', { count: main.length + branches.l
         headingId="timeline-heading"
         title={t('Watch order')}
         kanji={getDetailSectionJapanese('timeline') ?? ''}
-        orderName={order.active === 'story' ? 'story order' : 'airing order'}
+        orderName={order.active === 'story' ? t('story order') : t('airing order')}
         viewAllHref={href}
         viewAllLabel={label}
         entries={steps}

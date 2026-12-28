@@ -5,6 +5,7 @@
  *
  * @module domains/anime/components/anime-related/related-rows
  */
+import { catalogDictionary, catalogLabel } from '@shared/i18n/catalog'
 import type { AnimeRelatedCard } from '@anime/types'
 import { SearchListRow } from '@search/components/search-list-row'
 import { mapAnimeListRows } from '@search/mappers/search-result-row'
@@ -15,9 +16,10 @@ interface Props {
 }
 
 const { related, class: className } = Astro.props as Props
+const catalog = catalogDictionary(Astro.locals.locale)
 const rows = mapAnimeListRows(related.map(({ anime }) => anime)).map((row, index) => ({
   ...row,
-  meta: [related[index].relation, row.meta].filter(Boolean).join(' · '),
+  meta: [catalogLabel(catalog, related[index].relation), row.meta].filter(Boolean).join(' · '),
 }))
 ---
 

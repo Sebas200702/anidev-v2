@@ -9,6 +9,8 @@
  * and the tab styles stay CSS-driven (`:has()` on the checked radio). A failed
  * fetch leaves a retry button in the panel and the tabs fully usable.
  */
+import { pageLocale } from '@shared/i18n/client'
+import { localizeHref } from '@shared/i18n/path'
 import { clientText } from '@shared/i18n/translate/client'
 import { createPanelLoader } from './panel-loader'
 
@@ -49,7 +51,8 @@ const showError = (panel: HTMLElement) => {
 export const initHomeDossier = (root: ParentNode = document): (() => void) => {
   const dossier = root.querySelector<HTMLElement>('[data-dossier]')
   if (!dossier) return () => {}
-  const load = createPanelLoader()
+  const fetchPanel = createPanelLoader()
+  const load = (href: string) => fetchPanel(localizeHref(href, pageLocale()))
 
   const panelAt = (index: string | undefined) =>
     dossier.querySelector<HTMLElement>(`[data-dossier-panel="${index}"]`)

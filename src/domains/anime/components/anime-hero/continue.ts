@@ -5,6 +5,7 @@
  * @remarks The page HTML is edge-cached and identical for everyone, so the
  * saved position is applied on the client.
  */
+import { clientText } from '@shared/i18n/translate/client'
 import { showContinueBar } from '@components/continue-bar/show'
 import { loadAnimeResume } from '@search/components/hero-continue'
 
@@ -17,6 +18,9 @@ export const hydrateHeroContinue = async (): Promise<void> => {
   if (!resume || !link.isConnected) return
   link.href = `/anime/${malId}/episode/${resume.number}`
   const label = link.querySelector('[data-hero-continue-label]')
-  if (label) label.textContent = `Continue ep. ${resume.number}`
+  if (label)
+    label.textContent = clientText('Continue ep. {number}', {
+      number: resume.number,
+    })
   showContinueBar(link, resume.share)
 }

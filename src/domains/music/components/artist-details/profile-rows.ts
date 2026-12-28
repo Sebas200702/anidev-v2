@@ -6,7 +6,7 @@
 import type { EntityInfoRow } from '@components/entity-page'
 import type { ArtistDetail } from '@music/types'
 import { listValue } from '@people/utils/entity-facts'
-import { factLimit } from '@people/utils/fact-values'
+import { factLimit, localizeFactWords } from '@people/utils/fact-values'
 import { buildPersonHref } from '@people/utils/people-href'
 import { formatPersonName } from '@utils/person-name'
 import { localizeDateText } from '@people/utils/partial-date'
@@ -27,6 +27,9 @@ const FACT_ROWS = [
   ['Agency', 'agency'],
   ['Also known as', 'alias'],
 ] as const
+
+/** Kinds of common words; the others hold names. */
+const WORD_KINDS = new Set(['occupation', 'genre', 'instrument'])
 
 /** Rows of what the artist row and its staff profile say. */
 export const buildProfileRows = (
@@ -49,11 +52,17 @@ export const buildProfileRows = (
     { label: 'Born', value: date(birthday) },
     { label: 'Died', value: date(deathDate) },
     { label: 'Formed', value: date(formed) },
-    { label: 'Country', value: country ?? '' },
+    { label: 'Country', value: t(country ?? '') },
     { label: 'Years active', value: date(activeYears) },
     ...FACT_ROWS.map(([label, kind]) => ({
       label,
-      value: listValue(facts[kind], factLimit(kind), locale),
+      value: listValue(
+        WORD_KINDS.has(kind)
+          ? localizeFactWords(locale, facts[kind])
+          : facts[kind],
+        factLimit(kind),
+        locale
+      ),
     })),
   ]
   if (person) {

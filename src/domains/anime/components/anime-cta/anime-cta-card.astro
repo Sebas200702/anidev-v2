@@ -5,6 +5,8 @@
  * @module domains/anime/components/anime-cta/anime-cta-card
  * @remarks Also rendered by `/partials/pick/anime`, one hand at a time.
  */
+import { catalogDictionary, catalogLabel } from '@shared/i18n/catalog'
+import { localizeValue } from '@shared/i18n/format'
 import { translator } from '@shared/i18n/translate'
 import type { AnimeCard, AnimePickFact } from '@anime/types'
 import { Icon } from '@components/icon'
@@ -27,6 +29,7 @@ const emblems = ['tv', 'star', 'film'] as const
 const details = [anime.type, anime.year || null, anime.episodes && `${anime.episodes} episodes`]
   .filter(Boolean)
   .join(' · ')
+const catalog = catalogDictionary(Astro.locals.locale)
 const t = translator(Astro.locals.locale)
 ---
 
@@ -47,12 +50,12 @@ const t = translator(Astro.locals.locale)
     <h3 title={anime.title} class="font-heading line-clamp-2 text-2xl leading-tight font-bold wrap-anywhere lg:text-4xl">{anime.title}</h3>
     <p class="flex flex-wrap items-center gap-x-3 text-13">
       {anime.score != null && <b class="flex items-center gap-1"><Icon icon={IconStarFilled} aria-hidden="true" class="size-4" /><span class="sr-only">{t('Score')} </span>{anime.score}</b>}
-      <span>{details}</span>
+      <span>{localizeValue(Astro.locals.locale, details)}</span>
     </p>
     {fact && (
       <>
         <ul aria-label={t('Genres')} class="flex flex-wrap gap-1.5">
-          {fact?.genres.map((genre) => <li class="font-label border-on-surface rounded-editorial border px-2 py-1 text-10 tracking-[0.14em] uppercase">{genre}</li>)}
+          {fact?.genres.map((genre) => <li class="font-label border-on-surface rounded-editorial border px-2 py-1 text-10 tracking-[0.14em] uppercase">{catalogLabel(catalog, genre)}</li>)}
         </ul>
         <p class="line-clamp-2 text-sm">{fact?.synopsis}</p>
       </>

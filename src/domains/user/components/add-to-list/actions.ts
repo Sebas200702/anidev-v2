@@ -27,7 +27,7 @@ const fail = (malId: number, title: string, retry?: () => unknown) =>
   toast({
     id: toastId(malId),
     kind: 'error',
-    title,
+    title: clientText(title),
     ...(retry && { action: { label: clientText('Retry'), run: retry } }),
   })
 

@@ -10,6 +10,7 @@ import { CATALOG_READING_ES } from './catalog-reading'
 import { CLIENT_A } from './client-a'
 import { CLIENT_B } from './client-b'
 import { PASSWORD_HINTS_ES } from './hints'
+import { LIST_ERRORS_ES } from './list-errors'
 import { ONBOARDING_ES } from './onboarding'
 import { PANELS_ES } from './panels'
 import { PREVIEWS_ES } from './previews'
@@ -27,7 +28,12 @@ export const ACCOUNT_ES: Record<string, string> = {
   ...CATALOG_GENERAL_ES,
   ...CATALOG_PLAYBACK_ES,
   ...CATALOG_READING_ES,
+  ...LIST_ERRORS_ES,
 }
 
 /** Texts of this area that browser scripts or islands draw. */
-export const ACCOUNT_CLIENT: string[] = [...CLIENT_A, ...CLIENT_B]
+export const ACCOUNT_CLIENT: string[] = [
+  ...CLIENT_A,
+  ...CLIENT_B,
+  ...Object.keys(LIST_ERRORS_ES),
+]

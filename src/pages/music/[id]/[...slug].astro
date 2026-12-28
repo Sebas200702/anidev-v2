@@ -28,6 +28,7 @@ import { PlayerPageLayout } from '@player/components/player-page-layout'
 import { INFRA_RETRY_AFTER_SECONDS } from '@shared/errors/error-http-maps'
 import { createSongItem } from '@music/utils/song-item'
 import { isSongPlayable } from '@music/utils/song-playable'
+import { localizeUnknown } from '@shared/i18n/format'
 import { translator } from '@shared/i18n/translate'
 const t = translator(Astro.locals.locale)
 
@@ -67,7 +68,7 @@ const crumbs = details
       anime
         ? { label: anime.title, href: anime.href }
         : { label: artist, href: blocks?.entity?.href },
-      { label: details.title },
+      { label: localizeUnknown(Astro.locals.locale, details.title) },
     ]
   : []
 ---
@@ -98,7 +99,10 @@ const crumbs = details
     >
       <PlayerPageLayout
         crumbs={crumbs}
-        item={item}
+        item={{
+          ...item,
+          title: localizeUnknown(Astro.locals.locale, item.title),
+        }}
         isUnavailable={!isSongPlayable(details)}
       >
         <Fragment slot="below">

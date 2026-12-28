@@ -14,6 +14,7 @@
  * it). While it plays the chip becomes a live clock and a progress bar runs
  * along the cover's foot.
  */
+import { localizeUnknown } from '@shared/i18n/format'
 import { CardNoImage, CardTile } from '@components/card-tile'
 import { QueueAddButton } from '@components/queue-add-button'
 import { PreviewButton } from '@player/components/PreviewButton'
@@ -45,6 +46,7 @@ const { row, rank, sizes, isRankOutlined = false } = Astro.props as Props
 const rankClass = isRankOutlined
   ? 'text-3xl text-transparent [-webkit-text-stroke:1px_color-mix(in_oklab,var(--color-neutral-50)_70%,transparent)]'
   : 'text-on-surface bg-surface shadow-[inset_0_0_0_1px_var(--color-neutral-400),inset_0_-4px_0_var(--color-brand-600)] px-2 pt-1.5 pb-1.75 text-lg'
+const title = localizeUnknown(Astro.locals.locale, row.title)
 const stores = getSongStores(row.streams)
 const musicId = row.audioUrl ? parseMusicId(row.audioUrl) : undefined
 const queueRequest = getRowQueueRequest(row)
@@ -55,7 +57,7 @@ const queueRequest = getRowQueueRequest(row)
   data-preview-card={row.audioUrl ? '' : undefined}
   class="song-tile group/song flex-1"
   shape="square"
-  title={row.title}
+  title={title}
   titleHref={row.href}
 >
   <SongArt imageUrl={row.imageUrl} size={240} sizes={sizes} />
@@ -71,7 +73,7 @@ const queueRequest = getRowQueueRequest(row)
     {row.audioUrl && musicId !== undefined ? <PreviewButton musicId={musicId} audioUrl={row.audioUrl} class="song-play" /> : <span />}
     <span class="song-actions">
       {queueRequest && <QueueAddButton request={queueRequest} class="song-action" />}
-      <SongStoresMenu stores={stores} title={row.title} class="song-action" />
+      <SongStoresMenu stores={stores} title={title} class="song-action" />
     </span>
   </div>
   <Fragment slot="under">
@@ -79,6 +81,6 @@ const queueRequest = getRowQueueRequest(row)
     {row.meta && <span data-card-part="meta" class="card-meta -mt-1">{row.meta}</span>}
   </Fragment>
   <Fragment slot="after">
-    {row.audioUrl && <SongPlay audioUrl={row.audioUrl} title={row.title} artist={row.subtitle} coverUrl={row.imageUrl} />}
+    {row.audioUrl && <SongPlay audioUrl={row.audioUrl} title={title} artist={row.subtitle} coverUrl={row.imageUrl} />}
   </Fragment>
 </CardTile>

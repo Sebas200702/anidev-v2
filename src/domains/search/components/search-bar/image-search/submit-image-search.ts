@@ -73,13 +73,13 @@ export async function submitImageSearch(input: {
 
     if (!response.ok) {
       const errPayload = payload as ErrorPayload
+      const reason = errPayload?.error?.message ?? errPayload?.message
       return {
-        error:
-          errPayload?.error?.message ??
-          errPayload?.message ??
-          clientText('Image search failed ({status})', {
-            status: response.status,
-          }),
+        error: reason
+          ? clientText(reason)
+          : clientText('Image search failed ({status})', {
+              status: response.status,
+            }),
       }
     }
     if (payload && 'data' in payload) {

@@ -110,7 +110,7 @@ const t = translator(Astro.locals.locale)
                   checked={id === 'all'}
                   class="peer sr-only"
                 />
-                {label}
+                {t(label)}
                 <span class="text-on-surface-subtle peer-checked:text-on-brand/80 ml-1 font-normal">
                   {count}
                 </span>

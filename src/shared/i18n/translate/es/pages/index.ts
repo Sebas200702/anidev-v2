@@ -14,6 +14,7 @@ import { PRIVACY_ES } from './privacy'
 import { PRIVACY_RETENTION_ES } from './privacy-retention'
 import { PRIVACY_SERVICES_ES } from './privacy-services'
 import { PRIVACY_SHARING_ES } from './privacy-sharing'
+import { TAB_META_ES } from './tab-meta'
 import { TERMS_ES } from './terms'
 
 export const PAGES_ES: Record<string, string> = Object.assign(
@@ -29,7 +30,8 @@ export const PAGES_ES: Record<string, string> = Object.assign(
   PRIVACY_RETENTION_ES,
   TERMS_ES,
   DOCS_ES,
-  DOCS_ENDPOINTS_ES
+  DOCS_ENDPOINTS_ES,
+  TAB_META_ES
 )
 
 /** Texts of this area that browser scripts or islands draw. */
