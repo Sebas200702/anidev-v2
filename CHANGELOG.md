@@ -3,6 +3,17 @@
 Updated automatically on every release by `.github/workflows/deploy.yml`
 (`chore(release): vX.Y.Z` commit on `master`). Do not edit by hand.
 
+## [0.89.1](https://github.com/Sebas200702/anidev-v2/compare/v0.89.0...v0.89.1) (2026-12-28)
+
+### Bug Fixes
+
+- **ai:** read news pages in one request, on Groq only ([11209ed](https://github.com/Sebas200702/anidev-v2/commit/11209ed768042942059aef9efefaec8f8bae7db0))
+- **news:** stop asking models twice about one story ([ec37b83](https://github.com/Sebas200702/anidev-v2/commit/ec37b83406e2bc21babe1b8dcb91b666d2645160))
+
+### Code Refactoring
+
+- **news:** share the gate mocks and sort reading keys by code unit ([9f52003](https://github.com/Sebas200702/anidev-v2/commit/9f52003524b4368d82e0f6234609b810ee04e37c))
+
 ## [0.89.0](https://github.com/Sebas200702/anidev-v2/compare/v0.88.0...v0.89.0) (2026-12-28)
 
 ### Features
