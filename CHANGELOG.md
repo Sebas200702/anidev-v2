@@ -3,6 +3,15 @@
 Updated automatically on every release by `.github/workflows/deploy.yml`
 (`chore(release): vX.Y.Z` commit on `master`). Do not edit by hand.
 
+## [0.91.1](https://github.com/Sebas200702/anidev-v2/compare/v0.91.0...v0.91.1) (2026-12-28)
+
+### Bug Fixes
+
+- **anime:** deal a fresh hand on "Deal again" and clamp the titles ([e331713](https://github.com/Sebas200702/anidev-v2/commit/e331713c7a693bf345a87f8fc9eb90a8af9b50b3))
+- **music:** draw new quiz rounds instead of the same five openings ([4184487](https://github.com/Sebas200702/anidev-v2/commit/418448760ea0987ab0e371c16455bbf7e1a9ddd3))
+- **player:** keep previews playing when the card duration is too long ([d3a95b4](https://github.com/Sebas200702/anidev-v2/commit/d3a95b4b40f90d56f607b627d079a519fe213308))
+- **ui:** stop the document from scrolling past the footer ([0a330d5](https://github.com/Sebas200702/anidev-v2/commit/0a330d5aa43430bfbf453072f265e355c9a85d5f))
+
 ## [0.91.0](https://github.com/Sebas200702/anidev-v2/compare/v0.90.0...v0.91.0) (2026-12-28)
 
 ### Features
