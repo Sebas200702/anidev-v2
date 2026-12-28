@@ -6,10 +6,6 @@
 import { animeCardFixture } from '@anime/fixtures'
 import HomeColumn from '@search/components/home-bands/home-column.astro'
 import { HomeDossier } from '@search/components/home-dossier'
-import {
-  HomeSearchCta,
-  pickHomeSearchPick,
-} from '@search/components/home-search-cta'
 import { HomeShelf } from '@search/components/home-shelf'
 import {
   homeShelfMangaItemsFixture,
@@ -19,6 +15,7 @@ import { homeSectionsService } from '@search/services/home-sections'
 import { homeShelvesService } from '@search/services/home-shelves'
 import { homeTrendingService } from '@search/services/home-trending'
 import type { ShowcaseEntry } from '@components/showcase'
+import { searchHomeCtaShowcaseEntries } from './entries-home-cta'
 
 /** A live shelf (a new draw per load). */
 const loadShelf = async () => {
@@ -36,15 +33,6 @@ const loadDossier = async () => {
 const loadColumn = async () => ({
   sections: await homeSectionsService.getSections(Promise.resolve([])),
 })
-
-/** The search CTA beside a title a live home draw features. */
-const loadSearchCta = async () => {
-  const sections = await homeSectionsService.getSections(Promise.resolve([]))
-  return {
-    headingId: 'showcase-search-cta',
-    pick: pickHomeSearchPick(sections),
-  }
-}
 
 /** The home rails, the trending dossier and the search CTA. */
 export const searchHomeShowcaseEntries: readonly ShowcaseEntry[] = [
@@ -137,25 +125,5 @@ export const searchHomeShowcaseEntries: readonly ShowcaseEntry[] = [
     load: loadDossier,
     controls: [{ name: 'entries', label: 'Entries (JSON)', kind: 'json' }],
   },
-  {
-    slug: 'home-search-cta',
-    title: 'HomeSearchCta',
-    owner: 'search',
-    summary:
-      'Home closing CTA: find by name or by screenshot, beside one featured anime.',
-    component: HomeSearchCta,
-    fixture: {
-      headingId: 'showcase-search-cta',
-      pick: {
-        title: 'Kimi no Na wa.',
-        meta: 'Movie · 2016',
-        href: '/anime/32281/kimi-no-na-wa',
-        bannerUrl: '/media/anime/32281/banner',
-        posterUrl: '/media/anime/32281/poster/large?source=myanimelist',
-      },
-    },
-    load: loadSearchCta,
-    controls: [{ name: 'pick', label: 'Featured (JSON)', kind: 'json' }],
-    presets: [{ label: 'no featured title', values: { pick: 'null' } }],
-  },
+  ...searchHomeCtaShowcaseEntries,
 ]

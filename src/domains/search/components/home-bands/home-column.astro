@@ -28,7 +28,11 @@ import type { HomeSection } from '@search/services/home-sections'
 import { getDiscordSlot } from '@search/utils/home-order'
 import { getBand } from './bands'
 
-const { sections } = Astro.props as { sections: HomeSection[] }
+interface Props {
+  sections: HomeSection[]
+}
+
+const { sections } = Astro.props as Props
 const trendingAt = sections.findIndex(({ group }) => group === 'dossier')
 const discordAt = DISCORD_INVITE ? getDiscordSlot(sections) : -1
 const moreAt = trendingAt < 0 ? -1 : trendingAt + 1

@@ -11,6 +11,7 @@
  */
 import { Icon } from '@components/icon'
 import { IconTicket, IconUpload, IconX } from '@components/icon/icons'
+import Picture from '@components/picture/picture.astro'
 import { CodeCells } from '@party/components/code-cells'
 import { TicketArt, TicketStub } from '@party/components/party-ticket'
 import type { PartyAccessType } from '@party/types'
@@ -45,7 +46,7 @@ const admits = accessType === 'password' ? 'Needs this code and the password' : 
         {
           isSheet && (
             <TicketArt data-invite-art hidden={!artworkUrl}>
-              <img src={artworkUrl ? toSizedMediaUrl(artworkUrl, 480) : undefined} alt="" loading="lazy" class="size-full object-cover" />
+              <Picture imageUrl={artworkUrl ? toSizedMediaUrl(artworkUrl, 480) : ''} alt="" width={440} height={208} sizes="(min-width: 440px) 440px, 100vw" widths={[480]} imageStyles="size-full" />
             </TicketArt>
           )
         }

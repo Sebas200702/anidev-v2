@@ -68,6 +68,8 @@ test.describe('persistent media shell', () => {
     page,
   }) => {
     await page.goto(THEMES)
+    // The themes open as cards; the rows are behind the switch.
+    await page.locator('[data-view-switch] label', { hasText: 'List' }).click()
     const themePlay = page.locator('[data-theme-play]').first()
     const trackId = /\/media\/music\/(\d+)\/audio/.exec(
       (await themePlay.getAttribute('data-theme-play')) ?? ''

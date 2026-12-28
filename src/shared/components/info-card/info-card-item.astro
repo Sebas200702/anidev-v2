@@ -5,9 +5,10 @@
  * @module shared/components/info-card/info-card-item
  * @remarks Without art, or until a logo loads, the initials stand in.
  */
+import { Icon } from '@components/icon'
+import { IconArrowRight } from '@components/icon/icons'
 import Picture from '@components/picture/picture.astro'
 import { getInitials } from '@utils/initials'
-import { IconArrowRight } from '@tabler/icons-react'
 import type { InfoItem } from './types'
 
 interface Props {
@@ -25,7 +26,7 @@ const Tag = href ? 'a' : 'div'
       {
         imageUrl &&
           (isLogo ? (
-            <img src={imageUrl} alt="" loading="lazy" data-info-logo />
+            <Picture imageUrl={imageUrl} alt="" width={56} height={56} sizes="56px" widths={[160]} sizing="none" placeholder={false} imgAttrs={{ 'data-info-logo': true, 'data-no-blur': true }} />
           ) : (
             <Picture imageUrl={imageUrl} alt="" width={56} height={84} />
           ))
@@ -35,6 +36,6 @@ const Tag = href ? 'a' : 'div'
       <b>{title}</b>
       {meta && <small>{meta}</small>}
     </span>
-    {href && <IconArrowRight aria-hidden="true" className="info-icon info-arrow" />}
+    {href && <Icon icon={IconArrowRight} aria-hidden="true" class="info-icon info-arrow" />}
   </Tag>
 </li>

@@ -7,7 +7,11 @@
 import Picture from '@components/picture/picture.astro'
 import type { TicketPick } from './types'
 
-const { pick } = Astro.props as { pick: TicketPick }
+interface Props {
+  pick: TicketPick
+}
+
+const { pick } = Astro.props as Props
 ---
 
 <label class="group/pick flex min-w-0 cursor-pointer flex-col gap-1.5">

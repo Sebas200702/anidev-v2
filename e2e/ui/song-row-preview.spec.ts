@@ -11,6 +11,8 @@ import { expect, test } from '@playwright/test'
 test.describe('song row', () => {
   test('preview button is clickable above the row link', async ({ page }) => {
     await page.goto('/showcase?component=anime-music')
+    // The themes open as cards; the rows are behind the switch.
+    await page.locator('[data-view-switch] label', { hasText: 'List' }).click()
     const cover = page
       .locator('.song-row-cover')
       .and(page.locator(':visible'))

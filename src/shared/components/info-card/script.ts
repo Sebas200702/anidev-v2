@@ -19,7 +19,7 @@ const setup = (scroller: HTMLElement) => {
   )) {
     const reveal = () => {
       if (logo.naturalWidth > 0)
-        logo.parentElement?.setAttribute('data-loaded', '')
+        logo.closest('.info-art')?.setAttribute('data-loaded', '')
       else logo.remove()
     }
     if (logo.complete) reveal()

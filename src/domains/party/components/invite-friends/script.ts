@@ -4,6 +4,7 @@
  *
  * @module domains/party/components/invite-friends/script
  */
+import { setPictureSource } from '@components/picture/client'
 import { shareLink } from '@components/share-button/helpers'
 import { toSizedMediaUrl } from '@shared/utils/media-variant'
 import { partySessionStore } from '@party/session/store'
@@ -31,8 +32,10 @@ const showArt = (url?: string) => {
   for (const art of document.querySelectorAll<HTMLElement>(
     '[data-invite-art]'
   )) {
-    const image = art.querySelector('img')
-    if (url) image?.setAttribute('src', toSizedMediaUrl(url, 480))
+    const source = url && toSizedMediaUrl(url, 480)
+    // The store fires often: reset the Picture only when the art changes.
+    if (source && art.querySelector('img')?.getAttribute('src') !== source)
+      setPictureSource(art, source)
     art.hidden = !url
   }
 }

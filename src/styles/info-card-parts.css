@@ -103,9 +103,12 @@
   height: 56px;
 }
 
-.info-art-logo > img {
+.info-art-logo > figure {
   position: absolute;
   inset: 0;
+}
+
+.info-art-logo img {
   object-fit: contain;
 }
 

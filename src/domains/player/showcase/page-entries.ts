@@ -6,8 +6,6 @@
  * the item context and the parent entity card. Fixture data only;
  * the pages feed them from their domain services.
  */
-import SongSections from '@music/components/song-page/song-sections.astro'
-import SongStores from '@music/components/song-page/song-stores.astro'
 import MetaList from '@player/components/meta-list/meta-list.astro'
 import ItemContext from '@player/components/item-context/item-context.astro'
 import ParentEntityCard from '@player/components/parent-entity-card/parent-entity-card.astro'
@@ -19,6 +17,7 @@ import {
   jsonControl,
   selectControl,
 } from './controls'
+import { songPageShowcaseEntries } from './song-page-entries'
 
 /** Item context and parent entity blocks. */
 export const pageShowcaseEntries: readonly ShowcaseEntry[] = [
@@ -102,63 +101,7 @@ export const pageShowcaseEntries: readonly ShowcaseEntry[] = [
     ],
     stageClass: 'max-w-4xl mt-0!',
   },
-  {
-    slug: 'song-sections',
-    title: 'SongSections',
-    owner: 'player',
-    summary:
-      'What a song page shows under the player: the song, the themes path and the artist.',
-    component: SongSections,
-    fixture: {
-      title: 'again',
-      streams: [{ provider: 'spotify', url: 'https://open.spotify.com/' }],
-      blocks: {
-        context: {
-          kind: 'song',
-          aspect: 'square',
-          code: 'OP 1',
-          title: 'again',
-          meta: [{ icon: 'artist', label: 'Yui' }],
-          description: null,
-          nav: {},
-        },
-        entity: {
-          kind: 'artist',
-          title: 'Yui',
-          href: '/search/music',
-          meta: [{ icon: 'music', label: '5 songs' }],
-          synopsis: 'Singer-songwriter born in Fukuoka.',
-        },
-        artistRows: [],
-      },
-    },
-    controls: [
-      textControl('title', 'Title'),
-      jsonControl('blocks', 'Blocks (JSON)'),
-      jsonControl('streams', 'Streams (JSON)'),
-    ],
-    stageClass: 'max-w-5xl mt-0!',
-  },
-  {
-    slug: 'song-stores',
-    title: 'SongStores',
-    owner: 'player',
-    summary: "A song's store links as buttons under its facts.",
-    component: SongStores,
-    fixture: {
-      title: 'again',
-      streams: [
-        { provider: 'spotify', url: 'https://open.spotify.com/' },
-        { provider: 'apple', url: 'https://music.apple.com/' },
-        { provider: 'amazon', url: 'https://music.amazon.com/' },
-      ],
-    },
-    controls: [
-      textControl('title', 'Title'),
-      jsonControl('streams', 'Streams (JSON)'),
-    ],
-    stageClass: 'max-w-xl',
-  },
+  ...songPageShowcaseEntries,
   {
     slug: 'meta-list',
     title: 'MetaList',

@@ -7,6 +7,7 @@
  */
 import { Icon } from '@components/icon'
 import { IconArrowRight, IconPlayerPlay } from '@components/icon/icons'
+import Picture from '@components/picture/picture.astro'
 import QuizChoice from './quiz-choice.astro'
 import type { QuizRound } from './types'
 
@@ -49,6 +50,6 @@ const { round, isHidden, hasNext } = Astro.props
     </div>
   </template>
   <template data-quiz-art>
-    <img src={round.coverUrl} alt="" width="300" height="300" class="size-full object-cover" />
+    <Picture imageUrl={round.coverUrl} alt="" width={300} height={300} sizes="(min-width: 1024px) 420px, 160px" widths={[160, 320, 480, 960]} imageStyles="size-full" />
   </template>
 </div>
