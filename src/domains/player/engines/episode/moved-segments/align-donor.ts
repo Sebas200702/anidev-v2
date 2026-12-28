@@ -8,7 +8,7 @@
  */
 import type { EpisodeContext } from '@player/engines/episode/context'
 import { alignCues, type Alignment } from '@player/engines/episode/cue-align'
-import { readStarts } from '@player/engines/episode/cue-files'
+import { fileOf, readStarts } from '@player/engines/episode/cue-files'
 import { sharesFile } from '@player/engines/episode/languages'
 import { sourceSeconds } from '@player/engines/episode/own-tracks'
 import type {
@@ -50,14 +50,15 @@ const sameLengthTracks = async (
 
 /**
  * @param references - Trusted tracks of the playing file
- * @returns `undefined` when there are no files to compare
+ * @returns The alignment and the files it came from; `undefined` when there
+ * are no files to compare
  */
 export const alignDonor = async (
   ctx: EpisodeContext,
   donor: EpisodePlaybackSource,
   playing: EpisodePlaybackSource,
   references: readonly EpisodeSubtitleTrack[]
-): Promise<Alignment | undefined> => {
+): Promise<{ alignment: Alignment; files: string[] } | undefined> => {
   let candidates = tracksOf(ctx, donor.provider)
   if (candidates.length === 0)
     candidates = await sameLengthTracks(ctx, donor, playing)
@@ -66,7 +67,11 @@ export const alignDonor = async (
     if (!lines) continue
     for (const reference of references) {
       const starts = await readStarts(ctx, reference)
-      if (starts) return alignCues(starts, lines)
+      if (starts)
+        return {
+          alignment: alignCues(starts, lines),
+          files: [fileOf(reference), fileOf(candidate)],
+        }
     }
   }
   return undefined

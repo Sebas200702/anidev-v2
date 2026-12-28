@@ -7,6 +7,7 @@
 import type { Alignment } from '@player/engines/episode/cue-align'
 import type { EpisodeContext } from '@player/engines/episode/context'
 import { fileOf } from '@player/engines/episode/cue-files'
+import { distrust } from '@player/engines/episode/found-segments'
 import type { EpisodeSubtitleTrack } from '@player/engines/episode/types'
 
 /** `undefined` when the files could not tell. */
@@ -57,6 +58,7 @@ export const knownAlignment = (
 
 /** Drops the answers given against a file since proved to be wrong. */
 export const forgetAgainst = (ctx: EpisodeContext, file: string): void => {
+  distrust(ctx, file)
   const known = held.get(ctx)?.known
   for (const [key, verdict] of known ?? [])
     if (verdict.against === file) known?.delete(key)

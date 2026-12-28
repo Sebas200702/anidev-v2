@@ -9,6 +9,7 @@ import {
   mergeSkipSegments,
 } from '@player/engines/episode/chapters'
 import type { EpisodeContext } from '@player/engines/episode/context'
+import { foundSegments } from '@player/engines/episode/found-segments'
 import {
   movedSegments,
   sameFileSegments,
@@ -30,23 +31,27 @@ export interface ChapterRun {
   shown: readonly SkipSegment[]
 }
 
+/** The segments of the same file, kept for when that source leaves. */
+const twins = (ctx: EpisodeContext, source?: EpisodePlaybackSource) =>
+  foundSegments(ctx, source?.id).keep(sameFileSegments(ctx, source))
+
 export const createRun = (
   ctx: EpisodeContext,
   source: EpisodePlaybackSource | undefined,
   duration: number
-): ChapterRun => ({
-  source,
-  signal: ctx.controller.signal,
-  duration,
-  known: mergeSkipSegments(
-    source?.skipTimes,
-    sameFileSegments(ctx, source),
-    duration
-  ),
-  moved: [],
-  fetched: [],
-  shown: [],
-})
+): ChapterRun => {
+  const own = mergeSkipSegments(source?.skipTimes, twins(ctx, source), duration)
+  const { recall } = foundSegments(ctx, source?.id)
+  return {
+    source,
+    signal: ctx.controller.signal,
+    duration,
+    known: mergeSkipSegments(own, recall(), duration),
+    moved: [],
+    fetched: [],
+    shown: [],
+  }
+}
 
 export const isStaleRun = (ctx: EpisodeContext, run: ChapterRun): boolean =>
   run.signal.aborted || ctx.playing !== run.source
@@ -89,7 +94,7 @@ const add = (
 
 /** Takes what a source of the same file, listed since, knows. */
 export const addSameFile = (ctx: EpisodeContext, run: ChapterRun): void => {
-  const known = add(ctx, run, run.known, sameFileSegments(ctx, run.source))
+  const known = add(ctx, run, run.known, twins(ctx, run.source))
   if (known.length === run.known.length) return
   run.known = known
   publishRun(ctx, run)

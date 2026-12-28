@@ -9,6 +9,7 @@
  */
 import type { SkipSegment } from '@anime/services/skip-times'
 import type { EpisodeContext } from '@player/engines/episode/context'
+import { foundSegments } from '@player/engines/episode/found-segments'
 import { sharesFile } from '@player/engines/episode/languages'
 import { trustedTracks } from '@player/engines/episode/own-tracks'
 import type { EpisodePlaybackSource } from '@player/engines/episode/types'
@@ -46,21 +47,25 @@ export const movedSegments = async (
   duration: number
 ): Promise<SkipSegment[]> => {
   const missing = new Set(kinds)
+  const { keep } = foundSegments(ctx, playing.id)
   const { donors, isSubbed } = donorsOf(ctx, playing, missing)
   if (donors.length === 0) return []
   // Subtitle tracks are timed for the subtitled file: a dub has none.
   const references = isSubbed ? await trustedTracks(ctx, playing) : []
   if (references.length === 0)
-    return sameLengthSegments(ctx, playing, donors, missing, duration)
+    return sameLengthSegments(ctx, playing, donors, missing, duration).then(
+      keep
+    )
   const found: SkipSegment[] = []
   for (const donor of donors) {
     const wanted = donor.skipTimes?.filter(({ kind }) => missing.has(kind))
     if (!wanted?.length) continue
-    const alignment = await alignDonor(ctx, donor, playing, references)
-    if (!alignment) continue
+    const aligned = await alignDonor(ctx, donor, playing, references)
+    if (!aligned) continue
     for (const segment of wanted) {
-      const moved = moveSegment(alignment, segment, duration)
+      const moved = moveSegment(aligned.alignment, segment, duration)
       if (!moved || !missing.delete(moved.kind)) continue
+      keep([moved], aligned.files)
       found.push(moved)
     }
   }
