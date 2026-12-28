@@ -99,6 +99,12 @@ describe('abort and budget', () => {
     expect(result).toMatchObject({ error: { code: 'no-time', attempts: 2 } })
   })
 
+  it('tries no more models than the job allows', async () => {
+    const result = await runJob({ ...job, maxAttempts: 1 }, executor())
+    expect(seen).toHaveLength(1)
+    expect(result).toMatchObject({ error: { attempts: 1 } })
+  })
+
   it('starts nothing with less than the minimum left', async () => {
     expect(await agent.run('y', { budgetMs: 1_999 })).toMatchObject({
       error: { code: 'no-time', attempts: 0 },

@@ -109,7 +109,7 @@ describe('schemas that throw', () => {
       }
       const result = await define(z.object({ title })).run('y')
       expect(result).toMatchObject({ error: { code: 'all-failed' } })
-      expect(calls).toHaveLength(3)
+      expect(calls).toHaveLength(6)
       expect(cooled()).toEqual([])
     }
   )

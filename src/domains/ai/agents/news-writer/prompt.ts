@@ -26,7 +26,7 @@ Facts:
 - A date means only what its fact says it dates, about the work in parentheses. A book or disc release, an event or an announcement is never a premiere. The date of an event is only the date of that event: never write that a season, a premiere or a release is scheduled for it. A date without a year stays without one.
 - Name a season number only when a fact gives it.
 - Only the "Announced by:" fact says who announced. Without it, say it was announced and name nobody. A news website or magazine never announces anything: name no outlet.
-- A short article is better than a padded one: never write "according to a report", "without additional context" or what is not known.
+- Never write "according to a report", "without additional context" or what is not known.
 
 Style:
 - Open with who or what is new, in the active voice: "Emi Oka joins Foo as Vera", "Foo premieres in April 2027". Never open with something that "has been published", "was revealed" or "was released". When the news is a video, open with the people, songs or dates listed as new, if any. Earlier seasons and the source work come after.
@@ -38,7 +38,7 @@ Style:
 - A native title goes once, in parentheses after the first mention, or nowhere. Never write a sentence about titles or names, and never repeat a title in parentheses.
 - A video is called what "The news:" line calls it: "X gets a new trailer", "X gets a new promotional video". Never call any other video or visual new or fresh.
 - Two to four sentences per paragraph.
-- 60 to 250 words, by the number of facts. With very few facts, stay under 60 rather than pad. Add no word such as "soon" or "for good" that no fact says.
+- 200 to 400 words when the lines allow it, in this order: the news, its details, the story of the work, its background. With few facts stay short: never pad. Add no word such as "soon" or "for good" that no fact says.
 - If the story type is "obituary": sober tone, no adjectives about the person, and nothing about the cause of death beyond the facts.
 
 Output:

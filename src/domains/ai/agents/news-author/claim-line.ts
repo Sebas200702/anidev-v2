@@ -1,7 +1,7 @@
 /**
  * One claim per line, read strictly: a malformed line is dropped.
  *
- * @module domains/ai/agents/news-reader/claim-line
+ * @module domains/ai/agents/news-author/claim-line
  */
 export const CLAIM_KINDS = [
   'new-season',
@@ -46,7 +46,7 @@ export interface QuotedClaim {
   isListed?: boolean
 }
 
-const MAX_CLAIMS = 16
+const MAX_CLAIMS = 10
 const MAX_VALUE = 120
 const MAX_QUOTE_WORDS = 32
 /** Addresses, markup and Markdown: no value holds any. */
@@ -71,11 +71,12 @@ const extrasOf = (field: string): QuotedClaim['extras'] | null => {
 }
 
 export const parseClaimLine = (line: string): QuotedClaim | null => {
-  const fields = line.trim().split('|')
-  if (fields.length !== 6) return null
-  const [novelty, kind, value, extra, place, quoted] = fields.map((field) =>
-    field.trim()
-  )
+  const fields = line.split('|').map((field) => field.trim())
+  if (fields.length < 6) return null
+  const [novelty, kind, value, ...rest] = fields
+  const [place, quoted] = rest.splice(-2)
+  // Some models part the extras with the field mark.
+  const extra = rest.join(';')
   const at = PLACE.exec(place)
   const extras = extrasOf(extra)
   const quote = /^"(.+)"$/.exec(quoted)?.[1]

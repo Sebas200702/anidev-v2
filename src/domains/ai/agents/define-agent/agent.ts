@@ -90,6 +90,7 @@ export const defineAgent = <
       timeoutMs: limits.timeoutMs,
       minAttemptMs: limits.minAttemptMs,
       maxQuotaShare: limits.maxQuotaShare,
+      maxAttempts: limits.maxAttempts,
       input: {
         instructions: external?.length
           ? withDataRule(instructions)

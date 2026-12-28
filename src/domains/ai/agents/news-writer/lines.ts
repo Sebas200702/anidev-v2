@@ -47,12 +47,17 @@ export interface LineAgent<I extends z.ZodType, O extends z.ZodType> {
   models: ModelPreference
   timeoutMs: number
   maxOutputTokens: number
+  /** Of every day and month limit of its providers. */
+  maxQuotaShare?: number
 }
+
+/** `maxAttempts`: models tried before the run gives up. */
+export type LineOptions = RunOptions & { maxAttempts?: number }
 
 export const runLines = async <I extends z.ZodType, O extends z.ZodType>(
   agent: LineAgent<I, O>,
   input: z.input<I>,
-  { signal, budgetMs }: RunOptions
+  { signal, budgetMs, maxAttempts }: LineOptions
 ): Promise<AiResult<z.output<O>>> => {
   connectAiUsage()
   const parsed = agent.inputSchema.safeParse(input)
@@ -66,7 +71,9 @@ export const runLines = async <I extends z.ZodType, O extends z.ZodType>(
       preference: agent.models,
       signal,
       budgetMs,
+      maxAttempts,
       timeoutMs: agent.timeoutMs,
+      maxQuotaShare: agent.maxQuotaShare,
       input: {
         instructions: withDataRule(agent.instructions),
         prompt: agent.render(cleanDeep(parsed.data) as z.output<I>),
