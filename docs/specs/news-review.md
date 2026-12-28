@@ -264,8 +264,11 @@ hand never waits.
 ### Held drafts judged again
 
 Before new stories, with the switch on or off, a round reads the stored drafts
-nobody read: an untouched model draft (never saved, moved or rewritten by a
-person) with `no-reading` or `daily-limit`, of any age, whatever else it says.
+with something nobody checked, of any age: a draft nobody read (`no-reading`),
+rewritten with the button or written by a person included; a draft with changed
+text that is not checked; and an untouched model draft (never saved, moved or
+rewritten) the daily limit stopped. Only an untouched one may publish. A text a
+person changed gets marks on those sentences and nothing else.
 
 No model writes it again. Two readers compare the stored text with today's pages
 (`services/composer/held-judge`), and their answers replace `no-reading`: the
@@ -454,6 +457,48 @@ leading possessive ("Kyoto Animation's RuriDragon"); a studio's name links
 nothing. Such a link stays below a sure one (0.85): the entry illustrates the
 draft and `no-entry` holds it until an editor confirms.
 
+## Changed text
+
+- Saving marks every new or changed sentence, headline and summary as not
+  checked (`unsupported`, kind `unchecked`): it is underlined, shown as a detail
+  and never blocks. The alerts about the replaced words are dropped; untouched
+  sentences keep their verdict.
+- "Check changes" asks the two readers about the marked text only (all of it for
+  a draft with `no-reading`), spending `rl:news-ai:<editor>`. It writes the
+  alerts and nothing else: not the text, not the version. It is off while there
+  are unsaved changes. If nobody answers it says so and the next round tries
+  again.
+
+## Publishing with open alerts
+
+- The server computes the blocking alerts of the stored version. With any, a
+  publish is refused (`409 confirm-alerts`) until the request carries the digest
+  of that version and its alerts; the page shows them and asks once. Nothing is
+  forbidden by this. A change of the alerts asks again.
+- The source pages of the last reading are read again (about 5 s in all). A
+  changed or gone page is part of the same question. A page that does not answer
+  never blocks and is recorded as not checked.
+
+## History
+
+`news_article_event` is append only: no code updates or deletes a row, and each
+event is written in the transaction of the change it records. It keeps who
+(`system`, or a person; the account id is cleared when the account is deleted),
+when, the kind (`written`, `rewritten`, `read`, `edited`, `published`,
+`unpublished`, `discarded`, `restored`), the text when it changed, the doubts
+and flags then, and `details`: the models by role, the alerts a publish was
+confirmed with, the sources that changed, `would_publish`, and the evidence of a
+reading (per sentence, what each reader answered and the URL and paragraph
+number it pointed at; per page, URL, time and hash; never page text). Paragraph
+numbers are those of the page as we parse it. Articles from before this have no
+events. An article with events cannot be deleted.
+
+The review page lists the history of the selected article, and one line sums
+what the system would have published against what was decided: "Would have
+published 12 · you published 9 as is, edited 2, discarded 1", over the last 200
+decisions. `would_publish` is the automatic gate asked with the switch taken as
+on, on the text as the model wrote it; nothing is published by it.
+
 ## Review page
 
 `/news/review` shows a list (thumbnail, title, age, one short reason) with the
@@ -494,7 +539,8 @@ person may publish says which kind it is (`Obituary: confirm it`).
 - The action bar holds Publish, Rewrite with AI and Discard, or View on site and
   Unpublish. Save appears after a change and Publish is off until then. Leaving
   unsaved text asks first.
-- Publish and Unpublish ask; Discard does not. Discard and Unpublish offer Undo.
+- Publish and Unpublish ask (with blocking alerts, the list of them is the one
+  question); Discard does not. Discard and Unpublish offer Undo.
   After Publish or Discard the next article opens.
 - Up and down arrows move in the list.
 - Without JavaScript the list and the article can be read; nothing can be sent.
