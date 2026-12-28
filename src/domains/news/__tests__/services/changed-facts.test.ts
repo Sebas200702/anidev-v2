@@ -19,14 +19,20 @@ const repo = vi.hoisted(() => ({
   markAsked: vi.fn(),
 }))
 const write = vi.hoisted(() => vi.fn())
+const first = vi.hoisted(() => vi.fn())
 const loaded = vi.hoisted(() => ({ facts: null as object | null }))
 
 vi.mock('@config/env', () => ({ env: {} }))
 vi.mock('@news/repositories/news-draft/repository', () => ({
   newsDraftRepository: repo,
 }))
+vi.mock('@news/cache/page-reading/cache', () => import('./page-reading-fake'))
 vi.mock('@news/cache/compose-lock/cache', () => ({
-  composeLock: { take: async () => 't', release: async () => {} },
+  composeLock: {
+    isFirstAsk: first,
+    take: async () => 't',
+    release: async () => {},
+  },
 }))
 vi.mock('@ai/agents/news-writer/agent', () => ({ writeNewsArticle: write }))
 vi.mock('@ai/agents/news-checker', () => ({
@@ -55,6 +61,7 @@ const held = (over: Parameters<typeof draftRow>[0] = {}) =>
 beforeEach(() => {
   vi.resetAllMocks()
   loaded.facts = null
+  first.mockResolvedValue(true)
   repo.replaceDraft.mockResolvedValue({ id: 3, slug: 'a' })
   write.mockResolvedValue(answer)
 })
@@ -106,13 +113,42 @@ describe('the automatic run over a held draft', () => {
     expect(repo.markFacts).toHaveBeenCalledWith(3, expect.anything(), false, [])
   })
 
-  it('does not try again after no model answered', async () => {
+  it('puts the plain draft in place of outdated text no model rewrote', async () => {
     repo.readStory.mockResolvedValue(held())
-    write.mockResolvedValue(failure('no-provider'))
+    write.mockResolvedValue(failure('no-quota'))
 
-    await composeStory(7)
+    expect(await composeStory(7)).toMatchObject({ composedBy: 'template' })
+    expect(repo.replaceDraft).toHaveBeenCalledTimes(1)
+  })
 
-    expect(repo.markFacts).toHaveBeenCalledWith(3, expect.anything(), true, [])
+  it('takes up a draft an earlier run left outdated under today mark', async () => {
+    const mark = { detail: 'new', kind: now }
+    repo.readStory.mockResolvedValue(held({ mark, isStale: true }))
+    expect(await composeStory(7)).toMatchObject({ status: 'stored' })
+
+    repo.readStory.mockResolvedValue(
+      held({ mark, isStale: true, isTouched: true })
+    )
+    expect(await composeStory(7)).toMatchObject({ reason: 'exists' })
+    expect(write).toHaveBeenCalledTimes(1)
+  })
+
+  it('keeps text of the same facts, once, when no model answers', async () => {
+    const mark = { detail: 'old', kind: now.split(':')[1] }
+    repo.readStory.mockResolvedValue(held({ mark }))
+    write.mockResolvedValue(failure('no-quota'))
+
+    expect(await composeStory(7)).toMatchObject({ reason: 'no-model' })
+    expect(repo.markFacts).toHaveBeenCalledWith(3, expect.anything(), false, [])
+  })
+
+  it('asks no model twice for the same facts, whatever became of it', async () => {
+    first.mockResolvedValue(false)
+    repo.readStory.mockResolvedValue(held())
+
+    expect(await composeStory(7)).toMatchObject({ composedBy: 'template' })
+    expect(first).toHaveBeenCalledWith(7, 'new')
+    expect(write).not.toHaveBeenCalled()
   })
 
   it.each([{ isTouched: true }, { composedBy: 'person' as const }])(

@@ -19,8 +19,13 @@ vi.mock('@config/env', () => import('./gate-fakes'))
 vi.mock('@news/repositories/news-draft/repository', async () => ({
   newsDraftRepository: (await import('./gate-fakes')).repo,
 }))
+vi.mock('@news/cache/page-reading/cache', () => import('./page-reading-fake'))
 vi.mock('@news/cache/compose-lock/cache', () => ({
-  composeLock: { take: async () => 't', release: async () => {} },
+  composeLock: {
+    isFirstAsk: async () => true,
+    take: async () => 't',
+    release: async () => {},
+  },
 }))
 vi.mock('@ai/agents/news-writer/agent', async () => ({
   writeNewsArticle: (await import('./gate-fakes')).write,

@@ -7,6 +7,7 @@ import {
   signal,
   twoOutlets,
 } from '@news/__tests__/utils/story-material'
+import { forget } from './page-reading-fake'
 import type { Evidence } from '@news/repositories/news-draft'
 import type { Doubt } from '@news/utils/news-doubts'
 
@@ -99,6 +100,7 @@ export const store = async (
 }
 
 export const reset = () => {
+  forget()
   vi.clearAllMocks()
   env.NEWS_AUTO_PUBLISH = 'true'
   state.isAlone = false

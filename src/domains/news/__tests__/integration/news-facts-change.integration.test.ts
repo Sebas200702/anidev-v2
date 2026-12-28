@@ -6,6 +6,7 @@ import { eq } from 'drizzle-orm'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import { answer, facts } from './composer-fakes'
 import { load } from './composer-setup'
+import { AiError } from '@lib/ai/errors'
 
 vi.mock('@config/env', () => ({
   env: {
@@ -117,5 +118,75 @@ describe.skipIf(!enabled)('facts that arrive later', () => {
     }
     const story = await m.newsDraftRepository.readStory(id)
     expect(story?.article?.isStale).toBe(true)
+  })
+
+  const noQuota = () =>
+    m
+      .writer()
+      .mockReset()
+      .mockResolvedValue({
+        ok: false as const,
+        error: new AiError('no-quota'),
+      })
+
+  it('replaces the text a run without quota once left outdated', async () => {
+    m.writer().mockReset().mockResolvedValue(answer('Told from old facts'))
+    const id = await m.story('charisma')
+    await m.composeStory(id)
+    const story = await m.newsDraftRepository.readStory(id)
+    const mark = story?.article?.mark
+    if (!story?.article || !mark) throw new Error('No draft')
+    // As production held it: today's mark beside the doubt.
+    await m.newsDraftRepository.markFacts(story.article.id, mark, true, [])
+    noQuota()
+
+    expect(await pending()).toContain(id)
+    await m.composeStory(id)
+
+    const after = await rows(id)
+    expect(after.composedBy).toBe('template')
+    expect(after.title).not.toBe('Told from old facts')
+    expect(await pending()).not.toContain(id)
+    await m.composeStory(id)
+    expect(m.writer()).not.toHaveBeenCalled()
+  })
+
+  it('counts as stored only the rows it wrote, and writes them once', async () => {
+    m.writer().mockReset().mockResolvedValue(answer('Same answer'))
+    const ids = [await m.story('one'), await m.story('two')]
+    const run = async () => (await m.composePending({ limit: 20 })).results
+    const stored = async () =>
+      (await run()).filter(({ status }) => status === 'stored')
+
+    const written = await stored()
+    expect(written.map(({ storyId }) => storyId)).toEqual(
+      expect.arrayContaining(ids)
+    )
+    for (const { storyId } of written) {
+      expect(await m.stored(storyId)).toHaveLength(1)
+    }
+    const calls = m.writer().mock.calls.length
+    const before = await rows(ids[0])
+    // The same answer again for changed facts still is a row written, once.
+    await moveFacts(ids[0], '2027-09-09')
+    expect(await stored()).toHaveLength(1)
+    expect((await rows(ids[0])).updatedAt).not.toEqual(before.updatedAt)
+    expect(await stored()).toEqual([])
+    expect(m.writer()).toHaveBeenCalledTimes(calls + 1)
+  })
+
+  it('asks no model again after a draft that could not be stored', async () => {
+    m.writer().mockReset().mockResolvedValue(answer('Lost'))
+    const id = await m.story('refused')
+    vi.spyOn(m.newsDraftRepository, 'insertDraft').mockRejectedValueOnce(
+      new Error('refused')
+    )
+    await expect(m.composeStory(id)).rejects.toThrow('refused')
+    expect(await pending()).toContain(id)
+    await m.composeStory(id)
+
+    expect(m.writer()).toHaveBeenCalledTimes(1)
+    expect((await rows(id)).composedBy).toBe('template')
+    expect(await pending()).not.toContain(id)
   })
 })

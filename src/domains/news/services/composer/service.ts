@@ -10,17 +10,23 @@ import {
 } from '@news/repositories/news-draft'
 import { newsPublicChange } from '@news/services/public-change'
 import { blocker, type Mode } from './blocker'
+import { templateDraft } from '@news/utils/news-template'
 import { isBrief } from '@news/utils/story-input'
-import { hasNewFacts, noteUnwritten } from './changed'
+import { hasNewFacts, isOutdated, noteUnwritten } from './changed'
 import { prepare } from './gate'
 import { isKept, mayShorten } from './keep'
 import { type LinkedStory, linkStory } from './link'
 import { loadMaterial } from './material'
 import { storePlaceholder } from './placeholder'
+import { save } from './save'
 import { skip } from './skip'
 import { readStorySources } from './sources'
 import type { ComposeResult } from './types'
 import { writeDraft } from './write'
+
+/** Nobody but a person asks a model twice about the same facts. */
+const mayAsk = async ({ id, facts }: LinkedStory['story'], mode: Mode) =>
+  mode !== 'compose' || (await composeLock.isFirstAsk(id, facts))
 
 const compose = async (
   { story, unclear }: LinkedStory,
@@ -28,6 +34,10 @@ const compose = async (
   mode: Mode
 ): Promise<ComposeResult> => {
   const read = await readStorySources(await loadMaterial(story))
+  // Outdated text goes at once; the rest waits for its pages.
+  if (read.isWaiting && mode === 'compose' && !isOutdated(story)) {
+    return skip(story.id, 'waiting')
+  }
   const { built, sources } = read
   // Nothing to read behind the headline: no draft, until its facts change.
   if (!built.main.isFound && built.events[0] !== 'business') {
@@ -39,7 +49,9 @@ const compose = async (
       ? storePlaceholder(story, built, unclear)
       : skip(story.id, 'too-few-facts')
   }
-  const written = await writeDraft(built, sources)
+  const written = (await mayAsk(story, mode))
+    ? await writeDraft(built, sources)
+    : { draft: templateDraft(built), quotaExhausted: false }
   const { draft, quotaExhausted } = written
   if (isKept(story, previous, written, mode)) {
     return skip(story.id, 'no-model', quotaExhausted)
@@ -48,21 +60,7 @@ const compose = async (
   // Only the run nobody asked for publishes by itself.
   const canPublish = mode === 'compose'
   const ready = await prepare(story, read, draft, canPublish, unclear)
-  const saved = previous
-    ? await newsDraftRepository.replaceDraft(
-        story.id,
-        previous,
-        ready.draft,
-        mode === 'overwrite',
-        ready.decide,
-        ready.options
-      )
-    : await newsDraftRepository.insertDraft(
-        story.id,
-        ready.draft,
-        ready.decide,
-        ready.options
-      )
+  const saved = await save(story.id, previous, ready, mode)
   if (!saved) {
     return skip(story.id, previous ? 'changed' : 'exists', quotaExhausted)
   }

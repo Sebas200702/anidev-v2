@@ -19,8 +19,13 @@ vi.mock('@config/env', () => import('./gate-fakes'))
 vi.mock('@news/repositories/news-draft/repository', async () => ({
   newsDraftRepository: (await import('./gate-fakes')).repo,
 }))
+vi.mock('@news/cache/page-reading/cache', () => import('./page-reading-fake'))
 vi.mock('@news/cache/compose-lock/cache', () => ({
-  composeLock: { take: async () => 't', release: async () => {} },
+  composeLock: {
+    isFirstAsk: async () => true,
+    take: async () => 't',
+    release: async () => {},
+  },
 }))
 vi.mock('@ai/agents/news-writer/agent', async () => ({
   writeNewsArticle: (await import('./gate-fakes')).write,
@@ -122,6 +127,7 @@ describe('the gate of a story read on its pages', () => {
   })
 
   it('holds a main claim that its quote does not give', async () => {
+    readMainClaim.mockResolvedValue({ claim: null, provider: 'groq' })
     const wrong = { ...claim, value: '2027-02-20' }
     const more = `${page.paragraphs[1]} Its studio is Madhouse.`
     const paragraphs = [page.paragraphs[0], more]
@@ -164,6 +170,7 @@ describe('the gate of a story read on its pages', () => {
   })
 
   it('holds a main claim that is not the headline', async () => {
+    readMainClaim.mockResolvedValue({ claim: null, provider: 'groq' })
     const paragraphs = ['Frieren Shows Its Cast', page.paragraphs[1]]
     readSourcePages.mockResolvedValue({ pages: [{ ...page, paragraphs }] })
     await composeStory(7)

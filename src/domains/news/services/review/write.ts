@@ -19,6 +19,7 @@ const SKIPPED: Record<ComposeSkipReason, string> = {
   'not-replaceable': 'This article cannot be rewritten.',
   'no-facts': 'The sources carry nothing to write from.',
   'too-few-facts': 'Too few facts for an article.',
+  waiting: 'Its source pages are read again later.',
   'no-model': 'No model answered. The text was kept.',
   changed: 'The draft changed while it was being written. Reload the page.',
 }

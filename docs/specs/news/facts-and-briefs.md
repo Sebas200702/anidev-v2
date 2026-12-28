@@ -102,6 +102,22 @@ for being of another season are ignored. A person's draft is never linked again.
   draft whose article page could not be read this time. It does when the facts
   changed, when the draft already holds `facts-changed`, or when a source says
   that somebody it names has died: the old text may be false.
+- An outdated draft nobody touched never stays: when no model answers, the plain
+  template takes its place. One left with `facts-changed` is taken up again.
+- An automatic run asks the models once per story, facts and `WRITING_VERSION`,
+  noted in Dragonfly for 30 days before the call. After a run that broke, the
+  template is written instead. A rewrite a person asks for always asks.
+- A model reads the pages of a story only when the labelled facts make no more
+  than a brief, or when `NEWS_AUTO_PUBLISH` is `true` and asks for that proof.
+  Without it such a draft carries `unconfirmed`.
+- One text of the pages is read once per `READER_VERSION`. The answer is kept in
+  Dragonfly for 30 days, partial or not, as values and the places of the quotes,
+  never as page text. A later try asks only the question still open.
+- A failed reading waits 1 h, then 6 h; the third failure is the last, and the
+  draft is written from the labelled facts. Meanwhile the story is `waiting`:
+  no page is opened and no model asked. An outdated draft does not wait.
+- Only Groq reads pages, one request each. A per-minute limit is waited out once
+  when a minute or less is left.
 - A draft a person touched keeps its text. It gets `facts-changed`, and always
   `deceased` when a source calls somebody dead.
 - A brief with nothing but its headline tells what the page gives of the work

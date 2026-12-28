@@ -4,16 +4,17 @@
  *
  * @module domains/news/services/composer/sources
  */
-import { readMainClaim, readNewsSources } from '@ai/agents/news-reader'
-import type { CatalogEntry, SourcePage } from '@ai/tools'
+import type { SourcePage } from '@ai/tools'
+import { env } from '@config/env'
 import { toCatalogEntry } from '@news/mappers/catalog-entry'
-import { readSourcePages } from '@news/services/source-pages'
-import { factsOfReading, type ReadFacts } from '@news/utils/source-claims'
+import { hasArticlePage, readSourcePages } from '@news/services/source-pages'
 import {
   buildStoryInput,
+  isBrief,
   type StoryInput,
   type StoryMaterial,
 } from '@news/utils/story-input'
+import { mustWait, readPages } from './reader'
 
 export interface StorySources {
   pages: SourcePage[]
@@ -25,6 +26,8 @@ export interface ReadStory {
   /** `null`: written from the scraper's facts, so a person decides. */
   sources: StorySources | null
   isSuspicious: boolean
+  /** A model failed on its pages and will be asked again later. */
+  isWaiting?: boolean
 }
 
 const unread = (
@@ -45,61 +48,40 @@ const unread = (
   isSuspicious,
 })
 
-const withProvider = (found: ReadFacts, provider: string) => ({
-  ...found,
-  provider,
-})
-
-/** Asks once more when the first answer has no main claim that holds. */
-const readFacts = async (
-  pages: SourcePage[],
-  entry: CatalogEntry | null,
-  labelled: StoryInput
-) => {
-  const reading = await readNewsSources(pages, entry)
-  const read = reading && {
-    ...reading,
-    found: factsOfReading(reading, pages, labelled),
-  }
-  if (read?.found?.isMainRead) return withProvider(read.found, read.provider)
-  const again = await readMainClaim(pages)
-  if (again?.claim) {
-    const claims = [again.claim, ...(reading?.claims ?? [])]
-    const second = factsOfReading(
-      { main: again.claim, claims },
-      pages,
-      labelled
-    )
-    if (second?.isMainRead) return withProvider(second, again.provider)
-  }
-  return read?.found ? withProvider(read.found, read.provider) : null
-}
+/**
+ * Whether a page adds what the draft needs: enough facts for an article, or
+ * the proof an automatic publication asks for.
+ */
+const needsPages = (labelled: StoryInput) =>
+  env.NEWS_AUTO_PUBLISH === 'true' || isBrief(labelled)
 
 export const readStorySources = async (
   material: StoryMaterial
 ): Promise<ReadStory> => {
   const labelled = buildStoryInput(material)
   // Studio news waits for a person, and what nobody could read costs no model.
-  if (!labelled.main.isFound) return unread(labelled)
-  const { pages, isSuspicious } = await readSourcePages(material.signals)
+  if (!labelled.main.isFound || !needsPages(labelled)) return unread(labelled)
+  const { signals } = material
+  const urls = signals.flatMap(({ url }) => (url ? [url] : []))
+  if (!hasArticlePage(signals)) return unread(labelled)
+  if (await mustWait(urls)) return { ...unread(labelled), isWaiting: true }
+  const { pages, isSuspicious } = await readSourcePages(signals)
   if (pages.length === 0) return unread(labelled, isSuspicious)
   const context = material.entries.find((entry) => entry.context)?.context
-  const read = await readFacts(
+  const { found: read, isWaiting } = await readPages(
+    urls,
     pages,
     context ? toCatalogEntry(context) : null,
     labelled
   )
   const built = read && buildStoryInput(material, read.facts)
   if (!read || !built?.main.isFound) {
-    return unread(
-      labelled,
-      isSuspicious,
-      'No model could read the news on its source page'
-    )
+    const why = 'No model could read the news on its source page'
+    return { ...unread(labelled, isSuspicious, why), isWaiting }
   }
   const main = read.isMainRead
     ? built.main
     : { ...built.main, isConfirmed: false, why: 'No main claim was verified' }
   const sources = { pages, readerProvider: read.provider }
-  return { built: { ...built, main }, sources, isSuspicious }
+  return { built: { ...built, main }, sources, isSuspicious, isWaiting }
 }

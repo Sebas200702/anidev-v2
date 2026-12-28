@@ -15,6 +15,8 @@ export type ComposeSkipReason =
   /** No signal carries anything to write from. */
   | 'no-facts'
   | 'too-few-facts'
+  /** A model failed on its pages: it is asked again after a while. */
+  | 'waiting'
   /** Recompose only: no model answered, the model draft is kept. */
   | 'no-model'
   /** The draft changed while it was being written. */
