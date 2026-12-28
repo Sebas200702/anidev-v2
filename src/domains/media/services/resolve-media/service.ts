@@ -28,6 +28,7 @@ import {
   getMediaPlaceholderKind,
   toMediaPlaceholderUrl,
 } from '@utils/media-placeholder'
+import { isUnsafeArtworkUrl } from '@media/utils/unsafe-artwork'
 
 /** The entity's placeholder (small tier under 160px), else the generic one. */
 const toPlaceholderAsset = (
@@ -70,7 +71,9 @@ export const resolveMediaCandidates = async (
 ): Promise<MediaAsset[]> => {
   const rows = await resolveMediaAssets(params)
   onAssets?.(rows)
-  const assets = rows.filter(({ src }) => !isProviderPlaceholderUrl(src))
+  const assets = rows.filter(
+    ({ src }) => !isProviderPlaceholderUrl(src) && !isUnsafeArtworkUrl(src)
+  )
   const filtered = mapFilteredMediaAssets({
     assets,
     mediaSize: params.mediaSize,

@@ -32,18 +32,18 @@ export const ARTWORK_FRAMES: Record<ArtworkAspect, ArtworkFrame> = {
   },
 }
 
-/** Heading of the block per kind: title, Japanese word and pixel emblem. */
+/** Heading of the block per kind: title and Japanese word. */
 export const ITEM_HEADINGS = {
-  episode: { title: 'This episode', kanji: '今回', emblem: 'tv' },
-  song: { title: 'This song', kanji: '今回', emblem: 'bookmark' },
-  chapter: { title: 'This chapter', kanji: '今回', emblem: 'bookmark' },
+  episode: { title: 'This episode', kanji: '今回' },
+  song: { title: 'This song', kanji: '今回' },
+  chapter: { title: 'This chapter', kanji: '今回' },
 } as const
 
 /** Grid of the previous / next cards under the item, per aspect. */
 export const NAV_LAYOUT_CLASSES: Record<ArtworkAspect, string> = {
   video: 'grid max-w-180 gap-2.5 sm:grid-cols-2',
   square: 'grid gap-3 sm:grid-cols-2',
-  page: 'grid grid-cols-2 gap-3',
+  page: 'grid gap-3 sm:grid-cols-2',
 }
 
 /** Noun used by the empty-description copy. */
@@ -71,7 +71,7 @@ export const NAV_FALLBACKS: Record<ContextItemKind, Record<NavSide, string>> = {
 
 /** Thumbnail size of a navigation card per aspect. */
 export const NAV_THUMB_CLASSES: Record<ArtworkAspect, string> = {
-  video: 'h-8 w-14',
-  square: 'size-12',
-  page: 'h-12 w-9',
+  video: 'h-13.5 w-24 sm:h-[63px] sm:w-28',
+  square: 'size-14 sm:size-16',
+  page: 'h-15 w-10 sm:h-21 sm:w-14',
 }

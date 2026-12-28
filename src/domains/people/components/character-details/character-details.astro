@@ -6,8 +6,8 @@
  * @remarks
  * Receives everything from the page route and fetches nothing. The shared
  * {@link EntityPage} layout draws hero, tab bar, content column and aside;
- * the hero and aside stay on every tab; the panel and the media gallery change. The aside
- * holds the information facts and the dub languages.
+ * the hero and information card stay on every tab; the panel and the media
+ * gallery change.
  *
  * Slot: `actions` (hero action row).
  *
@@ -18,9 +18,9 @@
  * </CharacterDetails>
  * ```
  */
-import { EntityInfo, EntityPage, EntitySection } from '@components/entity-page'
-import { TagGroup } from '@components/tag-group'
-import { EntityLinks } from '@people/components/entity-links'
+import { EntityPage, EntitySection } from '@components/entity-page'
+import { AboutText } from '@people/components/about-text'
+import InfoCard from '@components/info-card/info-card.astro'
 import { getVoiceLanguages } from '@people/components/voice-actors/helpers'
 import { PeopleMediaSection } from '@people/components/media-section'
 import { buildCharacterHref } from '@people/utils/people-href'
@@ -28,8 +28,8 @@ import { buildSearchPath } from '@search/utils/search-url'
 import { formatPersonName } from '@utils/person-name'
 import { toCastLanguageId } from '@anime/components/anime-cast/helpers'
 import CharacterPanel from './panel.astro'
+import { buildCharacterInfoGroups } from './info-groups'
 import {
-  getCharacterInfoRows,
   getCharacterKicker,
   getCharacterStat,
   getCharacterTabs,
@@ -39,8 +39,8 @@ import type { CharacterDetailsProps as Props } from './types'
 
 const { tab, profile, sections, descriptionLinks } = Astro.props as Props
 const name = formatPersonName(profile.name)
-const { facts, prose } = getCharacterProfile(profile)
-const infoRows = getCharacterInfoRows(profile, facts, sections.role, sections.counts)
+const { prose } = getCharacterProfile(profile)
+const hasLead = tab === 'overview' && prose !== ''
 const languages = getVoiceLanguages(profile.voiceActors).map(({ label }) => ({
   name: label,
   href: buildSearchPath({
@@ -67,19 +67,19 @@ const languages = getVoiceLanguages(profile.voiceActors).map(({ label }) => ({
   tabs={getCharacterTabs(profile, sections)}
   activeTab={tab}
   label="Character"
+  hasLead={hasLead}
 >
   <slot name="actions" slot="actions" />
-  <Fragment slot="aside">
-    {
-      infoRows.some(({ value }) => value !== '') && (
-        <EntitySection id="information" title="Information" kanji="情報">
-          <EntityInfo rows={infoRows} />
-        </EntitySection>
-      )
-    }
-    <EntityLinks links={profile.links} />
-    <TagGroup id="dubbed-in" title="Dubbed in" kanji="言語" tags={languages} />
-  </Fragment>
-  <CharacterPanel tab={tab} profile={profile} sections={sections} prose={prose} links={descriptionLinks} />
+  <InfoCard
+    slot="aside"
+    label="Character information"
+    groups={buildCharacterInfoGroups(profile, sections, languages)}
+  />
+  {hasLead && (
+    <EntitySection slot="lead" id="profile" title="Profile" kanji="プロフィール">
+      <AboutText id="about" text={prose} links={descriptionLinks} />
+    </EntitySection>
+  )}
+  <CharacterPanel tab={tab} profile={profile} sections={sections} />
   <PeopleMediaSection tab={tab} media={sections.media} name={name} href={buildCharacterHref(profile, 'media')} />
 </EntityPage>

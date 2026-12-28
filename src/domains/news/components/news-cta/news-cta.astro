@@ -1,0 +1,45 @@
+---
+/**
+ * NewsCta — "Enough reading. Pick one.": something to watch, read and play.
+ *
+ * @module domains/news/components/news-cta
+ * @remarks Presentational and general: it fits any news. Three links; the
+ * song also plays through the persistent player once scripts run. Renders
+ * nothing without picks.
+ *
+ * @example
+ * ```astro
+ * <NewsCta picks={picks} />
+ * ```
+ */
+import { ClosingCta, CtaHeading } from '@components/closing-cta'
+import NewsPanel from './news-panel.astro'
+import type { NewsCtaProps as Props } from './types'
+
+const { watch, read, play } = await (Astro.props as Props).picks
+---
+
+{
+  (watch || read || play) && (
+    <ClosingCta headingId="news-cta-heading">
+      <div class="lg:[&_.cta-title>span]:inline">
+        <CtaHeading id="news-cta-heading" title={['Enough reading.', 'Pick one.']} />
+      </div>
+      <ul class="flex flex-col gap-3 pt-5 lg:flex-row lg:items-center lg:gap-8 lg:pt-10">
+        {watch && <NewsPanel kind="watch" pick={watch} />}
+        {read && <NewsPanel kind="read" pick={read} spine={read.spine} />}
+        {play && <NewsPanel kind="play" pick={play} song={play} />}
+      </ul>
+    </ClosingCta>
+  )
+}
+
+<script>
+  import { initThemePlayer } from '@anime/components/theme-player/script'
+  import { mountOnPage } from '@utils/mount-on-page'
+
+  mountOnPage('[data-news-play]', () => {
+    initThemePlayer()
+    return undefined
+  })
+</script>

@@ -80,8 +80,9 @@ const cardSizes = '(min-width: 1024px) 14vw, (min-width: 640px) 22vw, 44vw'
 ---
 
 <Base {...metadata}>
-  <div class="page-gutter flex flex-col pb-10 *:[contain-intrinsic-size:auto_520px] [&>.py-8]:[--spine-bottom:32px] [&>.py-8]:[--spine-top:32px]">
+  <div class="page-gutter flex flex-col pb-10 *:[contain-intrinsic-size:auto_520px]">
     <AboutHero stats={stats} />
+    <a href="/welcome" class="focus-visible:outline-focus flex min-h-11 items-center self-start underline underline-offset-4 focus-visible:outline-2">What is AniDev?</a>
 
     {catalogCards.length > 0 && (
       <AboutFeature headingId="about-catalog-heading" kicker="Catalog and search" kanji="探索" title="Find your next favorite" text="Browse by genre, season, studio or score, or search across anime, manga, music and people at once." points={['Filters and a relevance-ranked search', 'Characters, staff and studios have their own pages']} href="/search/anime" cta="Browse anime">
@@ -108,7 +109,7 @@ const cardSizes = '(min-width: 1024px) 14vw, (min-width: 640px) 22vw, 44vw'
     {songRows.length > 0 && (
       <AboutFeature reverse headingId="about-music-heading" kicker="Music" kanji="音楽" title="Every opening and ending" text="Play anime themes with a 30 second preview, queue them and build playlists. Synced lyrics where available." points={['Openings and endings of every anime', 'Playlists and a queue that follows you']} href="/search/music" cta="Browse music">
         <ul class="grid grid-cols-2 gap-3 sm:grid-cols-3">
-          {songRows.map((row, rank) => <li class="flex min-w-0 max-sm:last:hidden"><SearchSongTile row={row} rank={rank + 1} sizes={cardSizes} isCovered isRankOutlined /></li>)}
+          {songRows.map((row, rank) => <li class="flex min-w-0 max-sm:last:hidden"><SearchSongTile row={row} rank={rank + 1} sizes={cardSizes} isRankOutlined /></li>)}
         </ul>
       </AboutFeature>
     )}

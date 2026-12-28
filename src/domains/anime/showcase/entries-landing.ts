@@ -9,13 +9,16 @@ import {
   AnimeGenres,
   AnimeLandingHero,
   AnimeStudios,
+  RecentEpisodes,
   SeasonShelf,
   TopAnime,
 } from '@anime/components/anime-landing'
+import { AnimeCta } from '@anime/components/anime-cta'
 import { animeCardFixture } from '@anime/fixtures'
 import {
   airingNextFixture,
   animeLandingFixture as landing,
+  recentEpisodesFixture,
 } from '@anime/fixtures/anime-landing'
 import type { ShowcaseEntry } from '@components/showcase'
 
@@ -26,7 +29,7 @@ export const animeLandingEntries: readonly ShowcaseEntry[] = [
     slug: 'anime-landing-hero',
     title: 'AnimeLandingHero',
     owner: 'anime',
-    summary: 'Season opener of /anime with its leaders.',
+    summary: 'Season opener of /anime: poster fan, featured title and leaders.',
     component: AnimeLandingHero,
     fixture: {
       season: 'Fall',
@@ -40,6 +43,15 @@ export const animeLandingEntries: readonly ShowcaseEntry[] = [
       searchHref: '/search/anime',
     },
     controls: [{ name: 'week', label: 'Week', kind: 'number' }],
+  },
+  {
+    slug: 'anime-recent-episodes',
+    title: 'RecentEpisodes',
+    owner: 'anime',
+    summary: 'Episodes of the last day, without progress.',
+    component: RecentEpisodes,
+    fixture: recentEpisodesFixture,
+    controls: [{ name: 'episodes', label: 'Episodes', kind: 'json' }],
   },
   {
     slug: 'anime-airing-next',
@@ -76,7 +88,7 @@ export const animeLandingEntries: readonly ShowcaseEntry[] = [
     slug: 'anime-genres',
     title: 'AnimeGenres',
     owner: 'anime',
-    summary: 'Genre tiles and format buttons.',
+    summary: 'Genre art with counts and format buttons.',
     component: AnimeGenres,
     fixture: {
       genres: landing.genres.map((genre) => ({
@@ -113,5 +125,25 @@ export const animeLandingEntries: readonly ShowcaseEntry[] = [
       ],
     },
     controls: [{ name: 'decades', label: 'Decades', kind: 'json' }],
+  },
+  {
+    slug: 'anime-cta',
+    title: 'AnimeCta',
+    owner: 'anime',
+    summary: 'Closing CTA of /anime: turn over one of three cards.',
+    component: AnimeCta,
+    fixture: {
+      items: [1, 2, 3, 4, 5, 6].map((malId) => ({
+        ...animeCardFixture,
+        malId,
+      })),
+      facts: [1, 2, 3, 4, 5, 6].map((malId) => ({
+        malId,
+        genres: ['Adventure', 'Drama'],
+        synopsis: 'A short synopsis of the turned card, cut to two lines.',
+      })),
+    },
+    controls: [{ name: 'items', label: 'Pool', kind: 'json' }],
+    presets: [{ label: 'no pool', values: { items: '[]' } }],
   },
 ]

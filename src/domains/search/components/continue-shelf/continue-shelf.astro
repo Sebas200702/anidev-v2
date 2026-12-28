@@ -6,7 +6,7 @@
  * @remarks
  * Presentational and static: the home HTML is edge-cached and the same for
  * everyone, so the section ships `hidden` with empty {@link ShelfRail}s and
- * one card `<template>` per catalog. `./script` shows it once there is
+ * the card `<template>`s: one per catalog, plus the row of a manga-only rail. `./script` shows it once there is
  * something to continue, and fills the rails the `site.home.continue` setting
  * asks for (one mixed rail, or "Continue watching" and "Continue reading").
  * The wrapper carries the stable `data-home-section="continue"` key the
@@ -35,7 +35,10 @@ const sizes = SHELF_RAIL_SIZES.wide
     <ContinueCard kind="anime" href="/" title="" label="" percent={0} sizes={sizes} />
   </template>
   <template data-continue-template="manga">
-    <ContinueCard kind="manga" href="/" title="" label="" percent={0} sizes={sizes} />
+    <ContinueCard kind="manga" href="/" title="" label="" percent={0} sizes="120px" />
+  </template>
+  <template data-continue-template="manga-row">
+    <ContinueCard kind="manga" layout="row" href="/" title="" label="" percent={0} sizes="40px" />
   </template>
 </div>
 

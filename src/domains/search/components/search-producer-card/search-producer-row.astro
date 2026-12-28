@@ -1,0 +1,30 @@
+---
+/**
+ * SearchProducerRow — a studio or magazine hit as a row ending in an arrow.
+ *
+ * @module domains/search/components/search-producer-card/search-producer-row
+ */
+import { CardRow } from '@components/card-row'
+import { type PicturePriority } from '@components/picture/priority'
+import { LogoArt } from '@producer/components/logo-art'
+import type { SearchResultRow } from '@search/mappers/search-result-row'
+import { getCompanyFacts } from './helpers'
+
+interface Props {
+  row: SearchResultRow
+  priority?: PicturePriority
+}
+
+const { row, priority } = Astro.props as Props
+const { kind, count } = getCompanyFacts(row)
+---
+
+<CardRow
+  title={row.title}
+  href={row.href}
+  meta={[kind, count].filter(Boolean).join(' · ')}
+  thumb="square"
+  arrow
+>
+  <LogoArt slot="thumb" name={row.title} imageUrl={row.imageUrl} sizes="48px" priority={priority} />
+</CardRow>

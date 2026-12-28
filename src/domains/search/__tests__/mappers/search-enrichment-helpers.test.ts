@@ -5,25 +5,10 @@
  */
 import { describe, expect, it } from 'vitest'
 import {
-  pickVoiceActors,
   toCastRoleLabel,
   toIsoBirthday,
   toStaffKind,
 } from '@search/mappers/search-enrichment'
-
-describe('pickVoiceActors images', () => {
-  it('adds the portrait of a voice actor with a staff id', () => {
-    const [actor] = pickVoiceActors([
-      { name: 'Tanezaki, Atsumi', language: 'Japanese', staffId: 7 },
-    ])
-    expect(actor?.imageUrl).toContain('7')
-  })
-
-  it('leaves it out when the row has no staff id', () => {
-    const [actor] = pickVoiceActors([{ name: 'A', language: 'Japanese' }])
-    expect(actor).toEqual({ name: 'A', language: 'Japanese' })
-  })
-})
 
 describe('toCastRoleLabel', () => {
   it.each([
@@ -33,35 +18,6 @@ describe('toCastRoleLabel', () => {
     [null, null],
   ] as const)('maps rank %s to %s', (rank, label) => {
     expect(toCastRoleLabel(rank)).toBe(label)
-  })
-})
-
-describe('pickVoiceActors', () => {
-  it('lists Japanese first, then English, without other dubs', () => {
-    expect(
-      pickVoiceActors([
-        { name: 'Rodak, Mallorie', language: 'English' },
-        { name: 'Dupont, Marie', language: 'French' },
-        { name: 'Tanezaki, Atsumi', language: 'Japanese' },
-      ])
-    ).toEqual([
-      { name: 'Tanezaki, Atsumi', language: 'Japanese' },
-      { name: 'Rodak, Mallorie', language: 'English' },
-    ])
-  })
-
-  it('deduplicates by name and caps at two', () => {
-    expect(
-      pickVoiceActors([
-        { name: 'A', language: 'Japanese' },
-        { name: 'A', language: 'English' },
-        { name: 'B', language: 'English' },
-        { name: 'C', language: 'English' },
-      ])
-    ).toEqual([
-      { name: 'A', language: 'Japanese' },
-      { name: 'B', language: 'English' },
-    ])
   })
 })
 

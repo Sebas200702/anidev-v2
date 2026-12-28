@@ -1,0 +1,63 @@
+/* The row pattern: small art with plain edges, title, meta line and a right
+   end (`CardRow`). Text styles come from card-patterns.css. */
+/* ── Row ────────────────────────────────────────────────────────────────── */
+.card-row {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 4px;
+  border-radius: 2px;
+}
+.card-row:hover {
+  background: var(--color-surface-raised);
+}
+.card-row[aria-current="true"],
+.card-row[aria-current="page"],
+.card-row[data-state="current"] {
+  box-shadow: inset 2px 0 0 var(--color-brand-400);
+}
+.card-row[aria-current="true"] .card-title,
+.card-row[aria-current="page"] .card-title,
+.card-row[data-state="current"] .card-title,
+.card-row:has(:focus-visible) .card-title {
+  color: var(--color-focus);
+}
+.card-row .card-meta {
+  display: -webkit-box;
+  white-space: normal;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+/* A status leads the meta line: both flow as one text. */
+.card-row .card-meta.card-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-right: 6px;
+}
+.card-row .card-status ~ .card-meta {
+  display: inline;
+}
+.card-thumb {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  overflow: hidden;
+  width: 40px;
+  height: 56px;
+  border-radius: 2px;
+  background: var(--color-surface-raised);
+  box-shadow: 0 0 0 1px var(--color-border);
+}
+.card-thumb-square {
+  width: 48px;
+  height: 48px;
+}
+.card-thumb-wide {
+  width: 96px;
+  height: 54px;
+}
+.card-thumb-book {
+  border-left: 5px solid var(--color-neutral-700);
+}

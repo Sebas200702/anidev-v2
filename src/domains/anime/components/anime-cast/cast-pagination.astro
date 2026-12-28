@@ -1,0 +1,53 @@
+---
+/**
+ * CastPagination — numbered, server-rendered page links of the full cast.
+ *
+ * @module domains/anime/components/anime-cast/cast-pagination
+ * @remarks
+ * Same window as the search pagination. Renders nothing for a single page.
+ */
+import { getPaginationItems } from '@search/utils/search-links'
+import { buildCastHref } from './paging'
+
+interface Props {
+  page: number
+  pageCount: number
+  /** Dub language to keep in the links, when not the default one. */
+  language?: string
+}
+
+const { page, pageCount, language } = Astro.props as Props
+const linkClass =
+  'font-label rounded-editorial border-border-strong hover:border-focus focus-visible:outline-focus inline-flex min-h-11 min-w-11 items-center justify-center border px-3 text-xs transition-colors focus-visible:outline-2'
+---
+
+{
+  pageCount > 1 && (
+    <nav aria-label="Character pages" class="border-border flex flex-wrap items-center gap-2 border-t pt-4">
+      {page > 1 && (
+        <a href={buildCastHref(page - 1, language)} rel="prev" class={linkClass}>
+          ← Previous
+        </a>
+      )}
+      {getPaginationItems(page, pageCount).map((item) =>
+        item === 'gap' ? (
+          <span aria-hidden="true" class="text-on-surface-subtle px-1">…</span>
+        ) : (
+          <a
+            href={buildCastHref(item, language)}
+            aria-current={item === page ? 'page' : undefined}
+            aria-label={`Page ${item}`}
+            class:list={[linkClass, item === page && 'border-brand-700 bg-brand-700 text-on-brand']}
+          >
+            {item}
+          </a>
+        )
+      )}
+      {page < pageCount && (
+        <a href={buildCastHref(page + 1, language)} rel="next" class={linkClass}>
+          Next →
+        </a>
+      )}
+    </nav>
+  )
+}

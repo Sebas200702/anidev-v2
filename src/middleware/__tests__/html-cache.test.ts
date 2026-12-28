@@ -145,6 +145,15 @@ describe('applyHtmlCache', () => {
     )
   })
 
+  it('gives the product landing the profile of the home', () => {
+    const res = applyHtmlCache(html(), anon('/welcome'))
+
+    expect(cacheControl(res)).toBe(
+      cacheControl(applyHtmlCache(html(), anon('/')))
+    )
+    expect(isCacheableHtmlRequest('/welcome')).toBe(true)
+  })
+
   it('caches static pages at the edge and browser', () => {
     const res = applyHtmlCache(html(), anon('/about'))
 

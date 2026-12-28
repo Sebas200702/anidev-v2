@@ -61,6 +61,34 @@ describe('searchEnrichmentRepository', () => {
     }
   )
 
+  it('getCharacters reads no voice actors and no staff', async () => {
+    execute.mockResolvedValueOnce({ rows: [] })
+
+    await repo.getCharacters([1])
+
+    const { sql } = lastQuery()
+    expect(sql).not.toMatch(/voice|staff/i)
+    expect(sql).toContain('"animeTitle"')
+  })
+
+  it('getCharacters keeps the role rank, anime count and main anime', async () => {
+    execute.mockResolvedValueOnce({ rows: [] })
+
+    await repo.getCharacters([1])
+
+    const { sql } = lastQuery()
+    for (const column of [
+      'r.rank AS "roleRank"',
+      'AS "animeCount"',
+      't.mal_id AS "animeMalId"',
+      't.title AS "animeTitle"',
+    ]) {
+      expect(sql).toContain(column)
+    }
+    expect(sql).toMatch(/count\(DISTINCT mal_id\)/)
+    expect(sql).toMatch(/members DESC NULLS LAST/)
+  })
+
   it.each(cases)('%s returns [] when no card has a row', async (method) => {
     execute.mockResolvedValueOnce({ rows: [] })
 

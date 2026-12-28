@@ -1,44 +1,37 @@
 ---
 /**
- * CastPortrait — an image of the cast card, or a placeholder without one.
+ * CastPortrait — an image of the cast card or row, or the pixel star.
  *
  * @module domains/anime/components/anime-cast/cast-portrait
  * @remarks
- * Fills its positioned parent (the parent owns size and shape). Without an
- * image it draws the entity's {@link MediaPlaceholder} (character portrait,
- * or the staff photo for a voice actor), so a missing person still reads as
- * "someone unknown"; under 80px it uses the small tier. Zooms slightly
- * when its card is hovered (`group/cast`); reduced motion keeps it still.
- * With a `name` (a voice actor) their initials stand in instead.
+ * Fills its positioned parent (the parent owns size and shape). With a `name`
+ * (a voice actor) their initials stand in for a missing picture.
  */
 import Picture from '@components/picture/picture.astro'
+import { PixelEmblem } from '@components/pixel-emblem'
 import { MEDIA_CARD_SIZES, MEDIA_CARD_WIDTHS, toLqipUrl } from '@utils/media-variant'
-import { MediaPlaceholder } from '@components/media-placeholder'
-import { getMediaPlaceholderSlotTier, type MediaPlaceholderKind } from '@utils/media-placeholder'
 
 interface Props {
   imageUrl: string | null | undefined
   /** Rendered pixel size, for the image request. */
   width: number
   height: number
-  /** Plate drawn without an image (default: a character portrait). */
-  placeholder?: MediaPlaceholderKind
   /** A person's name, for their initials; characters pass none. */
   name?: string
 }
 
-const { imageUrl, width, height, placeholder = 'character-portrait', name } = Astro.props as Props
+const { imageUrl, width, height, name } = Astro.props as Props
 ---
 
 {
   imageUrl || name ? (
-    <span class="absolute inset-0 transition-transform duration-500 ease-out group-hover/cast:scale-105 motion-reduce:transition-none">
+    <span class="absolute inset-0">
       <Picture
         imageUrl={imageUrl ?? ''}
         initials={name}
         smallImageUrl={toLqipUrl(imageUrl ?? '')}
- sizes={MEDIA_CARD_SIZES}
- widths={MEDIA_CARD_WIDTHS}
+        sizes={MEDIA_CARD_SIZES}
+        widths={MEDIA_CARD_WIDTHS}
         imageStyles="size-full"
         fit="portrait-crop-tall"
         width={width}
@@ -47,6 +40,8 @@ const { imageUrl, width, height, placeholder = 'character-portrait', name } = As
       />
     </span>
   ) : (
-    <MediaPlaceholder kind={placeholder} tier={getMediaPlaceholderSlotTier(Math.min(width, height))} />
+    <span aria-hidden="true" class="absolute inset-0 grid place-items-center">
+      <PixelEmblem name="star" class="size-9 max-w-[60%] grayscale" />
+    </span>
   )
 }

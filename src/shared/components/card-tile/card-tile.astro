@@ -1,0 +1,58 @@
+---
+/**
+ * CardTile — the vertical card: art with pixel corners, details below it.
+ *
+ * @module shared/components/card-tile
+ * @remarks
+ * Presentational (`card-patterns.css`). The default slot is the art (picture
+ * and chips); the `action` slot is laid over the art beside the link, never
+ * inside it. A tile without `href` may link its title (`titleHref`), add
+ * lines under it (`under`) and stretch a surface of its own (`after`).
+ * Hover draws a neutral contour, keyboard focus a focus one.
+ *
+ * @example
+ * ```astro
+ * <CardTile title="Sousou no Frieren" href="/anime/52991/frieren" meta="TV · Fall 2023">
+ *   <Picture … />
+ * </CardTile>
+ * ```
+ */
+import type { CardTileProps } from './types'
+
+const { title, titleEnglish, titleJapanese, titleHref, href, label, meta, shape = 'portrait', volume = false, class: className, ...rest } =
+  Astro.props as CardTileProps
+const Tag = href ? 'a' : 'div'
+const shapeClass = shape === 'portrait' ? undefined : `card-${shape}`
+const titles = {
+  'data-title-en': titleEnglish || undefined,
+  'data-title-ja': titleJapanese || undefined,
+}
+---
+
+<article {...rest} class:list={['card-tile group/queue relative flex w-full max-w-60 min-w-0', className]}>
+  <Tag href={href} aria-label={label} class="focus-visible:outline-focus flex w-full min-w-0 flex-col gap-2 rounded-editorial focus-visible:outline-2 focus-visible:outline-offset-4">
+    <span class="card-frame mb-1">
+      <span class:list={['block', volume && 'card-vol']}>
+        {volume && <span {...titles} aria-hidden="true" class="card-spine">{title}</span>}
+        <span class:list={['card-art', shapeClass]}>
+          <slot />
+        </span>
+      </span>
+    </span>
+    <h3 {...titles} class="card-title line-clamp-2">
+      {titleHref && !href ? <a href={titleHref} class="focus-visible:outline-focus relative z-1 focus-visible:outline-2">{title}</a> : title}
+    </h3>
+    {meta && <p data-card-part="meta" class="card-meta">{meta}</p>}
+    <slot name="under" />
+  </Tag>
+  {
+    Astro.slots.has('action') && (
+      <div class:list={['pointer-events-none absolute inset-x-0 top-0', shapeClass ?? 'aspect-2/3']}>
+        <div class:list={['absolute inset-y-0', volume ? 'right-0.75 left-4.5' : 'inset-x-0']}>
+          <slot name="action" />
+        </div>
+      </div>
+    )
+  }
+  <slot name="after" />
+</article>

@@ -15,7 +15,6 @@ import type {
   characterSearchCardSchema,
   magazineSearchCardSchema,
   mangaSearchCardSchema,
-  searchVoiceActorSchema,
   staffSearchCardSchema,
   studioSearchCardSchema,
 } from '@search/schemas/catalog-search-card-schema'
@@ -44,7 +43,6 @@ export type StaffSearchCard = z.infer<typeof staffSearchCardSchema>
 export type StudioSearchCard = z.infer<typeof studioSearchCardSchema>
 export type MagazineSearchCard = z.infer<typeof magazineSearchCardSchema>
 export type ArtistSearchCard = z.infer<typeof artistSearchCardSchema>
-export type SearchVoiceActor = z.infer<typeof searchVoiceActorSchema>
 
 /** One page of enriched results of the searched catalog. */
 export type CatalogSearchResult =

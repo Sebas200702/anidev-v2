@@ -1,0 +1,24 @@
+---
+/**
+ * ClosingCta — the ground of a page's last section before the footer.
+ *
+ * @module shared/components/closing-cta
+ * @remarks Full width and not a box, so it goes outside any `.page-gutter`
+ * column. It owns the ground, the pixel edge and the spacing; the slot brings
+ * the {@link CtaHeading} and the content.
+ *
+ * @example
+ * ```astro
+ * <ClosingCta headingId="find-heading"><CtaHeading id="find-heading" title={['Find that', 'one.']} /></ClosingCta>
+ * ```
+ */
+import type { ClosingCtaProps as Props } from './types'
+
+const { headingId, tone = 'brand' } = Astro.props as Props
+---
+
+<section aria-labelledby={headingId} data-closing-cta data-tone={tone} class="closing-cta">
+  <div class="page-gutter py-10 lg:py-16">
+    <slot />
+  </div>
+</section>

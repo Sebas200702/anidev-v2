@@ -1,7 +1,7 @@
 ---
 /**
  * RelatedRows — the list view of the related works: the catalog's list row,
- * with the relation under the title.
+ * with the relation leading the meta line.
  *
  * @module domains/anime/components/anime-related/related-rows
  */
@@ -11,15 +11,16 @@ import { mapAnimeListRows } from '@search/mappers/search-result-row'
 
 interface Props {
   related: AnimeRelatedCard[]
+  class?: string
 }
 
-const { related } = Astro.props as Props
+const { related, class: className } = Astro.props as Props
 const rows = mapAnimeListRows(related.map(({ anime }) => anime)).map((row, index) => ({
   ...row,
-  subtitle: related[index].relation,
+  meta: [related[index].relation, row.meta].filter(Boolean).join(' · '),
 }))
 ---
 
-<ul data-view="list" class="divide-border flex flex-col divide-y">
+<ul data-view="list" class:list={['divide-border flex flex-col divide-y', className]}>
   {rows.map((row) => <li class="min-w-0"><SearchListRow row={row} /></li>)}
 </ul>

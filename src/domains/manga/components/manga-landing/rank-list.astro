@@ -1,0 +1,37 @@
+---
+/**
+ * RankList — the places after the first of the ranking.
+ *
+ * @module domains/manga/components/manga-landing/rank-list
+ */
+import { Icon } from '@components/icon'
+import { IconStarFilled } from '@components/icon/icons'
+import { buildCatalogHref } from '@utils/entity-route'
+import { rankFacts } from './facts'
+import type { RankedMangaProps } from './types'
+
+const { items } = Astro.props as Pick<RankedMangaProps, 'items'>
+const rest = items.slice(1)
+---
+
+<ol start="2" class="grid gap-x-10 md:grid-flow-col md:grid-cols-2 md:grid-rows-[repeat(var(--rows),auto)]" style={`--rows:${Math.ceil(rest.length / 2)}`}>
+  {
+    rest.map((work, index) => (
+      <li class="border-border-strong border-b">
+        <a href={buildCatalogHref('manga', work.malId, work.title)} class="hover:text-focus grid min-h-14 grid-cols-[1.375rem_minmax(0,1fr)_auto] items-center gap-3.5 py-2 transition-colors">
+          <b class="font-heading text-brand-300 text-base tabular-nums">{index + 2}</b>
+          <span class="min-w-0">
+            <b class="font-heading block text-sm leading-snug">{work.title}</b>
+            <small class="font-label text-on-surface-muted text-11 tracking-[0.14em] uppercase">{rankFacts(work)}</small>
+          </span>
+          {work.score != null && (
+            <span class="font-label text-on-surface-muted flex items-center gap-1 text-xs font-bold">
+              <Icon icon={IconStarFilled} aria-hidden="true" class="size-3" />
+              {work.score.toFixed(2)}
+            </span>
+          )}
+        </a>
+      </li>
+    ))
+  }
+</ol>

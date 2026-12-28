@@ -39,9 +39,9 @@ export const PEOPLE_PAGE_SIZE = 48
 
 /** Items each overview section shows before linking to its tab. */
 export const PEOPLE_OVERVIEW_LIMITS = {
-  appearances: 5,
-  voices: 5,
-  roles: 5,
+  appearances: 8,
+  voices: 8,
+  roles: 8,
   credits: 8,
   positions: 8,
   media: 9,
@@ -54,7 +54,7 @@ export const PEOPLE_MEDIA_PHONE_LIMIT = 4
 export const PEOPLE_MEDIA_PREVIEW_MIN = 2
 
 /**
- * Phones preview four cards (two rows of two, the board); a fifth is only
+ * Phones preview four cards (two rows of two, the board); the rest are only
  * hidden where a "View all" link covers it.
  */
 export const PHONE_PREVIEW_CLASS = 'max-md:[&>li:nth-child(n+5)]:hidden'

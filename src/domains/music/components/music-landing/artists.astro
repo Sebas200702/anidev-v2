@@ -1,6 +1,6 @@
 ---
 /**
- * LandingArtists — popular artists with their best-known song.
+ * LandingArtists — popular artists with their number of songs.
  *
  * @module domains/music/components/music-landing/artists
  */
@@ -21,13 +21,11 @@ const { artists, allHref } = Astro.props as Props
         {artists.map((artist) => (
           <li class="flex min-w-0">
             <PortraitCard
-              nameSize="sm"
               name={artist.name}
               href={buildArtistTabHref({ id: artist.id, slug: buildArtistSlug(artist.name), tab: 'overview' })}
               imageUrl={artist.imageUrl}
-              placeholder="staff-photo"
-              footerLabel={artist.topSong ? 'Top song' : undefined}
-              footerText={artist.topSong ? `${artist.topSong.title} — ${artist.topSong.animeTitle}` : undefined}
+              meta="Artist"
+              detail={artist.songs ? `${artist.songs.toLocaleString('en-US')} ${artist.songs === 1 ? 'song' : 'songs'}` : undefined}
             />
           </li>
         ))}

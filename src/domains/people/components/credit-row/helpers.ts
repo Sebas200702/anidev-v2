@@ -26,3 +26,30 @@ export const splitPositions = (positions: string[]): string[] => [
     )
   ),
 ]
+
+/**
+ * Text of a credit card and row: the first position beside the year, the
+ * other positions, and the whole line.
+ *
+ * @example
+ * ```ts
+ * getCreditLines({ positions: ['Theme Song, Performance'], year: 2026 })
+ * // { head: 'Theme Song · 2026', rest: 'Performance', all: '…' }
+ * ```
+ */
+export const getCreditLines = ({
+  positions,
+  year,
+}: {
+  positions: string[]
+  year: number | null
+}) => {
+  const [first, ...others] = splitPositions(positions)
+  const join = (parts: (string | number | null | undefined)[]) =>
+    parts.filter(Boolean).join(' · ')
+  return {
+    head: join([first, year]),
+    rest: others.join(' · '),
+    all: join([first, ...others, year]),
+  }
+}

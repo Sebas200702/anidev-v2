@@ -1,0 +1,34 @@
+---
+/**
+ * The product landing (`/welcome`): what AniDev is, shown with its catalog.
+ *
+ * @module pages/welcome
+ * @remarks
+ * Container route. The same HTML for everybody, edge cached like the home
+ * (see `@middleware/html-cache`): the order of the works is drawn each time it
+ * is rebuilt. A part that cannot be loaded drops its section.
+ */
+import { parseSeasonPage } from '@anime/utils/calendar-url'
+import { config } from '@config/index'
+import Base from '@layouts/base-layout.astro'
+import { WelcomePreload, WelcomeSections } from '@search/components/welcome'
+import { welcomeService } from '@search/services/welcome'
+
+const now = Date.now()
+const { season, year } = parseSeasonPage(new URLSearchParams(), now)
+const page = await welcomeService.getPage({ season, year, now })
+
+const metadata = {
+  title: 'What is AniDev? - AniDev',
+  description:
+    'A free, open source site for anime, manga and their music: watch, read, listen, follow the calendar and watch together.',
+  imageUrl: config.baseImage,
+  url: `${config.baseUrl}/welcome`,
+}
+const lead = page.works[0]
+---
+
+<Base {...metadata}>
+  {lead && <WelcomePreload slot="head" bannerUrl={lead.anime.bannerUrl} />}
+  <WelcomeSections page={page} />
+</Base>

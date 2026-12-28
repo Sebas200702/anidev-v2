@@ -4,12 +4,12 @@
  *
  * @module domains/anime/components/anime-cast
  * @remarks
- * Poster grid ({@link CastCard}): each character's portrait with their
- * voice actor pinned to a corner. Overview passes `limit`
+ * Poster grid ({@link CastCard}), or rows ({@link CastRow}) by the view
+ * preference: each character and their voice actor. Overview passes `limit`
  * + `viewAllHref` (a Japanese-only summary linking to the Characters tab);
- * the tab omits `limit`, shows every character, adds the Grid/List switch
- * ({@link CastRow}) and a dub-language
- * picker (`script.ts`) that swaps every card's voice actor.
+ * the tab omits `limit`, adds the Grid/List switch and shows one page of the
+ * cast with one dub language, both chosen by the query of the page URL
+ * (`?page=`, `?lang=`, see `./paging`): plain links, no script.
  *
  * @example
  * ```astro
@@ -26,13 +26,15 @@ import { DetailSection } from '@anime/components/detail-section'
 import type { AnimeCharacter } from '@anime/types'
 import { SpoilerCover } from '@settings/components/spoiler-cover'
 import CastCard from './cast-card.astro'
+import CastPagination from './cast-pagination.astro'
 import CastRow from './cast-row.astro'
 import { CAST_CHIP_CLASS, JAPANESE_LANGUAGE_ID } from './constants'
-import { buildCastLanguageCss, getCastLanguages } from './helpers'
+import { getCastLanguages } from './helpers'
+import { buildCastHref, getCastPage } from './paging'
 
 interface Props {
   characters: AnimeCharacter[]
-  /** Cards to show; omit to show every character (the full tab). */
+  /** Cards to show; omit for the full tab, paged by the URL query. */
   limit?: number
   /** Cards phones keep of the summary. */
   phoneLimit?: 2 | 4
@@ -41,18 +43,20 @@ interface Props {
 }
 
 const { characters, limit, phoneLimit, viewAllHref } = Astro.props as Props
-const { shown, total, hasMore } = summarizeItems(characters, limit, phoneLimit)
+const summary = summarizeItems(characters, limit, phoneLimit)
+const { total, hasMore } = summary
 const isFull = limit === undefined
-const allLanguages = getCastLanguages(characters)
-const languages = isFull
-  ? allLanguages
-  : allLanguages.filter(({ id }) => id === JAPANESE_LANGUAGE_ID)
-const active = languages[0]?.id ?? JAPANESE_LANGUAGE_ID
-const hasLanguagePicker = isFull && languages.length > 1
-const languageCss = hasLanguagePicker ? buildCastLanguageCss(languages) : ''
+const isRow = !isFull && limit <= 4
+const cast = isFull ? getCastPage(characters, Astro.url.searchParams) : undefined
+const shown = cast?.shown ?? summary.shown
+const languages = cast
+  ? cast.languages
+  : getCastLanguages(characters).filter(({ id }) => id === JAPANESE_LANGUAGE_ID)
+const language = cast ? cast.language : languages[0]
+const voiced = language ? [language] : []
+// The default language stays out of the page links.
+const linked = language?.id === languages[0]?.id ? undefined : language?.id
 ---
-
-{languageCss && <style set:html={languageCss} />}
 
 <SpoilerCover />
 
@@ -63,39 +67,36 @@ const languageCss = hasLanguagePicker ? buildCastLanguageCss(languages) : ''
   viewAllLabel={`View all ${total}`}
   count={isFull ? `${total} characters` : undefined}
   view={isFull ? 'grid' : undefined}
+  defaultView="grid"
 >
   <div data-cast class="@container flex flex-col gap-5">
     {
-      hasLanguagePicker && (
-        <div role="radiogroup" aria-label="Voice language" class="flex flex-wrap gap-2">
+      cast && languages.length > 1 && (
+        <nav aria-label="Voice language" class="flex flex-wrap gap-2">
           {languages.map(({ id, label, count }) => (
-            <label class={CAST_CHIP_CLASS}>
-              <input
-                type="radio"
-                name="anime-cast-language"
-                value={id}
-                data-cast-language={id}
-                checked={id === active}
-                class="peer sr-only"
-              />
+            <a
+              href={buildCastHref(cast.page, id)}
+              data-astro-history="replace"
+              aria-current={id === language?.id ? 'true' : undefined}
+              class:list={[CAST_CHIP_CLASS, id === language?.id && 'border-editorial-accent bg-editorial-accent text-on-brand hover:text-on-brand']}
+            >
               {label}
-              <span class="text-on-surface-subtle peer-checked:text-on-brand/80 ml-1 font-normal">{count}</span>
-            </label>
+              <span class:list={['ml-1 font-normal', id === language?.id ? 'text-on-brand/80' : 'text-on-surface-subtle']}>{count}</span>
+            </a>
           ))}
-        </div>
+        </nav>
       )
     }
-    <ul data-view="grid" class:list={['grid gap-x-4 gap-y-6', getDetailCardGrid('cast', isFull), getPhoneHideClass(phoneLimit)]}>
+    <ul data-view="grid" class:list={['grid gap-x-4 gap-y-6', getDetailCardGrid(isRow ? 'row' : 'cast', isFull), getPhoneHideClass(phoneLimit)]}>
       {
         shown.map((character) => (
-          <CastCard character={character} languages={languages} />
+          <CastCard character={character} languages={voiced} />
         ))
       }
     </ul>
-    {isFull && (
-      <ul data-view="list" class="divide-border flex flex-col divide-y">
-        {shown.map((character) => <CastRow character={character} languages={languages} />)}
-      </ul>
-    )}
+    <ul data-view="list" class:list={['divide-border flex flex-col divide-y', getPhoneHideClass(phoneLimit)]}>
+      {shown.map((character) => <CastRow character={character} languages={voiced} />)}
+    </ul>
+    {cast && <CastPagination page={cast.page} pageCount={cast.pageCount} language={linked} />}
   </div>
 </DetailSection>

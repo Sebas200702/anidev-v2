@@ -6,20 +6,32 @@
  */
 import Picture from '@components/picture/picture.astro'
 import { MEDIA_THUMB_WIDTHS, toLqipUrl } from '@utils/media-variant'
-import type { OrderPathEntry, OrderPathShape } from './types'
+import type { OrderPathEntry, OrderPathShape, OrderStepCard } from './types'
 
 interface Props {
   entry: OrderPathEntry
   isPast: boolean
   nowLabel: string
   shape: OrderPathShape
+  /** Book cover with a lettered spine. */
+  volume?: boolean
+  /** Drawn under the node instead of the cover link. */
+  card?: OrderStepCard
 }
 
-const { entry, isPast, nowLabel, shape } = Astro.props as Props
+const { entry, isPast, nowLabel, shape, volume, card } = Astro.props as Props
 const isDisc = shape === 'disc'
+const Card = card?.component
 ---
 
-<li class="group/step relative w-[118px] shrink-0 pr-3 md:w-40 md:pr-4" data-current={entry.isCurrent ? '' : undefined}>
+<li
+  class:list={[
+    'group/step relative shrink-0 pr-3 md:pr-4',
+    !card ? 'w-[118px] md:w-40' : 'flex w-40 flex-col md:w-52',
+  ]}
+  data-current={entry.isCurrent ? '' : undefined}
+  aria-current={card && entry.isCurrent ? 'true' : undefined}
+>
   <span aria-hidden="true" class="relative mb-2 flex h-8 items-center">
     <span
       class:list={[
@@ -39,38 +51,41 @@ const isDisc = shape === 'disc'
       {entry.label ?? entry.position}
     </b>
   </span>
+  {Card ? (
+    <Card {...card.props} />
+  ) : (
   <a
     href={entry.href}
     title={entry.titleEnglish ?? undefined}
     aria-current={entry.isCurrent ? 'page' : undefined}
     class="focus-visible:outline-focus flex min-w-0 flex-col gap-1.5 focus-visible:outline-2 focus-visible:outline-offset-2"
   >
-    <span class:list={['relative isolate block', isDisc && 'mr-3']}>
+    <span class:list={['relative isolate block', isDisc && 'mr-3', volume && 'border-2', volume && (entry.isCurrent ? 'border-editorial-accent' : 'border-transparent')]}>
       {isDisc && <span aria-hidden="true" class="record-arc" />}
-      <span
-        class:list={[
-          'bg-surface-raised rounded-editorial relative block w-full overflow-hidden border-2',
-          isDisc ? 'aspect-square' : 'aspect-2/3',
-          entry.isCurrent ? 'border-editorial-accent shadow-hard-sm' : 'border-border',
-        ]}
-      >
-        <Picture
-          imageUrl={entry.imageUrl}
-          smallImageUrl={toLqipUrl(entry.imageUrl)}
-          sizes="160px"
-          widths={MEDIA_THUMB_WIDTHS}
-          imageStyles="size-full object-cover"
-          width={160}
-          height={isDisc ? 160 : 240}
-          alt=""
-        />
+      <span class:list={['block', volume && 'card-vol']}>
+        {volume && <span aria-hidden="true" class="card-spine">{entry.title}</span>}
+        <span
+          class:list={[
+            'bg-surface-raised relative block w-full overflow-hidden',
+            isDisc ? 'aspect-square' : 'aspect-2/3',
+            !volume && 'rounded-editorial border-2',
+            !volume && (entry.isCurrent ? 'border-editorial-accent shadow-hard-sm' : 'border-border'),
+            volume && 'h-full',
+          ]}
+        >
+          <Picture
+            imageUrl={entry.imageUrl}
+            smallImageUrl={toLqipUrl(entry.imageUrl)}
+            sizes="160px"
+            widths={MEDIA_THUMB_WIDTHS}
+            imageStyles="size-full object-cover"
+            width={160}
+            height={isDisc ? 160 : 240}
+            alt=""
+          />
+        </span>
       </span>
     </span>
-    {entry.isCurrent && (
-      <span class="font-label text-editorial-ink text-11 font-bold tracking-[0.14em] uppercase">
-        {nowLabel}
-      </span>
-    )}
     <span
       data-title-en={entry.titleEnglish || undefined}
       data-title-ja={entry.titleJapanese || undefined}
@@ -81,5 +96,11 @@ const isDisc = shape === 'disc'
     <span class="font-label text-on-surface-muted text-11 tracking-[0.08em] uppercase">
       {entry.meta}
     </span>
+    {entry.isCurrent && (
+      <span class="font-label text-editorial-ink text-11 font-bold tracking-[0.14em] uppercase">
+        {nowLabel}
+      </span>
+    )}
   </a>
+  )}
 </li>

@@ -18,7 +18,6 @@ export function RoomAnime({ entity }: Readonly<{ entity: AnimeEntityBlock }>) {
         headingId="party-anime"
         title="From the anime"
         kanji="作品"
-        emblem="screen"
       />
       <div className="border-border bg-surface-raised rounded-editorial grid grid-cols-[5.75rem_minmax(0,1fr)] items-start gap-3.5 border p-4 sm:grid-cols-[6.5rem_minmax(0,1fr)_auto]">
         <span className="aspect-2/3 rounded-editorial overflow-hidden sm:row-span-3">

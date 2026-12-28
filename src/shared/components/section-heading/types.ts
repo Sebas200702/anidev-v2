@@ -3,7 +3,6 @@
  *
  * @module shared/components/section-heading/types
  */
-import type { PixelEmblemName } from '@components/pixel-emblem'
 import type { SectionViewAllVariant } from '@components/section-view-all/types'
 
 /** Props of {@link SectionHeading}. */
@@ -11,12 +10,8 @@ export interface SectionHeadingProps {
   /** Id of the `<h2>`, referenced by the section's `aria-labelledby`. */
   headingId: string
   title: string
-  /** Japanese word of the section: under the emblem, or under the title. */
+  /** Japanese word of the section, small beside the title. */
   kanji?: string
-  /** Emblem; by default the one of the Japanese word. */
-  emblem?: PixelEmblemName
-  /** Emblem below 768px, where the phone board draws another one. */
-  emblemPhone?: PixelEmblemName
   /** Short note beside the title (an era, `2013–2019`). */
   note?: string
   /** Plain tally beside the title (`64 episodes`). */

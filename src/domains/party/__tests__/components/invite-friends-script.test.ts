@@ -79,6 +79,23 @@ describe('initInvite', () => {
     expect(all('[data-invite-count]')[0]?.textContent).toBe('3 in the room')
   })
 
+  it('keeps the art of the sheet on what plays', () => {
+    document.body.innerHTML = `${card}<div data-invite-art hidden><figure><img alt="" data-picture srcset="/media/anime/2/poster?w=480 480w"></figure></div>`
+    initInvite()
+    const listener = m.subscribe.mock.calls[0]?.[0]
+    const art = all('[data-invite-art]')[0]
+    listener({
+      members: [{}],
+      items: { a: { artworkUrl: '/media/anime/1/poster' } },
+      playback: { uid: 'a' },
+    })
+    expect(art?.hidden).toBe(false)
+    expect(art?.querySelector('img')?.getAttribute('src')).toContain('w=480')
+    expect(art?.querySelector('img')?.hasAttribute('srcset')).toBe(false)
+    listener({ members: [{}], items: {}, playback: null })
+    expect(art?.hidden).toBe(true)
+  })
+
   it('lets go on cleanup', () => {
     const cleanup = initInvite()
     cleanup?.()

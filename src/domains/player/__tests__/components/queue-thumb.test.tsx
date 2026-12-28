@@ -14,9 +14,9 @@ const icons = (kind: 'episode' | 'manga' | 'music') =>
 
 describe('QueueThumb placeholder', () => {
   it('uses the kind icon, not a music note, for episodes and manga', () => {
-    expect(icons('episode')).toEqual(['tabler-icon-movie', 'tabler-icon-movie'])
-    expect(icons('manga')).toEqual(['tabler-icon-book-2', 'tabler-icon-book-2'])
-    expect(icons('music')).toEqual(['tabler-icon-music', 'tabler-icon-music'])
+    expect(icons('episode')).toEqual(['tabler-icon-movie'])
+    expect(icons('manga')).toEqual(['tabler-icon-book-2'])
+    expect(icons('music')).toEqual(['tabler-icon-music'])
   })
 })
 
@@ -26,7 +26,7 @@ describe('QueueThumb artwork size', () => {
       <QueueThumb kind={kind} artworkUrl={artworkUrl} />
     ).match(/src="([^"]+)"/)?.[1]
 
-  it('requests a width sized to the 64px episode box, not the original', () => {
+  it('requests a width sized to the 96px episode box, not the original', () => {
     expect(src('episode', '/media/episode/1/thumbnail')).toBe(
       '/media/episode/1/thumbnail?w=160'
     )
@@ -38,6 +38,18 @@ describe('QueueThumb artwork size', () => {
     )
     expect(src('music', 'https://cdn.example/a.jpg')).toBe(
       'https://cdn.example/a.jpg'
+    )
+  })
+})
+
+describe('QueueThumb shape', () => {
+  it.each([
+    ['episode', 'card-thumb card-thumb-wide'],
+    ['music', 'card-thumb card-thumb-square'],
+    ['manga', 'card-thumb '],
+  ] as const)('%s uses the row pattern shape', (kind, classes) => {
+    expect(renderToStaticMarkup(<QueueThumb kind={kind} />)).toContain(
+      `class="${classes}"`
     )
   })
 })

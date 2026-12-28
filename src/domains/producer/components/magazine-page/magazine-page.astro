@@ -6,7 +6,7 @@
  * @remarks
  * Receives the loaded page and fetches nothing. It fills the shared
  * {@link EntityPage} layout: hero (logo or top series cover, series count),
- * tab bar, the active tab and the aside (Information, top genres), which
+ * tab bar, the active tab and the information card, which
  * stays on every tab. Overview: publication status bar and the most popular
  * series. The Series tab is the full list, paged server-side; the Media tab
  * lists the stored logos, previewed on Overview from two. A magazine
@@ -23,13 +23,13 @@
  * ```
  */
 import {
-  ENTITY_CARD_GRID,
-  EntityInfo,
+  ENTITY_CARD_GRID_WIDE,
+  ENTITY_ROW_LIST,
   EntityPage,
   EntitySection,
 } from '@components/entity-page'
-import { TagGroup } from '@components/tag-group'
-import { EntityLinks } from '@people/components/entity-links'
+import InfoCard from '@components/info-card/info-card.astro'
+import { buildMagazineInfoGroups } from './info-groups'
 import { ProducerWorks } from '@producer/components/producer-works'
 import AnimeMediaGallery from '@anime/components/anime-media-gallery/anime-media-gallery.astro'
 import { getMediaSectionProps } from '@people/components/media-section'
@@ -40,13 +40,12 @@ import {
 } from '@producer/utils/magazine-logo'
 import {
   buildMagazineHeroImage,
-  buildMagazineInfoRows,
   buildMagazineStat,
   buildMagazineSubtitle,
   MAGAZINE_PAGE_SECTION,
 } from '@producer/utils/magazine-page'
-import { buildGenreTags } from '@producer/utils/studio-page'
 import { SearchBookCard } from '@search/components/search-book-card'
+import { SearchListRow } from '@search/components/search-list-row'
 import { mapMangaListRows } from '@search/mappers/search-result-row'
 import { buildEntityHref } from '@utils/entity-route'
 import type { MagazinePageProps as Props } from './types'
@@ -59,8 +58,6 @@ const target = {
 }
 const seriesPath = buildEntityHref(target, 'series')
 const popularRows = mapMangaListRows(page.popular)
-const infoRows = buildMagazineInfoRows(page)
-const genreTags = buildGenreTags(page.topGenres, 'manga')
 // Matches the bundled logo only, also as the fallback of a stored one.
 const treatment = getMagazineLogo(page.name)?.treatment
 const gallery = getMediaSectionProps(
@@ -82,17 +79,7 @@ const gallery = getMediaSectionProps(
     {...buildMagazineHeroImage(page)}
   >
     <slot name="actions" slot="actions" />
-    <Fragment slot="aside">
-      {
-        infoRows.some(({ value }) => value !== '') && (
-          <EntitySection id="information" title="Information" kanji="情報">
-            <EntityInfo rows={infoRows} />
-          </EntitySection>
-        )
-      }
-      <EntityLinks links={page.links} />
-      <TagGroup id="genres" title="Genres" kanji="ジャンル" tags={genreTags} />
-    </Fragment>
+  <InfoCard slot="aside" label="Magazine information" groups={buildMagazineInfoGroups(page)} />
     {
       tab === 'overview' && (
         <EntitySection id="status" title="Publication status" kanji="連載状況">
@@ -109,11 +96,12 @@ const gallery = getMediaSectionProps(
           id="popular"
           title="Most popular series"
           kanji="人気作品"
+          defaultView="grid"
           viewAllHref={page.series > popularRows.length ? seriesPath : undefined}
           viewAllLabel={`View all ${page.series.toLocaleString('en-US')}`}
         >
-          <div class="@container">
-            <ul class={ENTITY_CARD_GRID}>
+          <div data-view="grid" class="@container">
+            <ul class={ENTITY_CARD_GRID_WIDE}>
               {popularRows.map((row) => (
                 <li class="min-w-0 [&>article]:max-w-none">
                   <SearchBookCard row={row} />
@@ -121,6 +109,9 @@ const gallery = getMediaSectionProps(
               ))}
             </ul>
           </div>
+          <ul data-view="list" class={ENTITY_ROW_LIST}>
+            {popularRows.map((row) => <li class="min-w-0"><SearchListRow row={row} /></li>)}
+          </ul>
         </EntitySection>
       )
     }

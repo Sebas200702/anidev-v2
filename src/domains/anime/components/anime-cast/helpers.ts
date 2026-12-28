@@ -101,7 +101,8 @@ export const buildCastLanguageCss = (
  *
  * @param voiceActors - The character's dubs
  * @param languages - Languages the section offers, in picker order
- * @returns The actor of each language with their name and page, when known
+ * @returns The actor of each language with their name and page, when known,
+ * and how many other voice actors the character has (`others`)
  */
 export const buildCastVoices = (
   { voiceActors }: Pick<AnimeCharacter, 'voiceActors'>,
@@ -114,5 +115,6 @@ export const buildCastVoices = (
       actor,
       actorName: actor && formatPersonName(actor.name),
       actorHref: actor && buildPersonHref(actor),
+      others: actor ? Math.max((voiceActors?.length ?? 1) - 1, 0) : 0,
     }
   })

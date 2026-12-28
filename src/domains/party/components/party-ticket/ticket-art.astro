@@ -1,0 +1,18 @@
+---
+/**
+ * TicketArt — the top of a ticket: the default slot cut on the diagonal, with
+ * a blue line under it. Extra attributes go to the frame.
+ *
+ * @module domains/party/components/party-ticket/ticket-art
+ */
+import type { HTMLAttributes } from 'astro/types'
+
+type Props = HTMLAttributes<'div'>
+---
+
+<div {...Astro.props} class="relative h-52 flex-none @max-[34rem]:h-46">
+  <div class="relative size-full overflow-hidden [clip-path:polygon(0_0,100%_0,100%_calc(100%_-_30px),0_100%)]">
+    <slot />
+  </div>
+  <span aria-hidden="true" class="bg-brand-700 absolute inset-x-0 bottom-0 h-8.5 [clip-path:polygon(0_100%,100%_4px,100%_8px,0_calc(100%_+_4px))]"></span>
+</div>

@@ -11,8 +11,11 @@ vi.mock('@search/mappers/search-result-row', () => ({
 }))
 
 const { splitResults } = await import('@search/components/search-results/split')
-const { ROW_GRIDS, POSTER_GRID } = await import(
+const { ROW_GRIDS, POSTER_GRID, PORTRAIT_GRID } = await import(
   '@search/components/search-results/constants'
+)
+const { getCoverPriority } = await import(
+  '@search/components/search-results/priority'
 )
 const { formatTabCount } = await import('@search/utils/format-count')
 
@@ -47,6 +50,8 @@ describe('splitResults', () => {
 
   it('has a grid per row layout', () => {
     expect(ROW_GRIDS.books).toBe(POSTER_GRID)
+    // Studios and magazines are logo tiles; their rows are the list view.
+    expect(ROW_GRIDS.list).toBe(PORTRAIT_GRID)
     expect(Object.keys(ROW_GRIDS)).toHaveLength(4)
   })
 })
@@ -59,5 +64,13 @@ describe('formatTabCount', () => {
     [1_340_000, '1.3M'],
   ])('%i → %s', (count, label) => {
     expect(formatTabCount(count)).toBe(label)
+  })
+})
+
+describe('getCoverPriority', () => {
+  it('raises the first covers and leaves them lazy', () => {
+    expect(getCoverPriority(0)).toEqual({ fetchPriority: 'high' })
+    expect(getCoverPriority(3)).toEqual({ fetchPriority: 'high' })
+    expect(getCoverPriority(4)).toEqual({})
   })
 })

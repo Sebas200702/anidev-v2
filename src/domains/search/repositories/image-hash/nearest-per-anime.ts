@@ -5,6 +5,7 @@
  * @module domains/search/repositories/image-hash/nearest-per-anime
  */
 import { db } from '@db/client'
+import { UNSAFE_ARTWORK_SRC_PATTERN } from '@media/utils/unsafe-artwork'
 import { toSignedInt64 } from '@lib/image-hash'
 import { dbError } from '@shared/errors/db-errors'
 import { sql } from 'drizzle-orm'
@@ -50,6 +51,7 @@ export async function findNearestPerAnime(
       JOIN anime a ON a.mal_id = m.anime_id
       CROSS JOIN (VALUES ${values}) AS q(p, d)
       WHERE h.status = 'ok' AND NOT a.is_adult
+        AND m.src !~ ${UNSAFE_ARTWORK_SRC_PATTERN}
         AND m.anime_id IN (${sql.join(
           animeIds.map((id) => sql`${id}`),
           sql`, `

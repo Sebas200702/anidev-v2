@@ -137,3 +137,18 @@ of a placeholder). Characters and works keep their placeholder.
 
 A person page whose portrait comes from X SHALL say "Profile picture from X",
 linking to the stored X link, and say nothing without one.
+
+### Requirement: Person page layout
+
+The person page SHALL use the layout of the character page: the biography leads,
+the information card sits beside the sections from `lg` and follows the
+biography below it, card grids are four wide on desktop, and no tab ends in a
+closing call to action. The information card SHALL state the number of songs of
+a person who has any.
+
+The artist page does the same: its About leads on the Overview.
+
+#### Scenario: Musician who is also staff
+
+- **WHEN** `counts.music` is above zero
+- **THEN** the card's details show `Songs` with that number

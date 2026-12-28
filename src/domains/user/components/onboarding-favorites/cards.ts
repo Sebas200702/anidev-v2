@@ -5,8 +5,7 @@
  */
 import { setPictureSource } from '@components/picture/client'
 import type { FavoriteItem } from '@user/mappers/favorite-item'
-
-const CARD_TEXTS = ['title', 'artist'] as const
+import { getCardLine } from './helpers'
 
 const createCard = (template: HTMLTemplateElement, item: FavoriteItem) => {
   const fragment = template.content.cloneNode(true) as DocumentFragment
@@ -15,12 +14,11 @@ const createCard = (template: HTMLTemplateElement, item: FavoriteItem) => {
     ?.setAttribute('data-favorite', item.key)
   const image = fragment.querySelector('img')
   if (image) setPictureSource(image, item.imageUrl)
-  for (const name of CARD_TEXTS) {
-    const element = fragment.querySelector(`[data-card-${name}]`)
-    if (element) element.textContent = item[name]
-  }
+  const line = fragment.querySelector('[data-card-meta]')
+  if (line) line.textContent = getCardLine(item)
   const titleElement = fragment.querySelector<HTMLElement>('[data-card-title]')
   if (titleElement) {
+    titleElement.textContent = item.title
     if (item.titleEnglish) {
       titleElement.dataset.titleEn = item.titleEnglish
     }

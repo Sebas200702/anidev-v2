@@ -70,6 +70,24 @@ describe('searchPageService.loadLanding', () => {
     expect(view.recents).toEqual([{ scope: 'anime', query: 'frieren' }])
   })
 
+  it('loads the shared parts once for concurrent visitors', async () => {
+    listTrending.mockResolvedValue({ value: [] })
+    listCards.mockResolvedValue([])
+    enrichCatalogPage.mockResolvedValue({ list: [] })
+    listHistory.mockResolvedValue([])
+    listPopularGenres.mockResolvedValue([])
+    fetchCatalogRequest.mockResolvedValue({ value: { total: 3 } })
+
+    await Promise.all([
+      searchPageService.loadLanding('user-1'),
+      searchPageService.loadLanding('user-2'),
+    ])
+
+    expect(listTrending).toHaveBeenCalledTimes(1)
+    expect(listPopularGenres).toHaveBeenCalledTimes(1)
+    expect(listHistory).toHaveBeenCalledTimes(2)
+  })
+
   it('keeps every part empty when its source fails', async () => {
     listTrending.mockRejectedValue(new Error('down'))
     listHistory.mockRejectedValue(new Error('down'))

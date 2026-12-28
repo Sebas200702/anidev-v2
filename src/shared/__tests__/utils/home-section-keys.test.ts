@@ -13,12 +13,12 @@ import { describe, expect, it } from 'vitest'
 describe('home section keys', () => {
   it('names every block of the home once', () => {
     expect(HOME_SECTION_KEYS).toEqual([
-      'spotlight',
+      'shelf-anime-1',
       'continue',
+      'spotlight',
+      'shelf-manga',
       'banner',
       'dossier',
-      'shelf-anime-1',
-      'shelf-manga',
       'shelf-anime-2',
       'shelf-music',
       'search-cta',

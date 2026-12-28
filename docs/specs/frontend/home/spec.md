@@ -2,8 +2,8 @@
 
 Defines the home page (`/`): the featured carousel followed by dynamic
 discovery sections — category shelves, a clear-art spotlight, a feature banner
-and the trending dossier — in a shuffled order, closed by the search call to
-action. Every section except the dossier draws new content on each request; the
+the Discord invite and the trending dossier — in a fixed order, closed by the
+search call to action. Every section except the dossier draws new content on each request; the
 carousel itself is specified in `anime/home-carousel`.
 
 ## ADDED Requirements
@@ -92,13 +92,16 @@ requires a `clearart` asset; the banner requires a banner and a clear logo. The
 spotlight SHALL skip the carousel's anime and the banner SHALL skip those and
 the spotlight's anime, unless nothing else is left.
 
-- The spotlight SHALL show the clear art large and static (not cropped) over an
-  accent halo, with a season kicker, the title, the English title, a short
-  synopsis, a spec list with icons and the Watch / More info actions.
-- The banner SHALL be a "ticket strip": the banner under a gradient with the
-  English clear logo (linking to the anime) on the left, and on the right a
-  perforated edge, the genres, facts with icons, the synopsis and the Watch /
-  More info actions.
+- Both are full-width "lead pieces" under their section heading, static, with no
+  caption plate.
+- The spotlight SHALL show a brand field with diagonals: season chip, title,
+  score and members, a three-line synopsis, genres and the Watch / More info
+  actions, with the clear art standing on the field's foot. Without clear art
+  the poster SHALL take its place.
+- The banner ("Recommended") SHALL show the banner as a tilted strip, the clear
+  logo over it, the poster (only the poster) and a card with the genres, title,
+  facts, synopsis and actions. Without a logo the title is printed in its place;
+  without a banner the strip is left out. On phones the card sits under the art.
 
 #### Scenario: Spotlight never repeats the hero
 
@@ -117,29 +120,40 @@ studio (most titles among the most popular anime), magazine (most series among
 the most popular manga) and staff (most key credits on the most popular anime).
 It SHALL be ranked by catalog statistics, not search logs, so it is the same for
 every visitor; it SHALL be cached under one key for a long TTL (24 h), and a
-dossier missing a failed pick SHALL not be cached. Every entry's panel SHALL be
-server-rendered with the first one visible; a `tablist` switcher (click or arrow
-keys) shows the others, with a per-type animated illustration and an icon per
-field. Studios SHALL show their logo and people a round portrait.
+dossier missing a failed pick SHALL not be cached. The chosen entry SHALL be
+shown open (poster, facts, actions) and the other seven as narrow slices beside
+it, a scrolling strip under it on narrow screens. Only the first panel is
+server-rendered; the others are loaded once when chosen. Native radio inputs
+(click or arrow keys) switch them. Studios SHALL show their logo.
 
 #### Scenario: One pick fails
 
 - **WHEN** the studio query fails
 - **THEN** the dossier renders the other seven entries and is not cached
 
-### Requirement: Sections below the hero come in a shuffled, readable order
+### Requirement: Sections below the hero come in a fixed order
 
-The shelves SHALL be shuffled and laid down first; the feature blocks (also
-shuffled) SHALL be inserted into random gaps after a shelf, at most one per gap,
-so the page always opens with cards below the hero and two large blocks never
-touch. Feature blocks left over when there are more of them than shelves SHALL
-close the list. On desktop the first section SHALL overlap the foot of the
-carousel.
+The home SHALL show, below the carousel: a shelf, Continue watching, Spotlight,
+a shelf, Recommended, Discord, Trending now, a "More shelves" rule and the other
+shelves, then Latest news and the search call to action. Which shelf takes each
+place SHALL be drawn per request. A missing block leaves its place empty. Only
+Trending now is a raised band. On desktop the first section SHALL overlap the
+foot of the carousel.
 
-#### Scenario: Four shelves and three feature blocks
+The preferences SHALL keep hiding and reordering the keyed sections, including
+orders saved before this order was fixed. A saved list still in the previous
+default order SHALL count as not moved. The Discord invite SHALL stay behind
+the section that precedes it, and the "More shelves" rule SHALL be hidden once
+sections were moved. The search call to action stays last.
 
-- **WHEN** the home has four shelves and the spotlight, banner and dossier
-- **THEN** a shelf comes first and each feature block follows a different shelf
+### Requirement: A Discord invite sits between Recommended and Trending now
+
+The home SHALL show "Come talk anime" with a "Join the Discord" link to the
+invite the footer uses, without ground, band or border, and a single picture of
+three pixel characters on a sofa, in the accent colour, named with their
+dialogue: "Best opening ever?", "Easy. Tank!", "You skipped Unravel?!". It is
+about 240px tall on desktop and 300px on phones. Without a configured invite the
+section SHALL not render.
 
 ### Requirement: A search call to action closes the home
 

@@ -36,6 +36,9 @@ const countOf = async (tag: string, query: SQL): Promise<number> => {
 const pageOf = ({ page, limit }: ProducerSearchQuery): SQL =>
   sql`LIMIT ${limit} OFFSET ${(page - 1) * limit}`
 
+/** Matches of the whole search, on every row of a page. */
+type Counted<Row> = Row & { total: number }
+
 /**
  * Repository of the producer searches.
  *
@@ -49,12 +52,12 @@ const pageOf = ({ page, limit }: ProducerSearchQuery): SQL =>
 export const searchProducersRepository = {
   /** @throws {InfraError} On database failure (`[SEARCH_STUDIOS]`) */
   getStudios: (query: StudioSearchQuery) =>
-    rowsOf<StudioSearchRow>(
+    rowsOf<Counted<StudioSearchRow>>(
       '[SEARCH_STUDIOS]',
       studiosQuerySql(
         query,
         sql`p.mal_id AS "malId", n.title AS name, w.works, p.established,
-          r.role, ${HAS_LOGO_COLUMN_SQL}`,
+          r.role, ${HAS_LOGO_COLUMN_SQL}, count(*) OVER ()::int AS total`,
         sql`ORDER BY ${studioOrderSql(query)} ${pageOf(query)}`
       )
     ),
@@ -65,7 +68,7 @@ export const searchProducersRepository = {
 
   /** @throws {InfraError} On database failure (`[SEARCH_MAGAZINES]`) */
   getMagazines: (query: MagazineSearchQuery) =>
-    rowsOf<MagazineSearchRow>(
+    rowsOf<Counted<MagazineSearchRow>>(
       '[SEARCH_MAGAZINES]',
       magazinesPageSql(query, magazineOrderSql(query), pageOf(query))
     ),

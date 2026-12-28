@@ -8,11 +8,10 @@
  * wait for the first anime. Every lookup is optional: a failure drops that
  * part instead of failing the page.
  */
-import type { ArtistSong } from '@music/mappers/song-page-blocks'
 import { animeMusicRepository } from '@music/repositories/anime-music'
 import { getMusicByAnimeId } from '@music/services/anime-music'
 import { artistDetailService } from '@music/services/artist-detail'
-import type { ArtistDetail, MusicDetails } from '@music/types'
+import type { ArtistDetail, MusicCard, MusicDetails } from '@music/types'
 import type { AnimeThemeWithCredits } from '@music/types/music-db-types'
 import {
   buildArtistSlug,
@@ -34,19 +33,17 @@ export interface SongRelations {
   themes: AnimeThemeWithCredits[]
   artist: ArtistDetail | null
   artistHref?: string
-  songs: ArtistSong[]
+  songs: MusicCard[]
 }
 
 /** A lookup that may fail without failing the page. */
 const optional = <T>(task: Promise<T>): Promise<T | null> =>
   task.catch(() => null)
 
-const loadSongs = (artistId: number): Promise<ArtistSong[]> =>
+const loadSongs = (artistId: number): Promise<MusicCard[]> =>
   artistDetailService
     .getSongs(artistId, { page: 1, limit: ARTIST_SONGS_LIMIT })
-    .then(({ value }) =>
-      value.list.map(({ id, title, coverUrl }) => ({ id, title, coverUrl }))
-    )
+    .then(({ value }) => value.list)
 
 /** The song's first anime, then that anime's themes. */
 const loadAnimeSide = async (musicId: number) => {

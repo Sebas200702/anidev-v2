@@ -1,28 +1,30 @@
 /* AniParty motifs. Imported by global.css.
-   - `.party-ticket`: a paper stub with two punched notches on the tear line;
-     `--stub` is the width of the part that tears off. The shadow goes on a
-     wrapper (`.party-ticket-shadow`), because a mask also cuts its own. */
+   - `.party-ticket`: a ticket with two punched notches on the tear line;
+     `--stub` is the width of the part that tears off (`TicketStub`). The
+     shadow goes on a wrapper (`.party-ticket-shadow`), because a mask also
+     cuts its own; the wrapper is the container the ticket folds by. */
 .party-ticket-shadow {
+  container-type: inline-size;
   filter: drop-shadow(4px 4px 0 var(--color-brand-700));
 }
 .party-ticket {
-  --stub: 10rem;
+  --stub: 10.5rem;
   mask:
     radial-gradient(
-      circle 9px at calc(100% - var(--stub)) 0,
+      circle 11px at calc(100% - var(--stub)) 0,
       transparent 97%,
       black
     )
     top / 100% 51% no-repeat,
     radial-gradient(
-      circle 9px at calc(100% - var(--stub)) 100%,
+      circle 11px at calc(100% - var(--stub)) 100%,
       transparent 97%,
       black
     )
     bottom / 100% 51% no-repeat;
 }
-@media (width < 40rem) {
-  /* A phone's ticket has its button below: nothing tears off. */
+@container (width < 34rem) {
+  /* A narrow ticket has its stub below: nothing tears off. */
   .party-ticket {
     mask: none;
   }

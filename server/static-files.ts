@@ -3,15 +3,15 @@
  *
  * @module server/static-files
  * @remarks
- * Mirrors what `@astrojs/node` standalone did through `send`: `_astro/*` is
- * `public, max-age=31536000, immutable`, everything else `public, max-age=0`
- * with a weak `ETag` and `Last-Modified`; dotfiles (except `/.well-known/`),
- * directories and anything outside the client folder fall through to Astro.
+ * Mirrors what `@astrojs/node` standalone did through `send`: a weak `ETag`
+ * and `Last-Modified`; dotfiles (except `/.well-known/`), directories and
+ * anything outside the client folder fall through to Astro. `Cache-Control`
+ * comes from `./static-cache`, encoded siblings from `./precompressed`.
  */
 import { stat } from 'node:fs/promises'
 import { join, posix, sep } from 'node:path'
-
-const YEAR_SECONDS = 31_536_000
+import { findPrecompressed } from './precompressed'
+import { staticCacheControl } from './static-cache'
 
 /** `send` wrote `type; charset=x`; Bun writes `type;charset=x`. */
 const contentType = (file: Blob) => file.type.replace(';charset=', '; charset=')
@@ -79,6 +79,27 @@ const respond = (
   })
 }
 
+interface FileHeaders {
+  cacheControl: string
+  mtime: Date
+  etag: string
+  isNegotiated: boolean
+  isPlain: boolean
+}
+
+/** Headers shared by every answer for one file, `304` included. */
+const fileHeaders = (file: FileHeaders) => {
+  const headers = new Headers({
+    'Cache-Control': file.cacheControl,
+    'Last-Modified': file.mtime.toUTCString(),
+    ETag: file.etag,
+  })
+  if (file.isNegotiated) headers.set('Vary', 'Accept-Encoding')
+  // Ranges address the plain bytes, so an encoded answer offers none.
+  if (file.isPlain) headers.set('Accept-Ranges', 'bytes')
+  return headers
+}
+
 /**
  * Builds the static file handler.
  *
@@ -96,19 +117,23 @@ export const createStaticHandler = (root: string, assetsDir = '_astro') => {
     const info = await stat(path).catch(() => undefined)
     if (!info?.isFile()) return undefined
 
-    const isAsset = posix.normalize(pathname).startsWith(`/${assetsDir}/`)
-    const etag = `W/"${info.size.toString(16)}-${Math.floor(info.mtimeMs).toString(16)}"`
-    const headers = new Headers({
-      'Accept-Ranges': 'bytes',
-      'Cache-Control': isAsset
-        ? `public, max-age=${YEAR_SECONDS}, immutable`
-        : 'public, max-age=0',
-      'Last-Modified': info.mtime.toUTCString(),
-      ETag: etag,
+    const { isNegotiated, variant } = await findPrecompressed(request, path)
+    const tag = `${info.size.toString(16)}-${Math.floor(info.mtimeMs).toString(16)}`
+    const suffix = variant ? `-${variant.encoding}` : ''
+    const etag = `W/"${tag}${suffix}"`
+    const headers = fileHeaders({
+      cacheControl: staticCacheControl(posix.normalize(pathname), assetsDir),
+      mtime: info.mtime,
+      etag,
+      isNegotiated,
+      isPlain: !variant,
     })
     if (isNotModified(request.headers, etag, info.mtimeMs)) {
       return new Response(null, { status: 304, headers })
     }
-    return respond(request, path, info.size, headers)
+    if (!variant) return respond(request, path, info.size, headers)
+    headers.set('Content-Type', contentType(Bun.file(path)))
+    headers.set('Content-Encoding', variant.encoding)
+    return new Response(Bun.file(variant.path), { headers })
   }
 }

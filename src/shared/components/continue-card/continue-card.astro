@@ -4,19 +4,23 @@
  *
  * @module shared/components/continue-card
  * @remarks
- * Presentational. A landscape thumbnail with a progress bar over its foot, the
- * title and a mono line (`Ep 4 · 12 min left`), in the same card typography
- * as the catalog cards: hover and focus share the brand border and offset
- * shadow. The home renders it once per catalog inside a `<template>` and a
- * script clones it per item, which is why every moving part has a
- * `data-continue-*` hook. A remove button sits over the thumbnail's corner
- * (outside the link; always shown on touch screens). The image is a `Picture` over the entity's hatch
- * plate (`MediaPlaceholder`), re-pointed by `setPictureSource` on a clone.
+ * Presentational, on the shared card patterns (`card-patterns.css`). The tile
+ * (default) is art with pixel corners and a neutral progress line, title and
+ * mono lines below. An episode's art is wide, its length over it; a chapter's
+ * is the whole cover with its lettered spine, the tile as wide as the book,
+ * chapter and page on a line each. In the mixed rail both arts share one
+ * height. `layout="row"` is for a list of chapters alone: small book thumb,
+ * title, mono line and the progress under them. The home renders one card per shape inside a `<template>` and a script
+ * clones it per item, which is why every moving part has a `data-continue-*`
+ * hook. The remove button sits beside the link, never inside it (over the art
+ * of a tile: shown on hover, keyboard focus and touch screens). The image is a
+ * `Picture` over the entity's hatch plate (`MediaPlaceholder`), re-pointed by
+ * `setPictureSource` on a clone.
  *
  * @example
  * ```astro
  * <ContinueCard kind="anime" href="/anime/1/episode/4" title="Cowboy Bebop"
- *   label="Ep 4" detail="12 min left" percent={40} imageUrl={thumb} />
+ *   label="Episode 4" detail="12 min left" duration="24 min" percent={40} />
  * ```
  */
 import { MediaPlaceholder } from '@components/media-placeholder'
@@ -33,49 +37,72 @@ const {
   imageUrl,
   label,
   detail,
+  duration,
   percent,
   sizes,
+  layout,
 } = Astro.props as Props
 const meta = [label, detail].filter(Boolean).join(' · ')
+const isTile = layout !== 'row'
+const isBook = isTile && kind === 'manga'
+const progress = `${title} progress`
+const plate = kind === 'manga' ? 'manga-cover' : 'anime-poster'
+const titles = {
+  'data-title-en': titleEnglish || undefined,
+  'data-title-ja': titleJapanese || undefined,
+}
+const picture = {
+  imageUrl: imageUrl || '',
+  alt: '',
+  placeholder: false as const,
+  imageStyles: 'absolute inset-0 size-full',
+  fit: kind === 'manga' ? 'object-contain' : 'object-cover object-top',
+  imgAttrs: { 'data-continue-image': true, sizes, hidden: !imageUrl },
+}
 ---
 
-<article data-continue-card={kind} class="group/continue relative flex w-full min-w-0">
+<article
+  data-continue-card={kind}
+  class:list={['group/continue relative flex min-w-0', !isTile ? 'card-row border-border w-full self-start border-b' : ['card-tile', isBook ? 'continue-book' : 'w-full']]}
+>
   <a
     data-continue-link
     href={href}
-    class="group focus-visible:outline-focus flex w-full min-w-0 flex-col gap-2.5 rounded-md focus-visible:outline-2 focus-visible:outline-offset-4"
+    class:list={['focus-visible:outline-focus rounded-editorial flex min-w-0 flex-1 focus-visible:outline-2', isTile ? 'flex-col gap-2 focus-visible:outline-offset-4' : 'items-center gap-3 p-2 focus-visible:-outline-offset-2']}
   >
-    <div
-      class="border-border group-hover:border-focus group-hover:shadow-hard group-focus-visible:border-focus group-focus-visible:shadow-hard relative aspect-video overflow-hidden rounded-lg border transition-[border-color,box-shadow] duration-300 motion-reduce:transition-none"
-    >
-      <MediaPlaceholder kind={kind === 'manga' ? 'manga-cover' : 'anime-poster'} />
-      <Picture
-        imageUrl={imageUrl || ''}
-        alt=""
-        placeholder={false}
-        imageStyles="absolute inset-0 size-full"
-        imgStyles={kind === 'manga' ? 'bg-surface' : ''}
-        fit={kind === 'manga' ? 'object-contain' : 'object-cover object-top'}
-        imgAttrs={{ 'data-continue-image': true, sizes, hidden: !imageUrl }}
-      />
-      <ProgressBar
-        percent={percent}
-        label={`${title} progress`}
-        class="absolute inset-x-0 bottom-0"
-      />
-    </div>
-    <div class="flex min-w-0 flex-col gap-1 px-0.5">
-      <h3
-        data-continue-title
-        data-title-en={titleEnglish || undefined}
-        data-title-ja={titleJapanese || undefined}
-        class="font-heading text-on-surface group-hover:text-focus group-focus-visible:text-focus line-clamp-2 text-sm leading-tight font-bold transition-colors duration-200"
-      >
+    {isTile ? (
+      <span class="card-frame">
+        <span class:list={['block', isBook && 'card-vol']}>
+          {isBook && <span data-continue-spine {...titles} aria-hidden="true" class="card-spine">{title}</span>}
+          <span class:list={['card-art', !isBook && 'card-wide']}>
+            <MediaPlaceholder kind={plate} />
+            <Picture {...picture} />
+            <span class="absolute inset-x-2 bottom-1.5">
+              <ProgressBar percent={percent} label={progress} />
+            </span>
+            {!isBook && <span data-continue-duration hidden={!duration} class="card-chip card-chip-end bottom-4!">{duration}</span>}
+          </span>
+        </span>
+      </span>
+    ) : (
+      <span class="card-thumb card-thumb-book">
+        <MediaPlaceholder kind={plate} />
+        <Picture {...picture} />
+      </span>
+    )}
+    <div class="flex min-w-0 flex-1 flex-col gap-1">
+      <h3 data-continue-title {...titles} class="card-title line-clamp-2">
         {title}
       </h3>
-      <p data-continue-meta class="font-label text-on-surface-muted truncate text-11 tracking-wider uppercase">
-        {meta}
+      <p data-continue-meta class="card-meta">
+        {isBook ? (
+          <>
+            <span data-continue-label class="block truncate">{label}</span>
+            <span data-continue-detail class="block truncate">{detail}</span>
+          </>
+        ) : meta}
       </p>
+      {!isTile && <ProgressBar percent={percent} label={progress} class="mt-1" />}
     </div>
   </a>
   <button
@@ -83,9 +110,9 @@ const meta = [label, detail].filter(Boolean).join(' · ')
     data-continue-dismiss
     aria-label="Remove from the list"
     title="Remove from the list"
-    class="bg-shade/75 focus-visible:outline-focus absolute top-2 right-2 flex size-8 cursor-pointer items-center justify-center rounded-md text-neutral-50 opacity-0 transition-opacity group-hover/continue:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 motion-reduce:transition-none [@media(hover:none)]:opacity-100"
+    class:list={['bg-shade/75 focus-visible:outline-focus rounded-editorial flex size-11 shrink-0 cursor-pointer items-center justify-center text-neutral-50 focus-visible:outline-2 md:size-8', isTile && 'absolute top-2 right-2 opacity-0 group-hover/continue:opacity-100 group-focus-within/continue:opacity-100 [@media(hover:none)]:opacity-100']}
   >
-    <svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+    <svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
       <path d="M6 6l12 12M18 6L6 18" />
     </svg>
   </button>

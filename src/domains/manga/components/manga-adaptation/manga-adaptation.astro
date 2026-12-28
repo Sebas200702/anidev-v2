@@ -31,7 +31,9 @@ const count = view.kind === 'ranges' ? `${view.ranges.length} adaptations` : ''
     view.kind === 'ranges' ? (
       <div>
         <ol class="flex flex-col">
-          {view.ranges.map((range) => <AdaptationRow range={range} volumes={view.volumes} />)}
+          {view.ranges.map((range, index) => (
+            <AdaptationRow range={range} volumes={view.volumes} current={index === view.ranges.length - 1} />
+          ))}
         </ol>
         {view.footnote && (
           <p class="font-label text-on-surface-muted pt-2.5 text-xs tracking-[0.06em]">{view.footnote}</p>

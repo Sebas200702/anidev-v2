@@ -1,0 +1,28 @@
+---
+/**
+ * SearchProducerCard — a studio or magazine hit as a vertical card.
+ *
+ * @module domains/search/components/search-producer-card
+ * @remarks
+ * The shared `CardTile` with a square logo, then the kind and the number of
+ * titles.
+ */
+import { CardTile } from '@components/card-tile'
+import { type PicturePriority } from '@components/picture/priority'
+import { LogoArt } from '@producer/components/logo-art'
+import type { SearchResultRow } from '@search/mappers/search-result-row'
+import { getCompanyFacts } from './helpers'
+
+interface Props {
+  row: SearchResultRow
+  priority?: PicturePriority
+}
+
+const { row, priority } = Astro.props as Props
+const { kind, count } = getCompanyFacts(row)
+---
+
+<CardTile title={row.title} href={row.href} shape="square" meta={kind}>
+  <LogoArt name={row.title} imageUrl={row.imageUrl} sizes="240px" priority={priority} />
+  {count && <p slot="under" class="card-meta">{count}</p>}
+</CardTile>

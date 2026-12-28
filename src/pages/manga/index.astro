@@ -1,13 +1,18 @@
 ---
 /**
- * Manga landing (`/manga`): the shelf, what can be read now and ways into the
- * catalog.
+ * Manga landing (`/manga`): the shelf, today's chapters, what can be read now
+ * and ways into the catalog.
  *
  * @module pages/manga/index
+ * @remarks Edge cached (see `@middleware/html-cache`): it carries the chapters
+ * of the dates around the render and the browser shows the viewer's.
  */
+import ImagePreload from '@components/picture/preload.astro'
 import { config } from '@config/index'
 import Base from '@layouts/base-layout.astro'
 import {
+  PULLED_COVER_SIZES,
+  PULLED_COVER_WIDTHS,
   Adaptations,
   ByReader,
   ByType,
@@ -15,16 +20,28 @@ import {
   Magazines,
   MangaLandingHero,
   ReadNow,
+  TodayShelf,
   TopManga,
 } from '@manga/components/manga-landing'
+import { MangaCta } from '@manga/components/manga-cta'
+import { mangaLandingService } from '@manga/services/manga-landing'
 import { loadMangaLanding } from '@manga/services/manga-landing-page'
 import { getLandingMetadata } from '@seo/utils/landing-metadata'
 import { ServiceUnavailable } from '@shared/components/service-unavailable'
 import { InfraError } from '@shared/errors/app-error'
 
 let data: Awaited<ReturnType<typeof loadMangaLanding>> | undefined
+let shelf: Awaited<ReturnType<typeof mangaLandingService.getLanding>>['shelf'] =
+  []
+const now = Date.now()
+let today: Awaited<ReturnType<typeof mangaLandingService.getTodayChapters>> = []
 try {
-  data = await loadMangaLanding()
+  ;[data, today] = await Promise.all([
+    // The second read of the payload shares the loader's build when cold.
+    loadMangaLanding(),
+    mangaLandingService.getTodayChapters(now),
+  ])
+  shelf = (await mangaLandingService.getLanding()).shelf
 } catch (error) {
   if (!(error instanceof InfraError)) throw error
   Astro.response.status = 503
@@ -32,18 +49,29 @@ try {
 ---
 
 <Base {...getLandingMetadata('/manga', config.baseUrl)} imageUrl={config.baseImage}>
+  {data?.hero.featured && (
+    <ImagePreload slot="head" url={data.hero.featured.imageUrl} sizes={PULLED_COVER_SIZES} widths={PULLED_COVER_WIDTHS} />
+  )}
   {
     data ? (
-      <div class="page-gutter flex flex-col gap-14 py-6 pb-14 min-[1100px]:*:-ml-12 min-[1100px]:*:pl-12">
-        <MangaLandingHero {...data.hero} />
-        <ReadNow {...data.readable} />
-        <ByReader groups={data.demographics} />
-        <ByType groups={data.types} />
-        <FinishedShelf {...data.finished} />
+      <>
+      <div class="flex flex-col gap-14 py-6 pb-14">
+        <div class="page-gutter flex flex-col gap-14 min-[1100px]:*:-ml-12 min-[1100px]:*:pl-12">
+          <MangaLandingHero {...data.hero} />
+          <TodayShelf chapters={today} now={now} />
+          <ReadNow {...data.readable} />
+          <ByReader groups={data.demographics} />
+          <ByType groups={data.types} />
+          <FinishedShelf {...data.finished} />
+        </div>
         <TopManga {...data.top} />
-        <Adaptations pairs={data.pairs} />
-        <Magazines {...data.magazines} />
+        <div class="page-gutter flex flex-col gap-14 min-[1100px]:*:-ml-12 min-[1100px]:*:pl-12">
+          <Adaptations pairs={data.pairs} />
+          <Magazines {...data.magazines} />
+        </div>
       </div>
+      <MangaCta items={shelf} />
+      </>
     ) : (
       <ServiceUnavailable
         title="We could not load manga right now"

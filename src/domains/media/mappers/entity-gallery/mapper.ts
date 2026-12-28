@@ -8,6 +8,7 @@ import { mapMediaItems, type MediaItem } from '@media/mappers/media-items'
 import type { MediaAsset, MediaCredit } from '@media/types/media-types'
 import { toPictureKey } from '@media/utils/picture-key'
 import { isProviderPlaceholderUrl } from '@media/utils/provider-placeholder'
+import { isUnsafeArtworkUrl } from '@media/utils/unsafe-artwork'
 
 /**
  * One item per stored picture, placeholders left out.
@@ -27,7 +28,9 @@ export const mapEntityGallery = (
   entityId: number,
   assets: MediaAsset[]
 ): (MediaItem & { credit?: MediaCredit })[] => {
-  const usable = assets.filter(({ src }) => !isProviderPlaceholderUrl(src))
+  const usable = assets.filter(
+    ({ src }) => !isProviderPlaceholderUrl(src) && !isUnsafeArtworkUrl(src)
+  )
   // `/media` resolves logos by priority, the other entities' rows by id.
   const isLogos = entity === 'studio' || entity === 'magazine'
   const addressed = mapMediaItems(

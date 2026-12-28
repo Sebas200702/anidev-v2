@@ -25,11 +25,14 @@ export const refuse = (
 ): Response | undefined => {
   if (image.isGone) return redirectUntagged(url)
   if (fallback !== 'none' || !image.isPlaceholder) return undefined
-  return new Response(null, {
+  return notFound()
+}
+
+export const notFound = (): Response =>
+  new Response(null, {
     status: 404,
     headers: { 'Cache-Control': PLACEHOLDER_CACHE_CONTROL },
   })
-}
 
 export const isMatch = (header: string | null, etag: string): boolean =>
   (header ?? '')

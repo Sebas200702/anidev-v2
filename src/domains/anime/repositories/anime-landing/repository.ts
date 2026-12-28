@@ -5,35 +5,26 @@
  * @remarks Every query keeps the `safe` floor: the page is shared by every
  * visitor.
  */
-import { db } from '@db/client'
 import { alias, safeAnimeSql } from '@people/repositories/shared'
 import { DEFAULT_PRODUCER_TITLE_TYPE } from '@producer/constants'
-import { wrapDb } from '@shared/errors/db-errors'
-import { sql, type SQL } from 'drizzle-orm'
+import { sql } from 'drizzle-orm'
 import {
   AIRING_STATUS,
   LANDING_FORMATS,
   LANDING_GENRES,
   LANDING_STUDIOS,
 } from './constants'
+import { list, run } from './run'
+import { animeLandingSeasonQueries } from './season-queries'
 import type {
   AiringRow,
-  FeatureRow,
+  EpisodeRow,
   FormatRow,
   GenreRow,
   StudioRow,
 } from './types'
 
 const a = alias('a')
-
-const list = (values: readonly string[]): SQL =>
-  sql.join(
-    values.map((value) => sql`${value}`),
-    sql`, `
-  )
-
-const run = async <T>(label: string, query: SQL): Promise<T[]> =>
-  wrapDb(label, {}, async () => (await db.execute(query)).rows as T[])
 
 export const animeLandingRepository = {
   /** Airing anime that have both a broadcast day and a time. */
@@ -95,45 +86,21 @@ export const animeLandingRepository = {
         ORDER BY pt.title, pt.producer_id`
     ),
 
-  /** Name of the first studio credited on an anime. */
-  async findStudioName(malId: number): Promise<string | null> {
-    const rows = await run<{ title: string }>(
-      '[ANIME_LANDING_STUDIO]',
-      sql`SELECT pt.title FROM anime_producer ap
-        JOIN producer_title pt ON pt.producer_id = ap.producer_id
-          AND pt.type = ${DEFAULT_PRODUCER_TITLE_TYPE}
-        WHERE ap.anime_id = ${malId} AND ap.role = 'studio'
-        ORDER BY pt.id LIMIT 1`
+  /** Id and title of the given episodes, by their unique index. */
+  async findEpisodes(
+    pairs: readonly { malId: number; number: number }[]
+  ): Promise<EpisodeRow[]> {
+    if (pairs.length === 0) return []
+    const keys = sql.join(
+      pairs.map(({ malId, number }) => sql`(${malId}, ${number})`),
+      sql`, `
     )
-    return rows[0]?.title ?? null
+    return run<EpisodeRow>(
+      '[ANIME_LANDING_EPISODES]',
+      sql`SELECT anime_id AS "animeId", number, id, left(title, 120) AS title
+        FROM episode WHERE (anime_id, number) IN (${keys})`
+    )
   },
 
-  /**
-   * The best-known anime of a season that has a banner.
-   *
-   * @param season - Lower-case season name (`fall`)
-   */
-  async findSeasonFeature(
-    season: string,
-    year: number
-  ): Promise<FeatureRow | null> {
-    const rows = await run<FeatureRow>(
-      '[ANIME_LANDING_FEATURE]',
-      sql`SELECT a.mal_id AS "malId", a.title, a.type, a.episodes,
-          a.broadcast_day AS "broadcastDay",
-          (SELECT pt.title FROM anime_producer ap
-            JOIN producer_title pt ON pt.producer_id = ap.producer_id
-              AND pt.type = ${DEFAULT_PRODUCER_TITLE_TYPE}
-            WHERE ap.anime_id = a.mal_id AND ap.role = 'studio'
-            ORDER BY pt.id LIMIT 1) AS studio
-        FROM anime a
-        WHERE lower(a.season) = ${season} AND a.year = ${year}
-          AND ${safeAnimeSql(a)}
-          AND EXISTS (SELECT 1 FROM anime_media am
-            WHERE am.anime_id = a.mal_id AND am.media_type = 'banner')
-        ORDER BY a.members DESC NULLS LAST, a.mal_id
-        LIMIT 1`
-    )
-    return rows[0] ?? null
-  },
+  ...animeLandingSeasonQueries,
 }

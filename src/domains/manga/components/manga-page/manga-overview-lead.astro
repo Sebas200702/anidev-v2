@@ -1,37 +1,56 @@
 ---
 /**
  * MangaOverviewLead — the sections that open the manga Overview: synopsis,
- * anime adaptation and reading order. Each renders only with data.
+ * anime adaptation and reading order, the last one linking to its full tab.
+ * Each renders only with data; a manga with nothing for the whole Overview
+ * gets one line saying so.
  *
  * @module domains/manga/components/manga-page/manga-overview-lead
  */
 import { AnimeSynopsis } from '@anime/components/anime-synopsis'
 import { OrderPath } from '@components/order-path'
+import { SectionViewAll } from '@components/section-view-all'
 import { MangaAdaptation } from '@manga/components/manga-adaptation'
-import { MANGA_NO_SYNOPSIS } from '@manga/constants'
+import { getReadingOrderLink } from '@manga/components/manga-reading-order/helpers'
 import { mapMangaAdaptation } from '@manga/mappers/manga-adaptation'
 import type { MangaPage } from '@manga/services/manga-page'
+import { hasMangaSynopsis, isBareOverview } from '@manga/utils/manga-page/overview'
 
 interface Props {
-  synopsis: string
-  publication?: MangaPage['publication']
-  readingOrder: MangaPage['readingOrder']
+  page: MangaPage
+  /** Reading order tab URL. */
+  readingOrderHref: string
 }
 
-const { synopsis, publication, readingOrder } = Astro.props as Props
-const hasSynopsis = synopsis.trim() !== '' && synopsis !== MANGA_NO_SYNOPSIS
+const { page, readingOrderHref } = Astro.props as Props
+const { full: { synopsis }, publication, readingOrder } = page
+const hasSynopsis = hasMangaSynopsis(synopsis)
 const adaptation = mapMangaAdaptation(
   publication?.animeStart,
   publication?.animeEnd
 )
+const link = getReadingOrderLink(readingOrderHref, readingOrder)
 ---
 
+{isBareOverview(page) && (
+  <p class="border-border text-on-surface-muted border border-dashed px-4 py-10 text-center text-sm">There is nothing more about this manga yet.</p>
+)}
 {hasSynopsis && <AnimeSynopsis synopsis={synopsis} />}
 {adaptation && <MangaAdaptation view={adaptation} />}
 <OrderPath
+  volume
   headingId="reading-order-heading"
   title="Reading order"
   kanji="読む順"
   orderName="publication order"
   entries={readingOrder}
-/>
+  {...link}
+>
+  <SectionViewAll
+    slot="tail"
+    title="Reading order"
+    href={readingOrderHref}
+    label={link.viewAllLabel}
+    placement="below"
+  />
+</OrderPath>

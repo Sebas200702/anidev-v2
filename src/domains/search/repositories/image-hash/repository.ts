@@ -6,6 +6,7 @@
  * @module domains/search/repositories/image-hash/repository
  */
 import { db } from '@db/client'
+import { UNSAFE_ARTWORK_SRC_PATTERN } from '@media/utils/unsafe-artwork'
 import { dbError } from '@shared/errors/db-errors'
 import { sql } from 'drizzle-orm'
 import { toSignedInt64 } from '@lib/image-hash'
@@ -47,7 +48,7 @@ export const imageHashRepository = {
         FROM anime_media_hash h
         JOIN anime_media m ON m.id = h.media_id
         JOIN anime a ON a.mal_id = m.anime_id
-        WHERE h.sha256 = ${sha256} AND h.status = 'ok' AND NOT a.is_adult
+        WHERE h.sha256 = ${sha256} AND h.status = 'ok' AND NOT a.is_adult AND m.src !~ ${UNSAFE_ARTWORK_SRC_PATTERN}
         ORDER BY m.id`)
       return rows.map(toRef)
     } catch (error) {
@@ -67,7 +68,7 @@ export const imageHashRepository = {
         SELECT m.id AS media_id, m.anime_id, m.media_type
         FROM anime_media m
         JOIN anime a ON a.mal_id = m.anime_id
-        WHERE m.src = ${url} AND NOT a.is_adult
+        WHERE m.src = ${url} AND NOT a.is_adult AND m.src !~ ${UNSAFE_ARTWORK_SRC_PATTERN}
         ORDER BY m.id`)
       return rows.map(toRef)
     } catch (error) {
@@ -95,7 +96,7 @@ export const imageHashRepository = {
           FROM anime_media_hash h
           JOIN anime_media m ON m.id = h.media_id
           JOIN anime a ON a.mal_id = m.anime_id
-          WHERE h.status = 'ok' AND NOT a.is_adult
+          WHERE h.status = 'ok' AND NOT a.is_adult AND m.src !~ ${UNSAFE_ARTWORK_SRC_PATTERN}
             AND m.media_type NOT IN (${sql.join(
               PERCEPTUAL_EXCLUDED_MEDIA_TYPES.map((t) => sql`${t}`),
               sql`, `

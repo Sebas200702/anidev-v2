@@ -12,13 +12,14 @@ import {
 } from '@components/pixel-scene'
 import type { ShowcaseEntry } from './types'
 
-/** The pixel art used by section headings and empty or information states. */
+/** The pixel emblems and the large art of empty and information states. */
 export const pixelArtShowcaseEntries: readonly ShowcaseEntry[] = [
   {
     slug: 'pixel-emblem',
     title: 'PixelEmblem',
     owner: 'shared',
-    summary: '16x16 emblem of a section heading, in brand and neutral tones.',
+    summary:
+      '16x16 pixel emblem in brand and neutral tones; no heading draws it now.',
     component: PixelEmblem,
     fixture: { name: 'star', class: 'size-16' },
     controls: [

@@ -1,75 +1,55 @@
 ---
 /**
- * WorkCard — poster of an anime or manga a character appears in.
+ * WorkCard — an anime or manga a character appears in.
  *
  * @module domains/people/components/work-card
  * @remarks
- * Presentational: poster (2:3) with the cast role pinned top-left, then the
- * title over a mono medium line. The whole card is one link to the work;
- * the add-to-queue button sits over the poster's bottom-left corner, outside
- * the link, and asks which episodes or chapters.
- * Hover and focus share one state (brand border, hard shadow), like
- * {@link AnimeCard}.
+ * The shared `CardTile` (a manga is drawn as a book): title over one line with
+ * the medium and cast role (`Manga · Main`). The whole card is one link to the
+ * work; the add-to-queue button sits over the art's bottom-left corner,
+ * outside the link, and asks which episodes or chapters.
  *
  * @example
  * ```astro
  * <WorkCard work={appearance} />
  * ```
  */
+import { CardNoImage, CardTile } from '@components/card-tile'
 import Picture from '@components/picture/picture.astro'
 import { QueueAddButton } from '@components/queue-add-button'
 import { MEDIA_CARD_SIZES, MEDIA_CARD_WIDTHS, toLqipUrl } from '@utils/media-variant'
 import type { CharacterAppearance } from '@people/types'
-import { getWorkHref, getWorkMeta } from './helpers'
+import { getWorkCardMeta, getWorkHref } from './helpers'
 
 interface Props {
   work: CharacterAppearance
 }
 
 const { work } = Astro.props as Props
+const meta = getWorkCardMeta(work)
 ---
 
-<li class="group/queue relative min-w-0">
-  <a
+<li class="min-w-0">
+  <CardTile
+    title={work.title}
+    titleEnglish={work.titleEnglish}
+    titleJapanese={work.titleJapanese}
     href={getWorkHref(work)}
-    class="group focus-visible:outline-focus flex min-w-0 flex-col gap-2.5 rounded-md focus-visible:outline-2 focus-visible:outline-offset-4"
+    meta={meta}
+    volume={work.medium === 'manga'}
   >
-    <div
-      class:list={[work.medium === 'manga' && 'manga-spine']}
-      class="border-border group-hover:border-focus group-hover:shadow-hard group-focus-visible:border-focus group-focus-visible:shadow-hard relative aspect-2/3 overflow-hidden rounded-lg border transition-[border-color,box-shadow] duration-300"
-    >
-      <Picture
-        imageUrl={work.imageUrl}
-        smallImageUrl={toLqipUrl(work.imageUrl)}
- sizes={MEDIA_CARD_SIZES}
- widths={MEDIA_CARD_WIDTHS}
-        imageStyles="size-full"
-        width={240}
-        height={360}
-        alt=""
-      />
-      <p
-        class="font-label bg-editorial-accent absolute top-2 left-2 rounded-sm px-1.5 py-0.5 text-10 font-bold tracking-[0.2em] text-on-brand uppercase"
-      >
-        {work.role}
-      </p>
-    </div>
-    <div class="flex min-w-0 flex-col gap-1">
-      <p
-        data-title-en={work.titleEnglish || undefined}
-        data-title-ja={work.titleJapanese || undefined}
-        class="font-heading text-on-surface group-hover:text-editorial-ink line-clamp-2 text-sm font-bold transition-colors duration-200"
-      >
-        {work.title}
-      </p>
-      <p class="plate-label">{getWorkMeta(work)}</p>
-    </div>
-  </a>
-  <div class="pointer-events-none absolute inset-x-0 top-0 aspect-2/3">
+    {
+      work.imageUrl ? (
+        <Picture imageUrl={work.imageUrl} smallImageUrl={toLqipUrl(work.imageUrl)} sizes={MEDIA_CARD_SIZES} widths={MEDIA_CARD_WIDTHS} imageStyles="size-full" width={240} height={360} alt="" />
+      ) : (
+        <CardNoImage />
+      )
+    }
     <QueueAddButton
+      slot="action"
       request={{ kind: work.medium, malId: work.malId, title: work.title, artworkUrl: work.imageUrl || undefined }}
       variant="overlay"
       class="pointer-events-auto absolute bottom-2 left-2"
     />
-  </div>
+  </CardTile>
 </li>

@@ -25,13 +25,22 @@ const lastSql = createSqlProbe(execute)
 const page = { page: 3, limit: 10 }
 
 describe('personSearchRepository browse mode (no query)', () => {
-  it('lists the most credited people from one aggregate, no name match', async () => {
+  it('counts credits only for the favorites that reach the first pages', async () => {
     await personSearchRepository.search(page)
+    const { sql, params } = lastSql()
+    expect(sql).not.toMatch(/ilike|search_fold|person_stats/i)
+    expect(sql).toMatch(/"staff"\."favorites" >= cutoff\.favorites/i)
+    expect(sql).toMatch(/order by "staff"\."favorites" desc nulls last/i)
+    expect(params).toEqual(expect.arrayContaining([29, 10, 20]))
+  })
+
+  it('reads the one aggregate for deep pages, no name match', async () => {
+    await personSearchRepository.search({ page: 900, limit: 10 })
     const { sql, params } = lastSql()
     expect(sql).not.toMatch(/ilike|search_fold/i)
     expect(sql).toMatch(/^\s*with person_stats as/i)
     expect(sql).toMatch(/order by "staff"\."favorites" desc nulls last/i)
-    expect(params).toEqual(expect.arrayContaining([10, 20]))
+    expect(params).toEqual(expect.arrayContaining([10, 8990]))
   })
 
   it('orders by name when asked', async () => {

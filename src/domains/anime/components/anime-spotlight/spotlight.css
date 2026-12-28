@@ -1,0 +1,93 @@
+/* Shape of the home Spotlight: a brand-950 field, two diagonals and the art
+   on its foot. Static; imported by the component. */
+/* ── Spotlight ──────────────────────────────────────────────────────────── */
+.spotlight {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--color-brand-950);
+}
+
+.spotlight-back,
+.spotlight-stripe {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.spotlight-back {
+  background: var(--color-brand-900);
+  clip-path: polygon(100% 34%, 100% 100%, 24% 100%);
+}
+
+.spotlight-stripe {
+  background: var(--color-brand-800);
+  clip-path: polygon(100% 32.4%, 100% 34%, 24% 100%, 21.5% 100%);
+}
+
+.spotlight-copy {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  justify-items: start;
+  gap: 15px;
+  padding: 24px var(--home-bleed, 16px) 20px;
+}
+
+.spotlight-art {
+  position: relative;
+  display: block;
+  width: 100%;
+  margin-top: auto;
+  aspect-ratio: 16 / 9;
+}
+
+.spotlight-poster {
+  position: relative;
+  display: block;
+  align-self: center;
+  width: 200px;
+  margin-block: 4px 28px;
+  aspect-ratio: 2 / 3;
+  clip-path: var(--card-pixels);
+}
+
+@media (min-width: 48rem) {
+  .spotlight {
+    display: block;
+    height: 560px;
+  }
+
+  .spotlight-back {
+    clip-path: polygon(48% 0, 100% 0, 100% 100%, 37% 100%);
+  }
+
+  .spotlight-stripe {
+    clip-path: polygon(46.8% 0, 48% 0, 37% 100%, 35.8% 100%);
+  }
+
+  .spotlight-copy {
+    width: calc(var(--home-bleed, 16px) + min(400px, 42vw));
+    padding: 56px 0 0 var(--home-bleed, 16px);
+  }
+
+  .spotlight-art {
+    position: absolute;
+    right: 3vw;
+    bottom: 0;
+    width: min(850px, 58vw);
+    margin: 0;
+    filter: drop-shadow(
+      14px 0 0 color-mix(in oklab, var(--color-surface) 85%, transparent)
+    );
+  }
+
+  .spotlight-poster {
+    position: absolute;
+    top: 40px;
+    right: max(var(--home-bleed, 16px), 14vw);
+    width: 320px;
+    margin: 0;
+  }
+}

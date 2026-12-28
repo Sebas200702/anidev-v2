@@ -3,6 +3,7 @@ import { mangaLandingService } from '@manga/services/manga-landing'
 
 const repo = vi.hoisted(() => ({
   findReadable: vi.fn(),
+  findShelf: vi.fn(),
   findDemographics: vi.fn(),
   findTypes: vi.fn(),
   findRanked: vi.fn(),
@@ -11,14 +12,19 @@ const repo = vi.hoisted(() => ({
   findAuthor: vi.fn(),
 }))
 
+vi.mock('@manga/services/manga-landing/today', () => ({
+  loadTodayChapters: async () => [],
+}))
 vi.mock('@manga/repositories/manga-landing/repository', () => ({
   mangaLandingRepository: repo,
 }))
 vi.mock('@manga/cache/manga-landing/cache', () => ({
   mangaLandingCache: { wrap: (_: string, load: () => unknown) => load() },
+  mangaTicketCache: { wrap: (_: string, load: () => unknown) => load() },
 }))
 
 beforeEach(() => {
+  vi.clearAllMocks()
   for (const method of Object.values(repo)) method.mockResolvedValue([])
   repo.findAuthor.mockResolvedValue('Miura, Kentarou')
 })
@@ -83,6 +89,26 @@ describe('mangaLandingService.getLanding', () => {
     expect(repo.findRanked).toHaveBeenCalledWith(12, 'finished')
   })
 
+  it('stocks a longer shelf than the readable list, each with its first chapter', async () => {
+    repo.findShelf.mockResolvedValue([
+      { malId: 7, title: 'Berserk', chapterId: 41, chapterNumber: '1.00' },
+    ])
+
+    const landing = await mangaLandingService.getLanding()
+
+    expect(repo.findReadable).toHaveBeenCalledWith(6)
+    expect(repo.findShelf).toHaveBeenCalledWith(20)
+    expect(landing.shelf).toEqual([
+      {
+        malId: 7,
+        title: 'Berserk',
+        chapterId: 41,
+        chapterNumber: 1,
+        imageUrl: expect.stringContaining('/media/manga/7/cover/large'),
+      },
+    ])
+  })
+
   const magazines = (...names: string[]) =>
     names.map((name, malId) => ({ malId, name, count: 100 - malId }))
   const shown = async (...names: string[]) => {
@@ -126,5 +152,38 @@ describe('mangaLandingService.getLanding', () => {
     const names = [...withLogo, ...withLogo.slice(0, 3)]
 
     expect(await shown(...names)).toEqual(names.slice(0, 10))
+  })
+})
+
+describe('mangaLandingService under concurrency', () => {
+  it('builds the landing once for renders that miss together', async () => {
+    await Promise.all([
+      mangaLandingService.getLanding(),
+      mangaLandingService.getLanding(),
+    ])
+
+    expect(repo.findReadable).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('mangaLandingService.getTicketChapter', () => {
+  it('reads one work of the shelf and nothing else', async () => {
+    repo.findShelf.mockResolvedValue([
+      { malId: 7, title: 'Berserk', chapterId: 41, chapterNumber: '1.00' },
+    ])
+
+    expect(await mangaLandingService.getTicketChapter()).toMatchObject({
+      malId: 7,
+      chapterId: 41,
+      chapterNumber: 1,
+      imageUrl: expect.stringContaining('/media/manga/7/cover/large'),
+    })
+    expect(repo.findShelf).toHaveBeenCalledWith(1)
+    expect(repo.findReadable).not.toHaveBeenCalled()
+    expect(repo.findDemographics).not.toHaveBeenCalled()
+  })
+
+  it('has no chapter when nothing can be read', async () => {
+    expect(await mangaLandingService.getTicketChapter()).toBeUndefined()
   })
 })

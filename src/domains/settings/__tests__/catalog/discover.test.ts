@@ -26,6 +26,17 @@ it('keeps the card and search rows in the site group', () => {
   ])
 })
 
+it('names the meta part of a card by what it shows', () => {
+  const show = find('cards-and-search')
+    ?.blocks.flatMap((block) => block.settings)
+    .find((row) => row.path === 'site.cards.show')
+  const options = show?.control.kind === 'list' ? show.control.options : []
+
+  expect(options.find(({ value }) => value === 'meta')?.label).toBe(
+    'Format and season'
+  )
+})
+
 it('has the title language on the Language page and nowhere else', () => {
   expect(paths('language')).toContain('site.language.titles')
   expect(paths('text-and-motion')).not.toContain('site.language.titles')
@@ -71,7 +82,7 @@ it('orders the home sections with the keys the home marks, all shown', () => {
     row?.control.kind === 'order'
       ? row.control.options.map(({ value }) => value)
       : []
-  expect([...keys].sort()).toEqual([...HOME_SECTION_KEYS].sort())
+  expect(keys).toEqual(HOME_SECTION_KEYS)
   expect(row?.fallback).toEqual(
     HOME_SECTION_KEYS.map((key) => ({ key, on: true }))
   )
@@ -87,4 +98,13 @@ it('lets the continue section be shown together, separately, by catalog or off',
       : []
   expect(values).toEqual(['together', 'separately', 'anime', 'manga', 'off'])
   expect(row?.fallback).toBe('together')
+})
+
+it('offers the view of every list, keeping each default until a choice', () => {
+  const view = find('cards-and-search')
+    ?.blocks.flatMap((block) => block.settings)
+    .find((setting) => setting.path === 'site.search.view')
+  expect(view?.label).toBe('Show lists as')
+  expect(view?.hint).not.toMatch(/phone|search/i)
+  expect(view?.fallback).toBe('default')
 })

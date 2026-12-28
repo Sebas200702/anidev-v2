@@ -1,17 +1,17 @@
 ---
 /**
- * CastCard — a character poster with their voice actor pinned to a corner.
+ * CastCard — a character and their voice actor split by a neutral diagonal.
  *
  * @module domains/anime/components/anime-cast/cast-card
  * @remarks
- * One raised plate: the 3:4 character poster (role and name over a bottom
- * fade) on top, a footer with the voice actor's language and name below,
- * and their portrait bridging the two at the right. One voice block per dub language in `languages`
- * (`data-cast-voice`); only `active` is visible and the language picker
- * (`script.ts`) flips the rest. A missing voice shows "Unknown" and a
- * silhouette placeholder. The poster with the role and name is marked
- * `data-spoiler="cast"` so the preferences can cover who is who.
+ * The shared `CardTile` (board `Cards-final-2`): the character fills the art
+ * and the voice actor the part under a diagonal seam; below, the character's
+ * name (its own link), the cast role and the voice actor's name (their own
+ * link) with `+N` for the other dubs. One voice block per dub language in
+ * `languages` (`data-cast-voice`): the section passes only the chosen dub. A missing voice shows "Unknown". The card
+ * is marked `data-spoiler="cast"` so the preferences can cover who is who.
  */
+import { CardTile } from '@components/card-tile'
 import { formatPersonName } from '@utils/person-name'
 import { buildCharacterHref } from '@people/utils/people-href'
 import type { AnimeCharacter } from '@anime/types'
@@ -25,84 +25,42 @@ interface Props {
 }
 
 const { character, languages } = Astro.props as Props
-const { malId, name, role, imageUrl, voiceActors } = character
+const { malId, name, role, imageUrl } = character
 const characterName = name ? formatPersonName(name) : 'Unknown character'
 const characterHref = name ? buildCharacterHref({ malId, name }) : undefined
 const voices = buildCastVoices(character, languages)
+const lower = 'absolute inset-0 [clip-path:polygon(0_60%,100%_50%,100%_100%,0_100%)]'
 ---
 
-<li
-  class="group/cast border-border bg-surface-raised hover:border-border-strong flex min-w-0 flex-col rounded-lg border transition-colors duration-200"
->
-  <div
-    data-spoiler="cast"
-    class="on-media relative aspect-3/4 overflow-hidden rounded-t-[calc(var(--radius-lg)-1px)]"
-  >
-    <CastPortrait imageUrl={imageUrl} width={240} height={320} />
-    <div
-      aria-hidden="true"
-      class="absolute inset-x-0 bottom-0 h-3/4 bg-linear-to-t from-shade via-shade/75 via-35% to-transparent"
-    >
-    </div>
+<li class="min-w-0">
+  <CardTile data-spoiler="cast" title={characterName} titleHref={characterHref}>
+    <CastPortrait imageUrl={imageUrl} width={240} height={360} />
     {
-      characterHref && (
-        <a href={characterHref} tabindex="-1" aria-hidden="true" class="absolute inset-0" />
-      )
+      voices.map(({ id, actor, actorName }) => (
+        <span data-cast-voice={id} class={lower}>
+          <span class="bg-surface-raised absolute inset-x-0 bottom-0 block h-1/2">
+            <CastPortrait imageUrl={actor?.imageUrl} width={240} height={180} name={actorName} />
+          </span>
+        </span>
+      ))
     }
-    <div class="absolute right-16 bottom-3 left-3 flex flex-col gap-1.5">
+    <span aria-hidden="true" class="bg-surface absolute inset-0 [clip-path:polygon(0_calc(60%-1.5px),100%_calc(50%-1.5px),100%_calc(50%+1.5px),0_calc(60%+1.5px))]"></span>
+    {characterHref && <a href={characterHref} tabindex="-1" aria-hidden="true" class="absolute inset-0" />}
+    <Fragment slot="under">
+      {role && <p class="card-meta">{role}</p>}
       {
-        role && (
-          <p class="font-label bg-editorial-accent self-start rounded-sm px-1.5 py-0.5 text-10 font-bold tracking-[0.2em] text-on-brand uppercase">
-            {role}
-          </p>
-        )
-      }
-      <p class="font-heading line-clamp-2 text-sm font-bold text-veil wrap-anywhere max-md:line-clamp-none md:text-base">
-        {
-          characterHref ? (
-            <a
-              href={characterHref}
-              class="focus-visible:outline-focus hover:underline focus-visible:outline-2 focus-visible:outline-offset-2"
-            >
-              {characterName}
-            </a>
-          ) : (
-            characterName
-          )
-        }
-      </p>
-    </div>
-  </div>
-  {
-    voices.map(({ id, label, actor, actorName, actorHref }) => (
-      <div
-        data-cast-voice={id}
-        class="relative flex items-start gap-3 px-3 pb-3"
-      >
-        <div class="flex min-w-0 flex-1 flex-col gap-0.5 pt-2.5">
-          <p class="plate-label">{label}</p>
-          <p
-            class:list={[
-              'line-clamp-2 text-sm wrap-anywhere max-md:line-clamp-none',
-              actor ? 'text-on-surface' : 'text-on-surface-muted',
-            ]}
-          >
+        voices.map(({ id, label, actorName, actorHref, others }) => (
+          <p data-cast-voice={id} class="card-meta">
+            <span class="sr-only">{label} voice: </span>
             {actorHref ? (
-              <a
-                href={actorHref}
-                class="hover:text-editorial-ink focus-visible:outline-focus focus-visible:outline-2 focus-visible:outline-offset-2"
-              >
-                {actorName}
-              </a>
+              <a href={actorHref} class="hover:text-on-surface focus-visible:outline-focus relative z-1 focus-visible:outline-2">{actorName}</a>
             ) : (
               'Unknown'
             )}
+            {others > 0 && ` +${others}`}
           </p>
-        </div>
-        <span class="border-editorial-accent ring-surface-raised rounded-editorial relative -mt-7 h-14 w-10 shrink-0 overflow-hidden border-2 ring-[3px]">
-          <CastPortrait imageUrl={actor?.imageUrl} width={40} height={56} placeholder="staff-photo" name={actorName} />
-        </span>
-      </div>
-    ))
-  }
+        ))
+      }
+    </Fragment>
+  </CardTile>
 </li>

@@ -1,59 +1,66 @@
+/**
+ * The raised band of the home and the blocks that follow a section.
+ *
+ * @module domains/search/__tests__/components/home-bands
+ */
 import { describe, expect, it } from 'vitest'
-import { getBand, paintHomeBands } from '@search/components/home-bands'
+import { followHomeOrder, getBand } from '@search/components/home-bands'
 
 describe('getBand', () => {
-  it('raises every other section, never two in a row', () => {
-    expect([0, 1, 2, 3, 4].map((i) => getBand(i) !== undefined)).toEqual([
-      false,
-      true,
-      false,
-      true,
-      false,
-    ])
-  })
+  it('raises Trending now and nothing else', () => {
+    const keys = ['shelf-manga', 'spotlight', 'banner', 'discord', 'continue']
 
-  it('puts the margin dither top right, then bottom right', () => {
-    expect([1, 3, 5, 7].map(getBand)).toEqual(['tr', 'plain', 'br', 'plain'])
+    expect(getBand('dossier')).toBe('tr')
+    expect(keys.map(getBand)).toEqual(keys.map(() => undefined))
   })
 })
 
-/** Minimal block: a key, the order and display the preferences give it. */
-const block = (key: string, order = 0, display = 'block') => ({
-  dataset: { homeSection: key } as Record<string, string | undefined>,
-  style: { order: String(order), display },
-})
-
-const paint = (blocks: ReturnType<typeof block>[]) => {
-  const root = { querySelectorAll: () => blocks }
-  paintHomeBands(
-    root as unknown as ParentNode,
-    (element) => (element as unknown as ReturnType<typeof block>).style
-  )
-  return blocks.map(({ dataset }) => dataset.band)
+/** A keyed section, or (without a key) a block that follows the one before. */
+const block = (key: string | undefined, order = 0) => {
+  const style = { order: order ? String(order) : '' }
+  return {
+    dataset: (key ? { homeSection: key } : {}) as Record<string, string>,
+    hidden: false,
+    style,
+    previousElementSibling: null as unknown,
+  }
 }
 
-describe('paintHomeBands', () => {
-  it('follows the visible order chosen in the preferences', () => {
-    const blocks = [block('a', 1), block('b', 0), block('c', 2)]
-    expect(paint(blocks)).toEqual(['tr', undefined, undefined])
+const follow = (blocks: ReturnType<typeof block>[]) => {
+  blocks.forEach((item, index) => {
+    item.previousElementSibling = blocks[index - 1] ?? null
+  })
+  const followers = blocks.filter(({ dataset }) => !dataset.homeSection)
+  const sections = blocks.filter(({ dataset }) => dataset.homeSection)
+  followHomeOrder(
+    {
+      querySelectorAll: (selector: string) =>
+        selector.includes('follows') ? followers : sections,
+    } as unknown as ParentNode,
+    (element) => (element as unknown as ReturnType<typeof block>).style
+  )
+  return followers
+}
+
+describe('followHomeOrder', () => {
+  it('takes the order of the section before it', () => {
+    const [discord] = follow([block('banner', 5), block(undefined)])
+
+    expect(discord.style.order).toBe('5')
+    expect(discord.hidden).toBe(false)
   })
 
-  it('skips hidden, continue and search blocks, and clears old marks', () => {
-    const hidden = block('b', 0, 'none')
-    hidden.dataset.band = 'tr'
-    const blocks = [
-      block('a'),
-      hidden,
-      block('continue'),
-      block('c'),
-      block('search-cta'),
-    ]
-    expect(paint(blocks)).toEqual([
-      undefined,
-      undefined,
-      undefined,
-      'tr',
-      undefined,
-    ])
+  it('keeps the server order while nothing was moved', () => {
+    const [discord] = follow([block('banner'), block(undefined)])
+
+    expect(discord.style.order).toBe('')
+  })
+
+  it('drops the divider once the sections were moved', () => {
+    const divider = block(undefined)
+    divider.dataset.homeDivider = ''
+    const [moved] = follow([block('dossier', 2), divider])
+
+    expect(moved.hidden).toBe(true)
   })
 })

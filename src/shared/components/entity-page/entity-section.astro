@@ -16,7 +16,6 @@
  * </EntitySection>
  * ```
  */
-import type { PixelEmblemName } from '@components/pixel-emblem'
 import SectionHeading from '@components/section-heading/section-heading.astro'
 import { SectionViewAll } from '@components/section-view-all'
 import { type CatalogView, ViewSwitch } from '@components/view-switch'
@@ -29,30 +28,26 @@ interface Props {
   kanji?: string
   viewAllHref?: string
   viewAllLabel?: string
-  /** Emblem, when the one of the Japanese word is not the right one. */
-  emblem?: PixelEmblemName
-  /** Emblem below 768px, where the phone board draws another one. */
-  emblemPhone?: PixelEmblemName
-  /** Adds the Grid/List switch, opening on this layout. */
+  /** Adds the Grid/List switch; this is the layout until a choice. */
   view?: CatalogView
+  /** Without a switch: the layout the preference replaces. */
+  defaultView?: CatalogView
 }
 
-const { id, title, kanji, viewAllHref, viewAllLabel, emblem, emblemPhone, view } = Astro.props as Props
+const { id, title, kanji, viewAllHref, viewAllLabel, view, defaultView } = Astro.props as Props
 const headingId = `${id}-heading`
 ---
 
 <section
   id={id}
   aria-labelledby={headingId}
-  data-view-root={view ? '' : undefined}
+  data-view-root={view ?? defaultView}
   class="flex scroll-mt-36 flex-col gap-5"
 >
   <SectionHeading
     headingId={headingId}
     title={title}
     kanji={kanji}
-    emblem={emblem}
-    emblemPhone={emblemPhone}
     viewAllHref={viewAllHref}
     viewAllLabel={viewAllLabel}
   >

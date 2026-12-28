@@ -3,7 +3,7 @@
  *
  * @module domains/manga/fixtures/manga-landing
  */
-import type { MangaLanding, RankedManga } from '@manga/types'
+import type { MangaLanding, RankedManga, TodayChapter } from '@manga/types'
 
 const ranked: RankedManga = {
   malId: 2,
@@ -27,6 +27,15 @@ export const mangaLandingFixture: MangaLanding = {
       imageUrl: '/media/manga/2/cover/small',
     },
   ],
+  shelf: [
+    {
+      malId: 2,
+      title: 'Berserk',
+      chapterId: 41,
+      chapterNumber: 1,
+      imageUrl: '/media/manga/2/cover/large',
+    },
+  ],
   demographics: [
     { name: 'Seinen', count: 1, coverUrls: ['/media/manga/2/cover/small'] },
   ],
@@ -48,3 +57,15 @@ export const mangaLandingFixture: MangaLanding = {
   magazines: [{ malId: 2, name: 'Young Animal', count: 1 }],
   author: 'Miura, Kentarou',
 }
+
+export const todayChaptersFixture: TodayChapter[] = [
+  {
+    malId: 2,
+    title: 'Berserk',
+    date: '2026-12-27',
+    dayTotal: 1,
+    chapter: 364,
+    magazine: 'Young Animal',
+    imageUrl: '/media/manga/2/cover/large',
+  },
+]

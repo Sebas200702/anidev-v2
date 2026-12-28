@@ -3,8 +3,8 @@
  *
  * @module domains/player/components/QueueColumn/QueueRow
  * @remarks
- * A slim line: thumbnail, kind label and title; the current row has a brand
- * edge, history rows are dimmed. Upcoming rows add a drag grip and the "play next" and
+ * The neutral row (`card-row.css`): thumbnail, title and kind label; the
+ * current row has a brand edge and title, history rows are dimmed. Upcoming rows add a drag grip and the "play next" and
  * "remove" actions (visible on hover, focus and touch; under a finger only
  * "remove", so the title keeps its room); Alt+Up / Alt+Down on
  * the row or the grip move it. While dragged the row leaves the flow
@@ -83,9 +83,8 @@ export function QueueRow({
       className="group/row relative data-dragging:fixed data-dragging:top-(--y) data-dragging:left-(--x) data-dragging:z-40 data-dragging:w-(--w) data-dragging:translate-y-(--dy) data-dragging:shadow-lift"
     >
       <div
-        className={`flex items-center gap-0.5 rounded-editorial border border-transparent py-1 pr-0.5 pl-1.5 transition-colors hover:bg-veil/5 group-data-dragging/row:border-brand-400 group-data-dragging/row:bg-surface-overlay ${
-          isCurrent ? 'border-l-brand-300 bg-brand-300/10' : ''
-        } ${isHistory ? 'opacity-70' : ''}`}
+        data-state={isCurrent ? 'current' : undefined}
+        className={`card-row border border-transparent py-1 pr-0.5 pl-1.5 group-data-dragging/row:border-brand-400 group-data-dragging/row:bg-surface-overlay ${isHistory ? 'opacity-70' : ''}`}
       >
         {editing?.onGripDown ? (
           <button
@@ -109,16 +108,8 @@ export function QueueRow({
         >
           <QueueThumb kind={kind} artworkUrl={artworkUrl} />
           <span className="flex min-w-0 flex-col gap-0.5">
-            <span
-              className={`font-label truncate text-11 tracking-[0.06em] ${
-                isCurrent ? 'text-brand-300' : 'text-neutral-400'
-              }`}
-            >
-              {label}
-            </span>
-            <span className="truncate text-sm leading-tight text-neutral-50">
-              {title}
-            </span>
+            <span className="card-title line-clamp-2">{title}</span>
+            <span className="card-meta">{label}</span>
           </span>
         </button>
         {badge}

@@ -17,14 +17,16 @@ import { sql, type SQL } from 'drizzle-orm'
 
 /**
  * Whether the `producer_title` row aliased `title` is a magazine name: the
- * `serialization` of a manga linked to its producer.
+ * `serialization` of a manga linked to its producer. A scalar subquery stays
+ * a probe per title; an `EXISTS` was hashed over the whole `manga` table on
+ * every query.
  *
  * @param title - Alias of a `producer_title` row (a fixed identifier)
  */
-export const isMagazineTitleSql = (title: SQL): SQL => sql`EXISTS (
-  SELECT 1 FROM manga_producer mp JOIN manga m ON m.mal_id = mp.manga_id
+export const isMagazineTitleSql = (title: SQL): SQL => sql`COALESCE((
+  SELECT TRUE FROM manga_producer mp JOIN manga m ON m.mal_id = mp.manga_id
   WHERE mp.producer_id = ${title}.producer_id
-    AND m.serialization = ${title}.title)`
+    AND m.serialization = ${title}.title LIMIT 1), FALSE)`
 
 /**
  * Every producer title with `is_magazine` (equals the serialization of a

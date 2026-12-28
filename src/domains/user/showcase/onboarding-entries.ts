@@ -29,7 +29,7 @@ export const onboardingShowcaseEntries: readonly ShowcaseEntry[] = [
     slug: 'genre-tile',
     title: 'GenreTile',
     owner: 'user',
-    summary: 'Genre to like, over the artwork of an anime.',
+    summary: 'Genre to like: the artwork of an anime with its name below.',
     component: GenreTile,
     fixture: {
       genre: {
@@ -50,7 +50,7 @@ export const onboardingShowcaseEntries: readonly ShowcaseEntry[] = [
     slug: 'favorite-card',
     title: 'FavoriteCard',
     owner: 'user',
-    summary: 'Anime, manga or song to mark as a favourite.',
+    summary: 'Anime, manga or song to mark: a vertical card as a toggle.',
     component: FavoriteCard,
     fixture: {
       item: {

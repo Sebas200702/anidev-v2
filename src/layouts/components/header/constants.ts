@@ -1,6 +1,6 @@
 /**
  * Constants for the site header: catalog nav, focus ring, scroll thresholds
- * and the anime season calendar shown in the utility strip. Kept free of
+ * and the anime season calendar. Kept free of
  * component imports: the client header script reads it.
  *
  * @module layouts/components/header/constants
@@ -75,6 +75,3 @@ export const ANIME_SEASONS = ['Winter', 'Spring', 'Summer', 'Fall'] as const
 
 /** Milliseconds in one week. */
 export const MS_PER_WEEK = 7 * 24 * 60 * 60 * 1000
-
-/** Languages listed in the utility strip (static; no switching yet). */
-export const HEADER_LANGUAGES = ['ES', 'EN', '日本語'] as const

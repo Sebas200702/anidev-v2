@@ -11,6 +11,7 @@ import { Icon } from '@components/icon'
 import { IconArrowRight } from '@components/icon/icons'
 import Picture from '@components/picture/picture.astro'
 import { SectionHeading } from '@components/section-heading'
+import { MEDIA_THUMB_WIDTHS } from '@utils/media-variant'
 import { QUICK_SEARCH_TAB_ICONS } from '@search/utils/search-tab-icons'
 import type { LandingLink } from './types'
 
@@ -35,7 +36,7 @@ const shadow = 'text-shadow-[0_1px_2px_var(--color-surface)]'
               <span aria-hidden="true" class:list={['absolute inset-y-0 right-0 -z-10 flex w-[70%] mask-l-from-25%', isLogo ? 'gap-2 p-3 opacity-55' : 'opacity-45']}>
                 {art.map((src) => (
                   <span class="relative min-w-0 flex-1">
-                    <Picture imageStyles="size-full" imageUrl={src} smallImageUrl={src} width={90} height={135} alt="" placeholder={false} fit={isLogo ? 'object-contain' : 'object-cover object-top'} />
+                    <Picture imageStyles="size-full" imageUrl={src} smallImageUrl={src} width={90} height={135} sizes="96px" widths={MEDIA_THUMB_WIDTHS} alt="" placeholder={false} fit={isLogo ? 'object-contain' : 'object-cover object-top'} />
                   </span>
                 ))}
               </span>

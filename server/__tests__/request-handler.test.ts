@@ -81,6 +81,22 @@ describe('createRequestHandler', () => {
     spy.mockRestore()
   })
 
+  it('compresses the stream text Astro rendered', async () => {
+    const { handle, render } = setup()
+    render.mockResolvedValueOnce(
+      new Response('WEBVTT\n'.repeat(400), {
+        headers: { 'Content-Type': 'text/vtt; charset=utf-8' },
+      })
+    )
+    const res = await handle(
+      new Request('http://localhost/api/stream/1/2/abc/vtt/blob', {
+        headers: { 'accept-encoding': 'br' },
+      }),
+      bunServer
+    )
+    expect(res.headers.get('content-encoding')).toBe('br')
+  })
+
   describe('WebSocket upgrade', () => {
     const wsRequest = () =>
       new Request('http://localhost/api/party-rooms/ROOM/ws', {

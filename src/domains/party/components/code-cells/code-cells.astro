@@ -15,13 +15,13 @@ interface Props {
 
 const { code, size = 'md', class: className } = Astro.props as Props
 const groups = [code.slice(0, 4), code.slice(4)]
-const cell = size === 'lg' ? 'h-14 w-11 text-28' : 'h-12.5 w-9 text-24'
+const cell = size === 'lg' ? 'h-14 w-11 text-28' : 'h-12.5 w-9 text-24 max-sm:h-11 max-sm:w-7.5 max-sm:text-xl'
 ---
 
-<span role="img" aria-label={`Room code ${groups.join(' ')}`} class:list={['flex flex-wrap gap-x-3.5 gap-y-2', className]}>
+<span role="img" aria-label={`Room code ${groups.join(' ')}`} class:list={['flex flex-wrap gap-x-3.5 gap-y-2 max-sm:gap-x-2.5', className]}>
   {
     groups.map((group) => (
-      <span aria-hidden="true" class="flex gap-1.5">
+      <span aria-hidden="true" class="flex gap-1.5 max-sm:gap-1">
         {[...group].map((character) => (
           <span
             class:list={[

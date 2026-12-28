@@ -5,6 +5,7 @@
  */
 import { MangaChapterList } from '@player/components/MangaChapterList'
 import type { MangaSessionState } from '@player/services/manga-session'
+import { useCurrentItem } from '@player/stores/use-player-store'
 import { ChapterEndCard } from './ChapterEndCard'
 import { TapZoneHelp } from './TapZoneHelp'
 import type { getMangaControls } from './use-manga-session'
@@ -25,6 +26,8 @@ export function ReaderOverlays({
   hasPages,
 }: Readonly<ReaderOverlaysProps>) {
   const { next } = state
+  const item = useCurrentItem()
+  const manga = item?.kind === 'manga' ? item : undefined
   const closeMenu = () => controls.setMenu(null)
   return (
     <>
@@ -40,6 +43,8 @@ export function ReaderOverlays({
         <ChapterEndCard
           chapterNumber={state.chapterNumber}
           total={state.total}
+          mangaTitle={manga?.title}
+          coverUrl={manga?.artworkUrl}
           nextLabel={next ? `Chapter ${next.number}` : undefined}
           onNext={controls.openNext}
           onRestart={() => controls.seek(0)}

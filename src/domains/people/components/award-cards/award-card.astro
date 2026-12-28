@@ -1,6 +1,7 @@
 ---
 /**
- * AwardCard — one awarding body with its categories.
+ * AwardCard — one awarding body: its wins counted, then its categories; the
+ * ones past the first wait for the section's "Read more".
  *
  * @module domains/people/components/award-cards/award-card
  */
@@ -8,7 +9,7 @@ import { Icon } from '@components/icon'
 import { IconAward, IconStarFilled, IconTrophy } from '@components/icon/icons'
 import type { AwardGroup, AwardKind } from '@people/utils/awards'
 import AwardWins from './award-wins.astro'
-import { CARD_CLAMP } from './helpers'
+import { CARD_CLAMP, CATEGORY_LIMIT } from './helpers'
 
 interface Props {
   group: AwardGroup
@@ -23,32 +24,38 @@ const GLYPHS: Record<AwardKind, typeof IconTrophy> = {
   medal: IconAward,
   star: IconStarFilled,
 }
+const rest = categories.length - CATEGORY_LIMIT
 ---
 
 <li
   class:list={[
-    'border-border bg-surface-raised/40 flex min-w-0 items-start gap-3 rounded-lg border p-4',
+    'bg-surface-raised rounded-editorial flex min-w-0 flex-col gap-2.5 p-5',
     compact ? 'max-w-sm flex-1 basis-64' : CARD_CLAMP,
   ]}
 >
-  <Icon icon={GLYPHS[kind]} aria-hidden="true" class="text-brand-300 size-5 shrink-0" />
-  <div class="flex min-w-0 flex-1 flex-col gap-1.5">
-    <h3 class="font-display text-on-surface text-base leading-snug wrap-anywhere">
+  <div class="flex items-start gap-2.5">
+    <Icon icon={GLYPHS[kind]} aria-hidden="true" class="text-on-surface mt-0.5 size-5 shrink-0" />
+    <h3 class="font-heading text-on-surface min-w-0 flex-1 text-base leading-snug font-bold wrap-anywhere">
       {title}
-      {count > 1 && <span class="font-label text-on-surface-subtle ml-1 text-xs">×{count}</span>}
     </h3>
-    <AwardWins wins={wins} />
-    {
-      categories.length > 0 && (
-        <ul class="text-on-surface-muted flex flex-col gap-2 text-sm leading-snug">
-          {categories.map((category) => (
-            <li class="flex flex-col gap-0.5 wrap-anywhere">
-              {category.name}
-              <AwardWins wins={category.wins} />
-            </li>
-          ))}
-        </ul>
-      )
-    }
+    <span class="card-meta shrink-0 pt-1">{count} {count === 1 ? 'win' : 'wins'}</span>
   </div>
+  <AwardWins wins={wins} />
+  {
+    categories.length > 0 && (
+      <ul class="flex flex-col gap-3">
+        {categories.map((category, index) => (
+          <li class:list={['flex flex-col gap-1.5 wrap-anywhere', index >= CATEGORY_LIMIT && 'hidden group-has-checked/awards:flex']}>
+            <span class="font-heading text-on-surface text-13 font-bold">{category.name}</span>
+            <AwardWins wins={category.wins} />
+          </li>
+        ))}
+      </ul>
+    )
+  }
+  {rest > 0 && (
+    <p class="text-on-surface-muted text-xs group-has-checked/awards:hidden">
+      +{rest} more {rest === 1 ? 'category' : 'categories'}
+    </p>
+  )}
 </li>

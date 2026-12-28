@@ -18,21 +18,28 @@ import type { AnimeLanding, SeasonFeature } from '@anime/types'
 import { buildMediaUrl } from '@media/mappers/media-url'
 import { toWeekday } from '@anime/utils/jst'
 import { byListOrder, toAiringSlots, toBannerUrl } from './helpers'
+import { loadRecentEpisodes } from './recent'
+
+/** One page of the season list, the pool of the closing CTA. */
+const PICKS = 12
 
 export const animeLandingService = {
   /**
-   * @returns Weekly slots, genre and format counts and the studios
+   * @returns Weekly slots, genre and format counts, the studios and the
+   * episodes around now
    * @throws {InfraError} On database failure
    */
   async getLanding(): Promise<AnimeLanding> {
     return animeLandingCache.wrap('all', async () => {
-      const [airing, genres, formats, studios] = await Promise.all([
+      const [airing, genres, formats, studios, recent] = await Promise.all([
         animeLandingRepository.findAiring(),
         animeLandingRepository.findGenres(),
         animeLandingRepository.findFormats(),
         animeLandingRepository.findStudios(),
+        loadRecentEpisodes(Date.now()),
       ])
       return {
+        recent,
         airing: toAiringSlots(airing),
         genres: byListOrder(genres, LANDING_GENRES).map(
           ({ name, count, artId }) => ({
@@ -83,11 +90,17 @@ export const animeLandingService = {
         const row = await animeLandingRepository.findSeasonFeature(name, year)
         if (!row) return { feature: null }
         const { broadcastDay, ...rest } = row
+        const picks = await animeLandingRepository.findPickFacts(
+          name,
+          year,
+          PICKS
+        )
         return {
           feature: {
             ...rest,
             day: toWeekday(broadcastDay),
             bannerUrl: toBannerUrl(row.malId),
+            picks,
           },
         }
       }

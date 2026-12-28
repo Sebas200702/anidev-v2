@@ -6,22 +6,22 @@
 
 /**
  * Owner groups, in the order the index renders them, each with the Japanese
- * word and emblem of its section heading.
+ * word of its section heading.
  */
 export const SHOWCASE_OWNERS = [
-  { id: 'shared', label: 'Shared', kanji: '共通', emblem: 'bookmark' },
-  { id: 'anime', label: 'Anime', kanji: 'アニメ', emblem: 'tv' },
-  { id: 'manga', label: 'Manga', kanji: '漫画', emblem: 'book' },
-  { id: 'music', label: 'Music', kanji: '音楽', emblem: 'cassette' },
-  { id: 'news', label: 'News', kanji: '速報', emblem: 'magazine' },
-  { id: 'people', label: 'People', kanji: '人物', emblem: 'person' },
-  { id: 'producer', label: 'Producer', kanji: '制作', emblem: 'image' },
-  { id: 'player', label: 'Player', kanji: '再生', emblem: 'cassette' },
-  { id: 'search', label: 'Search', kanji: '検索', emblem: 'magnifier' },
-  { id: 'user', label: 'User', kanji: '利用者', emblem: 'heart' },
-  { id: 'settings', label: 'Settings', kanji: '設定', emblem: 'list' },
-  { id: 'auth', label: 'Auth', kanji: '認証', emblem: 'team' },
-  { id: 'party', label: 'Party', kanji: '同時', emblem: 'link' },
+  { id: 'shared', label: 'Shared', kanji: '共通' },
+  { id: 'anime', label: 'Anime', kanji: 'アニメ' },
+  { id: 'manga', label: 'Manga', kanji: '漫画' },
+  { id: 'music', label: 'Music', kanji: '音楽' },
+  { id: 'news', label: 'News', kanji: '速報' },
+  { id: 'people', label: 'People', kanji: '人物' },
+  { id: 'producer', label: 'Producer', kanji: '制作' },
+  { id: 'player', label: 'Player', kanji: '再生' },
+  { id: 'search', label: 'Search', kanji: '検索' },
+  { id: 'user', label: 'User', kanji: '利用者' },
+  { id: 'settings', label: 'Settings', kanji: '設定' },
+  { id: 'auth', label: 'Auth', kanji: '認証' },
+  { id: 'party', label: 'Party', kanji: '同時' },
 ] as const
 
 /** Query parameters the route owns; a control may not claim these names. */

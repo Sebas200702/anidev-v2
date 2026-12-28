@@ -1,0 +1,82 @@
+/* The Discord invite from 48rem: text at the left, the sofa at the right. */
+@media (min-width: 48rem) {
+  .home-discord {
+    contain-intrinsic-size: auto 240px;
+  }
+}
+
+@media (min-width: 48rem) {
+  .discord {
+    height: 240px;
+    flex-direction: row;
+    justify-content: space-between;
+    text-align: left;
+  }
+
+  .discord-text {
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .discord-title {
+    font-size: 2.5rem;
+  }
+
+  .discord-copy {
+    font-size: 0.9375rem;
+  }
+
+  .discord-join {
+    min-height: 48px;
+    margin-top: 6px;
+  }
+
+  .discord-group {
+    width: 300px;
+    height: 240px;
+    margin-right: clamp(0px, 16vw - 40px, 200px);
+  }
+
+  .discord-say {
+    padding: 7px 10px;
+    font: 700 0.8125rem / 18px var(--font-heading);
+    white-space: nowrap;
+  }
+
+  .discord-say-1 {
+    right: calc(100% - 95px);
+    bottom: 127px;
+    width: auto;
+
+    &::after {
+      right: 12px;
+    }
+  }
+
+  .discord-say-2 {
+    --tail: 40px;
+    bottom: 155px;
+    left: 96px;
+    width: 102px;
+
+    &::after {
+      left: 49px;
+    }
+  }
+
+  .discord-say-3 {
+    --tail: 20px;
+    bottom: 135px;
+    left: 202px;
+    width: auto;
+
+    &::after {
+      left: 12px;
+    }
+  }
+
+  .pixel-scene.discord-crew {
+    bottom: 12px;
+    width: 300px;
+  }
+}

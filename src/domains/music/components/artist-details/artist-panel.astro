@@ -4,15 +4,13 @@
  *
  * @module domains/music/components/artist-details/artist-panel
  * @remarks
- * Overview stacks the summaries (songs, anime, themes by year, voice roles);
+ * Overview stacks, after the page's lead (About), the summaries (songs, anime, themes by year, voice roles);
  * each full tab renders one list with its pagination. Lists are `null` when
  * their source failed or the tab does not load them: their section is left
  * out, as is an empty anime or voice roles summary on the Overview. The
  * images follow the people pages: a preview from two, all on the media tab.
  */
-import { EntitySection } from '@components/entity-page'
 import { buildArtistTabHref } from '@music/utils/artist-page-tab'
-import { AboutText } from '@people/components/about-text'
 import { AwardCards } from '@people/components/award-cards'
 import { PeopleMediaSection } from '@people/components/media-section'
 import ArtistAnime from './artist-anime.astro'
@@ -20,24 +18,15 @@ import ArtistRelatives from './artist-relatives.astro'
 import ArtistSongs from './artist-songs.astro'
 import ArtistVoices from './artist-voices.astro'
 import ArtistYears from './artist-years.astro'
-import WikipediaCredit from './wikipedia-credit.astro'
 import type { ArtistDetailsProps as Props } from './types'
 
-const { tab, slug, artist, sections, page, descriptionLinks } = Astro.props as Props
+const { tab, slug, artist, sections, page } = Astro.props as Props
 const { songs, anime, voices, media } = sections
 const isOverview = tab === 'overview'
 const href = (target: 'songs' | 'anime' | 'voices') =>
   buildArtistTabHref({ id: artist.id, slug, tab: target })
 ---
 
-{
-  isOverview && artist.about && (
-    <EntitySection id="about" title="About" kanji="紹介">
-      <AboutText id="about" text={artist.about} links={descriptionLinks} />
-      {artist.aboutUrl && <WikipediaCredit href={artist.aboutUrl} />}
-    </EntitySection>
-  )
-}
 {
   isOverview && (
     <>

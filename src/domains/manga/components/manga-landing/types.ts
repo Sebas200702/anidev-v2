@@ -10,6 +10,7 @@ import type {
   MangaGroup,
   RankedManga,
   ReadableManga,
+  TodayChapter,
 } from '@manga/types'
 
 export interface MangaLandingHeroProps {
@@ -18,6 +19,13 @@ export interface MangaLandingHeroProps {
   author: string | null
   covers: MangaCard[]
   searchHref: string
+}
+
+export interface TodayShelfProps {
+  /** Dates around the render, newest first. */
+  chapters: TodayChapter[]
+  /** Moment of the render, epoch ms. */
+  now: number
 }
 
 export interface ReadNowProps {

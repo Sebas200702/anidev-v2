@@ -138,3 +138,13 @@ licence and the file page, naming the image when there are several.
 
 - **WHEN** a magazine has no `magazine_media` row
 - **THEN** there is no `Media` tab and the page looks as before
+
+### Requirement: Studio hero without art
+
+A studio page with no stored logo and no popular work SHALL draw a plate with the
+studio's name and request no logo.
+
+#### Scenario: Nothing to draw
+
+- **WHEN** the studio has neither a stored logo nor a popular anime
+- **THEN** the hero and the Open Graph card make no logo request

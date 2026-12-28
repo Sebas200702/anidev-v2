@@ -18,7 +18,7 @@
  */
 import AnimeCard from '@anime/components/anime-card/anime-card.astro'
 import type { AnimeCard as AnimeCardData } from '@anime/types'
-import { ENTITY_CARD_GRID, ENTITY_ROW_LIST, EntitySection } from '@components/entity-page'
+import { ENTITY_CARD_GRID_WIDE, ENTITY_ROW_LIST, EntitySection } from '@components/entity-page'
 import type { MangaCard } from '@manga/types'
 import { SearchListRow } from '@search/components/search-list-row'
 import { SearchBookCard } from '@search/components/search-book-card'
@@ -45,10 +45,10 @@ const rows = mapMangaListRows(manga)
 const listRows = kind === 'anime' ? mapAnimeListRows(anime) : rows
 ---
 
-<EntitySection id="works" title={title} kanji={kind === 'anime' ? 'アニメ' : '連載作品'} emblem={kind === 'anime' ? 'screen' : 'book'} view="grid">
+<EntitySection id="works" title={title} kanji={kind === 'anime' ? 'アニメ' : '連載作品'} view="grid">
   <p slot="meta" class="plate-label">{total.toLocaleString('en-US')} {kind === 'anime' ? 'anime' : 'series'}</p>
   <div data-view="grid" class="@container">
-    <ul class={ENTITY_CARD_GRID}>
+    <ul class={ENTITY_CARD_GRID_WIDE}>
       {
         kind === 'anime'
           ? anime.map((card) => (

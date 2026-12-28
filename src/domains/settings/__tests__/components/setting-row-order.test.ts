@@ -66,3 +66,16 @@ it('draws the value and reads it back from the markup', () => {
   expect(buttons[1]?.disabled).toBe(false)
   expect(buttons[5]?.disabled).toBe(true)
 })
+
+it('keeps a fixed option last, whatever was saved', () => {
+  const saved = [
+    { key: 'c', on: false },
+    { key: 'a', on: true },
+  ]
+  const items = normalizeOrder(saved, KEYS, ['c'])
+  expect(items.at(-1)).toEqual({ key: 'c', on: false })
+  expect(items[0]).toEqual({ key: 'a', on: true })
+  expect(moveItem(items, 'c', -1, ['c'])).toEqual(items)
+  const beforeFixed = items.at(-2)?.key ?? ''
+  expect(moveItem(items, beforeFixed, 1, ['c'])).toEqual(items)
+})

@@ -5,21 +5,22 @@
  *
  * @module shared/components/pixel-scene/pixel-scene-file
  * @remarks Decorative, and drawn like {@link PixelScene}; use it for markup
- * that every page carries (the quick-search modal).
+ * that every page carries (the quick-search modal) or on long pages (the anime
+ * and manga landings).
  *
  * @example
  * ```astro
  * <PixelSceneFile name="search" class="w-64 max-w-full" />
  * ```
  */
-import { SCENE_FILES } from './scene-files'
+import { SCENE_FILES, SCENE_VIEW_BOXES } from './scene-files'
 import type { PixelSceneFileProps as Props } from './types'
 
 const { name, class: className } = Astro.props as Props
 ---
 
 <span class:list={['pixel-scene block', className]}>
-  <svg class="scene" viewBox="0 0 128 64" aria-hidden="true">
+  <svg class="scene" viewBox={SCENE_VIEW_BOXES[name]} aria-hidden="true">
     <use href={`${SCENE_FILES[name]}#px-${name}`}></use>
   </svg>
 </span>

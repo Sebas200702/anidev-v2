@@ -193,6 +193,48 @@ describe('hydrateContinue', () => {
     )
   })
 
+  it('fills the length chip of episode cards only', async () => {
+    writeLocal()
+    await hydrateContinue(server())
+    const chips = [
+      ...root().querySelectorAll<HTMLElement>(
+        '[data-continue-rail="all"] [data-continue-duration]'
+      ),
+    ]
+    expect(chips.map((chip) => [chip.hidden, chip.textContent])).toEqual([
+      [false, '17 min'],
+      [true, ''],
+    ])
+  })
+
+  it('draws chapters as tiles in a rail that can mix, as rows alone', async () => {
+    writeLocal()
+    const drawnBy = (rail: string) => {
+      const card = root().querySelector(
+        `[data-continue-rail="${rail}"] [data-continue-card="manga"]`
+      )
+      return [
+        card?.getAttribute('data-drawn'),
+        card?.querySelector('img')?.getAttribute('src'),
+      ]
+    }
+    for (const template of root().querySelectorAll('template')) {
+      template.content.firstElementChild?.setAttribute(
+        'data-drawn',
+        template.dataset.continueTemplate ?? ''
+      )
+    }
+    await hydrateContinue(server())
+    const [tile, saved] = drawnBy('all')
+    expect(tile).toBe('manga')
+    setMode('separately')
+    await hydrateContinue(server())
+    const [row, cover] = drawnBy('manga')
+    expect(row).toBe('manga-row')
+    expect(cover).toContain('cover')
+    expect(saved).toBeTruthy()
+  })
+
   it('drops finished titles', async () => {
     storage.setItem(
       'anidev:player:progress:guest',
@@ -352,7 +394,11 @@ describe('renderContinue', () => {
       ''
     )
     expect(
-      renderContinue(root(), [manga(1)], [{ id: 'all', kinds: ['manga'] }])
+      renderContinue(
+        root(),
+        [manga(1)],
+        [{ id: 'all', kinds: ['anime', 'manga'] }]
+      )
     ).toBe(false)
     expect(root().hidden).toBe(true)
   })
@@ -558,18 +604,41 @@ describe('manga image', () => {
     ).toBe('/media/manga/7/cover/large?r=2')
   })
 
-  it('swaps a failing page image for the cover; account entries derive it', () => {
+  it('draws the cover, not the saved page; account entries derive it', () => {
     renderContinue(
       root(),
       [manga(2, { coverUrl: null })],
-      [{ id: 'all', kinds: ['manga'] }]
+      [{ id: 'all', kinds: ['anime', 'manga'] }]
     )
     const image = must(
       root().querySelector<HTMLImageElement>('[data-continue-image]')
     )
-    expect(image.getAttribute('src')).toBe('/api/manga/2/page-thumb?page=6')
-    image.dispatchEvent(new Event('error'))
     expect(image.getAttribute('src')).toBe('/media/manga/2/cover/large?r=2')
+  })
+
+  it('writes a chapter tile in two lines and letters its spine', () => {
+    const template = must(
+      root().querySelector<HTMLTemplateElement>(
+        'template[data-continue-template="manga"]'
+      )
+    )
+    template.innerHTML = `<article data-continue-card="manga">
+      <span data-continue-spine></span><h3 data-continue-title></h3>
+      <p data-continue-meta><span data-continue-label></span><span data-continue-detail></span></p>
+    </article>`
+    renderContinue(
+      root(),
+      [manga(2)],
+      [{ id: 'all', kinds: ['anime', 'manga'] }]
+    )
+    const text = (hook: string) =>
+      root().querySelector(`[data-continue-rail="all"] [data-continue-${hook}]`)
+        ?.textContent
+    expect([text('spine'), text('label'), text('detail')]).toEqual([
+      'Manga 2',
+      'Chapter 12',
+      'Page 7 of 20',
+    ])
   })
 })
 

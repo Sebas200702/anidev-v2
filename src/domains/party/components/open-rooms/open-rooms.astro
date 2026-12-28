@@ -5,10 +5,12 @@
  * @module domains/party/components/open-rooms
  * @remarks
  * Presentational. Takes a promise so the page above it streams first; `null`
- * means the rooms could not be read.
+ * means the rooms could not be read. Tiles, or rows by the view preference,
+ * with the Grid/List switch beside the heading.
  */
 import { SectionHeading } from '@components/section-heading'
-import { RoomCard } from '@party/components/room-card'
+import { ViewSwitch } from '@components/view-switch'
+import { RoomCard, RoomRow } from '@party/components/room-card'
 import type { PartyRoomPreview } from '@party/services/preview'
 
 interface Props {
@@ -23,19 +25,29 @@ const rooms = await Astro.props.rooms
 const count = rooms?.length ?? 0
 ---
 
-<section id="rooms" aria-labelledby="party-rooms" class="scroll-mt-24">
+<section id="rooms" aria-labelledby="party-rooms" data-view-root="grid" class="scroll-mt-24">
   <SectionHeading variant="lobby" headingId="party-rooms" title="Open rooms" kanji="公開">
     {count > 0 && <span slot="meta" class="plate-label">{count} live</span>}
+    {count > 0 && <ViewSwitch slot="tools" name="party-rooms-view" />}
   </SectionHeading>
   {
     rooms && count > 0 ? (
-      <ul class="grid grid-cols-[minmax(0,1fr)] gap-4 pt-5 md:grid-cols-3">
-        {rooms.map((room) => (
-          <li class="flex min-w-0">
-            <RoomCard room={room} isGuest={isGuest} />
-          </li>
-        ))}
-      </ul>
+      <Fragment>
+        <ul data-view="grid" class="grid grid-cols-[minmax(0,1fr)] gap-4 pt-5 md:grid-cols-3">
+          {rooms.map((room) => (
+            <li class="flex min-w-0">
+              <RoomCard room={room} isGuest={isGuest} />
+            </li>
+          ))}
+        </ul>
+        <ul data-view="list" class="divide-border border-border flex flex-col divide-y border-b pt-3">
+          {rooms.map((room) => (
+            <li class="min-w-0">
+              <RoomRow room={room} isGuest={isGuest} />
+            </li>
+          ))}
+        </ul>
+      </Fragment>
     ) : (
       <div class="border-border rounded-editorial mt-6 flex flex-col items-start gap-4 border border-dashed p-8">
         <p class="font-heading text-lg font-bold">

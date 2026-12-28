@@ -1,26 +1,21 @@
 /**
- * Pure helpers behind the SearchCharacterCard caption and link.
+ * Pure helpers behind the character card and row text and link.
  *
  * @module domains/search/components/search-character-card/helpers
  */
 import { buildCharacterHref } from '@people/utils/people-href'
-import { formatPersonName } from '@utils/person-name'
-import type {
-  CharacterSearchCard,
-  SearchVoiceActor,
-} from '@search/services/catalog-search'
+import type { CharacterSearchCard } from '@search/services/catalog-search'
 
 /**
- * The character's Japanese voice actor (any voice actor when there is no
- * Japanese one), name in reading order; `undefined` without a cast.
+ * The main anime with `+N` for the other appearances
+ * (`Jujutsu Kaisen +8`); `undefined` without one.
  */
-export const getCharacterVoice = (
-  voiceActors: readonly SearchVoiceActor[]
-): SearchVoiceActor | undefined => {
-  const actor =
-    voiceActors.find(({ language }) => language === 'Japanese') ??
-    voiceActors[0]
-  return actor && { ...actor, name: formatPersonName(actor.name) }
+export const getCharacterAppearance = (
+  anime: CharacterSearchCard['anime'],
+  animeCount: number
+): string | undefined => {
+  if (!anime) return undefined
+  return animeCount > 1 ? `${anime.title} +${animeCount - 1}` : anime.title
 }
 
 /** Link of the card: the character's own page. */

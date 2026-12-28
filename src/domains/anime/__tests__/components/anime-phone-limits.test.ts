@@ -2,8 +2,10 @@
  * @module domains/anime/__tests__/components/anime-phone-limits
  */
 import {
+  getDetailCardGrid,
   getPhoneHideClass,
   OVERVIEW_PHONE_LIMITS,
+  OVERVIEW_SUMMARY_LIMITS,
   summarizeItems,
 } from '@anime/utils/anime-detail-tab'
 import { describe, expect, it } from 'vitest'
@@ -14,8 +16,16 @@ describe('Overview phone limits', () => {
       characters: 4,
       related: 2,
       staff: 4,
-      media: 4,
     })
+  })
+
+  it('fills one row of the board on the summaries', () => {
+    expect(OVERVIEW_SUMMARY_LIMITS).toMatchObject({
+      characters: 4,
+      related: 4,
+      staff: 4,
+    })
+    expect(getDetailCardGrid('row', false)).toBe('grid-cols-2 @lg:grid-cols-4')
   })
 
   it('hides the cards past the limit on phones only', () => {

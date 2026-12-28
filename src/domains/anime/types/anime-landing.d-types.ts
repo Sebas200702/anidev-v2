@@ -17,6 +17,18 @@ export interface AiringSlot {
   imageUrl: string
 }
 
+/** An episode that airs within a day of the moment the payload was built. */
+export interface RecentEpisode {
+  malId: number
+  title: string
+  number: number
+  /** `null` when the episode has no title of its own. */
+  episodeTitle: string | null
+  /** Broadcast instant, epoch ms. */
+  at: number
+  imageUrl: string
+}
+
 /** A genre tile: how many titles it holds and the art behind it. */
 export interface LandingGenre {
   name: string
@@ -41,6 +53,16 @@ export interface AnimeLanding {
   genres: LandingGenre[]
   formats: LandingFormat[]
   studios: LandingStudio[]
+  /** Newest first, a day of past and of coming slots. */
+  recent: RecentEpisode[]
+}
+
+/** Genres and synopsis of one of the season's best-known anime. */
+export interface AnimePickFact {
+  malId: number
+  genres: string[]
+  /** Its start only; the card shows two lines. */
+  synopsis: string | null
 }
 
 /** The anime the landing opens on: the best-known of a season with a banner. */
@@ -53,4 +75,6 @@ export interface SeasonFeature {
   /** Weekday it airs, `null` when unknown. */
   day: number | null
   bannerUrl: string
+  /** Facts of the titles the closing CTA deals. */
+  picks?: AnimePickFact[]
 }

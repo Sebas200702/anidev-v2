@@ -19,14 +19,14 @@ const featureControls: readonly ShowcaseControl[] = [
   { name: 'feature.episodes', label: 'Episodes', kind: 'number' },
 ]
 
-/** The clear-art spotlight and the ticket banner of the home page. */
+/** The two lead pieces of the home page: Spotlight and Recommended. */
 export const animeFeatureEntries: readonly ShowcaseEntry[] = [
   {
     slug: 'anime-spotlight',
     title: 'AnimeSpotlight',
     owner: 'anime',
     summary:
-      'Home block: large clear art over a halo and the outlined title, facts and actions beside it. Draws a new anime per load.',
+      'Home lead piece: a full-width brand field with two diagonals, facts and actions, and the clear art (or the poster) standing at the right. Draws a new anime per load.',
     component: AnimeSpotlight,
     fixture: { feature: animeFeatureFixture, headingId: 'showcase-spotlight' },
     load: loadFeature('spotlight'),
@@ -35,6 +35,7 @@ export const animeFeatureEntries: readonly ShowcaseEntry[] = [
       { name: 'feature.clearArt', label: 'Clear art URL', kind: 'text' },
     ],
     presets: [
+      { label: 'no clear art', values: { 'feature.clearArt': '' } },
       { label: 'no English title', values: { 'feature.altTitle': '' } },
       { label: 'unscored', values: { 'feature.score': '0' } },
     ],
@@ -44,7 +45,7 @@ export const animeFeatureEntries: readonly ShowcaseEntry[] = [
     title: 'AnimeFeatureBanner',
     owner: 'anime',
     summary:
-      'Home ticket strip: banner with gradient and clear logo, perforated edge, genres, facts, synopsis and actions.',
+      'Home "Recommended" lead piece: tilted banner strip, clear logo, the poster and a card with genres, title, facts, synopsis and actions.',
     component: AnimeFeatureBanner,
     fixture: { feature: animeFeatureFixture, headingId: 'showcase-banner' },
     load: loadFeature('banner'),

@@ -9,6 +9,7 @@ import { joinNames } from '@party/utils/join-names'
 import { PERMISSION_COPY } from '@party/utils/permission-copy'
 import { IconBan, IconCrown, IconHandStop } from '@tabler/icons-react'
 import { type ReactNode, useMemo } from 'react'
+import { NOTE_CARD } from './note'
 
 function Card({
   icon,
@@ -22,12 +23,8 @@ function Card({
   children: ReactNode
 }>) {
   return (
-    <div
-      aria-live="polite"
-      aria-atomic="true"
-      className="bg-surface-raised border-border-strong rounded-editorial shadow-hard text-on-surface pointer-events-auto flex w-76 max-w-full flex-col gap-2 border-2 p-4"
-    >
-      <h2 className="font-heading flex items-center gap-2 text-15 font-bold">
+    <div aria-live="polite" aria-atomic="true" className={NOTE_CARD}>
+      <h2 className="font-heading flex items-center gap-2 text-sm font-bold">
         {icon}
         <span className="min-w-0 truncate">{title}</span>
       </h2>
@@ -41,7 +38,7 @@ const CLOSE = (
   <button
     type="button"
     onClick={closeStageCards}
-    className="button-secondary mt-1 min-h-11"
+    className="button-secondary min-h-11"
   >
     Got it
   </button>
@@ -89,10 +86,7 @@ export function StageCards() {
         title={`You asked to ${last.what}`}
         text="Whoever runs the room can say yes to this once."
       >
-        <p className="text-editorial-ink flex items-center gap-2 text-13">
-          <span aria-hidden="true" className="eq-pulse" />
-          <span>Waiting for an answer</span>
-        </p>
+        <p className="text-editorial-ink text-13">Waiting for an answer</p>
       </Card>
     )
   return null

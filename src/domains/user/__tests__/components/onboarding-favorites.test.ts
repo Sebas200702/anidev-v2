@@ -1,7 +1,10 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { groupKeys } from '@user/components/onboarding-favorites/helpers'
+import {
+  getCardLine,
+  groupKeys,
+} from '@user/components/onboarding-favorites/helpers'
 import { searchFavorites } from '@user/components/onboarding-favorites/search'
 
 afterEach(() => vi.unstubAllGlobals())
@@ -58,6 +61,21 @@ describe('FavoriteCard title language attributes', () => {
     )
     expect(favoriteCard).toMatch(
       /data-card-title[\s\S]*?data-title-ja=\{item\?\.titleJapanese \|\| undefined\}/
+    )
+  })
+})
+
+describe('getCardLine', () => {
+  it('shows the performers of a song', () => {
+    expect(getCardLine({ artist: 'Yui', meta: 'Fullmetal' })).toBe('Yui')
+  })
+
+  it('drops the episode or chapter count of a work', () => {
+    expect(getCardLine({ artist: '', meta: 'TV · 2023 · 28 EP' })).toBe(
+      'TV · 2023'
+    )
+    expect(getCardLine({ artist: '', meta: 'Manga · 1989 · 380 CH' })).toBe(
+      'Manga · 1989'
     )
   })
 })

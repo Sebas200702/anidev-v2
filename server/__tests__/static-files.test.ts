@@ -25,6 +25,19 @@ beforeAll(() => {
   writeFileSync(join(root, '_astro', 'app.abc.js'), '0123456789')
   writeFileSync(join(root, 'favicon.svg'), '<svg/>')
   writeFileSync(join(root, '.secret'), 'x')
+  writeFileSync(join(root, '_astro', 'big.abc.js'), 'plain-bytes')
+  writeFileSync(join(root, '_astro', 'big.abc.js.br'), 'br-bytes')
+  writeFileSync(join(root, '_astro', 'big.abc.js.gz'), 'gz-bytes')
+  for (const dir of ['magazines', 'placeholders']) mkdirSync(join(root, dir))
+  for (const file of [
+    'favicon.ico',
+    'favicon.png',
+    'placeholder.webp',
+    'magazines/a.png',
+    'placeholders/a.svg',
+    'og-image.png',
+  ])
+    writeFileSync(join(root, file), 'x')
   writeFileSync(join(root, '.well-known', 'x.txt'), 'wk')
 })
 
@@ -50,8 +63,24 @@ describe('createStaticHandler', () => {
     expect(await res?.text()).toBe('0123456789')
   })
 
-  it('serves public files revalidated on every request', async () => {
-    const res = await serve()(get('/favicon.svg'))
+  it('keeps logos, placeholders and favicons for a day', async () => {
+    for (const path of [
+      '/favicon.svg',
+      '/favicon.ico',
+      '/favicon.png',
+      '/placeholder.webp',
+      '/magazines/a.png',
+      '/placeholders/a.svg',
+    ]) {
+      const res = await serve()(get(path))
+      expect(res?.headers.get('cache-control'), path).toBe(
+        'public, max-age=86400, stale-while-revalidate=604800'
+      )
+    }
+  })
+
+  it('serves other public files revalidated on every request', async () => {
+    const res = await serve()(get('/og-image.png'))
     expect(res?.headers.get('cache-control')).toBe('public, max-age=0')
   })
 
@@ -103,5 +132,60 @@ describe('createStaticHandler', () => {
   it('allows /.well-known/', async () => {
     const res = await serve()(get('/.well-known/x.txt'))
     expect(await res?.text()).toBe('wk')
+  })
+
+  describe('precompressed files', () => {
+    const PATH = '/_astro/big.abc.js'
+    const encoded = (encoding: string, init: Record<string, string> = {}) =>
+      serve()(get(PATH, { headers: { 'accept-encoding': encoding, ...init } }))
+
+    it.each([
+      ['gzip, br', 'br', 'br-bytes'],
+      ['gzip', 'gzip', 'gz-bytes'],
+      ['br;q=0, gzip', 'gzip', 'gz-bytes'],
+    ])('answers %s with %s', async (header, encoding, body) => {
+      const res = await encoded(header)
+      expect(res?.headers.get('content-encoding')).toBe(encoding)
+      expect(res?.headers.get('vary')).toBe('Accept-Encoding')
+      expect(res?.headers.get('content-type')).toBe(
+        'text/javascript; charset=utf-8'
+      )
+      expect(res?.headers.get('accept-ranges')).toBeNull()
+      expect(res?.headers.get('cache-control')).toContain('immutable')
+      expect(await res?.text()).toBe(body)
+    })
+
+    it('answers the plain file, still varying, without an encoding', async () => {
+      const res = await serve()(get(PATH))
+      expect(res?.headers.get('content-encoding')).toBeNull()
+      expect(res?.headers.get('vary')).toBe('Accept-Encoding')
+      expect(await res?.text()).toBe('plain-bytes')
+    })
+
+    it('gives each encoding its own ETag and answers 304 to it', async () => {
+      const plain = (await serve()(get(PATH)))?.headers.get('etag')
+      const br = (await encoded('br'))?.headers.get('etag') ?? ''
+      const gzip = (await encoded('gzip'))?.headers.get('etag')
+      expect(new Set([plain, br, gzip]).size).toBe(3)
+      const res = await encoded('br', { 'if-none-match': br })
+      expect(res?.status).toBe(304)
+      expect(res?.headers.get('vary')).toBe('Accept-Encoding')
+      const other = await encoded('gzip', { 'if-none-match': br })
+      expect(other?.status).toBe(200)
+    })
+
+    it('serves a range from the plain file only', async () => {
+      const res = await encoded('br', { range: 'bytes=0-4' })
+      expect(res?.status).toBe(206)
+      expect(res?.headers.get('content-encoding')).toBeNull()
+      expect(await res?.text()).toBe('plain')
+    })
+
+    it('answers HEAD with the encoded headers', async () => {
+      const res = await serve()(
+        get(PATH, { method: 'HEAD', headers: { 'accept-encoding': 'br' } })
+      )
+      expect(res?.headers.get('content-encoding')).toBe('br')
+    })
   })
 })

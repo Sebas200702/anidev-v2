@@ -6,7 +6,8 @@
  * @remarks
  * The tallest column fills the chart height and is highlighted. The figure has
  * a text summary in `aria-label`; the first, peak and last labels sit under the
- * baseline. Decorative: the numbers live in the page's lists.
+ * baseline. Decorative: the numbers live in the page's lists. Any number of
+ * columns fits its box: past a few dozen the gaps and bars thin out.
  *
  * @example
  * ```astro
@@ -34,12 +35,13 @@ const summary = getChartSummary(bars, unit)
       <div
         role="img"
         aria-label={summary}
-        class="border-border-strong flex h-36 items-end gap-1 border-b"
+        class="border-border-strong flex h-36 items-end border-b"
+        style={`column-gap: min(0.25rem, ${30 / bars.length}%)`}
       >
         {bars.map(({ value }, index) => (
           <span
             class:list={[
-              'min-w-1 flex-1 rounded-t-[1px]',
+              'min-w-0 flex-1 rounded-t-[1px]',
               value === peak ? 'bg-editorial-ink' : 'bg-editorial-accent',
             ]}
             style={`height: ${heights[index]}%`}

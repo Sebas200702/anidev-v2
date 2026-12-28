@@ -22,7 +22,7 @@ export const DEFAULT_ANIME_DETAIL_TAB = 'overview'
 /** Visible nav label per tab. */
 export const ANIME_DETAIL_TAB_LABELS = {
   overview: 'Overview',
-  timeline: 'Timeline',
+  timeline: 'Watch order',
   episodes: 'Episodes',
   characters: 'Characters',
   staff: 'Staff',
@@ -33,11 +33,11 @@ export const ANIME_DETAIL_TAB_LABELS = {
 
 /** Items each section shows on the Overview summary. */
 export const OVERVIEW_SUMMARY_LIMITS = {
-  characters: 8,
-  staff: 6,
+  characters: 4,
+  staff: 4,
   music: 4,
   media: 9,
-  related: 6,
+  related: 4,
 } as const
 
 /** Items a section keeps on phones, where the Overview shows fewer. */
@@ -45,7 +45,6 @@ export const OVERVIEW_PHONE_LIMITS = {
   characters: 4,
   related: 2,
   staff: 4,
-  media: 4,
 } as const
 
 /** Hides the list items past a phone limit (literal classes for Tailwind). */
@@ -58,12 +57,17 @@ export const PHONE_HIDE_CLASSES = {
  * Card grid columns of the Related (`poster`) and Characters (`cast`)
  * sections, read against the section's container width. Summaries never
  * leave a short row: 6 posters fill 2, 3 or 6 columns; the cast shows 6
- * cards under 4 columns and all 8 at 4. Full tabs auto-fill.
+ * cards under 4 columns and all 8 at 4. `row` is a summary of four cards, in
+ * one row or two by two. Full tabs auto-fill.
  */
 export const DETAIL_CARD_GRID = {
   poster: {
     summary: 'grid-cols-2 @lg:grid-cols-3 @4xl:grid-cols-6',
     full: 'grid-cols-[repeat(auto-fill,minmax(9.5rem,1fr))]',
+  },
+  row: {
+    summary: 'grid-cols-2 @lg:grid-cols-4',
+    full: 'grid-cols-2 @lg:grid-cols-4',
   },
   cast: {
     summary:

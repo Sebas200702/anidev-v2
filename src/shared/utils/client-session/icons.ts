@@ -68,8 +68,8 @@ export const createIcon = (
   svg.setAttribute('fill', 'none')
   svg.setAttribute('stroke', 'currentColor')
   svg.setAttribute('stroke-width', '2')
-  svg.setAttribute('stroke-linecap', 'round')
-  svg.setAttribute('stroke-linejoin', 'round')
+  svg.setAttribute('stroke-linecap', 'square')
+  svg.setAttribute('stroke-linejoin', 'miter')
   svg.setAttribute('aria-hidden', 'true')
   svg.setAttribute('class', className)
   for (const d of paths) {

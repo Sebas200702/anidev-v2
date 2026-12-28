@@ -38,6 +38,8 @@ test.describe('entity pages', () => {
       await expect(page).toHaveURL(new RegExp(`${path}/.+`))
       await expect(page.locator('h1')).toHaveCount(1)
       await expect(page.locator('h1')).toContainText(name)
+      // A detail page ends in its last section, then the footer.
+      await expect(page.locator('.closing-cta')).toHaveCount(0)
       expect(errors, `page errors:\n${errors.join('\n')}`).toEqual([])
     })
   }

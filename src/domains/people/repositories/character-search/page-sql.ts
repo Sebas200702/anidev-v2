@@ -11,10 +11,7 @@
  * only looked up when the window gets that far.
  */
 import { character } from '@db/schemas/character'
-import {
-  PROVISIONAL_NAME_PATTERN,
-  safeCharacterSql,
-} from '@people/repositories/shared'
+import { PROVISIONAL_NAME_PATTERN } from '@people/repositories/shared'
 import type { CharacterSearchFilters } from '@people/types'
 import { sql, type SQL } from 'drizzle-orm'
 import { EXACT_TITLE_TIER, TITLE_CAST_TIER } from './constants'
@@ -29,12 +26,13 @@ import {
   anyWork,
   castIdsSql,
   titleContains,
+  titleContainsIds,
   titleIs,
   workScoresSql,
 } from './ranking'
 
 const listableSql = sql`${character.name} NOT LIKE ${PROVISIONAL_NAME_PATTERN}
-  AND ${safeCharacterSql()}`
+  AND ${character.isSafe}`
 
 const noIdsSql = sql`SELECT NULL::int AS id WHERE FALSE`
 
@@ -100,7 +98,7 @@ export const characterPageCteSql = (
     matched AS (${workScoresSql(
       sql`SELECT id FROM candidates
         WHERE tier = ${EXACT_TITLE_TIER} OR tier = ${TITLE_CAST_TIER}`,
-      titleContains(query)
+      titleContainsIds(query)
     )})`
 
 /** Floors for rows that came only through a title (name hits are floored). */

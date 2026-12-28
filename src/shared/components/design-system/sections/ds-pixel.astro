@@ -1,17 +1,11 @@
 ---
 /**
- * DsPixel — section emblems, page scenes and the rules of the pixel art.
+ * DsPixel — page scenes and the rules of the pixel art.
  *
  * @module shared/components/design-system/sections/ds-pixel
  */
-import { PixelEmblem } from '@components/pixel-emblem'
 import { PixelScene } from '@components/pixel-scene'
 
-const emblems = [
-  ['color', 'star'], ['manga', 'book'], ['picks', 'bookmark'], ['anime', 'tv'],
-  ['music', 'cassette'], ['episodes', 'list'], ['characters', 'person'], ['timeline', 'clock'],
-  ['search', 'magnifier'], ['favorites', 'heart'], ['artists', 'mic'], ['gallery', 'image'],
-] as const
 const scenes = [
   { name: 'about', label: 'About: the room' },
   { name: 'faq', label: 'FAQ: the owl' },
@@ -25,17 +19,6 @@ const rules = [
 ]
 ---
 
-<ul class="grid grid-cols-4 gap-4 md:grid-cols-6">
-  {emblems.map(([label, name]) => (
-    <li class="flex flex-col items-center gap-1.5">
-      <span class="flex items-end gap-2">
-        <PixelEmblem name={name} class="size-6" />
-        <PixelEmblem name={name} class="size-4" />
-      </span>
-      <span class="plate-label">{label}</span>
-    </li>
-  ))}
-</ul>
 <ul class="grid gap-4 md:grid-cols-3">
   {scenes.map((scene) => (
     <li class="flex flex-col items-center gap-2">

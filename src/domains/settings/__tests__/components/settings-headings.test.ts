@@ -3,7 +3,7 @@ import { SETTINGS_CATEGORIES } from '@settings/catalog'
 import { SETTINGS_HEADINGS } from '@settings/components/settings-page/headings'
 
 describe('SETTINGS_HEADINGS', () => {
-  it('gives every preferences page its emblem and Japanese word', () => {
+  it('gives every preferences page its Japanese word', () => {
     const slugs = SETTINGS_CATEGORIES.flatMap(({ pages }) =>
       pages.map(({ slug }) => slug)
     )

@@ -14,13 +14,11 @@ import {
   castRoleRankSql,
   safeAnimeSql,
 } from '@people/repositories/shared'
-import { SEARCH_CARD_VOICE_LANGUAGES } from '@search/constants'
 import { inArray, sql, type SQL } from 'drizzle-orm'
 
 /**
  * Role rank, distinct appearances and most popular (highest `members`)
- * appearance over the non-adult anime of each character, plus its most
- * favorited Japanese and English voice actor.
+ * appearance over the non-adult anime of each character.
  */
 export const characterEnrichmentSql = (ids: number[]): SQL => {
   const characterIds = inArray(sql`c.mal_id`, ids)
@@ -36,21 +34,10 @@ export const characterEnrichmentSql = (ids: number[]): SQL => {
   ), top AS (
     SELECT DISTINCT ON (character_id) character_id, mal_id, title FROM ac
     ORDER BY character_id, members DESC NULLS LAST, mal_id
-  ), va AS (
-    SELECT DISTINCT ON (cva.character_id, cva.language)
-      cva.character_id, cva.language, s.name, s.mal_id AS staff_id
-    FROM character_voice_actor cva JOIN staff s ON s.mal_id = cva.staff_id
-    WHERE ${inArray(sql`cva.character_id`, ids)}
-      AND ${inArray(sql`cva.language`, [...SEARCH_CARD_VOICE_LANGUAGES])}
-    ORDER BY cva.character_id, cva.language, s.favorites DESC NULLS LAST,
-      s.mal_id
   )
   SELECT c.mal_id AS "malId", r.rank AS "roleRank",
     COALESCE(r.total, 0) AS "animeCount",
-    t.mal_id AS "animeMalId", t.title AS "animeTitle",
-    COALESCE((SELECT json_agg(json_build_object(
-        'name', v.name, 'language', v.language, 'staffId', v.staff_id))
-      FROM va v WHERE v.character_id = c.mal_id), '[]') AS "voiceActors"
+    t.mal_id AS "animeMalId", t.title AS "animeTitle"
   FROM character c
   LEFT JOIN roles r ON r.character_id = c.mal_id
   LEFT JOIN top t ON t.character_id = c.mal_id

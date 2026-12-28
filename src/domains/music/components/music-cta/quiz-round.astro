@@ -1,0 +1,55 @@
+---
+/**
+ * QuizRound — four anime and, after a choice, the song. Everything that names
+ * the answer waits in templates.
+ *
+ * @module domains/music/components/music-cta/quiz-round
+ */
+import { Icon } from '@components/icon'
+import { IconArrowRight, IconPlayerPlay } from '@components/icon/icons'
+import Picture from '@components/picture/picture.astro'
+import QuizChoice from './quiz-choice.astro'
+import type { QuizRound } from './types'
+
+interface Props {
+  round: QuizRound
+  isHidden: boolean
+  hasNext: boolean
+}
+
+const { round, isHidden, hasNext } = Astro.props
+---
+
+<div data-quiz-round hidden={isHidden} data-music-id={round.musicId} data-audio={round.audioUrl} data-duration={round.duration} data-answer={round.answerId} class="flex flex-col gap-4">
+  <div class="grid grid-cols-4 gap-2 sm:gap-3 lg:gap-4">
+    {round.choices.map((choice) => <QuizChoice {...choice} />)}
+  </div>
+  <p data-quiz-hint hidden class="text-on-surface text-15 [&:has(~[data-quiz-slot]>*)]:hidden">Press play, then pick the anime it opens.</p>
+  <noscript><p class="text-on-surface text-15">Pick an anime to see its themes.</p></noscript>
+  <div data-quiz-slot></div>
+  <template data-quiz-reveal>
+    <div data-sentence={`It was ${round.songTitle} by ${round.artists}, opening of ${round.answerTitle}.`} class="flex flex-wrap items-center gap-x-6 gap-y-3">
+      <p class="flex min-w-0 flex-1 basis-48 flex-col">
+        <span class="font-heading text-22 leading-tight font-bold wrap-anywhere lg:text-28">{round.songTitle}</span>
+        <span class="text-13">{round.artists} · Opening, {round.answerTitle}</span>
+      </p>
+      <span class="flex flex-wrap gap-3">
+        <a href={round.songHref} data-theme-play={round.audioUrl} data-theme-title={round.songTitle} data-theme-artist={round.artists} data-theme-cover={round.coverUrl} aria-pressed="false" class="button-primary min-h-11 gap-2">
+          <Icon icon={IconPlayerPlay} aria-hidden="true" class="size-4" />
+          Play the full song
+        </a>
+        {
+          hasNext && (
+            <button type="button" data-quiz-next class="button-secondary min-h-11 gap-2">
+              Next one
+              <Icon icon={IconArrowRight} aria-hidden="true" class="size-4" />
+            </button>
+          )
+        }
+      </span>
+    </div>
+  </template>
+  <template data-quiz-art>
+    <Picture imageUrl={round.coverUrl} alt="" width={300} height={300} sizes="(min-width: 1024px) 420px, 160px" widths={[160, 320, 480, 960]} imageStyles="size-full" />
+  </template>
+</div>

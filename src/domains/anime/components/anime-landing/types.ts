@@ -8,6 +8,7 @@ import type {
   LandingFormat,
   LandingGenre,
   LandingStudio,
+  RecentEpisode,
   SeasonFeature,
 } from '@anime/types'
 import type { UpcomingSlot } from '@anime/utils/airing-next'
@@ -23,6 +24,13 @@ export interface AnimeLandingHeroProps {
   feature: SeasonFeature | null
   leaders: AnimeCard[]
   searchHref: string
+}
+
+export interface RecentEpisodesProps {
+  /** A day of past and coming episodes, newest first. */
+  episodes: RecentEpisode[]
+  /** Moment of the render, epoch ms. */
+  now: number
 }
 
 export interface AiringNextProps {

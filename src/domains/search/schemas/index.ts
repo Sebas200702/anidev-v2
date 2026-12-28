@@ -22,7 +22,6 @@ export {
   characterSearchCardSchema,
   magazineSearchCardSchema,
   mangaSearchCardSchema,
-  searchVoiceActorSchema,
   staffSearchCardSchema,
   studioSearchCardSchema,
 } from './catalog-search-card-schema'

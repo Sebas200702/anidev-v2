@@ -63,7 +63,7 @@ describe('merge*Card', () => {
     })
   })
 
-  it('adds character role, anime and voice actors', () => {
+  it('adds character role and anime, and no voice actors', () => {
     const card = { malId: 3, name: 'Frieren' } as never
     expect(
       mergeCharacterCard(card, {
@@ -72,21 +72,20 @@ describe('merge*Card', () => {
         animeCount: 2,
         animeMalId: 52991,
         animeTitle: 'Sousou no Frieren',
-        voiceActors: [{ name: 'Tanezaki, Atsumi', language: 'Japanese' }],
       })
-    ).toEqual({
+    ).toStrictEqual({
       malId: 3,
       name: 'Frieren',
       role: 'Main',
       anime: { malId: 52991, title: 'Sousou no Frieren' },
       animeCount: 2,
-      voiceActors: [{ name: 'Tanezaki, Atsumi', language: 'Japanese' }],
     })
-    expect(mergeCharacterCard(card, undefined)).toMatchObject({
+    expect(mergeCharacterCard(card, undefined)).toStrictEqual({
+      malId: 3,
+      name: 'Frieren',
       role: null,
       anime: null,
       animeCount: 0,
-      voiceActors: [],
     })
   })
 

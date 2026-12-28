@@ -10,7 +10,10 @@
  * item block (default slot, usually `ItemContext`) and the parent entity
  * (`entity` slot, usually `ParentEntityCard`). With `isUnavailable` (a song
  * with no audio, an unaired episode) the dock becomes `UnavailableDock`: same
- * frame, nothing loaded into the player. The page stays the container:
+ * frame, nothing loaded into the player. A `below` slot (the song page) takes
+ * the sections out of the player column: they run full width under the dock
+ * and the queue is only as tall as the player (`song-dock` in
+ * `styles/song-page.css`). The page stays the container:
  * it fetches and passes data; this layout only arranges.
  *
  * @example
@@ -60,6 +63,7 @@ const {
   isUnavailable = false,
   unavailableMessage,
 } = Astro.props as Props
+const hasBelow = Astro.slots.has('below')
 ---
 
 <div class="page-gutter flex w-full flex-col gap-5 py-7">
@@ -72,10 +76,12 @@ const {
             <slot name="unavailable-detail" />
           </Fragment>
         )}
-        <div class="flex flex-col gap-5 border-t border-neutral-800 pt-5">
-          <slot />
-          <slot name="entity" />
-        </div>
+        {!hasBelow && (
+          <div class="flex flex-col gap-5 border-t border-neutral-800 pt-5">
+            <slot />
+            <slot name="entity" />
+          </div>
+        )}
       </UnavailableDock>
     ) : (
       <PlayerDock
@@ -84,13 +90,22 @@ const {
         next={next}
         upcoming={upcoming}
         upcomingItems={upcomingItems}
-        class="lg:gap-8"
+        class={hasBelow ? 'lg:gap-8 song-dock' : 'lg:gap-8'}
       >
-        <div class="flex flex-col gap-5 border-t border-neutral-800 pt-5">
-          <slot />
-          <slot name="entity" />
-        </div>
+        {!hasBelow && (
+          <div class="flex flex-col gap-5 border-t border-neutral-800 pt-5">
+            <slot />
+            <slot name="entity" />
+          </div>
+        )}
       </PlayerDock>
+    )
+  }
+  {
+    hasBelow && (
+      <div class="flex min-w-0 flex-col gap-5 border-t border-neutral-800 pt-2">
+        <slot name="below" />
+      </div>
     )
   }
 </div>

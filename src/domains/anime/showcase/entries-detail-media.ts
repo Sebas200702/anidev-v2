@@ -95,10 +95,6 @@ export const detailMediaEntries: readonly ShowcaseEntry[] = [
     load: loadFromDetailPage(({ related }) =>
       related ? { related } : undefined
     ),
-    controls: [
-      { name: 'related', label: 'Related (JSON)', kind: 'json' },
-      { name: 'compact', label: 'Compact row', kind: 'boolean' },
-    ],
-    presets: [{ label: 'compact (overview)', values: { compact: 'true' } }],
+    controls: [{ name: 'related', label: 'Related (JSON)', kind: 'json' }],
   },
 ]

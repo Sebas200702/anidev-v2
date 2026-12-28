@@ -55,7 +55,7 @@ const HEADING = 'font-heading mb-3 text-base leading-tight font-semibold'
                   alt={title}
                   loading="eager"
                   fetchPriority="auto"
-                  imageStyles={`rounded-editorial bg-surface-raised h-28 ${key.startsWith('music:') ? 'aspect-square' : 'aspect-2/3'}`}
+                  imageStyles={`rounded-editorial bg-surface-raised h-28 ${key.startsWith('music:') ? 'aspect-square' : 'aspect-2/3'} ${key.startsWith('manga:') ? 'border-l-5 border-neutral-700' : ''}`}
                 />
               </li>
             ))}

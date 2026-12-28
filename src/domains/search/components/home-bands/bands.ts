@@ -1,60 +1,55 @@
 /**
- * Which home sections are raised dithered bands.
+ * The raised band of the home, and the blocks that follow a section.
  *
  * @module domains/search/components/home-bands/bands
  * @remarks
- * Every other section is a band, so two bands never touch. The first band
- * carries the margin dither at the top right and the third at the bottom
- * right (from 1440px, `styles/band.css`).
+ * Only Trending now is a band (`styles/band.css`). The Discord invite and the
+ * "More shelves" rule have no preference key, so after the preferences move
+ * the sections with CSS `order` they are placed again from the client.
  */
 
-/** Value of a band's `data-band`: where its margin dither sits, if any. */
-export type HomeBand = 'tr' | 'br' | 'plain'
-
-const BAND_TONES: readonly HomeBand[] = ['tr', 'plain', 'br', 'plain']
-
-/** Blocks that are never raised: client-filled or a band of their own. */
-const UNBANDED_KEYS = new Set(['continue', 'search-cta'])
+/** Value of a band's `data-band`: where its margin dither sits. */
+export type HomeBand = 'tr'
 
 /**
- * Band of the section at a position of the page.
+ * Band of a section.
  *
  * @returns The `data-band` value, or `undefined` for a flat section
  *
  * @example
  * ```typescript
- * getBand(1) // 'tr'
+ * getBand('dossier') // 'tr'
  * ```
  */
-export const getBand = (index: number): HomeBand | undefined =>
-  index % 2 === 1
-    ? BAND_TONES[((index - 1) / 2) % BAND_TONES.length]
-    : undefined
+export const getBand = (key: string): HomeBand | undefined =>
+  key === 'dossier' ? 'tr' : undefined
 
 /**
- * Marks the bands again from the order on screen: the preferences move and
- * hide sections with CSS, which the server-rendered marks cannot follow.
+ * Gives every `[data-home-follows]` block the CSS order of the element before
+ * it, so it stays behind it; a `[data-home-divider]` is hidden once any
+ * section was moved, as it would no longer mark anything.
  *
  * @param root - Document (or fragment) holding the home sections
  * @param getStyle - Style reader (default `getComputedStyle`)
  */
-export const paintHomeBands = (
+export const followHomeOrder = (
   root: ParentNode = document,
-  getStyle: (element: Element) => { order: string; display: string } = (
-    element
-  ) => getComputedStyle(element)
+  getStyle: (element: Element) => { order: string } = (element) =>
+    getComputedStyle(element)
 ): void => {
-  const blocks = Array.from(
+  const orderOf = (element: Element) => Number(getStyle(element).order) || 0
+  const isMoved = Array.from(
     root.querySelectorAll<HTMLElement>('[data-home-section]')
-  )
-  for (const block of blocks) delete block.dataset.band
-  blocks
-    .filter(({ dataset }) => !UNBANDED_KEYS.has(dataset.homeSection ?? ''))
-    .map((block) => ({ block, style: getStyle(block) }))
-    .filter(({ style }) => style.display !== 'none')
-    .sort((a, b) => (Number(a.style.order) || 0) - (Number(b.style.order) || 0))
-    .forEach(({ block }, index) => {
-      const band = getBand(index)
-      if (band) block.dataset.band = band
-    })
+  ).some((section) => {
+    const order = orderOf(section)
+    return order > 0 && section.dataset.homeSection !== 'search-cta'
+  })
+  for (const block of root.querySelectorAll<HTMLElement>(
+    '[data-home-follows]'
+  )) {
+    const anchor = block.previousElementSibling
+    const order = anchor ? orderOf(anchor) : 0
+    block.style.order = order ? String(order) : ''
+    if ('homeDivider' in block.dataset) block.hidden = isMoved
+  }
 }

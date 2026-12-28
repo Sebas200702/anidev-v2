@@ -1,0 +1,39 @@
+---
+/**
+ * OrderList — a franchise in order, one row per main title: year and season in
+ * a left column (a heading above the row on phones), small poster, number,
+ * type, count and the side works under it. The current title is outlined.
+ *
+ * @module shared/components/order-list
+ * @remarks
+ * Neutral data ({@link OrderListEntry}), so the anime watch order and the
+ * manga reading order draw the same list. The caller owns the heading. Zero
+ * client JS.
+ *
+ * @example
+ * ```astro
+ * <OrderList entries={[{ href: '/x', title: 'Gintama', imageUrl: '/a.webp',
+ *   year: '2006', season: 'Spring', type: 'TV', count: '201 EP',
+ *   isCurrent: true }]} />
+ * ```
+ */
+import { toOrderListRows } from './helpers'
+import OrderListRowItem from './order-list-row.astro'
+import type { OrderListEntry } from './types'
+
+interface Props {
+  entries: OrderListEntry[]
+  /** Tag of the current title. */
+  nowLabel?: string
+}
+
+const { entries, nowLabel = 'Now viewing' } = Astro.props as Props
+---
+
+<ol class="flex flex-col">
+  {
+    toOrderListRows(entries).map((row) => (
+      <OrderListRowItem row={row} nowLabel={nowLabel} />
+    ))
+  }
+</ol>

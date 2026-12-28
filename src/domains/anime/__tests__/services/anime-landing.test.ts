@@ -7,8 +7,12 @@ const repo = vi.hoisted(() => ({
   findFormats: vi.fn(),
   findStudios: vi.fn(),
   findSeasonFeature: vi.fn(),
+  findPickFacts: vi.fn(),
 }))
 
+vi.mock('@anime/services/anime-landing/recent', () => ({
+  loadRecentEpisodes: async () => [],
+}))
 vi.mock('@anime/repositories/anime-landing/repository', () => ({
   animeLandingRepository: repo,
 }))
@@ -109,5 +113,25 @@ describe('animeLandingService.getSeasonFeature', () => {
 
     expect(feature?.day).toBe(6)
     expect(feature?.bannerUrl).toContain('/media/anime/7/banner')
+  })
+})
+
+describe('animeLandingService.getSeasonFeature picks', () => {
+  it('carries the genres and synopsis of the best-known titles', async () => {
+    const pick = { malId: 3, genres: ['Drama'], synopsis: 'A story.' }
+    repo.findSeasonFeature.mockResolvedValue({
+      malId: 1,
+      title: 'A',
+      type: 'TV',
+      episodes: 12,
+      studio: null,
+      broadcastDay: 'Fridays',
+    })
+    repo.findPickFacts.mockResolvedValue([pick])
+
+    const feature = await animeLandingService.getSeasonFeature('Fall', 2026)
+
+    expect(feature?.picks).toEqual([pick])
+    expect(repo.findPickFacts).toHaveBeenCalledWith('fall', 2026, 12)
   })
 })

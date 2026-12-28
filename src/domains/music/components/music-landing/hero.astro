@@ -1,16 +1,20 @@
 ---
 /**
- * MusicLandingHero — the most popular opening, ready to play.
+ * MusicLandingHero — the most popular opening, ready to play: its sleeve out
+ * of a record that bleeds off the page.
  *
  * @module domains/music/components/music-landing/hero
+ * @remarks Full bleed: the page places it outside its gutter.
  */
+import '@styles/landing.css'
 import { Icon } from '@components/icon'
 import { IconPlayerPlay, IconSearch } from '@components/icon/icons'
-import { PixelScene } from '@components/pixel-scene'
 import { QueueAddButton } from '@components/queue-add-button'
 import { getMusicRoute } from '@player/utils/music-item'
 import { SongArt } from '@search/components/song-parts'
 import { getRowQueueRequest } from '@search/utils/row-queue-request'
+import { HERO_SLEEVE_SIZES } from './hero-image'
+import HeroRecord from './hero-record.astro'
 import { toSongRows } from './rows'
 import type { MusicLandingHeroProps as Props } from './types'
 
@@ -18,31 +22,33 @@ const { song, total, searchHref } = Astro.props as Props
 const row = song ? toSongRows([song])[0] : undefined
 const queue = row ? getRowQueueRequest(row) : undefined
 const artists = song?.artists.map((artist) => artist.name).join(', ')
+const byline = [artists, song?.anime && `From ${song.anime.title}`].filter(Boolean).join(' · ')
+// A long title is set smaller, so it stays within its column.
+const isLong = (song?.title.length ?? 0) > 22
 ---
 
-<header class="min-w-0 min-[68.75rem]:pt-8">
-  <div class="flex min-w-0 flex-col gap-6 min-[68.75rem]:flex-row min-[68.75rem]:items-center min-[68.75rem]:gap-10">
+<header class="lead-piece min-w-0">
+  <div class="lead-stage bg-brand-950 overflow-hidden min-[43.75rem]:min-h-[calc(720*var(--u))]">
+    <HeroRecord coverUrl={song?.coverUrl} />
     {
       song && (
-        <span class="relative isolate block w-[78%] max-w-110 shrink-0 min-[68.75rem]:mr-10 min-[68.75rem]:w-80 xl:mr-26 xl:w-110">
-          <span aria-hidden="true" class="record-disc" />
-          <span class="rounded-editorial block aspect-square overflow-hidden shadow-[8px_8px_0_var(--color-brand-800)]">
-            <SongArt imageUrl={song.coverUrl} size={440} sizes="(min-width: 1280px) 440px, (min-width: 1100px) 320px, min(78vw, 440px)" priority={{ loading: 'eager', fetchPriority: 'high' }} />
+        <span class="lead-card absolute top-11 left-10 size-57.5 -rotate-6 min-[43.75rem]:top-[calc(135*var(--u))] min-[43.75rem]:left-[calc(660*var(--u))] min-[43.75rem]:size-[calc(440*var(--u))]">
+          <span>
+            <SongArt imageUrl={song.coverUrl} size={440} sizes={HERO_SLEEVE_SIZES} priority={{ loading: 'eager', fetchPriority: 'high' }} />
           </span>
         </span>
       )
     }
-    <div class="flex min-w-0 flex-col gap-3 min-[68.75rem]:flex-1 min-[68.75rem]:gap-4">
-      <p class="kicker">{song ? 'Opening 1 · featured song' : 'Openings and endings'}</p>
-      <h1 class="font-heading text-on-surface text-[clamp(56px,10vw,144px)] leading-[0.95] font-bold tracking-[-0.03em] wrap-anywhere uppercase min-[68.75rem]:text-96 xl:text-128">
+    <div class="page-gutter relative z-1 flex flex-col items-start gap-3 pt-75 pb-10 min-[43.75rem]:max-w-[calc(660*var(--u))] min-[43.75rem]:gap-[calc(22*var(--u))] min-[43.75rem]:pt-[calc(80*var(--u))]">
+      <p class="bg-brand-800 text-on-surface font-label rounded-editorial px-3.5 py-2 text-11 font-bold tracking-[0.3em] uppercase md:text-15">{song ? 'Opening 1 · featured song' : 'Openings and endings'}</p>
+      <h1 class:list={['font-heading text-on-surface leading-[0.94] font-bold tracking-[-0.05em] wrap-anywhere uppercase [text-shadow:3px_3px_0_var(--color-surface)] min-[43.75rem]:[text-shadow:0.07em_0.07em_0_var(--color-surface)]', isLong ? 'text-32 min-[43.75rem]:text-[calc(64*var(--u))]' : 'text-42 min-[43.75rem]:text-[calc(100*var(--u))]']}>
         {song ? song.title : 'Music'}
       </h1>
       {
         song && (
           <>
-            <p class="font-heading text-on-surface text-2xl font-bold">{artists}</p>
-            {song.anime && <p class="text-on-surface-muted text-sm">From {song.anime.title}</p>}
-            <div class="flex flex-col gap-3 pt-1 sm:flex-row">
+            <p class="font-heading text-on-surface text-15 font-bold md:text-xl">{byline}</p>
+            <div class="flex flex-wrap gap-3 pt-1">
               <a
                 href={getMusicRoute(song.id, song.title)}
                 data-theme-play={song.audioUrl}
@@ -50,7 +56,7 @@ const artists = song?.artists.map((artist) => artist.name).join(', ')
                 data-theme-artist={artists}
                 data-theme-cover={song.coverUrl}
                 aria-pressed="false"
-                class="button-primary gap-2"
+                class="button-primary min-h-11 gap-2"
               >
                 <Icon icon={IconPlayerPlay} aria-hidden="true" class="size-4" />
                 Play
@@ -65,6 +71,5 @@ const artists = song?.artists.map((artist) => artist.name).join(', ')
         Search {total.toLocaleString('en-US')} songs
       </a>
     </div>
-    <PixelScene name="music-landing" class="w-62 shrink-0 self-center min-[68.75rem]:ml-auto min-[68.75rem]:hidden xl:block" />
   </div>
 </header>

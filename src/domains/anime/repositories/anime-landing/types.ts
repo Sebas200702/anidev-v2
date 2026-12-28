@@ -38,3 +38,16 @@ export interface FeatureRow {
   broadcastDay: string | null
   studio: string | null
 }
+
+export interface PickRow {
+  malId: number
+  genres: string[]
+  synopsis: string | null
+}
+
+export interface EpisodeRow {
+  animeId: number
+  number: number
+  id: number
+  title: string
+}

@@ -7,7 +7,7 @@
 import type { MangaChaptersState } from '@manga/services/manga-chapters'
 import type { MangaFullDetails } from '@manga/types'
 
-const cover = 'http://localhost:4321/media/manga/2/cover/large'
+const cover = '/media/manga/2/cover/large'
 
 export const mangaHeroFixture: MangaFullDetails = {
   malId: 2,
@@ -34,7 +34,7 @@ export const mangaHeroFixture: MangaFullDetails = {
   publishers: [],
   externalLinks: [],
   slug: 'berserk',
-  url: 'http://localhost:4321/manga/2/berserk',
+  url: '/manga/2/berserk',
   altImageText: 'Berserk cover',
   titles: [{ title: 'Berserk', type: 'main' }],
   genres: [{ malId: 1, name: 'Action' }],

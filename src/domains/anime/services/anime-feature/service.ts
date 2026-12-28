@@ -15,6 +15,7 @@ import type { AnimeFeatureKind } from '@anime/constants'
 import { pickCarouselCriteria } from '@anime/services/anime-carousel'
 import type { AnimeFeature, AnimeFeaturePool } from '@anime/types'
 import { rotateFeature } from '@anime/utils/rotate-artwork'
+import { singleFlight } from '@lib/cache/single-flight'
 import { pickOne, type RandomSource } from '@utils/random'
 
 import { buildPool } from './build-pool'
@@ -28,7 +29,11 @@ export interface HomeFeatures {
 /** Draws a theme and loads (or reads from cache) the block's candidate pool. */
 const loadPool = (kind: AnimeFeatureKind, random: RandomSource) => {
   const criteria = pickCarouselCriteria(random)
-  return animeFeatureCache.wrap(kind, criteria, () => buildPool(kind, criteria))
+  // Concurrent misses of one block and theme share one build.
+  const flight = `anime:feature:${kind}:${JSON.stringify(criteria)}`
+  return singleFlight(flight, () =>
+    animeFeatureCache.wrap(kind, criteria, () => buildPool(kind, criteria))
+  )
 }
 
 /** Picks one anime of a pool, preferring those not already on the page. */

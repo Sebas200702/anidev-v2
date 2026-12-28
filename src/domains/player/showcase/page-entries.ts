@@ -17,6 +17,7 @@ import {
   jsonControl,
   selectControl,
 } from './controls'
+import { songPageShowcaseEntries } from './song-page-entries'
 
 /** Item context and parent entity blocks. */
 export const pageShowcaseEntries: readonly ShowcaseEntry[] = [
@@ -70,11 +71,12 @@ export const pageShowcaseEntries: readonly ShowcaseEntry[] = [
     title: 'ParentEntityCard',
     owner: 'player',
     summary:
-      'The anime, manga or artist an item belongs to: one compact row from sm, a roomier card with a meta grid, genre chips and a full-width button on phones.',
+      'The anime, manga or artist an item belongs to, without a box: large art (a book for a manga), one line of facts, the synopsis and a button.',
     component: ParentEntityCard,
     fixture: parentEntityFixture,
     controls: [
       selectControl('kind', 'Kind', ['anime', 'manga', 'artist']),
+      selectControl('layout', 'Layout', ['row', 'aside']),
       textControl('title', 'Title'),
       textControl('altTitle', 'Alternate title'),
       textControl('href', 'Link'),
@@ -99,6 +101,7 @@ export const pageShowcaseEntries: readonly ShowcaseEntry[] = [
     ],
     stageClass: 'max-w-4xl mt-0!',
   },
+  ...songPageShowcaseEntries,
   {
     slug: 'meta-list',
     title: 'MetaList',

@@ -5,15 +5,13 @@
  * @module domains/anime/components/anime-related
  * @remarks
  * Reuses {@link AnimeCard} so related titles look exactly like the catalog
- * grid, with the relation label (`Side story`, `Sequel`, …) filed above each
- * card. Each item is a two-row subgrid, so a label that wraps (`Alternative
- * setting`) grows its whole row's label track and every poster stays level.
+ * grid, with the relation (`Side story`, `Sequel`, …) as the one line under
+ * the title, in place of the card's format line.
  * The page route resolves and deduplicates the cards; titles missing
  * from the catalog or under the parental floor never reach this component.
  * Overview passes `limit` + `viewAllHref`; the Related tab omits `limit` and
  * auto-fills columns ({@link getDetailCardGrid}) and offers the list view
- * ({@link RelatedRows}). `compact` swaps the cards
- * for {@link RelatedCompact}, used when the Overview has few titles left.
+ * ({@link RelatedRows}).
  *
  * @example
  * ```astro
@@ -27,7 +25,6 @@ import {
   getPhoneHideClass,
   summarizeItems,
 } from '@anime/utils/anime-detail-tab'
-import RelatedCompact from './related-compact.astro'
 import RelatedRows from './related-rows.astro'
 import { DetailSection } from '@anime/components/detail-section'
 import type { AnimeRelatedCard } from '@anime/types'
@@ -40,12 +37,10 @@ interface Props {
   phoneLimit?: 2 | 4
   /** Related tab URL; shown as "View all N" when cards are cut. */
   viewAllHref?: string
-  /** Overview only: one small row instead of poster cards. */
-  compact?: boolean
 }
 
-const { related, limit, phoneLimit, viewAllHref, compact = false } = Astro.props as Props
-const { shown, total, hasMore } = summarizeItems(related, limit, compact ? undefined : phoneLimit)
+const { related, limit, phoneLimit, viewAllHref } = Astro.props as Props
+const { shown, total, hasMore } = summarizeItems(related, limit, phoneLimit)
 const isFull = limit === undefined
 ---
 
@@ -56,20 +51,19 @@ const isFull = limit === undefined
   viewAllLabel={`View all ${total}`}
   count={isFull ? `${total} ${total === 1 ? 'title' : 'titles'}` : undefined}
   view={isFull ? 'grid' : undefined}
+  defaultView="grid"
 >
-  {compact ? <RelatedCompact related={related} /> : (
   <div data-view="grid" class="@container">
-    <ul class:list={['grid gap-x-4 gap-y-8', getDetailCardGrid('poster', isFull), getPhoneHideClass(phoneLimit)]}>
+    <ul class:list={['grid gap-x-4 gap-y-8', getDetailCardGrid(isFull ? 'poster' : 'row', isFull), getPhoneHideClass(phoneLimit)]}>
       {
         shown.map(({ relation, anime }) => (
-          <li class="row-span-2 grid min-w-0 grid-rows-subgrid gap-y-2 [&>.anime-card]:max-w-none">
-            <span class="plate-label text-editorial-ink self-end">{relation}</span>
+          <li class="flex min-w-0 flex-col gap-2 [&>.anime-card]:max-w-none [&_[data-card-part=meta]]:hidden">
             <AnimeCard anime={anime} />
+            <p class="card-meta">{relation}</p>
           </li>
         ))
       }
     </ul>
   </div>
-  )}
-  {isFull && <RelatedRows related={shown} />}
+  <RelatedRows related={shown} class={getPhoneHideClass(phoneLimit)} />
 </DetailSection>

@@ -8,8 +8,9 @@
  * the `site` group on every apply. Spoilers and hidden formats become
  * `data-spoilers` and `data-hide-format` on `<html>`; the sections of the home
  * become a small style sheet, written only when they are hidden or moved, so
- * a home left as it is keeps the shuffled order of the visit. Values come from
- * storage, so only plain tokens reach the markup and the style sheet.
+ * a home left as it is keeps the order of the page. A list still in the
+ * previous default order was never moved. Values come from storage, so only
+ * plain tokens reach the markup and the style sheet.
  */
 import { DISCOVER_MARKS_NAMES as names } from './boot-names'
 ---
@@ -20,6 +21,7 @@ import { DISCOVER_MARKS_NAMES as names } from './boot-names'
     const TOKEN = /^[A-Za-z0-9-]+$/
     const EPISODE_PARTS = ['thumb', 'title', 'synopsis']
     const tokens = (value) => (Array.isArray(value) ? value.filter((item) => typeof item === 'string' && TOKEN.test(item)) : [])
+    const group = (value) => (value && typeof value === 'object' ? value : {})
     const setData = (name, value) => {
       if (value) root.dataset[name] = value
       else delete root.dataset[name]
@@ -38,7 +40,9 @@ import { DISCOVER_MARKS_NAMES as names } from './boot-names'
     }
     const applyHome = (stored) => {
       const entries = homeEntries(stored)
-      const moved = entries.some(({ key }, index) => key !== names.homeKeys[index])
+      const moved = [names.homeKeys, names.previousHomeKeys].every((keys) =>
+        entries.some(({ key }, index) => key !== keys[index])
+      )
       const css = entries
         .map(({ key, on }, index) => (!moved && on ? '' : `[data-home-section="${key}"]{${moved ? `order:${index};` : ''}${on ? '' : 'display:none'}}`))
         .join('')
@@ -51,12 +55,14 @@ import { DISCOVER_MARKS_NAMES as names } from './boot-names'
       }
       style.textContent = css
     }
-    window.applyDiscoverMarks = ({ spoilers = {}, hidden = {}, home = {} }) => {
+    window.applyDiscoverMarks = (site) => {
+      const spoilers = group(site.spoilers)
+      const hidden = group(site.hidden)
       const covered = tokens(spoilers.episodes).filter((part) => EPISODE_PARTS.includes(part))
       if (spoilers.cast === true) covered.push('cast')
       setData('spoilers', covered.join(' '))
       setData('hideFormat', tokens(hidden.formats).join(' '))
-      applyHome(home.sections)
+      applyHome(group(site.home).sections)
     }
   })()
 </script>

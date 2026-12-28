@@ -33,6 +33,7 @@ const hasMore = total > voices.length
   title="Voice roles"
   kanji="声優"
   view={tabHref ? undefined : 'grid'}
+  defaultView="grid"
   viewAllHref={tabHref && hasMore ? tabHref : undefined}
   viewAllLabel={`View all ${total.toLocaleString('en-US')}`}
 >
@@ -41,7 +42,7 @@ const hasMore = total > voices.length
       {voices.map((voice) => <VoiceRoleCard voice={voice} />)}
     </ul>
   </div>
-  {!tabHref && <RoleRows voices={voices} />}
+  <RoleRows voices={voices} />
   {
     !tabHref && (
       <ArtistPagination

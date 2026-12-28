@@ -1,0 +1,53 @@
+---
+/**
+ * TodayShelf — the chapters published today, as continue-reading tiles
+ * without progress: each as wide as its cover, with its lettered spine.
+ *
+ * @module domains/manga/components/manga-landing/today-shelf
+ * @remarks
+ * The page is edge cached, so it carries the dates around the render and the
+ * browser shows the viewer's.
+ */
+import { CardTile } from '@components/card-tile'
+import { MediaPlaceholder } from '@components/media-placeholder'
+import Picture from '@components/picture/picture.astro'
+import { ShelfRail } from '@components/shelf-rail'
+import { calendarHref } from '@anime/utils/calendar-url'
+import { buildCatalogHref } from '@utils/entity-route'
+import { dateName } from './today-chapters'
+import type { TodayShelfProps as Props } from './types'
+
+const { chapters, now } = Astro.props as Props
+const today = new Date(now).toISOString().slice(0, 10)
+const picked = chapters.map((c) => c.date).sort().findLast((date) => date <= today)
+const total = chapters.find((c) => c.date === picked)?.dayTotal ?? 0
+---
+
+{
+  chapters.length > 0 && (
+    <div data-today-chapters hidden={!picked}>
+      <ShelfRail headingId="today-chapters" title={picked === today ? 'Today’s chapters' : 'Latest chapters'} kanji="今日" viewAllHref={calendarHref({ kind: 'manga' })} viewAllVariant="text" shape="wide" viewAllLabel="Full calendar" count={`${total.toLocaleString('en-US')} manga`}>
+        {chapters.map((work) => {
+          const chapter = work.chapter === null ? '' : `Ch ${work.chapter}`
+          return (
+            <li class="flex min-w-0 snap-start" data-date={work.date} data-total={work.dayTotal} data-chapter={chapter} hidden={work.date !== picked}>
+              <CardTile title={work.title} href={`${buildCatalogHref('manga', work.malId, work.title)}/chapters`} meta={[chapter, picked && dateName(work.date, today)].filter(Boolean).join(' · ')} volume class="max-w-none!">
+                <MediaPlaceholder kind="manga-cover" />
+                <Picture imageUrl={work.imageUrl} alt="" placeholder={false} imageStyles="absolute inset-0 size-full object-cover" sizes="(min-width: 1280px) 20rem, (min-width: 640px) 45vw, 42vw" widths={[320, 640]} />
+                {work.magazine && <p slot="under" class="card-meta -mt-1">{work.magazine}</p>}
+              </CardTile>
+            </li>
+          )
+        })}
+      </ShelfRail>
+    </div>
+  )
+}
+
+<script>
+  import { showTodayChapters } from './today-chapters'
+
+  document.addEventListener('astro:page-load', () =>
+    showTodayChapters(Date.now())
+  )
+</script>

@@ -1,0 +1,125 @@
+/* The home Discord invite on phones: stacked, no ground, band or border;
+   `discord-wide.css` lays it out from 48rem. */
+/* ── Discord ────────────────────────────────────────────────────────────── */
+.home-discord {
+  contain-intrinsic-size: auto 300px;
+}
+
+.discord {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  color: var(--color-on-surface);
+  text-align: center;
+}
+
+.discord-text {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.discord-title {
+  font: 700 1.75rem / 1.05 var(--font-heading);
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+}
+
+.discord-copy {
+  color: var(--color-on-surface-muted);
+  font-size: 0.8125rem;
+}
+
+.discord-join {
+  min-height: 44px;
+  gap: 8px;
+}
+
+.discord-group {
+  position: relative;
+  flex: none;
+  width: 240px;
+  height: 178px;
+}
+
+.discord-say {
+  position: absolute;
+  padding: 6px 3px;
+  background: var(--color-neutral-800);
+  color: var(--color-neutral-50);
+  font: 700 0.6875rem / 15px var(--font-heading);
+  text-align: center;
+
+  &::after {
+    content: "";
+    position: absolute;
+    top: 100%;
+    left: 12px;
+    width: 12px;
+    height: var(--tail, 12px);
+    background: inherit;
+    clip-path: polygon(
+      0 0,
+      12px 0,
+      12px 33%,
+      8px 33%,
+      8px 66%,
+      4px 66%,
+      4px 100%,
+      0 100%
+    );
+  }
+}
+
+.discord-say-1 {
+  right: calc(100% - 70px);
+  bottom: 103px;
+  width: 96px;
+
+  &::after {
+    right: 3px;
+    left: auto;
+    transform: scaleX(-1);
+  }
+}
+
+.discord-say-2 {
+  --tail: 32px;
+  bottom: 123px;
+  left: 78px;
+  width: 80px;
+
+  &::after {
+    left: 38px;
+  }
+}
+
+.discord-say-3 {
+  bottom: 103px;
+  left: 166px;
+  width: 92px;
+  background: var(--color-brand-800);
+
+  &::after {
+    left: 5px;
+  }
+}
+
+/* The crew wears brand tones only, so a chosen accent recolours it. */
+.pixel-scene.discord-crew {
+  --px-o: color-mix(in srgb, var(--color-brand-950) 70%, var(--color-vinyl));
+  --px-d: var(--color-brand-900);
+  --px-m: var(--color-brand-900);
+  --px-b: var(--color-brand-800);
+  --px-s: var(--color-brand-800);
+  --px-t: var(--color-brand-400);
+  --px-l: var(--color-brand-300);
+  --px-w: var(--color-neutral-200);
+  position: absolute;
+  bottom: 8px;
+  left: 0;
+  display: block;
+  width: 240px;
+}

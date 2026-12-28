@@ -9,7 +9,6 @@ const render = (current = 'default') => {
     `<a data-sort-key="${key}" href="${href}" ${key === current ? 'aria-current="true"' : ''}>${key}</a>`
   document.body.innerHTML = `<div data-search-toolbar>
     ${link('default', '/search/anime')}${link('score', '/search/anime/sort-score')}
-    <input type="radio" id="search-view-list" />
   </div>`
 }
 
@@ -20,7 +19,6 @@ beforeEach(() => {
     getItem: (k: string) => store.get(k) ?? null,
     setItem: (k: string, v: string) => void store.set(k, v),
   })
-  delete document.documentElement.dataset.searchView
   delete document.documentElement.dataset.searchSort
   history.replaceState(null, '', '/search/anime')
 })
@@ -65,14 +63,10 @@ describe('initSearchPreferences', () => {
   it('applies the preferences now and after each navigation', async () => {
     const { initSearchPreferences } = await load()
     render()
-    document.documentElement.dataset.searchView = 'list'
     const spy = vi
       .spyOn(window.location, 'replace')
       .mockImplementation(() => {})
     initSearchPreferences()
-    expect(
-      (document.getElementById('search-view-list') as HTMLInputElement).checked
-    ).toBe(true)
     document.documentElement.dataset.searchSort = 'score'
     document.dispatchEvent(new Event('astro:page-load'))
     expect(spy).toHaveBeenCalledWith('/search/anime/sort-score')

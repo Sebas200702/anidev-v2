@@ -91,6 +91,9 @@ export const mangaProducer = pgTable(
     primaryKey({ columns: [t.mangaId, t.producerId, t.role] }),
     index('manga_producer_role_idx').on(t.role, t.producerId),
     index('manga_producer_producer_id_idx').on(t.producerId, t.role),
+    // `manga_producer_producer_manga_idx` (`producer_id INCLUDE (manga_id)`,
+    // studio and magazine searches) is in migration 0066 only: Drizzle cannot
+    // express `INCLUDE`.
   ]
 )
 

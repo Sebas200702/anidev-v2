@@ -1,6 +1,7 @@
 ---
 /**
- * EntityPoster — portrait artwork of the linked entity, or its placeholder.
+ * EntityPoster — 2:3 artwork of the linked entity with pixel corners, or its
+ * placeholder.
  *
  * @module domains/player/components/parent-entity-card/entity-poster
  */
@@ -12,15 +13,14 @@ import { mediaWidthsUpTo, toLqipUrl } from '@utils/media-variant'
 interface Props {
   imageUrl?: string
   placeholder: MediaPlaceholderKind
-  class: string
   /** Artist name, for their initials; works pass none. */
   name?: string
 }
 
-const { imageUrl, placeholder, class: className, name } = Astro.props as Props
+const { imageUrl, placeholder, name } = Astro.props as Props
 ---
 
-<span class:list={['bg-surface relative block flex-none overflow-hidden rounded-editorial', className]}>
+<span class="card-art">
   {
     imageUrl || name ? (
       <Picture
@@ -28,9 +28,9 @@ const { imageUrl, placeholder, class: className, name } = Astro.props as Props
         initials={name}
         smallImageUrl={toLqipUrl(imageUrl ?? '')}
         imageStyles="size-full object-cover"
-        width={104}
-        height={156}
-        sizes="104px"
+        width={140}
+        height={210}
+        sizes="140px"
         widths={mediaWidthsUpTo(320)}
         alt=""
       />

@@ -1,0 +1,46 @@
+---
+/**
+ * SongStores — the song's store links as buttons under its facts.
+ *
+ * @module domains/music/components/song-page/song-stores
+ * @remarks Presentational. Goes in the `actions` slot of `ItemContext`.
+ * Renders nothing for a song with no known store.
+ * @example
+ * ```astro
+ * <SongStores slot="actions" title="again" streams={details.streams} />
+ * ```
+ */
+import { Icon } from '@components/icon'
+import { getSongStores } from '@search/components/song-parts/helpers'
+import type { QuickSearchStream } from '@search/utils/search-rows'
+
+interface Props {
+  /** Song title, for the accessible names. */
+  title: string
+  streams: readonly QuickSearchStream[]
+}
+
+const { title, streams } = Astro.props as Props
+const stores = getSongStores(streams)
+---
+
+{
+  stores.length > 0 && (
+    <ul class="flex flex-wrap gap-2 max-sm:gap-1.5" aria-label="Listen on">
+      {stores.map(({ icon: StoreIcon, name, url }) => (
+        <li class="flex max-sm:flex-auto">
+          <a
+            href={url}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`${title} on ${name} (opens in a new tab)`}
+            class="border-border-strong rounded-editorial text-on-surface hover:border-on-surface focus-visible:outline-focus text-13 inline-flex min-h-11 flex-1 items-center justify-center gap-2 border px-3 font-semibold whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 max-sm:gap-1.5 max-sm:px-2 max-sm:text-xs"
+          >
+            <Icon icon={StoreIcon} aria-hidden="true" class="size-4" />
+            {name}
+          </a>
+        </li>
+      ))}
+    </ul>
+  )
+}

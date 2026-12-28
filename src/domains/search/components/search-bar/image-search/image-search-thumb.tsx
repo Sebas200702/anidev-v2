@@ -5,7 +5,7 @@
  * @remarks
  * React twin of `makeThumb`/`makePicture` in the quick-search renderer: the
  * shared `Picture` draws the 2x sized image over its blurred plate. The frame
- * classes are the quick-search `poster` ones.
+ * is the row pattern's `card-thumb`.
  */
 import { Picture } from '@components/picture/Picture'
 import { toSizedMediaUrl } from '@utils/media-variant'
@@ -13,10 +13,10 @@ import { toSizedMediaUrl } from '@utils/media-variant'
 /** Thumbs draw at most 40 px wide: ask `/media` for 96 px. */
 const THUMB_WIDTH = 96
 
-/** Poster frame (`h-14 w-10`) that blurs up to `src`. */
+/** The row pattern's small poster (40x56, plain edges), blurring up to `src`. */
 export function ImageSearchThumb({ src }: { src?: string }) {
   return (
-    <span className="border-border-strong bg-surface relative block h-14 w-10 shrink-0 overflow-hidden rounded-editorial border">
+    <span className="card-thumb">
       {src ? (
         <Picture
           imageUrl={toSizedMediaUrl(src, THUMB_WIDTH)}

@@ -1,76 +1,54 @@
 ---
 /**
- * HomeSearchCta — "Search the whole catalog": the home page's closer.
+ * HomeSearchCta — "Find that one.": the home page's closing CTA.
  *
  * @module domains/search/components/home-search-cta
  * @remarks
- * Presentational, drawn on the brand plane (`.search-plane`) its wrapper
- * paints. Left: kicker, two-line title, a terminal-style prompt that
- * opens the quick search (`data-quick-search-open`, the same hook as the
- * header button; Ctrl K and / also work), quick filter chips and two
- * browse links. Right (desktop only): a tilted wall of the posters the
- * page's shelves already show, every other one dropped a step; empty slots
- * show the anime poster placeholder. Static: no blinking, no bounce.
+ * Presentational, inside {@link ClosingCta}. A plain `GET /search` form and a
+ * link to the screenshot search, so it needs no JavaScript. Beside them, one
+ * anime the page already features.
  *
- * @see {@link pickHomePosterWall}
+ * @see {@link pickHomeSearchPick}
  */
+import { ClosingCta, CtaHeading } from '@components/closing-cta'
 import { Icon } from '@components/icon'
-import { MediaPlaceholder } from '@components/media-placeholder'
+import { IconSearch } from '@components/icon/icons'
 import Picture from '@components/picture/picture.astro'
-import { mediaWidthsUpTo, toLqipUrl, toSizedMediaUrl } from '@utils/media-variant'
-import { IconArrowRight } from '@components/icon/icons'
-import {
-  HOME_SEARCH_CTA_ACTIONS,
-  HOME_SEARCH_CTA_CHIPS,
-  HOME_SEARCH_CTA_POSTERS,
-  HOME_SEARCH_CTA_POSTER_WIDTH,
-} from './constants'
+import { toLqipUrl, toSizedMediaUrl } from '@utils/media-variant'
 import type { HomeSearchCtaProps as Props } from './types'
 
-const { headingId, posters } = Astro.props as Props
-const slots = Array.from({ length: HOME_SEARCH_CTA_POSTERS }, (_, index) => posters[index])
-const { primary, secondary } = HOME_SEARCH_CTA_ACTIONS
+const { headingId, pick } = Astro.props as Props
 ---
 
-<section aria-labelledby={headingId} class="relative grid items-center gap-10 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-32">
-  <div class="flex min-w-0 flex-col gap-4.5">
-    <p class="font-label before:bg-on-brand text-on-brand flex items-center gap-2 text-xs font-bold tracking-[0.2em] uppercase before:h-0.5 before:w-6">Didn't find it above?</p>
-    <h2 id={headingId} class="font-heading text-on-brand text-[clamp(27px,3.4vw,44px)] leading-[1.08] font-bold">
-      Search the whole catalog.
-      <span class="md:text-brand-100 block">Anime, manga, music, people.</span>
-    </h2>
-    <button
-      type="button"
-      data-quick-search-open
-      aria-haspopup="dialog"
-      class="border-surface bg-surface text-on-surface-muted shadow-[4px_4px_0_0_var(--color-brand-950)] hover:border-on-surface-muted focus-visible:outline-focus rounded-editorial font-label mt-1.5 flex min-h-14 w-full cursor-pointer items-center gap-3 border-2 px-4 py-3.5 text-left text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 md:text-15"
-    >
-      <span aria-hidden="true" class="text-editorial-ink">&gt;</span>
-      <span class="truncate">Try "frieren", "yoko kanno"<span class="max-md:hidden">, "opening 1"</span></span>
-      <span aria-hidden="true" class="bg-brand-500 h-4.5 w-2.25 shrink-0"></span>
-      <kbd class="border-border-strong text-on-surface-subtle rounded-editorial ml-auto hidden shrink-0 border px-1.75 py-1.25 text-10 sm:block">Ctrl K</kbd>
-    </button>
-    <ul aria-label="Quick filters" class="flex flex-wrap gap-2">
-      {HOME_SEARCH_CTA_CHIPS.map(({ label, href }) => (
-        <li>
-          <a href={href} class="border-brand-200 text-on-brand hover:bg-brand-800 focus-visible:outline-on-brand rounded-editorial inline-flex min-h-11 items-center border px-3 text-xs transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 md:min-h-9">{label}</a>
-        </li>
-      ))}
-    </ul>
-    <div class="mt-1.5 flex gap-3.5 max-md:flex-col">
-      <a href={primary.href} class="button-tertiary max-md:justify-center">{primary.label}<Icon icon={IconArrowRight} aria-hidden="true" class="size-4.5" /></a>
-      <a href={secondary.href} class="button-secondary max-md:justify-center">{secondary.label}</a>
-    </div>
-  </div>
-  <div aria-hidden="true" class="hidden -rotate-4 grid-cols-4 gap-3 lg:grid">
-    {slots.map((poster, index) => (
-      <div class:list={['border-border relative aspect-2/3 overflow-hidden rounded-lg border', index % 2 === 1 && 'translate-y-6']}>
-        {poster ? (
-          <Picture imageUrl={toSizedMediaUrl(poster.imageUrl, HOME_SEARCH_CTA_POSTER_WIDTH)} smallImageUrl={toLqipUrl(poster.imageUrl)} alt="" imageStyles="size-full" width={HOME_SEARCH_CTA_POSTER_WIDTH} height={360} sizes="12vw" widths={mediaWidthsUpTo(HOME_SEARCH_CTA_POSTER_WIDTH * 2)} />
-        ) : (
-          <MediaPlaceholder kind="anime-poster" />
-        )}
+<ClosingCta headingId={headingId}>
+  <span aria-hidden="true" class="cta-plane"></span>
+  <div class="relative grid items-center gap-8 lg:grid-cols-[minmax(0,40rem)_minmax(0,1fr)] lg:gap-16">
+    <div class="flex min-w-0 flex-col gap-5 lg:gap-7">
+      <CtaHeading id={headingId} title={['Find that', 'one.']} size="lg" />
+      <div class="flex flex-col gap-3 xl:flex-row xl:items-stretch">
+        <form action="/search" method="get" role="search" class="border-surface bg-on-surface shadow-[8px_8px_0_0_var(--color-surface)] flex h-14 min-w-0 flex-1 border-4 xl:h-16">
+          <input type="search" name="q" aria-label="Anime, manga or song" placeholder="Anime, manga or song" class="font-heading text-surface placeholder:text-neutral-800 focus-visible:outline-brand-600 min-w-0 flex-1 px-3.5 text-15 font-bold focus-visible:outline-2 focus-visible:-outline-offset-2" />
+          <button type="submit" aria-label="Search" class="bg-brand-700 text-on-brand border-surface focus-visible:outline-brand-300 grid w-15 shrink-0 cursor-pointer place-items-center border-l-4 focus-visible:outline-3 focus-visible:outline-offset-4">
+            <Icon icon={IconSearch} aria-hidden="true" class="size-5" />
+          </button>
+        </form>
+        <a href="/search/anime" class="button-secondary min-h-12 whitespace-nowrap">Search with a screenshot</a>
       </div>
-    ))}
+    </div>
+    {pick && (
+      <div class="relative min-w-0">
+        <div class="shadow-[10px_10px_0_0_var(--color-brand-950)] relative aspect-video -rotate-2 overflow-hidden">
+          <Picture imageUrl={toSizedMediaUrl(pick.bannerUrl, 960)} smallImageUrl={toLqipUrl(pick.bannerUrl)} alt={`A scene from ${pick.title}`} imageStyles="size-full object-cover" width={960} height={540} sizes="(min-width: 64rem) 45vw, 92vw" />
+          <span aria-hidden="true" class="cta-marks"></span>
+        </div>
+        <a href={pick.href} tabindex="-1" aria-hidden="true" class="border-brand-100 shadow-[8px_8px_0_0_var(--color-brand-950)] absolute bottom-0 left-0 hidden aspect-2/3 w-40 -rotate-2 overflow-hidden border-4 lg:block">
+          <Picture imageUrl={pick.posterUrl} smallImageUrl={toLqipUrl(pick.posterUrl)} alt="" imageStyles="size-full object-cover" width={160} height={240} sizes="160px" widths={[160, 320]} />
+        </a>
+        <a href={pick.href} class="focus-visible:outline-brand-300 mt-3 flex min-h-11 flex-wrap items-baseline gap-x-3 focus-visible:outline-3 lg:mt-0 lg:ml-48 lg:min-h-20 lg:w-fit lg:flex-col lg:flex-nowrap lg:pt-5.5">
+          <b class="font-heading line-clamp-2 text-lg leading-tight lg:text-2xl">{pick.title}</b>
+          <span class="font-label text-xs tracking-[0.18em] uppercase">{pick.meta}</span>
+        </a>
+      </div>
+    )}
   </div>
-</section>
+</ClosingCta>

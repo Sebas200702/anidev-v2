@@ -58,7 +58,7 @@ describe('useRoomRows', () => {
     expect(html(result.current.current?.badge)).not.toContain('party-eq')
   })
 
-  it('labels who added a row, as "you" for oneself', () => {
+  it('says who added a row in its meta line, as "you" for oneself', () => {
     setLiveRoom({
       items,
       order: ['a', 'b', 'c'],
@@ -67,27 +67,29 @@ describe('useRoomRows', () => {
     })
     const { result } = renderHook(useRoomRows)
     const [b, c] = result.current.upcoming
-    expect(html(b.badge)).toContain('Added by you')
-    expect(c.badge).toBeUndefined()
-    expect(html(result.current.current?.badge)).toContain('Added by Noa')
+    expect(b.label).toMatch(/ · Added by you$/)
+    expect(c.label).not.toContain('Added by')
+    expect(result.current.current?.label).toMatch(/ · Added by Noa$/)
   })
 
-  it('tells people who cannot take anything out which rows are theirs', () => {
+  it('links a song to its page from its row, and nothing else', () => {
     setLiveRoom({
-      items,
-      order: ['a', 'b'],
-      playback: playback('a'),
-      members: [createMember('noa'), createMember('me')],
+      items: {
+        s: createItem('s', {
+          kind: 'music',
+          resourceId: 'music:7',
+          payload: { musicId: 7 } as never,
+        }),
+        t: createItem('t'),
+      },
+      order: ['s', 't'],
+      playback: null,
     })
     const { result } = renderHook(useRoomRows)
-    expect(result.current.upcoming[0].label).toMatch(/ · ADDED BY YOU$/)
-    setLiveRoom({
-      items,
-      order: ['a', 'b'],
-      playback: playback('a'),
-      members: [createMember('noa'), createMember('me', { role: 'host' })],
-    })
-    expect(result.current.upcoming[0].label).not.toContain('ADDED BY YOU')
+    const [song, trailer] = result.current.played
+    expect(html(song.badge)).toContain('Open its page')
+    expect(html(song.badge)).toContain('href="/music/7')
+    expect(trailer.badge).toBeUndefined()
   })
 
   it('is empty without a room', () => {

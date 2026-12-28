@@ -18,6 +18,13 @@ const MIN_IMPORTERS = 8
  * eager shell. Vite's preload helper has its own chunk so that a dynamic
  * import on those pages does not pull `shared` in.
  *
+ * `icons`, `anime-pages`, `catalog-pages` and `onboarding` merge what at least two chunks import: the Tabler icons,
+ * and the small helpers that the page scripts (closing CTAs, shelves,
+ * onboarding steps) repeat. Each was a chunk of a few hundred bytes. They are
+ * separate groups, and only `anime` includes `utils`: one group for all of
+ * them grew the eager bytes of every page. `icons` outranks `tabler-icon-base`
+ * so the factory ships with the shared icons: one import, not two.
+ *
  * Re-measure the eager bytes of each page before changing a test or the
  * number: at 7 or less, code only lazy islands need (party session, queue
  * column, manga sources) joins `shared` and every page pays for it.
@@ -50,6 +57,30 @@ export const CLIENT_CHUNK_GROUPS = [
     name: 'preload-helper',
     test: /vite[\\/]preload-helper/,
     priority: 30,
+  },
+  {
+    name: 'icons',
+    test: /node_modules[\\/]@tabler[\\/]icons-react[\\/]/,
+    priority: 11,
+    minShareCount: 2,
+  },
+  {
+    name: 'anime-pages',
+    test: /[\\/]src[\\/]domains[\\/]anime[\\/](components|utils)[\\/].*\.ts$/,
+    priority: 1.6,
+    minShareCount: 2,
+  },
+  {
+    name: 'catalog-pages',
+    test: /[\\/]src[\\/]domains[\\/](manga|music|news|search)[\\/]components[\\/].*\.ts$/,
+    priority: 1.6,
+    minShareCount: 2,
+  },
+  {
+    name: 'onboarding',
+    test: /[\\/]src[\\/]domains[\\/]user[\\/]components[\\/].*\.ts$/,
+    priority: 1.6,
+    minShareCount: 2,
   },
   {
     name: 'shell',

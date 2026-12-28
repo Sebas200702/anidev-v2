@@ -14,6 +14,16 @@ export interface ReadableManga {
   imageUrl: string
 }
 
+/** A spine of the closing shelf. */
+export interface ShelfManga {
+  malId: number
+  title: string
+  /** `manga_chapter.id` of the first chapter. */
+  chapterId: number
+  chapterNumber: number
+  imageUrl: string
+}
+
 /** A work of a ranked list. */
 export interface RankedManga {
   malId: number
@@ -50,9 +60,24 @@ export interface LandingMagazine {
   count: number
 }
 
+/** A work with a chapter published around today. */
+export interface TodayChapter {
+  malId: number
+  title: string
+  /** Publication date, `YYYY-MM-DD`; chapters have no hour. */
+  date: string
+  /** Works published that date, more than the cards when it is capped. */
+  dayTotal: number
+  /** Highest chapter number of that date, `null` when unknown. */
+  chapter: number | null
+  magazine: string | null
+  imageUrl: string
+}
+
 /** Everything `/manga` shows that is not a plain list of cards. */
 export interface MangaLanding {
   readable: ReadableManga[]
+  shelf: ShelfManga[]
   demographics: MangaGroup[]
   types: MangaGroup[]
   finished: RankedManga[]

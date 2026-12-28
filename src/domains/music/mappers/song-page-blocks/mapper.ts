@@ -4,9 +4,8 @@
  * @module domains/music/mappers/song-page-blocks/mapper
  */
 import { formatPartialDate } from '@people/utils/partial-date'
-import { buildCatalogHref } from '@utils/entity-route'
-import { ARTIST_THUMB_LIMIT } from './constants'
 import { buildArtistMeta, buildThemeNav, themeCode } from './helpers'
+import { buildArtistRows } from './song-rows'
 import { buildThemePath } from './theme-path'
 import type { SongPageBlocks, SongPageBlocksInput } from './types'
 
@@ -14,8 +13,8 @@ import type { SongPageBlocks, SongPageBlocksInput } from './types'
  * Builds the props of the song `ItemContext` and the artist `ParentEntityCard`.
  *
  * @remarks Pure. Neighbours and the theme path walk the anime's themes (openings first); the
- * artist card comes from the staff-backed artist record and lists other
- * songs of the artist as thumbnails. Songs have no description yet.
+ * artist card comes from the staff-backed artist record, and other songs of
+ * the artist become song cards. Songs have no description yet.
  * @example
  * const { context, entity } = mapSongPageBlocks(input)
  */
@@ -25,6 +24,7 @@ export const mapSongPageBlocks = (
   const { musicId, artist, artistHref } = input
   const current = input.themes.find(({ id }) => id === musicId)
   return {
+    artistRows: buildArtistRows(musicId, input.artistSongs),
     themePath: buildThemePath(musicId, input),
     context: {
       kind: 'song',
@@ -57,14 +57,6 @@ export const mapSongPageBlocks = (
             imageUrl: artist.imageUrl ?? undefined,
             meta: buildArtistMeta(artist),
             synopsis: artist.bio,
-            thumbs: input.artistSongs
-              .filter(({ id }) => id !== musicId)
-              .slice(0, ARTIST_THUMB_LIMIT)
-              .map(({ id, title, coverUrl }) => ({
-                title,
-                href: buildCatalogHref('music', id, title),
-                imageUrl: coverUrl ?? undefined,
-              })),
           }
         : undefined,
   }

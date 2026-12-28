@@ -1,9 +1,12 @@
 /**
- * Copies the link or the code of a room and keeps the head count current.
+ * Copies the link or the code of a room and keeps the head count and the art of
+ * the sheet current.
  *
  * @module domains/party/components/invite-friends/script
  */
+import { setPictureSource } from '@components/picture/client'
 import { shareLink } from '@components/share-button/helpers'
+import { toSizedMediaUrl } from '@shared/utils/media-variant'
 import { partySessionStore } from '@party/session/store'
 import { toastCode, toastInvite } from '@party/utils/toast-invite'
 
@@ -25,6 +28,18 @@ const copyCode = async ({ code = '' }: DOMStringMap) => {
   }
 }
 
+const showArt = (url?: string) => {
+  for (const art of document.querySelectorAll<HTMLElement>(
+    '[data-invite-art]'
+  )) {
+    const source = url && toSizedMediaUrl(url, 480)
+    // The store fires often: reset the Picture only when the art changes.
+    if (source && art.querySelector('img')?.getAttribute('src') !== source)
+      setPictureSource(art, source)
+    art.hidden = !url
+  }
+}
+
 export const initInvite = (): (() => void) | undefined => {
   const cards = [...document.querySelectorAll<HTMLElement>('[data-invite]')]
   if (cards.length === 0) return undefined
@@ -39,8 +54,9 @@ export const initInvite = (): (() => void) | undefined => {
       ?.addEventListener('click', () => void copyCode(card.dataset), { signal })
   }
   const counts = document.querySelectorAll('[data-invite-count]')
-  const stop = partySessionStore.subscribe(({ members }) => {
+  const stop = partySessionStore.subscribe(({ members, items, playback }) => {
     if (members.length === 0) return
+    showArt(items?.[playback?.uid ?? '']?.artworkUrl)
     for (const count of counts)
       count.textContent = `${members.length} in the room`
   })

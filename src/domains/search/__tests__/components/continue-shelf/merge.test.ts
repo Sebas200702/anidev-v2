@@ -69,8 +69,9 @@ describe('toCardView', () => {
       titleJapanese: null,
       imageUrl: '/thumb/1',
       fallbackUrl: '/poster/1',
-      label: 'Ep 4',
+      label: 'Episode 4',
       detail: '14 min left',
+      duration: '24 min',
       percent: 42,
     })
   })
@@ -82,6 +83,7 @@ describe('toCardView', () => {
     expect(view).toMatchObject({
       imageUrl: '/poster/1',
       detail: '',
+      duration: '',
       percent: 0,
     })
     expect(
@@ -100,10 +102,11 @@ describe('toCardView', () => {
       title: 'Manga 2',
       titleEnglish: null,
       titleJapanese: null,
-      imageUrl: '/api/manga/2/page-thumb?page=6',
+      imageUrl: '/cover/2',
       fallbackUrl: '/cover/2',
-      label: 'Ch 12',
-      detail: 'p 7 / 20',
+      label: 'Chapter 12',
+      detail: 'Page 7 of 20',
+      duration: '',
       percent: 35,
     })
   })

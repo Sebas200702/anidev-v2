@@ -1,0 +1,34 @@
+---
+/**
+ * TicketStub — the part of a ticket that tears off: whose it is, "Admit one"
+ * and, in the default slot, what one does with it.
+ *
+ * @module domains/party/components/party-ticket/ticket-stub
+ * @remarks
+ * Presentational. As wide as the `--stub` of `.party-ticket`; on a narrow
+ * ticket it sits below and keeps only the actions.
+ */
+interface Props {
+  kicker: string
+  /** Vertical lettering; none on the invitation. */
+  admit?: string
+  /** `door` cuts the blue low, `invite` high; `void` is a spent ticket. */
+  tone?: 'door' | 'invite' | 'void'
+}
+
+const { kicker, admit, tone = 'door' } = Astro.props
+
+const TONES = {
+  door: 'justify-between border-brand-500 bg-[linear-gradient(168deg,var(--color-brand-800)_0_74%,var(--color-brand-700)_74%_calc(74%_+_4px),var(--color-brand-900)_calc(74%_+_4px))] @max-[34rem]:bg-none @max-[34rem]:bg-brand-900',
+  invite: 'justify-center border-brand-500 bg-[linear-gradient(174deg,var(--color-brand-800)_0_42px,var(--color-brand-700)_42px_45px,var(--color-brand-900)_45px)] @max-[34rem]:bg-none @max-[34rem]:bg-brand-900',
+  void: 'justify-between border-neutral-600 bg-surface-overlay',
+}
+---
+
+<div class:list={['flex w-(--stub) flex-none flex-col items-center gap-3.5 border-l-3 border-dashed px-3.5 py-5.5 @max-[34rem]:w-auto @max-[34rem]:border-t-3 @max-[34rem]:border-l-0 @max-[34rem]:px-4 @max-[34rem]:py-3.5', TONES[tone]]}>
+  <p class="font-heading text-10 font-bold tracking-[0.2em] uppercase @max-[34rem]:hidden">{kicker}</p>
+  {admit && <p aria-hidden="true" class="font-heading text-3xl leading-none font-bold whitespace-nowrap uppercase [writing-mode:vertical-rl] @max-[34rem]:hidden">{admit}</p>}
+  <div class="flex w-full flex-col gap-2">
+    <slot />
+  </div>
+</div>

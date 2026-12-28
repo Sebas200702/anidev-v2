@@ -1,7 +1,7 @@
 ---
 /**
  * AnimePlayerOrder — the franchise watch order under the episode player: the
- * numbered poster path with "Now watching" and a link to the Timeline tab.
+ * numbered poster path with "Now watching" and a link to the Watch order tab.
  *
  * @module domains/anime/components/anime-player-order
  * @example
@@ -33,6 +33,6 @@ const { entries, malId, slug } = Astro.props as Props
   size="lg"
   appearance="player"
   viewAllHref={buildAnimeTabHref({ malId, slug, tab: 'timeline' })}
-  viewAllLabel="Full timeline"
+  viewAllLabel="Full watch order"
   entries={toWatchPathEntries(entries)}
 />

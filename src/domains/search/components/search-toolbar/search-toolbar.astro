@@ -4,10 +4,9 @@
  *
  * @module domains/search/components/search-toolbar
  * @remarks
- * No script: the sort menu is a `<details>` of real links (each order is
- * its own canonical URL), and the view switch is a pair of radios that
- * {@link SearchResults} reads through `:has()` on the `results` group.
- * The switch is local to the page and never reaches the URL.
+ * The sort menu is a `<details>` of real links (each order is its own
+ * canonical URL). The view switch is the site's one view preference, on every
+ * catalog and screen size; it never reaches the URL. "All" has no switch.
  */
 import type { SearchUrlState } from '@search/utils/search-url'
 import { buildToolbarView } from './view'
@@ -18,13 +17,13 @@ interface Props {
   state: SearchUrlState
   total: number
   pageSize: number
-  /** Offer the grid/list switch (catalogs with poster grids). */
+  /** @deprecated Every catalog has the switch; kept for the page's call. */
   canToggleView?: boolean
-  /** View the page opens in; a chosen preference still wins. */
+  /** Layout of this catalog until a choice. */
   defaultView?: 'grid' | 'list'
 }
 
-const { state, total, pageSize, canToggleView = false, defaultView = 'grid' } = Astro.props as Props
+const { state, total, pageSize, defaultView = 'grid' } = Astro.props as Props
 const { range, sorts } = buildToolbarView(state, total, pageSize)
 ---
 
@@ -46,7 +45,7 @@ const { range, sorts } = buildToolbarView(state, total, pageSize)
       data: { 'data-sort-key': sort.key },
     }))}
   />
-  {canToggleView && <ViewSwitch name="search-view" checked={defaultView} class="max-md:hidden" />}
+  {state.type !== 'all' && <ViewSwitch name="search-view" checked={defaultView} />}
 </div>
 
 <script>

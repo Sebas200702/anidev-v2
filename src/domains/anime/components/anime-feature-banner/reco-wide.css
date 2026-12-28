@@ -1,0 +1,64 @@
+/* "Recommended" from 48rem: one 720px field with the card over the strip. */
+@media (min-width: 48rem) {
+  .reco {
+    height: 720px;
+    padding: 0;
+  }
+
+  .reco-stage {
+    position: static;
+    height: auto;
+  }
+
+  .reco-wedge {
+    inset: 0;
+  }
+
+  .reco-dots {
+    display: block;
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 520px;
+    height: 300px;
+    background:
+      radial-gradient(var(--color-brand-800) 3px, transparent 4px) 0 0 / 22px
+      22px;
+    mask-image: linear-gradient(135deg, black, transparent 65%);
+  }
+
+  .reco-strip {
+    top: 104px;
+    left: -60px;
+    width: calc(100% + 120px);
+    height: 390px;
+    border-block-width: 12px;
+  }
+
+  .reco-logo {
+    top: 18px;
+    left: var(--home-bleed, 16px);
+    width: min(560px, 60%);
+    height: 230px;
+  }
+
+  .reco-poster {
+    top: 366px;
+    left: var(--home-bleed, 16px);
+    width: 220px;
+    height: 318px;
+    border: 8px solid var(--color-surface);
+    clip-path: var(--card-pixels);
+  }
+
+  .reco-card {
+    position: absolute;
+    right: var(--home-bleed, 16px);
+    bottom: 34px;
+    width: min(600px, 100% - 2 * var(--home-bleed, 16px) - 250px);
+    gap: 13px;
+    margin: 0;
+    padding: 28px 34px;
+    box-shadow: 16px 16px 0 var(--color-brand-800);
+  }
+}

@@ -50,6 +50,19 @@ export const titleIs =
     return sql`(${equals(title)} OR ${equals(english)})`
   }
 
+/**
+ * {@link titleContains} as a list of work ids, found once through the title
+ * indexes. Scoring a cast reads each work many times, and folding its titles
+ * on every read cost most of the name search.
+ */
+export const titleContainsIds =
+  (query: string): WorkPredicate =>
+  (table) => {
+    const work = sql.raw(table === 'a' ? 'anime' : 'manga')
+    return sql`${sql.raw(table)}.mal_id = ANY(ARRAY(SELECT ${sql.raw(table)}.mal_id
+      FROM ${work} ${sql.raw(table)} WHERE ${titleContains(query)(table)}))`
+  }
+
 /** Any work: used to score a name hit by its best-known work. */
 export const anyWork: WorkPredicate = () => sql`TRUE`
 

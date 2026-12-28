@@ -1,0 +1,80 @@
+---
+/**
+ * InfoCardGroup — one titled part of the information card.
+ *
+ * @module shared/components/info-card/info-card-group
+ */
+import { getInfoRowIcon } from '@components/entity-page/helpers'
+import InfoCardItem from './info-card-item.astro'
+import InfoCardWords from './info-card-words.astro'
+import type { InfoGroup } from './types'
+
+interface Props {
+  group: InfoGroup
+}
+
+const { group } = Astro.props as Props
+const GroupIcon = group.title ? getInfoRowIcon(group.title) : undefined
+const iconOf = (label: string) => getInfoRowIcon(label)
+---
+
+<section class="info-group">
+  {
+    group.title && GroupIcon && (
+      <h3 class="info-title">
+        <GroupIcon aria-hidden="true" className="info-icon" strokeWidth={2} />
+        {group.title}
+      </h3>
+    )
+  }
+  {
+    group.blocks.map((block) => (
+      <Fragment>
+        {block.kind === 'figure' && (
+          <p class="info-figure">
+            <b>{block.value}</b>
+            <span>{block.caption}</span>
+          </p>
+        )}
+        {block.kind === 'stats' && (
+          <dl class="info-stats">
+            {block.stats.map(({ label, value }) => {
+              const RowIcon = iconOf(label)
+              return (
+                <div>
+                  <dt>
+                    <RowIcon aria-hidden="true" className="info-icon" strokeWidth={2} />
+                    {label}
+                  </dt>
+                  <dd>{value}</dd>
+                </div>
+              )
+            })}
+          </dl>
+        )}
+        {block.kind === 'cards' && (
+          <ul class="info-items">
+            {block.cards.map((item) => <InfoCardItem item={item} />)}
+          </ul>
+        )}
+        {block.kind === 'facts' && (
+          <dl class="info-facts">
+            {block.facts.map(({ label, value, href, lang }) => {
+              const RowIcon = iconOf(label)
+              return (
+                <div>
+                  <dt>
+                    <RowIcon aria-hidden="true" className="info-icon" strokeWidth={2} />
+                    {label}
+                  </dt>
+                  <dd lang={lang}>{href ? <a href={href}>{value}</a> : value}</dd>
+                </div>
+              )
+            })}
+          </dl>
+        )}
+        {block.kind === 'words' && <InfoCardWords {...block} />}
+      </Fragment>
+    ))
+  }
+</section>

@@ -17,8 +17,9 @@ or invalid `malId` renders the 404 page.
 
 ### Requirement: Tabs as routes
 
-The page SHALL offer the tabs Overview, Characters, Staff, Music, Media and
-Related. Overview is `/anime/{malId}/{slug}`; every other tab is
+The page SHALL offer the tabs Overview, Watch order, Episodes, Characters,
+Staff, Music, Media and Related. The Watch order tab keeps the `timeline` URL
+segment. Overview is `/anime/{malId}/{slug}`; every other tab is
 `/anime/{malId}/{slug}/{tab}` and server-renders on a direct hit.
 
 #### Scenario: Tab segments
@@ -34,28 +35,43 @@ Related. Overview is `/anime/{malId}/{slug}`; every other tab is
 #### Scenario: Overview is a summary
 
 - **WHEN** Overview renders
-- **THEN** it shows the synopsis (Read more clamp), the first characters
-  (6 under 4 columns, 8 at 4 so no row is left short), 6 staff, 4
-  openings/endings, up to 9 media items (trimmed to whole bento rows,
-  without filter chips) and 6 related works, each section with a
-  "View all N" link to its tab when items were cut
-- **AND** Characters and Related are grids sized by their container, never
-  a horizontal scroller: related posters take 2, 3 or 6 columns and
-  characters 2, 3 or 4; their full tabs auto-fill columns
+- **THEN** it shows, in order, the synopsis (Read more clamp), Watch order,
+  trailer, 4 characters, 4 related works, 4 staff, up to 9 media items
+  (trimmed to whole bento rows, without filter chips) and 4 openings/endings,
+  each section with a "View all N" link to its tab when items were cut
+- **AND** phones keep 2 related works
+- **AND** characters, related works, staff and themes are one row of four, or
+  two by two, sized by their container, never a horizontal scroller; staff and
+  themes open as cards until the reader chooses the list view
+- **AND** an anime with no section at all says so instead of leaving an empty
+  column; nothing follows the last section
+
+#### Scenario: Watch order
+
+- **WHEN** the franchise has two or more titles
+- **THEN** Overview draws the main path as the manga reading order does:
+  numbered posters, the current title marked "Now viewing", and a "Full watch
+  order · N" link (under the path on phones); a main path of a single title is
+  followed by its side stories and alternatives, named by kind
+- **AND** the Watch order tab lists every main title (year and season at the
+  left, a repeated year printed once; above the row on phones) with its side
+  stories and alternatives under it and the current title outlined
+- **AND** a "Release / Story" toggle shows only when the two orders differ
 
 #### Scenario: Full tabs
 
 - **WHEN** another tab renders
 - **THEN** it shows that section complete (every character, staff member,
-  theme, media item and related work); hero and aside stay on every tab
+  theme, media item and related work; staff and themes open as cards); hero and information card stay on every tab
 
 #### Scenario: Character cards and dub languages
 
 - **WHEN** a character card renders
-- **THEN** it shows the character as a poster (role and name over the image)
-  with the voice actor's round portrait, name and language pinned to its
-  lower-right corner, Japanese by default
-- **AND** a missing voice actor reads "Unknown" over a silhouette placeholder
+- **THEN** its art holds the character and the voice actor split by a neutral
+  diagonal, Japanese by default, with the character's name, the role and the
+  voice actor's name (`+N` for the other dubs) below it
+- **AND** the list view shows the voice actor's photo at the right
+- **AND** a missing voice actor reads "Unknown" over the pixel star
 - **WHEN** the Characters tab renders a cast voiced in more than one language
 - **THEN** it offers one chip per dub language (Japanese first, then by
   characters voiced, each with its count); choosing one swaps every card to
@@ -106,21 +122,40 @@ normal navigation.
 The page SHALL render a hero (banner, poster, title, Japanese title, a
 `TYPE · SEASON YEAR · STATUS` line, score and rank), the tab bar and the
 active tab panel (Synopsis, Characters & cast, Staff, Openings & endings,
-Media gallery, Related), next to an Information aside (type, episodes and
-duration, status, aired window, season, studios, source, rating) and a
-Genres panel: genres and themes as two-column tiles, each with its own glyph
-(a tag when the name has none), linking to the genre search. From `lg` the aside is sticky; the content
-container is capped at 100rem so large screens are used.
+Media gallery, Related), next to the information card. The content container
+is capped at 100rem so large screens are used.
+
+### Requirement: Information card
+
+Anime, manga, character, staff, artist, studio and magazine pages SHALL show
+one shared card (`InfoCard`, `@components/info-card`); songs have none. It is
+made of groups (audience, art rows, facts, word lists, links) and draws only
+known data: an empty group does not appear, and no card is drawn without any.
+The anime card shows: Audience (members, score votes, popularity,
+favorites), "Based on" (the source manga; without one, a Source fact),
+Details (episodes and duration, aired window, rating, English, Japanese and
+other titles), "Made by" (studios with logo, producers, licensors) and
+genres, themes and demographic. Type, status and season stay in the hero.
+
+#### Scenario: Beside the sections
+
+- **WHEN** the viewport is `lg` or wider
+- **THEN** the card sticks under the header with its own scroll, never taller
+  than the screen nor than the column of sections beside it
+- **AND** the scroll is a region named "Information details", a tab stop only
+  while it overflows, and the wheel passes to the page at its ends
+- **AND** below `lg` it is stacked under the sections with no inner scroll
 
 #### Scenario: Unknown values are omitted
 
 - **WHEN** a field is null, empty, `'Unknown'` or `0`
-- **THEN** its Information row is not rendered
+- **THEN** its row, card or word is not rendered
 
 #### Scenario: Studio and genre links
 
-- **WHEN** the aside lists a studio or a genre
-- **THEN** it links to `/search?producer={malId}` or `/search?genre={malId}`
+- **WHEN** the card lists a company or a genre
+- **THEN** it links to `/studio/{malId}/{slug}` or
+  `/search/anime/genre-{slug}`
 
 ### Requirement: Degradation
 

@@ -1,0 +1,59 @@
+---
+/**
+ * WelcomeOpening — "Watch. Read. Listen.": works the reader flips through,
+ * each as anime, manga and songs.
+ *
+ * @module domains/search/components/welcome/opening
+ * @remarks
+ * Without works only the headline and its two links are drawn. The carousel
+ * has no timer: buttons, marks, arrow keys and swipe change it.
+ */
+import type { WelcomeWork } from '@search/types'
+import '@styles/welcome.css'
+import OpeningArt from './opening-art.astro'
+import OpeningRail from './opening-rail.astro'
+import OpeningStory from './opening-story.astro'
+
+interface Props {
+  works: WelcomeWork[]
+}
+
+const works = (Astro.props as Props).works.slice(0, 3)
+const titles = works.map(({ anime }) => anime.title)
+---
+
+<section data-welcome-opening data-titles={JSON.stringify(titles)} aria-labelledby="welcome-heading" aria-roledescription={works.length > 1 ? 'carousel' : undefined} class="wl-opening">
+  <div class="page-gutter mx-auto grid w-full max-w-[90rem] gap-x-10 gap-y-5 pt-6 lg:grid-cols-[minmax(0,27.5rem)_minmax(0,1fr)] lg:grid-rows-[auto_auto_1fr] lg:pt-12">
+    <div class="flex flex-col items-start gap-5">
+      <h1 id="welcome-heading" class="font-heading text-[clamp(3rem,6vw,4.25rem)] leading-[1.04] font-bold tracking-tight uppercase">
+        <span class="block">Watch. </span><span class="block">Read. </span><span class="block">Listen.</span>
+      </h1>
+      <p class="text-on-surface-muted max-w-96 text-lg">A free, open source site for anime, manga and their music.</p>
+      <div class="flex flex-wrap gap-3">
+        <a href="/anime" class="button-primary min-h-11">Start watching</a>
+        <a href="/search" class="button-secondary min-h-11">Search</a>
+      </div>
+    </div>
+    {works.length > 0 && (
+      <div class="min-w-0 touch-pan-y select-none lg:col-start-2 lg:row-span-3 lg:row-start-1 lg:min-h-[38rem]">
+        {works.map((work, index) => <OpeningArt work={work} index={index} />)}
+      </div>
+    )}
+    <div class="min-w-0">{works.map((work, index) => <OpeningStory work={work} index={index} />)}</div>
+    {works.length > 1 && <OpeningRail titles={titles} />}
+    <p data-announce aria-live="polite" class="sr-only" />
+  </div>
+</section>
+
+<script>
+  import { mountOnPage } from '@utils/mount-on-page'
+  import { initWelcomeOpening } from './opening-script'
+
+  mountOnPage('[data-welcome-opening]', () => {
+    const root = document.querySelector<HTMLElement>('[data-welcome-opening]')
+    if (root) {
+      initWelcomeOpening(root, JSON.parse(root.dataset.titles ?? '[]'))
+    }
+    return undefined
+  })
+</script>

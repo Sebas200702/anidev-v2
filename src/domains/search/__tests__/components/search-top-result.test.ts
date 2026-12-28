@@ -87,3 +87,58 @@ describe('buildTopResultView', () => {
     ).toBeUndefined()
   })
 })
+
+describe('buildTopResultView — character voice line', () => {
+  const card = { malId: 40, name: 'Monkey D., Luffy', nameKanji: 'ルフィ' }
+  const voice = (language: string, name: string, staffId: number) => ({
+    language,
+    name,
+    staffId,
+  })
+  const build = (voiceCast?: ReturnType<typeof voice>[]) =>
+    buildTopResultView(
+      {
+        type: 'characters',
+        card,
+        preview: voiceCast && {
+          type: 'characters',
+          imageUrl: '/c.jpg',
+          appearances: [],
+          voiceCast,
+        },
+      },
+      'Top match',
+      'Characters · best match'
+    )
+
+  it('lists the Japanese then the English voice of the preview', () => {
+    const view = build([
+      voice('English', 'Schemmel, Colleen', 2),
+      voice('German', 'Lindner, Daniel', 3),
+      voice('Japanese', 'Tanaka, Mayumi', 1),
+    ])
+    expect(view?.subtitle).toBe('CV Mayumi Tanaka · Colleen Schemmel (EN)')
+  })
+
+  it('names one person once across both languages', () => {
+    const view = build([
+      voice('Japanese', 'Tanaka, Mayumi', 1),
+      voice('English', 'Tanaka, Mayumi', 1),
+    ])
+    expect(view?.subtitle).toBe('CV Mayumi Tanaka')
+  })
+
+  it.each([
+    ['Japanese', 'Tanaka, Mayumi', 'CV Mayumi Tanaka'],
+    ['English', 'Schemmel, Colleen', 'CV Colleen Schemmel (EN)'],
+  ])('shows a lone %s voice', (language, name, line) => {
+    expect(build([voice(language, name, 1)])?.subtitle).toBe(line)
+  })
+
+  it('falls back to the kanji without a preview or a listed voice', () => {
+    expect(build()?.subtitle).toBe('ルフィ')
+    expect(build([voice('German', 'Lindner, Daniel', 3)])?.subtitle).toBe(
+      'ルフィ'
+    )
+  })
+})

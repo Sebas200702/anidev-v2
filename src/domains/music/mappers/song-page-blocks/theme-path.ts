@@ -5,6 +5,7 @@
  */
 import { buildCatalogHref } from '@utils/entity-route'
 import { orderThemes, themeCode } from './helpers'
+import { buildThemeRows } from './song-rows'
 import type { SongPageBlocksInput, SongThemePath } from './types'
 
 /** MAL ranges may carry their own `eps` word; the card writes it once. */
@@ -29,6 +30,17 @@ export const buildThemePath = (
   if (!anime || ordered.length < 2 || current < 0) return undefined
   const count = (type: string) =>
     ordered.filter((theme) => theme.type === type).length
+  const entries = ordered.map((theme, index) => {
+    const range = theme.episodes?.trim().replace(EPISODES_PREFIX, '')
+    return {
+      position: index + 1,
+      href: buildCatalogHref('music', theme.id, theme.title),
+      title: theme.title?.trim() || 'Untitled',
+      imageUrl: coverFor(theme.id),
+      meta: range ? `${themeCode(theme)} · Eps ${range}` : themeCode(theme),
+      isCurrent: index === current,
+    }
+  })
   return {
     anime: {
       title: anime.title,
@@ -40,17 +52,7 @@ export const buildThemePath = (
       ].join(' · '),
     },
     note: `You're on ${current + 1} of ${ordered.length}, openings first`,
-    entries: ordered.map((theme, index) => {
-      const range = theme.episodes?.trim().replace(EPISODES_PREFIX, '')
-      const title = theme.title?.trim() || 'Untitled'
-      return {
-        position: index + 1,
-        href: buildCatalogHref('music', theme.id, theme.title),
-        title,
-        imageUrl: coverFor(theme.id),
-        meta: range ? `${themeCode(theme)} · Eps ${range}` : themeCode(theme),
-        isCurrent: index === current,
-      }
-    }),
+    entries,
+    rows: buildThemeRows(ordered, entries),
   }
 }

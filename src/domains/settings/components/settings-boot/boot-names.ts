@@ -18,7 +18,10 @@ import {
   VISITOR_KEY,
 } from '@settings/constants'
 import { LANGUAGE_TAGS } from '@settings/utils/languages'
-import { HOME_SECTION_KEYS } from '@utils/home-sections'
+import {
+  HOME_SECTION_KEYS,
+  PREVIOUS_HOME_SECTION_KEYS,
+} from '@utils/home-sections'
 
 /** `names` of `display-marks.astro`. */
 export const DISPLAY_MARKS_NAMES = {
@@ -30,6 +33,7 @@ export const DISPLAY_MARKS_NAMES = {
 /** `names` of `discover-marks.astro`. */
 export const DISCOVER_MARKS_NAMES = {
   homeKeys: HOME_SECTION_KEYS,
+  previousHomeKeys: PREVIOUS_HOME_SECTION_KEYS,
   style: 'home-prefs',
 }
 

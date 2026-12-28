@@ -1,0 +1,55 @@
+---
+/**
+ * CardRow — the horizontal card: a neutral row with small, plain-edged art.
+ *
+ * @module shared/components/card-row
+ * @remarks
+ * Presentational (`card-patterns.css`). Slots: `thumb` (the art), `tag`
+ * (beside the title), `status` (before the meta line), `under` (extra lines),
+ * `end` (score or other right end, inside the link) and the default one for
+ * an action beside the link. A row without `href` may link its title alone
+ * (`titleHref`). The title is never cut; `level` makes it a heading.
+ *
+ * @example
+ * ```astro
+ * <CardRow title="Berserk" href="/manga/2/berserk" meta="Manga · 1989" arrow>
+ *   <Picture slot="thumb" … />
+ * </CardRow>
+ * ```
+ */
+import { Icon } from '@components/icon'
+import { IconArrowRight } from '@components/icon/icons'
+import type { CardRowProps } from './types'
+
+const { title, titleEnglish, titleJapanese, titleHref, href, meta, thumb = 'portrait', arrow = false, current = false, level } =
+  Astro.props as CardRowProps
+const Tag = href ? 'a' : 'div'
+const isTitleLink = Boolean(titleHref) && !href
+const Title = isTitleLink ? 'a' : 'span'
+---
+
+<div class="card-row" aria-current={current ? 'true' : undefined}>
+  <Tag href={href} class="focus-visible:outline-focus flex min-w-0 flex-1 items-center gap-3 rounded-editorial p-2 focus-visible:outline-2 focus-visible:-outline-offset-2">
+    <span aria-hidden="true" class:list={['card-thumb', thumb !== 'portrait' && `card-thumb-${thumb}`]}>
+      <slot name="thumb" />
+    </span>
+    <span class="flex min-w-0 flex-1 flex-col items-start gap-1">
+      <span class="flex max-w-full min-w-0 items-start gap-2">
+        <Title href={isTitleLink ? titleHref : undefined} role={level ? 'heading' : undefined} aria-level={level} data-title-en={titleEnglish || undefined} data-title-ja={titleJapanese || undefined} class:list={['card-title min-w-0', isTitleLink && 'focus-visible:outline-focus relative z-1 focus-visible:outline-2']}>{title}</Title>
+        <slot name="tag" />
+      </span>
+      {
+        (meta || Astro.slots.has('status')) && (
+          <span class="text-11 block max-w-full min-w-0 leading-4">
+            <slot name="status" />
+            {meta && <span data-card-part="meta" class="card-meta">{meta}</span>}
+          </span>
+        )
+      }
+      <slot name="under" />
+    </span>
+    <slot name="end" />
+    {arrow && href && <Icon icon={IconArrowRight} aria-hidden="true" class="text-on-surface-muted size-4 shrink-0" />}
+  </Tag>
+  <slot />
+</div>

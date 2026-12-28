@@ -103,7 +103,7 @@ describe('catalogSearchAllService.search', () => {
 
     await catalogSearchAllService.search({ q: 'frieren', limit: 2 })
 
-    const key = 'search:all:v7:{"limit":2,"q":"frieren"}'
+    const key = 'search:all:v8:{"limit":2,"q":"frieren"}'
     expect(cacheGet).toHaveBeenCalledWith(key)
     expect(cacheSet).toHaveBeenCalledWith(key, expect.any(Array), {
       ttlSeconds: CacheTtl.Medium,

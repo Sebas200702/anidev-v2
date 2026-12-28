@@ -6,26 +6,24 @@
  * @remarks
  * Container: reads the song through the music domain and `loadSongPage`
  * (anime, its themes, the staff-backed artist and the artist's songs), then
- * renders `PlayerPageLayout` with the song as the item context and the
- * artist as the parent entity. The dock item shares its `resourceId` with
+ * renders `PlayerPageLayout` with, full width under the player and in board
+ * order: the song and its store links, the anime's openings and endings as a
+ * path of song cards, and the artist with other songs. Lyrics live in the
+ * player; the page has no lyrics section. The dock item shares its `resourceId` with
  * the one `playMusic` builds, so arriving from a song card (same track
  * already current) only docks the player: playback keeps going. Audio,
  * lyrics and karaoke belong to the persistent shell (see `domains/player`).
  * `/music/:id/:slug` is canonical; the bare id and a stale slug 301 to it
  * (`/music/:id` stays canonical for a title with no slug).
  */
-import { OrderPath } from '@components/order-path'
-import { SectionViewAll } from '@components/section-view-all'
-import { SongThemesLead } from '@music/components/song-themes-lead'
 import ServiceUnavailable from '@components/service-unavailable/service-unavailable.astro'
 import { config } from '@config/index'
 import Base from '@layouts/base-layout.astro'
+import { SongSections } from '@music/components/song-page'
 import { musicService } from '@music/services/music'
 import { loadSongPage } from '@music/utils/load-song-page'
 import { resolveSongPage } from '@music/utils/music-page'
 import { buildSongPageJsonLd, buildSongPageMeta } from '@music/utils/page-meta'
-import { ItemContext } from '@player/components/item-context'
-import { ParentEntityCard } from '@player/components/parent-entity-card'
 import { PlayerPageLayout } from '@player/components/player-page-layout'
 import { INFRA_RETRY_AFTER_SECONDS } from '@shared/errors/error-http-maps'
 import { createSongItem } from '@music/utils/song-item'
@@ -100,31 +98,13 @@ const crumbs = details
         item={item}
         isUnavailable={!isSongPlayable(details)}
       >
-        <ItemContext {...blocks.context} />
-        {blocks.themePath && (
-          <OrderPath
-            headingId="song-themes-heading"
-            title="Openings and endings"
-            kanji="主題歌"
-            note={blocks.themePath.note}
-            nowLabel="Now playing"
-            shape="disc"
-            size="md"
-            entries={blocks.themePath.entries}
-          >
-            <SongThemesLead slot="lead" {...blocks.themePath.anime} />
-            <SectionViewAll
-              slot="tail"
-              title={blocks.themePath.anime.title}
-              href={blocks.themePath.anime.href}
-              label="View anime"
-              placement="below"
-            />
-          </OrderPath>
-        )}
-        {blocks.entity && (
-          <ParentEntityCard slot="entity" {...blocks.entity} />
-        )}
+        <Fragment slot="below">
+          <SongSections
+            blocks={blocks}
+            title={details.title}
+            streams={details.streams}
+          />
+        </Fragment>
       </PlayerPageLayout>
     </Base>
   ) : (

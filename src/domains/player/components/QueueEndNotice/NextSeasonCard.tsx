@@ -3,12 +3,15 @@
  *
  * @module domains/player/components/QueueEndNotice/NextSeasonCard
  * @remarks
- * Same shell and tickets as the next-episode card; the countdown is the thin
- * accent line, hidden under reduced motion (the button still counts the
+ * Same body and tickets as the next-episode card, with the sequel's poster;
+ * the countdown line is hidden under reduced motion (the button still counts the
  * seconds). A polite live region announces it to screen readers once.
  */
 import {
-  CardShell,
+  CARD_GROUND,
+  CardBody,
+} from '@player/components/EpisodeOverlay/CardBody'
+import {
   COMPACT_TICKET,
   GHOST_TICKET,
   LIGHT_TICKET,
@@ -17,6 +20,8 @@ import {
 /** Props of {@link NextSeasonCard}. */
 export interface NextSeasonCardProps {
   title: string
+  /** Artwork of the sequel. */
+  imageUrl?: string
   /** Whole seconds left. */
   seconds: number
   /** Share (0-1) of the wait left. */
@@ -30,6 +35,7 @@ export interface NextSeasonCardProps {
 /** «NEXT SEASON», the sequel's title and «PLAY NOW · 8 S» / «CANCEL». */
 export function NextSeasonCard({
   title,
+  imageUrl,
   seconds,
   remaining,
   waitSeconds,
@@ -37,19 +43,18 @@ export function NextSeasonCard({
   onCancel,
 }: Readonly<NextSeasonCardProps>) {
   return (
-    <CardShell>
+    <div className={CARD_GROUND}>
       <div role="status" aria-live="polite" className="sr-only">
         {`Next season: ${title}. Starts in ${waitSeconds} seconds. Press Escape to cancel.`}
       </div>
-      <div className="flex min-w-0 flex-col">
-        <span className="font-label text-editorial-ink text-10 tracking-[0.16em] whitespace-nowrap uppercase">
-          Next season
-        </span>
-        <span className="truncate text-13 font-bold text-neutral-50">
-          {title}
-        </span>
-      </div>
-      <div className="flex items-center gap-2">
+      <CardBody
+        imageUrl={imageUrl}
+        isPoster
+        meta="Next season"
+        title={title}
+        remaining={remaining}
+        isLineStill
+      >
         <button
           type="button"
           className={`${LIGHT_TICKET} ${COMPACT_TICKET} flex-1 justify-center`}
@@ -64,12 +69,7 @@ export function NextSeasonCard({
         >
           Cancel
         </button>
-      </div>
-      <i
-        aria-hidden="true"
-        style={{ width: `${Math.max(remaining, 0) * 100}%` }}
-        className="bg-brand-300 absolute bottom-0 left-0 block h-0.75 motion-reduce:hidden"
-      />
-    </CardShell>
+      </CardBody>
+    </div>
   )
 }

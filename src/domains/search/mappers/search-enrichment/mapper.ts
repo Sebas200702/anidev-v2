@@ -22,12 +22,7 @@ import type {
   StaffEnrichmentRow,
   StaffSearchCard,
 } from '@search/types'
-import {
-  pickVoiceActors,
-  toCastRoleLabel,
-  toIsoBirthday,
-  toStaffKind,
-} from './helpers'
+import { toCastRoleLabel, toIsoBirthday, toStaffKind } from './helpers'
 
 /** Adds English title, season, episodes, rank and studio to an anime card. */
 export const mergeAnimeCard = (
@@ -55,7 +50,7 @@ export const mergeMangaCard = (
   serialization: row?.serialization ?? null,
 })
 
-/** Adds role, best-known anime, appearance count and voice actors. */
+/** Adds role, best-known anime and appearance count. */
 export const mergeCharacterCard = (
   card: CharacterCard,
   row: CharacterEnrichmentRow | undefined
@@ -67,7 +62,6 @@ export const mergeCharacterCard = (
       ? { malId: row.animeMalId, title: row.animeTitle }
       : null,
   animeCount: row?.animeCount ?? 0,
-  voiceActors: pickVoiceActors(row?.voiceActors ?? []),
 })
 
 /** Adds credit counts, ISO birthday and kind to a staff card. */

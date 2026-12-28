@@ -1,0 +1,77 @@
+---
+/**
+ * HomeColumn — the home sections below the hero, in the order given.
+ *
+ * @module domains/search/components/home-bands/home-column
+ * @remarks
+ * Presentational. A shelf, Continue watching (filled in by the client, so it
+ * must not push the first screen down), then the rest, with the Discord
+ * invite before Trending now and the "More shelves" rule after it. Every
+ * section sits in a wrapper with a stable `data-home-section` key, so the
+ * preferences can hide or reorder it in the browser while the cached HTML
+ * stays the same; the blocks without a preference follow their neighbour
+ * (`followHomeOrder`). Each one skips style, layout and paint while off
+ * screen (`content-visibility: auto`).
+ *
+ * @example
+ * ```astro
+ * <HomeColumn sections={sections} />
+ * ```
+ */
+import '@styles/home.css'
+import { AnimeFeatureBanner } from '@anime/components/anime-feature-banner'
+import { AnimeSpotlight } from '@anime/components/anime-spotlight'
+import { DISCORD_INVITE, DiscordInvite } from '@components/discord-invite'
+import { ContinueShelf } from '@search/components/continue-shelf'
+import { HomeDossier } from '@search/components/home-dossier'
+import { HomeShelf } from '@search/components/home-shelf'
+import type { HomeSection } from '@search/services/home-sections'
+import { getDiscordSlot } from '@search/utils/home-order'
+import { getBand } from './bands'
+
+interface Props {
+  sections: HomeSection[]
+}
+
+const { sections } = Astro.props as Props
+const trendingAt = sections.findIndex(({ group }) => group === 'dossier')
+const discordAt = DISCORD_INVITE ? getDiscordSlot(sections) : -1
+const moreAt = trendingAt < 0 ? -1 : trendingAt + 1
+const places = Array.from({ length: sections.length + 1 }, (_, index) => ({
+  index,
+  section: sections[index],
+}))
+const isLead = (group: string) => group === 'spotlight' || group === 'banner'
+---
+
+<div class="relative z-10 flex flex-col gap-14 py-12 md:-mt-48 md:gap-16 md:pt-0 md:pb-16 page-gutter *:[contain-intrinsic-size:auto_520px] *:[content-visibility:auto]">
+  {places.map(({ index, section }) => {
+    const headingId = `home-section-${index}-heading`
+    return (
+      <Fragment>
+        {index === discordAt && (
+          <div data-home-section="discord" data-home-follows class="home-discord"><DiscordInvite /></div>
+        )}
+        {index === moreAt && section && (
+          <p class="home-more" data-home-follows data-home-divider>More shelves</p>
+        )}
+        {section && (
+          <div data-home-section={section.key} data-band={getBand(section.key)} data-home-bleed={isLead(section.group) || undefined}>
+            <span aria-hidden="true" class="band-tone"></span>
+            {section.group === 'shelf' && <HomeShelf shelf={section.shelf} index={index} />}
+            {section.group === 'dossier' && <HomeDossier entries={section.entries} headingId={headingId} />}
+            {section.group === 'spotlight' && <AnimeSpotlight feature={section.feature} headingId={headingId} />}
+            {section.group === 'banner' && <AnimeFeatureBanner feature={section.feature} headingId={headingId} />}
+          </div>
+        )}
+        {index === 0 && <ContinueShelf />}
+      </Fragment>
+    )
+  })}
+</div>
+
+<script>
+  import { followHomeOrder } from '@search/components/home-bands'
+
+  document.addEventListener('astro:page-load', () => followHomeOrder())
+</script>

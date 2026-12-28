@@ -6,8 +6,7 @@
  * @remarks
  * Receives the loaded page and fetches nothing. It fills the shared
  * {@link EntityPage} layout: hero (logo, anime count and average score), tab
- * bar, the active tab and the aside (Information, top genres), which stays on
- * every tab. Overview: About (read-more), most popular anime and anime per
+ * bar, the active tab and the information card, which stays on every tab. Overview: About (read-more), most popular anime and anime per
  * year. The Anime tab is the full list, paged server-side. Everything shown
  * is about the anime company; see the studio service for how the namesake
  * magazine is kept out.
@@ -19,25 +18,25 @@
  * <StudioPage page={page} tab="overview" tabs={tabs} />
  * ```
  */
-import { TagGroup } from '@components/tag-group'
 import AnimeCard from '@anime/components/anime-card/anime-card.astro'
 import {
   ColumnChart,
-  ENTITY_CARD_GRID,
-  EntityInfo,
+  ENTITY_CARD_GRID_WIDE,
+  ENTITY_ROW_LIST,
   EntityPage,
   EntitySection,
 } from '@components/entity-page'
-import { EntityLinks } from '@people/components/entity-links'
+import InfoCard from '@components/info-card/info-card.astro'
+import { buildStudioInfoGroups } from './info-groups'
 import { ProducerAbout } from '@producer/components/producer-about'
 import { ProducerWorks } from '@producer/components/producer-works'
 import AnimeMediaGallery from '@anime/components/anime-media-gallery/anime-media-gallery.astro'
 import { getMediaSectionProps } from '@people/components/media-section'
+import { SearchListRow } from '@search/components/search-list-row'
+import { mapAnimeListRows } from '@search/mappers/search-result-row'
 import { fillYearBars } from '@producer/mappers/producer-page'
 import {
-  buildGenreTags,
   buildStudioHeroImage,
-  buildStudioInfoRows,
   buildStudioKicker,
   buildStudioStat,
   buildStudioSubtitle,
@@ -54,8 +53,6 @@ const target = {
 }
 const animePath = buildEntityHref(target, 'anime')
 const yearBars = fillYearBars(page.perYear)
-const infoRows = buildStudioInfoRows(page)
-const genreTags = buildGenreTags(page.topGenres, 'anime')
 const gallery = getMediaSectionProps(
   tab,
   page.media,
@@ -74,17 +71,7 @@ const gallery = getMediaSectionProps(
   {...buildStudioHeroImage(page)}
 >
   <slot name="actions" slot="actions" />
-  <Fragment slot="aside">
-    {
-      infoRows.some(({ value }) => value !== '') && (
-        <EntitySection id="information" title="Information" kanji="情報">
-          <EntityInfo rows={infoRows} />
-        </EntitySection>
-      )
-    }
-    <EntityLinks links={page.links} />
-    <TagGroup id="genres" title="Genres" kanji="ジャンル" tags={genreTags} />
-  </Fragment>
+  <InfoCard slot="aside" label="Studio information" groups={buildStudioInfoGroups(page)} />
   {tab === 'overview' && page.about && <ProducerAbout about={page.about} />}
   {
     tab === 'overview' && page.popular.length > 0 && (
@@ -92,11 +79,12 @@ const gallery = getMediaSectionProps(
         id="popular"
         title="Most popular"
         kanji="人気作品"
+        defaultView="grid"
         viewAllHref={page.summary.anime > page.popular.length ? animePath : undefined}
         viewAllLabel={`View all ${page.summary.anime.toLocaleString('en-US')}`}
       >
-        <div class="@container">
-          <ul class={ENTITY_CARD_GRID}>
+        <div data-view="grid" class="@container">
+          <ul class={ENTITY_CARD_GRID_WIDE}>
             {page.popular.map((anime) => (
               <li class="min-w-0 [&>article]:max-w-none">
                 <AnimeCard anime={anime} />
@@ -104,6 +92,9 @@ const gallery = getMediaSectionProps(
             ))}
           </ul>
         </div>
+        <ul data-view="list" class={ENTITY_ROW_LIST}>
+          {mapAnimeListRows(page.popular).map((row) => <li class="min-w-0"><SearchListRow row={row} /></li>)}
+        </ul>
       </EntitySection>
     )
   }

@@ -5,4 +5,4 @@
  */
 
 export { default as WorkCard } from './work-card.astro'
-export { getWorkHref, getWorkMeta } from './helpers'
+export { getWorkCardMeta, getWorkHref, getWorkMeta } from './helpers'

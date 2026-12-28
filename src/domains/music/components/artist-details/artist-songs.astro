@@ -6,8 +6,10 @@
  * @remarks
  * Reuses the music catalog's list row (`SearchSongCard`), so a theme looks
  * and plays like in the search. With `tabHref` it is the Overview summary
- * (the head of the list plus "View all N"); without it, one page of the
- * Songs tab with the Grid/List switch (opens on the list) and pagination.
+ * (the head of the list plus "View all N", following the view preference);
+ * without it, one page of the
+ * Songs tab with the Grid/List switch (opens on the list) and pagination. A
+ * summary without songs is left out.
  */
 import { ENTITY_CARD_GRID, EntitySection } from '@components/entity-page'
 import { SearchSongCard } from '@search/components/search-song-card'
@@ -29,26 +31,26 @@ const { rows, total, page, tabHref, pageHref } = Astro.props as Props
 const hasMore = total > rows.length
 ---
 
-<EntitySection
-  id="songs"
-  title="Songs"
-  kanji="楽曲"
-  emblem="star"
-  view={tabHref ? undefined : 'list'}
-  viewAllHref={tabHref && hasMore ? tabHref : undefined}
-  viewAllLabel={`View all ${total.toLocaleString('en-US')}`}
->
-  <ul data-view="list" class="divide-y divide-neutral-800">
-    {
-      rows.map((row) => (
-        <li class="min-w-0">
-          <SearchSongCard row={row} />
-        </li>
-      ))
-    }
-  </ul>
-  {
-    !tabHref && (
+{
+  !(tabHref && rows.length === 0) && (
+    <EntitySection
+      id="songs"
+      title="Songs"
+      kanji="楽曲"
+      view={tabHref ? undefined : 'list'}
+      defaultView="list"
+      viewAllHref={tabHref && hasMore ? tabHref : undefined}
+      viewAllLabel={`View all ${total.toLocaleString('en-US')}`}
+    >
+      <ul data-view="list" class="divide-y divide-neutral-800">
+        {
+          rows.map((row) => (
+            <li class="min-w-0">
+              <SearchSongCard row={row} />
+            </li>
+          ))
+        }
+      </ul>
       <div data-view="grid" class="@container">
         <ul class={ENTITY_CARD_GRID}>
           {rows.map((row) => (
@@ -58,17 +60,17 @@ const hasMore = total > rows.length
           ))}
         </ul>
       </div>
-    )
-  }
-  {
-    !tabHref && (
-      <ArtistPagination
-        page={page}
-        total={total}
-        pageSize={ARTIST_PAGE_SIZES.songs}
-        pageHref={pageHref}
-        label="Songs pages"
-      />
-    )
-  }
-</EntitySection>
+      {
+        !tabHref && (
+          <ArtistPagination
+            page={page}
+            total={total}
+            pageSize={ARTIST_PAGE_SIZES.songs}
+            pageHref={pageHref}
+            label="Songs pages"
+          />
+        )
+      }
+    </EntitySection>
+  )
+}

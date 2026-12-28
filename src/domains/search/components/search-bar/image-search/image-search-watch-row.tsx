@@ -3,7 +3,8 @@
  *
  * @module domains/search/components/search-bar/image-search/image-search-watch-row
  * @remarks
- * Same `<li>` / link / tag classes as {@link ImageSearchResultRow}; the watch
+ * Same row and tag classes as {@link ImageSearchResultRow}, the likely entry
+ * marked as current; the watch
  * order has no posters, so the poster slot holds the position (`plate-label`).
  * `action` is the optional "This one" pick.
  */
@@ -29,10 +30,13 @@ export function ImageSearchWatchRow({
 }) {
   const meta = formatWatchMeta(entry)
   return (
-    <li className="group/row rounded-editorial hover:bg-surface-overlay flex items-center gap-2 pr-2 transition-colors">
+    <li
+      data-state={entry.probable ? 'current' : undefined}
+      className="card-row group/row border-border border-b pr-2"
+    >
       <a
         href={buildCatalogHref('anime', entry.malId, entry.title)}
-        className="focus-visible:outline-focus rounded-editorial flex min-w-0 flex-1 items-center gap-4 px-3 py-2.5 focus-visible:outline-2"
+        className="focus-visible:outline-focus rounded-editorial flex min-h-18 min-w-0 flex-1 items-center gap-3 p-2 focus-visible:outline-2 focus-visible:-outline-offset-2"
       >
         <span
           aria-hidden="true"
@@ -41,9 +45,7 @@ export function ImageSearchWatchRow({
           {String(position).padStart(2, '0')}
         </span>
         <span className="flex min-w-0 flex-1 flex-col gap-1">
-          <span
-            className={`font-heading text-on-surface text-base font-bold ${wrap ? '' : 'truncate'}`}
-          >
+          <span className={`card-title ${wrap ? '' : 'truncate'}`}>
             {entry.title}
           </span>
           <span className="font-label text-on-surface-muted flex min-w-0 items-center gap-2 text-11 tracking-[0.08em] uppercase">

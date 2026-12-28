@@ -11,17 +11,34 @@ import {
   SeasonThemes,
   Versus,
 } from '@music/components/music-landing'
+import { MusicCta } from '@music/components/music-cta'
 import { musicLandingFixture as landing } from '@music/fixtures/music-landing'
 import type { ShowcaseEntry } from '@components/showcase'
 
 const searchHref = '/search/music'
 
+const [opening] = landing.openings
+const quizOpenings = [1, 2, 3, 4].flatMap((id) =>
+  opening
+    ? [{ ...opening, id, anime: { malId: id, title: `Anime ${id}` } }]
+    : []
+)
+
 export const musicLandingEntries: readonly ShowcaseEntry[] = [
+  {
+    slug: 'music-cta',
+    title: 'MusicCta',
+    owner: 'music',
+    summary: 'Closing quiz of /music: a 30 second clip, four anime.',
+    component: MusicCta,
+    fixture: { openings: quizOpenings },
+    controls: [{ name: 'openings', label: 'Openings', kind: 'json' }],
+  },
   {
     slug: 'music-landing-hero',
     title: 'MusicLandingHero',
     owner: 'music',
-    summary: 'Featured opening of /music.',
+    summary: 'Featured opening of /music: sleeve and record.',
     component: MusicLandingHero,
     fixture: { song: landing.openings[0], total: 13676, searchHref },
     controls: [{ name: 'total', label: 'Total', kind: 'number' }],

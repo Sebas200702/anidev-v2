@@ -1,18 +1,17 @@
 ---
 /**
- * ArtistAside — the information panel and the social links of the artist.
+ * ArtistAside — the information card of the artist page.
  *
  * @module domains/music/components/artist-details/artist-aside
  * @remarks
- * Facts come from the artist row, the matched staff biography and the catalog
- * counts; unknown ones are left out, and so is a section with nothing to show.
+ * Facts come from the artist row, the matched staff biography and the catalog;
+ * unknown ones are left out.
  */
-import { EntityInfo, EntitySection } from '@components/entity-page'
-import { EntityLinks } from '@people/components/entity-links'
+import InfoCard from '@components/info-card/info-card.astro'
 import { TmdbCredit } from '@people/components/tmdb-credit'
 import { buildArtistTabHref } from '@music/utils/artist-page-tab'
 import type { ArtistDetail } from '@music/types'
-import { buildArtistInfoRows } from './helpers'
+import { buildArtistInfoGroups } from './helpers'
 
 interface Props {
   artist: ArtistDetail
@@ -23,16 +22,11 @@ interface Props {
 
 const { artist, slug, voiceRoles, isTmdbSourced } = Astro.props as Props
 const voicesHref = buildArtistTabHref({ id: artist.id, slug, tab: 'voices' })
-const rows = buildArtistInfoRows(artist, voiceRoles, voicesHref)
-const links = [...artist.websites, ...artist.links]
 ---
 
-{
-  rows.length > 0 && (
-    <EntitySection id="info" title="Information" kanji="情報">
-      <EntityInfo rows={rows} />
-      {isTmdbSourced && <TmdbCredit />}
-    </EntitySection>
-  )
-}
-<EntityLinks links={links} />
+<InfoCard
+  label="Artist information"
+  groups={buildArtistInfoGroups(artist, voiceRoles, voicesHref)}
+>
+  {isTmdbSourced && <TmdbCredit />}
+</InfoCard>

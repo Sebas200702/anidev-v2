@@ -11,6 +11,7 @@ import { mapMediaItems } from '@media/mappers/media-items'
 import { buildMediaUrl } from '@media/mappers/media-url'
 import { type MediaAsset, MediaSize, MediaType } from '@media/types/media-types'
 import { isProviderPlaceholderUrl } from '@media/utils/provider-placeholder'
+import { isUnsafeArtworkUrl } from '@media/utils/unsafe-artwork'
 import { toPictureTag } from '@media/utils/picture-tag'
 import type { MangaVolumeCoverRow } from '@manga/types'
 import type { MangaGalleryItem } from './types'
@@ -55,7 +56,9 @@ export const mapMangaGallery = (
   volumes: readonly MangaVolumeCoverRow[],
   assets: MediaAsset[]
 ): MangaGalleryItem[] => {
-  const usable = assets.filter(({ src }) => !isProviderPlaceholderUrl(src))
+  const usable = assets.filter(
+    ({ src }) => !isProviderPlaceholderUrl(src) && !isUnsafeArtworkUrl(src)
+  )
   const items = mapMediaItems('manga', malId, usable)
   const seen = new Set(volumes.map(({ coverUrl }) => coverUrl))
   const unique = usable.flatMap(({ src }, index) => {

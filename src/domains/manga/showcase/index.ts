@@ -3,4 +3,12 @@
  *
  * @module domains/manga/showcase
  */
-export { mangaShowcaseEntries } from './entries'
+import type { ShowcaseEntry } from '@components/showcase'
+import { mangaShowcaseEntries as baseEntries } from './entries'
+import { mangaDetailEntries } from './entries-detail'
+
+/** Every manga showcase entry, detail page sections last. */
+export const mangaShowcaseEntries: readonly ShowcaseEntry[] = [
+  ...baseEntries,
+  ...mangaDetailEntries,
+]

@@ -23,5 +23,5 @@ export const MANGA_FORMATS: Record<string, { label: string; line: string }> = {
   one_shot: { label: 'One-shot', line: 'One chapter, done.' },
 }
 
-/** Languages drawn as chips before the `+N`. */
+/** Languages named before the `+N`. */
 export const LANGUAGE_CHIPS = 4

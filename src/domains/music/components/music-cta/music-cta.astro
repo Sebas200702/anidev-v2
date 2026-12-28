@@ -1,0 +1,58 @@
+---
+/**
+ * MusicCta — the closing quiz of `/music`: a 30 second clip, four anime.
+ *
+ * @module domains/music/components/music-cta
+ * @remarks Presentational. Without scripts every anime is a link to its page.
+ * Renders nothing with too few openings to ask.
+ *
+ * @example
+ * ```astro
+ * <MusicCta openings={data.versus.openings} />
+ * ```
+ */
+import { ClosingCta, CtaHeading } from '@components/closing-cta'
+import type { MusicCard } from '@music/types'
+import QuizDeck from './quiz-deck.astro'
+import QuizRound from './quiz-round.astro'
+import { buildQuizRounds } from './rounds'
+
+interface Props {
+  openings: MusicCard[]
+}
+
+const rounds = buildQuizRounds(Astro.props.openings)
+---
+
+{
+  rounds.length > 0 && (
+    <ClosingCta headingId="music-quiz-heading">
+      <div data-music-quiz class="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-start lg:gap-x-12">
+        <div class="lg:col-start-2">
+          <CtaHeading id="music-quiz-heading" kanji="当てる" kicker="A 30 second clip, four anime" title={['Name that opening']} />
+        </div>
+        <div class="min-w-0 lg:col-start-1 lg:row-span-2 lg:row-start-1">
+          <QuizDeck />
+        </div>
+        <div class="min-w-0 lg:col-start-2">
+          <p data-quiz-error hidden role="alert" class="pb-2 text-sm">This clip did not load. Try again.</p>
+          {rounds.map((round, index) => <QuizRound round={round} isHidden={index > 0} hasNext={rounds.length > 1} />)}
+          <p data-quiz-status role="status" class="sr-only" />
+        </div>
+      </div>
+    </ClosingCta>
+  )
+}
+
+<script>
+  import { initThemePlayer } from '@anime/components/theme-player/script'
+  import { mountOnPage } from '@utils/mount-on-page'
+  import { initMusicQuiz } from './script'
+
+  mountOnPage('[data-music-quiz]', () => {
+    initThemePlayer()
+    for (const quiz of document.querySelectorAll<HTMLElement>('[data-music-quiz]'))
+      initMusicQuiz(quiz)
+    return undefined
+  })
+</script>

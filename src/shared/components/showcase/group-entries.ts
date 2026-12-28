@@ -33,13 +33,12 @@ const TITLE_NAME = /(title|name)$/i
 const capitalize = (value: string) =>
   value.charAt(0).toUpperCase() + value.slice(1)
 
-/** Label, Japanese word and emblem of an owner, known or not. */
+/** Label and Japanese word of an owner, known or not. */
 export const ownerOf = (id: string) =>
   SHOWCASE_OWNERS.find((owner) => owner.id === id) ?? {
     id,
     label: capitalize(id),
     kanji: undefined,
-    emblem: undefined,
   }
 
 /** The entries before and after `slug` in registry order, wrapping around. */

@@ -11,4 +11,5 @@ export {
   getTagLinks,
   getStudioLinks,
 } from './helpers'
+export { buildAnimeInfoGroups, type AnimeInfoOptions } from './groups'
 export type { InfoLink, InfoRow } from './types'

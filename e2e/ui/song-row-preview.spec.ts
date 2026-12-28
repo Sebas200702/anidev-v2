@@ -11,15 +11,21 @@ import { expect, test } from '@playwright/test'
 test.describe('song row', () => {
   test('preview button is clickable above the row link', async ({ page }) => {
     await page.goto('/showcase?component=anime-music')
+    // The themes open as cards; the rows are behind the switch.
+    await page
+      .locator('#music [data-view-switch] label', { hasText: 'List' })
+      .click()
     const cover = page
-      .locator('.sr-cover:has([data-preview-btn])')
+      .locator('.song-row-cover')
       .and(page.locator(':visible'))
       .first()
     await cover.scrollIntoViewIfNeeded()
 
     const hits = await cover.evaluate((element) => {
       const button = element.querySelector('[data-preview-btn]')
-      const link = element.closest('.sr')?.querySelector('a[data-theme-play]')
+      const link = element
+        .closest('.song-row')
+        ?.querySelector('a[data-theme-play]')
       if (!button || !link) return null
       const at = (x: number, y: number) => document.elementFromPoint(x, y)
       const centre = button.getBoundingClientRect()
@@ -28,7 +34,7 @@ test.describe('song row', () => {
         button: button.contains(
           at(centre.x + centre.width / 2, centre.y + centre.height / 2)
         ),
-        link: at(corner.x + 4, corner.y + 4) === link,
+        link: at(corner.x - 6, corner.y + 4) === link,
       }
     })
 

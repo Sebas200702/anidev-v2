@@ -47,7 +47,7 @@ const renderEntry = ({ label, scope, href }: HistoryEntry) => {
     'hover:bg-surface-overlay focus-visible:outline-focus flex min-h-11 items-center gap-3 rounded-editorial px-2 focus-visible:outline-2'
   )
   link.setAttribute('href', href)
-  link.innerHTML = `<svg aria-hidden="true" viewBox="0 0 24 24" class="text-on-surface-subtle size-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="${HISTORY_CLOCK_PATH}"/></svg>`
+  link.innerHTML = `<svg aria-hidden="true" viewBox="0 0 24 24" class="text-on-surface-subtle size-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="${HISTORY_CLOCK_PATH}"/></svg>`
   link.append(
     make('span', 'text-on-surface min-w-0 flex-1 truncate text-15', label),
     make('span', 'plate-label text-10', scope)

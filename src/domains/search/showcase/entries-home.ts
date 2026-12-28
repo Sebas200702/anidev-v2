@@ -4,18 +4,18 @@
  * @module domains/search/showcase/entries-home
  */
 import { animeCardFixture } from '@anime/fixtures'
+import HomeColumn from '@search/components/home-bands/home-column.astro'
 import { HomeDossier } from '@search/components/home-dossier'
-import { HomeSearchCta } from '@search/components/home-search-cta'
 import { HomeShelf } from '@search/components/home-shelf'
 import {
   homeShelfMangaItemsFixture,
   homeShelfMusicItemsFixture,
 } from '@search/fixtures'
+import { homeSectionsService } from '@search/services/home-sections'
 import { homeShelvesService } from '@search/services/home-shelves'
 import { homeTrendingService } from '@search/services/home-trending'
-import { pickHomePosterWall } from '@search/utils/home-poster-wall'
 import type { ShowcaseEntry } from '@components/showcase'
-import { getHomeShelfSlotKey } from '@utils/home-sections'
+import { searchHomeCtaShowcaseEntries } from './entries-home-cta'
 
 /** A live shelf (a new draw per load). */
 const loadShelf = async () => {
@@ -29,19 +29,10 @@ const loadDossier = async () => {
   return entries.length ? { entries, headingId: 'showcase-dossier' } : undefined
 }
 
-/** The search CTA over a live shelf draw's posters. */
-const loadSearchCta = async () => {
-  const shelves = await homeShelvesService.getShelves()
-  const sections = shelves.map((shelf) => ({
-    group: 'shelf' as const,
-    key: getHomeShelfSlotKey(shelf.slot),
-    shelf,
-  }))
-  return {
-    headingId: 'showcase-search-cta',
-    posters: pickHomePosterWall(sections, 8),
-  }
-}
+/** The sections of one live draw of the home. */
+const loadColumn = async () => ({
+  sections: await homeSectionsService.getSections(Promise.resolve([])),
+})
 
 /** The home rails, the trending dossier and the search CTA. */
 export const searchHomeShowcaseEntries: readonly ShowcaseEntry[] = [
@@ -97,11 +88,22 @@ export const searchHomeShowcaseEntries: readonly ShowcaseEntry[] = [
     ],
   },
   {
+    slug: 'home-column',
+    title: 'HomeColumn',
+    owner: 'search',
+    summary:
+      'The home below the hero: shelves, Spotlight, Recommended, Discord and Trending now in their fixed order.',
+    component: HomeColumn,
+    fixture: { sections: [] },
+    load: loadColumn,
+    controls: [{ name: 'sections', label: 'Sections (JSON)', kind: 'json' }],
+  },
+  {
     slug: 'home-dossier',
     title: 'HomeDossier',
     owner: 'search',
     summary:
-      'Trending now: the #1 of eight catalogs, each with its animated illustration over a blurred backdrop, spec icons and a switcher.',
+      'Trending now: the #1 of eight catalogs, one shown open over its art and the other seven as narrow slices that switch it.',
     component: HomeDossier,
     fixture: {
       headingId: 'showcase-dossier',
@@ -123,16 +125,5 @@ export const searchHomeShowcaseEntries: readonly ShowcaseEntry[] = [
     load: loadDossier,
     controls: [{ name: 'entries', label: 'Entries (JSON)', kind: 'json' }],
   },
-  {
-    slug: 'home-search-cta',
-    title: 'HomeSearchCta',
-    owner: 'search',
-    summary:
-      'Home closer: a prompt that opens quick search, quick filter chips, browse links and a wall of posters from the shelves (placeholders when empty).',
-    component: HomeSearchCta,
-    fixture: { headingId: 'showcase-search-cta', posters: [] },
-    load: loadSearchCta,
-    controls: [{ name: 'posters', label: 'Posters (JSON)', kind: 'json' }],
-    presets: [{ label: 'no posters', values: { posters: '[]' } }],
-  },
+  ...searchHomeCtaShowcaseEntries,
 ]

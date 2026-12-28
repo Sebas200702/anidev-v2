@@ -1,0 +1,48 @@
+---
+/**
+ * DiscordInvite — the home's "Come talk anime" section.
+ *
+ * @module shared/components/discord-invite
+ * @remarks
+ * Presentational and static: no ground, band or border. The text and the join
+ * link sit at the left (stacked on phone) and three pixel friends on a sofa at
+ * the right, one picture named with their dialogue, each bubble tail above its
+ * own head. Colours follow the accent. Shape in `discord.css`.
+ *
+ * @example
+ * ```astro
+ * <DiscordInvite />
+ * ```
+ */
+import crew from './crew.svg?raw'
+import {
+  DISCORD_DIALOGUE,
+  DISCORD_INVITE,
+  DISCORD_PICTURE_LABEL,
+  DiscordIcon,
+} from './constants'
+import type { DiscordInviteProps as Props } from './types'
+import './discord.css'
+import './discord-wide.css'
+
+const { href = DISCORD_INVITE } = Astro.props as Props
+---
+
+{href && (
+  <section aria-labelledby="discord-invite-heading" class="discord">
+    <div class="discord-text">
+      <h2 id="discord-invite-heading" class="discord-title">Come talk anime</h2>
+      <p class="discord-copy">Episodes, chapters and openings. Bring your take.</p>
+      <a href={href} class="button-primary discord-join">
+        {DiscordIcon && <DiscordIcon className="size-5" aria-hidden="true" />}
+        Join the Discord
+      </a>
+    </div>
+    <div class="discord-group" role="img" aria-label={DISCORD_PICTURE_LABEL}>
+      {DISCORD_DIALOGUE.map((line, index) => (
+        <p class={`discord-say discord-say-${index + 1}`}>{line}</p>
+      ))}
+      <span class="pixel-scene discord-crew" set:html={crew} />
+    </div>
+  </section>
+)}

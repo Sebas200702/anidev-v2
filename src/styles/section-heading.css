@@ -1,5 +1,5 @@
-/* Section header: emblem, title, Japanese word, and one title line that
-   starts as a stepped accent block. `--p` (0 to 1) on the section grows the
+/* Section header: title and small Japanese word on one line, over a title
+   line that starts as a stepped accent block. `--p` (0 to 1) on the section grows the
    2px accent along the line with a slider's scroll. */
 .section-heading {
   position: relative;
@@ -27,70 +27,16 @@
     0 100% / 100% 2px no-repeat;
 }
 
-/* The spine takes its height from its section. */
-@layer base {
-  :where(:has(> .section-heading)) {
-    position: relative;
-  }
-}
-
+/* Inline flow: the word follows the last word of a title that wraps. The
+   markup joins the two with a no-break space. */
 .section-title {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: 12px 8px;
-  align-items: center;
-}
-
-/* Preference page titles: the Prefs boards set the word right under them. */
-h1.section-title {
-  row-gap: 0;
-}
-
-.section-emblem {
-  grid-area: 1 / 1;
-}
-
-.section-text {
-  grid-area: 1 / 2;
+  min-width: 0;
 }
 
 .section-ja {
-  grid-area: 2 / 2;
+  white-space: nowrap;
   font: 700 12px / 16px var(--font-label);
   letter-spacing: 0.1em;
   color: var(--color-brand-300);
   text-transform: none;
-}
-
-.section-spine {
-  display: none;
-}
-
-/* Narrow side column: all on one row, at every width. */
-aside .section-title {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-aside .section-emblem {
-  position: static;
-  width: 16px;
-  height: 16px;
-}
-
-aside .section-ja {
-  position: static;
-  width: auto;
-  font-size: 12px;
-  line-height: 16px;
-  writing-mode: horizontal-tb;
-
-  &::after {
-    content: none;
-  }
-}
-
-aside .section-spine {
-  display: none;
 }

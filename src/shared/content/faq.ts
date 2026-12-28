@@ -17,7 +17,7 @@ export const FAQ_SECTIONS: readonly ContentSection[] = [
     id: 'using-anidev',
     icon: IconSparkles,
     title: 'Using AniDev',
-    emblem: 'document',
+    isSectionHeading: true,
     kanji: '使い方',
     blocks: [
       {
@@ -52,7 +52,7 @@ export const FAQ_SECTIONS: readonly ContentSection[] = [
     id: 'playback',
     icon: IconPlayerPlay,
     title: 'Playback and sources',
-    emblem: 'tv',
+    isSectionHeading: true,
     kanji: '再生',
     blocks: [
       {
@@ -82,7 +82,7 @@ export const FAQ_SECTIONS: readonly ContentSection[] = [
     id: 'content-and-data',
     icon: IconDatabase,
     title: 'Content and data',
-    emblem: 'document',
+    isSectionHeading: true,
     kanji: '情報',
     blocks: [
       {
@@ -116,7 +116,7 @@ export const FAQ_SECTIONS: readonly ContentSection[] = [
     id: 'help',
     icon: IconLifebuoy,
     title: 'Getting help',
-    emblem: 'bookmark',
+    isSectionHeading: true,
     kanji: '支援',
     blocks: [
       {

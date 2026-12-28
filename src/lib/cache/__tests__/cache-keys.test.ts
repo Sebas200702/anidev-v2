@@ -51,10 +51,10 @@ const { producerCacheKeys } = await import('@producer/cache/producer-cache')
 
 describe('versioned cache keys are byte-identical to the legacy literals', () => {
   it('anime payload keys', () => {
-    expect(animeFullCache.key(1)).toBe('anime:full:v7:1')
-    expect(animeCharacterCache.key(1)).toBe('anime:characters:v3:1')
+    expect(animeFullCache.key(1)).toBe('anime:full:v8:1')
+    expect(animeCharacterCache.key(1)).toBe('anime:characters:v4:1')
     expect(animeStaffCache.key(1)).toBe('anime:staff:v3:1')
-    expect(animeDetailsCache.key(1)).toBe('anime:details:v3:1')
+    expect(animeDetailsCache.key(1)).toBe('anime:details:v4:1')
     expect(animeTimelineCache.key(1)).toBe('anime:timeline:v2:1')
     expect(animeSourceMangaCache.key(1)).toBe('anime:source-manga:v3:1')
     expect(animeListCache.key({ page: 1 } as never)).toMatch(
@@ -67,10 +67,10 @@ describe('versioned cache keys are byte-identical to the legacy literals', () =>
       /^anime:list:v6:\{.*\}:items$/
     )
     expect(animeCarouselCache.key({})).toBe(
-      'anime:carousel:pool:v5:gany:yany-now'
+      'anime:carousel:pool:v6:gany:yany-now'
     )
     expect(animeFeatureCache.key('banner', {})).toMatch(
-      /^anime:carousel:feature:v6:banner:/
+      /^anime:carousel:feature:v7:banner:/
     )
   })
 
@@ -99,13 +99,13 @@ describe('versioned cache keys are byte-identical to the legacy literals', () =>
 
   it('versioned prefix values', () => {
     expect(CacheKeyPrefix.AnimeList).toBe('anime:list:v6')
-    expect(CacheKeyPrefix.AnimeDetails).toBe('anime:details:v3')
+    expect(CacheKeyPrefix.AnimeDetails).toBe('anime:details:v4')
     expect(CacheKeyPrefix.AnimeTimeline).toBe('anime:timeline:v2')
     expect(CacheKeyPrefix.MusicDetails).toBe('music:details:v4')
     expect(CacheKeyPrefix.MusicList).toBe('music:list:v8')
     expect(CacheKeyPrefix.MusicArtistSearch).toBe('music:artist-search:v6')
     expect(CacheKeyPrefix.RichTextLinks).toBe('rich-text:links:v1')
-    expect(CacheKeyPrefix.SearchAll).toBe('search:all:v7')
+    expect(CacheKeyPrefix.SearchAll).toBe('search:all:v8')
     expect(CacheKeyPrefix.SearchTrending).toBe('search:trending:v1')
     expect(CacheKeyPrefix.SearchPreview).toBe('search:preview:v7')
     expect(CacheKeyPrefix.HomeTrending).toBe('search:home-trending:v8')
@@ -142,10 +142,10 @@ describe('literal-suffix caches keep their legacy version', () => {
 describe('search and user cache keys are byte-identical to the legacy literals', () => {
   it('search payload keys', () => {
     expect(catalogSearchAllCache.key({ q: 'frieren', limit: 2 })).toBe(
-      'search:all:v7:{"limit":2,"q":"frieren"}'
+      'search:all:v8:{"limit":2,"q":"frieren"}'
     )
     expect(catalogSearchAllCache.staleKey({ q: 'frieren', limit: 2 })).toBe(
-      'search:all:v7:{"limit":2,"q":"frieren"}:stale'
+      'search:all:v8:{"limit":2,"q":"frieren"}:stale'
     )
     expect(searchPreviewCache.key({ type: 'anime', id: 52991 })).toBe(
       'search:preview:v7:anime:52991'

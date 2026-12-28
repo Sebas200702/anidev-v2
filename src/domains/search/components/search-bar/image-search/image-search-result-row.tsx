@@ -4,8 +4,8 @@
  * @module domains/search/components/search-bar/image-search/image-search-result-row
  * @remarks
  * Maps the card with the same `toQuickRows('anime', …)` the quick-search modal
- * uses, then lays it out like `makeOption` there: poster thumb, title /
- * romaji / facts, status chip and score. `action` sits beside the link (the
+ * uses, then lays it out on the neutral row (`card-row.css`): small poster,
+ * title / romaji / facts, status chip and score. `action` sits beside the link (the
  * candidates' "This one" button) so it never navigates.
  */
 import type {
@@ -55,16 +55,14 @@ export function ImageSearchResultRow({
   const row = toQuickRows('anime', [card])[0]
   if (!row) return null
   return (
-    <li className="group/row rounded-editorial hover:bg-surface-overlay flex items-center gap-2 pr-2 transition-colors">
+    <li className="card-row group/row border-border border-b pr-2">
       <a
         href={row.href}
-        className="focus-visible:outline-focus rounded-editorial flex min-w-0 flex-1 items-center gap-4 px-3 py-2.5 focus-visible:outline-2"
+        className="focus-visible:outline-focus rounded-editorial flex min-h-18 min-w-0 flex-1 items-center gap-3 p-2 focus-visible:outline-2 focus-visible:-outline-offset-2"
       >
         <ImageSearchThumb src={row.imageUrl} />
         <span className="flex min-w-0 flex-1 flex-col gap-1">
-          <span className="font-heading text-on-surface truncate text-base font-bold">
-            {row.title}
-          </span>
+          <span className="card-title truncate">{row.title}</span>
           {row.subtitle ? (
             <span className="text-on-surface-muted truncate text-13">
               {row.subtitle}

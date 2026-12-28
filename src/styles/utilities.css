@@ -2,7 +2,7 @@
    button roles and the type scale. Imported by global.css. */
 
 /* ── Page gutter — the one horizontal padding every page edge follows ───────
-   Header, utility strip, footer and page bodies share it so their content
+   Header, footer and page bodies share it so their content
    lines up at every width. Only designed bleeds (hero backdrops) skip it.
    --page-gutter steps up with the viewport (phone → ultrawide); past 120rem
    the padding grows instead, so content stops stretching on huge screens. */

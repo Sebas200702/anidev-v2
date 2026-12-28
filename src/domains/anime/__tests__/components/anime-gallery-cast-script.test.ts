@@ -42,7 +42,8 @@ describe('CSS-only cast and gallery templates', () => {
       'src/domains/people/components/voice-actors/voice-actors.astro'
     )
     expect(animeCast).not.toContain('<script')
-    expect(animeCast).toContain('type="radio"')
+    // The cast filters by links: each request renders one dub language.
+    expect(animeCast).toContain('href={buildCastHref(')
     expect(voiceActors).not.toContain('<script')
     expect(voiceActors).toContain('type="radio"')
   })

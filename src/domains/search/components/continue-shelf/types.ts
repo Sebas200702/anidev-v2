@@ -72,6 +72,8 @@ export interface ContinueCardView {
   fallbackUrl: string
   label: string
   detail: string
+  /** Length of an episode; empty for a chapter or when unknown. */
+  duration: string
   percent: number
 }
 

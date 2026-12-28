@@ -1,0 +1,76 @@
+---
+/**
+ * MangaCta — "Pull one from the shelf": works readable here as spines.
+ *
+ * @module domains/manga/components/manga-cta
+ * @remarks
+ * Presentational, inside {@link ClosingCta}. Each spine is a radio, so it
+ * pulls, reads and goes back without JavaScript: `:checked` turns the spine
+ * into its cover and shows the actions, placed against the form (top right on
+ * desktop, under the heading on phone).
+ *
+ * @see {@link initMangaShelf}
+ */
+import { ClosingCta, CtaHeading } from '@components/closing-cta'
+import { Icon } from '@components/icon'
+import { IconBook2 } from '@components/icon/icons'
+import Picture from '@components/picture/picture.astro'
+import type { ShelfManga } from '@manga/types'
+import { buildChapterHref } from '@manga/utils/manga-chapter-href'
+import { toLqipUrl } from '@utils/media-variant'
+
+interface Props {
+  items: readonly ShelfManga[]
+}
+
+const { items } = Astro.props as Props
+const heights = ['h-64 lg:h-96', 'h-68 lg:h-102', 'h-62 lg:h-92']
+const spine = 'group peer bg-surface has-focus-visible:outline-brand-300 relative w-14 shrink-0 cursor-pointer overflow-hidden has-checked:w-44 has-focus-visible:outline-3 has-focus-visible:-outline-offset-3 lg:w-18 lg:has-checked:w-64'
+const heading = { id: 'pull-one', title: ['Pull one from the shelf'], kicker: 'Manga you can open here', kanji: '本棚' }
+---
+
+<ClosingCta headingId="pull-one" tone="neutral">
+  {items.length === 0 ? (
+    <div class="flex flex-col items-start gap-6">
+      <CtaHeading {...heading} />
+      <a href="/search/manga" class="button-primary min-h-11">Browse manga</a>
+    </div>
+  ) : (
+    <form data-manga-shelf class="relative flex flex-col gap-6 pb-12">
+      <div class="min-h-32 max-lg:in-[form:has(input:checked)]:min-h-76 lg:min-h-36 lg:in-[form:has(input:checked)]:max-w-[calc(100%-26rem)]">
+        <CtaHeading {...heading} />
+      </div>
+      <p role="status" class="sr-only"></p>
+      <ul data-shelf-row class="cta-shelf border-surface-overlay flex items-end gap-1 border-b-14 lg:gap-1.5">
+        {items.map((work, index) => (
+          <li data-shelf-item={work.title} class="contents">
+            <label class:list={[spine, heights[index % 3]]}>
+              <input type="radio" name="manga-shelf" class="sr-only" />
+              <span aria-hidden="true" class="block size-full opacity-55 group-has-checked:opacity-100">
+                <Picture imageUrl={work.imageUrl} smallImageUrl={toLqipUrl(work.imageUrl)} alt="" imageStyles="size-full object-cover" width={256} height={384} sizes="(min-width: 64rem) 16rem, 11rem" widths={[160, 320]} />
+              </span>
+              <span class="font-heading absolute inset-0 flex items-center justify-center overflow-hidden py-2 text-sm font-bold [text-shadow:0_0_6px_var(--color-surface),0_0_2px_var(--color-surface)] [writing-mode:vertical-rl] group-has-checked:sr-only">{work.title}</span>
+            </label>
+            <div class="absolute inset-x-0 top-32 hidden flex-col gap-3 peer-has-checked:flex lg:top-0 lg:left-auto lg:w-100">
+              <div>
+                <p class="font-heading line-clamp-1 text-2xl font-bold lg:text-4xl">{work.title}</p>
+                <p class="plate-label">Volume pulled</p>
+              </div>
+              <div class="flex flex-wrap gap-3">
+                <a href={buildChapterHref(work.malId, work.chapterId)} class="button-primary min-h-11"><Icon icon={IconBook2} aria-hidden="true" class="size-4" />Read chapter {work.chapterNumber}</a>
+                <button type="reset" class="button-secondary min-h-11">Put it back</button>
+              </div>
+            </div>
+            <p class="absolute right-0 bottom-0 hidden text-right text-sm peer-has-checked:block">{work.title} is out. Pull another, or put it back.</p>
+          </li>
+        ))}
+      </ul>
+      <p class="absolute right-0 bottom-0 text-sm in-[form:has(input:checked)]:hidden">Pull a spine.</p>
+    </form>
+  )}
+</ClosingCta>
+<script>
+  import { initMangaShelf } from './shelf'
+
+  document.addEventListener('astro:page-load', () => initMangaShelf())
+</script>

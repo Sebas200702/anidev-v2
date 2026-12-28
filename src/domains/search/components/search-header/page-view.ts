@@ -89,13 +89,6 @@ const buildSearchTabCounts = (
   return state && resultTotal !== undefined ? { [state.type]: resultTotal } : {}
 }
 
-/**
- * Phones list anime, manga and music as rows, without the top card
- * (mockup); the toolbar switches them between grid and list.
- */
-const canListSearchView = (state: SearchUrlState | null) =>
-  state?.type === 'anime' || state?.type === 'manga' || state?.type === 'music'
-
 export interface SearchPageViewInput {
   /** Parsed search state; `null` on the `/search` landing. */
   state: SearchUrlState | null
@@ -124,7 +117,6 @@ export const buildSearchPageView = ({
   return {
     chips,
     pageCount,
-    canList: canListSearchView(state),
     tabCounts: buildSearchTabCounts(state, total, all?.groups, result?.total),
     ...buildSearchPageHeader({
       state,

@@ -1,0 +1,19 @@
+/* Song page (boards `Song-page-*`). Imported by the page. */
+
+/* The queue is as tall as the player, not the screen: the sections run full
+   width under it. `contain: size` keeps a long queue from stretching the row;
+   its groups already scroll. */
+@media (min-width: 64rem) {
+  .song-dock [data-player-queue] {
+    position: static;
+    height: auto;
+    align-self: stretch;
+    overflow: hidden;
+    contain: size;
+  }
+}
+
+/* A step of the themes path has room for its whole line. */
+.song-path .card-meta {
+  white-space: normal;
+}

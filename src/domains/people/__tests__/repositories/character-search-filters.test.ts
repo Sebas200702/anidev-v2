@@ -30,7 +30,7 @@ describe('characterSearchRepository browse mode (no query)', () => {
     const { sql, params } = lastSql()
     expect(sql).not.toMatch(/ilike/i)
     expect(sql).toMatch(/order by "character"\."favorites" desc nulls last/i)
-    expect(sql).toContain('NOT a.is_adult')
+    expect(sql).toContain('"character"."is_safe"')
     expect(params).toEqual(expect.arrayContaining([10]))
   })
 

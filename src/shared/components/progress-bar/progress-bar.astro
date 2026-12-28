@@ -4,7 +4,7 @@
  *
  * @module shared/components/progress-bar
  * @remarks
- * Presentational. A brand fill on a neutral track, exposed as
+ * Presentational. A neutral fill on a neutral track (blue is kept for lead pieces), exposed as
  * `role="progressbar"` with its values. `data-progress-fill` is the hook a
  * script uses to move it after the markup was cloned from a template.
  * The fill grows without animation, so reduced motion needs nothing.
@@ -28,7 +28,7 @@ const value = clampPercent(percent)
   aria-valuemin="0"
   aria-valuemax="100"
   aria-valuenow={value}
-  class:list={['bg-surface/70 h-1 w-full overflow-hidden', className]}
+  class:list={['bg-neutral-50/30 h-0.75 w-full overflow-hidden', className]}
 >
-  <span data-progress-fill class="bg-brand-500 block h-full" style={`width: ${value}%`}></span>
+  <span data-progress-fill class="block h-full bg-neutral-200" style={`width: ${value}%`}></span>
 </div>

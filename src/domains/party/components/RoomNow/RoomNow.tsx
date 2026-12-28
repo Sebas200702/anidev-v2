@@ -14,10 +14,10 @@ import { RoomNeighbours } from './RoomNeighbours'
 import { useRoomBlocks } from './use-room-blocks'
 
 const HEADINGS = {
-  episode: { title: 'This episode', emblem: 'tv' },
-  music: { title: 'This song', emblem: 'bookmark' },
-  trailer: { title: 'This trailer', emblem: 'bookmark' },
-  manga: { title: 'This chapter', emblem: 'bookmark' },
+  episode: { title: 'This episode' },
+  music: { title: 'This song' },
+  trailer: { title: 'This trailer' },
+  manga: { title: 'This chapter' },
 } as const
 
 export function RoomNow() {
@@ -41,7 +41,6 @@ export function RoomNow() {
           headingId="party-now"
           title={heading.title}
           kanji="今回"
-          emblem={heading.emblem}
           count={
             item.kind === 'episode'
               ? `E${String(item.payload.number).padStart(2, '0')}`

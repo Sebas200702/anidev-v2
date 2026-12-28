@@ -29,7 +29,7 @@ export interface EntityTab {
   count?: number
 }
 
-/** One `dt`/`dd` pair of {@link EntityInfo}. */
+/** One label and value of an entity's information card. */
 export interface EntityInfoRow {
   label: string
   value: string
@@ -89,6 +89,8 @@ export interface EntityHeroProps {
 export interface EntityPageProps extends EntityHeroProps {
   tabs: EntityTab[]
   activeTab: string
+  /** The `lead` slot has content: phones draw the card right after it. */
+  hasLead?: boolean
   /** Accessible name of the tab bar and the aside. */
   label: string
 }

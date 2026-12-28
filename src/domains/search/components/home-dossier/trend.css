@@ -1,0 +1,128 @@
+/* Shape of "Trending now" below 64rem: a compact open entry and a strip of
+   slices; `trend-wide.css` adds the desktop columns. */
+/* ── Trending now ───────────────────────────────────────────────────────── */
+.trend-panel {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  height: 100%;
+  overflow: hidden;
+  grid-template-columns: 112px minmax(0, 1fr);
+  gap: 0 14px;
+  padding: 14px;
+  background: var(--color-surface-raised);
+}
+
+.trend-backdrop {
+  display: none;
+}
+
+.trend-poster {
+  grid-area: 1 / 1;
+  display: block;
+  width: 112px;
+  height: 163px;
+  overflow: hidden;
+}
+
+.trend-text {
+  display: contents;
+}
+
+.trend-badge {
+  grid-area: 1 / 2;
+  align-self: start;
+  margin-top: 4px;
+}
+
+.trend-title {
+  grid-area: 1 / 2;
+  align-self: center;
+}
+
+.trend-metric {
+  grid-area: 1 / 2;
+  align-self: end;
+  margin-bottom: 6px;
+}
+
+.trend-wide {
+  grid-column: 1 / -1;
+  margin-top: 10px;
+}
+
+.trend-slice {
+  position: relative;
+  flex: none;
+  width: 112px;
+  height: 156px;
+  cursor: pointer;
+  overflow: hidden;
+  background: var(--color-surface-raised);
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(0deg, var(--color-surface), transparent 70%);
+  }
+}
+
+.trend-slice-art {
+  position: absolute;
+  inset: 0;
+  opacity: 0.7;
+}
+
+.trend-slice:hover .trend-slice-art {
+  opacity: 1;
+}
+
+.trend-slice-name {
+  position: absolute;
+  z-index: 1;
+  right: 8px;
+  bottom: 8px;
+  left: 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  overflow: hidden;
+  text-shadow:
+    0 0 6px var(--color-surface),
+    0 0 12px var(--color-surface);
+}
+
+/* The open entry is not repeated among the slices; the focus ring of its
+   radio goes around the open panel instead. */
+[data-dossier]:has([data-dossier-radio="0"]:checked) [data-dossier-tab="0"],
+[data-dossier]:has([data-dossier-radio="1"]:checked) [data-dossier-tab="1"],
+[data-dossier]:has([data-dossier-radio="2"]:checked) [data-dossier-tab="2"],
+[data-dossier]:has([data-dossier-radio="3"]:checked) [data-dossier-tab="3"],
+[data-dossier]:has([data-dossier-radio="4"]:checked) [data-dossier-tab="4"],
+[data-dossier]:has([data-dossier-radio="5"]:checked) [data-dossier-tab="5"],
+[data-dossier]:has([data-dossier-radio="6"]:checked) [data-dossier-tab="6"],
+[data-dossier]:has([data-dossier-radio="7"]:checked) [data-dossier-tab="7"] {
+  display: none;
+}
+
+[data-dossier]:has([data-dossier-radio="0"]:focus-visible)
+  [data-dossier-panel="0"],
+[data-dossier]:has([data-dossier-radio="1"]:focus-visible)
+  [data-dossier-panel="1"],
+[data-dossier]:has([data-dossier-radio="2"]:focus-visible)
+  [data-dossier-panel="2"],
+[data-dossier]:has([data-dossier-radio="3"]:focus-visible)
+  [data-dossier-panel="3"],
+[data-dossier]:has([data-dossier-radio="4"]:focus-visible)
+  [data-dossier-panel="4"],
+[data-dossier]:has([data-dossier-radio="5"]:focus-visible)
+  [data-dossier-panel="5"],
+[data-dossier]:has([data-dossier-radio="6"]:focus-visible)
+  [data-dossier-panel="6"],
+[data-dossier]:has([data-dossier-radio="7"]:focus-visible)
+  [data-dossier-panel="7"] {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
+}

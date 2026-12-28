@@ -1,5 +1,5 @@
 /**
- * Prop types of the stepped score corner.
+ * Prop types of the score mark of a cover.
  *
  * @module shared/components/score-corner/types
  */
@@ -10,4 +10,6 @@ export interface ScoreCornerProps extends HTMLAttributes<'span'> {
   score: number | string
   /** `sm` for row thumbnails and other small covers. */
   size?: 'lg' | 'sm'
+  /** Stepped `corner` (default) or the square `chip` of the card tiles. */
+  shape?: 'corner' | 'chip'
 }

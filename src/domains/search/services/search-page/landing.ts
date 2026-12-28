@@ -10,6 +10,7 @@
  * alone ({@link listCards}).
  */
 import type { AnimeCard } from '@anime/types'
+import { singleFlight } from '@lib/cache/single-flight'
 import {
   CATALOG_SEARCH_TYPES,
   SEARCH_LANDING_LIST_LIMIT,
@@ -120,17 +121,28 @@ const listRecents = async (userId?: string): Promise<RecentSearch[]> => {
   return rows.flatMap(({ scope, query }) => (query ? [{ scope, query }] : []))
 }
 
-/** Loads the landing for a visitor (recents only when signed in). */
-export const loadLanding = async (userId?: string): Promise<LandingView> => {
-  const [trending, recents, counts, genres, topAnime] = await Promise.all([
+/** The parts that are the same for everybody. */
+const loadShared = async (): Promise<Omit<LandingView, 'recents'>> => {
+  const [trending, counts, genres, topAnime] = await Promise.all([
     searchTrendingService
       .list(SEARCH_LANDING_LIST_LIMIT)
       .then(({ value }) => addTrendingArtwork(value))
       .catch(() => []),
-    listRecents(userId).catch(() => []),
     countCatalogs(),
     loadGenres().catch(() => []),
     loadTopAnime().catch(() => []),
   ])
-  return { trending, recents, counts, genres, topAnime }
+  return { trending, counts, genres, topAnime }
+}
+
+/**
+ * Loads the landing for a visitor (recents only when signed in). Concurrent
+ * requests share one load of the public parts, so a cold cache is filled once.
+ */
+export const loadLanding = async (userId?: string): Promise<LandingView> => {
+  const [shared, recents] = await Promise.all([
+    singleFlight('search:landing', loadShared),
+    listRecents(userId).catch(() => []),
+  ])
+  return { ...shared, recents }
 }

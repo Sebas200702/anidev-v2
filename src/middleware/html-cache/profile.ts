@@ -16,6 +16,7 @@ import {
   NEWS_HTML_CACHE_PROFILE,
   NEWS_PATH,
   STATIC_PAGE_PATHS,
+  WELCOME_PATH,
 } from './constants'
 
 const isCatalogPath = (pathname: string) =>
@@ -32,7 +33,9 @@ const isCatalogPath = (pathname: string) =>
 export const resolveHtmlCacheProfile = (
   pathname: string
 ): PublicCacheProfile | undefined => {
-  if (pathname === HOME_PATH) return HOME_HTML_CACHE_PROFILE
+  if (pathname === HOME_PATH || pathname === WELCOME_PATH) {
+    return HOME_HTML_CACHE_PROFILE
+  }
   if (pathname === ANIME_LANDING_PATH) return ANIME_LANDING_CACHE_PROFILE
   if ((CALENDAR_PATHS as readonly string[]).includes(pathname)) {
     return ANIME_LANDING_CACHE_PROFILE

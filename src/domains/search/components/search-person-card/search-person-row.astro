@@ -1,0 +1,19 @@
+---
+/**
+ * SearchPersonRow — an artist or staff hit as a row ending in an arrow.
+ *
+ * @module domains/search/components/search-person-card/search-person-row
+ */
+import { MediaRow } from '@components/media-row'
+import type { SearchResultRow } from '@search/mappers/search-result-row'
+import { getPersonFacts } from './helpers'
+
+interface Props {
+  row: SearchResultRow
+}
+
+const { row } = Astro.props as Props
+const { kind, count } = getPersonFacts(row)
+---
+
+<MediaRow title={row.title} href={row.href ?? ''} imageUrl={row.imageUrl} badge={kind} meta={count} />

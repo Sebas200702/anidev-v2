@@ -35,7 +35,7 @@ export const shellShowcaseEntries: readonly ShowcaseEntry[] = [
   shellEntry(
     'header',
     'Header',
-    'Editorial masthead — the live instance is this page’s own.'
+    'One bar with the pixel edge — the live instance is this page’s own.'
   ),
   {
     slug: 'account-menu',
@@ -60,7 +60,7 @@ export const shellShowcaseEntries: readonly ShowcaseEntry[] = [
   shellEntry(
     'footer',
     'Footer',
-    'Brand line, section links and socials — also part of the shell.',
+    'Brand column on the pixel edge, link columns and legal block — also part of the shell.',
     Footer
   ),
   shellEntry(

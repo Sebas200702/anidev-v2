@@ -31,6 +31,7 @@
  */
 export const publicRoutes = [
   '/',
+  '/welcome',
   '/login',
   '/register',
   '/onboarding',

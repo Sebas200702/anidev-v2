@@ -54,7 +54,7 @@ export const detailTimelineEntries: readonly ShowcaseEntry[] = [
     title: 'AnimePlayerOrder',
     owner: 'anime',
     summary:
-      'Watch order under the episode player: numbered posters, Now watching and Full timeline.',
+      'Watch order under the episode player: numbered posters, Now watching and Full watch order.',
     component: AnimePlayerOrder,
     fixture: { entries: animeWatchOrderFixture, malId, slug },
     controls: [{ name: 'entries', label: 'Entries (JSON)', kind: 'json' }],
@@ -81,7 +81,7 @@ export const detailTimelineEntries: readonly ShowcaseEntry[] = [
     ),
     controls: [
       { name: 'timeline', label: 'Timeline (JSON)', kind: 'json' },
-      { name: 'fullHref', label: 'Full timeline href', kind: 'text' },
+      { name: 'fullHref', label: 'Full watch order href', kind: 'text' },
     ],
   },
   {

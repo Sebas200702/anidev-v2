@@ -12,7 +12,7 @@ import { MediaPlaceholder } from '@components/media-placeholder'
 import ShelfRail from './shelf-rail.astro'
 import type { ShelfRailProps } from './types'
 
-interface Props extends ShelfRailProps {
+interface Props extends Omit<ShelfRailProps, 'count'> {
   /** Sample tiles in the rail. */
   count: number
 }

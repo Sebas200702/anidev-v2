@@ -6,14 +6,18 @@
 import { aboutShowcaseEntries } from './entries-about'
 import { apiDocsShowcaseEntries } from './entries-api-docs'
 import { pictureCreditShowcaseEntries } from './entries-picture-credit'
+import { closingCtaShowcaseEntries } from './entries-closing-cta'
 import { contentShowcaseEntries } from './entries-content'
 import { continueShowcaseEntries } from './entries-continue'
 import { designSystemShowcaseEntries } from './entries-design-system'
+import { discordShowcaseEntries } from './entries-discord'
 import { feedbackShowcaseEntries } from './entries-feedback'
 import { genreShowcaseEntries } from './entries-genre'
 import { headingShowcaseEntries } from './entries-heading'
+import { infoCardShowcaseEntries } from './entries-info-card'
 import { iconShowcaseEntries } from './entries-icons'
 import { mediaShowcaseEntries } from './entries-media'
+import { orderListShowcaseEntries } from './entries-order-list'
 import { pixelArtShowcaseEntries } from './entries-pixel-art'
 import { placeholderShowcaseEntries } from './entries-placeholder'
 import { plateShowcaseEntries } from './entries-plate'
@@ -24,8 +28,8 @@ import { queueShowcaseEntries } from './entries-queue'
 import { shelfShowcaseEntries } from './entries-shelf'
 import { shellShowcaseEntries } from './entries-shell'
 import { statusShowcaseEntries } from './entries-status'
+import { cardPatternShowcaseEntries } from './entries-card-patterns'
 import { cardShowcaseEntries } from './entries-cards'
-import { tagGroupShowcaseEntries } from './entries-tag-group'
 import { textFieldShowcaseEntries } from './entries-text-field'
 import { viewSwitchShowcaseEntries } from './entries-view-switch'
 import type { ShowcaseEntry } from './types'
@@ -45,6 +49,8 @@ export const sharedShowcaseEntries: readonly ShowcaseEntry[] = [
   ...contentShowcaseEntries,
   ...pictureCreditShowcaseEntries,
   ...aboutShowcaseEntries,
+  ...closingCtaShowcaseEntries,
+  ...discordShowcaseEntries,
   ...apiDocsShowcaseEntries,
   ...designSystemShowcaseEntries,
   ...mediaShowcaseEntries,
@@ -55,13 +61,15 @@ export const sharedShowcaseEntries: readonly ShowcaseEntry[] = [
   ...queueShowcaseEntries,
   ...statusShowcaseEntries,
   ...cardShowcaseEntries,
+  ...cardPatternShowcaseEntries,
   ...genreShowcaseEntries,
-  ...tagGroupShowcaseEntries,
+  ...infoCardShowcaseEntries,
   ...viewSwitchShowcaseEntries,
   ...headingShowcaseEntries,
   ...pixelArtShowcaseEntries,
   ...iconShowcaseEntries,
   ...shelfShowcaseEntries,
+  ...orderListShowcaseEntries,
   ...continueShowcaseEntries,
   ...shellShowcaseEntries,
   ...feedbackShowcaseEntries,

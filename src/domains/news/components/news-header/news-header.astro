@@ -1,12 +1,14 @@
 ---
 /**
- * NewsHeader — title, today's date and the lead story.
+ * NewsHeader — title, today's date, the view switch of the stories and the
+ * lead story.
  *
  * @module domains/news/components/news-header
  * @remarks The server writes the UTC date; `news-time` rewrites it with the
  * viewer's.
  */
 import Picture from '@components/picture/picture.astro'
+import { ViewSwitch } from '@components/view-switch'
 import { NewsMeta } from '@news/components/news-meta'
 import type { NewsStory } from '@news/services/news-pages'
 import { monthShort, weekdayName } from '@news/utils/news-dates'
@@ -33,6 +35,7 @@ const { today, lead } = Astro.props as Props
       <span data-news-month class="text-brand-300">{monthShort(today)}</span>
     </p>
     <p class="text-on-surface-muted max-w-sm">Anime, manga and music news, next to everything our catalog knows about each title.</p>
+    <ViewSwitch name="news-view" class="self-start" />
   </div>
   {
     lead && (

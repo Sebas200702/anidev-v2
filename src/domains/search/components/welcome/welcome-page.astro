@@ -1,0 +1,49 @@
+---
+/**
+ * WelcomeSections — the product landing: fixed section order, rotating works.
+ *
+ * @module domains/search/components/welcome/welcome-page
+ * @remarks A section whose data is missing is not drawn.
+ *
+ * @example
+ * ```astro
+ * <WelcomeSections page={await welcomeService.getPage(request)} />
+ * ```
+ */
+import type { WelcomePage } from '@search/types'
+import WelcomeCalendar from './calendar.astro'
+import WelcomeCatalog from './catalog.astro'
+import WelcomeClosing from './closing.astro'
+import WelcomeFind from './find.astro'
+import WelcomeLanguages from './languages.astro'
+import WelcomeListen from './listen.astro'
+import WelcomeLists from './lists.astro'
+import WelcomeNews from './news.astro'
+import WelcomeOpening from './opening.astro'
+import WelcomeParty from './party.astro'
+import WelcomeRead from './read.astro'
+import WelcomeYours from './yours.astro'
+import { toCast } from './cast'
+
+interface Props {
+  page: WelcomePage
+}
+
+const { works, posters, songs, week, news } = (Astro.props as Props).page
+const cast = toCast(works)
+---
+
+<div class="flex flex-col gap-20 overflow-x-clip lg:gap-32">
+  <WelcomeOpening works={works} />
+  {cast && <WelcomeCatalog work={cast.catalog} cover={cast.cover.manga} song={songs[1]} />}
+  {cast && <WelcomeRead work={cast.read} covers={cast.readCovers} />}
+  {songs.length > 0 && <WelcomeListen songs={songs} />}
+  {cast && <WelcomeLanguages work={cast.languages} covers={cast.languageCovers} />}
+  {cast && <WelcomeParty work={cast.party} />}
+  {week.length > 0 && <WelcomeCalendar week={week} />}
+  {news.length > 0 && <WelcomeNews stories={news} />}
+  {posters.length > 0 && <WelcomeLists posters={posters} />}
+  {cast && <WelcomeFind shot={cast.shot.anime} found={cast.found.anime} />}
+  {posters.length > 0 && <WelcomeYours posters={posters} />}
+  <WelcomeClosing work={cast?.closing} />
+</div>

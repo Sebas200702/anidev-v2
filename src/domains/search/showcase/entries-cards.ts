@@ -10,10 +10,10 @@
  * @see {@link module:pages/showcase}
  */
 import SearchCharacterCard from '@search/components/search-character-card/search-character-card.astro'
+import SearchProducerCard from '@search/components/search-producer-card/search-producer-card.astro'
 import { searchCharacterCardFixture } from '@search/fixtures'
 import { SEARCH_CARD_CAST_ROLES } from '@search/constants'
 import type { ShowcaseEntry } from '@components/showcase'
-import { searchVoiceActorSchema } from '@search/schemas/catalog-search-card-schema'
 import { z } from 'zod'
 import { loadCharacterCard } from './loaders-cards'
 
@@ -27,7 +27,7 @@ export const searchCardShowcaseEntries: readonly ShowcaseEntry[] = [
     slug: 'search-character-card',
     title: 'SearchCharacterCard',
     owner: 'search',
-    summary: 'Portrait character card: cast role, name, Japanese voice actor.',
+    summary: 'The character alone: name, cast role and main anime.',
     component: SearchCharacterCard,
     fixture: { character: searchCharacterCardFixture },
     load: loadCharacterCard,
@@ -40,12 +40,7 @@ export const searchCardShowcaseEntries: readonly ShowcaseEntry[] = [
         options: SEARCH_CARD_CAST_ROLES,
       },
       { name: 'character.imageUrl', label: 'Image URL', kind: 'text' },
-      {
-        name: 'character.voiceActors',
-        label: 'Voice actors (JSON)',
-        kind: 'json',
-        schema: z.array(searchVoiceActorSchema),
-      },
+      { name: 'character.animeCount', label: 'Anime count', kind: 'number' },
       {
         name: 'character.anime',
         label: 'Best-known anime (JSON)',
@@ -54,9 +49,32 @@ export const searchCardShowcaseEntries: readonly ShowcaseEntry[] = [
       },
     ],
     presets: [
-      { label: 'no cast', values: { 'character.voiceActors': '[]' } },
+      { label: 'no image', values: { 'character.imageUrl': '' } },
       { label: 'no anime', values: { 'character.anime': 'null' } },
     ],
+    stageClass: 'max-w-40',
+  },
+  {
+    slug: 'search-producer-card',
+    title: 'SearchProducerCard',
+    owner: 'search',
+    summary: 'Studio or magazine card: square logo, kind and title count.',
+    component: SearchProducerCard,
+    fixture: {
+      row: {
+        title: 'Toei Animation',
+        tag: 'STUDIO',
+        meta: '1,005 TITLES',
+        imageUrl: '/placeholder.webp',
+      },
+    },
+    controls: [
+      { name: 'row.title', label: 'Name', kind: 'text' },
+      { name: 'row.tag', label: 'Kind', kind: 'text' },
+      { name: 'row.meta', label: 'Facts', kind: 'text' },
+      { name: 'row.imageUrl', label: 'Logo URL', kind: 'text' },
+    ],
+    presets: [{ label: 'no logo', values: { 'row.imageUrl': '' } }],
     stageClass: 'max-w-40',
   },
 ]

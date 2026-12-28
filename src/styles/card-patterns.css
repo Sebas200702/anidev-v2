@@ -1,0 +1,150 @@
+/* The two card patterns (boards `Cards-final-1` and `Cards-final-5`).
+   Tile: large art with pixel corners, the details below it, outside the art.
+   Row: small art with plain edges, title, meta line and a right end.
+   Unlayered like cards.css. Markup: `CardTile` and `CardRow`. */
+:root {
+  --card-pixels: polygon(
+    0 6px,
+    3px 6px,
+    3px 3px,
+    6px 3px,
+    6px 0,
+    calc(100% - 6px) 0,
+    calc(100% - 6px) 3px,
+    calc(100% - 3px) 3px,
+    calc(100% - 3px) 6px,
+    100% 6px,
+    100% calc(100% - 6px),
+    calc(100% - 3px) calc(100% - 6px),
+    calc(100% - 3px) calc(100% - 3px),
+    calc(100% - 6px) calc(100% - 3px),
+    calc(100% - 6px) 100%,
+    6px 100%,
+    6px calc(100% - 3px),
+    3px calc(100% - 3px),
+    3px calc(100% - 6px),
+    0 calc(100% - 6px)
+  );
+}
+
+/* ── Shared text and chip ───────────────────────────────────────────────── */
+.card-title {
+  overflow-wrap: anywhere;
+  color: var(--color-on-surface);
+  font: 700 0.875rem / 1.3 var(--font-heading);
+}
+.card-meta {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--color-on-surface-muted);
+  font: 400 0.6875rem / 1.5 var(--font-label);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.card-chip {
+  position: absolute;
+  z-index: 2;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--color-neutral-950) 75%, transparent);
+  color: var(--color-neutral-50);
+  font: 700 0.6875rem / 1 var(--font-label);
+  font-variant-numeric: tabular-nums;
+}
+.card-chip svg {
+  width: 11px;
+  height: 11px;
+}
+.card-chip-end {
+  right: 8px;
+  bottom: 8px;
+}
+
+/* ── Tile ───────────────────────────────────────────────────────────────── */
+.card-art {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 2 / 3;
+  background: var(--color-surface-raised);
+  clip-path: var(--card-pixels);
+}
+.card-square {
+  aspect-ratio: 1;
+}
+.card-wide {
+  aspect-ratio: 16 / 9;
+}
+/* A book: its lettered spine and the edge of the pages. */
+.card-vol {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  aspect-ratio: 2 / 3;
+  border-right: 3px solid var(--color-neutral-300);
+  clip-path: var(--card-pixels);
+}
+.card-vol > .card-art {
+  height: 100%;
+  aspect-ratio: auto;
+  clip-path: none;
+}
+.card-spine {
+  height: 0;
+  min-height: 100%;
+  overflow: hidden;
+  padding: 8px 0;
+  writing-mode: vertical-rl;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  background: var(--color-neutral-700);
+  color: var(--color-neutral-50);
+  font: 700 0.625rem / 18px var(--font-heading);
+  letter-spacing: 0.06em;
+}
+/* The contour follows the pixel corners: a filter on the frame around them. */
+.card-frame {
+  --card-ring: var(--color-neutral-400);
+  display: block;
+}
+.card-tile:hover .card-frame,
+.card-tile:has(:focus-visible) .card-frame,
+.card-tile:has([aria-current="true"]) .card-frame {
+  filter: drop-shadow(2px 0 0 var(--card-ring))
+    drop-shadow(-2px 0 0 var(--card-ring)) drop-shadow(0 2px 0 var(--card-ring))
+    drop-shadow(0 -2px 0 var(--card-ring));
+}
+.card-tile:has(:focus-visible) .card-frame {
+  --card-ring: var(--color-focus);
+}
+.card-tile:has([aria-current="true"]) .card-frame {
+  --card-ring: var(--color-brand-400);
+}
+.card-tile:has(:focus-visible) .card-title,
+.card-tile:has([aria-current="true"]) .card-title {
+  color: var(--color-focus);
+}
+
+/* Mixed continue rail: one art height, each card as wide as its art. */
+.continue-book {
+  width: calc(var(--continue-art, 11.25rem) * 2 / 3 + 21px);
+}
+.continue-book .card-vol {
+  height: var(--continue-art, 11.25rem); /* replaces the 2:3 of the whole */
+  aspect-ratio: auto;
+}
+[data-continue-rail="all"] [data-rail-track] {
+  --continue-art: 9.375rem;
+  grid-auto-columns: max-content;
+}
+[data-continue-rail="all"] [data-continue-card="anime"] {
+  width: calc(var(--continue-art) * 16 / 9);
+}
+@media (min-width: 48rem) {
+  [data-continue-rail="all"] [data-rail-track] {
+    --continue-art: 11.25rem;
+  }
+}

@@ -9,6 +9,7 @@ describe('getDetailSectionJapanese', () => {
     expect(getDetailSectionJapanese('music')).toBe('音楽')
     expect(getDetailSectionJapanese('media')).toBe('メディア')
     expect(getDetailSectionJapanese('related')).toBe('関連作品')
+    expect(getDetailSectionJapanese('timeline')).toBe('視聴順')
     expect(getDetailSectionJapanese('trailer')).toBe('予告編')
   })
 

@@ -21,13 +21,15 @@
  * @see {@link ArtistDetailsProps}
  */
 import { PictureCredit } from '@components/picture-credit'
-import { EntityPage } from '@components/entity-page'
+import { EntityPage, EntitySection } from '@components/entity-page'
+import { AboutText } from '@people/components/about-text'
 import {
   buildArtistTabHref,
   getAvailableArtistTabs,
 } from '@music/utils/artist-page-tab'
 import ArtistAside from './artist-aside.astro'
 import ArtistPanel from './artist-panel.astro'
+import WikipediaCredit from './wikipedia-credit.astro'
 import {
   buildArtistKicker,
   buildArtistStat,
@@ -49,6 +51,7 @@ const tabs = getAvailableArtistTabs({
   href: buildArtistTabHref({ id: artist.id, slug, tab: link.id }),
 }))
 const portrait = getArtistPortrait(artist)
+const hasLead = tab === 'overview' && Boolean(artist.about)
 ---
 
 <EntityPage
@@ -64,23 +67,28 @@ const portrait = getArtistPortrait(artist)
   tabs={tabs}
   activeTab={tab}
   label="Artist"
+  hasLead={hasLead}
 >
   <slot name="actions" slot="actions" />
   {artist.pictureCredit && <PictureCredit slot="picture-credit" credit={artist.pictureCredit} />}
-  <Fragment slot="aside">
-    <ArtistAside
-      artist={artist}
-      slug={slug}
-      voiceRoles={voiceRoles}
-      isTmdbSourced={isTmdbSourced}
-    />
-  </Fragment>
+  <ArtistAside
+    slot="aside"
+    artist={artist}
+    slug={slug}
+    voiceRoles={voiceRoles}
+    isTmdbSourced={isTmdbSourced}
+  />
+  {hasLead && (
+    <EntitySection slot="lead" id="about" title="About" kanji="紹介">
+      <AboutText id="about" text={artist.about ?? ''} links={descriptionLinks} />
+      {artist.aboutUrl && <WikipediaCredit href={artist.aboutUrl} />}
+    </EntitySection>
+  )}
   <ArtistPanel
     tab={tab}
     slug={slug}
     artist={artist}
     sections={sections}
     page={page}
-    descriptionLinks={descriptionLinks}
   />
 </EntityPage>

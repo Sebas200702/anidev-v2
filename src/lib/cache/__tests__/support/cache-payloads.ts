@@ -17,9 +17,13 @@ import {
   animeStaffFixture,
   animeTimelineFixture,
 } from '@anime/fixtures'
+import { welcomePoolFixture } from '@search/fixtures/welcome'
 import { newsArticleRowFixture, newsCardFixture } from '@news/fixtures'
 import { musicLandingFixture } from '@music/fixtures/music-landing'
-import { mangaLandingFixture } from '@manga/fixtures/manga-landing'
+import {
+  mangaLandingFixture,
+  todayChaptersFixture,
+} from '@manga/fixtures/manga-landing'
 import { mangaCalendarFixture } from '@manga/fixtures/manga-calendar'
 import type { AuthArtworkSlide } from '@auth/mappers/auth-artwork'
 import {
@@ -71,6 +75,7 @@ export const GUARDED_PAYLOADS: Partial<Record<CacheVersionName, unknown>> = {
   animeFull: animeFullFixture,
   newsArticle: newsArticleRowFixture,
   newsList: { items: [newsCardFixture], total: 1 },
+  welcome: welcomePoolFixture,
   animeCharacters: animeCharactersFixture,
   animeStaff: animeStaffFixture,
   animeList: animeCardFixture,
@@ -90,7 +95,8 @@ export const GUARDED_PAYLOADS: Partial<Record<CacheVersionName, unknown>> = {
   authArtwork: [authArtworkSlide],
   animeFeature: { ...animeFeatureFixture, release: episodeRelease },
   musicLanding: musicLandingFixture,
-  mangaLanding: mangaLandingFixture,
+  mangaLanding: { landing: mangaLandingFixture, today: todayChaptersFixture },
+  mangaTicket: mangaLandingFixture.shelf,
   animeCalendar: {
     week: calendarWeekFixture,
     season: calendarSeasonFixture,
@@ -117,7 +123,10 @@ export const GUARDED_PAYLOADS: Partial<Record<CacheVersionName, unknown>> = {
   mangaDetail: mangaDetailsFixture,
   mangaFull: mangaHeroFixture,
   mangaList: mangaCardFixture,
-  searchAll: searchAllGroupsFixture,
+  // Keyed by catalog: an array is fingerprinted by its first element alone.
+  searchAll: Object.fromEntries(
+    searchAllGroupsFixture.map((group) => [group.type, group])
+  ),
   characterProfile: characterProfileFixture,
   personProfile: personProfileFixture,
   peopleMedia: mediaItemsFixture(1),
@@ -157,6 +166,7 @@ export const UNGUARDED: readonly CacheVersionName[] = [
   'searchFacetCounts',
   'searchPopularGenres',
   'catalogStats',
+  'homeShelves',
   'searchProducers',
   'characterSearch',
   'characterBrowseCount',

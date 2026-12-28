@@ -1,0 +1,39 @@
+---
+/**
+ * TicketFace — the printed ticket of one pick, or the blank one.
+ *
+ * @module domains/party/components/party-ticket/ticket-face
+ */
+import Picture from '@components/picture/picture.astro'
+import type { TicketPick } from './types'
+
+interface Props {
+  pick?: TicketPick
+  class?: string
+}
+
+const { pick, class: className } = Astro.props
+const cells = Array.from({ length: 8 })
+---
+
+<div class:list={['flex-col lg:flex-row', className]}>
+  <div class="flex min-w-0 flex-1 flex-col">
+    <span class="relative hidden h-58 overflow-hidden bg-[repeating-linear-gradient(45deg,var(--color-neutral-200)_0_14px,var(--color-neutral-100)_14px_28px)] lg:block">
+      {pick && <Picture imageUrl={pick.imageUrl} alt="" width={720} height={240} sizes="40vw" widths={[480, 720]} imageStyles="size-full object-cover" />}
+    </span>
+    <div class="flex flex-col gap-2 p-4 lg:p-5">
+      <p class="font-label text-11 font-bold tracking-[0.2em] uppercase">{pick ? `AniParty · ${pick.label} room` : 'AniParty'}</p>
+      <p class:list={['font-heading text-22 truncate leading-tight font-bold lg:text-4xl', !pick && 'text-neutral-600']}>{pick ? pick.title : 'Pick a title'}</p>
+      {pick && <p class="font-heading truncate text-15 font-bold">{pick.detail}</p>}
+      <span aria-hidden="true" class="flex gap-1 lg:gap-1.5">
+        {cells.map((_, index) => <span class:list={['h-10 w-7 border-2 border-neutral-950 lg:h-14 lg:w-11', index === 4 && 'ml-2']} />)}
+      </span>
+      <p class="text-13 font-semibold">{pick ? 'The code appears when the room opens.' : 'Three to choose from.'}</p>
+    </div>
+  </div>
+  <div class="hidden w-36 shrink-0 flex-col items-center justify-between gap-4 border-l-3 border-dashed border-neutral-500 py-5 text-center lg:flex">
+    <p class="font-label text-11 font-bold tracking-[0.15em] uppercase">Friend's<br />stub</p>
+    <p aria-hidden="true" class="font-heading text-brand-700 text-5xl font-bold uppercase [writing-mode:vertical-rl]">Admit one</p>
+    <p class="min-h-10 px-2 text-13 font-semibold">{pick && 'Free account to go in'}</p>
+  </div>
+</div>

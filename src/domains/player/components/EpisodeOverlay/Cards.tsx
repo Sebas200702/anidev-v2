@@ -3,17 +3,13 @@
  *
  * @module domains/player/components/EpisodeOverlay/Cards
  * @remarks
- * 300px wide, `surface/92` fill, 2px `neutral-700` border; the countdown is a
- * thin accent line (top of the resume card, bottom of the next thumbnail). Copy is plain product language.
+ * Artwork, two lines and the tickets on a solid ground (`CardBody`); the
+ * countdown is a thin line at the foot of the card. Copy is plain product
+ * language.
  * With auto-play next off the next card only suggests: no countdown.
  */
-import { Picture } from '@components/picture/Picture'
-import {
-  CardShell,
-  COMPACT_TICKET,
-  GHOST_TICKET,
-  LIGHT_TICKET,
-} from './Tickets'
+import { CARD_GROUND, CardBody } from './CardBody'
+import { COMPACT_TICKET, GHOST_TICKET, LIGHT_TICKET } from './Tickets'
 
 /** Props of {@link NextEpisodeCard}. */
 export interface NextEpisodeCardProps {
@@ -46,32 +42,15 @@ export function NextEpisodeCard({
   let playLabel = 'Play next'
   if (isAsking) playLabel = 'Keep watching'
   else if (isAuto) playLabel = `Play now · ${seconds} s`
+  const kicker = isAsking ? 'Still there?' : 'Next'
   return (
-    <CardShell>
-      <div className="flex items-center gap-2.5">
-        <div className="bg-surface-raised relative aspect-video w-24 shrink-0 overflow-hidden rounded-editorial">
-          {imageUrl ? (
-            <Picture imageUrl={imageUrl} alt="" imageStyles="size-full" />
-          ) : null}
-          {isAuto ? (
-            <i
-              aria-hidden="true"
-              style={{ width: `${Math.max(remaining, 0) * 100}%` }}
-              className="bg-brand-300 absolute bottom-0 left-0 block h-0.75"
-            />
-          ) : null}
-        </div>
-        <div className="flex min-w-0 flex-1 flex-col">
-          <span className="font-label text-editorial-ink text-10 tracking-[0.16em] whitespace-nowrap uppercase">
-            {isAsking ? 'Still there?' : 'Next'}
-            {number !== undefined && ` · Ep. ${number}`}
-          </span>
-          <span className="truncate text-13 font-bold text-neutral-50">
-            {title}
-          </span>
-        </div>
-      </div>
-      <div className="flex items-center gap-2">
+    <div className={CARD_GROUND}>
+      <CardBody
+        imageUrl={imageUrl}
+        meta={number === undefined ? kicker : `${kicker} · Ep. ${number}`}
+        title={title}
+        remaining={isAuto ? remaining : undefined}
+      >
         <button
           type="button"
           className={`${LIGHT_TICKET} ${COMPACT_TICKET} flex-1 justify-center`}
@@ -86,7 +65,7 @@ export function NextEpisodeCard({
         >
           Cancel
         </button>
-      </div>
-    </CardShell>
+      </CardBody>
+    </div>
   )
 }

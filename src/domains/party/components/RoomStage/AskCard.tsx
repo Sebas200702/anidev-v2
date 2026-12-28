@@ -4,6 +4,7 @@
  * @module domains/party/components/RoomStage/AskCard
  */
 import { PartyAvatar, type PartyFace } from '@party/components/PartyAvatar'
+import { NOTE_CARD } from './note'
 
 export interface AskCardProps {
   person: PartyFace
@@ -14,9 +15,9 @@ export interface AskCardProps {
 
 export function AskCard({ person, what, onAnswer }: Readonly<AskCardProps>) {
   return (
-    <div className="rounded-editorial bg-scrim/95 pointer-events-auto flex w-80 max-w-full flex-col gap-3 border-2 border-dashed border-neutral-50 p-3.5 text-neutral-50">
+    <div className={NOTE_CARD}>
       <p className="flex items-center gap-2.5 text-sm">
-        <PartyAvatar {...person} />
+        <PartyAvatar {...person} size="md" />
         <span className="line-clamp-2 min-w-0">
           <b>{person.name}</b> wants to {what}
         </span>

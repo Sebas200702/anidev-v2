@@ -1,0 +1,53 @@
+/* What the home sections share: the full-width lead pieces' bleed, their
+   headings and chips, and the "More shelves" rule. Imported by the components that use it, so only the home loads it;
+   each block's own shape sits beside its component. */
+[data-home-bleed] {
+  --home-bleed: max(var(--page-gutter), calc((100vw - 120rem) / 2));
+  margin-inline: calc(-1 * var(--home-bleed));
+  contain-intrinsic-size: auto 660px;
+}
+
+.home-lead-heading {
+  padding-inline: var(--home-bleed, 0px);
+}
+
+.home-lead-chip {
+  width: fit-content;
+  max-width: 100%;
+  padding: 6px 10px;
+  border-radius: var(--radius-editorial);
+  color: var(--color-on-surface);
+  font: 700 0.75rem / 1.4 var(--font-label);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.home-lead-facts {
+  font: 700 0.75rem / 1.6 var(--font-label);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+/* ── More shelves ───────────────────────────────────────────────────────── */
+.home-more {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  color: var(--color-on-surface-muted);
+  font: 700 0.75rem / 1 var(--font-label);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  contain-intrinsic-size: auto 16px;
+
+  &::before,
+  &::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--color-border);
+  }
+
+  &[hidden] {
+    display: none;
+  }
+}

@@ -25,7 +25,7 @@ const sqlOf = async (method: 'findDemographics' | 'findTypes') => {
 }
 
 const HAS_COVER =
-  /EXISTS \(SELECT 1 FROM manga_media mm WHERE mm\.manga_id = (x|m)\.mal_id AND mm\.media_type = 'cover'\)/g
+  /EXISTS \(SELECT 1 FROM manga_media mm WHERE mm\.manga_id = (x|manga)\.mal_id AND mm\.media_type = 'cover'\)/g
 
 describe('mangaLandingRepository covers', () => {
   it.each(['findDemographics', 'findTypes'] as const)(
@@ -49,5 +49,31 @@ describe('mangaLandingRepository magazines', () => {
     expect(sql).toContain('NOT EXISTS ( SELECT 1 FROM producer_title other')
     expect(sql).toContain('count(*)::int AS count')
     expect(sql).toMatch(/ORDER BY g\.readers DESC NULLS LAST, g\.producer_id/)
+  })
+})
+
+describe('mangaLandingRepository shelf', () => {
+  const shelfSql = async () => {
+    await repo.findShelf(20)
+    const query = (execute.mock.calls.at(-1) as unknown as [SQL])[0]
+    return new PgDialect().sqlToQuery(query)
+  }
+
+  it('keeps the safety floor and counts no chapters', async () => {
+    const { sql, params } = await shelfSql()
+
+    expect(sql).toContain('.is_adult')
+    expect(sql).not.toContain('count(DISTINCT')
+    expect(params).toContain(20)
+  })
+
+  it('picks the first chapter of the language the reader opens by default', async () => {
+    const sql = (await shelfSql()).sql.replace(/\s+/g, ' ')
+
+    expect(sql).toContain(
+      'GROUP BY c.language ORDER BY count(*) DESC, c.language LIMIT 1'
+    )
+    expect(sql).toContain('c.language = l.language ORDER BY c.number LIMIT 1')
+    expect(sql).not.toContain('OVER (PARTITION BY')
   })
 })

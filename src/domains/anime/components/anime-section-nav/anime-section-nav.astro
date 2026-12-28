@@ -41,7 +41,10 @@ const tabs = sections.map((section) => ({
 <script>
   import { initMediaGallery } from '@anime/components/anime-media-gallery/script'
   import { initThemePlayer } from '@anime/components/theme-player/script'
+  import { ANIME_TAB_SWAPPED_EVENT } from '@anime/utils/anime-detail-tab'
   import { watchTabBars } from '@components/entity-page/tab-scroll'
+  import { showCurrentStep } from '@components/order-path/script'
+  import '@components/shelf-rail/client'
   import { initImageViewers } from '@components/image-viewer/script'
   import { initAnimeTabs } from './script'
 
@@ -56,6 +59,9 @@ const tabs = sections.map((section) => ({
     ]
     return () => disposers.forEach((dispose) => dispose())
   }
+
+  // A swapped-in Watch order opens on the current title.
+  document.addEventListener(ANIME_TAB_SWAPPED_EVENT, () => showCurrentStep())
 
   watchTabBars()
   let dispose = init()

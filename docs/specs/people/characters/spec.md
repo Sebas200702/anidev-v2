@@ -105,3 +105,21 @@ other entity tabs.
 
 - **WHEN** the character has no stored image and `/character/:malId/:slug/media` is requested
 - **THEN** the response redirects (302) to Overview
+
+### Requirement: Character page layout
+
+The Overview tab SHALL list, in order, the profile prose, the voice actors, the
+appearances and the media gallery, in card grids four wide on desktop, and end
+there, with no closing call to action on any tab. From `lg` the information card
+sits beside them; below it, the card follows the profile.
+
+#### Scenario: Character with a profile on a phone
+
+- **WHEN** the Overview is narrower than `lg`
+- **THEN** the information card follows the profile and precedes the other
+  sections, in the page's reading order
+
+#### Scenario: Character without a profile
+
+- **WHEN** the character has no profile prose
+- **THEN** the information card follows the last section on a phone
