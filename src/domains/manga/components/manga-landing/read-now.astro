@@ -7,7 +7,7 @@
  */
 import { CardRow } from '@components/card-row'
 import Picture from '@components/picture/picture.astro'
-import { PixelScene } from '@components/pixel-scene'
+import { PixelSceneFile } from '@components/pixel-scene'
 import { SectionHeading } from '@components/section-heading'
 import { SectionViewAll } from '@components/section-view-all'
 import { buildCatalogHref } from '@utils/entity-route'
@@ -33,7 +33,7 @@ const { items, allHref } = Astro.props as Props
             </li>
           ))}
         </ul>
-        <PixelScene name="manga-landing" class="w-62 justify-self-center sm:w-93" />
+        <PixelSceneFile name="manga-landing" class="w-62 justify-self-center sm:w-93" />
       </div>
       <SectionViewAll title="Readable manga" href={allHref} label="All readable" placement="below" variant="text" />
     </section>

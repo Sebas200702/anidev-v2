@@ -1,5 +1,5 @@
 /* What the home sections share: the full-width lead pieces' bleed, their
-   headings and chips, and the "More shelves" rule. Imported by global.css;
+   headings and chips, and the "More shelves" rule. Imported by the components that use it, so only the home loads it;
    each block's own shape sits beside its component. */
 [data-home-bleed] {
   --home-bleed: max(var(--page-gutter), calc((100vw - 120rem) / 2));

@@ -7,9 +7,12 @@
  * @remarks Edge cached (see `@middleware/html-cache`): it carries the chapters
  * of the dates around the render and the browser shows the viewer's.
  */
+import ImagePreload from '@components/picture/preload.astro'
 import { config } from '@config/index'
 import Base from '@layouts/base-layout.astro'
 import {
+  PULLED_COVER_SIZES,
+  PULLED_COVER_WIDTHS,
   Adaptations,
   ByReader,
   ByType,
@@ -46,6 +49,9 @@ try {
 ---
 
 <Base {...getLandingMetadata('/manga', config.baseUrl)} imageUrl={config.baseImage}>
+  {data?.hero.featured && (
+    <ImagePreload slot="head" url={data.hero.featured.imageUrl} sizes={PULLED_COVER_SIZES} widths={PULLED_COVER_WIDTHS} />
+  )}
   {
     data ? (
       <>

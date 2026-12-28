@@ -16,6 +16,7 @@ import { Icon } from '@components/icon'
 import { IconArrowRight } from '@components/icon/icons'
 import { MediaPlaceholder } from '@components/media-placeholder'
 import Picture from '@components/picture/picture.astro'
+import { MEDIA_THUMB_WIDTHS } from '@utils/media-variant'
 
 interface Props {
   title: string
@@ -33,7 +34,7 @@ const { title, href, imageUrl, summary } = Astro.props as Props
     <span class="bg-surface-raised rounded-editorial relative block h-26 w-18 flex-none overflow-hidden">
       {
         imageUrl ? (
-          <Picture imageUrl={imageUrl} alt="" width={72} height={104} imageStyles="size-full object-cover" />
+          <Picture imageUrl={imageUrl} alt="" width={72} height={104} sizes="72px" widths={MEDIA_THUMB_WIDTHS} imageStyles="size-full object-cover" />
         ) : (
           <MediaPlaceholder kind="anime-poster" tier="small" />
         )

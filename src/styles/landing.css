@@ -1,6 +1,7 @@
 /* The openings of the anime and music landings and the manga top rated piece
    (boards `Anime-landing`, `Manga-landing`, `Music-landing`): the pieces where
-   the accent ground and the diagonals are allowed. Static. */
+   the accent ground and the diagonals are allowed. Static. Imported by
+   those three components, so only their pages load it. */
 .lead-piece {
   container-type: inline-size;
   overflow-x: clip;

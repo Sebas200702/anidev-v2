@@ -21,6 +21,10 @@ describe('chunk groups', () => {
     ])
     expect(CLIENT_CHUNK_GROUPS.map((group) => group.name)).toEqual([
       'preload-helper',
+      'icons',
+      'anime-pages',
+      'catalog-pages',
+      'onboarding',
       'shell',
       'shared',
     ])
@@ -31,12 +35,13 @@ describe('chunk groups', () => {
     ['/app/node_modules/zustand/esm/react.mjs', 'zustand-store'],
     [
       '/app/node_modules/@tabler/icons-react/dist/esm/createReactComponent.mjs',
-      'tabler-icon-base',
+      'icons',
     ],
-    [
-      '/app/node_modules/@tabler/icons-react/dist/esm/icons/IconX.mjs',
-      'shared',
-    ],
+    ['/app/node_modules/@tabler/icons-react/dist/esm/icons/IconX.mjs', 'icons'],
+    ['/app/src/domains/anime/utils/calendar-time/util.ts', 'anime-pages'],
+    ['/app/src/domains/music/components/music-cta/save.ts', 'catalog-pages'],
+    ['/app/src/domains/user/components/onboarding-theme/x.ts', 'onboarding'],
+    ['/app/src/domains/music/utils/music-item.ts', 'shared'],
     ['\0vite/preload-helper.js', 'preload-helper'],
     ['/app/src/shared/components/toaster/store.ts', 'shell'],
     ['/app/src/domains/settings/utils/sync-mode/util.ts', 'shell'],
@@ -51,10 +56,14 @@ describe('chunk groups', () => {
     expect(groupOf('/app/node_modules/hls.js/dist/hls.mjs')).toBeUndefined()
   })
 
-  it('only merges modules that many entries already import', () => {
+  it('merges icons and page helpers from two importers, the rest from eight', () => {
     const merged = ALL.filter((group) => 'minShareCount' in group)
 
     expect(merged.map((group) => [group.name, group.minShareCount])).toEqual([
+      ['icons', 2],
+      ['anime-pages', 2],
+      ['catalog-pages', 2],
+      ['onboarding', 2],
       ['shell', 8],
       ['shared', 8],
     ])

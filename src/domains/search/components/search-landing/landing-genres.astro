@@ -7,6 +7,7 @@
 import Picture from '@components/picture/picture.astro'
 import { SectionHeading } from '@components/section-heading'
 import { SectionViewAll } from '@components/section-view-all'
+import { MEDIA_THUMB_WIDTHS } from '@utils/media-variant'
 import type { LandingLink } from './types'
 
 interface Props {
@@ -30,7 +31,7 @@ const title = 'Popular anime genres'
           </span>
           {imageUrl && (
             <span class="rounded-editorial relative h-15.5 w-7.5 shrink-0 self-center overflow-hidden md:w-11">
-              <Picture imageStyles="size-full" imageUrl={imageUrl} smallImageUrl={imageUrl} width={44} height={62} alt="" />
+              <Picture imageStyles="size-full" imageUrl={imageUrl} smallImageUrl={imageUrl} width={44} height={62} sizes="(min-width: 768px) 44px, 30px" widths={MEDIA_THUMB_WIDTHS} alt="" />
             </span>
           )}
         </a>

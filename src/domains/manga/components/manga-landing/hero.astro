@@ -12,6 +12,7 @@ import { picturePriority } from '@components/picture/priority'
 import { buildCatalogHref } from '@utils/entity-route'
 import { toLqipUrl } from '@utils/media-variant'
 import { formatPersonName } from '@utils/person-name'
+import { PULLED_COVER_SIZES, PULLED_COVER_WIDTHS } from './hero-image'
 import type { MangaLandingHeroProps as Props } from './types'
 
 const { total, featured, author, covers, searchHref } = Astro.props as Props
@@ -60,7 +61,7 @@ const shelves = [covers.slice(0, 5), covers.slice(5, 10)]
       featured && (
         <a href={href} tabindex="-1" aria-hidden="true" class="border-surface-overlay shrink-0 lg:w-[calc(28.5%+1.125rem)] lg:border-b-8 lg:pr-1 lg:pl-3.5">
           <span class="manga-spine-pulled mb-3 block aspect-2/3 w-46 overflow-hidden lg:w-full">
-            <Picture imageUrl={featured.imageUrl} smallImageUrl={toLqipUrl(featured.imageUrl)} alt="" imageStyles="size-full object-cover" sizes="(min-width: 1536px) 19rem, (min-width: 1024px) 18vw, 11.5rem" widths={[192, 320, 480, 640]} loading="eager" fetchPriority="high" />
+            <Picture imageUrl={featured.imageUrl} smallImageUrl={toLqipUrl(featured.imageUrl)} alt="" imageStyles="size-full object-cover" sizes={PULLED_COVER_SIZES} widths={PULLED_COVER_WIDTHS} loading="eager" fetchPriority="high" />
           </span>
         </a>
       )

@@ -23,6 +23,7 @@ type Props = EntityContent & {
   placeholder: MediaPlaceholderKind
   meta: readonly MetaItem[]
 }
+import { MEDIA_THUMB_WIDTHS } from '@utils/media-variant'
 
 const {
   title,
@@ -68,7 +69,7 @@ const isVolume = placeholder === 'manga-cover'
           <li>
             <a href={thumb.href} title={thumb.title} class="bg-surface focus-visible:outline-focus block size-13 overflow-hidden rounded-editorial focus-visible:outline-2 focus-visible:outline-offset-2">
               {thumb.imageUrl ? (
-                <Picture imageUrl={thumb.imageUrl} alt={thumb.title} width={52} height={52} imageStyles="size-full" />
+                <Picture imageUrl={thumb.imageUrl} alt={thumb.title} width={52} height={52} sizes="52px" widths={MEDIA_THUMB_WIDTHS} imageStyles="size-full" />
               ) : (
                 <MediaPlaceholder kind="music-cover" tier="small" />
               )}

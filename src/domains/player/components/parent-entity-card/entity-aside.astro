@@ -18,6 +18,7 @@ type Props = EntityContent & {
   placeholder: MediaPlaceholderKind
   meta: readonly MetaItem[]
 }
+import { MEDIA_THUMB_WIDTHS } from '@utils/media-variant'
 
 const { title, titleEnglish, titleJapanese, href, imageUrl, meta, synopsis: text, cta, placeholder } =
   Astro.props as Props
@@ -29,7 +30,7 @@ const facts = meta.map(({ label }) => label).join(' · ')
     <span class="bg-surface-raised rounded-editorial relative block h-21 w-14 flex-none overflow-hidden">
       {
         imageUrl ? (
-          <Picture imageUrl={imageUrl} alt="" width={56} height={84} imageStyles="size-full object-cover" />
+          <Picture imageUrl={imageUrl} alt="" width={56} height={84} sizes="56px" widths={MEDIA_THUMB_WIDTHS} imageStyles="size-full object-cover" />
         ) : (
           <MediaPlaceholder kind={placeholder} tier="small" />
         )

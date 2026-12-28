@@ -9,6 +9,8 @@
  * the browser picks those that have aired and those still to air.
  */
 import {
+  HERO_BANNER_SIZES,
+  HERO_BANNER_WIDTHS,
   AiringNext,
   AnimeDecades,
   AnimeGenres,
@@ -21,6 +23,7 @@ import {
 import { AnimeCta } from '@anime/components/anime-cta'
 import { animeLandingService } from '@anime/services/anime-landing'
 import { loadAnimeLanding } from '@anime/services/anime-landing-page'
+import ImagePreload from '@components/picture/preload.astro'
 import { config } from '@config/index'
 import Base from '@layouts/base-layout.astro'
 import { getAnimeSeason } from '@layouts/components/header/season'
@@ -47,6 +50,9 @@ try {
 ---
 
 <Base {...getLandingMetadata('/anime', config.baseUrl)} imageUrl={config.baseImage}>
+  {data?.hero.feature && (
+    <ImagePreload slot="head" url={data.hero.feature.bannerUrl} sizes={HERO_BANNER_SIZES} widths={HERO_BANNER_WIDTHS} />
+  )}
   {
     data ? (
       <>

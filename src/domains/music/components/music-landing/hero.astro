@@ -6,12 +6,14 @@
  * @module domains/music/components/music-landing/hero
  * @remarks Full bleed: the page places it outside its gutter.
  */
+import '@styles/landing.css'
 import { Icon } from '@components/icon'
 import { IconPlayerPlay, IconSearch } from '@components/icon/icons'
 import { QueueAddButton } from '@components/queue-add-button'
 import { getMusicRoute } from '@player/utils/music-item'
 import { SongArt } from '@search/components/song-parts'
 import { getRowQueueRequest } from '@search/utils/row-queue-request'
+import { HERO_SLEEVE_SIZES } from './hero-image'
 import HeroRecord from './hero-record.astro'
 import { toSongRows } from './rows'
 import type { MusicLandingHeroProps as Props } from './types'
@@ -32,7 +34,7 @@ const isLong = (song?.title.length ?? 0) > 22
       song && (
         <span class="lead-card absolute top-11 left-10 size-57.5 -rotate-6 min-[43.75rem]:top-[calc(135*var(--u))] min-[43.75rem]:left-[calc(660*var(--u))] min-[43.75rem]:size-[calc(440*var(--u))]">
           <span>
-            <SongArt imageUrl={song.coverUrl} size={440} sizes="(min-width: 700px) 31vw, 230px" priority={{ loading: 'eager', fetchPriority: 'high' }} />
+            <SongArt imageUrl={song.coverUrl} size={440} sizes={HERO_SLEEVE_SIZES} priority={{ loading: 'eager', fetchPriority: 'high' }} />
           </span>
         </span>
       )

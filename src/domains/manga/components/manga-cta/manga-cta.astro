@@ -47,7 +47,7 @@ const heading = { id: 'pull-one', title: ['Pull one from the shelf'], kicker: 'M
             <label class:list={[spine, heights[index % 3]]}>
               <input type="radio" name="manga-shelf" class="sr-only" />
               <span aria-hidden="true" class="block size-full opacity-55 group-has-checked:opacity-100">
-                <Picture imageUrl={work.imageUrl} smallImageUrl={toLqipUrl(work.imageUrl)} alt="" imageStyles="size-full object-cover" width={256} height={384} sizes="(min-width: 64rem) 16rem, 11rem" />
+                <Picture imageUrl={work.imageUrl} smallImageUrl={toLqipUrl(work.imageUrl)} alt="" imageStyles="size-full object-cover" width={256} height={384} sizes="(min-width: 64rem) 16rem, 11rem" widths={[160, 320]} />
               </span>
               <span class="font-heading absolute inset-0 flex items-center justify-center overflow-hidden py-2 text-sm font-bold [text-shadow:0_0_6px_var(--color-surface),0_0_2px_var(--color-surface)] [writing-mode:vertical-rl] group-has-checked:sr-only">{work.title}</span>
             </label>

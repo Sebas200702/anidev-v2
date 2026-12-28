@@ -9,6 +9,7 @@ import { Icon } from '@components/icon'
 import { IconArrowRight } from '@components/icon/icons'
 import Picture from '@components/picture/picture.astro'
 import { getInitials } from '@utils/initials'
+import { MEDIA_THUMB_WIDTHS } from '@utils/media-variant'
 import type { InfoItem } from './types'
 
 interface Props {
@@ -28,7 +29,7 @@ const Tag = href ? 'a' : 'div'
           (isLogo ? (
             <Picture imageUrl={imageUrl} alt="" width={56} height={56} sizes="56px" widths={[160]} sizing="none" placeholder={false} imgAttrs={{ 'data-info-logo': true, 'data-no-blur': true }} />
           ) : (
-            <Picture imageUrl={imageUrl} alt="" width={56} height={84} />
+            <Picture imageUrl={imageUrl} alt="" width={56} height={84} sizes="56px" widths={MEDIA_THUMB_WIDTHS} />
           ))
       }
     </span>

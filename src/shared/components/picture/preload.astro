@@ -1,0 +1,33 @@
+---
+/**
+ * ImagePreload — `<head>` preload of a page's largest image (the LCP).
+ *
+ * @module shared/components/picture/preload
+ * @remarks
+ * Pass the same `sizes` and `widths` as the `Picture` it preloads, so both
+ * pick one file. Render it inside the layout's `head` slot.
+ *
+ * @example
+ * ```astro
+ * <ImagePreload slot="head" url={bannerUrl} sizes="100vw" widths={[640, 1280]} />
+ * ```
+ */
+import { toMediaSrcSet } from '@utils/media-variant'
+
+interface Props {
+  url: string
+  sizes: string
+  widths: readonly number[]
+}
+
+const { url, sizes, widths } = Astro.props as Props
+---
+
+<link
+  rel="preload"
+  as="image"
+  href={url}
+  imagesrcset={toMediaSrcSet(url, widths)}
+  imagesizes={sizes}
+  fetchpriority="high"
+/>

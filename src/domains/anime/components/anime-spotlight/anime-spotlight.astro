@@ -13,6 +13,7 @@
  *
  * @see {@link animeFeatureService}
  */
+import '@styles/home.css'
 import { CarouselItemActions } from '@anime/components/anime-carousel/carousel-item'
 import { buildAnimeFeatureView } from '@anime/utils/anime-feature-view'
 import Picture from '@components/picture/picture.astro'
@@ -70,7 +71,7 @@ const poster = buildMediaUrl({
       </a>
     ) : (
       <a href={feature.href} tabindex="-1" aria-hidden="true" class="spotlight-poster">
-        <Picture imageUrl={poster} alt="" imageStyles="size-full" sizes="(min-width: 768px) 300px, 200px" />
+        <Picture imageUrl={poster} alt="" imageStyles="size-full" sizes="(min-width: 768px) 300px, 200px" widths={mediaWidthsUpTo(480)} />
       </a>
     )}
   </div>

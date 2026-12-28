@@ -8,7 +8,7 @@
  */
 import { CardRow } from '@components/card-row'
 import Picture from '@components/picture/picture.astro'
-import { PixelScene } from '@components/pixel-scene'
+import { PixelSceneFile } from '@components/pixel-scene'
 import { SectionHeading } from '@components/section-heading'
 import { SectionViewAll } from '@components/section-view-all'
 import { AIRING_SHOWN, dayLabel } from '@anime/utils/airing-next'
@@ -48,7 +48,7 @@ const { slots, now } = Astro.props as Props
         }
       </ol>
     </div>
-    <PixelScene name="anime-landing" class="w-62 justify-self-center max-lg:order-first sm:w-93" />
+    <PixelSceneFile name="anime-landing" class="w-62 justify-self-center max-lg:order-first sm:w-93" />
   </div>
   <SectionViewAll title="Airing next" href="/calendar" label="Full calendar" placement="below" variant="text" />
 </section>

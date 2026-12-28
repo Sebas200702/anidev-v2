@@ -36,16 +36,16 @@ const { headingId, pick } = Astro.props as Props
       </div>
     </div>
     {pick && (
-      <div class="relative min-w-0 lg:pb-20">
+      <div class="relative min-w-0">
         <div class="shadow-[10px_10px_0_0_var(--color-brand-950)] relative aspect-video -rotate-2 overflow-hidden">
           <Picture imageUrl={toSizedMediaUrl(pick.bannerUrl, 960)} smallImageUrl={toLqipUrl(pick.bannerUrl)} alt={`A scene from ${pick.title}`} imageStyles="size-full object-cover" width={960} height={540} sizes="(min-width: 64rem) 45vw, 92vw" />
           <span aria-hidden="true" class="cta-marks"></span>
         </div>
         <a href={pick.href} tabindex="-1" aria-hidden="true" class="border-brand-100 shadow-[8px_8px_0_0_var(--color-brand-950)] absolute bottom-0 left-0 hidden aspect-2/3 w-40 -rotate-2 overflow-hidden border-4 lg:block">
-          <Picture imageUrl={pick.posterUrl} smallImageUrl={toLqipUrl(pick.posterUrl)} alt="" imageStyles="size-full object-cover" width={160} height={240} />
+          <Picture imageUrl={pick.posterUrl} smallImageUrl={toLqipUrl(pick.posterUrl)} alt="" imageStyles="size-full object-cover" width={160} height={240} sizes="160px" widths={[160, 320]} />
         </a>
-        <a href={pick.href} class="focus-visible:outline-brand-300 mt-3 flex min-h-11 flex-wrap items-baseline gap-x-3 focus-visible:outline-3 lg:absolute lg:bottom-3 lg:left-48 lg:flex-col">
-          <b class="font-heading text-lg leading-tight lg:text-2xl">{pick.title}</b>
+        <a href={pick.href} class="focus-visible:outline-brand-300 mt-3 flex min-h-11 flex-wrap items-baseline gap-x-3 focus-visible:outline-3 lg:mt-0 lg:ml-48 lg:min-h-20 lg:w-fit lg:flex-col lg:flex-nowrap lg:pt-5.5">
+          <b class="font-heading line-clamp-2 text-lg leading-tight lg:text-2xl">{pick.title}</b>
           <span class="font-label text-xs tracking-[0.18em] uppercase">{pick.meta}</span>
         </a>
       </div>

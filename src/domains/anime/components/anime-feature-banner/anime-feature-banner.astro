@@ -13,6 +13,7 @@
  *
  * @see {@link animeFeatureService}
  */
+import '@styles/home.css'
 import { CarouselItemActions } from '@anime/components/anime-carousel/carousel-item'
 import { buildAnimeFeatureView } from '@anime/utils/anime-feature-view'
 import Picture from '@components/picture/picture.astro'
@@ -67,7 +68,7 @@ const wordmark = 'font-heading text-on-surface line-clamp-3 text-[clamp(26px,4vw
         )}
       </div>
       <a href={feature.href} tabindex="-1" aria-hidden="true" class="reco-poster">
-        <Picture imageUrl={poster} alt="" imageStyles="size-full" sizes="(min-width: 768px) 220px, 104px" />
+        <Picture imageUrl={poster} alt="" imageStyles="size-full" sizes="(min-width: 768px) 220px, 104px" widths={mediaWidthsUpTo(480)} />
       </a>
     </div>
     <div class="reco-card">
