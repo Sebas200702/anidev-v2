@@ -1,10 +1,14 @@
 ---
-import { withRequestSearch } from '@utils/entity-route'
+import { parseLegacySlugId, withRequestSearch } from '@utils/entity-route'
 import ServiceUnavailable from '@components/service-unavailable/service-unavailable.astro'
 import Base from '@layouts/base-layout.astro'
 import { resolveAnimePage } from '@anime/utils/resolve-anime-page'
 
-const resolution = await resolveAnimePage({ malId: Astro.params.malId })
+// A v1 `<Title>_<id>` path resolves by its id and 301s like a bare id.
+const { malId } = Astro.params
+const resolution = await resolveAnimePage({
+  malId: parseLegacySlugId(malId)?.toString() ?? malId,
+})
 
 if (resolution.kind === 'not-found') {
   return Astro.rewrite('/404')

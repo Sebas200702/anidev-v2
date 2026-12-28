@@ -9,6 +9,7 @@ import {
   buildEntityTabs,
   isTabAvailable,
   parseEntityId,
+  parseLegacySlugId,
   resolveEntityPage,
   withRequestSearch,
 } from '@utils/entity-route'
@@ -113,5 +114,33 @@ describe('withRequestSearch', () => {
     expect(withRequestSearch('/manga/1/x?lang=es', '?utm=x')).toBe(
       '/manga/1/x?lang=es'
     )
+  })
+})
+
+describe('parseLegacySlugId', () => {
+  it('reads the id after the last underscore of a v1 segment', () => {
+    expect(parseLegacySlugId('Youkai-Watch_19157')).toBe(19157)
+    expect(parseLegacySlugId('Snake_Case_Title_11397')).toBe(11397)
+    expect(parseLegacySlugId('a_2147483647')).toBe(2147483647)
+  })
+
+  it('rejects everything else', () => {
+    const rejected = [
+      undefined,
+      '',
+      '_19157',
+      'Title_',
+      'Title_0',
+      'Title_007',
+      'Title_2147483648',
+      'Title_99999999999',
+      'Title_19157x',
+      'Title-19157',
+      '19157',
+      'abc',
+    ]
+    for (const raw of rejected) {
+      expect(parseLegacySlugId(raw)).toBeUndefined()
+    }
   })
 })

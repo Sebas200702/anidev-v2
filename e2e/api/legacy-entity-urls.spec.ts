@@ -4,11 +4,15 @@
  * @module e2e/api/legacy-entity-urls
  * @remarks
  * `/characters/:id` and `/people/:id` were emitted by older payloads and 404ed.
+ * `/anime/<Title>_<id>` and `/music/<Title>_<id>` are v1 URLs search engines
+ * still hold.
  * The assertions run over HTTP without following redirects.
  */
 import { expect, test } from '@playwright/test'
 import {
+  SEED_ANIME_MAL_ID,
   SEED_CHARACTER_MAL_ID,
+  SEED_MUSIC,
   SEED_PERSON_MAL_ID,
 } from '../fixtures/seed-data'
 
@@ -51,4 +55,39 @@ test.describe('legacy entity paths', () => {
     expect((await get(request, '/characters/2147483000')).status()).toBe(404)
     expect((await get(request, '/people/abc')).status()).toBe(404)
   })
+})
+
+test.describe('v1 title_id paths', () => {
+  const cases = [
+    { section: 'anime', id: SEED_ANIME_MAL_ID },
+    { section: 'music', id: SEED_MUSIC[0].id },
+  ]
+
+  for (const { section, id } of cases) {
+    test(`301s /${section}/<title>_<id> to the slug URL in one hop`, async ({
+      request,
+    }) => {
+      const res = await get(request, `/${section}/Old_Title-V1_${id}?ref=x`)
+      expect(res.status()).toBe(301)
+      const { location } = res.headers()
+      expect(location).toMatch(new RegExp(`^/${section}/${id}/[^/?]+\\?ref=x$`))
+      expect((await get(request, location)).status()).toBe(200)
+    })
+
+    test(`404s unknown and malformed /${section} v1 paths`, async ({
+      request,
+    }) => {
+      for (const segment of [
+        'Title_2147483000',
+        `_${id}`,
+        'Title_',
+        `Title_0${id}`,
+        'Title_99999999999',
+        `Title-${id}`,
+      ]) {
+        const res = await get(request, `/${section}/${segment}`)
+        expect(res.status(), segment).toBe(404)
+      }
+    })
+  }
 })
