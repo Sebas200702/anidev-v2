@@ -19,21 +19,21 @@ const { cacheSet } = await import('@lib/cache/cache-primitives')
 
 describe('sitemap caches', () => {
   it('keys the XML documents by name', () => {
-    expect(CACHE_VERSIONS.sitemap).toBe(2)
-    expect(sitemapXmlCache.key('index')).toBe('seo:sitemap:v2:index')
-    expect(sitemapXmlCache.key('anime-3')).toBe('seo:sitemap:v2:anime-3')
-    expect(sitemapXmlCache.staleKey('index')).toBe('seo:sitemap:v2:index:stale')
+    expect(CACHE_VERSIONS.sitemap).toBe(3)
+    expect(sitemapXmlCache.key('index')).toBe('seo:sitemap:v3:index')
+    expect(sitemapXmlCache.key('anime-3')).toBe('seo:sitemap:v3:anime-3')
+    expect(sitemapXmlCache.staleKey('index')).toBe('seo:sitemap:v3:index:stale')
   })
 
   it('keys the layouts and row lists by segment', () => {
-    expect(sitemapLayoutCache.key('manga')).toBe('seo:sitemap:v2:layout:manga')
-    expect(sitemapRowsCache.key('studio')).toBe('seo:sitemap:v2:rows:studio')
+    expect(sitemapLayoutCache.key('manga')).toBe('seo:sitemap:v3:layout:manga')
+    expect(sitemapRowsCache.key('studio')).toBe('seo:sitemap:v3:rows:studio')
   })
 
   it('stores every sitemap payload for a day', async () => {
     await sitemapXmlCache.set('index', '<xml/>')
     expect(cacheSet).toHaveBeenLastCalledWith(
-      'seo:sitemap:v2:index',
+      'seo:sitemap:v3:index',
       '<xml/>',
       {
         ttlSeconds: CacheTtl.Long,

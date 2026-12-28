@@ -6,7 +6,8 @@
  * Large families are keyset definitions over an indexed table; small ones
  * (studio, magazine, artist) are `FROM` fragments exposing `e.id` and `e.name`.
  * A row is listed only when the page it links to renders (no 404, no empty
- * page). Manga and characters also need a popularity floor.
+ * page) and reaches the floor of its family: popularity for manga, characters
+ * and themes, amount of safe works for studios and magazines, both for artists.
  */
 import {
   PROVISIONAL_NAME_PATTERN,
@@ -15,8 +16,12 @@ import {
   safeMangaSql,
 } from '@people/repositories/shared'
 import {
+  SITEMAP_ARTIST_MIN_SONGS,
   SITEMAP_CHARACTER_MIN_FAVORITES,
+  SITEMAP_MAGAZINE_MIN_SERIES,
   SITEMAP_MANGA_MIN_MEMBERS,
+  SITEMAP_MUSIC_MIN_POPULARITY,
+  SITEMAP_STUDIO_MIN_ANIME,
 } from '@seo/constants'
 import { MAGAZINE_PAGE_ROLE, STUDIO_PAGE_ROLE } from '@producer/constants'
 import {
@@ -51,20 +56,34 @@ export const characterKeyset: KeysetDefinition = {
     AND favorites >= ${SITEMAP_CHARACTER_MIN_FAVORITES}`,
 }
 
-/** Themes: stored `music.is_safe` flag. */
+/**
+ * Themes: stored `music.is_safe` flag and at least
+ * {@link SITEMAP_MUSIC_MIN_POPULARITY} (a `NULL` popularity is left out).
+ */
 export const musicKeyset: KeysetDefinition = {
   table: sql`music`,
   id: sql`id`,
   name: sql`title`,
-  where: sql`is_safe`,
+  where: sql`is_safe AND popularity >= ${SITEMAP_MUSIC_MIN_POPULARITY}`,
 }
 
-/** Artists with at least one visible (safe) theme. */
+/**
+ * Artists with at least {@link SITEMAP_ARTIST_MIN_SONGS} visible (safe) themes,
+ * one of them reaching {@link SITEMAP_MUSIC_MIN_POPULARITY}.
+ *
+ * @remarks
+ * The subquery is uncorrelated on purpose: it groups the credits once instead
+ * of once per artist.
+ */
 export const artistFrom = sql`FROM (
   SELECT ar.id, ar.name FROM artist ar
-  WHERE ar.merged_into IS NULL AND EXISTS (
-    SELECT 1 FROM music_artist ma JOIN music mu ON mu.id = ma.music_id
-    WHERE ma.artist_id = ar.id AND mu.is_safe)
+  WHERE ar.merged_into IS NULL AND ar.id IN (
+    SELECT ma.artist_id FROM music_artist ma
+    JOIN music mu ON mu.id = ma.music_id
+    WHERE mu.is_safe
+    GROUP BY ma.artist_id
+    HAVING count(DISTINCT mu.id) >= ${SITEMAP_ARTIST_MIN_SONGS}
+      AND max(mu.popularity) >= ${SITEMAP_MUSIC_MIN_POPULARITY})
 ) e`
 
 /** First title of each producer in `titles`, `Default` type first. */
@@ -74,36 +93,47 @@ const firstTitleSql = (titles: SQL): SQL => sql`(
   ORDER BY t.producer_id, (t.type <> 'Default'), t.id
 )`
 
-/** Producers with at least one safe credit of `role` on `media`. */
+/** Producers with at least `min` safe works of `media` credited with `role`. */
 const creditedSql = (
   link: 'anime_producer' | 'manga_producer',
   media: 'anime' | 'manga',
   role: string,
-  safe: SQL
+  safe: SQL,
+  min: number
 ): SQL => sql`(
-  SELECT DISTINCT c.producer_id FROM ${sql.raw(link)} c
+  SELECT c.producer_id FROM ${sql.raw(link)} c
   JOIN ${sql.raw(media)} w ON w.mal_id = c.${sql.raw(`${media}_id`)}
   WHERE c.role = ${role} AND ${safe}
+  GROUP BY c.producer_id
+  HAVING count(DISTINCT w.mal_id) >= ${min}
 )`
 
-/** Studios: company-named producers with a visible `studio` anime credit. */
+/**
+ * Studios: company-named producers with at least
+ * {@link SITEMAP_STUDIO_MIN_ANIME} visible anime credited as `studio`.
+ */
 export const studioFrom = (): SQL => {
   const scope = creditedSql(
     'anime_producer',
     'anime',
     STUDIO_PAGE_ROLE,
-    safeAnimeSql(alias('w'))
+    safeAnimeSql(alias('w')),
+    SITEMAP_STUDIO_MIN_ANIME
   )
   return sql`FROM ${firstTitleSql(animeCompanyTitlesSql(scope))} e`
 }
 
-/** Magazines: producers with a visible serialized manga. */
+/**
+ * Magazines: producers with at least {@link SITEMAP_MAGAZINE_MIN_SERIES}
+ * visible serialized manga.
+ */
 export const magazineFrom = (): SQL => {
   const scope = creditedSql(
     'manga_producer',
     'manga',
     MAGAZINE_PAGE_ROLE,
-    safeMangaSql(alias('w'))
+    safeMangaSql(alias('w')),
+    SITEMAP_MAGAZINE_MIN_SERIES
   )
   return sql`FROM ${firstTitleSql(magazineTitlesSql(scope))} e`
 }
