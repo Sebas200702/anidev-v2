@@ -20,6 +20,7 @@ import type { ShowcaseEntry } from '@components/showcase'
 import { comingSoonEntries } from './entries-coming-soon'
 import { animeDetailEntries } from './entries-details'
 import { animeCalendarEntries } from './entries-calendar'
+import { animeCalendarCtaEntries } from './entries-calendar-cta'
 import { animeLandingEntries } from './entries-landing'
 import { animeFeatureEntries } from './entries-feature'
 import { loadCard, loadCarousel } from './loaders'
@@ -131,6 +132,7 @@ export const animeShowcaseEntries: readonly ShowcaseEntry[] = [
   ...animeFeatureEntries,
   ...animeLandingEntries,
   ...animeCalendarEntries,
+  ...animeCalendarCtaEntries,
   ...animeDetailEntries,
   ...comingSoonEntries,
 ]

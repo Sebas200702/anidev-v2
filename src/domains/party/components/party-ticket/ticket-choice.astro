@@ -1,0 +1,20 @@
+---
+/**
+ * TicketChoice — one pick: a radio drawn as its artwork.
+ *
+ * @module domains/party/components/party-ticket/ticket-choice
+ */
+import Picture from '@components/picture/picture.astro'
+import type { TicketPick } from './types'
+
+const { pick } = Astro.props as { pick: TicketPick }
+---
+
+<label class="group/pick flex min-w-0 cursor-pointer flex-col gap-1.5">
+  <input type="radio" name="ticket" value={pick.kind} data-path={pick.path} data-title={pick.title} data-detail={pick.detail} class="peer sr-only" />
+  <span class="peer-focus-visible:outline-focus relative block aspect-5/4 overflow-hidden peer-checked:border-3 peer-checked:border-neutral-50 peer-checked:shadow-[6px_6px_0_var(--color-brand-700)] peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4">
+    <Picture imageUrl={pick.imageUrl} alt="" width={320} height={256} sizes="(min-width: 1024px) 170px, 30vw" widths={[240, 320]} imageStyles="size-full object-cover" />
+  </span>
+  <span class="font-label text-11 font-bold tracking-[0.1em] uppercase">{pick.label}</span>
+  <span class="truncate text-13">{pick.title}</span>
+</label>

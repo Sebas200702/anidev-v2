@@ -8,6 +8,7 @@
  * local hours are computed in the browser. Edge cached for a short window
  * (see `@middleware/html-cache`).
  */
+import { CalendarCta } from '@anime/components/calendar-cta'
 import { CalendarHero, CalendarViews } from '@anime/components/calendar-hero'
 import { CalendarSeason } from '@anime/components/calendar-season'
 import { CalendarWeek, upcomingSlots } from '@anime/components/calendar-week'
@@ -21,6 +22,7 @@ import {
 } from '@anime/utils/calendar-url'
 import { config } from '@config/index'
 import Base from '@layouts/base-layout.astro'
+import { getAnimeSeason } from '@layouts/components/header/season'
 import { mangaCalendarService } from '@manga/services/manga-calendar'
 import type { CalendarChapter } from '@manga/types'
 import { getLandingMetadata } from '@seo/utils/landing-metadata'
@@ -57,6 +59,14 @@ try {
   Astro.response.status = 503
 }
 
+// The closing CTA always offers the running week; it streams after the page.
+const running = parseWeekParams(new URLSearchParams(), now).monday
+const runningSlots =
+  data && week.monday === running
+    ? Promise.resolve(data.episodes)
+    : calendarService.getWeek(running).catch(() => [])
+const onAir = getAnimeSeason(new Date(now))
+
 const upcoming = data ? upcomingSlots(data.episodes, now) : []
 const metadata = getLandingMetadata('/calendar', config.baseUrl)
 // Each season is its own page; filters and pages are not.
@@ -81,6 +91,7 @@ const title =
 <Base {...metadata} title={title} url={canonical} imageUrl={config.baseImage}>
   {
     data || seasonData ? (
+      <>
       <div class="page-gutter flex flex-col gap-8 py-8 lg:gap-2">
         <CalendarHero today={week.today} now={now} view={view} next={upcoming[0]} slots={week.kind === 'manga' ? upcoming : undefined} />
         <div class:list={[view === 'season' && 'lg:mt-5']}>
@@ -91,6 +102,8 @@ const title =
           {seasonData && <CalendarSeason state={season} {...seasonData} />}
         </div>
       </div>
+      <CalendarCta episodes={runningSlots} monday={running} season={`${onAir.name} ${onAir.year}`} />
+      </>
     ) : (
       <ServiceUnavailable
         title="We could not load the calendar right now"

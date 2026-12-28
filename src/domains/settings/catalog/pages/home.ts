@@ -32,7 +32,10 @@ export const HOME_SECTION_OPTIONS = [
   option('shelf-manga', 'Manga shelf', IconBook),
   option('shelf-anime-2', 'Second anime shelf', IconDeviceTv),
   option('shelf-music', 'Music shelf', IconMusic),
-  option('search-cta', 'Search the catalog', IconSearch),
+  {
+    ...option('search-cta', 'Search the catalog', IconSearch),
+    isFixed: true as const,
+  },
 ]
 
 export const homePage: SettingsPage = {

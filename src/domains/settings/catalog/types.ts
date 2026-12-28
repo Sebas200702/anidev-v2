@@ -21,6 +21,8 @@ export interface SettingOption {
   color?: string
   /** Only an account can choose it: a visitor sees it locked. */
   account?: true
+  /** In an `order` control: always last, no move buttons, still hideable. */
+  isFixed?: true
 }
 
 export interface RangeControl {

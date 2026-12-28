@@ -8,9 +8,16 @@
  * edge cached (see `@middleware/html-cache`).
  */
 import '@news/components/news-time/time.css'
+import { calendarService } from '@anime/services/calendar'
+import { addDays } from '@anime/utils/calendar-time'
+import { parseWeekParams } from '@anime/utils/calendar-url'
 import { ServiceUnavailable } from '@shared/components/service-unavailable'
 import { config } from '@config/index'
 import Base from '@layouts/base-layout.astro'
+import { getAnimeSeason } from '@layouts/components/header/season'
+import { mangaCalendarService } from '@manga/services/manga-calendar'
+import { musicLandingService } from '@music/services/music-landing'
+import { buildNewsPicks, NewsCta } from '@news/components/news-cta'
 import { NewsDay } from '@news/components/news-day'
 import { NewsEmpty } from '@news/components/news-empty'
 import { NewsHeader } from '@news/components/news-header'
@@ -36,6 +43,22 @@ try {
 }
 if (view && page > 1 && view.days.length === 0) return Astro.rewrite('/404')
 
+/** What just came out, for the closing CTA; a source that fails is left out. */
+const loadPicks = async () => {
+  const today = new Date().toISOString().slice(0, 10)
+  const { monday } = parseWeekParams(new URLSearchParams(), Date.now())
+  const season = getAnimeSeason(new Date())
+  const [episodes, chapters, music] = await Promise.all([
+    calendarService.getWeek(monday).catch(() => []),
+    mangaCalendarService.getChapters(monday, addDays(monday, 6)).catch(() => []),
+    musicLandingService
+      .getLanding(season.name.toLowerCase(), season.year)
+      .catch(() => null),
+  ])
+  const songs = music?.openings ?? []
+  return buildNewsPicks({ today, episodes, chapters, songs })
+}
+
 const metadata = buildNewsListMeta(tab, page, view?.total ?? 0, config.baseUrl)
 ---
 
@@ -50,6 +73,7 @@ const metadata = buildNewsListMeta(tab, page, view?.total ?? 0, config.baseUrl)
   </script>
   {
     view ? (
+      <>
       <div class="page-gutter flex flex-col gap-8 py-8">
         <NewsHeader today={new Date().toISOString().slice(0, 10)} lead={view.lead ?? undefined} />
         <NewsTabs current={tab} />
@@ -61,6 +85,8 @@ const metadata = buildNewsListMeta(tab, page, view?.total ?? 0, config.baseUrl)
         {view.total === 0 && <NewsEmpty isFiltered={tab !== 'all'} />}
         <NewsPagination tab={tab} page={page} pageCount={view.pageCount} />
       </div>
+      <NewsCta picks={loadPicks()} />
+      </>
     ) : (
       <ServiceUnavailable
         title="We could not load the news right now"

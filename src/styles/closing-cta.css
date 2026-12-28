@@ -109,3 +109,10 @@
     transform: rotateY(90deg);
   }
 }
+
+/* The home's closing CTA stays last, even with an order saved before it was
+   fixed. */
+[data-home-section="search-cta"] {
+  /* biome-ignore lint/complexity/noImportantStyles: a saved order writes its own `order` later in the cascade. */
+  order: 99 !important;
+}

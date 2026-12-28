@@ -20,6 +20,7 @@ import RoomCard from '@party/components/room-card/room-card.astro'
 import RoomDoor from '@party/components/room-door/room-door.astro'
 import { partyRoomFixture as room } from '@party/fixtures'
 import { roomPartEntries } from './entries-room'
+import { partyTicketEntries } from './entries-ticket'
 
 const roomControls = [
   textControl('room.name', 'Name'),
@@ -135,4 +136,5 @@ export const partyShowcaseEntries: readonly ShowcaseEntry[] = [
     controls: [],
   },
   ...roomPartEntries,
+  ...partyTicketEntries,
 ]

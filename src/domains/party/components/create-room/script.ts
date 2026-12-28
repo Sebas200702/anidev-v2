@@ -11,6 +11,7 @@ import { navigate } from 'astro:transitions/client'
 import { CREATE_ROOM_HASH, CREATE_ROOM_MODAL_ID } from './constants'
 import { readPlayerStart, showPlayerStart } from './player-start'
 import { findProblems, readLevels, readRoomForm } from './read-form'
+import { openStartPath } from './start-path'
 
 const check = (form: HTMLFormElement, name: string, value: string) => {
   const radio = form.querySelector<HTMLInputElement>(
@@ -44,7 +45,8 @@ const showProblem = (form: HTMLFormElement, name: string, text?: string) => {
 
 const openRoom = async (form: HTMLFormElement): Promise<string | null> => {
   const data = new FormData(form)
-  const start = data.get('bringQueue') ? readPlayerStart() : null
+  const { startPath } = form.dataset
+  const start = !startPath && data.get('bringQueue') ? readPlayerStart() : null
   const answer = await callParty<{ code: string }>(
     'POST',
     '',
@@ -62,6 +64,7 @@ const openRoom = async (form: HTMLFormElement): Promise<string | null> => {
     ])
     await startParty(code, start)
   }
+  if (startPath) await openStartPath(code, startPath)
   await navigate(`/party/${code}`)
   return null
 }
@@ -105,7 +108,10 @@ export const initCreateRoom = (): (() => void) | undefined => {
     error.textContent = failure ?? ''
   }
   const onOpen = () => {
-    if (dialog.open) showPlayerStart(form)
+    if (!dialog.open) return
+    const row = form.querySelector<HTMLElement>('[data-start-with]')
+    if (!form.dataset.startPath) showPlayerStart(form)
+    else if (row) row.hidden = true
   }
 
   form.addEventListener('change', onChange)

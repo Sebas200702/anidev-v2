@@ -1,0 +1,23 @@
+/**
+ * A room opened for one title: the lobby's ticket leaves the playback page on
+ * the create form (`data-start-path`).
+ *
+ * @module domains/party/components/create-room/start-path
+ */
+import { toast } from '@components/toaster'
+import { callParty } from '@party/session/api'
+
+/** Joins the new room and puts that page on, with the room's own open call. */
+export const openStartPath = async (
+  code: string,
+  path: string
+): Promise<void> => {
+  const [{ startParty }] = await Promise.all([
+    import('@party/session'),
+    import('@party/components/room-surfaces'),
+  ])
+  await startParty(code, { items: [], position: 0 })
+  const answer = await callParty('POST', `/${code}/open`, { path })
+  if (!answer.data)
+    toast({ kind: 'error', title: 'The room opened without your ticket' })
+}
