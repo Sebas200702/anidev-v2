@@ -76,12 +76,13 @@ export const magazinesPageSql = (
   order: SQL,
   paging: SQL
 ): SQL => sql`
-  SELECT page."malId", page.name, page.works,
+  SELECT page."malId", page.name, page.works, page.total,
     tm.mal_id AS "topMangaId", tm.title AS "topMangaTitle",
     ${hasMagazineLogoSql(sql`page."malId"`)}
   FROM (${magazinesQuerySql(
     query,
     sql`p.mal_id AS "malId", n.title AS name, w.works,
+      count(*) OVER ()::int AS total,
       row_number() OVER (ORDER BY ${order}) AS position`,
     sql`ORDER BY ${order} ${paging}`
   )}) page

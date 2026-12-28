@@ -352,6 +352,13 @@ const ROWS: Row[] = (
       86400,
     ],
     [
+      'homeShelvesCache',
+      '@search/cache/home-shelves/cache',
+      [3],
+      'search:home-shelves:v1:3',
+      3600,
+    ],
+    [
       'homeTrendingCache',
       '@search/cache/home-trending/cache',
       [],
@@ -488,7 +495,7 @@ beforeEach(() => {
 
 describe('defineCache definitions', () => {
   it('covers every definition', () => {
-    expect(ROWS).toHaveLength(60)
+    expect(ROWS).toHaveLength(61)
   })
 
   it.each(ROWS)('$name keeps key, stale key and TTLs', async (row) => {

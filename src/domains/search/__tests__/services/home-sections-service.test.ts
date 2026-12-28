@@ -11,6 +11,13 @@ const getFeatures = vi.fn(async () => ({
   banner: undefined,
 }))
 
+const wrap = vi.fn((_slot: number, compute: () => Promise<unknown>) =>
+  compute()
+)
+vi.mock('@search/cache/home-shelves', () => ({
+  HOME_SHELF_VARIANTS: 12,
+  homeShelvesCache: { with: () => ({ wrap }) },
+}))
 vi.mock('@search/services/home-shelves', () => ({
   homeShelvesService: { getShelves },
 }))
@@ -59,6 +66,15 @@ describe('homeSectionsService.getSections', () => {
         .map(({ key }) => key)
         .sort()
     ).toEqual(['shelf-anime-2', 'shelf-music'])
+  })
+
+  it('shares the shelves between visitors through a few cached draws', async () => {
+    wrap.mockClear()
+
+    await homeSectionsService.getSections([], () => 0)
+    await homeSectionsService.getSections([], () => 0.999)
+
+    expect(wrap.mock.calls.map(([slot]) => slot)).toEqual([0, 11])
   })
 
   it('keeps the shelves when a feature block fails', async () => {

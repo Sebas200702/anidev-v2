@@ -3,6 +3,7 @@
  *
  * @module domains/people/__tests__/repositories/character-parental-floor
  */
+import { PgDialect } from 'drizzle-orm/pg-core'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   captureWhere,
@@ -20,12 +21,11 @@ vi.mock('@config/env', () => ({
 const { select, execute, floor } = vi.hoisted(() => ({
   select: vi.fn(),
   execute: vi.fn(),
-  floor: { sentinel: {} as unknown, set: {} as unknown },
+  floor: { sentinel: {} as unknown },
 }))
 vi.mock('@db/client', () => ({ db: { select, execute } }))
 vi.mock('@people/repositories/shared/safe-character', () => ({
   safeCharacterSql: () => floor.sentinel,
-  safeCharacterIdSql: () => floor.set,
 }))
 
 const { characterSearchRepository } = await import(
@@ -47,33 +47,18 @@ describe('character repositories apply the floor', () => {
     expect(containsChunk(wheres.at(-1), floor.sentinel)).toBe(true)
   })
 
-  it('on the search page', async () => {
-    execute.mockResolvedValue({ rows: [] })
+  it('on the search page, its count and the browse list (stored flag)', async () => {
+    execute.mockResolvedValue({ rows: [{ total: 0 }] })
+    const flagged = () =>
+      new PgDialect().sqlToQuery(execute.mock.calls.at(-1)?.[0]).sql
 
     await characterSearchRepository.search({ query: 'ab', page: 1, limit: 5 })
-
-    expect(containsChunk(execute.mock.calls.at(-1)?.[0], floor.sentinel)).toBe(
-      true
-    )
-  })
-
-  it('on the search count', async () => {
-    execute.mockResolvedValue({ rows: [{ total: 0 }] })
-
+    expect(flagged()).toContain('"character"."is_safe"')
     await characterSearchRepository.count('ab')
-
-    expect(containsChunk(execute.mock.calls.at(-1)?.[0], floor.sentinel)).toBe(
-      true
-    )
-  })
-
-  it('on the browse page and its count (set-based floor)', async () => {
-    execute.mockResolvedValue({ rows: [{ total: 0 }] })
-
+    expect(flagged()).toContain('"character"."is_safe"')
     await characterSearchRepository.search({ page: 1, limit: 5 })
-    expect(containsChunk(execute.mock.calls.at(-1)?.[0], floor.set)).toBe(true)
-
+    expect(flagged()).toContain('"character"."is_safe"')
     await characterSearchRepository.count({ role: ['Main'] })
-    expect(containsChunk(execute.mock.calls.at(-1)?.[0], floor.set)).toBe(true)
+    expect(flagged()).toContain('"character"."is_safe"')
   })
 })

@@ -8,18 +8,38 @@
  * fixed order in which only the shelf of each place is drawn. Every
  * block draws its content per request; a block that fails or finds nothing
  * is left out instead of failing the page. Feature blocks skip the anime the
- * page already shows (the carousel slides, then the spotlight).
+ * page already shows (the carousel slides, then the spotlight). The shelves are
+ * the same for everybody, so visitors rotate through a few cached draws of
+ * them ({@link homeShelvesCache}).
  */
 import {
   animeFeatureService,
   type HomeFeatures,
 } from '@anime/services/anime-feature'
+import { singleFlight } from '@lib/cache/single-flight'
+import {
+  HOME_SHELF_VARIANTS,
+  homeShelvesCache,
+} from '@search/cache/home-shelves'
 import { homeShelvesService } from '@search/services/home-shelves'
 import { homeTrendingService } from '@search/services/home-trending'
 import { arrangeHomeOrder } from '@search/utils/home-order'
+import { HOME_SHELF_LAYOUT } from '@utils/home-shelf'
 import { getHomeShelfSlotKey } from '@utils/home-sections'
 import type { RandomSource } from '@utils/random'
 import type { HomeSection } from './types'
+
+/** One of the cached shelf draws; a draw missing a shelf is not kept. */
+const loadShelves = (random: RandomSource) => {
+  const slot = Math.floor(random() * HOME_SHELF_VARIANTS)
+  return singleFlight(`search:home-shelves:${slot}`, () =>
+    homeShelvesCache
+      .with({
+        shouldCache: (shelves) => shelves.length === HOME_SHELF_LAYOUT.length,
+      })
+      .wrap(slot, () => homeShelvesService.getShelves(random))
+  )
+}
 
 /** Spotlight and banner (pools load concurrently), skipping `excludeIds`. */
 const loadFeatures = async (
@@ -60,7 +80,7 @@ export const homeSectionsService = {
     random: RandomSource = Math.random
   ): Promise<HomeSection[]> {
     const [shelves, features, dossier] = await Promise.all([
-      homeShelvesService.getShelves(random),
+      loadShelves(random),
       loadFeatures(Promise.resolve(excludeIds), random),
       loadDossier(),
     ])

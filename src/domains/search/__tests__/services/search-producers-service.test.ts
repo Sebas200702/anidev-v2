@@ -45,10 +45,9 @@ describe('searchProducersService', () => {
       role: 'studio',
     }
     repository.getStudios.mockResolvedValue([
-      { ...card, hasLogo: true },
-      { ...card, malId: 2, hasLogo: false },
+      { ...card, hasLogo: true, total: 3 },
+      { ...card, malId: 2, hasLogo: false, total: 3 },
     ])
-    repository.countStudios.mockResolvedValue(3)
 
     const result = await searchProducersService.searchStudios(query)
 
@@ -68,6 +67,30 @@ describe('searchProducersService', () => {
     )
   })
 
+  it('takes the total from the page rows, without a count query', async () => {
+    repository.getMagazines.mockResolvedValue([{ malId: 1, total: 9 }])
+
+    const { value } = await searchProducersService.searchMagazines(query)
+
+    expect(value.total).toBe(9)
+    expect(value.list[0]).not.toHaveProperty('total')
+    expect(repository.countMagazines).not.toHaveBeenCalled()
+  })
+
+  it('counts apart only for an empty page past the first', async () => {
+    repository.countStudios.mockResolvedValue(7)
+
+    const first = await searchProducersService.searchStudios(query)
+    const past = await searchProducersService.searchStudios({
+      ...query,
+      page: 3,
+    })
+
+    expect(first.value.total).toBe(0)
+    expect(past.value.total).toBe(7)
+    expect(repository.countStudios).toHaveBeenCalledTimes(1)
+  })
+
   it('maps magazines with their top manga and no publisher', async () => {
     repository.getMagazines.mockResolvedValue([
       {
@@ -76,6 +99,7 @@ describe('searchProducersService', () => {
         works: 265,
         topMangaId: 1,
         topMangaTitle: 'Natsume Yuujinchou',
+        total: 2,
       },
       {
         malId: 2,
@@ -83,9 +107,9 @@ describe('searchProducersService', () => {
         works: 0,
         topMangaId: null,
         topMangaTitle: null,
+        total: 2,
       },
     ])
-    repository.countMagazines.mockResolvedValue(2)
 
     const { value } = await searchProducersService.searchMagazines({
       ...query,

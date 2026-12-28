@@ -4,16 +4,12 @@
  * @module domains/people/repositories/character-search/browse-sql
  * @remarks
  * No name match narrows the table, so every row is scanned once: the
- * provisional-name and adult floors use the set-based
- * {@link safeCharacterIdSql} (hashed) instead of per-row probes, and the
+ * adult floor is the stored, trigger-maintained `character.is_safe` flag, and the
  * page is a top-N sort over `favorites` (the only popularity column of
  * `character`; ~62k of ~284k rows carry it).
  */
 import { character } from '@db/schemas/character'
-import {
-  PROVISIONAL_NAME_PATTERN,
-  safeCharacterIdSql,
-} from '@people/repositories/shared'
+import { PROVISIONAL_NAME_PATTERN } from '@people/repositories/shared'
 import type { CharacterSearchQuery } from '@people/types'
 import { sql, type SQL } from 'drizzle-orm'
 import { characterFiltersSql } from './filters'
@@ -22,10 +18,9 @@ type BrowseFilters = Pick<CharacterSearchQuery, 'role' | 'language'>
 
 const browseWhereSql = (filters: BrowseFilters): SQL => {
   const malId = sql`${character.malId}`
-  const safeId = safeCharacterIdSql(malId)
   const characterFilters = characterFiltersSql(malId, filters)
   return sql`${character.name} NOT LIKE ${PROVISIONAL_NAME_PATTERN}
-    AND ${safeId}
+    AND ${character.isSafe}
     AND ${characterFilters}`
 }
 

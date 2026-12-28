@@ -51,6 +51,7 @@ export const CACHE_VERSIONS = {
   searchLandingArt: 3,
   searchPreview: 7,
   homeTrending: 8,
+  homeShelves: 1,
   searchFacetCounts: 2,
   searchPopularGenres: 1,
   catalogStats: 1,

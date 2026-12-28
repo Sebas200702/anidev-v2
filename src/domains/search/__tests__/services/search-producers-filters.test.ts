@@ -65,7 +65,6 @@ describe('searchProducersService', () => {
       sort: 'titles',
     }
     expect(repository.getStudios).toHaveBeenNthCalledWith(1, normalized)
-    expect(repository.countStudios).toHaveBeenNthCalledWith(1, normalized)
     const [first, second] = cache.withStaleCache.mock.calls.map(
       ([opts]) => opts.key
     )
