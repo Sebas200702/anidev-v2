@@ -18,6 +18,10 @@ export interface ShelfRailProps {
   /** Filtered search with the full category. */
   viewAllHref?: string
   viewAllVariant?: SectionViewAllVariant
+  /** Text of the "View all" link (see {@link SectionHeading}). */
+  viewAllLabel?: string
+  /** Plain tally beside the title (`88 manga`). */
+  count?: string
   /** Heading size (see {@link SectionHeading}). */
   size?: 'md' | 'lg'
   /** Card shape, which sets how many whole cards fit per page (default `poster`). */

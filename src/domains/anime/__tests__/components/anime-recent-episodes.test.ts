@@ -14,7 +14,7 @@ const card = (at: number, episode: number) =>
 
 beforeEach(() => {
   document.body.innerHTML = `<div data-recent-episodes><section>
-    <p data-recent-count>0 in 24 h</p>
+    <p class="section-tally">0 in 24 h</p>
     <ul>${card(NOW + HOUR, 9)}${card(NOW - 7 * HOUR, 8)}
     ${card(NOW - 25 * HOUR, 7)}</ul></section></div>`
 })
@@ -34,7 +34,7 @@ describe('showRecentEpisodes', () => {
     const rows = [...document.querySelectorAll('li')]
     expect(rows.map((row) => row.hidden)).toEqual([true, false, true])
     expect(rows[1].textContent?.trim()).toBe('Ep 8 · 7 h ago')
-    expect(document.querySelector('[data-recent-count]')?.textContent).toBe(
+    expect(document.querySelector('.section-tally')?.textContent).toBe(
       '1 in 24 h'
     )
   })

@@ -26,8 +26,7 @@ const total = chapters.find((c) => c.date === picked)?.dayTotal ?? 0
 {
   chapters.length > 0 && (
     <div data-today-chapters hidden={!picked}>
-      <ShelfRail headingId="today-chapters" title={picked === today ? 'Today’s chapters' : 'Latest chapters'} kanji="今日" viewAllHref={calendarHref({ kind: 'manga' })} viewAllVariant="text" shape="wide">
-        <p slot="lead" data-today-count class="plate-label">{total.toLocaleString('en-US')} manga</p>
+      <ShelfRail headingId="today-chapters" title={picked === today ? 'Today’s chapters' : 'Latest chapters'} kanji="今日" viewAllHref={calendarHref({ kind: 'manga' })} viewAllVariant="text" shape="wide" viewAllLabel="Full calendar" count={`${total.toLocaleString('en-US')} manga`}>
         {chapters.map((work) => {
           const chapter = work.chapter === null ? '' : `Ch ${work.chapter}`
           return (

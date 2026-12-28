@@ -31,7 +31,7 @@ export const showTodayChapters = (now: number): void => {
     if (meta) meta.textContent = text.filter(Boolean).join(' · ')
   }
   root.hidden = !picked
-  const count = root.querySelector('[data-today-count]')
+  const count = root.querySelector('.section-tally')
   if (count) count.textContent = `${total.toLocaleString('en-US')} manga`
   const heading = root.querySelector('h2')
   const title = heading?.querySelector('.section-text') ?? heading?.firstChild

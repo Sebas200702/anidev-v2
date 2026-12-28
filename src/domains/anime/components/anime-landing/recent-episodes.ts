@@ -29,7 +29,7 @@ export const showRecentEpisodes = (now: number): void => {
     if (meta) meta.textContent = text
   }
   root.hidden = shown === 0
-  const count = root.querySelector('[data-recent-count]')
+  const count = root.querySelector('.section-tally')
   if (count) count.textContent = `${shown} in 24 h`
   // The rail dims its arrows on scroll, and its length has just changed.
   root.querySelector('[data-rail-track]')?.dispatchEvent(new Event('scroll'))

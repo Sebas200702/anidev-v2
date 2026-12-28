@@ -25,8 +25,7 @@ const count = episodes.filter((episode) => hasAired(episode.at)).length
 {
   episodes.length > 0 && (
     <div data-recent-episodes hidden={count === 0}>
-      <ShelfRail headingId="recent-episodes" title="Recent episodes" kanji="新着" viewAllHref={calendarHref()} viewAllVariant="text" shape="wide">
-        <p slot="lead" data-recent-count class="plate-label">{count} in 24 h</p>
+      <ShelfRail headingId="recent-episodes" title="Recent episodes" kanji="新着" viewAllHref={calendarHref()} viewAllVariant="text" shape="wide" viewAllLabel="Full calendar" count={`${count} in 24 h`}>
         {episodes.map((episode) => (
           <li class="flex min-w-0 snap-start" data-at={episode.at} data-episode={episode.number} hidden={!hasAired(episode.at)}>
             <CardTile

@@ -18,7 +18,7 @@ const card = (date: string) =>
 
 beforeEach(() => {
   document.body.innerHTML = `<div data-today-chapters><section>
-    <h2 id="today-chapters">Today’s chapters</h2><p data-today-count></p>
+    <h2 id="today-chapters">Today’s chapters</h2><p class="section-tally"></p>
     <ul>${card('2026-12-27')}${card('2026-12-26')}${card('2026-12-25')}</ul>
     </section></div>`
 })
@@ -38,7 +38,7 @@ describe('showTodayChapters', () => {
     const rows = [...document.querySelectorAll('li')]
     expect(rows.map((row) => row.hidden)).toEqual([true, false, true])
     expect(rows[1].textContent?.trim()).toBe('Ch 3 · Today')
-    expect(document.querySelector('[data-today-count]')?.textContent).toBe(
+    expect(document.querySelector('.section-tally')?.textContent).toBe(
       '40 manga'
     )
   })

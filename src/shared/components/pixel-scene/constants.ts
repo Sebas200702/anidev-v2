@@ -17,7 +17,6 @@ import faq from './art/faq.svg?raw'
 import help from './art/help.svg?raw'
 import keys from './art/keys.svg?raw'
 import mangaLanding from './art/manga-landing.svg?raw'
-import musicLanding from './art/music-landing.svg?raw'
 import noResults from './art/no-results.svg?raw'
 import notFound from './art/not-found.svg?raw'
 import passport from './art/passport.svg?raw'
@@ -50,7 +49,6 @@ export const PIXEL_SCENES = {
   help,
   keys,
   'manga-landing': mangaLanding,
-  'music-landing': musicLanding,
   'no-results': noResults,
   'not-found': notFound,
   passport,
