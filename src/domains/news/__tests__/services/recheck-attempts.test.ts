@@ -17,7 +17,6 @@ import {
   reading,
   readSourcePages,
   repo,
-  state,
   store,
 } from '@news/__tests__/services/gate-fakes'
 import { recheckDue } from '@news/services/composer'
@@ -109,6 +108,7 @@ describe('recheckDue attempts', () => {
     reading.mockResolvedValue(failed)
     dueDrafts.mockImplementation(two)
     expect(await recheckDue(5)).toEqual({ checked: 2, published: 0 })
-    expect(state.decided).toEqual([{ code: 'no-reading' }])
+    // The rows stay as they were, with their text.
+    expect(settleDue).not.toHaveBeenCalled()
   })
 })

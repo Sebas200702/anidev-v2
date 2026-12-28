@@ -75,7 +75,7 @@ const seen = {
   publishedToday: 0,
 }
 const judge = async (draft: NewsDraft) => {
-  const ready = await prepare(story, read, draft, true)
+  const ready = await prepare(story, read, draft, 'compose')
   return { body: ready.draft.body[0], doubts: ready.decide(seen) }
 }
 beforeEach(() => {
@@ -125,12 +125,11 @@ describe('the pruned draft at the gate', () => {
     )
   })
 
-  it('ends a story with a grave sentence both readers support', async () => {
+  it('goes without a grave sentence both readers support', async () => {
     const grave = 'Sousou no Frieren lost its director, who died.'
     const { body, doubts } = await judge(written(...calm, grave))
 
-    expect(body).toMatchObject({ text: [lead, ...calm, grave].join(' ') })
-    expect(doubts).toContainEqual({ code: 'type', quote: grave })
-    expect(check).not.toHaveBeenCalled()
+    expect(body).toMatchObject({ text: [lead, ...calm].join(' ') })
+    expect(doubts).toEqual([])
   })
 })

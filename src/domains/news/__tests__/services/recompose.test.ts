@@ -10,6 +10,7 @@ import { material } from '@news/__tests__/utils/story-material'
 
 const repo = vi.hoisted(() => ({
   readStory: vi.fn(),
+  dueDrafts: vi.fn(),
   pendingStoryIds: vi.fn(),
   insertDraft: vi.fn(),
   replaceDraft: vi.fn(),
@@ -136,6 +137,8 @@ describe('recomposeStory with the version of an editor', () => {
 })
 
 describe('composePending', () => {
+  beforeEach(() => repo.dueDrafts.mockResolvedValue([]))
+
   it('stops when the quotas are exhausted', async () => {
     repo.pendingStoryIds.mockResolvedValue([9, 8, 7])
     write.mockResolvedValue(failure('no-quota'))

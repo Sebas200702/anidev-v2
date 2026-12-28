@@ -44,7 +44,7 @@ describe('an article of some 240 words', () => {
       record,
       { built: story, sources, isSuspicious: false },
       draft,
-      true
+      'compose'
     )
     const texts = ready.draft.body.flatMap((block) =>
       block.type === 'paragraph' ? [block.text] : []

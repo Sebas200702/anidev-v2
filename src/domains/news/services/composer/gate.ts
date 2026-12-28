@@ -1,11 +1,10 @@
 /**
- * Judges a draft with its second reader, adds its artwork and catalog lists,
- * and builds what decides, inside the storing transaction, whether it
- * publishes itself. A draft for a person keeps every sentence, marked.
+ * Judges a draft with its two readers, adds its artwork and catalog lists, and
+ * builds what decides, inside the storing transaction, whether it publishes
+ * itself. Whatever does not is a person's, with why it waits.
  *
  * @module domains/news/services/composer/gate
  */
-import { env } from '@config/env'
 import type {
   Evidence,
   GateOptions,
@@ -14,30 +13,25 @@ import type {
 import type { NewsDraft } from '@news/types'
 import { illustrate } from '@news/utils/illustrate'
 import { newsDoubts } from '@news/utils/news-doubts'
-import { isSureLink } from '@news/utils/news-links'
 import { pickArtwork } from '@news/utils/pick-artwork'
 import { pruneStory } from '@news/utils/prune-draft'
 import { NEWS_LANGUAGE } from '@news/utils/story-input'
+import { isAutoOn, mayPublish } from './auto'
+import type { Mode } from './blocker'
 import { cutNote } from './cut-note'
 import { artworkOf, chosenNote, contextOf } from './extras'
+import { withoutGrave } from './lighten'
 import { markOf } from './mark'
-import type { Judged } from './read-alone'
 import { secondLook } from './second-look'
-import { sensitiveOf } from './sensitive'
+import { graveMatter, graveSentences, titlesOf } from './sensitive'
 import type { ReadStory } from './sources'
 import { hasNoEntry } from './sure-links'
-
-/** What the stored row has to still be for the draft to replace it. */
-const seenOf = (story: StoryRecord) => ({
-  shown: story.shown,
-  mark: markOf(story),
-})
 
 export const prepare = async (
   story: StoryRecord,
   read: ReadStory,
   written: NewsDraft,
-  canPublish: boolean,
+  mode: Mode,
   unclearEntry?: string
 ) => {
   const { built, sources, isSuspicious } = read
@@ -45,9 +39,14 @@ export const prepare = async (
   const context = await contextOf(story)
   const paragraphs = sources?.pages.flatMap((page) => page.paragraphs) ?? null
   const pruned = pruneStory(written, built, paragraphs)
-  const isAutoOn = env.NEWS_AUTO_PUBLISH === 'true'
-  const isUnattended = canPublish && isAutoOn
-  const sensitive = isUnattended ? sensitiveOf(read, written) : null
+  const isUnattended = mayPublish(mode)
+  const pages = paragraphs ?? []
+  const matter = graveMatter(story, built, pages, titlesOf(read, written))
+  const graveOf = (draft: NewsDraft) =>
+    isUnattended && !matter ? graveSentences(built, draft, pages) : []
+  // Beside another matter they are not needed, whoever backs them.
+  const lighter = withoutGrave(pruned, written, graveOf(written))
+  if (lighter) sources?.ledger?.cut(...lighter.cuts)
   // Added at the end, so doubts keep their blocks.
   const illustrated = (draft: NewsDraft): NewsDraft => {
     const count = draft.body.filter((b) => b.type === 'paragraph').length
@@ -57,7 +56,14 @@ export const prepare = async (
     ]
     return { ...draft, body: [...draft.body, ...added] }
   }
-  const known = (draft: NewsDraft) => ({
+  const { draft, isChecked, ...judged } = await secondLook({
+    read,
+    draft: lighter?.draft ?? written,
+    pruned,
+    mayPublish: isUnattended,
+  })
+  const [quote] = graveOf(draft)
+  const final = {
     draft: illustrated(draft),
     type: story.type,
     events: built.events,
@@ -68,48 +74,30 @@ export const prepare = async (
     deceased: built.deceased,
     unclearEntry: unclearEntry ?? chosenNote(story, built.subject),
     isUnattended,
-    sensitive,
+    grave: quote ? { kind: 'sentence' as const, quote } : matter,
     hasNoEntry: !unclearEntry && hasNoEntry(story),
-  })
-  // Grave news ends it: no reader is asked.
-  const { draft, ...judged }: Judged = sensitive
-    ? { draft: written, reading: { status: 'skipped' }, unsupported: [] }
-    : await secondLook({
-        read,
-        draft: written,
-        pruned,
-        isAutomatic: isUnattended,
-      })
-  const final = { ...known(draft), ...judged }
-  const { reading } = judged
-  const isWhole = reading.status === 'read' && reading.isWhole === true
+    ...judged,
+  }
   const decide = (seen: Evidence) => {
     const doubts = newsDoubts({
       ...seen,
       ...final,
       // Holds of the automatic path say nothing about a rewrite.
-      isAutoOn: !canPublish || isAutoOn,
-      publishedToday: canPublish ? seen.publishedToday : 0,
+      isAutoOn: mode !== 'compose' || isAutoOn(),
+      publishedToday: isUnattended ? seen.publishedToday : 0,
     })
-    // What held it while it was read may be gone when it is stored.
-    if (isUnattended && !isWhole && !doubts.length) {
-      doubts.push({ code: 'no-reading' })
-    }
-    // A note for whoever reviews it: by itself it holds nothing.
-    return doubts.length ? [...doubts, ...cutNote(sources?.ledger)] : doubts
+    // Notes for whoever reviews it: by themselves they hold nothing.
+    if (!doubts.length) return doubts
+    return [
+      ...doubts,
+      ...(isChecked && !isSuspicious ? [{ code: 'checked' as const }] : []),
+      ...cutNote(sources?.ledger),
+    ]
   }
-  /** As far as is known before it is stored. */
-  const foreseen = () =>
-    decide({
-      hasSureMain: story.links.some((link) => link.isMain && isSureLink(link)),
-      isAdult: false,
-      isStillShown: true,
-      publishedToday: 0,
-    })
   const options: GateOptions = {
-    canPublish,
-    isAutomatic: canPublish,
-    ...seenOf(story),
+    canPublish: isUnattended,
+    shown: story.shown,
+    mark: markOf(story),
   }
-  return { draft: final.draft, decide, foreseen, options }
+  return { draft: final.draft, decide, options }
 }

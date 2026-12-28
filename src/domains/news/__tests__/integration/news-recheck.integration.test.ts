@@ -84,18 +84,24 @@ describe.skipIf(!enabled)('held drafts judged again on PostgreSQL', () => {
     expect(await dueFor(await held(['daily-limit', 'no-reading']))).toBe(1)
   })
 
+  it('takes one nobody read whatever else it says, of any age', async () => {
+    const old = new Date(Date.now() - 8 * 86_400_000)
+    const others = [
+      await held(['no-reading', 'auto-off', 'no-entry']),
+      await held(['no-reading'], {}, 'w4:other'),
+      await held(['no-reading'], { createdAt: old, updatedAt: old }),
+    ]
+    for (const storyId of others) expect(await dueFor(storyId)).toBe(1)
+  })
+
   it('leaves every other draft', async () => {
     // Each case below differs from this due draft in one thing.
     expect(await dueFor(await held(['no-reading']))).toBe(1)
-    const old = new Date(Date.now() - 4 * 86_400_000)
     const others = [
       await held([]),
       await held(['auto-off']),
-      await held(['no-reading', 'no-entry']),
-      await held(['no-reading'], {}, 'w4:other'),
       await held(['no-reading'], { updatedAt: new Date() }),
       await held(['no-reading'], { composedBy: 'person' }),
-      await held(['no-reading'], { createdAt: old, updatedAt: old }),
       await held(['no-reading'], { status: 'discarded' }),
     ]
     for (const storyId of others) expect(await dueFor(storyId)).toBe(0)
@@ -126,7 +132,40 @@ describe.skipIf(!enabled)('held drafts judged again on PostgreSQL', () => {
     const [due] = await m.newsDraftRepository.dueDrafts(storyId)
     const story = await m.newsDraftRepository.readStory(storyId)
 
-    expect(due.shown).toBe(story?.shown)
+    expect(due.doubts).toContainEqual(
+      expect.objectContaining({ code: 'read-from', shown: story?.shown })
+    )
+  })
+
+  it('stores what the readers said and never the text again', async () => {
+    const storyId = await held(['no-reading'])
+    const [due] = await m.newsDraftRepository.dueDrafts(storyId)
+    const read = async () =>
+      (
+        await m.db
+          .select()
+          .from(newsArticle)
+          .where(eq(newsArticle.storyId, storyId))
+      )[0]
+    const before = await read()
+    const flag = { kind: 'time' as const, text: 'It is soon.', block: null }
+    await m.newsDraftRepository.settleDue(
+      storyId,
+      due,
+      () => [{ code: 'auto-off' }, { code: 'checked' }],
+      { canPublish: false, shown: '', checkFlags: [flag] }
+    )
+    const after = await read()
+    expect(after).toMatchObject({
+      status: 'draft',
+      title: before.title,
+      body: before.body,
+      checkFlags: [flag],
+    })
+    expect(after.doubts).toEqual(
+      expect.arrayContaining([{ code: 'auto-off' }, { code: 'checked' }])
+    )
+    expect(await dueFor(storyId)).toBe(0)
   })
 
   it('lets a save made meanwhile win', async () => {

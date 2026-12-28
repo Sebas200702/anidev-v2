@@ -70,12 +70,12 @@ describe('a story without its main claim', () => {
     )
   })
 
-  it('is left as it is until the facts arrive', async () => {
+  it('is left as it is once stored', async () => {
     repo.readStory.mockResolvedValue(
-      story(draftRow({ composedBy: 'template', isPlaceholder: true }))
+      story(draftRow({ composedBy: 'template' }))
     )
 
-    expect(await composeStory(7)).toMatchObject({ reason: 'too-few-facts' })
+    expect(await composeStory(7)).toMatchObject({ reason: 'exists' })
     expect(repo.insertDraft).not.toHaveBeenCalled()
     expect(repo.replaceDraft).not.toHaveBeenCalled()
   })

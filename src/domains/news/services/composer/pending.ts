@@ -9,7 +9,6 @@ import { loadMaterial } from './material'
 import { freshMinute } from './pace'
 import { recheckDue } from './recheck-due'
 import { composeStory } from './service'
-import { sweepHeld } from './sweep'
 import { logger } from '@utils/logger-util'
 import type { ComposePreview, ComposeRun } from './types'
 
@@ -32,9 +31,8 @@ const marksOf = async (ids: number[]) => {
 }
 
 /**
- * Judges the held drafts that are due, then drafts the stories without an
- * article, those with most to tell first, one at a time, and ends the drafts
- * nobody will review.
+ * Reads the drafts nobody has checked, then drafts the stories without an
+ * article, those with most to tell first, one at a time.
  */
 export const composePending = async ({
   limit = DEFAULT_LIMIT,
@@ -70,7 +68,7 @@ export const composePending = async ({
     const isWritten = result.status === 'stored' && !result.needsFacts
     if (isWritten && ++stored === wanted) break
   }
-  return sweepHeld(run, wanted, wanted * SCAN_FACTOR)
+  return run
 }
 
 /** What `composePending` would send to the writer; no AI call, no write. */

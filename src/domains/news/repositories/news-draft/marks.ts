@@ -31,10 +31,3 @@ export const writeFactsMark = async (
     ) || ${JSON.stringify(added)}::jsonb
     WHERE id = ${articleId} AND status = 'draft'`)
 }
-
-/** A person asked for it: the automatic run no longer owns this draft. */
-export const writeAsked = async (articleId: number): Promise<void> => {
-  await db.execute(sql`UPDATE news_article
-    SET created_at = updated_at - interval '1 second'
-    WHERE id = ${articleId}`)
-}

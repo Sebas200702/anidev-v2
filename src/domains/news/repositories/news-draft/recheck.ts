@@ -11,26 +11,9 @@ import { and, eq, isNull, type SQL, sql } from 'drizzle-orm'
 import { lockStory, settle } from './settle'
 import type { Decide, DueDraft, GateOptions, SavedDraft } from './types'
 
-/** Notes that hold nothing. */
-const NOTES = sql`('read-from', 'cut')`
-/** Holds that pass by themselves. */
-const PASSING = sql`('no-reading', 'daily-limit')`
-
-/** Of an article `a`: a reader may still judge it again as it is. */
-export const dueSql = sql`a.composed_by = 'model'
-      AND a.created_at > now() - interval '3 days'
-      AND EXISTS (SELECT 1 FROM jsonb_array_elements(a.doubts) d
-        WHERE d->>'code' = 'read-from'
-          AND d->>'detail' = ${factsSql(sql`a.story_id`)}
-          AND d->>'shown' IS NOT NULL)
-      AND EXISTS (SELECT 1 FROM jsonb_array_elements(a.doubts) d
-        WHERE d->>'code' IN ${PASSING})
-      AND NOT EXISTS (SELECT 1 FROM jsonb_array_elements(a.doubts) d
-        WHERE d->>'code' NOT IN ${NOTES} AND d->>'code' NOT IN ${PASSING})`
-
 /**
- * Untouched model drafts of the last 3 days, held by nothing but what passes,
- * and written from today's facts. Oldest first.
+ * Untouched model drafts nobody has read yet, or that only the daily limit
+ * stopped, whatever else they wait for. Oldest first.
  */
 export const findDueDrafts = async (
   language: string,
@@ -41,13 +24,13 @@ export const findDueDrafts = async (
       a.slug, a.title, a.standfirst, a.body, a.model_name AS "modelName",
       a.check_flags AS "checkFlags", a.updated_at::text AS "updatedAt",
       (extract(epoch FROM a.created_at) * 1000)::float8 AS "createdMs",
-      jsonb_path_query_first(a.doubts,
-        '$[*] ? (@.code == "read-from")') ->> 'shown' AS shown,
-      ${factsSql(sql`a.story_id`)} AS facts
+      a.doubts, ${factsSql(sql`a.story_id`)} AS facts
     FROM news_article a
     WHERE a.language = ${language} AND a.status = 'draft'
       AND a.approved_at IS NULL AND a.created_at = a.updated_at
-      AND ${dueSql}
+      AND a.composed_by = 'model'
+      AND EXISTS (SELECT 1 FROM jsonb_array_elements(a.doubts) d
+        WHERE d->>'code' IN ('no-reading', 'daily-limit'))
       ${only}
     ORDER BY a.created_at, a.id`)
   return found.rows.map((row) => {

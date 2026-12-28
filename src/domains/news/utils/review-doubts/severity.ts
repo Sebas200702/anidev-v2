@@ -108,6 +108,10 @@ const RANK = [
   'flag:name',
   'flag:number',
   'flag:spelling',
+  'flag:time',
+  'flag:speech',
+  'flag:leans',
+  'flag:filler',
   'flag:no-fact',
   'flag:fact-id',
   'flag:reported',
@@ -129,5 +133,5 @@ export const rankOf = (doubt: Doubt, story: Story = {}): number => {
 /** An obituary waits for a person, whatever its row says. */
 export const asHeld = (doubts: Doubt[], type?: NewsStoryType): Doubt[] =>
   type === 'obituary' && !doubts.some((d) => d.code === 'type')
-    ? [{ code: 'type' }, ...doubts]
+    ? [{ code: 'type', kind: 'death' }, ...doubts]
     : doubts

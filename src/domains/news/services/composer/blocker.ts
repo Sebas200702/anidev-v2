@@ -11,24 +11,15 @@ const isMachineDraft = (article: ExistingArticle) =>
   article.composedBy !== 'person' &&
   article.approvedAt === null
 
-export const isUntouched = (article: ExistingArticle) =>
-  isMachineDraft(article) && !article.isTouched
-
 export type Mode = 'compose' | 'recompose' | 'overwrite'
 
 /** Why this call may not write; `null` when it may. */
 export const blocker = (
   article: ExistingArticle | null,
-  mode: Mode,
-  /** The facts are not the ones the draft was written from. */
-  hasNewFacts = false
+  mode: Mode
 ): ComposeSkipReason | null => {
-  if (mode === 'compose') {
-    const isOpen =
-      !article ||
-      (isUntouched(article) && (!!article.isPlaceholder || hasNewFacts))
-    return isOpen ? null : 'exists'
-  }
+  // What is stored is a person's to change: no automatic run writes over it.
+  if (mode === 'compose') return article ? 'exists' : null
   if (!article) return 'not-found'
   const mayReplace =
     mode === 'overwrite' ? article.status === 'draft' : isMachineDraft(article)

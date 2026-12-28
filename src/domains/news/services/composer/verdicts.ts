@@ -53,23 +53,20 @@ const under = (draft: NewsDraft, flag: NewsCheckFlag) =>
     pointsAt(flag, flag.block, piece)
   )
 
+/** Both readers support every sentence of it. */
+export const isAllFound = (draft: NewsDraft, found: ReadonlySet<string>) =>
+  piecesOf(textsOf(draft)).every((piece) => found.has(piece))
+
 export const verdictsOf = (
   draft: NewsDraft,
   { sentences, isHeldBy, hasNumber }: Open,
-  seen: SecondReading,
-  /** Grave ones, or denied of somebody: always in sight. */
-  holding: readonly string[],
-  /**
-   * The draft may publish itself: every sentence of it, the headline and the
-   * summary too, needs the reader's own word, whatever a page seems to say.
-   */
-  isWhole = false
+  seen: SecondReading
 ): Verdicts => {
   const { checkFlags } = draft
   if (seen.status !== 'read') {
     // What code knows by itself needs no reader to be told.
     const unsupported = [...sentences]
-      .filter(([text, fault]) => fault || holding.includes(text))
+      .filter(([, fault]) => fault)
       .map(([quote, fault]) => ({ quote, ...(fault && { kind: fault }) }))
     const { status } = seen
     return { reading: { status }, unsupported, checkFlags, found: new Set() }
@@ -82,20 +79,13 @@ export const verdictsOf = (
       .filter(({ kind }) => kind === 'known')
       .flatMap((flag) => under(draft, flag))
   )
-  // What a page says by itself, and our catalog held before: a look, no alarm.
-  for (const quote of toldAsNew) {
-    if (!isWhole && !sentences.has(quote)) {
-      unsupported.push({ quote, kind: 'found-known' })
-    }
-  }
   // One the reader rejects is told even when a page seems to say it.
   const rejected = [...seen.answers].filter(
     ([text, { verdict }]) => verdict === 'not supported' && !sentences.has(text)
   )
   const asked = new Map<string, Fault | null>([
-    ...(isWhole ? piecesOf(textsOf(draft)) : []).map(
-      (text) => [text, null] as const
-    ),
+    // Every sentence, the headline and the summary too, needs a reader's word.
+    ...piecesOf(textsOf(draft)).map((text) => [text, null] as const),
     ...rejected.map(([text]) => [text, null] as const),
     ...sentences,
   ])
@@ -119,7 +109,8 @@ export const verdictsOf = (
       answer?.verdict === 'supported' &&
       isHeldBy(quote, answer.places) &&
       // One reader's word never publishes.
-      (answer.alsoIn ? isHeldBy(quote, answer.alsoIn) : !isWhole)
+      !!answer.alsoIn &&
+      isHeldBy(quote, answer.alsoIn)
     if (!isFound) {
       const isHarmful = fault && HARMFUL.has(fault)
       unsupported.push({ quote, kind: isHarmful ? fault : 'unread' })
@@ -133,7 +124,7 @@ export const verdictsOf = (
     }
   }
   return {
-    reading: { status: 'read', findings, ...(isWhole && { isWhole }) },
+    reading: { status: 'read', findings },
     unsupported,
     checkFlags: checkFlags.filter((flag) => {
       const pieces = SETTLED.has(flag.kind) ? under(draft, flag) : []

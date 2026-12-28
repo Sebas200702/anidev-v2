@@ -52,8 +52,6 @@ export interface ReadStory {
   isWaiting?: boolean
   /** Its pages had their request: no model writes it again. */
   isAnswered?: boolean
-  /** Its pages had all the drafts they may have. */
-  isSpent?: boolean
   /** The pages hold enough for an article, whatever the labelled facts. */
   isFull?: boolean
 }
@@ -119,11 +117,7 @@ export const readStorySources = async (
   const seen = { isSuspicious, isWaiting, isFull: isFullPage(pages) }
   if (!answer) {
     const why = 'No model could read the news on its source page'
-    return unread(
-      labelled,
-      { ...seen, isAnswered: isAsked, isSpent: read.isSpent },
-      why
-    )
+    return unread(labelled, { ...seen, isAnswered: isAsked }, why)
   }
   const facts = answer.found
   const fromPage = facts && buildStoryInput(material, facts.facts)

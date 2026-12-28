@@ -76,7 +76,10 @@ export const row = {
   storyId: 7,
   slug: 'a',
   facts: 'f',
-  shown: 'f',
+  doubts: [
+    { code: 'no-reading' as const },
+    { code: 'read-from' as const, detail: 'f', kind: 'k', shown: 'f' },
+  ],
   updatedAt: 't1',
   createdMs: NOW - 2 * HOUR,
   draft: {

@@ -80,7 +80,6 @@ describe('the request about a page', () => {
     expect(await read()).toEqual({
       answer: null,
       isWaiting: false,
-      isSpent: true,
     })
     // Only the first of them asked for leave.
     expect(mayAsk).toHaveBeenCalledTimes(1)

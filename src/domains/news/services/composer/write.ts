@@ -68,9 +68,9 @@ export const writeDraft = async (
     const { article, tried } = await inOwnWords(story, sources, sources.article)
     const draft = await pageDraft(story, sources, article)
     if (draft) return { draft, quotaExhausted: false }
-    // Too little of it may be stored: the next model is asked, once.
+    // Too little of it is true: the next model is asked, once.
     const next = await authorAgain(story, sources, article, tried)
-    const other = next && (await pageDraft(story, sources, next))
+    const other = await pageDraft(story, sources, next ?? article, true)
     return other ? { draft: other, quotaExhausted: false } : plain(story)
   }
   if (sources || isAnswered) return plain(story)

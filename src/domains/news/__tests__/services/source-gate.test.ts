@@ -44,8 +44,11 @@ describe('the gate of a story read on its pages', () => {
 
   it('holds when the second reader disagrees', async () => {
     reading.mockImplementation(answers(1))
-    expect(await composeStory(7)).toMatchObject({ reason: 'waiting' })
-    expect(repo.insertDraft).not.toHaveBeenCalled()
+    expect(await composeStory(7)).toMatchObject({
+      status: 'stored',
+      isPublished: false,
+    })
+    expect(codes()).toContain('reading')
   })
 
   it.each([
@@ -81,10 +84,6 @@ describe('the gate of a story read on its pages', () => {
     authorNewsArticle.mockResolvedValue(authored([wrong, director, studio]))
     await composeStory(7)
     expect(codes()).toContain('unconfirmed')
-    // Whatever is asked, it is about the sentences a reader may clear alone.
-    for (const [asked] of reading.mock.calls) {
-      expect(asked.marked).toHaveLength(asked.sentences.length)
-    }
     expect(write).not.toHaveBeenCalled()
     // The article was paid for: it is kept for a person.
     expect(repo.insertDraft.mock.calls[0][1].composedBy).toBe('model')
@@ -129,6 +128,5 @@ describe('the gate of a story read on its pages', () => {
     readSourcePages.mockResolvedValue({ pages: [{ ...page, paragraphs }] })
     await composeStory(7)
     expect(codes()).toContain('unconfirmed')
-    expect(reading).not.toHaveBeenCalled()
   })
 })

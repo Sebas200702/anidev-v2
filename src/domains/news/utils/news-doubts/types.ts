@@ -2,6 +2,7 @@
  * @module domains/news/utils/news-doubts/types
  */
 import type { NewsBlock, NewsCheckFlag, NewsStoryType } from '@news/types'
+import type { GraveTopic } from '@news/utils/source-claims/grave'
 import type { MainClaim } from '@news/utils/story-input'
 
 export type DoubtCode =
@@ -32,6 +33,8 @@ export type DoubtCode =
   | 'unsupported'
   | 'no-facts'
   | 'facts-changed'
+  /** Not a doubt: both readers support every sentence. */
+  | 'checked'
   /** Not a doubt: sentences that went before it was stored, and why. */
   | 'cut'
   /** Not a doubt: what the facts were when the draft was written. */
@@ -56,8 +59,6 @@ export type Reading =
   | {
       status: 'read'
       findings: ReadingFinding[]
-      /** Every sentence that stayed has an answer, and it is `supported`. */
-      isWhole?: boolean
     }
   | { status: 'failed' | 'skipped' }
 
@@ -105,8 +106,8 @@ export interface GateInput {
    * doubt.
    */
   isUnattended?: boolean
-  /** Tells of a death, health or conduct, and nobody would review it. */
-  sensitive?: string | null
+  /** The grave matter it is about, and the sentence of ours that tells it. */
+  grave?: { kind: GraveTopic | 'sentence'; quote?: string } | null
   /** The catalog has nothing that could be its entry. */
   hasNoEntry?: boolean
   /** Automatic publications since midnight UTC. */

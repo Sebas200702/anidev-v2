@@ -1,27 +1,44 @@
 /**
- * How many sentences went before a draft was stored, and why: counts only, for
- * the person who reviews it.
+ * Which sentences went before a draft was stored, and why, for the person who
+ * reviews it.
  *
  * @module domains/news/services/composer/cut-note
  */
 import type { Doubt } from '@news/utils/news-doubts'
-import type { Ledger } from './ledger'
+import { piecesOf } from '@news/utils/prune-draft/pieces'
+import type { NewsDraft } from '@news/types'
+import type { Cut, Ledger } from './ledger'
+import { textsOf } from './texts'
 
 const WHY: Record<string, string> = {
   date: 'gave a date the page does not',
   catalog: 'went against our catalog',
-  time: 'counted time from today',
   dead: 'gave a dead person a present part',
-  speech: 'spoke in the first person',
-  leans: 'made no sense without a cut one',
-  filler: 'told nothing',
-  unsupported: 'were not found on the page',
+  copied: 'was the headline of a source',
+  grave: 'told something grave of a person',
+  unsupported: 'was not found on the page',
+}
+
+/** @returns Each sentence that went from one to the other; a copy, untold */
+export const cutsBetween = (
+  was: NewsDraft,
+  is: NewsDraft,
+  reason: string
+): Cut[] => {
+  const left = new Set(piecesOf(textsOf(is)))
+  const isCopy = (text: string) =>
+    was.checkFlags.some((flag) => flag.kind === 'copied' && flag.text === text)
+  return piecesOf(textsOf(was))
+    .filter((text) => !left.has(text))
+    .map((text) => ({ reason, ...(!isCopy(text) && { text }) }))
 }
 
 export const cutNote = (ledger?: Pick<Ledger, 'cuts'>): Doubt[] => {
-  const cuts = Object.entries(ledger?.cuts() ?? {})
-  const total = cuts.reduce((sum, [, count]) => sum + count, 0)
-  if (!total) return []
-  const reasons = cuts.map(([why, count]) => `${count} ${WHY[why] ?? why}`)
-  return [{ code: 'cut', detail: `${total} cut: ${reasons.join('; ')}` }]
+  const cuts = ledger?.cuts() ?? []
+  if (!cuts.length) return []
+  const told = cuts.map(
+    ({ reason, text }) =>
+      `${text ? `“${text}”` : 'A sentence'} ${WHY[reason] ?? reason}`
+  )
+  return [{ code: 'cut', detail: `Removed: ${told.join('; ')}` }]
 }

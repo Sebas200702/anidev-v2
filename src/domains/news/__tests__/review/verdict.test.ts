@@ -31,8 +31,9 @@ const CODES: Record<DoubtCode, true> = {
   'facts-changed': true,
   'read-from': true,
   cut: true,
+  checked: true,
 }
-const SILENT = ['auto-off', 'daily-limit', 'read-from']
+const SILENT = ['checked', 'auto-off', 'daily-limit', 'read-from']
 const fields = [{ key: 'title', text: 'A title' }]
 
 const read = (doubts: Doubt[], type: NewsStoryType, hasEntries = true) => ({
@@ -72,7 +73,7 @@ describe('what always blocks', () => {
     const doubts: Doubt[] = [{ code: 'template' }, { code: 'type' }]
     const { alerts } = read(doubts, 'obituary', false)
     expect(alerts.whole.map((a) => a.lines[0].label)).toEqual([
-      'This is an obituary. Confirm the death on a source before publishing',
+      'Not published: the story is about a death. Confirm it',
       'This is only a basic summary. Rewrite it or complete it by hand',
     ])
     expect(alerts.blocking).toBe(2)

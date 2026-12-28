@@ -38,6 +38,19 @@ const FAMILIES = [
   '\\b(divorc(e|es|ed|ing)|marri(ed|es|age|ages)|marry(ing)?|weddings?|husbands?|wife|wives|spouses?|fianc\\w+|affairs?|pregnan(t|cy))\\b',
 ].map((source) => RegExp(source))
 
+export type GraveTopic = 'death' | 'health' | 'crime' | 'person'
+
+/** Of each family, in the order above. */
+const TOPICS: GraveTopic[] = [
+  'death',
+  ...Array(5).fill('crime'),
+  'death',
+  ...Array(4).fill('health'),
+  'crime',
+  'health',
+  'crime',
+]
+
 const plain = (text: string) => ` ${wordsOf(text).join(' ')} `
 
 /** @returns Leaves the names of works, songs and parts out of a text */
@@ -57,8 +70,12 @@ const wordsLeft = (text: string) =>
   plain(text).replace(/ (in|free of) charge /g, ' ')
 
 /** @param text - Without its titles, as `barerOf` leaves it */
-export const isGraveText = (text: string): boolean =>
-  FAMILIES.some((family) => family.test(wordsLeft(text)))
+export const graveTopic = (text: string): GraveTopic | null => {
+  const at = FAMILIES.findIndex((family) => family.test(wordsLeft(text)))
+  return at === -1 ? null : (TOPICS[at] ?? 'person')
+}
+
+export const isGraveText = (text: string): boolean => graveTopic(text) !== null
 
 export const graveIn = (sentences: string[], story: Told): string[] => {
   const { facts = [] } = story.input ?? {}

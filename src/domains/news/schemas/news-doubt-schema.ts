@@ -32,6 +32,7 @@ const stored = z.array(
       'no-facts',
       'facts-changed',
       'cut',
+      'checked',
       'read-from',
     ]),
     kind: z.string().optional(),

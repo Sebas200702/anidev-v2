@@ -31,7 +31,7 @@ beforeEach(() => {
   repo.listDraftIds.mockResolvedValue([7, 6])
   repo.listThinIds.mockResolvedValue([])
   repo.listPublished.mockResolvedValue(published)
-  view.row.mockImplementation(async (id) => ({ id }))
+  view.row.mockImplementation(async (id) => ({ id, urgency: 0 }))
   view.selected.mockImplementation(async (id) => ({
     id,
     status: id > 7 ? 'published' : 'draft',
@@ -67,6 +67,16 @@ describe('review page', () => {
       selected: { id: 7 },
       isChosen: false,
     })
+  })
+
+  it('lists the ready ones first, then details, then alerts', async () => {
+    const urgency = { 7: 2, 6: 0, 5: 1, 4: 0 } as Record<number, number>
+    repo.listDraftIds.mockResolvedValue([7, 6, 5, 4])
+    view.row.mockImplementation(async (id) => ({ id, urgency: urgency[id] }))
+
+    const page = await reviewPageService.page(editor)
+    expect(page?.rows.map(({ id }) => id)).toEqual([6, 4, 5, 7])
+    expect(page?.selected).toMatchObject({ id: 6 })
   })
 
   it('keeps stories without facts apart, uncounted', async () => {

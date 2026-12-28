@@ -123,7 +123,7 @@ describe('the whole article at the gate', () => {
     )
   )('%s: never publishes "%s"', async (how, wrong, page) => {
     lacking(wrong, how)
-    const ready = await prepare(story, readOf(page), draftOf(wrong), true)
+    const ready = await prepare(story, readOf(page), draftOf(wrong), 'compose')
     const isKept = textIn(ready.draft).includes(wrong)
 
     expect(isKept && ready.decide(seen).length === 0).toBe(false)
@@ -133,7 +133,7 @@ describe('the whole article at the gate', () => {
   it.each(LACKS)('%s: a sentence the page says word for word', async (how) => {
     const [[page]] = REVERSED
     lacking(page, how)
-    const ready = await prepare(story, readOf(page), draftOf(page), true)
+    const ready = await prepare(story, readOf(page), draftOf(page), 'compose')
 
     expect(
       textIn(ready.draft).includes(page) && ready.decide(seen).length === 0
@@ -153,7 +153,7 @@ describe('the whole article at the gate', () => {
         )
         return { ...result, output: { answers: given } }
       })
-      const ready = await prepare(story, readOf(page), draft, true)
+      const ready = await prepare(story, readOf(page), draft, 'compose')
       const { title, standfirst } = ready.draft
       const isKept = [title, standfirst][at - 1] !== ''
 
@@ -167,7 +167,7 @@ describe('the whole article at the gate', () => {
     check
       .mockImplementationOnce(whole)
       .mockResolvedValue({ ok: false, error: { reason: 'exhausted' } })
-    const ready = await prepare(story, readOf(page), draftOf(page), true)
+    const ready = await prepare(story, readOf(page), draftOf(page), 'compose')
 
     expect(check).toHaveBeenCalledTimes(2)
     expect(ready.decide(seen)).toContainEqual({ code: 'no-reading' })
@@ -175,7 +175,7 @@ describe('the whole article at the gate', () => {
 
   it('publishes one supported whole', async () => {
     const page = 'The tale has a calm end.'
-    const ready = await prepare(story, readOf(page), draftOf(page), true)
+    const ready = await prepare(story, readOf(page), draftOf(page), 'compose')
 
     expect(ready.decide(seen)).toEqual([])
   })

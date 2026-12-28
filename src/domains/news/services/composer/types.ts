@@ -31,8 +31,6 @@ export type ComposeResult = {
       status: 'stored'
       /** It had no doubt and is on the site. */
       isPublished: boolean
-      /** Given up by the system: it waits for nobody. */
-      isDiscarded?: true
       articleId: number
       slug: string
       composedBy: 'model' | 'template'

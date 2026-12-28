@@ -117,7 +117,19 @@ describe.skipIf(!enabled)('news-review', () => {
     })
   })
 
-  it('keeps stories without facts apart and only for three days', async () => {
+  it('lists the drafts with nothing left to look at first', async () => {
+    const doubtsOf = async (id: number, doubts: object[]) =>
+      db.update(newsArticle).set({ doubts }).where(eq(newsArticle.id, id))
+    const { id: ready } = await draft([], 'ready')
+    const { id: marked } = await draft([], 'marked')
+    await doubtsOf(ready, [{ code: 'auto-off' }, { code: 'checked' }])
+    await doubtsOf(marked, [{ code: 'type', kind: 'death' }])
+    const ids = await review.listDraftIds(100)
+    expect(ids).toContain(marked)
+    expect(ids.indexOf(ready)).toBeLessThan(ids.indexOf(marked))
+  })
+
+  it('keeps stories without facts apart, however old', async () => {
     const { id } = await draft([], 'thin')
     await db
       .update(newsArticle)
@@ -128,9 +140,9 @@ describe.skipIf(!enabled)('news-review', () => {
 
     await db
       .update(newsArticle)
-      .set({ createdAt: new Date(Date.now() - 4 * 86_400_000) })
+      .set({ createdAt: new Date(Date.now() - 8 * 86_400_000) })
       .where(eq(newsArticle.id, id))
-    expect(await review.listThinIds(100)).not.toContain(id)
+    expect(await review.listThinIds(100)).toContain(id)
     expect((await read(id)).status).toBe('draft')
   })
 })

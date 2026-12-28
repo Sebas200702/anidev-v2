@@ -56,7 +56,7 @@ describe('an illustrated draft', () => {
       staff: [],
       holds: { songs: [] },
     })
-    const { draft } = await prepare(story, read, written, false)
+    const { draft } = await prepare(story, read, written, 'recompose')
 
     expect(draft.body).toEqual([
       ...written.body,
@@ -69,7 +69,7 @@ describe('an illustrated draft', () => {
 
   it('goes without lists when the catalog cannot be read', async () => {
     context.mockRejectedValue(new Error('down'))
-    const { draft } = await prepare(story, read, written, false)
+    const { draft } = await prepare(story, read, written, 'recompose')
 
     expect(draft.body.some((b) => b.type === 'catalog')).toBe(false)
     expect(draft.body.some((b) => b.type === 'artwork')).toBe(true)

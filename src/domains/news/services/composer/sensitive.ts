@@ -1,44 +1,60 @@
 /**
- * Whether what was written for a story tells grave news of somebody: read
- * whole, before anything was taken out of it.
+ * What a story tells of a death, health, violence or conduct of somebody real:
+ * whether it is about that, and which sentences only mention it.
  *
  * @module domains/news/services/composer/sensitive
  */
+import type { StoryRecord } from '@news/repositories/news-draft'
 import type { NewsDraft } from '@news/types'
-import { sensitiveIn } from '@news/utils/support/sensitive'
+import type { GateInput } from '@news/utils/news-doubts'
+import type { StoryInput } from '@news/utils/story-input'
+import { sensitivesIn } from '@news/utils/support/sensitive'
 import type { ReadStory } from './sources'
 import { textsOf } from './texts'
 
-/** The answer of the author as it came, its places aside. */
-const authoredIn = ({ sources }: ReadStory) => {
-  const { headline, standfirst, body = [] } = sources?.article?.written ?? {}
-  return {
-    titles: [headline, ...body.map(({ subheading }) => subheading)],
-    prose: [standfirst, ...body.map(({ text }) => text)],
-  }
+type Text = Pick<NewsDraft, 'title' | 'standfirst' | 'body'>
+
+/**
+ * A source headline or ours tells it. The type and the event of a story are
+ * read by the gate itself.
+ *
+ * @returns Its matter; of a headline of a source, without its words
+ */
+export const graveMatter = (
+  { signals }: Pick<StoryRecord, 'signals'>,
+  built: StoryInput,
+  pages: readonly string[],
+  titles: string[]
+): GateInput['grave'] => {
+  const headlines = signals.flatMap(({ title }) => title || [])
+  const [theirs] = sensitivesIn(headlines, built, [], true)
+  const [ours] = sensitivesIn(titles, built, pages, true)
+  if (theirs) return { kind: theirs.topic }
+  return ours ? { kind: ours.topic, quote: ours.quote } : null
 }
 
-const filled = (texts: (string | null | undefined)[]) =>
-  texts.filter((text): text is string => !!text)
+/** Our headline as the author gave it too, for code may have replaced it. */
+export const titlesOf = ({ sources }: ReadStory, { title }: Text): string[] => [
+  title,
+  ...(sources?.article ? [sources.article.written.headline] : []),
+]
 
-/** @returns The first grave sentence, backed by a page or not, or `null` */
-export const sensitiveOf = (
-  read: ReadStory,
-  draft: Pick<NewsDraft, 'title' | 'standfirst' | 'body'>
-): string | null => {
-  const pages = read.sources?.pages.flatMap((page) => page.paragraphs) ?? []
-  const raw = authoredIn(read)
-  const headings = draft.body.flatMap((block) =>
-    block.type === 'heading' ? [block.text] : []
+/** The grave sentences of a draft, its headline aside. */
+export const graveSentences = (
+  built: StoryInput,
+  { standfirst, body }: Text,
+  pages: readonly string[]
+): string[] => {
+  const headings = body.flatMap((part) =>
+    part.type === 'heading' ? [part.text] : []
   )
-  const titles = filled([draft.title, ...headings, ...raw.titles])
-  const body = draft.body.filter(({ type }) => type !== 'heading')
-  const prose = filled([
-    ...textsOf({ ...draft, title: '', body }),
-    ...raw.prose,
-  ])
-  return (
-    sensitiveIn(titles, read.built, pages, true) ??
-    sensitiveIn(prose, read.built, pages)
-  )
+  const prose = body.filter(({ type }) => type !== 'heading')
+  return [
+    ...sensitivesIn(headings, built, pages, true),
+    ...sensitivesIn(
+      textsOf({ title: '', standfirst, body: prose }).filter(Boolean),
+      built,
+      pages
+    ),
+  ].map(({ quote }) => quote)
 }

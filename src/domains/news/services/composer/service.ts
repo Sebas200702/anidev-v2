@@ -6,7 +6,7 @@
 import { composeLock } from '@news/cache/compose-lock'
 import { newsDraftRepository } from '@news/repositories/news-draft'
 import { blocker, type Mode } from './blocker'
-import { hasNewFacts, noteUnwritten } from './changed'
+import { noteNewFacts } from './changed'
 import { compose } from './compose'
 import { linkStory } from './link'
 import { skip } from './skip'
@@ -16,7 +16,7 @@ import type { ComposeResult } from './types'
 const locked = async (
   storyId: number,
   mode: Mode,
-  { version, isHeld }: { version?: string; isHeld?: boolean } = {}
+  { version }: { version?: string } = {}
 ): Promise<ComposeResult> => {
   const token = await composeLock.take(storyId)
   if (!token) return skip(storyId, 'busy')
@@ -24,18 +24,16 @@ const locked = async (
     const story = await newsDraftRepository.readStory(storyId)
     if (!story) return skip(storyId, 'not-found')
     const isAutomatic = mode === 'compose'
-    const isDue = isAutomatic && (await hasNewFacts(story))
-    const reason = blocker(story.article, mode, isDue || isHeld)
+    if (isAutomatic) await noteNewFacts(story)
+    const reason = blocker(story.article, mode)
     if (reason) return skip(storyId, reason)
     if (version && story.article?.updatedAt !== version) {
       return skip(storyId, 'changed')
     }
     const previous = story.article
-    // Only for the draft nobody touched: an editor chooses its own link.
+    // Only for a story without a draft: an editor chooses its own link.
     const linked = isAutomatic ? await linkStory(story) : { story }
-    const result = await compose(linked, previous, mode)
-    await noteUnwritten(story, result, { isAutomatic, isDue })
-    return result
+    return await compose(linked, previous, mode)
   } finally {
     await composeLock.release(storyId, token)
   }
@@ -44,13 +42,6 @@ const locked = async (
 /** Stores one English draft for a story that has no article yet. */
 export const composeStory = (storyId: number): Promise<ComposeResult> =>
   locked(storyId, 'compose')
-
-/**
- * Ends a machine draft nobody will review: written again by the rules of a new
- * story, or given up. A draft a person touched is left alone.
- */
-export const retryHeld = (storyId: number): Promise<ComposeResult> =>
-  locked(storyId, 'compose', { isHeld: true })
 
 /**
  * Rewrites a draft of a model or the template, when a person asks.

@@ -94,16 +94,19 @@ describe('what blocks', () => {
 })
 
 describe('the note on cut sentences', () => {
-  it('counts them by reason, and quotes none', () => {
-    const cuts = () => ({ date: 1, leans: 2 })
+  it('tells each and why, but for a copy of the page', () => {
+    const cuts = () => [
+      { reason: 'date', text: 'It opens in May.' },
+      { reason: 'catalog' },
+    ]
     expect(cutNote({ cuts })).toEqual([
       {
         code: 'cut',
         detail:
-          '3 cut: 1 gave a date the page does not; 2 made no sense without a cut one',
+          'Removed: “It opens in May.” gave a date the page does not; A sentence went against our catalog',
       },
     ])
-    expect(cutNote({ cuts: () => ({}) })).toEqual([])
+    expect(cutNote({ cuts: () => [] })).toEqual([])
     expect(cutNote()).toEqual([])
   })
 })

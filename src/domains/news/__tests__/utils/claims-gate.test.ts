@@ -6,8 +6,10 @@ import {
   director,
   env,
   page,
+  reading,
   reset,
 } from '@news/__tests__/services/gate-fakes'
+import { rejecting } from '@news/__tests__/services/reader-fake'
 import { calm, compose, told, who } from './gate-compose'
 
 beforeEach(() => {
@@ -17,6 +19,8 @@ beforeEach(() => {
 
 describe('a claim of another', () => {
   it('gives nobody the job of a colleague', async () => {
+    const wrong = 'Tomohiro Suzuki is its director.'
+    reading.mockImplementation(rejecting(wrong, 2))
     const { codes } = await compose({
       paragraphs: [
         page.paragraphs[0],
@@ -31,9 +35,9 @@ describe('a claim of another', () => {
           quote: 'its script writer is Tomohiro Suzuki',
         },
       ],
-      body: `${who} ${told}. ${calm} Tomohiro Suzuki is its director.`,
+      body: `${who} ${told}. ${calm} ${wrong}`,
     })
-    expect(codes).toContain('unsupported')
+    expect(codes).toContain('reading')
   })
 
   it('confirms nothing on the page of another work', async () => {

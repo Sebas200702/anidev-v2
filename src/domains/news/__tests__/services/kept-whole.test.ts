@@ -25,6 +25,7 @@ import {
 } from './gate-fakes'
 
 import { rejecting } from './reader-fake'
+import { logger } from '@utils/logger-util'
 
 beforeEach(reset)
 const FALSE = 'Ken Abe composes the music.'
@@ -40,7 +41,7 @@ describe('a draft a person will review', () => {
     const own = state.decided.filter(({ quote }) => quote === FALSE)
     expect(own).toHaveLength(1)
     expect(own[0].code).toBe('reading')
-    expect(reading).toHaveBeenCalledOnce()
+    expect(reading).toHaveBeenCalledTimes(2)
   })
 
   it('does without it when it then publishes itself', async () => {
@@ -50,13 +51,13 @@ describe('a draft a person will review', () => {
     expect(isPublished).toBe(true)
   })
 
-  it('is tried again when the cut leaves less than its pages deserve', async () => {
+  it('waits whole when the cut leaves less than its pages deserve', async () => {
     reading.mockImplementation(rejecting(FALSE, 1))
     const more = 'The town by the river keeps a clock that nobody winds. '
     const long = [...paragraphs, more.repeat(20)]
-    const { result } = await compose({ paragraphs: long, body })
-    expect(result).toMatchObject({ reason: 'waiting' })
-    expect(repo.insertDraft).not.toHaveBeenCalled()
+    const { text, isPublished } = await compose({ paragraphs: long, body })
+    expect(isPublished).toBe(false)
+    expect(text).toContain(FALSE)
   })
 })
 
@@ -75,7 +76,7 @@ describe('a main claim no quote gives', () => {
 })
 
 describe('the ledger', () => {
-  it('counts the sentences that went, by reason', () => {
+  it('keeps a sentence nobody proves false, marked', () => {
     const story = buildStoryInput(material())
     const source = 'My team and I cried when the show opened on every island.'
     const lines = [who, `${told}.`, who, `${told}.`, who, `${told}.`]
@@ -90,7 +91,13 @@ describe('the ledger', () => {
       },
       [source]
     )
-    expect(trimmed?.cuts).toEqual({ speech: 1, leans: 1 })
+    expect(trimmed?.cuts).toEqual([])
+    expect(trimmed?.article.body[0].text).toContain(source)
+    expect(trimmed?.flags).toContainEqual({
+      kind: 'speech',
+      text: source,
+      block: null,
+    })
   })
 
   it('still asks the reader about an article edited twice', () => {
@@ -119,18 +126,23 @@ describe('the ledger', () => {
         composedBy: 'model',
       } as never,
       pruned: { faultsIn: () => [], holding: [], isHeld: false } as never,
-      isAutomatic: false,
+      mayPublish: false,
     })
     expect(reading).not.toHaveBeenCalled()
     expect(seen.reading).toEqual({ status: 'failed' })
   })
 
-  it('adds up what each step cut', () => {
+  it('keeps what each step cut, and logs no text of it', () => {
     const ledger = newLedger()
-    ledger.cut('copied', 2)
-    ledger.cut('copied')
-    ledger.cut('unsupported', 0)
-    expect(ledger.cuts()).toEqual({ copied: 3 })
+    ledger.cut({ reason: 'date', text: 'It opens in May.' })
+    ledger.cut()
+    expect(ledger.cuts()).toEqual([
+      { reason: 'date', text: 'It opens in May.' },
+    ])
+    ledger.log(7)
+    const logged = JSON.stringify(vi.mocked(logger.info).mock.calls)
+    expect(logged).toContain('date')
+    expect(logged).not.toContain('May')
   })
 })
 vi.mock('@utils/logger-util', () => ({

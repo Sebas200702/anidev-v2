@@ -139,7 +139,7 @@ describe.skipIf(!enabled)('stories with candidates', () => {
     )
   })
 
-  it('writes the wrong draft of before again with the new facts', async () => {
+  it('marks the draft of before when the facts change, and keeps its text', async () => {
     m.writer().mockReset().mockResolvedValue(answer('Before'))
     const id = await held('again', { about: [], eventPart: 'volume 11' })
     await m.composeStory(id)
@@ -155,7 +155,9 @@ describe.skipIf(!enabled)('stories with candidates', () => {
 
     const drafts = await m.stored(id)
     expect(drafts).toHaveLength(1)
-    expect(drafts[0].title).toBe('After')
+    expect(drafts[0].title).toBe('Before')
+    expect(drafts[0].doubts).toContainEqual({ code: 'facts-changed' })
+    expect(m.writer()).toHaveBeenCalledTimes(1)
   })
 
   it('never asks again for a story without an event', async () => {

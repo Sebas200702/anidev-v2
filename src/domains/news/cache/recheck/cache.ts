@@ -10,7 +10,7 @@ import { logger } from '@utils/logger-util'
 const HOUR_MS = 3_600_000
 /** The first after the draft, the others after the attempt before. */
 const WAITS_MS = [HOUR_MS, 6 * HOUR_MS, 6 * HOUR_MS]
-/** Longer than a draft is judged again. */
+/** A draft still unread after these days gets its three attempts again. */
 const TTL_S = 4 * 86_400
 
 export interface Attempts {

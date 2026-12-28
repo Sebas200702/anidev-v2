@@ -21,16 +21,15 @@ import { namesOf } from './names'
 import { tellsOwnMaterial } from './own-material'
 import { isSpeech } from './speech'
 
-export type CutReason =
-  | 'date'
-  | 'catalog'
-  | 'time'
-  | 'dead'
-  | 'speech'
-  /** Not cut from the body: it stays, for a person to reword. */
-  | 'copied'
-  | 'leans'
-  | 'filler'
+/** What a page or our catalog proves false. */
+type FalseReason = 'date' | 'catalog' | 'dead'
+/** What a person has to reword: it stays, marked. */
+export type MarkReason = 'time' | 'speech' | 'copied' | 'leans' | 'filler'
+export type UnfitReason = FalseReason | MarkReason
+
+const FALSE = new Set<UnfitReason>(['date', 'catalog', 'dead'])
+export const isFalse = (reason: UnfitReason): reason is FalseReason =>
+  FALSE.has(reason)
 
 /** It says nothing by itself once the sentence before it is gone. */
 const LEANS =
@@ -43,7 +42,7 @@ export const unfitReader = (
   denied: ReadonlyMap<string, string>
 ) => {
   const names = namesOf(story)
-  /** Time counted from today; a grave sentence stays for a person. */
+  /** Time counted from today; a grave sentence is told as such. */
   const isStale = (piece: string) =>
     isWrongTime(without(piece, titlesOf(story)), story) &&
     !graveIn([piece], story).length
@@ -59,11 +58,11 @@ export const unfitReader = (
     fallen: readonly string[] = [],
     /** What stands before it, copied or not. */
     standing: readonly string[] = kept
-  ): { reason: CutReason | null; dates: string[] } => {
+  ): { reason: UnfitReason | null; dates: string[] } => {
     const dates = meaningFlags(story, piece, block)
       .filter((flag) => tellsEventAsStart(story, [flag]))
       .map(({ text }) => text)
-    const reasonOf = (): CutReason | null => {
+    const reasonOf = (): UnfitReason | null => {
       if (dates.length || givesOtherDate(piece, sources)) return 'date'
       if (denied.has(piece)) return 'catalog'
       if (isStale(piece)) return 'time'

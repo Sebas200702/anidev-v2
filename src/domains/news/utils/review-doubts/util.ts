@@ -4,7 +4,13 @@
  * @module domains/news/utils/review-doubts/util
  */
 import type { NewsStoryType } from '@news/types'
-import { asHeld, isReportedDate, rankOf, type Story } from './severity'
+import {
+  asHeld,
+  isBlocking,
+  isReportedDate,
+  rankOf,
+  type Story,
+} from './severity'
 import type { Doubt, DoubtCode } from '@news/utils/news-doubts'
 
 /** A text of the article that can be marked. */
@@ -28,7 +34,7 @@ const SHORT: Partial<Record<DoubtCode, string>> = {
   language: 'Not in English',
   empty: 'Text missing',
   error: 'Check failed',
-  'no-reading': 'Second check not run',
+  'no-reading': 'Nobody has checked it yet',
   unsupported: 'Check against sources',
   orders: 'Check the text',
   cut: 'Sentences were cut',
@@ -45,6 +51,19 @@ const BY_KIND: Record<string, string> = {
   copied: 'Reword a copied sentence',
   grave: 'Check a delicate sentence',
   denied: 'The source may deny it',
+  time: 'Check the time',
+  speech: 'Check who speaks',
+  leans: 'Check a loose sentence',
+  filler: 'Cut an empty sentence',
+}
+
+/** The grave matter a story is about. */
+const BY_TOPIC: Record<string, string> = {
+  death: 'About a death: confirm it',
+  health: 'About a health matter: confirm it',
+  crime: 'About a crime: confirm it',
+  person: 'About a person: confirm it',
+  sentence: 'Check a delicate sentence',
 }
 
 /** The kinds only a person publishes. */
@@ -67,14 +86,28 @@ const reasonOf = (
   { sources, facts }: Told
 ) => {
   const { code, kind } = doubt
-  if (code === 'type') return BY_TYPE[type as NewsStoryType] ?? 'Confirm it'
+  if (code === 'type') {
+    const own = BY_TYPE[type as NewsStoryType]
+    return own ?? BY_TOPIC[kind ?? ''] ?? 'Confirm it'
+  }
   if (code === 'unconfirmed' && sources === 1) return 'Only one source'
   if (isReportedDate(doubt, facts)) return 'Check the date'
   return BY_KIND[kind ?? ''] ?? SHORT[code] ?? 'Check the text'
 }
 
 /** Say nothing about the article. */
-const SILENT = new Set(['auto-off', 'daily-limit', 'read-from'])
+const SILENT = new Set(['auto-off', 'daily-limit', 'read-from', 'checked'])
+
+/** @returns 0 when nothing is left to do, 1 with details only, 2 when it waits */
+export const urgencyOf = (
+  doubts: Doubt[],
+  type?: NewsStoryType,
+  story: Story = {}
+): 0 | 1 | 2 => {
+  const open = asHeld(doubts, type).filter(({ code }) => !SILENT.has(code))
+  if (!open.length) return 0
+  return open.some((doubt) => isBlocking(doubt, story)) ? 2 : 1
+}
 
 /** The most serious doubt: what blocks before what is a detail. */
 export const shortReason = (

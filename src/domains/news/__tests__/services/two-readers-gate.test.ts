@@ -68,7 +68,7 @@ const draftOf = (over: object, ...more: string[]): NewsDraft =>
     ...over,
   }) as never
 const judge = async (read: ReadStory, draft: NewsDraft) => {
-  const ready = await prepare(story, read, draft, true)
+  const ready = await prepare(story, read, draft, 'compose')
   const doubts = ready.decide({
     isStillShown: true,
     hasSureMain: true,
@@ -150,7 +150,7 @@ describe('a false sentence', () => {
   })
 })
 
-describe('grave news of somebody', () => {
+describe('grave news of somebody beside the news', () => {
   const GRAVE = [
     'The director suffered a stroke and will take a break.',
     'The director was diagnosed with leukemia.',
@@ -158,25 +158,25 @@ describe('grave news of somebody', () => {
     'The director was stabbed in an arson attack.',
     'The director was arrested in Tokyo.',
   ]
-  it.each(
-    GRAVE.flatMap((text) => [[text, false] as const, [text, true] as const])
-  )(
-    'ends the story, no reader asked: "%s", backed: %s',
-    async (text, isBacked) => {
-      const read = readOf(text)
-      if (isBacked) read.built.input.facts.push({ id: 'F9', text } as never)
-      const { doubts } = await judge(read, draftOf({}, text))
-      expect(doubts).toContainEqual({ code: 'type', quote: text })
-      expect(check).not.toHaveBeenCalled()
+  it.each(GRAVE)(
+    'is taken out though the page tells it: "%s"',
+    async (text) => {
+      check.mockImplementation(answers())
+      const seen = await judge(readOf(text), draftOf({}, text))
+      expect(seen).toMatchObject({ doubts: [] })
+      expect(seen.text).not.toContain(text)
     }
   )
 
-  it('ends it though the sentence went before the gate', async () => {
+  it('makes the story wait when the author led with it', async () => {
     const read = readOf(GRAVE[0])
-    const body = [{ subheading: null, text: GRAVE[0], places: [] }]
-    const written = { headline: lead, standfirst: lead, body }
+    const written = { headline: GRAVE[0], standfirst: lead, body: [] }
     Object.assign(read.sources as object, { article: { written, catalog: [] } })
     const { doubts } = await judge(read, draftOf({}))
-    expect(doubts).toContainEqual({ code: 'type', quote: GRAVE[0] })
+    expect(doubts).toContainEqual({
+      code: 'type',
+      kind: 'health',
+      quote: GRAVE[0],
+    })
   })
 })

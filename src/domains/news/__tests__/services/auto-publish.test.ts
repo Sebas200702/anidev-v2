@@ -48,7 +48,10 @@ describe('the gate of a new draft', () => {
       await composeStory(7)
 
       // The page is read either way: one request reads and writes.
-      expect(state.decided.map(({ code }) => code)).toEqual(['auto-off'])
+      expect(state.decided.map(({ code }) => code)).toEqual([
+        'auto-off',
+        'checked',
+      ])
       expect(changed).not.toHaveBeenCalled()
     }
   )

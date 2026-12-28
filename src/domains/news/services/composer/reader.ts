@@ -29,8 +29,6 @@ export interface PagesRead {
   isWaiting: boolean
   /** These facts were asked about already: no model writes them again. */
   isAsked?: boolean
-  /** Its answered drafts were all too short: nobody is asked again. */
-  isSpent?: boolean
 }
 
 export interface Asked {
@@ -64,38 +62,24 @@ export const readPages = async ({
   const hash = hashOfPages(pages)
   const known = knownOf(hash, await pageReading.get(urls))
   const none = { answer: null, isWaiting: false }
-  if (isSpent(known)) return { ...none, isSpent: true }
+  if (isSpent(known)) return none
   if (known.until > Date.now()) return { ...none, isWaiting: true }
-  const { tried = [], unread, short, unanswered } = known
-  const isFirst =
-    !known.failures &&
-    !known.quotaSince &&
-    !tried.length &&
-    !(unread || short || unanswered)
+  const isFirst = !known.failures && !known.quotaSince
   if (isFirst && !(await mayAsk())) {
     return { ...none, isAsked: true }
   }
   notePageRequest()
   const added = (await more?.()) ?? []
   const lines = [...catalog, ...added]
-  const result = await authorNewsArticle(pages, lines, {
-    rule,
-    ...(tried.length && { exclude: tried }),
-  })
+  const result = await authorNewsArticle(pages, lines, { rule })
   if (!result.ok) {
     const next = afterFailure(known, result.error?.reason)
     await pageReading.set(urls, next)
     return { ...none, isWaiting: next.until > 0 }
   }
   // Failures stay: a draft too short to keep adds to them.
-  await pageReading.set(urls, {
-    hash,
-    failures: known.failures,
-    until: 0,
-    ...(tried.length && { tried }),
-    ...(unread && { unread }),
-    ...(short && { short }),
-  })
+  const { failures } = known
+  await pageReading.set(urls, { hash, failures, until: 0 })
   const { article, ...reading } = result.output
   const found = factsOfReading(reading, pages, labelled)
   const { provider, model } = result

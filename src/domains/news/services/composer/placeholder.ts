@@ -25,14 +25,12 @@ export const storePlaceholder = async (
   story: StoryRecord,
   built: StoryInput,
   unclearEntry?: string,
-  /** Why it is never published: nobody has to look at it. */
-  discarded?: { reason: string; notes?: Doubt[] }
+  /** Of the entry that was left out. */
+  notes: Doubt[] = []
 ): Promise<ComposeResult> => {
-  const { article } = story
   const draft = built.main.isFound ? briefDraft(built) : placeholderDraft(built)
   const decide = (): Doubt[] => [
-    { ...doubtOf(built), ...(discarded && { detail: discarded.reason }) },
-    ...(discarded?.notes ?? []),
+    doubtOf(built),
     ...deceasedDoubts(built.deceased),
     ...(unclearEntry
       ? [{ code: 'no-entry' as const, detail: unclearEntry }]
@@ -40,27 +38,21 @@ export const storePlaceholder = async (
   ]
   const options = {
     canPublish: false,
-    isAutomatic: true,
     shown: story.shown,
     mark: markOf(story),
-    ...(discarded && { isFinal: () => true }),
+    notes,
   }
-  const saved = article
-    ? await newsDraftRepository.replaceDraft(
-        story.id,
-        article,
-        draft,
-        false,
-        decide,
-        options
-      )
-    : await newsDraftRepository.insertDraft(story.id, draft, decide, options)
-  if (!saved) return skip(story.id, article ? 'changed' : 'exists')
+  const saved = await newsDraftRepository.insertDraft(
+    story.id,
+    draft,
+    decide,
+    options
+  )
+  if (!saved) return skip(story.id, 'exists')
   return {
     status: 'stored',
     needsFacts: true,
     isPublished: false,
-    ...(saved.isDiscarded && { isDiscarded: true as const }),
     storyId: story.id,
     articleId: saved.id,
     slug: saved.slug,

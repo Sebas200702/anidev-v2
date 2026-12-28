@@ -1,7 +1,7 @@
 /**
- * An article of a reading without the sentences that say something false or
- * nothing. One that still repeats its source after the edit stays, marked, for
- * a person to reword. No removed sentence is kept, logged or flagged.
+ * An article of a reading without the sentences the page or our catalog prove
+ * false. Whatever else is wrong with one after the edit stays, marked. What went
+ * is told to the reviewer, but for words of a page.
  *
  * @module domains/news/services/composer/trim
  */
@@ -11,21 +11,20 @@ import { templateDraft } from '@news/utils/news-template'
 import { cutsMain } from '@news/utils/prune-draft'
 import { piecesOf } from '@news/utils/prune-draft/pieces'
 import type { StoryInput } from '@news/utils/story-input'
-import { type CutReason, unfitReader } from './unfit'
+import { copiesSource } from '@news/utils/source-claims'
+import type { Cut } from './ledger'
+import { namesOf } from './names'
+import { trimFlags } from './trim-flags'
+import { isFalse, type MarkReason, unfitReader } from './unfit'
 
 export interface Trimmed {
   article: PageArticle
-  /** Of a premiere date or main claim that was cut, or a copied sentence. */
+  /** Of a premiere date or main claim that was cut, or a sentence that stays. */
   flags: NewsCheckFlag[]
-  /** Sentences of the body that went, by reason. */
-  cuts: Partial<Record<CutReason, number>>
-}
-
-/** For a person: the sentence itself is stored nowhere. */
-const LOST_MAIN: NewsCheckFlag = {
-  kind: 'no-fact',
-  text: 'The sentence that told the main claim was cut, and no other tells it',
-  block: null,
+  /** Sentences that went, and why. */
+  cuts: Cut[]
+  /** Too much of the body is gone: another author is asked first. */
+  isPoor: boolean
 }
 
 const MIN_WORDS = 60
@@ -33,7 +32,7 @@ const MIN_WORDS = 60
 const wordsIn = (texts: string[]) =>
   texts.join(' ').split(/\s+/).filter(Boolean).length
 
-/** @returns `null` when too much of the body is gone */
+/** @returns `null` when nothing of the body is left */
 export const trimArticle = (
   story: StoryInput,
   written: PageArticle,
@@ -41,10 +40,12 @@ export const trimArticle = (
   denied: ReadonlyMap<string, string> = new Map()
 ): Trimmed | null => {
   const unfit = unfitReader(story, sources, denied)
+  const names = namesOf(story)
   const dates = new Set<string>()
-  const cuts: Partial<Record<CutReason, number>> = {}
-  const seen = { all: [], kept: [], fallen: [], copied: [] } as Record<
-    'all' | 'kept' | 'fallen' | 'copied',
+  const cuts: Cut[] = []
+  const marked = new Map<string, MarkReason>()
+  const seen = { all: [], kept: [], fallen: [] } as Record<
+    'all' | 'kept' | 'fallen',
     string[]
   >
   /** The sentences that stay; a copied run may also span two of them. */
@@ -52,7 +53,9 @@ export const trimArticle = (
     text: string,
     block: NewsCheckFlag['block'],
     /** Whether the sentence before fell. */
-    hasFallen = false
+    hasFallen = false,
+    /** Only to know whether the text may stand. */
+    isProbe = false
   ) => {
     const pieces = piecesOf([text])
     const kept: string[] = []
@@ -68,18 +71,18 @@ export const trimArticle = (
       const args = [piece, block, own, hasFallen] as const
       const found = isBody ? unfit(...args, gone, standing) : unfit(...args)
       const { reason } = found
-      for (const date of found.dates) dates.add(date)
-      const isCopied = isBody && reason === 'copied'
-      if (isCopied) seen.copied.push(piece)
-      if (!reason || isCopied) kept.push(piece)
-      else gone.push(piece)
+      const isCopied = reason === 'copied'
+      const isTheirs = isCopied || copiesSource([piece], sources, names)
+      // A headline of the page is never ours to show.
+      hasFallen = !!reason && (isFalse(reason) || (isTheirs && !isBody))
+      if (hasFallen) gone.push(piece)
+      else kept.push(piece)
       if (isCopied) own = []
-      else if (!reason) own = [...own, piece]
-      // Filler says nothing, so nothing points back at it.
-      hasFallen = !!reason && !isCopied && reason !== 'filler'
-      if (reason && !isCopied && isBody) {
-        cuts[reason] = (cuts[reason] ?? 0) + 1
-      }
+      else if (!hasFallen) own = [...own, piece]
+      if (isProbe || !reason) continue
+      for (const date of found.dates) dates.add(date)
+      if (hasFallen) cuts.push({ reason, ...(!isTheirs && { text: piece }) })
+      else if (!isFalse(reason)) marked.set(piece, reason)
     }
     const isWhole = kept.length === pieces.length
     return { pieces, kept, isWhole, hasFallen }
@@ -99,8 +102,11 @@ export const trimArticle = (
     const text = isWhole ? part.text : kept.join(' ')
     return [{ ...part, subheading: isKept ? subheading : null, text }]
   })
-  const isClean = (text: string, block: 'headline' | 'standfirst') =>
-    !!text && clean(text, block).isWhole
+  const isClean = (
+    text: string,
+    block: 'headline' | 'standfirst',
+    isProbe = false
+  ) => !!text && clean(text, block, false, isProbe).isWhole
   const isTitled = isClean(written.headline, 'headline')
   const headline = isTitled ? written.headline : templateDraft(story)?.title
   if (!headline) return null
@@ -112,7 +118,7 @@ export const trimArticle = (
   const standfirst =
     told ||
     [templateDraft(story)?.standfirst ?? '', ...seen.kept].find((text) =>
-      isClean(text, 'standfirst')
+      isClean(text, 'standfirst', true)
     ) ||
     ''
   const isMainCut = cutsMain(seen, told, {
@@ -120,26 +126,14 @@ export const trimArticle = (
     names: [story.work, story.subject],
   })
   const [total, fallen] = [seen.all.length, seen.all.length - seen.kept.length]
-  // Cut down to too little to be an article: the next model is asked.
+  if (!seen.kept.length) return null
   const isLittle = isMainCut || wordsIn(seen.kept) < MIN_WORDS
-  if (fallen && (total - fallen < 2 || (fallen * 3 > total && isLittle))) {
-    return null
-  }
+  const isPoor =
+    fallen > 0 && (total - fallen < 2 || (fallen * 3 > total && isLittle))
   return {
     article: { headline, standfirst, body },
     cuts,
-    flags: [
-      ...[...dates].map((text) => ({
-        kind: 'date' as const,
-        text,
-        block: null,
-      })),
-      ...(isMainCut ? [LOST_MAIN] : []),
-      ...seen.copied.map((text) => ({
-        kind: 'copied' as const,
-        text,
-        block: null,
-      })),
-    ],
+    isPoor,
+    flags: trimFlags({ dates, marked, isMainCut, isPoor }),
   }
 }

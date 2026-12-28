@@ -4,7 +4,6 @@ import { composeStory, recomposeStory } from '@news/services/composer'
 import {
   answer,
   draftRow,
-  failure,
   story,
 } from '@news/__tests__/services/composer-support'
 import { material, signal } from '@news/__tests__/utils/story-material'
@@ -16,7 +15,6 @@ const repo = vi.hoisted(() => ({
   replaceDraft: vi.fn(),
   publishedToday: vi.fn(),
   markFacts: vi.fn(),
-  markAsked: vi.fn(),
 }))
 const write = vi.hoisted(() => vi.fn())
 const first = vi.hoisted(() => vi.fn())
@@ -66,35 +64,36 @@ beforeEach(() => {
   write.mockResolvedValue(answer)
 })
 
-describe('the automatic run over a held draft', () => {
-  it('writes an untouched one again when the facts changed', async () => {
-    repo.readStory.mockResolvedValue(held())
-
-    expect(await composeStory(7)).toMatchObject({ status: 'stored' })
-    expect(repo.replaceDraft.mock.calls[0][5]).toMatchObject({
-      canPublish: true,
-      isAutomatic: true,
-      mark: { detail: 'new', kind: now },
-    })
-  })
-
-  it('writes it once: the same facts again are left alone', async () => {
-    repo.readStory.mockResolvedValue(
-      held({ mark: { detail: 'new', kind: now } })
-    )
-
+describe('the automatic run over a stored draft', () => {
+  const kind = now.split(':')[1]
+  const run = async (row: ReturnType<typeof held>) => {
+    repo.readStory.mockResolvedValue(row)
     expect(await composeStory(7)).toMatchObject({ reason: 'exists' })
     expect(write).not.toHaveBeenCalled()
+    expect(repo.replaceDraft).not.toHaveBeenCalled()
+  }
+
+  it.each([
+    {},
+    { composedBy: 'template' as const },
+    { composedBy: 'person' as const },
+  ])('says that the facts changed and writes nothing (%o)', async (over) => {
+    await run(held(over))
+    expect(repo.markFacts).toHaveBeenCalledWith(
+      3,
+      { detail: 'new', kind: now },
+      true,
+      []
+    )
   })
 
-  it('pays nothing when only other values of the row moved', async () => {
-    repo.readStory.mockResolvedValue(
-      held({ mark: { detail: 'old', kind: now } })
-    )
+  it('says nothing twice of the same facts', async () => {
+    await run(held({ mark: { detail: 'new', kind: now } }))
+    expect(repo.markFacts).not.toHaveBeenCalled()
+  })
 
-    await composeStory(7)
-
-    expect(write).not.toHaveBeenCalled()
+  it.each([now, kind])('warns nobody of what is no news (%s)', async (was) => {
+    await run(held({ mark: { detail: 'old', kind: was } }))
     expect(repo.markFacts).toHaveBeenCalledWith(
       3,
       { detail: 'new', kind: now },
@@ -103,107 +102,17 @@ describe('the automatic run over a held draft', () => {
     )
   })
 
-  it('writes again what an older way of writing told, warning nobody', async () => {
-    const mark = { detail: 'old', kind: now.split(':')[1] }
-    repo.readStory.mockResolvedValue(held({ mark }))
-    expect(await composeStory(7)).toMatchObject({ status: 'stored' })
-
-    repo.readStory.mockResolvedValue(held({ mark, isTouched: true }))
-    expect(await composeStory(7)).toMatchObject({ reason: 'exists' })
-    expect(repo.markFacts).toHaveBeenCalledWith(3, expect.anything(), false, [])
-  })
-
-  it('puts the plain draft in place of outdated text no model rewrote', async () => {
-    repo.readStory.mockResolvedValue(held())
-    write.mockResolvedValue(failure('no-quota'))
-
-    expect(await composeStory(7)).toMatchObject({ composedBy: 'template' })
-    expect(repo.replaceDraft).toHaveBeenCalledTimes(1)
-  })
-
-  it('takes up a draft an earlier run left outdated under today mark', async () => {
-    const mark = { detail: 'new', kind: now }
-    repo.readStory.mockResolvedValue(held({ mark, isStale: true }))
-    expect(await composeStory(7)).toMatchObject({ status: 'stored' })
-
-    repo.readStory.mockResolvedValue(
-      held({ mark, isStale: true, isTouched: true })
-    )
-    expect(await composeStory(7)).toMatchObject({ reason: 'exists' })
-    expect(write).toHaveBeenCalledTimes(1)
-  })
-
-  it('keeps text of the same facts, once, when no model answers', async () => {
-    const mark = { detail: 'old', kind: now.split(':')[1] }
-    repo.readStory.mockResolvedValue(held({ mark }))
-    write.mockResolvedValue(failure('no-quota'))
-
-    expect(await composeStory(7)).toMatchObject({ reason: 'no-model' })
-    expect(repo.markFacts).toHaveBeenCalledWith(3, expect.anything(), false, [])
-  })
-
-  it('asks no model twice for the same facts, whatever became of it', async () => {
-    first.mockResolvedValue(false)
-    repo.readStory.mockResolvedValue(held())
-
-    expect(await composeStory(7)).toMatchObject({ composedBy: 'template' })
-    expect(first).toHaveBeenCalledWith(7, 'new')
-    expect(write).not.toHaveBeenCalled()
-  })
-
-  it.each([{ isTouched: true }, { composedBy: 'person' as const }])(
-    'only warns on a draft a person touched (%o)',
-    async (over) => {
-      repo.readStory.mockResolvedValue(held(over))
-
-      expect(await composeStory(7)).toMatchObject({ reason: 'exists' })
-      expect(write).not.toHaveBeenCalled()
-      expect(repo.replaceDraft).not.toHaveBeenCalled()
-      expect(repo.markFacts).toHaveBeenCalledWith(
-        3,
-        expect.anything(),
-        true,
-        []
-      )
-    }
-  )
-
-  describe('when a source calls somebody dead', () => {
+  it('says when a source calls somebody dead', async () => {
     const [row] = material().signals
-    const signals = [
-      { ...row, facts: { ...(row.facts as object), deceased: ['Emi Oka'] } },
-    ]
-    const doubt = expect.objectContaining({ code: 'deceased' })
-    const gone = (over = {}) => ({ ...held(over), signals })
-
-    it.each([
-      { isTouched: true },
-      { isTouched: true, mark: { detail: 'old', kind: factsMark(signals) } },
-    ])('keeps a touched text and always says so (%o)', async (over) => {
-      repo.readStory.mockResolvedValue(gone(over))
-
-      expect(await composeStory(7)).toMatchObject({ reason: 'exists' })
-      expect(repo.markFacts.mock.calls[0][3]).toEqual([doubt])
-    })
-
-    it('puts the plain draft in place when no model answers', async () => {
-      repo.readStory.mockResolvedValue(gone())
-      write.mockResolvedValue(failure('no-provider'))
-
-      expect(await composeStory(7)).toMatchObject({ composedBy: 'template' })
-    })
-  })
-
-  it('leaves a touched placeholder to the person', async () => {
-    repo.readStory.mockResolvedValue(
-      held({ isPlaceholder: true, isTouched: true })
-    )
-
-    expect(await composeStory(7)).toMatchObject({ reason: 'exists' })
+    const facts = { ...(row.facts as object), deceased: ['Emi Oka'] }
+    await run({ ...held(), signals: [{ ...row, facts }] })
+    expect(repo.markFacts.mock.calls[0][3]).toEqual([
+      expect.objectContaining({ code: 'deceased' }),
+    ])
   })
 })
 
-describe('a draft that tells an event as a premiere', () => {
+describe('a new article that tells an event as a premiere', () => {
   const told = {
     ...answer,
     output: {
@@ -227,7 +136,8 @@ describe('a draft that tells an event as a premiere', () => {
       cast: ['Vera: Emi Oka'],
       dated: ['event|2027-07|Foo season 2'],
     }
-    repo.readStory.mockResolvedValue(held())
+    repo.readStory.mockResolvedValue(story())
+    repo.insertDraft.mockResolvedValue({ id: 3, slug: 'a' })
   })
 
   it('is asked for once more', async () => {
@@ -246,23 +156,11 @@ describe('a draft that tells an event as a premiere', () => {
 describe('a rewrite a person asked for', () => {
   it('never publishes, a placeholder included', async () => {
     repo.readStory.mockResolvedValue(
-      story(draftRow({ isPlaceholder: true, composedBy: 'template' }))
+      story(draftRow({ composedBy: 'template' }))
     )
-
     await recomposeStory(7)
-
     expect(repo.replaceDraft.mock.calls[0][5]).toMatchObject({
       canPublish: false,
-      isAutomatic: false,
     })
-  })
-
-  it('marks the draft as theirs even when nothing is written', async () => {
-    repo.readStory.mockResolvedValue(story(draftRow()))
-    write.mockResolvedValue(failure('no-provider'))
-
-    await recomposeStory(7)
-
-    expect(repo.markAsked).toHaveBeenCalledWith(3)
   })
 })

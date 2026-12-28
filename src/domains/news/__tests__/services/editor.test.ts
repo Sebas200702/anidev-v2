@@ -75,7 +75,7 @@ const copied = () =>
   state.decided.flatMap(({ kind, quote }) => (kind === 'copied' ? [quote] : []))
 const text = () => stored().body[0].text as string
 const answer = (sentences: string[]) =>
-  edit.mockResolvedValue({
+  edit.mockResolvedValueOnce({
     ok: true,
     output: { sentences },
     requests: 1,
@@ -88,7 +88,6 @@ describe('the editor', () => {
     answer(faithful)
     await compose()
 
-    expect(edit).toHaveBeenCalledTimes(1)
     const asked = edit.mock.calls[0][0]
     expect(asked.map((p: { sentence: string }) => p.sentence)).toEqual(LASTING)
     expect(asked[0].reasons).toEqual([
@@ -194,7 +193,7 @@ describe('the editor', () => {
     const line = 'The earlier season is currently streaming on two services.'
     await composed(bodyOf(line), 'Two services stream the earlier season now.')
 
-    expect(edit).not.toHaveBeenCalled()
+    expect(JSON.stringify(edit.mock.calls)).not.toContain('currently')
     expect(text()).toContain('The earlier season is streaming on two services.')
   })
 
@@ -208,7 +207,11 @@ describe('the editor', () => {
       reasons: [expect.stringContaining('add no date')],
       facts: [],
     })
-    expect(text()).not.toContain('special event')
+    expect(text()).toContain(line)
+    expect(text()).not.toContain('October')
+    expect(state.decided).toContainEqual(
+      expect.objectContaining({ code: 'flag', kind: 'time', quote: line })
+    )
   })
 
   const THEIRS = 'Sousou no Frieren Anime Streams Main Promotional Video'

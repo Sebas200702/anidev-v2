@@ -12,7 +12,6 @@ import {
 } from '@news/repositories/news-article'
 import { thinMarkSql } from './recheck'
 import { and, asc, eq, sql } from 'drizzle-orm'
-import { newsAtSql } from './held'
 import type { ExistingArticle, StoryLink, StoryRecord } from './types'
 
 export const findStory = async (
@@ -38,7 +37,6 @@ export const findStory = async (
     .from(newsSignal)
     .where(eq(newsSignal.storyId, storyId))
     .orderBy(sql`${newsSignal.publishedAt} NULLS LAST`, asc(newsSignal.id))
-  const at = await db.execute(sql`SELECT ${newsAtSql(storyId)} AS at`)
   const links = await db.execute(sql`SELECT l.entity_type AS type,
       l.entity_id AS id, l.confidence, l.is_main AS "isMain"
     FROM news_story_entity l
@@ -51,9 +49,6 @@ export const findStory = async (
       composedBy: newsArticle.composedBy,
       approvedAt: sql<string | null>`${newsArticle.approvedAt}::text`,
       updatedAt: sql<string>`${newsArticle.updatedAt}::text`,
-      isPlaceholder: sql<boolean>`${newsArticle.doubts} @> ${NO_FACTS}::jsonb`,
-      isTouched: sql<boolean>`${newsArticle.createdAt} <> ${newsArticle.updatedAt}`,
-      isStale: sql<boolean>`${newsArticle.doubts} @> ${FACTS_CHANGED}::jsonb`,
       mark: sql<ExistingArticle['mark']>`jsonb_path_query_first(
         ${newsArticle.doubts}, '$[*] ? (@.code == "read-from")')`,
     })
@@ -66,20 +61,15 @@ export const findStory = async (
     shown: String(found.rows[0]?.shown),
     facts: String(read.rows[0]?.facts),
     signals,
-    newsAtMs: at.rows[0]?.at as number | null,
     links: links.rows as unknown as StoryLink[],
     article: (article as ExistingArticle | undefined) ?? null,
   }
 }
 
-const NO_FACTS = '[{"code":"no-facts"}]'
-const FACTS_CHANGED = '[{"code":"facts-changed"}]'
-
 /**
- * Stories with a signal and no article in any language; those left without
- * facts that got a signal since; and drafts whose facts changed, those a run left
- * outdated included. First the ones
- * with most to tell, a full article or several outlets, each group newest first.
+ * Stories with a signal and no article in any language, and drafts whose facts
+ * changed, to say so on them. First the ones with most to tell, a full article
+ * or several outlets, each group newest first.
  * A story without an event and without a draft waits for its facts, unseen.
  *
  * @param skipped - Left out while they keep this mark
@@ -101,17 +91,10 @@ export const findPendingIds = async (
         bool_or(facts->'events'->>0 IS NOT NULL) AS has_event
       FROM news_signal GROUP BY story_id) g ON g.story_id = s.id
     WHERE NOT EXISTS (SELECT 1 FROM news_article a WHERE a.story_id = s.id
-        AND NOT (a.status = 'draft' AND (
-          (a.approved_at IS NULL AND a.composed_by = 'template'
-            AND a.created_at = a.updated_at AND a.doubts @> ${NO_FACTS}::jsonb
-            AND EXISTS (SELECT 1 FROM news_signal n WHERE n.story_id = s.id
-              AND n.created_at > a.updated_at))
-          OR (a.approved_at IS NULL AND a.composed_by <> 'person'
-            AND a.created_at = a.updated_at
-            AND a.doubts @> ${FACTS_CHANGED}::jsonb)
-          OR EXISTS (SELECT 1 FROM jsonb_array_elements(a.doubts) d
+        AND NOT (a.status = 'draft'
+          AND EXISTS (SELECT 1 FROM jsonb_array_elements(a.doubts) d
             WHERE d->>'code' = 'read-from'
-              AND d->>'detail' <> ${factsSql(sql`s.id`)}))))
+              AND d->>'detail' <> ${factsSql(sql`s.id`)})))
       AND NOT EXISTS (SELECT 1
         FROM unnest(${`{${ids.join()}}`}::int[], ${`{${marks.join()}}`}::text[])
           AS t(id, mark)

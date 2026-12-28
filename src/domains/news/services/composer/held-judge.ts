@@ -1,5 +1,6 @@
 /**
- * What today's pages and two readers say of a stored draft.
+ * What two readers say today of a stored draft nobody had read. Its text stays;
+ * what the row already said of it stays too, but for what a reading renews.
  *
  * @module domains/news/services/composer/held-judge
  */
@@ -11,95 +12,108 @@ import type {
   StoryRecord,
 } from '@news/repositories/news-draft'
 import { readSourcePages } from '@news/services/source-pages'
-import { newsDoubts } from '@news/utils/news-doubts'
-import { isSureLink } from '@news/utils/news-links'
+import { type Doubt, type DoubtCode, newsDoubts } from '@news/utils/news-doubts'
 import {
   buildStoryInput,
   NEWS_LANGUAGE,
   readCatalog,
 } from '@news/utils/story-input'
+import { isAutoOn } from './auto'
 import { loadMaterial } from './material'
 import { openIn, vetoed } from './open'
 import { placesOf } from './places'
-import type { SecondReading } from './reading'
-import { sensitiveIn } from '@news/utils/support/sensitive'
+import { graveMatter, graveSentences } from './sensitive'
 import { shownBody } from './shown-body'
 import { hasNoEntry, withSureLinks } from './sure-links'
-import { textsOf } from './texts'
 import { hashOfPages } from './tries'
 import { readTwice } from './two-readers'
-import { verdictsOf } from './verdicts'
+import { isAllFound, verdictsOf } from './verdicts'
 
-/** @returns `null` when there is no page to compare the text with */
-export const judgeHeld = async (
-  stored: StoryRecord,
-  due: DueDraft,
-  used: number
-) => {
-  const { story } = withSureLinks({ story: stored })
+/** Of the writing, or of the switch as it was: nothing here undoes them. */
+const KEPT = new Set<DoubtCode>([
+  'unconfirmed',
+  'headline',
+  'no-entry',
+  'auto-off',
+  'sources-changed',
+  'error',
+  'orders',
+  'facts-changed',
+  'cut',
+])
+/** What code found grave or denied at the writing. */
+const FLAGGED = ['grave', 'denied']
+
+const flaggedIn = (doubts: readonly Doubt[]) =>
+  doubts.flatMap(({ code, kind = '', quote }) =>
+    code === 'unsupported' && FLAGGED.includes(kind) && quote ? [quote] : []
+  )
+
+/** @returns Nothing to decide without a page, or without an answer */
+export const judgeHeld = async (stored: StoryRecord, due: DueDraft) => {
+  const isAuto = isAutoOn()
+  const { story } = isAuto
+    ? withSureLinks({ story: stored })
+    : { story: stored }
   const found = await readSourcePages(story.signals)
   const pages = withoutRepeats(found.pages)
-  if (pages.length === 0) return null
+  if (pages.length === 0) return { isOutOfQuota: false }
   const material = await loadMaterial(story)
   const built = buildStoryInput(material)
-  // The claims were verified on the pages of the writing: any other text, or
-  // no memory of it, is for a person.
+  const { catalog } = readCatalog(material)
+  const seen = await readTwice({ pages }, catalog, due.draft)
+  if (seen.status !== 'read') {
+    return { isOutOfQuota: seen.status === 'failed' && !!seen.isOutOfQuota }
+  }
+  // Its claims were verified on the pages of the writing: with any other text,
+  // or no memory of it, no system publishes it.
   const urls = story.signals.flatMap(({ url }) => (url ? [url] : []))
   const kept = await pageReading.get(urls)
+  const mark = due.doubts.find(({ code }) => code === 'read-from')
   const isSame =
-    !!kept && !kept.failures && !kept.until && kept.hash === hashOfPages(pages)
-  const headlines = story.signals.flatMap(({ title }) => title || [])
+    kept?.hash === hashOfPages(pages) &&
+    !kept.failures &&
+    !kept.until &&
+    mark?.detail === story.facts
+  const places = placesOf(pages, catalog)
+  const open = vetoed(openIn(due.draft, built, places, flaggedIn(due.doubts)))
+  const verdicts = verdictsOf(due.draft, open, seen)
+  const { reading, unsupported, checkFlags } = verdicts
+  const texts = pages.flatMap(({ paragraphs }) => paragraphs)
+  const [quote] = isAuto ? graveSentences(built, due.draft, texts) : []
+  const matter = graveMatter(story, built, texts, [due.draft.title])
   const known = {
-    draft: { ...due.draft, body: await shownBody(story, due) },
+    draft: { ...due.draft, checkFlags, body: await shownBody(story, due) },
     type: story.type,
     events: built.events,
     language: NEWS_LANGUAGE,
-    // A main claim nobody confirmed is a doubt the row would hold.
+    // A main claim nobody confirmed is a doubt the row holds.
     main: { isConfirmed: true, why: '', terms: [] },
     hasFailed: false,
     isSuspicious: found.isSuspicious,
     deceased: built.deceased,
-    isAutoOn: true,
-    isUnattended: true,
-    sensitive:
-      sensitiveIn(
-        textsOf(due.draft),
-        built,
-        pages.flatMap(({ paragraphs }) => paragraphs)
-      ) ?? sensitiveIn(headlines, built, [], true),
+    isAutoOn: isAuto,
+    isUnattended: isAuto,
+    grave: matter ?? (quote ? { kind: 'sentence' as const, quote } : null),
     hasNoEntry: hasNoEntry(story),
+    reading,
+    unsupported,
   }
-  const free = newsDoubts({
-    ...known,
-    reading: { status: 'skipped' },
-    hasSureMain: story.links.some((link) => link.isMain && isSureLink(link)),
-    isAdult: false,
-    isStillShown: isSame,
-    publishedToday: used,
-  })
-  const { catalog } = readCatalog(material)
-  const answered: SecondReading =
-    free.length === 1 && free[0].code === 'no-reading'
-      ? await readTwice({ pages }, catalog, due.draft)
-      : { status: 'skipped' }
-  const isOutOfQuota = answered.status === 'failed' && answered.isOutOfQuota
-  const open = vetoed(openIn(due.draft, built, placesOf(pages, catalog), []))
-  const { reading, unsupported } = verdictsOf(
-    due.draft,
-    open,
-    answered,
-    [],
-    true
-  )
-  const decide = (seen: Evidence) => {
-    const isStillShown = seen.isStillShown && isSame
-    return newsDoubts({
-      ...seen,
+  const before = due.doubts
+    .filter(({ code }) => KEPT.has(code) && !(isAuto && code === 'no-entry'))
+    .map(({ shown: _, ...doubt }) => doubt)
+  const decide = (now: Evidence): Doubt[] => {
+    const fresh = newsDoubts({
+      ...now,
       ...known,
-      reading,
-      unsupported,
-      isStillShown,
-    })
+      publishedToday: isAuto ? now.publishedToday : 0,
+      // Read against today's pages: for a person that is what counts.
+      isStillShown: now.isStillShown && (isSame || !isAuto),
+    }).filter(({ code }) => !before.some((doubt) => doubt.code === code))
+    const doubts = [...before, ...fresh]
+    if (doubts.every(({ code }) => code === 'cut')) return []
+    const isChecked = isAllFound(due.draft, verdicts.found)
+    return [...doubts, ...(isChecked ? [{ code: 'checked' as const }] : [])]
   }
-  return { isUnanswered: answered.status === 'failed', isOutOfQuota, decide }
+  return { decide, checkFlags, mark, isOutOfQuota: false }
 }

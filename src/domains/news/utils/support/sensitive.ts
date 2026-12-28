@@ -1,13 +1,17 @@
 /**
  * Whether a text tells of a death, an illness, violence or conduct of somebody
- * real, or of such an event. Backed by a page or not: nobody would review it.
+ * real, or of such an event. Backed by a page or not: no system publishes it.
  * What is neither a title nor the plot, of our premise or of a page, counts.
  * Pure.
  *
  * @module domains/news/utils/support/sensitive
  */
 import { piecesOf } from '@news/utils/prune-draft/pieces'
-import { barerOf, isGraveText } from '@news/utils/source-claims/grave'
+import {
+  barerOf,
+  type GraveTopic,
+  graveTopic,
+} from '@news/utils/source-claims/grave'
 import { peopleReader } from '@news/utils/source-claims/names'
 import { PERSON_PRONOUN } from '@news/utils/source-claims/stands-words'
 import { without } from '@news/utils/source-claims/strip'
@@ -23,20 +27,21 @@ const LEANS = /^\W*(?:he|she|his|her|they|their)\b/i
 /**
  * @param texts - Whole: a headline, a summary, a paragraph
  * @param given - The pages: the plot they tell, and their words in lower case
- * @returns The first such sentence, or `null`
+ * @returns Every such sentence, and what it is about
  */
-export const sensitiveIn = (
+export const sensitivesIn = (
   texts: readonly string[],
   story: Told,
   given: readonly string[] = [],
   /** Headlines capitalize words that name nobody. */
   isTitle = false
-): string | null => {
+): { quote: string; topic: GraveTopic }[] => {
   const bare = barerOf(story)
   const titlesIn = otherTitles(story)
   const isPlot = gravePlotReader(story)
   const peopleIn = peopleReader(story, given, isTitle)
   const onPage = pagePlotReader(story, given, peopleIn)
+  const found: { quote: string; topic: GraveTopic }[] = []
   for (const text of texts) {
     let wasPlot = false
     for (const piece of piecesOf([text])) {
@@ -51,9 +56,15 @@ export const sensitiveIn = (
       const isOfWork =
         isNobody && !POINTED.test(said) && !PERSON_PRONOUN.test(said)
       const read = isOfWork ? said.replace(/hiatus/gi, ' ') : said
-      if (!isTold && isGraveText(read)) return piece
+      const topic = isTold ? null : graveTopic(read)
+      if (topic) found.push({ quote: piece, topic })
       wasPlot = isTold
     }
   }
-  return null
+  return found
 }
+
+/** @returns The first of them, or `null` */
+export const sensitiveIn = (
+  ...given: Parameters<typeof sensitivesIn>
+): string | null => sensitivesIn(...given)[0]?.quote ?? null

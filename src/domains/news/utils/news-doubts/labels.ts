@@ -16,8 +16,8 @@ const BY_CODE: Record<DoubtCode, string> = {
   empty: 'The headline or the text is missing. Write it',
   'no-artwork': 'No opening image. Choose one if the entry has artwork',
   reading: 'A second check disagrees with the sources. Compare and correct it',
-  'no-reading':
-    'The automatic second check did not run. Read it against the sources',
+  'no-reading': 'Nobody has checked it yet. Read it against the sources',
+  checked: 'Both checks agree with the sources',
   'sources-changed': 'New sources arrived while it was written. Check them',
   error: 'The automatic checks failed. Check the whole text yourself',
   'auto-off': 'Automatic publishing is off, so it waits for you',
@@ -39,6 +39,15 @@ const BY_CODE: Record<DoubtCode, string> = {
 }
 
 const BY_KIND: Record<string, string> = {
+  'type:death': 'Not published: the story is about a death. Confirm it',
+  'type:health':
+    'Not published: the story is about the health of somebody. Confirm it',
+  'type:crime':
+    'Not published: the story is about a crime or an accusation. Confirm it',
+  'type:person':
+    'Not published: the story is about the life of a real person. Confirm it',
+  'type:sentence':
+    'Not published: a sentence tells something grave of somebody. Confirm it or cut it',
   'no-facts:brief': 'A brief: the sources give one sentence of news. Check it',
   'reading:date':
     'The date may mean something else in the sources (the announcement, not the premiere?). Check it',
@@ -90,6 +99,12 @@ const BY_KIND: Record<string, string> = {
   'flag:known': 'Old news told as new. Reword or cut it',
   'flag:copied':
     'Copied word for word from the source page. Say it in your own words',
+  'flag:time':
+    'It counts time from the day of the source ("today", "next week"). Give the date',
+  'flag:speech': 'Somebody speaks here in the first person. Say who, or cut it',
+  'flag:leans':
+    'It points at a sentence that was removed. Check that it still makes sense',
+  'flag:filler': 'It tells nothing. Cut it',
   'flag:source-conflict': 'The sources disagree. Check which one the text uses',
 }
 

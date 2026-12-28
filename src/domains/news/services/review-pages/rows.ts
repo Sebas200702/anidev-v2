@@ -11,7 +11,7 @@ import { newsBodySchema, newsDoubtsSchema } from '@news/schemas'
 import { newsSubjectService } from '@news/services/news-subjects'
 import { ownDrawing } from '@news/utils/news-drawing'
 import { selectedLink } from '@news/utils/news-links'
-import { shortReason } from '@news/utils/review-doubts'
+import { shortReason, urgencyOf } from '@news/utils/review-doubts'
 import { ageLabel, factRows } from '@news/utils/review-view'
 import type { ReviewRow } from './types'
 
@@ -41,6 +41,12 @@ export const loadRow = async (
   const source = doubts.some((doubt) => doubt.code === 'no-facts')
     ? signals[0]
     : undefined
+  const told = {
+    sources: new Set(signals.map(({ sourceName }) => sourceName)).size,
+    hasEntries: links.length > 0,
+    title: article.title,
+    facts: factRows(signals),
+  }
   const by = published?.approvedVia === 'system' ? 'Automatic' : 'By a person'
   return {
     id,
@@ -49,14 +55,8 @@ export const loadRow = async (
     // The poster first: a banner cropped to a square is a blur.
     thumb: subject?.coverUrl ?? artwork.hero,
     scene: ownDrawing(article.type)?.scene ?? 'expect',
-    reason: published
-      ? by
-      : shortReason(doubts, article.type, {
-          sources: new Set(signals.map(({ sourceName }) => sourceName)).size,
-          hasEntries: links.length > 0,
-          title: article.title,
-          facts: factRows(signals),
-        }),
+    reason: published ? by : shortReason(doubts, article.type, told),
+    urgency: published ? 0 : urgencyOf(doubts, article.type, told),
     age: ageLabel(published?.publishedAt ?? article.createdAt),
   }
 }

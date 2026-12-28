@@ -18,7 +18,6 @@ export const repo = {
   insertDraft: vi.fn(),
   replaceDraft: vi.fn(),
   publishedToday: vi.fn(),
-  heldStoryIds: vi.fn(),
 }
 export const images = vi.fn()
 /** The catalog lists of its entry. */
@@ -146,7 +145,6 @@ export const reset = () => {
   readSourcePages.mockResolvedValue({ pages: [page], isSuspicious: false })
   authorNewsArticle.mockResolvedValue(authored([claim, director]))
   repo.publishedToday.mockResolvedValue(0)
-  repo.heldStoryIds.mockResolvedValue([])
   context.mockResolvedValue(null)
   images.mockResolvedValue([{ id: 8, type: 'banner', url: '/b' }])
   edit.mockResolvedValue({ ok: false })

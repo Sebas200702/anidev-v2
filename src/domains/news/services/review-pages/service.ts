@@ -11,7 +11,8 @@ import { loadRow } from './rows'
 import { loadSelected } from './selected'
 import type { ReviewPage, ReviewTab } from './types'
 
-const LISTED = 30
+/** Nothing leaves the queue by itself. */
+const LISTED = 100
 
 type Locals = Pick<App.Locals, 'user'>
 
@@ -46,7 +47,10 @@ export const reviewPageService = {
       : drafts.map((id) => loadRow(id))
     const loaded = async (items: ReturnType<typeof loadRow>[]) =>
       (await Promise.all(items)).flatMap((row) => row ?? [])
-    const rows = await loaded(listed)
+    // Ready ones first, each group newest first.
+    const rows = (await loaded(listed)).toSorted(
+      (a, b) => a.urgency - b.urgency
+    )
     const thin = isPublic ? [] : await loaded(thinIds.map((id) => loadRow(id)))
     const first = rows[0]?.id
     return {

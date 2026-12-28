@@ -47,16 +47,15 @@ const readEvidence = async (tx: Tx, storyId: number, shown: string) => {
   }
 }
 
-/** @returns Whether the article is now public, or given up. */
+/** @returns Whether the article is now public. Nothing else ends it here. */
 export const settle = async (
   tx: Tx,
   { articleId, storyId }: { articleId: number; storyId: number },
   decide: Decide,
-  { canPublish, shown, mark, isFinal, notes = [] }: GateOptions
-): Promise<Pick<SavedDraft, 'isPublished' | 'isDiscarded'>> => {
+  { canPublish, shown, mark, checkFlags, notes = [] }: GateOptions
+): Promise<Pick<SavedDraft, 'isPublished'>> => {
   const doubts = decide(await readEvidence(tx, storyId, shown))
   const isPublished = canPublish && doubts.length === 0
-  const isDiscarded = !isPublished && isFinal?.(doubts) === true
   await tx
     .update(newsArticle)
     .set({
@@ -64,7 +63,7 @@ export const settle = async (
       doubts: mark
         ? [...doubts, ...notes, { code: 'read-from', ...mark, shown }]
         : [...doubts, ...notes],
-      ...(isDiscarded && { status: 'discarded' as const }),
+      ...(checkFlags && { checkFlags }),
       ...(isPublished && {
         status: 'published' as const,
         publishedAt: sql`coalesce(${newsArticle.publishedAt}, now())`,
@@ -74,5 +73,5 @@ export const settle = async (
       }),
     })
     .where(eq(newsArticle.id, articleId))
-  return { isPublished, ...(isDiscarded && { isDiscarded }) }
+  return { isPublished }
 }

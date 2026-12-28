@@ -45,7 +45,9 @@ const datedOf = ({ pages }: StorySources) =>
 export const pageDraft = async (
   story: StoryInput,
   sources: StorySources,
-  article: PageDraft
+  article: PageDraft,
+  /** Nobody else is left to ask: what stands of it is kept, and marked. */
+  isLast = false
 ): Promise<NewsDraft | null> => {
   const { catalog, modelName } = article
   const authored = timeless(story, article.written)
@@ -71,13 +73,11 @@ export const pageDraft = async (
     }))
   )
   const trimmed = trimArticle(story, written, texts, after.denied)
-  if (!trimmed) {
+  if (!trimmed || (trimmed.isPoor && !isLast)) {
     logger.warn('News model draft repeats its source or misdates its event')
     return null
   }
-  for (const [reason, count] of Object.entries(trimmed.cuts)) {
-    sources.ledger?.cut(reason, count)
-  }
+  sources.ledger?.cut(...trimmed.cuts)
   const body = trimmed.article.body.map(({ places, ...part }) => ({
     ...part,
     factIds: places,

@@ -1,5 +1,5 @@
 /**
- * What each step of the newsroom spent and changed: counts only, never text.
+ * What each step of the newsroom spent and changed. Its log holds no text.
  *
  * @module domains/news/services/composer/ledger
  */
@@ -15,6 +15,13 @@ export interface Spent {
   changed: number
   /** Which model answered. */
   model?: string
+}
+
+/** A sentence taken out of the draft. */
+export interface Cut {
+  reason: string
+  /** Left out when it is also the page's. */
+  text?: string
 }
 
 /** Of one article: two edits for what code finds, one for the readers. */
@@ -35,7 +42,7 @@ const READABLE: StoryState = {
 export const newLedger = () => {
   const steps: (Spent & { step: Step })[] = []
   const skipped = new Map<Agent, string>()
-  const cuts = new Map<string, number>()
+  const cuts: Cut[] = []
   /** Requests left; everybody else leaves the readers theirs. */
   const left = (agent: Agent) => {
     const spent = steps.reduce((sum, { requests }) => sum + requests, 0)
@@ -60,11 +67,11 @@ export const newLedger = () => {
     note: (step: Step, spent: Spent) => {
       steps.push({ step, ...spent })
     },
-    /** No cut is silent: how many sentences went, and for what. */
-    cut: (reason: string, count = 1) => {
-      if (count) cuts.set(reason, (cuts.get(reason) ?? 0) + count)
+    /** No cut is silent: the reviewer reads what went, and for what. */
+    cut: (...gone: Cut[]) => {
+      cuts.push(...gone)
     },
-    cuts: () => Object.fromEntries(cuts),
+    cuts: (): readonly Cut[] => cuts,
     /** Whether an agent runs: nothing else decides it. */
     decide: (agent: Agent, known: Partial<StoryState>): boolean => {
       const state = { ...READABLE, isSpent: isSpent(agent), ...known }
@@ -76,7 +83,7 @@ export const newLedger = () => {
     /** Which agents ran, and why each other one did not: codes only. */
     log: (storyId: number) => {
       const unrun = [...skipped].map(([agent, why]) => ({ agent, why }))
-      const cut = Object.fromEntries(cuts)
+      const cut = cuts.map(({ reason }) => reason)
       logger.info({ storyId, steps, skipped: unrun, cut }, 'News newsroom')
     },
   }

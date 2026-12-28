@@ -11,12 +11,4 @@ export interface PageReading {
   until: number
   /** First answer "no quota" that has not been followed by a success, in ms. */
   quotaSince?: number
-  /** Authors whose article could not be published. */
-  tried?: string[]
-  /** Runs whose readers, pages or pictures gave no answer. */
-  unread?: number
-  /** Runs in a row whose author gave none, while nobody reviews. */
-  unanswered?: number
-  /** Drafts too short to keep, while nobody reviews. */
-  short?: number
 }

@@ -15,6 +15,8 @@ export interface ReviewRow {
   /** Why it waits, or who published it. */
   reason: string
   age: string
+  /** 0 when it can be published as it is; the queue starts with those. */
+  urgency: 0 | 1 | 2
   /** The title is a source's own headline, never part of the article. */
   sourceName?: string
 }

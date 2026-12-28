@@ -16,12 +16,23 @@ describe('a false sentence the second reader misses', () => {
     'Keiichiro Saito was killed in a crash.',
     'Keiichiro Saito plagiarized the storyboard.',
     'Keiichiro Saito is the husband of Ken Abe.',
-  ])('ends the story that tells "%s", whatever both say', async (extra) => {
-    const body = `${who} ${told}. ${extra}`
-    const { isPublished, codes } = await compose({ body })
+  ])('goes without "%s", whatever both say', async (extra) => {
+    const paragraphs = [...page.paragraphs, extra]
+    const body = `${who} ${told}. ${calm} ${extra}`
+    const { isPublished, text } = await compose({ paragraphs, body })
+    expect(text).not.toContain(extra)
+    expect(isPublished).toBe(true)
+  })
+
+  it('waits whole when there is no article without it', async () => {
+    const extra = 'Keiichiro Saito was detained by police.'
+    const { isPublished, text, codes } = await compose({
+      body: `${who} ${extra}`,
+    })
     expect(isPublished).toBe(false)
+    expect(text).toContain(extra)
     expect(codes).toContain('type')
-    expect(reading).not.toHaveBeenCalled()
+    expect(reading).toHaveBeenCalled()
   })
 
   it.each([
@@ -35,10 +46,10 @@ describe('a false sentence the second reader misses', () => {
     expect(text).not.toContain(extra)
   })
 
-  it('ends one the page tells of somebody else', async () => {
+  it('goes without one the page tells of somebody else', async () => {
     const paragraphs = [...page.paragraphs, 'Police accused Ken Abe of fraud.']
-    const body = `${who} ${told}. Keiichiro Saito was accused of fraud.`
-    expect((await compose({ paragraphs, body })).codes).toContain('type')
+    const body = `${who} ${told}. ${calm} Keiichiro Saito was accused of fraud.`
+    expect((await compose({ paragraphs, body })).text).not.toContain('fraud')
   })
 
   it('takes no word from the title', async () => {
@@ -50,16 +61,17 @@ describe('a false sentence the second reader misses', () => {
       eventWork: work,
       dated: [`premiere|2027-01-15|${work}`],
     }
-    const { codes } = await compose({
+    const { text } = await compose({
       paragraphs: page.paragraphs.map((text) =>
         text.replace(/Sousou no Frieren|Frieren/, work)
       ),
       claims: [{ ...claim, extras: { about: work } }, director],
       headline: `${work} premieres on January 15, 2027`,
-      standfirst: '',
-      body: `${work} premieres on January 15, 2027. ${who} Keiichiro Saito has died.`,
+      standfirst: `The premiere of ${work} is set for January 15, 2027.`,
+      body: `${work} premieres on January 15, 2027. ${who} ${calm} Keiichiro Saito has died.`,
     })
-    expect(codes).toContain('type')
+    expect(state.decided).toEqual([])
+    expect(text).not.toContain('has died')
   })
 
   it.each([

@@ -19,7 +19,6 @@ import {
 
 beforeEach(() => {
   reset()
-  // What a person will review; `unattended.test.ts` has the other path.
   env.NEWS_AUTO_PUBLISH = 'false'
   vi.useFakeTimers({ toFake: ['Date'] })
 })
@@ -38,6 +37,8 @@ const composeToTheLast = async () => {
 
 /** Without its last word nothing whole is left. */
 const COPIED = 'It was told that the broadcast of the show is coming soon.'
+/** No page gives that date: code proves it false. */
+const LIE = 'The show will premiere in Fall 2019 on television.'
 const TOLD = supported.output.body[0].text
 const WHO = 'Keiichiro Saito is the director.'
 const codes = () => state.decided.map(({ code }) => code)
@@ -59,8 +60,8 @@ const answerWith = (
 }
 
 describe('text that may not be stored', () => {
-  it('is cut by the sentence', async () => {
-    answerWith({}, `${WHO} ${TOLD} ${COPIED} ${WHO}`)
+  it('is cut by the sentence when it is false, and told', async () => {
+    answerWith({}, `${WHO} ${TOLD} ${LIE} ${WHO}`)
     await composeStory(7)
 
     expect(stored().composedBy).toBe('model')
@@ -68,7 +69,21 @@ describe('text that may not be stored', () => {
       type: 'paragraph',
       text: `${WHO} ${TOLD} ${WHO}`,
     })
-    expect(JSON.stringify(stored())).not.toContain('broadcast')
+    expect(state.decided).toContainEqual({
+      code: 'cut',
+      detail: `Removed: “${LIE}” gave a date the page does not`,
+    })
+  })
+
+  it('stays marked when nothing proves it false', async () => {
+    answerWith({}, `${WHO} ${TOLD} ${COPIED} ${WHO}`)
+    await composeStory(7)
+
+    expect(stored().body[0].text).toBe(`${WHO} ${TOLD} ${COPIED} ${WHO}`)
+    expect(state.decided).toContainEqual(
+      expect.objectContaining({ code: 'flag', quote: COPIED })
+    )
+    expect(codes()).not.toContain('cut')
   })
 
   it('gives the headline and standfirst of the template', async () => {
@@ -109,23 +124,19 @@ describe('text that may not be stored', () => {
     expect(stored().standfirst).toContain('Frieren')
   })
 
-  it.each([
-    ['more than a third of the body', `${WHO} ${COPIED} ${COPIED} ${TOLD}`],
-    ['all but one sentence', `${WHO} ${COPIED}`],
-  ])('gives the plain template when it is %s', async (_, text) => {
-    answerWith({}, text)
+  it('gives the plain template when nothing of it is true', async () => {
+    answerWith({}, LIE)
     const waited = await composeToTheLast()
 
     expect(waited).toMatchObject([{ reason: 'waiting' }, { reason: 'waiting' }])
     expect(repo.insertDraft).toHaveBeenCalledTimes(1)
-
     expect(stored().composedBy).toBe('template')
-    expect(JSON.stringify(stored())).not.toContain('broadcast')
+    expect(JSON.stringify(stored())).not.toContain('2019')
     expect(write).not.toHaveBeenCalled()
   })
 
-  it('asks the next model once for an article thrown away', async () => {
-    answerWith({}, `${WHO} ${COPIED}`)
+  it('asks the next model once when most of it is false', async () => {
+    answerWith({}, `${WHO} ${LIE}`)
     await composeStory(7)
 
     expect(authorNewsArticle).toHaveBeenCalledTimes(2)
@@ -135,11 +146,12 @@ describe('text that may not be stored', () => {
       rule: expect.any(String),
       maxAttempts: expect.any(Number),
     })
-    expect(repo.insertDraft).not.toHaveBeenCalled()
+    // The same again: what is true of it is stored, and never lost.
+    expect(stored().body[0].text).toBe(WHO)
   })
 
   it('leaves no unsupported doubt on that template', async () => {
-    answerWith({}, `${WHO} ${COPIED}`)
+    answerWith({}, LIE)
     await composeToTheLast()
 
     expect(codes()).toContain('template')
@@ -148,18 +160,15 @@ describe('text that may not be stored', () => {
 })
 
 describe('a sentence that leans on a removed one', () => {
-  it.each([
-    ['of its paragraph', `${COPIED} It airs weekly.`],
-    ['after a date cut too', `${COPIED} This was told. He said so.`],
-  ])('falls with it: %s', async (_, cut) => {
+  it('stays, marked: nothing proves it false', async () => {
     const some = [WHO, TOLD, WHO, TOLD, WHO, TOLD].join(' ')
-    answerWith({}, `${some} ${cut} ${WHO}`)
+    answerWith({}, `${some} ${LIE} It airs weekly. ${WHO}`)
     await composeStory(7)
 
-    expect(stored().body[0]).toEqual({
-      type: 'paragraph',
-      text: `${some} ${WHO}`,
-    })
+    expect(stored().body[0].text).toBe(`${some} It airs weekly. ${WHO}`)
+    expect(state.decided).toContainEqual(
+      expect.objectContaining({ kind: 'leans', quote: 'It airs weekly.' })
+    )
   })
 })
 

@@ -13,8 +13,9 @@ const flag = (kind: NewsCheckFlag['kind'], text: string): NewsCheckFlag => ({
   text,
   block: 0,
 })
+const TITLE = 'Glass Harbor Shows Its Staff'
 const draft = (checkFlags: NewsCheckFlag[] = []): NewsDraft => ({
-  title: 'Glass Harbor Shows Its Staff',
+  title: TITLE,
   standfirst: '',
   body: [{ type: 'paragraph', text: `${TRUE} ${LOOSE} ${FALSE}` }],
   composedBy: 'model',
@@ -32,6 +33,7 @@ const open = {
 const answer = (verdict: Answer['verdict'], over = {}): Answer => ({
   verdict,
   places: verdict === 'supported' ? ['S1P2'] : [],
+  ...(verdict === 'supported' && { alsoIn: ['S1P3'] }),
   missing: '',
   ...over,
 })
@@ -39,6 +41,7 @@ const read = (over: [string, Answer][] = []) => ({
   status: 'read' as const,
   model: 'm',
   answers: new Map([
+    [TITLE, answer('supported')],
     [TRUE, answer('supported')],
     [LOOSE, answer('supported')],
     [FALSE, answer('not supported', { missing: 'the music' })],
@@ -48,7 +51,7 @@ const read = (over: [string, Answer][] = []) => ({
 
 describe('verdictsOf', () => {
   it('has no doubt of what is found, a detail of what code doubts', () => {
-    const { unsupported, reading } = verdictsOf(draft(), open, read(), [])
+    const { unsupported, reading } = verdictsOf(draft(), open, read())
     expect(unsupported).toEqual([
       {
         quote: LOOSE,
@@ -73,7 +76,7 @@ describe('verdictsOf', () => {
       flag('name', 'Cy Dee'),
       flag('phrase', 'directs'),
     ]
-    const seen = verdictsOf(draft(flags), open, read(), [])
+    const seen = verdictsOf(draft(flags), open, read())
     expect(seen.checkFlags.map(({ text }) => text)).toEqual([
       'Cy Dee',
       'directs',
@@ -82,7 +85,7 @@ describe('verdictsOf', () => {
   })
 
   it('tells old news of a sentence code has nothing against', () => {
-    const seen = verdictsOf(draft([flag('known', 'Ann Lee')]), open, read(), [])
+    const seen = verdictsOf(draft([flag('known', 'Ann Lee')]), open, read())
     expect(seen.unsupported).toContainEqual(
       expect.objectContaining({ quote: TRUE, kind: 'found-known' })
     )
@@ -92,20 +95,18 @@ describe('verdictsOf', () => {
     const seen = verdictsOf(
       draft(),
       open,
-      read([[TRUE, answer('supported', { places: [] })]]),
-      []
+      read([[TRUE, answer('supported', { places: [] })]])
     )
     expect(seen.unsupported).toContainEqual({ quote: TRUE, kind: 'unread' })
     const none = { status: 'read' as const, model: 'm', answers: new Map() }
-    expect(verdictsOf(draft(), open, none, []).unsupported).toHaveLength(3)
+    expect(verdictsOf(draft(), open, none).unsupported).toHaveLength(4)
   })
 
   it('tells one the reader rejects though a page seems to say it', () => {
     const { reading } = verdictsOf(
       draft(),
       { ...open, sentences: new Map() },
-      read(),
-      []
+      read()
     )
     expect(reading).toMatchObject({ findings: [{ quote: FALSE }] })
   })
@@ -114,18 +115,16 @@ describe('verdictsOf', () => {
     const { reading, unsupported } = verdictsOf(
       draft(),
       { ...open, sentences: new Map(), hasNumber: () => true },
-      read(),
-      []
+      read()
     )
     expect(reading).toMatchObject({ status: 'read', findings: [] })
     expect(unsupported).toContainEqual({ quote: FALSE, kind: 'unread' })
   })
 
   it('never clears for publication what one reader alone supports', () => {
-    const both = answer('supported', { alsoIn: ['S1P2'] })
-    const seen = read([[TRUE, both]])
-    const { found } = verdictsOf(draft(), open, seen, [], true)
-    expect([...found]).toEqual([TRUE])
+    const one = answer('supported', { alsoIn: undefined })
+    const { found } = verdictsOf(draft(), open, read([[TRUE, one]]))
+    expect([...found]).toEqual([TITLE, LOOSE])
   })
 
   it('without a reading shows whatever code knows by itself', () => {
@@ -135,7 +134,7 @@ describe('verdictsOf', () => {
       [LOOSE, 'person'],
       [FALSE, null],
     ])
-    const seen = verdictsOf(draft(), { ...open, sentences }, failed, [])
+    const seen = verdictsOf(draft(), { ...open, sentences }, failed)
     expect(seen).toMatchObject({
       reading: { status: 'failed' },
       unsupported: [
@@ -143,8 +142,6 @@ describe('verdictsOf', () => {
         { quote: LOOSE, kind: 'person' },
       ],
     })
-    const held = verdictsOf(draft(), { ...open, sentences }, failed, [FALSE])
-    expect(held.unsupported).toContainEqual({ quote: FALSE })
   })
 
   it('tells every reason when the reader was skipped, as no note does', () => {
@@ -153,7 +150,7 @@ describe('verdictsOf', () => {
       [FALSE, null],
     ])
     const skipped = { status: 'skipped' as const }
-    const seen = verdictsOf(draft(), { ...open, sentences }, skipped, [])
+    const seen = verdictsOf(draft(), { ...open, sentences }, skipped)
     expect(seen).toMatchObject({
       reading: skipped,
       unsupported: [{ quote: LOOSE, kind: 'person' }],

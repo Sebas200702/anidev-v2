@@ -1,5 +1,6 @@
 /**
- * From one story to its stored article: published, a draft, or given up.
+ * From one story to its stored article: a draft for the review queue, or with
+ * the switch on and no doubt, published. Nothing here ends an article.
  *
  * @module domains/news/services/composer/compose
  */
@@ -8,11 +9,10 @@ import type { ExistingArticle } from '@news/repositories/news-draft'
 import { newsPublicChange } from '@news/services/public-change'
 import type { Mode } from './blocker'
 import { templateDraft } from '@news/utils/news-template'
-import { buildStoryInput, isBrief } from '@news/utils/story-input'
-import { hasArticlePage } from '@news/services/source-pages'
-import { isOutdated } from './changed'
+import { isBrief } from '@news/utils/story-input'
+import { isDayFull, mayPublish } from './auto'
 import { prepare } from './gate'
-import { isKept, mayShorten } from './keep'
+import { isKept } from './keep'
 import type { LinkedStory } from './link'
 import { loadMaterial } from './material'
 import { storePlaceholder } from './placeholder'
@@ -23,13 +23,6 @@ import { skip } from './skip'
 import { withSureLinks } from './sure-links'
 import { type ReadStory, readStorySources } from './sources'
 import type { ComposeResult } from './types'
-import {
-  finalOf,
-  isDayFull,
-  isUnattended,
-  refusal,
-  settleOutcome,
-} from './unattended'
 import { writeDraft, type Written } from './write'
 
 /**
@@ -55,68 +48,42 @@ export const compose = async (
   previous: ExistingArticle | null,
   mode: Mode
 ): Promise<ComposeResult> => {
-  const isAlone = isUnattended(mode)
+  const isAuto = mayPublish(mode)
   // Nobody confirms an entry that is only likely: it goes, with all it lends.
-  const { story, notes } = isAlone
+  const { story, notes } = isAuto
     ? withSureLinks(linked)
     : { story: linked.story, notes: [] }
-  const unclear = isAlone ? undefined : linked.unclear
+  const unclear = isAuto ? undefined : linked.unclear
   const material = await loadMaterial(story)
-  if (isAlone) {
-    // Known by code: neither costs a model.
-    const labelled = buildStoryInput(material)
-    const reason = refusal(story, labelled)
-    if (reason) {
-      return storePlaceholder(story, labelled, unclear, { reason, notes })
-    }
-    if (await isDayFull()) return skip(story.id, 'waiting')
-  }
-  // A draft left from before is written again: its first asking was another's.
-  const isRetry = isAlone && previous !== null
-  const read = await readStorySources(
-    material,
-    async () => isRetry || mayAsk(story.id, `page:${story.facts}`, mode)
+  if (isAuto && (await isDayFull())) return skip(story.id, 'waiting')
+  const read = await readStorySources(material, () =>
+    mayAsk(story.id, `page:${story.facts}`, mode)
   )
-  // Outdated text goes at once; the rest waits for its pages.
-  if (read.isWaiting && mode === 'compose' && !isOutdated(story)) {
-    return skip(story.id, 'waiting')
-  }
+  if (read.isWaiting && mode === 'compose') return skip(story.id, 'waiting')
   const { built, sources } = read
   // Nothing to read behind the headline: no draft, until its facts change.
-  if (!isRetry && !built.main.isFound && built.events[0] !== 'business') {
+  if (!built.main.isFound && built.events[0] !== 'business') {
     return skip(story.id, 'too-few-facts')
-  }
-  // Without its page nothing can be checked: later, or never.
-  if (isAlone && !sources) {
-    const isOpen = !read.isSpent && hasArticlePage(story.signals)
-    const unread = [{ code: isOpen ? 'no-reading' : 'no-facts' } as const]
-    return (await settleOutcome(story, read, unread)) === 'discard'
-      ? storePlaceholder(story, built, unclear, { reason: 'no-facts', notes })
-      : skip(story.id, 'waiting')
   }
   // Studio business, or one sentence: no model, a person decides.
   const isShort = !sources?.article && !read.isFull && isBrief(built)
   if (!built.main.isFound || isShort) {
-    const discarded = isAlone ? { reason: 'too-few-facts', notes } : undefined
-    return isAlone || mayShorten(story, read, mode)
-      ? storePlaceholder(story, built, unclear, discarded)
-      : skip(story.id, 'too-few-facts')
+    return previous
+      ? skip(story.id, 'too-few-facts')
+      : storePlaceholder(story, built, unclear, notes)
   }
   const written = await draftOf(story, read, mode)
   const { quotaExhausted } = written
-  if (!isAlone && isKept(story, previous, written, mode)) {
+  if (isKept(previous, written)) {
     return skip(story.id, 'no-model', quotaExhausted)
   }
   const waitable = { mode, previous, signals: material.signals }
   const draft = await storable(waitable, read, written.draft)
   if (typeof draft === 'string') return skip(story.id, draft, quotaExhausted)
-  const canPublish = mode === 'compose' // only the run nobody asked for
   const judged = withDeadInText(read, draft)
-  const ready = await prepare(story, judged, draft, canPublish, unclear)
+  const ready = await prepare(story, judged, draft, mode, unclear)
   sources?.ledger?.log(story.id)
-  const isFinal = isAlone && (await finalOf(story, read, ready.foreseen()))
-  if (isFinal === 'later') return skip(story.id, 'waiting', quotaExhausted)
-  if (isFinal) ready.options = { ...ready.options, isFinal, notes }
+  ready.options = { ...ready.options, notes }
   const saved = await save(story.id, previous, ready, mode)
   if (!saved) {
     return skip(story.id, previous ? 'changed' : 'exists', quotaExhausted)
@@ -125,7 +92,6 @@ export const compose = async (
   return {
     status: 'stored',
     isPublished: saved.isPublished,
-    ...(saved.isDiscarded && { isDiscarded: true as const }),
     storyId: story.id,
     articleId: saved.id,
     slug: saved.slug,

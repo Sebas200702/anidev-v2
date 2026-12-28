@@ -10,8 +10,7 @@ import type { CandidateRef } from '@news/utils/story-candidates'
 import { NEWS_LANGUAGE } from '@news/utils/story-input'
 import { wrapDb } from '@shared/errors/db-errors'
 import { findCandidates, findKinship, linkMain } from './candidates'
-import { findHeldIds } from './held'
-import { writeAsked, writeFactsMark } from './marks'
+import { writeFactsMark } from './marks'
 import { findPendingIds, findStory } from './queries'
 import { findDueDrafts, findUnwrittenMarks, settleDueDraft } from './recheck'
 import { countPublishedToday } from './settle'
@@ -51,9 +50,6 @@ export const newsDraftRepository = {
     wrapDb('[NEWS_DUE_SETTLE]', {}, () =>
       settleDueDraft(storyId, article, decide, options)
     ),
-  /** Drafts nobody will review, oldest first. */
-  heldStoryIds: (limit: number) =>
-    wrapDb('[NEWS_HELD]', {}, () => findHeldIds(NEWS_LANGUAGE, limit)),
   readCandidates: (refs: CandidateRef[]) =>
     wrapDb('[NEWS_CANDIDATES]', {}, async () => ({
       found: await findCandidates(refs),
@@ -72,8 +68,6 @@ export const newsDraftRepository = {
     wrapDb('[NEWS_DRAFT_MARK]', {}, () =>
       writeFactsMark(articleId, mark, isChanged, deceased)
     ),
-  markAsked: (articleId: number) =>
-    wrapDb('[NEWS_DRAFT_ASKED]', {}, () => writeAsked(articleId)),
   insertDraft: (
     storyId: number,
     draft: NewsDraft,
