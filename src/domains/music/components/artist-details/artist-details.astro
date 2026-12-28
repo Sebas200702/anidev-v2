@@ -20,6 +20,7 @@
  *
  * @see {@link ArtistDetailsProps}
  */
+import { PictureCredit } from '@components/picture-credit'
 import { EntityPage } from '@components/entity-page'
 import {
   buildArtistTabHref,
@@ -65,6 +66,7 @@ const portrait = getArtistPortrait(artist)
   label="Artist"
 >
   <slot name="actions" slot="actions" />
+  {artist.pictureCredit && <PictureCredit slot="picture-credit" credit={artist.pictureCredit} />}
   <Fragment slot="aside">
     <ArtistAside
       artist={artist}

@@ -21,6 +21,10 @@ const m = vi.hoisted(() => ({
   getRelatedCards: vi.fn(),
   getMusicList: vi.fn(),
   mapArtistDetail: vi.fn(),
+  findPictureCredit: vi.fn(),
+}))
+vi.mock('@media/services/picture-credit', () => ({
+  findPictureCredit: m.findPictureCredit,
 }))
 
 vi.mock('@lib/cache/cache-primitives', () => ({
@@ -94,7 +98,7 @@ describe('artistDetailService.getDetail', () => {
     const result = await artistDetailService.getDetail(7)
 
     expect(result).toEqual({
-      value: { mapped: true, facts: {}, awards: [] },
+      value: { mapped: true, facts: {}, awards: [], pictureCredit: null },
       isStale: false,
     })
     expect(m.mapArtistDetail).toHaveBeenCalledWith({
@@ -108,6 +112,23 @@ describe('artistDetailService.getDetail', () => {
       externalIds: [],
       memberships: [],
     })
+  })
+
+  it('credits the portrait it shows', async () => {
+    const credit = { source: 'x', href: 'https://x.com/a' }
+    m.getArtist.mockResolvedValue({ id: 7 })
+    m.findPictureCredit.mockResolvedValue(credit)
+    m.mapArtistDetail.mockReturnValue({
+      facts: {},
+      imageUrl: '/media/artist/7/poster',
+      websites: [{ href: 'https://x.com/a' }],
+      links: [],
+    })
+    const { value } = await artistDetailService.getDetail(7)
+    expect(value.pictureCredit).toEqual(credit)
+    expect(m.findPictureCredit).toHaveBeenCalledWith('/media/artist/7/poster', [
+      { href: 'https://x.com/a' },
+    ])
   })
 
   it('feeds the backdrop with the first anime of the artist', async () => {

@@ -7,6 +7,7 @@ import { ANIME_BACKDROP_CANDIDATE_LIMIT } from '@anime/constants'
 import { animeBackdropService } from '@anime/services/anime-backdrop'
 import { animeRelatedService } from '@anime/services/anime-related'
 import type { StaleResult } from '@lib/cache/cache-store-types'
+import { findPictureCredit } from '@media/services/picture-credit'
 import { notableWorksRepository } from '@people/repositories/notable-works'
 import { toAwards } from '@people/utils/awards'
 import { namesWorks, workHrefs } from '@people/utils/notable-works'
@@ -71,6 +72,12 @@ const loadDetail = async (requested: number): Promise<ArtistDetail> => {
       : []
   return {
     ...detail,
+    pictureCredit: detail.imageUrl
+      ? await findPictureCredit(detail.imageUrl, [
+          ...detail.websites,
+          ...detail.links,
+        ])
+      : null,
     awards: toAwards(detail.facts.award ?? [], awards, workHrefs(credits)),
   }
 }

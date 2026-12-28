@@ -20,6 +20,7 @@
  * </PersonDetails>
  * ```
  */
+import { PictureCredit } from '@components/picture-credit'
 import { toCastLanguageId } from '@anime/components/anime-cast/helpers'
 import { EntityInfo, EntityPage, EntitySection } from '@components/entity-page'
 import { TagGroup } from '@components/tag-group'
@@ -27,7 +28,6 @@ import { EntityLinks } from '@people/components/entity-links'
 import { PeopleMediaSection } from '@people/components/media-section'
 import { buildPersonHref } from '@people/utils/people-href'
 import { buildSearchPath } from '@search/utils/search-url'
-import XPictureCredit from './x-picture-credit.astro'
 import { formatPersonName } from '@utils/person-name'
 import { TmdbCredit } from '@people/components/tmdb-credit'
 import PersonPanel from './panel.astro'
@@ -77,6 +77,7 @@ const languages = (stats?.languages ?? []).map(({ language }) => ({
   label="Person"
 >
   <slot name="actions" slot="actions" />
+  {profile.pictureCredit && <PictureCredit slot="picture-credit" credit={profile.pictureCredit} />}
   <Fragment slot="aside">
     {
       infoRows.some(({ value }) => value !== '') && (
@@ -86,7 +87,6 @@ const languages = (stats?.languages ?? []).map(({ language }) => ({
         </EntitySection>
       )
     }
-    {profile.pictureCredit && <XPictureCredit href={profile.pictureCredit} />}
     <EntityLinks links={profile.links} />
     <TagGroup id="language" title="Language" kanji="言語" tags={languages} />
   </Fragment>

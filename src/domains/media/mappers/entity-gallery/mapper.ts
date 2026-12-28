@@ -3,8 +3,9 @@
  *
  * @module domains/media/mappers/entity-gallery/mapper
  */
+import { toMediaCredit } from '@media/mappers/media-credit'
 import { mapMediaItems, type MediaItem } from '@media/mappers/media-items'
-import type { MediaAsset } from '@media/types/media-types'
+import type { MediaAsset, MediaCredit } from '@media/types/media-types'
 import { toPictureKey } from '@media/utils/picture-key'
 import { isProviderPlaceholderUrl } from '@media/utils/provider-placeholder'
 
@@ -25,7 +26,7 @@ export const mapEntityGallery = (
   entity: 'character' | 'staff' | 'artist' | 'studio' | 'magazine',
   entityId: number,
   assets: MediaAsset[]
-): MediaItem[] => {
+): (MediaItem & { credit?: MediaCredit })[] => {
   const usable = assets.filter(({ src }) => !isProviderPlaceholderUrl(src))
   // `/media` resolves logos by priority, the other entities' rows by id.
   const isLogos = entity === 'studio' || entity === 'magazine'
@@ -36,12 +37,14 @@ export const mapEntityGallery = (
   )
   const byId = new Map(addressed.map((item) => [item.id, item]))
   const seen = new Set<string>()
-  return usable.flatMap(({ id, src, duplicateOf }) => {
+  return usable.flatMap((asset) => {
+    const { id, src, duplicateOf } = asset
     if (duplicateOf != null) return []
     const key = isLogos ? src : toPictureKey(src)
     const item = byId.get(id)
     if (!item || seen.has(key)) return []
     seen.add(key)
-    return [item]
+    const credit = toMediaCredit(asset)
+    return [credit ? { ...item, credit } : item]
   })
 }

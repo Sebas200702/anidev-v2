@@ -18,6 +18,15 @@ const columns = {
   duplicateOf: artistMedia.duplicateOf,
 }
 
+/** `columns` and the attribution the gallery and the hero show. */
+const creditedColumns = {
+  ...columns,
+  license: artistMedia.license,
+  licenseUrl: artistMedia.licenseUrl,
+  author: artistMedia.author,
+  filePageUrl: artistMedia.filePageUrl,
+}
+
 /** Reads the images of music artists, keyed by `artist.id`. */
 export const artistMediaRepository = {
   /**
@@ -55,7 +64,7 @@ export const artistMediaRepository = {
   async getMediaByArtistId(artistId: number): Promise<MediaAsset[]> {
     return wrapDb('[GET_MEDIA_BY_ARTIST_ID]', { artistId }, async () => {
       return await db
-        .select(columns)
+        .select(creditedColumns)
         .from(artistMedia)
         .where(eq(artistMedia.artistId, artistId))
         .orderBy(asc(artistMedia.priority), asc(artistMedia.id))

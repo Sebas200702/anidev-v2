@@ -3,6 +3,7 @@
  *
  * @module domains/people/schemas/person-schema
  */
+import { pictureCreditSchema } from '@people/schemas/picture-credit-schema'
 import { z } from 'zod'
 import { CAST_ROLES, PEOPLE_MEDIA } from '@people/constants'
 import { mediaUrlSchema } from '@media/schemas'
@@ -62,7 +63,7 @@ export const personProfileSchema = personCardSchema.extend({
     others: z.array(z.string()),
   }),
   /** X profile of the portrait shown, when it was taken from there. */
-  pictureCredit: z.string().nullable().optional(),
+  pictureCredit: pictureCreditSchema.nullable().optional(),
   awards: z.array(
     z.object({
       name: z.string(),

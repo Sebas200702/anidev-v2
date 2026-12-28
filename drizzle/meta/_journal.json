@@ -456,6 +456,13 @@
       "when": 1798410880158,
       "tag": "0064_media_revision",
       "breakpoints": true
+    },
+    {
+      "idx": 65,
+      "version": "7",
+      "when": 1798418178963,
+      "tag": "0065_media_credit",
+      "breakpoints": true
     }
   ]
 }

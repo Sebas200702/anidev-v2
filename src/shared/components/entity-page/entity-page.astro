@@ -33,6 +33,7 @@ const { tabs, activeTab, label, ...hero } = Astro.props as Props
 
 <article class="pb-20">
   <EntityHero {...hero}>
+    <slot name="picture-credit" slot="picture-credit" />
     <slot name="actions" slot="actions" />
   </EntityHero>
   <div class="page-gutter mt-10 flex flex-col gap-10">

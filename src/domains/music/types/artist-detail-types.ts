@@ -6,6 +6,7 @@
 import type { MediaAsset } from '@media/types/media-types'
 import type { AwardItem } from '@people/utils/awards'
 import type { EntityFacts } from '@people/utils/entity-facts'
+import type { PictureCredit } from '@components/picture-credit/types'
 import type { EntityLink } from '@people/utils/external-links'
 
 /** `artist` row joined to the staff profile it links to by `malId`. */
@@ -99,6 +100,8 @@ export interface ArtistDetail {
   malId: number | null
   /** Staff portrait; `null` without a matched staff row. */
   imageUrl: string | null
+  /** The credit of the portrait shown. */
+  pictureCredit?: PictureCredit | null
   /** Artwork of the most popular anime that uses a song of the artist. */
   backdropUrl: string | null
   /** `Jan 21, 1980`, a bare year or a yearless day, when known. */
