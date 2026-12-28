@@ -9,6 +9,7 @@ import { LISTENER_PRESETS, matchPreset } from '@party/policies/presets'
 import { callParty } from '@party/session/api'
 import { navigate } from 'astro:transitions/client'
 import { CREATE_ROOM_HASH, CREATE_ROOM_MODAL_ID } from './constants'
+import { syncCreateGate } from './gate'
 import { readPlayerStart, showPlayerStart } from './player-start'
 import { findProblems, readLevels, readRoomForm } from './read-form'
 import { openStartPath } from './start-path'
@@ -118,6 +119,7 @@ export const initCreateRoom = (): (() => void) | undefined => {
   form.addEventListener('submit', onSubmit)
   const observer = new MutationObserver(onOpen)
   observer.observe(dialog, { attributeFilter: ['open'] })
+  syncCreateGate(form)
   openFromAddress()
   return () => {
     observer.disconnect()

@@ -27,7 +27,7 @@ export const initPartyTicket = (root: HTMLElement): void => {
     const input = picked()
     const dialog = document.getElementById(root.dataset.modal ?? '')
     if (!input || !(dialog instanceof HTMLDialogElement)) return
-    // Guests have no form: the dialog asks them to sign in.
+    // A guest's form ships hidden: the dialog shows them the sign-in message.
     const form = dialog.querySelector<HTMLFormElement>('[data-create-room]')
     if (form) {
       form.dataset.startPath = input.dataset.path
