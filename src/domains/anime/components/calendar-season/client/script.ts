@@ -10,6 +10,7 @@ import { zonedParts } from '@anime/utils/calendar-time'
 import { mountOnPage } from '@utils/mount-on-page'
 import { bindLoadMore } from './load-more'
 import { paintSlots, paintWeekdayLinks } from './slots'
+import { bindYearPicker } from './year-picker'
 
 const mount = () => {
   const root = document.querySelector<HTMLElement>('[data-calendar-season]')
@@ -22,9 +23,11 @@ const mount = () => {
   }
   paint()
   const unbind = bindLoadMore(root, paint)
+  const unbindYear = bindYearPicker(root)
   document.addEventListener(ZONE_CHANGE_EVENT, paint)
   return () => {
     unbind()
+    unbindYear()
     document.removeEventListener(ZONE_CHANGE_EVENT, paint)
   }
 }

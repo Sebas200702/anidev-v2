@@ -6,6 +6,7 @@ import {
   SCENE_FILES,
   SCENE_VIEW_BOXES,
 } from '@components/pixel-scene/scene-files'
+import { buildThemeTokens, DEFAULT_THEME } from '@utils/theme'
 
 const root = 'src/shared/components'
 const sprite = readFileSync(`${root}/pixel-emblem/sprite.svg`, 'utf8')
@@ -82,6 +83,18 @@ describe('pixel art', () => {
         expect(css).toContain(`--px-${tone}:`)
         expect(css).toContain(`fill: var(--px-${tone});`)
       }
+    }
+  })
+
+  it('reads only brand tokens a theme overrides, so scenes follow it', () => {
+    const css = readFileSync('src/styles/pixel-art.css', 'utf8')
+    const read = [...css.matchAll(/var\((--(?:color-)?brand-\d+)\)/g)]
+
+    expect(read.length).toBeGreaterThan(0)
+    for (const scheme of ['dark', 'light'] as const) {
+      const overridden = Object.keys(buildThemeTokens(DEFAULT_THEME, scheme))
+
+      for (const [, token] of read) expect(overridden).toContain(token)
     }
   })
 })

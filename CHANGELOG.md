@@ -3,6 +3,16 @@
 Updated automatically on every release by `.github/workflows/deploy.yml`
 (`chore(release): vX.Y.Z` commit on `master`). Do not edit by hand.
 
+## [0.90.0](https://github.com/Sebas200702/anidev-v2/compare/v0.89.2...v0.90.0) (2026-12-28)
+
+### Features
+
+- **calendar:** pick a season year directly ([4c16701](https://github.com/Sebas200702/anidev-v2/commit/4c167015438ac49f74c854bd2a130fc3a71d2891))
+
+### Bug Fixes
+
+- **theme:** make the pixel scenes follow the accent colour ([730db37](https://github.com/Sebas200702/anidev-v2/commit/730db3768d96bab452cf34ff187ed21a14960628))
+
 ## [0.89.2](https://github.com/Sebas200702/anidev-v2/compare/v0.89.1...v0.89.2) (2026-12-28)
 
 ### Bug Fixes

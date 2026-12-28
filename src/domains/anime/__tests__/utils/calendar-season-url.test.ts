@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { parseSeasonPage, seasonHref } from '@anime/utils/calendar-url'
+import {
+  parseSeasonPage,
+  seasonHref,
+  seasonYears,
+} from '@anime/utils/calendar-url'
 
 const now = Date.parse('2026-12-25T13:00:00Z')
 const parse = (query: string) =>
@@ -27,6 +31,25 @@ describe('parseSeasonPage', () => {
       season: 'fall',
       year: 2026,
     })
+  })
+})
+
+describe('seasonYears', () => {
+  const years = seasonYears(2026)
+
+  it('runs from next year down to 1960', () => {
+    expect(years[0]).toBe(2027)
+    expect(years.at(-1)).toBe(1960)
+    expect(years).toHaveLength(68)
+  })
+
+  it('lists only years the page reads back', () => {
+    for (const year of years) expect(parse(`year=${year}`).year).toBe(year)
+  })
+
+  it('leaves out the years just past both ends', () => {
+    expect(parse('year=1959').year).toBe(2026)
+    expect(parse('year=2028').year).toBe(2026)
   })
 })
 

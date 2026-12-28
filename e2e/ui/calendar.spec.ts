@@ -44,6 +44,17 @@ test.describe('calendar', () => {
     await context.close()
   })
 
+  test('jumps to a far year from the year picker', async ({ page }) => {
+    await page.goto('/calendar?view=season&season=fall')
+    const picker = page.locator('[data-year-picker]')
+
+    await picker.getByLabel(/Choose year/).click()
+    await picker.getByRole('link', { name: '1998', exact: true }).click()
+
+    await expect(page).toHaveURL(/[?&]year=1998(&|$)/)
+    await expect(page.getByRole('heading', { name: /Fall 1998/ })).toBeVisible()
+  })
+
   test('serves the season partial without a document', async ({ request }) => {
     const response = await request.get(
       '/partials/calendar/season?view=season&page=2'
