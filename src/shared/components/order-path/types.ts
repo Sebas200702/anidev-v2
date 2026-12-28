@@ -22,6 +22,19 @@ export interface OrderPathEntry {
 /** Cover shape of the path: a portrait poster or a square record sleeve. */
 export type OrderPathShape = 'poster' | 'disc'
 
+/** A component drawn under one node, with its props. */
+export interface OrderStepCard {
+  // biome-ignore lint/suspicious/noExplicitAny: each component has its own props
+  component: (props: any) => unknown
+  props: Record<string, unknown>
+}
+
+/** Another card under the nodes: the component and each entry's props. */
+export interface OrderPathCard {
+  component: OrderStepCard['component']
+  props: (entry: OrderPathEntry) => Record<string, unknown>
+}
+
 /** Props of {@link OrderPath}. */
 export interface OrderPathProps {
   headingId: string
@@ -42,5 +55,7 @@ export interface OrderPathProps {
   appearance?: 'player'
   viewAllHref?: string
   viewAllLabel?: string
+  /** Replaces the cover and text of every entry. */
+  card?: OrderPathCard
   entries: OrderPathEntry[]
 }

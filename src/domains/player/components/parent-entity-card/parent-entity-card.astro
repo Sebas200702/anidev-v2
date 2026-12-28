@@ -6,7 +6,8 @@
  * @remarks
  * Presentational section under the item context: its header ("From the …")
  * and the unboxed card (`entity-row.astro`), with optional thumbnails. The
- * page supplies every value.
+ * page supplies every value. `layout="aside"` (the song page's artist) draws
+ * a narrow card (`entity-aside.astro`) with the default slot beside it.
  *
  * @example
  * ```astro
@@ -15,6 +16,7 @@
  * ```
  */
 import { SectionHeading } from '@components/section-heading'
+import EntityAside from './entity-aside.astro'
 import EntityRow from './entity-row.astro'
 import { getEntityCopy, getEntitySynopsis } from './helpers'
 import type { EntityContent, ParentEntityKind } from './types'
@@ -23,6 +25,7 @@ type Props = Omit<EntityContent, 'genres'> & {
   kind: ParentEntityKind
   genres?: readonly string[]
   headingId?: string
+  layout?: 'row' | 'aside'
 }
 
 const {
@@ -31,6 +34,7 @@ const {
   meta = [],
   synopsis,
   headingId = 'parent-entity-title',
+  layout = 'row',
   ...content
 } = Astro.props as Props
 const copy = getEntityCopy(kind)
@@ -50,5 +54,14 @@ const card = {
     kanji={copy.kanji}
     size={kind === 'anime' ? 'lg' : 'md'}
   />
-  <EntityRow {...card} placeholder={copy.placeholder} />
+  {
+    layout === 'aside' ? (
+      <div class="grid items-start gap-4 lg:grid-cols-[minmax(0,21rem)_minmax(0,1fr)]">
+        <EntityAside {...card} placeholder={copy.placeholder} />
+        <slot />
+      </div>
+    ) : (
+      <EntityRow {...card} placeholder={copy.placeholder} />
+    )
+  }
 </section>

@@ -1,0 +1,74 @@
+---
+/**
+ * SongSections — what a song page shows under the player, in board order: the
+ * song and its store links, the anime's openings and endings as a path of song
+ * cards, and the artist beside other songs of theirs.
+ *
+ * @module domains/music/components/song-page/song-sections
+ * @remarks Presentational. Goes in the `below` slot of `PlayerPageLayout`.
+ * A song with no anime has no path, one with no artist record no artist.
+ * @example
+ * ```astro
+ * <SongSections slot="below" blocks={blocks} title={details.title} streams={details.streams} />
+ * ```
+ */
+import { OrderPath } from '@components/order-path'
+import { SongThemesLead } from '@music/components/song-themes-lead'
+import type { SongPageBlocks } from '@music/mappers/song-page-blocks/types'
+import { ItemContext } from '@player/components/item-context'
+import { ParentEntityCard } from '@player/components/parent-entity-card'
+import { SearchSongTile } from '@search/components/search-song-tile'
+import type { QuickSearchStream } from '@search/utils/search-rows'
+import SongStores from './song-stores.astro'
+import '@styles/song-page.css'
+
+interface Props {
+  blocks: SongPageBlocks
+  /** Song title, for the store links' accessible names. */
+  title: string
+  streams: readonly QuickSearchStream[]
+}
+
+const { blocks, title, streams } = Astro.props as Props
+const { context, themePath, entity, artistRows } = blocks
+---
+
+<ItemContext {...context}>
+  <SongStores slot="actions" title={title} streams={streams} />
+</ItemContext>
+{
+  themePath && (
+    <div class="song-path">
+      <OrderPath
+        headingId="song-themes-heading"
+        title="Openings and endings"
+        kanji="主題歌"
+        note={themePath.note}
+        size="md"
+        entries={themePath.entries}
+        card={{
+          component: SearchSongTile,
+          props: ({ position }) => ({
+            row: themePath.rows[position - 1],
+            sizes: '(min-width: 768px) 190px, 140px',
+          }),
+        }}
+      >
+        <SongThemesLead slot="lead" {...themePath.anime} />
+      </OrderPath>
+    </div>
+  )
+}
+{
+  entity && (
+    <ParentEntityCard layout="aside" {...entity}>
+      <ul class="grid min-w-0 grid-cols-2 gap-4 md:grid-cols-4">
+        {artistRows.map((row) => (
+          <li class="flex min-w-0">
+            <SearchSongTile row={row} sizes="(min-width: 768px) 200px, 45vw" />
+          </li>
+        ))}
+      </ul>
+    </ParentEntityCard>
+  )
+}

@@ -3,19 +3,12 @@
  *
  * @module domains/music/mappers/song-page-blocks/types
  */
-import type { ArtistDetail } from '@music/types'
+import type { ArtistDetail, MusicCard } from '@music/types'
 import type { AnimeThemeWithCredits } from '@music/types/music-db-types'
 import type { ItemNav } from '@player/components/item-context/types'
 import type { MetaItem } from '@player/components/meta-list/types'
 import type { OrderPathEntry } from '@components/order-path'
-import type { EntityThumb } from '@player/components/parent-entity-card/types'
-
-/** Another song of the artist, as the songs list returns it. */
-export interface ArtistSong {
-  id: number
-  title: string
-  coverUrl?: string | null
-}
+import type { SearchResultRow } from '@search/mappers/search-result-row'
 
 /** What the song page knows when it builds its blocks. */
 export interface SongPageBlocksInput {
@@ -37,7 +30,7 @@ export interface SongPageBlocksInput {
   coverFor: (musicId: number) => string
   artist: ArtistDetail | null
   artistHref?: string
-  artistSongs: readonly ArtistSong[]
+  artistSongs: readonly MusicCard[]
 }
 
 /** Props of the song's `ItemContext`. */
@@ -60,7 +53,6 @@ export interface ArtistEntityBlock {
   imageUrl?: string
   meta: MetaItem[]
   synopsis: string | null
-  thumbs: EntityThumb[]
 }
 
 /** The themes of the song's anime as a numbered path. */
@@ -69,6 +61,8 @@ export interface SongThemePath {
   /** `You're on 2 of 13, openings first`. */
   note: string
   entries: OrderPathEntry[]
+  /** The song card of each entry, in the same order. */
+  rows: SearchResultRow[]
 }
 
 /** Blocks of the song page; no entity without an artist record. */
@@ -76,4 +70,6 @@ export interface SongPageBlocks {
   context: SongContextBlock
   themePath?: SongThemePath
   entity?: ArtistEntityBlock
+  /** Other songs of the artist, shown beside the artist. */
+  artistRows: SearchResultRow[]
 }

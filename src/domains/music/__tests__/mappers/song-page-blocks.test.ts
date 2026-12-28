@@ -4,8 +4,10 @@
  * @module domains/music/__tests__/mappers/song-page-blocks
  */
 import { mapSongPageBlocks } from '@music/mappers/song-page-blocks'
-import type { ArtistDetail } from '@music/types'
-import { describe, expect, it } from 'vitest'
+import type { ArtistDetail, MusicCard } from '@music/types'
+import { describe, expect, it, vi } from 'vitest'
+
+vi.mock('@config', () => ({ config: { baseUrl: 'https://anidev.test' } }))
 
 const theme = (
   id: number,
@@ -33,6 +35,19 @@ const artist = {
   anime: 11,
 } as unknown as ArtistDetail
 
+const card = (id: number, title: string): MusicCard => ({
+  id,
+  title,
+  type: 'opening',
+  typeCode: 'OP',
+  artists: [{ id: 5088, name: 'YOASOBI', malId: 53823 }],
+  coverUrl: `/c${id}`,
+  audioUrl: `/media/music/${id}/audio`,
+  streams: [],
+  anime: { malId: 7, title: 'Oshi no Ko' },
+  isPlayable: true,
+})
+
 const base = {
   musicId: 1,
   title: 'Yuusha',
@@ -49,10 +64,9 @@ const base = {
   coverFor: (id: number) => `/media/music/${id}/cover?w=64`,
   artist,
   artistHref: '/artist/5088/yoasobi',
-  artistSongs: [
-    { id: 1, title: 'Yuusha', coverUrl: '/c1' },
-    { id: 9, title: 'Idol', coverUrl: '/c9' },
-  ],
+  artistSongs: [1, 9, 10, 11, 12, 13].map((id) =>
+    card(id, id === 9 ? 'Idol' : `Song ${id}`)
+  ),
 }
 
 describe('mapSongPageBlocks', () => {
@@ -106,7 +120,6 @@ describe('mapSongPageBlocks', () => {
       href: '/artist/5088/yoasobi',
       imageUrl: '/media/staff/53823/poster?size=large',
       synopsis: 'YOASOBI is a Japanese music duo.',
-      thumbs: [{ title: 'Idol', href: '/music/9/idol', imageUrl: '/c9' }],
     })
     expect(entity?.meta).toEqual([
       { icon: 'calendar', label: 'Since Nov 20, 2019' },
@@ -156,6 +169,49 @@ describe('mapSongPageBlocks', () => {
         isCurrent: false,
       },
     ])
+  })
+
+  it('gives four other songs of the artist as song cards', () => {
+    const { artistRows } = mapSongPageBlocks(base)
+    expect(artistRows.map(({ title }) => title)).toEqual([
+      'Idol',
+      'Song 10',
+      'Song 11',
+      'Song 12',
+    ])
+    expect(artistRows[0]).toMatchObject({
+      href: '/music/9/idol',
+      subtitle: 'YOASOBI',
+      imageUrl: '/c9',
+      audioUrl: '/media/music/9/audio',
+    })
+  })
+
+  it('has one song card per path entry and words the current one', () => {
+    const { themePath } = mapSongPageBlocks({ ...base, musicId: 2 })
+    expect(
+      themePath?.rows.map(({ title, subtitle, meta, badge }) => ({
+        title,
+        subtitle,
+        meta,
+        badge,
+      }))
+    ).toEqual([
+      { title: 'Yuusha', subtitle: 'YOASOBI', meta: 'OP 1', badge: 'OP' },
+      {
+        title: 'Haru',
+        subtitle: 'Yorushika',
+        meta: 'Now playing · OP 2',
+        badge: 'OP',
+      },
+      {
+        title: 'Anytime Anywhere',
+        subtitle: 'YOASOBI',
+        meta: 'ED 1',
+        badge: 'ED',
+      },
+    ])
+    expect(themePath?.rows[0]?.audioUrl).toContain('/media/music/1/audio')
   })
 
   it('has no theme path for a single theme or a song outside the list', () => {

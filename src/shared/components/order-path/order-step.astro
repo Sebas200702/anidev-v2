@@ -6,20 +6,30 @@
  */
 import Picture from '@components/picture/picture.astro'
 import { MEDIA_THUMB_WIDTHS, toLqipUrl } from '@utils/media-variant'
-import type { OrderPathEntry, OrderPathShape } from './types'
+import type { OrderPathEntry, OrderPathShape, OrderStepCard } from './types'
 
 interface Props {
   entry: OrderPathEntry
   isPast: boolean
   nowLabel: string
   shape: OrderPathShape
+  /** Drawn under the node instead of the cover link. */
+  card?: OrderStepCard
 }
 
-const { entry, isPast, nowLabel, shape } = Astro.props as Props
+const { entry, isPast, nowLabel, shape, card } = Astro.props as Props
 const isDisc = shape === 'disc'
+const Card = card?.component
 ---
 
-<li class="group/step relative w-[118px] shrink-0 pr-3 md:w-40 md:pr-4" data-current={entry.isCurrent ? '' : undefined}>
+<li
+  class:list={[
+    'group/step relative shrink-0 pr-3 md:pr-4',
+    !card ? 'w-[118px] md:w-40' : 'flex w-40 flex-col md:w-52',
+  ]}
+  data-current={entry.isCurrent ? '' : undefined}
+  aria-current={card && entry.isCurrent ? 'true' : undefined}
+>
   <span aria-hidden="true" class="relative mb-2 flex h-8 items-center">
     <span
       class:list={[
@@ -39,6 +49,9 @@ const isDisc = shape === 'disc'
       {entry.label ?? entry.position}
     </b>
   </span>
+  {Card ? (
+    <Card {...card.props} />
+  ) : (
   <a
     href={entry.href}
     title={entry.titleEnglish ?? undefined}
@@ -82,4 +95,5 @@ const isDisc = shape === 'disc'
       {entry.meta}
     </span>
   </a>
+  )}
 </li>

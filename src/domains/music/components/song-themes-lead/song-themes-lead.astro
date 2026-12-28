@@ -1,8 +1,8 @@
 ---
 /**
  * SongThemesLead — names the anime whose openings and endings a song page
- * lists: poster, title, theme counts and "View anime" beside the title from
- * `md` (on phones the page draws it under the path).
+ * lists: poster, title, theme counts and "View anime", a tertiary button at
+ * the right from `md` and full width under them on phones.
  *
  * @module domains/music/components/song-themes-lead
  * @remarks Presentational. Goes in the `lead` slot of `OrderPath`.
@@ -28,12 +28,12 @@ interface Props {
 const { title, href, imageUrl, summary } = Astro.props as Props
 ---
 
-<div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+<div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
   <a href={href} class="focus-visible:outline-focus flex min-w-0 items-center gap-3.5 focus-visible:outline-2 focus-visible:outline-offset-2">
-    <span class="bg-surface-raised rounded-editorial relative block h-18 w-12 flex-none overflow-hidden">
+    <span class="bg-surface-raised rounded-editorial relative block h-26 w-18 flex-none overflow-hidden">
       {
         imageUrl ? (
-          <Picture imageUrl={imageUrl} alt="" width={48} height={72} imageStyles="size-full object-cover" />
+          <Picture imageUrl={imageUrl} alt="" width={72} height={104} imageStyles="size-full object-cover" />
         ) : (
           <MediaPlaceholder kind="anime-poster" tier="small" />
         )
@@ -47,10 +47,8 @@ const { title, href, imageUrl, summary } = Astro.props as Props
       <span class="plate-label">{summary}</span>
     </span>
   </a>
-  <span class="max-md:hidden">
-    <a href={href} class="button-rule min-h-11 font-bold" aria-label={`View anime: ${title}`}>
-      View anime
-      <Icon icon={IconArrowRight} aria-hidden="true" class="size-4" />
-    </a>
-  </span>
+  <a href={href} class="button-tertiary min-h-11 max-md:w-full" aria-label={`View anime: ${title}`}>
+    View anime
+    <Icon icon={IconArrowRight} aria-hidden="true" class="size-4" />
+  </a>
 </div>
